@@ -1929,19 +1929,19 @@ namespace SP.Tutorial
             Terminado = true;
             BorrarProgreso();
             SP.UI.MenuDeOrdenes.PonerPista(-1);
-            // R19 (punto 1): el Nivel 1 del menu (este tutorial, simple o completo) queda marcado como terminado con su mejor tiempo.
-            ProgresoDeNiveles.Completar(1, TiempoTotal);
+            // R19 (punto 1): el TUTORIAL del menu (simple o completo; id 0 de ProgresoDeNiveles) queda marcado como terminado con su mejor tiempo.
+            ProgresoDeNiveles.Completar(ProgresoDeNiveles.IdTutorial, TiempoTotal);
             TutorialLog.Escribir("[FIN]", $"Tutorial finalizado en {TiempoTotal:0.0} s · {bajas} bajas");
         }
 
-        // R19 (punto 1): boton JUGAR NIVEL 2 del panel final. Mismo destino que MainMenuController.ElegirNivel(2).
-        public void IrAlNivel2()
+        // R19 (punto 1): boton JUGAR NIVEL 1 del panel final (Operacion Cuartel). Mismo destino que la tarjeta NIVEL 1 del menu (ElegirNivel(2)).
+        public void IrAlNivel1()
         {
             Time.timeScale = 1f;
             // Lo que el tutorial cambia de los estaticos se devuelve antes de cargar (OnDestroy tambien lo hace, pero puede llegar tarde).
             Health.RegeneracionPermitida = true;
             Demolicion.Segundos = Demolicion.SegundosNormales;
-            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 2: se carga SC_Operacion");
+            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 1: se carga SC_Operacion");
             SceneLoader.Cargar("SC_Operacion");
         }
 

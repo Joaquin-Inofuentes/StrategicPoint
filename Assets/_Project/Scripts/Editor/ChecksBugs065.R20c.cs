@@ -194,6 +194,39 @@ namespace SP.EditorTools
             Fin((ok ? "OK " : "FALLO ") + sb);
         }
 
+        // ---------------------------------------------------------------- 997d la carrera SIN MATAR A NADIE (pedido 2026-11-27)
+        // "En el tramo de tanques, si no mato a ninguno muero": el jugador no dispara. Mide si el tanque cae, cuando, la vida en el tiempo,
+        // la salud de la escuadra y cuantos enemigos cayeron solos. Criterio (tras el ajuste): no matar = perder (el tanque cae antes del final).
+        static IEnumerator Bug997d()
+        {
+            if (!Application.isPlaying) { Fin("FALLO el editor no esta en Play"); yield break; }
+            var sb = new StringBuilder(); bool ok = true;
+            OperacionPrueba.Arrancar(4, 1, (int)SubfaseHuida.Abordaje);
+            foreach (var x in Esperar(1.5f)) yield return x;
+            var d = OperacionDirector.Instancia;
+            if (d == null || d.tanque == null) { Fin("FALLO sin director o tanque"); yield break; }
+            ModoDios.Poner(false);
+            var t = d.tanque;
+            var escuadra = Escuadra3();
+            d.Embarcar();
+            int max = t.Health.MaxHealth; float minimo = 1f, tDestruido = -1f, minSquad = 1f; var linea = new StringBuilder();
+            float t0 = Time.realtimeSinceStartup, proximoMuestreo = 10f;
+            while (!d.FinalActiva && d.Fase == FaseOperacion.Huir && Time.realtimeSinceStartup - t0 < 160f && !t.IsDestroyed)
+            {
+                minimo = Mathf.Min(minimo, t.Health.Current / (float)max);
+                foreach (var s in escuadra) if (s != null && s.Health.MaxHealth > 0) minSquad = Mathf.Min(minSquad, s.Health.Current / (float)s.Health.MaxHealth);
+                if (d.Reloj >= proximoMuestreo) { proximoMuestreo += 10f; linea.Append($"{d.Reloj:0}s={t.Health.Current * 100f / max:0}% "); }
+                yield return null;
+            }
+            bool llego = d.FinalActiva || d.Fase == FaseOperacion.Resistir;
+            bool destruido = t.IsDestroyed || d.Fase == FaseOperacion.Derrota;
+            if (destruido) tDestruido = d.Reloj;
+            int vivos = 0; foreach (var s in escuadra) if (s != null && s.Health.IsAlive) vivos++;
+            sb.Append($"[medicion pasivo] llego={llego} destruido={destruido} a los {tDestruido:0} s (trayecto {d.segundosDeTrayecto:0}) · vida minima {minimo * 100f:0}% · vida en el tiempo: {linea.ToString().Trim()} · salud minima de la escuadra {minSquad * 100f:0}% · vivos {vivos}/{escuadra.Count} · autos derribados={d.AutosDestruidos} · tanques enemigos={d.TanquesEnemigosCreados} · heridas a bordo={d.HeridasAbordo} soldados caidos={d.SoldadosPerdidosAbordo} · motivo='{d.Motivo}'; ");
+            W8Ok(ref ok, destruido && !llego, sb, "sin matar a nadie el tanque cae antes de llegar");
+            Fin((ok ? "OK " : "FALLO ") + sb);
+        }
+
         // ---------------------------------------------------------------- 997c la carrera con juego razonable
         static IEnumerator Bug997c()
         {
@@ -205,6 +238,7 @@ namespace SP.EditorTools
             if (d == null || d.tanque == null) { Fin("FALLO sin director o tanque"); yield break; }
             ModoDios.Poner(false);
             var t = d.tanque;
+            var escuadraC = Escuadra3(); float minSquadC = 1f;
             d.Embarcar();
             var rnd = new System.Random(Environment.TickCount);
             int max = t.Health.MaxHealth, ultimo = t.Health.Current, grandes = 0, mayor = 0, golpes = 0, disparos = 0;
@@ -224,6 +258,7 @@ namespace SP.EditorTools
                 {
                     if (ultimo < t.Health.Current) ultimo = t.Health.Current;
                     minimo = Mathf.Min(minimo, t.Health.Current / (float)max);
+                    foreach (var s in escuadraC) if (s != null && s.Health.MaxHealth > 0) minSquadC = Mathf.Min(minSquadC, s.Health.Current / (float)s.Health.MaxHealth);
                     if (Time.realtimeSinceStartup >= proximo)
                     {
                         proximo += 1.6f;
@@ -255,7 +290,7 @@ namespace SP.EditorTools
             finally { sub.Dispose(); }
             bool llego = d.FinalActiva || d.Fase == FaseOperacion.Resistir;
             bool destruido = t.IsDestroyed || d.Fase == FaseOperacion.Derrota;
-            sb.Append($"[medicion] llego={llego} destruido={destruido} motivo='{(destruido ? d.Motivo : "")}' a los {d.Reloj:0} s · vida minima {minimo * 100f:0}% · golpes={golpes} grandes(>=5%)={grandes} ({tr.ToString().Trim()}) mayor={mayor * 100f / max:0}% · disparos del canon={disparos} · reparado en ventanas={(d.Jefe != null ? d.Jefe.ReparadoEnLaCarrera * 100f / max : 0f):0}%; ");
+            sb.Append($"[medicion] llego={llego} destruido={destruido} motivo='{(destruido ? d.Motivo : "")}' a los {d.Reloj:0} s · vida minima {minimo * 100f:0}% · golpes={golpes} grandes(>=5%)={grandes} ({tr.ToString().Trim()}) mayor={mayor * 100f / max:0}% · disparos del canon={disparos} · reparado en ventanas={(d.Jefe != null ? d.Jefe.ReparadoEnLaCarrera * 100f / max : 0f):0}% · salud minima de la escuadra {minSquadC * 100f:0}% · autos derribados={d.AutosDestruidos} · heridas a bordo={d.HeridasAbordo} soldados caidos={d.SoldadosPerdidosAbordo}; ");
             W8Ok(ref ok, llego && !destruido, sb, "el tanque llega al final con juego razonable");
             Fin((ok ? "OK " : "FALLO ") + sb);
         }

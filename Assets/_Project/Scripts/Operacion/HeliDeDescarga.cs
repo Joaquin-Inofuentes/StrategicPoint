@@ -73,7 +73,7 @@ namespace SP.Operacion
                 so.enabled = false; h.sogas[i] = so;
             }
             var fuente = go.AddComponent<AudioSource>();
-            fuente.clip = ClipDeRotor(); fuente.loop = true; fuente.spatialBlend = 1f; fuente.minDistance = 12f; fuente.maxDistance = 150f; fuente.volume = 0.8f;
+            fuente.clip = ClipDeRotor(); fuente.loop = true; fuente.spatialBlend = 1f; fuente.minDistance = 12f; fuente.maxDistance = 110f; fuente.volume = VolumenDeRotor * AudioDirector.GainFor(SfxChannel.Sfx);   // 2026-11-27: antes 0.8 fijo y sin pasar por el slider VFX
             fuente.rolloffMode = AudioRolloffMode.Linear; fuente.dopplerLevel = 0.4f; fuente.Play();
             h.TieneSonidoPropio = fuente.clip != null;
             Activos++; Lanzados++;
@@ -105,9 +105,14 @@ namespace SP.Operacion
             return clipDeRotor;
         }
 
+        const float VolumenDeRotor = 0.4f;   // el rotor sintetico va a ~-23 dB RMS y es un lazo continuo: 0.4 lo deja a ~-31 dB, bajo disparos y voces
+        AudioSource fuenteRotor;
+
         void Update()
         {
             float dt = Time.deltaTime; t += dt;
+            if (fuenteRotor == null) fuenteRotor = GetComponent<AudioSource>();
+            if (fuenteRotor != null) fuenteRotor.volume = VolumenDeRotor * AudioDirector.GainFor(SfxChannel.Sfx);   // slider VFX en vivo
             if (Estado != Fase.Cayendo && Estado != Fase.Muerto)
             {
                 if (rotorP != null) rotorP.Rotate(0f, 1500f * dt, 0f, Space.Self);

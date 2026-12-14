@@ -103,7 +103,7 @@ namespace SP.Operacion
             if (ruedas == null) return;
             float f = Mathf.Clamp01(Mathf.Abs(VelocidadActual) / VelocidadMaxima);
             float derrape = Mathf.Clamp01(Mathf.Abs(GiroActual) / 70f) * f;
-            ruedas.volume = Mathf.Clamp01(f * 0.85f + derrape * 0.35f);
+            ruedas.volume = Mathf.Clamp01(f * 0.5f + derrape * 0.2f) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);   // 2026-11-27: pasa por el slider VFX y baja el tope (antes 1.0)
             ruedas.pitch = Mathf.Lerp(0.7f, 1.3f, f) + derrape * 0.15f;
             bool marca = Mathf.Abs(VelocidadActual) > 1.2f;
             if (huellaIzq != null) { huellaIzq.emitting = marca; huellaIzq.transform.rotation = Quaternion.LookRotation(Vector3.up, transform.forward); }

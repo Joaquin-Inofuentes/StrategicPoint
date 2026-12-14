@@ -65,14 +65,14 @@ namespace SP.Vehicles
                 // Con la grabacion real, esta capa es SOLO el chirrido metalico de las orugas: callada con el tanque quieto
                 // y creciendo con la velocidad. El motor + orugas (T-26 real) lo pone SonidosDeOperacion.
                 engineSource.pitch = Mathf.Lerp(0.8f, 1.25f, speedFrac) * (motor.CurrentSpeed < -0.1f ? 0.9f : 1f);
-                engineSource.volume = speedFrac < 0.03f ? 0f : Mathf.Lerp(0.15f, 0.75f, speedFrac) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);
+                engineSource.volume = speedFrac < 0.03f ? 0f : Mathf.Lerp(0.12f, 0.45f, speedFrac) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);   // 2026-11-27: tope 0.75 -> 0.45 (el chirrido real llegaba a -18 dB, mas fuerte que el resto del mix)
                 return;
             }
             // Piso audible en ralenti (0.7) para que el motor nunca quede
             // en silencio total con el vehiculo detenido -- eso se leeria
             // como "motor apagado", no como "parado con el motor prendido".
             engineSource.pitch = Mathf.Lerp(0.7f, 1.6f, speedFrac);
-            engineSource.volume = Mathf.Lerp(0.25f, 0.6f, speedFrac);
+            engineSource.volume = Mathf.Lerp(0.2f, 0.45f, speedFrac) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);   // antes ignoraba el slider VFX
 
             // Marcha atras: tono mas grave que ir para adelante a la
             // misma velocidad absoluta, para que se note el cambio de

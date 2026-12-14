@@ -1,8 +1,8 @@
 # Dónde mirar los 9 puntos (5 minutos, en la build)
 
-1. **Nivel 1 terminado** — Menú → NIVEL 1 (tutorial simple, 8 pasos) → al final «NIVEL 1 COMPLETADO» con JUGAR NIVEL 2. Volvé al menú: el Nivel 1 dice COMPLETADO y el 2 dice SIGUIENTE.
+1. **Tutorial terminado** — Menú → TUTORIAL (tutorial simple, 8 pasos) → al final «TUTORIAL COMPLETADO» con JUGAR NIVEL 1 (Operación Cuartel). Volvé al menú: TUTORIAL dice COMPLETADO y NIVEL 1 dice SIGUIENTE; NIVEL 2 y NIVEL 3 bloqueados.
 2. **Enemigo grande** — Operación, objetivo 3 (Centro de datos) o Resistir: el pesado tiene el rombo sobre la cabeza, el láser parpadea antes de disparar, se agacha a recargar (tomale ventaja) y muere con una desintegración pesada.
-3. **Tutorial simple** — NIVEL 1: un gesto por paso, [E] para subir al tanque, y al final sentate en el cañón y derribá la ola.
+3. **Tutorial simple** — TUTORIAL: un gesto por paso, [E] para subir al tanque, y al final sentate en el cañón y derribá la ola.
 4. **Exterior de servidores** — Operación, salí del cuartel: el edificio del Centro de datos tiene franjas, rejillas, tubería, luces y cartel en las 4 caras.
 5. **Escudero** — Objetivo 1–2: cuerpo hueso con placa naranja y chevrones negros; se separa del desierto y del resto.
 6. **Muerte** — Matá a cualquiera: a los ~4 s destello y se deshace en cubos (pesado ~5,5 s).

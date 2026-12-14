@@ -68,6 +68,7 @@ namespace SP.Core
         static Loc()
         {
             foreach (var kv in LocTextos.Tutorial) if (!en.ContainsKey(kv.Key)) en[kv.Key] = kv.Value;
+            foreach (var kv in LocAjustes.Entradas) if (!en.ContainsKey(kv.Key)) en[kv.Key] = kv.Value;
             foreach (var kv in en) { es[kv.Value] = kv.Key; enNorm[Norm(kv.Key)] = kv.Value; }
         }
 

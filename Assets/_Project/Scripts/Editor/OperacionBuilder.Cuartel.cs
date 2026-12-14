@@ -85,7 +85,7 @@ namespace SP.EditorTools
 
             // Camino iluminado hasta el porton (por el centro: pasa por las tres aberturas centrales y rodea el comando).
             Pintura(estructura, "Camino_Cuartel", 0f, -280f, 8f, 120f, Asfalto, 0f, 0.0f, 0.08f);
-            for (int k = 0; k < 12; k++) Pintura(estructura, "Linea_Cuartel_" + k, 0f, -336f + k * 9.5f, 0.3f, 3.5f, Amarillo);
+            // 2026-12-14: sin rayas amarillas de calzada en el camino del cuartel (mismo defecto que Linea_Aprox).
             foreach (float z in new[] { -330f, -310f, -290f, -270f, -232f }) { Farola(estructura, -6.5f, z, false); Farola(estructura, 6.5f, z, false); }
             LuzPuntual(estructura, "Luz_Patio_1", -20f, 7f, -300f, new Color(1f, 0.93f, 0.8f), 3f, 24f);
             LuzPuntual(estructura, "Luz_Patio_2", 20f, 7f, -300f, new Color(1f, 0.93f, 0.8f), 3f, 24f);

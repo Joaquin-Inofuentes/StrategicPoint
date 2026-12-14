@@ -310,7 +310,7 @@ namespace SP.Mision
                 }
 
                 // musica: la tension sigue hasta el despegue y baja despues
-                if (tension != null && despego) tension.volume = Mathf.MoveTowards(tension.volume, 0.25f, dt * 0.25f);
+                if (tension != null && despego) tension.volume = Mathf.MoveTowards(tension.volume, 0.25f * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Music), dt * 0.25f);
 
                 // fundido final y titulo
                 if (t > Duracion - 3f)

@@ -640,6 +640,13 @@ namespace SP.Core
             fpsSuave = Mathf.Lerp(fpsSuave, 1f / Mathf.Max(0.001f, Time.unscaledDeltaTime), 0.05f);
             if (Time.unscaledTime < proximoIndicador) return;
             proximoIndicador = Time.unscaledTime + 1f;
+            // 2026-12-14: el indicador '[U] reportar BUG' es una herramienta de desarrollo: solo en el editor y en builds de desarrollo,
+            // no en la build de entrega (standalone sin Development Build).
+            if (!(Application.isEditor || Debug.isDebugBuild))
+            {
+                if (indicador != null) indicador.transform.parent.gameObject.SetActive(false);
+                return;
+            }
             bool hayJuego = PlayerInputDriver.Activo != null;
             if (indicador == null)
             {

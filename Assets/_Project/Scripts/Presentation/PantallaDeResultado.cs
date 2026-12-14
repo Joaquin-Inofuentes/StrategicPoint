@@ -26,6 +26,7 @@ namespace SP.Presentation
         // alfaFondo < 1 (bug #077: victoria de la Operacion, con la escena viva y en camara lenta detras): el fondo queda
         // translucido y se agrega un degrade oscuro en el centro para que la tabla se lea sobre la escena.
         public static float AlfaDeFondoUltimo { get; private set; } = 1f;
+        public static string TituloMostrado { get; private set; } = "";
 
         public static IEnumerator Animar(GameObject panel, List<EstadisticasDeMision.Fila> filas, Text statsViejo, float yInicio, float alfaFondo = 1f)
         {
@@ -46,6 +47,14 @@ namespace SP.Presentation
             Image degrade = null;
             if (colorFondo.a < 0.99f) degrade = CrearDegrade(panel.transform);
             var titulo = panel.transform.Find("Title") as RectTransform;
+            // Pedido 2026-11-27: la victoria de la Operacion es el NIVEL 1: el titulo dice NIVEL 1 COMPLETADO (la fila inicial de las estadisticas lo marca).
+            TituloMostrado = "";
+            if (titulo != null && filas != null && filas.Count > 0 && filas[0].Etiqueta == EstadisticasDeMision.EtiquetaNivel1Completado)
+            {
+                var textoTitulo = titulo.GetComponent<Text>();
+                if (textoTitulo != null) { textoTitulo.text = SP.Core.Loc.T("NIVEL 1 COMPLETADO"); }
+            }
+            { var tt = titulo != null ? titulo.GetComponent<Text>() : null; if (tt != null) TituloMostrado = tt.text; }
             var grupoTitulo = Grupo(titulo);
             var reintentar = panel.transform.Find("RetryButton") as RectTransform;
             var salir = panel.transform.Find("ExitButton") as RectTransform;

@@ -13,16 +13,37 @@ namespace SP.Presentation
         public const float DistanciaMaxima = 70f;
         public const float SegundosEntreAvisos = 1.2f;
 
-        static bool cargado, activos;
+        // PM2: el tamano (CHICO / MEDIO / GRANDE) se guarda en PlayerPrefs y lo usa SubtitulosView, que dibuja los subtitulos reales.
+        // Por defecto estan ACTIVOS (el selector de tamano no tendria efecto visible con la opcion apagada).
+        public enum Tam { Chico, Medio, Grande }
+        const string PrefTam = "sp_subtitulos_tamano";
+        public static readonly float[] Escalas = { 0.75f, 1f, 1.5f };
+        public static event System.Action TamanoCambio;
+        static bool cargado, activos, tamCargado;
+        static Tam tam = Tam.Medio;
         public static bool Activos
         {
-            get { if (!cargado) { activos = PlayerPrefs.GetInt(Pref, 0) == 1; cargado = true; } return activos; }
+            get { if (!cargado) { activos = PlayerPrefs.GetInt(Pref, 1) == 1; cargado = true; } return activos; }
         }
         public static void Poner(bool v) { activos = v; cargado = true; PlayerPrefs.SetInt(Pref, v ? 1 : 0); PlayerPrefs.Save(); }
+
+        public static Tam Tamano
+        {
+            get { if (!tamCargado) { tam = (Tam)Mathf.Clamp(PlayerPrefs.GetInt(PrefTam, (int)Tam.Medio), 0, 2); tamCargado = true; } return tam; }
+        }
+        public static float Escala => Escalas[(int)Tamano];
+        public static void PonerTamano(Tam t)
+        {
+            tam = t; tamCargado = true;
+            PlayerPrefs.SetInt(PrefTam, (int)t); PlayerPrefs.Save();
+            TamanoCambio?.Invoke();
+        }
+        public static void SiguienteTamano() => PonerTamano((Tam)(((int)Tamano + 1) % 3));
+        public static string TextoDeTamano() => Tamano == Tam.Chico ? "CHICO" : Tamano == Tam.Medio ? "MEDIO" : "GRANDE";
         public static int Emitidos { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { cargado = false; ultimo.Clear(); Emitidos = 0; }
+        static void Reiniciar() { cargado = false; tamCargado = false; TamanoCambio = null; ultimo.Clear(); Emitidos = 0; }
 
         static readonly Dictionary<string, float> ultimo = new Dictionary<string, float>();
 
@@ -73,7 +94,7 @@ namespace SP.Presentation
             if (texto == null) return;
             ultimo[e] = Time.unscaledTime;
             Emitidos++;
-            AlertQueue.Push(texto, AlertPriority.Baja, 1.6f);
+            SubtitulosView.Mostrar(texto);
         }
     }
 }

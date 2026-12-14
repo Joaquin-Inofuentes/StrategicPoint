@@ -48,7 +48,7 @@ namespace SP.UI
             if (raiz == null)
             {
                 // Sin canvas (menu principal, escena de prueba) no hay nada que pulir: no se reintenta un barrido por frame.
-                SP.Core.GameLog.Line("[HudPulido] sin Canvas en la escena: se desactiva");
+                SP.Core.GameLog.Line("[HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva");
                 enabled = false;
                 return;
             }

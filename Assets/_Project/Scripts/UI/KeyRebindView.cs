@@ -26,6 +26,10 @@ namespace SP.UI
         int listeningRow = -1;
         int listenStartFrame = -1;
 
+        // PM2: frame en que ESC cancelo una escucha (PauseController no debe cerrar tambien el panel con ese mismo ESC).
+        public static int UltimoEscapeFrame = -1;
+        static readonly Color ColorNormal = Color.white, ColorEscuchando = new Color(1f, 0.82f, 0.25f);
+
         public bool IsListening => listeningRow >= 0;
 
         // Expuesto para verificacion objetiva sin depender de la pantalla.
@@ -37,9 +41,14 @@ namespace SP.UI
             // no, quedaria capturando teclas de gameplay.
             listeningRow = -1;
             RefreshAll();
+            KeyBindings.Cambio += AlCambiarTeclas;
+            SP.Core.Loc.Cambio += AlCambiarTeclas;
         }
 
-        void OnDisable() => listeningRow = -1;
+        void OnDisable() { listeningRow = -1; KeyBindings.Cambio -= AlCambiarTeclas; SP.Core.Loc.Cambio -= AlCambiarTeclas; }
+
+        // Una tecla cambio (o el idioma): las filas se reescriben en el acto (el cambio tambien llega desde fuera del panel).
+        void AlCambiarTeclas() { if (!IsListening) RefreshAll(); }
 
         public void Bind(Button[] rows, Text[] labels, string[] actionIds)
         {
@@ -70,7 +79,10 @@ namespace SP.UI
             listenStartFrame = Time.frameCount; // (del Bug 4, si se aplica en el mismo commit)
             listeningRow = row;
             if (Labels[row] != null)
-                Labels[row].text = NameOf(ActionIds[row]) + ":  PRESIONA UNA TECLA";
+            {
+                Labels[row].text = SP.Core.Loc.T(NameOf(ActionIds[row])) + ":  " + SP.Core.Loc.T("PRESIONA UNA TECLA");
+                Labels[row].color = ColorEscuchando;
+            }
         }
 
         // Funcion pura, sin estado de escena: separa la REGLA (ignorar el
@@ -87,6 +99,7 @@ namespace SP.UI
 
             if (kb.escapeKey.wasPressedThisFrame)
             {
+                UltimoEscapeFrame = Time.frameCount;
                 listeningRow = -1;
                 RefreshAll();
                 return;
@@ -124,7 +137,8 @@ namespace SP.UI
             for (int i = 0; i < ActionIds.Length && i < Labels.Length; i++)
             {
                 if (Labels[i] == null) continue;
-                Labels[i].text = NameOf(ActionIds[i]) + ":  " + KeyBindings.DisplayName(ActionIds[i]);
+                Labels[i].text = SP.Core.Loc.T(NameOf(ActionIds[i])) + ":  " + KeyBindings.Etiqueta(ActionIds[i]);
+                Labels[i].color = ColorNormal;
             }
         }
 
@@ -157,6 +171,9 @@ namespace SP.UI
             { KeyBindings.CambiarAliado, "Cambiar de aliado (toque / mantener)" },
             { KeyBindings.VerRuta, "Ver la ruta al objetivo (mantener)" },
             { KeyBindings.VerTactico, "Ver coberturas del piso (mantener)" },
+            { KeyBindings.MinimapAgrandar, "Agrandar minimapa" },
+            { KeyBindings.MinimapCiclarTamano, "Ciclar tamano del minimapa" },
+            { KeyBindings.PlegarPasos, "Plegar pasos de la operacion" },
         };
 
         public static string NameOf(string actionId) =>

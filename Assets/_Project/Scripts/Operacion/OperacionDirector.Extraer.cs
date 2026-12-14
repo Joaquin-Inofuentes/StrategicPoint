@@ -410,8 +410,8 @@ namespace SP.Operacion
             ApagarCoberturaDeExtraer();
             GameLog.Line("[Operacion] VICTORIA");
             PartidaGuardada.Borrar();   // P10 (#120): misión cumplida, ya no hay nada que continuar
-            // R19 (punto 1, D6): el NIVEL 2 del menu queda terminado (con el tiempo de la mision; la fila de resultado la pone EstadisticasDeMision).
-            ProgresoDeNiveles.Completar(2, SP.Mision.EstadisticasDeMision.SegundosDeMision);
+            // R19 (punto 1, D6): el NIVEL 1 del menu (id 1) queda terminado (con el tiempo de la mision; la fila de resultado la pone EstadisticasDeMision).
+            ProgresoDeNiveles.Completar(ProgresoDeNiveles.IdOperacion, SP.Mision.EstadisticasDeMision.SegundosDeMision);
             var outcome = GameOutcomeController.Activo;
             if (outcome != null) outcome.ShowVictory(false, AlfaDeFondoDeVictoria);   // bug #077: se ve la toma final detras, en camara lenta
             if (!TomaFinalEnLaAzotea) SP.Presentation.TomaDeVictoria.Iniciar();   // bug #220: toma de cierre orbitando a la escuadra (en el techo sigue la toma del helicoptero yendose)

@@ -311,7 +311,7 @@ namespace SP.Presentation
             var slider = panel.transform.Find(label + "_Slider")?.GetComponent<Slider>();
             if (slider == null) return;
 
-            float saved = AudioDirector.GainFor(channel);
+            float saved = AudioDirector.ChannelSetting(channel);   // PM2: el valor del canal SIN el maestro
             slider.SetValueWithoutNotify(saved);
             if (valueTxt != null) valueTxt.text = saved.ToString("0.00");
             slider.onValueChanged.AddListener(v =>
@@ -346,6 +346,14 @@ namespace SP.Presentation
             // técnicamente, pero interrumpir esa escena breve con la
             // pausa se siente como un accidente, no una pausa a propósito).
             if (!IsPaused && input != null && input.IsHandlingDeath) return;
+
+            // PM2: si ESC acaba de cancelar la escucha de una tecla en el panel de reasignacion, ese mismo ESC no cierra tambien el panel.
+            if (SP.UI.KeyRebindView.UltimoEscapeFrame == Time.frameCount) return;
+            if (rebindPanel != null && rebindPanel.activeSelf)
+            {
+                var vr = rebindPanel.GetComponent<SP.UI.KeyRebindView>();
+                if (vr != null && vr.IsListening) return;
+            }
 
             // [ESC] va "un paso atrás" a la vez, nunca salta dos pantallas
             // de golpe: confirmar salida -> controles/config -> pausa.
@@ -572,6 +580,9 @@ namespace SP.Presentation
         {
             if (rebindPanel == null || rebindPanel.activeSelf) return;
             rebindPanel.SetActive(true);
+            transform.SetAsLastSibling();
+            rebindPanel.transform.SetAsLastSibling();   // PM2: tambien se abre desde Configuraciones: va encima de todo
+            SP.UI.PanelDeReasignacion.Acomodar((RectTransform)rebindPanel.transform);
             var view = rebindPanel.GetComponent<SP.UI.KeyRebindView>();
             if (view != null) view.RefreshAll();
             GameLog.Line("Se entro a remapear teclas");
@@ -581,7 +592,7 @@ namespace SP.Presentation
         {
             if (rebindPanel == null || !rebindPanel.activeSelf) return;
             rebindPanel.SetActive(false);
-            RefreshControlsList();
+            if (controlsPanel != null && controlsPanel.activeSelf) RefreshControlsList();
             GameLog.Line("Se salio de remapear teclas");
         }
 

@@ -88,7 +88,7 @@ namespace SP.UI
         public static Color AcentoDe(string nombre)
         {
             if (nombre.StartsWith("Sensibilidad")) return AcentoControl;
-            if (nombre == "Volumen" || nombre == "General" || nombre == "VFX" || nombre == "Voces") return AcentoSonido;
+            if (nombre == "Volumen" || nombre == "General" || nombre == "VFX" || nombre == "Musica" || nombre == "Voces") return AcentoSonido;
             return AcentoInterfaz;
         }
 

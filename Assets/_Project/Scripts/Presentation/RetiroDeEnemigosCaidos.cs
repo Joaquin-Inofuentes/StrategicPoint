@@ -94,7 +94,7 @@ namespace SP.Presentation
 
         static void AlCargar(Scene s, LoadSceneMode modo) => Asegurar(s);
 
-        // R19: tambien en el tutorial (el Nivel 1 debe mostrar lo mismo).
+        // R19: tambien en el tutorial (el tutorial debe mostrar lo mismo que el NIVEL 1, la Operacion).
         public static bool AplicaEn(string escena) =>
             escena != null && (escena.StartsWith("SC_Operacion", System.StringComparison.Ordinal) || escena.StartsWith("SC_Tutorial", System.StringComparison.Ordinal));
 

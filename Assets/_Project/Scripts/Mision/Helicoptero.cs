@@ -148,9 +148,9 @@ namespace SP.Mision
             sonido.loop = true;
             sonido.spatialBlend = 1f;
             sonido.minDistance = 12f;
-            sonido.maxDistance = 220f;
+            sonido.maxDistance = 150f;   // 2026-11-27: antes 220 m (se oia en todo el mapa)
             sonido.rolloffMode = AudioRolloffMode.Linear;
-            sonido.volume = Mathf.Clamp01(VolumenExtra) <= 0f ? 0f : 0.35f;   // la cinematica de rapel lo enciende con VolumenExtra = 0: sin golpe de sonido al activarlo
+            sonido.volume = Mathf.Clamp01(VolumenExtra) <= 0f ? 0f : 0.2f;   // la cinematica de rapel lo enciende con VolumenExtra = 0: sin golpe de sonido al activarlo
             sonido.Play();
         }
 
@@ -456,7 +456,8 @@ namespace SP.Mision
                 // igual de fuerte aunque el jugador bajara "Efectos" a
                 // cero en Opciones. GainFor se relee cada frame (barato,
                 // cache en memoria) para que el slider surta efecto en vivo.
-                sonido.volume = Mathf.Lerp(0.30f, 1f, k) * arrancando * Mathf.Clamp01(VolumenExtra) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);
+                // 2026-11-27: tope 1.0 -> 0.5 (el rotor real va a -22 dB RMS y es un lazo continuo: a 1.0 tapaba disparos y voces).
+                sonido.volume = Mathf.Lerp(0.16f, 0.5f, k) * arrancando * Mathf.Clamp01(VolumenExtra) * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx);
                 sonido.pitch = Mathf.Lerp(0.85f, 1.25f, k);
                 if (sonidoApagado && sonido.isPlaying) sonido.Stop();
             }

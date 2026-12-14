@@ -54,11 +54,11 @@ namespace SP.UI
         {
             Daltonismo = false;
             HudMinimo = false;
-            // Tamano de interfaz, daltonismo, HUD minimo y subtitulos se quitaron de Configuraciones a pedido: cualquier valor
-            // guardado por una version anterior se descarta para que no quede una opcion activa sin forma de apagarla.
+            // Tamano de interfaz, daltonismo y HUD minimo se quitaron de Configuraciones a pedido: cualquier valor guardado por una
+            // version anterior se descarta para que no quede una opcion activa sin forma de apagarla. Los SUBTITULOS (PM2) vuelven a
+            // tener control en Configuraciones y su valor persiste.
             Escala = 1f;
             PlayerPrefs.DeleteKey(PrefEscala);
-            SP.Presentation.Subtitulos.Poner(false);
             UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargarEscena;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargarEscena;
             if (Application.isEditor) return;   // en el Editor no se toca la ventana del juego ni la calidad

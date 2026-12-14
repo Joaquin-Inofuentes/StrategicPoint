@@ -123,6 +123,16 @@ namespace SP.Player
 
         static Dictionary<string, Key> current;
 
+        // PM2: aviso de que una tecla cambio. Los carteles que nombran teclas (interaccion, tutorial, HUD) se reescriben al
+        // recibirlo, asi que reasignar E -> X se ve en pantalla sin reiniciar.
+        public static event System.Action Cambio;
+        public static int Version { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarEventos() { Cambio = null; current = null; Version++; }
+
+        static void Avisar() { Version++; Cambio?.Invoke(); }
+
         static void EnsureLoaded()
         {
             if (current != null) return;
@@ -163,6 +173,7 @@ namespace SP.Player
             current[actionId] = key;
             PlayerPrefs.SetInt(PrefKey(actionId), (int)key);
             PlayerPrefs.Save();
+            Avisar();
             return freedAction;
         }
 
@@ -175,10 +186,11 @@ namespace SP.Player
                 PlayerPrefs.DeleteKey(PrefKey(kv.Key));
             }
             PlayerPrefs.Save();
+            Avisar();
         }
 
         // Solo para tests: fuerza releer PlayerPrefs en la proxima consulta.
-        public static void InvalidateCache() => current = null;
+        public static void InvalidateCache() { current = null; Version++; }
 
         public static IEnumerable<string> AllActions => defaults.Keys;
 
@@ -283,6 +295,91 @@ namespace SP.Player
         {
             var key = Get(actionId);
             return key == Key.None ? "-" : key.ToString().ToUpperInvariant();
+        }
+
+        // ---- PM2: etiquetas de teclas para TODO texto en pantalla ----
+        // true si alguna accion tiene una tecla distinta de la de fabrica (mientras sea false no hay nada que reescribir en pantalla).
+        static int versionHay = -1; static bool hay;
+        public static bool HayReasignadas
+        {
+            get
+            {
+                if (versionHay == Version) return hay;
+                EnsureLoaded();
+                hay = false;
+                foreach (var kv in defaults) if (!current.TryGetValue(kv.Key, out var k) || k != kv.Value) { hay = true; break; }
+                versionHay = Version;
+                return hay;
+            }
+        }
+
+        public static Key PorDefecto(string actionId) => defaults.TryGetValue(actionId, out var k) ? k : Key.None;
+
+        // Nombre corto de una tecla fisica ("E", "TAB", "ESPACIO", "SHIFT"...).
+        public static string NombreDeTecla(Key key)
+        {
+            switch (key)
+            {
+                case Key.None: return "-";
+                case Key.Space: return "ESPACIO";
+                case Key.Backquote: return "`";
+                case Key.Comma: return ",";
+                case Key.Period: return ".";
+                case Key.Semicolon: return ";";
+                case Key.Minus: return "-";
+                case Key.Equals: return "=";
+                case Key.Slash: return "/";
+                case Key.Backslash: return "\\";
+                case Key.Quote: return "'";
+                case Key.LeftBracket: return "[";
+                case Key.RightBracket: return "]";
+                case Key.LeftShift: case Key.RightShift: return "SHIFT";
+                case Key.LeftCtrl: case Key.RightCtrl: return "CTRL";
+                case Key.LeftAlt: case Key.RightAlt: return "ALT";
+                case Key.Escape: return "ESC";
+                case Key.Enter: case Key.NumpadEnter: return "ENTER";
+                case Key.Tab: return "TAB";
+                case Key.UpArrow: return "FLECHA ARRIBA";
+                case Key.DownArrow: return "FLECHA ABAJO";
+                case Key.LeftArrow: return "FLECHA IZQ.";
+                case Key.RightArrow: return "FLECHA DER.";
+            }
+            string s = key.ToString().ToUpperInvariant();
+            if (s.Length == 6 && s.StartsWith("DIGIT")) return s.Substring(5);
+            return s;
+        }
+
+        // Etiqueta de la tecla VIGENTE de una accion, p. ej. Etiqueta(Interactuar) = "E" (o "X" si el jugador la reasigno).
+        public static string Etiqueta(string actionId) => NombreDeTecla(Get(actionId));
+
+        // La misma, entre corchetes: "[E]".
+        public static string Corchetes(string actionId) => "[" + Etiqueta(actionId) + "]";
+
+        // Los carteles del juego escriben la tecla por defecto entre corchetes ("[E] SUBIR AL TANQUE"). Cada token se mapea a la accion que
+        // lo usa; Texto() lo reemplaza por la tecla vigente. Si la accion no tiene tecla, queda el token original.
+        static readonly Dictionary<string, string> tokenAAccion = new Dictionary<string, string>
+        {
+            { "E", Interactuar }, { "F", AtaqueCuchillo }, { "G", Granada }, { "R", Recargar }, { "Q", CiclarPosesion },
+            { "C", CambiarAliado }, { "T", VerTactico }, { "TAB", AlternarVista }, { "H", Controles }, { "I", VerRuta }, { "X", CancelarOrden },
+            { "O", SubirBajarVehiculo }, { "V", PlegarPasos }, { "U", MarcarBug },
+        };
+        static readonly System.Text.RegularExpressions.Regex reToken = new System.Text.RegularExpressions.Regex(@"\[(E|F|G|R|Q|C|T|TAB|H|I|X|O|V|U)\]");
+        static readonly System.Text.RegularExpressions.Regex reTecla = new System.Text.RegularExpressions.Regex(@"\{tecla:([a-z_]+)\}");
+
+        // Devuelve el texto con las teclas de los corchetes reemplazadas por las vigentes. Tambien acepta "{tecla:interactuar}".
+        public static string Texto(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return texto;
+            if (texto.IndexOf('[') >= 0)
+                texto = reToken.Replace(texto, m =>
+                {
+                    if (!tokenAAccion.TryGetValue(m.Groups[1].Value, out var accion)) return m.Value;
+                    var k = Get(accion);
+                    return k == Key.None ? m.Value : "[" + NombreDeTecla(k) + "]";
+                });
+            if (texto.IndexOf("{tecla:", System.StringComparison.Ordinal) >= 0)
+                texto = reTecla.Replace(texto, m => Etiqueta(m.Groups[1].Value));
+            return texto;
         }
     }
 }

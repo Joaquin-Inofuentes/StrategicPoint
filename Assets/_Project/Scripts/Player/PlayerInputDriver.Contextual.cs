@@ -144,8 +144,7 @@ namespace SP.Player
                         // y la accion no es null: asi el proximo toque de Q no cae en el doble toque de SEGUIR TODOS.
                         if (o.Habilitado && !o.Completo && o.ElegirOperador(DestinatariosPorSub(0, out _)) == null && o.PuedeOperar(yo))
                         {
-                            string tecla = KeyBindings.DisplayName(KeyBindings.Interactuar);
-                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETA [{tecla}] PARA {o.NombreParaOrden}");
+                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETA [E] PARA {o.NombreParaOrden}");
                             OrderService.PlayRejectSound();
                             return "ACERCATE";
                         }

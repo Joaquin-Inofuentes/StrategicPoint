@@ -6,7 +6,7 @@ Plan: `Docs/PLAN_R19_v2.md` (v1 de Claude Sonnet 5.5, mejorado por Fable 5.2 alt
 
 | # | Punto | Check | Resultado |
 |---|---|---|---|
-| 1 | Nivel 1 terminado | 994a, 994b | OK. Panel «NIVEL 1 COMPLETADO» + JUGAR NIVEL 2; menú con COMPLETADO·mm:ss y SIGUIENTE; Nivel 2 marca completado. |
+| 1 | Tutorial y NIVEL 1 terminados | 994a, 994b | OK. Panel «TUTORIAL COMPLETADO» + JUGAR NIVEL 1; menú TUTORIAL / NIVEL 1 · OPERACION CUARTEL / NIVEL 2 / NIVEL 3 con COMPLETADO·mm:ss y SIGUIENTE; la Operación (NIVEL 1) marca completado. |
 | 2 | Enemigo grande (pesado) | 994c, 994d | OK. Marcador y barra sobre la cabeza, láser parpadea, recarga castigada x1,5, anuncio, pasos con sacudida, muerte con 20 cubos. |
 | 3 | Tutorial simple | 994e, 994f | OK. 8 pasos de un gesto, [E] para subir, cañón con ola al sentarse, autoplayer 0 fallos. Completo (36) intacto. |
 | 4 | Vestir exterior servidores | 994g, 994h | OK. Cobertura por cara de 0–32 % a 87–97 %; costo de render +0,6 %; sin tapar entradas ni NavMesh. |
@@ -44,3 +44,11 @@ Atlas de la zona final: `ATLAS_R20_zona_final.jpg`. Cola completa en `Docs/COLA_
 Validación conjunta final: suite headless OK; 994a-p y 994w, 995a/b/d, 996a-d, 997a-c, 998a/b, #097j, #311u, #384a, #101i, #993a, #992a, #111, #243a, #990a-o,q, #991a-c, #501c y #501g OK. #501g se ajustó para ignorar la flecha-guía `GuiaDeMando` (no es un sólido). Build Windows64 hecha desde el Editor abierto (Succeeded); RAR en `Build/StrategicPoint.rar`.
 
 No verificado: teclado/mouse reales, dificultad con una persona (la medición del blindado es un jugador simulado), rendimiento en la PC del dueño. Siguen sin ajustarse en origen los colliders grandes de PuertasDeAcceso/fuente/escombros (los cubre el arreglo de runtime, pero siguen frenando soldados y cámara).
+
+---
+# Carrera en tanque: presion sin bajas (2026-11-27)
+
+Pedido: "si no mato a ninguno muero" y que se puedan perder soldados. Medicion previa (#997d pasivo / #997c activo): ambos llegaban con ~40 % de vida, matar no cambiaba nada y la escuadra no se hería nunca.
+Cambio (`OperacionDirector.Huida.cs`): tras 12 s sin derribar nada (camionetas, tanques enemigos, halcon) el dano al tanque y su presupuesto suben en rampa de 25 s hasta x4; cada baja lo reinicia. Con el tanque < 45 % cada golpe hiere a un acompanante (nunca al conductor).
+Medido: sin disparar, el tanque cae 3/3 (66-70 s, 1 soldado caido en 3); con juego razonable llega 3/3 con 36-44 % y 0-29 % de heridas en la escuadra. Regresion OK: #997a/b, #097j, #311u, #994m/n/w.
+No verificado: juego humano real (la punteria simulada es 75 %).

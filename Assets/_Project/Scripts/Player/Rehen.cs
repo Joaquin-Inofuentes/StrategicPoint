@@ -107,7 +107,7 @@ namespace SP.Player
 
             proximoAviso = Time.time + SegundosEntreAvisos;
             if (tonoAviso == null) tonoAviso = CrearTonoAviso();
-            if (audioSource != null && tonoAviso != null) audioSource.PlayOneShot(tonoAviso, 0.9f);
+            if (audioSource != null && tonoAviso != null) audioSource.PlayOneShot(tonoAviso, 0.6f * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Sfx));   // 2026-11-27: respeta el slider VFX y baja de 0.9 (con el volumen de la fuente quedaba 0.72)
             GameLogRehen();
         }
 

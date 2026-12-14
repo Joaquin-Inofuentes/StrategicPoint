@@ -28,7 +28,9 @@ namespace SP.Presentation
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { instance = null; active = null; }
 
-        public static float UserVolumeCeiling => PlayerPrefs.GetFloat(PrefVolume, 1f);
+        // 2026-11-27: el techo del oyente es 1. El volumen maestro del jugador YA se aplica en AudioDirector.GainFor (lo multiplican
+        // todas las fuentes); recuperar hacia sp_volume lo aplicaba una segunda vez tras la primera sordera (maestro 0.5 quedaba en 0.25).
+        public static float UserVolumeCeiling => 1f;
 
         // Cuanto se atenua como maximo (0.25 = queda el 25% del techo).
         const float MaxDuckFactor = 0.25f;

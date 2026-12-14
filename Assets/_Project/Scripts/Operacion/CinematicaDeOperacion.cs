@@ -44,7 +44,7 @@ namespace SP.Operacion
 
         public static readonly string[] Titulos =
         {
-            "INFILTRÁ EL CUARTEL", "VOLÁ LOS DOS PUESTOS", "CENTRO DE DATOS", "EL BLINDADO", "LA CIUDAD", "EXTRACCIÓN",
+            "INFILTRÁ EL CUARTEL", "VOLÁ EL PORTÓN BLINDADO", "CENTRO DE DATOS", "EL BLINDADO", "LA CIUDAD", "EXTRACCIÓN",
         };
         public static readonly string[] Textos =
         {
@@ -316,7 +316,7 @@ namespace SP.Operacion
             C(tB + new Vector3(24f, 17f, 20f), tB + Vector3.up * 5f, 7f, "DESPUÉS ELIMINÁ A TODO EL CUARTEL", null, VozDeCinematica.Cuartel);
 
             // 2) Los dos puestos y el centro de datos.
-            C(new Vector3(0f, 30f, -160f), new Vector3(0f, 3f, -110f), 14f, "VOLÁ LOS 2 PUESTOS · DESCARGÁ LOS DATOS", null, VozDeCinematica.CentroDeDatos);
+            C(new Vector3(0f, 30f, -160f), new Vector3(0f, 3f, -110f), 14f, "VOLÁ EL PORTÓN · DESCARGÁ LOS DATOS", null, VozDeCinematica.CentroDeDatos);
             C(new Vector3(0f, 34f, -100f), new Vector3(0f, 2f, -50f), 16f);
             C(new Vector3(0f, 32f, -40f), new Vector3(0f, 2f, 10f), 14f);
 

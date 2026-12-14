@@ -442,8 +442,9 @@ namespace SP.EditorTools
                 if (layout == null) return;
                 Check("Existen las secciones y los controles de pantalla, resolucion e idioma", sp.Find("Sec_Sonido") != null && sp.Find("Sec_Interfaz") != null && sp.Find("Sec_Control") != null
                     && sp.Find("Sec_Pantalla") != null && sp.Find("Pantalla") != null && sp.Find("Resolucion") != null && sp.Find("Aplicar") != null && sp.Find("Idioma") != null);
-                Check("Se quitaron de Configuraciones tamano de interfaz, daltonismo, HUD minimo y subtitulos",
-                    sp.Find("Escala") == null && sp.Find("Daltonismo") == null && sp.Find("HudMinimo") == null && sp.Find("Subtitulos") == null && sp.Find("AjustesExtra") == null);
+                // PM2: los subtitulos VUELVEN a Configuraciones (consigna: tamano de subtitulos); el resto sigue fuera.
+                Check("Se quitaron de Configuraciones tamano de interfaz, daltonismo y HUD minimo; los subtitulos volvieron (PM2)",
+                    sp.Find("Escala") == null && sp.Find("Daltonismo") == null && sp.Find("HudMinimo") == null && sp.Find("Subtitulos") != null && sp.Find("AjustesExtra") == null);
 
                 // Control negativo: el detector NO es ciego (una etiqueta de 10 de alto con fuente 18 tiene que marcarse).
                 var etiqueta = sp.Find("Volumen_Label") as RectTransform;

@@ -27,6 +27,8 @@ namespace SP.Presentation
             if (playBtn != null) { playBtn.onClick.AddListener(OnPlayClicked); SP.UI.ButtonSfx.Attach(playBtn); }
             if (exitBtn != null) { exitBtn.onClick.AddListener(OnExitClicked); SP.UI.ButtonSfx.Attach(exitBtn); }
             PrepararContinuar(canvasRoot, playBtn, tutorialBtn, exitBtn);
+            PrepararConfiguraciones(canvasRoot, exitBtn);
+            OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
 
             confirmExitPanel = canvasRoot.Find("ConfirmExitPanel")?.gameObject;
@@ -74,10 +76,53 @@ namespace SP.Presentation
             botonContinuar.onClick.RemoveAllListeners();
             botonContinuar.onClick.AddListener(OnContinuarClicked);
             SP.UI.ButtonSfx.Attach(botonContinuar);
-            // Columna: CONTINUAR, JUGAR, TUTORIAL, SALIR (el panel de fondo crece 70 hacia abajo).
-            Colocar(botonContinuar, 62f); Colocar(jugar, -8f); Colocar(tutorial, -78f); Colocar(salir, -148f);
+            // La columna se ordena en OrdenarColumna (CONTINUAR, JUGAR, TUTORIAL, CONFIGURACIONES, SALIR).
+        }
+
+        // PM2: CONFIGURACIONES en el menu principal. Abre el MISMO panel que la pausa (PauseController en modo menu: sin PausePanel).
+        Button botonConfiguraciones;
+        PauseController controladorDeAjustes;
+        public Button BotonConfiguraciones => botonConfiguraciones;
+
+        void PrepararConfiguraciones(Transform raiz, Button salir)
+        {
+            if (salir == null) return;
+            var go = Instantiate(salir.gameObject, raiz);
+            go.name = "SettingsButton";
+            go.GetComponent<Image>().color = new Color(0.3f, 0.45f, 0.7f);
+            var t = go.GetComponentInChildren<Text>(true);
+            if (t != null) { t.text = "CONFIGURACIONES"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 21; }
+            botonConfiguraciones = go.GetComponent<Button>();
+            botonConfiguraciones.onClick.RemoveAllListeners();
+            botonConfiguraciones.onClick.AddListener(OnConfiguracionesClicked);
+            SP.UI.ButtonSfx.Attach(botonConfiguraciones);
+        }
+
+        public void OnConfiguracionesClicked()
+        {
+            if (controladorDeAjustes == null && transform.parent != null) controladorDeAjustes = transform.parent.GetComponentInChildren<PauseController>(true);
+            if (controladorDeAjustes != null) controladorDeAjustes.OnSettingsClicked();
+        }
+
+        // Los botones de arriba hacia abajo cada 70, con el primero donde estaba JUGAR; el panel de fondo se agranda para contenerlos.
+        void OrdenarColumna(Transform raiz, params Button[] botones)
+        {
+            int n = 0;
+            foreach (var b in botones) if (b != null) n++;
+            if (n == 0) return;
+            // Con 3 botones queda como siempre (50, -20, -90); con mas, el paso baja a 66 / 62 para no tapar el consejo de abajo.
+            float paso = n <= 3 ? 70f : n == 4 ? 66f : 62f;
+            float primero = n <= 3 ? 50f : n == 4 ? 56f : 62f;
+            float y = primero;
+            foreach (var b in botones) { if (b == null) continue; Colocar(b, y); y -= paso; }
+            float ultimo = primero - (n - 1) * paso;
             var panel = raiz.Find("PanelBotones") as RectTransform;
-            if (panel != null) { panel.sizeDelta = new Vector2(panel.sizeDelta.x, panel.sizeDelta.y + 70f); panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, panel.anchoredPosition.y - 35f); }
+            if (panel != null)
+            {
+                float arriba = primero + 39f, abajo = ultimo - 39f;
+                panel.sizeDelta = new Vector2(panel.sizeDelta.x, arriba - abajo);
+                panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, (arriba + abajo) * 0.5f);
+            }
         }
 
         // R17 2.13: TUTORIAL abre el simple (11 pasos); este boton chico, pegado a la derecha de TUTORIAL, abre el completo.
@@ -136,7 +181,7 @@ namespace SP.Presentation
         }
 
         // ------------------------------------------------------------------
-        // Selector de niveles (grid de 2x2). Nivel 1 y 2 juegan; 3 y 4 estan "desactivados": se ven apagados y al hacerles click
+        // Selector de niveles (grid de 2x2). Tutorial y Nivel 1 juegan; Nivel 2 y 3 estan "desactivados": se ven apagados y al hacerles click
         // sale un cartel de "en desarrollo" (por eso NO usan Button.interactable=false, que ignora el click).
         // ------------------------------------------------------------------
         GameObject panelNiveles, popupEnDesarrollo;
@@ -144,17 +189,24 @@ namespace SP.Presentation
         public GameObject PopupEnDesarrollo => popupEnDesarrollo;
         public string UltimoNivelPedido { get; private set; }
 
-        static readonly string[] NombresDeNivel = { "NIVEL 1", "NIVEL 2", "NIVEL 3", "NIVEL 4" };
-        // R17c: el Nivel 1 viejo (Strategic Point, SC_Gameplay con eleccion de dificultad) quedo OCULTO: el Nivel 1 del selector es ahora el TUTORIAL
-        // y el Nivel 2 sigue siendo la Operacion Cuartel (ciudad y ruta). El codigo del nivel viejo (MostrarDificultad) se conserva sin entrada en el menu.
-        static readonly string[] TitulosDeNivel = { "TUTORIAL", "OPERACION CUARTEL", "PROXIMAMENTE", "PROXIMAMENTE" };
+        // R19 (renumeracion del dueno): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Operacion Cuartel), 3 = NIVEL 2 (Strategic Point, mision clasica, activada 2026-12-14), 4 = NIVEL 3 (bloqueado).
+        // El nivel viejo (Strategic Point, SC_Gameplay con eleccion de dificultad) sigue OCULTO (MostrarDificultad se conserva sin entrada en el menu).
+        static readonly string[] NombresDeNivel = { "TUTORIAL", "NIVEL 1", "NIVEL 2", "NIVEL 3" };
+        static readonly string[] TitulosDeNivel = { "ENTRENAMIENTO", "OPERACION CUARTEL", "STRATEGIC POINT", "PROXIMAMENTE" };
+        // Id de ProgresoDeNiveles de cada tarjeta (tutorial = 0, operacion = 1; -1 = sin progreso).
+        static readonly int[] IdDeProgreso = { ProgresoDeNiveles.IdTutorial, ProgresoDeNiveles.IdOperacion, -1, -1 };
+        // "NOMBRE · TITULO" de la tarjeta n (1..4) y si se puede jugar. Para los checks (sin Find).
+        public static string TextoDeTarjeta(int n) => n >= 1 && n <= NombresDeNivel.Length ? NombresDeNivel[n - 1] + " · " + TitulosDeNivel[n - 1] : "";
+        public static bool TarjetaJugable(int n) => n >= 1 && n <= NivelDisponible.Length && NivelDisponible[n - 1];
         static readonly string[] DescripcionesDeNivel =
         {
             "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica.",
             "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero.",
-            "", ""
+            // 2026-12-14: la mision clasica (SC_Gameplay) vuelve al menu como NIVEL 2; al elegirla se pide la dificultad.
+            "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad.",
+            ""
         };
-        static readonly bool[] NivelDisponible = { true, true, false, false };
+        static readonly bool[] NivelDisponible = { true, true, true, false };
 
         public void MostrarNiveles()
         {
@@ -185,7 +237,7 @@ namespace SP.Presentation
             grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.MiddleCenter;
 
-            var colores = new[] { new Color(0.2f, 0.45f, 0.62f), new Color(0.62f, 0.33f, 0.16f), new Color(0.2f, 0.22f, 0.26f), new Color(0.2f, 0.22f, 0.26f) };
+            var colores = new[] { new Color(0.2f, 0.45f, 0.62f), new Color(0.62f, 0.33f, 0.16f), new Color(0.25f, 0.45f, 0.28f), new Color(0.2f, 0.22f, 0.26f) };
             for (int i = 0; i < 4; i++)
             {
                 int n = i + 1;
@@ -244,14 +296,16 @@ namespace SP.Presentation
         {
             for (int i = 0; i < 4; i++)
             {
-                int n = i + 1;
+                int id = IdDeProgreso[i];
                 var t = estadoDeNivel[i];
                 if (t == null) continue;
-                bool completo = NivelDisponible[i] && ProgresoDeNiveles.EstaCompleto(n);
-                bool siguiente = n == 2 && NivelDisponible[i] && ProgresoDeNiveles.EstaCompleto(1) && !ProgresoDeNiveles.EstaCompleto(2);
+                bool completo = NivelDisponible[i] && id >= 0 && ProgresoDeNiveles.EstaCompleto(id);
+                // SIGUIENTE = el Nivel 1 (Operacion) cuando el tutorial esta completo y la operacion todavia no.
+                bool siguiente = id == ProgresoDeNiveles.IdOperacion && NivelDisponible[i]
+                    && ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial) && !ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
                 if (completo)
                 {
-                    float mejor = ProgresoDeNiveles.MejorTiempo(n);
+                    float mejor = ProgresoDeNiveles.MejorTiempo(id);
                     t.text = TextoCompletado + (mejor > 0f ? " · " + ProgresoDeNiveles.Formato(mejor) : "");
                     t.color = ColorCompletado;
                 }
@@ -271,15 +325,17 @@ namespace SP.Presentation
         public void ElegirNivel(int n)
         {
             if (actionTaken) return;
-            UltimoNivelPedido = "Nivel " + n;
+            // n = tarjeta (1..4): 1 = tutorial, 2 = Nivel 1 (Operacion), 3/4 = Nivel 2/3 (bloqueados).
+            UltimoNivelPedido = n == 1 ? "Tutorial" : "Nivel " + (n - 1);
             if (n < 1 || n > NivelDisponible.Length || !NivelDisponible[n - 1]) { MostrarEnDesarrollo(n); return; }
-            if (n == 1) { OnTutorialClicked(); return; }   // Nivel 1 = tutorial (el nivel viejo esta oculto)
+            if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
+            if (n == 3) { GameLog.Line("Se selecciono el nivel 2: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-14: SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
-            GameLog.Line("Se selecciono el nivel 2: Operacion Cuartel");
+            GameLog.Line("Se selecciono el nivel 1: Operacion Cuartel");
             SceneLoader.Cargar("SC_Operacion");
         }
 
-        // Ventana de confirmacion: "NIVEL 3 · EN DESARROLLO".
+        // Ventana de confirmacion: "NIVEL 2 · EN DESARROLLO" (n = tarjeta 1..4).
         public void MostrarEnDesarrollo(int n)
         {
             var raiz = transform.parent;
@@ -318,7 +374,7 @@ namespace SP.Presentation
                 SP.UI.ButtonSfx.Attach(ob);
             }
             var titulo = popupEnDesarrollo.transform.Find("Caja/TextoTitulo")?.GetComponent<Text>();
-            if (titulo != null) titulo.text = "NIVEL " + n + " · EN DESARROLLO";
+            if (titulo != null) titulo.text = (n >= 1 && n <= NombresDeNivel.Length ? NombresDeNivel[n - 1] : "NIVEL " + (n - 1)) + " · EN DESARROLLO";
             popupEnDesarrollo.transform.SetAsLastSibling();
             popupEnDesarrollo.SetActive(true);
         }

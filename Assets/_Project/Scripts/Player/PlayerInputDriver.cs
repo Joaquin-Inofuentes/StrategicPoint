@@ -3158,7 +3158,7 @@ namespace SP.Player
             // apretar ni que hace. Solo se llena cuando "destacado" termina
             // en true (hay una accion de verdad lista, no solo informativa).
             string pista = null;
-            string tecla = KeyBindings.DisplayName(KeyBindings.Interactuar);
+            // PM2: el cartel lleva el token [E]; KeyBindings.Texto / TeclasEnPantalla lo cambian por la tecla vigente.
 
             switch (aim.Type)
             {
@@ -3176,7 +3176,7 @@ namespace SP.Player
                     if (aim.Soldier.Role == RoleType.Civilian) destacado = Herido(aim.Soldier) && PedidoDeCuracion.MedicoDisponible(aim.Soldier) != null;
                     else if (Herido(aim.Soldier) && PedidoDeCuracion.MedicoDisponible(aim.Soldier) != null) destacado = true;
                     else destacado = false; // simplemente te sigue: interactuable, pero sin accion urgente
-                    if (destacado) pista = $"APRETÁ [{tecla}] PARA CURAR";
+                    if (destacado) pista = "APRETÁ [E] PARA CURAR";
                     break;
                 case AimTargetType.Caido:
                     if (aim.Soldier == null) break;
@@ -3186,7 +3186,7 @@ namespace SP.Player
                     mostrar = true;
                     ancla = aim.Soldier.transform.position + Vector3.up * AlturaGearSoldado;
                     destacado = true;   // mantener [E] revive con cualquier clase (UpdateRevivalHold), no solo con medico vivo
-                    pista = $"MANTENGA [{tecla}] PARA REVIVIR";
+                    pista = "MANTENGA [E] PARA REVIVIR";
                     break;
                 case AimTargetType.Cubrirse:
                 case AimTargetType.Obstacle:
@@ -3223,7 +3223,7 @@ namespace SP.Player
                     {
                         mostrar = true; destacado = true;
                         ancla = aim.Vehicle.transform.position + Vector3.up * AlturaGearVehiculo;
-                        pista = $"APRETÁ [{tecla}] PARA ENTRAR";
+                        pista = "APRETÁ [E] PARA ENTRAR";
                     }
                     // Bug #294 ("las marcas en el piso, no en el aire"): un vehiculo DESTRUIDO ya no ofrece ninguna accion; su engranaje informativo flotaba a 3,6 m. Sin marca.
                     break;
@@ -3233,7 +3233,7 @@ namespace SP.Player
                         mostrar = true;
                         destacado = aim.Torreta.Libre;
                         ancla = aim.Torreta.transform.position + Vector3.up * AlturaGearTorreta;
-                        if (destacado) pista = $"APRETÁ [{tecla}] PARA USAR";
+                        if (destacado) pista = "APRETÁ [E] PARA USAR";
                     }
                     break;
                 case AimTargetType.Interactuar:

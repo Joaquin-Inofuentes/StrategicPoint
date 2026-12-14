@@ -206,7 +206,7 @@ namespace SP.Player
             }
             for (int i = n; i < rombos.Count; i++) { rombos[i].gameObject.SetActive(false); nombres[i].gameObject.SetActive(false); }
             RombosVisibles = n;
-            Pista = Candidato != null ? $"SOLTÁ [{KeyBindings.DisplayName(KeyBindings.CambiarAliado)}] PARA CONTROLAR A {NombreCorto(Candidato)}" : "NINGÚN ALIADO PARA CONTROLAR";
+            Pista = Candidato != null ? $"SOLTÁ [C] PARA CONTROLAR A {NombreCorto(Candidato)}" : "NINGÚN ALIADO PARA CONTROLAR";
             pista.text = Pista;
             if (!pista.gameObject.activeSelf) pista.gameObject.SetActive(true);
         }

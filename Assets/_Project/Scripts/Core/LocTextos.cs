@@ -337,7 +337,7 @@ namespace SP.Core
             { "2 · despegue", "2 · takeoff" },
             { "3 · la horda", "3 · the horde" },
             { "MUERTO", "DEAD" },
-            // R19 (punto 3): tutorial simple v2 (Tutorial/TutorialManager.Simple.cs) y cierre del Nivel 1 (VictoriaTutorial)
+            // R19 (punto 3): tutorial simple v2 (Tutorial/TutorialManager.Simple.cs) y cierre del tutorial (VictoriaTutorial; el NIVEL 1 es la Operacion)
             { "Mira alrededor con el MOUSE", "Look around with the MOUSE" },
             { "Mueve el MOUSE: mira a los costados y después arriba y abajo.", "Move the MOUSE: look to the sides, then up and down." },
             { "Derriba al enemigo quieto (rojo)", "Take down the standing enemy (red)" },
@@ -359,9 +359,10 @@ namespace SP.Core
             { "Presiona [2]: te sientas en el CAÑÓN del tanque.", "Press [2]: you take the tank's CANNON seat." },
             { "Derriba 3 enemigos con el cañón", "Take down 3 enemies with the cannon" },
             { "¡Vienen enemigos! Apunta con el mouse y dispara el cañón con el CLIC IZQUIERDO.", "Enemies incoming! Aim with the mouse and fire the cannon with the LEFT CLICK." },
-            { "¡Nivel 1 completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.", "Level 1 complete! You now know how to move, shoot, give orders and use the tank." },
+            { "¡Tutorial completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.", "Tutorial complete! You now know how to move, shoot, give orders and use the tank." },
+            { "TUTORIAL COMPLETADO", "TUTORIAL COMPLETE" },
             { "NIVEL 1 COMPLETADO", "LEVEL 1 COMPLETE" },
-            { "JUGAR NIVEL 2", "PLAY LEVEL 2" }
+            { "JUGAR NIVEL 1", "PLAY LEVEL 1" }
         };
     }
 }

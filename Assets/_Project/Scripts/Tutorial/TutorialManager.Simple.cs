@@ -149,7 +149,7 @@ namespace SP.Tutorial
             // 8 victoria: mensaje corto (el largo del completo sigue en DefinirPasos).
             var victoriaPaso = PasoPorId("victoria");
             if (victoriaPaso != null)
-                victoriaPaso.MensajeVivo = () => "¡Nivel 1 completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.";
+                victoriaPaso.MensajeVivo = () => "¡Tutorial completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.";
 
             TutorialLog.Escribir("[INICIO]", $"Modo simple v2: {pasos.Count} pasos (esperados {PasosSimples}), {SubPasosTotales()} sub-pasos, ayuda a los {SegundosParaAyudaSimple:0} s");
         }

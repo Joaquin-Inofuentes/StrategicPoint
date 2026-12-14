@@ -107,7 +107,7 @@ namespace SP.Presentation
                 m.transform.SetParent(transform, false);
                 musica = m.AddComponent<AudioSource>();
                 musica.clip = clip; musica.loop = true; musica.spatialBlend = 0f; musica.playOnAwake = false;
-                musica.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Ambient);
+                musica.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Music);
                 musica.Play();
             }
             Animar(0f);
@@ -129,6 +129,10 @@ namespace SP.Presentation
             }
         }
 
-        void Update() => Animar(Time.unscaledTime);
+        void Update()
+        {
+            if (musica != null) musica.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Music);   // PM2: el slider de Musica se oye en vivo en el menu
+            Animar(Time.unscaledTime);
+        }
     }
 }

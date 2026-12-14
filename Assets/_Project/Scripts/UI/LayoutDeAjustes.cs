@@ -19,9 +19,9 @@ namespace SP.UI
         public const float AnchoTarjeta = Relleno * 2f + Columna * 2f + Hueco;
         public const float FraccionDelArea = 0.96f;
         // Alturas de fila.
-        const float AltoSeccion = 32f, AltoSlider = 54f, AltoInterruptor = 42f, AltoBoton = 44f, HuecoSecciones = 14f, AnchoChip = 68f;
+        const float AltoSeccion = 28f, AltoSlider = 52f, AltoInterruptor = 40f, AltoBoton = 38f, HuecoSecciones = 12f, AnchoChip = 68f, HuecoBoton = 6f;
 
-        static readonly string[] Sonido = { "Volumen", "General", "VFX", "Voces" };
+        static readonly string[] Sonido = { "Volumen", "General", "VFX", "Musica", "Voces" };   // PM2: General=Ambiente, VFX=Efectos, + Musica
         static readonly string[] Interfaz = { "Tamaño de HUD", "Tamaño de mirilla" };
         static readonly string[] Control = { "Sensibilidad de mouse", "Sensibilidad de torreta" };
         static readonly string[] Interruptores = { "InvertirEjeY", "EfectosDeCamara" };
@@ -133,43 +133,36 @@ namespace SP.UI
                 altoNota = Mathf.Ceil(nota.preferredHeight) + 4f;
             }
 
-            // 1) medir las dos columnas para conocer el alto total
+            // 1) titulo
             const float yInicio = 76f;
-            float altoIzq = AltoSeccion + Sonido.Length * AltoSlider + HuecoSecciones + AltoSeccion + Interfaz.Length * AltoSlider + 8f + AltoBoton
-                            + HuecoSecciones + AltoSeccion + 3 * AltoBoton + 2 * 8f;   // seccion GRAFICOS: calidad, iluminacion, brillo
-            float altoDer = AltoSeccion + Control.Length * AltoSlider + Interruptores.Length * AltoInterruptor + HuecoSecciones
-                            + AltoSeccion + AltoBoton + 8f + 22f + AltoBoton
-                            + HuecoSecciones + AltoSeccion + Dano.Length * AltoSlider + 4f + AltoBoton;
-            float alto = yInicio + Mathf.Max(altoIzq, altoDer) + 14f + altoNota + 10f + 50f + 22f;
-
-            // 2) titulo
             Poner("Title", 0f, 16f, anchoInterior, 44f, TextAnchor.MiddleCenter);
             Poner("TituloSep", 0f, 64f, anchoInterior, 2f);
 
-            // 3) columna izquierda
+            // 2) columna izquierda: SONIDO (maestro + 4 canales), INTERFAZ (HUD, mirilla, idioma, subtitulos) y GRAFICOS
             float y = yInicio;
             y = Seccion("Sonido", xIzq, y, Sonido, null);
             y += HuecoSecciones;
             y = Seccion("Interfaz", xIzq, y, Interfaz, null);
-            y += 8f;
-            Poner("Idioma", xIzq, y, Columna, AltoBoton);
-            y += AltoBoton + HuecoSecciones;
+            y += HuecoBoton;
+            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
+            y += HuecoSecciones - HuecoBoton;
             Poner("Sec_Graficos", xIzq, y, Columna, 24f, TextAnchor.MiddleLeft);
             Poner("SecSep_Graficos", xIzq, y + 26f, Columna, 2f);
             y += AltoSeccion;
-            Poner("Calidad", xIzq, y, Columna, AltoBoton); y += AltoBoton + 8f;
-            Poner("Iluminacion", xIzq, y, Columna, AltoBoton); y += AltoBoton + 8f;
-            Poner("Brillo", xIzq, y, Columna, AltoBoton);
+            Poner("Calidad", xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton;
+            Poner("Iluminacion", xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton;
+            Poner("Brillo", xIzq, y, Columna, AltoBoton); y += AltoBoton;
+            float finIzq = y;
 
-            // 4) columna derecha
+            // 3) columna derecha: MIRA Y CONTROL (+ boton CONTROLES), PANTALLA y DANO
             y = yInicio;
             y = Seccion("Control", xDer, y, Control, Interruptores);
-            y += HuecoSecciones;
+            Poner("Controles", xDer, y, Columna, AltoBoton); y += AltoBoton + HuecoSecciones;
             Poner("Sec_Pantalla", xDer, y, Columna, 24f, TextAnchor.MiddleLeft);
             Poner("SecSep_Pantalla", xDer, y + 26f, Columna, 2f);
             y += AltoSeccion;
             Poner("Pantalla", xDer, y, Columna, AltoBoton);
-            y += AltoBoton + 8f;
+            y += AltoBoton + HuecoBoton;
             Poner("ResolucionLabel", xDer, y, Columna, 20f, TextAnchor.MiddleLeft);
             y += 22f;
             const float anchoAplicar = 112f, huecoFila = 8f;
@@ -180,6 +173,10 @@ namespace SP.UI
             y = Seccion("Dano", xDer, y, Dano, null);
             y += 4f;
             Poner("RestablecerDano", xDer, y, Columna, AltoBoton);
+            y += AltoBoton;
+            float finDer = y;
+
+            float alto = Mathf.Max(finIzq, finDer) + 14f + altoNota + 10f + 50f + 22f;
 
             // 5) pie: nota y VOLVER
             float yPie = alto - 22f - 50f - 10f - altoNota;

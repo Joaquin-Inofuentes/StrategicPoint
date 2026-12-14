@@ -111,6 +111,7 @@ namespace SP.Operacion
             EntrarSubfase((int)SubfaseHuida.Carrera);
             IniciarCarrera();
             Reloj = 0f;
+            ReiniciarPresionDeLaCarrera();
             MaximoDeAutosVivos = 0;
             indiceRuta = 0;
             proximoAuto = 2.5f;
@@ -437,6 +438,55 @@ namespace SP.Operacion
             tanque.Health.Initialize(-1, TanqueJefe.VidaMaxima); tanque.PonerVida01(fr);
         }
 
+        // 2026-11-27 ("en el tramo de tanques, si no mato a ninguno muero" + "que pueda morir o perder soldados"): medido con #997d/#997c, el tanque
+        // llegaba con ~40 % de vida tanto SIN disparar como tirando con juego razonable: matar camionetas no cambiaba nada. Ahora la presion sube
+        // con el tiempo sin derribar nada (camionetas, tanques enemigos o el halcon): GraciaSinBajas s sin efecto, luego rampa lineal en RampaSinBajas s
+        // hasta 1 + ExtraDePresionMaximo veces el dano (y el presupuesto de la ventana). Cada baja la reinicia. Con el tanque por debajo de
+        // UmbralDeHeridasAbordo01 cada golpe hiere ademas a un acompanante (HeridaAbordoPorGolpe veces su fraccion de vida del tanque): se pueden perder soldados.
+        // Revalidado 2026-11-29: con 15 s / 30 s / x3 una corrida pasiva llego con 1 % de vida (margen justo); con 12 s / 25 s / x4 el pasivo cae mucho antes del final.
+        public const float GraciaSinBajas = 12f, RampaSinBajas = 25f, ExtraDePresionMaximo = 3f;
+        public const float UmbralDeHeridasAbordo01 = 0.45f, HeridaAbordoPorGolpe = 2.5f;
+        float ultimaBajaDeLaCarrera; int bajasVistasDeLaCarrera;
+        public int HeridasAbordo { get; private set; }
+        public int SoldadosPerdidosAbordo { get; private set; }
+        public float SegundosSinBajas => EnTanque ? Mathf.Max(0f, Reloj - ultimaBajaDeLaCarrera) : 0f;
+        public float FactorDePresion => EnTanque && Subfase == (int)SubfaseHuida.Carrera
+            ? 1f + Mathf.Clamp01((SegundosSinBajas - GraciaSinBajas) / RampaSinBajas) * ExtraDePresionMaximo : 1f;
+
+        void ReiniciarPresionDeLaCarrera()
+        {
+            ultimaBajaDeLaCarrera = 0f; bajasVistasDeLaCarrera = AutosDestruidos + HalconesDerribados;
+            HeridasAbordo = 0; SoldadosPerdidosAbordo = 0;
+        }
+
+        void TickPresionDeLaCarrera()
+        {
+            int total = AutosDestruidos + HalconesDerribados;
+            if (total != bajasVistasDeLaCarrera) { bajasVistasDeLaCarrera = total; ultimaBajaDeLaCarrera = Reloj; }
+        }
+
+        // Hiere a un acompanante al azar (nunca al conductor: el tanque seguiria sin quien lo maneje) con el golpe que acaba de recibir el tanque.
+        // El poseido puede quedar muy herido pero no muere por esto (su derrota es la del tanque); un acompanante que cae se baja del tanque.
+        void HerirAbordo(int golpe, float v, int vidaMaxima)
+        {
+            if (v > UmbralDeHeridasAbordo01 || tanque == null || golpe <= 0) return;
+            var yo = Poseido(); var cand = new List<Soldier>();
+            foreach (var s in tanque.Occupants) if (s != null && s != tanque.Driver && s.Health != null && s.Health.IsAlive) cand.Add(s);
+            if (cand.Count == 0) return;
+            var elegido = cand[UnityEngine.Random.Range(0, cand.Count)];
+            int h = Mathf.Max(1, Mathf.RoundToInt(golpe / (float)vidaMaxima * HeridaAbordoPorGolpe * elegido.Health.MaxHealth));
+            if (elegido == yo) h = Mathf.Min(h, Mathf.Max(0, elegido.Health.Current - 1));
+            if (h <= 0) return;
+            elegido.Health.TakeDamage(h, -2);
+            HeridasAbordo++;
+            if (!elegido.Health.IsAlive)
+            {
+                SoldadosPerdidosAbordo++;
+                tanque.Dismount(elegido);
+                AlertQueue.Push("SOLDADO CAIDO: " + elegido.DisplayName, AlertPriority.Alta, 2.5f);
+            }
+        }
+
         System.Func<int, int> CurvaDeDanoDelTanque()
         {
             float ventanaInicio = -10f, gastado = 0f;
@@ -446,7 +496,7 @@ namespace SP.Operacion
                 float max = tanque.Health.MaxHealth, v = Mathf.Clamp01(tanque.Health.Current / Mathf.Max(1f, max));
                 float f = v >= 0.60f ? 0.55f : Mathf.Lerp(0.35f, 0.55f, Mathf.InverseLerp(0.15f, 0.60f, v));
                 if (Reloj < 6f) f *= 0.5f;
-                f *= MultiplicadorDeDanoDelTanque;
+                f *= MultiplicadorDeDanoDelTanque * FactorDePresion;
                 // R20 (COLA punto 3, "con 5 bombazos ya exploto"): los topes ya no escalan con el x32 (con x32 el tope por golpe era el 224 % y el
                 // presupuesto el 51 %/s: no topaban nada). Se miden contra la vida maxima: ver TanqueJefe.TanqueDelJugador* y el check #997a/c.
                 float d = Mathf.Min(dano * f, max * TanqueJefe.TanqueDelJugadorTopePorGolpe01);
@@ -454,10 +504,12 @@ namespace SP.Operacion
                 // R20: presupuesto por VENTANA de TanqueDelJugadorVentanaDePresupuesto s (antes 1 s), compartido por balas y explosiones: un bombazo
                 // gasta la ventana y lo que llegue despues dentro de ella hace 1 (respiro entre golpes grandes).
                 if (ahora - ventanaInicio >= TanqueJefe.TanqueDelJugadorVentanaDePresupuesto) { ventanaInicio = ahora; gastado = 0f; }
-                float tope = max * (v > 0.5f ? TanqueJefe.TanqueDelJugadorPresupuestoSano01 : TanqueJefe.TanqueDelJugadorPresupuestoHerido01);
+                float tope = max * (v > 0.5f ? TanqueJefe.TanqueDelJugadorPresupuestoSano01 : TanqueJefe.TanqueDelJugadorPresupuestoHerido01) * FactorDePresion;
                 d = Mathf.Min(d, Mathf.Max(1f, tope - gastado));
                 gastado += d;
-                return Mathf.Max(1, Mathf.RoundToInt(d));
+                int golpeFinal = Mathf.Max(1, Mathf.RoundToInt(d));
+                HerirAbordo(golpeFinal, v, (int)max);
+                return golpeFinal;
             };
         }
 
@@ -516,6 +568,7 @@ namespace SP.Operacion
             // (Vehicle.PisoDeVida01, WP9b: antes era una cura "a mano" cada frame): si el dano lo pasa, se lo deja justo ahi.
 
             if (Reloj >= segundosDeTrayecto) { IniciarCinematicaFinal(); return; }
+            TickPresionDeLaCarrera();
             MantenerAutos();
             TickCarreraExtras();
             int rest = Mathf.CeilToInt(TrayectoRestante);

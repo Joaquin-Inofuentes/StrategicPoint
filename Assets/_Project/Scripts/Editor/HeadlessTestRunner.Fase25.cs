@@ -53,7 +53,8 @@ namespace SP.EditorTools
             ProgresoDeNiveles.Completar(n, 0f);
             Check("H25.1 un tiempo nulo no borra el mejor", ProgresoDeNiveles.EstaCompleto(n) && Mathf.Abs(ProgresoDeNiveles.MejorTiempo(n) - 61f) < 0.01f);
             Check("H25.1 formato mm:ss", ProgresoDeNiveles.Formato(61f) == "01:01" && ProgresoDeNiveles.Formato(-1f) == "--:--");
-            Check("H25.1 claves sp_nivel{n}_completo / sp_nivel{n}_mejor_s", ProgresoDeNiveles.ClaveCompleto(1) == "sp_nivel1_completo" && ProgresoDeNiveles.ClaveMejorTiempo(2) == "sp_nivel2_mejor_s");
+            Check("H25.1 claves sp_nivel{n}_completo / sp_nivel{n}_mejor_s (tutorial = id 0, NIVEL 1 Operacion = id 1)", ProgresoDeNiveles.IdTutorial == 0 && ProgresoDeNiveles.IdOperacion == 1
+                && ProgresoDeNiveles.ClaveCompleto(ProgresoDeNiveles.IdTutorial) == "sp_nivel0_completo" && ProgresoDeNiveles.ClaveMejorTiempo(ProgresoDeNiveles.IdOperacion) == "sp_nivel1_mejor_s");
             ProgresoDeNiveles.Borrar(n);
             Check("H25.1 Borrar deja el nivel sin progreso", !ProgresoDeNiveles.EstaCompleto(n) && ProgresoDeNiveles.MejorTiempo(n) < 0f && !PlayerPrefs.HasKey(ProgresoDeNiveles.ClaveCompleto(n)));
         }

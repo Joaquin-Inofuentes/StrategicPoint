@@ -318,9 +318,9 @@ namespace SP.Operacion
             if (plaza == null || yo == null) { BaseInteractuable = false; return; }
             float d = Plano(yo.transform.position, plaza.position).magnitude;
             BaseInteractuable = d <= RadioDeInteraccionDeBase;
-            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETA [" + SP.Player.KeyBindings.DisplayName(SP.Player.KeyBindings.Interactuar) + "] PARA REAGRUPAR", 2f); } return; }
+            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETA [E] PARA REAGRUPAR", 2f); } return; }
             if (BaseInteractuable) { ConfirmacionesDeBase++; if (hud != null) hud.Aviso("BASE ASEGURADA · ESCUADRA REAGRUPADA", 2f); }
-            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETA [{SP.Player.KeyBindings.DisplayName(SP.Player.KeyBindings.Interactuar)}]", 1.8f);
+            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETA [E]", 1.8f);
         }
 
         void TickResistir(float dt)

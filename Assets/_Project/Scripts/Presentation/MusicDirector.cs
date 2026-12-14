@@ -142,7 +142,7 @@ namespace SP.Presentation
             otrosT += dtReal;
             float p = Mathf.Clamp01(victoriaT / victoriaFadeIn);
             float suave = p * p * (3f - 2f * p);
-            victoriaSource.volume = suave * VolumenDeVictoria * AudioDirector.GainFor(SfxChannel.Ambient);
+            victoriaSource.volume = suave * VolumenDeVictoria * AudioDirector.GainFor(SfxChannel.Music);
             AplicarOtros();
         }
 
@@ -226,7 +226,7 @@ namespace SP.Presentation
             // de la musica: si el dia de mañana hay un slider de ambiente,
             // la musica lo respeta gratis, sin que este director tenga que
             // saber nada de PlayerPrefs.
-            float maestro = AudioDirector.GainFor(SfxChannel.Ambient) * VolumenBase * Atenuacion * FactorOtros;
+            float maestro = AudioDirector.GainFor(SfxChannel.Music) * VolumenBase * Atenuacion * FactorOtros;
 
             // El progreso lineal (GananciaLucha) solo decide LA RAMPA en el
             // tiempo (por eso el test de Fases8a12 lo puede medir en

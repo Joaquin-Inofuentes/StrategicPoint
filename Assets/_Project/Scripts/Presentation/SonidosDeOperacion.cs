@@ -139,7 +139,8 @@ namespace SP.Presentation
                 float f = Mathf.Clamp01(vel / max);
                 bool ocupado = v.OccupantCount > 0 || camioneta;
                 // Ralenti suave si hay alguien adentro, rugido a fondo cuando va rapido.
-                float vol = ocupado ? Mathf.Lerp(0.18f, 1f, f) : 0.05f;
+                // 2026-11-27: tope 1.0 -> 0.5 (el T-26 grabado va a -13 dB RMS: era el lazo mas fuerte del juego, por encima del helicoptero).
+                float vol = ocupado ? Mathf.Lerp(0.12f, 0.5f, f) : 0.04f;
                 src.volume = Mathf.Clamp01(vol * (camioneta ? 0.8f : 1f)) * gain;
                 src.pitch = camioneta ? Mathf.Lerp(0.8f, 1.5f, f) : Mathf.Lerp(0.75f, 1.35f, f);
                 if (!src.isPlaying) src.Play();

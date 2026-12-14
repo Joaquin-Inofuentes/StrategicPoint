@@ -127,6 +127,9 @@ namespace SP.EditorTools
             SP.UI.Diagramador.AcomodarConfirmarSalida(confirmExitGO);
             confirmExitGO.SetActive(false);
 
+            // PM2: Configuraciones del menu = el mismo panel (y el mismo codigo) que el de la pausa. Va al final: se dibuja encima de todo.
+            SP.EditorTools.HeadlessTestRunner.BuildPauseUIParaMenu(canvasGO.transform);
+
             Directory.CreateDirectory("Assets/_Project/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             RegisterScenesInBuildSettings();

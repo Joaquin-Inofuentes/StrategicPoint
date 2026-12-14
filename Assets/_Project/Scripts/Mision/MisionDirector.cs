@@ -795,7 +795,8 @@ namespace SP.Mision
                 tension = go.AddComponent<AudioSource>();
                 tension.clip = clip; tension.loop = true; tension.spatialBlend = 0f; tension.volume = 0f;
             }
-            float objetivo = activa ? 0.75f : 0f;
+            // 2026-11-27: Tension.wav va a -12 dB RMS (la musica mas fuerte del juego): tope 0.75 -> 0.45 y pasa por el slider General.
+            float objetivo = activa ? 0.45f * SP.Presentation.AudioDirector.GainFor(SP.Presentation.SfxChannel.Music) : 0f;
             tension.volume = Mathf.MoveTowards(tension.volume, objetivo, Time.deltaTime * 0.5f);
             if (activa && !tension.isPlaying) tension.Play();
             if (!activa && tension.volume <= 0.001f && tension.isPlaying) tension.Pause();

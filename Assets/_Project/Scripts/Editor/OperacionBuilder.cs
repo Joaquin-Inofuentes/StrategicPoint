@@ -665,7 +665,7 @@ namespace SP.EditorTools
             // Aproximacion sur: camino de tierra hasta la brecha, con carteles.
             var ap = Grupo(padre, "1a_Aproximacion");
             Pintura(ap, "Camino_Aproximacion", 0f, -359f, 10f, 40f, Asfalto, 0f, 0.0f, 0.08f);
-            for (int k = 0; k < 5; k++) Pintura(ap, "Linea_Aprox_" + k, 0f, -376f + k * 8f, 0.35f, 3.5f, Amarillo);
+            // 2026-12-14: sin rayas amarillas de calzada en la aproximacion (barras gruesas de 35 cm que se veian mal; el camino de tierra no lleva pintura).
             Rotulo(ap, "ZONA MILITAR\nCUARTEL ENEMIGO", 0f, 7.4f, -362f, 0f, 1.5f, Color.white, Rojo, 15f, 4.2f);
             Solido(ap, "Poste_Zona_L", -7.6f, -362f, 0.4f, 9.5f, 0.4f, CementoOsc);
             Solido(ap, "Poste_Zona_R", 7.6f, -362f, 0.4f, 9.5f, 0.4f, CementoOsc);

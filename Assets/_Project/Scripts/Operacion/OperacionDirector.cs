@@ -319,7 +319,7 @@ namespace SP.Operacion
                 case FaseOperacion.Puestos:
                     PuestoActual = ContarVolados();
                     BalizaDelPuesto();
-                    Aviso("MURALLA DE CONTENCIÓN\nVOLÁ LOS DOS PUESTOS: SOLO EL ASALTO COLOCA LAS CARGAS");
+                    Aviso("MURALLA DE CONTENCIÓN\nVOLÁ EL PORTÓN BLINDADO: SOLO EL ASALTO COLOCA LA CARGA");
                     if (Application.isPlaying && !puestosAtrincherados)
                     {
                         puestosAtrincherados = true;

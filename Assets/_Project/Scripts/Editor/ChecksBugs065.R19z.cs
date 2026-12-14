@@ -425,15 +425,15 @@ namespace SP.EditorTools
             foreach (var x in Esperar(0.8f)) yield return x;
             var mm = Object.FindAnyObjectByType<SP.Presentation.MainMenuController>(FindObjectsInactive.Include);
             if (mm == null) { R19zFalta("menu_niveles", "no hay MainMenuController"); Fin("OK " + R19zResumen()); yield break; }
-            // La toma muestra el estado "Nivel 1 hecho (01:23), Nivel 2 sin hacer": COMPLETADO en la tarjeta 1 y SIGUIENTE en la 2.
+            // La toma muestra el estado "tutorial hecho (01:23), NIVEL 1 sin hacer": COMPLETADO en la tarjeta TUTORIAL y SIGUIENTE en la de NIVEL 1.
             // Se guardan y devuelven las claves de progreso (con la etiqueta 'antes' esto no cambia nada visible).
             var prefsY = R19aGuardarPrefs();
-            SP.Core.ProgresoDeNiveles.Borrar(1); SP.Core.ProgresoDeNiveles.Borrar(2);
-            SP.Core.ProgresoDeNiveles.Completar(1, 83f);
+            SP.Core.ProgresoDeNiveles.Borrar(SP.Core.ProgresoDeNiveles.IdTutorial); SP.Core.ProgresoDeNiveles.Borrar(SP.Core.ProgresoDeNiveles.IdOperacion);
+            SP.Core.ProgresoDeNiveles.Completar(SP.Core.ProgresoDeNiveles.IdTutorial, 83f);
             mm.MostrarNiveles();
             mm.RefrescarProgresoDeNiveles();
             foreach (var x in Esperar(0.6f)) yield return x;
-            r19zNotas.Add($"tarjetas: 1='{mm.TextoDeEstadoDelNivel(1)}' 2='{mm.TextoDeEstadoDelNivel(2)}'");
+            r19zNotas.Add($"tarjetas: TUTORIAL='{mm.TextoDeEstadoDelNivel(1)}' NIVEL 1='{mm.TextoDeEstadoDelNivel(2)}'");
             var cv = mm.PanelNiveles != null ? mm.PanelNiveles.GetComponentInParent<Canvas>() : null;
             if (cv == null) { R19aRestaurarPrefs(prefsY); R19zFalta("menu_niveles", "el panel de niveles no tiene Canvas"); Fin("OK " + R19zResumen()); yield break; }
             cv = cv.rootCanvas;
@@ -450,7 +450,7 @@ namespace SP.EditorTools
             if (!Application.isPlaying) { Fin("FALLO el editor no esta en Play"); yield break; }
             R19zReiniciar();
             // El tutorial guarda el paso en PlayerPrefs y Finalizar() lo borra: se deja todo como estaba.
-            // R19: Finalizar() tambien graba el progreso del Nivel 1 (ProgresoDeNiveles): se guarda y se devuelve todo con R19aGuardarPrefs.
+            // R19: Finalizar() tambien graba el progreso del tutorial (ProgresoDeNiveles, id 0): se guarda y se devuelve todo con R19aGuardarPrefs.
             var prefsR19 = R19aGuardarPrefs();
             ModoDios.Poner(true);
             float t0 = Time.realtimeSinceStartup;

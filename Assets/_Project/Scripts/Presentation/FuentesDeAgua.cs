@@ -129,7 +129,7 @@ namespace SP.Presentation
                 // murmullo del agua: 3D, en lazo, se oye a unos 16 m (el clip es uno solo, compartido por todas las fuentes)
                 var au = raiz.AddComponent<AudioSource>();
                 au.clip = SfxSintetico.AguaDeFuente(); au.loop = true; au.playOnAwake = false;
-                au.spatialBlend = 1f; au.rolloffMode = AudioRolloffMode.Linear; au.minDistance = 2f; au.maxDistance = 16f; au.volume = 0.3f;
+                au.spatialBlend = 1f; au.rolloffMode = AudioRolloffMode.Linear; au.minDistance = 2f; au.maxDistance = 16f; au.volume = 0.3f * AudioDirector.GainFor(SfxChannel.Ambient);   // 2026-11-27: respeta el slider General
                 au.Play();
 
                 // el chorro fijo ("Fuente_Gota") del mismo surtidor se apaga: con particulas se veria doble

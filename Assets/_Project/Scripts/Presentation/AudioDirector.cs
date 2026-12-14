@@ -14,7 +14,7 @@ namespace SP.Presentation
     // compartieran canal con Ui, bajar el volumen de clics de botones
     // bajaria tambien las voces, que el jugador quiere poder mezclar
     // aparte.
-    public enum SfxChannel { Sfx, Ui, Ambient, Voice }
+    public enum SfxChannel { Sfx, Ui, Ambient, Voice, Music }
 
     // WP2 (bugs #065/#095/#072): perfil espacial por voz. Hasta ahora TODAS las voces 3D del pool usaban el mismo rolloff
     // lineal 5-90 m: un grito, un tiro y una explosion se atenuaban igual. Cada perfil fija min/max y la curva; el director
@@ -114,6 +114,8 @@ namespace SP.Presentation
         // ninguna clave ya persistida.
         const string PrefAmbient = "sp_volume_ambient";
         const string PrefVoice = "sp_volume_voice";
+        // PM2: la musica tiene su propio canal (antes compartia 'Ambient' con el viento y las fuentes).
+        const string PrefMusic = "sp_volume_music";
         const string PrefVolume = "sp_volume";
 
         // Cache perezoso: PlayerPrefs.GetFloat es una lectura nativa y esto
@@ -122,7 +124,7 @@ namespace SP.Presentation
         // Un estatico con respaldo en PlayerPrefs, ademas, es el unico
         // patron de este proyecto que sobrevive al domain reload sin que
         // nadie tenga que recablear una referencia (ver CameraFxSettings).
-        static readonly float?[] gainCache = new float?[4];
+        static readonly float?[] gainCache = new float?[5];
         static float? masterGainCache;
 
         static string PrefKeyFor(SfxChannel c)
@@ -132,6 +134,7 @@ namespace SP.Presentation
                 case SfxChannel.Ui: return PrefUi;
                 case SfxChannel.Ambient: return PrefAmbient;
                 case SfxChannel.Voice: return PrefVoice;
+                case SfxChannel.Music: return PrefMusic;
                 default: return PrefSfx;
             }
         }
@@ -145,6 +148,21 @@ namespace SP.Presentation
             return gainCache[i].Value * masterGainCache.Value;
         }
 
+        // PM2: el valor del slider de un canal SIN el maestro (GainFor ya lo multiplica; mostrar eso en el slider lo dejaba corrido).
+        public static float ChannelSetting(SfxChannel c)
+        {
+            int i = (int)c;
+            if (i < 0 || i >= gainCache.Length) return 1f;
+            if (gainCache[i] == null) gainCache[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefKeyFor(c), 1f));
+            return gainCache[i].Value;
+        }
+
+        public static float MasterSetting()
+        {
+            if (masterGainCache == null) masterGainCache = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefVolume, 1f));
+            return masterGainCache.Value;
+        }
+
         public static void SetGain(SfxChannel c, float v)
         {
             int i = (int)c;
@@ -152,6 +170,7 @@ namespace SP.Presentation
             v = Mathf.Clamp01(v);
             gainCache[i] = v;
             PlayerPrefs.SetFloat(PrefKeyFor(c), v);
+            PlayerPrefs.Save();
         }
 
         public static void SetMasterGain(float v)
@@ -159,12 +178,64 @@ namespace SP.Presentation
             v = Mathf.Clamp01(v);
             masterGainCache = v;
             PlayerPrefs.SetFloat(PrefVolume, v);
+            PlayerPrefs.Save();
         }
 
         public static void InvalidateGainCache()
         {
             for (int i = 0; i < gainCache.Length; i++) gainCache[i] = null;
             masterGainCache = null;
+        }
+
+        // ------------------------------------------------------------------
+        // 2026-11-27: nivelacion de picos. Los clips del juego vienen de muchas fuentes y su sonoridad (RMS) va de -8 dB (obus)
+        // a -29 dB (pasos): a igual 'volume' un cañonazo sonaba ~6 veces mas fuerte que un disparo comun. Cada clip se mide UNA vez
+        // (cache por instancia) y, si pasa de la referencia, se lo baja hasta ella. Nunca se sube uno bajo: sin amplificar ruido
+        // ni tapar la dinamica de lo suave. Solo recorta, con piso (no deja un clip casi mudo).
+        // ------------------------------------------------------------------
+
+        public const float RmsReferenciaDb = -15f;   // los disparos y explosiones medios andan entre -15 y -19 dB
+        public const float RecorteMinimo = 0.4f;     // como mucho -8 dB
+        static readonly System.Collections.Generic.Dictionary<AudioClip, float> recortes = new System.Collections.Generic.Dictionary<AudioClip, float>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarRecortes() { recortes.Clear(); }
+
+        // Funcion pura (se prueba sin audio): cuanto hay que multiplicar el volumen de un clip de esa sonoridad.
+        public static float RecorteParaRms(float rmsDb)
+        {
+            if (float.IsNaN(rmsDb) || rmsDb <= RmsReferenciaDb) return 1f;
+            return Mathf.Clamp(Mathf.Pow(10f, (RmsReferenciaDb - rmsDb) / 20f), RecorteMinimo, 1f);
+        }
+
+        public static float RecorteDe(AudioClip clip)
+        {
+            if (clip == null) return 1f;
+            if (recortes.TryGetValue(clip, out var r)) return r;
+            r = 1f;
+            try
+            {
+                // Un clip largo (musica, ambiente) no pasa por aca: se mide como mucho 6 s, de sobra para un disparo o un rotor.
+                int n = Mathf.Min(clip.samples, clip.frequency * 6);
+                // Un clip de Resources con preload apagado llega 'Unloaded': GetData no puede leerlo todavia. Se lo manda cargar y NO se
+                // cachea el 1 provisorio (se mide en la proxima reproduccion); cachearlo lo dejaria sin nivelar para siempre.
+                if (clip.loadState == AudioDataLoadState.Unloaded) { clip.LoadAudioData(); return 1f; }
+                if (clip.loadState == AudioDataLoadState.Loading) return 1f;
+                if (n > 0 && clip.loadState == AudioDataLoadState.Loaded)
+                {
+                    var datos = new float[clip.samples * clip.channels];
+                    if (clip.GetData(datos, 0))
+                    {
+                        int total = n * clip.channels; double suma = 0;
+                        for (int i = 0; i < total; i++) suma += datos[i] * datos[i];
+                        double rms = System.Math.Sqrt(suma / total);
+                        r = RecorteParaRms(20f * Mathf.Log10((float)System.Math.Max(rms, 1e-9)));
+                    }
+                }
+            }
+            catch (System.Exception) { r = 1f; }
+            recortes[clip] = r;
+            return r;
         }
 
         // ------------------------------------------------------------------
@@ -482,7 +553,7 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel));
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
             // Canal en silencio: se sale ANTES de tocar el pool. Ocupar una
             // voz con algo que nadie va a oir seria robarsela a un sonido
             // audible. No cuenta como descarte por falta de voz.
@@ -544,7 +615,7 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel));
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
             if (finalVolume <= 0f) return false;
 
             float audibility = volume * Mathf.Max(0f, priority);

@@ -11,7 +11,7 @@ namespace SP.UI
     //
     // Quitado a pedido: tamano de interfaz, daltonismo, HUD minimo y subtitulos ya no tienen boton aca (las funciones siguen
     // existiendo en AjustesDeJuego, pero no se muestran).
-    public static class PanelAjustesExtra
+    public static partial class PanelAjustesExtra
     {
         static readonly string[] Ocultos = { "MisionHud", "MinimapBorder", "GroupCards", "SelectionCount", "MissionStatus", "PerfHud" };
 
@@ -30,6 +30,7 @@ namespace SP.UI
             if (SP.Core.BuscarHijo.Ruta(rt, "Pantalla") == null) Construir(rt);
             else if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Dano") == null) ConstruirDano(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de R13 (T3)
             if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Graficos") == null) ConstruirGraficos(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de la seccion GRAFICOS
+            PrepararPM2(rt);   // PM2: musica, subtitulos, controles y rotulos de canal (idempotente)
             EstiloDeAjustes.Vestir(rt);
             Refrescar(rt);
             var layout = LayoutDeAjustes.Asegurar(settingsPanel);
@@ -49,7 +50,7 @@ namespace SP.UI
             Boton(panel, font, "Pantalla", "MODO", () => { AjustesDeJuego.AlternarPantallaCompleta(); Refrescar(panel); });
             Texto(panel, font, "ResolucionLabel", "RESOLUCION", 14, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
             CrearDropdown(panel, font, "Resolucion");
-            Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Core.Loc.Alternar(); Refrescar(panel); });
+            Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f); SP.Core.Loc.Alternar(); Refrescar(panel); });
             ConstruirGraficos(panel, font);
             ConstruirDano(panel, font);
             Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 12, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
@@ -209,7 +210,8 @@ namespace SP.UI
         {
             if (panel == null) return;
             Poner(panel, "Pantalla", SP.Core.Loc.T(AjustesDeJuego.PantallaCompleta ? "COMPLETA" : "VENTANA"));
-            Poner(panel, "Idioma", SP.Core.Loc.T(SP.Core.Loc.Actual == SP.Core.Idioma.Es ? "ESPANOL" : "ENGLISH"));
+            Poner(panel, "Idioma", TextoDeIdioma());
+            RefrescarPM2(panel);
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());

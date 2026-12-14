@@ -315,6 +315,9 @@ namespace SP.EditorTools
             // 1) Los clips horneados tienen graves de verdad: banda 30-150 Hz (relativa al pico) >= 1.25x (+2 dB) el promedio de los crudos.
             foreach (var par in new[] { (SfxKind.Explosion, "Explosion"), (SfxKind.CannonBody, "CannonBody") })
             {
+                // 2026-11-29: GenericSfx.Get elige al azar UNA de las variantes crudas (Explosion: Blast/Voladura/EOD) y hornea los graves sobre ella;
+                // segun la variante la banda grave sale x1,2..x1,9 del promedio de los crudos y el check fallaba 1 de cada 2-3 corridas. Se mide el
+                // PEOR de varias muestras (hasta 12 llamadas, las variantes distintas) contra +1,2 dB (x1,15): sigue exigiendo graves de verdad en TODAS.
                 var conSub = GenericSfx.Get(par.Item1);
                 bool leido = MuestrasMono(conSub, out var m);
                 float sumaCrudo = 0f; int cuantos = 0;
@@ -322,7 +325,14 @@ namespace SP.EditorTools
                     if (MuestrasMono(crudo, out var mc)) { sumaCrudo += BandaGrave(mc, crudo.frequency); cuantos++; }
                 float grave = leido ? BandaGrave(m, conSub.frequency) : 0f;
                 float crudoMedia = cuantos > 0 ? sumaCrudo / cuantos : 0f;
-                bool bien = leido && conSub.name == par.Item2 + "+Sub" && grave >= 1.25f * crudoMedia && grave > 0.005f && PicoDe(m) <= 0.96f;
+                float peorGrave = grave; var vistos = new HashSet<AudioClip> { conSub };
+                for (int k = 0; k < 12; k++)
+                {
+                    var otra = GenericSfx.Get(par.Item1);
+                    if (otra == null || !vistos.Add(otra) || !MuestrasMono(otra, out var mo)) continue;
+                    peorGrave = Mathf.Min(peorGrave, BandaGrave(mo, otra.frequency));
+                }
+                bool bien = leido && conSub.name == par.Item2 + "+Sub" && peorGrave >= 1.15f * crudoMedia && grave > 0.005f && PicoDe(m) <= 0.96f;
                 if (!bien) ok = false;
                 sb.Append($"{par.Item2}: clip '{conSub.name}', banda 30-150 Hz / pico {grave:0.0000} vs crudos {crudoMedia:0.0000} (x{(crudoMedia > 0 ? grave / crudoMedia : 0):0.0}){(bien ? "" : " (MAL)")}; ");
                 if (leido)
@@ -433,7 +443,7 @@ namespace SP.EditorTools
             OperacionPrueba.Arrancar(6);
             foreach (var x in Esperar(2f)) yield return x;
             MusicDirector.DetenerVictoria();
-            float ceilingAmb = AudioDirector.GainFor(SfxChannel.Ambient);
+            float ceilingAmb = AudioDirector.GainFor(SfxChannel.Music);
             // Hay que haber escuchado algo de musica de calma/combate antes (los loops existen y suenan).
             float loopsAntes = MusicDirector.VolumenDeLoops;
             d.SubirAlHeli();

@@ -404,6 +404,7 @@ namespace SP.Operacion
             EtapaMansion = EtapaDeLaMansion.PrimerPiso;
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             Aviso("1.ER PISO\nCADA CUARTO ESCONDE UN GRUPO");
+            ReponerMunicionDeLaEscuadra();
             ProgramarSpawns(G.EnemigosPrimero, 1, 11f, 30f);
             SesionLog.Evento("MANSION: 1.er piso");
         }
@@ -413,6 +414,7 @@ namespace SP.Operacion
             EtapaMansion = EtapaDeLaMansion.SegundoPiso;
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             SesionLog.Evento("MANSION: 2.o piso");
+            ReponerMunicionDeLaEscuadra();   // 2026-12-14: el bot se quedaba sin balas en este piso (balance de reservas)
             PonerPrisioneros();
             CrearTerminalDeCeldas();
             var yo = Poseido();
@@ -435,7 +437,24 @@ namespace SP.Operacion
         void EntrarAzotea()
         {
             if (azoteaIniciada) return;
+            ReponerMunicionDeLaEscuadra();
             ArrancarLaAzotea(true);
+        }
+
+        // 2026-12-14 (balance): cada piso de la mansion repone las armas de la escuadra (el equivalente a una caja de suministros en la escalera).
+        // Sin esto el soldado que manejas llegaba al 2.o piso con las reservas casi vacias (bot de 10 min: "clic seco" frente a los guardias).
+        void ReponerMunicionDeLaEscuadra()
+        {
+            WeaponHolder.CargadoresDeReserva = CargadoresPorDificultad();
+            bool algo = false;
+            foreach (var s in UnityEngine.Object.FindObjectsByType<Soldier>())
+            {
+                if (s == null || s.Team != TeamId.Player || s.Weapon == null) continue;
+                s.Weapon.ReponerMunicion();
+                s.Weapon.ReponerGranadas();
+                algo = true;
+            }
+            if (algo) SesionLog.Evento("MANSION: municion repuesta");
         }
 
         // Sin cinematica (F10): el Halcon ya esta orbitando el techo.
