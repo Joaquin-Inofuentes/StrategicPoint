@@ -230,7 +230,7 @@ namespace SP.Presentation
                 radial.y = 0f;
                 var vel = Vector3.up * Random.Range(1.2f, 2.4f) + radial.normalized * Random.Range(0.4f, 1.0f);
                 var col = c.colorCubos * Random.Range(0.85f, 1.1f); col.a = 1f;
-                if (DebrisPool.Spawn(p, vel, col, Random.Range(0.16f, 0.26f) * escala, Random.Range(0.7f, 1.0f)) != null) lanzados++;
+                if (DebrisPool.Spawn(p, vel, col, Random.Range(0.07f, 0.14f) * escala, Random.Range(0.7f, 1.0f)) != null) lanzados++;
             }
             CubosLanzados += lanzados; UltimosCubos = lanzados; Desintegrados++;
 
@@ -285,19 +285,45 @@ namespace SP.Presentation
             return go;
         }
 
+        // #56: el arma flotaba junto al cuerpo (el piso se tomaba del origen del soldado, que puede estar encima de escombros o terreno desnivelado).
+        // Ahora se cae hasta el piso REAL bajo el arma (rayo hacia abajo, ignorando disparadores y soldados) y se apoya con su punto mas bajo.
+        static readonly RaycastHit[] bufPisoArma = new RaycastHit[8];
+        static float PisoBajo(Vector3 p, float porDefecto)
+        {
+            int n = Physics.RaycastNonAlloc(p + Vector3.up * 0.6f, Vector3.down, bufPisoArma, 6f, ~0, QueryTriggerInteraction.Ignore);
+            float mejor = float.NegativeInfinity; bool hay = false;
+            for (int i = 0; i < n; i++)
+            {
+                var h = bufPisoArma[i];
+                if (h.collider == null || h.collider.GetComponentInParent<Soldier>() != null || h.collider.attachedRigidbody != null) continue;
+                if (h.point.y > mejor) { mejor = h.point.y; hay = true; }
+            }
+            return hay ? mejor : porDefecto;
+        }
+
+        static float MinimoY(Transform t)
+        {
+            float min = float.PositiveInfinity;
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true)) if (r.enabled) min = Mathf.Min(min, r.bounds.min.y);
+            return float.IsInfinity(min) ? t.position.y : min;
+        }
+
         static IEnumerator CaerElArma(Transform arma, float sueloY)
         {
             float vy = 0f, giro = Random.Range(120f, 260f) * (Random.value < 0.5f ? -1f : 1f);
             float yaw = arma.eulerAngles.y, roll = Random.Range(70f, 90f);
-            while (arma != null && arma.position.y > sueloY)
+            while (arma != null && MinimoY(arma) > PisoBajo(arma.position, sueloY) + 0.02f)
             {
                 float dt = Time.deltaTime;
                 vy -= GravedadDelArma * dt;
-                var p = arma.position; p.y = Mathf.Max(sueloY, p.y + vy * dt); arma.position = p;
+                var p = arma.position; p.y += vy * dt; arma.position = p;
                 arma.Rotate(giro * dt, 0f, 0f, Space.Self);
                 yield return null;
             }
-            if (arma != null) arma.rotation = Quaternion.Euler(0f, yaw, roll);   // queda de costado sobre el piso
+            if (arma == null) yield break;
+            arma.rotation = Quaternion.Euler(0f, yaw, roll);   // queda de costado sobre el piso
+            float piso = PisoBajo(arma.position, sueloY);
+            var q = arma.position; q.y += piso - MinimoY(arma) + 0.01f; arma.position = q;   // apoyada por su punto mas bajo, sin flotar ni hundirse
         }
     }
 }

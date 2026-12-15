@@ -342,7 +342,7 @@ namespace SP.Presentation
             for (int i = 0; i < 18; i++)
             {
                 var dir = (Random.insideUnitSphere + Vector3.up).normalized;
-                DebrisPool.Spawn(position, dir * Random.Range(5f, 12f), new Color(0.4f, 0.32f, 0.24f), Random.Range(0.18f, 0.4f));
+                DebrisPool.Spawn(position, dir * Random.Range(5f, 12f), new Color(0.4f, 0.32f, 0.24f), Random.Range(0.06f, 0.16f));
             }
         }
 

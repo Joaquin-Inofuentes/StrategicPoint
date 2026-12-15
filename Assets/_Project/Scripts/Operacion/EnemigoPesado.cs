@@ -124,7 +124,7 @@ namespace SP.Operacion
             soldado = GetComponent<Soldier>(); cerebro = soldado != null ? soldado.Brain : null;
             yield return null; yield return null;   // despues de los Start de Soldier/AiBrain/SoldierLook, que pisan vida y arsenal
             if (soldado == null || soldado.Health == null) yield break;
-            VidaMaxima = Mathf.Max(1, soldado.Health.MaxHealth) * MultiplicadorDeVida;
+            VidaMaxima = Mathf.Max(1, soldado.Health.VidaBase) * MultiplicadorDeVida;
             soldado.Health.Initialize(soldado.Id, VidaMaxima);
             if (soldado.Motor != null) soldado.Motor.FactorDeClase = FactorDeVelocidad;
             soldado.Health.CapasDeCabeza = 1;   // R17 (pedido 5): el 1.er headshot rompe la mascara, el 2.o mata

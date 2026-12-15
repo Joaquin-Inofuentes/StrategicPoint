@@ -14,7 +14,7 @@ namespace SP.EditorTools
             float y2 = G.Nivel(2), y3 = G.Nivel(3);
             // ---- Iter 11: salon de baile: lamparas de pie, mesas altas de coctel y plantas ----
             // #407: se quitaron las 6 lamparas de pie del salon (pedido del dueno); AjustesDeNivelNov08 tambien las apaga en una escena ya armada.
-            foreach (var (x, z) in new[] { (314f, 276f), (326f, 276f), (338f, 262f), (306f, 266f), (316f, 256f) })
+            foreach (var (x, z) in new[] { (314f, 276f), (326f, 276f), (306f, 266f), (316f, 256f) })
             {
                 if (EnTorre(x, z, 2, 1.6f)) continue;
                 Cilindro(deco, "Mesa_Alta_Pie", x, y2, y2 + 1.1f, z, 0.18f, MDorado);

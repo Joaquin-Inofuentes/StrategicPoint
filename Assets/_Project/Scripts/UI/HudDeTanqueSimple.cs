@@ -212,6 +212,7 @@ namespace SP.UI
             var aro = new GameObject("Aro", typeof(RectTransform), typeof(Image)); aro.transform.SetParent(anillo.transform, false);
             var art = (RectTransform)aro.transform; art.anchorMin = Vector2.zero; art.anchorMax = Vector2.one; art.offsetMin = art.offsetMax = Vector2.zero;
             var ai = aro.GetComponent<Image>(); ai.sprite = SpriteRadial(false); ai.color = new Color(1f, 1f, 1f, 0.18f); ai.raycastTarget = false;
+            ai.enabled = false;   // Bug #26 (14/12, "quita el circulo que tengo en la mira"): el aro fijo de 320 px siempre visible en el centro; las marcas de impacto (arcos) siguen
             for (int i = 0; i < MaxMarcas; i++)
             {
                 var go = new GameObject("MarcaDeImpacto_" + i, typeof(RectTransform), typeof(Image)); go.transform.SetParent(anillo.transform, false);

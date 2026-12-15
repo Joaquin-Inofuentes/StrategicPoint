@@ -433,6 +433,7 @@ namespace SP.Operacion
             AvisoCentral.Mostrar("KES: " + ReparacionDeTanque.AvisoDeInicio, 4.5f, new Color(0.08f, 0.3f, 0.2f, 0.92f));
             Aviso("EL BLINDADO ESTA FUERA DE COMBATE\nKES LO REPARA: CUBRILA");
             AudioDirector.PlayUi2D(SfxKind.RadialConfirm, 0.6f, 1.1f);
+            VentanaDeAntitanque.Activar(Escuadra(true));   // Bug #24: pasa al soldado antitanque y avisa que [3] saca el lanzacohetes
             SesionLog.Evento("HUIDA: reparacion del blindado empieza");
         }
 

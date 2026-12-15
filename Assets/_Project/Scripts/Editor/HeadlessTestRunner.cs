@@ -219,6 +219,8 @@ namespace SP.EditorTools
                 EscribirResultado(false, null);
                 return;
             }
+            var avisoPlay = AvisoSiSalioDePlayHaceUnRato();
+            if (avisoPlay != null) { failedCheckMessages.Clear(); failedCheckMessages.Add(avisoPlay); EscribirResultado(false, null); return; }
             RestablecerEstaticosDeJuego();
             LimpiarConsola();
             // La suite arma y abre SC_TestLevel: al terminar se vuelve a la escena que el usuario tenia abierta.
@@ -291,6 +293,11 @@ namespace SP.EditorTools
 
             TestLog.Begin();
             BuildAndRun();
+            if (logSuccessPhase)   // C2: la auditoria de destruccion abre las 11 escenas jugables; solo en la corrida completa (RunAll), no en las 100 iteraciones
+            {
+                try { ChecksDeDestruccionTotal(); }
+                catch (Exception ex) { Check("destruccion total: la auditoria de escenas fallo: " + ex.Message, false); }
+            }
 
             if (failedChecks > 0)
             {
@@ -954,6 +961,7 @@ namespace SP.EditorTools
                 RunPhase23(inputDriver, vehicle, vega, kes, doc, soldierPrefab, colorEnemy, pool);
                 RunPhase25();
                 RunPhasePM2();
+                RunPhaseC2(soldierPrefab, vehicle, colorEnemy, pool);
 
                 // El cartel de "Felicidades, completaste la Fase N" se
                 // queda ENGANCHADO visible para siempre si no se limpia
@@ -1162,13 +1170,29 @@ namespace SP.EditorTools
             PossessionService.Swap(brain, kes);
             Check($"Cambio a soldado con exito. El soldado actual es {brain.Current.DisplayName}", brain.Current == kes);
 
+            // 2026-12-15 (E1): el check fallaba de forma intermitente con delta 0 m. Causa: el sistema de curacion (PedidoDeCuracion) puede dejar a un herido de IA
+            // 'Retenido' (el motor no se desplaza: SoldierMotor.Move sale sin mover) mientras el medico se acerca; que Kes llegue a esta linea herido, retenido o
+            // con una curacion en cola depende de los temporizadores de la fase 1 (Time.time / cooldowns de rechazo) y por eso variaba segun cuanto tardo la
+            // corrida anterior. La prueba mide el MOVIMIENTO del soldado poseido, no la curacion: se parte de un estado limpio (sin curacion en curso, sano, sin
+            // 'Retenido', sin salto de vallado) y se deja en el mensaje el estado real por si vuelve a fallar.
+            SP.Player.PedidoDeCuracion.Cancelar();
+            SP.Player.PedidoDeCuracion.LimpiarCola();
+            FullHeal(kes);
+            kes.Motor.Retenido = false;
             Vector3 vegaPosBeforeMove = vega.transform.position;
             Vector3 kesPosBefore = kes.transform.position;
             TestLog.Step("Probando moverse");
-            for (int i = 0; i < 10; i++) brain.Move(kes.transform.forward, 0.05f);
+            Vector3 dirDeMarcha = kes.transform.forward;
+            // Si justo delante hay un cuerpo solido (blindado, cadaver) se prueba un anillo de direcciones y se usa la primera que deja avanzar medio metro.
+            foreach (float grados in new[] { 0f, 60f, -60f, 120f, -120f, 180f })
+            {
+                Vector3 d = Quaternion.Euler(0f, grados, 0f) * kes.transform.forward;
+                if (!Physics.Raycast(kes.transform.position + Vector3.up * 0.3f, d, 1.0f, ~0, QueryTriggerInteraction.Ignore)) { dirDeMarcha = d; break; }
+            }
+            for (int i = 0; i < 10; i++) brain.Move(dirDeMarcha, 0.05f);
             bool kesMoved = Vector3.Distance(kesPosBefore, kes.transform.position) > 0.1f;
             bool vegaUnaffected = Vector3.Distance(vegaPosBeforeMove, vega.transform.position) < 0.001f;
-            Check($"{kes.DisplayName} se movio con exito (delta {Vector3.Distance(kesPosBefore, kes.transform.position):0.00} m, de {kesPosBefore:0.0} a {kes.transform.position:0.0}, motor atado={kes.Motor.Atado} vel={kes.Motor.MoveSpeed:0.0})", kesMoved);
+            Check($"{kes.DisplayName} se movio con exito (delta {Vector3.Distance(kesPosBefore, kes.transform.position):0.00} m, de {kesPosBefore:0.0} a {kes.transform.position:0.0}, motor atado={kes.Motor.Atado} retenido={kes.Motor.Retenido} vaulting={kes.Motor.Vaulting} vel={kes.Motor.MoveSpeed:0.0})", kesMoved);
 
             Quaternion rotBefore = kes.transform.rotation;
             TestLog.Step("Probando rotar");
@@ -1177,11 +1201,23 @@ namespace SP.EditorTools
 
             Check("UI validada: se resalta al soldado seleccionado", rosterUiRef.IsHighlighted(kes.Id));
 
+            // 2026-12-15: el punto de prueba (6 m delante de kes) a veces cae justo bajo el blindado de la escena de prueba (la posicion final de kes varia unos
+            // centimetros segun el motor): el rayo apuntaba al vehiculo y el check de 'suelo' fallaba. Se prueba un anillo de direcciones y se usa el primer punto
+            // cuyo rayo vertical pega en algo que no sea un vehiculo, soldado ni torreta.
             Vector3 targetGroundPoint = kes.transform.position + kes.transform.forward * 6f;
+            Physics.SyncTransforms();
+            foreach (float grados in new[] { 0f, 60f, -60f, 120f, -120f, 180f })
+            {
+                Vector3 cand = kes.transform.position + Quaternion.Euler(0f, grados, 0f) * kes.transform.forward * 6f; cand.y = 0f;
+                if (Physics.Raycast(new Ray(cand + Vector3.up * 5f, Vector3.down), out var golpeCand, 20f, ~0, QueryTriggerInteraction.Ignore)
+                    && golpeCand.collider.GetComponentInParent<Vehicle>() == null && golpeCand.collider.GetComponentInParent<Soldier>() == null && golpeCand.collider.GetComponentInParent<TorretaFija>() == null)
+                { targetGroundPoint = cand; break; }
+            }
             targetGroundPoint.y = 0f;
             Ray rayToGround = new Ray(targetGroundPoint + Vector3.up * 5f, Vector3.down);
+            Physics.SyncTransforms();   // 2026-12-15: el rayo del suelo leia colisionadores sin sincronizar tras salir de Play
             var resultGround = aim.Evaluate(rayToGround, kes);
-            Check("Se apunto al suelo", resultGround.Type == AimTargetType.Ground);
+            Check("Se apunto al suelo" + (resultGround.Type == AimTargetType.Ground ? "" : $" :: tipo={resultGround.Type} punto={resultGround.Point:0.0} golpeo={(resultGround.HitTransform != null ? resultGround.HitTransform.name : "-")} desde={targetGroundPoint:0.0}"), resultGround.Type == AimTargetType.Ground);
 
             aimUiRef.UpdateFromAimResult(resultGround);
             // Pedido explicito: el cartel de "[T] Ir aqui" se apaga al

@@ -86,6 +86,7 @@ namespace SP.Mision
         AudioSource tension;
         float proximoSeguir, avisoAtras, tiempoFuera, proximoAvisoCentro;
         bool hordaLanzada, refuerzosLanzados;
+        bool emboscadaLanzada, musicaDeEmboscada; float finDeEmboscada; readonly List<Soldier> emboscada = new List<Soldier>();
         readonly List<bool> oleadaHecha = new List<bool> { false, false, false };
         Transform raizEnemigos;
         Transform raizDeRutas;
@@ -108,7 +109,7 @@ namespace SP.Mision
             if (boot != null && boot.esTutorial) { Destroy(gameObject); return; }
             Instancia = this;
         }
-        void OnDestroy() { if (Instancia == this) Instancia = null; IluminacionTactica.Activa = false; MusicDirector.Atenuacion = 1f; }
+        void OnDestroy() { if (musicaDeEmboscada) MusicDirector.CombateForzado = false; if (Instancia == this) Instancia = null; IluminacionTactica.Activa = false; MusicDirector.Atenuacion = 1f; }
 
         void Start()
         {
@@ -530,8 +531,35 @@ namespace SP.Mision
                 var s = CrearEnemigo($"Enemigo_Servicio_{i + 1}", este[i], 270f);
                 if (s != null) Patrullar(s, 3f, 6f);
             }
+            StartCoroutine(OleadasDelBosque());   // #62: al menos 4 sesiones de asalto en el bosque (esta primera mas 3 oleadas)
             // Pedido explicito: quitar el aviso "REFUERZOS ENEMIGOS EN EL CAMINO DE VUELTA" -- molesta.
             GameLog.Line($"Mision: refuerzos desde el bosque ({n}) y el camino de servicio ({ne})");
+        }
+
+        // #62: "quiero al menos 3 o 4 sesiones de asalto" en el bosque del oeste. LanzarRefuerzos deja la primera tanda patrullando; estas 3 oleadas
+        // (una cada ~16 s) salen del mismo borde y CARGAN contra la escuadra del jugador (no patrullan): en total 4 sesiones de asalto.
+        public const int OleadasExtraDelBosque = 3;
+        public static int OleadasDelBosqueLanzadas { get; private set; }
+        System.Collections.IEnumerator OleadasDelBosque()
+        {
+            for (int o = 0; o < OleadasExtraDelBosque; o++)
+            {
+                yield return new WaitForSeconds(16f);
+                if (Fase != FaseDeMision.Escapar) yield break;
+                int n = Escalar(3);
+                var puntos = PosicionesEnFranja(-48f, -42f, 15f, 95f, n, 8f);
+                var lider = driver != null && driver.Brain != null ? driver.Brain.Current : null;
+                for (int i = 0; i < n; i++)
+                {
+                    var s = CrearEnemigo($"Enemigo_Asalto{o + 2}_{i + 1}", puntos[i], 90f);
+                    if (s == null) continue;
+                    var destino = lider != null ? lider.transform.position : Helipuerto;
+                    s.Brain.IssueMoveOrder(destino + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f)));
+                }
+                OleadasDelBosqueLanzadas++;
+                AlertQueue.Push("¡OTRA OLEADA DEL ENEMIGO SALE DEL BOSQUE!", AlertPriority.Alta, 3f);
+                GameLog.Line($"Mision: oleada de asalto {o + 2} desde el bosque ({n})");
+            }
         }
 
         // BUG REAL encontrado testeando el nivel: el helipuerto esta a ~13 m del muro sur, asi que la
@@ -636,7 +664,7 @@ namespace SP.Mision
                 case FaseDeMision.Infiltrar: RegistrarCarrilDeIda(); TickInfiltrar(); break;
                 case FaseDeMision.Resistir: RegistrarCarrilDeIda(); TickResistir(dt); break;
                 case FaseDeMision.Rescatar: RegistrarCarrilDeIda(); TickRescatar(); break;
-                case FaseDeMision.Escapar: TickEscapar(dt); break;
+                case FaseDeMision.Escapar: TickEscapar(dt); TickEmboscada(dt); break;
             }
             if (hud != null) hud.Refrescar();
             if (flechaDeObjetivo != null)
@@ -781,6 +809,51 @@ namespace SP.Mision
             if (cerca && !hordaLanzada) LanzarHorda();
 
             if (dHeli <= RadioExtraccion && dCivil <= RadioExtraccion + 3f) Ganar();
+        }
+
+        // ---------------- emboscada del sendero del bosque (bug #48) ----------------
+        // "En este camino me deben emboscar enemigos y cambiar de sonido de calma a accion": en la vuelta con el civil, al meterse por el sendero OESTE a la altura
+        // del puesto avanzado (z ~190-216), salen enemigos de los dos flancos del bosque, justo adelante, y la musica pasa de la calma a la accion
+        // (MusicDirector.CombateForzado) hasta que cae la emboscada o pasan SegundosMusicaEmboscada. Una sola vez por partida.
+        public const float ZDisparoEmboscada = 216f, ZMinEmboscada = 188f, XMinEmboscada = -50f, XMaxEmboscada = -30f, SegundosMusicaEmboscada = 45f;
+        public bool EmboscadaLanzada => emboscadaLanzada;
+        public bool MusicaDeEmboscada => musicaDeEmboscada;
+        public IReadOnlyList<Soldier> Emboscada => emboscada;
+
+        void TickEmboscada(float dt)
+        {
+            if (!emboscadaLanzada)
+            {
+                var p = PosicionDelJugador();
+                if (p != Vector3.zero && p.x >= XMinEmboscada && p.x <= XMaxEmboscada && p.z <= ZDisparoEmboscada && p.z >= ZMinEmboscada) LanzarEmboscada();
+                return;
+            }
+            if (!musicaDeEmboscada) return;
+            finDeEmboscada -= dt;
+            bool vivos = false;
+            foreach (var s in emboscada) if (s != null && s.Health != null && s.Health.IsAlive) { vivos = true; break; }
+            if (!vivos || finDeEmboscada <= 0f) { musicaDeEmboscada = false; MusicDirector.CombateForzado = false; GameLog.Line("Mision: emboscada terminada, vuelve la musica de calma"); }
+        }
+
+        public void LanzarEmboscada()
+        {
+            if (emboscadaLanzada) return;
+            emboscadaLanzada = true;
+            int n = Escalar(3);
+            var oeste = PosicionesEnFranja(-48f, -45f, 176f, 190f, n, 4f);
+            var este = PosicionesEnFranja(-37f, -33f, 176f, 190f, n, 4f);
+            var destino = PosicionDelJugador();
+            for (int i = 0; i < n; i++)
+            {
+                var a = CrearEnemigo($"Enemigo_Emboscada_O{i + 1}", oeste[i], 90f);
+                if (a != null) { emboscada.Add(a); if (a.Brain != null) a.Brain.IssueMoveOrder(destino + new Vector3(Random.Range(-2f, 2f), 0f, -3f)); }
+                var b = CrearEnemigo($"Enemigo_Emboscada_E{i + 1}", este[i], 270f);
+                if (b != null) { emboscada.Add(b); if (b.Brain != null) b.Brain.IssueMoveOrder(destino + new Vector3(Random.Range(-2f, 2f), 0f, -3f)); }
+            }
+            musicaDeEmboscada = true; finDeEmboscada = SegundosMusicaEmboscada;
+            MusicDirector.CombateForzado = true;
+            AlertQueue.Push("¡EMBOSCADA EN EL SENDERO! ENEMIGOS A AMBOS LADOS DEL BOSQUE", AlertPriority.Alta, 4f);
+            GameLog.Line($"Mision: emboscada en el sendero del bosque ({emboscada.Count} enemigos), musica de calma a accion");
         }
 
         // ---------------- musica tensa ----------------

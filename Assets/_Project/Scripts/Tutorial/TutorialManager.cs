@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -141,6 +141,7 @@ namespace SP.Tutorial
             if (objDummy != null)
             {
                 dummy = objDummy.GetComponent<Soldier>();
+                PonerVidaDePractica(dummy);
                 // La postura no se serializa: se pone al empezar. Quieto, sin disparar.
                 if (dummy != null && dummy.Brain != null) dummy.Brain.Stance = CombatStance.AltoElFuego;
             }
@@ -1346,6 +1347,15 @@ namespace SP.Tutorial
             return desde + dirPreferida * distancia;
         }
 
+        // Bug #19 (14/12): "los enemigos tienen demasiada vida". En el tutorial los enemigos nacen con 180 (el prefab del nivel): con el cañon (45 de daño con
+        // caida hasta 0,3 en el borde) o el fusil hacian falta varios golpes. Con esta vida un cañonazo cercano los mata y salen despedidos (RagdollDeExplosion).
+        public const int VidaDeEnemigoDePractica = 24;
+        public static void PonerVidaDePractica(Soldier s)
+        {
+            if (s == null || s.Health == null) return;
+            s.Health.Initialize(s.Id, VidaDeEnemigoDePractica);
+        }
+
         // Un enemigo de practica: quieto y sin disparar (se queda de blanco). No entra en las olas del tanque.
         Soldier CrearEnemigoDePractica(string nombre, Vector3 pos, Vector3 miraHacia)
         {
@@ -1356,6 +1366,7 @@ namespace SP.Tutorial
             go.name = nombre;
             go.SetActive(true);
             var s = go.GetComponent<Soldier>();
+            PonerVidaDePractica(s);
             var ai = go.GetComponent<AiBrain>();
             if (ai != null) { ai.SetPatrolWaypoints(null); ai.Stance = CombatStance.AltoElFuego; }
             return s;
@@ -1563,6 +1574,7 @@ namespace SP.Tutorial
             go.name = nombre;
             go.SetActive(true);
             var s = go.GetComponent<Soldier>();
+            PonerVidaDePractica(s);
             var ai = go.GetComponent<AiBrain>();
             if (ai != null) ai.SetPatrolWaypoints(null);
             olaViva.Add(s);
@@ -1822,10 +1834,11 @@ namespace SP.Tutorial
         // porque se guarda por INDICE: con la lista nueva el indice viejo retomaria en un paso equivocado.
         public const string ClaveProgresoSimple = "sp_tutorial_paso_simple2";
         public const string ClaveProgresoSimpleVieja = "sp_tutorial_paso_simple";
-        public const int PasosSimples = 8;
+        // 2026-12-14: +2 pasos pedidos por el usuario (cuchillo y revivir a un companero) -> 10.
+        public const int PasosSimples = 10;
         public static readonly HashSet<string> IdsSimples = new HashSet<string>
         {
-            "camara", "wasd", "disparar", "cambiar", "rts", "entrar_tanque", "canon_simple", "victoria"
+            "camara", "wasd", "disparar", "cambiar", "cuchillo", "rts", "reanimar", "entrar_tanque", "canon_simple", "victoria"
         };
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ReiniciarModo() { ModoSimple = true; }
@@ -1941,7 +1954,7 @@ namespace SP.Tutorial
             // Lo que el tutorial cambia de los estaticos se devuelve antes de cargar (OnDestroy tambien lo hace, pero puede llegar tarde).
             Health.RegeneracionPermitida = true;
             Demolicion.Segundos = Demolicion.SegundosNormales;
-            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 1: se carga SC_Operacion");
+            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 2 (Operacion Cuartel): se carga SC_Operacion");
             SceneLoader.Cargar("SC_Operacion");
         }
 

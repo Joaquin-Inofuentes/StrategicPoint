@@ -25,6 +25,25 @@ namespace SP.Operacion
         public const float RadioDeCohete = 4.5f, AlcanceDeMetralla = 70f;
 
         public const float FactorDeVueloEnLaAzotea = 0.4f, SuspensionMinima = 4f, SuspensionMaxima = 8f;
+
+        // Bug #033 (2026-12-14): el HALCON de la azotea (el de ancla) tiene 3 estados que se repiten, cada uno entre 6 y 12 s:
+        //   1) RECARGANDO: quieto; se le iluminan los laterales: dispararles ahi le saca MUCHA vida (FactorDePuntoDebil); no dispara.
+        //   2) METRALLETA: movimiento lento disparando con la metralleta.
+        //   3) CANON: dura 6 s y lanza 3 proyectiles de tanque pesados (uno cada 1,5 s) contra el blanco.
+        public enum Fase { Recargando, Metralleta, Canon }
+        public const float FaseMinima = 6f, FaseMaxima = 12f, DuracionDelCanon = 6f, SegundosEntreCanonazos = 1.5f;
+        public const int ProyectilesDeCanon = 3, DanoDeCanon = 70;
+        public const float RadioDelCanon = 3.5f, FactorDePuntoDebil = 10f;
+        public Fase FaseActual { get; private set; } = Fase.Recargando;
+        public int CambiosDeFase { get; private set; }
+        public int CanonazosDisparados { get; private set; }
+        public float FinDeFase => finDeFase;
+        public float SegundosDeLaFase { get; private set; }
+        public bool PuntosDebilesActivos => ancla != null && Situacion == Estado.Orbitando && FaseActual == Fase.Recargando && !Derribado;
+        float finDeFase, proximoCanonazo; int canonazosDeLaFase;
+        PuntoDebilDelHalcon[] puntosDebiles; Material matDebil;
+        /// Pruebas: fuerza el estado (y su duracion) sin esperar.
+        public void ForzarFase(Fase f, float segundos = -1f) { EntrarEnFase(f, segundos); }
         float proximaSuspension, suspendidoHasta;
         public bool Suspendido { get; private set; }
         public int Suspensiones { get; private set; }
@@ -309,10 +328,16 @@ namespace SP.Operacion
             Vehiculo = GetComponent<Vehicle>();
             Vehiculo.MarcarBando(TeamId.Enemy);
             // Pedido 2026-11-07: el helicoptero enemigo es una especie de BOSS: 5 veces mas vida y mas resistente (cada golpe se reduce al 60 %: FactorDeResistencia).
-            if (Vehiculo.Health != null && !jefeAplicado) { jefeAplicado = true; Vehiculo.Health.Initialize(-1, Vehiculo.Health.MaxHealth * MultiplicadorDeJefe); }
-            Vehiculo.AjusteDeDano = golpe => Vehicle.DanoDeExplosionEnCurso ? Mathf.Max(1, Mathf.RoundToInt(golpe * FactorVsExplosivo)) : Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDeResistencia));
+            if (Vehiculo.Health != null && !jefeAplicado) { jefeAplicado = true; Vehiculo.Health.Initialize(-1, Vehiculo.Health.VidaBase * MultiplicadorDeJefe); }
+            Vehiculo.AjusteDeDano = golpe =>
+            {
+                var pd = PuntoDebilDelHalcon.EnCurso;
+                if (pd != null && pd.Dueno == this && PuntosDebilesActivos) return Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDePuntoDebil));   // bug #033: lateral iluminado
+                return Vehicle.DanoDeExplosionEnCurso ? Mathf.Max(1, Mathf.RoundToInt(golpe * FactorVsExplosivo)) : Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDeResistencia));
+            };
             rotorPrincipal = transform.Find("RotorPrincipal");
             rotorCola = transform.Find("RotorCola");
+            if (ancla != null) CrearPuntosDebiles();
             var d = transform.position - (ancla != null ? ancla.position : tanque.transform.position);
             anguloDeEntrada = Mathf.Atan2(d.z, d.x);
             angulo = anguloDeEntrada;
@@ -322,7 +347,7 @@ namespace SP.Operacion
             SesionLog.Evento("HALCON: entra el helicoptero enemigo");
         }
 
-        void OnDestroy() { if (Instancia == this) Instancia = null; QuitarSogas(); }
+        void OnDestroy() { if (Instancia == this) Instancia = null; QuitarSogas(); if (matDebil != null) Destroy(matDebil); }
 
         // La cinematica final lo deja suspendido en un punto, sin atacar.
         // Para el que ataca desde mas arriba que el suelo del mapa (la azotea de la mansion): suma altura a la orbita y la achica.
@@ -378,14 +403,8 @@ namespace SP.Operacion
             bool suspendido = false;
             if (ancla != null && Situacion == Estado.Orbitando)
             {
-                if (proximaSuspension <= 0f) proximaSuspension = Time.time + Random.Range(2f, 5f);
-                if (Time.time >= proximaSuspension && Time.time >= suspendidoHasta)
-                {
-                    suspendidoHasta = Time.time + Random.Range(SuspensionMinima, SuspensionMaxima);
-                    proximaSuspension = suspendidoHasta + Random.Range(7f, 12f);
-                    Suspensiones++;
-                }
-                suspendido = Time.time < suspendidoHasta;
+                TickFases();
+                suspendido = FaseActual != Fase.Metralleta;   // bug #033: quieto al recargar y al disparar el canon; en METRALLETA se mueve lento
             }
             Suspendido = suspendido;
             float vuelo = ancla != null ? VelocidadDeVuelo * FactorDeVueloEnLaAzotea : VelocidadDeVuelo;
@@ -409,6 +428,92 @@ namespace SP.Operacion
 
             TickPasada();
             TickMetralla(dt);
+        }
+
+        // ---- Bug #033: los 3 estados del Halcon de la azotea ----
+        void TickFases()
+        {
+            if (finDeFase <= 0f) EntrarEnFase(Fase.Recargando);
+            else if (Time.time >= finDeFase) EntrarEnFase((Fase)(((int)FaseActual + 1) % 3));
+            if (FaseActual == Fase.Canon) TickCanon();
+            ActualizarPuntosDebiles();
+        }
+
+        void EntrarEnFase(Fase f, float segundos = -1f)
+        {
+            FaseActual = f;
+            SegundosDeLaFase = segundos > 0f ? segundos : (f == Fase.Canon ? DuracionDelCanon : Random.Range(FaseMinima, FaseMaxima));
+            finDeFase = Time.time + SegundosDeLaFase;
+            CambiosDeFase++;
+            canonazosDeLaFase = 0; proximoCanonazo = Time.time + 1.2f;
+            SesionLog.Evento($"HALCON: estado {f} ({SegundosDeLaFase:0.0} s)");
+            switch (f)
+            {
+                case Fase.Recargando: AvisoCentral.Mostrar("¡HALCON RECARGANDO! DISPARALE A LOS LATERALES ILUMINADOS", 2.2f, new Color(0.05f, 0.3f, 0.45f, 0.92f)); break;
+                case Fase.Canon: AvisoCentral.Mostrar("¡HALCON: CAÑON PESADO! TRES PROYECTILES · CUBRITE", 2.2f, new Color(0.55f, 0.07f, 0.05f, 0.92f)); break;
+            }
+            ActualizarPuntosDebiles();
+        }
+
+        // 3 proyectiles de tanque pesados (explosivos), uno cada 1,5 s, contra el soldado propio mas cercano (o el tanque).
+        void TickCanon()
+        {
+            while (canonazosDeLaFase < ProyectilesDeCanon && Time.time >= proximoCanonazo)
+            {
+                canonazosDeLaFase++; CanonazosDisparados++;
+                proximoCanonazo += SegundosEntreCanonazos;
+                var pool = ProjectilePool.Activo;
+                if (pool == null) continue;
+                var objetivo = BlancoDeMetralla();
+                var origen = transform.position + transform.forward * 1.4f + Vector3.down * 0.9f;
+                var dir = (objetivo - origen).normalized;
+                pool.Spawn(origen, dir, -3, TeamId.Enemy, DanoDeCanon, new Color(1f, 0.5f, 0.1f), RadioDelCanon, 0f);
+                ImpactFx.Spawn(origen, new Color(1f, 0.6f, 0.2f), 0.7f, 0.12f);
+                ImpactFx.SpawnMuzzleBlast(origen, dir, 1.7f);
+                MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 8f, 12f);
+                AudioDirector.PlayAt(SfxKind.CannonBody, origen, 1f, 0.9f, PerfilEspacial.Disparo);
+            }
+        }
+
+        // Dos laterales (izquierdo/derecho) con collider propio y una luz: solo se ven y valen en RECARGANDO.
+        void CrearPuntosDebiles()
+        {
+            if (puntosDebiles != null) return;
+            var rends = GetComponentsInChildren<Renderer>(true);
+            Bounds b = default; bool primero = true;
+            foreach (var r in rends) { if (r == null || r.GetComponent<ParticleSystem>() != null) continue; if (primero) { b = r.bounds; primero = false; } else b.Encapsulate(r.bounds); }
+            var centro = primero ? transform.position : b.center;
+            float semiAncho = primero ? 1.6f : Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z) * 0.9f, 1.2f, 3.5f);
+            matDebil = SafeMaterial.CreateLinea(new Color(1f, 0.85f, 0.15f, 1f));
+            puntosDebiles = new PuntoDebilDelHalcon[2];
+            for (int k = 0; k < 2; k++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                go.name = k == 0 ? "PuntoDebil_Izquierdo" : "PuntoDebil_Derecho";
+                var viejo = go.GetComponent<Collider>(); if (viejo != null) DestroyImmediate(viejo);
+                go.transform.SetParent(transform, false);
+                var lateral = transform.InverseTransformPoint(centro + transform.right * (k == 0 ? -semiAncho : semiAncho));
+                go.transform.localPosition = lateral;
+                go.transform.localScale = Vector3.one * 1.1f / Mathf.Max(0.01f, transform.lossyScale.x);
+                var col = go.AddComponent<SphereCollider>(); col.radius = 0.62f;
+                var rr = go.GetComponent<Renderer>(); rr.sharedMaterial = matDebil; rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var pd = go.AddComponent<PuntoDebilDelHalcon>(); pd.Dueno = this; pd.Luz = rr; pd.Cuerpo = col;
+                puntosDebiles[k] = pd;
+            }
+            ActualizarPuntosDebiles();
+        }
+
+        void ActualizarPuntosDebiles()
+        {
+            if (puntosDebiles == null) return;
+            bool on = PuntosDebilesActivos;
+            float pulso = 0.5f + 0.5f * Mathf.Sin(Time.time * 9f);
+            if (matDebil != null) matDebil.color = Color.Lerp(new Color(1f, 0.55f, 0.05f, 1f), new Color(1f, 1f, 0.35f, 1f), pulso);
+            foreach (var pd in puntosDebiles)
+            {
+                if (pd == null) continue;
+                if (pd.Luz != null && pd.Luz.enabled != on) pd.Luz.enabled = on;
+            }
         }
 
         // ---- Pasada de cohetes ----
@@ -454,12 +559,14 @@ namespace SP.Operacion
         void TickMetralla(float dt)
         {
             if (avisando || (tanque == null && ancla == null)) return;
+            if (ancla != null && Situacion == Estado.Orbitando && FaseActual != Fase.Metralleta) return;   // bug #033: solo dispara la metralleta en su fase
             var objetivo = BlancoDeMetralla();
             var origen = transform.position + transform.forward * 1.2f + Vector3.down * 0.7f;
             if (Vector3.Distance(origen, objetivo) > AlcanceDeMetralla) return;
             if (Time.time >= pausaHasta && Time.time >= rafagaHasta)
             {
-                if (Suspendido) { rafagaHasta = Time.time + RafagaSuspendido; pausaHasta = rafagaHasta + Random.Range(0.8f, 1.4f); }   // suspendido: rafagas mas largas
+                if (ancla != null && Situacion == Estado.Orbitando && FaseActual == Fase.Metralleta) { rafagaHasta = Time.time + RafagaSuspendido; pausaHasta = rafagaHasta + Random.Range(0.4f, 0.8f); }   // bug #033: en su fase dispara rafagas largas
+                else if (Suspendido) { rafagaHasta = Time.time + RafagaSuspendido; pausaHasta = rafagaHasta + Random.Range(0.8f, 1.4f); }   // suspendido: rafagas mas largas
                 else { rafagaHasta = Time.time + RafagaNormal; pausaHasta = rafagaHasta + Random.Range(1.8f, 3.2f); }
             }
             if (Time.time >= proximoTiroMg && Time.time < rafagaHasta)

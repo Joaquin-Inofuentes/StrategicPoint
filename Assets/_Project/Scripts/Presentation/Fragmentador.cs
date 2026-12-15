@@ -56,7 +56,13 @@ namespace SP.Presentation
 
     public static class Fragmentador
     {
-        public const int Cupo = 200;
+        // #60/#62/#63 -- POLITICA UNICA DE ESCOMBROS ("los trozos los mas pequenos posibles, siempre, en todos los casos"): ningun trozo de rotura supera
+        // MaxLadoDePieza por su lado mas largo (muros, arboles, matorrales, edificios, vehiculos y props pasan todos por Romper). Si para llegar a ese
+        // tamano harian falta mas de MaxPiezasPorRotura, se lanza una muestra al azar de ese tamano (el resto del volumen se vuelve polvo): el
+        // presupuesto de cuerpos rigidos queda acotado (Cupo; el mas viejo se recicla) y nunca aparece un bloque enorme.
+        public const float MaxLadoDePieza = 0.4f;
+        public const int MaxPiezasPorRotura = 64;
+        public const int Cupo = 320;
         public const float SegundosDeHundido = 0.6f;
         public const int LayerSinRayos = 2;   // "Ignore Raycast": los rayos por defecto (apuntar, camara, vision) no los ven
 
@@ -245,27 +251,31 @@ namespace SP.Presentation
             var material = MaterialDe(objeto, out var tinte, out bool usarTinte);
             var mallasFrag = Mallas();
             JuntarUv(objeto);
-            // Bug #183 ("quedan como bloques estaticos, deberian separarse como una destruccion real"): los muros grandes se partian en <= 22 trozos enormes que se
-            // quedaban apilados como bloques; ahora se cortan en bastantes mas (hasta 48), mas chicos, y salen con mas empuje y giro.
-            if (piezas <= 0) piezas = Mathf.Clamp(Mathf.RoundToInt(tam.x * tam.y * tam.z * 3.5f) + 10, 10, 48);
+            // Politica unica (ver MaxLadoDePieza): el parametro "piezas" solo acota la muestra maxima de la rotura; el tamano lo manda el corte.
+            int maxPiezas = piezas > 0 ? Mathf.Clamp(piezas * 2, 12, MaxPiezasPorRotura) : MaxPiezasPorRotura;
 
-            // Corte recursivo en espacio local de la caja: siempre se parte el trozo mas grande por su eje mas largo.
+            // Corte recursivo en espacio local de la caja: siempre se parte el trozo mas grande por su eje mas largo, hasta que ninguno pase de MaxLadoDePieza.
             var cajas = new List<(Vector3 c, Vector3 s)> { (Vector3.zero, tam) };
             int guardia = 0;
-            while (cajas.Count < piezas && guardia++ < 200)
+            while (cajas.Count < 400 && guardia++ < 800)
             {
-                int mayor = 0; float vol = -1f;
-                for (int i = 0; i < cajas.Count; i++) { float vv = cajas[i].s.x * cajas[i].s.y * cajas[i].s.z; if (vv > vol) { vol = vv; mayor = i; } }
+                int mayor = 0; float lado = -1f;
+                for (int i = 0; i < cajas.Count; i++) { float m = Mathf.Max(cajas[i].s.x, cajas[i].s.y, cajas[i].s.z); if (m > lado) { lado = m; mayor = i; } }
+                if (lado <= MaxLadoDePieza) break;
                 var (c, s) = cajas[mayor];
                 int eje = s.x >= s.y && s.x >= s.z ? 0 : (s.y >= s.z ? 1 : 2);
-                float t = Random.Range(0.32f, 0.68f);
+                float t = Random.Range(0.38f, 0.62f);
                 float largo = s[eje];
-                if (largo < 0.12f) break;
                 var s1 = s; s1[eje] = largo * t;
                 var s2 = s; s2[eje] = largo * (1f - t);
                 var c1 = c; c1[eje] = c[eje] - largo * 0.5f + s1[eje] * 0.5f;
                 var c2 = c; c2[eje] = c[eje] + largo * 0.5f - s2[eje] * 0.5f;
                 cajas[mayor] = (c1, s1); cajas.Add((c2, s2));
+            }
+            if (cajas.Count > maxPiezas)
+            {
+                for (int i = 0; i < maxPiezas; i++) { int j = Random.Range(i, cajas.Count); var tmp = cajas[i]; cajas[i] = cajas[j]; cajas[j] = tmp; }
+                cajas.RemoveRange(maxPiezas, cajas.Count - maxPiezas);
             }
 
             int n = 0;
@@ -277,7 +287,7 @@ namespace SP.Presentation
                 f.gameObject.SetActive(false);
                 var pos = centro + rot * c;
                 f.transform.SetPositionAndRotation(pos, rot);
-                var tamPieza = new Vector3(Mathf.Max(0.05f, s.x * 0.98f), Mathf.Max(0.05f, s.y * 0.98f), Mathf.Max(0.05f, s.z * 0.98f));
+                var tamPieza = new Vector3(Mathf.Max(0.05f, Mathf.Min(s.x, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.y, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.z, MaxLadoDePieza) * 0.98f));
                 f.Tam = tamPieza;
                 f.transform.localScale = tamPieza;
                 f.GetComponent<MeshFilter>().sharedMesh = mallasFrag[Random.Range(0, mallasFrag.Length)];

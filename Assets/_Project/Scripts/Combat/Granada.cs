@@ -16,7 +16,8 @@ namespace SP.Combat
     {
         public const float VelocidadDeLanzamiento = 17f;
         public const float Gravedad = 9.81f;
-        public const float RadioDeExplosion = 4.5f;
+        public const float RadioDeExplosion = 7f;   // #57: antes 4,5 m; el jugador pidio un radio de dano mayor
+        public const float RadioDeDestruccion = 6.5f;   // #57: dentro de este radio TODO lo destruible cae de una vez (arboles, matorrales, muros, props)
         public const int Dano = 100;
         public const float Fusible = 2.4f;
         public const float Rebote = 0.42f;
@@ -282,6 +283,7 @@ namespace SP.Combat
             Explotadas++;
             Activas.Remove(this);
             Projectile.ExplodeAt(pos + Vector3.up * 0.15f, RadioDeExplosion, Dano, duenoId, duenoBando);
+            Projectile.DestruirObstaculosEnRadio(pos + Vector3.up * 0.15f, RadioDeDestruccion, duenoId);
             EventBus.Instance.Publish(new GrenadeExplodedEvent(duenoId, pos));
             Destroy(gameObject);
         }

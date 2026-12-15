@@ -249,6 +249,7 @@ namespace SP.Operacion
             foreach (var s in ActorRegistry.All)
             {
                 if (s == null || s.Team != TeamId.Player || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (s.Encarcelado) continue;   // Bug #31 (14/12): los perros iban a morder a los presos y terminaban DENTRO de las celdas; los enemigos ignoran a los encarcelados.
                 float d = Vector3.Distance(s.transform.position, transform.position);
                 if (d < md) { md = d; mejor = s; }
             }
@@ -256,6 +257,16 @@ namespace SP.Operacion
         }
 
         void CambiarFase(Fase f) { Estado = f; t0Fase = Time.time; }
+
+        // Bug #31: red de seguridad. Si por cualquier camino (salto, empuje, aparicion) un perro queda dentro del volumen de las celdas, vuelve a la sala, frente a la puerta.
+        void SacarDeLasCeldas()
+        {
+            if (!MansionGeometria.EnCeldas(transform.position)) return;
+            var afuera = MansionGeometria.PuertaDeCeldas + new Vector3(0f, 0f, -4f);
+            if (UnityEngine.AI.NavMesh.SamplePosition(afuera + Vector3.up * 0.3f, out var h, 3f, UnityEngine.AI.NavMesh.AllAreas)) afuera = h.position;
+            transform.position = new Vector3(afuera.x, afuera.y + SoldierMotor.PivoteSobrePiso, afuera.z);
+            if (Estado == Fase.Salto) CambiarFase(Fase.Alerta);
+        }
 
         Vector3 Plano(Vector3 v) { v.y = 0f; return v; }
 
@@ -284,6 +295,7 @@ namespace SP.Operacion
             float dt = Time.deltaTime;
             if (!soldado.Health.IsAlive) { if (Estado != Fase.Muerto) { CambiarFase(Fase.Muerto); muerteT = 0f; } AnimarMuerte(dt); return; }
 
+            SacarDeLasCeldas();
             Blanco = BuscarBlanco();
             if (Time.time < retrasoHasta) { Animar(dt); return; }   // R13 T7: salida escalonada de la tanda
             switch (Estado)

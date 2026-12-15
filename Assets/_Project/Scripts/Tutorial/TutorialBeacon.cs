@@ -82,6 +82,9 @@ namespace SP.Tutorial
             var marcador = ShapeMarkerFx.CrearMarcador(color, Radio);
             marcador.transform.SetParent(transform, false);
             anillo = marcador.transform.Find("Quad").gameObject;
+            // Bug #18 (14/12): "parpadea la base del enemigo". El disco de la baliza se dibujaba a y = 0 exacto, la misma altura que el piso del tutorial:
+            // z-fighting (el disco aparece y desaparece al mover la camara). Se levanta 6 cm: no se hunde en el pasto y sigue pegado al piso.
+            anillo.transform.localPosition = new Vector3(0f, 0.06f, 0f);
 
             // El anillo del piso salia siempre al 100% de opacidad con el
             // color tal cual se lo pasaron -- para "CENTRO" eso es 1f

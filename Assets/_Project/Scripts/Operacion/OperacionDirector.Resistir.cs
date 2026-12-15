@@ -37,6 +37,7 @@ namespace SP.Operacion
                 float a = (i * 36f + 18f) * Mathf.Deg2Rad;
                 var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 var p = c + dir * RadioAnilloDeLaPlaza;
+                if (dir.z > 0.95f && Mathf.Abs(dir.x) < 0.3f) continue;   // Bug #27 (14/12, "quita esas piezas de la entrada"): la barricada de sacos justo frente al porton de la mansion tapaba la entrada
                 if (Plano(p, heliPos).magnitude < LibreAlrededorDelHeli) continue;
                 lugares.Add((p, dir));
             }

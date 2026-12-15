@@ -433,7 +433,7 @@ namespace SP.Operacion
         // 2026-11-13 ("la vida actual el doble"): el tanque viene de la escena con 1600; se lleva a TanqueJefe.VidaMaxima (3200) sin bajarle lo que ya tenga.
         void AsegurarVidaDelTanque()
         {
-            if (tanque == null || tanque.Health == null || tanque.Health.MaxHealth >= TanqueJefe.VidaMaxima) return;
+            if (tanque == null || tanque.Health == null || tanque.Health.VidaBase >= TanqueJefe.VidaMaxima) return;   // C2: VidaBase = sin el factor de dificultad (si no, FACIL lo curaba y reiniciaba en bucle)
             float fr = Mathf.Clamp01(tanque.Health.Current / (float)Mathf.Max(1, tanque.Health.MaxHealth));
             tanque.Health.Initialize(-1, TanqueJefe.VidaMaxima); tanque.PonerVida01(fr);
         }

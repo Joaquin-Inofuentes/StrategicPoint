@@ -230,6 +230,25 @@ namespace SP.EditorTools
             }
         }
 
+        public const float AlturaLimiteAzotea = 6f;
+
+        // Cuatro colliders invisibles (sin malla) sobre el parapeto de la azotea; cuelgan de "Casco" (perimetro indestructible).
+        public static void LimitesAltosDeAzotea(Transform casco, float yParapeto)
+        {
+            float alto = AlturaLimiteAzotea, e = 0.5f;
+            void Lado(string n, float x0, float x1, float z0, float z1)
+            {
+                var go = new GameObject(n); go.transform.SetParent(casco, false);
+                go.transform.position = new Vector3((x0 + x1) * 0.5f, yParapeto + alto * 0.5f, (z0 + z1) * 0.5f);
+                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(x1 - x0, alto, z1 - z0);
+                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            }
+            Lado("Limite_Azotea_S", G.X0 - e, G.X1 + e, G.Z0 - e, G.Z0 + G.Muro);
+            Lado("Limite_Azotea_N", G.X0 - e, G.X1 + e, G.Z1 - G.Muro, G.Z1 + e);
+            Lado("Limite_Azotea_O", G.X0 - e, G.X0 + G.Muro, G.Z0, G.Z1);
+            Lado("Limite_Azotea_E", G.X1 - G.Muro, G.X1 + e, G.Z0, G.Z1);
+        }
+
         static GameObject ArmarMansion()
         {
             var raiz = new GameObject("P_Op_8_Mansion");
@@ -263,6 +282,8 @@ namespace SP.EditorTools
                 var franja = Caja(deco, "Porton_Dorado", xa + 0.2f, xb - 0.2f, 2.3f, 2.5f, G.Z0 - 0.04f, G.Z0 + 0.05f, MDorado, false);
                 franja.transform.SetParent(hoja.transform, true);
             }
+            // D2 (2026-12-15): el parapeto (1,2 m) es trepable con TryVault (0,5-1,3 m) y se podia saltar al vacio desde la azotea: muro invisible alto sobre el perimetro.
+            LimitesAltosDeAzotea(casco, yMax);
             // Portico de entrada: cuatro columnas, frontis y escalinata (solo visual).
             foreach (float cx in new[] { 313.5f, 318f, 326f, 330.5f }) Columna(deco, "Portico_Columna", cx, G.Z0 - 1.6f, 0f, 8.4f, 0.6f);
             Caja(deco, "Portico_Arquitrabe", 311.5f, 332.5f, 8.4f, 9.4f, G.Z0 - 2.6f, G.Z0 + 0.1f, MPilar, false);
@@ -374,7 +395,7 @@ namespace SP.EditorTools
             Caja(deco, "P2_Alfombra", 306f, 338f, y2 + 0.04f, y2 + 0.07f, 258.4f, 261.6f, MAlfombra, false);
             Caja(interior, "P2_Barra", 332f, 345f, y2, y2 + 1.2f, 280f, 281.2f, MMueble);
             Caja(deco, "P2_Barra_Tapa", 331.8f, 345.2f, y2 + 1.2f, y2 + 1.3f, 279.8f, 281.4f, MMarmolOsc, false);
-            foreach (var (x, z) in new[] { (312f, 256f), (330f, 256f), (314f, 262f), (326f, 262f), (338f, 264f) })
+            foreach (var (x, z) in new[] { (312f, 256f), (330f, 256f), (314f, 262f), (326f, 262f) })   // bug #30: sin el sofa de (338, 264)
                 Caja(interior, "P2_Sofa", x - 1.6f, x + 1.6f, y2, y2 + 1.1f, z - 0.7f, z + 0.7f, MMueble);
             Caja(interior, "P2_Piano", 320f, 324f, y2, y2 + 1.4f, 252.5f, 254.5f, MBarrote);
             // Celdas contra el muro norte (x 297..315,4, z 279,5..285,4), frente de barrotes.

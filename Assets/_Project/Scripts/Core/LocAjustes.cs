@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace SP.Core
 {
@@ -8,7 +8,7 @@ namespace SP.Core
         public static readonly Dictionary<string, string> Entradas = new Dictionary<string, string>
         {
             { "Ambiente", "Ambient" }, { "Efectos", "Effects" }, { "Musica", "Music" }, { "Voces", "Voices" },
-            { "SUBTITULOS", "SUBTITLES" }, { "TAMANO SUBTITULOS", "SUBTITLE SIZE" },
+            { "SUBTITULOS", "SUBTITLES" }, { "TAMANO SUBTITULOS", "SUBTITLE SIZE" }, { "AYUDAS EN PANTALLA", "ON-SCREEN HINTS" },
             { "CHICO", "SMALL" }, { "GRANDE", "LARGE" }, { "NO", "NO" }, { "REASIGNAR", "REMAP" },
             { "REMAPEAR CONTROLES", "REMAP CONTROLS" }, { "PRESIONA UNA TECLA", "PRESS A KEY" },
             { "Hace clic en una accion y presiona la nueva tecla  ·  ESC cancela", "Click an action and press the new key  ·  ESC cancels" },

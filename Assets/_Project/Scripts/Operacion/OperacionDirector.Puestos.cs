@@ -153,7 +153,7 @@ namespace SP.Operacion
             var p = puestos[i];
             int orden = plantadas++;                         // 0 = la primera carga
             // La carga unica del porton despierta a las DOS reservas (una por bunker) y manda una camioneta por el flanco del puesto que la tiene.
-            int cantidad = ContraatacantesSegunda;
+            int cantidad = SP.Core.Dificultad.Cantidad(ContraatacantesSegunda);   // C2: segun la dificultad (tope: los de la reserva del bunker)
             foreach (var otro in puestos) if (otro != null) LanzarContraataque(otro, cantidad, c.transform.position);
             LanzarCamionetaDePuesto(p);
             BalizaDelPuesto();

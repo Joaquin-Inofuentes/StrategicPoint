@@ -189,21 +189,23 @@ namespace SP.Presentation
         public GameObject PopupEnDesarrollo => popupEnDesarrollo;
         public string UltimoNivelPedido { get; private set; }
 
-        // R19 (renumeracion del dueno): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Operacion Cuartel), 3 = NIVEL 2 (Strategic Point, mision clasica, activada 2026-12-14), 4 = NIVEL 3 (bloqueado).
+        // 2026-12-15 (#51): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Strategic Point, mision clasica), 3 = NIVEL 2 (Operacion Cuartel), 4 = NIVEL 3 (bloqueado, proximamente).
+        // 2026-12-14 (pedido del dueno): "la mision 2 es la 3 y la 3 es la 2": se permutan las tarjetas 3 y 4 (antes: 3 = Strategic Point jugable, 4 = bloqueado).
         // El nivel viejo (Strategic Point, SC_Gameplay con eleccion de dificultad) sigue OCULTO (MostrarDificultad se conserva sin entrada en el menu).
         static readonly string[] NombresDeNivel = { "TUTORIAL", "NIVEL 1", "NIVEL 2", "NIVEL 3" };
-        static readonly string[] TitulosDeNivel = { "ENTRENAMIENTO", "OPERACION CUARTEL", "STRATEGIC POINT", "PROXIMAMENTE" };
+        // 2026-12-15 (pedido #51 del dueno): "el 1 es el 3 y el 2 es el 1": NIVEL 1 = STRATEGIC POINT (SC_Gameplay), NIVEL 2 = OPERACION CUARTEL, NIVEL 3 = PROXIMAMENTE (bloqueado).
+        static readonly string[] TitulosDeNivel = { "ENTRENAMIENTO", "STRATEGIC POINT", "OPERACION CUARTEL", "PROXIMAMENTE" };
         // Id de ProgresoDeNiveles de cada tarjeta (tutorial = 0, operacion = 1; -1 = sin progreso).
-        static readonly int[] IdDeProgreso = { ProgresoDeNiveles.IdTutorial, ProgresoDeNiveles.IdOperacion, -1, -1 };
+        static readonly int[] IdDeProgreso = { ProgresoDeNiveles.IdTutorial, -1, ProgresoDeNiveles.IdOperacion, -1 };
         // "NOMBRE · TITULO" de la tarjeta n (1..4) y si se puede jugar. Para los checks (sin Find).
         public static string TextoDeTarjeta(int n) => n >= 1 && n <= NombresDeNivel.Length ? NombresDeNivel[n - 1] + " · " + TitulosDeNivel[n - 1] : "";
         public static bool TarjetaJugable(int n) => n >= 1 && n <= NivelDisponible.Length && NivelDisponible[n - 1];
         static readonly string[] DescripcionesDeNivel =
         {
             "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica.",
-            "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero.",
-            // 2026-12-14: la mision clasica (SC_Gameplay) vuelve al menu como NIVEL 2; al elegirla se pide la dificultad.
+            // 2026-12-15 (#51): la mision clasica (SC_Gameplay) es el NIVEL 1; al elegirla se pide la dificultad.
             "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad.",
+            "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero.",
             ""
         };
         static readonly bool[] NivelDisponible = { true, true, true, false };
@@ -237,7 +239,7 @@ namespace SP.Presentation
             grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.MiddleCenter;
 
-            var colores = new[] { new Color(0.2f, 0.45f, 0.62f), new Color(0.62f, 0.33f, 0.16f), new Color(0.25f, 0.45f, 0.28f), new Color(0.2f, 0.22f, 0.26f) };
+            var colores = new[] { new Color(0.2f, 0.45f, 0.62f), new Color(0.25f, 0.45f, 0.28f), new Color(0.62f, 0.33f, 0.16f), new Color(0.2f, 0.22f, 0.26f) };
             for (int i = 0; i < 4; i++)
             {
                 int n = i + 1;
@@ -300,7 +302,7 @@ namespace SP.Presentation
                 var t = estadoDeNivel[i];
                 if (t == null) continue;
                 bool completo = NivelDisponible[i] && id >= 0 && ProgresoDeNiveles.EstaCompleto(id);
-                // SIGUIENTE = el Nivel 1 (Operacion) cuando el tutorial esta completo y la operacion todavia no.
+                // SIGUIENTE = el Nivel 2 (Operacion) cuando el tutorial esta completo y la operacion todavia no.
                 bool siguiente = id == ProgresoDeNiveles.IdOperacion && NivelDisponible[i]
                     && ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial) && !ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
                 if (completo)
@@ -325,13 +327,13 @@ namespace SP.Presentation
         public void ElegirNivel(int n)
         {
             if (actionTaken) return;
-            // n = tarjeta (1..4): 1 = tutorial, 2 = Nivel 1 (Operacion), 3/4 = Nivel 2/3 (bloqueados).
+            // n = tarjeta (1..4): 1 = tutorial, 2 = Nivel 1 (Strategic Point, mision clasica), 3 = Nivel 2 (Operacion Cuartel), 4 = Nivel 3 (bloqueado).
             UltimoNivelPedido = n == 1 ? "Tutorial" : "Nivel " + (n - 1);
             if (n < 1 || n > NivelDisponible.Length || !NivelDisponible[n - 1]) { MostrarEnDesarrollo(n); return; }
             if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
-            if (n == 3) { GameLog.Line("Se selecciono el nivel 2: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-14: SC_Gameplay, con eleccion de dificultad
+            if (n == 2) { GameLog.Line("Se selecciono el nivel 1: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-15 (#51): SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
-            GameLog.Line("Se selecciono el nivel 1: Operacion Cuartel");
+            GameLog.Line("Se selecciono el nivel 2: Operacion Cuartel");
             SceneLoader.Cargar("SC_Operacion");
         }
 
@@ -499,13 +501,31 @@ namespace SP.Presentation
             if (actionTaken) return;
             if (confirmExitPanel == null) { OnConfirmExitYes(); return; }
             if (confirmExitPanel.activeSelf) return;
+            // Bug #50 (14/12): el cartel de confirmacion se dibujaba DEBAJO de los botones que se agregaron despues
+            // (CONFIGURACIONES, SALIR, TUTORIAL COMPLETO) y la UI se veia solapada. Ahora el cartel pasa al frente y un velo
+            // de pantalla completa (que ademas bloquea los clics a los botones de atras) lo acompana.
+            var padre = confirmExitPanel.transform.parent;
+            if (velo == null)
+            {
+                velo = new GameObject("VeloConfirmarSalida", typeof(RectTransform), typeof(Image));
+                velo.transform.SetParent(padre, false);
+                var vrt = (RectTransform)velo.transform;
+                vrt.anchorMin = Vector2.zero; vrt.anchorMax = Vector2.one; vrt.offsetMin = vrt.offsetMax = Vector2.zero;
+                var vim = velo.GetComponent<Image>(); vim.color = new Color(0f, 0f, 0f, 0.62f); vim.raycastTarget = true;
+            }
+            velo.SetActive(true);
+            velo.transform.SetAsLastSibling();
             confirmExitPanel.SetActive(true);
+            confirmExitPanel.transform.SetAsLastSibling(); var imgPanel = confirmExitPanel.GetComponent<UnityEngine.UI.Image>(); if (imgPanel != null) { var cp = imgPanel.color; cp.a = 1f; imgPanel.color = cp; }   // bug #50: opaco, que no se vean los botones del menu a traves
         }
+
+        GameObject velo;
 
         public void OnConfirmExitNo()
         {
             if (confirmExitPanel == null || !confirmExitPanel.activeSelf) return;
             confirmExitPanel.SetActive(false);
+            if (velo != null) velo.SetActive(false);
         }
 
         public void OnConfirmExitYes()

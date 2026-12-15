@@ -19,6 +19,8 @@ namespace SP.Ai
         public const float RadioDeHuidaGranada = Granada.RadioDeExplosion + 1.8f;
 
         float proximaGranadaIA;
+        bool granadasEnemigasAjustadas;
+        public static float RitmoDeGranadasDe(bool aliado) => aliado || !Dificultad.Activa ? 1f : Dificultad.PerfilActual.RitmoDeGranadas;
         float huyendoHasta;
         float suprimidoHasta;
         bool estabaSuprimido;
@@ -118,7 +120,15 @@ namespace SP.Ai
             if (Time.time < proximaGranadaIA) return;
             if (target == null || !target.Health.IsAlive || self.Weapon.Granadas <= 0) return;
             bool aliado = self.Team == TeamId.Player;
-            if (!aliado && !(Dificultad.Activa && Dificultad.Actual == NivelDificultad.Dificil)) return;   // los enemigos solo en DIFICIL
+            // C2: los enemigos tiran granadas en TODAS las dificultades de la partida principal (antes solo en DIFICIL): cuantas llevan y cada
+            // cuanto las tiran sale del perfil (FACIL 1 granada y cada ~25 s, MEDIO 2 y ~18 s, DIFICIL 3 y ~14 s).
+            if (!aliado && !Dificultad.Activa) return;
+            if (!aliado && !granadasEnemigasAjustadas)
+            {
+                granadasEnemigasAjustadas = true;
+                self.Weapon.ReponerGranadas(Mathf.Min(self.Weapon.Granadas, Dificultad.PerfilActual.GranadasEnemigas));
+                if (self.Weapon.Granadas <= 0) return;
+            }
             if (State != AiState.Attack && State != AiState.Chase) return;
             if (EnVegetacion) return;   // los enemigos tampoco tiran granadas desde el monte
 
@@ -141,7 +151,7 @@ namespace SP.Ai
             if (!self.Weapon.ConsumirGranada()) return;
             Granada.Lanzar(origen, v, self);
             GranadasLanzadasPorIA++;
-            proximaGranadaIA = Time.time + SegundosEntreGranadasIA * Random.Range(0.8f, 1.3f);
+            proximaGranadaIA = Time.time + SegundosEntreGranadasIA * RitmoDeGranadasDe(aliado) * Random.Range(0.8f, 1.3f);
             if (aliado) AvisoDeRadio($"{self.DisplayName.ToUpperInvariant()}: GRANADA!");
         }
 

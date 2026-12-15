@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -25,9 +25,9 @@ namespace SP.EditorTools
     // Correr:  return SP.EditorTools.ChecksBugs065.CorrerLista("Bug994a,Bug994b,Bug994e,Bug994f,Bug994l", true);
     public static partial class ChecksBugs065
     {
-        const int R19aMaxMensaje = 110, R19aMaxSubPasos = 13;
-        const float R19aMaxCorridaSimple = 110f, R19aMaxCargaNivel1 = 20f;
-        static readonly string[] R19aIdsSimples = { "camara", "wasd", "disparar", "cambiar", "rts", "entrar_tanque", "canon_simple", "victoria" };
+        const int R19aMaxMensaje = 110, R19aMaxSubPasos = 15;
+        const float R19aMaxCorridaSimple = 150f, R19aMaxCargaNivel1 = 20f;
+        static readonly string[] R19aIdsSimples = { "camara", "wasd", "disparar", "cambiar", "cuchillo", "rts", "reanimar", "entrar_tanque", "canon_simple", "victoria" };
 
         // ---------------------------------------------------------------- PlayerPrefs: foto y restauracion
         struct R19aPref { public string Clave; public bool Habia, EsFloat; public int I; public float F; }
@@ -108,8 +108,8 @@ namespace SP.EditorTools
                 $"tutorial (id 0) completo={ProgresoDeNiveles.EstaCompleto(0)} mejor={ProgresoDeNiveles.Formato(ProgresoDeNiveles.MejorTiempo(0))}");
             if (v == null) { ModoDios.Poner(false); R19aRestaurarPrefs(prefs); Fin("FALLO " + sb); yield break; }
             W8Ok(ref ok, v.TituloDelPanel == VictoriaTutorial.TextoTitulo && v.TituloDelPanel == "TUTORIAL COMPLETADO", sb, $"titulo '{v.TituloDelPanel}'");
-            W8Ok(ref ok, v.BotonSiguiente != null && v.BotonRepetir != null && v.BotonMenu != null, sb, "3 botones (JUGAR NIVEL 1, REPETIR, MENU)");
-            W8Ok(ref ok, R19aTextoDe(v.BotonSiguiente) == VictoriaTutorial.TextoBotonSiguiente && VictoriaTutorial.TextoBotonSiguiente == "JUGAR NIVEL 1", sb, $"boton primario '{R19aTextoDe(v.BotonSiguiente)}'");
+            W8Ok(ref ok, v.BotonSiguiente != null && v.BotonRepetir != null && v.BotonMenu != null, sb, "3 botones (JUGAR NIVEL 2, REPETIR, MENU)");
+            W8Ok(ref ok, R19aTextoDe(v.BotonSiguiente) == VictoriaTutorial.TextoBotonSiguiente && VictoriaTutorial.TextoBotonSiguiente == "JUGAR NIVEL 2", sb, $"boton primario '{R19aTextoDe(v.BotonSiguiente)}'");
             if (v.BotonSiguiente == null) { ModoDios.Poner(false); R19aRestaurarPrefs(prefs); Fin("FALLO " + sb); yield break; }
             ModoDios.Poner(false);
             t0 = Time.realtimeSinceStartup;
@@ -117,7 +117,7 @@ namespace SP.EditorTools
             while (Time.realtimeSinceStartup - t0 < R19aMaxCargaNivel1 + 5f && !(SceneManager.GetActiveScene().name == "SC_Operacion" && OperacionDirector.Instancia != null)) yield return null;
             float carga = Time.realtimeSinceStartup - t0;
             bool cargo = SceneManager.GetActiveScene().name == "SC_Operacion";
-            W8Ok(ref ok, cargo && carga <= R19aMaxCargaNivel1, sb, $"JUGAR NIVEL 1 -> escena {SceneManager.GetActiveScene().name} en {carga:0.0} s (tope {R19aMaxCargaNivel1:0} s)");
+            W8Ok(ref ok, cargo && carga <= R19aMaxCargaNivel1, sb, $"JUGAR NIVEL 2 (Operacion) -> escena {SceneManager.GetActiveScene().name} en {carga:0.0} s (tope {R19aMaxCargaNivel1:0} s)");
             foreach (var x in Esperar(1f)) yield return x;
             W8Ok(ref ok, Health.RegeneracionPermitida && Mathf.Approximately(Demolicion.Segundos, Demolicion.SegundosNormales) && Mathf.Approximately(Time.timeScale, 1f) && TutorialManager.Instance == null, sb,
                 $"estaticos del tutorial devueltos (regeneracion={Health.RegeneracionPermitida}, demolicion={Demolicion.Segundos:0.0} s, timeScale={Time.timeScale:0.00})");
@@ -135,25 +135,25 @@ namespace SP.EditorTools
             foreach (var x in Esperar(0.8f)) yield return x;
             var mm = Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
             if (mm == null) { R19aRestaurarPrefs(prefs); Fin("FALLO no hay MainMenuController"); yield break; }
-            // Tarjetas: TUTORIAL (jugable) | NIVEL 1 · OPERACION CUARTEL (jugable) | NIVEL 2 · STRATEGIC POINT (jugable desde 2026-12-14) | NIVEL 3 (bloqueado)
-            string[] tarjetasEsperadas = { "TUTORIAL · ", "NIVEL 1 · OPERACION CUARTEL", "NIVEL 2 · STRATEGIC POINT", "NIVEL 3 · PROXIMAMENTE" };
+            // Tarjetas (2026-12-15, #51): TUTORIAL | NIVEL 1 · STRATEGIC POINT (jugable) | NIVEL 2 · OPERACION CUARTEL (jugable) | NIVEL 3 · PROXIMAMENTE (bloqueado)
+            string[] tarjetasEsperadas = { "TUTORIAL · ", "NIVEL 1 · STRATEGIC POINT", "NIVEL 2 · OPERACION CUARTEL", "NIVEL 3 · PROXIMAMENTE" };
             for (int c = 1; c <= 4; c++)
-                W8Ok(ref ok, MainMenuController.TextoDeTarjeta(c).StartsWith(tarjetasEsperadas[c - 1]) && MainMenuController.TarjetaJugable(c) == (c <= 3), sb,
+                W8Ok(ref ok, MainMenuController.TextoDeTarjeta(c).StartsWith(tarjetasEsperadas[c - 1]) && MainMenuController.TarjetaJugable(c) == (c != 4), sb,
                     $"tarjeta {c} '{MainMenuController.TextoDeTarjeta(c)}' jugable={MainMenuController.TarjetaJugable(c)}");
             // Tutorial (id 0) hecho (01:23), NIVEL 1 (id 1) sin hacer
             PlayerPrefs.SetInt(ProgresoDeNiveles.ClaveCompleto(0), 1); PlayerPrefs.SetFloat(ProgresoDeNiveles.ClaveMejorTiempo(0), 83f);
             ProgresoDeNiveles.Borrar(1);
             mm.MostrarNiveles();
             foreach (var x in Esperar(0.4f)) yield return x;
-            string e1 = mm.TextoDeEstadoDelNivel(1), e2 = mm.TextoDeEstadoDelNivel(2);
+            string e1 = mm.TextoDeEstadoDelNivel(1), e2 = mm.TextoDeEstadoDelNivel(3);
             W8Ok(ref ok, e1.Contains(MainMenuController.TextoCompletado) && e1.Contains("01:23"), sb, $"tarjeta 1 (tutorial) '{e1}'");
-            W8Ok(ref ok, e2.Contains(MainMenuController.TextoSiguiente) && mm.NivelResaltado(2) && !mm.NivelResaltado(1), sb, $"tarjeta 2 (NIVEL 1) '{e2}' resaltada={mm.NivelResaltado(2)}");
+            W8Ok(ref ok, e2.Contains(MainMenuController.TextoSiguiente) && mm.NivelResaltado(3) && !mm.NivelResaltado(1), sb, $"tarjeta 3 (NIVEL 2, Operacion) '{e2}' resaltada={mm.NivelResaltado(3)}");
             // El panel se cachea: al reabrirlo se repinta con el estado nuevo (sin tutorial -> sin marcas)
             mm.PanelNiveles.SetActive(false);
             ProgresoDeNiveles.Borrar(0);
             mm.MostrarNiveles();
             foreach (var x in Esperar(0.2f)) yield return x;
-            W8Ok(ref ok, mm.TextoDeEstadoDelNivel(1) == "" && mm.TextoDeEstadoDelNivel(2) == "" && !mm.NivelResaltado(2), sb, "al reabrir sin progreso no queda ninguna marca");
+            W8Ok(ref ok, mm.TextoDeEstadoDelNivel(1) == "" && mm.TextoDeEstadoDelNivel(3) == "" && !mm.NivelResaltado(3), sb, "al reabrir sin progreso no queda ninguna marca");
             mm.PanelNiveles.SetActive(false);
 
             // Victoria de la Operacion (NIVEL 1, id 1)
@@ -173,12 +173,12 @@ namespace SP.EditorTools
             t0 = Time.realtimeSinceStartup;
             while (!outcome.IsShowing && Time.realtimeSinceStartup - t0 < 45f) yield return null;
             W8Ok(ref ok, outcome.IsShowing && d.Fase == FaseOperacion.Victoria, sb, $"victoria (fase {d.Fase})");
-            W8Ok(ref ok, ProgresoDeNiveles.EstaCompleto(1) && ProgresoDeNiveles.MejorTiempo(1) > 0f, sb, $"NIVEL 1 (id 1) completo={ProgresoDeNiveles.EstaCompleto(1)} mejor={ProgresoDeNiveles.Formato(ProgresoDeNiveles.MejorTiempo(1))}");
+            W8Ok(ref ok, ProgresoDeNiveles.EstaCompleto(1) && ProgresoDeNiveles.MejorTiempo(1) > 0f, sb, $"NIVEL 2 Operacion (id 1) completo={ProgresoDeNiveles.EstaCompleto(1)} mejor={ProgresoDeNiveles.Formato(ProgresoDeNiveles.MejorTiempo(1))}");
             var filas = EstadisticasDeMision.Filas(true);
-            bool fila = filas.Count > 0 && filas[0].Etiqueta == EstadisticasDeMision.EtiquetaNivel1Completado && filas[0].Etiqueta.StartsWith("NIVEL 1 ") && filas[0].Valor.Contains("COMPLETADO");
+            bool fila = filas.Count > 0 && filas[0].Etiqueta == EstadisticasDeMision.EtiquetaNivel1Completado && filas[0].Etiqueta.StartsWith("NIVEL 2 ") && filas[0].Valor.Contains("COMPLETADO");
             W8Ok(ref ok, fila, sb, $"primera fila del resultado '{(filas.Count > 0 ? filas[0].Etiqueta + " " + filas[0].Valor : "-")}'");
             foreach (var x in Esperar(2f)) yield return x;
-            W8Ok(ref ok, SP.Presentation.PantallaDeResultado.TituloMostrado.Contains("NIVEL 1") && SP.Presentation.PantallaDeResultado.TituloMostrado.Contains("COMPLETADO"), sb, $"titulo de la pantalla de victoria '{SP.Presentation.PantallaDeResultado.TituloMostrado}'");
+            W8Ok(ref ok, SP.Presentation.PantallaDeResultado.TituloMostrado.Contains("NIVEL 2") && SP.Presentation.PantallaDeResultado.TituloMostrado.Contains("COMPLETADO"), sb, $"titulo de la pantalla de victoria '{SP.Presentation.PantallaDeResultado.TituloMostrado}'");
             ModoDios.Poner(diosAntes);
             R19aRestaurarPrefs(prefs);
             Fin((ok ? "OK " : "FALLO ") + sb);
@@ -206,7 +206,7 @@ namespace SP.EditorTools
                 foreach (var s in p.Subs)
                     if (s.Mensaje != null && s.Mensaje.Length > maxLen) { maxLen = s.Mensaje.Length; largo = p.Id; }
             }
-            W8Ok(ref ok, tm.Total == TutorialManager.PasosSimples && tm.Total == 8, sb, $"Total={tm.Total}");
+            W8Ok(ref ok, tm.Total == TutorialManager.PasosSimples && tm.Total == 10, sb, $"Total={tm.Total}");
             W8Ok(ref ok, string.Join(",", ids) == string.Join(",", R19aIdsSimples), sb, "orden [" + string.Join(",", ids) + "]");
             W8Ok(ref ok, maxLen <= R19aMaxMensaje, sb, $"mensaje mas largo {maxLen} car. ({largo}; tope {R19aMaxMensaje})");
             W8Ok(ref ok, subs <= R19aMaxSubPasos, sb, $"{subs} sub-pasos (tope {R19aMaxSubPasos})");

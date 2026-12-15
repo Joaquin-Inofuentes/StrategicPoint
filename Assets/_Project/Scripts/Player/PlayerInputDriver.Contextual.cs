@@ -72,13 +72,19 @@ namespace SP.Player
         public bool DemolerDesdeRts(AimResult r)
         {
             if (Selection == null || Selection.SelectedVehicle != null || Selection.Selected.Count == 0) return false;
-            if (r.Type != AimTargetType.Obstacle) return false;
+            // Bug #49: una puerta que tambien sirve de cobertura llega como Cubrirse: desde RTS cuenta como puerta (demolible), no como cobertura.
             var marcador = Demolicion.MarcadorApuntado(r.HitTransform, r.Point);
+            bool puerta = (r.Type == AimTargetType.Cubrirse || r.Type == AimTargetType.Obstacle) && Demolicion.EsPuerta(marcador);
+            if (r.Type != AimTargetType.Obstacle && !puerta) return false;
             if (marcador == null || !Demolicion.EsDemolible(marcador, out string motivo)) return false;
             Soldier asalto = null;
             foreach (var s in Selection.Selected)
                 if (s != null && s.Role == RoleType.Assault && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy) { asalto = s; break; }
-            if (asalto == null) return false;   // sin asalto seleccionado: sigue el comportamiento de siempre (cubrirse)
+            if (asalto == null)
+            {
+                if (puerta) { RejectOrder("SOLO EL ASALTO PUEDE ABRIR ESTA PUERTA"); return true; }
+                return false;   // sin asalto seleccionado: sigue el comportamiento de siempre (cubrirse)
+            }
             if (!asalto.TryGetComponent<DemoledorAsalto>(out var dem)) dem = asalto.gameObject.AddComponent<DemoledorAsalto>();   // (?? no sirve: GetComponent devuelve un falso null en el Editor)
             if (!dem.IniciarComoAliado(marcador, out motivo)) { RejectOrder(motivo); return true; }
             Avisar(asalto.DisplayName.ToUpperInvariant() + " VA A DEMOLER");

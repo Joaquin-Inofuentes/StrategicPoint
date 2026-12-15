@@ -1,0 +1,166 @@
+"""Cancion de victoria final de Strategic Point: composicion propia, sintetizada (sin samples de terceros).
+D mayor, 112 bpm, 24 compases (~51 s), estereo 44,1 kHz. Metales (sierra filtrada), cuerdas, bajo, timbal, caja y platillo."""
+import numpy as np, wave, sys
+SR = 44100
+BPM = 112
+BEAT = 60.0 / BPM
+BARS = 24
+N = int((BARS * 4 * BEAT + 4.0) * SR)
+L = np.zeros(N); R = np.zeros(N)
+
+def hz(m): return 440.0 * 2 ** ((m - 69) / 12.0)
+def env(n, a=0.02, d=0.1, s=0.7, r=0.15):
+    e = np.ones(n)
+    na, nd, nr = int(a * SR), int(d * SR), int(r * SR)
+    na = min(na, n); e[:na] = np.linspace(0, 1, na, endpoint=False) if na else 1
+    nd = min(nd, max(0, n - na));
+    if nd: e[na:na + nd] = np.linspace(1, s, nd)
+    e[na + nd:] = s
+    nr = min(nr, n);
+    if nr: e[n - nr:] *= np.linspace(1, 0, nr)
+    return e
+def lowpass(x, k):   # media movil barata (k muestras)
+    if k <= 1: return x
+    c = np.cumsum(np.insert(x, 0, 0)); return (c[k:] - c[:-k]) / k if False else np.convolve(x, np.ones(k) / k, mode="same")
+def saw(f, n, harm=14, det=0.0):
+    t = np.arange(n) / SR; y = np.zeros(n)
+    for h in range(1, harm + 1):
+        if f * h > 9000: break
+        y += np.sin(2 * np.pi * f * h * (1 + det) * t) / h
+    return y
+def put(buf, start, y, g, pan=0.0):
+    i = int(start * SR); n = len(y)
+    if i >= len(buf): return
+    n = min(n, len(buf) - i); buf[i:i + n] += y[:n] * g
+
+def stereo_put(start, y, g, pan=0.0):
+    put(L, start, y, g * (1 - max(0, pan)), 0); put(R, start, y, g * (1 + min(0, pan)), 0)
+
+def brass(m, dur, g=0.18, pan=0.0):
+    n = int(dur * SR); f = hz(m)
+    y = saw(f, n, 12) + 0.6 * saw(f, n, 10, 0.004)
+    e = env(n, 0.05, 0.12, 0.8, 0.12)
+    # filtro dinamico: ataque brillante
+    y = y * e
+    y = 0.65 * y + 0.35 * lowpass(y, 6)
+    stereo_put(0, y, 0, 0)
+    return y
+
+def strings(ms, dur, g=0.07):
+    n = int(dur * SR); y = np.zeros(n)
+    for m in ms:
+        f = hz(m)
+        for d in (-0.003, 0.0, 0.003):
+            y += saw(f, n, 8, d)
+    y *= env(n, 0.25, 0.2, 0.85, 0.4)
+    return lowpass(y, 8) * g
+
+def bass(m, dur, g=0.22):
+    n = int(dur * SR); t = np.arange(n) / SR; f = hz(m)
+    y = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * 2 * f * t)
+    return y * env(n, 0.01, 0.1, 0.7, 0.1) * g
+
+def timp(g=0.5, f0=70):
+    n = int(0.7 * SR); t = np.arange(n) / SR
+    f = f0 * (1 + 0.7 * np.exp(-t * 18))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = np.sin(ph) * np.exp(-t * 5.5) + 0.12 * np.random.randn(n) * np.exp(-t * 60)
+    return y * g
+
+def snare(g=0.18):
+    n = int(0.16 * SR); t = np.arange(n) / SR
+    return (np.random.randn(n) * np.exp(-t * 28) + 0.4 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)) * g
+
+def cymbal(dur=2.8, g=0.22):
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = np.random.randn(n); x = x - lowpass(x, 5)   # pasa-altos burdo
+    return x * np.exp(-t * 1.6) * g
+
+# progresion (raiz midi, tipo) por compas: D A Bm G | D A G A | D F#m G A | Bm G A D(final) ...
+D, A, Bm, G, Fs, Em = 62, 69, 71, 67, 66, 64
+prog = [D, A, Bm, G, D, A, G, A,   # 1-8   tema
+        D, Fs, G, A, Bm, G, A, A,  # 9-16  puente / ascenso
+        D, A, Bm, G, G, A, A, D]   # 17-24 tema final + cierre
+def triad(root, minor=False):
+    third = 3 if minor else 4
+    return [root, root + third, root + 7]
+minors = {Bm: True, Fs: True, Em: True}
+
+# melodia: (compas, tiempo, pitch_midi, duracion_en_tiempos)
+mel = []
+def bar(b, notes):
+    t = 0.0
+    for p, d in notes:
+        if p is not None: mel.append((b, t, p, d))
+        t += d
+# tema A (compases 0..7), en D mayor (octava 5)
+bar(0, [(74, 1.5), (74, .5), (78, 1), (81, 1)])            # D5 D5 F#5 A5
+bar(1, [(80+1, 1.5), (79, .5), (78, 1), (76, 1)])          # A5 G5 F#5 E5
+bar(2, [(78, 1.5), (78, .5), (81, 1), (83, 1)])            # F#5 F#5 A5 B5
+bar(3, [(83, 1.5), (81, .5), (79, 2)])                     # B5 A5 G5
+bar(4, [(81, 1.5), (81, .5), (86, 1), (85, 1)])            # A5 A5 D6 C#6
+bar(5, [(83, 1.5), (81, .5), (80, 1), (81, 1)])            # B5 A5 G#5 A5
+bar(6, [(79, 1), (81, 1), (83, 1), (79, 1)])               # G5 A5 B5 G5
+bar(7, [(81, 3), (None, 1)])                               # A5
+# puente (8..15)
+bar(8, [(86, 1.5), (86, .5), (85, 1), (81, 1)])            # D6 D6 C#6 A5
+bar(9, [(78, 1), (81, 1), (85, 1), (81, 1)])
+bar(10, [(86, 1.5), (83, .5), (79, 1), (83, 1)])
+bar(11, [(85, 1.5), (81, .5), (85, 2)])
+bar(12, [(83, 1.5), (83, .5), (86, 1), (90, 1)])           # B5 B5 D6 F#6
+bar(13, [(88, 1.5), (86, .5), (83, 1), (79, 1)])
+bar(14, [(81, 1), (85, 1), (88, 1), (85, 1)])
+bar(15, [(85, 3), (None, 1)])
+# tema final (16..23)
+bar(16, [(86, 1.5), (86, .5), (90, 1), (93, 1)])           # D6 D6 F#6 A6
+bar(17, [(92, 1.5), (91, .5), (90, 1), (88, 1)])
+bar(18, [(90, 1.5), (90, .5), (93, 1), (95, 1)])
+bar(19, [(95, 1.5), (93, .5), (91, 2)])
+bar(20, [(91, 1), (93, 1), (95, 1), (93, 1)])
+bar(21, [(93, 1.5), (91, .5), (93, 2)])
+bar(22, [(93, 1), (95, 1), (97, 1), (93, 1)])
+bar(23, [(86 + 12 - 12 + 0, 3), (None, 1)])                # D6 sostenido
+
+for b, t0, p, d in mel:
+    start = (b * 4 + t0) * BEAT
+    y = brass(p - 12, d * BEAT * 0.97)
+    stereo_put(start, y, 0.30, 0.15)
+    y2 = brass(p - 24, d * BEAT * 0.97)         # octava abajo (cuerno)
+    stereo_put(start, y2, 0.16, -0.15)
+
+for b, root in enumerate(prog):
+    s = b * 4 * BEAT
+    minor = root in minors
+    ch = triad(root + 12, minor)
+    st = strings(ch + [root + 24 if not minor else root + 24], 4 * BEAT * 1.02)
+    stereo_put(s, st, 1.0, 0.0)
+    # bajo en corcheas de raiz/quinta
+    for k in range(8):
+        m = root - 12 if k % 4 != 3 else root - 5
+        stereo_put(s + k * 0.5 * BEAT, bass(m, 0.5 * BEAT * 0.9), 1.0)
+    # percusion: timbal en 1 y 3, caja en 2 y 4 (desde el compas 2)
+    if b >= 1:
+        stereo_put(s, timp(0.5, 64), 1.0)
+        stereo_put(s + 2 * BEAT, timp(0.42, 72), 1.0)
+        if b >= 2:
+            stereo_put(s + 1 * BEAT, snare(0.16), 1.0); stereo_put(s + 3 * BEAT, snare(0.16), 1.0)
+    if b in (8, 16): stereo_put(s, cymbal(2.4, 0.2), 1.0)
+# redoble antes del tema final y cierre
+for k in range(8): stereo_put(15 * 4 * BEAT + 3 * BEAT + k * 0.125 * BEAT, snare(0.12 + 0.015 * k), 1.0)
+stereo_put(23 * 4 * BEAT, cymbal(3.6, 0.3), 1.0)
+stereo_put(23 * 4 * BEAT, timp(0.8, 58), 1.0)
+
+# reverb simple (3 ecos) y limitador suave
+def eco(x, ms, g):
+    d = int(ms * SR / 1000); y = x.copy(); y[d:] += x[:-d] * g; return y
+L2 = eco(eco(L, 83, 0.28), 161, 0.18); R2 = eco(eco(R, 97, 0.28), 173, 0.18)
+fin = int((BARS * 4 * BEAT + 3.5) * SR)
+out = np.stack([L2[:fin], R2[:fin]], 1)
+peak = np.max(np.abs(out)); out = out / peak * 0.92
+# fade-out final de 2 s
+nf = int(2.0 * SR); out[-nf:] *= np.linspace(1, 0, nf)[:, None]
+pcm = (np.clip(out, -1, 1) * 32767).astype("<i2")
+path = sys.argv[1]
+with wave.open(path, "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+print("ok", path, round(len(pcm) / SR, 1), "s")

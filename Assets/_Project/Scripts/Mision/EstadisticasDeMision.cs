@@ -201,7 +201,7 @@ namespace SP.Mision
 
         // R19 (punto 1): segundos desde que empezo la mision (0 sin instancia). Lo usa OperacionDirector.Ganar para el mejor tiempo del NIVEL 1.
         public static float SegundosDeMision => Instancia != null ? Mathf.Max(0f, Time.time - Instancia.Inicio) : 0f;
-        public const string EtiquetaNivel1Completado = "NIVEL 1 · OPERACIÓN CUARTEL";
+        public const string EtiquetaNivel1Completado = "NIVEL 2 · OPERACIÓN CUARTEL"   /* 2026-12-15 (#51): la Operacion es el NIVEL 2 del menu */;
 
         public static List<Fila> Filas(bool victoria)
         {

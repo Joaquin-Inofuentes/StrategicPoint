@@ -61,7 +61,7 @@ namespace SP.Operacion
             {
                 int i = TorreDelRefuerzo[ondasDeAzotea++];
                 var p = G.RellanoDeTorre(i);
-                int cuantos = SoldadosPorOleada[(ondasDeAzotea - 1) % SoldadosPorOleada.Length];
+                int cuantos = SP.Core.Dificultad.Cantidad(SoldadosPorOleada[(ondasDeAzotea - 1) % SoldadosPorOleada.Length]);   // C2: segun la dificultad
                 for (int k = 0; k < cuantos; k++) pendientesMansion.Add(new SpawnMansion { pos = p, radio = 0f, dispararEn = relojMansion + k * 1.1f, nivel = 3, desdeEscalera = true });
                 if (hud != null) hud.Aviso($"REFUERZOS POR LA ESCALERA {G.Torres[i].nombre}", 2.6f);
             }

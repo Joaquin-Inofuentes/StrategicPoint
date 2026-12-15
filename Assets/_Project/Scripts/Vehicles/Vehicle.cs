@@ -481,6 +481,8 @@ namespace SP.Vehicles
         public bool Hostil(SP.Combat.TeamId para) => Bando != para && !IsDestroyed && (seats.Count > 0 || EsAutonomo);
         public bool HasAnyRoom => seats.Count < Capacity;
         public Soldier Driver => seats.TryGetValue(VehicleSeatRole.Driver, out var s) ? s : null;
+        // Bug #42: los tanques (nombre Tanque*) llevan al tirador de la metralleta dentro de la escotilla, sin cuerpo visible.
+        public bool EsTanque => name.StartsWith("Tanque") || (Bando == TeamId.Player && TorretaCanon != null);
         public Soldier Gunner => seats.TryGetValue(VehicleSeatRole.Gunner, out var s) ? s : null;
 
         public IReadOnlyList<Soldier> Occupants
@@ -745,6 +747,10 @@ namespace SP.Vehicles
                     soldier.transform.localRotation = Quaternion.identity;
                     soldier.transform.localScale = startScale;
                 }
+                // Bug #42 (14/12): "hay un soldado encima del tanque". El artillero de la metralleta quedaba de pie SOBRE el casco
+                // (feet a 1,3 m del origen). En un TANQUE el tirador va dentro de la escotilla: se oculta el cuerpo (la metralleta y el
+                // fuego siguen funcionando); en vehiculos abiertos (camioneta, jeep) se sigue viendo asomado como antes.
+                if (EsTanque) soldier.SetBodyVisible(false);
                 mountAnimations.Remove(soldier);
                 mountTrueScale.Remove(soldier);
                 yield break;
@@ -837,6 +843,7 @@ namespace SP.Vehicles
             if (soldier == null) { RefreshOccupancyColor(); return false; }
 
             soldier.gameObject.SetActive(true);
+            if (EsTanque) soldier.SetBodyVisible(true);   // bug #42: vuelve a verse al bajar
             // El artillero de la metralleta quedo colgado del chasis
             // (transform) para seguir al tanque de pie y visible -- hay
             // que soltarlo antes de reposicionarlo, o se queda pegado al

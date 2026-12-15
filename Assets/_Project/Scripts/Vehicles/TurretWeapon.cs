@@ -424,7 +424,8 @@ namespace SP.Vehicles
             // simular la MISMA velocidad real para que el anillo de impacto
             // no quede corto.
             pool.Spawn(spawnPos, fireDir, shooterId, team, CurrentDamage,
-                CurrentProjectileColor, ExplosionRadius, ProjectileGravity, vehicle, speedMultiplier: MultiplicadorDeVelocidad);
+                CurrentProjectileColor, ExplosionRadius, ProjectileGravity, vehicle, speedMultiplier: MultiplicadorDeVelocidad,
+                mataLivianos: team == SP.Combat.TeamId.Player);   // Bug #25 (14/12): "que mi ataque como tanque mate de 1 disparo a los vehiculos"
             cooldownTimer = EffectiveCooldown;
             Heat = Mathf.Clamp01(Heat + HeatPerShot);
 

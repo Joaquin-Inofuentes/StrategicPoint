@@ -19,8 +19,9 @@ namespace SP.EditorTools
 
         static bool RegionDeLineasQuitadasR13(Vector3 c)
         {
+            // Bug #21 (14/12): en el comienzo (z -381..-338,5) tambien se sacan los trazos laterales de la linea (hasta |x| < 3): quedaban 2 sueltos sobre la tierra batida.
+            if (c.z > -381f && c.z < -338.5f) return Mathf.Abs(c.x) < 3f;     // Linea_Aprox_0..4
             if (Mathf.Abs(c.x) > 0.6f) return false;
-            if (c.z > -381f && c.z < -338.5f) return true;     // Linea_Aprox_0..4
             if (c.z > -26f && c.z < -1f) return true;          // Linea_Salida_2..4 (cruzaban la T y la isleta)
             return false;
         }

@@ -113,6 +113,8 @@ namespace SP.Operacion
             new Vector3(299.3f, 13f, 283f), new Vector3(303.9f, 13f, 283f), new Vector3(308.5f, 13f, 283f), new Vector3(313.1f, 13f, 283f),
         };
         public static readonly Vector3 PuertaDeCeldas = new Vector3(306.4f, 13f, 276.6f);
+        // Bug #31: el volumen de las celdas (x 296..316, z 279,5..286,5, 2.o piso). Ningun perro debe estar adentro.
+        public static bool EnCeldas(Vector3 p) => p.x > 296f && p.x < 316f && p.z > 279.5f && p.z < 286.5f && p.y > 11.5f && p.y < 19f;
         public static readonly Vector3 CentroDeLaAzotea = new Vector3(322f, 19.5f, 266f);
     }
 }

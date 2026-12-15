@@ -52,7 +52,8 @@ namespace SP.Operacion
             // Refuerzos: clones inactivos de un soldado de reserva, repartidos por las 5 entradas.
             var rnd = new System.Random(20261018);
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            for (int k = 0; k < RefuerzosDelCentro; k++)
+            int refuerzos = SP.Core.Dificultad.Cantidad(RefuerzosDelCentro);   // C2: segun la dificultad
+            for (int k = 0; k < refuerzos; k++)
             {
                 Vector3 p; float yaw;
                 switch (k % 5)

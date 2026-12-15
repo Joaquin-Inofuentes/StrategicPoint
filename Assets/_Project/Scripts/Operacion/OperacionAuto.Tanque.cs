@@ -29,7 +29,7 @@ namespace SP.Operacion
             danoPorBala = Mathf.RoundToInt(danoPorBala * FactorDeDanoDelTanque);
             alcance *= 1.15f;
             var h = Vehiculo.Health;
-            if (h != null) h.Initialize(-1, Mathf.RoundToInt(h.MaxHealth * FactorDeVidaDelTanque));
+            if (h != null) h.Initialize(-1, Mathf.RoundToInt(h.VidaBase * FactorDeVidaDelTanque));
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;

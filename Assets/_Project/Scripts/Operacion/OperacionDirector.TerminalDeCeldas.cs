@@ -160,7 +160,11 @@ namespace SP.Operacion
             cuero.SetColor("_BaseColor", new Color(0.12f, 0.13f, 0.17f)); cuero.SetFloat("_Smoothness", 0.35f);
             // Mesa (1,7 x 0,9 m, tablero a 0,74 m), con una caja de colision invisible de piso a tablero para que nadie la atraviese
             Pieza("Mesa", new Vector3(0f, 0.74f, 0.5f), new Vector3(1.7f, 0.06f, 0.9f), madera, false);
-            var col = Pieza("Mesa_Colision", new Vector3(0f, 0.4f, 0.5f), new Vector3(1.7f, 0.8f, 0.9f), oscuro, true); col.GetComponent<Renderer>().enabled = false;
+            var col = Pieza("Mesa_Colision", new Vector3(0f, 0.4f, 0.5f), new Vector3(1.7f, 0.8f, 0.9f), oscuro, true);
+            // Bug #32 (14/12, "falta la geometria de la computadora"): este cubo solo da colision. Con MeshRenderer (aunque apagado) la regla automatica de
+            // DestructibilidadDelNivel le ponia un ObstacleMarker; al romperlo a tiros OcultarAdornosHuerfanos apagaba todo lo que cayera en su volumen (mesa, monitor,
+            // teclado...) y quedaba solo la silla. Sin renderer ni malla deja de ser candidato a destructible.
+            DestroyImmediate(col.GetComponent<MeshRenderer>()); DestroyImmediate(col.GetComponent<MeshFilter>());
             Pieza("Mesa_PataIzq", new Vector3(-0.8f, 0.36f, 0.5f), new Vector3(0.06f, 0.72f, 0.8f), metal, false);
             Pieza("Mesa_PataDer", new Vector3(0.8f, 0.36f, 0.5f), new Vector3(0.06f, 0.72f, 0.8f), metal, false);
             Pieza("Mesa_Panel", new Vector3(0f, 0.4f, 0.12f), new Vector3(1.6f, 0.62f, 0.03f), oscuro, false);

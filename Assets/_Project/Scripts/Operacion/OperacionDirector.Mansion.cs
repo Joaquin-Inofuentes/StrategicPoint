@@ -66,7 +66,7 @@ namespace SP.Operacion
             if (HeliDeLaAzotea != null) Destroy(HeliDeLaAzotea.gameObject);
             enemigosMansion.Clear(); pendientesMansion.Clear(); prisioneros.Clear();
             proximaSincronizacion = 0f; bajoElNivelDesde = 0f;
-            relojMansion = 0f; proximoSpawnPlaza = 1.5f; plazaRestantes = EnemigosDeLaPlaza; ondasDeAzotea = 0; tAzotea = 0f;
+            relojMansion = 0f; proximoSpawnPlaza = 1.5f; plazaRestantes = SP.Core.Dificultad.Cantidad(EnemigosDeLaPlaza); ondasDeAzotea = 0; tAzotea = 0f;
             porton = false; azoteaIniciada = false; segundoIniciado = false; MilicianosLiberados = false; CineDeMansionEnCurso = false;
             MansionEnemigosCreados = 0; HeliDeLaAzotea = null;
             ReiniciarAzotea(); CerrarLaReja();
@@ -447,7 +447,7 @@ namespace SP.Operacion
         {
             WeaponHolder.CargadoresDeReserva = CargadoresPorDificultad();
             bool algo = false;
-            foreach (var s in UnityEngine.Object.FindObjectsByType<Soldier>())
+            foreach (var s in SP.Core.ActorRegistry.All)   // registro (sin busqueda global de escena)
             {
                 if (s == null || s.Team != TeamId.Player || s.Weapon == null) continue;
                 s.Weapon.ReponerMunicion();

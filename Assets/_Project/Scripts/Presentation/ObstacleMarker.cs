@@ -76,6 +76,12 @@ namespace SP.Presentation
         public void ConfigurarSinNavMesh() { sinNavMesh = true; }
         public bool SinNavMesh => sinNavMesh;
 
+        // Bug #037/#038 (2026-12-14): los arboles, farolas y adornos que ahora tambien se rompen son MILES: no entran en el registro de obstaculos
+        // (el minimapa, las etiquetas y el HUD de rendimiento recorren esa lista cada frame y no necesitan arboles).
+        [SerializeField] bool sinRegistro = false;
+        public void ConfigurarSinRegistro() { sinRegistro = true; }
+        public bool SinRegistro => sinRegistro;
+
         public int MaxHealth => maxHealth;
         // Vida con la que el builder marca los muros, edificios y rocas que NO se pueden romper (ni a tiros, ni a cargas, ni con el tanque).
         public const int Indestructible = 999999;
@@ -103,6 +109,7 @@ namespace SP.Presentation
         Color baseColor;
         Vector3 baseScale;
         bool cached;
+        bool sinAplastar;   // Bug #23: tiene "Adjuntos" fusionados (estaticos): se oscurece y suelta escombro pero conserva la altura
 
         void CacheIfNeeded()
         {
@@ -112,6 +119,9 @@ namespace SP.Presentation
             if (rend != null && rend.sharedMaterial != null) baseColor = rend.sharedMaterial.color;
             foreach (Transform hijo in transform)     // recorrido directo: la suite cuenta las busquedas de hijos por nombre
                 if (hijo.name == "ArteOp") { arte = hijo.GetComponentsInChildren<Renderer>(true); break; }
+            // Bug #23 (14/12): "una placa levita encima de lo que apunto". Los racks (y otros) llevan LEDs/tapa/cables en un hijo "Adjuntos" que el build fusiona
+            // en mallas estaticas: esas piezas NO acompanan el aplastado por etapas y la tapa quedaba flotando ~0,4 m sobre el rack ya bajo. Esos obstaculos no se aplastan.
+            foreach (Transform hijo in transform) if (hijo.name == "Adjuntos") { sinAplastar = true; break; }
             baseScale = transform.localScale;
             if (currentHealth < 0) currentHealth = maxHealth;
         }
@@ -122,7 +132,7 @@ namespace SP.Presentation
         void OnEnable()
         {
             CacheIfNeeded();
-            SP.Core.WorldSystemsRegistry.Register(this);
+            if (!sinRegistro) SP.Core.WorldSystemsRegistry.Register(this);
         }
 
         void OnDisable() => SP.Core.WorldSystemsRegistry.Unregister(this);
@@ -186,7 +196,8 @@ namespace SP.Presentation
 
         void ApplyStageLook(int stage)
         {
-            if (rend == null) return;
+            // Arboles y adornos sin MeshRenderer propio (el arte vive en el terreno o en hijos): cada etapa igual suelta astillas, asi el golpe se ve.
+            if (rend == null) { if (stage > 0 && stage < 3) SpawnDebris(4, 3.5f); return; }
             float darken = stage * 0.22f;
             // Si ya esta encendido, una etapa nueva (otro balazo mientras
             // arde) no le pisa el tinte de fuego con el oscurecimiento
@@ -194,9 +205,12 @@ namespace SP.Presentation
             var colorBase = EstaEncendido ? ColorFuego : baseColor;
             Tinte(Color.Lerp(colorBase, Color.black, darken));
 
-            float squash = 1f - stage * 0.12f;
-            transform.localScale = new Vector3(baseScale.x, baseScale.y * squash, baseScale.z);
-            transform.position = new Vector3(transform.position.x, baseScale.y * squash * 0.5f, transform.position.z);
+            if (!sinAplastar)
+            {
+                float squash = 1f - stage * 0.12f;
+                transform.localScale = new Vector3(baseScale.x, baseScale.y * squash, baseScale.z);
+                transform.position = new Vector3(transform.position.x, baseScale.y * squash * 0.5f, transform.position.z);
+            }
 
             // Cada etapa suelta un poco de escombro: la etapa se ve Y se
             // oye/nota, no es solo un cambio de tinte silencioso.
@@ -218,7 +232,13 @@ namespace SP.Presentation
             // El Fragmentador apaga el collider: los limites del volumen se toman ANTES (con el collider apagado "bounds" queda vacio).
             var colAntes = GetComponent<Collider>();
             var limitesAntes = colAntes != null ? colAntes.bounds : new Bounds(transform.position, Vector3.zero);
-            if (SP.Presentation.Fragmentador.Romper(transform, origen, fuerzaDeRotura) == 0) SpawnDebris(14, 7f);
+            // Bug #037: un arbol del Terrain no tiene malla propia: se saca del terreno y se parte en trozos con la malla del prototipo.
+            var arbol = GetComponent<SP.Presentation.ArbolDeTerreno>();
+            if (arbol != null) arbol.AlCaer(origen, fuerzaDeRotura);
+            var matorral = GetComponent<SP.Presentation.MatorralDeTerreno>();   // Bug #046: los arbustos del Terrain (detalles) tambien caen
+            if (matorral != null) matorral.AlCaer(origen, fuerzaDeRotura);
+            if ((arbol != null || matorral != null) && SP.Combat.Projectile.DanoDeExplosionEnCurso) ContagiarAVegetacionVecina(origen);   // #62: los arboles y arbustos de al lado explotan tambien
+            if (SP.Presentation.Fragmentador.Romper(transform, origen, fuerzaDeRotura) == 0) SpawnDebris(arbol != null ? 6 : 14, 7f);
             else SpawnDebris(5, 6f);
             OcultarAdornosHuerfanos(limitesAntes);
             gameObject.SetActive(false);
@@ -235,6 +255,31 @@ namespace SP.Presentation
             // ya no cubren de nada: sin reregistrar, la IA seguiria yendo a
             // esconderse detras de un escombro.
             SP.Core.Coberturas.AlDerrumbarse(transform);   // sacar sus puntos, no re-escanear toda la escena (20-45 ms por derrumbe)
+        }
+
+        // #62: "deberian explotar tambien los arboles de al lado". Una explosion que tira un arbol o un arbusto del terreno arrastra a los de su
+        // alrededor (hasta RadioDeContagio); el contagio es de UN solo nivel (no encadena de arbol en arbol por todo el bosque).
+        public const float RadioDeContagioVegetal = 4f;
+        public static int ContagiosVegetales { get; private set; }
+        static bool enContagio;
+        static readonly Collider[] bufContagio = new Collider[48];
+        void ContagiarAVegetacionVecina(Vector3 origen)
+        {
+            if (enContagio) return;
+            enContagio = true;
+            try
+            {
+                int n = Physics.OverlapSphereNonAlloc(transform.position, RadioDeContagioVegetal, bufContagio, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var otro = bufContagio[i] != null ? bufContagio[i].GetComponentInParent<ObstacleMarker>() : null;
+                    if (otro == null || otro == this || otro.IsCollapsed || !otro.EsDestruible) continue;
+                    if (otro.GetComponent<SP.Presentation.ArbolDeTerreno>() == null && otro.GetComponent<SP.Presentation.MatorralDeTerreno>() == null) continue;
+                    otro.Demoler(origen, fuerzaDeRotura);
+                    ContagiosVegetales++;
+                }
+            }
+            finally { enContagio = false; }
         }
 
         // Los builders ponen muchos adornos (ventilas, franjas, pantallas, carteles) en grupos PARALELOS, sin parentesco con el cubo que
@@ -270,6 +315,8 @@ namespace SP.Presentation
                     continue;
                 }
                 if (r.GetComponentInParent<SP.Actors.Soldier>() != null || r.GetComponentInParent<Canvas>() != null || r.GetComponentInParent<SP.Presentation.Fragmento>() != null) continue;
+                // #59: el botiquin (CajaDeSuministros) y los pickups son piezas sueltas: si un derrumbe cercano les apagaba un trozo (la cruz, la tapa) el botiquin se veia roto.
+                if (r.GetComponentInParent<SP.Player.CajaDeSuministros>() != null || r.GetComponentInParent<SP.Player.MunicionPickup>() != null || r.GetComponentInParent<SP.Combat.WeaponPickup>() != null) continue;
                 var rbd = r.GetComponentInParent<Rigidbody>(); if (rbd != null && !rbd.isKinematic) continue;
                 bool solido = r.GetComponentInParent<Collider>() != null;
                 if ((solido || encima) && !QuedaSinApoyo(r, rb)) continue;
@@ -338,8 +385,9 @@ namespace SP.Presentation
             Color debrisColor = rend != null ? CubeFxReactor.ReadTint(rend) : baseColor;
             float tamanoRelativo = Mathf.Clamp((baseScale.x + baseScale.y + baseScale.z) / 3f / TamanoDeReferencia, 0.35f, 1.6f);
             int countEscalado = Mathf.Max(1, Mathf.RoundToInt(count * tamanoRelativo));
-            float minSize = 0.12f * tamanoRelativo;
-            float maxSize = 0.28f * tamanoRelativo;
+            // #60/#62/#63: politica unica de escombros chicos -- cubitos de 5 a 14 cm sin importar el tamano del obstaculo (antes llegaban a 45 cm).
+            float minSize = 0.05f;
+            float maxSize = 0.14f;
             for (int i = 0; i < countEscalado; i++)
             {
                 var dir = (Random.insideUnitSphere + Vector3.up * 1.2f).normalized;

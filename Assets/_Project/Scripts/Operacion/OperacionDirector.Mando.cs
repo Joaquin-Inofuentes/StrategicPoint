@@ -767,7 +767,7 @@ namespace SP.Operacion
             // Bug #325: se fija la cantidad ahora, con la vida de este momento (el aviso y la salida dicen lo mismo).
             o.factorDeVida = FactorDeVidaDeLaOleada(VidaTotalDelBando());
             var basePlan = PlanDeOleadas[Mathf.Clamp(o.numero - 1, 0, PlanDeOleadas.Length - 1)].cantidades;
-            for (int i = 0; i < o.cantidades.Length && i < basePlan.Length; i++) o.cantidades[i] = CantidadEscalada(basePlan[i], o.factorDeVida);
+            for (int i = 0; i < o.cantidades.Length && i < basePlan.Length; i++) o.cantidades[i] = CantidadEscalada(basePlan[i], o.factorDeVida * SP.Core.Dificultad.FactorDeCantidad);   // C2: ademas de la vida de la escuadra, el coeficiente de oleadas de la dificultad
             string texto = $"OLEADA {o.numero}/{CantidadDeOleadas} · POR {LetrasDe(o)} EN {Mathf.RoundToInt(MandoTactico.SegundosDeAnuncio)} s · {EnemigosDe(o)} ENEMIGOS{(o.camionetas > 0 ? " + CAMIONETA" : "")}";
             if (hud != null) hud.Aviso(texto, 4f); else AlertQueue.Push(texto, AlertPriority.Alta, 4f);
             // Bug #295: una flecha por cada boca, apoyada sobre la calle un poco adentro del borde del mapa y apuntando a la plaza.

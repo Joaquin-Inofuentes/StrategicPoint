@@ -61,7 +61,10 @@ namespace SP.Player
             // Bug #208: el cursor cambia al apuntar a algo interactuable aunque todavia no haya nadie seleccionado.
             if (!PunteroSobreUiInteractiva(Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero))
             {
-                if (r.Type == AimTargetType.Enemy) tipo = CursorTipo.Atacar;
+                // Bug #49: las puertas (compuertas, cierres, brechas) tienen su propio cursor tambien en RTS, aunque lleguen como cobertura.
+                if ((r.Type == AimTargetType.Obstacle || r.Type == AimTargetType.Cubrirse) && r.HitTransform != null
+                    && Demolicion.EsPuerta(r.HitTransform.GetComponentInParent<SP.Presentation.ObstacleMarker>())) tipo = CursorTipo.Puerta;
+                else if (r.Type == AimTargetType.Enemy) tipo = CursorTipo.Atacar;
                 // Bug #071: un vehiculo ENEMIGO (camioneta) se ataca; solo los propios o las torretas se "interactuan".
                 else if (r.Type == AimTargetType.Vehicle && r.Vehicle != null && r.Vehicle.Hostil(TeamId.Player)) tipo = CursorTipo.Atacar;
                 // Bug #198: el cursor cambia al apuntar a un aliado herido o caido (se lo puede curar).

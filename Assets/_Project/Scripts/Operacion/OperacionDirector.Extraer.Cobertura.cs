@@ -226,7 +226,7 @@ namespace SP.Operacion
             if (!ElegirOrigenDeOla(out var origen)) return;
             OleadasDeExtraer++;
             OrigenesDeOlaDeExtraer.Add(origen);
-            int cantidad = OleadasDeExtraer >= 3 ? 4 : 3;
+            int cantidad = SP.Core.Dificultad.Cantidad(OleadasDeExtraer >= 3 ? 4 : 3);   // C2: segun la dificultad
             AlertQueue.Push(OleadasDeExtraer == 1 ? "¡VIENEN ENEMIGOS! EL HELI NOS CUBRE" : "¡OTRA OLEADA! EL HELI NOS CUBRE", AlertPriority.Alta, 2.6f);
             StartCoroutine(RutinaDeOlaDeExtraer(origen, cantidad, OleadasDeExtraer));
         }

@@ -62,6 +62,20 @@ namespace SP.Combat
             Current = Mathf.Clamp(actual, 1, maxHealth);
         }
 
+        // C2 (2026-12-14): vida escalada por la dificultad, idempotente. Se recuerda a que maximo y con que factor se escalo: si alguien
+        // vuelve a inicializar con OTRO valor (pesado, perro, refuerzo clonado) el vigilante lo detecta y escala de nuevo desde la base.
+        public int MaxEscalado { get; private set; }
+        public float KEscalado { get; private set; } = 1f;
+        public int VidaBase => KEscalado > 0f && MaxEscalado > 0 && MaxEscalado == maxHealth ? Mathf.Max(1, Mathf.RoundToInt(maxHealth / KEscalado)) : maxHealth;
+        public void EscalarMaximo(int nuevoMax, float k)
+        {
+            nuevoMax = Mathf.Max(1, nuevoMax);
+            float fr = maxHealth > 0 ? Mathf.Clamp01((float)Current / maxHealth) : 1f;
+            maxHealth = nuevoMax;
+            if (Current > 0) Current = Mathf.Clamp(Mathf.RoundToInt(nuevoMax * fr), 1, nuevoMax);
+            MaxEscalado = nuevoMax; KEscalado = k;
+        }
+
         public void Initialize(int actorId, int max)
         {
             bool revive = estuvoVivo && Current <= 0 && max > 0;

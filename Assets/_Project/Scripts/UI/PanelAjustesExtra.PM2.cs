@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using SP.Presentation;
 
@@ -12,7 +12,7 @@ namespace SP.UI
     // El mismo panel lo usan la pausa y el menu principal (PauseController en modo menu), asi que todo se agrega aca, de forma idempotente.
     public static partial class PanelAjustesExtra
     {
-        public const string FilaMusica = "Musica", BotonSubtitulos = "Subtitulos", BotonTamanoSubtitulos = "TamanoSubtitulos", BotonControles = "Controles";
+        public const string FilaMusica = "Musica", BotonSubtitulos = "Subtitulos", BotonTamanoSubtitulos = "TamanoSubtitulos", BotonControles = "Controles", BotonAyudas = "Ayudas";
 
         // Nombres de los controles de volumen por canal (el nombre es el del Text/Slider de la escena; la etiqueta que se ve es otra).
         public static readonly string[] NombresDeCanales = { "General", "VFX", "Musica", "Voces" };
@@ -47,6 +47,16 @@ namespace SP.UI
                     SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     SubtitulosView.Limpiar();
                     SubtitulosView.VistaPrevia();
+                    Refrescar(panel);
+                });
+            }
+            if (SP.Core.BuscarHijo.Ruta(panel, BotonAyudas) == null)
+            {
+                // 2026-12-14: imagenes animadas de ayuda (solo la tecla como texto); se pueden apagar desde aca.
+                Boton(panel, font, BotonAyudas, SP.Core.Loc.T("AYUDAS EN PANTALLA"), () =>
+                {
+                    AyudasContextuales.PonerActivas(!AyudasContextuales.Activas);
+                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     Refrescar(panel);
                 });
             }
@@ -98,6 +108,7 @@ namespace SP.UI
             Poner(panel, BotonSubtitulos, SP.Core.Loc.T(Subtitulos.Activos ? "SI" : "NO"));
             Poner(panel, BotonTamanoSubtitulos, SP.Core.Loc.T(Subtitulos.TextoDeTamano()));
             Poner(panel, BotonControles, SP.Core.Loc.T("REASIGNAR") + "  >");
+            Poner(panel, BotonAyudas, SP.Core.Loc.T(AyudasContextuales.Activas ? "SI" : "NO"));
             Rotular((RectTransform)panel, "General", "Ambiente");
             Rotular((RectTransform)panel, "VFX", "Efectos");
             Rotular((RectTransform)panel, FilaMusica, "Musica");

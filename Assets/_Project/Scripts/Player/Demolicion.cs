@@ -29,6 +29,15 @@ namespace SP.Player
         public const int DanoDeLaCarga = 35;      // a los enemigos pegados al muro (nunca a los propios)
         public const float RadioDeLaCarga = 4.5f;
 
+        // Bug #49: las puertas del nivel (compuertas del fortin y del canon, cierres de ruta, brechas) son interactuables tambien desde RTS: cursor propio
+        // y clic derecho con un Asalto seleccionado = ir a demolerlas. Se reconocen por nombre (los builders las nombran asi).
+        public static bool EsPuerta(ObstacleMarker m)
+        {
+            if (m == null) return false;
+            var n = m.name;
+            return n.StartsWith("Compuerta") || n.StartsWith("Cierre_") || n.StartsWith("Brecha_") || n.StartsWith("Porton") || n.StartsWith("Puerta");
+        }
+
         public static ObstacleMarker MarcadorApuntado(Transform golpeado, Vector3 punto)
         {
             if (golpeado != null)

@@ -433,7 +433,7 @@ namespace SP.EditorTools
             mm.MostrarNiveles();
             mm.RefrescarProgresoDeNiveles();
             foreach (var x in Esperar(0.6f)) yield return x;
-            r19zNotas.Add($"tarjetas: TUTORIAL='{mm.TextoDeEstadoDelNivel(1)}' NIVEL 1='{mm.TextoDeEstadoDelNivel(2)}'");
+            r19zNotas.Add($"tarjetas: TUTORIAL='{mm.TextoDeEstadoDelNivel(1)}' NIVEL 2='{mm.TextoDeEstadoDelNivel(3)}'");
             var cv = mm.PanelNiveles != null ? mm.PanelNiveles.GetComponentInParent<Canvas>() : null;
             if (cv == null) { R19aRestaurarPrefs(prefsY); R19zFalta("menu_niveles", "el panel de niveles no tiene Canvas"); Fin("OK " + R19zResumen()); yield break; }
             cv = cv.rootCanvas;

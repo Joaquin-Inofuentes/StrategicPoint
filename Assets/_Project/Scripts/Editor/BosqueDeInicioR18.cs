@@ -85,7 +85,7 @@ namespace SP.EditorTools
 
             // 4) decoracion del valle: de la entrada a la salida (z -365 a -45)
             var deco = new GameObject("R18_DecoradoDelValle"); SceneManager.MoveGameObjectToScene(deco, escena);
-            string[] props = { "P_Env_Barril", "P_Env_Caja_Madera", "P_Env_Palet", "P_Env_Neumaticos", "P_Env_Escombro_Pila_A", "P_Env_Escombro_Pila_B", "P_Env_Auto_Quemado", "P_Env_Poste_Caido", "P_Env_Crater", "P_Env_Barricada_Sacos", "P_Env_Barricada_Tablones", "P_Env_Muro_Caido", "P_Env_Cartel", "P_Env_Farol" };
+            string[] props = { "P_Env_Barril", "P_Env_Caja_Madera", "P_Env_Palet", "P_Env_Neumaticos", "P_Env_Escombro_Pila_A", "P_Env_Escombro_Pila_B", "P_Env_Auto_Quemado", "P_Env_Poste_Caido", "P_Env_Crater", "P_Env_Barricada_Sacos", "P_Env_Muro_Caido", "P_Env_Cartel", "P_Env_Farol" };
             float[] esc = { 1.0f, 1.2f, 1.0f, 1.0f, 0.9f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.1f };
             var soldados = new List<Vector3>();
             foreach (var s in Object.FindObjectsByType<Soldier>(FindObjectsInactive.Include, FindObjectsSortMode.None)) soldados.Add(s.transform.position);

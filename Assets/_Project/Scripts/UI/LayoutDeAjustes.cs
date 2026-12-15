@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -144,7 +144,7 @@ namespace SP.UI
             y += HuecoSecciones;
             y = Seccion("Interfaz", xIzq, y, Interfaz, null);
             y += HuecoBoton;
-            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
+            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos", "Ayudas" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
             y += HuecoSecciones - HuecoBoton;
             Poner("Sec_Graficos", xIzq, y, Columna, 24f, TextAnchor.MiddleLeft);
             Poner("SecSep_Graficos", xIzq, y + 26f, Columna, 2f);

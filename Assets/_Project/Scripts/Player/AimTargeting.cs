@@ -236,6 +236,17 @@ namespace SP.Player
                 // Se ordena sobre el piso debajo del click y no sobre el
                 // punto de impacto: si no, el destino quedaria a un metro
                 // de altura arriba de la barricada.
+                // Bug #028 (2026-12-14): en el RTS, dentro de la mansion (1.er piso / azotea) la orden de ir a un punto 'fallaba': el piso
+                // elevado no esta marcado como suelo, caia en esta rama y el destino se proyectaba al plano y=0, es decir DEBAJO del piso
+                // que se estaba viendo: el soldado intentaba bajar a la planta baja en vez de ir al punto clickeado. Si el rayo golpeo una
+                // superficie caminable (normal hacia arriba) con NavMesh pegada y por encima del suelo, el destino es ESE punto.
+                if (hit.normal.y > 0.7f && hit.point.y > 1.0f
+                    && UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var navElevado, 0.6f, UnityEngine.AI.NavMesh.AllAreas) && navElevado.position.y > 1.0f)
+                {
+                    if (Coberturas.TryPuntoApuntado(navElevado.position, null, 1.5f, out var puntoCobAlto, out var duenoCobAlto))
+                        return new AimResult { Type = AimTargetType.Cubrirse, Point = puntoCobAlto, HitTransform = duenoCobAlto != null ? duenoCobAlto.transform : null };
+                    return new AimResult { Type = AimTargetType.Ground, Point = navElevado.position };
+                }
                 if (TryPuntoEnElPiso(ray, out var puntoPiso))
                 {
                     // Un muro alto tapa el piso que hay detras: el punto del

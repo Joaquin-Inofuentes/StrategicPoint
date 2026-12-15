@@ -49,7 +49,7 @@ namespace SP.Operacion
             // R19: si el soldado ya se habia vestido (SoldierLook aplica en Start) antes de ser escudero, se viste de nuevo con su clase.
             var look = GetComponent<SoldierLook>();
             if (look != null && look.Clase != "ESCUDERO") look.Aplicar();
-            soldado.Health.Initialize(soldado.Id, Mathf.Max(1, soldado.Health.MaxHealth) * MultiplicadorDeVida);
+            soldado.Health.Initialize(soldado.Id, Mathf.Max(1, soldado.Health.VidaBase) * MultiplicadorDeVida);
             if (soldado.Motor != null) { soldado.Motor.FactorDeGiro = FactorDeGiro; soldado.Motor.FactorDeClase = FactorDeVelocidad; }
             soldado.Health.FiltroDeDano = Filtrar;
             // R17: predicado puro para que Projectile no anuncie HEADSHOT (ni sangre mortal) de un golpe que el escudo absorbe

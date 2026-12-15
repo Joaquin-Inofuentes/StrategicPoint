@@ -166,7 +166,7 @@ namespace SP.UI
             { KeyBindings.SeleccionarMismoTipo, "Seleccionar mismo tipo" },
             { KeyBindings.FocalizarRts, "Focalizar seleccion (RTS)" },
             { KeyBindings.RotarCamaraRts, "Rotar camara (RTS)" },
-            { KeyBindings.RadialEspacio, "Radial de ordenes (mantener, a pie)" },
+            { KeyBindings.Saltar, "Saltar" },
             { KeyBindings.MarcarBug, "Marcar bug (foto del estado)" },
             { KeyBindings.CambiarAliado, "Cambiar de aliado (toque / mantener)" },
             { KeyBindings.VerRuta, "Ver la ruta al objetivo (mantener)" },

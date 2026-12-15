@@ -52,7 +52,7 @@ namespace SP.Presentation
             if (titulo != null && filas != null && filas.Count > 0 && filas[0].Etiqueta == EstadisticasDeMision.EtiquetaNivel1Completado)
             {
                 var textoTitulo = titulo.GetComponent<Text>();
-                if (textoTitulo != null) { textoTitulo.text = SP.Core.Loc.T("NIVEL 1 COMPLETADO"); }
+                if (textoTitulo != null) { textoTitulo.text = SP.Core.Loc.T("NIVEL 2 COMPLETADO"); }
             }
             { var tt = titulo != null ? titulo.GetComponent<Text>() : null; if (tt != null) TituloMostrado = tt.text; }
             var grupoTitulo = Grupo(titulo);

@@ -139,7 +139,7 @@ namespace SP.EditorTools
 
             // ---- Iter 6: plantas grandes en macetas ----
             foreach (var (x, z) in new[] { (300f, 250f), (344f, 250f), (344f, 282f), (312f, 249.5f), (332f, 249.5f), (320f, 282f), (326f, 282f) }) Planta(deco, x, 0.13f, z);
-            foreach (var (x, z) in new[] { (300f, 262f), (344f, 262f), (344f, 270f) }) if (!EnTorre(x, z, 1)) Planta(deco, x, G.Nivel(1), z, 1.3f);
+            foreach (var (x, z) in new[] { (300f, 262f), (344f, 270f) }) if (!EnTorre(x, z, 1)) Planta(deco, x, G.Nivel(1), z, 1.3f);
 
             // ---- Iter 7: bibliotecas con libros en los salones del norte del 1.er piso ----
             float y1 = G.Nivel(1);

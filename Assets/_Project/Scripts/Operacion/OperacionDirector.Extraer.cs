@@ -36,14 +36,14 @@ namespace SP.Operacion
         {
             if (!Application.isPlaying || SubiendoAlHeli || plantillaDeRefuerzo == null || plaza == null) return;
             if (Time.time < proximaTandaDeExtraccion) return;
-            if (EnemigosDeExtraccionCreados >= TotalDeEnemigosEnExtraccion || EnemigosDeExtraccionVivos >= TopeDeVivosEnExtraccion) { proximaTandaDeExtraccion = Time.time + 1f; return; }
+            if (EnemigosDeExtraccionCreados >= SP.Core.Dificultad.Cantidad(TotalDeEnemigosEnExtraccion) || EnemigosDeExtraccionVivos >= TopeDeVivosEnExtraccion) { proximaTandaDeExtraccion = Time.time + 1f; return; }
             proximaTandaDeExtraccion = Time.time + SegundosEntreTandasDeExtraccion;
             var aparicion = AparicionesDeLaCiudad();
             if (aparicion.Count == 0) return;
             var destino = heli != null ? heli.position : plaza.position;
             var grupo = new List<Soldier>();
             int perrosDeLaTanda = 0;   // R13 T7: cada perro de la misma tanda sale 0,4 s despues del anterior
-            for (int k = 0; k < EnemigosPorTandaDeExtraccion && EnemigosDeExtraccionVivos + grupo.Count < TopeDeVivosEnExtraccion; k++)
+            for (int k = 0; k < SP.Core.Dificultad.Cantidad(EnemigosPorTandaDeExtraccion) && EnemigosDeExtraccionVivos + grupo.Count < TopeDeVivosEnExtraccion; k++)
             {
                 indiceEntradaExtraccion = (indiceEntradaExtraccion + 1 + UnityEngine.Random.Range(0, 2)) % aparicion.Count;
                 var pos = aparicion[indiceEntradaExtraccion] + new Vector3(UnityEngine.Random.Range(-3f, 3f), 0f, UnityEngine.Random.Range(-3f, 3f));

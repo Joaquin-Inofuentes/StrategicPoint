@@ -146,7 +146,7 @@ namespace SP.Operacion
             if (driver != null)
             {
                 driver.enabled = true;
-                if (driver.Rig != null) driver.Rig.enabled = true;
+                if (driver.Rig != null) { driver.Rig.enabled = true; driver.Rig.ResetPitch(); }   // #53/#54: la mira vuelve nivelada (antes podia arrancar mirando 80 grados al piso con la camara aun en la pose de la cinematica)
             }
             foreach (var c in canvasApagados) if (c != null) c.enabled = true;
             canvasApagados.Clear();

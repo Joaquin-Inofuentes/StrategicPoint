@@ -219,14 +219,17 @@ namespace SP.EditorTools
                     kes.DtLodPendiente = 0f;
                     int lejos = lejanos();
                     Check("LOD de simulacion: kes alejado cuenta como lejano", lejos >= 1);
-                    Check("LOD de simulacion: cada soldado lejano se saltea 2 de cada 4 ticks", saltadosEn4() == lejos * 2);
+                    // 2026-12-15: los soldados se mueven durante los 4 ticks; uno que cruza el borde de DistanciaLod a mitad de la medicion daba 0..2 saltos en vez de 2 y el check fallaba a veces.
+                    // Se cuenta lejanos ANTES y DESPUES: el total tiene que quedar entre 2 x min y 2 x max (con una plantilla estable, es exactamente 2 x lejos).
+                    System.Func<bool> lodDeCuatroTicks = () => { int a0 = lejanos(); int sal = saltadosEn4(); int a1 = lejanos(); return sal >= 2 * System.Math.Min(a0, a1) && sal <= 2 * System.Math.Max(a0, a1); };
+                    Check("LOD de simulacion: cada soldado lejano se saltea 2 de cada 4 ticks", lodDeCuatroTicks());
                     Check("LOD de simulacion: el dt saltado no se pierde (a lo sumo queda un tick pendiente)", kes.DtLodPendiente < 0.0501f);
                     WorldSimulationDriver.LodPorDistancia = false;
                     Check("LOD de simulacion: apagado, nadie se saltea ticks", saltadosEn4() == 0);
                     WorldSimulationDriver.LodPorDistancia = true;
                     kes.transform.position = posOriginal;
                     kes.DtLodPendiente = 0f;
-                    Check("LOD de simulacion: al volver a estar cerca kes vuelve a tickear siempre", saltadosEn4() == lejanos() * 2);
+                    Check("LOD de simulacion: al volver a estar cerca kes vuelve a tickear siempre", lodDeCuatroTicks());
                 }
             }
 

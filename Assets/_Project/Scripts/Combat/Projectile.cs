@@ -83,6 +83,7 @@ namespace SP.Combat
         // lo atribuia a los enemigos.
         SP.Vehicles.Vehicle ignoreVehicle;
         float multiplicadorVsVehiculo = 1f;
+        bool mataLivianos;   // Bug #25: el canon del tanque del jugador revienta de un tiro a los vehiculos livianos (sin subirle el dano al jefe)
 
         // Item 194: si ya sono el silbido de esta bala. Es UNA sola vez por
         // proyectil: sin esto, mientras la bala atraviesa la esfera de 3 m
@@ -119,8 +120,9 @@ namespace SP.Combat
         // que no lo pasan). El cañon del tanque pide 2f para que su
         // proyectil viaje al doble de la velocidad base sin tocar el
         // campo serializado que comparte el resto del pool.
-        public void Configure(ProjectilePool owningPool, Vector3 position, Vector3 direction, int shooterId, TeamId shooterTeam, int dmg, Color? color = null, float explosionRadiusValue = 0f, float gravityValue = 0f, SP.Vehicles.Vehicle sourceVehicle = null, float speedMultiplier = 1f, float multiplicadorVsVehiculoValue = 1f)
+        public void Configure(ProjectilePool owningPool, Vector3 position, Vector3 direction, int shooterId, TeamId shooterTeam, int dmg, Color? color = null, float explosionRadiusValue = 0f, float gravityValue = 0f, SP.Vehicles.Vehicle sourceVehicle = null, float speedMultiplier = 1f, float multiplicadorVsVehiculoValue = 1f, bool mataLivianosValue = false)
         {
+            mataLivianos = mataLivianosValue;
             gravity = gravityValue;
             ignoreVehicle = sourceVehicle;
             multiplicadorVsVehiculo = multiplicadorVsVehiculoValue;
@@ -551,7 +553,8 @@ namespace SP.Combat
                 // Ronda 13 (T2): si lo tocado es un vehiculo, el impacto directo cuenta como cercania maxima (no se mide contra su pivote).
                 var vehTocado = colImpacto != null ? colImpacto.GetComponentInParent<SP.Vehicles.Vehicle>() : null;
                 impactoDirecto = vehTocado != null && vehTocado != ignoreVehicle ? vehTocado : null;
-                try { Explode(puntoReal); } finally { impactoDirecto = null; }
+                SP.Operacion.PuntoDebilDelHalcon.EnCurso = colImpacto.GetComponent<SP.Operacion.PuntoDebilDelHalcon>();   // bug #033: lateral del Halcon
+                try { Explode(puntoReal); } finally { impactoDirecto = null; SP.Operacion.PuntoDebilDelHalcon.EnCurso = null; }
                 Expire();
                 return true;
             }
@@ -564,7 +567,11 @@ namespace SP.Combat
             var vehiculo = colImpacto.GetComponentInParent<SP.Vehicles.Vehicle>();
             if (vehiculo != null)
             {
-                vehiculo.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo)), ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo);   // Ronda 13 (T4): origen del golpe para el anillo del HUD
+                int danoDirecto = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo));
+                if (mataLivianos && vehiculo.Health != null && vehiculo.Health.MaxHealth <= VidaMaximaDeVehiculoLiviano) danoDirecto = Mathf.Max(danoDirecto, vehiculo.Health.Current);   // Bug #25: el AP del canon tambien
+                SP.Operacion.PuntoDebilDelHalcon.EnCurso = colImpacto.GetComponent<SP.Operacion.PuntoDebilDelHalcon>();   // bug #033: lateral del Halcon
+                try { vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
+                finally { SP.Operacion.PuntoDebilDelHalcon.EnCurso = null; }
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));
                 PlayImpactSfx(EnvironmentHitKind.Vehicle, puntoReal, 0.55f);
                 ImpactFx.SpawnArmorSparks(puntoReal, normalReal);
@@ -853,7 +860,7 @@ namespace SP.Combat
         }
 
         SP.Vehicles.Vehicle impactoDirecto;   // Ronda 13 (T2): vehiculo que el proyectil acaba de tocar (solo durante Explode)
-        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto);
+        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto, mataLivianos);
 
         // G1: el barril explosivo (ObstacleMarker.Estallar) necesita la
         // MISMA explosión con caída de daño, línea de vista y feedback
@@ -867,8 +874,9 @@ namespace SP.Combat
         // coberturas y las brechas del enemigo. Multiplicador sobre el daño de
         // una bala normal, con caida hacia el borde.
         public const float FactorDanoDeExplosionAObstaculos = 3f;
-        public const int VidaMaximaDeVehiculoLiviano = 250;
-        static readonly Collider[] bufferExplosion = new Collider[48];
+        // Bug #25/#34 (14/12): era 250, pero camionetas y helicopteros de descarga tienen 260: el cohete (95 x 2,5 = 237) los dejaba con ~20 de vida y el canon (45) ni los rozaba.
+        public const int VidaMaximaDeVehiculoLiviano = 300;
+        static readonly Collider[] bufferExplosion = new Collider[160];
         static readonly HashSet<SP.Presentation.ObstacleMarker> marcasGolpeadas = new HashSet<SP.Presentation.ObstacleMarker>();
 
         // WP8 (#078): las torres del cuartel (ObstacleMarker.SoloExplosiones) ignoran las balas y solo cobran esto. Vale mientras corre DanarObstaculos.
@@ -903,7 +911,39 @@ namespace SP.Combat
             finally { DanoDeExplosionEnCurso = false; }
         }
 
-        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null)
+        // #57: la granada de mano no solo hace dano con caida: derriba de una vez todo lo destruible dentro de su radio de destruccion
+        // (arboles, matorrales, muros segmentados, props). Lo marcado Indestructible (muros a trepar, escaleras, limites del mundo) NO cae.
+        public static int DestruidosPorGranada { get; private set; }
+        static readonly List<SP.Presentation.ObstacleMarker> pendientesDeGranada = new List<SP.Presentation.ObstacleMarker>();
+        public static void DestruirObstaculosEnRadio(Vector3 point, float radius, int ownerId = -1)
+        {
+            // Primero se JUNTAN las marcas y despues se derriban: derribar una (un barril que estalla, un arbol que contagia) reutiliza bufferExplosion.
+            int n = Physics.OverlapSphereNonAlloc(point, radius, bufferExplosion, ~0, QueryTriggerInteraction.Ignore);
+            pendientesDeGranada.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                var c = bufferExplosion[i];
+                if (c == null) continue;
+                var marca = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
+                if (marca == null || marca.IsCollapsed || !marca.EsDestruible || pendientesDeGranada.Contains(marca)) continue;
+                if (Vector3.Distance(c.ClosestPoint(point), point) > radius) continue;
+                pendientesDeGranada.Add(marca);
+            }
+            var lista = pendientesDeGranada.ToArray();
+            DanoDeExplosionEnCurso = true;
+            try
+            {
+                foreach (var marca in lista)
+                {
+                    if (marca == null || marca.IsCollapsed) continue;
+                    marca.TakeDamage(Mathf.Max(1, marca.CurrentHealth), point);
+                    DestruidosPorGranada++;
+                }
+            }
+            finally { DanoDeExplosionEnCurso = false; }
+        }
+
+        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false)
         {
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Obstaculos");
             DanarObstaculos(point, radius, damage, ownerId);
@@ -982,7 +1022,7 @@ namespace SP.Combat
                 int danoV = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo * Mathf.Lerp(DanoMinimoEnElBorde, 1f, cercaniaV)));
                 // Bug #055: "el vehiculo tras recibir un proyectil de estos sea destruido". Un arma antivehiculo (lanzacohetes,
                 // multiplicador >= 2) revienta de un impacto a cualquier vehiculo liviano (camionetas: <= 250 de vida).
-                if (multiplicadorVsVehiculo >= 2f && vehicle.Health != null && vehicle.Health.MaxHealth <= VidaMaximaDeVehiculoLiviano)
+                if ((multiplicadorVsVehiculo >= 2f || mataLivianos) && vehicle.Health != null && vehicle.Health.MaxHealth <= VidaMaximaDeVehiculoLiviano)
                     danoV = Mathf.Max(danoV, vehicle.Health.Current);
                 SP.Vehicles.Vehicle.DanoDeExplosionEnCurso = true;   // WP9b: el jefe solo siente explosiones (una bala directa hace 1)
                 try { vehicle.TakeDamage(danoV, ownerId, point); }   // Ronda 13 (T4): origen = punto de la explosion

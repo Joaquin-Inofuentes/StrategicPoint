@@ -60,8 +60,8 @@ namespace SP.Player
         public const string MinimapCiclarTamano = "minimap_ciclar_tamano";
         public const string FocalizarRts = "focalizar_rts";
         public const string RotarCamaraRts = "rotar_camara_rts";
-        // Mantener [Espacio] a pie abre el radial de ordenes (igual que mantener [Q]); el salto se quito.
-        public const string RadialEspacio = "radial_espacio";
+        // Bug #039: [Espacio] a pie vuelve a ser SALTAR de verdad (el radial queda solo en [Q] mantenido).
+        public const string Saltar = "saltar";
         // Marca el instante actual como "bug" en el registro de sesion (ver SesionLog): foto del estado + camara. Tambien [8].
         public const string MarcarBug = "marcar_bug";
         // WP9a (#097): pliega o despliega la lista de los 6 pasos de la operacion bajo el objetivo (la V no se usaba en ningun contexto).
@@ -116,7 +116,7 @@ namespace SP.Player
             { MinimapCiclarTamano, Key.L },
             { FocalizarRts, Key.F },
             { RotarCamaraRts, Key.Backquote },
-            { RadialEspacio, Key.Space },
+            { Saltar, Key.Space },
             { MarcarBug, Key.U },
             { PlegarPasos, Key.V },
         };

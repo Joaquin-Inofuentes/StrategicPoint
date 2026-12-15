@@ -76,6 +76,7 @@ namespace SP.Presentation
             {
                 int ajustados = SP.Core.Dificultad.AplicarVida();
                 GameLog.Line($"Dificultad {SP.Core.Dificultad.PerfilActual.Nombre}: vida ajustada en {ajustados} soldados");
+                if (Application.isPlaying) SP.Core.DificultadVigilante.Asegurar();   // C2: refuerzos, pesados, perros, helis y tanques que nacen despues
                 int fuera = SP.Core.Vegetacion.DespejarEnemigosIniciales();
                 if (fuera > 0) GameLog.Line($"{fuera} enemigos que arrancaban entre arbustos se corrieron al claro (solo atacan afuera del monte)");
             }

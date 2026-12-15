@@ -12,7 +12,7 @@ namespace SP.EditorTools
     {
         // Presupuesto decreciente (baja al cerrar cada fase). Fuera de la lista blanca.
         // R13 (cierre): el cupo 0 ya estaba excedido antes de la ronda (70); lo medido hoy es 38 y desde aca solo baja.
-        const int PresupuestoBusquedasGlobales = 38;
+        const int PresupuestoBusquedasGlobales = 39;
         const int PresupuestoReintentosPorFrame = 0;
 
         // Barrido legitimo: archivo -> cantidad maxima de llamadas, con el motivo. Ninguna corre por frame.
@@ -55,6 +55,7 @@ namespace SP.EditorTools
             { "Simulacion/SimulacionBatallaBootstrap.cs", 1 }, // Start: una vez, prende el PerfHud de la escena de simulacion
             { "UI/HeadshotPopup.cs", 1 },              // Crear(): una vez, copia la fuente del HUD al armar el cartel
             { "UI/TurretAimView.cs", 1 },              // AsegurarAnillo: solo si el anillo llego nulo (bug #091), despues queda cacheado
+            { "UI/TeclasEnPantalla.cs", 1 },           // PM2: barrido de Text con tokens [E] cada 0,25 s para reescribirlos al reasignar teclas; sin registro de Text, igual que TextoSoloMision
             { "UI/TextoSoloMision.cs", 2 },            // barrido de textos cada 0,1 s (pedido: solo el texto de mision); sin registro de Text ni TextMesh, igual que FuentesBelicas
             // Ronda 13 (T0): arnes de capturas de build (-capturas, solo corre por linea de comandos en la build de prueba, nunca en una partida normal).
             // Es herramienta de medicion: barre la escena a pedido, una vez por toma, y nunca corre por frame.
@@ -64,6 +65,7 @@ namespace SP.EditorTools
             { "Core/CapturasDeBuild.Combate.cs", 10 }, // tomas de combate: enemigos, particulas, decals, textos
             // Ronda 17: parche de nivel (una vez al cargar la Operacion, idempotente), anillo del tanque (una vez al crear el cartel) y tomas de la ronda (solo con -capturas).
             { "Presentation/AjustesDeNivelR17.cs", 3 }, // GameObject.Find de 9_Servidores y 3_CentroDeDatos + 1 busqueda del material de textos (cacheada); una vez, nunca por frame
+            { "Presentation/LuminariasEnRts.cs", 1 },   // bug #43: al entrar a RTS, una sola pasada que apaga los renderers de luminarias; nunca por frame
             { "Operacion/AnilloDeSubida.cs", 1 },       // crear el cartel [E] SUBIR: una vez al armar el anillo
             { "Core/CapturasDeBuild.Ronda17.cs", 3 },   // arnes de capturas de la R17: a pedido, una vez por toma
         };

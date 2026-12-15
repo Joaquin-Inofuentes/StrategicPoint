@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using SP.Actors;
 using SP.Ai;
 using SP.CameraSystem;
@@ -75,6 +75,36 @@ namespace SP.Tutorial
                     S("Aprieta C: controlas a un aliado", "Toca [C]: pasas al aliado más cercano. (También: mira a un aliado y mantén [Q] → POSEER.)",
                       "Toca C una vez, sin mantenerla. Tus aliados tienen la columna celeste.", () => f.cambioDeSoldado, v => f.cambioDeSoldado = v),
                 };
+            }
+
+            // 4b cuchillo (2026-12-14, pedido del usuario): un solo gesto, [F] contra el enemigo de practica, con la ayuda animada (solo la tecla como texto).
+            var cuchillo = PasoPorId("cuchillo");
+            if (cuchillo != null)
+            {
+                cuchillo.Subs = new[]
+                {
+                    S("Apuñala al enemigo con F", "Acércate al ENEMIGO ROJO (a 2 m) y dale tajos con [F] hasta derribarlo. No gasta balas.",
+                      "Tecla F. El cuchillo llega a 2 m: ve de frente al enemigo.", () => f.enemigoApunalado, v => { f.enemigoApunalado = v; if (v) { f.tajoAlAire = true; f.cuchilladaAcertada = true; } }),
+                };
+                var entrarC = cuchillo.AlEntrar; var salirC = cuchillo.AlSalir;
+                cuchillo.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("tutorial_cuchillo", true); entrarC?.Invoke(); };
+                cuchillo.AlSalir = () => { salirC?.Invoke(); SP.UI.AyudasContextuales.Ocultar("tutorial_cuchillo", false); };
+            }
+
+            // 7b revivir (2026-12-14, pedido del usuario): un aliado cae, se mantiene [E] junto a el (5 s). Tambien vale el radial (Q -> REANIMAR).
+            var reanimar = PasoPorId("reanimar");
+            if (reanimar != null)
+            {
+                reanimar.Titulo = "REVIVIR A UN COMPAÑERO";
+                reanimar.Teclas = "E";
+                reanimar.Subs = new[]
+                {
+                    S("Mantén E junto al caído", "Un aliado CAYÓ (columna roja). Acércate y MANTÉN [E] 5 segundos junto a él hasta que se levante.",
+                      "Pégate al caído y no sueltes E. (También: apúntalo, mantén Q y elige REANIMAR.)", () => f.aliadoReanimado, v => { f.aliadoReanimado = v; if (v) f.ordenDeReanimar = true; }),
+                };
+                var entrarR = reanimar.AlEntrar; var salirR = reanimar.AlSalir;
+                reanimar.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("revivir", true); entrarR?.Invoke(); };
+                reanimar.AlSalir = () => { salirR?.Invoke(); SP.UI.AyudasContextuales.Ocultar("revivir", false); };
             }
 
             // 5 rts: TAB, clic derecho en el circulo (los 2 aliados quedan seleccionados solos) y TAB de vuelta (absorbe el paso fps).

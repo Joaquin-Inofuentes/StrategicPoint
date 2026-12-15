@@ -27,7 +27,19 @@ namespace SP.Player
 
         float alturaBase;
 
-        public static MunicionPickup Crear(Vector3 pos)
+        // C2: variante GRANADA (la suelta un enemigo al morir): da una granada de mano en vez de una bala de reserva.
+        public bool EsGranada { get; private set; }
+        public static MunicionPickup CrearGranada(Vector3 pos)
+        {
+            var pk = Crear(pos, ColorGranada);
+            pk.EsGranada = true;
+            pk.name = "GranadaPickup";
+            return pk;
+        }
+        static readonly Color ColorGranada = new Color(0.35f, 0.75f, 0.25f);
+        public static int GranadasSoltadas { get; private set; }
+
+        public static MunicionPickup Crear(Vector3 pos, Color? colorRombo = null)
         {
             var raiz = new GameObject("MunicionPickup");
             raiz.transform.position = pos;
@@ -42,7 +54,7 @@ namespace SP.Player
             raiz.transform.position = new Vector3(pos.x, pk.alturaBase, pos.z);
 
             // Bug #286: una sola marca, un rombo de color municion parado a ~0,85 m del piso (antes: rombo echado en el piso + engranaje de la mira).
-            InteractableDiamond.Agregar(raiz.transform, Vector3.up * AlturaDelRombo, DiamondGizmo.ColorMunicion, false, 0.35f);
+            InteractableDiamond.Agregar(raiz.transform, Vector3.up * AlturaDelRombo, colorRombo ?? DiamondGizmo.ColorMunicion, false, 0.35f);
 
             return pk;
         }
@@ -78,7 +90,12 @@ namespace SP.Player
             var d = yo.transform.position - transform.position; d.y = 0f;
             if (d.sqrMagnitude > Radio * Radio) return;
 
-            yo.Weapon.AgregarMunicion(1);
+            if (EsGranada)
+            {
+                if (yo.Weapon.Granadas >= SP.Combat.WeaponHolder.GranadasMaximas) return;   // ya lleva las 3: queda en el piso para despues
+                yo.Weapon.ReponerGranadas(yo.Weapon.Granadas + 1);
+            }
+            else yo.Weapon.AgregarMunicion(1);
             // Bug #067: el soldado se agacha a recogerla (0,6 s).
             AnimacionDeAccion.Iniciar(yo, TipoAccion.RecogerMunicion, transform.position, 0.6f);
 
@@ -134,12 +151,15 @@ namespace SP.Player
         // caidos llevan encima balas de sobra) y hace que encontrar una
         // caja sea un poco de suerte, no una certeza.
         const float ProbabilidadDeSoltar = 0.5f;
+        public const float ProbabilidadDeGranada = 0.3f;
 
         static void OnEnemigoMuerto(EntityDiedEvent evt)
         {
             if (!Application.isPlaying) return;
             var soldado = ActorRegistry.FindById(evt.ActorId);
             if (soldado == null || soldado.Team != TeamId.Enemy) return;
+            // C2: una de cada ProbabilidadDeGranada de las bajas suelta ademas una GRANADA (verde) al lado de la municion.
+            if (Random.value < ProbabilidadDeGranada) { CrearGranada(soldado.transform.position + new Vector3(0.9f, 0f, 0.3f)); GranadasSoltadas++; }
             if (Random.value > ProbabilidadDeSoltar) return;
             Crear(soldado.transform.position);
         }

@@ -27,6 +27,20 @@ namespace SP.Presentation
 
         const string MarkerName = "AlertIndicator";
 
+        // Bug #44 (2026-12-14): el usuario pidio eliminar las esferitas rojas/grises sobre la cabeza de los enemigos en TODO el nivel de Operacion.
+        // El componente y su estado (latidos, altura, color) siguen vivos para la logica y los checks, pero el renderer de la esfera nunca se dibuja en Operacion.
+        public static bool EsferaVisible
+        {
+            get
+            {
+                var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+                return !sc.name.StartsWith("SC_Operacion");
+            }
+        }
+        bool? visibleCache;
+        bool Permitida { get { if (!visibleCache.HasValue) visibleCache = EsferaVisible; return visibleCache.Value; } }
+        void Mostrar(bool v) { if (markerRenderer != null) markerRenderer.enabled = v && Permitida; }
+
         static readonly Color AlertColor = new Color(0.95f, 0.2f, 0.15f);
         static readonly Color UnawareColor = new Color(0.6f, 0.6f, 0.65f, 0.5f);
         public static Color ColorDeAlerta => AlertColor;
@@ -58,7 +72,7 @@ namespace SP.Presentation
         {
             if (dead || markerRenderer == null) return;
             latido = 0f; colorDelLatido = c; Latidos++;
-            markerRenderer.enabled = true;
+            Mostrar(true);
             PintarMarcador(c);
         }
 
@@ -106,7 +120,7 @@ namespace SP.Presentation
                         ownedMaterial = markerRenderer.sharedMaterial;
                 }
             }
-            if (markerRenderer == null) BuildMarker();
+            if (markerRenderer == null) BuildMarker(); else if (!Permitida) markerRenderer.enabled = false;
             else if (latido < 0f) escalaBase = markerRenderer.transform.localScale;   // R19: el latido vuelve a la escala que tenia
 
             sub?.Dispose();
@@ -146,6 +160,7 @@ namespace SP.Presentation
             ownedMaterial = SafeMaterial.Create(UnawareColor);
             markerRenderer.sharedMaterial = ownedMaterial;
             markerRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!Permitida) markerRenderer.enabled = false;
         }
 
         // R15 (feedback visual): EnemyAlertIndicatorView lanzaba NullReferenceException cada vez que un enemigo cambiaba de estado o parpadeaba con poca vida
@@ -177,10 +192,10 @@ namespace SP.Presentation
             {
                 dead = true;
                 if (latido >= 0f) { latido = -1f; markerRenderer.transform.localScale = escalaBase; }
-                markerRenderer.enabled = false;
+                Mostrar(false);
                 return;
             }
-            markerRenderer.enabled = true;
+            Mostrar(true);
 
             alerted = evt.NewState == "Chase" || evt.NewState == "Attack" || evt.NewState == "MovingToAttackOrder";
             PintarMarcador(alerted ? AlertColor : UnawareColor);
@@ -212,7 +227,7 @@ namespace SP.Presentation
                 if (cam != null)
                 {
                     bool visible = Vector3.Distance(cam.transform.position, transform.position) <= VisibleDistance;
-                    if (markerRenderer.enabled != visible) markerRenderer.enabled = visible;
+                    if (markerRenderer.enabled != (visible && Permitida)) Mostrar(visible);
                 }
 
                 float frac = soldier.Health.MaxHealth > 0 ? (float)soldier.Health.Current / soldier.Health.MaxHealth : 1f;

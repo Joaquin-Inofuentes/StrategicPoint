@@ -22,11 +22,13 @@ namespace SP.Core
         static void Arrancar()
         {
             var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-validar");
-            if (i < 0 || i + 1 >= a.Length) return;
+            int o = Array.IndexOf(a, "-operacion");   // #53/#54: "StrategicPoint.exe -operacion <carpeta>" entra directo a la Operacion Cuartel por el menu y fotografia 0..6 s con la lista de camaras
+            if ((i < 0 || i + 1 >= a.Length) && (o < 0 || o + 1 >= a.Length)) return;
             if (corriendo) return; corriendo = true;
             var go = new GameObject("ValidacionDeBuild"); DontDestroyOnLoad(go);
-            var v = go.AddComponent<ValidacionDeBuild>(); v.dir = a[i + 1];
-            v.StartCoroutine(v.Todo());
+            var v = go.AddComponent<ValidacionDeBuild>();
+            if (i >= 0 && i + 1 < a.Length) { v.dir = a[i + 1]; v.StartCoroutine(v.Todo()); }
+            else { v.dir = a[o + 1]; v.StartCoroutine(v.SoloOperacion()); }
         }
 
         void Dato(string s) { info.AppendLine(s); Debug.Log("[VALIDAR] " + s); }
@@ -56,6 +58,38 @@ namespace SP.Core
             yield return null; yield return null;
         }
 
+        // #53/#54: en la Operacion a pantalla dibuja UNA sola camara base (la del jugador). Cada segundo: foto de la pantalla real + lista de camaras + prueba.
+        IEnumerator FotosDeLaOperacion(string prefijo, int hasta)
+        {
+            float t0 = Time.realtimeSinceStartup; int ult = -1;
+            while (ult < hasta)
+            {
+                int seg = Mathf.FloorToInt(Time.realtimeSinceStartup - t0);
+                if (seg > ult)
+                {
+                    ult = Mathf.Min(seg, hasta);
+                    Dato($"t={ult} s en la Operacion: " + AuditoriaDeCamaras.Informe().TrimEnd());
+                    Prueba(AuditoriaDeCamaras.UnicaYCorrecta(), $"t={ult} s: a pantalla dibuja UNA sola camara base y es la del jugador (MainCamera); sobrantes: {AuditoriaDeCamaras.Sobrantes().Count}");
+                    yield return Foto($"{prefijo}_t{ult}");
+                }
+                else yield return null;
+            }
+        }
+
+        IEnumerator SoloOperacion()
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            yield return Espera(4f);
+            var mm = Buscar<MainMenuController>();
+            Prueba(mm != null, "el menu principal existe (MainMenuController)");
+            if (mm == null) { Fin(); yield break; }
+            mm.ElegirNivel(3);
+            yield return EsperaEscena("SC_Operacion", 60f);
+            Prueba(SceneManager.GetActiveScene().name == "SC_Operacion", "NIVEL 2 (Operacion) carga SC_Operacion (escena actual: " + SceneManager.GetActiveScene().name + ")");
+            yield return FotosDeLaOperacion("op", 6);
+            Fin();
+        }
+
         IEnumerator Todo()
         {
             System.IO.Directory.CreateDirectory(dir);
@@ -65,9 +99,9 @@ namespace SP.Core
             Prueba(mm != null, "el menu principal existe (MainMenuController)");
             if (mm == null) { Fin(); yield break; }
             for (int n = 1; n <= 4; n++) Dato($"tarjeta {n}: '{MainMenuController.TextoDeTarjeta(n)}' jugable={MainMenuController.TarjetaJugable(n)}");
-            Prueba(MainMenuController.TarjetaJugable(1) && MainMenuController.TarjetaJugable(2) && MainMenuController.TarjetaJugable(3), "TUTORIAL, NIVEL 1 y NIVEL 2 se pueden elegir");
+            Prueba(MainMenuController.TarjetaJugable(1) && MainMenuController.TarjetaJugable(2) && MainMenuController.TarjetaJugable(3), "TUTORIAL, NIVEL 1 (Strategic Point) y NIVEL 2 (Operacion) se pueden elegir");
             Prueba(!MainMenuController.TarjetaJugable(4), "NIVEL 3 esta bloqueado (en desarrollo)");
-            Prueba(MainMenuController.TextoDeTarjeta(1).StartsWith("TUTORIAL") && MainMenuController.TextoDeTarjeta(2).StartsWith("NIVEL 1") && MainMenuController.TextoDeTarjeta(3).StartsWith("NIVEL 2"), "los nombres de las tarjetas son TUTORIAL / NIVEL 1 / NIVEL 2");
+            Prueba(MainMenuController.TextoDeTarjeta(1).StartsWith("TUTORIAL") && MainMenuController.TextoDeTarjeta(2).StartsWith("NIVEL 1 · STRATEGIC POINT") && MainMenuController.TextoDeTarjeta(3).StartsWith("NIVEL 2 · OPERACION CUARTEL"), "los nombres de las tarjetas son TUTORIAL / NIVEL 1 (Strategic Point) / NIVEL 2 (Operacion Cuartel)");
             yield return Foto("1_menu");
 
             // Tarjeta bloqueada: no debe cargar nada.
@@ -85,31 +119,32 @@ namespace SP.Core
             Prueba(tm != null, "el TutorialManager esta vivo" + (tm != null ? $" (modo simple={TutorialManager.ModoSimple}, pasos={tm.Total})" : ""));
             yield return Foto("3_tutorial");
 
-            // NIVEL 1 = Operacion
+            // NIVEL 2 = Operacion (tarjeta 3)
             Time.timeScale = 1f;
             SceneLoader.Cargar("SC_MainMenu");
             yield return EsperaEscena("SC_MainMenu", 40f);
             yield return Espera(3f);
             mm = Buscar<MainMenuController>();
             Prueba(mm != null, "se vuelve al menu desde el tutorial");
-            if (mm != null) mm.ElegirNivel(2);
+            if (mm != null) mm.ElegirNivel(3);
             yield return EsperaEscena("SC_Operacion", 60f);
-            Prueba(SceneManager.GetActiveScene().name == "SC_Operacion", "NIVEL 1 carga SC_Operacion (escena actual: " + SceneManager.GetActiveScene().name + ")");
-            yield return Espera(10f);
+            Prueba(SceneManager.GetActiveScene().name == "SC_Operacion", "NIVEL 2 (Operacion) carga SC_Operacion (escena actual: " + SceneManager.GetActiveScene().name + ")");
+            yield return FotosDeLaOperacion("op", 5);   // #53/#54: pantalla real y camaras a 0..5 s
+            yield return Espera(5f);
             var d = OperacionDirector.Instancia;
             Prueba(d != null, "el director de la Operacion esta vivo" + (d != null ? $" (fase {d.Fase})" : ""));
             yield return Foto("4_nivel1_operacion");
 
-            // NIVEL 2 = Strategic Point (mision clasica, SC_Gameplay) elegido desde el menu: ElegirNivel(3) abre la dificultad, IniciarPartida carga la escena.
+            // NIVEL 1 = Strategic Point (mision clasica, SC_Gameplay) elegido desde el menu (tarjeta 2): ElegirNivel(2) abre la dificultad, IniciarPartida carga la escena.
             Time.timeScale = 1f;
             SceneLoader.Cargar("SC_MainMenu");
             yield return EsperaEscena("SC_MainMenu", 40f);
             yield return Espera(3f);
             mm = Buscar<MainMenuController>();
-            Prueba(mm != null, "se vuelve al menu desde el Nivel 1");
-            if (mm != null) { mm.ElegirNivel(3); yield return Espera(1f); Prueba(mm.UltimoNivelPedido == "Nivel 2", "elegir NIVEL 2 abre la eleccion de dificultad (ultimo nivel pedido: " + mm.UltimoNivelPedido + ")"); yield return Foto("5_nivel2_dificultad"); mm.IniciarPartida(SP.Core.NivelDificultad.Medio); }
+            Prueba(mm != null, "se vuelve al menu desde el Nivel 2 (Operacion)");
+            if (mm != null) { mm.ElegirNivel(2); yield return Espera(1f); Prueba(mm.UltimoNivelPedido == "Nivel 1", "elegir NIVEL 1 (Strategic Point) abre la eleccion de dificultad (ultimo nivel pedido: " + mm.UltimoNivelPedido + ")"); yield return Foto("5_nivel2_dificultad"); mm.IniciarPartida(SP.Core.NivelDificultad.Medio); }
             yield return EsperaEscena("SC_Gameplay", 60f);
-            Prueba(SceneManager.GetActiveScene().name == "SC_Gameplay", "NIVEL 2 carga SC_Gameplay (escena actual: " + SceneManager.GetActiveScene().name + ")");
+            Prueba(SceneManager.GetActiveScene().name == "SC_Gameplay", "NIVEL 1 (Strategic Point) carga SC_Gameplay (escena actual: " + SceneManager.GetActiveScene().name + ")");
             yield return Espera(10f);
             Prueba(SP.Mision.MisionDirector.Activo, "el director de la mision clasica esta vivo" + (SP.Mision.MisionDirector.Activo ? $" (fase {SP.Mision.MisionDirector.Instancia.Fase})" : ""));
             yield return Foto("6_nivel2_mision");

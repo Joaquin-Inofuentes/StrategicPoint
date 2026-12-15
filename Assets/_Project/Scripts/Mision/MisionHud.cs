@@ -94,7 +94,8 @@ namespace SP.Mision
             h.Refrescar();
             
             CartelVolverView.Crear();
-            IndicadorDeExposicion.Crear(raiz);
+            // Bug #36 (14/12): "hay una especie de sol abajo, quitalo". Era el icono de exposicion (sol = a la luz / luna = en sombra) abajo al centro: ya no se crea.
+            // La iluminacion tactica (IluminacionTactica) sigue funcionando; solo se quita el icono del HUD.
             return h;
         }
 

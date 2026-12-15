@@ -39,7 +39,7 @@ namespace SP.Tutorial
         public Button BotonSiguiente { get; private set; }
         public string TituloDelPanel { get; private set; }
         public const string TextoTitulo = "TUTORIAL COMPLETADO";
-        public const string TextoBotonSiguiente = "JUGAR NIVEL 1";
+        public const string TextoBotonSiguiente = "JUGAR NIVEL 2";
         public static readonly Color ColorBotonSiguiente = new Color(0.86f, 0.62f, 0.12f);
         public static VictoriaTutorial Actual { get; private set; }
 
@@ -126,7 +126,7 @@ namespace SP.Tutorial
             panel = (RectTransform)go.transform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
             // R19 (A6): 560x330 -> 760x360 para tres botones (JUGAR NIVEL 1 al centro, dorado y mas grande).
-            panel.sizeDelta = new Vector2(760f, 360f);
+            panel.sizeDelta = new Vector2(980f, 360f);   // #52: 980 de ancho, botones con >=60 px de aire (el hover x1.08 ya no se pisa)
             panel.anchoredPosition = new Vector2(0f, -40f);
             go.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.11f, 0.94f);
 
@@ -142,10 +142,10 @@ namespace SP.Tutorial
             Texto(panel, "Consejo", "Ya sabes moverte, disparar, dar órdenes y manejar el tanque.", 15, FontStyle.Italic, new Color(0.7f, 0.78f, 0.9f), new Vector2(0f, -8f), new Vector2(720f, 30f));
             if (yaEstaba && mejorPrevio > 0f)
                 Texto(panel, "MejorTiempo", "Mejor tiempo: " + SP.Core.ProgresoDeNiveles.Formato(Mathf.Min(mejorPrevio, manager.TiempoTotal)), 14, FontStyle.Normal, new Color(0.55f, 0.95f, 0.60f), new Vector2(0f, -40f), new Vector2(720f, 24f));
-            BotonRepetir = Boton(panel, "REPETIR TUTORIAL", new Vector2(-255f, -110f), new Color(0.20f, 0.55f, 0.85f), manager.Reintentar);
+            BotonRepetir = Boton(panel, "REPETIR TUTORIAL", new Vector2(-310f, -110f), new Color(0.20f, 0.55f, 0.85f), manager.Reintentar);
             BotonSiguiente = Boton(panel, TextoBotonSiguiente, new Vector2(0f, -110f), ColorBotonSiguiente, manager.IrAlNivel1, new Vector2(260f, 60f), 22);
-            BotonMenu = Boton(panel, "VOLVER AL MENÚ", new Vector2(255f, -110f), new Color(0.25f, 0.65f, 0.40f), manager.VolverAlMenu);
-            TutorialLog.Escribir("[VICTORIA]", "Panel final visible: TUTORIAL COMPLETADO · REPETIR TUTORIAL / JUGAR NIVEL 1 / VOLVER AL MENU");
+            BotonMenu = Boton(panel, "VOLVER AL MENÚ", new Vector2(310f, -110f), new Color(0.25f, 0.65f, 0.40f), manager.VolverAlMenu);
+            TutorialLog.Escribir("[VICTORIA]", "Panel final visible: TUTORIAL COMPLETADO · REPETIR TUTORIAL / JUGAR NIVEL 2 / VOLVER AL MENU");
         }
 
         Text Texto(Transform padre, string n, string txt, int tam, FontStyle est, Color col, Vector2 pos, Vector2 size)
@@ -211,6 +211,13 @@ namespace SP.Tutorial
 
             if (!panelListo && t >= 1.6f) MostrarPanel();
             if (panelListo && !finalizado && t >= 1.8f) { finalizado = true; manager.Finalizar(); }
+            // Bug #20 (14/12): con el panel final en pantalla el cursor TIENE que verse. Si el jugador abria el reporte de bug ([U]) justo cuando aparecia el panel,
+            // al cerrarlo se restauraba el bloqueo previo (cursor oculto) y como el driver esta apagado nadie lo devolvia: los botones no se podian clickear.
+            if (panelListo && (Cursor.lockState != CursorLockMode.None || !Cursor.visible) && !SP.Core.ReporteDeBug.Abierto)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
             if (panel != null)
             {
                 float e = Mathf.SmoothStep(0.85f, 1f, Mathf.Clamp01((t - 1.6f) * 3f));

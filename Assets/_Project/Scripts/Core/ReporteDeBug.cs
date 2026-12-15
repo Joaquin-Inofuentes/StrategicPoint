@@ -162,6 +162,9 @@ namespace SP.Core
             Time.timeScale = EscalaAlCerrar(escalaPrevia);
             AudioListener.pause = audioPausadoPrevio;
             Cursor.lockState = cursorPrevio; Cursor.visible = cursorVisiblePrevio;
+            // Bug #20 (14/12): si mientras el reporte estaba abierto aparecio un panel que pide el mouse (final del tutorial, victoria/derrota),
+            // restaurar el bloqueo previo dejaba el cursor oculto sobre los botones. Un panel modal manda sobre el estado guardado.
+            if (SP.Tutorial.VictoriaTutorial.Actual != null) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             Abierto = false;
         }

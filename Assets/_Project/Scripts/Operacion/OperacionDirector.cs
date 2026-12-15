@@ -235,6 +235,8 @@ namespace SP.Operacion
             if (Application.isPlaying) { SP.Tutorial.MarcaDeObjetivosEnMinimapa.Extras = PuntosExtraDeMinimapa; SP.Tutorial.MarcaDeObjetivosEnMinimapa.Asegurar(); }
             EntrarFase(FaseOperacion.Infiltrar);
             // WP9a (#097): cinematica inicial con los pasos de la operacion. Bloquea todo hasta terminar (o hasta mantener [Espacio] 1 s).
+            // #53/#54: a pantalla solo puede dibujar la camara del jugador (una camara de capturas guardada en la escena la tapaba): si aparece otra, se apaga y queda en el registro.
+            if (Application.isPlaying) SP.Core.AuditoriaDeCamaras.ApagarSobrantes("inicio de la Operacion");
             // P9 (#123): primero el rapel desde el helicoptero (5 s); al terminar encadena la cinematica de los pasos.
             if (continuando) return;
             // Orden nuevo: una sola camara recorre el nivel y despues cae el rapel.

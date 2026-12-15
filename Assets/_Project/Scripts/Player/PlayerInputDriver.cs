@@ -1340,7 +1340,7 @@ namespace SP.Player
             // cambio de cuerpo): son ramas mutuamente excluyentes, esta
             // vive solo adentro de UpdateFps.
             // Pedido explicito: "si mantengo barra espaciadora me abra el menu radial, quita lo de salto, nunca se usa".
-            // [Espacio] ya no salta: mantenido abre el radial (ver ActualizarMenuDeOrdenes). El motor conserva Jump() (trepar, tutorial).
+            // Bug #039 (2026-12-14): [Espacio] vuelve a saltar (ver mas abajo, tras el gesto de mover aliado); el radial es solo [Q] mantenido.
             // Aterrizaje: golpe sordo y un sacudon leve de camara al volver a apoyar los pies.
             bool enElAire = Brain.Current.Motor.IsJumping;
             if (saltandoAntes && !enElAire)
@@ -1399,6 +1399,12 @@ namespace SP.Player
             UnityEngine.Profiling.Profiler.BeginSample("PID.GestoAliado");
             TickGestoMoverAliado(kb, result, ray);   // bug #205
             UnityEngine.Profiling.Profiler.EndSample();
+            // Bug #039: [Espacio] a pie SALTA de verdad (con el gesto 'llevar aliado' de [Espacio] apuntando a un aliado no salta,
+            // ni con el radial abierto, ni dentro de un vehiculo/torreta, ni mientras te revivian).
+            if (KeyBindings.WasPressed(KeyBindings.Saltar) && !currentSeat.HasValue && !TorretaFijaActiva && !GestoDeMoverAliadoEnCurso
+                && !(OrdenesMenu != null && OrdenesMenu.Abierto) && !MovimientoTrabadoPorRevivir && result.Type != AimTargetType.Ally
+                && Brain != null && Brain.Current != null && Brain.Current.Motor != null && Brain.Current.Health != null && Brain.Current.Health.IsAlive)
+                Brain.Current.Motor.Jump();
             UnityEngine.Profiling.Profiler.BeginSample("PID.MountIndicator");
             UpdateVehicleMountIndicator(result);
             UnityEngine.Profiling.Profiler.EndSample();
@@ -3265,6 +3271,8 @@ namespace SP.Player
                     break;
             }
 
+            // #55: una vez subido a la torreta o a un vehiculo el rombo ya no tiene sentido (llegaba a taparte toda la pantalla): se oculta.
+            if (currentSeat.HasValue || torretaActual != null) mostrar = false;
             if (mostrar) InteractGearMarker.Mostrar(ancla, destacado);
             else InteractGearMarker.Ocultar();
             InteractHintView.Mostrar(pista);

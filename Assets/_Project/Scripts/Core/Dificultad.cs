@@ -24,6 +24,8 @@ namespace SP.Core
             public string Nombre;
             public float VidaEnemigos, DanoEnemigos, VidaAliados, DanoAliados, VidaJugador, DanoJugador;
             public float CantidadDeOleadas;      // multiplica el tamano de las oleadas de la mision
+            public int GranadasEnemigas;         // C2: granadas que lleva cada enemigo (las tira en TODAS las dificultades, no solo en DIFICIL)
+            public float RitmoDeGranadas;        // C2: multiplica el tiempo entre granadas enemigas (mayor = menos seguido)
             public string Frase;
         }
 
@@ -72,11 +74,11 @@ namespace SP.Core
             switch (n)
             {
                 case NivelDificultad.Facil:
-                    return new Perfil { Nombre = "FACIL", VidaEnemigos = 0.75f, DanoEnemigos = 0.65f, VidaAliados = 1.35f, DanoAliados = 1.25f, VidaJugador = 1.5f, DanoJugador = 1.3f, CantidadDeOleadas = 0.75f, Frase = "Para aprender: enemigos debiles, pegan poco y tu escuadra aguanta muchisimo." };
+                    return new Perfil { Nombre = "FACIL", VidaEnemigos = 0.75f, DanoEnemigos = 0.65f, VidaAliados = 1.35f, DanoAliados = 1.25f, VidaJugador = 1.5f, DanoJugador = 1.3f, CantidadDeOleadas = 0.75f, GranadasEnemigas = 1, RitmoDeGranadas = 1.8f, Frase = "Para aprender: enemigos debiles, pegan poco y tu escuadra aguanta muchisimo." };
                 case NivelDificultad.Dificil:
-                    return new Perfil { Nombre = "DIFICIL", VidaEnemigos = 1.05f, DanoEnemigos = 1.05f, VidaAliados = 1f, DanoAliados = 1f, VidaJugador = 1f, DanoJugador = 1f, CantidadDeOleadas = 1.4f, Frase = "Enemigos potenciados y oleadas 40% mas grandes; tu escuadra sigue aguantando el doble." };
+                    return new Perfil { Nombre = "DIFICIL", VidaEnemigos = 1.05f, DanoEnemigos = 1.05f, VidaAliados = 1f, DanoAliados = 1f, VidaJugador = 1f, DanoJugador = 1f, CantidadDeOleadas = 1.4f, GranadasEnemigas = 3, RitmoDeGranadas = 1f, Frase = "Enemigos potenciados y oleadas 40% mas grandes; tu escuadra sigue aguantando el doble." };
                 default:
-                    return new Perfil { Nombre = "MEDIO", VidaEnemigos = 0.95f, DanoEnemigos = 0.9f, VidaAliados = 1.15f, DanoAliados = 1.05f, VidaJugador = 1.25f, DanoJugador = 1.1f, CantidadDeOleadas = 1f, Frase = "El balance pensado: tu escuadra tiene una ventaja clara." };
+                    return new Perfil { Nombre = "MEDIO", VidaEnemigos = 0.95f, DanoEnemigos = 0.9f, VidaAliados = 1.15f, DanoAliados = 1.05f, VidaJugador = 1.25f, DanoJugador = 1.1f, CantidadDeOleadas = 1f, GranadasEnemigas = 2, RitmoDeGranadas = 1.3f, Frase = "El balance pensado: tu escuadra tiene una ventaja clara." };
             }
         }
 
@@ -107,14 +109,49 @@ namespace SP.Core
             return n;
         }
 
+        // C2: IDEMPOTENTE. Antes volvia a llamar Initialize (curaba a tope y, llamada dos veces, escalaba dos veces); ahora recuerda el
+        // maximo y el factor aplicados (Health.MaxEscalado/KEscalado) y solo actua si alguien reinicio la vida con otro valor.
+        public static bool EscalarVida(Health h, float k)
+        {
+            if (h == null) return false;
+            bool marcado = h.MaxEscalado > 0 && h.MaxEscalado == h.MaxHealth;   // el maximo actual es el que dejo la dificultad
+            if (marcado && Mathf.Approximately(h.KEscalado, k)) return false;     // ya escalado con este factor
+            if (!marcado && Mathf.Approximately(k, 1f)) return false;              // nada que escalar
+            h.EscalarMaximo(Mathf.RoundToInt(h.VidaBase * k), k);
+            return true;
+        }
+
+        public static float FactorDeVidaDe(Soldier s)
+        {
+            var d = Datos(Actual);
+            return s.Team == TeamId.Enemy ? d.VidaEnemigos : (s.Role == RoleType.Civilian ? 1f : d.VidaAliados);
+        }
+
+        // Vehiculos (helicopteros, tanques, camionetas) del bando enemigo: misma vida que un soldado enemigo. Los del jugador no escalan la vida:
+        // su dureza va del lado del dano recibido (ver MultiplicadorDeDano).
+        public static float FactorDeVidaDe(SP.Vehicles.Vehicle v) => v.Bando == TeamId.Enemy ? Datos(Actual).VidaEnemigos : 1f;
+
         public static bool AjustarVida(Soldier s)
         {
-            if (s == null || s.Health == null) return false;
-            var d = Datos(Actual);
-            float k = s.Team == TeamId.Enemy ? d.VidaEnemigos : (s.Role == RoleType.Civilian ? 1f : d.VidaAliados);
-            if (Mathf.Approximately(k, 1f)) return false;
-            s.Health.Initialize(s.Id, Mathf.Max(1, Mathf.RoundToInt(s.Health.MaxHealth * k)));
-            return true;
+            if (s == null || s.Health == null || !s.Health.IsAlive) return false;
+            return EscalarVida(s.Health, FactorDeVidaDe(s));
+        }
+
+        // Cantidad de enemigos de una oleada/guarnicion segun la dificultad (x0,75 / x1 / x1,4). Fuera de la partida principal no cambia nada.
+        public static float FactorDeCantidad => Activa ? Datos(Actual).CantidadDeOleadas : 1f;
+        public static int Cantidad(int baseN, int minimo = 1)
+        {
+            if (!Activa || baseN <= 0) return baseN;
+            return Mathf.Max(minimo, Mathf.RoundToInt(baseN * FactorDeCantidad));
+        }
+
+        // Pasada completa: soldados Y vehiculos. La llama el vigilante cada medio segundo (refuerzos, pesados, perros, helis, tanques que nacen despues).
+        public static int AjustarTodo()
+        {
+            int n = AplicarVida();
+            foreach (var v in Object.FindObjectsByType<SP.Vehicles.Vehicle>(FindObjectsInactive.Exclude))
+                if (v != null && v.Health != null && v.Health.IsAlive && EscalarVida(v.Health, FactorDeVidaDe(v))) n++;
+            return n;
         }
 
         // ---------------- dano ----------------
@@ -136,6 +173,17 @@ namespace SP.Core
             if (victima != null)
             {
                 var v = victima.GetComponent<Soldier>();
+                // C2: un vehiculo del jugador. Va con el dano del enemigo (si el golpe no tiene duenio) y con la vida del que lo maneja:
+                // si lo conduce el jugador, la vida del jugador; si lo lleva la escuadra o va vacio, la de los aliados (sin el x4 global, que es de soldados).
+                var veh = v == null ? victima.GetComponent<SP.Vehicles.Vehicle>() : null;
+                if (veh != null && veh.Bando == TeamId.Player)
+                {
+                    if (atacante == null) m *= d.DanoEnemigos * DificultadAdaptativa.MultiplicadorEnemigo(-1);
+                    var cond = veh.Driver;
+                    bool jugador = cond != null && cond.Brain != null && cond.Brain.IsPossessedByPlayer;
+                    float vidaVeh = jugador ? d.VidaJugador : d.VidaAliados / FactorVidaAliadosGlobal;
+                    if (vidaVeh > 0f) m /= vidaVeh;
+                }
                 // Golpe de origen desconocido (torreta, cañon, explosion sin duenio) contra tu bando: es del enemigo, tambien a la mitad.
                 if (atacante == null && v != null && v.Team == TeamId.Player && v.Role != RoleType.Civilian) m *= d.DanoEnemigos * DificultadAdaptativa.MultiplicadorEnemigo(-1);
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && d.VidaJugador > 0f) m /= d.VidaJugador;

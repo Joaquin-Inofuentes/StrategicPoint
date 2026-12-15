@@ -88,6 +88,10 @@ namespace SP.Presentation
         public static void PrecargarVictoria()
         {
             if (himnoClip != null || himnoTarea != null) return;
+            // Bug #035 (2026-12-14): "quiero una cancion de victoria final": hay una pieza propia (Resources/Audio/Music/VictoriaFinal); el himno
+            // sintetizado queda de respaldo si el archivo faltara.
+            var cancion = SP.Core.RecursosCache.Cargar<AudioClip>("Audio/Music/VictoriaFinal");
+            if (cancion != null) { himnoClip = cancion; return; }
             himnoTarea = System.Threading.Tasks.Task.Run(() => SfxSintetico.HimnoEpicoDatos());   // #129: himno v2 (estereo, ~38 s)
         }
 

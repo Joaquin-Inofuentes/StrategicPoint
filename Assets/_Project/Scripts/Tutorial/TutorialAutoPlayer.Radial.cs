@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -143,6 +143,14 @@ namespace SP.Tutorial
             {
                 yield return MirarHacia(d, AlSuelo(pos.Value));
                 yield return CaminarHasta(d, pos.Value, 4f, 20f);
+            }
+            // 2026-12-14: en el tutorial simple el paso pide lo que hace una persona: pegarse al caido y MANTENER [E] (5 s). Asi se prueba la tecla real.
+            if (TutorialManager.ModoSimple && pos.HasValue)
+            {
+                yield return CaminarHasta(d, pos.Value, 1.6f, 15f);
+                yield return MirarHacia(d, AlSuelo(pos.Value));
+                yield return Mantener(6.5f, Key.E);
+                yield break;
             }
             yield return Radial(d, 4, 3, Caido);
         }

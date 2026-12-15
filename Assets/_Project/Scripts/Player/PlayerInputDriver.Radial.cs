@@ -49,12 +49,10 @@ namespace SP.Player
         // en el mismo frame.
         void ActualizarMenuDeOrdenes()
         {
-            // [Espacio] mantenido tambien abre el radial, pero solo a pie en FPS: dentro de un vehiculo es el freno de mano.
-            bool conEspacio = !currentSeat.HasValue && Rig != null && Rig.Mode == ControlMode.Fps && !TorretaFijaActiva;
             ResolverGestoDeQ(
                 KeyBindings.WasTapped(KeyBindings.CiclarPosesion, SostenerParaMenu),
-                KeyBindings.IsHeld(KeyBindings.CiclarPosesion, SostenerParaMenu) || (conEspacio && KeyBindings.IsHeld(KeyBindings.RadialEspacio, SostenerParaMenu)),
-                KeyBindings.IsPressed(KeyBindings.CiclarPosesion) || (conEspacio && KeyBindings.IsPressed(KeyBindings.RadialEspacio)));
+                KeyBindings.IsHeld(KeyBindings.CiclarPosesion, SostenerParaMenu),
+                KeyBindings.IsPressed(KeyBindings.CiclarPosesion));
         }
 
         // La decision, separada de la lectura del teclado. Los dos gestos de
