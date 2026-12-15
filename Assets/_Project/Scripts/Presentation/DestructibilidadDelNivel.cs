@@ -17,10 +17,11 @@ namespace SP.Presentation
         public static readonly Vector3 Plaza = new Vector3(322f, 0f, 226f);
         public const float Alcance = 60f;
         public static int Convertidos { get; private set; }
+        public static int Indestructibilizados { get; private set; }
         static readonly HashSet<int> vistos = new HashSet<int>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { vistos.Clear(); Convertidos = 0; ListaDeConvertidos.Clear(); }
+        static void Reiniciar() { vistos.Clear(); Convertidos = 0; Indestructibilizados = 0; ListaDeConvertidos.Clear(); }
         // Para auditar (Bug710a): que objetos convirtio la regla automatica.
         public static readonly List<GameObject> ListaDeConvertidos = new List<GameObject>();
 
@@ -73,21 +74,59 @@ namespace SP.Presentation
             return null;
         }
 
+        // G1 (2026-12-15, bugs #64-#78, regla CORREGIDA de la Operacion; reemplaza a la de C2 "todo destruible" para estas categorias). En TODAS las escenas de la
+        // Operacion (SC_Operacion y las aditivas Cuarteles/Ciudad/Ruta) NO se rompen, ni a tiros, ni con granadas, cohetes, tanque o carga del jugador:
+        //   - casas y edificios de la ciudad y del cuartel, CON su techo (Edificio_*, Comando, Comedor, Parque_Motor, Barraca_*, Garita, Cochera_*, Silo_*, Bunker_*, Techo_*);
+        //   - muros, portones y accesos atados a un objetivo de explosivos o de interaccion (Muralla_*, CD_* del centro de datos, Cierre_*, Relleno_*, Muro/Dintel_Salida_*,
+        //     Porton_*, Brecha_*, Reserva_Muro_* de los puestos, Cuartel_* perimetrales e internos);
+        //   - las celdas y su cercado (P2_Celda*, P2_Barrote*, P2_Reja*).
+        // La MISION sigue pudiendo derribar las suyas (Demoler: la carga del porton, el muro de salida del centro de datos). Sigue valiendo lo de la mansion (D2):
+        // perimetro, escaleras y losas base indestructibles; columnas, tabiques interiores y mobiliario se rompen. Torres, props, vehiculos, arboles, arbustos,
+        // vallas y mobiliario son destructibles. Debris: siempre chico (<= 0,4 m, tope 64 por rotura, con pool).
+        static readonly System.Text.RegularExpressions.Regex PropioCasa = new System.Text.RegularExpressions.Regex(
+            @"^(Edificio(_|\d|$)|Comando$|Comedor$|Parque_Motor$|Barraca(_|$)|Garita|Cochera(_|$)|Casa(_|\d|$)|Galpon|Casilla|Hangar|Silo(_|\d|$)|Bunker(_|$)|Techo|Cubierta)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex AncestroCasa = new System.Text.RegularExpressions.Regex(
+            @"^(P_Op_Ciudad_Edificio_\d+|Edificio_\d+|Casa(_|\d)\d*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex MuroDeObjetivo = new System.Text.RegularExpressions.Regex(
+            @"^(Muralla|CD_|Cierre|Relleno_(Entrada|Lateral)|Muro_Salida|Dintel_Salida|Porton|Brecha_|Reserva_Muro|Cuartel_)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex Celda = new System.Text.RegularExpressions.Regex(@"^P2_(Celda|Barrote|Reja)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        public const string MotivoCasa = "casa/edificio con su techo (indestructible G1)", MotivoMuroDeObjetivo = "muro/porton de objetivo (explosivos o interaccion) (indestructible G1)", MotivoCelda = "celda y su cercado (indestructible G1)";
+
+        public static bool EsEscenaDeOperacion(Collider c) => c != null && c.gameObject.scene.name != null && c.gameObject.scene.name.StartsWith("SC_Operacion", System.StringComparison.Ordinal);
+
+        public static string PorDiseno(Collider c)
+        {
+            if (!EsEscenaDeOperacion(c)) return null;
+            if (c.GetComponentInParent<Fragmento>() != null) return null;
+            string n = c.name;
+            if (Celda.IsMatch(n)) return MotivoCelda;
+            if (MuroDeObjetivo.IsMatch(n)) return MotivoMuroDeObjetivo;
+            if (PropioCasa.IsMatch(n)) return MotivoCasa;
+            for (var t = c.transform.parent; t != null; t = t.parent) if (AncestroCasa.IsMatch(t.name)) return MotivoCasa;
+            return null;
+        }
+
         public static string LimiteODeSuelo(Collider c)
         {
             if (c is TerrainCollider) return "terreno base";
             var mansion = EstructuraDeMansion(c);
             if (mansion != null) return mansion;
+            var porDiseno = PorDiseno(c);
+            if (porDiseno != null) return porDiseno;
             var b = c.bounds;
             if (Mathf.Max(b.size.x, b.size.z) > 150f) return "limite del mundo (plano enorme)";
             for (var t = c.transform; t != null; t = t.parent)
             {
                 string n = t.name;
+                // G2: un ANCESTRO llamado Terreno_Ambiente / BordeDeLaRuta / Campamento... agrupa props chicos (rocas, cactus, barriles, faroles, sacos): no son limite del mundo.
+                // Solo cuenta por ancestro si la pieza es grande (muros de cierre, bordes) o si el nombre es propio del collider.
+                if (t != c.transform && Mathf.Max(b.size.x, b.size.z) < 8f) continue;
                 foreach (var l in Limites) if (n.StartsWith(l, System.StringComparison.OrdinalIgnoreCase) || n.IndexOf("_" + l, System.StringComparison.OrdinalIgnoreCase) >= 0) return "limite del mundo";
             }
             string nombre = c.name;
             bool plano = b.size.y < 1.6f && b.center.y < 1.8f;
-            if (plano) foreach (var sfx in SuelosPlanos) if (nombre.StartsWith(sfx, System.StringComparison.OrdinalIgnoreCase)) return "suelo base";
+            // G2: "Callejon_Cajon" (un cajon) no es "Calle": el prefijo debe terminar ahi (fin, '_', digito o mayuscula), no seguir con minuscula.
+            if (plano) foreach (var sfx in SuelosPlanos) if (nombre.StartsWith(sfx, System.StringComparison.OrdinalIgnoreCase) && (nombre.Length == sfx.Length || !char.IsLower(nombre[sfx.Length]))) return "suelo base";
             foreach (var l in LosasDeLaMansion) if (nombre.StartsWith(l, System.StringComparison.OrdinalIgnoreCase)) return "losa estructural de la mansion";
             return null;
         }
@@ -113,7 +152,7 @@ namespace SP.Presentation
         // Algo con comportamiento propio de gameplay (terminal, compuerta, heli, baliza, escudo...): su ciclo de vida lo maneja otro sistema.
         // C2: piezas que cuelgan de un objeto con logica pero que no son el objetivo de nada (un farol, la pata de un reflector, los muros de
         // reserva de un bunker, el techo del centro de datos): se destruyen como cualquier obstaculo.
-        static readonly System.Text.RegularExpressions.Regex PiezasSueltas = new System.Text.RegularExpressions.Regex(@"^(Lampara|Reflector_Pata|Reserva_Muro|Techo_CD)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex PiezasSueltas = new System.Text.RegularExpressions.Regex(@"^(Lampara|Reflector_Pata)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         public static bool TieneLogicaPropia(Collider c)
         {
@@ -142,6 +181,13 @@ namespace SP.Presentation
             {
                 if (c == null || c.isTrigger || !c.enabled) continue;
                 if (!vistos.Add(c.GetHashCode())) continue;
+                // G1: lo indestructible por diseno (casas, muros de objetivo, celdas) se vuelve indestructible aunque el builder o C2 le hubieran dado vida.
+                if (PorDiseno(c) != null)
+                {
+                    var pm = c.GetComponentInParent<ObstacleMarker>();
+                    if (pm != null && pm.EsDestruible && pm.GetComponent<SP.Operacion.TorreDestruible>() == null) { pm.ConfigurarIndestructible(); Indestructibilizados++; }
+                    continue;
+                }
                 if ((c.GetComponent<MeshRenderer>() == null && c.GetComponentInChildren<MeshRenderer>(true) == null) || !EnAlcance(c.bounds)) continue;
                 // C2: un ObstacleMarker "indestructible" (999999, de los builders de blockout/escenas) que NO es limite ni suelo ni logica de mision se vuelve rompible.
                 var previo = c.GetComponentInParent<ObstacleMarker>();

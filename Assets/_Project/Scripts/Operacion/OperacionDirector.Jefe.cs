@@ -400,7 +400,7 @@ namespace SP.Operacion
             jefe.AlTerminarDeRendirse -= AlBajarLaTripulacionDelJefe;
             jefe.AlTerminarDeRendirse += AlBajarLaTripulacionDelJefe;
             if (cajasDelJefe.Count == 0 && cajasDeCohetes != null)
-                foreach (var t in cajasDeCohetes) if (t != null) cajasDelJefe.Add(CajaDeSuministros.Crear(t.position, segundosDeRecargaDeCajas));
+                foreach (var t in cajasDeCohetes) if (t != null) { var caja = CajaDeSuministros.Crear(t.position, segundosDeRecargaDeCajas); if (caja != null) caja.UnSoloUso = true; cajasDelJefe.Add(caja); }   // G1 #72: de un solo uso, no reaparecen
             PonerBaliza("BLINDADO", ColorDelJefe, tanque.transform.position, tanque.transform, 3f);
             Aviso(TanqueJefe.NombreDelJefe + "\nDERRIBALO CON COHETES O CARGAS · RECARGA EN LAS CAJAS");
         }

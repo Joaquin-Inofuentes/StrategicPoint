@@ -392,7 +392,7 @@ namespace SP.Presentation
                     SP.Core.InteligenciaDeEnemigos.Revelar(soldier.Id);
 
                 // En RTS no hay "mira": el rombo no se apaga por quedar en el centro de la pantalla.
-                // Los rombos de ALIADO ya no se apagan al apuntarles: apuntar al rombo y apretar [F] te pasa a ese aliado (AimTargeting).
+                // Los rombos de ALIADO ya no se apagan al apuntarles: apuntar al rombo y tocar [Q] te pasa a ese aliado (AimTargeting).
                 bool anguloOk = angulo > AnguloDeMira || EnRts() || !esEnemigo;
                 bool inteligenciaOk = !esEnemigo || SP.Core.InteligenciaDeEnemigos.EstaRevelado(soldier.Id);
 
@@ -416,7 +416,7 @@ namespace SP.Presentation
                 float dist = (transform.position - cam.transform.position).magnitude;
                 bool yo = soldier.Brain != null && soldier.Brain.IsPossessedByPlayer;
                 float e = EscalaPara(dist, soldier.Team == TeamId.Enemy, yo);
-                // Aliado bajo la mira: el rombo crece y late para mostrar que [F] lo posee.
+                // Aliado bajo la mira: el rombo crece y late para mostrar que el toque de [Q] lo posee.
                 if (!EnRts() && soldier.Team != TeamId.Enemy && !yo)
                 {
                     float angMira = Vector3.Angle(cam.transform.forward, marcador.transform.position - cam.transform.position);

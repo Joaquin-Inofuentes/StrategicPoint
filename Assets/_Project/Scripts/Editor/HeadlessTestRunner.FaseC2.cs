@@ -172,6 +172,9 @@ namespace SP.EditorTools
                 Check($"azotea D2: limites altos cerrados en todo el perimetro, nadie salta al vacio ({ab} huecos {string.Join(", ", huecos.GetRange(0, System.Math.Min(3, huecos.Count)))})", ab == 0);
             }
             catch (System.Exception e) { Check("mansion D2: auditoria sin excepcion (" + e.Message + ")", false); }
+
+            // G1 (#64-#78): regla corregida de la Operacion (casas, muros de objetivo y celdas indestructibles; torres y props destructibles).
+            ChecksG1();
         }
     }
 }

@@ -40,6 +40,9 @@ namespace SP.Player
         public bool Disponible => Time.time >= disponibleDesde;
         // WP9b: cada caja puede tener su propio tiempo de reposicion (las del patio del jefe se vuelven a llenar mas rapido).
         public float SegundosPropios { get; set; } = SegundosDeReposicion;
+        // G1 (#72, 2026-12-15): "cuando lo toco desaparece pero luego reaparece: solucionalo". En la Operacion las cajas son de UN solo uso: se recogen y no vuelven.
+        public bool UnSoloUso { get; set; }
+        public static int AgotadasParaSiempre { get; private set; }
         public static CajaDeSuministros Crear(Vector3 pos, float segundosDeReposicion)
         {
             var c = Crear(pos);
@@ -163,12 +166,13 @@ namespace SP.Player
                 return;
             }
             Recogidas++;
-            disponibleDesde = Time.time + SegundosPropios;
+            disponibleDesde = UnSoloUso ? float.MaxValue : Time.time + SegundosPropios;
             string texto = "SUMINISTROS";
             if (granadasNuevas > 0) texto += $"  +{granadasNuevas} GRANADAS";
             if (vidaNueva > 0) texto += $"  +{vidaNueva} VIDA";
             if (faltabaMunicion) texto += "  MUNICION";
             Feedback.Accion(SfxKind.HealDone, texto, basePos, Feedback.Ok, aviso: true, pulso: true, volumen: 0.7f);
+            if (UnSoloUso) { AgotadasParaSiempre++; gameObject.SetActive(false); }   // se apaga entera (caja y rombo): no reaparece
         }
 
         // Escenas de mision: tres cajas repartidas entre la salida y la plaza. Las pruebas y el tutorial las crean a mano.

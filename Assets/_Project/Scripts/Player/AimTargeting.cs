@@ -160,7 +160,7 @@ namespace SP.Player
                 return new AimResult { Type = AimTargetType.Caido, Soldier = caido, Point = puntoCaido, HitTransform = caido.transform };
 
             // Pedido: "los rombos de aliados para cambiar entre ellos: que apunte y me pueda cambiar a el". El rombo flota sobre la
-            // cabeza y a distancia el cuerpo es un punto: apuntar al ROMBO cuenta como apuntar al aliado (y [F] lo posee).
+            // cabeza y a distancia el cuerpo es un punto: apuntar al ROMBO cuenta como apuntar al aliado (y el toque de [Q] lo posee; [F] sigue siendo el cuchillo).
             UnityEngine.Profiling.Profiler.BeginSample("Aim.Rombo");
             var bajoRombo = AliadoBajoSuRombo(ray, excludeSelf);
             UnityEngine.Profiling.Profiler.EndSample();

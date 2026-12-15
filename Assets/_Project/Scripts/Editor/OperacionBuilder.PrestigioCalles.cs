@@ -147,7 +147,7 @@ namespace SP.EditorTools
             // 36: fuentes pequenas en las esquinas de la avenida.
             foreach (var (x, z) in new[] { (308.5f, 175f), (335.5f, 175f) }) { Cilindro(t, "Fuentecita_Cuenco", x, 0.1f, 0.7f, z, 2.4f, MMarmol); Cilindro(t, "Fuentecita_Agua", x, 0.7f, 0.74f, z, 2.0f, MAguaViva); Cilindro(t, "Fuentecita_Chorro", x, 0.7f, 2.0f, z, 0.12f, MAguaViva); LuzPuntual(t, "Luz_Fuentecita", new Vector3(x, 0.9f, z), 7f, 1.3f, new Color(0.4f, 0.8f, 1f)); }
             // 37: estatuas en las cuatro esquinas del cruce.
-            foreach (var (x, z) in new[] { (301f, 226f), (343f, 226f), (301f, 233f), (343f, 233f) }) Estatua(t, x, 0.1f, z);
+            /* G1 (#73/#76): las 4 estatuas de las esquinas de la plaza (mismo pedestal + figura dorada que levitaba al romperse) se quitan */
             // 38: canteros de flores a lo largo de las veredas.
             for (float z = 177f; z <= 217f; z += 8f) foreach (float x in new[] { 309.6f, 334.4f }) { Caja(t, "Cantero", x - 0.7f, x + 0.7f, 0.1f, 0.45f, z - 1.6f, z + 1.6f, MMarmolOsc, false); for (int i = 0; i < 5; i++) Esfera(t, "Flor", new Vector3(x + (i % 2 - 0.5f) * 0.6f, 0.6f, z - 1.2f + i * 0.6f), 0.36f, MFlor(i + (int)z)); }
             // 39: reflectores de busqueda barriendo el cielo desde los extremos de la avenida (efecto de gran estreno).

@@ -1527,11 +1527,9 @@ namespace SP.Player
             // distancia equipada -- es una accion aparte con su propio
             // enfriamiento (ver WeaponHolder.TryMelee), asi que funciona
             // igual sin importar si llevas rifle, pistola o pesada.
-            // Pedido: "los rombos de aliados para cambiar entre ellos: que apunte y me pueda cambiar a el". Con la mira sobre el rombo de un
-            // aliado (AimTargeting.AliadoBajoSuRombo), [F] pasa a manejarlo (en vez del cuchillo, que contra un aliado no tiene sentido).
-            if (KeyBindings.WasPressed(KeyBindings.AtaqueCuchillo) && result.Type == AimTargetType.Ally && result.Soldier != null && result.Soldier != Brain.Current && !(OrdenesMenu != null && OrdenesMenu.Abierto))
-                TryPossess(result.Soldier);
-            else if (KeyBindings.WasPressed(KeyBindings.AtaqueCuchillo) && !(OrdenesMenu != null && OrdenesMenu.Abierto))
+            // G1 (#75, 2026-12-15): "cuando apunto a un aliado y aprieto F cambio a el: quiero que solo sea con Q". [F] es SIEMPRE el cuchillo (tambien con la mira
+            // sobre un aliado o su rombo); cambiar de soldado es solo del toque de [Q] (ResolverGestoDeQ -> POSEER) y de [F1]-[F3]/radial.
+            if (KeyBindings.WasPressed(KeyBindings.AtaqueCuchillo) && !(OrdenesMenu != null && OrdenesMenu.Abierto))
                 Brain.Current.Weapon.TryMelee();
 
             UnityEngine.Profiling.Profiler.BeginSample("PID.Granada");

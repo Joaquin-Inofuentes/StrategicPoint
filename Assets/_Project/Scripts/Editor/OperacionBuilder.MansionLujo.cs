@@ -135,7 +135,8 @@ namespace SP.EditorTools
             }
 
             // ---- Iter 5: estatuas sobre pedestales en la planta baja ----
-            foreach (var (x, z) in new[] { (312.5f, 258f), (331.5f, 258f), (312.5f, 270f), (331.5f, 270f) }) Estatua(deco, x, 0.13f, z);
+            // G1 (#76): las cuatro estatuas doradas (pedestal + cuerpo + cabeza) quedaban FLOTANDO al romperse el pedestal: se quitan.
+            // (La funcion Estatua() queda sin uso a proposito: no se vuelven a colocar.)
 
             // ---- Iter 6: plantas grandes en macetas ----
             foreach (var (x, z) in new[] { (300f, 250f), (344f, 250f), (344f, 282f), (312f, 249.5f), (332f, 249.5f), (320f, 282f), (326f, 282f) }) Planta(deco, x, 0.13f, z);

@@ -63,7 +63,14 @@ namespace SP.EditorTools
                 string cat = Regex.Replace(c.transform.root == c.transform ? c.name : c.transform.root.name + "/" + Regex.Replace(c.name, @"[\d_]+$|\(\d+\)|\s+\d+$", ""), @"\s+", "");
                 if (cat.Length > 60) cat = cat.Substring(0, 60);
                 string estado, motivo = "";
-                if (EsDestructible(c)) estado = "destructible";
+                if (EsDestructible(c))
+                {
+                    // G1: casas/edificios con techo, muros de objetivo y celdas de la Operacion NO pueden ser destructibles (fuera de la mision, que los derriba con Demoler).
+                    var pd = DestructibilidadDelNivel.PorDiseno(c);
+                    if (pd != null && c.GetComponentInParent<SP.Operacion.TorreDestruible>() == null && c.GetComponentInParent<SP.Actors.Soldier>() == null && c.GetComponentInParent<SP.Vehicles.Vehicle>() == null)
+                    { estado = "HALLAZGO"; motivo = "G1: debia ser indestructible (" + pd + ")"; hallazgos?.Add(nombre + " :: " + Ruta(c.transform) + " [G1]"); }
+                    else estado = "destructible";
+                }
                 else
                 {
                     var ex = Excepcion(c);

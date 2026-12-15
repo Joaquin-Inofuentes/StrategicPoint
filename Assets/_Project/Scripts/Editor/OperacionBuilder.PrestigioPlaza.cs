@@ -51,7 +51,7 @@ namespace SP.EditorTools
             }
             // 46: anillo de ocho farolas ornamentales alrededor de la plaza.
             int k = 0;
-            foreach (var (x, z, s) in new[] { (cx - 15.5f, cz - 15.5f, 1), (cx + 15.5f, cz - 15.5f, 1), (cx - 15.5f, cz + 15.5f, -1), (cx + 15.5f, cz + 15.5f, -1), (cx, cz - 15.8f, 1), (cx - 15.8f, cz, 1), (cx + 15.8f, cz, 1), (cx, cz + 15.8f, -1) })
+            foreach (var (x, z, s) in new[] { (cx - 15.5f, cz - 15.5f, 1), (cx + 15.5f, cz - 15.5f, 1), (cx - 15.5f, cz + 15.5f, -1), (cx + 15.5f, cz + 15.5f, -1), (cx, cz - 15.8f, 1), (cx - 15.8f, cz, 1), (cx + 15.8f, cz, 1) })   // G1 (#74): sin la farola del centro de la puerta (la 'bandera' que tapaba el acceso a la mansion)
                 FarolaPrestigio(t, x, z, s, true, false, false, k++);
             // 47: canteros florales en el borde de las jardineras y cerca de los bancos.
             foreach (var (jx, jz) in new[] { (cx - 12.5f, cz - 12.5f), (cx + 12.5f, cz - 12.5f), (cx - 12.5f, cz + 12.5f), (cx + 12.5f, cz + 12.5f) })
@@ -81,7 +81,7 @@ namespace SP.EditorTools
               Cilindro(t, "Pabellon_Piso", px, 0.23f, 0.4f, pz, 6.4f, MMarmol); Cilindro(t, "Pabellon_Techo", px, 3.6f, 3.9f, pz, 6.8f, MDorado); Esfera(t, "Pabellon_Cupula", new Vector3(px, 4.0f, pz), 3.6f, MPilar); Esfera(t, "Pabellon_Remate", new Vector3(px, 5.9f, pz), 0.4f, MDorado);
               LuzPuntual(t, "Luz_Pabellon", new Vector3(px, 3.0f, pz), 9f, 1.5f, new Color(1f, 0.85f, 0.55f)); }
             // 55: macetones con plantas a lo largo de la escalinata.
-            for (int i = 0; i < 6; i++) { float x = 311f + i * 4.4f; Cilindro(t, "Macetero", x, 0.23f, 0.9f, 244.2f, 0.9f, MMarmolOsc); Esfera(t, "Macetero_Planta", new Vector3(x, 1.4f, 244.2f), 1.0f, MHoja); }
+            for (int i = 0; i < 6; i++) { if (i == 2 || i == 3) continue; /* G1 (#74): los 2 arbustos junto a la puerta se quitan */ float x = 311f + i * 4.4f; Cilindro(t, "Macetero", x, 0.23f, 0.9f, 244.2f, 0.9f, MMarmolOsc); Esfera(t, "Macetero_Planta", new Vector3(x, 1.4f, 244.2f), 1.0f, MHoja); }
             // 56: dos reflectores de busqueda en la plaza que se cruzan sobre la mansion.
             Reflector(t, "Reflector_Plaza_O", new Vector3(cx - 15f, 0.6f, cz + 15f), 20f, 70f, new Color(0.8f, 0.9f, 1f), JuegoDeLuces.Modo.Barrido, 0.8f);
             Reflector(t, "Reflector_Plaza_E", new Vector3(cx + 15f, 0.6f, cz + 15f), -20f, 70f, new Color(1f, 0.85f, 0.6f), JuegoDeLuces.Modo.Barrido, 0.7f);

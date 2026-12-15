@@ -256,10 +256,10 @@ namespace SP.Presentation
             // FASE 2 - Posesion, camara y ordenes
             // ============================================================
             TestLog.Phase("FASE 2 - Posesion, camara y ordenes");
-            yield return Tutorial($"FASE 2: Apuntale a {kes.DisplayName} y apreta [F] para poseerla (la camara se desliza sola hacia ella).");
+            yield return Tutorial($"FASE 2: Apuntale a {kes.DisplayName} y toca [Q] para poseerla (la camara se desliza sola hacia ella).");
 
             // Apuntale primero (para que resalte de color, como pide el
-            // resaltado de apuntado) y recién ahí "aprieta F": la cámara no
+            // resaltado de apuntado) y recién ahí "toca Q": la cámara no
             // salta de golpe, hace un lerp corto hacia el nuevo cuerpo.
             vega.transform.rotation = Quaternion.LookRotation((kes.transform.position - vega.transform.position).normalized);
             Rig.FollowFps(vega);
@@ -486,7 +486,7 @@ namespace SP.Presentation
             // FASE 6 - Patrulla en waypoints y vista RTS top-down
             // ============================================================
             TestLog.Phase("FASE 6 - Patrulla en waypoints y vista RTS");
-            TestLog.Step("Para cambiar de soldado: apuntale a un aliado y apreta [F] (funciona igual en FPS y en RTS).");
+            TestLog.Step("Para cambiar de soldado: apuntale a un aliado y toca [Q] (funciona igual en FPS y en RTS).");
 
             if (PatrolEnemies != null && PatrolEnemies.Count > 0)
             {

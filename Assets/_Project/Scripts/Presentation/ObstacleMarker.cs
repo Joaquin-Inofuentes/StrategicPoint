@@ -63,6 +63,8 @@ namespace SP.Presentation
 
         // Para obstaculos que se arman por codigo o por herramientas del nivel (compuertas blindadas, barricadas de cierre).
         public void ConfigurarVida(int vida) { maxHealth = Mathf.Max(1, vida); currentHealth = maxHealth; }
+        // G1 (2026-12-15): casas, muros de objetivo, celdas... NO se rompen en la Operacion (ver DestructibilidadDelNivel.PorDiseno). La mision sigue pudiendo Demoler() las suyas.
+        public void ConfigurarIndestructible() { maxHealth = Indestructible; currentHealth = maxHealth; }
 
         // Barril que estalla al ser tocado por el fuego (bug #090): mismo comportamiento que los de SC_Gameplay, armado por codigo.
         public void ConfigurarExplosivo(float radio, int dano, float demora = 2.5f)
@@ -242,6 +244,7 @@ namespace SP.Presentation
             else SpawnDebris(5, 6f);
             OcultarAdornosHuerfanos(limitesAntes);
             gameObject.SetActive(false);
+            SP.Presentation.CascadaDeApoyos.TrasDerrumbe(limitesAntes);   // G1 #77: los dinteles que se quedaron sin tabique caen tambien
             // El obstaculo que se cayo abrio un paso que la grilla de
             // navegacion todavia cree cerrado: sin esto los soldados
             // seguirian rodeando un escombro que ya no existe.
@@ -315,6 +318,7 @@ namespace SP.Presentation
                     continue;
                 }
                 if (r.GetComponentInParent<SP.Actors.Soldier>() != null || r.GetComponentInParent<Canvas>() != null || r.GetComponentInParent<SP.Presentation.Fragmento>() != null) continue;
+                if (r.GetComponentInParent<SP.Presentation.EstructuraEnCaida>() != null) continue;   // G1 #66: lo que ya esta cayendo no se apaga a mitad de caida
                 // #59: el botiquin (CajaDeSuministros) y los pickups son piezas sueltas: si un derrumbe cercano les apagaba un trozo (la cruz, la tapa) el botiquin se veia roto.
                 if (r.GetComponentInParent<SP.Player.CajaDeSuministros>() != null || r.GetComponentInParent<SP.Player.MunicionPickup>() != null || r.GetComponentInParent<SP.Combat.WeaponPickup>() != null) continue;
                 var rbd = r.GetComponentInParent<Rigidbody>(); if (rbd != null && !rbd.isKinematic) continue;

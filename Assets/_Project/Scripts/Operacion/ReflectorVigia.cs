@@ -79,6 +79,32 @@ namespace SP.Operacion
             if (matHaz != null) Destroy(matHaz);
         }
 
+        // G1 (#66): si cae la pata, lo de arriba (plataforma, barandas, brazo, lampara y el operador) NO queda flotando: se suelta, cae y explota.
+        public static int CaidosPorLaPata { get; private set; }
+        bool cayoLaPata;
+        void OnEnable() { ObstacleMarker.Derrumbado += AlDerrumbarUnObstaculo; }
+        void OnDisable() { ObstacleMarker.Derrumbado -= AlDerrumbarUnObstaculo; }
+        void AlDerrumbarUnObstaculo(ObstacleMarker m)
+        {
+            if (cayoLaPata || m == null || m.transform.parent != transform || !m.name.StartsWith("Reflector_Pata", System.StringComparison.Ordinal)) return;
+            AlCaerLaPata();
+        }
+        void AlCaerLaPata()
+        {
+            cayoLaPata = true; CaidosPorLaPata++;
+            Resolver();
+            var op = OperadorVivo ? operador : null;
+            RomperYa();                                    // la lampara se apaga (y el HUD/IA saben que el reflector ya no alumbra)
+            if (haz != null) haz.SetActive(false);
+            var pivote = new GameObject("Reflector_Colgante").transform;
+            pivote.position = new Vector3(transform.position.x, 0f, transform.position.z);
+            var partes = new List<Transform>();
+            foreach (Transform h in transform) if (!h.name.StartsWith("Reflector_Pata", System.StringComparison.Ordinal)) partes.Add(h);
+            foreach (var p in partes) p.SetParent(pivote, true);
+            enabled = false;
+            CaidaConExplosion.Soltar(pivote, op, transform.position);
+        }
+
         void Resolver()
         {
             if (cabeza == null) return;

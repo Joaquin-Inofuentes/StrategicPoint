@@ -119,12 +119,7 @@ namespace SP.EditorTools
                 Esfera(deco, "Topiario", new Vector3(x, 1.5f, z), 1.2f, MHoja);
                 Esfera(deco, "Topiario_Copa", new Vector3(x, 2.3f, z), 0.7f, MHoja);
             }
-            foreach (float x in new[] { 309.3f, 334.7f })
-            {
-                Caja(deco, "Leon_Pedestal", x - 0.7f, x + 0.7f, 0.23f, 1.3f, 240.3f, 241.7f, MMarmol, false);
-                Caja(deco, "Leon_Cuerpo", x - 0.45f, x + 0.45f, 1.3f, 2.1f, 240.4f, 241.6f, MDorado, false);
-                Esfera(deco, "Leon_Cabeza", new Vector3(x, 2.4f, 240.5f), 0.7f, MDorado);
-            }
+            // G1 (#73): los dos leones dorados (pedestal + cuerpo + cabeza) quedaban LEVITANDO al romperse el pedestal: se quitan.
         }
     }
 }
