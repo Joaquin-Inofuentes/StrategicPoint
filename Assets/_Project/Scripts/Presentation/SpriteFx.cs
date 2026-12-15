@@ -127,7 +127,13 @@ namespace SP.Presentation
             transform.rotation = rot * Quaternion.Euler(0f, 0f, roll);
         }
 
+        static readonly int S_SprUpd = SP.Core.PerfSec.Id("SpriteFx.Update(todos)");
         void Update()
+        {
+            long tu = SP.Core.PerfSec.T();
+            try { UpdateInterno(); } finally { SP.Core.PerfSec.F(S_SprUpd, tu); }
+        }
+        void UpdateInterno()
         {
             edad += Time.deltaTime;
             float k = Mathf.Clamp01(edad / dur);

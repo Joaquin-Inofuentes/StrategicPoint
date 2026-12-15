@@ -17,12 +17,23 @@ namespace SP.Presentation
         static readonly List<ObstacleMarker> pendientes = new List<ObstacleMarker>();
         public const float AlcanceHorizontal = 7f;
 
-        public static bool EsDintel(Collider c) => c != null && c.name.IndexOf("Dintel", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        // c.name crea un string nuevo en cada llamada (y esto corre sobre decenas de colliders por derrumbe): el resultado se guarda por instancia.
+        static readonly Dictionary<Collider, bool> esDintelCache = new Dictionary<Collider, bool>(512);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ReiniciarCache() { esDintelCache.Clear(); }
+        public static bool EsDintel(Collider c)
+        {
+            if (c == null) return false;
+            if (esDintelCache.TryGetValue(c, out bool v)) return v;
+            v = c.name.IndexOf("Dintel", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if (esDintelCache.Count > 8192) esDintelCache.Clear();
+            esDintelCache[c] = v;
+            return v;
+        }
 
         public static void TrasDerrumbe(Bounds tapa)
         {
             if (!Application.isPlaying || tapa.size == Vector3.zero) return;
-            int n = Physics.OverlapBoxNonAlloc(tapa.center, tapa.extents + new Vector3(AlcanceHorizontal, 4f, AlcanceHorizontal), buf, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapBoxNonAlloc(tapa.center, tapa.extents + new Vector3(AlcanceHorizontal, 4f, AlcanceHorizontal), buf, Quaternion.identity, ~(1 << Fragmentador.LayerSinRayos), QueryTriggerInteraction.Ignore);   // sin los trozos en vuelo
             pendientes.Clear();
             for (int i = 0; i < n; i++)
             {

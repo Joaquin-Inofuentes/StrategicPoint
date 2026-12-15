@@ -227,9 +227,15 @@ namespace SP.Presentation
             gameObject.SetActive(false);
         }
 
+        static readonly int S_DebUpd = SP.Core.PerfSec.Id("Debris.Update(todos)");
         void Update()
         {
             if (!active) return;
+            long tu = SP.Core.PerfSec.T();
+            try { UpdateInterno(); } finally { SP.Core.PerfSec.F(S_DebUpd, tu); }
+        }
+        void UpdateInterno()
+        {
             float dt = Time.deltaTime;
             age += dt;
 

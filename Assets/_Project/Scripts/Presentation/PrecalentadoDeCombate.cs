@@ -25,8 +25,9 @@ namespace SP.Presentation
             DebrisPool.Prewarm();
             DecalPool.Prewarm();
             ImpactFx.Prewarm();
+            IndiceDeAdornos.Construir();   // pedido "picos de ms con cohetes": el indice de adornos se arma ahora, no en el primer derrumbe
             int sonidos = GenericSfx.Precargar();
-            Resumen = $"sprites={sprites} sonidos={sonidos} ms={reloj.ElapsedMilliseconds}";
+            Resumen = $"sprites={sprites} sonidos={sonidos} adornos={IndiceDeAdornos.Cantidad} ({IndiceDeAdornos.MsDeConstruccion:0} ms) ms={reloj.ElapsedMilliseconds}";
             SP.Core.GameLog.Line("Precalentado de combate: " + Resumen);
         }
     }

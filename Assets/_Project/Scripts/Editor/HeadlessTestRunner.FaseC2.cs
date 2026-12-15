@@ -176,6 +176,7 @@ namespace SP.EditorTools
             // G1 (#64-#78): regla corregida de la Operacion (casas, muros de objetivo y celdas indestructibles; torres y props destructibles).
             ChecksG1();
             ChecksH1();   // #79/#80: tope global de escombros, presupuestos por frame y vigilante de atascos
+            ChecksH2();   // picos de ms con rafagas de cohetes: indice de adornos, NonAlloc, asentado temprano, NavMesh en rafaga
         }
     }
 }

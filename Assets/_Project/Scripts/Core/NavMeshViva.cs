@@ -23,6 +23,10 @@ namespace SP.Core
         public const float EsperaTrasDerrumbe = 0.8f;
         // Y entre un rehorneado y el siguiente (un tiroteo contra coberturas puede tirar una cada pocos segundos).
         public const float IntervaloMinimo = 2f;
+        // Pedido "picos de ms con muchos cohetes": rehacer la malla cuesta 7-50 ms en el hilo principal. Si ya se rehizo hace poco (una rafaga de derrumbes sostenida),
+        // el siguiente espera mas: 2 s la primera vez, 5 s si el rehorneo anterior fue hace menos de 12 s. La malla vieja se queda unos segundos mas, nada mas.
+        public const float IntervaloEnRafaga = 5f, VentanaDeRafaga = 12f;
+        static float penultimoRehacer = -999f;
         // Capa de los fragmentos que salen de un muro roto (Fragmentador.LayerSinRayos): cuerpos sueltos, no paredes.
         const int CapaDeFragmentos = SP.Presentation.Fragmentador.LayerSinRayos;
 
@@ -49,7 +53,7 @@ namespace SP.Core
         static void ResetearAlCargar()
         {
             reloj = 0f;
-            ultimoRehacer = -999f;
+            ultimoRehacer = -999f; penultimoRehacer = -999f;
             rehacerEn = -1f;
             enCurso.Clear();
             preparadas.Clear();
@@ -83,8 +87,10 @@ namespace SP.Core
             }
 
             if (Pausado || rehacerEn < 0f || reloj < rehacerEn || enCurso.Count > 0) return;
-            if (reloj - ultimoRehacer < IntervaloMinimo) return;   // el pedido sigue pendiente: sale apenas pase el intervalo
+            float intervalo = reloj - penultimoRehacer < VentanaDeRafaga ? IntervaloEnRafaga : IntervaloMinimo;
+            if (reloj - ultimoRehacer < intervalo) return;   // el pedido sigue pendiente: sale apenas pase el intervalo
             rehacerEn = -1f;
+            penultimoRehacer = ultimoRehacer;
             ultimoRehacer = reloj;
             Rehacer();
         }

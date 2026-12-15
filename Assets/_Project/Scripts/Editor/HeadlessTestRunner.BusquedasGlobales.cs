@@ -68,6 +68,9 @@ namespace SP.EditorTools
             { "Presentation/LuminariasEnRts.cs", 1 },   // bug #43: al entrar a RTS, una sola pasada que apaga los renderers de luminarias; nunca por frame
             { "Operacion/AnilloDeSubida.cs", 1 },       // crear el cartel [E] SUBIR: una vez al armar el anillo
             { "Core/CapturasDeBuild.Ronda17.cs", 3 },   // arnes de capturas de la R17: a pedido, una vez por toma
+            // Pedido "picos de ms con cohetes" (15/12): el indice de adornos se arma UNA vez al cargar el nivel (PrecalentadoDeCombate) y el banco de rafagas es herramienta de medicion (-rafaga).
+            { "Presentation/IndiceDeAdornos.cs", 1 },   // Construir(): una vez al cargar el nivel; reemplaza el barrido de TODOS los renderers que se hacia por derrumbe
+            { "Core/BancoDeRafagas.cs", 4 },            // banco -rafaga: elige la zona y compara el indice, a pedido, nunca en una partida normal
         };
 
         static readonly Regex PatronBusquedaGlobal = new Regex(@"GameObject\.Find\(|FindObjectsByType|FindAnyObjectByType|FindFirstObjectByType|Resources\.FindObjectsOfTypeAll");

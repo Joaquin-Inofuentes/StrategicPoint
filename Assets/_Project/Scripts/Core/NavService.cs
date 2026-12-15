@@ -128,11 +128,14 @@ namespace SP.Core
             Invalidate();
         }
 
+        static readonly int S_NavBuild = PerfSec.Id("Nav.GrillaBuild");
         public static void EnsureBuilt()
         {
             if (!dirty) return;
             dirty = false;
+            long tn = PerfSec.T();
             Build();
+            PerfSec.F(S_NavBuild, tn);
         }
 
         // QUE CUENTA COMO PARED. Un soldado NO frena a otro (siempre se

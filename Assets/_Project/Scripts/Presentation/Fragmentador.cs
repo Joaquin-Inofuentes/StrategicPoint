@@ -20,7 +20,13 @@ namespace SP.Presentation
 
         // Bug #155: el trozo cae, rebota y se apila con colision; cuando se queda quieto pasa a ser puro decorado (sin colision) para que los
         // soldados (y el tanque) caminen por encima del escombro en vez de trabarse en cada piedra.
+        static readonly int S_Asentar = SP.Core.PerfSec.Id("Frag.Asentar(#)"), S_Liberar = SP.Core.PerfSec.Id("Frag.Liberar(#)");
         void Asentar()
+        {
+            long ta = SP.Core.PerfSec.T();
+            try { AsentarInterno(); } finally { SP.Core.PerfSec.F(S_Asentar, ta); }
+        }
+        void AsentarInterno()
         {
             Asentado = true;
             if (Cuerpo != null) { Cuerpo.linearVelocity = Vector3.zero; Cuerpo.angularVelocity = Vector3.zero; Cuerpo.isKinematic = true; }
@@ -28,11 +34,17 @@ namespace SP.Presentation
             if (c != null) c.enabled = false;
         }
 
+        static readonly int S_FragUpd = SP.Core.PerfSec.Id("Frag.Update(todos)");
         void Update()
         {
             if (!EnUso) return;
+            long tu = SP.Core.PerfSec.T();
+            try { UpdateInterno(); } finally { SP.Core.PerfSec.F(S_FragUpd, tu); }
+        }
+        void UpdateInterno()
+        {
             Edad += Time.deltaTime;
-            if (!Asentado && Edad > 1.2f && Cuerpo != null && (Cuerpo.linearVelocity.sqrMagnitude < 0.8f || Edad > 3f)) Asentar();
+            if (!Asentado && Edad > Fragmentador.SegundosParaAsentar && Cuerpo != null && (Cuerpo.linearVelocity.sqrMagnitude < 1.5f || Edad > Fragmentador.SegundosMaximosActivo)) Asentar();
             if (transform.position.y < -30f) { Liberar(); return; }
             float resto = Vida - Edad;
             if (resto <= Fragmentador.SegundosDeHundido)
@@ -48,12 +60,17 @@ namespace SP.Presentation
         {
             if (!EnUso) return;
             Edad += dt;
-            if (!Asentado && Edad > 1.2f && Cuerpo != null && (Cuerpo.linearVelocity.sqrMagnitude < 0.8f || Edad > 3f)) Asentar();
+            if (!Asentado && Edad > Fragmentador.SegundosParaAsentar && Cuerpo != null && (Cuerpo.linearVelocity.sqrMagnitude < 1.5f || Edad > Fragmentador.SegundosMaximosActivo)) Asentar();
             float resto = Vida - Edad;
             if (resto <= 0f) Liberar();
         }
 
         public void Liberar()
+        {
+            long tl = SP.Core.PerfSec.T();
+            try { LiberarInterno(); } finally { SP.Core.PerfSec.F(S_Liberar, tl); }
+        }
+        void LiberarInterno()
         {
             EnUso = false;
             Asentado = false;
@@ -81,6 +98,9 @@ namespace SP.Presentation
         public static float UmbralDeSueno = 0.25f;           // antes: 0,005 (valor por defecto)
         public static bool TrozosConSombra = false;          // antes: true
         public const float SegundosDeHundido = 0.6f;
+        // Pedido "picos con muchos cohetes": cada trozo cuesta fisica solo mientras esta vivo y activo. Se asienta (pasa a decorado sin colision) antes:
+        // a los 0,9 s si ya va lento, y a los 2,2 s pase lo que pase (antes 1,2 s / 3 s).
+        public const float SegundosParaAsentar = 0.9f, SegundosMaximosActivo = 2.2f;
         public const int LayerSinRayos = 2;   // "Ignore Raycast": los rayos por defecto (apuntar, camara, vision) no los ven
 
         static readonly List<Fragmento> pool = new List<Fragmento>();
@@ -225,9 +245,9 @@ namespace SP.Presentation
                 rot = o.rotation;
                 return true;
             }
-            var rends = o.GetComponentsInChildren<Renderer>(true);
+            o.GetComponentsInChildren(true, bufferRend);
             Bounds b = default; bool hay = false;
-            foreach (var r in rends) { if (!hay) { b = r.bounds; hay = true; } else b.Encapsulate(r.bounds); }
+            foreach (var r in bufferRend) { if (!hay) { b = r.bounds; hay = true; } else b.Encapsulate(r.bounds); }
             centro = b.center; tam = b.size; rot = Quaternion.identity;
             return hay;
         }
@@ -239,7 +259,8 @@ namespace SP.Presentation
         static void JuntarUv(Transform o)
         {
             puntosUv.Clear();
-            foreach (var mf in o.GetComponentsInChildren<MeshFilter>(true))
+            o.GetComponentsInChildren(true, bufferMf);
+            foreach (var mf in bufferMf)
             {
                 if (mf.transform == o || EsAdjunto(mf.transform, o)) continue;
                 var m = mf.sharedMesh;
@@ -266,18 +287,20 @@ namespace SP.Presentation
         }
 
         // Bug #314: LEDs, tapa y cables del rack viven en un hijo "Adjuntos" (para que caigan con el); no deben dar el material de los trozos.
-        static bool EsAdjunto(Transform r, Transform raiz)
-        {
-            for (var t = r; t != null && t != raiz; t = t.parent) if (t.name == "Adjuntos") return true;
-            return false;
-        }
+        // Antes caminaba hacia arriba comparando t.name (un string nuevo por nodo y por renderer). "Adjuntos" siempre es hijo DIRECTO del objeto que cae
+        // (se ubica una vez por rotura, entre los hijos directos) y alcanza con preguntar si el renderer cuelga de ese hijo.
+        static Transform adjuntosActual;
+        static bool EsAdjunto(Transform r, Transform raiz) => adjuntosActual != null && r != raiz && r.IsChildOf(adjuntosActual);
+        static readonly List<MeshFilter> bufferMf = new List<MeshFilter>(16);
+        static readonly List<MeshRenderer> bufferMr = new List<MeshRenderer>(16);
+        static readonly List<Renderer> bufferRend = new List<Renderer>(16);
 
         // Material que se ve en el objeto: el del arte hijo (con textura) o, si no lo hay, el del propio cubo con su tinte.
         static Material MaterialDe(Transform o, out Color tinte, out bool usarTinte)
         {
             tinte = Color.white; usarTinte = false;
-            var rends = o.GetComponentsInChildren<MeshRenderer>(true);
-            foreach (var r in rends)
+            o.GetComponentsInChildren(true, bufferMr);
+            foreach (var r in bufferMr)
                 if (r.enabled && r.sharedMaterial != null && r.transform != o && !EsAdjunto(r.transform, o)) return r.sharedMaterial;
             var propio = o.GetComponent<MeshRenderer>();
             if (propio != null && propio.sharedMaterial != null)
@@ -302,7 +325,13 @@ namespace SP.Presentation
         }
 
         // Se llama una vez por frame (WorldSimulationDriver.Step): lanza lo que quedo pendiente de roturas anteriores.
+        static readonly int S_FragLanzar = SP.Core.PerfSec.Id("Frag.LanzarPiezas"), S_FragRomper = SP.Core.PerfSec.Id("Frag.Romper(corte+UV)"), S_FragPolvo = SP.Core.PerfSec.Id("Frag.Polvo"), S_FragBombear = SP.Core.PerfSec.Id("Frag.Bombear");
         public static void Bombear()
+        {
+            long tb = SP.Core.PerfSec.T();
+            try { BombearInterno(); } finally { SP.Core.PerfSec.F(S_FragBombear, tb); }
+        }
+        static void BombearInterno()
         {
             while (pendientes.Count > 0)
             {
@@ -313,6 +342,11 @@ namespace SP.Presentation
         }
 
         static void LanzarDelLote(Lote L)
+        {
+            long tl = SP.Core.PerfSec.T();
+            try { LanzarDelLoteInterno(L); } finally { SP.Core.PerfSec.F(S_FragLanzar, tl); }
+        }
+        static void LanzarDelLoteInterno(Lote L)
         {
             var mallasFrag = Mallas();
             var cajas = L.Cajas; var centro = L.Centro; var rot = L.Rot; var tam = L.Tam; var origen = L.Origen; var fuerza = L.Fuerza;
@@ -370,6 +404,9 @@ namespace SP.Presentation
         public static int Romper(Transform objeto, Vector3 origen, float fuerza, int piezas = 0)
         {
             if (!Application.isPlaying || objeto == null) return 0;
+            long tr = SP.Core.PerfSec.T();
+            adjuntosActual = null;
+            for (int ic = 0; ic < objeto.childCount; ic++) { var hijo = objeto.GetChild(ic); if (hijo.name == "Adjuntos") { adjuntosActual = hijo; break; } }   // solo los hijos directos (pocos), una vez por rotura
             if (!CajaDe(objeto, out var centro, out var tam, out var rot)) return 0;
             var material = MaterialDe(objeto, out var tinte, out bool usarTinte);
             JuntarUv(objeto);
@@ -408,7 +445,9 @@ namespace SP.Presentation
                 Uvs = (!usarTinte && puntosUv.Count > 0) ? puntosUv.ToArray() : null,
             };
             int n = cajas.Count;
+            SP.Core.PerfSec.F(S_FragRomper, tr);
             LanzarDelLote(lote);
+            long tpo = SP.Core.PerfSec.T();
             if (lote.Siguiente < cajas.Count)
             {
                 pendientes.Enqueue(lote);   // el resto sale en los proximos frames (Bombear)
@@ -422,6 +461,7 @@ namespace SP.Presentation
             var polvo = new Color(0.62f, 0.58f, 0.52f, 0.7f);
             SpriteFx.Lanzar("smoke_04", centro, polvo, pol * 0.5f, pol * 1.7f, 1.4f, Random.Range(-25f, 25f), Vector3.up * 0.6f, 0.5f, 1);
             SpriteFx.Lanzar("smoke_02", centro + Vector3.down * tam.y * 0.4f, polvo, pol * 0.4f, pol * 1.4f, 1.1f, Random.Range(-25f, 25f), Vector3.up * 0.3f, 0.5f, 1);
+            SP.Core.PerfSec.F(S_FragPolvo, tpo);
             return n;
         }
     }

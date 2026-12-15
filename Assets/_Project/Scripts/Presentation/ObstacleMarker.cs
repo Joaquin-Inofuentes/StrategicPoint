@@ -222,6 +222,7 @@ namespace SP.Presentation
         void Collapse()
         {
             IsCollapsed = true;
+            long tC0 = SP.Core.PerfSec.T(), tC = tC0;
             Derrumbado?.Invoke(this);
             // Pedido explicito: "sonido al destruir objetos ya sea con
             // lanzacohetes o tanque" -- Demoler() (lo llama Atropello al
@@ -229,6 +230,7 @@ namespace SP.Presentation
             // este mismo camino, asi que un solo sonido cubre los dos
             // origenes sin duplicar codigo.
             SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, transform.position, 0.55f);
+            SP.Core.PerfSec.F(S_CoAudio, tC); tC = SP.Core.PerfSec.T();
             // Se parte en trozos reales con fisica (Fragmentador); si no se pudo (fuera de Play), quedan los cubitos de antes.
             var origen = ultimoGolpe ?? (transform.position + Vector3.up * baseScale.y * 0.5f);
             // El Fragmentador apaga el collider: los limites del volumen se toman ANTES (con el collider apagado "bounds" queda vacio).
@@ -240,11 +242,15 @@ namespace SP.Presentation
             var matorral = GetComponent<SP.Presentation.MatorralDeTerreno>();   // Bug #046: los arbustos del Terrain (detalles) tambien caen
             if (matorral != null) matorral.AlCaer(origen, fuerzaDeRotura);
             if ((arbol != null || matorral != null) && SP.Combat.Projectile.DanoDeExplosionEnCurso) ContagiarAVegetacionVecina(origen);   // #62: los arboles y arbustos de al lado explotan tambien
+            SP.Core.PerfSec.F(S_CoArbol, tC); tC = SP.Core.PerfSec.T();
             if (SP.Presentation.Fragmentador.Romper(transform, origen, fuerzaDeRotura) == 0) SpawnDebris(arbol != null ? 6 : 14, 7f);
             else SpawnDebris(5, 6f);
+            SP.Core.PerfSec.F(S_CoRomper, tC); tC = SP.Core.PerfSec.T();
             OcultarAdornosHuerfanos(limitesAntes);
+            SP.Core.PerfSec.F(S_CoHuerfanos, tC); tC = SP.Core.PerfSec.T();
             gameObject.SetActive(false);
             SP.Presentation.CascadaDeApoyos.TrasDerrumbe(limitesAntes);   // G1 #77: los dinteles que se quedaron sin tabique caen tambien
+            SP.Core.PerfSec.F(S_CoCascada, tC); tC = SP.Core.PerfSec.T();
             // El obstaculo que se cayo abrio un paso que la grilla de
             // navegacion todavia cree cerrado: sin esto los soldados
             // seguirian rodeando un escombro que ya no existe.
@@ -258,7 +264,9 @@ namespace SP.Presentation
             // ya no cubren de nada: sin reregistrar, la IA seguiria yendo a
             // esconderse detras de un escombro.
             SP.Core.Coberturas.AlDerrumbarse(transform);   // sacar sus puntos, no re-escanear toda la escena (20-45 ms por derrumbe)
+            SP.Core.PerfSec.F(S_CoNav, tC); SP.Core.PerfSec.F(S_CoTotal, tC0);
         }
+        static readonly int S_CoAudio = SP.Core.PerfSec.Id("Collapse.Audio"), S_CoArbol = SP.Core.PerfSec.Id("Collapse.Arbol"), S_CoRomper = SP.Core.PerfSec.Id("Collapse.Romper+Debris"), S_CoHuerfanos = SP.Core.PerfSec.Id("Collapse.AdornosHuerfanos"), S_CoCascada = SP.Core.PerfSec.Id("Collapse.CascadaApoyos"), S_CoNav = SP.Core.PerfSec.Id("Collapse.Nav+Coberturas"), S_CoTotal = SP.Core.PerfSec.Id("Collapse.TOTAL");
 
         // #62: "deberian explotar tambien los arboles de al lado". Una explosion que tira un arbol o un arbusto del terreno arrastra a los de su
         // alrededor (hasta RadioDeContagio); el contagio es de UN solo nivel (no encadena de arbol en arbol por todo el bosque).
@@ -291,15 +299,26 @@ namespace SP.Presentation
         // muro, el arte de unos sacos). Lo que tiene collider propio o esta encima solo se va si se QUEDA SIN NADA DEBAJO (si otro
         // muro lo sostiene, sigue en pie).
         // Solo corre en juego, una vez por derrumbe.
-        void OcultarAdornosHuerfanos(Bounds tapa)
+        void OcultarAdornosHuerfanos(Bounds tapa) => OcultarAdornosHuerfanos(tapa, true, false, null);
+
+        // Pedido "picos de ms con muchos cohetes": antes cada derrumbe recorria TODOS los renderers de la escena (FindObjectsByType + bounds de cada uno:
+        // 20-55 ms por derrumbe en la build, y una rafaga derriba decenas). Ahora los candidatos salen de un indice espacial (IndiceDeAdornos) construido
+        // al cargar el nivel. 'legacy' = el recorrido de antes (solo para el check que prueba que ambos eligen LO MISMO); 'aplicar' = false no toca nada.
+        static readonly List<Renderer> bufferRenderers = new List<Renderer>(256);
+        public int AdornosQueOcultaria(Bounds tapa, bool legacy, List<Renderer> salida) { OcultarAdornosHuerfanos(tapa, false, legacy, salida); return salida != null ? salida.Count : 0; }
+        void OcultarAdornosHuerfanos(Bounds tapa, bool aplicar, bool legacy, List<Renderer> salida)
         {
             if (!Application.isPlaying || tapa.size == Vector3.zero) return;
             var b = tapa; b.Expand(0.35f);
             float maxLado = Mathf.Max(b.size.x, b.size.y, b.size.z) * 1.3f;
             List<ObstacleMarker> apoyados = null;
-            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            bufferRenderers.Clear();
+            if (legacy) bufferRenderers.AddRange(Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude));
+            else IndiceDeAdornos.Candidatos(b, bufferRenderers);
+            for (int ri = 0; ri < bufferRenderers.Count; ri++)
             {
-                if (r == null || !r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r is SpriteRenderer) continue;
+                var r = bufferRenderers[ri];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r is SpriteRenderer) continue;
                 if (r.transform.IsChildOf(transform)) continue;
                 var rb = r.bounds;
                 if (rb.max.y <= 0.15f) continue;                                          // decals de piso
@@ -324,19 +343,23 @@ namespace SP.Presentation
                 var rbd = r.GetComponentInParent<Rigidbody>(); if (rbd != null && !rbd.isKinematic) continue;
                 bool solido = r.GetComponentInParent<Collider>() != null;
                 if ((solido || encima) && !QuedaSinApoyo(r, rb)) continue;
-                r.gameObject.SetActive(false);
+                if (salida != null) salida.Add(r);
+                if (aplicar) r.gameObject.SetActive(false);
             }
-            if (apoyados != null) foreach (var o in apoyados) if (o != null && !o.IsCollapsed) o.Demoler(tapa.center, 4f);
+            if (aplicar && apoyados != null) foreach (var o in apoyados) if (o != null && !o.IsCollapsed) o.Demoler(tapa.center, 4f);
         }
 
+        static readonly Collider[] bufferApoyo = new Collider[96];
         // true si, sin este obstaculo ni su propio collider, no hay nada solido debajo de la pieza (y no esta en el piso).
         bool QuedaSinApoyo(Renderer r, Bounds rb)
         {
             if (rb.min.y < 0.35f) return false;
             var centro = new Vector3(rb.center.x, rb.min.y - 0.12f, rb.center.z);
             var mitad = new Vector3(Mathf.Max(rb.extents.x * 0.9f, 0.05f), 0.2f, Mathf.Max(rb.extents.z * 0.9f, 0.05f));
-            foreach (var c in Physics.OverlapBox(centro, mitad, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            int nc = Physics.OverlapBoxNonAlloc(centro, mitad, bufferApoyo, Quaternion.identity, ~(1 << SP.Presentation.Fragmentador.LayerSinRayos), QueryTriggerInteraction.Ignore);   // sin los trozos en vuelo (capa de fragmentos)
+            for (int ci = 0; ci < nc; ci++)
             {
+                var c = bufferApoyo[ci];
                 if (c == null || !c.enabled) continue;
                 var cuerpo = c.attachedRigidbody; if (cuerpo != null && !cuerpo.isKinematic) continue;   // escombros en vuelo no sostienen nada
                 if (c.GetComponentInParent<SP.Presentation.Fragmento>() != null) continue;

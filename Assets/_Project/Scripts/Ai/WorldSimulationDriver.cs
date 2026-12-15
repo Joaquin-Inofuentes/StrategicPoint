@@ -33,7 +33,8 @@ namespace SP.Ai
             if (Instance == this) Instance = null;
         }
 
-        void Update() => Step(Time.deltaTime);
+        static readonly int S_World = SP.Core.PerfSec.Id("World.Step(IA+armas+nav)");
+        void Update() { long tw = SP.Core.PerfSec.T(); Step(Time.deltaTime); SP.Core.PerfSec.F(S_World, tw); }
 
         // Extraido a estatico para que HeadlessTestRunner.SimStep (la
         // simulacion manual que corre la suite en Edit mode) llame EXACTAMENTE
@@ -60,6 +61,7 @@ namespace SP.Ai
         public static double LastVehicleMs { get; private set; }
         static readonly System.Diagnostics.Stopwatch profileWatch = new System.Diagnostics.Stopwatch();
 
+        static readonly int S_NavTick = SP.Core.PerfSec.Id("Nav.Tick(rehornear)");
         public static void Step(float dt)
         {
             SP.Combat.TeamCombatState.Tick(dt);
@@ -148,7 +150,9 @@ namespace SP.Ai
             // estallan solos. Mismo camino de simulacion por el mismo motivo.
             SP.Presentation.ObstacleMarker.Tick(dt);
             // El NavMesh se rehace en segundo plano tras un derrumbe (ver NavMeshViva).
+            long tnv = SP.Core.PerfSec.T();
             SP.Core.NavMeshViva.Tick(dt);
+            SP.Core.PerfSec.F(S_NavTick, tnv);
             // G4: cruce entre musica de estrategia y de lucha segun si hay
             // combate cerca de la camara. Mismo camino de simulacion.
             SP.Presentation.MusicDirector.Tick(dt);

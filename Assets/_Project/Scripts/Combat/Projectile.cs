@@ -294,7 +294,8 @@ namespace SP.Combat
             transform.localScale = Vector3.one * RestScale;
         }
 
-        void Update() => Tick(Time.deltaTime);
+        static readonly int S_ProjTick = SP.Core.PerfSec.Id("Proj.Tick");
+        void Update() { long tp = SP.Core.PerfSec.T(); Tick(Time.deltaTime); SP.Core.PerfSec.F(S_ProjTick, tp); }
 
         public void Tick(float dt)
         {
@@ -886,7 +887,8 @@ namespace SP.Combat
 
         static void DanarObstaculos(Vector3 point, float radius, int damage, int ownerId = -1)
         {
-            int n = Physics.OverlapSphereNonAlloc(point, radius, bufferExplosion, ~0, QueryTriggerInteraction.Ignore);
+            // Sin los trozos en vuelo (capa de fragmentos): son hasta 256 colliders que no son obstaculos y llenaban el buffer.
+            int n = Physics.OverlapSphereNonAlloc(point, radius, bufferExplosion, ~(1 << SP.Presentation.Fragmentador.LayerSinRayos), QueryTriggerInteraction.Ignore);
             marcasGolpeadas.Clear();
             DanoDeExplosionEnCurso = true;
             try
@@ -945,9 +947,11 @@ namespace SP.Combat
 
         public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false)
         {
+            long pTot = SP.Core.PerfSec.T(), pT = pTot;
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Obstaculos");
             DanarObstaculos(point, radius, damage, ownerId);
             UnityEngine.Profiling.Profiler.EndSample();
+            SP.Core.PerfSec.F(S_ExpObst, pT); pT = SP.Core.PerfSec.T();
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Actores");
             // for por indice y no foreach: TakeDamage publica EntityDiedEvent y cualquier suscriptor que cree o de de baja un soldado modifica
             // la lista mientras se la recorre (InvalidOperationException). El contador se relee cada vuelta.
@@ -1007,6 +1011,7 @@ namespace SP.Combat
             // reparte a TODOS los vehiculos en radio, asi que aca el orden
             // no importa y la semantica queda identica.
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Actores
+            SP.Core.PerfSec.F(S_ExpAct, pT); pT = SP.Core.PerfSec.T();
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Vehiculos");
             var explosionVehicles = SP.Core.WorldSystemsRegistry.Vehicles;
             for (int i = 0; i < explosionVehicles.Count; i++)
@@ -1030,6 +1035,7 @@ namespace SP.Combat
             }
 
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Vehiculos
+            SP.Core.PerfSec.F(S_ExpVeh, pT);
             // 2026-12-15 (bug #80 "se traba con muchas explosiones"): el DANO ya se aplico arriba y siempre es inmediato; lo VISUAL y SONORO
             // (sprites, crater, polvo, escombros, audio, sacudida de camara) tiene presupuesto por frame. Si caen mas de MaxExplosionesVisualesPorFrame
             // en el mismo frame, el resto se muestra en los frames siguientes (cola); si la cola se llena, las mas viejas se descartan.
@@ -1043,7 +1049,10 @@ namespace SP.Combat
                 ExplosionesDiferidas++;
             }
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Fx
+            SP.Core.PerfSec.F(S_ExpTotal, pTot);
         }
+        static readonly int S_ExpObst = SP.Core.PerfSec.Id("Expl.Obstaculos"), S_ExpAct = SP.Core.PerfSec.Id("Expl.Actores"), S_ExpVeh = SP.Core.PerfSec.Id("Expl.Vehiculos"), S_ExpTotal = SP.Core.PerfSec.Id("Expl.TOTAL");
+        static readonly int S_FxAudio = SP.Core.PerfSec.Id("Expl.Fx.Audio"), S_FxSprites = SP.Core.PerfSec.Id("Expl.Fx.Sprites"), S_FxBando = SP.Core.PerfSec.Id("Expl.Fx.Bando"), S_FxCamara = SP.Core.PerfSec.Id("Expl.Fx.Camara");
 
         // Presupuesto de efectos de explosion (ver ExplodeAt). 3 por frame a 60 fps = 180/s: lo normal no se toca nunca; solo recorta rafagas.
         public static int MaxExplosionesVisualesPorFrame = 3;
@@ -1072,6 +1081,7 @@ namespace SP.Combat
 
         static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam)
         {
+            long tfx = SP.Core.PerfSec.T();
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, point));
             // Mas fuerte y mas prioritario que el impacto puntual: es una
             // granada, no una bala. Sigue siendo la cola de tierra y no un
@@ -1082,8 +1092,11 @@ namespace SP.Combat
             SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, point, 1f, 1f);
             // Obus de tanque (radio grande): golpe seco y trueno extra, para que se sienta el peso del cañon.
             if (radius >= 4.5f) SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactoPesado, point, 1f, 1f);
+            SP.Core.PerfSec.F(S_FxAudio, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.SpawnExplosion(point, radius);
+            SP.Core.PerfSec.F(S_FxSprites, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.MarcarBando(point, radius, spareTeam);   // bug #162: celeste = mia, roja = del enemigo
+            SP.Core.PerfSec.F(S_FxBando, tfx); tfx = SP.Core.PerfSec.T();
 
             // Una explosion cerca se veia pero no se SENTIA: la camara
             // quedaba perfectamente quieta al lado de una granada. La
@@ -1112,6 +1125,7 @@ namespace SP.Combat
                     }
                 }
             }
+            SP.Core.PerfSec.F(S_FxCamara, tfx);
         }
 
         // Muestrea el segmento recorrido con paso <= hitRadius: asi no
