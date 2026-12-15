@@ -149,8 +149,13 @@ namespace SP.Core
         public static int AjustarTodo()
         {
             int n = AplicarVida();
-            foreach (var v in Object.FindObjectsByType<SP.Vehicles.Vehicle>(FindObjectsInactive.Exclude))
-                if (v != null && v.Health != null && v.Health.IsAlive && EscalarVida(v.Health, FactorDeVidaDe(v))) n++;
+            // 2026-12-15 (bug #80): antes FindObjectsByType<Vehicle> (barrido de TODA la escena) cada 0,5 s: hasta ~100 ms por pasada con miles de objetos.
+            var vehiculos = SP.Core.WorldSystemsRegistry.Vehicles;
+            for (int i = 0; i < vehiculos.Count; i++)
+            {
+                var v = vehiculos[i];
+                if (v != null && v.gameObject.activeInHierarchy && v.Health != null && v.Health.IsAlive && EscalarVida(v.Health, FactorDeVidaDe(v))) n++;
+            }
             return n;
         }
 

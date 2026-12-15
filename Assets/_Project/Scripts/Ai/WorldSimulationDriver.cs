@@ -63,6 +63,9 @@ namespace SP.Ai
         public static void Step(float dt)
         {
             SP.Combat.TeamCombatState.Tick(dt);
+            // 2026-12-15 (bug #80): lo que las roturas y explosiones del frame anterior no alcanzaron a lanzar (presupuesto por frame).
+            SP.Presentation.Fragmentador.Bombear();
+            SP.Combat.Projectile.BombearEfectosDeExplosion();
 
             // Reparte a los soldados vivos en celdas ANTES de que nadie
             // pregunte "hay un enemigo cerca" este tick -- una sola vez

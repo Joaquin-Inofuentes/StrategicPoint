@@ -94,7 +94,7 @@ namespace SP.Core
         // -- que es el bug que este barrido vino a tapar. Con el
         // intervalo, el peor caso es que tarde medio segundo en verlo, y
         // el costo cae de 60 barridos por segundo a 2.
-        const float IntervaloDeBarrido = 0.5f;
+        const float IntervaloDeBarrido = 1.5f;   // 2026-12-15 (bug #80): 0,5 -> 1,5 s; el barrido incluye inactivos y escanea toda la escena (Invalidate() lo fuerza al instanciar soldados)
 
         public static void EnsureAllRegistered()
         {

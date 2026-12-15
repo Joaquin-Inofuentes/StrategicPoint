@@ -8,7 +8,7 @@ namespace SP.Core
     // los soldados y vehiculos y escala a los que todavia no lo estan (Dificultad.EscalarVida es idempotente).
     public class DificultadVigilante : MonoBehaviour
     {
-        public const float Segundos = 0.5f;
+        public const float Segundos = 1.0f;   // 2026-12-15: 0,5 -> 1 s (la pasada ya no barre la escena, pero igual no hace falta mas)
         float proximo;
         public static int Pasadas { get; private set; }
         public static int Ajustados { get; private set; }

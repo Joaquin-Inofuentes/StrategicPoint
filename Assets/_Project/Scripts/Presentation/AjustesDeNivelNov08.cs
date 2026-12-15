@@ -44,7 +44,7 @@ namespace SP.Presentation
         // (2) la pasada se reparte en lotes de LoteDeTransforms por frame, (3) solo se lanza cuando cambia la fase de la mision (se encienden grupos
         // nuevos) o cada SegundosDeRespaldo, y (4) las comparaciones de nombre son ordinales.
         public const int LoteDeTransforms = 1500;
-        public const float SegundosDeRespaldo = 10f;
+        public const float SegundosDeRespaldo = 30f;   // 2026-12-15: 10 -> 30 s (cada pasada recorre ~30.000 Transform: era un tiron de 130-200 ms cada 10 s)
         public static int PasadasPorLotes { get; private set; }
         public static int TransformsProcesados { get; private set; }
         static readonly HashSet<int> hechos = new HashSet<int>();

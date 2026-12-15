@@ -43,6 +43,16 @@ namespace SP.Presentation
             }
         }
 
+        // Solo para el banco determinista (PerfExplosiones.Banco): Update de un frame con un dt dado, sin depender del bucle del Editor.
+        public void EmularFrame(float dt)
+        {
+            if (!EnUso) return;
+            Edad += dt;
+            if (!Asentado && Edad > 1.2f && Cuerpo != null && (Cuerpo.linearVelocity.sqrMagnitude < 0.8f || Edad > 3f)) Asentar();
+            float resto = Vida - Edad;
+            if (resto <= 0f) Liberar();
+        }
+
         public void Liberar()
         {
             EnUso = false;
@@ -62,11 +72,24 @@ namespace SP.Presentation
         // presupuesto de cuerpos rigidos queda acotado (Cupo; el mas viejo se recicla) y nunca aparece un bloque enorme.
         public const float MaxLadoDePieza = 0.4f;
         public const int MaxPiezasPorRotura = 64;
-        public const int Cupo = 320;
+        public static int Cupo = 256;   // modificable solo por el banco de pruebas (PerfExplosiones): 320 era el valor anterior
+        // 2026-12-15 (bug #80 "se traba mucho con muchas explosiones"): tope GLOBAL de piezas que se ponen en juego por frame. Una rotura grande
+        // activaba hasta 64 colliders + cuerpos rigidos de golpe (el broadphase de PhysX tardaba ~90 ms) y varias roturas en el mismo frame sumaban
+        // cientos. Lo que no entra en el frame se lanza en los siguientes (2-4 frames = ~50 ms): no se nota, y el frame no se traba.
+        public static int MaxPiezasPorFrame = 256;   // = Cupo: nunca se arman mas piezas por frame de las que el pool puede sostener (medido: 64 por frame dejaba un pico de fisica de ~100 ms en el primer paso)
+        public static int IteracionesDeSolver = 3;          // antes: 6 (valor por defecto de Unity)
+        public static float UmbralDeSueno = 0.25f;           // antes: 0,005 (valor por defecto)
+        public static bool TrozosConSombra = false;          // antes: true
         public const float SegundosDeHundido = 0.6f;
         public const int LayerSinRayos = 2;   // "Ignore Raycast": los rayos por defecto (apuntar, camara, vision) no los ven
 
         static readonly List<Fragmento> pool = new List<Fragmento>();
+        static readonly Queue<Lote> pendientes = new Queue<Lote>();
+        static readonly Dictionary<Mesh, Vector2[]> uvPorMalla = new Dictionary<Mesh, Vector2[]>();
+        static int cursor, frameDelPresupuesto = -1, lanzadasEnElFrame;
+        public static int PendientesDeLanzar { get { int n = 0; foreach (var l in pendientes) n += l.Cajas.Count - l.Siguiente; return n; } }
+        public static int MaxLanzadasEnUnFrame { get; private set; }
+        public static int PiezasDescartadasPorCupo { get; private set; }
         static Transform root;
         static Mesh[] mallas;
         public static int Lanzados { get; private set; }
@@ -74,12 +97,12 @@ namespace SP.Presentation
         public static IReadOnlyList<Fragmento> Piezas => pool;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { pool.Clear(); root = null; Lanzados = 0; }
+        static void Reiniciar() { pool.Clear(); pendientes.Clear(); uvPorMalla.Clear(); cursor = 0; frameDelPresupuesto = -1; lanzadasEnElFrame = 0; MaxLanzadasEnUnFrame = 0; PiezasDescartadasPorCupo = 0; root = null; Lanzados = 0; }
 
         public static void LimpiarTodo()
         {
             foreach (var f in pool) if (f != null) { if (Application.isPlaying) Object.Destroy(f.gameObject); else Object.DestroyImmediate(f.gameObject); }
-            pool.Clear();
+            pool.Clear(); pendientes.Clear(); cursor = 0;
             if (root != null) { if (Application.isPlaying) Object.Destroy(root.gameObject); else Object.DestroyImmediate(root.gameObject); root = null; }
         }
 
@@ -151,12 +174,19 @@ namespace SP.Presentation
                 pool.Clear();
                 root = new GameObject("FragmentosPool") { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild }.transform;
             }
-            pool.RemoveAll(x => x == null);
-            for (int i = 0; i < pool.Count; i++) if (!pool[i].EnUso) return pool[i];
-            if (pool.Count >= Cupo)
+            int total = pool.Count;
+            // Busqueda circular desde el ultimo libre usado (antes: RemoveAll con closure + barrido desde 0 por CADA pieza = basura y O(n^2) por rotura).
+            for (int k = 0; k < total; k++)
+            {
+                int i = (cursor + k) % total;
+                var f = pool[i];
+                if (f == null) { pool.RemoveAt(i); cursor = 0; return Tomar(); }   // raro: objeto destruido por una recarga de escena
+                if (!f.EnUso) { cursor = (i + 1) % Mathf.Max(1, total); return f; }
+            }
+            if (total >= Cupo)
             {
                 Fragmento viejo = pool[0];
-                for (int i = 1; i < pool.Count; i++) if (pool[i].Edad > viejo.Edad) viejo = pool[i];
+                for (int i = 1; i < total; i++) if (pool[i].Edad > viejo.Edad) viejo = pool[i];
                 return viejo;
             }
             return Crear();
@@ -168,11 +198,15 @@ namespace SP.Presentation
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // Trozos de <= 0,4 m: su sombra no se distingue y 256 casters pesaban en el mapa de sombras (Setup Additional/MainLightShadow).
+            mr.shadowCastingMode = TrozosConSombra ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
             go.AddComponent<BoxCollider>();
             var rb = go.AddComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            rb.solverIterations = IteracionesDeSolver; rb.solverVelocityIterations = 1;   // trozos chicos: con menos iteraciones apilan igual y el solver cuesta la mitad
+            rb.sleepThreshold = UmbralDeSueno;
             var f = go.AddComponent<Fragmento>();
             f.Cuerpo = rb;
             pool.Add(f);
@@ -210,13 +244,24 @@ namespace SP.Presentation
                 if (mf.transform == o || EsAdjunto(mf.transform, o)) continue;
                 var m = mf.sharedMesh;
                 if (m == null || !m.isReadable) continue;
-                var uvs = m.uv; var tri = m.triangles;
-                if (uvs == null || uvs.Length == 0 || tri.Length < 3) continue;
-                for (int k = 0; k < 40; k++)
+                // m.uv y m.triangles COPIAN el arreglo entero en cada llamada: por rotura eran decenas de KB de basura por modulo.
+                // Los 40 puntos de muestra se calculan una sola vez por malla y se reutilizan.
+                if (!uvPorMalla.TryGetValue(m, out var muestras))
                 {
-                    int t = Random.Range(0, tri.Length / 3) * 3;
-                    puntosUv.Add((uvs[tri[t]] + uvs[tri[t + 1]] + uvs[tri[t + 2]]) / 3f);
+                    var uvs = m.uv; var tri = m.triangles;
+                    if (uvs == null || uvs.Length == 0 || tri.Length < 3) muestras = System.Array.Empty<Vector2>();
+                    else
+                    {
+                        muestras = new Vector2[40];
+                        for (int k = 0; k < 40; k++)
+                        {
+                            int t = Random.Range(0, tri.Length / 3) * 3;
+                            muestras[k] = (uvs[tri[t]] + uvs[tri[t + 1]] + uvs[tri[t + 2]]) / 3f;
+                        }
+                    }
+                    uvPorMalla[m] = muestras;
                 }
+                for (int k = 0; k < muestras.Length; k++) puntosUv.Add(muestras[k]);
             }
         }
 
@@ -243,13 +288,90 @@ namespace SP.Presentation
             return SafeMaterial.CreateShared();
         }
 
+        sealed class Lote
+        {
+            public List<(Vector3 c, Vector3 s)> Cajas; public int Siguiente;
+            public Vector3 Centro, Tam, Origen; public Quaternion Rot; public float Fuerza;
+            public Material Material; public Color Tinte; public bool UsarTinte; public Vector2[] Uvs;
+        }
+
+        static bool HayPresupuesto()
+        {
+            if (Time.frameCount != frameDelPresupuesto) { frameDelPresupuesto = Time.frameCount; lanzadasEnElFrame = 0; }
+            return lanzadasEnElFrame < MaxPiezasPorFrame;
+        }
+
+        // Se llama una vez por frame (WorldSimulationDriver.Step): lanza lo que quedo pendiente de roturas anteriores.
+        public static void Bombear()
+        {
+            while (pendientes.Count > 0)
+            {
+                var l = pendientes.Peek();
+                LanzarDelLote(l);
+                if (l.Siguiente >= l.Cajas.Count) pendientes.Dequeue(); else break;
+            }
+        }
+
+        static void LanzarDelLote(Lote L)
+        {
+            var mallasFrag = Mallas();
+            var cajas = L.Cajas; var centro = L.Centro; var rot = L.Rot; var tam = L.Tam; var origen = L.Origen; var fuerza = L.Fuerza;
+            int lanzadas = 0;
+            while (L.Siguiente < cajas.Count && HayPresupuesto())
+            {
+                var (c, s) = cajas[L.Siguiente++];
+                lanzadasEnElFrame++; lanzadas++;
+                var f = Tomar();
+                f.EnUso = true; f.Edad = 0f; f.Vida = Random.Range(5.5f, 8f);
+                f.gameObject.SetActive(false);
+                var pos = centro + rot * c;
+                f.transform.SetPositionAndRotation(pos, rot);
+                var tamPieza = new Vector3(Mathf.Max(0.05f, Mathf.Min(s.x, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.y, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.z, MaxLadoDePieza) * 0.98f));
+                f.Tam = tamPieza;
+                f.transform.localScale = tamPieza;
+                f.GetComponent<MeshFilter>().sharedMesh = mallasFrag[Random.Range(0, mallasFrag.Length)];
+                var mr = f.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = L.Material;
+                if (L.UsarTinte) CubeFxReactor.WriteTint(mr, L.Tinte);
+                else if (L.Uvs != null && L.Uvs.Length > 0)
+                {
+                    var uvp = L.Uvs[Random.Range(0, L.Uvs.Length)];
+                    bloque.Clear();
+                    bloque.SetVector("_BaseMap_ST", new Vector4(0f, 0f, uvp.x, uvp.y));
+                    bloque.SetVector("_MainTex_ST", new Vector4(0f, 0f, uvp.x, uvp.y));
+                    mr.SetPropertyBlock(bloque);
+                }
+                else mr.SetPropertyBlock(null);
+                var bc = f.GetComponent<BoxCollider>();
+                bc.size = Vector3.one; bc.center = Vector3.zero;
+                bc.enabled = true; f.Asentado = false;
+                var rb = f.Cuerpo;
+                rb.isKinematic = false;
+                rb.mass = Mathf.Clamp(tamPieza.x * tamPieza.y * tamPieza.z * 250f, 2f, 400f);
+                rb.linearDamping = 0.05f; rb.angularDamping = 0.25f;
+                f.gameObject.SetActive(true);
+                var dir = pos - origen; float dist = dir.magnitude;
+                dir = dist > 0.01f ? dir / dist : Random.onUnitSphere;
+                // Bug #201 ("deberian saltar los pedazos para adelante y para atras"): la mitad de los trozos sale hacia el lado del golpe y la otra
+                // mitad hacia el lado opuesto del muro (eje fino), en vez de que todos se vayan para el mismo lado y queden apilados.
+                var lateral = rot * (c.normalized);
+                var normalMuro = rot * (tam.x <= tam.y && tam.x <= tam.z ? Vector3.right : (tam.y <= tam.z ? Vector3.up : Vector3.forward));
+                if (Random.value < 0.5f) normalMuro = -normalMuro;
+                dir = (normalMuro * 0.85f + lateral * 0.35f + dir * 0.25f + Vector3.up * 0.6f + Random.insideUnitSphere * 0.25f).normalized;
+                float v = fuerza * 1.6f * Random.Range(0.65f, 1.3f) / (1f + dist * 0.08f);
+                rb.linearVelocity = dir * v;
+                rb.angularVelocity = Random.insideUnitSphere * (v * 1.6f);
+            }
+            Lanzados += lanzadas;
+            if (lanzadasEnElFrame > MaxLanzadasEnUnFrame) MaxLanzadasEnUnFrame = lanzadasEnElFrame;
+        }
+
         // Parte el objeto en trozos y los lanza. origen = punto del golpe/explosion; fuerza ~ m/s del trozo mas cercano.
         public static int Romper(Transform objeto, Vector3 origen, float fuerza, int piezas = 0)
         {
             if (!Application.isPlaying || objeto == null) return 0;
             if (!CajaDe(objeto, out var centro, out var tam, out var rot)) return 0;
             var material = MaterialDe(objeto, out var tinte, out bool usarTinte);
-            var mallasFrag = Mallas();
             JuntarUv(objeto);
             // Politica unica (ver MaxLadoDePieza): el parametro "piezas" solo acota la muestra maxima de la rotura; el tamano lo manda el corte.
             int maxPiezas = piezas > 0 ? Mathf.Clamp(piezas * 2, 12, MaxPiezasPorRotura) : MaxPiezasPorRotura;
@@ -278,53 +400,22 @@ namespace SP.Presentation
                 cajas.RemoveRange(maxPiezas, cajas.Count - maxPiezas);
             }
 
-            int n = 0;
             float diametro = Mathf.Max(tam.x, Mathf.Max(tam.y, tam.z));
-            foreach (var (c, s) in cajas)
+            var lote = new Lote
             {
-                var f = Tomar();
-                f.EnUso = true; f.Edad = 0f; f.Vida = Random.Range(5.5f, 8f);
-                f.gameObject.SetActive(false);
-                var pos = centro + rot * c;
-                f.transform.SetPositionAndRotation(pos, rot);
-                var tamPieza = new Vector3(Mathf.Max(0.05f, Mathf.Min(s.x, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.y, MaxLadoDePieza) * 0.98f), Mathf.Max(0.05f, Mathf.Min(s.z, MaxLadoDePieza) * 0.98f));
-                f.Tam = tamPieza;
-                f.transform.localScale = tamPieza;
-                f.GetComponent<MeshFilter>().sharedMesh = mallasFrag[Random.Range(0, mallasFrag.Length)];
-                var mr = f.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = material;
-                if (usarTinte) CubeFxReactor.WriteTint(mr, tinte);
-                else if (puntosUv.Count > 0)
-                {
-                    var uvp = puntosUv[Random.Range(0, puntosUv.Count)];
-                    bloque.Clear();
-                    bloque.SetVector("_BaseMap_ST", new Vector4(0f, 0f, uvp.x, uvp.y));
-                    bloque.SetVector("_MainTex_ST", new Vector4(0f, 0f, uvp.x, uvp.y));
-                    mr.SetPropertyBlock(bloque);
-                }
-                else mr.SetPropertyBlock(null);
-                var bc = f.GetComponent<BoxCollider>();
-                bc.size = Vector3.one; bc.center = Vector3.zero;
-                bc.enabled = true; f.Asentado = false;
-                var rb = f.Cuerpo;
-                rb.isKinematic = false;
-                rb.mass = Mathf.Clamp(tamPieza.x * tamPieza.y * tamPieza.z * 250f, 2f, 400f);
-                rb.linearDamping = 0.05f; rb.angularDamping = 0.25f;
-                f.gameObject.SetActive(true);
-                var dir = pos - origen; float dist = dir.magnitude;
-                dir = dist > 0.01f ? dir / dist : Random.onUnitSphere;
-                // Bug #201 ("deberian saltar los pedazos para adelante y para atras"): la mitad de los trozos sale hacia el lado del golpe y la otra
-                // mitad hacia el lado opuesto del muro (eje fino), en vez de que todos se vayan para el mismo lado y queden apilados.
-                var lateral = rot * (c.normalized);
-                var normalMuro = rot * (tam.x <= tam.y && tam.x <= tam.z ? Vector3.right : (tam.y <= tam.z ? Vector3.up : Vector3.forward));
-                if (Random.value < 0.5f) normalMuro = -normalMuro;
-                dir = (normalMuro * 0.85f + lateral * 0.35f + dir * 0.25f + Vector3.up * 0.6f + Random.insideUnitSphere * 0.25f).normalized;
-                float v = fuerza * 1.6f * Random.Range(0.65f, 1.3f) / (1f + dist * 0.08f);
-                rb.linearVelocity = dir * v;
-                rb.angularVelocity = Random.insideUnitSphere * (v * 1.6f);
-                n++;
+                Cajas = cajas, Centro = centro, Tam = tam, Rot = rot, Origen = origen, Fuerza = fuerza,
+                Material = material, Tinte = tinte, UsarTinte = usarTinte,
+                Uvs = (!usarTinte && puntosUv.Count > 0) ? puntosUv.ToArray() : null,
+            };
+            int n = cajas.Count;
+            LanzarDelLote(lote);
+            if (lote.Siguiente < cajas.Count)
+            {
+                pendientes.Enqueue(lote);   // el resto sale en los proximos frames (Bombear)
+                // Si lo pendiente ya supera el cupo, las piezas mas viejas de la cola se reciclarian apenas se lancen: se descartan (ya son polvo).
+                while (pendientes.Count > 1 && PendientesDeLanzar > Cupo)
+                { var viejo = pendientes.Dequeue(); PiezasDescartadasPorCupo += viejo.Cajas.Count - viejo.Siguiente; }
             }
-            Lanzados += n;
 
             // Polvo del derrumbe: una nube en el centro y dos voluta en la base.
             float pol = Mathf.Clamp(diametro * 0.9f, 0.8f, 3.5f);

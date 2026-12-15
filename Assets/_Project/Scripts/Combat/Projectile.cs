@@ -1030,7 +1030,48 @@ namespace SP.Combat
             }
 
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Vehiculos
+            // 2026-12-15 (bug #80 "se traba con muchas explosiones"): el DANO ya se aplico arriba y siempre es inmediato; lo VISUAL y SONORO
+            // (sprites, crater, polvo, escombros, audio, sacudida de camara) tiene presupuesto por frame. Si caen mas de MaxExplosionesVisualesPorFrame
+            // en el mismo frame, el resto se muestra en los frames siguientes (cola); si la cola se llena, las mas viejas se descartan.
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Fx");
+            if (Time.frameCount != frameDeEfectos) { frameDeEfectos = Time.frameCount; efectosEnElFrame = 0; }
+            if (!Application.isPlaying || efectosEnElFrame < MaxExplosionesVisualesPorFrame) { efectosEnElFrame++; EfectosDeExplosion(point, radius, ownerId, spareTeam); ExplosionesConEfectoInmediato++; }
+            else
+            {
+                if (colaDeEfectos.Count >= MaxColaDeEfectos) { colaDeEfectos.Dequeue(); ExplosionesSinEfectoPorCola++; }
+                colaDeEfectos.Enqueue(new EfectoPendiente { Punto = point, Radio = radius, Dueno = ownerId, Bando = spareTeam });
+                ExplosionesDiferidas++;
+            }
+            UnityEngine.Profiling.Profiler.EndSample();   // Exp.Fx
+        }
+
+        // Presupuesto de efectos de explosion (ver ExplodeAt). 3 por frame a 60 fps = 180/s: lo normal no se toca nunca; solo recorta rafagas.
+        public static int MaxExplosionesVisualesPorFrame = 3;
+        public const int MaxColaDeEfectos = 24;
+        struct EfectoPendiente { public Vector3 Punto; public float Radio; public int Dueno; public TeamId? Bando; }
+        static readonly Queue<EfectoPendiente> colaDeEfectos = new Queue<EfectoPendiente>();
+        static int frameDeEfectos = -1, efectosEnElFrame;
+        public static int ExplosionesConEfectoInmediato { get; private set; }
+        public static int ExplosionesDiferidas { get; private set; }
+        public static int ExplosionesSinEfectoPorCola { get; private set; }
+        public static int EfectosEnCola => colaDeEfectos.Count;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarEfectosDeExplosion() { colaDeEfectos.Clear(); frameDeEfectos = -1; efectosEnElFrame = 0; ExplosionesConEfectoInmediato = ExplosionesDiferidas = ExplosionesSinEfectoPorCola = 0; }
+
+        // Una vez por frame (WorldSimulationDriver.Step): muestra las explosiones que no entraron en el presupuesto del frame anterior.
+        public static void BombearEfectosDeExplosion()
+        {
+            if (colaDeEfectos.Count == 0) return;
+            if (Time.frameCount != frameDeEfectos) { frameDeEfectos = Time.frameCount; efectosEnElFrame = 0; }
+            while (colaDeEfectos.Count > 0 && efectosEnElFrame < MaxExplosionesVisualesPorFrame)
+            {
+                var e = colaDeEfectos.Dequeue(); efectosEnElFrame++;
+                EfectosDeExplosion(e.Punto, e.Radio, e.Dueno, e.Bando);
+            }
+        }
+
+        static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam)
+        {
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, point));
             // Mas fuerte y mas prioritario que el impacto puntual: es una
             // granada, no una bala. Sigue siendo la cola de tierra y no un
@@ -1049,7 +1090,6 @@ namespace SP.Combat
             // sacudida cae con la distancia y el tope global del rig
             // garantiza que nunca se pase, aunque exploten varias juntas.
             // Instance y no FindAnyObjectByType: Explode corre muy seguido.
-            UnityEngine.Profiling.Profiler.EndSample();   // Exp.Fx
             var rig = SP.CameraSystem.CameraRig.Instance;
             if (rig != null)
             {
