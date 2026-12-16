@@ -177,6 +177,7 @@ namespace SP.EditorTools
             ChecksG1();
             ChecksH1();   // #79/#80: tope global de escombros, presupuestos por frame y vigilante de atascos
             ChecksH2();   // picos de ms con rafagas de cohetes: indice de adornos, NonAlloc, asentado temprano, NavMesh en rafaga
+            ChecksI1();   // pedidos #81-#90: tutorial, botiquin, vehiculos x1,5, cuchillo, helipuerto, Halcon, RTS en la azotea
         }
     }
 }

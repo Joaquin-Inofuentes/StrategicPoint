@@ -33,7 +33,7 @@ namespace SP.Operacion
         public enum Fase { Recargando, Metralleta, Canon }
         public const float FaseMinima = 6f, FaseMaxima = 12f, DuracionDelCanon = 6f, SegundosEntreCanonazos = 1.5f;
         public const int ProyectilesDeCanon = 3, DanoDeCanon = 70;
-        public const float RadioDelCanon = 3.5f, FactorDePuntoDebil = 10f;
+        public const float RadioDelCanon = 3.5f, FactorDePuntoDebil = 10f, FraccionMinimaPorLateral = 0.25f;
         public Fase FaseActual { get; private set; } = Fase.Recargando;
         public int CambiosDeFase { get; private set; }
         public int CanonazosDisparados { get; private set; }
@@ -332,7 +332,12 @@ namespace SP.Operacion
             Vehiculo.AjusteDeDano = golpe =>
             {
                 var pd = PuntoDebilDelHalcon.EnCurso;
-                if (pd != null && pd.Dueno == this && PuntosDebilesActivos) return Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDePuntoDebil));   // bug #033: lateral iluminado
+                if (pd != null && pd.Dueno == this && PuntosDebilesActivos) {
+                    // bug #033: lateral iluminado x10. #089 (15/12): "si le disparo a ese cosito amarillo que sea destruido aunque sea disparo de metralleta":
+                    // CUALQUIER impacto (aunque sea una bala suelta) en el lateral iluminado saca como minimo el 25 % de la vida maxima (4 impactos lo derriban).
+                    int minimo = Vehiculo != null && Vehiculo.Health != null ? Mathf.CeilToInt(Vehiculo.Health.MaxHealth * FraccionMinimaPorLateral) : 1;
+                    return Mathf.Max(minimo, Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDePuntoDebil)));
+                }
                 return Vehicle.DanoDeExplosionEnCurso ? Mathf.Max(1, Mathf.RoundToInt(golpe * FactorVsExplosivo)) : Mathf.Max(1, Mathf.RoundToInt(golpe * FactorDeResistencia));
             };
             rotorPrincipal = transform.Find("RotorPrincipal");

@@ -176,7 +176,8 @@ namespace SP.Presentation
 
             LimpiarLoRoto(deco, metal);
             ArmarHelipuerto(pintura, asfalto, blanco, verde);
-            ArmarSendas(pintura, senda, amarillo);
+            // #88 (15/12): "veo una especie de flecha de lineas amarillas o verdes, quitalas": las sendas pintadas (franja gris + lineas amarillas + chevrones) ya no se arman.
+            // ArmarSendas(pintura, senda, amarillo);
             ArmarIluminacion(sol, deco, luces, metal, calida, naranja, blanco);
             ArmarEquipos(cob, sol, deco, equipo, ventilador, negro, metal, amarillo);
             ArmarParapeto(deco, zocalo, calida);
@@ -294,13 +295,17 @@ namespace SP.Presentation
         {
             var c = G.CentroDeLaAzotea; var cil = AjustesDeNivelR17.MallaCilindro(); var cubo = ParticleMaterialFactory.MallaCubo();
             // plataforma oscura bajo el disco amarillo (r 5,5): asoma como un anillo de 1 m. r 6,5 < 6,8 (borde del hueco de la torre E)
-            AjustesDeNivelR17.Pieza(p, "R20_Helipuerto_Plataforma", cil, new Vector3(c.x, Y + 0.006f, c.z), new Vector3(13f, 0.006f, 13f), asfalto, 0f);
+            // #87 (15/12): "la geometria del circulo se solapa, elevala un poquito para que no solape ni parpadee". La plataforma quedaba con su tope a +12 mm, coplanar con la losa 3_4
+            // (tope a +12 mm) y a 2 mm del disco amarillo: parpadeaba. Ahora cada capa va separada >= 8 mm: losa 0 / 12 mm -> plataforma tope +20 mm -> disco +35..+55 mm -> borde blanco +69..+81 mm.
+            AjustesDeNivelR17.Pieza(p, "R20_Helipuerto_Plataforma", cil, new Vector3(c.x, Y + 0.010f, c.z), new Vector3(13f, 0.010f, 13f), asfalto, 0f);
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+                if (tr != null && tr.name == "Azotea_Helipuerto") { var q = tr.position; tr.position = new Vector3(q.x, Y + 0.045f, q.z); }
             // borde blanco (TLOF) sobre el disco amarillo, en 24 tramos
             const int Tramos = 24; const float R = 5.26f;
             for (int i = 0; i < Tramos; i++)
             {
                 float a = (i + 0.5f) * 360f / Tramos;
-                var pos = c + Quaternion.Euler(0f, a, 0f) * Vector3.forward * R; pos.y = Y + 0.038f;
+                var pos = c + Quaternion.Euler(0f, a, 0f) * Vector3.forward * R; pos.y = Y + 0.075f;
                 AjustesDeNivelR17.Caja(p, "R20_Helipuerto_Borde", pos, new Vector3(1.40f, 0.012f, 0.24f), blanco, a);
             }
             // 12 luces verdes de borde sobre la plataforma (r 6,1), solo donde hay losa

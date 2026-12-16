@@ -89,7 +89,7 @@ namespace SP.Operacion
             posTanqueInicial = tanque.transform.position;
             rotTanqueInicial = tanque.transform.rotation;
             var m = tanque.GetComponent<VehicleMotor>();
-            if (m != null) { velocidadInicial = m.MaxSpeed; aceleracionInicial = m.Aceleracion; }
+            if (m != null) { velocidadInicial = m.VelocidadBase; aceleracionInicial = m.Aceleracion; }
         }
 
         // Entrada del objetivo 4: el tanque vuelve a su sitio como BLINDADO enemigo dormido, con su tripulacion adentro.

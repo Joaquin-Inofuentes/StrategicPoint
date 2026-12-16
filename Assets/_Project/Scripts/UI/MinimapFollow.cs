@@ -155,7 +155,7 @@ namespace SP.UI
             if (!recuadroRts.gameObject.activeSelf) recuadroRts.gameObject.SetActive(true);
 
             // Huella de la camara en el piso: los 4 rayos de las esquinas del viewport contra y = 0 (acotados a 120 m por el horizonte).
-            var piso = new Plane(Vector3.up, Vector3.zero);
+            var piso = new Plane(Vector3.up, new Vector3(0f, rig != null ? rig.RtsFoco.y : 0f, 0f));   // #90: el piso es el del foco (azotea = 19,5), no siempre y=0
             var vp = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
             for (int i = 0; i < 4; i++)
             {

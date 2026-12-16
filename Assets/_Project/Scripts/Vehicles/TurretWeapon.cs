@@ -425,6 +425,7 @@ namespace SP.Vehicles
             // no quede corto.
             pool.Spawn(spawnPos, fireDir, shooterId, team, CurrentDamage,
                 CurrentProjectileColor, ExplosionRadius, ProjectileGravity, vehicle, speedMultiplier: MultiplicadorDeVelocidad,
+                multiplicadorVsVehiculo: team == SP.Combat.TeamId.Player ? 2f : 1f,   // #85 (15/12): el canon del jugador hace el DOBLE de dano a los vehiculos enemigos
                 mataLivianos: team == SP.Combat.TeamId.Player);   // Bug #25 (14/12): "que mi ataque como tanque mate de 1 disparo a los vehiculos"
             cooldownTimer = EffectiveCooldown;
             Heat = Mathf.Clamp01(Heat + HeatPerShot);

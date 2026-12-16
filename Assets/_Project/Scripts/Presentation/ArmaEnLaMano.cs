@@ -75,9 +75,12 @@ namespace SP.Presentation
         Vector3 dirAdelanteLocal = Vector3.forward;
         Vector3 dirArribaLocal = Vector3.up;
 
-        void Start()
+        // #82 (15/12, "veo las armas de un aliado, se rompio la herencia"): si el soldado se desactivaba (subir al tanque como pasajero) en el frame de espera, la corrutina
+        // moria con el GameObject y el arma NUNCA se colgaba de la mano: al reaparecer (artillero que asoma) flotaba suelta junto al chasis. OnEnable la reintenta cada vez
+        // que el soldado vuelve a activarse (y cubre tambien el primer encendido, asi que ya no hace falta Start).
+        void OnEnable()
         {
-            StartCoroutine(ColgarCuandoElCuerpoEsteEnPose());
+            if (!colgada) StartCoroutine(ColgarCuandoElCuerpoEsteEnPose());
         }
 
         // Un frame de espera, no por prolijidad: en el primer frame el

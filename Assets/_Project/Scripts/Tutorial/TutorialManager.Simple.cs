@@ -49,6 +49,7 @@ namespace SP.Tutorial
                 };
 
             // 3 disparar: solo el enemigo quieto (sin pared ni caja).
+            // (la ayuda de apuntado una vez esta en ApuntarUnaVezA, al final de la clase parcial)
             var disparar = PasoPorId("disparar");
             if (disparar != null)
             {
@@ -61,6 +62,7 @@ namespace SP.Tutorial
                 disparar.AlEntrar = () =>
                 {
                     if (objDummy != null) balizaDummy = TutorialBeacon.Crear("ENEMIGO QUIETO", new Color(1f, 0.3f, 0.25f), objDummy.position, objDummy, 1.2f, 10f);
+                    ApuntarUnaVezA(objDummy);   // #81 (15/12): al entrar al paso la mira apunta SOLA al enemigo, una unica vez
                 };
             }
 
@@ -260,6 +262,24 @@ namespace SP.Tutorial
             if (driver == null || driver.Vehicle == null) return;
             AnilloDeSubida.Mostrar(driver.Vehicle.transform, radioDeUso, cartel);
             if (balizaTanque != null) balizaTanque.OcultarAnillo();
+        }
+
+        // #81 (15/12): "quiero que aqui la mira apunte al enemigo de manera automatica, solo una vez". Gira el cuerpo del jugador (yaw) y sube/baja la camara (pitch)
+        // hasta dejar el punto de mira sobre el pecho del blanco. Una sola vez por entrada al paso (es la AYUDA inicial; despues manda el mouse).
+        public static float UltimoErrorDeMiraGrados { get; private set; } = -1f;
+        void ApuntarUnaVezA(Transform blanco)
+        {
+            if (blanco == null || driver == null || driver.Brain == null || driver.Brain.Current == null || driver.Rig == null) return;
+            var yo = driver.Brain.Current.transform;
+            var ojo = yo.position + Vector3.up * 0.7f;   // el pivote del soldado esta a 0,8 m de los pies: los ojos quedan ~0,7 m arriba
+            var meta = blanco.position + Vector3.up * 0.4f;
+            var d = meta - ojo;
+            float yawObjetivo = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            driver.Brain.RotateYaw(Mathf.DeltaAngle(yo.eulerAngles.y, yawObjetivo));
+            float horiz = new Vector2(d.x, d.z).magnitude;
+            float pitchObjetivo = Mathf.Atan2(d.y, Mathf.Max(0.1f, horiz)) * Mathf.Rad2Deg;   // + = mira hacia arriba (CameraRig.AddPitch)
+            driver.Rig.AddPitch(pitchObjetivo - driver.Rig.Pitch);
+            UltimoErrorDeMiraGrados = Mathf.Abs(Mathf.DeltaAngle(yo.eulerAngles.y, yawObjetivo)) + Mathf.Abs(pitchObjetivo - driver.Rig.Pitch);
         }
 
         void OcultarAnilloDelTanque()

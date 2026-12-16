@@ -1954,8 +1954,9 @@ namespace SP.Tutorial
             // Lo que el tutorial cambia de los estaticos se devuelve antes de cargar (OnDestroy tambien lo hace, pero puede llegar tarde).
             Health.RegeneracionPermitida = true;
             Demolicion.Segundos = Demolicion.SegundosNormales;
-            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 2 (Operacion Cuartel): se carga SC_Operacion");
-            SceneLoader.Cargar("SC_Operacion");
+            TutorialLog.Escribir("[FIN]", "JUGAR NIVEL 1 (Strategic Point, el del bosque): se carga SC_Gameplay");   // #83 (15/12): el boton del tutorial lleva al NIVEL 1, no al 2
+            Dificultad.Actual = NivelDificultad.Medio;
+            SceneLoader.Cargar("SC_Gameplay");
         }
 
         public void Reintentar()

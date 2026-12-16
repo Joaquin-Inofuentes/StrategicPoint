@@ -363,7 +363,7 @@ namespace SP.Core
             { "¡Tutorial completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.", "Tutorial complete! You now know how to move, shoot, give orders and use the tank." },
             { "TUTORIAL COMPLETADO", "TUTORIAL COMPLETE" },
             { "NIVEL 2 COMPLETADO", "LEVEL 2 COMPLETE" },
-            { "JUGAR NIVEL 2", "PLAY LEVEL 2" }
+            { "JUGAR NIVEL 1", "PLAY LEVEL 1" }
         };
     }
 }

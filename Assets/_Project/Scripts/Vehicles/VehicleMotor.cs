@@ -23,12 +23,15 @@ namespace SP.Vehicles
         [SerializeField] float turnDegPerSec = 70f;
 
         public float CurrentSpeed { get; private set; }
-        public float MaxSpeed => maxSpeed;
+        // #85 (15/12): "aumenta a 1,5 la velocidad de todos los vehiculos". Multiplicador global sobre la velocidad y la aceleracion de TODOS los motores.
+        public const float MultiplicadorDeVelocidad = 1.5f;
+        public float MaxSpeed => maxSpeed * MultiplicadorDeVelocidad;   // velocidad efectiva
+        public float VelocidadBase => maxSpeed;   // la configurada (sin multiplicador): para guardar/restaurar sin acumular el 1,5
         // Pedido 2026-11-07: en la huida la velocidad de navegacion del tanque VARIA entre la normal (x1) y rapida (x1,6), en ondas lentas.
         public bool VariarRitmo { get; set; }
         public float FactorDeRitmo => VariarRitmo ? Mathf.Lerp(1f, 1.6f, 0.5f + 0.5f * Mathf.Sin(Time.time * 0.35f)) : 1f;
         // WP9b: velocidad maxima y aceleracion por codigo (el jefe patrulla a 4 m/s; la carrera la calcula del largo de la ruta).
-        public float Aceleracion => acceleration;
+        public float Aceleracion => acceleration;   // base (sin multiplicador)
         public void Configurar(float velocidadMaxima, float aceleracionNueva = -1f)
         {
             maxSpeed = Mathf.Max(0.5f, velocidadMaxima);
@@ -40,14 +43,14 @@ namespace SP.Vehicles
         {
             if (Mathf.Abs(throttle) > 0.01f)
             {
-                CurrentSpeed += throttle * acceleration * dt;
+                CurrentSpeed += throttle * acceleration * MultiplicadorDeVelocidad * dt;
             }
             else
             {
                 CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, dragWhenIdle * dt);
             }
 
-            float tope = maxSpeed * FactorDeRitmo;
+            float tope = MaxSpeed * FactorDeRitmo;
             CurrentSpeed = Mathf.Clamp(CurrentSpeed, -tope * 0.5f, tope);
 
             float speedFactor = Mathf.Clamp01(Mathf.Abs(CurrentSpeed) / tope);

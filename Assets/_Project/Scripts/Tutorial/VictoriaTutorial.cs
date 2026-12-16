@@ -35,11 +35,11 @@ namespace SP.Tutorial
         public int ConfetiActivo => confeti.Count;
         public Button BotonRepetir { get; private set; }
         public Button BotonMenu { get; private set; }
-        // R19 (punto 1, A6): el panel cierra el TUTORIAL y encadena al NIVEL 1 (Operacion Cuartel).
+        // R19 (punto 1, A6): el panel cierra el TUTORIAL y encadena al NIVEL 1 (Strategic Point, el del bosque; #83 del 15/12).
         public Button BotonSiguiente { get; private set; }
         public string TituloDelPanel { get; private set; }
         public const string TextoTitulo = "TUTORIAL COMPLETADO";
-        public const string TextoBotonSiguiente = "JUGAR NIVEL 2";
+        public const string TextoBotonSiguiente = "JUGAR NIVEL 1";
         public static readonly Color ColorBotonSiguiente = new Color(0.86f, 0.62f, 0.12f);
         public static VictoriaTutorial Actual { get; private set; }
 
@@ -145,7 +145,7 @@ namespace SP.Tutorial
             BotonRepetir = Boton(panel, "REPETIR TUTORIAL", new Vector2(-310f, -110f), new Color(0.20f, 0.55f, 0.85f), manager.Reintentar);
             BotonSiguiente = Boton(panel, TextoBotonSiguiente, new Vector2(0f, -110f), ColorBotonSiguiente, manager.IrAlNivel1, new Vector2(260f, 60f), 22);
             BotonMenu = Boton(panel, "VOLVER AL MENÚ", new Vector2(310f, -110f), new Color(0.25f, 0.65f, 0.40f), manager.VolverAlMenu);
-            TutorialLog.Escribir("[VICTORIA]", "Panel final visible: TUTORIAL COMPLETADO · REPETIR TUTORIAL / JUGAR NIVEL 2 / VOLVER AL MENU");
+            TutorialLog.Escribir("[VICTORIA]", "Panel final visible: TUTORIAL COMPLETADO · REPETIR TUTORIAL / JUGAR NIVEL 1 / VOLVER AL MENU");
         }
 
         Text Texto(Transform padre, string n, string txt, int tam, FontStyle est, Color col, Vector2 pos, Vector2 size)

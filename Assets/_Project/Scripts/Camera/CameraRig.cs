@@ -300,6 +300,10 @@ namespace SP.CameraSystem
                     var lerped = Vector3.Lerp(focusXZ, targetXZ, Time.deltaTime * panSmoothSpeed);
                     rtsFocusPoint = new Vector3(lerped.x, rtsFocusPoint.y, lerped.z);
                 }
+                // #90 (15/12): "aqui el RTS se rompe en esta planta" (la azotea de la mansion, y=19,5): el foco vivia siempre en y=0, asi que la camara quedaba a 10 m del techo
+                // y el recuadro del minimapa se proyectaba contra el piso de abajo. El foco sube al techo cuando el soldado esta arriba.
+                float pisoRts = PisoRtsBajoElFoco();
+                if (!Mathf.Approximately(rtsFocusPoint.y, pisoRts)) rtsFocusPoint = new Vector3(rtsFocusPoint.x, Mathf.MoveTowards(rtsFocusPoint.y, pisoRts, 60f * Time.unscaledDeltaTime), rtsFocusPoint.z);
                 transform.rotation = Quaternion.Euler(RtsLookEuler);
                 transform.position = RtsCameraPositionFor(rtsFocusPoint, rtsCurrentHeight);
                 AnimarZoom(Time.unscaledDeltaTime);
@@ -315,6 +319,16 @@ namespace SP.CameraSystem
         // justo encima del foco; con picado angulado (el caso real ahora)
         // tiene que vivir ademas retrasada en Z, si no el foco queda
         // arriba/abajo del centro de la pantalla en vez de en el medio.
+        // #90: altura del piso sobre el que mira la camara RTS: 0, salvo en la AZOTEA de la mansion (el soldado activo esta en el techo y el foco cae sobre el edificio).
+        public float PisoRtsBajoElFoco()
+        {
+            if (!SP.Operacion.MansionGeometria.Dentro(rtsFocusPoint, 0f)) return 0f;
+            var d = SP.Player.PlayerInputDriver.Activo; var s = d != null && d.Brain != null ? d.Brain.Current : null;
+            if (s == null) return 0f;
+            float techo = SP.Operacion.MansionGeometria.Nivel(3);
+            return s.transform.position.y - 0.8f >= techo - 1f ? techo : 0f;
+        }
+
         Vector3 RtsCameraPositionFor(Vector3 focus, float height)
         {
             Vector3 forward = Quaternion.Euler(RtsLookEuler) * Vector3.forward;

@@ -108,16 +108,16 @@ namespace SP.EditorTools
                 $"tutorial (id 0) completo={ProgresoDeNiveles.EstaCompleto(0)} mejor={ProgresoDeNiveles.Formato(ProgresoDeNiveles.MejorTiempo(0))}");
             if (v == null) { ModoDios.Poner(false); R19aRestaurarPrefs(prefs); Fin("FALLO " + sb); yield break; }
             W8Ok(ref ok, v.TituloDelPanel == VictoriaTutorial.TextoTitulo && v.TituloDelPanel == "TUTORIAL COMPLETADO", sb, $"titulo '{v.TituloDelPanel}'");
-            W8Ok(ref ok, v.BotonSiguiente != null && v.BotonRepetir != null && v.BotonMenu != null, sb, "3 botones (JUGAR NIVEL 2, REPETIR, MENU)");
-            W8Ok(ref ok, R19aTextoDe(v.BotonSiguiente) == VictoriaTutorial.TextoBotonSiguiente && VictoriaTutorial.TextoBotonSiguiente == "JUGAR NIVEL 2", sb, $"boton primario '{R19aTextoDe(v.BotonSiguiente)}'");
+            W8Ok(ref ok, v.BotonSiguiente != null && v.BotonRepetir != null && v.BotonMenu != null, sb, "3 botones (JUGAR NIVEL 1, REPETIR, MENU)");
+            W8Ok(ref ok, R19aTextoDe(v.BotonSiguiente) == VictoriaTutorial.TextoBotonSiguiente && VictoriaTutorial.TextoBotonSiguiente == "JUGAR NIVEL 1", sb, $"boton primario '{R19aTextoDe(v.BotonSiguiente)}'");
             if (v.BotonSiguiente == null) { ModoDios.Poner(false); R19aRestaurarPrefs(prefs); Fin("FALLO " + sb); yield break; }
             ModoDios.Poner(false);
             t0 = Time.realtimeSinceStartup;
             v.BotonSiguiente.onClick.Invoke();
-            while (Time.realtimeSinceStartup - t0 < R19aMaxCargaNivel1 + 5f && !(SceneManager.GetActiveScene().name == "SC_Operacion" && OperacionDirector.Instancia != null)) yield return null;
+            while (Time.realtimeSinceStartup - t0 < R19aMaxCargaNivel1 + 5f && !(SceneManager.GetActiveScene().name == "SC_Gameplay")) yield return null;
             float carga = Time.realtimeSinceStartup - t0;
-            bool cargo = SceneManager.GetActiveScene().name == "SC_Operacion";
-            W8Ok(ref ok, cargo && carga <= R19aMaxCargaNivel1, sb, $"JUGAR NIVEL 2 (Operacion) -> escena {SceneManager.GetActiveScene().name} en {carga:0.0} s (tope {R19aMaxCargaNivel1:0} s)");
+            bool cargo = SceneManager.GetActiveScene().name == "SC_Gameplay";
+            W8Ok(ref ok, cargo && carga <= R19aMaxCargaNivel1, sb, $"JUGAR NIVEL 1 (Strategic Point) -> escena {SceneManager.GetActiveScene().name} en {carga:0.0} s (tope {R19aMaxCargaNivel1:0} s)");
             foreach (var x in Esperar(1f)) yield return x;
             W8Ok(ref ok, Health.RegeneracionPermitida && Mathf.Approximately(Demolicion.Segundos, Demolicion.SegundosNormales) && Mathf.Approximately(Time.timeScale, 1f) && TutorialManager.Instance == null, sb,
                 $"estaticos del tutorial devueltos (regeneracion={Health.RegeneracionPermitida}, demolicion={Demolicion.Segundos:0.0} s, timeScale={Time.timeScale:0.00})");

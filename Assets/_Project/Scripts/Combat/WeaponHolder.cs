@@ -611,7 +611,19 @@ namespace SP.Combat
             bool tapado = false, matado = false, conecto = false;
             int vidaAntes = best != null ? best.Health.Current : 0;
             int pesadoGolpes = 0;
-            if (best == null) tapado = UltimoBlancoTapado;
+            SP.Presentation.ObstacleMarker obstaculo = null;
+            if (best == null)
+            {
+                tapado = UltimoBlancoTapado;
+                // #86 (15/12): con UN solo [F] el cuchillo derriba un obstaculo destructible que tenga delante (sin enemigo a tiro).
+                obstaculo = BuscarObstaculoDeCuchillo();
+                if (obstaculo != null)
+                {
+                    GameLog.Line($"cuchillo: obstaculo={obstaculo.name} destruido de un golpe");
+                    if (obstaculo.EsExplosivo) obstaculo.TakeDamage(100000, owner.transform.position); else obstaculo.Demoler(owner.transform.position, 6f);
+                    conecto = true;
+                }
+            }
             else
             {
                 // Ronda 13 (T1): el cuchillo es letal. Una cuchillada mata (sin coeficientes de dificultad ni ajustes); el pesado cae en dos
@@ -703,7 +715,32 @@ namespace SP.Combat
         public bool HayObjetivoDeCuchilloCerca()
         {
             if (owner == null) Bootstrap();
-            return owner != null && BuscarObjetivoDeCuchillo() != null;
+            return owner != null && (BuscarObjetivoDeCuchillo() != null || BuscarObstaculoDeCuchillo() != null);
+        }
+
+        // #86: obstaculo destructible al alcance y de frente (el mismo alcance/arco del cuchillo). Excluye lo indestructible por diseno (casas, muros de objetivo,
+        // celdas), las torres que solo caen con explosivos y lo ya colapsado.
+        static readonly Collider[] bufferObstaculos = new Collider[48];
+        SP.Presentation.ObstacleMarker BuscarObstaculoDeCuchillo()
+        {
+            if (owner == null) return null;
+            var centro = owner.transform.position + Vector3.up * 1.0f + owner.transform.forward * (KnifeRange * 0.5f);
+            int n = Physics.OverlapSphereNonAlloc(centro, KnifeRange * 0.75f, bufferObstaculos, ~0, QueryTriggerInteraction.Ignore);
+            SP.Presentation.ObstacleMarker mejor = null; float mejorDist = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                var c = bufferObstaculos[i];
+                if (c == null || c.transform.IsChildOf(owner.transform)) continue;
+                var m = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
+                if (m == null || m.IsCollapsed || m.SoloExplosiones) continue;
+                if (SP.Presentation.DestructibilidadDelNivel.PorDiseno(c) != null) continue;
+                var to = c.ClosestPoint(owner.transform.position + Vector3.up) - owner.transform.position; to.y = 0f;
+                float d = to.magnitude;
+                if (d > KnifeRange) continue;
+                if (d > 0.3f && Vector3.Angle(owner.transform.forward, to) > KnifeArcDeg) continue;
+                if (d < mejorDist) { mejorDist = d; mejor = m; }
+            }
+            return mejor;
         }
 
         // Igual que con el material de Projectile: un Material creado en
