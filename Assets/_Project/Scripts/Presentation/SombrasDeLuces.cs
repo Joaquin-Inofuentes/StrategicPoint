@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using SP.Core;
 
@@ -17,11 +16,16 @@ namespace SP.Presentation
         // Bug #361 ("baja la intensidad de las luces, estan muy fuertes"): las luces de la escena se bajan una sola vez al descubrirlas.
         // Coherencia de la ciudad (2026-11-06): plaza 5,9 / farolas 4,6 / mansion 7,2 contra callejones 0,9: lo que pasa de TopeParejo se comprime al 30 %.
         public const float TopeParejo = 3f, TopeParejoReflector = 4f;
-        public const float FactorDeIntensidadPuntual = 0.65f, FactorDeIntensidadReflector = 0.8f;
+        // R2 (auditoria de rendimiento): el objeto ahora sobrevive al menu, o sea que esto rige tambien en la build. Con x0,65 la
+        // build quedaba mas oscura que la que se jugaba (el usuario pidio lo contrario): solo se comprime lo que pasa del tope.
+        public const float FactorDeIntensidadPuntual = 1f, FactorDeIntensidadReflector = 1f;
         readonly HashSet<Light> atenuadas = new HashSet<Light>();
         public static int LucesAtenuadas { get; private set; }
         readonly List<Light> puntuales = new List<Light>(80);
         float proximo, proximaBusqueda;
+        readonly List<Light> solesCaidos = new List<Light>(4);
+        static Vector3 desde;   // para ordenar por cercania sin crear un comparador por vuelta
+        static readonly System.Comparison<Light> PorCercania = (a, b) => (a.transform.position - desde).sqrMagnitude.CompareTo((b.transform.position - desde).sqrMagnitude);
         static SombrasDeLuces instancia;   // lo crea solo Crear(): con la referencia alcanza, sin barrer la escena
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,7 +36,16 @@ namespace SP.Presentation
         {
             if (instancia != null) return;
             var go = new GameObject("SombrasDeLuces") { hideFlags = HideFlags.HideInHierarchy };
+            DontDestroyOnLoad(go);   // nace en el menu: sin esto moria al cargar el nivel
             instancia = go.AddComponent<SombrasDeLuces>();
+        }
+
+        // La atenuacion de una luz local (una sola vez por luz). La usan tambien las fotos de luz para verse como el juego.
+        public static void Atenuar(Light l)
+        {
+            bool puntual = l.type == LightType.Point;
+            float i = l.intensity * (puntual ? FactorDeIntensidadPuntual : FactorDeIntensidadReflector), tope = puntual ? TopeParejo : TopeParejoReflector;
+            l.intensity = i > tope ? tope + (i - tope) * 0.3f : i;
         }
 
         // Opciones de ILUMINACION y BRILLO (menu de Configuraciones, AjustesDeJuego.Graficos): se aplican a las luces DIRECCIONALES (el sol) y al
@@ -77,7 +90,12 @@ namespace SP.Presentation
         void AlCargar(UnityEngine.SceneManagement.Scene e, UnityEngine.SceneManagement.LoadSceneMode m)
         {
             // Una escena aditiva no trae ambiente propio: volver a tomar la base acumularia el brillo.
-            if (m == UnityEngine.SceneManagement.LoadSceneMode.Single) ambienteBase = -1f;
+            if (m == UnityEngine.SceneManagement.LoadSceneMode.Single)
+            {
+                ambienteBase = -1f;
+                sol.Clear(); puntuales.Clear(); atenuadas.Clear(); sinSondas.Clear();
+                proximo = proximaBusqueda = 0f;   // las luces nuevas se ven ya, no a los 4 s
+            }
             versionAplicada = -1;
         }
 
@@ -92,25 +110,28 @@ namespace SP.Presentation
                 proximaBusqueda = Time.unscaledTime + 4f;
                 puntuales.Clear();
                 // los soles de una escena descargada quedan como claves nulas: se podan para que el diccionario no crezca
-                sol.Keys.Where(k => k == null).ToList().ForEach(k => sol.Remove(k));
+                solesCaidos.Clear();
+                foreach (var kv in sol) if (kv.Key == null) solesCaidos.Add(kv.Key);
+                for (int i = 0; i < solesCaidos.Count; i++) sol.Remove(solesCaidos[i]);
                 foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
                 {
                     if (l == null) continue;
                     if (l.type == LightType.Point) puntuales.Add(l);
                     if (l.type == LightType.Directional && !sol.ContainsKey(l) && l.gameObject.scene.IsValid()) { sol[l] = (l.intensity, l.shadows); versionAplicada = -1; }
                     if ((l.type == LightType.Point || l.type == LightType.Spot) && atenuadas.Add(l) && l.gameObject.scene.IsValid() && l.GetComponentInParent<SP.Actors.Soldier>() == null)
-                    { l.intensity *= l.type == LightType.Point ? FactorDeIntensidadPuntual : FactorDeIntensidadReflector; { float tope = l.type == LightType.Point ? TopeParejo : TopeParejoReflector; if (l.intensity > tope) l.intensity = tope + (l.intensity - tope) * 0.3f; } LucesAtenuadas++; }
+                    { Atenuar(l); LucesAtenuadas++; }
                 }
             }
             var cam = CamaraPrincipal.Actual;
             if (cam == null) return;
             var p = cam.transform.position;
             puntuales.RemoveAll(l => l == null);
-            puntuales.Sort((a, b) => (a.transform.position - p).sqrMagnitude.CompareTo((b.transform.position - p).sqrMagnitude));
+            desde = p;
+            puntuales.Sort(PorCercania);
             for (int i = 0; i < puntuales.Count; i++)
             {
                 var l = puntuales[i];
-                int tope = SP.UI.AjustesDeJuego.Iluminacion == SP.UI.AjustesDeJuego.NivelDeIluminacion.Baja ? 0 : MaximoDePuntuales;
+                int tope = SP.UI.AjustesDeJuego.Iluminacion == SP.UI.AjustesDeJuego.NivelDeIluminacion.Baja || SP.UI.AjustesDeJuego.CalidadActual == 0 ? 0 : MaximoDePuntuales;
                 bool si = i < tope && (l.transform.position - p).sqrMagnitude < (l.range + 40f) * (l.range + 40f);
                 var quiero = si ? LightShadows.Hard : LightShadows.None;
                 if (l.shadows != quiero) l.shadows = quiero;

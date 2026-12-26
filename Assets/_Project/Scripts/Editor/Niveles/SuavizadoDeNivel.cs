@@ -706,8 +706,8 @@ namespace SP.EditorTools
                 KitDeTerreno.VolumenNoCaminable(raiz, "Fuera_Z", new Vector3(0f, 10f, l * (t.MitadZ + ez * 0.5f)), new Vector3(campo.Lado, 40f, ez));
             }
 
-            // Lejos, la camara llega a ver las lomas.
-            foreach (var cam in Todos<Camera>(s)) if (cam.targetTexture == null) cam.farClipPlane = Mathf.Max(cam.farClipPlane, 400f);
+            // La niebla tapa todo a partir de 280 m (LuzLegible.FinDeNiebla): dibujar mas lejos no se ve.
+            foreach (var cam in Todos<Camera>(s)) if (cam.targetTexture == null) cam.farClipPlane = AjusteDeRendimiento.PlanoLejano;
 
             Physics.SyncTransforms();
             var superficie = suelo.GetComponent<NavMeshSurface>();

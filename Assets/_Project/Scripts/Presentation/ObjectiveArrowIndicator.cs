@@ -50,20 +50,23 @@ namespace SP.Presentation
             // descartar los impactos en Soldier/Vehicle (mismo patron que
             // PlayerInputDriver.TryGroundPointBehindVehicle) para pasar de largo al piso real.
             float sueloY = origenJugador.y;
-            var hits = Physics.RaycastAll(origenJugador + Vector3.up * 2f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore);
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            foreach (var h in hits)
+            int n = Physics.RaycastNonAlloc(origenJugador + Vector3.up * 2f, Vector3.down, impactos, 6f, ~0, QueryTriggerInteraction.Ignore);
+            float cerca = float.MaxValue;
+            for (int i = 0; i < n; i++)   // el piso mas cercano, sin ordenar ni crear arreglos
             {
-                if (h.collider == null) continue;
+                var h = impactos[i];
+                if (h.collider == null || h.distance >= cerca) continue;
                 if (h.collider.GetComponentInParent<SP.Actors.Soldier>() != null) continue;
                 if (h.collider.GetComponentInParent<SP.Vehicles.Vehicle>() != null) continue;
                 sueloY = h.point.y;
-                break;
+                cerca = h.distance;
             }
 
             flecha.transform.position = new Vector3(origenJugador.x, sueloY + 0.04f, origenJugador.z);
             flecha.transform.rotation = Quaternion.LookRotation(haciaObjetivo, Vector3.up);
         }
+
+        static readonly RaycastHit[] impactos = new RaycastHit[16];
 
         public void Ocultar() { if (flecha != null) flecha.SetActive(false); }
 

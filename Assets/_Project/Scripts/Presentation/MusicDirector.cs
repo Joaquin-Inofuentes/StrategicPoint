@@ -49,6 +49,9 @@ namespace SP.Presentation
         static readonly AnimationCurve CurvaSuave = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         const float VolumenBase = 0.35f;
+        // SA_Calma viene grabada 10 dB mas baja que la del menu (-30,7 contra -20,5 LUFS): a 0,35 no se oia en el nivel.
+        const float VolumenDeCalma = 1f;
+        static float volumenDeCalma = VolumenBase;
 
         public static float GananciaLucha { get; private set; }
 
@@ -230,7 +233,7 @@ namespace SP.Presentation
             // de la musica: si el dia de mañana hay un slider de ambiente,
             // la musica lo respeta gratis, sin que este director tenga que
             // saber nada de PlayerPrefs.
-            float maestro = AudioDirector.GainFor(SfxChannel.Music) * VolumenBase * Atenuacion * FactorOtros;
+            float maestro = AudioDirector.GainFor(SfxChannel.Music) * Atenuacion * FactorOtros;
 
             // El progreso lineal (GananciaLucha) solo decide LA RAMPA en el
             // tiempo (por eso el test de Fases8a12 lo puede medir en
@@ -244,18 +247,27 @@ namespace SP.Presentation
             float pesoLucha = Mathf.Clamp01(curva.Evaluate(GananciaLucha));
             float pesoEstrategia = 1f - pesoLucha;
 
-            if (estrategiaSource != null) estrategiaSource.volume = pesoEstrategia * maestro;
-            if (luchaSource != null) luchaSource.volume = pesoLucha * maestro;
+            if (estrategiaSource != null) estrategiaSource.volume = pesoEstrategia * maestro * volumenDeCalma;
+            if (luchaSource != null) luchaSource.volume = pesoLucha * maestro * VolumenBase;
         }
 
         static void AsegurarFuentes()
         {
-            if (fuentesListas && estrategiaSource != null && luchaSource != null) return;
+            // La de accion solo se crea si puede sonar: cargada y en lazo a volumen 0 ocupaba memoria y una voz.
+            bool hayLucha = MusicaDeAccionActiva || CombateForzado;
+            if (fuentesListas && estrategiaSource != null)
+            {
+                if (hayLucha && luchaSource == null)
+                    luchaSource = CrearFuenteLoop(estrategiaSource.transform.parent, "Lucha", CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action"));
+                return;
+            }
             fuentesListas = true;
 
             var root = new GameObject("MusicDirector");
-            estrategiaSource = CrearFuenteLoop(root.transform, "Estrategia", CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm"));
-            luchaSource = CrearFuenteLoop(root.transform, "Lucha", CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action"));
+            var calma = CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm");
+            volumenDeCalma = calma.name == "SA_Calma" ? VolumenDeCalma : VolumenBase;
+            estrategiaSource = CrearFuenteLoop(root.transform, "Estrategia", calma);
+            luchaSource = hayLucha ? CrearFuenteLoop(root.transform, "Lucha", CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action")) : null;
         }
 
         // Pedido explicito: musica real de fondo en vez de los lechos

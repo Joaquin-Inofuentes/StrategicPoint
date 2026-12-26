@@ -29,7 +29,7 @@ namespace SP.Efectos
         readonly System.Random azar = new System.Random(2301);
         EmisorDeVehiculo nucleo, llamas, humo;
         SelloDeSuelo quemado;
-        float restoDeChorro, sinSonido;
+        float restoDeChorro;
 
         // Se llama cada cuadro mientras dura el chorro. 'origen' es la boca de la lanza.
         public static void Emitir(Vector3 origen, Vector3 direccion, float dt) => DirectorDeEfectos.Efecto<CB23_Lanzallamas>()?.Chorro(origen, direccion, dt);
@@ -40,7 +40,7 @@ namespace SP.Efectos
             llamas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Llamarada", Maximo = 360, VidaMin = 0.35f, VidaMax = VidaDelChorro, TamanoMin = 0.35f, TamanoMax = 0.7f, CrecimientoFinal = 2.2f, Color = Color.white, Aditivo = true, Textura = EmisorDeVehiculo.Disco, Gravedad = 0.6f });
             humo = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "HumoNegro", Maximo = 120, VidaMin = 1f, VidaMax = 2f, TamanoMin = 0.6f, TamanoMax = 1f, CrecimientoFinal = 2.4f, Color = new Color(0.1f, 0.09f, 0.08f, 0.5f), Textura = EmisorDeVehiculo.Disco });
             quemado = Propio(new SelloDeSuelo(Raiz, 48, EmisorDeVehiculo.Disco, "SueloQuemado"));
-            restoDeChorro = sinSonido = 0f;
+            restoDeChorro = 0f;
             ObstacleMarker.Derrumbado += AlDerrumbarse;
         }
 
@@ -87,11 +87,6 @@ namespace SP.Efectos
                 llamas.Emitir(p, v, 1, color);
                 if (azar.Next(3) == 0) nucleo.Emitir(p, v * 0.9f, 1);
                 if (azar.Next(12) == 0) humo.Emitir(origen + v * 0.45f, v * 0.12f + Vector3.up * 1.5f, 1);
-            }
-            if (Application.isPlaying && sinSonido <= 0f)
-            {
-                sinSonido = 0.45f;
-                AudioDirector.PlayAt(SfxKind.LanzallamasChorro, origen, 0.8f, 0.8f);
             }
             Encender(Caida(origen, dir), RadioDeParche);
         }
@@ -145,7 +140,6 @@ namespace SP.Efectos
 
         protected override void AlTick(float dt)
         {
-            sinSonido -= dt;
             quemado.Tick(dt);
             for (int i = parches.Count - 1; i >= 0; i--)
             {

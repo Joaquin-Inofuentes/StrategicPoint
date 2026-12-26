@@ -486,9 +486,17 @@ namespace SP.Ai
             coberturaPorOrden = false;
             yendoACobertura = true;
             PlanPathTo(punto);
-            Feedback.Accion(SfxKind.EnemySpotted, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.3f);
+            // Un solo grito por escuadra cada 6 s (sonaba 37 veces en 2 min), y con su sonido, no el de "enemigo a la vista".
+            if (Time.time >= proximoGrito || proximoGrito - Time.time > SegundosEntreGritos)   // lo segundo: partida nueva
+            {
+                proximoGrito = Time.time + SegundosEntreGritos;
+                Feedback.Accion(SfxKind.CoverTake, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.45f);
+            }
             return true;
         }
+
+        const float SegundosEntreGritos = 6f;
+        static float proximoGrito;
 
         void EntrarEnCoberturaTactica()
         {

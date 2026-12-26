@@ -444,8 +444,84 @@ namespace SP.EditorTools
                     r.sharedMaterial = mat;
                     r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                     r.lightProbeUsage = LightProbeUsage.Off;
+                    SepararDetalle(go.GetComponent<MeshFilter>());
                 }
             }
+        }
+
+        // ---- detalle chico (R4): matas, juncos, cantos y postes pasan a una malla aparte, sin sombra y oculta de lejos.
+        public const float AltoDeDetalle = 1.2f, AnchoDeDetalle = 2.5f, DistanciaDeDetalle = 120f;
+
+        // Devuelve cuantos triangulos pasaron al detalle (0 si ya estaba separada o no tiene).
+        public static int SepararDetalle(MeshFilter mf)
+        {
+            var malla = mf != null ? mf.sharedMesh : null;
+            if (malla == null || !malla.isReadable || mf.GetComponent<LODGroup>() != null) return 0;
+            var v = malla.vertices; var n = malla.normals; var uv = malla.uv; var t = malla.triangles;
+            // piezas sueltas: vertices unidos por triangulo o por posicion
+            var padre = new int[v.Length];
+            for (int i = 0; i < v.Length; i++) padre[i] = i;
+            int Raiz(int i) { while (padre[i] != i) { padre[i] = padre[padre[i]]; i = padre[i]; } return i; }
+            void Unir(int a, int b) { padre[Raiz(a)] = Raiz(b); }
+            var porPunto = new Dictionary<Vector3Int, int>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                var k = Vector3Int.RoundToInt(v[i] * 50f);
+                if (porPunto.TryGetValue(k, out var j)) Unir(i, j); else porPunto[k] = i;
+            }
+            for (int i = 0; i < t.Length; i += 3) { Unir(t[i], t[i + 1]); Unir(t[i], t[i + 2]); }
+            var cajas = new Dictionary<int, Bounds>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                int r = Raiz(i);
+                if (cajas.TryGetValue(r, out var b)) { b.Encapsulate(v[i]); cajas[r] = b; } else cajas[r] = new Bounds(v[i], Vector3.zero);
+            }
+            bool Chico(int i) { var s = cajas[Raiz(i)].size; return s.y <= AltoDeDetalle && s.x <= AnchoDeDetalle && s.z <= AnchoDeDetalle; }
+            var grande = new List<int>(); var chico = new List<int>();
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                var a = Chico(t[i]) ? chico : grande;
+                a.Add(t[i]); a.Add(t[i + 1]); a.Add(t[i + 2]);
+            }
+            if (chico.Count == 0 || grande.Count == 0) return 0;
+
+            Mesh Parte(List<int> indices, string nombre)
+            {
+                var nuevo = new Dictionary<int, int>();
+                var pv = new List<Vector3>(); var pn = new List<Vector3>(); var pu = new List<Vector2>(); var pt = new List<int>(indices.Count);
+                foreach (var i in indices)
+                {
+                    if (!nuevo.TryGetValue(i, out var j)) { j = pv.Count; nuevo[i] = j; pv.Add(v[i]); if (n.Length > 0) pn.Add(n[i]); if (uv.Length > 0) pu.Add(uv[i]); }
+                    pt.Add(j);
+                }
+                var m = new Mesh { name = nombre, indexFormat = pv.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                m.SetVertices(pv); if (pn.Count > 0) m.SetNormals(pn); if (pu.Count > 0) m.SetUVs(0, pu);
+                m.SetTriangles(pt, 0); m.RecalculateBounds();
+                return m;
+            }
+            var detalle = Parte(chico, malla.name + "_Detalle");
+            var resto = Parte(grande, malla.name);
+            AssetDatabase.AddObjectToAsset(detalle, AssetDatabase.GetAssetPath(malla));
+            EditorUtility.CopySerialized(resto, malla);
+            UnityEngine.Object.DestroyImmediate(resto);
+            EditorUtility.SetDirty(malla);
+
+            var r0 = mf.GetComponent<MeshRenderer>();
+            var go = new GameObject(detalle.name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(mf.transform, false);
+            go.GetComponent<MeshFilter>().sharedMesh = detalle;
+            var r1 = go.GetComponent<MeshRenderer>();
+            r1.sharedMaterial = r0.sharedMaterial;
+            r1.shadowCastingMode = ShadowCastingMode.Off;
+            r1.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            r1.lightProbeUsage = LightProbeUsage.Off;
+            var grupo = mf.gameObject.AddComponent<LODGroup>();
+            var cerca = new Renderer[] { r0, r1 }; var lejos = new Renderer[] { r0 };
+            grupo.SetLODs(new[] { new LOD(0.5f, cerca), new LOD(0.001f, lejos) });
+            grupo.RecalculateBounds();
+            float alto = Mathf.Clamp(grupo.size * QualitySettings.lodBias / (2f * DistanciaDeDetalle * Mathf.Tan(30f * Mathf.Deg2Rad)), 0.05f, 0.95f);
+            grupo.SetLODs(new[] { new LOD(alto, cerca), new LOD(0.001f, lejos) });
+            return chico.Count / 3;
         }
 
         // ================================================================ colisiones y cercos

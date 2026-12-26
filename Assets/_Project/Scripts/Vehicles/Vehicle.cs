@@ -300,7 +300,7 @@ namespace SP.Vehicles
             // cambiar visualmente.
             CacheColorIfNeeded();
             if (chassisRenderers != null)
-                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.35f);
+                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.35f);
 
             EventBus.Instance.Publish(new VehicleDestroyedEvent(this));
 
@@ -315,7 +315,7 @@ namespace SP.Vehicles
             IsInAgony = false;
 
             if (chassisRenderers != null)
-                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.85f);
+                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.85f);
 
             // Bug #072: bola de fuego 1,5 veces mas grande (4 a 6 m) y, en el tanque, tres explosiones escalonadas con chapas volando. La
             // camioneta ya hace las suyas (OperacionAuto.Estallidos) y su crater, asi que aca no lo repite.
@@ -440,7 +440,7 @@ namespace SP.Vehicles
             {
                 for (int i = 0; i < chassisRenderers.Length; i++)
                 {
-                    if (chassisRenderers[i] == null) continue;   // el vehiculo ligero destruye el montaje del canon despues de cachear
+                    if (chassisRenderers[i] == null || chassisRenderers[i].sharedMaterial == null) continue;   // el vehiculo ligero destruye el montaje del canon despues de cachear
                     chassisRenderers[i].sharedMaterial.color = seats.Count > 0 ? Color.Lerp(baseColors[i], Color.black, 0.28f) : baseColors[i];
                 }
             }

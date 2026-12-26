@@ -673,7 +673,7 @@ namespace SP.Presentation
         // ================================================================
         // SECCION C (P4.11): camas de ambiente por bioma (lazos de 6 s), vapor, voladura del puente y alarma industrial.
         // ================================================================
-        public const float SegundosDeCama = 6f;
+        public const float SegundosDeCama = 24f;   // A4: con 6 s el lazo se notaba
 
         static AudioClip LoteC(SfxKind kind)
         {
@@ -689,23 +689,22 @@ namespace SP.Presentation
             }
         }
 
-        // Lluvia pareja, gotones en las hojas y un trueno muy lejano.
+        // Lluvia pareja y gotones en las hojas. Los sucesos (truenos, golpes, soplidos) los suelta AmbienteDeBioma al azar.
         static AudioClip BosqueConLluvia()
         {
             var b = BufferA(SegundosDeCama);
             var rng = new System.Random(5101);
             SumarRuidoEnLazoA(b, 900f, 6500f, 0.35f, 5102);
             SumarRuidoEnLazoA(b, 120f, 700f, 0.2f, 5103);
-            for (int i = 0; i < 220; i++)
+            for (int i = 0; i < 880; i++)
             {
                 float t = Azar(rng, 0f, SegundosDeCama), f = Azar(rng, 900f, 3200f);
                 BarridoA(b, t, 0.018f, f, f * 0.6f, 160f, Azar(rng, 0.03f, 0.16f));
             }
-            RafagaA(b, 2.6f, 2.4f, 25f, 130f, 0.3f, 0.5f, 1.4f, 5104);
             return CerrarLazoA(b, "AmbienteBosqueLluvia");
         }
 
-        // Zumbido de transformadores, maquinaria que golpea acompasada y soplidos de valvula.
+        // Zumbido de transformadores y ruido grave parejo.
         static AudioClip Industria()
         {
             var b = BufferA(SegundosDeCama);
@@ -717,19 +716,10 @@ namespace SP.Presentation
                 float am = 0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * 0.5f * t);
                 b[i] += am * (0.14f * Mathf.Sin(2f * Mathf.PI * 50f * t) + 0.09f * Mathf.Sin(2f * Mathf.PI * 100f * t) + 0.04f * Mathf.Sin(2f * Mathf.PI * 150f * t));
             }
-            for (int i = 0; i < 8; i++)
-            {
-                float t = i * 0.75f;
-                BarridoA(b, t, 0.2f, 110f, 55f, 16f, i % 2 == 0 ? 0.3f : 0.18f);
-                ParcialA(b, t + 0.01f, 0.5f, Azar(rng, 380f, 420f), 9f, 0.05f);
-            }
-            RafagaA(b, 1.9f, 0.9f, 1800f, 6000f, 0.14f, 0.15f, 3f, 5203);
-            RafagaA(b, 4.4f, 0.6f, 2200f, 7000f, 0.1f, 0.1f, 4f, 5204);
-            ParcialA(b, 3.2f, 1.2f, 1240f, 3.5f, 0.03f);
             return CerrarLazoA(b, "AmbienteIndustria");
         }
 
-        // Viento en rafagas lentas, silbido entre rocas y artilleria lejana.
+        // Viento en rafagas lentas y silbido entre rocas.
         static AudioClip ValleConViento()
         {
             var b = BufferA(SegundosDeCama);
@@ -740,15 +730,9 @@ namespace SP.Presentation
             for (int i = 0; i < b.Length; i++)
             {
                 float t = (float)i / SR;
-                float rafaga = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * t / SegundosDeCama);
-                float alta = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 2f * t / SegundosDeCama + 1.7f);
+                float rafaga = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 3f * t / SegundosDeCama);
+                float alta = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 5f * t / SegundosDeCama + 1.7f);
                 b[i] += viento[i] * rafaga + silbido[i] * alta * alta;
-            }
-            float[] cuando = { 1.1f, 1.45f, 4.2f };
-            for (int i = 0; i < cuando.Length; i++)
-            {
-                RafagaA(b, cuando[i], 0.9f, 25f, 120f, 0.35f, 0.02f, 4f, 5310 + i);
-                BarridoA(b, cuando[i], 0.5f, 55f, 32f, 7f, 0.2f);
             }
             return CerrarLazoA(b, "AmbienteValleViento");
         }

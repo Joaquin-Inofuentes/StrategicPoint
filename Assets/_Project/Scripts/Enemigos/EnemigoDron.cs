@@ -41,7 +41,7 @@ namespace SP.Enemigos
         Light luz;
         Renderer aroDePicada;
         Vector3 casa, velocidad;
-        float suelo, proximoSuelo, angulo, desdeFase, proximoPitido, proximoZumbido, proximoHumo, caidaVertical;
+        float suelo, proximoSuelo, angulo, desdeFase, proximoPitido, proximoHumo, caidaVertical;
         Resorte alabeo, cabeceo, pendulo;
         Oscilador flotacion;
         static readonly RaycastHit[] golpes = new RaycastHit[12];
@@ -151,11 +151,7 @@ namespace SP.Enemigos
                     break;
                 }
             }
-            if (Estado != Fase.Estallado && Application.isPlaying && Reloj >= proximoZumbido)
-            {
-                proximoZumbido = Reloj + 0.9f;
-                AudioDirector.PlayAt(SfxKind.DronZumbido, transform.position, 0.45f, 0.4f);
-            }
+            if (Estado != Fase.Estallado) LazoDeSonido.Mantener(transform, SfxKind.DronZumbido, 0.45f);
         }
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy && !s.Encarcelado;

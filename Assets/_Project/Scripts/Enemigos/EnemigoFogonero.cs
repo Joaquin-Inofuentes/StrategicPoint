@@ -49,7 +49,7 @@ namespace SP.Enemigos
         Light luz;
         Oscilador paso, respiro;
         Resorte golpe, retroceso, bamboleo;
-        float desdeFase, proximoPulso, proximoRugido, anguloDeLanza, caminando;
+        float desdeFase, proximoPulso, anguloDeLanza, caminando;
         Vector3 posicionPrevia;
         int perforadoPor = -1;
         IDisposable granadas;
@@ -253,11 +253,7 @@ namespace SP.Enemigos
             var rumbo = Quaternion.AngleAxis(AnguloDelBarrido, Vector3.up) * transform.forward;
             var direccion = (rumbo + Vector3.down * 0.1f).normalized;
             CB23_Lanzallamas.Emitir(boquilla.position, direccion, dt);
-            if (Application.isPlaying && Reloj >= proximoRugido)
-            {
-                proximoRugido = Reloj + 0.5f;
-                AudioDirector.PlayAt(SfxKind.LanzallamasChorro, boquilla.position, 0.85f, 1f);
-            }
+            LazoDeSonido.Mantener(boquilla, SfxKind.LanzallamasChorro, 0.85f);
             proximoPulso -= dt;
             if (proximoPulso > 0f) return;
             proximoPulso += SegundosEntrePulsos;
