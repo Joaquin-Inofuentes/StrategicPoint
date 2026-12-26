@@ -518,6 +518,7 @@ namespace SP.EditorTools
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.fieldOfView = fov;
             cam.farClipPlane = 1500f;
+            cam.nearClipPlane = Mathf.Max(0.3f, (hacia - desde).magnitude * 0.02f);   // de muy lejos, sin esto la profundidad no alcanza
             go.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = false;
             go.transform.position = desde;
             go.transform.LookAt(hacia);
