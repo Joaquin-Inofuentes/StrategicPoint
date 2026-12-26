@@ -555,14 +555,16 @@ namespace SP.EditorTools
                 {
                     Vector3 a = esquinas[i], b = esquinas[(i + 1) % 4];
                     float largo = Vector3.Distance(a, b);
-                    for (float d = 0f; d < largo; d += 1.9f)
+                    var cara = Quaternion.LookRotation(Vector3.Cross((b - a).normalized, Vector3.up));   // x local = a lo largo de la cara
+                    for (float d = 0f; d < largo; d += Rango(azar, 1.1f, 1.7f))
                     {
                         var p = new Vector3(c.x, 0f, c.z) + Vector3.Lerp(a, b, d / largo);
-                        if (rampas.Any(r => new Llano { a = Plano(r.abajo), b = Plano(r.arriba), r = r.anchoMedio + 0.9f }.Distancia(Plano(p)) < 0f)) continue;
-                        float alto = Rango(azar, 0.9f, 1.5f);
-                        mosaico.En(p.x, p.z).Bulto(new Vector3(p.x, y0 + Rango(azar, 0.3f, 1.4f), p.z), new Vector3(Rango(azar, 0.5f, 0.8f), alto, Rango(azar, 0.5f, 0.8f)), azar, 0.25f,
-                            azar.Next(3) == 0 ? Tinta.RocaClara : Tinta.Roca, Quaternion.Euler(0f, Rango(azar, 0f, 360f), 0f));
-                        if (azar.Next(4) == 0) mosaico.En(p.x, p.z).Bulto(new Vector3(p.x, y1 - 0.1f, p.z), new Vector3(0.7f, 0.25f, 0.7f), azar, 0.3f, Tinta.Pino, Quaternion.identity);
+                        if (rampas.Any(r => new Llano { a = Plano(r.abajo), b = Plano(r.arriba), r = r.anchoMedio + 1.6f }.Distancia(Plano(p)) < 0f)) continue;
+                        for (int k = 0; k < 2; k++)
+                            mosaico.En(p.x, p.z).Bulto(new Vector3(p.x, y0 + Rango(azar, 0.1f, 0.9f) + k * Rango(azar, 0.9f, 1.3f), p.z),
+                                new Vector3(Rango(azar, 1f, 1.7f), Rango(azar, 0.7f, 1.2f), Rango(azar, 0.3f, 0.6f)), azar, 0.3f,
+                                azar.Next(6) == 0 ? Tinta.RocaClara : Tinta.Roca, cara * Quaternion.Euler(Rango(azar, -8f, 8f), Rango(azar, -10f, 10f), Rango(azar, -25f, 25f)));
+                        if (azar.Next(4) == 0) mosaico.En(p.x, p.z).Bulto(new Vector3(p.x, y1 - 0.1f, p.z), new Vector3(0.8f, 0.28f, 0.6f), azar, 0.3f, Tinta.Pino, cara);
                     }
                 }
             }
