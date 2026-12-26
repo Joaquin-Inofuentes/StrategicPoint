@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SP.UI
 {
@@ -86,7 +87,7 @@ namespace SP.UI
         public float GroundY { get => groundY; set => groundY = value; }
         public float MapHalfExtent { get => mapHalfExtent; set => mapHalfExtent = value; }
 
-        void OnDisable() { if (Activo == this) Activo = null; }
+        void OnDisable() { if (Activo == this) Activo = null; if (Application.isPlaying && minimapCamera != null) minimapCamera.enabled = true; }
         void OnEnable()
         {
             RegistrarActivo();
@@ -95,6 +96,34 @@ namespace SP.UI
             // llega a buscar.
             rectSearchDone = minimapRect != null;
             ResolveCamera();
+            if (Application.isPlaying) AbaratarCamara();
+        }
+
+        // MDA (rendimiento): el minimapa es una segunda camara. No necesita sombras, postproceso ni las copias de color y
+        // profundidad, y con redibujarse 20 veces por segundo alcanza (la textura conserva el ultimo dibujo).
+        public const float DibujosPorSegundo = 20f;
+        float proximoDibujo;
+
+        void AbaratarCamara()
+        {
+            var cam = ResolveCamera();
+            if (cam == null) return;
+            var datos = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (datos == null) datos = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            datos.renderShadows = false;
+            datos.renderPostProcessing = false;
+            datos.antialiasing = AntialiasingMode.None;
+            datos.requiresDepthOption = CameraOverrideOption.Off;
+            datos.requiresColorOption = CameraOverrideOption.Off;
+        }
+
+        void Update()
+        {
+            var cam = minimapCamera;
+            if (cam == null || cam.targetTexture == null) return;
+            bool toca = Time.unscaledTime >= proximoDibujo;
+            if (toca) proximoDibujo = Mathf.Max(proximoDibujo + 1f / DibujosPorSegundo, Time.unscaledTime);
+            cam.enabled = toca;
         }
 
         // Bugs #043/#049: "en el minimapa los enemigos no vienen hacia mi / no aparecen los enemigos reales". El minimapa

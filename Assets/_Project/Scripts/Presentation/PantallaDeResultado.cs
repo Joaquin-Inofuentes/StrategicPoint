@@ -16,7 +16,7 @@ namespace SP.Presentation
     // Corre con tiempo NO escalado: la pantalla pone timeScale en 0.
     public static class PantallaDeResultado
     {
-        public const float DuracionFondo = 0.7f, EntreFilas = 0.17f, DuracionFila = 0.28f, DuracionConteo = 0.6f;
+        public const float DuracionFondo = 0.35f, EntreFilas = 0.07f, DuracionFila = 0.2f, DuracionConteo = 0.4f;   // MDA: antes 0,7 / 0,17 / 0,28 / 0,6
         const float AltoFila = 26f;
         static readonly Color ColorDestacado = new Color(1f, 0.86f, 0.38f, 1f);
 
@@ -134,19 +134,19 @@ namespace SP.Presentation
             if (fondo != null) fondo.color = new Color(colorFondo.r, colorFondo.g, colorFondo.b, 0f);
             if (grupoTitulo != null) grupoTitulo.alpha = 0f;
             if (grupoRazon != null) grupoRazon.alpha = 0f;
-            while (t < DuracionFondo + 0.25f)
+            while (t < DuracionFondo + 0.1f)
             {
                 t += Time.unscaledDeltaTime;
                 float kf = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / DuracionFondo));
                 if (fondo != null) fondo.color = new Color(colorFondo.r, colorFondo.g, colorFondo.b, colorFondo.a * kf);
                 if (degrade != null) degrade.color = new Color(0f, 0f, 0f, DegradeAlfa * kf);
-                float kt = Mathf.Clamp01((t - 0.2f) / 0.55f);
+                float kt = Mathf.Clamp01((t - 0.05f) / 0.35f);
                 if (titulo != null)
                 {
                     titulo.localScale = Vector3.one * Mathf.LerpUnclamped(1.45f, 1f, SalidaConRebote(kt));
                     grupoTitulo.alpha = Mathf.Clamp01(kt * 2f);
                 }
-                if (grupoRazon != null) grupoRazon.alpha = Mathf.Clamp01((t - 0.55f) / 0.3f);
+                if (grupoRazon != null) grupoRazon.alpha = Mathf.Clamp01((t - 0.2f) / 0.2f);
                 yield return null;
             }
             if (titulo != null) titulo.localScale = Vector3.one;
@@ -183,10 +183,10 @@ namespace SP.Presentation
 
             // 3) botones
             t = 0f;
-            while (t < 0.35f)
+            while (t < 0.2f)
             {
                 t += Time.unscaledDeltaTime;
-                foreach (var b in botones) b.alpha = Mathf.Clamp01(t / 0.35f);
+                foreach (var b in botones) b.alpha = Mathf.Clamp01(t / 0.2f);
                 yield return null;
             }
             foreach (var b in botones) { b.alpha = 1f; b.interactable = true; b.blocksRaycasts = true; }

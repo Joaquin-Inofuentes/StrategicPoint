@@ -68,7 +68,7 @@ namespace SP.Presentation
         // (Start ya puso 0%), pero SceneManager.LoadSceneAsync recien arranca
         // despues de esta espera, para que el jugador alcance a leer "CARGANDO"
         // antes de que el numero empiece a moverse.
-        const float EsperaInicial = 0.5f;
+        const float EsperaInicial = 0.1f;   // MDA 2026-12-26: antes 0,5 ("fluido y rapido")
 
         // Pedido explicito: "que termine de cargar lentamente, quiero que se
         // vea el porcentaje de carga lentamente" -- una escena chica carga de
@@ -77,7 +77,7 @@ namespace SP.Presentation
         // progreso real: sube a este ritmo fijo, mas lento que cualquier carga
         // real, y se queda esperando al progreso real solo si este fuera mas
         // lento todavia (nunca se adelanta a la carga de verdad).
-        const float DuracionMinimaCarga = 2.6f;
+        const float DuracionMinimaCarga = 0.9f;   // MDA 2026-12-26: antes 2,6; el porcentaje se sigue viendo subir
 
         // Minimo de tiempo que se ve esta pantalla. Si la escena destino ya esta
         // en cache (recargar SC_Gameplay al Reintentar, por ejemplo) la carga

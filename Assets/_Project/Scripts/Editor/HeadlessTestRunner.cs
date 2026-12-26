@@ -1931,8 +1931,8 @@ namespace SP.EditorTools
             // ahi mismo, sin llegar a correr ninguna fase despues de la 7.
             var durField = GetRequiredField(typeof(PlayerInputDriver), "PossessBlendSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             float duracion = (float)durField.GetRawConstantValue();
-            Check($"La duracion de transicion de posesion es de 2 segundos (pedido explicito, valor={duracion:0.00}s)",
-                Mathf.Approximately(duracion, 2f));
+            Check($"La duracion de transicion de posesion es de 0,6 s (pedido MDA: fluido y rapido, antes 2 s; valor={duracion:0.00}s)",
+                Mathf.Approximately(duracion, 0.6f));
 
             // --- Ciclar con [Q] ahora SI incluye a los montados ---
             vehicle.Mount(kes, VehicleSeatRole.Passenger1);
