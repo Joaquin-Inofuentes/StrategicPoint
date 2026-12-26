@@ -486,7 +486,7 @@ namespace SP.EditorTools
             Vector3 Suelo(Vector2 p, float sobre) => new Vector3(p.x, campo.En(p.x, p.y) + sobre, p.y);
             float mx = t.MitadX + 30f, mz = t.MitadZ + 30f;
             // monte y penas por fuera del limite
-            int cuantos = Mathf.RoundToInt((mx * mz - t.MitadX * t.MitadZ) * 4f / (t.Bosque ? 30f : 48f));
+            int cuantos = Mathf.RoundToInt((mx * mz - t.MitadX * t.MitadZ) * 4f / (t.Bosque ? 52f : 80f));
             for (int i = 0, puestos = 0; i < cuantos * 6 && puestos < cuantos; i++)
             {
                 var p = V(Rango(azar, -mx, mx), Rango(azar, -mz, mz));
