@@ -844,6 +844,7 @@ namespace SP.EditorTools
             RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 5000f;   // la planta sin bruma (no apagarla: cambia de variante)
             KitDeTerreno.Foto(salida + "/bruma_planta.png", new Vector3(0f, 560f, -1f), Vector3.zero, 42f, 1400, 1400);
             RenderSettings.fogStartDistance = inicio; RenderSettings.fogEndDistance = fin;
+            KitDeTerreno.Foto(salida + "/bruma_cenital.png", P(20f, -20f, 90f), P(20f, -19.5f, 0f), 60f);
             KitDeTerreno.Foto(salida + "/bruma_aerea.png", new Vector3(190f, 165f, -235f), new Vector3(-10f, 0f, 10f), 50f);
             KitDeTerreno.Foto(salida + "/bruma_tactica_centro.png", P(20f, -62f, 48f), P(0f, -2f, 0f));
             KitDeTerreno.Foto(salida + "/bruma_tactica_pueblo.png", P(125f, -105f, 36f), P(105f, -50f, 0f));
