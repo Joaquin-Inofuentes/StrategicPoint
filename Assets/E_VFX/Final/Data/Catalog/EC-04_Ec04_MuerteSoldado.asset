@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: EC-04_Ec04_MuerteSoldado
+  m_EditorClassIdentifier: 
+  Code: EC-04
+  Slug: Ec04_MuerteSoldado
+  DisplayName: Muerte de soldado
+  Description: "Impacto, ca\xEDda, sangre, charco y disoluci\xF3n del cuerpo."
+  Number: 23
+  Category: 5
+  Method: 6
+  Driver: 1
+  Titular: 0
+  LoopSeconds: 12
+  CaptureAtSeconds: 7.5
+  Declared:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  GraphPaths: []
+  Models:
+  - Vitals
+  - SoldierLifecycle
+  Composes:
+  - PS-04
+  - SH-OP-04
+  - SH-TR-04
+  - SH-EL-03
+  - SH-EL-01
+  Listens:
+  - SoldierPoseCue
+  - ResetCue
+  Station:
+    Row: 5
+    Column: 3
+    Kind: 1
+    Interactive: 1
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.02
+    MinChangedOverTime: 0.008
+  Integrated: 1
+  SchemaVersion: 1
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 0
+    DefaultEnabled: 1
+  Game:
+    Origin: 
+    Levels: []

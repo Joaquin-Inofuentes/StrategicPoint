@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: SH-EL-03_ShEl03_Disolucion
+  m_EditorClassIdentifier: 
+  Code: SH-EL-03
+  Slug: ShEl03_Disolucion
+  DisplayName: "Disoluci\xF3n del soldado ca\xEDdo"
+  Description: "El soldado ca\xEDdo se disuelve con borde incandescente."
+  Number: 11
+  Category: 2
+  Method: 0
+  Driver: 1
+  Titular: 1
+  LoopSeconds: 6
+  CaptureAtSeconds: 3.7
+  Declared:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 0
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 0
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  GraphPaths:
+  - Shaders/SH-EL-03_Disolucion.shadergraph
+  Models:
+  - SoldierLifecycle
+  - Vitals
+  Composes: []
+  Listens:
+  - DissolveCue
+  - ResetCue
+  Station:
+    Row: 2
+    Column: 2
+    Kind: 0
+    Interactive: 0
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.02
+    MinChangedOverTime: 0.01
+  Integrated: 1
+  SchemaVersion: 1
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 0
+    DefaultEnabled: 1
+  Game:
+    Origin: 
+    Levels: []

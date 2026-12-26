@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-TR-02",
+  "number": 6,
+  "slug": "ShTr02_VidrioRoto",
+  "name": "Vidrio roto",
+  "category": "ShaderTransparente",
+  "description": "Vidrio que se agrieta desde el impacto y estalla.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 3.65,
+  "titular": false,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "No",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-TR-02_VidrioRoto.shadergraph"],
+  "models": ["Destructible"],
+  "composes": [],
+  "listens": ["GlassCrackCue", "ResetCue"],
+  "station": { "row": 1, "column": 1, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec9e39084970adf4882ceb2ba37f1d57, type: 3}
+  m_Name: VFXF_CursadaBinding
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Cursada::DaVinci.VFXFinal.Cursada.View.CursadaBindingAsset
+  RendererDatas:
+  - {fileID: 11400000, guid: a739064156969be4fb3346ac91c02b25, type: 2}
+  PixelateFeatures:
+  - {fileID: 2175811612656136523, guid: a739064156969be4fb3346ac91c02b25, type: 2}
+  DitherFeatures:
+  - {fileID: -2709474449859103151, guid: a739064156969be4fb3346ac91c02b25, type: 2}
+  PixelateMaterial: {fileID: 2100000, guid: e3ad223254fe60c43aef18913f75e237, type: 2}
+  DitherMaterial: {fileID: 2100000, guid: e87b7dbe790d8514e841f83f503c72c7, type: 2}
+  SnowGround: {fileID: 2100000, guid: d08406fbd0de06b468a66a75e9ce0baa, type: 2}
+  SnowVehicle: {fileID: 2100000, guid: 05359cc266c436e4ebe71536514b1b53, type: 2}
+  Windshield: {fileID: 2100000, guid: e751d7941c84e184ebf5737a14c422c1, type: 2}
+  PatrolLights: {fileID: 2100000, guid: a6bf649868e78e74ebf4ec55fc108535, type: 2}
+  FogOuter: {fileID: 2100000, guid: 72a16b5ef84ee7546baf85b9227e9681, type: 2}
+  FogInner: {fileID: 2100000, guid: 049e0406f26fdfc4990456ec434db365, type: 2}
+  FogDomeMesh: {fileID: 199857283151296246, guid: bfce20aa4ad6e2f45915f71fba20744c, type: 3}
+  Water: {fileID: 2100000, guid: a32b9c4e688354d479e8896eadc0c9b2, type: 2}
+  OutlineGeometry: {fileID: 2100000, guid: 1bae218aa339a3c458e002f70d34449a, type: 2}
+  OutlinePost: {fileID: 2100000, guid: efbf9d19b69edfd4bac85fc37d56ad06, type: 2}
+  TracksMaskPreview: {fileID: 0}
+  TracksEffect: {fileID: 8926484042661614526, guid: 54b339ebc2cdc204db575d01d79ec82d, type: 3}
+  WiperMask: {fileID: 2100000, guid: 8cfbe7503eb51ca42ab0dd2619930c6a, type: 2}
+  SnowParticles: {fileID: 2100000, guid: a4e9c9157f91e6143adaeed34a99926f, type: 2}
+  FogParticlesPrefab: {fileID: 8731662643872871860, guid: 4e12e9c86b02c654b8a5b43b70028dc8, type: 3}

@@ -1,0 +1,742 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fff1463e9bff84b4d8a8b7b6404ff732, type: 3}
+  m_Name: SoundBank_SP_Showcase
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Audio::DaVinci.VFXFinal.Audio.SoundBankAsset
+  rules:
+  - Id: 1
+    Enabled: 1
+    Clips: []
+    Lengths: []
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.5
+    MaxSimultaneous: 3
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 32
+    FallbackPitch: 0.55
+    FallbackVolume: 0.9
+    Note: "Sin clip propio (WP-16 no encontr\xF3 un silbido descendente CC0): respaldo FlareLaunch bajado de tono. En el juego apagado por la tabla del anexo E SP 4.2; SfxKind no tiene silbido de ob\xFAs, decide el Integrador."
+  - Id: 2
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: f7e0d8323fbae9543a122148f83e58c4, type: 3}
+    - {fileID: 8300000, guid: c0ae9ba6f846ad54fb574fc1d8fc1d84, type: 3}
+    - {fileID: 8300000, guid: c60d8888c723429409d7a68827584c33, type: 3}
+    Lengths:
+    - 5.611247
+    - 0.32548752
+    - 0.8455329
+    Volume: 1
+    Pitch: 1
+    PitchVariation: 0.05
+    Cooldown: 0.08
+    MaxSimultaneous: 4
+    Channel: 0
+    Spatial: 3
+    Priority01: 0.9
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: "Explosi\xF3n base: el juego tiene la suya."
+  - Id: 3
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 2e00c5ec2df6f6640b67094084528f37, type: 3}
+    - {fileID: 8300000, guid: 237cf4e7dc2a1054d8241f06a194fd8b, type: 3}
+    Lengths:
+    - 4.5320864
+    - 4.887256
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0.05
+    Cooldown: 0.15
+    MaxSimultaneous: 3
+    Channel: 0
+    Spatial: 3
+    Priority01: 0.7
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: "Explosi\xF3n base: el juego tiene la suya."
+  - Id: 4
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 1567c546282c30249b4757ddc2d9eb88, type: 3}
+    - {fileID: 8300000, guid: f324231006e00894985b1d28b75fea61, type: 3}
+    Lengths:
+    - 0.16478458
+    - 0.9374603
+    Volume: 0.7
+    Pitch: 0.7
+    PitchVariation: 0.06
+    Cooldown: 0.1
+    MaxSimultaneous: 3
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.4
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 'Sin clip propio en WP-16: se prestan dos impactos, bajados de tono. El juego tiene SfxKind.GrenadeBounce.'
+  - Id: 5
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 9f95c2f9c86090f4a96676f4102bd337, type: 3}
+    Lengths:
+    - 12
+    Volume: 0.6
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 6
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: cc716b5eeb8979d4cad2977476c44762, type: 3}
+    - {fileID: 8300000, guid: 8263d46b2ae57f747a817d6fa515ff47, type: 3}
+    Lengths:
+    - 1.8140589
+    - 1.3970522
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.1
+    MaxSimultaneous: 3
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: "El anexo E SP 4.2 lo enciende s\xF3lo si el juego no reproduce SfxKind.VidrioRoto en ese punto: hace falta un aviso del puente (pedido). Hasta entonces, apagado en el juego."
+  - Id: 7
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: b95ab7b2f9781ae46ae996de695482a3, type: 3}
+    - {fileID: 8300000, guid: 6fd422272c00c774e97c6aca7e6a65f2, type: 3}
+    - {fileID: 8300000, guid: 1567c546282c30249b4757ddc2d9eb88, type: 3}
+    - {fileID: 8300000, guid: 83244ca436f558a4db296d9f761d1967, type: 3}
+    - {fileID: 8300000, guid: f324231006e00894985b1d28b75fea61, type: 3}
+    - {fileID: 8300000, guid: 2aaf51f7ab08a7c44ba772f275b7afaf, type: 3}
+    - {fileID: 8300000, guid: 1211299f6f9b89f429075e40f33a95dc, type: 3}
+    Lengths:
+    - 1.5893197
+    - 0.7854648
+    - 0.16478458
+    - 0.31015873
+    - 0.9374603
+    - 0.52682537
+    - 0.11512472
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.08
+    Cooldown: 0.03
+    MaxSimultaneous: 6
+    Channel: 0
+    Spatial: 2
+    Priority01: 0.3
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: "Siete variantes por material; la cue no lleva superficie, as\xED que se elige al azar. Impactos nativos: apagado en el juego."
+  - Id: 8
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 4bfc9d1d886d067498911c28d3be6d49, type: 3}
+    Lengths:
+    - 3.9808164
+    Volume: 1
+    Pitch: 1
+    PitchVariation: 0.03
+    Cooldown: 0.3
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 3
+    Priority01: 0.8
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: No figura entre los que suenan (anexo E SP 4.2); el refuerzo en el juego es DebrisFall.
+  - Id: 9
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 98ae24ee1985d7b4dbda3a1a3a0cd168, type: 3}
+    Lengths:
+    - 1.1691383
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.2
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 'Alias de FlareIgnite para SoundCueController (Fase 1). En el juego lo cubre FlareIgnite: no se duplica.'
+  - Id: 10
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: fd62dec4238c2d14cb80870295083d1c, type: 3}
+    Lengths:
+    - 14
+    Volume: 0.5
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 2
+    Spatial: 0
+    Priority01: 0.3
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 11
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: d83c9f1c0fb0fb548841af7224d67336, type: 3}
+    Lengths:
+    - 0.15582767
+    Volume: 0.6
+    Pitch: 1
+    PitchVariation: 0.05
+    Cooldown: 0.04
+    MaxSimultaneous: 3
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 12
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 0be4a9be3a9ce0a4ab54bf3ff0dffedf, type: 3}
+    Lengths:
+    - 0.4305669
+    Volume: 0.7
+    Pitch: 1
+    PitchVariation: 0.03
+    Cooldown: 0.06
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.7
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 13
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 0d5399837ed61fe4fa3ce3469584f2a4, type: 3}
+    Lengths:
+    - 0.6490476
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.03
+    Cooldown: 0.08
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.8
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 14
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 0be4a9be3a9ce0a4ab54bf3ff0dffedf, type: 3}
+    Lengths:
+    - 0.4305669
+    Volume: 0.6
+    Pitch: 0.8
+    PitchVariation: 0.03
+    Cooldown: 0.1
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.7
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: "Mismo clip que HitMarkerKill, m\xE1s grave (el cat\xE1logo de WP-16 los junta en una fila)."
+  - Id: 15
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 48687e0e306bac84f8599548ab78bfd4, type: 3}
+    Lengths:
+    - 0.29462585
+    Volume: 0.7
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.1
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 16
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 3c9af3694a554ed40a173ff8891461ef, type: 3}
+    Lengths:
+    - 0.10451247
+    Volume: 0.6
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.3
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 17
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 2cd79f443dfa1a442a02c628a627dcaf, type: 3}
+    Lengths:
+    - 0.56165534
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.3
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.8
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 18
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 060301bcc6c097e48b83bb88ceb426bf, type: 3}
+    Lengths:
+    - 0.3236508
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.3
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.9
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 19
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: dfe6c784d4d235f4db3c783156dcce96, type: 3}
+    Lengths:
+    - 0.500703
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.5
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.9
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 20
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 02d1630a6a4292f49b707b2bbf1ee7a5, type: 3}
+    Lengths:
+    - 1.6000227
+    Volume: 0.7
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.1
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 21
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 18f7dcb74a362ca43873ecaae431f0d5, type: 3}
+    Lengths:
+    - 0.94696146
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 1
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 1
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 22
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 811d4f4b45c46934e8044cc95ad0cd13, type: 3}
+    Lengths:
+    - 1.4355782
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 1
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 1
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 23
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 5df143fcf0e6843499597cf3f5ec4635, type: 3}
+    - {fileID: 8300000, guid: 838e14cffd5f75147acc3f39a1c33459, type: 3}
+    Lengths:
+    - 3.5000226
+    - 5.9220862
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 1
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 1
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: GongMedal entra como variante (WP-16).
+  - Id: 24
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 3477a4750d94cf742a6a368b84543772, type: 3}
+    Lengths:
+    - 4.4462585
+    Volume: 0.9
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 1
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 1
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 25
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 9d40757c561626149a00c722a042aece, type: 3}
+    Lengths:
+    - 5.000023
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 1
+    MaxSimultaneous: 1
+    Channel: 1
+    Spatial: 0
+    Priority01: 1
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 26
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 766d01161db89804d83a6c35f4a0f8f1, type: 3}
+    Lengths:
+    - 14
+    Volume: 0.35
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 2
+    Spatial: 0
+    Priority01: 0.3
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 27
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 58ebb8e5536aeb84e838a3fc7f484284, type: 3}
+    Lengths:
+    - 14
+    Volume: 0.3
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 2
+    Spatial: 0
+    Priority01: 0.3
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 28
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 2ce2abb93bf237d40a3c704bce87a099, type: 3}
+    Lengths:
+    - 9.271451
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.3
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 29
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 911905865b49bff49b314f8130a1b3a3, type: 3}
+    Lengths:
+    - 10
+    Volume: 0.4
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.3
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 30
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 98ae24ee1985d7b4dbda3a1a3a0cd168, type: 3}
+    Lengths:
+    - 1.1691383
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.04
+    Cooldown: 0.2
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 31
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: aa6eb09867fe9784bb1e0d5b73b5985a, type: 3}
+    Lengths:
+    - 8
+    Volume: 0.5
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0
+    MaxSimultaneous: 0
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.4
+    Loop: 1
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 32
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 6ac2fb1605dd8a540888f8a1eab0a712, type: 3}
+    Lengths:
+    - 3.0000226
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.05
+    Cooldown: 0.3
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.5
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 33
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 0cb3565c8647c434d8bd4a464932cfec, type: 3}
+    Lengths:
+    - 1.1089569
+    Volume: 0.8
+    Pitch: 1
+    PitchVariation: 0.05
+    Cooldown: 0.3
+    MaxSimultaneous: 2
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 34
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: aa1e60d277e0d78449c72c67e2cadfde, type: 3}
+    Lengths:
+    - 6.000023
+    Volume: 0.35
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 3
+    MaxSimultaneous: 1
+    Channel: 0
+    Spatial: 0
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 35
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 3eb5587f102c53f458fb5e07c9ab4655, type: 3}
+    Lengths:
+    - 0.8230612
+    Volume: 0.4
+    Pitch: 1
+    PitchVariation: 0.08
+    Cooldown: 0.2
+    MaxSimultaneous: 3
+    Channel: 0
+    Spatial: 1
+    Priority01: 0.3
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 36
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 844db81254ae93545a381d5f99be8a6a, type: 3}
+    Lengths:
+    - 0.15820862
+    Volume: 0.7
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.05
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.6
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  - Id: 37
+    Enabled: 1
+    Clips:
+    - {fileID: 8300000, guid: 30eb6fc62c8d3274abc9e408e5cbcfbe, type: 3}
+    Lengths:
+    - 0.055170067
+    Volume: 0.5
+    Pitch: 1
+    PitchVariation: 0
+    Cooldown: 0.05
+    MaxSimultaneous: 2
+    Channel: 1
+    Spatial: 0
+    Priority01: 0.4
+    Loop: 0
+    FallbackId: 0
+    FallbackPitch: 1
+    FallbackVolume: 1
+    Note: 
+  maxTotalVoices: 12
+  maxLoops: 8

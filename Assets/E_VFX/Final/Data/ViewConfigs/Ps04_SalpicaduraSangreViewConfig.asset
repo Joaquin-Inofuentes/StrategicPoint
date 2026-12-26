@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5829920fc07ce314f897cab39c190b9f, type: 3}
+  m_Name: Ps04_SalpicaduraSangreViewConfig
+  m_EditorClassIdentifier: 
+  GroundHeightMode: 0
+  FixedGroundHeight: 0
+  DropsMin: 24
+  DropsMax: 90
+  MistCount: 14
+  StainsMin: 4
+  StainsMax: 18
+  SpeedMin: 2
+  SpeedMax: 7
+  SpreadDegrees: 35
+  Gravity: 9.81
+  DropLifetimeMax: 1.3
+  MistSeconds: 0.35
+  StainSeconds: 2.2
+  StainDelayRange: {x: 0.15, y: 1.2}
+  StainLift: 0.004
+  BloodColor: {r: 0.32, g: 0.015, b: 0.02, a: 1}
+  MistColor: {r: 0.38, g: 0.03, b: 0.03, a: 0.45}
+  Pool:
+    Prewarm: 2
+    Max: 6
+    Overflow: 0
+    MaxLifetimeSeconds: 6
+  StillFramesToPause: 4

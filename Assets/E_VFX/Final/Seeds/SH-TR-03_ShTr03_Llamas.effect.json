@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-TR-03",
+  "number": 7,
+  "slug": "ShTr03_Llamas",
+  "name": "Llamas de la incendiaria",
+  "category": "ShaderTransparente",
+  "description": "Lenguas de fuego que ondulan y se degradan.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 3.5,
+  "titular": true,
+  "method": "ShaderGraphUnlit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-TR-03_Llamas.shadergraph"],
+  "models": ["Combustion", "Grenade", "Wind"],
+  "composes": [],
+  "listens": ["FlameCue", "WindCue", "ResetCue"],
+  "station": { "row": 1, "column": 2, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

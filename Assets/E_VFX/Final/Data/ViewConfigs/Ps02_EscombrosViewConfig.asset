@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc8c315c522039428cc6ea112db67ca, type: 3}
+  m_Name: Ps02_EscombrosViewConfig
+  m_EditorClassIdentifier: 
+  Profiles:
+  - Family: 3
+    DebrisMesh: {fileID: 4300000, guid: 2cc311dd61672914c970beabe446c75e, type: 2}
+    DebrisColor: {r: 0.56, g: 0.55, b: 0.52, a: 1}
+    FragmentColor: {r: 0.66, g: 0.64, b: 0.6, a: 1}
+    DustColor: {r: 0.8, g: 0.78, b: 0.74, a: 0.85}
+    DustLife: {x: 3.4, y: 4}
+    SparkColor: {r: 4, g: 2.2, b: 0.8, a: 1}
+    Chunks: 22
+    Fragments: 30
+    Dust: 22
+    Sparks: 0
+    MinSpeed: 2.5
+    MaxSpeed: 6.5
+    DirectionFocus: 0.7
+    Gravity: 9.81
+    Bounce: 0.3
+    ChunkScale: 1
+    DustScale: 0.6
+    RestOffset: 0.1
+  - Family: 2
+    DebrisMesh: {fileID: 4300000, guid: e11d9b2a19652be4d8cbe4f2b84df651, type: 2}
+    DebrisColor: {r: 0.55, g: 0.38, b: 0.2, a: 1}
+    FragmentColor: {r: 0.72, g: 0.55, b: 0.32, a: 1}
+    DustColor: {r: 0.76, g: 0.62, b: 0.42, a: 0.55}
+    DustLife: {x: 2.4, y: 3}
+    SparkColor: {r: 4, g: 2.2, b: 0.8, a: 1}
+    Chunks: 26
+    Fragments: 24
+    Dust: 8
+    Sparks: 0
+    MinSpeed: 4
+    MaxSpeed: 9
+    DirectionFocus: 0.6
+    Gravity: 9.81
+    Bounce: 0.45
+    ChunkScale: 1.4
+    DustScale: 0.45
+    RestOffset: 0.03
+  - Family: 0
+    DebrisMesh: {fileID: 4300000, guid: beaea38347c5bf34e881f542b7ecacfc, type: 2}
+    DebrisColor: {r: 0.36, g: 0.26, b: 0.17, a: 1}
+    FragmentColor: {r: 0.42, g: 0.31, b: 0.2, a: 1}
+    DustColor: {r: 0.5, g: 0.37, b: 0.24, a: 0.85}
+    DustLife: {x: 3.2, y: 3.8}
+    SparkColor: {r: 4, g: 2.2, b: 0.8, a: 1}
+    Chunks: 18
+    Fragments: 36
+    Dust: 20
+    Sparks: 0
+    MinSpeed: 2.5
+    MaxSpeed: 6.5
+    DirectionFocus: 0.7
+    Gravity: 9.81
+    Bounce: 0.15
+    ChunkScale: 0.9
+    DustScale: 0.6
+    RestOffset: 0.09
+  - Family: 4
+    DebrisMesh: {fileID: 4300000, guid: 40c0b47add2069149982a17490b7c412, type: 2}
+    DebrisColor: {r: 0.32, g: 0.33, b: 0.35, a: 1}
+    FragmentColor: {r: 0.5, g: 0.52, b: 0.55, a: 1}
+    DustColor: {r: 0.24, g: 0.23, b: 0.22, a: 0.5}
+    DustLife: {x: 2.6, y: 3.2}
+    SparkColor: {r: 1.2, g: 0.62, b: 0.16, a: 1}
+    Chunks: 16
+    Fragments: 18
+    Dust: 6
+    Sparks: 60
+    MinSpeed: 4
+    MaxSpeed: 10
+    DirectionFocus: 0.5
+    Gravity: 9.81
+    Bounce: 0.4
+    ChunkScale: 1.2
+    DustScale: 0.45
+    RestOffset: 0.02
+  - Family: 5
+    DebrisMesh: {fileID: 4300000, guid: 40c0b47add2069149982a17490b7c412, type: 2}
+    DebrisColor: {r: 0.62, g: 0.78, b: 0.82, a: 1}
+    FragmentColor: {r: 0.85, g: 0.95, b: 1, a: 1}
+    DustColor: {r: 0.88, g: 0.92, b: 0.95, a: 0.3}
+    DustLife: {x: 2, y: 2.6}
+    SparkColor: {r: 4, g: 2.2, b: 0.8, a: 1}
+    Chunks: 18
+    Fragments: 40
+    Dust: 4
+    Sparks: 0
+    MinSpeed: 2
+    MaxSpeed: 5.5
+    DirectionFocus: 0.6
+    Gravity: 9.81
+    Bounce: 0.25
+    ChunkScale: 1
+    DustScale: 0.35
+    RestOffset: 0.02
+  MinAmountFactor: 0.35
+  HotCoolSeconds: 2.5
+  HotCoolPower: 1.6
+  HotExtraSparks: 24
+  FragmentLifeSeconds: 0.9
+  SparkLifeSeconds: 0.8
+  DustHoldFraction: 0.7
+  DustHoldAge: 0.15
+  DustEndAge: 0.85
+  WindAcceleration: 1.5
+  HideSourceRadius: 0.6

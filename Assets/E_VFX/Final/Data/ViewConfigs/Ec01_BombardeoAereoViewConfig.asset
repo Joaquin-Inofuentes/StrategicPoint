@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee4aeed98e4727d4bb80439f826f59ae, type: 3}
+  m_Name: Ec01_BombardeoAereoViewConfig
+  m_EditorClassIdentifier: 
+  MarkerPool:
+    Prewarm: 5
+    Max: 12
+    Overflow: 0
+    MaxLifetimeSeconds: 15
+  MarkerColor: {r: 1, g: 0.38, b: 0.08, a: 1}
+  MarkerFadeOutSeconds: 0.3
+  MarkerLift: 0.03
+  StreakPool:
+    Prewarm: 3
+    Max: 8
+    Overflow: 0
+    MaxLifetimeSeconds: 3
+  StreakSeconds: 0.4
+  StreakOrigin: {x: -3, y: 24, z: 7}
+  StreakStretch: 3

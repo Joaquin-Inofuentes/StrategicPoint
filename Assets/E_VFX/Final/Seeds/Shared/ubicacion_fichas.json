@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "descripcion": "Ajuste por estación de la ubicación de la ficha 3D (plan 7.3), respecto del ancla de cámara de la estación: distance (m, horizontal), bearing (grados a la derecha de la mirada) y lift (m que sube o baja la placa sobre su altura de 1,4 m; el poste se estira y el pie queda en el suelo). Una estación sin fila usa 4,5 m, 28 grados y lift 0. Lo lee ShowcaseSceneBuilder (FichaPlacementTable). INT-5, ola 5: REV-A y REV-B encontraron fichas que tapaban utilería del efecto o salían cortadas.",
+  "fichas": [
+    { "code": "SH-TR-01", "distance": 4.5, "bearing": 28.0, "lift": 0.35, "motivo": "La esquina inferior izquierda tapaba el pasto del borde derecho por donde pasa el empujador. Un poco más alta, el cantero queda libre." },
+    { "code": "SH-OP-02", "distance": 4.5, "bearing": 28.0, "lift": 1.0, "motivo": "Con la cámara nueva de la ola 5 (más alta, mirando los charcos desde arriba) la placa tapaba el costado derecho del parche. Más alta queda sobre el muro del fondo y sólo el poste cruza el terreno." },
+    { "code": "SH-TR-04", "distance": 3.6, "bearing": 25.0, "lift": -0.6, "motivo": "Cámara en picada y cercana: a 1,4 m de alto la placa salía por arriba del cuadro (cortada en 3 de 4 tomas). Más cerca, más baja y un poco hacia la mirada entra entera a la derecha del charco; a 3,6 m (no 3,3) el casco del soldado tendido no tapa la esquina de la placa en el primer plano de la ficha. No bajar de -0,6: el pie de la placa queda a ras de la tarima y más abajo se esconde la última línea." },
+    { "code": "SH-EL-01", "distance": 4.5, "bearing": 28.0, "lift": 0.5, "motivo": "La caja azul (categoría vehículo) quedaba detrás de la esquina inferior izquierda y su relleno de rayos X se dibujaba sobre el pie de la ficha. Más alta, la placa no se cruza con la caja." },
+    { "code": "SH-EL-03", "distance": 5.8, "bearing": 30.5, "lift": 0.0, "motivo": "El brazo del tercer maniquí tapaba el borde izquierdo (corchete, primera letra e íconos). Más lejos y más a la derecha queda libre." },
+    { "code": "PS-02", "distance": 5.3, "bearing": 30.0, "lift": 0.0, "motivo": "Tapaba la mitad derecha del pedestal de vidrio. Más lejos y a la derecha el quinto pedestal queda entero." },
+    { "code": "EC-01", "distance": 5.5, "bearing": 29.0, "lift": 1.15, "motivo": "Tapaba el muro derecho (SH-OP-01, de costado en x 4,2). Arriba, sobre el cielo, deja ver el muro y el marcador." },
+    { "code": "EC-03", "distance": 4.5, "bearing": 28.0, "lift": -0.65, "motivo": "La ventana (SH-TR-02, en x 3,3 y 1,5 m de alto) quedaba entera detrás de la ficha. Más baja, la placa queda debajo del paño y sólo cruza las patas del marco." }
+  ]
+}

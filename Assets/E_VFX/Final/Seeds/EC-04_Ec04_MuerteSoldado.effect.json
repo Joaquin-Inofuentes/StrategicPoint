@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EC-04",
+  "number": 23,
+  "slug": "Ec04_MuerteSoldado",
+  "name": "Muerte de soldado",
+  "category": "Complejo",
+  "description": "Impacto, caída, sangre, charco y disolución del cuerpo.",
+  "loopSeconds": 12.0,
+  "captureAtSeconds": 7.5,
+  "titular": false,
+  "method": "Compuesto",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "Yes",
+    "ownAssets": "Yes"
+  },
+  "graphs": [],
+  "models": ["Vitals", "SoldierLifecycle"],
+  "composes": ["PS-04", "SH-OP-04", "SH-TR-04", "SH-EL-03", "SH-EL-01"],
+  "listens": ["SoldierPoseCue", "ResetCue"],
+  "station": { "row": 5, "column": 3, "kind": "Arena", "interactive": true, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.008 }
+}

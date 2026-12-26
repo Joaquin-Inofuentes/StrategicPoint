@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f488aa0f992a7c84ebab4842f0113f3e, type: 3}
+  m_Name: Lg06_ObjetivoCumplidoViewConfig_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg06_ObjetivoCumplidoViewConfig
+  StateProperty: _Estado
+  CollapseProperty: _Colapso
+  ColorProperty: _ColorObjetivo
+  HeightProperty: _Altura
+  RadiusProperty: _Radio
+  FlashProperty: _Destello
+  IntensityProperty: _Intensidad
+  ProgressProperty: _Avance
+  Height: 12
+  Radius: 1.1
+  RingStartRadius: 1
+  RingEndRadius: 10
+  ActiveDimAfterSeconds: 3.5
+  ActiveDimLevel: 0.35
+  ActiveDimFadeSeconds: 1
+  AppearSeconds: 0.35
+  CollapseSeconds: 0.78
+  CollapseFadePortion: 0.35
+  FlashSeconds: 0.4
+  HideSeconds: 0.25
+  FailSeconds: 0.6
+  RingSeconds: 0.9
+  KindColors:
+  - {r: 0.25, g: 1, b: 0.45, a: 1}
+  - {r: 0.35, g: 1, b: 0.3, a: 1}
+  - {r: 0.75, g: 1, b: 0.25, a: 1}
+  - {r: 0.3, g: 1, b: 0.7, a: 1}
+  - {r: 0.3, g: 1, b: 0.35, a: 1}
+  - {r: 0.25, g: 1, b: 0.6, a: 1}
+  - {r: 0.4, g: 1, b: 0.5, a: 1}
+  - {r: 0.25, g: 0.95, b: 0.85, a: 1}
+  - {r: 0.5, g: 1, b: 0.4, a: 1}
+  FailedColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  Epsilon: 0.001

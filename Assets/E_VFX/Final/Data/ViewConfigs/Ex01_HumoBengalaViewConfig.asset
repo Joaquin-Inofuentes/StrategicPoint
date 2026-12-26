@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dafe4f14f45634f80799436d6f03fb, type: 3}
+  m_Name: Ex01_HumoBengalaViewConfig
+  m_EditorClassIdentifier: 
+  Colors:
+  - {r: 0.88, g: 0.12, b: 0.1, a: 0.9}
+  - {r: 0.16, g: 0.72, b: 0.22, a: 0.9}
+  - {r: 0.95, g: 0.8, b: 0.14, a: 0.9}
+  - {r: 0.55, g: 0.2, b: 0.85, a: 0.9}
+  SparkWhiteness: 0.55
+  SmokeRate: 30
+  Density: 1
+  SparkRate: 60
+  SmokeLifetimeMax: 7
+  ActiveSmokeAge: 0.2
+  Buoyancy: 1.6
+  WindSpeedMax: 4
+  TopHeight: 9
+  LightIntensity: 3
+  LightRange: 3
+  FlickerAmount: 0.35
+  FlickerHz: 9
+  GlowIntensity: 1
+  Pool:
+    Prewarm: 2
+    Max: 4
+    Overflow: 0
+    MaxLifetimeSeconds: 80
+  StillFramesToPause: 4

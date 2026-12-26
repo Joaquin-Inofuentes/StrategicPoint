@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-TR-01",
+  "number": 5,
+  "slug": "ShTr01_VegetacionViento",
+  "name": "Vegetación con viento",
+  "category": "ShaderTransparente",
+  "description": "Hojas y pasto mecidos por viento, pasos y explosiones.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 5.3,
+  "titular": true,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-TR-01_VegetacionViento.shadergraph"],
+  "models": ["Wind", "Combustion", "Grenade"],
+  "composes": [],
+  "listens": ["WindCue", "FoliageImpulseCue", "FoliageBurnCue", "ResetCue"],
+  "station": { "row": 1, "column": 0, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

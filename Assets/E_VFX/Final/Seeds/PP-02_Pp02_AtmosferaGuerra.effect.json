@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PP-02",
+  "number": 14,
+  "slug": "Pp02_AtmosferaGuerra",
+  "name": "Humo, polvo y niebla de guerra",
+  "category": "PostProceso",
+  "description": "Niebla en bosque, ceniza en ciudad, con viñeta.",
+  "loopSeconds": 12.0,
+  "captureAtSeconds": 4.5,
+  "titular": false,
+  "method": "FullscreenShaderGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/PP-02_AtmosferaGuerra.shadergraph"],
+  "models": ["Weather", "Wind"],
+  "composes": [],
+  "listens": ["AtmosphereCue", "WindCue", "ResetCue"],
+  "station": { "row": 3, "column": 1, "kind": "Monitor", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.01 }
+}

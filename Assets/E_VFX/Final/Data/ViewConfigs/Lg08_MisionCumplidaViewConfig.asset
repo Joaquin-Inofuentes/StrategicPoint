@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 720758289be85b643b5c01c7300736c0, type: 3}
+  m_Name: Lg08_MisionCumplidaViewConfig
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg08_MisionCumplidaViewConfig
+  SweepSeconds: 0.6
+  BandDirection: {x: 1, y: 0.42}
+  BandSoftness: 0.05
+  SlowScale: 0.35
+  SlowStartSeconds: 0.12
+  SlowEaseInSeconds: 0.08
+  SlowSeconds: 1.2
+  SlowEaseOutSeconds: 0.3
+  BarsHeight: 0.085
+  VignetteStrength: 0.55
+  BarsColor: {r: 0, g: 0, b: 0, a: 1}
+  RibbonDelaySeconds: 0.25
+  RibbonDropSeconds: 0.55
+  RibbonUnrollSeconds: 0.7
+  RibbonRiseSeconds: 0.45
+  GlintDelaySeconds: 0.5
+  GlintSeconds: 0.8
+  OverlayDistance: 0.6
+  OverlayMargin: 1.15
+  RibbonWidthFraction: 0.62
+  RibbonThickness: 0.55
+  RibbonRestHeight: 0.27
+  RibbonOvershoot: 1.3
+  WaveAmplitudeDrop: 0.12
+  WaveAmplitudeRest: 0.035
+  WaveFrequency: 3
+  WaveSpeed: 2.2
+  WaveVertical: 0.35
+  FoldShading: 0.8
+  StartStyle:
+    Title: "NUEVA MISI\xD3N"
+    BandColor: {r: 0.55, g: 0.66, b: 0.42, a: 1}
+    CoreColor: {r: 0.86, g: 0.92, b: 0.78, a: 1}
+    BandWidth: 0.12
+    RibbonColor: {r: 0.16, g: 0.2, b: 0.14, a: 0.92}
+    TrimColor: {r: 0.55, g: 0.66, b: 0.42, a: 1}
+    TextColor: {r: 0.92, g: 0.95, b: 0.88, a: 1}
+    HoldSeconds: 2.2
+    SlowMotion: 0
+    ShowSummary: 0
+  CompleteStyle:
+    Title: "MISI\xD3N CUMPLIDA"
+    BandColor: {r: 1, g: 0.74, b: 0.2, a: 1}
+    CoreColor: {r: 1, g: 0.95, b: 0.72, a: 1}
+    BandWidth: 0.24
+    RibbonColor: {r: 0.78, g: 0.56, b: 0.12, a: 0.95}
+    TrimColor: {r: 1, g: 0.9, b: 0.55, a: 1}
+    TextColor: {r: 0.13, g: 0.09, b: 0.02, a: 1}
+    HoldSeconds: 3.6
+    SlowMotion: 1
+    ShowSummary: 1
+  FailedStyle:
+    Title: "MISI\xD3N FALLIDA"
+    BandColor: {r: 0.86, g: 0.14, b: 0.1, a: 1}
+    CoreColor: {r: 1, g: 0.55, b: 0.45, a: 1}
+    BandWidth: 0.2
+    RibbonColor: {r: 0.42, g: 0.06, b: 0.05, a: 0.95}
+    TrimColor: {r: 0.86, g: 0.25, b: 0.2, a: 1}
+    TextColor: {r: 1, g: 0.9, b: 0.86, a: 1}
+    HoldSeconds: 3
+    SlowMotion: 0
+    ShowSummary: 0
+  MissionIds: 0100000002000000030000000b00000015000000i
+  MissionNames:
+  - BOSQUE
+  - RUTA
+  - CIUDAD
+  - ALDEA
+  - TUTORIAL
+  MissionFallback: "MISI\xD3N {0}"
+  KillsLabel: BAJAS
+  HeadshotsLabel: A LA CABEZA
+  ScoreLabel: PTS
+  Separator: " \xB7 "

@@ -1,0 +1,311 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "effect.schema.json",
+  "title": "Seed de un efecto del showcase VFX",
+  "description": "Esquema (JSON Schema draft-07) de Seeds/<Código>_<Slug>.effect.json (los 29 de Fase 1, esquema 1) y de Seeds/Logros/LG-xx_<Slug>.effect.json (los 10 de logro, esquema 2). Plan, sección 7.1; contrato v2-SP (WP-10). Lo valida ArchitectureTests.Seeds_MatchSchema, SeedTests y tools/seed_check.py con las mismas palabras clave.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "code", "number", "slug", "name", "category", "description", "loopSeconds", "captureAtSeconds",
+    "titular", "method", "dynamicDriver", "checks", "graphs", "models", "composes", "listens", "station", "capture"
+  ],
+  "properties": {
+    "schema": { "description": "Versión del formato del seed: 1 (Fase 1) o 2 (v2-SP: agrega tuning y game).", "enum": [1, 2] },
+    "code": {
+      "description": "Código de ficha: SH-OP, SH-TR, SH-EL, PP, PS, EC, EX o LG más el número dentro de la categoría.",
+      "type": "string",
+      "pattern": "^(SH-(OP|TR|EL)-0[1-4]|PP-0[1-3]|PS-0[1-4]|EC-0[1-4]|EX-0[1-6]|LG-(0[1-9]|10))$"
+    },
+    "number": { "description": "Número global del efecto (1 a 29 de Fase 1, 30 a 39 de logro).", "type": "integer", "minimum": 1, "maximum": 39 },
+    "slug": {
+      "description": "Identificador C# y de carpetas (plan, sección 3).",
+      "type": "string",
+      "pattern": "^(ShOp|ShTr|ShEl|Pp|Ps|Ec|Ex|Lg)[0-9]{2}_[A-Z][A-Za-z0-9]*$"
+    },
+    "name": { "description": "Nombre en la ficha: 32 caracteres como máximo.", "type": "string", "minLength": 1, "maxLength": 32 },
+    "category": { "$ref": "#/definitions/category" },
+    "description": {
+      "description": "Descripción de ficha: 10 palabras como máximo, sin blancos de más.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^\\S+(\\s+\\S+){0,9}$"
+    },
+    "loopSeconds": { "description": "Duración del loop de la estación.", "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+    "captureAtSeconds": { "description": "Momento del loop en que la captura muestra mejor el efecto (menor que loopSeconds).", "type": "number", "minimum": 0, "maximum": 60 },
+    "titular": { "description": "True si el efecto se presenta como cumplimiento de un mínimo de la consigna.", "type": "boolean" },
+    "method": { "$ref": "#/definitions/method" },
+    "dynamicDriver": { "description": "Qué mueve las variables dinámicas.", "enum": ["Ninguno", "Codigo", "Animacion", "CodigoYAnimacion"] },
+    "checks": { "$ref": "#/definitions/checks" },
+    "graphs": {
+      "description": "Grafos del efecto, relativos a Assets/E_VFX/Final/.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(Shaders|VFXGraphs)/[A-Za-z0-9_./-]+\\.(shadergraph|shadersubgraph|vfx)$" }
+    },
+    "models": {
+      "description": "Modelos de dominio que instala el efecto.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "Vitals", "Destructible", "Combustion", "Wind", "Weather", "Explosion", "Bombardment", "Grenade",
+          "Ballistics", "SoldierLifecycle", "Outline", "Crater", "SignalSmoke",
+          "HitAttribution", "Streak", "Score", "Achievement", "Objective", "Pickup", "LevelSegment"
+        ]
+      }
+    },
+    "composes": {
+      "description": "Códigos de los efectos atómicos que compone (sólo complejos y EX-02).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/codeRef" }
+    },
+    "listens": {
+      "description": "Cues que escuchan las vistas del efecto (siempre incluye ResetCue).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*Cue$" },
+      "contains": { "const": "ResetCue" }
+    },
+    "station": {
+      "description": "Lugar y tipo de estación en la grilla del showcase (plan, 8.1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "column", "kind", "interactive", "span"],
+      "properties": {
+        "row": { "description": "0 SH-OP, 1 SH-TR, 2 SH-EL, 3 PP, 4 PS, 5 EC, 6 EX, 7 logros de combate, 8 logros de misión.", "type": "integer", "minimum": 0, "maximum": 8 },
+        "column": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "kind": { "enum": ["Tarima", "Arena", "Monitor"] },
+        "interactive": { "description": "True si el showcase permite disparar el efecto a mano (tecla E o clic).", "type": "boolean" },
+        "span": { "description": "Columnas que ocupa (2 para la arena doble de EX-02).", "type": "integer", "minimum": 1, "maximum": 2 }
+      }
+    },
+    "capture": {
+      "description": "Umbrales de las capturas automáticas (fracción de píxeles que deben cambiar).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minChangedVsNeutral", "minChangedOverTime"],
+      "properties": {
+        "minChangedVsNeutral": { "type": "number", "minimum": 0, "maximum": 1 },
+        "minChangedOverTime": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "tuning": { "$ref": "#/definitions/tuning" },
+    "game": { "$ref": "#/definitions/game" }
+  },
+  "allOf": [
+    {
+      "description": "Esquema 1 (Fase 1): sin tuning ni game.",
+      "if": { "required": ["schema"], "properties": { "schema": { "const": 1 } } },
+      "then": { "not": { "anyOf": [{ "required": ["tuning"] }, { "required": ["game"] }] } }
+    },
+    {
+      "description": "LG: logros (contrato v2-SP). Esquema 2, categoría Logro, números 30 a 39, filas 7 y 8, columnas 0 a 4, con tuning y game; no son titulares de la consigna.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^LG-" } } },
+      "then": {
+        "required": ["tuning", "game"],
+        "properties": {
+          "schema": { "const": 2 },
+          "category": { "const": "Logro" },
+          "number": { "minimum": 30, "maximum": 39 },
+          "titular": { "const": false },
+          "station": { "properties": { "row": { "enum": [7, 8] }, "column": { "maximum": 4 }, "span": { "const": 1 } } }
+        }
+      }
+    },
+    {
+      "description": "LG-01 a LG-05: fila 7, logros de combate.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^LG-0[1-5]$" } } },
+      "then": { "properties": { "number": { "minimum": 30, "maximum": 34 }, "station": { "properties": { "row": { "const": 7 } } } } }
+    },
+    {
+      "description": "LG-06 a LG-10: fila 8, logros de misión.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^LG-(0[6-9]|10)$" } } },
+      "then": { "properties": { "number": { "minimum": 35, "maximum": 39 }, "station": { "properties": { "row": { "const": 8 } } } } }
+    },
+    {
+      "description": "Los que no son LG siguen en las filas 0 a 6 (Fase 1).",
+      "if": { "required": ["code"], "properties": { "code": { "not": { "pattern": "^LG-" } } } },
+      "then": { "properties": { "number": { "maximum": 29 }, "station": { "properties": { "row": { "maximum": 6 } } } } }
+    },
+    {
+      "description": "SH-OP: shader opaco, tarima, fila 0.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^SH-OP-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "ShaderOpaco" },
+          "number": { "minimum": 1, "maximum": 4 },
+          "method": { "const": "ShaderGraphLit" },
+          "station": { "properties": { "row": { "const": 0 }, "kind": { "const": "Tarima" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "SH-TR: shader transparente, tarima, fila 1.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^SH-TR-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "ShaderTransparente" },
+          "number": { "minimum": 5, "maximum": 8 },
+          "method": { "enum": ["ShaderGraphLit", "ShaderGraphUnlit", "ShaderGraphDecal"] },
+          "station": { "properties": { "row": { "const": 1 }, "kind": { "const": "Tarima" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "SH-EL: shader a elección, tarima, fila 2.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^SH-EL-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "ShaderEleccion" },
+          "number": { "minimum": 9, "maximum": 12 },
+          "method": { "enum": ["ShaderGraphLit", "ShaderGraphUnlit"] },
+          "station": { "properties": { "row": { "const": 2 }, "kind": { "const": "Tarima" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "PP: post proceso, Fullscreen Shader Graph, monitor, fila 3, sin vértices.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^PP-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "PostProceso" },
+          "number": { "minimum": 13, "maximum": 15 },
+          "method": { "const": "FullscreenShaderGraph" },
+          "checks": { "properties": { "vertexDisplacement": { "const": "NA" }, "playerInteraction": { "const": "NA" } } },
+          "station": { "properties": { "row": { "const": 3 }, "kind": { "const": "Monitor" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "PS: partículas con VFX Graph o Shuriken, tarima, fila 4, sin vértices.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^PS-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "Particulas" },
+          "number": { "minimum": 16, "maximum": 19 },
+          "method": { "enum": ["VfxGraph", "Shuriken"] },
+          "checks": { "properties": { "vertexDisplacement": { "const": "NA" }, "playerInteraction": { "const": "NA" } } },
+          "station": { "properties": { "row": { "const": 4 }, "kind": { "const": "Tarima" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "description": "EC: efecto complejo compuesto, arena, fila 5, con interacción del jugador. Sus checks declaran lo que mide la composición (INT-5): vertexDisplacement es Yes si algún atómico que compone desplaza vértices, NA si ninguno.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^EC-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "Complejo" },
+          "number": { "minimum": 20, "maximum": 23 },
+          "method": { "const": "Compuesto" },
+          "checks": { "properties": { "vertexDisplacement": { "enum": ["Yes", "NA"] }, "playerInteraction": { "const": "Yes" } } },
+          "station": { "properties": { "row": { "const": 5 }, "kind": { "const": "Arena" }, "interactive": { "const": true }, "span": { "const": 1 } } },
+          "composes": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "description": "EX: extras, fila 6.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^EX-" } } },
+      "then": {
+        "properties": {
+          "category": { "const": "Extra" },
+          "number": { "minimum": 24, "maximum": 29 },
+          "station": { "properties": { "row": { "const": 6 } } }
+        }
+      }
+    },
+    {
+      "description": "EX-02 es la arena doble, compuesta e interactiva (checks como los EC: lo que mide la composición).",
+      "if": { "required": ["code"], "properties": { "code": { "const": "EX-02" } } },
+      "then": {
+        "properties": {
+          "method": { "const": "Compuesto" },
+          "checks": { "properties": { "vertexDisplacement": { "enum": ["Yes", "NA"] }, "playerInteraction": { "const": "Yes" } } },
+          "station": { "properties": { "kind": { "const": "Arena" }, "interactive": { "const": true }, "span": { "const": 2 } } },
+          "composes": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "description": "Los demás EX son atómicos: tarima, sin interacción del jugador, no componen.",
+      "if": { "required": ["code"], "properties": { "code": { "pattern": "^EX-0[13456]$" } } },
+      "then": {
+        "properties": {
+          "checks": { "properties": { "playerInteraction": { "const": "NA" } } },
+          "station": { "properties": { "kind": { "const": "Tarima" }, "interactive": { "const": false }, "span": { "const": 1 } } },
+          "composes": { "maxItems": 0 }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "triState": { "enum": ["Yes", "No", "NA"] },
+    "category": {
+      "description": "Categoría de la consigna (Logro: los 10 efectos nuevos de la Fase 2).",
+      "enum": ["ShaderOpaco", "ShaderTransparente", "ShaderEleccion", "PostProceso", "Particulas", "Complejo", "Extra", "Logro"]
+    },
+    "tuning": {
+      "description": "Panel de opciones (plan anterior, anexo F; anexo E SP, 3.5): clase de control, aviso al apagar y estado inicial. Los nombres de control son los de EffectControlKind.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["control", "warnWhenDisabled", "defaultEnabled"],
+      "properties": {
+        "control": { "enum": ["Event", "Persistent", "Screen"] },
+        "warnWhenDisabled": { "type": "boolean" },
+        "defaultEnabled": { "type": "boolean" }
+      }
+    },
+    "game": {
+      "description": "Uso en StrategicPoint (anexo E SP, sección 1): de qué señal del juego nace y en qué escenas corre.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "levels"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["SC_Operacion", "SC_Gameplay", "SC_Tutorial"] }
+        }
+      }
+    },
+    "method": {
+      "description": "Método de construcción.",
+      "enum": ["ShaderGraphLit", "ShaderGraphUnlit", "ShaderGraphDecal", "FullscreenShaderGraph", "VfxGraph", "Shuriken", "Compuesto"]
+    },
+    "codeRef": {
+      "type": "string",
+      "pattern": "^(SH-(OP|TR|EL)-0[1-4]|PP-0[1-3]|PS-0[1-4]|EC-0[1-4]|EX-0[1-6]|LG-(0[1-9]|10))$"
+    },
+    "checks": {
+      "description": "Las 10 consideraciones de la consigna, en el orden de la ficha. Yes, No o NA (no aplica).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vertexDisplacement", "dynamicByCode", "cursadaMethod", "trigonometry", "vectorOps",
+        "subgraphs", "stickyNotes", "cleanProperties", "playerInteraction", "ownAssets"
+      ],
+      "properties": {
+        "vertexDisplacement": { "$ref": "#/definitions/triState" },
+        "dynamicByCode": { "$ref": "#/definitions/triState" },
+        "cursadaMethod": { "$ref": "#/definitions/triState" },
+        "trigonometry": { "$ref": "#/definitions/triState" },
+        "vectorOps": { "$ref": "#/definitions/triState" },
+        "subgraphs": { "$ref": "#/definitions/triState" },
+        "stickyNotes": { "$ref": "#/definitions/triState" },
+        "cleanProperties": { "$ref": "#/definitions/triState" },
+        "playerInteraction": { "$ref": "#/definitions/triState" },
+        "ownAssets": { "$ref": "#/definitions/triState" }
+      }
+    }
+  }
+}

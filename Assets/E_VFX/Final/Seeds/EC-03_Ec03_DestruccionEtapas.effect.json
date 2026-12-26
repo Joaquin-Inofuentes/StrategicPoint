@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EC-03",
+  "number": 22,
+  "slug": "Ec03_DestruccionEtapas",
+  "name": "Destrucción por etapas",
+  "category": "Complejo",
+  "description": "De intacto a dañado, quemado y colapso con escombros.",
+  "loopSeconds": 12.0,
+  "captureAtSeconds": 9.6,
+  "titular": false,
+  "method": "Compuesto",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "Yes",
+    "ownAssets": "Yes"
+  },
+  "graphs": [],
+  "models": ["Destructible", "Combustion"],
+  "composes": ["SH-OP-01", "SH-OP-03", "SH-TR-02", "SH-EL-02", "PS-02"],
+  "listens": ["DestructionStageCue", "ResetCue"],
+  "station": { "row": 5, "column": 2, "kind": "Arena", "interactive": true, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9d60723cdcc0e54e8b5018cf3e47094, type: 3}
+  m_Name: Lg01_MarcadorImpactoViewConfig_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg01_MarcadorImpactoViewConfig
+  DurationSeconds: 0.4
+  LethalExtraSeconds: 0.05
+  ScaleMin: 0.8
+  ScaleMax: 1.05
+  LethalScale: 1.25
+  BodyColor: {r: 1.6, g: 1.6, b: 1.6, a: 1}
+  HeadColor: {r: 2.4, g: 1.55, b: 0.35, a: 1}
+  LethalColor: {r: 2.6, g: 0.25, b: 0.18, a: 1}
+  RestSpinRadians: 0.7854
+  SpinTravelRadians: 0.12
+  DistanceMeters: 0.5
+  ScreenFraction: 0.34

@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "uso_en_juego.schema.json",
+  "title": "Cobertura mínima de los efectos en StrategicPoint",
+  "description": "Esquema de Seeds/Shared/uso_en_juego.json (anexo B SP, sección 9; contrato v2-SP, WP-10). Lo valida ArchitectureTests.UsoEnJuego_IsCompleteAndConsistent y tools/seed_check_v2.py; lo leen los checks de misión (anexo F SP).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "description", "segments", "effects"],
+  "properties": {
+    "cursadaEffects": {
+      "description": "Los 10 de cursada (CU-01 a CU-10), fuera de los 39 del catálogo.",
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "name", "segments", "trigger"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^CU-(0[1-9]|10)$" },
+          "name": { "type": "string" },
+          "segments": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/segment" } },
+          "trigger": { "type": "string" }
+        }
+      }
+    },
+    "schema": { "const": 1 },
+    "description": { "type": "string" },
+    "segments": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/segment" }
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 39,
+      "maxItems": 39,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "code", "priority", "segments", "requiredIn", "minFires"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1, "maximum": 39 },
+          "code": {
+            "type": "string",
+            "pattern": "^(SH-(OP|TR|EL)-0[1-4]|PP-0[1-3]|PS-0[1-4]|EC-0[1-4]|EX-0[1-6]|LG-(0[1-9]|10))$"
+          },
+          "priority": { "description": "P0 con gancho directo; P1 y P2 parciales (no se exigen por defecto).", "enum": ["P0", "P1", "P2"] },
+          "segments": { "description": "Tramos donde aparece.", "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/segment" } },
+          "requiredIn": { "description": "Tramos en cuyo check tiene que dispararse.", "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/segment" } },
+          "minFires": { "description": "Veces mínimas por tramo exigido (0 si no se exige).", "type": "integer", "minimum": 0, "maximum": 1000 },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "segment": { "enum": ["Bosque", "Ruta", "Ciudad"] }
+  }
+}

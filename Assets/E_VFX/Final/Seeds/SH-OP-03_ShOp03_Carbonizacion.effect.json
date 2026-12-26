@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-OP-03",
+  "number": 3,
+  "slug": "ShOp03_Carbonizacion",
+  "name": "Quemado y carbonización",
+  "category": "ShaderOpaco",
+  "description": "Superficies que se ennegrecen con un frente de brasa.",
+  "loopSeconds": 10.0,
+  "captureAtSeconds": 5.5,
+  "titular": true,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-OP-03_Carbonizacion.shadergraph"],
+  "models": ["Combustion"],
+  "composes": [],
+  "listens": ["BurnVisualCue", "ResetCue"],
+  "station": { "row": 0, "column": 2, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

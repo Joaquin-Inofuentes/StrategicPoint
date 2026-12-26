@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-OP-02",
+  "number": 2,
+  "slug": "ShOp02_TerrenoBosque",
+  "name": "Terreno de bosque",
+  "category": "ShaderOpaco",
+  "description": "Barro, hojas y pasto mezclados por altura y pendiente.",
+  "loopSeconds": 10.0,
+  "captureAtSeconds": 5.5,
+  "titular": false,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-OP-02_TerrenoBosque.shadergraph"],
+  "models": ["Weather"],
+  "composes": [],
+  "listens": ["SurfaceWetnessCue", "ResetCue"],
+  "station": { "row": 0, "column": 1, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

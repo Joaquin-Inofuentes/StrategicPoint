@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-TR-04",
+  "number": 8,
+  "slug": "ShTr04_CharcoSangre",
+  "name": "Charco de sangre",
+  "category": "ShaderTransparente",
+  "description": "Charco de sangre que se expande y se seca.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 5.5,
+  "titular": false,
+  "method": "ShaderGraphDecal",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "No",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-TR-04_CharcoSangre.shadergraph"],
+  "models": ["SoldierLifecycle", "Vitals"],
+  "composes": [],
+  "listens": ["BloodPoolCue", "ResetCue"],
+  "station": { "row": 1, "column": 3, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

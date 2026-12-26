@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: LG-10_Lg10_Victoria
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Catalog::DaVinci.VFXFinal.Catalog.EffectDefinition
+  Code: LG-10
+  Slug: Lg10_Victoria
+  DisplayName: Victoria
+  Description: "Bengalas, estandarte flameando y color c\xE1lido al ganar."
+  Number: 39
+  Category: 7
+  Method: 4
+  Driver: 1
+  Titular: 0
+  LoopSeconds: 20
+  CaptureAtSeconds: 13
+  Declared:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 0
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 0
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  GraphPaths:
+  - VFXGraphs/LG-10_BengalasVictoria.vfx
+  - Shaders/LG-10_Estandarte.shadergraph
+  - Shaders/LG-10_ColorVictoria.shadergraph
+  Models:
+  - Objective
+  Composes: []
+  Listens:
+  - VictoryFinaleCue
+  - ResetCue
+  Station:
+    Row: 8
+    Column: 4
+    Kind: 1
+    Interactive: 1
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.02
+    MinChangedOverTime: 0.01
+  Integrated: 1
+  SchemaVersion: 2
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 0
+    DefaultEnabled: 1
+  Game:
+    Origin: FaseOperacion.Victoria
+    Levels:
+    - SC_Operacion
+    - SC_Gameplay

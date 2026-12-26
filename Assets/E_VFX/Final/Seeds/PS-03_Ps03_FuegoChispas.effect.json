@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PS-03",
+  "number": 18,
+  "slug": "Ps03_FuegoChispas",
+  "name": "Fuego y chispas",
+  "category": "Particulas",
+  "description": "Fuego continuo con chispas, humo y luz parpadeante.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 3.5,
+  "titular": false,
+  "method": "Shuriken",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "No",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/PS_Fuego.shadergraph", "Shaders/PS_Humo.shadergraph"],
+  "models": ["Combustion", "Grenade"],
+  "composes": [],
+  "listens": ["FireFxCue", "WindCue", "ResetCue"],
+  "station": { "row": 4, "column": 2, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

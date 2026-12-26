@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PP-03",
+  "number": 15,
+  "slug": "Pp03_VinetaDano",
+  "name": "Viñeta roja de daño",
+  "category": "PostProceso",
+  "description": "Viñeta roja que late al recibir daño o quemarse.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 1.6,
+  "titular": true,
+  "method": "FullscreenShaderGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/PP-03_VinetaDano.shadergraph"],
+  "models": ["Vitals", "Combustion"],
+  "composes": [],
+  "listens": ["DamageVignetteCue", "ResetCue"],
+  "station": { "row": 3, "column": 2, "kind": "Monitor", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.01 }
+}

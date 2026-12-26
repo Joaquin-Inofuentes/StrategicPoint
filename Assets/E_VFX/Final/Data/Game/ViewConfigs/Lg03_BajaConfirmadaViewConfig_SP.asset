@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33d9377d10261644a9b043316fde78ae, type: 3}
+  m_Name: Lg03_BajaConfirmadaViewConfig_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg03_BajaConfirmadaViewConfig
+  RingSeconds: 1.4
+  RingStartRadius: 0.35
+  RingEndRadius: 3
+  RingColor: {r: 2.2, g: 0.12, b: 0.08, a: 1}
+  HeadshotRingColor: {r: 2.4, g: 1.4, b: 0.25, a: 1}
+  ScoreSeconds: 2
+  ScoreRiseMeters: 1.2
+  ScoreBaseHeight: 1.1
+  ScoreGlyphHeight: 0.7
+  ScoreColor: {r: 2, g: 0.18, b: 0.12, a: 1}
+  MetersColor: {r: 1.6, g: 1.6, b: 1.6, a: 1}
+  HeadshotScoreColor: {r: 2.4, g: 1.5, b: 0.3, a: 1}
+  AlignToGround: 1
+  GroundProbeUp: 0.6
+  GroundProbeDistance: 3
+  GroundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  MaxSlopeDegrees: 55
+  GroundLift: 0.03
+  Pool:
+    Prewarm: 2
+    Max: 8
+    Overflow: 0
+    MaxLifetimeSeconds: 3

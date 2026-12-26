@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3832711460768279706
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  version: 10
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SH-EL-03_SoldadoHerido
+  m_Shader: {fileID: -6465566751694194690, guid: a412e6950b5058e4e9f0645b4addf090, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _EMISSION
+  m_LightmapFlags: 2
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AnchoBorde: 0.06
+    - _Cantidad: 1
+    - _DensidadChorros: 28
+    - _Disolucion: 0
+    - _ElevacionCeniza: 0.25
+    - _EmpujeBorde: 0.05
+    - _EscalaCamuflaje: 3
+    - _EscalaGradiente: 0.6
+    - _EscalaRuido: 12
+    - _Escurrido: 0.8
+    - _IntensidadBorde: 1.5
+    - _LargoMaximo: 0.55
+    - _Quemado: 0
+    - _QueueControl: 0
+    - _QueueOffset: 0
+    - _RadioMancha: 0.1
+    - _Secado: 0.3
+    - _SuavidadUniforme: 0.25
+    m_Colors:
+    - _CentroDisolucion: {r: 0, g: 1, b: 0, a: 1}
+    - _ColorBorde: {r: 1, g: 0.55, b: 0.25, a: 1}
+    - _ColorSangreFresca: {r: 0.39999998, g: 0.012, b: 0.014, a: 1}
+    - _ColorSangreSeca: {r: 0.14999998, g: 0.054999977, b: 0.03, a: 1}
+    - _ColorSecundario: {r: 0.34, g: 0.31, b: 0.2, a: 1}
+    - _ColorUniforme: {r: 0.22, g: 0.25, b: 0.14, a: 1}
+    - _DireccionDisolucion: {r: 0, g: 1, b: 0, a: 0}
+    - _PuntoImpacto: {r: 0.03, g: 0.3, b: 0.11, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PP-01",
+  "number": 13,
+  "slug": "Pp01_ShockExplosion",
+  "name": "Shock de explosión",
+  "category": "PostProceso",
+  "description": "Onda expansiva con aberración cromática, distorsión y sacudida.",
+  "loopSeconds": 4.0,
+  "captureAtSeconds": 0.8,
+  "titular": true,
+  "method": "FullscreenShaderGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "No",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/PP-01_ShockExplosion.shadergraph"],
+  "models": ["Bombardment", "Grenade"],
+  "composes": [],
+  "listens": ["ScreenShockCue", "ResetCue"],
+  "station": { "row": 3, "column": 0, "kind": "Monitor", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.01 }
+}

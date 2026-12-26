@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PS-02",
+  "number": 17,
+  "slug": "Ps02_Escombros",
+  "name": "Escombros y polvo por material",
+  "category": "Particulas",
+  "description": "Escombros y polvo distintos según el material destruido.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 3.4,
+  "titular": false,
+  "method": "VfxGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["VFXGraphs/PS-02_Escombros.vfx", "Shaders/SH-EL-02_Brasas.shadergraph", "Shaders/VFX_Chispa.shadergraph", "Shaders/VFX_Humo.shadergraph"],
+  "models": ["Destructible"],
+  "composes": [],
+  "listens": ["DebrisBurstCue", "WindCue", "ResetCue"],
+  "station": { "row": 4, "column": 1, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

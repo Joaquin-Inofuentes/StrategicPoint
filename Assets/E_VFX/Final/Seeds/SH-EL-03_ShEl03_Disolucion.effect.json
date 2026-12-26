@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-EL-03",
+  "number": 11,
+  "slug": "ShEl03_Disolucion",
+  "name": "Disolución del soldado caído",
+  "category": "ShaderEleccion",
+  "description": "El soldado caído se disuelve con borde incandescente.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 3.7,
+  "titular": true,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-EL-03_Disolucion.shadergraph"],
+  "models": ["SoldierLifecycle", "Vitals"],
+  "composes": [],
+  "listens": ["DissolveCue", "ResetCue"],
+  "station": { "row": 2, "column": 2, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

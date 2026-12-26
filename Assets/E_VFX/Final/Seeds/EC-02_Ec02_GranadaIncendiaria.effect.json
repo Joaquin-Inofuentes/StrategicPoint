@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EC-02",
+  "number": 21,
+  "slug": "Ec02_GranadaIncendiaria",
+  "name": "Granada incendiaria",
+  "category": "Complejo",
+  "description": "Granada que estalla, incendia el área y quema todo.",
+  "loopSeconds": 14.0,
+  "captureAtSeconds": 4.5,
+  "titular": true,
+  "method": "Compuesto",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "Yes",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/EC-02_EstelaGranada.shadergraph", "Shaders/EC-02_CharcoFuego.shadergraph"],
+  "models": ["Grenade", "Explosion", "Combustion", "Vitals", "SoldierLifecycle"],
+  "composes": ["PS-01", "PS-03", "SH-TR-03", "SH-EL-04", "SH-OP-03", "SH-TR-01", "SH-EL-02", "PP-03", "SH-EL-03"],
+  "listens": ["GrenadeFlightCue", "FirePoolCue", "ResetCue"],
+  "station": { "row": 5, "column": 1, "kind": "Arena", "interactive": true, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

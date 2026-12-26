@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: LG-09_Lg09_MedallaLogro
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Catalog::DaVinci.VFXFinal.Catalog.EffectDefinition
+  Code: LG-09
+  Slug: Lg09_MedallaLogro
+  DisplayName: Medalla de logro
+  Description: "Medalla met\xE1lica con emblema calculado que gira y brilla."
+  Number: 38
+  Category: 7
+  Method: 0
+  Driver: 1
+  Titular: 0
+  LoopSeconds: 10
+  CaptureAtSeconds: 2
+  Declared:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 0
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 0
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  GraphPaths:
+  - Shaders/LG-09_Medalla.shadergraph
+  Models:
+  - Achievement
+  Composes: []
+  Listens:
+  - MedalToastCue
+  - ResetCue
+  Station:
+    Row: 8
+    Column: 3
+    Kind: 0
+    Interactive: 0
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.01
+    MinChangedOverTime: 0.005
+  Integrated: 1
+  SchemaVersion: 2
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 0
+    DefaultEnabled: 1
+  Game:
+    Origin: AchievementModel
+    Levels:
+    - SC_Operacion
+    - SC_Gameplay

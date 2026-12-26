@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: EC-01_Ec01_BombardeoAereo
+  m_EditorClassIdentifier: 
+  Code: EC-01
+  Slug: Ec01_BombardeoAereo
+  DisplayName: "Bombardeo a\xE9reo"
+  Description: "Marcador, silbido, impacto, shock y da\xF1o en \xE1rea."
+  Number: 20
+  Category: 5
+  Method: 6
+  Driver: 1
+  Titular: 1
+  LoopSeconds: 14
+  CaptureAtSeconds: 7.4
+  Declared:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 1
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 1
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 1
+    OwnAssets: 1
+  GraphPaths:
+  - Shaders/EC-01_MarcadorPiso.shadergraph
+  Models:
+  - Bombardment
+  - Explosion
+  - SignalSmoke
+  - Destructible
+  - Crater
+  - Wind
+  Composes:
+  - EX-01
+  - PS-01
+  - PP-01
+  - PP-02
+  - PS-02
+  - EX-05
+  - SH-EL-04
+  - SH-TR-01
+  - SH-OP-01
+  Listens:
+  - ShellWhistleCue
+  - GroundMarkerCue
+  - ResetCue
+  Station:
+    Row: 5
+    Column: 0
+    Kind: 1
+    Interactive: 1
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.02
+    MinChangedOverTime: 0.01
+  Integrated: 1
+  SchemaVersion: 1
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 1
+    DefaultEnabled: 1
+  Game:
+    Origin: 
+    Levels: []

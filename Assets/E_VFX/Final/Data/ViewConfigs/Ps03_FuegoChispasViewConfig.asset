@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40fa5f6528b91514292322d8df35a05e, type: 3}
+  m_Name: Ps03_FuegoChispasViewConfig
+  m_EditorClassIdentifier: 
+  Pool:
+    Prewarm: 4
+    Max: 12
+    Overflow: 1
+    MaxLifetimeSeconds: 0
+  FlameRate: 80
+  SparkRate: 22
+  SmokeRate: 12
+  EmberRate: 9
+  EmissionByIntensity: {x: 0.25, y: 1}
+  SizeByIntensity: {x: 0.6, y: 1}
+  ReferenceRadius: 1
+  RadiusFactorRange: {x: 0.4, y: 2.5}
+  ShapeRadiusFactor: 0.8
+  RampSeconds: 0.3
+  LightRange: 4.5
+  LightIntensity: 2.6
+  LightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
+  LightHeight: 0.6
+  LightFlickerAmplitude: 0.3
+  LightFlickerFrequency: 7
+  LightFadeSeconds: 0.4
+  WindFlameLean: 0.6
+  WindSparkPush: 1.2
+  WindSmokePush: 2.2
+  SimulationStep: 0.033333335
+  MaxSubsteps: 12
+  MaxLingerSeconds: 6

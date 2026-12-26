@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb9ecad752c9f8b4da2902c46a4d7545, type: 3}
+  m_Name: Ec04_MuerteSoldadoViewConfig
+  m_EditorClassIdentifier: 
+  Poses:
+    Golpe:
+      Torso: {x: -8, y: 0, z: 0}
+      Cabeza: {x: -10, y: 0, z: 0}
+      BrazoIzq: {x: -10, y: 0, z: 14}
+      AntebrazoIzq: {x: -20, y: 0, z: 0}
+      BrazoDer: {x: -10, y: 0, z: -14}
+      AntebrazoDer: {x: -20, y: 0, z: 0}
+      MusloIzq: {x: 0, y: 0, z: 0}
+      PiernaIzq: {x: 0, y: 0, z: 0}
+      MusloDer: {x: 0, y: 0, z: 0}
+      PiernaDer: {x: 0, y: 0, z: 0}
+    Caido:
+      Torso: {x: 0, y: 0, z: 0}
+      Cabeza: {x: 0, y: 25, z: 0}
+      BrazoIzq: {x: 0, y: 0, z: 60}
+      AntebrazoIzq: {x: -15, y: 0, z: 0}
+      BrazoDer: {x: 0, y: 0, z: -60}
+      AntebrazoDer: {x: -10, y: 0, z: 0}
+      MusloIzq: {x: 0, y: 0, z: 8}
+      PiernaIzq: {x: 15, y: 0, z: 0}
+      MusloDer: {x: 0, y: 0, z: -8}
+      PiernaDer: {x: 10, y: 0, z: 0}
+    HitLeanDegrees: 12
+    HitSeconds: 0.3
+    FallDegrees: 90
+    LyingLift: 0.11
+    BounceDegrees: 4
+    BounceSeconds: 0.35
+  BurnSeconds: 1.5
