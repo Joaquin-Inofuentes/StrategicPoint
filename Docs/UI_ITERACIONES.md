@@ -31,3 +31,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 15 | Al abrir ya se veia: etiquetas de 18 escaladas a ~14 px y la nota del mando ilegible (12) | Etiquetas 20, valores 19, nota del mando 16, botones hasta 20 |
 | 16 | Pausa y ajustes flotaban sobre el HUD y el mundo sin separacion | Velo oscuro que atenua y bloquea clics mientras hay pausa o ajustes |
 | 17 | Descripciones a 16 y teclas reasignables a 14 (hasta 9) en el panel | Descripciones 19; reasignacion 17 con minimo 12 |
+| 28 | Pantalla entera verde o roja pura: cansaba y las cifras perdian contraste | Mismo tono oscurecido (tope 0,28) |
