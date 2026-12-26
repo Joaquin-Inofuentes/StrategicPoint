@@ -825,6 +825,8 @@ namespace SP.Combat
             float dispersionTiro = Mathf.Max(SpreadDegEfectivo, dispersionMinima * MultiplicadorRol);
             // WP8 (#078): el enemigo que le tira a alguien que un reflector esta alumbrando apunta mejor (x0,75 de dispersion).
             if (owner.Team == SP.Combat.TeamId.Enemy) dispersionTiro *= SP.Operacion.ReflectorVigia.FactorDeDispersionContraIluminado(owner.transform.position, direction);
+            // Oficial Inhibidor vivo a menos de 15 m: los suyos apuntan mejor.
+            if (owner.Team == SP.Combat.TeamId.Enemy) dispersionTiro *= SP.Enemigos.EnemigoOficial.FactorDeDispersion(owner.transform.position);
             // D6: bajo supresion (o el lavado de un rotor) se apunta peor y se dispara mas lento.
             float supresion = SP.Efectos.InfluenciaDeCampo.FactorDeCombate(owner.transform.position);
             if (supresion < 1f) dispersionTiro = Mathf.Max(dispersionTiro, 1f) / supresion;
