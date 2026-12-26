@@ -83,8 +83,12 @@ namespace SP.Presentation
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
+        // El menu principal lo pide al tocar CONFIGURACIONES: ya no puede buscarlo como hijo porque se muda a su propio canvas.
+        public static PauseController Activo { get; private set; }
+
         void OnEnable()
         {
+            Activo = this;
             SubirALaCapaDePausa();
             SP.UI.UiKit.EscaladoSeguro(HudScaler);
             if (pausePanel == null)
