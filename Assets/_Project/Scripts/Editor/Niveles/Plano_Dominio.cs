@@ -120,7 +120,7 @@ namespace SP.EditorTools
 
             // Flancos B (colina con rampas) y D (losa de ruinas): misma planta, distinto material.
             string tipo = g > 0f ? "Altura" : "Casa";
-            KitDePlano.Cubo(g > 0f ? "Colina_B" : "Ruinas_D", tipo, -64f * g, 0f, 10f, 2f, 14f, 0f, false);
+            KitDePlano.Macizo(KitDePlano.Cubo(g > 0f ? "Colina_B" : "Ruinas_D", tipo, -64f * g, 0f, 10f, 2f, 14f, 0f, false));
             KitDePlano.Rampa("Rampa_Flanco_Sur", -64f * g, -13f * g, 5f, 6f, 2f, g > 0f ? 0f : 180f);
             KitDePlano.Rampa("Rampa_Flanco_Norte", -64f * g, 13f * g, 5f, 6f, 2f, g > 0f ? 180f : 0f);
             Cob(-42f, -7f, true); Cob(-54f, 8f, false);

@@ -107,7 +107,18 @@ namespace SP.EditorTools
         public static void MuroZ(string n, float z0, float z1, float x, float alto = 4f, float grosor = 2f, string tipo = "Muro", int vida = 999999) => Cubo(n, tipo, x, (z0 + z1) * 0.5f, grosor, alto, z1 - z0, 0f, true, vida);
 
         // Plataforma sin hueco de NavMesh: su techo se camina (se sube por rampa). Solo se pone el marcador de obstaculo no.
-        public static void Plataforma(string n, float x, float z, float w, float d, float alto) => Cubo(n, "Altura", x, z, w, alto, d, 0f, false);
+        public static void Plataforma(string n, float x, float z, float w, float d, float alto) => Macizo(Cubo(n, "Altura", x, z, w, alto, d, 0f, false));
+
+        // Cubo que se pisa por arriba pero no por dentro: sin esto el horneado dejaba NavMesh ADENTRO (isla al piso de abajo) y las rutas
+        // hacia o desde un punto cercano a la pared salian parciales. El volumen termina 0,5 m bajo el techo: el techo se sigue caminando.
+        public static void Macizo(GameObject cubo)
+        {
+            float alto = cubo.transform.localScale.y, abajo = 0.1f, arriba = 0.5f;
+            var vol = cubo.AddComponent<NavMeshModifierVolume>();
+            vol.center = new Vector3(0f, -(arriba + abajo) * 0.5f / alto, 0f);
+            vol.size = new Vector3(1f, (alto - arriba + abajo) / alto, 1f);
+            vol.area = 1;   // no caminable
+        }
 
         // Rampa que sube hacia +Z local (rotY la orienta). (x,z) = centro del arranque; sube "alto" a lo largo de "largo".
         public static void Rampa(string n, float x, float z, float ancho, float largo, float alto, float rotY, float y0 = 0f)
@@ -124,6 +135,14 @@ namespace SP.EditorTools
             c.transform.localRotation = Quaternion.Euler(-ang, 0f, 0f);
             c.transform.localScale = new Vector3(ancho, 0.2f, hip);
             c.GetComponent<MeshRenderer>().sharedMaterial = MatDe("Altura");
+            // Sin esta marca la losa es una pared para el motor (NavService.BlocksMovement) y ademas nada sube la altura: el NavMesh
+            // mostraba el camino pero ni el jugador ni la IA podian recorrerlo.
+            var r = c.AddComponent<SP.Operacion.RampaCaminable>();
+            r.abajo = pivote.position;
+            r.arriba = pivote.position + pivote.forward * largo;
+            r.alturaInicial = y0;
+            r.alturaDelFinal = y0 + alto;
+            r.anchoMedio = ancho * 0.5f;
         }
 
         // Parche de color plano en el piso (sin collider): marca zonas (aliada, enemiga, objetivo, curacion).

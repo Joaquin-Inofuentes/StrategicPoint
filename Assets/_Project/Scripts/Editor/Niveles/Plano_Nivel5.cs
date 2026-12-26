@@ -131,7 +131,7 @@ namespace SP.EditorTools
 
         // ---------------------------------------------------------------- piezas
         static void Terraza(string nombre, float x, float z, float w, float d, float y)
-            => KitDePlano.Cubo(nombre, "Altura", x, z, w, Paso, d, y, false);
+            => KitDePlano.Macizo(KitDePlano.Cubo(nombre, "Altura", x, z, w, Paso, d, y, false));
 
         static void Subida(string nombre, float x, float z, float rotY, float y0)
             => KitDePlano.Rampa(nombre, x, z, AnchoDeRampa, LargoDeRampa, Paso, rotY, y0);

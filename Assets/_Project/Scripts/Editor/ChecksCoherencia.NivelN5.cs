@@ -64,6 +64,11 @@ namespace SP.EditorTools
                     f.Add("sin camino a " + nombre);
             }
 
+            // Las rampas se suben caminando y el interior de las terrazas y los nidos no tiene NavMesh.
+            NivelesNuevosBuilder.ComprobarRampas(EditorSceneManager.GetActiveScene(), f);
+            foreach (var dentro in new[] { new Vector3(0f, 0f, 40f), new Vector3(0f, 3f, 40f), new Vector3(0f, 6f, 40f), new Vector3(-20f, 0f, -38f), new Vector3(20f, 0f, -18f) })
+                if (NavMesh.SamplePosition(dentro, out _, 0.5f, NavMesh.AllAreas)) f.Add($"NavMesh dentro de un bloque macizo en {dentro}");
+
             // Cobertura cada 12 m o menos en el corredor de avance (hasta la antena).
             var coberturas = new List<Vector3>();
             foreach (var go in EditorSceneManager.GetActiveScene().GetRootGameObjects())

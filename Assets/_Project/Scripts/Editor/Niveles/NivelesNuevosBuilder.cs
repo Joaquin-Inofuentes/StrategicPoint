@@ -74,11 +74,21 @@ namespace SP.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(codigo);
         }
 
+        // Toda losa de rampa tiene que poder caminarse: marcada (la altura la pone RampaCaminable) y sin frenar el cuerpo.
+        public static void ComprobarRampas(UnityEngine.SceneManagement.Scene escena, List<string> fallas)
+        {
+            foreach (var go in escena.GetRootGameObjects())
+                foreach (var c in go.GetComponentsInChildren<BoxCollider>(true))
+                    if (c.name.EndsWith("_Losa") && (c.GetComponent<SP.Operacion.RampaCaminable>() == null || SP.Core.NavService.BlocksMovement(c)))
+                        fallas.Add(c.name + " no se puede caminar (es una pared para el motor)");
+        }
+
         // COH-NIV-00: la escena guardada carga con escuadra, camara, NavMesh, director y camino del inicio a la extraccion.
         public static List<string> Comprobar(string escena)
         {
             var fallas = new List<string>();
             var s = EditorSceneManager.OpenScene(KitDePlano.Dir + escena + ".unity", OpenSceneMode.Single);
+            ComprobarRampas(s, fallas);
             int escuadra = 0; bool camara = false, navmesh = false; DirectorDeNivelBase director = null;
             foreach (var go in s.GetRootGameObjects())
             {
