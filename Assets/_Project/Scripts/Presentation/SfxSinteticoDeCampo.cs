@@ -17,8 +17,370 @@ namespace SP.Presentation
             return LoteD(kind);
         }
 
-        // Lote A: vehiculos y combate.
-        static AudioClip LoteA(SfxKind kind) => Provisorio(kind, 180f);
+        // ================================================================
+        // SECCION A (P2.17): vehiculos y combate. Los lazos (orugas y rotor) cierran sin costura para AudioSource 3D en loop.
+        // ================================================================
+        const float PicoA = 0.9f;
+
+        static AudioClip LoteA(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.OrugaBarro: return OrugaEnBarro();
+                case SfxKind.OrugaAsfalto: return OrugaEnAsfalto();
+                case SfxKind.Chapoteo: return Chapoteo();
+                case SfxKind.CasquilloSuelo: return CasquilloSuelo();
+                case SfxKind.EscapeDiesel: return EscapeDiesel();
+                case SfxKind.CanonCola: return CanonCola();
+                case SfxKind.CrujidoDeCarcasa: return CrujidoDeCarcasa();
+                case SfxKind.MunicionEstalla: return MunicionEstalla();
+                case SfxKind.RotorCercano: return RotorCercano();
+                case SfxKind.ChispasDeRoce: return ChispasDeRoce();
+                default: return Provisorio(kind, 180f);
+            }
+        }
+
+        // Motor grave + chupon humedo de cada eslabon que se despega del barro + borboteos.
+        static AudioClip OrugaEnBarro()
+        {
+            var b = BufferA(2f);
+            var rng = new System.Random(2101);
+            // Frecuencias y modulaciones con ciclos enteros en los 2 s: el lazo cierra.
+            SumarMotorA(b, 42f, 0.30f, 5f);
+            SumarRuidoEnLazoA(b, 30f, 380f, 0.9f, 2102);
+            for (int i = 0; i < 22; i++)
+            {
+                float t = i * (2f / 22f) + Azar(rng, -0.02f, 0.02f);
+                RafagaA(b, t, Azar(rng, 0.07f, 0.12f), 90f, Azar(rng, 550f, 1100f), Azar(rng, 0.7f, 1.2f), 0.022f, 24f, 2110 + i);
+                BarridoA(b, t + 0.015f, 0.07f, Azar(rng, 150f, 220f), Azar(rng, 60f, 90f), 30f, 0.35f);
+            }
+            for (int i = 0; i < 30; i++)
+            {
+                float f = Azar(rng, 250f, 700f);
+                BarridoA(b, Azar(rng, 0f, 2f), 0.03f, f, f * 1.8f, 70f, Azar(rng, 0.08f, 0.22f));
+            }
+            return CerrarLazoA(b, "OrugaBarro");
+        }
+
+        // Motor + clac seco y metalico de los eslabones sobre piso duro + siseo de polvo.
+        static AudioClip OrugaEnAsfalto()
+        {
+            var b = BufferA(2f);
+            var rng = new System.Random(2201);
+            SumarMotorA(b, 46f, 0.28f, 7f);
+            SumarRuidoEnLazoA(b, 1500f, 6000f, 0.12f, 2202);
+            for (int i = 0; i < 32; i++)
+            {
+                float t = i * (2f / 32f) + Azar(rng, -0.006f, 0.006f);
+                float g = Azar(rng, 0.6f, 1f);
+                RafagaA(b, t, 0.025f, 1800f, 7000f, 0.9f * g, 0.0005f, 190f, 2210 + i);
+                ParcialA(b, t, 0.07f, Azar(rng, 850f, 1000f), 70f, 0.25f * g);
+                ParcialA(b, t, 0.05f, Azar(rng, 2200f, 2600f), 100f, 0.16f * g);
+                BarridoA(b, t, 0.05f, 140f, 80f, 55f, 0.35f * g);
+            }
+            // Chirrido de pasadores, dos veces por vuelta del lazo.
+            ParcialA(b, 0.40f, 0.20f, 3100f, 14f, 0.05f);
+            ParcialA(b, 1.45f, 0.16f, 2750f, 16f, 0.045f);
+            return CerrarLazoA(b, "OrugaAsfalto");
+        }
+
+        static AudioClip Chapoteo()
+        {
+            var b = BufferA(0.7f);
+            var rng = new System.Random(2301);
+            BarridoA(b, 0f, 0.12f, 180f, 70f, 28f, 0.6f);
+            RafagaA(b, 0f, 0.35f, 400f, 4200f, 1.0f, 0.012f, 11f, 2302);
+            RafagaA(b, 0.05f, 0.55f, 1800f, 7500f, 0.4f, 0.06f, 8f, 2303);
+            // Gotas que vuelven a caer.
+            for (int i = 0; i < 16; i++)
+            {
+                float f = Azar(rng, 700f, 2200f);
+                BarridoA(b, Azar(rng, 0.12f, 0.6f), 0.025f, f, f * 1.6f, 90f, Azar(rng, 0.05f, 0.2f));
+            }
+            return CerrarGolpeA(b, "Chapoteo", 0.75f);
+        }
+
+        // Tres rebotes de una vaina de bronce, cada vez mas suaves y mas juntos.
+        static AudioClip CasquilloSuelo()
+        {
+            var b = BufferA(0.45f);
+            float[] cuando = { 0f, 0.13f, 0.215f, 0.265f };
+            float[] fuerza = { 1f, 0.55f, 0.3f, 0.15f };
+            for (int i = 0; i < cuando.Length; i++)
+            {
+                float g = fuerza[i], afin = 1f + 0.025f * i;
+                RafagaA(b, cuando[i], 0.008f, 2500f, 9000f, 0.35f * g, 0.0003f, 500f, 2401 + i);
+                ParcialA(b, cuando[i], 0.16f, 3150f * afin, 34f, 0.5f * g);
+                ParcialA(b, cuando[i], 0.12f, 4720f * afin, 46f, 0.3f * g);
+                ParcialA(b, cuando[i], 0.09f, 7080f * afin, 60f, 0.18f * g);
+            }
+            return CerrarGolpeA(b, "CasquilloSuelo", 0.55f);
+        }
+
+        // Acelerada: soplido grave del caño con las explosiones del motor subiendo de vueltas.
+        static AudioClip EscapeDiesel()
+        {
+            var b = BufferA(1.2f);
+            var rng = new System.Random(2501);
+            float t = 0f;
+            int i = 0;
+            while (t < 1.1f)
+            {
+                float k = t / 1.1f;
+                float g = Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 0.85f + 0.1f));
+                BarridoA(b, t, 0.08f, 95f, 45f, 38f, 0.8f * g * Azar(rng, 0.8f, 1f));
+                RafagaA(b, t, 0.05f, 100f, 900f, 0.55f * g, 0.002f, 60f, 2510 + i);
+                t += 1f / Mathf.Lerp(14f, 30f, Mathf.Sin(Mathf.PI * k * 0.75f));
+                i++;
+            }
+            RafagaA(b, 0.05f, 1.1f, 200f, 2200f, 0.22f, 0.3f, 2.5f, 2502);
+            return CerrarGolpeA(b, "EscapeDiesel", 0.8f);
+        }
+
+        // Cola del cañonazo: trueno grave que rueda y ecos cada vez mas apagados. Sin el golpe (ya lo da CannonBody/CannonCrack).
+        static AudioClip CanonCola()
+        {
+            var b = BufferA(2.6f);
+            RafagaA(b, 0f, 2.6f, 25f, 260f, 1.0f, 0.03f, 1.7f, 2601);
+            BarridoA(b, 0f, 1.4f, 62f, 30f, 2.8f, 0.55f);
+            float[] ecos = { 0.28f, 0.55f, 0.94f, 1.45f };
+            for (int i = 0; i < ecos.Length; i++)
+                RafagaA(b, ecos[i], 0.6f, 60f, 1400f - 280f * i, 0.6f - 0.11f * i, 0.025f, 7f, 2602 + i);
+            return CerrarGolpeA(b, "CanonCola", 0.85f);
+        }
+
+        // Chapa que se asienta: quejidos graves que se deslizan, golpecitos de metal enfriandose y algo de brasa.
+        static AudioClip CrujidoDeCarcasa()
+        {
+            var b = BufferA(1.8f);
+            var rng = new System.Random(2701);
+            float[] cuando = { 0.02f, 0.55f, 1.05f };
+            for (int i = 0; i < cuando.Length; i++)
+            {
+                float f = Azar(rng, 110f, 190f), dur = Azar(rng, 0.35f, 0.55f);
+                QuejidoA(b, cuando[i], dur, f, f * Azar(rng, 0.62f, 0.8f), Azar(rng, 23f, 41f), 0.55f);
+                ParcialA(b, cuando[i], 0.4f, f * 4.3f, 9f, 0.12f);
+                RafagaA(b, cuando[i] + dur * 0.8f, 0.03f, 600f, 3500f, 0.6f, 0.0005f, 150f, 2710 + i);
+            }
+            for (int i = 0; i < 14; i++)
+            {
+                float t = Azar(rng, 0f, 1.7f), g = Azar(rng, 0.08f, 0.35f);
+                ParcialA(b, t, 0.05f, Azar(rng, 1400f, 4200f), 90f, g);
+                RafagaA(b, t, 0.006f, 2000f, 8000f, g, 0.0003f, 600f, 2720 + i);
+            }
+            return CerrarGolpeA(b, "CrujidoDeCarcasa", 0.7f);
+        }
+
+        // Municion que se cocina: estallidos secundarios irregulares y alguna trazadora que se escapa silbando.
+        static AudioClip MunicionEstalla()
+        {
+            var b = BufferA(1.6f);
+            var rng = new System.Random(2801);
+            float[] cuando = { 0f, 0.14f, 0.21f, 0.47f, 0.62f, 0.69f, 0.98f, 1.22f };
+            for (int i = 0; i < cuando.Length; i++)
+            {
+                float g = i == 0 ? 1f : Azar(rng, 0.4f, 0.95f);
+                RafagaA(b, cuando[i], 0.04f, 700f, 8000f, 0.9f * g, 0.0004f, 120f, 2810 + i);
+                RafagaA(b, cuando[i], 0.3f, 40f, 700f, 0.8f * g, 0.004f, 14f, 2830 + i);
+                BarridoA(b, cuando[i], 0.18f, Azar(rng, 110f, 170f), 45f, 20f, 0.7f * g);
+            }
+            BarridoA(b, 0.22f, 0.45f, 2400f, 1100f, 7f, 0.09f);
+            BarridoA(b, 0.99f, 0.4f, 1900f, 900f, 8f, 0.07f);
+            return CerrarGolpeA(b, "MunicionEstalla", PicoA);
+        }
+
+        // Rotor encima: golpe de pala a 11 Hz (22 en el lazo), turbina aguda y el viento del lavado latiendo con las palas.
+        static AudioClip RotorCercano()
+        {
+            var b = BufferA(2f);
+            var viento = BufferA(2f);
+            SumarRuidoEnLazoA(viento, 200f, 2600f, 0.45f, 2901);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR;
+                float pala = 0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * 11f * t);
+                b[i] += viento[i] * (0.3f + 0.7f * pala * pala);
+                b[i] += 0.05f * Mathf.Sin(2f * Mathf.PI * 980f * t) + 0.03f * Mathf.Sin(2f * Mathf.PI * 1470f * t);
+                b[i] += 0.18f * Mathf.Sin(2f * Mathf.PI * 33f * t) + 0.08f * Mathf.Sin(2f * Mathf.PI * 66f * t);
+            }
+            for (int i = 0; i < 22; i++)
+            {
+                float t = i / 11f;
+                float g = i % 2 == 0 ? 1f : 0.85f;
+                BarridoA(b, t, 0.07f, 120f, 48f, 40f, 0.9f * g);
+                RafagaA(b, t, 0.035f, 100f, 900f, 0.7f * g, 0.003f, 90f, 2910 + i);
+            }
+            return CerrarLazoA(b, "RotorCercano");
+        }
+
+        // Metal raspando: rasgueo agudo irregular + chillido que baja + chispazos.
+        static AudioClip ChispasDeRoce()
+        {
+            var b = BufferA(0.65f);
+            var rng = new System.Random(3001);
+            var raspado = BufferA(0.65f);
+            RafagaA(raspado, 0f, 0.55f, 2200f, 7500f, 0.8f, 0.03f, 3f, 3002);
+            float amp = 1f, meta = 1f;
+            for (int i = 0; i < raspado.Length; i++)
+            {
+                if (i % 300 == 0) meta = Azar(rng, 0.15f, 1f);
+                amp += (meta - amp) * 0.02f;
+                b[i] += raspado[i] * amp;
+            }
+            QuejidoA(b, 0.02f, 0.5f, 2900f, 2100f, 53f, 0.16f);
+            for (int i = 0; i < 28; i++)
+                RafagaA(b, Azar(rng, 0f, 0.6f), 0.005f, 3000f, 10000f, Azar(rng, 0.2f, 0.7f), 0.0002f, 700f, 3010 + i);
+            return CerrarGolpeA(b, "ChispasDeRoce", 0.65f);
+        }
+
+        // ---------------- utilidades de la seccion A ----------------
+        static float[] BufferA(float segundos) => new float[(int)(segundos * SR)];
+
+        static float Azar(System.Random rng, float a, float b) => a + (b - a) * (float)rng.NextDouble();
+
+        // Los eventos que pasan el final dan la vuelta en los lazos; en los golpes se cortan (envolver = false).
+        static void SumarA(float[] b, int i, float v, bool envolver)
+        {
+            if (envolver) { i %= b.Length; if (i < 0) i += b.Length; }
+            if (i >= 0 && i < b.Length) b[i] += v;
+        }
+
+        static bool EsLazoA(float[] b) => b.Length == 2 * SR;   // los tres lazos duran 2 s; ningun golpe dura eso
+
+        // Ruido de banda [desde, hasta] Hz con ataque lineal y caida exponencial.
+        static void RafagaA(float[] b, float ini, float dur, float desde, float hasta, float ganancia, float ataque, float caida, int semilla)
+        {
+            var rng = new System.Random(semilla);
+            int i0 = (int)(ini * SR), n = (int)(dur * SR);
+            float a1 = 1f - Mathf.Exp(-2f * Mathf.PI * hasta / SR), a2 = 1f - Mathf.Exp(-2f * Mathf.PI * desde / SR);
+            float x = 0f, y = 0f;
+            var tramo = new float[n];
+            float pico = 0.0001f;
+            for (int i = 0; i < n; i++)
+            {
+                x += a1 * ((float)(rng.NextDouble() * 2.0 - 1.0) - x);
+                y += a2 * (x - y);
+                tramo[i] = x - y;
+                pico = Mathf.Max(pico, Mathf.Abs(tramo[i]));
+            }
+            bool envolver = EsLazoA(b);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR;
+                float env = Mathf.Min(1f, t / Mathf.Max(0.0001f, ataque)) * Mathf.Exp(-caida * t) * Mathf.Min(1f, (n - i) / (0.004f * SR));
+                SumarA(b, i0 + i, tramo[i] / pico * env * ganancia, envolver);
+            }
+        }
+
+        // Seno con barrido de frecuencia (golpes graves, gotas, silbidos).
+        static void BarridoA(float[] b, float ini, float dur, float f0, float f1, float caida, float ganancia)
+        {
+            int i0 = (int)(ini * SR), n = (int)(dur * SR);
+            double fase = 0;
+            bool envolver = EsLazoA(b);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR;
+                fase += 2.0 * System.Math.PI * Mathf.Lerp(f0, f1, (float)i / n) / SR;
+                float env = Mathf.Min(1f, t / 0.001f) * Mathf.Exp(-caida * t) * Mathf.Min(1f, (n - i) / (0.004f * SR));
+                SumarA(b, i0 + i, (float)System.Math.Sin(fase) * env * ganancia, envolver);
+            }
+        }
+
+        static void ParcialA(float[] b, float ini, float dur, float f, float caida, float ganancia) => BarridoA(b, ini, dur, f, f, caida, ganancia);
+
+        // Metal que cede o raspa: sierra suave con vibrato aspero.
+        static void QuejidoA(float[] b, float ini, float dur, float f0, float f1, float aspereza, float ganancia)
+        {
+            int i0 = (int)(ini * SR), n = (int)(dur * SR);
+            double fase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, k = (float)i / n;
+                fase += 2.0 * System.Math.PI * Mathf.Lerp(f0, f1, k) * (1f + 0.03f * Mathf.Sin(2f * Mathf.PI * aspereza * t)) / SR;
+                float v = (float)(System.Math.Sin(fase) + 0.5 * System.Math.Sin(2 * fase) + 0.33 * System.Math.Sin(3 * fase));
+                float am = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * aspereza * 0.5f * t);
+                SumarA(b, i0 + i, v * am * Mathf.Sin(Mathf.PI * k) * ganancia * 0.6f, false);
+            }
+        }
+
+        // Motor diesel de fondo; f y pulso enteros para que el lazo de 2 s cierre.
+        static void SumarMotorA(float[] b, float f, float ganancia, float pulso)
+        {
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR;
+                float am = 1f + 0.15f * Mathf.Sin(2f * Mathf.PI * pulso * t);
+                b[i] += ganancia * am * (Mathf.Sin(2f * Mathf.PI * f * t) + 0.55f * Mathf.Sin(4f * Mathf.PI * f * t) + 0.22f * Mathf.Sin(6f * Mathf.PI * f * t));
+            }
+        }
+
+        // Ruido de banda continuo, fundido de potencia constante entre la cola y la cabeza.
+        static void SumarRuidoEnLazoA(float[] b, float desde, float hasta, float ganancia, int semilla)
+        {
+            var rng = new System.Random(semilla);
+            int n = b.Length, f = SR / 5;
+            float a1 = 1f - Mathf.Exp(-2f * Mathf.PI * hasta / SR), a2 = 1f - Mathf.Exp(-2f * Mathf.PI * desde / SR);
+            float x = 0f, y = 0f, pico = 0.0001f;
+            var largo = new float[n + f];
+            for (int i = 0; i < largo.Length; i++)
+            {
+                x += a1 * ((float)(rng.NextDouble() * 2.0 - 1.0) - x);
+                y += a2 * (x - y);
+                largo[i] = x - y;
+                pico = Mathf.Max(pico, Mathf.Abs(largo[i]));
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float v = largo[i];
+                if (i < f)
+                {
+                    float k = (float)i / f * Mathf.PI * 0.5f;
+                    v = largo[n + i] * Mathf.Cos(k) + largo[i] * Mathf.Sin(k);
+                }
+                b[i] += v / pico * ganancia;
+            }
+        }
+
+        // Lazo: quitar la media no rompe la costura.
+        static AudioClip CerrarLazoA(float[] b, string nombre)
+        {
+            double suma = 0;
+            for (int i = 0; i < b.Length; i++) suma += b[i];
+            float media = (float)(suma / b.Length);
+            for (int i = 0; i < b.Length; i++) b[i] -= media;
+            return NormalizarA(b, nombre, PicoA);
+        }
+
+        // Golpe suelto: arranca y termina en cero y queda sin componente continua.
+        static AudioClip CerrarGolpeA(float[] b, string nombre, float pico)
+        {
+            int n = b.Length;
+            var w = new float[n];
+            double suma = 0, pesos = 0;
+            for (int i = 0; i < n; i++)
+            {
+                w[i] = Mathf.Min(1f, Mathf.Min(i / (0.0005f * SR), (n - 1 - i) / (0.02f * SR)));
+                b[i] *= w[i];
+                suma += b[i];
+                pesos += w[i];
+            }
+            float media = (float)(suma / pesos);
+            for (int i = 0; i < n; i++) b[i] -= media * w[i];
+            return NormalizarA(b, nombre, pico);
+        }
+
+        static AudioClip NormalizarA(float[] b, string nombre, float pico)
+        {
+            float max = 0.0001f;
+            for (int i = 0; i < b.Length; i++) max = Mathf.Max(max, Mathf.Abs(b[i]));
+            float g = pico / max;
+            for (int i = 0; i < b.Length; i++) b[i] *= g;
+            var clip = AudioClip.Create(nombre, b.Length, 1, SR, false);
+            clip.SetData(b, 0);
+            return clip;
+        }
+        // ======================== FIN SECCION A ========================
 
         // Lote B: enemigos nuevos, mortero, lanzallamas, rebotes, trueno y sirena.
         static AudioClip LoteB(SfxKind kind) => Provisorio(kind, 320f);
