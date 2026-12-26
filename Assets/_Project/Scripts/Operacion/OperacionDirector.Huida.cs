@@ -53,7 +53,7 @@ namespace SP.Operacion
                 return yo.Weapon.CurrentWeaponKind == WeaponKind.Rocket ? null : $"VEHICULOS ENEMIGOS · TECLA [{slot + 1}] = LANZACOHETES: UN COHETE LOS DESTRUYE";
             foreach (var s in Escuadra())
                 if (s != yo && s.Weapon != null && s.Weapon.Loadout.Contains(WeaponKind.Rocket))
-                    return $"VEHICULOS ENEMIGOS · EL {s.ClassName} ({s.DisplayName}) TIENE LANZACOHETES: POSEELO Y USA LA TECLA [{s.Weapon.Loadout.IndexOf(WeaponKind.Rocket) + 1}]";
+                    return $"VEHICULOS ENEMIGOS · EL {s.ClassName} ({s.DisplayName}) TIENE LANZACOHETES: POSEELO Y USÁ LA TECLA [{s.Weapon.Loadout.IndexOf(WeaponKind.Rocket) + 1}]";
             return null;
         }
 
@@ -135,7 +135,7 @@ namespace SP.Operacion
             PotenciarCanon();
             tanque.QuitarMetralleta(true);
             if (baliza != null) { baliza.Quitar(); baliza = null; }
-            Aviso("A BORDO · TRAYECTO DE " + Mathf.RoundToInt(segundosDeTrayecto) + " s\nDESTRUI A LOS AUTOS CON EL CANON");
+            Aviso("A BORDO\nDESTRUÍ LOS AUTOS CON EL CAÑÓN");
             StartCoroutine(DespejarRutaPorLotes());   // #373: por lotes, sin tiron al subir
             EmitirOrdenDeRuta();
             OrdenarAtaqueAlTanque();   // R19 (E4)

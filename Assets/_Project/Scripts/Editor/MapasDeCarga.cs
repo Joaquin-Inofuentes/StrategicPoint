@@ -101,7 +101,7 @@ namespace SP.EditorTools
             idx.Add(pts.Count - 1); et.Add("REHEN"); col.Add("#FFD54F");
             for (int i = 1; i < b.Count; i++) pts.Add(b[i]);
             idx.Add(pts.Count - 1); et.Add("HELICOPTERO"); col.Add("#81C784");
-            leyenda = "RESCATA AL REHEN QUE ESTA AL FONDO DE LA BASE Y VUELVE AL HELICOPTERO";
+            leyenda = "RESCATA AL REHEN QUE ESTA AL FONDO DE LA BASE Y VOLVÉ AL HELICOPTERO";
         }
 
         static void ReunirOperacion(List<Vector3> pts, List<int> idx, List<string> et, List<string> col, out string leyenda)

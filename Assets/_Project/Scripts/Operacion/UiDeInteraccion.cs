@@ -10,8 +10,12 @@ namespace SP.Operacion
         static float hasta = -1f;
         public static bool Activa => Time.unscaledTime < hasta;
         public static void Marcar() { hasta = Time.unscaledTime + 0.25f; }
+        // Junto a un objetivo de [E]: la demolicion (tambien con [E]) se calla para no pisarlo.
+        static float objetivoHasta = -1f;
+        public static bool ObjetivoCercano => Time.unscaledTime < objetivoHasta;
+        public static void MarcarObjetivo() { objetivoHasta = Time.unscaledTime + 0.25f; }
         public const float AlfaDelPanel = 0.12f;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { hasta = -1f; }
+        static void Reiniciar() { hasta = -1f; objetivoHasta = -1f; }
     }
 }

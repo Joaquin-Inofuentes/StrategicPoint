@@ -124,7 +124,7 @@ namespace SP.Operacion
             h.aviso = Texto(ag.transform, font, 40, Vector2.zero, new Vector2(1200f, 120f), new Color(1f, 0.9f, 0.4f));
             h.aviso.horizontalOverflow = HorizontalWrapMode.Wrap;
             // Bug #042: 1200 de ancho fijo * la escala del canvas (1,79 medido) era mas que la pantalla y
-            // "UN SOLDADO INTERACTUA 30 s · LOS DEMAS DEFIENDEN" salia cortado por los dos lados. Ahora ocupa el 84% del
+            // "UN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN" salia cortado por los dos lados. Ahora ocupa el 84% del
             // ancho real (con la fuente belica, mas ancha) y achica la letra si no entra.
             art.anchorMin = new Vector2(0.08f, 0.5f); art.anchorMax = new Vector2(0.92f, 0.5f);
             art.sizeDelta = new Vector2(0f, 150f);

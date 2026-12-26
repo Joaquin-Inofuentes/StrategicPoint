@@ -250,7 +250,7 @@ namespace SP.Operacion
             }
             else
             {
-                AlertQueue.Push("DEFENDE LA PLAZA · PROTEGE AL CIVIL DEL CENTRO", AlertPriority.Alta, 3.5f);
+                AlertQueue.Push("DEFENDÉ LA PLAZA · PROTEGÉ AL CIVIL DEL CENTRO", AlertPriority.Alta, 3.5f);
                 if (!PartidaGuardada.Restaurando) VistaTacticaInicialDeResistir();
             }
             SesionLog.Evento($"MANDO: radio tomada por {yo.DisplayName}; unidades A={(UnidadA != null ? UnidadA.DisplayName : "-")} C={(UnidadC != null ? UnidadC.DisplayName : "-")} milicianos={milicianosActivos.Count}");

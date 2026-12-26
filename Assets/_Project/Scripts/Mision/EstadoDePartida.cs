@@ -19,7 +19,8 @@ namespace SP.Mision
         Ninguna,
         EscuadraCaida,
         CivilMuerto,
-        TiempoAgotado
+        TiempoAgotado,
+        ObjetivoFallido
     }
 
     public static class EstadoDePartida

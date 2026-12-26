@@ -111,7 +111,7 @@ namespace SP.Presentation
 
             // Aviso de bloque del nivel (el mapa mide 320 m de largo) y ajustes
             // de la escuadra (distancia a la que los aliados te siguen).
-            if (!esTutorial) AnuncioDeZonas.Asegurar();
+            if (!esTutorial && SP.Mision.MisionDirector.Instancia != null) AnuncioDeZonas.Asegurar();   // los bloques son de N1
             SP.Ai.AjustesDeEscuadra.AsegurarEnEscena();
 
             // C1: etiqueta al pie de cada unidad (vida, tipo, ocupantes),
@@ -146,9 +146,9 @@ namespace SP.Presentation
                 if (SP.Operacion.OperacionDirector.Activo)
                     ObjectiveBanner.Show("OPERACION CUARTEL\nInfiltra · 3 puestos · Centro de datos · Tanque · Helicoptero", 5f);
                 else if (SP.Mision.MisionDirector.Instancia != null)
-                    ObjectiveBanner.Show("MISION: RESCATE\nCentro · Resiste 60 s · Rescate · Helicoptero", 5f);
-                else
-                    ObjectiveBanner.Show("Elimina a todos los enemigos\nmanteniendo viva a tu escuadra", 3f);
+                    ObjectiveBanner.Show($"MISIÓN: RESCATE\nCentro · Resistí {Mathf.RoundToInt(SP.Mision.MisionDirector.Instancia.SegundosDeResistencia)} s · Rescate · Helicoptero", 5f);
+                else if (!(SP.Niveles.GuiaDeNivel.Actual is SP.Niveles.DirectorDeNivelBase))
+                    ObjectiveBanner.Show("Eliminá a todos los enemigos\nmanteniendo viva a tu escuadra", 3f);
                 // La dificultad se dice al arrancar y queda fija en el cartel de la mision.
                 var pf = SP.Core.Dificultad.PerfilActual;
                 SP.UI.AlertQueue.Push($"DIFICULTAD {pf.Nombre}",
@@ -171,7 +171,7 @@ namespace SP.Presentation
             // de TAB, que se dispara en la misma ventana de tiempo.
             if (PlayerPrefs.GetInt(PrefFirstActionShown, 0) == 0)
             {
-                SP.UI.AlertQueue.Push("Avanza con [WASD] y dispara con clic izquierdo",
+                SP.UI.AlertQueue.Push("Avanzá con [WASD] y dispará con clic izquierdo",
                                       SP.UI.AlertPriority.Baja, 3.5f);
                 PlayerPrefs.SetInt(PrefFirstActionShown, 1);
                 PlayerPrefs.Save();

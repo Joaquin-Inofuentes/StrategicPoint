@@ -117,7 +117,7 @@ namespace SP.Operacion
                 // Mantener [E] pegado al tanque.
                 quiere = cerca && OperacionTerminal.EMantenida();
                 var hud = OperacionHud.Instancia;
-                if (hud != null && !quiere) hud.Prompt(cerca ? "MANTENE [E] PARA REPARAR EL BLINDADO" : "ACERCATE AL BLINDADO PARA REPARARLO");
+                if (hud != null && !quiere) hud.Prompt(cerca ? "MANTENÉ [E] PARA REPARAR EL BLINDADO" : "ACERCATE AL BLINDADO PARA REPARARLO");
                 trabajando = quiere;
             }
             else

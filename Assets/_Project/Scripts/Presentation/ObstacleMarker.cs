@@ -14,6 +14,7 @@ namespace SP.Presentation
     // colapso, que libera escombros del pool compartido.
     public class ObstacleMarker : MonoBehaviour
     {
+        [System.NonSerialized] public bool SinDemolicion;   // lo marcan los niveles: se rompe de otra forma (objetivo propio)
         [SerializeField] int maxHealth = 150;
         [SerializeField] int currentHealth = -1;
 

@@ -30,7 +30,7 @@ namespace SP.Presentation
         static readonly Zona[] Zonas =
         {
             new Zona { Nombre = "1 · BASE", ZMin = -30f, ZMax = 15f, Consejo = "Cada camino pide un rol: ASALTO abre las compuertas del oeste · FRANCOTIRADOR apaga las luces del este · MEDICO sostiene la carretera" },
-            new Zona { Nombre = "2 · CAMPO DE TIRO", ZMin = 15f, ZMax = 66f, Consejo = "Mantene [C] para ver las coberturas · [Q] radial > CUBRIRSE" },
+            new Zona { Nombre = "2 · CAMPO DE TIRO", ZMin = 15f, ZMax = 66f, Consejo = "Mantené [C] para ver las coberturas · [Q] radial > CUBRIRSE" },
             new Zona { Nombre = "3 · PASO DEL CAÑON", ZMin = 66f, ZMax = 90f, Consejo = "Oeste: COMPUERTA blindada (solo el Asalto la demuele) · vigias en las torres: se los iguala con el Francotirador" },
             new Zona { Nombre = "4 · ALDEA", ZMin = 90f, ZMax = 145f, Consejo = "Las calles cruzan los tres caminos: cambia de flanco... y de soldado (1/2/3) segun lo que venga" },
             new Zona { Nombre = "5 · PUESTO AVANZADO", ZMin = 145f, ZMax = 192f, TanqueEnemigo = true, Consejo = "Polvorines (barriles con cartel amarillo): un tiro del Francotirador y vuela el grupo entero" },
@@ -42,6 +42,8 @@ namespace SP.Presentation
         public static int ZonaActual { get; private set; } = -1;
         public static string NombreActual => ZonaActual >= 0 ? Zonas[ZonaActual].Nombre : "";
 
+        const float Margen = 4f;
+        int dichas;
         PlayerInputDriver driver;
         float proximo;
 
@@ -81,9 +83,13 @@ namespace SP.Presentation
 
             int idx = IndiceDe(p.z);
             if (idx < 0 || idx == ZonaActual) return;
+            // Margen en los limites (sin parpadeo al ir y volver) y cada bloque se anuncia una sola vez.
+            if (ZonaActual >= 0 && p.z >= Zonas[ZonaActual].ZMin - Margen && p.z < Zonas[ZonaActual].ZMax + Margen) return;
             bool primera = ZonaActual < 0;
             ZonaActual = idx;
-            if (primera) return;   // el primer bloque ya lo dice el cartel de mision
+            bool repetida = (dichas & (1 << idx)) != 0;
+            dichas |= 1 << idx;
+            if (primera || repetida) return;   // el primer bloque ya lo dice el cartel de mision
 
             var z = Zonas[idx];
             Feedback.Accion(SfxKind.Select, $"BLOQUE {z.Nombre}", null, Feedback.Info, aviso: true, pulso: false, volumen: 0.5f);
