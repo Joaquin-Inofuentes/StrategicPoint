@@ -15,7 +15,7 @@ namespace SP.UI
         public const string Nombre = "TablaDeControles";
         public const float AnchoTeclas = 180f;
         const float AltoTecla = 30f, AltoMouse = 32f, Separacion = 4f;
-        const int FuenteDescripcion = 16;
+        const int FuenteDescripcion = 19;
 
         static readonly Color FilaA = new Color(1f, 1f, 1f, 0.035f), FilaB = new Color(1f, 1f, 1f, 0f);
         static readonly Color Oro = new Color(1f, 0.82f, 0.3f, 1f);
