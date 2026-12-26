@@ -31,6 +31,10 @@ namespace SP.Presentation
             PrepararConfiguraciones(canvasRoot, exitBtn);
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
+            foreach (Transform hijo in canvasRoot)
+                if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
+                else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
+                else if (hijo.name == "Version") Legible(hijo, 14, new Color(0.65f, 0.70f, 0.80f));
 
             confirmExitPanel = canvasRoot.Find("ConfirmExitPanel")?.gameObject;
             if (confirmExitPanel != null)
@@ -43,6 +47,16 @@ namespace SP.Presentation
         }
 
         GameObject confirmExitPanel;
+
+        static void Legible(Transform nodo, int tam, Color color)
+        {
+            var t = nodo.GetComponent<Text>();
+            if (t == null) return;
+            t.fontSize = tam; t.color = color;
+            var sombra = t.GetComponent<Shadow>();
+            if (sombra == null) sombra = t.gameObject.AddComponent<Shadow>();
+            sombra.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        }
 
         // ------------------------------------------------------------------
         // P10 (#120): CONTINUAR. Aparece solo si hay una partida guardada valida de la Operacion (si el archivo esta roto o es de otra version
@@ -105,25 +119,44 @@ namespace SP.Presentation
             if (controladorDeAjustes != null) controladorDeAjustes.OnSettingsClicked();
         }
 
-        // Los botones de arriba hacia abajo cada 70, con el primero donde estaba JUGAR; el panel de fondo se agranda para contenerlos.
+        // Jerarquia: la accion principal (CONTINUAR si hay partida, si no JUGAR) es la mas alta y la unica verde; el resto son
+        // botones neutros mas bajos y SALIR queda apagado al final. La columna no pasa del consejo de abajo.
         void OrdenarColumna(Transform raiz, params Button[] botones)
         {
-            int n = 0;
-            foreach (var b in botones) if (b != null) n++;
-            if (n == 0) return;
-            // Con 3 botones queda como siempre (50, -20, -90); con mas, el paso baja a 66 / 62 para no tapar el consejo de abajo.
-            float paso = n <= 3 ? 70f : n == 4 ? 66f : 62f;
-            float primero = n <= 3 ? 50f : n == 4 ? 56f : 62f;
-            float y = primero;
-            foreach (var b in botones) { if (b == null) continue; Colocar(b, y); y -= paso; }
-            float ultimo = primero - (n - 1) * paso;
+            const float Aire = 8f;
+            Button principal = null;
+            foreach (var b in botones) if (b != null) { principal = b; break; }
+            if (principal == null) return;
+            float y = 98f, abajo = y;
+            for (int i = 0; i < botones.Length; i++)
+            {
+                var b = botones[i];
+                if (b == null) continue;
+                bool esSalir = i == botones.Length - 1, grande = b == principal || i == 1;
+                float alto = grande ? 58f : esSalir ? 40f : 46f, ancho = b == principal ? 300f : 270f;
+                var rt = (RectTransform)b.transform;
+                rt.sizeDelta = new Vector2(ancho, alto);
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y - alto * 0.5f);
+                y -= alto + Aire;
+                abajo = y + Aire;
+                var img = b.GetComponent<Image>();
+                img.color = b == principal ? SP.UI.UiKit.Primario : esSalir ? new Color(0.34f, 0.17f, 0.17f, 0.9f) : SP.UI.UiKit.Neutro;
+                var t = b.GetComponentInChildren<Text>(true);
+                if (t != null)
+                {
+                    t.resizeTextForBestFit = true; t.resizeTextMinSize = 12;
+                    t.resizeTextMaxSize = t.fontSize = b == principal ? 28 : grande ? 25 : 20;
+                }
+            }
             var panel = raiz.Find("PanelBotones") as RectTransform;
             if (panel != null)
             {
-                float arriba = primero + 39f, abajo = ultimo - 39f;
-                panel.sizeDelta = new Vector2(panel.sizeDelta.x, arriba - abajo);
-                panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, (arriba + abajo) * 0.5f);
+                panel.sizeDelta = new Vector2(324f, 98f - abajo + 24f);
+                panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, (98f + abajo) * 0.5f);
+                var img = panel.GetComponent<Image>();
+                img.color = SP.UI.UiKit.PlacaSuave; SP.UI.UiKit.Redondear(img);
             }
+            SP.UI.UiKit.Elegir(principal);
         }
 
         // R17 2.13: TUTORIAL abre el simple (11 pasos); este boton chico, pegado a la derecha de TUTORIAL, abre el completo.
@@ -137,13 +170,13 @@ namespace SP.Presentation
             go.name = "TutorialCompletoButton";
             var rt = (RectTransform)go.transform;
             var rtT = (RectTransform)tutorial.transform;
-            float ancho = 96f, alto = Mathf.Max(24f, rtT.sizeDelta.y * 0.5f);
+            float ancho = 132f, alto = rtT.sizeDelta.y;
             rt.sizeDelta = new Vector2(ancho, alto);
-            rt.anchoredPosition = rtT.anchoredPosition + new Vector2(rtT.sizeDelta.x * 0.5f + ancho * 0.5f + 8f, 0f);
+            rt.anchoredPosition = rtT.anchoredPosition + new Vector2(rtT.sizeDelta.x * 0.5f + ancho * 0.5f + 12f, 0f);
             var t = go.GetComponentInChildren<Text>(true);
-            if (t != null) { t.text = "TUTORIAL COMPLETO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 8; t.resizeTextMaxSize = 13; }
+            if (t != null) { t.text = "TUTORIAL COMPLETO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 16; }
             var img = go.GetComponent<Image>();
-            if (img != null) img.color = new Color(0.16f, 0.32f, 0.5f);
+            if (img != null) img.color = new Color(0.17f, 0.21f, 0.29f, 0.95f);
             botonTutorialCompleto = go.GetComponent<Button>();
             botonTutorialCompleto.onClick.RemoveAllListeners();
             botonTutorialCompleto.onClick.AddListener(OnTutorialCompletoClicked);
