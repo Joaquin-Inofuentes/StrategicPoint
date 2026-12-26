@@ -97,6 +97,12 @@ namespace DaVinci.VFXFinal.Composition
 
                 List<IInstaller> ordered = Ordered(installers, log);
                 var context = new InstallContext(scope);
+                ICueVariator variator = null; // Fase Coherencia (7.D): el primer instalador que traiga variantes.
+                for (int i = 0; i < ordered.Count && variator == null; i++)
+                {
+                    variator = (ordered[i] as ICueVariatorSource)?.Variator;
+                }
+
                 for (int i = 0; i < ordered.Count; i++)
                 {
                     IInstaller installer = ordered[i];
@@ -108,7 +114,7 @@ namespace DaVinci.VFXFinal.Composition
                         if (!string.IsNullOrEmpty(effectCode))
                         {
                             installContext = new GatedInstallContext(context,
-                                new GatedCueBus(scope.Cues, effectCode, tuning, scalers, gateObserver));
+                                new GatedCueBus(scope.Cues, effectCode, tuning, scalers, gateObserver, variator));
                         }
                     }
 
