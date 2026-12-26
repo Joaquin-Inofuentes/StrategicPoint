@@ -89,6 +89,7 @@ namespace SP.EditorTools
             {
                 if (c.isTrigger || !c.enabled || c is TerrainCollider) continue;
                 if (c.GetComponentInParent<SP.Actors.Soldier>() != null || c.GetComponentInParent<SP.Vehicles.Vehicle>() != null) continue;
+                if (c.GetComponentInParent<SP.Combat.WeaponPickup>() != null) continue;   // arma tirada: se junta, no es pared (la caja es la zona de agarre, igual que en N1)
                 Bounds dibujo = default;
                 bool hay = false;
                 foreach (var r in c.GetComponentsInChildren<MeshRenderer>(false))
