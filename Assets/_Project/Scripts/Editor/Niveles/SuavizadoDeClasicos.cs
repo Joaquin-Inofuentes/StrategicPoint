@@ -61,9 +61,17 @@ namespace SP.EditorTools
             var m = r.sharedMaterial;
             if (m == null || m.renderQueue >= 2500 || r.gameObject.layer == LayerMask.NameToLayer("Minimap")) return false;
             if (Mathf.Min(t.x, t.y, t.z) < 0.2f || Mathf.Max(t.x, t.y, t.z) < 0.9f) return false;
-            if (t.y < 0.5f && t.x * t.z > 9f) return false;   // pisos y calzadas
+            if (EsLosa(t)) return false;
             return r.GetComponentInParent<SP.Actors.Soldier>() == null && r.GetComponentInParent<SP.Vehicles.Vehicle>() == null
                 && r.GetComponentInParent<Rigidbody>() == null && r.GetComponent<TextMesh>() == null;
+        }
+
+        // Pisos, calzadas, plataformas y techos: el borde irregular les hunde la cara de arriba y asoma la capa oscura de abajo.
+        // Los limites incluyen 0,5 m justos (la medida mas comun de los pisos de la Operacion).
+        public static bool EsLosa(Vector3 t)
+        {
+            float corto = Mathf.Min(t.x, t.z);
+            return t.x * t.z > 9f && (t.y <= 0.6f || (t.y < 1f && corto > 2f) || corto > 5f * t.y);
         }
 
         static int Redondear(Scene escena, string nombre)
@@ -84,6 +92,7 @@ namespace SP.EditorTools
                     var actual = f.sharedMesh;
                     if (actual != null && AssetDatabase.GetAssetPath(actual) == ruta)
                     {
+                        if (EsLosa(t)) { f.sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx"); continue; }
                         if (rehechas.Add(actual))
                         {
                             var nueva = Bloque(t, Variante(r.transform));
@@ -110,6 +119,13 @@ namespace SP.EditorTools
                     f.sharedMesh = malla;
                     n++;
                 }
+            // Las mallas que ya no usa nadie no quedan guardadas.
+            var usadas = new HashSet<Mesh>(escena.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshFilter>(true)).Select(f => f.sharedMesh));
+            foreach (var sobra in mallas.Values.Where(m => m != null && !usadas.Contains(m)).ToList())
+            {
+                AssetDatabase.RemoveObjectFromAsset(sobra);
+                Object.DestroyImmediate(sobra, true);
+            }
             return n;
         }
 

@@ -62,5 +62,23 @@ namespace SP.EditorTools
                 if (Resources.Load<GameObject>(SP.Presentation.FondoDeMinimapa.Carpeta + escena) == null) fallas.Add(escena + ": sin fondo (correr MinimapaHorneado.Correr)");
             return fallas;
         }
+
+        [Coherencia("COH-VIS-07")]
+        public static List<string> ElSueloNoSeAchaflana()
+        {
+            // Un piso achaflanado hunde su cara de arriba y deja ver la capa oscura de abajo (franjas negras en la Operacion).
+            var fallas = new List<string>();
+            foreach (var guid in AssetDatabase.FindAssets("_bloques t:Mesh", new[] { "Assets/_Project/Art/Suavizado" }))
+            {
+                var ruta = AssetDatabase.GUIDToAssetPath(guid);
+                foreach (var m in AssetDatabase.LoadAllAssetsAtPath(ruta).OfType<Mesh>())
+                {
+                    var p = m.name.Split('_');   // b_x_y_z_variante, medidas en quintos de metro
+                    if (p.Length == 5 && SuavizadoDeClasicos.EsLosa(new Vector3(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])) / 5f))
+                        fallas.Add($"{ruta}: {m.name} es un piso (correr SuavizadoDeClasicos.Correr)");
+                }
+            }
+            return fallas.Distinct().ToList();
+        }
     }
 }
