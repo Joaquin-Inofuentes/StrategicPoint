@@ -224,7 +224,8 @@ namespace SP.Dominio
             var c = Tienda.Conteo(TeamId.Enemy, tipo);
             var item = CatalogoDeUnidades.Item(tipo);
             int banderasSuyas = Tablero.BanderasDe(TeamId.Enemy);
-            if (c.Vehiculos >= CatalogoDeUnidades.TopeDeVehiculosCon(banderasSuyas) || c.Soldados + item.CupoDeSoldados > CatalogoDeUnidades.TopeDeSoldadosCon(banderasSuyas)) return false;
+            if (c.Vehiculos >= CatalogoDeUnidades.TopeDeVehiculosCon(banderasSuyas) + c.TopeExtraDeVehiculos
+                || c.Soldados + item.CupoDeSoldados > CatalogoDeUnidades.TopeDeSoldadosCon(banderasSuyas) + c.TopeExtraDeSoldados) return false;
             return Tienda.Regalar(TeamId.Enemy, tipo, PosicionDe(ReglasDeDominio.BanderaC)) != null;
         }
 
@@ -457,7 +458,8 @@ namespace SP.Dominio
             int n = 0;
             for (int i = 0; i < cantidad; i++)
             {
-                if (Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados >= CatalogoDeUnidades.TopeDeSoldadosCon(Tablero.BanderasDe(TeamId.Enemy))) break;
+                var c = Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero);
+                if (c.Soldados >= CatalogoDeUnidades.TopeDeSoldadosCon(Tablero.BanderasDe(TeamId.Enemy)) + c.TopeExtraDeSoldados) break;
                 if (Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero, punto) != null) n++;
             }
             return n;

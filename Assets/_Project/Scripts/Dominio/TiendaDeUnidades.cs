@@ -77,6 +77,11 @@ namespace SP.Dominio
         public ConteoDeTropa Conteo(TeamId bando, TipoDeCompra tipo)
         {
             var c = new ConteoDeTropa();
+            if (bando == TeamId.Enemy && director != null && director.Desafio != null)
+            {
+                c.TopeExtraDeSoldados = director.Desafio.TropaExtraDelRival;
+                c.TopeExtraDeVehiculos = director.Desafio.VehiculosExtraDelRival;
+            }
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {
