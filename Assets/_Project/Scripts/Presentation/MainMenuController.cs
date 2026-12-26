@@ -118,6 +118,7 @@ namespace SP.Presentation
 
         public void OnConfiguracionesClicked()
         {
+            if (controladorDeAjustes == null) controladorDeAjustes = PauseController.Activo;
             if (controladorDeAjustes == null && transform.parent != null) controladorDeAjustes = transform.parent.GetComponentInChildren<PauseController>(true);
             if (controladorDeAjustes != null) controladorDeAjustes.OnSettingsClicked();
         }

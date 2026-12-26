@@ -27,3 +27,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 24 | Botones de 124x26 a 12 px, la tienda se confundia con una orden mas | Botones mas grandes a 16, titulo ORDENES y TIENDA como accion principal |
 | 25 | Tres renglones iguales a 28 sin jerarquia ni indicar cual puntaje es cual | Titulo grande, motivo secundario y VOS / ENEMIGO en el marcador |
 | 26 | 'Pagina 1 de 2' pisaba las tarjetas; ACEPTAR chico | Encabezado separado; boton ENTENDIDO de 180x44 |
+| 27 | Las capturas antes y despues mostraban el menu: el controlador de ajustes se muda a su propio canvas y el boton lo seguia buscando como hijo | El menu usa PauseController.Activo; el panel de ajustes vuelve a abrirse |
