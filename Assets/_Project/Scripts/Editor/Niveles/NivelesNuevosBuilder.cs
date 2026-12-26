@@ -34,7 +34,8 @@ namespace SP.EditorTools
 
         public static string Generar(string escena)
         {
-            var resumen = Armar(escena);
+            var resumen = Armar(escena);                       // plano: geometria, unidades, NavMesh y guardado
+            resumen += " " + VestidorDeNivel.Vestir(escena);   // P4.7: arte y luz, sin colliders (el NavMesh no cambia)
             RegistrarEnBuild(escena);
             return resumen;
         }
@@ -64,6 +65,7 @@ namespace SP.EditorTools
                 {
                     Debug.Log("[NivelesNuevos] " + Generar(e));
                     var fallas = Comprobar(e);
+                    fallas.AddRange(VestidorDeNivel.Comprobar(e));
                     foreach (var f in fallas) Debug.LogError($"[NivelesNuevos] {e}: {f}");
                     if (fallas.Count > 0) codigo = 1;
                 }
