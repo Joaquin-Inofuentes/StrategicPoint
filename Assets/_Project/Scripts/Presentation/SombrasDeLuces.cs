@@ -60,15 +60,15 @@ namespace SP.Presentation
             if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat) RenderSettings.ambientLight = colorBase * b;
         }
 
-        readonly HashSet<int> sinSondas = new HashSet<int>();
+        readonly HashSet<Component> sinSondas = new HashSet<Component>();
         void SacarSondasALosNuevos()
         {
-            var actores = SP.Actors.ActorRegistry.All;
+            var actores = SP.Core.ActorRegistry.All;
             for (int i = 0; i < actores.Count; i++)
-                if (actores[i] != null && sinSondas.Add(actores[i].GetInstanceID())) LuzLegible.SacarSondas(actores[i].gameObject);
+                if (actores[i] != null && sinSondas.Add(actores[i])) LuzLegible.SacarSondas(actores[i].gameObject);
             var vehiculos = SP.Vehicles.Vehicle.Todos;
             for (int i = 0; i < vehiculos.Count; i++)
-                if (vehiculos[i] != null && sinSondas.Add(vehiculos[i].GetInstanceID())) LuzLegible.SacarSondas(vehiculos[i].gameObject);
+                if (vehiculos[i] != null && sinSondas.Add(vehiculos[i])) LuzLegible.SacarSondas(vehiculos[i].gameObject);
         }
 
         // Cada escena trae su propio ambiente: se vuelve a tomar como base.
