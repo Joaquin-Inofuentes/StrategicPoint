@@ -24,7 +24,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
         /// <summary>Agrega el instalador de cursada a <paramref name="into"/> y lo anota en <paramref name="created"/> para destruirlo.</summary>
         public static bool AddTo(List<InstallerAsset> into, List<Object> created, ILog log)
         {
-            CursadaPassSettings settings = CursadaPassSettings.CreateDefault();
+            CursadaPassSettings settings = GameSettings();
             UrpFullScreenPassOutput output = UrpFullScreenPassOutput.FromBinding(CursadaBindingAsset.Load(), settings, log);
             if (output == null)
             {
@@ -40,6 +40,19 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
             return true;
         }
 
+        /// <summary>En el juego los pulsos son un acento: cortos, suaves y nunca impiden apuntar.</summary>
+        public static CursadaPassSettings GameSettings()
+        {
+            CursadaPassSettings settings = CursadaPassSettings.CreateDefault();
+            settings.DamagePulseBase = 0.2f;
+            settings.DamagePulseMax = 0.2f;
+            settings.DamagePulseSeconds = 0.3f;
+            settings.DamagePulseCooldown = 2f;
+            settings.EventPixelPulses = false;
+            settings.DefeatPixelAmount = 0.35f;
+            return settings;
+        }
+
         /// <summary>Respeta los interruptores CU-07 y CU-08 del panel; libera la salida envuelta.</summary>
         private sealed class SwitchedOutput : ICursadaPassOutput, System.IDisposable
         {
@@ -52,7 +65,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
 
             public void Apply(CursadaPass pass, bool visible, float amount01)
             {
-                _inner.Apply(pass, visible && PasadaEncendida(SpSettingsHub.Service, pass), amount01);
+                var rig = global::SP.CameraSystem.CameraRig.Instance;
+                bool tactica = rig != null && rig.Mode == global::SP.CameraSystem.ControlMode.Rts;
+                _inner.Apply(pass, visible && !(tactica && pass == CursadaPass.Dither) && PasadaEncendida(SpSettingsHub.Service, pass), amount01);
             }
 
             public void Dispose()

@@ -162,6 +162,9 @@ namespace SP.Presentation
             SP.UI.ButtonSfx.Attach(btn);
         }
 
+        // Renglon extra del resultado (lo pone el nivel; se borra al volver a definirlo).
+        public static string NotaDeResultado;
+
         string BuildStatsText()
         {
             float elapsed = Time.time - startTime;
@@ -169,7 +172,7 @@ namespace SP.Presentation
             int seconds = Mathf.FloorToInt(elapsed % 60f);
             int enemyDead = SP.Core.ActorRegistry.CountDead(TeamId.Enemy);
             int squadDead = SP.Core.ActorRegistry.CountDead(TeamId.Player);
-            return $"Bajas enemigas: {enemyDead}   ·   Bajas propias: {squadDead}   ·   Tiempo: {minutes:00}:{seconds:00}";
+            return $"Bajas enemigas: {enemyDead}   ·   Bajas propias: {squadDead}   ·   Tiempo: {minutes:00}:{seconds:00}" + (string.IsNullOrEmpty(NotaDeResultado) ? "" : "\n" + NotaDeResultado);
         }
 
         // Foco de teclado en Reintentar al abrir cada pantalla: es la
@@ -252,6 +255,13 @@ namespace SP.Presentation
             if (defeatStats == null) defeatStats = defeatPanel.transform.Find("Stats")?.GetComponent<Text>();
             if (defeatStats != null) defeatStats.text = BuildStatsText();
             PrepararBotonDeCarga();
+            if (SP.Niveles.PuntoDeControlDeNivel.Hay(SceneManager.GetActiveScene().name))
+                foreach (var b in defeatPanel.GetComponentsInChildren<Button>(true))
+                    if (b.name == "RetryButton")
+                    {
+                        var t = b.GetComponentInChildren<Text>(true);
+                        if (t != null) t.text = "REINTENTAR DESDE AQUÍ";
+                    }
             defeatPanel.SetActive(true);
             Animar(defeatPanel, defeatStats, false);
             GameLog.Line("Pantalla de perder activa");
@@ -313,6 +323,7 @@ namespace SP.Presentation
                 return;
             }
             GameLog.Line("Se selecciono reintentar");
+            SP.Niveles.PuntoDeControlDeNivel.PedirReanudar(SceneManager.GetActiveScene().name);
             SceneLoader.Cargar(SceneManager.GetActiveScene().name);
         }
 

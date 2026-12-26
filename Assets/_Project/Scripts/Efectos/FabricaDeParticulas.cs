@@ -112,6 +112,7 @@ namespace SP.Efectos
             render.sharedMaterial = Material(r.Aditivo, r.Textura);
             render.shadowCastingMode = ShadowCastingMode.Off;
             render.receiveShadows = false;
+            render.maxParticleSize = 0.25f;   // ninguna nube ni gota tapa mas de un cuarto de la pantalla (la mira queda a la vista)
             if (r.Estirada)
             {
                 render.renderMode = ParticleSystemRenderMode.Stretch;

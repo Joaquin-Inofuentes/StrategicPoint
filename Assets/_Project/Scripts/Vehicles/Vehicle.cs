@@ -400,6 +400,16 @@ namespace SP.Vehicles
         Color baseColor;
         bool colorCached;
 
+        // Antes de retirar de la escena unos restos: los materiales clonados no se liberan solos.
+        public void LiberarMateriales()
+        {
+            if (chassisRenderers != null && colorCached)
+                foreach (var r in chassisRenderers) if (r != null && r.sharedMaterial != null) Soltar(r.sharedMaterial);
+            if (diamondMaterial != null) Soltar(diamondMaterial);
+        }
+
+        static void Soltar(Material m) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
+
         void CacheColorIfNeeded()
         {
             if (colorCached) return;

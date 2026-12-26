@@ -78,9 +78,13 @@ namespace SP.Ai
                 switch (Evaluar(quieto, dist, r.Liberado, VisibleParaElJugador(s.transform.position)))
                 {
                     case Accion.Liberar:
-                        if (Adelantar(s, blanco.transform.position)) Liberados++;
+                        if (Adelantar(s, blanco.transform.position))
+                        {
+                            Liberados++;
+                            GameLog.Line($"ATASCO: {s.name} quieto {quieto:0} s a {dist:0} m de su blanco; se lo adelanta por la ruta");
+                        }
+                        else if (VisibleParaElJugador(s.transform.position)) break;   // se reintenta cuando no lo miren
                         r.Liberado = true; registros[s.Id] = r;
-                        GameLog.Line($"ATASCO: {s.name} quieto {quieto:0} s a {dist:0} m de su blanco; se lo adelanta por la ruta");
                         break;
                     case Accion.Retirar:
                         Retirados++;
@@ -124,6 +128,8 @@ namespace SP.Ai
                 else { resto -= seg; p = c[i]; }
             }
             if (!NavMesh.SamplePosition(p, out var h1, 2.5f, NavMesh.AllAreas)) return false;
+            // Nunca se lo mueve a la vista (ni para sacarlo ni para ponerlo delante del jugador).
+            if (VisibleParaElJugador(desde) || VisibleParaElJugador(h1.position)) return false;
             float y = Mathf.Abs(desde.y - (h1.position.y + 0.8f)) > 2f ? h1.position.y + 0.8f : desde.y;
             s.transform.position = new Vector3(h1.position.x, y, h1.position.z);
             return true;

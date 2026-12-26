@@ -17,8 +17,9 @@ namespace SP.Enemigos
         public const int DanoDeCarga = 40, DanoDeCargaAVehiculo = 120;
         public const float RadioDeCarga = 3.6f, RangoDeVision = 45f, AlcanceDeCarga = 20f, AlcanceContraVehiculo = 26f,
             EsperaDeCarga = 5f, EsperaDeMina = 7f, VueloDeCarga = 1f, MechaDeCarga = 0.5f;
-        public static Color Acento => KitDeEnemigo.AcentoAmarillo;
+        public static Color Acento => KitDeEnemigo.AcentoRojo;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Mina;
         public static EnemigoZapador Aplicar(Soldier s) => KitDeEnemigo.Convertir<EnemigoZapador>(s, Prefijo, TopeSimultaneo);
 
         public enum Estado { Reposo, Acercarse, IrAPlantar, Plantando, Lanzando, Retroceso }
@@ -32,7 +33,7 @@ namespace SP.Enemigos
 
         CuerpoBipedo cuerpo;
         Transform pala, cargaEnMano;
-        Renderer visor, franja, luzDeMochila;
+        Renderer visor, luzDeMochila;
         Resorte golpe;
         float esperaMina = 1f, esperaCarga = 4f, tiempoEnEstado, agachado, lanzado;
         Vector3 sitio, objetivoDeCarga;
@@ -44,8 +45,8 @@ namespace SP.Enemigos
         // -------------------------------------------------------------- modelo
         protected override void ConstruirModelo(Transform raiz)
         {
-            var traje = KitDeEnemigo.Material("zapador_traje", new Color(0.21f, 0.23f, 0.14f), 0.15f);
-            var placa = KitDeEnemigo.Material("zapador_placa", new Color(0.12f, 0.13f, 0.10f), 0.35f, 0.3f);
+            var traje = KitDeEnemigo.Material("zapador_traje", new Color(0.37f, 0.40f, 0.25f), 0.15f);
+            var placa = KitDeEnemigo.Material("zapador_placa", new Color(0.30f, 0.32f, 0.25f), 0.35f, 0.3f);
             var luz = KitDeEnemigo.Luz(Acento);
             cuerpo = new CuerpoBipedo(raiz, traje, KitDeEnemigo.Caucho, traje, KitDeEnemigo.Caucho, 0.21f);
             var t = cuerpo.Torso; var c = cuerpo.Cabeza;
@@ -53,12 +54,15 @@ namespace SP.Enemigos
             KitDeEnemigo.Pieza(cuerpo.Cadera, "Faldon", MallaProcedural.Cuna(new Vector3(0.26f, 0.26f, 0.1f)), placa, new Vector3(0f, -0.12f, 0.15f));
             KitDeEnemigo.Pieza(t, "Chaleco", MallaProcedural.Caja(new Vector3(0.54f, 0.56f, 0.36f), 0.09f), traje, new Vector3(0f, 0.33f, 0f));
             KitDeEnemigo.Pieza(t, "Peto", MallaProcedural.Cuna(new Vector3(0.4f, 0.36f, 0.12f)), placa, new Vector3(0f, 0.32f, 0.21f));
-            franja = KitDeEnemigo.Pieza(t, "Franja", MallaProcedural.Caja(new Vector3(0.36f, 0.045f, 0.02f)), luz, new Vector3(0f, 0.21f, 0.285f));
+            var pintura = KitDeEnemigo.Material("zapador_amarillo", new Color(0.86f, 0.72f, 0.10f), 0.2f);
+            KitDeEnemigo.Pieza(t, "Franja", MallaProcedural.Caja(new Vector3(0.36f, 0.07f, 0.02f)), pintura, new Vector3(0f, 0.21f, 0.285f));
+            for (int i = -2; i <= 2; i++)
+                KitDeEnemigo.Pieza(t, "FranjaNegra", MallaProcedural.Caja(new Vector3(0.028f, 0.075f, 0.022f)), KitDeEnemigo.Caucho, new Vector3(0.072f * i, 0.21f, 0.287f), new Vector3(0f, 0f, -35f));
             KitDeEnemigo.Pieza(t, "CuelloAlto", MallaProcedural.TroncoDeCono(0.24f, 0.19f, 0.19f, 10), placa, new Vector3(0f, 0.65f, -0.02f));
             for (int i = -1; i <= 1; i += 2)
                 KitDeEnemigo.Pieza(t, "Hombrera", MallaProcedural.Cupula(0.15f, 8, 2), placa, new Vector3(0.34f * i, 0.54f, 0f), new Vector3(0f, 0f, -25f * i));
             // Mochila de cargas: caja grande, tres cilindros asomados y un piloto.
-            KitDeEnemigo.Pieza(t, "Mochila", MallaProcedural.Caja(new Vector3(0.44f, 0.5f, 0.24f), 0.04f), KitDeEnemigo.Oliva, new Vector3(0f, 0.34f, -0.31f));
+            KitDeEnemigo.Pieza(t, "Mochila", MallaProcedural.Caja(new Vector3(0.54f, 0.6f, 0.28f), 0.05f), KitDeEnemigo.Oliva, new Vector3(0f, 0.34f, -0.31f));
             for (int i = -1; i <= 1; i++)
             {
                 KitDeEnemigo.Pieza(t, "CargaGuardada", MallaProcedural.Cilindro(0.065f, 0.24f, 8), KitDeEnemigo.Acero, new Vector3(0.13f * i, 0.68f, -0.32f));
@@ -71,6 +75,7 @@ namespace SP.Enemigos
             visor = KitDeEnemigo.Pieza(c, "Visor", MallaProcedural.Caja(new Vector3(0.24f, 0.07f, 0.03f), 0.01f), luz, new Vector3(0f, 0.04f, 0.15f));
             // Pala en la mano derecha y carga que se prepara en la izquierda.
             pala = KitDeEnemigo.Nodo(cuerpo.Brazos[1].Pie, "Pala", Vector3.zero, new Vector3(-20f, 0f, 0f));
+            pala.localScale = Vector3.one * 1.35f;
             KitDeEnemigo.Pieza(pala, "Mango", MallaProcedural.Cilindro(0.022f, 0.7f, 6), KitDeEnemigo.Acero, new Vector3(0f, -0.2f, 0f));
             KitDeEnemigo.Pieza(pala, "Hoja", MallaProcedural.Cuna(new Vector3(0.18f, 0.26f, 0.03f)), KitDeEnemigo.Metal, new Vector3(0f, -0.66f, 0f), new Vector3(180f, 0f, 0f));
             cargaEnMano = KitDeEnemigo.Nodo(cuerpo.Brazos[0].Pie, "CargaEnMano", new Vector3(0f, -0.08f, 0f));
@@ -258,9 +263,8 @@ namespace SP.Enemigos
             cuerpo.Cabeza.localRotation = Quaternion.Euler(-torso * 0.75f, -giro * 0.6f, 0f);
 
             float aviso = Avisando ? (Mathf.Repeat(Reloj * 8f, 1f) < 0.5f ? 7f : 1f) : 2.2f;
-            KitDeEnemigo.Iluminar(visor, Acento, aviso);
-            KitDeEnemigo.Iluminar(franja, Acento, Avisando ? aviso : 1.4f);
-            KitDeEnemigo.Iluminar(luzDeMochila, Acento, Reloj % 1f < 0.2f ? 5f : 0.6f);
+            KitDeEnemigo.Iluminar(visor, ColorDeAviso(Acento), aviso);
+            KitDeEnemigo.Iluminar(luzDeMochila, ColorDeAviso(Acento), Reloj % 1f < 0.2f ? 5f : 0.6f);
         }
 
         protected override void AlMorir() { if (cargaEnMano != null) cargaEnMano.gameObject.SetActive(false); }
@@ -283,9 +287,8 @@ namespace SP.Enemigos
                 cuerpo.Brazos[i].Pose(-80f * encogido + 20f * i, -90f * encogido - 15f);
             }
             cuerpo.Torso.localRotation = Quaternion.Euler(45f * encogido, 0f, 0f);
-            KitDeEnemigo.Iluminar(visor, Acento, Mathf.Lerp(3f, 0f, k));
-            KitDeEnemigo.Iluminar(franja, Acento, Mathf.Lerp(2f, 0f, k));
-            KitDeEnemigo.Iluminar(luzDeMochila, Acento, Mathf.Lerp(3f, 0f, k));
+            KitDeEnemigo.Iluminar(visor, ColorDeAviso(Acento), Mathf.Lerp(3f, 0f, k));
+            KitDeEnemigo.Iluminar(luzDeMochila, ColorDeAviso(Acento), Mathf.Lerp(3f, 0f, k));
         }
 
         protected override void AlLiberar()

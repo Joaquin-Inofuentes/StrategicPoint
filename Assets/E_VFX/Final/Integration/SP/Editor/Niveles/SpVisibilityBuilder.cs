@@ -87,10 +87,11 @@ namespace DaVinci.VFXFinal.Integration.SP.Niveles
             }), report);
             PassView(c, "Lg04_RachaBajasView", "LG-04 Aura", c.Material(Materials + "LG-04_AuraRacha.mat", mats, m =>
             {
-                m.SetFloat("_AnchoBorde", 0.4f);
+                // Ancho máximo 0,12 de la pantalla (0,09 x 1,3 con latido) e intensidad máxima 0,35 (0,41 x 0,85).
+                m.SetFloat("_AnchoBorde", 0.09f);
                 m.SetFloat("_ContrasteRayos", 1.5f);
-                Scale(m, "_ColorRacha", 2f);
-                Scale(m, "_ColorFuria", 2f);
+                Scale(m, "_ColorRacha", 0.41f);
+                Scale(m, "_ColorFuria", 0.41f);
             }), report);
 
             Vegetation(report);
@@ -107,6 +108,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Niveles
             {
                 v.FollowCamera = true;
                 v.FollowCameraHeight = true;
+                v.NearClearRadius = 2f;
                 v.FloorBelowCamera = 2f;
                 v.AreaOverride = new Vector2(24f, 24f);
                 v.RainRate = 9000f;
@@ -171,10 +173,16 @@ namespace DaVinci.VFXFinal.Integration.SP.Niveles
                 v.ScoreSeconds = 2f;
             });
             c.Asset<Lg04_RachaBajasViewConfig>(Configs + "Lg04_RachaBajasViewConfig.asset", ConfigsFolder,
-                v => v.PulseSeconds = 0.9f);
+                v =>
+                {
+                    v.PulseSeconds = 0.9f;
+                    v.FadeAfterSeconds = 1.5f;
+                    v.FuryScale = 0.5f;
+                });
             c.Asset<Lg05_MultibajaViewConfig>(Configs + "Lg05_MultibajaViewConfig.asset", ConfigsFolder, v =>
             {
                 v.CounterViewport = new Vector2(0.22f, 0.6f);   // el minimapa tapaba la esquina derecha
+                v.ShowBanner = false;   // el cartel lo pone RachaDeBajas; dos a la vez decían dos cuentas
                 v.BannerSeconds = 2.6f;
                 v.BannerHeight = 0.2f;
             });

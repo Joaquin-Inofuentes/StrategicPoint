@@ -16,12 +16,18 @@ namespace SP.EditorTools
     {
         const string Clave = "sp_partida_dominio";
         static float proximoInforme, limite;
+        static bool sembrada;
 
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-escena");
+            int d = Array.IndexOf(args, "-dificultad");   // facil | normal | dificil (por defecto, NORMAL)
+            var pedida = d >= 0 ? args[d + 1].ToLowerInvariant() : "normal";
+            SessionState.SetInt(Clave + "_antes", PlayerPrefs.GetInt(AjustesDePartida.ClaveDeDificultad, -1));
+            AjustesDePartida.Dificultad = pedida == "facil" ? NivelDificultad.Facil : pedida == "dificil" ? NivelDificultad.Dificil : NivelDificultad.Medio;
+            Debug.Log($"[Partida] dificultad={AjustesDePartida.Dificultad} meta={AjustesDePartida.Meta} minutos={AjustesDePartida.Minutos}");
             EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{(i >= 0 ? args[i + 1] : "SC_Dominio")}.unity");
             EditorApplication.isPlaying = true;
         }
@@ -44,6 +50,7 @@ namespace SP.EditorTools
                 Time.captureDeltaTime = 0.05f;   // paso fijo: el resultado no depende de la velocidad de la maquina
                 var m = d.Tablero;
                 if (m.Transcurrido >= proximoInforme) { proximoInforme += 30f; Informar(d, "[Partida]"); }
+                if (!sembrada) { sembrada = true; UnityEngine.Random.InitState((int)DateTime.Now.Ticks); }
                 if (m.Fase == FaseDePartida.Terminada) { Informar(d, $"[Partida] FIN gana {m.Ganador} por {m.Motivo}"); Salir(0); return; }
             }
             if (EditorApplication.timeSinceStartup > limite) { Debug.Log("[Partida] sin terminar"); Salir(2); }
@@ -64,6 +71,9 @@ namespace SP.EditorTools
         static void Salir(int codigo)
         {
             SessionState.SetBool(Clave, false);
+            int antes = SessionState.GetInt(Clave + "_antes", -1);
+            if (antes < 0) PlayerPrefs.DeleteKey(AjustesDePartida.ClaveDeDificultad); else PlayerPrefs.SetInt(AjustesDePartida.ClaveDeDificultad, antes);
+            PlayerPrefs.Save();
             EditorApplication.update -= Paso;
             EditorApplication.Exit(codigo);
         }

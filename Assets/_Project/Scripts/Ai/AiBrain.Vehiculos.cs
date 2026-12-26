@@ -73,12 +73,14 @@ namespace SP.Ai
             }
             Vehicle mejor = null;
             float mejorDist = float.MaxValue;
-            float alcance = EffectiveVisionRange * AlcanceExtendido;
+            float alcance = EffectiveVisionRange * AlcanceExtendido * SP.Efectos.InfluenciaDeCampo.VisionEfectiva;
+            var polvo = SP.Efectos.InfluenciaDeCampo.Activa ? SP.Efectos.DirectorDeEfectos.Efecto<SP.Efectos.CB03_BarroDeRodadura>() : null;
             foreach (var v in Vehicle.Todos)
             {
                 if (v == null || !v.Hostil(self.Team) || VehiculoDescartado(v)) continue;
                 float d = Vector3.Distance(self.transform.position, v.transform.position);
-                if (d > alcance || d >= mejorDist) continue;
+                // La polvareda delata: a un vehiculo que la levanta se lo ve un 30 % mas lejos.
+                if (d > (polvo != null && polvo.Delata(v) ? alcance * 1.3f : alcance) || d >= mejorDist) continue;
                 if (!NavService.HayLineaDeTiro(self.transform.position, CentroDe(v), self.transform, v.transform)) continue;
                 mejor = v;
                 mejorDist = d;

@@ -18,8 +18,9 @@ namespace SP.Enemigos
     {
         public const string Prefijo = "Mortero";
         public const int Vida = 90, TopeSimultaneo = 2;
-        public static Color Acento => KitDeEnemigo.AcentoAmbar;
+        public static Color Acento => KitDeEnemigo.AcentoBermellon;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Mortero;
 
         public const float AlcanceMinimo = 15f, AlcanceMaximo = 70f, DistanciaDeHuida = 12f, DistanciaDeRegreso = 24f;
         public const float SegundosDeCarga = 1.2f, SegundosDeVuelo = 1.8f, SegundosEntreTiros = 5f, SegundosDeMemoria = 12f;
@@ -180,7 +181,7 @@ namespace SP.Enemigos
                     Mirar(conocida - transform.position, dt, 60f);
                     if (espera > 0f || Vector3.Angle(transform.forward, Plano(conocida - transform.position)) > 20f) break;
                     Estado = Fase.Carga;
-                    Avisar(SfxKind.MinaArmada);
+                    Avisar(SfxKind.MorteroCarga);
                     break;
             }
         }
@@ -335,8 +336,8 @@ namespace SP.Enemigos
             AnimarTubo(dt);
 
             float pulso = Avisando ? 1.5f + 4f * Mathf.Abs(Mathf.Sin(Reloj * (6f + carga * 14f))) : 1.6f;
-            KitDeEnemigo.Iluminar(luzBoca, Acento, pulso);
-            KitDeEnemigo.Iluminar(lamparaCaja, Acento, Avisando ? pulso : 1.8f + respiracion.Seno() * 0.8f);
+            KitDeEnemigo.Iluminar(luzBoca, ColorDeAviso(Acento), pulso);
+            KitDeEnemigo.Iluminar(lamparaCaja, ColorDeAviso(Acento), Avisando ? pulso : 1.8f + respiracion.Seno() * 0.8f);
         }
 
         // El tubo patea hacia abajo, la placa se entierra y el anillo de humo sube y se abre.
@@ -363,8 +364,8 @@ namespace SP.Enemigos
         {
             Estado = Fase.Muerto;
             granadaEnMano.gameObject.SetActive(false);
-            KitDeEnemigo.Iluminar(lamparaCaja, Acento, 0.1f);
-            KitDeEnemigo.Iluminar(luzBoca, Acento, 0.1f);
+            KitDeEnemigo.Iluminar(lamparaCaja, ColorDeAviso(Acento), 0.1f);
+            KitDeEnemigo.Iluminar(luzBoca, ColorDeAviso(Acento), 0.1f);
         }
 
         // El operador cae de espaldas y el tubo se vence sobre el bipode; las granadas en vuelo llegan igual.
@@ -383,5 +384,11 @@ namespace SP.Enemigos
         }
 
         protected override void AlLiberar() => granadas.Clear();
+
+        protected override void AlDestruir()
+        {
+            if (!Abandonado || Emplazamiento == null) return;
+            if (Application.isPlaying) Destroy(Emplazamiento.gameObject); else DestroyImmediate(Emplazamiento.gameObject);
+        }
     }
 }

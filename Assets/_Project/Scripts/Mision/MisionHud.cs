@@ -120,7 +120,7 @@ namespace SP.Mision
             var borde = timerNumero.gameObject.AddComponent<Outline>();
             borde.effectColor = new Color(0f, 0f, 0f, 0.85f);
             borde.effectDistance = new Vector2(2f, -2f);
-            timerEtiqueta.text = "RESISTI";
+            timerEtiqueta.text = "RESISTÍ";
         }
 
         void OnDestroy() { if (timerRt != null) Destroy(timerRt.gameObject); }
@@ -150,7 +150,7 @@ namespace SP.Mision
             timerNumero.text = seg.ToString();
             bool ultimos = dentro && seg <= 5;
             timerNumero.color = !dentro ? new Color(1f, 0.55f, 0.3f) : ultimos ? new Color(1f, 0.3f, 0.25f) : Color.white;
-            timerEtiqueta.text = dentro ? "RESISTI" : "VOLVE AL CENTRO";
+            timerEtiqueta.text = dentro ? "RESISTÍ" : "VOLVÉ AL CENTRO";
             timerEtiqueta.color = dentro ? new Color(1f, 0.82f, 0.3f) : new Color(1f, 0.3f, 0.25f);
             if (ultimos && seg != timerUltimoSegundo) timerPulso = 1f;
             timerUltimoSegundo = seg;
@@ -198,22 +198,22 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar:
                     titulo.text = "OBJETIVO 1/4 · INFILTRAR";
-                    detalle.text = $"Avanza entre las lineas enemigas hasta el CENTRO · {Mathf.RoundToInt(d)} m";
+                    detalle.text = $"Avanzá entre las lineas enemigas hasta el CENTRO · {Mathf.RoundToInt(d)} m";
                     SetBarra(0f, amarillo);
                     break;
                 case FaseDeMision.Resistir:
                 {
                     titulo.text = "OBJETIVO 2/4 · RESISTIR EN EL CENTRO";
                     bool dentro = d <= director.RadioResistencia;
-                    detalle.text = dentro ? $"Resiste {Mathf.CeilToInt(director.Restante)} s · oleadas {director.OleadasLanzadas}/3"
-                                          : "VOLVE AL CENTRO: el temporizador esta detenido";
+                    detalle.text = dentro ? $"Resistí {Mathf.CeilToInt(director.Restante)} s · oleadas {director.OleadasLanzadas}/3"
+                                          : "VOLVÉ AL CENTRO: el temporizador esta detenido";
                     SetBarra(1f - director.Restante / director.SegundosDeResistencia, dentro ? amarillo : new Color(1f, 0.3f, 0.25f));
                     break;
                 }
                 case FaseDeMision.Rescatar:
                 {
                     titulo.text = "OBJETIVO 3/4 · RESCATAR AL CIVIL";
-                    detalle.text = $"Llega al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
+                    detalle.text = $"Llegá al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
                     SetBarra(0f, amarillo);
                     break;
                 }
@@ -223,7 +223,7 @@ namespace SP.Mision
                     string civil = director.Civil != null && director.Civil.Health != null
                         ? $" · civil {director.Civil.Health.Current}/{director.Civil.Health.MaxHealth}" : "";
                     bool cerca = d <= director.RadioDeAlertaDelHeli;
-                    detalle.text = (cerca ? "¡LLEGANDO! " : "Lleva al civil al helicoptero (punto de origen) · ") + Mathf.RoundToInt(d) + " m" + civil;
+                    detalle.text = (cerca ? "¡LLEGANDO! " : "Llevá al civil al helicoptero (punto de origen) · ") + Mathf.RoundToInt(d) + " m" + civil;
                     SetBarra(cerca ? 1f - Mathf.Clamp01(d / director.RadioDeAlertaDelHeli) : 0f, cerca ? new Color(1f, 0.3f, 0.25f) : new Color(0.35f, 1f, 0.5f));
                     detalle.color = cerca ? new Color(1f, 0.45f, 0.35f) : Color.white;
                     break;

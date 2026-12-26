@@ -19,6 +19,7 @@ namespace DaVinci.VFXFinal.Cursada.Controller
         private readonly CursadaPassSettings _settings;
         private readonly CompositeSubscription _subscriptions = new CompositeSubscription();
         private float _pulseLeft;
+        private float _cooldownLeft;
         private bool _pulseOn;
         private float _pixelLeft;
         private bool _pixelPulse;
@@ -56,6 +57,8 @@ namespace DaVinci.VFXFinal.Cursada.Controller
             {
                 deltaTime = 0f;
             }
+
+            _cooldownLeft -= deltaTime;
 
             if (_pixelPulse)
             {
@@ -99,10 +102,15 @@ namespace DaVinci.VFXFinal.Cursada.Controller
             }
 
             float lost = CursadaPassMapping.Clamp01(fact.Health01Before - fact.Health01After);
-            float amount = CursadaPassMapping.Clamp01(_settings.DamagePulseBase + lost * 2f);
-            _pulseOn = true;
-            _pulseLeft = _settings.DamagePulseSeconds;
-            _cues.Publish(new CursadaPostCue(CursadaPass.Dither, true, amount));
+            if (_cooldownLeft <= 0f)
+            {
+                _cooldownLeft = _settings.DamagePulseCooldown;
+                float amount = Math.Min(_settings.DamagePulseMax, CursadaPassMapping.Clamp01(_settings.DamagePulseBase + lost * 2f));
+                _pulseOn = true;
+                _pulseLeft = _settings.DamagePulseSeconds;
+                _cues.Publish(new CursadaPostCue(CursadaPass.Dither, true, amount));
+            }
+
             if (lost >= _settings.HeavyDamage01)
             {
                 PulsePixel();
@@ -123,7 +131,7 @@ namespace DaVinci.VFXFinal.Cursada.Controller
 
         private void PulsePixel()
         {
-            if (_defeated)
+            if (_defeated || !_settings.EventPixelPulses)
             {
                 return;   // el pixelado sostenido de la derrota manda
             }
@@ -157,6 +165,7 @@ namespace DaVinci.VFXFinal.Cursada.Controller
         {
             _pulseOn = false;
             _pixelPulse = false;
+            _cooldownLeft = 0f;
             _defeated = false;
             _cues.Publish(new CursadaPostCue(CursadaPass.Pixelate, false, 0f));
             _cues.Publish(new CursadaPostCue(CursadaPass.Dither, false, 0f));

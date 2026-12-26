@@ -503,6 +503,25 @@ namespace SP.EditorTools
             }
         }
 
+        // Sacos a mitad del tablero (uno por lado, escalonados: queda un paso de 7 m para el blindado) y en las dos cabeceras.
+        static void CoberturaDePuente(Vector2 centro, Vector2 eje, float largo, Material mat)
+        {
+            var lado = V(-eje.y, eje.x);
+            float yaw = 90f - Mathf.Atan2(eje.y, eje.x) * Mathf.Rad2Deg;
+            void Poner(Vector2 p, float y)
+            {
+                var c = KitDePlano.Cubo("Cobertura", "Cobertura", p.x, p.y, 1.95f, 1.15f, 0.8f, y, true, 300, yaw);
+                c.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                ocupado.Add((p, 1f));
+            }
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Poner(centro + eje * (3f * s) + lado * (3.6f * s), AlturaDePuente - 0.05f);
+                var cabecera = centro + eje * ((largo * 0.5f + 2.5f) * s) + lado * (6.5f * s);
+                if (DistanciaAlAgua(cabecera) >= 1.5f) Poner(cabecera, Suelo(cabecera.x, cabecera.y) - 0.12f);
+            }
+        }
+
         static void Hito(int id, Vector2 p)
         {
             var sitio = p + (id == ReglasDeDominio.BanderaC ? V(-7f, -7f) : V(8.5f, 8.5f) * (id < 2 ? -1f : 1f));
@@ -641,6 +660,7 @@ namespace SP.EditorTools
             }
 
             var puentesDeSuelo = puentes.Select(q => KitDeTerreno.Puente(q.centro, q.eje, q.largo, 10f, AlturaDePuente, mosaico, colisiones, -2.8f)).ToArray();
+            foreach (var q in puentes) CoberturaDePuente(q.centro, q.eje, q.largo, sacos);
 
             Campos();
             Pueblo();

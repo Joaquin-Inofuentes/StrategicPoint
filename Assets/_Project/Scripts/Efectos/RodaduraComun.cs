@@ -114,6 +114,9 @@ namespace SP.Efectos
             receta.Rafaga = 0;
             receta.Forma = FormaDeEmision.Punto;
             receta.EnMundo = true;
+            // Polvo y humo con borde suave: sin textura salian cuadrados duros. Lisos solo terrones, astillas y trazos.
+            if (receta.Textura == null && !receta.Estirada && receta.Nombre != "Terrones" && receta.Nombre != "Astillas")
+                receta.Textura = EmisorDeVehiculo.Disco;
             Sistema = FabricaDeParticulas.Crear(padre, receta);
             Sistema.Play();
         }

@@ -44,6 +44,15 @@ namespace SP.Efectos
         public static float FactorDeVision { get => Activa ? factorDeVision : 1f; set => factorDeVision = Mathf.Max(0f, value); }
         public static float FactorDeOido { get => Activa ? factorDeOido : 1f; set => factorDeOido = Mathf.Max(0f, value); }
 
+        public const float OidoConLluvia = 0.7f, VisionConCeniza = 0.8f;
+
+        // Lluvia de la tormenta de campo (la de clima del nivel se consulta sola).
+        public static bool Lluvia { get; set; }
+
+        // Lo que usa la IA: el factor base mas lo que quita el clima.
+        public static float OidoEfectivo => FactorDeOido * (Activa && (Lluvia || DaVinci.VFXFinal.View.Effects.Ex06_ClimaView.AnyRaining) ? OidoConLluvia : 1f);
+        public static float VisionEfectiva => FactorDeVision * (Activa && DaVinci.VFXFinal.View.Effects.Ex06_ClimaView.AnyAsh ? VisionConCeniza : 1f);
+
         // segundos <= 0: dura hasta Quitar. Devuelve un id (> 0). Con el arreglo lleno reemplaza la zona que antes vence.
         public static int Agregar(TipoDeInfluencia tipo, Vector3 centro, float radio, float segundos)
         {
@@ -150,7 +159,7 @@ namespace SP.Efectos
             centro = Vector3.zero;
             id = desdeId;
             if (!Activa) return false;
-            float oido = FactorDeOido;
+            float oido = OidoEfectivo;
             for (int i = 0; i < cantidad; i++)
             {
                 if (zonas[i].Tipo != TipoDeInfluencia.Ruido || zonas[i].Id <= id || !Contiene(zonas[i], oyente, zonas[i].Radio * oido)) continue;

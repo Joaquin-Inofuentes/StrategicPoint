@@ -778,8 +778,8 @@ namespace SP.Player
             // [F4] modo dios y [C] (mantener) vista tactica: se atienden en cualquier modo de camara.
             if (kb.f4Key.wasPressedThisFrame) AlternarModoDios();
             // Ronda 11: [F9] mata al soldado que manejas y [F10] revive a la escuadra caida (para probar si el medico viene).
-            if (kb.f9Key.wasPressedThisFrame) ModeToast?.Show(ComandosDeDepuracion.Matar().ToUpperInvariant(), 1.5f);
-            if (kb.f10Key.wasPressedThisFrame && SP.Operacion.OperacionDirector.Instancia == null) ModeToast?.Show(ComandosDeDepuracion.Revivir().ToUpperInvariant(), 1.5f);   // en la Operacion F10 es el menu de trampas
+            if (kb.f9Key.wasPressedThisFrame && SP.Dominio.DominioDirector.Activo == null) ModeToast?.Show(ComandosDeDepuracion.Matar().ToUpperInvariant(), 1.5f);
+            if (kb.f10Key.wasPressedThisFrame && SP.Operacion.OperacionDirector.Instancia == null && SP.Dominio.DominioDirector.Activo == null) ModeToast?.Show(ComandosDeDepuracion.Revivir().ToUpperInvariant(), 1.5f);   // en la Operacion F10 es el menu de trampas
             UnityEngine.Profiling.Profiler.BeginSample("PID.VistaTactica"); ActualizarVistaTactica(); UnityEngine.Profiling.Profiler.EndSample();
 
             if (MinimapRef != null)
@@ -1642,7 +1642,7 @@ namespace SP.Player
             if (TorretaFijaActiva)
             {
                 if (eToque || KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo))
-                { if (!BloqueaAtajo("USA EL RADIAL: [Q] → TORRETA FIJA → SALIR")) SalirDeTorreta(); }
+                { if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TORRETA FIJA → SALIR")) SalirDeTorreta(); }
                 else SetInstructionText("[Mouse] apuntar (arco limitado) · [Click] disparar · [Click der.] mirar por la mira · [R] recargar · [E] salir de la torreta · [TAB] vista RTS");
                 if (TorretaFijaActiva) return;
             }
@@ -1651,7 +1651,7 @@ namespace SP.Player
                 var t = result.Type == AimTargetType.Torreta ? result.Torreta : TorretaFija.MasCercana(Brain.Current.transform.position, TorretaFija.AlcanceDeUso);
                 if (t != null && FindNearestPickup(Brain.Current.transform.position) == null && !(Vehicle != null && Vector3.Distance(Brain.Current.transform.position, Vehicle.transform.position) <= interactRadius))
                 {
-                    if (BloqueaAtajo("USA EL RADIAL: [Q] → TORRETA FIJA → USAR")) return;
+                    if (BloqueaAtajo("USÁ EL RADIAL: [Q] → TORRETA FIJA → USAR")) return;
                     UsarTorreta(t); return;
                 }
             }
@@ -1683,12 +1683,12 @@ namespace SP.Player
             // romper la memoria muscular de golpe.
             if (KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo) && nearVehicle != null)
             {
-                if (!BloqueaAtajo("USA EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
+                if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
             }
             else if (eToque)
             {
                 if (nearPickup != null) nearPickup.EquipOn(Brain.Current.Weapon, Brain.Current.Id);
-                else if (nearVehicle != null && !BloqueaAtajo("USA EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
+                else if (nearVehicle != null && !BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
             }
 
             var torretaCerca = TorretaFija.MasCercana(Brain.Current.transform.position, TorretaFija.AlcanceDeUso);
@@ -3223,7 +3223,7 @@ namespace SP.Player
                         // la orden por radial al asalto de la escuadra se ofrece hasta 40 m.
                         float dMuro = yo != null ? Demolicion.DistanciaA(yo, m) : 999f;
                         bool yoAsalto = yo != null && yo.Role == RoleType.Assault;
-                        if (destacado && yoAsalto && dMuro <= Demolicion.AlcanceMaximo * 2f) pista = "MANTEN [E] QUIETO PARA DEMOLER";
+                        if (destacado && yoAsalto && !SP.Operacion.UiDeInteraccion.ObjetivoCercano && dMuro <= Demolicion.AlcanceMaximo * 2f) pista = "MANTENÉ [E] QUIETO PARA DEMOLER";
                         else if (destacado && !yoAsalto && dMuro <= 40f) pista = "[Q] MANTENER → DEMOLER";
                     }
                     break;

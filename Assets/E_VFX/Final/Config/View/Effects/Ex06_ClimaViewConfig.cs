@@ -14,6 +14,9 @@ namespace DaVinci.VFXFinal.Config.View
         [Tooltip("Además de XZ, seguir la altura de la cámara (juego). En el showcase, apagado.")]
         public bool FollowCameraHeight;
 
+        [Tooltip("Con la caja siguiendo a la cámara: radio (m) sin lluvia alrededor de ella y gotas finas en pantalla (0 = como viene).")]
+        [Min(0f)] public float NearClearRadius;
+
         [Tooltip("Con FollowCameraHeight: el piso de las partículas queda esta distancia por debajo de la cámara (m).")]
         public float FloorBelowCamera = 2f;
 

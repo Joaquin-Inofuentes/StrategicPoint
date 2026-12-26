@@ -117,9 +117,11 @@ namespace SP.Efectos
         void Polvo(VehiculoSeguido v, Vector3 punto, Vector3 hacia, Color color, float fuerza, int cuantas, float alfa)
         {
             int n = AzarDeCampo.Cantidad(Mathf.CeilToInt(cuantas * (0.5f + fuerza)), Intensidad);
+            var rig = SP.CameraSystem.CameraRig.Instance;
+            float velo = rig != null && rig.Mode == SP.CameraSystem.ControlMode.Rts ? 0.7f : 1f;   // desde arriba la cinta de polvo pesa mas
             for (int i = 0; i < n; i++)
                 polvo.Emitir(punto + azar.Disco(0.45f), hacia * 0.5f + Vector3.up * azar.Entre(0.3f, 0.6f + fuerza),
-                    azar.Matiz(color, 0.12f, alfa * azar.Entre(0.6f, 1f)), azar.Entre(0.5f, 0.9f) + fuerza * 0.5f, azar.Entre(1.1f, 2.2f));
+                    azar.Matiz(color, 0.12f, alfa * velo * azar.Entre(0.6f, 1f)), azar.Entre(0.5f, 0.9f) + fuerza * 0.5f, azar.Entre(1.1f, 2.2f));
             if (n > 0 && alfa >= 0.4f && v.Rapidez >= VelocidadDePolvoAlto) v.Reloj = SegundosDelatado;
         }
 

@@ -16,7 +16,7 @@ namespace SP.Enemigos
         public const float AvisoMinimo = 0.8f;   // todo ataque se anuncia (sonido + luz) al menos este tiempo antes
 
         // Estetica comun: acero oscuro y verde oliva; cada enemigo suma un solo acento emisivo.
-        public static readonly Color AceroOscuro = new Color(0.16f, 0.17f, 0.19f);
+        public static readonly Color AceroOscuro = new Color(0.31f, 0.33f, 0.36f);
         public static readonly Color AceroClaro = new Color(0.36f, 0.38f, 0.40f);
         public static readonly Color VerdeOliva = new Color(0.25f, 0.28f, 0.16f);
         public static readonly Color Goma = new Color(0.06f, 0.06f, 0.07f);
@@ -26,6 +26,10 @@ namespace SP.Enemigos
         public static readonly Color AcentoCian = new Color(0.45f, 0.75f, 0.85f);
         public static readonly Color AcentoAmarillo = new Color(1f, 0.90f, 0.15f);
         public static readonly Color AcentoVioleta = new Color(0.65f, 0.25f, 1f);
+        // Codigo de colores del juego: cian = aliado y ambar = objetivo, asi que ningun enemigo los usa.
+        public static readonly Color AcentoBlancoFrio = new Color(0.86f, 0.90f, 1f);
+        public static readonly Color AcentoBermellon = new Color(1f, 0.28f, 0.08f);
+        public static readonly Color AcentoMagenta = new Color(1f, 0.15f, 0.62f);
 
         static readonly Dictionary<string, Material> materiales = new Dictionary<string, Material>();
         static readonly Dictionary<string, int> creados = new Dictionary<string, int>();
@@ -64,7 +68,7 @@ namespace SP.Enemigos
         }
 
         // Apaga animador y renderers humanos (llamar ANTES de armar el modelo). En 'rebeldes' quedan los que otros sistemas vuelven a prender
-        // (malla del cuerpo y arma: SetBodyVisible), para apagarlos de nuevo cada cuadro. Los marcadores sobre la cabeza pueden volver.
+        // (malla del cuerpo y arma: SetBodyVisible), para apagarlos de nuevo cada cuadro. El rombo y los iconos del minimapa no se tocan.
         public static void OcultarCuerpoHumano(Soldier s, List<Renderer> rebeldes = null)
         {
             if (s == null) return;
@@ -72,7 +76,7 @@ namespace SP.Enemigos
             var arma = s.Weapon != null ? s.Weapon.WeaponVisualRenderer : null;
             foreach (var r in s.GetComponentsInChildren<Renderer>(true))
             {
-                if (r == null) continue;
+                if (r == null || UnitLocatorCylinder.EsMarcador(r, s.transform)) continue;
                 r.enabled = false;
                 if (rebeldes != null && (r is SkinnedMeshRenderer || r == arma || r.transform == s.transform || r.name == "WeaponVisual")) rebeldes.Add(r);
             }
@@ -148,6 +152,8 @@ namespace SP.Enemigos
             t.gameObject.AddComponent<MeshFilter>().sharedMesh = malla;
             var mr = t.gameObject.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
+            // Escenas horneadas de noche: las piezas nuevas tampoco usan las sondas (si no, el modelo sale negro).
+            if (LuzLegible.SinSondas) mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             return mr;
         }
 
@@ -264,6 +270,9 @@ namespace SP.Enemigos
         public bool Avisando => InicioDelAviso >= 0f;
 
         public abstract int VidaBase { get; }
+        public abstract IconoDeEnemigo Icono { get; }   // el mismo en el rombo y en el minimapa
+        // Las luces que avisan un ataque son siempre del rojo enemigo; el acento propio queda como detalle en reposo.
+        protected Color ColorDeAviso(Color propio) => Avisando ? KitDeEnemigo.AcentoRojo : propio;
         protected virtual Vector3 TamanoDeColision => new Vector3(0.7f, 1.7f, 0.7f);
         protected virtual float AlturaDeColision => 0f;
         protected virtual float SegundosDeMuerte => 2f;
@@ -276,6 +285,7 @@ namespace SP.Enemigos
         protected virtual void AlMorir() { }
         protected virtual void AnimarMuerte(float dt) => AnimacionProcedural.Desplome(Modelo, TiempoMuerto, 0.45f, 88f, Vector3.forward, 0.25f);
         protected virtual void AlLiberar() { }   // soltar lineas, luces, proyectiles o minas propias
+        protected virtual void AlDestruir() { }   // el cuerpo se borra: lo que quedo suelto en la escena
 
         // Dominio: punto al que lo mandaron. Camina hacia alli mientras no tenga rivales cerca; el dron vuela y el mortero es fijo.
         public const float VelocidadDeMarcha = 2.8f, RadioDeCombateEnMarcha = 35f;
@@ -315,6 +325,9 @@ namespace SP.Enemigos
             Modelo = KitDeEnemigo.Nodo(transform, "Modelo", new Vector3(0f, -SoldierMotor.PivoteSobrePiso, 0f));
             ConstruirModelo(Modelo);
             KitDeEnemigo.UsarCabeza(Soldado, CabezaDelModelo);
+            var icono = RoleIconFactory.WorldIconTextureForEnemy(Icono);
+            if (Soldado.TryGetComponent<UnitLocatorCylinder>(out var rombo)) rombo.PonerIcono(icono);
+            if (Application.isPlaying) MinimapIcon.PonerIconoDeTipo(Soldado.transform, icono);
             Montado = true;
         }
 
@@ -351,6 +364,7 @@ namespace SP.Enemigos
         {
             vivos.Remove(this);
             if (Montado && !liberado) { liberado = true; AlLiberar(); }
+            AlDestruir();
         }
 
         // -------------------------------------------------------------- aviso y ataque

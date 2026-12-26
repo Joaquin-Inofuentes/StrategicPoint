@@ -196,7 +196,7 @@ namespace SP.Player
             if (!puestoDeTiro || Rig.Mode != ControlMode.Fps) { MirillaView.Instancia?.Ocultar(); MiraDeTorreta.Ocultar(); }
             if (SelectionCount != null) SelectionCount.SetModeVisible(false);
             HideFpsOnlyIndicators();
-            InteractHintView.Mostrar(null);   // el cartel de "MANTEN [E] PARA DEMOLER" quedaba pegado de cuando se iba a pie
+            InteractHintView.Mostrar(null);   // el cartel de "MANTENÉ [E] PARA DEMOLER" quedaba pegado de cuando se iba a pie
             if (bodyHiddenFor != null) { bodyHiddenFor.SetBodyVisible(true); bodyHiddenFor.Motor.SetCrouching(false); bodyHiddenFor = null; }
             if (Vehicle == null || Brain.Current == null) { currentSeat = null; miraDelCanonFijada = false; return; }
             if (Vehicle.RoleOf(Brain.Current) == null)
@@ -239,7 +239,7 @@ namespace SP.Player
             if (KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo)
                 || KeyBindings.WasPressed(KeyBindings.Interactuar))
             {
-                if (!BloqueaAtajo("USA EL RADIAL: [Q] → TANQUE → BAJARME YO")) { ExitVehicle(); return; }
+                if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → BAJARME YO")) { ExitVehicle(); return; }
             }
 
             // Pedido explicito: "si estoy adentro, como digo que entren

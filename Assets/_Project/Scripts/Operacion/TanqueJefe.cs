@@ -328,7 +328,7 @@ namespace SP.Operacion
             bool cerca = quieto ? d <= RadioParaAdosar + 1.5f : d <= DistanciaSiSeMueve;
             if (!cerca) { ProgresoDeCarga01 = Mathf.Max(0f, ProgresoDeCarga01 - dt * 0.6f); return; }
             bool sosteniendo = OperacionTerminal.EMantenida();
-            if (hud != null) hud.Prompt(sosteniendo ? $"ADOSANDO LA CARGA · {Mathf.RoundToInt(ProgresoDeCarga01 * 100f)} %" : "MANTENE [E] PARA ADOSAR UNA CARGA AL BLINDADO", ProgresoDeCarga01);
+            if (hud != null) hud.Prompt(sosteniendo ? $"ADOSANDO LA CARGA · {Mathf.RoundToInt(ProgresoDeCarga01 * 100f)} %" : "MANTENÉ [E] PARA ADOSAR UNA CARGA AL BLINDADO", ProgresoDeCarga01);
             if (sosteniendo)
             {
                 AccionesEnCurso.Reportar(yo, "DETONANDO", transform.position, ProgresoDeCarga01, (1f - ProgresoDeCarga01) * SegundosParaAdosar, transform);

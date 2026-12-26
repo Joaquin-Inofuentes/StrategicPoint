@@ -83,6 +83,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             SpPortsProvider ports = GetOrAdd<SpPortsProvider>(root);
             ports.Configure(new SpWorldPorts(ids, surfaces), service, mode, setup.Audio?.Sink, extraSources);
             ports.ReplaceTuning(SpBridgeExtensions.DecorateTuning(extensions, ports.EffectTuning, mode, scene.name));
+            if (scene.name == "SC_DominioBruma") ports.ReplaceTuning(new SpDayTuning(ports.EffectTuning));
             SpPerformanceGovernor performance = PerformanceFor(mode, root.transform, service, ports);   // PED-W29-02
 
             var installers = new List<InstallerAsset>(32);

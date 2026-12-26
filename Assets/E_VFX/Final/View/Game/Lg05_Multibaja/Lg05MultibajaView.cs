@@ -255,14 +255,14 @@ namespace DaVinci.VFXFinal.View.Game
 
             _lastCount = cue.Count;
             _arrivals = 0;
-            _bannerVisible = true;
+            _bannerVisible = config.ShowBanner;
             _bannerShownAt = Context.Clock.Time;
             _lastArrivalAt = _bannerShownAt;
             if (banner != null)
             {
                 banner.text = Lg05MultibajaPlan.BannerText(cue.Count, config.DoubleText, config.TripleText, config.ManyText);
                 banner.color = config.BannerColor;
-                banner.enabled = true;
+                banner.enabled = config.ShowBanner;
             }
 
             PlaceBanner();

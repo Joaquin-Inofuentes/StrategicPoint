@@ -1,4 +1,5 @@
 using UnityEngine;
+using SP.Core;
 
 namespace SP.Dominio
 {
@@ -25,6 +26,14 @@ namespace SP.Dominio
         }
 
         public static float Segundos => Minutos * 60f;
+
+        // La dificultad de Dominio se guarda aparte de la de la campana: NORMAL de fabrica.
+        public const string ClaveDeDificultad = "sp_dominio_dificultad";
+        public static NivelDificultad Dificultad
+        {
+            get => (NivelDificultad)UnityEngine.Mathf.Clamp(PlayerPrefs.GetInt(ClaveDeDificultad, (int)NivelDificultad.Medio), 0, 2);
+            set { PlayerPrefs.SetInt(ClaveDeDificultad, (int)value); PlayerPrefs.Save(); }
+        }
 
         public static int Siguiente(int[] opciones, int actual) => opciones[(System.Array.IndexOf(opciones, actual) + 1) % opciones.Length];
 

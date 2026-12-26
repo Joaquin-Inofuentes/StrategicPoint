@@ -30,7 +30,9 @@ namespace SP.Presentation
         // Lote C.
         AmbienteBosqueLluvia, AmbienteIndustria, AmbienteValleViento, VaporFuga, VoladuraPuente, AlarmaIndustrial,
         // Lote D.
-        BanderaCapturada, BanderaPerdida, CompraHecha, CompraRechazada, IngresoDeCreditos, RefuerzoLlegando, VictoriaDominio }
+        BanderaCapturada, BanderaPerdida, CompraHecha, CompraRechazada, IngresoDeCreditos, RefuerzoLlegando, VictoriaDominio,
+        // Avisos de ataque propios de cada enemigo.
+        MorteroCarga, MulaServo, FogoneroChispa }
 
     // Sonidos genéricos: primero busca grabaciones reales importadas bajo
     // Resources/Audio/Sfx/<Kind>/ (pedido explicito: "quita todos los

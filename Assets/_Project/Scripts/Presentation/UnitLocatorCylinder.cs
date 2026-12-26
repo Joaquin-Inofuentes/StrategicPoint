@@ -163,6 +163,26 @@ namespace SP.Presentation
             return m;
         }
 
+        // Lo que no es cuerpo (rombo e iconos de minimapa): quien oculta el modelo humano tiene que saltearlo.
+        public static bool EsMarcador(Renderer r, Transform duenio)
+        {
+            if (r == null) return false;
+            if (r.gameObject.layer == LayerMask.NameToLayer("Minimap")) return true;
+            for (var t = r.transform; t != null && t != duenio; t = t.parent)
+                if (t.name == MarkerName) return true;
+            return false;
+        }
+
+        // Los enemigos especiales cambian el icono por el de su tipo (por defecto sale del arma que llevan).
+        public void PonerIcono(Texture textura)
+        {
+            if (marcador == null) Construir();
+            texturaIcono = textura;
+            RefrescarMaterialesDeEquipo();
+        }
+
+        public Texture IconoActual => texturaIcono;
+
         void PintarInterior(Color c)
         {
             materialInterior = SiempreEncima ? SiempreVisible(c) : MaterialDeColor(c);

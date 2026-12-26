@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SP.Combat;
 
@@ -55,7 +56,14 @@ namespace SP.Dominio
 
     public static class CatalogoDeUnidades
     {
-        public const int TopeDeSoldados = 14, TopeDeVehiculos = 3, TripulantesPorVehiculo = 2;
+        public const int TripulantesPorVehiculo = 2;
+        public const int SoldadosSinBanderas = 8, SoldadosPorBandera = 2;
+        public const int TopeDeSoldados = SoldadosSinBanderas + SoldadosPorBandera * ReglasDeDominio.CantidadDeBanderas;   // con las 5
+        public const int TopeDeVehiculos = 4;                                                                             // con las 5
+
+        // A mas banderas, mas tropa y mas vehiculos (pedido del usuario).
+        public static int TopeDeSoldadosCon(int banderas) => SoldadosSinBanderas + SoldadosPorBandera * Math.Clamp(banderas, 0, ReglasDeDominio.CantidadDeBanderas);
+        public static int TopeDeVehiculosCon(int banderas) => Math.Min(TopeDeVehiculos, 1 + (Math.Max(0, banderas) + 1) / 2);
         public const float SegundosAPie = 4f;
 
         // En el orden de TipoDeCompra. Topes de los especiales: los de 7.E.
@@ -88,8 +96,8 @@ namespace SP.Dominio
             var it = Item(tipo);
             if (!DisponiblePara(tipo, bando)) return ResultadoDeCompra.NoDisponibleParaElBando;
             if (it.RequiereBanderaPropia && banderasPropias <= 0) return ResultadoDeCompra.SinBanderaPropia;
-            if (it.CupoDeVehiculos > 0 && tropa.Vehiculos + it.CupoDeVehiculos > TopeDeVehiculos) return ResultadoDeCompra.TopeDeVehiculos;
-            if (it.CupoDeSoldados > 0 && tropa.Soldados + it.CupoDeSoldados > TopeDeSoldados) return ResultadoDeCompra.TopeDeSoldados;
+            if (it.CupoDeVehiculos > 0 && tropa.Vehiculos + it.CupoDeVehiculos > TopeDeVehiculosCon(banderasPropias)) return ResultadoDeCompra.TopeDeVehiculos;
+            if (it.CupoDeSoldados > 0 && tropa.Soldados + it.CupoDeSoldados > TopeDeSoldadosCon(banderasPropias)) return ResultadoDeCompra.TopeDeSoldados;
             if (it.MaximoSimultaneo > 0 && tropa.DelTipo >= it.MaximoSimultaneo) return ResultadoDeCompra.TopeDelTipo;
             if (creditos < it.Costo) return ResultadoDeCompra.SinCreditos;
             return ResultadoDeCompra.Ok;

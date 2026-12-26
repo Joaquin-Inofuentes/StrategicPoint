@@ -97,8 +97,9 @@ namespace SP.EditorTools
             KitDePlano.Cubo("Chimenea_Antorcha_2", "Torre", 50f, -31f, 2.5f, 10f, 2.5f);
             foreach (var c in centros) Fuga(c.x + 4.6f, 2.2f, c.y, Vector3.right);
 
-            KitDePlano.Letrero("REFINERIA EN LLAMAS", 0f, -40f, 6f);
-            KitDePlano.Letrero("SALIDA", 30f, 57f, 5.5f);
+            KitDePlano.Letrero("REFINERIA EN LLAMAS", 0f, -40f, 6f, 1.2f);
+            KitDePlano.Letrero("BRECHA", -40f, -39f, 4f, 1.2f);
+            KitDePlano.Letrero("SALIDA", 30f, 57f, 5.5f, 1.2f);
 
             var entrada = KitDePlano.ZonaObjetivo("Zona_Entrada", 0f, -28f, 6f);
             var salida = KitDePlano.ZonaObjetivo("Zona_Porton_Norte", 30f, 52f, 5f);

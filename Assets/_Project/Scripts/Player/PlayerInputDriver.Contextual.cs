@@ -34,7 +34,7 @@ namespace SP.Player
             if (operador == null)
             {
                 if (sub > 0 && dest.Count > 0) { RejectOrder($"SOLO EL {o.QuienDebe} PUEDE"); return false; }
-                if (yo != null && o.PuedeOperar(yo)) { RejectOrder($"VOS SOS EL {o.QuienDebe}: ACERCATE Y MANTEN [E]"); return false; }
+                if (yo != null && o.PuedeOperar(yo)) { RejectOrder($"VOS SOS EL {o.QuienDebe}: ACERCATE Y MANTENÉ [E]"); return false; }
                 RejectOrder($"NADIE VIVO PUEDE ({o.QuienDebe}) · TAB PARA CAMBIAR DE SOLDADO");
                 return false;
             }
@@ -150,7 +150,7 @@ namespace SP.Player
                         // y la accion no es null: asi el proximo toque de Q no cae en el doble toque de SEGUIR TODOS.
                         if (o.Habilitado && !o.Completo && o.ElegirOperador(DestinatariosPorSub(0, out _)) == null && o.PuedeOperar(yo))
                         {
-                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETA [E] PARA {o.NombreParaOrden}");
+                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETÁ [E] PARA {o.NombreParaOrden}");
                             OrderService.PlayRejectSound();
                             return "ACERCATE";
                         }
@@ -196,7 +196,7 @@ namespace SP.Player
                                 AvisoUnico.MostrarVibrante($"ACERCATE AL GENERADOR · {Demolicion.DistanciaA(yo, m):0.0} m (MAX {Demolicion.AlcanceMaximo:0.#} m)");
                                 return "ACERCATE";
                             }
-                            Avisar("SOS EL ASALTO: ACERCATE Y MANTEN [E] QUIETO FRENTE AL MURO"); return "DEMOLER_YO";
+                            Avisar("SOS EL ASALTO: ACERCATE Y MANTENÉ [E] QUIETO FRENTE AL MURO"); return "DEMOLER_YO";
                         }
                         RejectOrder("NECESITAS UN SOLDADO DE ASALTO PARA DEMOLER");
                         return null;

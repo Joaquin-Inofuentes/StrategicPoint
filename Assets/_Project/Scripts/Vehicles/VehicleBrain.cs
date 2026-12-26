@@ -104,11 +104,21 @@ namespace SP.Vehicles
                 transform.position, SP.Presentation.Feedback.Bad, aviso: true, pulso: true, volumen: 0.7f);
         }
 
+        // N1: los tanques no patrullan (ni rompen coberturas) hasta que el jugador se acerca.
+        public const float RadioParaEmpezarPatrulla = 60f;
+        bool patrullaDespierta;
+
         void TickPatrulla(float dt)
         {
             AvisarTanqueEnemigo();
             if (!TienePatrulla || destination.HasValue || IsPlayerDriving) return;
             if (vehicle == null || vehicle.Driver == null || vehicle.IsDestroyed) return;
+            if (!patrullaDespierta && Application.isPlaying && SP.Mision.MisionDirector.Activo && vehicle.Bando == SP.Combat.TeamId.Enemy)
+            {
+                var lider = SP.Ai.AjustesDeEscuadra.Lider;
+                if (lider != null && (lider.transform.position - transform.position).sqrMagnitude > RadioParaEmpezarPatrulla * RadioParaEmpezarPatrulla) return;
+                patrullaDespierta = true;
+            }
             if (turretAi != null && turretAi.IsEngaging) { motor.Brake(dt); return; }
             pausaRestante -= dt;
             if (pausaRestante > 0f) { motor.Brake(dt); return; }

@@ -42,6 +42,7 @@ namespace DaVinci.VFXFinal.View.Effects
         private float _level01;
         private float _pulsePeak;
         private float _pulseStart;
+        private float _lastKillTime;
         private bool _furyTarget;
         private float _fury;
         private float _furyPhase;
@@ -112,7 +113,15 @@ namespace DaVinci.VFXFinal.View.Effects
             float pulse = Lg04_AuraMath.Rebase(CurrentPulse(now), _intensityAtCue, _tuningIntensity);
             float wave = Lg04_AuraMath.FuryWave(_furyPhase, config.FuryFloor,
                 Lg04_AuraMath.FuryDepth(_tuningIntensity, config.CalmFuryDepth));
-            float fury = _fury * wave * Mathf.Clamp01(_tuningIntensity);
+            float fury = _fury * wave * Mathf.Clamp01(_tuningIntensity) * config.FuryScale;
+
+            // Sin bajas nuevas el aura se va sola: es un premio, no un estado que tape la pantalla.
+            if (config.FadeAfterSeconds > 0f)
+            {
+                float keep = 1f - Mathf.Clamp01((now - _lastKillTime - config.FadeAfterSeconds) / Mathf.Max(0.05f, config.FadeSeconds));
+                intensity *= keep;
+                pulse *= keep;
+            }
 
             ReleaseCamerasOutsideTheList();
             bool active = _tuningEnabled && _tuningIntensity > 0f
@@ -207,9 +216,14 @@ namespace DaVinci.VFXFinal.View.Effects
                 return;
             }
 
+            float pulse = Mathf.Clamp01(cue.Pulse01);
+            if (pulse > config.Epsilon || Mathf.Clamp01(cue.Level01) > _targetLevel01)
+            {
+                _lastKillTime = Context.Clock.Time;
+            }
+
             _targetLevel01 = Mathf.Clamp01(cue.Level01);
             _furyTarget = cue.Fury;
-            float pulse = Mathf.Clamp01(cue.Pulse01);
             if (pulse > config.Epsilon)
             {
                 float now = Context.Clock.Time;
@@ -255,6 +269,7 @@ namespace DaVinci.VFXFinal.View.Effects
             _level01 = 0f;
             _pulsePeak = 0f;
             _pulseStart = 0f;
+            _lastKillTime = 0f;
             _furyTarget = false;
             _fury = 0f;
             _furyPhase = 0f;
