@@ -30,8 +30,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
     /// <item>Contexto, adaptadores y sondas; ajustes conectados al bus de cues (sólo en modo jugador) y
     /// <c>PublishAll</c> cuando las vistas ya escuchan; sonido; materiales de la escena y de los sectores ya cargados;
     /// cámara.</item>
-    /// <item>Sólo a pedido (<c>-vfxcursada</c> o el menú del Editor), la vitrina de cursada de WP-28 como una parte más
-    /// del ámbito (<see cref="SpCursadaShowcase"/>, PED-W28-02).</item>
+    /// <item>En la Operación, los efectos de cursada en contexto como una parte más
+    /// del ámbito (<see cref="SpCursadaEnContexto"/>, PED-W28-02).</item>
     /// </list>
     /// </summary>
     public static class SpRootFactory
@@ -107,9 +107,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             setup.Audio?.Start(scope);
             setup.Parts = new SpBridgeParts(setup.Context, service, performance);
             SpBridgeExtensions.AfterBuild(extensions, new SpExtensionAttach(setup.Context, composition, setup.Parts, scene));
-            if (SpCursadaShowcase.IsRequested(scene.name))
+            if (SpCursadaEnContexto.IsRequested(scene.name))
             {
-                setup.Parts.Add(new SpCursadaShowcase(), SpCursadaShowcase.Period);   // PED-W28-02, 2.ª parte: la vitrina, sólo a pedido
+                setup.Parts.Add(new SpCursadaEnContexto(), SpCursadaEnContexto.Period);   // PED-W28-02, 2.ª parte: cursada en contexto
             }
 
             setup.Settings = service;
