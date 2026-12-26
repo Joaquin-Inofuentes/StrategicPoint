@@ -188,7 +188,7 @@ namespace SP.Core
         public static bool BlocksMovement(Collider c)
         {
             if (c == null || !c.enabled || c.isTrigger) return false;
-            if (c.GetComponent<SP.Operacion.RampaCaminable>() != null) return false;   // WP10: la rampa del campanario se camina, no es una pared
+            if (c.GetComponent<SP.Operacion.RampaCaminable>() != null || c.GetComponent<PisoCaminable>() != null) return false;   // WP10: la rampa del campanario se camina, no es una pared
             if (!c.gameObject.activeInHierarchy) return false;
             var t = c.transform;
             if (t.GetComponentInParent<SP.Actors.Soldier>() != null) return false;
@@ -255,13 +255,15 @@ namespace SP.Core
         static bool IsBlockedAt(Vector3 nodeCenter)
         {
             float half = Spacing * 0.5f + Clearance;
-            var center = new Vector3(nodeCenter.x, ProbeCenterY, nodeCenter.z);
+            var suelo = SueloDeTerreno.Activo;
+            if (suelo != null && !suelo.Transitable(nodeCenter)) return true;
+            var center = new Vector3(nodeCenter.x, ProbeCenterY + (suelo != null ? suelo.Altura(nodeCenter) : 0f), nodeCenter.z);
             var extents = new Vector3(half, ProbeHalfHeight, half);
 
             int n = Physics.OverlapBoxNonAlloc(center, extents, overlapBuffer,
                                                Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (BlocksMovement(overlapBuffer[i])) return true;
+                if (!(overlapBuffer[i] is TerrainCollider) && BlocksMovement(overlapBuffer[i])) return true;
             return false;
         }
     }

@@ -113,6 +113,7 @@ namespace SP.Vehicles
             var pedido = transform.forward * distancia;
             var real = Deslizador.Resolver(transform, cuerpo, pedido, radio);
             transform.position += real;
+            SeguirTerreno();
 
             // Si el choque se comio casi todo el avance, la velocidad se
             // corta. Sin esto el tanque queda apoyado contra la pared con
@@ -172,6 +173,19 @@ namespace SP.Vehicles
             EnsureCuerpo();
             var real = Deslizador.Resolver(transform, cuerpo, worldDelta, radio);
             transform.position += real;
+            SeguirTerreno();
+        }
+
+        // Niveles sobre terreno: el chasis conserva su altura de pivote sobre el piso que tiene debajo.
+        float sobreElPiso = -1f;
+        void SeguirTerreno()
+        {
+            var suelo = SueloDeTerreno.Activo;
+            if (suelo == null) return;
+            var p = transform.position;
+            if (sobreElPiso < 0f) sobreElPiso = Mathf.Clamp(p.y - suelo.Altura(p), 0f, 1.2f);
+            p.y = suelo.Altura(p) + sobreElPiso;
+            transform.position = p;
         }
     }
 }

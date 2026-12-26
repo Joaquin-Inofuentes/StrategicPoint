@@ -36,10 +36,11 @@ namespace SP.Vehicles
             transform.position += velocity * dt;
             transform.Rotate(spin * dt, Space.Self);
 
-            if (transform.position.y <= 0.25f)
+            float piso = SP.Core.SueloDeTerreno.Activo != null ? SP.Core.SueloDeTerreno.Activo.Altura(transform.position) : 0f;
+            if (transform.position.y <= piso + 0.25f)
             {
                 var p = transform.position;
-                p.y = 0.25f;
+                p.y = piso + 0.25f;
                 transform.position = p;
                 landed = true;
             }
