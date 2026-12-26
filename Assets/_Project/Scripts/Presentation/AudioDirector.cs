@@ -311,6 +311,52 @@ namespace SP.Presentation
         // ------------------------------------------------------------------
 
         public const int Voice3DBudget = 24;
+
+        // A1 (auditoria): margen fijo de -3 dB en el canal Sfx (la suma de 24 voces recortaba) y tope de voces por tipo.
+        public const float MargenDeSfx = 0.708f;
+        public const int TopeDeExplosiones = 3, TopeDeCanones = 2, TopeDeDisparos = 6, TopeDeImpactos = 4;
+        enum GrupoDeVoz { Libre, Explosion, Canon, Disparo, Impacto }
+        readonly GrupoDeVoz[] grupos = new GrupoDeVoz[Voice3DBudget];
+        GrupoDeVoz grupoPedido;
+
+        static GrupoDeVoz GrupoDe(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.Explosion:
+                case SfxKind.ImpactoPesado:
+                case SfxKind.DestruccionVehiculo: return GrupoDeVoz.Explosion;
+                case SfxKind.CannonBody:
+                case SfxKind.TankFire: return GrupoDeVoz.Canon;
+                case SfxKind.ImpactMetal:
+                case SfxKind.ImpactDirt:
+                case SfxKind.ImpactStone:
+                case SfxKind.BalaImpacto:
+                case SfxKind.Hit: return GrupoDeVoz.Impacto;
+                case SfxKind.Shoot:
+                case SfxKind.CannonCrack: return GrupoDeVoz.Disparo;
+                default: return GrupoDeVoz.Libre;
+            }
+        }
+
+        static int TopeDe(GrupoDeVoz g)
+            => g == GrupoDeVoz.Explosion ? TopeDeExplosiones : g == GrupoDeVoz.Canon ? TopeDeCanones : g == GrupoDeVoz.Disparo ? TopeDeDisparos
+             : g == GrupoDeVoz.Impacto ? TopeDeImpactos : Voice3DBudget;
+
+        // Con el tipo lleno se pisa la menos audible DE ESE TIPO; si la nueva se oye menos, no suena (-1). -2: hay lugar en el tipo.
+        int VictimaDelGrupo(GrupoDeVoz g, float audibility, float now)
+        {
+            if (g == GrupoDeVoz.Libre) return -2;
+            int n = 0, peor = -1;
+            for (int i = 0; i < Voice3DBudget; i++)
+            {
+                if (grupos[i] != g || IsIdle(voices3D[i], now)) continue;
+                n++;
+                if (peor < 0 || voices3D[i].Audibility < voices3D[peor].Audibility) peor = i;
+            }
+            if (n < TopeDe(g)) return -2;
+            return audibility > voices3D[peor].Audibility ? peor : -1;
+        }
         public const int Voice2DBudget = 6;
 
         // Una voz esta disponible si nunca se uso o si su clip ya termino.
@@ -522,11 +568,13 @@ namespace SP.Presentation
 
         public void Play(SfxKind kind, Vector3 position, float volume, float priority)
         {
+            grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
         public void Play(SfxKind kind, Vector3 position, float volume)
         {
+            grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, 1f, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
@@ -553,7 +601,10 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
+            var grupo = grupoPedido != GrupoDeVoz.Libre ? grupoPedido
+                      : perfil.max == PerfilEspacial.Disparo.max && perfil.min == PerfilEspacial.Disparo.min ? GrupoDeVoz.Disparo : GrupoDeVoz.Libre;
+            grupoPedido = GrupoDeVoz.Libre;
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
             // Canal en silencio: se sale ANTES de tocar el pool. Ocupar una
             // voz con algo que nadie va a oir seria robarsela a un sonido
             // audible. No cuenta como descarte por falta de voz.
@@ -564,7 +615,8 @@ namespace SP.Presentation
             if (audibility <= 0f) return false;   // ya esta fuera de rango
 
             float now = Now;
-            int slot = SelectVictim(voices3D, audibility, now);
+            int delGrupo = VictimaDelGrupo(grupo, audibility, now);
+            int slot = delGrupo == -2 ? SelectVictim(voices3D, audibility, now) : delGrupo;
             if (slot < 0)
             {
                 DroppedCount++;
@@ -580,6 +632,7 @@ namespace SP.Presentation
             if (lp != null) lp.cutoffFrequency = tapado ? Mathf.Min(corte, OclusionCorte) : corte;
 
             src.transform.position = position;
+            grupos[slot] = grupo;
             src.clip = clip;
             src.volume = tapado ? finalVolume * OclusionVolumen : finalVolume;
             UltimoSonidoTapado = tapado;
@@ -615,7 +668,7 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
             if (finalVolume <= 0f) return false;
 
             float audibility = volume * Mathf.Max(0f, priority);
@@ -663,10 +716,18 @@ namespace SP.Presentation
         // Sin perfil explicito, cada SfxKind hereda el suyo (PerfilEspacial.Para): voces 3-60 log, disparos 5-120 log,
         // explosiones 8-220 log, el resto el lineal 5-90 de siempre.
         public static bool PlayAt(SfxKind kind, Vector3 position, float volume, float priority = 1f)
-            => Instance != null && Instance.PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, PerfilEspacial.Para(kind));
+            => Instance != null && Instance.PlayDeTipo(kind, position, volume, priority, PerfilEspacial.Para(kind), 0f);
 
         public static bool PlayAt(SfxKind kind, Vector3 position, float volume, float priority, PerfilEspacial perfil, float pitch = 0f)
-            => Instance != null && Instance.PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, perfil, pitch);
+            => Instance != null && Instance.PlayDeTipo(kind, position, volume, priority, perfil, pitch);
+
+        bool PlayDeTipo(SfxKind kind, Vector3 position, float volume, float priority, PerfilEspacial perfil, float pitch)
+        {
+            grupoPedido = GrupoDe(kind);
+            bool sono = PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, perfil, pitch);
+            grupoPedido = GrupoDeVoz.Libre;
+            return sono;
+        }
 
         public static bool PlayClipAt(AudioClip clip, Vector3 position, float volume, float priority = 1f)
             => Instance != null && Instance.PlayClip(clip, position, volume, priority);
@@ -714,7 +775,12 @@ namespace SP.Presentation
             // El AudioListener vive en la camara principal (CamaraPrincipal.Actual, con cache). Sin camara no se barre
             // la escena buscando un listener: seria un barrido por disparo con cincuenta soldados.
             var cam = SP.Core.CamaraPrincipal.Actual;
-            if (cam != null) { listenerTf = cam.transform; return listenerTf; }
+            if (cam != null)
+            {
+                listenerTf = cam.transform;
+                LimitadorDeMezcla.PonerEn(cam.gameObject);
+                return listenerTf;
+            }
             return listenerTf;
         }
 

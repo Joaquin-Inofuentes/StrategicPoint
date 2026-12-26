@@ -290,7 +290,9 @@ namespace SP.EditorTools
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(origen, caja);
             inst.transform.localPosition = Vector3.zero;
             foreach (var c in inst.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
-            foreach (var mb in inst.GetComponentsInChildren<MonoBehaviour>(true)) if (mb != null) Object.DestroyImmediate(mb);
+            // Una sola luz por farol (la de Luces()): la del prefab se apaga. Se desactiva y no se borra por UniversalAdditionalLightData.
+            foreach (var l in inst.GetComponentsInChildren<Light>(true)) { l.shadows = LightShadows.None; l.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(l); }
+            foreach (var mb in inst.GetComponentsInChildren<MonoBehaviour>(true)) if (mb != null && !(mb is UnityEngine.Rendering.Universal.UniversalAdditionalLightData)) Object.DestroyImmediate(mb);
             if (!naturales.TryGetValue(prefab, out natural))
             {
                 bool hay = false;
@@ -670,6 +672,10 @@ namespace SP.EditorTools
             return true;
         }
 
+        // Recalibradas al quedar una sola luz por farol (antes 14 / 1,9 mas la del prefab): queda por debajo de SombrasDeLuces.TopeParejo.
+        public const float AlcanceDeFarol = 16f, IntensidadDeFarol = 3f;
+        public const int MaximoDePuntualesConSombra = 2;
+
         // Una luz cada 400 m2 como maximo: farol donde hay lugar; si la celda esta tapada, la luz va sobre la estructura.
         static int Luces(Transform raiz, Bounds area, List<Bounds> solidos, List<Transform> marcadores)
         {
@@ -712,8 +718,8 @@ namespace SP.EditorTools
                     luz.transform.localPosition = new Vector3(0f, alto, 0f);
                     luz.type = LightType.Point;
                     luz.color = estilo.Luz;
-                    luz.range = 14f;
-                    luz.intensity = 1.9f;
+                    luz.range = AlcanceDeFarol;
+                    luz.intensity = IntensidadDeFarol;
                     luz.shadows = LightShadows.None;
                     // En la industria, algunas lamparas fallan (CB-31).
                     if (estilo.Bioma == BiomaDeCampo.Industrial && total % 6 == 3)
@@ -833,6 +839,9 @@ namespace SP.EditorTools
             }
             int minimo = Mathf.CeilToInt(area.size.x * area.size.z / MetrosCuadradosPorLuz);
             if (luces < minimo) fallas.Add($"{luces} luces, se piden {minimo}");
+            int conSombra = 0;
+            foreach (var l in Todos<Light>(s)) if (l.type == LightType.Point && l.enabled && l.shadows != LightShadows.None) conSombra++;
+            if (conSombra > MaximoDePuntualesConSombra) fallas.Add($"{conSombra} puntuales con sombra (maximo {MaximoDePuntualesConSombra}; las cercanas las activa SombrasDeLuces)");
 
             float antes = AreaDeNavMesh();
             var superficie = suelo.GetComponent<NavMeshSurface>();

@@ -31,6 +31,8 @@ namespace SP.Player
         // en vez de inventar otra distancia que hay que sincronizar aparte.
         // Busca primero en lo que se esta apuntando (raycast de mira), y si no
         // hay nada ahi, en lo mas cercano dentro de interactRadius.
+        static readonly Collider[] cercanos = new Collider[128];
+
         public IInteractable ObjetivoInteractuable()
         {
             var aim = UltimaMira;
@@ -42,11 +44,12 @@ namespace SP.Player
 
             if (Brain == null || Brain.Current == null) return null;
             var origen = Brain.Current.transform.position;
-            var candidatos = Physics.OverlapSphere(origen, interactRadius, ~0, QueryTriggerInteraction.Collide);
+            int cuantos = Physics.OverlapSphereNonAlloc(origen, interactRadius, cercanos, ~0, QueryTriggerInteraction.Collide);
             IInteractable mejor = null;
             float mejorDist = float.MaxValue;
-            foreach (var c in candidatos)
+            for (int i = 0; i < cuantos; i++)
             {
+                var c = cercanos[i];
                 var it = c.GetComponentInParent<IInteractable>();
                 if (it == null || !it.CanInteract(this)) continue;
                 float d = Vector3.Distance(origen, c.transform.position);

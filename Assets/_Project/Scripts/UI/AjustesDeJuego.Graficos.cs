@@ -62,6 +62,7 @@ namespace SP.UI
                 Application.quitting += RestaurarCalidadOriginal;
             }
             int n = CalidadActual;
+            SP.Efectos.PresupuestoDeEfectos.Calidad = n == 0 ? SP.Efectos.CalidadDeCampo.Baja : n == 1 ? SP.Efectos.CalidadDeCampo.Media : SP.Efectos.CalidadDeCampo.Alta;
             QualitySettings.globalTextureMipmapLimit = n == 0 ? Mathf.Max(mipOriginal, 2) : n == 1 ? Mathf.Max(mipOriginal, 1) : mipOriginal;
             QualitySettings.lodBias = lodBiasOriginal * (n == 0 ? 0.7f : n == 1 ? 0.85f : 1f);
             QualitySettings.anisotropicFiltering = n == 0 ? AnisotropicFiltering.Disable : n == 1 ? AnisotropicFiltering.Enable : anisoOriginal;
@@ -71,8 +72,23 @@ namespace SP.UI
             var copia = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)urpCopia;
             copia.renderScale = baseUrp.renderScale * (n == 0 ? 0.7f : n == 1 ? 0.85f : 1f);
             copia.msaaSampleCount = n == 0 ? 1 : n == 1 ? Mathf.Min(2, baseUrp.msaaSampleCount) : baseUrp.msaaSampleCount;
+            copia.shadowDistance = n == 0 ? Mathf.Min(35f, baseUrp.shadowDistance) : n == 1 ? Mathf.Min(55f, baseUrp.shadowDistance) : baseUrp.shadowDistance;
+            copia.shadowCascadeCount = n == 0 ? Mathf.Min(2, baseUrp.shadowCascadeCount) : baseUrp.shadowCascadeCount;
+            OclusionAmbiental(baseUrp, n != 0);
             EscalaDeRenderActual = copia.renderScale;
             QualitySettings.renderPipeline = copia;
+        }
+
+        // SSAO apagado en BAJA. Solo en la build: en el Editor la funcion vive en el asset del proyecto y quedaria cambiada.
+        static void OclusionAmbiental(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp, bool encendida)
+        {
+            if (Application.isEditor) return;
+            foreach (var datos in urp.rendererDataList)
+            {
+                if (datos == null) continue;
+                foreach (var f in datos.rendererFeatures)
+                    if (f != null && f.GetType().Name == "ScreenSpaceAmbientOcclusion") f.SetActive(encendida);
+            }
         }
 
         static void RestaurarCalidadOriginal()

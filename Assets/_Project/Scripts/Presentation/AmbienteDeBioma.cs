@@ -15,6 +15,10 @@ namespace SP.Presentation
 
         readonly AudioSource[] voces = new AudioSource[2];
         readonly float[] peso = new float[2];
+        // A4: sucesos sueltos sobre la cama, cada 8 a 25 s: asi no se repiten a compas.
+        public const float EntreSucesosMin = 8f, EntreSucesosMax = 25f;
+        AudioSource sucesos;
+        float proximoSuceso = EntreSucesosMin;
         string escena;
         ContextoDeNivel contexto;
         SfxKind? actual;
@@ -54,6 +58,18 @@ namespace SP.Presentation
                 voces[i].spatialBlend = 0f;
                 voces[i].priority = 200;   // nunca le gana la voz al combate
             }
+            sucesos = gameObject.AddComponent<AudioSource>();
+            sucesos.playOnAwake = false;
+            sucesos.spatialBlend = 0f;
+            sucesos.priority = 210;
+        }
+
+        // N5 y Dominio ya tienen truenos propios (CB-29 y CB-30): ahi solo artilleria lejana.
+        static SfxKind SucesoDe(SfxKind cama, string escena)
+        {
+            if (cama == SfxKind.AmbienteIndustria) return UnityEngine.Random.value < 0.6f ? SfxKind.VaporFuga : SfxKind.ImpactMetal;
+            bool conTruenos = escena == "SC_Nivel5" || escena.StartsWith("SC_Dominio", StringComparison.Ordinal);
+            return !conTruenos && UnityEngine.Random.value < 0.5f ? SfxKind.Trueno : SfxKind.MorteroSalida;
         }
 
         void OnEnable()
@@ -79,6 +95,17 @@ namespace SP.Presentation
             }
             atenuacion = Mathf.MoveTowards(atenuacion, 1f, dt * (1f - Atenuado) / SegundosDeRecuperacion);
             float ganancia = Volumen * atenuacion * AudioDirector.GainFor(SfxChannel.Ambient) * Mathf.Lerp(0.25f, 1f, MusicDirector.FactorOtros);
+            proximoSuceso -= Time.deltaTime;   // en pausa no corre
+            if (proximoSuceso <= 0f)
+            {
+                proximoSuceso = UnityEngine.Random.Range(EntreSucesosMin, EntreSucesosMax);
+                if (actual != null)
+                {
+                    sucesos.pitch = UnityEngine.Random.Range(0.75f, 1f);
+                    sucesos.panStereo = UnityEngine.Random.Range(-0.6f, 0.6f);
+                    sucesos.PlayOneShot(GenericSfx.Get(SucesoDe(actual.Value, escena)), Mathf.Clamp01(ganancia * UnityEngine.Random.Range(0.5f, 0.9f)));
+                }
+            }
             for (int i = 0; i < voces.Length; i++)
             {
                 bool suena = i == activa && actual != null;

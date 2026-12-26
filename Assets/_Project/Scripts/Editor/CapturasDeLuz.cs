@@ -33,6 +33,7 @@ namespace SP.EditorTools
                 if (Array.IndexOf(args, "-sinluz") < 0)
                     for (int k = 0; k < UnityEngine.SceneManagement.SceneManager.sceneCount; k++)
                         SP.Presentation.LuzLegible.Aplicar(UnityEngine.SceneManagement.SceneManager.GetSceneAt(k));
+                if (Array.IndexOf(args, "-juego") >= 0) ComoEnJuego();
                 var soldados = UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsInactive.Exclude);
                 var yo = soldados.Where(s => s.Team == TeamId.Player && s.Role != RoleType.Civilian).OrderBy(s => s.name, StringComparer.Ordinal).FirstOrDefault();
                 var p = yo != null ? yo.transform.position : Vector3.zero;
@@ -46,6 +47,13 @@ namespace SP.EditorTools
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
+        }
+
+        // Lo que SombrasDeLuces le hace a las luces locales en partida (las sombras puntuales dependen de la camara: no se simulan).
+        static void ComoEnJuego()
+        {
+            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+                if (l.type == LightType.Point || l.type == LightType.Spot) SP.Presentation.SombrasDeLuces.Atenuar(l);
         }
 
         static void Foto(string ruta, Vector3 desde, Vector3 hacia)
