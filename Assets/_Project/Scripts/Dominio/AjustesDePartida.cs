@@ -9,9 +9,12 @@ namespace SP.Dominio
         public static readonly int[] Metas = { ReglasDeDominio.MetaCorta, ReglasDeDominio.MetaNormal, 4000 };
         public static readonly int[] Duraciones = { 6, 12, 18 };   // minutos
 
+        // Con 2500 una partida se resolvia antes de los 5 minutos: por defecto, la larga.
+        public const int MetaPorDefecto = 4000;
+
         public static int Meta
         {
-            get => Valida(Metas, PlayerPrefs.GetInt(ClaveDeMeta, ReglasDeDominio.MetaNormal), ReglasDeDominio.MetaNormal);
+            get => Valida(Metas, PlayerPrefs.GetInt(ClaveDeMeta, MetaPorDefecto), MetaPorDefecto);
             set { PlayerPrefs.SetInt(ClaveDeMeta, value); PlayerPrefs.Save(); }
         }
 

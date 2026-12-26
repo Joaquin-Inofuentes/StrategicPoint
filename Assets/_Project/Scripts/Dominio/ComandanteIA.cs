@@ -21,16 +21,17 @@ namespace SP.Dominio
         };
         static readonly TipoDeCompra[] ordenNormal =
         {
-            TipoDeCompra.Fusilero, TipoDeCompra.Asalto, TipoDeCompra.Fusilero, TipoDeCompra.VehiculoLigero, TipoDeCompra.Medico,
-            TipoDeCompra.Zapador, TipoDeCompra.Dron, TipoDeCompra.Francotirador, TipoDeCompra.Blindado, TipoDeCompra.Mortero,
-            TipoDeCompra.Asalto, TipoDeCompra.Torreta, TipoDeCompra.Fogonero, TipoDeCompra.Oficial, TipoDeCompra.Mula
+            TipoDeCompra.VehiculoLigero, TipoDeCompra.Asalto, TipoDeCompra.Fusilero, TipoDeCompra.Asalto, TipoDeCompra.Medico,
+            TipoDeCompra.Blindado, TipoDeCompra.Zapador, TipoDeCompra.Francotirador, TipoDeCompra.Torreta, TipoDeCompra.Dron,
+            TipoDeCompra.VehiculoLigero, TipoDeCompra.Mortero, TipoDeCompra.Fogonero, TipoDeCompra.Oficial, TipoDeCompra.Mula
         };
         static readonly TipoDeCompra[] ordenDificil =
         {
-            TipoDeCompra.Asalto, TipoDeCompra.Asalto, TipoDeCompra.VehiculoLigero, TipoDeCompra.Medico, TipoDeCompra.Oficial,
-            TipoDeCompra.Zapador, TipoDeCompra.Fogonero, TipoDeCompra.Blindado, TipoDeCompra.Torreta, TipoDeCompra.Mula,
-            TipoDeCompra.Mortero, TipoDeCompra.Francotirador, TipoDeCompra.Dron, TipoDeCompra.Blindado
+            TipoDeCompra.VehiculoLigero, TipoDeCompra.Asalto, TipoDeCompra.Asalto, TipoDeCompra.Blindado, TipoDeCompra.Medico,
+            TipoDeCompra.Oficial, TipoDeCompra.Zapador, TipoDeCompra.VehiculoLigero, TipoDeCompra.Fogonero, TipoDeCompra.Torreta,
+            TipoDeCompra.Mula, TipoDeCompra.Mortero, TipoDeCompra.Francotirador, TipoDeCompra.Dron, TipoDeCompra.Blindado
         };
+        public const float SegundosDeRecuperacion = 30f;   // una bandera recien perdida manda dos escuadras
 
         // Vecinas de cada bandera (A sur, B oeste, C centro, D este, E norte).
         static readonly int[][] vecinas =
@@ -62,13 +63,19 @@ namespace SP.Dominio
         readonly Dictionary<int, int> destino = new Dictionary<int, int>();   // id -> bandera ordenada
         readonly List<int> sobran = new List<int>();
         readonly int[] asignadas = new int[ReglasDeDominio.CantidadDeBanderas];
+        readonly float[] perdidaHace = new float[ReglasDeDominio.CantidadDeBanderas];   // segundos que quedan de urgencia
+        readonly Dictionary<int, int> guarnicion = new Dictionary<int, int>();         // id -> bandera que no abandona
 
         // tropa null: las unidades vivas del bando en la escena.
         public void Configurar(TeamId bando, Marcador marcador, Economia economia, Vector3[] posicionesDeBanderas,
             ITiendaDeDominio tienda, NivelDificultad dificultad, Func<IReadOnlyList<ITropaDeDominio>> tropa = null)
         {
             Bando = bando;
+            Desenganchar();
             this.marcador = marcador;
+            marcador.Neutralizada += AlPerder;
+            Array.Clear(perdidaHace, 0, perdidaHace.Length);
+            guarnicion.Clear();
             this.economia = economia;
             banderas = posicionesDeBanderas;
             this.tienda = tienda;
@@ -85,11 +92,30 @@ namespace SP.Dominio
             destino.Clear();
         }
 
+        // Defensor de una bandera: no entra en las escuadras y vuelve a ella si se aleja.
+        public void Guarnecer(int id, int bandera) => guarnicion[id] = bandera;
+
+        // Neutralizar es siempre sacarsela al otro: si fue el rival, era nuestra. Se decide en el acto.
+        void AlPerder(EstadoDeBandera b, TeamId quien)
+        {
+            if (quien == Bando) return;
+            perdidaHace[b.Id] = SegundosDeRecuperacion;
+            reloj = 0f;
+        }
+
+        void Desenganchar()
+        {
+            if (marcador != null) marcador.Neutralizada -= AlPerder;
+        }
+
+        void OnDestroy() => Desenganchar();
+
         void Update() => Tick(Time.deltaTime);
 
         public void Tick(float dt)
         {
             if (marcador == null || marcador.Fase == FaseDePartida.Terminada || dt <= 0f) return;
+            for (int i = 0; i < perdidaHace.Length; i++) if (perdidaHace[i] > 0f) perdidaHace[i] -= dt;
             reloj -= dt;
             if (reloj > 0f) return;
             reloj += SegundosEntreDecisiones;
@@ -182,6 +208,32 @@ namespace SP.Dominio
             Armar();
             for (int i = 0; i < asignadas.Length; i++) asignadas[i] = 0;
 
+            foreach (var par in guarnicion)
+            {
+                if (!porId.TryGetValue(par.Key, out var g) || !g.Ociosa) continue;
+                var d = g.Posicion - banderas[par.Value];
+                d.y = 0f;
+                if (d.sqrMagnitude > 16f) g.MoverA(banderas[par.Value] + Quaternion.Euler(0f, par.Key * 97f, 0f) * Vector3.forward * 2.5f);
+            }
+            // El rival a un paso de tenerlo todo: todas las escuadras contra la mas floja de las suyas.
+            var rivalDeTodo = ReglasDeDominio.Rival(Bando);
+            if (marcador.BanderasDe(rivalDeTodo) >= ReglasDeDominio.CantidadDeBanderas - 1)
+            {
+                int blanco = -1;
+                float menor = float.MaxValue;
+                for (int i = 0; i < banderas.Length; i++)
+                {
+                    if (marcador.Banderas[i].Dueno != rivalDeTodo) continue;
+                    float p = 100f * marcador.Banderas[i].Presencia(rivalDeTodo) + Vector3.Distance(banderas[i], banderas[ReglasDeDominio.BanderaE]);
+                    if (p < menor) { menor = p; blanco = i; }
+                }
+                if (blanco >= 0)
+                {
+                    foreach (var e in escuadras) e.Objetivo = blanco;
+                    Enviar();
+                    return;
+                }
+            }
             // 1) lo que sigue valiendo.
             foreach (var e in escuadras)
             {
@@ -206,6 +258,26 @@ namespace SP.Dominio
                 cerca.Objetivo = i;
                 asignadas[i]++;
             }
+            // 2b) lo recien perdido: hasta dos escuadras vuelven por ello.
+            for (int i = 0; i < banderas.Length; i++)
+            {
+                if (perdidaHace[i] <= 0f || marcador.Banderas[i].Dueno == Bando) continue;
+                while (asignadas[i] < 2)
+                {
+                    Escuadra cerca = null;
+                    float min = float.MaxValue;
+                    foreach (var e in escuadras)
+                    {
+                        if (e.Objetivo == i || (e.Objetivo >= 0 && Amenazada(e.Objetivo))) continue;
+                        float d = (Centro(e) - banderas[i]).sqrMagnitude;
+                        if (d < min) { min = d; cerca = e; }
+                    }
+                    if (cerca == null) break;
+                    if (cerca.Objetivo >= 0) asignadas[cerca.Objetivo]--;
+                    cerca.Objetivo = i;
+                    asignadas[i]++;
+                }
+            }
             // 3) el resto ataca la adyacente mas debil (con 3 o mas escuadras, la primera guarda una bandera propia).
             for (int k = 0; k < escuadras.Count; k++)
             {
@@ -217,7 +289,11 @@ namespace SP.Dominio
                 e.Objetivo = objetivo;
                 asignadas[objetivo]++;
             }
+            Enviar();
+        }
 
+        void Enviar()
+        {
             foreach (var e in escuadras)
                 for (int m = 0; m < e.Miembros.Count; m++)
                 {
@@ -238,13 +314,13 @@ namespace SP.Dominio
                 if (unidades[i].Viva && unidades[i].Libre) porId[unidades[i].Id] = unidades[i];
 
             sobran.Clear();
-            sobran.AddRange(porId.Keys);
+            foreach (var id in porId.Keys) if (!guarnicion.ContainsKey(id)) sobran.Add(id);
             for (int k = escuadras.Count - 1; k >= 0; k--)
             {
                 var miembros = escuadras[k].Miembros;
                 for (int m = miembros.Count - 1; m >= 0; m--)
                 {
-                    if (porId.ContainsKey(miembros[m])) sobran.Remove(miembros[m]);
+                    if (porId.ContainsKey(miembros[m]) && !guarnicion.ContainsKey(miembros[m])) sobran.Remove(miembros[m]);
                     else { destino.Remove(miembros[m]); miembros.RemoveAt(m); }
                 }
                 if (miembros.Count == 0) escuadras.RemoveAt(k);
@@ -279,8 +355,8 @@ namespace SP.Dominio
                 var b = marcador.Banderas[i];
                 if (b.Dueno == Bando) continue;
                 if (tieneAlguna && !EsAdyacente(i)) continue;
-                float p = Vector3.Distance(centro, banderas[i]) + 25f * b.Presencia(rival) + (b.Dueno == rival ? 10f : 0f)
-                          - 15f * (b.Valor - 1) + 40f * asignadas[i];
+                float p = Vector3.Distance(centro, banderas[i]) + 12f * b.Presencia(rival) - (b.Dueno == rival ? 20f : 0f)
+                          - 25f * (b.Valor - 1) + 25f * asignadas[i];
                 if (p < menor) { menor = p; mejor = i; }
             }
             return mejor;

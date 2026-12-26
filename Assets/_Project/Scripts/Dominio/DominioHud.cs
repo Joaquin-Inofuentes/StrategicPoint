@@ -275,7 +275,17 @@ namespace SP.Dominio
             Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
             Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
             int seg = Mathf.CeilToInt(marcador.Restante);
-            Poner(reloj, marcador.Fase == FaseDePartida.MuerteSubita ? "MUERTE SUBITA" : (seg / 60).ToString("00") + ":" + (seg % 60).ToString("00"));
+            float propio = marcador.SegundosDeDominio(bando), ajeno = marcador.SegundosDeDominio(rival);
+            if (propio > 0f || ajeno > 0f)
+            {
+                Poner(reloj, "DOMINIO " + Mathf.CeilToInt(marcador.SegundosParaDominioTotal - Mathf.Max(propio, ajeno)) + " S");
+                reloj.color = propio > 0f ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
+            }
+            else
+            {
+                Poner(reloj, marcador.Fase == FaseDePartida.MuerteSubita ? "MUERTE SUBITA" : (seg / 60).ToString("00") + ":" + (seg % 60).ToString("00"));
+                reloj.color = Color.white;
+            }
             Poner(creditos, "CREDITOS " + economia.Creditos(bando) + "   +" + Mathf.RoundToInt(economia.IngresoPorCiclo(bando)) + " CADA " + (int)Economia.SegundosPorIngreso + " S");
 
             for (int i = 0; i < fichas.Length; i++)

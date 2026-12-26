@@ -99,6 +99,7 @@ namespace SP.Dominio
             for (int i = 0; i < TropaInicialDelRival; i++) Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
             Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
+            Endurecer(Dificultad.Actual);
             int i_ = Array.IndexOf(args, "-bot");
             if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && (args[i_ + 1] == "dominio" || args[i_ + 1] == "bruma")))
                 Asegurar<PilotoDeDominio>();
@@ -119,6 +120,71 @@ namespace SP.Dominio
             mando.Configurar(TeamId.Player, posiciones, Tienda);
             comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
             hud.Configurar(TeamId.Player, Tablero, Economia, posiciones, Tienda, mando);
+        }
+
+        // ---------------------------------------------------------------- desafio
+        public DesafioDeDominio Desafio { get; private set; }
+        public int Contraofensivas { get; private set; }
+        float relojDeContraofensiva;
+        readonly int[] avisoDeDominio = new int[2];
+
+        // Lo que hace dificil una partida real: defensores puestos, economia del rival y contraofensivas.
+        public void Endurecer(NivelDificultad dificultad)
+        {
+            Preparar();
+            Desafio = DesafioDeDominio.De(dificultad);
+            Tablero.SegundosParaDominioTotal = Desafio.SegundosParaDominioTotal;
+            Economia.ApoyoEnemigo = Desafio.ApoyoPorCiclo;
+            Economia.BonoEnemigoPorDesventaja = Desafio.BonoPorBanderaDeVentaja;
+            Economia.Subsidiar(TeamId.Enemy, Desafio.CreditosExtra);
+            relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
+            Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
+            Guarnecer(ReglasDeDominio.BanderaE, Desafio.DefensoresEnBase);
+            Guarnecer(ReglasDeDominio.BanderaC, Desafio.DefensoresEnCentro);
+        }
+
+        void Guarnecer(int bandera, int cantidad)
+        {
+            var comandante = GetComponent<ComandanteIA>();
+            for (int i = 0; i < cantidad; i++)
+            {
+                var punto = PosicionDe(bandera) + Quaternion.Euler(0f, 40f + i * 360f / cantidad, 0f) * Vector3.forward * 3f;
+                var u = Tienda.Regalar(TeamId.Enemy, i == 0 ? TipoDeCompra.Asalto : TipoDeCompra.Fusilero, punto, punto);
+                if (u != null && u.Soldado != null && comandante != null) comandante.Guarnecer(u.Soldado.Id, bandera);
+            }
+        }
+
+        // El rival que va perdiendo recibe refuerzos gratis, con aviso.
+        void TickContraofensiva(float dt)
+        {
+            if (Desafio == null) return;
+            int propias = Tablero.BanderasDe(TeamId.Player), suyas = Tablero.BanderasDe(TeamId.Enemy);
+            if (propias < 3 || propias - suyas < 1) return;
+            relojDeContraofensiva -= dt;
+            if (relojDeContraofensiva > 0f) return;
+            relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
+            if (PedirRefuerzos(cuartelEnemigo.transform.position, Desafio.TamanoDeContraofensiva) == 0) return;
+            Contraofensivas++;
+            if (Application.isPlaying) AvisoUnico.Mostrar("CONTRAOFENSIVA ENEMIGA", 3f, Bandera.ColorDe(TeamId.Enemy));
+        }
+
+        // Aviso al empezar la cuenta, a mitad, a los 10 s y al cortarla.
+        void TickAvisoDeDominio()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var bando = (TeamId)i;
+                float llevan = Tablero.SegundosDeDominio(bando), faltan = Tablero.SegundosParaDominioTotal - llevan;
+                int etapa = llevan <= 0f ? 0 : faltan <= 10f ? 3 : faltan <= Tablero.SegundosParaDominioTotal * 0.5f ? 2 : 1;
+                if (etapa == avisoDeDominio[i]) continue;
+                int antes = avisoDeDominio[i];
+                avisoDeDominio[i] = etapa;
+                if (!Application.isPlaying || (etapa == 0 && antes == 0)) continue;
+                string texto = etapa == 0 ? "DOMINIO TOTAL CORTADO"
+                    : (bando == TeamId.Player ? "TENES LAS 5: AGUANTALAS " : "EL ENEMIGO TIENE LAS 5: SACALE UNA EN ") + Mathf.CeilToInt(faltan) + " S";
+                AvisoUnico.Mostrar(texto, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadCritica);
+                GameLog.Line("[Dominio] " + texto);
+            }
         }
 
         // Idempotente: arma reglas, tienda y suscripciones.
@@ -146,6 +212,9 @@ namespace SP.Dominio
             EnemigoOficial.Refuerzos = refuerzosDelOficial;
             destinos.Clear(); destinosDeVehiculo.Clear(); caidos.Clear();
             objetivo = -1;
+            Desafio = null;
+            Contraofensivas = 0;
+            avisoDeDominio[0] = avisoDeDominio[1] = 0;
         }
 
         void DeclararMapa()
@@ -193,6 +262,7 @@ namespace SP.Dominio
                 }
             Tablero.Tick(dt);
             Economia.Tick(dt);
+            if (Tablero.Fase != FaseDePartida.Terminada) { TickContraofensiva(dt); TickAvisoDeDominio(); }
             Tienda.Tick(dt);
             if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
             TickRescate(dt);
