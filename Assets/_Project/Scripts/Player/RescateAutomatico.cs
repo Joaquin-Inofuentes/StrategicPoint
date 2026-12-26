@@ -18,7 +18,7 @@ namespace SP.Player
         public const float AlcanceDeRevivir = 2f;
         // Mismo tiempo que PlayerInputDriver.TiempoDeRevivir (A4): revivir
         // tarda lo mismo lo pida el jugador con [E] o lo haga la IA sola.
-        public const float TiempoDeCanal = 5f;
+        public const float TiempoDeCanal = PlayerInputDriver.TiempoDeRevivir;
         // El rescatista no puede tener un enemigo mas cerca que esto -- "un
         // aliado SIN ENEMIGOS CERCA" es la condicion que pide la tarea.
         public const float RadioDeSeguridad = 15f;
