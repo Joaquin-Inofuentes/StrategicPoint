@@ -28,6 +28,22 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
         }
 
         [Test]
+        public void Sanitize_ClampsTheBattlefieldBlock()
+        {
+            SettingsData d = SettingsDefaults.Create();
+            Assert.That(d.campoOffMask, Is.EqualTo(0));
+            Assert.That(d.campoIntensity, Is.EqualTo(1f));
+            d.campoOffMask = 1 | (1 << CampoSwitches.Count);
+            d.campoIntensity = 4f;
+
+            Assert.That(SettingsValidator.Sanitize(d), Is.EqualTo(2));
+            Assert.That(d.campoOffMask, Is.EqualTo(1));
+            Assert.That(d.campoIntensity, Is.EqualTo(1f));
+            Assert.That(SettingsJson.TryRead(SettingsJson.Write(d), out SettingsData read, out _, out _), Is.True);
+            Assert.That(read.campoOffMask, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Defaults_AreAlreadyValid()
         {
             Assert.That(SettingsValidator.Sanitize(SettingsDefaults.Create()), Is.EqualTo(0));

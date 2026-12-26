@@ -12,5 +12,6 @@ namespace DaVinci.VFXFinal.Bridge
         public const int OperationCity = 3;
         public const int Village = 11;
         public const int Tutorial = 21;
+        public const int Campaign = 31;
     }
 }

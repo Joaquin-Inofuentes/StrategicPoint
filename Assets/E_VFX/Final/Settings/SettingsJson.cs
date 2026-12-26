@@ -27,6 +27,8 @@ namespace DaVinci.VFXFinal.Settings
             Num(sb, 1, "masterVolume", d.masterVolume, true);
             Int(sb, 1, "unlockedMask", d.unlockedMask, true);
             Int(sb, 1, "cursadaOffMask", d.cursadaOffMask, true);
+            Int(sb, 1, "campoOffMask", d.campoOffMask, true);
+            Num(sb, 1, "campoIntensity", d.campoIntensity, true);
 
             sb.Append("  \"accessibility\": { \"reduceFlashes\": ").Append(d.accessibility.reduceFlashes ? "true" : "false")
                 .Append(", \"shakeScale\": ");
@@ -146,6 +148,9 @@ namespace DaVinci.VFXFinal.Settings
                     ignored++;
                 }
             }
+
+            ReadInt(obj, "campoOffMask", ref d.campoOffMask, ref ignored);
+            ReadFloat(obj, "campoIntensity", ref d.campoIntensity, ref ignored);
 
             if (obj.TryGetValue("accessibility", out object acc))
             {

@@ -189,32 +189,86 @@ namespace SP.Presentation
         public GameObject PopupEnDesarrollo => popupEnDesarrollo;
         public string UltimoNivelPedido { get; private set; }
 
-        // 2026-12-15 (#51): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Strategic Point, mision clasica), 3 = NIVEL 2 (Operacion Cuartel), 4 = NIVEL 3 (bloqueado, proximamente).
-        // 2026-12-14 (pedido del dueno): "la mision 2 es la 3 y la 3 es la 2": se permutan las tarjetas 3 y 4 (antes: 3 = Strategic Point jugable, 4 = bloqueado).
-        // El nivel viejo (Strategic Point, SC_Gameplay con eleccion de dificultad) sigue OCULTO (MostrarDificultad se conserva sin entrada en el menu).
-        static readonly string[] NombresDeNivel = { "TUTORIAL", "NIVEL 1", "NIVEL 2", "NIVEL 3" };
-        // 2026-12-15 (pedido #51 del dueno): "el 1 es el 3 y el 2 es el 1": NIVEL 1 = STRATEGIC POINT (SC_Gameplay), NIVEL 2 = OPERACION CUARTEL, NIVEL 3 = PROXIMAMENTE (bloqueado).
-        static readonly string[] TitulosDeNivel = { "ENTRENAMIENTO", "STRATEGIC POINT", "OPERACION CUARTEL", "PROXIMAMENTE" };
-        // Id de ProgresoDeNiveles de cada tarjeta (tutorial = 0, operacion = 1; -1 = sin progreso).
-        static readonly int[] IdDeProgreso = { ProgresoDeNiveles.IdTutorial, -1, ProgresoDeNiveles.IdOperacion, -1 };
-        // "NOMBRE · TITULO" de la tarjeta n (1..4) y si se puede jugar. Para los checks (sin Find).
-        public static string TextoDeTarjeta(int n) => n >= 1 && n <= NombresDeNivel.Length ? NombresDeNivel[n - 1] + " · " + TitulosDeNivel[n - 1] : "";
-        public static bool TarjetaJugable(int n) => n >= 1 && n <= NivelDisponible.Length && NivelDisponible[n - 1];
-        static readonly string[] DescripcionesDeNivel =
+        // 2026-12-15 (#51): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Strategic Point, mision clasica), 3 = NIVEL 2 (Operacion Cuartel).
+        // Fase Coherencia (P1.1): 8 tarjetas en 2 paginas de 2x2. Las nuevas quedan bloqueadas (Disponible = false) hasta su ola;
+        // con -nivelesdev se desbloquean las que ya tienen escena. El nivel viejo (MostrarDificultad) es la tarjeta 2.
+        sealed class Tarjeta
         {
-            "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica.",
-            // 2026-12-15 (#51): la mision clasica (SC_Gameplay) es el NIVEL 1; al elegirla se pide la dificultad.
-            "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad.",
-            "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero.",
-            ""
+            public string Nombre, Pedido, Titulo, Descripcion, Escena;   // Escena: solo las nuevas (null = reservada o de la campana actual)
+            public bool Disponible;
+            public int IdDeProgreso = -1;   // ProgresoDeNiveles (-1 = sin progreso)
+            public Color Color;
+        }
+
+        // UNICA tabla del selector. Cada ola pone Disponible = true en las suyas.
+        static readonly Tarjeta[] Tarjetas =
+        {
+            new Tarjeta { Nombre = "TUTORIAL", Pedido = "Tutorial", Titulo = "ENTRENAMIENTO", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdTutorial, Color = new Color(0.2f, 0.45f, 0.62f),
+                Descripcion = "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica." },
+            new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, Color = new Color(0.25f, 0.45f, 0.28f),
+                Descripcion = "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad." },
+            new Tarjeta { Nombre = "NIVEL 2", Pedido = "Nivel 2", Titulo = "OPERACION CUARTEL", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdOperacion, Color = new Color(0.62f, 0.33f, 0.16f),
+                Descripcion = "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero." },
+            new Tarjeta { Nombre = "NIVEL 3", Pedido = "Nivel 3", Titulo = "PUENTE CORTADO", Escena = "SC_Nivel3", IdDeProgreso = ProgresoDeNiveles.IdNivel3, Color = new Color(0.22f, 0.36f, 0.3f),
+                Descripcion = "Un valle bajo la lluvia y un puente que hay que cruzar." },
+            new Tarjeta { Nombre = "NIVEL 4", Pedido = "Nivel 4", Titulo = "REFINERIA EN LLAMAS", Escena = "SC_Nivel4", IdDeProgreso = ProgresoDeNiveles.IdNivel4, Color = new Color(0.55f, 0.27f, 0.14f),
+                Descripcion = "Fuego de gas, vapor y ceniza entre los tanques de la refineria." },
+            new Tarjeta { Nombre = "NIVEL 5", Pedido = "Nivel 5", Titulo = "LA ANTENA", Escena = "SC_Nivel5", IdDeProgreso = ProgresoDeNiveles.IdNivel5, Color = new Color(0.2f, 0.3f, 0.45f),
+                Descripcion = "Toma la antena del enemigo." },
+            new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA LA BANDERA", Escena = "SC_Dominio", IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
+                Descripcion = "Toma banderas, compra unidades y lideralas." },
+            new Tarjeta { Nombre = "RESERVADO", Pedido = "Reservado", Titulo = "PROXIMAMENTE", Color = new Color(0.2f, 0.22f, 0.26f), Descripcion = "" },
         };
-        static readonly bool[] NivelDisponible = { true, true, true, false };
+
+        public const string ArgumentoNivelesDev = "-nivelesdev";
+        public const int TarjetasPorPagina = 4;
+        static bool NivelesDev => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ArgumentoNivelesDev) >= 0;
+        static bool Jugable(Tarjeta t) => t.Disponible || (t.Escena != null && NivelesDev);
+        static Tarjeta TarjetaNumero(int n) => n >= 1 && n <= Tarjetas.Length ? Tarjetas[n - 1] : null;
+
+        public static int CantidadDeTarjetas => Tarjetas.Length;
+        // "NOMBRE · TITULO" de la tarjeta n (1..8) y si se puede jugar. Bloqueada: el titulo es PROXIMAMENTE. Para los checks (sin Find).
+        public static string TextoDeTarjeta(int n)
+        {
+            var t = TarjetaNumero(n);
+            return t == null ? "" : t.Nombre + " · " + (Jugable(t) ? t.Titulo : "PROXIMAMENTE");
+        }
+        public static bool TarjetaJugable(int n) => TarjetaNumero(n) != null && Jugable(TarjetaNumero(n));
+
+        readonly GameObject[] celdaDeNivel = new GameObject[Tarjetas.Length];
+        GameObject botonPaginaAnterior, botonPaginaSiguiente;
+        public int PaginaDeNiveles { get; private set; }
+
+        public void MostrarPaginaDeNiveles(int pagina)
+        {
+            int paginas = (Tarjetas.Length + TarjetasPorPagina - 1) / TarjetasPorPagina;
+            PaginaDeNiveles = Mathf.Clamp(pagina, 0, paginas - 1);
+            for (int i = 0; i < celdaDeNivel.Length; i++)
+                if (celdaDeNivel[i] != null) celdaDeNivel[i].SetActive(i / TarjetasPorPagina == PaginaDeNiveles);
+            if (botonPaginaAnterior != null) botonPaginaAnterior.SetActive(PaginaDeNiveles > 0);
+            if (botonPaginaSiguiente != null) botonPaginaSiguiente.SetActive(PaginaDeNiveles < paginas - 1);
+        }
+
+        GameObject BotonDePagina(Font font, string nombre, string texto, float anclaX, int salto)
+        {
+            var go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(panelNiveles.transform, false);
+            go.GetComponent<Image>().color = new Color(0.2f, 0.45f, 0.62f);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(anclaX, 0.07f);
+            rt.sizeDelta = new Vector2(320f * E, 56f * E);
+            Texto(go.transform, font, texto, F(26), new Vector2(0.5f, 0.5f), new Vector2(300f * E, 50f * E), Color.white);
+            var b = go.GetComponent<Button>();
+            b.onClick.AddListener(() => MostrarPaginaDeNiveles(PaginaDeNiveles + salto));
+            SP.UI.ButtonSfx.Attach(b);
+            return go;
+        }
 
         public void MostrarNiveles()
         {
             var raiz = transform.parent;
             if (raiz == null) { MostrarDificultad(); return; }
-            if (panelNiveles != null) { panelNiveles.SetActive(true); RefrescarProgresoDeNiveles(); return; }
+            if (panelNiveles != null) { panelNiveles.SetActive(true); MostrarPaginaDeNiveles(0); RefrescarProgresoDeNiveles(); return; }
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             panelNiveles = new GameObject("PanelNiveles", typeof(RectTransform), typeof(Image));
@@ -239,18 +293,20 @@ namespace SP.Presentation
             grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.MiddleCenter;
 
-            var colores = new[] { new Color(0.2f, 0.45f, 0.62f), new Color(0.25f, 0.45f, 0.28f), new Color(0.62f, 0.33f, 0.16f), new Color(0.2f, 0.22f, 0.26f) };
-            for (int i = 0; i < 4; i++)
+            var bloqueada = new Color(0.2f, 0.22f, 0.26f);
+            for (int i = 0; i < Tarjetas.Length; i++)
             {
                 int n = i + 1;
+                var ficha = Tarjetas[i];
                 var celda = new GameObject("Nivel" + n, typeof(RectTransform), typeof(Image), typeof(Button));
                 celda.transform.SetParent(gridGO.transform, false);
-                celda.GetComponent<Image>().color = colores[i];
-                bool ok = NivelDisponible[i];
+                celdaDeNivel[i] = celda;
+                bool ok = Jugable(ficha);
+                celda.GetComponent<Image>().color = ok ? ficha.Color : bloqueada;
                 var tc = new Color(1f, 1f, 1f, ok ? 1f : 0.42f);
-                Texto(celda.transform, font, NombresDeNivel[i], F(44), new Vector2(0.5f, 0.82f), new Vector2(440f * E, 60f * E), tc);
-                Texto(celda.transform, font, TitulosDeNivel[i], F(26), new Vector2(0.5f, 0.62f), new Vector2(440f * E, 40f * E), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
-                if (ok) Texto(celda.transform, font, DescripcionesDeNivel[i], F(18), new Vector2(0.5f, 0.33f), /* R19: 0,27 -> 0,33 (abajo va COMPLETADO/SIGUIENTE) */ new Vector2(440f * E, 120f * E), new Color(1f, 1f, 1f, 0.88f));
+                Texto(celda.transform, font, ficha.Nombre, F(44), new Vector2(0.5f, 0.82f), new Vector2(440f * E, 60f * E), tc);
+                Texto(celda.transform, font, ok ? ficha.Titulo : "PROXIMAMENTE", F(26), new Vector2(0.5f, 0.62f), new Vector2(440f * E, 40f * E), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
+                if (ok) Texto(celda.transform, font, ficha.Descripcion, F(18), new Vector2(0.5f, 0.33f), /* R19: 0,27 -> 0,33 (abajo va COMPLETADO/SIGUIENTE) */ new Vector2(440f * E, 120f * E), new Color(1f, 1f, 1f, 0.88f));
                 else Texto(celda.transform, font, "BLOQUEADO", F(22), new Vector2(0.5f, 0.3f), new Vector2(440f * E, 40f * E), new Color(1f, 1f, 1f, 0.3f));
                 // R19 (punto 1, A7): estado de progreso (COMPLETADO · mm:ss / SIGUIENTE). Se guardan las referencias: al reabrir el panel
                 // cacheado se repinta sin buscar por nombre (RefrescarProgresoDeNiveles).
@@ -279,6 +335,9 @@ namespace SP.Presentation
             var vb = volver.GetComponent<Button>();
             vb.onClick.AddListener(() => panelNiveles.SetActive(false));
             SP.UI.ButtonSfx.Attach(vb);
+            botonPaginaAnterior = BotonDePagina(font, "PaginaAnterior", "< ANTERIORES", 0.24f, -1);
+            botonPaginaSiguiente = BotonDePagina(font, "PaginaSiguiente", "MAS NIVELES >", 0.76f, 1);
+            MostrarPaginaDeNiveles(0);
             RefrescarProgresoDeNiveles();
         }
 
@@ -286,24 +345,24 @@ namespace SP.Presentation
         public static readonly Color ColorCompletado = new Color(0.45f, 0.95f, 0.55f);
         public static readonly Color ColorSiguiente = new Color(1f, 0.80f, 0.20f);
         public const string TextoCompletado = "COMPLETADO", TextoSiguiente = "SIGUIENTE";
-        readonly Text[] estadoDeNivel = new Text[4];
-        readonly Image[] marcaDeNivel = new Image[4];
-        readonly Outline[] bordeDeNivel = new Outline[4];
+        readonly Text[] estadoDeNivel = new Text[Tarjetas.Length];
+        readonly Image[] marcaDeNivel = new Image[Tarjetas.Length];
+        readonly Outline[] bordeDeNivel = new Outline[Tarjetas.Length];
 
-        // Texto de estado de la tarjeta n (1..4): "COMPLETADO · mm:ss", "SIGUIENTE" o "". Para los checks (sin Find).
-        public string TextoDeEstadoDelNivel(int n) => n >= 1 && n <= 4 && estadoDeNivel[n - 1] != null ? estadoDeNivel[n - 1].text : "";
-        public bool NivelResaltado(int n) => n >= 1 && n <= 4 && bordeDeNivel[n - 1] != null && bordeDeNivel[n - 1].enabled;
+        // Texto de estado de la tarjeta n (1..8): "COMPLETADO · mm:ss", "SIGUIENTE" o "". Para los checks (sin Find).
+        public string TextoDeEstadoDelNivel(int n) => TarjetaNumero(n) != null && estadoDeNivel[n - 1] != null ? estadoDeNivel[n - 1].text : "";
+        public bool NivelResaltado(int n) => TarjetaNumero(n) != null && bordeDeNivel[n - 1] != null && bordeDeNivel[n - 1].enabled;
 
         public void RefrescarProgresoDeNiveles()
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Tarjetas.Length; i++)
             {
-                int id = IdDeProgreso[i];
+                int id = Tarjetas[i].IdDeProgreso;
                 var t = estadoDeNivel[i];
                 if (t == null) continue;
-                bool completo = NivelDisponible[i] && id >= 0 && ProgresoDeNiveles.EstaCompleto(id);
+                bool completo = Jugable(Tarjetas[i]) && id >= 0 && ProgresoDeNiveles.EstaCompleto(id);
                 // SIGUIENTE = el Nivel 2 (Operacion) cuando el tutorial esta completo y la operacion todavia no.
-                bool siguiente = id == ProgresoDeNiveles.IdOperacion && NivelDisponible[i]
+                bool siguiente = id == ProgresoDeNiveles.IdOperacion && Jugable(Tarjetas[i])
                     && ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial) && !ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
                 if (completo)
                 {
@@ -327,17 +386,19 @@ namespace SP.Presentation
         public void ElegirNivel(int n)
         {
             if (actionTaken) return;
-            // n = tarjeta (1..4): 1 = tutorial, 2 = Nivel 1 (Strategic Point, mision clasica), 3 = Nivel 2 (Operacion Cuartel), 4 = Nivel 3 (bloqueado).
-            UltimoNivelPedido = n == 1 ? "Tutorial" : "Nivel " + (n - 1);
-            if (n < 1 || n > NivelDisponible.Length || !NivelDisponible[n - 1]) { MostrarEnDesarrollo(n); return; }
+            // n = tarjeta (1..8): 1 = tutorial, 2 = Nivel 1 (mision clasica), 3 = Nivel 2 (Operacion Cuartel), 4..6 = Niveles 3..5, 7 = Dominio, 8 = reservada.
+            var ficha = TarjetaNumero(n);
+            UltimoNivelPedido = ficha != null ? ficha.Pedido : "Nivel " + (n - 1);
+            if (ficha == null || !Jugable(ficha)) { MostrarEnDesarrollo(n); return; }
             if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
             if (n == 2) { GameLog.Line("Se selecciono el nivel 1: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-15 (#51): SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
+            if (ficha.Escena != null) { GameLog.Line("Se selecciono " + ficha.Pedido + ": " + ficha.Titulo); SceneLoader.Cargar(ficha.Escena); return; }
             GameLog.Line("Se selecciono el nivel 2: Operacion Cuartel");
             SceneLoader.Cargar("SC_Operacion");
         }
 
-        // Ventana de confirmacion: "NIVEL 2 · EN DESARROLLO" (n = tarjeta 1..4).
+        // Ventana de confirmacion: "NIVEL 3 · EN DESARROLLO" (n = tarjeta 1..8).
         public void MostrarEnDesarrollo(int n)
         {
             var raiz = transform.parent;
@@ -376,7 +437,7 @@ namespace SP.Presentation
                 SP.UI.ButtonSfx.Attach(ob);
             }
             var titulo = popupEnDesarrollo.transform.Find("Caja/TextoTitulo")?.GetComponent<Text>();
-            if (titulo != null) titulo.text = (n >= 1 && n <= NombresDeNivel.Length ? NombresDeNivel[n - 1] : "NIVEL " + (n - 1)) + " · EN DESARROLLO";
+            if (titulo != null) titulo.text = (TarjetaNumero(n) != null ? TarjetaNumero(n).Nombre : "NIVEL " + (n - 1)) + " · EN DESARROLLO";
             popupEnDesarrollo.transform.SetAsLastSibling();
             popupEnDesarrollo.SetActive(true);
         }

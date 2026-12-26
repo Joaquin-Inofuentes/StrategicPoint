@@ -44,5 +44,11 @@ namespace DaVinci.VFXFinal.Settings
 
         /// <summary>Efectos de cursada apagados: bit i = CU-(i+1).</summary>
         public int cursadaOffMask;
+
+        /// <summary>Bloque "CAMPO DE BATALLA": bit i = grupo i de los efectos de campo apagado.</summary>
+        public int campoOffMask;
+
+        /// <summary>Intensidad de los efectos de campo (0 a 1). Ausente en el archivo = 1.</summary>
+        public float campoIntensity = 1f;
     }
 }

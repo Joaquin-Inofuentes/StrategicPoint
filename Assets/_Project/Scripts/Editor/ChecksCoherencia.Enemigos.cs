@@ -5,10 +5,11 @@ using SP.Enemigos;
 
 namespace SP.EditorTools
 {
-    // Comprobaciones del paquete P1.3. INT: al integrar el corredor de P1.1, marcar cada metodo con su [Coherencia("COH-...")].
-    public partial class ChecksCoherencia
+    // Comprobaciones del paquete P1.3.
+    public static partial class ChecksCoherencia
     {
         // COH-ENE-00: Aplicar sobre un enemigo comun lo deja intacto y vivo. Lanza si falla.
+        [Coherencia("COH-ENE-00")]
         public static void EnemigosAplicarNoTocaNada()
         {
             var go = new GameObject("Enemigo_Coherencia");

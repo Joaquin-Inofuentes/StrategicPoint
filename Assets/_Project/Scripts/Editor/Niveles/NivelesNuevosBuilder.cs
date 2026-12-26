@@ -20,7 +20,26 @@ namespace SP.EditorTools
         [MenuItem("Strategic Point/Nivel/Generar niveles nuevos (3, 4, 5 y Dominio)")]
         public static void GenerarTodos() { foreach (var e in Escenas) Debug.Log(Generar(e)); }
 
+        // Las escenas entran al build recien cuando existen (una ruta sin archivo romperia el build y el verificador).
+        static void RegistrarEnBuild(string escena)
+        {
+            string ruta = KitDePlano.Dir + escena + ".unity";
+            if (!System.IO.File.Exists(ruta)) return;
+            var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (lista.Exists(x => x.path == ruta)) return;
+            lista.Add(new EditorBuildSettingsScene(ruta, true));
+            EditorBuildSettings.scenes = lista.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
         public static string Generar(string escena)
+        {
+            var resumen = Armar(escena);
+            RegistrarEnBuild(escena);
+            return resumen;
+        }
+
+        static string Armar(string escena)
         {
             switch (escena)
             {

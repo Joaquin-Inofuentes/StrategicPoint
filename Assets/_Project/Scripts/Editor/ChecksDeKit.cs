@@ -5,13 +5,14 @@ using UnityEngine;
 
 namespace SP.EditorTools
 {
-    // COH-KIT-01..03 (P1.2). Cada metodo devuelve null si pasa o el motivo de la falla. P1.1 los engancha en
-    // ChecksCoherencia con su atributo; no necesitan modo Play.
+    // COH-KIT-01..03 (P1.2). Cada metodo devuelve null si pasa o el motivo de la falla. El corredor de
+    // ChecksCoherencia los encuentra por su atributo; no necesitan modo Play.
     public static class ChecksDeKit
     {
         const int Ciclos = 10000;
 
         // COH-KIT-01: 36 codigos unicos, con grupo, y cada fabrica crea el efecto de ese codigo.
+        [Coherencia("COH-KIT-01")]
         public static string Kit01_Catalogo()
         {
             if (CatalogoDeCampo.Todas.Count != 36) return $"hay {CatalogoDeCampo.Todas.Count} fichas y deben ser 36";
@@ -30,6 +31,7 @@ namespace SP.EditorTools
         }
 
         // COH-KIT-02: ni menu, ni carga, ni -vfxoff; y en una escena de juego un efecto apagado no crea nada.
+        [Coherencia("COH-KIT-02")]
         public static string Kit02_Director()
         {
             var limpio = new[] { "juego" };
@@ -68,6 +70,7 @@ namespace SP.EditorTools
         }
 
         // COH-KIT-03: 10 000 ciclos en cada pool sin superar topes ni crecer la memoria administrada.
+        [Coherencia("COH-KIT-03")]
         public static string Kit03_Pools()
         {
             var raiz = new GameObject("SP_PruebaDePools");

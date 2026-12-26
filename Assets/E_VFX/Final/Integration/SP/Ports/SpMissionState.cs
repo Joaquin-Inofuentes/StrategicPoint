@@ -1,4 +1,5 @@
 // VFXFinal · WP-13 · contrato v2-SP
+using DaVinci.VFXFinal.Bridge;
 using DaVinci.VFXFinal.Core;
 using global::SP.Mision;
 using global::SP.Operacion;
@@ -32,16 +33,36 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
                 case MissionTrack.Tutorial:
                     TutorialManager tutorial = TutorialManager.Instance;
                     return tutorial != null ? tutorial.Indice : -1;
+                case MissionTrack.Campaign:
+                    global::SP.Niveles.IGuiaDeNivel guide = global::SP.Niveles.GuiaDeNivel.Actual;
+                    if (guide == null)
+                    {
+                        return -1;
+                    }
+
+                    return !guide.Terminado ? guide.FaseCruda : guide.Victoria ? PhaseMap.CampaignVictory : PhaseMap.CampaignDefeat;
                 default:
                     OperacionDirector operation = OperacionDirector.Instancia;
                     return operation != null ? (int)operation.Fase : -1;
             }
         }
 
-        /// <summary>Lugar del objetivo (sólo Operación, objetivos 0..5).</summary>
+        /// <summary>Lugar del objetivo (Operación, objetivos 0..5; campaña, el objetivo en curso de la guía).</summary>
         public static bool TryObjectivePosition(MissionTrack track, int objectiveIndex, out Vector3 position)
         {
             position = Vector3.zero;
+            if (track == MissionTrack.Campaign)
+            {
+                global::SP.Niveles.IGuiaDeNivel guide = global::SP.Niveles.GuiaDeNivel.Actual;
+                if (guide == null || guide.Terminado || objectiveIndex < 0)
+                {
+                    return false;
+                }
+
+                position = guide.PuntoObjetivo();
+                return true;
+            }
+
             OperacionDirector operation = OperacionDirector.Instancia;
             if (track != MissionTrack.Operation || operation == null || objectiveIndex < 0 || operation.anclasDeZona == null)
             {

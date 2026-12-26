@@ -26,10 +26,4 @@ namespace SP.Niveles
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reiniciar() => Actual = null;
     }
-
-    // Ids de ProgresoDeNiveles de los niveles nuevos. PROVISORIO: cuando ProgresoDeNiveles declare IdNivel3..IdDominio, usar esos.
-    public static class IdsDeNivelNuevo
-    {
-        public const int Nivel3 = 2, Nivel4 = 3, Nivel5 = 4, Dominio = 5;
-    }
 }

@@ -14,6 +14,10 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
         [TestCase("SC_Operacion_Ciudad", LevelTheme.City)]
         [TestCase("SC_Gameplay", LevelTheme.City)]
         [TestCase("SC_Tutorial", LevelTheme.Forest)]
+        [TestCase("SC_Nivel3", LevelTheme.Forest)]
+        [TestCase("SC_Nivel4", LevelTheme.City)]
+        [TestCase("SC_Nivel5", LevelTheme.Forest)]
+        [TestCase("SC_Dominio", LevelTheme.Road)]
         public void SectorScenes_MapToTheirSegment(string scene, LevelTheme expected)
         {
             Assert.That(SegmentMapper.TryFromScene(scene, out LevelTheme theme), Is.True);
@@ -40,6 +44,16 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
             Assert.That(tutorial, Is.EqualTo(MissionTrack.Tutorial));
             Assert.That(SegmentMapper.TryTrackForScene("SC_Operacion_Ruta", out _), Is.False);
             Assert.That(SegmentMapper.TryTrackForScene(null, out _), Is.False);
+        }
+
+        [TestCase("SC_Nivel3")]
+        [TestCase("SC_Nivel4")]
+        [TestCase("SC_Nivel5")]
+        [TestCase("SC_Dominio")]
+        public void CampaignScenes_MapToTheCampaignTrack(string scene)
+        {
+            Assert.That(SegmentMapper.TryTrackForScene(scene, out MissionTrack track), Is.True);
+            Assert.That(track, Is.EqualTo(MissionTrack.Campaign));
         }
 
         [Test]

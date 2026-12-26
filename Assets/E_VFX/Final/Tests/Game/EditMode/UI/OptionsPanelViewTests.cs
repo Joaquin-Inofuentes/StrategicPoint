@@ -515,8 +515,8 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
         {
             var dresser = new CountingDresser();
             Make(dresser);
-            Assert.That(dresser.Sliders, Is.EqualTo(39 + 9), "39 efectos y 9 deslizadores sueltos");
-            Assert.That(dresser.Toggles, Is.EqualTo(39 + 10 + 10), "39 efectos, 10 interruptores sueltos y 10 de cursada");
+            Assert.That(dresser.Sliders, Is.EqualTo(39 + 10), "39 efectos y 10 deslizadores sueltos");
+            Assert.That(dresser.Toggles, Is.EqualTo(39 + 10 + 10 + 6), "39 efectos, 10 interruptores sueltos, 10 de cursada y 6 de campo");
             Assert.That(dresser.Buttons, Is.GreaterThan(39 * 2 + 6), "probar y reiniciar de cada efecto, pestañas, listas y acciones");
         }
 

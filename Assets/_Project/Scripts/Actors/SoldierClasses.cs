@@ -36,6 +36,15 @@ namespace SP.Actors
         static readonly Def Escudero = new Def { Nombre = "ESCUDERO", Malla = "Asalto", Loadout = new[] { WeaponKind.Pistol }, Color = new Color(0.85f, 0.9f, 1f), Enemigo = true };
         // Enemigo PERRO (2026-11-13): el cuerpo humano se oculta; PerroEnemigo arma el modelo del perro.
         static readonly Def Perro = new Def { Nombre = "PERRO", Malla = "Fusilero", Loadout = new WeaponKind[0], Color = new Color(1f, 0.6f, 0.1f), Enemigo = true };
+        // Enemigos de la Fase Coherencia (7.E): sin armas de infanteria; cada Enemigo*.cs oculta el cuerpo, arma su modelo y ataca.
+        static readonly Def Dron = DeCampo("DRON", new Color(1f, 0.25f, 0.2f));
+        static readonly Def Fogonero = DeCampo("FOGONERO", new Color(1f, 0.45f, 0.1f));
+        static readonly Def Mortero = DeCampo("MORTERO", new Color(0.85f, 0.2f, 0.15f));
+        static readonly Def Mula = DeCampo("MULA", new Color(0.75f, 0.3f, 0.2f));
+        static readonly Def Zapador = DeCampo("ZAPADOR", new Color(0.95f, 0.55f, 0.2f));
+        static readonly Def Oficial = DeCampo("OFICIAL", new Color(0.9f, 0.15f, 0.35f));
+        static Def DeCampo(string nombre, Color color) => new Def { Nombre = nombre, Malla = "Fusilero", Loadout = new WeaponKind[0], Color = color, Enemigo = true };
+
         static readonly Def Civil = new Def { Nombre = "CIVIL", Malla = "Civil", Loadout = new WeaponKind[0], Color = new Color(1f, 0.9f, 0.4f) };
 
         static readonly Def[] Enemigos =
@@ -55,6 +64,12 @@ namespace SP.Actors
                 if (s.name.StartsWith("Pesado", System.StringComparison.Ordinal)) return Pesado;
                 if (s.name.StartsWith("Escudero", System.StringComparison.Ordinal)) return Escudero;
                 if (s.name.StartsWith("Perro", System.StringComparison.Ordinal)) return Perro;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoDron.Prefijo, System.StringComparison.Ordinal)) return Dron;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoFogonero.Prefijo, System.StringComparison.Ordinal)) return Fogonero;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoMortero.Prefijo, System.StringComparison.Ordinal)) return Mortero;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoMula.Prefijo, System.StringComparison.Ordinal)) return Mula;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoZapador.Prefijo, System.StringComparison.Ordinal)) return Zapador;
+                if (s.name.StartsWith(SP.Enemigos.EnemigoOficial.Prefijo, System.StringComparison.Ordinal)) return Oficial;
                 int h = 0;
                 foreach (char c in s.name) h = h * 31 + c;
                 return Enemigos[(h == int.MinValue ? 0 : Mathf.Abs(h)) % Enemigos.Length];   // Abs(int.MinValue) sigue siendo negativo -> indice fuera de rango

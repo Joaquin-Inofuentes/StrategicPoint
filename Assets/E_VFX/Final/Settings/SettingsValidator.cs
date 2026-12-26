@@ -76,6 +76,14 @@ namespace DaVinci.VFXFinal.Settings
                 fixes++;
             }
 
+            int validCampo = (1 << CampoSwitches.Count) - 1;
+            if ((data.campoOffMask & ~validCampo) != 0)
+            {
+                data.campoOffMask &= validCampo;
+                fixes++;
+            }
+
+            fixes += Clamp(ref data.campoIntensity, 0f, 1f, 1f);
             fixes += SanitizeEffects(data);
             fixes += SanitizeOutline(data.outline);
 

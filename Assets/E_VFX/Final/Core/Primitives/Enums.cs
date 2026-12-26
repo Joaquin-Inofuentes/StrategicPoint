@@ -295,6 +295,8 @@ namespace DaVinci.VFXFinal.Core
         Village = 1,
         /// <summary>SC_Tutorial.</summary>
         Tutorial = 2,
+        /// <summary>SC_Nivel3, SC_Nivel4, SC_Nivel5 y SC_Dominio: <c>SP.Niveles.GuiaDeNivel</c>.</summary>
+        Campaign = 3,
     }
 
     /// <summary>Cómo quedó la partida con la fase nueva. (v2-SP; origen: S01)</summary>

@@ -189,7 +189,39 @@ namespace DaVinci.VFXFinal.Settings
             }
         }
 
-        /// <summary>Los 39 efectos vuelven a encendido al 100 %, y los 10 de cursada a encendidos.</summary>
+        /// <summary>Grupos de efectos de campo apagados (bit por grupo).</summary>
+        public int CampoOffMask => _data.campoOffMask;
+
+        /// <summary>Intensidad de los efectos de campo (0 a 1).</summary>
+        public float CampoIntensity => _data.campoIntensity;
+
+        public void SetCampoIntensity(float value)
+        {
+            Set(ref _data.campoIntensity, value, 0f, 1f);
+        }
+
+        /// <summary>Un grupo desconocido cuenta como encendido.</summary>
+        public bool CampoGroupEnabled(int group)
+        {
+            return group < 0 || group >= CampoSwitches.Count || (_data.campoOffMask & (1 << group)) == 0;
+        }
+
+        public void SetCampoGroupEnabled(int group, bool enabled)
+        {
+            if (group < 0 || group >= CampoSwitches.Count)
+            {
+                return;
+            }
+
+            int mask = enabled ? _data.campoOffMask & ~(1 << group) : _data.campoOffMask | (1 << group);
+            if (mask != _data.campoOffMask)
+            {
+                _data.campoOffMask = mask;
+                Touched();
+            }
+        }
+
+        /// <summary>Los 39 efectos vuelven a encendido al 100 %, y los 10 de cursada y los de campo a encendidos.</summary>
         public void ResetAllEffects()
         {
             for (int c = 0; c < CursadaSwitches.Count; c++)
@@ -197,6 +229,12 @@ namespace DaVinci.VFXFinal.Settings
                 SetCursadaEnabled(CursadaSwitches.Code(c), true);
             }
 
+            for (int g = 0; g < CampoSwitches.Count; g++)
+            {
+                SetCampoGroupEnabled(g, true);
+            }
+
+            SetCampoIntensity(1f);
             for (int i = 0; i < _data.effects.Count; i++)
             {
                 ResetEffect(_data.effects[i].code);
@@ -545,6 +583,8 @@ namespace DaVinci.VFXFinal.Settings
             _data.performance = fresh.performance;
             _data.accessibility = fresh.accessibility;
             _data.cursadaOffMask = 0;
+            _data.campoOffMask = 0;
+            _data.campoIntensity = 1f;
             QualityPresets.Apply(EffectiveQuality, _data);
             Touched();
             PublishAll();

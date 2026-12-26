@@ -51,6 +51,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             }
 
             global::DaVinci.VFXFinal.Integration.SP.Cursada.CursadaGameInstallers.AddTo(into, created, new UnityLog("VFXFinal Cursada"));
+            global::DaVinci.VFXFinal.Integration.SP.Campo.CampoInstallers.AddTo(into, created);       // Fase Coherencia: panel -> SP.Efectos
+            global::DaVinci.VFXFinal.Integration.SP.Variantes.VariantesInstallers.AddTo(into, created); // Fase Coherencia: variantes (P2.13)
         }
 
         private static T Create<T>(string objectName, List<InstallerAsset> into, List<Object> created) where T : InstallerAsset

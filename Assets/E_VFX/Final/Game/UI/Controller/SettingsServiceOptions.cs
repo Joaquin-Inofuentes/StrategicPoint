@@ -37,6 +37,11 @@ namespace DaVinci.VFXFinal.Game.UI
                 return _service.CursadaEnabled(cursada);
             }
 
+            if (OptionRowIds.TryCampo(id, out int group))
+            {
+                return _service.CampoGroupEnabled(group);
+            }
+
             if (OptionRowIds.TryOutlineVisible(id, out OutlineCategory category))
             {
                 return _service.OutlineVisible(category);
@@ -68,6 +73,12 @@ namespace DaVinci.VFXFinal.Game.UI
             if (OptionRowIds.TryCursada(id, out string cursada))
             {
                 _service.SetCursadaEnabled(cursada, value);
+                return;
+            }
+
+            if (OptionRowIds.TryCampo(id, out int group))
+            {
+                _service.SetCampoGroupEnabled(group, value);
                 return;
             }
 
@@ -104,6 +115,7 @@ namespace DaVinci.VFXFinal.Game.UI
                 case OptionRowIds.Precipitation: return _service.PrecipitationDensity;
                 case OptionRowIds.OutlineBudget: return _service.OutlineBudget;
                 case OptionRowIds.ShakeScale: return _service.ShakeScale;
+                case OptionRowIds.CampoIntensity: return _service.CampoIntensity;
                 default: return 0f;
             }
         }
@@ -127,6 +139,7 @@ namespace DaVinci.VFXFinal.Game.UI
                 case OptionRowIds.Precipitation: _service.SetPrecipitationDensity(value); break;
                 case OptionRowIds.OutlineBudget: _service.SetOutlineBudget(Mathf.RoundToInt(value)); break;
                 case OptionRowIds.ShakeScale: _service.SetShakeScale(value); break;
+                case OptionRowIds.CampoIntensity: _service.SetCampoIntensity(value); break;
             }
         }
 

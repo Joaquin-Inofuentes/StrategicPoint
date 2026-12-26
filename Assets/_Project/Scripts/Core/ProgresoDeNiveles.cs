@@ -11,6 +11,13 @@ namespace SP.Core
     public static class ProgresoDeNiveles
     {
         public const int IdTutorial = 0, IdOperacion = 1;
+        // Fase Coherencia: niveles nuevos y Dominio.
+        public const int IdNivel3 = 2, IdNivel4 = 3, IdNivel5 = 4, IdDominio = 5;
+
+        static string NombreDe(int nivel) => nivel == IdTutorial ? "Tutorial"
+            : nivel == IdDominio ? "Dominio"
+            : nivel >= IdNivel3 && nivel <= IdNivel5 ? "Nivel " + (nivel + 1)
+            : "Nivel " + nivel;
 
         public static string ClaveCompleto(int nivel) => "sp_nivel" + nivel + "_completo";
         public static string ClaveMejorTiempo(int nivel) => "sp_nivel" + nivel + "_mejor_s";
@@ -24,7 +31,7 @@ namespace SP.Core
                 if (previo <= 0f || segundos < previo) PlayerPrefs.SetFloat(ClaveMejorTiempo(nivel), segundos);
             }
             PlayerPrefs.Save();
-            GameLog.Line($"[Progreso] {(nivel == IdTutorial ? "Tutorial" : "Nivel " + nivel)} completado en {Formato(segundos)} (mejor {Formato(MejorTiempo(nivel))})");
+            GameLog.Line($"[Progreso] {NombreDe(nivel)} completado en {Formato(segundos)} (mejor {Formato(MejorTiempo(nivel))})");
         }
 
         public static bool EstaCompleto(int nivel) => PlayerPrefs.GetInt(ClaveCompleto(nivel), 0) == 1;

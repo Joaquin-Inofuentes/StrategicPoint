@@ -38,6 +38,23 @@ namespace DaVinci.VFXFinal.Game.UI
         private const string AchievementPrefix = "ach.";
 
         private const string CursadaPrefix = "cu.";
+        private const string CampoPrefix = "campo.g";
+
+        public const string CampoIntensity = "campo.intensity";
+
+        public static string Campo(int group)
+        {
+            return CampoPrefix + group;
+        }
+
+        /// <summary>"campo.g2" a 2.</summary>
+        public static bool TryCampo(string id, out int group)
+        {
+            group = -1;
+            return id != null && id.StartsWith(CampoPrefix, StringComparison.Ordinal)
+                   && int.TryParse(id.Substring(CampoPrefix.Length), out group)
+                   && group >= 0 && group < Settings.CampoSwitches.Count;
+        }
 
         public static string Cursada(string code)
         {

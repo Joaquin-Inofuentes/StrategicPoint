@@ -6,12 +6,12 @@ using SP.Dominio;
 namespace SP.EditorTools
 {
     // COH-DOM-01..06 (7.H): reglas puras de Dominio. Cada metodo lanza una excepcion si falla.
-    // El atributo [Coherencia("COH-DOM-nn")] lo define otro paquete: marcar los seis metodos publicos de abajo.
     public static partial class ChecksCoherencia
     {
         const TeamId DomJ = TeamId.Player, DomE = TeamId.Enemy;
 
         // COH-DOM-01
+        [Coherencia("COH-DOM-01")]
         public static void Dom01_BanderaSola()
         {
             var m = new Marcador();
@@ -27,6 +27,7 @@ namespace SP.EditorTools
         }
 
         // COH-DOM-02
+        [Coherencia("COH-DOM-02")]
         public static void Dom02_MultiplicadorYCentral()
         {
             int[] orden = { ReglasDeDominio.BanderaA, ReglasDeDominio.BanderaB, ReglasDeDominio.BanderaD, ReglasDeDominio.BanderaE };
@@ -48,6 +49,7 @@ namespace SP.EditorTools
         }
 
         // COH-DOM-03
+        [Coherencia("COH-DOM-03")]
         public static void Dom03_Captura()
         {
             var m = new Marcador();
@@ -99,6 +101,7 @@ namespace SP.EditorTools
         }
 
         // COH-DOM-04
+        [Coherencia("COH-DOM-04")]
         public static void Dom04_IngresosYPremios()
         {
             var m = new Marcador();
@@ -136,6 +139,7 @@ namespace SP.EditorTools
         }
 
         // COH-DOM-05
+        [Coherencia("COH-DOM-05")]
         public static void Dom05_ComprasRechazadas()
         {
             var m = new Marcador();
@@ -160,6 +164,7 @@ namespace SP.EditorTools
         }
 
         // COH-DOM-06
+        [Coherencia("COH-DOM-06")]
         public static void Dom06_FinDePartida()
         {
             var meta = new Marcador(100, 600f);

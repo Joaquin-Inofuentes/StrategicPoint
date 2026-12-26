@@ -97,7 +97,21 @@ namespace DaVinci.VFXFinal.Bridge
             return new PhaseMap(MissionTrack.Tutorial, LevelTheme.Forest, MissionIds.Tutorial, ObjectiveKind.Interact, true);
         }
 
-        /// <summary>El mapa de un guion.</summary>
+        /// <summary>Valor crudo de victoria en la campaña (las fases en curso son el índice de la fase, 0..n-1).</summary>
+        public const int CampaignVictory = 1000;
+
+        /// <summary>Valor crudo de derrota en la campaña.</summary>
+        public const int CampaignDefeat = 1001;
+
+        /// <summary>Niveles 3 a 5 y Dominio: cada fase es un objetivo del tramo de la escena.</summary>
+        public static PhaseMap Campaign(LevelTheme segment)
+        {
+            return new PhaseMap(MissionTrack.Campaign, segment, MissionIds.Campaign, ObjectiveKind.Reach, true)
+                .Add(new PhaseInfo(CampaignVictory, CampaignVictory, -1, ObjectiveKind.Reach, PhaseOutcome.Victory, segment, MissionIds.Campaign))
+                .Add(new PhaseInfo(CampaignDefeat, CampaignDefeat, -1, ObjectiveKind.Survive, PhaseOutcome.Defeat, segment, MissionIds.Campaign));
+        }
+
+        /// <summary>El mapa de un guion (la campaña sin escena conocida usa Bosque; ver <see cref="Campaign"/>).</summary>
         public static PhaseMap For(MissionTrack track)
         {
             switch (track)
@@ -106,6 +120,8 @@ namespace DaVinci.VFXFinal.Bridge
                     return Village();
                 case MissionTrack.Tutorial:
                     return Tutorial();
+                case MissionTrack.Campaign:
+                    return Campaign(LevelTheme.Forest);
                 default:
                     return Operation();
             }

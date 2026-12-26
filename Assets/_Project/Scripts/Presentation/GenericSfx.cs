@@ -22,7 +22,15 @@ namespace SP.Presentation
     // Ronda 7: Explosion (boom con cola), GrenadePin/Throw/Bounce, KnifeSwing/Hit, Jump/Land,
     // RadialOpen/Tick/Confirm/Cancel, HealStart/Done, Revive y BombPlant/Tick (ver SfxSintetico).
     // WP2 (#072): DestruccionVehiculo = chapa que se retuerce y cae al final de un vehiculo (SfxSintetico.DestruccionVehiculo).
-    public enum SfxKind { Shoot, Hit, Death, Order, Swap, EmptyClick, VehicleHit, CannonBody, CannonCrack, TurretReloaded, Wounded, Heartbeat, ImpactMetal, ImpactDirt, ImpactStone, BulletWhizz, FootstepGrass, FootstepConcrete, UiHover, UiClick, OrderBark, CameraSwoosh, CoverTake, CoverLost, HoloOn, SeatChange, BoardAll, ExitAll, FollowCall, Crouch, WeaponSwitch, Reload, Select, EnemySpotted, TankFire, TutKey, TutSub, TutStep, TutVictory, Explosion, GrenadePin, GrenadeThrow, GrenadeBounce, KnifeSwing, KnifeHit, Jump, Land, RadialOpen, RadialTick, RadialConfirm, RadialCancel, HealStart, HealDone, Revive, BombPlant, BombTick, AmmoPickup, Logro, ObjetivoCumplido, ImpactoPesado, BalaImpacto, Orugas, MotorCamioneta, AmbienteDesierto, RuedasCamioneta, DestruccionVehiculo, VidrioRoto, PasoPesado, Ladrido, LadridoCorto, GruniidoDePerro, PasoDePerro, ImpactoEscudo, KnifeBlood, RejaAbriendo }
+    public enum SfxKind { Shoot, Hit, Death, Order, Swap, EmptyClick, VehicleHit, CannonBody, CannonCrack, TurretReloaded, Wounded, Heartbeat, ImpactMetal, ImpactDirt, ImpactStone, BulletWhizz, FootstepGrass, FootstepConcrete, UiHover, UiClick, OrderBark, CameraSwoosh, CoverTake, CoverLost, HoloOn, SeatChange, BoardAll, ExitAll, FollowCall, Crouch, WeaponSwitch, Reload, Select, EnemySpotted, TankFire, TutKey, TutSub, TutStep, TutVictory, Explosion, GrenadePin, GrenadeThrow, GrenadeBounce, KnifeSwing, KnifeHit, Jump, Land, RadialOpen, RadialTick, RadialConfirm, RadialCancel, HealStart, HealDone, Revive, BombPlant, BombTick, AmmoPickup, Logro, ObjetivoCumplido, ImpactoPesado, BalaImpacto, Orugas, MotorCamioneta, AmbienteDesierto, RuedasCamioneta, DestruccionVehiculo, VidrioRoto, PasoPesado, Ladrido, LadridoCorto, GruniidoDePerro, PasoDePerro, ImpactoEscudo, KnifeBlood, RejaAbriendo,
+        // Fase Coherencia (7.I), siempre al final. Lote A.
+        OrugaBarro, OrugaAsfalto, Chapoteo, CasquilloSuelo, EscapeDiesel, CanonCola, CrujidoDeCarcasa, MunicionEstalla, RotorCercano, ChispasDeRoce,
+        // Lote B.
+        DronZumbido, DronPitido, LanzallamasChorro, MorteroSalida, MorteroSilbido, MulaMotor, MinaArmada, MinaPitido, RadioOficial, ReboteDeBala, Trueno, SirenaDeBase, BengalaSilbido,
+        // Lote C.
+        AmbienteBosqueLluvia, AmbienteIndustria, AmbienteValleViento, VaporFuga, VoladuraPuente, AlarmaIndustrial,
+        // Lote D.
+        BanderaCapturada, BanderaPerdida, CompraHecha, CompraRechazada, IngresoDeCreditos, RefuerzoLlegando, VictoriaDominio }
 
     // Sonidos genéricos: primero busca grabaciones reales importadas bajo
     // Resources/Audio/Sfx/<Kind>/ (pedido explicito: "quita todos los
@@ -311,6 +319,9 @@ namespace SP.Presentation
 
         static AudioClip Generate(SfxKind kind)
         {
+            // Fase Coherencia: los valores nuevos (desde OrugaBarro) tienen su generador aparte.
+            if (kind >= SfxKind.OrugaBarro) return SfxSinteticoDeCampo.Generar(kind);
+
             // Choque metalico: antes un impacto en el vehiculo sonaba
             // (SfxKind.Hit) identico a un balazo en un soldado -- un tono
             // puro no suena a metal, hace falta sumar un par de parciales

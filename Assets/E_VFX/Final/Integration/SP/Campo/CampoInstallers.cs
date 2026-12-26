@@ -42,6 +42,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Campo
             }
 
             QualityProfile quality = service.EffectiveQuality;
+            AplicarPanel(service.CampoOffMask, service.CampoIntensity);
             global::SP.Efectos.PresupuestoDeEfectos.Calidad =
                 quality == QualityProfile.Low ? global::SP.Efectos.CalidadDeCampo.Baja
                 : quality == QualityProfile.Medium ? global::SP.Efectos.CalidadDeCampo.Media
