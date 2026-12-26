@@ -11,12 +11,14 @@ namespace SP.Presentation
     public static class LuzLegible
     {
         // Luz pareja: azulada para que siga siendo de noche.
-        public static readonly Color Ambiente = new Color(0.50f, 0.55f, 0.68f);
+        public static readonly Color Ambiente = new Color(0.55f, 0.60f, 0.72f);
         public const float LunaMinima = 1.25f;
         public const float ElevacionDeLaLuna = 52f;     // mas alta que la del cielo: a 21 grados el suelo casi no recibia luz
         public const float FuerzaDeSombra = 0.55f;      // sombras azuladas, no negras
         public static readonly Color Niebla = new Color(0.20f, 0.25f, 0.38f);
         public const float InicioDeNiebla = 70f, FinDeNiebla = 280f;
+        public const string PrefijoDeSuelo = "M_Vestido_Suelo_";
+        public static readonly Color AclaradoDelSuelo = new Color(1.45f, 1.45f, 1.5f);   // los suelos generados son casi negros
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => SceneManager.sceneLoaded -= AlCargar;
@@ -38,6 +40,7 @@ namespace SP.Presentation
             var a = RenderSettings.ambientLight;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(Mathf.Max(a.r, Ambiente.r), Mathf.Max(a.g, Ambiente.g), Mathf.Max(a.b, Ambiente.b));
+            DynamicGI.UpdateEnvironment();
             if (RenderSettings.fog)
             {
                 var n = RenderSettings.fogColor;
@@ -48,7 +51,20 @@ namespace SP.Presentation
                     RenderSettings.fogEndDistance = Mathf.Max(RenderSettings.fogEndDistance, FinDeNiebla);
                 }
             }
+            // Sondas horneadas de noche (tutorial y nivel 1) dejaban soldados y cajas en negro: sin ellas, los objetos
+            // moviles toman la luz ambiente de arriba. No toca el asset, solo la referencia en memoria.
+            if (LightmapSettings.lightProbes != null) LightmapSettings.lightProbes = null;
             if (!escena.isLoaded) return;
+            foreach (var raiz in escena.GetRootGameObjects())
+                foreach (var r in raiz.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mat = r.sharedMaterial;
+                    if (mat == null || !mat.name.StartsWith(PrefijoDeSuelo)) continue;
+                    var bloque = new MaterialPropertyBlock();
+                    r.GetPropertyBlock(bloque);
+                    bloque.SetColor("_BaseColor", AclaradoDelSuelo);
+                    r.SetPropertyBlock(bloque);
+                }
             foreach (var raiz in escena.GetRootGameObjects())
                 foreach (var luz in raiz.GetComponentsInChildren<Light>(true))
                 {

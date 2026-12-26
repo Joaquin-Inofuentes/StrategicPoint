@@ -42,11 +42,6 @@ namespace SP.EditorTools
                 hacia.Normalize();
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
-                if (nombre == "SC_Nivel3")
-                {
-                    RenderSettings.ambientIntensity = 2f;
-                    Foto(salida + "/prueba_intensidad.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
-                }
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
         }

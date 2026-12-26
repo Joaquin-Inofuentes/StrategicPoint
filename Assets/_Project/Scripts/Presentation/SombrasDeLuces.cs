@@ -39,6 +39,7 @@ namespace SP.Presentation
         // ambiente, partiendo siempre de los valores que traia la escena. Iluminacion BAJA apaga todas las sombras; ALTA suaviza la del sol.
         readonly Dictionary<Light, (float intensidad, LightShadows sombra)> sol = new Dictionary<Light, (float, LightShadows)>();
         float ambienteBase = -1f; int versionAplicada = -1;
+        Color colorBase;
         public static int SolesGestionados => instancia != null ? instancia.sol.Count : 0;
 
         void AplicarGraficos()
@@ -53,14 +54,21 @@ namespace SP.Presentation
                 l.shadows = nivel == SP.UI.AjustesDeJuego.NivelDeIluminacion.Baja ? LightShadows.None
                           : nivel == SP.UI.AjustesDeJuego.NivelDeIluminacion.Alta && s != LightShadows.None ? LightShadows.Soft : s;
             }
-            if (ambienteBase < 0f) ambienteBase = RenderSettings.ambientIntensity;
+            if (ambienteBase < 0f) { ambienteBase = RenderSettings.ambientIntensity; colorBase = RenderSettings.ambientLight; }
             RenderSettings.ambientIntensity = ambienteBase * b;
+            // Con ambiente plano (todas las escenas de noche) la intensidad no hace nada: el BRILLO va sobre el color.
+            if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat) RenderSettings.ambientLight = colorBase * b;
         }
 
         // Cada escena trae su propio ambiente: se vuelve a tomar como base.
         void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar; }
         void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar; }
-        void AlCargar(UnityEngine.SceneManagement.Scene e, UnityEngine.SceneManagement.LoadSceneMode m) { ambienteBase = -1f; versionAplicada = -1; }
+        void AlCargar(UnityEngine.SceneManagement.Scene e, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            // Una escena aditiva no trae ambiente propio: volver a tomar la base acumularia el brillo.
+            if (m == UnityEngine.SceneManagement.LoadSceneMode.Single) ambienteBase = -1f;
+            versionAplicada = -1;
+        }
 
         void Update()
         {
