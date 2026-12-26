@@ -25,6 +25,7 @@ namespace SP.Dominio
         public int Soldados;    // incluye tripulantes y enemigos especiales
         public int Vehiculos;   // ligeros + blindados
         public int DelTipo;     // unidades del mismo TipoDeCompra (para los topes propios)
+        public int TopeExtraDeSoldados, TopeExtraDeVehiculos;   // ventaja del rival segun la dificultad
     }
 
     public sealed class ItemDeCompra
@@ -96,8 +97,8 @@ namespace SP.Dominio
             var it = Item(tipo);
             if (!DisponiblePara(tipo, bando)) return ResultadoDeCompra.NoDisponibleParaElBando;
             if (it.RequiereBanderaPropia && banderasPropias <= 0) return ResultadoDeCompra.SinBanderaPropia;
-            if (it.CupoDeVehiculos > 0 && tropa.Vehiculos + it.CupoDeVehiculos > TopeDeVehiculosCon(banderasPropias)) return ResultadoDeCompra.TopeDeVehiculos;
-            if (it.CupoDeSoldados > 0 && tropa.Soldados + it.CupoDeSoldados > TopeDeSoldadosCon(banderasPropias)) return ResultadoDeCompra.TopeDeSoldados;
+            if (it.CupoDeVehiculos > 0 && tropa.Vehiculos + it.CupoDeVehiculos > TopeDeVehiculosCon(banderasPropias) + tropa.TopeExtraDeVehiculos) return ResultadoDeCompra.TopeDeVehiculos;
+            if (it.CupoDeSoldados > 0 && tropa.Soldados + it.CupoDeSoldados > TopeDeSoldadosCon(banderasPropias) + tropa.TopeExtraDeSoldados) return ResultadoDeCompra.TopeDeSoldados;
             if (it.MaximoSimultaneo > 0 && tropa.DelTipo >= it.MaximoSimultaneo) return ResultadoDeCompra.TopeDelTipo;
             if (creditos < it.Costo) return ResultadoDeCompra.SinCreditos;
             return ResultadoDeCompra.Ok;
