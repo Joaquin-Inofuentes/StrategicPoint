@@ -89,6 +89,7 @@ namespace SP.Presentation
         {
             // Image.Type.Filled no recorta sin sprite: la barra se veia llena desde el 0 %.
             if (barra != null && barra.sprite == null) barra.sprite = Cuadrado();
+            if (barra != null && barra.canvas != null) SP.UI.UiKit.EscaladoSeguro(barra.canvas.rootCanvas.GetComponent<CanvasScaler>());
             StartCoroutine(CargarEscenaDestino());
         }
 

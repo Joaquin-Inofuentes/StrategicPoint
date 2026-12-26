@@ -75,8 +75,7 @@ namespace SP.Presentation
             var cs = go.GetComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = BaseReferenceResolution;
-            cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            cs.matchWidthOrHeight = 0.5f;
+            SP.UI.UiKit.EscaladoSeguro(cs);
             // En la misma escena que el controlador (no en la activa, por si hay escenas aditivas).
             if (gameObject.scene.IsValid() && gameObject.scene != go.scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
             transform.SetParent(go.transform, false);
@@ -87,6 +86,7 @@ namespace SP.Presentation
         void OnEnable()
         {
             SubirALaCapaDePausa();
+            SP.UI.UiKit.EscaladoSeguro(HudScaler);
             if (pausePanel == null)
             {
                 var t = transform.Find("PausePanel");

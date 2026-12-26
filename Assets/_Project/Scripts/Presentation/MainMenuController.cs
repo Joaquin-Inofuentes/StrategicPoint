@@ -20,6 +20,7 @@ namespace SP.Presentation
             InteractHintView.Mostrar(null);
             var canvasRoot = transform.parent;
             if (canvasRoot == null) return;
+            SP.UI.UiKit.EscaladoSeguro(canvasRoot.GetComponent<UnityEngine.UI.CanvasScaler>());
             var playBtn = canvasRoot.Find("PlayButton")?.GetComponent<Button>();
             var tutorialBtn = canvasRoot.Find("TutorialButton")?.GetComponent<Button>();
             var exitBtn = canvasRoot.Find("ExitButton")?.GetComponent<Button>();

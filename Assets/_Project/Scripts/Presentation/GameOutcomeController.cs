@@ -49,10 +49,7 @@ namespace SP.Presentation
             var cv = GetComponentInParent<Canvas>();
             var sc = cv != null ? cv.rootCanvas.GetComponent<CanvasScaler>() : null;
             if (sc == null || sc.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize) return;
-            var px = cv.rootCanvas.pixelRect;
-            float aspecto = px.width / Mathf.Max(1f, px.height);
-            sc.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            sc.matchWidthOrHeight = aspecto < sc.referenceResolution.x / sc.referenceResolution.y ? 0f : 1f;
+            SP.UI.UiKit.EscaladoSeguro(sc);
         }
         void OnDestroy() => QuitarRegistro();
 
