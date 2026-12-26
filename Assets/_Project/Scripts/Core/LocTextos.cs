@@ -363,7 +363,35 @@ namespace SP.Core
             { "¡Tutorial completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.", "Tutorial complete! You now know how to move, shoot, give orders and use the tank." },
             { "TUTORIAL COMPLETADO", "TUTORIAL COMPLETE" },
             { "NIVEL 2 COMPLETADO", "LEVEL 2 COMPLETE" },
-            { "JUGAR NIVEL 1", "PLAY LEVEL 1" }
+            { "JUGAR NIVEL 1", "PLAY LEVEL 1" },
+            // Fase Coherencia P3.11: briefing por nivel y nombres de zona
+            { "ENTRENAMIENTO", "TRAINING" },
+            { "APRENDE A MOVERTE, MANDAR Y USAR EL TANQUE.", "LEARN TO MOVE, COMMAND AND USE THE TANK." },
+            { "ESTA NOCHE SALE EL PRIMER OPERATIVO.", "THE FIRST OPERATION LAUNCHES TONIGHT." },
+            { "NIVEL 1 · RESCATE EN LA ALDEA", "LEVEL 1 · VILLAGE RESCUE" },
+            { "EL ENEMIGO RETIENE A UN CIVIL.", "THE ENEMY IS HOLDING A CIVILIAN." },
+            { "TOMA EL CENTRO, SACALO Y VUELVE AL HELICOPTERO.", "TAKE THE CENTER, GET HIM OUT AND RETURN TO THE HELICOPTER." },
+            { "NIVEL 2 · ASALTO AL CUARTEL", "LEVEL 2 · BARRACKS ASSAULT" },
+            { "EL CIVIL REVELO DONDE ESTA EL MANDO ENEMIGO.", "THE CIVILIAN REVEALED WHERE THE ENEMY COMMAND IS." },
+            { "ENTRA, ROBA LOS DATOS Y ESCAPA CON ELLOS.", "GET IN, STEAL THE DATA AND ESCAPE WITH IT." },
+            { "NIVEL 3 · PUENTE CORTADO", "LEVEL 3 · BROKEN BRIDGE" },
+            { "LOS DATOS MARCAN EL PUENTE COMO SU RUTA DE REFUERZO.", "THE DATA MARKS THE BRIDGE AS THEIR REINFORCEMENT ROUTE." },
+            { "TOMALO ANTES DE QUE LO VUELEN.", "TAKE IT BEFORE THEY BLOW IT UP." },
+            { "NIVEL 4 · REFINERIA EN LLAMAS", "LEVEL 4 · BURNING REFINERY" },
+            { "LA REFINERIA ABASTECE A SUS BLINDADOS.", "THE REFINERY SUPPLIES THEIR ARMOR." },
+            { "SABOTEALA.", "SABOTAGE IT." },
+            { "NIVEL 5 · LA ANTENA", "LEVEL 5 · THE ANTENNA" },
+            { "SIN ANTENA EL ENEMIGO QUEDA SORDO.", "WITHOUT THE ANTENNA THE ENEMY GOES DEAF." },
+            { "TOMALA Y RESISTE.", "TAKE IT AND HOLD." },
+            { "DOMINIO · BATALLA POR EL CRUCE", "DOMINION · BATTLE FOR THE CROSSING" },
+            { "TOMA Y SOSTEN LAS BANDERAS.", "CAPTURE AND HOLD THE FLAGS." },
+            { "MAS BANDERAS, MAS PUNTOS Y MAS REFUERZOS.", "MORE FLAGS, MORE POINTS AND MORE REINFORCEMENTS." },
+            { "ZONA · CUARTEL", "ZONE · BARRACKS" },
+            { "ZONA · MURALLA", "ZONE · WALL" },
+            { "ZONA · CENTRO DE DATOS", "ZONE · DATA CENTER" },
+            { "ZONA · PATIO DEL TANQUE", "ZONE · TANK YARD" },
+            { "ZONA · PLAZA", "ZONE · SQUARE" },
+            { "ZONA · HELIPUERTO", "ZONE · HELIPAD" }
         };
     }
 }
