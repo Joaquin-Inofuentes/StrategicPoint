@@ -202,6 +202,9 @@ namespace SP.Presentation
             public Color Color;
         }
 
+        public const string EscenaDeBruma = "SC_DominioBruma";
+        string escenaDeDominio = "SC_Dominio";
+
         // UNICA tabla del selector. Cada ola pone Disponible = true en las suyas.
         static readonly Tarjeta[] Tarjetas =
         {
@@ -219,7 +222,8 @@ namespace SP.Presentation
                 Descripcion = "Toma la antena del enemigo." },
             new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA LA BANDERA", Escena = "SC_Dominio", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
                 Descripcion = "Toma banderas, compra unidades y lideralas." },
-            new Tarjeta { Nombre = "RESERVADO", Pedido = "Reservado", Titulo = "PROXIMAMENTE", Color = new Color(0.2f, 0.22f, 0.26f), Descripcion = "" },
+            new Tarjeta { Nombre = "DOMINIO II", Pedido = "Ciudadela Bruma", Titulo = "CIUDADELA BRUMA", Escena = EscenaDeBruma, Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdBruma, Color = new Color(0.36f, 0.5f, 0.55f),
+                Descripcion = "Captura banderas entre colinas, un rio con puentes y un pueblo." },
         };
 
         public const string ArgumentoNivelesDev = "-nivelesdev";
@@ -396,7 +400,7 @@ namespace SP.Presentation
             var ficha = TarjetaNumero(n);
             UltimoNivelPedido = ficha != null ? ficha.Pedido : "Nivel " + (n - 1);
             if (ficha == null || !Jugable(ficha)) { MostrarEnDesarrollo(n); return; }
-            if (ficha.Escena == "SC_Dominio") { MostrarAjustesDeDominio(); return; }
+            if (ficha.Escena == "SC_Dominio" || ficha.Escena == EscenaDeBruma) { escenaDeDominio = ficha.Escena; MostrarAjustesDeDominio(); return; }
             if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
             if (n == 2) { GameLog.Line("Se selecciono el nivel 1: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-15 (#51): SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
@@ -512,7 +516,7 @@ namespace SP.Presentation
             if (actionTaken) return;
             actionTaken = true;
             GameLog.Line($"Se selecciono Dominio ({SP.Dominio.AjustesDePartida.Minutos} min, meta {SP.Dominio.AjustesDePartida.Meta}, {Dificultad.Datos(Dificultad.Actual).Nombre})");
-            SceneLoader.Cargar("SC_Dominio");
+            SceneLoader.Cargar(escenaDeDominio);
         }
 
         // Ronda 11 (punto 4): el lienzo del menu es de 960x540 (ver MenuSceneBuilder) y este panel estaba dibujado con medidas de

@@ -38,7 +38,8 @@ namespace SP.Core
         // juego sobre un piso unico, sin salto ni gravedad que resolver.
         // Quien se esta moviendo es un enemigo: las BarreraSoloEnemigos (entradas de reservas) no lo frenan. Se fija durante Resolver.
         static bool moverEsEnemigo;
-        static bool Bloquea(Collider c) => NavService.BlocksMovement(c) && !(moverEsEnemigo && BarreraSoloEnemigos.Contiene(c));
+        // El terreno nunca es una pared para el barrido: la altura la sigue el motor y el agua la limita SueloDeTerreno.
+        static bool Bloquea(Collider c) => !(c is TerrainCollider) && NavService.BlocksMovement(c) && !(moverEsEnemigo && BarreraSoloEnemigos.Contiene(c));
 
         public static Vector3 Resolver(Transform cuerpo, Collider propio, Vector3 delta, float radio, bool esEnemigo = false)
         {
@@ -87,6 +88,7 @@ namespace SP.Core
 
             var resultado = pos - inicio;
             resultado.y = vertical;
+            if (SueloDeTerreno.Activo != null) resultado = SueloDeTerreno.Activo.Limitar(inicio, resultado);
             return resultado;
         }
 

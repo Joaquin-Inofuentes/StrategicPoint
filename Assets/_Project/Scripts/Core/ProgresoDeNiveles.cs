@@ -13,9 +13,11 @@ namespace SP.Core
         public const int IdTutorial = 0, IdOperacion = 1;
         // Fase Coherencia: niveles nuevos y Dominio.
         public const int IdNivel3 = 2, IdNivel4 = 3, IdNivel5 = 4, IdDominio = 5;
+        public const int IdBruma = 6;   // Dominio en la Ciudadela Bruma (terreno)
 
         static string NombreDe(int nivel) => nivel == IdTutorial ? "Tutorial"
             : nivel == IdDominio ? "Dominio"
+            : nivel == IdBruma ? "Dominio Bruma"
             : nivel >= IdNivel3 && nivel <= IdNivel5 ? "Nivel " + (nivel + 1)
             : "Nivel " + nivel;
 

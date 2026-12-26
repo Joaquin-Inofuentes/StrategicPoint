@@ -322,6 +322,7 @@ namespace SP.CameraSystem
         // #90: altura del piso sobre el que mira la camara RTS: 0, salvo en la AZOTEA de la mansion (el soldado activo esta en el techo y el foco cae sobre el edificio).
         public float PisoRtsBajoElFoco()
         {
+            if (SP.Core.SueloDeTerreno.Activo != null) return SP.Core.SueloDeTerreno.Activo.Altura(rtsFocusPoint);
             if (!SP.Operacion.MansionGeometria.Dentro(rtsFocusPoint, 0f)) return 0f;
             var d = SP.Player.PlayerInputDriver.Activo; var s = d != null && d.Brain != null ? d.Brain.Current : null;
             if (s == null) return 0f;

@@ -246,6 +246,8 @@ namespace SP.Actors
             if (IsJumping || Vaulting) return;
             if (!BuscarPiso(transform.position, out float piso, 40f)) return;
             float hueco = transform.position.y - piso - PivoteSobrePiso;
+            // Terreno: cuesta arriba el motor tambien sube (en los niveles planos el piso nunca queda por encima de los pies).
+            if (hueco < 0f && SueloDeTerreno.Activo != null) { transform.position += Vector3.down * hueco; return; }
             if (DescensoDeEscalonActivo && hueco > HuecoMinimoDeDescenso && hueco <= HuecoParaCaer)
             {
                 float baja = Mathf.Min(hueco, VelocidadDeDescensoDeEscalon * Mathf.Max(dt, 0.02f));
@@ -273,6 +275,8 @@ namespace SP.Actors
             float suelo = groundY;
             if (alturaDePivote >= 0f && verticalVelocity <= 0f && BuscarPiso(pos, out float pisoActual))
                 suelo = pisoActual + alturaDePivote;
+            // Terreno: saltando cuesta arriba el rayo puede quedar ya debajo del suelo.
+            if (verticalVelocity <= 0f && SueloDeTerreno.Activo != null) suelo = Mathf.Max(suelo, SueloDeTerreno.Activo.Altura(pos) + PivoteSobrePiso);
             if (pos.y <= suelo && verticalVelocity <= 0f)
             {
                 pos.y = suelo;

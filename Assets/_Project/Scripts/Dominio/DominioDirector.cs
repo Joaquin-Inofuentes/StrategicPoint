@@ -30,6 +30,7 @@ namespace SP.Dominio
         public Cuartel cuartelAliado, cuartelEnemigo;
         public GameObject prefabAliado, prefabVehiculo;
         public Vector3[] barro;
+        public int idDeProgreso = ProgresoDeNiveles.IdDominio;
 
         public Marcador Tablero { get; private set; }
         public Economia Economia { get; private set; }
@@ -42,7 +43,7 @@ namespace SP.Dominio
         public event Action<TeamId, MotivoDeFin> PartidaTerminada;
 
         protected override string ClaveDeNivel => "DOMINIO";
-        protected override int IdDeProgreso => ProgresoDeNiveles.IdDominio;
+        protected override int IdDeProgreso => idDeProgreso;
         public static int MejorPuntaje => PlayerPrefs.GetInt(ClaveDeMejorPuntaje, 0);
 
         int meta = ReglasDeDominio.MetaNormal;
@@ -99,7 +100,7 @@ namespace SP.Dominio
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
             Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
             int i_ = Array.IndexOf(args, "-bot");
-            if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && args[i_ + 1] == "dominio"))
+            if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && (args[i_ + 1] == "dominio" || args[i_ + 1] == "bruma")))
                 Asegurar<PilotoDeDominio>();
         }
 
@@ -127,6 +128,7 @@ namespace SP.Dominio
             preparado = true;
             Liberar();
             Activo = this;
+            DeclararMapa();
             Tablero = new Marcador(meta, duracion);
             Economia = new Economia(Tablero, Economia.FactorDeIngreso(Dificultad.Actual));
             Tienda = GetComponent<TiendaDeUnidades>();
@@ -146,8 +148,17 @@ namespace SP.Dominio
             objetivo = -1;
         }
 
+        void DeclararMapa()
+        {
+            if (banderas == null || banderas.Length != ReglasDeDominio.CantidadDeBanderas || cuartelAliado == null || cuartelEnemigo == null) return;
+            var posiciones = new Vector3[banderas.Length];
+            foreach (var b in banderas) { if (b == null) return; posiciones[b.id] = b.Posicion; }
+            MapaDeDominio.Usar(posiciones, cuartelAliado.transform.position, cuartelEnemigo.transform.position);
+        }
+
         public void Liberar()
         {
+            MapaDeDominio.Restaurar();
             subMuerte?.Dispose(); subVehiculo?.Dispose();
             subMuerte = subVehiculo = null;
             if (refuerzosDelOficial != null && EnemigoOficial.Refuerzos == refuerzosDelOficial) EnemigoOficial.Refuerzos = null;

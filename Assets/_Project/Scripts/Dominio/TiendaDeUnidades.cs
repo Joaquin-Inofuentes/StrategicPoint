@@ -403,7 +403,7 @@ namespace SP.Dominio
             float lado = TorretasCerca(sitio.Posicion) % 2 == 0 ? 1f : -1f;
             var g = new GameObject("Torreta_" + p.Bando + "_" + (++numero));
             g.transform.SetParent(director.RaizDeUnidades, false);
-            g.transform.SetPositionAndRotation(sitio.Posicion + new Vector3(3.5f * lado * haciaRival, 0f, 2.5f * haciaRival), Quaternion.Euler(0f, p.Bando == TeamId.Player ? 0f : 180f, 0f));
+            g.transform.SetPositionAndRotation(SueloDeTerreno.Apoyado(sitio.Posicion + new Vector3(3.5f * lado * haciaRival, 0f, 2.5f * haciaRival)), Quaternion.Euler(0f, p.Bando == TeamId.Player ? 0f : 180f, 0f));
             var caja = g.AddComponent<BoxCollider>();
             caja.center = new Vector3(0f, 0.55f, 0f); caja.size = new Vector3(2.2f, 1.1f, 1.6f);
             Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), p.Bando);
