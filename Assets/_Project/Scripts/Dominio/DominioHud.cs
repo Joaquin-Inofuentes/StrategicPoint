@@ -416,11 +416,11 @@ namespace SP.Dominio
                 var f = fichas[i] = new Ficha();
                 f.Fondo = BotonDe(barra, "Bandera" + i, arriba, new Vector2((i - 2) * 56f, -6f), new Vector2(48f, 40f), () => TocarBandera(cual));
                 UiKit.Redondear(f.Fondo);
-                f.Letra = Texto(f.Fondo.rectTransform, "", 22, Vector2.one * 0.5f, new Vector2(0f, 2f), new Vector2(46f, 26f));
+                f.Letra = Texto(f.Fondo.rectTransform, "", 22, Vector2.one * 0.5f, new Vector2(0f, -1f), new Vector2(46f, 26f));
                 f.Letra.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
                 var marca = Imagen(f.Fondo.rectTransform, "Marca", Color.white, false);
                 f.Marca = marca.rectTransform;
-                Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(9f, 9f), new Vector2(0.5f, 0.5f));
+                Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, -5f), new Vector2(8f, 8f), new Vector2(0.5f, 0.5f));   // dentro de la ficha (COH-DOM-18)
                 f.Relleno = Imagen(f.Fondo.rectTransform, "Progreso", PaletaDeCampo.Objetivo, false);
                 Ubicar(f.Relleno.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 6f), Vector2.zero);
             }
