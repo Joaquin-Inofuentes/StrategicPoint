@@ -110,7 +110,7 @@ namespace SP.Efectos
             {
                 var s = sitios[i];
                 if (s.Tipo == TipoDeSitio.Barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, s.Centro, s.Radio, 0f);
-                else if (s.Tipo == TipoDeSitio.Charco) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Charco, s.Centro, s.Radio, 0f);
+                else if (s.Tipo == TipoDeSitio.Charco) CB08_Charcos.AgregarSitio(s.Centro, s.Radio);   // CB-08 dibuja el charco y registra su zona
             }
         }
 

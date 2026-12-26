@@ -43,7 +43,7 @@ namespace SP.Efectos
         readonly Dictionary<Vehicle, Goteo> goteos = new Dictionary<Vehicle, Goteo>();
         readonly System.Random azar = new System.Random(701);
         SelloDeSuelo gotas, manchas;
-        EmisorCompartido llamas, humo;
+        EmisorDeVehiculo llamas, humo;
 
         // Una explosion en 'punto' (radio 'radio'). 'origen' no enciende su propio charco (sus estallidos secundarios).
         public static void Encender(Vector3 punto, float radio, Vehicle origen = null) =>
@@ -51,10 +51,10 @@ namespace SP.Efectos
 
         protected override void AlIniciar()
         {
-            gotas = Propio(new SelloDeSuelo(Raiz, Tope.Instancias, EmisorCompartido.Disco, "GotaDeAceite"));
-            manchas = Propio(new SelloDeSuelo(Raiz, 48, EmisorCompartido.Disco, "CharcoDeAceite"));
-            llamas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "LlamasDeAceite", Maximo = 90, VidaMin = 0.35f, VidaMax = 0.8f, TamanoMin = 0.4f, TamanoMax = 0.8f, CrecimientoFinal = 0.3f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorCompartido.Disco });
-            humo = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "HumoDeAceite", Maximo = 30, VidaMin = 1.5f, VidaMax = 2.5f, TamanoMin = 0.6f, TamanoMax = 1f, CrecimientoFinal = 2.4f, Color = new Color(0.12f, 0.11f, 0.11f, 0.55f), Textura = EmisorCompartido.Disco });
+            gotas = Propio(new SelloDeSuelo(Raiz, Tope.Instancias, EmisorDeVehiculo.Disco, "GotaDeAceite"));
+            manchas = Propio(new SelloDeSuelo(Raiz, 48, EmisorDeVehiculo.Disco, "CharcoDeAceite"));
+            llamas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "LlamasDeAceite", Maximo = 90, VidaMin = 0.35f, VidaMax = 0.8f, TamanoMin = 0.4f, TamanoMax = 0.8f, CrecimientoFinal = 0.3f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorDeVehiculo.Disco });
+            humo = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "HumoDeAceite", Maximo = 30, VidaMin = 1.5f, VidaMax = 2.5f, TamanoMin = 0.6f, TamanoMax = 1f, CrecimientoFinal = 2.4f, Color = new Color(0.12f, 0.11f, 0.11f, 0.55f), Textura = EmisorDeVehiculo.Disco });
             Escuchar<VehicleDestroyedEvent>(AlDestruirse);
             Escuchar<GrenadeExplodedEvent>(e => PrenderEnZona(e.Position, 5f, null));
         }

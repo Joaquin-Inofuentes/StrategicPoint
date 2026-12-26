@@ -28,7 +28,7 @@ namespace SP.Efectos
         readonly List<Carcasa> carcasas = new List<Carcasa>(8);
         readonly System.Random azar = new System.Random(1501);
         PoolDeCampo<Carcasa> pool;
-        EmisorCompartido brasas, columna, resplandor;
+        EmisorDeVehiculo brasas, columna, resplandor;
 
         // 1 recien destruido, 0 a partir de los 60 s.
         public static float BrilloA(float edad) => Mathf.Clamp01(1f - edad / SegundosDeBrillo);
@@ -38,9 +38,9 @@ namespace SP.Efectos
             pool = new PoolDeCampo<Carcasa>(Tope.Instancias, Crear,
                 c => c.Raiz.gameObject.SetActive(true),
                 c => { if (c.Raiz != null) c.Raiz.gameObject.SetActive(false); });
-            brasas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "Brasas", Maximo = 80, VidaMin = 0.8f, VidaMax = 2f, TamanoMin = 0.04f, TamanoMax = 0.09f, Color = PaletaDeCampo.Fuego, Aditivo = true, Gravedad = -0.05f });
-            resplandor = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "Resplandor", Maximo = 40, VidaMin = 0.8f, VidaMax = 1.2f, TamanoMin = 0.8f, TamanoMax = 1.3f, Color = new Color(1f, 0.3f, 0.06f, 0.35f), Aditivo = true, Textura = EmisorCompartido.Disco });
-            columna = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "ColumnaDeHumo", Maximo = 130, VidaMin = 5f, VidaMax = 7f, TamanoMin = 0.8f, TamanoMax = 1.2f, CrecimientoFinal = 3f, Color = new Color(0.2f, 0.2f, 0.21f, 0.5f), Textura = EmisorCompartido.Disco });
+            brasas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Brasas", Maximo = 80, VidaMin = 0.8f, VidaMax = 2f, TamanoMin = 0.04f, TamanoMax = 0.09f, Color = PaletaDeCampo.Fuego, Aditivo = true, Gravedad = -0.05f });
+            resplandor = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Resplandor", Maximo = 40, VidaMin = 0.8f, VidaMax = 1.2f, TamanoMin = 0.8f, TamanoMax = 1.3f, Color = new Color(1f, 0.3f, 0.06f, 0.35f), Aditivo = true, Textura = EmisorDeVehiculo.Disco });
+            columna = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "ColumnaDeHumo", Maximo = 130, VidaMin = 5f, VidaMax = 7f, TamanoMin = 0.8f, TamanoMax = 1.2f, CrecimientoFinal = 3f, Color = new Color(0.2f, 0.2f, 0.21f, 0.5f), Textura = EmisorDeVehiculo.Disco });
             Escuchar<VehicleDestroyedEvent>(AlDestruirse);
         }
 

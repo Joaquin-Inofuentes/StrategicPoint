@@ -27,14 +27,14 @@ namespace SP.Efectos
 
         readonly List<Cadena> cadenas = new List<Cadena>(8);
         readonly System.Random azar = new System.Random(1401);
-        EmisorCompartido fogonazos, chispas, trazas, humo;
+        EmisorDeVehiculo fogonazos, chispas, trazas, humo;
 
         protected override void AlIniciar()
         {
-            fogonazos = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "Estallido", Maximo = 40, VidaMin = 0.12f, VidaMax = 0.28f, TamanoMin = 0.9f, TamanoMax = 1.8f, CrecimientoFinal = 1.6f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorCompartido.Disco });
-            chispas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "ChispasDeMunicion", Maximo = 150, VidaMin = 0.3f, VidaMax = 0.8f, TamanoMin = 0.05f, TamanoMax = 0.11f, Color = new Color(1f, 0.78f, 0.35f), Aditivo = true, Estirada = true, Gravedad = 1f });
-            trazas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "TrazadorasSueltas", Maximo = 40, VidaMin = 0.8f, VidaMax = 1.6f, TamanoMin = 0.14f, TamanoMax = 0.2f, Color = PaletaDeCampo.Objetivo, Aditivo = true, Estirada = true, Gravedad = 0.7f, AlfaFinal = 0.3f });
-            humo = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "HumoDeEstallido", Maximo = 70, VidaMin = 0.9f, VidaMax = 1.6f, TamanoMin = 0.8f, TamanoMax = 1.3f, CrecimientoFinal = 2f, Color = new Color(0.22f, 0.22f, 0.23f, 0.5f), Textura = EmisorCompartido.Disco });
+            fogonazos = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Estallido", Maximo = 40, VidaMin = 0.12f, VidaMax = 0.28f, TamanoMin = 0.9f, TamanoMax = 1.8f, CrecimientoFinal = 1.6f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorDeVehiculo.Disco });
+            chispas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "ChispasDeMunicion", Maximo = 150, VidaMin = 0.3f, VidaMax = 0.8f, TamanoMin = 0.05f, TamanoMax = 0.11f, Color = new Color(1f, 0.78f, 0.35f), Aditivo = true, Estirada = true, Gravedad = 1f });
+            trazas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "TrazadorasSueltas", Maximo = 40, VidaMin = 0.8f, VidaMax = 1.6f, TamanoMin = 0.14f, TamanoMax = 0.2f, Color = PaletaDeCampo.Objetivo, Aditivo = true, Estirada = true, Gravedad = 0.7f, AlfaFinal = 0.3f });
+            humo = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "HumoDeEstallido", Maximo = 70, VidaMin = 0.9f, VidaMax = 1.6f, TamanoMin = 0.8f, TamanoMax = 1.3f, CrecimientoFinal = 2f, Color = new Color(0.22f, 0.22f, 0.23f, 0.5f), Textura = EmisorDeVehiculo.Disco });
             Escuchar<VehicleDestroyedEvent>(AlDestruirse);
         }
 

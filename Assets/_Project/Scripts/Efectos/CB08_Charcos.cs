@@ -60,7 +60,7 @@ namespace SP.Efectos
         readonly System.Random azar = new System.Random(801);
         readonly MaterialPropertyBlock bloque = new MaterialPropertyBlock();
         PoolDeCampo<Charco> pool;
-        EmisorCompartido salpicadura;
+        EmisorDeVehiculo salpicadura;
         int leidos;
         float hastaVer;
 
@@ -87,7 +87,7 @@ namespace SP.Efectos
             pool = new PoolDeCampo<Charco>(Tope.Instancias, CrearCharco,
                 c => c.Objeto.SetActive(true),
                 c => { if (c.Objeto != null) c.Objeto.SetActive(false); });
-            salpicadura = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "Salpicadura", Maximo = 120, VidaMin = 0.25f, VidaMax = 0.55f, TamanoMin = 0.06f, TamanoMax = 0.14f, Color = new Color(0.5f, 0.6f, 0.68f, 0.8f), Gravedad = 1.2f });
+            salpicadura = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Salpicadura", Maximo = 120, VidaMin = 0.25f, VidaMax = 0.55f, TamanoMin = 0.06f, TamanoMax = 0.14f, Color = new Color(0.5f, 0.6f, 0.68f, 0.8f), Gravedad = 1.2f });
             Escuchar<ShotFiredEvent>(AlDisparar);
         }
 
@@ -274,7 +274,7 @@ namespace SP.Efectos
             var shader = RecursosCache.Cargar<Shader>("Shaders/SP_Charco");
             material = shader != null && shader.isSupported
                 ? new Material(shader) { name = "SP_Charco", hideFlags = HideFlags.DontSave }
-                : FabricaDeParticulas.Material(false, EmisorCompartido.Disco, (int)RenderQueue.Transparent - 60);
+                : FabricaDeParticulas.Material(false, EmisorDeVehiculo.Disco, (int)RenderQueue.Transparent - 60);
             return material;
         }
 

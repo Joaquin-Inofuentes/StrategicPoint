@@ -32,7 +32,7 @@ namespace SP.Efectos
         readonly List<Vehicle> aSoltar = new List<Vehicle>(8);
         readonly System.Random azar = new System.Random(1301);
         PoolDeCampo<Estado> pool;
-        EmisorCompartido chispas, llamas, humo;
+        EmisorDeVehiculo chispas, llamas, humo;
         static Mesh cubo;
         static Material matPlaca;
 
@@ -46,9 +46,9 @@ namespace SP.Efectos
             pool = new PoolDeCampo<Estado>(Tope.Instancias, CrearEstado,
                 e => e.Raiz.gameObject.SetActive(true),
                 e => { if (e.Raiz != null) e.Raiz.gameObject.SetActive(false); });
-            chispas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "Arcos", Maximo = 120, VidaMin = 0.12f, VidaMax = 0.3f, TamanoMin = 0.04f, TamanoMax = 0.09f, Color = new Color(0.75f, 0.88f, 1f), Aditivo = true, Estirada = true, Gravedad = 0.6f });
-            llamas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "LlamasDeMotor", Maximo = 160, VidaMin = 0.3f, VidaMax = 0.7f, TamanoMin = 0.35f, TamanoMax = 0.75f, CrecimientoFinal = 0.3f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorCompartido.Disco });
-            humo = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "HumoDeMotor", Maximo = 120, VidaMin = 1f, VidaMax = 1.8f, TamanoMin = 0.4f, TamanoMax = 0.7f, CrecimientoFinal = 2.2f, Color = Alfa(PaletaDeCampo.Humo, 0.55f), Textura = EmisorCompartido.Disco });
+            chispas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "Arcos", Maximo = 120, VidaMin = 0.12f, VidaMax = 0.3f, TamanoMin = 0.04f, TamanoMax = 0.09f, Color = new Color(0.75f, 0.88f, 1f), Aditivo = true, Estirada = true, Gravedad = 0.6f });
+            llamas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "LlamasDeMotor", Maximo = 160, VidaMin = 0.3f, VidaMax = 0.7f, TamanoMin = 0.35f, TamanoMax = 0.75f, CrecimientoFinal = 0.3f, Color = PaletaDeCampo.Fuego, Aditivo = true, Textura = EmisorDeVehiculo.Disco });
+            humo = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "HumoDeMotor", Maximo = 120, VidaMin = 1f, VidaMax = 1.8f, TamanoMin = 0.4f, TamanoMax = 0.7f, CrecimientoFinal = 2.2f, Color = Alfa(PaletaDeCampo.Humo, 0.55f), Textura = EmisorDeVehiculo.Disco });
             // El fuego se quita en el mismo evento: asi la zona propia no enciende el aceite que deja este mismo vehiculo.
             Escuchar<VehicleDestroyedEvent>(e => Soltar(e.Vehicle));
         }
@@ -215,12 +215,12 @@ namespace SP.Efectos
     }
 
     // Un ParticleSystem compartido por efecto: cada particula se emite donde haga falta (sin un emisor por vehiculo).
-    internal sealed class EmisorCompartido
+    internal sealed class EmisorDeVehiculo
     {
         readonly ParticleSystem sistema;
         static Texture2D disco;
 
-        public EmisorCompartido(Transform padre, RecetaDeParticulas receta)
+        public EmisorDeVehiculo(Transform padre, RecetaDeParticulas receta)
         {
             receta.Bucle = true;
             sistema = FabricaDeParticulas.Crear(padre, receta);

@@ -33,7 +33,7 @@ namespace SP.Efectos
         readonly List<Anillo> anillos = new List<Anillo>(4);
         readonly Dictionary<Vehicle, bool> esHelicoptero = new Dictionary<Vehicle, bool>();
         readonly System.Random azar = new System.Random(1601);
-        EmisorCompartido polvo, hojas, gotas;
+        EmisorDeVehiculo polvo, hojas, gotas;
         float hastaBuscar;
 
         public static void Registrar(Transform helicoptero)
@@ -63,9 +63,9 @@ namespace SP.Efectos
         protected override void AlIniciar()
         {
             hastaBuscar = 0f;
-            polvo = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "PolvoDeRotor", Maximo = 320, VidaMin = 0.6f, VidaMax = 1.3f, TamanoMin = 0.5f, TamanoMax = 1.1f, CrecimientoFinal = 2f, Color = Color.white, Textura = EmisorCompartido.Disco });
-            hojas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "HojasDeRotor", Maximo = 100, VidaMin = 0.8f, VidaMax = 1.6f, TamanoMin = 0.08f, TamanoMax = 0.18f, Color = new Color(0.3f, 0.32f, 0.14f), Gravedad = 0.5f, AlfaFinal = 0.4f });
-            gotas = new EmisorCompartido(Raiz, new RecetaDeParticulas { Nombre = "GotasDeRotor", Maximo = 80, VidaMin = 0.3f, VidaMax = 0.7f, TamanoMin = 0.05f, TamanoMax = 0.1f, Color = new Color(0.55f, 0.65f, 0.72f, 0.8f), Gravedad = 1f, Estirada = true });
+            polvo = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "PolvoDeRotor", Maximo = 320, VidaMin = 0.6f, VidaMax = 1.3f, TamanoMin = 0.5f, TamanoMax = 1.1f, CrecimientoFinal = 2f, Color = Color.white, Textura = EmisorDeVehiculo.Disco });
+            hojas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "HojasDeRotor", Maximo = 100, VidaMin = 0.8f, VidaMax = 1.6f, TamanoMin = 0.08f, TamanoMax = 0.18f, Color = new Color(0.3f, 0.32f, 0.14f), Gravedad = 0.5f, AlfaFinal = 0.4f });
+            gotas = new EmisorDeVehiculo(Raiz, new RecetaDeParticulas { Nombre = "GotasDeRotor", Maximo = 80, VidaMin = 0.3f, VidaMax = 0.7f, TamanoMin = 0.05f, TamanoMax = 0.1f, Color = new Color(0.55f, 0.65f, 0.72f, 0.8f), Gravedad = 1f, Estirada = true });
         }
 
         protected override void AlTick(float dt)
