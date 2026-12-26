@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace SP.UI
@@ -115,7 +116,16 @@ namespace SP.UI
             datos.antialiasing = AntialiasingMode.None;
             datos.requiresDepthOption = CameraOverrideOption.Off;
             datos.requiresColorOption = CameraOverrideOption.Off;
+            // El renderer por defecto de PC trae oclusion ambiental (SSAO): en un mapa de 150 px no se ve y se pagaba entera.
+            // El renderer "Mobile" (sin efectos) va en la lista del asset de PC solo para esto.
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            {
+                var lista = urp.rendererDataList;
+                for (int i = 0; i < lista.Length; i++)
+                    if (lista[i] != null && lista[i].name == RendererSinEfectos) { datos.SetRenderer(i); break; }
+            }
         }
+        const string RendererSinEfectos = "Mobile_Renderer";
 
         void Update()
         {
