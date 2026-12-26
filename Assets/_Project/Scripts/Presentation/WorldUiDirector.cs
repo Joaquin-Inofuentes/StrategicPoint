@@ -52,11 +52,17 @@ namespace SP.Presentation
         public static void Register(PossessedMarkerView v) { if (v != null && !possessedMarkers.Contains(v)) possessedMarkers.Add(v); }
         public static void Unregister(PossessedMarkerView v) => possessedMarkers.Remove(v);
 
-        public static void Register(UnitLabelView v) { if (v != null && !unitLabels.Contains(v)) unitLabels.Add(v); }
+        public static void Register(UnitLabelView v) { if (v != null && !unitLabels.Contains(v)) { unitLabels.Add(v); etiquetasGuardadas = false; } }
         public static void Unregister(UnitLabelView v) => unitLabels.Remove(v);
 
         public static void Register(RevivePromptView v) { if (v != null && !revivePrompts.Contains(v)) revivePrompts.Add(v); }
         public static void Unregister(RevivePromptView v) => revivePrompts.Remove(v);
+
+        // Rendimiento: el nivel 1 tiene ~2200 etiquetas. Fuera de RTS se apagan una vez y no se vuelven a recorrer.
+        static bool etiquetasGuardadas;
+        // Los iconos quietos del minimapa (~2000) se atienden en tandas: en un solo pase cada 0,25 s se notaba como un pico.
+        const int TandasDeEstaticos = 8;
+        int tanda;
 
         // ------------------------------------------------------------
         // Contadores de verificacion
@@ -205,14 +211,20 @@ namespace SP.Presentation
             // cada icono resolvia su propia consulta contra la grilla
             // espacial con su propio timer.
             if (reevaluate) RebuildFogObservers();
+            tanda = (tanda + 1) % TandasDeEstaticos;
 
             for (int i = minimapIcons.Count - 1; i >= 0; i--)
             {
                 var icon = minimapIcons[i];
                 if (icon == null) { minimapIcons.RemoveAt(i); continue; }
 
-                // WP11: los iconos de obstaculos (~460, quietos) se actualizan solo en los pases de reevaluacion.
-                if (!reevaluate && icon.EsEstatico) { if (icon.UltimoRenderizado) visible++; continue; }
+                // WP11: los iconos de obstaculos (quietos) no se actualizan cada frame: en juego van por tandas, fuera de juego en la reevaluacion.
+                bool enTanda = false;
+                if (icon.EsEstatico)
+                {
+                    enTanda = Application.isPlaying ? i % TandasDeEstaticos == tanda : reevaluate;
+                    if (!enTanda) { if (icon.UltimoRenderizado) visible++; continue; }
+                }
 
                 // Si su objetivo desaparecio, el icono se destruye solo y
                 // ya no cuenta para nada este frame.
@@ -224,7 +236,7 @@ namespace SP.Presentation
                 // seria un cambio de reglas de juego disfrazado de
                 // optimizacion. Lo que se centraliza aca es su
                 // actualizacion y su consulta de niebla.
-                if (reevaluate && icon.FogEnabled) icon.ApplyFog(IsSpotted(icon.TargetPosition) || Revelado(icon));
+                if ((reevaluate || enTanda) && icon.FogEnabled) icon.ApplyFog(IsSpotted(icon.TargetPosition) || Revelado(icon));
                 bool dibujado = icon.IsRendered; icon.UltimoRenderizado = dibujado;
                 if (dibujado) visible++;
             }
@@ -234,15 +246,19 @@ namespace SP.Presentation
             // escribia); con la RTS en perspectiva (pedido explicito) esa
             // marca deja de existir y se consulta el modo real del rig.
             bool enRts = CameraRig.Instance != null && CameraRig.Instance.Mode == ControlMode.Rts;
-            for (int i = unitLabels.Count - 1; i >= 0; i--)
+            // Al entrar a RTS hay que reevaluar el encuadre ya (fuera de RTS no se calcula).
+            bool entraARts = enRts && etiquetasGuardadas;
+            if (enRts || !Application.isPlaying) etiquetasGuardadas = false;
+            for (int i = etiquetasGuardadas ? -1 : unitLabels.Count - 1; i >= 0; i--)
             {
                 var label = unitLabels[i];
                 if (label == null) { unitLabels.RemoveAt(i); continue; }
                 // En Edit mode (suite headless) no se recorta: el encuadre de esa camara no dice nada. En juego, solo el encuadre y una distancia amplia (RTS aleja mucho).
-                if (reevaluate) label.LodOk = !Application.isPlaying || IsWithinLod(label.transform.position, camPos, hasCam, DistanciaMaximaDeEtiquetas);
+                if (reevaluate || entraARts) label.LodOk = !Application.isPlaying || IsWithinLod(label.transform.position, camPos, hasCam, DistanciaMaximaDeEtiquetas);
                 if (hasCam && enRts && label.LodOk) label.ApplyBillboard(camRot);   // las ocultas no se giran (500 transforms sucios por frame)
                 if (label.Tick(enRts)) visible++;
             }
+            if (!enRts && Application.isPlaying) etiquetasGuardadas = true;
 
             // Cartel de "[Q] REVIVIR" sobre cada caido: no depende del modo
             // de camara (util sobre todo en FPS), asi que no entra al mismo
@@ -381,6 +397,7 @@ namespace SP.Presentation
             minimapIcons.Clear();
             possessedMarkers.Clear();
             unitLabels.Clear();
+            etiquetasGuardadas = false;
             revivePrompts.Clear();
             VisibleCount = 0;
             CulledCount = 0;

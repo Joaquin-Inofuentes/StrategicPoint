@@ -108,7 +108,7 @@ namespace SP.Actors
         }
 
         // ---- Trepar obstaculos bajos (item 53): cajones, muretes, cobertura baja de 0,5 a 1,3 m de alto.
-        public const float AlturaMinimaTrepable = 0.5f, AlturaMaximaTrepable = 1.3f, AlcanceDeTrepa = 1.1f, SegundosDeTrepa = 0.5f;
+        public const float AlturaMinimaTrepable = 0.5f, AlturaMaximaTrepable = 1.3f, AlcanceDeTrepa = 1.1f, SegundosDeTrepa = 0.35f;   // MDA: antes 0,5
         public bool Vaulting { get; private set; }
         public string UltimoMotivoDeTrepa { get; private set; } = "";
         Vector3 vaultDesde, vaultHasta;

@@ -132,7 +132,7 @@ namespace SP.Presentation
         // que aparezca la pantalla final: dejar el tiempo alterado ahi
         // rompe la UI de victoria (que corre en timeScale 0).
         public const float SlowMotionScale = 0.25f;
-        public const float SlowMotionSeconds = 0.9f;
+        public const float SlowMotionSeconds = 0.55f;   // MDA: antes 0,9
         public bool SlowMotionActive { get; private set; }
 
         void TrySlowMotionOnLastKill()

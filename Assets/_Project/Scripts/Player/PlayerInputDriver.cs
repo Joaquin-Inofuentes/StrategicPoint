@@ -109,8 +109,8 @@ namespace SP.Player
         // asiento (ver EnterPossessedVehicleSeat/SwitchSeat) -- cambiar de
         // cuerpo es un salto de punto de vista mas grande que cambiar de
         // asiento en el mismo vehiculo, y se pidio que se note mas.
-        const float PossessBlendSeconds = 2f;
-        const float VehicleBlendSeconds = 1f;
+        const float PossessBlendSeconds = 0.6f;   // MDA 2026-12-26: antes 2 s
+        const float VehicleBlendSeconds = 0.5f;   // MDA 2026-12-26: antes 1 s
 
         bool dragging;
         Vector2 dragStart;
@@ -150,6 +150,9 @@ namespace SP.Player
         // real se aplica en Z (hacia la camara) en UpdateWeaponViewmodel.
         float recoilKick;
         float emptyClickCooldown;
+        // MDA: un clic corto dado durante la cadencia o justo al terminar la recarga no se pierde.
+        public const float MemoriaDeDisparo = 0.18f;
+        float disparoPedidoHasta;
         IDisposable shotSub;
 
         void OnShotFiredForRecoil(ShotFiredEvent evt)
@@ -906,7 +909,7 @@ namespace SP.Player
         // locales de la corrutina: si esta se cortaba a mitad, nadie los
         // destruia nunca y quedaban clavados en escena. Como campos del
         // componente siempre hay quien los limpie (CleanupDeathSequence).
-        public const float TiempoMirandoAlAsesino = 3f;   // bug #254
+        public const float TiempoMirandoAlAsesino = 1.8f;   // MDA: antes 3 s;   // bug #254
         SelectionRingFx deathKillerRing;
         GameObject deathPullBackGO;
 
@@ -995,7 +998,7 @@ namespace SP.Player
                 deathPullBackGO.transform.rotation = Quaternion.LookRotation((deadSoldier.transform.position + Vector3.up * 0.8f - deathPullBackGO.transform.position).normalized);
 
                 Rig.SetMode(ControlMode.Fps);
-                Rig.BeginTransition(deathPullBackGO.transform, 0.9f);
+                Rig.BeginTransition(deathPullBackGO.transform, 0.45f);
                 while (Rig.IsTransitioning) yield return null;
 
                 // A1: antes, a los 3 s la camara pasaba SOLA al aliado vivo
@@ -1463,7 +1466,8 @@ namespace SP.Player
             // clickear una vez por bala incluso con un rifle. Ahora
             // mantener el boton dispara a la cadencia real del arma
             // (fireCooldown), que ya es distinta por WeaponKind.
-            if (((mouse != null && mouse.leftButton.isPressed) || MandoFps.Disparar) && !ReviviendoActivo)
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) disparoPedidoHasta = Time.time + MemoriaDeDisparo;
+            if (((mouse != null && mouse.leftButton.isPressed) || MandoFps.Disparar || Time.time < disparoPedidoHasta) && !ReviviendoActivo)
             {
                 bool emptyBeforeFire = Brain.Current.Weapon.CurrentAmmo <= 0 && !Brain.Current.Weapon.IsReloading;
                 // El mismo punto que ya muestra la mira (result.Point): si
@@ -1471,6 +1475,7 @@ namespace SP.Player
                 // sobre el mismo rayo de camara, nunca Vector3.zero.
                 Vector3 aimPoint = Aim.PuntoDeTiro(ray, Brain.Current);   // el solido real bajo la cruz (no el punto de cobertura ni el cuerpo de un aliado)
                 bool fired = Brain.Fire(aimPoint);
+                if (fired) disparoPedidoHasta = 0f;
                 // Clic seco de gatillo vacio: solo si de verdad no
                 // disparo por falta de municion (no por estar en
                 // cooldown normal entre tiros, que no deberia sonar
