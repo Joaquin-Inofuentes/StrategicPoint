@@ -200,6 +200,7 @@ namespace SP.Operacion
             AnuncioDeZonas.Desactivado = false;
             if (baliza != null) baliza.Quitar();
             OnDestroyMando();
+            SoltarComposicion();
             DesuscribirPuestos();
         }
 
@@ -229,6 +230,7 @@ namespace SP.Operacion
             ReaccionAlDano.Activar();   // R17 (pedidos 2/15): los heridos y los testigos de una baja salen a atacar
             if (torretasDelCentro != null) foreach (var t in torretasDelCentro) if (t != null) SP.Vehicles.TorretaFija.Instalar(t);
             PrepararRefuerzosDeLaCiudad();
+            PrepararComposicion();   // Fase Coherencia P3.10
             ArmarCoberturasDeLaPlaza();
             AjustarObstaculo.TallarSetosYPilares();   // 2026-11-13: los setos y pilares del jardin talan la malla (los perros se quedaban empujandolos)
             SP.Presentation.PrecalentadoDeCombate.Ejecutar();
@@ -458,6 +460,7 @@ namespace SP.Operacion
                 case FaseOperacion.Extraer: TickExtraer(); break;
             }
             if (hud != null && (Fase == FaseOperacion.Infiltrar || Fase == FaseOperacion.CentroDeDatos)) hud.OcultarTimer();   // Puestos usa el timer para la mecha
+            TickComposicion();
             ActualizarPasos();
             TickAnilloDeSubida();
             TickUmbralDelBlindado();   // R19 (E3)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -108,6 +109,7 @@ namespace SP.Mision
             var boot = GameplaySceneBootstrap.Activo;
             if (boot != null && boot.esTutorial) { Destroy(gameObject); return; }
             Instancia = this;
+            ComposicionDeEnemigos.Reiniciar();   // Fase Coherencia P3.10
         }
         void OnDestroy() { if (musicaDeEmboscada) MusicDirector.CombateForzado = false; if (Instancia == this) Instancia = null; IluminacionTactica.Activa = false; MusicDirector.Atenuacion = 1f; }
 
@@ -430,6 +432,7 @@ namespace SP.Mision
                 var s = CrearEnemigo($"Enemigo_Oleada{indice + 1}_{i + 1}", pos, norte ? 180f : 0f);
                 if (s == null) continue;
                 s.Brain.IssueMoveOrder(Plaza + new Vector3(Random.Range(-6f, 6f), 0f, Random.Range(-6f, 6f)));
+                ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Plaza, s);
             }
             OleadasLanzadas++;
             AlertQueue.Push($"OLEADA {indice + 1}/3: {n} ENEMIGOS AVANZAN A LA PLAZA", AlertPriority.Alta, 3f);
@@ -522,7 +525,7 @@ namespace SP.Mision
             for (int i = 0; i < n; i++)
             {
                 var s = CrearEnemigo($"Enemigo_Bosque_{i + 1}", puntos[i], 90f);
-                if (s != null) Patrullar(s, 6f, 4f);
+                if (s != null) { Patrullar(s, 6f, 4f); ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Escape, s); }
             }
             int ne = Escalar(3);
             var este = PosicionesEnFranja(50f, 55f, 96f, 190f, ne, 12f);
@@ -555,6 +558,7 @@ namespace SP.Mision
                     if (s == null) continue;
                     var destino = lider != null ? lider.transform.position : Helipuerto;
                     s.Brain.IssueMoveOrder(destino + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f)));
+                    ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Escape, s);
                 }
                 OleadasDelBosqueLanzadas++;
                 AlertQueue.Push("¡OTRA OLEADA DEL ENEMIGO SALE DEL BOSQUE!", AlertPriority.Alta, 3f);
@@ -755,7 +759,7 @@ namespace SP.Mision
             if (rehen != null) rehen.DesactivarMarcador();
             if (balizaCivil != null) { balizaCivil.Quitar(); balizaCivil = null; }
             if (baliza != null) { baliza.Quitar(); baliza = null; }
-            baliza = TutorialBeacon.Crear("HELICOPTERO", new Color(0.35f, 1f, 0.5f), Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
+            baliza = TutorialBeacon.Crear("HELICOPTERO", SP.Presentation.SenaleticaDeNivel.Ambar, Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
             // Pedido explicito (ronda nueva): "al llegar al objetivo [del]
             // civil q tambien tenga su sistema de particulas" -- antes este
             // momento no tenia ningun efecto visual, solo el texto de
@@ -775,8 +779,28 @@ namespace SP.Mision
             proximoSeguir = 0f;
         }
 
+        // Fase Coherencia P3.10: mortero y dron sobre el camino de vuelta, unos segundos despues (la malla ya conoce el carril cerrado).
+        public const float SegundosAntesDeComponer = 4f;
+        float tiempoEscapando;
+        bool vueltaCompuesta;
+
+        void TickComposicionDeLaVuelta(float dt)
+        {
+            tiempoEscapando += dt;
+            if (vueltaCompuesta || tiempoEscapando < SegundosAntesDeComponer) return;
+            vueltaCompuesta = true;
+            var desde = PosicionDelJugador();
+            ComposicionDeEnemigos.Colocar(ZonaDeComposicion.N1Escape, (quien, n) =>
+            {
+                bool mortero = quien == Especial.Mortero;
+                var pos = ComposicionDeEnemigos.PuntoEnElCamino(desde, Helipuerto, mortero ? 0.5f : 0.25f, mortero ? 8f : -4f, 25f);
+                return CrearEnemigo($"Enemigo_Composicion_{n + 1}", pos, 0f);
+            });
+        }
+
         void TickEscapar(float dt)
         {
+            TickComposicionDeLaVuelta(dt);
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             SeguirAlJugador();
 
@@ -913,7 +937,7 @@ namespace SP.Mision
                 case FaseDeMision.Escapar:
                     AparecerCivil(); CivilRescatado = true; if (Civil != null) Civil.Health.Invulnerable = false; if (!refuerzosLanzados) LanzarRefuerzos();
                     if (baliza != null) baliza.Quitar();
-                    baliza = TutorialBeacon.Crear("HELICOPTERO", new Color(0.35f, 1f, 0.5f), Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
+                    baliza = TutorialBeacon.Crear("HELICOPTERO", SP.Presentation.SenaleticaDeNivel.Ambar, Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
                     CambiarFase(f); break;
                 default: CambiarFase(f); break;
             }

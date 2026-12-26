@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using UnityEngine.UI;
 using SP.Actors;
 using SP.Combat;
@@ -56,6 +57,7 @@ namespace SP.Operacion
                 if (EnemigosDeExtraccionCreados % 10 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 10.o es un PESADO
                 else if (EnemigosDeExtraccionCreados % 7 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 7.o un ESCUDERO
                 else if (EnemigosDeExtraccionCreados % PerroEnemigo.CadaCuantosEnLaExtraccion == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) { pr.DondeIr = () => { var yo = Poseido(); return yo != null ? yo.transform.position : pr.transform.position; }; pr.Retrasar(0.4f * perrosDeLaTanda++); } }      // 2026-11-13: cada 6.o un PERRO; ahora cada 3.o
+                else ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N2Extraccion, s);
                 enemigosDeExtraccion.Add(s);
                 ApoyoEnElPiso.Apoyar(s.transform);
                 if (s.Brain != null)

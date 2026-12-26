@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -158,6 +159,7 @@ namespace SP.Operacion
             if (MansionEnemigosCreados % 8 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 8.o enemigo de la mansion es un PESADO
             else if (MansionEnemigosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (MansionEnemigosCreados % PerroEnemigo.CadaCuantosEnMansion == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => { var yo = Poseido(); return yo != null ? yo.transform.position : pr.transform.position; }; }      // 2026-11-13: un PERRO cada 7.o; "en la ciudad mas perros" -> cada 3.o
+            else ComposicionDeEnemigos.Convertir(G.Dentro(pos, 1f) || pos.y > 1f ? ZonaDeComposicion.N2Mansion : ZonaDeComposicion.N2PlazaDeLaMansion, s);
             if (G.Dentro(pos, 1f) || pos.y > 1f) ColocarEnElPiso(s.transform, pos); else ApoyoEnElPiso.Apoyar(s.transform);
             if (s.Brain != null)
             {

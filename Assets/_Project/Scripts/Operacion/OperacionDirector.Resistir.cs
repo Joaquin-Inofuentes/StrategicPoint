@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using UnityEngine.UI;
 using SP.Actors;
 using SP.Combat;
@@ -131,6 +132,7 @@ namespace SP.Operacion
             else if (RefuerzosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (RefuerzosCreados % PerroEnemigo.CadaCuantosEnLaCiudad == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => plaza != null ? plaza.position : pr.transform.position; }      // 2026-11-13: cada 4.o un PERRO; "en la ciudad mas perros" -> cada 2.o
             else if (RefuerzosCreados % 5 == 0) EnemigoFrancotirador.Aplicar(s);   // #381: cada 5.o es FRANCOTIRADOR
+            else ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N2Ciudad, s);
             refuerzosCiudad.Add(s);
             ApoyoEnElPiso.Apoyar(s.transform);
             if (s.Brain != null)
