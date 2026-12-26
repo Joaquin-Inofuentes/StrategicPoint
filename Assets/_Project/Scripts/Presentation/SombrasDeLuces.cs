@@ -60,6 +60,17 @@ namespace SP.Presentation
             if (RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Flat) RenderSettings.ambientLight = colorBase * b;
         }
 
+        readonly HashSet<int> sinSondas = new HashSet<int>();
+        void SacarSondasALosNuevos()
+        {
+            var actores = SP.Actors.ActorRegistry.All;
+            for (int i = 0; i < actores.Count; i++)
+                if (actores[i] != null && sinSondas.Add(actores[i].GetInstanceID())) LuzLegible.SacarSondas(actores[i].gameObject);
+            var vehiculos = SP.Vehicles.Vehicle.Todos;
+            for (int i = 0; i < vehiculos.Count; i++)
+                if (vehiculos[i] != null && sinSondas.Add(vehiculos[i].GetInstanceID())) LuzLegible.SacarSondas(vehiculos[i].gameObject);
+        }
+
         // Cada escena trae su propio ambiente: se vuelve a tomar como base.
         void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar; }
         void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar; }
@@ -75,6 +86,7 @@ namespace SP.Presentation
             if (Time.unscaledTime < proximo) return;
             proximo = Time.unscaledTime + 0.4f;
             if (versionAplicada != SP.UI.AjustesDeJuego.VersionGrafica) AplicarGraficos();
+            if (LuzLegible.SinSondas) SacarSondasALosNuevos();
             if (Time.unscaledTime >= proximaBusqueda)
             {
                 proximaBusqueda = Time.unscaledTime + 4f;

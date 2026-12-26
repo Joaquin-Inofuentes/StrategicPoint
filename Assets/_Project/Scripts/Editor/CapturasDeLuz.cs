@@ -42,13 +42,6 @@ namespace SP.EditorTools
                 hacia.Normalize();
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
-                if (nombre == "SC_Tutorial" || nombre == "SC_Gameplay")
-                {
-                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)) r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-                    Foto(salida + "/" + nombre + "_x1.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
-                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)) r.lightmapIndex = -1;
-                    Foto(salida + "/" + nombre + "_x2.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
-                }
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
         }

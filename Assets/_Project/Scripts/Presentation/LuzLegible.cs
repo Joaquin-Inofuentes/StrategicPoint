@@ -31,6 +31,14 @@ namespace SP.Presentation
             if (EsDeJuego(SceneManager.GetActiveScene().name)) Aplicar(escena);
         }
 
+        // La escena tiene luz horneada: lo que aparece en partida tambien tiene que ignorar las sondas.
+        public static bool SinSondas { get; private set; }
+
+        public static void SacarSondas(GameObject unidad)
+        {
+            foreach (var r in unidad.GetComponentsInChildren<Renderer>(true)) r.lightProbeUsage = LightProbeUsage.Off;
+        }
+
         public static bool EsDeJuego(string escena)
             => escena != "SC_MainMenu" && escena != "SC_Loading" && escena != "SC_TestLevel" && escena.StartsWith("SC_");
 
@@ -54,10 +62,18 @@ namespace SP.Presentation
                     RenderSettings.fogEndDistance = Mathf.Max(RenderSettings.fogEndDistance, FinDeNiebla);
                 }
             }
-            // Sondas horneadas de noche (tutorial y nivel 1) dejaban soldados y cajas en negro: sin ellas, los objetos
-            // moviles toman la luz ambiente de arriba. No toca el asset, solo la referencia en memoria.
-            if (LightmapSettings.lightProbes != null) LightmapSettings.lightProbes = null;
             if (!escena.isLoaded) return;
+            // Escenas horneadas de noche (tutorial y nivel 1): las sondas dejan soldados y cajas en negro. Sin ellas los objetos
+            // moviles toman la luz ambiente de arriba. En el tutorial ademas los lightmaps dejaban muros y bloques negros.
+            SinSondas = LightmapSettings.lightmaps.Length > 0;
+            bool sinLightmaps = SinSondas && SceneManager.GetActiveScene().name == "SC_Tutorial";
+            if (SinSondas)
+                foreach (var raiz in escena.GetRootGameObjects())
+                    foreach (var r in raiz.GetComponentsInChildren<Renderer>(true))
+                    {
+                        r.lightProbeUsage = LightProbeUsage.Off;
+                        if (sinLightmaps) r.lightmapIndex = -1;
+                    }
             foreach (var raiz in escena.GetRootGameObjects())
                 foreach (var r in raiz.GetComponentsInChildren<MeshRenderer>(true))
                 {
