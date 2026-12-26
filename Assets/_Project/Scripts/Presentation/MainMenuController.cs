@@ -530,24 +530,25 @@ namespace SP.Presentation
             var frt = panelDominio.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelDominio.transform, font, "DOMINIO · CAPTURA LA BANDERA", F(48), new Vector2(0.5f, 0.86f), new Vector2(1500f * E, 90f * E), Color.white);
-            Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", F(22), new Vector2(0.5f, 0.78f), new Vector2(1500f * E, 40f * E), new Color(0.75f, 0.8f, 0.88f));
+            Texto(panelDominio.transform, font, "DOMINIO · CAPTURA LA BANDERA", 34, new Vector2(0.5f, 0.89f), new Vector2(860f, 46f), Color.white);
+            Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
+            Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 
-            Opcion(font, "Duracion", 0.64f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
+            Opcion(font, "Duracion", 0.65f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
                 () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
-            Opcion(font, "Meta", 0.52f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
+            Opcion(font, "Meta", 0.53f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
                 () => SP.Dominio.AjustesDePartida.Meta = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Metas, SP.Dominio.AjustesDePartida.Meta));
-            Opcion(font, "Dificultad", 0.40f, () => "DIFICULTAD: " + Dificultad.Datos(Dificultad.Actual).Nombre,
+            Opcion(font, "Dificultad", 0.41f, () => "DIFICULTAD: " + Dificultad.Datos(Dificultad.Actual).Nombre,
                 () => Dificultad.Actual = (NivelDificultad)(((int)Dificultad.Actual + 1) % 3));
 
-            BotonDeDominio(font, "Empezar", "EMPEZAR", 0.24f, new Color(0.2f, 0.55f, 0.35f), IniciarDominio);
-            BotonDeDominio(font, "Volver", "VOLVER", 0.1f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));
+            BotonDeDominio(font, "Empezar", "EMPEZAR", 0.25f, SP.UI.UiKit.Primario, IniciarDominio);
+            BotonDeDominio(font, "Volver", "VOLVER", 0.10f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));
         }
 
         void Opcion(Font font, string nombre, float alto, System.Func<string> texto, System.Action cambiar)
         {
             Text etiqueta = null;
-            etiqueta = BotonDeDominio(font, nombre, texto(), alto, new Color(0.2f, 0.42f, 0.7f), () => { cambiar(); etiqueta.text = texto(); });
+            etiqueta = BotonDeDominio(font, nombre, texto() + "   >", alto, SP.UI.UiKit.Neutro, () => { cambiar(); etiqueta.text = texto() + "   >"; });
         }
 
         Text BotonDeDominio(Font font, string nombre, string texto, float alto, Color color, System.Action alTocar)
@@ -557,8 +558,9 @@ namespace SP.Presentation
             go.GetComponent<Image>().color = color;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, alto);
-            rt.sizeDelta = new Vector2(620f * E, 66f * E);
-            var t = Texto(go.transform, font, texto, F(28), new Vector2(0.5f, 0.5f), new Vector2(600f * E, 60f * E), Color.white);
+            bool empezar = nombre == "Empezar", volver = nombre == "Volver";
+            rt.sizeDelta = new Vector2(volver ? 190f : 380f, empezar ? 56f : 46f);
+            var t = Texto(go.transform, font, texto, empezar ? 28 : 22, new Vector2(0.5f, 0.5f), new Vector2(volver ? 180f : 370f, 40f), Color.white);
             var b = go.GetComponent<Button>();
             if (nombre == "Empezar") { primerAjusteDeDominio = b; SP.UI.UiKit.Elegir(b); }
             b.onClick.AddListener(() => alTocar());

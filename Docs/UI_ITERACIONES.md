@@ -12,3 +12,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 6 | Tarjetas de 240x130 en medio de una pantalla vacia, con descripciones de 9-11 px | Tarjetas 430x180 que llenan el ancho, nombre 32 y descripcion 18, botones de pie mas grandes |
 | 7 | Bloqueado = solo texto gris al 45 % (ilegible) y no se sabia que habia una segunda pagina | Candado, condicion de desbloqueo con contraste suficiente y 'Pagina 1 de 2'; el popup ya no puede mostrar 'Gana el (vacio)' |
 | 8 | Las cifras de vida/daño (lo unico que distingue las tres) en 11 px y apretadas | Tarjetas mas grandes, cifras a 17, seleccionada con marco dorado (no solo blanco) |
+| 9 | Tres botones azules identicos a Empezar en jerarquia, sin indicar que al tocarlos cambian | Opciones neutras con '>' y explicacion; Empezar verde y mas grande |
