@@ -211,8 +211,49 @@ namespace SP.Dominio
 
         UnidadDeDominio EntregarSoldado(PedidoEnCamino p)
         {
-            var s = CrearSoldado(p.Bando, p.Tipo, p.Aparecer ?? director.CuartelDe(p.Bando).SiguienteEntrega());
+            var s = CrearSoldado(p.Bando, p.Tipo, p.Aparecer ?? PuestoAvanzado(p.Bando, p.Destino) ?? director.CuartelDe(p.Bando).SiguienteEntrega());
             return s == null ? null : new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Soldado = s };
+        }
+
+        // Mapas grandes: si el recluta iria muy lejos (a su destino o, sin orden, junto al jugador), llega a la bandera propia
+        // y tranquila que mas lo acerque. En un mapa chico nunca se cumple la distancia minima.
+        public const float RecorridoParaPuestoAvanzado = 130f, AhorroDePuestoAvanzado = 60f, AmenazaDePuestoAvanzado = 30f;
+
+        Vector3? PuestoAvanzado(TeamId bando, Vector3? destino)
+        {
+            if (!destino.HasValue && bando == TeamId.Player && Application.isPlaying)
+            {
+                var drv = PlayerInputDriver.Activo;
+                var lider = drv != null && drv.Brain != null ? drv.Brain.Current : null;
+                if (lider != null && lider.Health.IsAlive) destino = lider.transform.position;
+            }
+            if (!destino.HasValue || director.Banderas == null) return null;
+            var casa = director.CuartelDe(bando).transform.position;
+            float desdeCasa = Vector3.Distance(casa, destino.Value);
+            if (desdeCasa < RecorridoParaPuestoAvanzado) return null;
+            float mejor = desdeCasa - AhorroDePuestoAvanzado;
+            Vector3? puesto = null;
+            foreach (var b in director.Banderas)
+            {
+                if (b == null || b.Dueno != bando) continue;
+                float d = Vector3.Distance(b.Posicion, destino.Value);
+                if (d >= mejor || HayRivalCerca(bando, b.Posicion)) continue;
+                mejor = d;
+                puesto = b.Posicion + (casa - b.Posicion).normalized * 6f;
+            }
+            return puesto;
+        }
+
+        static bool HayRivalCerca(TeamId bando, Vector3 p)
+        {
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s != null && s.Team != bando && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive
+                    && (s.transform.position - p).sqrMagnitude < AmenazaDePuestoAvanzado * AmenazaDePuestoAvanzado) return true;
+            }
+            return false;
         }
 
         UnidadDeDominio EntregarEspecial(PedidoEnCamino p)

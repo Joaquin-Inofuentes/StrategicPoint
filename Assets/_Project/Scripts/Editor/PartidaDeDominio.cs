@@ -20,7 +20,9 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
-            EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Dominio.unity");
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-escena");
+            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{(i >= 0 ? args[i + 1] : "SC_Dominio")}.unity");
             EditorApplication.isPlaying = true;
         }
 
