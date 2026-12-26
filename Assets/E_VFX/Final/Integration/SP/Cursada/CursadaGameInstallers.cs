@@ -34,6 +34,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
             SpCodeInstallerAsset wrapped = SpCodeInstallerAsset.Wrap(new CursadaInstaller(new SwitchedOutput(output), settings, true));
             into.Add(wrapped);
             created.Add(wrapped);
+            SpCodeInstallerAsset interferencia = SpCodeInstallerAsset.Wrap(new InterferenciaDelOficial());   // CU-07 del Oficial Inhibidor
+            into.Add(interferencia);
+            created.Add(interferencia);
             return true;
         }
 
