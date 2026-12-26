@@ -373,7 +373,7 @@ namespace SP.Presentation
             var c = tinte ?? new Color(1f, 0.8f, 0.4f, 1f);
             SpriteFx.Lanzar("muzzle_01", pos + dir * 0.3f * size, c, 0.9f * size, 3f * size, 0.1f, Random.Range(0f, 360f), default, 0f, 7);
             SpriteFx.Lanzar("flare_01", pos + dir * 0.15f * size, new Color(1f, 0.95f, 0.8f, 1f), 0.7f * size, 2f * size, 0.07f, 0f, default, 0f, 8);
-            SpriteFx.Lanzar("smoke_02", pos + dir * 0.8f * size, new Color(0.62f, 0.6f, 0.57f, 0.5f), 0.4f * size, 1.8f * size, 0.7f, Random.Range(-40f, 40f), dir * 5f * size + Vector3.up * 0.6f, 2.5f, 1);
+            // Pedido: sin humito al disparar (molestaba). SpriteFx.Lanzar("smoke_02", pos + dir * 0.8f * size, new Color(0.62f, 0.6f, 0.57f, 0.5f), 0.4f * size, 1.8f * size, 0.7f, Random.Range(-40f, 40f), dir * 5f * size + Vector3.up * 0.6f, 2.5f, 1);
         }
 
         public static void SpawnShockwaveRing(Vector3 center, float radius)

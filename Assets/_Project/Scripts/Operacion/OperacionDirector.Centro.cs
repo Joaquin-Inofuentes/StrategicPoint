@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -52,7 +52,7 @@ namespace SP.Operacion
             // Refuerzos: clones inactivos de un soldado de reserva, repartidos por las 5 entradas.
             var rnd = new System.Random(20261018);
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            int refuerzos = SP.Core.Dificultad.Cantidad(RefuerzosDelCentro);   // C2: segun la dificultad
+            int refuerzos = MitadDeLaCantidad(SP.Core.Dificultad.Cantidad(RefuerzosDelCentro));   // C2: segun la dificultad
             for (int k = 0; k < refuerzos; k++)
             {
                 Vector3 p; float yaw;
@@ -163,7 +163,7 @@ namespace SP.Operacion
                 foreach (var w in oleadasDelCentro) { if (plantilla != null) break; if (w?.soldados == null) continue; foreach (var s in w.soldados) if (s != null && s.Health != null) { plantilla = s; break; } }
             if (plantilla == null) { computadora.ForzarDesbloqueo(); return; }
             int cuantos = Dificultad.Activa ? (Dificultad.Actual == NivelDificultad.Facil ? GuarnicionFacil : Dificultad.Actual == NivelDificultad.Dificil ? GuarnicionDificil : GuarnicionMedia) : GuarnicionMedia;
-            cuantos = Mathf.Min(cuantos, PuntosDeGuarnicion.Length);
+            cuantos = MitadDeLaCantidad(Mathf.Min(cuantos, PuntosDeGuarnicion.Length));
             for (int k = 0; k < cuantos; k++)
             {
                 var p = PuntosDeGuarnicion[k];

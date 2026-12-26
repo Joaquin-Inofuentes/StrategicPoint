@@ -1,0 +1,1326 @@
+# REGISTRO DE SESION - Strategic Point
+# escena=SC_Operacion fecha=2026-12-15 21:30:38 unity=6000.6.2f1 intervalo=5s
+# Formato: bloque cada 5 s (JUGADOR / ACCIONES / ALIADOS / ENEMIGOS / VEHICULOS / MISION) + lineas sueltas [EVENTO|ORDEN|BAJA|POSESION|BUG].
+# Para volver a un momento: SesionLog.RestaurarBug(n) (n = numero de bug marcado con [U] o [8]).
+
+[T+0000.0s juego=0000.0] EVENTO: FASE de la Operacion -> Infiltrar
+=== BLOQUE 1 [T+0010.8s juego=0000.0 | escena SC_Operacion] ===
+JUGADOR: (ninguno poseido)
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-2.5,0.8,-372.0) yaw=0 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=0 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(2.5,0.8,-373.6) yaw=0 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(42.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(34.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-47.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(20.0,0.8,-126.7) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-20.0,0.8,-151.7) yaw=180 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-42.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-28.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(9.0,0.8,-112.0) yaw=180 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(48.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 0.40
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=98.5,23.8,-352.8;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+=== BLOQUE 2 [T+0025.0s juego=0002.1 | escena SC_Operacion] ===
+JUGADOR: (ninguno poseido)
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-2.5,0.8,-372.0) yaw=0 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=0 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(2.5,0.8,-373.6) yaw=0 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(42.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(34.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-47.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(20.0,0.8,-126.7) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-20.0,0.8,-151.7) yaw=180 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-42.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-28.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(9.0,0.8,-112.0) yaw=180 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(48.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 2.25
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=41.1,17.1,-365.2;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0026.9s juego=0004.0] EVENTO: DIFICULTAD ADAPTATIVA: dano enemigo x1,12 (escuadra 100% de vida, 0 caidos recientes)
+=== BLOQUE 3 [T+0030.0s juego=0007.1 | escena SC_Operacion] ===
+JUGADOR: (ninguno poseido)
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-2.5,0.8,-372.0) yaw=0 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=0 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(2.5,0.8,-373.6) yaw=0 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(42.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(34.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-47.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(20.0,0.8,-126.7) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-20.0,0.8,-151.7) yaw=180 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-42.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-28.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(9.0,0.8,-112.0) yaw=180 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(48.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 7.24
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=-0.4,12.4,-374.1;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0034.9s juego=0012.0] EVENTO: DIFICULTAD ADAPTATIVA: dano enemigo x1,24 (escuadra 100% de vida, 0 caidos recientes)
+=== BLOQUE 4 [T+0035.0s juego=0012.1 | escena SC_Operacion] ===
+JUGADOR: (ninguno poseido)
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-2.5,0.8,-372.0) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(2.5,0.8,-373.6) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(42.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(34.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(53.0,0.8,-184.1) yaw=180 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-10.0,0.8,-195.0) yaw=180 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-47.5,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(20.0,0.8,-126.7) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-20.0,0.8,-151.7) yaw=180 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-42.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-28.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(9.0,0.8,-112.0) yaw=180 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(48.0,0.8,-179.7) yaw=180 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 12.24
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=-60.7,70.1,-355.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0036.0s juego=0012.8] EVENTO: PARTIDA: guardada (auto: inicio objetivo 1 + fin cinemática de apertura) objetivo 1 fase Infiltrar
+=== BLOQUE 5 [T+0040.0s juego=0016.8 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(14.7,0.8,-192.6) yaw=0 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(26.3,0.8,-180.0) yaw=201 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(40.3,0.8,-180.7) yaw=190 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(31.8,0.8,-180.5) yaw=190 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-50.0,0.8,-182.6) yaw=330 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-35.7,0.8,-180.6) yaw=190 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(56.0,0.8,-182.4) yaw=331 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-5.6,0.8,-192.3) yaw=345 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-49.6,0.8,-180.1) yaw=190 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(11.5,0.8,-129.2) yaw=91 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-19.7,0.8,-154.3) yaw=90 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-44.3,0.8,-180.8) yaw=190 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-26.7,0.8,-178.3) yaw=86 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(8.7,0.8,-109.9) yaw=279 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(45.8,0.8,-180.2) yaw=190 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 16.97
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0043.3s juego=0020.1] EVENTO: DIFICULTAD ADAPTATIVA: dano enemigo x1,36 (escuadra 100% de vida, 0 caidos recientes)
+=== BLOQUE 6 [T+0045.0s juego=0021.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(14.3,0.8,-197.8) yaw=90 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.5,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(43.6,0.8,-182.7) yaw=89 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(35.1,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-49.3,0.8,-183.7) yaw=330 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.3,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(57.4,0.8,-185.0) yaw=353 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-5.3,0.8,-197.5) yaw=67 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-49.4,0.8,-180.7) yaw=154 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(11.0,0.8,-124.2) yaw=38 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-20.5,0.8,-149.2) yaw=270 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-40.9,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-26.2,0.8,-177.9) yaw=46 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(7.5,0.8,-109.7) yaw=279 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(46.8,0.8,-182.7) yaw=129 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 21.98
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+=== BLOQUE 7 [T+0050.1s juego=0026.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(8.8,0.8,-197.8) yaw=90 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(30.8,0.8,-180.2) yaw=4 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(44.8,0.8,-179.0) yaw=6 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(36.4,0.8,-179.0) yaw=4 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-48.3,0.8,-185.7) yaw=11 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-31.3,0.8,-180.8) yaw=5 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(57.5,0.8,-186.6) yaw=60 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-10.8,0.8,-197.8) yaw=90 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-45.3,0.8,-181.0) yaw=120 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(10.3,0.8,-127.1) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-23.5,0.8,-154.3) yaw=90 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-39.6,0.8,-178.7) yaw=4 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-27.9,0.8,-179.2) yaw=54 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(7.2,0.8,-109.8) yaw=270 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(50.2,0.8,-180.3) yaw=6 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 27.00
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0051.3s juego=0028.1] EVENTO: DIFICULTAD ADAPTATIVA: dano enemigo x1,48 (escuadra 100% de vida, 0 caidos recientes)
+=== BLOQUE 8 [T+0055.1s juego=0031.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(5.5,0.8,-195.6) yaw=180 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(28.8,0.8,-178.3) yaw=270 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(41.0,0.8,-177.4) yaw=281 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(32.3,0.8,-177.4) yaw=281 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-48.9,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-33.0,0.8,-177.7) yaw=280 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(56.2,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-14.5,0.8,-196.1) yaw=180 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-45.9,0.8,-178.0) yaw=330 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(11.5,0.8,-129.2) yaw=91 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-16.6,0.8,-149.2) yaw=270 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-43.2,0.8,-177.4) yaw=278 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-29.4,0.8,-180.4) yaw=33 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(6.9,0.8,-110.8) yaw=226 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(47.8,0.8,-177.6) yaw=280 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 32.03
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0059.3s juego=0036.1] EVENTO: DIFICULTAD ADAPTATIVA: dano enemigo x1,60 (escuadra 100% de vida, 0 caidos recientes)
+=== BLOQUE 9 [T+0060.1s juego=0036.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(7.5,0.8,-192.2) yaw=270 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(26.3,0.8,-179.7) yaw=216 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(40.5,0.8,-182.3) yaw=160 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(31.9,0.8,-182.1) yaw=162 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-50.6,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-35.6,0.8,-180.2) yaw=190 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(53.2,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-13.4,0.8,-192.2) yaw=270 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-49.4,0.8,-179.1) yaw=208 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(13.3,0.8,-124.2) yaw=90 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-27.1,0.8,-154.3) yaw=90 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-44.4,0.8,-181.6) yaw=190 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-30.0,0.8,-181.4) yaw=356 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(6.2,0.8,-112.3) yaw=204 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(45.9,0.8,-179.8) yaw=189 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 37.22
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+=== BLOQUE 10 [T+0065.1s juego=0041.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 pitch=0 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(-3.0,0.8,-371.8) yaw=287 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(0.0,0.8,-372.8) yaw=312 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(3.0,0.8,-373.8) yaw=319 ia=Patrol obj=-
+ENEMIGOS (45 vivos, 70 en reserva):
+  Enemigo#1                Enemy     hp=189/189 pos=(14.3,0.8,-322.1) yaw=195 ia=Patrol obj=- cobertura agachado
+  Enemigo#2                Enemy     hp=189/189 pos=(45.5,2.9,-272.0) yaw=270 ia=Patrol obj=- enVehiculo
+  Enemigo#3                Enemy     hp=189/189 pos=(31.7,0.8,-231.0) yaw=190 ia=Patrol obj=- cobertura agachado
+  Enemigo#4                Enemy     hp=189/189 pos=(-23.7,0.8,-304.5) yaw=161 ia=Patrol obj=- cobertura agachado
+  Enemigo#5                Enemy     hp=189/189 pos=(-29.7,0.8,-294.5) yaw=159 ia=Patrol obj=- cobertura agachado
+  Enemigo#6                Enemy     hp=189/189 pos=(13.3,0.8,-192.2) yaw=292 ia=Patrol obj=-
+  Enemigo#7                Enemy     hp=189/189 pos=(-22.5,7.2,-316.0) yaw=43 ia=Patrol obj=- enVehiculo
+  Enemigo#8                Enemy     hp=189/189 pos=(27.7,0.8,-182.7) yaw=98 ia=Patrol obj=-
+  Enemigo#9                Enemy     hp=189/189 pos=(38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#10               Enemy     hp=189/189 pos=(56.7,7.2,-304.2) yaw=286 ia=Patrol obj=- enVehiculo
+  Enemigo#11               Enemy     hp=189/189 pos=(-17.7,0.8,-270.5) yaw=170 ia=Patrol obj=- cobertura agachado
+  Enemigo#12               Enemy     hp=189/189 pos=(6.3,0.8,-236.5) yaw=183 ia=Patrol obj=- cobertura agachado
+  Enemigo#13               Enemy     hp=189/189 pos=(55.0,13.4,-228.0) yaw=270 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#14               Enemy     hp=189/189 pos=(-28.1,0.8,-231.3) yaw=168 ia=Patrol obj=- cobertura agachado
+  Enemigo#18               Enemy     hp=189/189 pos=(-29.8,0.8,-318.5) yaw=151 ia=Patrol obj=- cobertura agachado
+  Enemigo#19               Enemy     hp=189/189 pos=(43.9,0.8,-182.7) yaw=91 ia=Patrol obj=-
+  Enemigo#20               Enemy     hp=189/189 pos=(35.6,0.8,-182.7) yaw=91 ia=Patrol obj=-
+  Enemigo#21               Enemy     hp=189/189 pos=(-52.8,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#22               Enemy     hp=189/189 pos=(35.8,0.8,-237.3) yaw=194 ia=Patrol obj=- cobertura agachado
+  Enemigo#23               Enemy     hp=189/189 pos=(-32.8,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#24               Enemy     hp=189/189 pos=(-13.7,0.8,-322.1) yaw=165 ia=Patrol obj=- cobertura agachado
+  Enemigo#25               Enemy     hp=189/189 pos=(51.0,0.8,-187.2) yaw=90 ia=Patrol obj=-
+  Enemigo#26               Enemy     hp=189/189 pos=(34.0,0.8,-304.0) yaw=205 ia=Patrol obj=- cobertura agachado
+  Enemigo#27               Enemy     hp=189/189 pos=(30.0,0.8,-293.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#28               Enemy     hp=189/189 pos=(38.5,0.8,-291.3) yaw=206 ia=Patrol obj=- cobertura agachado
+  Enemigo#29               Enemy     hp=189/189 pos=(-26.7,0.8,-266.5) yaw=166 ia=Patrol obj=- cobertura agachado
+  Enemigo#30               Enemy     hp=189/189 pos=(-56.6,7.2,-225.7) yaw=120 ia=Patrol obj=- enVehiculo
+  Enemigo#31               Enemy     hp=189/189 pos=(-6.9,0.8,-192.2) yaw=281 ia=Patrol obj=-
+  Enemigo#32               Enemy     hp=189/189 pos=(-5.7,0.8,-236.5) yaw=177 ia=Patrol obj=- cobertura agachado
+  Enemigo#33               Enemy     hp=189/189 pos=(-49.5,0.8,-180.8) yaw=164 ia=Patrol obj=-
+  Enemigo#34               Enemy     hp=189/189 pos=(10.3,0.8,-128.6) yaw=180 ia=Patrol obj=-
+  Enemigo#35               Enemy     hp=189/189 pos=(26.7,0.8,-322.2) yaw=209 ia=Patrol obj=- cobertura agachado
+  Enemigo#36               Enemy     hp=189/189 pos=(-38.0,4.8,-172.3) yaw=180 ia=Patrol obj=- enVehiculo
+  Enemigo#37               Enemy     hp=189/189 pos=(-27.7,0.8,-278.5) yaw=164 ia=Patrol obj=- cobertura agachado
+  Enemigo#38               Enemy     hp=189/189 pos=(-45.5,2.9,-232.0) yaw=90 ia=Patrol obj=- enVehiculo
+  Enemigo#39               Enemy     hp=189/189 pos=(38.5,0.8,-272.8) yaw=199 ia=Patrol obj=- cobertura agachado
+  Enemigo#40               Enemy     hp=189/189 pos=(-12.1,0.8,-149.2) yaw=271 ia=Patrol obj=-
+  Enemigo#41               Enemy     hp=189/189 pos=(-41.5,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#42               Enemy     hp=189/189 pos=(-27.3,0.8,-182.7) yaw=44 ia=Patrol obj=-
+  Enemigo#43               Enemy     hp=189/189 pos=(5.9,0.8,-113.0) yaw=205 ia=Patrol obj=-
+  Enemigo#44               Enemy     hp=189/189 pos=(22.2,0.8,-301.8) yaw=197 ia=Patrol obj=- cobertura agachado
+  Enemigo#45               Enemy     hp=189/189 pos=(-19.9,0.8,-285.0) yaw=167 ia=Patrol obj=- cobertura agachado
+  Enemigo#46               Enemy     hp=189/189 pos=(47.6,0.8,-182.7) yaw=90 ia=Patrol obj=-
+  Enemigo#47               Enemy     hp=189/189 pos=(-56.5,13.4,-295.5) yaw=90 ia=Patrol obj=- enVehiculo agachado
+  Enemigo#48               Enemy     hp=189/189 pos=(16.4,7.2,-231.4) yaw=211 ia=Patrol obj=- enVehiculo
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Infiltrar
+  Operacion.reloj = 42.04
+  Operacion.puestoActual = 0
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.puestoEste = volado=False;mecha=0.00;guardiasVivos=5
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.cuartelVivos = 28
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0066.7s juego=0043.5] EVENTO: FASE de la Operacion -> Resistir
+[T+0066.7s juego=0043.5] EVENTO: MANSION: arranca el asalto (plaza)
+[T+0067.8s juego=0045.0] EVENTO: PARTIDA: guardada (auto: inicio objetivo 5) objetivo 5 fase Resistir
+=== BLOQUE 11 [T+0070.1s juego=0049.7 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(246.0,0.8,230.2) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=Cubrirse
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(244.5,0.8,227.4) yaw=90 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(246.0,0.8,230.2) yaw=90 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(243.0,0.8,224.6) yaw=90 ia=Patrol obj=-
+ENEMIGOS (4 vivos, 115 en reserva):
+  Enemigo#119              Enemy     hp=189/189 pos=(330.2,0.8,174.1) yaw=279 ia=Patrol obj=-
+  Enemigo#120              Enemy     hp=189/189 pos=(362.0,4.2,253.6) yaw=269 ia=Patrol obj=-
+  Enemigo#121              Enemy     hp=94/94 pos=(364.5,4.2,253.4) yaw=270 ia=Patrol obj=-
+  Enemigo#122              Enemy     hp=189/189 pos=(341.5,0.8,165.0) yaw=329 ia=Patrol obj=-
+VEHICULOS (3):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  HeliDeDescarga       bando=Enemy hp=273/273 pos=(342.5,14.3,164.9) yaw=140 ocupantes=[]
+  HeliDeDescarga       bando=Enemy hp=273/273 pos=(385.8,14.8,256.9) yaw=220 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 6.26
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = 
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=False;pos=330.0,70.0,380.0;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0071.7s juego=0052.8] EVENTO: FASE de la Operacion -> Resistir
+[T+0071.7s juego=0052.8] EVENTO: MANSION: arranca el asalto (plaza)
+[T+0071.7s juego=0052.8] EVENTO: MANSION: milicianos liberados
+[T+0071.7s juego=0052.8] EVENTO: MANSION: azotea
+[T+0071.7s juego=0052.8] EVENTO: HALCON: entra el helicoptero enemigo
+[T+0071.8s juego=0053.0] EVENTO: HALCON: estado Recargando (7,4 s)
+=== BLOQUE 12 [T+0075.1s juego=0059.2 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(315.5,20.3,269.0) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(312.8,20.3,270.8) yaw=90 ia=Patrol obj=-
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(315.5,20.3,269.0) yaw=90 ia=Patrol obj=-
+  Soldado_3_Doc            Medic     hp=720/720 pos=(311.9,20.3,267.3) yaw=99 ia=Attack obj=Enemigo
+  MILICIANO 1              Assault   hp=640/640 pos=(317.3,20.3,266.4) yaw=180 ia=Patrol obj=-
+  MILICIANO 2              Medic     hp=640/640 pos=(315.2,20.3,272.9) yaw=180 ia=Patrol obj=-
+ENEMIGOS (2 vivos, 115 en reserva):
+  Enemigo#128              Enemy     hp=189/189 pos=(304.2,18.4,253.7) yaw=15 ia=Attack obj=Soldado_3_Doc
+  Enemigo#129              Enemy     hp=180/180 pos=(302.8,17.1,249.1) yaw=39 ia=Patrol obj=-
+VEHICULOS (3):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  HeliDeDescarga       bando=Enemy hp=273/273 pos=(266.0,14.1,200.0) yaw=156 ocupantes=[]
+  Halcon_Asalto_1      bando=Enemy hp=1680/1680 pos=(364.2,41.3,285.7) yaw=245 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 6.42
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=455.9,74.5,2257.4;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0075.7s juego=0060.4] EVENTO: HALCON: estado Metralleta (11,4 s)
+[T+0077.3s juego=0063.2] BAJA: Enemigo (Enemy/Enemy) en (314.3,268.3) por MILICIANO 1
+[T+0079.5s juego=0066.9] EVENTO: HALCON: entra el helicoptero enemigo
+[T+0079.5s juego=0066.9] EVENTO: MANSION: helicoptero de cuerdas 1 sobre (338.00, 19.52, 256.00) (4 soldados)
+=== BLOQUE 13 [T+0080.1s juego=0068.1 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(315.8,20.3,268.9) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 0.4 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=1
+   baja: Enemigo (Enemy/Enemy) en (314.3,268.3) por MILICIANO 1
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(303.2,20.3,271.3) yaw=295 ia=Attack obj=Enemigo yendoACobertura
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(315.8,20.3,268.9) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(305.4,20.3,279.4) yaw=274 ia=Follow obj=- siguiendoAuto sigueA=Soldado_2_Kes agachado
+  MILICIANO 1              Assault   hp=640/640 pos=(341.9,20.3,249.3) yaw=217 ia=Follow obj=- siguiendoAuto sigueA=Soldado_2_Kes
+  MILICIANO 2              Medic     hp=640/640 pos=(315.3,20.3,272.2) yaw=127 ia=Attack obj=Enemigo yendoACobertura
+ENEMIGOS (2 vivos, 115 en reserva):
+  Enemigo#128              Enemy     hp=33/189 pos=(306.0,19.7,257.3) yaw=20 ia=Attack obj=Soldado_1_Vega yendoACobertura
+  Enemigo#129              Enemy     hp=189/189 pos=(308.4,20.3,258.5) yaw=139 ia=Attack obj=Soldado_3_Doc yendoACobertura
+VEHICULOS (3):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  Halcon_Asalto_1      bando=Enemy hp=1536/1680 pos=(290.8,38.5,279.6) yaw=119 ocupantes=[]
+  Halcon_Cuerdas_2     bando=Enemy hp=1680/1680 pos=(249.6,45.8,223.8) yaw=69 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 15.34
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=439.1,74.5,2007.7;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0081.3s juego=0070.4] EVENTO: HALCON: despliegue sobre (338.00, 19.52, 256.00)
+[T+0082.0s juego=0071.9] EVENTO: HALCON: estado Canon (6,0 s)
+[T+0082.5s juego=0072.9] BAJA: Enemigo (Enemy/Enemy) en (337.4,257.7) por MILICIANO 1
+[T+0082.8s juego=0073.4] BAJA: Enemigo (Enemy/Enemy) en (337.6,257.0) por Soldado_3_Doc
+[T+0083.1s juego=0074.1] BAJA: Enemigo (Enemy/Enemy) en (338.3,255.1) por MILICIANO 1
+[T+0083.7s juego=0075.2] EVENTO: HALCON: despliegue terminado (4 soldados), pasa a atacar
+[T+0083.9s juego=0075.5] BAJA: Enemigo (Enemy/Enemy) en (317.3,269.2) por Soldado_3_Doc
+[T+0084.7s juego=0077.0] BAJA: Enemigo (Enemy/Enemy) en (347.0,247.1) por MILICIANO 1
+=== BLOQUE 14 [T+0085.1s juego=0077.8 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(314.8,20.3,269.9) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 1.4 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=5
+   baja: Enemigo (Enemy/Enemy) en (337.4,257.7) por MILICIANO 1
+   baja: Enemigo (Enemy/Enemy) en (337.6,257.0) por Soldado_3_Doc
+   baja: Enemigo (Enemy/Enemy) en (338.3,255.1) por MILICIANO 1
+   baja: Enemigo (Enemy/Enemy) en (317.3,269.2) por Soldado_3_Doc
+   baja: Enemigo (Enemy/Enemy) en (347.0,247.1) por MILICIANO 1
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(313.5,20.3,274.8) yaw=135 ia=Attack obj=Enemigo yendoACobertura
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(314.8,20.3,269.9) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(316.5,20.3,268.1) yaw=240 ia=Attack obj=Enemigo agachado
+  MILICIANO 1              Assault   hp=640/640 pos=(343.2,20.3,267.8) yaw=359 ia=Follow obj=- siguiendoAuto sigueA=Soldado_2_Kes
+  MILICIANO 2              Medic     hp=640/640 pos=(321.3,20.3,252.9) yaw=259 ia=Chase obj=Enemigo siguiendoAuto
+ENEMIGOS (4 vivos, 115 en reserva):
+  Enemigo#128              Enemy     hp=115/189 pos=(304.4,20.3,247.0) yaw=72 ia=Attack obj=MILICIANO 2 cobertura
+  Enemigo#129              Enemy     hp=111/189 pos=(298.5,20.3,257.8) yaw=42 ia=Attack obj=Soldado_1_Vega agachado
+  Enemigo#131              Enemy     hp=189/189 pos=(325.2,17.1,283.8) yaw=219 ia=Chase obj=MILICIANO 2
+  Enemigo#133              Enemy     hp=378/378 pos=(325.0,17.6,280.6) yaw=160 ia=Chase obj=MILICIANO 1
+VEHICULOS (3):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  Halcon_Asalto_1      bando=Enemy hp=1536/1680 pos=(295.1,39.2,245.3) yaw=52 ocupantes=[]
+  Halcon_Cuerdas_2     bando=Enemy hp=1680/1680 pos=(364.6,37.8,255.7) yaw=287 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 24.97
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=420.9,74.5,1737.8;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0085.3s juego=0078.0] EVENTO: HALCON: estado Recargando (7,3 s)
+[T+0085.6s juego=0078.7] BAJA: Enemigo (Enemy/Enemy) en (298.5,257.8) por Soldado_3_Doc
+[T+0086.0s juego=0079.4] BAJA: Enemigo (Enemy/Enemy) en (306.5,248.5) por Soldado_3_Doc
+[T+0086.4s juego=0080.3] EVENTO: HALCON: estado Recargando (9,6 s)
+[T+0087.0s juego=0081.5] EVENTO: HALCON: derribado
+[T+0087.5s juego=0082.5] EVENTO: HALCON: derribado
+=== BLOQUE 15 [T+0090.2s juego=0087.8 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(314.8,20.3,269.9) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=2
+   baja: Enemigo (Enemy/Enemy) en (298.5,257.8) por Soldado_3_Doc
+   baja: Enemigo (Enemy/Enemy) en (306.5,248.5) por Soldado_3_Doc
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(313.3,20.3,276.1) yaw=116 ia=Attack obj=Enemigo
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(314.8,20.3,269.9) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(304.9,20.3,270.5) yaw=289 ia=Attack obj=Enemigo yendoACobertura
+  MILICIANO 1              Assault   hp=640/640 pos=(342.2,20.3,262.8) yaw=23 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+  MILICIANO 2              Medic     hp=640/640 pos=(340.7,20.3,257.9) yaw=0 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+ENEMIGOS (6 vivos, 115 en reserva):
+  Enemigo#131              Enemy     hp=189/189 pos=(326.3,19.3,276.0) yaw=174 ia=Chase obj=MILICIANO 2
+  Enemigo#133              Enemy     hp=378/378 pos=(327.4,20.0,271.8) yaw=236 ia=Attack obj=Soldado_2_Kes cobertura
+  Enemigo#138              Enemy     hp=189/189 pos=(338.2,17.5,280.9) yaw=187 ia=Chase obj=Soldado_1_Vega
+  Enemigo#139              Enemy     hp=94/94 pos=(341.7,20.2,261.4) yaw=19 ia=Chase obj=Soldado_1_Vega
+  Enemigo#140              Enemy     hp=189/189 pos=(337.6,18.7,277.5) yaw=162 ia=Attack obj=MILICIANO 1 cobertura
+  Enemigo#141              Enemy     hp=189/189 pos=(340.6,18.5,278.0) yaw=195 ia=Attack obj=MILICIANO 1 yendoACobertura
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 34.95
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=402.1,74.5,1458.1;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+=== BLOQUE 16 [T+0095.2s juego=0097.6 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(313.7,20.3,270.2) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 1.2 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(301.0,20.3,275.3) yaw=0 ia=Attack obj=Enemigo yendoACobertura
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(313.7,20.3,270.2) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(320.5,20.3,266.9) yaw=114 ia=Attack obj=Enemigo yendoACobertura
+  MILICIANO 1              Assault   hp=640/640 pos=(338.8,20.3,282.8) yaw=149 ia=Attack obj=Enemigo cobertura siguiendoAuto
+  MILICIANO 2              Medic     hp=640/640 pos=(342.8,20.3,274.5) yaw=234 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+ENEMIGOS (9 vivos, 115 en reserva):
+  Enemigo#131              Enemy     hp=189/189 pos=(325.7,18.6,277.7) yaw=191 ia=Chase obj=MILICIANO 2
+  Enemigo#133              Enemy     hp=378/378 pos=(327.4,20.0,271.8) yaw=3 ia=Attack obj=Soldado_3_Doc cobertura
+  Enemigo#138              Enemy     hp=189/189 pos=(336.2,20.3,271.5) yaw=68 ia=Attack obj=MILICIANO 2 cobertura
+  Enemigo#139              Enemy     hp=94/94 pos=(343.0,20.2,275.9) yaw=186 ia=Chase obj=Soldado_1_Vega
+  Enemigo#140              Enemy     hp=189/189 pos=(337.4,20.3,272.8) yaw=224 ia=Attack obj=MILICIANO 2 yendoACobertura
+  Enemigo#141              Enemy     hp=189/189 pos=(340.8,20.3,272.9) yaw=349 ia=Attack obj=MILICIANO 1 agachado
+  Enemigo#142              Enemy     hp=378/378 pos=(306.3,18.7,254.5) yaw=50 ia=Attack obj=Soldado_3_Doc cobertura agachado
+  Enemigo#143              Enemy     hp=2268/2268 pos=(306.1,17.9,252.1) yaw=6 ia=Patrol obj=-
+  Enemigo#144              Enemy     hp=189/189 pos=(303.2,17.8,251.9) yaw=12 ia=Chase obj=MILICIANO 1
+VEHICULOS (1):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 44.97
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=383.3,74.5,1177.5;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0095.3s juego=0097.9] EVENTO: HALCON: entra el helicoptero enemigo
+[T+0095.3s juego=0097.9] EVENTO: MANSION: helicoptero de cuerdas 2 sobre (338.00, 19.52, 256.00) (4 soldados)
+[T+0097.1s juego=0101.4] EVENTO: HALCON: despliegue sobre (338.00, 19.52, 256.00)
+[T+0099.5s juego=0105.7] BAJA: Enemigo (Enemy/Enemy) en (307.6,260.5) por Soldado_1_Vega
+[T+0099.5s juego=0105.8] EVENTO: HALCON: despliegue terminado (4 soldados), pasa a atacar
+[T+0100.2s juego=0106.9] BAJA: Enemigo (Enemy/Enemy) en (306.3,255.7) por Soldado_1_Vega
+=== BLOQUE 17 [T+0100.2s juego=0106.9 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(313.9,20.3,269.6) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 0.7 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=2
+   baja: Enemigo (Enemy/Enemy) en (307.6,260.5) por Soldado_1_Vega
+   baja: Enemigo (Enemy/Enemy) en (306.3,255.7) por Soldado_1_Vega
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(310.7,20.3,284.2) yaw=189 ia=Attack obj=Enemigo cobertura
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(313.9,20.3,269.6) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(337.2,20.3,254.8) yaw=327 ia=Attack obj=Enemigo yendoACobertura
+  MILICIANO 1              Assault   hp=640/640 pos=(342.8,20.3,273.5) yaw=270 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+  MILICIANO 2              Medic     hp=640/640 pos=(343.0,20.3,249.7) yaw=201 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+ENEMIGOS (12 vivos, 115 en reserva):
+  Enemigo#131              Enemy     hp=189/189 pos=(325.0,20.3,268.2) yaw=284 ia=Attack obj=Soldado_2_Kes yendoACobertura
+  Enemigo#133              Enemy     hp=378/378 pos=(329.0,20.0,271.1) yaw=262 ia=Attack obj=Soldado_2_Kes cobertura
+  Enemigo#138              Enemy     hp=189/189 pos=(337.4,20.3,271.8) yaw=265 ia=Attack obj=Soldado_2_Kes cobertura agachado
+  Enemigo#139              Enemy     hp=94/94 pos=(343.6,20.2,251.1) yaw=201 ia=Chase obj=Soldado_1_Vega
+  Enemigo#140              Enemy     hp=189/189 pos=(335.4,20.3,277.6) yaw=117 ia=Attack obj=MILICIANO 1 cobertura
+  Enemigo#141              Enemy     hp=189/189 pos=(338.5,17.5,280.8) yaw=10 ia=Chase obj=MILICIANO 1
+  Enemigo#143              Enemy     hp=2268/2268 pos=(306.8,18.3,253.4) yaw=7 ia=Chase obj=Soldado_1_Vega
+  Enemigo#145              Enemy     hp=47/189 pos=(329.7,20.3,248.2) yaw=31 ia=Attack obj=Enemigo cobertura agachado
+  Enemigo#146              Enemy     hp=55/189 pos=(338.0,20.3,261.8) yaw=157 ia=Attack obj=MILICIANO 2 agachado
+  Enemigo#147              Enemy     hp=10/189 pos=(334.9,20.4,259.4) yaw=140 ia=Attack obj=MILICIANO 2 agachado
+  Enemigo#148              Enemy     hp=15/189 pos=(338.3,20.3,258.6) yaw=152 ia=Attack obj=MILICIANO 2 agachado
+  Enemigo#149              Enemy     hp=189/189 pos=(324.5,17.1,283.1) yaw=78 ia=Chase obj=Soldado_1_Vega
+VEHICULOS (2):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  Halcon_Cuerdas_3     bando=Enemy hp=1680/1680 pos=(351.8,32.6,250.7) yaw=299 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 54.26
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=365.8,72.4,917.1;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0101.6s juego=0109.7] BAJA: Enemigo (Enemy/Enemy) en (336.4,271.8) por MILICIANO 1
+[T+0102.2s juego=0110.9] EVENTO: HALCON: estado Recargando (11,9 s)
+=== BLOQUE 18 [T+0105.2s juego=0117.0 | escena SC_Operacion] ===
+JUGADOR: Soldado_2_Kes (Flanker) hp=720/720 pos=(314.0,20.3,270.1) yaw=90 pitch=0 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 6.8 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=1
+   baja: Enemigo (Enemy/Enemy) en (336.4,271.8) por MILICIANO 1
+ALIADOS (5):
+  Soldado_1_Vega           Assault   hp=720/720 pos=(305.2,20.3,276.9) yaw=160 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+  Soldado_2_Kes            Flanker   hp=720/720 pos=(314.0,20.3,270.1) yaw=90 ia=Chase obj=Enemigo
+  Soldado_3_Doc            Medic     hp=720/720 pos=(301.0,20.3,282.1) yaw=5 ia=Attack obj=Enemigo yendoACobertura
+  MILICIANO 1              Assault   hp=640/640 pos=(342.8,20.3,273.5) yaw=270 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+  MILICIANO 2              Medic     hp=640/640 pos=(340.7,20.3,282.8) yaw=180 ia=Attack obj=Enemigo yendoACobertura siguiendoAuto
+ENEMIGOS (14 vivos, 115 en reserva):
+  Enemigo#131              Enemy     hp=189/189 pos=(328.7,20.3,277.5) yaw=66 ia=Attack obj=Soldado_1_Vega
+  Enemigo#133              Enemy     hp=378/378 pos=(328.2,20.0,272.3) yaw=209 ia=Attack obj=MILICIANO 1 cobertura
+  Enemigo#139              Enemy     hp=94/94 pos=(344.0,20.2,273.7) yaw=261 ia=Chase obj=Soldado_1_Vega
+  Enemigo#140              Enemy     hp=111/189 pos=(336.4,20.3,271.8) yaw=21 ia=Attack obj=MILICIANO 2 cobertura
+  Enemigo#141              Enemy     hp=189/189 pos=(338.5,17.5,280.9) yaw=10 ia=Chase obj=MILICIANO 1
+  Enemigo#143              Enemy     hp=2268/2268 pos=(307.6,20.3,260.2) yaw=33 ia=Attack obj=Soldado_2_Kes cobertura quieto agachado
+  Enemigo#145              Enemy     hp=114/189 pos=(329.7,20.3,248.2) yaw=35 ia=Attack obj=Enemigo cobertura
+  Enemigo#146              Enemy     hp=112/189 pos=(340.3,20.3,263.6) yaw=14 ia=Attack obj=MILICIANO 1 agachado
+  Enemigo#147              Enemy     hp=61/189 pos=(334.9,20.3,255.8) yaw=24 ia=Attack obj=MILICIANO 1 agachado
+  Enemigo#148              Enemy     hp=59/189 pos=(344.7,20.3,255.1) yaw=354 ia=Attack obj=MILICIANO 1 cobertura agachado
+  Enemigo#149              Enemy     hp=189/189 pos=(326.7,20.3,271.8) yaw=70 ia=Attack obj=Soldado_2_Kes yendoACobertura
+  Enemigo#150              Enemy     hp=189/189 pos=(326.0,18.8,277.2) yaw=114 ia=Chase obj=Soldado_2_Kes
+  Enemigo#151              Enemy     hp=2268/2268 pos=(323.2,18.9,276.9) yaw=181 ia=Patrol obj=-
+  Enemigo#152              Enemy     hp=378/378 pos=(324.8,17.9,279.6) yaw=193 ia=Patrol obj=-
+VEHICULOS (2):
+  Tanque_Fuga          bando=Player hp=1600/1600 pos=(0.0,0.7,22.0) yaw=0 ocupantes=[]
+  Halcon_Cuerdas_3     bando=Enemy hp=1680/1680 pos=(347.5,42.5,281.7) yaw=238 ocupantes=[]
+MISION:
+  Operacion.fase = Resistir
+  Operacion.reloj = 64.23
+  Operacion.puestoActual = 1
+  Operacion.subfase = 0
+  Operacion.enTanque = False
+  Operacion.indiceRuta = 0
+  Operacion.autosDestruidos = 0
+  Operacion.hackSegundos = -1.00
+  Operacion.oleadasCentro = 
+  Operacion.oleadasCiudad = 
+  Operacion.puestoOeste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.puestoEste = volado=True;mecha=0.00;guardiasVivos=0
+  Operacion.computadora = progreso=0.00;completo=False;operador=-
+  Operacion.milicianos = Prisionero_1,Prisionero_2
+  Operacion.relojEfectivo = 0.00
+  Operacion.radioTomada = False
+  Operacion.sectoresCaidos = 
+  Operacion.pasosMando = 
+  Operacion.operador = 
+  Operacion.primerIngreso = False
+  Operacion.unidadA = 
+  Operacion.unidadC = 
+  Operacion.ordenSector = 
+  Operacion.oleadasMandoHechas = 
+  Operacion.relojOleada = -1.00
+  Operacion.civilVivo = False
+  Operacion.civilVida = 
+  Operacion.azoteasActivadas = 0
+  Operacion.azoteasMuertas = 
+  Operacion.cuartelVivos = 0
+  Operacion.torresCaidas = 
+  Operacion.reflectoresRotos = 
+  Operacion.generadorCaido = False
+  Operacion.heli = activo=True;pos=348.8,64.6,664.2;aterrizo=False
+  Operacion.terminalVolada = False
+  Operacion.muroSalidaCaido = False
+  Operacion.tomaJefeHecha = False
+  Operacion.cargaPorton = volado=False;mecha=0.00
+
+[T+0106.0s juego=0118.5] BAJA: Enemigo (Enemy/Enemy) en (344.4,273.9) por MILICIANO 1

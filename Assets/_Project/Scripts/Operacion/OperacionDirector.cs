@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -207,6 +207,7 @@ namespace SP.Operacion
         {
             // El cuartel se rediseño sobre el NavMesh horneado (contenedores, plaza): al arrancar se rehace con los colliders reales de la escena.
             NavMeshViva.Solicitar();
+            MitadDeEnemigosAntesDelTanque();   // pedido 2026-12-18: la mitad de enemigos antes del tanque
             Invoke(nameof(AmbientarLaRuta), 2f);   // bug #006: las escenas del entorno cargan un frame despues; con 2 s los colliders ya estan para no poner faroles dentro de un edificio
             // P10: si se llega por CONTINUAR, la partida se restaura al arrancar (en un host que sobrevive a SaltarA) y no se repiten las cinematicas.
             bool continuando = Application.isPlaying && PartidaGuardada.HayPendiente;
