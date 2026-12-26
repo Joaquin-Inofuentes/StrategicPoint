@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -189,7 +189,7 @@ namespace SP.UI
                 if (f.rt.GetComponent<Button>() != null)
                     foreach (var et in f.rt.GetComponentsInChildren<Text>(true))
                     {
-                        et.resizeTextForBestFit = true; et.resizeTextMinSize = 11; et.resizeTextMaxSize = 18;
+                        et.resizeTextForBestFit = true; et.resizeTextMinSize = 13; et.resizeTextMaxSize = 20;
                         et.verticalOverflow = VerticalWrapMode.Overflow;
                     }
             }

@@ -48,12 +48,12 @@ namespace SP.UI
             Separador(panel, "TituloSep", 0.3f);
 
             Boton(panel, font, "Pantalla", "MODO", () => { AjustesDeJuego.AlternarPantallaCompleta(); Refrescar(panel); });
-            Texto(panel, font, "ResolucionLabel", "RESOLUCION", 14, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
+            Texto(panel, font, "ResolucionLabel", "RESOLUCION", 17, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
             CrearDropdown(panel, font, "Resolucion");
             Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f); SP.Core.Loc.Alternar(); Refrescar(panel); });
             ConstruirGraficos(panel, font);
             ConstruirDano(panel, font);
-            Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 12, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
+            Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 16, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
         }
 
         // Requisito de entrega: calidad grafica e iluminacion modificables en partida (ademas de resolucion y sensibilidad). Cada boton cicla su valor,
