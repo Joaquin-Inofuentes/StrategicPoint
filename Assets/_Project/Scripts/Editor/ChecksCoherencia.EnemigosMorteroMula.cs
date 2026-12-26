@@ -26,7 +26,7 @@ namespace SP.EditorTools
             return s;
         }
 
-        static string ConEnemigos(Func<List<GameObject>, string> prueba)
+        static string ConEnemigosMorteroMula(Func<List<GameObject>, string> prueba)
         {
             var creados = new List<GameObject>();
             try { return prueba(creados); }
@@ -70,10 +70,10 @@ namespace SP.EditorTools
         [Coherencia("COH-ENE-03")]
         public static string Ene03_Mortero()
         {
-            var forma = ConEnemigos(c => FormaDeEnemigo(c, EnemigoMortero.Aplicar, EnemigoMortero.TopeSimultaneo));
+            var forma = ConEnemigosMorteroMula(c => FormaDeEnemigo(c, EnemigoMortero.Aplicar, EnemigoMortero.TopeSimultaneo));
             if (forma != null) return forma;
 
-            var tiro = ConEnemigos(c =>
+            var tiro = ConEnemigosMorteroMula(c =>
             {
                 var aliado = SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, 30f), 1000);
                 var e = EnemigoMortero.Aplicar(SoldadoDeEnemigo(c, TeamId.Enemy, new Vector3(0f, 0.8f, 0f)));
@@ -89,7 +89,7 @@ namespace SP.EditorTools
             });
             if (tiro != null) return tiro;
 
-            var minimo = ConEnemigos(c =>
+            var minimo = ConEnemigosMorteroMula(c =>
             {
                 SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, 13.5f), 1000);
                 var e = EnemigoMortero.Aplicar(SoldadoDeEnemigo(c, TeamId.Enemy, new Vector3(0f, 0.8f, 0f)));
@@ -98,7 +98,7 @@ namespace SP.EditorTools
             });
             if (minimo != null) return minimo;
 
-            return ConEnemigos(c =>
+            return ConEnemigosMorteroMula(c =>
             {
                 SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, 10f), 1000);
                 var e = EnemigoMortero.Aplicar(SoldadoDeEnemigo(c, TeamId.Enemy, new Vector3(0f, 0.8f, 0f)));
@@ -111,10 +111,10 @@ namespace SP.EditorTools
         [Coherencia("COH-ENE-04")]
         public static string Ene04_Mula()
         {
-            var forma = ConEnemigos(c => FormaDeEnemigo(c, EnemigoMula.Aplicar, EnemigoMula.TopeSimultaneo));
+            var forma = ConEnemigosMorteroMula(c => FormaDeEnemigo(c, EnemigoMula.Aplicar, EnemigoMula.TopeSimultaneo));
             if (forma != null) return forma;
 
-            var combate = ConEnemigos(c =>
+            var combate = ConEnemigosMorteroMula(c =>
             {
                 var aliado = SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, 36f), 1000);
                 var e = EnemigoMula.Aplicar(SoldadoDeEnemigo(c, TeamId.Enemy, new Vector3(0f, 0.8f, 0f)));
@@ -132,7 +132,7 @@ namespace SP.EditorTools
             });
             if (combate != null) return combate;
 
-            return ConEnemigos(c =>
+            return ConEnemigosMorteroMula(c =>
             {
                 var frente = SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, 10f));
                 var atras = SoldadoDeEnemigo(c, TeamId.Player, new Vector3(0f, 0.8f, -10f));
@@ -150,7 +150,7 @@ namespace SP.EditorTools
 
         // La MULA deja huellas de oruga chicas (CB-01) al andar.
         [Coherencia("COH-ENE-04b")]
-        public static string Ene04b_MulaDejaHuellas() => ConHuellas((director, huellas) => ConEnemigos(c =>
+        public static string Ene04b_MulaDejaHuellas() => ConHuellas((director, huellas) => ConEnemigosMorteroMula(c =>
         {
             var e = EnemigoMula.Aplicar(SoldadoDeEnemigo(c, TeamId.Enemy, new Vector3(0f, 0.8f, 0f)));
             director.Tick(0.05f);
