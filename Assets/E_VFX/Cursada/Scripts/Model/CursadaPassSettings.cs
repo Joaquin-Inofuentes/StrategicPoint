@@ -48,6 +48,15 @@ namespace DaVinci.VFXFinal.Cursada.Model
         public float WinDitherAmount = 0.7f;
         public float WinDitherSeconds = 2.5f;
 
+        /// <summary>Tope del pulso de dither por daño.</summary>
+        public float DamagePulseMax = 1f;
+
+        /// <summary>Segundos mínimos entre dos pulsos por daño (0 = sin espera). Bajo fuego sostenido la imagen queda limpia.</summary>
+        public float DamagePulseCooldown;
+
+        /// <summary>Pulso de pixelado por golpe fuerte y por objetivo cumplido (la derrota pixela siempre).</summary>
+        public bool EventPixelPulses = true;
+
         public static CursadaPassSettings CreateDefault()
         {
             return new CursadaPassSettings();
