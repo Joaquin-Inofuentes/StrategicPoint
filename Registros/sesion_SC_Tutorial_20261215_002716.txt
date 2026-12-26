@@ -1,0 +1,318 @@
+# REGISTRO DE SESION - Strategic Point
+# escena=SC_Tutorial fecha=2026-12-15 00:27:16 unity=6000.6.2f1 intervalo=5s
+# Formato: bloque cada 5 s (JUGADOR / ACCIONES / ALIADOS / ENEMIGOS / VEHICULOS / MISION) + lineas sueltas [EVENTO|ORDEN|BAJA|POSESION|BUG].
+# Para volver a un momento: SesionLog.RestaurarBug(n) (n = numero de bug marcado con [U] o [8]).
+
+[T+0030.8s juego=0021.9] EVENTO: Soldado_1_Vega estaba a 58 m (fuera del minimapa): vuelve SI O SI con Soldado_3_Doc
+[T+0000.0s juego=0021.9] EVENTO: Soldado_2_Kes estaba a 52 m (fuera del minimapa): vuelve SI O SI con Soldado_3_Doc
+=== BLOQUE 6 [T+0001.0s juego=0022.3 | escena SC_Tutorial] ===
+JUGADOR: Soldado_3_Doc (Assault) hp=180/180 pos=(26.0,0.8,44.0) yaw=180 pitch=0 modo=Fps asiento=- municion=24 apunta=Cubrirse
+ACCIONES (ultimos 5s): camino 2.9 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(26.0,0.8,44.0) yaw=180 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(1.1,0.8,-4.4) yaw=26 ia=Follow obj=- siguiendoAuto sigueA=Soldado_3_Doc
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(-21.1,0.8,43.7) yaw=93 ia=Follow obj=- siguiendoAuto sigueA=Soldado_3_Doc
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#13               Medic     hp=24/24 pos=(8.0,0.8,18.0) yaw=180 ia=Patrol obj=-
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 7 [T+0006.0s juego=0027.3 | escena SC_Tutorial] ===
+JUGADOR: Soldado_3_Doc (Assault) hp=180/180 pos=(26.0,0.8,44.0) yaw=252 pitch=-20 modo=Fps asiento=- municion=24 apunta=None
+ACCIONES (ultimos 5s): camino 9.1 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(26.0,0.8,44.0) yaw=252 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(27.0,0.8,47.5) yaw=26 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.8,0.8,46.5) yaw=93 ia=Idle obj=-
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#13               Medic     hp=24/24 pos=(8.0,0.8,18.0) yaw=180 ia=Patrol obj=-
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 8 [T+0011.0s juego=0032.3 | escena SC_Tutorial] ===
+JUGADOR: Soldado_3_Doc (Assault) hp=180/180 pos=(15.4,0.8,29.5) yaw=216 pitch=23 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 18.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.4,0.8,29.5) yaw=216 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(27.0,0.8,47.5) yaw=26 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.8,0.8,46.5) yaw=93 ia=Idle obj=-
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#13               Medic     hp=24/24 pos=(8.0,0.8,18.0) yaw=180 ia=Patrol obj=-
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+[T+0012.3s juego=0033.6] BAJA: Enemigo (Enemy/Medic) en (8.0,18.0) por Soldado_3_Doc
+[T+0014.7s juego=0035.3] POSESION: soldado elegido: Soldado_3_Doc -> Soldado_1_Vega
+=== BLOQUE 9 [T+0016.0s juego=0036.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(27.0,0.8,47.5) yaw=26 pitch=1 modo=Fps asiento=- municion=24 apunta=Obstacle
+ACCIONES (ultimos 5s): camino 3.7 m | disparos=1 | ordenes=0 | cambios de soldado=1 | bajas=1
+   disparo: dir=(-0.49,-0.18,-0.86) yaw=-150° apunta=Enemy:Enemigo
+   eligio: Soldado_3_Doc -> Soldado_1_Vega
+   baja: Enemigo (Enemy/Medic) en (8.0,18.0) por Soldado_3_Doc
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(27.0,0.8,47.5) yaw=26 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.8,0.8,46.5) yaw=93 ia=Idle obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 10 [T+0021.0s juego=0041.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=257 pitch=11 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 4.4 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=257 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura agachado
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 11 [T+0026.0s juego=0046.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 12 [T+0031.0s juego=0051.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 13 [T+0036.0s juego=0056.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 14 [T+0041.0s juego=0061.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 15 [T+0046.0s juego=0066.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 16 [T+0051.0s juego=0071.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 17 [T+0056.0s juego=0076.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 18 [T+0061.1s juego=0081.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 19 [T+0066.1s juego=0086.6 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura agachado
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 20 [T+0071.1s juego=0091.7 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(28.9,0.8,51.5) yaw=260 pitch=12 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(28.9,0.8,51.5) yaw=260 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Attack obj=Enemigo cobertura
+ENEMIGOS (1 vivos, 0 en reserva):
+  Enemigo#14               Medic     hp=24/24 pos=(26.1,0.8,51.5) yaw=91 ia=Attack obj=Soldado_1_Vega cobertura
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+[T+0075.1s juego=0095.7] BAJA: Enemigo (Enemy/Medic) en (26.1,51.5) por Soldado_1_Vega
+=== BLOQUE 21 [T+0076.1s juego=0096.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(27.6,0.8,51.6) yaw=245 pitch=21 modo=Fps asiento=- municion=24 apunta=Ally:Soldado_2_Kes
+ACCIONES (ultimos 5s): camino 1.3 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=1
+   baja: Enemigo (Enemy/Medic) en (26.1,51.5) por Soldado_1_Vega
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(13.3,0.8,26.4) yaw=209 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(27.6,0.8,51.6) yaw=245 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(23.5,0.8,49.9) yaw=58 ia=Patrol obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+[T+0080.1s juego=0100.0] BAJA: Soldado_2_Kes (Player/Sniper) en (19.2,59.4) por ?
+[T+0080.1s juego=0100.0] EVENTO: Soldado_2_Kes CAIDO: necesita reanimacion
+=== BLOQUE 22 [T+0081.1s juego=0101.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(26.9,0.8,52.2) yaw=313 pitch=11 modo=Fps asiento=- municion=24 apunta=Ground
+ACCIONES (ultimos 5s): camino 0.9 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=1
+   baja: Soldado_2_Kes (Player/Sniper) en (19.2,59.4) por ?
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.3,0.8,41.3) yaw=8 ia=MovingToOrder obj=- ordenIr=(18.0,0.0,62.0)
+  Soldado_1_Vega           Medic     hp=180/180 pos=(26.9,0.8,52.2) yaw=313 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=0/180 pos=(19.2,0.8,59.4) yaw=335 ia=Dead obj=- MUERTO
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 23 [T+0086.1s juego=0106.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(20.3,0.8,58.3) yaw=294 pitch=56 modo=Fps asiento=- municion=24 apunta=Caido:Soldado_2_Kes
+ACCIONES (ultimos 5s): camino 9.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(17.9,0.8,61.4) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(20.3,0.8,58.3) yaw=294 ia=Idle obj=- agachado
+  Soldado_2_Kes            Sniper    hp=0/180 pos=(19.2,0.8,59.4) yaw=335 ia=Dead obj=- MUERTO
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 24 [T+0091.1s juego=0111.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(20.0,0.8,59.0) yaw=337 pitch=0 modo=Fps asiento=- municion=24 apunta=Cubrirse
+ACCIONES (ultimos 5s): camino 0.8 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(17.4,0.8,62.8) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(20.0,0.8,59.0) yaw=337 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(17.4,0.8,59.6) yaw=335 ia=Patrol obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+=== BLOQUE 25 [T+0096.1s juego=0116.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(10.4,0.8,82.1) yaw=337 pitch=-1 modo=Fps asiento=- municion=24 apunta=Cubrirse
+ACCIONES (ultimos 5s): camino 25.0 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.3,0.8,63.2) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(10.4,0.8,82.1) yaw=337 ia=Idle obj=-
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(16.7,0.8,59.5) yaw=335 ia=Patrol obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[]
+MISION:
+
+[T+0100.5s juego=0120.5] EVENTO: RADIAL: TANQUE / SUBIRME YO · ok=True · apuntando a Vehicle
+=== BLOQUE 26 [T+0101.1s juego=0121.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(0.0,0.7,104.0) yaw=324 pitch=14 modo=Fps asiento=Driver municion=24 apunta=Vehicle
+ACCIONES (ultimos 5s): camino 25.2 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=0
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.3,0.8,63.2) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(0.0,0.7,104.0) yaw=324 ia=Idle obj=- enVehiculo
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(16.7,0.8,59.5) yaw=335 ia=Patrol obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[Soldado_1_Vega:Driver]
+MISION:
+
+[T+0103.3s juego=0123.2] BAJA: Enemigo (Enemy/Medic) en (2.0,140.0) por Soldado_1_Vega
+[T+0104.8s juego=0124.7] BAJA: Enemigo (Enemy/Medic) en (-4.8,132.8) por Soldado_1_Vega
+=== BLOQUE 27 [T+0106.1s juego=0126.0 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(0.0,0.7,104.0) yaw=0 pitch=0 modo=Fps asiento=Gunner municion=24 apunta=Vehicle
+ACCIONES (ultimos 5s): camino 3.7 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=2
+   baja: Enemigo (Enemy/Medic) en (2.0,140.0) por Soldado_1_Vega
+   baja: Enemigo (Enemy/Medic) en (-4.8,132.8) por Soldado_1_Vega
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.3,0.8,63.2) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(0.0,0.7,104.0) yaw=0 ia=Idle obj=- enVehiculo
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(16.7,0.8,59.5) yaw=335 ia=Patrol obj=-
+ENEMIGOS (2 vivos, 0 en reserva):
+  Enemigo#16               Medic     hp=24/24 pos=(-1.3,0.8,131.3) yaw=177 ia=MovingToOrder obj=- ordenIr=(-0.3,0.7,111.0)
+  Enemigo#18               Medic     hp=24/24 pos=(3.4,0.8,131.6) yaw=187 ia=MovingToOrder obj=- ordenIr=(0.9,0.7,110.9)
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[Soldado_1_Vega:Gunner]
+MISION:
+
+[T+0107.7s juego=0127.6] BAJA: Enemigo (Enemy/Medic) en (-0.9,123.2) por Soldado_1_Vega
+[T+0109.2s juego=0129.1] BAJA: Enemigo (Enemy/Medic) en (2.4,123.5) por Soldado_1_Vega
+=== BLOQUE 28 [T+0111.1s juego=0130.4 | escena SC_Tutorial] ===
+JUGADOR: Soldado_1_Vega (Medic) hp=180/180 pos=(0.0,0.7,104.0) yaw=0 pitch=0 modo=Fps asiento=Gunner municion=24 apunta=Vehicle
+ACCIONES (ultimos 5s): camino 1.2 m | disparos=0 | ordenes=0 | cambios de soldado=0 | bajas=2
+   baja: Enemigo (Enemy/Medic) en (-0.9,123.2) por Soldado_1_Vega
+   baja: Enemigo (Enemy/Medic) en (2.4,123.5) por Soldado_1_Vega
+ALIADOS (3):
+  Soldado_3_Doc            Assault   hp=180/180 pos=(15.3,0.8,63.2) yaw=12 ia=Patrol obj=-
+  Soldado_1_Vega           Medic     hp=180/180 pos=(0.0,0.7,104.0) yaw=0 ia=Idle obj=- enVehiculo
+  Soldado_2_Kes            Sniper    hp=180/180 pos=(16.7,0.8,59.5) yaw=335 ia=Patrol obj=-
+ENEMIGOS (0 vivos, 0 en reserva):
+VEHICULOS (1):
+  Vehiculo_Blindado    bando=Player hp=260/260 pos=(0.0,0.7,104.0) yaw=0 ocupantes=[Soldado_1_Vega:Gunner]
+MISION:
+

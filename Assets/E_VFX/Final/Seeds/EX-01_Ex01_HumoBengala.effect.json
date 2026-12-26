@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EX-01",
+  "number": 24,
+  "slug": "Ex01_HumoBengala",
+  "name": "Humo de bengala",
+  "category": "Extra",
+  "description": "Humo de color que marca el objetivo del bombardeo.",
+  "loopSeconds": 10.0,
+  "captureAtSeconds": 4.5,
+  "titular": false,
+  "method": "VfxGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["VFXGraphs/EX-01_HumoBengala.vfx", "Shaders/VFX_Humo.shadergraph", "Shaders/VFX_Chispa.shadergraph"],
+  "models": ["SignalSmoke"],
+  "composes": [],
+  "listens": ["SignalSmokeCue", "WindCue", "ResetCue"],
+  "station": { "row": 6, "column": 0, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

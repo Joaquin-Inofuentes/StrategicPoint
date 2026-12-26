@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37192c7e022856c4aaf884c65293ffb7, type: 3}
+  m_Name: VFXF_PrefabSwap_SP
+  m_EditorClassIdentifier: Assembly-CSharp::DaVinci.VFXFinal.Integration.SP.Effects.PrefabSwapRuleSet
+  pairs:
+  - Original: {fileID: 2100000, guid: 2100399c6a05427428e0c05c406c4291, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 26a97804bb7c2be42b2b41cbfe2e43d9, type: 2}
+  - Original: {fileID: 2100000, guid: 55b236cd87fb2b747af0a339874a31c5, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: b2b9d556c0a9a35438056c6dc6a42125, type: 2}
+  - Original: {fileID: 2100000, guid: b68e7b8d99fba434daa5d0d0b11ccd24, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: f7c4dcd3ad11b45419c2c7ec7c8cb4a0, type: 2}
+  - Original: {fileID: 2100000, guid: 1004d12b5aa294346ae017323b11064f, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 2e68e21208b726e4f8819cb15dccf25a, type: 2}
+  - Original: {fileID: 2100000, guid: b1dfe4bd59b606141addef2455b6e321, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 88b322aa654b7474ba91f53ae7d3fd5c, type: 2}
+  - Original: {fileID: 2100000, guid: 8ccf14e53614a554d81b2e6405534ba7, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: dd9096813ad915148947b4cf9905dc3d, type: 2}
+  - Original: {fileID: 2100000, guid: 4fc55682629b605439bd0b151e3726c5, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: ea2455a639217864f91a3ac509312ac8, type: 2}
+  - Original: {fileID: 2100000, guid: 5972788951dd04640953808e787c05a4, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 7f17571db243ee84488636484b3e73a5, type: 2}
+  - Original: {fileID: 2100000, guid: 18abbc9bf14556741a8639c4460c73f4, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: f44e99140310c9a4c904909cf694aa9b, type: 2}
+  - Original: {fileID: 2100000, guid: c19d7fdc612a1d5488cc4daa732bdbe3, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 92734a24afaab5a46bf8425986d162b0, type: 2}
+  - Original: {fileID: 2100000, guid: bb80447e9f7ab07419b6fa521aad8faa, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: d759c0c3089b1e8489a7478f8e71da7a, type: 2}
+  - Original: {fileID: 2100000, guid: 2c7166b0056278a49ad9bfa401af6dfe, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 30aece4a0ccffec46889361e5ab79545, type: 2}
+  - Original: {fileID: 2100000, guid: f33b28015e4f272448ee0f55add3ea7c, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: f653d478b03839843a3fc1466155ef44, type: 2}
+  - Original: {fileID: 2100000, guid: 6cb11b8de2da57a43964fe7fb2475bf5, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 4d1890ccfd1149a44a4207b364c39e1d, type: 2}
+  - Original: {fileID: 2100000, guid: 394db112cf10ed442ad999bb9f8cf6ae, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 9c8b87f593c675e4885affd9af1b8838, type: 2}
+  - Original: {fileID: 2100000, guid: e1e0d4fd0ca45dc469dd7ff045520aa4, type: 2}
+    EffectCode: SH-OP-01
+    Replacement: {fileID: 2100000, guid: 08840c7b06ea5be45a98dd3df4bb7dd2, type: 2}
+  - Original: {fileID: 2100000, guid: aa0d363c25f52964dbb27d0cbbf92005, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: ccf2ead80eb901b47b76671ebff6e7f6, type: 2}
+  - Original: {fileID: 2100000, guid: 2100399c6a05427428e0c05c406c4291, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: d9216ba0e26055d4896e1b4ef95b3d5e, type: 2}
+  - Original: {fileID: 2100000, guid: f33b28015e4f272448ee0f55add3ea7c, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: bdc2fdd7212ada444b40091e309aae70, type: 2}
+  - Original: {fileID: 2100000, guid: 6cb11b8de2da57a43964fe7fb2475bf5, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: a17b1886f7ad6fb42996e76a40bc0bb4, type: 2}
+  - Original: {fileID: 2100000, guid: 394db112cf10ed442ad999bb9f8cf6ae, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: fb04b90681fb82e44af08a5875f1bffa, type: 2}
+  - Original: {fileID: 2100000, guid: e1e0d4fd0ca45dc469dd7ff045520aa4, type: 2}
+    EffectCode: SH-OP-03
+    Replacement: {fileID: 2100000, guid: dfceeb253aa91c84797486d1f46664ab, type: 2}
+  - Original: {fileID: 2100000, guid: 2100399c6a05427428e0c05c406c4291, type: 2}
+    EffectCode: SH-TR-01
+    Replacement: {fileID: 2100000, guid: 558f539a7f631364d93b7c522670a972, type: 2}
+  - Original: {fileID: 2100000, guid: f33b28015e4f272448ee0f55add3ea7c, type: 2}
+    EffectCode: SH-TR-01
+    Replacement: {fileID: 2100000, guid: a6aa4b867d202184390418318eed2b17, type: 2}
+  - Original: {fileID: 2100000, guid: 6cb11b8de2da57a43964fe7fb2475bf5, type: 2}
+    EffectCode: SH-TR-01
+    Replacement: {fileID: 2100000, guid: 654186120dcd6dd469f3693853f85e81, type: 2}
+  - Original: {fileID: 2100000, guid: 394db112cf10ed442ad999bb9f8cf6ae, type: 2}
+    EffectCode: SH-TR-01
+    Replacement: {fileID: 2100000, guid: 8ae3b22275ba0aa43858a720b9081ac0, type: 2}
+  - Original: {fileID: 2100000, guid: e1e0d4fd0ca45dc469dd7ff045520aa4, type: 2}
+    EffectCode: SH-TR-01
+    Replacement: {fileID: 2100000, guid: ac5757cb94876a94fa9d0cfebeac754f, type: 2}

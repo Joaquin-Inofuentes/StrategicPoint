@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EX-04",
+  "number": 27,
+  "slug": "Ex04_Trazadoras",
+  "name": "Estela de trazadoras",
+  "category": "Extra",
+  "description": "Estelas luminosas que muestran la trayectoria de los disparos.",
+  "loopSeconds": 4.0,
+  "captureAtSeconds": 1.6,
+  "titular": false,
+  "method": "ShaderGraphUnlit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "No",
+    "subgraphs": "No",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/EX-04_Trazadora.shadergraph"],
+  "models": ["Ballistics"],
+  "composes": [],
+  "listens": ["TracerCue", "ResetCue"],
+  "station": { "row": 6, "column": 4, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.003, "minChangedOverTime": 0.003 }
+}

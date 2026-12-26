@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-EL-04",
+  "number": 12,
+  "slug": "ShEl04_DistorsionCalor",
+  "name": "Distorsión de calor",
+  "category": "ShaderEleccion",
+  "description": "El aire caliente deforma lo que hay detrás.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 2.5,
+  "titular": false,
+  "method": "ShaderGraphUnlit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "No",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-EL-04_DistorsionCalor.shadergraph"],
+  "models": ["Combustion", "Grenade"],
+  "composes": [],
+  "listens": ["HeatHazeCue", "ResetCue"],
+  "station": { "row": 2, "column": 3, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.005 }
+}

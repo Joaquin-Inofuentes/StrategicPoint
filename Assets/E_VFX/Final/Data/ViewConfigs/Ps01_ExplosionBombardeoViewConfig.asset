@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20a6d98b332221e44a34bbfe35831b3f, type: 3}
+  m_Name: Ps01_ExplosionBombardeoViewConfig
+  m_EditorClassIdentifier: 
+  FireColor: {r: 1, g: 0.78, b: 0.5, a: 1}
+  FireIntensity: 1
+  SmokeColor: {r: 0.16, g: 0.15, b: 0.14, a: 0.85}
+  SparkColor: {r: 1.2, g: 0.7, b: 0.25, a: 1}
+  SurfaceDustColors:
+  - {r: 0.42, g: 0.33, b: 0.24, a: 0.85}
+  - {r: 0.36, g: 0.36, b: 0.24, a: 0.75}
+  - {r: 0.48, g: 0.38, b: 0.26, a: 0.75}
+  - {r: 0.62, g: 0.61, b: 0.58, a: 0.85}
+  - {r: 0.4, g: 0.4, b: 0.42, a: 0.6}
+  - {r: 0.7, g: 0.74, b: 0.76, a: 0.5}
+  - {r: 0.4, g: 0.12, b: 0.1, a: 0.6}
+  - {r: 0.82, g: 0.86, b: 0.9, a: 0.55}
+  - {r: 0.92, g: 0.94, b: 0.97, a: 0.85}
+  FireCount: 24
+  DustCount: 24
+  SparkCount: 40
+  SmokeRate: 40
+  FireballHeight: 0.5
+  FireballRadius: 0.5
+  FireSpeed: 2.8
+  DustRadius: 0.35
+  DustSpeed: 8
+  SparkSpeedMin: 8
+  SparkSpeedMax: 20
+  Gravity: 9.81
+  SmokeBuoyancy: 2
+  FlashSeconds: 0.12
+  FireSeconds: 1
+  DustSeconds: 2.5
+  SparkSeconds: 1.6
+  Shell:
+    SmokeSeconds: 2
+    SmokeLifetime: {x: 2.8, y: 4.4}
+    SmokeAmount: 1
+    SparkAmount: 1
+  Grenade:
+    SmokeSeconds: 3.2
+    SmokeLifetime: {x: 2.2, y: 3}
+    SmokeAmount: 1
+    SparkAmount: 1.2
+  Incendiary:
+    SmokeSeconds: 0.8
+    SmokeLifetime: {x: 1.5, y: 2.5}
+    SmokeAmount: 0.6
+    SparkAmount: 0.6
+  Barrel:
+    SmokeSeconds: 2.5
+    SmokeLifetime: {x: 3, y: 4.5}
+    SmokeAmount: 1.4
+    SparkAmount: 0.8
+  WindSpeedMax: 4
+  GroundFromViewHeight: 1
+  LightPool:
+    Prewarm: 2
+    Max: 6
+    Overflow: 0
+    MaxLifetimeSeconds: 1
+  LightIntensity: 40
+  LightSeconds: 0.15
+  LightRange: 9
+  LightColor: {r: 1, g: 0.72, b: 0.4, a: 1}
+  Pool:
+    Prewarm: 2
+    Max: 6
+    Overflow: 0
+    MaxLifetimeSeconds: 12
+  StillFramesToPause: 4

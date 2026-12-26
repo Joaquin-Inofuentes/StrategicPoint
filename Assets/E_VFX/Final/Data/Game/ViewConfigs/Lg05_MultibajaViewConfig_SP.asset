@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74660ce2939079b46b20a104605b674a, type: 3}
+  m_Name: Lg05_MultibajaViewConfig_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg05_MultibajaViewConfig
+  CounterViewport: {x: 0.22, y: 0.6}
+  CounterDepth: 2.5
+  LaunchSpeed: 5
+  LaunchUp: 0.75
+  AttractionStart: 30
+  AttractionEnd: 220
+  Damping: 2.5
+  MaxFlightSeconds: 0.7
+  ArriveRadius: 0.12
+  TrailColor: {r: 2.4, g: 0.25, b: 0.12, a: 1}
+  BurstColor: {r: 3, g: 1.5, b: 0.4, a: 1}
+  TrailRate: 160
+  TrailSeconds: 0.28
+  BurstCount: 28
+  BurstSeconds: 0.6
+  DoubleText: DOBLE BAJA
+  TripleText: TRIPLE BAJA
+  ManyText: MULTIBAJA x{0}
+  BannerSeconds: 2.6
+  BannerColor: {r: 1, g: 0.32, b: 0.22, a: 1}
+  BannerHeight: 0.2
+  ArrivalPulse: 0.3
+  Pool:
+    Prewarm: 3
+    Max: 8
+    Overflow: 0
+    MaxLifetimeSeconds: 3

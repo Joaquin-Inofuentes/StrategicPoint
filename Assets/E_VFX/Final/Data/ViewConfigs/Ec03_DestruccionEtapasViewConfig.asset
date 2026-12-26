@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3d988af3cc33a24f8df8ce3dc18f4cb, type: 3}
+  m_Name: Ec03_DestruccionEtapasViewConfig
+  m_EditorClassIdentifier: 
+  PieceImpulse: 2.2
+  UpImpulse: 1.4
+  LateralSpread: 0.5
+  SpinDegreesPerSecond: 260
+  FireImpulseScale: 0.35
+  ExplosionImpulseScale: 1.8
+  Gravity: 9.81
+  Bounce: 0.25
+  Friction: 0.55
+  SettleSpeed: 0.7
+  SettleSeconds: 0.3
+  RubbleLingerSeconds: 2.5
+  StaggerSeconds: 0.08
+  CollapseSpreadSeconds: 0.35
+  RubbleRevealStage: 2
+  Seed: 22

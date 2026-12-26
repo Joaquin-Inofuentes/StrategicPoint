@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a704ef4939e55d49bcabb87a8b83a00, type: 3}
+  m_Name: Lg04_RachaBajasInstaller_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Composition::DaVinci.VFXFinal.Composition.Installers.Lg04_RachaBajasInstaller
+  Settings:
+    MinLevel: 2
+    MaxLevel: 5
+    MinLevel01: 0.65
+    LevelCurve: 1
+    PulseOnFuryStart: 1
+    MinSecondsBetweenPulses: 0.34
+    ShowFuryBelowMinLevel: 1
+    StreakUpVolume: 0.8
+    StreakLostVolume: 0.6
+    PitchStepPerLevel: 0.06
+    MaxPitch: 1.6

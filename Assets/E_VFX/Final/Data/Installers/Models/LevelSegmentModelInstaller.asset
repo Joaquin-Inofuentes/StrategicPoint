@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab310599af661084dbb740f3d7e6f6d3, type: 3}
+  m_Name: LevelSegmentModelInstaller
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Composition::DaVinci.VFXFinal.Composition.Installers.Game.LevelSegmentModelInstaller
+  SettingsAsset: {fileID: 0}
+  settings:
+    Forest:
+      Precipitation: 1
+      Intensity01: 0.35
+      WindDirection: {x: 0.8, y: 0, z: 0.6}
+      WindSpeed: 5
+      Gustiness01: 0.6
+    Road:
+      Precipitation: 0
+      Intensity01: 0
+      WindDirection: {x: 1, y: 0, z: 0}
+      WindSpeed: 0
+      Gustiness01: 0
+    City:
+      Precipitation: 2
+      Intensity01: 0.45
+      WindDirection: {x: 0.6, y: 0, z: -0.8}
+      WindSpeed: 2
+      Gustiness01: 0.2
+    BlendSeconds: 4
+    ResyncAdoptSeconds: 2

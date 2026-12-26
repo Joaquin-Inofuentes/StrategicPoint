@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed7c6cdf85cbe48a03f0abcd04f66a, type: 3}
+  m_Name: PS-03_Ps03_FuegoChispas
+  m_EditorClassIdentifier: 
+  Code: PS-03
+  Slug: Ps03_FuegoChispas
+  DisplayName: Fuego y chispas
+  Description: Fuego continuo con chispas, humo y luz parpadeante.
+  Number: 18
+  Category: 4
+  Method: 5
+  Driver: 1
+  Titular: 0
+  LoopSeconds: 8
+  CaptureAtSeconds: 3.5
+  Declared:
+    VertexDisplacement: 2
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 0
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  Measured:
+    VertexDisplacement: 2
+    DynamicByCode: 1
+    CursadaMethod: 1
+    Trigonometry: 1
+    VectorOps: 0
+    Subgraphs: 1
+    StickyNotes: 1
+    CleanProperties: 1
+    PlayerInteraction: 2
+    OwnAssets: 1
+  GraphPaths:
+  - Shaders/PS_Fuego.shadergraph
+  - Shaders/PS_Humo.shadergraph
+  Models:
+  - Combustion
+  - Grenade
+  Composes: []
+  Listens:
+  - FireFxCue
+  - WindCue
+  - ResetCue
+  Station:
+    Row: 4
+    Column: 2
+    Kind: 0
+    Interactive: 0
+    Span: 1
+  Capture:
+    MinChangedVsNeutral: 0.02
+    MinChangedOverTime: 0.01
+  Integrated: 1
+  SchemaVersion: 1
+  Tuning:
+    Control: 0
+    WarnWhenDisabled: 0
+    DefaultEnabled: 1
+  Game:
+    Origin: 
+    Levels: []

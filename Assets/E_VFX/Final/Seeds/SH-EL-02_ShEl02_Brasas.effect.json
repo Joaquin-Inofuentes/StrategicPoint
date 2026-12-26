@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-EL-02",
+  "number": 10,
+  "slug": "ShEl02_Brasas",
+  "name": "Brasas y escombros calientes",
+  "category": "ShaderEleccion",
+  "description": "Escombros incandescentes cuya emisión se apaga con el tiempo.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 1.8,
+  "titular": false,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "No",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-EL-02_Brasas.shadergraph"],
+  "models": ["Combustion", "Destructible"],
+  "composes": [],
+  "listens": ["HeatGlowCue", "ResetCue"],
+  "station": { "row": 2, "column": 1, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

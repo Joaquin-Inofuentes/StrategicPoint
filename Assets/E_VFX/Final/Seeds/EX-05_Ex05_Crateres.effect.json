@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EX-05",
+  "number": 28,
+  "slug": "Ex05_Crateres",
+  "name": "Cráteres del bombardeo",
+  "category": "Extra",
+  "description": "Cráteres chamuscados que humean tras cada bombardeo.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 5.0,
+  "titular": false,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "No",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/EX-05_Crater.shadergraph"],
+  "models": ["Crater"],
+  "composes": [],
+  "listens": ["CraterCue", "ResetCue"],
+  "station": { "row": 6, "column": 5, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

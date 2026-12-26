@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82b272aa70fc2794bbd87793d09d414e, type: 3}
+  m_Name: Lg04_RachaBajasViewConfig
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg04_RachaBajasViewConfig
+  IntensityGlobal: _VFX_RachaIntensidad
+  PulseGlobal: _VFX_RachaPulso
+  FuryGlobal: _VFX_RachaFuria
+  LevelSmoothSeconds: 0.25
+  PulseSeconds: 0.45
+  PulseDecayExponent: 2
+  FurySmoothSeconds: 0.3
+  FuryBeatsPerSecond: 1.6
+  CalmFuryBeatsPerSecond: 0.7
+  FuryFloor: 0.45
+  CalmFuryDepth: 0.4
+  Epsilon: 0.001

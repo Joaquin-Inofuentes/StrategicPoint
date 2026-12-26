@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-EL-01",
+  "number": 9,
+  "slug": "ShEl01_Outline",
+  "name": "Outline de enemigos y armas",
+  "category": "ShaderEleccion",
+  "description": "Silueta de color visible a través de obstáculos.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 3.0,
+  "titular": true,
+  "method": "ShaderGraphUnlit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-EL-01_Outline_Marca.shadergraph", "Shaders/SH-EL-01_Outline_Relleno.shadergraph", "Shaders/SH-EL-01_Outline_Mascara.shadergraph", "Shaders/SH-EL-01_Outline_Halo.shadergraph"],
+  "models": ["Outline", "Vitals"],
+  "composes": [],
+  "listens": ["OutlineStateCue", "ResetCue"],
+  "station": { "row": 2, "column": 0, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.005 }
+}

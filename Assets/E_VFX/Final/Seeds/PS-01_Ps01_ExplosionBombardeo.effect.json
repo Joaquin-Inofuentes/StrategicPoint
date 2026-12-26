@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PS-01",
+  "number": 16,
+  "slug": "Ps01_ExplosionBombardeo",
+  "name": "Explosión de bombardeo",
+  "category": "Particulas",
+  "description": "Impacto con destello, bola de fuego, humo y polvo.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 1.2,
+  "titular": true,
+  "method": "VfxGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["VFXGraphs/PS-01_ExplosionBombardeo.vfx", "Shaders/VFX_Fuego.shadergraph", "Shaders/VFX_Humo.shadergraph", "Shaders/VFX_Chispa.shadergraph"],
+  "models": ["Bombardment", "Grenade", "Wind"],
+  "composes": [],
+  "listens": ["ExplosionBurstCue", "WindCue", "ResetCue"],
+  "station": { "row": 4, "column": 0, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

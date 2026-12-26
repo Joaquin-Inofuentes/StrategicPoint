@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-OP-04",
+  "number": 4,
+  "slug": "ShOp04_SangreEscurrida",
+  "name": "Sangre escurrida",
+  "category": "ShaderOpaco",
+  "description": "Sangre que chorrea por paredes y cuerpos, y se seca.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 6.0,
+  "titular": false,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "No",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-OP-04_SangreEscurrida.shadergraph", "Shaders/SubGraphs/SGS_CapaSangre.shadersubgraph"],
+  "models": ["Vitals"],
+  "composes": [],
+  "listens": ["BloodDripCue", "ResetCue"],
+  "station": { "row": 0, "column": 3, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

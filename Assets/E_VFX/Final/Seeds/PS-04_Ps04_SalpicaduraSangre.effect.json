@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "PS-04",
+  "number": 19,
+  "slug": "Ps04_SalpicaduraSangre",
+  "name": "Salpicadura de sangre",
+  "category": "Particulas",
+  "description": "Gotas de sangre direccionales que caen y manchan el suelo.",
+  "loopSeconds": 4.0,
+  "captureAtSeconds": 2.5,
+  "titular": true,
+  "method": "VfxGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["VFXGraphs/PS-04_SalpicaduraSangre.vfx", "Shaders/VFX_Sangre2.shadergraph"],
+  "models": ["Vitals", "Ballistics"],
+  "composes": [],
+  "listens": ["BloodSplatterCue", "ResetCue"],
+  "station": { "row": 4, "column": 3, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.005 }
+}

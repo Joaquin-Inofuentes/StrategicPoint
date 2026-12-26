@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "SH-OP-01",
+  "number": 1,
+  "slug": "ShOp01_Degradacion",
+  "name": "Degradación de destruibles",
+  "category": "ShaderOpaco",
+  "description": "Muros que se agrietan, se queman y pierden material.",
+  "loopSeconds": 8.0,
+  "captureAtSeconds": 5.5,
+  "titular": true,
+  "method": "ShaderGraphLit",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "No",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/SH-OP-01_Degradacion.shadergraph"],
+  "models": ["Destructible", "Combustion"],
+  "composes": [],
+  "listens": ["SurfaceDamageCue", "ResetCue"],
+  "station": { "row": 0, "column": 0, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

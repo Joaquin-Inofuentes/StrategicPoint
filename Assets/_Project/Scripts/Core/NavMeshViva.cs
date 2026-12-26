@@ -57,6 +57,7 @@ namespace SP.Core
             rehacerEn = -1f;
             enCurso.Clear();
             preparadas.Clear();
+            fuentesCache.Clear(); componentesCache.Clear(); rehorneosDesdeCompleta = 0;
             Version = 0;
             Pedidos = 0;
             Pausado = false;
@@ -107,10 +108,70 @@ namespace SP.Core
                 var s = surfaces[i];
                 if (s == null || s.navMeshData == null) continue;
                 Preparar(s);
-                enCurso.Add(s.UpdateNavMesh(s.navMeshData));
+                var op = RehacerConCache(s) ?? s.UpdateNavMesh(s.navMeshData);
+                enCurso.Add(op);
             }
             if (enCurso.Count == 0) return;
             GameLog.Line("NavMesh: se rehace tras un derrumbe");
+        }
+
+        // TIRON DE ~50-90 ms: juntar las ~4900 fuentes (CollectSources) recorre todos los colliders en el hilo principal y aloja ~6 MB
+        // (GC). El horneado en si es asincrono y barato. Se juntan una vez y se reusan filtrando los colliders ya destruidos o apagados;
+        // cada CadaTantasCompletas rehorneos se vuelve a juntar todo (por si aparecio algun obstaculo nuevo).
+        const int CadaTantasCompletas = 12;
+        static readonly Dictionary<NavMeshSurface, List<NavMeshBuildSource>> fuentesCache = new Dictionary<NavMeshSurface, List<NavMeshBuildSource>>();
+        static readonly Dictionary<NavMeshSurface, List<Component>> componentesCache = new Dictionary<NavMeshSurface, List<Component>>();
+        static readonly List<NavMeshBuildSource> fuentesVivas = new List<NavMeshBuildSource>(8192);
+        static int rehorneosDesdeCompleta;
+        static System.Reflection.MethodInfo miCollect, miBounds;
+        static bool reflexionFallo;
+
+        static AsyncOperation RehacerConCache(NavMeshSurface s)
+        {
+            if (reflexionFallo) return null;
+            try
+            {
+                var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                if (miCollect == null)
+                {
+                    miCollect = typeof(NavMeshSurface).GetMethod("CollectSources", bf);
+                    miBounds = typeof(NavMeshSurface).GetMethod("CalculateWorldBounds", bf);
+                    if (miCollect == null || miBounds == null) { reflexionFallo = true; return null; }
+                }
+                bool completa = !fuentesCache.TryGetValue(s, out var cache) || cache == null || rehorneosDesdeCompleta >= CadaTantasCompletas;
+                if (completa)
+                {
+                    cache = (List<NavMeshBuildSource>)miCollect.Invoke(s, null);
+                    fuentesCache[s] = cache;
+                    var comps = new List<Component>(cache.Count);
+                    for (int i = 0; i < cache.Count; i++) comps.Add(cache[i].component);
+                    componentesCache[s] = comps;
+                    rehorneosDesdeCompleta = 0;
+                }
+                else rehorneosDesdeCompleta++;
+
+                fuentesVivas.Clear();
+                for (int i = 0; i < cache.Count; i++)
+                {
+                    var f = cache[i];
+                    var comp = componentesCache[s][i];
+                    // Sin componente de origen se conserva; con collider se exige que siga vivo y encendido.
+                    if (!ReferenceEquals(comp, null))
+                    {
+                        var c = comp as Collider;
+                        if (comp == null || (c != null && (!c.enabled || !c.gameObject.activeInHierarchy))) continue;
+                    }
+                    fuentesVivas.Add(f);
+                }
+                var bounds = (Bounds)miBounds.Invoke(s, new object[] { fuentesVivas });
+                return NavMeshBuilder.UpdateNavMeshDataAsync(s.navMeshData, s.GetBuildSettings(), fuentesVivas, bounds);
+            }
+            catch (System.Exception e)
+            {
+                reflexionFallo = true;
+                GameLog.Line("NavMesh: cache de fuentes desactivada (" + e.GetType().Name + ")");
+                return null;
+            }
         }
 
         static void Preparar(NavMeshSurface s)

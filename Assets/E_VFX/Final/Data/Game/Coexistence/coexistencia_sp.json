@@ -1,0 +1,868 @@
+{
+  "schema": 1,
+  "description": "Tabla de convivencia y uso de los 39 efectos en StrategicPoint (anexo B SP, 3 y 4; anexo E SP, 3.1 CoexistenceProfile). Generada desde Bridge/Levels/LevelEffectTable.cs (la fuente); la aplica SpLevelEffectTuning como capa de tramo (diseño x tramo x calidad x jugador). mobile: Same = igual, Reduced = por mobileFactor, Off = apagado (lee profundidad o color de escena, o es calcomanía).",
+  "graceSeconds": 3.0,
+  "effects": [
+    {
+      "number": 1,
+      "code": "SH-OP-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpDestructibleAdapter -> DestructibleMirror (DestructibleStageChanged); fuego -> CombustionMirror (BurnProgressChanged)",
+      "note": "La vista pinta sólo renderers con el material del efecto: el cambio por prefab (P_Mod_Muro_*, P_Env_Barricada_*, P_Env_Caja_Madera, torres) espera la variante SP del grafo (PED-W25-01)."
+    },
+    {
+      "number": 2,
+      "code": "SH-OP-02",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpLevelDressing (parche de piso) y LevelSegmentModel -> WeatherModel (WeatherChanged)",
+      "note": "El piso de Cuarteles es un Terrain: el grafo de malla va sobre un parche propio que arma SpLevelDressing en el claro de arranque y en la plaza."
+    },
+    {
+      "number": 3,
+      "code": "SH-OP-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpFireProbe y SpAreaFireProbe -> CombustionMirror (IgnitionStarted, BurnProgressChanged, BurnedOut)",
+      "note": "Objetivos: barriles P_Env_Barril (12 en los tres sectores); se ve cuando exista la variante SP del grafo (PED-W25-01)."
+    },
+    {
+      "number": 4,
+      "code": "SH-OP-04",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "VitalsMirror (DamageApplied); SpWorldPorts devuelve el id de los paneles de SpLevelDressing detras de la victima",
+      "note": "La sangre escurre en paneles propios con la capa de sangre, junto a los centinelas del porton y al frente de la mansion."
+    },
+    {
+      "number": 5,
+      "code": "SH-TR-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.5,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "ExplosionMirror (ExplosionOccurred) y CombustionMirror (BurnProgressChanged de vegetación); viento: LevelSegmentModel -> WindModel -> WindCueInstaller",
+      "note": "Ruta queda afuera (TreeInstance del Terrain). En Ciudad, arboles y arbustos de la plaza (SpLevelDressing agrega un cantero si no hay)."
+    },
+    {
+      "number": 6,
+      "code": "SH-TR-02",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Off",
+      "mobileFactor": 0.0,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpGlassAdapter y SpBallisticsAdapter sobre los paños de SpLevelDressing -> BulletImpactResolved / DestructibleStageChanged",
+      "note": "El juego no tiene paños de vidrio: los pone SpLevelDressing. Lee el color de la escena: apagado en Mobile."
+    },
+    {
+      "number": 7,
+      "code": "SH-TR-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.75,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpFireProbe y SpAreaFireProbe -> CombustionMirror; FlammableRegistered de SpRegistrationAdapter (barriles y vegetación)",
+      "note": "En Ruta el fuego sale de 4 barriles y 4 cajas (materiales_por_sector.csv); si el check no los rompe, no hay llamas en ese tramo."
+    },
+    {
+      "number": 8,
+      "code": "SH-TR-04",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Off",
+      "mobileFactor": 0.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "EntitySpawned de SpRegistrationAdapter; VitalsMirror (SoldierStateChanged)",
+      "note": "Es una calcomanía de URP (DecalProjector): en Mobile, sin la función de calcomanías, queda sólo el cue."
+    },
+    {
+      "number": 9,
+      "code": "SH-EL-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpOutlineProbe (soldados, objetivos) y SpPickupOutlineProbe (armas, munición, granadas, vehículos) -> OutlineModel; SpOutlineLinker une cada id con sus renderers",
+      "note": "Se ve a través de paredes (pase de máscara con ZTest Always, estilo L4D2). En Mobile necesita VFXFinal_Renderer en la lista del Mobile_RPAsset (PED-W25-05)."
+    },
+    {
+      "number": 10,
+      "code": "SH-EL-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "DestructibleMirror (DestructibleStageChanged), CombustionMirror (BurnedOut)",
+      "note": "Sin un renderer con su material la brasa no se ve (queda el cue); la variante SP de SH-OP-01 tiene que sumar el calor (PED-W25-01)."
+    },
+    {
+      "number": 11,
+      "code": "SH-EL-03",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "VitalsMirror (SoldierStateChanged) sobre la copia del caido que arma SpLevelDressing",
+      "note": "El enemigo caido se reemplaza por una copia propia con el material de disolucion (sin tocar el material del soldado)."
+    },
+    {
+      "number": 12,
+      "code": "SH-EL-04",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Off",
+      "mobileFactor": 0.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "ExplosionMirror (ExplosionOccurred), CombustionMirror (IgnitionStarted, BurnedOut, FireArea*), FlammableRegistered",
+      "note": "Lee el color de la escena (SceneColor): apagado en Mobile."
+    },
+    {
+      "number": 13,
+      "code": "PP-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.5,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "ExplosionMirror (ExplosionOccurred) con IViewerProbe",
+      "note": "En Mobile, a la mitad (una sola pasada de pantalla completa, anexo F)."
+    },
+    {
+      "number": 14,
+      "code": "PP-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Off",
+      "mobileFactor": 0.0,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "LevelSegmentModel -> WeatherModel (WeatherChanged); ExplosionOccurred; FireArea*",
+      "note": "Apagado en Ruta (el polvo es PolvoDelDesierto, nativo). Lee la profundidad (SceneDepth): apagado en Mobile."
+    },
+    {
+      "number": 15,
+      "code": "PP-03",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Complementa",
+      "gameIntensity": 0.8,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "VitalsMirror (DamageApplied al jugador)",
+      "note": "Complementa el rojo de daño nativo: encendido al 80 %, con su prueba (LevelGateTests)."
+    },
+    {
+      "number": 16,
+      "code": "PS-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpExplosionAdapter / SpGrenadeAdapter -> ExplosionMirror (ExplosionOccurred)",
+      "note": ""
+    },
+    {
+      "number": 17,
+      "code": "PS-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpDestructibleAdapter -> DestructibleMirror (DestructibleStageChanged, DestructibleDestroyed)",
+      "note": ""
+    },
+    {
+      "number": 18,
+      "code": "PS-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "CombustionMirror (IgnitionStarted, BurnProgressChanged, BurnedOut, FireArea*)",
+      "note": ""
+    },
+    {
+      "number": 19,
+      "code": "PS-04",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Complementa",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "BallisticsModel externo (BulletImpactResolved en carne) y VitalsMirror (DamageApplied)",
+      "note": "Complementa la sangre nativa: al 100 % (al 50 % no se notaba)."
+    },
+    {
+      "number": 20,
+      "code": "EC-01",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Off",
+      "mobileFactor": 0.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpLevelDressing (BombardmentRequested) -> BombardmentModel (ShellIncoming, ExplosionOccurred)",
+      "note": "Bombardeo de apoyo sin daño de juego (sólo presentación), lejos del jugador, en cada tramo. El marcador de piso lee la profundidad."
+    },
+    {
+      "number": 21,
+      "code": "EC-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "CombustionMirror (FireAreaStarted del contagio vegetal), VitalsMirror (DamageApplied y EntityDied por fuego)",
+      "note": "StrategicPoint no tiene granada incendiaria (la G es de fragmentación): la estela y el temblor no aplican; el efecto sale con el fuego que deja la granada en la vegetación."
+    },
+    {
+      "number": 22,
+      "code": "EC-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "DestructibleMirror (DestructibleStageChanged, DestructibleDestroyed); DestructibleRegistered de SpRegistrationAdapter",
+      "note": "El muro prefracturado es de la estación: en el juego se ven el temblor y el sonido de cada etapa (CameraShakeCue, SoundCue)."
+    },
+    {
+      "number": 23,
+      "code": "EC-04",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "VitalsMirror (SoldierStateChanged)",
+      "note": "Publica la pose del maniquí (SoldierPoseCue); en el juego no hay maniquí: el soldado cae con su ragdoll y lo visible lo dan SH-TR-04 y PS-04."
+    },
+    {
+      "number": 24,
+      "code": "EX-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpRingObjectiveProbe (SignalFlareRequested) -> SignalSmokeModel (SignalFlareStarted)",
+      "note": "Bengala verde en cada objetivo del anillo."
+    },
+    {
+      "number": 25,
+      "code": "EX-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpAreaFireProbe -> CombustionMirror (FireSpread)",
+      "note": "Sobre vegetación: Cuarteles y los árboles de la plaza."
+    },
+    {
+      "number": 26,
+      "code": "EX-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.6,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpBallisticsAdapter (BulletHit) -> BallisticsModel externo (BulletImpactResolved)",
+      "note": ""
+    },
+    {
+      "number": 27,
+      "code": "EX-04",
+      "priority": "P1",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 0.6,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "BallisticsModel (TracerSpawned)",
+      "note": "Convive con las trazadoras nativas al 60 %: TracerSpawned sale cada N disparos y no dice el arma."
+    },
+    {
+      "number": 28,
+      "code": "EX-05",
+      "priority": "P2",
+      "hook": "Partial",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "CraterModel (CraterCreated)",
+      "note": "Convive con el CraterPool nativo; el CraterModel lo instala SpGameInstallers."
+    },
+    {
+      "number": 29,
+      "code": "EX-06",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Reduced",
+      "mobileFactor": 0.5,
+      "segments": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "LevelSegmentModel -> WeatherModel (WeatherChanged)",
+      "note": "Lluvia fina en Bosque, ceniza en Ciudad, nada en Ruta; en el juego no hay objetivos de humedad (sólo partículas)."
+    },
+    {
+      "number": 30,
+      "code": "LG-01",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpCombatAdapter -> HitAttribution / VitalsMirror",
+      "note": ""
+    },
+    {
+      "number": 31,
+      "code": "LG-02",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpCombatAdapter (tiro a la cabeza) -> HitAttribution",
+      "note": ""
+    },
+    {
+      "number": 32,
+      "code": "LG-03",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpCombatAdapter -> HitAttribution / VitalsMirror (EntityDied)",
+      "note": ""
+    },
+    {
+      "number": 33,
+      "code": "LG-04",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpStreakProbe -> StreakMirror",
+      "note": ""
+    },
+    {
+      "number": 34,
+      "code": "LG-05",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpStreakProbe (multibaja) -> StreakMirror",
+      "note": ""
+    },
+    {
+      "number": 35,
+      "code": "LG-06",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "source": "SpPhaseProbe / SpObjectiveAdapter -> ObjectiveMirror",
+      "note": ""
+    },
+    {
+      "number": 36,
+      "code": "LG-07",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpPickupAdapter / SpAmmoPickupProbe -> PickupModel",
+      "note": ""
+    },
+    {
+      "number": 37,
+      "code": "LG-08",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpPhaseProbe -> ObjectiveMirror (misión cumplida)",
+      "note": "fin del tramo Bosque (entra Huir) y fin de Extraer"
+    },
+    {
+      "number": 38,
+      "code": "LG-09",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "AchievementModel (logros desbloqueados)",
+      "note": ""
+    },
+    {
+      "number": 39,
+      "code": "LG-10",
+      "priority": "P0",
+      "hook": "Direct",
+      "mode": "Suma",
+      "gameIntensity": 1.0,
+      "onInGame": true,
+      "mobile": "Same",
+      "mobileFactor": 1.0,
+      "segments": [
+        "Bosque",
+        "Ruta",
+        "Ciudad"
+      ],
+      "requiredIn": [
+        "Bosque",
+        "Ciudad"
+      ],
+      "source": "SpPhaseProbe -> ObjectiveMirror (Victoria y cierre del tramo Bosque)",
+      "note": "fin del tramo Bosque y fin de la Operación (Victoria)"
+    }
+  ]
+}

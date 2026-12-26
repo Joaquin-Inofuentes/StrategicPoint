@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 533592d1e6dce11469f3149f7522cc6b, type: 3}
+  m_Name: ShTr01_VegetacionVientoViewConfig
+  m_EditorClassIdentifier: 
+  WindScope: 0
+  WindSmoothSeconds: 0.6
+  ImpulseSpeed: 12
+  ImpulseDecaySeconds: 1.2
+  ImpulseRingWidth: 1.6
+  ImpulseAmplitude: 0.55
+  ImpulseFadeFraction: 0.3
+  PusherRadius: 0.8
+  PusherStartLocal: {x: -2.9, y: 0.192, z: -0.75}
+  PusherEndLocal: {x: 2.9, y: 0.192, z: -0.75}
+  PusherStartSeconds: 0.5
+  PusherTravelSeconds: 6.5
+  PusherBallRadius: 0.192
+  BurnSmoothSeconds: 0.35
+  MinWriteStep: 0.0005

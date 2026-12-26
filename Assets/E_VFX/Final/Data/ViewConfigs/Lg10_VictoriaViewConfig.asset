@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62dd1387b84f0384991a9ae43d11a140, type: 3}
+  m_Name: Lg10_VictoriaViewConfig
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg10_VictoriaViewConfig
+  FlareCount: 5
+  FirstLaunchSeconds: 0.6
+  LaunchIntervalSeconds: 0.55
+  FlightSeconds: 1.6
+  RingRadius: 3
+  ApexMin: 12
+  ApexMax: 16
+  DriftMin: 1.2
+  DriftMax: 2.6
+  PlanSeed: 39
+  TrailRate: 90
+  SparkCount: 90
+  GlitterCount: 50
+  SmokeCount: 6
+  SparkSpeedMin: 6.5
+  SparkSpeedMax: 9
+  Gravity: 4
+  BurstLifetime: 2.2
+  GlitterLifetime: 3.4
+  SmokeLifetime: 5
+  FlareColors:
+  - {r: 4, g: 2.6, b: 0.9, a: 1}
+  - {r: 3.2, g: 3.2, b: 3, a: 1}
+  - {r: 0.9, g: 3.2, b: 1.2, a: 1}
+  GlitterColor: {r: 2.6, g: 2.1, b: 1.2, a: 1}
+  SmokeColor: {r: 0.22, g: 0.2, b: 0.18, a: 0.4}
+  MonumentOffset: {x: 0, y: 0, z: 0}
+  MastRiseSeconds: 0.9
+  HoistDelaySeconds: 0.9
+  HoistSeconds: 3.2
+  HoistBottom: 0.6
+  HoistTop: 5.95
+  MastClearance: 0.07
+  ClothColor: {r: 0.07, g: 0.15, b: 0.42, a: 1}
+  BorderColor: {r: 1, g: 0.74, b: 0.2, a: 1}
+  EmblemColor: {r: 1, g: 0.82, b: 0.32, a: 1}
+  WaveAmplitudeLow: 0.03
+  WaveAmplitudeHigh: 0.13
+  WaveFrequency: 3
+  WaveSpeed: 2.4
+  WindInfluence: 0.6
+  EmblemGlow: 0.35
+  ColorDelaySeconds: 2.4
+  ColorFadeInSeconds: 1.6
+  ColorSweepSeconds: 1.2
+  ColorFadeOutStart: 9.5
+  ColorFadeOutSeconds: 1.5
+  WarmColor: {r: 1, g: 0.7, b: 0.36, a: 1}
+  GlowColor: {r: 1, g: 0.88, b: 0.55, a: 1}
+  BaseAlpha: 0.14
+  EdgeAlpha: 0.36
+  SweepAlpha: 0.3
+  SweepDirection: {x: 0.35, y: 1}
+  SweepWidth: 0.3
+  FinaleSeconds: 11.5
+  RetreatSeconds: 1.2
+  ShowText: 1
+  Title: VICTORIA
+  ScoreFormat: PUNTAJE {0}
+  TextDelaySeconds: 3
+  TextColor: {r: 1, g: 0.9, b: 0.62, a: 1}
+  TextHeight: -0.3
+  OverlayDistance: 0.62
+  OverlayMargin: 1.15

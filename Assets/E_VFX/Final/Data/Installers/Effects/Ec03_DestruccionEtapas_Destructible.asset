@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1eba45065497fe54a86c585dcaae3d5e, type: 3}
+  m_Name: Ec03_DestruccionEtapas_Destructible
+  m_EditorClassIdentifier: 
+  SettingsAsset: {fileID: 0}
+  settings:
+    DefaultMaxHealth: 100
+    DefaultStageCount: 4
+    BurnIntegrityLoss: 0.3
+    PublishOnEveryHit: 1
+    BulletMultiplier: 1
+    ExplosionMultiplier: 1
+    FireMultiplier: 1
+    MeleeMultiplier: 1
+    FallMultiplier: 1
+    DirtMultiplier: 1
+    GrassMultiplier: 1
+    WoodMultiplier: 1
+    ConcreteMultiplier: 1
+    MetalMultiplier: 1
+    GlassMultiplier: 1
+    FleshMultiplier: 1
+    WaterMultiplier: 1
+    SnowMultiplier: 1

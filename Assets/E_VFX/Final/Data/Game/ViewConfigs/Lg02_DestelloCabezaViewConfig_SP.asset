@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78da358e008dd1d47969232f280b7dff, type: 3}
+  m_Name: Lg02_DestelloCabezaViewConfig_SP
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Config.View::DaVinci.VFXFinal.Config.View.Lg02_DestelloCabezaViewConfig
+  SparkCount: 48
+  SpeedMin: 2.2
+  SpeedMax: 5.5
+  ConeDegrees: 70
+  UpBias: 0.35
+  SparkLifetimeMax: 0.6
+  Gravity: 9.81
+  StarSeconds: 0.3
+  RingSeconds: 0.55
+  StarSize: 0.45
+  RingSize: 0.7
+  Scale: 2.5
+  SparkColor: {r: 3.2, g: 1.9, b: 0.35, a: 1}
+  StarColor: {r: 4, g: 2.8, b: 0.9, a: 1}
+  RingColor: {r: 2.2, g: 1.4, b: 0.3, a: 1}
+  Pool:
+    Prewarm: 8
+    Max: 8
+    Overflow: 0
+    MaxLifetimeSeconds: 2

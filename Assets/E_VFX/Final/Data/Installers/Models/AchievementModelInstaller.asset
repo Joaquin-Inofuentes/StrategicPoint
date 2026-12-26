@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22da16ffcd730cf4192a9fa3eeae92ae, type: 3}
+  m_Name: AchievementModelInstaller
+  m_EditorClassIdentifier: DaVinci.VFXFinal.Composition::DaVinci.VFXFinal.Composition.Installers.Game.AchievementModelInstaller
+  SettingsAsset: {fileID: 0}
+  settings:
+    TiradorHeadshots: 5
+    DobleBajaCount: 2
+    TripleBajaCount: 3
+    GranaderoKills: 2
+    GranaderoWindowSeconds: 0.5
+    GranaderoRadiusMargin: 1
+    DemoledorCount: 10
+    DerribatorresCount: 3
+    MedicoRevives: 3
+    RequireKnownInstigator: 0
+    VeteranoAnyTrack: 0

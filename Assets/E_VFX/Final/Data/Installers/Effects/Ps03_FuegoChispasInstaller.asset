@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 544bb327c91d0404a9e57b7ad3569a52, type: 3}
+  m_Name: Ps03_FuegoChispasInstaller
+  m_EditorClassIdentifier: 
+  Settings:
+    AreaIntensity01: 1
+    FlammableRadius: 0.6
+    IgnitionIntensity01: 0.35
+    MinHeatIntensity01: 0.25
+    UpdateIntervalSeconds: 0.1
+    MinChange: 0.01

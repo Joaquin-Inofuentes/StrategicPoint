@@ -1,0 +1,36 @@
+{
+    "name": "DaVinci.VFXFinal.Tests.PlayMode",
+    "rootNamespace": "DaVinci.VFXFinal.Tests.PlayMode",
+    "references": [
+        "DaVinci.VFXFinal.Core",
+        "DaVinci.VFXFinal.Events.Domain",
+        "DaVinci.VFXFinal.Events.Cues",
+        "DaVinci.VFXFinal.Model",
+        "DaVinci.VFXFinal.Controller",
+        "DaVinci.VFXFinal.Config.Gameplay",
+        "DaVinci.VFXFinal.Config.View",
+        "DaVinci.VFXFinal.Catalog",
+        "DaVinci.VFXFinal.Rendering",
+        "DaVinci.VFXFinal.View",
+        "DaVinci.VFXFinal.Composition",
+        "DaVinci.VFXFinal.Showcase",
+        "UnityEngine.TestRunner",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.VisualEffectGraph.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

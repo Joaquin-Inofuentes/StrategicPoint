@@ -33,8 +33,8 @@ namespace SP.Presentation
             // casquillo de laton: sale de costado y cae
             SpriteFx.Lanzar("spark_01", boca - dir * 0.3f + lateral * 0.1f, new Color(0.95f, 0.75f, 0.28f, 1f), 0.09f, 0.07f, 0.5f, Random.Range(-540f, 540f),
                 lateral * Random.Range(2f, 3.5f) + Vector3.up * Random.Range(1.5f, 2.5f) + Vector3.down * 0.5f, 0.2f, 8);
-            if (Disparos % 6 == 0)
-                SpriteFx.Lanzar("smoke_04", boca + dir * 0.9f, new Color(0.55f, 0.53f, 0.5f, 0.45f), 0.5f, 2.2f, 1.1f, Random.Range(-30f, 30f), dir * 2.5f + Vector3.up * 1.4f, 1.2f, 6);
+            // (humo desactivado)
+                // Pedido: sin humito al disparar. SpriteFx.Lanzar("smoke_04", boca + dir * 0.9f, new Color(0.55f, 0.53f, 0.5f, 0.45f), 0.5f, 2.2f, 1.1f, Random.Range(-30f, 30f), dir * 2.5f + Vector3.up * 1.4f, 1.2f, 6);
 
             // empujon de camara: solo a menos de 35 m
             var rig = SP.CameraSystem.CameraRig.Instance;

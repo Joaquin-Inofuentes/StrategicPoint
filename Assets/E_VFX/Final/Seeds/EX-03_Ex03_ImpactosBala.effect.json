@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EX-03",
+  "number": 26,
+  "slug": "Ex03_ImpactosBala",
+  "name": "Impactos de bala por superficie",
+  "category": "Extra",
+  "description": "Madera, concreto y tierra responden distinto a cada bala.",
+  "loopSeconds": 6.0,
+  "captureAtSeconds": 3.9,
+  "titular": false,
+  "method": "VfxGraph",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "NA",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "No",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "NA",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["VFXGraphs/EX-03_ImpactosBala.vfx", "Shaders/EX-03_Agujero.shadergraph"],
+  "models": ["Ballistics"],
+  "composes": [],
+  "listens": ["ImpactCue", "ResetCue"],
+  "station": { "row": 6, "column": 3, "kind": "Tarima", "interactive": false, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.01, "minChangedOverTime": 0.005 }
+}

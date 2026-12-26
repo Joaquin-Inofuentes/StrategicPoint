@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c74cfb9584cc1314d96bc3825974c013, type: 3}
+  m_Name: Ex02_PropagacionFuegoViewConfig
+  m_EditorClassIdentifier: 
+  ArcSeconds: 0.6
+  ArcHeight: 1.5
+  TailSeconds: 0.9
+  SparksPerMeter: 18
+  LaunchBurst: 10
+  ImpactBurst: 16
+  SparkLifetime: {x: 0.35, y: 0.75}
+  SparkSize: {x: 0.12, y: 0.2}
+  BurstSpeed: {x: 1.2, y: 3}
+  TrailJitter: 0.6
+  InheritVelocity: 0.15
+  SimulationStep: 0.033333335
+  MaxSubsteps: 8
+  PoolPrewarm: 4
+  PoolMax: 8
+  PoolMaxLifetime: 3

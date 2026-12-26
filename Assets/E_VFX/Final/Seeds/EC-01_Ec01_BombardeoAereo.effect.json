@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "code": "EC-01",
+  "number": 20,
+  "slug": "Ec01_BombardeoAereo",
+  "name": "Bombardeo aéreo",
+  "category": "Complejo",
+  "description": "Marcador, silbido, impacto, shock y daño en área.",
+  "loopSeconds": 14.0,
+  "captureAtSeconds": 7.4,
+  "titular": true,
+  "method": "Compuesto",
+  "dynamicDriver": "Codigo",
+  "checks": {
+    "vertexDisplacement": "Yes",
+    "dynamicByCode": "Yes",
+    "cursadaMethod": "Yes",
+    "trigonometry": "Yes",
+    "vectorOps": "Yes",
+    "subgraphs": "Yes",
+    "stickyNotes": "Yes",
+    "cleanProperties": "Yes",
+    "playerInteraction": "Yes",
+    "ownAssets": "Yes"
+  },
+  "graphs": ["Shaders/EC-01_MarcadorPiso.shadergraph"],
+  "models": ["Bombardment", "Explosion", "SignalSmoke", "Destructible", "Crater", "Wind"],
+  "composes": ["EX-01", "PS-01", "PP-01", "PP-02", "PS-02", "EX-05", "SH-EL-04", "SH-TR-01", "SH-OP-01"],
+  "listens": ["ShellWhistleCue", "GroundMarkerCue", "ResetCue"],
+  "station": { "row": 5, "column": 0, "kind": "Arena", "interactive": true, "span": 1 },
+  "capture": { "minChangedVsNeutral": 0.02, "minChangedOverTime": 0.01 }
+}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c59773309f80c94bad225c0e181e342, type: 3}
+  m_Name: BombardmentModelInstaller
+  m_EditorClassIdentifier: 
+  SettingsAsset: {fileID: 0}
+  settings:
+    FirstImpactDelaySeconds: 2
+    WhistleLeadSeconds: 1
+    ShellRadius: 2.5
+    ShellPower01: 1
+    FlareColor: 0
+    FlareTailSeconds: 3
+    DefaultShells: 5
+    DefaultRadius: 4

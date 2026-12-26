@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ce03dcdf86d87f41aabaef5b2a480f7, type: 3}
+  m_Name: ShEl01_OutlineViewConfig
+  m_EditorClassIdentifier: 
+  Style:
+    ThicknessPx: 3
+    EdgeSoftnessPx: 1
+    HiddenFillAlpha: 0.28
+    VisibleFillAlpha: 0.06
+    PulseHz: 0.8
+    PulseAmplitude: 0.15
+    FadeStartMeters: 35
+    FadeEndMeters: 60
+    MaxTargets: 24
+    MaxDistanceMeters: 60
+    MaskMaxHeight: 1080
+    HighlightBoost: 1.5
+    AllyColor: {r: 0.29803923, g: 1, b: 0.41568628, a: 1}
+    ItemColor: {r: 0.23921569, g: 0.48235294, b: 1, a: 1}
+    WeaponColor: {r: 0.20784314, g: 0.78431374, b: 1, a: 1}
+    ObjectiveColor: {r: 1, g: 0.78431374, b: 0.23921569, a: 1}
+    EnemyColor: {r: 1, g: 0.23137255, b: 0.1882353, a: 1}
+    EliteColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
+  PanelFrom: {x: -3.2, y: 0.3, z: -0.4}
+  PanelTo: {x: -0.8, y: 0.3, z: -0.4}
+  PanelStartSeconds: 1.3
+  PanelEndSeconds: 2
