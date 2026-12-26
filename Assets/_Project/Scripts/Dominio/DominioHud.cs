@@ -176,6 +176,20 @@ namespace SP.Dominio
             }
         }
 
+        // Lo que se lee en la fila de un articulo que no se puede comprar: que falta para poder.
+        public static string PorQueNo(ResultadoDeCompra r, ItemDeCompra item, int creditosDisponibles)
+        {
+            switch (r)
+            {
+                case ResultadoDeCompra.SinCreditos: return "FALTAN " + (item.Costo - creditosDisponibles) + " CREDITOS";
+                case ResultadoDeCompra.TopeDeSoldados: return "TROPA COMPLETA (MAX " + CatalogoDeUnidades.TopeDeSoldados + ")";
+                case ResultadoDeCompra.TopeDeVehiculos: return "VEHICULOS COMPLETOS (MAX " + CatalogoDeUnidades.TopeDeVehiculos + ")";
+                case ResultadoDeCompra.TopeDelTipo: return "YA TENES " + item.MaximoSimultaneo + " DE " + item.MaximoSimultaneo;
+                case ResultadoDeCompra.SinBanderaPropia: return "CAPTURA UNA BANDERA";
+                default: return Motivo(r);
+            }
+        }
+
         void AlTerminar(TeamId ganador, MotivoDeFin motivo)
         {
             bool gane = ganador == bando;
@@ -310,10 +324,13 @@ namespace SP.Dominio
             {
                 var a = articulos[i];
                 var item = CatalogoDeUnidades.Item(a.Tipo);
-                bool ok = tienda == null || CatalogoDeUnidades.Validar(a.Tipo, bando, economia.Creditos(bando), tienda.Contar(bando, a.Tipo), marcador.BanderasDe(bando)) == ResultadoDeCompra.Ok;
+                var estado = tienda == null ? ResultadoDeCompra.Ok : CatalogoDeUnidades.Validar(a.Tipo, bando, economia.Creditos(bando), tienda.Contar(bando, a.Tipo), marcador.BanderasDe(bando));
+                bool ok = estado == ResultadoDeCompra.Ok;
                 a.Fondo.color = i == cursor ? Elegido : ok ? UiKit.Fila : UiKit.FilaApagada;
                 a.Texto.color = ok ? Color.white : UiKit.TextoSuave;
                 a.Precio.color = ok ? UiKit.Dorado : UiKit.TextoSuave;
+                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando)));
+                a.Motivo.color = ok ? UiKit.Exito : UiKit.Falta;
             }
         }
 
