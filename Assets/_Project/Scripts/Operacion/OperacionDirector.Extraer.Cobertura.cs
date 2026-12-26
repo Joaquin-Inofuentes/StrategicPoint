@@ -166,7 +166,7 @@ namespace SP.Operacion
         {
             if (hud == null) return;
             hud.Objetivo(TituloObjetivo(6, "CUBRIR LA EXTRACCION"),
-                HeliBajando ? "El helicoptero baja a posarse · mantene la posicion" : $"Lleva a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
+                HeliBajando ? "El helicoptero baja a posarse · mantene la posicion" : $"Llevá a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
                 Mathf.Clamp01(AliadosAEvacuarTotal > 0 ? AliadosEnLaZona / (float)AliadosAEvacuarTotal : 0f), new Color(0.35f, 1f, 0.5f));
         }
 
@@ -261,7 +261,7 @@ namespace SP.Operacion
         {
             if (HeliBajando) return;
             HeliBajando = true;
-            Aviso("¡EL HELI ATERRIZA!\nTODOS EN LA ZONA · SUBE CON [E]");
+            Aviso("¡EL HELI ATERRIZA!\nTODOS EN LA ZONA · SUBÍ CON [E]");
             rutinaAterrizaje = StartCoroutine(RutinaDeAterrizaje());
         }
 
@@ -286,7 +286,7 @@ namespace SP.Operacion
             if (ScriptHeli != null) ScriptHeli.Volando = false;
             HeliAterrizo = true; HeliBajando = false; CoberturaActiva = false;
             MusicDirector.CombateForzado = false;
-            Aviso("EL HELICOPTERO ATERRIZO\nSUBE CON [E]");
+            Aviso("EL HELICOPTERO ATERRIZO\nSUBÍ CON [E]");
         }
 
         // Atajo para los checks (y para SubirAlHeli llamado en el aire): posa el helicoptero ya.

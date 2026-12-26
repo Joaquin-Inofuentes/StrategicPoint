@@ -162,7 +162,7 @@ namespace SP.Operacion
             if (EstaPlantada || !Habilitado) { motivo = "YA ESTA HECHO"; return false; }
             if (s == null || s.Health == null || !s.Health.IsAlive) { motivo = "NO DISPONIBLE"; return false; }
             if (!PuedeOperar(s)) { motivo = $"SOLO EL {QuienDebe} PUEDE"; return false; }
-            if (OrderService.LoManejaElJugador(s)) { motivo = "VOS SOS EL INDICADO: ACERCATE Y MANTEN [E]"; return false; }
+            if (OrderService.LoManejaElJugador(s)) { motivo = "VOS SOS EL INDICADO: ACERCATE Y MANTENÉ [E]"; return false; }
             SoltarAsignado();
             Asignado = s;
             asignadoTrabajando = false;
@@ -211,8 +211,9 @@ namespace SP.Operacion
                 else
                 {
                     sosteniendo = OperacionTerminal.EMantenida();
+                    UiDeInteraccion.MarcarObjetivo();
                     if (sosteniendo) UiDeInteraccion.Marcar();
-                    UltimoMensaje = $"MANTEN [E] PARA COLOCAR LA {Titulo} · {Mathf.RoundToInt(Progreso01 * 100f)} %";
+                    UltimoMensaje = $"MANTENÉ [E] PARA COLOCAR LA {Titulo} · {Mathf.RoundToInt(Progreso01 * 100f)} %";
                     if (hud != null) hud.Prompt(UltimoMensaje, Progreso01);
                     if (sosteniendo) AccionesEnCurso.Reportar(yo, "DETONANDO", transform.position, Progreso01, (1f - Progreso01) * duracion, transform);
                 }
@@ -230,7 +231,7 @@ namespace SP.Operacion
             if (s.Health == null || !s.Health.IsAlive)
             {
                 SoltarAsignado();
-                if (hud != null) hud.Aviso($"{Titulo}: EL ALIADO CAYO · VOLVE A MANDAR AL {QuienDebe} CON [Q]", 3f);
+                if (hud != null) hud.Aviso($"{Titulo}: EL ALIADO CAYO · VOLVÉ A MANDAR AL {QuienDebe} CON [Q]", 3f);
                 return;
             }
             if (OrderService.LoManejaElJugador(s)) { SoltarAsignado(); return; }   // el jugador lo tomo: coloca el con [E]

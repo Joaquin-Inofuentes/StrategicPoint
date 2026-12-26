@@ -92,8 +92,8 @@ namespace SP.Operacion
                 int caidos = AliadosCaidos();
                 if (caidos > 0)
                 {
-                    if (hud != null) hud.Prompt(caidos == 1 ? "TENES 1 MUERTO · RECUPERALO Y VOLVE AQUI" : $"TENES {caidos} MUERTOS · RECUPERALOS Y VOLVE AQUI");
-                    if (OperacionTerminal.EToque() && hud != null) hud.Aviso("TENES MUERTOS\nRECUPERALOS Y VOLVE AQUI", 2.5f);
+                    if (hud != null) hud.Prompt(caidos == 1 ? "TENES 1 MUERTO · RECUPERALO Y VOLVÉ AQUÍ" : $"TENES {caidos} MUERTOS · RECUPERALOS Y VOLVÉ AQUÍ");
+                    if (OperacionTerminal.EToque() && hud != null) hud.Aviso("TENES MUERTOS\nRECUPERALOS Y VOLVÉ AQUÍ", 2.5f);
                 }
                 else
                 {

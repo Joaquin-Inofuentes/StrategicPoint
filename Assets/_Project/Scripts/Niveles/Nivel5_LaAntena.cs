@@ -16,7 +16,7 @@ namespace SP.Niveles
     public sealed class Nivel5_LaAntena : DirectorDeNivelBase
     {
         public const float SegundosDeSabotaje = 3f, SegundosDeConexion = 3f;
-        public const float SegundosDeTransmision = 180f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
+        public const float SegundosDeTransmision = 150f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
         public const float RadioDeUso = 4f, DistanciaDeAparicion = 25f;
         public const float SegundosAntesDeBuscarAlOficial = 30f, SegundosSinAliadoParaVolver = 8f;
         const string ClaveDeUso = "n5_uso", ClaveDeTransmision = "n5_transmision";
@@ -29,6 +29,7 @@ namespace SP.Niveles
         readonly float[] sabotaje = new float[2];
         float conexion, reloj, sinAliado, sinAliadoEnLaCima, bengalas;
         int evento, apariciones;
+        bool vallePoblado, avisoDeTorretas;
         Oleadas oleadas;
         Soldier oficial;
         float relojDelOficial;
@@ -53,28 +54,35 @@ namespace SP.Niveles
             evento = apariciones = 0;
             oleadas = null;
             oficial = null;
+            vallePoblado = avisoDeTorretas = false;
             for (int i = 0; i < 2; i++) { morteros[i] = null; sabotaje[i] = 0f; }
 
-            var valle = AgregarFase("valle", "CRUZA EL VALLE BAJO LOS FRANCOTIRADORES", () => Punto("M_Obj_1"), _ => AliadoCerca(Punto("M_Obj_1"), 6f));
-            valle.alEntrar = PoblarValle;
+            var valle = AgregarFase("valle", "CRUZÁ EL VALLE BAJO LOS FRANCOTIRADORES", () => Punto("M_Obj_1"), _ =>
+            {
+                if (!vallePoblado && Despertar(-75f)) PoblarValle();
+                return AliadoCerca(Punto("M_Obj_1"), 6f);
+            });
+            valle.alRestaurar = PoblarValle;
 
-            var baterias = AgregarFase("morteros", "SILENCIA LOS 2 MORTEROS: OPERADOR O SABOTAJE [E]", PuntoDeMortero, TickMorteros);
+            var baterias = AgregarFase("morteros", "MATÁ AL OPERADOR O SABOTEÁ LOS 2 MORTEROS CON [E]", PuntoDeMortero, TickMorteros);
+            baterias.alEntrar = () => { if (!vallePoblado) PoblarValle(); };
             baterias.alForzar = () => { for (int i = 0; i < 2; i++) Silenciar(i); };
 
-            var tomar = AgregarFase("tomar", "SUBE A LA CIMA Y CONECTA LA ANTENA [E]", () => Punto("M_Antena"), TickConexion);
+            var tomar = AgregarFase("tomar", "SUBÍ A LA CIMA Y CONECTÁ LA ANTENA CON [E]", () => Punto("M_Antena"), TickConexion);
             tomar.alEntrar = PoblarCima;
 
-            var resistir = AgregarFase("resistir", "SOSTEN LA ANTENA MIENTRAS TRANSMITE", PuntoDeResistencia, TickResistencia);
+            var resistir = AgregarFase("resistir", "SOSTENÉ LA ANTENA MIENTRAS TRANSMITE", PuntoDeResistencia, TickResistencia);
             resistir.alEntrar = EmpezarResistencia;
             resistir.alForzar = () => Transmision = SegundosDeTransmision;
 
-            var victoria = AgregarFase("bengalas", "DATOS ENVIADOS: MIRA LAS BENGALAS", () => Punto("M_Antena"), dt => (bengalas += dt) >= SegundosDeBengalas);
+            var victoria = AgregarFase("bengalas", "DATOS ENVIADOS: MIRÁ LAS BENGALAS", () => Punto("M_Antena"), dt => (bengalas += dt) >= SegundosDeBengalas);
             victoria.alEntrar = LanzarBengalas;
         }
 
         // ---------------------------------------------------------------- fase 1: valle
         void PoblarValle()
         {
+            vallePoblado = true;
             Francotirador("M_Nido_1", 1);
             Francotirador("M_Nido_2", 2);
             for (int i = 1; i <= 3; i++) EnMarcador("Enemigo_Valle_" + i, "M_Aparicion_valle_" + i);
@@ -143,11 +151,24 @@ namespace SP.Niveles
 
         bool TickConexion(float dt)
         {
+            if (!avisoDeTorretas && AliadoEnAltura(Punto("M_Antena"), 22f))
+            {
+                avisoDeTorretas = true;
+                Avisar("HAY 2 TORRETAS EN LA CIMA: USALAS CON [E]", 4f);
+            }
             if (!AliadoCerca(Punto("M_Antena"), RadioDeUso)) { AvisoUnico.Fijo(ClaveDeUso, null); return false; }
             conexion = Usar(dt, conexion, SegundosDeConexion, "CONECTAR LA ANTENA");
             if (conexion < SegundosDeConexion) return false;
             AvisoUnico.Fijo(ClaveDeUso, null);
             return true;
+        }
+
+        static bool AliadoEnAltura(Vector3 cima, float radio)
+        {
+            var yo = Poseido();
+            if (yo == null) return false;
+            var d = yo.transform.position - cima;
+            return d.y > -2.5f && d.x * d.x + d.z * d.z <= radio * radio;
         }
 
         // ---------------------------------------------------------------- fase 4: resistir
@@ -174,7 +195,7 @@ namespace SP.Niveles
             bool hayEnemigo = zonaFinal != null && zonaFinal.Contar(TeamId.Enemy) > 0;
             sinAliadoEnLaCima = hayAliado ? 0f : sinAliadoEnLaCima + dt;
             sinAliado = Ocupacion(sinAliado, dt, hayEnemigo, hayAliado);
-            if (sinAliado >= SegundosParaPerderLaCima) { LimpiarResistencia(); Perder("EL ENEMIGO TOMO LA CIMA"); return false; }
+            if (sinAliado >= SegundosParaPerderLaCima) { LimpiarResistencia(); Perder("EL ENEMIGO TOMÓ LA CIMA: NO QUEDÓ NADIE DEFENDIENDO LA ANTENA"); return false; }
 
             bool hayOficial = Vivo(oficial);
             if (hayOficial) relojDelOficial += dt;
@@ -182,8 +203,8 @@ namespace SP.Niveles
             if (Transmision >= SegundosDeTransmision) return true;
 
             string texto = "TRANSMITIENDO " + Mathf.FloorToInt(Transmision / SegundosDeTransmision * 100f) + " %";
-            if (sinAliado > 0f) texto += " · VUELVE A LA CIMA " + Mathf.CeilToInt(SegundosParaPerderLaCima - sinAliado);
-            else if (!hayAliado) texto += " · EN PAUSA: VUELVE A LA CIMA";
+            if (sinAliado > 0f) texto += " · VOLVÉ A LA CIMA " + Mathf.CeilToInt(SegundosParaPerderLaCima - sinAliado);
+            else if (!hayAliado) texto += " · EN PAUSA: VOLVÉ A LA CIMA";
             else if (hayOficial) texto += " · EL OFICIAL INTERFIERE";
             AvisoUnico.Fijo(ClaveDeTransmision, texto);
             return false;
@@ -219,7 +240,7 @@ namespace SP.Niveles
             oficial = Aparecer("Oficial_N5", "oficial", 0, null);
             if (oficial == null) return;
             EnemigoOficial.Aplicar(oficial);
-            Avisar("UN OFICIAL INTERFIERE LA SENAL: BAJALO", 4f);
+            Avisar("UN OFICIAL INTERFIERE LA SEÑAL: BAJALO", 4f);
         }
 
         void LlamarMula()
@@ -250,6 +271,10 @@ namespace SP.Niveles
         void LanzarBengalas()
         {
             LimpiarResistencia();
+            // La transmision ya salio: durante las bengalas la escuadra no puede caer.
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+                if (Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
             if (!Application.isPlaying) return;
             var p = Punto("M_Antena");
             CB25_Bengala.Lanzar(p + new Vector3(-7f, 2f, 0f));
@@ -347,13 +372,14 @@ namespace SP.Niveles
         // Mantener [E]: el avance se conserva al soltar.
         static float Usar(float dt, float progreso, float total, string verbo)
         {
+            UiDeInteraccion.MarcarObjetivo();
             if (OperacionTerminal.EMantenida())
             {
                 progreso += dt;
                 UiDeInteraccion.Marcar();
                 AvisoUnico.Fijo(ClaveDeUso, verbo + " " + Mathf.Min(100, Mathf.FloorToInt(progreso / total * 100f)) + " %");
             }
-            else AvisoUnico.Fijo(ClaveDeUso, "MANTENE [E] PARA " + verbo);
+            else AvisoUnico.Fijo(ClaveDeUso, "MANTENÉ [E] PARA " + verbo);
             return progreso;
         }
     }

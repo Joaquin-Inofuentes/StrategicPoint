@@ -46,7 +46,6 @@ namespace SP.Dominio
         protected override string ClaveDeNivel => "DOMINIO";
         protected override int IdDeProgreso => idDeProgreso;
         protected override bool UsaCaza => false;
-        protected override CausaDeDerrota CausaAlPerder => CausaDeDerrota.PuntosDelRival;
 
         // Un record por mapa. Cruce de Caminos conserva la clave de siempre.
         public static string ClaveDeMejorPuntajeDe(int id) => id == ProgresoDeNiveles.IdDominio ? ClaveDeMejorPuntaje : ClaveDeMejorPuntaje + "_" + id;
@@ -304,7 +303,7 @@ namespace SP.Dominio
                     TickPartida(dt);
                     if (Tablero.Fase != FaseDePartida.Terminada) return false;
                     if (Tablero.Ganador == TeamId.Player) return true;
-                    Perder($"GANA EL ENEMIGO {Tablero.Puntos(TeamId.Enemy)} A {Tablero.Puntos(TeamId.Player)}");
+                    Perder($"GANA EL ENEMIGO {Tablero.Puntos(TeamId.Enemy)} A {Tablero.Puntos(TeamId.Player)}", CausaDeDerrota.PuntosDelRival);
                     return false;
                 });
         }

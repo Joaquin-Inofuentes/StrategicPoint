@@ -20,6 +20,7 @@ namespace SP.Mision
         EscuadraCaida,
         CivilMuerto,
         TiempoAgotado,
+        ObjetivoFallido,
         PuntosDelRival   // Dominio: gano el otro bando
     }
 
