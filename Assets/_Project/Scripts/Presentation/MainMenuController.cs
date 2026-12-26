@@ -322,7 +322,7 @@ namespace SP.Presentation
             var frt = panelNiveles.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelNiveles.transform, font, "ELEGI EL NIVEL", 34, new Vector2(0.5f, 0.92f), new Vector2(700f, 46f), Color.white);
+            Texto(panelNiveles.transform, font, "ELEGI EL NIVEL", 34, new Vector2(0.5f, 0.935f), new Vector2(700f, 46f), Color.white);
 
             // El grid: GridLayoutGroup 2 columnas, celdas fijas, centrado.
             var gridGO = new GameObject("GridNiveles", typeof(RectTransform), typeof(GridLayoutGroup));
@@ -390,7 +390,7 @@ namespace SP.Presentation
             var vb = volver.GetComponent<Button>();
             vb.onClick.AddListener(() => panelNiveles.SetActive(false));
             SP.UI.ButtonSfx.Attach(vb);
-            textoDePagina = Texto(panelNiveles.transform, font, "", 16, new Vector2(0.5f, 0.85f), new Vector2(300f, 22f), SP.UI.UiKit.TextoSuave);
+            textoDePagina = Texto(panelNiveles.transform, font, "", 16, new Vector2(0.5f, 0.872f), new Vector2(300f, 22f), SP.UI.UiKit.TextoSuave);
             botonPaginaAnterior = BotonDePagina(font, "PaginaAnterior", "< ANTERIORES", 0.24f, -1);
             botonPaginaSiguiente = BotonDePagina(font, "PaginaSiguiente", "MAS NIVELES >", 0.76f, 1);
             MostrarPaginaDeNiveles(0);
@@ -494,8 +494,9 @@ namespace SP.Presentation
                 ok.GetComponent<Image>().color = new Color(0.2f, 0.45f, 0.62f);
                 var ort = ok.GetComponent<RectTransform>();
                 ort.anchorMin = ort.anchorMax = new Vector2(0.5f, 0.14f);
-                ort.sizeDelta = new Vector2(260f * E, 56f * E);
-                Texto(ok.transform, font, "ACEPTAR", F(26), new Vector2(0.5f, 0.5f), new Vector2(240f * E, 50f * E), Color.white);
+                ort.sizeDelta = new Vector2(180f, 44f);
+                SP.UI.UiKit.Redondear(ok.GetComponent<Image>());
+                Texto(ok.transform, font, "ENTENDIDO", 20, new Vector2(0.5f, 0.5f), new Vector2(170f, 36f), Color.white);
                 var ob = ok.GetComponent<Button>();
                 ob.onClick.AddListener(() => popupEnDesarrollo.SetActive(false));
                 botonAceptar = ob;

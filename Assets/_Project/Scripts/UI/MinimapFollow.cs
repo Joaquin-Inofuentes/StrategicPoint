@@ -428,7 +428,13 @@ namespace SP.UI
             Agrandado = false;
             indiceTamanoFijo = 0;
             var b = ResolveBorder();
-            if (b != null) b.sizeDelta = tamanoMini;
+            if (b != null)
+            {
+                b.sizeDelta = tamanoMini;
+                // Marco oscuro y discreto: el blanco pleno competia con la escena y con los rombos del mapa.
+                var marco = b.GetComponent<UnityEngine.UI.Image>();
+                if (marco != null) marco.color = SP.UI.UiKit.Placa;
+            }
         }
 
         // Compatibilidad: antes recuperaba el tamaño guardado. Ya no se

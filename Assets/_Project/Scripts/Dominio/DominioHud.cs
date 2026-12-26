@@ -23,7 +23,7 @@ namespace SP.Dominio
 
         public Key TeclaTienda = Key.Semicolon;   // la N con tilde del teclado espanol; no pausa
 
-        static readonly Color Fondo = new Color(0.04f, 0.06f, 0.09f, 0.72f);
+        static readonly Color Fondo = UiKit.Placa;
         static readonly Color Boton = new Color(0.14f, 0.18f, 0.22f, 0.92f);
         static readonly Color Elegido = new Color(0.42f, 0.33f, 0.12f, 0.95f);
         static readonly Color Apagado = new Color(0.55f, 0.55f, 0.55f);
@@ -33,13 +33,14 @@ namespace SP.Dominio
             public Image Fondo, Relleno;
             public Text Letra;
             public Image Mini;
+            public RectTransform Marca;   // forma por duenio (cuadrado propio, rombo enemigo): no depende solo del color
         }
 
         sealed class Articulo
         {
             public TipoDeCompra Tipo;
             public Image Fondo;
-            public Text Texto;
+            public Text Texto, Precio, Motivo;
         }
 
         public static DominioHud Activo { get; private set; }
@@ -61,10 +62,11 @@ namespace SP.Dominio
         MandoDeDominio mando;
 
         Font fuente;
-        Text puntosPropios, puntosRivales, reloj, creditos, aviso, resultadoTexto, destinoTexto;
+        Text puntosPropios, puntosRivales, reloj, creditos, aviso, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
         RectTransform tiendaPanel, resultado;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
         readonly List<Articulo> articulos = new List<Articulo>();
+        readonly List<Image> destinos = new List<Image>();   // [0] conmigo, [1..] banderas
         int cursor;
         float hastaRefrescar, restoDeAviso;
 
@@ -175,6 +177,38 @@ namespace SP.Dominio
             }
         }
 
+        public static string QueHace(TipoDeCompra tipo)
+        {
+            switch (tipo)
+            {
+                case TipoDeCompra.Fusilero: return "Soldado base: barato y polivalente.";
+                case TipoDeCompra.Asalto: return "Combate cercano: empuja y toma banderas.";
+                case TipoDeCompra.Medico: return "Cura a tus soldados cercanos.";
+                case TipoDeCompra.Francotirador: return "Tira de muy lejos; fragil de cerca.";
+                case TipoDeCompra.Torreta: return "Defensa fija. Requiere una bandera propia.";
+                case TipoDeCompra.VehiculoLigero: return "Rapido, con dos tripulantes (ocupan cupo de tropa).";
+                case TipoDeCompra.Blindado: return "El mas resistente, con dos tripulantes (ocupan cupo de tropa).";
+                case TipoDeCompra.ApoyoBengala: return "Apoyo: ilumina la zona.";
+                case TipoDeCompra.ApoyoHumo: return "Apoyo: cortina de humo para cruzar.";
+                case TipoDeCompra.ApoyoMortero: return "Apoyo: fuego de mortero sobre el destino.";
+                default: return "";
+            }
+        }
+
+        // Lo que se lee en la fila de un articulo que no se puede comprar: que falta para poder.
+        public static string PorQueNo(ResultadoDeCompra r, ItemDeCompra item, int creditosDisponibles)
+        {
+            switch (r)
+            {
+                case ResultadoDeCompra.SinCreditos: return "FALTAN " + (item.Costo - creditosDisponibles) + " CREDITOS";
+                case ResultadoDeCompra.TopeDeSoldados: return "TROPA COMPLETA (MAX " + CatalogoDeUnidades.TopeDeSoldados + ")";
+                case ResultadoDeCompra.TopeDeVehiculos: return "VEHICULOS COMPLETOS (MAX " + CatalogoDeUnidades.TopeDeVehiculos + ")";
+                case ResultadoDeCompra.TopeDelTipo: return "YA TENES " + item.MaximoSimultaneo + " DE " + item.MaximoSimultaneo;
+                case ResultadoDeCompra.SinBanderaPropia: return "CAPTURA UNA BANDERA";
+                default: return Motivo(r);
+            }
+        }
+
         void AlTerminar(TeamId ganador, MotivoDeFin motivo)
         {
             bool gane = ganador == bando;
@@ -183,7 +217,7 @@ namespace SP.Dominio
                 : motivo == MotivoDeFin.DominioTotal ? "DOMINIO TOTAL" : "MUERTE SUBITA";
             tiendaPanel.gameObject.SetActive(false);
             resultado.gameObject.SetActive(true);
-            resultadoTexto.text = (gane ? "VICTORIA" : "DERROTA") + "\n" + porQue + "\n" + marcador.Puntos(bando) + " - " + marcador.Puntos(rival);
+            resultadoTexto.text = "<size=48>" + (gane ? "VICTORIA" : "DERROTA") + "</size>\n<size=20><color=#bdc9de>" + porQue + "</color></size>\nVOS " + marcador.Puntos(bando) + "   -   " + marcador.Puntos(rival) + " ENEMIGO";
             resultadoTexto.color = gane ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
             Sonar(gane ? SfxKind.VictoriaDominio : SfxKind.BanderaPerdida, 0.9f);
             Refrescar();
@@ -272,8 +306,8 @@ namespace SP.Dominio
         {
             if (marcador == null || Raiz == null) return;
             var rival = ReglasDeDominio.Rival(bando);
-            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
-            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
+            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\nVOS  +" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
+            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\nENEMIGO  +" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
             int seg = Mathf.CeilToInt(marcador.Restante);
             float propio = marcador.SegundosDeDominio(bando), ajeno = marcador.SegundosDeDominio(rival);
             if (propio > 0f || ajeno > 0f)
@@ -295,22 +329,35 @@ namespace SP.Dominio
                 f.Fondo.color = ColorDe(b.Dueno, bando);
                 var quien = b.Tomando ?? b.Aspirante;
                 float p = b.Dueno.HasValue ? 1f - b.Progreso / ReglasDeDominio.ProgresoMaximo : b.Progreso / ReglasDeDominio.ProgresoMaximo;
-                f.Relleno.rectTransform.sizeDelta = new Vector2(40f * Mathf.Clamp01(p), 6f);
+                f.Relleno.rectTransform.sizeDelta = new Vector2(48f * Mathf.Clamp01(p), 6f);
                 f.Relleno.color = quien.HasValue ? ColorDe(quien, bando) : PaletaDeCampo.Objetivo;
-                Poner(f.Letra, ReglasDeDominio.Letra(i) + (b.Disputada ? "!" : b.Valor > 1 ? "*" : ""));
+                Poner(f.Letra, ReglasDeDominio.Letra(i) + (b.Disputada ? " !" : b.Valor > 1 ? " x" + b.Valor : ""));
+                f.Marca.gameObject.SetActive(b.Dueno.HasValue);
+                f.Marca.localEulerAngles = new Vector3(0f, 0f, b.Dueno.HasValue && b.Dueno.Value != bando ? 45f : 0f);
                 f.Letra.color = b.Disputada || Destino == i && TiendaAbierta ? PaletaDeCampo.Objetivo : Color.white;
             }
 
             if (!TiendaAbierta) return;
-            Poner(destinoTexto, Destino < 0 ? "ENVIAR: CONMIGO" : "ENVIAR: BANDERA " + ReglasDeDominio.Letra(Destino));
+            Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A LA BANDERA " + ReglasDeDominio.Letra(Destino));
+            if (articulos.Count > 0) Poner(detalleTexto, QueHace(articulos[cursor].Tipo));
+            if (tienda != null)
+            {
+                var tropa = tienda.Contar(bando, TipoDeCompra.Fusilero);
+                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + CatalogoDeUnidades.TopeDeSoldados + "   VEH. " + tropa.Vehiculos + "/" + CatalogoDeUnidades.TopeDeVehiculos);
+            }
+            for (int i = 0; i < destinos.Count; i++)
+                destinos[i].color = i == Destino + 1 ? UiKit.Primario : Boton;
             for (int i = 0; i < articulos.Count; i++)
             {
                 var a = articulos[i];
                 var item = CatalogoDeUnidades.Item(a.Tipo);
-                bool ok = tienda == null || CatalogoDeUnidades.Validar(a.Tipo, bando, economia.Creditos(bando), tienda.Contar(bando, a.Tipo), marcador.BanderasDe(bando)) == ResultadoDeCompra.Ok;
-                a.Fondo.color = i == cursor ? Elegido : Boton;
-                a.Texto.color = ok ? Color.white : Apagado;
-                Poner(a.Texto, item.Nombre + "  " + item.Costo);
+                var estado = tienda == null ? ResultadoDeCompra.Ok : CatalogoDeUnidades.Validar(a.Tipo, bando, economia.Creditos(bando), tienda.Contar(bando, a.Tipo), marcador.BanderasDe(bando));
+                bool ok = estado == ResultadoDeCompra.Ok;
+                a.Fondo.color = i == cursor ? Elegido : ok ? UiKit.Fila : UiKit.FilaApagada;
+                a.Texto.color = ok ? Color.white : UiKit.TextoSuave;
+                a.Precio.color = ok ? UiKit.Dorado : UiKit.TextoSuave;
+                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando)));
+                a.Motivo.color = ok ? UiKit.Exito : UiKit.Falta;
             }
         }
 
@@ -357,74 +404,98 @@ namespace SP.Dominio
             Raiz = (RectTransform)go.transform;
             if (Application.isPlaying && EventSystem.current == null) new GameObject("EventSystem_Dominio", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var barra = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(460f, 60f));
+            var barra = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(560f, 76f));
             var arriba = new Vector2(0.5f, 1f);
-            puntosPropios = Texto(barra, "", 14, arriba, new Vector2(-175f, -6f), new Vector2(106f, 40f));
+            puntosPropios = Texto(barra, "", 17, arriba, new Vector2(-212f, -8f), new Vector2(130f, 54f));
             puntosPropios.color = PaletaDeCampo.Aliado;
-            puntosRivales = Texto(barra, "", 14, arriba, new Vector2(175f, -6f), new Vector2(106f, 40f));
+            puntosRivales = Texto(barra, "", 17, arriba, new Vector2(212f, -8f), new Vector2(130f, 54f));
             puntosRivales.color = PaletaDeCampo.Enemigo;
             for (int i = 0; i < fichas.Length; i++)
             {
                 int cual = i;
                 var f = fichas[i] = new Ficha();
-                f.Fondo = BotonDe(barra, "Bandera" + i, arriba, new Vector2((i - 2) * 46f, -4f), new Vector2(40f, 32f), () => TocarBandera(cual));
-                f.Letra = Texto(f.Fondo.rectTransform, "", 18, Vector2.one * 0.5f, Vector2.zero, new Vector2(40f, 28f));
+                f.Fondo = BotonDe(barra, "Bandera" + i, arriba, new Vector2((i - 2) * 56f, -6f), new Vector2(48f, 40f), () => TocarBandera(cual));
+                UiKit.Redondear(f.Fondo);
+                f.Letra = Texto(f.Fondo.rectTransform, "", 22, Vector2.one * 0.5f, new Vector2(0f, 2f), new Vector2(46f, 26f));
+                f.Letra.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
+                var marca = Imagen(f.Fondo.rectTransform, "Marca", Color.white, false);
+                f.Marca = marca.rectTransform;
+                Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(9f, 9f), new Vector2(0.5f, 0.5f));
                 f.Relleno = Imagen(f.Fondo.rectTransform, "Progreso", PaletaDeCampo.Objetivo, false);
                 Ubicar(f.Relleno.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 6f), Vector2.zero);
             }
-            reloj = Texto(barra, "", 15, arriba, new Vector2(0f, -40f), new Vector2(160f, 18f));
+            reloj = Texto(barra, "", 20, arriba, new Vector2(0f, -49f), new Vector2(220f, 24f));
 
-            var caja = Panel(Raiz, "Creditos", new Vector2(0.5f, 1f), new Vector2(0f, -68f), new Vector2(360f, 20f));
-            creditos = Texto(caja, "", 13, Vector2.one * 0.5f, Vector2.zero, new Vector2(356f, 18f));
+            var caja = Panel(Raiz, "Creditos", new Vector2(0.5f, 1f), new Vector2(0f, -84f), new Vector2(380f, 28f));
+            UiKit.Redondear(caja.GetComponent<Image>());
+            creditos = Texto(caja, "", 19, Vector2.one * 0.5f, Vector2.zero, new Vector2(372f, 26f));
             creditos.color = PaletaDeCampo.Objetivo;
-            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(460f, 22f));
+            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(560f, 28f));
             linea.GetComponent<Image>().color = Color.clear;
-            aviso = Texto(linea, "", 16, Vector2.one * 0.5f, Vector2.zero, new Vector2(456f, 22f));
+            aviso = Texto(linea, "", 21, Vector2.one * 0.5f, Vector2.zero, new Vector2(556f, 28f));
+            aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
 
-            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(132f, 122f));
-            BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -4f), new Vector2(124f, 26f), () => AbrirTienda(!TiendaAbierta));
-            BotonConTexto(ordenes, "TODOS CONMIGO", arriba, new Vector2(0f, -34f), new Vector2(124f, 26f), () => mando?.TodosConmigo());
-            BotonConTexto(ordenes, "DEFENDER AQUI", arriba, new Vector2(0f, -62f), new Vector2(124f, 26f), () => mando?.DefenderAqui());
+            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 178f));
+            UiKit.Redondear(ordenes.GetComponent<Image>());
+            Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
+            FondoDe(BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
+            BotonConTexto(ordenes, "TODOS CONMIGO", arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
+            BotonConTexto(ordenes, "DEFENDER AQUI", arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
             for (int i = 0; i < MandoDeDominio.Grupos; i++)
             {
                 int grupo = i + 1;
-                BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 31f, -92f), new Vector2(29f, 26f), () => TocarGrupo(grupo));
+                BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 42f, -138f), new Vector2(39f, 32f), () => TocarGrupo(grupo));
             }
 
             ArmarTienda();
 
-            resultado = Panel(Raiz, "Resultado", Vector2.one * 0.5f, Vector2.zero, new Vector2(520f, 140f));
-            resultadoTexto = Texto(resultado, "", 28, Vector2.one * 0.5f, Vector2.zero, new Vector2(500f, 130f));
+            resultado = Panel(Raiz, "Resultado", Vector2.one * 0.5f, Vector2.zero, new Vector2(560f, 200f));
+            resultado.GetComponent<Image>().color = new Color(UiKit.Placa.r, UiKit.Placa.g, UiKit.Placa.b, 0.97f);
+            UiKit.Redondear(resultado.GetComponent<Image>());
+            resultadoTexto = Texto(resultado, "", 30, Vector2.one * 0.5f, Vector2.zero, new Vector2(540f, 184f));
+            resultadoTexto.supportRichText = true;
             resultado.gameObject.SetActive(false);
         }
 
         void ArmarTienda()
         {
-            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -20f), new Vector2(420f, 280f));
+            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -56f), new Vector2(600f, 368f));
+            UiKit.Redondear(tiendaPanel.GetComponent<Image>());
             var arriba = new Vector2(0.5f, 1f);
-            Texto(tiendaPanel, "RECLUTAR", 18, arriba, new Vector2(0f, -6f), new Vector2(400f, 22f)).color = PaletaDeCampo.Objetivo;
-            destinoTexto = Texto(tiendaPanel, "", 13, arriba, new Vector2(0f, -30f), new Vector2(400f, 18f));
-            BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-140f, -52f), new Vector2(100f, 24f), () => FijarDestino(-1));
+            Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
+            destinoTexto = Texto(tiendaPanel, "", 16, arriba, new Vector2(0f, -40f), new Vector2(560f, 20f));
+            destinos.Clear();
+            destinos.Add(FondoDe(BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1))));
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
             {
                 int cual = i;
-                BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-62f + i * 40f, -52f), new Vector2(36f, 24f), () => FijarDestino(cual));
+                destinos.Add(FondoDe(BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual))));
             }
             articulos.Clear();
             cursor = 0;
+            FondoDe(BotonConTexto(tiendaPanel, "X", new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(36f, 32f), () => AbrirTienda(false))).color = UiKit.Neutro;
             foreach (var item in CatalogoDeUnidades.Todos)
             {
                 if (!CatalogoDeUnidades.DisponiblePara(item.Tipo, bando)) continue;
                 int n = articulos.Count;
                 var tipo = item.Tipo;
                 var a = new Articulo { Tipo = tipo };
-                a.Texto = BotonConTexto(tiendaPanel, item.Nombre, arriba, new Vector2(n % 2 == 0 ? -103f : 103f, -84f - 32f * (n / 2)),
-                    new Vector2(200f, 28f), () => Comprar(tipo));
-                a.Fondo = a.Texto.transform.parent.GetComponent<Image>();
+                a.Fondo = BotonDe(tiendaPanel, item.Nombre, arriba, new Vector2(n % 2 == 0 ? -146f : 146f, -102f - 44f * (n / 2)),
+                    new Vector2(284f, 40f), () => Comprar(tipo));
+                UiKit.Redondear(a.Fondo);
+                var fila = a.Fondo.rectTransform;
+                a.Texto = Texto(fila, item.Nombre, 17, new Vector2(0f, 0.5f), new Vector2(10f, 7f), new Vector2(200f, 20f));
+                a.Precio = Texto(fila, item.Costo.ToString(), 20, new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(60f, 28f));
+                a.Motivo = Texto(fila, "", 13, new Vector2(0f, 0.5f), new Vector2(10f, -11f), new Vector2(200f, 16f));
+                a.Texto.alignment = a.Motivo.alignment = TextAnchor.MiddleLeft;
+                a.Precio.alignment = TextAnchor.MiddleRight;
                 articulos.Add(a);
             }
-            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR   ENTER: COMPRAR", 11, arriba, new Vector2(0f, -256f), new Vector2(400f, 16f)).color = Apagado;
+            detalleTexto = Texto(tiendaPanel, "", 15, arriba, new Vector2(0f, -322f), new Vector2(570f, 18f));
+            cupoTexto = Texto(tiendaPanel, "", 15, new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(150f, 22f));
+            cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
+            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
         }
 
@@ -468,8 +539,11 @@ namespace SP.Dominio
         Text BotonConTexto(RectTransform padre, string texto, Vector2 ancla, Vector2 posicion, Vector2 tamano, Action alTocar)
         {
             var img = BotonDe(padre, texto, ancla, posicion, tamano, alTocar);
-            return Texto(img.rectTransform, texto, 12, Vector2.one * 0.5f, Vector2.zero, tamano - new Vector2(4f, 2f));
+            UiKit.Redondear(img);
+            return Texto(img.rectTransform, texto, 16, Vector2.one * 0.5f, Vector2.zero, tamano - new Vector2(4f, 2f));
         }
+
+        static Image FondoDe(Text textoDeBoton) => textoDeBoton.transform.parent.GetComponent<Image>();
 
         Text Texto(RectTransform padre, string texto, int cuerpo, Vector2 ancla, Vector2 posicion, Vector2 tamano)
         {

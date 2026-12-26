@@ -44,14 +44,15 @@ namespace SP.Mision
             // 1/3 de tamano y mas sutil" -- menos opaco (0.62 -> 0.4) y todo
             // el panel escalado a un tercio del area (factor de LINEA
             // 1/raiz(3) =~ 0.58, para que el AREA visible sea un tercio).
-            h.panel.color = new Color(0.04f, 0.06f, 0.09f, 0.62f);
+            h.panel.color = SP.UI.UiKit.Placa;
+            SP.UI.UiKit.Redondear(h.panel);
             h.panel.raycastTarget = false;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(20f, -20f);
-            rt.sizeDelta = new Vector2(320f, 112f);
-            rt.localScale = Vector3.one * 0.72f;
+            rt.sizeDelta = new Vector2(320f, 104f);
+            rt.localScale = Vector3.one * 0.90f;
 
             // Pulido de UI: filete dorado a la izquierda, para que el cartel se lea como panel y no como texto suelto.
             var filete = new GameObject("Filete", typeof(RectTransform), typeof(Image));
@@ -64,8 +65,8 @@ namespace SP.Mision
             frt.anchoredPosition = Vector2.zero; frt.sizeDelta = new Vector2(4f, 0f);
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
-            h.titulo = Texto(go.transform, font, 14, new Vector2(0f, 40f), new Vector2(304f, 20f), new Color(1f, 0.82f, 0.3f));
-            h.detalle = Texto(go.transform, font, 16, new Vector2(0f, 10f), new Vector2(304f, 42f), Color.white);
+            h.titulo = Texto(go.transform, font, 17, new Vector2(0f, 34f), new Vector2(304f, 20f), new Color(1f, 0.82f, 0.3f));
+            h.detalle = Texto(go.transform, font, 19, new Vector2(0f, 4f), new Vector2(304f, 42f), Color.white);
             h.dificultad = Texto(go.transform, font, 11, new Vector2(0f, -43f), new Vector2(304f, 16f), new Color(0.72f, 0.8f, 0.9f));
             TextoSoloMision.Permitir(h.titulo); TextoSoloMision.Permitir(h.detalle);
             h.detalle.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -76,8 +77,8 @@ namespace SP.Mision
             fondoBarra.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
             h.barra = fondoBarra.GetComponent<RectTransform>();
             h.barra.anchorMin = h.barra.anchorMax = new Vector2(0.5f, 0.5f);
-            h.barra.anchoredPosition = new Vector2(0f, -25f);
-            h.barra.sizeDelta = new Vector2(284f, 6f);
+            h.barra.anchoredPosition = new Vector2(0f, -34f);
+            h.barra.sizeDelta = new Vector2(296f, 8f);
             var fill = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(fondoBarra.transform, false);
             fill.GetComponent<Image>().color = new Color(1f, 0.82f, 0.3f);

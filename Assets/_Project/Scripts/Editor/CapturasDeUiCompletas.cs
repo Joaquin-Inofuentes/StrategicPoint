@@ -242,6 +242,9 @@ namespace SP.EditorTools
             m.OnConfirmExitNo();
             m.OnConfiguracionesClicked();
             yield return Cuadros(3);
+            var pa = Uno<PauseController>();
+            var sp = pa != null ? pa.transform.Find("SettingsPanel") : null;
+            Debug.Log($"[CapturasUi] ajustes: controlador={pa != null} panel={sp != null} activo={(sp != null && sp.gameObject.activeInHierarchy)}");
             yield return Foto("ajustes");
             var pausa = Uno<PauseController>();
             if (pausa != null)

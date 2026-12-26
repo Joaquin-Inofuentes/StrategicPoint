@@ -14,3 +14,16 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 8 | Las cifras de vida/daño (lo unico que distingue las tres) en 11 px y apretadas | Tarjetas mas grandes, cifras a 17, seleccionada con marco dorado (no solo blanco) |
 | 9 | Tres botones azules identicos a Empezar en jerarquia, sin indicar que al tocarlos cambian | Opciones neutras con '>' y explicacion; Empezar verde y mas grande |
 | 10 | La carga no decia que nivel entra; barra fina y leyenda chica | Titulo del nivel, barra de 24 con esquinas, porcentaje 24, objetivo a 18 |
+| 11 | Titulo y detalle del objetivo a ~10 px reales, esquina cortada sin placa clara | Placa redondeada mas opaca, escala 0,9 (antes 0,72), titulo 17 y detalle 19, barra de 8 |
+| 12 | En la Operacion el objetivo iba a 10-11 px en una placa de 2 renglones apretados | Placa redondeada mas alta, titulo 17, detalle 18 (minimo 13), escala 0,9 |
+| 13 | La vida de cada aliado (dato de combate) era un 12 px; 'CAIDO' en gris casi invisible | Vida a 18 px, CAIDO con contraste |
+| 14 | Marco blanco muy pesado, mas llamativo que el propio mapa | Marco oscuro (mismo color de placa del HUD) |
+| 18 | Fichas de 40x32, 'C*' criptico, duenio solo por color, puntajes a 14 | Fichas de 48x40 con 'C x2', cuadrado propio / rombo enemigo, VOS / ENEMIGO escritos, reloj 20 |
+| 19 | El dato que decide las compras iba a 13 px en una tira fina; los avisos sin contorno sobre el mundo | Creditos a 19 en placa propia, avisos a 21 con contorno |
+| 20 | Tienda de 420x280 con 'NOMBRE  COSTO' pegado a 12 px; lo comprable casi no se distinguia | Panel 600x368, filas de 40 con nombre a 17, precio dorado a la derecha, fondo distinto para lo no comprable |
+| 21 | Lo no comprable solo se veia gris, sin motivo | Cada fila dice DISPONIBLE, FALTAN N CREDITOS, CAPTURA UNA BANDERA o el tope alcanzado |
+| 22 | No se veia a donde iban las compras salvo por un renglon; sin forma de cerrar con el raton dentro del panel | Destino elegido en verde, frase clara y boton X |
+| 23 | No se sabia que hace cada compra ni cuanta tropa cabia | Linea de descripcion del articulo elegido y contador de tropa y vehiculos |
+| 24 | Botones de 124x26 a 12 px, la tienda se confundia con una orden mas | Botones mas grandes a 16, titulo ORDENES y TIENDA como accion principal |
+| 25 | Tres renglones iguales a 28 sin jerarquia ni indicar cual puntaje es cual | Titulo grande, motivo secundario y VOS / ENEMIGO en el marcador |
+| 26 | 'Pagina 1 de 2' pisaba las tarjetas; ACEPTAR chico | Encabezado separado; boton ENTENDIDO de 180x44 |
