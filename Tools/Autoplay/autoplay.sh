@@ -32,7 +32,7 @@ done
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$RAIZ" || exit 2
 U="${UNITY_CLI:-/c/Users/PC_JOACO/AppData/Local/Unity/bin/unity.exe}"
-EDITOR_EXE="${UNITY_EDITOR_EXE:-C:/Program Files/Unity/Hub/Editor/6000.5.6f1/Editor/Unity.exe}"
+EDITOR_EXE="${UNITY_EDITOR_EXE:-C:/Program Files/Unity/Hub/Editor/6000.6.2f1/Editor/Unity.exe}"
 DIR_LOGS="Logs/Autoplay"; ESTADO="$DIR_LOGS/estado_actual.json"
 T_INICIO=$(date +%s)
 RUNID=""

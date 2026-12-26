@@ -73,7 +73,7 @@ rem ------------------------------------------------ Unity y herramientas
 if not defined UNITY_VER (
   for /f "usebackq tokens=2" %%V in (`findstr /b "m_EditorVersion:" "%RAIZ%\ProjectSettings\ProjectVersion.txt" 2^>nul`) do set "UNITY_VER=%%V"
 )
-if not defined UNITY_VER set "UNITY_VER=6000.5.6f1"
+if not defined UNITY_VER set "UNITY_VER=6000.6.2f1"
 if not defined UNITY_EXE set "UNITY_EXE=C:\Program Files\Unity\Hub\Editor\%UNITY_VER%\Editor\Unity.exe"
 
 if not exist "%UNITY_EXE%" (
