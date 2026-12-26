@@ -56,7 +56,8 @@ Los dos mapas son parejos (diferencia entre bandos menor al 4 % en cada par de b
 - Bruma, primera medición: 3:07, el rival arrasa (4 banderas a los 60 s): su guarnición aparecía en el centro al segundo 0
   (el aliado tarda 40 s en llegar), abría con vehículo y el Dominio total de 60 s no daba tiempo a volver.
   Cambios en mapas grandes (cuarteles a más de 250 m): el aliado recibe el mismo extra inicial, la guarnición del centro sale
-  caminando del cuartel y el Dominio total dura 1,6 veces más.
+  caminando del cuartel y el Dominio total dura 1,6 veces más. Además cada bando arranca con su bandera propia.
+- Bruma con la apertura pareja (antes de dar la bandera A al aliado): 7:07, 1336 a 4000, el aliado sostuvo A y D.
 
 ## Comprobaciones nuevas (`ChecksCoherencia.Equilibrio.cs`)
 

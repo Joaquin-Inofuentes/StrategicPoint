@@ -146,6 +146,7 @@ namespace SP.Dominio
             if (grande)
             {
                 Economia.Subsidiar(TeamId.Player, Desafio.CreditosExtra);
+                Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);   // cada bando arranca con la suya
                 Tablero.SegundosParaDominioTotal = Desafio.SegundosParaDominioTotal * FactorDeDominioTotalEnMapaGrande;
             }
             Guarnecer(ReglasDeDominio.BanderaE, Desafio.DefensoresEnBase);
