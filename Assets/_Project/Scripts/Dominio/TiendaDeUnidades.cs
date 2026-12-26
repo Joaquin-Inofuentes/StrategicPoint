@@ -228,6 +228,8 @@ namespace SP.Dominio
                 if (lider != null && lider.Health.IsAlive) destino = lider.transform.position;
             }
             if (!destino.HasValue || director.Banderas == null) return null;
+            // Solo para quien no va ganando en banderas: acorta la remontada sin alimentar la bola de nieve.
+            if (director.Tablero.BanderasDe(bando) > director.Tablero.BanderasDe(ReglasDeDominio.Rival(bando))) return null;
             var casa = director.CuartelDe(bando).transform.position;
             float desdeCasa = Vector3.Distance(casa, destino.Value);
             if (desdeCasa < RecorridoParaPuestoAvanzado) return null;

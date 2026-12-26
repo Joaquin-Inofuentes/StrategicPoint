@@ -46,9 +46,17 @@ Los dos mapas son parejos (diferencia entre bandos menor al 4 % en cada par de b
 |---|---|
 | 1 | Cruce: 2 piezas de cobertura dentro de cada bandera. Bruma: 2 pares de sacos a 5 m del mástil, simétricos. |
 | 2 | Cruce: muros de salida y entregas corridas detrás de ellos (x = ±11 y ±16). |
-| 4 | Puesto avanzado: un recluta mandado a más de 130 m llega a la bandera propia sin rivales a 30 m que le ahorre al menos 60 m. En Cruce nunca se activa. Vehículos y especiales no cambian. |
+| 4 | Puesto avanzado (solo para el bando que no va ganando en banderas): un recluta mandado a más de 130 m llega a la bandera propia sin rivales a 30 m que le ahorre al menos 60 m. En Cruce nunca se activa. Vehículos y especiales no cambian. |
 | 5 | Cruce: chatarra simétrica al borde de los dos caminos. |
 | 3 | Sin cambios de números: se respeta el ajuste de dificultad. Falta medirlo jugando. |
+
+## Partidas automáticas (`PartidaDeDominio`, piloto contra el comandante, dificultad normal)
+
+- Cruce, con los cambios: 8:24, 3211 a 3912 (gana el rival por Dominio total); el aliado llegó a ir 2840 a 1080.
+- Bruma, primera medición: 3:07, el rival arrasa (4 banderas a los 60 s): su guarnición aparecía en el centro al segundo 0
+  (el aliado tarda 40 s en llegar), abría con vehículo y el Dominio total de 60 s no daba tiempo a volver.
+  Cambios en mapas grandes (cuarteles a más de 250 m): el aliado recibe el mismo extra inicial, la guarnición del centro sale
+  caminando del cuartel y el Dominio total dura 1,6 veces más.
 
 ## Comprobaciones nuevas (`ChecksCoherencia.Equilibrio.cs`)
 
