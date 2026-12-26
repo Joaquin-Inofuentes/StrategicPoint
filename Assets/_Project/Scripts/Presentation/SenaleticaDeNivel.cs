@@ -14,7 +14,9 @@ namespace SP.Presentation
         public static readonly Color Ambar = new Color(1f, 0.69f, 0.18f);
         public const float DistanciaMaxima = 15f, DesvioLateral = 1.8f, RadioDeZona = 25f;
         // Mismo orden que OperacionDirector.anclasDeZona (N1 ya anuncia sus bloques con AnuncioDeZonas).
-        public static readonly string[] ZonasDeOperacion = { "CUARTEL", "MURALLA", "CENTRO DE DATOS", "PATIO DEL TANQUE", "PLAZA", "HELIPUERTO" };
+        // Claves enteras (no "ZONA · " + nombre): asi la suite ve que cada entrada de LocTextos se usa.
+        public static readonly string[] ZonasDeOperacion =
+            { "ZONA · CUARTEL", "ZONA · MURALLA", "ZONA · CENTRO DE DATOS", "ZONA · PATIO DEL TANQUE", "ZONA · PLAZA", "ZONA · HELIPUERTO" };
 
         static Material material;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -116,7 +118,7 @@ namespace SP.Presentation
                 var d = a.position - yo; d.y = 0f;
                 if (d.sqrMagnitude > RadioDeZona * RadioDeZona) continue;
                 zonasDichas |= 1 << i;
-                Feedback.Accion(SfxKind.Select, SP.Core.Loc.T("ZONA · " + ZonasDeOperacion[i]), null, Feedback.Info, aviso: true, pulso: false, volumen: 0.4f);
+                Feedback.Accion(SfxKind.Select, SP.Core.Loc.T(ZonasDeOperacion[i]), null, Feedback.Info, aviso: true, pulso: false, volumen: 0.4f);
                 return;
             }
         }

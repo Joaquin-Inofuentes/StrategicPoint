@@ -79,7 +79,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             {
                 _blade = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaMascara" };
                 // Gris medio: en la máscara el vidrio usa el canal rojo como opacidad, así la pasada se ve y despeja.
-                _blade.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.28f, 1f));
+                Tint(_blade, new Color(0.22f, 0.24f, 0.28f, 1f));
                 arm.GetComponent<MeshRenderer>().sharedMaterial = _blade;
             }
 
@@ -91,7 +91,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             if (wiperMask != null)
             {
                 _wiped = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaBarridoMat" };
-                _wiped.SetColor("_BaseColor", new Color(0f, 0f, 0f, 1f));
+                Tint(_wiped, new Color(0f, 0f, 0f, 1f));
                 trail.AddComponent<WiperTrail>().Configure(pivot.transform, _wiped, 1.25f);
             }
 
@@ -105,7 +105,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             if (wiperMask != null)
             {
                 _bladeVisible = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaEscobilla" };
-                _bladeVisible.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f, 1f));
+                Tint(_bladeVisible, new Color(0.02f, 0.02f, 0.025f, 1f));
                 blade.GetComponent<MeshRenderer>().sharedMaterial = _bladeVisible;
             }
 
@@ -130,6 +130,13 @@ namespace DaVinci.VFXFinal.Cursada.View
             cam.allowHDR = false;
             cam.allowMSAA = false;
             cam.targetTexture = _clear;
+        }
+
+        // URP conserva "_Color" (blanco por defecto) en materiales que dibujan con "_BaseColor": se escriben los dos.
+        private static void Tint(Material material, Color color)
+        {
+            material.SetColor("_BaseColor", color);
+            material.SetColor("_Color", color);
         }
 
         private void Frame(Vector3 localPosition, Vector3 size)

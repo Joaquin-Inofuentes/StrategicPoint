@@ -80,6 +80,50 @@ namespace SP.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(mal == 0 ? 0 : 1);
         }
 
+        // Colliders solidos que no se ven (paredes invisibles). El vestidor apaga el cubo del blockout y cuelga el arte como
+        // hijo, asi que cuenta todo renderer encendido del collider y sus hijos; juntos tienen que cubrir al menos la mitad
+        // de la caja del collider en cada eje (un arte testimonial o corrido no alcanza).
+        static void CollidersSinDibujo(GameObject raiz, List<string> fallas)
+        {
+            foreach (var c in raiz.GetComponentsInChildren<Collider>(false))
+            {
+                if (c.isTrigger || !c.enabled || c is TerrainCollider) continue;
+                if (c.GetComponentInParent<SP.Actors.Soldier>() != null || c.GetComponentInParent<SP.Vehicles.Vehicle>() != null) continue;
+                Bounds dibujo = default;
+                bool hay = false;
+                foreach (var r in c.GetComponentsInChildren<MeshRenderer>(false))
+                {
+                    var mf = r.GetComponent<MeshFilter>();
+                    if (!r.enabled || r.sharedMaterial == null || mf == null || mf.sharedMesh == null) continue;
+                    if (!hay) { dibujo = r.bounds; hay = true; }
+                    else dibujo.Encapsulate(r.bounds);
+                }
+                if (!hay) { fallas.Add("collider sin dibujo: " + c.name); continue; }
+                var caja = c.bounds;
+                dibujo.Expand(0.05f);
+                var comun = Vector3.Min(caja.max, dibujo.max) - Vector3.Max(caja.min, dibujo.min);
+                if (comun.x < caja.size.x * 0.5f || comun.y < caja.size.y * 0.5f || comun.z < caja.size.z * 0.5f)
+                    fallas.Add($"collider mal cubierto por su dibujo: {c.name} (caja {caja.size}, cubierto {comun})");
+            }
+        }
+
+        // COH-NIV-VIS-01: en los cuatro niveles nuevos no hay paredes invisibles.
+        [Coherencia("COH-NIV-VIS-01")]
+        public static List<string> NivVis01_SinParedesInvisibles()
+        {
+            var fallas = new List<string>();
+            foreach (var escena in NivelesNuevosBuilder.Escenas)
+            {
+                string ruta = KitDePlano.Dir + escena + ".unity";
+                if (!File.Exists(ruta)) { fallas.Add(escena + ": no esta generada"); continue; }
+                var propias = new List<string>();
+                foreach (var go in EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single).GetRootGameObjects())
+                    CollidersSinDibujo(go, propias);
+                foreach (var f in propias) fallas.Add(escena + ": " + f);
+            }
+            return fallas;
+        }
+
         // COH-NIV-00 (P1.4): las cuatro escenas generadas (J2) cargan jugables. Abre escenas: queda al final por orden de id.
         [Coherencia("COH-NIV-00")]
         public static List<string> Niv00_EscenasNuevas()

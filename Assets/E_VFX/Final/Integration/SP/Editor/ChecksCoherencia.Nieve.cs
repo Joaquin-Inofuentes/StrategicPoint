@@ -8,12 +8,14 @@ using DaVinci.VFXFinal.Cursada.View;
 using DaVinci.VFXFinal.Game.UI;
 using DaVinci.VFXFinal.Integration.SP.Cursada;
 using DaVinci.VFXFinal.Settings;
+using SP.EditorTools;
 using UnityEngine;
 
-namespace SP.EditorTools
+namespace DaVinci.VFXFinal.Integration.SP.Coherencia
 {
     // P2.1 / P2.2 (7.A): sin nieve y los efectos de cursada sobre objetos del nivel. Escenario sintetico, sin Play.
-    public static partial class ChecksCoherencia
+    // Vive del lado de los efectos (I-2: el juego no los nombra). ChecksCoherencia.CorrerTodos las encuentra por [Coherencia].
+    public static class CoherenciaNieve
     {
         static readonly string[] ProhibidasNie = { "nieve", "nevad", "snow" };
         static readonly string[] EnContextoNie = { "CU-01", "CU-02", "CU-03", "CU-04", "CU-05", "CU-06", "CU-09", "CU-10" };

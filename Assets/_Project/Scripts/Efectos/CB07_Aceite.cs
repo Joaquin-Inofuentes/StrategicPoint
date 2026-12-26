@@ -10,6 +10,7 @@ namespace SP.Efectos
     public sealed class CB07_Aceite : EfectoDeCampo
     {
         public const float FraccionDeGoteo = 0.5f, VidaDelCharco = 60f, SegundosDeFuego = 8f;
+        const float SegundosDeDesvanecido = 5f;
 
         public override string Codigo => "CB-07";
         public override TopeDeEfecto TopeBase => new TopeDeEfecto(120, 120, 60f);
@@ -78,9 +79,11 @@ namespace SP.Efectos
             });
             // Mancha oscura, un lobulo desparejo y un brillo chico corrido: lee como liquido y no como sombra.
             float giro = Entre(0f, 360f);
-            manchas.Poner(centro, normal, radio * 2f, radio * 1.6f, giro, Alfa(PaletaDeCampo.Aceite, 0.92f), VidaDelCharco, 5f);
-            manchas.Poner(centro + new Vector3(Entre(-1f, 1f), 0.002f, Entre(-1f, 1f)), normal, radio * 1.1f, radio * 1.4f, giro + 70f, Alfa(PaletaDeCampo.Aceite, 0.85f), VidaDelCharco, 5f);
-            manchas.Poner(centro + new Vector3(radio * 0.25f, 0.006f, radio * 0.2f), normal, radio * 0.7f, radio * 0.25f, giro + 30f, new Color(0.35f, 0.4f, 0.55f, 0.35f), VidaDelCharco, 5f);
+            // El desvanecido va dentro de los 60 s del charco (no despues).
+            const float vidaDeMancha = VidaDelCharco - SegundosDeDesvanecido;
+            manchas.Poner(centro, normal, radio * 2f, radio * 1.6f, giro, Alfa(PaletaDeCampo.Aceite, 0.92f), vidaDeMancha, SegundosDeDesvanecido);
+            manchas.Poner(centro + new Vector3(Entre(-1f, 1f), 0.002f, Entre(-1f, 1f)), normal, radio * 1.1f, radio * 1.4f, giro + 70f, Alfa(PaletaDeCampo.Aceite, 0.85f), vidaDeMancha, SegundosDeDesvanecido);
+            manchas.Poner(centro + new Vector3(radio * 0.25f, 0.006f, radio * 0.2f), normal, radio * 0.7f, radio * 0.25f, giro + 30f, new Color(0.35f, 0.4f, 0.55f, 0.35f), vidaDeMancha, SegundosDeDesvanecido);
             ContarDisparo();
         }
 

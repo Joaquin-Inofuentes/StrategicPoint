@@ -799,6 +799,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             {
                 material = Track(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "VFXF_Cursada_" + key });
                 material.SetColor("_BaseColor", color);
+                material.SetColor("_Color", color);   // URP lo conserva en blanco si no se escribe
                 _materials.Add(key, material);
             }
 

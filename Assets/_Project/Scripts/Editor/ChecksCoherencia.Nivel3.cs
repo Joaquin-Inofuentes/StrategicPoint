@@ -75,12 +75,7 @@ namespace SP.EditorTools
             const string raiz = "Nivel_Nivel3";
             foreach (var s in DetectorDeSolapes.Escanear(new Bounds(Vector3.zero, new Vector3(100f, 20f, 230f)), 400))
                 if (s.a.StartsWith(raiz + "/") && s.b.StartsWith(raiz + "/")) f.Add("solape " + s);
-            foreach (var c in d.transform.root.GetComponentsInChildren<Collider>(false))
-            {
-                if (c.isTrigger || c.GetComponentInParent<SP.Actors.Soldier>() != null || c.GetComponentInParent<SP.Vehicles.Vehicle>() != null) continue;
-                var r = c.GetComponentInChildren<MeshRenderer>();
-                if (r == null || !r.enabled) f.Add("collider sin dibujo: " + c.name);
-            }
+            CollidersSinDibujo(d.transform.root.gameObject, f);
             return f;
         }
 

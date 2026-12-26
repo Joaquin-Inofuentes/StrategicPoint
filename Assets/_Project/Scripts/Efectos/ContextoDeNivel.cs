@@ -197,7 +197,7 @@ namespace SP.Efectos
         {
             if (c is TerrainCollider) return Tiene(Escena, "Gameplay") ? SuperficieDeCampo.Tierra : PorBioma(bioma);
             string nombre = c.name;
-            if (Tiene(nombre, "Asfalto") || Tiene(nombre, "Calle")) return SuperficieDeCampo.Asfalto;
+            if (Tiene(nombre, "Asfalto") || Tiene(nombre, "Calle") || Tiene(nombre, "Ruta")) return SuperficieDeCampo.Asfalto;
             if (Tiene(nombre, "Madera") || Tiene(nombre, "Caja")) return SuperficieDeCampo.Madera;
             if (Tiene(nombre, "Metal") || Tiene(nombre, "Chapa")) return SuperficieDeCampo.Metal;
             if (Tiene(nombre, "Barro")) return SuperficieDeCampo.Barro;

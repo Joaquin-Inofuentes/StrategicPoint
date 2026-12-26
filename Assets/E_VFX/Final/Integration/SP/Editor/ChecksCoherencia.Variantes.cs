@@ -7,13 +7,15 @@ using DaVinci.VFXFinal.Composition;
 using DaVinci.VFXFinal.Core;
 using DaVinci.VFXFinal.Events.Cues;
 using DaVinci.VFXFinal.Integration.SP.Variantes;
+using SP.EditorTools;
 using UnityEngine;
 using EntityId = DaVinci.VFXFinal.Core.EntityId;
 
-namespace SP.EditorTools
+namespace DaVinci.VFXFinal.Integration.SP.Coherencia
 {
     // COH-VAR-A/B/C (7.D): 200 eventos con semillas distintas dan >= 4 variantes por cue; la misma semilla repite.
-    public static partial class ChecksCoherencia
+    // Vive del lado de los efectos (I-2: el juego no los nombra). ChecksCoherencia.CorrerTodos las encuentra por [Coherencia].
+    public static class CoherenciaVariantes
     {
         sealed class VarBus : ICueBus
         {

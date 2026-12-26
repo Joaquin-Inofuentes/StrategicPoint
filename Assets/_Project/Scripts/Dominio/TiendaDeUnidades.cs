@@ -337,11 +337,10 @@ namespace SP.Dominio
             var motor = go.GetComponent<VehicleMotor>();
             if (ligero)
             {
-                // Sin canon: se quita el montaje entero antes de que el vehiculo resuelva sus torretas.
-                var canon = go.transform.Find("TurretMount");
-                if (canon != null) DestroyImmediate(canon.gameObject);
+                // Sin canon: se quita el montaje entero.
+                v.QuitarCanon();
                 if (motor != null) motor.Configurar(motor.VelocidadBase * VelocidadDeLigero, motor.Aceleracion * VelocidadDeLigero);
-                var metralleta = go.transform.Find("MetralletaMount/MetralletaPivot");
+                var metralleta = v.TorretaMetralleta;
                 if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
                 {
                     var ai = metralleta.gameObject.AddComponent<TurretAI>();

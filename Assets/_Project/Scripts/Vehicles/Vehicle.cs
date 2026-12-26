@@ -187,6 +187,16 @@ namespace SP.Vehicles
         }
         public bool FinalExplosionDone { get; private set; }
 
+        // Vehiculo ligero de Dominio: saca el montaje entero del canon (TurretMount), no solo lo apaga.
+        public void QuitarCanon()
+        {
+            ResolverTorretas();
+            if (torretaCanon == null) return;
+            DestroyImmediate(torretaCanon.transform.parent.gameObject);   // ya en este cuadro: nadie debe llegar a verlo
+            torretaCanon = null;
+            torretasResueltas = false;   // el punto de pie de la metralleta podia colgar del canon
+        }
+
         // Bug #322 ("quita la metralleta que llevo encima, que no dispare: solo yo disparo"): el tanque de la fuga va sin ametralladora.
         // Se apaga el montaje entero (arma, modelo y asiento de tiro); quitar=false lo devuelve (el jefe enemigo si la usa).
         public bool SinMetralleta { get; private set; }

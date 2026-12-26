@@ -343,14 +343,25 @@ namespace SP.Presentation
             }
         }
 
-        // Lazo: quitar la media no rompe la costura.
+        // Lazo: quitar la media no rompe la costura, y empezar por el cruce por cero mas quieto tampoco (es circular):
+        // asi la primera y la ultima muestra quedan cerca de cero y no hay clic al arrancar ni al cortar el AudioSource.
         static AudioClip CerrarLazoA(float[] b, string nombre)
         {
             double suma = 0;
             for (int i = 0; i < b.Length; i++) suma += b[i];
             float media = (float)(suma / b.Length);
             for (int i = 0; i < b.Length; i++) b[i] -= media;
-            return NormalizarA(b, nombre, PicoA);
+            int corte = 0;
+            float menor = float.MaxValue;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float v = Mathf.Abs(b[i]) + Mathf.Abs(b[(i + b.Length - 1) % b.Length]);
+                if (v < menor) { menor = v; corte = i; }
+            }
+            var girado = new float[b.Length];
+            System.Array.Copy(b, corte, girado, 0, b.Length - corte);
+            System.Array.Copy(b, 0, girado, b.Length - corte, corte);
+            return NormalizarA(girado, nombre, PicoA);
         }
 
         // Golpe suelto: arranca y termina en cero y queda sin componente continua.

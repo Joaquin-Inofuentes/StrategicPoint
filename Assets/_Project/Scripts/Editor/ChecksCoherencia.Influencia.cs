@@ -44,6 +44,10 @@ namespace SP.EditorTools
             if (conCerebro) go.AddComponent<AiBrain>();
             var s = go.AddComponent<Soldier>();
             s.Configure(go.name, bando, default, 100);
+            // En modo Editor no corre Awake: sin esto el soldado no entra al registro (ni a la grilla ni al fuego) salvo que
+            // justo toque el barrido periodico, que es cada 1,5 s.
+            s.Bootstrap();
+            ActorRegistry.Register(s);
             return s;
         }
 
