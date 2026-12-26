@@ -81,9 +81,16 @@ namespace SP.Efectos
                 // Contra los bordes: el centro de la pantalla queda legible.
                 float x = Entre(0.02f, 0.98f), y = Entre(0.02f, 0.98f);
                 if (Mathf.Abs(x - 0.5f) < 0.28f && Mathf.Abs(y - 0.5f) < 0.28f) x = x < 0.5f ? x - 0.3f : x + 0.3f;
+                // Las gotas, solo en el 15 % exterior.
+                if (tipo == TipoDeMancha.Gota)
+                {
+                    float borde = Entre(0.02f, 0.14f);
+                    if (Entre(0f, 1f) < 0.5f) x = x < 0.5f ? borde : 1f - borde;
+                    else y = y < 0.5f ? borde : 1f - borde;
+                }
                 r.anchorMin = r.anchorMax = new Vector2(x, y);
                 r.anchoredPosition = Vector2.zero;
-                float tam = tipo == TipoDeMancha.Gota ? Entre(14f, 34f) : tipo == TipoDeMancha.Barro ? Entre(50f, 130f) : Entre(140f, 320f);
+                float tam = tipo == TipoDeMancha.Gota ? Entre(10f, 22f) : tipo == TipoDeMancha.Barro ? Entre(50f, 130f) : Entre(140f, 320f);
                 r.sizeDelta = new Vector2(tam, tipo == TipoDeMancha.Gota ? tam * 1.3f : tam);
                 r.localRotation = tipo == TipoDeMancha.Gota ? Quaternion.identity : Quaternion.Euler(0f, 0f, Entre(0f, 360f));
                 img.texture = tipo == TipoDeMancha.Gota ? Gota() : tipo == TipoDeMancha.Barro ? Barro() : Polvo();

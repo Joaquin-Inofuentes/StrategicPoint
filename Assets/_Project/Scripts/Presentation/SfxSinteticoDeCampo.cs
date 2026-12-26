@@ -14,7 +14,39 @@ namespace SP.Presentation
             if (kind <= SfxKind.ChispasDeRoce) return LoteA(kind);
             if (kind <= SfxKind.BengalaSilbido) return LoteB(kind);
             if (kind <= SfxKind.AlarmaIndustrial) return LoteC(kind);
-            return LoteD(kind);
+            if (kind <= SfxKind.VictoriaDominio) return LoteD(kind);
+            return AvisosDeEnemigo(kind);
+        }
+
+        static AudioClip AvisosDeEnemigo(SfxKind kind)
+        {
+            if (kind == SfxKind.MorteroCarga)
+            {
+                // Carga metalica: la granada baja por el tubo y golpea el fondo.
+                var b = BufferA(0.7f);
+                RafagaA(b, 0f, 0.3f, 900f, 3800f, 0.3f, 0.05f, 6f, 5101);
+                ParcialA(b, 0f, 0.25f, 430f, 10f, 0.2f);
+                RafagaA(b, 0.34f, 0.05f, 300f, 4000f, 0.9f, 0.0005f, 90f, 5102);
+                ParcialA(b, 0.34f, 0.35f, 318f, 11f, 0.6f);
+                ParcialA(b, 0.34f, 0.3f, 871f, 14f, 0.25f);
+                return CerrarGolpeA(b, "MorteroCarga", 0.7f);
+            }
+            if (kind == SfxKind.MulaServo)
+            {
+                // Servo de la torreta: dos tramos de motor que suben de vuelta.
+                var b = BufferA(0.6f);
+                BarridoA(b, 0f, 0.22f, 320f, 720f, 2f, 0.6f);
+                BarridoA(b, 0f, 0.22f, 960f, 2160f, 2f, 0.18f);
+                BarridoA(b, 0.28f, 0.28f, 480f, 1100f, 2f, 0.6f);
+                BarridoA(b, 0.28f, 0.28f, 1440f, 3300f, 2f, 0.18f);
+                RafagaA(b, 0f, 0.56f, 1500f, 5000f, 0.08f, 0.02f, 1f, 5201);
+                return CerrarGolpeA(b, "MulaServo", 0.6f);
+            }
+            var c = BufferA(0.8f);
+            var rng = new System.Random(5301);
+            for (int i = 0; i < 9; i++) RafagaA(c, i * 0.035f + Azar(rng, 0f, 0.012f), 0.01f, 2500f, 9000f, Azar(rng, 0.5f, 0.9f), 0.0002f, 400f, 5310 + i);
+            RafagaA(c, 0.33f, 0.45f, 2800f, 8500f, 0.4f, 0.12f, 2f, 5302);
+            return CerrarGolpeA(c, "FogoneroChispa", 0.65f);
         }
 
         // ================================================================

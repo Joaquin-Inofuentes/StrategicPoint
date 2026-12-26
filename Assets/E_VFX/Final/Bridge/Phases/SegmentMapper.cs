@@ -11,7 +11,7 @@ namespace DaVinci.VFXFinal.Bridge
     /// </summary>
     public static class SegmentMapper
     {
-        private static readonly string[] CampaignScenes = { "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio" };
+        private static readonly string[] CampaignScenes = { "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma" };
 
         /// <summary>
         /// Sector aditivo de la Operación: <c>SC_Operacion_Cuarteles</c> -> Bosque, <c>SC_Operacion_Ruta</c> -> Ruta,

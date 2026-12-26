@@ -17,7 +17,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
         private static readonly string[] MainScenes = 
         {
             "SC_Operacion", "SC_Gameplay", "SC_Tutorial",
-            "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio",   // Fase Coherencia
+            "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma",   // Fase Coherencia
         };
 
         private static readonly string[] SectorScenes =

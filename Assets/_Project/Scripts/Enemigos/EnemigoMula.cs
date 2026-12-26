@@ -10,7 +10,7 @@ namespace SP.Enemigos
     // MULA: robot terrestre de orugas (plan 7.E, P3.4). Chasis bajo, dos orugas de eslabones, torreta doble, mastil de sensores y antena.
     //   PATRULLA  sin blanco: barre con el sensor y va y viene despacio.
     //   AVANZA    se acerca lento hasta AlcanceDeTiro con linea libre.
-    //   APUNTA    aviso: pitido, los canos se aceleran y las luces cian parpadean.
+    //   APUNTA    aviso: pitido, los canos se aceleran y las luces blanco parpadean.
     //   RAFAGA    10 balas de supresion (CB-19 y el cerebro aliado reaccionan a las balas reales), con retroceso y sacudida.
     // Contrajuego: de frente las balas hacen 30 %, por el panel trasero 150 %; las explosiones entran completas. El chasis gira despacio.
     // Deja huellas de oruga chicas (CB-01).
@@ -18,8 +18,9 @@ namespace SP.Enemigos
     {
         public const string Prefijo = "Mula";
         public const int Vida = 420, TopeSimultaneo = 2;
-        public static Color Acento => KitDeEnemigo.AcentoCian;
+        public static Color Acento => KitDeEnemigo.AcentoBlancoFrio;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Oruga;
 
         public const float Vision = 55f, AlcanceDeTiro = 26f, Velocidad = 1.8f, GiroDelChasis = 40f, GiroDeTorreta = 90f;
         public const float SegundosDeAviso = 0.9f, SegundosEntreBalas = 0.12f, SegundosEntreRafagas = 2.6f;
@@ -64,7 +65,7 @@ namespace SP.Enemigos
             azar = new System.Random(Soldado.Id * 9343 + 11);
             casa = posAnterior = transform.position; yawAnterior = transform.eulerAngles.y;
             var acero = KitDeEnemigo.Acero; var metal = KitDeEnemigo.Metal; var oliva = KitDeEnemigo.Oliva; var goma = KitDeEnemigo.Caucho;
-            var cian = KitDeEnemigo.Luz(Acento);
+            var blanco = KitDeEnemigo.Luz(Acento);
 
             for (int lado = -1; lado <= 1; lado += 2)
             {
@@ -92,11 +93,11 @@ namespace SP.Enemigos
             {
                 KitDeEnemigo.Pieza(chasis, "Faldon", MallaProcedural.Caja(new Vector3(0.34f, 0.07f, 1.6f), 0.02f), oliva, new Vector3(lado * 0.56f, 0.21f, 0f));
                 KitDeEnemigo.Pieza(chasis, "Alforja", MallaProcedural.Caja(new Vector3(0.24f, 0.18f, 0.5f), 0.04f), acero, new Vector3(lado * 0.54f, 0.33f, -0.3f));
-                KitDeEnemigo.Pieza(chasis, "Marcador", MallaProcedural.Caja(new Vector3(0.03f, 0.035f, 1.2f)), cian, new Vector3(lado * 0.735f, 0.21f, 0f));
+                KitDeEnemigo.Pieza(chasis, "Marcador", MallaProcedural.Caja(new Vector3(0.03f, 0.035f, 1.2f)), blanco, new Vector3(lado * 0.735f, 0.21f, 0f));
             }
-            faro = KitDeEnemigo.Pieza(chasis, "Faro", MallaProcedural.Caja(new Vector3(0.6f, 0.035f, 0.03f)), cian, new Vector3(0f, 0.13f, 1.08f));
+            faro = KitDeEnemigo.Pieza(chasis, "Faro", MallaProcedural.Caja(new Vector3(0.6f, 0.035f, 0.03f)), blanco, new Vector3(0f, 0.13f, 1.08f));
             // panel trasero: el punto debil, con rejilla encendida
-            panel = KitDeEnemigo.Pieza(chasis, "PanelTrasero", MallaProcedural.Caja(new Vector3(0.6f, 0.26f, 0.05f), 0.015f), cian, new Vector3(0f, 0.16f, -0.72f));
+            panel = KitDeEnemigo.Pieza(chasis, "PanelTrasero", MallaProcedural.Caja(new Vector3(0.6f, 0.26f, 0.05f), 0.015f), blanco, new Vector3(0f, 0.16f, -0.72f));
             for (int i = 0; i < 4; i++)
                 KitDeEnemigo.Pieza(chasis, "Rejilla", MallaProcedural.Caja(new Vector3(0.66f, 0.028f, 0.05f)), acero, new Vector3(0f, 0.07f + i * 0.065f, -0.755f));
 
@@ -104,7 +105,7 @@ namespace SP.Enemigos
             KitDeEnemigo.Pieza(torreta, "Aro", MallaProcedural.Cilindro(0.34f, 0.08f, 10), acero, new Vector3(0f, 0.03f, 0f));
             KitDeEnemigo.Pieza(torreta, "Domo", MallaProcedural.TroncoDeCono(0.3f, 0.19f, 0.26f, 8), oliva, new Vector3(0f, 0.2f, 0f));
             KitDeEnemigo.Pieza(torreta, "Municion", MallaProcedural.Caja(new Vector3(0.18f, 0.2f, 0.28f), 0.03f), acero, new Vector3(-0.33f, 0.18f, -0.04f));
-            luzTorreta = KitDeEnemigo.Pieza(torreta, "Visor", MallaProcedural.Caja(new Vector3(0.2f, 0.05f, 0.03f)), cian, new Vector3(0f, 0.27f, 0.23f));
+            luzTorreta = KitDeEnemigo.Pieza(torreta, "Visor", MallaProcedural.Caja(new Vector3(0.2f, 0.05f, 0.03f)), blanco, new Vector3(0f, 0.27f, 0.23f));
             canos = KitDeEnemigo.Nodo(torreta, "Canos", new Vector3(0f, 0.18f, 0.3f));
             var tubos = KitDeEnemigo.Nodo(canos, "Tambor", Vector3.zero);
             for (int lado = -1; lado <= 1; lado += 2)
@@ -122,13 +123,13 @@ namespace SP.Enemigos
             KitDeEnemigo.Pieza(mastil, "Poste", MallaProcedural.Cilindro(0.04f, 0.82f, 6), metal, new Vector3(0f, 0.41f, 0f));
             sensor = KitDeEnemigo.Nodo(mastil, "Sensor", new Vector3(0f, 0.86f, 0f));
             KitDeEnemigo.Pieza(sensor, "Cabezal", MallaProcedural.Caja(new Vector3(0.26f, 0.15f, 0.16f), 0.035f), acero, Vector3.zero);
-            luzSensor = KitDeEnemigo.Pieza(sensor, "Lente", MallaProcedural.Cilindro(0.048f, 0.03f, 10), cian, new Vector3(0f, 0f, 0.09f), new Vector3(90f, 0f, 0f));
-            luzMastil = KitDeEnemigo.Pieza(sensor, "Baliza", MallaProcedural.Capsula(0.04f, 0.12f, 8), cian, new Vector3(0f, 0.13f, 0f));
+            luzSensor = KitDeEnemigo.Pieza(sensor, "Lente", MallaProcedural.Cilindro(0.048f, 0.03f, 10), blanco, new Vector3(0f, 0f, 0.09f), new Vector3(90f, 0f, 0f));
+            luzMastil = KitDeEnemigo.Pieza(sensor, "Baliza", MallaProcedural.Capsula(0.04f, 0.12f, 8), blanco, new Vector3(0f, 0.13f, 0f));
             antena = KitDeEnemigo.Nodo(chasis, "Antena", new Vector3(-0.3f, 0.3f, -0.56f));
             KitDeEnemigo.Pieza(antena, "Varilla", MallaProcedural.Cilindro(0.014f, 0.6f, 5), goma, new Vector3(0f, 0.3f, 0f));
             antenaPunta = KitDeEnemigo.Nodo(antena, "Tramo", new Vector3(0f, 0.6f, 0f));
             KitDeEnemigo.Pieza(antenaPunta, "Varilla", MallaProcedural.Cilindro(0.01f, 0.45f, 5), goma, new Vector3(0f, 0.22f, 0f));
-            KitDeEnemigo.Pieza(antenaPunta, "Punta", MallaProcedural.Capsula(0.028f, 0.07f, 6), cian, new Vector3(0f, 0.46f, 0f));
+            KitDeEnemigo.Pieza(antenaPunta, "Punta", MallaProcedural.Capsula(0.028f, 0.07f, 6), blanco, new Vector3(0f, 0.46f, 0f));
 
             var gris = KitDeEnemigo.Material("humo_negro", new Color(0.09f, 0.085f, 0.08f), 0f);
             for (int i = 0; i < humo.Length; i++)
@@ -237,7 +238,7 @@ namespace SP.Enemigos
             else
             {
                 Estado = Fase.Avanza;
-                if (espera <= 0f && encanonado) { Estado = Fase.Apunta; Avisar(SfxKind.MinaPitido); }
+                if (espera <= 0f && encanonado) { Estado = Fase.Apunta; Avisar(SfxKind.MulaServo); }
             }
         }
 
@@ -315,11 +316,11 @@ namespace SP.Enemigos
 
             bool parpadeo = Mathf.Repeat(Reloj * 7f, 1f) < 0.5f;
             float alerta = Avisando ? (parpadeo ? 6f : 0.4f) : Estado == Fase.Rafaga ? 4f : 1.8f;
-            KitDeEnemigo.Iluminar(luzSensor, Acento, alerta + 0.6f);
-            KitDeEnemigo.Iluminar(luzTorreta, Acento, alerta);
-            KitDeEnemigo.Iluminar(luzMastil, Acento, Avisando ? alerta : Mathf.Repeat(Reloj, 1.6f) < 0.15f ? 5f : 0.5f);
-            KitDeEnemigo.Iluminar(panel, Acento, 1.3f + Mathf.Sin(Reloj * 3f) * 0.5f);
-            KitDeEnemigo.Iluminar(faro, Acento, 2f);
+            KitDeEnemigo.Iluminar(luzSensor, ColorDeAviso(Acento), alerta + 0.6f);
+            KitDeEnemigo.Iluminar(luzTorreta, ColorDeAviso(Acento), alerta);
+            KitDeEnemigo.Iluminar(luzMastil, ColorDeAviso(Acento), Avisando ? alerta : Mathf.Repeat(Reloj, 1.6f) < 0.15f ? 5f : 0.5f);
+            KitDeEnemigo.Iluminar(panel, ColorDeAviso(Acento), 1.3f + Mathf.Sin(Reloj * 3f) * 0.5f);
+            KitDeEnemigo.Iluminar(faro, ColorDeAviso(Acento), 2f);
 
             // averiada: humea por el panel
             if (Soldado.Health.Current < Soldado.Health.MaxHealth * 0.4f) Humear(3, new Vector3(0f, 0.7f, -0.7f), 0.7f);
@@ -357,9 +358,9 @@ namespace SP.Enemigos
             balasPendientes = 0;
             fogonazo.gameObject.SetActive(false);
             torretaSalto = torreta.localPosition;
-            KitDeEnemigo.Iluminar(luzTorreta, Acento, 0f);
-            KitDeEnemigo.Iluminar(luzMastil, Acento, 0f);
-            KitDeEnemigo.Iluminar(faro, Acento, 0f);
+            KitDeEnemigo.Iluminar(luzTorreta, ColorDeAviso(Acento), 0f);
+            KitDeEnemigo.Iluminar(luzMastil, ColorDeAviso(Acento), 0f);
+            KitDeEnemigo.Iluminar(faro, ColorDeAviso(Acento), 0f);
             if (!Application.isPlaying) return;
             var p = transform.position;
             ImpactFx.SpawnExplosion(p, 1.8f, false);
@@ -393,8 +394,8 @@ namespace SP.Enemigos
                     l.localRotation = Quaternion.Slerp(l.localRotation, Quaternion.Euler(0f, i * 37f, 0f), caida);
                 }
             float chispa = t < 1.2f && Mathf.Repeat(t * 11f, 1f) < 0.3f ? 5f : 0f;
-            KitDeEnemigo.Iluminar(panel, Acento, chispa);
-            KitDeEnemigo.Iluminar(luzSensor, Acento, chispa);
+            KitDeEnemigo.Iluminar(panel, ColorDeAviso(Acento), chispa);
+            KitDeEnemigo.Iluminar(luzSensor, ColorDeAviso(Acento), chispa);
             Humear(humo.Length, new Vector3(0f, 0.55f, -0.1f), 1.1f);
         }
 

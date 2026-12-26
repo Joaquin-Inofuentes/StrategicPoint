@@ -45,7 +45,7 @@ namespace SP.Presentation
             return r != null && r.FuriaActiva && r.soldadoConFuria.Id == duenoId ? MultiplicadorDeDano : 1f;
         }
 
-        public static string NombreDeRacha(int n) => n <= 1 ? "" : n == 2 ? "DOBLE KILL" : n == 3 ? "TRIPLE KILL" : n == 4 ? "CUÁDRUPLE KILL" : "PENTA KILL";
+        public static string NombreDeRacha(int n) => n <= 1 ? "" : n == 2 ? "DOBLE BAJA" : n == 3 ? "TRIPLE BAJA" : n == 4 ? "CUÁDRUPLE BAJA" : "QUÍNTUPLE BAJA";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { Instancia = null; }

@@ -67,7 +67,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Probes
                 Soldier soldier = all[i];
                 if (soldier != null && soldier != player && soldier.Health != null && soldier.Health.IsAlive)
                 {
-                    OutlineCategory category = soldier.Team == TeamId.Enemy ? OutlineCategory.Enemy : OutlineCategory.Ally;
+                    // Los seis enemigos especiales llevan el contorno de elite (violeta, mas grueso).
+                    OutlineCategory category = soldier.Team != TeamId.Enemy ? OutlineCategory.Ally
+                        : soldier.TryGetComponent(out global::SP.Enemigos.EnemigoDeCampo _) ? OutlineCategory.EnemyElite : OutlineCategory.Enemy;
                     _tracker.Add(new OutlineCandidate(SpEntityIds.ForSoldier(soldier), category, soldier.transform.position));
                 }
             }

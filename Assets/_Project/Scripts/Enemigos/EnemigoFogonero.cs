@@ -31,6 +31,7 @@ namespace SP.Enemigos
 
         public static Color Acento => KitDeEnemigo.AcentoNaranja;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Llama;
         protected override Vector3 TamanoDeColision => new Vector3(0.95f, 1.9f, 0.85f);
         protected override float SegundosDeMuerte => 2.5f;
         protected override Transform CabezaDelModelo => cabeza;
@@ -59,7 +60,7 @@ namespace SP.Enemigos
         {
             var acero = KitDeEnemigo.Acero; var metal = KitDeEnemigo.Metal; var oliva = KitDeEnemigo.Oliva; var goma = KitDeEnemigo.Caucho;
             var naranja = KitDeEnemigo.Luz(Acento);
-            var traje = KitDeEnemigo.Material("traje_fogonero", new Color(0.34f, 0.31f, 0.22f), 0.35f, 0.15f);
+            var traje = KitDeEnemigo.Material("traje_fogonero", new Color(0.42f, 0.38f, 0.27f), 0.35f, 0.15f);
 
             // piernas
             piernaI = Pierna(raiz, "PiernaI", -0.17f, traje, acero, goma);
@@ -90,6 +91,7 @@ namespace SP.Enemigos
 
             // dos tanques a la espalda (punto debil, con banda de aviso)
             tanques = KitDeEnemigo.Nodo(torso, "Tanques", new Vector3(0f, 0.36f, -0.36f));
+            tanques.localScale = new Vector3(1.25f, 1f, 1.1f);   // silueta: se lo reconoce de lejos
             KitDeEnemigo.Pieza(tanques, "Bastidor", MallaProcedural.Caja(new Vector3(0.5f, 0.55f, 0.06f), 0.015f), acero, new Vector3(0f, 0f, 0.13f));
             for (int i = -1; i <= 1; i += 2)
             {
@@ -224,7 +226,7 @@ namespace SP.Enemigos
                     break;
                 case Fase.Aviso:
                     if (Blanco == null || distancia > AlcanceDelChorro + 2f) { CancelarAviso(); Cambiar(Fase.Avance); break; }
-                    Avisar(SfxKind.LanzallamasChorro, 0.4f);
+                    Avisar(SfxKind.FogoneroChispa);
                     Mirar(d, dt, 90f);
                     if (Disparar(SegundosDeAviso)) { Cambiar(Fase.Barrido); proximoPulso = 0.2f; retroceso.Impulso(-220f); }
                     break;
@@ -308,10 +310,10 @@ namespace SP.Enemigos
             float k = Avisando ? Mathf.Clamp01((Reloj - InicioDelAviso) / SegundosDeAviso) : 0f;
             bool parpadeo = Mathf.Repeat(Reloj * (4f + 8f * k), 1f) < 0.5f;
             float brillo = Avisando ? (parpadeo ? 7f : 1.5f) : fuego ? 5f : 2.5f;
-            KitDeEnemigo.Iluminar(lenteI, Acento, brillo);
-            KitDeEnemigo.Iluminar(lenteD, Acento, brillo);
-            KitDeEnemigo.Iluminar(manometro, Acento, Estado == Fase.Recarga ? (Mathf.Repeat(Reloj * 2f, 1f) < 0.5f ? 4f : 0.5f) : 2.5f);
-            KitDeEnemigo.Iluminar(llamaMalla, Acento, 4f + Mathf.Sin(Reloj * 37f));
+            KitDeEnemigo.Iluminar(lenteI, ColorDeAviso(Acento), brillo);
+            KitDeEnemigo.Iluminar(lenteD, ColorDeAviso(Acento), brillo);
+            KitDeEnemigo.Iluminar(manometro, ColorDeAviso(Acento), Estado == Fase.Recarga ? (Mathf.Repeat(Reloj * 2f, 1f) < 0.5f ? 4f : 0.5f) : 2.5f);
+            KitDeEnemigo.Iluminar(llamaMalla, ColorDeAviso(Acento), 4f + Mathf.Sin(Reloj * 37f));
             float temblor = 1f + Mathf.Sin(Reloj * 31f) * 0.18f + Mathf.Sin(Reloj * 53f) * 0.1f;
             llama.localScale = Vector3.one * (temblor * (1f + k * 2f + (fuego ? 2.5f : 0f)));
             luz.intensity = temblor * (fuego ? 4f : 1.2f + k * 2.5f);
