@@ -46,7 +46,7 @@ namespace SP.EditorTools
             {
                 case "SC_Nivel3":
                 {
-                    var t = new Tema { MitadX = 45f, MitadZ = 110f, Relieve = 1.8f, Bosque = true, Rio = true,
+                    var t = new Tema { MitadX = 45f, MitadZ = 110f, Relieve = 2.4f, Bosque = true, Rio = true,
                         Capas = new[] { C(0.22f, 0.32f, 0.15f), C(0.31f, 0.40f, 0.19f), C(0.33f, 0.31f, 0.16f), C(0.41f, 0.38f, 0.21f),
                                         C(0.31f, 0.23f, 0.15f), C(0.42f, 0.32f, 0.21f), C(0.35f, 0.34f, 0.31f), C(0.50f, 0.48f, 0.43f) } };
                     t.Caminos.Add((Camino(V(1, -108), V(-1.5f, -94), V(1.8f, -78), V(-2f, -62), V(1.2f, -47), V(0, -34), V(-1.8f, -18), V(1.5f, -4), V(0, 8)), 4.2f));
@@ -59,9 +59,9 @@ namespace SP.EditorTools
                 }
                 case "SC_Nivel4":
                 {
-                    var t = new Tema { MitadX = 70f, MitadZ = 70f, Relieve = 1.5f,
+                    var t = new Tema { MitadX = 70f, MitadZ = 70f, Relieve = 1.9f,
                         Capas = new[] { C(0.25f, 0.22f, 0.19f), C(0.33f, 0.29f, 0.24f), C(0.19f, 0.17f, 0.15f), C(0.30f, 0.26f, 0.22f),
-                                        C(0.31f, 0.27f, 0.22f), C(0.40f, 0.35f, 0.29f), C(0.36f, 0.30f, 0.25f), C(0.48f, 0.41f, 0.33f) } };
+                                        C(0.39f, 0.35f, 0.29f), C(0.47f, 0.42f, 0.34f), C(0.36f, 0.30f, 0.25f), C(0.48f, 0.41f, 0.33f) } };
                     var r = Plano_Nivel4.Recorrido;
                     t.Caminos.Add((Camino(r), 2.8f));
                     t.Caminos.Add((Camino(V(0, -38), V(-18, -30), V(-32, -16), V(-30, -10)), 2.2f));
@@ -72,7 +72,7 @@ namespace SP.EditorTools
                 }
                 case "SC_Nivel5":
                 {
-                    var t = new Tema { MitadX = 55f, MitadZ = 100f, Relieve = 2f, Bosque = true,
+                    var t = new Tema { MitadX = 55f, MitadZ = 100f, Relieve = 2.8f, Bosque = true,
                         Capas = new[] { C(0.21f, 0.33f, 0.18f), C(0.30f, 0.41f, 0.21f), C(0.34f, 0.33f, 0.18f), C(0.43f, 0.39f, 0.23f),
                                         C(0.38f, 0.29f, 0.19f), C(0.49f, 0.39f, 0.26f), C(0.34f, 0.35f, 0.34f), C(0.49f, 0.49f, 0.45f) } };
                     t.Caminos.Add((Camino(V(2, -96), V(-3, -78), V(4, -60), V(-4, -42), V(3, -24), V(0, -8), V(0, -2)), 3f));
@@ -82,7 +82,7 @@ namespace SP.EditorTools
                 }
                 case "SC_Dominio":
                 {
-                    var t = new Tema { MitadX = 80f, MitadZ = 80f, Relieve = 1.6f,
+                    var t = new Tema { MitadX = 80f, MitadZ = 80f, Relieve = 2.3f,
                         Capas = new[] { C(0.29f, 0.33f, 0.18f), C(0.39f, 0.41f, 0.22f), C(0.41f, 0.34f, 0.21f), C(0.50f, 0.41f, 0.26f),
                                         C(0.33f, 0.30f, 0.26f), C(0.42f, 0.38f, 0.32f), C(0.38f, 0.37f, 0.34f), C(0.52f, 0.50f, 0.45f) } };
                     // Cruce con curvas suaves que pasan por las cinco banderas; cada mitad es la otra girada 180 grados.
@@ -418,7 +418,7 @@ namespace SP.EditorTools
                 float h = KitDeTerreno.Suave((n - 0.3f) / 0.4f) * t.Relieve;
                 float d = float.MaxValue;
                 foreach (var x in llanos) { d = Mathf.Min(d, x.Distancia(p)); if (d <= 0f) break; }
-                h *= KitDeTerreno.Suave(d / 7f);
+                h *= KitDeTerreno.Suave(d / 8f);
                 float f = Fuera(p, t);
                 if (f > 1.5f)   // lomas que cierran el horizonte
                     h += KitDeTerreno.Suave((f - 1.5f) / 24f) * (3.5f + 8f * Mathf.PerlinNoise(p.x * 0.033f + 9f, p.y * 0.033f));
