@@ -242,9 +242,6 @@ namespace SP.EditorTools
             m.OnConfirmExitNo();
             m.OnConfiguracionesClicked();
             yield return Cuadros(3);
-            var pa = Uno<PauseController>();
-            var sp = pa != null ? pa.transform.Find("SettingsPanel") : null;
-            Debug.Log($"[CapturasUi] ajustes: controlador={pa != null} panel={sp != null} activo={(sp != null && sp.gameObject.activeInHierarchy)}");
             yield return Foto("ajustes");
             var pausa = Uno<PauseController>();
             if (pausa != null)
@@ -279,7 +276,7 @@ namespace SP.EditorTools
             {
                 SceneLoader.Cargar(destino);
                 yield return Cuadros(2);
-                yield return Segundos(1.6f);
+                yield return Segundos(0.2f);   // la carga real dura ~0,35 s: mas tarde ya se ve la escena destino
                 var c = Uno<LoadingScreenController>();
                 if (c != null) c.StopAllCoroutines();
                 yield return Foto("carga");
