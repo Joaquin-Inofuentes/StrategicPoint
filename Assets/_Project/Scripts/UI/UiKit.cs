@@ -46,6 +46,29 @@ namespace SP.UI
             return img;
         }
 
+        // Dialogo de salida: la pregunta dice que se pierde, cada boton dice lo que hace, el destructivo es rojo y el foco queda en el seguro.
+        public static void Confirmar(GameObject panel, string pregunta, string seguir, string salir)
+        {
+            if (panel == null) return;
+            var fondo = panel.GetComponent<Image>();
+            if (fondo != null) { fondo.color = new Color(Placa.r, Placa.g, Placa.b, 1f); Redondear(fondo); }
+            Button elegido = null;
+            foreach (Transform hijo in panel.transform)
+            {
+                bool no = hijo.name == "NoButton", si = hijo.name == "YesButton";
+                var t = hijo.GetComponentInChildren<Text>(true);
+                if (t == null) continue;
+                if (hijo.name == "Text") { t.text = SP.Core.Loc.T(pregunta); t.fontSize = 24; continue; }
+                if (!no && !si) continue;
+                t.text = SP.Core.Loc.T(no ? seguir : salir);
+                t.fontSize = 22; t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 22;
+                var img = hijo.GetComponent<Image>();
+                if (img != null) img.color = no ? Neutro : Peligro;
+                if (no) elegido = hijo.GetComponent<Button>();
+            }
+            Elegir(elegido);
+        }
+
         // Deja un boton elegido al abrir un menu: con teclado o mando hay desde donde moverse y se ve cual es.
         public static void Elegir(Component boton)
         {

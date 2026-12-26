@@ -616,6 +616,7 @@ namespace SP.Presentation
             // transparentaban GUARDAR / CARGAR y la leyenda de abajo: mientras se confirma, el menu de pausa se oculta.
             if (pausePanel != null) pausePanel.SetActive(false);
             confirmExitPanel.SetActive(true);
+            SP.UI.UiKit.Confirmar(confirmExitPanel, "¿Volver al menu?\nSe pierde el progreso sin guardar.", "SEGUIR JUGANDO", "VOLVER AL MENU");
         }
 
         public void OnConfirmExitNo()

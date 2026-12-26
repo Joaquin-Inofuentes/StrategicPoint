@@ -27,6 +27,7 @@ namespace SP.Presentation
             if (tutorialBtn != null) { tutorialBtn.onClick.AddListener(OnTutorialClicked); SP.UI.ButtonSfx.Attach(tutorialBtn); }
             if (playBtn != null) { playBtn.onClick.AddListener(OnPlayClicked); SP.UI.ButtonSfx.Attach(playBtn); }
             if (exitBtn != null) { exitBtn.onClick.AddListener(OnExitClicked); SP.UI.ButtonSfx.Attach(exitBtn); }
+            botonJugar = playBtn;
             PrepararContinuar(canvasRoot, playBtn, tutorialBtn, exitBtn);
             PrepararConfiguraciones(canvasRoot, exitBtn);
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
@@ -47,6 +48,8 @@ namespace SP.Presentation
         }
 
         GameObject confirmExitPanel;
+        Button botonJugar, primeraDificultad, primerAjusteDeDominio, botonAceptar;
+        readonly Button[] botonDeNivel = new Button[Tarjetas.Length];
 
         static void Legible(Transform nodo, int tam, Color color)
         {
@@ -308,7 +311,7 @@ namespace SP.Presentation
         {
             var raiz = transform.parent;
             if (raiz == null) { MostrarDificultad(); return; }
-            if (panelNiveles != null) { panelNiveles.SetActive(true); MostrarPaginaDeNiveles(0); RefrescarProgresoDeNiveles(); return; }
+            if (panelNiveles != null) { panelNiveles.SetActive(true); MostrarPaginaDeNiveles(0); RefrescarProgresoDeNiveles(); SP.UI.UiKit.Elegir(botonDeNivel[0]); return; }
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             panelNiveles = new GameObject("PanelNiveles", typeof(RectTransform), typeof(Image));
@@ -360,6 +363,7 @@ namespace SP.Presentation
                 bordeDeNivel[i] = celda.AddComponent<Outline>();
                 bordeDeNivel[i].effectColor = ColorSiguiente; bordeDeNivel[i].effectDistance = new Vector2(4f * E, 4f * E);
                 var b = celda.GetComponent<Button>();
+                botonDeNivel[i] = b;
                 int nivelPedido = n;
                 b.onClick.AddListener(() => ElegirNivel(nivelPedido));
                 SP.UI.ButtonSfx.Attach(b);
@@ -379,6 +383,7 @@ namespace SP.Presentation
             botonPaginaSiguiente = BotonDePagina(font, "PaginaSiguiente", "MAS NIVELES >", 0.76f, 1);
             MostrarPaginaDeNiveles(0);
             RefrescarProgresoDeNiveles();
+            SP.UI.UiKit.Elegir(botonDeNivel[0]);
         }
 
         // R19 (punto 1, A7): marcas de progreso en las tarjetas del selector (ProgresoDeNiveles, PlayerPrefs).
@@ -480,6 +485,7 @@ namespace SP.Presentation
                 Texto(ok.transform, font, "ACEPTAR", F(26), new Vector2(0.5f, 0.5f), new Vector2(240f * E, 50f * E), Color.white);
                 var ob = ok.GetComponent<Button>();
                 ob.onClick.AddListener(() => popupEnDesarrollo.SetActive(false));
+                botonAceptar = ob;
                 SP.UI.ButtonSfx.Attach(ob);
             }
             var ficha = TarjetaNumero(n);
@@ -488,6 +494,7 @@ namespace SP.Presentation
             if (cuerpoDelPopup != null) cuerpoDelPopup.text = porProgreso ? "Gana el " + ficha.NombreRequerido + " para desbloquearlo." : "Este nivel todavia esta en desarrollo.\nProximamente.";
             popupEnDesarrollo.transform.SetAsLastSibling();
             popupEnDesarrollo.SetActive(true);
+            SP.UI.UiKit.Elegir(botonAceptar);
         }
 
         GameObject panelDificultad;
@@ -501,7 +508,7 @@ namespace SP.Presentation
         {
             var raiz = transform.parent;
             if (raiz == null) { IniciarDominio(); return; }
-            if (panelDominio != null) { panelDominio.SetActive(true); panelDominio.transform.SetAsLastSibling(); return; }
+            if (panelDominio != null) { panelDominio.SetActive(true); panelDominio.transform.SetAsLastSibling(); SP.UI.UiKit.Elegir(primerAjusteDeDominio); return; }
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             panelDominio = new GameObject("PanelDominio", typeof(RectTransform), typeof(Image));
@@ -540,6 +547,7 @@ namespace SP.Presentation
             rt.sizeDelta = new Vector2(620f * E, 66f * E);
             var t = Texto(go.transform, font, texto, F(28), new Vector2(0.5f, 0.5f), new Vector2(600f * E, 60f * E), Color.white);
             var b = go.GetComponent<Button>();
+            if (nombre == "Empezar") { primerAjusteDeDominio = b; SP.UI.UiKit.Elegir(b); }
             b.onClick.AddListener(() => alTocar());
             SP.UI.ButtonSfx.Attach(b);
             return t;
@@ -562,7 +570,7 @@ namespace SP.Presentation
         {
             var raiz = transform.parent;
             if (raiz == null) { IniciarPartida(NivelDificultad.Facil); return; }
-            if (panelDificultad != null) { panelDificultad.SetActive(true); return; }
+            if (panelDificultad != null) { panelDificultad.SetActive(true); SP.UI.UiKit.Elegir(primeraDificultad); return; }
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             panelDificultad = new GameObject("PanelDificultad", typeof(RectTransform), typeof(Image));
@@ -605,6 +613,7 @@ namespace SP.Presentation
                 Texto(go.transform, font, Dificultad.Resumen(nivel), F(22), new Vector2(0.5f, 0.52f), new Vector2(420f * E, 150f * E), Color.white, TextAnchor.MiddleLeft);
                 Texto(go.transform, font, d.Frase, F(20), new Vector2(0.5f, 0.15f), new Vector2(400f * E, 80f * E), new Color(1f, 1f, 1f, 0.85f));
                 var b = go.GetComponent<Button>();
+                if (elegida) { primeraDificultad = b; SP.UI.UiKit.Elegir(b); }
                 b.onClick.AddListener(() => IniciarPartida(nivel));
                 SP.UI.ButtonSfx.Attach(b);
             }
@@ -687,6 +696,7 @@ namespace SP.Presentation
             velo.transform.SetAsLastSibling();
             confirmExitPanel.SetActive(true);
             confirmExitPanel.transform.SetAsLastSibling(); var imgPanel = confirmExitPanel.GetComponent<UnityEngine.UI.Image>(); if (imgPanel != null) { var cp = imgPanel.color; cp.a = 1f; imgPanel.color = cp; }   // bug #50: opaco, que no se vean los botones del menu a traves
+            SP.UI.UiKit.Confirmar(confirmExitPanel, "¿Salir del juego?", "CANCELAR", "SALIR DEL JUEGO");
         }
 
         GameObject velo;
@@ -696,6 +706,7 @@ namespace SP.Presentation
             if (confirmExitPanel == null || !confirmExitPanel.activeSelf) return;
             confirmExitPanel.SetActive(false);
             if (velo != null) velo.SetActive(false);
+            SP.UI.UiKit.Elegir(botonContinuar != null ? botonContinuar : botonJugar);
         }
 
         public void OnConfirmExitYes()
