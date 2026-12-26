@@ -18,3 +18,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 12 | En la Operacion el objetivo iba a 10-11 px en una placa de 2 renglones apretados | Placa redondeada mas alta, titulo 17, detalle 18 (minimo 13), escala 0,9 |
 | 13 | La vida de cada aliado (dato de combate) era un 12 px; 'CAIDO' en gris casi invisible | Vida a 18 px, CAIDO con contraste |
 | 14 | Marco blanco muy pesado, mas llamativo que el propio mapa | Marco oscuro (mismo color de placa del HUD) |
+| 18 | Fichas de 40x32, 'C*' criptico, duenio solo por color, puntajes a 14 | Fichas de 48x40 con 'C x2', cuadrado propio / rombo enemigo, VOS / ENEMIGO escritos, reloj 20 |

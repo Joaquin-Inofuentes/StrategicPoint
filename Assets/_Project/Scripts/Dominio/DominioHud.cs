@@ -23,7 +23,7 @@ namespace SP.Dominio
 
         public Key TeclaTienda = Key.Semicolon;   // la N con tilde del teclado espanol; no pausa
 
-        static readonly Color Fondo = new Color(0.04f, 0.06f, 0.09f, 0.72f);
+        static readonly Color Fondo = UiKit.Placa;
         static readonly Color Boton = new Color(0.14f, 0.18f, 0.22f, 0.92f);
         static readonly Color Elegido = new Color(0.42f, 0.33f, 0.12f, 0.95f);
         static readonly Color Apagado = new Color(0.55f, 0.55f, 0.55f);
@@ -33,6 +33,7 @@ namespace SP.Dominio
             public Image Fondo, Relleno;
             public Text Letra;
             public Image Mini;
+            public RectTransform Marca;   // forma por duenio (cuadrado propio, rombo enemigo): no depende solo del color
         }
 
         sealed class Articulo
@@ -272,8 +273,8 @@ namespace SP.Dominio
         {
             if (marcador == null || Raiz == null) return;
             var rival = ReglasDeDominio.Rival(bando);
-            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
-            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\n+" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
+            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\nVOS  +" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
+            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\nENEMIGO  +" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
             int seg = Mathf.CeilToInt(marcador.Restante);
             float propio = marcador.SegundosDeDominio(bando), ajeno = marcador.SegundosDeDominio(rival);
             if (propio > 0f || ajeno > 0f)
@@ -295,9 +296,11 @@ namespace SP.Dominio
                 f.Fondo.color = ColorDe(b.Dueno, bando);
                 var quien = b.Tomando ?? b.Aspirante;
                 float p = b.Dueno.HasValue ? 1f - b.Progreso / ReglasDeDominio.ProgresoMaximo : b.Progreso / ReglasDeDominio.ProgresoMaximo;
-                f.Relleno.rectTransform.sizeDelta = new Vector2(40f * Mathf.Clamp01(p), 6f);
+                f.Relleno.rectTransform.sizeDelta = new Vector2(48f * Mathf.Clamp01(p), 6f);
                 f.Relleno.color = quien.HasValue ? ColorDe(quien, bando) : PaletaDeCampo.Objetivo;
-                Poner(f.Letra, ReglasDeDominio.Letra(i) + (b.Disputada ? "!" : b.Valor > 1 ? "*" : ""));
+                Poner(f.Letra, ReglasDeDominio.Letra(i) + (b.Disputada ? " !" : b.Valor > 1 ? " x" + b.Valor : ""));
+                f.Marca.gameObject.SetActive(b.Dueno.HasValue);
+                f.Marca.localEulerAngles = new Vector3(0f, 0f, b.Dueno.HasValue && b.Dueno.Value != bando ? 45f : 0f);
                 f.Letra.color = b.Disputada || Destino == i && TiendaAbierta ? PaletaDeCampo.Objetivo : Color.white;
             }
 
@@ -357,22 +360,27 @@ namespace SP.Dominio
             Raiz = (RectTransform)go.transform;
             if (Application.isPlaying && EventSystem.current == null) new GameObject("EventSystem_Dominio", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var barra = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(460f, 60f));
+            var barra = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(560f, 76f));
             var arriba = new Vector2(0.5f, 1f);
-            puntosPropios = Texto(barra, "", 14, arriba, new Vector2(-175f, -6f), new Vector2(106f, 40f));
+            puntosPropios = Texto(barra, "", 17, arriba, new Vector2(-212f, -8f), new Vector2(130f, 54f));
             puntosPropios.color = PaletaDeCampo.Aliado;
-            puntosRivales = Texto(barra, "", 14, arriba, new Vector2(175f, -6f), new Vector2(106f, 40f));
+            puntosRivales = Texto(barra, "", 17, arriba, new Vector2(212f, -8f), new Vector2(130f, 54f));
             puntosRivales.color = PaletaDeCampo.Enemigo;
             for (int i = 0; i < fichas.Length; i++)
             {
                 int cual = i;
                 var f = fichas[i] = new Ficha();
-                f.Fondo = BotonDe(barra, "Bandera" + i, arriba, new Vector2((i - 2) * 46f, -4f), new Vector2(40f, 32f), () => TocarBandera(cual));
-                f.Letra = Texto(f.Fondo.rectTransform, "", 18, Vector2.one * 0.5f, Vector2.zero, new Vector2(40f, 28f));
+                f.Fondo = BotonDe(barra, "Bandera" + i, arriba, new Vector2((i - 2) * 56f, -6f), new Vector2(48f, 40f), () => TocarBandera(cual));
+                UiKit.Redondear(f.Fondo);
+                f.Letra = Texto(f.Fondo.rectTransform, "", 22, Vector2.one * 0.5f, new Vector2(0f, 2f), new Vector2(46f, 26f));
+                f.Letra.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
+                var marca = Imagen(f.Fondo.rectTransform, "Marca", Color.white, false);
+                f.Marca = marca.rectTransform;
+                Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(9f, 9f), new Vector2(0.5f, 0.5f));
                 f.Relleno = Imagen(f.Fondo.rectTransform, "Progreso", PaletaDeCampo.Objetivo, false);
                 Ubicar(f.Relleno.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 6f), Vector2.zero);
             }
-            reloj = Texto(barra, "", 15, arriba, new Vector2(0f, -40f), new Vector2(160f, 18f));
+            reloj = Texto(barra, "", 20, arriba, new Vector2(0f, -49f), new Vector2(220f, 24f));
 
             var caja = Panel(Raiz, "Creditos", new Vector2(0.5f, 1f), new Vector2(0f, -68f), new Vector2(360f, 20f));
             creditos = Texto(caja, "", 13, Vector2.one * 0.5f, Vector2.zero, new Vector2(356f, 18f));
