@@ -1,6 +1,6 @@
 # Strategic Point
 
-Shooter tactico en primera persona con vista RTS para dar ordenes a la escuadra. Unity 6 (6000.5.6f1), URP, Input System.
+Shooter tactico en primera persona con vista RTS para dar ordenes a la escuadra. Unity 6 (6000.6.2f1), URP, Input System.
 
 ## Como jugarlo
 

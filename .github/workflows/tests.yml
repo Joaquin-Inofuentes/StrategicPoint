@@ -51,6 +51,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.5.6f1
+          unityVersion: 6000.6.2f1
           targetPlatform: StandaloneWindows64
           buildMethod: SP.EditorTools.HeadlessTestRunner.RunAll
