@@ -258,7 +258,7 @@ namespace SP.EditorTools
             yield return Foto("niveles_1");
             m.MostrarPaginaDeNiveles(1);
             yield return Foto("niveles_2");
-            m.MostrarEnDesarrollo(8);
+            m.MostrarEnDesarrollo(4);
             yield return Foto("niveles_bloqueado");
             m.PopupEnDesarrollo.SetActive(false);
             m.PanelNiveles.SetActive(false);

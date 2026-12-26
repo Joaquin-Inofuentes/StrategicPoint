@@ -280,12 +280,14 @@ namespace SP.Presentation
 
         readonly GameObject[] celdaDeNivel = new GameObject[Tarjetas.Length];
         GameObject botonPaginaAnterior, botonPaginaSiguiente;
+        Text textoDePagina;
         public int PaginaDeNiveles { get; private set; }
 
         public void MostrarPaginaDeNiveles(int pagina)
         {
             int paginas = (Tarjetas.Length + TarjetasPorPagina - 1) / TarjetasPorPagina;
             PaginaDeNiveles = Mathf.Clamp(pagina, 0, paginas - 1);
+            if (textoDePagina != null) textoDePagina.text = "PAGINA " + (PaginaDeNiveles + 1) + " DE " + paginas;
             for (int i = 0; i < celdaDeNivel.Length; i++)
                 if (celdaDeNivel[i] != null) celdaDeNivel[i].SetActive(i / TarjetasPorPagina == PaginaDeNiveles);
             if (botonPaginaAnterior != null) botonPaginaAnterior.SetActive(PaginaDeNiveles > 0);
@@ -351,7 +353,15 @@ namespace SP.Presentation
                 Texto(celda.transform, font, ficha.Nombre, 32, new Vector2(0.5f, 0.83f), new Vector2(400f, 40f), tc);
                 Texto(celda.transform, font, ok || ficha.Disponible ? ficha.Titulo : "PROXIMAMENTE", 20, new Vector2(0.5f, 0.64f), new Vector2(400f, 26f), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
                 if (ok) Texto(celda.transform, font, ficha.Descripcion, 18, new Vector2(0.5f, 0.36f), new Vector2(392f, 66f), new Color(1f, 1f, 1f, 0.95f));
-                else Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANA EL " + ficha.NombreRequerido : "BLOQUEADO", F(22), new Vector2(0.5f, 0.3f), new Vector2(440f * E, 60f * E), new Color(1f, 1f, 1f, 0.45f));
+                else
+                {
+                    // Bloqueado = candado + la condicion para abrirlo, legible (no solo apagado).
+                    var candado = new GameObject("Candado", typeof(RectTransform), typeof(Image));
+                    candado.transform.SetParent(celda.transform, false);
+                    var ci = candado.GetComponent<Image>(); ci.sprite = SP.UI.UiKit.Candado(); ci.color = SP.UI.UiKit.Dorado; ci.raycastTarget = false;
+                    var crt2 = (RectTransform)candado.transform; crt2.anchorMin = crt2.anchorMax = new Vector2(0.5f, 0.45f); crt2.sizeDelta = new Vector2(30f, 36f);
+                    Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANA EL " + ficha.NombreRequerido : "BLOQUEADO", 18, new Vector2(0.5f, 0.23f), new Vector2(400f, 26f), SP.UI.UiKit.TextoSuave);
+                }
                 // R19 (punto 1, A7): estado de progreso (COMPLETADO · mm:ss / SIGUIENTE). Se guardan las referencias: al reabrir el panel
                 // cacheado se repinta sin buscar por nombre (RefrescarProgresoDeNiveles).
                 estadoDeNivel[i] = Texto(celda.transform, font, "", 17, new Vector2(0.5f, 0.09f), new Vector2(400f, 22f), ColorCompletado);
@@ -380,6 +390,7 @@ namespace SP.Presentation
             var vb = volver.GetComponent<Button>();
             vb.onClick.AddListener(() => panelNiveles.SetActive(false));
             SP.UI.ButtonSfx.Attach(vb);
+            textoDePagina = Texto(panelNiveles.transform, font, "", 16, new Vector2(0.5f, 0.85f), new Vector2(300f, 22f), SP.UI.UiKit.TextoSuave);
             botonPaginaAnterior = BotonDePagina(font, "PaginaAnterior", "< ANTERIORES", 0.24f, -1);
             botonPaginaSiguiente = BotonDePagina(font, "PaginaSiguiente", "MAS NIVELES >", 0.76f, 1);
             MostrarPaginaDeNiveles(0);
@@ -466,6 +477,7 @@ namespace SP.Presentation
                 var caja = new GameObject("Caja", typeof(RectTransform), typeof(Image));
                 caja.transform.SetParent(popupEnDesarrollo.transform, false);
                 caja.GetComponent<Image>().color = new Color(0.12f, 0.14f, 0.18f, 1f);
+                SP.UI.UiKit.Redondear(caja.GetComponent<Image>());
                 var crt = caja.GetComponent<RectTransform>();
                 crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
                 crt.sizeDelta = new Vector2(760f * E, 360f * E);
@@ -476,7 +488,7 @@ namespace SP.Presentation
                 var trt = t.rectTransform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.72f); trt.anchoredPosition = Vector2.zero; trt.sizeDelta = new Vector2(700f * E, 70f * E);
                 tituloGO.name = "TextoTitulo";
                 tituloDelPopup = t;
-                cuerpoDelPopup = Texto(caja.transform, font, "", F(24), new Vector2(0.5f, 0.45f), new Vector2(680f * E, 110f * E), Color.white);
+                cuerpoDelPopup = Texto(caja.transform, font, "", 20, new Vector2(0.5f, 0.45f), new Vector2(680f * E, 110f * E), Color.white);
                 var ok = new GameObject("Aceptar", typeof(RectTransform), typeof(Image), typeof(Button));
                 ok.transform.SetParent(caja.transform, false);
                 ok.GetComponent<Image>().color = new Color(0.2f, 0.45f, 0.62f);
@@ -490,7 +502,7 @@ namespace SP.Presentation
                 SP.UI.ButtonSfx.Attach(ob);
             }
             var ficha = TarjetaNumero(n);
-            bool porProgreso = ficha != null && ficha.Disponible;
+            bool porProgreso = ficha != null && ficha.Disponible && ficha.NombreRequerido != null;
             if (tituloDelPopup != null) tituloDelPopup.text = (ficha != null ? ficha.Nombre : "NIVEL " + (n - 1)) + (porProgreso ? " · BLOQUEADO" : " · EN DESARROLLO");
             if (cuerpoDelPopup != null) cuerpoDelPopup.text = porProgreso ? "Gana el " + ficha.NombreRequerido + " para desbloquearlo." : "Este nivel todavia esta en desarrollo.\nProximamente.";
             popupEnDesarrollo.transform.SetAsLastSibling();

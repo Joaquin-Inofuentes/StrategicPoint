@@ -46,6 +46,29 @@ namespace SP.UI
             return img;
         }
 
+        static Sprite candado;
+        // Candado dibujado por codigo (arco + cuerpo), para no depender de un atlas.
+        public static Sprite Candado()
+        {
+            if (candado != null) return candado;
+            const int w = 40, h = 48;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            var pix = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    bool cuerpo = x >= 4 && x < 36 && y < 27;
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(20f, 32f));
+                    bool arco = y >= 27 && (y >= 32 ? d >= 8f && d <= 14f : (x >= 6 && x < 12) || (x >= 28 && x < 34));
+                    bool cerradura = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(20f, 16f)) < 4.5f || (x >= 18 && x < 22 && y >= 7 && y < 16);
+                    pix[y * w + x] = (cuerpo && !cerradura) || arco ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+                }
+            tex.SetPixels32(pix); tex.Apply(false, true);
+            candado = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            candado.hideFlags = HideFlags.HideAndDontSave;
+            return candado;
+        }
+
         // Dialogo de salida: la pregunta dice que se pierde, cada boton dice lo que hace, el destructivo es rojo y el foco queda en el seguro.
         public static void Confirmar(GameObject panel, string pregunta, string seguir, string salir)
         {
