@@ -1,0 +1,8 @@
+#!/bin/bash
+# Cola de Unity: un solo Editor a la vez. Uso: unity_cola.sh <etiqueta> <args de Unity...>  (XVFB=1 si necesita dispositivo grafico)
+P="$(cd "$(dirname "$0")/../.." && pwd)"; e=$1; shift; mkdir -p "$P/Logs/cola"
+exec 9>/tmp/sp_unity.lock; flock 9
+ini=$(date +%s); pre=(); [ "$XVFB" = 1 ] && pre=(xvfb-run -a)
+"${pre[@]}" /opt/unity/Editor/Unity -batchmode -projectPath "$P" -logFile "$P/Logs/cola/$e.log" "$@"; r=$?
+echo -e "$(date -Is)\t$e\t$(( $(date +%s)-ini ))s\texit=$r" >> "$P/Logs/cola/historial.tsv"
+echo "[cola] $e exit=$r $(( $(date +%s)-ini ))s"; exit $r
