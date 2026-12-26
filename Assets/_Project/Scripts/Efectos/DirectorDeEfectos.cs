@@ -46,6 +46,7 @@ namespace SP.Efectos
             Actual = this;
             Contexto = new ContextoDeNivel(escena);
             InfluenciaDeCampo.Limpiar();
+            Contexto.Vestido.RegistrarInfluencias();
             foreach (var ficha in CatalogoDeCampo.Todas)
             {
                 var efecto = ficha.Crear();
