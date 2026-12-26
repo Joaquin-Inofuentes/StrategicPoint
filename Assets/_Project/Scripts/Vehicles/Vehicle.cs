@@ -429,7 +429,10 @@ namespace SP.Vehicles
             if (chassisRenderers != null && chassisRenderers.Length > 0)
             {
                 for (int i = 0; i < chassisRenderers.Length; i++)
+                {
+                    if (chassisRenderers[i] == null) continue;   // el vehiculo ligero destruye el montaje del canon despues de cachear
                     chassisRenderers[i].sharedMaterial.color = seats.Count > 0 ? Color.Lerp(baseColors[i], Color.black, 0.28f) : baseColors[i];
+                }
             }
 
             PintarElRombo();
