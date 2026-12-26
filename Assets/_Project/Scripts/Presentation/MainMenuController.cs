@@ -593,8 +593,8 @@ namespace SP.Presentation
             var frt = panelDificultad.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelDificultad.transform, font, "ELEGI LA DIFICULTAD", F(54), new Vector2(0.5f, 0.86f), new Vector2(1200f * E, 90f * E), Color.white);
-            Texto(panelDificultad.transform, font, "Cambia la vida y el daño de los enemigos, de tu escuadra y el tuyo.", F(22), new Vector2(0.5f, 0.78f), new Vector2(1200f * E, 40f * E), new Color(0.75f, 0.8f, 0.88f));
+            Texto(panelDificultad.transform, font, "ELEGI LA DIFICULTAD", 34, new Vector2(0.5f, 0.89f), new Vector2(700f, 46f), Color.white);
+            Texto(panelDificultad.transform, font, "Cambia la vida y el daño de los enemigos, de tu escuadra y el tuyo.", 19, new Vector2(0.5f, 0.80f), new Vector2(800f, 26f), SP.UI.UiKit.TextoSuave);
 
             var niveles = new[] { NivelDificultad.Facil, NivelDificultad.Medio, NivelDificultad.Dificil };
             var colores = new[] { new Color(0.2f, 0.55f, 0.35f), new Color(0.2f, 0.42f, 0.7f), new Color(0.65f, 0.22f, 0.2f) };
@@ -607,24 +607,26 @@ namespace SP.Presentation
                 {
                     var marco = new GameObject("Marco_" + d.Nombre, typeof(RectTransform), typeof(Image));
                     marco.transform.SetParent(panelDificultad.transform, false);
-                    marco.GetComponent<Image>().color = Color.white;
+                    marco.GetComponent<Image>().color = SP.UI.UiKit.Dorado;
+                    SP.UI.UiKit.Redondear(marco.GetComponent<Image>());
                     marco.GetComponent<Image>().raycastTarget = false;
                     var mrt = marco.GetComponent<RectTransform>();
                     mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.45f);
-                    mrt.anchoredPosition = new Vector2((i - 1) * 470f * E, 0f);
-                    mrt.sizeDelta = new Vector2(440f * E + 8f, 360f * E + 8f);
+                    mrt.anchoredPosition = new Vector2((i - 1) * 300f, 0f);
+                    mrt.sizeDelta = new Vector2(292f, 278f);
                 }
                 var go = new GameObject("Dificultad_" + d.Nombre, typeof(RectTransform), typeof(Image), typeof(Button));
                 go.transform.SetParent(panelDificultad.transform, false);
                 go.GetComponent<Image>().color = colores[i];
                 var rt = go.GetComponent<RectTransform>();
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.45f);
-                rt.anchoredPosition = new Vector2((i - 1) * 470f * E, 0f);
-                rt.sizeDelta = new Vector2(440f * E, 360f * E);
-                Texto(go.transform, font, d.Nombre, F(40), new Vector2(0.5f, 0.86f), new Vector2(420f * E, 60f * E), Color.white);
-                if (elegida) Texto(go.transform, font, nivel == NivelDificultad.Facil && !PlayerPrefs.HasKey("sp_dificultad_v2") ? "POR DEFECTO" : "ELEGIDA", F(18), new Vector2(0.5f, 0.945f), new Vector2(300f * E, 26f * E), new Color(1f, 0.95f, 0.6f));
-                Texto(go.transform, font, Dificultad.Resumen(nivel), F(22), new Vector2(0.5f, 0.52f), new Vector2(420f * E, 150f * E), Color.white, TextAnchor.MiddleLeft);
-                Texto(go.transform, font, d.Frase, F(20), new Vector2(0.5f, 0.15f), new Vector2(400f * E, 80f * E), new Color(1f, 1f, 1f, 0.85f));
+                rt.anchoredPosition = new Vector2((i - 1) * 300f, 0f);
+                rt.sizeDelta = new Vector2(284f, 270f);
+                SP.UI.UiKit.Redondear(go.GetComponent<Image>());
+                Texto(go.transform, font, d.Nombre, 32, new Vector2(0.5f, 0.83f), new Vector2(260f, 40f), Color.white);
+                if (elegida) Texto(go.transform, font, nivel == NivelDificultad.Facil && !PlayerPrefs.HasKey("sp_dificultad_v2") ? "POR DEFECTO" : "ELEGIDA", 15, new Vector2(0.5f, 0.945f), new Vector2(240f, 20f), SP.UI.UiKit.Dorado);
+                Texto(go.transform, font, Dificultad.Resumen(nivel), 17, new Vector2(0.5f, 0.54f), new Vector2(262f, 96f), Color.white, TextAnchor.MiddleLeft);
+                Texto(go.transform, font, d.Frase, 17, new Vector2(0.5f, 0.17f), new Vector2(256f, 72f), new Color(1f, 1f, 1f, 0.95f));
                 var b = go.GetComponent<Button>();
                 if (elegida) { primeraDificultad = b; SP.UI.UiKit.Elegir(b); }
                 b.onClick.AddListener(() => IniciarPartida(nivel));
@@ -635,9 +637,9 @@ namespace SP.Presentation
             volver.transform.SetParent(panelDificultad.transform, false);
             volver.GetComponent<Image>().color = new Color(0.3f, 0.3f, 0.34f);
             var vrt = volver.GetComponent<RectTransform>();
-            vrt.anchorMin = vrt.anchorMax = new Vector2(0.5f, 0.12f);
-            vrt.sizeDelta = new Vector2(260f * E, 56f * E);
-            Texto(volver.transform, font, "VOLVER", F(26), new Vector2(0.5f, 0.5f), new Vector2(240f * E, 50f * E), Color.white);
+            vrt.anchorMin = vrt.anchorMax = new Vector2(0.5f, 0.10f);
+            vrt.sizeDelta = new Vector2(190f, 46f);
+            Texto(volver.transform, font, "VOLVER", 20, new Vector2(0.5f, 0.5f), new Vector2(180f, 36f), Color.white);
             var vb = volver.GetComponent<Button>();
             vb.onClick.AddListener(() => panelDificultad.SetActive(false));
             SP.UI.ButtonSfx.Attach(vb);
