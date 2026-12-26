@@ -97,6 +97,19 @@ namespace SP.Combat
 
         public float Gravity => gravity;
         public Vector3 Velocity => velocity;
+        public float RadioDeExplosion => explosionRadius;
+        public int InstanciaId => instanceId;
+        public TeamId BandoDelDueno => ownerTeam;
+
+        // Gancho de SP.Efectos (CB-18/19/20): una bala comun (sin explosion) pego contra el escenario o el piso.
+        // (punto, normal, direccion de la bala, collider o null si fue el piso, bando del que disparo)
+        public static event System.Action<Vector3, Vector3, Vector3, Collider, TeamId> ImpactoEnEscenario;
+
+        public static void AvisarImpacto(Vector3 punto, Vector3 normal, Vector3 direccion, Collider collider, TeamId bando)
+        {
+            try { ImpactoEnEscenario?.Invoke(punto, normal, direccion, collider, bando); }
+            catch (System.Exception e) { Debug.LogException(e); }   // un efecto roto no puede dejar la bala viva
+        }
 
         int poolGeneration;
         public int PoolGeneration { get => poolGeneration; set => poolGeneration = value; }
@@ -419,6 +432,7 @@ namespace SP.Combat
                 if (explosionRadius > 0f) Explode(transform.position);
                 else
                 {
+                    AvisarImpacto(transform.position, Vector3.up, transform.forward, null, ownerTeam);
                     EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, transform.position));
                     PlayImpactSfx(EnvironmentHitKind.Ground, transform.position, 0.45f);
                     if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(transform.position, Vector3.up);   // bug #187
@@ -458,7 +472,7 @@ namespace SP.Combat
         public static SP.Actors.Soldier UltimoSoldadoImpactado { get; private set; }
         public static int SerieDeImpactosEnSoldado { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarDiagnosticoDelMundo() { SerieDeImpactosDelMundo = 0; UltimoColliderDelMundo = null; UltimoDecal = null; InvisiblesAtravesados = 0; UltimoSoldadoImpactado = null; SerieDeImpactosEnSoldado = 0; }
+        static void ReiniciarDiagnosticoDelMundo() { SerieDeImpactosDelMundo = 0; UltimoColliderDelMundo = null; UltimoDecal = null; InvisiblesAtravesados = 0; UltimoSoldadoImpactado = null; SerieDeImpactosEnSoldado = 0; ImpactoEnEscenario = null; }
 
         // Devuelve true si la bala se murio contra el escenario.
         bool ChocoContraElMundo(Vector3 desde) => BuscarChoqueDelMundo(desde, out var p, out var n, out var c) && CobrarChoqueDelMundo(p, n, c);
@@ -573,6 +587,7 @@ namespace SP.Combat
                 SP.Operacion.PuntoDebilDelHalcon.EnCurso = colImpacto.GetComponent<SP.Operacion.PuntoDebilDelHalcon>();   // bug #033: lateral del Halcon
                 try { vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
                 finally { SP.Operacion.PuntoDebilDelHalcon.EnCurso = null; }
+                AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));
                 PlayImpactSfx(EnvironmentHitKind.Vehicle, puntoReal, 0.55f);
                 ImpactFx.SpawnArmorSparks(puntoReal, normalReal);
@@ -601,6 +616,7 @@ namespace SP.Combat
             bool sinSoporte = colImpacto == null || !colImpacto.enabled || !colImpacto.gameObject.activeInHierarchy || (marca != null && marca.IsCollapsed)
                 || (tImpacto.position - posAntes).sqrMagnitude > 0.0025f || (tImpacto.lossyScale - escalaAntes).sqrMagnitude > 0.0025f;
 
+            AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, clase, puntoReal));
             PlayImpactSfx(clase, puntoReal, 0.5f);
             if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(puntoReal, normalReal);   // bug #187
