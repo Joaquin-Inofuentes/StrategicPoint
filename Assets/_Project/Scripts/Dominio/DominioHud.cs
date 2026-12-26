@@ -460,7 +460,8 @@ namespace SP.Dominio
 
         void ArmarTienda()
         {
-            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -56f), new Vector2(600f, 368f));
+            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -48f), new Vector2(600f, 368f));
+            tiendaPanel.localScale = new Vector3(0.92f, 0.92f, 1f);   // no pisa la escuadra ni el panel del arma
             UiKit.Redondear(tiendaPanel.GetComponent<Image>());
             var arriba = new Vector2(0.5f, 1f);
             Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
