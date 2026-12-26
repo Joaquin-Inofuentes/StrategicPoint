@@ -373,7 +373,7 @@ namespace SP.EditorTools
                 Check("Un sonido de interfaz no se subtitula", SP.Presentation.Subtitulos.Describir("UiClick", o, 0f, new Vector3(0f, 0f, 3f)) == null);
                 bool previa = SP.Presentation.Subtitulos.Activos;
                 SP.Presentation.Subtitulos.Poner(true);
-                Check("La opcion de subtitulos se activa y se guarda", SP.Presentation.Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos", 0) == 1);
+                Check("La opcion de subtitulos se activa y se guarda", SP.Presentation.Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos_v2", 0) == 1);
                 SP.Presentation.Subtitulos.Poner(previa);
             }
 
