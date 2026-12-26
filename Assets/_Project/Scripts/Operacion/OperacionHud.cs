@@ -39,14 +39,15 @@ namespace SP.Operacion
             h.raizHud = raiz;
             Instancia = h;
             var panel = go.GetComponent<Image>();
-            panel.color = new Color(0.04f, 0.06f, 0.09f, 0.66f);
+            panel.color = SP.UI.UiKit.Placa;
+            SP.UI.UiKit.Redondear(panel);
             panel.raycastTarget = false;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(20f, -20f);
-            rt.sizeDelta = new Vector2(330f, 52f);
-            rt.localScale = Vector3.one * 0.8f;
+            rt.sizeDelta = new Vector2(330f, 74f);
+            rt.localScale = Vector3.one * 0.9f;
 
             var filete = new GameObject("Filete", typeof(RectTransform), typeof(Image));
             filete.transform.SetParent(go.transform, false);
@@ -59,18 +60,18 @@ namespace SP.Operacion
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             h.fuenteHud = font;
-            h.titulo = Texto(go.transform, font, 13, new Vector2(0f, 13f), new Vector2(318f, 18f), new Color(1f, 0.82f, 0.3f));
-            h.detalle = Texto(go.transform, font, 14, new Vector2(0f, -9f), new Vector2(318f, 30f), Color.white);   // #279: texto descriptivo, hasta 2 renglones
+            h.titulo = Texto(go.transform, font, 17, new Vector2(0f, 22f), new Vector2(314f, 22f), new Color(1f, 0.82f, 0.3f));
+            h.detalle = Texto(go.transform, font, 18, new Vector2(0f, -10f), new Vector2(314f, 40f), Color.white);   // #279: texto descriptivo, hasta 2 renglones
             h.detalle.horizontalOverflow = HorizontalWrapMode.Wrap; h.detalle.verticalOverflow = VerticalWrapMode.Truncate;
-            h.detalle.resizeTextForBestFit = true; h.detalle.resizeTextMinSize = 9; h.detalle.resizeTextMaxSize = 14;   // texto largo: se achica en vez de salirse del panel
+            h.detalle.resizeTextForBestFit = true; h.detalle.resizeTextMinSize = 13; h.detalle.resizeTextMaxSize = 18;   // texto largo: se achica en vez de salirse del panel
 
             var fondoBarra = new GameObject("Barra", typeof(RectTransform), typeof(Image));
             fondoBarra.transform.SetParent(go.transform, false);
             fondoBarra.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
             h.barra = fondoBarra.GetComponent<RectTransform>();
             h.barra.anchorMin = h.barra.anchorMax = new Vector2(0.5f, 0.5f);
-            h.barra.anchoredPosition = new Vector2(0f, -24f);
-            h.barra.sizeDelta = new Vector2(318f, 3f);
+            h.barra.anchoredPosition = new Vector2(0f, -34f);
+            h.barra.sizeDelta = new Vector2(314f, 4f);
             h.relleno = Relleno(fondoBarra.transform, new Color(1f, 0.82f, 0.3f));
 
             // Temporizador grande al centro (resistir / trayecto).
