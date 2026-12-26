@@ -66,6 +66,7 @@ namespace SP.Dominio
         RectTransform tiendaPanel, resultado;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
         readonly List<Articulo> articulos = new List<Articulo>();
+        readonly List<Image> destinos = new List<Image>();   // [0] conmigo, [1..] banderas
         int cursor;
         float hastaRefrescar, restoDeAviso;
 
@@ -319,7 +320,9 @@ namespace SP.Dominio
             }
 
             if (!TiendaAbierta) return;
-            Poner(destinoTexto, Destino < 0 ? "ENVIAR: CONMIGO" : "ENVIAR: BANDERA " + ReglasDeDominio.Letra(Destino));
+            Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A LA BANDERA " + ReglasDeDominio.Letra(Destino));
+            for (int i = 0; i < destinos.Count; i++)
+                destinos[i].color = i == Destino + 1 ? UiKit.Primario : Boton;
             for (int i = 0; i < articulos.Count; i++)
             {
                 var a = articulos[i];
@@ -433,14 +436,16 @@ namespace SP.Dominio
             var arriba = new Vector2(0.5f, 1f);
             Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
             destinoTexto = Texto(tiendaPanel, "", 16, arriba, new Vector2(0f, -40f), new Vector2(560f, 20f));
-            BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1));
+            destinos.Clear();
+            destinos.Add(FondoDe(BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1))));
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
             {
                 int cual = i;
-                BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual));
+                destinos.Add(FondoDe(BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual))));
             }
             articulos.Clear();
             cursor = 0;
+            FondoDe(BotonConTexto(tiendaPanel, "X", new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(36f, 32f), () => AbrirTienda(false))).color = UiKit.Neutro;
             foreach (var item in CatalogoDeUnidades.Todos)
             {
                 if (!CatalogoDeUnidades.DisponiblePara(item.Tipo, bando)) continue;
@@ -504,6 +509,8 @@ namespace SP.Dominio
             var img = BotonDe(padre, texto, ancla, posicion, tamano, alTocar);
             return Texto(img.rectTransform, texto, 12, Vector2.one * 0.5f, Vector2.zero, tamano - new Vector2(4f, 2f));
         }
+
+        static Image FondoDe(Text textoDeBoton) => textoDeBoton.transform.parent.GetComponent<Image>();
 
         Text Texto(RectTransform padre, string texto, int cuerpo, Vector2 ancla, Vector2 posicion, Vector2 tamano)
         {

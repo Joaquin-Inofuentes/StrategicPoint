@@ -22,3 +22,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 19 | El dato que decide las compras iba a 13 px en una tira fina; los avisos sin contorno sobre el mundo | Creditos a 19 en placa propia, avisos a 21 con contorno |
 | 20 | Tienda de 420x280 con 'NOMBRE  COSTO' pegado a 12 px; lo comprable casi no se distinguia | Panel 600x368, filas de 40 con nombre a 17, precio dorado a la derecha, fondo distinto para lo no comprable |
 | 21 | Lo no comprable solo se veia gris, sin motivo | Cada fila dice DISPONIBLE, FALTAN N CREDITOS, CAPTURA UNA BANDERA o el tope alcanzado |
+| 22 | No se veia a donde iban las compras salvo por un renglon; sin forma de cerrar con el raton dentro del panel | Destino elegido en verde, frase clara y boton X |
