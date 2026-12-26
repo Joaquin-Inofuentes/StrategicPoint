@@ -288,7 +288,8 @@ namespace SP.Dominio
             if (s == null) { Quitar(go); return null; }
             string nombre = NombreDe(bando, tipo);
             go.name = nombre;
-            s.Configure(nombre, bando, RolDe(tipo), VidaDeSoldado);
+            float aguante = bando == TeamId.Enemy && director.Desafio != null ? director.Desafio.VidaDelRival : 1f;
+            s.Configure(nombre, bando, RolDe(tipo), Mathf.RoundToInt(VidaDeSoldado * aguante));
             s.Bootstrap();
             s.Weapon?.Bootstrap();
             s.Brain?.Bootstrap();
