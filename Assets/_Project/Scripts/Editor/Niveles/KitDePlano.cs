@@ -69,6 +69,9 @@ namespace SP.EditorTools
                 case "ZonaEnemiga": return Mat("ZonaEnemiga", new Color(0.90f, 0.35f, 0.30f));
                 case "Objetivo": return Mat("Objetivo", new Color(1f, 0.90f, 0.25f));
                 case "Curacion": return Mat("Curacion", new Color(0.30f, 0.85f, 0.55f));
+                case "Barro": return Mat("Barro", new Color(0.27f, 0.21f, 0.14f));
+                case "Agua": return Mat("Agua", new Color(0.14f, 0.24f, 0.30f));
+                case "Carga": return Mat("Carga", new Color(0.85f, 0.14f, 0.10f));
                 case "Torreta": return Mat("Torreta", new Color(0.20f, 0.22f, 0.25f));
                 default: return Mat("Cobertura", new Color(0.36f, 0.45f, 0.30f));
             }
