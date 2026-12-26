@@ -14,3 +14,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 8 | Las cifras de vida/daño (lo unico que distingue las tres) en 11 px y apretadas | Tarjetas mas grandes, cifras a 17, seleccionada con marco dorado (no solo blanco) |
 | 9 | Tres botones azules identicos a Empezar en jerarquia, sin indicar que al tocarlos cambian | Opciones neutras con '>' y explicacion; Empezar verde y mas grande |
 | 10 | La carga no decia que nivel entra; barra fina y leyenda chica | Titulo del nivel, barra de 24 con esquinas, porcentaje 24, objetivo a 18 |
+| 11 | Titulo y detalle del objetivo a ~10 px reales, esquina cortada sin placa clara | Placa redondeada mas opaca, escala 0,9 (antes 0,72), titulo 17 y detalle 19, barra de 8 |
