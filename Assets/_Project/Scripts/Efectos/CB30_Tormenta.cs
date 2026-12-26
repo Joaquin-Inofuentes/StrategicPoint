@@ -55,6 +55,7 @@ namespace SP.Efectos
             lluvia = Sistema(new RecetaDeParticulas { Nombre = "LluviaRacheada", Maximo = max * 2 / 3, VidaMin = 0.6f, VidaMax = 0.8f, TamanoMin = 0.025f, TamanoMax = 0.045f, Estirada = true, Color = new Color(0.45f, 0.53f, 0.62f, 0.45f), AlfaFinal = 0.3f });
             salpicaduras = Sistema(new RecetaDeParticulas { Nombre = "Salpicaduras", Maximo = max / 4, VidaMin = 0.15f, VidaMax = 0.3f, TamanoMin = 0.03f, TamanoMax = 0.07f, Gravedad = 1f, Color = new Color(0.5f, 0.58f, 0.66f, 0.6f), Textura = EmisorDeVehiculo.Disco });
             goteo = Sistema(new RecetaDeParticulas { Nombre = "GoteoDeAlero", Maximo = max / 12, VidaMin = 0.5f, VidaMax = 0.8f, TamanoMin = 0.04f, TamanoMax = 0.07f, Gravedad = 1f, Estirada = true, Color = new Color(0.5f, 0.6f, 0.7f, 0.7f), AlfaFinal = 0.4f });
+            lluvia.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.004f;
             var go = new GameObject("SP_Relampago");
             go.transform.SetParent(Raiz, false);
             luz = go.AddComponent<Light>();
@@ -169,12 +170,15 @@ namespace SP.Efectos
             // Rachas: la intensidad sube y baja sin cortarse del todo.
             float racha = 0.35f + Mathf.PerlinNoise(reloj * 0.18f, 3.1f);
             var viento = Contexto.Viento;
-            gotas += dt * 420f * racha * Intensidad;
+            // Una sola lluvia a la vez: si el clima del nivel ya esta dibujando gotas, aca quedan salpicaduras, aleros y rayos.
+            if (!DaVinci.VFXFinal.View.Effects.Ex06_ClimaView.AnyRaining) gotas += dt * 420f * racha * Intensidad;
             var caida = new Vector3(viento.x * 1.8f, -16f, viento.z * 1.8f);
             while (gotas >= 1f)
             {
                 gotas -= 1f;
-                var p = ojo + new Vector3(Entre(-RadioDeLluvia, RadioDeLluvia), Entre(AlturaDeLluvia * 0.4f, AlturaDeLluvia), Entre(-RadioDeLluvia, RadioDeLluvia));
+                var lado = new Vector2(Entre(-RadioDeLluvia, RadioDeLluvia), Entre(-RadioDeLluvia, RadioDeLluvia));
+                if (lado.sqrMagnitude < 4f) lado = lado.sqrMagnitude > 0.01f ? lado.normalized * 2f : new Vector2(2f, 0f);   // nada a menos de 2 m de la camara
+                var p = ojo + new Vector3(lado.x, Entre(AlturaDeLluvia * 0.4f, AlturaDeLluvia), lado.y);
                 p -= new Vector3(viento.x, 0f, viento.z);
                 Emitir(lluvia, p, caida * Entre(0.9f, 1.15f));
             }

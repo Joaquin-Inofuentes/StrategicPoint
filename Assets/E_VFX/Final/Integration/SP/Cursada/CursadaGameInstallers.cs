@@ -65,8 +65,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
 
             public void Apply(CursadaPass pass, bool visible, float amount01)
             {
-                var rig = SP.CameraSystem.CameraRig.Instance;
-                bool tactica = rig != null && rig.Mode == SP.CameraSystem.ControlMode.Rts;
+                var rig = global::SP.CameraSystem.CameraRig.Instance;
+                bool tactica = rig != null && rig.Mode == global::SP.CameraSystem.ControlMode.Rts;
                 _inner.Apply(pass, visible && !(tactica && pass == CursadaPass.Dither) && PasadaEncendida(SpSettingsHub.Service, pass), amount01);
             }
 

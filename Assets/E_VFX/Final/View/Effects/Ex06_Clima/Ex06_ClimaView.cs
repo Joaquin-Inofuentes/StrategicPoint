@@ -117,6 +117,7 @@ namespace DaVinci.VFXFinal.View.Effects
             AddDriver(_ashDrivers, embers);
             CollectSurfaces();
             ApplyAreaOverride();
+            ApplyNearClear();
             if (config == null)
             {
                 Context.Log.Warn("Ex06_ClimaView '" + name + "': sin Ex06_ClimaViewConfig; no se va a ver.");
@@ -130,6 +131,7 @@ namespace DaVinci.VFXFinal.View.Effects
         protected override void OnReset()
         {
             _rainTarget = 0f;
+            AnyRaining = false;
             _ashTarget = 0f;
             _rainLevel = 0f;
             _ashLevel = 0f;
@@ -155,6 +157,7 @@ namespace DaVinci.VFXFinal.View.Effects
 
         protected override void OnUnbind()
         {
+            AnyRaining = false;
             ClearDrivers();
         }
 
@@ -164,6 +167,7 @@ namespace DaVinci.VFXFinal.View.Effects
         {
             float intensity = cue.Kind == PrecipitationKind.None ? 0f : Mathf.Clamp01(cue.Intensity01);
             _rainTarget = cue.Kind == PrecipitationKind.Rain ? intensity : 0f;
+            AnyRaining = _rainTarget > 0f;
             _ashTarget = cue.Kind == PrecipitationKind.Ash ? intensity : 0f;
             _wind = Vector3.ClampMagnitude(cue.Wind, 1f);
             ApplyWind();
@@ -318,6 +322,29 @@ namespace DaVinci.VFXFinal.View.Effects
             Vector3 position = transform.position;
             float y = config.FollowCameraHeight ? target.y - config.FloorBelowCamera : position.y;
             transform.position = new Vector3(target.x, y, target.z);
+        }
+
+        /// <summary>Cuántas vistas de clima tienen lluvia a la vista (para que el juego no dibuje una segunda lluvia).</summary>
+        public static bool AnyRaining { get; private set; }
+
+        private void ApplyNearClear()
+        {
+            if (config == null || config.NearClearRadius <= 0f || !config.FollowCamera || rain == null)
+            {
+                return;
+            }
+
+            // Anillo en lugar de caja: ninguna gota nace pegada a la cámara.
+            ParticleSystem.ShapeModule shape = rain.shape;
+            float radius = Mathf.Max(config.AreaOverride.x, config.AreaOverride.y, 2f * config.NearClearRadius) * 0.6f;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.rotation = new Vector3(90f, 0f, 0f);
+            shape.scale = Vector3.one;
+            shape.radius = radius;
+            shape.radiusThickness = 1f - config.NearClearRadius / radius;
+            ParticleSystemRenderer drops = rain.GetComponent<ParticleSystemRenderer>();
+            drops.maxParticleSize = 0.004f;
+            drops.velocityScale = 0.02f;
         }
 
         /// <summary>Cajas y topes propios de la config (el juego usa una caja grande; el showcase, la del prefab).</summary>

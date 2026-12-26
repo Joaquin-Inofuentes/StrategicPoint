@@ -108,6 +108,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Niveles
             {
                 v.FollowCamera = true;
                 v.FollowCameraHeight = true;
+                v.NearClearRadius = 2f;
                 v.FloorBelowCamera = 2f;
                 v.AreaOverride = new Vector2(24f, 24f);
                 v.RainRate = 9000f;
