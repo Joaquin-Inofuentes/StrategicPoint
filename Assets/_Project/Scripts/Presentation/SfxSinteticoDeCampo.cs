@@ -4,7 +4,7 @@ namespace SP.Presentation
 {
     // Generadores sinteticos y deterministas de los SfxKind de la Fase Coherencia (7.I). ESQUELETO: cada lote devuelve un
     // tono corto provisorio (sin recorte ni componente continua) para que nada quede mudo. P2.17 (A), P3.15 (B),
-    // P4.11 (C) y P5.10 (D) reemplazan su metodo de lote.
+    // P4.11 (C) y P5.10 (D, hecho) reemplazan su metodo de lote.
     public static class SfxSinteticoDeCampo
     {
         const int SR = 44100;
@@ -629,8 +629,122 @@ namespace SP.Presentation
         // Lote C: ambientes de bioma, vapor, voladura y alarma.
         static AudioClip LoteC(SfxKind kind) => Provisorio(kind, 120f);
 
-        // Lote D: avisos de Dominio.
-        static AudioClip LoteD(SfxKind kind) => Provisorio(kind, 520f);
+        // ================================================================
+        // SECCION D (P5.10): avisos de Dominio. Ninguno dura 2 s (las utilidades de la seccion A toman eso como lazo).
+        // ================================================================
+        static AudioClip LoteD(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.BanderaCapturada: return BanderaCapturada();
+                case SfxKind.BanderaPerdida: return BanderaPerdida();
+                case SfxKind.CompraHecha: return CompraHecha();
+                case SfxKind.CompraRechazada: return CompraRechazada();
+                case SfxKind.IngresoDeCreditos: return IngresoDeCreditos();
+                case SfxKind.RefuerzoLlegando: return RefuerzoLlegando();
+                case SfxKind.VictoriaDominio: return VictoriaDominio();
+                default: return Provisorio(kind, 520f);
+            }
+        }
+
+        // Nota de corneta: fundamental y tres armonicos.
+        static void CornetaD(float[] b, float ini, float dur, float f, float ganancia)
+        {
+            int i0 = (int)(ini * SR), n = (int)(dur * SR);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, w = 2f * Mathf.PI * f * t;
+                float env = Mathf.Min(1f, t / 0.012f) * Mathf.Min(1f, (n - i) / (0.05f * SR)) * (1f - 0.35f * i / n);
+                float v = Mathf.Sin(w) + 0.5f * Mathf.Sin(2f * w) + 0.3f * Mathf.Sin(3f * w) + 0.15f * Mathf.Sin(4f * w);
+                SumarA(b, i0 + i, v * env * ganancia * 0.5f, false);
+            }
+        }
+
+        // Tres notas que suben y el pano de la bandera que flamea.
+        static AudioClip BanderaCapturada()
+        {
+            var b = BufferA(0.95f);
+            CornetaD(b, 0f, 0.16f, 392f, 0.6f);
+            CornetaD(b, 0.15f, 0.16f, 523.25f, 0.65f);
+            CornetaD(b, 0.3f, 0.55f, 659.25f, 0.7f);
+            RafagaA(b, 0.3f, 0.4f, 200f, 1600f, 0.15f, 0.05f, 6f, 6001);
+            return CerrarGolpeA(b, "BanderaCapturada", 0.75f);
+        }
+
+        // Dos notas que caen y un golpe sordo.
+        static AudioClip BanderaPerdida()
+        {
+            var b = BufferA(1.1f);
+            CornetaD(b, 0f, 0.3f, 349.23f, 0.65f);
+            CornetaD(b, 0.3f, 0.7f, 246.94f, 0.7f);
+            BarridoA(b, 0.3f, 0.5f, 110f, 45f, 8f, 0.5f);
+            return CerrarGolpeA(b, "BanderaPerdida", 0.75f);
+        }
+
+        // Sello de caja y campanilla.
+        static AudioClip CompraHecha()
+        {
+            var b = BufferA(0.5f);
+            RafagaA(b, 0f, 0.03f, 800f, 6000f, 0.6f, 0.0004f, 130f, 6101);
+            BarridoA(b, 0f, 0.07f, 190f, 90f, 40f, 0.5f);
+            ParcialA(b, 0.07f, 0.4f, 1318.5f, 10f, 0.4f);
+            ParcialA(b, 0.14f, 0.34f, 1760f, 11f, 0.35f);
+            return CerrarGolpeA(b, "CompraHecha", 0.6f);
+        }
+
+        // Dos zumbidos graves.
+        static AudioClip CompraRechazada()
+        {
+            var b = BufferA(0.36f);
+            for (int i = 0; i < 2; i++)
+            {
+                TonoB(b, i * 0.17f, 0.13f, 155f, 0.6f);
+                TonoB(b, i * 0.17f, 0.13f, 465f, 0.2f);
+                TonoB(b, i * 0.17f, 0.13f, 775f, 0.1f);
+            }
+            return CerrarGolpeA(b, "CompraRechazada", 0.6f);
+        }
+
+        // Dos monedas cortas: suena cada 5 s, tiene que ser discreto.
+        static AudioClip IngresoDeCreditos()
+        {
+            var b = BufferA(0.28f);
+            ParcialA(b, 0f, 0.14f, 2093f, 28f, 0.5f);
+            ParcialA(b, 0.07f, 0.2f, 2637f, 24f, 0.5f);
+            ParcialA(b, 0.07f, 0.1f, 5274f, 50f, 0.12f);
+            return CerrarGolpeA(b, "IngresoDeCreditos", 0.4f);
+        }
+
+        // Avion que pasa (ruido grave que crece y se va) y apertura del paracaidas.
+        static AudioClip RefuerzoLlegando()
+        {
+            var b = BufferA(1.8f);
+            var motor = BufferA(1.8f);
+            RafagaA(motor, 0f, 1.8f, 60f, 500f, 0.9f, 0.01f, 0f, 6201);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR, k = (float)i / b.Length;
+                float env = Mathf.Sin(Mathf.PI * k);
+                b[i] = env * (motor[i] * 0.6f + 0.3f * Mathf.Sin(2f * Mathf.PI * 92f * t) + 0.2f * Mathf.Sin(2f * Mathf.PI * 138f * t));
+            }
+            RafagaA(b, 0.95f, 0.25f, 300f, 2800f, 0.6f, 0.01f, 16f, 6202);
+            return CerrarGolpeA(b, "RefuerzoLlegando", 0.7f);
+        }
+
+        // Fanfarria corta con redoble.
+        static AudioClip VictoriaDominio()
+        {
+            var b = BufferA(2.4f);
+            float[] cuando = { 0f, 0.2f, 0.4f, 0.6f, 0.95f, 1.15f };
+            float[] nota = { 392f, 523.25f, 659.25f, 783.99f, 659.25f, 783.99f };
+            for (int i = 0; i < cuando.Length; i++) CornetaD(b, cuando[i], i == cuando.Length - 1 ? 1.2f : 0.3f, nota[i], 0.6f);
+            CornetaD(b, 1.15f, 1.2f, 523.25f, 0.4f);
+            CornetaD(b, 1.15f, 1.2f, 261.63f, 0.4f);
+            for (int i = 0; i < 18; i++) RafagaA(b, i * 0.062f, 0.05f, 150f, 3500f, 0.12f + 0.012f * i, 0.001f, 60f, 6301 + i);
+            BarridoA(b, 1.15f, 0.6f, 130f, 55f, 6f, 0.5f);
+            return CerrarGolpeA(b, "VictoriaDominio", 0.85f);
+        }
+        // ======================== FIN SECCION D ========================
 
         static AudioClip Provisorio(SfxKind kind, float baseHz)
         {
