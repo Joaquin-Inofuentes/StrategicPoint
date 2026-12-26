@@ -32,3 +32,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 16 | Pausa y ajustes flotaban sobre el HUD y el mundo sin separacion | Velo oscuro que atenua y bloquea clics mientras hay pausa o ajustes |
 | 17 | Descripciones a 16 y teclas reasignables a 14 (hasta 9) en el panel | Descripciones 19; reasignacion 17 con minimo 12 |
 | 28 | Pantalla entera verde o roja pura: cansaba y las cifras perdian contraste | Mismo tono oscurecido (tope 0,28) |
+| 29 | Briefing con 3 renglones de ~13-17 px reales y pisando el panel del tutorial; panel de pasos con 12-15 px | Briefing 30/23 (corrido a la izquierda en el tutorial); panel del tutorial escalado 1,2 |
