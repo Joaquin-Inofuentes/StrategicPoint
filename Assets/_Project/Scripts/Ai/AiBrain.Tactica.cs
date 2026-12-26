@@ -756,7 +756,7 @@ namespace SP.Ai
 
         Soldier MejorObjetivoVisible()
         {
-            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.FactorDeVision;
+            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.VisionEfectiva;
             // D6: a quien esta bajo una bengala o un reflector se lo ve un 40% mas lejos.
             float extraPorLuz = SP.Efectos.InfluenciaDeCampo.Hay(SP.Efectos.TipoDeInfluencia.Luz) ? SP.Efectos.InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
             var equipo = self.Team;

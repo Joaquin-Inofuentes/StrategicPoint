@@ -119,6 +119,7 @@ namespace SP.Efectos
                 }
             }
             Rayos(dt, ojo);
+            InfluenciaDeCampo.Lluvia = llueve && hayOjo;
             if (llueve && hayOjo) Llover(dt, ojo);
         }
 
@@ -230,6 +231,7 @@ namespace SP.Efectos
 
         protected override void AlApagar()
         {
+            InfluenciaDeCampo.Lluvia = false;
             if (tapado > 0f) Destapar();
             rayos.Clear();
             aleros.Clear();

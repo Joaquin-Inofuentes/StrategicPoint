@@ -131,7 +131,7 @@ namespace DaVinci.VFXFinal.View.Effects
         protected override void OnReset()
         {
             _rainTarget = 0f;
-            AnyRaining = false;
+            AnyRaining = AnyAsh = false;
             _ashTarget = 0f;
             _rainLevel = 0f;
             _ashLevel = 0f;
@@ -157,7 +157,7 @@ namespace DaVinci.VFXFinal.View.Effects
 
         protected override void OnUnbind()
         {
-            AnyRaining = false;
+            AnyRaining = AnyAsh = false;
             ClearDrivers();
         }
 
@@ -168,6 +168,7 @@ namespace DaVinci.VFXFinal.View.Effects
             float intensity = cue.Kind == PrecipitationKind.None ? 0f : Mathf.Clamp01(cue.Intensity01);
             _rainTarget = cue.Kind == PrecipitationKind.Rain ? intensity : 0f;
             AnyRaining = _rainTarget > 0f;
+            AnyAsh = _ashTarget > 0f;
             _ashTarget = cue.Kind == PrecipitationKind.Ash ? intensity : 0f;
             _wind = Vector3.ClampMagnitude(cue.Wind, 1f);
             ApplyWind();
@@ -326,6 +327,7 @@ namespace DaVinci.VFXFinal.View.Effects
 
         /// <summary>Cuántas vistas de clima tienen lluvia a la vista (para que el juego no dibuje una segunda lluvia).</summary>
         public static bool AnyRaining { get; private set; }
+        public static bool AnyAsh { get; private set; }
 
         private void ApplyNearClear()
         {
