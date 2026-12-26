@@ -19,8 +19,8 @@ namespace SP.Dominio
             if (d == NivelDificultad.Facil)
                 return new DesafioDeDominio { CreditosExtra = 0, ApoyoPorCiclo = 0, BonoPorBanderaDeVentaja = 3, AyudaPorBanderaDeDesventaja = 8, DefensoresEnCentro = 0, DefensoresEnBase = 1, SegundosEntreContraofensivas = 80f, TamanoDeContraofensiva = 2, SegundosParaDominioTotal = 45f };
             if (d == NivelDificultad.Dificil)
-                return new DesafioDeDominio { CreditosExtra = 200, ApoyoPorCiclo = 7, BonoPorBanderaDeVentaja = 8, AyudaPorBanderaDeDesventaja = 4, DefensoresEnCentro = 2, DefensoresEnBase = 2, SegundosEntreContraofensivas = 40f, TamanoDeContraofensiva = 3, SegundosParaDominioTotal = 75f };
-            return new DesafioDeDominio { CreditosExtra = 120, ApoyoPorCiclo = 4, BonoPorBanderaDeVentaja = 6, AyudaPorBanderaDeDesventaja = 6, DefensoresEnCentro = 1, DefensoresEnBase = 2, SegundosEntreContraofensivas = 40f, TamanoDeContraofensiva = 3 };
+                return new DesafioDeDominio { CreditosExtra = 250, ApoyoPorCiclo = 10, BonoPorBanderaDeVentaja = 9, AyudaPorBanderaDeDesventaja = 4, DefensoresEnCentro = 2, DefensoresEnBase = 2, SegundosEntreContraofensivas = 30f, TamanoDeContraofensiva = 5, SegundosParaDominioTotal = 75f };
+            return new DesafioDeDominio { CreditosExtra = 150, ApoyoPorCiclo = 6, BonoPorBanderaDeVentaja = 7, AyudaPorBanderaDeDesventaja = 5, DefensoresEnCentro = 1, DefensoresEnBase = 2, SegundosEntreContraofensivas = 35f, TamanoDeContraofensiva = 4 };
         }
     }
 }
