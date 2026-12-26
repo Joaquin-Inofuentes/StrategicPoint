@@ -29,6 +29,9 @@ namespace SP.EditorTools
                 if (nombre == "SC_Operacion")
                     foreach (var parte in new[] { "Cuarteles", "Ruta", "Ciudad" })
                         EditorSceneManager.OpenScene("Assets/_Project/Scenes/Operacion/SC_Operacion_" + parte + ".unity", OpenSceneMode.Additive);
+                if (Array.IndexOf(args, "-sinluz") < 0)
+                    for (int k = 0; k < UnityEngine.SceneManagement.SceneManager.sceneCount; k++)
+                        SP.Presentation.LuzLegible.Aplicar(UnityEngine.SceneManagement.SceneManager.GetSceneAt(k));
                 var soldados = UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsInactive.Exclude);
                 var yo = soldados.Where(s => s.Team == TeamId.Player && s.Role != RoleType.Civilian).OrderBy(s => s.name, StringComparer.Ordinal).FirstOrDefault();
                 var p = yo != null ? yo.transform.position : Vector3.zero;
@@ -39,6 +42,11 @@ namespace SP.EditorTools
                 hacia.Normalize();
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
+                if (nombre == "SC_Nivel3")
+                {
+                    RenderSettings.ambientIntensity = 2f;
+                    Foto(salida + "/prueba_intensidad.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
+                }
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
         }

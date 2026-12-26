@@ -1,0 +1,65 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace SP.Presentation
+{
+    // Pedido del usuario ("que se vea menos oscuro"): los niveles son de noche, pero personajes, muros y suelo tienen que
+    // distinguirse. Se aplica al cargar cada escena de juego, encima de lo que traiga guardado: asi vale igual para el
+    // tutorial y los niveles 1 y 2 (escenas trabajadas a mano) que para los generados. Son minimos, no factores: aplicarlo
+    // dos veces da lo mismo y una escena que ya es mas clara queda como esta.
+    public static class LuzLegible
+    {
+        // Luz pareja: azulada para que siga siendo de noche.
+        public static readonly Color Ambiente = new Color(0.50f, 0.55f, 0.68f);
+        public const float LunaMinima = 1.25f;
+        public const float ElevacionDeLaLuna = 52f;     // mas alta que la del cielo: a 21 grados el suelo casi no recibia luz
+        public const float FuerzaDeSombra = 0.55f;      // sombras azuladas, no negras
+        public static readonly Color Niebla = new Color(0.20f, 0.25f, 0.38f);
+        public const float InicioDeNiebla = 70f, FinDeNiebla = 280f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => SceneManager.sceneLoaded -= AlCargar;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Enganchar() => SceneManager.sceneLoaded += AlCargar;
+
+        static void AlCargar(Scene escena, LoadSceneMode modo)
+        {
+            if (EsDeJuego(SceneManager.GetActiveScene().name)) Aplicar(escena);
+        }
+
+        public static bool EsDeJuego(string escena)
+            => escena != "SC_MainMenu" && escena != "SC_Loading" && escena != "SC_TestLevel" && escena.StartsWith("SC_");
+
+        // Ambiente y niebla de la escena activa, y las luces direccionales de la escena recien cargada.
+        public static void Aplicar(Scene escena)
+        {
+            var a = RenderSettings.ambientLight;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(Mathf.Max(a.r, Ambiente.r), Mathf.Max(a.g, Ambiente.g), Mathf.Max(a.b, Ambiente.b));
+            if (RenderSettings.fog)
+            {
+                var n = RenderSettings.fogColor;
+                RenderSettings.fogColor = new Color(Mathf.Max(n.r, Niebla.r), Mathf.Max(n.g, Niebla.g), Mathf.Max(n.b, Niebla.b));
+                if (RenderSettings.fogMode == FogMode.Linear)
+                {
+                    RenderSettings.fogStartDistance = Mathf.Max(RenderSettings.fogStartDistance, InicioDeNiebla);
+                    RenderSettings.fogEndDistance = Mathf.Max(RenderSettings.fogEndDistance, FinDeNiebla);
+                }
+            }
+            if (!escena.isLoaded) return;
+            foreach (var raiz in escena.GetRootGameObjects())
+                foreach (var luz in raiz.GetComponentsInChildren<Light>(true))
+                {
+                    // La luna es la direccional con sombra; los rellenos sin sombra quedan como estan.
+                    if (luz.type != LightType.Directional || luz.shadows == LightShadows.None) continue;
+                    luz.intensity = Mathf.Max(luz.intensity, LunaMinima);
+                    luz.shadowStrength = Mathf.Min(luz.shadowStrength, FuerzaDeSombra);
+                    var giro = luz.transform.eulerAngles;
+                    if (Mathf.DeltaAngle(0f, giro.x) < ElevacionDeLaLuna)
+                        luz.transform.rotation = Quaternion.Euler(ElevacionDeLaLuna, giro.y, giro.z);
+                }
+        }
+    }
+}
