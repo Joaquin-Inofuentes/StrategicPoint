@@ -9,7 +9,7 @@ namespace SP.Presentation
     // DISTANCIA de donde vinieron, para quien no oye o juega sin sonido. Se apaga en Configuraciones.
     public static class Subtitulos
     {
-        const string Pref = "sp_subtitulos";
+        const string Pref = "sp_subtitulos_v2";   // clave nueva: la anterior venia activada de fabrica
         public const float DistanciaMaxima = 70f;
         public const float SegundosEntreAvisos = 1.2f;
 
