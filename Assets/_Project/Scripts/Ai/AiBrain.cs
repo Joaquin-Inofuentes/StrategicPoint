@@ -628,7 +628,7 @@ namespace SP.Ai
             // Bug #235 ("si un enemigo escucha disparos en su zona que vaya de donde escucho el disparo"): los enemigos libres OYEN mas lejos
             // (RadioDeOido) y van hacia donde sono el tiro aunque no vean a nadie; al llegar, la vista (Chase) hace el resto.
             float d = Vector3.Distance(self.transform.position, shooter.transform.position);
-            float oido = self.Team == SP.Combat.TeamId.Enemy ? RadioDeOidoEnemigo : alertRadius;
+            float oido = (self.Team == SP.Combat.TeamId.Enemy ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.FactorDeOido;
             if (d > oido) return;
 
             target = shooter;
@@ -832,6 +832,8 @@ namespace SP.Ai
             // ticks de IA reales y no en frames de reloj de pared.
             tickCount++;
 
+            if (TickPeligro(dt)) return;   // fuego o municion estallando: primero salir
+
             // Tactica: vigilar la cobertura, seguir al jugador si se aleja,
             // revisar si hay un blanco mejor.
             TickCobertura(dt);
@@ -943,6 +945,8 @@ namespace SP.Ai
             if (Atrincherado && target == null && (State == AiState.Patrol || State == AiState.Idle) && self.Motor != null && !self.Motor.IsCrouching)
                 self.Motor.SetCrouching(true);
 
+            TickOido(dt);
+
             // WP4 (#087): el aliado herido en combate se repliega (cobertura / medico) disparando; mientras lo hace no persigue ni ataca.
             if (TickHerido(dt)) { TickSeparacion(dt); return; }
 
@@ -975,6 +979,7 @@ namespace SP.Ai
                         ClearPath();
                         break;
                     }
+                    if (Investigar(dt)) break;
                     if (patrolCount > 0 && !enCobertura)
                     {
                         if (AvanzarConRodeo(PatrolPointAt(patrolIndex), 1f, dt, ref destinoPatrulla, ref tienePatrulla, ref relojDePatrulla))
@@ -983,6 +988,7 @@ namespace SP.Ai
                     break;
 
                 case AiState.Idle:
+                    Investigar(dt);
                     break;
 
                 case AiState.MovingToOrder:

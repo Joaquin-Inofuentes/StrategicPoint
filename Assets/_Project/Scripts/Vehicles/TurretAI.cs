@@ -288,6 +288,7 @@ namespace SP.Vehicles
             var delta = punto - desde;
             float dist = delta.magnitude;
             if (dist < 0.0001f) return true;
+            if (SP.Efectos.InfluenciaDeCampo.TapaLaVision(desde, punto)) return false;   // D6: humo
 
             int n = Physics.RaycastNonAlloc(desde, delta / dist, BufferVision, dist, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)

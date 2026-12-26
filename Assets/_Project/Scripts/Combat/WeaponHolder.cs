@@ -825,13 +825,16 @@ namespace SP.Combat
             float dispersionTiro = Mathf.Max(SpreadDegEfectivo, dispersionMinima * MultiplicadorRol);
             // WP8 (#078): el enemigo que le tira a alguien que un reflector esta alumbrando apunta mejor (x0,75 de dispersion).
             if (owner.Team == SP.Combat.TeamId.Enemy) dispersionTiro *= SP.Operacion.ReflectorVigia.FactorDeDispersionContraIluminado(owner.transform.position, direction);
+            // D6: bajo supresion (o el lavado de un rotor) se apunta peor y se dispara mas lento.
+            float supresion = SP.Efectos.InfluenciaDeCampo.FactorDeCombate(owner.transform.position);
+            if (supresion < 1f) dispersionTiro = Mathf.Max(dispersionTiro, 1f) / supresion;
             var spreadDir = ApplySpread(direction, dispersionTiro);
             spreadDeg = Mathf.Min(MaxSpreadDeg, spreadDeg + SpreadGrowthPerShot * Mathf.Lerp(1f, CrecimientoApuntando, Apuntado01));
 
             var spawnPos = bocaForzada ?? (Muzzle != null ? Muzzle.position : origin);
             var espec = WeaponCatalog.Get(CurrentWeaponKind);
             LanzarSegunEspec(espec, spawnPos, spreadDir);
-            cooldownTimer = fireCooldown;
+            cooldownTimer = fireCooldown / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
             EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));

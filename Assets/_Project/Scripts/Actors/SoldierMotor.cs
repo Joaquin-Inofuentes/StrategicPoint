@@ -68,7 +68,7 @@ namespace SP.Actors
         // Bug #079: multiplicador de velocidad de la FURIA (RachaDeBajas). Aparte de SpeedMultiplier porque la IA lo pisa en cada tick.
         public float FactorDeBuff = 1f;
         public bool Atado { get; set; }
-        public float MoveSpeed => Atado ? 0f : moveSpeed * SpeedMultiplier * FactorDeClase * FactorDeBuff * (Corriendo ? FactorDeCarrera * FactorDeCarreraDios : (IsCrouching ? FactorDeVelocidadAgachado : 1f));
+        public float MoveSpeed => Atado ? 0f : moveSpeed * SpeedMultiplier * FactorDeClase * FactorDeBuff * (Corriendo ? FactorDeCarrera * FactorDeCarreraDios : (IsCrouching ? FactorDeVelocidadAgachado : 1f)) * SP.Efectos.InfluenciaDeCampo.FactorDeVelocidadAPie(transform.position);
         // Bug #354: con el modo dios el soldado que maneja el jugador corre x2 (y la escena va a x2 aparte).
         Soldier yoSoldado;
         float FactorDeCarreraDios
@@ -387,8 +387,22 @@ namespace SP.Actors
         {
             if (Vaulting || Retenido) return;
             if (worldDirection.sqrMagnitude > 1f) worldDirection.Normalize();
+            if (SP.Efectos.InfluenciaDeCampo.Total > 0) worldDirection = AplicarInfluencia(worldDirection, dt);
             transform.position += Resolve(worldDirection * MoveSpeed * dt);
             if (!SP.Operacion.RampaCaminable.AjustarAlMoverse(transform, this)) RevisarBorde(dt);   // #418: sobre una rampa la altura la fija la rampa
+        }
+
+        float relojDeChapoteo;
+
+        // D6: la IA bordea el fuego y el peligro (el jugador pisa donde quiere); los aliados del jugador que cruzan un charco de pie hacen ruido.
+        Vector3 AplicarInfluencia(Vector3 rumbo, float dt)
+        {
+            if (soldierCacheado == null) soldierCacheado = GetComponent<Soldier>();
+            if (soldierCacheado == null) return rumbo;
+            if (soldierCacheado.Team == SP.Combat.TeamId.Player && !IsCrouching)
+                SP.Efectos.InfluenciaDeCampo.Chapotear(transform.position, dt, ref relojDeChapoteo);
+            var cerebro = soldierCacheado.Brain;
+            return cerebro != null && !cerebro.IsPossessedByPlayer ? SP.Efectos.InfluenciaDeCampo.Rodear(transform.position, rumbo) : rumbo;
         }
 
         // Para los checks: corre solo la revision de borde/escalon.

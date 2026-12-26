@@ -755,7 +755,9 @@ namespace SP.Ai
 
         Soldier MejorObjetivoVisible()
         {
-            float vision = EffectiveVisionRange;
+            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.FactorDeVision;
+            // D6: a quien esta bajo una bengala o un reflector se lo ve un 40% mas lejos.
+            float extraPorLuz = SP.Efectos.InfluenciaDeCampo.Hay(SP.Efectos.TipoDeInfluencia.Luz) ? SP.Efectos.InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
             var equipo = self.Team;
             // BUG REAL ("perdes porque murio el rehen sin haber hecho nada raro"): el civil (Role ==
             // Civilian) es un no-combatiente Pasivo -- no ve enemigos ni devuelve fuego (ver
@@ -766,7 +768,7 @@ namespace SP.Ai
             // Resistir para matarlo sin que el jugador pudiera hacer nada -- y TickRescatar/
             // TickEscapar pierden la mision apenas Civil.Health.IsAlive da false. Un rehen indefenso
             // no deberia ser un objetivo militar prioritario: se lo excluye del sensado de enemigos.
-            SpatialGrid.QueryInRange(self.transform.position, vision * AlcanceExtendido, candidatos,
+            SpatialGrid.QueryInRange(self.transform.position, vision * AlcanceExtendido * extraPorLuz, candidatos,
                 s => s.Health != null && s.Health.IsAlive && s.Team != equipo && s.Role != RoleType.Civilian);
 
             Soldier mejor = null;
@@ -780,8 +782,12 @@ namespace SP.Ai
                 if (!s.gameObject.activeInHierarchy) continue;   // el soldado montado esta inactivo: al tanque lo ataca TickAtaqueAVehiculo, no se lo "ve" en el punto donde subio
                 float dist = Vector3.Distance(self.transform.position, s.transform.position);
                 // De noche un enemigo ve a distancia completa solo a quien esta iluminado (ver IluminacionTactica).
-                if (equipo == TeamId.Enemy && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
-                if (dist > vision)
+                bool alumbrado = extraPorLuz > 1f && SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Luz, s.transform.position);
+                if (extraPorLuz > 1f && !alumbrado && dist > vision * AlcanceExtendido) continue;
+                // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
+                if (equipo == TeamId.Enemy && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
+                    && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
+                if (dist > (alumbrado ? vision * extraPorLuz : vision))
                 {
                     // Vision extendida: cono + linea de tiro.
                     if (!EnElCono(s) || !TieneLineaDeTiro(s)) continue;
