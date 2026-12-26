@@ -140,17 +140,28 @@ namespace SP.Dominio
             Economia.Subsidiar(TeamId.Enemy, Desafio.CreditosExtra);
             relojDeContraofensiva = SegundosHastaLaPrimeraContraofensiva;
             Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
+            // Mapa grande: se tarda 40-60 s en llegar al frente. Los dos abren con el mismo extra (quien tiene vehiculo primero
+            // se lleva el mapa), la guarnicion del centro camina como cualquiera y hay mas tiempo para cortar un Dominio total.
+            bool grande = EsMapaGrande;
+            if (grande)
+            {
+                Economia.Subsidiar(TeamId.Player, Desafio.CreditosExtra);
+                Tablero.SegundosParaDominioTotal = Desafio.SegundosParaDominioTotal * FactorDeDominioTotalEnMapaGrande;
+            }
             Guarnecer(ReglasDeDominio.BanderaE, Desafio.DefensoresEnBase);
-            Guarnecer(ReglasDeDominio.BanderaC, Desafio.DefensoresEnCentro);
+            Guarnecer(ReglasDeDominio.BanderaC, Desafio.DefensoresEnCentro, !grande);
         }
 
-        void Guarnecer(int bandera, int cantidad)
+        public const float DistanciaDeMapaGrande = 250f, FactorDeDominioTotalEnMapaGrande = 1.6f;
+        public bool EsMapaGrande => Vector3.Distance(cuartelAliado.transform.position, cuartelEnemigo.transform.position) > DistanciaDeMapaGrande;
+
+        void Guarnecer(int bandera, int cantidad, bool enElPuesto = true)
         {
             var comandante = GetComponent<ComandanteIA>();
             for (int i = 0; i < cantidad; i++)
             {
                 var punto = PosicionDe(bandera) + Quaternion.Euler(0f, 40f + i * 360f / cantidad, 0f) * Vector3.forward * 3f;
-                var u = Tienda.Regalar(TeamId.Enemy, i == 0 ? TipoDeCompra.Asalto : TipoDeCompra.Fusilero, punto, punto);
+                var u = Tienda.Regalar(TeamId.Enemy, i == 0 ? TipoDeCompra.Asalto : TipoDeCompra.Fusilero, punto, enElPuesto ? punto : (Vector3?)null);
                 if (u != null && u.Soldado != null && comandante != null) comandante.Guarnecer(u.Soldado.Id, bandera);
             }
         }

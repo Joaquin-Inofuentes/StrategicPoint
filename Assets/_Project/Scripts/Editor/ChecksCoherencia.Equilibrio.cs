@@ -76,6 +76,7 @@ namespace SP.EditorTools
                 var lejos = new Vector3(0f, 0f, 90f);
                 var avanzada = d.BanderaDe(ReglasDeDominio.BanderaE);
                 d.Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Player);
+                d.Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Enemy);
                 var u = d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, lejos);
                 DomExigir(Vector3.Distance(u.Soldado.transform.position, avanzada.Posicion) < 10f, "no llega a la bandera adelantada");
                 u = d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, Vector3.zero);
@@ -83,6 +84,10 @@ namespace SP.EditorTools
                 DomSoldado(d, TeamId.Enemy, avanzada.Posicion + Vector3.right * 12f);
                 u = d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, lejos);
                 DomExigir(Vector3.Distance(u.Soldado.transform.position, avanzada.Posicion) > 20f, "aparece en una bandera amenazada");
+                d.Tablero.FijarDueno(ReglasDeDominio.BanderaA, null);
+                d.Tablero.FijarDueno(ReglasDeDominio.BanderaB, TeamId.Player);
+                u = d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, new Vector3(-90f, 0f, 90f));
+                DomExigir(Vector3.Distance(u.Soldado.transform.position, cuartel) < 15f, "el que va ganando tambien usa el puesto avanzado");
             }
             finally { d.Liberar(); }
         }
