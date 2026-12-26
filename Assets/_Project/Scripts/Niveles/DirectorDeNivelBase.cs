@@ -170,7 +170,11 @@ namespace SP.Niveles
         protected static void Avisar(string mensaje, float segundos) => AvisoUnico.Mostrar(mensaje, segundos, new Color(1f, 0.9f, 0.4f), AvisoUnico.PrioridadAlta);
 
         // Marcador del plano (M_Inicio, M_Obj_1, ...); null si no existe.
-        public Transform Marcador(string nombre) => raizMarcadores != null ? raizMarcadores.Find(nombre) : null;
+        public Transform Marcador(string nombre)
+        {
+            if (raizMarcadores != null) foreach (Transform hijo in raizMarcadores) if (hijo.name == nombre) return hijo;
+            return null;
+        }
 
         // Alta de un enemigo en juego (mismos numeros que MisionDirector.CrearEnemigo). Con destino, avanza hacia alli.
         public Soldier CrearEnemigo(string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3? destino = null)
