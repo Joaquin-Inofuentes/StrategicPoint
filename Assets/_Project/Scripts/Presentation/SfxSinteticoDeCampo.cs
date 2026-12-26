@@ -245,7 +245,8 @@ namespace SP.Presentation
             if (i >= 0 && i < b.Length) b[i] += v;
         }
 
-        static bool EsLazoA(float[] b) => b.Length == 2 * SR;   // los tres lazos duran 2 s; ningun golpe dura eso
+        // Los lazos de A y B duran 2 s y las camas de C, 6 s; ningun golpe dura eso.
+        static bool EsLazoA(float[] b) => b.Length == 2 * SR || b.Length == (int)(SegundosDeCama * SR);
 
         // Ruido de banda [desde, hasta] Hz con ataque lineal y caida exponencial.
         static void RafagaA(float[] b, float ini, float dur, float desde, float hasta, float ganancia, float ataque, float caida, int semilla)
@@ -626,8 +627,132 @@ namespace SP.Presentation
         }
         // ======================== FIN SECCION B ========================
 
-        // Lote C: ambientes de bioma, vapor, voladura y alarma.
-        static AudioClip LoteC(SfxKind kind) => Provisorio(kind, 120f);
+        // ================================================================
+        // SECCION C (P4.11): camas de ambiente por bioma (lazos de 6 s), vapor, voladura del puente y alarma industrial.
+        // ================================================================
+        public const float SegundosDeCama = 6f;
+
+        static AudioClip LoteC(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.AmbienteBosqueLluvia: return BosqueConLluvia();
+                case SfxKind.AmbienteIndustria: return Industria();
+                case SfxKind.AmbienteValleViento: return ValleConViento();
+                case SfxKind.VaporFuga: return VaporQueEscapa();
+                case SfxKind.VoladuraPuente: return VoladuraDelPuente();
+                case SfxKind.AlarmaIndustrial: return Alarma();
+                default: return Provisorio(kind, 120f);
+            }
+        }
+
+        // Lluvia pareja, gotones en las hojas y un trueno muy lejano.
+        static AudioClip BosqueConLluvia()
+        {
+            var b = BufferA(SegundosDeCama);
+            var rng = new System.Random(5101);
+            SumarRuidoEnLazoA(b, 900f, 6500f, 0.35f, 5102);
+            SumarRuidoEnLazoA(b, 120f, 700f, 0.2f, 5103);
+            for (int i = 0; i < 220; i++)
+            {
+                float t = Azar(rng, 0f, SegundosDeCama), f = Azar(rng, 900f, 3200f);
+                BarridoA(b, t, 0.018f, f, f * 0.6f, 160f, Azar(rng, 0.03f, 0.16f));
+            }
+            RafagaA(b, 2.6f, 2.4f, 25f, 130f, 0.3f, 0.5f, 1.4f, 5104);
+            return CerrarLazoA(b, "AmbienteBosqueLluvia");
+        }
+
+        // Zumbido de transformadores, maquinaria que golpea acompasada y soplidos de valvula.
+        static AudioClip Industria()
+        {
+            var b = BufferA(SegundosDeCama);
+            var rng = new System.Random(5201);
+            SumarRuidoEnLazoA(b, 40f, 320f, 0.3f, 5202);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR;   // frecuencias con ciclos enteros en 6 s
+                float am = 0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * 0.5f * t);
+                b[i] += am * (0.14f * Mathf.Sin(2f * Mathf.PI * 50f * t) + 0.09f * Mathf.Sin(2f * Mathf.PI * 100f * t) + 0.04f * Mathf.Sin(2f * Mathf.PI * 150f * t));
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float t = i * 0.75f;
+                BarridoA(b, t, 0.2f, 110f, 55f, 16f, i % 2 == 0 ? 0.3f : 0.18f);
+                ParcialA(b, t + 0.01f, 0.5f, Azar(rng, 380f, 420f), 9f, 0.05f);
+            }
+            RafagaA(b, 1.9f, 0.9f, 1800f, 6000f, 0.14f, 0.15f, 3f, 5203);
+            RafagaA(b, 4.4f, 0.6f, 2200f, 7000f, 0.1f, 0.1f, 4f, 5204);
+            ParcialA(b, 3.2f, 1.2f, 1240f, 3.5f, 0.03f);
+            return CerrarLazoA(b, "AmbienteIndustria");
+        }
+
+        // Viento en rafagas lentas, silbido entre rocas y artilleria lejana.
+        static AudioClip ValleConViento()
+        {
+            var b = BufferA(SegundosDeCama);
+            var viento = BufferA(SegundosDeCama);
+            SumarRuidoEnLazoA(viento, 120f, 900f, 0.6f, 5301);
+            var silbido = BufferA(SegundosDeCama);
+            SumarRuidoEnLazoA(silbido, 700f, 1100f, 0.18f, 5302);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR;
+                float rafaga = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * t / SegundosDeCama);
+                float alta = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 2f * t / SegundosDeCama + 1.7f);
+                b[i] += viento[i] * rafaga + silbido[i] * alta * alta;
+            }
+            float[] cuando = { 1.1f, 1.45f, 4.2f };
+            for (int i = 0; i < cuando.Length; i++)
+            {
+                RafagaA(b, cuando[i], 0.9f, 25f, 120f, 0.35f, 0.02f, 4f, 5310 + i);
+                BarridoA(b, cuando[i], 0.5f, 55f, 32f, 7f, 0.2f);
+            }
+            return CerrarLazoA(b, "AmbienteValleViento");
+        }
+
+        static AudioClip VaporQueEscapa()
+        {
+            var b = BufferA(1.5f);
+            RafagaA(b, 0f, 1.5f, 2200f, 8500f, 0.8f, 0.04f, 1.6f, 5401);
+            RafagaA(b, 0f, 0.6f, 500f, 2500f, 0.45f, 0.01f, 5f, 5402);
+            ParcialA(b, 0.02f, 1.2f, 2900f, 2.5f, 0.05f);
+            return CerrarGolpeA(b, "VaporFuga", 0.6f);
+        }
+
+        // Tres cargas seguidas, hormigon que se parte, hierro que cede y escombros al agua.
+        static AudioClip VoladuraDelPuente()
+        {
+            var b = BufferA(4.5f);
+            var rng = new System.Random(5501);
+            float[] cargas = { 0f, 0.28f, 0.66f };
+            for (int i = 0; i < cargas.Length; i++)
+            {
+                RafagaA(b, cargas[i], 0.06f, 500f, 7000f, 0.9f, 0.0005f, 70f, 5510 + i);
+                RafagaA(b, cargas[i], 1.4f, 30f, 500f, 1f, 0.006f, 3.5f, 5520 + i);
+                BarridoA(b, cargas[i], 0.8f, 90f, 28f, 5f, 0.9f);
+            }
+            QuejidoA(b, 1.0f, 1.4f, 190f, 70f, 17f, 0.4f);
+            QuejidoA(b, 1.7f, 1.1f, 320f, 110f, 29f, 0.25f);
+            for (int i = 0; i < 40; i++)
+                RafagaA(b, Azar(rng, 0.9f, 3.4f), 0.07f, 200f, 2600f, Azar(rng, 0.15f, 0.5f), 0.001f, 45f, 5530 + i);
+            RafagaA(b, 2.3f, 2f, 300f, 3500f, 0.45f, 0.2f, 2.2f, 5590);
+            return CerrarGolpeA(b, "VoladuraPuente", PicoA);
+        }
+
+        // Bocina de planta: dos tonos asperos que alternan.
+        static AudioClip Alarma()
+        {
+            var b = BufferA(2.4f);
+            for (int i = 0; i < 4; i++)
+            {
+                float t = i * 0.6f, f = i % 2 == 0 ? 620f : 466f;
+                TonoB(b, t, 0.52f, f, 0.45f);
+                TonoB(b, t, 0.52f, f * 2.01f, 0.2f);
+                TonoB(b, t, 0.52f, f * 3.02f, 0.11f);
+            }
+            return CerrarGolpeA(b, "AlarmaIndustrial", 0.7f);
+        }
+        // ======================== FIN SECCION C ========================
 
         // Lote D: avisos de Dominio.
         static AudioClip LoteD(SfxKind kind) => Provisorio(kind, 520f);
