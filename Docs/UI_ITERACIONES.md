@@ -16,3 +16,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 10 | La carga no decia que nivel entra; barra fina y leyenda chica | Titulo del nivel, barra de 24 con esquinas, porcentaje 24, objetivo a 18 |
 | 11 | Titulo y detalle del objetivo a ~10 px reales, esquina cortada sin placa clara | Placa redondeada mas opaca, escala 0,9 (antes 0,72), titulo 17 y detalle 19, barra de 8 |
 | 12 | En la Operacion el objetivo iba a 10-11 px en una placa de 2 renglones apretados | Placa redondeada mas alta, titulo 17, detalle 18 (minimo 13), escala 0,9 |
+| 13 | La vida de cada aliado (dato de combate) era un 12 px; 'CAIDO' en gris casi invisible | Vida a 18 px, CAIDO con contraste |
