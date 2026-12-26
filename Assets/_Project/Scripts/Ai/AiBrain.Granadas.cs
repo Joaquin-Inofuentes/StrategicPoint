@@ -176,6 +176,7 @@ namespace SP.Ai
         // Voces de radio de los aliados: texto en el aviso (no hay locuciones grabadas); una a la vez, con enfriamiento.
         static void AvisoDeRadio(string texto)
         {
+            if (!SP.Presentation.Subtitulos.Activos) return;   // el usuario pidio quitar este texto; vuelve activando Subtitulos
             if (Time.time < proximoAvisoRadio) return;
             proximoAvisoRadio = Time.time + 3.5f;
             AlertQueue.Push(texto, AlertPriority.Media, 2f);
