@@ -34,7 +34,7 @@ namespace SP.EditorTools
         {
             get
             {
-                var l = new List<string> { "sp_volume", "sp_volume_sfx", "sp_volume_ui", "sp_volume_ambient", "sp_volume_voice", "sp_volume_music", "sp_subtitulos", "sp_subtitulos_tamano", "sp_idioma" };
+                var l = new List<string> { "sp_volume", "sp_volume_sfx", "sp_volume_ui", "sp_volume_ambient", "sp_volume_voice", "sp_volume_music", "sp_subtitulos_v2", "sp_subtitulos_tamano", "sp_idioma" };
                 foreach (var a in KeyBindings.AllActions) l.Add("sp_bind_" + a);
                 return l.ToArray();
             }
@@ -178,9 +178,9 @@ namespace SP.EditorTools
                 Subtitulos.SiguienteTamano();
                 Check("PM2.2 el selector cicla GRANDE -> CHICO", Subtitulos.Tamano == Subtitulos.Tam.Chico && Subtitulos.TextoDeTamano() == "CHICO");
                 Subtitulos.Poner(false);
-                Check("PM2.2 subtitulos apagados se guardan", !Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos", -1) == 0);
+                Check("PM2.2 subtitulos apagados se guardan", !Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos_v2", -1) == 0);
                 Subtitulos.Poner(true);
-                Check("PM2.2 subtitulos encendidos se guardan", Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos", -1) == 1);
+                Check("PM2.2 subtitulos encendidos se guardan", Subtitulos.Activos && PlayerPrefs.GetInt("sp_subtitulos_v2", -1) == 1);
             }
             finally
             {

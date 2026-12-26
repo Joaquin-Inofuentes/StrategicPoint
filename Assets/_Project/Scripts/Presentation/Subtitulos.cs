@@ -9,12 +9,12 @@ namespace SP.Presentation
     // DISTANCIA de donde vinieron, para quien no oye o juega sin sonido. Se apaga en Configuraciones.
     public static class Subtitulos
     {
-        const string Pref = "sp_subtitulos";
+        const string Pref = "sp_subtitulos_v2";   // clave nueva: la anterior venia activada de fabrica
         public const float DistanciaMaxima = 70f;
         public const float SegundosEntreAvisos = 1.2f;
 
         // PM2: el tamano (CHICO / MEDIO / GRANDE) se guarda en PlayerPrefs y lo usa SubtitulosView, que dibuja los subtitulos reales.
-        // Por defecto estan ACTIVOS (el selector de tamano no tendria efecto visible con la opcion apagada).
+        // Por defecto estan APAGADOS: el usuario pidio quitar el texto de DISPARO/GRANADA de todos los niveles. Se activan en Configuraciones.
         public enum Tam { Chico, Medio, Grande }
         const string PrefTam = "sp_subtitulos_tamano";
         public static readonly float[] Escalas = { 0.75f, 1f, 1.5f };
@@ -23,7 +23,7 @@ namespace SP.Presentation
         static Tam tam = Tam.Medio;
         public static bool Activos
         {
-            get { if (!cargado) { activos = PlayerPrefs.GetInt(Pref, 1) == 1; cargado = true; } return activos; }
+            get { if (!cargado) { activos = PlayerPrefs.GetInt(Pref, 0) == 1; cargado = true; } return activos; }
         }
         public static void Poner(bool v) { activos = v; cargado = true; PlayerPrefs.SetInt(Pref, v ? 1 : 0); PlayerPrefs.Save(); }
 
