@@ -50,7 +50,7 @@ namespace SP.EditorTools
                 c.transform.position = t.position;
                 c.bando = k == 0 ? TeamId.Player : TeamId.Enemy;
                 c.entregas = new Transform[4];
-                float[] xs = { -8f, -3f, 3f, 8f };
+                float[] xs = { -16f, -11f, 11f, 16f };   // detras de los muros de salida: ninguna bandera las ve
                 for (int i = 0; i < 4; i++) c.entregas[i] = KitDePlano.Marcador($"M_Entrega_{bando[k]}_{i + 1}", xs[i] * g, -(zc - 5f) * g);
                 c.entregasVehiculo = new Transform[3];
                 float[] xv = { -18f, 18f, -28f };
@@ -101,8 +101,17 @@ namespace SP.EditorTools
             // Cuartel: muro bajo con dos salidas anchas y el camino libre.
             Cubo("Muro_Cuartel_O", "Muro", -34f, -58f, 14f, 2.4f, 1.2f);
             Cubo("Muro_Cuartel_E", "Muro", 34f, -58f, 14f, 2.4f, 1.2f);
-            Cubo("Sacos_Cuartel_O", "Cobertura", -11f, -57f, 5f, 1.2f, 1f, 500);
-            Cubo("Sacos_Cuartel_E", "Cobertura", 11f, -57f, 5f, 1.2f, 1f, 500);
+            // Pantalla de salida: tapa las entregas desde la bandera propia y el centro (contra el hostigamiento de la base).
+            Cubo("Muro_Salida_O", "Muro", -13f, -55f, 16f, 2.6f, 1f);
+            Cubo("Muro_Salida_E", "Muro", 13f, -55f, 16f, 2.6f, 1f);
+
+            // Cobertura DENTRO del radio de captura (A/E, B/D y C): tomar un puesto no es quedar al descubierto.
+            Cob(-4.5f, -36f, false); Cob(4.5f, -41f, false);
+            Cob(-45f, -4.5f, true); Cob(-51f, 4.5f, true);
+            Cob(-4.5f, -4f, false); Cob(4.5f, -4f, false);
+            // Chatarra al borde de los caminos: corta los tiros de punta a punta.
+            Cubo("Chatarra_NS", "Contenedor", -4.5f, -19f, 1.6f, 2.2f, 4f);
+            Cubo("Chatarra_EO", "Contenedor", -25f, 3.8f, 4f, 2.2f, 1.6f);
 
             // Bandera propia (A o E) y la central.
             Cob(-9f, -34f, true); Cob(9f, -42f, true); Cob(-10f, -43f, false); Cob(10f, -33f, false);

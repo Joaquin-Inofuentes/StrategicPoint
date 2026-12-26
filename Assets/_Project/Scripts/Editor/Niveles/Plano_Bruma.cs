@@ -479,6 +479,30 @@ namespace SP.EditorTools
             }
         }
 
+        // Dos pares de sacos enfrentados DENTRO del radio de captura, fuera del eje de los caminos. Las banderas espejo
+        // (A-E, B-D, y C consigo misma) buscan los mismos angulos girados 180 grados.
+        static void Parapetos(int id, Material mat)
+        {
+            float giro = id == ReglasDeDominio.BanderaD || id == ReglasDeDominio.BanderaE ? 180f : 0f;
+            int pares = 0;
+            for (int paso = 0; paso < 18 && pares < 2; paso++)
+            {
+                float a = (giro + 15f + paso * 10f) * Mathf.Deg2Rad;
+                var d = V(Mathf.Cos(a), Mathf.Sin(a)) * 5f;
+                bool libre = true;
+                foreach (var p in new[] { Banderas[id] + d, Banderas[id] - d })
+                    libre &= DistanciaACamino(p) >= 3f && DistanciaAlAgua(p) >= 2f && !ocupado.Any(o => Vector2.Distance(o.p, p) < o.r + 1.2f);
+                if (!libre) continue;
+                foreach (var p in new[] { Banderas[id] + d, Banderas[id] - d })
+                {
+                    var c = KitDePlano.Cubo("Cobertura", "Cobertura", p.x, p.y, 1.95f, 1.15f, 0.8f, Suelo(p.x, p.y) - 0.12f, true, 300, 90f - Mathf.Atan2(p.y - Banderas[id].y, p.x - Banderas[id].x) * Mathf.Rad2Deg);
+                    c.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                    ocupado.Add((p, 1f));
+                }
+                pares++;
+            }
+        }
+
         static void Hito(int id, Vector2 p)
         {
             var sitio = p + (id == ReglasDeDominio.BanderaC ? V(-7f, -7f) : V(8.5f, 8.5f) * (id < 2 ? -1f : 1f));
@@ -590,6 +614,7 @@ namespace SP.EditorTools
                 Hito(i, Banderas[i]);
                 Sacos(Banderas[i], 8f, 10f, 80f, sacos);
                 Sacos(Banderas[i], 8f, 190f, 260f, sacos);
+                Parapetos(i, sacos);
             }
 
             var cuarteles = new Cuartel[2];
