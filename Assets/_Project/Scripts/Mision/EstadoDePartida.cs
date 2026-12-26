@@ -47,6 +47,7 @@ namespace SP.Mision
 
         public static void Tick(float dt)
         {
+            if (SP.Dominio.DominioDirector.Activo != null) return;   // Dominio: hay refuerzos y relevo gratis, caer no termina la partida
             if (MisionDirector.Activo && (MisionDirector.Instancia.Fase == FaseDeMision.Victoria || MisionDirector.Instancia.Fase == FaseDeMision.Derrota)) return;
             int vivos = 0, caidos = 0;
             var todos = ActorRegistry.All;
