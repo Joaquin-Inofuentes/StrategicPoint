@@ -277,6 +277,20 @@ namespace SP.Enemigos
         protected virtual void AnimarMuerte(float dt) => AnimacionProcedural.Desplome(Modelo, TiempoMuerto, 0.45f, 88f, Vector3.forward, 0.25f);
         protected virtual void AlLiberar() { }   // soltar lineas, luces, proyectiles o minas propias
 
+        // Dominio: punto al que lo mandaron. Camina hacia alli mientras no tenga rivales cerca; el dron vuela y el mortero es fijo.
+        public const float VelocidadDeMarcha = 2.8f, RadioDeCombateEnMarcha = 35f;
+        public Vector3? DestinoDeMarcha { get; set; }
+        bool marchando;
+
+        bool DebeMarchar()
+        {
+            if (!DestinoDeMarcha.HasValue || this is EnemigoDron || this is EnemigoMortero) return false;
+            var d = DestinoDeMarcha.Value - transform.position; d.y = 0f;
+            // Histeresis: sale a marchar lejos del puesto y para al llegar.
+            marchando = d.magnitude > (marchando ? 3f : 9f) && KitDeEnemigo.BuscarBlanco(transform.position, RadioDeCombateEnMarcha) == null;
+            return marchando;
+        }
+
         readonly List<Renderer> rebeldes = new List<Renderer>();
         int vidaVista, maximoVisto; bool liberado;
         NavMeshPathCache camino;
@@ -322,7 +336,8 @@ namespace SP.Enemigos
             // un cambio de maximo es la dificultad reescalando la vida, no un impacto
             if (vida < vidaVista && Soldado.Health.MaxHealth == maximoVisto) AlRecibirImpacto(vidaVista - vida);
             vidaVista = vida; maximoVisto = Soldado.Health.MaxHealth;
-            Pensar(dt);
+            if (DebeMarchar()) { CancelarAviso(); Avanzar(DestinoDeMarcha.Value, VelocidadDeMarcha, dt, 240f); }
+            else Pensar(dt);
             Animar(dt);
         }
 

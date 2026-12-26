@@ -1,9 +1,485 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
+using SP.Actors;
+using SP.Combat;
+using SP.Core;
+using SP.Efectos;
+using SP.Enemigos;
+using SP.Player;
+using SP.Presentation;
+using SP.Vehicles;
 
 namespace SP.Dominio
 {
-    // DOMINIO (7.H). Compra y entrega de unidades. Vacio: lo completa P5.3.
+    // Algo comprado que ya esta en el campo.
+    public sealed class UnidadDeDominio
+    {
+        public TipoDeCompra Tipo;
+        public TeamId Bando;
+        public Soldier Soldado;              // infanteria y especiales
+        public Vehicle Vehiculo;             // vehiculos
+        public TorretaFija Torreta;
+        public readonly List<Soldier> Tripulacion = new List<Soldier>(2);
+
+        public ItemDeCompra Item => CatalogoDeUnidades.Item(Tipo);
+        public bool Viva => Torreta != null
+            || (Vehiculo != null && !Vehiculo.IsDestroyed)
+            || (Soldado != null && Soldado.Health != null && Soldado.Health.IsAlive);
+    }
+
+    // Compra pagada que todavia no llego.
+    public sealed class PedidoEnCamino
+    {
+        public TipoDeCompra Tipo;
+        public TeamId Bando;
+        public Vector3? Destino;
+        public float Resta;
+        public bool Gratis;
+    }
+
+    // DOMINIO (7.H): cobra, demora y entrega soldados, torretas, vehiculos tripulados, apoyos y especiales.
     public class TiendaDeUnidades : MonoBehaviour
     {
+        public const float SegundosDeParacaidas = 4f;
+        public const float SegundosDeAvisoDeMortero = 1.8f, RadioDeMortero = 4.5f;
+        public const int DanoDeMortero = 55;
+        public const float RadioDeHumo = 6f, SegundosDeHumo = 25f;
+        public const int VidaDeSoldado = 150, VidaDeBlindado = 260, VidaDeLigero = 160;
+        public const float VelocidadDeLigero = 1.5f;   // sobre la del blindado
+
+        readonly List<PedidoEnCamino> enCamino = new List<PedidoEnCamino>();
+        readonly List<UnidadDeDominio> unidades = new List<UnidadDeDominio>();
+        readonly List<(Soldier soldado, TipoDeCompra tipo)> porArmar = new List<(Soldier, TipoDeCompra)>();
+        readonly List<(Vector3 punto, float resta)> morteros = new List<(Vector3, float)>();
+        DominioDirector director;
+        int numero;
+        float proximaRevisionDeTorretas;
+
+        public IReadOnlyList<PedidoEnCamino> EnCamino => enCamino;
+        public IReadOnlyList<UnidadDeDominio> Unidades => unidades;
+
+        public event Action<UnidadDeDominio> Entregada;
+        public event Action<TeamId, TipoDeCompra, ResultadoDeCompra> Intento;   // toda compra pedida, aceptada o no
+
+        public void Enlazar(DominioDirector d)
+        {
+            director = d;
+            enCamino.Clear(); unidades.Clear(); porArmar.Clear(); morteros.Clear();
+        }
+
+        // ---------------------------------------------------------------- conteo y validacion
+        public ConteoDeTropa Conteo(TeamId bando, TipoDeCompra tipo)
+        {
+            var c = new ConteoDeTropa();
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s != null && s.Team == bando && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive) c.Soldados++;
+            }
+            foreach (var u in unidades)
+            {
+                if (u.Bando != bando || !u.Viva) continue;
+                if (u.Vehiculo != null) c.Vehiculos++;
+                if (u.Tipo == tipo) c.DelTipo++;
+            }
+            foreach (var p in enCamino)
+            {
+                if (p.Bando != bando) continue;
+                var it = CatalogoDeUnidades.Item(p.Tipo);
+                c.Soldados += it.CupoDeSoldados;
+                c.Vehiculos += it.CupoDeVehiculos;
+                if (p.Tipo == tipo) c.DelTipo++;
+            }
+            return c;
+        }
+
+        public ResultadoDeCompra Validar(TeamId bando, TipoDeCompra tipo)
+            => CatalogoDeUnidades.Validar(tipo, bando, director.Economia.Creditos(bando), Conteo(bando, tipo), director.Tablero.BanderasDe(bando));
+
+        // destino: a donde ir al llegar; en torretas la bandera propia preferida y en apoyos el punto de impacto.
+        public ResultadoDeCompra Comprar(TeamId bando, TipoDeCompra tipo, Vector3? destino = null)
+        {
+            var r = director.Tablero.Fase == FaseDePartida.Terminada
+                ? ResultadoDeCompra.NoDisponibleParaElBando
+                : director.Economia.Comprar(bando, tipo, Conteo(bando, tipo));
+            Intento?.Invoke(bando, tipo, r);
+            if (bando == TeamId.Player) Sonar(r == ResultadoDeCompra.Ok ? SfxKind.CompraHecha : SfxKind.CompraRechazada, director.CuartelDe(bando).transform.position);
+            if (r != ResultadoDeCompra.Ok) return r;
+
+            var item = CatalogoDeUnidades.Item(tipo);
+            var pedido = new PedidoEnCamino { Tipo = tipo, Bando = bando, Destino = destino, Resta = item.SegundosDeEntrega };
+            if (tipo == TipoDeCompra.Blindado)
+            {
+                pedido.Resta = SegundosDeParacaidas;
+                if (Application.isPlaying) CB35_Refuerzos.Entregar(director.CuartelDe(bando).transform.position, TipoDeRefuerzo.Blindado);
+            }
+            if (pedido.Resta <= 0f) Entregar(pedido);
+            else enCamino.Add(pedido);
+            return r;
+        }
+
+        // Fusilero sin costo (rescate del jugador y tropa inicial). Con demora 0 devuelve la unidad en el acto.
+        public UnidadDeDominio Regalar(TeamId bando, TipoDeCompra tipo, Vector3? destino = null)
+        {
+            int antes = unidades.Count;
+            Entregar(new PedidoEnCamino { Tipo = tipo, Bando = bando, Destino = destino, Gratis = true });
+            return unidades.Count > antes ? unidades[unidades.Count - 1] : null;
+        }
+
+        public void Tick(float dt)
+        {
+            for (int i = enCamino.Count - 1; i >= 0; i--)
+            {
+                var p = enCamino[i];
+                p.Resta -= dt;
+                if (p.Resta > 0f) continue;
+                enCamino.RemoveAt(i);
+                Entregar(p);
+            }
+            for (int i = porArmar.Count - 1; i >= 0; i--)
+                if (Armar(porArmar[i].soldado, porArmar[i].tipo)) porArmar.RemoveAt(i);
+            for (int i = morteros.Count - 1; i >= 0; i--)
+            {
+                var (punto, resta) = morteros[i];
+                if (resta - dt > 0f) { morteros[i] = (punto, resta - dt); continue; }
+                morteros.RemoveAt(i);
+                if (Application.isPlaying) { CB24_Mortero.Impactar(punto); ImpactFx.SpawnExplosion(punto, RadioDeMortero, true); }
+                KitDeEnemigo.DanarEnRadio(punto, RadioDeMortero, DanoDeMortero, -1);
+            }
+            // Los vehiculos sin conductor vivo se quedan donde estan.
+            foreach (var u in unidades)
+            {
+                if (u.Vehiculo == null || u.Vehiculo.IsDestroyed || (u.Vehiculo.Driver != null && u.Vehiculo.Driver.Health.IsAlive)) continue;
+                var cerebro = u.Vehiculo.GetComponent<VehicleBrain>();
+                if (cerebro != null && cerebro.HasOrder && !cerebro.IsPlayerDriving) cerebro.Stop();
+            }
+            proximaRevisionDeTorretas -= dt;
+            if (proximaRevisionDeTorretas <= 0f) { proximaRevisionDeTorretas = 1f; OcuparTorretasEnemigas(); }
+        }
+
+        // ---------------------------------------------------------------- entrega
+        void Entregar(PedidoEnCamino p)
+        {
+            var item = CatalogoDeUnidades.Item(p.Tipo);
+            UnidadDeDominio u = null;
+            switch (item.Categoria)
+            {
+                case CategoriaDeCompra.Soldado: u = EntregarSoldado(p); break;
+                case CategoriaDeCompra.Especial: u = EntregarEspecial(p); break;
+                case CategoriaDeCompra.Vehiculo: u = EntregarVehiculo(p); break;
+                case CategoriaDeCompra.Torreta: u = EntregarTorreta(p); break;
+                case CategoriaDeCompra.Apoyo: LanzarApoyo(p); return;
+            }
+            if (u == null)
+            {
+                if (!p.Gratis) director.Economia.Reembolsar(p.Bando, p.Tipo);
+                return;
+            }
+            unidades.Add(u);
+            Despachar(u, p.Destino);
+            if (Application.isPlaying)
+            {
+                if (u.Soldado != null) { UnitLabelView.RegistrarTodas(); RevivePromptView.RegistrarTodas(); }
+                Sonar(SfxKind.RefuerzoLlegando, director.CuartelDe(p.Bando).transform.position);
+            }
+            Entregada?.Invoke(u);
+        }
+
+        // Con destino va hacia alli; sin destino los reclutas propios siguen al jugador y los del rival esperan en su cuartel.
+        void Despachar(UnidadDeDominio u, Vector3? destino)
+        {
+            if (u.Torreta != null) return;
+            if (destino.HasValue)
+            {
+                if (u.Vehiculo != null) director.Enviar(u.Vehiculo, destino.Value);
+                else director.Enviar(u.Soldado, destino.Value);
+                return;
+            }
+            if (u.Bando != TeamId.Player || u.Soldado == null || !Application.isPlaying) return;
+            var drv = PlayerInputDriver.Activo;
+            var lider = drv != null && drv.Brain != null ? drv.Brain.Current : null;
+            if (lider != null && lider != u.Soldado && lider.Health.IsAlive) OrderService.IssueFollowOrder(u.Soldado, lider, default, 0f, true);
+        }
+
+        UnidadDeDominio EntregarSoldado(PedidoEnCamino p)
+        {
+            var s = CrearSoldado(p.Bando, p.Tipo, director.CuartelDe(p.Bando).SiguienteEntrega());
+            return s == null ? null : new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Soldado = s };
+        }
+
+        UnidadDeDominio EntregarEspecial(PedidoEnCamino p)
+        {
+            // El dron vuela solo y el mortero es fijo: aparecen ya en su destino; el resto camina desde el cuartel.
+            var cuartel = director.CuartelDe(p.Bando);
+            var pos = (p.Tipo == TipoDeCompra.Dron || p.Tipo == TipoDeCompra.Mortero) && p.Destino.HasValue
+                ? p.Destino.Value + new Vector3(4f, 0f, 4f) : cuartel.SiguienteEntrega();
+            var s = CrearSoldado(p.Bando, p.Tipo, pos);
+            if (s == null) return null;
+            EnemigoDeCampo e;
+            switch (p.Tipo)
+            {
+                case TipoDeCompra.Dron: e = EnemigoDron.Aplicar(s); break;
+                case TipoDeCompra.Zapador: e = EnemigoZapador.Aplicar(s); break;
+                case TipoDeCompra.Mortero: e = EnemigoMortero.Aplicar(s); break;
+                case TipoDeCompra.Fogonero: e = EnemigoFogonero.Aplicar(s); break;
+                case TipoDeCompra.Oficial: e = EnemigoOficial.Aplicar(s); break;
+                default: e = EnemigoMula.Aplicar(s); break;
+            }
+            if (e == null) { Quitar(s.gameObject); ActorRegistry.Unregister(s); return null; }
+            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Soldado = s };
+        }
+
+        public Soldier CrearSoldado(TeamId bando, TipoDeCompra tipo, Vector3 pos)
+        {
+            var prefab = bando == TeamId.Player ? director.prefabAliado : director.prefabEnemigo;
+            if (prefab == null) return null;
+            if (NavMesh.SamplePosition(pos, out var hit, 4f, NavMesh.AllAreas)) pos = hit.position;
+            var go = Instantiate(prefab, pos + Vector3.up * 0.8f, director.CuartelDe(bando).Frente, director.RaizDeUnidades);
+            var s = go.GetComponent<Soldier>();
+            if (s == null) { Quitar(go); return null; }
+            string nombre = NombreDe(bando, tipo);
+            go.name = nombre;
+            s.Configure(nombre, bando, RolDe(tipo), VidaDeSoldado);
+            s.Bootstrap();
+            s.Weapon?.Bootstrap();
+            s.Brain?.Bootstrap();
+            ApoyoEnElPiso.Apoyar(go.transform);
+            if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
+            if (s.Brain != null)
+            {
+                if (bando == TeamId.Enemy) s.Brain.ConfigurarAlcances(22f, 13f);
+                if (Application.isPlaying) s.Brain.ReactivarNavegacion();
+            }
+            if (Application.isPlaying)
+            {
+                if (bando == TeamId.Player) go.AddComponent<SquadStateIndicatorView>();
+                else go.AddComponent<EnemyAlertIndicatorView>();
+                go.AddComponent<UnitLocatorCylinder>();
+                porArmar.Add((s, tipo));
+            }
+            else Armar(s, tipo);
+            return s;
+        }
+
+        static RoleType RolDe(TipoDeCompra tipo)
+        {
+            switch (tipo)
+            {
+                case TipoDeCompra.Medico: return RoleType.Medic;
+                case TipoDeCompra.Francotirador: return RoleType.Sniper;
+                case TipoDeCompra.Fusilero:
+                case TipoDeCompra.Asalto: return RoleType.Assault;
+                default: return RoleType.Enemy;
+            }
+        }
+
+        public static WeaponKind[] ArsenalDe(TeamId bando, TipoDeCompra tipo)
+        {
+            switch (tipo)
+            {
+                case TipoDeCompra.Asalto:
+                    return bando == TeamId.Player ? new[] { WeaponKind.Rifle, WeaponKind.Pistol, WeaponKind.Rocket } : new[] { WeaponKind.Heavy, WeaponKind.Pistol };
+                case TipoDeCompra.Francotirador: return new[] { WeaponKind.Sniper, WeaponKind.Pistol };
+                case TipoDeCompra.Fusilero:
+                case TipoDeCompra.Medico: return new[] { WeaponKind.Rifle, WeaponKind.Pistol };
+                default: return null;   // especiales: sin armas de infanteria
+            }
+        }
+
+        // SoldierLook reparte el arsenal de la clase en su Start: el del recluta se pone despues.
+        static bool Armar(Soldier s, TipoDeCompra tipo)
+        {
+            if (s == null) return true;
+            var look = s.GetComponent<SoldierLook>();
+            if (Application.isPlaying && look != null && !look.Aplicado) return false;
+            var arsenal = ArsenalDe(s.Team, tipo);
+            var w = s.Weapon;
+            if (arsenal == null || w == null) return true;
+            w.Loadout.Clear();
+            w.Loadout.AddRange(arsenal);
+            w.EquipFromLoadout(0);
+            return true;
+        }
+
+        // El nombre decide la clase visible de los rivales (SoldierClasses reparte por hash): se busca uno que caiga en la pedida.
+        string NombreDe(TeamId bando, TipoDeCompra tipo)
+        {
+            string base_ = "Recluta_" + tipo;
+            if (bando == TeamId.Player) return base_ + "_" + (++numero);
+            if (CatalogoDeUnidades.Item(tipo).SoloEnemigo) return "Rival_" + tipo + "_" + (++numero);
+            int resto = tipo == TipoDeCompra.Asalto ? 1 : tipo == TipoDeCompra.Francotirador ? 4 : 0;
+            while (true)
+            {
+                string nombre = "Rival_" + tipo + "_" + (++numero);
+                int h = 0;
+                foreach (char c in nombre) h = h * 31 + c;
+                if ((h == int.MinValue ? 0 : Mathf.Abs(h)) % 6 == resto) return nombre;
+            }
+        }
+
+        UnidadDeDominio EntregarVehiculo(PedidoEnCamino p)
+        {
+            if (director.prefabVehiculo == null) return null;
+            bool ligero = p.Tipo == TipoDeCompra.VehiculoLigero;
+            var cuartel = director.CuartelDe(p.Bando);
+            var pos = LugarLibre(cuartel);
+            var go = Instantiate(director.prefabVehiculo, pos + Vector3.up * 0.6f, cuartel.Frente, director.RaizDeUnidades);
+            go.name = (ligero ? "Ligero_" : "Tanque_") + (p.Bando == TeamId.Player ? "P_" : "E_") + (++numero);
+            var v = go.GetComponent<Vehicle>();
+            if (v == null) { Quitar(go); return null; }
+            var motor = go.GetComponent<VehicleMotor>();
+            if (ligero)
+            {
+                // Sin canon: se quita el montaje entero antes de que el vehiculo resuelva sus torretas.
+                var canon = go.transform.Find("TurretMount");
+                if (canon != null) DestroyImmediate(canon.gameObject);
+                if (motor != null) motor.Configurar(motor.VelocidadBase * VelocidadDeLigero, motor.Aceleracion * VelocidadDeLigero);
+                var metralleta = go.transform.Find("MetralletaMount/MetralletaPivot");
+                if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
+                {
+                    var ai = metralleta.gameObject.AddComponent<TurretAI>();
+                    ai.ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
+                }
+            }
+            v.Health.Initialize(-1, ligero ? VidaDeLigero : VidaDeBlindado);
+            if (p.Bando == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
+            else v.MarcarBando(TeamId.Player);
+            var cerebro = go.GetComponent<VehicleBrain>();
+            cerebro?.Bootstrap();
+            if (!Application.isPlaying)   // OnEnable no corre fuera de Play
+            {
+                if (!Vehicle.Todos.Contains(v)) Vehicle.Todos.Add(v);
+                WorldSystemsRegistry.Register(v);
+            }
+
+            var u = new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Vehiculo = v };
+            var roles = new[] { VehicleSeatRole.Driver, ligero ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
+            for (int i = 0; i < CatalogoDeUnidades.TripulantesPorVehiculo; i++)
+            {
+                var s = CrearSoldado(p.Bando, TipoDeCompra.Fusilero, pos + go.transform.right * (i == 0 ? -3f : 3f));
+                if (s == null) continue;
+                v.Mount(s, roles[i], instantaneo: true);
+                u.Tripulacion.Add(s);
+            }
+            if (p.Bando == TeamId.Enemy && !ligero) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
+            if (Application.isPlaying) { MinimapIcon.AsegurarParaVehiculo(v); BarraDeVidaVehiculo.Asegurar(v); }
+            return u;
+        }
+
+        Vector3 LugarLibre(Cuartel cuartel)
+        {
+            var pos = cuartel.SiguienteEntregaDeVehiculo();
+            for (int intento = 0; intento < 6; intento++)
+            {
+                bool ocupado = false;
+                foreach (var v in Vehicle.Todos)
+                    if (v != null && (v.transform.position - pos).sqrMagnitude < 36f) { ocupado = true; break; }
+                if (!ocupado) return pos;
+                pos = cuartel.SiguienteEntregaDeVehiculo() + cuartel.Frente * Vector3.forward * (3f * (intento / 3));
+            }
+            return pos;
+        }
+
+        UnidadDeDominio EntregarTorreta(PedidoEnCamino p)
+        {
+            Bandera sitio = null;
+            float mejor = float.MaxValue;
+            var cerca = p.Destino ?? MapaDeDominio.Cuartel(DominioDirector.Rival(p.Bando));   // por defecto, la mas adelantada
+            foreach (var b in director.Banderas)
+            {
+                if (b == null || b.Dueno != p.Bando) continue;
+                float d = (b.Posicion - cerca).sqrMagnitude;
+                if (d < mejor) { mejor = d; sitio = b; }
+            }
+            if (sitio == null) return null;
+            // Dos huecos por bandera, mirando al cuartel rival.
+            float haciaRival = p.Bando == TeamId.Player ? 1f : -1f;
+            float lado = TorretasCerca(sitio.Posicion) % 2 == 0 ? 1f : -1f;
+            var g = new GameObject("Torreta_" + p.Bando + "_" + (++numero));
+            g.transform.SetParent(director.RaizDeUnidades, false);
+            g.transform.SetPositionAndRotation(sitio.Posicion + new Vector3(3.5f * lado * haciaRival, 0f, 2.5f * haciaRival), Quaternion.Euler(0f, p.Bando == TeamId.Player ? 0f : 180f, 0f));
+            var caja = g.AddComponent<BoxCollider>();
+            caja.center = new Vector3(0f, 0.55f, 0f); caja.size = new Vector3(2.2f, 1.1f, 1.6f);
+            Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), p.Bando);
+            Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), p.Bando);
+            var t = TorretaFija.Instalar(g);
+            if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta);
+            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t };
+        }
+
+        int TorretasCerca(Vector3 p)
+        {
+            int n = 0;
+            foreach (var u in unidades) if (u.Torreta != null && (u.Torreta.transform.position - p).sqrMagnitude < 64f) n++;
+            return n;
+        }
+
+        static Material matAliada, matRival;
+
+        static void Pieza(Transform padre, string nombre, Vector3 pos, Vector3 escala, TeamId bando)
+        {
+            var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            c.name = nombre;
+            Quitar(c.GetComponent<Collider>());
+            c.transform.SetParent(padre, false);
+            c.transform.localPosition = pos;
+            c.transform.localScale = escala;
+            var mat = bando == TeamId.Player ? matAliada : matRival;
+            if (mat == null)
+            {
+                mat = SafeMaterial.Create(bando == TeamId.Player ? new Color(0.16f, 0.24f, 0.28f) : new Color(0.3f, 0.14f, 0.12f));
+                if (bando == TeamId.Player) matAliada = mat; else matRival = mat;
+            }
+            c.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { matAliada = null; matRival = null; }
+
+        // El rival no tiene [E]: un recluta libre que este al lado se planta en su torreta.
+        void OcuparTorretasEnemigas()
+        {
+            foreach (var u in unidades)
+            {
+                if (u.Bando != TeamId.Enemy || u.Torreta == null || !u.Torreta.Libre) continue;
+                foreach (var otro in unidades)
+                {
+                    var s = otro.Soldado;
+                    if (otro.Bando != TeamId.Enemy || otro.Item.SoloEnemigo || s == null || !otro.Viva || !s.gameObject.activeInHierarchy) continue;
+                    if (TorretaFija.De(s) != null || (s.transform.position - u.Torreta.transform.position).sqrMagnitude > 64f) continue;
+                    if (s.Brain != null) { s.Brain.CancelOrder(); s.Brain.Quieto = true; }
+                    u.Torreta.Ocupar(s, out _);
+                    break;
+                }
+            }
+        }
+
+        void LanzarApoyo(PedidoEnCamino p)
+        {
+            var punto = p.Destino ?? director.PosicionDe(director.BanderaObjetivo(p.Bando));
+            switch (p.Tipo)
+            {
+                case TipoDeCompra.ApoyoBengala: if (Application.isPlaying) CB25_Bengala.Lanzar(punto); break;
+                case TipoDeCompra.ApoyoHumo: if (Application.isPlaying) CB22_HumoTactico.Lanzar(punto, RadioDeHumo, SegundosDeHumo); break;
+                default:
+                    if (Application.isPlaying) CB24_Mortero.Anunciar(punto, SegundosDeAvisoDeMortero);
+                    morteros.Add((punto, SegundosDeAvisoDeMortero));
+                    break;
+            }
+        }
+
+        static void Sonar(SfxKind sonido, Vector3 en)
+        {
+            if (Application.isPlaying) AudioDirector.PlayAt(sonido, en, 0.7f);
+        }
+
+        static void Quitar(UnityEngine.Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
     }
 }
