@@ -40,7 +40,7 @@ namespace SP.Dominio
         {
             public TipoDeCompra Tipo;
             public Image Fondo;
-            public Text Texto;
+            public Text Texto, Precio, Motivo;
         }
 
         public static DominioHud Activo { get; private set; }
@@ -311,9 +311,9 @@ namespace SP.Dominio
                 var a = articulos[i];
                 var item = CatalogoDeUnidades.Item(a.Tipo);
                 bool ok = tienda == null || CatalogoDeUnidades.Validar(a.Tipo, bando, economia.Creditos(bando), tienda.Contar(bando, a.Tipo), marcador.BanderasDe(bando)) == ResultadoDeCompra.Ok;
-                a.Fondo.color = i == cursor ? Elegido : Boton;
-                a.Texto.color = ok ? Color.white : Apagado;
-                Poner(a.Texto, item.Nombre + "  " + item.Costo);
+                a.Fondo.color = i == cursor ? Elegido : ok ? UiKit.Fila : UiKit.FilaApagada;
+                a.Texto.color = ok ? Color.white : UiKit.TextoSuave;
+                a.Precio.color = ok ? UiKit.Dorado : UiKit.TextoSuave;
             }
         }
 
@@ -411,15 +411,16 @@ namespace SP.Dominio
 
         void ArmarTienda()
         {
-            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -20f), new Vector2(420f, 280f));
+            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -40f), new Vector2(600f, 368f));
+            UiKit.Redondear(tiendaPanel.GetComponent<Image>());
             var arriba = new Vector2(0.5f, 1f);
-            Texto(tiendaPanel, "RECLUTAR", 18, arriba, new Vector2(0f, -6f), new Vector2(400f, 22f)).color = PaletaDeCampo.Objetivo;
-            destinoTexto = Texto(tiendaPanel, "", 13, arriba, new Vector2(0f, -30f), new Vector2(400f, 18f));
-            BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-140f, -52f), new Vector2(100f, 24f), () => FijarDestino(-1));
+            Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
+            destinoTexto = Texto(tiendaPanel, "", 16, arriba, new Vector2(0f, -40f), new Vector2(560f, 20f));
+            BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1));
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
             {
                 int cual = i;
-                BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-62f + i * 40f, -52f), new Vector2(36f, 24f), () => FijarDestino(cual));
+                BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual));
             }
             articulos.Clear();
             cursor = 0;
@@ -429,12 +430,18 @@ namespace SP.Dominio
                 int n = articulos.Count;
                 var tipo = item.Tipo;
                 var a = new Articulo { Tipo = tipo };
-                a.Texto = BotonConTexto(tiendaPanel, item.Nombre, arriba, new Vector2(n % 2 == 0 ? -103f : 103f, -84f - 32f * (n / 2)),
-                    new Vector2(200f, 28f), () => Comprar(tipo));
-                a.Fondo = a.Texto.transform.parent.GetComponent<Image>();
+                a.Fondo = BotonDe(tiendaPanel, item.Nombre, arriba, new Vector2(n % 2 == 0 ? -146f : 146f, -102f - 44f * (n / 2)),
+                    new Vector2(284f, 40f), () => Comprar(tipo));
+                UiKit.Redondear(a.Fondo);
+                var fila = a.Fondo.rectTransform;
+                a.Texto = Texto(fila, item.Nombre, 17, new Vector2(0f, 0.5f), new Vector2(10f, 7f), new Vector2(200f, 20f));
+                a.Precio = Texto(fila, item.Costo.ToString(), 20, new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(60f, 28f));
+                a.Motivo = Texto(fila, "", 13, new Vector2(0f, 0.5f), new Vector2(10f, -11f), new Vector2(200f, 16f));
+                a.Texto.alignment = a.Motivo.alignment = TextAnchor.MiddleLeft;
+                a.Precio.alignment = TextAnchor.MiddleRight;
                 articulos.Add(a);
             }
-            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR   ENTER: COMPRAR", 11, arriba, new Vector2(0f, -256f), new Vector2(400f, 16f)).color = Apagado;
+            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
         }
 

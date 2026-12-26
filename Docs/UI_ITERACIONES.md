@@ -20,3 +20,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 14 | Marco blanco muy pesado, mas llamativo que el propio mapa | Marco oscuro (mismo color de placa del HUD) |
 | 18 | Fichas de 40x32, 'C*' criptico, duenio solo por color, puntajes a 14 | Fichas de 48x40 con 'C x2', cuadrado propio / rombo enemigo, VOS / ENEMIGO escritos, reloj 20 |
 | 19 | El dato que decide las compras iba a 13 px en una tira fina; los avisos sin contorno sobre el mundo | Creditos a 19 en placa propia, avisos a 21 con contorno |
+| 20 | Tienda de 420x280 con 'NOMBRE  COSTO' pegado a 12 px; lo comprable casi no se distinguia | Panel 600x368, filas de 40 con nombre a 17, precio dorado a la derecha, fondo distinto para lo no comprable |
