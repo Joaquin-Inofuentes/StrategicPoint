@@ -62,7 +62,7 @@ namespace SP.Dominio
         MandoDeDominio mando;
 
         Font fuente;
-        Text puntosPropios, puntosRivales, reloj, creditos, aviso, resultadoTexto, destinoTexto;
+        Text puntosPropios, puntosRivales, reloj, creditos, aviso, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
         RectTransform tiendaPanel, resultado;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
         readonly List<Articulo> articulos = new List<Articulo>();
@@ -174,6 +174,24 @@ namespace SP.Dominio
                 case ResultadoDeCompra.TopeDelTipo: return "TOPE DE ESE TIPO";
                 case ResultadoDeCompra.SinBanderaPropia: return "NECESITAS UNA BANDERA";
                 default: return "NO DISPONIBLE";
+            }
+        }
+
+        public static string QueHace(TipoDeCompra tipo)
+        {
+            switch (tipo)
+            {
+                case TipoDeCompra.Fusilero: return "Soldado base: barato y polivalente.";
+                case TipoDeCompra.Asalto: return "Combate cercano: empuja y toma banderas.";
+                case TipoDeCompra.Medico: return "Cura a tus soldados cercanos.";
+                case TipoDeCompra.Francotirador: return "Tira de muy lejos; fragil de cerca.";
+                case TipoDeCompra.Torreta: return "Defensa fija. Requiere una bandera propia.";
+                case TipoDeCompra.VehiculoLigero: return "Rapido, con dos tripulantes (ocupan cupo de tropa).";
+                case TipoDeCompra.Blindado: return "El mas resistente, con dos tripulantes (ocupan cupo de tropa).";
+                case TipoDeCompra.ApoyoBengala: return "Apoyo: ilumina la zona.";
+                case TipoDeCompra.ApoyoHumo: return "Apoyo: cortina de humo para cruzar.";
+                case TipoDeCompra.ApoyoMortero: return "Apoyo: fuego de mortero sobre el destino.";
+                default: return "";
             }
         }
 
@@ -321,6 +339,12 @@ namespace SP.Dominio
 
             if (!TiendaAbierta) return;
             Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A LA BANDERA " + ReglasDeDominio.Letra(Destino));
+            if (articulos.Count > 0) Poner(detalleTexto, QueHace(articulos[cursor].Tipo));
+            if (tienda != null)
+            {
+                var tropa = tienda.Contar(bando, TipoDeCompra.Fusilero);
+                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + CatalogoDeUnidades.TopeDeSoldados + "   VEH. " + tropa.Vehiculos + "/" + CatalogoDeUnidades.TopeDeVehiculos);
+            }
             for (int i = 0; i < destinos.Count; i++)
                 destinos[i].color = i == Destino + 1 ? UiKit.Primario : Boton;
             for (int i = 0; i < articulos.Count; i++)
@@ -463,6 +487,9 @@ namespace SP.Dominio
                 a.Precio.alignment = TextAnchor.MiddleRight;
                 articulos.Add(a);
             }
+            detalleTexto = Texto(tiendaPanel, "", 15, arriba, new Vector2(0f, -322f), new Vector2(570f, 18f));
+            cupoTexto = Texto(tiendaPanel, "", 15, new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(150f, 22f));
+            cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
             Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
         }
