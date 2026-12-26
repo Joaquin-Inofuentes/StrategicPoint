@@ -948,6 +948,7 @@ namespace SP.Combat
         public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false)
         {
             long pTot = SP.Core.PerfSec.T(), pT = pTot;
+            SP.Efectos.InfluenciaDeCampo.Explosion(point, radius);   // D6: prende aceite, levanta polvo y hace ruido
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Obstaculos");
             DanarObstaculos(point, radius, damage, ownerId);
             UnityEngine.Profiling.Profiler.EndSample();

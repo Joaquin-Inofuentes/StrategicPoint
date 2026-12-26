@@ -50,6 +50,7 @@ namespace SP.Ai
         bool VeFisicamente(Soldier objetivo)
         {
             if (objetivo == null || self == null) return false;
+            if (SP.Efectos.InfluenciaDeCampo.TapaLaVision(self.transform.position, objetivo.transform.position)) return false;   // D6: humo
             if (LineaDeTiroPivoteAPivote) return SP.Core.NavService.HayLineaDeTiro(self.transform.position, objetivo.transform.position, self.transform, objetivo.transform);
             // WP4 (#080/#081): de la boca del arma PARADO (pivote+0,5) al pecho del blanco (pivote+0,5, o +0,1 si esta agachado). Es la misma
             // definicion que usa la eleccion de cobertura (Coberturas.PuntoDeTiro / HayLineaDeTiroAlPecho): antes aca iba pivote a pivote

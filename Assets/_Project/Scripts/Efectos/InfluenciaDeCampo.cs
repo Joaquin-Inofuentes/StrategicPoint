@@ -1,14 +1,25 @@
 using UnityEngine;
+using SP.Actors;
+using SP.Core;
 
 namespace SP.Efectos
 {
     public enum TipoDeInfluencia { Humo, Fuego, Barro, Charco, Aceite, Luz, Ruido, Supresion, Peligro }
 
-    // Zonas que cambian la jugabilidad (D6). El kit solo las guarda y responde; los enganches con IA, movimiento y dano
-    // son de P2.10. Zonas esfericas en un arreglo fijo: nada se asigna al agregar o consultar.
+    // Zonas que cambian la jugabilidad (D6): aca se guardan, se consultan y se aplica el dano del fuego. La IA (AiBrain),
+    // los motores y las armas preguntan por las consultas de abajo. Sin zonas, o con Activa = false, todo devuelve el valor
+    // neutro. Las zonas son cilindros (radio en el plano) en un arreglo fijo; la vision a traves del humo usa la esfera.
     public static class InfluenciaDeCampo
     {
         public const int Maximo = 256;
+
+        public const float DanoDeFuegoPorSegundo = 8f, PulsoDeFuego = 0.25f;
+        public const float FactorDeBarroAPie = 0.75f, FactorDeBarroEnVehiculo = 0.85f;
+        public const float FactorDeDeteccionConLuz = 1.4f, FactorBajoSupresion = 0.7f;
+        // A menos de esto el humo no tapa: se ven cara a cara.
+        public const float DistanciaQueElHumoNoTapa = 2.5f;
+        const float MargenDeRodeo = 0.5f, PasoDeAnticipo = 1f, AlturaMinimaDeZona = 2.5f, SegundosDeAceiteEncendido = 8f;
+        const float RadioDeChapoteo = 14f, RadioDeExplosionAudible = 40f, RadioMaximoDePolvo = 3f, SegundosDePolvo = 2f;
 
         struct Zona
         {
@@ -21,10 +32,17 @@ namespace SP.Efectos
 
         static readonly Zona[] zonas = new Zona[Maximo];
         static int cantidad, proximoId;
+        static float relojDeFuego;
+        static float factorDeVision = 1f, factorDeOido = 1f;
+        static readonly System.Collections.Generic.List<Soldier> quemados = new System.Collections.Generic.List<Soldier>(64);
 
-        // Con false ninguna consulta encuentra nada: el juego se comporta como sin efectos.
-        public static bool Activa { get; set; } = true;
+        // Con false ninguna consulta encuentra nada: el juego se comporta como sin efectos (-sininfluencia la arranca apagada).
+        public static bool Activa { get; set; } = ActivaDeFabrica();
         public static int Total => cantidad;
+
+        // Modificadores de clima para todo el nivel (atmosfera densa, ceniza, lluvia, trueno). 1 = sin cambio.
+        public static float FactorDeVision { get => Activa ? factorDeVision : 1f; set => factorDeVision = Mathf.Max(0f, value); }
+        public static float FactorDeOido { get => Activa ? factorDeOido : 1f; set => factorDeOido = Mathf.Max(0f, value); }
 
         // segundos <= 0: dura hasta Quitar. Devuelve un id (> 0). Con el arreglo lleno reemplaza la zona que antes vence.
         public static int Agregar(TipoDeInfluencia tipo, Vector3 centro, float radio, float segundos)
@@ -55,8 +73,118 @@ namespace SP.Efectos
         {
             if (!Activa) return false;
             for (int i = 0; i < cantidad; i++)
-                if (zonas[i].Tipo == tipo && (zonas[i].Centro - punto).sqrMagnitude <= zonas[i].Radio * zonas[i].Radio) return true;
+                if (zonas[i].Tipo == tipo && Contiene(zonas[i], punto, zonas[i].Radio)) return true;
             return false;
+        }
+
+        // Hay alguna zona de ese tipo en el nivel (atajo para no preguntar punto por punto).
+        public static bool Hay(TipoDeInfluencia tipo)
+        {
+            if (!Activa) return false;
+            for (int i = 0; i < cantidad; i++)
+                if (zonas[i].Tipo == tipo) return true;
+            return false;
+        }
+
+        // El humo tapa la linea entre dos cuerpos (salvo que esten casi pegados).
+        public static bool TapaLaVision(Vector3 desde, Vector3 hasta) =>
+            cantidad > 0 && (hasta - desde).sqrMagnitude > DistanciaQueElHumoNoTapa * DistanciaQueElHumoNoTapa
+            && Cruza(TipoDeInfluencia.Humo, desde, hasta);
+
+        public static float FactorDeVelocidadAPie(Vector3 punto) =>
+            cantidad > 0 && Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroAPie : 1f;
+
+        public static float FactorDeVelocidadDeVehiculo(Vector3 punto) =>
+            cantidad > 0 && Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroEnVehiculo : 1f;
+
+        // Precision y cadencia del que dispara (supresion, lavado de rotor). 1 = sin cambio.
+        public static float FactorDeCombate(Vector3 punto) =>
+            cantidad > 0 && Consultar(TipoDeInfluencia.Supresion, punto) ? FactorBajoSupresion : 1f;
+
+        static bool EsPeligrosa(TipoDeInfluencia t) => t == TipoDeInfluencia.Fuego || t == TipoDeInfluencia.Peligro;
+
+        // Dentro de fuego o de una zona de peligro: 'salida' apunta (en el plano) hacia afuera.
+        public static bool HaciaAfuera(Vector3 punto, out Vector3 salida)
+        {
+            salida = Vector3.zero;
+            if (!Activa) return false;
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (!EsPeligrosa(zonas[i].Tipo) || !Contiene(zonas[i], punto, zonas[i].Radio)) continue;
+                var radial = punto - zonas[i].Centro;
+                radial.y = 0f;
+                salida = radial.sqrMagnitude > 0.0001f ? radial.normalized : Vector3.right;
+                return true;
+            }
+            return false;
+        }
+
+        // Corrige el rumbo de la IA para que no pise fuego ni peligro: adentro sale derecho; por llegar, lo bordea.
+        public static Vector3 Rodear(Vector3 punto, Vector3 rumbo)
+        {
+            if (!Activa || cantidad == 0) return rumbo;
+            var plano = new Vector3(rumbo.x, 0f, rumbo.z);
+            float largo = plano.magnitude;
+            if (largo < 0.0001f) return rumbo;
+            if (HaciaAfuera(punto, out var salida)) return salida * largo;
+            var dir = plano / largo;
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (!EsPeligrosa(zonas[i].Tipo)) continue;
+                float borde = zonas[i].Radio + MargenDeRodeo;
+                var radial = punto - zonas[i].Centro;
+                radial.y = 0f;
+                if (Vector3.Dot(dir, radial) >= 0f || !Contiene(zonas[i], punto + dir * PasoDeAnticipo, borde)) continue;
+                float d = radial.magnitude;
+                radial /= Mathf.Max(d, 0.0001f);
+                var tangente = new Vector3(radial.z, 0f, -radial.x);
+                if (Vector3.Dot(tangente, dir) < 0f) tangente = -tangente;
+                dir = d < borde ? (tangente + radial * 0.5f).normalized : tangente;
+            }
+            return dir * largo;
+        }
+
+        // El ruido mas nuevo (posterior a 'desdeId') que alcanza al que escucha.
+        public static bool RuidoNuevo(Vector3 oyente, int desdeId, out Vector3 centro, out int id)
+        {
+            centro = Vector3.zero;
+            id = desdeId;
+            if (!Activa) return false;
+            float oido = FactorDeOido;
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (zonas[i].Tipo != TipoDeInfluencia.Ruido || zonas[i].Id <= id || !Contiene(zonas[i], oyente, zonas[i].Radio * oido)) continue;
+                id = zonas[i].Id;
+                centro = zonas[i].Centro;
+            }
+            return id != desdeId;
+        }
+
+        // Alguien cruza un charco de pie: hace ruido. 'reloj' es del que camina y limita a un aviso por segundo.
+        public static void Chapotear(Vector3 punto, float dt, ref float reloj)
+        {
+            reloj -= dt;
+            if (reloj > 0f || cantidad == 0 || !Consultar(TipoDeInfluencia.Charco, punto)) return;
+            reloj = 1f;
+            Agregar(TipoDeInfluencia.Ruido, punto, RadioDeChapoteo, 1f);
+        }
+
+        // Enciende el aceite que toque el circulo.
+        public static void Encender(Vector3 punto, float radio)
+        {
+            if (!Activa) return;
+            for (int i = 0; i < cantidad; i++)
+                if (zonas[i].Tipo == TipoDeInfluencia.Aceite && Contiene(zonas[i], punto, zonas[i].Radio + radio)) Prender(i);
+        }
+
+        // Una explosion del juego: prende aceite y, en escenas con efectos, levanta polvo que tapa la vista y hace ruido.
+        public static void Explosion(Vector3 punto, float radio)
+        {
+            if (!Activa) return;
+            Encender(punto, radio);
+            if (DirectorDeEfectos.Actual == null) return;
+            Agregar(TipoDeInfluencia.Humo, punto, Mathf.Min(radio * 0.5f, RadioMaximoDePolvo), SegundosDePolvo);
+            Agregar(TipoDeInfluencia.Ruido, punto, RadioDeExplosionAudible, 1f);
         }
 
         // true si el segmento desde-hasta pasa por alguna zona de ese tipo (vision a traves del humo).
@@ -76,6 +204,11 @@ namespace SP.Efectos
 
         public static void Tick(float dt)
         {
+            if (Activa && cantidad > 0)
+            {
+                PropagarAlAceite();
+                Quemar(dt);
+            }
             for (int i = cantidad - 1; i >= 0; i--)
             {
                 if (zonas[i].Permanente) continue;
@@ -84,7 +217,63 @@ namespace SP.Efectos
             }
         }
 
-        public static void Limpiar() => cantidad = 0;
+        public static void Limpiar()
+        {
+            cantidad = 0;
+            relojDeFuego = 0f;
+            factorDeVision = factorDeOido = 1f;
+        }
+
+        static bool Contiene(in Zona z, Vector3 punto, float radio)
+        {
+            float dx = punto.x - z.Centro.x, dz = punto.z - z.Centro.z;
+            return dx * dx + dz * dz <= radio * radio && Mathf.Abs(punto.y - z.Centro.y) <= Mathf.Max(z.Radio, AlturaMinimaDeZona);
+        }
+
+        static void Prender(int i)
+        {
+            zonas[i].Tipo = TipoDeInfluencia.Fuego;
+            zonas[i].Resta = SegundosDeAceiteEncendido;
+            zonas[i].Permanente = false;
+        }
+
+        static void PropagarAlAceite()
+        {
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (zonas[i].Tipo != TipoDeInfluencia.Aceite) continue;
+                for (int j = 0; j < cantidad; j++)
+                    if (zonas[j].Tipo == TipoDeInfluencia.Fuego && Contiene(zonas[j], zonas[i].Centro, zonas[i].Radio + zonas[j].Radio))
+                    {
+                        Prender(i);
+                        break;
+                    }
+            }
+        }
+
+        // El fuego dana a cualquiera que este dentro (de cualquier bando), sin coeficientes: DanoDeFuegoPorSegundo exactos.
+        static void Quemar(float dt)
+        {
+            if (!Hay(TipoDeInfluencia.Fuego)) { relojDeFuego = 0f; return; }
+            relojDeFuego += dt;
+            while (relojDeFuego >= PulsoDeFuego)
+            {
+                relojDeFuego -= PulsoDeFuego;
+                // Se junta primero: morir puede dar de baja soldados mientras se recorre el registro.
+                quemados.Clear();
+                var todos = ActorRegistry.All;
+                for (int i = 0; i < todos.Count; i++)
+                {
+                    var s = todos[i];
+                    if (s != null && s.gameObject.activeInHierarchy && Consultar(TipoDeInfluencia.Fuego, s.transform.position)) quemados.Add(s);
+                }
+                int dano = Mathf.RoundToInt(DanoDeFuegoPorSegundo * PulsoDeFuego);
+                for (int i = 0; i < quemados.Count; i++) quemados[i].Health.AplicarDanoDeGuion(dano);
+                quemados.Clear();
+            }
+        }
+
+        static bool ActivaDeFabrica() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sininfluencia") < 0;
 
         static int Indice(int id)
         {
@@ -105,9 +294,10 @@ namespace SP.Efectos
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar()
         {
-            cantidad = 0;
+            Limpiar();
             proximoId = 0;
-            Activa = true;
+            quemados.Clear();
+            Activa = ActivaDeFabrica();
         }
     }
 }

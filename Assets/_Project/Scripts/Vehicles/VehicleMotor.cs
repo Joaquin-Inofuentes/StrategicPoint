@@ -109,6 +109,7 @@ namespace SP.Vehicles
             int aplastados = Atropello.AplastarObstaculos(transform, CurrentSpeed, radio);
             if (aplastados > 0) CurrentSpeed *= Mathf.Pow(0.88f, aplastados);
 
+            distancia *= SP.Efectos.InfluenciaDeCampo.FactorDeVelocidadDeVehiculo(transform.position);   // D6: barro
             var pedido = transform.forward * distancia;
             var real = Deslizador.Resolver(transform, cuerpo, pedido, radio);
             transform.position += real;
