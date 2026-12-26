@@ -37,6 +37,7 @@ namespace SP.Dominio
         // Ayudas al rival en una partida real (DesafioDeDominio). En cero, las reglas de siempre.
         public int ApoyoEnemigo { get; set; }
         public int BonoEnemigoPorDesventaja { get; set; }
+        public int BonoJugadorPorDesventaja { get; set; }
 
         public void Subsidiar(TeamId bando, int monto) => creditos[(int)bando] += monto;
 
@@ -50,7 +51,7 @@ namespace SP.Dominio
         {
             int n = IngresoBase + IngresoPorBandera * marcador.BanderasDe(bando);
             if (marcador.Banderas[ReglasDeDominio.BanderaC].Dueno == bando) n += ExtraPorCentral;
-            if (bando != TeamId.Enemy) return n;
+            if (bando != TeamId.Enemy) return n + BonoJugadorPorDesventaja * Math.Max(0, marcador.BanderasDe(TeamId.Enemy) - marcador.BanderasDe(TeamId.Player));
             int desventaja = Math.Max(0, marcador.BanderasDe(TeamId.Player) - marcador.BanderasDe(TeamId.Enemy));
             return (float)(n * factorEnemigo) + ApoyoEnemigo + BonoEnemigoPorDesventaja * desventaja;
         }
