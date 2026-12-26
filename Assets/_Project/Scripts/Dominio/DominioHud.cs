@@ -217,7 +217,7 @@ namespace SP.Dominio
                 : motivo == MotivoDeFin.DominioTotal ? "DOMINIO TOTAL" : "MUERTE SUBITA";
             tiendaPanel.gameObject.SetActive(false);
             resultado.gameObject.SetActive(true);
-            resultadoTexto.text = (gane ? "VICTORIA" : "DERROTA") + "\n" + porQue + "\n" + marcador.Puntos(bando) + " - " + marcador.Puntos(rival);
+            resultadoTexto.text = "<size=48>" + (gane ? "VICTORIA" : "DERROTA") + "</size>\n<size=20><color=#bdc9de>" + porQue + "</color></size>\nVOS " + marcador.Puntos(bando) + "   -   " + marcador.Puntos(rival) + " ENEMIGO";
             resultadoTexto.color = gane ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
             Sonar(gane ? SfxKind.VictoriaDominio : SfxKind.BanderaPerdida, 0.9f);
             Refrescar();
@@ -450,8 +450,11 @@ namespace SP.Dominio
 
             ArmarTienda();
 
-            resultado = Panel(Raiz, "Resultado", Vector2.one * 0.5f, Vector2.zero, new Vector2(520f, 140f));
-            resultadoTexto = Texto(resultado, "", 28, Vector2.one * 0.5f, Vector2.zero, new Vector2(500f, 130f));
+            resultado = Panel(Raiz, "Resultado", Vector2.one * 0.5f, Vector2.zero, new Vector2(560f, 200f));
+            resultado.GetComponent<Image>().color = new Color(UiKit.Placa.r, UiKit.Placa.g, UiKit.Placa.b, 0.97f);
+            UiKit.Redondear(resultado.GetComponent<Image>());
+            resultadoTexto = Texto(resultado, "", 30, Vector2.one * 0.5f, Vector2.zero, new Vector2(540f, 184f));
+            resultadoTexto.supportRichText = true;
             resultado.gameObject.SetActive(false);
         }
 
