@@ -130,6 +130,10 @@ namespace SP.EditorTools
             RenderSettings.fog = false;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.75f, 0.75f, 0.75f);
+            var luz = new GameObject("__luz").AddComponent<Light>();   // planta de dia, solo para la foto
+            luz.type = LightType.Directional;
+            luz.intensity = 2f;
+            luz.transform.rotation = Quaternion.Euler(60f, 30f, 0f);
             var rt = new RenderTexture(1200, 1200, 24);
             cam.targetTexture = rt;
             cam.Render();
@@ -142,6 +146,7 @@ namespace SP.EditorTools
             RenderTexture.active = null;
             cam.targetTexture = null;
             Object.DestroyImmediate(go);
+            Object.DestroyImmediate(luz.gameObject);
             foreach (var g in marcas) Object.DestroyImmediate(g);
             RenderSettings.fog = niebla;
             RenderSettings.ambientMode = modo;
