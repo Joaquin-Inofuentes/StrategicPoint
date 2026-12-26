@@ -88,12 +88,22 @@ namespace SP.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Iniciar()
         {
-            Actual = PlayerPrefs.GetInt(Pref, 0) == 1 ? Idioma.En : Idioma.Es;
+            Actual = IdiomaDeArranque(System.Environment.GetCommandLineArgs(), PlayerPrefs.GetInt(Pref, 0));
             var viejo = UnityEngine.Object.FindFirstObjectByType<LocTraductor>();   // HideAndDontSave sobrevive al Play: un traductor por corrida se acumulaba (F12 alternaba N veces)
             if (viejo != null) UnityEngine.Object.DestroyImmediate(viejo.gameObject);
             var go = new GameObject("LocTraductor") { hideFlags = HideFlags.HideAndDontSave };
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<LocTraductor>();
+        }
+
+        // "-idioma es|en" manda sobre la preferencia; el piloto que graba (-bot) usa espanol aunque la maquina de grabacion
+        // tenga guardado ingles de una corrida anterior (las capturas salian mezcladas). Ninguno de los dos pisa la preferencia.
+        public static Idioma IdiomaDeArranque(string[] args, int guardado)
+        {
+            int i = Array.IndexOf(args, "-idioma");
+            if (i >= 0 && i + 1 < args.Length) return args[i + 1] == "en" ? Idioma.En : Idioma.Es;
+            if (Array.IndexOf(args, "-bot") >= 0) return Idioma.Es;
+            return guardado == 1 ? Idioma.En : Idioma.Es;
         }
 
         public static void Poner(Idioma i)
