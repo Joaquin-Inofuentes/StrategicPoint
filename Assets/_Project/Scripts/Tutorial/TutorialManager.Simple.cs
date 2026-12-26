@@ -93,7 +93,7 @@ namespace SP.Tutorial
                 cuchillo.AlSalir = () => { salirC?.Invoke(); SP.UI.AyudasContextuales.Ocultar("tutorial_cuchillo", false); };
             }
 
-            // 7b revivir (2026-12-14, pedido del usuario): un aliado cae, se mantiene [E] junto a el (5 s). Tambien vale el radial (Q -> REANIMAR).
+            // 7b revivir (2026-12-14, pedido del usuario): un aliado cae, se mantiene [E] junto a el. Tambien vale el radial (Q -> REANIMAR).
             var reanimar = PasoPorId("reanimar");
             if (reanimar != null)
             {
@@ -101,7 +101,7 @@ namespace SP.Tutorial
                 reanimar.Teclas = "E";
                 reanimar.Subs = new[]
                 {
-                    S("Mantén E junto al caído", "Un aliado CAYÓ (columna roja). Acércate y MANTÉN [E] 5 segundos junto a él hasta que se levante.",
+                    S("Mantén E junto al caído", "Un aliado CAYÓ (columna roja). Acércate y MANTÉN [E] junto a él hasta que se levante.",
                       "Pégate al caído y no sueltes E. (También: apúntalo, mantén Q y elige REANIMAR.)", () => f.aliadoReanimado, v => { f.aliadoReanimado = v; if (v) f.ordenDeReanimar = true; }),
                 };
                 var entrarR = reanimar.AlEntrar; var salirR = reanimar.AlSalir;

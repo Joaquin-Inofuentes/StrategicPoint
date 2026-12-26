@@ -1708,9 +1708,9 @@ namespace SP.Player
         }
 
         // -----------------------------------------------------------
-        // A4: mantener [E] 5 s revive a un caido
+        // A4: mantener [E] TiempoDeRevivir revive a un caido
         // -----------------------------------------------------------
-        public const float TiempoDeRevivir = 5f;
+        public const float TiempoDeRevivir = 3.5f;   // MDA 2026-12-26: antes 5 s
         CirculoDeProgreso circuloRevivir;
 
         // P7 (#120a): candidatos = TODO soldado del bando del poseido caido (escuadra y milicianos), no solo los de "Squad": los milicianos
@@ -1843,7 +1843,7 @@ namespace SP.Player
         //     tope de tiempo. Soltar [Ctrl], dejar de apuntar o moverse
         //     mucho reinicia el progreso a cero.
         // -----------------------------------------------------------
-        public const float TiempoDeReanimarMedico = 2.5f;   // el especialista reanima el doble de rapido que el [E] generico (TiempoDeRevivir = 5f)
+        public const float TiempoDeReanimarMedico = 2f;   // MDA: antes 2,5 s; el especialista sigue siendo el mas rapido (TiempoDeRevivir = 3,5 s)
         public const float CuracionMedicoPorSegundo = 25f;  // mas rapido que el enfermero de IA (PedidoDeCuracion.CuracionPorSegundo = 12)
         public const float TiempoDeEnfoqueMax = 2.5f;       // segundos sosteniendo [Ctrl]+mira hasta la precision maxima
 
