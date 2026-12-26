@@ -42,16 +42,12 @@ namespace SP.EditorTools
                 hacia.Normalize();
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
-                if (nombre == "SC_Tutorial")
+                if (nombre == "SC_Tutorial" || nombre == "SC_Gameplay")
                 {
-                    Debug.Log($"[Sonda] ambiente={RenderSettings.ambientMode} {RenderSettings.ambientLight} sh={RenderSettings.ambientProbe[0, 0]} probes={LightmapSettings.lightProbes} lms={LightmapSettings.lightmaps.Length} modo={Lightmapping.lightingSettings.mixedBakeMode}");
                     foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)) r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-                    Foto(salida + "/prueba_sinsondas.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
-                    foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
-                        if (l.type == LightType.Directional) Debug.Log($"[Sonda] luz {l.name} {l.intensity} {l.shadows} {l.lightmapBakeType} occ={l.bakingOutput.occlusionMaskChannel} baked={l.bakingOutput.isBaked} {l.bakingOutput.lightmapBakeType}");
-                    foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
-                        if (l.type == LightType.Directional) l.bakingOutput = new LightBakingOutput { isBaked = false, lightmapBakeType = LightmapBakeType.Realtime };
-                    Foto(salida + "/prueba_realtime.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
+                    Foto(salida + "/" + nombre + "_x1.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)) r.lightmapIndex = -1;
+                    Foto(salida + "/" + nombre + "_x2.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 }
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
