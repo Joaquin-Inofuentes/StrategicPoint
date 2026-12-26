@@ -498,13 +498,19 @@ namespace SP.Vehicles
         public bool EsTanque => name.StartsWith("Tanque") || (Bando == TeamId.Player && TorretaCanon != null);
         public Soldier Gunner => seats.TryGetValue(VehicleSeatRole.Gunner, out var s) ? s : null;
 
+        // Se pide varias veces por cuadro (minimapa, HUD): la lista se arma solo cuando cambian los asientos. Al cambiar se
+        // hace una nueva (no se toca la anterior), asi que recorrerla mientras alguien baja sigue siendo seguro.
+        List<Soldier> ocupantes;
         public IReadOnlyList<Soldier> Occupants
         {
             get
             {
-                var list = new List<Soldier>();
-                foreach (var role in AllRoles) if (seats.TryGetValue(role, out var s)) list.Add(s);
-                return list;
+                if (ocupantes == null)
+                {
+                    ocupantes = new List<Soldier>();
+                    foreach (var role in AllRoles) if (seats.TryGetValue(role, out var s)) ocupantes.Add(s);
+                }
+                return ocupantes;
             }
         }
 
@@ -626,7 +632,7 @@ namespace SP.Vehicles
                 role = free.Value;
             }
 
-            seats[role] = soldier;
+            seats[role] = soldier; ocupantes = null;
 
             var brain = soldier.Brain;
             bool esJugador = brain != null && brain.IsPossessedByPlayer;
@@ -850,7 +856,7 @@ namespace SP.Vehicles
             foreach (var kv in seats) if (kv.Value == soldier) { foundRole = kv.Key; break; }
             if (foundRole == null) return false;
 
-            seats.Remove(foundRole.Value);
+            seats.Remove(foundRole.Value); ocupantes = null;
             // Ocupante destruido mientras estaba a bordo: se libera el asiento y no se lo reposiciona (SetActive sobre un
             // objeto destruido lanzaba excepcion y OnDestroyed del vehiculo quedaba a medias).
             if (soldier == null) { RefreshOccupancyColor(); return false; }
@@ -924,7 +930,7 @@ namespace SP.Vehicles
             foreach (var kv in seats)
                 if (kv.Value == null) (asientosAPurgar ??= new List<VehicleSeatRole>()).Add(kv.Key);
             if (asientosAPurgar == null || asientosAPurgar.Count == 0) return;
-            foreach (var r in asientosAPurgar) seats.Remove(r);
+            foreach (var r in asientosAPurgar) { seats.Remove(r); ocupantes = null; }
             asientosAPurgar.Clear();
             RefreshOccupancyColor();
         }
