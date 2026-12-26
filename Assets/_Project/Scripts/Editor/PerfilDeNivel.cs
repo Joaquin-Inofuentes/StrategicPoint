@@ -166,6 +166,22 @@ namespace SP.EditorTools
             EditorApplication.Exit(codigo);
         }
 
+        // Foto de la textura del minimapa, para comprobar a ojo que abaratar su camara no la rompio.
+        static void GuardarMinimapa(string ruta)
+        {
+            var mapa = SP.UI.MinimapFollow.Activo;
+            var rt = mapa != null && mapa.MinimapCamera != null ? mapa.MinimapCamera.targetTexture : null;
+            if (rt == null) return;
+            var previa = RenderTexture.active;
+            RenderTexture.active = rt;
+            var foto = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            foto.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            foto.Apply();
+            RenderTexture.active = previa;
+            File.WriteAllBytes(ruta, foto.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(foto);
+        }
+
         static void Escribir(string ruta)
         {
             var sb = new StringBuilder();
@@ -188,6 +204,7 @@ namespace SP.EditorTools
             foreach (var kv in gc.Where(k => k.Value > 0).OrderByDescending(k => k.Value).Take(40))
                 sb.AppendLine($"{kv.Value / n,10:0} B  {kv.Key}");
             File.WriteAllText(ruta, sb.ToString());
+            GuardarMinimapa(Path.ChangeExtension(ruta, ".minimapa.png"));
         }
     }
 }
