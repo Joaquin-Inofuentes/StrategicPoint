@@ -38,6 +38,8 @@ namespace SP.Niveles
         int indice;
         bool iniciado;
 
+        protected bool AccionEnPantalla;   // la fase muestra su propio aviso de [E] en este cuadro
+
         public bool Terminado { get; private set; }
         public bool Victoria { get; private set; }
         public float Reloj { get; private set; }
@@ -104,6 +106,7 @@ namespace SP.Niveles
             if (EstadoDePartida.Perdio || (outcome != null && outcome.IsShowing)) { Cerrar(false, "TODA LA ESCUADRA CAYO"); return; }
 
             Reloj += dt;
+            AccionEnPantalla = false;
             CazaDeEnemigos.Tick(dt);
             var f = FaseActual;
             if (f == null) return;
@@ -111,7 +114,8 @@ namespace SP.Niveles
             if (Terminado || f != FaseActual || f.limite <= 0f) return;
             TiempoRestante -= dt;
             if (TiempoRestante <= 0f) { Perder(f.motivoAlAgotar); return; }
-            AvisoUnico.Fijo("nivel_reloj", f.texto + " · " + ProgresoDeNiveles.Formato(Mathf.Ceil(TiempoRestante)));
+            // Con una accion de [E] en curso el reloj va corto: los dos fijos tienen que entrar en el mismo renglon.
+            AvisoUnico.Fijo("nivel_reloj", (AccionEnPantalla ? "" : f.texto + " · ") + ProgresoDeNiveles.Formato(Mathf.Ceil(TiempoRestante)));
         }
 
         public void ForzarSiguiente()

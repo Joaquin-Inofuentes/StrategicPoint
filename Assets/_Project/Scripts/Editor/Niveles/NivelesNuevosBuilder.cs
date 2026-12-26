@@ -12,7 +12,7 @@ namespace SP.EditorTools
 {
     // Genera las escenas de los niveles nuevos (idempotente). CLI:
     //   -batchmode -quit -executeMethod SP.EditorTools.NivelesNuevosBuilder.GenerarDesdeCli [-nivel 3|4|5|dominio]
-    // Sin -nivel genera las cuatro. Ojo: la base de demo reescribe SC_TestLevel y sus prefabs; restaurarlos con git despues.
+    // Sin -nivel genera las cuatro. La base es SC_Gameplay (se abre y se guarda con otro nombre; no se modifica).
     public static class NivelesNuevosBuilder
     {
         public static readonly string[] Escenas = { "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio" };

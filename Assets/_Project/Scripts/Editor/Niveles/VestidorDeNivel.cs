@@ -114,7 +114,9 @@ namespace SP.EditorTools
                 var col = mr.GetComponent<Collider>();
                 if (col != null) solidos.Add(mr.bounds);
                 if (col == null && mr.bounds.size.y <= 0.12f) { Parche(mr, clave, raiz); continue; }
-                if (mr.GetComponent<ObstacleMarker>() != null)
+                // Tambien los muros y pilares fijos (sin ObstacleMarker): si no, quedan como cajas lisas.
+                bool fijo = col != null && (clave == "Muro" || clave == "Torre");
+                if (mr.GetComponent<ObstacleMarker>() != null || fijo)
                 {
                     if (mr.bounds.size.y >= 1.5f) estructuras.Add(mr.bounds);
                     if (VestirSolido(mr, clave)) { vestidos++; continue; }
@@ -137,7 +139,10 @@ namespace SP.EditorTools
             AssetDatabase.SaveAssets();
             // La noche del juego (luna, estrellas, niebla) y encima el tono del bioma. PonerDeNoche guarda la escena.
             if (!string.IsNullOrEmpty(s.path)) NightLightingBuilder.PonerDeNoche();
-            RenderSettings.ambientLight = estilo.Ambiente;
+            // Mas claro que el nivel 1 (que tiene lightmaps y farolas propias): al nivel 2, si no las paredes salen negras.
+            RenderSettings.ambientLight = estilo.Ambiente * 2.2f;
+            foreach (var l in Todos<Light>(s))
+                if (l.type == LightType.Directional) l.intensity = 0.55f;
             RenderSettings.fogColor = estilo.Niebla;
             EditorSceneManager.MarkSceneDirty(s);
             if (!string.IsNullOrEmpty(s.path)) EditorSceneManager.SaveScene(s);

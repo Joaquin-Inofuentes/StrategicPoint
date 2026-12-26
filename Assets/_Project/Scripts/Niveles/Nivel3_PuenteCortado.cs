@@ -289,8 +289,9 @@ namespace SP.Niveles
         // Soltar [E] un momento no borra lo avanzado: retrocede de a poco.
         static float Progreso(float actual, float dt, bool usando) => usando ? actual + dt : Mathf.Max(0f, actual - dt * 0.5f);
 
-        static void Accion(bool visible, string texto, float avanzado)
+        void Accion(bool visible, string texto, float avanzado)
         {
+            AccionEnPantalla = visible;
             AvisoUnico.Fijo("nivel_accion", visible ? texto + (avanzado > 0f ? $" {Mathf.Min(100, Mathf.RoundToInt(avanzado / SegundosPorCarga * 100f))}%" : "") : null);
         }
 

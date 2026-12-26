@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 using Unity.AI.Navigation;
 using SP.Actors;
 using SP.Ai;
+using SP.CameraSystem;
 using SP.Combat;
 using SP.Niveles;
 using SP.Player;
@@ -23,13 +24,16 @@ namespace SP.EditorTools
         const string MatDir = "Assets/_Project/Materials/Blocking/";
         const string PrefabEnemigo = "Assets/_Project/Prefabs/P_Soldier_Enemy.prefab";
         const string PrefabTanque = "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab";
+        const string EscenaBase = "Assets/_Project/Scenes/SC_Gameplay.unity";
+        // Raices de SC_Gameplay que son "el juego" (HUD, camaras, sistemas, escuadra, blindado, armas y luz); el resto es el nivel 1.
+        static readonly string[] RaicesDeJuego = { "UI_World", "UI_Canvas", "Vehicles", "Weapons", "Cameras", "Systems", "PlayerSquad", "Environment", "PostProceso_Noche" };
 
         static readonly Color ColEnemigo = new Color(0.95f, 0.25f, 0.20f), ColFlanker = new Color(0.95f, 0.55f, 0.15f), ColVigia = new Color(0.65f, 0.12f, 0.12f);
 
         static Transform raiz, marcadores;
         static readonly List<Soldier> enemigos = new List<Soldier>();
         static ProjectilePool pool;
-        static GameObject prefabSoldado;
+        static int capaDeMinimapa;
         static readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
 
         public static Transform Raiz => raiz;
@@ -147,23 +151,36 @@ namespace SP.EditorTools
         public static void Erizo(float x, float z) => Cubo("Erizo", "Cobertura", x, z, 2.2f, 1.6f, 2.2f, 0f, true, 500);
 
         // ---------------------------------------------------------------- unidades
-        static MethodInfo spawn;
-
         public static Soldier Enemigo(string nombre, RoleType rol, float x, float z, float y = 0f, Vector2[] ronda = null, int vida = 180)
         {
-            spawn = spawn ?? typeof(HeadlessTestRunner).GetMethod("SpawnSoldier", BindingFlags.NonPublic | BindingFlags.Static);
-            var col = rol == RoleType.Flanker ? ColFlanker : (nombre.Contains("Vigia") ? ColVigia : ColEnemigo);
-            var s = (Soldier)spawn.Invoke(null, new object[] { prefabSoldado, nombre, TeamId.Enemy, rol, new Vector3(x, y + 0.8f, z), col, pool, vida });
-            s.transform.SetParent(Hijo("Enemigos"), true);
-            var brain = s.GetComponent<AiBrain>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabEnemigo);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, Hijo("Enemigos"));
+            go.name = nombre;
+            go.transform.position = new Vector3(x, y + 0.8f, z);
+            var s = go.GetComponent<Soldier>();
+            s.Configure(nombre, TeamId.Enemy, rol, vida);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(s);
+            if (go.GetComponent<EnemyAlertIndicatorView>() == null) go.AddComponent<EnemyAlertIndicatorView>();
+            if (go.GetComponent<UnitLocatorCylinder>() == null) go.AddComponent<UnitLocatorCylinder>();
+            MinimapIcon.Spawn(go.transform, new Color(0.95f, 0.15f, 0.1f), capaDeMinimapa, 2f).EnableFogOfWar();
+
+            // Puntos de ronda vacios (sin esferas ni linea a la vista).
+            Transform[] marcas = null;
             if (ronda != null && ronda.Length > 1)
             {
-                var pts = new Vector3[ronda.Length];
-                for (int i = 0; i < pts.Length; i++) pts[i] = new Vector3(ronda[i].x, y + 0.8f, ronda[i].y);
-                var linea = PatrolRouteLine.Spawn(pts, new Color(0.95f, 0.6f, 0.2f));
-                linea.transform.SetParent(Hijo("Rondas"), true);
-                brain.SetPatrolWaypoints(linea.Markers);
+                var puntos = new GameObject("Ronda_" + nombre).transform;
+                puntos.SetParent(Hijo("Rondas"), false);
+                marcas = new Transform[ronda.Length];
+                for (int i = 0; i < marcas.Length; i++)
+                {
+                    marcas[i] = new GameObject("P" + (i + 1)).transform;
+                    marcas[i].SetParent(puntos, false);
+                    marcas[i].position = new Vector3(ronda[i].x, y + 0.8f, ronda[i].y);
+                }
             }
+            var brain = go.GetComponent<AiBrain>();
+            brain.SetPatrolWaypoints(marcas);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(brain);
             enemigos.Add(s);
             return s;
         }
@@ -230,48 +247,85 @@ namespace SP.EditorTools
         static List<Soldier> escuadra;
         static Vehicle blindado;
 
+        // La base es SC_Gameplay sin su nivel: mismo HUD, camaras, sistemas, escuadra y ajustes que el nivel 1.
+        // La escena se abre y Cerrar() la guarda con otro nombre: SC_Gameplay no se toca.
         public static void Base(string nombre, float anchoX, float largoZ, Vector3 spawnEscuadra)
         {
-            matCache.Clear(); enemigos.Clear(); spawn = null; marcadores = null;
-            HeadlessTestRunner.BuildDemoScene();
+            matCache.Clear(); enemigos.Clear(); marcadores = null;
+            var escena = EditorSceneManager.OpenScene(EscenaBase, OpenSceneMode.Single);
+            Lightmapping.lightingDataAsset = null;   // los lightmaps horneados son del nivel 1
 
-            // Vaciar el mundo de demo: obstaculos, bidones, patrullas y sus rondas (los iconos huerfanos del minimapa tambien).
-            foreach (var o in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            GameObject suelo = null;
+            foreach (var go in escena.GetRootGameObjects())
             {
-                if (o == null) continue;
-                string n = o.name;
-                if (o.parent == null && (n.StartsWith("Obstaculo_") || n.StartsWith("Bidon_") || n.StartsWith("Enemigo_Patrulla_") || n == "Enemigo_Demo" || n == "PatrolRoute"))
-                    Object.DestroyImmediate(o.gameObject);
+                if (System.Array.IndexOf(RaicesDeJuego, go.name) < 0) { Object.DestroyImmediate(go); continue; }
+                if (go.name != "Environment") continue;
+                for (int i = go.transform.childCount - 1; i >= 0; i--)
+                {
+                    var hijo = go.transform.GetChild(i).gameObject;
+                    if (hijo.name == "Ground") { hijo.transform.SetParent(null, true); suelo = hijo; }
+                    else if (hijo.name.StartsWith("Terrain")) Object.DestroyImmediate(hijo);
+                }
             }
-            foreach (var i in Object.FindObjectsByType<MinimapIcon>(FindObjectsInactive.Include))
-                if (i != null && i.Target == null) Object.DestroyImmediate(i.gameObject);
+            if (suelo == null) throw new System.InvalidOperationException("SC_Gameplay no tiene Environment/Ground");
 
             raiz = new GameObject("Nivel_" + nombre).transform;
 
-            var suelo = GameObject.Find("Ground");
-            suelo.transform.position = new Vector3(0f, -0.5f, 0f);
+            suelo.SetActive(true);
+            suelo.transform.SetPositionAndRotation(new Vector3(0f, -0.5f, 0f), Quaternion.identity);
             suelo.transform.localScale = new Vector3(anchoX, 1f, largoZ);
-            suelo.GetComponent<MeshRenderer>().sharedMaterial = MatDe("Piso");
-            var surface = suelo.GetComponent<NavMeshSurface>() ?? suelo.AddComponent<NavMeshSurface>();
+            var piso = suelo.GetComponent<MeshRenderer>();
+            piso.enabled = true;
+            piso.sharedMaterial = MatDe("Piso");
+
+            pool = null; blindado = null; capaDeMinimapa = 0;
+            escuadra = new List<Soldier>();
+            var armas = new List<Transform>();
+            var soldados = new List<Soldier>();
+            CameraRig rig = null; PlayerInputDriver driver = null;
+            foreach (var go in escena.GetRootGameObjects())
+            {
+                if (pool == null) pool = go.GetComponentInChildren<ProjectilePool>(true);
+                if (rig == null) rig = go.GetComponentInChildren<CameraRig>(true);
+                if (driver == null) driver = go.GetComponentInChildren<PlayerInputDriver>(true);
+                // El NavMesh se hornea sobre el piso de este plano; el del nivel 1 se va.
+                foreach (var n in go.GetComponentsInChildren<NavMeshSurface>(true)) Object.DestroyImmediate(n);
+                foreach (var v in go.GetComponentsInChildren<Vehicle>(true))
+                {
+                    if (v.name.StartsWith("Tanque_Enemigo")) Object.DestroyImmediate(v.gameObject);
+                    else if (blindado == null) blindado = v;
+                }
+                if (go == null) continue;
+                soldados.AddRange(go.GetComponentsInChildren<Soldier>(true));
+                if (go.name == "Weapons") foreach (Transform t in go.transform) armas.Add(t);
+            }
+            foreach (var s in soldados)
+                if (s != null && s.Team == TeamId.Player) escuadra.Add(s);
+                else if (s != null) Object.DestroyImmediate(s.gameObject);
+
+            // Iconos del minimapa de lo que ya no existe (y de paso la capa en la que van).
+            foreach (var go in escena.GetRootGameObjects())
+                foreach (var i in go.GetComponentsInChildren<MinimapIcon>(true))
+                {
+                    if (i == null) continue;
+                    if (i.Target == null) Object.DestroyImmediate(i.gameObject);
+                    else capaDeMinimapa = i.gameObject.layer;
+                }
+
+            var surface = suelo.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
             surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
 
-            pool = Object.FindAnyObjectByType<ProjectilePool>();
-            escuadra = new List<Soldier>();
-            Soldier vega = null;
-            foreach (var s in Object.FindObjectsByType<Soldier>())
-                if (s.Team == TeamId.Player) { escuadra.Add(s); if (s.name.Contains("Vega")) vega = s; }
-            prefabSoldado = PrefabUtility.GetCorrespondingObjectFromSource(vega.gameObject);
             string[] orden = { "Vega", "Kes", "Doc" };
             for (int i = 0; i < orden.Length; i++)
                 foreach (var s in escuadra)
                     if (s.name.Contains(orden[i])) s.transform.position = spawnEscuadra + new Vector3((i - 1) * 2.2f, 0.8f, i == 0 ? 0f : -1.5f);
 
-            blindado = Object.FindFirstObjectByType<Vehicle>();
             blindado.transform.position = spawnEscuadra + new Vector3(8f, 0.6f, -2f);
             blindado.transform.rotation = Quaternion.identity;
-            foreach (var p in Object.FindObjectsByType<WeaponPickup>())
-                p.transform.position = spawnEscuadra + new Vector3(-6f + (p.name.EndsWith("Rifle") ? 0f : p.name.EndsWith("Pistola") ? 1.2f : 2.4f), 0.4f, 4f);
+            if (driver != null) { driver.Vehicle = blindado; EditorUtility.SetDirty(driver); }
+            for (int i = 0; i < armas.Count; i++) armas[i].position = spawnEscuadra + new Vector3(-6f + 1.2f * i, 0.4f, 4f);
+            if (rig != null) { rig.usarPoseInicialRts = false; EditorUtility.SetDirty(rig); }   // la pose RTS a mano es del nivel 1
 
             Zona("Zona_Aliada", "ZonaAliada", spawnEscuadra.x, spawnEscuadra.z, 14f, 10f, spawnEscuadra.y);
         }
@@ -329,11 +383,20 @@ namespace SP.EditorTools
             }
         }
 
-        // La base de demo trae BattleManager (ganaria al matar a todos) y un cartel de "elimina a todos": aqui decide el director.
+        // La base trae BattleManager (ganaria al matar a todos) y un cartel de "elimina a todos": aqui decide el director.
         static void PrepararServicios()
         {
             foreach (var b in Object.FindObjectsByType<BattleManager>(FindObjectsInactive.Include)) Object.DestroyImmediate(b);
             foreach (var g in Object.FindObjectsByType<GameplaySceneBootstrap>(FindObjectsInactive.Include)) { g.ObjectiveBanner = null; EditorUtility.SetDirty(g); }
+            // Cartel de mision del nivel 1 en el primer cuadro: aqui lo anuncia el director.
+            foreach (var f in Object.FindObjectsByType<SP.UI.PhaseBannerView>(FindObjectsInactive.Include))
+            {
+                var t = f.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                if (t == null) continue;
+                t.text = ""; t.gameObject.SetActive(false);
+                var link = t.GetComponent<SP.UI.FondoOpacoLink>();
+                if (link != null && link.Fondo != null) link.Fondo.SetActive(false);
+            }
         }
 
         // ---------------------------------------------------------------- marcadores, objetivos y director

@@ -154,6 +154,8 @@ namespace SP.Core
                 for (int i = 0; i < cache.Count; i++)
                 {
                     var f = cache[i];
+                    // Los volumenes "no caminable" no traen componente: se toman de nuevo abajo (el de un muro caido ya no esta).
+                    if (f.shape == NavMeshBuildSourceShape.ModifierBox) continue;
                     var comp = componentesCache[s][i];
                     // Sin componente de origen se conserva; con collider se exige que siga vivo y encendido.
                     if (!ReferenceEquals(comp, null))
@@ -163,6 +165,7 @@ namespace SP.Core
                     }
                     fuentesVivas.Add(f);
                 }
+                AgregarVolumenes(s, fuentesVivas);
                 var bounds = (Bounds)miBounds.Invoke(s, new object[] { fuentesVivas });
                 return NavMeshBuilder.UpdateNavMeshDataAsync(s.navMeshData, s.GetBuildSettings(), fuentesVivas, bounds);
             }
@@ -171,6 +174,24 @@ namespace SP.Core
                 reflexionFallo = true;
                 GameLog.Line("NavMesh: cache de fuentes desactivada (" + e.GetType().Name + ")");
                 return null;
+            }
+        }
+
+        // Lo mismo que NavMeshSurface.AppendModifierVolumes, con los volumenes encendidos ahora.
+        static void AgregarVolumenes(NavMeshSurface s, List<NavMeshBuildSource> fuentes)
+        {
+            foreach (var m in NavMeshModifierVolume.activeModifiers)
+            {
+                if ((s.layerMask.value & (1 << m.gameObject.layer)) == 0 || !m.AffectsAgentType(s.agentTypeID)) continue;
+                if (s.collectObjects == CollectObjects.Children && !m.transform.IsChildOf(s.transform)) continue;
+                var escala = m.transform.lossyScale;
+                fuentes.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.ModifierBox,
+                    transform = Matrix4x4.TRS(m.transform.TransformPoint(m.center), m.transform.rotation, Vector3.one),
+                    size = new Vector3(m.size.x * Mathf.Abs(escala.x), m.size.y * Mathf.Abs(escala.y), m.size.z * Mathf.Abs(escala.z)),
+                    area = m.area
+                });
             }
         }
 
