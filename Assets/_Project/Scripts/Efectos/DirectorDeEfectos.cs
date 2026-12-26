@@ -86,8 +86,10 @@ namespace SP.Efectos
             InfluenciaDeCampo.Tick(dt);
             for (int i = 0; i < efectos.Count; i++)
             {
+                UnityEngine.Profiling.Profiler.BeginSample(efectos[i].Codigo);   // costo por efecto en el profiler
                 try { efectos[i].Tick(dt); }
                 catch (Exception e) { Fallo(efectos[i], e); }
+                UnityEngine.Profiling.Profiler.EndSample();
             }
             PresupuestoDeEfectos.MsDelUltimoCuadro = (float)reloj.Elapsed.TotalMilliseconds;
         }
