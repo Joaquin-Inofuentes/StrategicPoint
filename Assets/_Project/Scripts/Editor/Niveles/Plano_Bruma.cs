@@ -418,7 +418,7 @@ namespace SP.EditorTools
                 }
             }
             // monte del borde (fuera del area jugable: sin colisiones)
-            for (int i = 0; i < 2600; i++)
+            for (int i = 0; i < 1700; i++)
             {
                 var p = V(Azar(-236f, 236f), Azar(-236f, 236f));
                 float borde = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y));
@@ -454,7 +454,7 @@ namespace SP.EditorTools
                         }
                 }
             // matas y flores
-            for (int i = 0; i < 1400; i++)
+            for (int i = 0; i < 900; i++)
             {
                 var p = V(Azar(-196f, 196f), Azar(-196f, 196f));
                 if (DistanciaAlAgua(p) < 2f || DistanciaACamino(p) < MedioCamino + 1.5f || EnCampo(p, out _)) continue;
@@ -656,6 +656,10 @@ namespace SP.EditorTools
             director.barro = new Vector3[0];
             EditorUtility.SetDirty(director);
 
+            // Los parches cuadrados de la base (zona aliada y objetivo) no van sobre el terreno: las banderas ya marcan el lugar.
+            foreach (var go in escena.GetRootGameObjects())
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                    if (t != null && (t.name == "Zona_Aliada" || t.name == "Parche_Zona_Central")) UnityEngine.Object.DestroyImmediate(t.gameObject);
             Iluminar(escena);
             AssetDatabase.SaveAssets();
             string resumen = KitDePlano.Cerrar(Escena, $"Ciudadela Bruma: {ocupado.Count} obstaculos, {campos.Count} campos, {puentesDeSuelo.Length} puentes.");
@@ -750,16 +754,16 @@ namespace SP.EditorTools
             RenderSettings.ambientIntensity = 1f;
             var cielo = AssetDatabase.LoadAssetAtPath<Material>(DirArte + "/M_Cielo.mat");
             if (cielo == null) { cielo = new Material(Shader.Find("Skybox/Procedural")); AssetDatabase.CreateAsset(cielo, DirArte + "/M_Cielo.mat"); }
-            cielo.SetFloat("_SunSize", 0.035f); cielo.SetFloat("_AtmosphereThickness", 0.75f); cielo.SetFloat("_Exposure", 1.25f);
-            cielo.SetColor("_SkyTint", new Color(0.55f, 0.6f, 0.66f)); cielo.SetColor("_GroundColor", new Color(0.72f, 0.77f, 0.8f));
+            cielo.SetFloat("_SunSize", 0.035f); cielo.SetFloat("_AtmosphereThickness", 1f); cielo.SetFloat("_Exposure", 1.6f);
+            cielo.SetColor("_SkyTint", new Color(0.68f, 0.7f, 0.72f)); cielo.SetColor("_GroundColor", new Color(0.72f, 0.77f, 0.8f));
             EditorUtility.SetDirty(cielo);
             RenderSettings.skybox = cielo;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.75f, 0.81f, 0.86f);
-            RenderSettings.fogStartDistance = 110f;
-            RenderSettings.fogEndDistance = 620f;
+            RenderSettings.fogStartDistance = 180f;
+            RenderSettings.fogEndDistance = 900f;
 
             Light sol = null;
             foreach (var go in escena.GetRootGameObjects())
@@ -811,10 +815,10 @@ namespace SP.EditorTools
             SueloDeTerreno s = null;
             foreach (var go in escena.GetRootGameObjects()) if (s == null) s = go.GetComponentInChildren<SueloDeTerreno>(true);
             Vector3 P(float x, float z, float sobre) => new Vector3(x, s.Altura(new Vector3(x, 0f, z)) + sobre, z);
-            var niebla = RenderSettings.fog;
-            RenderSettings.fog = false;
+            float inicio = RenderSettings.fogStartDistance, fin = RenderSettings.fogEndDistance;
+            RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 5000f;   // la planta sin bruma (no apagarla: cambia de variante)
             KitDeTerreno.Foto(salida + "/bruma_planta.png", new Vector3(0f, 560f, -1f), Vector3.zero, 42f, 1400, 1400);
-            RenderSettings.fog = niebla;
+            RenderSettings.fogStartDistance = inicio; RenderSettings.fogEndDistance = fin;
             KitDeTerreno.Foto(salida + "/bruma_aerea.png", new Vector3(190f, 165f, -235f), new Vector3(-10f, 0f, 10f), 50f);
             KitDeTerreno.Foto(salida + "/bruma_tactica_centro.png", P(20f, -62f, 48f), P(0f, -2f, 0f));
             KitDeTerreno.Foto(salida + "/bruma_tactica_pueblo.png", P(125f, -105f, 36f), P(105f, -50f, 0f));
