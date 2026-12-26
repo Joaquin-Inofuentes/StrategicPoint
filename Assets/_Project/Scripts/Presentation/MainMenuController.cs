@@ -299,8 +299,8 @@ namespace SP.Presentation
             go.GetComponent<Image>().color = new Color(0.2f, 0.45f, 0.62f);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(anclaX, 0.07f);
-            rt.sizeDelta = new Vector2(320f * E, 56f * E);
-            Texto(go.transform, font, texto, F(26), new Vector2(0.5f, 0.5f), new Vector2(300f * E, 50f * E), Color.white);
+            rt.sizeDelta = new Vector2(210f, 46f);
+            Texto(go.transform, font, texto, 20, new Vector2(0.5f, 0.5f), new Vector2(200f, 36f), Color.white);
             var b = go.GetComponent<Button>();
             b.onClick.AddListener(() => MostrarPaginaDeNiveles(PaginaDeNiveles + salto));
             SP.UI.ButtonSfx.Attach(b);
@@ -320,18 +320,18 @@ namespace SP.Presentation
             var frt = panelNiveles.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelNiveles.transform, font, "ELEGI EL NIVEL", F(54), new Vector2(0.5f, 0.9f), new Vector2(1200f * E, 90f * E), Color.white);
+            Texto(panelNiveles.transform, font, "ELEGI EL NIVEL", 34, new Vector2(0.5f, 0.92f), new Vector2(700f, 46f), Color.white);
 
             // El grid: GridLayoutGroup 2 columnas, celdas fijas, centrado.
             var gridGO = new GameObject("GridNiveles", typeof(RectTransform), typeof(GridLayoutGroup));
             gridGO.transform.SetParent(panelNiveles.transform, false);
             var grt = gridGO.GetComponent<RectTransform>();
             grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f);
-            grt.sizeDelta = new Vector2(1000f * E, 560f * E);
-            grt.anchoredPosition = new Vector2(0f, -10f);
+            grt.sizeDelta = new Vector2(876f, 376f);
+            grt.anchoredPosition = new Vector2(0f, -2f);
             var grid = gridGO.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(480f * E, 260f * E);
-            grid.spacing = new Vector2(40f * E, 40f * E);
+            grid.cellSize = new Vector2(430f, 180f);
+            grid.spacing = new Vector2(16f, 16f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.MiddleCenter;
@@ -347,19 +347,20 @@ namespace SP.Presentation
                 bool ok = Jugable(ficha);
                 celda.GetComponent<Image>().color = ok ? ficha.Color : bloqueada;
                 var tc = new Color(1f, 1f, 1f, ok ? 1f : 0.42f);
-                Texto(celda.transform, font, ficha.Nombre, F(44), new Vector2(0.5f, 0.82f), new Vector2(440f * E, 60f * E), tc);
-                Texto(celda.transform, font, ok || ficha.Disponible ? ficha.Titulo : "PROXIMAMENTE", F(26), new Vector2(0.5f, 0.62f), new Vector2(440f * E, 40f * E), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
-                if (ok) Texto(celda.transform, font, ficha.Descripcion, F(18), new Vector2(0.5f, 0.33f), /* R19: 0,27 -> 0,33 (abajo va COMPLETADO/SIGUIENTE) */ new Vector2(440f * E, 120f * E), new Color(1f, 1f, 1f, 0.88f));
+                SP.UI.UiKit.Redondear(celda.GetComponent<Image>());
+                Texto(celda.transform, font, ficha.Nombre, 32, new Vector2(0.5f, 0.83f), new Vector2(400f, 40f), tc);
+                Texto(celda.transform, font, ok || ficha.Disponible ? ficha.Titulo : "PROXIMAMENTE", 20, new Vector2(0.5f, 0.64f), new Vector2(400f, 26f), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
+                if (ok) Texto(celda.transform, font, ficha.Descripcion, 18, new Vector2(0.5f, 0.36f), new Vector2(392f, 66f), new Color(1f, 1f, 1f, 0.95f));
                 else Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANA EL " + ficha.NombreRequerido : "BLOQUEADO", F(22), new Vector2(0.5f, 0.3f), new Vector2(440f * E, 60f * E), new Color(1f, 1f, 1f, 0.45f));
                 // R19 (punto 1, A7): estado de progreso (COMPLETADO · mm:ss / SIGUIENTE). Se guardan las referencias: al reabrir el panel
                 // cacheado se repinta sin buscar por nombre (RefrescarProgresoDeNiveles).
-                estadoDeNivel[i] = Texto(celda.transform, font, "", F(20), new Vector2(0.5f, 0.07f), new Vector2(440f * E, 26f * E), ColorCompletado);
+                estadoDeNivel[i] = Texto(celda.transform, font, "", 17, new Vector2(0.5f, 0.09f), new Vector2(400f, 22f), ColorCompletado);
                 var marca = new GameObject("MarcaCompletado", typeof(RectTransform), typeof(Image));
                 marca.transform.SetParent(celda.transform, false);
                 marcaDeNivel[i] = marca.GetComponent<Image>();
                 marcaDeNivel[i].color = ColorCompletado; marcaDeNivel[i].raycastTarget = false;
                 var mrt = marca.GetComponent<RectTransform>();
-                mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.07f); mrt.sizeDelta = new Vector2(18f * E, 18f * E);
+                mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.09f); mrt.sizeDelta = new Vector2(10f, 10f);
                 bordeDeNivel[i] = celda.AddComponent<Outline>();
                 bordeDeNivel[i].effectColor = ColorSiguiente; bordeDeNivel[i].effectDistance = new Vector2(4f * E, 4f * E);
                 var b = celda.GetComponent<Button>();
@@ -374,8 +375,8 @@ namespace SP.Presentation
             volver.GetComponent<Image>().color = new Color(0.3f, 0.3f, 0.34f);
             var vrt = volver.GetComponent<RectTransform>();
             vrt.anchorMin = vrt.anchorMax = new Vector2(0.5f, 0.07f);
-            vrt.sizeDelta = new Vector2(260f * E, 56f * E);
-            Texto(volver.transform, font, "VOLVER", F(26), new Vector2(0.5f, 0.5f), new Vector2(240f * E, 50f * E), Color.white);
+            vrt.sizeDelta = new Vector2(190f, 46f);
+            Texto(volver.transform, font, "VOLVER", 20, new Vector2(0.5f, 0.5f), new Vector2(180f, 36f), Color.white);
             var vb = volver.GetComponent<Button>();
             vb.onClick.AddListener(() => panelNiveles.SetActive(false));
             SP.UI.ButtonSfx.Attach(vb);
