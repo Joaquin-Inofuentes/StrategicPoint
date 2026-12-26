@@ -176,6 +176,8 @@ namespace SP.Presentation
         // Los enemigos especiales cambian el icono por el de su tipo (por defecto sale del arma que llevan).
         public void PonerIcono(Texture textura)
         {
+            if (soldier == null) soldier = GetComponent<Soldier>();   // en modo edicion (comprobaciones) OnEnable no corrio
+            if (soldier == null) return;
             if (marcador == null) Construir();
             texturaIcono = textura;
             RefrescarMaterialesDeEquipo();
