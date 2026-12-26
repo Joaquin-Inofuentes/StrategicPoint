@@ -67,11 +67,11 @@ namespace SP.EditorTools
         }
 
         // Pisos, calzadas, plataformas y techos: el borde irregular les hunde la cara de arriba y asoma la capa oscura de abajo.
-        // Los limites incluyen 0,5 m justos (la medida mas comun de los pisos de la Operacion).
+        // Los limites incluyen 0,5 m justos (la medida mas comun de los pisos de la Operacion; 0,75 cubre el redondeo de COH-VIS-07).
         public static bool EsLosa(Vector3 t)
         {
             float corto = Mathf.Min(t.x, t.z);
-            return t.x * t.z > 9f && (t.y <= 0.6f || (t.y < 1f && corto > 2f) || corto > 5f * t.y);
+            return t.x * t.z > 9f && (t.y <= 0.75f || (t.y < 1f && corto > 2f) || corto > 5f * t.y);
         }
 
         static int Redondear(Scene escena, string nombre)
