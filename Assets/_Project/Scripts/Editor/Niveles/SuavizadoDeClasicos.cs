@@ -71,6 +71,7 @@ namespace SP.EditorTools
             var ruta = $"{Dir}/{nombre}_bloques.asset";
             var mallas = new Dictionary<string, Mesh>();
             foreach (var viejo in AssetDatabase.LoadAllAssetsAtPath(ruta).OfType<Mesh>()) mallas[viejo.name] = viejo;
+            var rehechas = new HashSet<Mesh>();
             bool hayAsset = mallas.Count > 0;
             int n = 0;
             foreach (var raiz in escena.GetRootGameObjects())
@@ -79,16 +80,31 @@ namespace SP.EditorTools
                     if (!r.TryGetComponent<MeshFilter>(out var f)) continue;
                     var e = r.transform.lossyScale;
                     var t = new Vector3(Mathf.Abs(e.x), Mathf.Abs(e.y), Mathf.Abs(e.z));
+                    // Lo ya suavizado se rehace en su lugar (asi un cambio de forma llega sin tocar la escena).
+                    var actual = f.sharedMesh;
+                    if (actual != null && AssetDatabase.GetAssetPath(actual) == ruta)
+                    {
+                        if (rehechas.Add(actual))
+                        {
+                            var nueva = Bloque(t, Variante(r.transform));
+                            nueva.name = actual.name;
+                            EditorUtility.CopySerialized(nueva, actual);
+                            EditorUtility.SetDirty(actual);
+                            Object.DestroyImmediate(nueva);
+                        }
+                        continue;
+                    }
                     if (!SeRedondea(r, f, t)) continue;
                     var q = new Vector3Int(Mathf.RoundToInt(t.x * 5f), Mathf.RoundToInt(t.y * 5f), Mathf.RoundToInt(t.z * 5f));
-                    int variante = Mathf.Abs(Mathf.RoundToInt(r.transform.position.x * 3f + r.transform.position.z * 7f)) % 4;
+                    int variante = Variante(r.transform);
                     var clave = $"b_{q.x}_{q.y}_{q.z}_{variante}";
                     if (!mallas.TryGetValue(clave, out var malla))
                     {
                         malla = Bloque(t, variante);
                         malla.name = clave;
-                        if (hayAsset) AssetDatabase.AddObjectToAsset(malla, ruta);
-                        else { AssetDatabase.CreateAsset(malla, ruta); hayAsset = true; }
+                        // El objeto principal toma el nombre del archivo: va uno vacio y las mallas cuelgan de el.
+                        if (!hayAsset) { AssetDatabase.CreateAsset(new Mesh(), ruta); hayAsset = true; }
+                        AssetDatabase.AddObjectToAsset(malla, ruta);
                         mallas[clave] = malla;
                     }
                     f.sharedMesh = malla;
@@ -96,6 +112,8 @@ namespace SP.EditorTools
                 }
             return n;
         }
+
+        static int Variante(Transform t) => Mathf.Abs(Mathf.RoundToInt(t.position.x * 3f + t.position.z * 7f)) % 4;
 
         // Prisma achaflanado a lo largo del eje horizontal mayor, en espacio unitario (-0,5..0,5). Las irregularidades van SIEMPRE
         // hacia adentro y las dos puntas quedan enteras: las medidas exteriores (bounds) no cambian.
@@ -132,21 +150,28 @@ namespace SP.EditorTools
             }
 
             var verts = new List<Vector3>();
-            void Tri(Vector3 a, Vector3 b, Vector3 c)
+            var eje = enX ? Vector3.right : Vector3.forward;
+            void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 afuera)
             {
-                // Siempre hacia afuera del centro.
-                if (Vector3.Dot(Vector3.Cross(b - a, c - a), (a + b + c) / 3f) < 0f) (b, c) = (c, b);
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), afuera) < 0f) (b, c) = (c, b);
                 verts.Add(a); verts.Add(b); verts.Add(c);
+            }
+            // Caras del costado: hacia afuera del EJE del prisma (no del centro: en un muro largo eso las daba vuelta).
+            Vector3 Radial(Vector3 a, Vector3 b, Vector3 c)
+            {
+                var m = (a + b + c) / 3f;
+                return m - eje * Vector3.Dot(m, eje);
             }
             for (int i = 0; i < tramos; i++)
                 for (int k = 0; k < 8; k++)
                 {
                     int s = (k + 1) % 8;
-                    Tri(anillos[i][k], anillos[i][s], anillos[i + 1][s]);
-                    Tri(anillos[i][k], anillos[i + 1][s], anillos[i + 1][k]);
+                    Vector3 a = anillos[i][k], b = anillos[i][s], c = anillos[i + 1][s], d = anillos[i + 1][k];
+                    Tri(a, b, c, Radial(a, b, c));
+                    Tri(a, c, d, Radial(a, c, d));
                 }
             foreach (var tapa in new[] { anillos[0], anillos[tramos] })
-                for (int k = 1; k < 7; k++) Tri(tapa[0], tapa[k], tapa[k + 1]);
+                for (int k = 1; k < 7; k++) Tri(tapa[0], tapa[k], tapa[k + 1], eje * Vector3.Dot(tapa[0], eje));
 
             var uvs = new Vector2[verts.Count];
             for (int i = 0; i < verts.Count; i += 3)

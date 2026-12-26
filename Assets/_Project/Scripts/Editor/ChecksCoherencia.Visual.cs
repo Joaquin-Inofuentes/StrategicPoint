@@ -53,5 +53,14 @@ namespace SP.EditorTools
             }
             return fallas;
         }
+
+        [Coherencia("COH-VIS-04")]
+        public static List<string> CadaNivelTieneFondoDeMinimapa()
+        {
+            var fallas = new List<string>();
+            foreach (var escena in MinimapaHorneado.Escenas)
+                if (Resources.Load<GameObject>(SP.Presentation.FondoDeMinimapa.Carpeta + escena) == null) fallas.Add(escena + ": sin fondo (correr MinimapaHorneado.Correr)");
+            return fallas;
+        }
     }
 }

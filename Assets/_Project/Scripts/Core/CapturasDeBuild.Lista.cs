@@ -383,7 +383,7 @@ namespace SP.Core
         {
             var apag = new List<Camera>();
             foreach (var c in Camera.allCameras) if (c != null && c.enabled && c.targetTexture == null) { c.enabled = false; apag.Add(c); }
-            var go = new GameObject(nombre); var cam = go.AddComponent<Camera>(); cam.depth = 100f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 900f; cam.clearFlags = CameraClearFlags.Skybox;
+            var go = new GameObject(nombre); var cam = go.AddComponent<Camera>(); cam.depth = 100f; cam.cullingMask &= ~LayerMask.GetMask("Minimap"); cam.nearClipPlane = 0.1f; cam.farClipPlane = 900f; cam.clearFlags = CameraClearFlags.Skybox;
             finalizadores.Add(() => { foreach (var c in apag) if (c != null) c.enabled = true; if (go != null) Destroy(go); });
             return cam;
         }
