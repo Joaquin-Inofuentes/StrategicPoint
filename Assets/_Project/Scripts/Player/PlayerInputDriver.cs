@@ -1168,7 +1168,8 @@ namespace SP.Player
             // un panel modal tapando toda la pantalla. El click quedaba
             // "comido" por este re-bloqueo en vez de llegarle al boton: se
             // veia como que Reintentar/Salir no respondian a nada.
-            bool modalShowing = (Outcome != null && Outcome.IsShowing) || (PauseRef != null && PauseRef.IsPaused) || SP.Operacion.MenuDeTrampas.Abierto;
+            bool modalShowing = (Outcome != null && Outcome.IsShowing) || (PauseRef != null && PauseRef.IsPaused) || SP.Operacion.MenuDeTrampas.Abierto
+                || (SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta);   // tienda de Dominio: hace falta el cursor
             // Orbitando la camara RTS (tecla de rotar apretada) el cursor tambien se bloquea y se esconde.
             if (Rig.Mode != ControlMode.Rts || modalShowing) orbitandoRts = false;
             bool wantsLock = (Rig.Mode == ControlMode.Fps || orbitandoRts) && !modalShowing;

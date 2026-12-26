@@ -62,7 +62,12 @@ namespace SP.Efectos
                 var n = nubes[i];
                 n.Edad += dt;
                 if (n.Edad >= n.Vida) { Cerrar(i); continue; }
-                var deriva = Contexto.Viento * ArrastreDelViento + CB16_LavadoDeRotor.Empuje(n.Centro);
+                var rotor = CB16_LavadoDeRotor.Empuje(n.Centro);
+                var deriva = Contexto.Viento * ArrastreDelViento + rotor;
+                // Rafagas de CB-28 (explosiones, derrumbes) sobre el viento general; sin CB-28 no hay.
+                var viento = CB28_Viento.VientoEn(n.Centro);
+                if (viento != Vector3.zero) deriva += viento - Contexto.Viento - rotor;
+                deriva.y = 0f;
                 n.Centro += deriva * dt;
                 float crece = Mathf.SmoothStep(0.3f, 1f, n.Edad / Crecimiento);
                 float queda = Mathf.Clamp01((n.Vida - n.Edad) / Disipacion);

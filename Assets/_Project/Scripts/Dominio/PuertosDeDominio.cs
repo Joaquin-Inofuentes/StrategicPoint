@@ -3,6 +3,7 @@ using SP.Actors;
 using SP.Ai;
 using SP.Combat;
 using SP.Core;
+using SP.Enemigos;
 using SP.Player;
 using SP.Vehicles;
 using UnityEngine;
@@ -36,7 +37,13 @@ namespace SP.Dominio
     public sealed class TropaSoldado : ITropaDeDominio
     {
         public readonly Soldier Soldado;
-        public TropaSoldado(Soldier soldado) => Soldado = soldado;
+        readonly EnemigoDeCampo especial;   // obedece por DestinoDeMarcha (el dron y el mortero no marchan)
+        public TropaSoldado(Soldier soldado)
+        {
+            Soldado = soldado;
+            var e = soldado.GetComponent<EnemigoDeCampo>();
+            if (e != null && !(e is EnemigoDron) && !(e is EnemigoMortero)) especial = e;
+        }
 
         public int Id => Soldado.Id;
         public TeamId Bando => Soldado.Team;
@@ -48,15 +55,20 @@ namespace SP.Dominio
             get
             {
                 if (!Viva || Soldado.Role == RoleType.Civilian || !Soldado.gameObject.activeInHierarchy) return false;
+                if (especial != null) return true;
+                if (TorretaFija.De(Soldado) != null) return false;
                 var c = Soldado.Brain;
                 return c != null && c.enabled && !c.Anulado && !c.MontadoEnVehiculo && !OrderService.LoManejaElJugador(Soldado);
             }
         }
-        public bool Ociosa => Soldado.Brain != null && !Soldado.Brain.TieneOrden && Soldado.Brain.CurrentTarget == null;
+        public bool Ociosa => especial != null
+            ? !especial.DestinoDeMarcha.HasValue || (especial.DestinoDeMarcha.Value - Posicion).sqrMagnitude < 16f
+            : Soldado.Brain != null && !Soldado.Brain.TieneOrden && Soldado.Brain.CurrentTarget == null;
 
         // Directo al cerebro: OrderService dibuja su marca y avisa por cada soldado, y aqui las ordenes se repiten solas.
         public void MoverA(Vector3 punto)
         {
+            if (especial != null) { especial.DestinoDeMarcha = punto; return; }
             var c = Soldado.Brain;
             if (c == null) return;
             c.IsPossessedByPlayer = false;
@@ -65,6 +77,7 @@ namespace SP.Dominio
 
         public void Seguir(Soldier lider, Vector3 punto)
         {
+            if (especial != null) { MoverA(punto); return; }
             var c = Soldado.Brain;
             if (c == null) return;
             if (lider == null || lider == Soldado) { MoverA(punto); return; }

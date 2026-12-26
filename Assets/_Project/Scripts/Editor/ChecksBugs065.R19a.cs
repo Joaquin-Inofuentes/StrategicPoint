@@ -135,8 +135,9 @@ namespace SP.EditorTools
             foreach (var x in Esperar(0.8f)) yield return x;
             var mm = Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
             if (mm == null) { R19aRestaurarPrefs(prefs); Fin("FALLO no hay MainMenuController"); yield break; }
-            // Tarjetas (2026-12-15, #51): TUTORIAL | NIVEL 1 · STRATEGIC POINT (jugable) | NIVEL 2 · OPERACION CUARTEL (jugable) | NIVEL 3 · PROXIMAMENTE (bloqueado)
-            string[] tarjetasEsperadas = { "TUTORIAL · ", "NIVEL 1 · STRATEGIC POINT", "NIVEL 2 · OPERACION CUARTEL", "NIVEL 3 · PROXIMAMENTE" };
+            // Tarjetas (2026-12-15, #51): TUTORIAL | NIVEL 1 · STRATEGIC POINT (jugable) | NIVEL 2 · OPERACION CUARTEL (jugable) | NIVEL 3 · PUENTE CORTADO (bloqueado hasta ganar la Operacion)
+            string[] tarjetasEsperadas = { "TUTORIAL · ", "NIVEL 1 · STRATEGIC POINT", "NIVEL 2 · OPERACION CUARTEL", "NIVEL 3 · PUENTE CORTADO" };
+            ProgresoDeNiveles.Borrar(ProgresoDeNiveles.IdOperacion);   // Fase Coherencia: el NIVEL 3 se abre al ganar la Operacion
             for (int c = 1; c <= 4; c++)
                 W8Ok(ref ok, MainMenuController.TextoDeTarjeta(c).StartsWith(tarjetasEsperadas[c - 1]) && MainMenuController.TarjetaJugable(c) == (c != 4), sb,
                     $"tarjeta {c} '{MainMenuController.TextoDeTarjeta(c)}' jugable={MainMenuController.TarjetaJugable(c)}");

@@ -195,8 +195,8 @@ namespace SP.Niveles
             {
                 if (cargas[i] == null) continue;
                 CB24_Mortero.Impactar(cargas[i].position);
-                AudioDirector.PlayAt(SfxKind.VoladuraPuente, cargas[i].position, 1f);
             }
+            AudioDirector.PlayAt(SfxKind.VoladuraPuente, Punto("M_Obj_3"), 1f);
         }
 
         // -------------------------------------------------------------- fase 4: otra orilla

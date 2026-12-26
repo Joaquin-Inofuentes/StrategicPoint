@@ -40,7 +40,7 @@ namespace SP.Dominio
     }
 
     // DOMINIO (7.H): cobra, demora y entrega soldados, torretas, vehiculos tripulados, apoyos y especiales.
-    public class TiendaDeUnidades : MonoBehaviour
+    public class TiendaDeUnidades : MonoBehaviour, ITiendaDeDominio
     {
         public const float SegundosDeParacaidas = 4f;
         public const float SegundosDeAvisoDeMortero = 1.8f, RadioDeMortero = 4.5f;
@@ -96,6 +96,9 @@ namespace SP.Dominio
             return c;
         }
 
+        ResultadoDeCompra ITiendaDeDominio.Comprar(TeamId bando, TipoDeCompra tipo, Vector3 punto) => Comprar(bando, tipo, (Vector3?)punto);
+        ConteoDeTropa ITiendaDeDominio.Contar(TeamId bando, TipoDeCompra tipo) => Conteo(bando, tipo);
+
         public ResultadoDeCompra Validar(TeamId bando, TipoDeCompra tipo)
             => CatalogoDeUnidades.Validar(tipo, bando, director.Economia.Creditos(bando), Conteo(bando, tipo), director.Tablero.BanderasDe(bando));
 
@@ -106,7 +109,6 @@ namespace SP.Dominio
                 ? ResultadoDeCompra.NoDisponibleParaElBando
                 : director.Economia.Comprar(bando, tipo, Conteo(bando, tipo));
             Intento?.Invoke(bando, tipo, r);
-            if (bando == TeamId.Player) Sonar(r == ResultadoDeCompra.Ok ? SfxKind.CompraHecha : SfxKind.CompraRechazada, director.CuartelDe(bando).transform.position);
             if (r != ResultadoDeCompra.Ok) return r;
 
             var item = CatalogoDeUnidades.Item(tipo);
@@ -114,7 +116,7 @@ namespace SP.Dominio
             if (tipo == TipoDeCompra.Blindado)
             {
                 pedido.Resta = SegundosDeParacaidas;
-                if (Application.isPlaying) CB35_Refuerzos.Entregar(director.CuartelDe(bando).transform.position, TipoDeRefuerzo.Blindado);
+                if (Application.isPlaying) CB35_Refuerzos.Entregar(director.CuartelDe(bando).transform.position, TipoDeRefuerzo.Blindado, bando);
             }
             if (pedido.Resta <= 0f) Entregar(pedido);
             else enCamino.Add(pedido);
@@ -146,7 +148,7 @@ namespace SP.Dominio
                 var (punto, resta) = morteros[i];
                 if (resta - dt > 0f) { morteros[i] = (punto, resta - dt); continue; }
                 morteros.RemoveAt(i);
-                if (Application.isPlaying) { CB24_Mortero.Impactar(punto); ImpactFx.SpawnExplosion(punto, RadioDeMortero, true); }
+                if (Application.isPlaying) CB24_Mortero.Impactar(punto);   // CB-24 ya trae explosion, sonido y crater
                 KitDeEnemigo.DanarEnRadio(punto, RadioDeMortero, DanoDeMortero, -1);
             }
             // Los vehiculos sin conductor vivo se quedan donde estan.
@@ -183,7 +185,9 @@ namespace SP.Dominio
             if (Application.isPlaying)
             {
                 if (u.Soldado != null) { UnitLabelView.RegistrarTodas(); RevivePromptView.RegistrarTodas(); }
-                Sonar(SfxKind.RefuerzoLlegando, director.CuartelDe(p.Bando).transform.position);
+                // CB-35 pone el humo y el sonido; torreta y blindado ya lo pidieron por su cuenta.
+                if (u.Soldado != null) CB35_Refuerzos.Entregar(u.Soldado.transform.position, TipoDeRefuerzo.Soldados, p.Bando);
+                else if (p.Tipo == TipoDeCompra.VehiculoLigero) CB35_Refuerzos.Entregar(u.Vehiculo.transform.position, TipoDeRefuerzo.VehiculoLigero, p.Bando);
             }
             Entregada?.Invoke(u);
         }
@@ -406,7 +410,7 @@ namespace SP.Dominio
             Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), p.Bando);
             Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), p.Bando);
             var t = TorretaFija.Instalar(g);
-            if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta);
+            if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta, p.Bando);
             return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t };
         }
 
@@ -469,11 +473,6 @@ namespace SP.Dominio
                     morteros.Add((punto, SegundosDeAvisoDeMortero));
                     break;
             }
-        }
-
-        static void Sonar(SfxKind sonido, Vector3 en)
-        {
-            if (Application.isPlaying) AudioDirector.PlayAt(sonido, en, 0.7f);
         }
 
         static void Quitar(UnityEngine.Object o)

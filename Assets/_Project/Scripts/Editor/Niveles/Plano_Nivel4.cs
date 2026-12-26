@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using SP.Actors;
 using SP.Combat;
+using SP.Efectos;
 using SP.Niveles;
 using SP.Presentation;
 
@@ -91,6 +92,11 @@ namespace SP.EditorTools
                 KitDePlano.Enemigo("Enemigo_Centinela_4", RoleType.Enemy, 2f, 16f, 0f, KitDePlano.Rect(2f, 19f, 5f, 3f), 120),
             };
 
+            // Antorchas y fugas de CB-31: el vestidor pone el punto de la antorcha en cada chimenea.
+            KitDePlano.Cubo("Chimenea_Antorcha_1", "Torre", -50f, 50f, 2.5f, 12f, 2.5f);
+            KitDePlano.Cubo("Chimenea_Antorcha_2", "Torre", 50f, -31f, 2.5f, 10f, 2.5f);
+            foreach (var c in centros) Fuga(c.x + 4.6f, 2.2f, c.y, Vector3.right);
+
             KitDePlano.Letrero("REFINERIA EN LLAMAS", 0f, -40f, 6f);
             KitDePlano.Letrero("SALIDA", 30f, 57f, 5.5f);
 
@@ -130,6 +136,15 @@ namespace SP.EditorTools
             d.zonaSalida = salida;
             EditorUtility.SetDirty(d);
             return KitDePlano.Cerrar("SC_Nivel4", "Infiltrar, sabotear 3 tanques, huir y extraer.");
+        }
+
+        static void Fuga(float x, float y, float z, Vector3 direccion)
+        {
+            var g = new GameObject("PuntoDeVapor_Tanque");
+            g.transform.SetParent(KitDePlano.Raiz, false);
+            g.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.LookRotation(direccion + Vector3.up * 0.4f));
+            var p = g.AddComponent<PuntoDeVapor>();
+            p.tipo = TipoDeVapor.Fuga;
         }
 
         static GameObject Cierre(int n, float x, float z, float ancho, float fondo)

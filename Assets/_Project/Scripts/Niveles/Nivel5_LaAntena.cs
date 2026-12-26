@@ -153,6 +153,7 @@ namespace SP.Niveles
         // ---------------------------------------------------------------- fase 4: resistir
         void EmpezarResistencia()
         {
+            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.SirenaDeBase, Punto("M_Antena"), 0.9f, 1f);
             EnemigoOficial.Refuerzos = Refuerzos;
             var destino = Punto("M_Antena");
             oleadas = new Oleadas(new[]
@@ -254,7 +255,6 @@ namespace SP.Niveles
             CB25_Bengala.Lanzar(p + new Vector3(-7f, 2f, 0f));
             CB25_Bengala.Lanzar(p + new Vector3(0f, 2f, 7f));
             CB25_Bengala.Lanzar(p + new Vector3(7f, 2f, 0f));
-            AudioDirector.PlayAt(SfxKind.BengalaSilbido, p + Vector3.up * 2f, 1f, 1f);
         }
 
         protected override void OnDisable()

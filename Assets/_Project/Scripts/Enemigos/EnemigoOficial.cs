@@ -181,7 +181,7 @@ namespace SP.Enemigos
             senala = 1.4f;
             var punto = transform.position - transform.forward * 8f;
             CB25_Bengala.Lanzar(transform.position + Vector3.up * 2f);
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.BengalaSilbido, transform.position + Vector3.up * 2f, 1f, 1f);
+            CB22_HumoTactico.Lanzar(punto, 4f, 10f);   // cortina donde entra la tanda
             Pedir(punto, RefuerzosPorTanda);
         }
 

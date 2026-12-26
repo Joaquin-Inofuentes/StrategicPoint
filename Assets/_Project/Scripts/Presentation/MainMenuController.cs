@@ -190,13 +190,15 @@ namespace SP.Presentation
         public string UltimoNivelPedido { get; private set; }
 
         // 2026-12-15 (#51): tarjeta 1 = TUTORIAL (no es un nivel), tarjeta 2 = NIVEL 1 (Strategic Point, mision clasica), 3 = NIVEL 2 (Operacion Cuartel).
-        // Fase Coherencia (P1.1): 8 tarjetas en 2 paginas de 2x2. Las nuevas quedan bloqueadas (Disponible = false) hasta su ola;
-        // con -nivelesdev se desbloquean las que ya tienen escena. El nivel viejo (MostrarDificultad) es la tarjeta 2.
+        // Fase Coherencia (P1.1, P4.9): 8 tarjetas en 2 paginas de 2x2. N3 se abre al ganar la Operacion, N4 al ganar N3 y N5 al ganar
+        // N4; DOMINIO siempre esta abierto y -nivelesdev abre todo. El nivel viejo (MostrarDificultad) es la tarjeta 2.
         sealed class Tarjeta
         {
             public string Nombre, Pedido, Titulo, Descripcion, Escena;   // Escena: solo las nuevas (null = reservada o de la campana actual)
             public bool Disponible;
             public int IdDeProgreso = -1;   // ProgresoDeNiveles (-1 = sin progreso)
+            public int Requiere = -1;       // id que hay que completar para abrirla (-1 = abierta)
+            public string NombreRequerido;  // tarjeta que la abre, para el cartel
             public Color Color;
         }
 
@@ -209,13 +211,13 @@ namespace SP.Presentation
                 Descripcion = "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad." },
             new Tarjeta { Nombre = "NIVEL 2", Pedido = "Nivel 2", Titulo = "OPERACION CUARTEL", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdOperacion, Color = new Color(0.62f, 0.33f, 0.16f),
                 Descripcion = "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero." },
-            new Tarjeta { Nombre = "NIVEL 3", Pedido = "Nivel 3", Titulo = "PUENTE CORTADO", Escena = "SC_Nivel3", IdDeProgreso = ProgresoDeNiveles.IdNivel3, Color = new Color(0.22f, 0.36f, 0.3f),
+            new Tarjeta { Nombre = "NIVEL 3", Pedido = "Nivel 3", Titulo = "PUENTE CORTADO", Escena = "SC_Nivel3", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel3, Requiere = ProgresoDeNiveles.IdOperacion, NombreRequerido = "NIVEL 2", Color = new Color(0.22f, 0.36f, 0.3f),
                 Descripcion = "Un valle bajo la lluvia y un puente que hay que cruzar." },
-            new Tarjeta { Nombre = "NIVEL 4", Pedido = "Nivel 4", Titulo = "REFINERIA EN LLAMAS", Escena = "SC_Nivel4", IdDeProgreso = ProgresoDeNiveles.IdNivel4, Color = new Color(0.55f, 0.27f, 0.14f),
+            new Tarjeta { Nombre = "NIVEL 4", Pedido = "Nivel 4", Titulo = "REFINERIA EN LLAMAS", Escena = "SC_Nivel4", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel4, Requiere = ProgresoDeNiveles.IdNivel3, NombreRequerido = "NIVEL 3", Color = new Color(0.55f, 0.27f, 0.14f),
                 Descripcion = "Fuego de gas, vapor y ceniza entre los tanques de la refineria." },
-            new Tarjeta { Nombre = "NIVEL 5", Pedido = "Nivel 5", Titulo = "LA ANTENA", Escena = "SC_Nivel5", IdDeProgreso = ProgresoDeNiveles.IdNivel5, Color = new Color(0.2f, 0.3f, 0.45f),
+            new Tarjeta { Nombre = "NIVEL 5", Pedido = "Nivel 5", Titulo = "LA ANTENA", Escena = "SC_Nivel5", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel5, Requiere = ProgresoDeNiveles.IdNivel4, NombreRequerido = "NIVEL 4", Color = new Color(0.2f, 0.3f, 0.45f),
                 Descripcion = "Toma la antena del enemigo." },
-            new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA LA BANDERA", Escena = "SC_Dominio", IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
+            new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA LA BANDERA", Escena = "SC_Dominio", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
                 Descripcion = "Toma banderas, compra unidades y lideralas." },
             new Tarjeta { Nombre = "RESERVADO", Pedido = "Reservado", Titulo = "PROXIMAMENTE", Color = new Color(0.2f, 0.22f, 0.26f), Descripcion = "" },
         };
@@ -223,15 +225,15 @@ namespace SP.Presentation
         public const string ArgumentoNivelesDev = "-nivelesdev";
         public const int TarjetasPorPagina = 4;
         static bool NivelesDev => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ArgumentoNivelesDev) >= 0;
-        static bool Jugable(Tarjeta t) => t.Disponible || (t.Escena != null && NivelesDev);
+        static bool Jugable(Tarjeta t) => (t.Escena != null && NivelesDev) || (t.Disponible && (t.Requiere < 0 || ProgresoDeNiveles.EstaCompleto(t.Requiere)));
         static Tarjeta TarjetaNumero(int n) => n >= 1 && n <= Tarjetas.Length ? Tarjetas[n - 1] : null;
 
         public static int CantidadDeTarjetas => Tarjetas.Length;
-        // "NOMBRE · TITULO" de la tarjeta n (1..8) y si se puede jugar. Bloqueada: el titulo es PROXIMAMENTE. Para los checks (sin Find).
+        // "NOMBRE · TITULO" de la tarjeta n (1..8) y si se puede jugar. Sin contenido: el titulo es PROXIMAMENTE. Para los checks (sin Find).
         public static string TextoDeTarjeta(int n)
         {
             var t = TarjetaNumero(n);
-            return t == null ? "" : t.Nombre + " · " + (Jugable(t) ? t.Titulo : "PROXIMAMENTE");
+            return t == null ? "" : t.Nombre + " · " + (Jugable(t) || t.Disponible ? t.Titulo : "PROXIMAMENTE");
         }
         public static bool TarjetaJugable(int n) => TarjetaNumero(n) != null && Jugable(TarjetaNumero(n));
 
@@ -305,9 +307,9 @@ namespace SP.Presentation
                 celda.GetComponent<Image>().color = ok ? ficha.Color : bloqueada;
                 var tc = new Color(1f, 1f, 1f, ok ? 1f : 0.42f);
                 Texto(celda.transform, font, ficha.Nombre, F(44), new Vector2(0.5f, 0.82f), new Vector2(440f * E, 60f * E), tc);
-                Texto(celda.transform, font, ok ? ficha.Titulo : "PROXIMAMENTE", F(26), new Vector2(0.5f, 0.62f), new Vector2(440f * E, 40f * E), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
+                Texto(celda.transform, font, ok || ficha.Disponible ? ficha.Titulo : "PROXIMAMENTE", F(26), new Vector2(0.5f, 0.62f), new Vector2(440f * E, 40f * E), ok ? new Color(1f, 0.93f, 0.6f) : new Color(1f, 1f, 1f, 0.35f));
                 if (ok) Texto(celda.transform, font, ficha.Descripcion, F(18), new Vector2(0.5f, 0.33f), /* R19: 0,27 -> 0,33 (abajo va COMPLETADO/SIGUIENTE) */ new Vector2(440f * E, 120f * E), new Color(1f, 1f, 1f, 0.88f));
-                else Texto(celda.transform, font, "BLOQUEADO", F(22), new Vector2(0.5f, 0.3f), new Vector2(440f * E, 40f * E), new Color(1f, 1f, 1f, 0.3f));
+                else Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANA EL " + ficha.NombreRequerido : "BLOQUEADO", F(22), new Vector2(0.5f, 0.3f), new Vector2(440f * E, 60f * E), new Color(1f, 1f, 1f, 0.45f));
                 // R19 (punto 1, A7): estado de progreso (COMPLETADO · mm:ss / SIGUIENTE). Se guardan las referencias: al reabrir el panel
                 // cacheado se repinta sin buscar por nombre (RefrescarProgresoDeNiveles).
                 estadoDeNivel[i] = Texto(celda.transform, font, "", F(20), new Vector2(0.5f, 0.07f), new Vector2(440f * E, 26f * E), ColorCompletado);
@@ -361,9 +363,10 @@ namespace SP.Presentation
                 var t = estadoDeNivel[i];
                 if (t == null) continue;
                 bool completo = Jugable(Tarjetas[i]) && id >= 0 && ProgresoDeNiveles.EstaCompleto(id);
-                // SIGUIENTE = el Nivel 2 (Operacion) cuando el tutorial esta completo y la operacion todavia no.
-                bool siguiente = id == ProgresoDeNiveles.IdOperacion && Jugable(Tarjetas[i])
-                    && ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial) && !ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
+                // SIGUIENTE = el que sigue en la campana: ya se gano el anterior y este todavia no.
+                int previo = id == ProgresoDeNiveles.IdOperacion ? ProgresoDeNiveles.IdTutorial : Tarjetas[i].Requiere;
+                bool siguiente = previo >= 0 && id >= 0 && Jugable(Tarjetas[i])
+                    && ProgresoDeNiveles.EstaCompleto(previo) && !ProgresoDeNiveles.EstaCompleto(id);
                 if (completo)
                 {
                     float mejor = ProgresoDeNiveles.MejorTiempo(id);
@@ -372,6 +375,9 @@ namespace SP.Presentation
                 }
                 else if (siguiente) { t.text = TextoSiguiente; t.color = ColorSiguiente; }
                 else t.text = "";
+                // Dominio guarda ademas el mejor puntaje, se gane o se pierda.
+                if (id == ProgresoDeNiveles.IdDominio && SP.Dominio.DominioDirector.MejorPuntaje > 0)
+                    t.text += (t.text.Length > 0 ? " · " : "") + "MEJOR " + SP.Dominio.DominioDirector.MejorPuntaje + " PTS";
                 if (marcaDeNivel[i] != null)
                 {
                     marcaDeNivel[i].enabled = completo;
@@ -390,6 +396,7 @@ namespace SP.Presentation
             var ficha = TarjetaNumero(n);
             UltimoNivelPedido = ficha != null ? ficha.Pedido : "Nivel " + (n - 1);
             if (ficha == null || !Jugable(ficha)) { MostrarEnDesarrollo(n); return; }
+            if (ficha.Escena == "SC_Dominio") { MostrarAjustesDeDominio(); return; }
             if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
             if (n == 2) { GameLog.Line("Se selecciono el nivel 1: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-15 (#51): SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
@@ -424,7 +431,8 @@ namespace SP.Presentation
                 t.font = SP.Presentation.FuentesBelicas.Para(F(40)); t.fontSize = F(40); t.fontStyle = FontStyle.Bold; t.color = new Color(1f, 0.82f, 0.3f); t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
                 var trt = t.rectTransform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.72f); trt.anchoredPosition = Vector2.zero; trt.sizeDelta = new Vector2(700f * E, 70f * E);
                 tituloGO.name = "TextoTitulo";
-                Texto(caja.transform, font, "Este nivel todavia esta en desarrollo.\nProximamente.", F(24), new Vector2(0.5f, 0.45f), new Vector2(680f * E, 110f * E), Color.white);
+                tituloDelPopup = t;
+                cuerpoDelPopup = Texto(caja.transform, font, "", F(24), new Vector2(0.5f, 0.45f), new Vector2(680f * E, 110f * E), Color.white);
                 var ok = new GameObject("Aceptar", typeof(RectTransform), typeof(Image), typeof(Button));
                 ok.transform.SetParent(caja.transform, false);
                 ok.GetComponent<Image>().color = new Color(0.2f, 0.45f, 0.62f);
@@ -436,13 +444,76 @@ namespace SP.Presentation
                 ob.onClick.AddListener(() => popupEnDesarrollo.SetActive(false));
                 SP.UI.ButtonSfx.Attach(ob);
             }
-            var titulo = popupEnDesarrollo.transform.Find("Caja/TextoTitulo")?.GetComponent<Text>();
-            if (titulo != null) titulo.text = (TarjetaNumero(n) != null ? TarjetaNumero(n).Nombre : "NIVEL " + (n - 1)) + " · EN DESARROLLO";
+            var ficha = TarjetaNumero(n);
+            bool porProgreso = ficha != null && ficha.Disponible;
+            if (tituloDelPopup != null) tituloDelPopup.text = (ficha != null ? ficha.Nombre : "NIVEL " + (n - 1)) + (porProgreso ? " · BLOQUEADO" : " · EN DESARROLLO");
+            if (cuerpoDelPopup != null) cuerpoDelPopup.text = porProgreso ? "Gana el " + ficha.NombreRequerido + " para desbloquearlo." : "Este nivel todavia esta en desarrollo.\nProximamente.";
             popupEnDesarrollo.transform.SetAsLastSibling();
             popupEnDesarrollo.SetActive(true);
         }
 
         GameObject panelDificultad;
+        Text tituloDelPopup, cuerpoDelPopup;
+
+        // P5.9: ajustes de la partida de Dominio (cada boton recorre sus opciones).
+        GameObject panelDominio;
+        public GameObject PanelDeDominio => panelDominio;
+
+        public void MostrarAjustesDeDominio()
+        {
+            var raiz = transform.parent;
+            if (raiz == null) { IniciarDominio(); return; }
+            if (panelDominio != null) { panelDominio.SetActive(true); panelDominio.transform.SetAsLastSibling(); return; }
+
+            var font = SP.Presentation.FuentesBelicas.Para(0);
+            panelDominio = new GameObject("PanelDominio", typeof(RectTransform), typeof(Image));
+            panelDominio.transform.SetParent(raiz, false);
+            panelDominio.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 1f);
+            var frt = panelDominio.GetComponent<RectTransform>();
+            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
+
+            Texto(panelDominio.transform, font, "DOMINIO · CAPTURA LA BANDERA", F(48), new Vector2(0.5f, 0.86f), new Vector2(1500f * E, 90f * E), Color.white);
+            Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", F(22), new Vector2(0.5f, 0.78f), new Vector2(1500f * E, 40f * E), new Color(0.75f, 0.8f, 0.88f));
+
+            Opcion(font, "Duracion", 0.64f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
+                () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
+            Opcion(font, "Meta", 0.52f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
+                () => SP.Dominio.AjustesDePartida.Meta = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Metas, SP.Dominio.AjustesDePartida.Meta));
+            Opcion(font, "Dificultad", 0.40f, () => "DIFICULTAD: " + Dificultad.Datos(Dificultad.Actual).Nombre,
+                () => Dificultad.Actual = (NivelDificultad)(((int)Dificultad.Actual + 1) % 3));
+
+            BotonDeDominio(font, "Empezar", "EMPEZAR", 0.24f, new Color(0.2f, 0.55f, 0.35f), IniciarDominio);
+            BotonDeDominio(font, "Volver", "VOLVER", 0.1f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));
+        }
+
+        void Opcion(Font font, string nombre, float alto, System.Func<string> texto, System.Action cambiar)
+        {
+            Text etiqueta = null;
+            etiqueta = BotonDeDominio(font, nombre, texto(), alto, new Color(0.2f, 0.42f, 0.7f), () => { cambiar(); etiqueta.text = texto(); });
+        }
+
+        Text BotonDeDominio(Font font, string nombre, string texto, float alto, Color color, System.Action alTocar)
+        {
+            var go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(panelDominio.transform, false);
+            go.GetComponent<Image>().color = color;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, alto);
+            rt.sizeDelta = new Vector2(620f * E, 66f * E);
+            var t = Texto(go.transform, font, texto, F(28), new Vector2(0.5f, 0.5f), new Vector2(600f * E, 60f * E), Color.white);
+            var b = go.GetComponent<Button>();
+            b.onClick.AddListener(() => alTocar());
+            SP.UI.ButtonSfx.Attach(b);
+            return t;
+        }
+
+        public void IniciarDominio()
+        {
+            if (actionTaken) return;
+            actionTaken = true;
+            GameLog.Line($"Se selecciono Dominio ({SP.Dominio.AjustesDePartida.Minutos} min, meta {SP.Dominio.AjustesDePartida.Meta}, {Dificultad.Datos(Dificultad.Actual).Nombre})");
+            SceneLoader.Cargar("SC_Dominio");
+        }
 
         // Ronda 11 (punto 4): el lienzo del menu es de 960x540 (ver MenuSceneBuilder) y este panel estaba dibujado con medidas de
         // 1920x1080: las tres tarjetas sumaban 1410 de ancho sobre 960 y se salian de la pantalla. Todo se dibuja a media escala.

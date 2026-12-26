@@ -3,6 +3,7 @@ using UnityEngine;
 using SP.Actors;
 using SP.Combat;
 using SP.Core;
+using SP.Presentation;
 using SP.Vehicles;
 
 namespace SP.Dominio
@@ -31,7 +32,13 @@ namespace SP.Dominio
             if (director != null) director.BanderaCapturada += AlCapturar;
         }
 
-        void Start() => Enlazar(GetComponent<DominioDirector>());
+        void Start()
+        {
+            Enlazar(GetComponent<DominioDirector>());
+            // El piloto da las ordenes: el sosten del mando las pisaria.
+            var mando = GetComponent<MandoDeDominio>();
+            if (mando != null) mando.enabled = false;
+        }
         void OnDestroy() => Enlazar(null);
         void Update() => Tick(Time.deltaTime);
 
@@ -54,6 +61,7 @@ namespace SP.Dominio
             indice++;
             Compras++;
             if (CatalogoDeUnidades.Item(tipo).Categoria == CategoriaDeCompra.Vehiculo) VehiculosComprados++;
+            if (Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.CompraHecha, 0.6f);
             GameLog.Line($"[Piloto] compra {tipo}");
         }
 

@@ -249,7 +249,6 @@ namespace SP.Enemigos
                 Impactos++;
                 CB24_Mortero.Impactar(g.Punto);
                 InfluenciaDeCampo.Explosion(g.Punto, RadioDeImpacto);
-                if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.Explosion, g.Punto, 0.9f, 1f);
                 Danados += KitDeEnemigo.DanarEnRadio(g.Punto + Vector3.up * 0.5f, RadioDeImpacto, Dano, Soldado.Id);
             }
         }

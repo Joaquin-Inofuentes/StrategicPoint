@@ -47,6 +47,7 @@ namespace SP.Dominio
 
         int meta = ReglasDeDominio.MetaNormal;
         float duracion = ReglasDeDominio.DuracionNormal;
+        bool configurada;
         readonly Dictionary<Soldier, Vector3> destinos = new Dictionary<Soldier, Vector3>();
         readonly Dictionary<Vehicle, Vector3> destinosDeVehiculo = new Dictionary<Vehicle, Vector3>();
         readonly Dictionary<Soldier, float> caidos = new Dictionary<Soldier, float>();
@@ -63,6 +64,7 @@ namespace SP.Dominio
         // Ajustes de partida (menu). Antes de que empiece.
         public void Configurar(int metaDePuntos, float segundos)
         {
+            configurada = true;
             meta = Mathf.Max(1, metaDePuntos);
             duracion = Mathf.Max(1f, segundos);
             if (preparado) { preparado = false; Preparar(); }
@@ -89,22 +91,33 @@ namespace SP.Dominio
         protected override void Start()
         {
             var args = Environment.GetCommandLineArgs();
+            if (!configurada) { meta = AjustesDePartida.Meta; duracion = AjustesDePartida.Segundos; }
             if (Array.IndexOf(args, "-dominiocorto") >= 0) { meta = ReglasDeDominio.MetaCorta; duracion = ReglasDeDominio.DuracionCorta; }
             Dificultad.Activa = false;   // 7.H: la dificultad solo cambia el ingreso del comandante rival
             Iniciar();
             for (int i = 0; i < TropaInicialDelRival; i++) Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
-            Asegurar<MandoDeDominio>();
-            Asegurar<ComandanteIA>();
-            Asegurar<DominioHud>();
+            Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
             int i_ = Array.IndexOf(args, "-bot");
             if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && args[i_ + 1] == "dominio"))
                 Asegurar<PilotoDeDominio>();
         }
 
-        void Asegurar<T>() where T : Component
+        T Asegurar<T>() where T : Component
         {
-            if (GetComponent<T>() == null) gameObject.AddComponent<T>();
+            var c = GetComponent<T>();
+            return c != null ? c : gameObject.AddComponent<T>();
+        }
+
+        // Mando del jugador, comandante rival y HUD sobre la misma tienda y las mismas banderas.
+        public void Conectar(MandoDeDominio mando, ComandanteIA comandante, DominioHud hud)
+        {
+            Preparar();
+            var posiciones = new Vector3[ReglasDeDominio.CantidadDeBanderas];
+            for (int i = 0; i < posiciones.Length; i++) posiciones[i] = PosicionDe(i);
+            mando.Configurar(TeamId.Player, posiciones, Tienda);
+            comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
+            hud.Configurar(TeamId.Player, Tablero, Economia, posiciones, Tienda, mando);
         }
 
         // Idempotente: arma reglas, tienda y suscripciones.
@@ -300,14 +313,7 @@ namespace SP.Dominio
 
         void AlCapturar(EstadoDeBandera estado, TeamId bando)
         {
-            var b = BanderaDe(estado.Id);
-            if (Application.isPlaying)
-            {
-                bool nuestra = bando == TeamId.Player;
-                AudioDirector.PlayAt(nuestra ? SfxKind.BanderaCapturada : SfxKind.BanderaPerdida, PosicionDe(estado.Id), 1f);
-                AvisoUnico.Mostrar((nuestra ? "BANDERA " : "EL ENEMIGO TOMO LA BANDERA ") + ReglasDeDominio.Letra(estado.Id) + (nuestra ? " CAPTURADA" : ""),
-                    2.5f, Bandera.ColorDe(bando));
-            }
+            var b = BanderaDe(estado.Id);   // aviso y sonido de captura: DominioHud
             GameLog.Line($"[Dominio] {bando} toma la bandera {ReglasDeDominio.Letra(estado.Id)}");
             BanderaCapturada?.Invoke(b, bando);
         }
@@ -326,7 +332,6 @@ namespace SP.Dominio
             GameLog.Line($"[Dominio] Gana {ganador} por {motivo}: {puntos} a {Tablero.Puntos(TeamId.Enemy)}");
             if (Application.isPlaying)
             {
-                if (ganador == TeamId.Player) AudioDirector.PlayAt(SfxKind.VictoriaDominio, PosicionDe(ReglasDeDominio.BanderaC), 1f);
                 AvisoUnico.Mostrar($"{(ganador == TeamId.Player ? "VICTORIA" : "DERROTA")} {puntos} A {Tablero.Puntos(TeamId.Enemy)}{(record ? " - NUEVO MEJOR PUNTAJE" : "")}",
                     6f, Bandera.ColorDe(ganador), AvisoUnico.PrioridadCritica);
             }

@@ -271,6 +271,8 @@ namespace SP.Enemigos
         float Azar(float m) => ((float)azar.NextDouble() * 2f - 1f) * m;
 
         // -------------------------------------------------------------- animacion
+        float relojDeMotor;
+
         protected override void Animar(float dt)
         {
             var paso = transform.position - posAnterior; paso.y = 0f;
@@ -282,6 +284,8 @@ namespace SP.Enemigos
             Rodar(eslabonesDer, ruedasDer, ref faseDer, avance - giro);
 
             bool anda = Mathf.Abs(avance) > 0.001f;
+            relojDeMotor -= dt;
+            if (anda && relojDeMotor <= 0f && Application.isPlaying) { relojDeMotor = 1.8f; AudioDirector.PlayAt(SfxKind.MulaMotor, transform.position, 0.55f, 1f); }
             float motor = Mathf.Sin(Reloj * (anda ? 31f : 19f)) * (anda ? 0.008f : 0.003f);
             float golpe = sacudida.Tick(dt, 240f, 14f), cabeceo = balanceo.Tick(dt, 60f, 7f);
             if (anda && Mathf.Repeat(MetrosRodados, 1.1f) < 0.03f) balanceo.Impulso(6f);
