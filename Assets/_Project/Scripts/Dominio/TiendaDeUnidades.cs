@@ -37,6 +37,7 @@ namespace SP.Dominio
         public Vector3? Destino;
         public float Resta;
         public bool Gratis;
+        public Vector3? Aparecer;   // donde nace en vez del cuartel (defensores iniciales)
     }
 
     // DOMINIO (7.H): cobra, demora y entrega soldados, torretas, vehiculos tripulados, apoyos y especiales.
@@ -124,10 +125,10 @@ namespace SP.Dominio
         }
 
         // Fusilero sin costo (rescate del jugador y tropa inicial). Con demora 0 devuelve la unidad en el acto.
-        public UnidadDeDominio Regalar(TeamId bando, TipoDeCompra tipo, Vector3? destino = null)
+        public UnidadDeDominio Regalar(TeamId bando, TipoDeCompra tipo, Vector3? destino = null, Vector3? aparecer = null)
         {
             int antes = unidades.Count;
-            Entregar(new PedidoEnCamino { Tipo = tipo, Bando = bando, Destino = destino, Gratis = true });
+            Entregar(new PedidoEnCamino { Tipo = tipo, Bando = bando, Destino = destino, Gratis = true, Aparecer = aparecer });
             return unidades.Count > antes ? unidades[unidades.Count - 1] : null;
         }
 
@@ -210,7 +211,7 @@ namespace SP.Dominio
 
         UnidadDeDominio EntregarSoldado(PedidoEnCamino p)
         {
-            var s = CrearSoldado(p.Bando, p.Tipo, director.CuartelDe(p.Bando).SiguienteEntrega());
+            var s = CrearSoldado(p.Bando, p.Tipo, p.Aparecer ?? director.CuartelDe(p.Bando).SiguienteEntrega());
             return s == null ? null : new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Soldado = s };
         }
 

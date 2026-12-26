@@ -15,7 +15,7 @@ namespace SP.EditorTools
     //   XVFB=1 ... -quit -executeMethod SP.EditorTools.CapturasDeLuz.Correr -salida <carpeta>
     public static class CapturasDeLuz
     {
-        static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio" };
+        static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma" };
 
         public static void Correr()
         {
@@ -25,7 +25,8 @@ namespace SP.EditorTools
             Directory.CreateDirectory(salida);
             foreach (var nombre in Escenas)
             {
-                var escena = EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + nombre + ".unity");
+                if (!File.Exists("Assets/_Project/Scenes/" + nombre + ".unity")) continue;
+                EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + nombre + ".unity");
                 if (nombre == "SC_Operacion")
                     foreach (var parte in new[] { "Cuarteles", "Ruta", "Ciudad" })
                         EditorSceneManager.OpenScene("Assets/_Project/Scenes/Operacion/SC_Operacion_" + parte + ".unity", OpenSceneMode.Additive);
@@ -40,6 +41,7 @@ namespace SP.EditorTools
                 var hacia = enemigo != null ? enemigo.transform.position - p : Vector3.forward;
                 hacia.y = 0f;
                 hacia.Normalize();
+                Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);   // la primera sale con la luz vieja
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");

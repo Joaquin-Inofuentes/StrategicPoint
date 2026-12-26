@@ -80,6 +80,8 @@ namespace SP.Dominio
         public static Marcador PartidaCorta() => new Marcador(ReglasDeDominio.MetaCorta, ReglasDeDominio.DuracionCorta);
 
         public int Meta { get; }
+        // Cuanto hay que sostener las 5 banderas para ganar por dominio total.
+        public float SegundosParaDominioTotal { get; set; } = ReglasDeDominio.SegundosDeDominioTotal;
         public float Duracion { get; }
         public float Transcurrido => (float)transcurrido;
         public float Restante => (float)Math.Max(0.0, Duracion - transcurrido);
@@ -225,7 +227,7 @@ namespace SP.Dominio
             for (int i = 0; i < 2; i++)
             {
                 dominio[i] = BanderasDe((TeamId)i) == banderas.Length ? dominio[i] + dt : 0;
-                if (dominio[i] >= ReglasDeDominio.SegundosDeDominioTotal - Margen) { Terminar((TeamId)i, MotivoDeFin.DominioTotal); return; }
+                if (dominio[i] >= SegundosParaDominioTotal - Margen) { Terminar((TeamId)i, MotivoDeFin.DominioTotal); return; }
             }
             if (Fase != FaseDePartida.EnJuego) return;
 

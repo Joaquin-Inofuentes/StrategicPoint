@@ -34,6 +34,12 @@ namespace SP.Dominio
         public static float FactorDeIngreso(NivelDificultad d)
             => d == NivelDificultad.Facil ? 1f - AjusteDeDificultad : d == NivelDificultad.Dificil ? 1f + AjusteDeDificultad : 1f;
 
+        // Ayudas al rival en una partida real (DesafioDeDominio). En cero, las reglas de siempre.
+        public int ApoyoEnemigo { get; set; }
+        public int BonoEnemigoPorDesventaja { get; set; }
+
+        public void Subsidiar(TeamId bando, int monto) => creditos[(int)bando] += monto;
+
         public event Action<TeamId, int> IngresoCobrado;   // ingreso periodico (no los premios)
 
         public int Creditos(TeamId bando) => (int)Math.Floor(creditos[(int)bando] + 1e-6);
@@ -44,7 +50,9 @@ namespace SP.Dominio
         {
             int n = IngresoBase + IngresoPorBandera * marcador.BanderasDe(bando);
             if (marcador.Banderas[ReglasDeDominio.BanderaC].Dueno == bando) n += ExtraPorCentral;
-            return (float)(n * (bando == TeamId.Enemy ? factorEnemigo : 1.0));
+            if (bando != TeamId.Enemy) return n;
+            int desventaja = Math.Max(0, marcador.BanderasDe(TeamId.Player) - marcador.BanderasDe(TeamId.Enemy));
+            return (float)(n * factorEnemigo) + ApoyoEnemigo + BonoEnemigoPorDesventaja * desventaja;
         }
 
         public void Tick(float dt)
