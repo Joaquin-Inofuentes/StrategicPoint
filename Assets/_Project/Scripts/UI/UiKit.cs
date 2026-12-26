@@ -1,0 +1,57 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace SP.UI
+{
+    // Piezas comunes de la UI (colores, placas redondeadas, escalado y foco) para que todas las pantallas se vean igual.
+    public static class UiKit
+    {
+        public static readonly Color Placa = new Color(0.045f, 0.06f, 0.09f, 0.90f);
+        public static readonly Color PlacaSuave = new Color(0.045f, 0.06f, 0.09f, 0.68f);
+        public static readonly Color Fila = new Color(0.13f, 0.17f, 0.23f, 0.96f);
+        public static readonly Color FilaApagada = new Color(0.09f, 0.11f, 0.15f, 0.92f);
+        public static readonly Color Dorado = new Color(1f, 0.80f, 0.24f, 1f);
+        public static readonly Color TextoSuave = new Color(0.74f, 0.79f, 0.87f, 1f);
+        public static readonly Color Exito = new Color(0.45f, 0.92f, 0.55f, 1f);
+        public static readonly Color Falta = new Color(1f, 0.56f, 0.42f, 1f);
+        public static readonly Color Primario = new Color(0.18f, 0.56f, 0.32f, 1f);
+        public static readonly Color Neutro = new Color(0.24f, 0.28f, 0.36f, 1f);
+        public static readonly Color Peligro = new Color(0.62f, 0.22f, 0.18f, 1f);
+
+        // El lienzo nunca mide menos que la referencia: en ultra ancho ya no se recorta abajo y en 4:3 no se recorta a los lados.
+        public static void EscaladoSeguro(CanvasScaler escala)
+        {
+            if (escala != null && escala.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+                escala.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        }
+
+        public static void Redondear(Image img)
+        {
+            if (img == null) return;
+            img.sprite = EstiloDeAjustes.Redondeado();
+            img.type = Image.Type.Sliced;
+        }
+
+        // Imagen a pantalla completa (velo detras de un dialogo): oscurece y bloquea los clics a lo de atras.
+        public static Image Velo(Transform padre, string nombre, float alfa)
+        {
+            var go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(padre, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-600f, -600f); rt.offsetMax = new Vector2(600f, 600f);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.01f, 0.015f, 0.03f, alfa);
+            return img;
+        }
+
+        // Deja un boton elegido al abrir un menu: con teclado o mando hay desde donde moverse y se ve cual es.
+        public static void Elegir(Component boton)
+        {
+            var es = EventSystem.current;
+            if (es == null || boton == null || !Application.isPlaying) return;
+            es.SetSelectedGameObject(boton.gameObject);
+        }
+    }
+}

@@ -6,13 +6,13 @@ namespace SP.Presentation
 {
     // Ronda 12: dos fuentes belicas (OFL, Resources/UI/Fuentes) para TODOS los textos: menu inicial, tutorial y partida.
     //  - Black Ops One para titulos y cifras grandes (tamano >= UmbralTitulo).
-    //  - Stardos Stencil Bold (plantilla militar) para el resto del HUD y los textos del mundo.
+    //  - Barlow Condensed SemiBold para el resto del HUD y los textos del mundo (se lee a tamano chico; la plantilla militar no).
     // Los ~55 sitios que crean un Text usan la fuente por defecto de Unity; en vez de tocarlos uno por uno, este gestor cambia
     // la fuente de todo Text/TextMesh (activo o no) al cargar una escena y cada 0,25 s (los que se crean en partida).
     public class FuentesBelicas : MonoBehaviour
     {
         public const int UmbralTitulo = 26;
-        public const string RutaTitulo = "UI/Fuentes/BlackOpsOne-Regular", RutaTexto = "UI/Fuentes/StardosStencil-Bold";
+        public const string RutaTitulo = "UI/Fuentes/BlackOpsOne-Regular", RutaTexto = "UI/Fuentes/BarlowCondensed-SemiBold";
         public static int Cambiados { get; private set; }
 
         static FuentesBelicas instancia;
@@ -51,7 +51,7 @@ namespace SP.Presentation
             Aplicar(FindObjectsInactive.Exclude);
         }
 
-        public static bool EsBelica(Font f) => f != null && (f.name == "BlackOpsOne-Regular" || f.name == "StardosStencil-Bold");
+        public static bool EsBelica(Font f) => f != null && (f.name == "BlackOpsOne-Regular" || f.name == "BarlowCondensed-SemiBold");
 
         // Aplica las fuentes a todo lo que este en las escenas cargadas. Devuelve cuantos textos cambio.
         public static int Aplicar() => Aplicar(FindObjectsInactive.Include);
@@ -90,7 +90,7 @@ namespace SP.Presentation
             bool cambio = false;
             // Ronda 13 (T22): los textos creados con FuentesBelicas.Para ya traen fuente belica; aca solo se centraliza el estilo.
             if (!EsBelica(t.font)) { t.font = grande ? titulo : texto; cambio = true; }
-            // Stardos ya es Bold: pedirle negrita de nuevo la sintetiza y la empasta.
+            // Ya es SemiBold: pedirle negrita de nuevo la sintetiza y la empasta.
             if (t.fontStyle == FontStyle.Bold) { t.fontStyle = FontStyle.Normal; cambio = true; }
             else if (t.fontStyle == FontStyle.BoldAndItalic) { t.fontStyle = FontStyle.Italic; cambio = true; }
             if (grande && t.fontStyle != FontStyle.Normal) { t.fontStyle = FontStyle.Normal; cambio = true; }
