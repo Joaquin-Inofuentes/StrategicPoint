@@ -35,7 +35,9 @@ namespace SP.EditorTools
         public static string Generar(string escena)
         {
             var resumen = Armar(escena);                       // plano: geometria, unidades, NavMesh y guardado
+            SuavizadoDeNivel.Curvar(escena);                    // muros en arco, coberturas giradas, borde de roca, rio
             resumen += " " + VestidorDeNivel.Vestir(escena);   // P4.7: arte y luz, sin colliders (el NavMesh no cambia)
+            resumen += " " + SuavizadoDeNivel.Modelar(escena);  // Unity Terrain, bordes naturales y NavMesh final
             RegistrarEnBuild(escena);
             return resumen;
         }

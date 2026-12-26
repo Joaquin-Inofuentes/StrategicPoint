@@ -222,6 +222,34 @@ namespace SP.EditorTools
             return capa;
         }
 
+        // Como Capa, pero con ruido de valor periodico en varias octavas: grano sin rayas ni rombos.
+        public static TerrainLayer CapaLisa(string carpeta, string nombre, Color a, Color b, float baldosa, int semilla)
+        {
+            const int n = 256;
+            var capa = Capa(carpeta, nombre, a, b, baldosa, semilla);
+            var azar = new System.Random(semilla);
+            var suma = new float[n * n];
+            foreach (var (celdas, peso) in new[] { (5, 0.30f), (11, 0.25f), (32, 0.20f), (128, 0.25f) })
+            {
+                var v = new float[celdas * celdas];
+                for (int i = 0; i < v.Length; i++) v[i] = (float)azar.NextDouble();
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float fx = x * celdas / (float)n, fy = y * celdas / (float)n;
+                        int ix = (int)fx, iy = (int)fy, jx = (ix + 1) % celdas, jy = (iy + 1) % celdas;
+                        float tx = Suave(fx - ix), ty = Suave(fy - iy);
+                        suma[y * n + x] += peso * Mathf.Lerp(Mathf.Lerp(v[iy * celdas + ix], v[iy * celdas + jx], tx), Mathf.Lerp(v[jy * celdas + ix], v[jy * celdas + jx], tx), ty);
+                    }
+            }
+            var tex = capa.diffuseTexture;
+            tex.Reinitialize(n, n, TextureFormat.RGB24, true);
+            var px = new Color[n * n];
+            for (int i = 0; i < px.Length; i++) px[i] = Color.Lerp(a, b, Mathf.Clamp01((suma[i] - 0.5f) * 1.8f + 0.5f));
+            tex.SetPixels(px); tex.Apply(); EditorUtility.SetDirty(tex);
+            return capa;
+        }
+
         // Crea (o rehace) el TerrainData y el objeto. pesos(punto, alto) -> peso de cada capa (se normaliza).
         public static Terrain CrearTerreno(string carpeta, string nombre, Campo campo, float baseY, float altoTotal, TerrainLayer[] capas,
             Func<Vector2, float, Vector4> pesos, int resolucionDePintura = 512)

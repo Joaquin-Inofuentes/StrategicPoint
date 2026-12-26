@@ -29,6 +29,7 @@ namespace SP.Core
         public Terrain terreno;
         public float nivelDelAgua;
         public float mitadJugable = 200f;        // el mapa jugable es un cuadrado centrado en el origen
+        public float mitadJugableZ;              // mapas rectangulares: 0 = cuadrado (mitadJugable)
         public Puente[] puentes = Array.Empty<Puente>();
 
         static SueloDeTerreno activo;
@@ -56,7 +57,7 @@ namespace SP.Core
 
         public bool Transitable(Vector3 p)
         {
-            if (Mathf.Abs(p.x) > mitadJugable || Mathf.Abs(p.z) > mitadJugable) return false;
+            if (Mathf.Abs(p.x) > mitadJugable || Mathf.Abs(p.z) > (mitadJugableZ > 0f ? mitadJugableZ : mitadJugable)) return false;
             return Altura(p) >= nivelDelAgua - VadoMaximo;
         }
 
