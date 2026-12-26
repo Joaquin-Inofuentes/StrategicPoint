@@ -68,6 +68,7 @@ namespace SP.Player
             // Bug #083: en la Operacion lo indestructible (edificios, rocas) no se vuela con una carga. En SC_Gameplay y el tutorial
             // los muros del blockout tambien tienen vida 999999 y SI se demuelen (es la habilidad del Asalto): ahi no se filtra.
             if (m.MaxHealth >= VidaIndestructible && SP.Operacion.OperacionDirector.Instancia != null) { motivo = MotivoIndestructible; return false; }
+            if (m.SinDemolicion) { motivo = "ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN"; return false; }
             var col = m.GetComponent<Collider>();
             if (col == null) { motivo = "NO SE PUEDE DEMOLER"; return false; }
             var b = col.bounds;
@@ -91,7 +92,7 @@ namespace SP.Player
         // Devuelve el texto mostrado (para las pruebas) o null.
         public static string AvisarSiNoSePuede(Soldier yo, AimResult aim, Ray rayoDeMira, bool apretoE)
         {
-            if (yo == null || !apretoE || Time.unscaledTime < proximoAvisoE) return null;
+            if (yo == null || !apretoE || Time.unscaledTime < proximoAvisoE || UiDeInteraccion.ObjetivoCercano) return null;
             string texto = null;
             var m = MarcadorDeLaMira(aim);
             if (m != null)
@@ -284,6 +285,15 @@ namespace SP.Player
                 return;
             }
 
+            // Junto a un objetivo de [E] la carga de demolicion no arranca ni avisa (salvo la pedida con [Q]).
+            if (!auto && UiDeInteraccion.ObjetivoCercano)
+            {
+                cargando = false; Progreso = 0f; objetivo = null;
+                driver.DemolicionEnCurso = false;
+                driver.OcultarProgresoDemolicion();
+                return;
+            }
+
             var aim = driver.UltimaMira;
             ObstacleMarker m = Demolicion.MarcadorDeLaMira(aim);
             bool apuntaAlMuro = m != null;
@@ -330,7 +340,7 @@ namespace SP.Player
             if (valido && Time.time >= proximoAviso && apuntaAlMuro)
             {
                 proximoAviso = Time.time + 7f;
-                Feedback.Accion(SfxKind.TutSub, "MANTEN [E] QUIETO 4 s PARA DEMOLER", null, Feedback.Info, aviso: true, pulso: false, volumen: 0.3f);
+                Feedback.Accion(SfxKind.TutSub, "MANTENÉ [E] QUIETO 4 s PARA DEMOLER", null, Feedback.Info, aviso: true, pulso: false, volumen: 0.3f);
             }
             // BUG REAL reportado jugando: "apreto Ctrl y no detona". Con la camara detras del soldado el muro parece mas cerca de lo
             // que esta, y fuera de los 4,5 m (o si es de los muros enormes) no aparecia NINGUN aviso: la carga simplemente no arrancaba.

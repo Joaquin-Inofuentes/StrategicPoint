@@ -247,7 +247,7 @@ namespace SP.Operacion
             LimpiarCamionetasDePuestos();
             EntrarFase(FaseOperacion.CentroDeDatos);
             if (hud != null) hud.Aviso("¡LA MURALLA CAYÓ!\nAL CENTRO DE DATOS", 3.4f);
-            StartCoroutine(AvisoDiferido("CENTRO DE DATOS\nUN SOLDADO INTERACTUA 30 s · LOS DEMAS DEFIENDEN", 3.6f));
+            StartCoroutine(AvisoDiferido("CENTRO DE DATOS\nUN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN", 3.6f));
         }
 
         public const float SegundosDeLaCinematicaDelPorton = 4f;

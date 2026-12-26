@@ -19,7 +19,7 @@ namespace SP.Niveles
     {
         public const int Cargas = 3;
         public const float SegundosParaDesactivar = 150f, SegundosPorCarga = 3f;
-        public const float SegundosDeColumna = 75f, RadioDeUso = 4.5f, DistanciaSeguraDeAparicion = 25f;
+        public const float SegundosDeColumna = 55f, RadioDeUso = 4.5f, DistanciaSeguraDeAparicion = 25f;
 
         // Las asigna el plano.
         public Vehicle blindado;
@@ -41,32 +41,34 @@ namespace SP.Niveles
         float[] avance = new float[0];
         bool[] desactivada = new bool[0];
         float usoDeBarricada;
-        bool barroPuesto, enCargas;
+        bool barroPuesto, enCargas, caminoPoblado, avisoDeMinas;
+        LineRenderer circulo;
         Oleadas contraataque;
         readonly List<int> zonasDeBarro = new List<int>();
         static MaterialPropertyBlock bloque;
 
         protected override void DefinirFases()
         {
-            CargasDesactivadas = 0; TiempoDeColumna = 0f; PuenteVolado = false; usoDeBarricada = 0f; enCargas = false; contraataque = null;
+            CargasDesactivadas = 0; TiempoDeColumna = 0f; PuenteVolado = false; usoDeBarricada = 0f; enCargas = false; contraataque = null; caminoPoblado = false; avisoDeMinas = false;
+            if (barricada != null) barricada.SinDemolicion = true;
             int n = cargas != null ? cargas.Length : 0;
             avance = new float[n];
             desactivada = new bool[n];
 
-            var f1 = AgregarFase("avanzar", "AVANZA POR EL CAMINO EMBARRADO CON EL BLINDADO", () => Punto("M_Obj_1"), _ => zonaCamino != null && zonaCamino.HayAliado);
-            f1.alEntrar = EntrarEnCamino;
+            var f1 = AgregarFase("avanzar", "ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN", () => Punto("M_Obj_1"), _ => TickCamino());
+            f1.alRestaurar = () => { };
 
-            var f2 = AgregarFase("barricada", "ROMPE LA BARRICADA: EMBISTELA CON EL BLINDADO O MANTEN [E]", () => Punto("M_Obj_2"), TickBarricada);
+            var f2 = AgregarFase("barricada", "ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]", () => Punto("M_Obj_2"), TickBarricada);
             f2.alEntrar = EntrarEnBarricada;
             f2.alForzar = RomperBarricada;
 
-            var f3 = AgregarFase("cargas", "TOMA EL PUENTE: DESACTIVA LAS 3 CARGAS CON [E]", PuntoDeCarga, TickCargas);
+            var f3 = AgregarFase("cargas", "TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]", PuntoDeCarga, TickCargas);
             f3.alEntrar = EntrarEnPuente;
             f3.alForzar = () => { for (int i = 0; i < avance.Length; i++) Desactivar(i); };
             f3.limite = SegundosParaDesactivar;
             f3.motivoAlAgotar = "EL PUENTE VOLO POR LOS AIRES";
 
-            var f4 = AgregarFase("asegurar", "ASEGURA LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA", () => Punto("M_Obj_4"), TickAsegurar);
+            var f4 = AgregarFase("asegurar", "ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA", () => Punto("M_Obj_4"), TickAsegurar);
             f4.alEntrar = EntrarEnOrilla;
             f4.alForzar = () => contraataque?.Cancelar();
         }
@@ -80,7 +82,21 @@ namespace SP.Niveles
                 return;
             }
             PonerBarro();
-            if (blindado != null && blindado.IsDestroyed) Perder("PERDISTE EL BLINDADO");
+            if (blindado != null && blindado.IsDestroyed) Perder("PERDISTE EL BLINDADO: SIN ÉL NO SE CRUZA");
+        }
+
+        protected override void CompletarPunto(PuntoDeControlDeNivel.Punto punto)
+        {
+            if (blindado == null) return;
+            punto.posicionDelVehiculo = blindado.transform.position;
+            punto.rotacionDelVehiculo = blindado.transform.rotation;
+        }
+
+        protected override void AlReanudar(PuntoDeControlDeNivel.Punto punto)
+        {
+            if (blindado != null && punto.posicionDelVehiculo != Vector3.zero)
+                blindado.transform.SetPositionAndRotation(punto.posicionDelVehiculo, punto.rotacionDelVehiculo);
+            Physics.SyncTransforms();
         }
 
         protected override void OnDisable()
@@ -102,10 +118,27 @@ namespace SP.Niveles
         }
 
         // -------------------------------------------------------------- fase 1: camino
+        bool TickCamino()
+        {
+            // Los enemigos entran cuando se cierra el briefing (o el jugador se adelanta): no se pelea con el cartel encima.
+            if (!caminoPoblado && Despertar(-85f)) EntrarEnCamino();
+            var j = Jugador != null ? Jugador() : null;
+            if (!avisoDeMinas && j != null && j.transform.position.z > -82f)
+            {
+                avisoDeMinas = true;
+                Avisar("MINAS ADELANTE: PASÁ POR EL SENDERO DEL OESTE", 4f);
+            }
+            if (zonaCamino == null) return false;
+            if (blindado == null) return zonaCamino.HayAliado;
+            return DistanciaPlana(blindado.transform.position, zonaCamino.transform.position) <= zonaCamino.radio + 4f
+                   && (zonaCamino.HayAliado || blindado.Driver != null);
+        }
+
         void EntrarEnCamino()
         {
+            caminoPoblado = true;
             var minas = Serie("M_Mina_");
-            for (int i = 0; i < minas.Count; i++) MinaDeZapador.Crear(minas[i].position, -(i + 1));
+            for (int i = 0; i < minas.Count; i++) MinaDeZapador.Crear(minas[i].position, -1);   // -2 y -3 son codigos de vehiculo enemigo y no danaban a todos
             for (int i = 0; i < 4; i++) Aparecer("Enemigo_Camino_" + (i + 1), "camino", i);
             EnemigoZapador.Aplicar(Aparecer("Enemigo_Camino_Zapador", "camino", 4));
             for (int i = 0; i < 2; i++) EnemigoDron.Aplicar(Aparecer("Enemigo_Camino_Dron_" + (i + 1), "dron", i));
@@ -128,7 +161,7 @@ namespace SP.Niveles
             if (j.transform.position.z > barricada.transform.position.z + 4f) return Despejada();
             bool cerca = DistanciaPlana(j.transform.position, Punto("M_Obj_2")) <= RadioDeUso;
             usoDeBarricada = Progreso(usoDeBarricada, dt, cerca && Usando != null && Usando());
-            Accion(cerca, "MANTEN [E] PARA VOLAR LA BARRICADA", usoDeBarricada);
+            Accion(cerca, "MANTENÉ [E] PARA VOLAR LA BARRICADA", usoDeBarricada);
             if (usoDeBarricada < SegundosPorCarga) return false;
             RomperBarricada();
             return Despejada();
@@ -149,6 +182,7 @@ namespace SP.Niveles
         void EntrarEnPuente()
         {
             enCargas = true;
+            Avisar("TANQUE AL NORTE: USÁ EL BLINDADO", 4f);
             EnemigoMortero.Aplicar(AparecerEn("Enemigo_Puente_Mortero", "M_Mortero_1"));
             for (int i = 0; i < 4; i++) Aparecer("Enemigo_Puente_" + (i + 1), "rio", i);
         }
@@ -170,10 +204,11 @@ namespace SP.Niveles
                 if (desactivada[i] || cargas[i] == null) continue;
                 bool cerca = j != null && DistanciaPlana(j.transform.position, cargas[i].position) <= RadioDeUso;
                 if (cerca) cercana = i;
+                if (cerca && usando) SP.Operacion.UiDeInteraccion.Marcar();
                 avance[i] = Progreso(avance[i], dt, cerca && usando);
                 if (avance[i] >= SegundosPorCarga) Desactivar(i);
             }
-            Accion(cercana >= 0 && !desactivada[cercana], "MANTEN [E] PARA DESACTIVAR LA CARGA", cercana >= 0 ? avance[cercana] : 0f);
+            Accion(cercana >= 0 && !desactivada[cercana], "MANTENÉ [E] PARA DESACTIVAR LA CARGA", cercana >= 0 ? avance[cercana] : 0f);
             return CargasDesactivadas >= avance.Length;
         }
 
@@ -205,8 +240,30 @@ namespace SP.Niveles
             enCargas = false;
             AvisoUnico.Fijo("nivel_accion", null);
             TiempoDeColumna = 0f;
+            DibujarZona();
             EnemigoMortero.Aplicar(AparecerEn("Enemigo_Orilla_Mortero", "M_Mortero_2"));
-            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(22f, 6, 1.2f, "norte") }, CrearDeOleada, 10);
+            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(22f, 6, 1.2f, "norte") }, CrearDeOleada, 11);   // 5 + 6: con tope 10 el ultimo no salia si no moria nadie (00:00 eterno)
+        }
+
+        // El circulo de la zona que hay que sostener.
+        void DibujarZona()
+        {
+            if (!Application.isPlaying || zonaFinal == null) return;
+            var go = new GameObject("CirculoDeZona");
+            go.transform.SetParent(transform, false);
+            circulo = go.AddComponent<LineRenderer>();
+            circulo.material = SafeMaterial.CreateLinea(Color.white);
+            circulo.widthMultiplier = 0.25f;
+            circulo.loop = true;
+            circulo.useWorldSpace = true;
+            circulo.positionCount = 48;
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i * Mathf.PI * 2f / 48f;
+                var p = zonaFinal.transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * zonaFinal.radio;
+                if (UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) p.y = hit.position.y;
+                circulo.SetPosition(i, p + Vector3.up * 0.2f);
+            }
         }
 
         // La segunda oleada la encabezan el Oficial (pide refuerzos) y un Fogonero.
@@ -222,10 +279,14 @@ namespace SP.Niveles
         bool TickAsegurar(float dt)
         {
             contraataque?.Tick(dt);
-            if (zonaFinal != null && zonaFinal.HayAliado) TiempoDeColumna += dt;
+            bool dentro = zonaFinal != null && zonaFinal.HayAliado;
+            if (dentro) TiempoDeColumna += dt;
             float resta = Mathf.Max(0f, SegundosDeColumna - TiempoDeColumna);
-            AvisoUnico.Fijo("nivel_reloj", "LA COLUMNA LLEGA EN " + ProgresoDeNiveles.Formato(Mathf.Ceil(resta)));
+            AvisoUnico.Fijo("nivel_reloj", dentro ? "LA COLUMNA LLEGA EN " + ProgresoDeNiveles.Formato(Mathf.Ceil(resta))
+                                                  : "VOLVÉ A LA ZONA: RELOJ DETENIDO");
+            if (circulo != null) circulo.startColor = circulo.endColor = dentro ? new Color(0.35f, 1f, 0.5f) : new Color(1f, 0.35f, 0.25f);
             if (resta > 0f || contraataque == null || !contraataque.TodasLanzadas) return false;
+            if (circulo != null) Destroy(circulo.gameObject);
             CB25_Bengala.Lanzar(Punto("M_Obj_4") + Vector3.up * 2f);
             Avisar("LLEGO LA COLUMNA: EL PUENTE ES NUESTRO", 4f);
             return true;
@@ -292,6 +353,7 @@ namespace SP.Niveles
         void Accion(bool visible, string texto, float avanzado)
         {
             AccionEnPantalla = visible;
+            if (visible) SP.Operacion.UiDeInteraccion.MarcarObjetivo();
             AvisoUnico.Fijo("nivel_accion", visible ? texto + (avanzado > 0f ? $" {Mathf.Min(100, Mathf.RoundToInt(avanzado / SegundosPorCarga * 100f))}%" : "") : null);
         }
 

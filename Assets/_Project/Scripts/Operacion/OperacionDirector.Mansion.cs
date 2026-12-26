@@ -78,7 +78,7 @@ namespace SP.Operacion
             foreach (var h in hojasDelPorton) if (h != null) h.Cerrar();
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             PonerBaliza("MANSION", new Color(1f, 0.55f, 0.25f), new Vector3(G.PortonX, 1f, G.Z0 - 6f), null, 3.2f);
-            Aviso("TANQUE DESTRUIDO\nLIMPIA LA PLAZA Y TOMA LA MANSION");
+            Aviso("TANQUE DESTRUIDO\nLIMPIÁ LA PLAZA Y TOMÁ LA MANSION");
             SesionLog.Evento("MANSION: arranca el asalto (plaza)");
         }
 
@@ -303,7 +303,7 @@ namespace SP.Operacion
                     float dCeldas = Plano(yo.transform.position, puertaCeldas).magnitude;
                     if (!MilicianosLiberados)
                     {
-                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: elimina a la guardia · {faltan} enemigos" : "Llega a la terminal junto a las celdas del norte y libera a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
+                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: elimina a la guardia · {faltan} enemigos" : "Llegá a la terminal junto a las celdas del norte y liberá a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
                         // Bug #333 ("no puedo interactuar, deberia apretarlo y abrir las carceles"): se abren desde 9 m aunque queden guardias.
                         var posTerminal = PosDeUsoDeLaTerminal;   // #420: la terminal real (contra la pared), no el punto de diseno
                         float dTerminal = Plano(yo.transform.position, posTerminal).magnitude;

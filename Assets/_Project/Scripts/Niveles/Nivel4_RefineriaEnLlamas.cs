@@ -16,11 +16,13 @@ namespace SP.Niveles
     // en 120 s mientras el fuego se propaga y cierra caminos, y extraer. Las referencias las asigna Plano_Nivel4.
     public sealed class Nivel4_RefineriaEnLlamas : DirectorDeNivelBase
     {
-        public const float SegundosDeHuida = 120f, SegundosDeColocacion = 3.5f, RadioDeCarga = 3.6f, SegundosDeExtraccion = 3f;
+        public const float SegundosDeHuida = 45f, SegundosDeColocacion = 3.5f, RadioDeCarga = 3.6f, SegundosDeExtraccion = 3f;
         public const float AlcanceDelReflector = 26f, AnguloDelReflector = 32f, RadioDeExplosionDeTanque = 10f;
         static readonly float[] DetonacionDeTanque = { 5f, 8f, 11f };
         static readonly float[] CierreDeCamino = { 14f, 20f, 9f };
         const float SegundosEntreFugas = 6f, SegundosDeSirena = 12f;
+        public const float SegundosParaDetectar = 1.5f, SegundosDeLuz = 8f, SegundosDeOscuridad = 4f;
+        const float SegundosHastaLaPersecucion = 8f;
 
         public Soldier[] patrullas;
         public Transform[] cargas;          // punto de colocacion al pie de cada tanque
@@ -40,6 +42,11 @@ namespace SP.Niveles
         float progresoDeCarga, relojDeAlarma, proximaSirena, relojDeHuida, relojDeExtraccion, restanteDeHuida, proximaFuga = 2f;
         int fugasEncendidas, detonados, cerrados;
 
+        float exposicion, relojDeReflectores, relojDeEspera;
+        bool escuadraEnEspera, persecucion;
+
+        // Sin alarma hasta la huida: no hay avispas ni persecucion.
+        public bool Sigilo { get; private set; }
         public bool Alarma { get; private set; }
         public bool Huyendo { get; private set; }
         public int CargasColocadas { get; private set; }
@@ -49,32 +56,36 @@ namespace SP.Niveles
 
         protected override void DefinirFases()
         {
+            Sigilo = false; exposicion = relojDeReflectores = relojDeEspera = 0f; escuadraEnEspera = persecucion = false;
+            SP.Presentation.GameOutcomeController.NotaDeResultado = null;
+            if (tanques != null) foreach (var t in tanques) if (t != null) t.SinDemolicion = true;
             PrepararPatrullas();
             PrepararReflectores();
 
-            var infiltrar = AgregarFase("infiltrar", "INFILTRATE EN SILENCIO POR EL PERIMETRO", () => Punto(zonaEntrada),
-                _ => zonaEntrada != null && zonaEntrada.HayAliado);
+            var infiltrar = AgregarFase("infiltrar", "INFILTRATE EN SILENCIO: PORTÓN SUR O BRECHA AL OESTE", () => Punto(zonaEntrada),
+                _ => (zonaEntrada != null && zonaEntrada.HayAliado) || EntroPorLaBrecha());
             infiltrar.alForzar = () => { };
+            infiltrar.alEntrar = () => Avisar("ESPERÁ QUE SE APAGUEN LOS REFLECTORES · BRECHA AL OESTE", 5f);
 
             for (int i = 0; i < 3; i++)
             {
                 int n = i;
-                var f = AgregarFase("sabotear_" + (n + 1), "COLOCA LA CARGA EN EL TANQUE " + (n + 1) + " DE 3", () => PuntoDeCarga(n), dt => Colocar(n, dt));
+                var f = AgregarFase("sabotear_" + (n + 1), "COLOCÁ LA CARGA EN EL TANQUE " + (n + 1) + " DE 3", () => PuntoDeCarga(n), dt => Colocar(n, dt));
                 f.alEntrar = () => { progresoDeCarga = 0f; Custodios(n); };
                 f.alForzar = () => Colocada(n);
             }
 
-            var huir = AgregarFase("huir", "DETONADORES ACTIVOS: HUYE POR EL PORTON NORTE", () => Punto(zonaSalida), _ =>
+            var huir = AgregarFase("huir", "DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE", () => Punto(zonaSalida), _ =>
             {
                 if (zonaSalida == null || !zonaSalida.HayAliado) return false;
                 restanteDeHuida = TiempoRestante;
                 return true;
             });
             huir.limite = SegundosDeHuida;
-            huir.motivoAlAgotar = "EL FUEGO ALCANZO A LA ESCUADRA";
+            huir.motivoAlAgotar = "EL FUEGO ALCANZÓ A LA ESCUADRA: NO LLEGASTE AL PORTÓN";
             huir.alEntrar = () => { restanteDeHuida = SegundosDeHuida; EmpezarHuida(); };
 
-            var extraer = AgregarFase("extraer", "EXTRAE EN EL PUNTO DE SALIDA", () => Punto(zonaFinal), dt =>
+            var extraer = AgregarFase("extraer", "EXTRAÉ EN EL PUNTO DE SALIDA", () => Punto(zonaFinal), dt =>
             {
                 relojDeExtraccion = zonaFinal != null && zonaFinal.HayAliado ? relojDeExtraccion + dt : 0f;
                 return relojDeExtraccion >= SegundosDeExtraccion;
@@ -88,10 +99,43 @@ namespace SP.Niveles
         {
             base.Tick(dt);
             if (Terminado) { AvisoUnico.Fijo("n4_carga", null); return; }
+            EsperarEnElInicio(dt);
             MoverReflectores(dt);
-            if (!Alarma) Vigilar();
+            if (!Alarma) Vigilar(dt);
             else TickDeAlarma(dt);
             if (Huyendo) TickDeHuida(dt);
+        }
+
+        bool EntroPorLaBrecha()
+        {
+            var m = Marcador("M_Cierre_2");
+            if (m == null) return false;
+            var p = m.position + Vector3.forward * 8f;
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (!Vivo(s) || s.Team != TeamId.Player) continue;
+                var d = s.transform.position - p; d.y = 0f;
+                if (d.sqrMagnitude <= 36f) return true;
+            }
+            return false;
+        }
+
+        // La escuadra arranca quieta (no entra sola a los reflectores); [Y] la llama.
+        void EsperarEnElInicio(float dt)
+        {
+            if (escuadraEnEspera || !Application.isPlaying || FaseCruda > 0) return;
+            if ((relojDeEspera += dt) < 0.5f) return;
+            escuadraEnEspera = true;
+            var yo = Poseido();
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s != yo && Vivo(s) && s.Team == TeamId.Player && s.Role != RoleType.Civilian) OrderService.IssueMoveOrder(s, s.transform.position);
+            }
+            AlertQueue.Push("LA ESCUADRA ESPERA: LLAMALA CON [Y]", AlertPriority.Media, 4f);
         }
 
         Vector3 Punto(ZonaDeObjetivo z) => z != null ? z.transform.position : transform.position;
@@ -141,24 +185,28 @@ namespace SP.Niveles
                 var l = NuevaLuz("Reflector_" + i, transform, LightType.Spot, new Color(0.9f, 0.95f, 1f), AlcanceDelReflector + 6f, 40f);
                 l.spotAngle = AnguloDelReflector;
                 l.transform.position = m.position + Vector3.up * 7.4f;
-                var r = new Reflector { lampara = l.transform, luz = l, yawBase = m.eulerAngles.y, fase = i * 1.7f };
+                var r = new Reflector { lampara = l.transform, luz = l, yawBase = m.eulerAngles.y, fase = i * Mathf.PI };   // barren en oposicion
                 l.transform.rotation = Quaternion.Euler(30f, r.yawBase, 0f);
                 reflectores.Add(r);
                 if (Application.isPlaying) CB26_Reflectores.Registrar(l);
             }
         }
 
+        public bool LucesEncendidas => relojDeReflectores % (SegundosDeLuz + SegundosDeOscuridad) < SegundosDeLuz;
+
         void MoverReflectores(float dt)
         {
+            relojDeReflectores += dt;
             foreach (var r in reflectores)
             {
                 if (r.lampara == null) continue;
                 r.fase += dt * 0.5f;
+                if (r.luz != null) r.luz.enabled = Alarma || LucesEncendidas;
                 r.lampara.rotation = Quaternion.Euler(30f, r.yawBase + Mathf.Sin(r.fase) * 55f, 0f);
             }
         }
 
-        void Vigilar()
+        void Vigilar(float dt)
         {
             if (patrullas != null)
                 foreach (var s in patrullas)
@@ -167,6 +215,15 @@ namespace SP.Niveles
                     var blanco = s.Brain != null ? s.Brain.CurrentTarget : null;
                     if (s.Health.Current < s.Health.MaxHealth || (Vivo(s) && blanco != null && blanco.Team == TeamId.Player)) { Sonar(); return; }
                 }
+            // Los reflectores no disparan al instante: hay que quedarse SegundosParaDetectar bajo el haz.
+            bool visto = LucesEncendidas && AlguienBajoUnHaz();
+            exposicion = Mathf.Max(0f, exposicion + (visto ? dt : -dt));
+            if (visto) AlertQueue.Push("¡TE ESTÁ ILUMINANDO! SALÍ DEL HAZ", AlertPriority.Media, 1f);
+            if (exposicion >= SegundosParaDetectar) Sonar();
+        }
+
+        bool AlguienBajoUnHaz()
+        {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {
@@ -179,10 +236,10 @@ namespace SP.Niveles
                     var v = pecho - r.lampara.position;
                     if (v.magnitude > AlcanceDelReflector || Vector3.Angle(r.lampara.forward, v) > AnguloDelReflector * 0.5f) continue;
                     if (!KitDeEnemigo.LineaLibre(r.lampara.position + v.normalized * 0.8f, pecho, a.transform)) continue;
-                    Sonar();
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
 
         public void Sonar()
@@ -282,9 +339,10 @@ namespace SP.Niveles
             bool cerca = d.sqrMagnitude <= RadioDeCarga * RadioDeCarga;
             bool sosteniendo = cerca && OperacionTerminal.EMantenida();
             progresoDeCarga = Mathf.Max(0f, progresoDeCarga + (sosteniendo ? dt : -dt * 0.6f));
+            if (cerca) UiDeInteraccion.MarcarObjetivo();
             float total = ModoDios.Activo ? OperacionTerminal.SegundosEnModoDios : SegundosDeColocacion;
             float p01 = Mathf.Clamp01(progresoDeCarga / total);
-            AvisoUnico.Fijo("n4_carga", cerca ? $"MANTENE [E] PARA COLOCAR LA CARGA · {Mathf.RoundToInt(p01 * 100f)} %" : null);
+            AvisoUnico.Fijo("n4_carga", cerca ? $"MANTENÉ [E] PARA COLOCAR LA CARGA · {Mathf.RoundToInt(p01 * 100f)} %" : null);
             if (sosteniendo)
             {
                 UiDeInteraccion.Marcar();
@@ -310,7 +368,15 @@ namespace SP.Niveles
         {
             Huyendo = true;
             relojDeHuida = 0f;
+            Sigilo = !Alarma;
+            persecucion = false;
             Sonar();
+            if (Sigilo)
+            {
+                Avisar("SIGILO PERFECTO: EL ENEMIGO NO PIDE REFUERZOS", 4f);
+                SP.Presentation.GameOutcomeController.NotaDeResultado = "SIGILO PERFECTO: SIN REFUERZOS";
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 var s = CrearEnemigo("Enemigo_Avispa_" + (i + 1), AparicionLejana(i));
@@ -321,6 +387,12 @@ namespace SP.Niveles
         void TickDeHuida(float dt)
         {
             relojDeHuida += dt;
+            if (!Sigilo && !persecucion && relojDeHuida >= SegundosHastaLaPersecucion)
+            {
+                persecucion = true;
+                Avisar("¡TE PERSIGUEN! NO TE FRENES", 3f);
+                for (int i = 0; i < 3; i++) Refuerzo("Enemigo_Persecucion_" + (i + 1), i);
+            }
             while (tanques != null && detonados < tanques.Length && detonados < DetonacionDeTanque.Length && relojDeHuida >= DetonacionDeTanque[detonados])
                 Detonar(detonados++);
             // Los cierres van en orden de tiempo, no de indice: primero el paso corto, despues los portones de entrada.

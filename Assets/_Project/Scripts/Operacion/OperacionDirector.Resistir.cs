@@ -321,9 +321,9 @@ namespace SP.Operacion
             if (plaza == null || yo == null) { BaseInteractuable = false; return; }
             float d = Plano(yo.transform.position, plaza.position).magnitude;
             BaseInteractuable = d <= RadioDeInteraccionDeBase;
-            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETA [E] PARA REAGRUPAR", 2f); } return; }
+            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETÁ [E] PARA REAGRUPAR", 2f); } return; }
             if (BaseInteractuable) { ConfirmacionesDeBase++; if (hud != null) hud.Aviso("BASE ASEGURADA · ESCUADRA REAGRUPADA", 2f); }
-            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETA [E]", 1.8f);
+            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETÁ [E]", 1.8f);
         }
 
         void TickResistir(float dt)
@@ -342,7 +342,7 @@ namespace SP.Operacion
             // El reloj de la fase solo corre mientras se resiste dentro de la ciudad.
             if (!dentro) { Reloj -= dt; ciudadPausada = true; } else { ciudadPausada = false; entroALaCiudad = true; }
             // Si el tanque frena antes del pueblo, todavia no se "salio" de la ciudad: se pide ENTRAR, no VOLVER.
-            string pausa = entroALaCiudad ? "VOLVE A LA CIUDAD" : "ENTRA A LA CIUDAD";
+            string pausa = entroALaCiudad ? "VOLVÉ A LA CIUDAD" : "ENTRÁ A LA CIUDAD";
             TickCirculoDeBase(yo);
             Reloj = Mathf.Max(0f, Reloj);
 
@@ -362,8 +362,8 @@ namespace SP.Operacion
             {
                 float proxima = ProximaOleadaDeLaCiudadEn;
                 string oleadas = proxima >= 0f ? $"proxima oleada en {Mathf.CeilToInt(proxima)} s" : $"oleadas {lanzadasCiudad.Count}/{oleadasDeLaCiudad.Length}";
-                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVE A LA CIUDAD: el temporizador esta detenido" : "Camina hasta el pueblo: la resistencia empieza al entrar") : $"Resiste {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
-                hud.Timer(ciudadPausada ? pausa : "RESISTI", seg, seg <= 5 ? new Color(1f, 0.3f, 0.25f) : Color.white);
+                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVÉ A LA CIUDAD: el temporizador esta detenido" : "Camina hasta el pueblo: la resistencia empieza al entrar") : $"Resistí {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
+                hud.Timer(ciudadPausada ? pausa : "RESISTÍ", seg, seg <= 5 ? new Color(1f, 0.3f, 0.25f) : Color.white);
             }
             if (Reloj >= segundosDeResistencia)
             {
