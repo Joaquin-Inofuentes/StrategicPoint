@@ -42,6 +42,10 @@ namespace SP.EditorTools
                 hacia.Normalize();
                 Foto(salida + "/" + nombre + "_jugador.png", p - hacia * 7f + Vector3.up * 3.8f, p + hacia * 8f + Vector3.up * 0.8f);
                 Foto(salida + "/" + nombre + "_tactica.png", p + hacia * 10f + new Vector3(0f, 34f, -20f), p + hacia * 10f);
+                if (nombre == "SC_Tutorial")
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)
+                        .Where(r => !(r is ParticleSystemRenderer) && (r.bounds.center - p).magnitude < 12f).Take(60))
+                        Debug.Log($"[Sonda] {r.name} {r.GetType().Name} mat={(r.sharedMaterial ? r.sharedMaterial.name + "/" + r.sharedMaterial.shader.name : "-")} lm={r.lightmapIndex} probes={r.lightProbeUsage}");
                 Debug.Log($"[CapturasDeLuz] {nombre}: ambiente {RenderSettings.ambientLight}");
             }
         }

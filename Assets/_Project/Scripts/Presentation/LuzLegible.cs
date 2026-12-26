@@ -40,7 +40,10 @@ namespace SP.Presentation
             var a = RenderSettings.ambientLight;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(Mathf.Max(a.r, Ambiente.r), Mathf.Max(a.g, Ambiente.g), Mathf.Max(a.b, Ambiente.b));
-            DynamicGI.UpdateEnvironment();
+            // En las escenas con luz horneada la sonda ambiente sale del horneado y no sigue a ambientLight: se pone a mano.
+            var sonda = new SphericalHarmonicsL2();
+            sonda.AddAmbientLight(RenderSettings.ambientLight.linear);
+            RenderSettings.ambientProbe = sonda;
             if (RenderSettings.fog)
             {
                 var n = RenderSettings.fogColor;
