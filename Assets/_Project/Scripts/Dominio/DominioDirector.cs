@@ -138,7 +138,7 @@ namespace SP.Dominio
             Economia.BonoEnemigoPorDesventaja = Desafio.BonoPorBanderaDeVentaja;
             Economia.BonoJugadorPorDesventaja = Desafio.AyudaPorBanderaDeDesventaja;
             Economia.Subsidiar(TeamId.Enemy, Desafio.CreditosExtra);
-            relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
+            relojDeContraofensiva = SegundosHastaLaPrimeraContraofensiva;
             Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
             Guarnecer(ReglasDeDominio.BanderaE, Desafio.DefensoresEnBase);
             Guarnecer(ReglasDeDominio.BanderaC, Desafio.DefensoresEnCentro);
@@ -155,18 +155,37 @@ namespace SP.Dominio
             }
         }
 
-        // El rival que va perdiendo recibe refuerzos gratis, con aviso.
+        public const float SegundosHastaLaPrimeraContraofensiva = 8f;
+        public const int TropaEnemigaEnApuros = 3;
+
+        // El rival que va perdiendo (o casi sin tropa) recibe refuerzos gratis, con aviso. Con el jugador a una bandera de
+        // tenerlo todo suma un vehiculo, y al empezar la cuenta de dominio total llegan en el acto.
         void TickContraofensiva(float dt)
         {
             if (Desafio == null) return;
             int propias = Tablero.BanderasDe(TeamId.Player), suyas = Tablero.BanderasDe(TeamId.Enemy);
-            if (propias < 3 || propias - suyas < 1) return;
+            bool acorralado = propias >= ReglasDeDominio.CantidadDeBanderas - 1;
+            bool apurado = Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados <= TropaEnemigaEnApuros;
+            bool empiezaLaCuenta = Tablero.SegundosDeDominio(TeamId.Player) > 0f && avisoDeDominio[(int)TeamId.Player] == 0;
+            if (empiezaLaCuenta) relojDeContraofensiva = 0f;
+            else if (!apurado && !acorralado && (propias < 3 || propias <= suyas)) return;
             relojDeContraofensiva -= dt;
             if (relojDeContraofensiva > 0f) return;
             relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
-            if (PedirRefuerzos(cuartelEnemigo.transform.position, Desafio.TamanoDeContraofensiva) == 0) return;
+            int llegan = PedirRefuerzos(cuartelEnemigo.transform.position, Desafio.TamanoDeContraofensiva + (acorralado ? 2 : 0));
+            if (acorralado && Regalar(TipoDeCompra.VehiculoLigero)) llegan++;
+            if (llegan == 0) return;
             Contraofensivas++;
             if (Application.isPlaying) AvisoUnico.Mostrar("CONTRAOFENSIVA ENEMIGA", 3f, Bandera.ColorDe(TeamId.Enemy));
+        }
+
+        // Un vehiculo de regalo para el rival, dentro de los topes.
+        bool Regalar(TipoDeCompra tipo)
+        {
+            var c = Tienda.Conteo(TeamId.Enemy, tipo);
+            var item = CatalogoDeUnidades.Item(tipo);
+            if (c.Vehiculos >= CatalogoDeUnidades.TopeDeVehiculos || c.Soldados + item.CupoDeSoldados > CatalogoDeUnidades.TopeDeSoldados) return false;
+            return Tienda.Regalar(TeamId.Enemy, tipo, PosicionDe(ReglasDeDominio.BanderaC)) != null;
         }
 
         // Aviso al empezar la cuenta, a mitad, a los 10 s y al cortarla.
