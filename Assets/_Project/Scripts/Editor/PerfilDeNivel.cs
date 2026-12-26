@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using SP.Actors;
+using SP.Combat;
 using SP.Core;
 using UnityEditor;
 using UnityEditor.Profiling;
