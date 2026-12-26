@@ -23,6 +23,7 @@ namespace DaVinci.VFXFinal.Composition
         private readonly IEffectTuning _tuning;
         private readonly ICueScalers _scalers;
         private readonly ICueGateObserver _observer;
+        private readonly ICueVariator _variator;
 
         /// <param name="inner">Bus de cues del ámbito.</param>
         /// <param name="effectCode">Código del efecto ("SH-OP-01").</param>
@@ -41,6 +42,14 @@ namespace DaVinci.VFXFinal.Composition
             EffectCode = effectCode;
             _scalers = scalers;
             _observer = observer;
+        }
+
+        /// <summary>Con variantes (Fase Coherencia, 7.D): lo que pasa la compuerta se publica por <paramref name="variator"/>.</summary>
+        public GatedCueBus(ICueBus inner, string effectCode, IEffectTuning tuning, ICueScalers scalers, ICueGateObserver observer,
+            ICueVariator variator)
+            : this(inner, effectCode, tuning, scalers, observer)
+        {
+            _variator = variator;
         }
 
         /// <summary>Código del efecto al que está atada.</summary>
@@ -63,7 +72,7 @@ namespace DaVinci.VFXFinal.Composition
                 {
                     _observer?.OnCuePassed(EffectCode, typeof(T));
                     (_observer as ICueReleaseObserver)?.OnCueReleased(EffectCode, typeof(T));
-                    _inner.Publish(in cue);
+                    Emit(0f, in cue);
                     return;
                 }
 
@@ -74,7 +83,18 @@ namespace DaVinci.VFXFinal.Composition
             _observer?.OnCuePassed(EffectCode, typeof(T));
             if (intensity != 1f && _scalers != null && _scalers.TryScale(in cue, intensity, out T scaled))
             {
-                _inner.Publish(in scaled);
+                Emit(intensity, in scaled);
+                return;
+            }
+
+            Emit(intensity, in cue);
+        }
+
+        private void Emit<T>(float intensity, in T cue) where T : struct, ICue
+        {
+            if (_variator != null)
+            {
+                _variator.Publish(EffectCode, intensity, in cue, _inner);
                 return;
             }
 
