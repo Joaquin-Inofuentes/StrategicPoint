@@ -338,6 +338,15 @@ namespace SP.Presentation
             SP.UI.ButtonSfx.Attach(btn);
         }
 
+        Image velo;
+        // Velo detras de la pausa y sus dialogos: el HUD y el mundo quedan en segundo plano y no reciben clics.
+        void LateUpdate()
+        {
+            bool ver = IsPaused || (settingsPanel != null && settingsPanel.activeSelf) || (controlsPanel != null && controlsPanel.activeSelf);
+            if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", 0.72f); velo.transform.SetAsFirstSibling(); }
+            if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
+        }
+
         void Update()
         {
             if (Keyboard.current == null || !Application.isPlaying) return;

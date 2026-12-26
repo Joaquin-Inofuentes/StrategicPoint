@@ -42,6 +42,9 @@ namespace SP.Presentation
 
             var fondo = panel.GetComponent<Image>();
             var colorFondo = fondo != null ? fondo.color : Color.clear;
+            // El verde/rojo pleno cansaba y bajaba el contraste de cifras y botones: se oscurece conservando el tono (victoria verde, derrota rojo).
+            float pico = Mathf.Max(colorFondo.r, colorFondo.g, colorFondo.b);
+            if (pico > 0.28f) { float kc = 0.28f / pico; colorFondo.r *= kc; colorFondo.g *= kc; colorFondo.b *= kc; }   // idempotente
             colorFondo.a = Mathf.Clamp01(alfaFondo);   // por defecto 1: tapa del todo el HUD (antes asomaban el objetivo y el minimapa)
             AlfaDeFondoUltimo = colorFondo.a;
             Image degrade = null;
