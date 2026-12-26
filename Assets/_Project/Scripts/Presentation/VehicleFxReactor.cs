@@ -163,6 +163,8 @@ namespace SP.Presentation
             bool shouldSmoke;
             if (vehicle.IsDestroyed)
             {
+                // La carcasa al rojo (CB-15) ya pone su columna: las bocanadas viejas quedan de respaldo con el efecto apagado.
+                if (SP.Efectos.DirectorDeEfectos.Efecto<SP.Efectos.CB15_CarcasaAlRojo>() != null) return;
                 wreckSmokeRemaining -= Time.deltaTime;
                 shouldSmoke = wreckSmokeRemaining > 0f;
             }
