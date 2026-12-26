@@ -24,6 +24,7 @@ namespace SP.Enemigos
 
         public static Color Acento => KitDeEnemigo.AcentoRojo;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Helice;
         protected override Vector3 TamanoDeColision => new Vector3(0.95f, 0.45f, 0.95f);
         protected override float AlturaDeColision => SoldierMotor.PivoteSobrePiso - 0.225f;   // la caja queda centrada en el pivote
         protected override float SegundosDeMuerte => 4f;
@@ -38,6 +39,7 @@ namespace SP.Enemigos
         readonly Transform[] helices = new Transform[4];
         Renderer ojo, baliza, punta;
         Light luz;
+        Renderer aroDePicada;
         Vector3 casa, velocidad;
         float suelo, proximoSuelo, angulo, desdeFase, proximoPitido, proximoZumbido, proximoHumo, caidaVertical;
         Resorte alabeo, cabeceo, pendulo;
@@ -92,6 +94,11 @@ namespace SP.Enemigos
 
             luz = KitDeEnemigo.Nodo(cuerpo, "Luz", new Vector3(0f, -0.05f, 0.4f)).gameObject.AddComponent<Light>();
             luz.type = LightType.Point; luz.color = Acento; luz.range = 4f; luz.intensity = 1.2f; luz.shadows = LightShadows.None;
+
+            // Contra el cielo de noche mide menos de un metro: disco rojo fijo en la panza y aro en el piso durante la picada.
+            KitDeEnemigo.Pieza(cuerpo, "LuzDeVientre", MallaProcedural.Anillo(0.13f, 0.045f, 14), rojo, new Vector3(0f, -0.11f, 0f));
+            aroDePicada = KitDeEnemigo.Pieza(raiz, "AroDePicada", MallaProcedural.Anillo(0.9f, 0.09f, 24), rojo, Vector3.zero);
+            aroDePicada.enabled = false;
         }
 
         // -------------------------------------------------------------- logica
@@ -248,6 +255,8 @@ namespace SP.Enemigos
             KitDeEnemigo.Iluminar(ojo, Acento, atacando ? (prendida ? 6f : 2f) : 2.5f);
             luz.intensity = atacando ? (prendida ? 4f : 1f) : 1.2f;
             luz.range = atacando ? 7f : 4f;
+            aroDePicada.enabled = atacando;
+            if (atacando) aroDePicada.transform.SetPositionAndRotation(new Vector3(transform.position.x, suelo + 0.08f, transform.position.z), Quaternion.identity);
         }
 
         protected override void AlRecibirImpacto(int dano)
@@ -267,6 +276,7 @@ namespace SP.Enemigos
 
         protected override void AnimarMuerte(float dt)
         {
+            aroDePicada.enabled = false;
             if (Estado != Fase.Caida) return;
             MedirSuelo();
             for (int i = 1; i < helices.Length; i++)   // un rotor queda trabado

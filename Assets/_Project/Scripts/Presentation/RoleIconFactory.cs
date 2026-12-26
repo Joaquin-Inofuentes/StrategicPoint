@@ -11,6 +11,8 @@ namespace SP.Presentation
     // y DiamondGizmo: una textura Alpha8 armada pixel a pixel una sola vez
     // y cacheada, sin depender de ningun asset externo). El color lo pone
     // quien use el Image (Image.color), la textura es solo la forma.
+    public enum IconoDeEnemigo { Helice, Llama, Mortero, Oruga, Mina, Antena }
+
     public static class RoleIconFactory
     {
         const int Size = 64;
@@ -87,6 +89,59 @@ namespace SP.Presentation
         }
 
         static Texture2D dobleFlechaMundo;
+
+        // Enemigos especiales: una silueta por tipo.
+        static readonly Texture2D[] iconosDeEnemigo = new Texture2D[6];
+
+        public static Texture2D WorldIconTextureForEnemy(IconoDeEnemigo tipo)
+        {
+            int i = (int)tipo;
+            if (iconosDeEnemigo[i] == null) iconosDeEnemigo[i] = Blanquear(Dibujar((x, y) => Forma(tipo, x, y)), "WorldIcon_" + tipo);
+            return iconosDeEnemigo[i];
+        }
+
+        static Texture2D Dibujar(System.Func<float, float, bool> dentro)
+        {
+            var tex = NuevaTextura();
+            for (int y = 0; y < Size; y++)
+            for (int x = 0; x < Size; x++)
+                tex.SetPixel(x, y, new Color(0f, 0f, 0f, dentro((x + 0.5f) / Size * 2f - 1f, (y + 0.5f) / Size * 2f - 1f) ? 1f : 0f));
+            tex.Apply();
+            return tex;
+        }
+
+        static float ASegmento(float x, float y, float ax, float ay, float bx, float by)
+        {
+            var p = new Vector2(x - ax, y - ay); var d = new Vector2(bx - ax, by - ay);
+            return (p - d * Mathf.Clamp01(Vector2.Dot(p, d) / d.sqrMagnitude)).magnitude;
+        }
+
+        static bool Forma(IconoDeEnemigo tipo, float x, float y)
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            switch (tipo)
+            {
+                case IconoDeEnemigo.Helice:   // tres palas y el eje
+                    return r < 0.22f || (r < 0.95f && Mathf.Cos(3f * (Mathf.Atan2(y, x) - Mathf.PI * 0.5f)) > 0.45f + 0.35f * r);
+                case IconoDeEnemigo.Llama:    // gota con la punta torcida y el hueco
+                    return (new Vector2(x, y + 0.3f).magnitude < 0.6f || PointInTriangle(x, y, 0.18f, 0.95f, -0.56f, -0.1f, 0.56f, -0.1f))
+                        && new Vector2(x, y + 0.45f).magnitude > 0.22f;
+                case IconoDeEnemigo.Mortero:  // tubo inclinado, base y arco del tiro
+                    return ASegmento(x, y, -0.45f, -0.6f, 0.05f, 0.25f) < 0.17f || ASegmento(x, y, -0.8f, -0.75f, 0.2f, -0.75f) < 0.1f
+                        || (Mathf.Abs(new Vector2(x - 0.3f, y + 0.05f).magnitude - 0.65f) < 0.09f && y > 0.05f && x > 0.05f);
+                case IconoDeEnemigo.Oruga:    // banda de oruga con tres ruedas
+                    return Mathf.Abs(ASegmento(x, y, -0.45f, -0.2f, 0.45f, -0.2f) - 0.4f) < 0.11f
+                        || new Vector2(x + 0.45f, y + 0.2f).magnitude < 0.16f || new Vector2(x, y + 0.2f).magnitude < 0.16f
+                        || new Vector2(x - 0.45f, y + 0.2f).magnitude < 0.16f || ASegmento(x, y, -0.15f, 0.35f, 0.6f, 0.6f) < 0.11f;
+                case IconoDeEnemigo.Mina:     // disco con espigas
+                    return r < 0.45f || (r < 0.92f && Mathf.Cos(8f * Mathf.Atan2(y, x)) > 0.72f);
+                default:                      // antena con ondas
+                    return ASegmento(x, y, 0f, -0.75f, 0f, 0.35f) < 0.09f || PointInTriangle(x, y, 0f, -0.15f, -0.4f, -0.85f, 0.4f, -0.85f)
+                        || new Vector2(x, y - 0.4f).magnitude < 0.17f
+                        || (Mathf.Abs(x) > Mathf.Abs(y - 0.4f) && (Mathf.Abs(new Vector2(x, y - 0.4f).magnitude - 0.45f) < 0.08f
+                            || Mathf.Abs(new Vector2(x, y - 0.4f).magnitude - 0.75f) < 0.08f));
+            }
+        }
 
         // Copia en blanco opaco de la forma (el material Unlit de mundo lee RGB, no el alfa solo).
         static Texture2D Blanquear(Texture2D origen, string nombre)

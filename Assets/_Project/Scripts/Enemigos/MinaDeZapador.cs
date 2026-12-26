@@ -47,7 +47,7 @@ namespace SP.Enemigos
             m.duenoId = duenoId;
             var t = go.transform;
             KitDeEnemigo.Pieza(t, "Plato", MallaProcedural.Cilindro(0.24f, 0.07f, 10), KitDeEnemigo.Oliva, new Vector3(0f, 0.035f, 0f));
-            KitDeEnemigo.Pieza(t, "Franja", MallaProcedural.Anillo(0.2f, 0.04f, 12), KitDeEnemigo.Luz(KitDeEnemigo.AcentoAmarillo), new Vector3(0f, 0.075f, 0f));
+            KitDeEnemigo.Pieza(t, "Franja", MallaProcedural.Anillo(0.2f, 0.04f, 12), KitDeEnemigo.Material("mina_pintura", new Color(0.86f, 0.72f, 0.10f), 0.2f), new Vector3(0f, 0.075f, 0f));
             KitDeEnemigo.Pieza(t, "Tapa", MallaProcedural.Cupula(0.11f, 8, 2), KitDeEnemigo.Acero, new Vector3(0f, 0.07f, 0f));
             for (int i = 0; i < 3; i++)
             {

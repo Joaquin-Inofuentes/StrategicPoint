@@ -31,6 +31,7 @@ namespace SP.Enemigos
         }
 
         Texture2D ruido;
+        GUIStyle letrero;
         RawImage sobreElMinimapa;
         float fuerza;
 
@@ -79,7 +80,8 @@ namespace SP.Enemigos
             GUI.color = new Color(1f, 1f, 1f, 0.22f * fuerza);
             GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, Screen.width, Screen.height), ruido, Corrimiento(6f));
             GUI.color = new Color(0.8f, 0.5f, 1f, 0.9f);
-            GUI.Label(new Rect(Screen.width * 0.5f - 80f, 70f, 200f, 24f), "SEÑAL INTERFERIDA");
+            if (letrero == null) letrero = new GUIStyle(GUI.skin.label) { font = SP.Presentation.FuentesBelicas.Para(0), fontSize = 18, alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(Screen.width * 0.5f - 140f, 68f, 280f, 30f), "SEÑAL INTERFERIDA", letrero);
             GUI.color = previo;
         }
 

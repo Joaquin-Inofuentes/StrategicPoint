@@ -20,8 +20,9 @@ namespace SP.Enemigos
         public const int RefuerzosPorTanda = 3, TandasMaximas = 4, DanoDePistola = 12;
         public const float EsperaDeRadio = 20f, RadioDeMando = 15f, FactorDePunteria = 0.6f, RadioDeInterferencia = 25f,
             RangoDeVision = 55f, AlcanceDePistola = 40f, DistanciaMinima = 20f, DistanciaMaxima = 38f;
-        public static Color Acento => KitDeEnemigo.AcentoVioleta;
+        public static Color Acento => KitDeEnemigo.AcentoMagenta;
         public override int VidaBase => Vida;
+        public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Antena;
         public static EnemigoOficial Aplicar(Soldier s) => KitDeEnemigo.Convertir<EnemigoOficial>(s, Prefijo, TopeSimultaneo);
 
         // El director que quiera controlar las tandas lo asigna: (punto, cantidad) => cuantos llegaron. Sin asignar, usa el director de la escena.
@@ -75,7 +76,7 @@ namespace SP.Enemigos
         // -------------------------------------------------------------- modelo
         protected override void ConstruirModelo(Transform raiz)
         {
-            var capote = KitDeEnemigo.Material("oficial_capote", new Color(0.13f, 0.14f, 0.17f), 0.2f);
+            var capote = KitDeEnemigo.Material("oficial_capote", new Color(0.31f, 0.33f, 0.40f), 0.2f);
             var piel = KitDeEnemigo.Material("oficial_piel", new Color(0.55f, 0.40f, 0.30f), 0.15f);
             var luz = KitDeEnemigo.Luz(Acento);
             cuerpo = new CuerpoBipedo(raiz, KitDeEnemigo.Oliva, KitDeEnemigo.Caucho, capote, KitDeEnemigo.Caucho, 0.17f);
@@ -106,11 +107,11 @@ namespace SP.Enemigos
             for (int i = 0; i < 3; i++)
             {
                 antena[i] = KitDeEnemigo.Nodo(padre, "Antena" + i, desde);
-                KitDeEnemigo.Pieza(antena[i], "Tramo", MallaProcedural.Cilindro(0.022f - 0.005f * i, 0.45f, 5), KitDeEnemigo.Metal, new Vector3(0f, 0.225f, 0f));
-                padre = antena[i]; desde = new Vector3(0f, 0.45f, 0f);
+                KitDeEnemigo.Pieza(antena[i], "Tramo", MallaProcedural.Cilindro(0.022f - 0.005f * i, 0.6f, 5), KitDeEnemigo.Metal, new Vector3(0f, 0.3f, 0f));
+                padre = antena[i]; desde = new Vector3(0f, 0.6f, 0f);
             }
             baliza = KitDeEnemigo.Pieza(antena[2], "Baliza", MallaProcedural.Capsula(0.06f, 0.14f, 8), luz, new Vector3(0f, 0.5f, 0f));
-            anillo = KitDeEnemigo.Nodo(antena[2], "Ondas", new Vector3(0f, 0.5f, 0f));
+            anillo = KitDeEnemigo.Nodo(antena[2], "Ondas", new Vector3(0f, 0.65f, 0f));
             aro = KitDeEnemigo.Pieza(anillo, "Aro", MallaProcedural.Anillo(0.2f, 0.018f, 16), luz, Vector3.zero);
             // Microtelefono en la mano izquierda, pistola en la derecha.
             telefono = KitDeEnemigo.Nodo(cuerpo.Brazos[0].Pie, "Microtelefono", Vector3.zero);
@@ -275,10 +276,10 @@ namespace SP.Enemigos
             float onda = Mathf.Repeat(Reloj * (radio ? 2.4f : 0.8f), 1f);
             anillo.localScale = Vector3.one * Mathf.Lerp(0.4f, radio ? 3.2f : 1.8f, onda);
 
-            KitDeEnemigo.Iluminar(aro, Acento, (1f - onda) * 5f);
-            KitDeEnemigo.Iluminar(baliza, Acento, Avisando ? (Mathf.Repeat(Reloj * 8f, 1f) < 0.5f ? 8f : 1f) : Reloj % 1.2f < 0.25f ? 6f : 1.5f);
-            KitDeEnemigo.Iluminar(bandaDeGorra, Acento, apunta ? (Mathf.Repeat(Reloj * 8f, 1f) < 0.5f ? 7f : 1f) : 2f);
-            KitDeEnemigo.Iluminar(pantalla, Acento, 1.5f + Mathf.Abs(Mathf.Sin(Reloj * (radio ? 17f : 5f))) * 2f);
+            KitDeEnemigo.Iluminar(aro, ColorDeAviso(Acento), (1f - onda) * 5f);
+            KitDeEnemigo.Iluminar(baliza, ColorDeAviso(Acento), Avisando ? (Mathf.Repeat(Reloj * 8f, 1f) < 0.5f ? 8f : 1f) : Reloj % 1.2f < 0.25f ? 6f : 1.5f);
+            KitDeEnemigo.Iluminar(bandaDeGorra, ColorDeAviso(Acento), apunta ? (Mathf.Repeat(Reloj * 8f, 1f) < 0.5f ? 7f : 1f) : 2f);
+            KitDeEnemigo.Iluminar(pantalla, ColorDeAviso(Acento), 1.5f + Mathf.Abs(Mathf.Sin(Reloj * (radio ? 17f : 5f))) * 2f);
         }
 
         protected override void AlMorir()
@@ -304,9 +305,9 @@ namespace SP.Enemigos
             }
             float apagado = Mathf.Clamp01(1f - TiempoMuerto / 1.6f);
             float chispa = Mathf.Repeat(TiempoMuerto * 11f, 1f) < 0.5f ? 1f : 0.15f;
-            KitDeEnemigo.Iluminar(baliza, Acento, 6f * apagado * chispa);
-            KitDeEnemigo.Iluminar(pantalla, Acento, 3f * apagado * chispa);
-            KitDeEnemigo.Iluminar(bandaDeGorra, Acento, 2f * apagado);
+            KitDeEnemigo.Iluminar(baliza, ColorDeAviso(Acento), 6f * apagado * chispa);
+            KitDeEnemigo.Iluminar(pantalla, ColorDeAviso(Acento), 3f * apagado * chispa);
+            KitDeEnemigo.Iluminar(bandaDeGorra, ColorDeAviso(Acento), 2f * apagado);
         }
     }
 }

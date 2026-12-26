@@ -42,6 +42,18 @@ namespace DaVinci.VFXFinal.Config.View
         [Min(0.01f)]
         public float FurySmoothSeconds = 0.3f;
 
+        [Tooltip("Segundos sin bajas tras los que el aura de racha se funde a 0 (0 = no se funde). La furia no se funde.")]
+        [Min(0f)]
+        public float FadeAfterSeconds;
+
+        [Tooltip("Duración del fundido.")]
+        [Min(0.05f)]
+        public float FadeSeconds = 0.4f;
+
+        [Tooltip("Cuánto de la furia llega a la pantalla (menos de 1 la deja en un filete fino).")]
+        [Range(0f, 1f)]
+        public float FuryScale = 1f;
+
         [Header("Furia (vaivén)")]
         [Tooltip("Vaivén de la furia con intensidad 1 (ciclos por segundo). Menor a 3 siempre (WCAG 2.3.1).")]
         [Range(0.2f, 2.9f)]
