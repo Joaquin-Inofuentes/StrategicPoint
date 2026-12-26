@@ -60,8 +60,8 @@ namespace SP.EditorTools
                 case "SC_Nivel4":
                 {
                     var t = new Tema { MitadX = 70f, MitadZ = 70f, Relieve = 1.5f,
-                        Capas = new[] { C(0.30f, 0.27f, 0.23f), C(0.39f, 0.35f, 0.29f), C(0.20f, 0.18f, 0.16f), C(0.30f, 0.26f, 0.22f),
-                                        C(0.37f, 0.37f, 0.36f), C(0.47f, 0.46f, 0.44f), C(0.36f, 0.30f, 0.25f), C(0.48f, 0.41f, 0.33f) } };
+                        Capas = new[] { C(0.25f, 0.22f, 0.19f), C(0.33f, 0.29f, 0.24f), C(0.19f, 0.17f, 0.15f), C(0.30f, 0.26f, 0.22f),
+                                        C(0.31f, 0.27f, 0.22f), C(0.40f, 0.35f, 0.29f), C(0.36f, 0.30f, 0.25f), C(0.48f, 0.41f, 0.33f) } };
                     var r = Plano_Nivel4.Recorrido;
                     t.Caminos.Add((Camino(r), 2.8f));
                     t.Caminos.Add((Camino(V(0, -38), V(-18, -30), V(-32, -16), V(-30, -10)), 2.2f));
@@ -221,7 +221,7 @@ namespace SP.EditorTools
                 float alto = caja.y * (i == 0 || (larga && i == 1) ? Rango(azar, 0.62f, 0.85f) : Rango(azar, 0.45f, 0.7f));
                 var radios = new Vector3(larga ? caja.x * 0.27f : caja.x * (i == 0 ? 0.62f : 0.4f), alto, caja.z * (i == 0 || larga ? Rango(azar, 0.6f, 0.78f) : 0.45f));
                 m.Bulto(new Vector3(u, -caja.y * 0.5f + alto * 0.45f, Rango(azar, -0.15f, 0.15f) * caja.z), radios, azar, 0.2f,
-                    azar.Next(3) == 0 ? Tinta.Roca : Tinta.RocaClara, Quaternion.Euler(Rango(azar, -10f, 10f), Rango(azar, -25f, 25f), Rango(azar, -10f, 10f)));
+                    azar.Next(5) == 0 ? Tinta.RocaClara : Tinta.Roca, Quaternion.Euler(Rango(azar, -10f, 10f), Rango(azar, -25f, 25f), Rango(azar, -10f, 10f)));
             }
             var hijo = new GameObject("Roca", typeof(MeshFilter), typeof(MeshRenderer));
             hijo.transform.SetParent(go.transform, false);
@@ -457,7 +457,7 @@ namespace SP.EditorTools
                 foreach (var b in t.Barro) camino = Mathf.Max(camino, KitDeTerreno.Suave((b.radio - (Vector2.Distance(p, b.centro) + borde * 2f)) / 2.5f) * 0.85f);
                 w = Mezclar(w, 2, camino);
                 float pendiente = Mathf.Abs(campo.En(p.x + 1f, p.y) - campo.En(p.x - 1f, p.y)) + Mathf.Abs(campo.En(p.x, p.y + 1f) - campo.En(p.x, p.y - 1f));
-                float roca = Mathf.Max(KitDeTerreno.Suave((pendiente - 0.8f) / 0.8f), KitDeTerreno.Suave((h - 7f) / 3f));
+                float roca = Mathf.Max(KitDeTerreno.Suave((pendiente - 1.3f) / 0.9f), KitDeTerreno.Suave((h - 7f) / 3f));
                 if (t.Rio) roca = Mathf.Max(roca, KitDeTerreno.Suave((2.2f - (DistanciaAlRio(p) + borde)) / 2f));
                 return Mezclar(w, 3, roca);
             });
@@ -579,6 +579,27 @@ namespace SP.EditorTools
             m.SetFloat("_Smoothness", 0.03f);
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        // Fotos de planta y de los puntos propios de cada nivel:
+        //   XVFB=1 ... -quit -executeMethod SP.EditorTools.SuavizadoDeNivel.CapturarDesdeCli -salida <carpeta>
+        public static void CapturarDesdeCli()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-salida");
+            string salida = i >= 0 ? args[i + 1] : "Logs/relieve";
+            foreach (var escena in NivelesNuevosBuilder.Escenas)
+            {
+                var s = EditorSceneManager.OpenScene(KitDePlano.Dir + escena + ".unity", OpenSceneMode.Single);
+                for (int k = 0; k < 2; k++) LuzLegible.Aplicar(s);
+                var t = TemaDe(escena);
+                void Foto(string nombre, Vector3 desde, Vector3 hacia) => KitDeTerreno.Foto($"{salida}/{escena}_{nombre}.png", desde, hacia, 55f, 960, 540);
+                Foto("aerea", new Vector3(t.MitadX * 0.9f, t.MitadZ * 1.1f, -t.MitadZ * 1.5f), new Vector3(0f, 0f, -t.MitadZ * 0.05f));
+                if (escena == "SC_Nivel3") Foto("rio", new Vector3(20f, 14f, -8f), new Vector3(-6f, 0f, 30f));
+                if (escena == "SC_Nivel4") Foto("patio", new Vector3(-6f, 20f, -48f), new Vector3(0f, 0f, 5f));
+                if (escena == "SC_Nivel5") Foto("colina", new Vector3(34f, 22f, -34f), new Vector3(-4f, 3f, 32f));
+                if (escena == "SC_Dominio") Foto("flanco", new Vector3(-36f, 9f, -52f), new Vector3(-30f, 0f, -10f));
+            }
         }
 
         public static string Modelar(string escena)
