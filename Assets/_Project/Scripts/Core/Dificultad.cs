@@ -35,16 +35,25 @@ namespace SP.Core
 
         public static bool Activa { get; set; }
 
+        // Dominio (auditoria A2-A1): es una partida real (granadas, punteria, alcances y vegetacion) pero sin el perfil de vida y
+        // dano de la campana: el aguante lo pone DesafioDeDominio y lo unico que protege es al soldado manejado a mano.
+        public static bool SinEscala { get; set; }
+        public static float ProteccionDelJugador { get; set; } = 1f;
+        public static NivelDificultad? Forzada { get; set; }   // Dominio tiene su preferencia propia; no pisa la guardada
+
         // En DIFICIL las explosiones de tu propio bando (tus granadas, tus cohetes) tambien te dañan, al 50 %.
         public static bool FuegoAmigoExplosivo => Activa && Actual == NivelDificultad.Dificil;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Activa = false; actual = null; }
+        static void Reiniciar() { Activa = false; actual = null; SoltarModoDeDominio(); }
+
+        public static void SoltarModoDeDominio() { SinEscala = false; ProteccionDelJugador = 1f; Forzada = null; }
 
         public static NivelDificultad Actual
         {
             get
             {
+                if (Forzada.HasValue) return Forzada.Value;
                 if (!actual.HasValue) actual = (NivelDificultad)Mathf.Clamp(PlayerPrefs.GetInt(Pref, (int)NivelDificultad.Facil), 0, 2);
                 return actual.Value;
             }
@@ -103,6 +112,7 @@ namespace SP.Core
         // Se llama una vez al empezar la partida principal. Devuelve cuantos soldados se ajustaron.
         public static int AplicarVida()
         {
+            if (SinEscala) return 0;
             int n = 0;
             ActorRegistry.EnsureAllRegistered();   // los que arrancan desactivados (dentro de un vehiculo) todavia no estan registrados
             foreach (var s in ActorRegistry.All) if (AjustarVida(s)) n++;
@@ -133,21 +143,22 @@ namespace SP.Core
 
         public static bool AjustarVida(Soldier s)
         {
-            if (s == null || s.Health == null || !s.Health.IsAlive) return false;
+            if (SinEscala || s == null || s.Health == null || !s.Health.IsAlive) return false;
             return EscalarVida(s.Health, FactorDeVidaDe(s));
         }
 
         // Cantidad de enemigos de una oleada/guarnicion segun la dificultad (x0,75 / x1 / x1,4). Fuera de la partida principal no cambia nada.
-        public static float FactorDeCantidad => Activa ? Datos(Actual).CantidadDeOleadas : 1f;
+        public static float FactorDeCantidad => Activa && !SinEscala ? Datos(Actual).CantidadDeOleadas : 1f;
         public static int Cantidad(int baseN, int minimo = 1)
         {
-            if (!Activa || baseN <= 0) return baseN;
+            if (!Activa || SinEscala || baseN <= 0) return baseN;
             return Mathf.Max(minimo, Mathf.RoundToInt(baseN * FactorDeCantidad));
         }
 
         // Pasada completa: soldados Y vehiculos. La llama el vigilante cada medio segundo (refuerzos, pesados, perros, helis, tanques que nacen despues).
         public static int AjustarTodo()
         {
+            if (SinEscala) return 0;
             int n = AplicarVida();
             // 2026-12-15 (bug #80): antes FindObjectsByType<Vehicle> (barrido de TODA la escena) cada 0,5 s: hasta ~100 ms por pasada con miles de objetos.
             var vehiculos = SP.Core.WorldSystemsRegistry.Vehicles;
@@ -164,6 +175,7 @@ namespace SP.Core
         public static float MultiplicadorDeDano(int atacanteId, Health victima)
         {
             if (!Activa) return 1f;
+            if (SinEscala) return ProteccionDe(victima);
             var d = Datos(Actual);
             float m = 1f;
 
@@ -195,6 +207,16 @@ namespace SP.Core
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && victima.MaxHealth > 0) m *= FactorPorVidaDelJugador((float)victima.Current / victima.MaxHealth);
             }
             return m;
+        }
+
+        // Dominio: el soldado que manejas recibe menos dano, y todavia menos con poca vida. Nadie mas se escala.
+        public static float ProteccionDe(Health victima)
+        {
+            if (victima == null || ProteccionDelJugador <= 1f) return 1f;
+            var v = victima.GetComponent<Soldier>();
+            if (v == null || v.Brain == null || !v.Brain.IsPossessedByPlayer) return 1f;
+            float fraccion = victima.MaxHealth > 0 ? (float)victima.Current / victima.MaxHealth : 1f;
+            return Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(fraccion * 2f)) / ProteccionDelJugador;
         }
 
         // Bug #181: x2,0 con la vida llena (antes x1,35) y ~x0,9 a la mitad; sigue bajando hasta x0,18 con la vida casi nula.

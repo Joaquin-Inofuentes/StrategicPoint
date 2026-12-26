@@ -778,8 +778,8 @@ namespace SP.Player
             // [F4] modo dios y [C] (mantener) vista tactica: se atienden en cualquier modo de camara.
             if (kb.f4Key.wasPressedThisFrame) AlternarModoDios();
             // Ronda 11: [F9] mata al soldado que manejas y [F10] revive a la escuadra caida (para probar si el medico viene).
-            if (kb.f9Key.wasPressedThisFrame) ModeToast?.Show(ComandosDeDepuracion.Matar().ToUpperInvariant(), 1.5f);
-            if (kb.f10Key.wasPressedThisFrame && SP.Operacion.OperacionDirector.Instancia == null) ModeToast?.Show(ComandosDeDepuracion.Revivir().ToUpperInvariant(), 1.5f);   // en la Operacion F10 es el menu de trampas
+            if (kb.f9Key.wasPressedThisFrame && SP.Dominio.DominioDirector.Activo == null) ModeToast?.Show(ComandosDeDepuracion.Matar().ToUpperInvariant(), 1.5f);
+            if (kb.f10Key.wasPressedThisFrame && SP.Operacion.OperacionDirector.Instancia == null && SP.Dominio.DominioDirector.Activo == null) ModeToast?.Show(ComandosDeDepuracion.Revivir().ToUpperInvariant(), 1.5f);   // en la Operacion F10 es el menu de trampas
             UnityEngine.Profiling.Profiler.BeginSample("PID.VistaTactica"); ActualizarVistaTactica(); UnityEngine.Profiling.Profiler.EndSample();
 
             if (MinimapRef != null)

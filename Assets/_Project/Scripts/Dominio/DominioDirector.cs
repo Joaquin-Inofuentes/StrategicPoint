@@ -6,6 +6,7 @@ using SP.Combat;
 using SP.Core;
 using SP.Efectos;
 using SP.Enemigos;
+using SP.Mision;
 using SP.Niveles;
 using SP.Player;
 using SP.Presentation;
@@ -44,7 +45,13 @@ namespace SP.Dominio
 
         protected override string ClaveDeNivel => "DOMINIO";
         protected override int IdDeProgreso => idDeProgreso;
-        public static int MejorPuntaje => PlayerPrefs.GetInt(ClaveDeMejorPuntaje, 0);
+        protected override bool UsaCaza => false;
+        protected override CausaDeDerrota CausaAlPerder => CausaDeDerrota.PuntosDelRival;
+
+        // Un record por mapa. Cruce de Caminos conserva la clave de siempre.
+        public static string ClaveDeMejorPuntajeDe(int id) => id == ProgresoDeNiveles.IdDominio ? ClaveDeMejorPuntaje : ClaveDeMejorPuntaje + "_" + id;
+        public static int MejorPuntajeDe(int id) => PlayerPrefs.GetInt(ClaveDeMejorPuntajeDe(id), 0);
+        public static int MejorPuntaje => MejorPuntajeDe(ProgresoDeNiveles.IdDominio);
 
         int meta = ReglasDeDominio.MetaNormal;
         float duracion = ReglasDeDominio.DuracionNormal;
@@ -80,13 +87,18 @@ namespace SP.Dominio
         {
             Activo = this;
             base.OnEnable();
+            // Antes de cualquier Start: el arranque comun de escena no tiene que escalar la escuadra con el perfil de la campana.
+            Dificultad.SinEscala = true;
+            Dificultad.Forzada = AjustesDePartida.Dificultad;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             Liberar();
-            if (Activo == this) Activo = null;
+            if (Activo != this) return;
+            Activo = null;
+            Dificultad.SoltarModoDeDominio();
         }
 
         protected override void Start()
@@ -94,7 +106,6 @@ namespace SP.Dominio
             var args = Environment.GetCommandLineArgs();
             if (!configurada) { meta = AjustesDePartida.Meta; duracion = AjustesDePartida.Segundos; }
             if (Array.IndexOf(args, "-dominiocorto") >= 0) { meta = ReglasDeDominio.MetaCorta; duracion = ReglasDeDominio.DuracionCorta; }
-            Dificultad.Activa = false;   // 7.H: la dificultad solo cambia el ingreso del comandante rival
             Iniciar();
             for (int i = 0; i < TropaInicialDelRival; i++) Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
@@ -138,20 +149,37 @@ namespace SP.Dominio
             Economia.BonoEnemigoPorDesventaja = Desafio.BonoPorBanderaDeVentaja;
             Economia.BonoJugadorPorDesventaja = Desafio.AyudaPorBanderaDeDesventaja;
             Economia.Subsidiar(TeamId.Enemy, Desafio.CreditosExtra);
+            Dificultad.ProteccionDelJugador = Dificultad.SinEscala ? Desafio.ProteccionDelJugador : 1f;
+            AjustarAguante();
             relojDeContraofensiva = SegundosHastaLaPrimeraContraofensiva;
             Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
+            Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);   // cada bando arranca con la suya
             // Mapa grande: se tarda 40-60 s en llegar al frente. Los dos abren con el mismo extra (quien tiene vehiculo primero
             // se lleva el mapa), la guarnicion del centro camina como cualquiera y hay mas tiempo para cortar un Dominio total.
             bool grande = EsMapaGrande;
             if (grande)
             {
                 Economia.Subsidiar(TeamId.Player, Desafio.CreditosExtra);
-                Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);   // cada bando arranca con la suya
                 Tablero.SegundosParaDominioTotal = Desafio.SegundosParaDominioTotal * FactorDeDominioTotalEnMapaGrande;
             }
             Guarnecer(ReglasDeDominio.BanderaE, Desafio.DefensoresEnBase);
             Guarnecer(ReglasDeDominio.BanderaC, Desafio.DefensoresEnCentro, !grande);
         }
+
+        // La escuadra inicial aguanta lo mismo que un recluta de su bando (antes quedaba con 4 a 5 veces mas vida).
+        void AjustarAguante()
+        {
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.GetComponent<EnemigoDeCampo>() != null) continue;
+                float k = AguanteDe(s.Team);
+                s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * k), k);
+            }
+        }
+
+        public float AguanteDe(TeamId bando) => Desafio == null ? 1f : bando == TeamId.Enemy ? Desafio.VidaDelRival : Desafio.VidaDeTuTropa;
 
         public const float DistanciaDeMapaGrande = 250f, FactorDeDominioTotalEnMapaGrande = 1.6f;
         public bool EsMapaGrande => Vector3.Distance(cuartelAliado.transform.position, cuartelEnemigo.transform.position) > DistanciaDeMapaGrande;
@@ -180,7 +208,7 @@ namespace SP.Dominio
             bool apurado = Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados <= TropaEnemigaEnApuros;
             bool empiezaLaCuenta = Tablero.SegundosDeDominio(TeamId.Player) > 0f && avisoDeDominio[(int)TeamId.Player] == 0;
             if (empiezaLaCuenta) relojDeContraofensiva = 0f;
-            else if (!apurado && !acorralado && (propias < 3 || propias <= suyas)) return;
+            else if (!apurado && !acorralado && (propias < Desafio.BanderasParaContraofensiva || propias <= suyas)) return;
             relojDeContraofensiva -= dt;
             if (relojDeContraofensiva > 0f) return;
             relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
@@ -196,7 +224,8 @@ namespace SP.Dominio
         {
             var c = Tienda.Conteo(TeamId.Enemy, tipo);
             var item = CatalogoDeUnidades.Item(tipo);
-            if (c.Vehiculos >= CatalogoDeUnidades.TopeDeVehiculos || c.Soldados + item.CupoDeSoldados > CatalogoDeUnidades.TopeDeSoldados) return false;
+            int banderasSuyas = Tablero.BanderasDe(TeamId.Enemy);
+            if (c.Vehiculos >= CatalogoDeUnidades.TopeDeVehiculosCon(banderasSuyas) || c.Soldados + item.CupoDeSoldados > CatalogoDeUnidades.TopeDeSoldadosCon(banderasSuyas)) return false;
             return Tienda.Regalar(TeamId.Enemy, tipo, PosicionDe(ReglasDeDominio.BanderaC)) != null;
         }
 
@@ -338,10 +367,16 @@ namespace SP.Dominio
         // Bandera que mas le conviene al bando ahora: ajena y cercana; con todas propias, la disputada o la central.
         public int BanderaObjetivo(TeamId bando)
         {
-            if (bando == TeamId.Player && objetivo >= 0 && Tablero != null && Tablero.Banderas[objetivo].Dueno != bando) return objetivo;
             var desde = MapaDeDominio.Cuartel(bando);
             var drv = PlayerInputDriver.Activo;
             if (bando == TeamId.Player && drv != null && drv.Brain != null && drv.Brain.Current != null) desde = drv.Brain.Current.transform.position;
+            if (bando == TeamId.Player && Tablero != null)
+            {
+                // Primero lo propio que te estan sacando; si no, el objetivo elegido se sostiene unos segundos.
+                int atacada = BanderaBajoAtaque(bando, desde);
+                if (atacada >= 0) return atacada;
+                if (objetivo >= 0 && Tablero.Banderas[objetivo].Dueno != bando && Tablero.Transcurrido < objetivoHasta) return objetivo;
+            }
             int mejor = ReglasDeDominio.BanderaC;
             float puntaje = float.MaxValue;
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
@@ -350,19 +385,40 @@ namespace SP.Dominio
                 float d = Vector3.Distance(desde, PosicionDe(i));
                 if (d < puntaje) { puntaje = d; mejor = i; }
             }
-            if (bando == TeamId.Player) objetivo = mejor;
+            if (bando == TeamId.Player) { objetivo = mejor; objetivoHasta = Tablero != null ? Tablero.Transcurrido + SegundosDeObjetivo : 0f; }
             return mejor;
         }
+
+        public const float SegundosDeObjetivo = 10f;
+        float objetivoHasta;
+
+        // Bandera propia con rivales adentro (la mas cercana a "desde"), o -1.
+        public int BanderaBajoAtaque(TeamId bando, Vector3 desde)
+        {
+            int mejor = -1;
+            float menor = float.MaxValue;
+            for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
+            {
+                var b = Tablero.Banderas[i];
+                if (!BajoAtaque(b, bando)) continue;
+                float d = Vector3.Distance(desde, PosicionDe(i));
+                if (d < menor) { menor = d; mejor = i; }
+            }
+            return mejor;
+        }
+
+        public static bool BajoAtaque(EstadoDeBandera b, TeamId bando) => b.Dueno == bando && b.Presencia(Rival(bando)) > 0;
 
         void ActualizarGuia()
         {
             if (faseDeJuego == null) return;
             int b = BanderaObjetivo(TeamId.Player);
             int propias = Tablero.BanderasDe(TeamId.Player);
-            string clave = "banderas" + propias + "-" + ReglasDeDominio.Letra(b);
+            bool defender = Tablero.Banderas[b].Dueno == TeamId.Player;
+            string clave = (defender ? "defender" : "banderas") + propias + "-" + ReglasDeDominio.Letra(b);
             if (faseDeJuego.clave == clave) return;
             faseDeJuego.clave = clave;
-            faseDeJuego.texto = "TOMA LA BANDERA " + ReglasDeDominio.Letra(b);
+            faseDeJuego.texto = (defender ? "DEFENDE LA BANDERA " : "TOMA LA BANDERA ") + ReglasDeDominio.Letra(b);
         }
 
         // ---------------------------------------------------------------- ordenes
@@ -402,7 +458,7 @@ namespace SP.Dominio
             int n = 0;
             for (int i = 0; i < cantidad; i++)
             {
-                if (Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados >= CatalogoDeUnidades.TopeDeSoldados) break;
+                if (Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados >= CatalogoDeUnidades.TopeDeSoldadosCon(Tablero.BanderasDe(TeamId.Enemy))) break;
                 if (Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero, punto) != null) n++;
             }
             return n;
@@ -414,9 +470,22 @@ namespace SP.Dominio
             var s = ActorRegistry.FindById(e.ActorId);
             if (s == null || s.Role == RoleType.Civilian) return;
             var tipo = s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
-            Economia.PremiarBaja(Rival(s.Team), tipo);
+            if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), tipo);
             foreach (var u in Tienda.Unidades)
                 if (u.Soldado == s || u.Tripulacion.Contains(s)) { caidos[s] = SegundosDeCadaver; break; }
+        }
+
+        // No paga el suicidio del Dron ni el fuego del propio bando.
+        static bool LaEliminoElRival(Soldier victima)
+        {
+            int quien = victima.Health.LastAttackerId;
+            if (quien >= 0)
+            {
+                var a = ActorRegistry.FindById(quien);
+                return a == null || a.Team != victima.Team;
+            }
+            var dron = victima.GetComponent<EnemigoDron>();
+            return dron == null || dron.Estado != EnemigoDron.Fase.Estallado;
         }
 
         void AlDestruirVehiculo(VehicleDestroyedEvent e)
@@ -440,8 +509,8 @@ namespace SP.Dominio
         void AlTerminar(TeamId ganador, MotivoDeFin motivo)
         {
             int puntos = Tablero.Puntos(TeamId.Player);
-            bool record = puntos > MejorPuntaje;
-            if (record) { PlayerPrefs.SetInt(ClaveDeMejorPuntaje, puntos); PlayerPrefs.Save(); }
+            bool record = puntos > MejorPuntajeDe(idDeProgreso);
+            if (record) { PlayerPrefs.SetInt(ClaveDeMejorPuntajeDe(idDeProgreso), puntos); PlayerPrefs.Save(); }
             GameLog.Line($"[Dominio] Gana {ganador} por {motivo}: {puntos} a {Tablero.Puntos(TeamId.Enemy)}");
             if (Application.isPlaying)
             {

@@ -432,8 +432,8 @@ namespace SP.Presentation
                 else if (siguiente) { t.text = TextoSiguiente; t.color = ColorSiguiente; }
                 else t.text = "";
                 // Dominio guarda ademas el mejor puntaje, se gane o se pierda.
-                if (id == ProgresoDeNiveles.IdDominio && SP.Dominio.DominioDirector.MejorPuntaje > 0)
-                    t.text += (t.text.Length > 0 ? " · " : "") + "MEJOR " + SP.Dominio.DominioDirector.MejorPuntaje + " PTS";
+                int record = id == ProgresoDeNiveles.IdDominio || id == ProgresoDeNiveles.IdBruma ? SP.Dominio.DominioDirector.MejorPuntajeDe(id) : 0;
+                if (record > 0) t.text += (t.text.Length > 0 ? " · " : "") + "MEJOR " + record + " PTS";
                 if (marcaDeNivel[i] != null)
                 {
                     marcaDeNivel[i].enabled = completo;
@@ -534,14 +534,14 @@ namespace SP.Presentation
 
             Texto(panelDominio.transform, font, "DOMINIO · CAPTURA LA BANDERA", 34, new Vector2(0.5f, 0.89f), new Vector2(860f, 46f), Color.white);
             Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
-            Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
+            Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 
             Opcion(font, "Duracion", 0.65f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
                 () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
             Opcion(font, "Meta", 0.53f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
                 () => SP.Dominio.AjustesDePartida.Meta = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Metas, SP.Dominio.AjustesDePartida.Meta));
-            Opcion(font, "Dificultad", 0.41f, () => "DIFICULTAD: " + Dificultad.Datos(Dificultad.Actual).Nombre,
-                () => Dificultad.Actual = (NivelDificultad)(((int)Dificultad.Actual + 1) % 3));
+            Opcion(font, "Dificultad", 0.41f, () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
+                () => SP.Dominio.AjustesDePartida.Dificultad = (NivelDificultad)(((int)SP.Dominio.AjustesDePartida.Dificultad + 1) % 3));
 
             BotonDeDominio(font, "Empezar", "EMPEZAR", 0.25f, SP.UI.UiKit.Primario, IniciarDominio);
             BotonDeDominio(font, "Volver", "VOLVER", 0.10f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));
@@ -574,7 +574,7 @@ namespace SP.Presentation
         {
             if (actionTaken) return;
             actionTaken = true;
-            GameLog.Line($"Se selecciono Dominio ({SP.Dominio.AjustesDePartida.Minutos} min, meta {SP.Dominio.AjustesDePartida.Meta}, {Dificultad.Datos(Dificultad.Actual).Nombre})");
+            GameLog.Line($"Se selecciono Dominio ({SP.Dominio.AjustesDePartida.Minutos} min, meta {SP.Dominio.AjustesDePartida.Meta}, {Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre})");
             SceneLoader.Cargar(escenaDeDominio);
         }
 

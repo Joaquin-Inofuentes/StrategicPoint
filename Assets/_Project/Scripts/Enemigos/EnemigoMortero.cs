@@ -383,5 +383,11 @@ namespace SP.Enemigos
         }
 
         protected override void AlLiberar() => granadas.Clear();
+
+        protected override void AlDestruir()
+        {
+            if (!Abandonado || Emplazamiento == null) return;
+            if (Application.isPlaying) Destroy(Emplazamiento.gameObject); else DestroyImmediate(Emplazamiento.gameObject);
+        }
     }
 }

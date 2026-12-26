@@ -103,6 +103,9 @@ namespace SP.Enemigos
             {
                 case Fase.Patrulla:
                 {
+                    // Dominio: lo mandan a un punto y la ronda se muda hacia alli (sale del cuartel).
+                    if (DestinoDeMarcha.HasValue)
+                        casa = Vector3.MoveTowards(casa, new Vector3(DestinoDeMarcha.Value.x, casa.y, DestinoDeMarcha.Value.z), VelocidadDePatrulla * dt);
                     angulo += VelocidadDePatrulla / RadioDeRonda * dt;
                     var meta = casa + new Vector3(Mathf.Cos(angulo), 0f, Mathf.Sin(angulo)) * RadioDeRonda;
                     meta.y = suelo + AlturaDeVuelo;

@@ -21,6 +21,8 @@ namespace SP.Dominio
         public Soldier Soldado;              // infanteria y especiales
         public Vehicle Vehiculo;             // vehiculos
         public TorretaFija Torreta;
+        public Bandera Puesto;               // torretas: la bandera en la que se montaron
+        public float SegundosComoResto;      // vehiculos destruidos
         public readonly List<Soldier> Tripulacion = new List<Soldier>(2);
 
         public ItemDeCompra Item => CatalogoDeUnidades.Item(Tipo);
@@ -49,6 +51,7 @@ namespace SP.Dominio
         public const float RadioDeHumo = 6f, SegundosDeHumo = 25f;
         public const int VidaDeSoldado = 150, VidaDeBlindado = 260, VidaDeLigero = 160;
         public const float VelocidadDeLigero = 1.5f;   // sobre la del blindado
+        public const float SegundosDeRestos = 45f;     // despues se retira el vehiculo destruido
 
         readonly List<PedidoEnCamino> enCamino = new List<PedidoEnCamino>();
         readonly List<UnidadDeDominio> unidades = new List<UnidadDeDominio>();
@@ -152,6 +155,7 @@ namespace SP.Dominio
                 if (Application.isPlaying) CB24_Mortero.Impactar(punto);   // CB-24 ya trae explosion, sonido y crater
                 KitDeEnemigo.DanarEnRadio(punto, RadioDeMortero, DanoDeMortero, -1);
             }
+            RetirarLoPerdido(dt);
             // Los vehiculos sin conductor vivo se quedan donde estan.
             foreach (var u in unidades)
             {
@@ -161,6 +165,30 @@ namespace SP.Dominio
             }
             proximaRevisionDeTorretas -= dt;
             if (proximaRevisionDeTorretas <= 0f) { proximaRevisionDeTorretas = 1f; OcuparTorretasEnemigas(); }
+        }
+
+        // Torretas de banderas que ya no son del bando (liberan el cupo) y restos de vehiculos.
+        void RetirarLoPerdido(float dt)
+        {
+            for (int i = unidades.Count - 1; i >= 0; i--)
+            {
+                var u = unidades[i];
+                if (u.Torreta != null && u.Puesto != null && u.Puesto.Dueno != u.Bando)
+                {
+                    var quien = u.Torreta.Ocupante;
+                    u.Torreta.Liberar();
+                    if (quien != null && quien.Brain != null) quien.Brain.Quieto = false;
+                    Quitar(u.Torreta.gameObject);
+                    unidades.RemoveAt(i);
+                }
+                else if (u.Vehiculo != null && u.Vehiculo.IsDestroyed && (u.SegundosComoResto += dt) >= SegundosDeRestos)
+                {
+                    u.Vehiculo.LiberarMateriales();
+                    Vehicle.Todos.Remove(u.Vehiculo);
+                    Quitar(u.Vehiculo.gameObject);
+                    unidades.RemoveAt(i);
+                }
+            }
         }
 
         // ---------------------------------------------------------------- entrega
@@ -182,7 +210,7 @@ namespace SP.Dominio
                 return;
             }
             unidades.Add(u);
-            Despachar(u, p.Destino);
+            if (p.Tipo != TipoDeCompra.Mortero) Despachar(u, p.Destino);   // es fijo: nace donde se va a quedar
             if (Application.isPlaying)
             {
                 if (u.Soldado != null) { UnitLabelView.RegistrarTodas(); RevivePromptView.RegistrarTodas(); }
@@ -246,24 +274,24 @@ namespace SP.Dominio
             return puesto;
         }
 
-        static bool HayRivalCerca(TeamId bando, Vector3 p)
+        static bool HayRivalCerca(TeamId bando, Vector3 p, float radio = AmenazaDePuestoAvanzado)
         {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
                 if (s != null && s.Team != bando && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive
-                    && (s.transform.position - p).sqrMagnitude < AmenazaDePuestoAvanzado * AmenazaDePuestoAvanzado) return true;
+                    && (s.transform.position - p).sqrMagnitude < radio * radio) return true;
             }
             return false;
         }
 
         UnidadDeDominio EntregarEspecial(PedidoEnCamino p)
         {
-            // El dron vuela solo y el mortero es fijo: aparecen ya en su destino; el resto camina desde el cuartel.
+            // Nadie aparece en la bandera disputada: el Dron sale del cuartel volando y el Mortero, que es fijo, se monta en
+            // una bandera propia tranquila.
             var cuartel = director.CuartelDe(p.Bando);
-            var pos = (p.Tipo == TipoDeCompra.Dron || p.Tipo == TipoDeCompra.Mortero) && p.Destino.HasValue
-                ? p.Destino.Value + new Vector3(4f, 0f, 4f) : cuartel.SiguienteEntrega();
+            var pos = (p.Tipo == TipoDeCompra.Mortero ? SitioDeMortero(p.Bando, p.Destino) : null) ?? cuartel.SiguienteEntrega();
             var s = CrearSoldado(p.Bando, p.Tipo, pos);
             if (s == null) return null;
             EnemigoDeCampo e;
@@ -280,6 +308,26 @@ namespace SP.Dominio
             return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Soldado = s };
         }
 
+        // Bandera propia sin rivales cerca, la mas proxima a lo que se quiere batir; null si no hay ninguna.
+        public const float DistanciaMinimaDeMortero = 20f;
+
+        public Vector3? SitioDeMortero(TeamId bando, Vector3? objetivo)
+        {
+            if (!objetivo.HasValue || director.Banderas == null) return null;
+            float mejor = float.MaxValue;
+            Vector3? sitio = null;
+            foreach (var b in director.Banderas)
+            {
+                if (b == null || b.Dueno != bando) continue;
+                var p = b.Posicion + (director.CuartelDe(bando).transform.position - b.Posicion).normalized * 5f;
+                float d = Vector3.Distance(p, objetivo.Value);
+                if (d < DistanciaMinimaDeMortero || d >= mejor || HayRivalCerca(bando, p, DistanciaMinimaDeMortero)) continue;
+                mejor = d;
+                sitio = p;
+            }
+            return sitio;
+        }
+
         public Soldier CrearSoldado(TeamId bando, TipoDeCompra tipo, Vector3 pos)
         {
             var prefab = bando == TeamId.Player ? director.prefabAliado : director.prefabEnemigo;
@@ -290,7 +338,7 @@ namespace SP.Dominio
             if (s == null) { Quitar(go); return null; }
             string nombre = NombreDe(bando, tipo);
             go.name = nombre;
-            float aguante = bando == TeamId.Enemy && director.Desafio != null ? director.Desafio.VidaDelRival : 1f;
+            float aguante = director.AguanteDe(bando);
             s.Configure(nombre, bando, RolDe(tipo), Mathf.RoundToInt(VidaDeSoldado * aguante));
             s.Bootstrap();
             s.Weapon?.Bootstrap();
@@ -424,7 +472,7 @@ namespace SP.Dominio
             {
                 bool ocupado = false;
                 foreach (var v in Vehicle.Todos)
-                    if (v != null && (v.transform.position - pos).sqrMagnitude < 36f) { ocupado = true; break; }
+                    if (v != null && !v.IsDestroyed && (v.transform.position - pos).sqrMagnitude < 36f) { ocupado = true; break; }
                 if (!ocupado) return pos;
                 pos = cuartel.SiguienteEntregaDeVehiculo() + cuartel.Frente * Vector3.forward * (3f * (intento / 3));
             }
@@ -455,7 +503,7 @@ namespace SP.Dominio
             Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), p.Bando);
             var t = TorretaFija.Instalar(g);
             if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta, p.Bando);
-            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t };
+            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t, Puesto = sitio };
         }
 
         int TorretasCerca(Vector3 p)

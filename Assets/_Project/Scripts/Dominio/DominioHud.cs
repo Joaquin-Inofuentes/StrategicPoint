@@ -19,7 +19,9 @@ namespace SP.Dominio
     {
         public static readonly Vector2 Referencia = new Vector2(960f, 540f);
         public const float SegundosDeRefresco = 0.2f;
-        const float SegundosDeAviso = 3f;
+        const float SegundosDeAviso = 3f, SegundosDeAyuda = 20f, SegundosEntreAlarmas = 8f;
+        readonly float[] proximaAlarma = new float[ReglasDeDominio.CantidadDeBanderas];
+        bool parpadeo;
 
         public Key TeclaTienda = Key.Semicolon;   // la N con tilde del teclado espanol; no pausa
 
@@ -89,6 +91,11 @@ namespace SP.Dominio
             economia.IngresoCobrado += AlCobrar;
             if (mando != null) { mando.Aviso += Avisar; mando.Comprado += AlComprar; }
             Refrescar();
+            if (Application.isPlaying)
+            {
+                Avisar("META " + marcador.Meta + " PUNTOS  ·  [Ñ] COMPRAR  ·  F5-F8 / F11: MANDAR A UNA BANDERA");
+                restoDeAviso = SegundosDeAyuda;
+            }
         }
 
         void Soltar()
@@ -196,13 +203,13 @@ namespace SP.Dominio
         }
 
         // Lo que se lee en la fila de un articulo que no se puede comprar: que falta para poder.
-        public static string PorQueNo(ResultadoDeCompra r, ItemDeCompra item, int creditosDisponibles)
+        public static string PorQueNo(ResultadoDeCompra r, ItemDeCompra item, int creditosDisponibles, int banderasPropias)
         {
             switch (r)
             {
                 case ResultadoDeCompra.SinCreditos: return "FALTAN " + (item.Costo - creditosDisponibles) + " CREDITOS";
-                case ResultadoDeCompra.TopeDeSoldados: return "TROPA COMPLETA (MAX " + CatalogoDeUnidades.TopeDeSoldados + ")";
-                case ResultadoDeCompra.TopeDeVehiculos: return "VEHICULOS COMPLETOS (MAX " + CatalogoDeUnidades.TopeDeVehiculos + ")";
+                case ResultadoDeCompra.TopeDeSoldados: return "TROPA " + CatalogoDeUnidades.TopeDeSoldadosCon(banderasPropias) + "/" + CatalogoDeUnidades.TopeDeSoldadosCon(banderasPropias) + ": MAS BANDERAS";
+                case ResultadoDeCompra.TopeDeVehiculos: return "VEHICULOS AL TOPE: MAS BANDERAS";
                 case ResultadoDeCompra.TopeDelTipo: return "YA TENES " + item.MaximoSimultaneo + " DE " + item.MaximoSimultaneo;
                 case ResultadoDeCompra.SinBanderaPropia: return "CAPTURA UNA BANDERA";
                 default: return Motivo(r);
@@ -322,11 +329,19 @@ namespace SP.Dominio
             }
             Poner(creditos, "CREDITOS " + economia.Creditos(bando) + "   +" + Mathf.RoundToInt(economia.IngresoPorCiclo(bando)) + " CADA " + (int)Economia.SegundosPorIngreso + " S");
 
+            parpadeo = !parpadeo;
             for (int i = 0; i < fichas.Length; i++)
             {
                 var b = marcador.Banderas[i];
                 var f = fichas[i];
-                f.Fondo.color = ColorDe(b.Dueno, bando);
+                bool atacada = marcador.Fase != FaseDePartida.Terminada && DominioDirector.BajoAtaque(b, bando);
+                if (atacada && Time.unscaledTime >= proximaAlarma[i])
+                {
+                    proximaAlarma[i] = Time.unscaledTime + SegundosEntreAlarmas;
+                    Avisar("BANDERA " + ReglasDeDominio.Letra(i) + " BAJO ATAQUE");
+                    Sonar(SfxKind.BanderaPerdida, 0.6f);
+                }
+                f.Fondo.color = ColorDe(atacada && parpadeo ? rival : b.Dueno, bando);
                 var quien = b.Tomando ?? b.Aspirante;
                 float p = b.Dueno.HasValue ? 1f - b.Progreso / ReglasDeDominio.ProgresoMaximo : b.Progreso / ReglasDeDominio.ProgresoMaximo;
                 f.Relleno.rectTransform.sizeDelta = new Vector2(48f * Mathf.Clamp01(p), 6f);
@@ -343,7 +358,8 @@ namespace SP.Dominio
             if (tienda != null)
             {
                 var tropa = tienda.Contar(bando, TipoDeCompra.Fusilero);
-                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + CatalogoDeUnidades.TopeDeSoldados + "   VEH. " + tropa.Vehiculos + "/" + CatalogoDeUnidades.TopeDeVehiculos);
+                int mias = marcador.BanderasDe(bando);
+                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + CatalogoDeUnidades.TopeDeSoldadosCon(mias) + "   VEH. " + tropa.Vehiculos + "/" + CatalogoDeUnidades.TopeDeVehiculosCon(mias));
             }
             for (int i = 0; i < destinos.Count; i++)
                 destinos[i].color = i == Destino + 1 ? UiKit.Primario : Boton;
@@ -356,7 +372,7 @@ namespace SP.Dominio
                 a.Fondo.color = i == cursor ? Elegido : ok ? UiKit.Fila : UiKit.FilaApagada;
                 a.Texto.color = ok ? Color.white : UiKit.TextoSuave;
                 a.Precio.color = ok ? UiKit.Dorado : UiKit.TextoSuave;
-                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando)));
+                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando), marcador.BanderasDe(bando)));
                 a.Motivo.color = ok ? UiKit.Exito : UiKit.Falta;
             }
         }
@@ -421,6 +437,8 @@ namespace SP.Dominio
                 var marca = Imagen(f.Fondo.rectTransform, "Marca", Color.white, false);
                 f.Marca = marca.rectTransform;
                 Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, -5f), new Vector2(8f, 8f), new Vector2(0.5f, 0.5f));   // dentro de la ficha (COH-DOM-18)
+                var tecla = Texto(f.Fondo.rectTransform, TeclaDeBandera(i), 9, new Vector2(0f, 1f), new Vector2(1f, -1f), new Vector2(18f, 11f));
+                tecla.alignment = TextAnchor.UpperLeft;
                 f.Relleno = Imagen(f.Fondo.rectTransform, "Progreso", PaletaDeCampo.Objetivo, false);
                 Ubicar(f.Relleno.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 6f), Vector2.zero);
             }
@@ -436,17 +454,18 @@ namespace SP.Dominio
             aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
 
-            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 178f));
+            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 196f));
             UiKit.Redondear(ordenes.GetComponent<Image>());
             Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
             FondoDe(BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
-            BotonConTexto(ordenes, "TODOS CONMIGO", arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
-            BotonConTexto(ordenes, "DEFENDER AQUI", arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
+            BotonConTexto(ordenes, "CONMIGO  [INSERT]", arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
+            BotonConTexto(ordenes, "DEFENDER  [INICIO]", arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
             for (int i = 0; i < MandoDeDominio.Grupos; i++)
             {
                 int grupo = i + 1;
                 BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 42f, -138f), new Vector2(39f, 32f), () => TocarGrupo(grupo));
             }
+            Texto(ordenes, "GRUPOS: TECLADO NUM. 1-4", 10, arriba, new Vector2(0f, -174f), new Vector2(170f, 16f)).color = UiKit.TextoSuave;
 
             ArmarTienda();
 
@@ -498,6 +517,12 @@ namespace SP.Dominio
             cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
             Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
+        }
+
+        string TeclaDeBandera(int i)
+        {
+            var teclas = mando != null ? mando.TeclasDeBandera : null;
+            return teclas != null && i < teclas.Length ? teclas[i].ToString() : "";
         }
 
         static void Ubicar(RectTransform rt, Vector2 ancla, Vector2 posicion, Vector2 tamano, Vector2 pivote)

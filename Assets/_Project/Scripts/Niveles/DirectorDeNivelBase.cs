@@ -51,6 +51,8 @@ namespace SP.Niveles
         protected abstract string ClaveDeNivel { get; }
         protected abstract int IdDeProgreso { get; }
         protected abstract void DefinirFases();
+        protected virtual bool UsaCaza => true;   // Dominio no: la caza le sacaba los defensores al comandante rival
+        protected virtual CausaDeDerrota CausaAlPerder => CausaDeDerrota.TiempoAgotado;
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
@@ -107,7 +109,7 @@ namespace SP.Niveles
 
             Reloj += dt;
             AccionEnPantalla = false;
-            CazaDeEnemigos.Tick(dt);
+            if (UsaCaza) CazaDeEnemigos.Tick(dt);
             var f = FaseActual;
             if (f == null) return;
             if (f.cumplida != null && f.cumplida(dt)) { Avanzar(); return; }
@@ -158,7 +160,7 @@ namespace SP.Niveles
         {
             if (Terminado) return;
             Cerrar(false, motivo);
-            EstadoDePartida.RegistrarDerrotaExterna(CausaDeDerrota.TiempoAgotado);
+            EstadoDePartida.RegistrarDerrotaExterna(CausaAlPerder);
             if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowDefeat(motivo);
         }
 

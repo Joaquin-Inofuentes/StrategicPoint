@@ -226,6 +226,10 @@ namespace SP.EditorTools
                 DomExigir(d.Tienda.Comprar(bando, TipoDeCompra.Fusilero) == ResultadoDeCompra.TopeDeSoldados, "supera el tope de soldados");
 
                 DomAhorrar(d, TeamId.Player, 2000);
+                // A mas banderas, mas tope: sin ninguna entra un vehiculo; con las cinco, el maximo.
+                DomExigir(CatalogoDeUnidades.TopeDeSoldadosCon(0) < CatalogoDeUnidades.TopeDeSoldadosCon(3)
+                    && CatalogoDeUnidades.TopeDeVehiculosCon(0) == 1 && CatalogoDeUnidades.TopeDeVehiculosCon(5) == CatalogoDeUnidades.TopeDeVehiculos, "los topes no crecen con las banderas");
+                for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++) d.Tablero.FijarDueno(i, TeamId.Player);
                 for (int i = 0; i < CatalogoDeUnidades.TopeDeVehiculos; i++)
                 {
                     DomExigir(d.Tienda.Comprar(TeamId.Player, TipoDeCompra.VehiculoLigero) == ResultadoDeCompra.Ok, "no deja comprar hasta el tope de vehiculos");

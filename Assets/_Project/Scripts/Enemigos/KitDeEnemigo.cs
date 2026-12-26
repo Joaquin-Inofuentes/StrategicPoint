@@ -276,6 +276,7 @@ namespace SP.Enemigos
         protected virtual void AlMorir() { }
         protected virtual void AnimarMuerte(float dt) => AnimacionProcedural.Desplome(Modelo, TiempoMuerto, 0.45f, 88f, Vector3.forward, 0.25f);
         protected virtual void AlLiberar() { }   // soltar lineas, luces, proyectiles o minas propias
+        protected virtual void AlDestruir() { }   // el cuerpo se borra: lo que quedo suelto en la escena
 
         // Dominio: punto al que lo mandaron. Camina hacia alli mientras no tenga rivales cerca; el dron vuela y el mortero es fijo.
         public const float VelocidadDeMarcha = 2.8f, RadioDeCombateEnMarcha = 35f;
@@ -351,6 +352,7 @@ namespace SP.Enemigos
         {
             vivos.Remove(this);
             if (Montado && !liberado) { liberado = true; AlLiberar(); }
+            AlDestruir();
         }
 
         // -------------------------------------------------------------- aviso y ataque

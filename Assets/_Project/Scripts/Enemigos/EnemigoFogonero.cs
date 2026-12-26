@@ -154,8 +154,8 @@ namespace SP.Enemigos
         int Filtrar(int dano, int atacanteId, bool cabezazo)
         {
             if (TanquesPerforados || cabezazo || atacanteId == Soldado.Id) return dano;
+            if (EsDeSuBando(atacanteId)) return dano;
             var atacante = atacanteId >= 0 ? ActorRegistry.FindById(atacanteId) : null;
-            if (atacante != null && atacante.Team != TeamId.Player) return dano;
             bool porLaEspalda = false;
             if (atacante != null)
             {
@@ -166,9 +166,18 @@ namespace SP.Enemigos
             return dano;
         }
 
+        // Un companero (o sus vehiculos, autores -2 y -3) no le perfora los tanques: antes quedaba clavado esperando una
+        // ejecucion que el fuego amigo rechazaba.
+        bool EsDeSuBando(int autor)
+        {
+            if (autor == -2 || autor == -3) return Soldado.Team == TeamId.Enemy;
+            var a = autor >= 0 ? ActorRegistry.FindById(autor) : null;
+            return a != null && a != Soldado && a.Team == Soldado.Team;
+        }
+
         void AlEstallarGranada(GrenadeExplodedEvent e)
         {
-            if (this == null || Muerto || Soldado == null || Soldado.Health == null || !Soldado.Health.IsAlive) return;
+            if (this == null || Muerto || Soldado == null || Soldado.Health == null || !Soldado.Health.IsAlive || EsDeSuBando(e.OwnerId)) return;
             if ((e.Position - transform.position).sqrMagnitude > Granada.RadioDeExplosion * Granada.RadioDeExplosion) return;
             if (!KitDeEnemigo.LineaLibre(e.Position + Vector3.up * 0.3f, transform.position, transform)) return;
             TanquesPerforados = true; perforadoPor = e.OwnerId;

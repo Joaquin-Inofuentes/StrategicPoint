@@ -19,7 +19,8 @@ namespace SP.Mision
         Ninguna,
         EscuadraCaida,
         CivilMuerto,
-        TiempoAgotado
+        TiempoAgotado,
+        PuntosDelRival   // Dominio: gano el otro bando
     }
 
     public static class EstadoDePartida
