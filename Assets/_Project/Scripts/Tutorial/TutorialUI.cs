@@ -342,7 +342,7 @@ namespace SP.Tutorial
         {
             pop = Mathf.MoveTowards(pop, 0f, Time.unscaledDeltaTime * 3f);
             float k = 1f + pop * 0.045f;
-            panel.localScale = new Vector3(k, k, 1f);
+            panel.localScale = new Vector3(k * 1.2f, k * 1.2f, 1f);
 
             if (destelloT > 0f)
             {
