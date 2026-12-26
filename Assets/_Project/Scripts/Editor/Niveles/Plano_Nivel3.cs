@@ -68,6 +68,10 @@ namespace SP.EditorTools
                 KitDePlano.Marcador("M_Carga_" + (i + 1), lado[i] * 2.3f, zCarga[i]);
             }
             KitDePlano.Cob(1.5f, 19f); KitDePlano.Cob(-1.5f, 30f);
+            // Una cobertura por punto de accion, del lado contrario a cada carga (el tanque tira desde el norte).
+            KitDePlano.Cob(1.6f, 11.5f); KitDePlano.Cob(-1.6f, 21.5f); KitDePlano.Cob(1.6f, 32.5f);
+            // Carril libre de minas, visible (el vestidor le pone material de camino).
+            KitDePlano.Zona("Sendero_Seguro", "Piso", -5.2f, -60f, 2f, 30f, 0.04f);
 
             // ---- otra orilla
             KitDePlano.Cob(-6f, 46f); KitDePlano.Cob(6f, 46f); KitDePlano.Cob(-8f, 55f, false); KitDePlano.Cob(8f, 55f, false);
@@ -97,9 +101,10 @@ namespace SP.EditorTools
             float[] zRuta = { -90f, -40f, 8f, 50f };
             for (int i = 0; i < zRuta.Length; i++) KitDePlano.Marcador("M_Ruta_Vehiculo_" + (i + 1), 0f, zRuta[i]);
 
-            KitDePlano.Letrero("PUENTE CORTADO", 0f, -82f, 5f);
-            KitDePlano.Letrero("BARRICADA", 0f, -35.2f, 4.6f);
-            KitDePlano.Letrero("PUENTE", 0f, 7f, 5f);
+            KitDePlano.Letrero("PUENTE CORTADO", 0f, -82f, 5f, 1.2f);
+            KitDePlano.Letrero("BARRICADA", 0f, -35.2f, 4.6f, 1.2f);
+            KitDePlano.Letrero("PASO A PIE", -31f, -35.5f, 4.8f, 1.2f);
+            KitDePlano.Letrero("PUENTE", 0f, 7f, 5f, 1.2f);
 
             var d = KitDePlano.Director<Nivel3_PuenteCortado>(orilla);
             d.zonaCamino = camino;

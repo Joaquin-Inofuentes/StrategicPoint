@@ -473,9 +473,9 @@ namespace SP.Mision
 
         static readonly string[] AvisoDeCierre =
         {
-            "¡EL ENEMIGO CERRO EL SENDERO DEL BOSQUE (OESTE)! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
-            "¡EL ENEMIGO CERRO LA CARRETERA CENTRAL! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
-            "¡EL ENEMIGO CERRO EL CAMINO DE SERVICIO (ESTE)! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO EL SENDERO DEL BOSQUE (OESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO LA CARRETERA CENTRAL! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO EL CAMINO DE SERVICIO (ESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
         };
         // Guardias del cierre: al sur de la barricada del canon (la ultima puerta antes de la base), mirando al norte.
         static readonly Vector3[] PuestoDeCierre = { new Vector3(-43f, 0f, 64f), new Vector3(3f, 0f, 64f), new Vector3(51f, 0f, 64f) };
@@ -500,8 +500,24 @@ namespace SP.Mision
                 var s = CrearEnemigo($"Enemigo_Cierre_{i + 1}", pos, 0f);
                 if (s != null) Patrullar(s, 2.5f, 1.5f);
             }
+            MarcarCarrilesEnElMapa(carril);
             AlertQueue.Push(AvisoDeCierre[(int)carril], AlertPriority.Alta, 5f);
             GameLog.Line($"Mision: carril cerrado = {carril} ({n} guardias)");
+        }
+
+        // Minimapa: el carril cerrado en rojo y los otros dos en verde.
+        void MarcarCarrilesEnElMapa(Carril cerrado)
+        {
+            if (!Application.isPlaying) return;
+            int capa = LayerMask.NameToLayer("Minimap");
+            for (int i = 0; i < PuestoDeCierre.Length; i++)
+            {
+                var go = new GameObject("MarcaDeCarril_" + (Carril)i);
+                go.transform.SetParent(transform, false);
+                go.transform.position = PuestoDeCierre[i];
+                var color = i == (int)cerrado ? new Color(1f, 0.2f, 0.15f) : new Color(0.35f, 1f, 0.45f);
+                SP.Presentation.MinimapIcon.Spawn(go.transform, color, capa < 0 ? 8 : capa, 3.2f);
+            }
         }
 
         // La radio enemiga: si la antena del fortin sigue en pie cuando rescatas al civil, llega una segunda oleada a la aldea.
@@ -715,7 +731,7 @@ namespace SP.Mision
             // fundido por distancia de camara no alcanza a apagarla sola
             // porque RadioCentro es mas grande que el radio del fundido.
             if (baliza != null) baliza.OcultarColumna();
-            AlertQueue.Push($"LLEGASTE AL CENTRO: RESISTI {Mathf.RoundToInt(SegundosDeResistencia)} SEGUNDOS", AlertPriority.Alta, 3.5f);
+            AlertQueue.Push($"LLEGASTE AL CENTRO: RESISTÍ {Mathf.RoundToInt(SegundosDeResistencia)} SEGUNDOS", AlertPriority.Alta, 3.5f);
         }
 
         void TickResistir(float dt)
@@ -734,7 +750,7 @@ namespace SP.Mision
                     if (baliza != null) { baliza.Quitar(); baliza = null; }
                     AparecerCivil();
                     CambiarFase(FaseDeMision.Rescatar);
-                    AlertQueue.Push("¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGI TU CAMINO Y SACALO", AlertPriority.Alta, 3.5f);
+                    AlertQueue.Push("¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGÍ TU CAMINO Y SACALO", AlertPriority.Alta, 3.5f);
                 }
             }
             else
@@ -743,7 +759,7 @@ namespace SP.Mision
                 if (Time.time >= proximoAvisoCentro)
                 {
                     proximoAvisoCentro = Time.time + 4f;
-                    AlertQueue.Push("VOLVE AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO", AlertPriority.Media, 2.5f);
+                    AlertQueue.Push("VOLVÉ AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO", AlertPriority.Media, 2.5f);
                 }
             }
         }
@@ -820,7 +836,7 @@ namespace SP.Mision
                 if (avisoAtras > 4f && Time.time >= proximoAvisoCentro)
                 {
                     proximoAvisoCentro = Time.time + 4f;
-                    AlertQueue.Push("EL CIVIL SE QUEDO ATRAS: VOLVE POR EL", AlertPriority.Media, 2.5f);
+                    AlertQueue.Push("EL CIVIL SE QUEDO ATRAS: VOLVÉ POR EL", AlertPriority.Media, 2.5f);
                 }
                 if (avisoAtras > 25f) { Perder("PERDISTE AL CIVIL"); return; }
             }

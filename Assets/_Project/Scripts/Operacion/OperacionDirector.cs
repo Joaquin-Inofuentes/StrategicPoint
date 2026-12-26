@@ -333,7 +333,7 @@ namespace SP.Operacion
                     break;
                 case FaseOperacion.CentroDeDatos:
                     PonerBaliza("COMPUTADORA", new Color(0.35f, 0.8f, 1f), computadora.transform.position, null, 2.4f);
-                    Aviso("CENTRO DE DATOS\nUN SOLDADO INTERACTUA 30 s · LOS DEMAS DEFIENDEN");
+                    Aviso("CENTRO DE DATOS\nUN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN");
                     break;
                 case FaseOperacion.Huir:
                     // WP9b (#097): el tanque es un jefe enemigo (BLINDADO GOLIAT); las oleadas salen mientras Kes lo repara.
@@ -354,9 +354,9 @@ namespace SP.Operacion
                         if (MandoTactico.ModoDirecto && Application.isPlaying)
                         {
                             EntrarSubfase(1);
-                            Aviso("TANQUE DESTRUIDO\nCUBRI LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO");
+                            Aviso("TANQUE DESTRUIDO\nCUBRÍ LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO");
                         }
-                        else Aviso("TANQUE DESTRUIDO\nANDA A LA RADIO DEL AYUNTAMIENTO Y DIRIGI LA DEFENSA");
+                        else Aviso("TANQUE DESTRUIDO\nANDÁ A LA RADIO DEL AYUNTAMIENTO Y DIRIGÍ LA DEFENSA");
                     }
                     else
                     {
@@ -370,7 +370,7 @@ namespace SP.Operacion
                     MostrarFlechaDelHeli();   // P7 (#114): en Resistir con mando no se muestra; aparece ahora, con el heli ya en la zona de aterrizaje
                     PonerBaliza("HELICOPTERO", new Color(0.35f, 1f, 0.5f), heli.position, heli, 3.6f);
                     if (Application.isPlaying && !HeliAterrizo) IniciarCoberturaDeExtraer();   // #127: estacionario, cubriendo con fuego pesado
-                    else Aviso("EL HELICOPTERO ATERRIZO\nSUBE CON [E]");
+                    else Aviso("EL HELICOPTERO ATERRIZO\nSUBÍ CON [E]");
                     break;
                 case FaseOperacion.Victoria:
                     if (baliza != null) { baliza.Quitar(); baliza = null; }

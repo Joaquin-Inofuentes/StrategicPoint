@@ -6,6 +6,6 @@ namespace SP.Niveles
     {
         protected override string ClaveDeNivel => "DOMINIO";
         protected override int IdDeProgreso => ProgresoDeNiveles.IdDominio;
-        protected override void DefinirFases() => FaseLlegar("llegar", "LLEGA A LA ZONA", zonaFinal);
+        protected override void DefinirFases() => FaseLlegar("llegar", "LLEGÁ A LA ZONA", zonaFinal);
     }
 }

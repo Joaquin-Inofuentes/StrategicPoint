@@ -167,19 +167,21 @@ namespace SP.Operacion
         {
             t += Time.deltaTime;
             var d = OperacionDirector.Instancia;
-            bool ok = d != null && d.GuiaPermitida(out var objetivo0);
             var objetivo = Vector3.zero;
-            if (ok) d.GuiaPermitida(out objetivo);
+            var nivel = d == null ? SP.Niveles.GuiaDeNivel.Actual as SP.Niveles.DirectorDeNivelBase : null;
+            bool ok = d != null ? d.GuiaPermitida(out objetivo)
+                                : nivel != null && nivel.GuiaVisible && SenaleticaDeNivel.Objetivo(out objetivo);
             var drv = PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             if (ok && yo != null && yo.Health != null && yo.Health.IsAlive)
             {
                 var rig = CameraRig.Instance;
-                if (drv.CurrentSeat.HasValue) ok = false;
+                if (drv.CurrentSeat.HasValue && nivel == null) ok = false;
                 if (rig != null && rig.Mode != ControlMode.Fps) ok = false;
                 if (CinematicaDeOperacion.IntroActiva) ok = false;
                 if (SP.Core.SesionLog.DialogoAbierto) ok = false;
-                if (ok) { Mostrar(yo.transform.position, objetivo); return; }
+                var desde = nivel != null && drv.CurrentSeat.HasValue && drv.Vehicle != null ? drv.Vehicle.transform.position : yo.transform.position;
+                if (ok) { Mostrar(desde, objetivo); return; }
             }
             Apagar();
         }

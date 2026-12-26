@@ -27,7 +27,9 @@ namespace SP.EditorTools
 
         static void Valle()
         {
-            KitDePlano.Letrero("LA ANTENA", 0f, -76f, 5f);
+            KitDePlano.Letrero("LA ANTENA", 0f, -76f, 5f, 1.2f);
+            // Sendero claro hasta la subida (se distingue el piso caminable de noche).
+            KitDePlano.Zona("Sendero_Valle", "Piso", 0f, -47f, 2.4f, 78f, 0.04f);
             // Cobertura en zigzag cada 10 m: el avance bajo los laseres siempre tiene donde parar.
             for (int i = 0; i < 8; i++) KitDePlano.Cob(i % 2 == 0 ? -4f : 4f, -80f + i * 10f);
             KitDePlano.Cob(-16f, -60f, false); KitDePlano.Cob(16f, -48f, false);
@@ -55,6 +57,10 @@ namespace SP.EditorTools
             Subida("Rampa_Sur_1", 0f, 4f - LargoDeRampa, 0f, 0f);
             Subida("Rampa_Sur_2", -8f, 18f - LargoDeRampa, 0f, Paso);
             Subida("Rampa_Sur_3", 8f, 30f - LargoDeRampa, 0f, Paso * 2f);
+            // Flecha al inicio de cada tramo de la subida sur.
+            KitDePlano.Letrero("SUBÍ ▲", 0f, -7f, 2.6f, 1.2f);
+            KitDePlano.Letrero("SUBÍ ▲", -8f, 7f, Paso + 2.6f, 1.2f);
+            KitDePlano.Letrero("SUBÍ ▲", 8f, 19f, Paso * 2f + 2.6f, 1.2f);
             // Norte.
             Subida("Rampa_Norte_1", 0f, 76f + LargoDeRampa, 180f, 0f);
             Subida("Rampa_Norte_2", 8f, 66f + LargoDeRampa, 180f, Paso);

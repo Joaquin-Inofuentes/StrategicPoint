@@ -7,6 +7,7 @@ using SP.Combat;
 using SP.Core;
 using SP.Mision;
 using SP.Operacion;
+using SP.Player;
 using SP.Presentation;
 using SP.UI;
 
@@ -31,6 +32,8 @@ namespace SP.Niveles
             public Action alEntrar;
             public Action alForzar;              // deja el mundo coherente cuando se salta la fase
             public float limite;                 // segundos; 0 = sin limite
+            public Action alRestaurar;           // punto de control: rehace el mundo de una fase ya cumplida (por defecto, alForzar)
+            public bool sinPuntoDeControl;       // no se puede reanudar en esta fase (depende de la anterior)
             public string motivoAlAgotar = "SE ACABO EL TIEMPO";
         }
 
@@ -51,6 +54,9 @@ namespace SP.Niveles
         protected abstract string ClaveDeNivel { get; }
         protected abstract int IdDeProgreso { get; }
         protected abstract void DefinirFases();
+        // Cartel fijo, rombo, marca de minimapa y puntos de control (Dominio tiene su propio HUD).
+        bool UsaGuiaDeNivel => !(this is SP.Dominio.DominioDirector);
+        public bool GuiaVisible => UsaGuiaDeNivel;
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
@@ -71,7 +77,11 @@ namespace SP.Niveles
             AvisoUnico.Fijo("nivel_reloj", null);
         }
 
-        protected virtual void Start() => Iniciar();
+        protected virtual void Start()
+        {
+            Iniciar();
+            if (Application.isPlaying && UsaGuiaDeNivel) NivelHud.Crear(this);
+        }
         protected virtual void Update() => Tick(Time.deltaTime);
 
         public void Iniciar()
@@ -84,7 +94,50 @@ namespace SP.Niveles
             fases.Clear();
             indice = 0;
             DefinirFases();
+            if (Application.isPlaying && UsaGuiaDeNivel && PuntoDeControlDeNivel.Consumir(gameObject.scene.name, out var punto) && punto.fase < fases.Count)
+                Reanudar(punto);
+            else EntrarEnFase();
+        }
+
+        // REINTENTAR tras una derrota: se rehace el mundo de las fases cumplidas, la escuadra vuelve al lugar (viva y con municion llena) y sigue.
+        void Reanudar(PuntoDeControlDeNivel.Punto punto)
+        {
+            for (indice = 0; indice < punto.fase; indice++) (fases[indice].alRestaurar ?? fases[indice].alForzar)?.Invoke();
+            ReubicarEscuadra(punto.posicion);
+            AlReanudar(punto);
             EntrarEnFase();
+            Avisar("PUNTO DE CONTROL", 3f);
+        }
+
+        protected virtual void AlReanudar(PuntoDeControlDeNivel.Punto punto) { }
+        protected virtual void CompletarPunto(PuntoDeControlDeNivel.Punto punto) { }
+
+        static void ReubicarEscuadra(Vector3 punto)
+        {
+            var todos = ActorRegistry.All;
+            int n = 0;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == null || s.Team != TeamId.Player || s.Role == RoleType.Civilian) continue;
+                var p = punto + new Vector3((n % 3 - 1) * 1.6f, 0f, -(n / 3) * 1.6f);
+                n++;
+                if (NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) p = hit.position;
+                s.transform.position = p + Vector3.up * SoldierMotor.PivoteSobrePiso;
+            }
+            Physics.SyncTransforms();
+        }
+
+        void GuardarPunto()
+        {
+            if (!Application.isPlaying || !UsaGuiaDeNivel || indice <= 0 || FaseActual == null || FaseActual.sinPuntoDeControl) return;
+            var d = PlayerInputDriver.Activo;
+            var yo = d != null && d.Brain != null ? d.Brain.Current : null;
+            if (yo == null) return;
+            var pos = d.CurrentSeat.HasValue && d.Vehicle != null ? d.Vehicle.transform.position + Vector3.right * 3f : yo.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso;
+            var punto = new PuntoDeControlDeNivel.Punto { fase = indice, posicion = pos };
+            CompletarPunto(punto);
+            PuntoDeControlDeNivel.Guardar(gameObject.scene.name, punto);
         }
 
         protected Fase AgregarFase(string clave, string texto, Func<Vector3> punto, Func<float, bool> cumplida)
@@ -113,7 +166,7 @@ namespace SP.Niveles
             if (f.cumplida != null && f.cumplida(dt)) { Avanzar(); return; }
             if (Terminado || f != FaseActual || f.limite <= 0f) return;
             TiempoRestante -= dt;
-            if (TiempoRestante <= 0f) { Perder(f.motivoAlAgotar); return; }
+            if (TiempoRestante <= 0f) { Perder(f.motivoAlAgotar, CausaDeDerrota.TiempoAgotado); return; }
             // Con una accion de [E] en curso el reloj va corto: los dos fijos tienen que entrar en el mismo renglon.
             AvisoUnico.Fijo("nivel_reloj", (AccionEnPantalla ? "" : f.texto + " · ") + ProgresoDeNiveles.Formato(Mathf.Ceil(TiempoRestante)));
         }
@@ -141,6 +194,7 @@ namespace SP.Niveles
             AvisoUnico.Fijo("nivel_reloj", null);
             Avisar(f.texto, 4f);
             GameLog.Line($"[Nivel] Fase {Clave}: {f.texto}");
+            GuardarPunto();
             f.alEntrar?.Invoke();
             TiempoRestante = f.limite;   // alEntrar puede haber fijado el limite
         }
@@ -150,15 +204,16 @@ namespace SP.Niveles
             if (Terminado) return;
             indice = fases.Count;
             Cerrar(true, null);
+            PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
             if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory();
         }
 
-        public void Perder(string motivo)
+        public void Perder(string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido)
         {
             if (Terminado) return;
             Cerrar(false, motivo);
-            EstadoDePartida.RegistrarDerrotaExterna(CausaDeDerrota.TiempoAgotado);
+            EstadoDePartida.RegistrarDerrotaExterna(causa);
             if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowDefeat(motivo);
         }
 
@@ -169,6 +224,14 @@ namespace SP.Niveles
             MotivoDeDerrota = motivo;
             AvisoUnico.Fijo("nivel_reloj", null);
             GameLog.Line(victoria ? $"[Nivel] {ClaveDeNivel}: victoria" : $"[Nivel] {ClaveDeNivel}: derrota ({motivo})");
+        }
+
+        // Enemigos del arranque: esperan a que se cierre el briefing o a que el jugador pase la linea z (en las comprobaciones, ya).
+        protected bool Despertar(float z)
+        {
+            if (!Application.isPlaying || Reloj >= SP.UI.BriefingDeNivel.Segundos) return true;
+            var d = PlayerInputDriver.Activo;
+            return d != null && d.Brain != null && d.Brain.Current != null && d.Brain.Current.transform.position.z > z;
         }
 
         protected static void Avisar(string mensaje, float segundos) => AvisoUnico.Mostrar(mensaje, segundos, new Color(1f, 0.9f, 0.4f), AvisoUnico.PrioridadAlta);

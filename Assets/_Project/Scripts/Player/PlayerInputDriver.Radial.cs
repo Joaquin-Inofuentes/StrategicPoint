@@ -739,7 +739,7 @@ namespace SP.Player
             Soldier asalto = null;
             foreach (var s in DestinatariosDeOrden())
                 if (s.Role == RoleType.Assault) { asalto = s; break; }
-            if (asalto == null) { RejectOrder(yo != null && yo.Role == RoleType.Assault ? "VOS SOS EL ASALTO: USA YO DEMUELO" : "NO HAY UN ASALTO LIBRE"); return false; }
+            if (asalto == null) { RejectOrder(yo != null && yo.Role == RoleType.Assault ? "VOS SOS EL ASALTO: USÁ YO DEMUELO" : "NO HAY UN ASALTO LIBRE"); return false; }
             if (!asalto.TryGetComponent<DemoledorAsalto>(out var dem)) dem = asalto.gameObject.AddComponent<DemoledorAsalto>();
             if (!dem.IniciarComoAliado(marcador, out motivo)) { RejectOrder(motivo); return false; }
             Avisar(asalto.DisplayName.ToUpperInvariant() + " VA A DEMOLER");

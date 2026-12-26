@@ -18,12 +18,12 @@ namespace SP.UI
         {
             switch (escena)
             {
-                case "SC_Tutorial": return new[] { "ENTRENAMIENTO", "APRENDE A MOVERTE, MANDAR Y USAR EL TANQUE.", "ESTA NOCHE SALE EL PRIMER OPERATIVO." };
-                case "SC_Gameplay": return new[] { "NIVEL 1 · RESCATE EN LA ALDEA", "EL ENEMIGO RETIENE A UN CIVIL.", "TOMA EL CENTRO, SACALO Y VUELVE AL HELICOPTERO." };
-                case "SC_Operacion": return new[] { "NIVEL 2 · ASALTO AL CUARTEL", "EL CIVIL REVELO DONDE ESTA EL MANDO ENEMIGO.", "ENTRA, ROBA LOS DATOS Y ESCAPA CON ELLOS." };
+                case "SC_Tutorial": return new[] { "ENTRENAMIENTO", "APRENDÉ A MOVERTE, MANDAR Y USAR EL TANQUE.", "ESTA NOCHE SALE EL PRIMER OPERATIVO." };
+                case "SC_Gameplay": return new[] { "NIVEL 1 · RESCATE EN LA ALDEA", "EL ENEMIGO RETIENE A UN CIVIL.", "TOMÁ EL CENTRO, SACALO Y VOLVÉ AL HELICOPTERO." };
+                case "SC_Operacion": return new[] { "NIVEL 2 · ASALTO AL CUARTEL", "EL CIVIL REVELO DONDE ESTA EL MANDO ENEMIGO.", "ENTRÁ, ROBÁ LOS DATOS Y ESCAPÁ CON ELLOS." };
                 case "SC_Nivel3": return new[] { "NIVEL 3 · PUENTE CORTADO", "LOS DATOS MARCAN EL PUENTE COMO SU RUTA DE REFUERZO.", "TOMALO ANTES DE QUE LO VUELEN." };
                 case "SC_Nivel4": return new[] { "NIVEL 4 · REFINERIA EN LLAMAS", "LA REFINERIA ABASTECE A SUS BLINDADOS.", "SABOTEALA." };
-                case "SC_Nivel5": return new[] { "NIVEL 5 · LA ANTENA", "SIN ANTENA EL ENEMIGO QUEDA SORDO.", "TOMALA Y RESISTE." };
+                case "SC_Nivel5": return new[] { "NIVEL 5 · LA ANTENA", "SIN ANTENA EL ENEMIGO QUEDA SORDO.", "TOMALA Y RESISTÍ." };
                 case "SC_Dominio": return new[] { "DOMINIO · BATALLA POR EL CRUCE", "TOMA Y SOSTEN LAS BANDERAS.", "MAS BANDERAS, MAS PUNTOS Y MAS REFUERZOS." };
                 case "SC_DominioBruma": return new[] { "DOMINIO · CIUDADELA BRUMA", "TOMA Y SOSTEN LAS BANDERAS.", "CRUZA EL RIO POR LOS PUENTES." };
                 default: return null;

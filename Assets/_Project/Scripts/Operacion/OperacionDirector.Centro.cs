@@ -208,7 +208,7 @@ namespace SP.Operacion
                 string det = computadora.Operador != null
                     ? $"{computadora.Operador.DisplayName} esta hackeando · {Mathf.CeilToInt((1f - computadora.Progreso01) * computadora.DuracionEfectiva)} s · oleadas {oleadasLanzadas.Count}/{oleadasDelCentro.Length}"
                       + (CamionetasDelCentroVivas > 0 ? $" · ¡{CamionetasDelCentroVivas} vehiculos! cohetes o granadas" : "")
-                    : "Entra al centro de datos y apreta [E] en la computadora";
+                    : "Entrá al centro de datos y apretá [E] en la computadora";
                 hud.Objetivo(TituloObjetivo(3, "CENTRO DE DATOS"), det, computadora.Progreso01, new Color(0.35f, 0.8f, 1f));
                 if (computadora.Operador != null) hud.Timer("DESCARGANDO DATOS", Mathf.CeilToInt((1f - computadora.Progreso01) * computadora.DuracionEfectiva), new Color(0.5f, 0.9f, 1f));
                 else hud.OcultarTimer();
@@ -420,7 +420,7 @@ namespace SP.Operacion
             if (autoPlantilla == null || computadora == null) return;
             var c = computadora.transform.position;
             AlertQueue.Push("¡VEHICULOS ENEMIGOS POR LA RUTA NORTE! COHETES Y GRANADAS", AlertPriority.Alta, 3.5f);
-            if (hud != null) hud.Aviso("¡VEHICULOS ENEMIGOS!\nUSA COHETES O GRANADAS", 3f);
+            if (hud != null) hud.Aviso("¡VEHICULOS ENEMIGOS!\nUSÁ COHETES O GRANADAS", 3f);
             for (int k = 0; k < camionetasPorTanda; k++)
             {
                 float lado = (k % 2 == 0 ? -1f : 1f) * (2.2f + 1.5f * (k / 2));

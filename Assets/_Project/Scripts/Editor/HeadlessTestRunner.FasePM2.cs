@@ -111,10 +111,10 @@ namespace SP.EditorTools
                 var go = new GameObject("PM2_TextoDePrueba", typeof(RectTransform), typeof(Text));
                 try
                 {
-                    var t = go.GetComponent<Text>(); t.text = "MANTEN [E] PARA REVIVIR";
+                    var t = go.GetComponent<Text>(); t.text = "MANTENÉ [E] PARA REVIVIR";
                     KeyBindings.Set(KeyBindings.Interactuar, Key.X);
                     SP.UI.TeclasEnPantalla.ForzarAhora();
-                    Check("PM2.5 el cartel en pantalla dice X tras reasignar E", t.text == "MANTEN [X] PARA REVIVIR");
+                    Check("PM2.5 el cartel en pantalla dice X tras reasignar E", t.text == "MANTENÉ [X] PARA REVIVIR");
                     t.text = "[E] SUBIR AL TANQUE";   // el dueno del texto lo vuelve a escribir
                     SP.UI.TeclasEnPantalla.ForzarAhora();
                     Check("PM2.5 un cartel reescrito por su dueno tambien se traduce", t.text == "[X] SUBIR AL TANQUE");

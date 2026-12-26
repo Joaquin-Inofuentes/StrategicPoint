@@ -266,7 +266,7 @@ namespace SP.Player
                     var dir = SP.Operacion.OperacionDirector.Instancia;
                     string motivoRadio = "NO SE PUEDE OPERAR LA RADIO AHORA";
                     if (Selection.SelectedVehicle != null) RejectOrder("SELECCIONA UN SOLDADO PARA LA RADIO");
-                    else if (Selection.Selected.Count == 0) RejectOrder("NADIE SELECCIONADO: ELEGI QUIEN OPERA LA RADIO");
+                    else if (Selection.Selected.Count == 0) RejectOrder("NADIE SELECCIONADO: ELEGÍ QUIÉN OPERA LA RADIO");
                     else if (dir == null || !dir.OrdenarOperarLaRadio(Selection.Selected, out motivoRadio)) RejectOrder(motivoRadio);
                 }
                 else if (result.Type == AimTargetType.Torreta)
