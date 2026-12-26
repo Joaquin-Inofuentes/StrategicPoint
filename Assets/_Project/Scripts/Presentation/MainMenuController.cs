@@ -288,7 +288,7 @@ namespace SP.Presentation
         {
             int paginas = (Tarjetas.Length + TarjetasPorPagina - 1) / TarjetasPorPagina;
             PaginaDeNiveles = Mathf.Clamp(pagina, 0, paginas - 1);
-            if (textoDePagina != null) textoDePagina.text = "PAGINA " + (PaginaDeNiveles + 1) + " DE " + paginas;
+            if (textoDePagina != null) textoDePagina.text = SP.Core.Loc.T("PAGINA") + " " + (PaginaDeNiveles + 1) + " " + SP.Core.Loc.T("DE") + " " + paginas;
             for (int i = 0; i < celdaDeNivel.Length; i++)
                 if (celdaDeNivel[i] != null) celdaDeNivel[i].SetActive(i / TarjetasPorPagina == PaginaDeNiveles);
             if (botonPaginaAnterior != null) botonPaginaAnterior.SetActive(PaginaDeNiveles > 0);

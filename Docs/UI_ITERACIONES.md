@@ -18,6 +18,9 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 12 | En la Operacion el objetivo iba a 10-11 px en una placa de 2 renglones apretados | Placa redondeada mas alta, titulo 17, detalle 18 (minimo 13), escala 0,9 |
 | 13 | La vida de cada aliado (dato de combate) era un 12 px; 'CAIDO' en gris casi invisible | Vida a 18 px, CAIDO con contraste |
 | 14 | Marco blanco muy pesado, mas llamativo que el propio mapa | Marco oscuro (mismo color de placa del HUD) |
+| 15 | Al abrir ya se veia: etiquetas de 18 escaladas a ~14 px y la nota del mando ilegible (12) | Etiquetas 20, valores 19, nota del mando 16, botones hasta 20 |
+| 16 | Pausa y ajustes flotaban sobre el HUD y el mundo sin separacion | Velo oscuro que atenua y bloquea clics mientras hay pausa o ajustes |
+| 17 | Descripciones a 16 y teclas reasignables a 14 (hasta 9) en el panel | Descripciones 19; reasignacion 17 con minimo 12 |
 | 18 | Fichas de 40x32, 'C*' criptico, duenio solo por color, puntajes a 14 | Fichas de 48x40 con 'C x2', cuadrado propio / rombo enemigo, VOS / ENEMIGO escritos, reloj 20 |
 | 19 | El dato que decide las compras iba a 13 px en una tira fina; los avisos sin contorno sobre el mundo | Creditos a 19 en placa propia, avisos a 21 con contorno |
 | 20 | Tienda de 420x280 con 'NOMBRE  COSTO' pegado a 12 px; lo comprable casi no se distinguia | Panel 600x368, filas de 40 con nombre a 17, precio dorado a la derecha, fondo distinto para lo no comprable |
@@ -28,9 +31,8 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 25 | Tres renglones iguales a 28 sin jerarquia ni indicar cual puntaje es cual | Titulo grande, motivo secundario y VOS / ENEMIGO en el marcador |
 | 26 | 'Pagina 1 de 2' pisaba las tarjetas; ACEPTAR chico | Encabezado separado; boton ENTENDIDO de 180x44 |
 | 27 | Las capturas antes y despues mostraban el menu: el controlador de ajustes se muda a su propio canvas y el boton lo seguia buscando como hijo | El menu usa PauseController.Activo; el panel de ajustes vuelve a abrirse |
-| 15 | Al abrir ya se veia: etiquetas de 18 escaladas a ~14 px y la nota del mando ilegible (12) | Etiquetas 20, valores 19, nota del mando 16, botones hasta 20 |
-| 16 | Pausa y ajustes flotaban sobre el HUD y el mundo sin separacion | Velo oscuro que atenua y bloquea clics mientras hay pausa o ajustes |
-| 17 | Descripciones a 16 y teclas reasignables a 14 (hasta 9) en el panel | Descripciones 19; reasignacion 17 con minimo 12 |
 | 28 | Pantalla entera verde o roja pura: cansaba y las cifras perdian contraste | Mismo tono oscurecido (tope 0,28) |
 | 29 | Briefing con 3 renglones de ~13-17 px reales y pisando el panel del tutorial; panel de pasos con 12-15 px | Briefing 30/23 (corrido a la izquierda en el tutorial); panel del tutorial escalado 1,2 |
 | 30 | Al agrandar la tienda, sus bordes pisaban la tercera tarjeta de escuadra y el panel del arma | Tienda al 92 %, queda entre ambos |
+
+La verificacion por capturas se hizo por tandas (no una recaptura por iteracion). Las iteraciones 26, 27 y 30 corrigen defectos hallados al recapturar. Los numeros no siguen el orden exacto de los commits.
