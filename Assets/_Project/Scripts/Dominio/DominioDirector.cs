@@ -136,6 +136,7 @@ namespace SP.Dominio
             Tablero.SegundosParaDominioTotal = Desafio.SegundosParaDominioTotal;
             Economia.ApoyoEnemigo = Desafio.ApoyoPorCiclo;
             Economia.BonoEnemigoPorDesventaja = Desafio.BonoPorBanderaDeVentaja;
+            Economia.BonoJugadorPorDesventaja = Desafio.AyudaPorBanderaDeDesventaja;
             Economia.Subsidiar(TeamId.Enemy, Desafio.CreditosExtra);
             relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
             Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);

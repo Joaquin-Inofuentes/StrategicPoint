@@ -8,6 +8,7 @@ namespace SP.Dominio
         public int CreditosExtra;             // para sacar un vehiculo en los primeros segundos
         public int ApoyoPorCiclo;             // ingreso fijo extra cada 5 s
         public int BonoPorBanderaDeVentaja;   // ingreso extra del rival por cada bandera que el jugador le saca (anti bola de nieve)
+        public int AyudaPorBanderaDeDesventaja;   // lo mismo para el jugador cuando va atras
         public int DefensoresEnCentro, DefensoresEnBase;
         public float SegundosEntreContraofensivas;
         public int TamanoDeContraofensiva;
@@ -16,10 +17,10 @@ namespace SP.Dominio
         public static DesafioDeDominio De(NivelDificultad d)
         {
             if (d == NivelDificultad.Facil)
-                return new DesafioDeDominio { CreditosExtra = 60, ApoyoPorCiclo = 2, BonoPorBanderaDeVentaja = 4, DefensoresEnCentro = 1, DefensoresEnBase = 1, SegundosEntreContraofensivas = 70f, TamanoDeContraofensiva = 2, SegundosParaDominioTotal = 45f };
+                return new DesafioDeDominio { CreditosExtra = 0, ApoyoPorCiclo = 0, BonoPorBanderaDeVentaja = 3, AyudaPorBanderaDeDesventaja = 8, DefensoresEnCentro = 0, DefensoresEnBase = 1, SegundosEntreContraofensivas = 80f, TamanoDeContraofensiva = 2, SegundosParaDominioTotal = 45f };
             if (d == NivelDificultad.Dificil)
-                return new DesafioDeDominio { CreditosExtra = 350, ApoyoPorCiclo = 16, BonoPorBanderaDeVentaja = 10, DefensoresEnCentro = 3, DefensoresEnBase = 2, SegundosEntreContraofensivas = 35f, TamanoDeContraofensiva = 4, SegundosParaDominioTotal = 75f };
-            return new DesafioDeDominio { CreditosExtra = 220, ApoyoPorCiclo = 8, BonoPorBanderaDeVentaja = 7, DefensoresEnCentro = 2, DefensoresEnBase = 2, SegundosEntreContraofensivas = 45f, TamanoDeContraofensiva = 3 };
+                return new DesafioDeDominio { CreditosExtra = 200, ApoyoPorCiclo = 7, BonoPorBanderaDeVentaja = 8, AyudaPorBanderaDeDesventaja = 4, DefensoresEnCentro = 2, DefensoresEnBase = 2, SegundosEntreContraofensivas = 40f, TamanoDeContraofensiva = 3, SegundosParaDominioTotal = 75f };
+            return new DesafioDeDominio { CreditosExtra = 80, ApoyoPorCiclo = 2, BonoPorBanderaDeVentaja = 5, AyudaPorBanderaDeDesventaja = 6, DefensoresEnCentro = 1, DefensoresEnBase = 2, SegundosEntreContraofensivas = 55f, TamanoDeContraofensiva = 2 };
         }
     }
 }
