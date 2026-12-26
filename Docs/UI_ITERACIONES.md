@@ -19,3 +19,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 13 | La vida de cada aliado (dato de combate) era un 12 px; 'CAIDO' en gris casi invisible | Vida a 18 px, CAIDO con contraste |
 | 14 | Marco blanco muy pesado, mas llamativo que el propio mapa | Marco oscuro (mismo color de placa del HUD) |
 | 18 | Fichas de 40x32, 'C*' criptico, duenio solo por color, puntajes a 14 | Fichas de 48x40 con 'C x2', cuadrado propio / rombo enemigo, VOS / ENEMIGO escritos, reloj 20 |
+| 19 | El dato que decide las compras iba a 13 px en una tira fina; los avisos sin contorno sobre el mundo | Creditos a 19 en placa propia, avisos a 21 con contorno |

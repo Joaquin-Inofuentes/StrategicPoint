@@ -382,12 +382,14 @@ namespace SP.Dominio
             }
             reloj = Texto(barra, "", 20, arriba, new Vector2(0f, -49f), new Vector2(220f, 24f));
 
-            var caja = Panel(Raiz, "Creditos", new Vector2(0.5f, 1f), new Vector2(0f, -68f), new Vector2(360f, 20f));
-            creditos = Texto(caja, "", 13, Vector2.one * 0.5f, Vector2.zero, new Vector2(356f, 18f));
+            var caja = Panel(Raiz, "Creditos", new Vector2(0.5f, 1f), new Vector2(0f, -84f), new Vector2(380f, 28f));
+            UiKit.Redondear(caja.GetComponent<Image>());
+            creditos = Texto(caja, "", 19, Vector2.one * 0.5f, Vector2.zero, new Vector2(372f, 26f));
             creditos.color = PaletaDeCampo.Objetivo;
-            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(460f, 22f));
+            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(560f, 28f));
             linea.GetComponent<Image>().color = Color.clear;
-            aviso = Texto(linea, "", 16, Vector2.one * 0.5f, Vector2.zero, new Vector2(456f, 22f));
+            aviso = Texto(linea, "", 21, Vector2.one * 0.5f, Vector2.zero, new Vector2(556f, 28f));
+            aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
 
             var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(132f, 122f));
