@@ -24,3 +24,4 @@ Metodo: capturas reproducibles (SP.EditorTools.CapturasDeUiCompletas). Verificac
 | 21 | Lo no comprable solo se veia gris, sin motivo | Cada fila dice DISPONIBLE, FALTAN N CREDITOS, CAPTURA UNA BANDERA o el tope alcanzado |
 | 22 | No se veia a donde iban las compras salvo por un renglon; sin forma de cerrar con el raton dentro del panel | Destino elegido en verde, frase clara y boton X |
 | 23 | No se sabia que hace cada compra ni cuanta tropa cabia | Linea de descripcion del articulo elegido y contador de tropa y vehiculos |
+| 24 | Botones de 124x26 a 12 px, la tienda se confundia con una orden mas | Botones mas grandes a 16, titulo ORDENES y TIENDA como accion principal |

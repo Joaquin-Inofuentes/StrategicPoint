@@ -436,14 +436,16 @@ namespace SP.Dominio
             aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
 
-            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(132f, 122f));
-            BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -4f), new Vector2(124f, 26f), () => AbrirTienda(!TiendaAbierta));
-            BotonConTexto(ordenes, "TODOS CONMIGO", arriba, new Vector2(0f, -34f), new Vector2(124f, 26f), () => mando?.TodosConmigo());
-            BotonConTexto(ordenes, "DEFENDER AQUI", arriba, new Vector2(0f, -62f), new Vector2(124f, 26f), () => mando?.DefenderAqui());
+            var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 178f));
+            UiKit.Redondear(ordenes.GetComponent<Image>());
+            Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
+            FondoDe(BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
+            BotonConTexto(ordenes, "TODOS CONMIGO", arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
+            BotonConTexto(ordenes, "DEFENDER AQUI", arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
             for (int i = 0; i < MandoDeDominio.Grupos; i++)
             {
                 int grupo = i + 1;
-                BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 31f, -92f), new Vector2(29f, 26f), () => TocarGrupo(grupo));
+                BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 42f, -138f), new Vector2(39f, 32f), () => TocarGrupo(grupo));
             }
 
             ArmarTienda();
@@ -455,7 +457,7 @@ namespace SP.Dominio
 
         void ArmarTienda()
         {
-            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -40f), new Vector2(600f, 368f));
+            tiendaPanel = Panel(Raiz, "Tienda", Vector2.one * 0.5f, new Vector2(0f, -56f), new Vector2(600f, 368f));
             UiKit.Redondear(tiendaPanel.GetComponent<Image>());
             var arriba = new Vector2(0.5f, 1f);
             Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
@@ -534,7 +536,8 @@ namespace SP.Dominio
         Text BotonConTexto(RectTransform padre, string texto, Vector2 ancla, Vector2 posicion, Vector2 tamano, Action alTocar)
         {
             var img = BotonDe(padre, texto, ancla, posicion, tamano, alTocar);
-            return Texto(img.rectTransform, texto, 12, Vector2.one * 0.5f, Vector2.zero, tamano - new Vector2(4f, 2f));
+            UiKit.Redondear(img);
+            return Texto(img.rectTransform, texto, 16, Vector2.one * 0.5f, Vector2.zero, tamano - new Vector2(4f, 2f));
         }
 
         static Image FondoDe(Text textoDeBoton) => textoDeBoton.transform.parent.GetComponent<Image>();
