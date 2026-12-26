@@ -403,10 +403,11 @@ namespace SP.EditorTools
                 foreach (var par in mallas)
                 {
                     if (par.Value.V.Count == 0) continue;
-                    var malla = par.Value.Construir(nombre + "_" + par.Key.x + "_" + par.Key.y);
+                    string cual = nombre + "_" + par.Key.x + "_" + par.Key.y;   // el asset principal cambia de nombre al crearse
+                    var malla = par.Value.Construir(cual);
                     if (primero) { AssetDatabase.CreateAsset(malla, rutaAsset); primero = false; }
                     else AssetDatabase.AddObjectToAsset(malla, rutaAsset);
-                    var go = new GameObject(malla.name, typeof(MeshFilter), typeof(MeshRenderer));
+                    var go = new GameObject(cual, typeof(MeshFilter), typeof(MeshRenderer));
                     go.transform.SetParent(padre, false);
                     go.GetComponent<MeshFilter>().sharedMesh = malla;
                     var r = go.GetComponent<MeshRenderer>();
