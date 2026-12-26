@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SP.Core;
 using SP.Mision;
+using SP.Presentation;
 using SP.Operacion;
 using SP.Vehicles;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace SP.Efectos
             public Transform Heli;
             public Vector3 Piso;
             public SuperficieDeCampo Superficie;
-            public float Altura, Medir, MedirSuelo, Emitir;
+            public float Altura, Medir, MedirSuelo, Emitir, Sonido;
             public int Zona;
         }
 
@@ -89,6 +90,9 @@ namespace SP.Efectos
                     if (!Medir(a)) { Cerrar(i); continue; }
                 }
                 Soplar(a, dt);
+                a.Sonido -= dt;
+                if (a.Sonido <= 0f && SonidoDeCampo.Lazo(SfxKind.RotorCercano, a.Heli.position, 0.6f * (1f - a.Altura / AlturaDeEfecto) + 0.15f))
+                    a.Sonido = SonidoDeCampo.SegundosDeLazo;
             }
         }
 

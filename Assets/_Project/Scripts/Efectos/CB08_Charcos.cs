@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SP.Core;
+using SP.Presentation;
 using SP.Vehicles;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -213,6 +214,7 @@ namespace SP.Efectos
             if (!EnRango(s.Centro)) return;
             var local = Quaternion.Euler(0f, -s.Giro, 0f) * (p - s.Centro) / (s.Radio * 2f);
             Ondear(s, new Vector2(Mathf.Clamp01(local.x + 0.5f), Mathf.Clamp01(local.z + 0.5f)), vehiculo ? 1f : 0.6f);
+            SonidoDeCampo.Golpe(SfxKind.Chapoteo, p, vehiculo ? 0.6f : 0.3f);
             var origen = new Vector3(p.x, s.Centro.y + 0.08f, p.z);
             int n = Mathf.RoundToInt((vehiculo ? 18 : 7) * Intensidad);
             float fuerza = vehiculo ? 2.6f : 1.3f;

@@ -382,8 +382,249 @@ namespace SP.Presentation
         }
         // ======================== FIN SECCION A ========================
 
-        // Lote B: enemigos nuevos, mortero, lanzallamas, rebotes, trueno y sirena.
-        static AudioClip LoteB(SfxKind kind) => Provisorio(kind, 320f);
+        // ================================================================
+        // SECCION B (P3.15): enemigos nuevos, mortero, lanzallamas, rebotes, trueno, sirena y bengala.
+        // Lazos de 2 s (AudioSource en loop): DronZumbido, LanzallamasChorro y MulaMotor. El resto son golpes sueltos
+        // (ninguno dura 2 s: las utilidades de la seccion A toman como lazo todo buffer de 2 s).
+        // ================================================================
+        static AudioClip LoteB(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.DronZumbido: return DronZumbido();
+                case SfxKind.DronPitido: return DronPitido();
+                case SfxKind.LanzallamasChorro: return LanzallamasChorro();
+                case SfxKind.MorteroSalida: return MorteroSalida();
+                case SfxKind.MorteroSilbido: return MorteroSilbido();
+                case SfxKind.MulaMotor: return MulaMotor();
+                case SfxKind.MinaArmada: return MinaArmada();
+                case SfxKind.MinaPitido: return MinaPitido();
+                case SfxKind.RadioOficial: return RadioOficial();
+                case SfxKind.ReboteDeBala: return ReboteDeBala();
+                case SfxKind.Trueno: return Trueno();
+                case SfxKind.SirenaDeBase: return SirenaDeBase();
+                case SfxKind.BengalaSilbido: return BengalaSilbido();
+                default: return Provisorio(kind, 320f);
+            }
+        }
+
+        // Cuatro rotores desafinados (batido) con el aleteo de las palas; frecuencias multiplo de 0,5 Hz para cerrar el lazo.
+        static AudioClip DronZumbido()
+        {
+            var b = BufferA(2f);
+            float[] f = { 188f, 196.5f, 203f, 211.5f };
+            SumarRuidoEnLazoA(b, 1200f, 5200f, 0.18f, 4101);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR, am = 0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * 14f * t), v = 0f;
+                for (int r = 0; r < f.Length; r++)
+                {
+                    float w = 2f * Mathf.PI * f[r] * t;
+                    v += Mathf.Sin(w) + 0.6f * Mathf.Sin(2f * w) + 0.4f * Mathf.Sin(3f * w) + 0.25f * Mathf.Sin(5f * w);
+                }
+                b[i] += 0.12f * am * v;
+            }
+            return CerrarLazoA(b, "DronZumbido");
+        }
+
+        static AudioClip DronPitido()
+        {
+            var b = BufferA(0.35f);
+            for (int i = 0; i < 2; i++)
+            {
+                TonoB(b, i * 0.16f, 0.09f, 2650f, 0.6f);
+                TonoB(b, i * 0.16f, 0.09f, 5300f, 0.14f);
+            }
+            return CerrarGolpeA(b, "DronPitido", 0.6f);
+        }
+
+        // Soplido a presion, rugido grave que late y chisporroteo del combustible.
+        static AudioClip LanzallamasChorro()
+        {
+            var b = BufferA(2f);
+            var rng = new System.Random(4301);
+            SumarRuidoEnLazoA(b, 35f, 260f, 0.9f, 4302);
+            SumarRuidoEnLazoA(b, 500f, 2600f, 0.45f, 4303);
+            for (int i = 0; i < b.Length; i++) b[i] *= 0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * 8.5f * i / SR);
+            for (int i = 0; i < 46; i++)
+                RafagaA(b, Azar(rng, 0f, 2f), 0.012f, 1500f, 7000f, Azar(rng, 0.15f, 0.55f), 0.0003f, 320f, 4310 + i);
+            return CerrarLazoA(b, "LanzallamasChorro");
+        }
+
+        // "Tumf" hueco del tubo: golpe grave, soplido y resonancia metalica.
+        static AudioClip MorteroSalida()
+        {
+            var b = BufferA(0.9f);
+            BarridoA(b, 0f, 0.35f, 135f, 42f, 11f, 1.0f);
+            RafagaA(b, 0f, 0.12f, 150f, 2200f, 0.8f, 0.001f, 38f, 4401);
+            RafagaA(b, 0.02f, 0.8f, 60f, 650f, 0.45f, 0.01f, 6f, 4402);
+            ParcialA(b, 0.005f, 0.6f, 212f, 9f, 0.35f);
+            ParcialA(b, 0.005f, 0.4f, 587f, 13f, 0.14f);
+            return CerrarGolpeA(b, "MorteroSalida", PicoA);
+        }
+
+        // Aviso de caida: silbido que baja de tono y crece hasta cortarse.
+        static AudioClip MorteroSilbido()
+        {
+            var b = BufferA(1.6f);
+            var aire = BufferA(1.6f);
+            RafagaA(aire, 0f, 1.6f, 1200f, 4000f, 0.25f, 0.4f, 0f, 4501);
+            double fase = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float k = (float)i / b.Length, t = (float)i / SR;
+                fase += 2.0 * System.Math.PI * Mathf.Lerp(2100f, 620f, k * k) * (1f + 0.012f * Mathf.Sin(2f * Mathf.PI * 9f * t)) / SR;
+                float env = 0.15f + 0.85f * k * k;
+                b[i] = env * (float)(System.Math.Sin(fase) + 0.18 * System.Math.Sin(2 * fase)) * 0.7f + aire[i] * env;
+            }
+            return CerrarGolpeA(b, "MorteroSilbido", 0.7f);
+        }
+
+        // Robot de orugas: diesel chico, zumbido electrico del mando y eslabones livianos.
+        static AudioClip MulaMotor()
+        {
+            var b = BufferA(2f);
+            var rng = new System.Random(4601);
+            SumarMotorA(b, 58f, 0.3f, 9f);
+            SumarRuidoEnLazoA(b, 200f, 1500f, 0.16f, 4602);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR, am = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 3f * t);
+                b[i] += am * (0.07f * Mathf.Sin(2f * Mathf.PI * 440f * t) + 0.04f * Mathf.Sin(2f * Mathf.PI * 880f * t));
+            }
+            for (int i = 0; i < 24; i++)
+            {
+                float t = i / 12f + Azar(rng, -0.008f, 0.008f);
+                RafagaA(b, t, 0.018f, 1200f, 5000f, Azar(rng, 0.25f, 0.45f), 0.0005f, 220f, 4610 + i);
+                ParcialA(b, t, 0.04f, Azar(rng, 1300f, 1500f), 110f, 0.12f);
+            }
+            return CerrarLazoA(b, "MulaMotor");
+        }
+
+        // Dos clics del seguro y un tono que sube: la mina queda activa.
+        static AudioClip MinaArmada()
+        {
+            var b = BufferA(0.55f);
+            RafagaA(b, 0f, 0.02f, 1500f, 8000f, 0.7f, 0.0003f, 250f, 4701);
+            ParcialA(b, 0f, 0.06f, 1150f, 70f, 0.3f);
+            RafagaA(b, 0.11f, 0.03f, 700f, 5000f, 0.9f, 0.0003f, 160f, 4702);
+            ParcialA(b, 0.11f, 0.09f, 620f, 45f, 0.4f);
+            BarridoA(b, 0.22f, 0.3f, 700f, 1900f, 4f, 0.35f);
+            return CerrarGolpeA(b, "MinaArmada", 0.65f);
+        }
+
+        static AudioClip MinaPitido()
+        {
+            var b = BufferA(0.18f);
+            TonoB(b, 0.005f, 0.12f, 1850f, 0.6f);
+            TonoB(b, 0.005f, 0.12f, 3700f, 0.12f);
+            return CerrarGolpeA(b, "MinaPitido", 0.55f);
+        }
+
+        // Estatica de apertura, silabas ininteligibles por la banda angosta de la radio y pitido de cierre.
+        static AudioClip RadioOficial()
+        {
+            var b = BufferA(1.5f);
+            var rng = new System.Random(4901);
+            RafagaA(b, 0f, 0.09f, 900f, 3500f, 0.6f, 0.002f, 14f, 4902);
+            RafagaA(b, 0f, 1.45f, 600f, 3000f, 0.07f, 0.01f, 0f, 4903);
+            float t = 0.12f;
+            while (t < 1.15f)
+            {
+                float dur = Azar(rng, 0.07f, 0.14f), f0 = Azar(rng, 105f, 165f), formante = Azar(rng, 500f, 1900f);
+                int i0 = (int)(t * SR), n = (int)(dur * SR);
+                double fase = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    fase += 2.0 * System.Math.PI * f0 / SR;
+                    float v = 0f;
+                    for (int a = 3; a <= 16; a++)
+                    {
+                        float d = (a * f0 - formante) / 350f;
+                        v += (float)System.Math.Sin(a * fase) * (0.12f + Mathf.Exp(-d * d));
+                    }
+                    SumarA(b, i0 + i, Mathf.Clamp(v * 0.35f, -0.6f, 0.6f) * Mathf.Sin(Mathf.PI * i / n), false);
+                }
+                t += dur + Azar(rng, 0.015f, 0.07f);
+            }
+            RafagaA(b, 1.2f, 0.07f, 900f, 3500f, 0.45f, 0.002f, 20f, 4904);
+            TonoB(b, 1.3f, 0.1f, 1250f, 0.3f);
+            return CerrarGolpeA(b, "RadioOficial", 0.7f);
+        }
+
+        // Chasquido contra metal o piedra y el silbido del proyectil deformado que se aleja.
+        static AudioClip ReboteDeBala()
+        {
+            var b = BufferA(0.6f);
+            RafagaA(b, 0f, 0.02f, 1800f, 9000f, 0.9f, 0.0002f, 260f, 5001);
+            ParcialA(b, 0f, 0.1f, 2350f, 45f, 0.3f);
+            double fase = 0;
+            int i0 = (int)(0.008f * SR), n = (int)(0.55f * SR);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, k = (float)i / n;
+                fase += 2.0 * System.Math.PI * Mathf.Lerp(3900f, 1100f, Mathf.Sqrt(k)) * (1f + 0.05f * Mathf.Sin(2f * Mathf.PI * 31f * t)) / SR;
+                SumarA(b, i0 + i, (float)System.Math.Sin(fase) * Mathf.Exp(-5f * t) * Mathf.Min(1f, t / 0.004f) * 0.45f, false);
+            }
+            return CerrarGolpeA(b, "ReboteDeBala", 0.7f);
+        }
+
+        // Latigazo del rayo y trueno que rueda en oleadas.
+        static AudioClip Trueno()
+        {
+            var b = BufferA(3.8f);
+            var rng = new System.Random(5101);
+            RafagaA(b, 0f, 0.25f, 500f, 7000f, 0.7f, 0.001f, 18f, 5102);
+            RafagaA(b, 0.07f, 0.3f, 300f, 4000f, 0.55f, 0.001f, 15f, 5103);
+            RafagaA(b, 0.05f, 3.7f, 22f, 190f, 0.9f, 0.08f, 0.9f, 5104);
+            BarridoA(b, 0.1f, 2f, 55f, 28f, 1.6f, 0.4f);
+            for (int i = 0; i < 6; i++)
+                RafagaA(b, 0.35f + i * 0.45f + Azar(rng, -0.1f, 0.1f), 0.8f, 30f, 520f - 55f * i, 0.7f - 0.08f * i, 0.12f, 4.5f, 5110 + i);
+            return CerrarGolpeA(b, "Trueno", PicoA);
+        }
+
+        // Sirena mecanica: dos subidas y bajadas completas, con el soplido del rotor.
+        static AudioClip SirenaDeBase()
+        {
+            var b = BufferA(4f);
+            double fase = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / SR;
+                float giro = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * t / 2f);
+                fase += 2.0 * System.Math.PI * Mathf.Lerp(320f, 720f, giro) / SR;
+                float v = (float)(System.Math.Sin(fase) + 0.45 * System.Math.Sin(2 * fase) + 0.3 * System.Math.Sin(3 * fase) + 0.12 * System.Math.Sin(5 * fase));
+                b[i] = v * (0.25f + 0.25f * giro) * Mathf.Min(1f, Mathf.Min(t / 0.15f, (4f - t) / 0.5f));
+            }
+            RafagaA(b, 0f, 4f, 300f, 1600f, 0.05f, 0.2f, 0f, 5201);
+            return CerrarGolpeA(b, "SirenaDeBase", 0.8f);
+        }
+
+        // Estampido chico, subida silbante y chisporroteo del magnesio.
+        static AudioClip BengalaSilbido()
+        {
+            var b = BufferA(1.4f);
+            var rng = new System.Random(5301);
+            BarridoA(b, 0f, 0.12f, 190f, 70f, 30f, 0.7f);
+            RafagaA(b, 0f, 0.08f, 500f, 4000f, 0.6f, 0.0005f, 55f, 5302);
+            RafagaA(b, 0.03f, 1.3f, 2000f, 6500f, 0.35f, 0.15f, 1.6f, 5303);
+            BarridoA(b, 0.04f, 1.1f, 850f, 2300f, 1.5f, 0.28f);
+            for (int i = 0; i < 24; i++)
+                RafagaA(b, Azar(rng, 0.2f, 1.35f), 0.006f, 2500f, 9000f, Azar(rng, 0.1f, 0.35f), 0.0002f, 600f, 5310 + i);
+            return CerrarGolpeA(b, "BengalaSilbido", 0.7f);
+        }
+
+        // Pitido electronico de nivel parejo, con rampas de 3 ms para que no haga clic.
+        static void TonoB(float[] b, float ini, float dur, float f, float ganancia)
+        {
+            int i0 = (int)(ini * SR), n = (int)(dur * SR);
+            for (int i = 0; i < n; i++)
+            {
+                float rampa = Mathf.Min(1f, Mathf.Min(i, n - i) / (0.003f * SR));
+                SumarA(b, i0 + i, Mathf.Sin(2f * Mathf.PI * f * i / SR) * rampa * ganancia, false);
+            }
+        }
+        // ======================== FIN SECCION B ========================
 
         // Lote C: ambientes de bioma, vapor, voladura y alarma.
         static AudioClip LoteC(SfxKind kind) => Provisorio(kind, 120f);

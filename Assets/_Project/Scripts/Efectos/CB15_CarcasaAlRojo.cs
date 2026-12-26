@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SP.Core;
+using SP.Presentation;
 using SP.Vehicles;
 using UnityEngine;
 
@@ -21,7 +22,7 @@ namespace SP.Efectos
             public Transform Raiz;
             public Light Luz;
             public Vector3 Centro, Medio;
-            public float Edad, Brasas, Humo, Brillo;
+            public float Edad, Brasas, Humo, Brillo, Crujido;
             public int Zona;
         }
 
@@ -53,6 +54,7 @@ namespace SP.Efectos
             if (c == null) return;
             c.Vehiculo = v;
             c.Edad = c.Brasas = c.Humo = c.Brillo = 0f;
+            c.Crujido = 1.5f;
             CB13_DanoDeVehiculo.Medidas(v, out c.Centro, out c.Medio);
             c.Raiz.position = v.transform.TransformPoint(c.Centro);
             c.Zona = InfluenciaDeCampo.Agregar(TipoDeInfluencia.Humo, c.Raiz.position + Vector3.up * c.Medio.y, RadioDeHumo, SegundosDeColumna);
@@ -72,6 +74,13 @@ namespace SP.Efectos
                 c.Raiz.position = centro;
                 InfluenciaDeCampo.Mover(c.Zona, centro + Vector3.up * c.Medio.y, RadioDeHumo);
                 float brillo = BrilloA(c.Edad);
+                // La chapa cruje mientras se enfria.
+                c.Crujido -= dt;
+                if (c.Crujido <= 0f && brillo > 0f)
+                {
+                    c.Crujido = 7f;
+                    SonidoDeCampo.Golpe(SfxKind.CrujidoDeCarcasa, centro, 0.45f * brillo + 0.1f);
+                }
                 c.Luz.enabled = brillo > 0f;
                 c.Luz.intensity = 2.5f * brillo * Intensidad * (0.85f + 0.15f * Mathf.PerlinNoise(c.Edad * 6f, i));
 

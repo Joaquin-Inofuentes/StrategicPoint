@@ -1,6 +1,7 @@
 using SP.Actors;
 using SP.Combat;
 using SP.Core;
+using SP.Presentation;
 using SP.Vehicles;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -191,6 +192,8 @@ namespace SP.Efectos
             if (p.y <= c.Piso)
             {
                 p.y = c.Piso;
+                // Solo tintinea el golpe con fuerza; el tope de voces descarta el resto de la lluvia de vainas.
+                if (c.Velocidad.y < -2f) SonidoDeCampo.Golpe(SfxKind.CasquilloSuelo, p, 0.2f);
                 if (c.Velocidad.y > -0.8f)
                 {
                     c.Quieto = true;

@@ -1,3 +1,4 @@
+using SP.Presentation;
 using UnityEngine;
 
 namespace SP.Efectos
@@ -53,6 +54,7 @@ namespace SP.Efectos
             {
                 var v = rastreo[i];
                 if (v.Reloj > 0f) v.Reloj -= dt;
+                if (v.Previo > 0f) v.Previo -= dt;   // hasta que se puede repetir el lazo de oruga
                 if (v.Rapidez < VelocidadMinima) continue;
                 v.Acumulado += v.Recorrido;
                 if (v.Acumulado < Paso) continue;
@@ -102,9 +104,15 @@ namespace SP.Efectos
                         break;
                 }
             }
+            if (!v.Ruedas && v.Previo <= 0f && SonidoDeCampo.Lazo(OrugaSobre(UltimaSuperficie), v.Posicion, 0.25f + 0.25f * fuerza))
+                v.Previo = SonidoDeCampo.SegundosDeLazo;
             rafagas.Agregar(2.2f);
             ContarDisparo();
         }
+
+        public static SfxKind OrugaSobre(SuperficieDeCampo s) =>
+            s == SuperficieDeCampo.Barro || s == SuperficieDeCampo.Agua || s == SuperficieDeCampo.Tierra
+            || s == SuperficieDeCampo.Arena || s == SuperficieDeCampo.Pasto ? SfxKind.OrugaBarro : SfxKind.OrugaAsfalto;
 
         void Polvo(VehiculoSeguido v, Vector3 punto, Vector3 hacia, Color color, float fuerza, int cuantas, float alfa)
         {
