@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DaVinci.VFXFinal.Cursada.View
 {
-    /// <summary>Gira el objeto para mirar a una cámara (halos de las luces del patrullero).</summary>
+    /// <summary>Gira el objeto para mirar a una cámara (halos de las balizas).</summary>
     public sealed class CursadaFacing : MonoBehaviour
     {
         private Camera _camera;

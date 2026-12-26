@@ -49,8 +49,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
 
             public void Apply(CursadaPass pass, bool visible, float amount01)
             {
-                string code = pass == CursadaPass.Pixelate ? "CU-07" : "CU-08";
-                _inner.Apply(pass, visible && (SpSettingsHub.Service == null || SpSettingsHub.Service.CursadaEnabled(code)), amount01);
+                _inner.Apply(pass, visible && PasadaEncendida(SpSettingsHub.Service, pass), amount01);
             }
 
             public void Dispose()
@@ -59,14 +58,19 @@ namespace DaVinci.VFXFinal.Integration.SP.Cursada
             }
         }
 
-        /// <summary>
-        /// Arma la vitrina de efectos de cursada junto a <paramref name="origin"/> (por ejemplo, el punto de inicio de la
-        /// Operación). La libera quien la pide (<see cref="CursadaWorld.Dispose"/>), por ejemplo al descargar la escena.
-        /// </summary>
-        public static CursadaWorld BuildShowcase(
-            Camera main, Transform player, Vector3 origin, Quaternion facing, ILog log, CursadaOutpostSettings settings = null)
+        /// <summary>true si la pasada (CU-07 interferencia, CU-08 aturdimiento) se ve con estos ajustes.</summary>
+        public static bool PasadaEncendida(SettingsService settings, CursadaPass pass)
         {
-            return CursadaWorld.Build(CursadaBindingAsset.Load(), main, player, origin, facing, log, settings);
+            return settings == null || settings.CursadaEnabled(pass == CursadaPass.Pixelate ? "CU-07" : "CU-08");
+        }
+
+        /// <summary>
+        /// Arma el contenedor de los efectos de cursada en contexto; quien lo pide le agrega los objetos de la escena y lo
+        /// libera (<see cref="CursadaWorld.Dispose"/>), por ejemplo al descargar la escena.
+        /// </summary>
+        public static CursadaWorld BuildContext(Camera main, Transform focus, ILog log, CursadaOutpostSettings settings = null)
+        {
+            return CursadaWorld.Build(CursadaBindingAsset.Load(), main, focus, log, settings);
         }
     }
 }

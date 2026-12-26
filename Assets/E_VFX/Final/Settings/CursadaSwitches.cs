@@ -20,16 +20,16 @@ namespace DaVinci.VFXFinal.Settings
         {
             switch (index)
             {
-                case 0: return "Nieve compacta";
-                case 1: return "Nieve sobre vehículos";
-                case 2: return "Parabrisas con limpiaparabrisas";
-                case 3: return "Luces del patrullero";
+                case 0: return "Barro blando";
+                case 1: return "Polvo y ceniza acumulados";
+                case 2: return "Parabrisas con lluvia y polvo";
+                case 3: return "Balizas de alarma";
                 case 4: return "Contorno al apuntar";
-                case 5: return "Huellas en la nieve";
-                case 6: return "Pixelado";
-                case 7: return "Dither";
-                case 8: return "Nevada";
-                case 9: return "Niebla de partículas";
+                case 5: return "Huellas en el barro";
+                case 6: return "Interferencia de señal";
+                case 7: return "Aturdimiento";
+                case 8: return "Ceniza y pavesas";
+                case 9: return "Niebla baja";
                 default: throw new ArgumentOutOfRangeException(nameof(index));
             }
         }

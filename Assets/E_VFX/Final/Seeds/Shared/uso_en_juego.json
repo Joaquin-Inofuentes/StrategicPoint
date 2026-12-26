@@ -624,15 +624,15 @@
     }
   ],
   "cursadaEffects": [
-    {"code": "CU-01", "name": "Nieve compacta", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-02", "name": "Nieve sobre vehículos", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-03", "name": "Parabrisas con limpiaparabrisas", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-04", "name": "Luces del patrullero", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-05", "name": "Contorno al apuntar", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-06", "name": "Huellas en la nieve", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-07", "name": "Pixelado", "segments": ["Bosque", "Ruta", "Ciudad"], "trigger": "Al cumplir un objetivo, con un golpe fuerte y al caer (CursadaPostDirector)"},
-    {"code": "CU-08", "name": "Dither", "segments": ["Bosque", "Ruta", "Ciudad"], "trigger": "Al recibir daño y al ganar la partida (CursadaPostDirector)"},
-    {"code": "CU-09", "name": "Nevada", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"},
-    {"code": "CU-10", "name": "Niebla de partículas", "segments": ["Bosque", "Ciudad"], "trigger": "Puesto nevado: inicio de Cuarteles-bosque y antes de la plaza de la Ciudad"}
+    {"code": "CU-01", "name": "Barro blando", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-02", "name": "Polvo y ceniza acumulados", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-03", "name": "Parabrisas con lluvia y polvo", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-04", "name": "Balizas de alarma", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-05", "name": "Contorno al apuntar", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-06", "name": "Huellas en el barro", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-07", "name": "Interferencia de señal", "segments": ["Bosque", "Ruta", "Ciudad"], "trigger": "Al cumplir un objetivo, con un golpe fuerte y al caer (CursadaPostDirector)"},
+    {"code": "CU-08", "name": "Aturdimiento", "segments": ["Bosque", "Ruta", "Ciudad"], "trigger": "Al recibir daño y al ganar la partida (CursadaPostDirector)"},
+    {"code": "CU-09", "name": "Ceniza y pavesas", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"},
+    {"code": "CU-10", "name": "Niebla baja", "segments": ["Bosque", "Ciudad"], "trigger": "Sobre el escenario de la Operación: barro, restos, torres, interactuables y clima (SpCursadaEnContexto)"}
   ]
 }

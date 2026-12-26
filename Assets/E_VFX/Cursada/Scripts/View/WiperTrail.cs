@@ -1,11 +1,11 @@
-// VFXFinal · efectos de cursada (U-03) · CU-03: zona que el limpiaparabrisas deja sin nieve
+// VFXFinal · efectos de cursada (U-03) · CU-03: zona que el limpiaparabrisas deja limpia
 using UnityEngine;
 
 namespace DaVinci.VFXFinal.Cursada.View
 {
     /// <summary>
     /// Abanico que sólo ve la cámara de la máscara: cada sector queda limpio cuando pasa el brazo, se sostiene
-    /// <see cref="HoldSeconds"/> y después se achica desde el borde (vuelve la nieve) hasta la próxima pasada.
+    /// <see cref="HoldSeconds"/> y después se achica desde el borde (vuelve la suciedad) hasta la próxima pasada.
     /// </summary>
     public sealed class WiperTrail : MonoBehaviour
     {

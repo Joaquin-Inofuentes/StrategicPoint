@@ -92,7 +92,7 @@ namespace DaVinci.VFXFinal.Game.UI
                 rows.Add(OptionRow.Effect(entry));
             }
 
-            rows.Add(OptionRow.Header("fx.h.cursada", "Efectos de cursada (puestos nevados)"));
+            rows.Add(OptionRow.Header("fx.h.cursada", "Efectos de cursada en el campo"));
             for (int i = 0; i < CursadaSwitches.Count; i++)
             {
                 string code = CursadaSwitches.Code(i);

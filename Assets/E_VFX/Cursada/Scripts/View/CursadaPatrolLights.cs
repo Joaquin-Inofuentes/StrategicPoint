@@ -1,4 +1,4 @@
-// VFXFinal · cursada dentro del juego (G-D) · CU-04: destello de las luces del patrullero (vista)
+// VFXFinal · cursada dentro del juego (G-D) · CU-04: destello de las balizas de alarma (vista)
 using DaVinci.VFXFinal.Cursada.Model;
 using UnityEngine;
 
