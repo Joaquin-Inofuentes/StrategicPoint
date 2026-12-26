@@ -114,6 +114,7 @@ namespace SP.Presentation
             if (string.IsNullOrEmpty(destino)) destino = "SC_MainMenu";
 
             PrepararMapa(destino);
+            Vestir(destino);
             SetProgreso(0f);
             yield return new WaitForSecondsRealtime(EsperaInicial);
 
@@ -134,6 +135,37 @@ namespace SP.Presentation
             if (faltante > 0f) yield return new WaitForSecondsRealtime(faltante);
 
             op.allowSceneActivation = true;
+        }
+
+        // Que se esta cargando (titulo del nivel y que hay que hacer), barra mas gruesa y cifras legibles.
+        void Vestir(string destino)
+        {
+            if (info == null) return;
+            var lineas = SP.UI.BriefingDeNivel.LineasDe(destino);
+            if (lineas != null)
+            {
+                var titulo = TextoDeCarga("TituloDeNivel", SP.Core.Loc.T(lineas[0]), 30, SP.UI.UiKit.Dorado, new Vector2(0f, 108f), new Vector2(430f, 70f));
+                titulo.resizeTextForBestFit = true; titulo.resizeTextMinSize = 18; titulo.resizeTextMaxSize = 30;
+            }
+            if (barra != null && barra.transform.parent is RectTransform pista && pista != info)
+            {
+                pista.sizeDelta = new Vector2(400f, 24f);
+                var fondo = pista.GetComponent<Image>();
+                if (fondo != null) { fondo.color = SP.UI.UiKit.Fila; SP.UI.UiKit.Redondear(fondo); }
+            }
+            if (textoPorcentaje != null) { textoPorcentaje.fontSize = 24; textoPorcentaje.rectTransform.anchoredPosition = new Vector2(0f, -38f); }
+            if (leyenda != null) { leyenda.fontSize = 18; leyenda.color = SP.UI.UiKit.TextoSuave; leyenda.rectTransform.sizeDelta = new Vector2(400f, 70f); }
+        }
+
+        Text TextoDeCarga(string nombre, string texto, int cuerpo, Color color, Vector2 pos, Vector2 caja)
+        {
+            var go = new GameObject(nombre, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(info, false);
+            var t = go.GetComponent<Text>();
+            t.font = FuentesBelicas.Para(cuerpo); t.text = texto; t.fontSize = cuerpo; t.color = color;
+            t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
+            var rt = t.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.anchoredPosition = pos; rt.sizeDelta = caja;
+            return t;
         }
 
         void SetProgreso(float t)
