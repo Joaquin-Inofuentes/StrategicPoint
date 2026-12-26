@@ -226,6 +226,8 @@ namespace SP.EditorTools
         public static TerrainLayer CapaLisa(string carpeta, string nombre, Color a, Color b, float baldosa, int semilla)
         {
             const int n = 256;
+            var previa = AssetDatabase.LoadAssetAtPath<Texture2D>(carpeta + "/T_" + nombre + ".asset");
+            if (previa != null) previa.Reinitialize(128, 128, TextureFormat.RGB24, true);   // Capa escribe 128x128
             var capa = Capa(carpeta, nombre, a, b, baldosa, semilla);
             var azar = new System.Random(semilla);
             var suma = new float[n * n];
