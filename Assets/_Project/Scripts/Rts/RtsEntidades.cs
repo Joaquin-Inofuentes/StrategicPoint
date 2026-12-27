@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using UnityEngine;
+using SP.Actors;
+using SP.Combat;
+using SP.Vehicles;
+
+namespace SP.Rts
+{
+    public abstract class RtsEntidad
+    {
+        public TeamId Bando;
+        public Transform Raiz;
+        public Health Salud;
+        public float Radio = 0.8f;
+        public GameObject Marca, Anillo;     // marca de bando y anillo de seleccion
+        public bool Oculta;                  // tapada por la niebla del que mira
+        public Vector3 Posicion => Raiz != null ? Raiz.position : Vector3.zero;
+        public virtual bool Viva => Raiz != null && Salud != null && Salud.IsAlive;
+        public abstract string Nombre { get; }
+
+        // forceRenderingOff no pisa el 'enabled' que manejan el soldado, el vehiculo o el vestuario.
+        public void Ocultar(bool oculta)
+        {
+            Oculta = oculta;
+            if (Raiz == null) return;
+            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = oculta;
+        }
+    }
+
+    public enum Orden { Quieto, Mover, AtacarMover, Patrullar, Mantener, Atacar, Recolectar, Construir }
+
+    public sealed class RtsUnidad : RtsEntidad
+    {
+        public TipoDeUnidad Tipo;
+        public Soldier Soldado;
+        public Vehicle Vehiculo;
+        public VehicleBrain CerebroDeVehiculo;
+        public readonly List<Soldier> Tripulacion = new List<Soldier>(2);
+
+        public Orden Orden = Orden.Quieto;
+        public Vector3 Destino, Origen;          // Origen: el otro extremo de la patrulla
+        public RtsEntidad Objetivo;
+        public RtsYacimiento Veta;
+        public RtsEdificio Obra;
+        public int Carga;
+        public TipoDeRecurso TipoDeCarga;
+        public float Reloj, RelojDeDisparo, RelojDeReorden, SegundosCaida;
+        public bool Armada;                      // ya se le puso el arsenal (despues de SoldierLook)
+        public int PatrullasCumplidas;
+
+        public FichaDeUnidad Ficha => RtsCatalogo.De(Tipo);
+        public override string Nombre => Ficha.Nombre;
+        public override bool Viva => Vehiculo != null ? !Vehiculo.IsDestroyed : base.Viva;
+    }
+
+    public struct EnCola { public bool EsMejora; public TipoDeUnidad Unidad; public Mejora Mejora; public float Resta, Total; }
+
+    public sealed class RtsEdificio : RtsEntidad
+    {
+        public TipoDeEdificio Tipo;
+        public float Avance;                     // 0..1 de la obra
+        public Transform Modelo, Cabezal;
+        public Vector3 Reunion;
+        public readonly List<EnCola> Cola = new List<EnCola>();
+        public float RelojDeDisparo, UltimoGolpe = -99f;
+        public int VidaVista;
+
+        public bool Listo => Avance >= 1f;
+        public FichaDeEdificio Ficha => RtsCatalogo.De(Tipo);
+        public override string Nombre => Ficha.Nombre;
+    }
+
+    public sealed class RtsYacimiento
+    {
+        public TipoDeRecurso Tipo;
+        public int Cantidad;
+        public Vector3 Posicion;
+        public GameObject Objeto;
+        public bool Agotado => Cantidad <= 0;
+    }
+}
