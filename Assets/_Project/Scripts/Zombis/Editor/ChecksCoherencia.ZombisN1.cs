@@ -71,6 +71,8 @@ namespace SP.EditorTools
             Comandar(0, default, n, NivelZombi.SegundosDePista + 1f);
             if (!n.HayPista) return "sin pista a los 3 minutos";
             for (int k = 0; k < 3; k++)
+                for (int v = 0; v < 4 && n.EnZocalo[k] >= 0; v++) n.Rotar(k);
+            for (int k = 0; k < 3; k++)
                 for (int v = 0; v < 6 && n.EnZocalo[k] != n.Solucion[k]; v++) n.Rotar(k);
             if (!n.TableroCorrecto() || !n.BajarPalanca() || n.Fase != FaseDelNivel.Alarma) return "bien puesto no da luz";
             foreach (var luz in n.LucesDeEnergia) if (!luz.enabled) return "no prendio las luces";

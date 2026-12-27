@@ -221,21 +221,21 @@ namespace SP.Zombis
             if (FusiblesJuntados == 2) Director.Horda(6);
         }
 
-        // vacio -> cada fusible que se tenga -> vacio. Si el fusible estaba en otro zocalo, se muda.
+        // vacio -> cada fusible libre (juntado y que no este en otro zocalo) -> vacio.
         public void Rotar(int zocalo)
         {
             int v = EnZocalo[zocalo];
-            for (int paso = 0; paso < CantidadDeFusibles; paso++)
-            {
-                v++;
-                if (v >= CantidadDeFusibles) { v = -1; break; }
-                if (FusibleTomado[v]) break;
-            }
-            if (v >= 0)
-                for (int i = 0; i < CantidadDeFusibles; i++) if (EnZocalo[i] == v) { EnZocalo[i] = -1; PintarZocalo(i); }
-            EnZocalo[zocalo] = v;
+            do v++;
+            while (v < CantidadDeFusibles && (!FusibleTomado[v] || ZocaloDe(v) >= 0));
+            EnZocalo[zocalo] = v < CantidadDeFusibles ? v : -1;
             PintarZocalo(zocalo);
             Sonar("clic");
+        }
+
+        public int ZocaloDe(int fusible)
+        {
+            for (int i = 0; i < CantidadDeFusibles; i++) if (EnZocalo[i] == fusible) return i;
+            return -1;
         }
 
         public bool TableroCorrecto()
@@ -471,7 +471,13 @@ namespace SP.Zombis
                     for (int i = 0; i < CantidadDeFusibles; i++) if (!FusibleTomado[i]) { destino = Fusibles[i].position; return true; }
                     return false;
                 case FaseDelNivel.Tablero:
-                    for (int i = 0; i < CantidadDeFusibles; i++) if (EnZocalo[i] != Solucion[i]) { destino = Zocalos[i].position - Zocalos[i].forward * 0.9f; mira = Zocalos[i].position; radio = 0.3f; return true; }
+                    for (int i = 0; i < CantidadDeFusibles; i++)
+                    {
+                        if (EnZocalo[i] == Solucion[i]) continue;
+                        int donde = ZocaloDe(Solucion[i]);   // si el que hace falta esta puesto en otro zocalo, primero se lo saca de ahi
+                        var z = Zocalos[donde >= 0 ? donde : i];
+                        destino = z.position - z.forward * 0.9f; mira = z.position; radio = 0.3f; return true;
+                    }
                     destino = Palanca.position - Palanca.forward * 0.9f; mira = Palanca.position; radio = 0.4f; sostener = true; return true;
                 case FaseDelNivel.Alarma: destino = PuertaRefugio.transform.position - Vector3.forward * 6f; usar = false; radio = 2f; return true;
                 case FaseDelNivel.Refugiarse:
