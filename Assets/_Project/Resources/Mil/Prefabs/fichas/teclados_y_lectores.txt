@@ -1,0 +1,10 @@
+@clase=Interactuable
+teclados_y_lectores-01|701|E:montaje=pedestal;lector=tarjeta;accion=pasar_tarjeta;estados=2;efecto=senal|D:texto=Pasar_tarjeta|C:paleta=Azul;nombre=Lector de credenciales|lector
+teclados_y_lectores-02|708|E:montaje=muro;lector=teclado;accion=marcar_clave;estados=3;efecto=senal|D:texto=Marcar_clave|C:paleta=Gris;nombre=Teclado de boveda|teclado
+teclados_y_lectores-03|715|E:montaje=atril;lector=mano;accion=apoyar_mano;estados=2;efecto=senal|D:texto=Apoyar_la_mano;rol=Assault|C:paleta=MetalOscuro;nombre=Atril palmar|biometrico
+teclados_y_lectores-04|722|E:montaje=poste;lector=retina;accion=escanear_ojo;estados=3;efecto=captura|D:texto=Mirar_al_visor;radio=2|C:paleta=Blanco;nombre=Visor de retina|biometrico
+teclados_y_lectores-05|729|E:montaje=arco;lector=arco;accion=cruzar_arco;estados=2;efecto=trampa|D:texto=Cruzar_el_arco;radio=1.5|C:paleta=Gris;nombre=Portico delator|arco
+teclados_y_lectores-06|736|E:montaje=mostrador;lector=pistola;accion=escanear;estados=2;efecto=municion|D:texto=Escanear_vale;cantidad=30|C:paleta=Verde;nombre=Puesto de vales|escaner
+teclados_y_lectores-07|743|E:montaje=columna;lector=portero;accion=llamar_portero;estados=2;efecto=senal|D:texto=Tocar_timbre|C:paleta=Rojo;nombre=Portero de ladrillo|portero
+teclados_y_lectores-08|750|E:montaje=consola;lector=llaves;accion=girar_llaves;estados=4;efecto=captura|D:texto=Girar_ambas_llaves;radio=3|C:paleta=Oliva;nombre=Consola de doble llave|llaves
+teclados_y_lectores-09|757|E:montaje=cuello;lector=cuello;accion=abrir_porton;estados=2;efecto=senal|D:texto=Pedir_paso|C:paleta=Naranja;nombre=Cuello de ganso del porton|vehicular

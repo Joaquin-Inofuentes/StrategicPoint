@@ -1,3 +1,4 @@
+using SP.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,13 +15,19 @@ namespace SP.Secuencias
         public override string Titulo => "RIO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
         public override float Meta => 6300f;   // a fondo (hasta 25 m/s con rapidos) son mas de 4 minutos
-        public override float[] PuntosDeControl => new[] { 900f, 1800f, 2700f, 3600f, 4500f, 5400f };
+        static readonly float[] puntosDeControl = { 900f, 1800f, 2700f, 3600f, 4500f, 5400f };   // sub06: era un arreglo nuevo en cada consulta (valores de sub16)
+        public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "lancha";
         public override Transform VehiculoPropio => lancha;
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
         public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Piñeiro maneja  ·  [A/D] pedile que esquive";
+        public override void EscribirMarcador(System.Text.StringBuilder sb)
+        {
+            if (jefe != null && jefe.Vivo) sb.Append("LA URRACA  ").Num(Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)).Append('%');
+            else sb.Append("Piñeiro maneja  ·  [A/D] pedile que esquive");
+        }
 
         public const float VueltaAlMedio = 1.2f;
         const float MedioRio = 13f, VidaDelJefe = 90f;

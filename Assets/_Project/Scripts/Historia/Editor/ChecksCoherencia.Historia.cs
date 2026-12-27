@@ -29,8 +29,9 @@ namespace SP.EditorTools
             var fallas = new List<string>();
             var escenas = new HashSet<string>(UnityEditor.EditorBuildSettings.scenes.Select(s => System.IO.Path.GetFileNameWithoutExtension(s.path)));
             var caps = GuionDeCampana.Capitulos;
-            if (caps.Length != 7) fallas.Add("se esperan 7 capitulos (prologo, 1 a 5 y dominio), hay " + caps.Length);
-            foreach (var escena in new[] { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio" })
+            if (caps.Length != 12) fallas.Add("se esperan 12 capitulos (prologo, 5 misiones, 3 en vehiculo, 2 de clima y dominio), hay " + caps.Length);
+            foreach (var escena in new[] { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio",
+                "Secuencia_Moto", "Secuencia_Lancha", "Secuencia_Artillero", "Amb_Vias", "Amb_Temporal" })
                 if (GuionDeCampana.DeEscena(escena) == null) fallas.Add("sin capitulo: " + escena);
             for (int i = 0; i < caps.Length; i++)
             {
@@ -132,10 +133,11 @@ namespace SP.EditorTools
         static List<string> HistoriaRadioYDiario()
         {
             var fallas = new List<string>();
-            var porFase = new Aviso(100f, 2, Quien.Kes, "x");
-            if (DirectorDeHistoria.Toca(porFase, 500f, 1) || !DirectorDeHistoria.Toca(porFase, 9f, 2)) fallas.Add("el aviso de fase no espera a su fase");
-            var porTiempo = new Aviso(10f, -1, Quien.Kes, "x");
-            if (DirectorDeHistoria.Toca(porTiempo, 9f, -1) || !DirectorDeHistoria.Toca(porTiempo, 10f, -1)) fallas.Add("el aviso por tiempo sale a destiempo");
+            var porFase = new Aviso(100f, "cargas", Quien.Kes, "x");
+            if (DirectorDeHistoria.Toca(porFase, 500f, 1, 2) || !DirectorDeHistoria.Toca(porFase, 9f, 2, 2)) fallas.Add("el aviso de fase no espera a su fase");
+            if (DirectorDeHistoria.Toca(porFase, 500f, 9, -1)) fallas.Add("un aviso de una fase que el nivel no tiene no debe salir");
+            var porTiempo = new Aviso(10f, null, Quien.Kes, "x");
+            if (DirectorDeHistoria.Toca(porTiempo, 9f, -1, -1) || !DirectorDeHistoria.Toca(porTiempo, 10f, -1, -1)) fallas.Add("el aviso por tiempo sale a destiempo");
 
             var radio = RadioDeCampo.Crear();
             radio.Decir(GuionDeCampana.Capitulos[0].Radio[0].Linea);
@@ -181,9 +183,10 @@ namespace SP.EditorTools
         static List<string> HistoriaLineasEntranEnElSubtitulo()
         {
             var fallas = new List<string>();
-            foreach (var c in GuionDeCampana.Capitulos)
+            foreach (var c in GuionDeCampana.Capitulos.Concat(GuionDeCampana.Finales))
                 foreach (var m in new[] { Momento.Antes, Momento.Despues })
                 {
+                    if (c.De(m).Length == 0) continue;
                     var e = EscenaDeHistoria.Abrir(c, m);
                     TamanoFijo(e.gameObject, new Vector2(1280f, 720f));
                     for (int i = 0; i < e.Total; i++)
@@ -306,10 +309,10 @@ namespace SP.EditorTools
         static List<string> HistoriaFinales()
         {
             var fallas = new List<string>();
-            var cruce = GuionDeCampana.DeEscena("SC_Dominio");
-            var n1 = GuionDeCampana.DeEscena("SC_Gameplay");
-            var n3 = GuionDeCampana.DeEscena("SC_Nivel3");
-            var vistos = new HashSet<string>();
+            var cruce = GuionDeCampana.DeId("dominio");
+            var n1 = GuionDeCampana.DeId("n1");
+            var n3 = GuionDeCampana.DeId("n3");
+            var titulos = new HashSet<string>(); var fondos = new HashSet<Fondo>(); var cierres = new HashSet<string>();
             foreach (var (bajas, derrotas, esperado) in new[]
             {
                 (0, 0, FinalDeCampana.NadieAtras), (0, 3, FinalDeCampana.ValleEsperando),
@@ -327,21 +330,110 @@ namespace SP.EditorTools
                     RegistroDeCampana.Victoria(cruce, 5);
                     if (!RegistroDeCampana.HayFinal || RegistroDeCampana.Final != esperado)
                         fallas.Add($"bajas {bajas}, derrotas {derrotas}: salio {RegistroDeCampana.Final}, se esperaba {esperado}");
-                    var e = EscenaDeHistoria.Abrir(cruce, Momento.Despues);
-                    var epilogo = GuionDeCampana.Epilogo(esperado);
-                    if (e.Total != cruce.Despues.Length + epilogo.Length) fallas.Add(esperado + ": la escena no agrega su epilogo");
-                    TamanoFijo(e.gameObject, new Vector2(1280f, 720f));
-                    for (int i = 0; i < e.Total; i++)
-                    {
-                        e.IrA(i);
-                        Canvas.ForceUpdateCanvases();
-                        if (Desborde(Hijo(e.gameObject, "Texto")) > 0.5f) fallas.Add($"{esperado}: la linea {i + 1} no entra en el subtitulo");
-                    }
-                    if (!vistos.Add(e.LineaActual.Texto)) fallas.Add(esperado + ": termina igual que otro final");
-                    e.Cerrar(false);
+                    // Tras el cierre del cruce se abre la escena propia de ese final, y recien despues sigue el juego.
+                    int fines = 0;
+                    DirectorDeHistoria.Reproducir(new List<(CapituloDeCampana, Momento)> { (cruce, Momento.Despues) }, 0, () => fines++);
+                    EscenaDeHistoria.Activa.Saltar();
+                    var e = EscenaDeHistoria.Activa;
+                    if (e == null || e.Capitulo != GuionDeCampana.EscenaFinal(esperado) || fines != 0) { fallas.Add(esperado + ": no abre su escena de final"); e?.Cerrar(false); return; }
+                    titulos.Add(e.Capitulo.Titulo); fondos.Add(e.Capitulo.Fondo); cierres.Add(e.Capitulo.Despues[e.Total - 1].Texto);
+                    if (e.Total < 5 || e.Capitulo.Despues.Select(l => l.Quien).Distinct().Count() < 4) fallas.Add(esperado + ": escena de final pobre");
+                    e.Saltar();
+                    if (fines != 1) fallas.Add(esperado + ": el final no devuelve el control una sola vez");
                 });
-            if (vistos.Count != Enum.GetValues(typeof(FinalDeCampana)).Length || GuionDeCampana.NombresDeFinal.Length != vistos.Count)
-                fallas.Add("no hay un final distinto y con nombre para cada combinacion");
+            int n = Enum.GetValues(typeof(FinalDeCampana)).Length;
+            if (titulos.Count != n || fondos.Count != n || cierres.Count != n || GuionDeCampana.NombresDeFinal.Length != n)
+                fallas.Add($"los finales no son distintos: titulos {titulos.Count}, fondos {fondos.Count}, cierres {cierres.Count}");
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-GUION")]
+        static List<string> HistoriaGuionDeLaCampana()
+        {
+            var fallas = new List<string>();
+            foreach (var c in GuionDeCampana.Capitulos)
+                if (c.Antes.Length < 4 || c.Despues.Length < 4) fallas.Add(c.Id + ": sin apertura o cierre completos");
+            fallas.AddRange(HistoriaElencoEnVariosCapitulos());
+            fallas.AddRange(HistoriaLineasEntranEnElSubtitulo());
+            // Un aviso atado a una fase solo puede sonar si el nivel define una fase con ese nombre.
+            var fuentes = System.IO.Directory.GetFiles("Assets/_Project/Scripts/Niveles", "*.cs").Concat(System.IO.Directory.GetFiles("Assets/_Project/Scripts/Operacion", "*.cs"))
+                .Select(System.IO.File.ReadAllText).ToList();
+            var nivelDe = new Dictionary<string, string> { { "n3", "class Nivel3" }, { "n4", "class Nivel4" }, { "n5", "class Nivel5" } };
+            foreach (var c in GuionDeCampana.Capitulos)
+                foreach (var a in c.Radio)
+                {
+                    if (a.Fase == null) continue;
+                    var texto = nivelDe.TryGetValue(c.Id, out var clase) ? fuentes.FirstOrDefault(f => f.Contains(clase)) : null;
+                    bool existe = texto != null && (texto.Contains($"AgregarFase(\"{a.Fase}\"") || texto.Contains($"= \"{a.Fase}\";"));
+                    if (!existe) fallas.Add($"{c.Id}: el aviso espera la fase '{a.Fase}', que ese nivel no define");
+                }
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-SALTAR")]
+        static List<string> HistoriaTodaEscenaSeSalta()
+        {
+            var fallas = new List<string>();
+            foreach (var c in GuionDeCampana.Capitulos.Concat(GuionDeCampana.Finales))
+                foreach (var m in new[] { Momento.Antes, Momento.Despues })
+                {
+                    if (c.De(m).Length == 0) continue;
+                    string Correr(bool saltar)
+                    {
+                        string estado = "";
+                        ConHistoriaLimpia(() =>
+                        {
+                            int fines = 0;
+                            DirectorDeHistoria.Reproducir(new List<(CapituloDeCampana, Momento)> { (c, m) }, 0, () => fines++);
+                            for (int i = 0; i < 4000 && EscenaDeHistoria.Activa != null; i++) EscenaDeHistoria.Activa.Tick(0.5f, false, saltar);
+                            estado = $"fines={fines} vista={ProgresoDeHistoria.Visto(c, m)} abierta={EscenaDeHistoria.Activa != null} " +
+                                string.Join(",", RegistroDeCampana.Claves().Where(PlayerPrefs.HasKey));
+                        });
+                        return estado;
+                    }
+                    string mirada = Correr(false), saltada = Correr(true);
+                    if (mirada != saltada || !mirada.StartsWith("fines=1 vista=True abierta=False")) fallas.Add($"{c.Id}/{m}: mirada [{mirada}] saltada [{saltada}]");
+                }
+            return fallas;
+        }
+
+        // Los 12 capitulos en orden, de punta a punta, por las mismas funciones que usa el director. Las partidas en si se juegan
+        // en Play con RecorridoDeHistoria.
+        [Coherencia("TOT-HIS-CAMPANA")]
+        static List<string> HistoriaCampanaDePuntaAPunta()
+        {
+            var fallas = new List<string>();
+            ConHistoriaLimpia(() =>
+            {
+                var caps = GuionDeCampana.Capitulos;
+                var vistas = new List<string>();
+                void Pasar(List<(CapituloDeCampana capitulo, Momento momento)> lista)
+                {
+                    DirectorDeHistoria.Reproducir(lista, 0, null);
+                    while (EscenaDeHistoria.Activa != null) { var e = EscenaDeHistoria.Activa; vistas.Add(e.Capitulo.Id + ":" + e.Momento); e.Saltar(); }
+                }
+                string escena = "SC_MainMenu";
+                CapituloDeCampana ganado = null;
+                foreach (var c in caps)
+                {
+                    Pasar(DirectorDeHistoria.Pendientes(ganado, escena, c.Escenas[0], false));
+                    escena = c.Escenas[0];
+                    RegistroDeCampana.Entrar(c, false);
+                    if (RegistroDeCampana.CapituloEnCurso != c.Numero) fallas.Add(c.Id + ": no queda en curso");
+                    RegistroDeCampana.Victoria(c, 0);
+                    ganado = c;
+                }
+                Pasar(DirectorDeHistoria.Pendientes(ganado, escena, "SC_MainMenu", false));
+                var esperado = caps.SelectMany(c => new[] { c.Id + ":Antes", c.Id + ":Despues" }).Concat(new[] { "final_nadie:Despues" });
+                if (!vistas.SequenceEqual(esperado)) fallas.Add("la campana no sale en orden: " + string.Join(" ", vistas));
+                var diario = DiarioDeHistoria.Abrir();
+                for (int i = 0; i < caps.Length; i++)
+                {
+                    diario.Ver(i);
+                    if (!ProgresoDeHistoria.Disponible(caps[i], Momento.Despues) || !ProgresoDeHistoria.Jugable(caps[i])) fallas.Add(caps[i].Id + ": el diario no lo abre");
+                }
+                diario.Cerrar();
+            });
             return fallas;
         }
 
@@ -360,11 +452,11 @@ namespace SP.EditorTools
                 if (!DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", true) || !DirectorDeHistoria.Retoma("SC_Nivel3", "SC_Nivel3", false))
                     fallas.Add("continuar o reintentar no retoman");
                 RegistroDeCampana.Entrar(n3, true);
-                if (RegistroDeCampana.CapituloEnCurso != 3) fallas.Add("no recuerda el capitulo: " + RegistroDeCampana.CapituloEnCurso);
+                if (RegistroDeCampana.CapituloEnCurso != n3.Numero) fallas.Add("no recuerda el capitulo: " + RegistroDeCampana.CapituloEnCurso);
                 if (!RegistroDeCampana.RadioDicha(n3, 0) || RegistroDeCampana.RadioDicha(n3, 1)) fallas.Add("la radio dicha no se retoma bien");
                 if (RegistroDeCampana.Derrotas != 1) fallas.Add("se perdio la cuenta de derrotas al retomar");
                 var diario = DiarioDeHistoria.Abrir();
-                if (diario.Capitulo != 3) fallas.Add("el diario no abre en el capitulo en curso");
+                if (diario.Capitulo != n3.Numero) fallas.Add("el diario no abre en el capitulo en curso");
                 diario.Cerrar();
                 // Empezar de cero desde el menu.
                 if (DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", false)) fallas.Add("entrar desde el menu no es retomar");

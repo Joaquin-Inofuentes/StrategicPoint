@@ -1,0 +1,10 @@
+@clase=Interactuable
+palancas-01|307|E:montaje=poste;mando=palanca;indicadores=1;accion=activar;estados=2;efecto=senal|D:texto=Bajar_palanca|C:paleta=Amarillo;nombre=Palanca de poste|palanca
+palancas-02|314|E:montaje=pared;mando=palanca;indicadores=2;cables=2;accion=energizar;estados=2;efecto=luz|D:texto=Dar_energia|C:paleta=Gris;nombre=Cuchilla|electrica
+palancas-03|321|E:montaje=pared;mando=doble;indicadores=3;accion=sincronizar;estados=3;efecto=senal|D:texto=Sincronizar|C:paleta=Oliva;nombre=Doble llave|doble
+palancas-04|328|E:montaje=poste;mando=volante;jaula=1;accion=abrir_valvula;estados=4;efecto=ninguno|D:texto=Girar_valvula|C:paleta=MetalOscuro;nombre=Valvula|valvula
+palancas-05|335|E:montaje=consola;mando=boton;indicadores=3;cables=1;accion=llamar;estados=2;efecto=senal|D:texto=Pedir_apoyo|C:paleta=Azul;nombre=Consola de apoyo|consola
+palancas-06|342|E:montaje=piso;mando=boton;indicadores=1;accion=pisar;estados=2;efecto=trampa|D:texto=Pisar_placa|C:paleta=Naranja;nombre=Placa|trampa
+palancas-07|349|E:montaje=consola;mando=volante;cables=3;accion=ajustar;estados=3;efecto=ninguno|D:texto=Ajustar_presion|C:paleta=Arena;nombre=Timon|presion
+palancas-08|356|E:montaje=piso;mando=palanca;jaula=1;cables=2;accion=desviar;estados=2;efecto=ninguno|D:texto=Cambiar_via|C:paleta=Rojo;nombre=Cambio de via|via
+palancas-09|363|E:montaje=poste;mando=boton;jaula=1;indicadores=2;accion=alarma;estados=2;efecto=senal|D:texto=Sonar_alarma|C:paleta=Rojo;nombre=Alarma|alarma

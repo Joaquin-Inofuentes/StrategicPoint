@@ -1,0 +1,10 @@
+@clase=Destructible
+barriles-01|1101|E:cuerpo=metal;arreglo=solo;tapa=plana;simbolo=fuego;accion=detonar;estados=2;efecto=explosion|D:texto=Detonar_barril;usos=1;vida=60;radio=5;cantidad=80|C:paleta=Rojo;nombre=Barril inflamable|explosivo
+barriles-02|1102|E:cuerpo=metal;arreglo=duo;tapa=embudo;simbolo=ninguno;accion=volcar;estados=2;efecto=ninguno|D:texto=Volcar_barriles;usos=1;vida=90;radio=2;cantidad=0|C:paleta=Azul;nombre=Puesto de trasvase|comun
+barriles-03|1103|E:cuerpo=metal;arreglo=piramide;tapa=plana;simbolo=fuego;accion=detonar;estados=2;efecto=explosion|D:texto=Detonar_pila;usos=1;vida=120;radio=7;cantidad=110|C:paleta=Oliva;nombre=Pila de combustible|explosivo
+barriles-04|1104|E:cuerpo=madera;arreglo=cuna;tapa=grifo;simbolo=ninguno;accion=destapar;estados=2;efecto=curar_zona|D:texto=Destapar_tonel;usos=1;vida=80;radio=3;cantidad=25|C:paleta=Madera;nombre=Tonel de taberna|comun
+barriles-05|1105|E:cuerpo=madera;arreglo=trio;tapa=plana;simbolo=ninguno;accion=romper;estados=2;efecto=municion|D:texto=Romper_barricas;usos=1;vida=110;radio=2;cantidad=30|C:paleta=Cuero;nombre=Barricas de bodega|comun
+barriles-06|1106|E:cuerpo=plastico;arreglo=pallet;tapa=domo;simbolo=veneno;accion=perforar;estados=2;efecto=trampa|D:texto=Perforar_bidones;usos=1;vida=140;radio=4;cantidad=35|C:paleta=Azul;nombre=Bidones de reactivo|toxico
+barriles-07|1107|E:cuerpo=industrial;arreglo=patin;tapa=valvula;simbolo=fuego;accion=sobrecargar;estados=2;efecto=explosion|D:texto=Abrir_presion;usos=1;vida=200;radio=8;cantidad=130|C:paleta=Gris;nombre=Cisterna enjaulada|explosivo
+barriles-08|1108|E:cuerpo=metal;arreglo=volcado;tapa=abierta;simbolo=veneno;charco=1;accion=remover;estados=2;efecto=trampa|D:texto=Remover_derrame;usos=1;vida=50;radio=3;cantidad=20|C:paleta=Amarillo;nombre=Derrame ácido|toxico
+barriles-09|1109|E:cuerpo=metal;arreglo=fogata;tapa=abierta;simbolo=ninguno;accion=patear;estados=2;efecto=luz|D:texto=Patear_brasero;usos=1;vida=70;radio=4;cantidad=10|C:paleta=MetalOscuro;nombre=Brasero de guardia|fuego

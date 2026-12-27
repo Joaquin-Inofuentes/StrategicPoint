@@ -86,3 +86,9 @@ Compartidos: `PanelAjustesExtra.cs` (+2 líneas), `LayoutDeAjustes.cs` (2 listas
 Prueba: `TOT-UI-CONTENIDO`.
 
 Medido: suite exit 0 · coherencia 368 OK y 0 fallas · ChecksTotal 85/85 · recorrido 44 OK y 0 fallas.
+
+## Grabación y panel de Configuraciones
+- Clip en `Video/menu.*` (bot `menu`, `Assets/ZzGrabador/GrabadorMenu.cs`).
+- Configuraciones: en áreas 1,5:1 o más anchas se reparte en tres columnas (`LayoutDeAjustes`); con dos, a 540 de alto la letra quedaba en ~9 px.
+- Marco dorado: ya no se copia a los botones clonados (`ButtonSfx`).
+- Medido sobre coord-total 29ab99ee: suite exit 0; coherencia 440 OK y 15 fallas, de `TOT-BES-RESPUESTA`, `TOT-DDA-*` (3) y `TOT-REN-*` (11; las REN leen una medición guardada y `rendimiento.md` las asigna a otras dueñas).

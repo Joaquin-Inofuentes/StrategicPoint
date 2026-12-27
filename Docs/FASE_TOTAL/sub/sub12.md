@@ -108,3 +108,30 @@ Criterio: apagado por defecto si la finalizacion del bot empeora MAS de 10 punto
 
 - Nivel 5 es un caso al borde: con 20 partidas, 17 contra 19 no se distingue del azar, pero tampoco descarta una caida mayor. Las 4 derrotas
   (3 con, 1 sin) son por quedarse sin defensores en la antena. Para apagarlo: `Encendido = false` en `ClimaEnModos.Tabla` o `sp_amb_SC_Nivel5 = 0`.
+
+## Grabación (player de f203c409)
+
+`Video/vias.mp4` (63 s, el bot gana en 50 s) y `Video/temporal.mp4` (89 s, gana en 73 s), con `.log.txt` y `.tsv`. Hojas de cuadros revisadas,
+sin excepciones en el log del player, volumen medio -16 / -15 dB (pico 0 dB). El audio no se escuchó.
+
+## A08-07: costo con una oleada entera
+
+`TOT-AMB-COSTO-OLEADA`: 56 cuerpos (4 con `CharacterController`, como en el juego) sobre NavMesh; mediana de los p95 de tres tandas de 600 pasos,
+Editor sin gráficos, ms por paso:
+
+| | antes | después |
+|---|---|---|
+| huracán | p95 0,44 | 0,19 a 0,24 |
+| tornado | p95 1,09 | 0,25 a 0,29 |
+
+Cambios: con más de 10 cuerpos, los que no tienen `CharacterController` se mueven de a tandas con el tramo acumulado (`Afectables.PasosDe`); la
+pared se busca con un rayo y 0,4 m de margen en vez de un barrido de esfera. Consecuencias: en una multitud de 56 cada cuerpo se mueve 1 de cada 6
+pasos (se puede notar a tirones; no se miró jugando); el jugador y los supervivientes siguen en cada paso. No se midió con 56 cuerpos todos con
+`CharacterController` después del cambio (antes: tornado p95 2,6 ms); el juego no crea esa mezcla.
+
+## A08-04: el tope de "2 peligros activos"
+
+No se impone por cantidad. El §13 es un presupuesto de CPU (0,3 ms cada uno, 2 a la vez = 0,6 ms) y los dos niveles que colocan más se miden
+enteros (`TOT-AMB-COSTO-NIVEL`, 2700 pasos): vías, 4 peligros (hasta 4 amenazando a la vez), p95 0,06 ms; temporal, 3, p95 0,11 a 0,19 ms. La
+prueba fija además esas cantidades. Imponer turnos cambiaría los niveles: los tres trenes ocupan casi siempre los dos lugares y el helicóptero
+quedaría sin atacar. Umbral del plan sin tocar.

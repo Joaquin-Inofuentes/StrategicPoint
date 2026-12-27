@@ -15,21 +15,31 @@ namespace SP.Rts
         public GameObject Marca, Anillo;     // marca de bando y anillo de seleccion
         public bool Oculta;                  // tapada por la niebla del que mira
         // El rombo grande de los vehiculos tapa la vista desde arriba: aqui el bando lo marca el anillo.
-        bool EsRombo(Transform t)
+        // sub06: leer Transform.name crea una cadena cada vez (9 KB por cuadro con la niebla): se averigua una vez por dibujo.
+        static readonly System.Collections.Generic.Dictionary<Renderer, bool> rombos = new System.Collections.Generic.Dictionary<Renderer, bool>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OlvidarRombos() => rombos.Clear();
+        protected virtual bool ConRombo => false;
+        bool EsRombo(Renderer r)
         {
-            for (; t != null && t != Raiz; t = t.parent) if (t.name == "RomboTanque") return true;
-            return false;
+            if (!ConRombo) return false;   // soldados y edificios no tienen: ni se leen nombres
+            if (rombos.TryGetValue(r, out var es)) return es;
+            for (var t = r.transform; t != null && t != Raiz; t = t.parent) if (t.name == "RomboTanque") { es = true; break; }
+            return rombos[r] = es;
         }
         public Vector3 Posicion => Raiz != null ? Raiz.position : Vector3.zero;
         public virtual bool Viva => Raiz != null && Salud != null && Salud.IsAlive;
         public abstract string Nombre { get; }
+
+        static readonly System.Collections.Generic.List<Renderer> dibujos = new System.Collections.Generic.List<Renderer>(64);
 
         // forceRenderingOff no pisa el 'enabled' que manejan el soldado, el vehiculo o el vestuario.
         public void Ocultar(bool oculta)
         {
             Oculta = oculta;
             if (Raiz == null) return;
-            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = oculta || EsRombo(r.transform);
+            Raiz.GetComponentsInChildren(true, dibujos);   // sub06: lista reusada (era un arreglo nuevo por entidad cada 0,3 s)
+            foreach (var r in dibujos) r.forceRenderingOff = oculta || EsRombo(r);
         }
     }
 
@@ -54,6 +64,7 @@ namespace SP.Rts
         public bool Armada;                      // ya se le puso el arsenal (despues de SoldierLook)
         public int PatrullasCumplidas;
 
+        protected override bool ConRombo => Vehiculo != null;
         public FichaDeUnidad Ficha => RtsCatalogo.De(Tipo);
         public override string Nombre => Ficha.Nombre;
         public override bool Viva => Vehiculo != null ? !Vehiculo.IsDestroyed : base.Viva;

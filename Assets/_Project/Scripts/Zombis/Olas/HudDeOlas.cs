@@ -1,3 +1,4 @@
+using SP.UI;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -50,7 +51,7 @@ namespace SP.Zombis.Olas
             titulo = Texto(juego, 30, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(900f, 40f), Color.white);
             detalle = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(1100f, 26f), new Color(0.85f, 0.9f, 1f));
             chapas = Texto(juego, 26, new Vector2(0f, 1f), new Vector2(170f, -30f), new Vector2(300f, 36f), Dorado, TextAnchor.MiddleLeft);
-            cartel = Texto(juego, 24, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(900f, 34f), new Color(1f, 0.9f, 0.6f));
+            cartel = Texto(juego, 24, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(900f, 34f), new Color(1f, 0.9f, 0.6f));
             aviso = Texto(juego, 20, new Vector2(0.5f, 0.36f), Vector2.zero, new Vector2(800f, 30f), Color.white);
             progresoFondo = Panel(juego, "ProgresoFondo", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 0.32f), new Vector2(0.5f, 0.32f), new Vector2(224f, 14f));
             progreso = Panel(progresoFondo.rectTransform, "Progreso", new Color(0.4f, 0.9f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220f, 10f));
@@ -98,24 +99,37 @@ namespace SP.Zombis.Olas
         // Salmuera del Odre en los ojos: tapa la vista y se va en el ultimo segundo y medio.
         public void Ceguera(float segundos) => salmuera.Poner(segundos);
 
+        readonly System.Text.StringBuilder texto = new System.Text.StringBuilder(192);   // sub06
+
         public void Refrescar(ArenaDeOlas a, SupervivienteZombi yo, float dt)
         {
             for (int i = 0; i < 4; i++)
             {
                 var s = a.Supervivientes[i];
-                string estado = s.Estado == EstadoDeSuperviviente.Muerto ? "  MUERTO" : s.Estado == EstadoDeSuperviviente.Caido ? "  CAIDO " + Mathf.CeilToInt(s.Desangre) + "s" : s.AgarradoPor != null ? "  ¡AGARRADO!" : "";
-                nombre[i].text = s.Nombre + (s.Botiquines > 0 ? " +" : "") + estado;
+                texto.Clear().Append(s.Nombre).Append(s.Botiquines > 0 ? " +" : "");
+                if (s.Estado == EstadoDeSuperviviente.Muerto) texto.Append("  MUERTO");
+                else if (s.Estado == EstadoDeSuperviviente.Caido) texto.Append("  CAIDO ").Num(Mathf.CeilToInt(s.Desangre)).Append('s');
+                else if (s.AgarradoPor != null) texto.Append("  ¡AGARRADO!");
+                TextoSinBasura.Poner(nombre[i], texto);
                 float k = s.EnPie ? s.Salud.Current / 100f : s.Estado == EstadoDeSuperviviente.Caido ? s.Desangre / SupervivienteZombi.SegundosDeDesangre : 0f;
                 barra[i].rectTransform.sizeDelta = new Vector2(184f * Mathf.Clamp01(k), 9f);
                 barra[i].color = !s.EnPie ? new Color(0.8f, 0.15f, 0.1f) : k > 0.6f ? new Color(0.4f, 0.85f, 0.4f) : k > 0.3f ? new Color(0.95f, 0.75f, 0.2f) : new Color(0.95f, 0.4f, 0.15f);
             }
-            municion.text = (yo.Recargando > 0f ? "RECARGANDO\n" : "") + yo.Balas + " / " + yo.Reserva;
+            texto.Clear().Append(yo.Recargando > 0f ? "RECARGANDO\n" : "").Num(yo.Balas).Append(" / ").Num(yo.Reserva); TextoSinBasura.Poner(municion, texto);
             bool prep = a.Estado == EstadoDeOlas.Preparacion;
-            titulo.text = prep ? $"PREPARACION · ola {a.Ola + 1} en {Mathf.CeilToInt(a.Reloj)} s" : $"OLA {a.Ola}  ·  quedan {a.Pendientes + a.VivosDeLaOla}";
-            string marea = a.Marea != Marea.Ninguna ? "MAREA: " + FormulaDeOlas.Nombre(a.Marea) + "  ·  " : "";
-            string jefe = a.Jefe != null && a.Jefe.Salud.IsAlive ? $"JEFE {Mathf.CeilToInt(100f * a.Jefe.Salud.Current / a.Jefe.VidaInicial)}%  ·  " : "";
-            detalle.text = jefe + marea + a.Titulo + "  ·  " + RecordDeOlas.Texto(a.Id, a.ClaveDeRecord);
-            chapas.text = "CHAPAS  " + a.Chapas + (a.Torreta.Puesta ? "   ·  torreta " + a.Torreta.Municion : "");
+            texto.Clear();
+            if (SP.Bestiario.BestiarioPoligono.Activo) texto.Append("POLIGONO  ·  sin olas");
+            else if (prep) texto.Append("PREPARACION · ola ").Num(a.Ola + 1).Append(" en ").Num(Mathf.CeilToInt(a.Reloj)).Append(" s");
+            else texto.Append("OLA ").Num(a.Ola).Append("  ·  quedan ").Num(a.Pendientes + a.VivosDeLaOla);
+            TextoSinBasura.Poner(titulo, texto);
+            texto.Clear();
+            if (a.Jefe != null && a.Jefe.Salud.IsAlive) texto.Append("JEFE ").Num(Mathf.CeilToInt(100f * a.Jefe.Salud.Current / a.Jefe.VidaInicial)).Append("%  ·  ");
+            if (a.Marea != Marea.Ninguna) texto.Append("MAREA: ").Append(FormulaDeOlas.Nombre(a.Marea)).Append("  ·  ");
+            texto.Append(a.Titulo).Append("  ·  ").Append(RecordDeOlas.Texto(a.Id, a.ClaveDeRecord));
+            TextoSinBasura.Poner(detalle, texto);
+            texto.Clear().Append("CHAPAS  ").Num(a.Chapas);
+            if (a.Torreta.Puesta) texto.Append("   ·  torreta ").Num(a.Torreta.Municion);
+            TextoSinBasura.Poner(chapas, texto);
             var caido = yo.EnPie ? a.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? a.UsableCercano(yo) : null;
             aviso.text = !yo.Vivo ? "Estas muerto. Volves al terminar la ola." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguis disparando. Espera ayuda."

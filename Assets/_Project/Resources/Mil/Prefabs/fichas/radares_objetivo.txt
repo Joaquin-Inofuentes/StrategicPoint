@@ -1,0 +1,10 @@
+@clase=Objetivo
+radares_objetivo-01|1501|E:plato=parabolica;soporte=pedestal;extra=generador;accion=destruir;estados=2;efecto=explosion|D:plato_m=3.4;vida=900;radio=6;texto=Destruir_radar|C:paleta=Oliva;nombre=Oido Largo|radar
+radares_objetivo-02|1502|E:plato=pantalla;soporte=remolque;extra=nada;accion=sabotear;estados=3;efecto=explosion|D:plato_m=3.2;vida=700;radio=5;texto=Sabotear_radar|C:paleta=Arena;nombre=Vigia Errante|radar,movil
+radares_objetivo-03|1503|E:plato=domo;soporte=caseta;extra=escalera;accion=hackear;estados=4;efecto=senal|D:plato_m=2.6;vida=1400;radio=4;texto=Hackear_estacion|C:paleta=Gris;nombre=Perla de Vigilancia|domo
+radares_objetivo-04|1504|E:plato=yagi;soporte=celosia;extra=cables;accion=silenciar;estados=2;efecto=explosion|D:plato_m=2.8;vida=800;radio=5;texto=Silenciar_antena|C:paleta=Rojo;nombre=Espina de Onda|antena
+radares_objetivo-05|1505|E:plato=doble;soporte=tripode;extra=consola;accion=apagar;estados=3;efecto=senal|D:plato_m=3.0;vida=600;radio=4;texto=Apagar_enlace|C:paleta=Azul;nombre=Orejas Gemelas|enlace
+radares_objetivo-06|1506|E:plato=matriz;soporte=columnas;extra=cerca;accion=destruir;estados=4;efecto=explosion|D:plato_m=2.6;vida=1800;radio=8;giro=0;texto=Derribar_matriz|C:paleta=Verde;nombre=Muro Atento|matriz
+radares_objetivo-07|1507|E:plato=barra;soporte=celosia;extra=escalera;accion=sabotear;estados=3;efecto=senal|D:plato_m=2.6;vida=750;radio=4;giro=0.4;texto=Trabar_barrido|C:paleta=Naranja;nombre=Barredor|radar
+radares_objetivo-08|1508|E:plato=parabolica;soporte=columnas;extra=cables;accion=recalibrar;estados=5;efecto=captura|D:plato_m=3.6;vida=1600;radio=6;texto=Recalibrar_plato|C:paleta=MetalOscuro;nombre=Ojo del Cielo|plato
+radares_objetivo-09|1509|E:plato=barra;soporte=caseta;extra=generador;accion=capturar;estados=3;efecto=captura|D:plato_m=3.0;vida=1000;radio=5;texto=Capturar_torre|C:paleta=Azul;nombre=Puerto Franco|radar

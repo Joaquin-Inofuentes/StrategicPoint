@@ -13,6 +13,9 @@ namespace SP.Red
     {
         public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f;
         const int Redundancia = 8, ColaMaxima = 4;
+        public const byte Protocolo = 2;                        // subirlo cuando cambie un mensaje o la foto
+        public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
+        public const string OtraVersion = "La sala usa otra version del juego";
         enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido }
 
         sealed class Puesto
@@ -101,6 +104,14 @@ namespace SP.Red
         {
             comando = enviados[n % Recordados];
             return n > 0 && n <= numero && numero - n < Recordados;
+        }
+
+        // Anfitrion en la sala: que se va a jugar, para que los demas lo vean antes de empezar.
+        public void Elegir(int capitulo)
+        {
+            if (!EsAnfitrion || Estado != EstadoDeSala.EnSala || Capitulo == capitulo) return;
+            Capitulo = capitulo;
+            AvisarSala();
         }
 
         public void Empezar(int capitulo, int semilla)
@@ -240,10 +251,13 @@ namespace SP.Red
                 if (tipo != M.Comandos) return;
                 uint hasta = r.ReadUInt32();
                 int cuantos = r.ReadByte();
+                if (cuantos > Redundancia) return;
                 for (int k = 0; k < cuantos; k++)
                 {
                     var c = LeerComando(r);
-                    uint n = hasta - (uint)(cuantos - 1 - k);
+                    uint atras = (uint)(cuantos - 1 - k);
+                    if (atras >= hasta) continue;   // un numero menor que lo que dice traer: sin esto la resta daba la vuelta
+                    uint n = hasta - atras;
                     if (n <= puesto.Ultimo) continue;
                     puesto.Ultimo = n; puesto.Cola.Enqueue((n, c)); puesto.Silencio = 0f;
                 }
@@ -253,7 +267,11 @@ namespace SP.Red
             switch (tipo)
             {
                 case M.Bienvenida:
-                    JugadorLocal = r.ReadByte();
+                    byte version = r.ReadByte(); int contenido = r.ReadInt32();
+                    if (version != Protocolo || contenido != HuellaDeContenido()) { Terminar(OtraVersion); return; }
+                    int puestoDado = r.ReadByte();
+                    if (puestoDado < 1 || puestoDado >= IdsDeJugador.Maximo) { Terminar(OtraVersion); return; }
+                    JugadorLocal = puestoDado;
                     bool jugando = r.ReadBoolean();
                     EntroEnPartida = jugando;
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32();
@@ -262,6 +280,7 @@ namespace SP.Red
                 case M.Sala:
                     int bits = r.ReadByte();
                     for (int i = 0; i < Ocupado.Length; i++) Ocupado[i] = (bits & (1 << i)) != 0;
+                    Capitulo = r.ReadByte();
                     break;
                 case M.Empezar:
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32(); Estado = EstadoDeSala.Jugando;
@@ -288,7 +307,7 @@ namespace SP.Red
             if (i == puestos.Length) { red.Expulsar(par); return; }
             puestos[i] = new Puesto { Par = par, SinNada = 0f };
             Ocupado[i] = true;
-            red.Enviar(par, Mensaje(M.Bienvenida, w => { w.Write((byte)i); w.Write(Estado == EstadoDeSala.Jugando); w.Write((byte)Capitulo); w.Write(Semilla); }), true);
+            red.Enviar(par, Mensaje(M.Bienvenida, w => { w.Write(Protocolo); w.Write(HuellaDeContenido()); w.Write((byte)i); w.Write(Estado == EstadoDeSala.Jugando); w.Write((byte)Capitulo); w.Write(Semilla); }), true);
             AvisarSala();
             AlEntrar?.Invoke(i);
         }
@@ -305,7 +324,7 @@ namespace SP.Red
         {
             int bits = 0;
             for (int i = 0; i < Ocupado.Length; i++) if (Ocupado[i]) bits |= 1 << i;
-            ATodos(Mensaje(M.Sala, w => w.Write((byte)bits)), true);
+            ATodos(Mensaje(M.Sala, w => { w.Write((byte)bits); w.Write((byte)Capitulo); }), true);
         }
 
         void ATodos(byte[] datos, bool fiable)

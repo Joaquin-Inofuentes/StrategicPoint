@@ -454,6 +454,30 @@ namespace SP.EditorTools
                     }
                     return null;
                 });
+                // PLAN §13: 40 livianos (la horda) mas 16 (los especiales, donde van las bestias). Forzando las dos listas al maximo.
+                ConArena("Estacion", a =>
+                {
+                    for (int i = 0; i < 100; i++) a.Horda.Aparecer(a.Apariciones[i % a.Apariciones.Length].position);
+                    if (a.Horda.EnUso.Count > HordaZombi.Tope || HordaZombi.Tope > 40) mal = "horda " + a.Horda.EnUso.Count;
+                    typeof(ArenaDeOlas).GetProperty("Estado").SetValue(a, EstadoDeOlas.Ola);
+                    typeof(ArenaDeOlas).GetProperty("Ola").SetValue(a, 12);
+                    var porSalir = typeof(ArenaDeOlas).GetField("bestiasPendientes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    porSalir.SetValue(a, 60);
+                    foreach (var s in a.Supervivientes) s.Salud.Invulnerable = true;
+                    a.Automatico = false;
+                    int topeHorda = a.Horda.EnUso.Count, topeEspeciales = 0, topeBestias = 0;
+                    for (float t = 0f; t < 90f && mal == null; t += 0.1f)
+                    {
+                        a.Paso(0.1f);
+                        int especiales = a.Especiales.Count(e => e.Salud.IsAlive);
+                        topeHorda = Mathf.Max(topeHorda, a.Horda.EnUso.Count); topeEspeciales = Mathf.Max(topeEspeciales, especiales); topeBestias = Mathf.Max(topeBestias, BestiarioEnOlas.Vivas(a.Especiales));
+                        if (BestiarioEnOlas.Vivas(a.Especiales) > BestiarioEnOlas.Tope || especiales > 16 || a.Horda.EnUso.Count > 40)
+                            mal = $"en el maximo: horda {a.Horda.EnUso.Count}, especiales {especiales}, bestias {BestiarioEnOlas.Vivas(a.Especiales)}";
+                    }
+                    Debug.Log($"[Bestiario] maximo forzado: horda {topeHorda}, especiales {topeEspeciales}, bestias {topeBestias}");
+                    if (topeBestias < 3) mal = "la prueba de maximo no llego a juntar bestias: " + topeBestias;
+                    return null;
+                });
                 Debug.Log($"[Bestiario] tope: {maximo} bestias y {peligros} peligros a la vez; {apariciones.Count} apariciones con {usadas.Count} cuerpos armados");
                 return mal;
             }
