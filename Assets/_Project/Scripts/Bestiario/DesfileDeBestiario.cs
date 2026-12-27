@@ -10,11 +10,12 @@ namespace SP.Bestiario
     public sealed class DesfileDeBestiario : MonoBehaviour
     {
         public const string Escena = "SC_Zombi_Desfile";
-        public const float Columna = 3.2f, Fila = 5.5f, SegundosPorFila = 5f;
+        public const float Columna = 2.6f, Fila = 7f, SegundosPorFila = 5f;
 
         public Camera Camara;
         public readonly List<CuerpoDeBestiario> Cuerpos = new List<CuerpoDeBestiario>();
         float reloj;
+        readonly List<GameObject> nombres = new List<GameObject>();
         TextMesh cartel;
         int filaMostrada = -1;
 
@@ -24,12 +25,14 @@ namespace SP.Bestiario
         {
             if (Cuerpos.Count > 0) return;
             var todos = CatalogoDeEnemigos.Todos;
-            RenderSettings.fog = false;
+            // Niebla: las filas de atras no se pisan con la que se esta mirando.
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.07f, 0.09f, 0.13f);
+            RenderSettings.fogStartDistance = 19f; RenderSettings.fogEndDistance = 38f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.34f, 0.36f, 0.42f);
             var piso = GameObject.CreatePrimitive(PrimitiveType.Plane);
             piso.transform.SetParent(transform, false);
-            piso.transform.localPosition = new Vector3(0f, 0f, -36f);
+            piso.transform.localPosition = new Vector3(0f, 0f, -45f);
             piso.transform.localScale = new Vector3(6f, 1f, 12f);
             piso.GetComponent<Renderer>().sharedMaterial = SP.Enemigos.KitDeEnemigo.Material("desfile_piso", new Color(0.13f, 0.14f, 0.16f), 0.1f);
             var sol = new GameObject("Sol").AddComponent<Light>();
@@ -46,7 +49,7 @@ namespace SP.Bestiario
             {
                 var lugar = SP.Enemigos.KitDeEnemigo.Nodo(transform, todos[i].Id, Lugar(i));
                 Cuerpos.Add(CuerpoDeBestiario.Armar(todos[i], lugar));
-                Cartel(lugar, todos[i].Nombre, new Vector3(0f, 0.05f, 1.6f), 0.05f, Color.white);
+                nombres.Add(Cartel(lugar, todos[i].Nombre, new Vector3(0f, 0.05f, 1.6f), 0.042f, Color.white).gameObject);
             }
             cartel = Cartel(Camara.transform, "", new Vector3(0f, 0.31f, 1f), 0.008f, new Color(1f, 0.85f, 0.4f));
             cartel.transform.localRotation = Quaternion.identity;
@@ -70,8 +73,14 @@ namespace SP.Bestiario
         // 'fila' continua: la camara mira la fila desde adelante.
         public void Encuadrar(float fila)
         {
-            Camara.transform.position = new Vector3(0f, 7f, -fila * Fila + 21f);
-            Camara.transform.LookAt(new Vector3(0f, 0.9f, -fila * Fila));
+            Camara.transform.position = new Vector3(0f, 5.5f, -fila * Fila + 15.5f);
+            Camara.transform.LookAt(new Vector3(0f, 0.8f, -fila * Fila));
+            // Las filas ya vistas quedarian delante de la camara; los nombres (que se dibujan por encima de todo) solo en la fila mirada.
+            for (int i = 0; i < Cuerpos.Count; i++)
+            {
+                Cuerpos[i].Raiz.gameObject.SetActive(i / 8 > fila - 0.6f);
+                nombres[i].SetActive(Mathf.Abs(i / 8 - fila) < 0.6f);
+            }
             int f = Mathf.Clamp(Mathf.RoundToInt(fila), 0, PantallaDeBestiario.Familias.Length - 1);
             if (f == filaMostrada || cartel == null) return;
             filaMostrada = f;
