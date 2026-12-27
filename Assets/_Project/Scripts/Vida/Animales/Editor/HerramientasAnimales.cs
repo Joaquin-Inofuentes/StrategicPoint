@@ -18,10 +18,15 @@ namespace SP.EditorTools
         // VIDA-ANI-PLAY: entra en Play con el banco; el banco sale del Editor al terminar. Sin -quit en la linea de comandos.
         public static void Play()
         {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("ArranqueDeBanco").AddComponent<ArranqueDeBanco>();
-            Directory.CreateDirectory("Assets/_Project/Scenes/Vida");
-            EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), "Assets/_Project/Scenes/Vida/SC_Vida_Animales_Banco.unity");
+            const string escena = "Assets/_Project/Scenes/Vida/SC_Vida_Animales_Banco.unity";
+            if (File.Exists(escena)) EditorSceneManager.OpenScene(escena, OpenSceneMode.Single);   // no se regraba en cada corrida
+            else
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("ArranqueDeBanco").AddComponent<ArranqueDeBanco>();
+                Directory.CreateDirectory("Assets/_Project/Scenes/Vida");
+                EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), escena);
+            }
             EditorApplication.EnterPlaymode();
         }
 
