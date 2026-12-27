@@ -159,6 +159,15 @@ namespace SP.EditorTools
             return d;
         }
 
+        // Lo que arman estas pruebas (unidades, suscripciones, estaticos) no puede llegar a la comprobacion siguiente.
+        static void CtfLimpiar()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ActorRegistry.Clear();
+            Vehicle.Todos.Clear();
+            ReinicioDeEstaticos.Restablecer();
+        }
+
         static void CtfPoner(Soldier s, Vector3 p) => s.transform.position = p + Vector3.up * SP.Actors.SoldierMotor.PivoteSobrePiso;
 
         static List<Soldier> CtfVivos(TeamId b) => ActorRegistry.All.Where(s => s != null && s.Team == b && s.Health != null && s.Health.IsAlive).ToList();
@@ -206,7 +215,7 @@ namespace SP.EditorTools
                 for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
                 if (SP.Player.Reanimacion.EstaCaido(reemplazado)) f.Add("el cuerpo reemplazado sigue contando como caido");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -239,7 +248,7 @@ namespace SP.EditorTools
                 if (d.Robos[0] == 0 || d.Robos[1] == 0) f.Add($"un bando nunca se lleva la bandera ({d.Robos[0]}-{d.Robos[1]})");
                 if (capturas < 2) f.Add("casi no se anota: " + capturas + " capturas");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -270,6 +279,7 @@ namespace SP.EditorTools
                         { f.Add($"{nombre}: sin camino de {a} a {b}"); goto siguiente; }
                 siguiente:;
             }
+            CtfLimpiar();
             return f;
         }
 
@@ -316,7 +326,7 @@ namespace SP.EditorTools
                 for (int i = 0; i < 20; i++) d.TickBandera(0.25f);
                 if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el aguante se aplica dos veces o se pierde");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             if (Projectile.BandosIguales) f.Add("BandosIguales queda puesto al salir del modo");
             return f;
         }
@@ -348,7 +358,7 @@ namespace SP.EditorTools
                 d.TickBandera(0.25f);
                 if (camara.Elegir() != ladron) f.Add("la camara no sigue al portador");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
     }
