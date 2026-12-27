@@ -189,5 +189,16 @@ namespace SP.EditorTools
             if (efecto.Instancias != 0 || InfluenciaDeCampo.Hay(TipoDeInfluencia.Luz)) return "la bengala no se apaga";
             return banco.Apagado("CB-25");
         }
+
+        // F13: una malla iluminada con normales anuladas pinta NaN; el bloom lo convierte en un destello blanco que tapa media pantalla.
+        [Coherencia("COH-EFX-37")]
+        public static string Efx37_BengalaSinNaN()
+        {
+            var normales = CB25_Bengala.Tela().normals;
+            if (normales.Length == 0) return "el paracaidas no tiene normales";
+            foreach (var n in normales)
+                if (!(Mathf.Abs(n.magnitude - 1f) < 0.01f)) return "normal degenerada en el paracaidas de la bengala: " + n;
+            return null;
+        }
     }
 }

@@ -146,21 +146,26 @@ namespace SP.Efectos
             else InfluenciaDeCampo.Mover(b.Zona, centro, RadioDeLuz);
         }
 
-        // Cono bajo de 8 gajos, visible de ambos lados.
-        static Mesh Tela()
+        // Cono bajo de 8 gajos, visible de ambos lados. Cada cara con sus PROPIOS vertices: compartidos, las normales opuestas se anulan
+        // (normal cero -> NaN en el shader Lit -> mancha negra y el bloom tapando media pantalla durante toda la vida de la bengala).
+        public static Mesh Tela()
         {
             if (tela != null) return tela;
-            const int gajos = 8;
-            var v = new Vector3[gajos + 1];
+            const int gajos = 8, n = gajos + 1;
+            var v = new Vector3[n * 2];
             var t = new int[gajos * 6];
             v[0] = Vector3.up * 0.55f;
             for (int i = 0; i < gajos; i++)
             {
                 float a = i / (float)gajos * Mathf.PI * 2f;
                 v[i + 1] = new Vector3(Mathf.Cos(a) * 1.1f, i % 2 == 0 ? 0f : 0.1f, Mathf.Sin(a) * 1.1f);
+            }
+            for (int i = 0; i < n; i++) v[n + i] = v[i];
+            for (int i = 0; i < gajos; i++)
+            {
                 int j = (i + 1) % gajos + 1;
                 t[i * 6] = 0; t[i * 6 + 1] = j; t[i * 6 + 2] = i + 1;
-                t[i * 6 + 3] = 0; t[i * 6 + 4] = i + 1; t[i * 6 + 5] = j;
+                t[i * 6 + 3] = n; t[i * 6 + 4] = n + i + 1; t[i * 6 + 5] = n + j;
             }
             tela = new Mesh { name = "SP_TelaDeParacaidas", hideFlags = HideFlags.HideAndDontSave, vertices = v, triangles = t };
             tela.RecalculateNormals();
