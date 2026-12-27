@@ -37,14 +37,14 @@ namespace SP.EditorTools
         const float DtDeBots = 0.05f;
         const string ArenaDeCalibracion = "Estacion";
 
-        sealed class Resultado
+        sealed class ResultadoDeBot
         {
             public float VidaAlTerminar, NivelFinal, Segundos;
             public int Superadas, CambiosPorMinuto;
             public bool Gano, EnLimites = true;
         }
 
-        static readonly Dictionary<string, List<Resultado>> partidas = new Dictionary<string, List<Resultado>>();
+        static readonly Dictionary<string, List<ResultadoDeBot>> partidas = new Dictionary<string, List<ResultadoDeBot>>();
 
         // Otras comprobaciones dejan estado puesto (IA pausada por una cinematica, coberturas y zonas de una escena ya cerrada) y en el
         // Editor nadie lo limpia: se llama a los mismos reinicios que corren al entrar a Play, como hace la suite.
@@ -112,12 +112,12 @@ namespace SP.EditorTools
             public int MayorPorMinuto => giros.Count == 0 ? 0 : giros.Max(g => giros.Count(x => x >= g && x < g + 60f));
         }
 
-        static Resultado JugarOlas(HabilidadDeBot h, bool encendida, int semilla) => ConAdaptativa(encendida, () =>
+        static ResultadoDeBot JugarOlas(HabilidadDeBot h, bool encendida, int semilla) => ConAdaptativa(encendida, () =>
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             UnityEngine.Random.InitState(semilla);
             var medidor = encendida ? MedidorDeDesempeno.ParaPrueba() : null;
-            var r = new Resultado();
+            var r = new ResultadoDeBot();
             try
             {
                 ConArena(ArenaDeCalibracion, a =>
@@ -150,11 +150,11 @@ namespace SP.EditorTools
             return r;
         });
 
-        static List<Resultado> Diez(HabilidadDeBot h, bool encendida)
+        static List<ResultadoDeBot> Diez(HabilidadDeBot h, bool encendida)
         {
             string clave = h.Nombre + (encendida ? " prendida" : " apagada");
             if (partidas.TryGetValue(clave, out var l)) return l;
-            l = new List<Resultado>();
+            l = new List<ResultadoDeBot>();
             for (int s = 0; s < PartidasPorCombinacion; s++) l.Add(JugarOlas(h, encendida, 100 + s));
             partidas[clave] = l;
             string linea = string.Format(CultureInfo.InvariantCulture,
@@ -170,7 +170,7 @@ namespace SP.EditorTools
             return l;
         }
 
-        static bool EnBanda(Resultado r) => r.VidaAlTerminar >= 0.35f && r.VidaAlTerminar <= 0.75f;
+        static bool EnBanda(ResultadoDeBot r) => r.VidaAlTerminar >= 0.35f && r.VidaAlTerminar <= 0.75f;
 
         [Coherencia("TOT-DDA-ACERCA")]
         static string DificultadAdaptativaAcerca()

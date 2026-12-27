@@ -36,9 +36,9 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 | A02-37 | arreglado | `TOT-DDA-CALMA` |
 | A02-38 | arreglado en parte | el ajuste se recuerda; el CSV se sigue escribiendo en el hilo principal (una línea cada 10 s), ahora sin cortar por permisos |
 
-## Verificado (sobre claude/coord-total 86e72506 fusionada)
+## Verificado (sobre claude/coord-total 1a7bbe92 fusionada)
 
-- Coherencia completa: 293 OK y 2 fallas, `TOT-DDA-ACERCA` y `TOT-DDA-BANDA` (umbrales del plan sin cambiar; medición en `dda.md`). Antes de sub02 pasaban sobre el modelo propio.
+- Coherencia completa: 332 OK y 2 fallas, `TOT-DDA-ACERCA` y `TOT-DDA-BANDA` (umbrales del plan sin cambiar; medición en `dda.md`). Antes de sub02 pasaban sobre el modelo propio.
 - Suite `HeadlessTestRunner.RunAll`: pasa.
 - `TOT-DDA-` juega 50 partidas de olas: suma 2–3 min a `CorrerTodos`.
 - Aparte: `COH-NIV-N3-05` deja `AiBrain.IAPausada`, coberturas y zonas puestas para las pruebas siguientes.
