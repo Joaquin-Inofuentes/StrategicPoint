@@ -8,7 +8,7 @@ namespace SP.Zombis.Olas
     // los puestos de compra durante la preparacion y usa [E], como lo haria una persona.
     public sealed class BotDeOlas
     {
-        const float Vista = 30f, Reaccion = 0.3f;
+        const float Vista = 30f, Reaccion = 0.3f, Punteria = 2.0f;
 
         readonly ArenaDeOlas arena;
         readonly SupervivienteZombi yo;
@@ -36,11 +36,11 @@ namespace SP.Zombis.Olas
             for (int i = 0; i < arena.Barricadas.Count; i++)
             {
                 var b = arena.Barricadas[i];
-                if (b.Vida >= Barricada.VidaMaxima * 0.7f) continue;
+                if (b.Vida >= Barricada.VidaMaxima * 0.85f) continue;
                 if (chapas < arena.Precio(b.EnPie ? FormulaDeOlas.PrecioDeArreglo : FormulaDeOlas.PrecioDeBarricada)) continue;
                 donde = arena.Entradas[i].position - arena.Entradas[i].forward * 1.2f; return true;
             }
-            if (arena.Torreta.Municion < 60 && chapas >= arena.Precio(arena.Torreta.Puesta ? FormulaDeOlas.PrecioDeBalasDeTorreta : FormulaDeOlas.PrecioDeTorreta))
+            if (arena.Torreta.Municion < 100 && chapas >= arena.Precio(arena.Torreta.Puesta ? FormulaDeOlas.PrecioDeBalasDeTorreta : FormulaDeOlas.PrecioDeTorreta))
             { donde = arena.PuestoDeTorreta.position; return true; }
             // Con todo comprado y el equipo listo, no se espera el reloj.
             if (arena.Reloj < ArenaDeOlas.SegundosDePreparacion - 6f) { donde = arena.Radio.position; sostener = true; return true; }
@@ -90,7 +90,7 @@ namespace SP.Zombis.Olas
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
                 Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
-                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 4.0 - 2.0);
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
