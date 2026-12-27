@@ -16,7 +16,7 @@ namespace SP.Vfx
     public sealed class VfxNucleo : MonoBehaviour
     {
         public const int MaxParticulas = 3500, MaxFiguras = 48, MaxRayos = 24, MaxLuces = 4, MaxTextos = 24, MaxSeguidos = 64;
-        public const float LuzMaxima = 4f, AlfaMaximoDeBrillo = 0.7f, DistanciaDeVista = 110f;
+        public const float DistanciaDeLuz = 22f, LuzMaxima = 4f, AlfaMaximoDeBrillo = 0.7f, DistanciaDeVista = 110f;
 
         struct DatosDeCapa { public bool Aditiva, Estirada; public float Gravedad, Crece, MaxEnPantalla; public Texture2D Textura; public int Maximo; }
 
@@ -276,6 +276,8 @@ namespace SP.Vfx
         public void Alumbrar(Vector3 pos, Color color, float intensidad, float rango, float vida)
         {
             if (!EnRango(pos) || !(vida > 0f) || !Valido(intensidad + rango)) return;
+            // Cada luz puntual casi duplica los triangulos del cuadro (medido en el MOBA): solo de cerca, donde se nota.
+            if (!PresupuestoDeEfectos.EnRango(pos, DistanciaDeLuz)) return;
             var l = luces.Pedir();
             if (l == null) return;
             l.Edad = 0f; l.Vida = vida; l.Pico = Mathf.Clamp(intensidad, 0f, LuzMaxima);

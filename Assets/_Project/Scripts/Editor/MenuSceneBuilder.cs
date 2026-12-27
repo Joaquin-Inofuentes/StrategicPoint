@@ -76,7 +76,7 @@ namespace SP.EditorTools
             lineaRt.anchoredPosition = new Vector2(0f, 142f);
             lineaRt.sizeDelta = new Vector2(360f, 3f);
             CrearTextoMenu(canvasGO.transform, "Subtitulo", "COMANDO TACTICO EN PRIMERA PERSONA", 16, FontStyle.Bold, new Color(0.75f, 0.82f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(600f, 26f));
-            CrearTextoMenu(canvasGO.transform, "Consejo", "Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", 13, FontStyle.Normal, new Color(0.65f, 0.7f, 0.8f), new Vector2(0.5f, 0.06f), Vector2.zero, new Vector2(760f, 24f));
+            CrearTextoMenu(canvasGO.transform, "Consejo", "¿Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", 13, FontStyle.Normal, new Color(0.65f, 0.7f, 0.8f), new Vector2(0.5f, 0.06f), Vector2.zero, new Vector2(760f, 24f));
             CrearTextoMenu(canvasGO.transform, "Version", "v" + Application.version, 12, FontStyle.Normal, new Color(0.5f, 0.55f, 0.65f), new Vector2(0.98f, 0.03f), Vector2.zero, new Vector2(160f, 20f));
 
             var menuGO = new GameObject("MainMenu", typeof(RectTransform), typeof(MainMenuController));

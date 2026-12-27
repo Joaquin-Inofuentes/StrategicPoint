@@ -115,6 +115,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
+        public virtual string Momento => null;
 
         public Plano[] Intro { get; protected set; }
         public Plano[] Final { get; protected set; }
@@ -141,7 +143,9 @@ namespace SP.Secuencias
         protected virtual void AnimarPlano(bool final, int indice, float k, float dt) { }
         protected virtual bool Perdio(out string motivo) { motivo = "Te derribaron"; return Vida <= 0f; }
 
-        protected void En(float avance, Action crear) => apariciones.Add(new Aparicion { Avance = avance, Crear = crear });
+        // La semilla corre cada aparicion unos metros: dos semillas no juegan la misma persecucion.
+        protected void En(float avance, Action crear) =>
+            apariciones.Add(new Aparicion { Avance = Mathf.Max(0f, avance + ((float)azar.NextDouble() * 2f - 1f) * 14f), Crear = crear });
 
         // ------------------------------------------------------------ armado
         public void Armar()
@@ -187,6 +191,7 @@ namespace SP.Secuencias
             Fase = FaseDeSecuencia.Intro;
             plano = 0; enPlano = 0f;
             Hud.Cine(true);
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Dibujar(0f, 0f);
         }
 
@@ -215,6 +220,7 @@ namespace SP.Secuencias
         public void TerminarCinematica()
         {
             Hud.Cine(false);
+            SP.Sonido.SonidosDeSecuencia.Cine(false);
             if (Fase == FaseDeSecuencia.Intro) { Fase = FaseDeSecuencia.Jugando; Hud.Cartel(Objetivo, 4f); PonerCamara(0f); }
             else if (Fase == FaseDeSecuencia.Final)
             {
@@ -271,6 +277,7 @@ namespace SP.Secuencias
                 Vida = Mathf.Min(100f, Vida + 40f);
                 AlPasarPunto();
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
+                SP.Sonido.SonidosDeSecuencia.PuntoDeControl();
                 GameLog.Line("[Secuencia] " + Id + ": punto de control " + PuntoActual);
             }
             Hud.Actualizar(dt);
@@ -288,13 +295,14 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Caido;
             caido = 2.5f; Caidas++;
+            SP.Sonido.SonidosDeSecuencia.Caida();
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control...", 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
         }
 
         void Volver()
         {
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             Avance = PuntoActual > 0 ? PuntosDeControl[PuntoActual - 1] : 0f;
             proxima = 0;
@@ -309,9 +317,11 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             fogonazo.enabled = false;
+            SP.Sonido.SonidosDeSecuencia.Ganada();
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Hud.Cine(true);
             Dibujar(0f, 0f);
             GameLog.Line($"[Secuencia] {Id}: completada en {Tiempo:0}s, bajas {Bajas}, caidas {Caidas}");
@@ -347,6 +357,10 @@ namespace SP.Secuencias
         // De donde salen las balas propias.
         protected virtual Vector3 Boca => Camara.transform.position + Camara.transform.forward * 1.5f - Camara.transform.up * 0.45f;
 
+        // Vehiculo propio y arma: el tiro nunca debe cruzarlos (lo comprueba TOT-SEC-ARCO).
+        public abstract Transform VehiculoPropio { get; }
+        public Vector3 BocaDelArma => Boca;
+
         public Blanco EnLaMira(out float distancia)
         {
             Vector3 o = Camara.transform.position, d = Camara.transform.forward;
@@ -374,7 +388,7 @@ namespace SP.Secuencias
             if (!c.Disparar || proximoTiro > 0f || Recalentado) return;
             proximoTiro = Cadencia;
             Calor += CalorPorTiro;
-            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); }
+            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
             fogonazo.enabled = true;
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
@@ -384,6 +398,14 @@ namespace SP.Secuencias
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
             if (blanco.Vida <= 0f) Destruir(blanco);
+        }
+
+        // Sale de la partida sin contar como blanco destruido (se escapo, quedo atras o se reinicia el tramo).
+        protected void Retirar(Blanco b)
+        {
+            b.Vivo = false;
+            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            if (b.T != null) Piezas.Borrar(b.T.gameObject);
         }
 
         public void Destruir(Blanco b)
@@ -414,7 +436,7 @@ namespace SP.Secuencias
                 b.Edad += dt;
                 b.Mover?.Invoke(b, dt);
                 if (!b.Vivo) continue;
-                if (!b.Persistente && b.T.position.z < Avance - 40f) { b.Vivo = false; if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject); Piezas.Borrar(b.T.gameObject); continue; }
+                if (!b.Persistente && b.T.position.z < Avance - 40f) { Retirar(b); continue; }
                 if (b.Cadencia <= 0f) continue;
                 float d = Vector3.Distance(b.Posicion, Camara.transform.position);
                 if (b.Aviso < 0f)
@@ -422,6 +444,7 @@ namespace SP.Secuencias
                     b.Reloj -= dt;
                     if (b.Reloj > 0f || d > b.Alcance) continue;
                     b.Aviso = TiempoDeAviso;
+                    SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
                     b.Marca = Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;

@@ -93,7 +93,7 @@ namespace SP.EditorTools
             return null;
         }
 
-        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no toca a su bando y cae al derribarlo")]
+        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no apunta a su bando y cae al derribarlo")]
         static string AmbienteHelicoptero()
         {
             LimpiarPeligros();
@@ -168,6 +168,7 @@ namespace SP.EditorTools
             var nivel = new GameObject("cuenca").AddComponent<SP.Zombis.NivelCuenca>();
             nivel.CentroDelRefugio = new Vector3(0f, 1.05f, 127f); nivel.TamanoDelRefugio = new Vector3(15.4f, 4f, 9.4f);
             var h = TormentaDeCuenca.Crear(nivel, nivel.transform);
+            h.RafagasAntesDelOjo = 99;
             var afuera = MunecoDeAmbiente(new Vector3(0f, 0f, 40f));
             var adentro = MunecoDeAmbiente(new Vector3(0f, 0f, 127f));
             CorrerPeligro(h, h.SegundosDeCalma + h.SegundosDeAviso + 2f);
@@ -179,6 +180,24 @@ namespace SP.EditorTools
             if (Viento.DesviarTiro(new Vector3(0f, 1.6f, 127f), recto) != recto) return "desvia dentro del refugio";
             LimpiarPeligros();
             Object.DestroyImmediate(nivel.gameObject);
+            return null;
+        }
+
+        [Coherencia("COH-AMB-10 los peligros en modos viejos: escenas en la build, un interruptor por nivel y la linea de comandos manda")]
+        static string AmbienteEnModos()
+        {
+            LimpiarPeligros();
+            foreach (var e in ClimaEnModos.Tabla)
+            {
+                if (!EditorBuildSettings.scenes.Any(s => s.enabled && System.IO.Path.GetFileNameWithoutExtension(s.path) == e.Escena)) return e.Escena + " no esta en la build";
+                if (ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "no" })) return e.Escena + ": -ambclima no no apaga";
+                if (!ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "si" })) return e.Escena + ": -ambclima si no prende";
+                if (!PlayerPrefs.HasKey(ClimaEnModos.Clave(e.Escena)) && ClimaEnModos.Activado(e, new string[0]) != e.Encendido) return e.Escena + ": sin guardar no vale el de la tabla";
+                var p = ClimaEnModos.Crear(e.Peligro, null);
+                if (p == null || p.GetType().Name.IndexOf(e.Peligro.ToString(), System.StringComparison.Ordinal) < 0) return e.Escena + ": no arma " + e.Peligro;
+                Object.DestroyImmediate(p.gameObject);
+            }
+            LimpiarPeligros();
             return null;
         }
 

@@ -67,17 +67,25 @@ namespace SP.EditorTools
         {
             var (a, c) = JuegoMoba.Equipos(11, 0);
             var sim = new SimMoba(11, a, c, SP.Moba.Dificultad.Normal, SP.Moba.Dificultad.Facil) { GuardarEventos = false };
-            var yo = sim.Heroes[1];
+            var yo = sim.Heroes[0];
             yo.Bot.Activo = false;
-            var ruta = MapaMoba.Ruta(1, yo.Bando);
-            return prueba(ModoMoba.Crear(sim, yo), i =>
+            yo.ElijeSusRangos = true;
+            var ruta = MapaMoba.Ruta(0, yo.Bando);
+            return prueba(SP.Tutorial.Modos.ModoMoba.Crear(sim, () => yo), i =>
             {
-                if (i == 0 && yo.Orden != SP.Moba.Orden.Mover) sim.OrdenMover(yo, ruta[1]);
-                else if (i == 1) sim.OrdenAvanzar(yo, ruta[1]);
-                else if (i >= 2)
+                // El bot no cae: aca se prueban las condiciones de los pasos, no el combate.
+                if (yo.Viva) yo.Vida = yo.VidaMax;
+                switch (i)
                 {
-                    yo.Bot.Activo = true;
-                    if (i == 4 && sim.PuedeComprar(yo)) for (int k = 0; k < DatosMoba.Objetos.Length; k++) if (sim.Comprar(yo, k)) break;
+                    case 0: if (yo.Orden != SP.Moba.Orden.Mover) sim.OrdenMover(yo, ruta[1]); break;
+                    case 1: yo.Mana = yo.ManaMax; sim.Lanzar(yo, 0, yo.Pos + yo.Mira * 4f, sim.MasCercano(yo.Pos, 30f, x => x.Bando != yo.Bando && !x.EsEstructura)); break;
+                    case 2: sim.AdelantarTren(); yo.Pos = MapaMoba.Bases[(int)yo.Bando]; break;   // lejos de la via
+                    case 3: if (sim.ConvoyActivo) yo.Pos = sim.ConvoyPos; break;
+                    case 4: sim.Experiencia(yo, 400); if (SimMoba.PuntosLibres(yo) > 0) sim.SubirRango(yo, sim.RangoSugerido(yo)); break;
+                    case 5:
+                        foreach (var h in sim.Heroes) if (h.Bando == yo.Bando && h != yo && sim.Relevar(yo, h)) { yo = h; break; }
+                        break;
+                    case 6: yo.Bot.Activo = true; break;
                 }
                 sim.Paso(0.05f);
             }, sim);
@@ -98,7 +106,7 @@ namespace SP.EditorTools
                 var yo = d.Vista;
                 var ia = new RtsIA(d, yo, 1);
                 var rival = RtsDirector.Rival(yo);
-                return prueba(ModoRts.Crear(d, c), i =>
+                return prueba(SP.Tutorial.Modos.ModoRts.Crear(d, c), i =>
                 {
                     var obrero = d.Unidades.Find(u => u.Bando == yo && u.Viva && u.Tipo == TipoDeUnidad.Obrero);
                     var soldados = d.Unidades.FindAll(u => u.Bando == yo && u.Viva && u.Tipo != TipoDeUnidad.Obrero);
@@ -150,7 +158,7 @@ namespace SP.EditorTools
             {
                 var yo = CtfVivos(TeamId.Player)[0];
                 OrderService.ManejadoAMano = yo;
-                return prueba(ModoBandera.Crear(d), i =>
+                return prueba(SP.Tutorial.Modos.ModoBandera.Crear(d), i =>
                 {
                     switch (i)
                     {
@@ -203,7 +211,7 @@ namespace SP.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(go); Peligro.Activos.Clear(); }
         }
 
-        const float DtAmb = 1f / 30f;
+        const float TutDtAmb = 1f / 30f;
 
         static void TutUbicar(NivelAmbiente n, Vector3 donde)
         {
@@ -215,7 +223,7 @@ namespace SP.EditorTools
         }
 
         static void TutMando(NivelAmbiente n, Vector2 mover = default, bool disparar = false, bool usar = false) =>
-            n.Paso(new MandoAmbiente { mover = mover, disparar = disparar, usar = usar }, DtAmb);
+            n.Paso(new MandoAmbiente { mover = mover, disparar = disparar, usar = usar }, TutDtAmb);
 
         static void TutUsar(NivelAmbiente n, SP.Ambiente.Interaccion i) { TutUbicar(n, i.Donde); TutMando(n, usar: true); }
 
@@ -232,16 +240,23 @@ namespace SP.EditorTools
             }
         }
 
+        static readonly Vector3 TutSotano = new Vector3(-13f, 0f, 16.5f);   // el primer resguardo marcado
+
         static void TutTemporal(NivelTemporal n, int paso)
         {
             switch (paso)
             {
                 case 0: TutMando(n, new Vector2(0f, 1f)); break;
                 case 1: TutUsar(n, n.Interacciones[0]); break;
-                case 2: TutUbicar(n, new Vector3(4f, 0f, 10f)); TutMando(n); break;   // detras de una tapia (el viento sopla del oeste)
-                case 3: TutUsar(n, n.Interacciones.Take(3).First(x => !x.Hecha)); break;
-                case 4: TutUsar(n, n.Interacciones[3]); break;
-                case 5: TutUbicar(n, new Vector3(0f, 0f, 90f)); TutMando(n); break;   // la pista
+                case 2: TutUbicar(n, TutSotano); TutMando(n); break;
+                case 3:
+                    // Se queda en el resguardo hasta el ojo y ahi camina.
+                    if (n.Huracan.Fase == FaseDelHuracan.Ojo) TutMando(n, new Vector2(0f, -1f));   // sale por el lado abierto
+                    else { TutUbicar(n, TutSotano); TutMando(n); }
+                    break;
+                case 4: TutUsar(n, n.Interacciones.Take(3).First(x => !x.Hecha)); break;
+                case 5: TutUsar(n, n.Interacciones[3]); break;
+                case 6: TutUbicar(n, new Vector3(0f, 0f, 90f)); TutMando(n); break;   // la pista
             }
         }
 
@@ -254,7 +269,7 @@ namespace SP.EditorTools
             {
                 BestiarioEnOlas.Activo = false;
                 var p = PantallaDeBestiario.Abrir(lienzo.transform, null, null);
-                return prueba(ModoBestiario.Crear(p, null), i =>
+                return prueba(SP.Tutorial.Modos.ModoBestiario.Crear(p, null), i =>
                 {
                     if (i == 0) p.ElegirFamilia(2);
                     else if (i == 1) p.Mostrar(CatalogoDeEnemigos.Todos[p.Familia * 8 + 3]);
@@ -273,7 +288,7 @@ namespace SP.EditorTools
                 BestiarioEnOlas.Activo = true;
                 a.Automatico = true;
                 GuardadoDeModos.GuardarPaso("bestiario", 3);
-                var t = ModoBestiario.Crear(null, a);
+                var t = SP.Tutorial.Modos.ModoBestiario.Crear(null, a);
                 if (t.Indice != 3) return "no retoma en la arena";
                 return TutCompletar(t, i =>
                 {
@@ -286,6 +301,26 @@ namespace SP.EditorTools
             finally { BestiarioEnOlas.Activo = activo; }
         });
 
+        static string TutPoligono(Func<PrimerosPasos, Action<int>, ArenaDeOlas, string> prueba) => ConArena(MenuDeOlas.Arenas[0], a =>
+        {
+            var antes = BestiarioPoligono.Ficha;
+            try
+            {
+                BestiarioPoligono.Ficha = CatalogoDeEnemigos.Todos[0];
+                a.Automatico = true;
+                var yo = a.Supervivientes[0];
+                return prueba(SP.Tutorial.Modos.ModoPoligono.Crear(a), i =>
+                {
+                    // Primero se ve vivo (la condicion lo mira entre paso y paso) y en la vuelta siguiente cae.
+                    bool estaba = a.Especiales.Exists(e => e is InfectadoDeBestiario && e.Salud.IsAlive);
+                    a.Paso(0.05f);
+                    if (i == 1) yo.Teletransportar(yo.transform.position + Vector3.forward * 0.4f);
+                    if (i >= 2 && estaba) foreach (var e in a.Especiales) if (e is InfectadoDeBestiario && e.Salud.IsAlive) { e.Salud.TakeDamage(999999, -1); break; }
+                }, a);
+            }
+            finally { BestiarioPoligono.Ficha = antes; }
+        });
+
         // Recorre todos los modos: "usar" recibe el tutorial y su bot.
         static List<string> TutTodos(Func<PrimerosPasos, Action<int>, string> usar)
         {
@@ -294,12 +329,13 @@ namespace SP.EditorTools
             Sumar(TutMoba((t, bot, _) => usar(t, bot)));
             Sumar(TutRts((t, bot, _) => usar(t, bot)));
             Sumar(TutBandera((t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionMoto>(ModoMoto.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionLancha>(ModoLancha.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionArtillero>(ModoArtillero.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutAmbiente<NivelVias>(ModoVias.Crear, TutVias, (t, bot, _) => usar(t, bot)));
-            Sumar(TutAmbiente<NivelTemporal>(ModoTemporal.Crear, TutTemporal, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionMoto>(SP.Tutorial.Modos.ModoMoto.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionLancha>(SP.Tutorial.Modos.ModoLancha.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionArtillero>(SP.Tutorial.Modos.ModoArtillero.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutAmbiente<NivelVias>(SP.Tutorial.Modos.ModoVias.Crear, TutVias, (t, bot, _) => usar(t, bot)));
+            Sumar(TutAmbiente<NivelTemporal>(SP.Tutorial.Modos.ModoTemporal.Crear, TutTemporal, (t, bot, _) => usar(t, bot)));
             Sumar(TutBestiario((t, bot, _) => usar(t, bot)));
+            Sumar(TutPoligono((t, bot, _) => usar(t, bot)));
             return f;
         }
 
@@ -323,7 +359,7 @@ namespace SP.EditorTools
         {
             var f = TutTodos((t, bot) =>
             {
-                if (t.Id != "bestiario") return TutCompletar(t, bot, t.Id == "moba" ? 60000 : 20000);
+                if (t.Id != "bestiario") return TutCompletar(t, bot, t.Id == "moba" ? 60000 : 30000);
                 // La pantalla solo cubre los tres primeros pasos; el resto ocurre en la arena (abajo).
                 for (int n = 0; n < 100 && t.Indice < 3; n++) { if (!t.Revisar()) bot(t.Indice); }
                 return t.Indice == 3 ? null : "bestiario: la pantalla queda en el paso " + (t.Indice + 1);

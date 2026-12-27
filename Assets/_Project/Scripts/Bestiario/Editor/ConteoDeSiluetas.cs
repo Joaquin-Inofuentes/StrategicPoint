@@ -5,7 +5,8 @@ using UnityEngine;
 namespace SP.EditorTools
 {
     // D4 (PLAN §5.2): mascara de frente y de perfil de cada tipo, 64x64 sobre una ventana fija de 4x4 m (metros reales, sacada de las
-    // mallas). Dos tipos se confunden si las DOS vistas se superponen mas de 0,80 (interseccion sobre union) y la altura difiere menos de 1,3x.
+    // mallas). Lectura estricta: dos tipos se confunden si CUALQUIERA de las dos vistas se superpone mas de 0,80 (interseccion sobre union) y la
+    // altura difiere menos de 1,3x.
     public static class SiluetasEnMascara
     {
         public const int Lado = 64;
@@ -67,7 +68,7 @@ namespace SP.EditorTools
 
         public static bool SeConfunden(Mascara a, Mascara b) =>
             Mathf.Max(a.Alto, b.Alto) / Mathf.Max(0.01f, Mathf.Min(a.Alto, b.Alto)) < Tamano
-            && Comun(a.Frente, b.Frente) > Superposicion && Comun(a.Perfil, b.Perfil) > Superposicion;
+            && (Comun(a.Frente, b.Frente) > Superposicion || Comun(a.Perfil, b.Perfil) > Superposicion);
 
         public static List<Mascara> Todas()
         {

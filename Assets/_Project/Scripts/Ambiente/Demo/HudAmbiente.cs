@@ -73,6 +73,8 @@ namespace SP.Ambiente
             return t;
         }
 
+        static string Mayus(string s) => s.ToUpperInvariant().Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U');
+
         public void Golpe(float f) => golpe = Mathf.Min(0.5f, golpe + f);
 
         public void Refrescar(NivelAmbiente n, float dt)
@@ -85,16 +87,16 @@ namespace SP.Ambiente
             dano.color = new Color(0.7f, 0f, 0f, golpe * 0.6f + (f < 0.3f ? 0.12f : 0f));
             estado.text = j.Recargando > 0f ? "RECARGANDO..." : j.Balas + " / " + JugadorAmbiente.Cargador;
             bool jugando = n.Estado == EstadoAmbiente.Jugando;
-            objetivo.text = jugando ? n.TextoDelObjetivo() : "";
+            objetivo.text = jugando ? Mayus(n.TextoDelObjetivo()) : "";
             fondoObjetivo.enabled = jugando;
-            aviso.text = jugando ? n.AvisoActual() : "";
+            aviso.text = jugando ? Mayus(n.AvisoActual()) : "";
             aviso.color = Mathf.Repeat(Time.unscaledTime * 3f, 1f) < 0.5f ? new Color(1f, 0.75f, 0.15f) : new Color(1f, 0.35f, 0.15f);
             var w = Viento.En(j.transform.position);
             if (w.magnitude > 1f)
             {
                 float ang = Vector3.SignedAngle(Quaternion.Euler(0f, j.Rumbo, 0f) * Vector3.forward, w, Vector3.up);
                 string hacia = Mathf.Abs(ang) < 45f ? "de espalda" : Mathf.Abs(ang) > 135f ? "de frente" : ang > 0f ? "hacia la derecha >>>" : "<<< hacia la izquierda";
-                viento.text = "VIENTO " + Mathf.RoundToInt(w.magnitude * 3.6f) + " km/h " + hacia;
+                viento.text = Mayus("VIENTO " + Mathf.RoundToInt(w.magnitude * 3.6f) + " km/h " + hacia);
             }
             else viento.text = "";
             if (!jugando) viento.text = "";
@@ -107,6 +109,7 @@ namespace SP.Ambiente
             grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? "MISION CUMPLIDA" : "CAISTE";
             sub.text = !jugando ? (n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
                 : u != null ? "Mantener E: " + u.Texto : "";
+            sub.text = Mayus(sub.text);
         }
     }
 }

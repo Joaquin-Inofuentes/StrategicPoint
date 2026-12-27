@@ -275,7 +275,15 @@ namespace SP.Ai
             // cuerpo (BoxCollider centrado) el agent tiene que saber que su
             // "suelo" queda por debajo del transform.
             var col = GetComponent<Collider>();
-            if (col != null) agent.baseOffset = Mathf.Max(0f, transform.position.y - col.bounds.min.y);
+            if (col != null) agent.baseOffset = AlturaDelPivote(transform, col);
+        }
+
+        // Distancia del pivote a la base del collider. Para la caja se calcula desde el transform: col.bounds lo actualiza la fisica recien en
+        // su proximo paso, y justo despues de un teletransporte daba la altura del piso anterior (A01: aliados con el agent 7 a 14 m abajo).
+        public static float AlturaDelPivote(Transform t, Collider col)
+        {
+            float abajo = col is BoxCollider b ? t.TransformPoint(b.center - Vector3.up * (b.size.y * 0.5f)).y : col.bounds.min.y;
+            return Mathf.Max(0f, t.position.y - abajo);
         }
 
         bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
@@ -784,10 +792,11 @@ namespace SP.Ai
         }
 
         public bool Anulado;
+        public bool CuerpoDeGoap;   // Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
-            if (IsPossessedByPlayer || self == null || Anulado) return;   // Anulado: lo maneja otro componente (el perro enemigo)
+            if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;
             if (!self.gameObject.activeInHierarchy) return;

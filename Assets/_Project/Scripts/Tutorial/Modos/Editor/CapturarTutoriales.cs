@@ -60,19 +60,22 @@ namespace SP.EditorTools
             foreach (var id in GuardadoDeModos.Ids) vistos[id] = GuardadoDeModos.Visto(id);
             GuardadoDeModos.Reactivar();
 
-            // SC_Moba y Amb_* no estan generadas en el repositorio: se arman en una escena vacia igual que sus builders.
-            yield return Modo(null, "01_moba", ArmarMoba, 1f, () => UnityObject.FindAnyObjectByType<SP.Moba.JuegoMoba>().Empezar(11), 3f);
+            yield return Modo("SC_Moba", "01_moba", () => UnityObject.FindAnyObjectByType<SP.Moba.JuegoMoba>().Empezar(11), 3f);
             yield return Modo("SC_RTS", "02_rts", null, 3f);
             yield return Modo(SP.Estandarte.AjustesDeBandera.EscenaDeRio, "03_bandera", null, 6f);
             foreach (var par in new[] { ("Secuencia_Moto", "04_moto"), ("Secuencia_Lancha", "05_lancha"), ("Secuencia_Artillero", "06_artillero") })
                 yield return Modo(par.Item1, par.Item2, () => UnityObject.FindAnyObjectByType<SP.Secuencias.Secuencia>().TerminarCinematica(), 5f);
-            yield return Modo(null, "07_vias", () => Vacia<SP.Ambiente.NivelVias>("Amb_Vias"), 1f, null, 4f);
-            yield return Modo(null, "08_temporal", () => Vacia<SP.Ambiente.NivelTemporal>("Amb_Temporal"), 1f, null, 4f);
+            yield return Modo("Amb_Vias", "07_vias", null, 4f);
+            yield return Modo("Amb_Temporal", "08_temporal", null, 4f);
             yield return Modo("SC_MainMenu", "09_bestiario", () =>
             {
-                var lienzo = UnityObject.FindAnyObjectByType<Canvas>().rootCanvas;
+                var lienzo = UnityObject.FindAnyObjectByType<SP.Presentation.MainMenuController>().GetComponentInParent<Canvas>().rootCanvas;
                 SP.Bestiario.PantallaDeBestiario.Abrir(lienzo.transform, null, null);
             }, 2f);
+
+            SP.Bestiario.BestiarioPoligono.Ficha = SP.Bestiario.CatalogoDeEnemigos.Todos[0];
+            yield return Modo(SP.Zombis.Olas.MenuDeOlas.Escena(SP.Zombis.Olas.MenuDeOlas.Arenas[0]), "10_poligono", null, 6f);
+            SP.Bestiario.BestiarioPoligono.Ficha = null;
 
             foreach (var kv in vistos) if (kv.Value) GuardadoDeModos.Marcar(kv.Key);
             Debug.Log("[TutCaptura] fin, faltas " + faltas);
@@ -80,45 +83,11 @@ namespace SP.EditorTools
             EditorApplication.Exit(faltas == 0 ? 0 : 1);
         }
 
-        static void Vacia<T>(string nombre) where T : Component
+        static IEnumerator Modo(string escena, string nombre, Action preparar, float segundos)
         {
-            Nueva(nombre);
-            new GameObject("Nivel").AddComponent<T>();
-        }
-
-        static void Nueva(string nombre)
-        {
-            var vieja = SceneManager.GetActiveScene();
-            var escena = SceneManager.CreateScene(nombre);
-            SceneManager.SetActiveScene(escena);
-            SceneManager.UnloadSceneAsync(vieja);
-        }
-
-        static void ArmarMoba()
-        {
-            Nueva("SC_Moba");
-            RenderSettings.skybox = null;
-            RenderSettings.fog = false;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.52f, 0.55f, 0.64f);
-            var sol = new GameObject("Sol").AddComponent<Light>();
-            sol.type = LightType.Directional; sol.intensity = 1.25f; sol.color = new Color(1f, 0.95f, 0.85f); sol.shadows = LightShadows.Soft;
-            sol.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
-            var go = new GameObject("Camara") { tag = "MainCamera" };
-            var camara = go.AddComponent<Camera>();
-            camara.fieldOfView = 40f; camara.nearClipPlane = 0.5f; camara.farClipPlane = 400f;
-            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = new Color(0.04f, 0.06f, 0.07f);
-            go.AddComponent<AudioListener>();
-            new GameObject("JuegoMoba").AddComponent<SP.Moba.JuegoMoba>().Camara = camara;
-        }
-
-        static IEnumerator Modo(string escena, string nombre, Action preparar, float segundos) => Modo(escena, nombre, null, 0.2f, preparar, segundos);
-
-        static IEnumerator Modo(string escena, string nombre, Action armar, float espera, Action preparar, float segundos)
-        {
-            if (escena != null) SceneManager.LoadScene(escena); else armar();
+            SceneManager.LoadScene(escena);
             yield return null; yield return null; yield return null;
-            yield return espera;
+            yield return 0.2f;
             try { preparar?.Invoke(); }
             catch (Exception e) { Debug.LogError("[TutCaptura] " + nombre + ": " + e); faltas++; }
             yield return segundos;

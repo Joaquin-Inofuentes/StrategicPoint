@@ -102,6 +102,7 @@ namespace SP.Rts
             Boton(pausa, "REINICIAR", new Vector2(0f, -30f), () => Recargar(RtsDirector.Escena));
             Boton(pausa, "MENU PRINCIPAL", new Vector2(0f, -100f), () => Recargar("SC_MainMenu"));
             panelPausa = pausa.gameObject;
+            SP.UI.Modos.EstiloDeModo.Vestir(panelFinal, false); SP.UI.Modos.EstiloDeModo.Vestir(panelPausa, true);
 
             CrearNiebla();
             Refrescar();
@@ -216,6 +217,7 @@ namespace SP.Rts
             panelPausa.SetActive(c.Pausado);
             panelFinal.SetActive(d.Terminada);
             if (d.Terminada) textoFinal.text = TextoFinal();
+            if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
 
         void Ficha()

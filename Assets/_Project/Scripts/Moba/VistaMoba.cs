@@ -19,6 +19,10 @@ namespace SP.Moba
         public Texture2D Plano;      // el mapa visto de arriba (tambien fondo del minimapa)
 
         SimMoba sim;
+        // Cuerpo propio para un tipo de neutral: recibe el nodo del modelo y devuelve true si lo armo.
+        public static System.Func<Transform, NeutralMoba, bool> CuerpoDeNeutral;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => CuerpoDeNeutral = null;
         public Bando? Observador;    // con valor, lo que ese bando no ve no se dibuja
         sealed class Fx { public Transform T; public LineRenderer L; public float Queda, Dura, Radio; public Vector3 Vel; public bool Chispa; }
         readonly List<Fx> efectos = new List<Fx>();
@@ -39,6 +43,7 @@ namespace SP.Moba
             sim = s;
             Terreno();
             Muros();
+            Via();
         }
 
         // ------------------------------------------------------------ escenario
@@ -46,18 +51,18 @@ namespace SP.Moba
         {
             const int n = 600;
             Plano = new Texture2D(n, n, TextureFormat.RGB24, true) { wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
-            var rutas = new Vector2[3][];
-            for (int c = 0; c < 3; c++) rutas[c] = MapaMoba.Ruta(c, Bando.Aurora);
+            var rutas = new Vector2[MapaMoba.Carriles][];
+            for (int c = 0; c < MapaMoba.Carriles; c++) rutas[c] = MapaMoba.Ruta(c, Bando.Aurora);
             var pix = new Color[n * n];
-            var pasto = new Color(0.20f, 0.33f, 0.17f); var selva = new Color(0.11f, 0.22f, 0.13f); var tierra = new Color(0.50f, 0.40f, 0.27f);
-            var agua = new Color(0.13f, 0.34f, 0.45f); var piedra = new Color(0.40f, 0.41f, 0.45f);
+            var pasto = new Color(0.30f, 0.30f, 0.20f); var selva = new Color(0.20f, 0.19f, 0.16f); var tierra = new Color(0.50f, 0.40f, 0.27f);
+            var balasto = new Color(0.27f, 0.25f, 0.23f); var piedra = new Color(0.40f, 0.41f, 0.45f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
                     var p = new Vector2((x + 0.5f) * MapaMoba.Lado / n, (y + 0.5f) * MapaMoba.Lado / n);
                     float ruido = Mathf.PerlinNoise(p.x * 0.17f, p.y * 0.17f), grano = Mathf.PerlinNoise(p.x * 1.3f + 9f, p.y * 1.3f);
                     float carril = float.MaxValue;
-                    for (int c = 0; c < 3; c++)
+                    for (int c = 0; c < MapaMoba.Carriles; c++)
                         for (int i = 1; i < rutas[c].Length; i++)
                         {
                             Vector2 a = rutas[c][i - 1], ab = rutas[c][i] - a;
@@ -65,10 +70,11 @@ namespace SP.Moba
                             carril = Mathf.Min(carril, (a + ab * t - p).magnitude);
                         }
                     Color col = Color.Lerp(selva, pasto, Mathf.Clamp01((14f - carril) / 7f + (ruido - 0.5f)));
-                    float rio = Mathf.Abs(p.x + p.y - MapaMoba.Lado) * 0.7071f + (ruido - 0.5f) * 4f;
-                    if (rio < 6f) col = Color.Lerp(agua, col, Mathf.Clamp01(rio - 5f));
                     float borde = carril + (ruido - 0.5f) * 3f;
                     if (borde < 5.5f) col = Color.Lerp(tierra, col, Mathf.Clamp01((borde - 4f) / 1.5f));
+                    // Balasto de la via: parte el mapa y cruza los dos carriles.
+                    float riel = MapaMoba.DistanciaAVia(p) + (grano - 0.5f) * 1.2f;
+                    if (riel < 4.4f) col = Color.Lerp(balasto, col, Mathf.Clamp01((riel - 3.4f)));
                     for (int b = 0; b < 2; b++)
                     {
                         float d = (p - MapaMoba.Bases[b]).magnitude;
@@ -110,15 +116,24 @@ namespace SP.Moba
                 Poner(tronco, madera, p + Vector3.up * 0.6f * k, Vector3.one * k, 0f);
                 Poner(copa, hojas[azar.Next(3)], p + Vector3.up * k, Vector3.one * (k * R(0.9f, 1.3f)), R(0f, 360f));
             }
+            // Patio de cargas: contenedores apilados y cajones donde no se puede pasar.
+            var bloque = MallaProcedural.Caja(Vector3.one, 0.04f);
+            Material[] chapas = { Mat(new Color(0.42f, 0.2f, 0.14f)), Mat(new Color(0.16f, 0.3f, 0.34f)), Mat(new Color(0.44f, 0.34f, 0.12f)) };
             foreach (var muro in MapaMoba.Muros)
             {
-                int n = Mathf.RoundToInt(muro.Radio * muro.Radio * 0.55f) + 3;
-                for (int i = 0; i < n; i++)
+                float giro = azar.Next(4) * 45f;
+                var centro = V(muro.Centro);
+                float largo = muro.Radio * 1.5f, ancho = muro.Radio * 0.62f;
+                for (int lado = -1; lado <= 1; lado += 2)
                 {
-                    float a = i * 2.39996f, d = muro.Radio * 0.82f * Mathf.Sqrt((i + 0.5f) / n);
-                    var p = V(muro.Centro + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d);
-                    if (i % 3 == 0) Arbol(p, R(0.8f, 1.15f));
-                    else Poner(roca, piedra, p, new Vector3(R(0.8f, 1.5f), R(0.6f, 1.6f), R(0.8f, 1.5f)), R(0f, 360f));
+                    var p = centro + Quaternion.Euler(0f, giro, 0f) * new Vector3(0f, 0f, lado * muro.Radio * 0.38f);
+                    Poner(bloque, chapas[azar.Next(3)], p + Vector3.up * 0.9f, new Vector3(largo, 1.8f, ancho), giro);
+                    if (azar.Next(2) == 0) Poner(bloque, chapas[azar.Next(3)], p + Vector3.up * 2.5f, new Vector3(largo * 0.7f, 1.3f, ancho), giro);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = R(0f, 6.28f);
+                    Poner(bloque, madera, centro + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * muro.Radio * 0.8f + Vector3.up * 0.4f, Vector3.one * R(0.6f, 1f), R(0f, 90f));
                 }
             }
             // Bosque fuera del mapa jugable.
@@ -126,6 +141,7 @@ namespace SP.Moba
             {
                 var p = new Vector2(R(-30f, 180f), R(-30f, 180f));
                 if (p.x > 0.5f && p.x < 149.5f && p.y > 0.5f && p.y < 149.5f) continue;
+                if (MapaMoba.DistanciaAVia(p) < 7f) continue;
                 Arbol(V(p), R(1.1f, 2f));
             }
             foreach (var par in lotes)
@@ -133,6 +149,90 @@ namespace SP.Moba
                 var malla = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 malla.CombineMeshes(par.Value.ToArray(), true, true);
                 KitDeEnemigo.Pieza(transform, "Vegetacion", malla, par.Key, Vector3.zero);
+            }
+        }
+
+        // ------------------------------------------------------------ via, tren, senales y convoy
+        Transform tren, convoy;
+        readonly List<Renderer> faroles = new List<Renderer>();
+        readonly List<GameObject> bultos = new List<GameObject>();
+        Material farolApagado, farolPrendido;
+
+        void Via()
+        {
+            var acero = Mat(new Color(0.55f, 0.57f, 0.6f)); var durmiente = Mat(new Color(0.18f, 0.12f, 0.08f));
+            var via = new GameObject("Via").transform;
+            via.SetParent(transform, false);
+            via.SetPositionAndRotation(V(MapaMoba.PuntoDeVia(MapaMoba.LargoDeVia * 0.5f)), Quaternion.Euler(0f, 135f, 0f));
+            float largo = MapaMoba.LargoDeVia + 30f;
+            for (int lado = -1; lado <= 1; lado += 2) KitDeEnemigo.Pieza(via, "Riel", MallaProcedural.Caja(new Vector3(0.22f, 0.14f, largo)), acero, new Vector3(lado * 1.1f, 0.14f, 0f));
+            var tabla = MallaProcedural.Caja(new Vector3(3.2f, 0.1f, 0.45f));
+            var durmientes = new List<CombineInstance>();
+            for (float z = -largo * 0.5f; z < largo * 0.5f; z += 1.4f) durmientes.Add(new CombineInstance { mesh = tabla, transform = Matrix4x4.Translate(new Vector3(0f, 0.05f, z)) });
+            var malla = new Mesh();
+            malla.CombineMeshes(durmientes.ToArray(), true, true);
+            KitDeEnemigo.Pieza(via, "Durmientes", malla, durmiente, Vector3.zero);
+
+            farolApagado = Mat(new Color(0.3f, 0.05f, 0.04f)); farolPrendido = Mat(new Color(1f, 0.15f, 0.08f), 3f);
+            var poste = Mat(new Color(0.8f, 0.78f, 0.7f));
+            for (int c = 0; c < MapaMoba.Carriles; c++)
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 cruce = MapaMoba.Cruce(c), aLoLargo = new Vector2(0.7071f, -0.7071f);
+                    var p = cruce + aLoLargo * (i % 2 == 0 ? -6.5f : 6.5f) + new Vector2(0.7071f, 0.7071f) * (i < 2 ? -4f : 4f);
+                    var senal = KitDeEnemigo.Nodo(transform, "Senal", V(p));
+                    KitDeEnemigo.Pieza(senal, "Poste", MallaProcedural.Cilindro(0.14f, 2.6f, 7), poste, new Vector3(0f, 1.3f, 0f));
+                    faroles.Add(KitDeEnemigo.Pieza(senal, "Farol", Bola(0.42f), farolApagado, new Vector3(0f, 2.8f, 0f)));
+                }
+
+            tren = new GameObject("Tren").transform;
+            tren.SetParent(transform, false);
+            var casco = Mat(new Color(0.13f, 0.14f, 0.17f)); var franja = Mat(new Color(0.85f, 0.62f, 0.1f)); var luz = Mat(new Color(1f, 0.9f, 0.6f), 3f);
+            const int vagones = 4;
+            float paso = SimMoba.LargoDeTren / vagones;
+            for (int i = 0; i < vagones; i++)
+            {
+                float z = -paso * (i + 0.5f);
+                P(tren, Caja(3.4f, 2.4f, paso - 0.8f), i == 0 ? casco : Mat(new Color(0.36f, 0.18f, 0.13f)), 0f, 1.9f, z);
+                P(tren, Caja(3.5f, 0.3f, paso - 0.8f), franja, 0f, 1.4f, z);
+                for (int j = -1; j <= 1; j += 2) for (int k = -1; k <= 1; k += 2) P(tren, Palo(0.55f, 0.3f), casco, j * 1.2f, 0.55f, z + k * paso * 0.32f, 0f, 0f, 90f);
+            }
+            P(tren, Bola(0.3f), luz, -1f, 2.2f, -0.35f); P(tren, Bola(0.3f), luz, 1f, 2.2f, -0.35f);
+            tren.gameObject.SetActive(false);
+
+            convoy = new GameObject("Convoy").transform;
+            convoy.SetParent(transform, false);
+            var madera = Mat(new Color(0.45f, 0.3f, 0.14f));
+            P(convoy, Caja(2.6f, 0.4f, 3.4f), casco, 0f, 0.7f, 0f);
+            P(convoy, Caja(1.9f, 1.3f, 1.2f), madera, 0f, 1.55f, -0.8f); P(convoy, Caja(1.5f, 1f, 1.1f), madera, 0.2f, 1.4f, 0.7f);
+            P(convoy, MallaProcedural.Anillo(SimMoba.RadioDeEscolta, 0.12f, 48), franja, 0f, 0.15f, 0f);
+            for (int j = -1; j <= 1; j += 2) for (int k = -1; k <= 1; k += 2) P(convoy, Palo(0.45f, 0.3f), casco, j * 1.35f, 0.45f, k * 1.2f, 0f, 0f, 90f);
+            convoy.gameObject.SetActive(false);
+        }
+
+        void Escenario()
+        {
+            bool prendido = sim.TrenCerca && Mathf.Repeat(sim.Tiempo, 0.5f) < 0.3f;
+            foreach (var f in faroles) f.sharedMaterial = prendido ? farolPrendido : farolApagado;
+            bool pasa = sim.Tren == FaseDeTren.Paso;
+            tren.gameObject.SetActive(pasa);
+            if (pasa)
+            {
+                float m = sim.TrenSentido > 0 ? sim.TrenCabeza : MapaMoba.LargoDeVia - sim.TrenCabeza;
+                tren.SetPositionAndRotation(V(MapaMoba.PuntoDeVia(m)), Quaternion.Euler(0f, sim.TrenSentido > 0 ? 135f : -45f, 0f));
+            }
+            convoy.gameObject.SetActive(sim.ConvoyActivo);
+            if (sim.ConvoyActivo) convoy.SetPositionAndRotation(V(sim.ConvoyPos), Quaternion.Euler(0f, 45f, 0f));
+            while (bultos.Count < sim.Obstaculos.Count)
+            {
+                var g = KitDeEnemigo.Pieza(transform, "Bulto", MallaProcedural.Caja(new Vector3(1.4f, 1.3f, 1.4f), 0.1f), Mat(new Color(0.5f, 0.36f, 0.16f)), Vector3.zero).gameObject;
+                bultos.Add(g);
+            }
+            for (int i = 0; i < bultos.Count; i++)
+            {
+                bool si = i < sim.Obstaculos.Count && (!Observador.HasValue || sim.Visible(sim.Obstaculos[i].Pos, Observador.Value));
+                bultos[i].SetActive(si);
+                if (si) { var o = sim.Obstaculos[i]; bultos[i].transform.position = V(o.Pos, 0.65f); bultos[i].transform.localScale = Vector3.one * Mathf.Clamp(o.Radio, 0.8f, 1.4f); }
             }
         }
 
@@ -168,22 +268,24 @@ namespace SP.Moba
                     P(t, Cono(0.11f, 0.34f), c, -0.17f, 2.08f, 0f, 0f, 0f, 14f); P(t, Cono(0.11f, 0.34f), c, 0.17f, 2.08f, 0f, 0f, 0f, -14f);
                     P(t, Caja(0.7f, 1f, 0.08f), cuero, 0f, 0.95f, -0.32f, 14f);
                     P(t, Caja(0.06f, 0.1f, 0.95f), luz, -0.45f, 0.85f, 0.5f, 10f); P(t, Caja(0.06f, 0.1f, 0.95f), luz, 0.45f, 0.85f, 0.5f, 10f); break;
-                case 3: // Vigia: capucha y ballesta larga
+                case 3: // Vigia: capucha, lanzabengalas y reflector a la espalda
                     P(t, Cono(0.36f, 0.6f), c, 0f, 2.05f, -0.08f, -20f);
-                    P(t, Caja(0.12f, 0.14f, 1.5f), cuero, 0.3f, 1.15f, 0.55f); P(t, Caja(1.1f, 0.08f, 0.12f), hierro, 0.3f, 1.18f, 1.15f);
-                    P(t, Bola(0.09f), luz, 0.3f, 1.18f, 1.34f); P(t, Palo(0.16f, 0.7f), cuero, -0.25f, 1.35f, -0.35f, 0f, 0f, 30f); break;
+                    P(t, Palo(0.14f, 0.7f), hierro, 0.55f, 1.1f, 0.45f, 90f); P(t, Bola(0.13f), luz, 0.55f, 1.1f, 0.85f);
+                    P(t, Palo(0.05f, 1.1f), hierro, -0.3f, 1.9f, -0.35f); P(t, Palo(0.34f, 0.3f), cuero, -0.3f, 2.5f, -0.3f, 75f); P(t, Bola(0.2f), luz, -0.3f, 2.52f, -0.12f); break;
                 case 4: // Savia: hojas y baston con brote
                     for (int i = 0; i < 5; i++) { float a = i * 1.2566f; P(t, Bola(0.19f), c, Mathf.Cos(a) * 0.27f, 1.98f, Mathf.Sin(a) * 0.27f); }
                     P(t, MallaProcedural.TroncoDeCono(0.55f, 0.32f, 0.7f, 9), c, 0f, 0.55f, 0f);
                     P(t, Palo(0.06f, 2.1f), cuero, 0.62f, 1.1f, 0.1f); P(t, Bola(0.24f), luz, 0.62f, 2.25f, 0.1f); break;
-                case 5: // Trueno: aros flotantes y antenas
-                    P(t, MallaProcedural.Anillo(0.75f, 0.07f, 16), luz, 0f, 1.25f, 0f, 12f);
-                    P(t, MallaProcedural.Anillo(0.45f, 0.05f, 14), luz, 0f, 2.15f, 0f, -10f);
-                    P(t, Cono(0.14f, 0.55f), hierro, -0.5f, 1.72f, 0f, 0f, 0f, 30f); P(t, Cono(0.14f, 0.55f), hierro, 0.5f, 1.72f, 0f, 0f, 0f, -30f); break;
-                case 6: // Ancla: ancla a la espalda y cadena
-                    P(t, Palo(0.11f, 1.8f), hierro, 0f, 1.45f, -0.45f); P(t, Caja(1.1f, 0.16f, 0.16f), hierro, 0f, 2.05f, -0.45f);
-                    P(t, MallaProcedural.Anillo(0.2f, 0.06f, 10), hierro, 0f, 2.55f, -0.45f, 90f);
-                    P(t, Caja(0.75f, 0.18f, 0.18f), luz, -0.25f, 0.65f, -0.45f, 0f, 0f, -35f); P(t, Caja(0.75f, 0.18f, 0.18f), luz, 0.25f, 0.65f, -0.45f, 0f, 0f, 35f); break;
+                case 5: // Aguja: gorra, chaleco, banderin y farol de senales
+                    P(t, Palo(0.34f, 0.22f), cuero, 0f, 2.03f, 0f); P(t, Caja(0.4f, 0.06f, 0.26f), cuero, 0f, 1.95f, 0.3f);
+                    P(t, Caja(ancho + 0.04f, 0.12f, 0.5f), luz, 0f, 1.28f, 0f); P(t, Caja(ancho + 0.04f, 0.12f, 0.5f), luz, 0f, 0.95f, 0f);
+                    P(t, Palo(0.05f, 1.7f), cuero, -0.64f, 1.35f, 0.1f); P(t, Caja(0.06f, 0.45f, 0.7f), c, -0.64f, 2f, 0.45f);
+                    P(t, Caja(0.3f, 0.42f, 0.3f), hierro, 0.66f, 0.82f, 0.2f); P(t, Bola(0.17f), luz, 0.66f, 0.84f, 0.2f); break;
+                case 6: // Lastre: casco, arnes y un cajon a la espalda
+                    P(t, Bola(0.3f), c, 0f, 1.93f, 0f); P(t, Palo(0.34f, 0.06f), c, 0f, 1.9f, 0f);
+                    P(t, Caja(0.95f, 0.95f, 0.7f), cuero, 0f, 1.45f, -0.62f); P(t, Caja(1f, 0.1f, 0.74f), luz, 0f, 1.45f, -0.62f);
+                    P(t, Caja(0.14f, 0.85f, 0.5f), hierro, -0.28f, 1.15f, 0.02f); P(t, Caja(0.14f, 0.85f, 0.5f), hierro, 0.28f, 1.15f, 0.02f);
+                    P(t, Caja(0.3f, 0.3f, 0.3f), hierro, -0.62f, 0.8f, 0.15f); P(t, Caja(0.3f, 0.3f, 0.3f), hierro, 0.62f, 0.8f, 0.15f); break;
                 default: // Fragua: mochila, antiparras y maza
                     P(t, Caja(0.7f, 0.7f, 0.4f), hierro, 0f, 1.25f, -0.42f); P(t, Palo(0.09f, 0.6f), cuero, -0.22f, 1.85f, -0.45f); P(t, Bola(0.11f), luz, -0.22f, 2.2f, -0.45f);
                     P(t, Caja(0.44f, 0.1f, 0.12f), luz, 0f, 1.82f, 0.24f);
@@ -232,20 +334,23 @@ namespace SP.Moba
                     break;
                 case TipoDeUnidad.Monstruo:
                 {
-                    var lomo = u.Clase == 1 ? Mat(new Color(0.42f, 0.2f, 0.55f)) : Mat(new Color(0.45f, 0.38f, 0.22f));
+                    if (CuerpoDeNeutral != null && CuerpoDeNeutral(t, u.Neutral)) break;
+                    // Chatarrero: encorvado, con la carretilla de chapas que se le saca al vencerlo.
+                    var trapo = Mat(new Color(0.45f, 0.38f, 0.22f)); var chapa = Mat(new Color(0.55f, 0.45f, 0.3f));
                     var ojos = Mat(new Color(1f, 0.75f, 0.1f), 2.5f);
-                    P(t, Bola(1f), lomo, 0f, 1f, -0.2f); P(t, Bola(0.62f), lomo, 0f, 1.35f, 0.75f);
-                    P(t, Bola(0.11f), ojos, -0.24f, 1.5f, 1.3f); P(t, Bola(0.11f), ojos, 0.24f, 1.5f, 1.3f);
-                    for (int i = 0; i < 4; i++)
-                    {   // patas con pie, para que no parezcan ruedas
-                        float px = i % 2 == 0 ? -0.75f : 0.75f, pz = i < 2 ? 0.45f : -0.75f;
-                        P(t, Caja(0.34f, 0.9f, 0.34f), lomo, px, 0.5f, pz); P(t, Caja(0.5f, 0.2f, 0.7f), oscuro, px, 0.1f, pz + 0.15f);
-                    }
-                    for (int i = 0; i < 4; i++) P(t, Cono(0.2f, 0.75f), piedra, 0f, 2f - i * 0.08f, 0.35f - i * 0.4f, -15f);
-                    if (u.Clase == 1) { P(t, Cono(0.22f, 1.3f), ojos, -0.55f, 2f, 0.8f, 20f, 0f, 35f); P(t, Cono(0.22f, 1.3f), ojos, 0.55f, 2f, 0.8f, 20f, 0f, -35f); t.localScale = Vector3.one * 1.9f; }
+                    P(t, Caja(0.9f, 1f, 0.6f), trapo, 0f, 1.05f, 0f, 18f); P(t, Bola(0.3f), oscuro, 0f, 1.75f, 0.2f);
+                    P(t, Caja(0.34f, 0.08f, 0.06f), ojos, 0f, 1.78f, 0.48f);
+                    P(t, Caja(0.26f, 0.6f, 0.3f), oscuro, -0.26f, 0.3f, 0f); P(t, Caja(0.26f, 0.6f, 0.3f), oscuro, 0.26f, 0.3f, 0f);
+                    P(t, Caja(1f, 0.5f, 0.7f), oscuro, 0f, 0.55f, 1.05f); P(t, Palo(0.22f, 1.1f), piedra, 0f, 0.22f, 1.05f, 0f, 0f, 90f);
+                    for (int i = 0; i < 4; i++) P(t, Caja(0.35f, 0.3f, 0.3f), chapa, -0.3f + i % 2 * 0.55f, 0.95f + i / 2 * 0.22f, 1.05f, 0f, i * 25f, i * 12f);
                     break;
                 }
                 case TipoDeUnidad.Ingenio:
+                    if (u.Clase == 1)
+                    {   // senuelo de lata
+                        P(t, Palo(0.08f, 1f), oscuro, 0f, 0.5f, 0f); P(t, Palo(0.42f, 0.8f), cb, 0f, 1.3f, 0f);
+                        P(t, Palo(0.26f, 0.4f), piedra, 0f, 1.95f, 0f); P(t, Caja(1.3f, 0.08f, 0.08f), oscuro, 0f, 1.45f, 0f); break;
+                    }
                     for (int i = 0; i < 3; i++) { float a = i * 2.0944f; P(t, Palo(0.07f, 1f), oscuro, Mathf.Cos(a) * 0.35f, 0.42f, Mathf.Sin(a) * 0.35f, Mathf.Sin(a) * 28f, 0f, -Mathf.Cos(a) * 28f); }
                     P(t, Caja(0.6f, 0.45f, 0.7f), cb, 0f, 1.05f, 0f); P(t, Palo(0.11f, 0.8f), piedra, 0f, 1.1f, 0.65f, 90f); P(t, Bola(0.12f), luz, 0f, 1.4f, 0f);
                     break;
@@ -293,6 +398,7 @@ namespace SP.Moba
             foreach (var id in sobran) { Destroy(Cuerpos[id].Raiz.gameObject); Cuerpos.Remove(id); }
             Proyectiles();
             Zonas();
+            Escenario();
             Animar(dt);
         }
 

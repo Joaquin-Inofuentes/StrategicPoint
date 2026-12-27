@@ -53,15 +53,19 @@ namespace SP.Estandarte
             }
             int total = libres.Count;
 
+            // Empate trabado: llevamos la suya y la nuestra esta afuera. Nadie anota hasta recuperarla y la base esta vacia:
+            // quedan las escoltas y todos los demas van por el ladron.
+            bool trabado = llevamos && propia.Estado != EstadoDeEstandarte.EnBase;
+
             if (propia.Estado != EstadoDeEstandarte.EnBase)
             {
-                int n = Mathf.Max(1, Mathf.RoundToInt(total * ParteDeRecuperadores));
+                int n = Mathf.Max(1, trabado ? total - Escoltas : Mathf.RoundToInt(total * ParteDeRecuperadores));
                 Tomar(libres, previas, ordenes, RolDeBandera.Recuperador, n, propia.Posicion, i => propia.Posicion);
             }
             if (llevamos)
                 Tomar(libres, previas, ordenes, RolDeBandera.Escolta, Escoltas, ajena.Posicion,
                     i => ajena.Posicion + eje * 3f + lado * (i % 2 == 0 ? 2.5f : -2.5f));
-            int defensores = total > 1 ? Mathf.Max(1, Mathf.RoundToInt(total * ParteDeDefensores)) : 0;
+            int defensores = !trabado && total > 1 ? Mathf.Max(1, Mathf.RoundToInt(total * ParteDeDefensores)) : 0;
             Tomar(libres, previas, ordenes, RolDeBandera.Defensor, defensores, propia.Casa,
                 i => propia.Casa + Quaternion.Euler(0f, i * 100f - 50f, 0f) * eje * 7f);
 

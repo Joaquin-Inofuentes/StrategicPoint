@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Niveles;
+using SP.Enemigos;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -202,7 +203,8 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar: return Plaza;
                 case FaseDeMision.Resistir: return Plaza;
-                case FaseDeMision.Rescatar: return Civil != null ? Civil.transform.position : PosicionDelJugador();
+                // Con custodios en pie el rombo senala al primero que quede (puede estar detras de una casa).
+                case FaseDeMision.Rescatar: return CustodiaEnPie ? CustodioEnPie.transform.position : Civil != null ? Civil.transform.position : PosicionDelJugador();
                 default: return Helipuerto;
             }
         }
@@ -682,6 +684,7 @@ namespace SP.Mision
             }
             if (driver == null) driver = PlayerInputDriver.Activo;
             float dt = Time.deltaTime;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
 
             switch (Fase)
             {
@@ -749,6 +752,7 @@ namespace SP.Mision
                     Restante = 0f;
                     if (baliza != null) { baliza.Quitar(); baliza = null; }
                     AparecerCivil();
+                    PonerGuardiaDelRefugio();
                     CambiarFase(FaseDeMision.Rescatar);
                     AlertQueue.Push("¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGÍ TU CAMINO Y SACALO", AlertPriority.Alta, 3.5f);
                 }
@@ -764,10 +768,77 @@ namespace SP.Mision
             }
         }
 
+        // A01 (punto 9): el nivel se acababa en dos minutos y el rescate era solo caminar hasta el civil. Ahora lo retiene un
+        // oficial con su guardia: el tramo intermedio es tomar el refugio. Solo se pone al ganar la plaza (saltar de fase no la crea).
+        public const float RadioDeAvisoDeCustodia = 25f, RadioDelRefugio = 35f;
+        public Soldier OficialDelRefugio { get; private set; }
+        readonly List<Soldier> custodios = new List<Soldier>();
+        bool refuerzoDelRefugio;
+
+        // El civil se libera al caer el oficial, su guardia y el pelotón que viene a relevarlo. Uno que se fue lejos no cuenta:
+        // el rescate no puede quedar trabado por un enemigo perdido.
+        public Soldier CustodioEnPie
+        {
+            get
+            {
+                for (int i = 0; i < custodios.Count; i++)
+                {
+                    var s = custodios[i];
+                    if (s != null && s.Health != null && s.Health.IsAlive && Plano(s.transform.position, RefugioDelCivil) <= RadioDelRefugio) return s;
+                }
+                return null;
+            }
+        }
+        public bool CustodiaEnPie => CustodioEnPie != null;
+
+        void PonerGuardiaDelRefugio()
+        {
+            custodios.Clear();
+            refuerzoDelRefugio = false;
+            var r = RefugioDelCivil;
+            OficialDelRefugio = CrearEnemigo("Enemigo_Refugio_Oficial", r + new Vector3(0f, 0f, -7f));
+            if (OficialDelRefugio != null) { Patrullar(OficialDelRefugio, 2f, 1.5f); EnemigoOficial.Aplicar(OficialDelRefugio); custodios.Add(OficialDelRefugio); }
+            int n = Escalar(4);
+            for (int i = 0; i < n; i++)
+            {
+                var s = CrearEnemigo($"Enemigo_Refugio_Guardia_{i + 1}", r + new Vector3((i - (n - 1) * 0.5f) * 5f, 0f, -11f));
+                if (s == null) continue;
+                custodios.Add(s);
+                Patrullar(s, 2.5f, 1.5f);
+                if (i == 0) EnemigoFogonero.Aplicar(s);
+                else if (i == 1) EnemigoDron.Aplicar(s);
+            }
+            GameLog.Line($"Mision: un oficial y {n} guardias retienen al civil en el refugio");
+        }
+
+        // Al caer el oficial llega el pelotón de relevo desde los dos costados del refugio.
+        void TickRelevoDelRefugio()
+        {
+            if (refuerzoDelRefugio || OficialDelRefugio == null || (OficialDelRefugio.Health != null && OficialDelRefugio.Health.IsAlive)) return;
+            refuerzoDelRefugio = true;
+            int n = Escalar(5);
+            for (int i = 0; i < n; i++)
+            {
+                float lado = i % 2 == 0 ? -1f : 1f;
+                var s = CrearEnemigo($"Enemigo_Relevo_{i + 1}", RefugioDelCivil + new Vector3(lado * (20f + i * 1.5f), 0f, -4f));
+                if (s == null) continue;
+                custodios.Add(s);
+                if (s.Brain != null) s.Brain.IssueMoveOrder(RefugioDelCivil + new Vector3(lado * 4f, 0f, -8f));
+            }
+            AlertQueue.Push("¡LLEGA EL RELEVO DEL REFUGIO! AGUANTALOS PARA SACAR AL CIVIL", AlertPriority.Alta, 4f);
+            GameLog.Line($"Mision: relevo del refugio ({n})");
+        }
+
         void TickRescatar()
         {
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             float d = Plano(PosicionDelJugador(), Civil.transform.position);
+            TickRelevoDelRefugio();
+            if (CustodiaEnPie)
+            {
+                if (d <= RadioDeAvisoDeCustodia) AvisoUnico.Mostrar("EL CIVIL ESTA CUSTODIADO: DESPEJÁ EL REFUGIO", 2f, new Color(1f, 0.7f, 0.3f), AvisoUnico.PrioridadAlta);
+                return;
+            }
             if (d > RadioDeRescate) return;
 
             CivilRescatado = true;

@@ -211,7 +211,7 @@ namespace SP.Ambiente
             }
             foreach (var p in Peligros) if (p != null && p.Manual) p.Paso(dt);
             MoverBalas(dt);
-            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) Estado = EstadoAmbiente.Perdido;
+            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) { Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false); }
             if (Jugador.Salud.Current < vidaPrevia) Hud.Golpe((vidaPrevia - Jugador.Salud.Current) / 60f);
             vidaPrevia = Jugador.Salud.Current;
             PonerCamara(dt);
@@ -222,6 +222,8 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            SP.Sonido.SonidosDeAmbiente.Fin(true);
+            SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
 
@@ -239,7 +241,7 @@ namespace SP.Ambiente
                 {
                     i.Hecha = true; InteraccionCerca = null;
                     if (i.Luz != null) SP.Enemigos.KitDeEnemigo.Iluminar(i.Luz, new Color(0.1f, 1f, 0.3f), 4f);
-                    KitDeAmbiente.SonarEn("alerta", i.Donde, 0.5f);
+                    SP.Sonido.SonidosDeAmbiente.Interaccion(i.Donde);
                     i.Al?.Invoke();
                 }
                 break;

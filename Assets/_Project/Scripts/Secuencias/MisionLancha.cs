@@ -15,6 +15,7 @@ namespace SP.Secuencias
         public override float Meta => 4600f;
         public override float[] PuntosDeControl => new[] { 920f, 1840f, 2760f, 3680f };
         protected override string Motor => "lancha";
+        public override Transform VehiculoPropio => lancha;
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
@@ -129,18 +130,36 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
-            for (float z = 70f; z < Meta - 420f; z += 105f)
+            // La semilla decide cada encuentro (escoltas, tiradores o un campo de minas), el lado, la distancia y los rapidos.
+            for (int i = 0; i < corrientes.Length; i++) corrientes[i] = Azar(-2.5f, 2.5f);
+            for (float z = 70f; z < Meta - 420f; z += Azar(85f, 120f))
             {
-                int i = Mathf.RoundToInt((z - 70f) / 105f);
-                float donde = z;
-                En(donde, () => Escolta(i % 2 == 0 ? -6f : 6f, 26f));
-                En(donde + 30f, () => Nido(donde + 120f, i % 2 == 0 ? 1 : -1));
-                if (i % 3 == 2) En(donde + 40f, () => Escolta(i % 2 == 0 ? 7f : -7f, 34f));
+                float donde = z, carril = Azar(3f, 8f) * (azar.Next(2) == 0 ? -1f : 1f), lejos = Azar(22f, 38f);
+                int lado = azar.Next(2) == 0 ? 1 : -1, tipo = azar.Next(4);
+                En(donde, () => Escolta(carril, lejos));
+                if (tipo != 3) En(donde + 30f, () => Nido(donde + 120f, lado));
+                if (tipo == 1) En(donde + 40f, () => Escolta(-carril, lejos + 8f));
+                if (tipo == 2) En(donde + 50f, () => Nido(donde + 135f, -lado));
+                if (tipo == 3) En(donde + 30f, () => CampoDeMinas(carril));
             }
             En(Meta - 420f, Jefe);
             En(Meta - 250f, () => Nido(Meta - 130f, 1));
             En(Meta - 160f, () => Nido(Meta - 40f, -1));
         }
+
+        // Tres minas en diagonal que bajan juntas con la corriente.
+        void CampoDeMinas(float carril)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                var m = new Mina { Z = Avance + 75f + k * 9f, X = Mathf.Clamp(carril - Mathf.Sign(carril) * k * 4f, -MedioRio + 2f, MedioRio - 2f), Suelta = true };
+                Minas.Add(m);
+                Sembrar(m);
+            }
+        }
+
+        readonly float[] corrientes = new float[16];
+        public float Corriente => corrientes[Mathf.Clamp((int)(Avance / 400f), 0, corrientes.Length - 1)];
 
         void Escolta(float carril, float distancia)
         {
@@ -149,14 +168,14 @@ namespace SP.Secuencias
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.7f, -0.4f)).localRotation = Quaternion.Euler(0f, 180f, 0f);
             float z = Avance + 90f, edad0 = (float)azar.NextDouble() * 6f;
             t.position = Punto(z, carril);
-            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 12f, Alcance = 70f, Persistente = true };
+            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 16f, Alcance = 70f, Persistente = true };
             b.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + distancia, (velocidad + 14f) * dt);
                 if (yo.Edad > 16f) distancia -= 14f * dt;   // se rinde y queda atras
                 float x = Mathf.Clamp(carril + Mathf.Sin(yo.Edad * 0.9f + edad0) * 4f, -MedioRio + 2f, MedioRio - 2f);
                 t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 4f) * 0.08f), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 0.9f + edad0) * 9f));
-                if (z < Avance - 6f) Destruir(yo);
+                if (z < Avance - 6f) Retirar(yo);
                 Estela(Punto(z - 2.6f, x, 0.05f));
             };
             Sumar(b);
@@ -168,7 +187,7 @@ namespace SP.Secuencias
             Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
             Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
-            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 5f, Cadencia = 2.4f, Dano = 11f, Alcance = 75f });
+            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 5f, Cadencia = 2.4f, Dano = 15f, Alcance = 75f });
         }
 
         void Jefe()
@@ -177,7 +196,7 @@ namespace SP.Secuencias
             float z = Avance + 75f;
             t.position = Punto(z, 0f);
             float proximaMina = 4f;
-            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 12f, Alcance = 90f, Persistente = true, Objetivo = true };
+            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 15f, Alcance = 90f, Persistente = true, Objetivo = true };
             jefe.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + 36f, (velocidad + 8f) * dt);
@@ -204,7 +223,7 @@ namespace SP.Secuencias
             b.Mover = (yo, dt) =>
             {
                 t.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
-                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Destruir(yo); }
+                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(36f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
             };
             b.AlMorir = _ => m.Tocada = true;
             Sumar(b);
@@ -214,7 +233,7 @@ namespace SP.Secuencias
 
         protected override void Conducir(float dt)
         {
-            float quiere = 18f + control.Marcha * 5f;
+            float quiere = 18f + Corriente + control.Marcha * 5f;
             velocidad = Mathf.MoveTowards(velocidad, quiere, 8f * dt);
             Lateral = Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f);
             Avance += velocidad * dt;
@@ -258,7 +277,9 @@ namespace SP.Secuencias
 
         protected override void PonerCamara(float dt)
         {
-            var q = Quaternion.Euler(-elevacion, rumbo, 0f);
+            // El oleaje mueve la mira (salvo con horizonte estable), sin sacarla del arco.
+            float ola = Comodidad ? 0f : Mathf.Sin(Tiempo * 2.1f) * 0.8f;
+            var q = Quaternion.Euler(-Mathf.Clamp(elevacion + ola, LimiteDeElevacion.x, LimiteDeElevacion.y), rumbo, 0f);
             // De pie detras del arma de proa: el cañon gira con la mira.
             Vector3 arma = lancha.position + Vector3.up * 1.7f + Vector3.forward * 0.5f;
             if (Comodidad) arma.y = 1.7f;

@@ -156,7 +156,8 @@ namespace SP.EditorTools
                 LimpiarNivel();
                 d = AbrirNivel<Nivel4_RefineriaEnLlamas>("SC_Nivel4");
                 d.Iniciar();
-                punto.fase = 4;   // la huida
+                punto.fase = d.IndiceDeFase(Nivel4_RefineriaEnLlamas.FaseDeHuida);   // el numero lo da el nivel
+                DomExigir(punto.fase > 0, "N4 no tiene la fase de huida");
                 d.Reanudar(punto);
                 DomExigir(d.Huyendo && d.Alarma && !d.Sigilo, $"al reintentar la huida: alarma={d.Alarma} sigilo={d.Sigilo}");
                 DomExigir(string.IsNullOrEmpty(SP.Presentation.GameOutcomeController.NotaDeResultado), "nota de sigilo regalada");
