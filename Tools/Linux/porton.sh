@@ -3,7 +3,7 @@
 # Uso: porton.sh <etiqueta> [--rapido | --guardar | --rendimiento]
 #   sin opcion  completa (integracion): todas las pruebas y ChecksTotal.
 #   --rapido    porton de cada rama: saltea las de Docs/FASE_TOTAL/coherencia_lentas.txt y ChecksTotal (ya van dentro de coherencia).
-#   --rendimiento  mide cada escena en Play 3 veces (MedirEscenas, ~50 min) y corre TOT-REN-MEDIANA contra rendimiento_base.tsv. Nada mas.
+#   --rendimiento  mide el commit base y HEAD en esta maquina (rendimiento.py, mas de 1 h) y corre TOT-REN-MEDIANA. Nada mas.
 #   --guardar   reescribe la linea base con lo medido (solo completa, despues de revisarlo).
 # Sale con 1 si hay una roja que no esta en Docs/FASE_TOTAL/linea_base.tsv, si desaparecen pruebas o si la corrida ensucia el repositorio.
 P="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$P" || exit 2
@@ -31,22 +31,8 @@ if [ $r != 0 ] || [ "$ncs" != 0 ]; then echo "PORTON FALLA: no compila (exit $r)
 # Plan §13: medicion por escena. Las de Dominio y Bandera necesitan Xvfb (con -nographics el editor cae con SIGSEGV), igual que las mide rendimiento.
 if [ "$opcion" = --rendimiento ]; then
   echo "== rendimiento"
-  rm -f Logs/rendimiento/resumen.tsv
-  CON_PANTALLA="dominio bruma bandera_rio bandera_cantera"
-  sin=$(grep -v '^#' Docs/FASE_TOTAL/rendimiento_base.tsv | tail -n +2 | cut -f1 | grep -vxF -f <(printf '%s\n' $CON_PANTALLA) | paste -sd,)
   seguidos=$(git ls-files --others --exclude-standard Registros Assets | sort)
-  # Tres corridas: una sola oscila hasta 50 % entre corridas completas. Se compara la mediana de los p50 y el peor p95 (combinar_rendimiento.py).
-  corridas=()
-  for n in 1 2 3; do
-    s=Logs/rendimiento/r$n; rm -rf "$s"
-    correr rend$n -executeMethod SP.EditorTools.MedirEscenas.Correr -escenarios "$sin" -salida "$s"; r=$?
-    [ $r = 0 ] || mal+=("corrida $n sin pantalla: exit $r, ver $L/$e-rend$n.log")
-    rm -f "$L/$e-rend${n}x.log"; XVFB=1 Tools/Linux/unity_cola.sh "$e-rend${n}x" -executeMethod SP.EditorTools.MedirEscenas.Correr -escenarios "${CON_PANTALLA// /,}" -salida "$s" >/dev/null; r=$?
-    [ $r = 0 ] || mal+=("corrida $n con pantalla: exit $r, ver $L/$e-rend${n}x.log")
-    [ -f "$s/resumen.tsv" ] && corridas+=("$s/resumen.tsv")
-  done
-  [ ${#corridas[@]} = 3 ] && python3 -I Tools/Linux/combinar_rendimiento.py Logs/rendimiento/resumen.tsv "${corridas[@]}" || mal+=("no hay tres corridas completas")
-  echo "escenas medidas: $(tail -n +2 Logs/rendimiento/resumen.tsv 2>/dev/null | wc -l) (3 corridas)"
+  python3 -I Tools/Linux/rendimiento.py || mal+=("la medicion no quedo completa")
   correr coh -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos -coh TOT-REN-MEDIANA; r=$?
   grep -E "^\[Coherencia\] (OK|FALLA)" "$L/$e-coh.log" | tr ';' '\n' | cut -c1-200
   [ $r = 0 ] || mal+=("TOT-REN-MEDIANA en rojo")
@@ -58,7 +44,7 @@ if [ "$opcion" = --rendimiento ]; then
   printf 'RENDIMIENTO FALLA: %s\n' "${mal[@]}"; exit 1
 fi
 
-rm -f Logs/rendimiento/resumen.tsv   # ninguna corrida compara contra una medicion vieja
+rm -f Logs/rendimiento/medido.txt   # ninguna corrida juzga el rendimiento con una medicion vieja
 
 echo "== suite"
 correr suite -executeMethod SP.EditorTools.HeadlessTestRunner.RunAll; r=$?
