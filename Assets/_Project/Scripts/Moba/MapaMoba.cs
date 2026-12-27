@@ -22,7 +22,7 @@ namespace SP.Moba
         static readonly float[][] torres = { new[] { 88f, 55f, 22f }, new[] { 62f, 42f, 21f }, new[] { 88f, 55f, 22f } };
 
         public struct Circulo { public Vector2 Centro; public float Radio; }
-        public static readonly Circulo[] Muros = Cuadruplicar(new[] { (29f, 50f, 4.5f), (29f, 84f, 6f), (46f, 79f, 5f), (53f, 67f, 3f), (35f, 118f, 6f), (61f, 92f, 5f), (30f, 33f, 3.5f) });
+        public static readonly Circulo[] Muros = Cuadruplicar(new[] { (29f, 50f, 4.5f), (29f, 84f, 6f), (46f, 79f, 5f), (53f, 67f, 3f), (35f, 118f, 6f), (61f, 92f, 5f), (24f, 36f, 3f) });
         public static readonly Vector2[] Campamentos = { new Vector2(39, 66), new Vector2(66, 39), new Vector2(111, 84), new Vector2(84, 111) };
         public static readonly Vector2[] Colosos = { new Vector2(46, 104), new Vector2(104, 46) };
 
@@ -82,8 +82,8 @@ namespace SP.Moba
         {
             float d = torres[carril][nivel];
             Vector2 p = PuntoDeCarril(carril, bando, d), dir = (PuntoDeCarril(carril, bando, d + 1f) - p).normalized;
-            // Mismo lado para los dos bandos: asi el carril queda espejado respecto de la diagonal del rio.
-            return p + new Vector2(-dir.y, dir.x) * (carril == 2 ? -3f : 3f);
+            // Espejado respecto de la diagonal del rio: visto en su sentido de marcha, cada bando corre la torre al lado contrario.
+            return p + new Vector2(-dir.y, dir.x) * (bando == Bando.Aurora ? 3f : -3f) * (carril == 2 ? -1f : 1f);
         }
 
         // ------------------------------------------------------------ caminos
