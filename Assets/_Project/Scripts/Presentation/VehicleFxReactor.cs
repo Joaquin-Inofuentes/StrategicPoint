@@ -47,7 +47,7 @@ namespace SP.Presentation
             chassisRenderers = GetComponentsInChildren<Renderer>();
             baseColors = new Color[chassisRenderers.Length];
             for (int i = 0; i < chassisRenderers.Length; i++)
-                baseColors[i] = HasMaterial(chassisRenderers[i]) ? chassisRenderers[i].sharedMaterial.color : Color.white;
+                baseColors[i] = HasMaterial(chassisRenderers[i]) ? SafeMaterial.LeerColor(chassisRenderers[i].sharedMaterial, Color.white) : Color.white;
 
             // AudioSource propio, en un hijo dedicado. El del vehiculo lo
             // maneja VehicleAudioFeedback, que le reescribe pitch y volumen
@@ -115,7 +115,7 @@ namespace SP.Presentation
         IEnumerator SparkFlash()
         {
             for (int i = 0; i < chassisRenderers.Length; i++)
-                if (HasMaterial(chassisRenderers[i])) chassisRenderers[i].sharedMaterial.color = SparkColor;
+                if (HasMaterial(chassisRenderers[i])) SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, SparkColor);
 
             yield return new WaitForSeconds(0.22f);
 
@@ -141,7 +141,7 @@ namespace SP.Presentation
             if (vehicle != null) { vehicle.RefreshOccupancyColor(); return; }
 
             for (int i = 0; i < chassisRenderers.Length; i++)
-                if (HasMaterial(chassisRenderers[i])) chassisRenderers[i].sharedMaterial.color = baseColors[i];
+                if (HasMaterial(chassisRenderers[i])) SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, baseColors[i]);
         }
 
         // Humo progresivo: por debajo del 60% de vida empieza a soltar

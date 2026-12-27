@@ -259,7 +259,7 @@ namespace SP.Vehicles
                     if (r == null || r.sharedMaterial == null) continue;
                     // El trimsheet ya trae su propio color: se le mezcla el del equipo a la mitad, no se lo reemplaza por un tinte plano.
                     baseColors[i] = TieneTextura(r) ? Color.Lerp(Color.white, tinte, 0.55f) : tinte;
-                    r.sharedMaterial.color = baseColors[i];
+                    SP.Presentation.SafeMaterial.PonerColor(r.sharedMaterial, baseColors[i]);
                 }
             PintarElRombo();   // #417
         }
@@ -300,7 +300,7 @@ namespace SP.Vehicles
             // cambiar visualmente.
             CacheColorIfNeeded();
             if (chassisRenderers != null)
-                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.35f);
+                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) SP.Presentation.SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, Color.Lerp(baseColors[i], Color.black, 0.35f));
 
             EventBus.Instance.Publish(new VehicleDestroyedEvent(this));
 
@@ -315,7 +315,7 @@ namespace SP.Vehicles
             IsInAgony = false;
 
             if (chassisRenderers != null)
-                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) chassisRenderers[i].sharedMaterial.color = Color.Lerp(baseColors[i], Color.black, 0.85f);
+                for (int i = 0; i < chassisRenderers.Length; i++) if (chassisRenderers[i] != null && chassisRenderers[i].sharedMaterial != null) SP.Presentation.SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, Color.Lerp(baseColors[i], Color.black, 0.85f));
 
             // Bug #072: bola de fuego 1,5 veces mas grande (4 a 6 m) y, en el tanque, tres explosiones escalonadas con chapas volando. La
             // camioneta ya hace las suyas (OperacionAuto.Estallidos) y su crater, asi que aca no lo repite.
@@ -428,9 +428,9 @@ namespace SP.Vehicles
             {
                 var r = chassisRenderers[i];
                 r.sharedMaterial = new Material(r.sharedMaterial);
-                baseColors[i] = r.sharedMaterial.color;
+                baseColors[i] = SP.Presentation.SafeMaterial.LeerColor(r.sharedMaterial, Color.white);
             }
-            if (chassisRenderers.Length > 0 && chassisRenderers[0].sharedMaterial != null) baseColor = chassisRenderers[0].sharedMaterial.color;
+            if (chassisRenderers.Length > 0 && chassisRenderers[0].sharedMaterial != null) baseColor = SP.Presentation.SafeMaterial.LeerColor(chassisRenderers[0].sharedMaterial, Color.white);
         }
 
         public void RefreshOccupancyColor()
@@ -441,7 +441,7 @@ namespace SP.Vehicles
                 for (int i = 0; i < chassisRenderers.Length; i++)
                 {
                     if (chassisRenderers[i] == null || chassisRenderers[i].sharedMaterial == null) continue;   // el vehiculo ligero destruye el montaje del canon despues de cachear
-                    chassisRenderers[i].sharedMaterial.color = seats.Count > 0 ? Color.Lerp(baseColors[i], Color.black, 0.28f) : baseColors[i];
+                    SP.Presentation.SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, seats.Count > 0 ? Color.Lerp(baseColors[i], Color.black, 0.28f) : baseColors[i]);
                 }
             }
 

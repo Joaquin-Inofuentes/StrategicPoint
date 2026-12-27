@@ -119,7 +119,7 @@ namespace SP.Presentation
             if (cached) return;
             cached = true;
             rend = GetComponent<MeshRenderer>();
-            if (rend != null && rend.sharedMaterial != null) baseColor = rend.sharedMaterial.color;
+            if (rend != null && rend.sharedMaterial != null) baseColor = SafeMaterial.LeerColor(rend.sharedMaterial, Color.white);
             foreach (Transform hijo in transform)     // recorrido directo: la suite cuenta las busquedas de hijos por nombre
                 if (hijo.name == "ArteOp") { arte = hijo.GetComponentsInChildren<Renderer>(true); break; }
             // Bug #23 (14/12): "una placa levita encima de lo que apunto". Los racks (y otros) llevan LEDs/tapa/cables en un hijo "Adjuntos" que el build fusiona

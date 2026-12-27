@@ -315,7 +315,7 @@ namespace SP.Presentation
             // transparente: en ese caso vale el color del material.
             var c = tintBlock.GetColor(BaseColorId);
             if (c.a <= 0f) c = tintBlock.GetColor(ColorId);
-            if (c.a <= 0f && r.sharedMaterial != null) c = r.sharedMaterial.color;
+            if (c.a <= 0f && r.sharedMaterial != null) c = SafeMaterial.LeerColor(r.sharedMaterial, c);
             return c;
         }
 

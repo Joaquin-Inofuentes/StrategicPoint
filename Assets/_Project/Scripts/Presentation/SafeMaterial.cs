@@ -85,6 +85,20 @@ namespace SP.Presentation
             }
         }
 
+        // Material.color tira error en los shaders sin color principal (SH-TR-02 vidrio roto, SH-OP-04 sangre): se pregunta antes.
+        // _BaseColor primero: es el color principal en URP.
+        public static Color LeerColor(Material m, Color porDefecto)
+        {
+            if (m == null) return porDefecto;
+            if (m.HasProperty("_BaseColor")) return m.GetColor("_BaseColor");
+            return m.HasProperty("_Color") ? m.GetColor("_Color") : porDefecto;
+        }
+
+        public static void PonerColor(Material m, Color color)
+        {
+            if (m != null && (m.HasProperty("_BaseColor") || m.HasProperty("_Color"))) m.color = color;
+        }
+
         // brillo/metalico casi nulo a proposito: sombreado suave y
         // colores vivos, sin brillo especular que los lave palidos ni
         // reflejos de ambiente que los tiñan de azul.
