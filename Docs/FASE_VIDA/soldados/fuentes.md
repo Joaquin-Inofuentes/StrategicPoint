@@ -26,7 +26,9 @@ No se encontró ningún calco claro: ningún nombre ni indicativo toma un person
 
 ## Parecidos y rediseño propuesto
 
-### SOL-37 PAVES (Escudero): cambio recomendado
+### SOL-37 PAVES (Escudero): cambio recomendado — APLICADO
+
+Aplicado: pavés ancho y curvo de una pieza con puntal, sin alas (`Familia_Especiales.cs`).
 
 - Se parece a: Montagne, de Rainbow Six Siege, cuyo escudo se despliega en paneles hasta cubrir el cuerpo entero para proteger a quienes avanzan detrás.
 - Coincide: escudo de cuerpo entero, hojas que se abren como gesto propio, escuadra cubierta detrás, vulnerable por los flancos.

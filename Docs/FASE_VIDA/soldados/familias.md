@@ -468,19 +468,19 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 
 ```
 # id|codigo|nombre|indicativo|semilla|arma+distancia+tactica+habilidad+debilidad|pierna,torso,brazo,cuello,cabeza,hombros,cadera,encorvado (x base)|clip|vida|alcance|aviso|color|malla|rasgo|contra|etiquetas
-especiales-01|SOL-37|Escudero|PAVES|137|escudo_torre_y_maza+contacto+muro_andante+bloquea_balas_para_otros+lento_y_ciego_a_los_lados|0.85,1.2,1.0,0.75,0.9,1.35,1.25,0.7|plantar_paves|260|3|0.8|808890|Pesado|Abre las alas del paves y la escuadra avanza detras|Flanco o explosivo por detrás|especial,defensa
+especiales-01|SOL-37|Escudero|PAVES|137|escudo_torre_y_maza+contacto+muro_andante+bloquea_balas_para_otros+lento_y_ciego_a_los_lados|0.85,1.2,1.0,0.75,0.9,1.35,1.25,0.7|plantar_paves|260|3|0.8|808890|Pesado|Clava el paves curvo con su puntal y la escuadra avanza detras|Flanco o explosivo por detrás|especial,defensa
 especiales-02|SOL-38|Guia de perro|SABUESO|138|perro_y_pistola+corta+soltar_el_perro+el_perro_inmoviliza+depende_del_perro|1.15,0.95,1.2,1.0,1.0,0.95,0.9,1.2|soltar_correa|110|18|0.6|a06a30|Flanqueador|El perro va a morder y sujeta al enemigo|Abatir al perro|especial,animal
-especiales-03|SOL-39|NBQ con mascara|FILTRO|139|rociador_descontaminante+corta+limpia_nubes+descontamina+traje_torpe|0.85,1.35,0.95,0.8,1.3,1.1,1.35,0.4|rociar_barra|170|10|0.9|d8e020|Pesado|Entra en la nube, la disipa y lava a los afectados|Balas: no tiene arma real|especial,quimico
+especiales-03|SOL-39|NBQ con mascara|FILTRO|139|rociador_descontaminante+corta+limpia_nubes+descontamina+traje_torpe|0.85,1.35,0.95,0.8,1.3,1.1,1.35,0.6|rociar_barra|170|10|0.9|d8e020|Pesado|Entra en la nube, la disipa y lava a los afectados|Balas: no tiene arma real|especial,quimico
 especiales-04|SOL-40|Cazador de tanques|GARROCHA|140|pertiga_con_carga_hueca+contacto+emboscada_y_estocada+revienta_al_pesado+suicida_si_falla|1.25,1.0,1.25,0.95,0.9,1.2,1.0,1.5|estocada_de_pertiga|100|3|0.8|607020|Flanqueador|Espera escondido y clava la carga con una pertiga|Infantería ligera dispersa|especial,antipesado
-especiales-05|SOL-41|Guardia de elite|GRANADERA|141|fusil_de_gala_con_bayoneta+corta_media+no_abandona_el_puesto+inmune_a_supresion+no_retrocede|1.3,1.05,1.05,1.15,1.35,1.0,0.8,0.0|presentar_armas|200|28|0.7|900020|Fusilero|No se mueve de su protegido ni le tiembla el pulso|Alejarlo del protegido atacando a otros|especial,guardia
+especiales-05|SOL-41|Guardia de elite|GRANADERA|141|fusil_de_gala_con_bayoneta+corta_media+no_abandona_el_puesto+inmune_a_supresion+no_retrocede|1.3,1.05,1.05,1.15,1.35,1.0,0.8,0.8|presentar_armas|200|28|0.7|900020|Fusilero|No se mueve de su protegido ni le tiembla el pulso|Alejarlo del protegido atacando a otros|especial,guardia
 especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar+ciega_y_hace_confesar+no_mata|0.95,1.1,0.85,1.2,1.1,1.0,1.1,1.7|encender_foco|120|10|1.0|f0e080|Civil|Deslumbra, captura y sonsaca donde estan los demas|No dejar a nadie solo|especial,informacion
 ```
 
 ### SOL-37 PAVES — Escudero
 - Firma: `escudo_torre_y_maza+contacto+muro_andante+bloquea_balas_para_otros+lento_y_ciego_a_los_lados`. Proporciones: `0.85,1.2,1.0,0.75,0.9,1.35,1.25,0.7`.
-- Equipo (silueta): Pavés de tres hojas de cabeza a tobillos, las laterales en V (en planta forma de U ancha) y maza corta.
+- Equipo (silueta): Pavés ancho y curvo de una sola pieza, de cabeza a tobillos (en planta, una media luna), con puntal trasero para clavarlo, y maza corta. Sin alas ni hojas desplegables.
 - Porte: Pavés delante con el antebrazo izquierdo, maza atrás.
-- Clip `plantar_paves`: 2,4 s: levanta el escudo con los dos brazos, lo clava en el piso flexionando, abre las hojas empujando a los lados con ambas manos simétrico, asoma la cabeza por arriba y golpea dos veces el borde con la maza.
+- Clip `plantar_paves`: 2,4 s: levanta el escudo con los dos brazos, lo clava en el piso flexionando, lo sostiene por arriba y baja el puntal de un pisotón, asoma la cabeza por encima y golpea dos veces el borde con la maza.
 - Decisión: Mantiene el escudo en la línea entre el tirador y el aliado más expuesto y avanza al ritmo del aliado que lo sigue.
 - Habilidad: Detiene proyectiles en un arco frontal de 140 grados, para sí y para quien esté detrás.
 - Hecho de arena: Un aliado detrás camina 10 m hacia un tirador sin perder vida.
@@ -499,7 +499,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Contra: Abatir al perro.
 
 ### SOL-39 FILTRO — NBQ con mascara
-- Firma: `rociador_descontaminante+corta+limpia_nubes+descontamina+traje_torpe`. Proporciones: `0.85,1.35,0.95,0.8,1.3,1.1,1.35,0.4`.
+- Firma: `rociador_descontaminante+corta+limpia_nubes+descontamina+traje_torpe`. Proporciones: `0.85,1.35,0.95,0.8,1.3,1.1,1.35,0.6`.
 - Equipo (silueta): Traje inflado abombado (torso y piernas globo), máscara con trompa y filtro, barra rociadora horizontal de 1,5 m con picos.
 - Porte: Barra horizontal delante a dos manos.
 - Clip `rociar_barra`: 3,0 s: camina como astronauta con pies separados y balanceo lateral lento; sube la barra desde las rodillas hasta sobre la cabeza y la baja en cortina, golpea el filtro con la palma y respira hinchando el torso.
@@ -520,7 +520,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Contra: Infantería ligera dispersa.
 
 ### SOL-41 GRANADERA — Guardia de elite
-- Firma: `fusil_de_gala_con_bayoneta+corta_media+no_abandona_el_puesto+inmune_a_supresion+no_retrocede`. Proporciones: `1.3,1.05,1.05,1.15,1.35,1.0,0.8,0.0`.
+- Firma: `fusil_de_gala_con_bayoneta+corta_media+no_abandona_el_puesto+inmune_a_supresion+no_retrocede`. Proporciones: `1.3,1.05,1.05,1.15,1.35,1.0,0.8,0.8`.
 - Equipo (silueta): Gorro de piel cilíndrico de 50 cm, fusil con bayoneta vertical al costado y charreteras salientes.
 - Porte: Arma al hombro vertical, brazo rígido.
 - Clip `presentar_armas`: 3,2 s ceremonial, todo vertical y seco: sube el fusil del costado al centro del pecho, golpe de tacón levantando la rodilla a la altura de la cadera, lo lleva al otro hombro, media vuelta; cabeza inmóvil.
