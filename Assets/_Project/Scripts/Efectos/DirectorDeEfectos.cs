@@ -47,6 +47,7 @@ namespace SP.Efectos
             Contexto = new ContextoDeNivel(escena);
             InfluenciaDeCampo.Limpiar();
             Contexto.Vestido.RegistrarInfluencias();
+            InfluenciaDeCampo.RegistrarVegetacionYCrateres(FindObjectsByType<Transform>(FindObjectsInactive.Exclude));
             foreach (var ficha in CatalogoDeCampo.Todas)
             {
                 var efecto = ficha.Crear();

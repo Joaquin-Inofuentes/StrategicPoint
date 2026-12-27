@@ -81,7 +81,7 @@ namespace SP.Operacion
                 var p = hasta + Vector3.up * 0.4f;
                 ImpactFx.SpawnExplosion(hasta + Vector3.up * 0.3f, Mathf.Max(2.5f, radio * 0.8f), false);
                 AudioDirector.PlayAt(SfxKind.Explosion, p, 0.9f, 1.1f, PerfilEspacial.Explosion);
-                Projectile.ExplodeAt(p, radio, dano, -3, TeamId.Enemy, null, 1f);
+                Projectile.ExplodeAt(p, radio, dano, -3, TeamId.Enemy, null, 1f, tipo: SP.Presentation.TipoDeExplosion.Cohete);
             }
             if (anillo != null) anillo.Cancelar();
             Destroy(gameObject);

@@ -794,6 +794,9 @@ namespace SP.Combat
             }
         }
 
+        // Para la ocultacion: el que acaba de tirar se delata.
+        public float TiempoDelUltimoDisparo { get; private set; } = -100f;
+
         // dispersionMinima (grados): piso de dispersion para la IA (Ronda 11); 0 = solo la del arma. Se atenua igual por el rol (francotirador).
         public bool TryFire(Vector3 origin, Vector3 direction) => TryFire(origin, direction, 0f);
 
@@ -839,6 +842,7 @@ namespace SP.Combat
             cooldownTimer = fireCooldown / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
+            TiempoDelUltimoDisparo = Time.time;
             EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
             return true;
         }
@@ -850,17 +854,17 @@ namespace SP.Combat
             {
                 // Escopeta: un cono de perdigones por disparo.
                 for (int p = 0; p < espec.Pellets; p++)
-                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, damage, projectileColor);
+                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
             }
             else if (espec.ExplosionRadius > 0f)
             {
                 // Lanzacohetes: proyectil lento con explosion de area. El multiplicador contra vehiculos (2,5) solo lo aplica el bando del jugador:
                 // asi los cohetes del pesado enemigo no pegan de golpe 2,5 veces mas fuerte al tanque propio.
                 float mVeh = owner.Team == TeamId.Player ? espec.MultiplicadorVsVehiculo : 1f;
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh);
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh)?.PonerEstilo(WeaponKind.Rocket);
             }
             else
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor);
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
         }
 
         // Ronda 13 (T2): ayudante de PRUEBAS. Dispara 'espec' por la misma ruta que el arma real (LanzarSegunEspec), sin gastar municion ni

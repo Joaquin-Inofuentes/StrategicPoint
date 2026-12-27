@@ -14,6 +14,30 @@ namespace SP.Ai
 
         public bool InvestigandoRuido => relojDeInvestigacion > 0f;
 
+        public static float OcultacionDe(SP.Actors.Soldier s) =>
+            InfluenciaDeCampo.FactorDeOcultacion(s.transform.position, s.Motor != null && s.Motor.IsCrouching,
+                s.Weapon != null ? Time.time - s.Weapon.TiempoDelUltimoDisparo : 100f);
+
+        public const float AlcanceDeBusquedaDeCrater = 8f;
+
+        public bool EnCrater => self != null && InfluenciaDeCampo.Consultar(TipoDeInfluencia.Crater, self.transform.position);
+
+        // Sin cobertura a mano pero con un crater cerca: se mete, se agacha y pelea desde ahi. True si este tick fue para eso.
+        public bool TickCrater(float dt)
+        {
+            if (!InfluenciaDeCampo.CraterCercano(self.transform.position, AlcanceDeBusquedaDeCrater, out var centro)) return false;
+            centro.y = self.transform.position.y;
+            var d = centro - self.transform.position;
+            if (d.magnitude > 0.8f)
+            {
+                self.Motor.SetCrouching(false);
+                AdvanceTo(centro, 0.6f, dt);
+                return true;
+            }
+            self.Motor.SetCrouching(true);
+            return false;   // ya esta adentro: que siga peleando (agachado)
+        }
+
         // Parado en fuego o en una zona de peligro: este tick se usa para salir.
         bool TickPeligro(float dt)
         {

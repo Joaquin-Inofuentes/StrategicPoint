@@ -407,7 +407,7 @@ namespace SP.Operacion
             AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
             ImpactFx.SpawnExplosion(centro, 7f, true);
             ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(1f, 0.75f, 0.4f), RadioDeExplosion, 0.9f);
-            Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player);
+            Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
 
             // 2) el bunker colapsa: sus muros (ObstacleMarker) se parten en trozos con fisica; lo demas (parapetos, rotulos) se apaga.
             if (bunker != null)

@@ -4,7 +4,7 @@ using SP.Core;
 
 namespace SP.Efectos
 {
-    public enum TipoDeInfluencia { Humo, Fuego, Barro, Charco, Aceite, Luz, Ruido, Supresion, Peligro }
+    public enum TipoDeInfluencia { Humo, Fuego, Barro, Charco, Aceite, Luz, Ruido, Supresion, Peligro, Crater, Vegetacion, Vidrio }
 
     // Zonas que cambian la jugabilidad (D6): aca se guardan, se consultan y se aplica el dano del fuego. La IA (AiBrain),
     // los motores y las armas preguntan por las consultas de abajo. Sin zonas, o con Activa = false, todo devuelve el valor
@@ -20,6 +20,13 @@ namespace SP.Efectos
         public const float DistanciaQueElHumoNoTapa = 2.5f;
         const float MargenDeRodeo = 0.5f, PasoDeAnticipo = 1f, AlturaMinimaDeZona = 2.5f, SegundosDeAceiteEncendido = 8f;
         const float RadioDeChapoteo = 14f, RadioDeExplosionAudible = 40f, RadioMaximoDePolvo = 3f, SegundosDePolvo = 2f;
+
+        // Crater: se pisa mas lento y, agachado adentro, cubre (llega menos dano y cuesta mas verlo).
+        public const float FactorDeCraterAPie = 0.85f, FactorDeCraterEnVehiculo = 0.8f, DanoEnCrater = 0.6f, DeteccionEnCrater = 0.7f, RadioMinimoDeCrater = 1.6f;
+        // Vegetacion alta: esconde al que esta adentro, mas si se agacha; disparar lo delata unos segundos.
+        public const float DeteccionEnVegetacionDePie = 0.65f, DeteccionEnVegetacionAgachado = 0.35f, SegundosDelatadoPorDisparar = 2f;
+        // Vidrio roto: el estallido se oye y los pedazos crujen al pisarlos sin agacharse.
+        public const float RadioDelEstallidoDeVidrio = 20f, RadioDeLosPedazos = 1.8f, RadioDelCrujido = 14f, SegundosDePedazos = 180f;
 
         struct Zona
         {
@@ -101,10 +108,85 @@ namespace SP.Efectos
             && Cruza(TipoDeInfluencia.Humo, desde, hasta);
 
         public static float FactorDeVelocidadAPie(Vector3 punto) =>
-            cantidad > 0 && Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroAPie : 1f;
+            cantidad == 0 ? 1f : (Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroAPie : 1f)
+                * (Consultar(TipoDeInfluencia.Crater, punto) ? FactorDeCraterAPie : 1f);
 
         public static float FactorDeVelocidadDeVehiculo(Vector3 punto) =>
-            cantidad > 0 && Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroEnVehiculo : 1f;
+            cantidad == 0 ? 1f : (Consultar(TipoDeInfluencia.Barro, punto) ? FactorDeBarroEnVehiculo : 1f)
+                * (Consultar(TipoDeInfluencia.Crater, punto) ? FactorDeCraterEnVehiculo : 1f);
+
+        // Dano que recibe un soldado agachado dentro de un crater.
+        public static float FactorDeDanoRecibido(Vector3 punto, bool agachado) =>
+            agachado && cantidad > 0 && Consultar(TipoDeInfluencia.Crater, punto) ? DanoEnCrater : 1f;
+
+        public static bool EnVegetacionAlta(Vector3 punto) =>
+            Activa && (SP.Core.Vegetacion.DentroSinRegla(punto) || (cantidad > 0 && Consultar(TipoDeInfluencia.Vegetacion, punto)));
+
+        // Por cuanto se multiplica la distancia a la que se ve a alguien parado en 'punto'.
+        public static float FactorDeOcultacion(Vector3 punto, bool agachado, float segundosDesdeSuDisparo)
+        {
+            if (!Activa || segundosDesdeSuDisparo < SegundosDelatadoPorDisparar) return 1f;
+            float f = EnVegetacionAlta(punto) ? (agachado ? DeteccionEnVegetacionAgachado : DeteccionEnVegetacionDePie) : 1f;
+            if (agachado && cantidad > 0 && Consultar(TipoDeInfluencia.Crater, punto)) f *= DeteccionEnCrater;
+            return f;
+        }
+
+        public static void CraterNuevo(Vector3 punto, float radio, float segundos)
+        {
+            if (Activa && DirectorDeEfectos.Actual != null) Agregar(TipoDeInfluencia.Crater, punto, radio, segundos);
+        }
+
+        // El crater mas cercano a 'desde' dentro de 'alcance'.
+        public static bool CraterCercano(Vector3 desde, float alcance, out Vector3 centro)
+        {
+            centro = Vector3.zero;
+            if (!Activa) return false;
+            float mejor = alcance * alcance;
+            bool hay = false;
+            for (int i = 0; i < cantidad; i++)
+            {
+                if (zonas[i].Tipo != TipoDeInfluencia.Crater) continue;
+                float d = (zonas[i].Centro - desde).sqrMagnitude;
+                if (d > mejor) continue;
+                mejor = d; centro = zonas[i].Centro; hay = true;
+            }
+            return hay;
+        }
+
+        // Un vidrio se rompe: estallido audible y pedazos en el piso.
+        public static void VidrioRoto(Vector3 punto, Vector3 alPiso)
+        {
+            if (!Activa || DirectorDeEfectos.Actual == null) return;
+            Agregar(TipoDeInfluencia.Ruido, punto, RadioDelEstallidoDeVidrio, 1f);
+            Agregar(TipoDeInfluencia.Vidrio, alPiso, RadioDeLosPedazos, SegundosDePedazos);
+        }
+
+        // Alguien pisa vidrio roto sin agacharse: cruje, a lo sumo una vez por segundo.
+        public static void PisarVidrio(Vector3 punto, bool agachado, float dt, ref float reloj)
+        {
+            reloj -= dt;
+            if (agachado || reloj > 0f || cantidad == 0 || !Consultar(TipoDeInfluencia.Vidrio, punto)) return;
+            reloj = 1f;
+            Agregar(TipoDeInfluencia.Ruido, punto, RadioDelCrujido, 1f);
+        }
+
+        // Los arbustos altos y los crateres que ya estan puestos en la escena (los terrenos usan su propio mapa de vegetacion).
+        public static int RegistrarVegetacionYCrateres(Transform[] objetos)
+        {
+            int n = 0;
+            foreach (var t in objetos)
+            {
+                if (t == null || cantidad >= Maximo - 64) break;   // queda lugar para las zonas del combate
+                string nombre = t.name;
+                if (nombre.StartsWith("P_Env_Arbusto_Grande", System.StringComparison.Ordinal) || nombre.StartsWith("P_Env_Arbusto_Medio", System.StringComparison.Ordinal))
+                    Agregar(TipoDeInfluencia.Vegetacion, t.position, nombre.Contains("Grande") ? 1.8f : 1.3f, 0f);
+                else if (nombre.StartsWith("P_Env_Crater", System.StringComparison.Ordinal))
+                    Agregar(TipoDeInfluencia.Crater, t.position, RadioMinimoDeCrater, 0f);
+                else continue;
+                n++;
+            }
+            return n;
+        }
 
         // Precision y cadencia del que dispara (supresion, lavado de rotor). 1 = sin cambio.
         public static float FactorDeCombate(Vector3 punto) =>

@@ -160,35 +160,41 @@ namespace SP.Presentation
         }
 
         // ---- Composiciones ----
-        static readonly Color Fuego = new Color(1f, 0.55f, 0.12f, 1f), Llama = new Color(1f, 0.85f, 0.35f, 1f), Humo = new Color(0.33f, 0.31f, 0.29f, 0.75f), Tierra = new Color(0.45f, 0.36f, 0.27f, 0.9f);
+        // Explosion: bola de fuego, humo que sube, tierra y chispas. radio = radio de dano. La forma, el color y la duracion
+        // salen del estilo (tipo de explosivo, superficie y bando: ver EstiloDeFuego).
+        public static int Explosion(Vector3 pos, float radio) =>
+            Explosion(pos, radio, EstiloDeFuego.Explosion(TipoDeExplosion.Canon, SP.Efectos.SuperficieDeCampo.Tierra, null));
 
-        // Explosion de granada / obus / carga: bola de fuego, humo que sube, tierra y chispas. radio = radio de dano.
-        public static int Explosion(Vector3 pos, float radio)
+        public static int Explosion(Vector3 pos, float radio, in EstiloDeExplosion e)
         {
             int n = 0;
-            float r = Mathf.Max(0.5f, radio);
-            // El destello blanco escalaba directo con el radio de dano del
-            // arma (hasta r*3.2 -- con el lanzacohetes, 5 m de radio, un
-            // sprite de 16 m opaco y casi blanco). Se saca del todo: el
-            // fuego, el humo y el anillo de onda expansiva ya venden la
-            // explosion sin blanquear la pantalla en las armas grandes.
-            if (Lanzar("fire_01", pos, Fuego, r * 0.7f, r * 2.2f, 0.55f, Random.Range(-40f, 40f), default, 0f, 3) != null) n++;
-            if (Lanzar("fire_02", pos + Vector3.up * 0.2f, Llama, r * 0.5f, r * 1.5f, 0.4f, Random.Range(-60f, 60f), default, 0f, 4) != null) n++;
+            float r = Mathf.Max(0.5f, radio), f = r * e.EscalaDeFuego;
+            // El destello blanco escalaba directo con el radio de dano del arma y blanqueaba la pantalla en las armas grandes: el
+            // que llevan la granada y el cohete es chico y dura un instante.
+            if (e.Destello && Lanzar("star_01", pos + Vector3.up * 0.3f, e.Llama, r * 0.3f, r * 0.9f, 0.1f, 0f, default, 0f, 5) != null) n++;
+            if (Lanzar("fire_01", pos, e.Fuego, f * 0.7f, f * 2.2f, e.SegundosDeFuego, Random.Range(-40f, 40f), default, 0f, 3) != null) n++;
+            if (Lanzar("fire_02", pos + Vector3.up * 0.2f, e.Llama, f * 0.5f, f * 1.5f, e.SegundosDeFuego * 0.75f, Random.Range(-60f, 60f), default, 0f, 4) != null) n++;
+            if (e.Anillo)
+                for (int i = 0; i < 8; i++)
+                {
+                    var dir = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward;
+                    if (Lanzar("smoke_02", pos + Vector3.up * 0.15f, e.Humo, r * 0.3f, r * 0.8f, 0.6f, 0f, dir * r * 2.5f, 3f, 1) != null) n++;
+                }
             string[] humos = { "smoke_01", "smoke_02", "smoke_04" };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < e.Humos; i++)
             {
-                var off = Random.insideUnitSphere * r * 0.35f; off.y = Mathf.Abs(off.y) * 0.5f;
-                if (Lanzar(humos[i], pos + off, Humo, r * 0.9f, r * 2.6f, Random.Range(1.4f, 2.2f), Random.Range(-20f, 20f), Vector3.up * Random.Range(0.8f, 1.6f), 0.4f, 1) != null) n++;
+                var off = Random.insideUnitSphere * r * e.AbanicoDeHumo; off.y = Mathf.Abs(off.y) * 0.5f + (e.Humos > 3 ? i * 0.35f : 0f);
+                if (Lanzar(humos[i % 3], pos + off, e.Humo, r * 0.9f, r * 2.6f, e.SegundosDeHumo * Random.Range(0.8f, 1.2f), Random.Range(-20f, 20f), Vector3.up * e.SubidaDeHumo * Random.Range(0.7f, 1.3f), 0.4f, 1) != null) n++;
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < e.Terrones; i++)
             {
-                var dir = (Random.insideUnitSphere + Vector3.up * 0.8f).normalized;
-                if (Lanzar(i % 2 == 0 ? "dirt_01" : "dirt_03", pos + Vector3.up * 0.3f, Tierra, r * 0.35f, r * 0.9f, 0.9f, Random.Range(-90f, 90f), dir * Random.Range(3f, 7f), 2.2f, 2) != null) n++;
+                var dir = (Random.insideUnitSphere + Vector3.up * e.AlturaDeTierra).normalized;
+                if (Lanzar(e.SpriteDeTierra, pos + Vector3.up * 0.3f, e.Tierra, r * 0.35f, r * 0.9f, e.SegundosDeTierra, Random.Range(-90f, 90f), dir * e.VelocidadDeTierra * Random.Range(0.6f, 1.4f), 2.2f, 2) != null) n++;
             }
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < e.Chispas; i++)
             {
-                var dir = Random.onUnitSphere; dir.y = Mathf.Abs(dir.y);
-                if (Lanzar("spark_01", pos, Llama, 0.4f, 0.1f, 0.5f, 0f, dir * Random.Range(6f, 12f), 3f, 6) != null) n++;
+                var dir = Random.onUnitSphere; dir.y = Mathf.Abs(dir.y) * Mathf.Min(1f, e.AlturaDeTierra);
+                if (Lanzar("spark_01", pos, e.Llama, 0.4f, 0.1f, 0.5f, 0f, dir * Random.Range(6f, 12f), 3f, 6) != null) n++;
             }
             return n;
         }

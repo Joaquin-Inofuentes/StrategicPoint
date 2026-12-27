@@ -42,6 +42,9 @@ namespace SP.Presentation
         public static string TextoDeTamano() => Tamano == Tam.Chico ? "CHICO" : Tamano == Tam.Medio ? "MEDIO" : "GRANDE";
         public static int Emitidos { get; private set; }
 
+        // Todo aviso escrito sobre disparos o granadas pasa por aca: con los subtitulos apagados (de fabrica) no sale ninguno.
+        public static string AvisoDeCombate(string texto) => Activos ? texto : null;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { cargado = false; tamCargado = false; TamanoCambio = null; ultimo.Clear(); Emitidos = 0; }
 

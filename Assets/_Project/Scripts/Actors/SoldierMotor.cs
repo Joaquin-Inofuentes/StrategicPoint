@@ -397,14 +397,18 @@ namespace SP.Actors
         }
 
         float relojDeChapoteo;
+        float relojDeCrujido;
 
         // D6: la IA bordea el fuego y el peligro (el jugador pisa donde quiere); los aliados del jugador que cruzan un charco de pie hacen ruido.
         Vector3 AplicarInfluencia(Vector3 rumbo, float dt)
         {
             if (soldierCacheado == null) soldierCacheado = GetComponent<Soldier>();
             if (soldierCacheado == null) return rumbo;
-            if (soldierCacheado.Team == SP.Combat.TeamId.Player && !IsCrouching)
-                SP.Efectos.InfluenciaDeCampo.Chapotear(transform.position, dt, ref relojDeChapoteo);
+            if (soldierCacheado.Team == SP.Combat.TeamId.Player)
+            {
+                if (!IsCrouching) SP.Efectos.InfluenciaDeCampo.Chapotear(transform.position, dt, ref relojDeChapoteo);
+                SP.Efectos.InfluenciaDeCampo.PisarVidrio(transform.position, IsCrouching, dt, ref relojDeCrujido);
+            }
             var cerebro = soldierCacheado.Brain;
             return cerebro != null && !cerebro.IsPossessedByPlayer ? SP.Efectos.InfluenciaDeCampo.Rodear(transform.position, rumbo) : rumbo;
         }

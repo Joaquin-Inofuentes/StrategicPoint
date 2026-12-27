@@ -194,6 +194,9 @@ namespace SP.Combat
             if (EsFuegoAmigoEnemigo(attackerId)) return;
 
             if (FactorDeDano != 1f) amount = Mathf.Max(1, Mathf.RoundToInt(amount * FactorDeDano));
+            // Agachado dentro de un crater se esta a cubierto.
+            if (SP.Efectos.InfluenciaDeCampo.Total > 0 && TryGetComponent<SP.Actors.SoldierMotor>(out var piernas))
+                amount = Mathf.Max(1, Mathf.RoundToInt(amount * SP.Efectos.InfluenciaDeCampo.FactorDeDanoRecibido(transform.position, piernas.IsCrouching)));
 
             // Dificultad: potenciadores de dano segun quien pega y a quien (solo partida principal).
             if (Dificultad.Activa) amount = Mathf.Max(1, Mathf.RoundToInt(amount * Dificultad.MultiplicadorDeDano(attackerId, this)));

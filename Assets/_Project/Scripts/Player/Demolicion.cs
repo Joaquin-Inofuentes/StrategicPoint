@@ -138,7 +138,7 @@ namespace SP.Player
             var centro = col != null ? col.bounds.center : m.transform.position;
             ImpactFx.SpawnExplosion(centro, RadioDeLaCarga);
             ImpactFx.SpawnShockwaveRing(centro, RadioDeLaCarga);
-            Projectile.ExplodeAt(centro, RadioDeLaCarga, DanoDeLaCarga, quien != null ? quien.Id : -1, TeamId.Player);
+            Projectile.ExplodeAt(centro, RadioDeLaCarga, DanoDeLaCarga, quien != null ? quien.Id : -1, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
             AudioDirector.PlayAt(SfxKind.CannonBody, centro, 1f, 2f);
             Feedback.Accion(SfxKind.CannonCrack, "¡MURO DEMOLIDO!", centro, Feedback.Ok, aviso: true, pulso: true, volumen: 0.9f);
             GameLog.Line($"{(quien != null ? quien.DisplayName : "?")} demolio {m.name}");

@@ -640,7 +640,7 @@ namespace SP.Player
 
         void RejectOrder(string reason)
         {
-            if (ModeToast != null) ModeToast.Show(reason, 1.2f);
+            if (ModeToast != null && reason != null) ModeToast.Show(reason, 1.2f);   // null: rechazo sin texto (solo sonido)
             OrderService.PlayRejectSound();
             GameLog.Line($"Orden rechazada: {reason}");
         }
