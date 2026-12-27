@@ -232,6 +232,39 @@ namespace SP.EditorTools
             return mediana <= 0.5 ? null : $"mediana {mediana:F3} ms (p95 {p95:F3}) sobre 0,5 ms";
         }
 
+        [Coherencia("MIL-VFX-ENGANCHE")]
+        public static List<string> MilVfx_Enganche()
+        {
+            var fallas = new List<string>();
+            var c = CatalogoMil();
+            if (EnganchesMil.Tabla.Count < 30) fallas.Add("solo " + EnganchesMil.Tabla.Count + " eventos cableados");
+            foreach (var par in EnganchesMil.Tabla) if (c.Buscar(par.Value) == null) fallas.Add(par.Key + ": no existe " + par.Value);
+            bool antes = EnganchesMil.Activo;
+            try
+            {
+                FxMil.Reiniciar();
+                MedidorUnity.Limpiar();
+                EnganchesMil.Activar(false);
+                SP.Vfx.Vfx.Impacto(SuperficieVfx.Metal, Vector3.zero, Vector3.up);
+                if (FxMil.Activos != 0) fallas.Add("apagado y aun asi sustituye");
+                EnganchesMil.Activar(true);
+                SP.Vfx.Vfx.Impacto(SuperficieVfx.Metal, Vector3.zero, Vector3.up);
+                SP.Vfx.Vfx.Explosion(ExplosionVfx.Grande, Vector3.zero);
+                SP.Vfx.Vfx.Habilidad(HabilidadVfx.OndaDeChoque, Vector3.zero);
+                var u = new GameObject("unidad").transform;
+                int id = SP.Vfx.Vfx.Estado(u, EstadoVfx.Quemado, 4f);
+                if (FxMil.Activos != 4 || id >= 0) fallas.Add("se esperaban 4 efectos mil, hay " + FxMil.Activos);
+                SP.Vfx.Vfx.Quitar(id);
+                if (FxMil.Activos != 3) fallas.Add("Quitar no retira el estado sustituido");
+                SP.Vfx.Vfx.Estado(u, EstadoVfx.Quemado, 4f);
+                SP.Vfx.Vfx.QuitarEstado(u, EstadoVfx.Quemado);
+                if (FxMil.Activos != 3) fallas.Add("QuitarEstado no retira el estado sustituido");
+                UnityEngine.Object.DestroyImmediate(u.gameObject);
+            }
+            finally { FxMil.QuitarTodos(); EnganchesMil.Activar(antes); }
+            return fallas;
+        }
+
         [Coherencia("MIL-VFX-MVC")]
         public static List<string> MilVfx_Mvc()
         {
