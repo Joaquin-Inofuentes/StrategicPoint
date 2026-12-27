@@ -153,17 +153,6 @@ namespace SP.EditorTools
             return mejor;
         }
 
-        // La escalera se sube por puntos (puerta, descanso, salida): la salida queda casi encima de la puerta y una orden directa se da
-        // por cumplida (la IA mide la distancia al destino solo en el plano).
-        static Vector3 Subir(Soldier yo, int torre)
-        {
-            float piso = G.Nivel(G.Torres[torre].nivelBase), medio = piso + G.Piso * 0.5f, pies = yo.transform.position.y - 0.8f;
-            var r = G.RellanoDeTorre(torre);
-            if (pies >= medio - 0.4f) return G.SalidaDeTorre(torre);
-            if (G.EnTorre(yo.transform.position, out int i, 0.6f) && i == torre) return new Vector3(r.x, medio, r.z);
-            return G.EntradaDeTorre(torre);
-        }
-
         // Como el piloto -bot del player: camina por las esquinas de la ruta (como con WASD, nunca teletransporta) y se para a pelear
         // solo cuando tiene un enemigo a la vista; la IA apunta y dispara.
         static Vector3? destino;
@@ -191,7 +180,7 @@ namespace SP.EditorTools
                 proximaRuta = Time.time + 1f; esquina = 1;
                 var de = yo.transform.position + Vector3.down * 0.8f;
                 if (UnityEngine.AI.NavMesh.SamplePosition(de, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas)
-                    && UnityEngine.AI.NavMesh.SamplePosition(destino.Value, out var z, 4f, UnityEngine.AI.NavMesh.AllAreas))
+                    && UnityEngine.AI.NavMesh.SamplePosition(destino.Value, out var z, 2f, UnityEngine.AI.NavMesh.AllAreas))
                     UnityEngine.AI.NavMesh.CalculatePath(a.position, z.position, UnityEngine.AI.NavMesh.AllAreas, ruta);
                 else ruta.ClearCorners();
             }
@@ -211,17 +200,17 @@ namespace SP.EditorTools
             Vector3? meta = null;
             if (d.Fase == FaseOperacion.Resistir && d.MansionActiva)
             {
-                var enemigo = EnemigoMasCercano(yo, true);
+                var enemigo = Alcanzable(yo);
                 switch (d.EtapaMansion)
                 {
                     case OperacionDirector.EtapaDeLaMansion.Plaza:
                         meta = enemigo != null ? enemigo.transform.position : new Vector3(G.PortonX, 0f, G.Z0 - 8f);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.PlantaBaja:
-                        meta = enemigo != null ? enemigo.transform.position : Subir(yo, 0);
+                        meta = G.SalidaDeTorre(0);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.PrimerPiso:
-                        meta = enemigo != null ? enemigo.transform.position : Subir(yo, 1);
+                        meta = G.SalidaDeTorre(1);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.SegundoPiso:
                         if (!d.MilicianosLiberados)
@@ -229,9 +218,9 @@ namespace SP.EditorTools
                             var terminal = d.PosDeUsoDeLaTerminal;
                             var dif = terminal - yo.transform.position; dif.y = 0f;
                             if (dif.magnitude < OperacionDirector.AlcanceDeLaTerminalDeCeldas - 1f) OperacionTerminal.PruebaToqueE = true;
-                            meta = enemigo != null ? enemigo.transform.position : terminal;
+                            meta = terminal;
                         }
-                        else meta = Subir(yo, 2);
+                        else meta = G.SalidaDeTorre(2);
                         break;
                     default:
                         meta = enemigo != null ? enemigo.transform.position : G.CentroDeLaAzotea;
@@ -273,6 +262,25 @@ namespace SP.EditorTools
                 bool enMalla = UnityEngine.AI.NavMesh.SamplePosition(s.transform.position + Vector3.down * 0.8f, out _, 0.6f, UnityEngine.AI.NavMesh.AllAreas);
                 Debug.Log($"[Resistir] cerca: {s.name}@{s.transform.position.ToString("0.0")} tapa={tapa} camino={camino.status} sobreMalla={enMalla} estado={(s.Brain != null ? s.Brain.State.ToString() : "-")}");
             }
+        }
+
+        // El enemigo del mismo piso mas cercano POR LA RUTA; el que esta detras de una pared sin paso no sirve como meta.
+        static Soldier Alcanzable(Soldier yo)
+        {
+            Soldier mejor = null; float menor = float.MaxValue;
+            var camino = new UnityEngine.AI.NavMeshPath();
+            if (!UnityEngine.AI.NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var de, 2f, UnityEngine.AI.NavMesh.AllAreas)) return null;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Team != TeamId.Enemy || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (Mathf.Abs(s.transform.position.y - yo.transform.position.y) > 3f) continue;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(s.transform.position + Vector3.down * 0.8f, out var a, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(de.position, a.position, UnityEngine.AI.NavMesh.AllAreas, camino) || camino.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                var c = camino.corners; float largo = 0f;
+                for (int i = 1; i < c.Length; i++) largo += Vector3.Distance(c[i - 1], c[i]);
+                if (largo < menor) { menor = largo; mejor = s; }
+            }
+            return mejor;
         }
 
         static void Informar(OperacionDirector d, Soldier yo, float t)
