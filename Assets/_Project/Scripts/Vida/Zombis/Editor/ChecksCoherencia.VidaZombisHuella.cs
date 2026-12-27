@@ -54,7 +54,7 @@ namespace SP.EditorTools
         static void VzEjecutar(ZombiVida z, List<SupervivienteZombi> objetivos, SupervivienteZombi carnada, Action<float> cada)
         {
             var a = z.Ataque;
-            z.Alerta = true; z.Recarga = 0f;
+            z.Alerta = true; z.Recarga = 0f; z.Carnada = carnada;
             float golpe = -1f;
             for (float t = 0f; t < VzSegundos; t += VzDt)
             {

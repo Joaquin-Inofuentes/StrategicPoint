@@ -25,6 +25,7 @@ namespace SP.Vida.Plaga
         public Vector3 Destino;                         // destino forzado (pruebas): si es != 0 camina hasta ahi y no ataca
         public bool Corriendo;
         public bool SinAtaque;                          // pruebas
+        public SupervivienteZombi Carnada;              // pruebas: a quien apunta, aunque haya otros mas cerca
         public float AlturaExtra;                       // saltos y cavados: corre el modelo
 
         float reloj, tFase, tClip, dano, sinMezcla, metrosDeClip;
@@ -106,7 +107,7 @@ namespace SP.Vida.Plaga
             Recarga -= dt; dano -= dt;
             Ataque.Paso(dt);
             if (Aturdido > 0f) { Aturdido -= dt; Fase = 0; return; }
-            var blanco = Cercano(objetivos);
+            var blanco = Carnada != null && Carnada.Salud.IsAlive ? Carnada : Cercano(objetivos);
             if (Destino != Vector3.zero) { Caminar(Destino, dt); return; }
             if (blanco == null) { Fase = 0; return; }
             if (!Alerta)

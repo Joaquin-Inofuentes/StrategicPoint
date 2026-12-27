@@ -45,8 +45,11 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         Time.captureFramerate = Fps;
         video = Arg("-video"); atlas = Arg("-atlas"); tsv = Arg("-tsv") ?? "Docs/FASE_VIDA/zombis/play.tsv";
         Application.logMessageReceived += AlLog;
+        var argumentos = Environment.GetCommandLineArgs();
+        if (Array.IndexOf(argumentos, "-partida") >= 0) { yield return Partida(Arg("-partida")); Salir(); yield break; }
         Escenario();
         yield return null;
+        if (Array.IndexOf(argumentos, "-rendimiento") >= 0) { yield return Rendimiento(); Salir(); yield break; }
         var todas = FabricaZombi.Fichas.Todos.OrderBy(f => f.Ataque).ToList();
         var pedidos = Arg("-tipos");
         var lista = pedidos == null ? todas : todas.Where(f => pedidos.Split(',').Any(p => p == f.Id || p == f.Familia)).ToList();
@@ -61,11 +64,83 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(); }
         if (atlas != null) yield return Atlas(lista);
         Debug.Log("[BOT] FIN banco");
+        Salir();
+    }
+
+    static void Salir()
+    {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.Exit(0);
 #else
         Application.Quit();
 #endif
+    }
+
+    // La plaga dentro de una partida real de olas: bots jugando solos.
+    IEnumerator Partida(string arena)
+    {
+        bool antes = PlagaEnJuego.Activa;
+        PlagaEnJuego.Activa = true;
+        DontDestroyOnLoad(gameObject);
+        SP.Core.SceneLoader.Cargar(SP.Zombis.Olas.MenuDeOlas.Escena(arena));
+        SP.Zombis.Olas.JuegoDeOlas juego = null;
+        for (int i = 0; i < 900 && (juego == null || juego.Hud == null); i++) { juego = FindFirstObjectByType<SP.Zombis.Olas.JuegoDeOlas>(); yield return null; }
+        if (juego == null) { Debug.Log("[BOT] PARTIDA FALLA: no cargo la arena"); PlagaEnJuego.Activa = antes; yield break; }
+        errores = 0;
+        var a = juego.Arena; a.Automatico = true;
+        var vistos = new HashSet<int>(); var tipos = new HashSet<string>();
+        lienzo = new RenderTexture(960, 540, 24); foto = new Texture2D(960, 540, TextureFormat.RGB24, false);
+        camara = new GameObject("CamaraDelBanco").AddComponent<Camera>(); camara.enabled = false; camara.fieldOfView = 55f;
+        video = Arg("-video");
+        int ataques = 0;
+        var porId = new Dictionary<int, int>();
+        for (float t = 0f; t < 200f && a.Estado != SP.Zombis.Olas.EstadoDeOlas.Terminada; t += 1f / Fps)
+        {
+            if (a.Estado == SP.Zombis.Olas.EstadoDeOlas.Preparacion && !a.Automatico) a.EmpezarOla();
+            if (a.Estado == SP.Zombis.Olas.EstadoDeOlas.Preparacion && a.Reloj > 1f && t > 1f) a.EmpezarOla();
+            ZombiVida foco = null;
+            foreach (var e in a.Especiales)
+                if (e is ZombiVida z && z.Salud.IsAlive) { vistos.Add(z.Id); tipos.Add(z.Ficha.Codigo); porId[z.Id] = z.Ataques; if (foco == null) foco = z; }
+            var yo = a.Supervivientes[0].transform.position;
+            var mira = foco != null ? foco.transform.position : yo;
+            camara.transform.position = Vector3.Lerp(camara.transform.position, (yo + mira) * 0.5f + new Vector3(0f, 11f, -11f), 0.05f);
+            camara.transform.LookAt((yo + mira) * 0.5f);
+            Grabar();
+            yield return null;
+        }
+        foreach (var v in porId.Values) ataques += v;
+        int dano = EstadosDeVictima.DanoPorAutor.Where(p => porId.ContainsKey(p.Key)).Sum(p => p.Value);
+        if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(); ff = null; }
+        PlagaEnJuego.Activa = antes;
+        Debug.Log($"[BOT] PARTIDA arena={arena} ola={a.Ola} zombis_plaga={vistos.Count} tipos={string.Join(",", tipos)} ataques={ataques} dano_plaga={dano} errores={errores} {ultimoError}");
+    }
+
+    // 100 a la vez: milisegundos de CPU por cuadro (logica + pose) y basura.
+    IEnumerator Rendimiento()
+    {
+        var todas = FabricaZombi.Fichas.Todos;
+        var v = new[] { Victima(new Vector3(-3f, 0f, 0f), Vector3.forward), Victima(new Vector3(3f, 0f, 0f), Vector3.forward) };
+        foreach (var x in v) { x.Salud.Initialize(x.Salud.ActorId, 10000000); objetivos.Add(x); }
+        var zs = new List<ZombiVida>();
+        for (int i = 0; i < 100; i++)
+        {
+            var z = ZombiVida.Crear(null, todas[i % todas.Count], i);
+            z.Aparecer(new Vector3((i % 10 - 4.5f) * 2.2f, 0f, 6f + i / 10 * 2.2f));
+            z.Alerta = true; z.enabled = false; zs.Add(z);
+        }
+        float total = 0f, peor = 0f; long basura = 0; int cuadros = 0;
+        var reloj = new Stopwatch();
+        for (int k = 0; k < Fps * 12; k++)
+        {
+            long b0 = GC.GetAllocatedBytesForCurrentThread();
+            reloj.Restart();
+            foreach (var z in zs) if (z.Salud.IsAlive) { z.Paso(1f / Fps, objetivos); z.Animar(1f / Fps); }
+            CampoDeEfectos.Paso(1f / Fps, objetivos);
+            reloj.Stop();
+            if (k > Fps) { float ms = (float)reloj.Elapsed.TotalMilliseconds; total += ms; peor = Mathf.Max(peor, ms); basura += GC.GetAllocatedBytesForCurrentThread() - b0; cuadros++; }
+            yield return null;
+        }
+        Debug.Log($"[BOT] RENDIMIENTO 100 zombis: {total / cuadros:0.00} ms/cuadro, peor {peor:0.0} ms, {basura / cuadros} B/cuadro, errores={errores} {ultimoError}");
     }
 
     void Escribir(Dictionary<string, string> filas)
