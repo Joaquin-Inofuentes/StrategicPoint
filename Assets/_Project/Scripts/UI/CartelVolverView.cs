@@ -26,6 +26,7 @@ namespace SP.UI
         // Muestra el cartel `segundos` aunque el jugador no se este alejando (p. ej. al cruzar la compuerta de bajada de la mansion).
         public static bool Forzado => Time.time < forzarHasta;
         public static void Forzar(float segundos) { forzarHasta = Mathf.Max(forzarHasta, Time.time + segundos); }
+        public static void Soltar() => forzarHasta = 0f;   // cambio de fase: el forzado de la anterior no sigue
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { Actual = null; forzarHasta = 0f; }
