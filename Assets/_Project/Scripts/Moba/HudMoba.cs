@@ -19,6 +19,9 @@ namespace SP.Moba
         readonly Text[] vidaTexto = new Text[2];
         readonly Image[] enfria = new Image[4];
         readonly Text[] habilidad = new Text[4];
+        readonly Button[] mas = new Button[4];
+        SimMoba simulacion;
+        UnidadHeroe jugador;
         readonly Text[] casilla = new Text[DatosMoba.Casillas];
         GameObject tienda, seleccion, pausa, final;
         readonly Button[] compra = new Button[DatosMoba.Objetos.Length];
@@ -140,6 +143,7 @@ namespace SP.Moba
         // ------------------------------------------------------------ partida
         public void Armar(SimMoba sim, UnidadHeroe yo, Texture2D plano, System.Action<int> comprar, System.Action<int> lanzar)
         {
+            simulacion = sim; jugador = yo;
             if (seleccion != null) { Destroy(seleccion); seleccion = null; }
             barras = Vacio(raiz, "Barras");
             juego = Vacio(raiz, "Juego");
@@ -173,6 +177,12 @@ namespace SP.Moba
                 // El nombre va despues del velo de recarga para que siempre se lea; los segundos reemplazan al rango, no lo tapan.
                 habilidad[i] = Texto(img.transform, "", 15, Color.white, Centro, new Vector2(0f, -6f), new Vector2(94f, 48f));
             }
+            for (int i = 0; i < 4; i++)
+            {
+                int n = i;
+                mas[i] = Boton(p, "+ " + teclas[i], 17, UiKit.Primario, Centro, new Vector2(-188f + i * 104f, 72f), new Vector2(98f, 26f), () => simulacion.SubirRango(jugador, n));
+                mas[i].gameObject.SetActive(false);
+            }
             vida = BarraFija(p, new Vector2(-33f, -28f), 394f, 16f, new Color(0.28f, 0.82f, 0.36f));
             mana = BarraFija(p, new Vector2(-33f, -46f), 394f, 12f, new Color(0.3f, 0.55f, 1f));
             xp = BarraFija(p, new Vector2(-282f, -36f), 72f, 8f, UiKit.Dorado);
@@ -186,7 +196,7 @@ namespace SP.Moba
                 var img = Caja(p, UiKit.FilaApagada, Centro, new Vector2(196f + i % 3 * 49f, -31f - i / 3 * 18f), new Vector2(47f, 17f));
                 casilla[i] = Texto(img.transform, "", 11, Color.white, Centro, Vector2.zero, new Vector2(46f, 16f));
             }
-            ayuda = Texto(juego, "Clic der.: mover/atacar · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
+            ayuda = Texto(juego, "Clic der.: mover/atacar · Ctrl+QWER: subir habilidad · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
 
             // Minimapa: el terreno reducido y puntos encima.
             var marco = Caja(juego, UiKit.Placa, new Vector2(0f, 0f), new Vector2(LadoMinimapa * 0.5f + 12f, LadoMinimapa * 0.5f + 12f), new Vector2(LadoMinimapa + 8f, LadoMinimapa + 8f));
@@ -249,15 +259,23 @@ namespace SP.Moba
         void PintarMinimapa(SimMoba sim, UnidadHeroe yo, Vector2 foco)
         {
             var pix = (Color32[])fondoMini.Clone();
+            // Niebla: se oscurece lo que nadie del equipo alcanza a ver (celdas de 3 m).
+            for (int cy = 0; cy < 150; cy += 3)
+                for (int cx = 0; cx < 150; cx += 3)
+                {
+                    if (sim.Visible(new Vector2(cx + 1.5f, cy + 1.5f), yo.Bando)) continue;
+                    for (int y = cy; y < cy + 3; y++)
+                        for (int x = cx; x < cx + 3; x++) { var f = pix[y * 150 + x]; pix[y * 150 + x] = new Color32((byte)(f.r / 2), (byte)(f.g / 2), (byte)(f.b / 2), 255); }
+                }
             foreach (var u in sim.Unidades)
             {
-                if (!u.Viva || u is UnidadHeroe) continue;
+                if (!u.Viva || u is UnidadHeroe || !sim.Visible(u, yo.Bando)) continue;
                 Color32 c = DatosMoba.ColoresDeBando[(int)u.Bando];
                 Punto(pix, u.Pos, u.Tipo == TipoDeUnidad.Nucleo ? 6 : u.Tipo == TipoDeUnidad.Torre ? 3 : u.Tipo == TipoDeUnidad.Monstruo ? 2 : 1, c);
             }
             foreach (var h in sim.Heroes)
             {
-                if (!h.Viva) continue;
+                if (!h.Viva || !sim.Visible(h, yo.Bando)) continue;
                 Punto(pix, h.Pos, 4, h == yo ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 255));
                 Punto(pix, h.Pos, 3, DatosMoba.ColoresDeBando[(int)h.Bando]);
                 Punto(pix, h.Pos, 1, h.Datos.Color);
@@ -290,7 +308,7 @@ namespace SP.Moba
             var tam = raiz.rect.size;
             foreach (var u in sim.Unidades)
             {
-                if (!u.Viva) continue;
+                if (!u.Viva || !sim.Visible(u, yo.Bando)) continue;
                 float alto = u.Tipo == TipoDeUnidad.Heroe ? 3f : u.Tipo == TipoDeUnidad.Torre ? 7.6f : u.Tipo == TipoDeUnidad.Nucleo ? 8.5f : u.Tipo == TipoDeUnidad.Monstruo ? u.Clase == 1 ? 6f : 3f : 1.7f;
                 var v = camara.WorldToViewportPoint(VistaMoba.V(u.Pos, alto));
                 if (v.z <= 0f || v.x < -0.03f || v.x > 1.03f || v.y < -0.03f || v.y > 1.03f) continue;
@@ -324,6 +342,7 @@ namespace SP.Moba
             Llenar(xp, yo.NivelDeHeroe >= DatosMoba.NivelMaximo ? 1f : (float)yo.Experiencia / yo.ParaSubir);
             vidaTexto[0].text = $"{Mathf.CeilToInt(yo.Vida)} / {Mathf.RoundToInt(yo.VidaMax)}";
             vidaTexto[1].text = $"{(int)yo.Mana} / {Mathf.RoundToInt(yo.ManaMax)}";
+            for (int i = 0; i < 4; i++) mas[i].gameObject.SetActive(SimMoba.PuedeSubir(yo, i));
             ficha.text = $"{yo.Bajas}/{yo.Muertes}/{yo.Asistencias}  ·  {yo.Ultimos} ult.";
             oro.text = (int)yo.Oro + " oro";
             for (int i = 0; i < 4; i++)
@@ -332,7 +351,7 @@ namespace SP.Moba
                 int r = yo.Rangos[i];
                 float e = Mathf.Max(0f, yo.Esperas[i]), total = a.Espera * (1f - yo.Recarga);
                 bool sinMana = yo.Mana < a.Mana;
-                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? "nivel " + SimMoba.NivelQueDesbloquea(i)
+                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? (SimMoba.PuedeSubir(yo, i) ? "sin aprender" : "nivel " + SimMoba.NivelQueDesbloquea(i))
                     : e > 0f ? $"<size=20><color=#FFD452>{Mathf.CeilToInt(e)} s</color></size>" : new string('|', r));
                 enfria[i].rectTransform.sizeDelta = new Vector2(98f, r == 0 || sinMana ? 66f : 66f * Mathf.Clamp01(e / total));
                 enfria[i].color = sinMana && r > 0 ? new Color(0.05f, 0.1f, 0.4f, 0.7f) : new Color(0f, 0f, 0f, 0.72f);
@@ -351,7 +370,7 @@ namespace SP.Moba
                 if (anuncios.Count > 0) { var (s, c) = anuncios.Dequeue(); anuncio.text = s; anuncio.color = Color.Lerp(c, Color.white, 0.35f); anuncioHasta = sim.Tiempo + 2.5f; }
                 else anuncio.text = "";
             }
-            if (Time.unscaledTime >= proximoMini || sim.Tiempo >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = 0f; }
+            if (Time.unscaledTime >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = Time.unscaledTime + 0.1f; }
         }
 
         // ------------------------------------------------------------ pausa y final

@@ -195,6 +195,9 @@ namespace SP.EditorTools
                     pico = Math.Max(pico, n.ParticulasVivas);
                     // Entre recuentos (0,2 s) el tope se cuida contando lo pedido, asi que nunca se pasa.
                     if (n.ParticulasVivas > VfxNucleo.TopeDeParticulas) return "cuadro " + c + ": " + n.ParticulasVivas + " particulas, tope " + VfxNucleo.TopeDeParticulas;
+                    foreach (Capa capa in Enum.GetValues(typeof(Capa)))
+                        if (n.Capas[(int)capa].particleCount > VfxNucleo.TopeDe(capa).Particulas) return capa + " pasa su tope declarado";
+                    if (SP.Efectos.PresupuestoDeEfectos.ParticulasVivas < n.ParticulasVivas) return "las particulas no cuentan en el presupuesto global";
                     if (n.Seguidos.Activos > VfxNucleo.MaxSeguidos) return "seguidos " + n.Seguidos.Activos;
                     if (n.FigurasActivas > VfxNucleo.MaxFiguras || n.RayosActivos > VfxNucleo.MaxRayos || n.LucesActivas > VfxNucleo.MaxLuces || n.TextosActivos > VfxNucleo.MaxTextos) return "un pool se pasa";
                     if (c == 120) hijos = n.transform.childCount;
@@ -205,6 +208,47 @@ namespace SP.EditorTools
             }
             finally { foreach (var u in unidades) UnityEngine.Object.DestroyImmediate(u.gameObject); }
         });
+
+        [Coherencia("TOT-VFX-AVISOS")]
+        public static string TotVfx_Avisos()
+        {
+            var vistas = new Dictionary<string, SP.Bestiario.Ataque>();
+            foreach (SP.Bestiario.Ataque a in Enum.GetValues(typeof(SP.Bestiario.Ataque)))
+            {
+                var f = VfxModos.FirmaDeAviso(a);
+                var clave = f.Forma + " " + ColorUtility.ToHtmlStringRGB(f.Color);
+                if (vistas.TryGetValue(clave, out var otro)) return a + " avisa igual que " + otro;
+                vistas[clave] = a;
+            }
+            return vistas.Count == 12 ? null : "se esperaban 12 avisos, hay " + vistas.Count;
+        }
+
+        [Coherencia("TOT-VFX-HISTORIA")]
+        public static string TotVfx_Historia()
+        {
+            var escena = SP.Historia.EscenaDeHistoria.Abrir(SP.Historia.GuionDeCampana.Capitulos[0], SP.Historia.Momento.Antes);
+            var go = new GameObject("vfxh");
+            try
+            {
+                var h = go.AddComponent<VfxHistoria>();
+                h.Tick(0.1f, escena);
+                if (h.Piezas == 0 || h.Piezas > VfxHistoria.MaxPiezas) return "piezas " + h.Piezas + " (tope " + VfxHistoria.MaxPiezas + ")";
+                for (int i = 0; i < 40; i++) h.Tick(0.1f, escena);
+                if (h.Piezas > VfxHistoria.MaxPiezas) return "crece con el tiempo";
+                foreach (var img in h.Lienzo.GetComponentsInChildren<UnityEngine.UI.Image>())
+                {
+                    if (img.raycastTarget) return img.name + " se come los clics";
+                    if (img.name != "Linea" && img.color.a > VfxHistoria.AlfaMaximoDeClima + 0.001f) return img.name + " tapa demasiado: " + img.color.a;
+                }
+                h.Tick(0.1f, null);
+                return h.Lienzo.enabled ? "no se apaga al cerrar la escena" : null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                if (escena != null) UnityEngine.Object.DestroyImmediate(escena.gameObject);
+            }
+        }
 
         // La misma partida MOBA con el puente de efectos escuchando y con -vfxoff tiene que terminar igual.
         static string PartidaMobaConEfectos(bool apagado, out int pedidos)
@@ -221,6 +265,7 @@ namespace SP.EditorTools
                     s.Paso(0.05f);
                     foreach (var e in s.Eventos) VfxModos.Moba(e);
                     s.Eventos.Clear();
+                    VfxModos.EstructurasMoba(s);
                     if (!apagado && VfxNucleo.Existe) VfxNucleo.Actual.Tick(0.05f);
                 }
                 var sb = new System.Text.StringBuilder().Append(s.Tiempo).Append('|').Append(s.Azar.Next());
