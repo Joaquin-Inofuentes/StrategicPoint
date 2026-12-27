@@ -19,6 +19,7 @@ namespace SP.EditorTools
             var go = new GameObject("Soldado_Mil");
             go.transform.position = pos;
             go.AddComponent<Health>();
+            var cuerpo = go.AddComponent<CapsuleCollider>(); cuerpo.radius = 0.45f; cuerpo.height = 1.8f;   // como los soldados reales: el impacto es en el cuerpo
             var s = go.AddComponent<Soldier>();
             s.Configure("Soldado_Mil", equipo, default, vida);
             s.Bootstrap();
@@ -56,9 +57,10 @@ namespace SP.EditorTools
                 try
                 {
                     var d = DatosDeArma.Desde(ficha);
-                    go = fab.Crear(ficha.Id, Vector3.zero, Quaternion.identity);
+                    go = fab.Crear(ficha.Id, new Vector3(0f, 0f, -60f), Quaternion.identity);   // lejos: su propia caja no estorba el tiro
                     var arma = go.GetComponent<ArmaMil>();
                     if (arma == null) { f.Add(ficha.Id + " sin ArmaMil"); continue; }
+                    arma.Datos.Dispersion = 0f;   // la punteria se prueba sin dispersion (un tiro al azar puede errar)
                     float dist = d.Modo == "melee" ? Mathf.Min(0.9f, d.Alcance * 0.8f) : d.Modo == "mina" ? 0.2f : Mathf.Min(4f, d.Alcance * 0.5f);
                     blanco = MilSoldado(TeamId.Enemy, origen + Vector3.forward * dist + Vector3.down * 0.4f);
                     if (d.Modo == "mina") blanco.gameObject.SetActive(false);
@@ -110,11 +112,18 @@ namespace SP.EditorTools
         {
             var c = MilCatalogo(); var f = new List<string>(); var fab = FabricaDePiezas.Actual; fab.Vaciar();
             var piso = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            piso.transform.position = new Vector3(0f, -0.55f, 0f); piso.transform.localScale = new Vector3(400f, 1f, 400f);
-            var rampa = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            rampa.transform.position = new Vector3(100f, -0.45f, 6f); rampa.transform.rotation = Quaternion.Euler(-4f, 0f, 0f); rampa.transform.localScale = new Vector3(30f, 1f, 40f);
+            piso.transform.position = new Vector3(0f, -0.55f, 0f); piso.transform.localScale = new Vector3(60f, 1f, 200f);
+            // rampa: terreno inclinado con SueloDeTerreno, que es como el juego sube pendientes
+            var datos = new TerrainData { heightmapResolution = 65, size = new Vector3(60f, 20f, 200f) };
+            var alturas = new float[65, 65];
+            for (int zi = 0; zi < 65; zi++) for (int xi = 0; xi < 65; xi++) alturas[zi, xi] = Mathf.Clamp01((zi / 64f * 200f - 90f) * 0.08f / 20f);
+            datos.SetHeights(0, 0, alturas);
+            var terreno = Terrain.CreateTerrainGameObject(datos);
+            terreno.transform.position = new Vector3(170f, 0f, -100f);
+            var suelo = new GameObject("SueloMil").AddComponent<SueloDeTerreno>();
+            suelo.terreno = terreno.GetComponent<Terrain>(); suelo.nivelDelAgua = -100f; suelo.mitadJugable = 1000f;
             foreach (var ficha in c.Todos.Where(x => x.Clase == ClaseDePieza.Vehiculo))
-                foreach (var salida in new[] { new Vector3(0f, 0f, 0f), new Vector3(100f, 0.1f, -4f) })
+                foreach (var salida in new[] { new Vector3(0f, 0f, 0f), new Vector3(200f, 0f, -5f) })
                 {
                     Soldier yo = null; GameObject go = null;
                     try
@@ -125,11 +134,13 @@ namespace SP.EditorTools
                         yo = MilSoldado(TeamId.Player, salida + Vector3.right * 4f, 100);
                         if (!v.Vehiculo.Mount(yo, VehicleSeatRole.Driver, true)) { f.Add(ficha.Id + " no se aborda"); continue; }
                         Physics.SyncTransforms();
-                        var p0 = go.transform.position; float yaw0 = go.transform.eulerAngles.y;
+                        var p0 = go.transform.position; 
                         for (int i = 0; i < 40; i++) { v.Motor.Drive(1f, 0f, 0.05f); Physics.SyncTransforms(); }
                         if (Vector3.Distance(p0, go.transform.position) < 1f) f.Add($"{ficha.Id} no avanza ({Vector3.Distance(p0, go.transform.position):0.00} m desde {salida.x})");
-                        for (int i = 0; i < 40; i++) { v.Motor.Drive(1f, 1f, 0.05f); Physics.SyncTransforms(); }
-                        if (Mathf.Abs(Mathf.DeltaAngle(yaw0, go.transform.eulerAngles.y)) < 5f) f.Add(ficha.Id + " no gira");
+                        if (salida.x > 100f && go.transform.position.y - p0.y < 0.02f) f.Add($"{ficha.Id} no sube la rampa");
+                        float girado = 0f;
+                        for (int i = 0; i < 40; i++) { float y0 = go.transform.eulerAngles.y; v.Motor.Drive(1f, 1f, 0.05f); Physics.SyncTransforms(); girado += Mathf.Abs(Mathf.DeltaAngle(y0, go.transform.eulerAngles.y)); }
+                        if (girado < 5f) f.Add($"{ficha.Id} no gira (desde {salida.x})");
                         if (v.Vehiculo.Health.MaxHealth != DatosDeVehiculo.Desde(ficha).Vida) f.Add(ficha.Id + " vida no aplicada");
                     }
                     catch (Exception e) { f.Add(ficha.Id + " excepcion " + e.Message); }
@@ -140,7 +151,7 @@ namespace SP.EditorTools
                     }
                     if (f.Count > 40) return Recortar(f);
                 }
-            UnityEngine.Object.DestroyImmediate(piso); UnityEngine.Object.DestroyImmediate(rampa); fab.Vaciar();
+            UnityEngine.Object.DestroyImmediate(piso); UnityEngine.Object.DestroyImmediate(suelo.gameObject); UnityEngine.Object.DestroyImmediate(terreno); UnityEngine.Object.DestroyImmediate(datos); fab.Vaciar();
             return Recortar(f);
         }
 

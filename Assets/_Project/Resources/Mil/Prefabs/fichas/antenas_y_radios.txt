@@ -1,0 +1,10 @@
+@clase=Interactuable
+antenas_y_radios-01|501|E:tipo=mochila;accion=transmitir;estados=2;efecto=senal|D:texto=Pedir_refuerzos|C:paleta=Oliva;nombre=Radio de mochila|radio
+antenas_y_radios-02|508|E:tipo=mesa;accion=sintonizar;estados=3;efecto=senal|D:texto=Sintonizar|C:paleta=Verde;nombre=Puesto del radioperador|radio
+antenas_y_radios-03|515|E:tipo=mastil;accion=desplegar_mastil;estados=2;efecto=senal|D:texto=Elevar_mastil|C:paleta=Arena;nombre=Mastil de campaña|antena
+antenas_y_radios-04|522|E:tipo=parabolica;accion=apuntar;estados=3;efecto=captura|D:texto=Orientar_plato;radio=4|C:paleta=Gris;nombre=Oreja del cielo|antena
+antenas_y_radios-05|529|E:tipo=radar_barra;accion=encender_radar;estados=2;efecto=senal|D:texto=Encender_radar;radio=30|C:paleta=Oliva;nombre=Barredor rodante|radar
+antenas_y_radios-06|536|E:tipo=yagi;accion=orientar;estados=4;efecto=senal|D:texto=Girar_antena|C:paleta=Azul;nombre=Espina de pescado|antena
+antenas_y_radios-07|543|E:tipo=torre;accion=restablecer;estados=2;efecto=captura|D:texto=Restablecer_enlace;radio=6|C:paleta=Rojo;nombre=Torre de enlace|torre
+antenas_y_radios-08|550|E:tipo=maletin;accion=enlazar;estados=2;efecto=senal|D:texto=Abrir_enlace|C:paleta=Arena;nombre=Maletin satelital|satelite
+antenas_y_radios-09|557|E:tipo=radomo;accion=hackear;estados=3;efecto=captura|D:texto=Entrar_al_radomo;radio=8|C:paleta=Naranja;nombre=Huevo vigia|radar

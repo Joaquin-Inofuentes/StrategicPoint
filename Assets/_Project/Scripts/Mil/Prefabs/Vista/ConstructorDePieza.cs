@@ -105,8 +105,12 @@ namespace SP.Mil.Piezas.Vista
                     m.Tri(P(a, i), P(b, i + 1), P(b, i), afuera);
                 }
             }
-            Tapa(perfil[0], perfil.Length > 1 ? perfil[0].y - perfil[1].y : -1f);
-            Tapa(perfil[perfil.Length - 1], perfil.Length > 1 ? perfil[perfil.Length - 1].y - perfil[perfil.Length - 2].y : 1f);
+            // perfil cerrado (primer punto = ultimo: tubos y aros) no lleva tapas: taparlo dejaba discos llenos
+            if ((perfil[0] - perfil[perfil.Length - 1]).sqrMagnitude > 1e-10f)
+            {
+                Tapa(perfil[0], perfil.Length > 1 ? perfil[0].y - perfil[1].y : -1f);
+                Tapa(perfil[perfil.Length - 1], perfil.Length > 1 ? perfil[perfil.Length - 1].y - perfil[perfil.Length - 2].y : 1f);
+            }
             void Tapa(Vector2 p, float sentido)
             {
                 if (p.x <= 1e-5f) return;

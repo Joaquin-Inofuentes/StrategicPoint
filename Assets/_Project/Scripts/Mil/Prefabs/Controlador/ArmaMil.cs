@@ -87,6 +87,7 @@ namespace SP.Mil.Piezas.Controlador
             }
             Municion--; Disparos++;
             Vista.Disparo();
+            if (Municion == 0) Vista.Estado(1, 1f);   // lo que se lanza (cohete, arpon) desaparece al quedarse sin municion
             return true;
         }
 
@@ -120,7 +121,7 @@ namespace SP.Mil.Piezas.Controlador
         {
             if (Datos == null) return;
             if (enfriamiento > 0f) enfriamiento -= dt;
-            if (RecargaRestante > 0f) { RecargaRestante -= dt; if (RecargaRestante <= 0f) { RecargaRestante = 0f; Municion = Datos.Cargador; } }
+            if (RecargaRestante > 0f) { RecargaRestante -= dt; if (RecargaRestante <= 0f) { RecargaRestante = 0f; Municion = Datos.Cargador; Vista.Estado(0, 1f); } }
             if (rafaga > 0 && (esperaDeRafaga -= dt) <= 0f)
             {
                 esperaDeRafaga = Datos.Cadencia * 0.2f; rafaga--;

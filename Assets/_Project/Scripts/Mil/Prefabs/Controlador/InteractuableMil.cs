@@ -93,6 +93,7 @@ namespace SP.Mil.Piezas.Controlador
             UsosHechos++;
             Estado = (Estado + 1) % Datos.Estados;
             Vista.Estado(Estado, 1f);
+            if (Destructible) Vista.Dano(Estado > 0 ? 0f : Vida / (float)Mathf.Max(1, Datos.Vida));   // desguazar tambien deja restos
             Efecto(actor);
             return true;
         }
