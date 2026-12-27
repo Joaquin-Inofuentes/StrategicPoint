@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace SP.Mil.Fx.Controlador
 {
-    // Cablea eventos de SP.Vfx a efectos "mil". Apagado por defecto: se enciende con el argumento -vfxmil,
-    // con PlayerPrefs "vfx.mil" = 1 o con EnganchesMil.Activar(true).
+    // Cablea eventos de SP.Vfx a efectos "mil". Encendido de fabrica al jugar (SP.Mil.Juego.ContenidoMil: opcion de
+    // CONTENIDO y argumento -vfxmil si|no). En las pruebas del editor no se enciende solo.
     public static class EnganchesMil
     {
         public const string Ajuste = "vfx.mil";
@@ -34,7 +34,7 @@ namespace SP.Mil.Fx.Controlador
         static void Leer()
         {
             estados.Clear();
-            Activar(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-vfxmil") >= 0 || PlayerPrefs.GetInt(Ajuste, 0) == 1);
+            Activar(SP.Mil.Juego.ContenidoMil.Efectos);
         }
 
         public static void Activar(bool si)
@@ -48,7 +48,9 @@ namespace SP.Mil.Fx.Controlador
         // Los manejadores salen en negativo para no chocar con los de VfxSeguidos.
         static int Sustituir(string clave, Vector3 punto, Vector3 normal, float escala, Transform sigue, float segundos)
         {
-            if (!Tabla.TryGetValue(clave, out var id)) return 0;
+            if (!Tabla.TryGetValue(clave, out var ficha)) return 0;
+            var id = SP.Mil.Juego.VarianteDeEfecto.Elegir(clave, ficha);
+            if (id == null) return 0;
             if (sigue == null) return -FxMil.Lanzar(id, punto, normal, escala);
             int m = FxMil.Seguir(id, sigue, segundos > 0f ? segundos : 600f);
             if (m != 0 && System.Enum.TryParse(clave.Substring(clave.IndexOf(':') + 1), out EstadoVfx e))

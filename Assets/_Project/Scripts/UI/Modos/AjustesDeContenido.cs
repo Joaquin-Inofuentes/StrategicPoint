@@ -10,7 +10,8 @@ namespace SP.UI
     public static partial class PanelAjustesExtra
     {
         public const string BotonContenido = "Contenido", BotonClima = "ClimaEnNiveles", BotonTormenta = "TormentaDeCuenca",
-            BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales";
+            BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales",
+            BotonEfectosMil = "EfectosDelCatalogo", BotonDecoradoMil = "DecoradoDelCatalogo";
 
         static void PrepararContenido(RectTransform panel)
         {
@@ -31,6 +32,8 @@ namespace SP.UI
             Interruptor(BotonBestiarioZombi, "BESTIARIO EN SAL NEGRA *", () => SP.Bestiario.BestiarioEnCampana.Activo = !SP.Bestiario.BestiarioEnCampana.Activo);
             Interruptor(BotonBestiarioSoldados, "BESTIARIO EN DOMINIO *", () => SP.Bestiario.NeutralesDeBestiario.Activo = !SP.Bestiario.NeutralesDeBestiario.Activo);
             Interruptor(BotonIa, "IA TACTICA DE OFICIALES", () => SP.Ai.Goap.InterruptorGoap.Opcion = !SP.Ai.Goap.InterruptorGoap.Opcion);
+            Interruptor(BotonEfectosMil, "EFECTOS DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Efectos = !SP.Mil.Juego.ContenidoMil.Efectos);
+            Interruptor(BotonDecoradoMil, "DECORADO DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Decorado = !SP.Mil.Juego.ContenidoMil.Decorado);
             Texto(panel, font, VistaDeContenido.Titulo, "CONTENIDO", 30, TextAnchor.MiddleCenter, EstiloDeAjustes.Dorado);
             Texto(panel, font, VistaDeContenido.Nota, SP.Core.Loc.T("* HASTA CERRAR EL JUEGO"), 15, TextAnchor.MiddleCenter, EstiloDeAjustes.Etiqueta);
             Boton(panel, font, VistaDeContenido.Volver, SP.Core.Loc.T("VOLVER"), () => vista.Mostrar(false));
@@ -65,6 +68,8 @@ namespace SP.UI
             Poner(panel, BotonBestiarioZombi, SiNo(SP.Bestiario.BestiarioEnCampana.Activo));
             Poner(panel, BotonBestiarioSoldados, SiNo(SP.Bestiario.NeutralesDeBestiario.Activo));
             Poner(panel, BotonIa, SiNo(SP.Ai.Goap.InterruptorGoap.Opcion));
+            Poner(panel, BotonEfectosMil, SiNo(SP.Mil.Juego.ContenidoMil.Efectos));
+            Poner(panel, BotonDecoradoMil, SiNo(SP.Mil.Juego.ContenidoMil.Decorado));
         }
     }
 
@@ -77,7 +82,7 @@ namespace SP.UI
         static readonly string[] Filas =
         {
             PanelAjustesExtra.BotonClima, PanelAjustesExtra.BotonTormenta, PanelAjustesExtra.BotonBestiarioZombi, PanelAjustesExtra.BotonBestiarioSoldados,
-            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales,
+            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonEfectosMil, PanelAjustesExtra.BotonDecoradoMil, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales,
         };
 
         public bool Visible { get; private set; }
