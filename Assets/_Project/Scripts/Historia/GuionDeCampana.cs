@@ -178,7 +178,7 @@ namespace SP.Historia
                 {
                     new Aviso(13f, -1, Quien.Kes, "Pegados al blindado. Yo miro las alturas."),
                     new Aviso(100f, 3, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
-                    new Aviso(200f, 4, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
+                    new Aviso(200f, 5, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
                 },
                 Diario = "Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.",
             },

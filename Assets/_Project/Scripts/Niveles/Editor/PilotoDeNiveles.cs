@@ -207,7 +207,7 @@ namespace SP.EditorTools
                 puente.Usando = () => aTiroDeUso;
                 EmpujarBlindado(puente, dt);
             }
-            uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("planos"));
+            uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("morteros") || fase.Contains("planos"));
 
             // Con un enemigo encima se frena a pelear; si no, avanza.
             if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))

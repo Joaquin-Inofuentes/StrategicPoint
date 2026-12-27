@@ -57,6 +57,7 @@ namespace SP.Niveles
             CargasDesactivadas = 0; TiempoDeColumna = 0f; PuenteVolado = false; usoDeBarricada = 0f; enCargas = false; contraataque = null; caminoPoblado = false; avisoDeMinas = false;
             if (barricada != null) barricada.SinDemolicion = true;
             CableCortado = false; OficialDelPuesto = null; usoDeCable = 0f; refuerzoDelPuesto = false;
+            for (int i = 0; i < 2; i++) { morteros[i] = null; sabotaje[i] = 0f; }
             int n = cargas != null ? cargas.Length : 0;
             avance = new float[n];
             desactivada = new bool[n];
@@ -81,6 +82,10 @@ namespace SP.Niveles
             f3.alForzar = () => { for (int i = 0; i < avance.Length; i++) Desactivar(i); };
             f3.limite = SegundosParaDesactivar;
             f3.motivoAlAgotar = "EL PUENTE VOLO POR LOS AIRES";
+
+            var baterias = AgregarFase("morteros", "CALLÁ LOS 2 MORTEROS DE LA OTRA ORILLA: BAJÁ AL OPERADOR O USÁ [E]", PuntoDeMortero, TickMorteros);
+            baterias.alEntrar = EntrarEnMorteros;
+            baterias.alForzar = () => { for (int i = 0; i < 2; i++) Silenciar(i); };
 
             var f4 = AgregarFase("asegurar", "ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA", () => Punto("M_Obj_4"), TickAsegurar);
             f4.alEntrar = EntrarEnOrilla;
@@ -197,6 +202,10 @@ namespace SP.Niveles
         Vector3 PuntoDelCable() => Punto("M_Obj_3") + DesvioDelPuesto;
         public static readonly Vector3 DesvioDelPuesto = new Vector3(-26f, 0f, -15f);
         bool refuerzoDelPuesto;
+        readonly Soldier[] morteros = new Soldier[2];
+        readonly float[] sabotaje = new float[2];
+        public const float SegundosParaSabotear = 3f;
+        public int MorterosSilenciados { get { int n = 0; for (int i = 0; i < morteros.Length; i++) if (!Vivo(morteros[i])) n++; return n; } }
         Vector3 PuntoDelPuesto() => Vivo(OficialDelPuesto) ? OficialDelPuesto.transform.position : PuntoDelCable();
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
@@ -246,7 +255,8 @@ namespace SP.Niveles
         {
             enCargas = true;
             Avisar("TANQUE AL NORTE: USÁ EL BLINDADO", 4f);
-            EnemigoMortero.Aplicar(AparecerEn("Enemigo_Puente_Mortero", "M_Mortero_1"));
+            morteros[0] = AparecerEn("Enemigo_Puente_Mortero", "M_Mortero_1");
+            EnemigoMortero.Aplicar(morteros[0]);
             for (int i = 0; i < 4; i++) Aparecer("Enemigo_Puente_" + (i + 1), "rio", i);
         }
 
@@ -297,6 +307,62 @@ namespace SP.Niveles
             AudioDirector.PlayAt(SfxKind.VoladuraPuente, Punto("M_Obj_3"), 1f);
         }
 
+        // -------------------------------------------------------------- morteros de la otra orilla (antes de asegurarla)
+        void EntrarEnMorteros()
+        {
+            enCargas = false;
+            AvisoUnico.Fijo("nivel_accion", null);
+            for (int i = 0; i < 2; i++)
+            {
+                sabotaje[i] = 0f;
+                if (Vivo(morteros[i])) continue;
+                // El primero entro con el puente; si ya lo bajaron, queda bajado. El segundo entra ahora.
+                if (i == 0 && morteros[0] != null) continue;
+                morteros[i] = AparecerEn(i == 0 ? "Enemigo_Puente_Mortero" : "Enemigo_Orilla_Mortero", "M_Mortero_" + (i + 1));
+                EnemigoMortero.Aplicar(morteros[i]);
+            }
+        }
+
+        Vector3 PuntoDeMortero()
+        {
+            var j = Jugador != null ? Jugador() : null;
+            var desde = j != null ? j.transform.position : Punto("M_Obj_3");
+            var mejor = Punto("M_Obj_4"); float d = float.MaxValue;
+            for (int i = 0; i < 2; i++)
+            {
+                if (!Vivo(morteros[i])) continue;
+                float m = DistanciaPlana(morteros[i].transform.position, desde);
+                if (m < d) { d = m; mejor = morteros[i].transform.position; }
+            }
+            return mejor;
+        }
+
+        bool TickMorteros(float dt)
+        {
+            var j = Jugador != null ? Jugador() : null;
+            bool usando = Usando != null && Usando();
+            int cercano = -1;
+            for (int i = 0; i < 2; i++)
+            {
+                if (!Vivo(morteros[i])) continue;
+                bool cerca = j != null && DistanciaPlana(j.transform.position, morteros[i].transform.position) <= RadioDeUso;
+                if (cerca) cercano = i;
+                if (cerca && usando) SP.Operacion.UiDeInteraccion.Marcar();
+                sabotaje[i] = Progreso(sabotaje[i], dt, cerca && usando);
+                if (sabotaje[i] >= SegundosParaSabotear) Silenciar(i);
+            }
+            Accion(cercano >= 0 && Vivo(morteros[cercano]), "MANTENÉ [E] PARA SABOTEAR EL MORTERO", cercano >= 0 ? sabotaje[cercano] : 0f);
+            if (MorterosSilenciados < 2) return false;
+            return Despejada();
+        }
+
+        void Silenciar(int i)
+        {
+            var s = morteros[i];
+            if (Vivo(s)) s.Health.AplicarDanoDeGuion(s.Health.Current);
+            GameLog.Line($"[Nivel] N3: mortero {i + 1} silenciado");
+        }
+
         // -------------------------------------------------------------- fase 4: otra orilla
         void EntrarEnOrilla()
         {
@@ -304,7 +370,6 @@ namespace SP.Niveles
             AvisoUnico.Fijo("nivel_accion", null);
             TiempoDeColumna = 0f;
             DibujarZona();
-            EnemigoMortero.Aplicar(AparecerEn("Enemigo_Orilla_Mortero", "M_Mortero_2"));
             contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(16f, 6, 1.2f, "norte"), new Oleada(10f, 3, 1.2f, "norte"), new Oleada(8f, 3, 1.2f, "norte") }, CrearDeOleada, 17)   // 5 + 6 + 3 + 3: el tope es el total, o el ultimo no sale si no muere nadie (00:00 eterno)
             { EsperaSinEnemigos = EsperaEntreOleadasSinEnemigos };
         }
