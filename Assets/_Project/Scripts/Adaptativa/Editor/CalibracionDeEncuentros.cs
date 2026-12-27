@@ -24,11 +24,13 @@ namespace SP.EditorTools
     // habilidad fija manejan a TODA la escuadra (su IA queda Anulada): cambian error de punteria, tiempo de reaccion y uso de cobertura.
     //   unity_cola.sh calibrar -nographics -executeMethod SP.EditorTools.CalibracionDeEncuentros.Correr
     //       [-encuentro nivel3|operacion|dominio] [-calbot novato|medio|experto] [-semillas 10] [-tope 150] [-topenivel 420]
+    //       [-solo apagada] [-salida Logs/otra.tsv]
     // Cada partida agrega una fila a Logs/adapt_campana.tsv; las que ya estan no se repiten (se puede retomar).
     [InitializeOnLoad]
     public static class CalibracionDeEncuentros
     {
-        const string Clave = "SP.Calibracion.activa", Archivo = "Logs/adapt_campana.tsv";
+        const string Clave = "SP.Calibracion.activa";
+        static string Archivo => Arg("-salida", "Logs/adapt_campana.tsv");
         const float Paso = 0.05f, Vista = 40f;
 
         sealed class Bot
@@ -116,7 +118,7 @@ namespace SP.EditorTools
             for (int s = 0; s < semillas; s++)
                 foreach (var e in Encuentros.Where(x => soloE.Length == 0 || x == soloE))
                     foreach (var b in Bots.Where(x => soloB.Length == 0 || x.Nombre == soloB))
-                        foreach (bool on in new[] { false, true })
+                        foreach (bool on in Arg("-solo", "") == "apagada" ? new[] { false } : new[] { false, true })
                         {
                             var c = new Corrida { Encuentro = e, Bot = b, Prendida = on, Semilla = 100 + s };
                             if (!hechas.Any(l => l.StartsWith(Fila(c), StringComparison.Ordinal))) cola.Enqueue(c);
