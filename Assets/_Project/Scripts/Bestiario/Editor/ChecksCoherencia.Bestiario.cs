@@ -104,13 +104,14 @@ namespace SP.EditorTools
             NavMeshDataInstance malla;
             int indice;
 
-            public Sala()
+            public Sala(Action<Transform> obstaculos = null)   // los obstaculos entran en la malla de navegacion
             {
                 Sesion.Reiniciar(); Infectado.Vivos.Clear(); CampoDePeligros.Limpiar();
                 CampoDePeligros.AlPedirCrias = (p, n) => Crias += n;
                 Raiz = new GameObject("Sala").transform;
                 var piso = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 piso.transform.SetParent(Raiz, false); piso.transform.position = new Vector3(0f, -0.5f, 0f); piso.transform.localScale = new Vector3(60f, 1f, 60f);
+                obstaculos?.Invoke(Raiz);
                 Physics.SyncTransforms();
                 var fuentes = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(Raiz, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);

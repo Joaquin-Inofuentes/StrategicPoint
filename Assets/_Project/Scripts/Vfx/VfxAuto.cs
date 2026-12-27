@@ -15,7 +15,8 @@ namespace SP.Vfx
         const float ImpactosPorSegundo = 20f;
         static readonly List<IDisposable> subs = new List<IDisposable>();
         static float cupo = 6f, ultimo;
-        static bool enganchado;
+        static bool enganchado, escenaDeJuego;
+        static Scene escenaVista;
 
         public static bool Enganchado => enganchado;
         public static int Caidas { get; private set; }
@@ -61,8 +62,15 @@ namespace SP.Vfx
 
         static bool EnJuego()
         {
-            var escena = SceneManager.GetActiveScene().name;
-            return Application.isPlaying && escena.StartsWith("SC_", StringComparison.Ordinal) && escena != "SC_MainMenu" && escena != "SC_Loading";
+            if (!Application.isPlaying) return false;
+            var activa = SceneManager.GetActiveScene();
+            if (activa != escenaVista)   // .name crea un string: se pide solo al cambiar de escena
+            {
+                escenaVista = activa;
+                var n = activa.name;
+                escenaDeJuego = n.StartsWith("SC_", StringComparison.Ordinal) && n != "SC_MainMenu" && n != "SC_Loading";
+            }
+            return escenaDeJuego;
         }
 
         static void AlImpactar(Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId bando)
@@ -77,12 +85,14 @@ namespace SP.Vfx
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; }
+        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; escenaVista = default; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
-            if (!AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) Enganchar();
+            if (AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) return;
+            Enganchar();
+            VfxVigia.Crear();
         }
     }
 }

@@ -35,6 +35,7 @@ namespace SP.Secuencias
                 if (menu == null || menu.BotonZombi == null) continue;
                 var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi, menu.BotonJugar);
                 if (Application.isPlaying && AutoSecuencia.Activa) AutoSecuencia.DesdeElMenu(boton);
+                if (Application.isPlaying && RecorridoSecuencia.Activo) RecorridoSecuencia.Empezar();
                 return;
             }
         }
