@@ -210,6 +210,7 @@ public partial class Grabador
 
         // Su hecho: el mismo escenario de la prueba de edicion, ahora en Play.
         Cartel(titulo + "\n> " + hecho.Texto);
+        a.ReiniciarReloj();
         hecho.Montar(a);
         bool cumplido = false; float th = 0f;
         while (th < hecho.Segundos)

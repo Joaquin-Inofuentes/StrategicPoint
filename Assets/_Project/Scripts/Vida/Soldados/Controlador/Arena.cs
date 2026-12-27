@@ -55,6 +55,8 @@ namespace SP.Vida.Tropa
         }
 
         public Transform Raiz => raiz;
+        // En Play la arena ya lleva segundos andando (caminar, correr) cuando empieza el hecho: su reloj arranca en 0 como en edicion.
+        public void ReiniciarReloj() => T = 0f;
         public Vector3 P(float x, float z, float y = -1f) => Origen + new Vector3(x, y < 0f ? Pivote : y, z);
 
         public Soldier PonerSujeto(string id, float x = 0f, float z = 0f, TeamId bando = TeamId.Player)
