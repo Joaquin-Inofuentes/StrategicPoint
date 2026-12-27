@@ -8,7 +8,7 @@ namespace SP.Ambiente
 
     // Huracan de zona: rafagas anunciadas que empujan (a cubierto de una pared no), desvian balas y tiran objetos; despues de
     // unas cuantas pasa el ojo (sin viento, se ve y se oye bien) y vuelve la pared soplando para el otro lado. Lluvia y relampagos.
-    public sealed class Huracan : Peligro
+    public sealed partial class Huracan : Peligro
     {
         public Vector3 Direccion = Vector3.right;
         public float VientoBase = 3f, VientoDeRafaga = 16f;
@@ -182,7 +182,7 @@ namespace SP.Ambiente
                 cuerpos.Clear(); cuerpos.AddRange(Afectables.EnCaja(Centro, new Vector3(Tamano.x * 0.5f, Tamano.y, Tamano.z * 0.5f), Quaternion.identity, alcanzados));
             }
             float empuje = Fase == FaseDelHuracan.Ojo ? 0f : Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
-            if (empuje > 0f)
+            if (empuje > 0f && SP.Red.Sesion.TengoAutoridad)   // un cliente solo ve la tormenta
                 foreach (var h in cuerpos)
                     if (h != null && h.IsAlive && Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
 

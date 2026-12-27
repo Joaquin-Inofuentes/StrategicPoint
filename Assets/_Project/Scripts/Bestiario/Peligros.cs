@@ -64,6 +64,7 @@ namespace SP.Bestiario
         public static Peligro Crear(TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, int autor, Color color, float demora = 0f, Vector3 vel = default)
         {
             var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel, Color = color, Id = ++creados };
+            if (tipo == TipoDePeligro.Marca && dano > 0) p.Demora += InfectadoDeBestiario.MargenDeRed();   // con jugadores remotos se avisa antes
             if (Activos.Count >= Tope) { Borrar(Activos[0].Dibujo); Activos.RemoveAt(0); }
             string clave = $"Peligro_{tipo}_{radio:0.00}_{ColorUtility.ToHtmlStringRGB(color)}";
             var go = p.Dibujo = Reusar(clave);

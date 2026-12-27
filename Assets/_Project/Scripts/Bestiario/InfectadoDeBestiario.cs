@@ -390,7 +390,7 @@ namespace SP.Bestiario
             // El grito queda apuntado en la segunda mitad del aviso: ahi hay tiempo de correrse al costado.
             if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.5f) Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
-            if (Amague < a.Aviso) return true;
+            if (Amague < a.Aviso + MargenDeRed()) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);
             Golpear(o, objetivos, hacia, dist);
             return true;

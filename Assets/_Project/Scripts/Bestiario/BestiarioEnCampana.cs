@@ -46,7 +46,7 @@ namespace SP.Bestiario
             var todos = CatalogoDeEnemigos.Todos;
             FichaDeEnemigo f;
             do f = todos[azar.Next(todos.Count)]; while (!Sirve(f));
-            var bestia = InfectadoDeBestiario.Crear(n.transform, f, 900 + creados++);
+            var bestia = InfectadoDeBestiario.Crear(n.transform, f, 1200 + creados++);   // 900-999 son de figurantes y del jefe: en red se reconocen por este numero
             bestia.Aparecer(donde);
             bestia.Mordida = Mordida;
             n.Especiales.Add(bestia);
