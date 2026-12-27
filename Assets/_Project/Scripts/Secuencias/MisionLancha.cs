@@ -54,11 +54,27 @@ namespace SP.Secuencias
             Huracan.Centro = lancha.position;
             Huracan.Paso(dt);
             if (Huracan.Fase != antes && Huracan.Fase == FaseDelHuracan.Aviso) Hud.Cartel("¡VIENE UNA RAFAGA! AGUANTA EL TIMON", 2.5f);
+            Cielo(Mathf.MoveTowards(temporal, 1f, dt * 0.4f));
             Lateral = Mathf.Clamp(Lateral + Huracan.VientoEn(lancha.position).x * DerivaPorViento * dt, -MedioRio + 2f, MedioRio - 2f);
+        }
+
+        static readonly Color CieloSereno = new Color(0.56f, 0.66f, 0.72f), CieloDeTormenta = new Color(0.23f, 0.27f, 0.31f);
+        static readonly Color LuzSerena = new Color(0.50f, 0.58f, 0.66f), LuzDeTormenta = new Color(0.30f, 0.34f, 0.42f);
+        float temporal;
+
+        // El cielo se cierra al entrar al huracan y se abre al salir.
+        void Cielo(float k)
+        {
+            temporal = k;
+            var c = Color.Lerp(CieloSereno, CieloDeTormenta, k);
+            RenderSettings.fogColor = c; Camara.backgroundColor = c;
+            RenderSettings.fogEndDistance = Mathf.Lerp(230f, 150f, k);
+            RenderSettings.ambientLight = Color.Lerp(LuzSerena, LuzDeTormenta, k);
         }
 
         void QuitarHuracan()
         {
+            if (Camara != null && temporal > 0f) Cielo(0f);
             if (Huracan == null) return;
             Peligro.Activos.Remove(Huracan);
             Piezas.Borrar(Huracan.gameObject);
