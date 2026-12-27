@@ -670,7 +670,7 @@ namespace SP.EditorTools
             SP.Core.ActorRegistry.Invalidate();
             kes.Brain.CancelOrder();
             SimulateSeconds(0.4f);
-            Check($"Uno a 14 m (fuera del radio de 10 m) pero DENTRO DEL CONO y con linea de tiro tambien se ve ({(kes.Brain.CurrentTarget != null ? kes.Brain.CurrentTarget.DisplayName : "ninguno")})",
+            Check($"Uno a 14 m (fuera del radio de 10 m) pero DENTRO DEL CONO y con linea de tiro tambien se ve ({(kes.Brain.CurrentTarget != null ? kes.Brain.CurrentTarget.DisplayName : "ninguno")}, vision x{SP.Efectos.InfluenciaDeCampo.VisionEfectiva:0.00}, ceniza={DaVinci.VFXFinal.View.Effects.Ex06_ClimaView.AnyAsh})",
                 kes.Brain.CurrentTarget == lejos);
             kes.transform.rotation = Quaternion.LookRotation(Vector3.back);
             kes.Brain.CancelOrder();

@@ -174,7 +174,7 @@ namespace SP.EditorTools
             {
                 float ahora = 100f;
                 Atropello.Reloj = () => ahora;
-                var victima = DomSoldado(d, TeamId.Enemy, Vector3.forward);
+                var victima = DomSoldado(d, TeamId.Enemy, Vector3.forward * 0.5f);
                 victima.Health.EscalarMaximo(1000, 1f);
                 int vida = victima.Health.Current;
                 Atropello.Barrer(vehiculo.transform, null, 24f, null);
