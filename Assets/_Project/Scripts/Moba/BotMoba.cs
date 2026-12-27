@@ -309,6 +309,15 @@ namespace SP.Moba
                     case FormaDeHabilidad.Barrera:
                         if (blanco != null && SimMoba.Distancia(yo, blanco) < a.Alcance && s.Lanzar(yo, i, Vector2.Lerp(yo.Pos, blanco.Pos, huyendo ? 0.5f : 1.1f))) return;
                         break;
+                    case FormaDeHabilidad.Canje:
+                    {
+                        // Cambiar de lugar solo conviene si arrastra al rival bajo la torre propia o si escapando deja atras al que estorba.
+                        if (blanco == null || Vector2.Distance(yo.Pos, blanco.Pos) > a.Alcance) break;
+                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, x => x.Tipo == TipoDeUnidad.Torre && x.Bando == yo.Bando) != null;
+                        bool estorba = huyendo && Vector2.Distance(blanco.Pos, casa) < Vector2.Distance(yo.Pos, casa);
+                        if ((bajoLaMia || estorba) && s.Lanzar(yo, i, blanco.Pos, blanco)) return;
+                        break;
+                    }
                     case FormaDeHabilidad.Senuelo:
                         if (u != null && Vector2.Distance(yo.Pos, u.Pos) < 11f && s.Lanzar(yo, i, Vector2.Lerp(yo.Pos, u.Pos, 0.7f))) return;
                         break;
