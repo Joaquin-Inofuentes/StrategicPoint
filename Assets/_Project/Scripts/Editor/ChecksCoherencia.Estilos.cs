@@ -107,6 +107,7 @@ namespace SP.EditorTools
                 s.Health.TakeDamage(20, -1);
                 int fuera = 100 - s.Health.Current;
                 InfluenciaDeCampo.Agregar(TipoDeInfluencia.Crater, new Vector3(5f, 0f, 0f), 1.75f, 0f);
+                s.Brain.Tick(0.02f);   // en modo Editor el cerebro se engancha a su soldado en el primer tick
                 bool adentro = false;
                 for (int i = 0; i < 400 && !adentro; i++) { s.Brain.TickCrater(0.02f); adentro = s.Motor.IsCrouching && s.Brain.EnCrater; }
                 if (!adentro) return "la IA no llego al crater: " + s.transform.position;
