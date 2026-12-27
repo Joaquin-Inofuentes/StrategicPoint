@@ -10,6 +10,43 @@ namespace SP.EditorTools
 {
     public static partial class ChecksCoherencia
     {
+        // El capitulo 6 con y sin la tormenta (la zona entera o la pared que acompaña al grupo): caidas, derrotas y golpes.
+        //   -executeMethod SP.EditorTools.ChecksCoherencia.MedirTormenta
+        public static void MedirTormenta()
+        {
+            foreach (var modo in new[] { "sin", "zona entera", "pared junto al grupo" })
+            {
+                int caidas = 0, derrotas = 0, golpes = 0, terminadas = 0; float tiempo = 0f; int aLaGente = 0;
+                for (int semilla = 1; semilla <= 10; semilla++)
+                    EnCapitulo(6, (juego, n) =>
+                    {
+                        var h = modo == "sin" ? null : SP.Ambiente.TormentaDeCuenca.Crear(n, n.transform);
+                        n.Automatico = true;
+                        n.Empezar();
+                        float grano = 0f;
+                        while (n.Fase != FaseDelNivel.Completado && n.Tiempo < 900f && n.Derrotas < 4)
+                        {
+                            n.Paso(0.05f);
+                            if (h == null) continue;
+                            bool sopla = SP.Ambiente.TormentaDeCuenca.Sopla(n.Fase);
+                            if (h.gameObject.activeSelf != sopla) h.gameObject.SetActive(sopla);
+                            if (!sopla) continue;
+                            if (modo != "zona entera") SP.Ambiente.TormentaDeCuenca.Acompanar(h, n);
+                            int antes = 0; foreach (var p in n.Supervivientes) antes += p.Salud.Current;
+                            h.Paso(0.05f);
+                            if (modo != "zona entera") SP.Ambiente.TormentaDeCuenca.Arenar(h, n, 0.05f, ref grano);
+                            foreach (var p in n.Supervivientes) antes -= p.Salud.Current;
+                            aLaGente += antes;
+                        }
+                        caidas += n.Caidas; derrotas += n.Derrotas; tiempo += n.Tiempo; golpes += h != null ? h.Impactos : 0;
+                        if (n.Fase == FaseDelNivel.Completado) terminadas++;
+                        return 0;
+                    }, semilla);
+                Debug.Log($"[Tormenta] {modo}: terminadas {terminadas}/10, caidas {caidas}, derrotas {derrotas}, golpes {golpes}, vida que le saco al grupo {aLaGente}, tiempo medio {tiempo / 10f:0}s");
+            }
+            EditorApplication.Exit(0);
+        }
+
         // Partidas automaticas por semilla, en los capitulos y las arenas. Informe en Temp/corridas_semillas.txt.
         //   -executeMethod SP.EditorTools.ChecksCoherencia.CorridasPorSemilla [-caps 1,2] [-semillas 1,2,3] [-sinarenas]
         public static void CorridasPorSemilla()
