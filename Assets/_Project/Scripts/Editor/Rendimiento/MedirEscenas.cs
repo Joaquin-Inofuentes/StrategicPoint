@@ -262,7 +262,9 @@ namespace SP.EditorTools
             string clave = nombre.Contains(".") && nombre.Contains("()") ? nombre : padre.Length > 0 ? padre + " > " + nombre : nombre;
             ms.TryGetValue(clave, out var a); ms[clave] = a + propio;
             gc.TryGetValue(clave, out var b); gc[clave] = b + Math.Max(0, gcPropio);
-            string nuevoPadre = nombre.Contains("()") ? nombre : padre;
+            // Las muestras propias del juego ("T.x", "Exp.x", "PID.x") tambien nombran a sus hijas.
+            bool muestra = nombre.StartsWith("T.") || nombre.StartsWith("Exp.") || nombre.StartsWith("PID.");
+            string nuevoPadre = nombre.Contains("()") ? nombre : muestra ? padre + " > " + nombre : padre;
             foreach (var h in hijos) Sumar(v, h, nuevoPadre, ms, gc);
         }
 
