@@ -122,6 +122,7 @@ public partial class Grabador
         var filtro = (Arg("-tipos") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
         var tipos = RepartoDeTropa.Catalogo.Todos.Where(f => filtro.Length == 0 || filtro.Contains(f.Id) || filtro.Contains(f.Familia)).ToList();
         Log("Vida soldados: " + tipos.Count + " tipos");
+        if (Arg("-atlas") != null) { yield return Atlas(banco, tipos, Arg("-atlas"), Arg("-sinRotulos") != null); yield break; }
         Application.logMessageReceived += ContarErrores;
         foreach (var f in tipos)
         {
@@ -249,6 +250,68 @@ public partial class Grabador
         a.Desmontar();
         yield return null;
         yield return null;
+    }
+
+    // Atlas JPG de 2560 px: cada tipo en la pose de su clip propio. Con -sinRotulos pone solo una letra (revision ciega).
+    IEnumerator Atlas(BancoDeTropa banco, List<FichaDeSoldado> tipos, string salida, bool sinRotulos)
+    {
+        const int Ancho = 2560, Columnas = 5; const float Celda = 3.2f, Fila = 3.4f;
+        var fabrica = new FabricaDeTropa(banco.prefabAliado, banco.prefabEnemigo);
+        var lejos = new Vector3(0f, 0f, 40f);
+        var propios = new List<GameObject>();
+        int filas = Mathf.Max(1, Mathf.CeilToInt(tipos.Count / (float)Columnas));
+        for (int i = 0; i < tipos.Count; i++)
+        {
+            var f = tipos[i];
+            var lugar = lejos + new Vector3((i % Columnas) * Celda, SoldierMotor.PivoteSobrePiso + (filas - 1 - i / Columnas) * Fila, 0f);
+            var go = fabrica.Crear(f.Id, lugar, Quaternion.identity);
+            propios.Add(go);
+            var vivo = go.GetComponent<SoldadoVivo>();
+            vivo.enabled = false; vivo.Soltar();
+            foreach (var c in go.GetComponents<MonoBehaviour>()) c.enabled = false;
+            var s = go.GetComponent<Soldier>(); if (s.Brain != null) { s.Brain.enabled = false; s.Brain.Anulado = true; }
+            foreach (var t in go.GetComponentsInChildren<TextMesh>(true)) t.gameObject.SetActive(false);
+            foreach (var c in go.GetComponentsInChildren<Canvas>(true)) c.enabled = false;
+        }
+        yield return null; yield return null;
+        var texto = new List<GameObject>();
+        for (int i = 0; i < tipos.Count; i++)
+        {
+            var f = tipos[i]; var go = propios[i];
+            var cuerpo = go.GetComponent<SoldadoVivo>().Cuerpo;
+            float dur = cuerpo.Duracion(f.ClipPropio); if (dur <= 0f) dur = 2f;
+            cuerpo.Posar(f.ClipPropio, dur * 0.55f, 0f);
+            cuerpo.Rig.Anim.enabled = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Loc")) r.enabled = false;
+            var pie = go.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso;
+            go.transform.rotation = Quaternion.Euler(0f, 145f, 0f);   // tres cuartos hacia la camara
+            var rotulo = new GameObject("Rotulo", typeof(TextMesh)).GetComponent<TextMesh>();
+            rotulo.transform.position = pie + new Vector3(0f, -0.1f, -1.2f);
+            rotulo.font = SP.Presentation.FuentesBelicas.Para(0);
+            rotulo.GetComponent<MeshRenderer>().sharedMaterial = rotulo.font.material;
+            rotulo.fontSize = 64; rotulo.characterSize = sinRotulos ? 0.06f : 0.03f; rotulo.anchor = TextAnchor.UpperCenter; rotulo.alignment = TextAlignment.Center;
+            rotulo.color = new Color(0.05f, 0.05f, 0.07f);
+            rotulo.text = sinRotulos ? ((char)('A' + i)).ToString() : $"{f.Codigo} {f.Indicativo}\n{f.Id}";
+            texto.Add(rotulo.gameObject);
+        }
+        yield return null;
+        var cam = new GameObject("CamaraDeAtlas").AddComponent<Camera>();
+        cam.orthographic = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.66f, 0.7f, 0.74f);
+        float anchoMundo = Columnas * Celda, altoMundo = filas * Fila;
+        cam.orthographicSize = altoMundo * 0.5f;
+        cam.transform.position = lejos + new Vector3((Columnas - 1) * Celda * 0.5f, altoMundo * 0.5f - 0.65f, -30f);
+        int alto = Mathf.RoundToInt(Ancho * altoMundo / anchoMundo);
+        var rt = new RenderTexture(Ancho, alto, 24, RenderTextureFormat.ARGB32);
+        cam.targetTexture = rt; cam.aspect = Ancho / (float)alto;
+        yield return new WaitForEndOfFrame();
+        cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(Ancho, alto, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, Ancho, alto), 0, 0); tex.Apply();
+        RenderTexture.active = null; cam.targetTexture = null;
+        Directory.CreateDirectory(Path.GetDirectoryName(salida));
+        File.WriteAllBytes(salida, tex.EncodeToJPG(90));
+        Log($"ATLAS {tipos.Count} tipos {Ancho}x{alto} -> {salida}");
     }
 
     static void EscribirFila(string ruta, FichaDeSoldado f, string fila)
