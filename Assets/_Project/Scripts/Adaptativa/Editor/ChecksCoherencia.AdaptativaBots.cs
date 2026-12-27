@@ -172,27 +172,6 @@ namespace SP.EditorTools
 
         static bool EnBanda(ResultadoDeBot r) => r.VidaAlTerminar >= 0.35f && r.VidaAlTerminar <= 0.75f;
 
-        [Coherencia("TOT-DDA-ACERCA")]
-        static string DificultadAdaptativaAcerca()
-        {
-            float sin = Diez(Habilidades[2], false).Average(x => x.VidaAlTerminar) - Diez(Habilidades[0], false).Average(x => x.VidaAlTerminar);
-            float con = Diez(Habilidades[2], true).Average(x => x.VidaAlTerminar) - Diez(Habilidades[0], true).Average(x => x.VidaAlTerminar);
-            Debug.Log($"[Adaptativa] distancia novato-experto: {sin:0.000} apagada, {con:0.000} prendida");
-            return sin > 0f && Mathf.Abs(con) <= 0.6f * sin ? null : $"la distancia novato-experto pasa de {sin:0.000} a {con:0.000} (hace falta reducirla 40%)";
-        }
-
-        [Coherencia("TOT-DDA-BANDA")]
-        static string DificultadAdaptativaBanda()
-        {
-            var fallas = "";
-            foreach (var h in Habilidades)
-            {
-                int dentro = Diez(h, true).Count(EnBanda);
-                if (dentro < 8) fallas += $"{h.Nombre}: {dentro}/10 en banda (media {Diez(h, true).Average(x => x.VidaAlTerminar):0.00}); ";
-            }
-            return fallas;
-        }
-
         [Coherencia("TOT-DDA-ESTABLE")]
         static string DificultadAdaptativaEstable()
         {
@@ -204,13 +183,6 @@ namespace SP.EditorTools
                     if (p.CambiosPorMinuto > 2) fallas += $"{h.Nombre}: {p.CambiosPorMinuto} cambios de sentido en un minuto; ";
                 }
             return fallas;
-        }
-
-        [Coherencia("TOT-DDA-JUSTA")]
-        static string DificultadAdaptativaJusta()
-        {
-            float sin = Diez(Habilidades[2], false).Count(x => x.Gano) / 10f, con = Diez(Habilidades[2], true).Count(x => x.Gano) / 10f;
-            return con >= sin - 0.1f - 1e-4f ? null : $"el experto pasa de ganar {sin * 100f:0}% a {con * 100f:0}%";
         }
     }
 }

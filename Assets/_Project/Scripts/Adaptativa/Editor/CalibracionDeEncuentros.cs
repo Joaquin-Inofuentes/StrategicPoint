@@ -100,10 +100,12 @@ namespace SP.EditorTools
         static void Armar()
         {
             var hechas = File.Exists(Archivo) ? File.ReadAllLines(Archivo).ToList() : new List<string>();
-            if (hechas.Count == 0)
+            string huella = "# huella: " + ControladorAdaptativo.Huella;
+            if (hechas.Count == 0 || hechas[0] != huella)   // filas de otras ganancias no se retoman
             {
+                hechas.Clear();
                 Directory.CreateDirectory("Logs");
-                File.WriteAllText(Archivo, "encuentro\tbot\tadaptativa\tsemilla\tvida\tgano\tsegundos\tnivel\tnivelMin\tnivelMax\tsoldados\tmotivo\n");
+                File.WriteAllText(Archivo, huella + "\nencuentro\tbot\tadaptativa\tsemilla\tvida\tgano\tsegundos\tnivel\tnivelMin\tnivelMax\tsoldados\tmotivo\n");
             }
             string soloE = Arg("-encuentro", ""), soloB = Arg("-calbot", "");
             int semillas = int.Parse(Arg("-semillas", "10"), CultureInfo.InvariantCulture);

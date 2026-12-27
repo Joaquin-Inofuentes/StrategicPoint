@@ -47,6 +47,10 @@ namespace SP.Adaptativa
         // Cuanto sube cada palanca en el nivel +1. Calibrado con bots: mas que esto le quitaba partidas al experto (TOT-DDA-JUSTA).
         public const float SubeDano = 0.4f, SubeCantidad = 0.15f, SubeRitmo = 0.1f;
 
+        // Las ganancias con las que se midio una tabla de calibracion: si cambian, las pruebas que la leen fallan.
+        public static string Huella => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}",
+            Suavizado, BandaMuerta, Proporcional, Integral, MemoriaDeCaidas, Histeresis, PasoMaximo, VidaBuscada, PunteriaEsperada, SubeDano, SubeCantidad, SubeRitmo);
+
         public float Nivel { get; private set; }
         public float PuntajeSuavizado { get; private set; }
         float acumulado, susto;
