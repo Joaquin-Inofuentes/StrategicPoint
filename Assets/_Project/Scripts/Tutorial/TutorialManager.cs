@@ -483,6 +483,7 @@ namespace SP.Tutorial
                 {
                     var yo = driver.Brain.Current; if (yo == null) return;
                     var frente = FrenteDelJugador();
+                    acercarseDesde = Time.time + EsperaAntesDeAcercarse;
                     enemigoCuchillo = CrearEnemigoDePractica("Tut_Enemigo_Cuchillo", PuntoConVista(yo.transform.position, frente, 6f), yo.transform.position);
                     if (enemigoCuchillo != null) balizaCuchillo = TutorialBeacon.Crear("ENEMIGO · CUCHILLO [F]", new Color(1f, 0.3f, 0.25f), enemigoCuchillo.transform.position, enemigoCuchillo.transform, 1.2f, 12f);
                 },
@@ -1382,9 +1383,11 @@ namespace SP.Tutorial
             return f.sqrMagnitude < 0.01f ? Vector3.forward : f;
         }
 
-        // A01 (punto 8): 40 s quietos tirando tajos al aire. El enemigo de practica viene caminando hasta quedar a tiro, y cuando
+        // A01 (punto 8): 40 s quietos tirando tajos al aire. A los 2 s se empuja al enemigo de practica hacia el jugador (desde ahi su
+        // IA entra en ataque y se le viene encima, sin disparar), y cuando
         // esta cerca el panel se hace translucido para no taparlo.
-        public const float DistanciaDeAtaqueDePractica = 1.6f, DistanciaPanelCompacto = 7f, FraccionDeMarchaDePractica = 0.45f;
+        public const float DistanciaDeAtaqueDePractica = 1.6f, DistanciaPanelCompacto = 7f, FraccionDeMarchaDePractica = 0.07f, EsperaAntesDeAcercarse = 2f;
+        float acercarseDesde;
 
         void AcercarEnemigoDelCuchillo()
         {
@@ -1393,6 +1396,7 @@ namespace SP.Tutorial
             float d = vivo && yo != null ? Vector3.Distance(yo.transform.position, enemigoCuchillo.transform.position) : float.MaxValue;
             if (ui != null) ui.Compacto = d < DistanciaPanelCompacto;
             if (!vivo || yo == null || d > 20f || driver.Rig.Mode != ControlMode.Fps) return;
+            if (Time.time < acercarseDesde) return;   // primero se lo ve quieto y se lee la consigna
             var motor = enemigoCuchillo.GetComponent<SoldierMotor>();
             if (motor != null) motor.MoveTowards(yo.transform.position, DistanciaDeAtaqueDePractica, Time.deltaTime * FraccionDeMarchaDePractica);
         }
