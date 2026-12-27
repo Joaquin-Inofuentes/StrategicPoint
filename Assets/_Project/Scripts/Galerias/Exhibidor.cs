@@ -89,6 +89,14 @@ namespace SP.Galerias
     // Lista de galerias: el menu y las pruebas salen de aqui. Para sumar Civiles o Soldados basta un adaptador mas.
     public static class ListaDeGalerias
     {
+        // Encendidas de fabrica; se apagan en CONFIGURACIONES > CONTENIDO.
+        public const string Preferencia = "sp_gal_activas";
+        public static bool Activas
+        {
+            get => PlayerPrefs.GetInt(Preferencia, 1) == 1;
+            set => PlayerPrefs.SetInt(Preferencia, value ? 1 : 0);
+        }
+
         static Exhibidor[] todas;
         public static IReadOnlyList<Exhibidor> Todas => todas ?? (todas = new Exhibidor[]
         {

@@ -45,6 +45,35 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("TOT-GAL-OPCION las galerias vienen encendidas y se apagan en CONTENIDO")]
+        static List<string> GalOpcion()
+        {
+            var f = new List<string>();
+            int? previa = PlayerPrefs.HasKey(ListaDeGalerias.Preferencia) ? PlayerPrefs.GetInt(ListaDeGalerias.Preferencia) : (int?)null;
+            var panel = new GameObject("Ajustes", typeof(RectTransform));
+            try
+            {
+                PlayerPrefs.DeleteKey(ListaDeGalerias.Preferencia);
+                if (!ListaDeGalerias.Activas) f.Add("no vienen encendidas");
+                SP.UI.PanelAjustesExtra.Preparar(panel);
+                var b = SP.Core.BuscarHijo.Ruta(panel.transform, SP.UI.PanelAjustesExtra.BotonGalerias)?.GetComponent<Button>();
+                if (b == null) f.Add("falta el interruptor en CONTENIDO");
+                else
+                {
+                    b.onClick.Invoke();
+                    if (ListaDeGalerias.Activas) f.Add("el interruptor no apaga");
+                    b.onClick.Invoke();
+                    if (!ListaDeGalerias.Activas) f.Add("el interruptor no vuelve a encender");
+                }
+            }
+            finally
+            {
+                if (previa.HasValue) PlayerPrefs.SetInt(ListaDeGalerias.Preferencia, previa.Value); else PlayerPrefs.DeleteKey(ListaDeGalerias.Preferencia);
+                Object.DestroyImmediate(panel);
+            }
+            return f;
+        }
+
         // 20 elementos de 5 familias repartidas, probando todas las acciones. Costo: p95 de un Paso <= 16 ms.
         static List<string> GalRecorrer(string clave)
         {

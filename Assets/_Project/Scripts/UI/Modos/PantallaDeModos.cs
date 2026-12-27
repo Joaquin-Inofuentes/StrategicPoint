@@ -137,6 +137,7 @@ namespace SP.UI.Modos
                 bool hecho = CatalogoDeModos.Completado(modos[i].Id), nuevo = !hecho && CatalogoDeModos.Nuevo(modos[i].Id);
                 marcas[i].text = hecho ? TextoCompletado : nuevo ? TextoNuevo : "";
                 marcas[i].color = hecho ? UiKit.Exito : UiKit.Dorado;
+                if (modos[i].Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) marcas[i].text = "APAGADO EN CONTENIDO";
             }
         }
 
@@ -149,6 +150,7 @@ namespace SP.UI.Modos
         void Elegir(Modo modo, Button tarjeta)
         {
             if (cargando || encima != null) return;
+            if (modo.Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) return;   // [sub22] apagadas en CONTENIDO
             ultima = tarjeta;
             GameLog.Line("Se selecciono en MODOS: " + modo.Nombre);
             CatalogoDeModos.MarcarAbierto(modo.Id);
