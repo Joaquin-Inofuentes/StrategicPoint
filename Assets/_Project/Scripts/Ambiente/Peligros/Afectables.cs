@@ -64,6 +64,10 @@ namespace SP.Ambiente
             return true;
         }
 
+        // Cambiar alto/radio/centro de un CharacterController recien creado no actualiza su forma para los rayos (medido en
+        // 6000.6.2f1: OverlapSphere lo encontraba y Raycast no, ni Collider.Raycast). Apagarlo y prenderlo la rehace.
+        public static void Refrescar(CharacterController c) { c.enabled = false; c.enabled = true; }
+
         public static Vector3 CentroDe(Health h)
         {
             var c = h.GetComponent<Collider>();
