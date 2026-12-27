@@ -187,6 +187,15 @@ namespace SP.Ambiente
         {
             Armar();
             Physics.SyncTransforms();
+            // Fuera de Play (pruebas) no corre el paso de fisica y las consultas siguen viendo a los CharacterController donde
+            // estaban antes de Move (medido: rayo y OverlapSphere no los encontraban). Se da el mismo paso que da el juego.
+            if (!Application.isPlaying)
+            {
+                var modo = Physics.simulationMode;
+                Physics.simulationMode = SimulationMode.Script;
+                Physics.Simulate(dt);
+                Physics.simulationMode = modo;
+            }
             if (Estado == EstadoAmbiente.Jugando)
             {
                 Tiempo += dt;
@@ -256,7 +265,8 @@ namespace SP.Ambiente
                 var deriva = Viento.DerivaDeBala(b.pos);
                 b.vel += deriva * dt;
                 var tramo = b.vel * dt;
-                if (Physics.Raycast(b.pos, tramo.normalized, out var g, tramo.magnitude, ~0, QueryTriggerInteraction.Ignore) && g.collider.gameObject != Jugador.gameObject)
+                bool choca = Physics.Raycast(b.pos, tramo.normalized, out var g, tramo.magnitude, ~0, QueryTriggerInteraction.Ignore) && g.collider.gameObject != Jugador.gameObject;
+                if (choca)
                 {
                     b.pos = g.point; b.viva = false;
                     var h = g.collider.GetComponentInParent<Health>();

@@ -6,7 +6,7 @@ using UnityEngine.AI;
 namespace SP.Bestiario
 {
     // Un tipo del bestiario en la partida: un Infectado cuyo cuerpo, movimiento, ataque, defensa, habilidad y muerte salen de su ficha.
-    public sealed class InfectadoDeBestiario : Infectado
+    public sealed partial class InfectadoDeBestiario : Infectado
     {
         struct Base { public int Vida; public float Velocidad, Fuerza; public Base(int v, float s, float f) { Vida = v; Velocidad = s; Fuerza = f; } }
         static readonly Base[] Bases =   // por silueta
@@ -30,6 +30,7 @@ namespace SP.Bestiario
 
         static FichaDeEnemigo porArmar;
 
+        public float Mordida = 1f;   // cuanto pega respecto de lo normal (la supervivencia lo baja)
         public FichaDeEnemigo Ficha { get; private set; }
         public CuerpoDeBestiario Forma { get; private set; }
         public bool PorVolver => !Salud.IsAlive && Ficha.Muerte == Muerte.Renace && !renacio;
@@ -54,6 +55,8 @@ namespace SP.Bestiario
         Base De => Bases[(int)Ficha.Silueta];
 
         public override int VidaInicial => De.Vida;
+        // El centro de la capsula: a los rastreros y enanos el 1,15 fijo les pasaba por arriba.
+        public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Oculto || BajoTierra;
         public float Furor => Ficha.Habilidad == Habilidad.Furia && Salud.Current * 2 < Salud.MaxHealth ? 1.7f : 1f;
 
@@ -379,7 +382,7 @@ namespace SP.Bestiario
             bool aTiro = dist <= Alcanza && dist >= a.Minimo && (!aDistancia || Vision.Libre(Pecho, o.transform.position))
                 && (Ficha.Ataque != Ataque.Cable || o.AgarradoPor == null);
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
-            if (Amague <= 0f) Voces.Sonar(Ficha, 1, Pecho);
+            if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza, Forma.Acento); }
             Amague += dt;
             Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
@@ -389,7 +392,7 @@ namespace SP.Bestiario
             return true;
         }
 
-        int Pega(int dano) => Mathf.Max(1, Mathf.RoundToInt(dano * Fuerza * De.Fuerza * (Furor > 1f ? 1.3f : 1f)));
+        int Pega(int dano) => Mathf.Max(1, Mathf.RoundToInt(dano * Fuerza * De.Fuerza * Mordida * (Furor > 1f ? 1.3f : 1f)));
 
         void Golpear(SupervivienteZombi o, IReadOnlyList<SupervivienteZombi> objetivos, Vector3 hacia, float dist)
         {
@@ -548,6 +551,7 @@ namespace SP.Bestiario
                 if (BajoTierra) Enterrar(false);
                 if (Oculto) { Oculto = false; Dibujar(); }
                 Voces.Sonar(Ficha, 2, Pecho);
+                SP.Vfx.VfxModos.Muerte(transform.position);
                 Desatar(objetivos);
             }
             base.Paso(dt, objetivos);   // cuenta el tiempo muerto
