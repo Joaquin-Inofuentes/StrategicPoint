@@ -126,7 +126,7 @@ namespace SP.Mil.Fx.Vista
                 for (int x = 0; x < 12; x++)
                 {
                     float u = (x + 0.5f) / 6f - 1f, v = (y + 0.5f) / 6f - 1f, a = FormulasDeTextura.Alfa(textura, u, v);
-                    if (a > 0.15f) puntos.Add((pos + m.X * ((u * c - v * s) * tamano * 0.5f) + m.Z * ((u * s + v * c) * tamano * 0.5f), a));
+                    if (a > 0.15f) puntos.Add((pos + m.X * ((u * c + v * s) * tamano * 0.5f) + m.Z * ((v * c - u * s) * tamano * 0.5f), a));    // mismo sentido que el giro en Unity
                 }
             Agregar(Otro, vida, (k, ins) =>
             {

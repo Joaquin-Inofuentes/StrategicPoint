@@ -92,7 +92,7 @@ namespace SP.Mil.Fx.Vista
                 case TipoDePaso.Figura: Figuras(l, p, m, color, ref azar); break;
                 case TipoDePaso.Rayo: Rayos(l, p, m, color, k, tajadas, ref azar); break;
                 case TipoDePaso.Luz: l.Luz(m.Punto(new Vector3(0f, p.Alto, 0f)), color, 3f, p.Radio * m.Escala, p.Vida); break;
-                case TipoDePaso.Cinta: Cintas(l, p, m, color, ref azar); break;
+                case TipoDePaso.Cinta: if (k == 0 || p.Pulsos > 1) Cintas(l, p, m, color, ref azar); break;    // con Duracion se revela, no se redibuja
                 case TipoDePaso.MallaQueCrece: Mallas(l, p, m, color, ref azar); break;
                 case TipoDePaso.Sello: Sellos(l, p, m, color, ref azar); break;
                 case TipoDePaso.Sonido: l.Sonido(p.Forma, m.Origen); break;
@@ -223,7 +223,7 @@ namespace SP.Mil.Fx.Vista
             {
                 var dir = Plano(i * Tau / n + p.Giro * Tau);
                 var centro = string.IsNullOrEmpty(p.Patron) || n == 1 ? Vector3.zero : EnPatron(p, p.Patron, i, n, ref azar, out _) * p.Radio;
-                centro.y += p.Alto * (p.Patron == "columna" ? 0f : i);
+                centro.y += p.Alto * (p.Patron == "columna" ? 0f : n == 1 ? 1f : i);    // una sola figura va a la altura Alto
                 float r1 = p.Radio * (p.Forma != "Sector" && p.Forma != "Linea" && n > 1 ? (string.IsNullOrEmpty(p.Patron) ? (i + 1f) / n : 0.4f) : 1f);
                 float r0 = p.Velocidad < 0f ? r1 : r1 * 0.1f;
                 if (p.Velocidad < 0f) { r1 *= 0.1f; }
