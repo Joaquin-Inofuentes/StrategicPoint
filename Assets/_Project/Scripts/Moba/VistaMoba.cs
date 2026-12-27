@@ -82,6 +82,11 @@ namespace SP.Moba
             for (int i = 0; i < 64; i++) { var f = new Fx { L = Aro("onda", Color.white) }; f.T = f.L.transform; f.L.gameObject.SetActive(false); anillos.Push(f); }
             for (int i = 0; i < 260; i++) { var f = new Fx { Chispa = true, T = NuevaChispa() }; f.Dibujo = f.T.GetComponent<MeshRenderer>(); f.T.gameObject.SetActive(false); chispas.Push(f); }
             efectos.Capacity = 512;
+            // Materiales de todos los colores de efecto: crear uno en combate pide memoria.
+            var colores = new List<Color> { Color.white, Color.red, new Color(1f, 0.82f, 0.25f), new Color(0.4f, 1f, 0.5f), new Color(1f, 0.8f, 0.3f), new Color(1f, 0.2f, 0.1f) };
+            foreach (var h in DatosMoba.Heroes) colores.Add(h.Color);
+            foreach (var c in DatosMoba.ColoresDeBando) colores.Add(c);
+            foreach (var c in colores) foreach (var brillo in new[] { 2f, 2.2f, 2.6f, 2.8f }) Mat(c, brillo);
         }
 
         Transform NuevaBala()

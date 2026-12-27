@@ -287,9 +287,10 @@ namespace SP.Moba
             foreach (var h in s.Heroes) if (h.Viva && h.Bando == b && (h.Pos - p).sqrMagnitude < 196f && s.Visible(h, yo.Bando)) f += h.Fraccion * (1f + h.NivelDeHeroe * 0.12f + h.Objetos.Count * 0.15f);
             foreach (var u in s.Unidades)
             {
-                if (!u.Viva || u.Bando != b || !s.Visible(u, yo.Bando)) continue;
-                if (u.Tipo == TipoDeUnidad.Tropa && (u.Pos - p).sqrMagnitude < 64f) f += 0.08f;
-                if (u.Tipo == TipoDeUnidad.Torre && (u.Pos - p).sqrMagnitude < 121f) f += 1.2f;
+                if (!u.Viva || u.Bando != b) continue;
+                // La distancia primero: mirar la niebla es lo caro y solo hace falta para los que estan cerca.
+                if (u.Tipo == TipoDeUnidad.Tropa && (u.Pos - p).sqrMagnitude < 64f && s.Visible(u, yo.Bando)) f += 0.08f;
+                if (u.Tipo == TipoDeUnidad.Torre && (u.Pos - p).sqrMagnitude < 121f) f += 1.2f;   // las estructuras se conocen
             }
             return f;
         }

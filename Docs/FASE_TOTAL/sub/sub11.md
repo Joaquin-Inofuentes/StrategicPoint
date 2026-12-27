@@ -10,16 +10,14 @@ El jugador elige habilidades (Ctrl+1-4) y tiene niebla de guerra.
 - `-coh COH-MOBA` (01-09) y `ChecksTotal.CorrerTodos -tot TOT-MOBA` (PARTIDA, PAREJO, HEROES, RELEVO, TOPE, TREN).
 - `XVFB=1 ... BuilderMoba.Jugar -mobaauto <carpeta>`: partida sola con capturas (`sub11_capturas/`).
 
-## Medido (ultima vuelta, codigo 588de976)
-- Coherencia completa: 402 OK y 5 fallas, todas `TOT-REN-*` ajenas (bandera x2, galeria VFX, bestiario en olas, RTS). Suite: exit 0.
-- Basura por cuadro (`rendimiento_medicion.tsv`, solo re-medi mis filas): `moba` y `moba_tarde` 0 B de sistemas nuevos
-  (cuadro entero 45-58 B, fuera de S/Moba). Antes: 603 B con lo de sub06; 18-24 KB antes de sub06.
-- Porton: COH-MOBA-08 29 s + TOT-MOBA-PARTIDA 8 s + PAREJO 5 s = 42 s. Mismos umbrales; las partidas corren en paralelo.
-  Equilibrio con 30 partidas (antes 100), dificultad con 40 (igual). Con 20 de dificultad fallaba por azar (13/20).
-- Muestra grande: `-executeMethod SP.EditorTools.MuestraMoba.Correr` -> `sub11_muestra.txt` (commit y fecha adentro):
-  Aurora 56/100, dificil 80/100, mediana 16,4 min; heroes: Lince 73 %, Aguja 34 %, Lastre 35 % (unas 75 partidas cada uno).
-- `Tools/Moba/arnes.sh 500` (1000 partidas con equipos distintos): Aurora 51,7 %, dificil 83 %, mediana 16,6 min,
-  heroes 39-61 % (Lince 61 %). Identico antes y despues de la reserva de objetos.
+## Medido (ultima vuelta)
+- Coherencia completa: 419 OK y 6 fallas ajenas (TOT-BES-RESPUESTA; TOT-REN de bandera x2, galeria, olas_bestiario, RTS). Suite: exit 0.
+- Heroes en espejo (`TOT-MOBA-HEROES-PAREJOS`, 80 semillas x 2 lados, en Unity): 39 % (Savia) a 61 % (Vigia). Antes: Lince 73,
+  Aguja 34, Lastre 35. Arnes con 1000 partidas: 44-58 %. Lo que movio a Lince, Aguja y Lastre fue la velocidad, no el dano.
+  Interpretacion: "espejo" = cada par de equipos juega de los dos lados; no son duelos 1 contra 1.
+- Equilibrio por bando en esas 160: Aurora 94 (59 %, dentro de 35-65; en el arnes 47 %). Dificil contra normal 33/40.
+- Basura con el contador corregido de sub06 (f80c050b, usado solo para medir): moba y moba_tarde 0 B.
+- Porton del MOBA: ~105 s (antes 42 s): la muestra que distingue son 160 partidas (71 s), compartidas con COH-MOBA-08.
 
 ## Heroes: que tiene cada uno de propio
 - Brasa: maga de fuego. Arquetipo comun del genero; sin cambios.
