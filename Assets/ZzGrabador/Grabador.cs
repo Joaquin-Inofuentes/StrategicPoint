@@ -132,6 +132,7 @@ public partial class Grabador : MonoBehaviour
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
+        if (modo == "historia") { yield return Historia(); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
