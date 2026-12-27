@@ -137,7 +137,7 @@ namespace SP.Mil.Piezas.EditorMil
         public static void Video()
         {
             var ids = Aceptados();
-            var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4, hideFlags = HideFlags.HideAndDontSave };   // sobrevive a NewScene
             for (int bloque = 0; bloque * 100 < ids.Count; bloque++)
             {
                 var lote = ids.Skip(bloque * 100).Take(100).ToList();
