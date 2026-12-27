@@ -31,14 +31,15 @@ namespace SP.Vida.Gente
             public float metros, velCam, velCor, pisoMin = 1f, desliz, salto, rutinaMov, ms; public int apoyos, muestrasMs;
             public bool reaccionOk, danoOk, muerteOk, flota; public string detalle = "";
             public Vector3 aI, aD; public float fI, fD; public string clipPrevio; public Quaternion[] prev;
-            public string dondeSalto = "", dondePiso = ""; public Vector3 manoMin, manoMax; public bool vigilar; public TextMesh rotulo;
+            public string dondeSalto = "", dondePiso = ""; public Vector3 manoMin, manoMax; public bool vigilar;
         }
 
         readonly List<Carril> carriles = new List<Carril>();
         int errores; string primerError = "";
         Camera cam; RenderTexture rt; Texture2D lectura; Process ff;
         const int Ancho = 1600, Alto = 720;
-        string fase = "";
+        int cuadrosGrabados;
+        readonly List<string> subtitulos = new List<string>();
 
         IEnumerator Start()
         {
@@ -56,6 +57,7 @@ namespace SP.Vida.Gente
             }
             if (medirRendimiento) yield return Rendimiento(fabrica);
             if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(120000); }
+            GuardarSubtitulos();
             Debug.Log("[BANCO] FIN errores=" + errores);
             Application.logMessageReceived -= AlLog;
 #if UNITY_EDITOR
@@ -82,7 +84,7 @@ namespace SP.Vida.Gente
             cam = new GameObject("Camara").AddComponent<Camera>(); cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.62f, 0.72f, 0.82f);
             cam.fieldOfView = 30f;
-            cam.transform.position = new Vector3(0f, 6.2f, -21f); cam.transform.LookAt(new Vector3(0f, 0.6f, -1f));
+            cam.transform.position = new Vector3(0f, 4.6f, -17f); cam.transform.LookAt(new Vector3(0f, 0.9f, -1.5f));
             rt = new RenderTexture(Ancho, Alto, 24); cam.targetTexture = rt;
             lectura = new Texture2D(Ancho, Alto, TextureFormat.RGB24, false);
             if (!string.IsNullOrEmpty(video))
@@ -101,16 +103,37 @@ namespace SP.Vida.Gente
             RenderTexture.active = antes;
             var d = lectura.GetRawTextureData();
             ff.StandardInput.BaseStream.Write(d, 0, d.Length);
+            cuadrosGrabados++;
         }
 
-        TextMesh Rotulo(string texto, Vector3 pos, float tam)
+        static string Reloj(int cuadro)
         {
-            var t = new GameObject("rotulo").AddComponent<TextMesh>();
-            var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            t.font = fuente; t.GetComponent<MeshRenderer>().sharedMaterial = fuente.material;
-            t.text = texto; t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.fontSize = 48; t.characterSize = tam; t.color = Color.black;
-            t.transform.position = pos; t.transform.rotation = cam.transform.rotation;
-            return t;
+            float s = cuadro / 30f;
+            return $"{(int)s / 3600}:{(int)s / 60 % 60:00}:{(s % 60f).ToString("00.00", System.Globalization.CultureInfo.InvariantCulture)}";
+        }
+
+        void Subtitulo(int desde, int hasta, float x, float y, string texto, int tam) =>
+            subtitulos.Add($"Dialogue: 0,{Reloj(desde)},{Reloj(hasta)},R,,0,0,0,,{{\\pos({(int)x},{(int)y})\\fs{tam}}}{texto}");
+
+        void Rotular(Vector3 mundo, string texto, int desde, int tam)
+        {
+            var p = cam.WorldToScreenPoint(mundo);
+            Subtitulo(desde, cuadrosGrabados, p.x, Alto - p.y, texto, tam);
+        }
+
+        void Titulo(string texto)
+        {
+            if (tituloActual != null && cuadrosGrabados > tituloDesde) Subtitulo(tituloDesde, cuadrosGrabados, Ancho * 0.5f, 60f, tituloActual, 40);
+            tituloActual = texto; tituloDesde = cuadrosGrabados;
+        }
+        string tituloActual; int tituloDesde;
+
+        void GuardarSubtitulos()
+        {
+            if (string.IsNullOrEmpty(video)) return;
+            var cabeza = "[Script Info]\nScriptType: v4.00+\nPlayResX: " + Ancho + "\nPlayResY: " + Alto +
+                "\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BorderStyle, Outline, Alignment\nStyle: R,DejaVu Sans,22,&H00FFFFFF,&H00000000,1,2,5\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+            File.WriteAllText(video + ".ass", cabeza + string.Join("\n", subtitulos) + "\n");
         }
 
         // ---------------- un grupo
@@ -118,7 +141,7 @@ namespace SP.Vida.Gente
         {
             carriles.Clear(); RefugiosCiviles.Puntos.Clear(); CivilVida.Heridos.Clear();
             errores = 0; primerError = "";
-            var titulo = Rotulo("", new Vector3(0f, 3.6f, 0f), 0.09f);
+            int desde = cuadrosGrabados;
             for (int i = 0; i < fichas.Count; i++)
             {
                 var car = new Carril { f = fichas[i] };
@@ -135,16 +158,15 @@ namespace SP.Vida.Gente
                 man.name = "maniqui"; man.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
                 man.transform.position = car.origen + new Vector3(0.75f, 0.3f, 0.2f); man.transform.SetParent(transform, true);
                 car.maniqui = man.AddComponent<Health>(); car.maniqui.Initialize(800000 + i, 100);
-                car.rotulo = Rotulo(car.f.Codigo + "\n" + car.f.Nombre, car.origen + new Vector3(0f, 2.55f + (i % 2) * 0.42f, 0f), 0.035f);
                 carriles.Add(car);
             }
 
             // quieto
-            titulo.text = "aparece · quieto";
+            Titulo("aparece · quieto");
             foreach (var k in carriles) if (k.c != null) { k.c.Ambulante = false; }
             yield return Correr(1.0f, null);
             // camina 5 m hacia la camara
-            titulo.text = "camina 5 m";
+            Titulo("camina 5 m");
             foreach (var k in carriles) if (k.c != null) Forzar(k.c, "caminar", Clips.Caminar, k.origen + new Vector3(0f, 0f, -5f), k.f.VelocidadCaminar);
             var inicio = carriles.Select(k => k.c != null ? k.c.transform.position : Vector3.zero).ToArray();
             float tCam = 0f;
@@ -153,7 +175,7 @@ namespace SP.Vida.Gente
                 if (k.c.Estado == "caminar") { var d = k.c.transform.position - inicio[carriles.IndexOf(k)]; d.y = 0f; k.velCam = d.magnitude / Mathf.Max(0.1f, tCam); k.metros = Mathf.Max(k.metros, d.magnitude); }
             }, () => { tCam += Time.deltaTime; return carriles.All(k => k.c == null || k.c.Estado != "caminar"); });
             // corre de vuelta
-            titulo.text = "corre";
+            Titulo("corre");
             foreach (var k in carriles) if (k.c != null) { k.c.transform.rotation = Quaternion.identity; Forzar(k.c, "volver", Clips.Correr, k.origen, k.f.VelocidadCorrer); }
             inicio = carriles.Select(k => k.c != null ? k.c.transform.position : Vector3.zero).ToArray(); float tCor = 0f;
             yield return Correr(4f, k =>
@@ -164,7 +186,7 @@ namespace SP.Vida.Gente
             yield return Correr(0.6f, null);
 
             // disparo
-            titulo.text = "disparo → reaccion";
+            Titulo("disparo → reaccion");
             foreach (var k in carriles)
             {
                 if (k.c == null) continue;
@@ -177,7 +199,7 @@ namespace SP.Vida.Gente
             yield return Correr(4.5f, k => Reaccion(k, amenazas[carriles.IndexOf(k)], antesReac[carriles.IndexOf(k)]));
 
             // rutina junto al maniqui
-            titulo.text = "rutina";
+            Titulo("rutina");
             CivilVida.Heridos.Clear();
             foreach (var k in carriles)
             {
@@ -196,10 +218,10 @@ namespace SP.Vida.Gente
             });
 
             // dano y muerte
-            titulo.text = "recibe daño";
+            Titulo("recibe daño");
             foreach (var k in carriles) if (k.c != null) { int v = k.c.Salud.Current; k.c.Salud.TakeDamage(10, -1); k.danoOk = k.c.Salud.Current < v; }
             yield return Correr(0.5f, k => { if (k.c.Estado == "herido") k.estados.Add("herido"); });
-            titulo.text = "muere";
+            Titulo("muere");
             foreach (var k in carriles) if (k.c != null) k.c.Salud.TakeDamage(999, -1);
             yield return Correr(2.0f, null);
             var cabezas = carriles.Select(k => k.c != null ? k.c.Cuerpo.Nodo(Hueso.Cabeza).position : Vector3.zero).ToArray();
@@ -213,8 +235,13 @@ namespace SP.Vida.Gente
             }
 
             Escribir();
-            foreach (var k in carriles) { if (k.go != null) Destroy(k.go); if (k.maniqui != null) Destroy(k.maniqui.gameObject); Destroy(k.rotulo.gameObject); }
-            Destroy(titulo.gameObject);
+            Titulo(null);
+            for (int i = 0; i < carriles.Count; i++)
+            {
+                var k = carriles[i];
+                Rotular(k.origen + new Vector3(0f, 2.45f + (i % 2) * 0.45f, 0f), k.f.Codigo + "\\N" + k.f.Nombre, desde, 22);
+                if (k.go != null) Destroy(k.go); if (k.maniqui != null) Destroy(k.maniqui.gameObject);
+            }
             yield return null;
         }
 

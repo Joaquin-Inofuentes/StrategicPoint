@@ -18,7 +18,9 @@ namespace SP.Vida.Gente
                 var c = new CatalogoCiviles();
                 var textos = Resources.LoadAll<TextAsset>(Carpeta + "fichas");
                 System.Array.Sort(textos, (a, b) => string.CompareOrdinal(Primero(a.text), Primero(b.text)));
-                foreach (var t in textos) c.AgregarFamilia(t.name, t.text);
+                foreach (var t in textos)
+                    try { c.AgregarFamilia(t.name, t.text); }
+                    catch (System.FormatException e) { Debug.LogWarning("[civiles] " + e.Message); }
                 var conteo = RecursosCache.Cargar<TextAsset>(Carpeta + "conteo");
                 if (conteo != null) c.MarcarVariantes(conteo.text);
                 return catalogo = c;

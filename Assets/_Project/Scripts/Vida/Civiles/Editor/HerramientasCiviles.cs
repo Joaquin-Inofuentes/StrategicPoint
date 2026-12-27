@@ -23,7 +23,7 @@ namespace SP.EditorTools
         static List<FichaCivil> Elegidas(string que)
         {
             CargaCiviles.Vaciar();
-            var todos = CargaCiviles.Catalogo.Todos;
+            var todos = CargaCiviles.Catalogo.Todos.Where(f => VistaCiviles.Familia(f.Familia) != null).ToList();
             if (string.IsNullOrEmpty(que) || que == "todas") return todos.ToList();
             var l = que.Split(',');
             return todos.Where(f => l.Contains(f.Familia) || l.Contains(f.Id)).ToList();
@@ -85,7 +85,13 @@ namespace SP.EditorTools
         {
             var familias = (Arg("-familia") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             var todos = Elegidas("todas");
-            var huellas = AnalisisCivil.MedirTodas(todos);
+            var huellas = new Dictionary<string, AnalisisCivil.Huella>();
+            var medibles = new List<FichaCivil>();
+            var soporte = new GameObject("medir").transform;
+            foreach (var f in todos)
+                try { huellas[f.Id] = AnalisisCivil.Medir(f, soporte); medibles.Add(f); }
+                catch (Exception ex) { if (familias.Contains(f.Familia)) throw; Debug.LogWarning("[PREVIA] se omite " + f.Id + ": " + ex.Message); }
+            todos = medibles;
             var variantes = AnalisisCivil.Variantes(todos, huellas);
             foreach (var fam in familias)
             {
