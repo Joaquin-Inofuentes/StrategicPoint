@@ -93,6 +93,8 @@ namespace SP.Operacion
         MaterialPropertyBlock mpbLed, mpbCaja;
         float proximoBip, reintento;
         bool asignadoTrabajando;
+        // El aliado enviado que no entra en el radio (otro soldado, o vos, ocupa el lugar) se frena a ~2,7 m: desde ahi tambien coloca.
+        public const float MargenDelAliado = 1f;
 
         static Soldier Poseido()
         {
@@ -237,7 +239,8 @@ namespace SP.Operacion
             if (OrderService.LoManejaElJugador(s)) { SoltarAsignado(); return; }   // el jugador lo tomo: coloca el con [E]
 
             float d = Distancia(s);
-            if (d <= radio)
+            bool frenado = asignadoTrabajando || s.Brain == null || s.Brain.State != SP.Ai.AiState.MovingToOrder;
+            if (d <= radio || (frenado && d <= radio + MargenDelAliado))
             {
                 if (!asignadoTrabajando)
                 {
