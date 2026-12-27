@@ -6,8 +6,12 @@ Cómo leerlo:
 - Cada familia trae su bloque en formato de ficha (copiable a `fichas/<familia>.txt`) y después el detalle por tipo.
 - Proporciones: multiplicadores sobre el cuerpo base en el orden pierna, torso, brazo, cuello, cabeza, hombros, cadera, encorvado.
 - Equipo, animales y vehículos pequeños son mallas colgadas de huesos o del piso (`Equipo`); las medidas son orientativas.
-- Los hechos de arena usan `Arena` (maniquíes, muros, fuego simulado, `Obra`). El agua, la maleza, las nubes de gas, las minas enemigas y las alturas se montan como `Obra` o bloques del propio hecho: hoy no existen en `Arena`.
-- "Balas reales" significa un maniquí que dispara proyectiles (hay que agregarlo a la arena); `Disparale` aplica daño directo y no lo detiene ninguna cobertura.
+- Los hechos de arena usan `Arena` (maniquíes, muros, `Disparale`, `Obra`). Lo que `Arena` no tiene lo monta el propio `HechoDeArena`, sin tocar archivos comunes (línea `Montaje:` de cada tipo):
+  - Tirador real: `var arma = new ArmaDeTropa(maniqui, EspecDeArma.Fusil)` con `Dispersion = 0`; en `Paso`, `arma.FactorDeDispersion = ObrasDeTropa.FactorDeDispersion(maniqui)`, `arma.Tick(dt)` y `arma.TryFire(boca, arma.Apuntar(boca, blanco))`. Las balas paran en muros; `Disparale` no.
+  - Maniquí que se puede frenar: `Caminar` ignora muros y `Motor.Atado`; el hecho mueve su `transform` en `Paso` y lo deja quieto si está atado o bajo la `Obra` del caso.
+  - Los maniquíes no apuntan, no obedecen ni se alertan: la conducta deja una `Obra` (orden, parte, alarma) y el hecho la ejecuta en `Paso`; la vista o el cono de un enemigo se calculan ahí.
+  - Agua, maleza, gas, minas: `ObrasDeTropa.Crear(tipo, null, pos, radio, s)` con su efecto en `AlAvanzar`; se consultan con `ObrasDeTropa.Buscar` (`a.Obras` cuenta solo las del sujeto).
+  - Alturas y trepa: en edición no corre `Motor.Update` (ni `IniciarTrepaVertical` ni caída) y `Ir` va en línea recta; la conducta interpola `transform.position` y elige sus puntos de paso.
 - Todo hecho exige una acción del sujeto; en todos se pide además que el sujeto siga vivo.
 
 ## Apoyo de fuego (hecho)
@@ -111,7 +115,8 @@ asalto-06|SOL-12|Lanzacohetes|GRANIZO|112|lanzacohetes_multiple+media_larga+anda
 - Clip `cocinar_granada`: 2,6 s, gran arco vertical de un solo brazo: tira del seguro a la altura del ombligo, se queda inmóvil contando con tres cabeceos, lleva la derecha muy atrás hasta la rodilla, lanza por encima de la cabeza con paso largo y se tira de bruces cubriéndose la nuca.
 - Decisión: Elige como blanco el enemigo que no ve (tapado por un muro), calcula el tiempo de cocinado = 3,5 s menos el vuelo; sin blanco tapado retiene las granadas y usa pistola.
 - Habilidad: Granada de explosión inmediata al tocar el piso (radio 3 m, 70 de daño), 4 por vida.
-- Hecho de arena: Dos enemigos tras un muro a 14 m: ambos reciben 60+ y la detonación ocurre <0,3 s después del primer contacto con el suelo.
+- Hecho de arena: Desde 16 m o menos, una sola granada de mano (un solo lanzamiento) hace 60+ a dos enemigos tras un muro, detona <0,3 s después de tocar el suelo y el muro queda en pie.
+- Montaje: la conducta registra la `Obra` "granada_mano" al soltarla; el hecho sigue ese proyectil en `Paso` para medir contacto y detonación.
 - Contra: Hacerle gastar las cuatro contra blancos sueltos.
 
 ### SOL-09 ARIETE — Brechero con escopeta
@@ -121,7 +126,8 @@ asalto-06|SOL-12|Lanzacohetes|GRANIZO|112|lanzacohetes_multiple+media_larga+anda
 - Clip `embestida_de_ariete`: 2,2 s, simétrico y horizontal: toma el ariete con las dos manos al costado derecho, lo balancea atrás y adelante dos veces cada vez más amplio, pies clavados en guardia abierta, tercer golpe con todo el torso y rebote; cabeza agachada entre los brazos.
 - Decisión: Traza la línea al enemigo; si la corta una cobertura va a esa cobertura (no la rodea), la derriba y entra; dentro de 6 m usa la escopeta.
 - Habilidad: Destruye un obstáculo sólido (muro bajo, barricada) en 3 golpes; deja escombros.
-- Hecho de arena: Enemigo encerrado en un cubículo de muros: abre un hueco en el muro frontal y lo alcanza en línea recta en <10 s.
+- Hecho de arena: Enemigo encerrado en un cubículo de muros: abre un hueco en el muro frontal, entra y queda a menos de 3 m de él, dañándolo, en <10 s.
+- Montaje: el muro frontal es una `Obra` "muro_rompible" con `Objeto = a.Muro(...)`; `Retirar` lo destruye.
 - Contra: Tirarle desde lejos en campo abierto.
 
 ### SOL-10 HORQUILLA — Tirador designado
@@ -131,7 +137,7 @@ asalto-06|SOL-12|Lanzacohetes|GRANIZO|112|lanzacohetes_multiple+media_larga+anda
 - Clip `clavar_horquilla`: 3,2 s casi inmóvil con gestos verticales: levanta la horquilla en alto y la clava de golpe, desliza el fusil encima, gira la perilla de la mira con dos dedos (muñeca), pierna derecha cruzada detrás en semiarrodillado; la cabeza se inclina de lado hasta la culata y se queda.
 - Decisión: Ordena blancos por vida restante ascendente entre los visibles a 15-45 m; solo dispara al que puede matar de un tiro; si ninguno, espera sin gastar.
 - Habilidad: Tiro de remate: daño x2 contra enemigos por debajo del 40 % de vida.
-- Hecho de arena: Con tres enemigos a 30 m (vidas 200, 200 y 60 sobre 200) el primero que cae es el herido, en un solo disparo.
+- Hecho de arena: Con dos enemigos sanos (900) y dos heridos (60 sobre 200) a 30 m, derriba a los dos heridos, un disparo cada uno, y a los sanos no les hace daño.
 - Contra: Atacarlo sano y de cerca.
 
 ### SOL-11 CADENA — Ametrallador ligero
@@ -140,8 +146,8 @@ asalto-06|SOL-12|Lanzacohetes|GRANIZO|112|lanzacohetes_multiple+media_larga+anda
 - Porte: Ametralladora baja a la cadera con las dos manos, correa al hombro.
 - Clip `marcha_de_fuego`: 1,6 s, ritmo rápido en plano horizontal: barre de izquierda a derecha y vuelta con todo el torso mientras da pasos cortos arrastrados de pies anchos; rebote de hombros a 8 Hz; la cabeza queda fija mirando al frente.
 - Decisión: Siempre camina hacia el centro del grupo enemigo a 1 m/s disparando; si la cinta baja de 20 % retrocede hasta un muro para cambiarla.
-- Habilidad: Dispara en movimiento sin penalidad y obliga a agacharse (dispersión x1,4) a quien esté en el abanico.
-- Hecho de arena: Recorre 8 m hacia tres enemigos separados en abanico y pega a los tres sin haber estado quieto más de 0,5 s.
+- Habilidad: Dispara en abanico mientras camina, sin penalidad por moverse.
+- Hecho de arena: Avanza 8 m a no más de 1,5 m/s hacia tres enemigos separados en abanico y pega a los tres sin haber estado quieto más de 0,5 s.
 - Contra: Esperar la recarga de 7 s.
 
 ### SOL-12 GRANIZO — Lanzacohetes
@@ -151,7 +157,7 @@ asalto-06|SOL-12|Lanzacohetes|GRANIZO|112|lanzacohetes_multiple+media_larga+anda
 - Clip `cargar_cajon`: 2,8 s: mira por encima del hombro comprobando atrás, planta los pies uno detrás de otro, cuatro sacudidas escalonadas en que el torso se va hacia atrás cada vez más, da un paso de recuperación hacia atrás y baja el cajón hasta el piso para cargarlo con ambas manos de a un tubo.
 - Decisión: No tira si hay un aliado o un muro a menos de 4 m detrás; busca la fila de enemigos más larga, se alinea con ella y vacía los cuatro tubos.
 - Habilidad: Andanada de cuatro cohetes escalonados a 2 m entre sí (línea de 8 m).
-- Hecho de arena: Cuatro enemigos en fila separados 2 m: los cuatro reciben daño de una sola andanada, habiendo dado antes un paso para no tener el muro a la espalda.
+- Hecho de arena: Cuatro enemigos en fila separados 2 m: da un paso para no tener el muro a la espalda y una sola andanada de 4 proyectiles propios daña a los cuatro.
 - Contra: Cargarle encima durante la recarga de 9 s.
 
 ## Reconocimiento
@@ -173,7 +179,7 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Clip `leer_huellas`: 3,4 s a ras del piso: se pone en cuclillas profunda, barre el suelo con la palma en un semicírculo, se lleva los dedos a la cara, gira la cabeza en la dirección hallada y se levanta señalando con el bastón horizontal.
 - Decisión: Recorre puntos de búsqueda alrededor de los muros sin disparar; al ver un enemigo nuevo lo marca y se repliega 8 m hacia los aliados.
 - Habilidad: Marcar: el enemigo recibe daño x1,3 y queda visible para los aliados 15 s.
-- Hecho de arena: Encuentra y marca a dos enemigos escondidos tras muros distintos sin disparar un solo tiro y sin perder más de 30 de vida.
+- Hecho de arena: Con dos enemigos tras muros distintos y a 30 m entre sí, llega a ver a cada uno con línea propia, lo marca y vuelve a menos de 5 m del aliado de retaguardia, sin disparar.
 - Contra: Emboscarlo en su recorrido.
 
 ### SOL-14 SIGILO — Francotirador
@@ -183,7 +189,8 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Clip `cuerpo_a_tierra`: 4,0 s: se deja caer a cuerpo a tierra (cuerpo entero horizontal), codos apoyados, piernas abiertas en V, acciona el cerrojo con la derecha en un pequeño círculo, respira (torso sube y baja una vez) y repta de lado medio metro.
 - Decisión: Quieto y sin disparar hasta tener blanco >30 m; prioriza al que esté apuntando a un aliado; después de un tiro repta a otro nido a 6 m.
 - Habilidad: Camuflaje: inmóvil 2 s, los enemigos no lo eligen como blanco a más de 12 m; tiro de 220.
-- Hecho de arena: Elimina de un tiro a un tirador a 55 m que hostiga a un aliado y termina a 5 m o más del nido, sin recibir daño.
+- Hecho de arena: Elimina de un tiro a un tirador a 55 m que hostiga a un aliado y termina a 5 m o más del nido desde el que tiró.
+- Montaje: tirador real; pasa a tirarle al sujeto si lo ve después del disparo.
 - Contra: Acercarse a menos de 12 m.
 
 ### SOL-15 PARALAJE — Observador con telemetro
@@ -192,8 +199,9 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Porte: Las dos manos en los extremos de la barra, codos abiertos como alas.
 - Clip `medir_distancia`: 3,0 s vertical y sagital: toma tres medidas a tres alturas (de pie, media sentadilla, cuclillas) sin girar el torso, sube y baja la barra, gira las dos perillas en sentido opuesto y al final levanta una mano contando con los dedos; pies juntos.
 - Decisión: Se ubica detrás de la línea aliada (nunca por delante del aliado más retrasado) y elige el blanco al que apuntan más aliados.
-- Habilidad: Corrección: aliados a 15 m tienen dispersión x0,6 contra el blanco medido.
-- Hecho de arena: Tres aliados con dispersión 1,0 pasan a <=0,65 mientras mide, y vuelve a 1,0 al alejarlo.
+- Habilidad: Corrección: solo los aliados a 15 m que tiran al blanco medido pasan a dispersión x0,6.
+- Hecho de arena: Con tres aliados a 14 m, dos pegando a un enemigo y uno a otro, sin disparar deja a los dos primeros en dispersión <=0,65 y al tercero en 1,0.
+- Montaje: el fuego aliado es `Disparale`; la conducta lee quién pega a quién suscribiéndose a `DamageTakenEvent` (y se desuscribe).
 - Contra: Obligarlo a moverse: pierde la medición.
 
 ### SOL-16 LECHUZA — Comando nocturno
@@ -203,7 +211,8 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Clip `tensar_ballesta`: 2,4 s: pisa la estribera (una pierna sube hasta la cintura y baja), tira de la cuerda con las dos manos de piso a pecho, coloca el virote, se desliza en tres pasos cruzados muy bajos; la cabeza gira a sacudidas como un ave.
 - Decisión: Calcula el punto 3 m detrás del enemigo según su orientación y va por el arco más largo evitando su cono de visión de 120 grados; solo tira desde atrás.
 - Habilidad: Baja silenciosa: desde la espalda mata a enemigos de hasta 200 y no alerta a los demás.
-- Hecho de arena: Elimina al centinela trasero de dos enemigos que miran adelante entrando por su espalda, y el otro no recibe alerta ni le hace daño.
+- Hecho de arena: Parte a 20 m, rodea y elimina de un virote por la espalda, desde 14 m o menos, al centinela trasero de dos que miran adelante; el otro sigue vivo y sin verlo.
+- Montaje: cada centinela tira en `Paso` con `Disparale` si el sujeto entra en su cono de 120 grados.
 - Contra: Ponerse espalda contra espalda.
 
 ### SOL-17 CAIDA — Paracaidista
@@ -213,7 +222,8 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Clip `aterrizaje_y_rodada`: 2,0 s: brazos estirados sobre la cabeza tirando de las bandas, piernas juntas, golpe en cuclillas, rodada completa por el costado (cuerpo gira 360 grados) y sale de pie con una rodilla arriba.
 - Decisión: Espera fuera de combate hasta que haya un grupo enemigo fijado; salta al punto despejado 4 m detrás y vacía el cargador; sin munición se repliega.
 - Habilidad: Salto: aparece desde 12 m de altura sobre un punto a elección, sin daño de caída, una vez.
-- Hecho de arena: Aterriza al otro lado de un muro largo sin abertura y le pega por la espalda a un enemigo antes de 8 s.
+- Hecho de arena: Sube a más de 6 m, cae al otro lado de un muro largo sin abertura y le pega por la espalda a un enemigo antes de 8 s.
+- Montaje: la conducta interpola la caída sobre `transform.position`; el hecho registra la altura máxima.
 - Contra: Tirarle mientras baja.
 
 ### SOL-18 MEDUSA — Buzo tactico
@@ -223,7 +233,8 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Clip `salir_del_agua`: 3,6 s ondulante: brazada amplia simétrica de atrás adelante, patada alternada con las rodillas muy altas, emerge arqueando el torso y la cabeza de abajo hacia arriba, se levanta la máscara y extiende el arpón.
 - Decisión: Va al charco más cercano al paso enemigo, se agacha dentro y no tira hasta que un enemigo esté a <8 m; luego vuelve al agua.
 - Habilidad: Sumergido en zona de agua no es blanco de nadie; arpón de 130 que arrastra al herido 3 m hacia el agua.
-- Hecho de arena: Desde un charco, arponea a un enemigo que pasa a 7 m y lo deja 2,5 m o más cerca del agua; antes no recibió disparos.
+- Hecho de arena: Desde un charco, arponea a un enemigo que pasa a 7 m y lo deja 2,5 m o más cerca del agua.
+- Montaje: charco = `Obra` "agua"; el enemigo tiene tirador real que solo dispara al sujeto si está fuera del charco.
 - Contra: No pasar junto al agua.
 
 ## Ingenieros
@@ -255,7 +266,8 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 - Clip `barrer_con_detector`: 2,0 s: el plato describe arcos planos de 120 grados a 2 cm del suelo mientras los pies avanzan talón con punta en una sola línea; se detiene, se arrodilla, pincha con una varilla en 30 grados, levanta la mano abierta.
 - Decisión: Ordena las trampas conocidas por cercanía a la ruta del aliado más próximo y las desactiva una por una; ignora enemigos a >8 m.
 - Habilidad: Desactiva minas y cargas enemigas en 1,5 s; delantal reduce 60 % el daño de explosión.
-- Hecho de arena: Aliado caminando por un pasillo con tres minas enemigas: llega al final con la vida intacta.
+- Hecho de arena: Aliado caminando por un pasillo con tres minas enemigas: el sujeto retira las tres sin que estallen y el aliado llega al final con la vida intacta.
+- Montaje: cada mina es una `Obra` "mina_enemiga" cuyo `AlAvanzar` hace 80 a quien pise a 1,5 m.
 - Contra: Dispararle mientras barre.
 
 ### SOL-21 MECHA — Demoliciones
@@ -266,6 +278,7 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 - Decisión: Elige una cobertura que use el enemigo, se acerca, pega la carga, retrocede 10 m y solo detona cuando hay al menos 2 enemigos en el radio.
 - Habilidad: Carga remota de 4 m de radio y 100 de daño que además destruye el muro.
 - Hecho de arena: Detona una sola vez y con esa explosión daña a dos enemigos tras un muro y rompe el muro, con el sujeto a >=8 m.
+- Montaje: muro = `Obra` "muro_rompible" con `Objeto = a.Muro(...)`.
 - Contra: Matarlo antes de que llegue al émbolo.
 
 ### SOL-22 MURALLA — Constructor de coberturas
@@ -275,7 +288,8 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 - Clip `apilar_sacos`: 2,4 s: flexiona y deja caer un saco desde el hombro a la izquierda, otro desde la derecha, los aplasta con la suela pisando alternado y alisa con el dorso de la pala en horizontal; torso baja y sube como una prensa.
 - Decisión: Busca al aliado bajo fuego sin cobertura, se interpone en la línea del tirador y levanta el parapeto a 1 m del aliado; luego va por el siguiente.
 - Habilidad: Crea parapeto sólido de 1,1 m en 3 s (hasta 3).
-- Hecho de arena: Un tirador con balas reales a 25 m sobre un aliado expuesto: tras el parapeto el aliado deja de perder vida.
+- Hecho de arena: Un tirador a 25 m sobre un aliado expuesto que no se mueve: el sujeto levanta el parapeto, se va a más de 8 m y el aliado sigue sin perder vida.
+- Montaje: tirador real; el parapeto es un `ObrasDeTropa.Bloque` sólido.
 - Contra: Flanquear el parapeto.
 
 ### SOL-23 TUERCA — Mecanico
@@ -283,9 +297,10 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 - Equipo (silueta): Llave inglesa de 1,2 m apoyada al hombro con mordaza enorme; caja de herramientas colgando de la mano; careta de soldar levantada como visera alta.
 - Porte: Llave sobre el hombro derecho, caja en la izquierda.
 - Clip `ajustar_tuercas`: 2,2 s en plano frontal frente a sí: se arrodilla con una rodilla, gira la llave en un círculo vertical completo a dos manos, tres vueltas, golpea dos veces corto con el puño, baja la careta con un cabezazo y la sube.
-- Decisión: Lista obras aliadas dañadas o con poca vida restante y aliados con arma recalentada; va a la de mayor valor por metro.
-- Habilidad: Reparar: restaura la duración de obras aliadas y deja el arma de un aliado lista (recarga instantánea).
-- Hecho de arena: Un trípode aliado a punto de expirar y un aliado recargando: la obra gana 30 s y la recarga termina antes de tiempo.
+- Decisión: Lista obras aliadas dañadas o con poca vida restante y aliados con el arma trabada; va a la de mayor valor por metro.
+- Habilidad: Reparar: restaura la duración de obras aliadas y destraba el arma de un aliado (no repone munición).
+- Hecho de arena: Un trípode aliado a punto de expirar gana 30 s y a un aliado con el arma trabada se le quita la traba.
+- Montaje: `Obra` "tripode" sin dueño con poco `Restante` y `Obra` "traba" sobre el aliado.
 - Contra: Destruir lo que repara desde lejos.
 
 ### SOL-24 BRASA — Lanzallamas
@@ -327,7 +342,7 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 - Clip `armar_camilla`: 2,6 s: se agacha, desliza las manos por el piso hacia atrás tendiendo la lona, tira con las dos manos juntas hacia sí, se endereza y avanza con pasos pesados muy largos con el cuerpo a 40 grados; mira por encima del hombro dos veces.
 - Decisión: Solo atiende aliados heridos que estén en la línea de visión de un enemigo; los lleva al otro lado del muro más cercano; no los deja hasta que el tirador no los vea.
 - Habilidad: Arrastrar un caído a 2 m/s.
-- Hecho de arena: Aliado al 20 % expuesto a un tirador: en menos de 15 s queda tras un muro sin línea de visión, 6 m o más movido.
+- Hecho de arena: Aliado al 20 % expuesto a un tirador: en menos de 15 s lo arrastra 6 m o más hasta dejarlo a 2 m o menos detrás del muro más cercano, sin línea de visión.
 - Contra: Matarlo en el trayecto: va lento.
 
 ### SOL-27 CARTUCHO — Municionero
@@ -338,6 +353,7 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 - Decisión: Ronda de reparto: visita a los aliados en orden de circuito, adelantando al que esté recargando.
 - Habilidad: Reponer munición completa y quitar la recarga de aliados a 2 m.
 - Hecho de arena: Tres aliados con el arma vacía en posiciones separadas: los tres quedan con cargador lleno en <14 s.
+- Montaje: `aliado.Weapon.RestaurarMunicion(0)`; se comprueba `CurrentAmmo == MagazineSize`.
 - Contra: Cortar su circuito.
 
 ### SOL-28 ESTATICA — Radiooperador
@@ -347,7 +363,8 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 - Clip `sintonizar_cuadro`: 3,0 s: orienta el rombo girando sobre sus talones en 360 grados por cuartos, lo ladea como volante con las dos manos arriba, baja la derecha al dial en giros pequeños y habla asintiendo rápido.
 - Decisión: Se ubica en el centroide de sus aliados; cada 4 s transmite a los aliados sin vista la posición del enemigo que alguno ve.
 - Habilidad: Compartir blanco: aliados a 40 m giran y apuntan a un enemigo que no habían visto.
-- Hecho de arena: Un aliado de espaldas, sin línea propia, se orienta hacia el enemigo oculto visto por otro aliado dentro de 3 s.
+- Hecho de arena: Un enemigo que el sujeto no ve y solo ve un aliado observador: otro aliado a 35 m, de espaldas, queda mirándolo en <3 s.
+- Montaje: la conducta gira al aliado con `Motor.LookTowards`.
 - Contra: Matarlo corta el enlace.
 
 ### SOL-29 CANTIMPLORA — Abastecedor
@@ -357,7 +374,7 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 - Clip `descargar_fardo`: 3,6 s: se sienta hacia atrás de golpe, suelta correas, gira el tronco a la derecha y baja tres bultos en semicírculo horizontal hasta la izquierda, se seca la frente y se incorpora en dos tiempos con las manos en las rodillas.
 - Decisión: Elige el punto tapado equidistante de los aliados, planta la caja allí y vuelve a la retaguardia; repone cuando la caja se agota.
 - Habilidad: Caja de víveres: aliados que la tocan recuperan 30 de vida y munición (4 usos).
-- Hecho de arena: Planta una caja y dos aliados heridos que caminan hasta ella se curan aunque el sujeto ya esté a 10 m.
+- Hecho de arena: Planta una sola caja y se va a 10 m; dos aliados heridos caminan hasta ella uno tras otro, cada uno gana 30 de vida y a la caja le quedan 2 usos.
 - Contra: Destruir la caja.
 
 ### SOL-30 VOLANTE — Conductor
@@ -388,8 +405,9 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Porte: Sable apoyado en el hombro derecho, pistola en la izquierda, erguido.
 - Clip `senalar_con_sable`: 2,8 s: alza el sable vertical sobre la cabeza, lo baja en corte amplio hasta extenderlo horizontal al frente, mantiene, sacude la capa con la izquierda hacia atrás; un pie adelantado, mentón arriba.
 - Decisión: Elige el enemigo que más daño hizo en los últimos segundos y ordena foco; no cambia la orden hasta que caiga.
-- Habilidad: Orden de foco: los aliados a 20 m apuntan al marcado, que recibe daño x1,25.
+- Habilidad: Orden de foco: los aliados a 20 m cambian su blanco por el señalado.
 - Hecho de arena: Tres aliados repartidos entre tres enemigos pasan los tres a disparar al que más daño hacía, y cae primero.
+- Montaje: el hecho cambia el `blanco` de los `Disparale` aliados (propios, en `Paso`) al que señala la `Obra` "orden_foco".
 - Contra: Matarlo anula la orden.
 
 ### SOL-32 MEGAFONO — Sargento
@@ -398,8 +416,9 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Porte: Megáfono a la boca con la derecha, bastón bajo la axila izquierda.
 - Clip `arengar`: 2,0 s rítmico: cuatro flexiones de cintura gritando adelante, el brazo izquierdo marca compás como pistón vertical, pisa fuerte alternando en el lugar; la cabeza sacude a los lados.
 - Decisión: Calcula la formación en línea detrás del muro más próximo y ordena a cada aliado disperso un puesto; él queda delante.
-- Habilidad: Reagrupar: aliados a 20 m corren a sus puestos y reducen dispersión x0,8 en línea.
+- Habilidad: Reagrupar: aliados a 20 m corren a sus puestos en línea.
 - Hecho de arena: Cuatro aliados desperdigados terminan en línea separados 2 m tras el muro en <12 s.
+- Montaje: la conducta deja una `Obra` "puesto" por aliado y el hecho camina cada maniquí a la suya.
 - Contra: Es el único descubierto.
 
 ### SOL-33 ESTANDARTE — Abanderado
@@ -409,7 +428,7 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Clip `ondear_bandera`: 2,4 s: la bandera describe un gran ocho en el plano frontal por encima de la cabeza, manos en oposición, peso de pierna a pierna con pies muy abiertos; la cabeza sigue el paño.
 - Decisión: Camina hacia el punto que maximiza el número de aliados a <10 m, sesgado hacia el enemigo; si un aliado cae se queda junto a él.
 - Habilidad: Aura: aliados a 10 m con dispersión x0,7.
-- Hecho de arena: Los aliados dentro de 10 m bajan 30 % su dispersión y uno a 15 m no cambia; avanza hasta incluir 3 aliados.
+- Hecho de arena: Con tres aliados desperdigados y un cuarto aislado, camina hasta tener a los tres a menos de 10 m: esos quedan en dispersión <=0,7 y el cuarto en 1,0.
 - Contra: Tirarle a él.
 
 ### SOL-34 SILBATO — Policia militar
@@ -419,7 +438,8 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Clip `dirigir_transito`: 2,2 s, ángulos rectos: brazo izquierdo en cruz, derecho con la paleta arriba, gira el torso 90 grados de un golpe, baja e indica con el brazo horizontal el paso, golpe de tacón; cabeza gira antes que el cuerpo.
 - Decisión: Se pone en el paso entre enemigos y aliados; detiene al enemigo que se mueve más rápido hacia los suyos; usa porra solo a <2 m.
 - Habilidad: Alto: el enemigo que está corriendo a <8 m queda frenado 3 s.
-- Hecho de arena: Un enemigo que corre hacia un aliado queda quieto 3 s y no llega.
+- Hecho de arena: Un enemigo que corre hacia un aliado queda quieto 3 s a menos de 8 m del sujeto, sin recibir daño, y no llega.
+- Montaje: la conducta pone `Motor.Atado`; el hecho lo mueve a mano y respeta el atado.
 - Contra: Mantenerse quieto y disparar de lejos.
 
 ### SOL-35 PALOMA — Mensajero
@@ -429,7 +449,8 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Clip `entregar_parte`: 1,4 s muy rápido: sprint en el lugar con rodillas altas, frena en zancada, mete la derecha en la bolsa, extiende el sobre con reverencia corta, saluda con la mano a la sien y gira sobre un pie para salir.
 - Decisión: Corre entre el emisor y el aliado aislado más lejano, siempre por el lado de los muros opuesto al enemigo; nunca para a tirar.
 - Habilidad: Relevo: entrega a un aliado aislado el blanco y el bonus activo (daño x1,2 por 15 s).
-- Hecho de arena: Cruza 30 m de terreno con fuego simulado y entrega a un aliado aislado, que pasa a pegar al blanco indicado, antes de 9 s.
+- Hecho de arena: Toca a un aliado aislado a 30 m, le deja el parte y vuelve junto al emisor en menos de 12 s, bajo fuego.
+- Montaje: tirador real en el trayecto; el parte es la `Obra` "parte" sobre el aislado.
 - Contra: Emboscada en el recorrido.
 
 ### SOL-36 ZANGANO — Operador de dron
@@ -439,7 +460,8 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 - Clip `pilotar_dron`: 3,4 s: sentado sobre los talones, pulgares en círculos pequeños, el torso se inclina acompañando el vuelo a izquierda y derecha y atrás, la cabeza sigue un punto aéreo sin mirar al frente.
 - Decisión: Se esconde tras el muro más lejano; el dron orbita buscando enemigos tapados, marca y suelta una carga sobre el que esté más quieto.
 - Habilidad: Marca desde el aire y una carga de 60 en picada (cada 12 s).
-- Hecho de arena: Daña a un enemigo encerrado entre tres muros estando el sujeto a 30 m y sin línea de visión.
+- Hecho de arena: Sin moverse, a 30 m y sin línea de visión, lleva el dron sobre un enemigo encerrado entre tres muros, lo marca y recién después lo daña.
+- Montaje: el dron es una `Obra` "dron" cuya posición avanza la conducta por encima de los muros.
 - Contra: Acercarse al operador.
 
 ## Especiales
@@ -461,7 +483,8 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Clip `plantar_paves`: 2,4 s: levanta el escudo con los dos brazos, lo clava en el piso flexionando, abre las hojas empujando a los lados con ambas manos simétrico, asoma la cabeza por arriba y golpea dos veces el borde con la maza.
 - Decisión: Mantiene el escudo en la línea entre el tirador y el aliado más expuesto y avanza al ritmo del aliado que lo sigue.
 - Habilidad: Detiene proyectiles en un arco frontal de 140 grados, para sí y para quien esté detrás.
-- Hecho de arena: Con un tirador de balas reales, un aliado detrás camina 10 m hacia delante sin perder vida.
+- Hecho de arena: Un aliado detrás camina 10 m hacia un tirador sin perder vida.
+- Montaje: tirador real; el pavés es un bloque sólido que la conducta mueve delante del aliado.
 - Contra: Flanco o explosivo por detrás.
 
 ### SOL-38 SABUESO — Guia de perro
@@ -471,7 +494,8 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Clip `soltar_correa`: 2,6 s asimétrico: el perro tira y lo arrastra en tres zancadas bruscas con el torso echado atrás, clava los talones, suelta el mosquetón, silba con dos dedos y revolea la correa sobre la cabeza.
 - Decisión: Suelta el perro al enemigo más aislado y él dispara a otro distinto; si el perro recibe daño lo llama.
 - Habilidad: Perro: corre 8 m/s, muerde 15 y deja al blanco sin moverse ni disparar mientras lo sujeta.
-- Hecho de arena: Un tirador enemigo que hostiga a un aliado deja de hacer daño 4 s mientras el perro lo sujeta a 18 m.
+- Hecho de arena: Un tirador a 18 m que hostiga a un aliado queda quieto y sin hacer daño 4 s mientras el perro lo sujeta, sin que el sujeto se le acerque a menos de 12 m.
+- Montaje: el perro es una `Obra` que la conducta avanza; al morder pone `Motor.Atado` y el `Paso` del hecho no dispara ni mueve a un atado.
 - Contra: Abatir al perro.
 
 ### SOL-39 FILTRO — NBQ con mascara
@@ -482,6 +506,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Decisión: Prioriza zonas de gas o humo sobre aliados; si no hay, sigue al aliado adelantado; no dispara nunca: al enemigo a <5 m lo rocía para cegarlo.
 - Habilidad: Neutraliza nubes en 4 m de radio e inmunidad propia a gas.
 - Hecho de arena: Dos aliados dentro de una nube de gas que les quita vida: la nube desaparece en <8 s y dejan de perder.
+- Montaje: nube = `Obra` "gas" con daño en `AlAvanzar`; la conducta la `Retira`.
 - Contra: Balas: no tiene arma real.
 
 ### SOL-40 GARROCHA — Cazador de tanques
@@ -501,7 +526,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Clip `presentar_armas`: 3,2 s ceremonial, todo vertical y seco: sube el fusil del costado al centro del pecho, golpe de tacón levantando la rodilla a la altura de la cadera, lo lleva al otro hombro, media vuelta; cabeza inmóvil.
 - Decisión: Elige un protegido (el aliado de más vida máxima) y orbita a 2 m por el lado del enemigo; tira a lo que se acerque a él.
 - Habilidad: Ignora toda dispersión impuesta y absorbe el 50 % del daño dirigido a su protegido a <2 m.
-- Hecho de arena: Con dispersión x2,2 aplicada, sigue con factor 1,0 y el protegido pierde la mitad que sin él, mientras el sujeto daña al enemigo que se acerca.
+- Hecho de arena: Con dispersión x2,2 aplicada sigue en 1,0; junto a su protegido, este pierde la mitad y el sujeto pierde la otra mitad, mientras daña al enemigo que se acerca.
 - Contra: Alejarlo del protegido atacando a otros.
 
 ### SOL-42 FAROL — Interrogador
@@ -511,7 +536,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Clip `encender_foco`: 4,0 s lento: baja el brazo de la lámpara hasta la altura de la cara, camina en semicírculo alrededor de un punto con las manos atrás, se inclina bruscamente, golpea la palma con la porra y se endereza frotándose el mentón.
 - Decisión: Busca al enemigo más separado de sus compañeros, se acerca por la sombra, lo deslumbra y lo retiene sin matarlo; con la confesión marca al resto.
 - Habilidad: Deslumbrar 4 s (dispersión x3); tras 3 s junto al deslumbrado marca a todos los enemigos a 30 m.
-- Hecho de arena: Deja a un enemigo aislado vivo y deslumbrado, y quedan marcados dos ocultos que él no veía.
+- Hecho de arena: Deja a un enemigo aislado vivo, con dispersión >=3 y el sujeto a su lado, y quedan marcados dos ocultos que él no veía.
 - Contra: No dejar a nadie solo.
 
 ## Terreno
@@ -533,7 +558,7 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Clip `remar_bastones`: 1,8 s: empuje doble simétrico con ambos brazos desde delante de la cara hasta detrás de la cadera, rodillas flexionan juntas, desliza en posición de huevo con la cabeza baja; los pies nunca se levantan.
 - Decisión: Recorre una elipse alrededor del grupo enemigo a velocidad constante y dispara solo en los tramos tangentes.
 - Habilidad: Desliza a 6 m/s y dispara en movimiento; los enemigos tienen dispersión x1,6 contra él.
-- Hecho de arena: Completa una vuelta entera alrededor de dos enemigos sin detenerse nunca y los daña desde al menos tres cuadrantes.
+- Hecho de arena: Completa una vuelta entera alrededor de dos enemigos entre 6 y 14 m, sin detenerse, y los daña desde al menos tres cuadrantes.
 - Contra: Muros que corten la elipse.
 
 ### SOL-44 CORNISA — Escalador
@@ -542,8 +567,9 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Porte: Gancho balanceándose en la derecha, izquierda en la cuerda.
 - Clip `lanzar_gancho`: 2,6 s: revolea el gancho en círculo vertical lateral tres veces, lo lanza hacia arriba, tira de la cuerda mano sobre mano alternando muy arriba, piernas empujando como contra pared y cabeza mirando hacia arriba.
 - Decisión: Busca el punto alto con más enemigos visibles, trepa y no baja mientras tenga blancos.
-- Habilidad: Trepar muros de hasta 4 m (IniciarTrepaVertical) y colgar una cuerda que sube un aliado.
-- Hecho de arena: Termina a más de 3 m de altura sobre un muro y desde ahí daña a un enemigo que desde el suelo no se veía.
+- Habilidad: Trepar muros de hasta 4 m (interpolando la posición) y colgar una cuerda que sube un aliado.
+- Hecho de arena: Sube pegado a un muro de 4 m, queda arriba (más de 3 m) y desde ahí daña a un enemigo que desde el suelo no se veía.
+- Montaje: la conducta interpola la subida; el hecho comprueba que no pasó más de 0,5 m sobre el borde.
 - Contra: Tirarle mientras sube.
 
 ### SOL-45 LIANA — Machetero de selva
@@ -553,7 +579,8 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Clip `machetear_en_cruz`: 1,6 s: tajos cruzados en X (arriba derecha a abajo izquierda y al revés), cada uno con un paso corto de ese lado, la izquierda aparta a la altura de la cara; torso gira 40 grados por tajo.
 - Decisión: Va en línea recta al enemigo cortando lo que estorbe; se agacha y espera en la maleza si el enemigo mira hacia él.
 - Habilidad: Corta obstáculos blandos (maleza, alambre) en 1 golpe y dejan paso a los aliados; tajo de 70.
-- Hecho de arena: Atraviesa una cortina de obstáculos blandos, un aliado pasa por el hueco, y derriba al enemigo del otro lado.
+- Hecho de arena: Corta una cortina de maleza, un aliado pasa por el hueco y derriba de cerca al enemigo del otro lado.
+- Montaje: cada mata es una `Obra` "maleza" con bloque sólido en `Objeto`; `Retirar` la corta.
 - Contra: Mantener distancia en terreno limpio.
 
 ### SOL-46 DUNA — Desierto con camello
@@ -563,7 +590,8 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Clip `arrodillar_camello`: 3,8 s: tira de las riendas hacia abajo dos veces, da palmadas, se tumba detrás con el fusil apoyado a la altura del lomo, bebe de la cantimplora echando la cabeza atrás.
 - Decisión: En campo sin muros echa el camello y lo usa de cobertura; si hay muro a <10 m lo resguarda allí; nunca se aleja más de 3 m del animal.
 - Habilidad: Camello echado: cobertura móvil que detiene balas; bota de agua cura 15 a aliados juntos.
-- Hecho de arena: En campo sin ningún muro, con un tirador de balas reales, pierde <20 de vida y lo daña desde detrás del camello.
+- Hecho de arena: En campo sin muros, un tirador le tira: el camello le para al menos 3 balas, el sujeto pierde <20 y lo daña desde detrás.
+- Montaje: tirador real; el camello es un bloque sólido dentro de la `Obra` "camello"; contar sus disparos con el camello en la línea.
 - Contra: Flanquear al animal.
 
 ### SOL-47 NUTRIA — Anfibio
@@ -573,7 +601,8 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Clip `nadar_estilo_rana`: 3,0 s simétrico: brazada de rana con las manos saliendo del pecho y abriéndose en círculo horizontal, rodillas se recogen y patean abriéndose, el torso sube y baja como flotando; cabeza erguida.
 - Decisión: Busca el cruce por agua que el enemigo no vigile, pasa y vuelve por el aliado que falta.
 - Habilidad: Cruzar zonas de agua a velocidad normal y remolcar a un aliado.
-- Hecho de arena: Pasa un foso de agua de 8 m llevando a un aliado, y ambos quedan al otro lado.
+- Hecho de arena: Cruza un foso de agua de 8 m llevando a un aliado, y ambos quedan al otro lado.
+- Montaje: foso = `Obra` "agua" que devuelve a la orilla a quien entra sin la `Obra` "flotador".
 - Contra: Pegarle en el agua.
 
 ### SOL-48 HERRADURA — Jinete
@@ -583,7 +612,7 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 - Clip `sablazo_al_galope`: 1,2 s galope: asiento sube y baja 2,5 Hz, torso inclinado sobre el cuello, sablazo circular completo por el costado derecho de arriba abajo, piernas fijas abrazando.
 - Decisión: Toma 15 m de carrera, carga en línea recta atravesando el mayor número de enemigos, sigue 8 m y gira; no frena a pelear.
 - Habilidad: Embestida: empuja 3 m y daña 50 a todo en su línea.
-- Hecho de arena: Atraviesa tres enemigos en fila en una sola carga, los desplaza 2 m o más y termina al otro lado.
+- Hecho de arena: En una sola carga atraviesa tres enemigos en fila, hace 50 a cada uno, los desplaza 2 m o más y termina al otro lado.
 - Contra: Obstáculo sólido en la carrera.
 
 ## Tripulaciones
@@ -605,7 +634,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Clip `colgar_eslabones`: 3,4 s: descuelga un tramo pesado y lo alza con las dos manos desde las rodillas, lo arrastra en péndulo lateral, lo engancha a la altura del pecho ajeno con dos golpes y mira por el periscopio bajando la frente y girando.
 - Decisión: Cuenta fuego recibido por aliado y blinda al más castigado; con sus tres tramos gastados espía con el periscopio desde detrás de un muro.
 - Habilidad: Blindaje: el aliado recibe 40 % menos daño de bala (3 tramos).
-- Hecho de arena: Con fuego igual sobre dos aliados, el blindado pierde <=65 % de lo que pierde el otro.
+- Hecho de arena: Con fuego igual sobre dos aliados y el sujeto ya a más de 5 m, el blindado pierde entre 40 % y 65 % de lo que pierde el otro.
 - Contra: Explosivos.
 
 ### SOL-50 BENGALA — Piloto
@@ -616,6 +645,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Decisión: Si hay enemigos a <15 m huye al escondite más lejano; en lugar seguro lanza bengala y se queda; los aliados acuden.
 - Habilidad: Bengala: atrae a los aliados al punto y marca a enemigos a 15 m de ella.
 - Hecho de arena: Dos aliados a 30 m llegan a menos de 5 m del piloto herido y el enemigo que lo perseguía queda marcado.
+- Montaje: el hecho camina a los aliados hacia la `Obra` "bengala".
 - Contra: Alcanzarlo antes de que dispare la bengala.
 
 ### SOL-51 AFUSTE — Artillero de puerta
@@ -626,6 +656,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Decisión: Elige el sector de 90 grados con más rutas enemigas, lo fija y solo dispara a lo que entra; no persigue.
 - Habilidad: Sector prohibido: quien entra recibe fuego y se le corta la marcha (velocidad x0,5).
 - Hecho de arena: Tres enemigos que cruzan el sector avanzan la mitad que fuera de él y reciben daño.
+- Montaje: el hecho los mueve a mano, a media velocidad dentro de la `Obra` "sector".
 - Contra: Venir por fuera del sector.
 
 ### SOL-52 ESCAPE — Motociclista
@@ -635,7 +666,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Clip `derrapar_en_moto`: 2,2 s: acelera girando la muñeca, el torso se tumba 40 grados a un lado derrapando con la pierna interior extendida al suelo, levanta la rueda delantera inclinándose atrás y cae.
 - Decisión: Ciclo golpe y fuga: entra hasta 8 m, ráfaga de 1 s y sale a 30 m por una dirección distinta de la de entrada.
 - Habilidad: Moto a 9 m/s con ráfaga al pasar.
-- Hecho de arena: Daña tres veces al mismo enemigo desde tres rumbos separados más de 60 grados en 14 s.
+- Hecho de arena: Daña tres veces al mismo enemigo desde rumbos separados más de 60 grados en 14 s, alejándose a 25 m o más entre pasadas.
 - Contra: Alambres y muros.
 
 ### SOL-53 REMO — Botero
@@ -645,7 +676,8 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Clip `volcar_bote`: 3,2 s: hace rodar el bote de encima de la cabeza hacia un lado hasta apoyarlo volcado (rotación lateral grande de brazos), se mete debajo en cuclillas, levanta la borda con el remo como puntal y asoma.
 - Decisión: Vigila proyectiles en arco y corre a tapar al grupo aliado; si el fuego es tenso deja el bote de parapeto.
 - Habilidad: Techo: anula daño de explosiones por arriba en 2 m de radio.
-- Hecho de arena: Tres obuses caen sobre dos aliados juntos y ninguno pierde vida.
+- Hecho de arena: Tres obuses caen sobre dos aliados juntos que no se mueven y ninguno pierde vida.
+- Montaje: cada obús es una `Obra` del hecho; su `AlTerminar` daña salvo a quien esté a 2 m de una `Obra` "bote".
 - Contra: Fuego tenso de costado.
 
 ### SOL-54 BULTO — Paracaidista de carga
@@ -655,7 +687,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 - Clip `lanzar_contenedor`: 2,8 s: gira de espaldas al destino, flexiona, empuja con las dos manos sobre la cabeza hacia atrás como catapulta con salto de ambos pies, hace seña de pulgar en alto con el brazo girando en molinete.
 - Decisión: Localiza al aliado cercado sin ruta, lanza por encima del muro y vuelve a cargar; no entra al combate.
 - Habilidad: Lanzar un contenedor con paracaídas a 30 m que entrega arma cargada, 50 de vida y un parapeto.
-- Hecho de arena: Un aliado encerrado entre muros, vacío y herido, recibe el contenedor por el aire y queda con munición y 50 más de vida.
+- Hecho de arena: Sin acercarse a menos de 15 m, manda un contenedor por el aire a un aliado encerrado, vacío y herido, que queda con munición y 50 más de vida.
 - Contra: Derribar el contenedor en el aire.
 
 ## Irregulares
@@ -677,7 +709,7 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Clip `blandir_horca`: 2,0 s: golpea dos veces el piso con el mango de la horca, gira la cabeza a izquierda y derecha buscando vecinos, hace seña de "vengan" con el brazo derecho por detrás y adelanta un paso encorvado.
 - Decisión: Cuenta aliados a 8 m: con 2 o más carga en grupo; con menos, corre al compañero más cercano sin disparar.
 - Habilidad: Turba: daño x1,5 con dos o más aliados cerca.
-- Hecho de arena: Solo corre hasta juntarse con dos aliados lejanos y recién entonces derriba a un enemigo de 200.
+- Hecho de arena: Sin hacer daño mientras está solo, corre a juntarse con dos aliados lejanos y en menos de 4 s derriba a un enemigo de 200.
 - Contra: Separar a la turba.
 
 ### SOL-56 PONCHO — Guerrillero
@@ -687,7 +719,8 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Clip `tender_cable`: 2,8 s: en cuclillas estira el cable lateralmente abriendo los brazos de par en par, ata a la izquierda, rueda hacia la derecha, se echa el poncho sobre la cabeza y queda bulto.
 - Decisión: Pone el cable entre él y el enemigo, dispara una vez para provocar y huye de modo que el perseguidor cruce el cable.
 - Habilidad: Cable trampa: tumba 3 s y hace 40 al primero que lo cruza.
-- Hecho de arena: Un enemigo que lo persigue cae en el cable y queda inmóvil 3 s, mientras el sujeto ya está a 10 m.
+- Hecho de arena: Un perseguidor cruza el cable, pierde 40 y queda inmóvil 3 s, mientras el sujeto ya está a 10 m.
+- Montaje: el hecho mueve al perseguidor a mano y respeta `Motor.Atado`.
 - Contra: No perseguirlo.
 
 ### SOL-57 BOTIN — Mercenario
@@ -697,7 +730,7 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Clip `cargar_dos_armas`: 2,4 s: deja el maletín, saca ambos fusiles cruzando los brazos sobre los hombros y los baja hasta apuntar uno a cada lado (simetría en cruz), cuenta billetes con el pulgar mirando abajo.
 - Decisión: Puntúa enemigos por valor (vida máxima) dividido tiempo estimado de baja; ignora órdenes; bajo 40 % de vida rompe contacto; tras cada baja aumenta su ritmo.
 - Habilidad: Dos blancos a la vez; cada baja le repone cargador y sube cadencia x1,3.
-- Hecho de arena: Con dos enemigos en lados opuestos pega a ambos a la vez y tras la primera baja recarga sin pausa.
+- Hecho de arena: Con dos enemigos en lados opuestos daña a ambos dentro de los mismos 0,5 s y tras la primera baja recarga sin pausa.
 - Contra: Herirlo pronto: se va.
 
 ### SOL-58 TONEL — Saboteador
@@ -707,7 +740,8 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Clip `asomar_del_tonel`: 3,6 s: se hunde en el tonel (cabeza y cuerpo bajan juntos), quieto, asoma despacio los ojos, camina con pasitos cortos de rodillas, saca un brazo lateral con tenaza y corta, vuelve adentro.
 - Decisión: Avanza solo cuando ningún enemigo lo mira; va por las armas de apoyo y obras enemigas, nunca por las personas.
 - Habilidad: Sabotaje: traba el arma de un enemigo 10 s o destruye una obra.
-- Hecho de arena: Cruza frente a dos enemigos, traba el arma del que hostiga y este deja de disparar, sin que le hayan hecho daño.
+- Hecho de arena: Cruza frente a dos enemigos, llega a menos de 2 m del que hostiga y le traba el arma: deja de disparar sin recibir daño ni quedar atado, y el sujeto sigue intacto.
+- Montaje: tirador real que no dispara con la `Obra` "traba"; cada enemigo tira al sujeto solo si se mueve dentro de su cono.
 - Contra: Disparar a cualquier barril.
 
 ### SOL-59 VIGIA — Centinela
@@ -717,7 +751,8 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Clip `ronda_con_farol`: 4,0 s: camina cuatro pasos en cuadrado girando en cada esquina, farol quieto en alto, hace visera con la mano y tira tres veces hacia abajo de la cuerda de la campana con todo el brazo derecho.
 - Decisión: Vigila en 360 grados desde su puesto; ante el primer intruso toca alarma y solo después dispara; vuelve al puesto si se aleja >3 m.
 - Habilidad: Alarma: aliados dormidos o de espaldas a 30 m se activan y miran al intruso.
-- Hecho de arena: Intruso que entra por detrás de dos aliados: ambos se dan vuelta antes de que llegue a 15 m de ellos.
+- Hecho de arena: Intruso detrás de dos aliados que no lo ven: el sujeto toca la campana antes de su primer disparo, sin alejarse 3 m del puesto, y ambos se dan vuelta antes de que el intruso llegue a 15 m.
+- Montaje: el hecho gira a los aliados al aparecer la `Obra` "alarma".
 - Contra: Eliminarlo en silencio.
 
 ### SOL-60 NOVATO — Recluta
@@ -728,6 +763,7 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Decisión: Elige un mentor (aliado más cercano) y repite su blanco y postura con 1 s de retraso; bajo fuego sin mentor se congela.
 - Habilidad: Aprendizaje: pegado 5 s al mentor hereda su daño y dispersión; si el mentor cae, los conserva.
 - Hecho de arena: Junto a un aliado que dispara, su dispersión baja a la mitad tras 5 s y pega al mismo blanco, aun después de caer el mentor.
+- Montaje: el mentor es `Disparale`; la conducta lee su blanco en `DamageTakenEvent`.
 - Contra: Eliminar primero al mentor antes de los 5 s.
 
 ## Tabla resumen
@@ -741,56 +777,56 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 | SOL-05 | CENIT | Antiaereo de hombro | misil antiaereo | vigila el cielo | derriba lo que vuela |
 | SOL-06 | TRUENO | Observador de artilleria | prismaticos y radio | pide salva diferida | 60+ sin disparar |
 | SOL-07 | BAYONETA | Fusilero | fusil con bayoneta | avance por saltos | Con un aliado caminando 20 m hacia un tirador enemigo, el enemigo queda con factor de dispersión >1,5 mientras el aliado avanza, y el sujeto gana 10 m solo en los intervalos en que el aliado está quieto |
-| SOL-08 | CASCOTE | Granadero | granadas de mano | desaloja parapetos | Dos enemigos tras un muro a 14 m: ambos reciben 60+ y la detonación ocurre <0,3 s después del primer contacto con el suelo |
-| SOL-09 | ARIETE | Brechero con escopeta | escopeta y ariete | derriba la puerta | Enemigo encerrado en un cubículo de muros: abre un hueco en el muro frontal y lo alcanza en línea recta en <10 s |
-| SOL-10 | HORQUILLA | Tirador designado | fusil semiautomatico con mira | apoyo de escuadra | Con tres enemigos a 30 m (vidas 200, 200 y 60 sobre 200) el primero que cae es el herido, en un solo disparo |
-| SOL-11 | CADENA | Ametrallador ligero | ametralladora ligera | dispara caminando | Recorre 8 m hacia tres enemigos separados en abanico y pega a los tres sin haber estado quieto más de 0,5 s |
-| SOL-12 | GRANIZO | Lanzacohetes | lanzacohetes multiple | andanada y recarga | Cuatro enemigos en fila separados 2 m: los cuatro reciben daño de una sola andanada, habiendo dado antes un paso para no tener el muro a la espalda |
-| SOL-13 | RASTRO | Explorador | carabina y baston | adelantarse y avisar | Encuentra y marca a dos enemigos escondidos tras muros distintos sin disparar un solo tiro y sin perder más de 30 de vida |
-| SOL-14 | SIGILO | Francotirador | fusil de cerrojo antimaterial | camuflaje y cambio de nido | Elimina de un tiro a un tirador a 55 m que hostiga a un aliado y termina a 5 m o más del nido, sin recibir daño |
-| SOL-15 | PARALAJE | Observador con telemetro | telemetro y subfusil | puesto de observacion | Tres aliados con dispersión 1,0 pasan a <=0,65 mientras mide, y vuelve a 1,0 al alejarlo |
-| SOL-16 | LECHUZA | Comando nocturno | ballesta | acercarse por la espalda | Elimina al centinela trasero de dos enemigos que miran adelante entrando por su espalda, y el otro no recibe alerta ni le hace daño |
-| SOL-17 | CAIDA | Paracaidista | subfusil plegable | asalto por sorpresa | Aterriza al otro lado de un muro largo sin abertura y le pega por la espalda a un enemigo antes de 8 s |
-| SOL-18 | MEDUSA | Buzo tactico | arpon | emboscada desde el agua | Desde un charco, arponea a un enemigo que pasa a 7 m y lo deja 2,5 m o más cerca del agua; antes no recibió disparos |
+| SOL-08 | CASCOTE | Granadero | granadas de mano | desaloja parapetos | Desde 16 m o menos, una sola granada de mano (un solo lanzamiento) hace 60+ a dos enemigos tras un muro, detona <0,3 s después de tocar el suelo y el muro queda en pie |
+| SOL-09 | ARIETE | Brechero con escopeta | escopeta y ariete | derriba la puerta | Enemigo encerrado en un cubículo de muros: abre un hueco en el muro frontal, entra y queda a menos de 3 m de él, dañándolo, en <10 s |
+| SOL-10 | HORQUILLA | Tirador designado | fusil semiautomatico con mira | apoyo de escuadra | Con dos enemigos sanos (900) y dos heridos (60 sobre 200) a 30 m, derriba a los dos heridos, un disparo cada uno, y a los sanos no les hace daño |
+| SOL-11 | CADENA | Ametrallador ligero | ametralladora ligera | dispara caminando | Avanza 8 m a no más de 1,5 m/s hacia tres enemigos separados en abanico y pega a los tres sin haber estado quieto más de 0,5 s |
+| SOL-12 | GRANIZO | Lanzacohetes | lanzacohetes multiple | andanada y recarga | Cuatro enemigos en fila separados 2 m: da un paso para no tener el muro a la espalda y una sola andanada de 4 proyectiles propios daña a los cuatro |
+| SOL-13 | RASTRO | Explorador | carabina y baston | adelantarse y avisar | Con dos enemigos tras muros distintos y a 30 m entre sí, llega a ver a cada uno con línea propia, lo marca y vuelve a menos de 5 m del aliado de retaguardia, sin disparar |
+| SOL-14 | SIGILO | Francotirador | fusil de cerrojo antimaterial | camuflaje y cambio de nido | Elimina de un tiro a un tirador a 55 m que hostiga a un aliado y termina a 5 m o más del nido desde el que tiró |
+| SOL-15 | PARALAJE | Observador con telemetro | telemetro y subfusil | puesto de observacion | Con tres aliados a 14 m, dos pegando a un enemigo y uno a otro, sin disparar deja a los dos primeros en dispersión <=0,65 y al tercero en 1,0 |
+| SOL-16 | LECHUZA | Comando nocturno | ballesta | acercarse por la espalda | Parte a 20 m, rodea y elimina de un virote por la espalda, desde 14 m o menos, al centinela trasero de dos que miran adelante; el otro sigue vivo y sin verlo |
+| SOL-17 | CAIDA | Paracaidista | subfusil plegable | asalto por sorpresa | Sube a más de 6 m, cae al otro lado de un muro largo sin abertura y le pega por la espalda a un enemigo antes de 8 s |
+| SOL-18 | MEDUSA | Buzo tactico | arpon | emboscada desde el agua | Desde un charco, arponea a un enemigo que pasa a 7 m y lo deja 2,5 m o más cerca del agua |
 | SOL-19 | SIEMBRA | Minador | minas antipersona | minar el paso | Enemigos caminando hacia él: al menos dos pisan minas propias y pierden 80+ sin que el sujeto dispare |
-| SOL-20 | ESCOBA | Desminador | detector de metales | barrer la zona | Aliado caminando por un pasillo con tres minas enemigas: llega al final con la vida intacta |
+| SOL-20 | ESCOBA | Desminador | detector de metales | barrer la zona | Aliado caminando por un pasillo con tres minas enemigas: el sujeto retira las tres sin que estallen y el aliado llega al final con la vida intacta |
 | SOL-21 | MECHA | Demoliciones | cargas y detonador | colocar y detonar | Detona una sola vez y con esa explosión daña a dos enemigos tras un muro y rompe el muro, con el sujeto a >=8 m |
-| SOL-22 | MURALLA | Constructor de coberturas | pala y sacos | fortificar aliados | Un tirador con balas reales a 25 m sobre un aliado expuesto: tras el parapeto el aliado deja de perder vida |
-| SOL-23 | TUERCA | Mecanico | pistola y llave | seguir al aparato | Un trípode aliado a punto de expirar y un aliado recargando: la obra gana 30 s y la recarga termina antes de tiempo |
+| SOL-22 | MURALLA | Constructor de coberturas | pala y sacos | fortificar aliados | Un tirador a 25 m sobre un aliado expuesto que no se mueve: el sujeto levanta el parapeto, se va a más de 8 m y el aliado sigue sin perder vida |
+| SOL-23 | TUERCA | Mecanico | pistola y llave | seguir al aparato | Un trípode aliado a punto de expirar gana 30 s y a un aliado con el arma trabada se le quita la traba |
 | SOL-24 | BRASA | Lanzallamas | lanzallamas | limpiar pasillos | Tres enemigos obligados a pasar por un hueco de 3 m: los tres reciben daño continuo del suelo aun después de que dejó de rociar |
 | SOL-25 | PLASMA | Medico | maletin de trauma | acude al mas grave | Un aliado cercano al 80 % y otro lejano al 10 %: llega primero al lejano y lo sube a 60+ |
-| SOL-26 | TRINEO | Camillero | camilla de arrastre | sacar del fuego | Aliado al 20 % expuesto a un tirador: en menos de 15 s queda tras un muro sin línea de visión, 6 m o más movido |
+| SOL-26 | TRINEO | Camillero | camilla de arrastre | sacar del fuego | Aliado al 20 % expuesto a un tirador: en menos de 15 s lo arrastra 6 m o más hasta dejarlo a 2 m o menos detrás del muro más cercano, sin línea de visión |
 | SOL-27 | CARTUCHO | Municionero | balancin de cajas | reponer la linea | Tres aliados con el arma vacía en posiciones separadas: los tres quedan con cargador lleno en <14 s |
-| SOL-28 | ESTATICA | Radiooperador | radio de cuadro | enlazar la escuadra | Un aliado de espaldas, sin línea propia, se orienta hacia el enemigo oculto visto por otro aliado dentro de 3 s |
-| SOL-29 | CANTIMPLORA | Abastecedor | torre de provisiones | puesto de reparto | Planta una caja y dos aliados heridos que caminan hasta ella se curan aunque el sujeto ya esté a 10 m |
+| SOL-28 | ESTATICA | Radiooperador | radio de cuadro | enlazar la escuadra | Un enemigo que el sujeto no ve y solo ve un aliado observador: otro aliado a 35 m, de espaldas, queda mirándolo en <3 s |
+| SOL-29 | CANTIMPLORA | Abastecedor | torre de provisiones | puesto de reparto | Planta una sola caja y se va a 10 m; dos aliados heridos caminan hasta ella uno tras otro, cada uno gana 30 de vida y a la caja le quedan 2 usos |
 | SOL-30 | VOLANTE | Conductor | carretilla motorizada | transportar heridos | Lleva a un herido a 20 m hasta la retaguardia en <8 s, apartando a un enemigo que estaba en el camino |
 | SOL-31 | SABLE | Oficial | pistola y sable | ordenar foco | Tres aliados repartidos entre tres enemigos pasan los tres a disparar al que más daño hacía, y cae primero |
 | SOL-32 | MEGAFONO | Sargento | megafono y fusil | mantener la formacion | Cuatro aliados desperdigados terminan en línea separados 2 m tras el muro en <12 s |
-| SOL-33 | ESTANDARTE | Abanderado | bandera y pistola | avanzar al frente | Los aliados dentro de 10 m bajan 30 % su dispersión y uno a 15 m no cambia; avanza hasta incluir 3 aliados |
-| SOL-34 | SILBATO | Policia militar | paleta de alto y porra | control de paso | Un enemigo que corre hacia un aliado queda quieto 3 s y no llega |
-| SOL-35 | PALOMA | Mensajero | bicicleta plegable y pistola | llevar partes | Cruza 30 m de terreno con fuego simulado y entrega a un aliado aislado, que pasa a pegar al blanco indicado, antes de 9 s |
-| SOL-36 | ZANGANO | Operador de dron | dron cuadricoptero | pilota oculto | Daña a un enemigo encerrado entre tres muros estando el sujeto a 30 m y sin línea de visión |
-| SOL-37 | PAVES | Escudero | escudo torre y maza | muro andante | Con un tirador de balas reales, un aliado detrás camina 10 m hacia delante sin perder vida |
-| SOL-38 | SABUESO | Guia de perro | perro y pistola | soltar el perro | Un tirador enemigo que hostiga a un aliado deja de hacer daño 4 s mientras el perro lo sujeta a 18 m |
+| SOL-33 | ESTANDARTE | Abanderado | bandera y pistola | avanzar al frente | Con tres aliados desperdigados y un cuarto aislado, camina hasta tener a los tres a menos de 10 m: esos quedan en dispersión <=0,7 y el cuarto en 1,0 |
+| SOL-34 | SILBATO | Policia militar | paleta de alto y porra | control de paso | Un enemigo que corre hacia un aliado queda quieto 3 s a menos de 8 m del sujeto, sin recibir daño, y no llega |
+| SOL-35 | PALOMA | Mensajero | bicicleta plegable y pistola | llevar partes | Toca a un aliado aislado a 30 m, le deja el parte y vuelve junto al emisor en menos de 12 s, bajo fuego |
+| SOL-36 | ZANGANO | Operador de dron | dron cuadricoptero | pilota oculto | Sin moverse, a 30 m y sin línea de visión, lleva el dron sobre un enemigo encerrado entre tres muros, lo marca y recién después lo daña |
+| SOL-37 | PAVES | Escudero | escudo torre y maza | muro andante | Un aliado detrás camina 10 m hacia un tirador sin perder vida |
+| SOL-38 | SABUESO | Guia de perro | perro y pistola | soltar el perro | Un tirador a 18 m que hostiga a un aliado queda quieto y sin hacer daño 4 s mientras el perro lo sujeta, sin que el sujeto se le acerque a menos de 12 m |
 | SOL-39 | FILTRO | NBQ con mascara | rociador descontaminante | limpia nubes | Dos aliados dentro de una nube de gas que les quita vida: la nube desaparece en <8 s y dejan de perder |
 | SOL-40 | GARROCHA | Cazador de tanques | pertiga con carga hueca | emboscada y estocada | Elimina a un pesado de 500 que camina junto a su escondite con un único golpe, dejando en pie a dos ligeros |
-| SOL-41 | GRANADERA | Guardia de elite | fusil de gala con bayoneta | no abandona el puesto | Con dispersión x2,2 aplicada, sigue con factor 1,0 y el protegido pierde la mitad que sin él, mientras el sujeto daña al enemigo que se acerca |
-| SOL-42 | FAROL | Interrogador | porra y foco | aislar y capturar | Deja a un enemigo aislado vivo y deslumbrado, y quedan marcados dos ocultos que él no veía |
-| SOL-43 | VENTISCA | Esquiador | subfusil y bastones | pasadas rapidas | Completa una vuelta entera alrededor de dos enemigos sin detenerse nunca y los daña desde al menos tres cuadrantes |
-| SOL-44 | CORNISA | Escalador | pistola ametralladora y cuerda | ganar la altura | Termina a más de 3 m de altura sobre un muro y desde ahí daña a un enemigo que desde el suelo no se veía |
-| SOL-45 | LIANA | Machetero de selva | machete | abre senda | Atraviesa una cortina de obstáculos blandos, un aliado pasa por el hueco, y derriba al enemigo del otro lado |
-| SOL-46 | DUNA | Desierto con camello | fusil largo y camello | parapeto viviente | En campo sin ningún muro, con un tirador de balas reales, pierde <20 de vida y lo daña desde detrás del camello |
-| SOL-47 | NUTRIA | Anfibio | carabina sellada | cruzar el agua | Pasa un foso de agua de 8 m llevando a un aliado, y ambos quedan al otro lado |
-| SOL-48 | HERRADURA | Jinete | sable y caballo | carga a caballo | Atraviesa tres enemigos en fila en una sola carga, los desplaza 2 m o más y termina al otro lado |
-| SOL-49 | ORUGA | Tanquista | subfusil y eslabones | blindaje improvisado | Con fuego igual sobre dos aliados, el blindado pierde <=65 % de lo que pierde el otro |
+| SOL-41 | GRANADERA | Guardia de elite | fusil de gala con bayoneta | no abandona el puesto | Con dispersión x2,2 aplicada sigue en 1,0; junto a su protegido, este pierde la mitad y el sujeto pierde la otra mitad, mientras daña al enemigo que se acerca |
+| SOL-42 | FAROL | Interrogador | porra y foco | aislar y capturar | Deja a un enemigo aislado vivo, con dispersión >=3 y el sujeto a su lado, y quedan marcados dos ocultos que él no veía |
+| SOL-43 | VENTISCA | Esquiador | subfusil y bastones | pasadas rapidas | Completa una vuelta entera alrededor de dos enemigos entre 6 y 14 m, sin detenerse, y los daña desde al menos tres cuadrantes |
+| SOL-44 | CORNISA | Escalador | pistola ametralladora y cuerda | ganar la altura | Sube pegado a un muro de 4 m, queda arriba (más de 3 m) y desde ahí daña a un enemigo que desde el suelo no se veía |
+| SOL-45 | LIANA | Machetero de selva | machete | abre senda | Corta una cortina de maleza, un aliado pasa por el hueco y derriba de cerca al enemigo del otro lado |
+| SOL-46 | DUNA | Desierto con camello | fusil largo y camello | parapeto viviente | En campo sin muros, un tirador le tira: el camello le para al menos 3 balas, el sujeto pierde <20 y lo daña desde detrás |
+| SOL-47 | NUTRIA | Anfibio | carabina sellada | cruzar el agua | Cruza un foso de agua de 8 m llevando a un aliado, y ambos quedan al otro lado |
+| SOL-48 | HERRADURA | Jinete | sable y caballo | carga a caballo | En una sola carga atraviesa tres enemigos en fila, hace 50 a cada uno, los desplaza 2 m o más y termina al otro lado |
+| SOL-49 | ORUGA | Tanquista | subfusil y eslabones | blindaje improvisado | Con fuego igual sobre dos aliados y el sujeto ya a más de 5 m, el blindado pierde entre 40 % y 65 % de lo que pierde el otro |
 | SOL-50 | BENGALA | Piloto | pistola de bengalas | sobrevivir derribado | Dos aliados a 30 m llegan a menos de 5 m del piloto herido y el enemigo que lo perseguía queda marcado |
 | SOL-51 | AFUSTE | Artillero de puerta | ametralladora en pivote | anclado al afuste | Tres enemigos que cruzan el sector avanzan la mitad que fuera de él y reciben daño |
-| SOL-52 | ESCAPE | Motociclista | moto y subfusil | golpea y huye | Daña tres veces al mismo enemigo desde tres rumbos separados más de 60 grados en 14 s |
-| SOL-53 | REMO | Botero | remo y bote | transporta cobertura | Tres obuses caen sobre dos aliados juntos y ninguno pierde vida |
-| SOL-54 | BULTO | Paracaidista de carga | contenedor lanzable | abastece desde fuera | Un aliado encerrado entre muros, vacío y herido, recibe el contenedor por el aire y queda con munición y 50 más de vida |
-| SOL-55 | HORCA | Miliciano | escopeta de caza y horca | en turba | Solo corre hasta juntarse con dos aliados lejanos y recién entonces derriba a un enemigo de 200 |
-| SOL-56 | PONCHO | Guerrillero | fusil viejo y trampas | golpe y dispersion | Un enemigo que lo persigue cae en el cable y queda inmóvil 3 s, mientras el sujeto ya está a 10 m |
-| SOL-57 | BOTIN | Mercenario | dos fusiles | cobra por baja | Con dos enemigos en lados opuestos pega a ambos a la vez y tras la primera baja recarga sin pausa |
-| SOL-58 | TONEL | Saboteador | cargas ocultas | disfraz e infiltracion | Cruza frente a dos enemigos, traba el arma del que hostiga y este deja de disparar, sin que le hayan hecho daño |
-| SOL-59 | VIGIA | Centinela | fusil y campana | guardia fija | Intruso que entra por detrás de dos aliados: ambos se dan vuelta antes de que llegue a 15 m de ellos |
+| SOL-52 | ESCAPE | Motociclista | moto y subfusil | golpea y huye | Daña tres veces al mismo enemigo desde rumbos separados más de 60 grados en 14 s, alejándose a 25 m o más entre pasadas |
+| SOL-53 | REMO | Botero | remo y bote | transporta cobertura | Tres obuses caen sobre dos aliados juntos que no se mueven y ninguno pierde vida |
+| SOL-54 | BULTO | Paracaidista de carga | contenedor lanzable | abastece desde fuera | Sin acercarse a menos de 15 m, manda un contenedor por el aire a un aliado encerrado, vacío y herido, que queda con munición y 50 más de vida |
+| SOL-55 | HORCA | Miliciano | escopeta de caza y horca | en turba | Sin hacer daño mientras está solo, corre a juntarse con dos aliados lejanos y en menos de 4 s derriba a un enemigo de 200 |
+| SOL-56 | PONCHO | Guerrillero | fusil viejo y trampas | golpe y dispersion | Un perseguidor cruza el cable, pierde 40 y queda inmóvil 3 s, mientras el sujeto ya está a 10 m |
+| SOL-57 | BOTIN | Mercenario | dos fusiles | cobra por baja | Con dos enemigos en lados opuestos daña a ambos dentro de los mismos 0,5 s y tras la primera baja recarga sin pausa |
+| SOL-58 | TONEL | Saboteador | cargas ocultas | disfraz e infiltracion | Cruza frente a dos enemigos, llega a menos de 2 m del que hostiga y le traba el arma: deja de disparar sin recibir daño ni quedar atado, y el sujeto sigue intacto |
+| SOL-59 | VIGIA | Centinela | fusil y campana | guardia fija | Intruso detrás de dos aliados que no lo ven: el sujeto toca la campana antes de su primer disparo, sin alejarse 3 m del puesto, y ambos se dan vuelta antes de que el intruso llegue a 15 m |
 | SOL-60 | NOVATO | Recluta | fusil prestado | pega al veterano | Junto a un aliado que dispara, su dispersión baja a la mitad tras 5 s y pega al mismo blanco, aun después de caer el mentor |
