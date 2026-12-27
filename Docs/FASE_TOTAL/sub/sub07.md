@@ -50,5 +50,7 @@ el cartel espera.
 | `UI/PanelAjustesExtra.cs` | 2 líneas (preparar y refrescar el botón) |
 | `UI/LayoutDeAjustes.cs` | `"TutorialesDeModos"` en la lista de botones de INTERFAZ |
 
-## Verificado sobre `claude/coord-total` 916adb40
-Suite: exit 0. Coherencia: 367 OK, 0 FALLA. `ChecksTotal`: 84 OK, 0 fallas. Jugado en Play: 62 de 62.
+## Verificado sobre `claude/coord-total` 8e066223
+Suite: exit 0. Coherencia: 429 OK, 15 FALLA (la cantidad que la línea base da como rojas conocidas; son `TOT-REN-*`, `TOT-DDA-*`
+y `TOT-BES-RESPUESTA`). Jugado en Play: 62 de 62. Lancha y helicóptero jugados también con `Secuencias/` de sub16 (e4e9637e):
+13 de 13 pasos.

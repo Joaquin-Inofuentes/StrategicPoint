@@ -32,9 +32,9 @@ namespace SP.Estandarte
         {
             var propia = p.De(bando);
             var ajena = p.De(ReglasDeBandera.Rival(bando));
-            var libres = new List<UnidadDeRol>(tropa);
+            libres.Clear(); for (int i = 0; i < tropa.Count; i++) libres.Add(tropa[i]);
             libres.Sort((a, b) => a.Id.CompareTo(b.Id));
-            var previas = new Dictionary<int, OrdenDeRol>(ordenes);
+            previas.Clear(); foreach (var par in ordenes) previas[par.Key] = par.Value;
             ordenes.Clear();
 
             var eje = ajena.Casa - propia.Casa; eje.y = 0f;
@@ -43,7 +43,8 @@ namespace SP.Estandarte
             var lado = Vector3.Cross(Vector3.up, eje);
 
             bool llevamos = ajena.Estado == EstadoDeEstandarte.Llevado;
-            int portador = llevamos ? libres.FindIndex(u => u.Id == ajena.PortadorId) : -1;
+            int portador = -1;
+            for (int i = 0; llevamos && i < libres.Count; i++) if (libres[i].Id == ajena.PortadorId) { portador = i; break; }
             if (portador >= 0)
             {
                 // Con la propia fuera, espera al lado de la base: al volver, con pisarla anota.
@@ -60,14 +61,12 @@ namespace SP.Estandarte
             if (propia.Estado != EstadoDeEstandarte.EnBase)
             {
                 int n = Mathf.Max(1, trabado ? total - Escoltas : Mathf.RoundToInt(total * ParteDeRecuperadores));
-                Tomar(libres, previas, ordenes, RolDeBandera.Recuperador, n, propia.Posicion, i => propia.Posicion);
+                Tomar(ordenes, RolDeBandera.Recuperador, n, propia.Posicion, propia.Posicion, eje, lado);
             }
             if (llevamos)
-                Tomar(libres, previas, ordenes, RolDeBandera.Escolta, Escoltas, ajena.Posicion,
-                    i => ajena.Posicion + eje * 3f + lado * (i % 2 == 0 ? 2.5f : -2.5f));
+                Tomar(ordenes, RolDeBandera.Escolta, Escoltas, ajena.Posicion, ajena.Posicion, eje, lado);
             int defensores = !trabado && total > 1 ? Mathf.Max(1, Mathf.RoundToInt(total * ParteDeDefensores)) : 0;
-            Tomar(libres, previas, ordenes, RolDeBandera.Defensor, defensores, propia.Casa,
-                i => propia.Casa + Quaternion.Euler(0f, i * 100f - 50f, 0f) * eje * 7f);
+            Tomar(ordenes, RolDeBandera.Defensor, defensores, propia.Casa, propia.Casa, eje, lado);
 
             // El resto ataca: por tres carriles hasta pasar la mitad y despues derecho a la bandera.
             foreach (var u in libres)
@@ -81,8 +80,16 @@ namespace SP.Estandarte
             }
         }
 
-        static void Tomar(List<UnidadDeRol> libres, Dictionary<int, OrdenDeRol> previas, Dictionary<int, OrdenDeRol> ordenes,
-            RolDeBandera rol, int cuantos, Vector3 punto, Func<int, Vector3> destino)
+        // sub06: listas reusadas y sin lambdas que capturen (cada reparto de ordenes pedia memoria).
+        static readonly List<UnidadDeRol> libres = new List<UnidadDeRol>(32);
+        static readonly Dictionary<int, OrdenDeRol> previas = new Dictionary<int, OrdenDeRol>(32);
+
+        static Vector3 Destino(RolDeBandera rol, int i, Vector3 origen, Vector3 eje, Vector3 lado) =>
+            rol == RolDeBandera.Escolta ? origen + eje * 3f + lado * (i % 2 == 0 ? 2.5f : -2.5f)
+            : rol == RolDeBandera.Defensor ? origen + Quaternion.Euler(0f, i * 100f - 50f, 0f) * eje * 7f
+            : origen;
+
+        static void Tomar(Dictionary<int, OrdenDeRol> ordenes, RolDeBandera rol, int cuantos, Vector3 punto, Vector3 origen, Vector3 eje, Vector3 lado)
         {
             for (int i = 0; i < cuantos && libres.Count > 0; i++)
             {
@@ -94,7 +101,7 @@ namespace SP.Estandarte
                     if (previas.TryGetValue(libres[k].Id, out var o) && o.Rol == rol) d *= ConservaElRol;
                     if (d < menor) { menor = d; mejor = k; }
                 }
-                ordenes[libres[mejor].Id] = new OrdenDeRol { Rol = rol, Destino = destino(i) };
+                ordenes[libres[mejor].Id] = new OrdenDeRol { Rol = rol, Destino = Destino(rol, i, origen, eje, lado) };
                 libres.RemoveAt(mejor);
             }
         }

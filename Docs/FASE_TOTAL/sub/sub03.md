@@ -52,3 +52,23 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). 
   Límites: loopback casi sin latencia ni pérdida (eso lo cubre la red simulada); no entra en la suite (hay que correr el guion; el primer build compila shaders, unos 35 min, los siguientes 1 min). El build reescribe `Assets/Settings/*.asset` y `ProjectSettings/UnityConnectSettings.asset`: devolverlos con `git checkout`.
   `TOT-RED-LOCAL-TRANSPORTE` prueba el transporte dentro del Editor.
 - Tras esta vuelta: coherencia completa 274 OK y 2 fallas (`COH-AMB-06`, `COH-BES-12`, línea base); suite con las 4 de higiene de la línea base.
+
+## Tercera vuelta (hallazgos de la auditoría)
+- **Avisos del bestiario en el cliente** (`TOT-RED-BESTIAS-AVISO`): viajan amague, embestida/salto, habilidad, agarre, enterrado, oculto, velado, escudo y aturdido; el cliente dibuja el aviso y hace sonar la voz. Con un jugador remoto la autoridad estira el aviso 0,25 s (`InfectadoDeBestiario.AvisoExtraEnRed`).
+  Medido (desde que el cliente ve el aviso hasta que la autoridad pega), 14 casos: a 80 ms, mínimo 0,90 s; a 200 ms, mínimo 0,77 s. La respuesta del jugador todavía tiene que viajar: el margen útil es eso menos la ida (unos 80 o 200 ms). El Anzuelo ahora también se ve apuntar. El zarpazo del salado común sigue sin verse venir en el cliente.
+- **Peligros en capítulos** (`TOT-RED-SIMULADA-PELIGROS-CAP`): viajan igual que en las arenas.
+- **Novedades de zombis** (`TOT-RED-SIMULADA-NUEVOS`): el remoto se limpia con [V] (2,0 s contra 6,0 s) y el cliente muestra los mismos marcadores de caídos y especiales y la misma salmuera. **Tormenta del cap. 6** (`TOT-RED-SIMULADA-TORMENTA`): la enciende el anfitrión (la preferencia del cliente se ignora en red) y el cliente la ve sin que lo empuje por su cuenta. Las piezas que vuelan no están en el mismo lugar en las dos pantallas. El empuje no se predice.
+- Enganches: `Bestiario/InfectadoDeBestiario.cs` (1 línea, margen), `Bestiario/Peligros.cs` (1 línea, margen), `Bestiario/BestiarioEnCampana.cs` (numera desde 1200: chocaba con figurantes y jefe), `Zombis/Especiales.cs` (Anzuelo), `Zombis/NivelZombi.cs` (limpia peligros al preparar), `Ambiente/Peligros/{Huracan,TormentaDeCuenca}.cs` (de sub12: `partial`, no empujar sin autoridad, avisar al nivel).
+
+## Para el usuario: probar la red real con Photon (SIN VERIFICAR)
+Nunca se compiló ni se probó contra Photon. Hacelo en una **copia** del proyecto (Fusion 2.1.4 no declara soporte para Unity 6000.6). Detalle del alta en `Docs/ACTIVAR_PHOTON.md` (sus "límites" están viejos: hoy hay capítulos 1-7, arenas y predicción de movimiento).
+1. Cuenta en photonengine.com → Create a new app → SDK **Fusion**, versión **2** → copiar el **App ID**.
+2. Bajar `photon-fusion-2.1.4-stable-2500.unitypackage` e importarlo (Assets → Import Package → Custom Package).
+3. Tools → Fusion → Fusion Hub → pegar el App ID en "Fusion App Id". Queda en `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset` (es el único archivo con el App ID; está en `.gitignore`).
+4. Project Settings → Player → Scripting Define Symbols → agregar **`SP_FUSION`** → Apply.
+5. Esperar la compilación. Si falla, lo más probable es `Assets/_Project/Scripts/Red/Fusion/TransporteFusion.cs` (es el único archivo a tocar): copiar el error completo.
+6. Primera prueba, en una sola PC con dos procesos (Linux): `RED_EXTRA=-redphoton Tools/Linux/probar_red_local.sh 2 101`. Espera dos líneas `OK` con `distintas entre procesos 0`. Si el build no encuentra Photon o no conecta, los registros quedan en `Logs/redlocal/<partida>/`.
+7. Segunda prueba, dos PC: File → Build Profiles → Build; en las dos, SAL NEGRA ZOMBIS → COOPERATIVO (SALA); una crea la sala y pasa el código, la otra entra. El menú debe decir "Por internet con Photon".
+8. No commitear `SP_FUSION`, `Assets/Photon/` ni el App ID.
+
+Qué mirar: Photon manda todo por el canal fiable (con pérdida puede haber tirones) y no está medido el tamaño máximo de mensaje (las fotos miden en promedio entre 200 y 800 bytes, según los KB/s medidos).

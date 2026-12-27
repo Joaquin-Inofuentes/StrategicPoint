@@ -48,7 +48,7 @@ namespace SP.Rts
             U(TipoDeUnidad.Asalto, "Asalto", 75, 25, 2, 210, 13, 18, 12, 30, 1f, TipoDeEdificio.Cuartel),
             U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 26, 21, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
             U(TipoDeUnidad.Medico, "Medico", 60, 30, 1, 130, 11, 18, 11, 6, 0.6f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
-            U(TipoDeUnidad.Jeep, "Jeep", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica),
+            U(TipoDeUnidad.Jeep, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica),
             U(TipoDeUnidad.Tanque, "Tanque", 220, 120, 5, 650, 28, 24, 19, 90, 1.6f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal),
         };
 
@@ -58,7 +58,7 @@ namespace SP.Rts
             E(TipoDeEdificio.Deposito, "Deposito", "Punto de entrega avanzado.", 100, 0, 500, 0, 20, 14, 3.5f, 2f),
             E(TipoDeEdificio.Vivienda, "Vivienda", "+8 de cupo.", 80, 0, 400, 8, 16, 12, 3.5f, 2.2f),
             E(TipoDeEdificio.Cuartel, "Cuartel", "Infanteria.", 150, 0, 900, 0, 28, 14, 6f, 3f),
-            E(TipoDeEdificio.Fabrica, "Fabrica", "Jeeps y tanques.", 220, 80, 1100, 0, 36, 14, 7f, 3.4f, TipoDeEdificio.Cuartel),
+            E(TipoDeEdificio.Fabrica, "Fabrica", "Todoterrenos y tanques.", 220, 80, 1100, 0, 36, 14, 7f, 3.4f, TipoDeEdificio.Cuartel),
             E(TipoDeEdificio.Arsenal, "Arsenal", "Arbol de mejoras.", 140, 50, 700, 0, 28, 14, 5f, 2.8f, TipoDeEdificio.Cuartel),
             E(TipoDeEdificio.Torreta, "Torreta", "Defensa fija.", 120, 30, 600, 0, 22, 20, 2.5f, 1.8f, TipoDeEdificio.Cuartel),
         };

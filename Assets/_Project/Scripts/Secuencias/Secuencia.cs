@@ -7,6 +7,7 @@ using UnityEngine.InputSystem.UI;
 using SP.Combat;
 using SP.Core;
 using SP.Presentation;
+using SP.Red;
 
 namespace SP.Secuencias
 {
@@ -119,6 +120,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // sub06: el HUD lo pide cada cuadro; las que llevan numeros lo escriben aca sin armar cadenas.
+        public virtual void EscribirMarcador(System.Text.StringBuilder sb) => sb.Append(Marcador);
         // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
         public virtual string Momento => null;
 
@@ -131,7 +134,11 @@ namespace SP.Secuencias
         readonly List<Aparicion> apariciones = new List<Aparicion>();
         int proxima;
 
-        sealed class Efecto { public Transform T; public float Edad, Vida, Escala0, Escala1; public Vector3 Velocidad; public float Gravedad; }
+        sealed class Efecto { public Transform T; public float Edad, Vida, Escala0, Escala1; public Vector3 Velocidad; public float Gravedad; public bool Cubo; }
+        // Las particulas apagadas se guardan y se vuelven a usar: en combate no se crean ni se destruyen objetos por particula.
+        readonly Stack<Transform> cubosLibres = new Stack<Transform>(), bolasLibres = new Stack<Transform>();
+        public int ParticulasCreadas { get; private set; }
+        public int ParticulasPedidas { get; private set; }
         readonly List<Efecto> efectos = new List<Efecto>();
         sealed class Trazo { public LineRenderer L; public float Queda; }
         readonly List<Trazo> trazos = new List<Trazo>();
@@ -236,6 +243,22 @@ namespace SP.Secuencias
             }
         }
 
+        // ------------------------------------------------------------ entrada del jugador (R7)
+        // Lo que el jugador quiere llega como ComandoDeJugador (sin teclas ni camaras, listo para viajar por red). Mirar va en angulos
+        // absolutos; Mover.x es el timon y Mover.y el acelerador (en el helicoptero, la altura). Habilidad es el salto.
+        public ComandoDeJugador AComando(in Control c) => new ComandoDeJugador
+        {
+            Mover = new Vector2(c.Lado, c.Marcha), Rumbo = RumboBase + c.Rumbo, Elevacion = c.Elevacion, Disparar = c.Disparar, Habilidad = c.Saltar
+        };
+
+        Control DesdeComando(in ComandoDeJugador c) => new Control
+        {
+            Lado = Mathf.Clamp(c.Mover.x, -1f, 1f), Marcha = Mathf.Clamp(c.Mover.y, -1f, 1f),
+            Rumbo = Mathf.DeltaAngle(RumboBase, c.Rumbo), Elevacion = c.Elevacion, Disparar = c.Disparar, Saltar = c.Habilidad
+        };
+
+        public void Paso(in ComandoDeJugador comando, float dt) => Paso(DesdeComando(comando), dt);
+
         // ------------------------------------------------------------ un cuadro
         public void Paso(in Control c, float dt)
         {
@@ -320,6 +343,7 @@ namespace SP.Secuencias
 
         void Ganar()
         {
+            AlGanar();
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
             foreach (var b in Blancos) Retirar(b);
@@ -343,6 +367,8 @@ namespace SP.Secuencias
 
         protected virtual void HerirEscoltado(float dano) { }
         protected virtual void AlPasarPunto() { }
+        protected virtual void AlGanar() { }
+        protected virtual void AlLiberar() { }
 
         // El piloto reacciona a un aviso recien cuando paso su tiempo de reaccion.
         protected bool Advertido(Blanco b) => b.Vivo && b.Aviso >= 0f && b.DuracionDeAviso - b.Aviso >= Piloto.Reaccion && Visto(b.Tiro * 3.7f);
@@ -528,9 +554,23 @@ namespace SP.Secuencias
         protected void Particula(Vector3 pos, float e0, float e1, float vida, Vector3 vel, Material m, float gravedad = 0f, bool cubo = false)
         {
             if (efectos.Count > 220) return;
-            var t = cubo ? Piezas.Caja(mundo, "Fx", pos, Vector3.one, m).transform : Piezas.Bola(mundo, "Fx", pos, 0.5f, m).transform;
+            ParticulasPedidas++;
+            var libres = cubo ? cubosLibres : bolasLibres;
+            Transform t;
+            if (libres.Count > 0)
+            {
+                t = libres.Pop();
+                t.GetComponent<MeshRenderer>().sharedMaterial = m;
+                t.gameObject.SetActive(true);
+            }
+            else
+            {
+                t = cubo ? Piezas.Caja(mundo, "Fx", pos, Vector3.one, m).transform : Piezas.Bola(mundo, "Fx", pos, 0.5f, m).transform;
+                ParticulasCreadas++;
+            }
+            t.position = pos;
             t.localScale = Vector3.one * e0;
-            efectos.Add(new Efecto { T = t, Vida = vida, Escala0 = e0, Escala1 = e1, Velocidad = vel, Gravedad = gravedad });
+            efectos.Add(new Efecto { T = t, Vida = vida, Escala0 = e0, Escala1 = e1, Velocidad = vel, Gravedad = gravedad, Cubo = cubo });
         }
 
         Vector3 AlAzar() => new Vector3((float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f);
@@ -552,7 +592,7 @@ namespace SP.Secuencias
             {
                 var e = efectos[i];
                 e.Edad += dt;
-                if (e.Edad >= e.Vida) { Piezas.Borrar(e.T.gameObject); efectos.RemoveAt(i); continue; }
+                if (e.Edad >= e.Vida) { e.T.gameObject.SetActive(false); (e.Cubo ? cubosLibres : bolasLibres).Push(e.T); efectos.RemoveAt(i); continue; }
                 float k = e.Edad / e.Vida;
                 e.Velocidad.y -= e.Gravedad * dt;
                 e.T.position += e.Velocidad * dt;
@@ -622,7 +662,7 @@ namespace SP.Secuencias
                 c.Saltar |= pad.buttonSouth.isPressed;
             }
             c.Rumbo = rumbo + ratonX; c.Elevacion = elevacion + ratonY;
-            Paso(c, Mathf.Min(dt, 0.05f));
+            Paso(AComando(c), Mathf.Min(dt, 0.05f));
         }
 
         public void Pausar(bool si)
@@ -633,6 +673,21 @@ namespace SP.Secuencias
             Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = si;
             Hud.Pausa(si);
+        }
+
+        // Vuelta a la historia: deja el juego sin pausa y con el mouse libre, y avisa.
+        public void VolverALaHistoria(bool gano)
+        {
+            Soltar();
+            MisionDeCampana.Terminar(gano);
+        }
+
+        void Soltar()
+        {
+            Pausado = false;
+            RelojDeJuego.PedirEscala(1f);
+            AudioListener.pause = false;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
 
         public void Salir(string escena)
@@ -647,6 +702,7 @@ namespace SP.Secuencias
         public void Liberar()
         {
             if (mundo == null) return;
+            AlLiberar();
             foreach (var f in mundo.GetComponentsInChildren<MeshFilter>(true))
                 if (f.sharedMesh != null && f.sharedMesh.hideFlags == HideFlags.DontSave) Piezas.Borrar(f.sharedMesh);
         }

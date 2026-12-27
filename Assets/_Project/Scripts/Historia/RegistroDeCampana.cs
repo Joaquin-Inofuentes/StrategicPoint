@@ -37,6 +37,8 @@ namespace SP.Historia
             PlayerPrefs.Save();
         }
 
+        static bool EsDeEscuadra(CapituloDeCampana c) => c.Id.Length == 2 && c.Id[0] == 'n';   // n1..n5
+
         public static bool RadioDicha(CapituloDeCampana c, int aviso) => (PlayerPrefs.GetInt(ClaveRadio(c), 0) & (1 << aviso)) != 0;
         public static void MarcarRadio(CapituloDeCampana c, int aviso)
         {
@@ -52,10 +54,10 @@ namespace SP.Historia
 
         public static void Victoria(CapituloDeCampana c, int bajasPropias)
         {
-            // En el prologo se practica y en el cruce hay refuerzos: sus bajas no cuentan.
-            if (c.Numero >= 1 && c.Numero <= 5) PlayerPrefs.SetInt(ClaveBajas(c), bajasPropias);
+            // Solo las cinco misiones con escuadra: en el prologo se practica, en el cruce hay refuerzos y en los demas va uno solo.
+            if (EsDeEscuadra(c)) PlayerPrefs.SetInt(ClaveBajas(c), bajasPropias);
             PlayerPrefs.DeleteKey(ClaveRadio(c));
-            if (c.Numero == 6) PlayerPrefs.SetInt(PrefFinal, (int)Calcular());
+            if (c.Id == "dominio") PlayerPrefs.SetInt(PrefFinal, (int)Calcular());
             PlayerPrefs.Save();
         }
 

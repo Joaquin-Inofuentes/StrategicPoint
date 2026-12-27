@@ -30,6 +30,7 @@ namespace SP.Moba
         bool avanzarAtacando;
         AudioSource voz;
         readonly Dictionary<SfxKind, float> ultimoSonido = new Dictionary<SfxKind, float>();
+        readonly Dictionary<SfxKind, AudioClip> clips = new Dictionary<SfxKind, AudioClip>();
 
         void Start()
         {
@@ -78,7 +79,9 @@ namespace SP.Moba
         {
             var (a, c) = Equipos(semilla, Elegido);
             Sim = new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida);
+            PrepararSonidos();
             Sim.Registro = GameLog.Line;
+            Sim.RegistroAlInstante = System.Array.IndexOf(Environment.GetCommandLineArgs(), "-goaplog") >= 0;
             Sim.SinPlanificador = !SP.Ai.Goap.InterruptorGoap.Activo;   // mismo -goapoff y misma opcion que los demas modos
             Yo = Sim.Heroes[0];
             Yo.Bot.Activo = false;
@@ -100,7 +103,7 @@ namespace SP.Moba
             ultimoSonido.TryGetValue(k, out float u);
             if (Time.unscaledTime - u < 0.09f) return;
             ultimoSonido[k] = Time.unscaledTime;
-            var clip = GenericSfx.Get(k);
+            if (!clips.TryGetValue(k, out var clip)) clips[k] = clip = GenericSfx.Get(k);   // Get arma el nombre en cada llamada
             if (clip != null) voz.PlayOneShot(clip, volumen * AudioDirector.GainFor(SfxChannel.Sfx));
         }
 
@@ -129,6 +132,7 @@ namespace SP.Moba
 
         public void Terminar()
         {
+            Sim.VolcarPlanes();
             GameLog.Line("[Moba] gana " + DatosMoba.NombresDeBando[(int)Sim.Ganador.Value]);
             Sonar(SfxKind.ObjetivoCumplido, 1f);
             Hud.Final(Sim, Yo, () => SceneLoader.Cargar(Escena), AlMenu);
@@ -243,6 +247,15 @@ namespace SP.Moba
             else Sim.OrdenMover(Yo, p);
         }
 
+        readonly UnityEngine.InputSystem.Controls.KeyControl[] teclas = new UnityEngine.InputSystem.Controls.KeyControl[4];
+
+        // Los sonidos se generan al primer pedido: se piden todos antes de que empiece el combate.
+        void PrepararSonidos()
+        {
+            foreach (var k in new[] { SfxKind.KnifeHit, SfxKind.CannonCrack, SfxKind.Shoot, SfxKind.Explosion, SfxKind.ImpactoPesado, SfxKind.CameraSwoosh, SfxKind.Logro, SfxKind.ObjetivoCumplido, SfxKind.AmmoPickup })
+                clips[k] = GenericSfx.Get(k);
+        }
+
         void Entrada()
         {
             var t = Keyboard.current;
@@ -253,7 +266,7 @@ namespace SP.Moba
             {
                 Vector2 punto = (r != null ? PuntoDelSuelo(r.position.ReadValue()) : null) ?? Yo.Pos;
                 bool subir = t.ctrlKey.isPressed;
-                var teclas = new[] { t.digit1Key, t.digit2Key, t.digit3Key, t.digit4Key };
+                teclas[0] = t.digit1Key; teclas[1] = t.digit2Key; teclas[2] = t.digit3Key; teclas[3] = t.digit4Key;
                 for (int i = 0; i < 4; i++)
                 {
                     if (!teclas[i].wasPressedThisFrame) continue;
@@ -307,6 +320,7 @@ namespace SP.Moba
         public void Pausar(bool si)
         {
             Pausado = si;
+            if (si) Sim.VolcarPlanes();
             RelojDeJuego.PedirEscala(si ? 0f : 1f);
             AudioListener.pause = si;
             Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); SceneLoader.Cargar(Escena); }, () => { Pausar(false); AlMenu(); });
@@ -316,6 +330,7 @@ namespace SP.Moba
 
         void OnDestroy()
         {
+            Sim?.VolcarPlanes();
             AudioListener.pause = false;
             if (Pausado) RelojDeJuego.PedirEscala(1f);
         }
