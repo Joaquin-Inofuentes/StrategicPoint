@@ -27,6 +27,7 @@ def extra(c,page,text,pic,AM,GR,FG,H,W,Ht):
     page();c.bookmarkPage('iter');c.addOutlineEntry('200 iteraciones','iter',0)
     text(40,Ht-55,f'{len(R)} iteraciones automáticas',34,AM,'Helvetica-Bold')
     y=text(40,Ht-90,'En cada una se cambió uno o dos parámetros, se renderizó la pieza, se midió su miniatura y el cambio se conservó solo si subía el puntaje. El puntaje es una fórmula propia (color, separación del fondo, tamaño, título, luz, recortes): no mide clics ni reemplaza una prueba con personas. Después se corrigió a ojo lo que la fórmula no veía, así que el arte final no coincide exactamente con el ganador de la fórmula.',15,GR,maxw=1200)
+    text(40,42,'Segunda ronda: otras 200 iteraciones sobre el arte final, penalizando todo personaje que pise el título (registro en iteraciones2.csv). Resultado: ningún personaje lo toca.',14,FG,maxw=1200)
     names={'main':'Cápsula principal','vertical':'Vertical','header':'Cabecera','library':'Biblioteca','small':'Cápsula chica','icon':'Ícono'}
     for k,(f,n) in enumerate(names.items()):
         rows=[r for r in R if r['pieza']==f];v=[float(r['mejor']) for r in rows];x0,y0=40+(k%3)*410,90+(1-k//3)*260;w,h=370,180

@@ -10,7 +10,8 @@
 
 Antes hay que bajar con `git lfs pull` los modelos, texturas, animaciones y capturas.
 
-`node opt.js` repite las 200 iteraciones (reescribe `best.json` e `iteraciones.csv`).
+`node opt.js` repite la primera ronda (`best.json`, `iteraciones.csv`) y `node opt2.js`
+la segunda, que no deja que un personaje pise el título (`best2.json`, `iteraciones2.csv`).
 El puntaje es una heurística propia sobre la miniatura; `final.js` aplica encima
 correcciones hechas a ojo.
 
