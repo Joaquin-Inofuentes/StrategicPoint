@@ -71,3 +71,26 @@ Comprobado con `Library` vacía: el primer arranque deja `git status` limpio. `p
 - Dominio y bandera: HUD completo; en bandera la barra de Dominio queda oculta.
 - Entrar en Play además reescribe `Post_DitherEffect.mat` y tres `M_Vestido_Marco_*.mat` (no lo hacen suite ni coherencia): sin arreglar.
 - Menú final (con el arreglo de sub11) capturado de nuevo: los seis botones de modo se ven enteros.
+
+## Recuperación de los binarios rotos: NO se pudo
+Faltan bytes (17 en `SC_Simulacion`, 6 en `TerrainData_Fondo`). Buscado y sin copia sana:
+- **Git**: tras `fetch` de las 24 ramas y las referencias de PR (1103 commits), una sola versión de `SC_Simulacion` y una de `TerrainData_Fondo`, las dos rotas. Las Blockout tienen dos versiones viejas, también rotas.
+- **`My project.rar`**: no contiene `Assets/` (trae `Library`, `Builds`, `Docs`, registros). Ningún archivo coincide por nombre ni por tamaño.
+- No intenté reconstruir los `\r` a mano: formato 23 sin documentar, `binary2text` no viene en la instalación, y habría que adivinar posiciones.
+
+`SC_Simulacion` sigue apartada como `.unity.roto~` (nada borrado). No se volvió a poner en la compilación: nunca estuvo.
+
+**Blockout originales contra regeneradas** (solo se pueden comparar las cadenas, las originales no cargan): difieren textos de HUD (`SPACE`→`ESPACIO`, `1,00`→`1.00`) y colores; no vi nombres de objetos que falten o sobren. Posiciones: sin comparar.
+
+**Otros dañados:** de 29 archivos serializados binarios versionados, solo esos dos.
+
+### Qué tiene que hacer el usuario (en su PC, **en este orden**)
+1. **Antes de hacer `git pull`**, copiar fuera del proyecto: `Assets/_Project/Scenes/SC_Simulacion.unity` y `.meta`, `Assets/_Project/Terrains/TerrainData_Fondo.asset` y `.meta`, y las `SC_Blockout_0*.unity`. El `pull` renombra la primera y reemplaza las Blockout.
+2. `git pull` (trae el `.gitattributes` que impide la conversión).
+3. Copiar de vuelta `SC_Simulacion` (y `.meta`) y el terreno; borrar los dos `.roto~`.
+4. Comprobar en Unity que abren con contenido; recién entonces `git add` y commit.
+
+Si sus copias también están rotas: el terreno se regenera con `FondoDelMundoBuilder` sobre `SC_Gameplay`, y la simulación se rehace como copia de `SC_Gameplay` con la misión desactivada más `SimulacionBatallaBootstrap` (así la describe el commit `e5c2bb31`).
+
+## Última medición
+`porton5`: 0 errores CS, suite OK, coherencia 306 con 0 fallas, `ChecksTotal` 30 con 0. Marcó "repositorio sucio" solo por el `.meta` de la prueba recién creada, ya versionado. La coherencia pasó de ~2 a ~10 minutos tras la última integración.
