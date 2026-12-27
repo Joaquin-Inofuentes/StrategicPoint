@@ -1,0 +1,90 @@
+// Herramienta temporal de auditoria (no se versiona). Con "-audfotos <carpeta>" saca un cuadro cada N s de juego (def. 2) de la camara
+// principal a una textura (con el HUD pasado a espacio de camara para la foto) y cierra el Editor cuando el piloto termina.
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public sealed class CapturadorDeAuditoria : MonoBehaviour
+{
+    bool bestiario; string carpeta; float cada = 2f, tope = 900f, fin = -1f; int n; RenderTexture rt; StreamWriter indice;
+    static string Arg(string k) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Arrancar()
+    {
+        if (Arg("-audfotos") == null || FindFirstObjectByType<CapturadorDeAuditoria>() != null) return;
+        var g = new GameObject("CapturadorDeAuditoria"); DontDestroyOnLoad(g);
+        var c = g.AddComponent<CapturadorDeAuditoria>();
+        c.carpeta = Arg("-audfotos");
+        c.bestiario = Array.IndexOf(Environment.GetCommandLineArgs(), "-audbestiario") >= 0;
+        if (Arg("-audcada") != null) c.cada = float.Parse(Arg("-audcada"), System.Globalization.CultureInfo.InvariantCulture);
+        if (Arg("-audtope") != null) c.tope = float.Parse(Arg("-audtope"), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    void Start()
+    {
+        Directory.CreateDirectory(carpeta);
+        int w = Mathf.Max(320, Screen.width), h = Mathf.Max(240, Screen.height); float k = 960f / w; rt = new RenderTexture(960, Mathf.RoundToInt(h * k), 24);
+        indice = new StreamWriter(Path.Combine(carpeta, "fotos.tsv")) { AutoFlush = true };
+        indice.WriteLine("n\tjuego_s\tescena\tcamara");
+        Application.logMessageReceived += AlLog;
+        Application.runInBackground = true;
+        StartCoroutine(Correr());
+    }
+
+    void AlLog(string m, string pila, LogType t)
+    {
+        if (fin >= 0f) return;
+        if (m.Contains("Nivel terminado") || m.Contains("Dominio terminado") || m.Contains("terminado=") || m.Contains("Olas superadas=") || m.Contains("Tutorial: cerrado=") || m.Contains("[BOT] ERROR"))
+            fin = Time.realtimeSinceStartup + 8f;
+    }
+
+    IEnumerator Correr()
+    {
+        float proxima = 0f;
+        while (true)
+        {
+            if (bestiario) { SP.Bestiario.BestiarioEnOlas.Activo = true; SP.Bestiario.BestiarioEnCampana.Activo = true; }
+            if (Time.time >= proxima) { proxima = Time.time + cada; Foto(); }
+            if ((fin >= 0f && Time.realtimeSinceStartup >= fin) || Time.time >= tope)
+            {
+                Foto(); indice.Close();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.Exit(0);
+#endif
+                yield break;
+            }
+            yield return null;
+        }
+    }
+
+    void Foto()
+    {
+        var cam = SP.Core.CamaraPrincipal.Actual; if (cam == null) cam = Camera.main;
+        if (cam == null) { foreach (var c in Camera.allCameras) if (c.enabled && c.targetTexture == null) { cam = c; break; } }
+        string escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (cam == null) { indice.WriteLine($"{n}\t{Time.time:0.0}\t{escena}\tSIN_CAMARA"); n++; return; }
+        var lienzos = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        var cambiados = new System.Collections.Generic.List<Canvas>();
+        foreach (var l in lienzos)
+            if (l.isRootCanvas && l.enabled && l.renderMode == RenderMode.ScreenSpaceOverlay) { l.renderMode = RenderMode.ScreenSpaceCamera; l.worldCamera = cam; l.planeDistance = cam.nearClipPlane + 0.06f; cambiados.Add(l); }
+        try
+        {
+            var pedido = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, pedido)) RenderPipeline.SubmitRenderRequest(cam, pedido);
+            else { var antesT = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = antesT; }
+            var img = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            var antes = RenderTexture.active; RenderTexture.active = rt;
+            img.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); RenderTexture.active = antes;
+            int s = Mathf.FloorToInt(Time.time);
+            File.WriteAllBytes(Path.Combine(carpeta, $"f{n:0000}_{s / 60:00}m{s % 60:00}s.jpg"), img.EncodeToJPG(72));
+            Destroy(img);
+            indice.WriteLine($"{n}\t{Time.time:0.0}\t{escena}\t{cam.name}");
+        }
+        catch (Exception e) { indice.WriteLine($"{n}\t{Time.time:0.0}\t{escena}\tERROR {e.Message}"); }
+        foreach (var l in cambiados) { l.renderMode = RenderMode.ScreenSpaceOverlay; }
+        n++;
+    }
+}
