@@ -435,6 +435,18 @@ namespace SP.Moba
                 }
         }
 
+        // Orden en que suben las habilidades normales (nivel 2 en adelante); la definitiva entra en 5, 9 y 13.
+        static readonly int[] ordenDeRangos = { 0, 2, 1, 0, 0, 2, 1, 0, 2, 1, 2, 1 };
+
+        public static int NivelQueDesbloquea(int habilidad)
+        {
+            if (habilidad == 3) return 5;
+            if (habilidad == 0) return 1;
+            for (int n = 2, usados = 1; n <= DatosMoba.NivelMaximo; n++)
+                if (n != 5 && n != 9 && n != 13 && usados < ordenDeRangos.Length && ordenDeRangos[usados++] == habilidad) return n;
+            return DatosMoba.NivelMaximo;
+        }
+
         public void Experiencia(UnidadHeroe h, int xp)
         {
             if (h.NivelDeHeroe >= DatosMoba.NivelMaximo) return;
@@ -448,9 +460,8 @@ namespace SP.Moba
                 if (n == 5 || n == 9 || n == 13) h.Rangos[3]++;
                 else
                 {
-                    int[] orden = { 0, 2, 1, 0, 0, 2, 1, 0, 2, 1, 2, 1 };
                     int usados = h.Rangos[0] + h.Rangos[1] + h.Rangos[2];
-                    if (usados < orden.Length) h.Rangos[orden[usados]]++;
+                    if (usados < ordenDeRangos.Length) h.Rangos[ordenDeRangos[usados]]++;
                 }
                 Recalcular(h);
                 Emitir(TipoDeEvento.SubeNivel, h.Pos, DatosMoba.ColoresDeBando[(int)h.Bando], u: h);

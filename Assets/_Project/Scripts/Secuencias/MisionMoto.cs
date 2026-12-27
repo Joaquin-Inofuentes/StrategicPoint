@@ -11,8 +11,8 @@ namespace SP.Secuencias
         public override string Id => "moto";
         public override string Titulo => "SENDERO QUEMADO";
         public override string Objetivo => "Llevá el parte al puente antes de que lo corten";
-        public override float Meta => 1800f;
-        public override float[] PuntosDeControl => new[] { 600f, 1200f };
+        public override float Meta => 6000f;
+        public override float[] PuntosDeControl => new[] { 1000f, 2000f, 3000f, 4000f, 5000f };
         protected override string Motor => "moto";
         public override string Marcador => $"{velocidad * 3.6f:0} km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar";
         protected override Vector2 LimiteDeElevacion => new Vector2(-30f, 20f);
@@ -175,18 +175,19 @@ namespace SP.Secuencias
             if (altura > 0f || subida > 0f)
             {
                 altura += subida * dt; subida -= 20f * dt;
-                if (altura <= 0f) { altura = 0f; subida = 0f; sacudida = 0.3f; }
+                if (altura <= 0f) { altura = 0f; subida = 0f; sacudida = 0.3f; SP.Vfx.VfxModos.Barro(Punto(Avance, Lateral, 0.1f)); }
             }
             foreach (var o in Obstaculos)
             {
                 if (o.Tocado || o.Z < antes - 0.6f || o.Z > Avance + 0.6f) continue;
                 if (Mathf.Abs(Lateral - o.X) > o.Ancho || (o.Saltable && altura > 0.55f)) continue;
                 o.Tocado = true;
-                Herir(o.Saltable ? 22f : 26f);
+                Herir(o.Saltable ? 15f : 18f);
                 velocidad = 12f;
                 Explosion(Punto(o.Z, Lateral, 0.6f), 0.7f);
             }
             Colocar(dt);
+            SP.Vfx.VfxModos.Seguir(moto, SP.Vfx.EstelaVfx.Polvo, 1.2f);
             polvo -= dt;
             if (polvo <= 0f && altura <= 0f)
             {
@@ -206,9 +207,9 @@ namespace SP.Secuencias
         protected override void PonerCamara(float dt)
         {
             var q = Quaternion.Euler(-elevacion, rumbo, 0f);
-            Vector3 eje = Punto(Avance, Lateral * 0.92f, 2.35f + altura * 0.6f);
+            Vector3 eje = Punto(Avance, Lateral * 0.92f, 2.35f + (Comodidad ? 0f : altura * 0.6f));
             Camara.transform.SetPositionAndRotation(eje - q * Vector3.forward * 4.6f + Vector3.up * 0.25f, q);
-            Camara.fieldOfView = 68f + (velocidad - 23f) * 0.9f;
+            Camara.fieldOfView = Comodidad ? 68f : 68f + (velocidad - 23f) * 0.9f;
         }
 
         protected override void AlVolver()
@@ -236,14 +237,14 @@ namespace SP.Secuencias
             {
                 float k = Mathf.Abs(x - Lateral) * 0.4f + Mathf.Abs(x) * 0.05f;
                 foreach (var o in Obstaculos)
-                    if (!o.Saltable && !o.Tocado && o.Z > Avance - 1f && o.Z < Avance + 30f && Mathf.Abs(x - o.X) < o.Ancho + 0.5f) k += 100f;
+                    if (!o.Saltable && !o.Tocado && Visto(o.Z) && o.Z > Avance - 1f && o.Z < Avance + 30f && Mathf.Abs(x - o.X) < o.Ancho + 0.5f) k += 100f;
                 foreach (var b in Blancos)
-                    if (b.Vivo && b.Aviso >= 0f && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.2f) k += 10f;
+                    if (Advertido(b) && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.2f) k += 10f;
                 if (k < costo) { costo = k; mejor = x; }
             }
             c.Lado = Mathf.Clamp((mejor - Lateral) * 2f, -1f, 1f);
             foreach (var o in Obstaculos)
-                if (o.Saltable && !o.Tocado && o.Z - Avance > 0f && o.Z - Avance < velocidad * 0.3f) c.Saltar = true;
+                if (o.Saltable && !o.Tocado && Visto(o.Z) && o.Z - Avance > 0f && o.Z - Avance < velocidad * 0.3f) c.Saltar = true;
         }
     }
 }

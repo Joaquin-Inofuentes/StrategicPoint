@@ -117,6 +117,31 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("COH-MOBA-07 el boton del MOBA no queda tapado por los otros botones de modo del menu")]
+        static List<string> MobaBoton()
+        {
+            var f = new List<string>();
+            var raiz = new UnityEngine.GameObject("menu_de_prueba", typeof(UnityEngine.RectTransform));
+            try
+            {
+                var go = new UnityEngine.GameObject("PlayButton", typeof(UnityEngine.RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+                go.transform.SetParent(raiz.transform, false);
+                ((UnityEngine.RectTransform)go.transform).sizeDelta = new UnityEngine.Vector2(300f, 58f);
+                var jugar = go.GetComponent<UnityEngine.UI.Button>();
+                var mio = (UnityEngine.RectTransform)MenuMoba.Agregar(raiz.transform, jugar).transform;
+                SP.Ambiente.MenuDeTemporal.Colocar(raiz.transform, jugar);
+                SP.Rts.MenuRts.Agregar(raiz.transform, jugar);
+                foreach (UnityEngine.RectTransform r in raiz.transform)
+                {
+                    if (r == mio) continue;
+                    var d = r.anchoredPosition - mio.anchoredPosition;
+                    if (UnityEngine.Mathf.Abs(d.x) < (r.sizeDelta.x + mio.sizeDelta.x) * 0.5f && UnityEngine.Mathf.Abs(d.y) < (r.sizeDelta.y + mio.sizeDelta.y) * 0.5f) f.Add("se pisa con " + r.name);
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(raiz); }
+            return f;
+        }
+
         [Coherencia("COH-MOBA-06 escena en la build y boton en el menu")]
         static string MobaEscena()
             => !EditorBuildSettings.scenes.Any(x => x.enabled && x.path == BuilderMoba.Ruta) ? "SC_Moba no esta en la build" : null;

@@ -94,7 +94,7 @@ namespace SP.Zombis.Olas
             if (blanco != null)
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
-                Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
+                Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
                 rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
@@ -129,7 +129,7 @@ namespace SP.Zombis.Olas
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
-                if (!inf.Salud.IsAlive) continue;
+                if (!inf.Salud.IsAlive || inf.Ignorable) continue;
                 float d = Vector3.Distance(inf.transform.position, ojos);
                 if (d > Vista) continue;
                 float puntaje = d;
@@ -138,7 +138,7 @@ namespace SP.Zombis.Olas
                 else if (inf is JefeDeOlas) puntaje = d * 0.8f;
                 else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
                 else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
-                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * 1.15f)) continue;
+                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * inf.AlturaDeBlanco)) continue;
                 mejor = puntaje; blanco = inf;
             }
         }
