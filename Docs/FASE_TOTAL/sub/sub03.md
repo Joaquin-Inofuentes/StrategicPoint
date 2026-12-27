@@ -1,6 +1,6 @@
 # sub03 · Red simulada zombi
 
-**Red real (Photon): SIN VERIFICAR.** No se tocó `Red/Fusion/` ni se agregaron paquetes. Todo lo de abajo es red simulada en un solo proceso.
+**Red real (Photon): SIN VERIFICAR.** No se tocó `Red/Fusion/` ni se agregaron paquetes. Lo de abajo es red simulada, más una prueba por sockets en loopback en la misma máquina.
 
 ## Qué había (relevamiento sobre 79f11d44)
 - Sesión con anfitrión, salas, comandos a 30 Hz, fotos a 20 Hz y avisos/sonidos/tiros como eventos.
@@ -24,7 +24,7 @@ Tras el merge de la principal (4a18fe5c, commit 193ea7a2): `TOT-RED-SIMULADA` 8/
 El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). ## Límites
 - Dos personas = el anfitrión (manejado por el bot del nivel) y un cliente (bot). El bot del cliente mira el estado del anfitrión: la latencia afecta sus órdenes, no lo que ve.
 - Ese bot no se teletransporta al trabarse y frena al llegar según la demora (`BotZombi.SinAtajos`, `Demora`). Sin frenar, el capítulo 2 no terminaba a 200 ms (oscilaba en la llave de la garita).
-- Sin probar: dos procesos separados, cinemáticas y capturas en pantalla del cliente.
+- Sin probar: dos máquinas distintas, internet, cinemáticas y capturas en pantalla del cliente.
 
 ## Enganches fuera de `Red/` y `Zombis/Red/` (para resolver al fusionar)
 | Archivo | Cambio | Por qué |
@@ -47,3 +47,8 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). 
 - **Predicción del movimiento propio** (`TOT-RED-SIMULADA-PREDICCION`, OK). La foto trae, para cada cliente, la última orden suya aplicada; el cliente parte de la posición de la foto y repite las órdenes posteriores (`JuegoEnRed.Predecir`, `SupervivienteZombi.Predecir`).
   Medido a 200 ms ±60 con 10 % de pérdida, 183 m caminados, 1700 muestras: error tras reconciliar medio 0 cm, p95 1 cm, máximo 49 cm; sin predicción, medio 144 cm, p95 283 cm, máximo 350 cm.
   Límites: solo se predice caminar (disparo, uso y recarga esperan al anfitrión). Se midió con anfitrión y cliente a 30 cuadros exactos, sin infectados y con un superviviente aparte como cliente; con cuadros desparejos el error puede ser mayor. No hay suavizado propio de la corrección (la cámara de los capítulos ya interpola; la de las arenas, no).
+- **Dos procesos** (`Tools/Linux/probar_red_local.sh`, OK): `Red/TransporteLocal.cs` (`SalasLocales`, TCP en 127.0.0.1, solo sockets de .NET) y un player Linux sin gráficos; anfitrión y cliente con `-redlocal`. El bot del cliente decide mirando su propia réplica.
+  Capítulos 2-7 completados y 2 olas en las 3 arenas; las fotos recibidas coinciden con las del anfitrión (0 distintas) y la réplica del cliente vuelve a dar los mismos bytes (0 distintas).
+  Límites: loopback casi sin latencia ni pérdida (eso lo cubre la red simulada); no entra en la suite (hay que correr el guion; el primer build compila shaders, unos 35 min, los siguientes 1 min). El build reescribe `Assets/Settings/*.asset` y `ProjectSettings/UnityConnectSettings.asset`: devolverlos con `git checkout`.
+  `TOT-RED-LOCAL-TRANSPORTE` prueba el transporte dentro del Editor.
+- Tras esta vuelta: coherencia completa 274 OK y 2 fallas (`COH-AMB-06`, `COH-BES-12`, línea base); suite con las 4 de higiene de la línea base.
