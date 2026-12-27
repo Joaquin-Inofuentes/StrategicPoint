@@ -139,7 +139,7 @@ namespace SP.Tutorial
             int m = Mathf.FloorToInt(manager.TiempoTotal / 60f), s = Mathf.FloorToInt(manager.TiempoTotal % 60f);
             Texto(panel, "Resumen", $"Pasos completados: {manager.Total} / {manager.Total}\nTiempo total: {m:00}:{s:00}\nEnemigos derribados: {manager.Bajas}",
                   20, FontStyle.Normal, Color.white, new Vector2(0f, 56f), new Vector2(720f, 100f));
-            Texto(panel, "Consejo", "Ya sabes moverte, disparar, dar órdenes y manejar el tanque.", 15, FontStyle.Italic, new Color(0.7f, 0.78f, 0.9f), new Vector2(0f, -8f), new Vector2(720f, 30f));
+            Texto(panel, "Consejo", "Ya sabés moverte, disparar, dar órdenes y manejar el tanque.", 15, FontStyle.Italic, new Color(0.7f, 0.78f, 0.9f), new Vector2(0f, -8f), new Vector2(720f, 30f));
             if (yaEstaba && mejorPrevio > 0f)
                 Texto(panel, "MejorTiempo", "Mejor tiempo: " + SP.Core.ProgresoDeNiveles.Formato(Mathf.Min(mejorPrevio, manager.TiempoTotal)), 14, FontStyle.Normal, new Color(0.55f, 0.95f, 0.60f), new Vector2(0f, -40f), new Vector2(720f, 24f));
             BotonRepetir = Boton(panel, "REPETIR TUTORIAL", new Vector2(-310f, -110f), new Color(0.20f, 0.55f, 0.85f), manager.Reintentar);

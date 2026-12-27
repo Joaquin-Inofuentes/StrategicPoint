@@ -65,7 +65,7 @@ namespace SP.EditorTools
             var duenos = "";
             foreach (var b in m.Banderas) duenos += b.Dueno == null ? "-" : b.Dueno == TeamId.Player ? "J" : "E";
             Debug.Log($"{que} t={m.Transcurrido:0}s banderas={duenos} puntos={m.Puntos(TeamId.Player)}-{m.Puntos(TeamId.Enemy)} tropa={a}-{e} " +
-                      $"creditos={d.Economia.Creditos(TeamId.Player)}-{d.Economia.Creditos(TeamId.Enemy)} contraofensivas={d.Contraofensivas}");
+                      $"creditos={d.Economia.Creditos(TeamId.Player)}-{d.Economia.Creditos(TeamId.Enemy)} contraofensivas={d.Contraofensivas} reagrupa={d.Reagrupamientos}");
         }
 
         static void Salir(int codigo)

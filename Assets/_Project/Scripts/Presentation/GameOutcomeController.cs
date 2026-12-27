@@ -165,6 +165,17 @@ namespace SP.Presentation
         // Renglon extra del resultado (lo pone el nivel; se borra al volver a definirlo).
         public static string NotaDeResultado;
 
+        // Al cargar cualquier escena se borra: la nota de N4 no puede salir en el resultado de otro nivel.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void BorrarNotaEnCadaEscena()
+        {
+            NotaDeResultado = null;
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= AlDescargar;
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded += AlDescargar;
+        }
+
+        static void AlDescargar(UnityEngine.SceneManagement.Scene escena) => NotaDeResultado = null;
+
         string BuildStatsText()
         {
             float elapsed = Time.time - startTime;

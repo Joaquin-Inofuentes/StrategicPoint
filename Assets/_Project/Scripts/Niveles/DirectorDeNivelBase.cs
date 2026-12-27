@@ -57,7 +57,8 @@ namespace SP.Niveles
         protected virtual bool UsaCaza => true;   // Dominio no: la caza le sacaba los defensores al comandante rival
         // Cartel fijo, rombo, marca de minimapa y puntos de control (Dominio tiene su propio HUD).
         bool UsaGuiaDeNivel => !(this is SP.Dominio.DominioDirector);
-        public bool GuiaVisible => UsaGuiaDeNivel;
+        public bool GuiaVisible => UsaRombo;
+        public virtual bool UsaRombo => UsaGuiaDeNivel;
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
@@ -92,19 +93,25 @@ namespace SP.Niveles
             GuiaDeNivel.Registrar(this);
             EstadoDePartida.Reiniciar();   // tras un REINTENTAR no debe quedar la derrota anterior
             CazaDeEnemigos.Reiniciar();
+            SP.Presentation.GameOutcomeController.NotaDeResultado = null;
             fases.Clear();
             indice = 0;
             DefinirFases();
             if (Application.isPlaying && UsaGuiaDeNivel && PuntoDeControlDeNivel.Consumir(gameObject.scene.name, out var punto) && punto.fase < fases.Count)
                 Reanudar(punto);
-            else EntrarEnFase();
+            else
+            {
+                PuntoDeControlDeNivel.Olvidar();   // partida nueva: el punto de la anterior no vale
+                EntrarEnFase();
+            }
         }
 
         // REINTENTAR tras una derrota: se rehace el mundo de las fases cumplidas, la escuadra vuelve al lugar (viva y con municion llena) y sigue.
-        void Reanudar(PuntoDeControlDeNivel.Punto punto)
+        public void Reanudar(PuntoDeControlDeNivel.Punto punto)
         {
             for (indice = 0; indice < punto.fase; indice++) (fases[indice].alRestaurar ?? fases[indice].alForzar)?.Invoke();
             ReubicarEscuadra(punto.posicion);
+            Reloj = punto.reloj;   // el mejor tiempo cuenta la partida entera, no solo el ultimo intento
             AlReanudar(punto);
             EntrarEnFase();
             Avisar("PUNTO DE CONTROL", 3f);
@@ -136,9 +143,15 @@ namespace SP.Niveles
             var yo = d != null && d.Brain != null ? d.Brain.Current : null;
             if (yo == null) return;
             var pos = d.CurrentSeat.HasValue && d.Vehicle != null ? d.Vehicle.transform.position + Vector3.right * 3f : yo.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso;
-            var punto = new PuntoDeControlDeNivel.Punto { fase = indice, posicion = pos };
+            PuntoDeControlDeNivel.Guardar(gameObject.scene.name, TomarPunto(pos));
+        }
+
+        // Foto de la fase actual para REINTENTAR.
+        public PuntoDeControlDeNivel.Punto TomarPunto(Vector3 posicion)
+        {
+            var punto = new PuntoDeControlDeNivel.Punto { fase = indice, posicion = posicion, reloj = Reloj };
             CompletarPunto(punto);
-            PuntoDeControlDeNivel.Guardar(gameObject.scene.name, punto);
+            return punto;
         }
 
         protected Fase AgregarFase(string clave, string texto, Func<Vector3> punto, Func<float, bool> cumplida)

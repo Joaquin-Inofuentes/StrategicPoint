@@ -62,7 +62,9 @@ namespace SP.Niveles
                 if (!vallePoblado && Despertar(-75f)) PoblarValle();
                 return AliadoCerca(Punto("M_Obj_1"), 6f);
             });
-            valle.alRestaurar = PoblarValle;
+            // No se repuebla al reanudar: en la fase de morteros lo hace su alEntrar; despues ya estaban limpios (y los
+            // operadores revivian al montarse dos cuadros mas tarde).
+            valle.alRestaurar = () => { };
 
             var baterias = AgregarFase("morteros", "MATÁ AL OPERADOR O SABOTEÁ LOS 2 MORTEROS CON [E]", PuntoDeMortero, TickMorteros);
             baterias.alEntrar = () => { if (!vallePoblado) PoblarValle(); };

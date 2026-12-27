@@ -314,8 +314,10 @@ namespace SP.Enemigos
         public void Montar()
         {
             if (Montado) return;
+            // Murio antes de montarse (dos cuadros despues de crearlo): inicializarle la vida lo resucitaba.
             Registrar();
             if (Soldado == null || Soldado.Health == null) return;
+            if (Soldado.Health.MaxHealth > 0 && !Soldado.Health.IsAlive) return;
             Soldado.Health.Initialize(Soldado.Id, VidaBase);
             vidaVista = Soldado.Health.Current; maximoVisto = Soldado.Health.MaxHealth;
             KitDeEnemigo.AnularCerebro(Soldado);

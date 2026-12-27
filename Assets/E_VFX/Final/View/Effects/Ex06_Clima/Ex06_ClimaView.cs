@@ -168,8 +168,8 @@ namespace DaVinci.VFXFinal.View.Effects
             float intensity = cue.Kind == PrecipitationKind.None ? 0f : Mathf.Clamp01(cue.Intensity01);
             _rainTarget = cue.Kind == PrecipitationKind.Rain ? intensity : 0f;
             AnyRaining = _rainTarget > 0f;
-            AnyAsh = _ashTarget > 0f;
             _ashTarget = cue.Kind == PrecipitationKind.Ash ? intensity : 0f;
+            AnyAsh = _ashTarget > 0f;
             _wind = Vector3.ClampMagnitude(cue.Wind, 1f);
             ApplyWind();
         }

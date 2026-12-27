@@ -91,8 +91,17 @@ namespace SP.Niveles
                 return relojDeExtraccion >= SegundosDeExtraccion;
             });
             extraer.motivoAlAgotar = huir.motivoAlAgotar;
+            extraer.sinPuntoDeControl = true;   // depende de la huida (reloj, derrumbes, sigilo): se reintenta desde ella
             // Comparte el reloj de la huida (con un margen minimo para llegar del porton al punto).
             extraer.alEntrar = () => extraer.limite = Mathf.Max(30f, restanteDeHuida);
+        }
+
+        protected override void CompletarPunto(PuntoDeControlDeNivel.Punto punto) => punto.alarma = Alarma;
+
+        // Si ya habia sonado, al reintentar sigue sonando: sin esto el sigilo salia regalado.
+        protected override void AlReanudar(PuntoDeControlDeNivel.Punto punto)
+        {
+            if (punto.alarma) Sonar();
         }
 
         public override void Tick(float dt)
