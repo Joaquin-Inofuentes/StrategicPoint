@@ -15,7 +15,8 @@ namespace SP.Ambiente
             var rtJ = (RectTransform)jugar.transform;
             float ancho = 150f;
             rt.sizeDelta = new Vector2(ancho, rtJ.sizeDelta.y);
-            rt.anchoredPosition = rtJ.anchoredPosition - new Vector2(rtJ.sizeDelta.x * 0.5f + ancho * 0.5f + 12f, 0f);
+            // Columna derecha, tercera fila: a la izquierda de JUGAR ya esta el boton del MOBA y quedaba tapado (sub08).
+            rt.anchoredPosition = rtJ.anchoredPosition + new Vector2(rtJ.sizeDelta.x * 0.5f + ancho * 0.5f + 12f, -2f * (rtJ.sizeDelta.y + 8f));
             var img = b.GetComponent<Image>();
             if (img != null) img.color = new Color(0.12f, 0.27f, 0.34f, 0.95f);
             b.onClick.AddListener(() => Abrir(raiz, jugar));
