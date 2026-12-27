@@ -175,7 +175,11 @@ namespace SP.Core
         public static float MultiplicadorDeDano(int atacanteId, Health victima)
         {
             if (!Activa) return 1f;
-            if (SinEscala) return ProteccionDe(victima) / AyudaPara(victima);
+            if (SinEscala)
+            {
+                var propio = victima != null ? victima.GetComponent<Soldier>() : null;   // Dominio: la palanca de dano adaptativa sobre tu bando
+                return ProteccionDe(victima) * (propio != null && propio.Team == TeamId.Player ? SP.Adaptativa.Adaptacion.Dano : 1f);
+            }
             var d = Datos(Actual);
             float m = 1f;
 
@@ -206,14 +210,7 @@ namespace SP.Core
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && d.VidaJugador > 0f) m /= d.VidaJugador;
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && victima.MaxHealth > 0) m *= FactorPorVidaDelJugador((float)victima.Current / victima.MaxHealth);
             }
-            return m / AyudaPara(victima);
-        }
-
-        // Dificultad adaptativa: menos dano al soldado manejado cuando le esta costando.
-        static float AyudaPara(Health victima)
-        {
-            var v = victima != null ? victima.GetComponent<Soldier>() : null;
-            return v != null && v.Brain != null && v.Brain.IsPossessedByPlayer ? SP.Adaptativa.Adaptacion.Ayuda : 1f;
+            return m;
         }
 
         // Dominio: el soldado que manejas recibe menos dano, y todavia menos con poca vida. Nadie mas se escala.

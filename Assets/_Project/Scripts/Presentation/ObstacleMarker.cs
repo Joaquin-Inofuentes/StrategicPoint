@@ -257,9 +257,10 @@ namespace SP.Presentation
             // seguirian rodeando un escombro que ya no existe.
             if (!sinNavMesh)
             {
-                SP.Core.NavService.Invalidate();
+                SP.Core.NavService.Despejar(limitesAntes);
                 // El NavMesh del agent tambien se horneo con este muro en pie: se rehace en juego (si no, todos lo siguen rodeando).
-                SP.Core.NavMeshViva.Solicitar();
+                // Lo que nunca estuvo en la malla (capsulas de arbol, triggers) no la cambia al caer.
+                if (EstabaEnLaMalla(colAntes)) SP.Core.NavMeshViva.Solicitar();
             }
             // Y por el mismo motivo, las coberturas que daba este obstaculo
             // ya no cubren de nada: sin reregistrar, la IA seguiria yendo a
@@ -268,6 +269,14 @@ namespace SP.Presentation
             SP.Core.PerfSec.F(S_CoNav, tC); SP.Core.PerfSec.F(S_CoTotal, tC0);
         }
         static readonly int S_CoAudio = SP.Core.PerfSec.Id("Collapse.Audio"), S_CoArbol = SP.Core.PerfSec.Id("Collapse.Arbol"), S_CoRomper = SP.Core.PerfSec.Id("Collapse.Romper+Debris"), S_CoHuerfanos = SP.Core.PerfSec.Id("Collapse.AdornosHuerfanos"), S_CoCascada = SP.Core.PerfSec.Id("Collapse.CascadaApoyos"), S_CoNav = SP.Core.PerfSec.Id("Collapse.Nav+Coberturas"), S_CoTotal = SP.Core.PerfSec.Id("Collapse.TOTAL");
+
+        public static bool EstabaEnLaMalla(Collider c)
+        {
+            if (c == null) return true;   // sin collider propio (puede tenerlo un hijo): ante la duda se rehace
+            if (c.isTrigger) return false;
+            var padre = c.transform.parent;
+            return padre == null || padre.name != "ArbolesColliders";   // NavMeshViva.IgnorarArboles
+        }
 
         // #62: "deberian explotar tambien los arboles de al lado". Una explosion que tira un arbol o un arbusto del terreno arrastra a los de su
         // alrededor (hasta RadioDeContagio); el contagio es de UN solo nivel (no encadena de arbol en arbol por todo el bosque).

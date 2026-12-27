@@ -925,6 +925,7 @@ namespace SP.Mision
         {
             CambiarFase(FaseDeMision.Victoria);
             GameLog.Line("Mision: llegaron al helicoptero con el civil");
+            if (Application.isPlaying) ProgresoDeNiveles.Completar(ProgresoDeNiveles.IdNivel1, EstadisticasDeMision.SegundosDeMision);
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             var cine = gameObject.AddComponent<CinematicaDeVictoria>();
             cine.Iniciar(this, driver, outcome, Heli, enemigoPrefab, tension);

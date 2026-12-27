@@ -34,6 +34,7 @@ namespace SP.Presentation
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
             PrepararModoZombi(canvasRoot, playBtn);
             SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
+            SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
@@ -289,7 +290,7 @@ namespace SP.Presentation
         {
             new Tarjeta { Nombre = "TUTORIAL", Pedido = "Tutorial", Titulo = "ENTRENAMIENTO", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdTutorial, Color = new Color(0.2f, 0.45f, 0.62f),
                 Descripcion = "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica." },
-            new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, Color = new Color(0.25f, 0.45f, 0.28f),
+            new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel1, Color = new Color(0.25f, 0.45f, 0.28f),
                 Descripcion = "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad." },
             new Tarjeta { Nombre = "NIVEL 2", Pedido = "Nivel 2", Titulo = "OPERACION CUARTEL", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdOperacion, Color = new Color(0.62f, 0.33f, 0.16f),
                 Descripcion = "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero." },
@@ -299,10 +300,12 @@ namespace SP.Presentation
                 Descripcion = "Fuego de gas, vapor y ceniza entre los tanques de la refineria." },
             new Tarjeta { Nombre = "NIVEL 5", Pedido = "Nivel 5", Titulo = "LA ANTENA", Escena = "SC_Nivel5", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel5, Requiere = ProgresoDeNiveles.IdNivel4, NombreRequerido = "NIVEL 4", Color = new Color(0.2f, 0.3f, 0.45f),
                 Descripcion = "Toma la antena del enemigo." },
-            new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA LA BANDERA", Escena = "SC_Dominio", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
+            new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA DE PUESTOS", Escena = "SC_Dominio", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
                 Descripcion = "Toma banderas, compra unidades y lideralas." },
             new Tarjeta { Nombre = "DOMINIO II", Pedido = "Ciudadela Bruma", Titulo = "CIUDADELA BRUMA", Escena = EscenaDeBruma, Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdBruma, Color = new Color(0.36f, 0.5f, 0.55f),
                 Descripcion = "Captura banderas entre colinas, un rio con puentes y un pueblo." },
+            new Tarjeta { Nombre = "BANDERA", Pedido = "Bandera", Titulo = "CAPTURA LA BANDERA", Escena = SP.Estandarte.AjustesDeBandera.EscenaDeRio, Disponible = true, IdDeProgreso = SP.Estandarte.AjustesDeBandera.IdDeProgreso, Color = new Color(0.55f, 0.42f, 0.16f),
+                Descripcion = "Roba su bandera y traela a tu base. Rondas, refuerzos y dos mapas." },
         };
 
         public const string ArgumentoNivelesDev = "-nivelesdev";
@@ -494,6 +497,7 @@ namespace SP.Presentation
             UltimoNivelPedido = ficha != null ? ficha.Pedido : "Nivel " + (n - 1);
             if (ficha == null || !Jugable(ficha)) { MostrarEnDesarrollo(n); return; }
             if (ficha.Escena == "SC_Dominio" || ficha.Escena == EscenaDeBruma) { escenaDeDominio = ficha.Escena; MostrarAjustesDeDominio(); return; }
+            if (ficha.Escena == SP.Estandarte.AjustesDeBandera.EscenaDeRio) { SP.Estandarte.PanelDeBandera.Mostrar(transform.parent); return; }
             if (n == 1) { OnTutorialClicked(); return; }   // tarjeta 1 = tutorial
             if (n == 2) { GameLog.Line("Se selecciono el nivel 1: Strategic Point (mision clasica)"); MostrarDificultad(); return; }   // 2026-12-15 (#51): SC_Gameplay, con eleccion de dificultad
             actionTaken = true;
@@ -573,7 +577,7 @@ namespace SP.Presentation
             var frt = panelDominio.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelDominio.transform, font, "DOMINIO · CAPTURA LA BANDERA", 34, new Vector2(0.5f, 0.89f), new Vector2(860f, 46f), Color.white);
+            Texto(panelDominio.transform, font, "DOMINIO · CAPTURA DE PUESTOS", 34, new Vector2(0.5f, 0.89f), new Vector2(860f, 46f), Color.white);
             Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
             Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 

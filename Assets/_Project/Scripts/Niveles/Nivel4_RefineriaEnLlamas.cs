@@ -222,13 +222,14 @@ namespace SP.Niveles
                 {
                     if (s == null || s.Health == null) continue;
                     var blanco = s.Brain != null ? s.Brain.CurrentTarget : null;
-                    if (s.Health.Current < s.Health.MaxHealth || (Vivo(s) && blanco != null && blanco.Team == TeamId.Player)) { Sonar(); return; }
+                    if (s.Health.Current < s.Health.MaxHealth) { Sonar(s.DisplayName + " herido"); return; }
+                    if (Vivo(s) && blanco != null && blanco.Team == TeamId.Player) { Sonar(s.DisplayName + " detecto a " + blanco.DisplayName + " a " + Vector3.Distance(s.transform.position, blanco.transform.position).ToString("0") + " m"); return; }
                 }
             // Los reflectores no disparan al instante: hay que quedarse SegundosParaDetectar bajo el haz.
             bool visto = LucesEncendidas && AlguienBajoUnHaz();
             exposicion = Mathf.Max(0f, exposicion + (visto ? dt : -dt));
             if (visto) AlertQueue.Push("¡TE ESTÁ ILUMINANDO! SALÍ DEL HAZ", AlertPriority.Media, 1f);
-            if (exposicion >= SegundosParaDetectar) Sonar();
+            if (exposicion >= SegundosParaDetectar) Sonar("reflector");
         }
 
         bool AlguienBajoUnHaz()
@@ -251,13 +252,14 @@ namespace SP.Niveles
             return false;
         }
 
-        public void Sonar()
+        // motivo: queda en el log para saber quien la disparo (auditoria A01: la alarma saltaba a los segundos de empezar).
+        public void Sonar(string motivo = "pedida")
         {
             if (Alarma) return;
             Alarma = true;
             relojDeAlarma = proximaSirena = 0f;
             Avisar("ALARMA: TE DESCUBRIERON", 4f);
-            GameLog.Line("[Nivel] N4: alarma");
+            GameLog.Line("[Nivel] N4: alarma (" + motivo + ")");
             foreach (var r in reflectores) if (r.luz != null) r.luz.color = new Color(1f, 0.25f, 0.2f);
             for (int i = 1; i <= 3; i++)
             {

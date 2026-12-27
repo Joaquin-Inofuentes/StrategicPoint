@@ -1,0 +1,53 @@
+using System;
+using UnityEngine;
+using SP.Core;
+
+namespace SP.Historia
+{
+    // Que escenas ya se vieron (PlayerPrefs) y cuando la historia NO debe meterse (pruebas, grabaciones y pilotos automaticos).
+    public static class ProgresoDeHistoria
+    {
+        const string PrefRadio = "sp_historia_radio";
+
+        public static string Clave(CapituloDeCampana c, Momento m) => "sp_historia_visto_" + c.Id + "_" + (m == Momento.Antes ? "antes" : "despues");
+        public static bool Visto(CapituloDeCampana c, Momento m) => PlayerPrefs.GetInt(Clave(c, m), 0) == 1;
+        public static void MarcarVisto(CapituloDeCampana c, Momento m) { PlayerPrefs.SetInt(Clave(c, m), 1); PlayerPrefs.Save(); }
+
+        public static bool RadioActiva
+        {
+            get => PlayerPrefs.GetInt(PrefRadio, 1) == 1;
+            set { PlayerPrefs.SetInt(PrefRadio, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        // Un capitulo aparece en el diario cuando ya se vio alguna de sus escenas o se completo su nivel.
+        public static bool Abierto(CapituloDeCampana c) => c.Numero == 0 || Visto(c, Momento.Antes) || Visto(c, Momento.Despues) || Completado(c);
+        public static bool Disponible(CapituloDeCampana c, Momento m) => m == Momento.Antes ? Abierto(c) : Visto(c, m) || Completado(c);
+
+        static bool Completado(CapituloDeCampana c)
+        {
+            switch (c.Numero)
+            {
+                case 0: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial);
+                case 2: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
+                case 3: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel3);
+                case 4: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel4);
+                case 5: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel5);
+                case 6: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdDominio) || ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdBruma);
+                default: return false;   // el nivel 1 no guarda progreso: cuenta lo visto
+            }
+        }
+
+        static readonly string[] ArgumentosAutomaticos =
+        {
+            "-bot", "-autodemo", "-capturas", "-validar", "-pilotodominio", "-pruebaop", "-tomas", "-escena", "-juego", "-rafaga",
+            "-spshot", "-spmetrics", "-zombiauto", "-olasauto", "-sinhistoria",
+        };
+
+        public static bool EsAutomatico(string[] args, bool batch)
+        {
+            if (batch) return true;
+            foreach (var a in args) if (Array.IndexOf(ArgumentosAutomaticos, a) >= 0) return true;
+            return false;
+        }
+    }
+}
