@@ -29,6 +29,33 @@ Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularC
 - Sobre `coord-total` fusionada: coherencia 279 OK y 2 fallas (`COH-AMB-06`, `COH-BES-12`, las de la línea base; salen con el mismo mensaje con `-goapoff`), suite `HeadlessTestRunner.RunAll` en verde (exit 0), `ChecksTotal.CorrerTodos` en verde (exit 0).
 - `TOT-GOAP-JUEGO` (Dominio, modo Editor): sin munición planifica `TomarCobertura>RecargarCubierto` y recupera munición; herido planifica `Retirarse` y se aleja; con un compañero caído planifica `IrAlCaido>Reanimar` y lo levanta. El plan pedía el Polígono; se corrió en SC_Dominio.
 
+## Segunda vuelta: en Play y efecto en el equilibrio
+
+Herramienta: `Ai/Goap/Modos/Editor/MedidaGoap.cs` (siempre con `XVFB=1`; con `-nographics` el Editor se cae al dibujar en Play). Capturas y tablas en `sub01_medidas/`: 4 de SC_Dominio y 3 de SC_Nivel3, con el plan escrito sobre el oficial (rótulo puesto por la herramienta, no es del HUD). En los logs de esas corridas hay líneas `[GOAP] modo X: nombre Meta = plan (costo)`.
+
+10 partidas con GOAP y 10 sin, mismo bot, semillas 1000–1009 (las partidas no se repiten exactamente: la semilla no fija todo).
+
+| SC_Dominio (`PilotoDeDominio`) | con GOAP | sin GOAP |
+|---|---|---|
+| Gana el jugador | 3 de 10 | 6 de 10 |
+| Duración media (s de juego) | 285 ± 112 | 418 ± 107 |
+| Bajas propias / enemigas | 29,5 / 38,4 | 37,9 / 63,5 |
+| Daño recibido / infligido | 6186 / 11730 | 9092 / 18593 |
+
+| SC_Nivel3 (bot propio de la herramienta) | con GOAP | sin GOAP |
+|---|---|---|
+| Victorias | 10 de 10 | 10 de 10 |
+| Duración media (s) | 206 | 195 |
+| Daño recibido por la escuadra | 1441 ± 280 | 1742 ± 243 |
+| Enemigos caídos | 35,1 | 30,9 |
+| Fases saltadas (de 4) | 3,3 | 3,1 |
+
+Qué se puede decir y qué no:
+- Dominio: con GOAP el bot del jugador pierde más y las derrotas llegan antes. Con 10 partidas por brazo, 3 contra 6 no alcanza para afirmar una diferencia. Los totales de bajas y daño bajan en parte porque las partidas duran menos.
+- Una causa probable, sin aislar: los oficiales ahora levantan caídos (`reanima`), que antes ningún enemigo hacía.
+- Nivel3 no mide dificultad de victoria: el bot no usa [E] ni conduce y salta las fases que no puede (casi todas). Solo sirve para comparar el combate, con pocos agentes (2–3).
+- No se cambió ningún número de equilibrio. Palancas si se quiere suavizar: `ActivadorGoap.UnOficialCada` y el `reanima` de los oficiales.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |
@@ -56,7 +83,6 @@ Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularC
 
 ## Límites
 
-- No se jugó ninguna partida en Play ni con gráficos: no hay observación de cómo se ven las conductas ni medición en el player. El interruptor de Configuraciones no se miró en pantalla.
-- Con GOAP encendido el equilibrio cambia (los oficiales se cubren, flanquean, se retiran); no se midió cuánto.
+- Se jugó en Play en el Editor bajo Xvfb (ver "Segunda vuelta"), no en el player compilado, y ninguna persona jugó. El interruptor de Configuraciones no se miró en pantalla.
 - `TOT-GOAP-APAGADO` comprueba que no se toca ningún soldado y que el MOBA con semilla da el mismo resultado. No compara trayectorias de soldados: `AiBrain` no las repite en modo Editor ni entre dos corridas sin este módulo.
 - Las capturas de `Core/CapturasDeBuild*` no congelan a los elegidos (ya los ven como anulados); usar `-goapoff` para capturar.
