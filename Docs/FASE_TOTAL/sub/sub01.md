@@ -26,11 +26,28 @@ Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularC
 - `TOT-GOAP-COSTO`, 12 agentes en SC_Dominio, 1200 cuadros: media 0,034–0,050 ms/cuadro (percibir + planificar + ejecutar); peor cuadro 0,20–0,80 ms (el criterio es la media y el plan suelto) según la corrida; peor plan suelto 0,002 ms; 11,6–11,7 agentes con plan de media. La prueba usa 1 oficial por soldado para llegar a 12; en partida son 1 de cada 6.
 - `TOT-GOAP-BASURA`: 0 asignaciones en 300 cuadros con 12 agentes, sin contar el registro de planes (una línea de log cuando un plan cambia, revisado 1 vez por segundo).
 - `TOT-GOAP-MODOS`: plan y línea `[GOAP]` en los 9 casos (nivel1, operacion, nivel3, nivel4, nivel5, dominio, bandera, rts, moba). En los de soldados la prueba acerca un aliado a un oficial para forzar el contacto; en nivel5, que no tiene enemigos al empezar, los crea con `CrearEnemigo`.
-- Coherencia completa: 259 OK, 10 fallas (`COH-AMB-05/06/07`, `COH-BES-07/12/13`, `COH-CTF-04`, `COH-MOBA-02/06`, `COH-ZOM-01`). Con `-goapoff` salen igual AMB-05/06/07, BES-07/12, CTF-04, MOBA-02/06 y ZOM-01; BES-13 (falta la escena del desfile) no se repitió apagado.
-- Suite headless (`HeadlessTestRunner.RunAll`): 4 comprobaciones sin cumplir, ninguna en archivos de sub01: `Camera.main`/`Resources.Load` (Historia, Ambiente), Transform.Find por nombre (157 de 144), búsquedas globales (41 de 39) y reintentos por frame (1 de 0). No se corrió la suite sobre la rama sin estos cambios.
+- Sobre `coord-total` fusionada: coherencia 279 OK y 2 fallas (`COH-AMB-06`, `COH-BES-12`, las de la línea base; salen con el mismo mensaje con `-goapoff`), suite `HeadlessTestRunner.RunAll` en verde (exit 0), `ChecksTotal.CorrerTodos` en verde (exit 0).
+- `TOT-GOAP-JUEGO` (Dominio, modo Editor): sin munición planifica `TomarCobertura>RecargarCubierto` y recupera munición; herido planifica `Retirarse` y se aleja; con un compañero caído planifica `IrAlCaido>Reanimar` y lo levanta. El plan pedía el Polígono; se corrió en SC_Dominio.
+
+## Hallazgos A02 de GOAP
+
+| Id | Estado | Prueba o motivo |
+|---|---|---|
+| A02-23 (GOAP no maneja a nadie) | arreglado | `TOT-GOAP-MODOS` |
+| A02-24 (cerebro único) | arreglado | `TOT-GOAP-UNICO` |
+| A02-25 (planes sin log) | arreglado: `[GOAP] modo X: nombre Meta = plan (costo)` cuando cambia | `TOT-GOAP-JUEGO`, `-MODOS` |
+| A02-26 (sin munición ni recarga) | arreglado en la recarga; siguen sin existir las metas de proteger, tomar posición y cumplir orden (las órdenes las sigue ejecutando `AiBrain`, que manda sobre GOAP) | `TOT-GOAP-JUEGO`, `-PLAN` |
+| A02-27 (profundidad y replanificación) | arreglado: 6 acciones; replanifica al cambiar un hecho o la meta, o cada 2,5 s | `TOT-GOAP-PLAN`; el ritmo de replanificación no tiene prueba propia |
+| A02-28 (reparto por cuadro) | arreglado: bombea `SimulacionTotal.Tick` una vez por paso | `TOT-GOAP-JUEGO` |
+| A02-29 (filtro de entradas viejas) | arreglado | `TOT-GOAP-PLAN` (costo igual al de fuerza bruta en 14 casos) |
+| A02-30 (faltan pruebas) | arreglado: COSTO, DETERMINISMO, JUEGO, UNICO y PLAN. DETERMINISMO cubre la decisión y el planificador, no el movimiento de `AiBrain` | `TOT-GOAP-*` |
+| A02-31 (menores) | parcial: se reinician los estáticos y la demo ya no escribe `Time.timeScale`; sigue el `Shader.Find` del visor de depuración | — |
+| A02-40 (MOBA distinto del plan) | sigue, es del módulo de sub11; de ahí sub01 solo cubre los compañeros con GOAP | `TOT-GOAP-MODOS` |
 
 ## Archivos compartidos tocados (enganches)
 
+- `Simulacion/SimulacionTotal.cs` (nuevo) y una línea en `Ai/WorldSimulationDriver.Step`: punto único para enganchar sistemas nuevos.
+- `Editor/Goap/GoapDemo.cs`: `RelojDeJuego` en lugar de `Time.timeScale`. Además `S/Ai/Goap/` (dominio, planificador, servicio, agente).
 - `Ai/AiBrain.cs`: campo `CuerpoDeGoap` y la guarda de `Tick` pasa a `(Anulado && !CuerpoDeGoap)`.
 - `Dominio/PuertosDeDominio.cs`: el comandante sigue dando órdenes a un cuerpo de GOAP.
 - `Moba/BotMoba.cs`: interfaz `IConductaDeBot`, campo `Conducta` y una línea en `Pensar`.

@@ -39,10 +39,10 @@ namespace SP.Ai.Goap
 
     public sealed class Planificador
     {
-        public const int LargoMaximoDePlan = 8;
+        public const int LargoMaximoDePlan = 6;
 
         readonly ulong[] estados;
-        readonly float[] g, f;
+        readonly float[] g, f, fEnMonton;   // fEnMonton: f con la que entro cada entrada (para descartar las viejas)
         readonly int[] padre, accion, profundidad, monton;
         // tabla hash estado -> nodo, con sello de generacion para no limpiarla entre busquedas
         readonly int[] tabla, sello;
@@ -69,6 +69,7 @@ namespace SP.Ai.Goap
             accion = new int[capacidadDeNodos];
             profundidad = new int[capacidadDeNodos];
             monton = new int[capacidadDeNodos * 4];
+            fEnMonton = new float[capacidadDeNodos * 4];
             int t = 16;
             while (t < capacidadDeNodos * 2) t <<= 1;
             tabla = new int[t];
@@ -157,35 +158,37 @@ namespace SP.Ai.Goap
             Meter(nuevo);
         }
 
-        // Monton binario de indices de nodo ordenado por f.
+        // Monton binario de indices de nodo ordenado por la f con la que entraron.
         void Meter(int n)
         {
             if (nMonton >= monton.Length) return;
+            float valor = f[n];
             int i = nMonton++;
             while (i > 0)
             {
                 int p = (i - 1) >> 1;
-                if (f[monton[p]] <= f[n]) break;
-                monton[i] = monton[p]; i = p;
+                if (fEnMonton[p] <= valor) break;
+                monton[i] = monton[p]; fEnMonton[i] = fEnMonton[p]; i = p;
             }
-            monton[i] = n;
+            monton[i] = n; fEnMonton[i] = valor;
         }
 
         int Sacar(out float fCima)
         {
             int cima = monton[0];
-            fCima = f[cima];
+            fCima = fEnMonton[0];
             int ultimo = monton[--nMonton];
+            float valor = fEnMonton[nMonton];
             int i = 0;
             while (true)
             {
                 int h = i * 2 + 1;
                 if (h >= nMonton) break;
-                if (h + 1 < nMonton && f[monton[h + 1]] < f[monton[h]]) h++;
-                if (f[ultimo] <= f[monton[h]]) break;
-                monton[i] = monton[h]; i = h;
+                if (h + 1 < nMonton && fEnMonton[h + 1] < fEnMonton[h]) h++;
+                if (valor <= fEnMonton[h]) break;
+                monton[i] = monton[h]; fEnMonton[i] = fEnMonton[h]; i = h;
             }
-            if (nMonton > 0) monton[i] = ultimo;
+            if (nMonton > 0) { monton[i] = ultimo; fEnMonton[i] = valor; }
             return cima;
         }
 

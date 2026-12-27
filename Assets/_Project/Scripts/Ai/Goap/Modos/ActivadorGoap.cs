@@ -26,7 +26,6 @@ namespace SP.Ai.Goap
         {
             public Soldier Soldado;
             public AgenteGoap Agente;
-            internal int Version, Firma;
         }
 
         static readonly List<Elegido> elegidos = new List<Elegido>(Tope);
@@ -58,6 +57,7 @@ namespace SP.Ai.Goap
                 Modo = NombreDeModo(quien);
                 reloj = Intervalo;
             }
+            RegistrarPlanes();
             reloj += dt;
             if (reloj < Intervalo) return;
             reloj = 0f;
@@ -66,7 +66,6 @@ namespace SP.Ai.Goap
             for (int i = elegidos.Count - 1; i >= 0; i--)
                 if (!SigueValiendo(elegidos[i])) { Soltar(elegidos[i].Soldado); elegidos.RemoveAt(i); }
             Elegir();
-            Registrar();
         }
 
         public static void SoltarTodos()
@@ -129,11 +128,13 @@ namespace SP.Ai.Goap
 
         static void Dar(Soldier s, string que)
         {
-            var agente = ServicioGoap.Activar(s);
+            var perfil = ServicioGoap.PerfilPorRol(s.Role);
+            perfil.reanima = true;   // un oficial tambien levanta al caido (plan 6.3)
+            var agente = ServicioGoap.Activar(s, perfil);
             if (agente == null) return;
             KitDeEnemigo.AnularCerebro(s);
             s.Brain.CuerpoDeGoap = true;
-            elegidos.Add(new Elegido { Soldado = s, Agente = agente, Version = -1 });
+            elegidos.Add(new Elegido { Soldado = s, Agente = agente });
             GameLog.Line($"[GOAP] modo {Modo}: {s.name} es {que} ({elegidos.Count}/{Tope})");
         }
 
@@ -149,26 +150,21 @@ namespace SP.Ai.Goap
             b.enabled = !b.MontadoEnVehiculo;
         }
 
-        // Una linea por cada plan distinto del anterior (no por cuadro).
-        static void Registrar()
+        // Meta, acciones y costo de cada plan distinto del anterior, con prefijo GOAP (plan 6.1). El agente solo lo anota:
+        // la cadena se arma aca, fuera de la planificacion.
+        public static void RegistrarPlanes()
         {
-            for (int i = 0; i < elegidos.Count; i++)
+            while (ServicioGoap.SacarPlanAnotado(out var p))
             {
-                var e = elegidos[i];
-                var a = e.Agente;
-                if (!a.TienePlan || a.Version == e.Version) continue;
-                e.Version = a.Version;
-                int firma = (int)a.Meta;
-                for (int p = 0; p < a.LargoDelPlan; p++) firma = firma * 31 + (int)a.ActoDelPlan(p) + 1;
-                if (firma != e.Firma)
+                if (p.Agente == null) continue;
+                PlanesRegistrados++;
+                var texto = "";
+                for (int i = 0; i < p.Largo; i++)
                 {
-                    e.Firma = firma;
-                    PlanesRegistrados++;
-                    var plan = a.ActoDelPlan(0).ToString();
-                    for (int p = 1; p < a.LargoDelPlan; p++) plan += ">" + a.ActoDelPlan(p);
-                    GameLog.Line($"[GOAP] modo {Modo}: {e.Soldado.name} {a.Meta} = {plan}");
+                    var acto = (Acto)((int)((p.Actos >> (4 * (p.Largo - 1 - i))) & 15UL) - 1);
+                    texto += i == 0 ? acto.ToString() : ">" + acto;
                 }
-                elegidos[i] = e;
+                GameLog.Line($"[GOAP] modo {(Modo.Length > 0 ? Modo : "-")}: {p.Agente.name} {p.Meta} = {texto} (costo {p.Costo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)})");
             }
         }
     }
