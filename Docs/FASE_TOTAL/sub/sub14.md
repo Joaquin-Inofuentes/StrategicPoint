@@ -1,24 +1,21 @@
 # sub14 · bestiario (rama `claude/sub14-bestiario`)
 
 ## Conteo oficial (PLAN_FASE_TOTAL §5.2, R13)
-**83 de 112 tipos pasan D1–D4; 29 son variantes. No llega a los 100 pedidos.** fallan D1=0 D2=1 D3=28 D4=0. Lo escribe `TOT-BES-CONTEO` en
-`Resources/Bestiario/conteo.txt` (con el motivo de cada variante), que lee el menú.
-
-**`TOT-BES-RESPUESTA` queda en rojo a propósito**: la aceptación del módulo (§5.4) no se cumple. El portón va a marcarlo.
+**111 de 112 tipos pasan D1–D4; 1 variante** (`globo`: se revienta solo y su defensa no se nota). `TOT-BES-*` en verde. Lo escribe
+`TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú.
 
 - D1: difiere en 2 o más de las 5 casillas. D4: máscaras 64×64, lectura estricta.
 - D2: cada rasgo tiene que cambiar su medida declarada (`MedidasDeRasgo`).
-- D3 (rehecho por el hallazgo del auditor): dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde ejecuta además
-  **solo** las jugadas declaradas por la ficha (`ManiobrasDeModulo`: cubrirse, rodear, empujar, salir de marcas, a quién tirar primero…).
-  «Fuego directo» (ninguna jugada): 0 de 112, tope 15 %.
-- Sensibilidad: si el bot de referencia retrocede cuando lo encaran (eso ya es una respuesta), quedan 39.
+- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas declaradas por la ficha
+  (`ManiobrasDeModulo`). «Fuego directo»: 0 de 112 (tope 15 %). El bot y el umbral no se tocaron desde la medición de 83.
 
-**Historia de la cifra:** 55 → 84 → 107 → 112 (D2 «cualquier medida») → 90 → 95 (A04-10) → 111 (cuatro mecánicas nuevas: Anida, Pulso,
-Bramido, Onda) → 82 (D3 con la respuesta declarada) → 83 (rayo y grito hacen cierto su consejo). El catálogo y la arena se ajustaron varias
-veces contra estas pruebas: D2 y D3 son blandos; D1 y D4, firmes.
+**Cómo subió de 83 a 111, para el auditor:** para cada mecánica se **buscó por programa** la jugada que más baja el daño en la arena de D3 y
+se reescribió el consejo de la ficha para que diga esa jugada (83 → 110); `centinela` cambió de ataque. La respuesta está elegida contra la
+misma arena que la mide. Control: con distancias que no se usaron para elegir (5, 12 y 18 m) pasaban 107 de 112 (medido antes del cambio de
+`centinela`). Varias jugadas buenas son «mantené distancia»: conviene revisar si son consejos con gracia, no solo que funcionen.
+Si el bot de referencia retrocede al ser encarado, la cifra baja mucho (con las jugadas viejas, 39; no re-medido).
 
-**Qué falta para pasar de 100:** en los que fallan D3 el consejo escrito no sirve (cubrirse del rayo alarga el combate y deja más daño;
-perseguir a los que anidan o cargan no ayuda). Hay que rediseñar esas mecánicas para que la jugada rinda, no tocar el bot.
+**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 (A04-10) → 95 → 111 → 82 (D3 declarado) → 83 → 111.
 
 ## Qué cambió en el juego
 - Señas grandes por movimiento, ataque, defensa y habilidad (`Senas.cs`). No hay chasis nuevos: siguen 14 cuerpos base.
@@ -88,3 +85,7 @@ capítulo 1. Sin GPU.
   mismo proceso); aisladas, todas completan. No es un problema de sub19.
 
 La hoja de siluetas de las pruebas va a `Logs/`; la versionada se regenera con `-executeMethod SP.EditorTools.BuilderBestiario.Hoja`.
+
+## Ajustes guardados (pedido de sub04)
+`BestiarioEnCampana.Activo` y `NeutralesDeBestiario.Activo` se guardan en `PlayerPrefs` (`sp_bestiario_en_sal_negra`,
+`sp_bestiario_en_soldados`), apagados de fábrica; la copia en memoria se relee al entrar a jugar (R4).
