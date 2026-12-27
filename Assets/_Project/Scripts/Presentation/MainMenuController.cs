@@ -14,8 +14,14 @@ namespace SP.Presentation
         // (los cargados a mano en el Inspector), no los agregados por
         // código estando en Edit mode. Por eso la conexión real pasa acá,
         // en Awake, que sí corre durante Play mode.
+        public static MainMenuController Activo { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarActivo() => Activo = null;
+
         void Awake()
         {
+            Activo = this;
             // El cartel contextual ("MANTEN [E]...") sobrevive al cambio de escena: en el menu quedaba pegado el de la partida anterior.
             InteractHintView.Mostrar(null);
             var canvasRoot = transform.parent;
