@@ -58,6 +58,7 @@ namespace SP.EditorTools
             var camara = vista.Camara;
             var rt = new RenderTexture(300, 340, 24) { antiAliasing = 4 };
             camara.targetTexture = rt;
+            vista.Mostrar(CatalogoDeEnemigos.Todos[0]); camara.Render();   // el primer cuadro sale sin luces
             foreach (var f in CatalogoDeEnemigos.Todos)
             {
                 vista.Mostrar(f);
