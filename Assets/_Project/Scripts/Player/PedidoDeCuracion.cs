@@ -29,7 +29,8 @@ namespace SP.Player
         // Bug #8: 12 por segundo sobre 486 de vida eran 40 s de curacion (y el jugador seguia recibiendo tiros): no se notaba.
         // Ahora se cura el 9% de la vida maxima por segundo (44/s para 486), nunca menos de CuracionPorSegundo.
         public static int CuracionPorSegundoDe(Soldier herido) =>
-            herido != null && herido.Health != null ? Mathf.Max(CuracionPorSegundo, Mathf.RoundToInt(herido.Health.MaxHealth * 0.09f)) : CuracionPorSegundo;
+            Mathf.RoundToInt((herido != null && herido.Health != null ? Mathf.Max(CuracionPorSegundo, Mathf.RoundToInt(herido.Health.MaxHealth * 0.09f)) : CuracionPorSegundo)
+                * (herido != null && herido.Team == TeamId.Player ? SP.Adaptativa.Adaptacion.Ayuda : 1f));   // dificultad adaptativa: el botiquin de la campania
 
         // El pedido emite sus propias ordenes (seguir al herido, ir hasta el caido): esas NO deben soltar al enfermero.
         static bool emitiendoOrden;

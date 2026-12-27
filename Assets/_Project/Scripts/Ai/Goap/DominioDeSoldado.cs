@@ -104,8 +104,8 @@ namespace SP.Ai.Goap
             bool amenaza = (e & Hechos.HayAmenaza) != 0;
             if (p.seRetira && amenaza && s.Vida01 <= p.vidaDeRetirada && s.Enemigos > 0 && (s.Aliados < s.Enemigos || s.Vida01 <= p.vidaDeRetirada * 0.5f))
                 return Meta.Sobrevivir;
-            // Reanimar si no hay nadie disparando encima, o si el caido esta al lado.
-            if (p.reanima && (e & Hechos.HayCaido) != 0 && s.Vida01 > 0.25f && (!amenaza || !s.BajoFuego || s.DistanciaAlCaido < 5f))
+            // Plan 6.3: levanta al caido solo SIN amenaza (ni blanco a la vista ni enemigos cerca).
+            if (p.reanima && (e & Hechos.HayCaido) != 0 && s.Vida01 > 0.25f && !amenaza && s.Enemigos == 0)
                 return Meta.Reanimar;
             if ((e & Hechos.SinMunicion) != 0) return Meta.Recargar;
             if ((e & Hechos.PuedePedirRefuerzos) != 0 && s.Enemigos >= s.Aliados + 2) return Meta.PedirRefuerzos;

@@ -78,6 +78,7 @@ namespace SP.Presentation
             light.type = LightType.Point;
             light.shadows = LightShadows.None;
             light.enabled = false;
+            SP.Operacion.PresupuestoDeLuces.Anotar(light);
             var f = go.AddComponent<MuzzleFlashLight>();
             all.Add(f);
             return f;

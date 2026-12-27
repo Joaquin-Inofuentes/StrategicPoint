@@ -32,7 +32,10 @@ namespace SP.Zombis
             public byte Tipo, Rumbo, Muerto, Dato;
             public bool Alerta;
             public Punto Pos;
+            public byte Amague, Modo;   // solo las bestias (Tipo = EsBestia): aviso en curso, salto/embestida/habilidad y presa
         }
+
+        public const byte EsBestia = 9;
 
         public byte Fase, Puertas, Fusibles;
         public readonly sbyte[] Zocalos = { -1, -1, -1 };
@@ -65,6 +68,7 @@ namespace SP.Zombis
             foreach (var b in Infectados)
             {
                 w.Write(b.Indice); w.Write(b.Vida); w.Write(b.Ficha); w.Write(b.Tipo); w.Write(b.Rumbo); w.Write(b.Muerto); w.Write(b.Dato); w.Write(b.Alerta); Escribir(w, b.Pos);
+                if (b.Tipo == EsBestia) { w.Write(b.Amague); w.Write(b.Modo); }
             }
             w.Write((ushort)Extra.Length); w.Write(Extra);
             w.Flush();
@@ -90,11 +94,15 @@ namespace SP.Zombis
                 };
             int n = r.ReadByte();
             for (int i = 0; i < n; i++)
-                e.Infectados.Add(new Bicho
+            {
+                var b = new Bicho
                 {
                     Indice = r.ReadUInt16(), Vida = r.ReadUInt16(), Ficha = r.ReadUInt16(), Tipo = r.ReadByte(), Rumbo = r.ReadByte(), Muerto = r.ReadByte(), Dato = r.ReadByte(),
                     Alerta = r.ReadBoolean(), Pos = LeerPunto(r)
-                });
+                };
+                if (b.Tipo == EsBestia) { b.Amague = r.ReadByte(); b.Modo = r.ReadByte(); }
+                e.Infectados.Add(b);
+            }
             e.Extra = r.ReadBytes(r.ReadUInt16());
             return e;
         }

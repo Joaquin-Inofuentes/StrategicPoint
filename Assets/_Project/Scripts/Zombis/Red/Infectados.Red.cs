@@ -78,12 +78,65 @@ namespace SP.Bestiario
 {
     public sealed partial class InfectadoDeBestiario
     {
-        public override byte DatoDeRed => (byte)((BajoTierra ? 1 : 0) | (Oculto ? 2 : 0));
+        // Con jugadores en otra maquina el aviso se estira: la foto tarda en llegar y su respuesta en volver.
+        public const float AvisoExtraEnRed = 0.25f;
+        public static float MargenDeRed()
+        {
+            var red = SP.Red.Sesion.Red;
+            if (red == null) return 0f;
+            for (int i = 1; i < SP.Red.IdsDeJugador.Maximo; i++) if (red.EsRemoto(i)) return AvisoExtraEnRed;
+            return 0f;
+        }
+
+        public int AvisosVistos { get; private set; }   // cliente: amagues que empezo a mostrar
+
+        public override byte DatoDeRed => (byte)((BajoTierra ? 1 : 0) | (Oculto ? 2 : 0) | (Velado > 0f ? 4 : 0) | (Escudo > 0f ? 8 : 0) | (Aturdido > 0f ? 16 : 0));
+
+        bool EnEmbestida => Ficha.Locomocion == Locomocion.Embiste && fase == 1;
+
+        public void EscribirAviso(ref SP.Zombis.EstadoDeRed.Bicho b)
+        {
+            float k = EnEmbestida ? especial : Amague / Datos.Aviso;
+            b.Amague = (byte)(k > 0f ? Mathf.Clamp(Mathf.CeilToInt(k * 255f - 0.001f), 1, 255) : 0);
+            b.Modo = (byte)((fase & 3) | (avisoHabilidad > 0f ? 4 : 0) | ((Presa != null ? Presa.Jugador + 1 : 0) << 3));
+        }
+
+        public void LeerAviso(in SP.Zombis.EstadoDeRed.Bicho b, IReadOnlyList<SP.Zombis.SupervivienteZombi> equipo)
+        {
+            bool amagaba = Amague > 0f, embestia = EnEmbestida, usaba = avisoHabilidad > 0f;
+            int presa = b.Modo >> 3 & 7;
+            Presa = presa > 0 && presa <= equipo.Count ? equipo[presa - 1] : null;
+            fase = b.Modo & 3;
+            avisoHabilidad = (b.Modo & 4) != 0 ? 0.75f : 0f;
+            especial = EnEmbestida ? b.Amague / 255f : 0f;
+            Amague = EnEmbestida ? 0f : b.Amague / 255f * Datos.Aviso;
+            if (!Salud.IsAlive) { Linea(false); return; }
+            var blanco = Cercano(equipo);
+            if (!amagaba && Amague > 0f)
+            {
+                AvisosVistos++;
+                Voces.Sonar(Ficha, 1, Pecho);
+                if (blanco != null) SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, blanco.transform.position, Datos.Aviso - Amague, Alcanza);
+            }
+            if ((!embestia && EnEmbestida) || (!usaba && avisoHabilidad > 0f)) Voces.Sonar(Ficha, usaba ? 0 : 1, Pecho);
+            if (Presa != null) Linea(true, Presa.transform.position);
+            else if (Ficha.Ataque == Ataque.Rayo && Amague > 0f && blanco != null) Linea(true, blanco.transform.position);
+            else Linea(false);
+        }
 
         public override void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SP.Zombis.SupervivienteZombi> equipo)
         {
+            bool herido = vida < Salud.Current;
             base.Replicar(vida, alerta, muerto, dato, equipo);
-            BajoTierra = (dato & 1) != 0; Oculto = (dato & 2) != 0;
+            if (herido && Salud.IsAlive) Forma.Impacto();
+            bool enterrado = (dato & 1) != 0, oculto = (dato & 2) != 0, velado = (dato & 4) != 0;
+            if (enterrado != BajoTierra) Enterrar(enterrado);
+            else if (enterrado) GetComponent<Collider>().enabled = false;
+            bool redibujar = oculto != Oculto || velado != Velado > 0f;
+            Oculto = oculto; Velado = velado ? 1f : 0f;
+            if (redibujar) Dibujar();
+            Escudo = (dato & 8) != 0 ? 1f : 0f;
+            Aturdido = (dato & 16) != 0 ? 1f : 0f;
         }
     }
 }

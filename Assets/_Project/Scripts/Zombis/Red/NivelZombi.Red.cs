@@ -48,7 +48,7 @@ namespace SP.Zombis
             for (int i = 0; i < 4; i++) e.Personas[i] = ReplicaDeMundo.Persona(Supervivientes[i], Progreso(i), cegado[i]);
             Replica_.Capturar(e, Horda, Especiales);
             var m = new MemoryStream();
-            using (var w = new BinaryWriter(m)) EscribirCapitulo(w);
+            using (var w = new BinaryWriter(m)) { ReplicaDeMundo.EscribirPeligros(w); EscribirCapitulo(w); }
             e.Extra = m.ToArray();
             return e;
         }
@@ -82,6 +82,7 @@ namespace SP.Zombis
             if ((byte)Fase != e.Fase) Cambiar((FaseDelNivel)e.Fase);
             TiempoEnElTablero = e.TiempoEnElTablero;
             using var r = new BinaryReader(new MemoryStream(e.Extra));
+            ReplicaDeMundo.LeerPeligros(r);
             LeerCapitulo(r);
         }
     }
