@@ -87,6 +87,20 @@ namespace SP.Bestiario
             cartel.text = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {CatalogoDeEnemigos.Todos.Count})";
         }
 
+        // Los ocho de la fila mirada dicen su llamado, de a uno.
+        int filaQueSuena = -1, porSonar;
+        float proximaVozDeFila;
+
+        void Presentar(int fila, float dt)
+        {
+            if (fila != filaQueSuena) { filaQueSuena = fila; porSonar = 0; proximaVozDeFila = 0.4f; }
+            proximaVozDeFila -= dt;
+            if (porSonar >= 8 || proximaVozDeFila > 0f) return;
+            int i = fila * 8 + porSonar++;
+            proximaVozDeFila = 0.5f;
+            if (i < Cuerpos.Count && Camara != null) Voces.Sonar(CatalogoDeEnemigos.Todos[i], 0, Camara.transform.position + Camara.transform.forward * 3f, 0.8f);
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -94,6 +108,7 @@ namespace SP.Bestiario
             int filas = PantallaDeBestiario.Familias.Length;
             // Se queda en cada fila y pasa a la siguiente en el ultimo segundo.
             float t = Mathf.Repeat(reloj / SegundosPorFila, filas);
+            Presentar(Mathf.FloorToInt(t), dt);
             Encuadrar(Mathf.Floor(t) + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, t - Mathf.Floor(t))));
             for (int i = 0; i < Cuerpos.Count; i++)
                 if (Mathf.Abs(i / 8 - t) < 4f) Cuerpos[i].Caminar(1.1f * dt, reloj + i, dt, Mathf.Max(0f, Mathf.Repeat(reloj + i % 8 * 0.4f, 4f) - 3f));

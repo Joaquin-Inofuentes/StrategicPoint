@@ -54,7 +54,7 @@ public partial class Grabador : MonoBehaviour
         Application.runInBackground = true;
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
-        if (modo == "desfile") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
+        if (modo == "exhibicion") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
         Time.captureFramerate = Fps;
         logv = new StreamWriter(salida + ".log") { AutoFlush = true };
         Application.logMessageReceived += AlLog;
@@ -104,7 +104,9 @@ public partial class Grabador : MonoBehaviour
             case "n3": return "SC_Nivel3";
             case "n4": return "SC_Nivel4";
             case "n5": return "SC_Nivel5";
-            case "dominio": return "SC_Dominio"; case "desfile": case "bruma": return "SC_DominioBruma";
+            case "dominio": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
+            case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
+            case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             default: return "SC_Operacion";
         }
     }
@@ -128,6 +130,7 @@ public partial class Grabador : MonoBehaviour
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
+        if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
@@ -140,13 +143,13 @@ public partial class Grabador : MonoBehaviour
         }
         Log("Jugador listo: " + (PlayerInputDriver.Activo != null));
         yield return Espera(3f);
-        if (modo == "desfile") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
+        if (modo == "exhibicion") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
         yield return Cerrar();
     }
 
     IEnumerator Cerrar()
     {
-        int hasta = cuadros + Fps * (modo == "desfile" ? 1 : 8); while (cuadros < hasta) yield return null;
+        int hasta = cuadros + Fps * (modo == "exhibicion" ? 1 : 8); while (cuadros < hasta) yield return null;
         fin = true; yield return null; yield return null;
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(30000); }
         AudioRenderer.Stop(); pcm.Close();
