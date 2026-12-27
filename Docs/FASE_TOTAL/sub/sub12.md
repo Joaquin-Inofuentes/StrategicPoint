@@ -151,12 +151,12 @@ Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
 
 **Cartel de fin:** las marcas verdes de llegada se ocultan al ganar (lo comprueban `COH-AMB-06/07`; no se miró en video).
 
-**A10-01, largo de los capítulos (propuesta, no aplicada; para acordar con sub17).** Tiempos del bot, que va directo; una persona no se midió.
+**A10-01, largo de los capítulos (aplicado, acordado con sub17).** Tiempos del bot; una persona no se midió. `COH-AMB-06/07` exigen 120 s o más.
 
-| | hoy | variante medida |
-|---|---|---|
-| temporal | 73 s | **189 s**: 5 bidones en vez de 3 (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s en vez de 35 |
-| vías | 50 s | **90 s**: 4 balizas en vez de 2 (nuevas en (-17, 81) y (17, 15)) y helicóptero con 1100 de vida en vez de 560 |
+| | antes | ahora | cambio |
+|---|---|---|---|
+| temporal | 73 s | 189 s | 5 bidones (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s |
+| vías | 50 s | 174 s | 4 balizas, helicóptero con 1100 de vida y segunda fase: palancas de agujas en (-24, 19) y (24, 80), y cabina de señales en (0, 59) durante 40 s con 4 hostiles más |
 
-Propuesta: aplicar la de temporal tal cual. Vías con esa variante no llega a 2 min; haría falta una segunda fase (el blindaje vuelve a media vida),
-que no está hecha ni medida.
+La ayuda en pantalla (`Tutorial/Modos/ModoAmbiente.cs`) y su prueba siguen los niveles nuevos. Los videos `Video/vias` y `Video/temporal` son de los
+niveles cortos; para regrabar, `piloto.sh` necesita tope 240 o más.

@@ -234,9 +234,10 @@ namespace SP.EditorTools
                 case 0: TutMando(n, new Vector2(0f, 1f)); break;
                 case 1: TutMando(n, disparar: true); break;
                 case 2: TutUbicar(n, new Vector3(0f, 0f, NivelVias.Vias[0] + 6f)); TutMando(n); break;
-                case 3: TutUsar(n, n.Interacciones[0]); break;
-                case 4: TutUsar(n, n.Interacciones[1]); break;
-                case 5: n.Heli.Salud.TakeDamage(100000, JugadorAmbiente.Id); TutMando(n); break;
+                case 3: TutUsar(n, n.Interacciones.Take(4).First(x => !x.Hecha)); break;   // las cuatro balizas
+                case 4: n.Heli.Salud.TakeDamage(100000, JugadorAmbiente.Id); TutMando(n); break;
+                case 5: TutUsar(n, n.Interacciones.Skip(4).First(x => !x.Hecha)); break;   // las dos palancas
+                case 6: TutUbicar(n, NivelVias.Cabina); TutMando(n); break;
             }
         }
 
@@ -254,8 +255,8 @@ namespace SP.EditorTools
                     if (n.Huracan.Fase == FaseDelHuracan.Ojo) TutMando(n, new Vector2(0f, -1f));   // sale por el lado abierto
                     else { TutUbicar(n, TutSotano); TutMando(n); }
                     break;
-                case 4: TutUsar(n, n.Interacciones.Take(3).First(x => !x.Hecha)); break;
-                case 5: TutUsar(n, n.Interacciones[3]); break;
+                case 4: TutUsar(n, n.Interacciones.Take(5).First(x => !x.Hecha)); break;
+                case 5: TutUsar(n, n.Interacciones[5]); break;
                 case 6: TutUbicar(n, new Vector3(0f, 0f, 90f)); TutMando(n); break;   // la pista
             }
         }
