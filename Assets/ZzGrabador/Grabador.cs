@@ -109,6 +109,7 @@ public partial class Grabador : MonoBehaviour
             case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
             case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
+            case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
             default: return "SC_Operacion";
         }
     }
@@ -136,6 +137,7 @@ public partial class Grabador : MonoBehaviour
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
         if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
+        if (modo == "moto" || modo == "lancha" || modo == "artillero") { yield return Vehiculo(escena); yield return Cerrar(); yield break; }   // [sub16]
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
