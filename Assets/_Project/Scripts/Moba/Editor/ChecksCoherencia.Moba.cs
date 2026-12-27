@@ -335,5 +335,32 @@ namespace SP.EditorTools
             if (s.Tropas(Bando.Aurora) <= antes) f.Add($"sin refuerzos: {antes} -> {s.Tropas(Bando.Aurora)}");
             return f;
         }
+
+        [Coherencia("TOT-MOBA-NEUTRAL un tipo registrado sale en los campamentos espejados, respeta el tope de 12 y da premio y ventaja")]
+        static List<string> TotMobaNeutral()
+        {
+            var f = new List<string>();
+            var antes = NeutralesMoba.Proveedor;
+            var bestia = new NeutralMoba { Id = "prueba", Nombre = "Bestia de prueba", Cantidad = 9, Vida = 300f, Alcance = 6f, Oro = 40f, Experiencia = 60, VentajaSegundos = 20f, VentajaFuerza = 0.2f, VentajaVelocidad = 1f, VentajaArmadura = 10f };
+            try
+            {
+                NeutralesMoba.Proveedor = (puesto, n) => bestia;
+                var s = MesaMoba();
+                Apagar(s);
+                while (s.Tiempo < 36f) s.Paso(0.1f);
+                int neutrales = s.Unidades.Count(u => u.Viva && u.Bando == Bando.Neutral);
+                if (neutrales != 12) f.Add($"{neutrales} neutrales (cantidad pedida 9, tope 3 por campamento)");
+                var h = s.Heroes[0];
+                float oro = h.Oro;
+                foreach (var m in s.Unidades.Where(u => u.Bando == Bando.Neutral && u.Campo == 0).ToList()) s.Danar(h, m, 100000f, false);
+                if (h.Oro - oro < 120f) f.Add("no cobro el premio de los tres");
+                if (s.VentajaDe(h) != bestia || s.VentajaDe(s.Heroes[1]) != bestia || s.VentajaDe(s.Heroes[3]) != null) f.Add("la ventaja no es solo para el equipo que vacio el campamento");
+                float hasta = s.Tiempo + 21f;
+                while (s.Tiempo < hasta) s.Paso(0.1f);
+                if (s.VentajaDe(h) != null) f.Add("la ventaja no vence");
+            }
+            finally { NeutralesMoba.Proveedor = antes; }
+            return f;
+        }
     }
 }
