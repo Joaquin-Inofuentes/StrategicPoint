@@ -128,6 +128,63 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("TOT-UI-CONTENIDO")]
+        static List<string> UiContenido()
+        {
+            var f = new List<string>();
+            // Ajustes reales de cada modulo: se guardan y se reponen.
+            var claves = SP.Ambiente.ClimaEnModos.Tabla.Select(e => SP.Ambiente.ClimaEnModos.Clave(e.Escena))
+                .Concat(new[] { SP.Ambiente.TormentaDeCuenca.Clave, SP.Ai.Goap.InterruptorGoap.Preferencia, SP.Adaptativa.Adaptacion.Clave }).ToArray();
+            var previas = claves.ToDictionary(c => c, c => PlayerPrefs.HasKey(c) ? PlayerPrefs.GetInt(c) : (int?)null);
+            bool zombi = SP.Bestiario.BestiarioEnCampana.Activo, soldados = SP.Bestiario.NeutralesDeBestiario.Activo;
+            var panel = new GameObject("Ajustes", typeof(RectTransform));
+            try
+            {
+                SP.UI.PanelAjustesExtra.Preparar(panel);
+                SP.UI.PanelAjustesExtra.Preparar(panel);   // dos veces: no duplica
+                Button B(string n) => SP.Core.BuscarHijo.Ruta(panel.transform, n)?.GetComponent<Button>();
+                var vista = panel.GetComponent<SP.UI.VistaDeContenido>();
+                void Alterna(string nombre, System.Func<bool> leer, params string[] guardadas)
+                {
+                    var b = B(nombre);
+                    if (b == null) { f.Add("falta " + nombre); return; }
+                    if (panel.transform.Cast<Transform>().Count(h => h.name == nombre) != 1) f.Add(nombre + " duplicado");
+                    bool antes = leer();
+                    foreach (var c in guardadas) PlayerPrefs.DeleteKey(c);
+                    bool inicial = leer();
+                    b.onClick.Invoke();
+                    if (leer() == inicial) f.Add(nombre + " no cambia el ajuste");
+                    foreach (var c in guardadas) if (!PlayerPrefs.HasKey(c)) f.Add($"{nombre} no guarda {c}");
+                    b.onClick.Invoke();
+                    if (leer() != inicial) f.Add(nombre + " no vuelve atras");
+                }
+                var clima = SP.Ambiente.ClimaEnModos.Tabla;
+                Alterna(SP.UI.PanelAjustesExtra.BotonClima, () => clima.All(e => SP.Ambiente.ClimaEnModos.Activado(e, new string[0])),
+                    clima.Select(e => SP.Ambiente.ClimaEnModos.Clave(e.Escena)).ToArray());
+                Alterna(SP.UI.PanelAjustesExtra.BotonTormenta, () => PlayerPrefs.GetInt(SP.Ambiente.TormentaDeCuenca.Clave, 0) == 1, SP.Ambiente.TormentaDeCuenca.Clave);
+                Alterna(SP.UI.PanelAjustesExtra.BotonIa, () => SP.Ai.Goap.InterruptorGoap.Opcion, SP.Ai.Goap.InterruptorGoap.Preferencia);
+                Alterna(SP.UI.PanelAjustesExtra.BotonAdaptativa, () => SP.Adaptativa.Adaptacion.Activada, SP.Adaptativa.Adaptacion.Clave);
+                // Bestiario: su modulo no lo guarda (se apaga al cerrar el juego); se comprueba el ajuste en memoria.
+                Alterna(SP.UI.PanelAjustesExtra.BotonBestiarioZombi, () => SP.Bestiario.BestiarioEnCampana.Activo);
+                Alterna(SP.UI.PanelAjustesExtra.BotonBestiarioSoldados, () => SP.Bestiario.NeutralesDeBestiario.Activo);
+
+                var fila = SP.Core.BuscarHijo.Ruta(panel.transform, SP.UI.PanelAjustesExtra.BotonClima).gameObject;
+                if (fila.activeSelf) f.Add("los interruptores se ven fuera de CONTENIDO");
+                B(SP.UI.PanelAjustesExtra.BotonContenido).onClick.Invoke();
+                if (!vista.Visible || !fila.activeSelf || B(SP.UI.PanelAjustesExtra.BotonContenido).gameObject.activeSelf) f.Add("CONTENIDO no cambia de vista");
+                B(SP.UI.VistaDeContenido.Volver).onClick.Invoke();
+                if (vista.Visible || fila.activeSelf || !B(SP.UI.PanelAjustesExtra.BotonContenido).gameObject.activeSelf) f.Add("VOLVER no regresa");
+            }
+            finally
+            {
+                Object.DestroyImmediate(panel);
+                foreach (var p in previas) if (p.Value.HasValue) PlayerPrefs.SetInt(p.Key, p.Value.Value); else PlayerPrefs.DeleteKey(p.Key);
+                PlayerPrefs.Save();
+                SP.Bestiario.BestiarioEnCampana.Activo = zombi; SP.Bestiario.NeutralesDeBestiario.Activo = soldados;
+            }
+            return f;
+        }
+
         [Coherencia("TOT-UI-MODOS-VUELTA")]
         static List<string> ModosVuelta()
         {
