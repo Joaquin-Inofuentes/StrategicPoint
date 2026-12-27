@@ -250,14 +250,14 @@ namespace SP.Vida.Fauna
                     break;
                 case "estirar_peristaltico":   // una onda de estirar y encoger recorre el cuerpo; la cabeza tantea en alto
                 {
-                    for (int i = 2; i <= N; i++)
+                    for (int i = 6; i <= N; i++)   // los tramos de adelante van levantados: la onda corre por los de atras
                     {
                         float o = Marchas.Seno(t * 3f * Ciclo - i / 6f);
-                        p.Desplazar("s" + i, 0f, 0f, -seg * 0.55f * o / u);
+                        p.Desplazar("s" + i, 0f, 0f, -seg * 0.4f * o / u);
                         p.Girar("s" + i, 0f, 14f * Marchas.Seno(t * 3f * Ciclo - i / 6f + 0.25f) * (i % 4 < 2 ? 1f : -1f));
                     }
-                    p.Erguir = 0.05f + 0.5f * k; p.Cabeza += -22f * k; p.CabezaGiro += 30f * Marchas.Seno(t * 2f * Ciclo);
-                    p.Apoyado[0] = p.Apoyado[1] = p.Apoyado[2] = false;   // el cuerpo se levanta del piso al estirarse
+                    p.Erguir = 0.05f + 0.22f * k; p.Cabeza += -22f * k; p.CabezaGiro += 30f * Marchas.Seno(t * 2f * Ciclo);
+                    p.Apoyado[0] = p.Apoyado[1] = false;   // el cuerpo se levanta del piso al estirarse
                     break;
                 }
                 case "asomar_tentaculos":   // se guarda, y despues saca los ojos de a uno mientras la concha se hamaca

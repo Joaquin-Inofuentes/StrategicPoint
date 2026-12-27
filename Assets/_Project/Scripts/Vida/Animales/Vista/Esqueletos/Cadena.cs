@@ -23,7 +23,7 @@ namespace SP.Vida.Fauna
             float hr = cab * 0.5f;
             c.Elip(cabeza, 0, new Vector3(hr * 0.85f, Mathf.Min(hr * 0.7f, r[0] * 1.15f), hr * 1.15f), new Vector3(0f, 0f, hr * 0.8f));
             for (int i = -1; i <= 1; i += 2) c.Elip(cabeza, 2, Vector3.one * hr * 0.17f, new Vector3(i * hr * 0.6f, hr * 0.28f, hr * 1.25f));
-            c.Lamina(cabeza, 2, hr * 0.06f, new Vector3(-hr * 0.06f, -hr * 0.15f, hr * 1.8f), new Vector3(hr * 0.06f, -hr * 0.15f, hr * 1.8f), new Vector3(hr * 0.2f, -hr * 0.15f, hr * 2.4f), new Vector3(0f, -hr * 0.15f, hr * 2.15f), new Vector3(-hr * 0.2f, -hr * 0.15f, hr * 2.4f));
+            if (f.Familia == "serpientes") c.Lamina(cabeza, 2, hr * 0.06f, new Vector3(-hr * 0.06f, -hr * 0.15f, hr * 1.8f), new Vector3(hr * 0.06f, -hr * 0.15f, hr * 1.8f), new Vector3(hr * 0.2f, -hr * 0.15f, hr * 2.4f), new Vector3(0f, -hr * 0.15f, hr * 2.15f), new Vector3(-hr * 0.2f, -hr * 0.15f, hr * 2.4f));
             c.Punta(cabeza, new Vector3(0f, 0f, hr * 1.9f));
             var boca = c.Hueso("mandibula", cabeza, new Vector3(0f, -hr * 0.3f, hr * 0.5f));
             c.Elip(boca, 1, new Vector3(hr * 0.55f, Mathf.Min(hr * 0.22f, r[0] * 0.4f), hr * 0.85f), new Vector3(0f, 0f, hr * 0.55f));

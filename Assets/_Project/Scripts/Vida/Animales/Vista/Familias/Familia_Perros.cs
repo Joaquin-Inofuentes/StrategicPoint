@@ -28,19 +28,24 @@ namespace SP.Vida.Fauna
             }
         }
 
+        public override void Matiz(FichaAnimal f, string clip, float t, float metros, Postura p)
+        {
+            if (clip == SP.Vida.Clips.Correr && (f.Id == "perros-05" || f.Id == "perros-08")) { p.Cabeceo *= 0.5f; p.Lomo *= 0.5f; p.Dy *= 0.6f; }
+        }
+
         public override void Gesto(FichaAnimal f, string clip, float t, Postura p)
         {
             switch (clip)
             {
                 case "olfatear":   // trufa al piso, barriendo
-                    p.Cuello += 62f; p.Cabeza += -12f + 7f * Marchas.Seno(t * 1.8f); p.CabezaGiro += 28f * Marchas.Seno(t / 1.6f); p.Cola += 18f; break;
+                    p.Cuello += 62f; p.Cabeza += -12f + 7f * Marchas.Seno(t * 1.8f); p.CabezaGiro += 28f * Marchas.Seno(t / 1.6f); p.Cola += 55f; p.Giro += 9f * Marchas.Seno(t * 0.625f); p.Dz += 0.14f * Marchas.Seno(t * 0.625f + 0.25f); p.AlzarPie(1, 0f, 0.2f, 0.12f); break;
                 case "girar_cola":   // cola como aspa y cadera que acompaña
                     p.Cola += 30f * Marchas.Seno(t * 1.1f); p.ColaGiro += 45f * Marchas.Seno(t * 1.1f + 0.25f); p.Giro += 8f * Marchas.Seno(t * 1.1f); p.CabezaGiro += 35f; p.Orejas += 20f * Marchas.Seno(t * 2.2f); break;
-                case "escarbar":   // patas delanteras alternadas
+                case "escarbar":   // cabeza metida de costado en la madriguera, cuerpo que culebrea y cola latigando
                 {
-                    float a = Marchas.Seno(t * 1.8f);
-                    p.Cuello += 40f; p.Cabeza += 10f; p.Cabeceo += 14f; p.Cola += 35f; p.ColaOnda += 25f; p.ColaFase = t * 2f;
-                    p.AlzarPie(0, 0f, Mathf.Max(0f, a) * 0.3f, 0.2f * a); p.AlzarPie(1, 0f, Mathf.Max(0f, -a) * 0.3f, -0.2f * a); break;
+                    float a = Marchas.Seno(t * 1.25f), b = Marchas.Seno(t * 1.25f + 0.25f);
+                    p.Cuello += 30f; p.CuelloGiro += 34f * a; p.CabezaAlabeo += 30f * b; p.Giro += 11f * a; p.Dx += 0.12f * b;
+                    p.ColaGiro += 40f * Marchas.Seno(t * 1.25f + 0.5f); p.Cola += 45f; p.Orejas += 25f * b; break;
                 }
                 case "sacudirse":   // rolido rapido de todo el cuerpo
                 {

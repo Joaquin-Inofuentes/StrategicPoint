@@ -126,8 +126,8 @@ namespace SP.Vida.Fauna
             if (PosarAhora())
             {
                 float t = clip == SP.Vida.Clips.Quieto || clip == Ficha.ClipPropio || clip == CuerpoAnimal.Reaccion ? reloj : SegundosEnClip;
-                // 585 grados por segundo como mucho (19,5 por cuadro a 30 cps); atacar, dano y morir van sin tope
-                Cuerpo.MaxGiro = clip == SP.Vida.Clips.Atacar || clip == SP.Vida.Clips.Dano || clip == SP.Vida.Clips.Morir ? 180f : 585f * dt;
+                // 612 grados por segundo como mucho (20,4 por cuadro a 30 cps); atacar, dano y morir van sin tope
+                Cuerpo.MaxGiro = clip == SP.Vida.Clips.Atacar || clip == SP.Vida.Clips.Dano || clip == SP.Vida.Clips.Morir ? 180f : 612f * dt;
                 Cuerpo.Mezclar(clip, t, metrosClip, SegundosEnClip >= Mezcla ? 1f : Mathf.Clamp01(dt / (Mezcla - SegundosEnClip + dt)));
             }
         }

@@ -28,7 +28,7 @@ namespace SP.Vida.Fauna
             public int fase; public float t; public Quaternion[] rot; public Vector3[] apoyo; public bool[] apoyado;
             public float floto, hundio, patina, patinaBase, salto, total, ms; public int cuadros, errores;
             public readonly HashSet<string> estados = new HashSet<string>(); public float metrosPaso, segPaso, metrosAntes; public readonly List<string> fallas = new List<string>();
-            public string clipPrevio; public float estable; public float yMin; public string salto_en = "";
+            public Quaternion rumbo; public string clipPrevio; public float estable; public float yMin; public string salto_en = "";
         }
 
         readonly List<Carril> carriles = new List<Carril>();
@@ -158,7 +158,7 @@ namespace SP.Vida.Fauna
                     float m = a.MetrosTotales - c.metrosAntes;
                     if (m > 0f) c.segPaso += dt;
                     c.metrosPaso = m;
-                    if (m >= 5f || c.t > Mathf.Max(4f, 7f / Mathf.Max(0.1f, f.VelPaso))) { a.IrA(a.transform.position + a.transform.forward * 60f, true); Pasar(c, 3); }
+                    if (m >= 5f || c.t > Mathf.Max(4f, 7f / Mathf.Max(0.02f, f.VelPaso))) { a.IrA(a.transform.position + a.transform.forward * 60f, true); Pasar(c, 3); }
                     break;
                 }
                 case 3:
@@ -208,6 +208,8 @@ namespace SP.Vida.Fauna
             var a = c.a; var cuerpo = a.Cuerpo;
             c.estados.Add(a.Estado);
             bool cambio = a.Clip != c.clipPrevio; c.clipPrevio = a.Clip;
+            // el patinaje se mide andando derecho: al girar en redondo los apoyos pivotan
+            bool girando = Quaternion.Angle(c.rumbo, a.transform.rotation) > 0.5f; c.rumbo = a.transform.rotation;
             // saltos de pose entre cuadros (30 cps)
             for (int i = 0; i < cuerpo.Huesos.Count; i++)
             {
@@ -229,10 +231,11 @@ namespace SP.Vida.Fauna
                 {
                     float y = p.y - c.origen.y;
                     c.floto = Mathf.Max(c.floto, y); c.hundio = Mathf.Max(c.hundio, -y);
-                    if (marcha && c.apoyado[i] && !cambio && a.Ficha.Esqueleto != Esqueleto.Cadena)
+                    if (marcha && c.apoyado[i] && !cambio && !girando && a.Ficha.Esqueleto != Esqueleto.Cadena)
                     {
                         var d = p - c.apoyo[i]; d.y = 0f;
                         c.patina += d.magnitude; c.patinaBase += avance;
+
                     }
                 }
                 c.apoyo[i] = p; c.apoyado[i] = enPiso && planta;
