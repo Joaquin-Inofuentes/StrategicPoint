@@ -370,10 +370,14 @@ namespace SP.Bestiario
                 case Locomocion.Flota:
                     if (Vision.Libre(transform.position + Vector3.up * 2.2f, o.transform.position + Vector3.up * 1.2f))
                     {
-                        // Derecho al blanco por el aire: las barricadas no lo frenan.
-                        transform.position += hacia.normalized * (Rapidez * Prisa * dt);
-                        Girar(hacia, 360f * dt);
-                        return;
+                        // Derecho al blanco por el aire: las barricadas no lo frenan. Pero sin salirse de la arena: tiene que quedar piso cerca.
+                        var sobre = transform.position + hacia.normalized * (Rapidez * Prisa * dt);
+                        if (NavMesh.SamplePosition(sobre, out _, 1.6f, NavMesh.AllAreas))
+                        {
+                            transform.position = sobre;
+                            Girar(hacia, 360f * dt);
+                            return;
+                        }
                     }
                     break;
                 case Locomocion.Rueda:
@@ -583,6 +587,15 @@ namespace SP.Bestiario
                 Vector3 d = s.transform.position - centro; d.y = 0f;
                 if (s.EnPie && d.magnitude < radio && d.magnitude > 0.1f) s.Arrastrar(d.normalized * metros);
             }
+        }
+
+        // Lo saca de donde haya quedado (bajo tierra, dormido, a mitad de un salto) y lo pone en 'punto', ya despierto.
+        public void Destrabar(Vector3 punto)
+        {
+            if (BajoTierra) Enterrar(false);
+            if (Dormido) Dormir(false);
+            fase = 0; Amague = 0f; Alerta = true;
+            transform.position = punto;
         }
 
         // Se levanta (renacimiento o un levantador).
