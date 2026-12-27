@@ -73,3 +73,8 @@ Ahora vuelve una sola vez (`COH-CTF-05`).
 
 **Portón.** Con 04 dentro de la coherencia no hace falta sumar `-exigir` al portón.
 
+## Pruebas al cierre (sobre la fusión con `coord-total`, `27949db9`)
+- Coherencia completa: 352 OK, 0 fallas (unos 19 minutos). `COH-CTF-04` en esa corrida: 6 a 4, anota el propio en 8 y el rival en 7, 34 capturas, 119 devoluciones.
+- Suite: pasa (exit 0).
+- `COH-CTF-04` con el código final, dos corridas: 7-3 y 6-4.
+- La coherencia modifica `Docs/FASE_TOTAL/bestiario_siluetas.png` (no es de este módulo); el portón lo marcaría como repo sucio.
