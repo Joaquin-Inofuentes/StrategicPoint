@@ -110,6 +110,7 @@ public partial class Grabador : MonoBehaviour
             case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
             case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
+            case "rts": return SP.Rts.RtsDirector.Escena;   // [sub15]
             default: return "SC_Operacion";
         }
     }
@@ -136,6 +137,7 @@ public partial class Grabador : MonoBehaviour
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
+        if (modo == "rts") { yield return Rts(); yield return Cerrar(); yield break; }   // [sub15]
         if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
         if (modo == "moto" || modo == "lancha" || modo == "artillero") { yield return Vehiculo(escena); yield return Cerrar(); yield break; }   // [sub16]
         SceneLoader.Cargar(escena);

@@ -87,36 +87,9 @@ public static class GrabadorModos
                 var c = d.gameObject.AddComponent<SP.Rts.RtsControles>();
                 c.Iniciar(d);
                 c.LeerEntrada = false;
-                // DIFICIL contra NORMAL: la IA juega los dos bandos y la partida suele definirse cerca de los 6 minutos.
                 d.Comandantes.Add(new SP.Rts.RtsIA(d, TeamId.Player, 2));
-                d.Comandantes.Add(new SP.Rts.RtsIA(d, TeamId.Enemy, 1));
-                var foco = c.Foco; float distancia = 34f, proximo = 0f; int turno = 0; bool arbol = false;
-                g.AlPaso = dt =>
-                {
-                    proximo -= dt;
-                    if (proximo <= 0f && !d.Terminada)
-                    {
-                        proximo = 5f; turno++;
-                        if (c.Arbol) c.AlternarArbol();
-                        var casa = d.Mapa.Bases[0];
-                        var pelea = d.Unidades.Find(u => u.Viva && u.Bando == TeamId.Player && u.Tipo != SP.Rts.TipoDeUnidad.Obrero && d.UnidadEnemiga(TeamId.Player, u.Posicion, 16f) != null);
-                        var arsenal = d.Buscar(TeamId.Player, SP.Rts.TipoDeEdificio.Arsenal);
-                        if (pelea != null) { foco = pelea.Posicion; distancia = 32f; c.SeleccionarEjercito(); }
-                        else if (!arbol && arsenal != null && arsenal.Cola.Count > 0) { arbol = true; foco = arsenal.Posicion; distancia = 34f; c.SeleccionarEdificio(arsenal); c.AlternarArbol(); }
-                        else if (d.Tiempo < 40f || turno % 3 == 0)
-                        {
-                            foco = casa * 0.85f; distancia = 36f;
-                            c.Seleccionar(d.Unidades.FindAll(u => u.Bando == TeamId.Player && u.Tipo == SP.Rts.TipoDeUnidad.Obrero));
-                        }
-                        else
-                        {
-                            c.SeleccionarEjercito();
-                            foco = c.Seleccion.Count > 0 ? c.Seleccion[c.Seleccion.Count / 2].Posicion : casa * 0.6f; distancia = 42f;
-                        }
-                    }
-                    c.Foco = Vector3.Lerp(c.Foco, foco, Mathf.Clamp01(dt * 2.5f));
-                    c.Distancia = Mathf.Lerp(c.Distancia, distancia, Mathf.Clamp01(dt * 2f));
-                };
+                d.Comandantes.Add(new SP.Rts.RtsIA(d, TeamId.Enemy, 2));
+                g.AlPaso = dt => { if (Cada(8f, dt)) { c.SeleccionarEjercito(); c.OrdenEn(d.Mapa.Bases[1] * 0.4f, null, null); } };
                 break;
             }
             case "moto": case "lancha": case "artillero":
