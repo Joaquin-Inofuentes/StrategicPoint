@@ -152,6 +152,7 @@ namespace SP.Rts
             relojDeNiebla -= dt;
             if (relojDeNiebla <= 0f) { relojDeNiebla = IntervaloDeNiebla; ActualizarNiebla(); ActualizarFactores(); }
             foreach (var c in Comandantes) c.Tick(dt);
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             RevisarFinal();
         }
 
