@@ -50,5 +50,5 @@ el cartel espera.
 | `UI/PanelAjustesExtra.cs` | 2 líneas (preparar y refrescar el botón) |
 | `UI/LayoutDeAjustes.cs` | `"TutorialesDeModos"` en la lista de botones de INTERFAZ |
 
-## Verificado sobre `claude/coord-total` 51e99efd
-Suite: exit 0. Coherencia: 346 OK, 0 FALLA. `ChecksTotal`: 69 OK, 0 fallas.
+## Verificado sobre `claude/coord-total` 916adb40
+Suite: exit 0. Coherencia: 367 OK, 0 FALLA. `ChecksTotal`: 84 OK, 0 fallas. Jugado en Play: 62 de 62.
