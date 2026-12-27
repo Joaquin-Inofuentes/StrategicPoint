@@ -116,7 +116,8 @@ namespace SP.Secuencias
         {
             if (pausa != null) Destroy(pausa);
             if (!si) return;
-            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
+            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
+                (s.Comodidad ? "HORIZONTE ESTABLE: SÍ" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
                 ("MENÚ PRINCIPAL", () => { s.Pausar(false); s.Salir("SC_MainMenu"); }));
         }
 

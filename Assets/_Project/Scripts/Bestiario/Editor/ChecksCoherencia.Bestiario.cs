@@ -410,6 +410,21 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("COH-BES-14 bestiario: la altura a la que apuntan los bots cae dentro del cuerpo de cada tipo")]
+        static List<string> BestiarioBlancoDeBots()
+        {
+            var f = new List<string>();
+            foreach (var x in CatalogoDeEnemigos.Todos)
+                using (var s = new Sala())
+                {
+                    var z = s.Bicho(x, new Vector3(0f, 0f, 8f));
+                    var ojos = new Vector3(0f, 1f + SupervivienteZombi.AlturaDeOjos, 0f);
+                    var v = z.transform.position + Vector3.up * z.AlturaDeBlanco - ojos;
+                    if (!z.GetComponent<Collider>().Raycast(new Ray(ojos, v.normalized), out _, 20f)) f.Add($"{x.Id}: tiro a {z.AlturaDeBlanco:0.00} m no le pega");
+                }
+            return f;
+        }
+
         [Coherencia("COH-BES-12 bestiario: en la supervivencia los bots superan 6 olas con el bestiario activo")]
         static string BestiarioEnSupervivencia()
         {

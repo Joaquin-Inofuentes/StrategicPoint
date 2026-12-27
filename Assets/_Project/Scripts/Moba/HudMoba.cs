@@ -18,7 +18,7 @@ namespace SP.Moba
         Image vida, mana, xp, retrato;
         readonly Text[] vidaTexto = new Text[2];
         readonly Image[] enfria = new Image[4];
-        readonly Text[] habilidad = new Text[4], espera = new Text[4];
+        readonly Text[] habilidad = new Text[4];
         readonly Text[] casilla = new Text[DatosMoba.Casillas];
         GameObject tienda, seleccion, pausa, final;
         readonly Button[] compra = new Button[DatosMoba.Objetos.Length];
@@ -166,11 +166,12 @@ namespace SP.Moba
                 int n = i;
                 var img = Caja(p, UiKit.Fila, Centro, new Vector2(-188f + i * 104f, 17f), new Vector2(98f, 66f), true);
                 img.gameObject.AddComponent<Button>().onClick.AddListener(() => lanzar(n));
-                habilidad[i] = Texto(img.transform, "", 15, Color.white, Centro, new Vector2(0f, -6f), new Vector2(94f, 48f));
+                
                 Texto(img.transform, teclas[i], 18, UiKit.Dorado, new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(20f, 20f));
                 enfria[i] = Caja(img.transform, new Color(0f, 0f, 0f, 0.72f), Abajo, Vector2.zero, new Vector2(98f, 0f));
                 enfria[i].rectTransform.pivot = Abajo;
-                espera[i] = Texto(img.transform, "", 26, Color.white, Centro, Vector2.zero, new Vector2(94f, 40f));
+                // El nombre va despues del velo de recarga para que siempre se lea; los segundos reemplazan al rango, no lo tapan.
+                habilidad[i] = Texto(img.transform, "", 15, Color.white, Centro, new Vector2(0f, -6f), new Vector2(94f, 48f));
             }
             vida = BarraFija(p, new Vector2(-33f, -28f), 394f, 16f, new Color(0.28f, 0.82f, 0.36f));
             mana = BarraFija(p, new Vector2(-33f, -46f), 394f, 12f, new Color(0.3f, 0.55f, 1f));
@@ -214,7 +215,8 @@ namespace SP.Moba
 
         void ArmarTienda(System.Action<int> comprar)
         {
-            var fondo = Caja(juego, UiKit.Placa, Centro, new Vector2(0f, 50f), new Vector2(760f, 400f), true);
+            var placa = UiKit.Placa; placa.a = 0.97f;   // opaca: el mundo y los carteles no se mezclan con los precios
+            var fondo = Caja(juego, placa, Centro, new Vector2(0f, 50f), new Vector2(760f, 400f), true);
             UiKit.Redondear(fondo);
             tienda = fondo.gameObject;
             tiendaTitulo = Texto(fondo.transform, "", 26, UiKit.Dorado, Arriba, new Vector2(0f, -26f), new Vector2(720f, 34f));
@@ -232,7 +234,7 @@ namespace SP.Moba
             tienda.SetActive(false);
         }
 
-        public void AbrirTienda(bool si) { if (tienda != null) tienda.SetActive(si); }
+        public void AbrirTienda(bool si) { if (tienda != null) tienda.SetActive(si); if (si) muerte.text = ""; }
 
         public void Anuncio(string s, Color c) { anuncios.Enqueue((s, c)); while (anuncios.Count > 4) anuncios.Dequeue(); }
 
@@ -328,16 +330,16 @@ namespace SP.Moba
             {
                 var a = d.Habilidades[i];
                 int r = yo.Rangos[i];
-                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? "nivel 5" : new string('|', r));
                 float e = Mathf.Max(0f, yo.Esperas[i]), total = a.Espera * (1f - yo.Recarga);
                 bool sinMana = yo.Mana < a.Mana;
+                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? "nivel " + SimMoba.NivelQueDesbloquea(i)
+                    : e > 0f ? $"<size=20><color=#FFD452>{Mathf.CeilToInt(e)} s</color></size>" : new string('|', r));
                 enfria[i].rectTransform.sizeDelta = new Vector2(98f, r == 0 || sinMana ? 66f : 66f * Mathf.Clamp01(e / total));
                 enfria[i].color = sinMana && r > 0 ? new Color(0.05f, 0.1f, 0.4f, 0.7f) : new Color(0f, 0f, 0f, 0.72f);
-                espera[i].text = e > 0f && r > 0 ? Mathf.CeilToInt(e).ToString() : "";
             }
             for (int i = 0; i < DatosMoba.Casillas; i++)
                 casilla[i].text = i < yo.Objetos.Count ? DatosMoba.Objetos[yo.Objetos[i]].Nombre.Split(' ')[0] : "";
-            muerte.text = !yo.Viva ? $"CAISTE\nVolves en {Mathf.CeilToInt(yo.Reaparece)} s  ·  podes comprar mientras esperas" : yo.Regresando > 0f ? $"Volviendo a la base... {yo.Regresando:0.0}" : "";
+            muerte.text = TiendaAbierta ? "" : !yo.Viva ? $"CAISTE\nVolves en {Mathf.CeilToInt(yo.Reaparece)} s  ·  podes comprar mientras esperas" : yo.Regresando > 0f ? $"Volviendo a la base... {yo.Regresando:0.0}" : "";
             if (TiendaAbierta)
             {
                 bool puede = sim.PuedeComprar(yo);
