@@ -13,7 +13,7 @@ Moto, lancha y artillero duran entre 4 y 8 minutos, con 4 o 5 puntos de control.
 - Player: `-executeMethod SP.EditorTools.BuilderSecuencias.ConstruirPlayerDePrueba`, luego `Logs/veh_build/misiones.x86_64 -secuenciarecorrido <carpeta>`.
 
 ## Medido (27-12-2026)
-- COH-SEC (8) y TOT-SEC (11) en verde. Con `claude/coord-total` 1a7bbe92 fusionada: coherencia completa 332 OK y 0 fallas; suite pasa.
+- COH-SEC (8) y TOT-SEC (12) en verde. Con `claude/coord-total` al 27-12 14:20 UTC fusionada: coherencia completa 340 OK y 0 fallas; suite pasa.
 - TOT: `-executeMethod SP.EditorTools.ChecksTotal.CorrerTodos -tot TOT-SEC`.
 - TOT-SEC-CONTROL, -REPETIBLE y -MOTO (choque según velocidad) cubren el punto 3 del coordinador.
 - Bot medio (0,4 s de reacción, error de puntería, se le pasa el 22 % de los peligros), 10 semillas. Gana 10/10 y recibe daño 10/10.
@@ -21,8 +21,8 @@ Moto, lancha y artillero duran entre 4 y 8 minutos, con 4 o 5 puntos de control.
 | Misión | Duración | Daño medio | Caídas en 10 corridas |
 |---|---|---|---|
 | moto | 266–335 s | 388 | 12 |
-| lancha | 256–259 s | 94 | 0 |
-| artillero | 273–364 s | 199 | 2 |
+| lancha | 250–317 s | 159 | 2 |
+| artillero | 264–329 s | 195 | 4 |
 
 - Sin hacer nada se pierde en las 10 semillas.
 - Recorrido con entrada simulada (menú → MODOS → En vehículo → misión → pausa → resultado): 85 pasos OK, 0 fallas. El tramo largo de cada misión lo vuela el piloto automático, no la entrada simulada.
@@ -40,6 +40,12 @@ Moto, lancha y artillero duran entre 4 y 8 minutos, con 4 o 5 puntos de control.
 | A02-62 | arreglado | Los que escapan se retiran sin contar; `TOT-SEC-CONTROL` mira que no sume bajas sin disparar |
 | A02-63 | sigue en parte | Hechos: horizonte estable, oleaje (`TOT-SEC-LANCHA`), tornado en la moto (`TOT-SEC-MOTO-BOSQUE`). Faltan huracán en la lancha y entrada por `ComandoDeJugador` |
 | A02-64 (baja) | sigue | Partículas sin pool y tildes en textos del HUD |
+
+## Auditoría A04
+
+| Id | Estado | Cómo se comprueba |
+|---|---|---|
+| A04-09 (media) | arreglado | La semilla elige encuentros, lados y distancias; rápidos en la lancha y viento en el helicóptero cambian la duración; el bot medio cae a veces. `TOT-SEC-SEMILLAS`; sin hacer nada se pierde (`TOT-SEC-COMPLETA-PIERDE`) |
 
 ## Límites
 - La dificultad está medida con bots. Falta que la juegue una persona; la lancha es la más blanda (0 caídas).
