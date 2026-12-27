@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SP.Zombis
 {
     // Capitulo armado como una cadena de puzles del kit: refugio inicial, etapas (cada una con su puzle y punto de control) y refugio final.
-    public abstract class NivelDePuzles : NivelZombi
+    public abstract partial class NivelDePuzles : NivelZombi
     {
         public const float SegundosEntreOlas = 9f;
 

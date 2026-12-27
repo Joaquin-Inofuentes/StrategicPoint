@@ -84,7 +84,7 @@ namespace SP.Historia
             if (activa != escena) AlEntrarEnEscena(activa);
             if (menuPendiente)
             {
-                var menu = FindAnyObjectByType<MainMenuController>();
+                var menu = MainMenuController.Activo;
                 if (menu != null && menu.transform.parent != null) { DiarioDeHistoria.PonerBoton(menu.transform.parent); menuPendiente = false; }
             }
             if (capitulo == null) return;
@@ -118,7 +118,7 @@ namespace SP.Historia
             if (drv == null || !drv.enabled || CinematicaDeOperacion.IntroActiva) return;
             if (radio == null) { radio = RadioDeCampo.Crear(); DontDestroyOnLoad(radio.gameObject); }
             radio.Colocar(capitulo.Numero == 0);
-            if (nivel == null) nivel = FindAnyObjectByType<DirectorDeNivelBase>();
+            if (nivel == null) nivel = GuiaDeNivel.Actual as DirectorDeNivelBase;   // se registra solo al activarse
             relojMision += Time.deltaTime;
             for (int i = 0; i < dichos.Length; i++)
             {

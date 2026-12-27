@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using SP.Bestiario;
+using SP.Zombis.Olas;
+
+namespace SP.Zombis
+{
+    // Lo que comparten capitulos y arenas al viajar: las cuatro personas y los infectados (con sus replicas en el cliente).
+    public sealed class ReplicaDeMundo
+    {
+        public enum Tipo : byte { Salado, Campanero, Anzuelo, Zancudo, Odre, Costra, Farolero, Mojon, Jefe, Bestia }
+
+        public readonly Dictionary<int, Infectado> Replicas = new Dictionary<int, Infectado>();
+        public Action<Infectado> AlCrear;
+        readonly Transform raiz;
+        Transform padre;
+
+        public ReplicaDeMundo(Transform raiz) => this.raiz = raiz;
+
+        public static byte Byte(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v), 0, 255);
+
+        static Tipo TipoDe(Infectado i) =>
+            i is InfectadoCampanero ? Tipo.Campanero : i is InfectadoAnzuelo ? Tipo.Anzuelo : i is InfectadoZancudo ? Tipo.Zancudo : i is InfectadoOdre ? Tipo.Odre
+            : i is InfectadoCostra ? Tipo.Costra : i is InfectadoFarolero ? Tipo.Farolero : i is InfectadoMojon ? Tipo.Mojon : i is JefeDeOlas ? Tipo.Jefe
+            : i is InfectadoDeBestiario ? Tipo.Bestia : Tipo.Salado;
+
+        static ushort FichaDe(Infectado i)
+        {
+            if (!(i is InfectadoDeBestiario b)) return 0;
+            var todos = CatalogoDeEnemigos.Todos;
+            for (int k = 0; k < todos.Count; k++) if (todos[k] == b.Ficha) return (ushort)k;
+            return 0;
+        }
+
+        static EstadoDeRed.Bicho Foto(Infectado i) => new EstadoDeRed.Bicho
+        {
+            Indice = (ushort)(i.Id - Infectado.PrimerId), Tipo = (byte)TipoDe(i), Ficha = FichaDe(i),
+            Vida = (ushort)Mathf.Clamp(i.Salud.Current, 0, ushort.MaxValue), Rumbo = (byte)(EstadoDeRed.Vuelta(i.transform.eulerAngles.y) >> 8),
+            Muerto = Byte(i.Muerto * 100f), Dato = i.DatoDeRed, Alerta = i.Alerta, Pos = new EstadoDeRed.Punto(i.transform.position)
+        };
+
+        public void Capturar(EstadoDeRed e, HordaZombi horda, List<Infectado> especiales)
+        {
+            if (horda != null) foreach (var inf in horda.EnUso) e.Infectados.Add(Foto(inf));
+            foreach (var inf in especiales) e.Infectados.Add(Foto(inf));
+            foreach (var par in Replicas) if (par.Value.gameObject.activeSelf && !especiales.Contains(par.Value)) e.Infectados.Add(Foto(par.Value));
+            e.Infectados.Sort((a, b) => a.Indice.CompareTo(b.Indice));
+        }
+
+        Infectado Crear(in EstadoDeRed.Bicho b)
+        {
+            int k = b.Indice;
+            switch ((Tipo)b.Tipo)
+            {
+                case Tipo.Campanero: return Infectado.Crear<InfectadoCampanero>(padre, k, "Campanero");
+                case Tipo.Anzuelo: return Infectado.Crear<InfectadoAnzuelo>(padre, k, "Anzuelo");
+                case Tipo.Zancudo: return Infectado.Crear<InfectadoZancudo>(padre, k, "Zancudo");
+                case Tipo.Odre: return Infectado.Crear<InfectadoOdre>(padre, k, "Odre");
+                case Tipo.Costra: return Infectado.Crear<InfectadoCostra>(padre, k, "Costra");
+                case Tipo.Farolero: return Infectado.Crear<InfectadoFarolero>(padre, k, "Farolero");
+                case Tipo.Mojon: return Infectado.Crear<InfectadoMojon>(padre, k, "Mojon");
+                case Tipo.Jefe: return Infectado.Crear<JefeDeOlas>(padre, k, "Jefe");
+                case Tipo.Bestia: return InfectadoDeBestiario.Crear(padre, CatalogoDeEnemigos.Todos[b.Ficha], k);
+                default: return Infectado.Crear(padre, k);
+            }
+        }
+
+        public void Replicar(EstadoDeRed e, List<Infectado> especiales, IReadOnlyList<SupervivienteZombi> equipo)
+        {
+            if (padre == null) { padre = new GameObject("Replicas").transform; padre.SetParent(raiz, false); }
+            var presentes = new HashSet<int>();
+            foreach (var b in e.Infectados)
+            {
+                presentes.Add(b.Indice);
+                if (!Replicas.TryGetValue(b.Indice, out var inf)) { Replicas[b.Indice] = inf = Crear(b); AlCrear?.Invoke(inf); }
+                if (!inf.gameObject.activeSelf) inf.Aparecer(b.Pos.Valor);
+                if (b.Tipo != 0 && !especiales.Contains(inf)) especiales.Add(inf);
+                inf.transform.SetPositionAndRotation(b.Pos.Valor, Quaternion.Euler(0f, b.Rumbo * (360f / 256f), 0f));
+                if (b.Vida > inf.Salud.MaxHealth) inf.Salud.Initialize(inf.Id, b.Vida);   // vida escalada por la ola o el jefe
+                inf.Replicar(b.Vida, b.Alerta, b.Muerto / 100f, b.Dato, equipo);
+            }
+            foreach (var par in Replicas)
+                if (!presentes.Contains(par.Key) && par.Value.gameObject.activeSelf) { par.Value.Retirar(); especiales.Remove(par.Value); }
+        }
+
+        public static EstadoDeRed.Persona Persona(SupervivienteZombi s, float progreso, float cegado) => new EstadoDeRed.Persona
+        {
+            Pos = new EstadoDeRed.Punto(s.transform.position), Rumbo = EstadoDeRed.Vuelta(s.transform.eulerAngles.y),
+            Reserva = (ushort)s.Reserva, Presa = s.AgarradoPor != null ? (ushort)(s.AgarradoPor.Id - Infectado.PrimerId + 1) : (ushort)0,
+            Estado = (byte)s.Estado, Vida = Byte(s.Salud.Current), Balas = Byte(s.Balas), Botiquines = Byte(s.Botiquines),
+            Desangre = Byte(s.Desangre * 4f), Recargando = Byte(s.Recargando * 100f), Curando = Byte(s.Curando * 50f), Reanimacion = Byte(s.Reanimacion * 50f),
+            Progreso = Byte(progreso * 255f), Cegado = Byte(cegado * 40f), Cargando = s.Cargando, Linterna = s.Linterna
+        };
+
+        public void Aplicar(in EstadoDeRed.Persona p, SupervivienteZombi s)
+        {
+            s.Teletransportar(p.Pos.Valor);
+            s.transform.rotation = Quaternion.Euler(0f, EstadoDeRed.Grados(p.Rumbo), 0f);
+            Infectado presa = null;
+            if (p.Presa > 0) Replicas.TryGetValue(p.Presa - 1, out presa);
+            s.Replicar((EstadoDeSuperviviente)p.Estado, p.Vida, p.Balas, p.Reserva, p.Botiquines, p.Desangre / 4f, p.Recargando / 100f, p.Curando / 50f, p.Reanimacion / 50f, presa);
+            s.Cargando = p.Cargando; s.Linterna = p.Linterna;
+        }
+    }
+}

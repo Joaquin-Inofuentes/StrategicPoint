@@ -93,7 +93,7 @@ namespace SP.EditorTools
             SP.Moba.MenuMoba.Agregar(lienzo, jugar);
             SP.Ambiente.MenuDeTemporal.Colocar(lienzo, jugar);
             SP.Rts.MenuRts.Agregar(lienzo, jugar);
-            if (menu.BotonZombi != null) SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi);
+            if (menu.BotonZombi != null) SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi, jugar);
         }
 
         static void Foto(string nombre, GameObject raiz)
