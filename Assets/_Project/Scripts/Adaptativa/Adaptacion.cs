@@ -13,12 +13,15 @@ namespace SP.Adaptativa
         // Para pruebas: simula una partida en batch.
         public static bool ForzadaEnBatch;
 
+        // Las palancas se leen en cada disparo: PlayerPrefs se consulta una vez y se recuerda.
+        static bool? ajuste;
+        public static void OlvidarAjuste() => ajuste = null;
         public static bool Activada
         {
-            get => PlayerPrefs.GetInt(Clave, 1) != 0;
+            get => ajuste ?? (ajuste = PlayerPrefs.GetInt(Clave, 1) != 0).Value;
             set
             {
-                PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save();
+                PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); ajuste = value;
                 if (!Application.isBatchMode) DificultadAdaptativa.Habilitada = value;   // tambien el director de dano (bug #240)
                 Reiniciar();
                 GameLog.Line("[Adaptativa] " + (value ? "activada" : "desactivada: valen solo las dificultades fijas"));
@@ -80,7 +83,7 @@ namespace SP.Adaptativa
                 File.AppendAllText(ruta, string.Format(CultureInfo.InvariantCulture, "{0:0};{1:0.00};{2:0.00};{3:0.00};{4:0.00};{5:0.00};{6:0.00};{7:0.00}\n",
                     Time.realtimeSinceStartup, Desempeno, Controlador.Nivel, f.Dano, f.Cantidad, f.Agresividad, f.Punteria, f.Ayuda));
             }
-            catch (IOException) { }   // el registro nunca corta la partida
+            catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException) { }   // el registro nunca corta la partida
         }
     }
 }

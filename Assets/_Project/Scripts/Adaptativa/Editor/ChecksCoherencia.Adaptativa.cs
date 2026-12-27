@@ -115,6 +115,7 @@ namespace SP.EditorTools
             {
                 Adaptacion.ForzadaEnBatch = false; Adaptacion.Reiniciar();
                 if (tenia) PlayerPrefs.SetInt(Adaptacion.Clave, previo); else PlayerPrefs.DeleteKey(Adaptacion.Clave);
+                Adaptacion.OlvidarAjuste();
                 DificultadAdaptativa.Habilitada = habilitada; Dificultad.Activa = activaPrevia; Dificultad.Forzada = nivelPrevio;
             }
         }

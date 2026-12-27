@@ -10,7 +10,7 @@ Qué hace: estima cada 10 s cómo le va al jugador (vida, caídas, puntería, da
 | Puntería | x0,8 – x1,1 | campaña, Dominio, MOBA |
 | Ayuda (nunca baja de 1) | x1 – x1,35 | avisos, precios y curas en olas; caja de munición (50 % → 68 %) y curación del médico (41 → 55/s) en campaña; reaparición en MOBA |
 
-Modos: campaña, zombis, olas, Dominio y MOBA. Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA; apagada o en batch todo vale x1.
+Modos: campaña, zombis, olas, Dominio, MOBA y las tres misiones en vehículo (ahí el daño, el ritmo de tiro, la puntería y la duración del aviso enemigo). Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA; apagada o en batch todo vale x1.
 Registro: línea `ADAPT` en el log y `Logs/adapt_<modo>.csv` (en el juego compilado, `persistentDataPath/Logs`).
 Pruebas: `-coh TOT-DDA-` (unos 3–4 min). Deja la tabla por partida en `Logs/adapt_calibracion.txt`.
 
@@ -62,10 +62,17 @@ Ahora: tabla de arriba, vida buscada 0,8, histéresis 0,12 (no frena la ayuda al
 
 ## Ola de ±12 % del daño
 
-No cuenta como cambio de sentido de una palanca: no la decide el controlador ni depende del jugador (pedido del bug #240). Medido (`TOT-DDA-OLA`): va de x0,88 a x1,12, promedia x1,0000 y cambia de sentido 5,45 veces por minuto; si contara, ESTABLE fallaría siempre. En escaramuzas de campaña de 420 s (3 semillas, con y sin ola) el controlador hizo 0 cambios de sentido por minuto en las seis. Solo afecta al daño en la campaña.
+No cuenta como cambio de sentido de una palanca: no la decide el controlador ni depende del jugador (pedido del bug #240). Medido (`TOT-DDA-OLA`): va de x0,88 a x1,12, promedia x1,0000 y cambia de sentido 5,45 veces por minuto; si contara, ESTABLE fallaría siempre. En escaramuzas de campaña de 420 s (3 semillas, con y sin ola) el controlador hizo como mucho 1 cambio de sentido por minuto. Solo afecta al daño en la campaña; en batch la ola queda en x1 para que las pruebas no dependan del reloj del Editor.
 
 ## Límites
 
 - La calibración es **solo en olas**, con bots, no con personas. Campaña, Dominio, zombis y MOBA comprueban que se registra y que las palancas actúan, no que el equilibrio sea el buscado. Puntería no tiene efecto en infectados.
-- La escaramuza de campaña de las pruebas es una arena de prueba con la simulación y las reglas de la partida, no un nivel real; la escuadra casi no baja de 96 % de vida media.
+- La escaramuza de campaña de las pruebas es una arena de prueba con la simulación y las reglas de la partida, no un nivel real; la vida media va de 49 % a 100 % según la semilla.
+- "Entre encuentros" = 8 s sin recibir daño, sin pegar y sin disparar el soldado manejado (los compañeros no cuentan).
+- El medidor avanza por `Update` en el juego (y por `Paso` en las pruebas): no está enganchado a `WorldSimulationDriver`.
 - Falta probar en partida real.
+
+## Qué pruebas son de juego y cuáles de modelo
+
+- **De juego:** ACERCA, BANDA, ESTABLE, JUSTA (olas reales), MODOS, APAGADA-PARTIDA, OLA, AYUDA-CAMPANA, MOBA.
+- **De modelo o unitarias** (controlador contra un jugador sintético o falso): CONVERGE, CAMBIO, APAGADA, CALMA.

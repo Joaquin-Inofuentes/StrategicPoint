@@ -17,9 +17,28 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 
 `SimMoba` usa `SP.Adaptativa.IPalancasDeRival`; si el MOBA cambia, lo único que conoce su interior es `S/Adaptativa/MedibleMoba.cs`.
 
-## Verificado (tras fusionar la principal en 03c61d3b)
+## Enganches agregados después
 
-- `TOT-DDA-`: 9 pasan; `ACERCA` y `BANDA` fallan con la medición de `dda.md`.
-- `COH-MOBA` 6/6 y `COH-ZOL` 9/9 pasan. `COH-ZOM` se corrió antes de fusionar: falló solo `COH-ZOM-01` (`Rts/RtsAuto.cs`, `Rts/RtsControles.cs` escriben el reloj).
-- Suite (`HeadlessTestRunner.RunAll`): FALLA 4 checks, ninguno por líneas de sub02 (no agrega `Find`, `Camera.main` ni `Resources.Load`): `Resources.Load` en `Historia/EscenaDeHistoria.cs` y `Ambiente/Peligros/KitDeAmbiente.cs`; `Transform.Find` 157 de 144; búsquedas globales 41 de 39; `Find` por cuadro 1 de 0.
+| Archivo (bajo S/) | Qué |
+|---|---|
+| `Secuencias/Secuencia.cs` | `MedibleSecuencia.Enganchar(this)` en `Armar`; daño, ritmo, puntería y duración del aviso por las palancas; campo `Blanco.DuracionDeAviso` |
+| `Core/DificultadAdaptativa.cs` | la ola no usa `Time.time` en batch |
+
+## Auditoría A02 (hallazgos de la adaptativa)
+
+| Id | Estado | Con qué / por qué |
+|---|---|---|
+| A02-32 | arreglado | ACERCA/BANDA/ESTABLE/JUSTA juegan olas reales con bots; el modelo propio se borró. ACERCA y BANDA quedan en rojo |
+| A02-33 | arreglado | `TOT-DDA-MODOS` y `TOT-DDA-MOBA` |
+| A02-34 | arreglado en batch; la ola sigue fuera de ESTABLE a propósito | `TOT-DDA-OLA` (justificación en `dda.md`) |
+| A02-35 | arreglado | `TOT-DDA-APAGADA-PARTIDA`: dos olas con la misma semilla, idénticas, y daño x1 |
+| A02-36 | arreglado en parte | el medidor corre sin gráficos (`Paso`); sigue sin engancharse a `WorldSimulationDriver` (es de A02-02) |
+| A02-37 | arreglado | `TOT-DDA-CALMA` |
+| A02-38 | arreglado en parte | el ajuste se recuerda; el CSV se sigue escribiendo en el hilo principal (una línea cada 10 s), ahora sin cortar por permisos |
+
+## Verificado (sobre claude/coord-total 86e72506 fusionada)
+
+- Coherencia completa: 293 OK y 2 fallas, `TOT-DDA-ACERCA` y `TOT-DDA-BANDA` (umbrales del plan sin cambiar; medición en `dda.md`). Antes de sub02 pasaban sobre el modelo propio.
+- Suite `HeadlessTestRunner.RunAll`: pasa.
 - `TOT-DDA-` juega 50 partidas de olas: suma 2–3 min a `CorrerTodos`.
+- Aparte: `COH-NIV-N3-05` deja `AiBrain.IAPausada`, coberturas y zonas puestas para las pruebas siguientes.

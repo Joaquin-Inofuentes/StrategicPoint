@@ -61,7 +61,7 @@ namespace SP.Core
         {
             if (!Habilitada) return 1f;
             float f = Forzado ?? Factor;
-            float ola = 1f + AmplitudDeLaOla * Mathf.Sin((RelojDeLaOla?.Invoke() ?? Time.time) / SegundosDeLaOla * 2f * Mathf.PI);
+            float ola = 1f + AmplitudDeLaOla * Mathf.Sin((RelojDeLaOla?.Invoke() ?? (Application.isBatchMode ? 0f : Time.time)) / SegundosDeLaOla * 2f * Mathf.PI);
             return f * ola * RasgoDelEnemigo(atacanteId);
         }
 

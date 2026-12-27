@@ -46,6 +46,23 @@ namespace SP.EditorTools
 
         static readonly Dictionary<string, List<Resultado>> partidas = new Dictionary<string, List<Resultado>>();
 
+        // Otras comprobaciones dejan estado puesto (IA pausada por una cinematica, coberturas y zonas de una escena ya cerrada) y en el
+        // Editor nadie lo limpia: se llama a los mismos reinicios que corren al entrar a Play, como hace la suite.
+        static void EstaticosDeFabrica()
+        {
+            foreach (var t in typeof(Adaptacion).Assembly.GetTypes())
+            {
+                if (t.IsGenericTypeDefinition) continue;
+                foreach (var m in t.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
+                {
+                    var at = (RuntimeInitializeOnLoadMethodAttribute)Attribute.GetCustomAttribute(m, typeof(RuntimeInitializeOnLoadMethodAttribute));
+                    if (at == null || at.loadType != RuntimeInitializeLoadType.SubsystemRegistration || m.GetParameters().Length != 0) continue;
+                    try { m.Invoke(null, null); } catch (System.Reflection.TargetInvocationException e) { Debug.LogWarning($"[Adaptativa] reinicio {t.Name}.{m.Name}: {e.InnerException?.Message}"); }
+                }
+            }
+            SP.Ai.AiBrain.IAPausada = false;   // no tiene reinicio propio
+        }
+
         // Deja PlayerPrefs y los estaticos de dificultad como estaban.
         static T ConAdaptativa<T>(bool encendida, Func<T> prueba)
         {
@@ -54,6 +71,7 @@ namespace SP.EditorTools
             var forzada = Dificultad.Forzada;
             try
             {
+                EstaticosDeFabrica();
                 Adaptacion.Activada = encendida; Adaptacion.ForzadaEnBatch = encendida; DificultadAdaptativa.Habilitada = encendida;
                 return prueba();
             }
@@ -61,6 +79,7 @@ namespace SP.EditorTools
             {
                 Adaptacion.ForzadaEnBatch = false; Adaptacion.Reiniciar(); DificultadAdaptativa.RelojDeLaOla = null;
                 if (tenia) PlayerPrefs.SetInt(Adaptacion.Clave, previo); else PlayerPrefs.DeleteKey(Adaptacion.Clave);
+                Adaptacion.OlvidarAjuste();
                 Dificultad.Activa = activa; Dificultad.SinEscala = sinEscala; Dificultad.Forzada = forzada; DificultadAdaptativa.Habilitada = habilitada;
             }
         }

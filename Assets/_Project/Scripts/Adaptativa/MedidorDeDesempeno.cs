@@ -41,7 +41,8 @@ namespace SP.Adaptativa
         float danoRecibido, ritmoDeObjetivo, inicioDeEtapa;
         ArenaDeOlas olas;
         NivelZombi nivel;
-        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano;
+        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano, ultimoCombate;
+        int combatePrevio;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { instancia = null; Olvidar(); Adaptacion.Reiniciar(); Adaptacion.ForzadaEnBatch = false; }
@@ -113,12 +114,12 @@ namespace SP.Adaptativa
         {
             if (m != LoadSceneMode.Single) return;
             if (s.name != escena) { Adaptacion.Reiniciar(); escena = s.name; }
-            superviviente = null; soldado = null; olas = null; nivel = null; externa = medida = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = 0f;
+            superviviente = null; soldado = null; olas = null; nivel = null; externa = medida = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = ultimoCombate = 0f;
             DificultadAdaptativa.Habilitada = Adaptacion.Activada;
             Vaciar();
         }
 
-        void Vaciar() { muestras = caidas = caidasDeEscuadra = tiros = aciertos = botiquines = 0; sumaVida = sumaRecursos = danoRecibido = ritmoDeObjetivo = 0f; proxima = reloj + Periodo; }
+        void Vaciar() { muestras = caidas = caidasDeEscuadra = tiros = aciertos = botiquines = 0; sumaVida = sumaRecursos = danoRecibido = ritmoDeObjetivo = 0f; proxima = reloj + Periodo; combatePrevio = 0; }
 
         float acumulado;
         void Update() { if (Time.timeScale > 0f) Paso(Time.deltaTime); }
@@ -130,7 +131,9 @@ namespace SP.Adaptativa
             if (acumulado < CadaMuestra) return;
             acumulado = 0f;
             if (!Muestrear()) { Vaciar(); return; }
-            if (reloj - ultimoDano >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
+            // Calma de verdad: estar 8 s a cubierto tirando no es "entre encuentros".
+            if (tiros + aciertos > combatePrevio) { combatePrevio = tiros + aciertos; ultimoCombate = reloj; }
+            if (reloj - Mathf.Max(ultimoDano, ultimoCombate) >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
             if (reloj < proxima) return;
             if (muestras > 0)
             {

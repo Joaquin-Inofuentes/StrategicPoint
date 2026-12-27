@@ -76,7 +76,7 @@ namespace SP.EditorTools
             public Escaramuza(int semilla)
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                ActorRegistry.Invalidate();
+                ActorRegistry.Clear(); SpatialGrid.Rebuild();   // sin Play nadie se da de baja: quedaban cientos de soldados destruidos
                 UnityEngine.Random.InitState(semilla);
                 azar = new System.Random(semilla);
                 Dificultad.Activa = true; Dificultad.SinEscala = false; Dificultad.Forzada = NivelDificultad.Medio;
@@ -221,9 +221,21 @@ namespace SP.EditorTools
             return HastaRegistrar("moba", "moba", m, 0.05f, dt => { sim.Paso(dt); sim.Eventos.Clear(); });
         });
 
+        static string RegistroDeVehiculo<T>(string caso) where T : SP.Secuencias.Secuencia => ConMedidor(m => ConMision<T>(s =>
+        {
+            s.Piloto = SP.Secuencias.Habilidad.Media;
+            return HastaRegistrar("vehiculo", caso, m, DtSec, dt =>
+            {
+                var c = new SP.Secuencias.Control();
+                s.Pilotar(ref c);
+                s.Paso(c, dt);
+            }) ?? "";
+        }));
+
         [Coherencia("TOT-DDA-MODOS")]
         static string DificultadAdaptativaModos()
-            => (RegistroDeCampania() ?? "") + RegistroDeCapitulos() + (RegistroDeOlas() ?? "") + (RegistroDeDominio() ?? "") + (RegistroDeMoba() ?? "");
+            => (RegistroDeCampania() ?? "") + RegistroDeCapitulos() + (RegistroDeOlas() ?? "") + (RegistroDeDominio() ?? "") + (RegistroDeMoba() ?? "")
+               + RegistroDeVehiculo<SP.Secuencias.MisionMoto>("moto") + RegistroDeVehiculo<SP.Secuencias.MisionLancha>("lancha") + RegistroDeVehiculo<SP.Secuencias.MisionArtillero>("artillero");
 
         static string HuellaMoba(SimMoba s)
         {
@@ -255,11 +267,11 @@ namespace SP.EditorTools
         [Coherencia("TOT-DDA-AYUDA-CAMPANA")]
         static string DificultadAdaptativaAyudaDeCampania()
         {
-            using (var e = new Escaramuza(3))
+            return ConAdaptativa(true, () =>
             {
-                var herido = e.Escuadra[0];
-                return ConAdaptativa(true, () =>
+                using (var e = new Escaramuza(3))
                 {
+                    var herido = e.Escuadra[0];
                     float cajas = MunicionPickup.ProbabilidadDeSoltarAhora; int cura = PedidoDeCuracion.CuracionPorSegundoDe(herido);
                     var muestra = new Muestra { Vida = 0.05f, Caidas = 2, SegundosSinDano = 0f, Recursos = 0f };
                     for (int i = 0; i < 40; i++) Adaptacion.Evaluar("prueba", muestra);
@@ -268,9 +280,56 @@ namespace SP.EditorTools
                     if (cajas2 < cajas * 1.3f || cura2 < cura * 1.25f) return $"no ayuda: cajas {cajas} -> {cajas2}, cura {cura} -> {cura2}";
                     Adaptacion.Activada = false;
                     return MunicionPickup.ProbabilidadDeSoltarAhora == cajas && PedidoDeCuracion.CuracionPorSegundoDe(herido) == cura ? null : "apagada sigue ayudando";
-                });
-            }
+                }
+            });
         }
+
+        // Una partida entera (dos olas) con la adaptativa apagada y su medidor puesto es la misma que sin el modulo.
+        static string HuellaDeOlas(bool conMedidor) => ConAdaptativa(false, () =>
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UnityEngine.Random.InitState(9);
+            var m = conMedidor ? MedidorDeDesempeno.ParaPrueba() : null;
+            try
+            {
+                if (DificultadAdaptativa.MultiplicadorEnemigo(-1) != 1f || DificultadAdaptativa.MultiplicadorEnemigo(17) != 1f) return "apagada el dano enemigo no vale x1";
+                return ConArena(ArenaDeCalibracion, a =>
+                {
+                    a.Automatico = true;
+                    while (a.Superadas < 2 && a.Estado != EstadoDeOlas.Terminada && a.Tiempo < 600f) { a.Paso(0.05f); if (m != null) m.Paso(0.05f); }
+                    return $"{a.Tiempo:R} {a.Bajas} {a.Chapas} " + string.Join(" ", a.Supervivientes.Select(s => $"{s.transform.position.x:R},{s.transform.position.z:R},{s.Salud.Current},{s.Tiros}"));
+                }, 9);
+            }
+            finally { if (m != null) m.Cerrar(); }
+        });
+
+        [Coherencia("TOT-DDA-APAGADA-PARTIDA")]
+        static string DificultadAdaptativaApagadaEnPartida()
+        {
+            string sin = HuellaDeOlas(false), con = HuellaDeOlas(true);
+            Debug.Log("[Adaptativa] apagada, huella de dos olas: " + sin);
+            return sin == con ? null : $"apagada cambia la partida: [{sin}] contra [{con}]";
+        }
+
+        sealed class PartidaFalsa : IPartidaMedible
+        {
+            public Lectura L = new Lectura { Vida = 0.9f, Recursos = -1f };
+            public string Modo => "prueba";
+            public bool Leer(out Lectura lectura) { lectura = L; return true; }
+        }
+
+        // La cantidad de enemigos solo cambia con calma de verdad: disparando sin recibir dano sigue siendo la misma pelea.
+        [Coherencia("TOT-DDA-CALMA")]
+        static string DificultadAdaptativaCalma() => ConMedidor(m =>
+        {
+            var p = new PartidaFalsa();
+            MedidorDeDesempeno.Anotar(p);
+            for (int i = 0; i < 1200; i++) { if (i % 10 == 0) { p.L.Tiros++; p.L.Aciertos++; } m.Paso(0.05f); }
+            if (Adaptacion.Controlador.Nivel < 0.1f) return "el nivel no se movio: " + Adaptacion.Controlador.Nivel;
+            if (Adaptacion.Cantidad != 1f) return "la cantidad cambio en medio de la pelea: x" + Adaptacion.Cantidad;
+            for (int i = 0; i < 200; i++) m.Paso(0.05f);
+            return Adaptacion.Cantidad > 1f ? null : "con calma no toma la cantidad nueva";
+        });
 
         // La ola lenta de +-12 % del dano NO se cuenta como cambio de sentido de una palanca: no la decide el controlador. Esta prueba mide
         // lo que justifica eso: que promedia x1 y que con ella puesta el controlador no cambia de sentido mas de lo permitido.
