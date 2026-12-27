@@ -213,7 +213,8 @@ namespace SP.Mision
                 case FaseDeMision.Rescatar:
                 {
                     titulo.text = "OBJETIVO 3/4 · RESCATAR AL CIVIL";
-                    detalle.text = $"Llegá al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
+                    detalle.text = director.CustodiaEnPie ? $"Limpiá los puestos que custodian al civil · {Mathf.RoundToInt(d)} m"
+                                                       : $"Llegá al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
                     SetBarra(0f, amarillo);
                     break;
                 }

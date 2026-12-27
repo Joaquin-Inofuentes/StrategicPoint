@@ -17,7 +17,7 @@ namespace SP.Niveles
     // La derrota por escuadra caida ya la resuelve EstadoDePartida (WorldSimulationDriver): aqui solo se registra el final.
     public abstract class DirectorDeNivelBase : MonoBehaviour, IGuiaDeNivel
     {
-        public const float AlfaDeFondoDeVictoria = 0.72f;
+        public const float AlfaDeFondoDeVictoria = 0.55f;
         // Las asigna el plano (Editor) al cerrar la escena.
         public GameObject prefabEnemigo;
         public Transform raizMarcadores;
@@ -253,7 +253,21 @@ namespace SP.Niveles
             PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
             // A01 (punto 12): el fondo verde liso no dejaba ver nada; queda la escena congelada detras de un velo.
-            if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
+            if (GameOutcomeController.Activo != null)
+            {
+                OcultarHud(RosterView.Activo, GameOutcomeController.Activo.transform);
+                OcultarHud(WeaponStatusView.Activo, GameOutcomeController.Activo.transform);
+                GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
+            }
+        }
+
+        // Con el velo translucido el HUD se veia detras del resultado. Si la pantalla cuelga de ese mismo objeto, no se toca.
+        static void OcultarHud(Component vista, Transform resultado)
+        {
+            if (vista == null || resultado.IsChildOf(vista.transform)) return;
+            var g = vista.GetComponent<CanvasGroup>();
+            if (g == null) g = vista.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = 0f;
         }
 
         public void Perder(string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido)
