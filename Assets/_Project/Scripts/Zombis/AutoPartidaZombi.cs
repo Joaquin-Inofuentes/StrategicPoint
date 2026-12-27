@@ -68,6 +68,12 @@ namespace SP.Zombis
                 else if (fase == FaseDelNivel.Tablero && nivel.TableroCorrecto()) toma = "5_tablero";
                 else if (fase == FaseDelNivel.Alarma && enFase > 8f && (Delante(18f) >= 4 || enFase > 36f && Delante(22f) >= 2)) toma = "6_alarma";
                 else if (fase == FaseDelNivel.Refugiarse && nivel.EnElRefugio(juego.Yo.transform.position) && enFase > 1f) toma = "7_comisaria";
+                if (toma == "5_tablero" && !sacadas.Contains(toma))
+                {
+                    // Encuadre fijo: que se vean a la vez los zocalos puestos, la palanca y el esquema.
+                    var desde = new Vector3(19f, 1.8f, 71.4f);
+                    juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(new Vector3(20.8f, 1.35f, 75.3f) - desde));
+                }
                 if (toma != null && !sacadas.Contains(toma)) yield return Foto(toma);
                 if ((int)(nivel.Tiempo / Dt) % 4 == 0) yield return null;   // cuatro pasos por cuadro
             }
