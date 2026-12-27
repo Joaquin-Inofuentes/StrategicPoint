@@ -31,6 +31,7 @@ namespace SP.Vida.Gente
         public Vector3 objetoGiro;       // euler en espacio del cuerpo
         public bool objetoEnManoD, objetoEnManoI;   // el objeto sigue a la mano (despues del brazo); objetoPos = desplazamiento en la mano
         public bool agarraI, agarraD;    // la mano va por IK al agarre del objeto (CuerpoCivil.AgarreI / AgarreD)
+        public float recto;              // 0..1: cuanto se endereza el encorvado (acostado)
         public bool libre;                // manos libres aunque el porte pida agarrar
         public float suelta;             // lo usan las reacciones: cuanto ya cayo el objeto al piso
         // puesto de trabajo (yunque, mesa, pozo...): solo visible mientras un clip lo pida
@@ -45,7 +46,7 @@ namespace SP.Vida.Gente
             ikI = ikD = false; adelanteI = adelanteD = 0f; abrirI = abrirD = 6f; codoI = codoD = 8f;
             poloI = new Vector3(-0.6f, -0.4f, -1f); poloD = new Vector3(0.6f, -0.4f, -1f);
             objeto = false; objetoEnManoD = objetoEnManoI = agarraI = agarraD = puesto = false;
-            cuerpoX = cuerpoZ = cuerpoY = cuerpoAvance = suelta = 0f; libre = false;
+            cuerpoX = cuerpoZ = cuerpoY = cuerpoAvance = suelta = recto = 0f; libre = false;
         }
 
         // -------- ayudas para escribir rutinas

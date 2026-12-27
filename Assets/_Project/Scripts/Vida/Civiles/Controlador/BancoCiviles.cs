@@ -191,7 +191,7 @@ namespace SP.Vida.Gente
             {
                 if (k.c == null) continue;
                 if (k.f.Reaccion == "socorre") { k.maniqui.TakeDamage(40, -1); CivilVida.Heridos.Add(k.maniqui); }
-                if (k.f.Reaccion == "corre" || k.f.Reaccion == "esconde") RefugiosCiviles.Puntos.Add(k.origen + new Vector3(0f, 0f, 3.8f));
+                if (k.f.Reaccion == "corre" || k.f.Reaccion == "esconde") RefugiosCiviles.Puntos.Add(k.origen + new Vector3(0f, 0f, k.f.Reaccion == "corre" ? 3.8f : Mathf.Min(2.5f, k.f.VelocidadCaminar * 2.4f)));
             }
             var amenazas = carriles.Select(k => k.origen + new Vector3(-0.8f, 0f, -9f)).ToArray();
             var antesReac = carriles.Select(k => k.c != null ? k.c.transform.position : Vector3.zero).ToArray();

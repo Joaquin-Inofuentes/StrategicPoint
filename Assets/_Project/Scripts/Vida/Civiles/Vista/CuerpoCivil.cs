@@ -299,7 +299,7 @@ namespace SP.Vida.Gente
             Pierna(pataI, -1f, p.pieI * H, posCadera, giroCadera);
             Pierna(pataD, 1f, p.pieD * H, posCadera, giroCadera);
 
-            float enc = Ficha.Encorvado;
+            float enc = Ficha.Encorvado * (1f - p.recto);
             var columna = Quaternion.Euler(p.inclinar * 0.5f + enc * 20f, p.girar * 0.5f, -p.ladear * 0.5f);
             Nodo(Hueso.Columna1).localRotation = columna; Nodo(Hueso.Columna2).localRotation = columna;
             Nodo(Hueso.Cuello).localRotation = Quaternion.Euler(-enc * 22f + p.cabezaX * 0.35f, p.cabezaY * 0.35f, 0f);
@@ -307,7 +307,12 @@ namespace SP.Vida.Gente
 
             var obj = Nodo(Hueso.Objeto);
             bool porPorte = !p.objeto;
-            if (porPorte) Portar(p);
+            if (porPorte)
+            {
+                float ai = p.adelanteI, ad = p.adelanteD, bi = p.abrirI, bd = p.abrirD, ci = p.codoI, cd = p.codoD;
+                Portar(p);
+                if (p.libre) { p.adelanteI = ai; p.adelanteD = ad; p.abrirI = bi; p.abrirD = bd; p.codoI = ci; p.codoD = cd; }
+            }
             if (p.libre) p.agarraI = p.agarraD = false;
             bool enMano = p.objetoEnManoD || p.objetoEnManoI;
             if (!enMano) { obj.localPosition = p.objetoPos * H; obj.localRotation = Quaternion.Euler(p.objetoGiro); }

@@ -9,6 +9,16 @@ namespace SP.Vida.Gente
         public const string Tirado = "tirado", Manos = "manos", Congelado = "congelado", Socorrer = "socorrer", Esconder = "esconder", Gritar = "gritar", Filmar = "filmar", Agachado = "agachado";
         public const float DuracionAtacar = 1.2f, DuracionDano = 0.6f, DuracionMorir = 1.6f;
 
+        // Cuanto sobresale la ropa bajo el cuerpo acostado.
+        float Holgura
+        {
+            get
+            {
+                foreach (var p in Ficha.Prendas) if (p == "falda_larga" || p == "vestido" || p == "abrigo_largo" || p == "capa") return AnchoCadera * 0.6f;
+                return 0f;
+            }
+        }
+
         List<string> clips;
         public IReadOnlyList<string> Clips
         {
@@ -122,7 +132,8 @@ namespace SP.Vida.Gente
                     {
                         int modo = Ficha.Semilla % 3;   // 0 de espaldas, 1 de frente, 2 de costado
                         float aflojar = Pose.Rampa(t, 0f, 0.5f), k = Mathf.Clamp01((t - 0.3f) / 1.0f); k *= k;
-                        float grosor = ProfTorso * 0.6f / H + (System.Array.IndexOf(Ficha.Prendas, "mochila") >= 0 ? 0.1f : 0f);
+                        float grosor = Mathf.Max(ProfTorso * 0.6f, Holgura) / H + (System.Array.IndexOf(Ficha.Prendas, "mochila") >= 0 ? 0.1f : 0f);
+                        p.recto = k;
                         if (modo == 2) { p.cuerpoZ = 88f * k; p.cuerpoY = AnchoHombros * 0.55f / H * k; }
                         else { p.cuerpoX = (modo == 1 ? 88f : -88f) * k; p.cuerpoY = grosor * k; }
                         p.bajar = 0.2f * aflojar * (1f - k);
@@ -137,7 +148,7 @@ namespace SP.Vida.Gente
                 case Tirado:
                     {
                         float k = Pose.Rampa(t, 0f, 0.7f), tiembla = Mathf.Sin(t * 9f);
-                        p.cuerpoX = 88f * k; p.cuerpoY = ProfTorso * 0.62f / H * k; p.cuerpoAvance = -0.42f * k;
+                        p.recto = k; p.cuerpoX = 88f * k; p.cuerpoY = Mathf.Max(ProfTorso * 0.62f, Holgura) / H * k; p.cuerpoAvance = -0.42f * k;
                         p.bajar = 0.4f * (Pose.Rampa(t, 0f, 0.35f) - Pose.Rampa(t, 0.35f, 0.7f));
                         p.adelanteI = p.adelanteD = 162f * k; p.abrirI = p.abrirD = 8f + 24f * k + 3f * tiembla * k; p.codoI = p.codoD = 8f;
                         p.cabezaX = -30f * k + 6f * tiembla * k; p.cabezaY = 12f * Mathf.Sin(t * 1.9f) * k;
@@ -183,6 +194,7 @@ namespace SP.Vida.Gente
                 case Gritar:
                     {
                         float k = Pose.Rampa(t, 0f, 0.5f), v = Mathf.Sin(t * 7f);
+                        if (Ficha.Porte != "mano") Soltar(p, k);
                         p.abrirD = 6f + (128f + 20f * v) * k; p.adelanteD = 15f * k; p.codoD = 8f + (30f + 24f * v) * k;
                         float boca = (AltoHombro + LCuello + HCabeza * 0.35f) / H;
                         p.ManoI(-0.06f, boca, 0.1f); p.poloI = new Vector3(-1f, -0.6f, 0f);

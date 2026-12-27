@@ -33,7 +33,7 @@ namespace SP.Vida.Gente
 
     public sealed class CivilVida : MonoBehaviour, IConductaVida, IMedible, IConBando
     {
-        public const float SegundosDeCalma = 9f, Oido = 40f, Mezcla = 0.18f, MezclaDeCarrera = 0.32f;
+        public const float SegundosDeCalma = 9f, Oido = 40f, Mezcla = 0.18f, MezclaDeCarrera = 0.45f;
         public float DuracionDeMezcla { get; private set; } = Mezcla;
         public static readonly List<CivilVida> Vivos = new List<CivilVida>();
         // Otros heridos a los que un socorrista puede acudir (el banco registra su maniqui).

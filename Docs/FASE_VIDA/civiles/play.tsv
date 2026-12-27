@@ -1,4 +1,28 @@
 id	resultado	excepciones	metros	vel_caminar	vel_correr	estados	piso_min_cm	desliz_pct	salto_grados	reaccion	reaccion_ok	rutina_mov	dano_ok	muerte_ok	ms_cuadro	motivo
+ancianos-01	FALLA	0	5.0	0.70	1.46	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	no	0.46	si	si	0.052	reaccion: avisos 6
+ancianos-02	FALLA	0	5.0	0.70	1.46	rutina,caminar,volver,a_esconderse,herido,muerto	0.0	0.1	18	esconde	no	0.19	si	si	0.020	reaccion: a_esconderse cabeza a 0.81
+ancianos-03	OK	0	5.0	0.96	1.92	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	19	congela	si	0.58	si	si	0.019	
+ancianos-04	OK	0	5.0	0.70	1.46	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	19	socorre	si	0.57	si	si	0.021	
+ancianos-05	OK	0	5.0	0.70	1.46	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	16	tirado	si	0.39	si	si	0.018	
+ancianos-06	OK	0	5.0	0.96	1.92	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.49	si	si	0.021	
+ancianos-07	OK	0	5.0	0.96	1.92	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	19	corre	si	0.61	si	si	0.019	
+ancianos-08	OK	0	5.0	0.96	1.92	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.71	si	si	0.020	
+comerciantes-01	FALLA	0	5.0	0.96	1.92	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	no	1.11	si	si	0.056	reaccion: avisos 6
+comerciantes-02	FALLA	0	4.9	1.31	2.70	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	26	congela	si	0.87	si	si	0.022	salto de pose (PiernaI_Rodilla hachar_costillar>correr t=0.03)
+comerciantes-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	17	socorre	si	0.57	si	si	0.022	
+comerciantes-04	OK	0	5.0	1.11	2.23	rutina,caminar,volver,a_esconderse,esconder,herido,muerto	0.0	0.1	19	esconde	si	0.53	si	si	0.019	
+comerciantes-05	OK	0	4.9	1.31	2.70	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.37	si	si	0.019	
+comerciantes-06	OK	0	5.0	0.70	1.46	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.45	si	si	0.019	
+comerciantes-07	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	19	tirado	si	0.39	si	si	0.018	
+comerciantes-08	FALLA	0	4.9	1.31	2.70	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	21	corre	si	0.75	si	si	0.018	salto de pose (PiernaI_Rodilla servir_agua>correr t=0.03)
+obreros-01	OK	0	4.9	1.31	2.70	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	si	0.80	si	si	0.070	
+obreros-02	OK	0	4.9	1.31	2.70	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	13	congela	si	0.17	si	si	0.024	
+obreros-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.71	si	si	0.021	
+obreros-04	FALLA	0	5.0	0.96	1.92	rutina,caminar,volver,a_esconderse,herido,muerto	0.0	0.1	18	esconde	no	0.50	si	si	0.019	reaccion: a_esconderse cabeza a 0.89
+obreros-05	FALLA	0	5.0	0.96	1.92	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	no	0.73	si	si	0.019	reaccion: manos a 0.96
+obreros-06	OK	0	4.9	1.31	2.70	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	17	corre	si	1.24	si	si	0.021	
+obreros-07	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	19	socorre	si	0.45	si	si	0.019	
+obreros-08	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	19	tirado	si	0.67	si	si	0.019	
 salud-01	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	17	socorre	si	0.32	si	si	0.060	
 salud-02	OK	0	5.0	0.96	1.92	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	si	0.43	si	si	0.022	
 salud-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	19	corre	si	0.26	si	si	0.020	
@@ -7,3 +31,11 @@ salud-05	OK	0	4.9	1.31	2.70	rutina,caminar,volver,congelado,herido,muerto	0.0	0.
 salud-06	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	12	tirado	si	0.54	si	si	0.019	
 salud-07	OK	0	5.0	0.70	1.46	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.26	si	si	0.018	
 salud-08	OK	0	4.9	1.31	2.70	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.43	si	si	0.019	
+vecinos-01	FALLA	0	5.0	0.96	1.92	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	no	0.39	si	si	0.056	reaccion: avisos 6
+vecinos-02	FALLA	0	4.9	1.31	2.70	rutina,caminar,volver,a_esconderse,esconder,herido,muerto	0.0	0.1	26	esconde	si	2.29	si	si	0.021	salto de pose (PiernaI_Rodilla colgar_ropa>agachado t=0.03)
+vecinos-03	OK	0	5.0	0.70	1.46	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	18	socorre	si	0.66	si	si	0.021	
+vecinos-04	FALLA	0	4.9	1.31	2.96	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	22	corre	si	1.06	si	si	0.020	salto de pose (PiernaD_Rodilla pasear_perro>correr t=0.03)
+vecinos-05	OK	0	5.0	0.96	1.92	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	19	congela	si	0.58	si	si	0.018	
+vecinos-06	FALLA	0	5.0	1.11	2.23	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	no	0.16	si	si	0.018	reaccion: angulo 0
+vecinos-07	OK	0	4.9	1.31	2.70	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.72	si	si	0.020	
+vecinos-08	FALLA	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	30	tirado	si	1.72	si	si	0.017	salto de pose (PiernaD_Rodilla sacar_basura>correr t=0.03)
