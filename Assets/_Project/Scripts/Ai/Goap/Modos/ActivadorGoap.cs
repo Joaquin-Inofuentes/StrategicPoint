@@ -53,6 +53,7 @@ namespace SP.Ai.Goap
             {
                 // Otro modo (u otra escena): lo anterior se suelta.
                 SoltarTodos();
+                ServicioGoap.ReiniciarTurnos();
                 director = quien;
                 Modo = NombreDeModo(quien);
                 reloj = Intervalo;
