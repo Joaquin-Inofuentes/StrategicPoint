@@ -77,6 +77,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Adapters
         /// <summary>El paño estalla: el espejo de destruibles lo da por demolido y SH-TR-02 recibe la última etapa.</summary>
         public static void PublishShatter(SpBridgeContext context, EntityId pane, Vector3 point, Vector3 direction)
         {
+            global::SP.Efectos.InfluenciaDeCampo.VidrioRoto(point, new Vector3(point.x, 0f, point.z));
             context.Commands.Publish(new DestructibleObserved(pane, DestructibleChange.Demolished, 0, 2, 0f, SurfaceKind.Glass,
                 point, direction, DamageKind.Bullet, EntityId.None));
         }

@@ -158,7 +158,9 @@ namespace SP.EditorTools
                     && !InfluenciaDeCampo.Hay(TipoDeInfluencia.Luz) && !InfluenciaDeCampo.HaciaAfuera(p, out _)
                     && InfluenciaDeCampo.Rodear(p, rumbo) == rumbo && !InfluenciaDeCampo.RuidoNuevo(p, 0, out _, out _)
                     && InfluenciaDeCampo.FactorDeVelocidadDeVehiculo(p) == 1f && InfluenciaDeCampo.FactorDeCombate(p) == 1f
-                    && InfluenciaDeCampo.FactorDeVision == 1f && InfluenciaDeCampo.FactorDeOido == 1f;
+                    && InfluenciaDeCampo.FactorDeVision == 1f && InfluenciaDeCampo.FactorDeOido == 1f
+                    && InfluenciaDeCampo.FactorDeDanoRecibido(p, true) == 1f && InfluenciaDeCampo.FactorDeOcultacion(p, true, 100f) == 1f
+                    && !InfluenciaDeCampo.CraterCercano(p, 100f, out _) && !InfluenciaDeCampo.EnVegetacionAlta(p);
                 return neutra ? null : "con Activa = false alguna consulta sigue teniendo efecto";
             });
         }

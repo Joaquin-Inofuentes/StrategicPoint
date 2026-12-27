@@ -119,8 +119,6 @@ namespace SP.Presentation
 
         bool IsMe(int actorId) => soldier != null && soldier.Id == actorId;
 
-        static readonly Color MuzzleFlashColor = new Color(1f, 0.92f, 0.6f);
-
         void OnShot(ShotFiredEvent evt)
         {
             if (!Application.isPlaying || !IsMe(evt.ShooterId) || !gameObject.activeInHierarchy) return;
@@ -136,12 +134,13 @@ namespace SP.Presentation
             // tapaban la mira al apuntar; con zoom no se dibujan (el sonido y la bala siguen igual).
             var yo = SP.Player.PlayerInputDriver.Activo;
             bool propioConZoom = yo != null && yo.Brain != null && yo.Brain.Current == soldier && yo.Rig != null && yo.Rig.EstaConZoom;
-            if (!propioConZoom) ImpactFx.Spawn(flashPos, MuzzleFlashColor, 0.22f, 0.08f);
-            // Bug #162: las metralletas del enemigo (artilleros de torre, soldados con subfusil) no mostraban particulas.
-            bool automatica = kind == SP.Combat.WeaponKind.Smg || kind == SP.Combat.WeaponKind.Heavy || kind == SP.Combat.WeaponKind.Minigun;
-            if (!propioConZoom && (automatica || soldier.Team == TeamId.Enemy))
-                ImpactFx.SpawnMuzzleBlastLite(flashPos, muzzle != null ? muzzle.forward : transform.forward, kind == SP.Combat.WeaponKind.Heavy ? 0.8f : (automatica ? 0.55f : 0.4f),
-                    soldier.Team == TeamId.Enemy ? new Color(1f, 0.5f, 0.25f, 1f) : (Color?)null);
+            // Variante por arma y bando (EstiloDeFuego): forma, color y duracion del fogonazo.
+            var estilo = EstiloDeFuego.Fogonazo(kind, soldier.Team);
+            if (!propioConZoom)
+            {
+                ImpactFx.Spawn(flashPos, estilo.Color, estilo.Tamano * 0.45f, estilo.Segundos);
+                EstiloDeFuego.DibujarFogonazo(flashPos, muzzle != null ? muzzle.forward : transform.forward, estilo);
+            }
 
             // El disparo suena en la BOCA del arma, el mismo punto donde se
             // dibuja el fogonazo: antes salia del AudioSource del cubo, o

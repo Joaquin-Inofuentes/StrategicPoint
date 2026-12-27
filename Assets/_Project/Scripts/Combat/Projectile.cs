@@ -187,6 +187,24 @@ namespace SP.Combat
             OcultarSiPegadaALaCamara();
         }
 
+        // Variante por arma y bando (EstiloDeFuego): forma, color, grosor, largo y halo. La llama quien sabe que arma disparo;
+        // los vehiculos conservan su trazadora de contraste.
+        public EstiloDeTrazadora Estilo { get; private set; }
+        public WeaponKind Arma { get; private set; }
+        public Color ColorVisible => cachedRenderer != null && cachedRenderer.sharedMaterial != null ? cachedRenderer.sharedMaterial.color : Color.white;
+        public Vector3 OrigenDeVuelo => origenDeVuelo;
+        public void PonerEstilo(WeaponKind arma)
+        {
+            Arma = arma;
+            var e = EstiloDeFuego.Trazadora(arma, ownerTeam);
+            Estilo = e;
+            AsegurarMaterial();
+            if (cachedRenderer != null) cachedRenderer.sharedMaterial.color = e.Color;
+            transform.localScale = escalaBase = new Vector3(RestScale * e.Grosor, RestScale * e.Grosor, RestScale * TraceStretch * e.Largo);
+            ConfigurarHalo(e.Halo > 0f, e.SpriteDeHalo, e.ColorDeHalo, e.Halo);
+            OcultarSiPegadaALaCamara();
+        }
+
         public static readonly Color ColorDeTrazadoraEnemiga = new Color(1f, 0.14f, 0.04f, 1f);
         public static readonly Color ColorDeTrazadoraAliada = new Color(0.25f, 0.85f, 1f, 1f);
         bool esDeVehiculoEnemigo;
@@ -194,7 +212,7 @@ namespace SP.Combat
         Transform halo; SpriteRenderer haloSr;
 
         // Halo billboard (sprite "flare_01") que sigue a la bala: SIN padre (la bala tiene escala no uniforme y el halo gira hacia la camara).
-        void ConfigurarHalo(bool activo)
+        void ConfigurarHalo(bool activo, string sprite = "flare_01", Color? tinte = null, float tamano = 2.6f)
         {
             if (!activo) { if (halo != null && halo.gameObject.activeSelf) halo.gameObject.SetActive(false); return; }
             if (halo == null)
@@ -203,9 +221,9 @@ namespace SP.Combat
                 halo = g.transform; haloSr = g.AddComponent<SpriteRenderer>();
                 haloSr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; haloSr.receiveShadows = false; haloSr.sortingOrder = 9;
             }
-            haloSr.sprite = SP.Presentation.SpritesReales.Obtener("flare_01");
-            haloSr.color = new Color(1f, 0.22f, 0.06f, 0.95f);
-            halo.localScale = Vector3.one * 2.6f;
+            haloSr.sprite = SP.Presentation.SpritesReales.Obtener(sprite);
+            haloSr.color = tinte ?? new Color(1f, 0.22f, 0.06f, 0.95f);
+            halo.localScale = Vector3.one * tamano;
             halo.position = transform.position;
             halo.gameObject.SetActive(haloSr.sprite != null);
         }
@@ -245,12 +263,14 @@ namespace SP.Combat
                 grosor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(dMin, dMin * 1.8f, d));
                 cerca = grosor < 0.02f;
             }
+            // Trazadora punteada (subfusil): se corta a tramos de 6 m.
+            if (Estilo.Forma == FormaDeTrazadora.Punteada && Mathf.Repeat(recorrido, 6f) > 3.6f) largo *= 0.25f;
             if (!cerca && escalaBase.z > 0.0001f) transform.localScale = new Vector3(escalaBase.x * grosor, escalaBase.y * grosor, largo);
             if (cerca == ocultaPorCamara) return;
             ocultaPorCamara = cerca;
             if (cachedRenderer != null) cachedRenderer.enabled = !cerca;
             if (halo != null && cerca) halo.gameObject.SetActive(false);
-            else if (halo != null && haloSr != null && haloSr.sprite != null && (esDeVehiculoEnemigo || explosionRadius > 0f)) halo.gameObject.SetActive(true);
+            else if (halo != null && haloSr != null && haloSr.sprite != null && (esDeVehiculoEnemigo || explosionRadius > 0f || Estilo.Halo > 0f)) halo.gameObject.SetActive(true);
         }
 
         // El material se garantiza al DESPERTAR, no solo al disparar. Los
@@ -293,6 +313,7 @@ namespace SP.Combat
         {
             active = false;
             esDeVehiculoEnemigo = false;
+            Estilo = default; Arma = WeaponKind.Rifle;
             if (ocultaPorCamara) { ocultaPorCamara = false; if (cachedRenderer != null) cachedRenderer.enabled = true; }
             if (halo != null) halo.gameObject.SetActive(false);
             gravity = 0f;
@@ -437,6 +458,7 @@ namespace SP.Combat
                     PlayImpactSfx(EnvironmentHitKind.Ground, transform.position, 0.45f);
                     if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(transform.position, Vector3.up);   // bug #187
                     else ImpactCubes.Spawn(transform.position, Vector3.up, ImpactSurface.Ground, damage);
+                    EstiloDeFuego.DibujarImpacto(transform.position, Vector3.up, EstiloDeFuego.SuperficieEn(transform.position, null), Arma);
                     // Bug #238: el decal se apoya sobre el piso real (los pisos miden 5-9 cm: a 0,02 la marca quedaba enterrada).
                     DecalPool.Spawn(DecalKind.BulletHole, new Vector3(transform.position.x, DestruccionDeVehiculo.AlturaDelPiso(transform.position) + 0.03f, transform.position.z), Vector3.up, 0.34f);
                 }
@@ -591,6 +613,7 @@ namespace SP.Combat
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));
                 PlayImpactSfx(EnvironmentHitKind.Vehicle, puntoReal, 0.55f);
                 ImpactFx.SpawnArmorSparks(puntoReal, normalReal);
+                EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, SP.Efectos.SuperficieDeCampo.Metal, Arma);
                 Expire();
                 return true;
             }
@@ -622,6 +645,7 @@ namespace SP.Combat
             if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(puntoReal, normalReal);   // bug #187
             else ImpactCubes.Spawn(puntoReal, normalReal,
                 marca != null ? ImpactSurface.Obstacle : ImpactSurface.Ground, damage);
+            if (colImpacto != null) EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, EstiloDeFuego.SuperficieEn(puntoReal, colImpacto), Arma);
             // R20 (#995): el decal queda anclado a la pieza tocada: si la pieza se retira, se apaga o se mueve, la marca se va con ella.
             UltimoDecal = sinSoporte ? null : DecalPool.Spawn(DecalKind.BulletHole, puntoReal, normalReal, 0.34f, colImpacto);
             UltimoColliderDelMundo = colImpacto; UltimoPuntoDelMundo = puntoReal; SerieDeImpactosDelMundo++;
@@ -877,7 +901,8 @@ namespace SP.Combat
         }
 
         SP.Vehicles.Vehicle impactoDirecto;   // Ronda 13 (T2): vehiculo que el proyectil acaba de tocar (solo durante Explode)
-        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto, mataLivianos);
+        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto, mataLivianos,
+            ignoreVehicle != null ? TipoDeExplosion.Canon : TipoDeExplosion.Cohete);
 
         // G1: el barril explosivo (ObstacleMarker.Estallar) necesita la
         // MISMA explosión con caída de daño, línea de vista y feedback
@@ -961,7 +986,7 @@ namespace SP.Combat
             finally { DanoDeExplosionEnCurso = false; }
         }
 
-        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false)
+        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false, TipoDeExplosion tipo = TipoDeExplosion.Canon)
         {
             long pTot = SP.Core.PerfSec.T(), pT = pTot;
             SP.Efectos.InfluenciaDeCampo.Explosion(point, radius);   // D6: prende aceite, levanta polvo y hace ruido
@@ -1059,11 +1084,11 @@ namespace SP.Combat
             // en el mismo frame, el resto se muestra en los frames siguientes (cola); si la cola se llena, las mas viejas se descartan.
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Fx");
             if (Time.frameCount != frameDeEfectos) { frameDeEfectos = Time.frameCount; efectosEnElFrame = 0; }
-            if (!Application.isPlaying || efectosEnElFrame < MaxExplosionesVisualesPorFrame) { efectosEnElFrame++; EfectosDeExplosion(point, radius, ownerId, spareTeam); ExplosionesConEfectoInmediato++; }
+            if (!Application.isPlaying || efectosEnElFrame < MaxExplosionesVisualesPorFrame) { efectosEnElFrame++; EfectosDeExplosion(point, radius, ownerId, spareTeam, tipo); ExplosionesConEfectoInmediato++; }
             else
             {
                 if (colaDeEfectos.Count >= MaxColaDeEfectos) { colaDeEfectos.Dequeue(); ExplosionesSinEfectoPorCola++; }
-                colaDeEfectos.Enqueue(new EfectoPendiente { Punto = point, Radio = radius, Dueno = ownerId, Bando = spareTeam });
+                colaDeEfectos.Enqueue(new EfectoPendiente { Punto = point, Radio = radius, Dueno = ownerId, Bando = spareTeam, Tipo = tipo });
                 ExplosionesDiferidas++;
             }
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Fx
@@ -1075,7 +1100,7 @@ namespace SP.Combat
         // Presupuesto de efectos de explosion (ver ExplodeAt). 3 por frame a 60 fps = 180/s: lo normal no se toca nunca; solo recorta rafagas.
         public static int MaxExplosionesVisualesPorFrame = 3;
         public const int MaxColaDeEfectos = 24;
-        struct EfectoPendiente { public Vector3 Punto; public float Radio; public int Dueno; public TeamId? Bando; }
+        struct EfectoPendiente { public Vector3 Punto; public float Radio; public int Dueno; public TeamId? Bando; public TipoDeExplosion Tipo; }
         static readonly Queue<EfectoPendiente> colaDeEfectos = new Queue<EfectoPendiente>();
         static int frameDeEfectos = -1, efectosEnElFrame;
         public static int ExplosionesConEfectoInmediato { get; private set; }
@@ -1093,11 +1118,11 @@ namespace SP.Combat
             while (colaDeEfectos.Count > 0 && efectosEnElFrame < MaxExplosionesVisualesPorFrame)
             {
                 var e = colaDeEfectos.Dequeue(); efectosEnElFrame++;
-                EfectosDeExplosion(e.Punto, e.Radio, e.Dueno, e.Bando);
+                EfectosDeExplosion(e.Punto, e.Radio, e.Dueno, e.Bando, e.Tipo);
             }
         }
 
-        static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam)
+        static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam, TipoDeExplosion tipo)
         {
             long tfx = SP.Core.PerfSec.T();
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, point));
@@ -1111,7 +1136,7 @@ namespace SP.Combat
             // Obus de tanque (radio grande): golpe seco y trueno extra, para que se sienta el peso del cañon.
             if (radius >= 4.5f) SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactoPesado, point, 1f, 1f);
             SP.Core.PerfSec.F(S_FxAudio, tfx); tfx = SP.Core.PerfSec.T();
-            ImpactFx.SpawnExplosion(point, radius);
+            ImpactFx.SpawnExplosion(point, radius, true, EstiloDeFuego.Explosion(tipo, EstiloDeFuego.SuperficieEn(point, null), spareTeam));
             SP.Core.PerfSec.F(S_FxSprites, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.MarcarBando(point, radius, spareTeam);   // bug #162: celeste = mia, roja = del enemigo
             SP.Core.PerfSec.F(S_FxBando, tfx); tfx = SP.Core.PerfSec.T();

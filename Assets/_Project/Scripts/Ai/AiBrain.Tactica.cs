@@ -796,6 +796,8 @@ namespace SP.Ai
                 // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
                 if (equipo == TeamId.Enemy && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
                     && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
+                // Vegetacion alta y crater: agachado adentro cuesta mas verlo (salvo que acabe de disparar o este encima).
+                if (!alumbrado && dist > 2.5f && dist > vision * OcultacionDe(s)) continue;
                 if (dist > (alumbrado ? vision * extraPorLuz : vision))
                 {
                     // Vision extendida: cono + linea de tiro.

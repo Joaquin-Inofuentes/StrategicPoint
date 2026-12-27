@@ -316,11 +316,14 @@ namespace SP.Presentation
         // Bug #072: el crater/decal quedaba en y = 0,02-0,04 y la calle esta en 0,08: la marca del obus estaba ENTERRADA. Ahora se mide el
         // piso bajo el punto (asfalto incluido) y la marca y el anillo se apoyan encima; ademas queda un CRATER con borde (CraterPool).
         // conCrater = false cuando varias explosiones seguidas caen en el mismo lugar (un vehiculo que revienta en tres tiempos).
-        public static void SpawnExplosion(Vector3 position, float radius, bool conCrater)
+        public static void SpawnExplosion(Vector3 position, float radius, bool conCrater) =>
+            SpawnExplosion(position, radius, conCrater, EstiloDeFuego.Explosion(TipoDeExplosion.Canon, SP.Efectos.SuperficieDeCampo.Tierra, null));
+
+        public static void SpawnExplosion(Vector3 position, float radius, bool conCrater, in EstiloDeExplosion estilo)
         {
             // Ronda 12: la esfera naranja era un placeholder. Ahora es una explosion de sprites reales (fuego, humo, tierra, chispas).
             // Si por algun motivo faltan los sprites (Resources), se cae a la esfera de antes.
-            if (SpriteFx.Explosion(position, radius * EscalaVisualDeImpacto) == 0)
+            if (SpriteFx.Explosion(position, radius * EscalaVisualDeImpacto, estilo) == 0)
             {
                 var fx = spheres.Take();
                 if (fx != null) fx.LaunchExplosion(position, radius * 2f);

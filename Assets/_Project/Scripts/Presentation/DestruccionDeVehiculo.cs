@@ -284,6 +284,7 @@ namespace SP.Presentation
             c.Escala = c.transform.localScale;
             c.gameObject.SetActive(true);
             Lanzados++;
+            SP.Efectos.InfluenciaDeCampo.CraterNuevo(c.transform.position, Mathf.Max(s, SP.Efectos.InfluenciaDeCampo.RadioMinimoDeCrater), Vida);
             return c;
         }
     }

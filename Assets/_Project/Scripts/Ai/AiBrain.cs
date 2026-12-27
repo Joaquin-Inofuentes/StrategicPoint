@@ -1208,6 +1208,8 @@ namespace SP.Ai
                     // disparando (ver AiBrain.Tactica). Corriendo hacia ella no
                     // dispara este tick.
                     if (TickCoberturaTactica(dt)) break;
+                    // Sin cobertura, un crater cercano sirve de parapeto (cuerpo a tierra adentro).
+                    if (!enCobertura && BuscaCoberturaSolo && TickCrater(dt)) break;
 
                     // Pedido explicito ("se agachan y disparan?"): mismo
                     // SetCrouching de G2 que ya usa el jugador con Ctrl --
@@ -1222,7 +1224,7 @@ namespace SP.Ai
                     else if (enCobertura)
                         self.Motor.SetCrouching(true);
                     else
-                        self.Motor.SetCrouching(AgachadoTactico(dt) || PuedeDispararAgachado(dt));   // WP4 (#080): a cielo abierto agachado solo si desde agachado se ve al blanco; #227: ademas al recargar y al azar entre rafagas
+                        self.Motor.SetCrouching(EnCrater || AgachadoTactico(dt) || PuedeDispararAgachado(dt));   // WP4 (#080): a cielo abierto agachado solo si desde agachado se ve al blanco; #227: ademas al recargar y al azar entre rafagas
 
                     self.Motor.LookTowards(target.transform.position, dt);
                     self.Weapon.Tick(dt);

@@ -34,6 +34,7 @@ namespace SP.Presentation
             {
                 isBroken = true;
                 EventBus.Instance.Publish(new LuminariaRotaEvent(hitPoint));
+                SP.Efectos.InfluenciaDeCampo.VidrioRoto(hitPoint, new Vector3(hitPoint.x, Application.isPlaying ? DestruccionDeVehiculo.AlturaDelPiso(hitPoint) : 0f, hitPoint.z));
                 BreakLamp(hitPoint);
             }
         }

@@ -3,7 +3,20 @@
 Mecanismo: `GatedCueBus` publica por un `ICueVariator` (`Variantes/VarianteEfectos`). Semilla determinista por posicion
 (0,1 m), identificador o tramo de tiempo. Ademas, los sonidos puntuales que salen por la compuerta usan 5 tonos.
 La influencia en la jugabilidad no vive aca: la implementa P2.10 (`InfluenciaDeCampo`).
-No hay entrada de calibre, arma, bando, fase ni distancia en los cues: esos ejes no se varian.
+No hay entrada de calibre, arma, bando, fase ni distancia en los cues: esos ejes se varian del lado del juego (abajo).
+
+## Variantes por arma, bando, superficie y explosivo
+
+Tablas en `Presentation/EstiloDeFuego.cs` (comprobacion COH-VAR-D). Jugador en colores frios, enemigo en calidos.
+
+| Efecto | Que cambia |
+|---|---|
+| Trazadora (8 armas x 2 bandos) | forma (barra, aguja, gota, punteada, cometa, bloque), color, grosor, largo y halo. EX-04 toma el color de la bala |
+| Fogonazo | forma (lengua, estrella, abanico, lanza, disco, trifido), color, duracion y chispas |
+| Impacto (9 superficies; calibre) | sprite, color, duracion, subida y dispersion |
+| Explosion (canon, granada, cohete, demolicion, barril) | color de fuego y humo, duraciones, columna o anillo rasante, esquirlas; la superficie cambia lo que salta y el bando tine el fuego |
+
+Sin variar por fase ni distancia. Morteros, dron y fogonero conservan su dibujo propio. Las trazadoras de vehiculo enemigo conservan la de contraste.
 
 | Efecto | Variantes | Parametros tocados | Comprobacion |
 |---|---|---|---|

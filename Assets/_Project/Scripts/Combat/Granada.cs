@@ -282,7 +282,7 @@ namespace SP.Combat
             var pos = transform.position;
             Explotadas++;
             Activas.Remove(this);
-            Projectile.ExplodeAt(pos + Vector3.up * 0.15f, RadioDeExplosion, Dano, duenoId, duenoBando);
+            Projectile.ExplodeAt(pos + Vector3.up * 0.15f, RadioDeExplosion, Dano, duenoId, duenoBando, tipo: SP.Presentation.TipoDeExplosion.Granada);
             Projectile.DestruirObstaculosEnRadio(pos + Vector3.up * 0.15f, RadioDeDestruccion, duenoId);
             EventBus.Instance.Publish(new GrenadeExplodedEvent(duenoId, pos));
             Destroy(gameObject);

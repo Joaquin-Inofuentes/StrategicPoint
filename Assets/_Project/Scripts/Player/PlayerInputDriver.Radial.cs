@@ -361,15 +361,15 @@ namespace SP.Player
                         if (sub == MenuDeOrdenes.SubSuprimir)
                         {
                             foreach (var s in todos) if (s.Brain != null) s.Brain.OrdenSuprimir(puntoTactico);
-                            Avisar("FUEGO DE SUPRESION");
+                            AvisarDeCombate("FUEGO DE SUPRESION");
                             GameLog.Line($"Radial: {todos.Count} aliados suprimen {puntoTactico}");
                             return true;
                         }
                         // GRANADA: la lanza el aliado mas cercano al punto que tenga y alcance
                         todos.Sort((a, b) => (a.transform.position - puntoTactico).sqrMagnitude.CompareTo((b.transform.position - puntoTactico).sqrMagnitude));
                         foreach (var s in todos)
-                            if (s.Brain != null && s.Brain.OrdenLanzarGranada(puntoTactico)) { Avisar(s.DisplayName.ToUpperInvariant() + ": GRANADA!"); return true; }
-                        RejectOrder("NADIE TIENE GRANADAS O NO ALCANZA");
+                            if (s.Brain != null && s.Brain.OrdenLanzarGranada(puntoTactico)) { AvisarDeCombate(s.DisplayName.ToUpperInvariant() + ": GRANADA!"); return true; }
+                        RejectOrder(SP.Presentation.Subtitulos.AvisoDeCombate("NADIE TIENE GRANADAS O NO ALCANZA"));
                         return false;
                     }
                     if (objetivo == null || dest.Count == 0) { RejectOrder(dest.Count == 0 ? (sub <= 0 ? "NADIE A QUIEN ORDENAR" : quien) : "NO HAY A QUIEN ATACAR"); return false; }
@@ -744,6 +744,12 @@ namespace SP.Player
             if (!dem.IniciarComoAliado(marcador, out motivo)) { RejectOrder(motivo); return false; }
             Avisar(asalto.DisplayName.ToUpperInvariant() + " VA A DEMOLER");
             return true;
+        }
+
+        void AvisarDeCombate(string texto)
+        {
+            var visible = SP.Presentation.Subtitulos.AvisoDeCombate(texto);
+            if (visible != null) Avisar(visible);
         }
 
         void Avisar(string texto)

@@ -412,7 +412,7 @@ namespace SP.Niveles
             if (t == null) return;
             var p = t.transform.position;
             Avisar("EXPLOTA EL TANQUE " + (i + 1), 2f);
-            if (Application.isPlaying) Projectile.ExplodeAt(p, RadioDeExplosionDeTanque, 160, -1, null);
+            if (Application.isPlaying) Projectile.ExplodeAt(p, RadioDeExplosionDeTanque, 160, -1, null, tipo: SP.Presentation.TipoDeExplosion.Barril);
             if (Application.isPlaying) t.Demoler(p + Vector3.back * 4f, 12f);
             Incendiar(new Vector3(p.x, 0f, p.z), 5f);
         }
@@ -425,7 +425,7 @@ namespace SP.Niveles
             c.SetActive(true);
             cerrados++;
             var p = c.transform.position;
-            if (Application.isPlaying) Projectile.ExplodeAt(p, 5f, 30, -1, null);
+            if (Application.isPlaying) Projectile.ExplodeAt(p, 5f, 30, -1, null, tipo: SP.Presentation.TipoDeExplosion.Barril);
             Incendiar(new Vector3(p.x, 0f, p.z), 3f);
         }
 

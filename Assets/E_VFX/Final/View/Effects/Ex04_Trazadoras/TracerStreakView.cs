@@ -22,6 +22,7 @@ namespace DaVinci.VFXFinal.View.Effects
         private static readonly int LengthId = Shader.PropertyToID("_Largo");
         private static readonly int IntensityId = Shader.PropertyToID("_Intensidad");
         private static readonly int SeedId = Shader.PropertyToID("_Semilla");
+        private static readonly int ColorId = Shader.PropertyToID("_ColorTrazadora");
 
         [Tooltip("Renderer de la malla M_Trazadora (en esta misma raíz).")]
         [SerializeField]
@@ -37,6 +38,19 @@ namespace DaVinci.VFXFinal.View.Effects
         private float _seed;
         private bool _running;
         private bool _finished = true;
+
+        private Color? _tint;
+
+        /// <summary>Color propio de este trazo (bando y arma de la bala); null = el del material.</summary>
+        public void Tint(Color? color)
+        {
+            if (color == null && _tint != null)
+            {
+                _driver?.Clear();
+            }
+
+            _tint = color;
+        }
 
         /// <summary>Renderer del trazo (para builders).</summary>
         public void Configure(Renderer renderer)
@@ -162,6 +176,11 @@ namespace DaVinci.VFXFinal.View.Effects
                 _driver.SetFloat(LengthId, Mathf.Max(CurrentLength, _config.MinScaleLength));
                 _driver.SetFloat(IntensityId, intensity);
                 _driver.SetFloat(SeedId, _seed);
+                if (_tint.HasValue)
+                {
+                    _driver.SetColor(ColorId, _tint.Value);
+                }
+
                 _driver.Apply();
             }
         }
