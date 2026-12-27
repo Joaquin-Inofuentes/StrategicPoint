@@ -851,7 +851,7 @@ namespace SP.Combat
             {
                 var c = bufferCascos[i];
                 if (c == null || !c.enabled || c.isTrigger) continue;
-                Vector3 p = c is MeshCollider mc && !mc.convex ? c.bounds.ClosestPoint(punto) : c.ClosestPoint(punto);
+                Vector3 p = c.PuntoMasCercano(punto);
                 float d = Vector3.Distance(p, punto);
                 if (d < mejor) mejor = d;
             }
@@ -941,12 +941,12 @@ namespace SP.Combat
                     var luminaria = c.GetComponentInParent<SP.Presentation.Luminaria>();
                     if (luminaria != null)
                     {
-                        if (Vector3.Distance(c.ClosestPoint(point), point) <= AlcanceDeExplosionSobreLuminarias) luminaria.TakeDamage(1000, point);
+                        if (Vector3.Distance(c.PuntoMasCercano(point), point) <= AlcanceDeExplosionSobreLuminarias) luminaria.TakeDamage(1000, point);
                         continue;
                     }
                     var marca = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                     if (marca == null || marca.IsCollapsed || !marcasGolpeadas.Add(marca)) continue;
-                    float d = Vector3.Distance(c.ClosestPoint(point), point);
+                    float d = Vector3.Distance(c.PuntoMasCercano(point), point);
                     float k = 1f - Mathf.Clamp01(d / Mathf.Max(0.1f, radius));
                     marca.TakeDamage(DanoAPropio(marca, Mathf.Max(1, Mathf.RoundToInt(damage * FactorDanoDeExplosionAObstaculos * Mathf.Lerp(0.35f, 1f, k))), ownerId), point);
                 }
@@ -969,7 +969,7 @@ namespace SP.Combat
                 if (c == null) continue;
                 var marca = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                 if (marca == null || marca.IsCollapsed || !marca.EsDestruible || pendientesDeGranada.Contains(marca)) continue;
-                if (Vector3.Distance(c.ClosestPoint(point), point) > radius) continue;
+                if (Vector3.Distance(c.PuntoMasCercano(point), point) > radius) continue;
                 pendientesDeGranada.Add(marca);
             }
             var lista = pendientesDeGranada.ToArray();
@@ -1276,7 +1276,7 @@ namespace SP.Combat
             // Sin collider no hay con que afinar: se conserva el
             // comportamiento viejo en vez de volverlo invulnerable.
             if (cuerpo == null) return true;
-            var cercano = cuerpo.ClosestPoint(punto);
+            var cercano = cuerpo.PuntoMasCercano(punto);
             if ((cercano - punto).sqrMagnitude > RadioDeBala * RadioDeBala) return false;
 
             // El headshot ya NO se decide aca (Bug #094): lo resuelve la caja de la cabeza contra el tramo, arriba. Este es solo el

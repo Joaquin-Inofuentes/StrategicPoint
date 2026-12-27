@@ -171,7 +171,7 @@ namespace SP.Core
                     var c = bufCol[i]; if (c == null) continue;
                     var raiz = c.transform; if (raiz.IsChildOf(yo.transform) || (v != null && raiz.IsChildOf(v.transform))) continue;
                     if (c is TerrainCollider) continue;
-                    float d = Vector3.Distance(c.ClosestPoint(centro), centro);
+                    float d = Vector3.Distance(c.PuntoMasCercano(centro), centro);
                     cerca.Add((d, $"{c.name}({LayerMask.LayerToName(c.gameObject.layer)}) {d:0.0}m"));
                 }
                 cerca.Sort((a, b) => a.d.CompareTo(b.d));

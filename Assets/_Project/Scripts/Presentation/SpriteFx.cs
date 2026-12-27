@@ -29,12 +29,10 @@ namespace SP.Presentation
         }
 
         // Carga y arma todos los sprites de impacto durante la carga del nivel, no en plena explosion.
-        public static int Precargar()
+        public static IEnumerable<bool> PrecargarPorPasos()
         {
-            int n = 0;
             foreach (var tex in Resources.LoadAll<Texture2D>(Carpeta.TrimEnd('/')))
-                if (tex != null && Obtener(tex.name) != null) n++;
-            return n;
+                if (tex != null) yield return Obtener(tex.name) != null;
         }
     }
 

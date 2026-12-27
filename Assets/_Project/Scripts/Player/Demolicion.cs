@@ -80,7 +80,7 @@ namespace SP.Player
         {
             var col = m.GetComponent<Collider>();
             if (col == null) return float.MaxValue;
-            var p = col.ClosestPoint(s.transform.position);
+            var p = col.PuntoMasCercano(s.transform.position);
             var d = p - s.transform.position; d.y = 0f;
             return d.magnitude;
         }
@@ -228,7 +228,7 @@ namespace SP.Player
             motivo = null;
             if (yo == null || yo.Health == null || !yo.Health.IsAlive) { motivo = "NO DISPONIBLE"; return false; }
             var col = m.GetComponent<Collider>();
-            var cerca = col != null ? col.ClosestPoint(yo.transform.position) : m.transform.position;
+            var cerca = col != null ? col.PuntoMasCercano(yo.transform.position) : m.transform.position;
             var dir = yo.transform.position - cerca; dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) dir = -yo.transform.forward;
             puntoDeCarga = cerca + dir.normalized * 2.4f;
@@ -387,7 +387,7 @@ namespace SP.Player
         {
             if (objetivo == null) return;
             var col = objetivo.GetComponent<Collider>();
-            var punto = col != null ? col.ClosestPoint(yo.transform.position) : objetivo.transform.position;
+            var punto = col != null ? col.PuntoMasCercano(yo.transform.position) : objetivo.transform.position;
             AccionesEnCurso.Reportar(yo, "DETONANDO", punto, Progreso, (1f - Progreso) * Demolicion.SegundosPara(objetivo), objetivo.transform);
         }
 
@@ -468,7 +468,7 @@ namespace SP.Player
             }
             if (carga != null && col != null)
             {
-                var p = col.ClosestPoint(transform.position);
+                var p = col.PuntoMasCercano(transform.position);
                 carga.transform.position = p + Vector3.up * 0.25f;
                 float k = 0.5f + 0.5f * Mathf.Sin(Time.time * (6f + Progreso * 20f));
                 carga.GetComponent<MeshRenderer>().enabled = k > 0.35f;

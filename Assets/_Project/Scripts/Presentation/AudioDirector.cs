@@ -555,12 +555,23 @@ namespace SP.Presentation
         // Reloj
         // ------------------------------------------------------------------
 
-        // unscaledTime y NO Time.time: la pausa pone Time.timeScale en 0 y
-        // la camara lenta de la ultima baja (KillFeedbackDirector) lo pone
-        // en 0.25, pero el audio NO sigue al timeScale -- un clip de 0.2 s
-        // sigue durando 0.2 s reales. Con Time.time una voz lanzada antes de
-        // pausar no vencia NUNCA y el pool se quedaba sin voces para siempre.
-        static float Now => Time.unscaledTime;
+        // NO es Time.time (la pausa y la camara lenta paran o estiran timeScale y el audio no lo sigue) ni unscaledTime a secas:
+        // en la grabacion cuadro a cuadro el juego corre mas lento que el reloj real y el audio avanza captureDeltaTime por cuadro.
+        // Las voces 3D se frenan con AudioListener.pause; las 2D (ignoreListenerPause) siguen.
+        static float relojDeMundo, relojDeInterfaz;
+        static int cuadroDelReloj = -1;
+
+        static void AvanzarReloj()
+        {
+            if (cuadroDelReloj == Time.frameCount) return;
+            cuadroDelReloj = Time.frameCount;
+            float dt = Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+            relojDeInterfaz += dt;
+            if (!AudioListener.pause) relojDeMundo += dt;
+        }
+
+        static float Now { get { AvanzarReloj(); return relojDeMundo; } }
+        static float NowUi { get { AvanzarReloj(); return relojDeInterfaz; } }
 
         // ------------------------------------------------------------------
         // Reproduccion
@@ -638,6 +649,7 @@ namespace SP.Presentation
             UltimoSonidoTapado = tapado;
             // Perfil espacial: se reescribe en cada reproduccion (la voz es del pool y la usa cualquiera).
             src.spatialBlend = 1f;
+            src.ignoreListenerVolume = !LeAfectaLaSordera(channel) || (perfil.max == PerfilEspacial.Voz.max && perfil.min == PerfilEspacial.Voz.min);
             src.rolloffMode = perfil.rolloff;
             src.minDistance = perfil.min;
             src.maxDistance = perfil.max;
@@ -659,6 +671,9 @@ namespace SP.Presentation
             return true;
         }
 
+        // La sordera baja AudioListener.volume: la interfaz y las voces no la sufren (ignoreListenerVolume).
+        public static bool LeAfectaLaSordera(SfxChannel c) => c != SfxChannel.Ui && c != SfxChannel.Voice;
+
         // Voz 2D: interfaz y ambiente. Sin posicion, sin filtro y sin
         // atenuacion, asi que la audibilidad es solo volumen por prioridad.
         public bool PlayFlat(AudioClip clip, SfxChannel channel, float volume, float priority, float pitch = 0f)
@@ -674,7 +689,7 @@ namespace SP.Presentation
             float audibility = volume * Mathf.Max(0f, priority);
             if (audibility <= 0f) return false;
 
-            float now = Now;
+            float now = NowUi;
             int slot = SelectVictim(voices2D, audibility, now);
             if (slot < 0)
             {
@@ -687,6 +702,7 @@ namespace SP.Presentation
 
             src.clip = clip;
             src.volume = finalVolume;
+            src.ignoreListenerVolume = !LeAfectaLaSordera(channel);
             src.priority = Mathf.Clamp(255 - Mathf.RoundToInt(Mathf.Clamp01(priority) * 255f), 0, 255);
 
             float tono = pitch > 0f ? pitch : NextPitch();
@@ -796,7 +812,7 @@ namespace SP.Presentation
         {
             float now = Now;
             ReapExpired(voices3D, now);
-            ReapExpired(voices2D, now);
+            ReapExpired(voices2D, NowUi);
         }
 
         static void ReapExpired(VoiceState[] voices, float now)
@@ -839,11 +855,11 @@ namespace SP.Presentation
         // ActiveVoiceCount es siempre VoiceCount.
         public int VoiceCount => Voice3DBudget + Voice2DBudget;
 
-        public int FreeVoiceCount => CountIdle(voices3D, Voice3DBudget, Now) + CountIdle(voices2D, Voice2DBudget, Now);
+        public int FreeVoiceCount => CountIdle(voices3D, Voice3DBudget, Now) + CountIdle(voices2D, Voice2DBudget, NowUi);
         public int ActiveVoiceCount => VoiceCount - FreeVoiceCount;
 
         public int Active3DVoiceCount => Voice3DBudget - CountIdle(voices3D, Voice3DBudget, Now);
-        public int Active2DVoiceCount => Voice2DBudget - CountIdle(voices2D, Voice2DBudget, Now);
+        public int Active2DVoiceCount => Voice2DBudget - CountIdle(voices2D, Voice2DBudget, NowUi);
 
         static int CountIdle(VoiceState[] voices, int budget, float now)
         {

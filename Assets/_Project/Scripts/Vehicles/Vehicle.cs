@@ -549,7 +549,7 @@ namespace SP.Vehicles
             var col = ColliderPrincipal();
             if (col == null) return transform.position;
 
-            var puntoEnCaja = col.ClosestPoint(desde);
+            var puntoEnCaja = col.PuntoMasCercano(desde);
             // ClosestPoint devuelve un punto SOBRE la superficie (o adentro
             // si 'desde' ya estaba adentro) -- se empuja hacia afuera en la
             // direccion desde el centro del collider, para que el destino

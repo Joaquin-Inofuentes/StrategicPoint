@@ -33,7 +33,7 @@ namespace DaVinci.VFXFinal.Cursada.View
 
         private void Setup(Material glass, Material wiperMask, int layer, float scale)
         {
-            _clear = new RenderTexture(512, 512, 0, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_ParabrisasRT" };
+            _clear = new RenderTexture(512, 512, 16, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_ParabrisasRT" };
 
             var pane = GameObject.CreatePrimitive(PrimitiveType.Quad);
             pane.name = "VFXF_Cursada_Vidrio";

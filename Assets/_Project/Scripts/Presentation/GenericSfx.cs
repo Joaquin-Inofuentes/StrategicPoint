@@ -63,21 +63,32 @@ namespace SP.Presentation
         }
 
         // Bug #052: cada sonido se cargaba (Resources.LoadAll + datos de audio) la primera vez que sonaba, en pleno combate.
-        public static int Precargar()
+        // Por pasos (un clip por paso) y con TODAS las variantes: cargar, hornear (distorsion/graves) y medir la sonoridad de
+        // cada una, para que nada de eso caiga en el primer disparo. Cada paso devuelve true si cargo datos de audio.
+        public static IEnumerable<bool> PrecargarPorPasos()
         {
-            int n = 0;
             foreach (SfxKind k in System.Enum.GetValues(typeof(SfxKind)))
             {
-                Get(k);
-                if (realClipsCache.TryGetValue(k.ToString(), out var arr) && arr != null)
-                    foreach (var c in arr) if (c != null && c.loadState == AudioDataLoadState.Unloaded) { c.LoadAudioData(); n++; }
+                if (PickReal(k.ToString()) == null) { AudioDirector.RecorteDe(Get(k)); yield return false; continue; }
+                foreach (var c in realClipsCache[k.ToString()])
+                    foreach (var paso in Preparar(c, k == SfxKind.Explosion || k == SfxKind.CannonBody ? k : (SfxKind?)null, k == SfxKind.Shoot)) yield return paso;
             }
             foreach (WeaponKind w in System.Enum.GetValues(typeof(WeaponKind)))
             {
-                var c = GetWeaponShot(w);
-                if (c != null && c.loadState == AudioDataLoadState.Unloaded) { c.LoadAudioData(); n++; }
+                if (PickReal("Shot_" + w) == null) { AudioDirector.RecorteDe(GetWeaponShot(w)); yield return false; continue; }
+                foreach (var c in realClipsCache["Shot_" + w])
+                    foreach (var paso in Preparar(c, null, true)) yield return paso;
             }
-            return n;
+        }
+
+        static IEnumerable<bool> Preparar(AudioClip c, SfxKind? conGraves, bool disparo)
+        {
+            if (c == null) yield break;
+            bool cargo = c.loadState == AudioDataLoadState.Unloaded;
+            if (cargo) c.LoadAudioData();
+            for (int i = 0; i < 120 && c.loadState == AudioDataLoadState.Loading; i++) yield return false;
+            AudioDirector.RecorteDe(conGraves.HasValue ? ConGraves(conGraves.Value, c) : disparo ? Distorsionar(c) : c);
+            yield return cargo;
         }
 
         public static AudioClip Get(SfxKind kind)

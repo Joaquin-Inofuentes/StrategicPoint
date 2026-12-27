@@ -734,7 +734,7 @@ namespace SP.Combat
                 var m = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                 if (m == null || m.IsCollapsed || m.SoloExplosiones) continue;
                 if (SP.Presentation.DestructibilidadDelNivel.PorDiseno(c) != null) continue;
-                var to = c.ClosestPoint(owner.transform.position + Vector3.up) - owner.transform.position; to.y = 0f;
+                var to = c.PuntoMasCercano(owner.transform.position + Vector3.up) - owner.transform.position; to.y = 0f;
                 float d = to.magnitude;
                 if (d > KnifeRange) continue;
                 if (d > 0.3f && Vector3.Angle(owner.transform.forward, to) > KnifeArcDeg) continue;

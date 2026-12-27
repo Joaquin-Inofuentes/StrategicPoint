@@ -487,7 +487,7 @@ namespace SP.Ai
             yendoACobertura = true;
             PlanPathTo(punto);
             // Un solo grito por escuadra cada 6 s (sonaba 37 veces en 2 min), y con su sonido, no el de "enemigo a la vista".
-            if (Time.time >= proximoGrito || proximoGrito - Time.time > SegundosEntreGritos)   // lo segundo: partida nueva
+            if (Time.time >= proximoGrito || proximoGrito - Time.time > SegundosEntreGritos + 0.1f)   // lo segundo: partida nueva (con margen: el redondeo lo gritaba dos veces)
             {
                 proximoGrito = Time.time + SegundosEntreGritos;
                 Feedback.Accion(SfxKind.CoverTake, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.45f);
