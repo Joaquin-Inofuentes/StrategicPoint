@@ -26,7 +26,7 @@ Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularC
 - `TOT-GOAP-COSTO`, 12 agentes en SC_Dominio, 1200 cuadros: media 0,034–0,050 ms/cuadro (percibir + planificar + ejecutar); peor cuadro 0,20–0,80 ms (el criterio es la media y el plan suelto) según la corrida; peor plan suelto 0,002 ms; 11,6–11,7 agentes con plan de media. La prueba usa 1 oficial por soldado para llegar a 12; en partida son 1 de cada 6.
 - `TOT-GOAP-BASURA`: 0 asignaciones en 300 cuadros con 12 agentes, sin contar el registro de planes (una línea de log cuando un plan cambia, revisado 1 vez por segundo).
 - `TOT-GOAP-MODOS`: plan y línea `[GOAP]` en los 9 casos (nivel1, operacion, nivel3, nivel4, nivel5, dominio, bandera, rts, moba). En los de soldados la prueba acerca un aliado a un oficial para forzar el contacto; en nivel5, que no tiene enemigos al empezar, los crea con `CrearEnemigo`.
-- Sobre `coord-total` fusionada: coherencia 279 OK y 2 fallas (`COH-AMB-06`, `COH-BES-12`, las de la línea base; salen con el mismo mensaje con `-goapoff`), suite `HeadlessTestRunner.RunAll` en verde (exit 0), `ChecksTotal.CorrerTodos` en verde (exit 0).
+- Sobre la última `coord-total` fusionada (commit 8be9f4e5): suite en verde, coherencia 345 OK y 0 fallas, `ChecksTotal` 68 en verde. Un conflicto en `Moba/JuegoMoba.Empezar` con sub11: quedan las dos líneas.
 - `TOT-GOAP-JUEGO` (Dominio, modo Editor): sin munición planifica `TomarCobertura>RecargarCubierto` y recupera munición; herido planifica `Retirarse` y se aleja; con un compañero caído planifica `IrAlCaido>Reanimar` y lo levanta. El plan pedía el Polígono; se corrió en SC_Dominio.
 
 ## Segunda vuelta: en Play y efecto en el equilibrio
