@@ -93,10 +93,10 @@ namespace SP.Zombis
         protected virtual bool DirectorActivo => Fase == FaseDelNivel.Fusibles || Fase == FaseDelNivel.Tablero;
         public float Cegado(int jugador) => cegado[jugador];
         // Equilibrio del capitulo (la supervivencia usa los suyos): golpe y paso de los infectados, tamano de las hordas y punteria de los bots.
-        protected virtual float FuerzaDeInfectados => 1.8f;
+        protected virtual float FuerzaDeInfectados => Capitulo == 1 ? 2.5f : 1.8f;
         protected virtual float PrisaDeInfectados => 1.3f;
         protected virtual float TamanoDeHordas => 2f;
-        protected virtual float ErrorDeBots => 7f;
+        protected virtual float ErrorDeBots => Capitulo == 1 ? 9f : 7f;
         protected virtual float ReaccionDeBots => 0.7f;
         protected virtual float RafagaDeBots => 0.38f;        // fraccion de cada ciclo en la que disparan
         protected virtual float EmpujonesDeBots => 0.5f;      // probabilidad por segundo con uno encima

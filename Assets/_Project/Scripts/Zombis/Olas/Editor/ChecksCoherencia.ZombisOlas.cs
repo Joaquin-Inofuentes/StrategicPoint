@@ -80,6 +80,29 @@ namespace SP.EditorTools
             return FormulaDeOlas.MareaDe(6, 3) != FormulaDeOlas.MareaDe(11, 3) ? null : "la marea no cambia";
         }
 
+        [Coherencia("COH-ZOL-06 las olas traen Zancudo y Odre; el Odre ciega y suma infectados al reventar")]
+        static string OlasEspeciales() => ConArena("Estacion", a =>
+        {
+            for (int ola = 1; ola < 4; ola++) if (FormulaDeOlas.Zancudos(ola) != 0) return "zancudo antes de tiempo";
+            if (FormulaDeOlas.Zancudos(6) < 1 || FormulaDeOlas.Odres(6) < 1) return "la ola 6 no trae zancudo u odre";
+            typeof(ArenaDeOlas).GetProperty("Ola").SetValue(a, 5);
+            a.EmpezarOla();
+            InfectadoOdre odre = null; bool zancudo = false;
+            foreach (var s in a.Supervivientes) s.Salud.Initialize(SupervivienteZombi.PrimerId + s.Jugador, 100000);
+            for (int i = 0; i < 1200 && (odre == null || !zancudo); i++)
+            {
+                a.Paso(0.05f);
+                foreach (var e in a.Especiales) { zancudo |= e is InfectadoZancudo; if (e is InfectadoOdre o && o.Salud.IsAlive) odre = o; }
+            }
+            if (odre == null || !zancudo) return "no aparecieron: odre " + (odre != null) + " zancudo " + zancudo;
+            var yo = a.Supervivientes[0];
+            odre.transform.position = yo.transform.position - Vector3.up + Vector3.forward * 1.5f;
+            int antes = a.Pendientes;
+            odre.Salud.TakeDamage(999, -1);
+            a.Paso(0.05f);
+            return a.Cegado(0) > 0f && a.Pendientes >= antes + 4 ? null : "sin ceguera u horda: " + a.Cegado(0) + " pendientes " + antes + " -> " + a.Pendientes;
+        });
+
         [Coherencia("COH-ZOL-02 la barricada frena a los infectados, se rompe y se compra de nuevo")]
         static string OlasBarricada() => ConArena("Estacion", a =>
         {

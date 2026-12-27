@@ -13,7 +13,7 @@ namespace SP.Zombis.Olas
         Text titulo, detalle, chapas, cartel, aviso, municion;
         readonly Text[] nombre = new Text[4];
         readonly Image[] barra = new Image[4];
-        Image dano, progreso, progresoFondo, mira;
+        Image dano, ceguera, progreso, progresoFondo, mira;
         GameObject pausa, final;
         float cartelHasta, danoActual;
         static readonly Color Dorado = new Color(1f, 0.85f, 0.4f);
@@ -41,6 +41,7 @@ namespace SP.Zombis.Olas
             var centro = new Vector2(0.5f, 0.5f);
 
             dano = Panel(raiz, "Dano", new Color(0.6f, 0f, 0f, 0f), Vector2.zero, Vector2.one);
+            ceguera = Panel(raiz, "Ceguera", Color.clear, Vector2.zero, Vector2.one);
             juego = Panel(raiz, "Juego", Color.clear, Vector2.zero, Vector2.one).rectTransform;
             titulo = Texto(juego, 30, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(900f, 40f), Color.white);
             detalle = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(1100f, 26f), new Color(0.85f, 0.9f, 1f));
@@ -90,6 +91,8 @@ namespace SP.Zombis.Olas
 
         public void Cartel(string s) { cartel.text = s; cartelHasta = 4f; }
         public void Golpe(float fuerza) => danoActual = Mathf.Min(0.45f, danoActual + fuerza);
+        // Salmuera del Odre en los ojos: tapa la vista y se va en el ultimo segundo y medio.
+        public void Ceguera(float segundos) => ceguera.color = new Color(0.86f, 0.92f, 0.95f, Mathf.Clamp01(segundos / 1.5f) * 0.82f);
 
         public void Refrescar(ArenaDeOlas a, SupervivienteZombi yo, float dt)
         {

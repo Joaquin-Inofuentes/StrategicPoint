@@ -61,7 +61,9 @@ namespace SP.Zombis.Olas
         readonly SupervivienteZombi[] atendiendo = new SupervivienteZombi[4];
         readonly HashSet<Infectado> contadas = new HashSet<Infectado>();
         readonly List<Vector3> candidatos = new List<Vector3>();
-        int pendientes, anzuelosPendientes, campanerosPendientes, especialesCreados;
+        int pendientes, anzuelosPendientes, campanerosPendientes, zancudosPendientes, odresPendientes, especialesCreados;
+        readonly float[] cegado = new float[4];
+        public float Cegado(int jugador) => cegado[jugador];
         float proximoSalado, proximoEspecial;
 
         public int VivosDeLaOla
@@ -222,6 +224,8 @@ namespace SP.Zombis.Olas
             pendientes = FormulaDeOlas.Cantidad(Ola, Jugadores);
             anzuelosPendientes = FormulaDeOlas.Anzuelos(Ola);
             campanerosPendientes = FormulaDeOlas.Campaneros(Ola, Marea);
+            zancudosPendientes = FormulaDeOlas.Zancudos(Ola);
+            odresPendientes = FormulaDeOlas.Odres(Ola);
             proximoSalado = 0f; proximoEspecial = 4f; TiempoDeLaOla = 0f; Jefe = null;
             Cambiar(EstadoDeOlas.Ola);
             Sonar("grito");
@@ -265,25 +269,65 @@ namespace SP.Zombis.Olas
                 proximoSalado = FormulaDeOlas.Intervalo(Ola);
             }
             proximoEspecial -= dt;
-            if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes <= 0 || !ElegirAparicion(out var q)) return;
-            proximoEspecial = 8f;
-            if (anzuelosPendientes > 0)
+            if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes + zancudosPendientes + odresPendientes <= 0 || !ElegirAparicion(out var q)) return;
+            proximoEspecial = 6f;
+            if (zancudosPendientes > 0 && zancudosPendientes >= anzuelosPendientes)
+            {
+                zancudosPendientes--;
+                var z = Infectado.Crear<InfectadoZancudo>(especiales, 700 + especialesCreados++, "Zancudo");
+                z.AlClavar = x => { Sonar("salto"); Avisar($"¡El Zancudo inmovilizo a {x.Presa.Nombre}! Empujalo"); };
+                Sumar(z, q);
+            }
+            else if (odresPendientes > 0 && odresPendientes >= campanerosPendientes)
+            {
+                odresPendientes--;
+                var o = Infectado.Crear<InfectadoOdre>(especiales, 700 + especialesCreados++, "Odre");
+                o.AlReventar = Reventar;
+                Sumar(o, q);
+            }
+            else if (anzuelosPendientes > 0)
             {
                 anzuelosPendientes--;
                 var a = Infectado.Crear<InfectadoAnzuelo>(especiales, 700 + especialesCreados++, "Anzuelo");
                 a.AlLanzar = x => { Sonar("cable"); Avisar($"¡El Anzuelo agarro a {x.Presa.Nombre}!"); };
-                a.Aparecer(q); Especiales.Add(a);
+                Sumar(a, q);
             }
             else
             {
                 campanerosPendientes--;
                 var c = Infectado.Crear<InfectadoCampanero>(especiales, 700 + especialesCreados++, "Campanero");
                 c.AlGritar = x => { Sonar("grito"); Avisar("¡El Campanero llamo a la horda!"); pendientes += 6; };
-                c.Aparecer(q); c.Alerta = true; Especiales.Add(c);
+                Sumar(c, q); c.Alerta = true;
             }
         }
 
-        public bool OlaLimpia => pendientes == 0 && anzuelosPendientes == 0 && campanerosPendientes == 0 && VivosDeLaOla == 0;
+        void Sumar(Infectado e, Vector3 donde)
+        {
+            e.Aparecer(donde);
+            e.Fuerza = FormulaDeOlas.Fuerza(Ola); e.Prisa = FormulaDeOlas.Prisa(Ola);
+            Especiales.Add(e);
+        }
+
+        // El Odre revienta: ciega y lastima a los que estan cerca y a la vista, y la salmuera atrae mas infectados.
+        void Reventar(InfectadoOdre odre)
+        {
+            Sonar("revienta");
+            Vector3 centro = odre.transform.position;
+            bool alcanzo = false;
+            foreach (var s in Supervivientes)
+            {
+                Vector3 d = s.transform.position - centro; d.y = 0f;
+                if (!s.Vivo || d.magnitude > InfectadoOdre.RadioDelEstallido || !Vision.Libre(centro + Vector3.up, s.transform.position)) continue;
+                cegado[s.Jugador] = InfectadoOdre.SegundosCegado;
+                if (s.EnPie) s.Salud.TakeDamage(Mathf.RoundToInt(InfectadoOdre.DanoDelEstallido * odre.Fuerza), odre.Id);
+                alcanzo = true;
+            }
+            if (!alcanzo || Estado != EstadoDeOlas.Ola) return;
+            pendientes += 5;
+            Avisar("¡El Odre revento! La salmuera atrae a la horda");
+        }
+
+        public bool OlaLimpia => pendientes == 0 && anzuelosPendientes == 0 && campanerosPendientes == 0 && zancudosPendientes == 0 && odresPendientes == 0 && VivosDeLaOla == 0;
 
         void TerminarOla()
         {
@@ -322,6 +366,7 @@ namespace SP.Zombis.Olas
             for (int i = 0; i < Jugadores; i++)
             {
                 var s = Supervivientes[i];
+                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
                 if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no gastan chapas
                 var antes = s.Estado;
                 s.Paso(dt);
@@ -330,6 +375,8 @@ namespace SP.Zombis.Olas
             }
             for (int i = 0; i < Jugadores; i++) Interactuar(Supervivientes[i], dt);
             Horda.Paso(dt);
+            float fuerza = FormulaDeOlas.Fuerza(Mathf.Max(1, Ola)), prisa = FormulaDeOlas.Prisa(Mathf.Max(1, Ola));
+            foreach (var i in Infectado.Vivos) { i.Fuerza = fuerza; i.Prisa = prisa; }
             for (int i = Especiales.Count - 1; i >= 0; i--)
             {
                 var e = Especiales[i];
@@ -346,7 +393,7 @@ namespace SP.Zombis.Olas
                 var v = vivos[i];
                 if (v.Salud.IsAlive || !contadas.Add(v)) continue;
                 Bajas++;
-                Chapas += v is JefeDeOlas ? FormulaDeOlas.ChapasPorJefe : v is InfectadoAnzuelo || v is InfectadoCampanero ? FormulaDeOlas.ChapasPorEspecial : FormulaDeOlas.ChapasPorBaja;
+                Chapas += v is JefeDeOlas ? FormulaDeOlas.ChapasPorJefe : v is InfectadoAnzuelo || v is InfectadoCampanero || v is InfectadoZancudo || v is InfectadoOdre ? FormulaDeOlas.ChapasPorEspecial : FormulaDeOlas.ChapasPorBaja;
             }
             bool quedaAlguien = false;
             foreach (var s in Supervivientes) quedaAlguien |= s.EnPie;

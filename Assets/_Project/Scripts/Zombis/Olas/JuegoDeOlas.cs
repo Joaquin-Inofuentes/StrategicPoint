@@ -239,6 +239,7 @@ namespace SP.Zombis.Olas
             if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
             vidaPrevia = yo.Salud.Current;
             Hud.Refrescar(Arena, yo, dt);
+            Hud.Ceguera(yo.Vivo ? Arena.Cegado(yo.Jugador) : 0f);
 
             int alertas = 0;
             foreach (var i in Infectado.Vivos) if (i.Salud.IsAlive) alertas++;
