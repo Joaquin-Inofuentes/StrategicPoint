@@ -7,24 +7,26 @@ namespace SP.Secuencias
     // Artillero de puerta: el helicoptero escolta un convoy por el valle. Camionetas, cohetes (se pueden derribar), drones y puestos.
     public sealed class MisionArtillero : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoArtillero.Iniciar(this);
         public override string Id => "artillero";
         public override string Titulo => "PUERTA ABIERTA";
         public override string Objetivo => "Cubrí al convoy desde el aire hasta la represa";
-        public override float Meta => 1300f;
-        public override float[] PuntosDeControl => new[] { 430f, 860f };
+        public override float Meta => 3000f;
+        public override float[] PuntosDeControl => new[] { 600f, 1200f, 1800f, 2400f };
         protected override string Motor => "heli";
         protected override float RumboBase => -90f;   // la puerta mira al valle (-X)
         protected override Vector2 LimiteDeRumbo => new Vector2(-70f, 70f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-60f, 8f);
         protected override float Cadencia => 0.075f;
         protected override float CalorPorTiro => 0.022f;
-        protected override float UmbralDeEsquiva => 3f;
+        protected override float UmbralDeEsquiva => 4f;
         public override Vector2 Esquiva => new Vector2(corrimiento, subida);
         public override float Escoltado => convoy;
         protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
         public override string Marcador => "[A/D] adelantar o frenar el helicóptero  [W/S] subir o bajar";
 
         float convoy = 100f, corrimiento, subida;
+        int camionetas;
         Transform heli, rotor, arma;
         readonly Transform[] camiones = new Transform[3];
 
@@ -135,7 +137,7 @@ namespace SP.Secuencias
                 float d = z;
                 En(d, () => Camioneta(i % 2 == 0 ? -12f : -16f, i % 2 == 0 ? 45f : -40f));
                 if (i % 2 == 1) En(d + 25f, () => Puesto(d + 95f, Azar(-38f, -24f)));
-                if (i % 3 == 2) En(d + 35f, () => { for (int k = 0; k < 3; k++) Dron(k); });
+                if (i % 2 == 0) En(d + 35f, () => { for (int k = 0; k < 3; k++) Dron(k); });
                 if (i % 5 == 4) En(d + 45f, () => Camioneta(-22f, -55f));
             }
         }
@@ -146,7 +148,8 @@ namespace SP.Secuencias
             t.name = "Camioneta";
             float z = Avance + desfase, x = lat;
             t.position = Punto(z, x);
-            var b = new Blanco { Tipo = "camioneta", T = t, Centro = new Vector3(0f, 1.6f, 0f), Radio = 2.4f, Vida = 12f, Cadencia = 3.6f, Dano = 6f, Alcance = 120f, AlEscoltado = true, Persistente = true };
+            var b = new Blanco { Tipo = "camioneta", T = t, Centro = new Vector3(0f, 1.6f, 0f), Radio = 2.4f, Vida = 16f, Cadencia = 3f, Dano = 10f, Alcance = 120f, AlEscoltado = true, Persistente = true };
+            if (++camionetas % 3 == 0) b.AlEscoltado = false;   // una de cada tres lleva el arma apuntada al helicoptero
             b.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + Mathf.Sin(yo.Edad * 0.5f) * 14f, (Velocidad + 9f) * dt);
@@ -169,7 +172,7 @@ namespace SP.Secuencias
             {
                 reloj -= dt;
                 if (reloj > 0f || Mathf.Abs(t.position.z - Avance) > 110f) return;
-                reloj = 5.5f;
+                reloj = 3.6f;
                 Cohete(yo.Posicion + Vector3.up);
             };
             Sumar(b);
@@ -182,8 +185,8 @@ namespace SP.Secuencias
             Piezas.Cono(t, "Cuerpo", Vector3.zero, 0.2f, 0.12f, 1.4f, Piezas.Acero, new Vector3(90f, 0f, 0f));
             Piezas.Bola(t, "Llama", new Vector3(0f, 0f, -0.9f), 0.32f, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
             Vector2 apuntado = Esquiva;
-            float edad = 0f, humo = 0f, duracion = 3.4f;
-            var b = new Blanco { Tipo = "cohete", T = t, Radio = 1.3f, Vida = 2f, Persistente = true, Proyectil = true };
+            float edad = 0f, humo = 0f, duracion = 3f;
+            var b = new Blanco { Tipo = "cohete", T = t, Radio = 1f, Vida = 3f, Persistente = true, Proyectil = true };
             b.Mover = (yo, dt) =>
             {
                 edad += dt; humo -= dt;
@@ -193,7 +196,7 @@ namespace SP.Secuencias
                 if ((destino - t.position).sqrMagnitude > 0.1f) t.rotation = Quaternion.LookRotation(destino - t.position);
                 if (humo <= 0f) { humo = 0.07f; Particula(t.position, 0.3f, 1.2f, 0.7f, Vector3.up * 0.5f, Piezas.Mat("estela", 0.75f, 0.74f, 0.72f)); }
                 if (edad < duracion - 0.15f) return;
-                if (Vector2.Distance(Esquiva, apuntado) < UmbralDeEsquiva) Herir(22f);
+                if (Vector2.Distance(Esquiva, apuntado) < UmbralDeEsquiva) Herir(34f);
                 else Hud.Cartel("¡ESQUIVADO!", 0.8f);
                 yo.Vivo = false;
                 Explosion(t.position + Vector3.left * 3f, 1.6f);
@@ -214,12 +217,12 @@ namespace SP.Secuencias
                 Piezas.Cono(t, "Helice", o, 0.55f, 0.55f, 0.05f, Piezas.Acero);
             }
             var rel = new Vector3(-48f - k * 8f, -6f + k * 3f, 30f + k * 14f);
-            var b = new Blanco { Tipo = "dron", T = t, Radio = 1.2f, Vida = 3f, Cadencia = 3f, Dano = 7f, Alcance = 55f, Persistente = true };
+            var b = new Blanco { Tipo = "dron", T = t, Radio = 1.2f, Vida = 4f, Cadencia = 2.8f, Dano = 16f, Alcance = 55f, Persistente = true };
             b.Mover = (yo, dt) =>
             {
                 rel = Vector3.MoveTowards(rel, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
                 t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
-                if (yo.Edad > 18f) Destruir(yo);
+                if (yo.Edad > 18f) { Explosion(yo.Posicion, 1.2f); Retirar(yo); }
             };
             Sumar(b);
         }
@@ -248,6 +251,7 @@ namespace SP.Secuencias
             var p = PosicionDelArtillero(Esquiva);
             heli.SetPositionAndRotation(p + Vector3.down * 1.75f, Quaternion.Euler(Mathf.Sin(Tiempo * 1.3f) * 0.8f, 0f, control.Lado * 1.5f));
             rotor.Rotate(0f, 900f * dt, 0f, Space.Self);
+            SP.Vfx.VfxModos.LavadoDeRotor(p);
         }
 
         protected override void PonerCamara(float dt)
@@ -261,6 +265,8 @@ namespace SP.Secuencias
 
         protected override Vector3 DestinoDelTiro(Blanco b, bool pega) =>
             b.AlEscoltado ? camiones[(int)b.Edad % camiones.Length].position + Vector3.up * 2f : base.DestinoDelTiro(b, pega);
+
+        protected override void AlPasarPunto() => convoy = Mathf.Min(100f, convoy + 30f);   // los mecanicos del puesto remiendan los camiones
 
         protected override void HerirEscoltado(float dano)
         {
@@ -278,7 +284,7 @@ namespace SP.Secuencias
 
         protected override void AlVolver()
         {
-            convoy = 100f; corrimiento = subida = 0f; control = default;
+            convoy = 100f; camionetas = 0; corrimiento = subida = 0f; control = default;
             Colocar(0f);
         }
 
@@ -302,7 +308,7 @@ namespace SP.Secuencias
             Apuntar(ref c, 150f);
             // Ante un cohete, se corre hacia el lado con mas lugar.
             bool cohete = false;
-            foreach (var b in Blancos) if (b.Vivo && (b.Proyectil || b.Aviso >= 0f && !b.AlEscoltado)) cohete = true;
+            foreach (var b in Blancos) if (b.Vivo && (b.Proyectil && b.Edad >= Piloto.Reaccion && Visto(b.Cadencia + Bajas) || Advertido(b) && !b.AlEscoltado)) cohete = true;
             if (!cohete) return;
             c.Lado = corrimiento > 0f ? -1f : 1f;
             c.Marcha = subida > 0f ? -1f : 1f;

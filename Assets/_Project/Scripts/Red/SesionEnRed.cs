@@ -18,7 +18,8 @@ namespace SP.Red
         sealed class Puesto
         {
             public int Par = -1;
-            public readonly Queue<ComandoDeJugador> Cola = new Queue<ComandoDeJugador>();
+            public readonly Queue<(uint numero, ComandoDeJugador comando)> Cola = new Queue<(uint, ComandoDeJugador)>();
+            public uint Aplicado;     // numero del comando que esta en Actual
             public ComandoDeJugador Actual;
             public uint Ultimo;       // numero del ultimo comando recibido
             public float Silencio = SilencioParaBot * 2f, SinNada;
@@ -41,6 +42,7 @@ namespace SP.Red
         public int JugadorLocal { get; private set; }
         public int Capitulo { get; private set; } = 1;
         public int Semilla { get; private set; }
+        public bool EntroEnPartida { get; private set; }   // cliente que llego con el juego ya empezado
         public readonly bool[] Ocupado = new bool[IdsDeJugador.Maximo];
         public byte[] UltimoEstado { get; private set; }
         public uint NumeroDelUltimoEstado => ultimoEstado;
@@ -86,6 +88,21 @@ namespace SP.Red
             return true;
         }
 
+        // ------------------------------------------------------------ para la prediccion del cliente
+        const int Recordados = 64;   // unos 2 s de ordenes propias
+        readonly ComandoDeJugador[] enviados = new ComandoDeJugador[Recordados];
+        public uint UltimoEnviado => numero;
+        public uint UltimaFotoEnviada => numeroDeEstado;   // anfitrion
+        public uint Confirmado { get; private set; }   // cliente: ultima orden propia que la autoridad ya habia aplicado en la ultima foto
+        public uint Aplicado(int jugador) => puestos[jugador].Aplicado;
+
+        // Tal como le llega a la autoridad (cuantizada).
+        public bool TryEnviado(uint n, out ComandoDeJugador comando)
+        {
+            comando = enviados[n % Recordados];
+            return n > 0 && n <= numero && numero - n < Recordados;
+        }
+
         public void Empezar(int capitulo, int semilla)
         {
             if (!EsAnfitrion || Estado != EstadoDeSala.EnSala) return;
@@ -97,7 +114,12 @@ namespace SP.Red
         {
             if (!EsAnfitrion) return;
             uint n = ++numeroDeEstado;
-            ATodos(Mensaje(M.Estado, w => { w.Write(n); w.Write(estado); }), false);
+            // Cada cliente recibe, ademas de la foto, hasta donde se aplicaron sus ordenes.
+            for (int i = 1; i < puestos.Length; i++)
+            {
+                var p = puestos[i];
+                if (p.Par >= 0) red.Enviar(p.Par, Mensaje(M.Estado, w => { w.Write(n); w.Write(p.Aplicado); w.Write(estado); }), false);
+            }
         }
 
         public void EnviarEvento(byte[] evento, bool fiable = true)
@@ -159,10 +181,10 @@ namespace SP.Red
                     // Atrasado (rafaga): se salta, sin perder lo que se apreto.
                     while (p.Cola.Count > ColaMaxima)
                     {
-                        var v = c; c = p.Cola.Dequeue();
-                        c.Disparar |= v.Disparar; c.Recargar |= v.Recargar; c.Usar |= v.Usar; c.Habilidad |= v.Habilidad; c.Empujar |= v.Empujar;
+                        var v = c.comando; c = p.Cola.Dequeue();
+                        c.comando.Disparar |= v.Disparar; c.comando.Recargar |= v.Recargar; c.comando.Usar |= v.Usar; c.comando.Habilidad |= v.Habilidad; c.comando.Empujar |= v.Empujar;
                     }
-                    p.Actual = c;
+                    p.Actual = c.comando; p.Aplicado = c.numero;
                 }
             }
         }
@@ -175,6 +197,13 @@ namespace SP.Red
             else return;
             numero++;
             if (historia.Count > Redundancia) historia.RemoveAt(0);
+            using (var ida = new MemoryStream())
+            {
+                using var w = new BinaryWriter(ida);
+                Escribir(w, historia[historia.Count - 1]); w.Flush(); ida.Position = 0;
+                using var r = new BinaryReader(ida);
+                enviados[numero % Recordados] = LeerComando(r);
+            }
             red.Enviar(0, Mensaje(M.Comandos, w =>
             {
                 w.Write(numero); w.Write((byte)historia.Count);
@@ -216,7 +245,7 @@ namespace SP.Red
                     var c = LeerComando(r);
                     uint n = hasta - (uint)(cuantos - 1 - k);
                     if (n <= puesto.Ultimo) continue;
-                    puesto.Ultimo = n; puesto.Cola.Enqueue(c); puesto.Silencio = 0f;
+                    puesto.Ultimo = n; puesto.Cola.Enqueue((n, c)); puesto.Silencio = 0f;
                 }
                 return;
             }
@@ -226,6 +255,7 @@ namespace SP.Red
                 case M.Bienvenida:
                     JugadorLocal = r.ReadByte();
                     bool jugando = r.ReadBoolean();
+                    EntroEnPartida = jugando;
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32();
                     Estado = jugando ? EstadoDeSala.Jugando : EstadoDeSala.EnSala;
                     break;
@@ -240,7 +270,8 @@ namespace SP.Red
                     uint n = r.ReadUInt32();
                     if (n <= ultimoEstado) return;   // viejo o repetido
                     ultimoEstado = n;
-                    UltimoEstado = r.ReadBytes(p.Datos.Length - 5);
+                    Confirmado = r.ReadUInt32();
+                    UltimoEstado = r.ReadBytes(p.Datos.Length - 9);
                     AlRecibirEstado?.Invoke(UltimoEstado, n);
                     break;
                 case M.Evento:
@@ -299,7 +330,7 @@ namespace SP.Red
             w.Write((sbyte)Math.Round(Math.Max(-1f, Math.Min(1f, c.Mover.y)) * 127f));
             w.Write(unchecked((ushort)(long)Math.Round(c.Rumbo / 360.0 * 65536.0)));
             w.Write((short)Math.Round(Math.Max(-90f, Math.Min(90f, c.Elevacion)) * 100f));
-            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0)));
+            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0) | (c.SinLuz ? 32 : 0)));
         }
 
         public static ComandoDeJugador LeerComando(BinaryReader r)
@@ -309,7 +340,7 @@ namespace SP.Red
             c.Rumbo = r.ReadUInt16() * (360f / 65536f);
             c.Elevacion = r.ReadInt16() / 100f;
             int b = r.ReadByte();
-            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0;
+            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0; c.SinLuz = (b & 32) != 0;
             return c;
         }
     }

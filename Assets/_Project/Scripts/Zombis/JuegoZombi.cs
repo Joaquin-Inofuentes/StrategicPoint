@@ -50,7 +50,7 @@ namespace SP.Zombis
             var red = Sesion.Red;
             Armar(automatico ? 7 : red != null ? red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
-            else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
+            else { if (red == null || !red.EntroEnPartida) MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
         }
 
         public void Armar(int semilla)
@@ -336,6 +336,7 @@ namespace SP.Zombis
             rumbo += mirar.x;
             elevacion = Mathf.Clamp(elevacion + (invertirY ? -mirar.y : mirar.y), -75f, 75f);
             c.Rumbo = rumbo; c.Elevacion = elevacion;
+            c.SinLuz = !linternaPrendida;
             return c;
         }
 
@@ -368,6 +369,7 @@ namespace SP.Zombis
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
                 if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
                 linterna.enabled = yo.Linterna && yo.Vivo;
+                SP.Zombis.VestuarioZombi.AjustarCarteles(Camara.transform.position);
                 linterna.intensity = ModoZombi.IntensidadDeLinterna(Camara.transform, 2.6f);
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;

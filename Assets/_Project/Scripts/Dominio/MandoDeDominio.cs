@@ -28,6 +28,7 @@ namespace SP.Dominio
         public TeamId Bando { get; private set; }
         public string UltimaOrden { get; private set; } = "";
         public event Action<string> Aviso;
+        public RotulosDePuntos Rotulos = RotulosDePuntos.DeDominio;
         public event Action<TipoDeCompra, ResultadoDeCompra> Comprado;
 
         Vector3[] banderas;
@@ -190,14 +191,14 @@ namespace SP.Dominio
         {
             if (banderas == null || bandera < 0 || bandera >= banderas.Length) return 0;
             JuntarLibres(null);
-            return ABandera(bandera, "TODOS A LA BANDERA " + ReglasDeDominio.Letra(bandera));
+            return ABandera(bandera, "TODOS A " + Rotulos.Frase[bandera]);
         }
 
         public int GrupoABandera(int grupo, int bandera)
         {
             if (banderas == null || bandera < 0 || bandera >= banderas.Length) return 0;
             JuntarLibres(grupos[grupo - 1]);
-            return ABandera(bandera, "GRUPO " + grupo + " A LA BANDERA " + ReglasDeDominio.Letra(bandera));
+            return ABandera(bandera, "GRUPO " + grupo + " A " + Rotulos.Frase[bandera]);
         }
 
         int ABandera(int bandera, string texto)

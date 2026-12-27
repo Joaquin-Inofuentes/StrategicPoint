@@ -15,9 +15,12 @@ namespace SP.Vfx
         const float ImpactosPorSegundo = 20f;
         static readonly List<IDisposable> subs = new List<IDisposable>();
         static float cupo = 6f, ultimo;
-        static bool enganchado;
+        static bool enganchado, escenaDeJuego;
+        static Scene escenaVista;
 
         public static bool Enganchado => enganchado;
+        public static int Caidas { get; private set; }
+        public static int Curaciones { get; private set; }
 
         public static void Enganchar()
         {
@@ -27,6 +30,25 @@ namespace SP.Vfx
             subs.Add(EventBus.Instance.Subscribe<GrenadeExplodedEvent>(e => { if (EnJuego()) Vfx.Explosion(e.Position, 0.8f); }));
             subs.Add(EventBus.Instance.Subscribe<VehicleDestroyedEvent>(e => { if (EnJuego() && e.Vehicle != null) Vfx.Explosion(ExplosionVfx.Vehiculo, e.Vehicle.transform.position, 1.3f); }));
             subs.Add(EventBus.Instance.Subscribe<HeadshotEvent>(e => { if (EnJuego()) Vfx.Impacto(SuperficieVfx.Carne, e.Point, Vector3.up, 1.4f); }));
+            subs.Add(EventBus.Instance.Subscribe<EntityDiedEvent>(AlMorir));
+            subs.Add(EventBus.Instance.Subscribe<HealedEvent>(AlCurar));
+        }
+
+        static void AlMorir(EntityDiedEvent e)
+        {
+            var s = EnJuego() ? ActorRegistry.FindById(e.ActorId) : null;
+            if (s == null) return;
+            Caidas++;
+            Vfx.Caida(s.transform.position);
+        }
+
+        // Las curaciones chicas y seguidas no suman: Estado() solo renueva el que ya esta puesto.
+        static void AlCurar(HealedEvent e)
+        {
+            var s = EnJuego() && e.Amount >= 3 ? ActorRegistry.FindById(e.TargetId) : null;
+            if (s == null) return;
+            Curaciones++;
+            Vfx.Estado(s.transform, EstadoVfx.Curando, 0.9f);
         }
 
         public static void Soltar()
@@ -40,8 +62,15 @@ namespace SP.Vfx
 
         static bool EnJuego()
         {
-            var escena = SceneManager.GetActiveScene().name;
-            return Application.isPlaying && escena.StartsWith("SC_", StringComparison.Ordinal) && escena != "SC_MainMenu" && escena != "SC_Loading";
+            if (!Application.isPlaying) return false;
+            var activa = SceneManager.GetActiveScene();
+            if (activa != escenaVista)   // .name crea un string: se pide solo al cambiar de escena
+            {
+                escenaVista = activa;
+                var n = activa.name;
+                escenaDeJuego = n.StartsWith("SC_", StringComparison.Ordinal) && n != "SC_MainMenu" && n != "SC_Loading";
+            }
+            return escenaDeJuego;
         }
 
         static void AlImpactar(Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId bando)
@@ -56,12 +85,14 @@ namespace SP.Vfx
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; }
+        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; escenaVista = default; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
-            if (!AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) Enganchar();
+            if (AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) return;
+            Enganchar();
+            VfxVigia.Crear();
         }
     }
 }

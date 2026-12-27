@@ -1,0 +1,69 @@
+using SP.Zombis;
+using UnityEngine;
+
+namespace SP.Bestiario
+{
+    // Algunos tipos del bestiario sueltos en los capitulos de la campaña de zombis. Apagado de fabrica: se prende desde la pantalla del
+    // bestiario. Tope: dos vivos a la vez, uno cada 30 s, solo tipos que caminan hasta la escuadra, sin colosales y sin variantes.
+    public static class BestiarioEnCampana
+    {
+        public const int Tope = 2;
+        public const float Cada = 30f, Primero = 20f, Mordida = 0.6f;
+        public static bool Activo;
+
+        static NivelZombi nivel;
+        static float proximo;
+        static int creados, derrotas;
+        static System.Random azar;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { Activo = false; nivel = null; }
+
+        public static bool Sirve(FichaDeEnemigo f) => f.Locomocion != Locomocion.Fijo && f.Silueta != Silueta.Coloso && f.Silueta != Silueta.Centauro
+            && !CatalogoDeEnemigos.EsVariante(f.Id);
+
+        // Lo llama el nivel (la autoridad) en cada paso, despues de mover a los especiales.
+        public static void Paso(NivelZombi n, float dt)
+        {
+            if (!Activo) return;
+            if (nivel != n || derrotas != n.Derrotas)   // capitulo nuevo o vuelta al punto de control: la arena arranca limpia
+            {
+                nivel = n; derrotas = n.Derrotas; proximo = Primero; azar = new System.Random(n.Semilla);
+                CampoDePeligros.Limpiar();
+                CampoDePeligros.AlPedirCrias = (donde, cuantas) =>
+                {
+                    for (int k = 0; k < cuantas; k++) n.Horda.Aparecer(donde + new Vector3((k % 2 == 0 ? 0.8f : -0.8f) * (1 + k / 2), 0f, 0.4f));
+                };
+            }
+            CampoDePeligros.Paso(dt, n.Supervivientes);
+            if (n.Fase == FaseDelNivel.Refugio) return;
+            proximo -= dt;
+            if (proximo > 0f) return;
+            int vivos = 0;
+            foreach (var e in n.Especiales) if (e is InfectadoDeBestiario b && (b.Salud.IsAlive || b.PorVolver)) vivos++;
+            if (vivos >= Tope || !Lugar(n, out var donde)) { proximo = 3f; return; }
+            proximo = Cada;
+            var todos = CatalogoDeEnemigos.Todos;
+            FichaDeEnemigo f;
+            do f = todos[azar.Next(todos.Count)]; while (!Sirve(f));
+            var bestia = InfectadoDeBestiario.Crear(n.transform, f, 900 + creados++);
+            bestia.Aparecer(donde);
+            bestia.Mordida = Mordida;
+            n.Especiales.Add(bestia);
+        }
+
+        // El punto de aparicion mas cercano que igual quede a 9 m o mas de todos.
+        static bool Lugar(NivelZombi n, out Vector3 punto)
+        {
+            punto = default;
+            float mejor = float.MaxValue;
+            foreach (var t in n.Apariciones)
+            {
+                float cerca = float.MaxValue;
+                foreach (var s in n.Supervivientes) if (s.Vivo) cerca = Mathf.Min(cerca, (s.transform.position - t.position).magnitude);
+                if (cerca >= 9f && cerca < mejor) { mejor = cerca; punto = t.position; }
+            }
+            return mejor < float.MaxValue;
+        }
+    }
+}

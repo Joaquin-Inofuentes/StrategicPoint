@@ -60,8 +60,10 @@ namespace SP.Ambiente
             Armar();
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, AutoPartidaAmbiente.Argumento) >= 0) gameObject.AddComponent<AutoPartidaAmbiente>().Iniciar(this, args);
-            else Cursor.lockState = CursorLockMode.Locked;
+            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         public void Armar()
         {
@@ -185,6 +187,15 @@ namespace SP.Ambiente
         {
             Armar();
             Physics.SyncTransforms();
+            // Fuera de Play (pruebas) no corre el paso de fisica y las consultas siguen viendo a los CharacterController donde
+            // estaban antes de Move (medido: rayo y OverlapSphere no los encontraban). Se da el mismo paso que da el juego.
+            if (!Application.isPlaying)
+            {
+                var modo = Physics.simulationMode;
+                Physics.simulationMode = SimulationMode.Script;
+                Physics.Simulate(dt);
+                Physics.simulationMode = modo;
+            }
             if (Estado == EstadoAmbiente.Jugando)
             {
                 Tiempo += dt;
@@ -211,6 +222,7 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
 
@@ -254,16 +266,8 @@ namespace SP.Ambiente
                 var deriva = Viento.DerivaDeBala(b.pos);
                 b.vel += deriva * dt;
                 var tramo = b.vel * dt;
-                // Contra los saqueadores se prueba su caja a mano: en las pruebas el rayo de fisica no les pegaba (CharacterController).
                 bool choca = Physics.Raycast(b.pos, tramo.normalized, out var g, tramo.magnitude, ~0, QueryTriggerInteraction.Ignore) && g.collider.gameObject != Jugador.gameObject;
-                var enemigo = EnemigoEnElTramo(b.pos, tramo.normalized, choca ? g.distance : tramo.magnitude, out float a);
-                if (enemigo != null)
-                {
-                    b.pos += tramo.normalized * a; b.viva = false;
-                    enemigo.Salud.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id);
-                    KitDeAmbiente.Estallido(b.pos, new Color(1f, 0.5f, 0.2f, 1f), 7, 3f, 0.12f, 0.3f);
-                }
-                else if (choca)
+                if (choca)
                 {
                     b.pos = g.point; b.viva = false;
                     var h = g.collider.GetComponentInParent<Health>();
@@ -277,18 +281,6 @@ namespace SP.Ambiente
                 b.l.enabled = b.viva && (b.pos - b.origen).magnitude > 2.5f;
                 b.l.SetPosition(0, b.pos - dir * Mathf.Min(3f, (b.pos - b.origen).magnitude - 2f)); b.l.SetPosition(1, b.pos);
             }
-        }
-
-        Hostil EnemigoEnElTramo(Vector3 desde, Vector3 dir, float largo, out float distancia)
-        {
-            Hostil mejor = null; distancia = largo;
-            var rayo = new Ray(desde, dir);
-            foreach (var h in Hostiles)
-            {
-                if (!h.Salud.IsAlive) continue;
-                if (new Bounds(h.transform.position + Vector3.up * 0.9f, new Vector3(0.7f, 1.8f, 0.7f)).IntersectRay(rayo, out float d) && d <= distancia) { distancia = d; mejor = h; }
-            }
-            return mejor;
         }
 
         void PonerCamara(float dt)

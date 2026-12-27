@@ -13,28 +13,32 @@ namespace SP.EditorTools
     {
         const float DtSec = 1f / 30f;
 
-        static string ConMision<T>(System.Func<T, string> prueba) where T : Secuencia
+        static string ConMision<T>(System.Func<T, string> prueba, int semilla = 1234) where T : Secuencia
         {
             var go = new GameObject("Mision");
             string clave = null;
-            int antes = 0;
+            int antes = 0, comodidad = PlayerPrefs.GetInt(Secuencia.ClaveDeComodidad, 0);
+            PlayerPrefs.SetInt(Secuencia.ClaveDeComodidad, 0);
             try
             {
                 var s = go.AddComponent<T>();
                 clave = "sp_secuencia_" + s.Id;
                 antes = PlayerPrefs.GetInt(clave, 0);
                 s.Automatico = true;
+                s.Semilla = semilla;
                 s.Armar();
                 return prueba(s);
             }
             finally
             {
+                go.GetComponent<T>()?.Liberar();
                 Object.DestroyImmediate(go);
                 if (clave != null) { if (antes == 0) PlayerPrefs.DeleteKey(clave); else PlayerPrefs.SetInt(clave, antes); PlayerPrefs.Save(); }
+                PlayerPrefs.SetInt(Secuencia.ClaveDeComodidad, comodidad);
             }
         }
 
-        static void Volar(Secuencia s, System.Func<bool> hasta, bool piloto, float tope = 400f)
+        static void Volar(Secuencia s, System.Func<bool> hasta, bool piloto, float tope = 700f)
         {
             for (float t = 0f; t < tope && !hasta(); t += DtSec)
             {
@@ -56,7 +60,7 @@ namespace SP.EditorTools
             if (s.Caidas > 1) return "demasiado dura para el piloto: " + resumen;
             if (s.PuntoActual != s.PuntosDeControl.Length) return "no paso los puntos de control";
             if (s.Bajas < bajasMinimas) return "casi no hay combate: " + resumen;
-            if (s.Tiempo < 60f || s.Tiempo > 240f) return "duracion fuera de rango: " + resumen;
+            if (s.Tiempo < 240f || s.Tiempo > 480f) return "duracion fuera de rango: " + resumen;
             return null;
         });
 
@@ -114,5 +118,223 @@ namespace SP.EditorTools
             Object.DestroyImmediate(lienzo);
             return fallas;
         }
+
+        // ------------------------------------------------------------ dificultad y duracion (plan §10): bot medio, 10 semillas
+        const int Semillas = 10;
+
+        struct Corrida { public bool Gana; public float Tiempo, Dano; public int Caidas; }
+
+        static readonly Dictionary<System.Type, Corrida[]> medias = new Dictionary<System.Type, Corrida[]>();
+
+        static Corrida JugarMedio<T>(int semilla) where T : Secuencia
+        {
+            var r = new Corrida();
+            ConMision<T>(s =>
+            {
+                s.Piloto = Habilidad.Media;
+                Volar(s, () => s.Fase == FaseDeSecuencia.Final || s.Caidas >= 8, true);
+                r = new Corrida { Gana = s.Fase == FaseDeSecuencia.Final, Tiempo = s.Tiempo, Dano = s.DanoRecibido, Caidas = s.Caidas };
+                Debug.Log($"[Secuencias] bot medio {s.Id} semilla {semilla}: gana={r.Gana} tiempo={r.Tiempo:0}s dano={r.Dano:0} caidas={r.Caidas} avance={s.Avance:0}/{s.Meta:0} escolta={s.Escoltado:0}");
+                return null;
+            }, semilla);
+            return r;
+        }
+
+        // Las corridas se calculan una vez y las comparten las dos comprobaciones.
+        static Corrida[] Medias<T>() where T : Secuencia
+        {
+            if (medias.TryGetValue(typeof(T), out var c)) return c;
+            c = new Corrida[Semillas];
+            for (int i = 0; i < Semillas; i++) c[i] = JugarMedio<T>(100 + i);
+            return medias[typeof(T)] = c;
+        }
+
+        static List<string> DeLasTres(System.Func<string, Corrida[], string> revisar)
+        {
+            var fallas = new List<string>();
+            foreach (var (id, c) in new[] { ("moto", Medias<MisionMoto>()), ("lancha", Medias<MisionLancha>()), ("artillero", Medias<MisionArtillero>()) })
+            {
+                var f = revisar(id, c);
+                if (f != null) fallas.Add(id + ": " + f);
+            }
+            return fallas;
+        }
+
+        [Coherencia("TOT-SEC-COMPLETA-BOT un bot medio termina cada mision en 10 semillas y recibe dano")]
+        static List<string> SecuenciasBotMedio()
+        {
+            medias.Clear();
+            return DeLasTres((id, c) =>
+            {
+                int ganadas = c.Count(x => x.Gana), heridas = c.Count(x => x.Dano > 0f);
+                string medido = $"gana {ganadas}/{Semillas}, con dano {heridas}/{Semillas}, dano medio {c.Average(x => x.Dano):0}, caidas {c.Sum(x => x.Caidas)}";
+                Debug.Log("[Secuencias] " + id + " " + medido);
+                return ganadas == Semillas && heridas == Semillas && c.Average(x => x.Dano) >= 25f ? null : medido;
+            });
+        }
+
+        [Coherencia("TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos")]
+        static List<string> SecuenciasDuracion() => DeLasTres((id, c) =>
+        {
+            float min = c.Min(x => x.Tiempo), max = c.Max(x => x.Tiempo);
+            Debug.Log($"[Secuencias] {id} duracion {min:0}-{max:0}s");
+            return min >= 240f && max <= 480f ? null : $"dura {min:0}-{max:0}s";
+        });
+
+        static string SinHacerNada<T>() where T : Secuencia
+        {
+            for (int i = 0; i < Semillas; i++)
+            {
+                string f = ConMision<T>(s =>
+                {
+                    Volar(s, () => s.Caidas > 0 || s.Fase == FaseDeSecuencia.Final, false, 600f);
+                    return s.Caidas > 0 ? null : $"{s.Id} semilla {s.Semilla}: sin tocar nada no se pierde (vida {s.Vida:0})";
+                }, 100 + i);
+                if (f != null) return f;
+            }
+            return null;
+        }
+
+        [Coherencia("TOT-SEC-COMPLETA-PIERDE sin hacer nada se pierde en las 10 semillas")]
+        static List<string> SecuenciasCastiganSemillas() =>
+            new[] { SinHacerNada<MisionMoto>(), SinHacerNada<MisionLancha>(), SinHacerNada<MisionArtillero>() }.Where(x => x != null).ToList();
+
+        static string Huella<T>() where T : Secuencia
+        {
+            string Una()
+            {
+                string h = null;
+                ConMision<T>(s =>
+                {
+                    s.Piloto = Habilidad.Media;
+                    Volar(s, () => s.Avance >= s.Meta * 0.4f || s.Caidas >= 3, true);
+                    h = $"{s.Avance:0.000} {s.Vida:0.000} {s.DanoRecibido:0.000} {s.Bajas} {s.Caidas} {s.Lateral:0.000}";
+                    return null;
+                }, 77);
+                return h;
+            }
+            string a = Una(), b = Una();
+            if (a != b) return typeof(T).Name + ": " + a + " / " + b;
+            string otra = null;
+            ConMision<T>(s =>
+            {
+                s.Piloto = Habilidad.Media;
+                Volar(s, () => s.Avance >= s.Meta * 0.4f || s.Caidas >= 3, true);
+                otra = $"{s.Avance:0.000} {s.Vida:0.000} {s.DanoRecibido:0.000} {s.Bajas} {s.Caidas} {s.Lateral:0.000}";
+                return null;
+            }, 78);
+            return a != otra ? null : typeof(T).Name + ": otra semilla da exactamente la misma partida";
+        }
+
+        [Coherencia("TOT-SEC-REPETIBLE misma semilla y mismos comandos, mismo resultado")]
+        static List<string> SecuenciasRepetibles() =>
+            new[] { Huella<MisionMoto>(), Huella<MisionLancha>(), Huella<MisionArtillero>() }.Where(x => x != null).ToList();
+
+        static string Arco<T>(float rumboBase, Vector2 rumbo, Vector2 elevacion) where T : Secuencia => ConMision<T>(s =>
+        {
+            var azar = new System.Random(5);
+            for (int i = 0; i < 900; i++)
+            {
+                var c = new Control { Rumbo = azar.Next(-720, 720), Elevacion = azar.Next(-360, 360), Disparar = true };
+                s.Paso(c, DtSec);
+                if (s.Fase != FaseDeSecuencia.Jugando) break;
+                var d = s.Camara.transform.forward;
+                float r = Mathf.DeltaAngle(rumboBase, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), e = Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
+                if (r < rumbo.x - 0.5f || r > rumbo.y + 0.5f || e < elevacion.x - 0.5f || e > elevacion.y + 0.5f) return $"{s.Id}: fuera de arco ({r:0}, {e:0})";
+            }
+            return null;
+        });
+
+        [Coherencia("TOT-SEC-ARCO el arma nunca apunta fuera de su arco")]
+        static List<string> SecuenciasArco() => new[]
+        {
+            Arco<MisionMoto>(0f, new Vector2(-75f, 75f), new Vector2(-30f, 20f)),
+            Arco<MisionLancha>(0f, new Vector2(-110f, 110f), new Vector2(-25f, 22f)),
+            Arco<MisionArtillero>(-90f, new Vector2(-70f, 70f), new Vector2(-60f, 8f)),
+        }.Where(x => x != null).ToList();
+
+        static string Recalienta<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            float t = 0f;
+            for (; t < 20f && !s.Recalentado; t += DtSec) s.Paso(new Control { Disparar = true }, DtSec);
+            if (!s.Recalentado || t < 3f) return $"{s.Id}: con el gatillo apretado se recalienta a los {t:0.0}s (recalentada={s.Recalentado})";
+            for (float e = 0f; e < 3f; e += DtSec) s.Paso(new Control(), DtSec);
+            return s.Recalentado ? s.Id + ": no se enfria" : null;
+        });
+
+        [Coherencia("COH-SEC-13 el arma se recalienta con fuego seguido y se enfria al soltar")]
+        static List<string> SecuenciasRecalientan() =>
+            new[] { Recalienta<MisionMoto>(), Recalienta<MisionLancha>(), Recalienta<MisionArtillero>() }.Where(x => x != null).ToList();
+
+        static float Choque(MisionMoto s, float marcha)
+        {
+            // Primer obstaculo del camino: se llega de frente, sin saltar, con la marcha pedida.
+            var o = s.Obstaculos[0];
+            float dano = 0f;
+            for (int i = 0; i < 900 && !o.Tocado; i++)
+            {
+                float antes = s.DanoRecibido;
+                s.Paso(new Control { Marcha = marcha, Lado = Mathf.Clamp((o.X - s.Lateral) * 2f, -1f, 1f) }, DtSec);
+                if (o.Tocado) dano = s.DanoRecibido - antes;
+            }
+            return o.Tocado ? dano : -1f;
+        }
+
+        [Coherencia("TOT-SEC-MOTO la moto no sale del corredor; chocar rapido dana mas y chocar frenando solo frena")]
+        static string SecuenciasMotoChoque()
+        {
+            float lento = -1f, normal = -1f, rapido = -1f;
+            ConMision<MisionMoto>(s => { lento = Choque(s, -1f); return null; });
+            ConMision<MisionMoto>(s => { normal = Choque(s, 0f); return null; });
+            ConMision<MisionMoto>(s => { rapido = Choque(s, 1f); return null; });
+            // Los disparos enemigos empiezan antes del primer obstaculo pero no coinciden en el mismo cuadro del choque.
+            if (lento != 0f) return $"frenando el choque dana {lento:0}";
+            if (!(normal > 0f && rapido > normal)) return $"el dano no crece con la velocidad (normal {normal:0}, rapido {rapido:0})";
+            return ConMision<MisionMoto>(s =>
+            {
+                for (int i = 0; i < 600 && s.Fase == FaseDeSecuencia.Jugando; i++)
+                {
+                    s.Paso(new Control { Lado = i / 90 % 2 == 0 ? 1f : -1f }, DtSec);
+                    var p = s.transform.Find("Moto").position;
+                    if (Mathf.Abs(p.x - MisionMoto.Centro(p.z)) > 5.01f) return $"sale del corredor ({p.x - MisionMoto.Centro(p.z):0.0})";
+                }
+                return null;
+            });
+        }
+
+        static string Limpia<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            float punto = s.PuntosDeControl[s.PuntosDeControl.Length - 1];
+            Volar(s, () => s.Blancos.Any(b => b.Aviso > 0f) && s.Avance > punto * 0.3f, true);
+            s.Herir(1000f);
+            Volar(s, () => s.Fase == FaseDeSecuencia.Caido, false, 1f);
+            Volar(s, () => s.Fase == FaseDeSecuencia.Jugando, false, 6f);
+            foreach (Transform h in s.transform)
+                if (h.name == "Aviso") return s.Id + ": quedan marcas de aviso tras volver";
+            if (s is MisionLancha l && l.Minas.Any(m => m.Suelta)) return "quedan minas que solto la barcaza";
+            int bajas = s.Bajas;
+            Volar(s, () => false, false, 1f);
+            return s.Bajas == bajas ? null : s.Id + ": cuenta bajas sin disparar";
+        });
+
+        [Coherencia("TOT-SEC-CONTROL al volver al punto de control no quedan marcas ni minas sueltas")]
+        static List<string> SecuenciasControlLimpio() =>
+            new[] { Limpia<MisionMoto>(), Limpia<MisionLancha>(), Limpia<MisionArtillero>() }.Where(x => x != null).ToList();
+
+        [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
+        static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
+        {
+            s.PonerComodidad(true);
+            float alto = s.Camara.transform.position.y;
+            for (int i = 0; i < 90; i++)
+            {
+                s.Paso(new Control { Marcha = 1f, Saltar = i % 30 == 0 }, DtSec);
+                var t = s.Camara.transform;
+                if (Mathf.Abs(t.position.y - alto) > 0.01f) return $"la camara sube o baja ({t.position.y - alto:0.00})";
+                if (Mathf.Abs(s.Camara.fieldOfView - 68f) > 0.01f) return "cambia el zoom";
+                if (Mathf.Abs(Mathf.DeltaAngle(0f, t.eulerAngles.z)) > 0.01f) return "se inclina el horizonte";
+            }
+            return null;
+        });
     }
 }
