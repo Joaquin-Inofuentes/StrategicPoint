@@ -671,6 +671,21 @@ namespace SP.Secuencias
             Hud.Pausa(si);
         }
 
+        // Vuelta a la historia: deja el juego sin pausa y con el mouse libre, y avisa.
+        public void VolverALaHistoria(bool gano)
+        {
+            Soltar();
+            MisionDeCampana.Terminar(gano);
+        }
+
+        void Soltar()
+        {
+            Pausado = false;
+            RelojDeJuego.PedirEscala(1f);
+            AudioListener.pause = false;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+        }
+
         public void Salir(string escena)
         {
             RelojDeJuego.PedirEscala(1f);

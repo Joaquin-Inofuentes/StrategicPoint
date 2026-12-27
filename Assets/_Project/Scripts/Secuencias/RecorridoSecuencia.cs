@@ -197,7 +197,7 @@ namespace SP.Secuencias
         }
 
         // El tramo largo: lo vuela el piloto y despues se le devuelve el control a la persona.
-        IEnumerator Terminar(Secuencia s)
+        IEnumerator Terminar(Secuencia s, string boton = "MENU PRINCIPAL")
         {
             s.Automatico = true;
             int paso = 0;
@@ -212,7 +212,7 @@ namespace SP.Secuencias
             Ver(s.Fase == FaseDeSecuencia.Final, $"{s.Id}: el piloto llega al final ({s.Tiempo:0}s de mision)");
             yield return Cuadros(3);
             yield return SaltarCinematica(s, FaseDeSecuencia.Completada);
-            Ver(Buscar("MENU PRINCIPAL") != null && Cursor.visible, s.Id + ": pantalla de resultado con el mouse libre");
+            Ver(Buscar(boton) != null && Cursor.visible, s.Id + ": pantalla de resultado con el mouse libre");
         }
 
         IEnumerator Correr()
@@ -296,6 +296,21 @@ namespace SP.Secuencias
             yield return Pausar(s);
             yield return Clic("MENU PRINCIPAL");
             yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Time.timeScale == 1f && !AudioListener.pause, "desde la pausa vuelve al menu sin quedar frenado");
+
+            // Desde la historia: sin menu, y con aviso de como termino.
+            bool? gano = null;
+            foreach (bool abandona in new[] { true, false })
+            {
+                gano = null;
+                MisionDeCampana.Lanzar("moto", g => { gano = g; SP.Core.SceneLoader.Cargar("SC_MainMenu"); });
+                yield return EntrarA(escenas[0]);
+                s = Mision();
+                yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
+                if (abandona) { yield return Pausar(s); yield return Clic("ABANDONAR MISION"); }
+                else { yield return Terminar(s, "CONTINUAR"); yield return Clic("CONTINUAR"); }
+                Ver(gano == !abandona, "la historia recibe " + (abandona ? "derrota al abandonar" : "victoria al continuar"));
+                yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Time.timeScale == 1f, "la historia decide adonde volver");
+            }
 
             foreach (var p in premios) if (p.Value == 0) PlayerPrefs.DeleteKey("sp_secuencia_" + p.Key);
             PlayerPrefs.Save();

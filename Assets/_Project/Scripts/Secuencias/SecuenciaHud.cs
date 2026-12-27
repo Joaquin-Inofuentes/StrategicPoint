@@ -119,7 +119,7 @@ namespace SP.Secuencias
             if (!si) return;
             pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
                 (s.Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
-                ("MENU PRINCIPAL", () => { s.Pausar(false); s.Salir("SC_MainMenu"); }));
+                MisionDeCampana.Es(s.Id) ? ("ABANDONAR MISION", (Action)(() => s.VolverALaHistoria(false))) : ("MENU PRINCIPAL", (Action)(() => { s.Pausar(false); s.Salir("SC_MainMenu"); })));
         }
 
         public void Final()
@@ -129,7 +129,8 @@ namespace SP.Secuencias
             int i = Array.IndexOf(Catalogo.Escenas, s.gameObject.scene.name);
             var repetir = ("REPETIR", (Action)(() => s.Salir(s.gameObject.scene.name)));
             var menu = ("MENU PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
-            if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
+            if (MisionDeCampana.Es(s.Id)) final = Ventana("PanelFinal", texto, ("CONTINUAR", () => s.VolverALaHistoria(true)));
+            else if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
                 final = Ventana("PanelFinal", texto, ("SIGUIENTE MISION", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
             else final = Ventana("PanelFinal", texto, repetir, menu);
         }

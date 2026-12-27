@@ -113,6 +113,7 @@ namespace SP.Secuencias
                 int n = i;
                 Boton(Catalogo.Escenas[i], Catalogo.Nombres[i] + (Catalogo.Completada(i) ? "  (completada)" : ""), 80f - 70f * i, () =>
                 {
+                    MisionDeCampana.Cancelar();
                     GameLog.Line("Se selecciono la mision en vehiculo " + Catalogo.Escenas[n]);
                     SceneLoader.Cargar(Catalogo.Escenas[n]);
                 });

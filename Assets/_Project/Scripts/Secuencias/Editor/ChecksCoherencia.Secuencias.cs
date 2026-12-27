@@ -563,12 +563,15 @@ namespace SP.EditorTools
                     var fase = s.Huracan.Fase;
                     aviso |= fase == SP.Ambiente.FaseDelHuracan.Aviso;
                     // Entre rafagas se vuelve al medio del rio; durante la rafaga no se toca el timon.
-                    s.Paso(new Control { Lado = fase == SP.Ambiente.FaseDelHuracan.Rafaga ? 0f : Mathf.Clamp(-s.Lateral, -1f, 1f) }, DtSec);
+                    // El arma la sigue usando el piloto, para no hundirse a mitad de la medicion.
+                    var c = new Control(); s.Pilotar(ref c);
+                    c.Lado = fase == SP.Ambiente.FaseDelHuracan.Rafaga ? 0f : Mathf.Clamp(-s.Lateral, -1f, 1f);
+                    s.Paso(c, DtSec);
                     if (fase == SP.Ambiente.FaseDelHuracan.Rafaga) deriva += Mathf.Abs(s.Lateral - previo);
                     previo = s.Lateral;
                 }
                 if (!aviso) fallas.Add("las rafagas no se anuncian");
-                if (deriva < 3f) fallas.Add($"las rafagas casi no empujan ({deriva:0.0} m)");
+if (deriva < 3f) fallas.Add($"las rafagas casi no empujan ({deriva:0.0} m)");
                 return null;
             });
             ConMision<MisionLancha>(s =>
@@ -606,6 +609,61 @@ namespace SP.EditorTools
         [Coherencia("TOT-SEC-COMANDO la partida jugada por ComandoDeJugador es la misma que por control directo")]
         static List<string> SecuenciasPorComando() =>
             new[] { PorComando<MisionMoto>(), PorComando<MisionLancha>(), PorComando<MisionArtillero>() }.Where(x => x != null).ToList();
+
+        static Button BotonDelHud(Secuencia s, string nombre) => s.Hud.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == nombre);
+
+        [Coherencia("TOT-SEC-CAMPANA la historia lanza cada mision con un metodo y recibe victoria o derrota")]
+        static List<string> SecuenciasDesdeLaHistoria()
+        {
+            var fallas = new List<string>();
+            foreach (var id in new[] { "moto", "lancha", "artillero" })
+                if (MisionDeCampana.Indice(id) < 0) fallas.Add("sin mision " + id);
+            bool? gano = null;
+            try
+            {
+                MisionDeCampana.Preparar("moto", g => gano = g);
+                ConMision<MisionMoto>(s =>
+                {
+                    s.Hud.Pausa(true);
+                    var b = BotonDelHud(s, "ABANDONAR MISION");
+                    if (b == null || BotonDelHud(s, "MENU PRINCIPAL") != null) fallas.Add("la pausa no ofrece abandonar");
+                    else b.onClick.Invoke();
+                    return null;
+                });
+                if (gano != false) fallas.Add("abandonar no avisa derrota");
+                gano = null;
+                MisionDeCampana.Preparar("moto", g => gano = g);
+                ConMision<MisionMoto>(s =>
+                {
+                    s.Hud.Final();
+                    var b = BotonDelHud(s, "CONTINUAR");
+                    if (b == null || BotonDelHud(s, "SIGUIENTE MISION") != null) fallas.Add("la pantalla final no ofrece solo continuar");
+                    else b.onClick.Invoke();
+                    return null;
+                });
+                if (gano != true) fallas.Add("continuar no avisa victoria");
+                if (MisionDeCampana.Es("moto")) fallas.Add("queda anotada tras terminar");
+            }
+            finally { MisionDeCampana.Cancelar(); }
+            return fallas;
+        }
+
+        static string Lleva<T>(float velocidadMinima) where T : Secuencia => ConMision<T>(s =>
+        {
+            float a = s.Avance;
+            for (int i = 0; i < 90; i++) s.Paso(new Control { Marcha = 1f }, DtSec);
+            float conW = s.Avance - a; a = s.Avance;
+            for (int i = 0; i < 90; i++) s.Paso(new Control { Marcha = -1f }, DtSec);
+            if (Mathf.Abs(conW - (s.Avance - a)) > 4f || conW < velocidadMinima * 3f) return $"{s.Id}: W/S cambian la marcha ({conW:0.0} contra {s.Avance - a:0.0} m en 3 s)";
+            for (int i = 0; i < 45; i++) s.Paso(new Control { Lado = 1f }, DtSec);
+            float esquiva = s.Lateral;
+            if (esquiva < 3f) return $"{s.Id}: la esquiva casi no mueve ({esquiva:0.0})";
+            for (int i = 0; i < 60; i++) s.Paso(new Control(), DtSec);
+            return s.Lateral < esquiva - 1f ? null : $"{s.Id}: sin pedido no vuelve a su puesto ({esquiva:0.0} -> {s.Lateral:0.0})";
+        });
+
+        [Coherencia("TOT-SEC-COMPANERO en la lancha y el helicoptero maneja el companero y el jugador solo pide esquivar")]
+        static List<string> SecuenciasCompanero() => new[] { Lleva<MisionLancha>(15f), Lleva<MisionArtillero>(9f) }.Where(x => x != null).ToList();
 
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
