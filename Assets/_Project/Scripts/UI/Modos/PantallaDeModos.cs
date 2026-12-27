@@ -29,7 +29,7 @@ namespace SP.UI.Modos
         public string MarcaDe(int i) => marcas[i].text;
 
         // Unico enganche de MainMenuController.
-        public static Button Instalar(MainMenuController menu, Transform raiz, Button jugar)
+        public static Button Instalar(MainMenuController menu, Transform raiz, Button jugar, Button moba, Button ambiente, Button rts)
         {
             if (jugar == null) return null;
             var go = Instantiate(jugar.gameObject, raiz);
@@ -49,19 +49,20 @@ namespace SP.UI.Modos
             ButtonSfx.Attach(b);
             var recogedor = raiz.GetComponent<RecogedorDeBotones>();
             if (recogedor == null) recogedor = raiz.gameObject.AddComponent<RecogedorDeBotones>();
+            recogedor.Menu = menu; recogedor.Moba = moba; recogedor.Ambiente = ambiente; recogedor.Rts = rts;
             recogedor.Recoger();
             return b;
         }
 
         public static PantallaDeModos Abrir(MainMenuController menu, Transform raiz, Button abridor)
         {
-            var viejo = raiz.Find(NombreDelPanel);
-            var p = viejo != null ? viejo.GetComponent<PantallaDeModos>() : null;
+            var recogedor = raiz.GetComponent<RecogedorDeBotones>();
+            var p = recogedor.Panel;
             if (p == null)
             {
                 var go = new GameObject(NombreDelPanel, typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
                 go.transform.SetParent(raiz, false);
-                p = go.AddComponent<PantallaDeModos>();
+                p = recogedor.Panel = go.AddComponent<PantallaDeModos>();
                 p.menu = menu; p.raiz = raiz; p.grupo = go.GetComponent<CanvasGroup>();
                 p.Armar();
             }
@@ -170,7 +171,8 @@ namespace SP.UI.Modos
         {
             var antes = new HashSet<Transform>();
             foreach (Transform h in raiz) if (h.gameObject.activeSelf) antes.Add(h);
-            var modelo = raiz.Find("ZombiButton")?.GetComponent<Button>();
+            var recogedor = raiz.GetComponent<RecogedorDeBotones>();
+            var modelo = menu.BotonZombi;
             switch (modo.Id)
             {
                 case "campana": menu.MostrarNiveles(); break;
@@ -180,8 +182,8 @@ namespace SP.UI.Modos
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;   // lo mismo que su boton, que no existe en corridas automaticas
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
                 default:
-                    var b = raiz.Find(modo.Boton);
-                    if (b != null) b.GetComponent<Button>().onClick.Invoke();
+                    var b = recogedor.BotonDe(modo.Boton);
+                    if (b != null) b.onClick.Invoke();
                     else Debug.LogError("[Modos] falta el boton " + modo.Boton);
                     break;
             }

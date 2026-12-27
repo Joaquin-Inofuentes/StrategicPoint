@@ -53,3 +53,8 @@ De paso se corrige: en el menú anterior TRES SENDAS y CATÁSTROFES estaban uno 
 - `verificar_estatico.py`: 4 avisos, ninguno en archivos de `UI/Modos`.
 - No corrí `HeadlessTestRunner.RunAll`.
 - En la pausa de zombis abierta durante la intro, el título de la intro se sigue viendo muy tenue detrás de PAUSA.
+
+## Actualización tras integrar coord-total (86e72506)
+- Sin búsquedas por nombre en `UI/Modos`: `RecogedorDeBotones` guarda la referencia de cada botón.
+- Compartidos extra: `MainMenuController` (se guardan los 3 botones y se pasan a `Instalar`), `MenuDeTemporal.Colocar` ahora devuelve el botón, y `BotonDelMenu` (1 línea) en `MenuDeSecuencias` y `DiarioDeHistoria`.
+- Medido: suite exit 0; coherencia 294 OK y 0 fallas; ChecksTotal sin fallas; recorrido en Play sin fallas. Reemplaza los números de coherencia de arriba.

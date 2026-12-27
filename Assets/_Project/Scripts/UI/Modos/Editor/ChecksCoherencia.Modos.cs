@@ -40,11 +40,11 @@ namespace SP.EditorTools
             Button De(string n) => lienzo.Find(n).GetComponent<Button>();
             var jugar = De("PlayButton");
             typeof(MainMenuController).GetMethod("PrepararModoZombi", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, new object[] { lienzo, jugar });
-            SP.Moba.MenuMoba.Agregar(lienzo, jugar);
-            SP.Ambiente.MenuDeTemporal.Colocar(lienzo, jugar);
-            SP.Rts.MenuRts.Agregar(lienzo, jugar);
-            var abrir = PantallaDeModos.Instalar(menu, lienzo, jugar);
-            SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi);
+            var moba = SP.Moba.MenuMoba.Agregar(lienzo, jugar);
+            var ambiente = SP.Ambiente.MenuDeTemporal.Colocar(lienzo, jugar);
+            var rts = SP.Rts.MenuRts.Agregar(lienzo, jugar);
+            var abrir = PantallaDeModos.Instalar(menu, lienzo, jugar, moba, ambiente, rts);
+            SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi, jugar);
             SP.Historia.DiarioDeHistoria.PonerBoton(lienzo);
             lienzo.GetComponent<RecogedorDeBotones>().Recoger();
             return (menu, lienzo, abrir);
