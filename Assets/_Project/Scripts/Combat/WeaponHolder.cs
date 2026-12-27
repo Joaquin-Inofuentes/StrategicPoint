@@ -833,6 +833,7 @@ namespace SP.Combat
             // D6: bajo supresion (o el lavado de un rotor) se apunta peor y se dispara mas lento.
             float supresion = SP.Efectos.InfluenciaDeCampo.FactorDeCombate(owner.transform.position);
             if (supresion < 1f) dispersionTiro = Mathf.Max(dispersionTiro, 1f) / supresion;
+            dispersionTiro *= SP.Vida.Tropa.ObrasDeTropa.FactorDeDispersion(owner);   // [vida-soldados] abanderado y compania
             var spreadDir = ApplySpread(direction, dispersionTiro);
             spreadDeg = Mathf.Min(MaxSpreadDeg, spreadDeg + SpreadGrowthPerShot * Mathf.Lerp(1f, CrecimientoApuntando, Apuntado01));
 

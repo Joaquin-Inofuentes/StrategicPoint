@@ -134,6 +134,7 @@ namespace SP.Ai
                 s.Health?.Tick(dtSoldado);
             }
             SP.Simulacion.SimulacionTotal.Tick(dt);
+            SP.Vida.Tropa.ObrasDeTropa.Tick(dt);   // [vida-soldados] soldados y obras de la tropa
             LastSoldadosSaltadosPorLod = saltados;
             LastAiWeaponMs = profileWatch.Elapsed.TotalMilliseconds;
 

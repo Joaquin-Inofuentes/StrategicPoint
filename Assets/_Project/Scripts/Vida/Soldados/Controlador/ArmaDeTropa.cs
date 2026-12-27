@@ -1,0 +1,85 @@
+using UnityEngine;
+using SP.Actors;
+using SP.Combat;
+using SP.Core;
+
+namespace SP.Vida.Tropa
+{
+    // Numeros de un arma propia de la tropa. velocidad = multiplicador de Projectile.VelocidadBase (260 m/s).
+    public struct EspecDeArma
+    {
+        public int Dano, Rafaga, Perdigones, Cargador;
+        public float Cadencia, Dispersion, Velocidad, Gravedad, Radio, Recarga, Alcance, VsVehiculo;
+
+        public static EspecDeArma Fusil => new EspecDeArma { Dano = 14, Rafaga = 1, Perdigones = 1, Cargador = 30, Cadencia = 0.18f, Dispersion = 1.6f, Velocidad = 1f, Recarga = 2f, Alcance = 35f, VsVehiculo = 1f };
+    }
+
+    // Arma propia (IWeapon) sobre el ProjectilePool de la escena. No amplia WeaponKind.
+    public sealed class ArmaDeTropa : IWeapon
+    {
+        readonly Soldier duenio;
+        public EspecDeArma Espec;
+        float enfriamiento, recarga, entreBalas;
+        int enRafaga;
+        Vector3 dirRafaga, origenRafaga;
+        public int Balas { get; private set; }
+        public int Disparos { get; private set; }          // gatillazos
+        public int Proyectiles { get; private set; }       // balas que salieron
+        public float FactorDeDispersion = 1f, FactorDeCadencia = 1f;
+        public System.Action<Projectile> AlSalir;
+
+        public ArmaDeTropa(Soldier duenio, EspecDeArma espec) { this.duenio = duenio; Espec = espec; Balas = espec.Cargador; }
+
+        public float CooldownRemaining => Mathf.Max(0f, Mathf.Max(enfriamiento, recarga));
+        public bool Recargando => recarga > 0f;
+        public void Reponer() { Balas = Espec.Cargador; recarga = 0f; }
+        public void Vaciar() { Balas = 0; }
+
+        public bool TryFire(Vector3 origin, Vector3 direction)
+        {
+            if (recarga > 0f || enfriamiento > 0f || enRafaga > 0 || ProjectilePool.Activo == null) return false;
+            if (Balas <= 0) { recarga = Espec.Recarga; return false; }
+            Disparos++;
+            enfriamiento = Espec.Cadencia * FactorDeCadencia;
+            enRafaga = Mathf.Max(1, Espec.Rafaga);
+            origenRafaga = origin; dirRafaga = direction.normalized;
+            entreBalas = 0f;
+            Soltar();
+            return true;
+        }
+
+        void Soltar()
+        {
+            var pool = ProjectilePool.Activo;
+            if (pool == null || enRafaga <= 0) return;
+            enRafaga--;
+            if (Balas <= 0) { enRafaga = 0; recarga = Espec.Recarga; return; }
+            Balas--;
+            for (int p = 0; p < Mathf.Max(1, Espec.Perdigones); p++)
+            {
+                var dir = WeaponHolder.ApplySpread(dirRafaga, Espec.Dispersion * FactorDeDispersion);
+                var pr = pool.Spawn(origenRafaga, dir, duenio.Id, duenio.Team, Espec.Dano, null, Espec.Radio, Espec.Gravedad, null, Espec.Velocidad,
+                    Espec.VsVehiculo <= 0f ? 1f : Espec.VsVehiculo);
+                if (pr == null) continue;
+                pr.PonerEstilo(Espec.Radio > 0f ? WeaponKind.Rocket : Espec.Perdigones > 1 ? WeaponKind.Shotgun : WeaponKind.Rifle);
+                Proyectiles++;
+                AlSalir?.Invoke(pr);
+            }
+            EventBus.Instance.Publish(new ShotFiredEvent(duenio.Id));
+        }
+
+        public void Tick(float dt)
+        {
+            enfriamiento -= dt;
+            if (recarga > 0f) { recarga -= dt; if (recarga <= 0f) Balas = Espec.Cargador; }
+            if (enRafaga > 0) { entreBalas += dt; if (entreBalas >= 0.07f) { entreBalas = 0f; Soltar(); } }
+        }
+
+        // Direccion para que el proyectil (con o sin gravedad) pase por el objetivo.
+        public Vector3 Apuntar(Vector3 desde, Vector3 objetivo)
+        {
+            var recta = (objetivo - desde).normalized;
+            return Espec.Gravedad > 0f ? WeaponHolder.DireccionBalistica(desde, objetivo, Projectile.VelocidadBase * Espec.Velocidad, Espec.Gravedad, recta) : recta;
+        }
+    }
+}

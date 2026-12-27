@@ -59,6 +59,7 @@ namespace SP.Actors
 
         public static Def Para(Soldier s)
         {
+            if (SP.Vida.Tropa.RepartoDeTropa.TryDef(s, out var deTropa)) return deTropa;   // [vida-soldados] SOL-nn por prefijo
             if (s.Team == TeamId.Enemy)
             {
                 if (s.name.StartsWith("Pesado", System.StringComparison.Ordinal)) return Pesado;
