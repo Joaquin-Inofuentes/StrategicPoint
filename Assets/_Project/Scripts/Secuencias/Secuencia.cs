@@ -115,6 +115,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // sub06: el HUD lo pide cada cuadro; las que llevan numeros lo escriben aca sin armar cadenas.
+        public virtual void EscribirMarcador(System.Text.StringBuilder sb) => sb.Append(Marcador);
         // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
         public virtual string Momento => null;
 

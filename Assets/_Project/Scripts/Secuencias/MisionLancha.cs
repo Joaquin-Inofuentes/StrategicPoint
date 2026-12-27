@@ -1,3 +1,4 @@
+using SP.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,6 +21,11 @@ namespace SP.Secuencias
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
         public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "[A/D] timón  [W/S] acelerar";
+        public override void EscribirMarcador(System.Text.StringBuilder sb)
+        {
+            if (jefe != null && jefe.Vivo) sb.Append("LA URRACA  ").Num(Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)).Append('%');
+            else sb.Append("[A/D] timón  [W/S] acelerar");
+        }
 
         const float MedioRio = 13f, VidaDelJefe = 90f;
 

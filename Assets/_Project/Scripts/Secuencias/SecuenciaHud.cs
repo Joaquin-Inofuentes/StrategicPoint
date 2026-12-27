@@ -1,3 +1,4 @@
+using SP.UI;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -92,6 +93,8 @@ namespace SP.Secuencias
 
         static void Llenar(Image barra, float k, float ancho) => barra.rectTransform.sizeDelta = new Vector2(ancho * Mathf.Clamp01(k), barra.rectTransform.sizeDelta.y);
 
+        readonly System.Text.StringBuilder texto = new System.Text.StringBuilder(128);   // sub06
+
         public void Actualizar(float dt)
         {
             cartelQueda -= dt;
@@ -99,13 +102,14 @@ namespace SP.Secuencias
             golpe = Mathf.MoveTowards(golpe, 0f, dt);
             dano.color = new Color(0.7f, 0f, 0f, s.Fase == FaseDeSecuencia.Caido ? 0.55f : golpe * 0.7f);
             objetivo.text = s.Objetivo;
-            marcador.text = s.Marcador;
+            texto.Clear(); s.EscribirMarcador(texto); TextoSinBasura.Poner(marcador, texto);
             Llenar(avance, s.Avance / s.Meta, 420f);
             Llenar(vida, s.Vida / 100f, 262f);
             vida.color = s.Vida < 35f ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.35f, 0.85f, 0.4f);
-            vidaTexto.text = "VEHÍCULO " + Mathf.CeilToInt(s.Vida);
+            texto.Clear().Append("VEHÍCULO ").Num(Mathf.CeilToInt(s.Vida)); TextoSinBasura.Poner(vidaTexto, texto);
             bool hay = s.Escoltado >= 0f;
-            escoltaFondo.SetActive(hay); escoltaTexto.text = hay ? "CONVOY " + Mathf.CeilToInt(s.Escoltado) : "";
+            escoltaFondo.SetActive(hay);
+            texto.Clear(); if (hay) texto.Append("CONVOY ").Num(Mathf.CeilToInt(s.Escoltado)); TextoSinBasura.Poner(escoltaTexto, texto);
             if (hay) Llenar(escolta, s.Escoltado / 100f, 262f);
             Llenar(calor, s.Calor, 262f);
             calor.color = s.Recalentado ? Color.red : new Color(0.95f, 0.6f, 0.15f);

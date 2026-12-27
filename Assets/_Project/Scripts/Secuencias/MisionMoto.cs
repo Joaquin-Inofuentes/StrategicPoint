@@ -1,3 +1,4 @@
+using SP.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -27,6 +28,7 @@ namespace SP.Secuencias
             }
         }
         public override string Marcador => $"{velocidad * 3.6f:0} km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar";
+        public override void EscribirMarcador(System.Text.StringBuilder sb) => sb.Num(Mathf.RoundToInt(velocidad * 3.6f)).Append(" km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar");
         protected override Vector2 LimiteDeElevacion => new Vector2(-30f, 20f);
         protected override float UmbralDeEsquiva => 1.4f;
 
