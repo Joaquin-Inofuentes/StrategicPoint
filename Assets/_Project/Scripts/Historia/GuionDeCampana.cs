@@ -43,7 +43,7 @@ namespace SP.Historia
 
     public static class GuionDeCampana
     {
-        public const string Titulo = "LA LÍNEA DE ALDANA";
+        public const string Titulo = "LA LINEA DE ALDANA";
 
         public static readonly Personaje[] Personajes =
         {
@@ -70,7 +70,7 @@ namespace SP.Historia
         {
             new CapituloDeCampana
             {
-                Numero = 0, Id = "tutorial", Titulo = "PRÓLOGO · LA VÍSPERA", Mision = "Entrenamiento", Fondo = Fondo.Campamento,
+                Numero = 0, Id = "tutorial", Titulo = "PROLOGO · LA VISPERA", Mision = "Entrenamiento", Fondo = Fondo.Campamento,
                 Escenas = new[] { "SC_Tutorial" },
                 Antes = new[]
                 {
@@ -94,7 +94,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 1, Id = "n1", Titulo = "CAPÍTULO 1 · LA VOZ EN LA ALDEA", Mision = "Nivel 1 · Rescate en la aldea", Fondo = Fondo.Aldea,
+                Numero = 1, Id = "n1", Titulo = "CAPITULO 1 · LA VOZ EN LA ALDEA", Mision = "Nivel 1 · Rescate en la aldea", Fondo = Fondo.Aldea,
                 Escenas = new[] { "SC_Gameplay" },
                 Antes = new[]
                 {
@@ -124,7 +124,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 2, Id = "n2", Titulo = "CAPÍTULO 2 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
+                Numero = 2, Id = "n2", Titulo = "CAPITULO 2 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
                 Escenas = new[] { "SC_Operacion" },
                 Antes = new[]
                 {
@@ -154,7 +154,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 3, Id = "n3", Titulo = "CAPÍTULO 3 · EL ÚNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
+                Numero = 3, Id = "n3", Titulo = "CAPITULO 3 · EL UNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
                 Escenas = new[] { "SC_Nivel3" },
                 Antes = new[]
                 {
@@ -184,7 +184,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 4, Id = "n4", Titulo = "CAPÍTULO 4 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
+                Numero = 4, Id = "n4", Titulo = "CAPITULO 4 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
                 Escenas = new[] { "SC_Nivel4" },
                 Antes = new[]
                 {
@@ -213,7 +213,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 5, Id = "n5", Titulo = "CAPÍTULO 5 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
+                Numero = 5, Id = "n5", Titulo = "CAPITULO 5 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
                 Escenas = new[] { "SC_Nivel5" },
                 Antes = new[]
                 {
@@ -243,7 +243,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 6, Id = "dominio", Titulo = "CAPÍTULO 6 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
+                Numero = 6, Id = "dominio", Titulo = "CAPITULO 6 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
                 Escenas = new[] { "SC_Dominio", "SC_DominioBruma" },
                 Antes = new[]
                 {
@@ -272,7 +272,7 @@ namespace SP.Historia
         };
 
         // Cierre de la campana: se agrega al "despues" del cruce segun las bajas y las derrotas (ver RegistroDeCampana).
-        public static readonly string[] NombresDeFinal = { "NADIE ATRÁS", "EL VALLE ESPERÓ", "A TIEMPO, NO ENTEROS", "LO QUE COSTÓ" };
+        public static readonly string[] NombresDeFinal = { "NADIE ATRAS", "EL VALLE ESPERO", "A TIEMPO, NO ENTEROS", "LO QUE COSTO" };
 
         static readonly Linea[][] Epilogos =
         {
