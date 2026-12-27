@@ -171,6 +171,7 @@ namespace SP.UI.Modos
                 case "bandera": menu.ElegirNivel(TarjetaDeNivel("BANDERA · ")); break;
                 case "puestos": menu.ElegirNivel(TarjetaDeNivel("DOMINIO · ")); break;
                 case "cooperativo": SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo); break;
+                case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;   // lo mismo que su boton, que no existe en corridas automaticas
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
                 default:
                     var b = raiz.Find(modo.Boton);
@@ -178,7 +179,6 @@ namespace SP.UI.Modos
                     else Debug.LogError("[Modos] falta el boton " + modo.Boton);
                     break;
             }
-            if (modo.Id == "historia") return SP.Historia.DiarioDeHistoria.Activo != null ? SP.Historia.DiarioDeHistoria.Activo.gameObject : null;
             GameObject nueva = null;
             foreach (Transform h in raiz)
                 if (h != transform && h.gameObject.activeSelf && !antes.Contains(h) && h.GetComponent<Button>() == null) nueva = h.gameObject;

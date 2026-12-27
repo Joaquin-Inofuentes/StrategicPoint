@@ -8,8 +8,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -17,7 +15,7 @@ using SP.UI.Modos;
 
 namespace SP.EditorTools
 {
-    // Recorre de verdad (Play Mode) cada tarjeta de MODOS: la elige con "Enter", entra al modo, abre la pausa con ESC y vuelve al
+    // Recorre de verdad (Play Mode) cada tarjeta de MODOS: la elige con "Enter", entra al modo, abre la pausa y vuelve al
     // menu con el boton del propio modo. De paso saca las fotos. Resultado en Temp/modos_recorrido.txt.
     //   XVFB=1 Tools/Linux/unity_cola.sh modos -executeMethod SP.EditorTools.RecorridoDeModos.Correr -salida <carpeta> [-antes] [-solo moba,rts]
     // (SIN -quit: sale solo).
@@ -33,6 +31,7 @@ namespace SP.EditorTools
         static string[] solo;
         static float limite;
         static int fallas;
+        static readonly List<string> marcasPrevias = new List<string>();
         static readonly List<string> informe = new List<string>();
         static Camera camaraUi;
         static RenderTexture rtMundo, rtUi;
@@ -70,8 +69,6 @@ namespace SP.EditorTools
                 solo = Arg("-solo")?.Split(',');
                 Directory.CreateDirectory(salida);
                 Application.runInBackground = true;
-                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 EstiloDeModo.Apagado = antes;
                 limite = Time.realtimeSinceStartup + 1500f;
                 rutina = Aplanar(Todo());
@@ -86,6 +83,8 @@ namespace SP.EditorTools
             Directory.CreateDirectory("Temp");
             File.WriteAllLines(Resultado, informe);
             SessionState.SetBool(Clave, false);
+            foreach (var clave in marcasPrevias) PlayerPrefs.SetInt(clave, 1);
+            PlayerPrefs.Save();
             EstiloDeModo.Apagado = false;
             EditorApplication.update -= Paso;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
@@ -135,6 +134,13 @@ namespace SP.EditorTools
         static IEnumerator Todo()
         {
             yield return Cuadros(10);
+            // Las marcas NUEVO se guardan en PlayerPrefs: se empieza sin ellas para verlas y al final se reponen.
+            foreach (var modo in CatalogoDeModos.Todos)
+            {
+                string clave = CatalogoDeModos.PrefAbierto + modo.Id;
+                if (PlayerPrefs.HasKey(clave)) marcasPrevias.Add(clave);
+                PlayerPrefs.DeleteKey(clave);
+            }
             yield return AlMenu();
             var lienzo = Lienzo();
             if (antes)
@@ -188,17 +194,28 @@ namespace SP.EditorTools
                 for (int c = 0; c < PantallaDeModos.Columnas; c++) { vistos.Add(Elegido); Mover(c < 3 && f % 2 == 0 ? MoveDirection.Right : c < 3 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
-            yield return Tecla(Key.Escape);
-            Anotar(!panel.gameObject.activeSelf, "teclado: ESC cierra la pantalla de modos");
+            informe.Add("SIN VERIFICAR teclado: ESC (en modo lote las teclas simuladas no llegan al juego); se prueba VOLVER");
+            var volver = panel.transform.Find(PantallaDeModos.NombreDeVolver).gameObject;
+            EventSystem.current.SetSelectedGameObject(volver);
+            ExecuteEvents.Execute(volver, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Cuadros(2);
+            Anotar(!panel.gameObject.activeSelf, "teclado: ENTER en VOLVER cierra la pantalla de modos");
         }
 
-        static IEnumerator Tecla(Key tecla)
+        // Abre la pausa del modo llamando a lo mismo que llama su tecla ESC.
+        static bool AbrirPausa()
         {
-            var k = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
-            InputSystem.QueueStateEvent(k, new KeyboardState(tecla));
-            yield return Cuadros(2);
-            InputSystem.QueueStateEvent(k, new KeyboardState());
-            yield return Cuadros(2);
+            foreach (var m in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
+            {
+                var metodo = m.GetType().GetMethod("Pausar", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(bool) }, null);
+                if (metodo == null || m.GetType().Namespace == null || !m.GetType().Namespace.StartsWith("SP.")) continue;
+                metodo.Invoke(m, new object[] { true });
+                return true;
+            }
+            var comun = UnityEngine.Object.FindFirstObjectByType<PauseController>(FindObjectsInactive.Include);
+            if (comun == null) return false;
+            comun.ShowPause();
+            return true;
         }
 
         static Button BotonCon(string texto) => UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude)
@@ -253,7 +270,12 @@ namespace SP.EditorTools
             yield return Segundos(3f);
             if (Escena != esperada) { Anotar(false, $"{modo.Id}: esperaba {esperada} y esta {Escena}"); yield break; }
             Anotar(true, $"{modo.Id}: abre {esperada}");
-            if (modo.Id == "bestiario") { yield return Tecla(Key.Escape); yield return Volvio(modo, "ESC"); yield break; }
+            if (modo.Id == "bestiario" || modo.Id == "catastrofes")
+            {
+                yield return Foto("dentro_" + modo.Id);
+                informe.Add($"SIN VERIFICAR {modo.Id}: su unica vuelta al menu es ESC (se comprueba por codigo en TOT-UI-MODOS-VUELTA)");
+                yield break;
+            }
             if (modo.Id == "moba")
             {
                 yield return Foto("moba_elegir");
@@ -265,7 +287,7 @@ namespace SP.EditorTools
             Button menu = null;
             for (int intento = 0; intento < 8 && menu == null; intento++)
             {
-                yield return Tecla(Key.Escape);
+                AbrirPausa();
                 yield return Segundos(0.5f);
                 menu = BotonCon("MENU") ?? BotonCon("MENÚ");
                 if (menu == null) yield return Segundos(2f);
@@ -273,8 +295,7 @@ namespace SP.EditorTools
             if (menu == null)
             {
                 yield return Foto("sinpausa_" + modo.Id);
-                if (modo.Id == "catastrofes") { yield return Volvio(modo, "ESC"); yield break; }   // sus niveles salen directo con ESC
-                Anotar(false, modo.Id + ": ESC no muestra ningun boton para volver al menu");
+                Anotar(false, modo.Id + ": la pausa no tiene ningun boton para volver al menu");
                 yield break;
             }
             yield return Foto("pausa_" + modo.Id);
