@@ -379,8 +379,11 @@ public partial class Grabador : MonoBehaviour
 
     IEnumerator Nivel()
     {
-        ModoDios.VelocidadActiva = false; ModoDios.Poner(true); EntradaVirtual.IgnorarHumano = true;
-        Log("Modo dios ACTIVADO para el piloto automatico");
+        // -sindios: la misma partida sin modo dios, para medir hasta donde llega el piloto (A09-03).
+        bool sinDios = Array.IndexOf(Environment.GetCommandLineArgs(), "-sindios") >= 0;
+        ModoDios.VelocidadActiva = false; ModoDios.Poner(!sinDios); EntradaVirtual.IgnorarHumano = true;
+        Log(sinDios ? "SIN modo dios: el piloto puede caer" : "Modo dios ACTIVADO para el piloto automatico");
+        float tEstadoEscuadra = 0f, tTajo = 0f; bool llamada = false, sigiloContado = false;
         var path = new NavMeshPath(); float inicio = Time.time, tClave = Time.time, tAvance = Time.time, tE = 0, tPath = 0, tSkip = 0; string clave = "";
         Vector3 ultima = default; int esquina = 1, trabas = 0;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
@@ -392,7 +395,7 @@ public partial class Grabador : MonoBehaviour
             var drv = PlayerInputDriver.Activo; if (drv == null || drv.Brain == null || drv.Brain.Current == null || drv.Rig == null) continue;
             var yo = drv.Brain.Current; var cam = drv.Rig.Cam.transform;
             // Modo dios corre x4 (34 m/s, 2,8 m por cuadro): el piloto se salia de las rampas de N5 y nunca llegaba a la cima.
-            if (GuiaDeNivel.Actual != null && frenados.Add(yo)) yo.Motor.FactorDeClase /= ModoDios.FactorDeCarreraDelModoDios;
+            if (!sinDios && GuiaDeNivel.Actual != null && frenados.Add(yo)) yo.Motor.FactorDeClase /= ModoDios.FactorDeCarreraDelModoDios;
             if (Clave() != clave) { clave = Clave(); tClave = Time.time; trabas = 0; Log("Objetivo nuevo: " + clave); }
             float limite = clave.StartsWith("Resistir") || clave.StartsWith("Huir") || GuiaDeNivel.Actual != null ? 240f : 150f;
             if (Time.time - tClave > limite) { Teclas(false, Key.W, Key.LeftShift, Key.E); Forzar(); tClave = Time.time; clave = Clave(); continue; }
@@ -406,6 +409,31 @@ public partial class Grabador : MonoBehaviour
                     if (v.Bando == TeamId.Enemy && v.Health != null && v.Health.IsAlive) { float d = Vector3.Distance(cam.position, v.transform.position); if (d < md) { md = d; blanco = v.transform.position + Vector3.up; enemigo = yo; } }
             }
             bool hayGol = Objetivo(out var meta);
+            // N4 en silencio (A09-06): hasta silenciar a los vigias no se tira; se les llega y se usa el cuchillo.
+            bool sigilo = clave == "N4/infiltrar" || clave == "N4/vigias";
+            var n4 = GuiaDeNivel.Actual as Nivel4_RefineriaEnLlamas;
+            if (sigilo)
+            {
+                enemigo = null;
+                // La distancia se mide desde el soldado (la camara va varios metros atras).
+                var cerca = Enemigo(cam.position, yo.transform, 12f, out _);
+                if (cerca != null && Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up).magnitude <= 2.1f && Time.time > tTajo)
+                {
+                    tTajo = Time.time + 0.6f;
+                    yo.Motor.RotateYaw(Vector3.SignedAngle(Vector3.ProjectOnPlane(yo.transform.forward, Vector3.up), Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up), Vector3.up));
+                    In.Apretar(Key.F); yield return null; In.Soltar(Key.F);
+                }
+            }
+            if (n4 != null && !sigiloContado && clave.StartsWith("N4/sabotear")) { sigiloContado = true; Log("N4 entrada en silencio: " + (n4.Alarma ? "NO, sono la alarma" : "SI, sin alarma")); }
+            // Con la alarma ya sonando se llama a la escuadra, que habia quedado esperando.
+            if (n4 != null && !llamada && n4.Alarma) { llamada = true; In.Apretar(Key.Y); yield return null; In.Soltar(Key.Y); }
+            if (sinDios && Time.time > tEstadoEscuadra)
+            {
+                tEstadoEscuadra = Time.time + 20f;
+                int vivos = 0, total = 0;
+                foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian) { total++; if (s.Health != null && s.Health.IsAlive) vivos++; }
+                Log($"Sin dios: escuadra {vivos}/{total} en {clave} a los {Time.time - inicio:0} s");
+            }
             // N3/avanzar ahora exige el blindado en la zona y el piloto no maneja: al llegar a pie, se lo acerca.
             if (hayGol && clave == "N3/avanzar" && GuiaDeNivel.Actual is Nivel3_PuenteCortado n3 && n3.blindado != null && Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude < 5f)
             { n3.blindado.transform.position = new Vector3(meta.x - 4f, n3.blindado.transform.position.y, meta.z); Physics.SyncTransforms(); Log("Blindado llevado a la zona"); }
@@ -417,7 +445,7 @@ public partial class Grabador : MonoBehaviour
             if (hayGol && om != null && om.MansionActiva && Mathf.Abs(meta.y - yo.transform.position.y) > 3f) dist += Mathf.Abs(meta.y - yo.transform.position.y);
             var mm = MisionDirector.Instancia;
             bool esperarCivil = mm != null && mm.Fase == FaseDeMision.Escapar && mm.Civil != null && Vector3.Distance(mm.Civil.transform.position, yo.transform.position) > 18f;
-            if (!enVehiculo && hayGol && dist > 2.5f && !esperarCivil && (enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
+            if (!enVehiculo && hayGol && dist > (sigilo ? 1.3f : 2.5f) && !esperarCivil && (enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
             {
                 if (Time.time > tPath)
                 {
@@ -443,7 +471,7 @@ public partial class Grabador : MonoBehaviour
             if (!enVehiculo && yo.Weapon != null && yo.Weapon.CurrentAmmo <= 0 && !yo.Weapon.IsReloading) { In.Apretar(Key.R); yield return null; In.Soltar(Key.R); }
             Teclas(caminar, Key.W, Key.LeftShift);
             // usar: [E] mantenida 4 s y soltada 1 s cuando estamos junto al objetivo
-            bool usar = hayGol && dist < 6.5f && !enVehiculo && (Time.time % 5f) < 4f;
+            bool usar = !sigilo && hayGol && dist < 6.5f && !enVehiculo && (Time.time % 5f) < 4f;
             // Objetivo de otro rol (la carga solo la pone el Asalto): como un jugador, se manda al que puede ([Q] sobre el objeto).
             var ajeno = enVehiculo ? null : OrdenableAjeno(yo);
             if (ajeno != null)
@@ -472,5 +500,12 @@ public partial class Grabador : MonoBehaviour
         }
         In.SoltarTodo(); EntradaVirtual.IgnorarHumano = false;
         Log($"Nivel terminado: {Clave()} terminado={Terminado()}");
+        if (sinDios)
+        {
+            var gn = GuiaDeNivel.Actual as DirectorDeNivelBase; var md = MisionDirector.Instancia;
+            string res = gn != null ? (gn.Victoria ? "VICTORIA" : gn.Terminado ? "DERROTA (" + gn.MotivoDeDerrota + ")" : "sin terminar al tope")
+                : md != null ? (md.Fase == FaseDeMision.Victoria ? "VICTORIA" : md.Fase == FaseDeMision.Derrota ? "DERROTA" : "sin terminar al tope") : "?";
+            Log($"RESULTADO SIN DIOS: {res}; fase {Clave()}; {Time.time - inicio:0} s de juego");
+        }
     }
 }
