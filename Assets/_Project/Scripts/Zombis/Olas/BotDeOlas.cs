@@ -69,7 +69,7 @@ namespace SP.Zombis.Olas
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
                 }
-                else if (comprador && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
+                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
                 {
                     if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
                     else { usar = true; mantener = sostener; }

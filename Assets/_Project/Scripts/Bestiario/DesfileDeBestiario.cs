@@ -57,8 +57,18 @@ namespace SP.Bestiario
             // sub06: las voces de llamada se sintetizan al armar; antes cada una se generaba al sonar la primera vez
             // (1,7 KB de basura por cuadro y su costo en pleno desfile).
             if (Application.isPlaying) foreach (var f in todos) Voces.Clip(f, 0);
+            // Las voces se sintetizan al armar (hacerlo al sonar pedia 60 KB cada vez) y suenan por una sola fuente.
+            carteles = new string[PantallaDeBestiario.Familias.Length];
+            for (int f = 0; f < carteles.Length; f++) carteles[f] = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {todos.Count})";
+            voz = Camara.gameObject.AddComponent<AudioSource>();
+            voz.playOnAwake = false; voz.spatialBlend = 0f;
+            clips = new AudioClip[todos.Count];
+            for (int i = 0; i < todos.Count; i++) clips[i] = Voces.Clip(todos[i], 0);
             Encuadrar(0f);
         }
+
+        AudioSource voz;
+        AudioClip[] clips;
 
         // Parte en el espacio mas cercano al medio los nombres que no entran en una columna.
         static string EnDosRenglones(string n)
@@ -95,7 +105,7 @@ namespace SP.Bestiario
             for (int i = 0; i < Cuerpos.Count; i++)
             {
                 Cuerpos[i].Raiz.gameObject.SetActive(i / 8 > fila - 0.6f);
-                nombres[i].SetActive(Mathf.Abs(i / 8 - fila) < 0.6f);
+                nombres[i].SetActive(Mathf.Abs(i / 8 - fila) < 0.12f);   // a mitad de camino entre dos filas, ninguno
             }
             int f = Mathf.Clamp(Mathf.RoundToInt(fila), 0, PantallaDeBestiario.Familias.Length - 1);
             if (f == filaMostrada || cartel == null) return;
@@ -115,7 +125,7 @@ namespace SP.Bestiario
             if (porSonar >= 8 || proximaVozDeFila > 0f) return;
             int i = fila * 8 + porSonar++;
             proximaVozDeFila = 0.5f;
-            if (i < Cuerpos.Count && Camara != null) Voces.Sonar(CatalogoDeEnemigos.Todos[i], 0, Camara.transform.position + Camara.transform.forward * 3f, 0.8f);
+            if (i < Cuerpos.Count && voz != null) voz.PlayOneShot(clips[i], 0.8f * SP.Zombis.SonidosZombi.Volumen);
         }
 
         void Update()
