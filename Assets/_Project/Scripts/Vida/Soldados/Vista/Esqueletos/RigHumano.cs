@@ -42,7 +42,48 @@ namespace SP.Vida.Tropa
             foreach (var t in new[] { Cadera, Columna, Pecho, Cuello, Cabeza, BrazoD, AnteD, ManoD, BrazoI, AnteI, ManoI, MusloD, PiernaD, PieD, MusloI, PiernaI, PieI })
                 if (!Huesos.Contains(t)) Huesos.Add(t);
             Apoyos.Add(PieD); Apoyos.Add(PieI);
+            manoD0 = ManoD.localRotation; manoI0 = ManoI.localRotation;
             Medir();
+        }
+
+        // Muneca de referencia: cuando la tropa mueve un brazo, la mano deja de seguir el giro del clip (que pega saltos).
+        Quaternion manoD0, manoI0;
+        public void FijarMunecas()
+        {
+            manoD0 = ManoD.localRotation; manoI0 = ManoI.localRotation;
+            brazoD0 = BrazoD.localRotation; brazoI0 = BrazoI.localRotation; anteD0 = AnteD.localRotation; anteI0 = AnteI.localRotation;
+            musloD0 = MusloD.localRotation; musloI0 = MusloI.localRotation; piernaD0 = PiernaD.localRotation; piernaI0 = PiernaI.localRotation;
+            var inv = Quaternion.Inverse(Raiz.rotation);
+            pieD0 = inv * PieD.rotation; pieI0 = inv * PieI.rotation;
+            tobilloD0 = PieD.localRotation; tobilloI0 = PieI.localRotation;
+        }
+        Quaternion musloD0, musloI0, piernaD0, piernaI0, pieD0, pieI0, tobilloD0, tobilloI0;
+
+        // Pierna apoyada: tambien se resuelve desde la referencia, y el pie queda plano mirando adonde mira el cuerpo.
+        void Pierna(Transform muslo, Transform pierna, Transform pie, Quaternion m0, Quaternion p0, Quaternion pie0, Quaternion tobillo0, Vector3 objetivo, Vector3 rodilla, Quaternion giro, float peso)
+        {
+            Quaternion m = muslo.localRotation, p = pierna.localRotation, f = pie.rotation;
+            muslo.localRotation = m0; pierna.localRotation = p0;
+            Ik(muslo, pierna, pie, objetivo, rodilla, 1f);
+            muslo.localRotation = Quaternion.Slerp(m, muslo.localRotation, peso);
+            pierna.localRotation = Quaternion.Slerp(p, pierna.localRotation, peso);
+            // En el aire el pie cuelga de la canilla (tobillo relajado); al acercarse al piso se aplana.
+            float apoyado = 1f - Mathf.Clamp01((objetivo.y - Piso - AlturaDeTobillo) / (0.1f * Alto));
+            var cuelga = pierna.rotation * tobillo0;
+            pie.rotation = Quaternion.Slerp(f, Quaternion.Slerp(cuelga, giro * Raiz.rotation * pie0, apoyado), peso);
+        }
+        Quaternion brazoD0, brazoI0, anteD0, anteI0;
+
+        // El brazo se resuelve siempre desde la misma pose de referencia (resultado continuo, sin codos que saltan) y despues se
+        // funde con lo que hacia el Animator.
+        static void Brazo(Transform brazo, Transform ante, Transform mano, Quaternion b0, Quaternion a0, Quaternion m0, Vector3 objetivo, Vector3 codo, float peso)
+        {
+            Quaternion b = brazo.localRotation, a = ante.localRotation, m = mano.localRotation;
+            brazo.localRotation = b0; ante.localRotation = a0; mano.localRotation = m0;
+            Ik(brazo, ante, mano, objetivo, codo, 1f);
+            brazo.localRotation = Quaternion.Slerp(b, brazo.localRotation, peso);
+            ante.localRotation = Quaternion.Slerp(a, ante.localRotation, peso);
+            mano.localRotation = Quaternion.Slerp(m, m0, peso);
         }
 
         public void Medir()
@@ -121,8 +162,8 @@ namespace SP.Vida.Tropa
                 var pecho = (BrazoD.position + BrazoI.position) * 0.5f;
                 var marco = Quaternion.LookRotation(ade, arr) * Quaternion.Euler(p.torsoX, p.torsoY, -p.torsoZ);
                 if (entero) marco = Quaternion.AngleAxis(p.giro, arr) * Quaternion.AngleAxis(p.cabeceo, der) * Quaternion.AngleAxis(p.rolido, -ade) * marco;
-                if (p.manoD.peso > 0f) Ik(BrazoD, AnteD, ManoD, pecho + marco * (p.manoD.pos * h), marco * new Vector3(0.9f, -0.6f, -0.3f), p.manoD.peso * peso);
-                if (p.manoI.peso > 0f) Ik(BrazoI, AnteI, ManoI, pecho + marco * (p.manoI.pos * h), marco * new Vector3(-0.9f, -0.6f, -0.3f), p.manoI.peso * peso);
+                if (p.manoD.peso > 0f) Brazo(BrazoD, AnteD, ManoD, brazoD0, anteD0, manoD0, pecho + marco * (p.manoD.pos * h), marco * new Vector3(0.9f, -0.6f, -0.3f), p.manoD.peso * peso);
+                if (p.manoI.peso > 0f) Brazo(BrazoI, AnteI, ManoI, brazoI0, anteI0, manoI0, pecho + marco * (p.manoI.pos * h), marco * new Vector3(-0.9f, -0.6f, -0.3f), p.manoI.peso * peso);
             }
 
             if (piernaLibre) return;
@@ -130,8 +171,34 @@ namespace SP.Vida.Tropa
             var rodillaD = giroPies * (ade + der * 0.15f); var rodillaI = giroPies * (ade - der * 0.15f);
             if (p.pieD.peso > 0f) pD = Vector3.Lerp(pD, suelo + Raiz.rotation * (p.pieD.pos * h) + arr * AlturaDeTobillo, p.pieD.peso * peso);
             if (p.pieI.peso > 0f) pI = Vector3.Lerp(pI, suelo + Raiz.rotation * (p.pieI.pos * h) + arr * AlturaDeTobillo, p.pieI.peso * peso);
-            if (moverCadera || entero || p.pieD.peso > 0f) { Ik(MusloD, PiernaD, PieD, pD, rodillaD, 1f); PieD.rotation = giroPies * rD; }
-            if (moverCadera || entero || p.pieI.peso > 0f) { Ik(MusloI, PiernaI, PieI, pI, rodillaI, 1f); PieI.rotation = giroPies * rI; }
+            // Si una pierna no llega a su apoyo, baja la cadera: el pie no se arrastra.
+            if (p.pieD.peso > 0f || p.pieI.peso > 0f)
+            {
+                float baja = Mathf.Max(p.pieD.peso > 0f ? Falta(MusloD, PiernaD, PieD, pD) : 0f, p.pieI.peso > 0f ? Falta(MusloI, PiernaI, PieI, pI) : 0f);
+                if (baja > 0f) { Cadera.position -= arr * Mathf.Min(baja, 0.25f * h); moverCadera = true; }
+            }
+            if (p.pieD.peso > 0f) Pierna(MusloD, PiernaD, PieD, musloD0, piernaD0, pieD0, tobilloD0, pD, rodillaD, giroPies, p.pieD.peso * peso);
+            else if (moverCadera || entero) { Ik(MusloD, PiernaD, PieD, pD, rodillaD, 1f); PieD.rotation = giroPies * rD; }
+            if (p.pieI.peso > 0f) Pierna(MusloI, PiernaI, PieI, musloI0, piernaI0, pieI0, tobilloI0, pI, rodillaI, giroPies, p.pieI.peso * peso);
+            else if (moverCadera || entero) { Ik(MusloI, PiernaI, PieI, pI, rodillaI, 1f); PieI.rotation = giroPies * rI; }
+        }
+
+        // Despues de suavizar: ningun pie queda bajo el piso. Se sube la cadera (no toca ninguna articulacion, asi no pega saltos).
+        public void NoAtravesar()
+        {
+            if (!Valido) return;
+            float falta = Piso + AlturaDeTobillo - 0.015f - Mathf.Min(PieD.position.y, PieI.position.y);
+            if (falta > 0f) Cadera.position += Vector3.up * Mathf.Min(falta, 0.2f);
+        }
+
+        // Cuanto tiene que bajar la cadera para que la pierna alcance el objetivo sin estirarse del todo.
+        static float Falta(Transform muslo, Transform pierna, Transform pie, Vector3 objetivo)
+        {
+            float l = 0.95f * (Vector3.Distance(muslo.position, pierna.position) + Vector3.Distance(pierna.position, pie.position));
+            var d = muslo.position - objetivo;
+            float plano2 = d.x * d.x + d.z * d.z;
+            if (plano2 >= l * l) return d.y * 0.5f;
+            return Mathf.Max(0f, d.y - Mathf.Sqrt(l * l - plano2));
         }
 
         // IK de dos huesos: lleva 'punta' al objetivo doblando la articulacion media hacia 'codoHacia'.

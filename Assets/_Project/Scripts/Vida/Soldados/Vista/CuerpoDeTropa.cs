@@ -14,6 +14,24 @@ namespace SP.Vida.Tropa
         public readonly FamiliaDeVista Familia;
         public readonly Equipo Equipo;
         public Vector3 Rumbo = Vector3.forward;     // hacia donde se desplaza, en el espacio del soldado
+        public float FaseViva { get; private set; } = -1f;
+        public float CarreraViva { get; private set; }     // 0 = caminar, 1 = correr; cambia de a poco
+
+        static float Carrera(float v) => Mathf.Clamp01((v - 1.8f) / 2.7f);
+        static float Ciclo(float carrera) => Mathf.Lerp(0.95f, 3.3f, carrera);
+
+        // Lo llama el controlador en cada paso de simulacion con lo que se desplazo de verdad.
+        public void Avanzar(float metrosDelPaso, float velocidad, Vector3 rumboLocal, float dt)
+        {
+            CarreraViva = Mathf.MoveTowards(CarreraViva, Carrera(velocidad), 2f * dt);
+            FaseViva = Mathf.Repeat(Mathf.Max(0f, FaseViva) + metrosDelPaso / Ciclo(CarreraViva), 1f);
+            if (metrosDelPaso > 0.001f)
+            {
+                // Se gira en el plano: invertir la marcha no puede pasar por arriba.
+                float a = Mathf.MoveTowardsAngle(Mathf.Atan2(Rumbo.x, Rumbo.z) * Mathf.Rad2Deg, Mathf.Atan2(rumboLocal.x, rumboLocal.z) * Mathf.Rad2Deg, 180f * dt) * Mathf.Deg2Rad;
+                Rumbo = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+            }
+        }
 
         static readonly Dictionary<string, FamiliaDeVista> familias = new Dictionary<string, FamiliaDeVista>(StringComparer.Ordinal);
         readonly List<string> clips = new List<string>(SP.Vida.Clips.Base);
@@ -40,6 +58,7 @@ namespace SP.Vida.Tropa
             if (Familia == null) throw new InvalidOperationException(ficha.Id + ": no hay vista para la familia " + ficha.Familia);
             PonerDeReferencia(anim);
             Rig.Proporcionar(ficha);
+            Rig.FijarMunecas();
             Equipo = new Equipo(Rig, ficha.Id);
             Familia.Equipar(ficha, Equipo);
             Equipo.Cerrar();
@@ -109,8 +128,14 @@ namespace SP.Vida.Tropa
             else
             {
                 Familia.Porte(Ficha, t, metros, ref p);
-                if (clip == SP.Vida.Clips.Caminar) Pisar(ref p, metros, 0.9f, 0.6f, 0.1f);
-                else if (clip == SP.Vida.Clips.Correr) Pisar(ref p, metros, 1.9f, 0.34f, 0.18f);
+                if (clip == SP.Vida.Clips.Caminar || clip == SP.Vida.Clips.Correr)
+                {
+                    // En juego la zancada cambia con la velocidad y la fase se acumula: pasar de caminar a correr no pega un salto.
+                    bool vivo = FaseViva >= 0f;
+                    float k = vivo ? CarreraViva : clip == SP.Vida.Clips.Correr ? 1f : 0f;
+                    float ciclo = Ciclo(k);
+                    Pisar(ref p, vivo ? FaseViva : Mathf.Repeat(metros / ciclo, 1f), ciclo, Mathf.Lerp(0.6f, 0.22f, k), Mathf.Lerp(0.07f, 0.11f, k));
+                }
                 if (clip == SP.Vida.Clips.Dano)
                 {
                     // Resorte amortiguado: sacudon del torso y la cabeza que vuelve solo.
@@ -122,11 +147,11 @@ namespace SP.Vida.Tropa
 
         // Marcha por metros recorridos: el pie apoyado retrocede exactamente lo que avanza el cuerpo (no patina) y el otro
         // vuela hacia adelante. ciclo = metros por dos pasos; apoyo = fraccion del ciclo en el suelo.
-        void Pisar(ref PoseSoldado p, float metros, float ciclo, float apoyo, float alzada)
+        void Pisar(ref PoseSoldado p, float fase, float ciclo, float apoyo, float alzada)
         {
-            float h = Rig.Alto, fase = Mathf.Repeat(metros / ciclo, 1f);
+            float h = Rig.Alto;
             var rumbo = Rumbo.sqrMagnitude > 0.01f ? Rumbo.normalized : Vector3.forward;
-            p.caida += 0.025f;
+            p.caida += 0.045f;
             Pie(ref p.pieD, fase, 0.065f, rumbo, ciclo, apoyo, alzada, h);
             Pie(ref p.pieI, Mathf.Repeat(fase + 0.5f, 1f), -0.065f, rumbo, ciclo, apoyo, alzada, h);
         }
@@ -138,8 +163,10 @@ namespace SP.Vida.Tropa
             else
             {
                 float s = (f - apoyo) / (1f - apoyo);
-                z = Mathf.Lerp(-medio, medio, PoseSoldado.Suave(s));
-                y = Mathf.Sin(s * Mathf.PI) * alzada;
+                // Hermite: al despegar y al apoyar el pie queda quieto respecto del mundo (pendiente = -avance del cuerpo).
+                float m = -ciclo * (1f - apoyo), s2 = s * s, s3 = s2 * s;
+                z = (2f * s3 - 3f * s2 + 1f) * -medio + (s3 - 2f * s2 + s) * m + (-2f * s3 + 3f * s2) * medio + (s3 - s2) * m;
+                y = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(s * Mathf.PI)), 0.9f) * alzada;
             }
             var p = new Vector3(x * h, y, 0f) + rumbo * z;
             pie.Poner(p.x / h, p.y / h, p.z / h);

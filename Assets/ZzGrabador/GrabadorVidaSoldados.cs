@@ -29,7 +29,7 @@ public partial class Grabador
         public float atacarDesde = -1f, anticipacion = -1f;
         public string dondeGira = "";
         Quaternion[] giros; readonly Vector3[] pies = new Vector3[2]; readonly bool[] apoyado = new bool[2];
-        Vector3 antes; bool hay; string clipAntes, clipAnterior; float cambio;
+        Vector3 antes; bool hay; string clipAntes, clipAnterior; float cambio, guinada;
 
         public void Cuadro(SoldadoVivo v, float dt, int disparos)
         {
@@ -46,6 +46,7 @@ public partial class Grabador
             cambio += dt;
             bool vivo = v.Yo.Health.IsAlive;
             var huesos = c.Huesos;
+            float guinadaAhora = v.transform.eulerAngles.y;
             if (giros == null) giros = new Quaternion[huesos.Count];
             for (int i = 0; i < huesos.Count; i++)
             {
@@ -54,17 +55,20 @@ public partial class Grabador
                 if (hay && vivo)
                 {
                     float g = Quaternion.Angle(giros[i], q) / Mathf.Max(1f, dt * 30f);
+                    if (g > 20f && Array.IndexOf(Environment.GetCommandLineArgs(), "-traza") >= 0)
+                        Debug.Log($"[BOT] GIRO {huesos[i].name} {g:0} clip={v.Clip} hace={cambio:0.00} vel={v.Velocidad:0.0} guinada={Mathf.DeltaAngle(guinada, v.transform.eulerAngles.y):0} fase={c.FaseViva:0.00} rumbo={c.Rumbo.x:0.0},{c.Rumbo.z:0.0} cuadro={Time.frameCount} t={Time.time:0.00}");
                     if (g > giroMax) { giroMax = g; dondeGira = huesos[i].name + " " + clipAnterior + ">" + v.Clip + " " + cambio.ToString("0.00"); }
                 }
                 giros[i] = q;
             }
+            guinada = guinadaAhora;
             for (int i = 0; i < 2; i++)
             {
                 var pie = rig.Apoyos[i].position;
                 float alto = pie.y - rig.Piso - rig.AlturaDeTobillo;
                 if (vivo && v.Clip != Clips.Correr) pieMin = Mathf.Min(pieMin, alto);
                 bool toca = alto < 0.035f;
-                if (hay && v.Clip == Clips.Caminar && toca && apoyado[i] && cambio > 0.3f)
+                if (hay && v.MarchaEstable && toca && apoyado[i] && cambio > 0.35f)
                 {
                     var d = pie - pies[i]; d.y = 0f;
                     deslizaSuma += d.magnitude; deslizaMetros += paso;
@@ -188,7 +192,7 @@ public partial class Grabador
         Cartel(titulo + "\n> quieto");
         yield return Quedarse(a, m, 1.0f);
         Cartel(titulo + "\n> caminar");
-        yield return Andar(a, m, a.P(0f, -1f), 1.6f, 5f);
+        yield return Andar(a, m, a.P(0f, -1f), 1.2f, 6f);
         Cartel(titulo + "\n> correr");
         yield return Andar(a, m, a.P(0f, -6f), 5f, 3f);
         yield return Andar(a, m, a.P(0f, 0f), 5f, 3f);
@@ -212,6 +216,7 @@ public partial class Grabador
             yield return null;
             th += Time.deltaTime; a.Avanzar(Time.deltaTime); hecho.Paso(a, Time.deltaTime);
             m.Cuadro(a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
+            if (Arg("-traza") != null && cuadros % Fps == 0) Log($"TRAZA {f.Id} t={th:0} pos={a.Sujeto.transform.position} estado={a.Vivo.Conducta.Estado} clip={a.Vivo.Clip} decide={a.Sujeto.Brain.GoapPuedeDecidir} cerebro={a.Sujeto.Brain.State} {hecho.Detalle(a)}");
             if (!cumplido && hecho.Cumplido(a)) { cumplido = true; Cartel(titulo + "\n> CUMPLIDO: " + hecho.Texto); th = Mathf.Max(th, hecho.Segundos - 1.5f); }
         }
         cumplido |= hecho.Cumplido(a);
@@ -219,10 +224,11 @@ public partial class Grabador
         int disparos = a.Vivo.Conducta.Arma.Disparos;
 
         Cartel(titulo + "\n> recibe dano y cae");
+        a.Aliado(-9f, -9f);   // si cae el unico de la escuadra, el juego la recupera sola: queda un companero en pie
         a.Sujeto.Health.TakeDamage(Mathf.Max(1, a.Sujeto.Health.Current / 3), -1);
         yield return Quedarse(a, m, 0.8f);
         a.Sujeto.Health.Ejecutar(-1, false);
-        yield return Quedarse(a, m, 2.4f);
+        yield return Quedarse(a, m, 3.6f);
         var antes = a.Vivo.Cuerpo.Rig.Cabeza.position;
         yield return Quedarse(a, m, 0.4f);
         var cabeza = a.Vivo.Cuerpo.Rig.Cabeza.position;
@@ -232,9 +238,9 @@ public partial class Grabador
         float desliza = m.deslizaMetros > 0.2f ? 100f * m.deslizaSuma / m.deslizaMetros : 0f;
         bool dano = m.clips.Contains(Clips.Dano);
         bool ok = erroresDeTipo == 0 && m.metros > 4f && m.clips.Contains(Clips.Caminar) && m.clips.Contains(Clips.Correr) && cumplido && muerte && dano
-                  && m.pieMin > -0.05f && desliza <= 25f;
+                  && m.pieMin > -0.03f && desliza <= 10f && m.giroMax <= 20f;
         var inv = CultureInfo.InvariantCulture;
-        detalle += $" giro[{m.dondeGira}] cabezaMuerto={cabeza.y:0.00}";
+        detalle += $" giro[{m.dondeGira}] cabezaMuerto={cabeza.y:0.00} movio={Vector3.Distance(cabeza, antes):0.00} vida={a.Sujeto.Health.Current}";
         EscribirFila(ruta, f, string.Join("\t", f.Codigo, f.Id, f.Familia, erroresDeTipo.ToString(), m.metros.ToString("0.0", inv),
             string.Join(",", m.estados), (m.pieMin * 100f).ToString("0.0", inv), desliza.ToString("0", inv), m.giroMax.ToString("0", inv),
             m.anticipacion.ToString("0.00", inv), disparos.ToString(), cumplido ? "SI" : "NO", detalle.Replace('\t', ' '), muerte && dano ? "SI" : "NO",

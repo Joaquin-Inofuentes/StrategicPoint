@@ -169,20 +169,33 @@ namespace SP.Vida.Tropa
             destino.y = Yo.transform.position.y;
             if (Distancia(destino) <= umbral) { Yo.Motor.SetRunning(false); return true; }
             Yo.Motor.SetRunning(correr);
-            bool llego = Application.isPlaying ? Cerebro.GoapMover(destino, null, umbral, dt) : IrSinMalla(destino, umbral, dt);
-            if (llego) Yo.Motor.SetRunning(false);
-            return llego;
-        }
-
-        // Fuera de Play el NavMeshAgent no simula: se camina derecho (las arenas de edicion no tienen obstaculos en el paso).
-        bool IrSinMalla(Vector3 destino, float umbral, float dt)
-        {
-            var d = destino - Yo.transform.position; d.y = 0f;
-            float dist = d.magnitude;
-            var u = d / Mathf.Max(0.001f, dist);
+            var paso = Esquina(destino) - Yo.transform.position; paso.y = 0f;
+            float dist = paso.magnitude;
+            if (dist < 0.01f) return false;
+            var u = paso / dist;
             Yo.Motor.Move(u * Mathf.Min(1f, dist / Mathf.Max(0.0001f, Yo.Motor.MoveSpeed * dt)), dt);
             Yo.Motor.LookTowards(Yo.transform.position + u, dt);
             return false;
+        }
+
+        // Camino propio sobre la malla (igual en edicion y en Play): devuelve la proxima esquina hacia el destino.
+        NavMeshPath camino;
+        readonly Vector3[] esquinas = new Vector3[8];
+        Vector3 destinoCalculado;
+        float proximoCalculo;
+        int largoDeCamino;
+        Vector3 Esquina(Vector3 destino)
+        {
+            if (camino == null) camino = new NavMeshPath();
+            if (Reloj >= proximoCalculo || (destino - destinoCalculado).sqrMagnitude > 1f)
+            {
+                proximoCalculo = Reloj + 0.5f; destinoCalculado = destino; largoDeCamino = 0;
+                var piso = Vector3.down * SoldierMotor.PivoteSobrePiso;
+                if (NavMesh.CalculatePath(Yo.transform.position + piso, destino + piso, NavMesh.AllAreas, camino)) largoDeCamino = camino.GetCornersNonAlloc(esquinas);
+            }
+            for (int i = 1; i < largoDeCamino; i++)
+                if (Distancia(esquinas[i]) > 0.4f) return esquinas[i];
+            return destino;
         }
 
         public void Frenar() => Yo.Motor.SetRunning(false);

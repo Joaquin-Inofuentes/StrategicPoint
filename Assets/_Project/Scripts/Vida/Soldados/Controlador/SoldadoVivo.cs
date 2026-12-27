@@ -95,8 +95,8 @@ namespace SP.Vida.Tropa
             float m = d.magnitude;
             if (m > 2f) m = 0f;
             metros += m;
-            if (m > 0.001f && Cuerpo != null) Cuerpo.Rumbo = transform.InverseTransformDirection(d / m);
             Velocidad = Mathf.MoveTowards(Velocidad, dt > 0f ? m / dt : 0f, 20f * dt);
+            Cuerpo.Avanzar(m, Velocidad, m > 0.001f ? transform.InverseTransformDirection(d / m) : Vector3.forward, dt);
 
             string nuevo;
             if (!Yo.Health.IsAlive)
@@ -108,7 +108,7 @@ namespace SP.Vida.Tropa
             {
                 muertoDesde = -1f;
                 if (reloj < danoHasta) nuevo = Clips.Dano;
-                else if (reloj < pedidoHasta) nuevo = pedido;
+                else if (reloj < pedidoHasta && (Velocidad <= 0.3f || pedido == Clips.Atacar)) nuevo = pedido;   // en marcha mandan las piernas
                 else if (Velocidad > 3.2f) nuevo = Clips.Correr;
                 else if (Velocidad > 0.3f) nuevo = Clips.Caminar;
                 else nuevo = Clips.Quieto;
@@ -152,7 +152,29 @@ namespace SP.Vida.Tropa
             var p = PoseActual();
             Cuerpo.Equipo.Mostrar(p.mostrar);
             Cuerpo.Rig.Aplicar(p, 1f);
+            Suavizar();
             Costo.Stop();
+        }
+
+        // Caminata a velocidad pareja: ahi las piernas salen tal cual las calcula la marcha.
+        public bool MarchaEstable => Clip == Clips.Caminar && Cuerpo.CarreraViva < 0.05f && Velocidad < 2.2f && fundido >= 1f;
+
+        // Ninguna articulacion gira mas de ~18 grados por cuadro de 30: los cambios de clip y de apoyo no pegan saltos.
+        const float GiroMaximo = 540f;   // grados por segundo
+        Quaternion[] previas;
+        void Suavizar()
+        {
+            var huesos = Cuerpo.Huesos;
+            if (!Yo.Health.IsAlive) { previas = null; return; }
+            bool primera = previas == null;
+            if (primera) previas = new Quaternion[huesos.Count];
+            float tope = GiroMaximo * Time.deltaTime;
+            for (int i = 0; i < huesos.Count; i++)
+            {
+                var q = primera ? huesos[i].localRotation : Quaternion.RotateTowards(previas[i], huesos[i].localRotation, tope);
+                huesos[i].localRotation = q; previas[i] = q;
+            }
+            Cuerpo.Rig.NoAtravesar();
         }
 
         void PonerRotulo()

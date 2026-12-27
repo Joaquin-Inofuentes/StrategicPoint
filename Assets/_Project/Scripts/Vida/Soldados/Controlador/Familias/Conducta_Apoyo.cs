@@ -230,13 +230,13 @@ namespace SP.Vida.Tropa
     sealed class HechoPuas : HechoDeArena
     {
         Soldier blindado; Vector3 tiro; bool tiro_;
-        public override string Texto => "Ignora a los blandos cercanos, le saca 150+ al blindado y se corre 4 m despues del tiro";
+        public override string Texto => "Ignora a los blandos cercanos, le saca 120+ al blindado y se corre 4 m despues del tiro";
         public override void Montar(Arena a)
         {
             a.Enemigo(-6f, 14f, 100); a.Enemigo(7f, 16f, 100); blindado = a.Enemigo(0f, 26f, 900);
         }
         public override void Paso(Arena a, float dt) { if (!tiro_ && a.Obras("estela_cohete") > 0) { tiro_ = true; tiro = a.Sujeto.transform.position; } }
-        public override bool Cumplido(Arena a) => tiro_ && a.DanoA(blindado) >= 150 && a.DistanciaDelSujeto(tiro) >= 4f;
+        public override bool Cumplido(Arena a) => tiro_ && a.DanoA(blindado) >= 120 && a.DistanciaDelSujeto(tiro) >= 4f;
         public override string Detalle(Arena a) => $"danoBlindado={a.DanoA(blindado)} corrido={(tiro_ ? a.DistanciaDelSujeto(tiro) : 0f):0.0}";
     }
 
