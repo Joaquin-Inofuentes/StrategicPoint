@@ -557,6 +557,9 @@ namespace SP.Ai
 
             var attacker = ActorRegistry.FindById(evt.AttackerId);
             if (attacker == null || !attacker.Health.IsAlive) return;
+            // Auditoria A01: el dano de caida llega con el propio soldado como atacante y sus companeros lo tomaban de blanco.
+            // El equipo propio nunca es blanco (tampoco una explosion propia).
+            if (attacker == self || attacker.Team == self.Team) return;
 
             // Me dispararon a mí: reacciono aunque esté fuera de mi rango de visión normal.
             if (evt.TargetId == self.Id)
@@ -949,6 +952,9 @@ namespace SP.Ai
                 self.Motor.SetCrouching(true);
 
             TickOido(dt);
+
+            // Conducta GOAP opcional (ver AiBrain.Goap.cs).
+            if (TickConducta(dt)) { TickSeparacion(dt); return; }
 
             // WP4 (#087): el aliado herido en combate se repliega (cobertura / medico) disparando; mientras lo hace no persigue ni ataca.
             if (TickHerido(dt)) { TickSeparacion(dt); return; }

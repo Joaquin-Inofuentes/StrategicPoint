@@ -1,0 +1,307 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using SP.Combat;
+
+namespace SP.Rts
+{
+    // Solo con "-rtsauto <carpeta>": IA contra IA en Play hasta que haya ganador, con prueba de los controles al final de la
+    // apertura, capturas e informe. "-rtsmapa n", "-rtsazul n", "-rtsrojo n" (0..2) y "-rtsmenu" (captura el menu).
+    public sealed class RtsAuto : MonoBehaviour
+    {
+        public const string Argumento = "-rtsauto";
+        const float Dt = 0.1f;
+
+        RtsDirector d;
+        RtsControles c;
+        string carpeta, prefijo;
+        int errores, capturas, mapa, azul, rojo;
+        bool dibuja, conMenu;
+        RenderTexture destino;
+        readonly StringBuilder informe = new StringBuilder();
+
+        static int Numero(string[] a, string n, int pordefecto)
+        {
+            int i = Array.IndexOf(a, n);
+            return i >= 0 && i + 1 < a.Length ? int.Parse(a[i + 1]) : pordefecto;
+        }
+
+        public void Configurar(RtsDirector director, string[] args)
+        {
+            d = director;
+            int i = Array.IndexOf(args, Argumento);
+            carpeta = i + 1 < args.Length ? args[i + 1] : "Temp/rtsauto";
+            mapa = Numero(args, "-rtsmapa", 0); azul = Numero(args, "-rtsazul", 2); rojo = Numero(args, "-rtsrojo", 1);
+            conMenu = Array.IndexOf(args, "-rtsmenu") >= 0;
+            prefijo = "m" + mapa + "_";
+            Directory.CreateDirectory(carpeta);
+            dibuja = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+            if (dibuja) destino = new RenderTexture(1280, 720, 24);
+            Application.logMessageReceived += Registro;
+            Application.runInBackground = true;
+            UnityEngine.Random.InitState(1234 + mapa);
+            d.Preparar(mapa);
+            c = d.gameObject.AddComponent<RtsControles>();
+            c.Iniciar(d);
+            c.LeerEntrada = false;
+            c.Camara.targetTexture = destino;
+            c.Camara.enabled = false;
+            if (dibuja) { c.Hud.Lienzo.renderMode = RenderMode.ScreenSpaceCamera; c.Hud.Lienzo.worldCamera = c.Camara; c.Hud.Lienzo.planeDistance = 2f; }
+            Time.captureDeltaTime = Dt;
+            StartCoroutine(Correr());
+        }
+
+        void Registro(string texto, string pila, LogType tipo)
+        {
+            if (tipo == LogType.Log || tipo == LogType.Warning) return;
+            if (pila.Contains("UnityEditor.Search") && !pila.Contains("SP.")) return;
+            errores++;
+            if (errores < 20) informe.AppendLine("ERROR: " + texto + "\n" + pila);
+        }
+
+        void Anotar(string s) { informe.AppendLine(s); Debug.Log("[RtsAuto] " + s); }
+
+        IEnumerator Esperar(float segundos)
+        {
+            float hasta = d.Tiempo + segundos;
+            while (d.Tiempo < hasta && !d.Terminada) yield return null;
+        }
+
+        IEnumerator Correr()
+        {
+            yield return Esperar(2f);
+            // Apertura como jugador (niebla puesta): obreros, recuadro, construccion, entrenamiento, grupos y ordenes.
+            yield return Foto("1_inicio", d.Mapa.Bases[0] * 0.85f, 32f);
+            yield return Controles();
+            d.Comandantes.Add(new RtsIA(d, TeamId.Player, azul));
+            d.Comandantes.Add(new RtsIA(d, TeamId.Enemy, rojo));
+            Anotar($"mapa={d.Mapa.Nombre} azul={RtsAjustes.Dificultades[azul]} rojo={RtsAjustes.Dificultades[rojo]}");
+
+            float proximo = 60f;
+            bool combate = false, asalto = false, niebla = false, ejercito = false, arsenal = false, vehiculos = false;
+            float tope = Time.realtimeSinceStartup + 1500f;
+            while (!d.Terminada && Time.realtimeSinceStartup < tope)
+            {
+                if (d.Tiempo >= proximo)
+                {
+                    proximo += 60f;
+                    Anotar(Estado());
+                }
+                if (!niebla && d.Tiempo > 100f)
+                {
+                    niebla = true;
+                    yield return Foto("2_niebla_jugador", d.Mapa.Bases[0] * 0.6f, 62f);
+                }
+                if (!arsenal && d.Buscar(TeamId.Player, TipoDeEdificio.Arsenal) is RtsEdificio a && a.Cola.Count > 0)
+                {
+                    arsenal = true;
+                    c.SeleccionarEdificio(a); c.AlternarArbol();
+                    yield return Foto("3_arbol", a.Posicion, 34f);
+                    c.AlternarArbol(); c.Seleccionar(new RtsUnidad[0]);
+                }
+                if (!ejercito && Ejercito(TeamId.Player) >= 10)
+                {
+                    ejercito = true;
+                    c.SeleccionarEjercito();
+                    yield return Foto("4_base_y_ejercito", d.Mapa.Bases[0] * 0.75f, 46f);
+                    c.Seleccionar(new RtsUnidad[0]);
+                }
+                if (!vehiculos && d.Unidades.Exists(u => u.Tipo == TipoDeUnidad.Tanque && u.Viva))
+                {
+                    vehiculos = true;
+                    var t = d.Unidades.Find(u => u.Tipo == TipoDeUnidad.Tanque);
+                    yield return Revelado("5_vehiculos", t.Posicion, 28f);
+                }
+                if (!combate && Combate(out var donde) && d.Tiempo > 150f)
+                {
+                    combate = true;
+                    yield return Esperar(2f);
+                    yield return Revelado("6_combate", donde, 30f);
+                }
+                if (!asalto && d.Edificios.Find(e => e.Viva && d.Tiempo - e.UltimoGolpe < 1f && d.Tiempo > 240f) is RtsEdificio golpeado)
+                {
+                    asalto = true;
+                    yield return Revelado("7_asalto_a_la_base", golpeado.Posicion, 38f);
+                }
+                yield return null;
+            }
+            Anotar(Estado());
+            d.RevelarTodo = true;
+            d.ActualizarNiebla();
+            yield return Foto("8_final", d.Mapa.Bases[1 - (int)d.Ganador] * 0.8f, 55f);
+            bool ok = d.Terminada && errores == 0;
+            Anotar((ok ? "OK" : "FALLO") + $" ganador={(d.Ganador == TeamId.Player ? "AZUL" : "ROJO")} motivo=\"{d.MotivoDeFin}\" tiempo={d.Tiempo:0}s errores={errores} capturas={capturas} panelFinal={c.Hud.FinalVisible}");
+            if (conMenu && dibuja) yield return Menu();
+            File.WriteAllText(Path.Combine(carpeta, "auto_rts_m" + mapa + ".txt"), informe.ToString());
+            Application.logMessageReceived -= Registro;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(ok && errores == 0 ? 0 : 1);
+#else
+            Application.Quit(ok ? 0 : 1);
+#endif
+        }
+
+        // La misma API que usan el raton y el teclado.
+        IEnumerator Controles()
+        {
+            c.Foco = d.Mapa.Bases[0] * 0.85f; c.Distancia = 34f; c.Encuadrar();
+            var obreros = d.Unidades.FindAll(u => u.Bando == TeamId.Player && u.Tipo == TipoDeUnidad.Obrero);
+            int n = c.SeleccionarRecuadro(Vector2.zero, new Vector2(1280f, 720f));
+            Comprobar(n == obreros.Count && n == 4, "recuadro selecciona los 4 obreros (" + n + ")");
+            c.GuardarGrupo(2);
+            var ia = new RtsIA(d, TeamId.Player, 1);
+            var sitio = ia.Sitio(TipoDeEdificio.Cuartel, 12f);
+            d.Bando(TeamId.Player).FactorDeIngreso = 1f;
+            c.ElegirObra(TipoDeEdificio.Cuartel);
+            Comprobar(sitio.HasValue && c.Colocar(sitio.Value), "coloca el cuartel");
+            var cuartel = d.Edificios.Find(e => e.Bando == TeamId.Player && e.Tipo == TipoDeEdificio.Cuartel);
+            c.SeleccionarEdificio(d.Buscar(TeamId.Player, TipoDeEdificio.Centro));
+            Comprobar(d.Entrenar(c.Edificio, TipoDeUnidad.Obrero), "entrena un obrero");
+            yield return Esperar(8f);
+            c.SeleccionarGrupo(2);
+            Comprobar(c.Seleccion.Count >= 3, "el grupo 2 vuelve");
+            yield return Foto("1b_obra_y_grupo", cuartel.Posicion, 30f);
+            float limite = d.Tiempo + 90f;
+            while (!cuartel.Listo && d.Tiempo < limite) yield return null;
+            Comprobar(cuartel.Listo, "los obreros terminan el cuartel");
+            Comprobar(d.Bando(TeamId.Player).Recolectado > 0, "los obreros entregan recursos (" + d.Bando(TeamId.Player).Recolectado + ")");
+            d.Bando(TeamId.Player).Chatarra += 200;   // dos fusileros de prueba, que despues no sesgan la partida
+            d.Entrenar(cuartel, TipoDeUnidad.Fusilero); d.Entrenar(cuartel, TipoDeUnidad.Fusilero);
+            d.Bando(TeamId.Enemy).Chatarra += 200;
+            limite = d.Tiempo + 60f;
+            while (Ejercito(TeamId.Player) < 2 && d.Tiempo < limite) yield return null;
+            c.SeleccionarEjercito();
+            Comprobar(c.Seleccion.Count == 2, "selecciona el ejercito (" + c.Seleccion.Count + ")");
+            var u0 = c.Seleccion[0];
+            var meta = d.Mapa.Bases[0] + (-d.Mapa.Bases[0]).normalized * 24f;
+            var antes = u0.Posicion;
+            c.CambiarModo(ModoDeClic.AtacarMover);
+            c.OrdenEn(meta, null, null);
+            Comprobar(u0.Orden == Orden.AtacarMover, "mover atacando");
+            yield return Esperar(6f);
+            Comprobar(Vector3.Distance(u0.Posicion, antes) > 5f, $"la unidad avanza ({Vector3.Distance(u0.Posicion, antes):0.0} m)");
+            c.CambiarModo(ModoDeClic.Patrullar);
+            var otro = u0.Posicion + (-d.Mapa.Bases[0]).normalized * 9f;
+            c.OrdenEn(otro, null, null);
+            yield return Esperar(12f);
+            Comprobar(u0.Orden == Orden.Patrullar && u0.PatrullasCumplidas >= 2, "patrulla ida y vuelta (" + u0.PatrullasCumplidas + ")");
+            yield return Foto("1c_patrulla", u0.Posicion, 26f);
+            foreach (var u in c.Seleccion) d.Mantener(u);
+            antes = u0.Posicion;
+            yield return Esperar(3f);
+            Comprobar(u0.Orden == Orden.Mantener && Vector3.Distance(u0.Posicion, antes) < 1.5f, "mantener posicion");
+            foreach (var u in c.Seleccion) d.Detener(u);
+            c.Seleccionar(new RtsUnidad[0]);
+        }
+
+        void Comprobar(bool ok, string que)
+        {
+            Anotar((ok ? "  control OK: " : "  control FALLA: ") + que);
+            if (!ok) errores++;
+        }
+
+        int Ejercito(TeamId b)
+        {
+            int n = 0;
+            foreach (var u in d.Unidades) if (u.Bando == b && u.Viva && u.Tipo != TipoDeUnidad.Obrero) n++;
+            return n;
+        }
+
+        bool Combate(out Vector3 donde)
+        {
+            foreach (var u in d.Unidades)
+            {
+                if (!u.Viva || u.Bando != TeamId.Player) continue;
+                int n = 0;
+                foreach (var o in d.Unidades) if (o.Viva && o.Bando == TeamId.Enemy && Vector3.Distance(o.Posicion, u.Posicion) < 16f) n++;
+                if (n >= 3) { donde = u.Posicion; return true; }
+            }
+            donde = default;
+            return false;
+        }
+
+        string Estado()
+        {
+            var sb = new StringBuilder($"t={d.Tiempo:0}s");
+            foreach (var t in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var b = d.Bando(t);
+                int obreros = 0, edificios = 0;
+                foreach (var u in d.Unidades) if (u.Bando == t && u.Viva && u.Tipo == TipoDeUnidad.Obrero) obreros++;
+                foreach (var e in d.Edificios) if (e.Bando == t && e.Viva) edificios++;
+                sb.Append($" | {(t == TeamId.Player ? "AZUL" : "ROJO")} ch={b.Chatarra} co={b.Combustible} obreros={obreros} ejercito={Ejercito(t)} edificios={edificios} mejoras={b.Hechas.Count} bajas={b.Bajas} recolectado={b.Recolectado}");
+            }
+            foreach (var i in d.Comandantes) sb.Append($" ataques{(int)i.Bando}={i.Ataques}");
+            return sb.ToString();
+        }
+
+        IEnumerator Revelado(string nombre, Vector3 foco, float distancia)
+        {
+            d.RevelarTodo = true; d.ActualizarNiebla();
+            yield return Foto(nombre, foco, distancia);
+            d.RevelarTodo = false; d.ActualizarNiebla();
+        }
+
+        IEnumerator Foto(string nombre, Vector3 foco, float distancia)
+        {
+            if (!dibuja) yield break;
+            c.Foco = foco; c.Distancia = distancia; c.Encuadrar();
+            float escala = Time.timeScale;
+            Time.timeScale = 0f;   // la partida no avanza mientras se dibuja
+            c.Camara.enabled = true;
+            for (int i = 0; i < 4; i++) yield return null;
+            c.Hud.Refrescar(true);
+            Canvas.ForceUpdateCanvases();
+            yield return Guardar(c.Camara, prefijo + nombre);
+            c.Camara.enabled = false;
+            Time.timeScale = escala;
+        }
+
+        IEnumerator Guardar(Camera camara, string nombre)
+        {
+            var pedido = new RenderPipeline.StandardRequest { destination = destino };
+            RenderPipeline.SubmitRenderRequest(camara, pedido);
+            var img = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            var antes = RenderTexture.active;
+            RenderTexture.active = destino;
+            img.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            RenderTexture.active = antes;
+            File.WriteAllBytes(Path.Combine(carpeta, nombre + ".png"), img.EncodeToPNG());
+            Destroy(img);
+            capturas++;
+            Anotar("foto " + nombre);
+            yield return null;
+        }
+
+        IEnumerator Menu()
+        {
+            DontDestroyOnLoad(gameObject);
+            SceneManager.LoadScene("SC_MainMenu");
+            for (int i = 0; i < 20; i++) yield return null;
+            var raices = SceneManager.GetActiveScene().GetRootGameObjects();
+            Camera camara = null;
+            foreach (var r in raices) if (camara == null) camara = r.GetComponentInChildren<Camera>();
+            if (camara == null) camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
+            Button boton = null;
+            foreach (var r in raices)
+            {
+                foreach (var cv in r.GetComponentsInChildren<Canvas>())
+                    if (cv.isRootCanvas && cv.renderMode == RenderMode.ScreenSpaceOverlay) { cv.renderMode = RenderMode.ScreenSpaceCamera; cv.worldCamera = camara; cv.planeDistance = 1f; }
+                foreach (var x in r.GetComponentsInChildren<Button>()) if (x.name == MenuRts.NombreDeBoton) boton = x;
+            }
+            camara.targetTexture = destino;
+            for (int i = 0; i < 4; i++) yield return null;
+            yield return Guardar(camara, "menu_principal");
+            if (boton == null) { Anotar("FALLO: falta el boton RTS en el menu"); errores++; yield break; }
+            boton.onClick.Invoke();
+            for (int i = 0; i < 4; i++) yield return null;
+            yield return Guardar(camara, "menu_rts");
+        }
+    }
+}

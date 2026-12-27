@@ -18,12 +18,14 @@ namespace SP.Zombis
         public Camera Camara;
 
         public HudZombi Hud { get; private set; }
-        public SupervivienteZombi Yo => Nivel.Supervivientes[0];
+        public SupervivienteZombi Yo => Nivel.Supervivientes[Sesion.JugadorLocal];
+        public JuegoEnRed Red { get; private set; }
         public bool EnCinematica => tomas != null;
         public bool Pausado { get; private set; }
         public float Rumbo { get => rumbo; set => rumbo = value; }
         public float Elevacion { get => elevacion; set => elevacion = value; }
 
+        float corte;
         float rumbo, elevacion, sensibilidad, retroceso, sacudida;
         bool invertirY, linternaPrendida = true;
         Light linterna, fogonazo;
@@ -45,7 +47,8 @@ namespace SP.Zombis
             var args = System.Environment.GetCommandLineArgs();
             bool automatico = System.Array.IndexOf(args, AutoPartidaZombi.Argumento) >= 0;
             if (automatico) GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_auto.json";
-            Armar(automatico ? 7 : System.Environment.TickCount & 0x7fffffff);
+            var red = Sesion.Red;
+            Armar(automatico ? 7 : red != null ? red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
             else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
         }
@@ -55,8 +58,8 @@ namespace SP.Zombis
             RelojDeJuego.PedirEscala(1f);
             azar = new System.Random(semilla);
             Nivel.Preparar(semilla);
-            Nivel.Empezar();
-            GuardadoZombi.AlEmpezar(Nivel);
+            // En red solo el anfitrion puebla el nivel; el cliente lo recibe.
+            if (Sesion.TengoAutoridad) { Nivel.Empezar(); GuardadoZombi.AlEmpezar(Nivel); }
             GameLog.Line("[Zombis] capitulo " + Nivel.Capitulo + ", semilla " + semilla);
             sensibilidad = PlayerPrefs.GetFloat("sp_sensitivity", 0.15f);
             invertirY = PlayerPrefs.GetInt("sp_invert_y", 0) == 1;
@@ -89,6 +92,12 @@ namespace SP.Zombis
             Nivel.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
             Nivel.AlCambiarDeFase += CambioDeFase;
             vidaPrevia = Yo.Salud.Current;
+            if (Sesion.Red != null)
+            {
+                Red = new JuegoEnRed(Sesion.Red, Nivel);
+                Red.AlAvisar = Hud.Cartel; Red.AlDisparar = Disparo;
+                Red.AlSonar = id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
+            }
             if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
@@ -224,20 +233,20 @@ namespace SP.Zombis
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             int vivos = 0;
             foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
-            bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos;
+            bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos && !Sesion.EnRed;
             Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO", $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
                 hayMas ? (System.Action)Siguiente : null, Reiniciar, AlMenu);
         }
 
-        public void Reiniciar() { RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo)); }
-        public void Siguiente() { RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo + 1)); }
-        public void AlMenu() { RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
+        public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo)); }
+        public void Siguiente() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo + 1)); }
+        public void AlMenu() { if (Sesion.EnRed) { Sesion.Cerrar(); corte = float.MinValue; } RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
 
         public void Pausar(bool si)
         {
             Pausado = si;
             RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si;
+            AudioListener.pause = si && !Sesion.EnRed;
             Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = si;
             Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Reiniciar(); }, () => { Pausar(false); AlMenu(); });
@@ -247,13 +256,16 @@ namespace SP.Zombis
         void Update()
         {
             if (Nivel == null || !Nivel.Preparado || GetComponent<AutoPartidaZombi>() != null) return;
+            if (Red != null && !PasoDeRed(Time.unscaledDeltaTime)) return;
             var t = Keyboard.current;
             var pad = Gamepad.current;
             if (!finalMostrado && !EnCinematica && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))) Pausar(!Pausado);
-            if (Pausado || finalMostrado) return;
+            // En red el juego no se detiene por la pausa de uno.
+            if (finalMostrado || (Pausado && Red == null)) { Red?.Paso(Time.deltaTime); return; }
             float dt = Time.deltaTime;
             if (EnCinematica)
             {
+                Red?.Paso(dt);
                 enToma += dt;
                 Dibujar(Mathf.Clamp01(enToma / tomas[toma].Segundos));
                 bool salta = (t != null && t.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
@@ -262,7 +274,22 @@ namespace SP.Zombis
                 else if (enToma >= tomas[toma].Segundos) SiguienteToma();
                 return;
             }
-            Avanzar(ComandoLocal(dt), dt);
+            Avanzar(Pausado ? new ComandoDeJugador { Rumbo = rumbo, Elevacion = elevacion } : ComandoLocal(dt), dt);
+        }
+
+        // Atiende la sesion; false si se corto (aviso y vuelta al menu).
+        bool PasoDeRed(float dt)
+        {
+            if (Sesion.Red == Red.Sesion && Red.Sesion.Estado != EstadoDeSala.Terminada)
+            {
+                if (SP.Red.Salas.Servicio is RedSimulada simulada) simulada.Avanzar(dt);
+                Red.Sesion.Paso(dt);
+                if (Red.Sesion.Estado != EstadoDeSala.Terminada) return true;
+            }
+            if (corte == 0f) { Hud.Grande(Red.Sesion.Motivo + "\nVolviendo al menú..."); Cursor.lockState = CursorLockMode.None; }
+            corte += dt;
+            if (corte >= 3f) { corte = float.MinValue; AlMenu(); }
+            return false;
         }
 
         // Un cuadro de juego: comando del jugador local, simulacion del nivel y presentacion.
@@ -270,6 +297,9 @@ namespace SP.Zombis
         {
             if (!Nivel.Automatico) Sesion.Actual.EnviarComando(Sesion.JugadorLocal, comando);
             Nivel.Paso(dt);
+            Red?.Paso(dt);
+            // Cada jugador guarda en su maquina los capitulos que termino.
+            if (!Sesion.TengoAutoridad && Nivel.Fase == FaseDelNivel.Completado && !finalMostrado) ModoZombi.CompletarCapitulo(Nivel.Capitulo);
             if (Nivel.Automatico && Sesion.Actual.TryComando(0, out var c)) { rumbo = Mathf.MoveTowardsAngle(rumbo, c.Rumbo, 400f * dt); elevacion = Mathf.MoveTowards(elevacion, c.Elevacion, 200f * dt); }
             Presentar(dt);
             if (Nivel.Fase == FaseDelNivel.Completado && !EnCinematica && !finalMostrado) MostrarCinematica(Nivel.Final, true);
@@ -330,6 +360,8 @@ namespace SP.Zombis
                 float altura = !yo.Vivo ? 1.3f : yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.35f;
                 var giro = Quaternion.Euler(-elevacion, rumbo, yo.Estado == EstadoDeSuperviviente.Caido ? 12f : 0f);
                 Vector3 pos = ver.transform.position + Vector3.up * altura - (yo.Vivo ? Vector3.zero : giro * Vector3.forward * 2.2f);
+                // El cliente recibe 20 posiciones por segundo: la camara las suaviza.
+                if (Red != null && !Sesion.TengoAutoridad && (pos - Camara.transform.position).sqrMagnitude < 9f) pos = Vector3.Lerp(Camara.transform.position, pos, 1f - Mathf.Exp(-18f * dt));
                 if (sacudida > 0f) pos += new Vector3((float)azar.NextDouble() - 0.5f, (float)azar.NextDouble() - 0.5f, 0f) * (0.12f * sacudida);
                 Camara.transform.SetPositionAndRotation(pos, giro);
                 arma.gameObject.SetActive(yo.Vivo && !yo.Cargando);

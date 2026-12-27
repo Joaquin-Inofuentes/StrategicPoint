@@ -21,7 +21,7 @@ namespace SP.Zombis
 
     // Base de los capitulos y capitulo 1, "Turno de noche": refugio de inicio, pueblo, tres fusibles, tablero con el esquema de la pared, alarma del surtidor y
     // refugio en la comisaria. Todo el estado lo decide esta clase (la autoridad); avanza solo con Paso(dt).
-    public class NivelZombi : MonoBehaviour
+    public partial class NivelZombi : MonoBehaviour
     {
         public const int CantidadDeFusibles = 3;
         public const float SegundosDePista = 180f, SegundosDeAlarma = 45f, SegundosDeDerrota = 4f;
@@ -638,12 +638,12 @@ namespace SP.Zombis
             for (int i = 0; i < 4; i++)
             {
                 cegado[i] = Mathf.Max(0f, cegado[i] - dt);
-                if (i > 0 || Automatico) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
+                if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
             }
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
-                if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no se quedan sin balas
+                if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
                 var antes = s.Estado;
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }
@@ -745,6 +745,7 @@ namespace SP.Zombis
 
         public virtual float Progreso(int jugador)
         {
+            if (!Sesion.TengoAutoridad) return progresoReplicado[jugador];
             if (atendiendo[jugador] != null) return atendiendo[jugador].Reanimacion / SupervivienteZombi.SegundosDeReanimar;
             return usando[jugador] != null && usando[jugador].Sostener > 0f ? sostenido[jugador] / usando[jugador].Sostener : 0f;
         }

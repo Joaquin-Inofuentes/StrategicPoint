@@ -1,0 +1,469 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using SP.Actors;
+using SP.Combat;
+using SP.Core;
+using SP.Ai;
+using SP.Dominio;
+using SP.Efectos;
+using SP.Enemigos;
+using SP.Mision;
+using SP.Niveles;
+using SP.Player;
+using SP.Presentation;
+using SP.UI;
+using SP.Vehicles;
+
+namespace SP.Estandarte
+{
+    // CAPTURA LA BANDERA en escena. Hereda de Dominio para usar tal cual su tienda, economia, ordenes, entregas y retiro de
+    // caidos (y que caer no termine la partida); las reglas del modo son las de PartidaDeBandera y la IA la de RolesDeBandera.
+    // El Marcador de Dominio queda quieto: cada bando "tiene" dos puestos fijos, que solo fijan ingreso y cupo.
+    public class BanderaDirector : DominioDirector
+    {
+        public const float SegundosEntreOrdenes = 0.7f, SegundosEntreCompras = 2f;
+        public const float Carril = 38f;
+
+        public static new BanderaDirector Activo { get; private set; }
+
+        // Las asigna el plano.
+        public Transform baseAliada, baseEnemiga;     // pie de cada bandera
+        public Material materialAliado, materialEnemigo;
+        public float carril = Carril;
+
+        public PartidaDeBandera Partida { get; private set; }
+        public int Reapariciones { get; private set; }
+        public int Ordenes { get; private set; }
+        public int Compras { get; private set; }
+        public bool Automatico;                       // juega tambien el bando del jugador (bot y comprobaciones)
+        public readonly int[] RolesVistos = new int[5];
+
+        struct Caido { public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
+        readonly List<Caido> porVolver = new List<Caido>();
+        readonly List<Participante> gente = new List<Participante>();
+        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
+        readonly Dictionary<int, OrdenDeRol>[] ordenes = { new Dictionary<int, OrdenDeRol>(), new Dictionary<int, OrdenDeRol>() };
+        readonly List<UnidadDeRol> tropa = new List<UnidadDeRol>();
+        readonly Vector3[] puntos = new Vector3[5];   // A = mi bandera, B C D = campo, E = la enemiga (las usan mando, HUD y tienda)
+        readonly int[] indiceDeCompra = new int[2];
+        readonly EstandarteVisual[] visuales = new EstandarteVisual[2];
+        IDisposable subCaida;
+        MandoDeDominio mandoPropio;
+        DominioHud hudDeTienda;
+        Fase faseDeBandera;
+        float relojDeOrdenes, relojDeCompras;
+        int capturasPedidas, rondasPedidas;
+        float segundosPedidos;
+
+        public IReadOnlyList<Vector3> Puntos => puntos;
+        public RolDeBandera? RolDe(Soldier s) => s != null && ordenes[(int)s.Team].TryGetValue(s.Id, out var o) ? o.Rol : (RolDeBandera?)null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => Activo = null;
+
+        public void ConfigurarPartida(int capturas, int rondas, float segundos)
+        {
+            capturasPedidas = capturas; rondasPedidas = rondas; segundosPedidos = segundos;
+        }
+
+        protected override void OnEnable()
+        {
+            Activo = this;
+            idDeProgreso = AjustesDeBandera.IdDeProgreso;
+            base.OnEnable();
+        }
+
+        protected override void OnDisable()
+        {
+            subCaida?.Dispose(); subCaida = null;
+            if (Activo == this) Activo = null;
+            base.OnDisable();
+        }
+
+        // No es el arranque de Dominio: nada de banderas por presencia, contraofensivas ni su comandante.
+        protected override void Start()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int bot = Array.IndexOf(args, "-bot");
+            if (Array.IndexOf(args, "-pilotobandera") >= 0 || (bot >= 0 && bot + 1 < args.Length && args[bot + 1] == "bandera")) Automatico = true;
+            if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
+            Iniciar();
+            Desplegar();
+        }
+
+        // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
+        public void Desplegar()
+        {
+            foreach (var s in Vivos(TeamId.Player))
+                if (s.GetComponent<EnemigoDeCampo>() == null) s.Health.EscalarMaximo(TiendaDeUnidades.VidaDeSoldado, 1f);
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+                for (int i = Vivos(bando).Count; i < ReglasDeBandera.TropaPorBando; i++) Tienda.Regalar(bando, TipoDeCompra.Fusilero);
+            mandoPropio = GetComponent<MandoDeDominio>();
+            if (mandoPropio == null) mandoPropio = gameObject.AddComponent<MandoDeDominio>();
+            mandoPropio.Configurar(TeamId.Player, puntos, Tienda);
+            mandoPropio.enabled = !Automatico;
+            hudDeTienda = GetComponent<DominioHud>();
+            if (hudDeTienda == null) hudDeTienda = gameObject.AddComponent<DominioHud>();
+            hudDeTienda.Configurar(TeamId.Player, Tablero, Economia, puntos, Tienda, mandoPropio);
+            var barra = hudDeTienda.Raiz != null ? hudDeTienda.Raiz.Find("Barra") : null;
+            if (barra != null) barra.gameObject.SetActive(false);   // el marcador es el de banderas
+            var hud = GetComponent<HudDeBandera>();
+            if (hud == null) hud = gameObject.AddComponent<HudDeBandera>();
+            hud.Configurar(this);
+            if (Application.isPlaying)
+                hudDeTienda.Avisar("A: TU BANDERA · E: LA ENEMIGA · [Ñ] COMPRAR · F5-F8 / F11: ORDENES");
+        }
+
+        // Idempotente: reglas de la bandera sobre la economia y la tienda de Dominio.
+        public void PrepararBandera()
+        {
+            if (Partida != null) return;
+            Activo = this;
+            idDeProgreso = AjustesDeBandera.IdDeProgreso;
+            Configurar(int.MaxValue / 4, 1e9f);   // el marcador de puestos nunca termina la partida
+            Preparar();
+            Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);
+            Tablero.FijarDueno(ReglasDeDominio.BanderaB, TeamId.Player);
+            Tablero.FijarDueno(ReglasDeDominio.BanderaD, TeamId.Enemy);
+            Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
+            Partida = new PartidaDeBandera(baseAliada.position, baseEnemiga.position,
+                capturasPedidas > 0 ? capturasPedidas : AjustesDeBandera.CapturasPorRonda,
+                rondasPedidas > 0 ? rondasPedidas : AjustesDeBandera.RondasParaGanar,
+                segundosPedidos > 0f ? segundosPedidos : AjustesDeBandera.MinutosPorRonda * 60f);
+            Partida.Tomada += AlTomar;
+            Partida.Soltada += AlSoltar;
+            Partida.Devuelta += AlDevolver;
+            Partida.Capturada += AlAnotar;
+            Partida.RondaGanada += AlGanarRonda;
+            Partida.RondaEmpieza += AlEmpezarRonda;
+            subCaida?.Dispose();
+            subCaida = EventBus.Instance.Subscribe<EntityDiedEvent>(AlCaer);
+            porVolver.Clear();
+            for (int i = 0; i < 2; i++) { ordenes[i].Clear(); indiceDeCompra[i] = 0; }
+            ActualizarPuntos();
+        }
+
+        protected override void DefinirFases()
+        {
+            PrepararBandera();
+            faseDeBandera = AgregarFase("bandera", "LLEVATE SU BANDERA", ObjetivoDelJugador, dt =>
+            {
+                TickBandera(dt);
+                if (Partida.Fase != FaseDeBandera.Terminada) return false;
+                if (Partida.Ganador == TeamId.Player) return true;
+                Perder($"GANA EL ENEMIGO {Partida.Rondas(TeamId.Enemy)} A {Partida.Rondas(TeamId.Player)}", CausaDeDerrota.PuntosDelRival);
+                return false;
+            });
+        }
+
+        public void TickBandera(float dt)
+        {
+            PrepararBandera();
+            if (dt <= 0f || Partida.Fase == FaseDeBandera.Terminada) return;
+            Juntar();
+            Partida.Tick(dt, gente);
+            ActualizarPuntos();
+            if (Partida.Fase != FaseDeBandera.Terminada)
+            {
+                TickPartida(dt);   // economia, entregas, torretas, restos y cuerpos
+                TickReaparicion(dt);
+                if (Partida.Fase != FaseDeBandera.Intermedio)
+                {
+                    if ((relojDeOrdenes -= dt) <= 0f) { relojDeOrdenes = SegundosEntreOrdenes; Mandar(TeamId.Enemy); Mandar(TeamId.Player); }
+                    if ((relojDeCompras -= dt) <= 0f)
+                    {
+                        relojDeCompras = SegundosEntreCompras;
+                        Comprar(TeamId.Enemy);
+                        if (Automatico) Comprar(TeamId.Player);
+                    }
+                }
+            }
+            FrenarPortadores();
+            MostrarBanderas();
+            ActualizarTexto();
+            if (Automatico && Application.isPlaying && Application.isBatchMode) SoltarElManejado();
+        }
+
+        // ---------------------------------------------------------------- gente
+        static List<Soldier> Vivos(TeamId bando)
+        {
+            var lista = new List<Soldier>();
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s != null && s.Team == bando && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive) lista.Add(s);
+            }
+            return lista;
+        }
+
+        static bool APie(Soldier s) => s.gameObject.activeInHierarchy && (s.Brain == null || !s.Brain.MontadoEnVehiculo);
+
+        void Juntar()
+        {
+            gente.Clear(); porId.Clear();
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == null || s.Role == RoleType.Civilian || s.Health == null) continue;
+                porId[s.Id] = s;
+                gente.Add(new Participante { Id = s.Id, Bando = s.Team, Posicion = s.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso, Apto = s.Health.IsAlive && APie(s) });
+            }
+        }
+
+        public Soldier Portador(TeamId estandarte)
+        {
+            var e = Partida?.De(estandarte);
+            return e != null && e.Estado == EstadoDeEstandarte.Llevado && porId.TryGetValue(e.PortadorId, out var s) ? s : null;
+        }
+
+        void ActualizarPuntos()
+        {
+            var a = Partida.De(TeamId.Player);
+            var e = Partida.De(TeamId.Enemy);
+            puntos[ReglasDeDominio.BanderaA] = a.Posicion;
+            puntos[ReglasDeDominio.BanderaE] = e.Posicion;
+            var medio = (a.Casa + e.Casa) * 0.5f;
+            var eje = (e.Casa - a.Casa).normalized;
+            var lado = Vector3.Cross(Vector3.up, eje);
+            puntos[ReglasDeDominio.BanderaB] = medio - lado * carril;
+            puntos[ReglasDeDominio.BanderaC] = medio;
+            puntos[ReglasDeDominio.BanderaD] = medio + lado * carril;
+        }
+
+        // ---------------------------------------------------------------- IA
+        void Mandar(TeamId bando)
+        {
+            tropa.Clear();
+            var mios = Vivos(bando);
+            foreach (var s in mios)
+            {
+                if (!APie(s) || TorretaFija.De(s) != null || (!Automatico && OrderService.LoManejaElJugador(s))) continue;
+                if (bando == TeamId.Player && !Automatico && mandoPropio != null && mandoPropio.TieneOrden(s.Id)) continue;   // manda el jugador
+                tropa.Add(new UnidadDeRol { Id = s.Id, Posicion = s.transform.position });
+            }
+            var mias = ordenes[(int)bando];
+            RolesDeBandera.Asignar(bando, Partida, tropa, carril, mias);
+            foreach (var s in mios)
+            {
+                if (!mias.TryGetValue(s.Id, out var o)) continue;
+                RolesVistos[(int)o.Rol]++;
+                if (!HayQueReordenar(s, o)) continue;
+                if (Enviar(s, o.Destino)) Ordenes++;
+            }
+            MandarVehiculos(bando);
+        }
+
+        // Reordenar borra el blanco: solo si cambio el destino o si dejo de caminar. El portador no se detiene a pelear.
+        bool HayQueReordenar(Soldier s, OrdenDeRol o)
+        {
+            var previo = DestinoDe(s);
+            float cambio = previo.HasValue ? (previo.Value - o.Destino).sqrMagnitude : float.MaxValue;
+            var c = s.Brain;
+            bool caminando = c != null && c.CurrentOrderDestination.HasValue;
+            if (o.Rol == RolDeBandera.Portador) return cambio > 1f || !caminando;
+            if (c != null && c.CurrentTarget != null) return cambio > 400f;
+            if (cambio > 16f) return true;
+            var d = s.transform.position - o.Destino; d.y = 0f;
+            return !caminando && d.sqrMagnitude > 36f;
+        }
+
+        // Los vehiculos no llevan bandera: apoyan persiguiendo al ladron o atacando la base ajena.
+        void MandarVehiculos(TeamId bando)
+        {
+            var propia = Partida.De(bando);
+            var punto = propia.Estado != EstadoDeEstandarte.EnBase ? propia.Posicion : Partida.De(ReglasDeBandera.Rival(bando)).Casa;
+            for (int i = 0; i < Vehicle.Todos.Count; i++)
+            {
+                var v = Vehicle.Todos[i];
+                if (v == null || v.Bando != bando || v.IsDestroyed || v.Driver == null) continue;
+                if (bando == TeamId.Player && !Automatico && mandoPropio != null && DestinoDe(v) != null) continue;
+                var previo = DestinoDe(v);
+                if (previo.HasValue && (previo.Value - punto).sqrMagnitude < 100f) continue;
+                Enviar(v, punto);
+            }
+        }
+
+        void Comprar(TeamId bando)
+        {
+            int lado = (int)bando;
+            if (!EstrategiaDeDominio.SiguienteCompra(ref indiceDeCompra[lado], t => Tienda.Validar(bando, t), out var tipo)) return;
+            Vector3? destino = null;
+            if (tipo == TipoDeCompra.ApoyoMortero) destino = Partida.De(ReglasDeBandera.Rival(bando)).Casa;
+            if (Tienda.Comprar(bando, tipo, destino) != ResultadoDeCompra.Ok) return;
+            indiceDeCompra[lado]++;
+            Compras++;
+            GameLog.Line($"[Bandera] {bando} compra {tipo}");
+        }
+
+        // ---------------------------------------------------------------- reaparicion
+        void AlCaer(EntityDiedEvent e)
+        {
+            var s = ActorRegistry.FindById(e.ActorId);
+            if (s == null || s.Role == RoleType.Civilian || Partida == null) return;
+            int quien = s.Health.LastAttackerId;
+            var autor = quien >= 0 ? ActorRegistry.FindById(quien) : null;
+            if (autor != null && autor.Team != s.Team) Partida.RegistrarBaja(autor.Team);
+            var tipo = TipoDeCompra.Fusilero;
+            foreach (var u in Tienda.Unidades)
+                if (u.Soldado == s && u.Item.Categoria == CategoriaDeCompra.Soldado) { tipo = u.Tipo; break; }
+            porVolver.Add(new Caido { Bando = s.Team, Tipo = tipo, Resta = ReglasDeBandera.SegundosDeReaparicion });
+        }
+
+        void TickReaparicion(float dt)
+        {
+            for (int i = porVolver.Count - 1; i >= 0; i--)
+            {
+                var c = porVolver[i];
+                c.Resta -= dt;
+                if (c.Resta > 0f) { porVolver[i] = c; continue; }
+                porVolver.RemoveAt(i);
+                Volver(c.Bando, c.Tipo);
+            }
+        }
+
+        void Volver(TeamId bando, TipoDeCompra tipo)
+        {
+            if (Vivos(bando).Count >= CatalogoDeUnidades.TopeDeSoldadosCon(2)) return;
+            var u = Tienda.Regalar(bando, tipo);
+            if (u == null) return;
+            Reapariciones++;
+            if (!Application.isPlaying || Automatico || bando != TeamId.Player) return;
+            var drv = PlayerInputDriver.Activo;
+            if (drv != null && drv.Brain != null && (drv.Brain.Current == null || !drv.Brain.Current.Health.IsAlive)) drv.TryPossess(u.Soldado);
+        }
+
+        void FrenarPortadores()
+        {
+            foreach (var par in porId)
+            {
+                var s = par.Value;
+                if (s == null || s.Motor == null) continue;
+                bool lleva = Partida.Llevado(par.Key) != null;
+                if (lleva) s.Motor.FactorDeBuff = ReglasDeBandera.FactorDePortador;
+                else if (Mathf.Approximately(s.Motor.FactorDeBuff, ReglasDeBandera.FactorDePortador)) s.Motor.FactorDeBuff = 1f;
+            }
+        }
+
+        // ---------------------------------------------------------------- avisos y vista
+        public static string Nombre(TeamId estandarte) => estandarte == TeamId.Player ? "TU BANDERA" : "LA BANDERA ENEMIGA";
+
+        void Avisar(string texto, TeamId bueno, SfxKind sonido)
+        {
+            GameLog.Line("[Bandera] " + texto);
+            if (!Application.isPlaying) return;
+            AvisoUnico.Mostrar(texto, 3f, Bandera.ColorDe(bueno), AvisoUnico.PrioridadCritica);
+            GenericSfx.PlayOneShot2D(GenericSfx.Get(sonido), 0.8f, 1f, "Bandera");
+        }
+
+        void AlTomar(TeamId e, int id)
+        {
+            Economia.Subsidiar(ReglasDeBandera.Rival(e), ReglasDeBandera.PremioTomar);
+            Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e),
+                e == TeamId.Player ? SfxKind.BanderaPerdida : SfxKind.BanderaCapturada);
+        }
+
+        void AlSoltar(TeamId e, Vector3 donde) => Avisar(Nombre(e) + " CAYO AL PISO", e, SfxKind.CompraRechazada);
+
+        void AlDevolver(TeamId e, int id)
+        {
+            if (id != 0) Economia.Subsidiar(e, ReglasDeBandera.PremioDevolver);
+            Avisar(Nombre(e) + " VOLVIO A LA BASE", e, SfxKind.CompraHecha);
+        }
+
+        void AlAnotar(TeamId quien, int id)
+        {
+            Economia.Subsidiar(quien, ReglasDeBandera.PremioCapturar);
+            Avisar((quien == TeamId.Player ? "CAPTURA PROPIA " : "CAPTURA ENEMIGA ") + Partida.Capturas(TeamId.Player) + " - " + Partida.Capturas(TeamId.Enemy),
+                quien, quien == TeamId.Player ? SfxKind.BanderaCapturada : SfxKind.BanderaPerdida);
+        }
+
+        void AlGanarRonda(TeamId ganador, MotivoDeRonda motivo)
+        {
+            Economia.Subsidiar(ganador, ReglasDeBandera.PremioRonda);
+            Avisar($"RONDA {Partida.Ronda} {(ganador == TeamId.Player ? "GANADA" : "PERDIDA")}: {Partida.Rondas(TeamId.Player)} - {Partida.Rondas(TeamId.Enemy)}",
+                ganador, ganador == TeamId.Player ? SfxKind.VictoriaDominio : SfxKind.BanderaPerdida);
+            if (Partida.Fase == FaseDeBandera.Terminada) MostrarBanderas();
+        }
+
+        // Ronda nueva: todos vivos, cada uno en su base.
+        void AlEmpezarRonda()
+        {
+            var caidos = porVolver.ToArray();
+            porVolver.Clear();
+            foreach (var c in caidos) Volver(c.Bando, c.Tipo);
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                ordenes[(int)bando].Clear();
+                var cuartel = CuartelDe(bando);
+                int n = 0;
+                foreach (var s in Vivos(bando))
+                {
+                    if (!APie(s) || TorretaFija.De(s) != null) continue;
+                    var p = cuartel.SiguienteEntrega() + new Vector3((n % 3 - 1) * 1.2f, 0f, -(n / 3 % 3) * 1.2f);
+                    n++;
+                    if (UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) p = hit.position;
+                    if (s.Brain != null) s.Brain.CancelOrder();
+                    var agente = s.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                    if (agente != null && agente.isOnNavMesh) agente.Warp(p);
+                    s.transform.position = p + Vector3.up * SoldierMotor.PivoteSobrePiso;
+                    s.Health.Initialize(s.Health.ActorId, s.Health.MaxHealth);
+                }
+            }
+            Physics.SyncTransforms();
+            Avisar("RONDA " + Partida.Ronda, TeamId.Player, SfxKind.CompraHecha);
+        }
+
+        public Vector3 ObjetivoDelJugador()
+        {
+            if (Partida == null) return transform.position;
+            var yo = Yo();
+            var mia = Partida.De(TeamId.Player);
+            var suya = Partida.De(TeamId.Enemy);
+            if (yo != null && suya.PortadorId == yo.Id) return mia.Casa;
+            if (mia.Estado != EstadoDeEstandarte.EnBase) return mia.Posicion;
+            return suya.Posicion;
+        }
+
+        static Soldier Yo()
+        {
+            var drv = PlayerInputDriver.Activo;
+            return drv != null && drv.Brain != null ? drv.Brain.Current : null;
+        }
+
+        void ActualizarTexto()
+        {
+            if (faseDeBandera == null) return;
+            var yo = Yo();
+            var mia = Partida.De(TeamId.Player);
+            var suya = Partida.De(TeamId.Enemy);
+            faseDeBandera.texto = yo != null && suya.PortadorId == yo.Id ? (mia.Estado == EstadoDeEstandarte.EnBase ? "LLEVALA A TU BASE" : "RECUPERA LA TUYA PARA ANOTAR")
+                : mia.Estado != EstadoDeEstandarte.EnBase ? "RECUPERA TU BANDERA"
+                : suya.Estado == EstadoDeEstandarte.Llevado ? "ESCOLTA AL PORTADOR" : "LLEVATE SU BANDERA";
+        }
+
+        void MostrarBanderas()
+        {
+            if (!Application.isPlaying || Partida == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                var e = Partida.De((TeamId)i);
+                if (visuales[i] == null) visuales[i] = EstandarteVisual.Crear(transform, e, i == (int)TeamId.Player ? materialAliado : materialEnemigo);
+                visuales[i].Mostrar(e, Portador((TeamId)i));
+            }
+        }
+
+        // Medicion sin jugador: el soldado "manejado" tambien lo lleva la IA.
+        static void SoltarElManejado()
+        {
+            var drv = PlayerInputDriver.Activo;
+            if (drv == null || !drv.enabled) return;
+            var actual = drv.Brain != null ? drv.Brain.Current : null;
+            drv.enabled = false;
+            AjustesDeEscuadra.Lider = null;
+            if (actual != null && actual.Brain != null) actual.Brain.IsPossessedByPlayer = false;
+        }
+    }
+}
