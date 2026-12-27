@@ -14,7 +14,7 @@ namespace SP.Rts
     // Solo con "-rtsauto <carpeta>": IA contra IA en Play hasta que haya ganador, con prueba de los controles al final de la
     // apertura, capturas e informe. "-rtsmapa n", "-rtsazul n", "-rtsrojo n" (0..2), "-rtsmenu" (captura el menu), "-rtssemilla n",
     // "-rtsbalance" (solo IA contra IA, sin la prueba de controles que regala recursos al azul) y "-rtsentrada" (solo raton y
-    // teclado virtuales, ver RtsAutoEntrada.cs).
+    // teclado virtuales, ver RtsAutoEntrada.cs), "-rtsduelo tipo" (tropas iguales en puntos espejados: mide si un bando pelea mejor).
     public sealed partial class RtsAuto : MonoBehaviour
     {
         public const string Argumento = "-rtsauto";
@@ -23,8 +23,8 @@ namespace SP.Rts
         RtsDirector d;
         RtsControles c;
         string carpeta, prefijo;
-        int errores, capturas, mapa, azul, rojo, semilla;
-        bool dibuja, conMenu, balance, entrada;
+        int errores, capturas, mapa, azul, rojo, semilla, duelo;
+        bool dibuja, conMenu, balance, entrada, invertir;
         RenderTexture destino;
         readonly StringBuilder informe = new StringBuilder();
 
@@ -42,6 +42,7 @@ namespace SP.Rts
             mapa = Numero(args, "-rtsmapa", 0); azul = Numero(args, "-rtsazul", 2); rojo = Numero(args, "-rtsrojo", 1);
             conMenu = Array.IndexOf(args, "-rtsmenu") >= 0;
             semilla = Numero(args, "-rtssemilla", 1234);
+            duelo = Numero(args, "-rtsduelo", -1); invertir = Array.IndexOf(args, "-rtsinvertir") >= 0;
             balance = Array.IndexOf(args, "-rtsbalance") >= 0; entrada = Array.IndexOf(args, "-rtsentrada") >= 0;
             prefijo = "m" + mapa + "_";
             Directory.CreateDirectory(carpeta);
@@ -80,6 +81,7 @@ namespace SP.Rts
         IEnumerator Correr()
         {
             yield return Esperar(2f);
+            if (duelo >= 0) { yield return Duelo((TipoDeUnidad)duelo); Cerrar(errores == 0, "auto_rts_duelo_" + duelo + "_m" + mapa + "_s" + semilla); yield break; }
             if (entrada) { yield return EntradaReal(); Cerrar(errores == 0, "auto_rts_entrada_m" + mapa); yield break; }
             // Apertura como jugador (niebla puesta): obreros, recuadro, construccion, entrenamiento, grupos y ordenes.
             yield return Foto("1_inicio", c.Foco, 32f);
@@ -155,6 +157,62 @@ namespace SP.Rts
 #else
             Application.Quit(ok ? 0 : 1);
 #endif
+        }
+
+        IEnumerator Duelo(TipoDeUnidad tipo)
+        {
+            const int N = 8;
+            var azules = new List<RtsUnidad>(); var rojos = new List<RtsUnidad>();
+            var punto = d.Mapa.Bases[invertir ? 1 : 0] * 0.45f;   // invertir: separa la ventaja de bando de la de posicion
+            for (int i = 0; i < N; i++)
+            {
+                var corrimiento = new Vector3((i % 4) * 1.8f - 2.7f, 0f, (i / 4) * -1.8f);
+                azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
+                rojos.Add(d.CrearUnidad(TeamId.Enemy, tipo, -(punto + corrimiento)));
+            }
+            yield return Esperar(1f);
+            foreach (var l in new[] { azules, rojos })
+            {
+                var x = l[0].Soldado;
+                if (x != null) Anotar($"  {l[0].Bando}: {SoldierClassNombre(x)} arma={x.Weapon.CurrentWeaponKind} balas={x.Weapon.CurrentAmmo} hp={x.Health.Current} alcance={x.Brain.EffectiveAttackRange:0.0} vision={x.Brain.EffectiveVisionRange:0.0}");
+            }
+            d.OrdenarGrupo(azules, Orden.AtacarMover, -punto);
+            d.OrdenarGrupo(rojos, Orden.AtacarMover, punto);
+            float limite = d.Tiempo + 90f, proximo = d.Tiempo;
+            int tirosAzules = 0, tirosRojos = 0;
+            var escucha = SP.Core.EventBus.Instance.Subscribe<SP.Core.ShotFiredEvent>(e =>
+            {
+                if (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.ShooterId)) tirosAzules++; else tirosRojos++;
+            });
+            var golpes = new Dictionary<string, int>();
+            var escucha2 = SP.Core.EventBus.Instance.Subscribe<SP.Core.DamageTakenEvent>(e =>
+            {
+                string k = (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.TargetId) ? "a-azul " : "a-rojo ") + e.Amount;
+                golpes.TryGetValue(k, out int n); golpes[k] = n + 1;
+            });
+            while (azules.Exists(u => u.Viva) && rojos.Exists(u => u.Viva) && d.Tiempo < limite)
+            {
+                if (d.Tiempo >= proximo)
+                {
+                    proximo += 1f;
+                    Anotar($"  t={d.Tiempo:0.0} hp {Vida(azules)}/{Vida(rojos)} tiros {tirosAzules}/{tirosRojos} x0 {azules[0].Posicion} {rojos[0].Posicion}");
+                }
+                yield return null;
+            }
+            escucha.Dispose(); escucha2.Dispose();
+            foreach (var g in golpes) Anotar("  golpes " + g.Key + " x" + g.Value);
+            foreach (var l in new[] { azules, rojos })
+                if (l[0].Soldado != null) Anotar($"  fin {l[0].Bando}: " + string.Join(" ", l.ConvertAll(u => u.Viva ? u.Soldado.Weapon.CurrentWeaponKind + ":" + u.Soldado.Brain.State : "x")));
+            Anotar($"duelo {tipo}: quedan AZUL {azules.FindAll(u => u.Viva).Count} ({Vida(azules)} hp) ROJO {rojos.FindAll(u => u.Viva).Count} ({Vida(rojos)} hp)");
+        }
+
+        static string SoldierClassNombre(SP.Actors.Soldier s) => SP.Actors.SoldierClasses.NombreDe(s);
+
+        static int Vida(List<RtsUnidad> l)
+        {
+            int n = 0;
+            foreach (var u in l) if (u.Viva) n += u.Salud.Current;
+            return n;
         }
 
         // La misma API que usan el raton y el teclado.
@@ -251,6 +309,20 @@ namespace SP.Rts
                 sb.Append($" | {(t == TeamId.Player ? "AZUL" : "ROJO")} ch={b.Chatarra} co={b.Combustible} obreros={obreros} ejercito={Ejercito(t)} edificios={edificios} mejoras={b.Hechas.Count} bajas={b.Bajas} recolectado={b.Recolectado}");
             }
             foreach (var i in d.Comandantes) sb.Append($" ataques{(int)i.Bando}={i.Ataques}");
+            // Detalle de obras: tipo y avance; "*" si ningun obrero la esta levantando.
+            if (balance)
+                foreach (var t in new[] { TeamId.Player, TeamId.Enemy })
+                {
+                    sb.Append("\n    obras ").Append(t == TeamId.Player ? "AZUL:" : "ROJO:");
+                    foreach (var e in d.Edificios)
+                    {
+                        if (e.Bando != t || !e.Viva) continue;
+                        sb.Append(' ').Append(e.Tipo);
+                        if (e.Listo) continue;
+                        var o = d.Unidades.Find(u => u.Viva && u.Obra == e);
+                        sb.Append('(').Append(Mathf.RoundToInt(e.Avance * 100f)).Append("%").Append(o == null ? "*" : " a " + Vector3.Distance(o.Posicion, e.Posicion).ToString("0") + "m").Append(')');
+                    }
+                }
             return sb.ToString();
         }
 

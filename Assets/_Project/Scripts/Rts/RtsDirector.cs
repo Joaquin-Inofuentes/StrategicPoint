@@ -77,6 +77,8 @@ namespace SP.Rts
             Activo = this;
             Dificultad.SinEscala = true;           // sin el perfil de vida y dano de la campana: los dos bandos son iguales
             Dificultad.Forzada = NivelDificultad.Medio;
+            Dificultad.Activa = false;           // puede quedar encendida de la campana: punteria y reaccion distintas por bando
+            Projectile.BandosIguales = true;     // y sin las ventajas solo azules: cabeza, repliegue del herido y dano a vehiculos
             AiBrain.IAPausada = false;
             Mapa = RtsMapa.Crear(mapa);
             raiz = new GameObject("RTS").transform;
@@ -129,6 +131,7 @@ namespace SP.Rts
             {
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
+                Projectile.BandosIguales = false;
             }
         }
 
