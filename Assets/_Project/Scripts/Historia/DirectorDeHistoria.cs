@@ -22,7 +22,11 @@ namespace SP.Historia
         {
             Instancia = null;
             SceneLoader.Interceptor = null;
-            if (ProgresoDeHistoria.EsAutomatico(System.Environment.GetCommandLineArgs(), Application.isBatchMode)) return;
+            var args = System.Environment.GetCommandLineArgs();
+            if (ProgresoDeHistoria.EsAutomatico(args, Application.isBatchMode)) return;
+            forzada = ProgresoDeHistoria.EsForzada(args);
+            // Para grabar: cada corrida muestra las escenas aunque esta maquina ya las haya visto.
+            if (forzada) ProgresoDeHistoria.OlvidarVistas();
             var go = new GameObject("DirectorDeHistoria");
             DontDestroyOnLoad(go);
             Instancia = go.AddComponent<DirectorDeHistoria>();
@@ -40,6 +44,7 @@ namespace SP.Historia
             return lista;
         }
 
+        static bool forzada;
         CapituloDeCampana capitulo, ganado;
         RadioDeCampo radio;
         DirectorDeNivelBase nivel;
@@ -50,7 +55,9 @@ namespace SP.Historia
 
         bool Interceptar(string destino)
         {
-            if (cargando) return true;
+            // Si la escena se destruyo sin terminar (carga directa por fuera), no queda trabado el cambio de escena.
+            if (cargando && EscenaDeHistoria.Activa != null) return true;
+            cargando = false;
             var lista = Pendientes(ganado, SceneManager.GetActiveScene().name, destino, PartidaGuardada.PendienteDeRestaurar != null);
             ganado = null;
             if (lista.Count == 0) return false;
@@ -60,11 +67,12 @@ namespace SP.Historia
             return true;
         }
 
-        static void Reproducir(List<(CapituloDeCampana capitulo, Momento momento)> lista, int i, System.Action fin)
+        // Cada escena se marca como vista al TERMINAR (mirada o saltada): si se cierra el juego a la mitad, vuelve a salir.
+        public static void Reproducir(List<(CapituloDeCampana capitulo, Momento momento)> lista, int i, System.Action fin)
         {
-            if (i >= lista.Count) { fin(); return; }
-            ProgresoDeHistoria.MarcarVisto(lista[i].capitulo, lista[i].momento);
-            EscenaDeHistoria.Abrir(lista[i].capitulo, lista[i].momento, () => Reproducir(lista, i + 1, fin));
+            if (i >= lista.Count) { fin?.Invoke(); return; }
+            var (c, m) = lista[i];
+            EscenaDeHistoria.Abrir(c, m, () => { ProgresoDeHistoria.MarcarVisto(c, m); Reproducir(lista, i + 1, fin); });
         }
 
         void AlEntrarEnEscena(string nombre)
@@ -76,6 +84,9 @@ namespace SP.Historia
             dichos = capitulo != null ? new bool[capitulo.Radio.Length] : null;
             if (radio != null) radio.Callar();
             menuPendiente = nombre == "SC_MainMenu";
+            // Con -conhistoria el piloto puede entrar al nivel sin pasar por el cargador: la entrada sale igual.
+            if (forzada && capitulo != null && EscenaDeHistoria.Activa == null && !ProgresoDeHistoria.Visto(capitulo, Momento.Antes))
+                Reproducir(new List<(CapituloDeCampana, Momento)> { (capitulo, Momento.Antes) }, 0, null);
         }
 
         void Update()
@@ -99,10 +110,7 @@ namespace SP.Historia
                 if (ganado != null && relojVictoria >= SegundosDeResultado && EscenaDeHistoria.Activa == null)
                 {
                     if (!ProgresoDeHistoria.Visto(ganado, Momento.Despues))
-                    {
-                        ProgresoDeHistoria.MarcarVisto(ganado, Momento.Despues);
-                        EscenaDeHistoria.Abrir(ganado, Momento.Despues);
-                    }
+                        Reproducir(new List<(CapituloDeCampana, Momento)> { (ganado, Momento.Despues) }, 0, null);
                     ganado = null;
                 }
                 return;

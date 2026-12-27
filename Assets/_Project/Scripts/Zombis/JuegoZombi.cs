@@ -50,7 +50,7 @@ namespace SP.Zombis
             var red = Sesion.Red;
             Armar(automatico ? 7 : red != null ? red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
-            else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
+            else { if (red == null || !red.EntroEnPartida) MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
         }
 
         public void Armar(int semilla)

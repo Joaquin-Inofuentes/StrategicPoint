@@ -1,0 +1,141 @@
+// Herramienta temporal de la auditoria A03 (no se versiona): mide D4 del plan (mascaras 64x64 de frente y perfil).
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using SP.Bestiario;
+
+public static class SiluetasA03
+{
+    const int N = 64; static readonly float Ancho = float.Parse(System.Environment.GetEnvironmentVariable("A03_VENTANA") ?? "4", System.Globalization.CultureInfo.InvariantCulture), Alto = Ancho;   // ventana en metros: x o z en [-2,2], y en [0,4]
+
+    static void Tri(bool[] m, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float minx = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), maxx = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+        float miny = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), maxy = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
+        int x0 = Mathf.Max(0, Mathf.FloorToInt(minx)), x1 = Mathf.Min(N - 1, Mathf.CeilToInt(maxx));
+        int y0 = Mathf.Max(0, Mathf.FloorToInt(miny)), y1 = Mathf.Min(N - 1, Mathf.CeilToInt(maxy));
+        float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        if (Mathf.Abs(area) < 1e-9f) return;
+        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++)
+        {
+            var p = new Vector2(x + 0.5f, y + 0.5f);
+            float w0 = ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / area;
+            float w1 = ((c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x)) / area;
+            float w2 = ((a.x - c.x) * (p.y - c.y) - (a.y - c.y) * (p.x - c.x)) / area;
+            if (w0 >= 0 && w1 >= 0 && w2 >= 0) m[y * N + x] = true;
+        }
+    }
+
+    static float IoU(bool[] a, bool[] b) { int i = 0, u = 0; for (int k = 0; k < a.Length; k++) { if (a[k] && b[k]) i++; if (a[k] || b[k]) u++; } return u == 0 ? 1f : (float)i / u; }
+    static void Caja(bool[] m, out int ancho, out int alto, out int area)
+    {
+        int x0 = N, x1 = -1, y0 = N, y1 = -1; area = 0;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) if (m[y * N + x]) { area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        ancho = x1 - x0 + 1; alto = y1 - y0 + 1;
+    }
+
+    public static void Medir()
+    {
+        string salida = System.Environment.GetEnvironmentVariable("A03_SALIDA") ?? "Docs/AUDITORIAS_TOTAL/A03_datos";
+        Directory.CreateDirectory(salida);
+        var todos = CatalogoDeEnemigos.Todos;
+        int n = todos.Count;
+        var frente = new bool[n][]; var perfil = new bool[n][];
+        var af = new int[n]; var hf = new int[n]; var ap = new int[n]; var areaF = new int[n]; var areaP = new int[n];
+        var raiz = new GameObject("modelos").transform;
+        int recortados = 0;
+        for (int i = 0; i < n; i++)
+        {
+            var c = CuerpoDeBestiario.Armar(todos[i], raiz);
+            frente[i] = new bool[N * N]; perfil[i] = new bool[N * N];
+            // Pies en y = 0 y centro en x = z = 0 segun la caja de los renderers.
+            var rs = c.Raiz.GetComponentsInChildren<MeshRenderer>();
+            Bounds caja = default; bool hay = false;
+            foreach (var r in rs) { if (!r.enabled) continue; if (!hay) { caja = r.bounds; hay = true; } else caja.Encapsulate(r.bounds); }
+            var origen = new Vector3(caja.center.x, caja.min.y, caja.center.z);
+            if (caja.size.x > Ancho || caja.size.z > Ancho || caja.size.y > Alto) recortados++;
+            foreach (var r in rs)
+            {
+                if (!r.enabled) continue;
+                var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue;
+                var v = mf.sharedMesh.vertices; var t = mf.sharedMesh.triangles; var M = r.transform.localToWorldMatrix;
+                var w = new Vector3[v.Length];
+                for (int k = 0; k < v.Length; k++) w[k] = M.MultiplyPoint3x4(v[k]) - origen;
+                for (int k = 0; k + 2 < t.Length; k += 3)
+                {
+                    Vector3 a = w[t[k]], b = w[t[k + 1]], d = w[t[k + 2]];
+                    Tri(frente[i], F(a.x, a.y), F(b.x, b.y), F(d.x, d.y));
+                    Tri(perfil[i], F(a.z, a.y), F(b.z, b.y), F(d.z, d.y));
+                }
+            }
+            Caja(frente[i], out af[i], out hf[i], out areaF[i]); Caja(perfil[i], out ap[i], out _, out areaP[i]);
+            Object.DestroyImmediate(c.Raiz.gameObject);
+        }
+        Object.DestroyImmediate(raiz.gameObject);
+
+        var sb = new StringBuilder("a\tb\tmisma_familia\tiou_frente\tiou_perfil\trazon_alto\trazon_ancho\n");
+        int ambos = 0, alguno = 0, ambosSinTam = 0, ambosFam = 0, algunoFam = 0;
+        var malosAmbos = new List<(int, int)>(); var malosAlguno = new List<(int, int)>();
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++)
+        {
+            float f = IoU(frente[i], frente[j]), p = IoU(perfil[i], perfil[j]);
+            float ra = Mathf.Max(hf[i], hf[j]) / (float)Mathf.Max(1, Mathf.Min(hf[i], hf[j]));
+            float rw = Mathf.Max(af[i], af[j]) / (float)Mathf.Max(1, Mathf.Min(af[i], af[j]));
+            bool tam = ra >= 1.3f || rw >= 1.3f;
+            bool fam = todos[i].Silueta == todos[j].Silueta;
+            if (f > 0.8f && p > 0.8f) { ambosSinTam++; if (!tam) { ambos++; if (fam) ambosFam++; malosAmbos.Add((i, j)); } }
+            if ((f > 0.8f || p > 0.8f) && !tam) { alguno++; if (fam) algunoFam++; malosAlguno.Add((i, j)); }
+            if (f > 0.7f || p > 0.7f) sb.Append(todos[i].Id).Append('\t').Append(todos[j].Id).Append('\t').Append(fam ? 1 : 0).Append('\t').Append(f.ToString("F3")).Append('\t').Append(p.ToString("F3")).Append('\t').Append(ra.ToString("F2")).Append('\t').Append(rw.ToString("F2")).Append('\n');
+        }
+        File.WriteAllText(salida + "/siluetas_pares.tsv", sb.ToString());
+
+        int Quedan(List<(int, int)> malos)
+        {
+            var vivo = new bool[n]; for (int i = 0; i < n; i++) vivo[i] = true;
+            while (true)
+            {
+                var grado = new int[n]; int mejor = -1;
+                foreach (var (a, b) in malos) if (vivo[a] && vivo[b]) { grado[a]++; grado[b]++; }
+                for (int i = 0; i < n; i++) if (grado[i] > 0 && (mejor < 0 || grado[i] > grado[mejor])) mejor = i;
+                if (mejor < 0) break; vivo[mejor] = false;
+            }
+            int q = 0; foreach (var v in vivo) if (v) q++; return q;
+        }
+        var enPar = new HashSet<int>(); foreach (var (a, b) in malosAmbos) { enPar.Add(a); enPar.Add(b); }
+        var enParAlguno = new HashSet<int>(); foreach (var (a, b) in malosAlguno) { enParAlguno.Add(a); enParAlguno.Add(b); }
+        var res = new StringBuilder();
+        res.AppendLine($"tipos\t{n}");
+        res.AppendLine($"pares\t{n * (n - 1) / 2}");
+        res.AppendLine($"modelos_que_exceden_la_ventana_4x4m\t{recortados}");
+        res.AppendLine($"pares_iou>0.80_en_frente_Y_perfil_(sin_mirar_tamano)\t{ambosSinTam}");
+        res.AppendLine($"pares_indistinguibles_lectura_A_(frente_Y_perfil>0.80_y_tamano<1.3x)\t{ambos}\tde_la_misma_familia\t{ambosFam}");
+        res.AppendLine($"tipos_en_algun_par_lectura_A\t{enPar.Count}");
+        res.AppendLine($"tipos_mutuamente_distinguibles_lectura_A_(voraz)\t{Quedan(malosAmbos)}");
+        res.AppendLine($"pares_indistinguibles_lectura_B_(frente_O_perfil>0.80_y_tamano<1.3x)\t{alguno}\tde_la_misma_familia\t{algunoFam}");
+        res.AppendLine($"tipos_en_algun_par_lectura_B\t{enParAlguno.Count}");
+        res.AppendLine($"tipos_mutuamente_distinguibles_lectura_B_(voraz)\t{Quedan(malosAlguno)}");
+        File.WriteAllText(salida + "/siluetas_resumen.tsv", res.ToString());
+
+        // Hoja: 16 columnas x 7 filas; cada celda = frente (64) + perfil (64).
+        int cols = 16, filas = Mathf.CeilToInt(n / (float)cols), cw = 2 * N + 4, ch = N + 4;
+        var tex = new Texture2D(cols * cw, filas * ch, TextureFormat.RGB24, false);
+        var px = new Color32[tex.width * tex.height];
+        for (int k = 0; k < px.Length; k++) px[k] = new Color32(30, 30, 34, 255);
+        for (int i = 0; i < n; i++)
+        {
+            int cx = (i % cols) * cw + 2, cy = (filas - 1 - i / cols) * ch + 2;
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                px[(cy + y) * tex.width + cx + x] = frente[i][y * N + x] ? new Color32(235, 235, 235, 255) : new Color32(12, 12, 14, 255);
+                px[(cy + y) * tex.width + cx + N + x] = perfil[i][y * N + x] ? new Color32(150, 200, 255, 255) : new Color32(12, 12, 14, 255);
+            }
+        }
+        tex.SetPixels32(px); tex.Apply();
+        File.WriteAllBytes(salida + "/siluetas_hoja.png", tex.EncodeToPNG());
+        Debug.Log("[A03] " + res.ToString().Replace("\n", " | "));
+        if (Application.isBatchMode) EditorApplication.Exit(0);
+    }
+    static Vector2 F(float h, float y) => new Vector2((h + Ancho * 0.5f) / Ancho * N, y / Alto * N);
+}
