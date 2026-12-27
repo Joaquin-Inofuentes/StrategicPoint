@@ -50,6 +50,7 @@ namespace SP.Vida.Tropa
                 Cuerpo = new CuerpoDeTropa(ficha, transform, GetComponentInChildren<Animator>(true));
             }
             Conducta.Enganchar(this, Yo, ficha);
+            if (Yo.Weapon != null) Yo.Weapon.ReponerGranadas(0);   // las granadas genericas del cerebro taparian la conducta del tipo
             if (Yo.Brain != null)
             {
                 Yo.Brain.Conducta = Conducta;

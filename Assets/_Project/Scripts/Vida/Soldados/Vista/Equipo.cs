@@ -8,7 +8,7 @@ namespace SP.Vida.Tropa
     public enum Hueso { Cabeza, Pecho, Columna, Cadera, HombroD, HombroI, BrazoD, BrazoI, AnteD, AnteI, ManoD, ManoI, MusloD, MusloI, PiernaD, PiernaI, PieD, PieI, Piso }
 
     // Colores del equipo: celdas de una paleta. Todo el equipo de todos los tipos usa un solo material (mas uno emisivo).
-    public enum Tinta { Oliva, OlivaOscuro, Arena, Caqui, Gris, GrisOscuro, Negro, Metal, Madera, Cuero, Blanco, Rojo, Naranja, Amarillo, Verde, Azul, Celeste, Lona, Nieve, Goma, Piel, Laton, Violeta, Marron }
+    public enum Tinta { Oliva, OlivaOscuro, Desierto, Caqui, Gris, GrisOscuro, Negro, Metal, Madera, Cuero, Blanco, Rojo, Naranja, Amarillo, Verde, Azul, Celeste, Lona, Nieve, Goma, Piel, Laton, Violeta, Marron }
 
     // Constructor del equipo que cambia la silueta. Las medidas van en fracciones del alto del cuerpo (H) y en el espacio del
     // soldado (x derecha, y arriba, z adelante) respecto del hueso, medidas con el cuerpo en la pose de referencia (parado).

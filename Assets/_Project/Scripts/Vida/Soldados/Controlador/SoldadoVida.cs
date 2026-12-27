@@ -169,9 +169,20 @@ namespace SP.Vida.Tropa
             destino.y = Yo.transform.position.y;
             if (Distancia(destino) <= umbral) { Yo.Motor.SetRunning(false); return true; }
             Yo.Motor.SetRunning(correr);
-            bool llego = Cerebro.GoapMover(destino, null, umbral, dt);
+            bool llego = Application.isPlaying ? Cerebro.GoapMover(destino, null, umbral, dt) : IrSinMalla(destino, umbral, dt);
             if (llego) Yo.Motor.SetRunning(false);
             return llego;
+        }
+
+        // Fuera de Play el NavMeshAgent no simula: se camina derecho (las arenas de edicion no tienen obstaculos en el paso).
+        bool IrSinMalla(Vector3 destino, float umbral, float dt)
+        {
+            var d = destino - Yo.transform.position; d.y = 0f;
+            float dist = d.magnitude;
+            var u = d / Mathf.Max(0.001f, dist);
+            Yo.Motor.Move(u * Mathf.Min(1f, dist / Mathf.Max(0.0001f, Yo.Motor.MoveSpeed * dt)), dt);
+            Yo.Motor.LookTowards(Yo.transform.position + u, dt);
+            return false;
         }
 
         public void Frenar() => Yo.Motor.SetRunning(false);

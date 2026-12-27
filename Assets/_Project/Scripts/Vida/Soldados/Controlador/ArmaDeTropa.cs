@@ -10,6 +10,7 @@ namespace SP.Vida.Tropa
     {
         public int Dano, Rafaga, Perdigones, Cargador;
         public float Cadencia, Dispersion, Velocidad, Gravedad, Radio, Recarga, Alcance, VsVehiculo;
+        public bool ArcoAlto;     // tiro por elevacion (pasa por encima de muros)
 
         public static EspecDeArma Fusil => new EspecDeArma { Dano = 14, Rafaga = 1, Perdigones = 1, Cargador = 30, Cadencia = 0.18f, Dispersion = 1.6f, Velocidad = 1f, Recarga = 2f, Alcance = 35f, VsVehiculo = 1f };
     }
@@ -63,6 +64,7 @@ namespace SP.Vida.Tropa
                 if (pr == null) continue;
                 pr.PonerEstilo(Espec.Radio > 0f ? WeaponKind.Rocket : Espec.Perdigones > 1 ? WeaponKind.Shotgun : WeaponKind.Rifle);
                 Proyectiles++;
+                if (Espec.Gravedad > 0f) pr.Durar(4f);
                 AlSalir?.Invoke(pr);
             }
             EventBus.Instance.Publish(new ShotFiredEvent(duenio.Id));
@@ -79,6 +81,13 @@ namespace SP.Vida.Tropa
         public Vector3 Apuntar(Vector3 desde, Vector3 objetivo)
         {
             var recta = (objetivo - desde).normalized;
+            if (Espec.ArcoAlto && Espec.Gravedad > 0f)
+            {
+                var d = objetivo - desde; var plano = new Vector3(d.x, 0f, d.z); float x = plano.magnitude;
+                float v2 = Mathf.Pow(Projectile.VelocidadBase * Espec.Velocidad, 2f), g = Espec.Gravedad;
+                float disc = v2 * v2 - g * (g * x * x + 2f * d.y * v2);
+                if (x > 1f && disc >= 0f) return (plano / x + Vector3.up * ((v2 + Mathf.Sqrt(disc)) / (g * x))).normalized;
+            }
             return Espec.Gravedad > 0f ? WeaponHolder.DireccionBalistica(desde, objetivo, Projectile.VelocidadBase * Espec.Velocidad, Espec.Gravedad, recta) : recta;
         }
     }
