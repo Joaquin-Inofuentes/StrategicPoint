@@ -11,42 +11,36 @@ namespace SP.Operacion
     public static class PresupuestoDeLuces
     {
         public const int Tope = 24;        // puntuales y focos; un segundo sol y las recien creadas tambien cuentan para URP
-        const float SegundosEntreBusquedas = 0.5f;
-
-        static readonly List<Light> todas = new List<Light>(512);
+        // Sin busquedas propias (R3): cada fuente anota sus luces (SombrasDeLuces en su barrido, MuzzleLightPool al crearlas).
+        static readonly HashSet<Light> todas = new HashSet<Light>();
         static readonly List<Light> aLaVista = new List<Light>(128);
         static readonly List<Light> apagadas = new List<Light>(128);
         static readonly Plane[] planos = new Plane[6];
-        static float proximaBusqueda;
         static Vector3 foco;
+
+        public static void Anotar(Light luz) { if (luz != null) todas.Add(luz); }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { todas.Clear(); apagadas.Clear(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Enganchar()
         {
-            todas.Clear(); apagadas.Clear(); proximaBusqueda = 0f;
             RenderPipelineManager.beginCameraRendering -= Antes;
             RenderPipelineManager.endCameraRendering -= Despues;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= AlDescargar;
             if (UniversalRenderPipeline.maxVisibleAdditionalLights > 32) return;
             RenderPipelineManager.beginCameraRendering += Antes;
             RenderPipelineManager.endCameraRendering += Despues;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded += AlDescargar;
         }
 
-        static void AlCargar(UnityEngine.SceneManagement.Scene e, UnityEngine.SceneManagement.LoadSceneMode m) => proximaBusqueda = 0f;
+        static void AlDescargar(UnityEngine.SceneManagement.Scene e) => todas.RemoveWhere(l => l == null);
 
         static void Antes(ScriptableRenderContext contexto, Camera cam)
         {
             Despues(contexto, cam);
             if (cam == null || !Application.isPlaying) return;
-            if (Time.unscaledTime >= proximaBusqueda)
-            {
-                proximaBusqueda = Time.unscaledTime + SegundosEntreBusquedas;
-                todas.Clear();
-                // FindObjectsByType se saltea las marcadas DontSave (los fogonazos de MuzzleLightPool).
-                foreach (var l in Resources.FindObjectsOfTypeAll<Light>())
-                    if (l != null && l.gameObject.scene.IsValid()) todas.Add(l);
-            }
             GeometryUtility.CalculateFrustumPlanes(cam, planos);
             aLaVista.Clear();
             foreach (var l in todas)
