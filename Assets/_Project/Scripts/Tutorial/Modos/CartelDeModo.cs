@@ -216,13 +216,21 @@ namespace SP.Tutorial.Modos
 
     public static class Enganche
     {
-        public const string ArgumentoDeCaptura = "-tutcaptura";   // las capturas corren en modo batch y si quieren el cartel
+        public const string ArgumentoDeCaptura = "-tutcaptura", ArgumentoDeJugar = "-tutjugar";   // herramientas de Editor: batch con cartel
+        static bool DeHerramienta
+        {
+            get
+            {
+                var a = Environment.GetCommandLineArgs();
+                return Array.IndexOf(a, ArgumentoDeCaptura) >= 0 || Array.IndexOf(a, ArgumentoDeJugar) >= 0;
+            }
+        }
         public static bool Corresponde(string id) => !GuardadoDeModos.Visto(id);
 
         // Punto comun de los enganches de cada modo: solo en juego y solo si no se vio.
         public static void Mostrar(Component modo, PrimerosPasos tutorial, Esquina esquina, float desplazamiento = 0f, Func<bool> visible = null)
         {
-            if (!Application.isPlaying || (Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), ArgumentoDeCaptura) < 0) || !Corresponde(tutorial.Id)) return;
+            if (!Application.isPlaying || (Application.isBatchMode && !DeHerramienta) || !Corresponde(tutorial.Id)) return;
             var viejo = CartelDeModo.Actual;
             if (viejo != null) UnityEngine.Object.Destroy(viejo.gameObject);
             // Dentro de otro lienzo (la pantalla del bestiario) no seria un lienzo propio: queda suelto y atado a su duenio.
