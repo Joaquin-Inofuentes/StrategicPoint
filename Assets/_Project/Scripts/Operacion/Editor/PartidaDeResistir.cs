@@ -27,7 +27,9 @@ namespace SP.EditorTools
         static string etapa;
         static double limiteReal, proximoLatido;
         static int avisosDeNavMesh, alturasMal;
-        static readonly List<string> resultados = new List<string>();
+        // Cada partida entra y sale de Play (estado limpio): los resultados sobreviven a la recarga en SessionState.
+        static int Jugadas { get => SessionState.GetInt(Clave + "_n", 0); set => SessionState.SetInt(Clave + "_n", value); }
+        static string Resultados { get => SessionState.GetString(Clave + "_res", ""); set => SessionState.SetString(Clave + "_res", value); }
 
         static int Arg(string nombre, int defecto)
         {
@@ -39,6 +41,7 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
+            Jugadas = 0; Resultados = "";
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Operacion.unity");
             EditorApplication.isPlaying = true;
         }
@@ -71,7 +74,15 @@ namespace SP.EditorTools
         {
             if (limiteReal == 0) limiteReal = EditorApplication.timeSinceStartup + 1800 * Mathf.Max(1, Arg("-partidas", 1));
             if (EditorApplication.timeSinceStartup > limiteReal) { Debug.Log("[Resistir] FIN sin terminar (tope de tiempo real)"); Salir(2); return; }
+            if (SessionState.GetBool(Clave + "_saliendo", false))
+            {
+                if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                SessionState.SetBool(Clave + "_saliendo", false);
+                EditorApplication.isPlaying = true;
+                return;
+            }
             if (!EditorApplication.isPlaying) return;
+            partida = Jugadas;
             if (EditorApplication.timeSinceStartup >= proximoLatido)
             {
                 proximoLatido = EditorApplication.timeSinceStartup + 20;
@@ -301,18 +312,22 @@ namespace SP.EditorTools
         {
             if (!ok) Cercanos();
             if (ok && avisosDeNavMesh > 0) { ok = false; motivo += " con agentes fuera del NavMesh"; }
-            resultados.Add($"{(ok ? "OK" : "FALLA")} {motivo} t={t:0}s rescatados={d.EnemigosRescatadosDeUnAtasco} avisosNavMesh={avisosDeNavMesh} alturasMal={alturasMal}");
-            Debug.Log($"[Resistir] partida {partida + 1}: {resultados[resultados.Count - 1]}");
-            partida++;
-            if (partida < Arg("-partidas", 1)) { fase = 0; return; }
-            int bien = resultados.FindAll(r => r.StartsWith("OK")).Count;
-            Debug.Log($"[Resistir] FIN {bien}/{resultados.Count} completas: {string.Join(" ; ", resultados)}");
-            Salir(bien == resultados.Count ? 0 : 1);
+            string linea = $"{(ok ? "OK" : "FALLA")} {motivo} t={t:0}s rescatados={d.EnemigosRescatadosDeUnAtasco} avisosNavMesh={avisosDeNavMesh} alturasMal={alturasMal}";
+            Resultados += linea + "\n";
+            Jugadas++;
+            Debug.Log($"[Resistir] partida {Jugadas}: {linea}");
+            fase = 0;
+            if (Jugadas < Arg("-partidas", 1)) { SessionState.SetBool(Clave + "_saliendo", true); EditorApplication.isPlaying = false; return; }
+            var lineas = Resultados.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int bien = Array.FindAll(lineas, l => l.StartsWith("OK")).Length;
+            Debug.Log($"[Resistir] FIN {bien}/{lineas.Length} completas: {string.Join(" ; ", lineas)}");
+            Salir(bien == lineas.Length ? 0 : 1);
         }
 
         static void Salir(int codigo)
         {
             SessionState.SetBool(Clave, false);
+            SessionState.SetBool(Clave + "_saliendo", false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(codigo);
         }

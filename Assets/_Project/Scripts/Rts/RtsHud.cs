@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using SP.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
@@ -210,10 +211,14 @@ namespace SP.Rts
             var yo = d.Vista;
             var b = d.Bando(yo);
             int s = (int)d.Tiempo;
-            recursos.text = $"CHATARRA {b.Chatarra}     COMBUSTIBLE {b.Combustible}     CUPO {d.CupoUsado(yo)}/{d.CupoTotal(yo)}     {s / 60:00}:{s % 60:00}     {d.Mapa.Nombre}";
-            textoModo.text = c.Modo == ModoDeClic.Construir ? "Elegi donde construir: " + RtsCatalogo.De(c.Obra).Nombre + " (clic derecho cancela)"
-                : c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
-                : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "";
+            sb.Clear().Append("CHATARRA ").Num(b.Chatarra).Append("     COMBUSTIBLE ").Num(b.Combustible).Append("     CUPO ").Num(d.CupoUsado(yo)).Append('/').Num(d.CupoTotal(yo))
+              .Append("     ").Num(s / 60, 2).Append(':').Num(s % 60, 2).Append("     ").Append(d.Mapa.Nombre);
+            TextoSinBasura.Poner(recursos, sb);
+            sb.Clear();
+            if (c.Modo == ModoDeClic.Construir) sb.Append("Elegi donde construir: ").Append(RtsCatalogo.De(c.Obra).Nombre).Append(" (clic derecho cancela)");
+            else sb.Append(c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
+                : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "");
+            TextoSinBasura.Poner(textoModo, sb);
             Ficha();
             Comandos();
             Barras();
@@ -226,42 +231,45 @@ namespace SP.Rts
             if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
 
+        readonly StringBuilder sb = new StringBuilder(512);   // sub06: textos sin pedir memoria cada cuadro
+        static readonly string[] nombresDeOrden = System.Enum.GetNames(typeof(Orden));
+
         void Ficha()
         {
-            var sb = new StringBuilder();
+            sb.Clear();
             var e = c.Edificio;
             if (e != null)
             {
-                sb.Append(e.Nombre.ToUpperInvariant()).Append("   ").Append(e.Salud.Current).Append('/').Append(e.Salud.MaxHealth).Append(" HP\n").Append(e.Ficha.Ayuda).Append('\n');
-                if (!e.Listo) sb.Append("En obra ").Append(Mathf.RoundToInt(e.Avance * 100f)).Append('%');
+                sb.Append(TextoSinBasura.Mayus(e.Nombre)).Append("   ").Num(e.Salud.Current).Append('/').Num(e.Salud.MaxHealth).Append(" HP\n").Append(e.Ficha.Ayuda).Append('\n');
+                if (!e.Listo) sb.Append("En obra ").Num(Mathf.RoundToInt(e.Avance * 100f)).Append('%');
                 for (int i = 0; i < e.Cola.Count; i++)
                 {
                     var q = e.Cola[i];
                     sb.Append(i == 0 ? "Cola: " : ", ").Append(q.EsMejora ? RtsCatalogo.De(q.Mejora).Nombre : RtsCatalogo.De(q.Unidad).Nombre);
-                    if (i == 0) sb.Append(' ').Append(Mathf.RoundToInt(100f * (1f - q.Resta / q.Total))).Append('%');
+                    if (i == 0) sb.Append(' ').Num(Mathf.RoundToInt(100f * (1f - q.Resta / q.Total))).Append('%');
                 }
             }
             else if (c.Seleccion.Count == 1)
             {
                 var u = c.Seleccion[0];
-                sb.Append(u.Nombre.ToUpperInvariant()).Append("   ").Append(u.Salud.Current).Append('/').Append(u.Salud.MaxHealth).Append(" HP\nOrden: ").Append(u.Orden);
-                if (u.Tipo == TipoDeUnidad.Obrero) sb.Append("   Carga: ").Append(u.Carga);
+                sb.Append(TextoSinBasura.Mayus(u.Nombre)).Append("   ").Num(u.Salud.Current).Append('/').Num(u.Salud.MaxHealth).Append(" HP\nOrden: ").Append(nombresDeOrden[(int)u.Orden]);
+                if (u.Tipo == TipoDeUnidad.Obrero) sb.Append("   Carga: ").Num(u.Carga);
             }
             else if (c.Seleccion.Count > 1)
             {
-                sb.Append(c.Seleccion.Count).Append(" UNIDADES\n");
+                sb.Num(c.Seleccion.Count).Append(" UNIDADES\n");
                 foreach (var f in RtsCatalogo.Unidades)
                 {
                     int n = 0;
                     foreach (var u in c.Seleccion) if (u.Tipo == f.Tipo) n++;
-                    if (n > 0) sb.Append(f.Nombre).Append(" x").Append(n).Append("   ");
+                    if (n > 0) sb.Append(f.Nombre).Append(" x").Num(n).Append("   ");
                 }
             }
             else sb.Append("Selecciona con clic o arrastrando un recuadro.");
             bool linea = false;
             for (int i = 1; i <= 9; i++)
-                if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Append(i).Append("] ").Append(c.Grupos[i].Count); linea = true; }
-            ficha.text = sb.ToString();
+                if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Num(i).Append("] ").Num(c.Grupos[i].Count); linea = true; }
+            TextoSinBasura.Poner(ficha, sb);
         }
 
         void Comandos()
@@ -272,7 +280,8 @@ namespace SP.Rts
                 bool hay = i < l.Count;
                 botones[i].gameObject.SetActive(hay);
                 if (!hay) { acciones[i] = null; continue; }
-                textos[i].text = "[" + l[i].Tecla + "] " + l[i].Texto;
+                sb.Clear().Append('[').Append(l[i].Tecla).Append("] ").Append(l[i].Texto);
+                TextoSinBasura.Poner(textos[i], sb);
                 textos[i].color = l[i].Activo ? Color.white : new Color(0.62f, 0.62f, 0.66f);
                 botones[i].GetComponent<Image>().color = l[i].Activo ? new Color(0.16f, 0.28f, 0.4f, 0.96f) : new Color(0.12f, 0.13f, 0.16f, 0.92f);
                 acciones[i] = l[i].Accion;
