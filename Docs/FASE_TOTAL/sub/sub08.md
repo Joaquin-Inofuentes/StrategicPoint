@@ -47,3 +47,27 @@ No probé en player ni con gráficos los menús tocados (RTS, misiones en vehíc
 |---|---|
 | A02-82 (suite en rojo) | **Arreglado y medido** sobre `4a18fe5c`: `suite2.log`, exit 0; Transform.Find 143/143, búsquedas globales 39/39, reintentos 0/0, sin `Resources.Load` directo. Ningún cupo subió. No medido sobre la integración de `coord-total` |
 | A02-01 (sin `ChecksTotal` ni pruebas `TOT-*`) | **Parcial**: el corredor y `Logs/total_checks.tsv` existen y corren las 7 `TOT-DDA-*`. Las pruebas `TOT-*` de los demás módulos son de sus sesiones. Usa el atributo `[Coherencia]`, no un `[Total]` como dice el plan §4 |
+
+## Segunda vuelta (sobre `claude/coord-total`)
+Medido con `Tools/Linux/porton.sh porton4`: 0 errores CS, suite OK, coherencia 290 con 0 fallas, `ChecksTotal` 21 con 0, repositorio sin cambios. `verificar_estatico.py`: 0 hallazgos.
+
+### Por qué correr Unity ensuciaba el repositorio
+| Qué se ensuciaba | Causa | Arreglo |
+|---|---|---|
+| `SC_Blockout_01..05`, `SC_Simulacion` (primer arranque) | Estaban **rotas en git desde su primer commit**: un `CRLF`→`LF` sobre binarios les quitó 15–17 bytes. Unity no podía cargarlas (0 objetos) y las reescribía vacías | Blockout regeneradas con `BlockoutScenesBuilder`. `SC_Simulacion` apartada como `.unity.roto~` (no tiene generador) |
+| `M_Op_Texto.mat` | `OperacionTextoMundo` escribía la textura dinámica de la fuente en el material versionado | jugando usa una copia; en el editor, bloque de propiedades |
+| `LiberationSans SDF.asset` | formato viejo que TMP actualizaba al cargarlo | guardada en el formato actual |
+
+Comprobado con `Library` vacía: el primer arranque deja `git status` limpio. `porton.sh` comprueba que suite y coherencia también (el primer arranque no, porque exige borrar `Library`).
+
+### Para el usuario
+- **`SC_Simulacion`**: si en su PC abre bien, conviene volver a subir esa copia (junto con su `.meta`) y borrar los `.roto~`.
+- **`Terrains/TerrainData_Fondo.asset` también está roto** (faltan 6 bytes): el terreno lejano no carga en un clon. No lo toqué; lo marqué binario en `.gitattributes`. Hace falta su copia sana o regenerarlo con `FondoDelMundoBuilder` sobre `SC_Gameplay`.
+- Las Blockout regeneradas salen del generador: si tenían retoques a mano, esos solo pueden estar en su PC.
+
+### Capturas (`SP.EditorTools.CapturasDeMenus`, Play bajo Xvfb, miradas una por una)
+- Menú principal: **CATÁSTROFES tapaba al botón del MOBA**. Sub11 lo arregló a la vez moviendo su botón; queda su arreglo, más `TOT-INT-MENU` sobre el menú real.
+- RTS y misiones en vehículo: ventanas completas, una sola aunque el botón se pulse dos veces. El diario devuelve siempre el mismo botón.
+- Dominio y bandera: HUD completo; en bandera la barra de Dominio queda oculta.
+- Entrar en Play además reescribe `Post_DitherEffect.mat` y tres `M_Vestido_Marco_*.mat` (no lo hacen suite ni coherencia): sin arreglar.
+- Con el cambio de sitio de sub11 el diseño final del menú no lo volví a capturar.
