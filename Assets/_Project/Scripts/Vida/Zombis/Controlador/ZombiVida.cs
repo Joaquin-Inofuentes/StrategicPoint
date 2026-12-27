@@ -133,14 +133,16 @@ namespace SP.Vida.Plaga
                 return;
             }
             if (Ataque.Mover(dt, blanco)) return;
-            if (!SinAtaque && Ataque.Disparador == Disparador.Cercania && Recarga <= 0f && Ataque.Puede(distancia, Vision.Libre(transform.position + Vector3.up, blanco.transform.position)))
+            bool linea = Vision.Libre(transform.position + Vector3.up, blanco.transform.position);
+            if (!SinAtaque && Ataque.Disparador == Disparador.Cercania && Recarga <= 0f && Ataque.Puede(distancia, linea))
             {
                 Fase = 1; tFase = 0f; blancoFijo = blanco.transform.position;
                 Ataque.AlAvisar(blancoFijo);
                 Sonar("zumbido", 0.6f);
                 return;
             }
-            if (distancia > Mathf.Max(0.9f, Ataque.Distancia)) Caminar(blanco.transform.position, dt);
+            // Sin verlo no alcanza con estar cerca: sigue caminando (si no, se quedaba trabado detras de una pared).
+            if (distancia > Mathf.Max(0.9f, Ataque.Distancia) || (Ataque.NecesitaLinea && !linea && distancia > 0.9f)) Caminar(blanco.transform.position, dt);
             else Mirar(hacia, dt);
         }
 
@@ -152,7 +154,7 @@ namespace SP.Vida.Plaga
             var avance = Rumbo(meta, dt);
             var d = meta - transform.position; d.y = 0f;
             if (avance == Vector3.zero) avance = d.normalized;
-            Mover(avance * (Corriendo ? 1f : 0.7f), d, d.magnitude, dt);
+            Mover(avance * (Corriendo ? 1f : Destino != Vector3.zero ? 0.7f : 0.82f), d, d.magnitude, dt);   // de caceria va mas rapido que de paseo
         }
 
         public void Mirar(Vector3 hacia, float dt)
@@ -203,11 +205,12 @@ namespace SP.Vida.Plaga
             if (proximoPiso <= 0f) { proximoPiso = 0.2f; desnivel = Desnivel(); }
             modelo.localPosition = new Vector3(0f, -desnivel, 0f);
             // Al mezclar dos poses un pie puede quedar bajo el piso: se levanta el cuerpo lo que falte.
-            if (Salud.IsAlive && Ficha.Esqueleto != Esqueleto.Cadena)
+            if (Salud.IsAlive)
             {
                 float piso = transform.position.y - desnivel, falta = 0f;
                 var apoyos = Cuerpo.Apoyos;
-                for (int i = 0; i < apoyos.Count; i++) falta = Mathf.Max(falta, piso - (apoyos[i].position.y - Cuerpo.AltoDePie));
+                var cadena = Cuerpo as CuerpoPlagaCadena;
+                for (int i = 0; i < apoyos.Count; i++) falta = Mathf.Max(falta, piso - (apoyos[i].position.y - (cadena != null ? cadena.RadioDe(i) : Cuerpo.AltoDePie)));
                 if (falta > 0.01f) Cuerpo.Raiz.localPosition += Vector3.up * falta;
             }
             if (AlturaExtra != 0f) Cuerpo.Raiz.localPosition += Vector3.up * AlturaExtra;

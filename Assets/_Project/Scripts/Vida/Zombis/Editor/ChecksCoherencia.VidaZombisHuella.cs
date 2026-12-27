@@ -201,6 +201,8 @@ namespace SP.EditorTools
                             break;
                         case Contra.Cubrirse:
                             if (muro == null) { muro = GameObject.CreatePrimitive(PrimitiveType.Cube); basura.Add(muro); muro.transform.position = new Vector3(0f, 1f, d - 1.2f); muro.transform.localScale = new Vector3(4f, 4f, 0.3f); Physics.SyncTransforms(); }
+                            // Sin malla de navegacion el zombi atravesaria la pared: se la trata como solida.
+                            if (z.transform.position.z > d - 1.8f) z.transform.position = new Vector3(z.transform.position.x, z.transform.position.y, d - 1.8f);
                             break;
                         case Contra.NoMirar:
                             if (t > 0.3f) v.transform.rotation = Quaternion.LookRotation(delZombi);

@@ -249,7 +249,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
                 foreach (var a in z.Cuerpo.Apoyos)
                 {
                     float suela = a.position.y - z.Cuerpo.AltoDePie;
-                    if (f.Esqueleto == Esqueleto.Cadena) suela = a.position.y - 0.5f * f.Proporciones[1] * f.Alto;
+                    if (f.Esqueleto == Esqueleto.Cadena) suela = a.position.y - 0.5f * f.Proporciones[1] * f.Alto * (1f - f.Proporciones[2] * (a.name[a.name.Length - 1] - '0') / CuerpoPlagaCadena.Eslabones);   // cada eslabon tiene su radio
                     if (suela < -0.035f && suela < pieMin) Debug.Log($"[BOT] pie {f.Id} {suela:0.000} estado={z.Estado} apoyo={a.name} y={z.transform.position.y:0.000} modelo={z.transform.GetChild(0).localPosition.y:0.000}");
                     pieMin = Mathf.Min(pieMin, suela);
                 }
@@ -308,6 +308,8 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         {
             yield return Correr(8f, "ataca", () => z.Ataques > 0 || !z.Salud.IsAlive);
             yield return Correr(3.5f, "efecto");
+            bool Nada() { EstadosDeVictima.DanoPorAutor.TryGetValue(z.Id, out var d0); EstadosDeVictima.EstadosPorAutor.TryGetValue(z.Id, out var m0e); return d0 <= 0 && m0e == 0; }
+            if (Nada()) yield return Correr(8f, "efecto tardio", () => !Nada());   // huevos, trampas
         }
         else yield return Correr(1f, "se acerca");
         if (z.Salud.IsAlive)

@@ -9,6 +9,8 @@ namespace SP.Vida.Plaga
         public readonly Transform[] Cuerpo = new Transform[Eslabones];   // 0 = junto a la cabeza
         public Transform Mandibula;
         public float Paso_, Grosor, RadioCabeza;
+        float afinado_;
+        public float RadioDe(int i) => Grosor * 0.5f * (1f - afinado_ * i / Eslabones);
 
         public static CuerpoPlagaCadena Armar(FichaZombi f, Transform padre, Color piel, Color lomo)
         {
@@ -20,7 +22,7 @@ namespace SP.Vida.Plaga
             c.Ropa = c.Color_(ColorUtility.ToHtmlStringRGB(lomo), lomo, 0.3f);
             c.Oscuro = c.Color_("oscuro", new Color(0.09f, 0.08f, 0.08f), 0.15f);
             c.Hueso_ = c.Color_("hueso", new Color(0.86f, 0.82f, 0.68f), 0.4f);
-            c.Paso_ = largo / Eslabones; c.Zancada = largo * 0.25f; c.AltoDePie = 0f;
+            c.afinado_ = afinado; c.Paso_ = largo / Eslabones; c.Zancada = largo * 0.25f; c.AltoDePie = 0f;
             c.Radio = Mathf.Clamp(c.Grosor, 0.25f, 0.8f);
             c.Cadera = c.Hueso(c.Raiz, "Base", new Vector3(0f, c.Grosor * 0.5f, largo * 0.4f));
             Transform anterior = c.Cadera;
