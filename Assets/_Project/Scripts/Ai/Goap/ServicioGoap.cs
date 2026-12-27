@@ -11,7 +11,7 @@ namespace SP.Ai.Goap
     {
         public static int PresupuestoPorCuadro = 160;
         public static readonly List<AgenteGoap> Agentes = new List<AgenteGoap>(64);
-        public static readonly int[] Ejecuciones = new int[10];   // veces que arranco cada Acto (depuracion y pruebas)
+        public static readonly int[] Ejecuciones = new int[12];   // veces que arranco cada Acto (depuracion y pruebas)
         public static int NodosEnElCuadro { get; private set; }
 
         // Un modo puede escuchar esto para traer tropas de verdad ademas del aviso a las cercanas.
@@ -21,7 +21,26 @@ namespace SP.Ai.Goap
         static readonly Planificador plan = new Planificador(256);
         static readonly Queue<AgenteGoap> cola = new Queue<AgenteGoap>(64);
         static AgenteGoap actual;
-        static int ultimoCuadro = -1;
+        // Planes nuevos de cada agente (anillo preasignado): quien quiera los escribe en el log sin que planificar asigne memoria.
+        public struct PlanAnotado { public AgenteGoap Agente; public Meta Meta; public ulong Actos; public int Largo; public float Costo; }
+        static readonly PlanAnotado[] anotados = new PlanAnotado[64];
+        static int primero, cuantos;
+
+        internal static void Anotar(in PlanAnotado p)
+        {
+            anotados[(primero + cuantos) % anotados.Length] = p;
+            if (cuantos < anotados.Length) cuantos++; else primero = (primero + 1) % anotados.Length;
+        }
+
+        public static bool SacarPlanAnotado(out PlanAnotado p)
+        {
+            p = default;
+            if (cuantos == 0) return false;
+            p = anotados[primero];
+            primero = (primero + 1) % anotados.Length;
+            cuantos--;
+            return true;
+        }
 
         public static AccionGoap[] Acciones => acciones;
         public static int EnCola => cola.Count + (actual != null ? 1 : 0);
@@ -29,7 +48,7 @@ namespace SP.Ai.Goap
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reiniciar()
         {
-            Agentes.Clear(); cola.Clear(); actual = null; ultimoCuadro = -1; RefuerzosPedidos = null;
+            Agentes.Clear(); cola.Clear(); actual = null; primero = cuantos = 0; PresupuestoPorCuadro = 160; NodosEnElCuadro = 0; RefuerzosPedidos = null;
             plan.Cancelar();
             Array.Clear(Ejecuciones, 0, Ejecuciones.Length);
         }
@@ -39,13 +58,6 @@ namespace SP.Ai.Goap
             if (a.EsperandoPlan) return;
             a.EsperandoPlan = true;
             cola.Enqueue(a);
-        }
-
-        internal static void BombearUnaVezPorCuadro()
-        {
-            if (Time.frameCount == ultimoCuadro) return;
-            ultimoCuadro = Time.frameCount;
-            Bombear(PresupuestoPorCuadro);
         }
 
         public static void Bombear(int presupuesto)

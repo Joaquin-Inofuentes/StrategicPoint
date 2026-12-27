@@ -164,6 +164,7 @@ namespace SP.Moba
             RepartirPuntos(de);
             a.Bot.Activo = false; a.ElijeSusRangos = true; a.Orden = Orden.Nada; a.Camino = null; a.Objetivo = null;
             ProximoRelevo = Tiempo + EsperaDeRelevo;
+            Relevos++;
             return true;
         }
     }

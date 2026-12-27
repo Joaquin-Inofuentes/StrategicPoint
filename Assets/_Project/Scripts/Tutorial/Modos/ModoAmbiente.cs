@@ -52,15 +52,23 @@ namespace SP.Tutorial.Modos
             PasosDeAmbiente.Caminar(n),
             new Paso("CARGA UN BIDON", "PARATE AL LADO Y MANTENE E. HACEN FALTA TRES.", "E",
                 () => () => n.Bidones >= 1),
-            new Paso("AGUANTA UNA RAFAGA", "CUANDO AVISE, PONETE DETRAS DE UNA PARED. LEJOS DEL TORNADO.", "W A S D", () =>
+            new Paso("BUSCA UN RESGUARDO", "LAS MARCAS AZULES: AHI NO ENTRAN NI EL VIENTO NI EL TORNADO.", "W A S D", () =>
             {
-                float cubierto = -1f;
+                bool adentro = false;
                 return () =>
                 {
-                    var h = n.Huracan;
-                    bool rafaga = h.Fase == FaseDelHuracan.Rafaga;
-                    if (rafaga) { if (h.ACubierto(n.Jugador.Salud)) cubierto = 1f; return false; }
-                    return cubierto > 0f;   // la rafaga termino y estuvo a cubierto
+                    if (n.Huracan.Fase == FaseDelHuracan.Rafaga) { adentro |= Resguardo.Dentro(n.Jugador.transform.position); return false; }
+                    return adentro;   // la rafaga termino y la paso adentro
+                };
+            }),
+            new Paso("APROVECHA EL OJO", "DESPUES DE VARIAS RAFAGAS EL VIENTO PARA UN RATO: AVANZA AHI.", "W A S D", () =>
+            {
+                Vector3? desde = null;
+                return () =>
+                {
+                    if (n.Huracan.Fase != FaseDelHuracan.Ojo) { desde = null; return false; }
+                    if (desde == null) desde = n.Jugador.transform.position;
+                    return (n.Jugador.transform.position - desde.Value).magnitude > 6f;
                 };
             }),
             new Paso("JUNTA LOS TRES", "LLENA EL GENERADOR CON LOS TRES BIDONES.", "E",
