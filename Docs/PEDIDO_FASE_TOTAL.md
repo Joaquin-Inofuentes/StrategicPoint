@@ -21,3 +21,6 @@ Pedido textual:
 - [ ] Secuencias: motos en bosques, disparar desde lanchas y helicópteros
 - [ ] Docenas de repositorios con skills y plugins como apoyo (revisar licencia y código antes de usar nada)
 - [ ] Auditoría con Fable de todo, incluido el video completo con logs, mínimo 10 iteraciones
+
+## Entrega final
+Pedido: "Cuando termine todo, enviame el video completo con sus logs". Video de todos los modos (incluidos los nuevos) con sonido, sincronizado, y sus logs de consola con tiempos.
