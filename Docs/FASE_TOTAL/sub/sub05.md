@@ -2,32 +2,30 @@
 
 Rama `claude/sub05-audio`. Detalle en `Docs/FASE_TOTAL/audio.md`. Carpeta propia: `S/Sonido/Total/`.
 
-## Archivos de otros módulos tocados (para fusionar)
+## Enganches sobre coord-total 51e99efd
 
-| Archivo (`S/`) | Qué | Por qué |
-|---|---|---|
-| `Moba/JuegoMoba.cs` | 6 líneas: compra, inicio, fin, eventos, habilidad; se quita el `Logro` de subida de nivel | enganche |
-| `Rts/RtsControles.cs` | 3 líneas: enganchar avisos, selección, orden | enganche |
-| `Rts/RtsOrdenes.cs` | 2 líneas: unidad lista, torreta | enganche |
-| `Rts/RtsDirector.cs` | 1 línea en `Terminar` | enganche |
-| `Estandarte/BanderaDirector.cs` | `Avisar` pierde el parámetro `SfxKind`; cada evento llama a `SonidosDeBandera` | reemplaza sonidos genéricos |
-| `Secuencias/Secuencia.cs` | 5 líneas: aviso de enemigo, recalentado, control, caída, final | enganche, R10 |
-| `Ambiente/Peligros/Huracan.cs`, `HelicopteroDeAtaque.cs` | cambia el `SonarEn("alerta")` del aviso | avisos distinguibles |
-| `Ambiente/Peligros/Tornado.cs` | 1 línea al final de `Avanzar` | aviso |
-| `Ambiente/Peligros/KitDeAmbiente.cs` | `Sonido()` escala en vez de recortar | rotor saturaba |
-| `Ambiente/Demo/NivelAmbiente.cs` | interacción, ganado, perdido | enganche |
-| `Historia/RadioDeCampo.cs`, `EscenaDeHistoria.cs` | baja del resto al hablar; fondo de la escena | ducking, sin silencios |
+`Sonido/Total/PuenteDeSonido.cs` escucha sin tocar módulos: MOBA (inicio, música, habilidades, final) y RTS (avisos, selección, orden).
 
-No se tocó ningún compartido de la lista de INT (`GenericSfx`, `AudioDirector`, etc.), ni escenas, ni metas ajenos.
+Líneas que quedan en archivos ajenos:
 
-## Resultados (Unity 6000.6.2f1, batch sin gráficos), con `claude/coord-total` 63296f23 ya mezclada
+| Archivo (`S/`) | Qué |
+|---|---|
+| `Moba/JuegoMoba.cs` | 1 línea: `SonidosDeMoba.Evento` junto a la de `VfxModos`; se quita el `Logro` genérico de subida de nivel |
+| `Rts/RtsOrdenes.cs`, `RtsDirector.cs` | unidad lista, torreta, final |
+| `Estandarte/BanderaDirector.cs` | eventos de bandera (reemplaza el `SfxKind` de `Avisar`) |
+| `Secuencias/Secuencia.cs` | aviso de enemigo, recalentado, control, caída, final, música de cinemática |
+| `Ambiente/Peligros/Huracan.cs`, `HelicopteroDeAtaque.cs`, `Tornado.cs` | avisos propios |
+| `Ambiente/Peligros/KitDeAmbiente.cs` | `Sonido()` escala en vez de recortar |
+| `Ambiente/Demo/NivelAmbiente.cs` | interacción, ganado, perdido |
+| `Historia/RadioDeCampo.cs`, `EscenaDeHistoria.cs` | ducking y fondo |
 
-- Suite (`HeadlessTestRunner.RunAll`): pasa (exit 0).
-- Coherencia completa: 294 OK, 0 fallas (exit 0).
-- `ChecksTotal -tot TOT-AUD`: 5 de 5 OK.
-- Conflictos al mezclar, resueltos conservando ambos lados: `EscenaDeHistoria.cs` (queda `RecursosCache`), `JuegoMoba.cs` y
-  `RtsControles.cs` (sonido + `VfxModos`).
+`RtsControles.cs` queda igual al de su dueña. Grabador de audio por modo: `Assets/ZzGrabador/GrabadorModos.cs` (`-audiomodo`).
+
+## Resultados (Unity 6000.6.2f1, batch sin gráficos) sobre coord-total 51e99efd
+
+Suite exit 0; coherencia 351 OK, 0 fallas; `ChecksTotal` 74/74.
 
 ## Falta
 
-Escucha y grabación en juego; aviso del huracán a 1,8 s (R10 pide 3 s, es de Ambiente); limitador sin control de pico real.
+Grabación real por modo en un player (en Editor batch sale muda; el build no terminó en más de una hora compilando shaders y se cortó);
+escucha; limitador sin control de pico real.
