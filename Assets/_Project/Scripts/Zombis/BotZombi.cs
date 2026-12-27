@@ -42,7 +42,7 @@ namespace SP.Zombis
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = nivel.CaidoMasCercano(yo);
-                if (caido != null && cerca > 3.5f && Vector3.Distance(caido.transform.position, pos) < 35f && !nivel.LoAtiendeOtro(caido, yo))
+                if (caido != null && cerca > 3.5f && Mathf.Abs(caido.transform.position.y - pos.y) < 2.5f && Vector3.Distance(caido.transform.position, pos) < 35f && !nivel.LoAtiendeOtro(caido, yo))
                 {
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
@@ -135,7 +135,7 @@ namespace SP.Zombis
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
-                if (!inf.Salud.IsAlive) continue;
+                if (!inf.Salud.IsAlive || inf.Ignorable) continue;
                 float d = Vector3.Distance(inf.transform.position, ojos);
                 if (d > Vista || (!inf.Alerta && d > 14f)) continue;
                 float puntaje = d;

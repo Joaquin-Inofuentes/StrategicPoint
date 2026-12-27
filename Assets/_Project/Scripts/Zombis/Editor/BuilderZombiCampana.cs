@@ -48,6 +48,7 @@ namespace SP.EditorTools
         public static JuegoZombi Armar(int capitulo)
         {
             if (capitulo == 1) return B.Armar();
+            if (capitulo == 4 || capitulo == 5) return BuilderZombiLinea.Armar(capitulo);
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
             B.Ambiente();
@@ -70,7 +71,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ piezas
-        static TMP_Text Texto(string texto, Vector3 pos, float giro, float tam, Color color, float ancho = 3f)
+        internal static TMP_Text Texto(string texto, Vector3 pos, float giro, float tam, Color color, float ancho = 3f)
         {
             var go = new GameObject("Letrero");
             go.transform.SetParent(B.arena, false);
@@ -81,7 +82,7 @@ namespace SP.EditorTools
             return t;
         }
 
-        static Transform Ancla(string nombre, Vector3 pos, float giro = 0f)
+        internal static Transform Ancla(string nombre, Vector3 pos, float giro = 0f)
         {
             var t = new GameObject(nombre).transform;
             t.SetParent(B.arena.parent, false);
@@ -89,14 +90,14 @@ namespace SP.EditorTools
             return t;
         }
 
-        static void Muro(float x0, float z0, float x1, float z1, float alto, Color color)
+        internal static void Muro(float x0, float z0, float x1, float z1, float alto, Color color)
         {
             bool enX = Mathf.Abs(x1 - x0) > Mathf.Abs(z1 - z0);
             B.Fachada(V(x0, 0, z0), V(x1, 0, z1), enX ? V(0, 0, 1) : V(1, 0, 0), alto, color, false);
         }
 
         // Cartel con poste: su cara (-Z local) es por donde se lo lee. Devuelve el ancla y el texto.
-        static (Transform, TMP_Text) Parte(string nombre, Vector3 pos, float giro, string texto)
+        internal static (Transform, TMP_Text) Parte(string nombre, Vector3 pos, float giro, string texto)
         {
             var q = Quaternion.Euler(0f, giro, 0f);
             var tabla = B.Solido(nombre, pos + q * V(0, 0, 0.06f), V(1.1f, 0.8f, 0.08f), B.Blanco);
@@ -127,7 +128,7 @@ namespace SP.EditorTools
         }
 
         // Caja de municion, botiquines y puerta de rescate.
-        static void Suministros(NivelZombi n, Vector3[] municiones, Vector3[] botiquines, Vector3 rescate)
+        internal static void Suministros(NivelZombi n, Vector3[] municiones, Vector3[] botiquines, Vector3 rescate)
         {
             n.Municiones = B.PuntosEn("Municion", municiones);
             foreach (var m in n.Municiones)
@@ -151,7 +152,7 @@ namespace SP.EditorTools
         }
 
         // Refugio de inicio: el mismo para los dos capitulos, con su nombre.
-        static void Inicio(NivelZombi n, string nombre, string grafiti, Color color)
+        internal static void Inicio(NivelZombi n, string nombre, string grafiti, Color color)
         {
             Muro(-5, 0, 5, 0, 3.2f, color);
             Muro(-5, 0, -5, 8, 3.2f, color);

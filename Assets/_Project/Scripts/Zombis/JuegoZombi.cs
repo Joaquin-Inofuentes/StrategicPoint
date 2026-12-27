@@ -332,9 +332,10 @@ namespace SP.Zombis
                 Vector3 pos = ver.transform.position + Vector3.up * altura - (yo.Vivo ? Vector3.zero : giro * Vector3.forward * 2.2f);
                 if (sacudida > 0f) pos += new Vector3((float)azar.NextDouble() - 0.5f, (float)azar.NextDouble() - 0.5f, 0f) * (0.12f * sacudida);
                 Camara.transform.SetPositionAndRotation(pos, giro);
-                arma.gameObject.SetActive(yo.Vivo);
+                arma.gameObject.SetActive(yo.Vivo && !yo.Cargando);
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
-                linterna.enabled = linternaPrendida && yo.Vivo;
+                if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
+                linterna.enabled = yo.Linterna && yo.Vivo;
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;
                 Hud.Refrescar(Nivel, yo, dt);

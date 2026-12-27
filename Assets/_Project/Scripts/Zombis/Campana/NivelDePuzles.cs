@@ -182,7 +182,7 @@ namespace SP.Zombis
         }
 
         // Nombre de la captura que la partida automatica deberia sacar ahora (null si ninguna).
-        public string FotoSugerida(JuegoZombi juego, float enFase)
+        public virtual string FotoSugerida(JuegoZombi juego, float enFase)
         {
             var yo = juego.Yo;
             foreach (var x in Especiales)
