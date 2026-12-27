@@ -78,3 +78,8 @@ Está en verde.
 - El rótulo ZAPADOR tras la placa de efectos es de la grabadora (`Assets/ZzGrabador/`).
 - La grabadora usa `GuiaDeNivel.Clave`: verá las fases nuevas `N3/puesto`, `N3/morteros`, `N4/planos`, `N4/generador` (no probado).
 - En `S/Operacion` (hoy de sub20) toqué `TanqueJefe.cs` (cartel cada 30 s) y `OperacionDirector.Infiltrar.cs` (mecha 10 s).
+
+## Portón final (con `coord-total` ya fusionada)
+`Tools/Linux/porton.sh`: compila sin errores, suite OK, coherencia 338/338, ChecksTotal 60/60. El script termina en FALLA solo
+porque la corrida reescribe `Docs/FASE_TOTAL/bestiario_siluetas.png` (de otro módulo); no se versionó.
+Las cifras de la sección "Pruebas" de arriba son de la primera tanda y quedan reemplazadas por estas.
