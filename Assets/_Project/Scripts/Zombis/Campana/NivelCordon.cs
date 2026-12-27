@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 2, "Cordon": control militar abandonado en la ruta. Clave repartida en los partes del puesto, armero con dos llaves, dos
     // llaves giradas a la vez en garitas separadas y porton lento que hay que defender mientras sube.
-    public sealed class NivelCordon : NivelDePuzles
+    public sealed partial class NivelCordon : NivelDePuzles
     {
         public const float SegundosDelPorton = 45f;
 
