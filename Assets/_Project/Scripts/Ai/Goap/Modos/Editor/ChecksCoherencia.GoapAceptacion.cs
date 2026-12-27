@@ -91,7 +91,21 @@ namespace SP.EditorTools
                 return planes > 100 ? sb.ToString() : "";
             }
             var a = Correr(1000);
-            return a.Length > 0 && a == Correr(3) ? null : "la misma semilla dio planes distintos";
+            if (a.Length == 0 || a != Correr(3)) return "la misma semilla dio planes distintos";
+            // El desfase de percepcion sale del orden de activacion, no del Id (que sigue creciendo de una partida a otra).
+            string Desfases(int salto) => GoapConModos(() =>
+            {
+                var d = GoapAbrirModo<DominioDirector>(GoapEscenas + "SC_Dominio.unity");
+                d.Iniciar(); d.Preparar();
+                for (int i = 0; i < salto; i++) d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero);
+                var primero = d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero).Soldado;
+                var segundo = d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero).Soldado;
+                GoapDespertar();
+                ServicioGoap.ReiniciarTurnos();
+                return ServicioGoap.Activar(primero).DesfaseDePercepcion + "/" + ServicioGoap.Activar(segundo).DesfaseDePercepcion;
+            });
+            var uno = Desfases(0);
+            return uno == Desfases(3) ? null : "el desfase de percepcion depende del Id: " + uno;
         }
 
         // Un oficial de Dominio solo frente a lo que arme el escenario; devuelve las lineas GOAP que escribio.
