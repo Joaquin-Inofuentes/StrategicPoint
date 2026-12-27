@@ -135,3 +135,28 @@ No se impone por cantidad. El §13 es un presupuesto de CPU (0,3 ms cada uno, 2 
 enteros (`TOT-AMB-COSTO-NIVEL`, 2700 pasos): vías, 4 peligros (hasta 4 amenazando a la vez), p95 0,06 ms; temporal, 3, p95 0,11 a 0,19 ms. La
 prueba fija además esas cantidades. Imponer turnos cambiaría los niveles: los tres trenes ocupan casi siempre los dos lugares y el helicóptero
 quedaría sin atacar. Umbral del plan sin tocar.
+
+## TOT-REN-AMB-VIAS / -TEMPORAL (memoria por cuadro)
+
+Medido con `MedirEscenas -escenarios ambiente_vias,ambiente_temporal`: vías 245 → 16 B, temporal 13 → 2 B. Los sonidos se sintetizan al armar el
+nivel y el HUD reusa cada texto. Lo que queda son creaciones de una sola vez (grupos de sonidos y partículas, textos en mayúsculas nuevos, código
+compartido); no llega a 0. Las dos pruebas siguen en rojo y muestran los valores viejos hasta que se regenere `rendimiento_medicion.tsv` (sub06/sub08).
+
+Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
+
+## Tres pedidos tras las auditorías
+
+**Salto por cuadro en multitudes** (`TOT-AMB-SALTO`, 56 cuerpos a 60 cuadros/s): antes, huracán 0,42 m y tornado 1,15 m en un cuadro; ahora
+0,07 y 0,19 m (sin turnos el tope es 0,07 y 0,31). Las consultas siguen por turnos; el movimiento, en todos los cuadros. Costo p95: 0,13 y 0,17 ms.
+
+**Cartel de fin:** las marcas verdes de llegada se ocultan al ganar (lo comprueban `COH-AMB-06/07`; no se miró en video).
+
+**A10-01, largo de los capítulos (aplicado, acordado con sub17).** Tiempos del bot; una persona no se midió. `COH-AMB-06/07` exigen 120 s o más.
+
+| | antes | ahora | cambio |
+|---|---|---|---|
+| temporal | 73 s | 189 s | 5 bidones (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s |
+| vías | 50 s | 174 s | 4 balizas, helicóptero con 1100 de vida y segunda fase: palancas de agujas en (-24, 19) y (24, 80), y cabina de señales en (0, 59) durante 40 s con 4 hostiles más |
+
+La ayuda en pantalla (`Tutorial/Modos/ModoAmbiente.cs`) y su prueba siguen los niveles nuevos. Los videos `Video/vias` y `Video/temporal` son de los
+niveles cortos; para regrabar, `piloto.sh` necesita tope 240 o más.
