@@ -56,12 +56,14 @@ namespace SP.Vfx
                 Vfx.Ambiente(ambientes[i], Lugar(5, i) + Vector3.up * 2f, new Vector3(5f, 4f, 5f));
         }
 
+        List<(string, List<Puesto>)> puestos;
+
         void Update()
         {
             reloj += Time.deltaTime;
             if (reloj < 2.5f) return;
             reloj = 0f;
-            var paginas = Paginas();
+            var paginas = puestos ?? (puestos = Paginas());   // sub06: la lista se arma una vez
             for (int k = 0; k < paginas.Count; k++)
                 for (int i = 0; i < paginas[k].Item2.Count; i++) paginas[k].Item2[i].Lanzar(Lugar(k, i));
         }
