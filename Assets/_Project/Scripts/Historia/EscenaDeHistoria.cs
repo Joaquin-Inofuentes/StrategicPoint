@@ -139,7 +139,7 @@ namespace SP.Historia
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
-                var voz = Resources.Load<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
+                var voz = SP.Core.RecursosCache.Cargar<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
                 if (voz != null) audioDeEscena.PlayOneShot(voz, SonidoDeRadio.Volumen);
                 else if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
             }
