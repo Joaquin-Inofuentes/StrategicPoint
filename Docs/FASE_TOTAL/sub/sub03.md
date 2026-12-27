@@ -24,7 +24,6 @@ Tras el merge de la principal (4a18fe5c, commit 193ea7a2): `TOT-RED-SIMULADA` 8/
 El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). ## Límites
 - Dos personas = el anfitrión (manejado por el bot del nivel) y un cliente (bot). El bot del cliente mira el estado del anfitrión: la latencia afecta sus órdenes, no lo que ve.
 - Ese bot no se teletransporta al trabarse y frena al llegar según la demora (`BotZombi.SinAtajos`, `Demora`). Sin frenar, el capítulo 2 no terminaba a 200 ms (oscilaba en la llave de la garita).
-- El cliente no predice su propio movimiento: con 200 ms se va a sentir.
 - Sin probar: dos procesos separados, cinemáticas y capturas en pantalla del cliente.
 
 ## Enganches fuera de `Red/` y `Zombis/Red/` (para resolver al fusionar)
@@ -45,3 +44,6 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). 
 - Dos textos salían distintos por el redondeo a cm de las posiciones: `NivelZombi.EnElRefugio` (decide con la posición en cm) y la distancia del cartel de `PuzleCargarDeADos.Estado` (1 línea en cada uno).
 - **Peligros del bestiario** (`TOT-RED-SIMULADA-PELIGROS`, OK): el cliente ve proyectiles, marcas, fuego, charcos, minas y telas (solo dibujo; el daño sigue en la autoridad). Los proyectiles avanzan a saltos de 20 Hz, sin interpolar. Las voces del bestiario no viajan.
   Enganche en `Bestiario/Peligros.cs` (de sub14): campos `Color` e `Id` en `Peligro`, un contador y el método `Replicar`.
+- **Predicción del movimiento propio** (`TOT-RED-SIMULADA-PREDICCION`, OK). La foto trae, para cada cliente, la última orden suya aplicada; el cliente parte de la posición de la foto y repite las órdenes posteriores (`JuegoEnRed.Predecir`, `SupervivienteZombi.Predecir`).
+  Medido a 200 ms ±60 con 10 % de pérdida, 183 m caminados, 1700 muestras: error tras reconciliar medio 0 cm, p95 1 cm, máximo 49 cm; sin predicción, medio 144 cm, p95 283 cm, máximo 350 cm.
+  Límites: solo se predice caminar (disparo, uso y recarga esperan al anfitrión). Se midió con anfitrión y cliente a 30 cuadros exactos, sin infectados y con un superviviente aparte como cliente; con cuadros desparejos el error puede ser mayor. No hay suavizado propio de la corrección (la cámara de los capítulos ya interpola; la de las arenas, no).
