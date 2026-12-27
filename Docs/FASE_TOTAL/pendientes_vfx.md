@@ -6,5 +6,6 @@ Galería: `Assets/_Project/Scenes/Vfx/SC_GaleriaVfx.unity`; fotos con
 Probado: COH-VFX-01 a 05 en verde y galería mirada en capturas.
 
 ## Sin hacer
-- Ver en partida los efectos listados como no verificados en `sub/sub18.md`.
-- Medir el costo de dibujo en una PC con GPU.
+- Efecto propio para los demás rasgos del bestiario.
+- Ver a la vista: humo de torres, rasgos, tren, lavado de rotor.
+- Medir basura por impacto y el costo de dibujo en una PC con GPU.

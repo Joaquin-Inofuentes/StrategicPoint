@@ -29,3 +29,8 @@ Con el arreglo del empate: mayor rato sin novedades 29-34 s (antes hasta 170 s);
 - El aguante 1,75 está calibrado con IA contra IA, no con una persona jugando.
 - Al entrar en Play desde el editor el fondo del minimapa no se pone (`FondoDeMinimapa` solo atiende `LoadSceneMode.Single`); la corrida automática lo pone a mano.
 - El vestidor reescribe materiales compartidos `M_Vestido_*` al correr: devolverlos con `git checkout`.
+
+## Pruebas al cierre
+- `-coh COH-CTF`: 10 de 10 (COH-CTF-04: 25 capturas en 20 semillas, umbral 20; antes del arreglo del empate, 37).
+- Coherencia completa: 264 OK, 2 fallas ajenas (`COH-AMB-06`, `COH-BES-12`).
+- Suite: 4 fallas, las de higiene de la línea base (sub08).
