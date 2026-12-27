@@ -41,18 +41,11 @@ namespace SP.Vida.Fauna
 
         void Start() => Poblar(gameObject.scene.name);
 
-        // En los niveles de zombis no se dispara con ShotFiredEvent: cada superviviente avisa con su propio evento (enganche sin editar Zombis).
-        readonly List<SP.Zombis.SupervivienteZombi> oidos = new List<SP.Zombis.SupervivienteZombi>();
-        float proximaBusqueda;
-
-        void Update()
-        {
-            if (oidos.Count > 0 || Time.time < proximaBusqueda || !gameObject.scene.name.StartsWith("SC_Zombi")) return;
-            proximaBusqueda = Time.time + 2f;
-            foreach (var s in FindObjectsByType<SP.Zombis.SupervivienteZombi>(FindObjectsSortMode.None)) { s.AlDisparar += Tiro; oidos.Add(s); }
-        }
-
-        void OnDestroy() { foreach (var s in oidos) if (s != null) s.AlDisparar -= Tiro; }
+        // En los niveles de zombis no se dispara con ShotFiredEvent: JuegoZombi y JuegoDeOlas suman TiroDeZombis al evento de cada superviviente.
+        public static FaunaDeNivel Actual { get; private set; }
+        void OnEnable() => Actual = this;
+        void OnDisable() { if (Actual == this) Actual = null; }
+        public static void TiroDeZombis(SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta) { if (Actual != null) Actual.Tiro(quien, desde, hasta); }
 
         public void Tiro(SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta)
         {

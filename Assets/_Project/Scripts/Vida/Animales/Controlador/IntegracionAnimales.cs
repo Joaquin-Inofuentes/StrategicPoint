@@ -87,7 +87,7 @@ namespace SP.Vida.Fauna
             if (op == null) { Fila(escena, false, "no esta en los ajustes de compilacion"); yield break; }
             while (!op.isDone) yield return null;
             for (int i = 0; i < 90; i++) yield return null;
-            var fauna = FindFirstObjectByType<FaunaDeNivel>();
+            var fauna = FaunaDeNivel.Actual;
             int n = fauna != null ? fauna.Animales.Count : 0;
             Fila(escena + "_puebla", n > 0 && n <= FaunaDeNivel.MaxActivos, n + " animales");
             if (n == 0) yield break;
@@ -113,7 +113,11 @@ namespace SP.Vida.Fauna
             {
                 // nivel de zombis: dispara un superviviente
                 SP.Zombis.SupervivienteZombi sv = null;
-                for (int i = 0; i < 300 && sv == null; i++) { sv = FindFirstObjectByType<SP.Zombis.SupervivienteZombi>(); yield return null; }
+                for (int i = 0; i < 300 && sv == null; i++)
+                {
+                    foreach (var raiz in SceneManager.GetActiveScene().GetRootGameObjects()) { sv = raiz.GetComponentInChildren<SP.Zombis.SupervivienteZombi>(); if (sv != null) break; }
+                    yield return null;
+                }
                 if (sv == null || sv.AlDisparar == null) Fila(escena + "_oye_disparo", false, "no hay quien dispare");
                 else
                 {
