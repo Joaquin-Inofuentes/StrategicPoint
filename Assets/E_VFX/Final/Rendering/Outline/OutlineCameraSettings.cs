@@ -42,6 +42,12 @@ namespace DaVinci.VFXFinal.Rendering
             return 1u << (FirstRenderingLayerBit + categoryIndex - 1);
         }
 
+        /// <summary>
+        /// Bit 14: cuerpo que NO se tiñe (el soldado que maneja el jugador). P1 lo marca como "visible" en el stencil y el
+        /// relleno de lo oculto no lo pinta aunque esté delante de un objetivo.
+        /// </summary>
+        public const uint ExcludedLayerMask = 1u << (FirstRenderingLayerBit + CategoryCount);
+
         /// <summary>Unión de los bits de las 6 categorías (bits 8 a 13 = <c>0x3F00</c>).</summary>
         public static uint AllCategoriesMask => ((1u << CategoryCount) - 1u) << FirstRenderingLayerBit;
 

@@ -52,6 +52,7 @@ namespace SP.Operacion
             var r = go.AddComponent<ReparacionDeTanque>();
             r.Tanque = tanque;
             Activa = r;
+            if (tanque != null) tanque.RepintarRombo();
             return r;
         }
 

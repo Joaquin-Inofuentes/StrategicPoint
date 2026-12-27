@@ -38,10 +38,17 @@ namespace SP.Niveles
             var placa = new GameObject("Placa", typeof(RectTransform), typeof(Image));
             var rt = (RectTransform)placa.transform; rt.SetParent(raiz.transform, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(14f, -14f); rt.sizeDelta = new Vector2(300f, 80f);
-            var img = placa.GetComponent<Image>(); img.color = UiKit.PlacaSuave; img.raycastTarget = false; UiKit.Redondear(img);
-            titulo = Texto(rt, 14, -6f, 18f, UiKit.Dorado);
-            detalle = Texto(rt, 15, -26f, 48f, Color.white);
+            // Mismo panel que OperacionHud (N2): placa, filete, letra y medidas.
+            rt.anchoredPosition = new Vector2(20f, -20f); rt.sizeDelta = new Vector2(330f, 74f); rt.localScale = Vector3.one * 0.9f;
+            var img = placa.GetComponent<Image>(); img.color = UiKit.Placa; img.raycastTarget = false; UiKit.Redondear(img);
+            var filete = new GameObject("Filete", typeof(RectTransform), typeof(Image));
+            var frt = (RectTransform)filete.transform; frt.SetParent(rt, false);
+            frt.anchorMin = Vector2.zero; frt.anchorMax = new Vector2(0f, 1f); frt.pivot = new Vector2(0f, 0.5f);
+            frt.anchoredPosition = Vector2.zero; frt.sizeDelta = new Vector2(4f, 0f);
+            var fi = filete.GetComponent<Image>(); fi.color = new Color(1f, 0.82f, 0.3f, 0.95f); fi.raycastTarget = false;
+            titulo = Texto(rt, 17, 22f, 22f, new Color(1f, 0.82f, 0.3f));
+            detalle = Texto(rt, 18, -10f, 40f, Color.white);
+            detalle.resizeTextForBestFit = true; detalle.resizeTextMinSize = 13; detalle.resizeTextMaxSize = 18;
 
             var m = new GameObject("MarcaDeObjetivo");
             m.transform.SetParent(transform, false);
@@ -55,12 +62,11 @@ namespace SP.Niveles
         {
             var go = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Shadow));
             var r = (RectTransform)go.transform; r.SetParent(padre, false);
-            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
-            r.anchoredPosition = new Vector2(10f, y); r.sizeDelta = new Vector2(282f, alto);
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = new Vector2(0f, y); r.sizeDelta = new Vector2(314f, alto);
             var t = go.GetComponent<Text>();
             t.font = FuentesBelicas.Para(0); t.fontSize = tam; t.fontStyle = FontStyle.Bold; t.color = color;
-            t.alignment = TextAnchor.UpperLeft; t.raycastTarget = false;
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = tam;
+            t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
             return t;
         }
 

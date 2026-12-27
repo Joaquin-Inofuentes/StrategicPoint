@@ -96,7 +96,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Effects
                 Vehicle vehicle = vehicles[i];
                 if (vehicle != null && vehicle.Bando == TeamId.Enemy && !vehicle.IsDestroyed)
                 {
-                    Add(vehicle, OutlineCategory.Enemy);
+                    // Rendido y en reparación ya no se pinta de enemigo: es el objetivo a cuidar.
+                    var rep = global::SP.Operacion.ReparacionDeTanque.Activa;
+                    Add(vehicle, rep != null && rep.Tanque == vehicle ? OutlineCategory.Objective : OutlineCategory.Enemy);
                 }
             }
         }

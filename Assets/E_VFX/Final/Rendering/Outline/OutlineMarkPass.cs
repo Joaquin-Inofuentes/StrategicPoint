@@ -33,7 +33,7 @@ namespace DaVinci.VFXFinal.Rendering
             // Como en Fase 1: siempre sobre la textura intermedia (origen de UV abajo a la izquierda en las cuatro pasadas).
             requiresIntermediateTexture = true;
 #endif
-            _filtering = new FilteringSettings(RenderQueueRange.all, layerMask: -1, renderingLayerMask: OutlineCameraSettings.AllCategoriesMask);
+            _filtering = new FilteringSettings(RenderQueueRange.all, layerMask: -1, renderingLayerMask: OutlineCameraSettings.AllCategoriesMask | OutlineCameraSettings.ExcludedLayerMask);
             _state = new RenderStateBlock(RenderStateMask.Depth | RenderStateMask.Stencil | RenderStateMask.Raster | RenderStateMask.Blend)
             {
                 depthState = new DepthState(writeEnabled: false, compareFunction: CompareFunction.LessEqual),

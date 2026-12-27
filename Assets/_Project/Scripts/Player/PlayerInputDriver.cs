@@ -1700,11 +1700,22 @@ namespace SP.Player
             if (nearVehicle == null && nearPickup == null && !(torretaCerca != null && torretaCerca.Libre) && !currentSeat.HasValue)
                 Demolicion.AvisarSiNoSePuede(Brain.Current, result, ray, KeyBindings.WasPressed(KeyBindings.Interactuar));
             var promptInteraccion = PromptDeInteraccion();
-            SetInstructionText(promptInteraccion != null ? promptInteraccion + "  ·  [Q] mantener: radial de ordenes"
-                : nearVehicle != null ? "[E] Subir al vehiculo  ·  [Q] mantener: radial de ordenes"
+            var radial = SufijoDelRadial(promptInteraccion != null || nearVehicle != null || (torretaCerca != null && torretaCerca.Libre));
+            SetInstructionText(promptInteraccion != null ? promptInteraccion + radial
+                : nearVehicle != null ? "[E] Subir al vehículo" + radial
                 : nearPickup != null ? $"[E] Equipar {nearPickup.Kind}"
-                : torretaCerca != null && torretaCerca.Libre ? "[E] Usar la ametralladora fija  ·  [Q] mantener: radial de ordenes"
+                : torretaCerca != null && torretaCerca.Libre ? "[E] Usar la ametralladora fija" + radial
                 : BuildFpsInstruction(result));
+        }
+
+        // La ayuda del radial acompaña al cartel solo las primeras veces (25 s en total por nivel); despues queda la accion sola.
+        public const float SegundosConAyudaDelRadial = 25f;
+        float ayudaDelRadialVista;
+        string SufijoDelRadial(bool seMuestra)
+        {
+            if (!seMuestra || ayudaDelRadialVista >= SegundosConAyudaDelRadial) return "";
+            ayudaDelRadialVista += Time.deltaTime;
+            return "  ·  [Q] mantener: radial de órdenes";
         }
 
         // -----------------------------------------------------------
