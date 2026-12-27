@@ -61,6 +61,10 @@ namespace SP.Grabacion
                     foreach (var s in driver.Squad) if (s != null && s.Health.IsAlive) { driver.TryPossess(s); break; }
                     yield return null; continue;
                 }
+                // En el tanque o defendiendo no se camina ni se teletransporta: se mantiene el disparo y la fase avanza sola o se fuerza.
+                if (driver.CurrentSeat.HasValue || (OperacionDirector.Activo && (OperacionDirector.Instancia.EnTanque || OperacionDirector.Instancia.Fase == FaseOperacion.Resistir)))
+                { entrada.BotonIzquierdo(Reloj % 3f < 2f); entrada.Soltar(Key.E); yield return null; continue; }
+                entrada.BotonIzquierdo(false);
                 seguir -= dt;
                 if (seguir <= 0f) { seguir = 20f; driver.SeguirTodosSiOSi(); }
 
