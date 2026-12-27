@@ -21,13 +21,10 @@
 
 Tras el merge de la principal (4a18fe5c, commit 193ea7a2): `TOT-RED-SIMULADA` 8/8, `COH-RED` 9/9, `COH-ZOL` 9/9, `COH-ZOM` 28/28, `COH-BES` 12/13 (`COH-BES-12`, de la línea base). `HeadlessTestRunner.RunAll`: 4 fallas de higiene, las de la línea base. La coherencia completa no se corrió entera.
 
-El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra); sus peligros no. No se probó una arena en red con el bestiario activo.
-
-## Límites
+El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra). ## Límites
 - Dos personas = el anfitrión (manejado por el bot del nivel) y un cliente (bot). El bot del cliente mira el estado del anfitrión: la latencia afecta sus órdenes, no lo que ve.
 - Ese bot no se teletransporta al trabarse y frena al llegar según la demora (`BotZombi.SinAtajos`, `Demora`). Sin frenar, el capítulo 2 no terminaba a 200 ms (oscilaba en la llave de la garita).
 - El cliente no predice su propio movimiento: con 200 ms se va a sentir.
-- Los charcos y proyectiles del bestiario (`CampoDePeligros`) no se ven en el cliente.
 - Sin probar: dos procesos separados, cinemáticas y capturas en pantalla del cliente.
 
 ## Enganches fuera de `Red/` y `Zombis/Red/` (para resolver al fusionar)
@@ -46,3 +43,5 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra); 
 ## Segunda vuelta
 - **Entrar a mitad** (`TOT-RED-SIMULADA-ENTRADA`, OK): capítulos 2-7 y 3 arenas, 200 ms ±60 y 10 % de pérdida; el que llega reproduce el estado completo y termina. Ya no ve la intro (`SesionEnRed.EntroEnPartida`, 1 línea en `JuegoZombi.Start`).
 - Dos textos salían distintos por el redondeo a cm de las posiciones: `NivelZombi.EnElRefugio` (decide con la posición en cm) y la distancia del cartel de `PuzleCargarDeADos.Estado` (1 línea en cada uno).
+- **Peligros del bestiario** (`TOT-RED-SIMULADA-PELIGROS`, OK): el cliente ve proyectiles, marcas, fuego, charcos, minas y telas (solo dibujo; el daño sigue en la autoridad). Los proyectiles avanzan a saltos de 20 Hz, sin interpolar. Las voces del bestiario no viajan.
+  Enganche en `Bestiario/Peligros.cs` (de sub14): campos `Color` e `Id` en `Peligro`, un contador y el método `Replicar`.

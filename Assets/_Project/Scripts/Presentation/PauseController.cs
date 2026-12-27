@@ -352,6 +352,7 @@ namespace SP.Presentation
         {
             if (Keyboard.current == null || !Application.isPlaying) return;
             if (SP.Core.SesionLog.DialogoAbierto) return;   // [Esc] cancela el reporte de bug, no abre la pausa
+            if (SP.Historia.EscenaDeHistoria.CapturaEsc) return;   // [Esc] salta la escena de historia
             if (!Keyboard.current.escapeKey.wasPressedThisFrame && !SP.Player.MandoFps.Pausa) return;
             // La partida ya terminó (ganaste/perdiste): [ESC] no debe
             // abrir un menú de pausa encima de esa pantalla.

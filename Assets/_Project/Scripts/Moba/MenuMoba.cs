@@ -4,7 +4,8 @@ using SP.Core;
 
 namespace SP.Moba
 {
-    // Boton "MOBA" del menu principal, a la izquierda de JUGAR. Se clona de JUGAR para heredar el estilo.
+    // Boton "MOBA" del menu principal, en la columna derecha, dos filas debajo de JUGAR (la primera fila de la izquierda es de CATASTROFES).
+    // Se clona de JUGAR para heredar el estilo.
     public static class MenuMoba
     {
         public const string NombreDeBoton = "MobaButton";
@@ -18,7 +19,7 @@ namespace SP.Moba
             var rtJ = (RectTransform)jugar.transform;
             const float Ancho = 150f;
             rt.sizeDelta = new Vector2(Ancho, rtJ.sizeDelta.y);
-            rt.anchoredPosition = rtJ.anchoredPosition - new Vector2(rtJ.sizeDelta.x * 0.5f + Ancho * 0.5f + 12f, 0f);
+            rt.anchoredPosition = rtJ.anchoredPosition + new Vector2(rtJ.sizeDelta.x * 0.5f + Ancho * 0.5f + 12f, -2f * (rtJ.sizeDelta.y + 8f));
             var t = go.GetComponentInChildren<Text>(true);
             if (t != null) { t.text = "TRES SENDAS\nMOBA"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
             var img = go.GetComponent<Image>();
