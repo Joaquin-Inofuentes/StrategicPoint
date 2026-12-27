@@ -161,6 +161,7 @@ namespace SP.Zombis.Olas
                 Texto(img.rectTransform, 22, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320f, 34f), Color.white).text = botones[i].Item1;
                 if (i == 0) SP.UI.UiKit.Elegir(b);
             }
+            SP.UI.Modos.EstiloDeModo.Vestir(fondo.gameObject, encabezado == "PAUSA");
             return fondo.gameObject;
         }
     }

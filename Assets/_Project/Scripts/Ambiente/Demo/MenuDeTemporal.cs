@@ -7,9 +7,9 @@ namespace SP.Ambiente
     // Boton "CATASTROFES" del menu principal y su panel con los dos niveles.
     public static class MenuDeTemporal
     {
-        public static void Colocar(Transform raiz, Button jugar)
+        public static Button Colocar(Transform raiz, Button jugar)
         {
-            if (jugar == null) return;
+            if (jugar == null) return null;
             var b = Copia(jugar, raiz, "AmbienteButton", "CATASTROFES", 17);
             var rt = (RectTransform)b.transform;
             var rtJ = (RectTransform)jugar.transform;
@@ -20,6 +20,7 @@ namespace SP.Ambiente
             var img = b.GetComponent<Image>();
             if (img != null) img.color = new Color(0.12f, 0.27f, 0.34f, 0.95f);
             b.onClick.AddListener(() => Abrir(raiz, jugar));
+            return b;
         }
 
         public static GameObject Abrir(Transform raiz, Button molde)

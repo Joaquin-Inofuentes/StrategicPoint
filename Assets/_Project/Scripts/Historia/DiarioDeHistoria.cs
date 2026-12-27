@@ -20,6 +20,7 @@ namespace SP.Historia
         static void Reiniciar() { Activo = null; botonDelMenu = null; }
 
         static Button botonDelMenu;
+        public static Button BotonDelMenu => botonDelMenu;
 
         public int Capitulo { get; private set; }   // -1 = pagina de personajes
         RectTransform hoja;

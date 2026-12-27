@@ -222,6 +222,7 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
 
