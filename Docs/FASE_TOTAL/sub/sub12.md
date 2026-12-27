@@ -29,16 +29,16 @@
 | A02-51 ojo y pared | arreglado salvo el agua | TOT-AMB-FASES (niebla, oido y empuje por fase). Agua que sube: no aplica, ningun nivel con huracan tiene agua. El oido solo lo leen los saqueadores de la demo |
 | A02-52 NavMesh | arreglado | TOT-AMB-NAV, 20 corridas; sin la proteccion la prueba falla (comprobado) |
 | A02-53 parejo | arreglado | TOT-AMB-PAREJO. El helicoptero sigue sin APUNTAR a su bando, pero en la franja marcada dana a cualquiera |
-| A02-54 viento | parcial | granadas: TOT-AMB-VIENTO (1,72 m de 1,75 esperados). Humo, particulas y vehiculos no leen el viento |
-| A02-55 peligros en modos viejos | parcial | solo la cuenca, apagada. El empuje ya no depende de la camara |
-| A02-56 pool y costo | parcial | estallidos reutilizados (tope 24); TOT-AMB-COSTO: tren 0,006, tornado 0,064, huracan 0,059, helicoptero 0,006 ms (Editor sin graficos). Siguen: entrada directa sin `ComandoDeJugador` y los sonidos puntuales crean un objeto cada uno |
+| A02-54 viento | arreglado salvo vehiculos | granadas (TOT-AMB-VIENTO), humo y lo que lee `CB28_Viento` (TOT-AMB-HUMO). FALTA: los vehiculos no sienten viento ni tornado (tocaria `Vehicles/*`, sin dueña asignada: que lo decida el coordinador); ningun enemigo tiene rasgo de viento |
+| A02-55 peligros en modos viejos | arreglado | `ClimaEnModos`: bandera, Nivel 3, Nivel 5 y olas (tabla abajo, COH-AMB-10); mas la cuenca opcional |
+| A02-56 pool y costo | arreglado | estallidos (tope 24) y sonidos puntuales (tope 12) reutilizados; entrada de las demos en `ComandoDeJugador` (saltar y correr van aparte: la estructura de red no los tiene); TOT-AMB-COSTO. FALTA medir en el player (solo medido en Editor sin graficos) |
 | A02-57 menores | arreglado | estaticos se reinician; HUD en mayusculas sin tilde (capturas) |
 | A02-01 pruebas TOT | arreglado en este modulo | 8 `TOT-AMB-*` |
 | A02-02 `SimulacionTotal.Tick` | sigue | es de `WorldSimulationDriver` (integrador); los peligros avanzan con su `Update` |
 
 Tambien: el tren perdia una fraccion de cuadro por fase (0,73 s de atraso en 10 pasadas); ahora 0,033 s (TOT-AMB-TREN). El tornado no rompe coberturas destructibles (plan §9, sigue).
 
-Archivo compartido nuevo: `S/Combat/Granada.cs`, dos lineas (viento en la vista previa y en el vuelo; sin peligros es cero).
+Archivos compartidos: `S/Efectos/CB28_Viento.cs` (una linea en `VientoEn`: suma el viento de los peligros) y `S/Combat/Granada.cs`, dos lineas (viento en la vista previa y en el vuelo; sin peligros es cero).
 
 ## Corrida final (con coord-total 63296f23 ya fusionado)
 - Suite: pasa (exit 0). Coherencia: 282 OK, 1 falla (COH-BES-12, de sub14). ChecksTotal: 24 de 24.
