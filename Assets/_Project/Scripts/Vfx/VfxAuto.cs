@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SP.Actors;
 using SP.Combat;
 using SP.Core;
 using SP.Efectos;
@@ -39,7 +40,11 @@ namespace SP.Vfx
             var s = EnJuego() ? ActorRegistry.FindById(e.ActorId) : null;
             if (s == null) return;
             Caidas++;
-            Vfx.Caida(s.transform.position);
+            // El pivote del soldado esta al medio del cuerpo: el polvo va en el piso.
+            var p = s.transform.position;
+            if (Physics.Raycast(p + Vector3.up * 0.2f, Vector3.down, out var piso, 3f, ~0, QueryTriggerInteraction.Ignore) && piso.collider.GetComponentInParent<Soldier>() == null) p.y = piso.point.y;
+            else p.y -= 0.8f;
+            Vfx.Caida(p, 1.3f);
         }
 
         // Las curaciones chicas y seguidas no suman: Estado() solo renueva el que ya esta puesto.
