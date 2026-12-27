@@ -89,12 +89,21 @@ los alcances (antes: recluta propio 16 m, rival 35 m) y la dispersión mínima d
 | Interruptor, sin vida extra, mismos alcances | 14-6 | 41-23 | 19 / 13 |
 | Además, misma dispersión (lo que queda) | 14-6 | 36-22 | 17 / 16 |
 
-**El interruptor no equilibra el modo**: reemplaza a la vida extra, pero tu bando sigue ganando 7 de cada 10. Sospechas sin
-comprobar: la escuadra inicial propia (Vega, Kes francotirador, Doc médico) contra 6 fusileros, las tácticas solo del
-bando jugador en `AiBrain.Tactica`, el lanzacohetes del asalto propio y el doble daño a vehículos.
+**El interruptor solo no equilibra el modo** (reemplaza a la vida extra). Con los bandos iguales la vida sí es una palanca
+clara, y se fijó la que empareja:
 
-**Fragilidad de `COH-CTF-04`:** con el rival ganando 30 %, las 10 partidas dan menos de 2 victorias suyas cerca de 1 de cada
-7 corridas. No se aflojó el umbral.
+| Aguante del rival, con bandos iguales (20 partidas) | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|
+| 1,0 | 14-6 | 36-22 |
+| **1,2 (queda)** | **9-11** | **29-23** |
+| 1,5 | 2-18 | 13-49 |
+
+Con 1,0, dos corridas de 10 partidas de `COH-CTF-04` dieron además 10-0 y 9-1. Calibrado con IA contra IA; sin probar con
+una persona. No sé qué es exactamente lo que le queda de ventaja a tu tropa (no probado: la escuadra inicial con médico y
+francotirador, tácticas solo del jugador).
+
+Las comprobaciones de bandera ahora devuelven la numeración de soldados al terminar: `TOT-VFX-APAGADO` se quedaba en 0 pedidos
+según el orden.
 
 Archivos compartidos: `AiBrain.Disparo.cs` (1 línea); el resto de `BandosIguales` se tomó del commit `fbb98510` de sub15 sin
 su parte de RTS.
