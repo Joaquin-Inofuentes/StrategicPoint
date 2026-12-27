@@ -106,14 +106,14 @@ namespace SP.Operacion
         public void Lento(float escala)
         {
             if (escalaGuardada < 0f) { escalaGuardada = Time.timeScale; pasoFisicoGuardado = Time.fixedDeltaTime; }
-            Time.timeScale = Mathf.Max(0.02f, escala);
+            SP.Core.RelojDeJuego.PedirEscala(Mathf.Max(0.02f, escala));
             Time.fixedDeltaTime = pasoFisicoGuardado * Time.timeScale;
             EscalaDeTiempoPropia = Time.timeScale;
         }
         public void TiempoNormal()
         {
             if (escalaGuardada < 0f) return;
-            Time.timeScale = escalaGuardada; Time.fixedDeltaTime = pasoFisicoGuardado;
+            SP.Core.RelojDeJuego.PedirEscala(escalaGuardada); Time.fixedDeltaTime = pasoFisicoGuardado;
             escalaGuardada = -1f; EscalaDeTiempoPropia = 1f;
         }
 

@@ -44,7 +44,7 @@ namespace SP.Core
         {
             if (Instancia != this) return;
             // #113: si la escena se descarga con el dialogo abierto, no dejar el juego congelado (casquillos y escombros "flotando").
-            if (Abierto) { Time.timeScale = escalaPrevia > 0f ? escalaPrevia : 1f; AudioListener.pause = audioPausadoPrevio; }
+            if (Abierto) { SP.Core.RelojDeJuego.PedirEscala(escalaPrevia > 0f ? escalaPrevia : 1f); AudioListener.pause = audioPausadoPrevio; }
             Instancia = null; Abierto = false;
         }
 
@@ -67,7 +67,7 @@ namespace SP.Core
             NumeroPendiente = SesionLog.ProximoNumeroDeBug;
 
             escalaPrevia = Time.timeScale > 0f ? Time.timeScale : 1f;
-            Time.timeScale = 0f;
+            SP.Core.RelojDeJuego.PedirEscala(0f);
             audioPausadoPrevio = AudioListener.pause;
             AudioListener.pause = true;
             cursorPrevio = Cursor.lockState; cursorVisiblePrevio = Cursor.visible;
@@ -159,7 +159,7 @@ namespace SP.Core
             if (CapturaPendiente != null) Destroy(CapturaPendiente);
             CapturaPendiente = null;
             estadoPendiente = null;
-            Time.timeScale = EscalaAlCerrar(escalaPrevia);
+            SP.Core.RelojDeJuego.PedirEscala(EscalaAlCerrar(escalaPrevia));
             AudioListener.pause = audioPausadoPrevio;
             Cursor.lockState = cursorPrevio; Cursor.visible = cursorVisiblePrevio;
             // Bug #20 (14/12): si mientras el reporte estaba abierto aparecio un panel que pide el mouse (final del tutorial, victoria/derrota),

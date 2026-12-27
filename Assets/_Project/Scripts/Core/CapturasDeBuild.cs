@@ -128,7 +128,7 @@ namespace SP.Core
         {
             if (!Quiero(id)) yield break;
             Dato("== " + id);
-            float previo = Time.timeScale; if (congelar) Time.timeScale = 0f;
+            float previo = Time.timeScale; if (congelar) SP.Core.RelojDeJuego.PedirEscala(0f);
             OcultarMarcadores();
             var go = new GameObject("CamCaptura"); var cam = go.AddComponent<Camera>();
             cam.transform.position = pos; cam.transform.rotation = Quaternion.LookRotation(mira - pos, arriba ?? Vector3.up);
@@ -143,7 +143,7 @@ namespace SP.Core
             try { File.WriteAllBytes(Path.Combine(dir, id + ".png"), tex.EncodeToPNG()); } catch (Exception) { }
             cam.targetTexture = null; Destroy(tex); rt.Release(); Destroy(rt); Destroy(go);
             MostrarMarcadores();
-            Time.timeScale = previo;
+            SP.Core.RelojDeJuego.PedirEscala(previo);
         }
 
         // Lo que ve el jugador de verdad: la camara del juego tal cual (con HUD).

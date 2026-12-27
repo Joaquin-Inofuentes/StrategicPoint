@@ -184,6 +184,9 @@ namespace SP.Combat
             // punto de vida.
             if (amount <= 0) return;
 
+            // Fase zombis: sin autoridad (cliente de una sesion en red) el dano lo decide el host; aca solo quedan los efectos.
+            if (!SP.Red.Sesion.TengoAutoridad) return;
+
             // [F4] modo dios: el bando del jugador no recibe dano.
             if (Invulnerable || ModoDios.Protege(this)) return;
             // Escudero (2026-11-13): un filtro externo puede reducir o anular el golpe (el escudo frontal). Devuelve el dano que pasa.
@@ -250,7 +253,7 @@ namespace SP.Combat
         // fuego amigo enemigo y, si respetarEscudo, el filtro frontal del escudero. Devuelve true si el golpe se aplico.
         public bool Ejecutar(int attackerId, bool respetarEscudo)
         {
-            if (!IsAlive) return false;
+            if (!IsAlive || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             if (respetarEscudo && FiltroDeDano != null && FiltroDeDano(Current, attackerId, false) <= 0) return false;
             if (EsFuegoAmigoEnemigo(attackerId)) return false;
@@ -262,7 +265,7 @@ namespace SP.Combat
         // Respeta Invulnerable y modo dios. Devuelve true si resto.
         public bool AplicarDanoDeGuion(int amount, int attackerId = -1)
         {
-            if (!IsAlive || amount <= 0) return false;
+            if (!IsAlive || amount <= 0 || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             AplicarRestaFinal(Mathf.Min(amount, Current), attackerId);
             return true;
@@ -271,7 +274,7 @@ namespace SP.Combat
         // Ronda 13 (T1): deja la vida en como mucho 'tope' (golpe parcial del cuchillo al pesado), por la cola comun y sin coeficientes.
         public bool RecortarVidaA(int tope, int attackerId, bool respetarEscudo)
         {
-            if (!IsAlive || tope < 1 || Current <= tope) return false;
+            if (!IsAlive || tope < 1 || Current <= tope || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             if (respetarEscudo && FiltroDeDano != null && FiltroDeDano(Current - tope, attackerId, false) <= 0) return false;
             if (EsFuegoAmigoEnemigo(attackerId)) return false;

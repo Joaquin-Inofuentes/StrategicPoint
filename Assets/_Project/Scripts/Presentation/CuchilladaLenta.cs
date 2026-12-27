@@ -46,7 +46,7 @@ namespace SP.Presentation
         {
             Activa = true;
             float previa = Time.timeScale;
-            Time.timeScale = Escala;
+            SP.Core.RelojDeJuego.PedirEscala(Escala);
             AudioDirector.PlayAt(SfxKind.KnifeHit, donde, 1f, 0.55f);   // el desgarro: el golpe de cuchillo grave y lento
             GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Explosion), 0.18f * AudioDirector.GainFor(SfxChannel.Sfx), 0.5f, "Desgarro");
             yield return new WaitForSecondsRealtime(SegundosReales);
@@ -63,7 +63,7 @@ namespace SP.Presentation
         {
             if (!Activa) return;
             Activa = false;
-            if (Mathf.Approximately(Time.timeScale, Escala)) Time.timeScale = 1f;   // el vigilante del modo dios lo vuelve a x2 si corresponde
+            if (Mathf.Approximately(Time.timeScale, Escala)) SP.Core.RelojDeJuego.PedirEscala(1f);   // el vigilante del modo dios lo vuelve a x2 si corresponde
         }
 
         void OnDisable() { Terminar(); }

@@ -1950,7 +1950,7 @@ namespace SP.Tutorial
         // R19 (punto 1): boton JUGAR NIVEL 1 del panel final (Operacion Cuartel). Mismo destino que la tarjeta NIVEL 1 del menu (ElegirNivel(2)).
         public void IrAlNivel1()
         {
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             // Lo que el tutorial cambia de los estaticos se devuelve antes de cargar (OnDestroy tambien lo hace, pero puede llegar tarde).
             Health.RegeneracionPermitida = true;
             Demolicion.Segundos = Demolicion.SegundosNormales;
@@ -1961,13 +1961,13 @@ namespace SP.Tutorial
 
         public void Reintentar()
         {
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SceneLoader.Cargar(SceneManager.GetActiveScene().name);
         }
 
         public void VolverAlMenu()
         {
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SceneLoader.Cargar("SC_MainMenu");
         }
     }

@@ -14,6 +14,26 @@ namespace SP.Player
         // Lo escuchan SelectionController (devuelve al revivido a la seleccion de RTS) y la presentacion.
         public static event Action<Soldier> Revivido;
 
+        // Fase zombis: caida y reanimacion se consultan aca, sin PlayerInputDriver (sirve para cualquier jugador o bot).
+        public static bool EstaCaido(Soldier s) =>
+            s != null && s.Role != SP.Combat.RoleType.Civilian && s.Health != null && !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+
+        // El caido del mismo bando mas cercano a 'yo' dentro de 'radio' metros (null si no hay). 'filtro' opcional.
+        public static Soldier CaidoMasCercano(Soldier yo, float radio, Predicate<Soldier> filtro = null)
+        {
+            if (yo == null) return null;
+            Soldier mejor = null;
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == yo || !EstaCaido(s) || s.Team != yo.Team || (filtro != null && !filtro(s))) continue;
+                float d = Vector3.Distance(yo.transform.position, s.transform.position);
+                if (d <= radio) { radio = d; mejor = s; }
+            }
+            return mejor;
+        }
+
         // fraccionDeVida 1 = vida completa (lo normal). Devuelve false si no habia nadie caido que revivir.
         public static bool Ejecutar(Soldier caido, float fraccionDeVida = 1f)
         {

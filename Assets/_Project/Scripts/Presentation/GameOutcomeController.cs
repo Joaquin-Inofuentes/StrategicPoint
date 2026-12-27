@@ -227,7 +227,7 @@ namespace SP.Presentation
             GameLog.Line("Ganaste");
             VictoriaCongelada = congelar;
             AlfaFondoDeVictoria = Mathf.Clamp01(alfaFondo);
-            Time.timeScale = congelar ? 0f : TimeScaleLento;
+            SP.Core.RelojDeJuego.PedirEscala(congelar ? 0f : TimeScaleLento);
             ReleaseCursor();
             if (victoryStats == null) victoryStats = victoryPanel.transform.Find("Stats")?.GetComponent<Text>();
             if (victoryStats != null) victoryStats.text = BuildStatsText();
@@ -260,7 +260,7 @@ namespace SP.Presentation
         {
             if (defeatPanel == null || shown) return;
             shown = true;
-            Time.timeScale = 0f;
+            SP.Core.RelojDeJuego.PedirEscala(0f);
             ReleaseCursor();
             if (defeatReason != null) defeatReason.text = string.IsNullOrEmpty(motivo) ? "" : SP.Core.Loc.T(motivo);
             if (defeatStats == null) defeatStats = defeatPanel.transform.Find("Stats")?.GetComponent<Text>();
@@ -316,7 +316,7 @@ namespace SP.Presentation
             if (!SP.Core.PartidaGuardada.HayPartida()) return;
             actionTaken = true;
             GameLog.Line("Se selecciono cargar el ultimo guardado");
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SP.Core.PartidaGuardada.Continuar();
         }
 
@@ -324,7 +324,7 @@ namespace SP.Presentation
         {
             if (actionTaken) return;
             actionTaken = true;
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             // En la operacion, REINTENTAR vuelve al ultimo punto de control (el de subir al tanque, el de inicio de cada objetivo...):
             // antes reiniciaba la mision entera aunque hubiera guardado.
             if (SceneManager.GetActiveScene().name == SP.Core.PartidaGuardada.EscenaDeLaOperacion && SP.Core.PartidaGuardada.HayPartida())
@@ -343,7 +343,7 @@ namespace SP.Presentation
             if (actionTaken) return;
             actionTaken = true;
             GameLog.Line("Se selecciono salir");
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             GameLog.Line("Iniciando escena de menu inicial");
             SceneLoader.Cargar("SC_MainMenu");
         }

@@ -1729,20 +1729,8 @@ namespace SP.Player
         public static bool SoloEscuadraParaRevivir;   // SOLO checks (#120a): reproduce el comportamiento de antes (los milicianos nunca eran candidatos)
         public Soldier FindNearestDownedAlly()
         {
-            if (Brain.Current == null) return null;
-            Soldier best = null;
-            float bestDist = interactRadius;
-            var yo = Brain.Current;
-            var todos = ActorRegistry.All;
-            for (int i = 0; i < todos.Count; i++)
-            {
-                var s = todos[i];
-                if (s == null || s == yo || s.Team != yo.Team || s.Role == RoleType.Civilian || s.Health == null || s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
-                if (SoloEscuadraParaRevivir && (Squad == null || !Squad.Contains(s))) continue;
-                float d = Vector3.Distance(yo.transform.position, s.transform.position);
-                if (d <= bestDist) { bestDist = d; best = s; }
-            }
-            return best;
+            if (!SoloEscuadraParaRevivir) return Reanimacion.CaidoMasCercano(Brain.Current, interactRadius);
+            return Reanimacion.CaidoMasCercano(Brain.Current, interactRadius, s => Squad != null && Squad.Contains(s));
         }
 
         // La decision de "ya se sostuvo lo suficiente" entra como parametro

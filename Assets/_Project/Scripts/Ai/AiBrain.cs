@@ -233,6 +233,9 @@ namespace SP.Ai
         // Tick() lo respeta de entrada, para cualquier asiento.
         public bool MontadoEnVehiculo { get; set; }
 
+        // Fase zombis (cooperativo): que jugador es el dueno cuando esta poseido. Por defecto el local.
+        public int IdDeJugador { get; set; } = SP.Red.IdsDeJugador.Local;
+
         bool isPossessedByPlayer;
         public bool IsPossessedByPlayer
         {

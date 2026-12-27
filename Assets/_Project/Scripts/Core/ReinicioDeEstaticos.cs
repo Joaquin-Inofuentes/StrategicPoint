@@ -12,6 +12,8 @@ namespace SP.Core
 
         public static void Restablecer()
         {
+            SP.Red.Sesion.Reiniciar();
+            SP.Zombis.Infectado.Vivos.Clear();
             ModoDios.Poner(false);
             SP.Combat.Health.RegeneracionPermitida = true;
             SP.Player.Demolicion.Segundos = SP.Player.Demolicion.SegundosNormales;

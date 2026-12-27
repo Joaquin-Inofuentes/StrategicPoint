@@ -120,7 +120,7 @@ namespace SP.Core
             yield return Foto("3_tutorial");
 
             // NIVEL 2 = Operacion (tarjeta 3)
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SceneLoader.Cargar("SC_MainMenu");
             yield return EsperaEscena("SC_MainMenu", 40f);
             yield return Espera(3f);
@@ -136,7 +136,7 @@ namespace SP.Core
             yield return Foto("4_nivel1_operacion");
 
             // NIVEL 1 = Strategic Point (mision clasica, SC_Gameplay) elegido desde el menu (tarjeta 2): ElegirNivel(2) abre la dificultad, IniciarPartida carga la escena.
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SceneLoader.Cargar("SC_MainMenu");
             yield return EsperaEscena("SC_MainMenu", 40f);
             yield return Espera(3f);

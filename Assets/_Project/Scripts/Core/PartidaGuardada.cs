@@ -213,7 +213,7 @@ namespace SP.Core
             if (d == null) return false;
             PendienteDeRestaurar = d;
             Dificultad.Actual = (NivelDificultad)Mathf.Clamp(d.dificultad, 0, 2);
-            Time.timeScale = 1f; AudioListener.pause = false;
+            SP.Core.RelojDeJuego.PedirEscala(1f); AudioListener.pause = false;
             SceneLoader.Cargar(escena);
             return true;
         }

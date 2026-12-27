@@ -56,7 +56,7 @@ namespace SP.Core
             bool gestionada = Mathf.Abs(t - 1f) < 0.001f || Mathf.Abs(t - EscalaDeTiempo) < 0.001f;   // no pisa la pausa (0) ni la camara lenta (<1)
             if (!gestionada) return;
             float objetivo = Activo && !EnRts ? EscalaDeTiempo : 1f;
-            if (Mathf.Abs(t - objetivo) > 0.001f) Time.timeScale = objetivo;
+            if (Mathf.Abs(t - objetivo) > 0.001f) SP.Core.RelojDeJuego.PedirEscala(objetivo);
         }
 
         // true si a esta vida no se le puede quitar nada ahora mismo.
@@ -98,6 +98,6 @@ namespace SP.Core
             instancia = go.AddComponent<VigilanteDeVelocidadDios>();
         }
         void Update() { ModoDios.AjustarVelocidad(); }
-        void OnDestroy() { if (Mathf.Abs(Time.timeScale - ModoDios.EscalaDeTiempo) < 0.001f) Time.timeScale = 1f; }
+        void OnDestroy() { if (Mathf.Abs(Time.timeScale - ModoDios.EscalaDeTiempo) < 0.001f) SP.Core.RelojDeJuego.PedirEscala(1f); }
     }
 }

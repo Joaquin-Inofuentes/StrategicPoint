@@ -392,7 +392,7 @@ namespace SP.Presentation
             // lenta de la victoria -- el momento mas cuidado del juego se
             // perdia por abrir el menu.
             escalaPrevia = Time.timeScale;
-            Time.timeScale = 0f;
+            SP.Core.RelojDeJuego.PedirEscala(0f);
             pausePanel.SetActive(true);
             PrepararBotonesDeGuardado();
             // El panel tiene que dibujarse ENCIMA de todo el HUD (la mision, el roster, el radial...), que
@@ -504,7 +504,7 @@ namespace SP.Presentation
             AudioListener.pause = false;
             // Una camara lenta (<1) que ya vencio mientras estaba pausado no se vuelve a aplicar; el modo dios (>1) sigue.
             bool lentoVigente = (KillFeedbackDirector.Instance != null && KillFeedbackDirector.Instance.SlowMotionActive) || CuchilladaLenta.Activa;
-            Time.timeScale = escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f;
+            SP.Core.RelojDeJuego.PedirEscala(escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f);
             escalaPrevia = 1f;
             AplicarHudPendiente();
             if (settingsPanel != null) settingsPanel.SetActive(false);
@@ -645,7 +645,7 @@ namespace SP.Presentation
             if (exitConfirmed) return;
             exitConfirmed = true;
             GameLog.Line("Se selecciono volver al menu desde pausa");
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             AudioListener.pause = false;
             SceneLoader.Cargar("SC_MainMenu");
         }

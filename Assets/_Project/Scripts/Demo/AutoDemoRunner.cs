@@ -79,7 +79,7 @@ namespace SP.Presentation
             // debería restaurarlo -- pero esto asegura que F9 NUNCA deja el
             // juego trabado, ni siquiera si algún freeze futuro se olvida
             // del try/finally.
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             TestLog.Warn("Demo automatico detenido a mano.");
         }
 
@@ -407,7 +407,7 @@ namespace SP.Presentation
                 yield return CaptureStep($"fase4_arma_{pickup.Kind}_prompt");
 
                 pickup.EquipOn(vega.Weapon, vega.Id);
-                Time.timeScale = 0f;
+                SP.Core.RelojDeJuego.PedirEscala(0f);
                 try
                 {
                     bool weaponFired = vega.Weapon.TryFire(vega.transform.position, vega.transform.forward);
@@ -421,7 +421,7 @@ namespace SP.Presentation
                 }
                 finally
                 {
-                    Time.timeScale = 1f;
+                    SP.Core.RelojDeJuego.PedirEscala(1f);
                 }
             }
 
@@ -448,7 +448,7 @@ namespace SP.Presentation
             for (int i = 0; i < kinds.Length; i++)
             {
                 InputDriver.EquipWeaponHotkey(kinds[i]);
-                Time.timeScale = 0f;
+                SP.Core.RelojDeJuego.PedirEscala(0f);
                 try
                 {
                     bool fired3 = vega.Weapon.TryFire(vega.transform.position, vega.transform.forward);
@@ -462,7 +462,7 @@ namespace SP.Presentation
                 }
                 finally
                 {
-                    Time.timeScale = 1f;
+                    SP.Core.RelojDeJuego.PedirEscala(1f);
                 }
             }
 

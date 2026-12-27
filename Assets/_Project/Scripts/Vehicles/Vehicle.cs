@@ -79,6 +79,7 @@ namespace SP.Vehicles
 
         public void TakeDamage(int amount, int attackerId)
         {
+            if (!SP.Red.Sesion.TengoAutoridad) return;
             if (SP.Core.ModoDios.Protege(Health))   // [F4]
             {
                 // #416: el tanque propio no pierde vida con el modo dios, pero el golpe se siente (viñeta, sonido, destello de la barra).
