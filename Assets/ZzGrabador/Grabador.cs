@@ -129,6 +129,7 @@ public partial class Grabador : MonoBehaviour
         yield return new WaitForSecondsRealtime(1f);
         yield return Espera(3f);
         if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
+        if (modo == "vidasol") { yield return VidaSoldados(); yield return Cerrar(); yield break; }   // [vida-soldados]
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }

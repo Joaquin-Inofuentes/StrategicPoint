@@ -1,0 +1,249 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using SP.Actors;
+using SP.Vida;
+using SP.Vida.Tropa;
+
+// -bot vidasol -tipos <id|familia,...> -tsv <ruta>: cada tipo en Play real en el banco (quieto, caminar, correr, disparo,
+// su hecho de arena, dano y muerte) con las reglas de animacion medidas en vivo. Una fila por tipo en el tsv.
+public partial class Grabador
+{
+    const string CabeceraVida = "codigo\tid\tfamilia\terrores\tmetros\testados\tpie_min_cm\tdesliza_pct\tgiro_max_grados\tanticipacion_s\tdisparos\thecho\tdetalle\tmuerte\tms_medio\tresultado";
+
+    int erroresDeTipo;
+    void ContarErrores(string m, string pila, LogType t)
+    {
+        if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) erroresDeTipo++;
+    }
+
+    sealed class Medidor
+    {
+        public float pieMin = 9f, giroMax, deslizaSuma, deslizaMetros, metros;
+        public readonly HashSet<string> estados = new HashSet<string>();
+        public readonly HashSet<string> clips = new HashSet<string>();
+        public float atacarDesde = -1f, anticipacion = -1f;
+        Quaternion[] giros; readonly Vector3[] pies = new Vector3[2]; readonly bool[] apoyado = new bool[2];
+        Vector3 antes; bool hay; string clipAntes; float cambio;
+
+        public void Cuadro(SoldadoVivo v, float dt, int disparos)
+        {
+            var c = v.Cuerpo; var rig = c.Rig;
+            estados.Add(v.Conducta.Estado); clips.Add(v.Clip);
+            var p = v.transform.position;
+            float paso = 0f;
+            if (hay) { var d = p - antes; d.y = 0f; paso = d.magnitude; if (paso < 1f) metros += paso; }
+            antes = p;
+            if (v.Clip == Clips.Atacar && atacarDesde < 0f) atacarDesde = Time.time;
+            if (v.Clip != Clips.Atacar && disparos == 0) atacarDesde = -1f;
+            if (disparos > 0 && anticipacion < 0f && atacarDesde >= 0f) anticipacion = Time.time - atacarDesde;
+            if (v.Clip != clipAntes) { clipAntes = v.Clip; cambio = 0f; }
+            cambio += dt;
+            bool vivo = v.Yo.Health.IsAlive;
+            var huesos = c.Huesos;
+            if (giros == null) giros = new Quaternion[huesos.Count];
+            for (int i = 0; i < huesos.Count; i++)
+            {
+                var q = huesos[i].localRotation;
+                // Velocidad de giro llevada a 30 cuadros por segundo (regla 5).
+                if (hay && vivo) giroMax = Mathf.Max(giroMax, Quaternion.Angle(giros[i], q) / Mathf.Max(1f, dt * 30f));
+                giros[i] = q;
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var pie = rig.Apoyos[i].position;
+                float alto = pie.y - rig.Piso - rig.AlturaDeTobillo;
+                if (vivo && v.Clip != Clips.Correr) pieMin = Mathf.Min(pieMin, alto);
+                bool toca = alto < 0.035f;
+                if (hay && v.Clip == Clips.Caminar && toca && apoyado[i] && cambio > 0.3f)
+                {
+                    var d = pie - pies[i]; d.y = 0f;
+                    deslizaSuma += d.magnitude; deslizaMetros += paso;
+                }
+                pies[i] = pie; apoyado[i] = toca;
+            }
+            hay = true;
+        }
+    }
+
+    Camera camaraBanco; TextMesh cartelBanco;
+
+    void Encuadrar(Arena a, float dt)
+    {
+        var s = a.Sujeto.transform.position;
+        var min = s; var max = s;
+        foreach (var e in a.Enemigos) if (e != null) { min = Vector3.Min(min, e.transform.position); max = Vector3.Max(max, e.transform.position); }
+        foreach (var e in a.Aliados) if (e != null) { min = Vector3.Min(min, e.transform.position); max = Vector3.Max(max, e.transform.position); }
+        var centro = Vector3.Lerp(s, (min + max) * 0.5f, 0.45f);
+        float largo = Mathf.Max(max.z - min.z, (max.x - min.x) * 0.8f);
+        float d = Mathf.Clamp(4.2f + largo * 0.55f, 4.2f, 26f);
+        var destino = centro + new Vector3(d * 0.85f, 0.8f + d * 0.33f, d * 0.55f);
+        var t = camaraBanco.transform;
+        t.position = Vector3.Lerp(t.position, destino, 1f - Mathf.Exp(-4f * dt));
+        var mira = Quaternion.LookRotation(centro + Vector3.up * 0.2f - t.position);
+        t.rotation = Quaternion.Slerp(t.rotation, mira, 1f - Mathf.Exp(-6f * dt));
+    }
+
+    void Cartel(string texto)
+    {
+        if (cartelBanco == null)
+        {
+            cartelBanco = new GameObject("CartelDeBanco", typeof(TextMesh)).GetComponent<TextMesh>();
+            cartelBanco.transform.SetParent(camaraBanco.transform, false);
+            cartelBanco.transform.localPosition = new Vector3(-0.66f, 0.37f, 1f);
+            cartelBanco.font = SP.Presentation.FuentesBelicas.Para(0);
+            cartelBanco.GetComponent<MeshRenderer>().sharedMaterial = cartelBanco.font.material;
+            cartelBanco.fontSize = 48; cartelBanco.characterSize = 0.0052f; cartelBanco.anchor = TextAnchor.UpperLeft; cartelBanco.color = Color.white;
+        }
+        cartelBanco.text = texto;
+    }
+
+    IEnumerator VidaSoldados()
+    {
+        Fps = 20; Time.captureFramerate = Fps;
+        var banco = BancoDeTropa.Actual;
+        if (banco == null) { Log("ERROR: no esta el banco de tropa"); yield break; }
+        camaraBanco = banco.Camara;
+        var ruta = Arg("-tsv") ?? "play.tsv";
+        var filtro = (Arg("-tipos") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        var tipos = RepartoDeTropa.Catalogo.Todos.Where(f => filtro.Length == 0 || filtro.Contains(f.Id) || filtro.Contains(f.Familia)).ToList();
+        Log("Vida soldados: " + tipos.Count + " tipos");
+        Application.logMessageReceived += ContarErrores;
+        foreach (var f in tipos)
+        {
+            yield return ProbarTipo(banco, f, ruta);
+            if (cuadros / Fps >= tope) break;
+        }
+        Application.logMessageReceived -= ContarErrores;
+    }
+
+    IEnumerator Andar(Arena a, Medidor m, Vector3 destino, float velocidad, float topeS)
+    {
+        var s = a.Sujeto; var motor = s.Motor;
+        float t = 0f;
+        while (t < topeS)
+        {
+            var d = destino - s.transform.position; d.y = 0f;
+            if (d.magnitude < 0.25f) break;
+            motor.SetRunning(false);
+            motor.SpeedMultiplier = 1f;
+            motor.SpeedMultiplier = velocidad / Mathf.Max(0.1f, motor.MoveSpeed);
+            motor.LookTowards(s.transform.position + d.normalized * 3f, Time.deltaTime);
+            motor.Move(d.normalized, Time.deltaTime);
+            yield return null;
+            t += Time.deltaTime; a.Avanzar(Time.deltaTime); m.Cuadro(a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
+        }
+        motor.SpeedMultiplier = 1f;
+    }
+
+    IEnumerator Quedarse(Arena a, Medidor m, float segundos)
+    {
+        float t = 0f;
+        while (t < segundos)
+        {
+            yield return null;
+            t += Time.deltaTime; a.Avanzar(Time.deltaTime);
+            m.Cuadro(a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
+        }
+    }
+
+    IEnumerator ProbarTipo(BancoDeTropa banco, FichaDeSoldado f, string ruta)
+    {
+        erroresDeTipo = 0;
+        UnityEngine.Random.InitState(12345);
+        ObrasDeTropa.Limpiar();
+        var a = new Arena(Vector3.zero, banco.prefabAliado, banco.prefabEnemigo);
+        var m = new Medidor();
+        HechoDeArena hecho = null; string error = null;
+        try
+        {
+            a.PonerSujeto(f.Id, 0f, -6f);
+            hecho = RepartoDeTropa.CrearClase(f.Id).Hecho();
+        }
+        catch (Exception e) { error = e.Message; Debug.LogException(e); }
+        if (error != null)
+        {
+            a.Desmontar();
+            EscribirFila(ruta, f, $"{f.Codigo}\t{f.Id}\t{f.Familia}\t{erroresDeTipo}\t0\t-\t0\t0\t0\t-\t0\tNO\t{error}\tNO\t0\tFALLA");
+            yield break;
+        }
+
+        Log($"TIPO {f.Codigo} {f.Nombre}");
+        camaraBanco.transform.position = new Vector3(4f, 2.4f, -2f);
+        camaraBanco.transform.LookAt(a.Sujeto.transform.position);
+        string titulo = $"{f.Codigo} {f.Indicativo} - {f.Nombre}\n{f.Rasgo}";
+        SoldadoVivo.Costo.Reset();
+        int cuadros0 = cuadros;
+
+        Cartel(titulo + "\n> quieto");
+        yield return Quedarse(a, m, 1.0f);
+        Cartel(titulo + "\n> caminar");
+        yield return Andar(a, m, a.P(0f, -1f), 1.6f, 5f);
+        Cartel(titulo + "\n> correr");
+        yield return Andar(a, m, a.P(0f, -6f), 5f, 3f);
+        yield return Andar(a, m, a.P(0f, 0f), 5f, 3f);
+        a.Sujeto.transform.rotation = Quaternion.identity;
+        a.Vivo.Conducta.Estimular(Estimulo.Disparo, a.P(0f, 10f), 1f);
+        Cartel(titulo + "\n> animacion propia: " + f.ClipPropio);
+        float dur = Mathf.Clamp(a.Vivo.Cuerpo.Duracion(f.ClipPropio), 1.5f, 3.2f);
+        for (float t = 0f; t < dur; t += Time.deltaTime)
+        {
+            a.Vivo.Pedir(f.ClipPropio);
+            yield return null;
+            a.Avanzar(Time.deltaTime); m.Cuadro(a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
+        }
+
+        // Su hecho: el mismo escenario de la prueba de edicion, ahora en Play.
+        Cartel(titulo + "\n> " + hecho.Texto);
+        hecho.Montar(a);
+        bool cumplido = false; float th = 0f;
+        while (th < hecho.Segundos)
+        {
+            yield return null;
+            th += Time.deltaTime; a.Avanzar(Time.deltaTime); hecho.Paso(a, Time.deltaTime);
+            m.Cuadro(a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
+            if (!cumplido && hecho.Cumplido(a)) { cumplido = true; Cartel(titulo + "\n> CUMPLIDO: " + hecho.Texto); th = Mathf.Max(th, hecho.Segundos - 1.5f); }
+        }
+        cumplido |= hecho.Cumplido(a);
+        string detalle = hecho.Detalle(a);
+        int disparos = a.Vivo.Conducta.Arma.Disparos;
+
+        Cartel(titulo + "\n> recibe dano y cae");
+        a.Sujeto.Health.TakeDamage(Mathf.Max(1, a.Sujeto.Health.Current / 3), -1);
+        yield return Quedarse(a, m, 0.8f);
+        a.Sujeto.Health.Ejecutar(-1, false);
+        yield return Quedarse(a, m, 2.4f);
+        var antes = a.Vivo.Cuerpo.Rig.Cabeza.position;
+        yield return Quedarse(a, m, 0.4f);
+        var cabeza = a.Vivo.Cuerpo.Rig.Cabeza.position;
+        bool muerte = !a.Sujeto.Health.IsAlive && cabeza.y < 0.9f && Vector3.Distance(cabeza, antes) < 0.08f;
+
+        float ms = (float)SoldadoVivo.Costo.Elapsed.TotalMilliseconds / Mathf.Max(1, cuadros - cuadros0);
+        float desliza = m.deslizaMetros > 0.2f ? 100f * m.deslizaSuma / m.deslizaMetros : 0f;
+        bool dano = m.clips.Contains(Clips.Dano);
+        bool ok = erroresDeTipo == 0 && m.metros > 4f && m.clips.Contains(Clips.Caminar) && m.clips.Contains(Clips.Correr) && cumplido && muerte && dano
+                  && m.pieMin > -0.05f && desliza <= 25f;
+        var inv = CultureInfo.InvariantCulture;
+        EscribirFila(ruta, f, string.Join("\t", f.Codigo, f.Id, f.Familia, erroresDeTipo.ToString(), m.metros.ToString("0.0", inv),
+            string.Join(",", m.estados), (m.pieMin * 100f).ToString("0.0", inv), desliza.ToString("0", inv), m.giroMax.ToString("0", inv),
+            m.anticipacion.ToString("0.00", inv), disparos.ToString(), cumplido ? "SI" : "NO", detalle.Replace('\t', ' '), muerte && dano ? "SI" : "NO",
+            ms.ToString("0.000", inv), ok ? "OK" : "FALLA"));
+        Log($"FILA {f.Codigo} {(ok ? "OK" : "FALLA")} hecho={cumplido} metros={m.metros:0.0} pie={m.pieMin * 100f:0.0} desliza={desliza:0} muerte={muerte} dano={dano} errores={erroresDeTipo}");
+        a.Desmontar();
+        yield return null;
+        yield return null;
+    }
+
+    static void EscribirFila(string ruta, FichaDeSoldado f, string fila)
+    {
+        var lineas = File.Exists(ruta) ? File.ReadAllLines(ruta).Skip(1).Where(l => l.Split('\t').Length > 2 && l.Split('\t')[1] != f.Id).ToList() : new List<string>();
+        lineas.Add(fila);
+        lineas.Sort(StringComparer.Ordinal);
+        lineas.Insert(0, CabeceraVida);
+        File.WriteAllLines(ruta, lineas);
+    }
+}

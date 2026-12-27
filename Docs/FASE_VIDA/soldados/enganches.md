@@ -6,3 +6,4 @@
 | `Scripts/Ai/WorldSimulationDriver.cs` (`Step`) | avanza soldados y obras de la tropa |
 | `Scripts/Combat/WeaponHolder.cs` (`TryFire`) | factor de dispersión (supresión, abanderado) |
 | `Scripts/Combat/Projectile.cs` | `Durar(s)` para tiros en arco y `Redirigir(dir)` para misiles guiados |
+| `Assets/ZzGrabador/Grabador.cs` (`Jugar`) | modo `-bot vidasol` (el resto en `GrabadorVidaSoldados.cs`) |
