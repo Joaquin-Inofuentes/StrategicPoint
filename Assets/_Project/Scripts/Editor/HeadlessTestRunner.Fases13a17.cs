@@ -669,9 +669,13 @@ namespace SP.EditorTools
             UnityEngine.Object.DestroyImmediate(cerca.gameObject);
             SP.Core.ActorRegistry.Invalidate();
             kes.Brain.CancelOrder();
+            // Se prueba cono y linea de tiro: sin zonas, ceniza ni vegetacion que hayan quedado de fases anteriores.
+            bool influenciaActiva = SP.Efectos.InfluenciaDeCampo.Activa;
+            SP.Efectos.InfluenciaDeCampo.Activa = false;
             SimulateSeconds(0.4f);
             Check($"Uno a 14 m (fuera del radio de 10 m) pero DENTRO DEL CONO y con linea de tiro tambien se ve ({(kes.Brain.CurrentTarget != null ? kes.Brain.CurrentTarget.DisplayName : "ninguno")}, vision x{SP.Efectos.InfluenciaDeCampo.VisionEfectiva:0.00}, ceniza={DaVinci.VFXFinal.View.Effects.Ex06_ClimaView.AnyAsh})",
                 kes.Brain.CurrentTarget == lejos);
+            SP.Efectos.InfluenciaDeCampo.Activa = influenciaActiva;
             kes.transform.rotation = Quaternion.LookRotation(Vector3.back);
             kes.Brain.CancelOrder();
             SimulateSeconds(0.4f);

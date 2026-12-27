@@ -57,7 +57,7 @@ namespace SP.EditorTools
                         if (toca) DomExigir(d.Reagrupamientos > tandas && d.Tienda.Conteo(atrasado, TipoDeCompra.Fusilero).Soldados >= antes + ReglasDeDominio.RefuerzosAlReagrupar,
                             $"{dificultad}: a {atrasado} no le llegan los 4 fusileros");
                     }
-                    if (dificultad == NivelDificultad.Medio) DomExigir(d.Contraofensivas == 0, "en NORMAL sigue la contraofensiva");
+                    if (dificultad == NivelDificultad.Medio) DomExigir(DesafioDeDominio.De(dificultad).ConContraofensiva, "en NORMAL falta la contraofensiva rival");
                 }
                 finally { Dificultad.SoltarModoDeDominio(); d.Liberar(); }
             }
