@@ -1,0 +1,151 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using SP.Actors;
+using SP.Combat;
+using SP.Core;
+using SP.Dominio;
+using SP.Estandarte;
+
+namespace SP.EditorTools
+{
+    // Juega CAPTURA LA BANDERA entera en modo Play, con la IA en los dos bandos, y deja fotos:
+    //   XVFB=1 Tools/Linux/unity_cola.sh bandera -executeMethod SP.EditorTools.PartidaDeBanderaAutomatica.Correr -pilotobandera
+    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos]     (sin -quit)
+    public static class PartidaDeBanderaAutomatica
+    {
+        const string Clave = "sp_partida_bandera";
+        static float informe, limite, foto;
+        static int fotos;
+        static bool sembrada;
+        static readonly System.Collections.Generic.HashSet<string> vistas = new System.Collections.Generic.HashSet<string>();
+
+        static string Arg(string nombre, string porDefecto = null)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, nombre);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : porDefecto;
+        }
+
+        public static void Correr()
+        {
+            SessionState.SetBool(Clave, true);
+            EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(Arg("-escena", AjustesDeBandera.EscenaDeRio)));
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void Enganchar()
+        {
+            if (!SessionState.GetBool(Clave, false)) return;
+            EditorApplication.update -= Paso;
+            EditorApplication.update += Paso;
+        }
+
+        static void Paso()
+        {
+            if (limite == 0f) limite = (float)EditorApplication.timeSinceStartup + 1500f;
+            var d = EditorApplication.isPlaying ? BanderaDirector.Activo : null;
+            if (d != null && d.Partida != null)
+            {
+                var p = d.Partida;
+                Application.runInBackground = true;
+                Time.captureDeltaTime = 0.05f;
+                EditorApplication.QueuePlayerLoopUpdate();
+                if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(1234); }
+                float t = Time.timeSinceLevelLoad;
+                if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Fotos(d, t);
+                if (p.Fase == FaseDeBandera.Terminada && (foto == 0f || t > foto + 1f))
+                {
+                    if (foto == 0f) { foto = t; return; }
+                    Informar(d, $"[Partida] FIN gana {p.Ganador}");
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Foto(d, "fin", false);
+                    Salir(0);
+                    return;
+                }
+            }
+            if (EditorApplication.timeSinceStartup > limite) { Debug.Log("[Partida] sin terminar"); Salir(2); }
+        }
+
+        static void Informar(BanderaDirector d, string que)
+        {
+            var p = d.Partida;
+            int a = 0, e = 0;
+            foreach (var s in ActorRegistry.All)
+                if (s != null && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive) { if (s.Team == TeamId.Player) a++; else e++; }
+            Debug.Log($"{que} t={Time.timeSinceLevelLoad:0}s ronda={p.Ronda} rondas={p.Rondas(TeamId.Player)}-{p.Rondas(TeamId.Enemy)} capturas={p.CapturasTotales(TeamId.Player)}-{p.CapturasTotales(TeamId.Enemy)} " +
+                      $"robos={p.Tomas(TeamId.Player)}-{p.Tomas(TeamId.Enemy)} banderas={p.De(TeamId.Player).Estado}/{p.De(TeamId.Enemy).Estado} tropa={a}-{e} " +
+                      $"compras={d.Compras} reapariciones={d.Reapariciones} ordenes={d.Ordenes}");
+        }
+
+        // Una foto general cada tanto y una la primera vez que pasa algo con una bandera.
+        static void Fotos(BanderaDirector d, float t)
+        {
+            var p = d.Partida;
+            if (t > 4f && vistas.Add("inicio")) { Foto(d, "inicio", true); Foto(d, "inicio_juego", false); }
+            if (t > 25f && vistas.Add("t25")) Foto(d, "combate", false);
+            var llevado = d.Portador(TeamId.Enemy) ?? d.Portador(TeamId.Player);
+            if (llevado != null && vistas.Add("llevada")) Foto(d, "llevada", false, llevado.transform.position);
+            if (llevado != null && vistas.Count > 2 && t > 45f && vistas.Add("llevada_mapa")) Foto(d, "llevada_mapa", true);
+            if (p.Fase == FaseDeBandera.Intermedio && vistas.Add("ronda")) Foto(d, "ronda", false);
+        }
+
+        // cenital: el mapa entero; si no, la camara del juego (o una puesta sobre "mira"). La interfaz va incluida.
+        static void Foto(BanderaDirector d, string nombre, bool cenital, Vector3? mira = null)
+        {
+            const int w = 1280, h = 720;
+            var go = new GameObject("CamaraDeFoto");
+            var cam = go.AddComponent<Camera>();
+            var principal = Camera.main;
+            if (principal != null) cam.CopyFrom(principal);
+            if (cenital)
+            {
+                go.transform.SetPositionAndRotation(new Vector3(0f, 150f, 0f), Quaternion.Euler(90f, 90f, 0f));
+                cam.orthographic = true;
+                cam.orthographicSize = 50f;
+                cam.farClipPlane = 400f;
+            }
+            else if (mira.HasValue)
+            {
+                go.transform.position = mira.Value + new Vector3(9f, 9f, -11f);
+                go.transform.LookAt(mira.Value + Vector3.up);
+            }
+            var rt = new RenderTexture(w, h, 24);
+            cam.targetTexture = rt;
+            var lienzos = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude);
+            var antes = new System.Collections.Generic.List<Canvas>();
+            if (!cenital)
+                foreach (var c in lienzos)
+                    if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay)
+                    { antes.Add(c); c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = cam.nearClipPlane + 0.2f; }
+            d.GetComponent<HudDeBandera>()?.Refrescar();
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            var activa = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = activa;
+            foreach (var c in antes) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; }
+            var carpeta = Arg("-salida", "Logs/bandera");
+            Directory.CreateDirectory(carpeta);
+            var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            File.WriteAllBytes($"{carpeta}/{escena}_{++fotos:00}_{nombre}.png", tex.EncodeToPNG());
+            cam.targetTexture = null;
+            UnityEngine.Object.Destroy(tex);
+            UnityEngine.Object.Destroy(rt);
+            UnityEngine.Object.Destroy(go);
+        }
+
+        static void Salir(int codigo)
+        {
+            SessionState.SetBool(Clave, false);
+            EditorApplication.update -= Paso;
+            EditorApplication.Exit(codigo);
+        }
+    }
+}
