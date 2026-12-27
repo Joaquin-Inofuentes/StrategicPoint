@@ -298,6 +298,8 @@ namespace SP.Zombis
             return c;
         }
 
+        public void Linterna(bool si) => linterna.enabled = si;
+
         public void Presentar(float dt)
         {
             for (int i = 0; i < trazos.Length; i++)
