@@ -396,7 +396,7 @@ namespace SP.Operacion
             foreach (var h in hojasDelPorton) if (h != null) h.Abrir();
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             PonerBaliza("PORTON", new Color(0.35f, 0.8f, 1f), new Vector3(G.PortonX, 1f, G.Z0), null, 3f);
-            Aviso("PLAZA LIMPIA\nSE ABRE EL PORTON DE LA MANSION");
+            Aviso("PLAZA LIMPIA\nSE ABRE EL PORTÓN DE LA MANSIÓN");
             ProgramarSpawns(G.EnemigosPB, 0, 15f, 22f);
             SesionLog.Evento("MANSION: porton abierto");
         }

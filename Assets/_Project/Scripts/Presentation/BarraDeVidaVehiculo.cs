@@ -112,6 +112,8 @@ namespace SP.Presentation
 
         void LateUpdate() => Refrescar();
 
+        bool EnReparacion() { var r = SP.Operacion.ReparacionDeTanque.Activa; return r != null && r.Tanque == vehicle; }
+
         // Publico para que la suite lo ejerza sin esperar un frame.
         public void Refrescar()
         {
@@ -124,7 +126,7 @@ namespace SP.Presentation
             fill.fillAmount = pct;
             fill.color = vehicle.Bando == TeamId.Player
                 ? Color.Lerp(new Color(0.95f, 0.35f, 0.25f), new Color(0.35f, 0.9f, 0.4f), Mathf.Clamp01(pct * 1.6f))
-                : new Color(0.95f, 0.28f, 0.22f);
+                : EnReparacion() ? new Color(1f, 0.72f, 0.15f) : new Color(0.95f, 0.28f, 0.22f);
 
             raizCanvas.position = transform.position + Vector3.up * alturaSobreElCasco;
 

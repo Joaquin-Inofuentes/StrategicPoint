@@ -219,9 +219,9 @@ namespace SP.UI
             // golpe de escala 2.0 -> 1.0 en los primeros 0.12 s.
             float t = k * dur;
             float salida = SalidaSuave(t / 0.35f);
-            float dist = Mathf.Lerp(30f, 118f, salida);
-            float largo = Mathf.Lerp(34f, 12f, SalidaSuave(t / 0.5f));
-            float ancho = Mathf.Lerp(7f, 3.5f, k);
+            float dist = Mathf.Lerp(26f, 60f, salida);
+            float largo = Mathf.Lerp(18f, 8f, SalidaSuave(t / 0.5f));
+            float ancho = Mathf.Lerp(5f, 3f, k);
             for (int i = 0; i < RayasDeBaja; i++)
             {
                 float angGrados = i < 4 ? 45f + 90f * i : 90f * (i - 4);

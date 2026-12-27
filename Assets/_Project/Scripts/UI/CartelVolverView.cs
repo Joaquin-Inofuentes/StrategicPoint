@@ -38,6 +38,10 @@ namespace SP.UI
         IObjetivoParaVolver fuente;
 
         float lastDist;
+        // Lo mas cerca que se estuvo del objetivo vigente: un objetivo que nace lejos no es "alejarse".
+        float minDist = float.MaxValue;
+        Vector3 puntoVigente;
+        public const float MargenDeAlejamiento = 15f, DistanciaSinMetros = 10f;
         float tiempoAlejandose;
         float alpha;
 
@@ -183,18 +187,21 @@ namespace SP.UI
             if (activa)
             {
                 float dt = Time.deltaTime;
+                var punto = fuente.Punto();
+                if ((punto - puntoVigente).sqrMagnitude > 25f) { puntoVigente = punto; minDist = dist; tiempoAlejandose = 0f; lastDist = dist; }
+                minDist = Mathf.Min(minDist, dist);
                 if (dist > lastDist + 0.5f * dt) tiempoAlejandose += dt;
                 else if (dist < lastDist - 0.5f * dt) tiempoAlejandose = 0f;
             }
             else tiempoAlejandose = 0f;
             lastDist = dist;
 
-            bool debeMostrar = forzado || (tiempoAlejandose >= 4f && dist > fuente.Umbral());
+            bool debeMostrar = forzado || (tiempoAlejandose >= 4f && dist > fuente.Umbral() && dist > minDist + MargenDeAlejamiento);
             float targetAlpha = debeMostrar ? 1f : 0f;
             if (Mathf.Abs(alpha - targetAlpha) > 0.01f) SetAlpha(Mathf.MoveTowards(alpha, targetAlpha, Time.unscaledDeltaTime * 4f));
             if (alpha <= 0f) return;
 
-            texto.text = Loc.T(TextoCartel) + (dist > 1f ? $"\n{Mathf.RoundToInt(dist)} m" : "");
+            texto.text = Loc.T(TextoCartel) + (dist > DistanciaSinMetros ? $"\n{Mathf.RoundToInt(dist)} m" : "");
 
             // Pulso
             float scale = 1f + 0.08f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6f));

@@ -6,6 +6,7 @@ using DaVinci.VFXFinal.Events.Domain;
 using DaVinci.VFXFinal.Integration.SP.Bootstrap;
 using DaVinci.VFXFinal.Integration.SP.Logic;
 using DaVinci.VFXFinal.Integration.SP.Ports;
+using DaVinci.VFXFinal.Rendering;
 using DaVinci.VFXFinal.Settings;
 using global::SP.Actors;
 using global::SP.Combat;
@@ -32,6 +33,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Probes
         private readonly SpOutlineObjectives _objectives;
         private readonly List<OutlineTargetChange> _changes = new List<OutlineTargetChange>(32);
         private readonly SpPerformanceGovernor _performance;
+        private readonly List<Renderer> _body = new List<Renderer>(32);
+        private Soldier _excluded;
 
         public SpOutlineProbe(SpBridgeContext context, SettingsService settings, SpPerformanceGovernor performance = null)
         {
@@ -58,6 +61,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Probes
                 quota = Math.Min(quota, _performance.EffectiveQuotas.OutlineTargets);   // PED-W29-02: cupo del escalón actual
             }
 
+            Exclude(player);
             _tracker.Quota = quota;
             _tracker.Radius = _settings != null ? _settings.OutlineMaxDistance : _context.Settings.OutlineRadius;
             _tracker.Begin();
@@ -86,8 +90,36 @@ namespace DaVinci.VFXFinal.Integration.SP.Probes
         /// </summary>
         public void Dispose()
         {
+            Exclude(null);
             _tracker.Clear(_changes);
             _changes.Clear();
+        }
+
+        /// <summary>El cuerpo (y el arma) del soldado manejado no recibe el relleno de lo oculto de otros objetivos.</summary>
+        private void Exclude(Soldier player)
+        {
+            if (player != _excluded)
+            {
+                for (int i = 0; i < _body.Count; i++)
+                {
+                    if (_body[i] != null)
+                    {
+                        _body[i].renderingLayerMask &= ~OutlineCameraSettings.ExcludedLayerMask;
+                    }
+                }
+
+                _excluded = player;
+            }
+
+            _body.Clear();
+            if (player != null)
+            {
+                player.GetComponentsInChildren(true, _body);
+                for (int i = 0; i < _body.Count; i++)
+                {
+                    _body[i].renderingLayerMask |= OutlineCameraSettings.ExcludedLayerMask;
+                }
+            }
         }
 
         private void Publish()

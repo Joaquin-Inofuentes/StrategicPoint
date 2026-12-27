@@ -131,6 +131,19 @@ namespace SP.Presentation
             var todos = ActorRegistry.All;
             float latido = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
 
+            // Con varios caidos el texto va solo en el mas cercano (los demas, la cruz); en vista tactica, ninguno; con la tienda abierta, nada.
+            bool tactica = drv != null && drv.Rig != null && drv.Rig.Mode == SP.CameraSystem.ControlMode.Rts;
+            bool tienda = SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;
+            Soldier cercano = null; float mejor = float.MaxValue;
+            if (yo != null)
+                for (int i = 0; i < todos.Count; i++)
+                {
+                    var c = todos[i];
+                    if (c == null || c == yo || c.Team != TeamId.Player || c.Role == RoleType.Civilian || c.Health == null || c.Health.IsAlive || !c.gameObject.activeInHierarchy) continue;
+                    float dc = (c.transform.position - yo.transform.position).sqrMagnitude;
+                    if (dc < mejor) { mejor = dc; cercano = c; }
+                }
+
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
@@ -147,7 +160,7 @@ namespace SP.Presentation
                     SesionLog.Evento($"{s.DisplayName} CAIDO: necesita reanimacion");
                 }
                 if (!marcas.TryGetValue(s, out var m) || m.raiz == null) { m = Crear(s); marcas[s] = m; }
-                if (cam == null || s == yo) { m.raiz.gameObject.SetActive(false); continue; }   // al propio caido lo maneja la camara de muerte
+                if (cam == null || s == yo || tienda) { m.raiz.gameObject.SetActive(false); continue; }   // al propio caido lo maneja la camara de muerte
 
                 // Ronda 13 (T5): mientras el jugador mantiene [E] sobre ESTE caido, su marca se oculta: queda solo el engranaje radial de la mira.
                 if (yo != null && SP.Player.AccionesEnCurso.De(yo, out var accionMia) && AccionesEnCursoView.EsRevivirDelLider(accionMia) && accionMia.Objetivo == s.transform)
@@ -189,6 +202,8 @@ namespace SP.Presentation
                 string quienReanima = SP.Player.PedidoDeCuracion.Reanimando && SP.Player.PedidoDeCuracion.Herido == s && SP.Player.PedidoDeCuracion.Enfermero != null
                     ? "REANIMANDO " + Mathf.RoundToInt(SP.Player.PedidoDeCuracion.ProgresoDeReanimar * 100f) + "%" : "REANIMAR";
                 m.texto.text = $"{nombre} · {quienReanima} · {Mathf.RoundToInt(d)} m";
+                bool conTexto = !tactica && (cercano == null || s == cercano);
+                m.texto.enabled = conTexto; m.fondo.enabled = conTexto;
             }
 
             borrar.Clear();

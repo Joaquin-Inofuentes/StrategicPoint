@@ -261,7 +261,8 @@ namespace DaVinci.VFXFinal.View.Game
             _playing = true;
             if (titleText != null)
             {
-                titleText.text = _style.Title;
+                // El tramo Bosque (MissionIds.OperationForest = 1) no es el final del nivel: no dice "misión cumplida".
+                titleText.text = cue.Kind == BannerKind.MissionComplete && cue.MissionId == 1 ? "TRAMO SUPERADO" : _style.Title;
             }
 
             if (summaryText != null)

@@ -266,6 +266,7 @@ namespace SP.Vehicles
 
         // Solo el bando, sin teñir (bug #047: las camionetas enemigas ya vienen pintadas de rojo, pero quedaban como
         // "Player": sin anillo de vida en la mira del cañon, barra verde y rombo azul en el minimapa).
+        public void RepintarRombo() => PintarElRombo();
         public void MarcarBando(SP.Combat.TeamId bando) { Bando = bando; PintarElRombo(); }   // #417: el rombo ya sale del color del bando
 
         static bool EsDelRombo(Transform t)
@@ -472,6 +473,9 @@ namespace SP.Vehicles
                     else if (hasAllied) diamondTarget = SP.Presentation.DiamondGizmo.ColorAliado;
                     else if (hasEnemy) diamondTarget = SP.Presentation.DiamondGizmo.ColorEnemigo;
                 }
+                // Rendido y en reparacion: se pide cuidarlo, no puede verse como enemigo.
+                var rep = SP.Operacion.ReparacionDeTanque.Activa;
+                if (rep != null && rep.Tanque == this) diamondTarget = new Color(1f, 0.72f, 0.15f, 1f);
                 diamondMaterial.color = diamondTarget;
                 if (diamondMaterial.HasProperty("_BaseColor")) diamondMaterial.SetColor("_BaseColor", diamondTarget);
             }

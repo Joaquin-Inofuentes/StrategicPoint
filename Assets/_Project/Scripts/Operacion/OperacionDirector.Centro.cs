@@ -420,7 +420,7 @@ namespace SP.Operacion
             if (autoPlantilla == null || computadora == null) return;
             var c = computadora.transform.position;
             AlertQueue.Push("¡VEHICULOS ENEMIGOS POR LA RUTA NORTE! COHETES Y GRANADAS", AlertPriority.Alta, 3.5f);
-            if (hud != null) hud.Aviso("¡VEHICULOS ENEMIGOS!\nUSÁ COHETES O GRANADAS", 3f);
+            if (hud != null) hud.Aviso("¡VEHÍCULOS ENEMIGOS!\nUSÁ COHETES O GRANADAS", 3f);
             for (int k = 0; k < camionetasPorTanda; k++)
             {
                 float lado = (k % 2 == 0 ? -1f : 1f) * (2.2f + 1.5f * (k / 2));

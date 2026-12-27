@@ -297,11 +297,11 @@ namespace SP.Operacion
             if (pasosRaiz != null && pasosRaiz.activeSelf) pasosRaiz.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, y);
         }
 
-        // Barra de jefe: ancha, roja, arriba al centro (520x18) con el nombre encima.
+        // Barra de jefe: ancha, roja, arriba al centro (420x18) con el nombre encima.
         GameObject jefeRaiz;
         Text jefeNombre;
         RectTransform jefeRelleno;
-        const float AnchoBarraJefe = 520f;
+        const float AnchoBarraJefe = 420f;
         public bool BarraDeJefeVisible => jefeRaiz != null && jefeRaiz.activeSelf;
         public string TextoJefe => BarraDeJefeVisible ? jefeNombre.text : "";
         public float FraccionDeJefe { get; private set; }
@@ -316,7 +316,7 @@ namespace SP.Operacion
                 var rt = jefeRaiz.GetComponent<RectTransform>();
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -14f);
+                rt.anchoredPosition = new Vector2(0f, -96f);   // debajo del panel de objetivo: antes le tapaba la instruccion
                 rt.sizeDelta = new Vector2(AnchoBarraJefe + 8f, 50f);
                 var font = SP.Presentation.FuentesBelicas.Para(20);
                 jefeNombre = Texto(jefeRaiz.transform, font, 20, Vector2.zero, new Vector2(AnchoBarraJefe + 8f, 26f), new Color(1f, 0.82f, 0.78f));

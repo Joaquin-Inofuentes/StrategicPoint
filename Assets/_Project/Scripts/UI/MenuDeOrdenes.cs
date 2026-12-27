@@ -302,7 +302,7 @@ namespace SP.UI
         void Escribir()
         {
             if (lista == null) return;
-            lista.text = EsRadial ? "ORDENES" : "ORDENES\n" + string.Join("\n", Opciones);
+            lista.text = EsRadial ? "ÓRDENES" : "ÓRDENES\n" + string.Join("\n", Opciones);
         }
 
         // "Solo Asalto", "Solo Flanqueador"...: el driver pasa la clase de cada soldado.
