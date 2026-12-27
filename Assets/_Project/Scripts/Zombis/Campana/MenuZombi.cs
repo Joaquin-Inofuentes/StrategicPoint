@@ -29,15 +29,15 @@ namespace SP.Zombis
 
             var partida = GuardadoZombi.Leer();
             float y = 90f;
-            // columna: 0 al medio; -1 y 1 comparten fila (los capitulos van de a dos para que entren todos)
-            void Boton(string nombre, string texto, bool activo, System.Action accion, int columna = 0)
+            // Los capitulos van en dos columnas; el resto, al centro.
+            void Boton(string nombre, string texto, bool activo, System.Action accion, int columna = 0, bool baja = true)
             {
                 var go = Object.Instantiate(modelo.gameObject, fondo.transform);
                 go.name = nombre;
                 var r = (RectTransform)go.transform;
                 r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(440f, 52f); r.anchoredPosition = new Vector2(columna * 228f, y);
-                if (columna >= 0) y -= 62f;
+                if (baja) y -= 62f;
                 var t = go.GetComponentInChildren<Text>(true);
                 if (t != null) { t.text = texto; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 20; }
                 var b = go.GetComponent<Button>();
@@ -53,8 +53,9 @@ namespace SP.Zombis
             {
                 int n = i;
                 bool libre = Desbloqueado(n);
+                bool sola = n == ModoZombi.CantidadDeCapitulos && n % 2 == 1;
                 Boton("Capitulo" + n, $"{n}. {Titulos[n - 1]}" + (ModoZombi.CapituloCompletado(n) ? "  (completado)" : libre ? "" : "  (bloqueado)"), libre, () => elegir(n, false),
-                    n % 2 == 1 ? (n == ModoZombi.CantidadDeCapitulos ? 0 : -1) : 1);
+                    sola ? 0 : n % 2 == 1 ? -1 : 1, sola || n % 2 == 0);
             }
             Boton("Supervivencia_Olas", "SUPERVIVENCIA POR OLAS", true, () => Olas.MenuDeOlas.Abrir(raiz, modelo));
             Boton("Volver", "VOLVER", true, () => { Object.Destroy(fondo); volver?.Invoke(); });

@@ -10,7 +10,7 @@ namespace SP.EditorTools
 {
     public static partial class ChecksCoherencia
     {
-        [Coherencia("COH-ZOM-60 capitulos 6 y 7 en la build, con titulo, cinematicas completas y epilogo que cambia segun quien llego")]
+        [Coherencia("COH-ZOM-70 capitulos 6 y 7 en la build, con titulo, cinematicas completas y epilogo que cambia segun quien llego")]
         static string ZombisCierreDeHistoria()
         {
             for (int c = 6; c <= 7; c++)
@@ -39,7 +39,7 @@ namespace SP.EditorTools
             return null;
         }
 
-        [Coherencia("COH-ZOM-61 antenas: arrancan desalineadas, girandolas se resuelve la cadena y reiniciar las devuelve")]
+        [Coherencia("COH-ZOM-71 antenas: arrancan desalineadas, girandolas se resuelve la cadena y reiniciar las devuelve")]
         static string ZombisAntenas() => EnCapitulo(6, (juego, n) =>
         {
             var c = (NivelCuenca)n;
@@ -52,8 +52,8 @@ namespace SP.EditorTools
             return a.Puesta.SequenceEqual(inicial) && !a.Resuelto ? null : "reiniciar no volvio atras";
         });
 
-        [Coherencia("COH-ZOM-62 bateria: uno solo no la mueve, entre dos llega a la caja y se suelta si el que la lleva cae")]
-        static string ZombisCarga() => EnCapitulo(6, (juego, n) =>
+        [Coherencia("COH-ZOM-72 bateria: uno solo no la mueve, entre dos llega a la caja y se suelta si el que la lleva cae")]
+        static string ZombisBateria() => EnCapitulo(6, (juego, n) =>
         {
             var c = (NivelCuenca)n;
             var yo = n.Supervivientes[0]; var otro = n.Supervivientes[1];
@@ -79,7 +79,7 @@ namespace SP.EditorTools
             return c.Carga.Resuelto && Vector3.Distance(c.Bateria.position, meta) < 0.1f ? null : "no quedo en la caja";
         });
 
-        [Coherencia("COH-ZOM-63 El Mojon: seco casi no sufre, el hidrante solo lo moja cerca, mojado cae y resuelve la etapa")]
+        [Coherencia("COH-ZOM-73 El Mojon: seco casi no sufre, el hidrante solo lo moja cerca, mojado cae y resuelve la etapa")]
         static string ZombisMojon() => EnCapitulo(6, (juego, n) =>
         {
             var c = (NivelCuenca)n;
@@ -106,7 +106,7 @@ namespace SP.EditorTools
             return c.Jefatura.Resuelto ? null : "muerto y sin resolver";
         });
 
-        [Coherencia("COH-ZOM-64 relevo: sin presion la traba no gira, bombeando si, y el mando solo anda al final; el asedio sube las compuertas")]
+        [Coherencia("COH-ZOM-74 relevo: sin presion la traba no gira, bombeando si, y el mando solo anda al final; el asedio sube las compuertas")]
         static string ZombisRelevo() => EnCapitulo(7, (juego, n) =>
         {
             var c = (NivelCompuertas)n;

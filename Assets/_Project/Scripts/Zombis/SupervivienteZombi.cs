@@ -34,6 +34,8 @@ namespace SP.Zombis
         public float Reanimacion { get; private set; }
         public Infectado AgarradoPor { get; private set; }
         public int Curaciones { get; private set; }
+        public bool Cargando;          // con un bulto entre las manos: camina despacio y no dispara
+        public bool Linterna = true;   // apagada no despierta a los Faroleros
         public bool EnPie => Estado == EstadoDeSuperviviente.EnPie;
         public bool Vivo => Estado != EstadoDeSuperviviente.Muerto;
 
@@ -50,7 +52,7 @@ namespace SP.Zombis
             Salud.Initialize(PrimerId + Jugador, VidaMaxima);
             Estado = EstadoDeSuperviviente.EnPie;
             Balas = Cargador; Reserva = ReservaMaxima; Botiquines = 0; Caidas = 0;
-            Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null;
+            Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null; Cargando = false; Linterna = true;
         }
 
         // Vuelve a estar en pie en 'posicion' (punto de control o rescate).
@@ -60,7 +62,7 @@ namespace SP.Zombis
             Salud.Initialize(PrimerId + Jugador, VidaMaxima);
             if (vida < VidaMaxima) Salud.TakeDamage(VidaMaxima - vida, -1);
             Estado = EstadoDeSuperviviente.EnPie;
-            Caidas = 0; AgarradoPor = null; Curando = Desangre = Reanimacion = Recargando = 0f;
+            Caidas = 0; AgarradoPor = null; Curando = Desangre = Reanimacion = Recargando = 0f; Cargando = false;
             Balas = Cargador; Reserva = Mathf.Max(Reserva, ReservaMaxima / 2);
         }
 
@@ -139,9 +141,10 @@ namespace SP.Zombis
             {
                 Vector2 m = AgarradoPor != null ? Vector2.zero : Vector2.ClampMagnitude(c.Mover, 1f);
                 if (Curando > 0f) m *= 0.4f;
+                if (Cargando) m *= 0.65f;
                 vertical = control.isGrounded ? -2f : vertical + Physics.gravity.y * dt;
                 control.Move((transform.right * m.x + transform.forward * m.y) * (Velocidad * dt) + Vector3.up * (vertical * dt));
-                if (AgarradoPor != null) return;
+                if (AgarradoPor != null || Cargando) return;
                 if (c.Empujar && empujon <= 0f && !SeLevantaSolo) Empujon();
                 if (c.Habilidad && Botiquines > 0 && Salud.Current < VidaMaxima)
                 {
@@ -206,7 +209,7 @@ namespace SP.Zombis
             {
                 bool cabeza = h.point.y - inf.transform.position.y > 1.45f;
                 inf.Alerta = true;
-                inf.Salud.TakeDamage(cabeza ? DanoPorTiro * 2 : DanoPorTiro, PrimerId + Jugador);
+                inf.Salud.TakeDamage(inf.Mitigar(cabeza ? DanoPorTiro * 2 : DanoPorTiro, ojos), PrimerId + Jugador);
             }
         }
     }

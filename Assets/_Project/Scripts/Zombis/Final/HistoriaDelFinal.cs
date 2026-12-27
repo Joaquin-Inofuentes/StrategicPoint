@@ -13,7 +13,7 @@ namespace SP.Zombis
             new Toma("n6_i1", 6.5f, V(-24f, 17f, -8f), V(-10f, 12f, 6f), V(0f, 2f, 50f), V(0f, 3f, 80f), "",
                 "El salar. La tormenta llegó un día antes, y el viento ya levanta la sal."),
             new Toma("n6_i2", 6.5f, V(3f, 2f, 17f), V(1.5f, 1.9f, 19f), V(-1f, 1.3f, 11f), V(-1f, 1.3f, 13f), "Inés",
-                "Nico lo grabó antes de dormirse: el agua dulce deshace la costra. Y agua es lo que sobra en la represa."),
+                "Le prometí a Nico que volvía con esa agua. Y agua es lo que sobra en la represa de Vera."),
             new Toma("n6_i3", 6.5f, V(-6f, 2.4f, 16f), V(-9f, 3.4f, 18f), V(-20f, 5f, 24f), V(-20f, 6.5f, 24f), "Vera · radio",
                 "...me oyen... entrecortados... las antenas... una con otra... hasta mi luz..."),
             new Toma("n6_i4", 6f, V(-3f, 1.9f, 15f), V(-2f, 1.8f, 17f), V(1f, 1.3f, 11f), V(1f, 1.3f, 13f), "Malena",

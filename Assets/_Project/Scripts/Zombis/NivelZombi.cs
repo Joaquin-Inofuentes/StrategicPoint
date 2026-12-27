@@ -488,7 +488,7 @@ namespace SP.Zombis
         public int EspecialesVivos()
         {
             int n = 0;
-            foreach (var e in Especiales) if (e.Salud.IsAlive) n++;
+            foreach (var e in Especiales) if (e.Salud.IsAlive && !e.Ignorable) n++;
             return n;
         }
 

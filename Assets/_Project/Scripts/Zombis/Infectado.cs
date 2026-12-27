@@ -22,6 +22,8 @@ namespace SP.Zombis
         public Health Salud { get; private set; }
         public virtual int VidaInicial => VidaMaxima;
         public virtual float Rapidez => Velocidad;
+        public virtual bool Ignorable => false;                       // los bots lo esquivan (no le disparan)
+        public virtual int Mitigar(int dano, Vector3 desde) => dano;  // blindajes
         // Dormido: espera en el lugar hasta ver a alguien cerca, oir un ruido o recibir un tiro. El prototipo nace despierto.
         public bool Alerta = true;
         public float DistanciaDeDespertar = 12f;
