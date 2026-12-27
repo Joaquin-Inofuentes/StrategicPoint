@@ -25,7 +25,7 @@ namespace SP.Moba
         Text tiendaTitulo;
         RawImage minimapa;
         Texture2D puntos;
-        Color32[] fondoMini;
+        Color32[] fondoMini, pixMini;
         float anuncioHasta, proximoMini;
         readonly Queue<(string, Color)> anuncios = new Queue<(string, Color)>();
 
@@ -246,7 +246,8 @@ namespace SP.Moba
 
         void PintarMinimapa(SimMoba sim, UnidadHeroe yo, Vector2 foco)
         {
-            var pix = (Color32[])fondoMini.Clone();
+            var pix = pixMini ?? (pixMini = new Color32[fondoMini.Length]);   // sub06: sin clonar 90 KB por cuadro
+            System.Array.Copy(fondoMini, pix, pix.Length);
             foreach (var u in sim.Unidades)
             {
                 if (!u.Viva || u is UnidadHeroe) continue;
@@ -349,7 +350,7 @@ namespace SP.Moba
                 if (anuncios.Count > 0) { var (s, c) = anuncios.Dequeue(); anuncio.text = s; anuncio.color = Color.Lerp(c, Color.white, 0.35f); anuncioHasta = sim.Tiempo + 2.5f; }
                 else anuncio.text = "";
             }
-            if (Time.unscaledTime >= proximoMini || sim.Tiempo >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = 0f; }
+            if (Time.unscaledTime >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = Time.unscaledTime + 0.1f; }   // sub06: el freno no frenaba (10 veces por segundo)
         }
 
         // ------------------------------------------------------------ pausa y final
