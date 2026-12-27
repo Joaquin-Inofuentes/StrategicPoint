@@ -78,6 +78,8 @@ namespace SP.Ambiente
             Camara.fieldOfView = 75f; Camara.nearClipPlane = 0.08f; Camara.farClipPlane = 400f;
             cam.AddComponent<AudioListener>();
             Construir();
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            foreach (var id in new[] { "disparo", "alerta", "trueno", "explosion", "bocina" }) KitDeAmbiente.Sonido(id);
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = RenderSettings.fogColor;
             var j = new GameObject("Jugador");
             j.transform.SetParent(transform, false);

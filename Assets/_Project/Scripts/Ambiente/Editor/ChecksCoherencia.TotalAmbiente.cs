@@ -419,6 +419,7 @@ namespace SP.EditorTools
                     }
                     var p = crear();
                     // Tres tandas de 600 pasos y la mediana de sus p95: una sola tanda variaba mas de 0,15 ms entre corridas iguales.
+                    System.GC.Collect();   // la basura de las pruebas anteriores no se cobra en esta medicion
                     var p95 = new List<double>();
                     var todo = new List<double>();
                     for (int tanda = 0; tanda < 3; tanda++)
