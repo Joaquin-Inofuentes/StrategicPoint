@@ -12,12 +12,28 @@ autoplay. Código: `S/Tutorial/Modos/`. El polígono se engancha desde `ModoBest
 - Temporal: resguardo y ojo del huracán. Bandera: rótulo SUYA. Polígono: tutorial nuevo de 4 pasos.
 
 ## Cómo se prueba
-- `ChecksTotal.CorrerTodos -tot TOT-TUT` (5 pruebas, resultado en `Logs/total_checks.tsv`).
-- Capturas: `XVFB=1 Tools/Linux/unity_cola.sh tutcap -executeMethod SP.EditorTools.CapturarTutoriales.Jugar -tutcaptura Docs/FASE_TOTAL/sub/sub07_capturas`.
-  Correr el modo bandera reescribe materiales `M_Vestido_*`: devolverlos con `git checkout`.
-- Límites: ninguna persona lo jugó. Las pruebas completan cada paso con un bot que se ayuda: en RTS da la obra por terminada; en
-  MOBA, clima y polígono ubica al personaje, fuerza el tren o no lo deja morir. Las capturas muestran el primer paso de cada modo
-  (el segundo en el polígono), no los pasos nuevos; su ancho lo mide `TOT-TUT-03`.
+1. **Jugado en Play** (lo que demuestra que los pasos se pueden cumplir):
+   `XVFB=1 Tools/Linux/unity_cola.sh tutjugar -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar [-tutsolo id,id]`.
+   Informe `Logs/tut_jugar.tsv`; copia de la última corrida en `sub07_jugado.tsv`: 62 de 62 pasos, 10 modos.
+2. **Rápida, sin Play**: `ChecksTotal.CorrerTodos -tot TOT-TUT`. `TOT-TUT-02` pone el estado a mano (regala recursos, da la obra
+   por hecha, quita vida, teletransporta, adelanta el tren) salvo en los vehículos: mira que cada condición se encienda, **no** que
+   se pueda cumplir jugando. Su nombre lo dice.
+- Capturas: `XVFB=1 ... CapturarTutoriales.Jugar -tutcaptura Docs/FASE_TOTAL/sub/sub07_capturas`.
+  El modo bandera reescribe materiales y el minimapa: devolverlos con `git checkout`.
+
+## Qué hace el jugador automático de la prueba jugada
+No escribe vida, recursos, posiciones ni avance de obras. El reloj va a 0,1 s por cuadro (más rápido que el real) y no se dibuja.
+| Modo | Con qué juega |
+|---|---|
+| MOBA | órdenes, habilidades, rango y relevo del jugador; para la torre, el bot del módulo en su héroe |
+| RTS | selección, órdenes y teclas del panel; para romper la base, la IA del módulo (dificultad FÁCIL) |
+| Bandera | camina, compra y ordena; para robar y anotar, el piloto de bandera del módulo |
+| Vehículos | `Pilotar` del módulo; fuerza a moverse, tirar o no tirar según el paso |
+| Clima | `BotAmbiente`; camina hasta el resguardo |
+| Bestiario y polígono | botones de la pantalla y `BotDeOlas`; en el polígono apunta y dispara |
+Límites: ninguna persona lo jugó; que el bot lo cumpla no dice que sea claro ni cómodo. Pasos largos para una persona: la torre del
+MOBA (658 s de juego desde el paso anterior), romper la base en RTS (cerca de 280 s) y la barcaza (262 s). No son límite de tiempo:
+el cartel espera.
 
 ## Enganches en archivos de otros (para fusionar)
 | Archivo (en `S/`) | Cambio |
@@ -34,5 +50,5 @@ autoplay. Código: `S/Tutorial/Modos/`. El polígono se engancha desde `ModoBest
 | `UI/PanelAjustesExtra.cs` | 2 líneas (preparar y refrescar el botón) |
 | `UI/LayoutDeAjustes.cs` | `"TutorialesDeModos"` en la lista de botones de INTERFAZ |
 
-## Verificado sobre `claude/coord-total` 51e99efd
-Suite: exit 0. Coherencia: 346 OK, 0 FALLA. `ChecksTotal`: 69 OK, 0 fallas.
+## Verificado sobre `claude/coord-total` 916adb40
+Suite: exit 0. Coherencia: 367 OK, 0 FALLA. `ChecksTotal`: 84 OK, 0 fallas. Jugado en Play: 62 de 62.

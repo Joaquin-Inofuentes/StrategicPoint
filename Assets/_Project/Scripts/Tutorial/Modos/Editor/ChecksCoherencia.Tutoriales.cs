@@ -354,7 +354,7 @@ namespace SP.EditorTools
             return f;
         });
 
-        [Coherencia("TOT-TUT-02 un bot cumple cada condicion y completa los primeros pasos de cada modo")]
+        [Coherencia("TOT-TUT-02 cada condicion se enciende con el estado puesto a mano salvo vehiculos (jugado de verdad: JugarTutoriales)")]
         static List<string> TutBots() => SinTocarGuardado(() =>
         {
             var f = TutTodos((t, bot) =>
