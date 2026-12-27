@@ -115,7 +115,7 @@ namespace SP.EditorTools
             d.Iniciar();
             var claves = new List<string> { d.Clave };
             while (!d.Terminado && claves.Count <= 8) { d.ForzarSiguiente(); claves.Add(d.Clave); }
-            string esperado = "N3/avanzar,N3/barricada,N3/cargas,N3/asegurar,N3/victoria";
+            string esperado = "N3/avanzar,N3/barricada,N3/puesto,N3/cargas,N3/asegurar,N3/victoria";
             if (string.Join(",", claves) != esperado) f.Add("recorrido " + string.Join(",", claves));
             if (!d.Victoria) f.Add("ForzarSiguiente no llego a la victoria");
             if (d.CargasDesactivadas != Nivel3_PuenteCortado.Cargas) f.Add($"cargas desactivadas {d.CargasDesactivadas}");
@@ -125,7 +125,7 @@ namespace SP.EditorTools
             d.Jugador = () => null;
             d.Usando = () => false;
             d.Iniciar();
-            d.ForzarSiguiente(); d.ForzarSiguiente();
+            d.ForzarSiguiente(); d.ForzarSiguiente(); d.ForzarSiguiente();   // avanzar, barricada y puesto: queda en las cargas
             for (float t = 0f; t <= Nivel3_PuenteCortado.SegundosParaDesactivar + 1f && !d.Terminado; t += 0.5f) d.Tick(0.5f);
             if (!d.Terminado || d.Victoria || !d.PuenteVolado) f.Add($"sin derrota por las cargas (terminado={d.Terminado}, motivo={d.MotivoDeDerrota})");
             SP.Mision.EstadoDePartida.Reiniciar();

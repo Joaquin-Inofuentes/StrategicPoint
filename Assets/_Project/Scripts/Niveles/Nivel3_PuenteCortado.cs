@@ -13,13 +13,15 @@ using SP.Vehicles;
 namespace SP.Niveles
 {
     // N3 PUENTE CORTADO (plan de coherencia 7.G). Fases: avanzar por el camino embarrado, romper la barricada,
-    // desactivar las 3 cargas del puente antes de que vuele y asegurar la otra orilla hasta que llegue la columna.
+    // tomar el puesto del oficial que cuida el cable del detonador, desactivar las 3 cargas del puente antes de que vuele y asegurar la otra orilla hasta que llegue la columna.
     // Los enemigos entran por fase en los marcadores M_Aparicion_<zona>_<n> del plano.
     public sealed class Nivel3_PuenteCortado : DirectorDeNivelBase
     {
         public const int Cargas = 3;
         public const float SegundosParaDesactivar = 150f, SegundosPorCarga = 3f;
         public const float SegundosDeColumna = 55f, RadioDeUso = 4.5f, DistanciaSeguraDeAparicion = 25f;
+        // A01 (puntos 8 y 9): tramo del puesto de mando, y en la otra orilla cada baja adelanta la columna.
+        public const float SegundosParaCortarElCable = 3f, SegundosMenosPorBaja = 2f, EsperaEntreOleadasSinEnemigos = 3f;
 
         // Las asigna el plano.
         public Vehicle blindado;
@@ -34,6 +36,9 @@ namespace SP.Niveles
         public int CargasDesactivadas { get; private set; }
         public float TiempoDeColumna { get; private set; }
         public bool PuenteVolado { get; private set; }
+        public bool CableCortado { get; private set; }
+        public Soldier OficialDelPuesto { get; private set; }
+        float usoDeCable;
 
         protected override string ClaveDeNivel => "N3";
         protected override int IdDeProgreso => ProgresoDeNiveles.IdNivel3;
@@ -51,6 +56,7 @@ namespace SP.Niveles
         {
             CargasDesactivadas = 0; TiempoDeColumna = 0f; PuenteVolado = false; usoDeBarricada = 0f; enCargas = false; contraataque = null; caminoPoblado = false; avisoDeMinas = false;
             if (barricada != null) barricada.SinDemolicion = true;
+            CableCortado = false; OficialDelPuesto = null; usoDeCable = 0f;
             int n = cargas != null ? cargas.Length : 0;
             avance = new float[n];
             desactivada = new bool[n];
@@ -61,6 +67,14 @@ namespace SP.Niveles
             var f2 = AgregarFase("barricada", "ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]", () => Punto("M_Obj_2"), TickBarricada);
             f2.alEntrar = EntrarEnBarricada;
             f2.alForzar = RomperBarricada;
+
+            var mando = AgregarFase("puesto", "BAJÁ AL OFICIAL Y CORTÁ EL CABLE DEL DETONADOR CON [E]", PuntoDelPuesto, TickPuesto);
+            mando.alEntrar = EntrarEnPuesto;
+            mando.alForzar = () =>
+            {
+                if (Vivo(OficialDelPuesto)) OficialDelPuesto.Health.AplicarDanoDeGuion(OficialDelPuesto.Health.Current);
+                CortarCable();
+            };
 
             var f3 = AgregarFase("cargas", "TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]", PuntoDeCarga, TickCargas);
             f3.alEntrar = EntrarEnPuente;
@@ -178,6 +192,46 @@ namespace SP.Niveles
             return true;
         }
 
+        // -------------------------------------------------------------- puesto de mando (orilla sur)
+        // Al sur de la boca del puente: el cable del detonador y el oficial que la cuida.
+        Vector3 PuntoDelCable() => Punto("M_Obj_3") + new Vector3(0f, 0f, -8f);
+        Vector3 PuntoDelPuesto() => Vivo(OficialDelPuesto) ? OficialDelPuesto.transform.position : PuntoDelCable();
+
+        static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
+
+        void EntrarEnPuesto()
+        {
+            var p = PuntoDelCable();
+            OficialDelPuesto = CrearEnemigo("Enemigo_Puesto_Oficial", p + new Vector3(0f, 0f, 3f));
+            EnemigoOficial.Aplicar(OficialDelPuesto);
+            EnemigoFogonero.Aplicar(CrearEnemigo("Enemigo_Puesto_Fogonero", p + new Vector3(-6f, 0f, 1f)));
+            CrearEnemigo("Enemigo_Puesto_Guardia_1", p + new Vector3(6f, 0f, 2f));
+            CrearEnemigo("Enemigo_Puesto_Guardia_2", p + new Vector3(3f, 0f, 6f));
+            EnemigoDron.Aplicar(CrearEnemigo("Enemigo_Puesto_Dron", p + new Vector3(-4f, 0f, 7f)));
+        }
+
+        bool TickPuesto(float dt)
+        {
+            if (CableCortado) return Despejada();
+            var j = Jugador != null ? Jugador() : null;
+            bool cerca = j != null && DistanciaPlana(j.transform.position, PuntoDelCable()) <= RadioDeUso;
+            bool usando = cerca && !Vivo(OficialDelPuesto) && Usando != null && Usando();
+            if (usando) SP.Operacion.UiDeInteraccion.Marcar();
+            usoDeCable = Progreso(usoDeCable, dt, usando);
+            Accion(cerca, Vivo(OficialDelPuesto) ? "PRIMERO BAJÁ AL OFICIAL" : "MANTENÉ [E] PARA CORTAR EL CABLE", usoDeCable);
+            if (usoDeCable < SegundosParaCortarElCable) return false;
+            CortarCable();
+            return Despejada();
+        }
+
+        void CortarCable()
+        {
+            if (CableCortado) return;
+            CableCortado = true;
+            Avisar("CABLE CORTADO: AHORA DESACTIVÁ LAS CARGAS", 3f);
+            GameLog.Line("[Nivel] N3: cable del detonador cortado");
+        }
+
         // -------------------------------------------------------------- fase 3: puente
         void EntrarEnPuente()
         {
@@ -242,7 +296,8 @@ namespace SP.Niveles
             TiempoDeColumna = 0f;
             DibujarZona();
             EnemigoMortero.Aplicar(AparecerEn("Enemigo_Orilla_Mortero", "M_Mortero_2"));
-            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(22f, 6, 1.2f, "norte"), new Oleada(10f, 3, 1.2f, "norte") }, CrearDeOleada, 14);   // 5 + 6 + 3: el tope es el total, o el ultimo no sale si no muere nadie (00:00 eterno)
+            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(16f, 6, 1.2f, "norte"), new Oleada(10f, 3, 1.2f, "norte"), new Oleada(8f, 3, 1.2f, "norte") }, CrearDeOleada, 17)   // 5 + 6 + 3 + 3: el tope es el total, o el ultimo no sale si no muere nadie (00:00 eterno)
+            { EsperaSinEnemigos = EsperaEntreOleadasSinEnemigos };
         }
 
         // El circulo de la zona que hay que sostener.
@@ -281,8 +336,8 @@ namespace SP.Niveles
             contraataque?.Tick(dt);
             bool dentro = zonaFinal != null && zonaFinal.HayAliado;
             if (dentro) TiempoDeColumna += dt;
-            float resta = Mathf.Max(0f, SegundosDeColumna - TiempoDeColumna);
-            AvisoUnico.Fijo("nivel_reloj", dentro ? "LA COLUMNA LLEGA EN " + ProgresoDeNiveles.Formato(Mathf.Ceil(resta))
+            float resta = ColumnaEn(TiempoDeColumna, contraataque != null ? contraataque.Creados - contraataque.Vivos : 0);
+            AvisoUnico.Fijo("nivel_reloj", dentro ? "COLUMNA EN " + ProgresoDeNiveles.Formato(Mathf.Ceil(resta)) + " · CADA BAJA LA APURA"
                                                   : "VOLVÉ A LA ZONA: RELOJ DETENIDO");
             if (circulo != null) circulo.startColor = circulo.endColor = dentro ? new Color(0.35f, 1f, 0.5f) : new Color(1f, 0.35f, 0.25f);
             if (resta > 0f || contraataque == null || !contraataque.TodasLanzadas) return false;
@@ -291,6 +346,9 @@ namespace SP.Niveles
             Avisar("LLEGO LA COLUMNA: EL PUENTE ES NUESTRO", 4f);
             return true;
         }
+
+        // Segundos que faltan: el tiempo sostenido en la zona mas lo que adelantan las bajas del contraataque.
+        public static float ColumnaEn(float sostenido, int bajas) => Mathf.Max(0f, SegundosDeColumna - sostenido - bajas * SegundosMenosPorBaja);
 
         // -------------------------------------------------------------- ayudas
         // Sin destino se queda defendiendo su puesto (los enemigos del kit traen su propia conducta).

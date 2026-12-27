@@ -16,9 +16,14 @@ namespace SP.Niveles
     public sealed class Nivel5_LaAntena : DirectorDeNivelBase
     {
         public const float SegundosDeSabotaje = 3f, SegundosDeConexion = 3f;
-        public const float SegundosDeTransmision = 150f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
+        public const float SegundosDeTransmision = 110f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
         public const float RadioDeUso = 4f, DistanciaDeAparicion = 25f;
         public const float SegundosAntesDeBuscarAlOficial = 30f, SegundosSinAliadoParaVolver = 8f;
+        // A01 (punto 8): el generador de la antena se cae a mitad de la transmision y hay que ir a arrancarlo; sin enemigos
+        // en la cima, la oleada siguiente no se hace esperar.
+        public const float SegundosParaArrancar = 3f, EsperaEntreOleadasSinEnemigos = 7f;
+        public static readonly float[] CortesDelGenerador = { 0.35f, 0.7f };
+        public static readonly Vector3 GeneradorDesdeLaAntena = new Vector3(9f, 0f, -6f);
         const string ClaveDeUso = "n5_uso", ClaveDeTransmision = "n5_transmision";
         const int TopeDeOleada = 9;
 
@@ -32,7 +37,10 @@ namespace SP.Niveles
         bool vallePoblado, avisoDeTorretas;
         Oleadas oleadas;
         Soldier oficial;
-        float relojDelOficial;
+        float relojDelOficial, arranque;
+        int cortes;
+
+        public bool GeneradorCaido { get; private set; }
 
         public float Transmision { get; private set; }          // segundos transmitidos
         public float TiempoSinAliado => sinAliado;
@@ -51,6 +59,7 @@ namespace SP.Niveles
         {
             conexion = reloj = sinAliado = sinAliadoEnLaCima = bengalas = relojDelOficial = 0f;
             Transmision = 0f;
+            arranque = 0f; cortes = 0; GeneradorCaido = false;
             evento = apariciones = 0;
             oleadas = null;
             oficial = null;
@@ -183,8 +192,10 @@ namespace SP.Niveles
             {
                 new Oleada(3f, 3, 1.5f, "norte"), new Oleada(18f, 3, 1.5f, "este"), new Oleada(18f, 3, 1.5f, "oeste"),
                 new Oleada(20f, 4, 1.2f, "norte"), new Oleada(20f, 3, 1.2f, "este"), new Oleada(20f, 3, 1.2f, "oeste"),
-                new Oleada(20f, 4, 1.2f, "norte"),
-            }, (o, n) => Aparecer("Enemigo_Frente_" + (n + 1), o.Zona, n, destino), TopeDeOleada);
+                new Oleada(20f, 4, 1.2f, "norte"), new Oleada(16f, 3, 1.2f, "este"), new Oleada(16f, 4, 1.2f, "oeste"),
+                new Oleada(16f, 4, 1.2f, "norte"),
+            }, (o, n) => Aparecer("Enemigo_Frente_" + (n + 1), o.Zona, n, destino), TopeDeOleada)
+            { EsperaSinEnemigos = EsperaEntreOleadasSinEnemigos };
         }
 
         bool TickResistencia(float dt)
@@ -201,12 +212,14 @@ namespace SP.Niveles
 
             bool hayOficial = Vivo(oficial);
             if (hayOficial) relojDelOficial += dt;
-            Transmision += Avance(dt, hayAliado, hayOficial);
-            if (Transmision >= SegundosDeTransmision) return true;
+            TickDelGenerador(dt);
+            if (!GeneradorCaido) Transmision += Avance(dt, hayAliado, hayOficial);
+            if (Transmision >= SegundosDeTransmision) { AvisoUnico.Fijo(ClaveDeUso, null); return true; }
 
             string texto = "TRANSMITIENDO " + Mathf.FloorToInt(Transmision / SegundosDeTransmision * 100f) + " %";
             if (sinAliado > 0f) texto += " · VOLVÉ A LA CIMA " + Mathf.CeilToInt(SegundosParaPerderLaCima - sinAliado);
             else if (!hayAliado) texto += " · EN PAUSA: VOLVÉ A LA CIMA";
+            else if (GeneradorCaido) texto += " · SIN ENERGÍA: ARRANCÁ EL GENERADOR";
             else if (hayOficial) texto += " · EL OFICIAL INTERFIERE";
             AvisoUnico.Fijo(ClaveDeTransmision, texto);
             return false;
@@ -214,18 +227,42 @@ namespace SP.Niveles
 
         // Si el oficial lleva demasiado tiempo interfiriendo, el objetivo pasa a ser el; si la cima queda sola, vuelve a la antena.
         Vector3 PuntoDeResistencia()
-            => Vivo(oficial) && relojDelOficial >= SegundosAntesDeBuscarAlOficial && sinAliadoEnLaCima < SegundosSinAliadoParaVolver
+            => GeneradorCaido ? PuntoDelGenerador
+             : Vivo(oficial) && relojDelOficial >= SegundosAntesDeBuscarAlOficial && sinAliadoEnLaCima < SegundosSinAliadoParaVolver
                 ? oficial.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso
                 : Punto("M_Antena");
+
+        public Vector3 PuntoDelGenerador => Punto("M_Antena") + GeneradorDesdeLaAntena;
+
+        void TickDelGenerador(float dt)
+        {
+            if (!GeneradorCaido)
+            {
+                if (cortes >= CortesDelGenerador.Length || Transmision < CortesDelGenerador[cortes] * SegundosDeTransmision) return;
+                cortes++;
+                GeneradorCaido = true;
+                arranque = 0f;
+                Avisar("SE PARÓ EL GENERADOR: IR A ARRANCARLO", 4f);
+                if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.SirenaDeBase, PuntoDelGenerador, 0.7f, 1f);
+                GameLog.Line($"[N5] Generador caido ({cortes}/{CortesDelGenerador.Length})");
+                return;
+            }
+            if (!AliadoCerca(PuntoDelGenerador, RadioDeUso)) { AvisoUnico.Fijo(ClaveDeUso, null); return; }
+            arranque = Usar(dt, arranque, SegundosParaArrancar, "ARRANCAR EL GENERADOR");
+            if (arranque < SegundosParaArrancar) return;
+            GeneradorCaido = false;
+            AvisoUnico.Fijo(ClaveDeUso, null);
+            GameLog.Line("[N5] Generador arrancado");
+        }
 
         // Especiales a horas fijas de la resistencia.
         void Eventos()
         {
             if (evento == 0 && reloj >= 8f) { evento++; Drones(2); Avisar("DRONES SOBRE LA CIMA", 3f); }
-            else if (evento == 1 && reloj >= 25f) { evento++; LlamarOficial(); }
-            else if (evento == 2 && reloj >= 60f) { evento++; Drones(4); Avisar("ENJAMBRE DE DRONES", 3f); }
-            else if (evento == 3 && reloj >= 85f) { evento++; LlamarMula(); }
-            else if (evento == 4 && reloj >= 130f) { evento++; Drones(3); }
+            else if (evento == 1 && reloj >= 22f) { evento++; LlamarOficial(); }
+            else if (evento == 2 && reloj >= 42f) { evento++; Drones(4); Avisar("ENJAMBRE DE DRONES", 3f); }
+            else if (evento == 3 && reloj >= 60f) { evento++; LlamarMula(); }
+            else if (evento == 4 && reloj >= 85f) { evento++; Drones(3); }
         }
 
         void Drones(int cantidad)

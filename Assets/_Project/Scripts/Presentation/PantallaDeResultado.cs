@@ -111,6 +111,9 @@ namespace SP.Presentation
                 if (abajo < techoBotones) tabla.localScale = Vector3.one * Mathf.Clamp((arriba - techoBotones) / Mathf.Max(1f, arriba - abajo), 0.45f, 1f);
                 if (anchoPanel < 840f) tabla.localScale = tabla.localScale * Mathf.Clamp(anchoPanel * 0.96f / 820f, 0.5f, 1f);
             }
+            // A01 (punto 12): con el fondo translucido la tabla necesita su propia placa (debajo quedan la escena y la medalla de logro).
+            if (colorFondo.a < 0.99f) CrearPlaca(tabla);
+            DaVinci.VFXFinal.View.Game.Lg09_MedallaLogroView.Arrinconada = true;
             var fuente = statsViejo != null ? statsViejo.font : SP.Presentation.FuentesBelicas.Para(20);
             var filasUi = new List<(CanvasGroup g, RectTransform rt, Text valor, EstadisticasDeMision.Fila f)>();
             for (int i = 0; i < filas.Count; i++)
@@ -191,6 +194,21 @@ namespace SP.Presentation
             }
             foreach (var b in botones) { b.alpha = 1f; b.interactable = true; b.blocksRaycasts = true; }
             Animando = false;
+        }
+
+        public const float AlfaDePlaca = 0.86f;
+
+        static void CrearPlaca(RectTransform tabla)
+        {
+            var go = new GameObject("PlacaDeTabla", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(tabla, false);
+            rt.SetAsFirstSibling();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(40f, -10f); rt.offsetMax = new Vector2(-40f, 8f);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.02f, 0.03f, 0.05f, AlfaDePlaca);
+            img.raycastTarget = false;
         }
 
         const float DegradeAlfa = 0.62f;
