@@ -1,4 +1,12 @@
 id	resultado	excepciones	metros	vel_caminar	vel_correr	estados	piso_min_cm	desliz_pct	salto_grados	reaccion	reaccion_ok	rutina_mov	dano_ok	muerte_ok	ms_cuadro	motivo
+deporte-01	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	19	socorre	si	0.67	si	si	0.734	
+deporte-02	OK	0	4.9	1.31	2.70	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	si	2.63	si	si	0.025	
+deporte-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	19	congela	si	1.03	si	si	0.021	
+deporte-04	OK	0	4.9	1.31	2.70	rutina,caminar,volver,huir,herido,muerto	0.0	0.0	19	corre	si	1.78	si	si	0.067	
+deporte-05	OK	0	4.9	1.31	2.96	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.39	si	si	0.019	
+deporte-06	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	16	tirado	si	0.07	si	si	0.020	
+deporte-07	OK	0	5.0	0.96	1.92	rutina,caminar,volver,esconder,herido,muerto	0.0	0.0	19	esconde	si	0.26	si	si	0.019	
+deporte-08	OK	0	5.0	0.70	1.46	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	1.59	si	si	0.019	
 escuela-01	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	19	socorre	si	0.53	si	si	0.072	
 escuela-02	OK	0	5.0	0.96	1.92	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	si	0.49	si	si	0.021	
 escuela-03	OK	0	5.0	1.11	2.23	rutina,caminar,volver,esconder,herido,muerto	0.0	0.0	19	esconde	si	0.63	si	si	0.020	
@@ -7,6 +15,14 @@ escuela-05	OK	0	4.9	1.31	2.70	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0
 escuela-06	OK	0	5.0	0.96	1.92	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.86	si	si	0.019	
 escuela-07	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	-0.1	0.0	19	tirado	si	0.80	si	si	0.017	
 escuela-08	OK	0	4.9	1.31	2.70	rutina,caminar,volver,huir,herido,muerto	0.0	0.0	19	corre	si	0.61	si	si	0.019	
+pescadores-01	OK	0	5.0	0.70	1.46	rutina,caminar,volver,congelado,herido,muerto	0.0	0.0	19	congela	si	0.73	si	si	0.049	
+pescadores-02	OK	0	4.9	1.31	2.70	rutina,caminar,volver,huir,refugio,herido,muerto	0.0	0.0	19	corre	si	0.93	si	si	0.023	
+pescadores-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,gritar,herido,muerto	0.0	0.0	19	grita	si	0.45	si	si	0.019	
+pescadores-04	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_socorrer,socorrer,herido,muerto	0.0	0.0	19	socorre	si	2.62	si	si	0.020	
+pescadores-05	OK	0	4.9	1.31	2.70	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.82	si	si	0.020	
+pescadores-06	OK	0	5.0	0.96	1.92	rutina,caminar,volver,filmar,herido,muerto	0.0	0.0	19	filma	si	0.46	si	si	0.019	
+pescadores-07	OK	0	5.0	0.96	1.92	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	19	tirado	si	0.22	si	si	0.019	
+pescadores-08	OK	0	4.9	1.31	2.96	rutina,caminar,volver,esconder,herido,muerto	0.0	0.0	19	esconde	si	0.48	si	si	0.020	
 refugiados-01	OK	0	4.9	1.31	2.70	rutina,caminar,volver,a_esconderse,esconder,herido,muerto	-0.2	0.2	19	esconde	si	0.45	si	si	0.066	
 refugiados-02	OK	0	5.0	0.70	1.46	rutina,caminar,volver,manos,herido,muerto	0.0	0.0	19	manos	si	0.50	si	si	0.021	
 refugiados-03	OK	0	4.9	1.31	2.70	rutina,caminar,volver,tirado,herido,muerto	0.0	0.0	17	tirado	si	0.52	si	si	0.020	
