@@ -31,8 +31,14 @@ namespace SP.Moba
 
         public static Vector3 V(Vector2 p, float y = 0f) => new Vector3(p.x, y, p.y);
 
+        // sub06: la clave de texto se armaba en cada pieza y cada bala; ahora solo la primera vez de cada color.
+        static readonly Dictionary<(Color, float), Material> materiales = new Dictionary<(Color, float), Material>();
+
         static Material Mat(Color c, float brillo = 0f)
-            => KitDeEnemigo.Material("moba_" + ColorUtility.ToHtmlStringRGB(c) + "_" + brillo, c, 0.2f, 0f, brillo > 0f ? c * brillo : (Color?)null);
+        {
+            if (materiales.TryGetValue((c, brillo), out var m) && m != null) return m;
+            return materiales[(c, brillo)] = KitDeEnemigo.Material("moba_" + ColorUtility.ToHtmlStringRGB(c) + "_" + brillo, c, 0.2f, 0f, brillo > 0f ? c * brillo : (Color?)null);
+        }
 
         public void Armar(SimMoba s)
         {

@@ -155,23 +155,29 @@ namespace SP.Moba
         static Vector2 Centro(int i) => new Vector2((i % N + 0.5f) * Celda, (i / N + 0.5f) * Celda);
 
         // A* sobre la rejilla; devuelve puntos ya suavizados (sin el origen).
-        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta)
+        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta) => Camino(desde, hasta, new List<Vector2>());
+
+        // sub06: arreglos de trabajo reusados (cada ruta pedia ~0,3 MB) y la lista del heroe se vuelve a llenar.
+        // El monticulo ordena igual que el SortedSet de antes (costo y, a igualdad, indice).
+        static float[] costo; static int[] padre; static bool[] cerrado;
+        static readonly SP.Core.NodeMinHeap abiertos = new SP.Core.NodeMinHeap();
+        static readonly List<Vector2> celdas = new List<Vector2>(128);
+
+        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta, List<Vector2> salida)
         {
-            var salida = new List<Vector2>();
+            salida.Clear();
             hasta = Sacar(hasta, 1f);
             if (LineaLibre(desde, hasta)) { salida.Add(hasta); return salida; }
             if (libre == null) ArmarRejilla();
             int a = Indice(desde), b = Indice(hasta);
-            var costo = new float[N * N];
-            var padre = new int[N * N];
-            var cerrado = new bool[N * N];
+            if (costo == null) { costo = new float[N * N]; padre = new int[N * N]; cerrado = new bool[N * N]; }
+            System.Array.Clear(cerrado, 0, cerrado.Length);
             for (int i = 0; i < costo.Length; i++) { costo[i] = float.MaxValue; padre[i] = -1; }
-            var abiertos = new SortedSet<(float f, int i)>();
-            costo[a] = 0f; abiertos.Add((0f, a));
+            abiertos.Clear();
+            costo[a] = 0f; abiertos.Push(a, 0f);
             while (abiertos.Count > 0)
             {
-                var min = abiertos.Min; abiertos.Remove(min);
-                int u = min.i;
+                int u = abiertos.Pop();
                 if (u == b) break;
                 if (cerrado[u]) continue;
                 cerrado[u] = true;
@@ -187,11 +193,11 @@ namespace SP.Moba
                         if (c >= costo[v]) continue;
                         costo[v] = c; padre[v] = u;
                         float hx = Mathf.Abs(x - b % N), hy = Mathf.Abs(y - b / N);
-                        abiertos.Add((c + Mathf.Max(hx, hy) + 0.414f * Mathf.Min(hx, hy), v));
+                        abiertos.Push(v, c + Mathf.Max(hx, hy) + 0.414f * Mathf.Min(hx, hy));
                     }
             }
             if (padre[b] < 0) { salida.Add(hasta); return salida; }
-            var celdas = new List<Vector2> { hasta };
+            celdas.Clear(); celdas.Add(hasta);
             for (int i = padre[b]; i >= 0 && i != a; i = padre[i]) celdas.Add(Centro(i));
             celdas.Reverse();
             Vector2 p = desde;

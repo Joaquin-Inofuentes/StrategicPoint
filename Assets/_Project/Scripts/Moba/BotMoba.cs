@@ -71,13 +71,13 @@ namespace SP.Moba
         {
             if (yo.Regresando > 0f)
             {
-                if (s.MasCercano(yo.Pos, 10f, x => x.Bando != yo.Bando && x is UnidadHeroe) == null) return;
+                if (s.MasCercano(yo.Pos, 10f, yo, (_, q, x) => x.Bando != q.Bando && x is UnidadHeroe) == null) return;
                 yo.Regresando = 0f;
             }
             bool enBase = s.EnLaFuente(yo, yo.Bando);
             if (enBase) Comprar(s);
             Vector2 casa = MapaMoba.Bases[(int)yo.Bando];
-            var enemigo = s.MasCercano(yo.Pos, 15f, x => x.Bando != yo.Bando && x is UnidadHeroe) as UnidadHeroe;
+            var enemigo = s.MasCercano(yo.Pos, 15f, yo, (_, q, x) => x.Bando != q.Bando && x is UnidadHeroe) as UnidadHeroe;
 
             if (yo.Fraccion < Retirada) retirandose = true;
             if (enBase && yo.Fraccion > 0.9f) retirandose = false;
@@ -85,7 +85,7 @@ namespace SP.Moba
             if (!retirandose && enBase && yo.Fraccion < 0.8f) retirandose = true;
 
             // Torre enemiga: solo se entra con tropa que aguante los tiros.
-            var torre = s.MasCercano(yo.Pos, 14f, x => x.EsEstructura && x.Bando != yo.Bando);
+            var torre = s.MasCercano(yo.Pos, 14f, yo, (_, q, x) => x.EsEstructura && x.Bando != q.Bando);
             bool cubierto = torre == null || TropaBajo(s, torre) >= 1;
 
             ulong hechos = 0;
@@ -101,7 +101,7 @@ namespace SP.Moba
                 if (vale && d < yo.Alcance + 7f) hechos |= Ventaja;
                 else if (suyos > mios * 1.4f && d < 9f) hechos |= Superado;
             }
-            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, x => x.Bando != yo.Bando && x.Bando != Bando.Neutral);
+            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, yo, (_, q, x) => x.Bando != q.Bando && x.Bando != Bando.Neutral);
             if (invasor != null && Vector2.Distance(yo.Pos, casa) < 90f) hechos |= BaseAmenazada;
             if (s.ConvoyActivo && yo.Fraccion > 0.5f && (Puesto == 2 || Vector2.Distance(yo.Pos, s.ConvoyPos) < 45f)) hechos |= HayConvoy;
             int campo = Puesto == 2 && s.Tiempo < 600f && yo.Fraccion > 0.45f ? CampoCercano(s) : -1;
@@ -207,7 +207,7 @@ namespace SP.Moba
                 }
             }
             // Rematar tropa; el que mejor juega espera al golpe justo.
-            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa && x.Vida < yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f));
+            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, (yo, tope: yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f)), (_, q, x) => x.Bando != q.yo.Bando && x.Tipo == TipoDeUnidad.Tropa && x.Vida < q.tope);
             if (tropa != null && (dif != Dificultad.Facil || s.Azar.NextDouble() < 0.4)) { s.OrdenAtacar(yo, tropa); return; }
 
             // Frente: la tropa propia mas adelantada del carril.
@@ -221,7 +221,7 @@ namespace SP.Moba
                 }
             if (!hay) frente = 40f;
             Vector2 puesto = MapaMoba.PuntoDeCarril(carril, yo.Bando, frente - (yo.Datos.Distancia ? 4f : 1f));
-            var cerca = s.MasCercano(yo.Pos, yo.Alcance + 4f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa);
+            var cerca = s.MasCercano(yo.Pos, yo.Alcance + 4f, yo, (_, q, x) => x.Bando != q.Bando && x.Tipo == TipoDeUnidad.Tropa);
             if (cerca != null && Vector2.Distance(yo.Pos, puesto) < 12f)
             {
                 if (yo.Mana > yo.ManaMax * 0.55f) Habilidades(s, null, false, cerca);
@@ -313,7 +313,7 @@ namespace SP.Moba
                     {
                         // Cambiar de lugar solo conviene si arrastra al rival bajo la torre propia o si escapando deja atras al que estorba.
                         if (blanco == null || Vector2.Distance(yo.Pos, blanco.Pos) > a.Alcance) break;
-                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, x => x.Tipo == TipoDeUnidad.Torre && x.Bando == yo.Bando) != null;
+                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, yo, (_, q, x) => x.Tipo == TipoDeUnidad.Torre && x.Bando == q.Bando) != null;
                         bool estorba = huyendo && Vector2.Distance(blanco.Pos, casa) < Vector2.Distance(yo.Pos, casa);
                         if ((bajoLaMia || estorba) && s.Lanzar(yo, i, blanco.Pos, blanco)) return;
                         break;
