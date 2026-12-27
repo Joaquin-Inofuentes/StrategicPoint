@@ -44,6 +44,7 @@ namespace SP.Zombis
         {
             var args = System.Environment.GetCommandLineArgs();
             bool automatico = System.Array.IndexOf(args, AutoPartidaZombi.Argumento) >= 0;
+            if (automatico) GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_auto.json";
             Armar(automatico ? 7 : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
             else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
