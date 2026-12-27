@@ -97,6 +97,25 @@ namespace SP.EditorTools
             return medidas.Values.All(v => v >= 3f - 2f * DtDeAmbiente) ? null : texto;
         }
 
+        [Coherencia("TOT-AMB-REENTRADA quien sale del tornado y vuelve tiene otra vez 3 s antes del dano")]
+        static string TotAmbReentrada()
+        {
+            LimpiarAmbiente();
+            var t = PeligroDePrueba<Tornado>(x => { x.Arrastre = 0f; x.Giro = 0f; });
+            var m = MunecoDeAmbiente(new Vector3(1f, 0f, 0f));
+            CorrerPeligro(t, 6f);
+            if (m.Current >= 100) return "no dano la primera vez: la prueba no prueba nada";
+            m.transform.position = new Vector3(60f, 0f, 0f);
+            CorrerPeligro(t, 1f);
+            int vida = m.Current;
+            m.transform.position = new Vector3(1f, 0f, 0f);
+            float sinDano = 0f;
+            for (; sinDano < 10f && m.Current == vida; sinDano += DtDeAmbiente) { Physics.SyncTransforms(); t.Paso(DtDeAmbiente); }
+            Debug.Log($"[Ambiente] reentrada al tornado: {sinDano:0.00}s hasta el primer dano");
+            LimpiarAmbiente();
+            return sinDano >= 3f - 2f * DtDeAmbiente && sinDano < 10f ? null : $"primer dano a los {sinDano:0.00}s de volver";
+        }
+
         [Coherencia("TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla")]
         static string TotAmbParejo()
         {

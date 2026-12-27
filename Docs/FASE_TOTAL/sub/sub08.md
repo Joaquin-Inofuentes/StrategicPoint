@@ -116,3 +116,14 @@ La suite además reescribía `P_Soldier_Base.prefab` (campo nuevo `CuerpoDeGoap`
 | portón | la completa borra la medición vieja, corre `MedirEscenas` si está en el árbol y la prueba la lee; la rápida no mide |
 
 Hoy queda **roja** en esta rama (dueña sub06): no hay medición versionada hasta integrar la suya. Sin probar de punta a punta el paso de medición del portón. Riesgo: sub06 midió p95 de Operación entre 11,65 y 16,28 ms en cinco corridas, y hay escenas con mediana de ~0,4 ms, así que el +15 % puede parpadear; no lo aflojé. La basura por cuadro la juzgan las `TOT-REN-*` de sub06, no esta.
+
+### De punta a punta (sobre `claude/coord-total` 8e066223)
+`porton.sh <et> --rendimiento`: 36 escenas, 997 s, repositorio limpio. **`TOT-REN-MEDIANA` roja: 34 escenas pasan de +15 %** (razón mediana contra la base 1,37; datos en `sub08_rendimiento_rend1.tsv`). Todas con p95 ≤ 16 ms en esta corrida.
+- Que `menu` (+35 %) y `galeria_vfx` (+43 %), sin simulación de combate, suban igual indica que la diferencia es sobre todo **de máquina** (la base la midió sub06 en otro contenedor). No lo demostré midiendo `2ec99a9e` aquí.
+- Entre dos corridas en esta misma máquina, las seis primeras escenas variaron hasta 13 % (operacion 10,19 → 9,22; gameplay 4,60 → 4,07).
+- **No re-congelé la base**: el umbral solo tiene sentido si base y medición salen de la misma máquina. Decisión pendiente de quien integra: medir la base en la máquina del portón.
+- En la coherencia normal la prueba compara la medición versionada de sub06 contra su propia copia: **pasa sin demostrar nada** hasta que se vuelva a medir.
+
+Otros arreglos de esta vuelta: la primera corrida cayó con SIGSEGV en Dominio y mi paso no lo marcaba (ahora dos tandas y falla si cae); la medición ensuciaba materiales y `Registros/` (ahora los devuelve); `--guardar` duplicaba cada roja como `SIN-DUEÑA`.
+
+Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas listadas con dueña.

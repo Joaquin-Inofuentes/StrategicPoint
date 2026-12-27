@@ -23,7 +23,7 @@ using SP.Zombis;
 using SP.Zombis.Olas;
 using Debug = UnityEngine.Debug;
 
-// Solo para la copia de compilacion: -bot tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
+// Solo para la copia de compilacion: -bot menu|tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
 public partial class Grabador : MonoBehaviour
 {
     int Fps = 12;
@@ -107,6 +107,7 @@ public partial class Grabador : MonoBehaviour
             case "dominio": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
             case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
             case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
+            case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
             default: return "SC_Operacion";
         }
     }
@@ -127,11 +128,13 @@ public partial class Grabador : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
         yield return Espera(3f);
+        if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
+        if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;

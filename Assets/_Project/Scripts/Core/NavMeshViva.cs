@@ -46,6 +46,9 @@ namespace SP.Core
         // seguido. Mientras maneja el tanque nadie planifica por NavMesh (los montados no caminan, las camionetas siguen un objetivo), asi que
         // el director pausa el rehorneo y el pedido queda pendiente hasta que termina la fuga.
         public static bool Pausado;
+        // sub06: con todos los hilos, el primer derrumbe dejaba a la fisica esperando su turno (PxScene.simulate de 200-300 ms
+        // en 4 nucleos). Un solo hilo: la malla tarda mas en estar lista, el juego no se traba. 0 = todos (solo para medir).
+        public static int HilosDeHorneado = 1;
         public static bool Rehaciendo => enCurso.Count > 0 || rehacerEn >= 0f;
 
         // Los estaticos sobreviven a "Enter Play Mode" sin recarga de dominio.
@@ -167,7 +170,9 @@ namespace SP.Core
                 }
                 AgregarVolumenes(s, fuentesVivas);
                 var bounds = (Bounds)miBounds.Invoke(s, new object[] { fuentesVivas });
-                return NavMeshBuilder.UpdateNavMeshDataAsync(s.navMeshData, s.GetBuildSettings(), fuentesVivas, bounds);
+                var ajustes = s.GetBuildSettings();
+                ajustes.maxJobWorkers = (uint)Mathf.Max(0, HilosDeHorneado);
+                return NavMeshBuilder.UpdateNavMeshDataAsync(s.navMeshData, ajustes, fuentesVivas, bounds);
             }
             catch (System.Exception e)
             {

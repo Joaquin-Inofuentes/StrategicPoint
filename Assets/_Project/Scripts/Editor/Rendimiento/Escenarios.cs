@@ -56,6 +56,9 @@ namespace SP.EditorTools
             bestias.Preparar = () => { SP.Bestiario.BestiarioEnOlas.Activo = true; return prepararOlas(); };
             bestias.CuadrosDeAdelanto = 1800;
             l.Add(bestias);
+            // Picos de la primera rotura: tres bloques sobre el terreno se rompen en un cuadro fijo del tramo cronometrado.
+            foreach (var n in new[] { 3, 4, 5 })
+                l.Add(new Escenario { Nombre = "derrumbe_nivel" + n, Ruta = S + "SC_Nivel" + n + ".unity", Preparar = Derrumbe });
             // El resto de las escenas de la build, sin nadie que las juegue.
             foreach (var (nombre, escena) in new[] { ("menu", "SC_MainMenu"), ("prueba", "SC_TestLevel"), ("galeria_vfx", "Vfx/SC_GaleriaVfx"),
                 ("operacion_cuarteles", "Operacion/SC_Operacion_Cuarteles"), ("operacion_ruta", "Operacion/SC_Operacion_Ruta"), ("operacion_ciudad", "Operacion/SC_Operacion_Ciudad") })
@@ -87,6 +90,39 @@ namespace SP.EditorTools
                 if (UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 8f, UnityEngine.AI.NavMesh.AllAreas))
                     propios[i].transform.position = hit.position + Vector3.up * 0.8f;
             }
+        }
+
+        public const int CuadroDelDerrumbe = 400;   // desde Preparar: cae dentro del tramo cronometrado (300 de calentamiento)
+
+        static Action Derrumbe()
+        {
+            ModoDios.Poner(true);
+            var terreno = Terrain.activeTerrain;
+            var yo = ActorRegistry.All.First(s => s != null && s.Team == SP.Combat.TeamId.Player);
+            var centro = yo.transform.position + yo.transform.forward * 9f;
+            var bloques = new List<GameObject>();
+            for (int i = -1; i <= 1; i++)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = "BloqueDePrueba";
+                b.transform.localScale = new Vector3(2.4f, 2f, 0.8f);
+                var p = centro + yo.transform.right * (i * 2.8f);
+                p.y = (terreno != null ? terreno.SampleHeight(p) + terreno.transform.position.y : yo.transform.position.y - 0.9f) + 1f;
+                b.transform.SetPositionAndRotation(p, yo.transform.rotation);
+                bloques.Add(b);
+            }
+            int cuadro = 0;
+            return () =>
+            {
+                if (++cuadro != CuadroDelDerrumbe) return;
+                UnityEngine.Random.InitState(7);
+                foreach (var b in bloques)
+                {
+                    SP.Presentation.Fragmentador.Romper(b.transform, centro - yo.transform.forward * 2f + Vector3.up * 0.5f, 7f);
+                    b.SetActive(false);
+                }
+                SP.Core.NavMeshViva.Solicitar();   // como un derrumbe de verdad: se rehace la malla a los 0,8 s
+            };
         }
 
         static Escenario Dominio(string nombre, string escena) => new Escenario

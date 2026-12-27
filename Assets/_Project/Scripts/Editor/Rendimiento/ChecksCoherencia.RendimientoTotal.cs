@@ -16,7 +16,7 @@ namespace SP.EditorTools
         static readonly string[] EscenasDeHoy =
             { "tutorial", "gameplay", "operacion", "nivel3", "nivel4", "nivel5", "dominio", "bruma" };
 
-        sealed class FilaDeRendimiento { public double P95, GcMedia, GcNuevos, Recarga; public string Error; }
+        sealed class FilaDeRendimiento { public double P95, Max, GcMedia, GcNuevos, Recarga; public string Error; }
 
         static Dictionary<string, FilaDeRendimiento> LeerMedicion()
         {
@@ -30,7 +30,7 @@ namespace SP.EditorTools
             foreach (var f in filas.Skip(1))
             {
                 if (f.Length < col.Count) { r[f[0]] = new FilaDeRendimiento { Error = f.Length > 1 ? f[1] : "fila incompleta" }; continue; }
-                r[f[0]] = new FilaDeRendimiento { P95 = N(f, "ms_p95"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
+                r[f[0]] = new FilaDeRendimiento { P95 = N(f, "ms_p95"), Max = N(f, "ms_max"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
             }
             return r;
         }
@@ -83,6 +83,25 @@ namespace SP.EditorTools
         [Coherencia("TOT-REN-OPERACION-CUARTELES")] public static string Ren_Cuarteles() => RevisarEscena("operacion_cuarteles", false);
         [Coherencia("TOT-REN-OPERACION-RUTA")] public static string Ren_Ruta() => RevisarEscena("operacion_ruta", false);
         [Coherencia("TOT-REN-OPERACION-CIUDAD")] public static string Ren_Ciudad() => RevisarEscena("operacion_ciudad", false);
+
+        // Picos de la primera rotura: tres bloques se rompen y se pide el rehorneo del NavMesh en un cuadro fijo. Medido en esta
+        // maquina de 4 nucleos: peor cuadro 115-283 ms con el rehorneo en todos los hilos y 26-58 ms con uno. Tope: 100 ms.
+        const double TopeDelPeorCuadro = 100.0;
+
+        static string RevisarPico(int nivel)
+        {
+            string escena = "derrumbe_nivel" + nivel;
+            if (!LeerMedicion().TryGetValue(escena, out var m)) return "no esta en " + MedirEscenas.Versionada;
+            if (m.Error != null) return m.Error;
+            return m.Max <= TopeDelPeorCuadro && m.P95 <= PresupuestoP95 ? ""
+                : string.Format(CultureInfo.InvariantCulture, "peor cuadro {0:0} ms (tope {1:0}), p95 {2:0.00} ms (tope {3:0})", m.Max, TopeDelPeorCuadro, m.P95, PresupuestoP95);
+        }
+
+        [Coherencia("TOT-REN-PICO-N3")] public static string Ren_PicoN3() => RevisarPico(3);
+        [Coherencia("TOT-REN-PICO-N4")] public static string Ren_PicoN4() => RevisarPico(4);
+        [Coherencia("TOT-REN-PICO-N5")] public static string Ren_PicoN5() => RevisarPico(5);
+        [Coherencia("TOT-REN-PICO-HILOS")]
+        public static string Ren_PicoHilos() => SP.Core.NavMeshViva.HilosDeHorneado == 1 ? "" : "el rehorneo del NavMesh vuelve a usar " + SP.Core.NavMeshViva.HilosDeHorneado + " hilos";
 
         // Ninguna escena de la build queda sin medir. SC_Loading es la unica exceptuada: solo carga la que sigue.
         [Coherencia("TOT-REN-COMPLETA")]

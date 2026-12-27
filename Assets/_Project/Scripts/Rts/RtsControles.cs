@@ -88,13 +88,22 @@ namespace SP.Rts
 
         void Limpiar()
         {
-            Seleccion.RemoveAll(u => !u.Viva);
-            foreach (var g in Grupos) g.RemoveAll(u => !u.Viva);
+            Podar(Seleccion);
+            for (int i = 0; i < Grupos.Length; i++) Podar(Grupos[i]);
             if (Edificio != null && !Edificio.Viva) Edificio = null;
             if (Modo == ModoDeClic.Construir && !HayObreros()) Cancelar();
         }
 
-        bool HayObreros() => Seleccion.Exists(u => u.Tipo == TipoDeUnidad.Obrero);
+        static void Podar(List<RtsUnidad> l)
+        {
+            for (int i = l.Count - 1; i >= 0; i--) if (!l[i].Viva) l.RemoveAt(i);
+        }
+
+        bool HayObreros()
+        {
+            for (int i = 0; i < Seleccion.Count; i++) if (Seleccion[i].Tipo == TipoDeUnidad.Obrero) return true;
+            return false;
+        }
 
         // ------------------------------------------------------------ seleccion
         void Marcar(bool si)
@@ -248,10 +257,29 @@ namespace SP.Rts
         public RtsYacimiento VetaEn(Vector3 p) => Director.VetaCercana(p, null, 2.6f);
 
         // ------------------------------------------------------------ comandos del panel
+        // La lista (con sus textos y acciones) se rehace solo cuando cambia algo que la afecta: la piden el teclado y el HUD en cada cuadro.
+        readonly List<Comando> comandos = new List<Comando>(16);
+        RtsEdificio edificioArmado;
+        long firma = -1;
+        static long Mezclar(long h, int v) => unchecked(h * 1000003L + v);
+
         public List<Comando> Comandos()
         {
-            var l = new List<Comando>();
             var b = Director.Bando(Mio);
+            int obras = 0;
+            foreach (var x in Director.Edificios) if (x.Bando == Mio && x.Listo && x.Viva) obras |= 1 << (int)x.Tipo;
+            long ahora = Mezclar(Mezclar(Mezclar(Mezclar(17, Edificio != null && Edificio.Listo ? 1 : 0), Edificio != null ? Edificio.Cola.Count : 0), Seleccion.Count), HayObreros() ? 1 : 0);
+            ahora = Mezclar(Mezclar(Mezclar(Mezclar(Mezclar(ahora, b.Chatarra), b.Combustible), b.Hechas.Count), b.EnCurso.Count), obras);
+            if (ahora == firma && edificioArmado == Edificio) return comandos;
+            firma = ahora; edificioArmado = Edificio;
+            comandos.Clear();
+            Rehacer(comandos, b);
+            return comandos;
+        }
+
+        // Aparte: asi el contenedor de las acciones anonimas solo se crea cuando de verdad se rehace.
+        List<Comando> Rehacer(List<Comando> l, RtsBando b)
+        {
             void C(Key k, string texto, bool activo, System.Action a) => l.Add(new Comando { Tecla = k, Texto = texto, Activo = activo, Accion = a });
             if (Edificio != null)
             {

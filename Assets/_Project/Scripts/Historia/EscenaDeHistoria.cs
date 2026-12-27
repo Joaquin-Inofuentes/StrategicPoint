@@ -43,6 +43,7 @@ namespace SP.Historia
         GameObject seleccionPrevia;
         float escalaPrevia;
         SP.Player.PlayerInputDriver entradaPausada;
+        CursorLockMode cursorPrevio;
 
         public static EscenaDeHistoria Abrir(CapituloDeCampana capitulo, Momento momento, Action alTerminar = null)
         {
@@ -58,13 +59,6 @@ namespace SP.Historia
         {
             Capitulo = capitulo; Momento = momento; alTerminar = fin;
             lineas = capitulo.De(momento);
-            if (capitulo.Numero == 6 && momento == Momento.Despues)
-            {
-                var epilogo = GuionDeCampana.Epilogo(RegistroDeCampana.Final);
-                int n = lineas.Length;
-                Array.Resize(ref lineas, n + epilogo.Length);   // copia: el guion no se toca
-                Array.Copy(epilogo, 0, lineas, n, epilogo.Length);
-            }
             var raiz = transform;
             var negro = UiDeHistoria.Caja(raiz, "Negro", Color.black, true);
             UiDeHistoria.Anclar(negro.rectTransform, 0f, 0f, 1f, 1f, -400f);
@@ -109,11 +103,12 @@ namespace SP.Historia
                 escalaPrevia = Time.timeScale;
                 RelojDeJuego.PedirEscala(0f);
                 // Detras de la escena nadie dispara ni vuelve a bloquear el cursor (pasa al ganar el tutorial, que no tiene pantalla de resultado).
+                cursorPrevio = Cursor.lockState;
+                Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
                 var drv = SP.Player.PlayerInputDriver.Activo;
                 if (drv != null && drv.enabled)
                 {
                     entradaPausada = drv; drv.enabled = false;
-                    Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
                 }
                 if (EventSystem.current != null) { seleccionPrevia = EventSystem.current.currentSelectedGameObject; EventSystem.current.SetSelectedGameObject(null); }
                 audioDeEscena = gameObject.AddComponent<AudioSource>();
@@ -238,6 +233,7 @@ namespace SP.Historia
             {
                 cuadroDeCierre = Time.frameCount;
                 if (entradaPausada != null) entradaPausada.enabled = true;
+                if (cursorPrevio == CursorLockMode.Locked) { Cursor.lockState = cursorPrevio; Cursor.visible = false; }
                 RelojDeJuego.PedirEscala(escalaPrevia);
                 if (EventSystem.current != null && seleccionPrevia != null) EventSystem.current.SetSelectedGameObject(seleccionPrevia);
                 if (Saltada) GameLog.Line($"[Historia] escena {Capitulo.Id}/{Momento} saltada");
