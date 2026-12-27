@@ -23,7 +23,7 @@ using SP.Zombis;
 using SP.Zombis.Olas;
 using Debug = UnityEngine.Debug;
 
-// Solo para la copia de compilacion: -bot tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
+// Solo para la copia de compilacion: -bot menu|tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
 public partial class Grabador : MonoBehaviour
 {
     int Fps = 12;
@@ -127,6 +127,7 @@ public partial class Grabador : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
         yield return Espera(3f);
+        if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
