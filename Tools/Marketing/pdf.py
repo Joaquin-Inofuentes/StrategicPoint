@@ -78,6 +78,8 @@ for s,t,a in SEC:
                     c.drawImage(f,40,120,240,120);text(40,102,'Prueba a tamaño chico',12,GR)
         c.addOutlineEntry(f'{n}. {m["title"]}',f'p{n}',1)
         c.showPage()
+from extra import extra
+extra(c,page,text,pic,AM,GR,FG,H,W,Ht)
 page();c.bookmarkPage('kit');c.addOutlineEntry('Kit recomendado','kit',0)
 text(40,Ht-55,'Kit recomendado',34,AM,'Helvetica-Bold')
 pic('out/logo19.jpg',40,440,560,280);text(40,425,'20 · Logo',14)
