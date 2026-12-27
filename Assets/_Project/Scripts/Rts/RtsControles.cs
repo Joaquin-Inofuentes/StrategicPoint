@@ -52,6 +52,8 @@ namespace SP.Rts
             // tapaban el HUD: aqui el bando lo marcan los anillos.
             Camara.cullingMask &= ~LayerMask.GetMask("Minimap", "Waypoints");
             SP.Presentation.RomboVisibilidad.Suprimidos = true;
+            // La cruz de REANIMAR es del jugador que maneja un soldado: en el RTS salia con nombres internos y pedia memoria cada cuadro.
+            if (Application.isPlaying) SP.Presentation.IndicadorDeCaidos.Asegurar().gameObject.SetActive(false);
             // Sin correr la base hacia abajo: quedaba tapada por el panel de seleccion.
             var casa = director.Mapa.Bases[(int)Mio];
             Foco = new Vector3(casa.x * 0.85f, 0f, casa.z);
@@ -71,6 +73,7 @@ namespace SP.Rts
         void OnDestroy()
         {
             SP.Presentation.RomboVisibilidad.Suprimidos = false;
+            if (SP.Presentation.IndicadorDeCaidos.Instancia != null) SP.Presentation.IndicadorDeCaidos.Instancia.gameObject.SetActive(true);
             if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f);
         }
 
