@@ -85,7 +85,7 @@ namespace SP.Grabacion
                 {
                     teleportes++; sinAcercarse = 0f; mejor = float.MaxValue;
                     g.Anotar("PILOTO", $"FORZADO: 30 s sin acercarse al objetivo desde {yo.transform.position}, teleporte a {junto.position}");
-                    Llevar(yo, junto.position);
+                    LlevarGrupo(driver, yo, junto.position);
                     yield return null; continue;
                 }
                 bool pelea = blanco != null && md < 22f * 22f;
@@ -126,7 +126,7 @@ namespace SP.Grabacion
                         if (NavMesh.SamplePosition(destino, out var h, 8f, NavMesh.AllAreas))
                         {
                             g.Anotar("PILOTO", $"FORZADO: trabado en {yo.transform.position}, teleporte a {h.position}");
-                            Llevar(yo, h.position);
+                            LlevarGrupo(driver, yo, h.position);
                         }
                     }
                 }
@@ -134,6 +134,16 @@ namespace SP.Grabacion
                 antes = yo.transform.position;
                 yield return null;
             }
+        }
+
+        // El salto forzado mueve a todo el grupo (y al civil rescatado): si se muda solo el jugador, el civil queda atras y se pierde.
+        static void LlevarGrupo(PlayerInputDriver driver, Soldier yo, Vector3 donde)
+        {
+            Llevar(yo, donde);
+            float lado = 1.5f;
+            foreach (var s in driver.Squad) if (s != null && s != yo && s.Health.IsAlive) { Llevar(s, donde + Vector3.right * lado); lado += 1.5f; }
+            var m = MisionDirector.Instancia;
+            if (MisionDirector.Activo && m.CivilRescatado && m.Civil != null) Llevar(m.Civil, donde - Vector3.right * 1.5f);
         }
 
         static void Llevar(Soldier s, Vector3 donde)
