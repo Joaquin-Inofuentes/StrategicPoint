@@ -101,7 +101,7 @@ namespace SP.Mil.Geo.Vista
                 }
                 B(metal, 0f, h + 0.015f, -d * 0.5f, w + 0.09f, 0.04f, 0.09f);
                 Mesa(0f, -d * 0.5f + 0.36f, w - 0.09f, 0.65f, 0.74f);
-                B(tabla, 0f, h - 0.3f, -d * 0.5f + 0.2f, w * 0.8f, 0.3f, 0.34f);
+                B(tabla, 0f, h - 0.14f, -d * 0.5f + 0.135f, w * 0.8f, 0.26f, 0.2f);   // alacena alta, sin tocar el monitor
                 Monitor(0f, 0.765f, -d * 0.5f + 0.25f, 0f);
                 Silla(0.1f, d * 0.12f, 160f, 1f, true);
             }

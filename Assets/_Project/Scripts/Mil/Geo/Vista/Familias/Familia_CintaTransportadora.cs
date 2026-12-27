@@ -144,8 +144,8 @@ namespace SP.Mil.Geo.Vista
                 }
                 c.Tubo(chasis, new[] { V(2.2f, 0.6f, -2f), V(2.2f, 0.6f, 2f) }, 0.09f, 6);
                 c.Tubo(chasis, new[] { V(2.2f, 3.95f, -0.45f), V(2.2f, 3.95f, 0.45f) }, 0.09f, 6);
-                Monton(V(8f, 0f, 0f), 2.6f, 3.2f, 5);
-                c.ColisionCaja(V(0f, 2f, 0f), V(8f, 4f, 3f)); c.ColisionCapsula(V(8f, 1.4f, 0f), 1.7f, 3.6f);
+                Monton(V(6.8f, 0f, 0f), 2.6f, 3.2f, 5);
+                c.ColisionCaja(V(0f, 2f, 0f), V(8f, 4f, 3f)); c.ColisionCapsula(V(6.8f, 1.4f, 0f), 1.7f, 3.6f);
             }
             else if (tipo == "galeria")
             {

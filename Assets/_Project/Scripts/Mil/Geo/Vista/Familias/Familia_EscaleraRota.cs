@@ -79,7 +79,8 @@ namespace SP.Mil.Geo.Vista
                 for (int i = 0; i < 6; i++) Columna((i % 3 - 1) * W * 0.45f, (i / 3 - 0.5f) * D * 0.85f, i == 5 ? H * 0.55f : H);
                 var contorno = new[] { new Vector2(-W * 0.5f, -D * 0.5f), new Vector2(W * 0.5f, -D * 0.5f), new Vector2(W * 0.48f, -D * 0.1f), new Vector2(W * 0.2f, 0f), new Vector2(W * 0.28f, D * 0.22f), new Vector2(W * 0.05f, D * 0.5f), new Vector2(-W * 0.5f, D * 0.5f) };
                 c.Extrusion("hormigon", new Vector3(0f, H, 0f), contorno, 0.22f, new Vector3(90f, 0f, 0f), 0.03f);
-                Losa(new Vector3(W * 0.36f, H * 0.42f, D * 0.2f), new Vector3(W * 0.36f, 0.18f, D * 0.4f), new Vector3(0f, 15f, 42f));
+                c.Escalera("hormigon", new Vector3(W * 0.3f, 0f, D * 0.75f), W * 0.22f, H * 0.66f, D * 0.5f, 10, new Vector3(0f, 180f, 0f));
+                Hierros(new Vector3(W * 0.3f, H * 0.66f - 0.1f, 0f), W * 0.18f, Vector3.back, 4);
                 Hierros(new Vector3(0f, H, D * 0.1f), W * 0.3f, Vector3.forward, 5);
                 using (c.Detalle()) for (int i = 0; i < 4; i++) c.Tubo("oxido", new[] { new Vector3(-W * 0.48f + i * W * 0.2f, H, -D * 0.47f), new Vector3(-W * 0.48f + i * W * 0.2f, H + 0.9f, -D * 0.47f) }, 0.03f, 6);
                 c.Tubo("oxido", new[] { new Vector3(-W * 0.48f, H + 0.9f, -D * 0.47f), new Vector3(W * 0.12f, H + 0.9f, -D * 0.47f) }, 0.035f, 6);
@@ -96,9 +97,9 @@ namespace SP.Mil.Geo.Vista
                     Losa(new Vector3(-W * 0.48f + largo * 0.5f, niveles[k], 0f), new Vector3(largo, 0.22f, D));
                     Hierros(new Vector3(-W * 0.48f + largo, niveles[k], 0f), 0.05f, Vector3.right, 2);
                 }
-                // losa de piso caída en rampa
+                // tramo de escalera que sube hasta la primera losa
                 float x0 = W * 0.07f, dx = W * 0.43f, dy = niveles[0];
-                Losa(new Vector3(x0 + dx * 0.5f, dy * 0.5f, 0f), new Vector3(Mathf.Sqrt(dx * dx + dy * dy), 0.2f, D * 0.9f), new Vector3(0f, 0f, -Mathf.Atan2(dy, dx) * Mathf.Rad2Deg));
+                c.Escalera("hormigon", new Vector3(x0 + dx, 0f, D * 0.35f), D * 0.7f, dy + 0.11f, dx, 12, new Vector3(0f, -90f, 0f));
                 Cascotes(W * 0.3f, D * 0.5f, new Vector3(0f, 0f, 0f), 9);
                 c.ColisionCaja(new Vector3(-W * 0.45f, H * 0.5f, 0f), new Vector3(0.3f, H, D));
                 c.ColisionCaja(new Vector3(x0 + dx * 0.5f, dy * 0.3f, 0f), new Vector3(dx, dy * 0.6f, D * 0.9f));
@@ -125,7 +126,7 @@ namespace SP.Mil.Geo.Vista
             else if (tipo == "doble")
             {
                 c.Escalera("hormigon", new Vector3(-W * 0.3f, 0f, 0f), W * 0.36f, H, D, 12);
-                c.Escalera("hormigon", new Vector3(W * 0.3f, 0f, D * 0.14f), W * 0.36f, H * 0.6f, D * 0.6f, 7, new Vector3(0f, 180f, 0f));
+                c.Escalera("hormigon", new Vector3(W * 0.3f, 0f, D * 0.74f), W * 0.36f, H * 0.6f, D * 0.6f, 7, new Vector3(0f, 180f, 0f));
                 c.Caja("ladrillo", new Vector3(0f, H * 0.35f, 0f), new Vector3(W * 0.14f, H * 0.7f, D * 0.8f), 0.04f);
                 c.Caja("ladrillo", new Vector3(0f, H * 0.82f, D * 0.2f), new Vector3(W * 0.14f, H * 0.28f, D * 0.3f), 0.04f);
                 Hierros(new Vector3(-W * 0.3f, H - 0.12f, D * 0.5f), W * 0.28f, Vector3.forward, 5);
@@ -164,8 +165,17 @@ namespace SP.Mil.Geo.Vista
                 }
                 using (c.Grupo(new Vector3(-W * 0.5f, H, 0f))) Tramo(W * 0.52f);
                 float dx = W * 0.46f, dy = H - 0.1f;
-                using (c.Grupo(new Vector3(W * 0.02f, H, 0f), new Vector3(0f, 0f, -Mathf.Atan2(dy, dx) * Mathf.Rad2Deg))) Tramo(Mathf.Sqrt(dx * dx + dy * dy));
-                c.Escalera("hormigon_oscuro", new Vector3(-W * 0.45f, 0f, D * 0.5f + 0.5f), 0.7f, H * 0.3f, 1f, 4, new Vector3(0f, 180f, 0f));
+                var alto0 = new Vector3(W * 0.02f, H, 0f); var bajo = alto0 + new Vector3(dx, -dy, 0f);
+                for (int i = 1; i <= 12; i++) c.Caja("oxido", Vector3.Lerp(alto0, bajo, i / 12.5f), new Vector3(dx / 13f, 0.07f, D * 0.92f), 0.012f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    var z = new Vector3(0f, 0f, s * D * 0.48f);
+                    c.Tubo("acero_oscuro", new[] { alto0 + z, bajo + z }, 0.07f, 6);
+                    c.Tubo("oxido", new[] { alto0 + z + Vector3.up, bajo + z + Vector3.up }, 0.03f, 6);
+                    using (c.Detalle())
+                        for (int j = 0; j <= 4; j++) { var q = Vector3.Lerp(alto0, bajo, j / 4f) + z; c.Tubo("acero_oscuro", new[] { q, q + Vector3.up }, 0.022f, 5); }
+                }
+                Cascotes(W * 0.2f, D * 0.5f, new Vector3(-W * 0.3f, 0f, D * 0.5f), 7);
                 c.ColisionCaja(new Vector3(-W * 0.28f, H * 0.5f, 0f), new Vector3(W * 0.4f, H, D));
             }
             else   // zanca: escalera metálica que termina colgando, con descanso y escalera de mano

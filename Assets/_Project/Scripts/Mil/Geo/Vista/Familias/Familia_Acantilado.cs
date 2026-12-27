@@ -141,11 +141,15 @@ namespace SP.Mil.Geo.Vista
             else if (forma == "inclinado")
             {
                 // estratos buzando: losas inclinadas apoyadas unas en otras, altura creciente
-                for (int i = 0; i < 7; i++)
+                for (int i = 0; i < 6; i++)
                 {
-                    float t = i / 6f, x = Mathf.Lerp(-w * 0.34f, w * 0.34f, t), alto = h * (0.45f + 0.55f * t);
-                    using (c.Deformar(v => new Vector3(v.x + v.y * 0.45f * w / h * 0.4f, v.y, v.z)))
-                        Pila(2, alto, u => new Vector4(x - w * 0.09f, az.Azar(-0.05f, 0.05f) * d, w * (0.09f - u * 0.015f), d * (0.45f - t * 0.1f)));
+                    float t = i / 5f, x = Mathf.Lerp(-w * 0.34f, w * 0.34f, t), alto = h * (0.45f + 0.55f * t);
+                    float zc = (i % 2 == 0 ? 0.04f : -0.04f) * d;
+                    using (c.Deformar(v => new Vector3(v.x + v.y * 0.2f * w / h, v.y, v.z)))
+                    {
+                        Pila(2, alto, u => new Vector4(x - w * 0.09f, zc, w * (0.068f - u * 0.008f), d * (0.45f - t * 0.1f)));
+                        Capa(x - w * 0.09f, zc, w * 0.05f, d * (0.34f - t * 0.08f), alto);
+                    }
                 }
                 for (int i = 0; i < 4; i++) Bloque(new Vector3(-w * 0.45f + i * w * 0.06f, 0f, (i - 1.5f) * d * 0.25f), h * 0.07f, i);
                 Col(0f, h * 0.35f, 0f, w * 0.8f, h * 0.7f, d * 0.7f);
@@ -163,7 +167,7 @@ namespace SP.Mil.Geo.Vista
                     float t = i / 7f;
                     Bloque(new Vector3(Mathf.Sin(i * 2.4f) * w * 0.22f * (0.3f + t), h * 0.1f * (1f - t) * (1f - t), -d * 0.2f + t * d * 0.65f), h * az.Azar(0.06f, 0.12f), i);
                 }
-                c.Roca(m2, new Vector3(0f, h * 0.14f, -d * 0.05f), new Vector3(w * 0.24f, h * 0.23f, d * 0.35f), 90, 0.25f, default, 0.4f, 2);
+                c.Roca(m1, new Vector3(0f, h * 0.1f, -d * 0.08f), new Vector3(w * 0.22f, h * 0.17f, d * 0.32f), 90, 0.42f, default, 0.4f, 2);
                 Col(-w * 0.33f, h * 0.46f, -d * 0.28f, w * 0.34f, h * 0.92f, d * 0.38f); Col(w * 0.33f, h * 0.5f, -d * 0.28f, w * 0.34f, h, d * 0.38f); Col(0f, h * 0.15f, 0f, w * 0.35f, h * 0.3f, d * 0.6f);
             }
         }

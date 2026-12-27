@@ -120,10 +120,13 @@ namespace SP.Mil.Geo.Vista
             {
                 string mm = monte == "roca" ? muro : tierra;
                 float zc = -0.8f - prof * 0.5f;
+                // Las rocas quedan fuera del paso: laterales corridos según la luz y la de arriba apoyada sobre el dintel.
+                float libre = centros[centros.Length - 1] + luz * 0.5f + 0.25f;
+                float rx = Mathf.Clamp((W * 0.9f - libre) / 1.18f, W * 0.4f, W * 0.55f);
                 for (int s = -1; s <= 1; s += 2)
-                    c.Roca(mm, new Vector3(s * (W * 0.9f), h * 0.35f, zc), new Vector3(W * 0.55f, h * 0.95f, prof * 0.55f), s + 3, 0.18f, default, 0.55f, 2);
-                float base_ = h + 0.45f;
-                c.Roca(mm, new Vector3(0f, base_ + 0.3f, zc), new Vector3(W * 1.05f, (alto - base_) * 0.6f + 1.6f, prof * 0.52f), 9, 0.14f, default, 0.25f, 2);
+                    c.Roca(mm, new Vector3(s * Mathf.Max(W * 0.9f, libre + rx * 1.18f), h * 0.45f, zc), new Vector3(rx, h * 1.18f, prof * 0.55f), s + 3, 0.18f, default, 0.55f, 2);
+                float base_ = h + 0.2f, ry = (alto - base_) * 0.6f + 1.6f;
+                c.Roca(mm, new Vector3(0f, base_ + ry * 0.25f, zc), new Vector3(W * 1.2f, ry, prof * 0.52f), 9, 0.14f, default, 0.75f, 2);
             }
 
             // Colisión: dos estribos y el dintel; el paso queda libre.

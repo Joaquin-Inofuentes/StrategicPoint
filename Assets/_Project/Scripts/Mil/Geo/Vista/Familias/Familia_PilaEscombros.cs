@@ -50,7 +50,11 @@ namespace SP.Mil.Geo.Vista
                     float alto = h * (i == 0 ? 1.5f : i == 1 ? 1.75f : i == 2 ? 1.2f : i == 3 ? 1.35f : i == 4 ? 0.8f : 0.55f);
                     c.Caja(lad, new Vector3(-a + (i + 0.5f) * a / 3f, alto * 0.5f, zm), new Vector3(a / 3f * 1.02f, alto, 0.4f), 0.03f);
                 }
-                c.Caja(horm, new Vector3(-a * 0.55f, h * 0.95f, zm + 0.05f), new Vector3(a * 0.7f, 0.2f, 0.55f), 0.03f);
+                // viga vencida: apoya arriba en el muro y abajo en el monton
+                var arriba = new Vector3(-a * 0.6f, h * 1.2f, zm + 0.2f);
+                var abajo = new Vector3(a * 0.05f, h * 0.35f, -z * 0.05f);
+                var eje = (arriba - abajo).normalized;
+                c.Caja(horm, (arriba + abajo) * 0.5f, new Vector3(0.22f, 0.2f, (arriba - abajo).magnitude), 0.03f, new Vector3(-Mathf.Asin(eje.y) * Mathf.Rad2Deg, Mathf.Atan2(eje.x, eje.z) * Mathf.Rad2Deg, 0f));
                 Monton(new Vector3(-a * 0.2f, 0f, -z * 0.2f), a * 0.8f, h * 0.7f, z * 0.6f, 24, 5, a * 0.16f);
                 c.ColisionCaja(new Vector3(0f, h * 0.7f, zm), new Vector3(a * 2f, h * 1.4f, 0.45f));
                 c.ColisionCaja(new Vector3(-a * 0.2f, h * 0.25f, -z * 0.2f), new Vector3(a * 1.2f, h * 0.5f, z * 0.8f));
@@ -59,7 +63,7 @@ namespace SP.Mil.Geo.Vista
             {
                 Monton(Vector3.zero, a * 0.75f, h * 0.45f, z * 0.8f, 12, 3, a * 0.13f);
                 Placa(new Vector3(-a * 0.35f, h * 0.45f, 0f), new Vector3(a * 1.15f, 0.22f, z * 1.3f), new Vector3(4f, 10f, 30f));
-                Placa(new Vector3(a * 0.42f, h * 0.45f, -z * 0.1f), new Vector3(a * 0.95f, 0.2f, z * 1.1f), new Vector3(-6f, -18f, -42f));
+                Placa(new Vector3(a * 0.42f, h * 0.56f, -z * 0.1f), new Vector3(a * 0.95f, 0.2f, z * 1.1f), new Vector3(-6f, -18f, -30f));
                 Placa(new Vector3(a * 0.05f, h * 0.45f, z * 0.45f), new Vector3(a * 0.8f, 0.18f, z * 0.7f), new Vector3(32f, 25f, 5f));
                 c.ColisionCaja(new Vector3(0f, h * 0.35f, 0f), new Vector3(a * 1.5f, h * 0.7f, z * 1.4f));
             }

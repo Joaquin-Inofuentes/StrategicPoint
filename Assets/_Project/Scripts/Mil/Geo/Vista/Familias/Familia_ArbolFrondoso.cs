@@ -134,18 +134,19 @@ namespace SP.Mil.Geo.Vista
             }
             else if (forma == "podado")
             {
-                // copa recortada en bloque sobre tronco corto
+                // desmochado: tronco grueso, brazos cortos con muñón y un penacho chico en cada punta
                 alturaTronco = h * 0.5f;
-                Fuste(default, P(0, h * 0.6f, 0), rt);
-                c.CajaRedonda(verde, P(0, h * 0.72f, 0), P(a * 2f, h * 0.55f, z * 2f), Mathf.Min(a, h * 0.27f) * 0.55f);
-                using (c.Detalle())
-                    for (int i = 0; i < 22; i++)
-                    {
-                        float g = i * 2.4f, y = azar.Azar(-0.2f, 0.2f) * h;
-                        var p = i < 6 ? P(azar.Azar(-0.6f, 0.6f) * a, h * 0.99f, azar.Azar(-0.6f, 0.6f) * z)
-                                      : P(Mathf.Clamp(Mathf.Cos(g) * 1.3f, -0.88f, 0.88f) * a, h * 0.72f + y * 0.8f, Mathf.Clamp(Mathf.Sin(g) * 1.3f, -0.88f, 0.88f) * z);
-                        Mata(c, p, Vector3.one * a * 0.17f, 40 + i, 0, true);
-                    }
+                Fuste(default, P(0, h * 0.52f, 0), rt * 1.5f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float g = i * Mathf.PI * 0.4f + 0.2f, k = i % 2 == 0 ? 0.74f : 0.62f;
+                    var p = P(Mathf.Cos(g) * a * k, h * (i % 2 == 0 ? 0.72f : 0.8f), Mathf.Sin(g) * z * k);
+                    Rama(c, P(0, h * 0.48f, 0), p, rt * 0.9f);
+                    c.Esfera(tronco, p, Vector3.one * rt * 0.85f, default, 8);
+                    Mata(c, p + P(0, h * 0.07f, 0), P(a * 0.3f, h * 0.1f, z * 0.3f), 40 + i, 1, i % 2 == 0);
+                }
+                Rama(c, P(0, h * 0.5f, 0), P(0, h * 0.89f, 0), rt);
+                Mata(c, P(0, h * 0.9f, 0), P(a * 0.34f, h * 0.11f, z * 0.34f), 50, 1);
             }
             else   // joven: tutor y copa chica
             {

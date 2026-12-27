@@ -153,7 +153,7 @@ namespace SP.Mil.Geo.Vista
                 if (c.Lod == 2 && i % 9 != 0) continue;
                 float g2 = c.Lod == 0 ? 1f : c.Lod == 1 ? 1.6f : 2.4f;
                 var p = b + new Vector3(dx, al, dz);
-                Tira(verde, b - Vector3.up * 0.01f, p, 0.007f * g2);
+                Tira(verde, b - Vector3.up * 0.01f, p, 0.012f * g2);
                 var d = G.Eje(Vector3.up, ang) * Vector3.forward;
                 Tira(verde, b - Vector3.up * 0.01f, b + d * s * 1.5f * g2 + Vector3.up * al * 0.55f, s * 0.35f * g2);
                 float t = s * g2;

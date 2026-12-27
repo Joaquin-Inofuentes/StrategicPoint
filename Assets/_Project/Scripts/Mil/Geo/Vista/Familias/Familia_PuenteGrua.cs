@@ -243,7 +243,7 @@ namespace SP.Mil.Geo.Vista
                     var pie = via[i] + r * 1.1f; pie.y = 0f;
                     c.Cilindro(peso, pie + V(0f, 0.15f, 0f), 0.45f, 0.3f, default, 12);
                     c.Tubo(herraje, new[] { pie, pie + V(0f, 5f, 0f) }, 0.17f, 10);
-                    c.Tubo(herraje, new[] { pie + V(0f, 4.85f, 0f), via[i] + V(0f, 0.55f, 0f) - r * 0.2f }, 0.11f, 6);
+                    c.Tubo(herraje, new[] { pie + V(0f, 4.85f, 0f), via[i] + V(0f, 0.57f, 0f) }, 0.11f, 6);
                     c.Tubo(herraje, new[] { via[i] + V(0f, 0.6f, 0f), via[i] + V(0f, 0.15f, 0f) }, 0.09f, 6);
                     if (i % 6 == 0) c.ColisionCapsula(pie + V(0f, 2.5f, 0f), 0.25f, 5f);
                 }

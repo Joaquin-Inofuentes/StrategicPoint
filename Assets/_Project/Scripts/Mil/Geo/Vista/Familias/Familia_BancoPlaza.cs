@@ -133,7 +133,7 @@ namespace SP.Mil.Geo.Vista
                     g[i, 0] = p + Vector3.left * w * 0.5f; g[i, 1] = p + Vector3.right * w * 0.5f;
                 }
                 c.Lamina("pintura_verde", g);
-                for (int s = -1; s <= 1; s += 2) c.Tubo(hierro, new[] { new Vector3(s * (w * 0.5f - 0.2f), h - 0.25f, -0.45f), g[3, 0] * 0f + new Vector3(s * (w * 0.5f - 0.2f), h + 0.24f, 0.2f) }, 0.03f, 6);
+                for (int s = -1; s <= 1; s += 2) c.Tubo(hierro, new[] { new Vector3(s * (w * 0.5f - 0.2f), h - 0.25f, -0.45f), g[3, 0] * 0f + new Vector3(s * (w * 0.5f - 0.2f), h + 0.19f, 0.2f) }, 0.03f, 6);
             }
             else
             {

@@ -88,7 +88,7 @@ namespace SP.Mil.Geo.Vista
                     for (int i = 0; i < por - (k % 2); i++)
                     {
                         float a = desde + (i + 0.5f + (k % 2) * 0.5f) * arco / por;
-                        c.Toro("goma", Dir(a) * r + Vector3.up * (0.12f + k * 0.23f), 0.23f, 0.125f, default, 10, 6);
+                        c.Toro(k == hil - 1 ? "pintura_blanca" : "hormigon_oscuro", Dir(a) * r + Vector3.up * (0.12f + k * 0.23f), 0.23f, 0.125f, default, 10, 6);
                     }
                 tope = hil * 0.23f + 0.02f;
             }

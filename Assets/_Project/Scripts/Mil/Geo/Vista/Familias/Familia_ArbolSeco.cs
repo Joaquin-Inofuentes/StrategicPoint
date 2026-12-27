@@ -131,7 +131,7 @@ namespace SP.Mil.Geo.Vista
             }
             else if (forma == "quemado")
             {
-                corteza = c.Mat("m1", "goma");
+                corteza = c.Mat("m1", "piedra_oscura");
                 c.Tubo(corteza, new[] { default, P(a * 0.1f, h * 0.5f, 0), P(-a * 0.05f, h * 0.92f, 0) }, rt * 1.5f, 10, rt * 0.7f);
                 using (c.Grupo(P(-a * 0.05f, h * 0.92f, 0))) Astillas(c, default, rt * 0.7f, az, 5);
                 for (int i = 0; i < ramas; i++)
@@ -141,7 +141,7 @@ namespace SP.Mil.Geo.Vista
                 }
                 using (c.Detalle())
                     for (int i = 0; i < 7; i++)
-                        c.Roca("piedra_oscura", Dir(i * 51f, az.Azar(0.25f, 0.7f), 0.06f), Vector3.one * az.Azar(0.09f, 0.18f), 10 + i, 0.3f, default, 0.5f, 0);
+                        c.Roca("piedra", Dir(i * 51f, az.Azar(0.25f, 0.7f), 0.06f), Vector3.one * az.Azar(0.09f, 0.18f), 10 + i, 0.3f, default, 0.5f, 0);
             }
             else if (forma == "raices")
             {

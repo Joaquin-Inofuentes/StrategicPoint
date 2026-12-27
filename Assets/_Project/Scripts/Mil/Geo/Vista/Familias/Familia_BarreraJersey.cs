@@ -99,6 +99,8 @@ namespace SP.Mil.Geo.Vista
                             if (k == 2 || (k == 1 && (i == 0 || i == n - 2)))
                                 for (int s = -1; s <= 1; s += 2) c.Cilindro(mat, V(x + s * 0.3f, 0.65f + k * 0.6f, 0f), 0.16f, 0.12f, default, 12);
                         }
+                    // medios bloques en las puntas de la hilada del medio: traba sin huecos
+                    for (int s = -1; s <= 1; s += 2) c.Caja(mat, V(s * (n * 0.5f - 0.25f) * 1.22f, 0.9f, 0f), V(0.59f, 0.6f, 0.62f), 0.035f);
                     break;
                 case "concertina":
                     for (int i = 0; i < n; i++) Modulo(c, mat, V((i - (n - 1) * 0.5f) * (largo + 0.04f), 0f, 0f), largo, 0f, 1f, false);
@@ -113,8 +115,8 @@ namespace SP.Mil.Geo.Vista
                         }
                         using (c.Grupo(Vector3.zero))
                         {
-                            if (lod == 0) c.Tubo(M, p, 0.014f, 3);
-                            else for (int i = 0; i <= n * 2; i++) c.Toro(M, V(-t * 0.5f + i * t / (n * 2), 1.08f, 0f), 0.3f, 0.015f, V(0f, 0f, 90f), 12, 3);
+                            if (lod == 0) c.Tubo("metal_claro", p, 0.016f, 3);
+                            else for (int i = 0; i <= n * 2; i++) c.Toro("metal_claro", V(-t * 0.5f + i * t / (n * 2), 1.08f, 0f), 0.3f, 0.015f, V(0f, 0f, 90f), 12, 3);
                         }
                     }
                     break;

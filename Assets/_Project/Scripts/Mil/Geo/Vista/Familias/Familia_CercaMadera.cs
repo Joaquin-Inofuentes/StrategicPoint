@@ -99,7 +99,7 @@ namespace SP.Mil.Geo.Vista
                         c.Tronco(osc, new Vector3(x0 + i * paso, alto * (grande ? 0.54f : 0.5f), 0f), grande ? 0.11f : 0.06f, grande ? 0.09f : 0.045f, alto * (grande ? 1.08f : 1f), default, 7);
                     }
                     for (int k = 0; k < 4; k++) using (c.Detalle())
-                        c.Tubo("oxido", new[] { new Vector3(x0, alto * (0.28f + 0.22f * k), 0.06f), new Vector3(0f, alto * (0.27f + 0.22f * k), 0.06f), new Vector3(-x0, alto * (0.28f + 0.22f * k), 0.06f) }, 0.012f, 4);
+                        c.Tubo("metal_claro", new[] { new Vector3(x0, alto * (0.28f + 0.22f * k), 0.06f), new Vector3(0f, alto * (0.27f + 0.22f * k), 0.06f), new Vector3(-x0, alto * (0.28f + 0.22f * k), 0.06f) }, 0.022f, 4);
                     foreach (int s in new[] { -1, 1 }) Vara(new Vector3(s * (largo * 0.5f - 0.05f), alto * 0.85f, -0.02f), new Vector3(s * (largo * 0.5f - paso * 0.75f), 0.03f, -0.02f), 0.05f, osc);
                     break;
                 case "corral":

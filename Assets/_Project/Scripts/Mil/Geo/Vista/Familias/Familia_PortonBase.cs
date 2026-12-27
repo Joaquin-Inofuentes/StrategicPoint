@@ -197,7 +197,7 @@ namespace SP.Mil.Geo.Vista
                                 float x = -l * 0.45f + i * l * 0.3f;
                                 for (int s = -1; s <= 1; s += 2) c.Tubo(M, new[] { V(x, 0.02f, -0.55f * s), V(x, 1.18f, 0.55f * s) }, 0.04f, 6);
                             }
-                            for (int i = 0; i < 6; i++) c.Toro(M, V(-l * 0.42f + i * l * 0.168f, 0.6f, 0f), 0.4f, 0.014f, V(0f, i % 2 == 0 ? 12f : -12f, 90f), 14, 3);
+                            for (int i = 0; i < 6; i++) c.Toro("metal_claro", V(-l * 0.42f + i * l * 0.168f, 0.6f, 0f), 0.4f, 0.022f, V(0f, i % 2 == 0 ? 12f : -12f, 90f), 14, 3);
                             c.ColisionCaja(V(0f, 0.6f, 0f), V(l, 1.2f, 1f));
                         }
                     break;

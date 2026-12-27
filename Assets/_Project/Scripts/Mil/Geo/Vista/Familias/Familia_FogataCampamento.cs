@@ -144,6 +144,7 @@ namespace SP.Mil.Geo.Vista
                 Olla(new Vector3(-w * 0.2f, h, 0f), 0.13f);
                 for (int i = 0; i < 3; i++) c.Cilindro(piedra, new Vector3(w * (0.08f + 0.13f * i), h + 0.06f, (i % 2 - 0.5f) * 0.18f), 0.055f, 0.12f, default, 10);
                 c.Cilindro(brasa, new Vector3(0.02f, h + 0.1f, 0.04f), 0.05f, 0.2f, default, 8);
+                using (c.Grupo(new Vector3(w * 0.86f, 0f, 0f), default)) { Anillo(0.27f, 5); Cruzados(0.22f, 0.4f, 3); Fuego(Vector3.zero, 0.2f, 3); }
             }
             else if (tipo == "lenera")
             {
@@ -161,6 +162,7 @@ namespace SP.Mil.Geo.Vista
                 Tronco(new Vector3(w * 0.65f, 0f, d * 0.4f), new Vector3(w * 0.65f, 0.42f, d * 0.4f), 0.2f);
                 Liston(c, hierro, new Vector3(w * 0.65f, 0.48f, d * 0.4f), new Vector3(0.06f, 0.14f, 0.22f));
                 Tronco(new Vector3(w * 0.65f, 0.5f, d * 0.4f), new Vector3(w * 0.88f, 0.85f, d * 0.4f), 0.022f);
+                using (c.Grupo(new Vector3(-w * 0.85f, 0f, d * 0.4f), default)) { Anillo(0.27f, 5); Cruzados(0.22f, 0.4f, 3); Fuego(Vector3.zero, 0.2f, 3); }
             }
             else   // cocina: fogón en U de piedras con chapa, pava y olla
             {

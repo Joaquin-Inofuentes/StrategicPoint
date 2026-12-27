@@ -19,13 +19,13 @@ namespace SP.Mil.Geo.Vista
 
             if (tipo == "poste")
             {
-                c.Cilindro("hormigon", new Vector3(0f, 0.03f, -z * 0.3f), 0.12f, 0.06f, default, 10);
-                c.Cilindro(herraje, new Vector3(0f, h * 0.5f, -z * 0.3f), 0.035f, h, default, 8);
+                c.Cilindro("hormigon", new Vector3(0f, 0.03f, -z * 0.4f), 0.12f, 0.06f, default, 10);
+                c.Cilindro(herraje, new Vector3(0f, h * 0.5f, -z * 0.4f), 0.035f, h, default, 8);
                 float r = a * 0.5f;
-                c.Tronco(cuerpo, new Vector3(0f, h * 0.62f, z * 0.1f), r * 0.75f, r, h * 0.5f, default, 14);
-                c.Toro(herraje, new Vector3(0f, h * 0.87f, z * 0.1f), r, 0.022f, default, 16, 6);
-                c.Caja(herraje, new Vector3(0f, h * 0.7f, -z * 0.22f), new Vector3(0.14f, 0.1f, 0.14f));
-                c.Cupula(herraje, new Vector3(0f, h, -z * 0.3f), 0.05f, 0.05f, default, 8);
+                c.Tronco(cuerpo, new Vector3(0f, h * 0.62f, z * 0.12f), r * 0.75f, r, h * 0.5f, default, 14);
+                c.Toro(herraje, new Vector3(0f, h * 0.87f, z * 0.12f), r, 0.022f, default, 16, 6);
+                c.Caja(herraje, new Vector3(0f, h * 0.7f, -z * 0.34f), new Vector3(0.14f, 0.1f, 0.1f));
+                c.Cupula(herraje, new Vector3(0f, h, -z * 0.4f), 0.05f, 0.05f, default, 8);
             }
             else if (tipo == "malla")
             {

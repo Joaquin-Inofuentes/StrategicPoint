@@ -164,7 +164,9 @@ namespace SP.Mil.Geo.Vista
                 var camino = new[] { V(-B * 0.5f + r, r, -L * 0.5f), V(-B * 0.5f + r, r, L * 0.15f), V(-B * 0.28f, r * 1.15f, L * 0.36f), V(0f, r * 1.3f, L * 0.5f - r), V(B * 0.28f, r * 1.15f, L * 0.36f), V(B * 0.5f - r, r, L * 0.15f), V(B * 0.5f - r, r, -L * 0.5f) };
                 c.Tubo(casco, camino, r, 12);
                 for (int s = -1; s <= 1; s += 2) c.Esfera(oscuro, V(s * (B * 0.5f - r), r, -L * 0.5f), Vector3.one * r * 0.98f, default, 10);
-                c.Caja(oscuro, V(0f, r * 0.55f, -L * 0.05f), V(B - 2.4f * r, r * 0.5f, L * 0.72f), 0.05f);
+                // piso: llega hasta la proa para que no quede un hueco entre los tubos
+                float m = B * 0.5f - 1.2f * r;
+                c.Extrusion(oscuro, V(0f, r * 0.55f, 0f), new[] { new Vector2(-m, -L * 0.41f), new Vector2(m, -L * 0.41f), new Vector2(m, L * 0.15f), new Vector2(B * 0.26f, L * 0.36f), new Vector2(0f, L * 0.5f - r), new Vector2(-B * 0.26f, L * 0.36f), new Vector2(-m, L * 0.15f) }, r * 0.5f, V(90f, 0f, 0f), 0.02f);
                 c.Caja(madera, V(0f, r * 1.3f, -L * 0.45f), V(B - r * 1.4f, r * 1.5f, 0.09f), 0.02f);
                 c.Caja(madera, V(0f, r * 1.3f, -L * 0.05f), V(B - r * 1.4f, 0.07f, 0.28f), 0.02f);
                 c.CajaRedonda(oscuro, V(0f, H * 0.82f, -L * 0.5f - 0.12f), V(0.4f, H * 0.36f, 0.45f), 0.12f);

@@ -98,12 +98,12 @@ namespace SP.Mil.Geo.Vista
             // Buhardillas sobre el faldón +Z (se hunden hasta el zócalo).
             for (int i = 0; i < nb; i++)
             {
-                float x = -W * 0.5f + (i + 0.5f) * W / nb, bw = Mathf.Min(1.2f, W / nb * 0.55f), z1 = a * 0.85f, z0 = a * 0.1f;
+                float x = -W * 0.5f + (i + 0.5f) * W / nb, bw = Mathf.Min(1.2f, W / nb * 0.55f), z1 = a * (forma == "mansarda" ? 0.98f : 0.85f), z0 = a * 0.1f;
                 float top = y + h * 0.62f + 0.15f, zm = (z0 + z1) * 0.5f;
                 c.Caja(muro, new Vector3(x, (y + top) * 0.5f, zm), new Vector3(bw, top - y, z1 - z0), 0.02f);
                 c.Caja(vidrio, new Vector3(x, top - 0.42f, z1 + 0.01f), new Vector3(bw * 0.62f, 0.55f, 0.05f), 0.005f);
                 if (buh == "plana") c.Caja(teja, new Vector3(x, top + 0.07f, zm + 0.08f), new Vector3(bw + 0.3f, 0.14f, z1 - z0 + 0.3f), 0.04f, new Vector3(6f, 0f, 0f));
-                else if (buh == "redonda") c.Cilindro(teja, new Vector3(x, top, zm + 0.06f), bw * 0.56f, z1 - z0 + 0.16f, new Vector3(90f, 0f, 0f), 14);
+                else if (buh == "redonda") c.Extrusion(teja, new Vector3(x, top - 0.02f, zm + 0.08f), MedioCirculo(bw * 0.6f), z1 - z0 + 0.2f, default, 0.02f);
                 else c.Extrusion(teja, new Vector3(x, top - 0.02f, zm + 0.08f), new[] { new Vector2(-bw * 0.65f, 0f), new Vector2(bw * 0.65f, 0f), new Vector2(0f, bw * 0.55f) }, z1 - z0 + 0.25f, default, 0.02f);
             }
 
@@ -118,6 +118,13 @@ namespace SP.Mil.Geo.Vista
             }
             c.ColisionCaja(new Vector3(0f, hm * 0.5f, 0f), new Vector3(W, hm, D));
             c.ColisionCaja(new Vector3(0f, y + h * 0.35f, 0f), new Vector3(W, h * 0.7f, D * 0.6f));
+        }
+
+        static Vector2[] MedioCirculo(float r)
+        {
+            var p = new Vector2[9];
+            for (int i = 0; i < p.Length; i++) { var v = G.Eje(Vector3.forward, i * 22.5f) * Vector3.right * r; p[i] = new Vector2(v.x, v.y); }
+            return p;
         }
 
         static Vector3[] Rect(float x, float z, float y) => new[] { new Vector3(-x, y, -z), new Vector3(x, y, -z), new Vector3(x, y, z), new Vector3(-x, y, z) };

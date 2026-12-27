@@ -104,7 +104,7 @@ namespace SP.Mil.Geo.Vista
             {
                 float y = alto + 0.45f, len = maxX - minX - r;
                 c.Caja(herraje, new Vector3(0f, y, 0f), new Vector3(len + 1f, 0.14f, 0.9f), 0.02f);
-                for (int i = 0; i < n; i++) c.Caja(herraje, new Vector3(pos[i].x, y - 0.3f, 0f), new Vector3(0.3f, 0.6f, 0.3f), 0.03f);
+                for (int i = 0; i < n; i++) c.Caja(chapa, new Vector3(pos[i].x, y - 0.3f, 0f), new Vector3(0.36f, 0.6f, 0.36f), 0.03f);
                 using (c.Detalle())
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -123,7 +123,8 @@ namespace SP.Mil.Geo.Vista
             if (extra == "cinta")
             {
                 var a0 = new Vector3(maxX + alto * 0.7f, 0.5f, 0f);
-                var a1 = new Vector3(pos[n - 1].x, alto + 0.55f, 0f);
+                var a1 = new Vector3(pos[n - 1].x, alto + 2.6f, 0f);   // alto para pasar por encima del domo
+                c.Tubo(herraje, new[] { a1, new Vector3(a1.x, alto, 0f) }, 0.18f, 8);   // bajada a la boca
                 c.Tubo(pintura, new[] { a0, a1 }, 0.3f, 8);
                 c.Caja(herraje, a0 + new Vector3(0f, -0.1f, 0f), new Vector3(1.4f, 0.8f, 1.1f), 0.08f);
                 c.Caja(herraje, a1 + new Vector3(0f, -0.15f, 0f), new Vector3(0.7f, 0.6f, 0.8f), 0.08f);

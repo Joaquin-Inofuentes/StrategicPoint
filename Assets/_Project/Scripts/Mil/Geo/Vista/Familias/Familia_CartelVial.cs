@@ -32,7 +32,11 @@ namespace SP.Mil.Geo.Vista
                 if (tipo == "pare") c.Caja(blanco, new Vector3(0f, y, z + 0.035f), new Vector3(r * 1.3f, r * 0.34f, 0.02f), 0.004f);
                 else if (tipo == "ceda") Poligono(c, blanco, new Vector3(0f, y, z + 0.035f), r * 0.45f, 3, -90f, 0.02f);
                 else if (tipo == "velocidad")
-                    for (int s = -1; s <= 1; s += 2) c.Toro(tinta, new Vector3(s * r * 0.24f, y, z + 0.03f), r * 0.18f, r * 0.055f, new Vector3(90f, 0f, 0f), 14, 6);
+                {
+                    // "60": dos aros y el rabo del 6 (de frente, +x queda a la izquierda).
+                    for (int s = -1; s <= 1; s += 2) c.Toro(tinta, new Vector3(s * r * 0.24f, y - r * 0.08f, z + 0.03f), r * 0.18f, r * 0.055f, new Vector3(90f, 0f, 0f), 14, 6);
+                    c.Tubo(tinta, new[] { new Vector3(r * 0.42f, y - r * 0.08f, z + 0.03f), new Vector3(r * 0.37f, y + r * 0.2f, z + 0.03f), new Vector3(r * 0.24f, y + r * 0.33f, z + 0.03f), new Vector3(r * 0.1f, y + r * 0.34f, z + 0.03f) }, r * 0.055f, 6);
+                }
                 else
                 {
                     c.Caja(tinta, new Vector3(0f, y + r * 0.12f, z + 0.035f), new Vector3(r * 0.16f, r * 0.55f, 0.02f), 0.004f);

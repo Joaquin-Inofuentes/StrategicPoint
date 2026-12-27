@@ -117,15 +117,22 @@ namespace SP.Mil.Geo.Vista
                     }
                     break;
                 case "gavillas":
-                    foreach (var p in new[] { new Vector3(-0.8f, 0f, 0f), new Vector3(0.1f, 0f, 0.35f), new Vector3(0.85f, 0f, -0.2f) })
-                        for (int i = 0; i < 4; i++)
+                    // Haces de tallos atados a la cintura: pie abierto, cintura fina y penacho de espigas.
+                    foreach (var p in new[] { new Vector3(-0.8f, 0f, 0f), new Vector3(0.05f, 0f, 0.3f), new Vector3(0.85f, 0f, -0.2f) })
+                    {
+                        var cuello = p + Vector3.up * 0.72f;
+                        c.Tronco(heno, p + Vector3.up * 0.36f, 0.24f, 0.1f, 0.72f, default, 10);
+                        for (int i = 0; i < 16; i++)
                         {
-                            var d = G.Eje(Vector3.up, i * 90f + 45f) * Vector3.forward;
-                            var pie = p + d * 0.3f; var cuello = p + d * 0.05f + Vector3.up * 0.95f;
-                            c.Tubo(heno, new[] { pie, cuello }, 0.14f, 7, 0.055f);
-                            c.Tubo(paja, new[] { cuello, cuello - d * 0.07f + Vector3.up * 0.38f }, 0.055f, 7, 0.15f);
-                            using (c.Detalle()) c.Toro(hilo, cuello, 0.06f, 0.018f, default, 8, 4);
+                            var d = G.Eje(Vector3.up, i * 22.5f + r.Azar(-6f, 6f)) * Vector3.forward;
+                            float abre = i % 2 == 0 ? r.Azar(0.26f, 0.34f) : r.Azar(0.08f, 0.18f);
+                            var punta = cuello + d * abre + Vector3.up * (i % 2 == 0 ? r.Azar(0.34f, 0.46f) : r.Azar(0.5f, 0.62f));
+                            c.Tubo(heno, new[] { p + d * 0.29f, cuello + d * 0.08f, punta }, 0.018f, 4, 0.009f);
+                            var eje = punta - cuello;
+                            c.Tubo(paja, new[] { punta - eje * 0.04f, punta + eje * 0.14f, punta + eje * 0.3f }, 0.03f, 5, 0.008f);
                         }
+                        using (c.Detalle()) c.Toro(hilo, cuello, 0.11f, 0.03f, default, 12, 5);
+                    }
                     break;
                 case "cobertizo":
                     {

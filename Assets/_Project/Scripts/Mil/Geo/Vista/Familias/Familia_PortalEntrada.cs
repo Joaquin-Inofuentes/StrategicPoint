@@ -139,12 +139,16 @@ namespace SP.Mil.Geo.Vista
                 }
                 float rr = luz * 0.5f + 0.45f;
                 using (c.Grupo(new Vector3(0f, y, 0f), default, new Vector3(1f, 1f, fo * 0.55f / rr)))
+                {
+                    // Casquete macizo (media cúpula cerrada por abajo); los nervios solo marcan las gallonadas.
+                    c.Revolucion(claro, Vector3.zero, new[] { new Vector2(0f, 0f), new Vector2(rr, 0f), new Vector2(rr * 0.82f, (al - y) * 0.55f), new Vector2(rr * 0.45f, (al - y) * 0.88f), new Vector2(0f, al - y) }, new Vector3(0f, -90f, 0f), 18, 180f);
                     for (int i = 0; i < 7; i++)
                     {
                         float a = -78f + i * 26f;
                         var d = G.Eje(Vector3.up, a) * Vector3.forward;
-                        c.Tubo(claro, new[] { d * rr + Vector3.up * 0.02f, d * rr * 0.82f + Vector3.up * (al - y) * 0.55f, d * rr * 0.45f + Vector3.up * (al - y) * 0.88f, Vector3.up * (al - y) }, 0.2f, 8, 0.07f);
+                        c.Tubo(claro, new[] { d * rr + Vector3.up * 0.02f, d * rr * 0.82f + Vector3.up * (al - y) * 0.55f, d * rr * 0.45f + Vector3.up * (al - y) * 0.88f, Vector3.up * (al - y) }, 0.09f, 8, 0.05f);
                     }
+                }
                 c.Caja(claro, new Vector3(0f, y, 0.2f), new Vector3(rr * 2.2f, 0.12f, 0.4f), 0.03f);
                 c.Caja(muro, new Vector3(0f, (y + al) * 0.5f, -0.1f), new Vector3(rr * 1.5f, al - y, 0.2f), 0.05f);
             }

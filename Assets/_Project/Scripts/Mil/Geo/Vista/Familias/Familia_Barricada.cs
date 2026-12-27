@@ -140,7 +140,7 @@ namespace SP.Mil.Geo.Vista
             }
             else if (tipo == "escombro")
             {
-                c.Roca("piedra_oscura", new Vector3(0f, H * 0.12f, 0f), new Vector3(L * 0.5f, H * 0.5f, D * 0.5f), 1, 0.3f, default, 0.35f, 2);
+                c.Roca("piedra", new Vector3(0f, H * 0.12f, 0f), new Vector3(L * 0.5f, H * 0.5f, D * 0.5f), 1, 0.3f, default, 0.35f, 2);
                 for (int i = 0; i < 6; i++)
                     c.Caja(i % 2 == 0 ? "hormigon" : "ladrillo", new Vector3((i - 2.5f) * L * 0.14f, H * r.Azar(0.38f, 0.55f), r.Azar(-0.3f, 0.3f)), new Vector3(r.Azar(0.5f, 0.9f), r.Azar(0.14f, 0.3f), r.Azar(0.4f, 0.7f)), 0.04f, new Vector3(r.Azar(-25f, 25f), r.Azar(0f, 180f), r.Azar(-35f, 35f)));
                 for (int i = 0; i < 5; i++)

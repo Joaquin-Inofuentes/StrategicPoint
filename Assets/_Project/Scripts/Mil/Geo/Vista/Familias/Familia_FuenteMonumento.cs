@@ -18,8 +18,8 @@ namespace SP.Mil.Geo.Vista
                 c.Revolucion(piedra, default, new[] { new Vector2(0f, 0f), new Vector2(radio, 0f), new Vector2(radio * 0.96f, alto * 0.75f), new Vector2(radio * 1.02f, alto), new Vector2(radio * 0.87f, alto), new Vector2(radio * 0.84f, alto * 0.35f), new Vector2(0f, alto * 0.35f) }, default, lados);
                 c.Cilindro("agua", new Vector3(0f, alto * 0.55f, 0f), radio * 0.865f, alto * 0.45f, default, lados);
             }
-            void Chorro(Vector3 p0, Vector3 cima, Vector3 p1, float radio = 0.03f) =>
-                c.Tubo("agua", new[] { p0, Vector3.Lerp(p0, cima, 0.6f) + Vector3.up * (cima.y - p0.y) * 0.25f, cima, Vector3.Lerp(cima, p1, 0.55f) + Vector3.up * (cima.y - p1.y) * 0.25f, p1 }, radio, 5, radio * 0.4f);
+            void Chorro(Vector3 p0, Vector3 cima, Vector3 p1, float radio = 0.045f) =>
+                c.Tubo("metal_claro", new[] { p0, Vector3.Lerp(p0, cima, 0.6f) + Vector3.up * (cima.y - p0.y) * 0.25f, cima, Vector3.Lerp(cima, p1, 0.55f) + Vector3.up * (cima.y - p1.y) * 0.25f, p1 }, radio, 5, radio * 0.4f);
 
             if (tipo == "platos")
             {
@@ -36,7 +36,7 @@ namespace SP.Mil.Geo.Vista
                 using (c.Detalle()) for (int i = 0; i < 4; i++)
                 {
                     var d = G.Eje(Vector3.up, i * 90f + 45f) * Vector3.forward;
-                    Chorro(d * r * 0.5f + Vector3.up * h * 0.54f, d * r * 0.62f + Vector3.up * h * 0.5f, d * r * 0.72f + Vector3.up * 0.42f, 0.025f);
+                    Chorro(d * r * 0.5f + Vector3.up * h * 0.54f, d * r * 0.62f + Vector3.up * h * 0.5f, d * r * 0.72f + Vector3.up * 0.42f, 0.045f);
                 }
             }
             else if (tipo == "octogonal")
@@ -44,7 +44,7 @@ namespace SP.Mil.Geo.Vista
                 c.Cilindro(base_, new Vector3(0f, 0.05f, 0f), r * 1.12f, 0.1f, default, 8);
                 Pileta(r, 0.45f, 8);
                 c.Cilindro(base_, new Vector3(0f, 0.45f, 0f), r * 0.14f, 0.55f, default, 8);
-                Chorro(new Vector3(0f, 0.7f, 0f), new Vector3(0f, h, 0f), new Vector3(0.06f, h * 0.9f, 0f), 0.08f);
+                Chorro(new Vector3(0f, 0.7f, 0f), new Vector3(0f, h, 0f), new Vector3(0.06f, h * 0.9f, 0f), 0.11f);
                 for (int i = 0; i < 8; i++)
                 {
                     var d = G.Eje(Vector3.up, i * 45f) * Vector3.forward;
@@ -65,7 +65,7 @@ namespace SP.Mil.Geo.Vista
                 {
                     float x = (i - 2) * a * 0.18f, alto = h * (1f - Mathf.Abs(i - 2) * 0.22f);
                     c.Cilindro(base_, new Vector3(x, 0.33f, 0f), 0.09f, 0.12f, default, 8);
-                    Chorro(new Vector3(x, 0.36f, 0f), new Vector3(x, alto, 0f), new Vector3(x + 0.05f, alto * 0.85f, 0f), 0.07f);
+                    Chorro(new Vector3(x, 0.36f, 0f), new Vector3(x, alto, 0f), new Vector3(x + 0.05f, alto * 0.85f, 0f), 0.11f);
                 }
             }
             else if (tipo == "obelisco")

@@ -70,6 +70,15 @@ namespace SP.Mil.Geo.Vista
                 c.Caja(cuarto, new Vector3(0f, 3.66f, 0f), new Vector3(0.5f, 0.16f, 0.24f), 0.05f);
                 c.Cilindro(cuarto, new Vector3(-a * 0.8f, 0.15f, -b * 0.3f), 0.28f, 0.3f, default, 10);
             }
+            else if (extra == "poste_caido")
+            {
+                // farola volteada: cruza el hoyo y la cabeza queda apoyada en el borde opuesto
+                var pie = new Vector3(-a * 0.8f, 0f, -b * 0.3f);
+                var cabeza = new Vector3(a * 0.55f, h * 0.75f, b * 0.75f);
+                c.Tubo(cano, new[] { pie, pie + new Vector3(a * 0.08f, 1.3f, 0f), new Vector3(a * 0.05f, 1.5f, b * 0.35f), cabeza }, 0.09f, 8, 0.06f);
+                c.Caja(cuarto, cabeza, new Vector3(0.5f, 0.16f, 0.24f), 0.05f, new Vector3(0f, -20f, -15f));
+                c.Cilindro(cuarto, new Vector3(pie.x, 0.15f, pie.z), 0.28f, 0.3f, default, 10);
+            }
             else if (extra == "agua")
             {
                 void Charco(Vector3 o, float rx, float rz) { using (c.Grupo(o, default, new Vector3(rx, 1f, rz))) c.Cilindro("agua", new Vector3(0f, h * 0.22f, 0f), 0.52f, 0.05f, default, 20, 0f); }

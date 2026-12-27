@@ -41,9 +41,22 @@ namespace SP.Mil.Geo.Vista
                 if (remate == "estacas")
                     for (int i = 0; i <= 2; i++) { En(total * (0.1f + 0.4f * i), out var p, out _); c.Tronco("madera", p + new Vector3(0f, (tope + 0.35f) * 0.5f, -hondo * 0.55f), 0.055f, 0.04f, tope + 0.35f, default, 8); }
                 if (remate == "chapa")
-                    { En(total * 0.5f, out var p, out var r); c.Caja("oxido", p + new Vector3(0f, tope + 0.19f, 0f), new Vector3(total * 0.45f, 0.4f, 0.03f), 0.008f, new Vector3(-8f, r, 0f)); }
+                    {
+                        En(total * 0.5f, out var p, out var r);
+                        using (c.Grupo(p, new Vector3(0f, r, 0f)))
+                        {
+                            c.Caja("oxido", new Vector3(0f, tope + 0.19f, 0f), new Vector3(total * 0.45f, 0.4f, 0.03f), 0.008f, new Vector3(-8f, 0f, 0f));
+                            // Dos estacas clavadas detrás que sostienen la chapa.
+                            for (int s = -1; s <= 1; s += 2) c.Tronco("madera", new Vector3(s * total * 0.17f, (tope + 0.3f) * 0.5f, -0.07f), 0.045f, 0.035f, tope + 0.3f, default, 8);
+                        }
+                    }
                 if (remate == "tronera")
-                    { En(total * 0.5f, out var p, out var r); using (c.Grupo(p, new Vector3(0f, r, 0f))) c.Caja("madera_oscura", new Vector3(0f, tope + 0.04f, 0f), new Vector3(largo * 1.5f, 0.09f, hondo), 0.015f); }
+                    {
+                        // Centrada sobre el hueco: la bolsa que falta no está justo en la mitad si la hilera va trabada.
+                        int h = hileras - 1, n = h % 2 == 0 ? por : por - 1;
+                        En((n / 2 + 0.5f + (h % 2) * 0.5f) * largo * 0.96f, out var p, out var r);
+                        using (c.Grupo(p, new Vector3(0f, r, 0f))) c.Caja("madera_oscura", new Vector3(0f, tope + 0.04f, 0f), new Vector3(largo * 1.5f, 0.09f, hondo), 0.015f);
+                    }
             }
         }
     }

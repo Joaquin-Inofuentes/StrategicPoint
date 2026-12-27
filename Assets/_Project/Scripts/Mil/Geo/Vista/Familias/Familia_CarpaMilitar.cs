@@ -201,7 +201,8 @@ namespace SP.Mil.Geo.Vista
                     for (int k = 0; k < 40; k++)
                     {
                         int i = 1 + az.Next(5), j = 1 + az.Next(5);
-                        var p = Vector3.Lerp(g[i, j], g[i + az.Next(2), j + az.Next(2)], az.Azar(0f, 1f));
+                        int di = az.Next(2);   // sobre una arista de la malla (una diagonal quedaría flotando)
+                        var p = Vector3.Lerp(g[i, j], g[i + di, j + 1 - di], az.Azar(0f, 1f));
                         c.Bolsa(k % 3 != 0 ? c.Mat("m2", "hoja") : c.Mat("m3", "madera"), p + Vector3.up * 0.03f, new Vector3(0.6f, 0.11f, 0.38f), new Vector3(0f, az.Azar(0f, 180f), 0f));
                     }
             }
@@ -211,6 +212,8 @@ namespace SP.Mil.Geo.Vista
                 for (int s = -1; s <= 1; s += 2)
                 {
                     Poste(s * w * 0.45f, d * 0.45f - 0.04f, h + 0.08f);
+                    // el borde bajo de la lona va estaqueado al suelo
+                    Viento(new Vector3(s * w * 0.47f, h * 0.11f, -d * 0.53f), new Vector3(s * w * 0.55f, 0f, -d * 0.53f - 0.2f));
                     Viento(new Vector3(s * w * 0.45f, h, d * 0.45f - 0.04f), new Vector3(s * w * 0.6f, 0f, d * 0.5f + 0.8f));
                     c.Bolsa(oscuro, new Vector3(s * w * 0.22f, 0.1f, 0.1f), new Vector3(d * 0.75f, 0.18f, 0.55f), new Vector3(0f, 90f, 0f));
                     c.Bolsa(cuerda, new Vector3(s * w * 0.22f, 0.18f, d * 0.34f), new Vector3(0.4f, 0.14f, 0.26f));

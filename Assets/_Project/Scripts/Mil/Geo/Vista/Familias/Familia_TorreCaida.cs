@@ -101,7 +101,7 @@ namespace SP.Mil.Geo.Vista
                 var p = new Vector3(L * 0.22f, R * 0.98f + 0.208f * L * 0.225f, 0f);
                 c.Cilindro("metal_claro", p, R, L * 0.45f, new Vector3(0f, 0f, -102f), 18, 0.1f);
                 using (c.Detalle()) for (int i = -1; i <= 1; i++) c.Toro("oxido", p + G.Euler(new Vector3(0f, 0f, -102f)) * new Vector3(0f, i * L * 0.16f, 0f), R, 0.07f, new Vector3(0f, 0f, -102f), 18, 5);
-                c.Tubo("oxido", new[] { new Vector3(-L * 0.45f + 0.5f, H, -D * 0.26f), new Vector3(-L * 0.45f + 0.5f, H, D * 0.26f), new Vector3(-L * 0.1f, H * 0.7f, D * 0.2f) }, 0.08f, 6);
+                c.Tubo("oxido", new[] { new Vector3(-L * 0.45f + 0.5f, H, -D * 0.26f), new Vector3(-L * 0.45f + 0.5f, H, D * 0.26f), new Vector3(-L * 0.12f + 0.9f, H * 0.45f, D * 0.2625f) }, 0.08f, 6);
                 c.ColisionCaja(p, new Vector3(L * 0.45f, R * 1.8f, R * 2f));
             }
             else if (tipo == "campanario")
@@ -112,7 +112,7 @@ namespace SP.Mil.Geo.Vista
                 for (int i = 0; i < 3; i++) c.Caja("piedra", new Vector3(x + (i == 1 ? W : -W) * 0.38f, H * 0.6f + H * (i == 0 ? 0.18f : 0.11f), (i == 2 ? W : -W) * 0.38f), new Vector3(W * 0.22f, H * (i == 0 ? 0.36f : 0.22f), W * 0.22f), 0.05f);
                 using (c.Grupo(new Vector3(L * 0.25f, W * 0.43f, W * 0.15f), new Vector3(0f, 15f, -99f)))
                 {
-                    c.Tronco("madera_oscura", new Vector3(0f, 0f, 0f), W * 0.55f, 0.06f, H * 0.5f, default, 4);
+                    c.Tronco("madera", new Vector3(0f, 0f, 0f), W * 0.55f, 0.06f, H * 0.5f, default, 4);
                     c.Esfera("oxido", new Vector3(0f, H * 0.27f, 0f), Vector3.one * 0.2f, default, 8);
                 }
                 c.Revolucion("oxido", new Vector3(x + W * 0.9f, 0f, W * 0.55f), new[] { new Vector2(0.5f, 0f), new Vector2(0.38f, 0.14f), new Vector2(0.3f, 0.55f), new Vector2(0.12f, 0.72f), new Vector2(0f, 0.74f) }, default, 14);

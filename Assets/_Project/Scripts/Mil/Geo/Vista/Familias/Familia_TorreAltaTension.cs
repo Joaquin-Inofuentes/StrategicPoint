@@ -34,7 +34,7 @@ namespace SP.Mil.Geo.Vista
         {
             using (c.Detalle())
             {
-                Barra(p, p - Vector3.up * largo, 0.025f, oscuro);
+                Barra(p, p - Vector3.up * largo, 0.04f, aislante);   // cadena clara: si no, los discos parecen sueltos
                 for (int i = 1; i <= 3; i++) c.Cilindro(aislante, p - Vector3.up * (largo * i / 3.4f), 0.13f, 0.07f, default, 8, 0f);
             }
         }
@@ -170,7 +170,7 @@ namespace SP.Mil.Geo.Vista
                     for (int s = -1; s <= 1; s += 2)
                     {
                         c.Tubo(hierro, new[] { V(0f, yf - 0.3f, 0f), V(s * W * 0.22f, yf + H * 0.12f, 0f), V(s * W * 0.36f, H, 0f) }, 0.36f, 8, 0.16f);
-                        Aislador(V(s * W * 0.36f, H * 0.83f, 0.4f), 1.2f);
+                        Aislador(V(s * W * 0.33f, H * 0.83f, 0.45f), 1.2f);
                         c.Tubo(hierro, new[] { V(s * W * 0.3f, H * 0.83f, 0f), V(s * W * 0.33f, H * 0.83f, 0.45f) }, 0.07f, 6);
                     }
                     c.Tubo(hierro, new[] { V(-W * 0.33f, H * 0.88f, 0f), V(W * 0.33f, H * 0.88f, 0f) }, 0.13f, 8);

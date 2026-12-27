@@ -123,7 +123,11 @@ namespace SP.Mil.Geo.Vista
                         float a = largo * 0.14f + z * 0.5f, s = f.F("lira", 1.6f);
                         Cano(c, mat, hierro, r, new Vector3(x0, y, z), new Vector3(-a, y, z), new Vector3(-a, y + s, z), new Vector3(a, y + s, z), new Vector3(a, y, z), new Vector3(x1, y, z));
                     }
-                    else if (forma == "sube") Cano(c, mat, hierro, r, new Vector3(x0 + t * 0.35f, 0f, z), new Vector3(x0 + t * 0.35f, y, z), new Vector3(x1, y, z));
+                    else if (forma == "sube")
+                    {
+                        float xs = x0 + t * 0.35f + (niveles - 1 - n) * (tubos * 0.35f + 0.1f);   // cada nivel sube por su lugar
+                        Cano(c, mat, hierro, r, new Vector3(xs, 0f, z), new Vector3(xs, y, z), new Vector3(x1, y, z));
+                    }
                     else if (forma == "baja")
                     {
                         float a = x1 - 0.3f - t * 0.3f;

@@ -35,7 +35,7 @@ namespace SP.Mil.Geo.Vista
         void Carga(string tipo, Vector3 desde, float largoCable)
         {
             var p = desde + Vector3.down * largoCable;
-            Barra(Cable, desde, p, 0.05f);
+            Barra(acero, desde, p, 0.09f);
             if (tipo == "contenedor")
             {
                 c.Caja(Cable, p, V(1.6f, 0.2f, 3f), 0.04f);

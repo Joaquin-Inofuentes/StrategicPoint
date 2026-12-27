@@ -70,7 +70,7 @@ namespace SP.Mil.Geo.Vista
                 Fuste(0.7f, H - 0.7f - hl, r, r * 0.72f, franjas, 4, 45f);
                 c.Caja(cuerpo, V(0f, H - hl - 0.15f, 0f), V(W * 0.92f, 0.3f, W * 0.92f), 0.08f);
                 Linterna(H - hl - 0.05f, r * 0.35f);
-                c.Arco(franja, V(0f, 0.7f, W * 0.5f - 0.05f), 0.9f, 0.6f, 0.2f, 0.25f, default, 10);
+                c.Arco(franja, V(0f, 2.12f, W * 0.47f), 0.85f, 0.45f, 0.18f, 0.25f, default, 10);   // dintel sobre la puerta
                 c.Caja(Hierro, V(0f, 1.4f, W * 0.47f), V(0.85f, 1.5f, 0.14f), 0.03f);
                 c.ColisionCaja(V(0f, H * 0.5f, 0f), V(W, H, W));
             }
@@ -194,7 +194,9 @@ namespace SP.Mil.Geo.Vista
                 c.Tronco(Hierro, V(0f, H * 0.87f, 0.62f), 0.25f, 0.08f, 0.18f, default, 12);
                 c.Cilindro(luz, V(0f, H * 0.87f - 0.22f, 0.62f), 0.14f, 0.3f, default, 10);
                 c.Cilindro(Hierro, V(0f, H * 0.87f - 0.4f, 0.62f), 0.17f, 0.07f, default, 10);
-                c.Toro(franja, V(0f, H * 0.55f, 0f), 0.3f, 0.07f, V(90f, 0f, 0f), 16, 8);
+                // salvavidas colgado de un gancho, por delante de la columna
+                c.Tubo(Hierro, new[] { V(0f, H * 0.55f + 0.32f, 0f), V(0f, H * 0.55f + 0.32f, 0.2f) }, 0.035f, 6);
+                c.Toro(franja, V(0f, H * 0.55f, 0.16f), 0.3f, 0.07f, V(90f, 0f, 0f), 16, 8);
                 c.ColisionCapsula(V(0f, H * 0.5f, 0f), r * 0.5f, H);
             }
         }

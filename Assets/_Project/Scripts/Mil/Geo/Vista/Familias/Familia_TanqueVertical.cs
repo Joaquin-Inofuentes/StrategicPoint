@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SP.Mil.Geo.Vista
 {
-    // Tanque de almacenamiento. E: tapa (domo|cono|plana|esfera), patas (0,3,4,6), aros, acceso (nada|escalera|pasarela|cano)
+    // Tanque de almacenamiento. E: tapa (domo|cono|plana|esfera), patas (0,3,4,6), aros, acceso (nada|escalera|pasarela|cano|torre)
     [FamiliaMil("tanque_vertical", "industrial")]
     public sealed class Familia_TanqueVertical : IFamiliaGeo
     {
@@ -34,6 +34,26 @@ namespace SP.Mil.Geo.Vista
                 {
                     c.Toro(pintura, new Vector3(0f, zocalo + r * 0.92f, 0f), r, 0.04f, default, 22, 6);
                     c.Cilindro(herraje, new Vector3(0f, zocalo + r * 1.92f, 0f), r * 0.25f, 0.18f, default, 12);
+                }
+                if (acceso == "torre")
+                {
+                    // Torre de escalera al costado y puente hasta la boca.
+                    float x = r + 0.9f, top = zocalo + r * 1.92f + 0.12f;
+                    for (int s = -1; s <= 1; s += 2)
+                        for (int k = -1; k <= 1; k += 2) c.Tubo(herraje, new[] { new Vector3(x + s * 0.4f, 0f, k * 0.4f), new Vector3(x + s * 0.4f, top + 0.9f, k * 0.4f) }, 0.06f, 6);
+                    c.Caja(herraje, new Vector3(x * 0.5f + 0.2f, top, 0f), new Vector3(x + 0.6f, 0.1f, 0.8f), 0.02f);
+                    using (c.Detalle())
+                    {
+                        int tramos = 5;
+                        for (int i = 0; i < tramos; i++)
+                        {
+                            float y0 = top * i / tramos, y1 = top * (i + 1) / tramos, s = i % 2 == 0 ? 0.4f : -0.4f;
+                            c.Tubo(pintura, new[] { new Vector3(x - s, y0 + 0.05f, 0.4f), new Vector3(x + s, y1, 0.4f) }, 0.05f, 6);
+                            c.Caja(herraje, new Vector3(x, y1, 0f), new Vector3(0.86f, 0.05f, 0.86f), 0.01f);
+                        }
+                        for (int k = -1; k <= 1; k += 2) c.Tubo(pintura, new[] { new Vector3(0f, top + 0.9f, k * 0.4f), new Vector3(x + 0.4f, top + 0.9f, k * 0.4f) }, 0.035f, 5);
+                        for (int k = -1; k <= 1; k += 2) c.Tubo(herraje, new[] { new Vector3(0.3f, top, k * 0.4f), new Vector3(0.3f, top + 0.9f, k * 0.4f) }, 0.03f, 5);
+                    }
                 }
             }
             else

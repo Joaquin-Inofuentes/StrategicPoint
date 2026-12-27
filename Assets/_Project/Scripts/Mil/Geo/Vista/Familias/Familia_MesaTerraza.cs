@@ -135,6 +135,7 @@ namespace SP.Mil.Geo.Vista
                     c.Revolucion(tela, new Vector3(0f, 1.15f, 0f), new[] { new Vector2(0.04f, 0f), new Vector2(0.17f, 0.2f), new Vector2(0.11f, 0.55f), new Vector2(0.14f, 0.75f), new Vector2(0.02f, 1.3f) }, default, 9);
                     using (c.Detalle()) c.Toro(metal, new Vector3(0f, 1.7f, 0f), 0.115f, 0.014f, default, 12, 5);
                     c.Esfera(metal, new Vector3(0f, 2.46f, 0f), Vector3.one * 0.045f, default, 8);
+                    c.Cilindro("hormigon", new Vector3(0f, 0.06f, 0f), 0.3f, 0.12f, default, 14, 0.03f);
                 }
             }
             else if (som == "lateral")

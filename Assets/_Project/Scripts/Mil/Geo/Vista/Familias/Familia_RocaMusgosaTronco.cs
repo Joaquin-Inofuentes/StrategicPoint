@@ -88,7 +88,7 @@ namespace SP.Mil.Geo.Vista
                     Peña(c, piedra, new Vector3(a * 0.55f, 0f, -z * 0.15f), new Vector3(a * 0.2f, h * 0.34f, z * 0.45f), 4);
                     c.Tubo(Madera, new[] { new Vector3(-a, h * 0.95f, z * 0.1f), new Vector3(-a * 0.6f, h * 0.86f, 0f), new Vector3(a * 0.2f, h * 0.58f, -z * 0.05f), new Vector3(a, h * 0.16f, z * 0.1f) }, h * 0.17f, 10, h * 0.12f);
                     c.Tubo(Madera, new[] { new Vector3(-a * 0.15f, h * 0.7f, 0f), new Vector3(0f, h * 1.05f, z * 0.45f), new Vector3(a * 0.05f, h * 1.2f, z * 0.8f) }, h * 0.07f, 7, h * 0.03f);
-                    using (c.Detalle()) c.Tubo(Musgo, new[] { new Vector3(-a * 0.35f, h * 0.93f, 0f), new Vector3(a * 0.35f, h * 0.66f, -z * 0.05f) }, h * 0.09f, 7, h * 0.05f);
+                    using (c.Detalle()) c.Tubo(Musgo, new[] { new Vector3(-a * 0.5f, h * 0.91f, 0f), new Vector3(-a * 0.1f, h * 0.775f, -z * 0.02f), new Vector3(a * 0.2f, h * 0.67f, -z * 0.04f), new Vector3(a * 0.45f, h * 0.53f, -z * 0.02f) }, h * 0.11f, 7, h * 0.07f);
                     Helecho(c, new Vector3(a * 0.05f, 0.05f, z * 0.55f), a * 0.24f, 12);
                     break;
                 case "helechos":

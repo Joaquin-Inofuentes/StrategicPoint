@@ -8,7 +8,7 @@ namespace SP.Mil.Geo.Vista
     public sealed class Familia_CabriaRedes : IFamiliaGeo
     {
         ConstructorGeo c;
-        const string Red = "lona", Palo = "madera";
+        const string Red = "lona", Hilo = "arena", Palo = "madera";   // Hilo: la malla se ve sobre fondo oscuro
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
         // Red de hilos entre cuatro esquinas, con comba.
@@ -19,13 +19,13 @@ namespace SP.Mil.Geo.Vista
             {
                 var p = new Vector3[5];
                 for (int k = 0; k < 5; k++) p[k] = P(i / (float)nu, k / 4f);
-                c.Tubo(Red, p, r, 4);
+                c.Tubo(Hilo, p, r, 4);
             }
             for (int j = 0; j <= nv; j++)
             {
                 var p = new Vector3[5];
                 for (int k = 0; k < 5; k++) p[k] = P(k / 4f, j / (float)nv);
-                c.Tubo(Red, p, r, 4);
+                c.Tubo(Hilo, p, r, 4);
             }
         }
 
@@ -154,16 +154,16 @@ namespace SP.Mil.Geo.Vista
                 }
                 c.Toro("acero_oscuro", cima, 0.16f, 0.06f, V(0f, 0f, 90f), 12, 6);
                 c.Toro(m, cima + V(0f, -0.14f, 0f), 0.17f, 0.04f, default, 12, 5);
-                c.Tubo(Red, new[] { cima + V(0f, -0.1f, 0.14f), V(0f, H * 0.58f, 0.1f) }, 0.03f, 6);
+                c.Tubo(Hilo, new[] { cima + V(0f, -0.1f, 0.14f), V(0f, H * 0.58f, 0.1f) }, 0.03f, 6);
                 float r = W * 0.22f, y = H * 0.4f;
                 c.Toro("acero_oscuro", V(0f, y, 0.1f), r, 0.035f, default, 18, 6);
                 for (int i = 0; i < 6; i++)
                 {
                     var d = G.Eje(Vector3.up, i * 60f) * Vector3.forward * r;
                     var o = V(0f, 0f, 0.1f);
-                    c.Tubo(Red, new[] { V(0f, H * 0.59f, 0.1f), d + o + V(0f, y, 0f), d * 0.8f + o + V(0f, y * 0.6f, 0f), o + V(0f, y * 0.3f, 0f) }, 0.018f, 4);
+                    c.Tubo(Hilo, new[] { V(0f, H * 0.59f, 0.1f), d + o + V(0f, y, 0f), d * 0.8f + o + V(0f, y * 0.6f, 0f), o + V(0f, y * 0.3f, 0f) }, 0.018f, 4);
                 }
-                c.Toro(Red, V(0f, y * 0.6f, 0.1f), r * 0.8f, 0.018f, default, 14, 4);
+                c.Toro(Hilo, V(0f, y * 0.6f, 0.1f), r * 0.8f, 0.018f, default, 14, 4);
                 c.Esfera("metal_claro", V(0f, y * 0.55f, 0.1f), V(r * 0.65f, r * 0.45f, r * 0.65f), default, 10);
                 c.ColisionCapsula(V(0f, H * 0.5f, 0f), W * 0.2f, H);
             }

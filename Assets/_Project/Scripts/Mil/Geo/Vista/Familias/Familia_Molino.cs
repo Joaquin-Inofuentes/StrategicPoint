@@ -228,11 +228,18 @@ namespace SP.Mil.Geo.Vista
                             using (c.Grupo(G.Eje(Vector3.up, a) * Vector3.forward * R, new Vector3(0f, a, 0f)))
                             {
                                 c.Caja(pie, new Vector3(0f, h * 0.5f, 0f), new Vector3(1.22f, h, 0.45f), 0.08f);
-                                using (c.Detalle()) c.Caja("piedra_oscura", new Vector3(r.Azar(-0.2f, 0.2f), h + 0.1f, 0f), new Vector3(0.55f, 0.28f, 0.4f), 0.07f);
+                                using (c.Detalle()) c.Caja(pie, new Vector3(r.Azar(-0.25f, 0.25f), h + 0.02f, 0f), new Vector3(0.6f, 0.34f, 0.42f), 0.07f, new Vector3(0f, 0f, r.Azar(-28f, 28f)));
                             }
                         }
                         c.Tubo(madO, new[] { new Vector3(0.4f, 0.1f, 3.6f), new Vector3(-0.3f, 2.5f, 2.1f) }, 0.1f, 6);
                         c.Tubo(madO, new[] { new Vector3(-1.2f, 0.08f, 3.2f), new Vector3(1.4f, 0.12f, 3.7f) }, 0.09f, 6);
+                        // Aspa caída contra el muro: lo que delata que la torre era un molino.
+                        using (c.Grupo(new Vector3(-1.3f, 0.06f, 3.45f), new Vector3(-28f, 12f, -14f)))
+                        {
+                            c.Caja(madO, new Vector3(0f, 1.6f, 0f), new Vector3(0.14f, 3.2f, 0.1f), 0.015f);
+                            c.Caja("lona", new Vector3(0.45f, 1.95f, -0.03f), new Vector3(0.7f, 2.2f, 0.03f), 0.005f);
+                            for (int k = 0; k < 5; k++) c.Caja(madO, new Vector3(0.42f, 0.95f + 0.5f * k, 0.01f), new Vector3(0.82f, 0.07f, 0.05f), 0.008f);
+                        }
                         using (c.Detalle()) for (int i = 0; i < 6; i++) c.Roca(pie, new Vector3(r.Azar(-1.8f, 1.8f), 0.15f, r.Azar(2.4f, 3.4f)), Vector3.one * r.Azar(0.18f, 0.35f), i, 0.3f, default, 0.5f, 1);
                         c.ColisionCaja(new Vector3(0f, 1.8f, -R), new Vector3(3.4f, 3.6f, 0.5f));
                         c.ColisionCaja(new Vector3(R, 1.8f, 0f), new Vector3(0.5f, 3.6f, 3.4f));

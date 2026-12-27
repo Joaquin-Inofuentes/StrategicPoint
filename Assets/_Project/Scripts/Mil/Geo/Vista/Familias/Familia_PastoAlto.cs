@@ -73,10 +73,10 @@ namespace SP.Mil.Geo.Vista
                     var lam = new Forma { DosCaras = true };
                     for (int k = 0; k < 15; k++)
                     {
-                        float al = az.Azar(0.5f, 1f) * h, dx = az.Azar(0.5f, 1f) * a * 0.95f, dz = az.Azar(-0.2f, 0.2f) * z, ox = az.Azar(-0.08f, 0.08f) * a, oz = az.Azar(-0.08f, 0.08f) * z;
+                        float al = az.Azar(0.5f, 1f) * h, dx = az.Azar(0.4f, 0.75f) * a * 0.95f, dz = az.Azar(-0.2f, 0.2f) * z, ox = az.Azar(-0.08f, 0.08f) * a, oz = az.Azar(-0.08f, 0.08f) * z;
                         if (lod == 1 && k % 3 != 0) continue;
                         if (lod == 2 && k % 7 != 0) continue;
-                        Brizna(lam, b + new Vector3(ox, 0f, oz), new Vector3(dx, 0f, dz), al, al * 0.3f, h * 0.022f * (lod == 0 ? 1f : 2f), lod);
+                        Brizna(lam, b + new Vector3(ox, 0f, oz), new Vector3(dx, 0f, dz), al, al * 0.55f, h * 0.045f * (lod == 0 ? 1f : 1.6f), lod);
                     }
                     c.Pieza(lam, seco);
                 }

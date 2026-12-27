@@ -99,12 +99,12 @@ namespace SP.Mil.Geo.Vista
                     {
                         float g = i * 360f / 7f;
                         var d = G.Eje(Vector3.up, g) * Vector3.forward;
-                        Cristal(c, i % 2 == 0 ? luz : "vidrio", new Vector3(d.x * a * 0.3f, h * 0.08f, d.z * z * 0.3f), a * r.Azar(0.09f, 0.15f), h * r.Azar(0.35f, 0.65f), new Vector3(r.Azar(25f, 48f), g, 0f));
+                        Cristal(c, i % 2 == 0 ? luz : "metal_claro", new Vector3(d.x * a * 0.3f, h * 0.08f, d.z * z * 0.3f), a * r.Azar(0.09f, 0.15f), h * r.Azar(0.35f, 0.65f), new Vector3(r.Azar(25f, 48f), g, 0f));
                     }
                     break;
                 case "monolito":
                     Base(a, z, h * 0.12f, 1);
-                    Cristal(c, "vidrio", new Vector3(-a * 0.1f, 0f, 0f), a * 0.42f, h, new Vector3(0f, 10f, -9f));
+                    Cristal(c, "metal_claro", new Vector3(-a * 0.1f, 0f, 0f), a * 0.42f, h, new Vector3(0f, 10f, -9f));
                     Cristal(c, luz, new Vector3(a * 0.4f, 0f, z * 0.15f), a * 0.2f, h * 0.5f, new Vector3(0f, 40f, -28f));
                     Cristal(c, luz, new Vector3(-a * 0.45f, 0f, -z * 0.2f), a * 0.14f, h * 0.3f, new Vector3(0f, 0f, 30f));
                     break;
@@ -121,7 +121,7 @@ namespace SP.Mil.Geo.Vista
                     {
                         float g = i * 2.4f, d = Mathf.Sqrt((i + 0.5f) / 16f) * 0.62f;
                         var p = new Vector3(Mathf.Cos(g) * d * a, h * 0.45f + Mathf.Sin(g) * d * h * 0.55f, -z * 0.25f);
-                        Cristal(c, i % 3 == 0 ? "vidrio" : luz, p, a * 0.08f, z * r.Azar(0.45f, 0.8f), new Vector3(90f - Mathf.Sin(g) * d * 40f, Mathf.Cos(g) * d * 45f, 0f));
+                        Cristal(c, i % 3 == 0 ? "metal_claro" : luz, p, a * 0.08f, z * r.Azar(0.45f, 0.8f), new Vector3(90f - Mathf.Sin(g) * d * 40f, Mathf.Cos(g) * d * 45f, 0f));
                     }
                     break;
                 }

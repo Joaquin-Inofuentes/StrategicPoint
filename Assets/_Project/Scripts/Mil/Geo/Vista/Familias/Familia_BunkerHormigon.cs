@@ -144,7 +144,14 @@ namespace SP.Mil.Geo.Vista
             {
                 for (int s = -1; s <= 1; s += 2)
                     c.Extrusion(H, new Vector3(s * (w * 0.5f + 0.9f), 0f, d * 0.45f), new[] { new Vector2(-1.2f, 0f), new Vector2(1.2f, 0f), new Vector2(1.2f, s > 0 ? 0.45f : h * 0.95f), new Vector2(-1.2f, s > 0 ? h * 0.95f : 0.45f) }, 0.35f, new Vector3(0f, -s * 32f, 0f));
-                c.Caja(O, new Vector3(0f, h * 0.83f, d * 0.5f + 0.12f), new Vector3(w * 0.8f, 0.14f, 0.6f), 0.03f, new Vector3(18f, 0f, 0f));
+                if (planta == "cuna")
+                {
+                    // frente en punta: una visera pegada a cada cara
+                    float ex = w * 0.5f, ez = d * 0.4f, largo = Mathf.Sqrt(ex * ex + ez * ez), ang = Mathf.Atan2(ez, ex) * Mathf.Rad2Deg;
+                    for (int s = -1; s <= 1; s += 2)
+                        c.Caja(O, new Vector3(s * (ex * 0.5f + ez / largo * 0.12f), h * 0.83f, d * 0.3f + ex / largo * 0.12f), new Vector3(largo * 0.9f, 0.14f, 0.6f), 0.03f, new Vector3(18f, s * ang, 0f));
+                }
+                else c.Caja(O, new Vector3(0f, h * 0.83f, d * 0.5f + 0.12f), new Vector3(w * 0.8f, 0.14f, 0.6f), 0.03f, new Vector3(18f, 0f, 0f));
                 c.Cilindro(M, new Vector3(0f, h * 0.65f, d * 0.5f + 0.65f), 0.09f, 1.4f, new Vector3(90f, 0f, 0f), 10);
                 c.Cilindro(M, new Vector3(0f, h * 0.65f, d * 0.5f + 1.4f), 0.13f, 0.25f, new Vector3(90f, 0f, 0f), 10);
             }
