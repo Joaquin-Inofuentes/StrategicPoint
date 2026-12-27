@@ -109,6 +109,26 @@ namespace SP.Vida.Fauna
             return cache[clave] = a.Cerrar(clave);
         }
 
+        // Tramo de cuerpo de seccion ovalada a lo largo de Z (de z0 a z1), liso entre vertebras: tres aros, el del medio apenas mas lleno.
+        public static Mesh Tronco(float z0, float z1, Vector2 r0, Vector2 r1, int lados = 8)
+        {
+            string clave = "o" + K(z0) + ":" + K(z1) + ":" + K(r0.x) + "," + K(r0.y) + ":" + K(r1.x) + "," + K(r1.y) + ":" + lados;
+            if (cache.TryGetValue(clave, out var m) && m != null) return m;
+            var a = new Armado();
+            float zm = (z0 + z1) * 0.5f; var rm = (r0 + r1) * 0.52f;
+            Vector3 P(float z, Vector2 r, int i) { float g = Mathf.PI * 2f * (i + 0.5f) / lados; return new Vector3(Mathf.Sin(g) * r.x, Mathf.Cos(g) * r.y, z); }
+            var dentro = new Vector3(0f, 0f, zm);
+            for (int i = 0; i < lados; i++)
+            {
+                a.Cara(dentro, P(z0, r0, i), P(z0, r0, i + 1), P(zm, rm, i + 1), P(zm, rm, i));
+                a.Cara(dentro, P(zm, rm, i), P(zm, rm, i + 1), P(z1, r1, i + 1), P(z1, r1, i));
+            }
+            var tapa = new Vector3[lados];
+            for (int i = 0; i < lados; i++) tapa[i] = P(z0, r0, i); a.Cara(dentro, tapa);
+            for (int i = 0; i < lados; i++) tapa[i] = P(z1, r1, i); a.Cara(dentro, tapa);
+            return cache[clave] = a.Cerrar(clave);
+        }
+
         public static Mesh Caja(Vector3 tam) => MallaProcedural.Caja(tam, 0f);
 
         // --------------------------------------------------------------- paleta (32)

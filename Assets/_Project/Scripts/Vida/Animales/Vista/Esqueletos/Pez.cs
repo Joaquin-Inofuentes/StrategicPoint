@@ -76,7 +76,7 @@ namespace SP.Vida.Fauna
             {
                 v[i] = c.Hueso("v" + (i + 1), padre, pos);
                 float k0 = Mathf.Lerp(1f, fin, Mathf.Pow(i / 6f, mor != null ? 2.5f : 1.2f)), k1 = Mathf.Lerp(1f, fin, Mathf.Pow((i + 1) / 6f, mor != null ? 2.5f : 1.2f));
-                c.Elip(v[i], 0, new Vector3(ancho * 0.5f * (k0 + k1) * 0.5f, alto * 0.5f * (k0 + k1) * 0.5f, seg * 0.95f), new Vector3(0f, 0f, -seg * 0.5f));
+                c.Pieza(v[i], 0, Formas.Tronco(seg * 0.2f, -seg * 1.08f, new Vector2(ancho * 0.49f * k0, alto * 0.49f * k0), new Vector2(ancho * 0.49f * k1, alto * 0.49f * k1), c.Lados + 1));
                 padre = v[i]; pos = new Vector3(0f, 0f, -seg);
             }
             var franjas = f.Buscar("franjas");
