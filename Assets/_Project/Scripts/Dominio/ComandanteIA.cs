@@ -33,11 +33,35 @@ namespace SP.Dominio
         };
         public const float SegundosDeRecuperacion = 30f;   // una bandera recien perdida manda dos escuadras
 
-        // Vecinas de cada bandera (A sur, B oeste, C centro, D este, E norte).
-        static readonly int[][] vecinas =
+        // Vecinas de cada bandera, por las distancias del mapa: las dos mas cercanas (con los empates), en los dos sentidos.
+        // En Cruce de Caminos da la red de siempre; en Ciudadela Bruma, la suya.
+        public const float HolguraDeVecindad = 1.05f;
+        int[][] vecinas;
+
+        public static int[][] CalcularVecinas(IReadOnlyList<Vector3> posiciones)
         {
-            new[] { 1, 2, 3 }, new[] { 0, 2, 4 }, new[] { 0, 1, 3, 4 }, new[] { 0, 2, 4 }, new[] { 1, 2, 3 }
-        };
+            int n = posiciones.Count;
+            var es = new bool[n, n];
+            var distancias = new List<float>(n);
+            for (int i = 0; i < n; i++)
+            {
+                distancias.Clear();
+                for (int j = 0; j < n; j++) if (j != i) distancias.Add(Vector3.Distance(posiciones[i], posiciones[j]));
+                distancias.Sort();
+                float tope = distancias[Mathf.Min(1, distancias.Count - 1)] * HolguraDeVecindad;
+                for (int j = 0; j < n; j++)
+                    if (j != i && Vector3.Distance(posiciones[i], posiciones[j]) <= tope) es[i, j] = es[j, i] = true;
+            }
+            var salida = new int[n][];
+            var lista = new List<int>(n);
+            for (int i = 0; i < n; i++)
+            {
+                lista.Clear();
+                for (int j = 0; j < n; j++) if (es[i, j]) lista.Add(j);
+                salida[i] = lista.ToArray();
+            }
+            return salida;
+        }
 
         public sealed class Escuadra
         {
@@ -78,6 +102,7 @@ namespace SP.Dominio
             guarnicion.Clear();
             this.economia = economia;
             banderas = posicionesDeBanderas;
+            vecinas = CalcularVecinas(banderas);
             this.tienda = tienda;
             if (tropa == null)
             {
@@ -128,6 +153,7 @@ namespace SP.Dominio
         void Comprar()
         {
             if (tienda == null || economia == null) return;
+            rechazados.Clear();
             for (int hechas = 0; hechas < MaximoDeComprasPorDecision; hechas++)
             {
                 // Lo siguiente del orden que no este frenado por un tope.
@@ -151,14 +177,20 @@ namespace SP.Dominio
                     if (alternativa == null) return;
                     tipo = alternativa.Value;
                 }
-                if (tienda.Comprar(Bando, tipo, PuntoDeCompra(tipo)) != ResultadoDeCompra.Ok) return;
+                var hecha = tienda.Comprar(Bando, tipo, PuntoDeCompra(tipo));
+                // La tienda puede rechazar lo que las reglas permiten (mortero sin sitio): se saltea y se sigue comprando.
+                if (hecha == ResultadoDeCompra.NoDisponibleParaElBando && rechazados.Add(tipo)) continue;
+                if (hecha != ResultadoDeCompra.Ok) return;
                 if (r == ResultadoDeCompra.Ok) indice = (indice + k + 1) % orden.Length;
                 Compras++;
             }
         }
 
+        readonly HashSet<TipoDeCompra> rechazados = new HashSet<TipoDeCompra>();
+
         ResultadoDeCompra Validar(TipoDeCompra tipo)
-            => CatalogoDeUnidades.Validar(tipo, Bando, economia.Creditos(Bando), tienda.Contar(Bando, tipo), marcador.BanderasDe(Bando));
+            => rechazados.Contains(tipo) ? ResultadoDeCompra.NoDisponibleParaElBando
+                : CatalogoDeUnidades.Validar(tipo, Bando, economia.Creditos(Bando), tienda.Contar(Bando, tipo), marcador.BanderasDe(Bando));
 
         TipoDeCompra? MejorAlcanzable()
         {

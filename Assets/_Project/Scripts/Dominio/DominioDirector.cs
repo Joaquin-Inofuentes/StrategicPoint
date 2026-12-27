@@ -46,6 +46,7 @@ namespace SP.Dominio
         protected override string ClaveDeNivel => "DOMINIO";
         protected override int IdDeProgreso => idDeProgreso;
         protected override bool UsaCaza => false;
+        public override bool UsaRombo => true;   // el HUD es el propio; el rombo con los metros, el de los niveles
 
         // Un record por mapa. Cruce de Caminos conserva la clave de siempre.
         public static string ClaveDeMejorPuntajeDe(int id) => id == ProgresoDeNiveles.IdDominio ? ClaveDeMejorPuntaje : ClaveDeMejorPuntaje + "_" + id;
@@ -151,6 +152,8 @@ namespace SP.Dominio
             Dificultad.ProteccionDelJugador = Dificultad.SinEscala ? Desafio.ProteccionDelJugador : 1f;
             AjustarAguante();
             relojDeContraofensiva = SegundosHastaLaPrimeraContraofensiva;
+            Tablero.HabilitarReagrupamiento(TeamId.Player, true);
+            Tablero.HabilitarReagrupamiento(TeamId.Enemy, Desafio.ReagrupaElRival);
             Tablero.FijarDueno(ReglasDeDominio.BanderaE, TeamId.Enemy);
             Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);   // cada bando arranca con la suya
             // Mapa grande: se tarda 40-60 s en llegar al frente. Los dos abren con el mismo extra (quien tiene vehiculo primero
@@ -201,7 +204,7 @@ namespace SP.Dominio
         // tenerlo todo suma un vehiculo, y al empezar la cuenta de dominio total llegan en el acto.
         void TickContraofensiva(float dt)
         {
-            if (Desafio == null) return;
+            if (Desafio == null || !Desafio.ConContraofensiva) return;
             int propias = Tablero.BanderasDe(TeamId.Player), suyas = Tablero.BanderasDe(TeamId.Enemy);
             bool acorralado = propias >= ReglasDeDominio.CantidadDeBanderas - 1;
             bool apurado = Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero).Soldados <= TropaEnemigaEnApuros;
@@ -216,6 +219,30 @@ namespace SP.Dominio
             if (llegan == 0) return;
             Contraofensivas++;
             if (Application.isPlaying) AvisoUnico.Mostrar("CONTRAOFENSIVA ENEMIGA", 3f, Bandera.ColorDe(TeamId.Enemy));
+        }
+
+        public const string AvisoDeReagrupamiento = "REAGRUPAMIENTO: LLEGAN REFUERZOS";
+        public const string AvisoDeReagrupamientoRival = "REAGRUPAMIENTO ENEMIGO: LE LLEGAN REFUERZOS";
+        public int Reagrupamientos { get; private set; }
+        readonly float[] relojDeRefuerzos = new float[2];
+
+        // El bando que se reagrupa recibe fusileros gratis cada tanto, dentro de su cupo. El reloj corre aunque salga y vuelva
+        // a entrar: entrar y salir no adelanta la tanda.
+        void TickReagrupamiento(float dt)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var bando = (TeamId)i;
+                relojDeRefuerzos[i] = Mathf.Max(0f, relojDeRefuerzos[i] - dt);
+                if (!Tablero.Reagrupando(bando) || relojDeRefuerzos[i] > 0f) continue;
+                relojDeRefuerzos[i] = ReglasDeDominio.SegundosEntreRefuerzosAlReagrupar;
+                int llegan = PedirTanda(bando, CuartelDe(bando).transform.position, ReglasDeDominio.RefuerzosAlReagrupar);
+                if (llegan == 0) continue;
+                Reagrupamientos++;
+                GameLog.Line($"[Dominio] {bando} se reagrupa: llegan {llegan} fusileros");
+                if (Application.isPlaying)
+                    AvisoUnico.Mostrar(bando == TeamId.Player ? AvisoDeReagrupamiento : AvisoDeReagrupamientoRival, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadAlta);
+            }
         }
 
         // Un vehiculo de regalo para el rival, dentro de los topes.
@@ -242,7 +269,7 @@ namespace SP.Dominio
                 avisoDeDominio[i] = etapa;
                 if (!Application.isPlaying || (etapa == 0 && antes == 0)) continue;
                 string texto = etapa == 0 ? "DOMINIO TOTAL CORTADO"
-                    : (bando == TeamId.Player ? "TENES LAS 5: AGUANTALAS " : "EL ENEMIGO TIENE LAS 5: SACALE UNA EN ") + Mathf.CeilToInt(faltan) + " S";
+                    : (bando == TeamId.Player ? "TENÉS LAS 5: AGUANTALAS " : "EL ENEMIGO TIENE LAS 5: SACALE UNA EN ") + Mathf.CeilToInt(faltan) + " S";
                 AvisoUnico.Mostrar(texto, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadCritica);
                 GameLog.Line("[Dominio] " + texto);
             }
@@ -275,6 +302,8 @@ namespace SP.Dominio
             objetivo = -1;
             Desafio = null;
             Contraofensivas = 0;
+            Reagrupamientos = 0;
+            relojDeRefuerzos[0] = relojDeRefuerzos[1] = 0f;
             avisoDeDominio[0] = avisoDeDominio[1] = 0;
         }
 
@@ -323,7 +352,7 @@ namespace SP.Dominio
                 }
             Tablero.Tick(dt);
             Economia.Tick(dt);
-            if (Tablero.Fase != FaseDePartida.Terminada) { TickContraofensiva(dt); TickAvisoDeDominio(); }
+            if (Tablero.Fase != FaseDePartida.Terminada) { TickContraofensiva(dt); TickReagrupamiento(dt); TickAvisoDeDominio(); }
             Tienda.Tick(dt);
             if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
             TickRescate(dt);
@@ -418,7 +447,7 @@ namespace SP.Dominio
             string clave = (defender ? "defender" : "banderas") + propias + "-" + ReglasDeDominio.Letra(b);
             if (faseDeJuego.clave == clave) return;
             faseDeJuego.clave = clave;
-            faseDeJuego.texto = (defender ? "DEFENDE LA BANDERA " : "TOMA LA BANDERA ") + ReglasDeDominio.Letra(b);
+            faseDeJuego.texto = (defender ? "DEFENDÉ LA BANDERA " : "TOMÁ LA BANDERA ") + ReglasDeDominio.Letra(b);
         }
 
         // ---------------------------------------------------------------- ordenes
@@ -453,14 +482,17 @@ namespace SP.Dominio
         }
 
         // Tanda que pide el Oficial Inhibidor: fusileros de su cuartel, sin costo y dentro del tope.
-        int PedirRefuerzos(Vector3 punto, int cantidad)
+        int PedirRefuerzos(Vector3 punto, int cantidad) => PedirTanda(TeamId.Enemy, punto, cantidad);
+
+        int PedirTanda(TeamId bando, Vector3 punto, int cantidad)
         {
             int n = 0;
             for (int i = 0; i < cantidad; i++)
             {
-                var c = Tienda.Conteo(TeamId.Enemy, TipoDeCompra.Fusilero);
-                if (c.Soldados >= CatalogoDeUnidades.TopeDeSoldadosCon(Tablero.BanderasDe(TeamId.Enemy)) + c.TopeExtraDeSoldados) break;
-                if (Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero, punto) != null) n++;
+                var c = Tienda.Conteo(bando, TipoDeCompra.Fusilero);
+                if (c.Soldados >= CatalogoDeUnidades.TopeDeSoldadosCon(Tablero.BanderasDe(bando)) + c.TopeExtraDeSoldados) break;
+                // Los propios sin destino siguen al jugador, como cualquier recluta.
+                if (Tienda.Regalar(bando, TipoDeCompra.Fusilero, bando == TeamId.Enemy ? punto : (Vector3?)null) != null) n++;
             }
             return n;
         }

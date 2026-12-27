@@ -284,15 +284,15 @@ namespace SP.EditorTools
         static readonly string[] R19aTextosEntrarTanque =
         {
             "ENTRAR AL TANQUE (RADIAL)",
-            "Camina hasta el tanque (columna naranja)", "Camina hasta el TANQUE marcado con la columna naranja (W A S D).", "Está al norte, al final del camino de tierra.",
-            "Q → TANQUE → SUBIRME YO", "Estás cerca. MIRA al tanque y mantén [Q]: TANQUE aparece en dorado; elige SUBIRME YO (la cuarta opción). (En este paso [E] está desactivado para que practiques el radial.)", "Apunta al tanque antes de mantener Q. Hay que estar a menos de 7 m.",
+            "Caminá hasta el tanque (columna naranja)", "Caminá hasta el TANQUE marcado con la columna naranja (W A S D).", "Está al norte, al final del camino de tierra.",
+            "Q → TANQUE → SUBIRME YO", "Estás cerca. MIRÁ al tanque y mantené [Q]: TANQUE aparece en dorado; elegí SUBIRME YO (la cuarta opción). (En este paso [E] está desactivado para que practiques el radial.)", "Apuntá al tanque antes de mantener Q. Hay que estar a menos de 7 m.",
         };
         static readonly string[] R19aTextosMiraTanque =
         {
             "MIRA DEL CAÑÓN Y LA METRALLETA",
-            "Clic derecho: miras por la mira del cañón", "Con el CLIC DERECHO miras por el PERISCOPIO del cañón (en la Operación la mira ya viene puesta y [CLIC DERECHO] ALTERNA la mira; acá se mantiene): ventana rectangular con escala de distancia y escalera de elevación (no es la mira de a pie). El cañón gira lento hacia donde apuntas.", "Mantén el botón derecho estando en el asiento del cañón [2].",
-            "[3] la metralleta: mirilla normal", "Suelta, aprieta [3]: la METRALLETA va en el puesto alto del tanque y usa la MIRILLA NORMAL, igual que las torretas fijas (sin zoom ni periscopio). Apunta con el mouse y mantén el CLIC IZQUIERDO para ráfagas.", "El [3] cambia de asiento; la metralleta no lleva mira óptica.",
-            "Suelta y vuelve al cañón [2]", "Suelta el clic derecho y aprieta [2]: la cámara vuelve a la tercera persona.", "Suelta el botón derecho y aprieta 2.",
+            "Clic derecho: mirás por la mira del cañón", "Con el CLIC DERECHO mirás por el PERISCOPIO del cañón (en la Operación la mira ya viene puesta y [CLIC DERECHO] ALTERNA la mira; acá se mantiene): ventana rectangular con escala de distancia y escalera de elevación (no es la mira de a pie). El cañón gira lento hacia donde apuntás.", "Mantené el botón derecho estando en el asiento del cañón [2].",
+            "[3] la metralleta: mirilla normal", "Soltá, apretá [3]: la METRALLETA va en el puesto alto del tanque y usa la MIRILLA NORMAL, igual que las torretas fijas (sin zoom ni periscopio). Apuntá con el mouse y mantené el CLIC IZQUIERDO para ráfagas.", "El [3] cambia de asiento; la metralleta no lleva mira óptica.",
+            "Soltá y volvé al cañón [2]", "Soltá el clic derecho y apretá [2]: la cámara vuelve a la tercera persona.", "Soltá el botón derecho y apretá 2.",
         };
 
         static List<string> R19aTextosDelPaso(TutorialManager.Paso p)

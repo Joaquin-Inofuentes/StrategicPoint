@@ -34,10 +34,10 @@ namespace SP.EditorTools
             KitDePlano.Marcador("M_Charco_3", 2f, -47f);
 
             // Coberturas alternadas a los costados (una cada 7 m) y dos camiones volcados.
-            for (int i = 0; i < 7; i++) KitDePlano.Cob(i % 2 == 0 ? -7f : 7f, -86f + i * 7f);
+            for (int i = 0; i < 7; i++) KitDePlano.Cob(i % 2 == 0 ? -9.5f : 7f, -86f + i * 7f);   // al oeste, fuera del sendero
             KitDePlano.Cubo("Camion_Quemado_1", "Contenedor", -12f, -68f, 2.6f, 2.2f, 6f, 0f, true, 700, 20f);
             KitDePlano.Cubo("Camion_Quemado_2", "Contenedor", 12f, -55f, 2.6f, 2.2f, 6f, 0f, true, 700, -35f);
-            float[,] minas = { { 1.5f, -70f }, { -2f, -63f }, { 2f, -55f }, { -1.5f, -50f } };
+            float[,] minas = { { 3.5f, -70f }, { 0f, -63f }, { 4f, -55f }, { 0.5f, -50f } };
             for (int i = 0; i < minas.GetLength(0); i++) KitDePlano.Marcador("M_Mina_" + (i + 1), minas[i, 0], minas[i, 1]);
 
             // ---- barricada (z = -34): tramos fijos, paso de infanteria de 2,2 m y tramo debil de 10 m
@@ -70,8 +70,8 @@ namespace SP.EditorTools
             KitDePlano.Cob(1.5f, 19f); KitDePlano.Cob(-1.5f, 30f);
             // Una cobertura por punto de accion, del lado contrario a cada carga (el tanque tira desde el norte).
             KitDePlano.Cob(1.6f, 11.5f); KitDePlano.Cob(-1.6f, 21.5f); KitDePlano.Cob(1.6f, 32.5f);
-            // Carril libre de minas, visible (el vestidor le pone material de camino).
-            KitDePlano.Zona("Sendero_Seguro", "Piso", -5.2f, -60f, 2f, 30f, 0.04f);
+            // Carril libre de minas, visible (el vestidor le pone material de camino). 4 m: el blindado entra con holgura.
+            KitDePlano.Zona("Sendero_Seguro", "Piso", -5.2f, -60f, 4f, 30f, 0.04f);
 
             // ---- otra orilla
             KitDePlano.Cob(-6f, 46f); KitDePlano.Cob(6f, 46f); KitDePlano.Cob(-8f, 55f, false); KitDePlano.Cob(8f, 55f, false);

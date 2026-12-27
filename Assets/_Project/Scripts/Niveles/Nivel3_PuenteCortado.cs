@@ -242,7 +242,7 @@ namespace SP.Niveles
             TiempoDeColumna = 0f;
             DibujarZona();
             EnemigoMortero.Aplicar(AparecerEn("Enemigo_Orilla_Mortero", "M_Mortero_2"));
-            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(22f, 6, 1.2f, "norte") }, CrearDeOleada, 11);   // 5 + 6: con tope 10 el ultimo no salia si no moria nadie (00:00 eterno)
+            contraataque = new Oleadas(new[] { new Oleada(3f, 5, 1.2f, "norte"), new Oleada(22f, 6, 1.2f, "norte"), new Oleada(10f, 3, 1.2f, "norte") }, CrearDeOleada, 14);   // 5 + 6 + 3: el tope es el total, o el ultimo no sale si no muere nadie (00:00 eterno)
         }
 
         // El circulo de la zona que hay que sostener.

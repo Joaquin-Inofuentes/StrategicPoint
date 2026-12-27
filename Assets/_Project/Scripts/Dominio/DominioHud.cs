@@ -52,6 +52,8 @@ namespace SP.Dominio
         public SfxKind? UltimoSonido { get; private set; }
         public string TextoCreditos => creditos != null ? creditos.text : "";
         public string TextoAviso => aviso != null ? aviso.text : "";
+        public string TextoObjetivo => objetivoTexto != null ? objetivoTexto.text : "";
+        DominioDirector director;
         public string TextoPuntos(TeamId bando) => bando == this.bando ? puntosPropios.text : puntosRivales.text;
         public Color ColorDeBandera(int i) => fichas[i].Fondo.color;
         public bool ResultadoVisible => resultado != null && resultado.gameObject.activeSelf;
@@ -64,7 +66,7 @@ namespace SP.Dominio
         MandoDeDominio mando;
 
         Font fuente;
-        Text puntosPropios, puntosRivales, reloj, creditos, aviso, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
+        Text puntosPropios, puntosRivales, reloj, creditos, aviso, objetivoTexto, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
         RectTransform tiendaPanel, resultado;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
         readonly List<Articulo> articulos = new List<Articulo>();
@@ -83,6 +85,9 @@ namespace SP.Dominio
             banderas = posicionesDeBanderas;
             this.tienda = tienda;
             this.mando = mando;
+            director = GetComponent<DominioDirector>();
+            if (director != null && Application.isPlaying && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                SP.Operacion.GuiaDeObjetivo.Asegurar();
             fuente = FuentesBelicas.Para(0);
             Armar();
             marcador.Capturada += AlCapturar;
@@ -313,8 +318,8 @@ namespace SP.Dominio
         {
             if (marcador == null || Raiz == null) return;
             var rival = ReglasDeDominio.Rival(bando);
-            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\nVOS  +" + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
-            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\nENEMIGO  +" + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
+            Poner(puntosPropios, marcador.Puntos(bando) + " / " + marcador.Meta + "\n" + (marcador.Reagrupando(bando) ? "REAGRUPANDO  +" : "VOS  +") + marcador.PuntosPorSegundo(bando).ToString("0.#") + "/S");
+            Poner(puntosRivales, marcador.Puntos(rival) + " / " + marcador.Meta + "\n" + (marcador.Reagrupando(rival) ? "REAGRUPANDO  +" : "ENEMIGO  +") + marcador.PuntosPorSegundo(rival).ToString("0.#") + "/S");
             int seg = Mathf.CeilToInt(marcador.Restante);
             float propio = marcador.SegundosDeDominio(bando), ajeno = marcador.SegundosDeDominio(rival);
             if (propio > 0f || ajeno > 0f)
@@ -328,6 +333,8 @@ namespace SP.Dominio
                 reloj.color = Color.white;
             }
             Poner(creditos, "CREDITOS " + economia.Creditos(bando) + "   +" + Mathf.RoundToInt(economia.IngresoPorCiclo(bando)) + " CADA " + (int)Economia.SegundosPorIngreso + " S");
+
+            Poner(objetivoTexto, LineaDeObjetivo());
 
             parpadeo = !parpadeo;
             for (int i = 0; i < fichas.Length; i++)
@@ -359,7 +366,8 @@ namespace SP.Dominio
             {
                 var tropa = tienda.Contar(bando, TipoDeCompra.Fusilero);
                 int mias = marcador.BanderasDe(bando);
-                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + CatalogoDeUnidades.TopeDeSoldadosCon(mias) + "   VEH. " + tropa.Vehiculos + "/" + CatalogoDeUnidades.TopeDeVehiculosCon(mias));
+                Poner(cupoTexto, "TROPA " + tropa.Soldados + "/" + (CatalogoDeUnidades.TopeDeSoldadosCon(mias) + tropa.TopeExtraDeSoldados)
+                    + "   VEH. " + tropa.Vehiculos + "/" + (CatalogoDeUnidades.TopeDeVehiculosCon(mias) + tropa.TopeExtraDeVehiculos));
             }
             for (int i = 0; i < destinos.Count; i++)
                 destinos[i].color = i == Destino + 1 ? UiKit.Primario : Boton;
@@ -372,9 +380,21 @@ namespace SP.Dominio
                 a.Fondo.color = i == cursor ? Elegido : ok ? UiKit.Fila : UiKit.FilaApagada;
                 a.Texto.color = ok ? Color.white : UiKit.TextoSuave;
                 a.Precio.color = ok ? UiKit.Dorado : UiKit.TextoSuave;
-                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando), marcador.BanderasDe(bando)));
+                Poner(a.Motivo, ok ? "DISPONIBLE" : PorQueNo(estado, item, economia.Creditos(bando), marcador.BanderasDeCupo(bando)));
                 a.Motivo.color = ok ? UiKit.Exito : UiKit.Falta;
             }
+        }
+
+        // "TOMÁ/DEFENDÉ LA BANDERA X · 120 m", desde el soldado manejado.
+        string LineaDeObjetivo()
+        {
+            if (director == null || director.Terminado || marcador.Fase == FaseDePartida.Terminada || string.IsNullOrEmpty(director.TextoObjetivo)) return "";
+            var drv = SP.Player.PlayerInputDriver.Activo;
+            var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
+            if (yo == null) return director.TextoObjetivo;
+            var d = director.PuntoObjetivo() - yo.transform.position;
+            d.y = 0f;
+            return director.TextoObjetivo + "  ·  " + Mathf.RoundToInt(d.magnitude) + " m";
         }
 
         void ActualizarMinimapa()
@@ -453,6 +473,11 @@ namespace SP.Dominio
             aviso = Texto(linea, "", 21, Vector2.one * 0.5f, Vector2.zero, new Vector2(556f, 28f));
             aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
+            var guia = Panel(Raiz, "Objetivo", new Vector2(0.5f, 1f), new Vector2(0f, -144f), new Vector2(420f, 24f));
+            guia.GetComponent<Image>().color = Color.clear;
+            objetivoTexto = Texto(guia, "", 17, Vector2.one * 0.5f, Vector2.zero, new Vector2(416f, 24f));
+            objetivoTexto.color = PaletaDeCampo.Objetivo;
+            objetivoTexto.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
 
             var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 196f));
             UiKit.Redondear(ordenes.GetComponent<Image>());

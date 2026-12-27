@@ -82,6 +82,13 @@ namespace SP.Dominio
                 c.TopeExtraDeSoldados = director.Desafio.TropaExtraDelRival;
                 c.TopeExtraDeVehiculos = director.Desafio.VehiculosExtraDelRival;
             }
+            // Reagrupandose, el cupo es el de 3 banderas: la diferencia va como tope extra (lo validan todos igual).
+            if (director != null && director.Tablero != null)
+            {
+                int tiene = director.Tablero.BanderasDe(bando), cupo = director.Tablero.BanderasDeCupo(bando);
+                c.TopeExtraDeSoldados += CatalogoDeUnidades.TopeDeSoldadosCon(cupo) - CatalogoDeUnidades.TopeDeSoldadosCon(tiene);
+                c.TopeExtraDeVehiculos += CatalogoDeUnidades.TopeDeVehiculosCon(cupo) - CatalogoDeUnidades.TopeDeVehiculosCon(tiene);
+            }
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {
@@ -114,7 +121,9 @@ namespace SP.Dominio
         // destino: a donde ir al llegar; en torretas la bandera propia preferida y en apoyos el punto de impacto.
         public ResultadoDeCompra Comprar(TeamId bando, TipoDeCompra tipo, Vector3? destino = null)
         {
+            // Un mortero que no alcanza a su objetivo no se compra (quedaba cobrado y mudo).
             var r = director.Tablero.Fase == FaseDePartida.Terminada
+                    || (tipo == TipoDeCompra.Mortero && destino.HasValue && !SitioDeMortero(bando, destino).HasValue)
                 ? ResultadoDeCompra.NoDisponibleParaElBando
                 : director.Economia.Comprar(bando, tipo, Conteo(bando, tipo));
             Intento?.Invoke(bando, tipo, r);
@@ -315,6 +324,9 @@ namespace SP.Dominio
 
         // Bandera propia sin rivales cerca, la mas proxima a lo que se quiere batir; null si no hay ninguna.
         public const float DistanciaMinimaDeMortero = 20f;
+        // Sin bandera propia dentro del alcance, se monta a esta distancia del objetivo, hacia el lado propio.
+        static readonly float[] DistanciasDeCampoDeMortero = { 45f, 35f, 55f, 28f, 60f };
+        static readonly float[] DesviosDeCampoDeMortero = { 0f, 35f, -35f, 70f, -70f };
 
         public Vector3? SitioDeMortero(TeamId bando, Vector3? objetivo)
         {
@@ -326,11 +338,34 @@ namespace SP.Dominio
                 if (b == null || b.Dueno != bando) continue;
                 var p = b.Posicion + (director.CuartelDe(bando).transform.position - b.Posicion).normalized * 5f;
                 float d = Vector3.Distance(p, objetivo.Value);
-                if (d < DistanciaMinimaDeMortero || d >= mejor || HayRivalCerca(bando, p, DistanciaMinimaDeMortero)) continue;
+                if (d < DistanciaMinimaDeMortero || d > EnemigoMortero.AlcanceMaximo || d >= mejor || HayRivalCerca(bando, p, DistanciaMinimaDeMortero)) continue;
                 mejor = d;
                 sitio = p;
             }
-            return sitio;
+            return sitio ?? SitioDeCampoDeMortero(bando, objetivo.Value);
+        }
+
+        Vector3? SitioDeCampoDeMortero(TeamId bando, Vector3 objetivo)
+        {
+            var casa = director.CuartelDe(bando).transform.position;
+            var hacia = casa - objetivo;
+            hacia.y = 0f;
+            if (hacia.sqrMagnitude < 1f) return null;
+            hacia.Normalize();
+            bool hayMalla = NavMesh.SamplePosition(casa, out _, 6f, NavMesh.AllAreas);
+            foreach (var desvio in DesviosDeCampoDeMortero)
+                foreach (var distancia in DistanciasDeCampoDeMortero)
+                {
+                    var p = objetivo + Quaternion.Euler(0f, desvio, 0f) * hacia * distancia;
+                    if (hayMalla)
+                    {
+                        if (!NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) continue;
+                        p = hit.position;
+                    }
+                    float d = Vector3.Distance(p, objetivo);
+                    if (d >= 25f && d <= 60f && !HayRivalCerca(bando, p, DistanciaMinimaDeMortero)) return p;
+                }
+            return null;
         }
 
         public Soldier CrearSoldado(TeamId bando, TipoDeCompra tipo, Vector3 pos)

@@ -8,6 +8,8 @@ namespace SP.Niveles
         public sealed class Punto
         {
             public int fase;
+            public float reloj;
+            public bool alarma;
             public Vector3 posicion, posicionDelVehiculo;
             public Quaternion rotacionDelVehiculo = Quaternion.identity;
         }

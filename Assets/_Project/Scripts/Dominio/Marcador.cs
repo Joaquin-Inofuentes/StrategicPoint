@@ -27,6 +27,15 @@ namespace SP.Dominio
         public const float DuracionNormal = 12f * 60f, DuracionCorta = 6f * 60f;
         public const float SegundosDeDominioTotal = 30f;
 
+        // REAGRUPAMIENTO (contra la bola de nieve): con esta desventaja en banderas sostenida, el bando usa el cupo de tropa
+        // de BanderasDeCupoAlReagrupar, captura mas rapido y recibe refuerzos (los entrega el director).
+        public const int BanderasDeDesventajaParaReagrupar = 2;
+        public const float SegundosDeDesventajaParaReagrupar = 20f;
+        public const int BanderasDeCupoAlReagrupar = 3;
+        public const float CapturaAlReagrupar = 1.5f;
+        public const int RefuerzosAlReagrupar = 4;
+        public const float SegundosEntreRefuerzosAlReagrupar = 45f;
+
         public static char Letra(int bandera) => (char)('A' + bandera);
 
         // M(n) = 1 + 0,25 x (n - 1): mas banderas, mas puntos.
@@ -105,6 +114,46 @@ namespace SP.Dominio
             return n;
         }
 
+        readonly bool[] puedeReagrupar = new bool[2], reagrupando = new bool[2];
+        readonly double[] enDesventaja = new double[2];
+
+        public event Action<TeamId, bool> ReagrupamientoCambiado;   // (bando, empieza)
+
+        // Sin habilitar (reglas puras) no pasa nada: lo habilita el director segun la dificultad.
+        public void HabilitarReagrupamiento(TeamId bando, bool si)
+        {
+            puedeReagrupar[(int)bando] = si;
+            if (!si) { reagrupando[(int)bando] = false; enDesventaja[(int)bando] = 0; }
+        }
+
+        public bool Reagrupando(TeamId bando) => reagrupando[(int)bando];
+
+        // Banderas que cuentan para el cupo de tropa y de vehiculos.
+        public int BanderasDeCupo(TeamId bando)
+            => reagrupando[(int)bando] ? Math.Max(BanderasDe(bando), ReglasDeDominio.BanderasDeCupoAlReagrupar) : BanderasDe(bando);
+
+        void RevisarReagrupamiento(double dt)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                if (!puedeReagrupar[i]) continue;
+                var bando = (TeamId)i;
+                int desventaja = BanderasDe(ReglasDeDominio.Rival(bando)) - BanderasDe(bando);
+                if (reagrupando[i])
+                {
+                    if (desventaja >= ReglasDeDominio.BanderasDeDesventajaParaReagrupar) continue;
+                    reagrupando[i] = false;
+                    enDesventaja[i] = 0;
+                    ReagrupamientoCambiado?.Invoke(bando, false);
+                    continue;
+                }
+                enDesventaja[i] = desventaja >= ReglasDeDominio.BanderasDeDesventajaParaReagrupar ? enDesventaja[i] + dt : 0;
+                if (enDesventaja[i] < ReglasDeDominio.SegundosDeDesventajaParaReagrupar - Margen) continue;
+                reagrupando[i] = true;
+                ReagrupamientoCambiado?.Invoke(bando, true);
+            }
+        }
+
         public float PuntosPorSegundo(TeamId bando)
         {
             int propias = 0, tomando = 0, suma = 0;
@@ -160,6 +209,7 @@ namespace SP.Dominio
             puntos[0] += PuntosPorSegundo(TeamId.Player) * dt;
             puntos[1] += PuntosPorSegundo(TeamId.Enemy) * dt;
             RevisarFin(dt);
+            if (Fase != FaseDePartida.Terminada) RevisarReagrupamiento(dt);
         }
 
         void AvanzarCaptura(EstadoDeBandera b, double dt)
@@ -184,6 +234,7 @@ namespace SP.Dominio
 
             var bando = ventaja > 0 ? TeamId.Player : TeamId.Enemy;
             double avance = ReglasDeDominio.CapturaPorSegundo * Math.Min(ReglasDeDominio.VentajaMaxima, Math.Abs(ventaja)) * dt;
+            if (reagrupando[(int)bando]) avance *= ReglasDeDominio.CapturaAlReagrupar;
 
             if (b.Dueno == bando)
             {

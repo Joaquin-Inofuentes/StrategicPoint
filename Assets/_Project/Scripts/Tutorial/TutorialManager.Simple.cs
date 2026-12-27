@@ -44,7 +44,7 @@ namespace SP.Tutorial
             if (camara != null)
                 camara.Subs = new[]
                 {
-                    S("Mira alrededor con el MOUSE", "Mueve el MOUSE: mira a los costados y después arriba y abajo.", "Si la cámara no gira, haz clic dentro de la ventana del juego.",
+                    S("Mirá alrededor con el MOUSE", "Mové el MOUSE: mirá a los costados y después arriba y abajo.", "Si la cámara no gira, hacé clic dentro de la ventana del juego.",
                       () => f.camaraHorizontal && f.camaraVertical, v => { f.camaraHorizontal = v; f.camaraVertical = v; }),
                 };
 
@@ -56,8 +56,8 @@ namespace SP.Tutorial
                 disparar.Teclas = "LMB";
                 disparar.Subs = new[]
                 {
-                    S("Derriba al enemigo quieto (rojo)", "Apunta al ENEMIGO ROJO y dispara con el CLIC IZQUIERDO. A LA CABEZA = 1 TIRO.",
-                      "Lleva el punto de la mira sobre el soldado. Si no hay balas, recarga con R.", () => f.disparoEnemigo, v => f.disparoEnemigo = v),
+                    S("Derribá al enemigo quieto (rojo)", "Apuntá al ENEMIGO ROJO y dispará con el CLIC IZQUIERDO. A LA CABEZA = 1 TIRO.",
+                      "Llevá el punto de la mira sobre el soldado. Si no hay balas, recargá con R.", () => f.disparoEnemigo, v => f.disparoEnemigo = v),
                 };
                 disparar.AlEntrar = () =>
                 {
@@ -74,8 +74,8 @@ namespace SP.Tutorial
                 cambiar.Teclas = "C";
                 cambiar.Subs = new[]
                 {
-                    S("Aprieta C: controlas a un aliado", "Toca [C]: pasas al aliado más cercano. (También: mira a un aliado y mantén [Q] → POSEER.)",
-                      "Toca C una vez, sin mantenerla. Tus aliados tienen la columna celeste.", () => f.cambioDeSoldado, v => f.cambioDeSoldado = v),
+                    S("Apretá C: controlás a un aliado", "Tocá [C]: pasás al aliado más cercano. (También: mirá a un aliado y mantené [Q] → POSEER.)",
+                      "Tocá C una vez, sin mantenerla. Tus aliados tienen la columna celeste.", () => f.cambioDeSoldado, v => f.cambioDeSoldado = v),
                 };
             }
 
@@ -85,8 +85,8 @@ namespace SP.Tutorial
             {
                 cuchillo.Subs = new[]
                 {
-                    S("Apuñala al enemigo con F", "Acércate al ENEMIGO ROJO (a 2 m) y dale tajos con [F] hasta derribarlo. No gasta balas.",
-                      "Tecla F. El cuchillo llega a 2 m: ve de frente al enemigo.", () => f.enemigoApunalado, v => { f.enemigoApunalado = v; if (v) { f.tajoAlAire = true; f.cuchilladaAcertada = true; } }),
+                    S("Apuñalá al enemigo con F", "Acercate al ENEMIGO ROJO (a 2 m) y dale tajos con [F] hasta derribarlo. No gasta balas.",
+                      "Tecla F. El cuchillo llega a 2 m: andá de frente al enemigo.", () => f.enemigoApunalado, v => { f.enemigoApunalado = v; if (v) { f.tajoAlAire = true; f.cuchilladaAcertada = true; } }),
                 };
                 var entrarC = cuchillo.AlEntrar; var salirC = cuchillo.AlSalir;
                 cuchillo.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("tutorial_cuchillo", true); entrarC?.Invoke(); };
@@ -101,8 +101,8 @@ namespace SP.Tutorial
                 reanimar.Teclas = "E";
                 reanimar.Subs = new[]
                 {
-                    S("Mantén E junto al caído", "Un aliado CAYÓ (columna roja). Acércate y MANTÉN [E] junto a él hasta que se levante.",
-                      "Pégate al caído y no sueltes E. (También: apúntalo, mantén Q y elige REANIMAR.)", () => f.aliadoReanimado, v => { f.aliadoReanimado = v; if (v) f.ordenDeReanimar = true; }),
+                    S("Mantené E junto al caído", "Un aliado CAYÓ (columna roja). Acercate y MANTENÉ [E] junto a él hasta que se levante.",
+                      "Pegate al caído y no sueltes E. (También: apuntalo, mantené Q y elegí REANIMAR.)", () => f.aliadoReanimado, v => { f.aliadoReanimado = v; if (v) f.ordenDeReanimar = true; }),
                 };
                 var entrarR = reanimar.AlEntrar; var salirR = reanimar.AlSalir;
                 reanimar.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("revivir", true); entrarR?.Invoke(); };
@@ -116,11 +116,11 @@ namespace SP.Tutorial
                 rts.Teclas = "Tab RMB";
                 rts.Subs = new[]
                 {
-                    S("TAB: pasa a la vista táctica (RTS)", "Presiona [TAB]: la cámara sube y ves el mapa desde arriba.", "TAB está encima de Bloq Mayús.", () => f.rtsActivo, v => f.rtsActivo = v),
-                    S("CLIC DERECHO en el círculo verde", "Tus 2 aliados ya están seleccionados: haz CLIC DERECHO en el CÍRCULO VERDE y caminan hasta allí.",
-                      "Apunta al círculo verde y clic derecho. Cerca del círculo alcanza.", () => f.ordenDeMoverARts, v => f.ordenDeMoverARts = v,
+                    S("TAB: pasa a la vista táctica (RTS)", "Presioná [TAB]: la cámara sube y ves el mapa desde arriba.", "TAB está encima de Bloq Mayús.", () => f.rtsActivo, v => f.rtsActivo = v),
+                    S("CLIC DERECHO en el círculo verde", "Tus 2 aliados ya están seleccionados: hacé CLIC DERECHO en el CÍRCULO VERDE y caminan hasta allí.",
+                      "Apuntá al círculo verde y clic derecho. Cerca del círculo alcanza.", () => f.ordenDeMoverARts, v => f.ordenDeMoverARts = v,
                       () => $"Clic derecho en el círculo verde ({ordenadosARts.Count}/{aliados.Count})"),
-                    S("TAB: vuelves a primera persona", "Presiona [TAB] otra vez: vuelves a mirar por los ojos de tu soldado.", "TAB alterna entre la vista táctica y la primera persona.",
+                    S("TAB: volvés a primera persona", "Presioná [TAB] otra vez: volvés a mirar por los ojos de tu soldado.", "TAB alterna entre la vista táctica y la primera persona.",
                       () => f.vueltaAFps, v => f.vueltaAFps = v),
                 };
                 var entrarOriginal = rts.AlEntrar;
@@ -154,9 +154,9 @@ namespace SP.Tutorial
                 entrar.Teclas = "E";
                 entrar.Subs = new[]
                 {
-                    S("Sube al tanque con E", "Camina hasta el CÍRCULO VERDE del tanque y aprieta [E] para subir.", "Párate dentro del círculo del piso, junto al tanque, y aprieta E.",
+                    S("Subí al tanque con E", "Caminá hasta el CÍRCULO VERDE del tanque y apretá [E] para subir.", "Parate dentro del círculo del piso, junto al tanque, y apretá E.",
                       () => f.dentroDelTanque, v => { f.dentroDelTanque = v; if (v) f.cercaDelTanque = true; },
-                      () => $"Sube al tanque con E ({DistanciaAlTanque():0} m)"),
+                      () => $"Subí al tanque con E ({DistanciaAlTanque():0} m)"),
                 };
                 entrar.AlEntrar = () =>
                 {
@@ -181,7 +181,7 @@ namespace SP.Tutorial
             // 8 victoria: mensaje corto (el largo del completo sigue en DefinirPasos).
             var victoriaPaso = PasoPorId("victoria");
             if (victoriaPaso != null)
-                victoriaPaso.MensajeVivo = () => "¡Tutorial completado! Ya sabes moverte, disparar, dar órdenes y usar el tanque.";
+                victoriaPaso.MensajeVivo = () => "¡Tutorial completado! Ya sabés moverte, disparar, dar órdenes y usar el tanque.";
 
             TutorialLog.Escribir("[INICIO]", $"Modo simple v2: {pasos.Count} pasos (esperados {PasosSimples}), {SubPasosTotales()} sub-pasos, ayuda a los {SegundosParaAyudaSimple:0} s");
         }
@@ -194,11 +194,11 @@ namespace SP.Tutorial
                 Id = "canon_simple", Titulo = "EL CAÑÓN DEL TANQUE", Teclas = "2 LMB", Acento = acento,
                 Subs = new[]
                 {
-                    S("Presiona 2: pasas al cañón", "Presiona [2]: te sientas en el CAÑÓN del tanque.", "1 conductor · 2 cañón · 3 metralleta · 4 pasajero.",
+                    S("Presioná 2: pasás al cañón", "Presioná [2]: te sentás en el CAÑÓN del tanque.", "1 conductor · 2 cañón · 3 metralleta · 4 pasajero.",
                       () => f.enLaTorreta, v => f.enLaTorreta = v),
-                    S("Derriba 3 enemigos con el cañón", "¡Vienen enemigos! Apunta con el mouse y dispara el cañón con el CLIC IZQUIERDO.",
-                      "Mueve el mouse para apuntar el cañón hacia los soldados rojos y haz clic izquierdo.", () => f.enemigosEliminados, v => f.enemigosEliminados = v,
-                      () => $"Derriba 3 enemigos con el cañón ({Mathf.Min(bajasTotales, BajasNecesarias)}/{BajasNecesarias})"),
+                    S("Derribá 3 enemigos con el cañón", "¡Vienen enemigos! Apuntá con el mouse y dispará el cañón con el CLIC IZQUIERDO.",
+                      "Mové el mouse para apuntar el cañón hacia los soldados rojos y hacé clic izquierdo.", () => f.enemigosEliminados, v => f.enemigosEliminados = v,
+                      () => $"Derribá 3 enemigos con el cañón ({Mathf.Min(bajasTotales, BajasNecesarias)}/{BajasNecesarias})"),
                 },
                 AlEntrar = () => { olaCanonLanzada = false; },
                 Evaluar = () =>
