@@ -61,7 +61,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelCordon c) Cordon(c); else Archivo((NivelArchivo)nivel);
-            VestuarioZombi.Vestir(B.arena, capitulo == 2 ? "cordon" : "archivo");
+            VestuarioZombi.Guardar(B.arena, capitulo == 2 ? "cordon" : "archivo");
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };
             var cam = camara.AddComponent<Camera>();

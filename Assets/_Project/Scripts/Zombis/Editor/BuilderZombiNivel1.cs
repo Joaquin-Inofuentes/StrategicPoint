@@ -62,7 +62,7 @@ namespace SP.EditorTools
             Puntos(nivel);
             Fondo();
             DecoradoZombi.Pueblo();
-            VestuarioZombi.Vestir(arena, "pueblo");
+            VestuarioZombi.Guardar(arena, "pueblo");
 
             nivel.LucesDeEnergia = lucesDeEnergia.ToArray();
             nivel.CartelesDeEnergia = cartelesDeEnergia.ToArray();

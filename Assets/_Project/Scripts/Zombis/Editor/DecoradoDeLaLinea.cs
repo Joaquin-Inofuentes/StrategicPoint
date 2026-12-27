@@ -1,6 +1,7 @@
 using UnityEngine;
 using SP.Enemigos;
 using B = SP.EditorTools.BuilderZombiNivel1;
+using SP.Zombis;
 using D = SP.EditorTools.DecoradoZombi;
 
 namespace SP.EditorTools

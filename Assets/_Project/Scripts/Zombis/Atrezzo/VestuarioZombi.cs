@@ -1,29 +1,42 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using SP.Zombis;
 using S = SP.Zombis.Lienzo.Superficie;
 
-namespace SP.EditorTools
+namespace SP.Zombis
 {
     // Segunda pasada sobre un nivel ya armado: arquitectura sobre cada pared y techo (marcos, pilares, cornisas, tejados, canos),
     // decorado propio de cada lugar (VestuarioZombi.Lugares) y todo junto en pocas mallas. Nada de esto choca.
+    // Lo que anota el builder del nivel; el vestuario se arma al cargar la escena (asi no engorda los archivos de escena).
+    [System.Serializable]
+    public struct ParedVestida { public Vector3 A, B, Dentro; public float Alto; public Color Color; public bool Ventanas; }
+
     public static partial class VestuarioZombi
     {
-        public struct Pared { public Vector3 A, B, Dentro; public float Alto; public Color Color; public bool Ventanas; }
-        static readonly List<Pared> paredes = new List<Pared>();
+        static readonly List<ParedVestida> paredes = new List<ParedVestida>();
         static readonly List<Vector4> techos = new List<Vector4>();      // x0, z0, x1, z1
         static readonly List<float> alturas = new List<float>();
-        static readonly List<(Vector3 a, Vector3 b)> rocas = new List<(Vector3, Vector3)>();
+        static readonly List<Vector3> rocas = new List<Vector3>();        // de a pares: desde, hasta
 
         static Atrezzo a;
         static System.Random azar;
 
         public static void Reiniciar() { paredes.Clear(); techos.Clear(); alturas.Clear(); rocas.Clear(); }
         public static void Anotar(Vector3 desde, Vector3 hasta, Vector3 dentro, float alto, Color color, bool ventanas) =>
-            paredes.Add(new Pared { A = desde, B = hasta, Dentro = dentro, Alto = alto, Color = color, Ventanas = ventanas });
+            paredes.Add(new ParedVestida { A = desde, B = hasta, Dentro = dentro, Alto = alto, Color = color, Ventanas = ventanas });
         public static void AnotarTecho(float x0, float z0, float x1, float z1, float alto) { techos.Add(new Vector4(x0, z0, x1, z1)); alturas.Add(alto); }
-        public static void AnotarRoca(Vector3 desde, Vector3 hasta) => rocas.Add((desde, hasta));
+        public static void AnotarRoca(Vector3 desde, Vector3 hasta) { rocas.Add(desde); rocas.Add(hasta); }
+
+        // Guarda en el nivel lo anotado; VestuarioDeEscena lo arma al entrar.
+        public static void Guardar(Transform arena, string tema)
+        {
+            var v = arena.gameObject.AddComponent<VestuarioDeEscena>();
+            v.Tema = tema;
+            v.Paredes = paredes.ToArray();
+            v.Techos = techos.ToArray();
+            v.Alturas = alturas.ToArray();
+            v.Rocas = rocas.ToArray();
+        }
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
         static float R(float x, float y) => x + (float)azar.NextDouble() * (y - x);
@@ -32,8 +45,11 @@ namespace SP.EditorTools
         static float Rumbo(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         static Color Tono(Color c, float k) => new Color(Mathf.Clamp01(c.r * k), Mathf.Clamp01(c.g * k), Mathf.Clamp01(c.b * k));
 
-        public static void Vestir(Transform arena, string tema)
+        public static void Vestir(VestuarioDeEscena v)
         {
+            var arena = v.transform; string tema = v.Tema;
+            Reiniciar();
+            paredes.AddRange(v.Paredes); techos.AddRange(v.Techos); alturas.AddRange(v.Alturas); rocas.AddRange(v.Rocas);
             a = new Atrezzo(1000 + tema.Length * 31 + tema[0]);
             azar = new System.Random(77 + tema[0] * 13 + tema.Length);
             Reservar(arena);
@@ -85,11 +101,11 @@ namespace SP.EditorTools
                 a.Lienzo.Sumar(f.sharedMesh, t.localToWorldMatrix, m.color, s);
                 fuera.Add(t.gameObject);
             }
-            foreach (var go in fuera) Object.DestroyImmediate(go);
+            foreach (var go in fuera) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
         }
 
         // ------------------------------------------------------------ paredes
-        static void Fachada(Pared p, string tema)
+        static void Fachada(ParedVestida p, string tema)
         {
             var d = p.B - p.A; float largo = d.magnitude;
             if (largo < 0.6f) return;
@@ -176,7 +192,7 @@ namespace SP.EditorTools
             return primero + i * 2.6f + 1.3f;
         }
 
-        static void Ventanas(Pared p, Vector3 eje, float largo, Color claro, Color sombra, string tema)
+        static void Ventanas(ParedVestida p, Vector3 eje, float largo, Color claro, Color sombra, string tema)
         {
             var dentro = p.Dentro;
             var giro = V(0, Rumbo(dentro), 0);
@@ -217,7 +233,7 @@ namespace SP.EditorTools
         }
 
         // El fondo del edificio: losa o faldon de tejas con lo que suele haber arriba.
-        static void Tejado(Pared p, Vector3 eje, float largo)
+        static void Tejado(ParedVestida p, Vector3 eje, float largo)
         {
             var atras = -p.Dentro;
             var giro = V(0, Rumbo(p.Dentro), 0);

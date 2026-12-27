@@ -56,7 +56,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelCuenca c) Cuenca(c); else Represa((NivelCompuertas)nivel);
-            VestuarioZombi.Vestir(B.arena, capitulo == 6 ? "cuenca" : "represa");
+            VestuarioZombi.Guardar(B.arena, capitulo == 6 ? "cuenca" : "represa");
             nivel.LucesDeEnergia = new Light[0]; nivel.CartelesDeEnergia = new Renderer[0];
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };

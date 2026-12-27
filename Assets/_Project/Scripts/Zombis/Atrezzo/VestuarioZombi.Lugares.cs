@@ -1,8 +1,7 @@
 using UnityEngine;
-using SP.Zombis;
 using S = SP.Zombis.Lienzo.Superficie;
 
-namespace SP.EditorTools
+namespace SP.Zombis
 {
     // Lo propio de cada lugar. Las piezas grandes van contra las paredes, en altura o fuera de la zona que se camina.
     public static partial class VestuarioZombi
@@ -217,8 +216,9 @@ namespace SP.EditorTools
             Suelo(-12f, 9f, 12f, 33f, 260, 0, 0, roca); Suelo(-5.5f, 34f, 5.5f, 57f, 150, 0, 0, roca); Suelo(-10f, 58f, 10f, 73f, 140, 0, 0, roca);
             Suelo(-10f, 75f, 10f, 99f, 220, 0, 0, roca, 4f);
             // pie de cada pared de roca: piedras, estalagmitas y vetas de sal que alumbran
-            foreach (var (desde, hasta) in rocas)
+            for (int r = 0; r < rocas.Count; r += 2)
             {
+                Vector3 desde = rocas[r], hasta = rocas[r + 1];
                 var d = hasta - desde; float largo = d.magnitude; var eje = d / largo; var lado = Vector3.Cross(Vector3.up, eje);
                 for (float s = 0.8f; s < largo; s += 1.5f)
                     foreach (var k in new[] { -1f, 1f })

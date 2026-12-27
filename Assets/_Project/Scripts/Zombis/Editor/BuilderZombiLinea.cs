@@ -55,7 +55,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelViaMuerta v) Via(v); else Galeria((NivelGaleria)nivel);
-            VestuarioZombi.Vestir(B.arena, capitulo == 4 ? "via" : "mina");
+            VestuarioZombi.Guardar(B.arena, capitulo == 4 ? "via" : "mina");
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };
             var cam = camara.AddComponent<Camera>();

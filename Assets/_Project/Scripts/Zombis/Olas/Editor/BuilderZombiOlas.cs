@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using SP.Enemigos;
+using SP.Zombis;
 using SP.Zombis.Olas;
 
 namespace SP.EditorTools
@@ -80,7 +81,7 @@ namespace SP.EditorTools
                 Cono("Marca", fuera * (Medio - 1f) + V(0, 0.012f, 0), 1.1f, 1.1f, 0.006f, 4, Mat("marca", new Color(0.8f, 0.6f, 0.1f)));
                 Costra(fuera * (Medio + 4f) + lado * 4f, 1.2f, 14);
             }
-            VestuarioZombi.Vestir(arena, k == 0 ? "olas_estacion" : k == 1 ? "olas_playa" : "olas_represa");
+            VestuarioZombi.Guardar(arena, k == 0 ? "olas_estacion" : k == 1 ? "olas_playa" : "olas_represa");
             a.Entradas = entradas.ToArray();
             a.Apariciones = apariciones.ToArray();
             a.Salidas = Puntos("Salida", V(-2.5f, 1.05f, -3), V(2.5f, 1.05f, -3), V(-2.5f, 1.05f, 4), V(2.5f, 1.05f, 4));
