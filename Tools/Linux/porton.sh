@@ -27,6 +27,18 @@ printf 'errores_cs\t%s\n' "$ncs" >> "$medido"
 echo "errores CS: $ncs"; [ -n "$cs" ] && echo "$cs"
 if [ $r != 0 ] || [ "$ncs" != 0 ]; then echo "PORTON FALLA: no compila (exit $r); no se corren las pruebas"; exit 1; fi
 
+# Rendimiento por escena (plan §13): solo en la completa y si rendimiento ya esta integrado. Deja Logs/rendimiento/resumen.tsv,
+# que lee TOT-REN-MEDIANA; se borra siempre antes para que ninguna corrida compare contra una medicion vieja.
+rm -f Logs/rendimiento/resumen.tsv
+if [ "$opcion" != --rapido ]; then
+  echo "== rendimiento"
+  if grep -rqs "class MedirEscenas" Assets/_Project/Scripts/Editor; then
+    correr rend -executeMethod SP.EditorTools.MedirEscenas.Correr; r=$?
+    if [ -f Logs/rendimiento/resumen.tsv ]; then echo "escenas medidas: $(tail -n +2 Logs/rendimiento/resumen.tsv | wc -l)"
+    else mal+=("MedirEscenas no escribio Logs/rendimiento/resumen.tsv (exit $r)"); fi
+  else echo "MedirEscenas no esta en el arbol: TOT-REN-MEDIANA compara la ultima medicion versionada"; fi
+fi
+
 echo "== suite"
 correr suite -executeMethod SP.EditorTools.HeadlessTestRunner.RunAll; r=$?
 fallas=$(awk '/^\[TEST FALLIDO\]/{f=1;next} f && /^UnityEngine/{exit} f && /^  - /{sub(/^  - /,""); print}' "$L/$e-suite.log" | tr '\t' ' ')
