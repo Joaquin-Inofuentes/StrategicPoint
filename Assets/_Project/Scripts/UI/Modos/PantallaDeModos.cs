@@ -18,6 +18,7 @@ namespace SP.UI.Modos
         MainMenuController menu;
         Transform raiz;
         CanvasGroup grupo;
+        Transform contenido;        // todo menos el fondo: se oculta cuando hay una ventana de modo encima
         GameObject encima;          // ventana que abrio un modulo; mientras viva, las tarjetas no se navegan
         Button ultima, abridor;
         bool cargando;
@@ -68,6 +69,7 @@ namespace SP.UI.Modos
             p.gameObject.SetActive(true);
             p.transform.SetAsLastSibling();
             p.grupo.interactable = true;
+            p.contenido.gameObject.SetActive(true);
             p.encima = null;
             p.Refrescar();
             UiKit.Elegir(p.tarjetas[0]);
@@ -80,8 +82,11 @@ namespace SP.UI.Modos
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
             GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 1f);
 
-            Texto(transform, "Titulo", "ELEGI EL MODO", 32, new Vector2(0f, 228f), new Vector2(700f, 42f), UiKit.Dorado);
-            Texto(transform, "Ayuda", "Mouse o flechas y ENTER  -  ESC para volver", 14, new Vector2(0f, 198f), new Vector2(700f, 20f), UiKit.TextoSuave);
+            contenido = new GameObject("Contenido", typeof(RectTransform)).transform;
+            contenido.SetParent(transform, false);
+
+            Texto(contenido, "Titulo", "ELEGI EL MODO", 32, new Vector2(0f, 228f), new Vector2(700f, 42f), UiKit.Dorado);
+            Texto(contenido, "Ayuda", "Mouse o flechas y ENTER  -  ESC para volver", 14, new Vector2(0f, 198f), new Vector2(700f, 20f), UiKit.TextoSuave);
 
             var modos = CatalogoDeModos.Todos;
             const float Ancho = 222f, Alto = 118f, Aire = 8f;
@@ -92,7 +97,7 @@ namespace SP.UI.Modos
                 int fila = i / Columnas, col = i % Columnas;
                 int enFila = fila == filas - 1 ? modos.Length - fila * Columnas : Columnas;
                 var pos = new Vector2((col - (enFila - 1) * 0.5f) * (Ancho + Aire), 122f - fila * (Alto + Aire));
-                var b = Boton(transform, "Modo_" + modo.Id, pos, new Vector2(Ancho, Alto), modo.Color);
+                var b = Boton(contenido, "Modo_" + modo.Id, pos, new Vector2(Ancho, Alto), modo.Color);
                 Texto(b.transform, "Nombre", modo.Nombre, 17, new Vector2(0f, 33f), new Vector2(Ancho - 18f, 24f), Color.white);
                 Texto(b.transform, "Descripcion", modo.Descripcion, 13, new Vector2(0f, -2f), new Vector2(Ancho - 22f, 42f), new Color(1f, 1f, 1f, 0.95f)).fontStyle = FontStyle.Normal;
                 marcas.Add(Texto(b.transform, "Marca", "", 13, new Vector2(0f, -41f), new Vector2(Ancho - 18f, 18f), UiKit.Dorado));
@@ -100,7 +105,7 @@ namespace SP.UI.Modos
                 tarjetas.Add(b);
             }
 
-            var volver = Boton(transform, NombreDeVolver, new Vector2(0f, -232f), new Vector2(200f, 42f), new Color(0.3f, 0.3f, 0.34f));
+            var volver = Boton(contenido, NombreDeVolver, new Vector2(0f, -232f), new Vector2(200f, 42f), new Color(0.3f, 0.3f, 0.34f));
             Texto(volver.transform, "Texto", "VOLVER", 20, Vector2.zero, new Vector2(180f, 30f), Color.white);
             volver.onClick.AddListener(Cerrar);
             Navegacion(volver);
@@ -151,6 +156,7 @@ namespace SP.UI.Modos
             if (encima != null)
             {
                 grupo.interactable = false;
+                contenido.gameObject.SetActive(false);   // las ventanas de los modulos son casi opacas: sin esto se transparentaba
                 var primero = encima.GetComponentInChildren<Selectable>();
                 if (primero != null) UiKit.Elegir(primero);
             }
@@ -212,6 +218,7 @@ namespace SP.UI.Modos
         void Volvio()
         {
             grupo.interactable = true;
+            contenido.gameObject.SetActive(true);
             Refrescar();
             UiKit.Elegir(ultima);
         }

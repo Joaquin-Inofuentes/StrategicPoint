@@ -71,7 +71,7 @@ namespace SP.EditorTools
 
             var panel = PantallaDeModos.Abrir(menu, lienzo, abrir);
             if (panel.Tarjetas.Count != CatalogoDeModos.Todos.Length) f.Add($"tarjetas: {panel.Tarjetas.Count} de {CatalogoDeModos.Todos.Length}");
-            if (panel.transform.Find(PantallaDeModos.NombreDeVolver) == null) f.Add("falta VOLVER");
+            if (panel.transform.Find("Contenido/" + PantallaDeModos.NombreDeVolver) == null) f.Add("falta VOLVER");
             // Las ventanas de los modulos clonan los botones recogidos: las copias tienen que verse.
             var copia = Object.Instantiate(lienzo.Find("ZombiButton").gameObject, lienzo);
             var grupo = copia.GetComponent<CanvasGroup>();
@@ -102,6 +102,29 @@ namespace SP.EditorTools
                 if (r.xMin < pantalla.xMin || r.xMax > pantalla.xMax || r.yMin < pantalla.yMin || r.yMax > pantalla.yMax) f.Add(cajas[i].name + " se sale de 960x540");
                 for (int j = i + 1; j < cajas.Count; j++) if (r.Overlaps(cajas[j].r)) f.Add($"{cajas[i].name} se superpone con {cajas[j].name}");
             }
+            return f;
+        }
+
+        [Coherencia("TOT-UI-MODOS-ZOMBI-ENTRA")]
+        static List<string> ModosZombiEntra()
+        {
+            var f = new List<string>();
+            var (menu, lienzo, _) = MenuArmado();
+            // Con partida guardada aparece CONTINUAR y la ventana tiene una fila mas: es el caso que se cortaba.
+            string previa = SP.Zombis.GuardadoZombi.RutaDePrueba;
+            SP.Zombis.GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_modos.json";
+            try
+            {
+                File.WriteAllText(SP.Zombis.GuardadoZombi.Ruta, JsonUtility.ToJson(new SP.Zombis.GuardadoZombi.Partida()));
+                var panel = SP.Zombis.MenuZombi.Abrir(lienzo, lienzo.Find("PlayButton").GetComponent<Button>(), (a, b) => { }, null);
+                if (panel.transform.Find("Continuar") == null) f.Add("no aparecio CONTINUAR: no se probo el caso largo");
+                foreach (var b in panel.GetComponentsInChildren<Button>(true))
+                {
+                    var rt = (RectTransform)b.transform;
+                    if (rt.anchoredPosition.y - rt.sizeDelta.y * 0.5f < -270f || rt.anchoredPosition.y + rt.sizeDelta.y * 0.5f > 270f) f.Add(b.name + " se sale de 960x540");
+                }
+            }
+            finally { File.Delete(SP.Zombis.GuardadoZombi.Ruta); SP.Zombis.GuardadoZombi.RutaDePrueba = previa; }
             return f;
         }
 

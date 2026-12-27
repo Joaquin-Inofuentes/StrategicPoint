@@ -27,7 +27,7 @@ namespace SP.EditorTools
 
         static IEnumerator rutina;
         static string salida;
-        static bool antes;
+        static bool antes, finales;
         static string[] solo;
         static float limite;
         static int fallas;
@@ -67,6 +67,7 @@ namespace SP.EditorTools
                 salida = Arg("-salida") ?? "Logs/modos";
                 antes = Environment.GetCommandLineArgs().Contains("-antes");
                 solo = Arg("-solo")?.Split(',');
+                finales = Environment.GetCommandLineArgs().Contains("-finales");
                 Directory.CreateDirectory(salida);
                 Application.runInBackground = true;
                 EstiloDeModo.Apagado = antes;
@@ -283,7 +284,9 @@ namespace SP.EditorTools
                 if (jugar != null) { jugar.onClick.Invoke(); yield return Segundos(3f); }
             }
 
-            // Pausa con ESC (se insiste: puede haber una intro que todavia no deja pausar).
+            if (finales) { yield return Final(modo); yield break; }
+
+            // Pausa (se insiste: puede haber una intro que todavia no deja pausar).
             Button menu = null;
             for (int intento = 0; intento < 8 && menu == null; intento++)
             {
@@ -305,6 +308,44 @@ namespace SP.EditorTools
             var si = BotonLlamado("YesButton");
             if (si != null) si.onClick.Invoke();
             yield return Volvio(modo, "su pausa");
+        }
+
+        static void Poner(object o, string propiedad, object valor)
+        {
+            var campo = o.GetType().GetField(propiedad);
+            if (campo != null) { campo.SetValue(o, valor); return; }
+            o.GetType().GetProperty(propiedad).GetSetMethod(true).Invoke(o, new[] { valor });
+        }
+
+        // Fuerza la victoria (moba, rts, zombis, vehiculos), la fotografia y vuelve al menu con su boton.
+        static IEnumerator Final(Modo modo)
+        {
+            yield return Segundos(2f);
+            switch (modo.Id)
+            {
+                case "moba":
+                    var sim = UnityEngine.Object.FindFirstObjectByType<SP.Moba.JuegoMoba>().Sim;
+                    Poner(sim, "Ganador", Enum.ToObject(typeof(SP.Moba.Bando), 0));
+                    break;
+                case "rts":
+                    var rts = UnityEngine.Object.FindFirstObjectByType<SP.Rts.RtsControles>().Director;
+                    Poner(rts, "Ganador", rts.Vista); Poner(rts, "Terminada", true);
+                    break;
+                case "zombis":
+                    UnityEngine.Object.FindFirstObjectByType<SP.Zombis.JuegoZombi>().Hud.Final("CAPITULO 1 COMPLETADO", "Tiempo 04:10  -  Infectados abatidos 57", () => { }, () => { },
+                        () => { Time.timeScale = 1f; SceneManager.LoadScene("SC_MainMenu"); });
+                    break;
+                case "vehiculos":
+                    UnityEngine.Object.FindFirstObjectByType<SP.Secuencias.Secuencia>().Hud.Final();
+                    break;
+            }
+            yield return Segundos(1.5f);
+            yield return Foto("final_" + modo.Id);
+            var menu = BotonCon("MENU") ?? BotonCon("MENÚ");
+            if (menu == null) { Anotar(false, modo.Id + ": la pantalla final no tiene boton al menu"); yield break; }
+            if (!antes) RevisarTextos(menu.transform.parent, "final de " + modo.Id);
+            menu.onClick.Invoke();
+            yield return Volvio(modo, "su pantalla final");
         }
 
         static IEnumerator Volvio(Modo modo, string como)

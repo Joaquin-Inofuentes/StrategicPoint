@@ -20,7 +20,7 @@ namespace SP.UI.Modos
             {
                 var rt = fondo.rectTransform;
                 bool entera = rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one;
-                fondo.color = new Color(UiKit.Placa.r, UiKit.Placa.g, UiKit.Placa.b, 0.93f);
+                fondo.color = new Color(UiKit.Placa.r, UiKit.Placa.g, UiKit.Placa.b, entera ? 0.99f : 0.95f);
                 if (!entera) UiKit.Redondear(fondo);
             }
             bool primero = true;
