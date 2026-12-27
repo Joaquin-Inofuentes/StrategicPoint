@@ -27,8 +27,8 @@ namespace SP.Zombis
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1.2f, 5.05f, 103f), new Vector3(0.9f, 5.05f, 102.6f), new Vector3(-2.8f, 5.05f, 104f), new Vector3(2.6f, 5.05f, 103.8f) };
         protected override Bounds ZonaDeNavegacion => new Bounds(new Vector3(0f, 2f, 56f), new Vector3(50f, 16f, 130f));
         protected override string TextoDelRefugioFinal => "¡La boca de la mina! Metanse todos en la sala del cabrestante y bajen la persiana";
-        protected override float TamanoDeHordas => 2.2f;
-        protected override float FuerzaDeInfectados => 2.1f;
+        protected override float TamanoDeHordas => 1.6f;
+        protected override float FuerzaDeInfectados => 1.7f;
 
         protected override void ArmarEtapas(System.Random azar)
         {
