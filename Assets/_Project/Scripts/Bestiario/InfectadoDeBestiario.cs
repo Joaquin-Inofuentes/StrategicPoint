@@ -410,8 +410,9 @@ namespace SP.Bestiario
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
             if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza); }
             Amague += dt;
-            // El grito queda apuntado en la segunda mitad del aviso: ahi hay tiempo de correrse al costado.
-            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.5f) Girar(hacia, 360f * dt);
+            // Cubrirse corta la carga del rayo (y la pierde: tiene que volver a tomar aire); el grito queda apuntado casi desde que empieza.
+            if (Ficha.Ataque == Ataque.Rayo && !Vision.Libre(Pecho, o.transform.position)) { Amague = 0f; espera = a.Enfriamiento * 0.6f; Linea(false); return false; }
+            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.2f) Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
             if (Amague < a.Aviso) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);
