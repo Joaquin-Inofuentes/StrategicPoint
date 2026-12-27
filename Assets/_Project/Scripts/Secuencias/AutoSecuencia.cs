@@ -98,16 +98,48 @@ namespace SP.Secuencias
             if (!dibuja) yield break;
             s.Camara.enabled = true;
             for (int i = 0; i < 3; i++) yield return null;
+            Guardar(s.Camara, destino, Path.Combine(carpeta, s.Id + "_" + nombre + ".png"));
+            s.Camara.enabled = false;
+        }
+
+        static void Guardar(Camera camara, RenderTexture destino, string ruta)
+        {
             var pedido = new RenderPipeline.StandardRequest { destination = destino };
-            RenderPipeline.SubmitRenderRequest(s.Camara, pedido);
+            RenderPipeline.SubmitRenderRequest(camara, pedido);
             var img = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             var antes = RenderTexture.active;
             RenderTexture.active = destino;
             img.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
             RenderTexture.active = antes;
-            File.WriteAllBytes(Path.Combine(carpeta, s.Id + "_" + nombre + ".png"), img.EncodeToPNG());
+            File.WriteAllBytes(ruta, img.EncodeToPNG());
             Destroy(img);
-            s.Camara.enabled = false;
+        }
+
+        // Arranque desde el menu principal: foto del boton y de la ventana, y entra a la primera mision como lo haria el jugador.
+        public static void DesdeElMenu(UnityEngine.UI.Button boton) => new GameObject("AutoMenu").AddComponent<AutoSecuencia>().StartCoroutine("Menu", boton);
+
+        IEnumerator Menu(UnityEngine.UI.Button boton)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, Argumento);
+            var salida = i + 1 < args.Length ? args[i + 1] : "Temp/secuenciaauto";
+            Directory.CreateDirectory(salida);
+            for (int k = 0; k < 20; k++) yield return null;
+            bool conImagen = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+            var lienzo = boton.GetComponentInParent<Canvas>().rootCanvas;
+            var camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
+            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = new Color(0.07f, 0.09f, 0.13f);
+            var textura = new RenderTexture(1280, 720, 24);
+            camara.targetTexture = textura;
+            lienzo.renderMode = RenderMode.ScreenSpaceCamera; lienzo.worldCamera = camara; lienzo.planeDistance = 1f;
+            for (int k = 0; k < 5; k++) yield return null;
+            if (conImagen) Guardar(camara, textura, Path.Combine(salida, "0_menu.png"));
+            boton.onClick.Invoke();
+            for (int k = 0; k < 5; k++) yield return null;
+            if (conImagen) Guardar(camara, textura, Path.Combine(salida, "0_menu_misiones.png"));
+            var panel = lienzo.transform.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+            foreach (var b in panel) if (b.name == Catalogo.Escenas[0]) { b.onClick.Invoke(); yield break; }
+            Debug.LogError("[AutoSecuencia] el menu no tiene el boton de la primera mision");
         }
     }
 }
