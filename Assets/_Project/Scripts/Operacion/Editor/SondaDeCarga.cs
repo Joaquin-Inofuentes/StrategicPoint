@@ -25,6 +25,35 @@ namespace SP.EditorTools
         // -encima: el jugador se para sobre la carga, donde llega el aliado (como hacia el piloto del video).
         static bool Encima => Array.IndexOf(Environment.GetCommandLineArgs(), "-encima") >= 0;
 
+        // -barra: con la barra del jefe a la vista, saltar a Resistir como hace el piloto; no puede quedar dibujada.
+        static bool Barra => Array.IndexOf(Environment.GetCommandLineArgs(), "-barra") >= 0;
+
+        static bool BarraVisible(OperacionHud hud)
+        {
+            var go = typeof(OperacionHud).GetField("jefeRaiz", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(hud) as GameObject;
+            return go != null && go.activeSelf;
+        }
+
+        static void PasoDeLaBarra(OperacionDirector d)
+        {
+            var hud = OperacionHud.Instancia;
+            if (hud == null) return;
+            if (fase == 2)
+            {
+                hud.BarraDeJefe(TanqueJefe.NombreDelJefe, 0.6f);
+                SP.UI.CartelVolverView.Forzar(30f);
+                if (!BarraVisible(hud)) { Debug.Log("[Sonda] FALLA: la barra no se mostro"); Salir(1); return; }
+                d.SaltarA(FaseOperacion.Resistir);
+                inicio = Time.time + 3f; fase = 5; return;
+            }
+            if (fase == 5 && Time.time >= inicio)
+            {
+                bool mal = BarraVisible(hud) || SP.UI.CartelVolverView.Forzado;
+                Debug.Log($"[Sonda] {(mal ? "FALLA" : "OK")}: en {d.Fase} barra={BarraVisible(hud)} cartelForzado={SP.UI.CartelVolverView.Forzado}");
+                Salir(mal ? 1 : 0);
+            }
+        }
+
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
@@ -57,6 +86,7 @@ namespace SP.EditorTools
                 ModoDios.Poner(true);
                 inicio = Time.time + 2f; fase = 2; return;
             }
+            if (Barra) { PasoDeLaBarra(d); return; }
             var yo = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Brain != null ? PlayerInputDriver.Activo.Brain.Current : null;
             if (fase == 2)
             {
