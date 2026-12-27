@@ -25,6 +25,8 @@ namespace SP.EditorTools
                     puesto.Lanzar(Vector3.zero);
                     n.Simular(0.04f);
                     if (n.ParticulasVivas + n.FigurasActivas + n.RayosActivos + n.TextosActivos == 0) return puesto.Nombre + " no muestra nada";
+                    if (pagina.Item1 == "explosiones" || pagina.Item1 == "impactos")
+                        if (n.ParticulasVivas == 0) return puesto.Nombre + " no deja particulas";
                     n.Simular(6f, 0.1f);
                     int quedan = n.ParticulasVivas + n.FigurasActivas + n.RayosActivos + n.LucesActivas + n.TextosActivos;
                     if (quedan != 0) return puesto.Nombre + " deja " + quedan + " cosas vivas";
