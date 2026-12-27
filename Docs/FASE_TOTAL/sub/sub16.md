@@ -78,8 +78,15 @@ Para sub07: el paso "LLEGA AL CONTROL" sugiere la tecla W, que en lancha y helic
 
 ## Video
 
-Clips en `Video/` (`moto`, `lancha`, `artillero`: .mp4, .log, .player.log, .tsv), grabados del ejecutable con el build `ed6e7a38`.
+Clips en `Video/` (`moto`, `lancha`, `artillero`: .mp4, .log.txt, .player.log.txt, .tsv), grabados del ejecutable con el build `47cabed3`.
 Piloto: `Assets/ZzGrabador/GrabadorSecuencias.cs`. Dibujo por software, 960×540 a 12 cuadros por segundo, juega el piloto automático.
+Los personajes usan los nombres de la campaña (Aldana, Vega, Ríos, Kes).
+
+## Estado tras fusionar coord-total 63a41f99
+
+Basura: queda la solución de sub06 (`EscribirMarcador` + `TextoSinBasura`) más reutilización de partículas, marcas, materiales y mallas.
+`TOT-REN-SEC-MOTO` 65 B, `-LANCHA` 143 B, `-ARTILLERO` 42 B (tope 0: siguen rojas). Suite: pasa. Coherencia: 441 OK y 13 fallas
+(las 3 de basura de vehículos; el resto de otros módulos: bestiario, dificultad adaptativa, rendimiento).
 
 ## Límites
 - La dificultad está medida con bots. Falta que la juegue una persona. A fondo se cae bastante más que a velocidad normal.
