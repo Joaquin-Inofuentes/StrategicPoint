@@ -5,3 +5,4 @@ Solo "verificados en Play" va contra la meta (50+). Hora de Argentina (UTC-3).
 |---|---|---|---|---|---|---|---|---|---|
 | 16:50 | 5 | 5 | 5 | 0 | 0 | piloto en 25 min | 45 | por medir tras la 1a tanda | ninguno bloqueante |
 | 17:00 | 32 (voltio aun en curso) | 32 (7 de 8 pruebas; 1 pie bajo el piso) | 5 | 0 | sin medir en Play los 27 nuevos | 32 escritos en 90 min | 45 | verificados de la 1a tanda ~17:20; 50+ estimado 18:00-18:30 | tope de materiales 64 puesto por mi, el plan pedia 32: a vigilar |
+| 17:15 | 32 | 32 (8 de 8 pruebas antes de la tanda 2) | 32 | 0 | 0 | 27 verificados en 25 min | 18+ | ~18:00 | tanda 2 (28 tipos) en curso; integracion en partida sin probar; 52 materiales compartidos (plan: 32) |

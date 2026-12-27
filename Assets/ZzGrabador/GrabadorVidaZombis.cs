@@ -100,6 +100,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
 
         camara = new GameObject("Camara").AddComponent<Camera>(); camara.fieldOfView = 32f; camara.clearFlags = CameraClearFlags.SolidColor;
         camara.backgroundColor = new Color(0.16f, 0.17f, 0.2f); camara.enabled = false;
+        camara.gameObject.AddComponent<AudioListener>();
         lienzo = new RenderTexture(960, 540, 24); foto = new Texture2D(960, 540, TextureFormat.RGB24, false);
         cartel = Rotulo(camara.transform, new Vector3(-0.98f, 0.55f, 2.8f), 0.011f);
     }
@@ -174,6 +175,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
                 {
                     float suela = a.position.y - z.Cuerpo.AltoDePie;
                     if (f.Esqueleto == Esqueleto.Cadena) suela = a.position.y - 0.5f * f.Proporciones[1] * f.Alto;
+                    if (suela < -0.035f && suela < pieMin) Debug.Log($"[BOT] pie {f.Id} {suela:0.000} estado={z.Estado} apoyo={a.name} y={z.transform.position.y:0.000} modelo={z.transform.GetChild(0).localPosition.y:0.000}");
                     pieMin = Mathf.Min(pieMin, suela);
                 }
             foreach (var h in z.Cuerpo.Huesos)

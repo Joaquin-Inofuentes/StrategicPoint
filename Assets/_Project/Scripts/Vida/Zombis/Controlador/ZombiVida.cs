@@ -201,6 +201,14 @@ namespace SP.Vida.Plaga
             proximoPiso -= dt;
             if (proximoPiso <= 0f) { proximoPiso = 0.2f; desnivel = Desnivel(); }
             modelo.localPosition = new Vector3(0f, -desnivel, 0f);
+            // Al mezclar dos poses un pie puede quedar bajo el piso: se levanta el cuerpo lo que falte.
+            if (Salud.IsAlive && Ficha.Esqueleto != Esqueleto.Cadena)
+            {
+                float piso = transform.position.y - desnivel, falta = 0f;
+                var apoyos = Cuerpo.Apoyos;
+                for (int i = 0; i < apoyos.Count; i++) falta = Mathf.Max(falta, piso - (apoyos[i].position.y - Cuerpo.AltoDePie));
+                if (falta > 0.01f) Cuerpo.Raiz.localPosition += Vector3.up * falta;
+            }
             if (AlturaExtra != 0f) Cuerpo.Raiz.localPosition += Vector3.up * AlturaExtra;
         }
 
