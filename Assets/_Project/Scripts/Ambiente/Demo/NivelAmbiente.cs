@@ -297,7 +297,7 @@ namespace SP.Ambiente
 
         void Update()
         {
-            if (Automatico) return;
+            if (Automatico || SP.Historia.EscenaDeHistoria.CapturaEsc) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {

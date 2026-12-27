@@ -26,7 +26,14 @@ namespace SP.EditorTools
     {
         const string Clave = "SP.MedirEscenas.";
         const float Dt = 1f / 60f;
-        const int Cuadros = 600;
+        // Cuadros por escena; -cuadros N acorta la pasada (porton.sh --rendimiento). Se lee una vez: leer la linea de comandos pide memoria.
+        static readonly int Cuadros = LeerCuadros();
+        static int LeerCuadros()
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-cuadros");
+            return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out var n) && n > 0 ? n : 600;
+        }
         // "Sin dibujar": el juego corre cada cuadro pero URP no arma ninguno (con -nographics el dibujo en el dispositivo
         // nulo sumaba CPU que no es simulacion y tiraba el editor con SIGSEGV al entrar en Dominio). -dibujar lo prende.
         static int SinDibujar => Environment.GetCommandLineArgs().Contains("-dibujar") ? 1 : 1000000;
@@ -192,6 +199,8 @@ namespace SP.EditorTools
 
         static void Preparar()
         {
+            // "-hilosnav <n>": cuantos hilos usa el rehorneado (0: todos), para medir el antes y el despues.
+            if (int.TryParse(Arg("-hilosnav", ""), out var hilos)) typeof(SP.Core.NavMeshViva).GetField("HilosDeHorneado")?.SetValue(null, hilos);   // por reflexion: rendimiento.py compila esta herramienta tambien en el commit base
             if (actual.Preparar == null) return;
             pasoDelJuego = actual.Preparar();
         }
@@ -270,7 +279,7 @@ namespace SP.EditorTools
             var colisionadores = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude);
             return $"[PICO] {actual?.Nombre} etapa={etapa} cuadro={tiempos.Count} {ms:0} ms rigidbodies={cuerpos.Length} despiertos={despiertos.Count} " +
                    $"colliders={colisionadores.Length} malla={colisionadores.Count(c => c is MeshCollider)} terreno={colisionadores.Count(c => c is TerrainCollider)} " +
-                   $"fragmentos={SP.Presentation.Fragmentador.Activos} fases={string.Join(",", fases_.Where(k => k.Value > 5).OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value.ToString("0")))} ejemplos={string.Join("|", despiertos.Take(5).Select(r => r.name))}";
+                   $"fragmentos={SP.Presentation.Fragmentador.Activos} rehorneando={SP.Core.NavMeshViva.Rehaciendo} fases={string.Join(",", fases_.Where(k => k.Value > 5).OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value.ToString("0")))} ejemplos={string.Join("|", despiertos.Take(5).Select(r => r.name))}";
         }
 
         static void CorrerBot()
@@ -420,6 +429,7 @@ namespace SP.EditorTools
             sb.AppendLine("\n== peor cuadro (profiler)").AppendLine(peorCuadro);
             sb.AppendLine("\n== cuadro con mas basura").AppendLine(masBasura);
             if (carga_.Length > 0) sb.AppendLine("\n== peor cuadro de la recarga (profiler)").AppendLine(carga_);
+            sb.AppendLine($"\nrehorneados del NavMesh: {SP.Core.NavMeshViva.Version}, el ultimo tardo {SP.Core.NavMeshViva.UltimaDuracion:0.00} s");
             File.WriteAllText(Path.Combine(Salida, actual.Nombre + ".txt"), sb.ToString());
             Siguiente(indice);
             SalirDePlay();

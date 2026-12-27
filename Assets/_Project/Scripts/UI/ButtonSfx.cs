@@ -25,7 +25,8 @@ namespace SP.UI
         const float EscalaHover = 1.04f, EscalaApretado = 0.97f;
         const float SegundosDeTransicion = 0.08f;
 
-        Outline marco;
+        // Serializado para que un boton CLONADO sepa cual es su marco: si no, la copia de un boton elegido quedaba enmarcada para siempre.
+        [SerializeField, HideInInspector] Outline marco;
         bool encima, elegido;
         Vector3 escalaBase;
         Coroutine animacionEnCurso;
@@ -42,6 +43,8 @@ namespace SP.UI
         // hover: sin esto quedaria con la escala agrandada la proxima vez
         // que el panel se reactiva, porque OnPointerExit nunca llega a
         // dispararse para un objeto ya inactivo.
+        void OnEnable() { if (marco != null && !elegido && !encima) marco.enabled = false; }
+
         void OnDisable()
         {
             if (!escalaBaseCapturada) return;

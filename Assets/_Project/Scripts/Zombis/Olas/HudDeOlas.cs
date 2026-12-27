@@ -118,7 +118,8 @@ namespace SP.Zombis.Olas
             texto.Clear().Append(yo.Recargando > 0f ? "RECARGANDO\n" : "").Num(yo.Balas).Append(" / ").Num(yo.Reserva); TextoSinBasura.Poner(municion, texto);
             bool prep = a.Estado == EstadoDeOlas.Preparacion;
             texto.Clear();
-            if (prep) texto.Append("PREPARACION · ola ").Num(a.Ola + 1).Append(" en ").Num(Mathf.CeilToInt(a.Reloj)).Append(" s");
+            if (SP.Bestiario.BestiarioPoligono.Activo) texto.Append("POLIGONO  ·  sin olas");
+            else if (prep) texto.Append("PREPARACION · ola ").Num(a.Ola + 1).Append(" en ").Num(Mathf.CeilToInt(a.Reloj)).Append(" s");
             else texto.Append("OLA ").Num(a.Ola).Append("  ·  quedan ").Num(a.Pendientes + a.VivosDeLaOla);
             TextoSinBasura.Poner(titulo, texto);
             texto.Clear();
