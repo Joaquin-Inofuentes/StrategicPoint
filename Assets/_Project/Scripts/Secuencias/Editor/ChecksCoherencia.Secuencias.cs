@@ -472,6 +472,42 @@ namespace SP.EditorTools
             return fallas;
         }
 
+        // Que aparecio y donde, en los primeros 1200 m.
+        static string Guion<T>(int semilla) where T : Secuencia
+        {
+            var vistos = new HashSet<Blanco>();
+            var h = new System.Text.StringBuilder();
+            ConMision<T>(s =>
+            {
+                Volar(s, () =>
+                {
+                    foreach (var b in s.Blancos) if (vistos.Add(b)) h.Append(b.Tipo).Append('@').Append(Mathf.RoundToInt(s.Avance / 25f)).Append(' ');
+                    return s.Avance >= 1200f || s.Caidas > 0;
+                }, true);
+                return null;
+            }, semilla);
+            return h.ToString();
+        }
+
+        [Coherencia("TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces")]
+        static List<string> SecuenciasSemillas()
+        {
+            var fallas = DeLasTres((id, c) =>
+            {
+                int caidas = c.Sum(x => x.Caidas);
+                float spread = c.Max(x => x.Tiempo) - c.Min(x => x.Tiempo);
+                Debug.Log($"[Secuencias] {id} semillas: caidas {caidas}, diferencia de duracion {spread:0}s");
+                if (caidas == 0) return "el bot medio no cae nunca";
+                return spread >= 4f ? null : $"todas duran lo mismo ({spread:0.0}s)";
+            });
+            foreach (var (id, distintos) in new[] {
+                ("moto", new[] { Guion<MisionMoto>(100), Guion<MisionMoto>(101), Guion<MisionMoto>(102) }),
+                ("lancha", new[] { Guion<MisionLancha>(100), Guion<MisionLancha>(101), Guion<MisionLancha>(102) }),
+                ("artillero", new[] { Guion<MisionArtillero>(100), Guion<MisionArtillero>(101), Guion<MisionArtillero>(102) }) })
+                if (distintos.Distinct().Count() < 3) fallas.Add(id + ": dos semillas traen las mismas apariciones");
+            return fallas;
+        }
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {
