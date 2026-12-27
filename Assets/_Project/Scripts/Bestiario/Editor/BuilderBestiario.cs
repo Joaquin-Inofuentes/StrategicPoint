@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+using System.IO;
+using SP.Bestiario;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SP.EditorTools
+{
+    // Escena del desfile y capturas del bestiario (-executeMethod SP.EditorTools.BuilderBestiario.Todo, con dispositivo grafico).
+    public static class BuilderBestiario
+    {
+        public const string Ruta = "Assets/_Project/Scenes/Zombis/" + DesfileDeBestiario.Escena + ".unity";
+
+        [MenuItem("Strategic Point/Zombis/Construir desfile del bestiario")]
+        public static void Construir()
+        {
+            var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject("Desfile").AddComponent<DesfileDeBestiario>();
+            Directory.CreateDirectory(Path.GetDirectoryName(Ruta));
+            EditorSceneManager.SaveScene(escena, Ruta);
+            var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!lista.Exists(e => e.path == Ruta)) lista.Add(new EditorBuildSettingsScene(Ruta, true));
+            EditorBuildSettings.scenes = lista.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
+        static string Salida
+        {
+            get
+            {
+                var a = System.Environment.GetCommandLineArgs();
+                int i = System.Array.IndexOf(a, "-salida");
+                var d = i >= 0 ? a[i + 1] : "Temp/bestiario";
+                Directory.CreateDirectory(d);
+                return d;
+            }
+        }
+
+        public static void Todo()
+        {
+            Construir();
+            Capturar();
+        }
+
+        // Una imagen por tipo, la pantalla del menu y el desfile.
+        public static void Capturar()
+        {
+            string salida = Salida;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.3f, 0.32f, 0.38f);
+            var lienzo = new GameObject("Lienzo", typeof(Canvas), typeof(CanvasScaler));
+            var canvas = lienzo.GetComponent<Canvas>();
+            var p = PantallaDeBestiario.Abrir(lienzo.transform, null, null);
+            var vista = p.GetComponentInChildren<VistaDeBestia>();
+            var camara = vista.Camara;
+            var rt = new RenderTexture(300, 340, 24) { antiAliasing = 4 };
+            camara.targetTexture = rt;
+            foreach (var f in CatalogoDeEnemigos.Todos)
+            {
+                vista.Mostrar(f);
+                camara.aspect = 300f / 340f;
+                VistaDeBestia.Encuadrar(camara, vista.Cuerpo, new Vector3(0f, -600f, 0f), camara.aspect);
+                camara.Render();
+                Guardar(rt, Path.Combine(salida, $"t{f.Indice:000}_{f.Nombre}.png"));
+            }
+
+            // La pantalla del menu, con la vista 3D puesta.
+            var interfaz = new GameObject("CamaraUi").AddComponent<Camera>();
+            interfaz.clearFlags = CameraClearFlags.SolidColor; interfaz.backgroundColor = Color.black; interfaz.cullingMask = 1 << 5;
+            var pantalla = new RenderTexture(1280, 720, 24);
+            interfaz.targetTexture = pantalla;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = interfaz; canvas.planeDistance = 5f;
+            var escalado = lienzo.GetComponent<CanvasScaler>();
+            escalado.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; escalado.referenceResolution = new Vector2(960f, 540f); escalado.matchWidthOrHeight = 0.5f;
+            foreach (var t in lienzo.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 5;
+            var grande = new RenderTexture(520, 800, 24) { antiAliasing = 4 };
+            foreach (var caso in new[] { 0, 1 })
+            {
+                p.ElegirFamilia(caso == 0 ? 1 : 5);
+                if (caso == 1) p.Mostrar(CatalogoDeEnemigos.Todos[5 * 8 + 6]);
+                camara.targetTexture = grande; camara.aspect = 520f / 800f;
+                VistaDeBestia.Encuadrar(camara, vista.Cuerpo, new Vector3(0f, -600f, 0f), camara.aspect);
+                camara.Render();
+                vista.GetComponent<RawImage>().texture = grande;
+                Canvas.ForceUpdateCanvases();
+                interfaz.Render();
+                Guardar(pantalla, Path.Combine(salida, $"menu{caso}.png"));
+            }
+            Object.DestroyImmediate(lienzo);
+            Object.DestroyImmediate(interfaz.gameObject);
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var d = new GameObject("Desfile").AddComponent<DesfileDeBestiario>();
+            d.Armar();
+            var toma = new RenderTexture(1280, 720, 24) { antiAliasing = 4 };
+            d.Camara.targetTexture = toma;
+            foreach (var fila in new[] { 0, 1, 6 })
+            {
+                d.Encuadrar(fila);
+                d.Camara.Render();
+                Guardar(toma, Path.Combine(salida, $"desfile{fila}.png"));
+            }
+            Debug.Log("[Bestiario] capturas en " + salida);
+        }
+
+        static void Guardar(RenderTexture rt, string ruta)
+        {
+            var antes = RenderTexture.active;
+            RenderTexture.active = rt;
+            var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            t.Apply();
+            RenderTexture.active = antes;
+            File.WriteAllBytes(ruta, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+        }
+    }
+}

@@ -41,6 +41,7 @@ namespace SP.Zombis.Olas
                     b.onClick.AddListener(() =>
                     {
                         go.SetActive(false);
+                        SP.Bestiario.BestiarioEnOlas.Activo = false;
                         GameLog.Line("Se selecciono la supervivencia: " + arena);
                         SceneLoader.Cargar(Escena(arena));
                     });
