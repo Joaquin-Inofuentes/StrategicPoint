@@ -15,6 +15,7 @@ namespace SP.Zombis
         public RitmoDelDirector Ritmo { get; private set; } = RitmoDelDirector.Relajacion;
         public readonly float[] Intensidad = new float[4];
         public bool Activo = true;
+        public float Tamano = 1f;   // multiplica las hordas
         public int Tandas { get; private set; }
         public int Semilla { get; }
 
@@ -47,7 +48,7 @@ namespace SP.Zombis
         }
 
         // Pide 'cuantos' infectados; salen de a uno.
-        public void Horda(int cuantos) { pendientes = Mathf.Min(pendientes + cuantos, HordaZombi.Tope); Tandas++; porDetras = azar.NextDouble() < 0.75; }
+        public void Horda(int cuantos) { pendientes = Mathf.Min(pendientes + Mathf.RoundToInt(cuantos * Tamano), HordaZombi.Tope); Tandas++; porDetras = azar.NextDouble() < 0.75; }
 
         public float IntensidadMaxima()
         {
@@ -88,7 +89,7 @@ namespace SP.Zombis
                     if (proximaTanda <= 0f) { Horda(5 + azar.Next(4)); proximaTanda = EntreTandas; }
                     if (especial <= 0f && nivel.EspecialesVivos() == 0 && ElegirAparicion(false, out var donde))
                     {
-                        if (azar.Next(3) == 0) nivel.CrearCampanero(donde); else nivel.CrearAnzuelo(donde);
+                        nivel.CrearEspecialAlAzar(azar, donde);
                         especial = EnfriamientoDeEspecial;
                     }
                     if (maxima >= UmbralDePico || reloj > 45f) Pasar(RitmoDelDirector.Pico);

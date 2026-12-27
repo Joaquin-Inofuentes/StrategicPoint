@@ -13,7 +13,7 @@ namespace SP.Zombis
         Text objetivo, aviso, cartel, municion, pista, subtitulo, quien, saltar, titulo, grande;
         readonly Text[] nombre = new Text[4];
         readonly Image[] barra = new Image[4];
-        Image dano, progreso, progresoFondo, negro, mira;
+        Image dano, progreso, progresoFondo, negro, mira, ceguera;
         GameObject pausa, final;
         Text textoFinal;
         float cartelHasta, danoActual;
@@ -42,6 +42,7 @@ namespace SP.Zombis
             raiz = (RectTransform)transform;
 
             dano = Panel(raiz, "Dano", new Color(0.6f, 0f, 0f, 0f), Vector2.zero, Vector2.one);
+            ceguera = Panel(raiz, "Salmuera", new Color(0.86f, 0.92f, 0.95f, 0f), Vector2.zero, Vector2.one);
             juego = Vacio(raiz, "Juego");
             objetivo = Texto(juego, 22, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(900f, 30f), Color.white);
             pista = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(900f, 26f), new Color(1f, 0.85f, 0.4f));
@@ -111,6 +112,9 @@ namespace SP.Zombis
 
         public void Cartel(string s) { cartel.text = s; cartelHasta = 4f; }
         public void Golpe(float fuerza) => danoActual = Mathf.Min(0.45f, danoActual + fuerza);
+        // Salmuera del Odre en los ojos: tapa la vista y se va en el ultimo segundo y medio.
+        public void Ceguera(float segundos) => ceguera.color = new Color(0.86f, 0.92f, 0.95f, Mathf.Clamp01(segundos / 1.5f) * 0.82f);
+
         public void Negro(float a) => negro.color = new Color(0f, 0f, 0f, a);
         public void Grande(string s) => grande.text = s;
 
@@ -118,6 +122,7 @@ namespace SP.Zombis
         {
             cine.gameObject.SetActive(si);
             juego.gameObject.SetActive(!si);
+            Ceguera(0f);
             if (!si) Negro(0f);
         }
 
@@ -138,7 +143,7 @@ namespace SP.Zombis
                 barra[i].color = !s.EnPie ? new Color(0.8f, 0.15f, 0.1f) : k > 0.6f ? new Color(0.4f, 0.85f, 0.4f) : k > 0.3f ? new Color(0.95f, 0.75f, 0.2f) : new Color(0.95f, 0.4f, 0.15f);
             }
             municion.text = (yo.Recargando > 0f ? "RECARGANDO\n" : "") + yo.Balas + " / " + yo.Reserva;
-            objetivo.text = Objetivo(n);
+            objetivo.text = n.TextoDelObjetivo();
             pista.text = n.HayPista ? "PISTA · " + n.TextoDePista : "";
             var caido = yo.EnPie ? n.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? n.UsableCercano(yo) : null;
@@ -154,19 +159,6 @@ namespace SP.Zombis
             dano.color = new Color(0.6f, 0f, 0f, danoActual);
         }
 
-        static string Objetivo(NivelZombi n)
-        {
-            switch (n.Fase)
-            {
-                case FaseDelNivel.Refugio: return "Abrí la puerta del refugio";
-                case FaseDelNivel.Fusibles: return $"Buscá los fusibles ({n.FusiblesJuntados}/{NivelZombi.CantidadDeFusibles}): casa de la calle, taller y minimercado";
-                case FaseDelNivel.Tablero: return "Colocá los fusibles en el tablero según el esquema y bajá la palanca";
-                case FaseDelNivel.Alarma: return $"¡Aguantá! La persiana de la comisaría sube en {Mathf.CeilToInt(NivelZombi.SegundosDeAlarma - n.Alarma)} s";
-                case FaseDelNivel.Refugiarse: return "Metanse todos en la comisaría y bajen la persiana";
-                default: return "";
-            }
-        }
-
         // ------------------------------------------------------------ paneles
         public void Pausa(bool si, Action continuar, Action reiniciar, Action menu)
         {
@@ -174,11 +166,12 @@ namespace SP.Zombis
             if (pausa != null) pausa.SetActive(si);
         }
 
-        public void Final(string resumen, Action repetir, Action menu)
+        public void Final(string encabezado, string resumen, Action siguiente, Action repetir, Action menu)
         {
             if (final != null) return;
             juego.gameObject.SetActive(false);
-            final = Ventana("CAPITULO 1 COMPLETADO", out textoFinal, ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu));
+            final = siguiente != null ? Ventana(encabezado, out textoFinal, ("SIGUIENTE CAPITULO", siguiente), ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu))
+                : Ventana(encabezado, out textoFinal, ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu));
             textoFinal.text = resumen;
         }
 

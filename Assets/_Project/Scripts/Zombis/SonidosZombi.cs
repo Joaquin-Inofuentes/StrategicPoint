@@ -44,6 +44,9 @@ namespace SP.Zombis
                 case "gemido": seg = 0.9f; f = t => (Seno(130f - 40f * t, t) + 0.6f * Seno(197f - 70f * t, t) + R() * 0.3f) * 0.3f * Mathf.Sin(Mathf.PI * t / 0.9f); break;
                 case "caida": seg = 0.6f; f = t => (Seno(90f - 80f * t, t) * 0.8f + R() * 0.2f) * (1f - t / 0.6f); break;
                 case "reanimar": seg = 0.7f; f = t => Seno(330f + 440f * t, t) * 0.4f * Mathf.Sin(Mathf.PI * t / 0.7f); break;
+                case "salto": seg = 0.5f; f = t => (Seno(300f + 900f * t, t) * 0.4f + R() * 0.25f) * (1f - t * 2f); break;
+                case "revienta": seg = 0.9f; f = t => (R() * 0.6f + Seno(60f - 30f * t, t) * 0.5f) * (1f - t / 0.9f); break;
+                case "sirena": seg = 3f; f = t => Seno(500f + 180f * Seno(1f / 3f, t), t) * 0.35f; break;
                 case "viento": seg = 4f; float a = 0f; f = t => { a = Mathf.Lerp(a, R(), 0.03f); return a * (0.8f + 0.4f * Seno(0.25f, t)); }; break;
                 default: seg = 0.15f; f = t => R() * 0.3f * (1f - t / 0.15f); break;
             }

@@ -46,7 +46,7 @@ namespace SP.Zombis
             bool automatico = System.Array.IndexOf(args, AutoPartidaZombi.Argumento) >= 0;
             Armar(automatico ? 7 : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
-            else { MostrarCinematica(HistoriaSalNegra.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
+            else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
         }
 
         public void Armar(int semilla)
@@ -55,7 +55,8 @@ namespace SP.Zombis
             azar = new System.Random(semilla);
             Nivel.Preparar(semilla);
             Nivel.Empezar();
-            GameLog.Line("[Zombis] capitulo 1, semilla " + semilla);
+            GuardadoZombi.AlEmpezar(Nivel);
+            GameLog.Line("[Zombis] capitulo " + Nivel.Capitulo + ", semilla " + semilla);
             sensibilidad = PlayerPrefs.GetFloat("sp_sensitivity", 0.15f);
             invertirY = PlayerPrefs.GetInt("sp_invert_y", 0) == 1;
             Camara.fieldOfView = 75f; Camara.nearClipPlane = 0.08f;
@@ -154,10 +155,10 @@ namespace SP.Zombis
             SiguienteToma();
         }
 
-        // Los que llegaron, alrededor de la radio de la comisaria para la escena final.
+        // Los que llegaron, en su sitio para la escena final.
         void Posar()
         {
-            Vector3[] sitios = { new Vector3(41.3f, 1.05f, 84.6f), new Vector3(43f, 1.05f, 84f), new Vector3(39.4f, 1.05f, 85.2f), new Vector3(44.2f, 1.05f, 85.6f) };
+            var sitios = Nivel.SitiosDelFinal;
             for (int i = 0; i < 4; i++)
             {
                 var s = Nivel.Supervivientes[i];
@@ -189,17 +190,24 @@ namespace SP.Zombis
         {
             var t = tomas[toma];
             float s = Mathf.SmoothStep(0f, 1f, k);
+            Nivel.AnimarCinematica(esFinal, toma, k);
+            for (int i = 0; i < 4; i++)
+                Nivel.Supervivientes[i].GetComponent<CuerpoDeSuperviviente>().Gesto = t.Quien.StartsWith(NombreConTilde(i), System.StringComparison.Ordinal) ? 1f : 0f;
             Vector3 pos = Vector3.Lerp(t.Desde, t.Hasta, s);
             Camara.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.Lerp(t.MiraA, t.MiraB, s) - pos));
             bool primera = !esFinal && toma == 0;
-            Hud.Subtitulo(t.Quien, t.Texto, primera ? HistoriaSalNegra.Titulo + "\n" + HistoriaSalNegra.Capitulo : "", "Mantene [ESPACIO] para saltar");
+            Hud.Subtitulo(t.Quien, t.Texto, primera ? HistoriaSalNegra.Titulo + "\n" + Nivel.TituloDelCapitulo : "", "Mantene [ESPACIO] para saltar");
             Hud.Negro(Mathf.Clamp01(1f - Mathf.Min(enToma, t.Segundos - enToma) / 0.4f));
             if (enToma <= 0f) Hud.Negro(0f);
         }
 
+        static string NombreConTilde(int i) => i == 0 ? "Inés" : i == 3 ? "Elías" : NivelZombi.Nombres[i];
+
         public void TerminarCinematica()
         {
             tomas = null;
+            Nivel.FinDeCinematica(esFinal);
+            foreach (var s in Nivel.Supervivientes) s.GetComponent<CuerpoDeSuperviviente>().Gesto = 0f;
             voz.Stop();
             Hud.Cine(false);
             Hud.Subtitulo("", "", "", "");
@@ -215,11 +223,13 @@ namespace SP.Zombis
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             int vivos = 0;
             foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
-            Hud.Final($"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
-                Reiniciar, AlMenu);
+            bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos;
+            Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO", $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
+                hayMas ? (System.Action)Siguiente : null, Reiniciar, AlMenu);
         }
 
-        public void Reiniciar() { RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(ModoZombi.EscenaDelCapitulo1); }
+        public void Reiniciar() { RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo)); }
+        public void Siguiente() { RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo + 1)); }
         public void AlMenu() { RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
 
         public void Pausar(bool si)
@@ -261,7 +271,7 @@ namespace SP.Zombis
             Nivel.Paso(dt);
             if (Nivel.Automatico && Sesion.Actual.TryComando(0, out var c)) { rumbo = Mathf.MoveTowardsAngle(rumbo, c.Rumbo, 400f * dt); elevacion = Mathf.MoveTowards(elevacion, c.Elevacion, 200f * dt); }
             Presentar(dt);
-            if (Nivel.Fase == FaseDelNivel.Completado && !EnCinematica && !finalMostrado) MostrarCinematica(HistoriaSalNegra.Final, true);
+            if (Nivel.Fase == FaseDelNivel.Completado && !EnCinematica && !finalMostrado) MostrarCinematica(Nivel.Final, true);
         }
 
         ComandoDeJugador ComandoLocal(float dt)
@@ -327,6 +337,7 @@ namespace SP.Zombis
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;
                 Hud.Refrescar(Nivel, yo, dt);
+                Hud.Ceguera(yo.Vivo ? Nivel.Cegado(yo.Jugador) : 0f);
             }
             SonidoDeInfectados(dt);
         }

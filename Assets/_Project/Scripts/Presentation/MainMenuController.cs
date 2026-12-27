@@ -212,12 +212,19 @@ namespace SP.Presentation
             SP.UI.ButtonSfx.Attach(botonZombi);
         }
 
+        GameObject panelZombi;
+
         public void OnZombiClicked()
         {
-            if (actionTaken) return;
-            actionTaken = true;
-            GameLog.Line("Se selecciono el modo zombi: capitulo 1");
-            SceneLoader.Cargar(SP.Zombis.ModoZombi.EscenaDelCapitulo1);
+            if (actionTaken || panelZombi != null) return;
+            panelZombi = SP.Zombis.MenuZombi.Abrir(botonZombi.transform.parent, botonZombi, (capitulo, continuar) =>
+            {
+                if (actionTaken) return;
+                actionTaken = true;
+                GameLog.Line("Se selecciono el modo zombi: capitulo " + capitulo);
+                SP.Zombis.GuardadoZombi.Continuando = continuar;
+                SceneLoader.Cargar(SP.Zombis.ModoZombi.Escena(capitulo));
+            }, () => panelZombi = null);
         }
 
         static void Colocar(Button b, float y)

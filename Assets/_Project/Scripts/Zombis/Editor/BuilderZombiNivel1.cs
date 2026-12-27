@@ -16,10 +16,10 @@ namespace SP.EditorTools
     {
         public const string Ruta = "Assets/_Project/Scenes/Zombis/SC_Zombi_N1.unity";
 
-        static Transform arena;
-        static readonly List<Light> lucesDeEnergia = new List<Light>();
-        static readonly List<Renderer> cartelesDeEnergia = new List<Renderer>();
-        static System.Random azar;
+        internal static Transform arena;
+        internal static readonly List<Light> lucesDeEnergia = new List<Light>();
+        internal static readonly List<Renderer> cartelesDeEnergia = new List<Renderer>();
+        internal static System.Random azar;
 
         [MenuItem("Strategic Point/Zombis/Construir capitulo 1")]
         public static void Construir()
@@ -60,6 +60,7 @@ namespace SP.EditorTools
             Callejones();
             Puntos(nivel);
             Fondo();
+            DecoradoZombi.Pueblo();
 
             nivel.LucesDeEnergia = lucesDeEnergia.ToArray();
             nivel.CartelesDeEnergia = cartelesDeEnergia.ToArray();
@@ -75,9 +76,9 @@ namespace SP.EditorTools
             return juego;
         }
 
-        static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+        internal static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
-        static void Ambiente()
+        internal static void Ambiente()
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -91,21 +92,21 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ piezas
-        static Material Mat(string clave, Color c, float suavidad = 0.1f, Color? emision = null) => KitDeEnemigo.Material("n1_" + clave, c, suavidad, 0f, emision);
+        internal static Material Mat(string clave, Color c, float suavidad = 0.1f, Color? emision = null) => KitDeEnemigo.Material("n1_" + clave, c, suavidad, 0f, emision);
 
-        static Material Asfalto => Mat("asfalto", new Color(0.16f, 0.16f, 0.18f), 0.25f);
-        static Material Tierra => Mat("tierra", new Color(0.34f, 0.29f, 0.23f));
-        static Material Vereda => Mat("vereda", new Color(0.42f, 0.41f, 0.39f));
-        static Material Madera => Mat("madera", new Color(0.36f, 0.24f, 0.14f));
-        static Material Metal => Mat("metal", new Color(0.33f, 0.36f, 0.38f), 0.45f);
-        static Material Oscuro => Mat("oscuro", new Color(0.07f, 0.07f, 0.09f), 0.6f);
-        static Material Blanco => Mat("blanco", new Color(0.82f, 0.81f, 0.76f));
-        static Material Rojo => Mat("rojo", new Color(0.55f, 0.11f, 0.09f), 0.4f);
-        static Material Amarillo => Mat("amarillo", new Color(0.85f, 0.62f, 0.08f), 0.3f);
-        static Material Sal => Mat("sal", new Color(0.88f, 0.9f, 0.93f), 0.8f, new Color(0.08f, 0.10f, 0.14f));
-        static Material VentanaEncendida => Mat("ventana_luz", new Color(0.9f, 0.7f, 0.35f), 0.5f, new Color(1.1f, 0.75f, 0.3f));
+        internal static Material Asfalto => Mat("asfalto", new Color(0.16f, 0.16f, 0.18f), 0.25f);
+        internal static Material Tierra => Mat("tierra", new Color(0.34f, 0.29f, 0.23f));
+        internal static Material Vereda => Mat("vereda", new Color(0.42f, 0.41f, 0.39f));
+        internal static Material Madera => Mat("madera", new Color(0.36f, 0.24f, 0.14f));
+        internal static Material Metal => Mat("metal", new Color(0.33f, 0.36f, 0.38f), 0.45f);
+        internal static Material Oscuro => Mat("oscuro", new Color(0.07f, 0.07f, 0.09f), 0.6f);
+        internal static Material Blanco => Mat("blanco", new Color(0.82f, 0.81f, 0.76f));
+        internal static Material Rojo => Mat("rojo", new Color(0.55f, 0.11f, 0.09f), 0.4f);
+        internal static Material Amarillo => Mat("amarillo", new Color(0.85f, 0.62f, 0.08f), 0.3f);
+        internal static Material Sal => Mat("sal", new Color(0.88f, 0.9f, 0.93f), 0.8f, new Color(0.08f, 0.10f, 0.14f));
+        internal static Material VentanaEncendida => Mat("ventana_luz", new Color(0.9f, 0.7f, 0.35f), 0.5f, new Color(1.1f, 0.75f, 0.3f));
 
-        static GameObject Solido(string nombre, Vector3 centro, Vector3 tam, Material m, Transform padre = null)
+        internal static GameObject Solido(string nombre, Vector3 centro, Vector3 tam, Material m, Transform padre = null)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             g.name = nombre;
@@ -116,14 +117,14 @@ namespace SP.EditorTools
             return g;
         }
 
-        static MeshRenderer Deco(string nombre, Vector3 centro, Vector3 tam, Material m, Vector3? giro = null, Transform padre = null) =>
+        internal static MeshRenderer Deco(string nombre, Vector3 centro, Vector3 tam, Material m, Vector3? giro = null, Transform padre = null) =>
             KitDeEnemigo.Pieza(padre != null ? padre : arena, nombre, MallaProcedural.Caja(tam, 0.01f), m, centro, giro);
 
-        static MeshRenderer Cono(string nombre, Vector3 centro, float abajo, float arriba, float alto, int lados, Material m, Vector3? giro = null, Transform padre = null) =>
+        internal static MeshRenderer Cono(string nombre, Vector3 centro, float abajo, float arriba, float alto, int lados, Material m, Vector3? giro = null, Transform padre = null) =>
             KitDeEnemigo.Pieza(padre != null ? padre : arena, nombre, MallaProcedural.TroncoDeCono(abajo, arriba, alto, lados), m, centro, giro);
 
         // Cartel de texto que se ve desde el lado -Z local (giro en Y para orientarlo).
-        static void Letrero(string texto, Vector3 pos, float giro, float tam, Color color, float ancho = 8f)
+        internal static void Letrero(string texto, Vector3 pos, float giro, float tam, Color color, float ancho = 8f)
         {
             var go = new GameObject("Letrero");
             go.transform.SetParent(arena, false);
@@ -133,7 +134,7 @@ namespace SP.EditorTools
             t.rectTransform.sizeDelta = new Vector2(ancho, 3f);
         }
 
-        static Light Luz(Vector3 pos, Color color, float intensidad, float alcance, bool deEnergia = false)
+        internal static Light Luz(Vector3 pos, Color color, float intensidad, float alcance, bool deEnergia = false)
         {
             var l = new GameObject(deEnergia ? "LuzDeEnergia" : "Luz").AddComponent<Light>();
             l.transform.SetParent(arena, false);
@@ -144,7 +145,7 @@ namespace SP.EditorTools
         }
 
         // Fachada de 'a' a 'b' (alineada a un eje) con ventanas y cornisa hacia 'dentro'.
-        static void Fachada(Vector3 a, Vector3 b, Vector3 dentro, float alto, Color color, bool ventanas = true)
+        internal static void Fachada(Vector3 a, Vector3 b, Vector3 dentro, float alto, Color color, bool ventanas = true)
         {
             Vector3 d = b - a; float largo = d.magnitude; Vector3 eje = d / largo; Vector3 medio = (a + b) * 0.5f;
             bool enX = Mathf.Abs(eje.x) > 0.5f;
@@ -167,7 +168,7 @@ namespace SP.EditorTools
             }
         }
 
-        static void Costra(Vector3 centro, float radio, int cuantos)
+        internal static void Costra(Vector3 centro, float radio, int cuantos)
         {
             for (int i = 0; i < cuantos; i++)
             {
@@ -178,7 +179,7 @@ namespace SP.EditorTools
             Cono("Costra", centro + V(0, 0.012f, 0), radio * 1.1f, radio * 0.8f, 0.02f, 11, Sal);
         }
 
-        static void Auto(Vector3 pos, float giro, Color color, bool camion = false)
+        internal static void Auto(Vector3 pos, float giro, Color color, bool camion = false)
         {
             var g = new GameObject(camion ? "Camion" : "AutoAbandonado").transform;
             g.SetParent(arena, false);
@@ -187,7 +188,13 @@ namespace SP.EditorTools
             var largo = camion ? 6.2f : 3.9f;
             var cuerpo = Solido("Carroceria", V(0, 0.75f, 0), V(1.9f, 0.75f, largo), pintura, g);
             cuerpo.isStatic = false;
-            Deco("Cabina", V(0, 1.42f, camion ? 2f : -0.25f), V(1.75f, camion ? 0.95f : 0.62f, camion ? 1.7f : 1.9f), pintura, null, g);
+            KitDeEnemigo.Pieza(g, "Cabina", MallaProcedural.Caja(V(1.75f, camion ? 0.95f : 0.62f, camion ? 1.7f : 1.9f), 0.27f), pintura, V(0, 1.42f, camion ? 2f : -0.25f));
+            // trompa, paragolpes y pasarruedas: la silueta deja de ser una caja
+            KitDeEnemigo.Pieza(g, "Capot", MallaProcedural.Cuna(V(1.8f, 0.2f, 0.9f)), pintura, V(0, 1.22f, largo * 0.5f - 0.5f));
+            for (int i = 0; i < 2; i++)
+                KitDeEnemigo.Pieza(g, "Paragolpes", MallaProcedural.Capsula(0.11f, 2.05f, 8, 2), Oscuro, V(0, 0.52f, (i == 0 ? -0.5f : 0.5f) * largo), V(0, 0, 90));
+            for (int i = 0; i < 4; i++)
+                Cono("Pasarrueda", V((i % 2 == 0 ? -0.9f : 0.9f), 0.45f, (i < 2 ? -largo : largo) * 0.33f), 0.5f, 0.5f, 0.2f, 12, pintura, V(0, 0, 90), g);
             Deco("Parabrisas", V(0, 1.45f, camion ? 2.87f : 0.72f), V(1.6f, 0.45f, 0.04f), Oscuro, null, g);
             if (camion) Deco("Caja", V(0, 2f, -0.9f), V(2f, 1.8f, 3.6f), Mat("lona", new Color(0.28f, 0.31f, 0.22f)), null, g);
             for (int i = 0; i < 4; i++)
@@ -196,7 +203,7 @@ namespace SP.EditorTools
             Deco("Faro", V(0.6f, 0.8f, largo * 0.5f + 0.01f), V(0.3f, 0.16f, 0.03f), Blanco, null, g);
         }
 
-        static void Farol(Vector3 pos, float hacia, bool titila = false, bool encendido = true)
+        internal static void Farol(Vector3 pos, float hacia, bool titila = false, bool encendido = true)
         {
             Cono("Poste", pos + V(0, 2.3f, 0), 0.11f, 0.08f, 4.6f, 8, Metal);
             Deco("Brazo", pos + V(hacia * 0.5f, 4.55f, 0), V(1.1f, 0.08f, 0.08f), Metal);
@@ -206,31 +213,31 @@ namespace SP.EditorTools
             if (titila) l.gameObject.AddComponent<SP.Presentation.LuzTitilante>();
         }
 
-        static void Barril(Vector3 p, Material m)
+        internal static void Barril(Vector3 p, Material m)
         {
             var g = Solido("Barril", p + V(0, 0.55f, 0), V(0.65f, 1.1f, 0.65f), m);
             g.GetComponent<MeshFilter>().sharedMesh = MallaProcedural.TroncoDeCono(0.5f, 0.5f, 1f, 12);
             Deco("Aro", p + V(0, 0.8f, 0), V(0.68f, 0.05f, 0.68f), Oscuro);
         }
 
-        static void Cajon(Vector3 p, float lado, float giro)
+        internal static void Cajon(Vector3 p, float lado, float giro)
         {
             var g = Solido("Cajon", p + V(0, lado * 0.5f, 0), V(lado, lado, lado), Madera);
             g.transform.localRotation = Quaternion.Euler(0f, giro, 0f);
             Deco("Liston", p + V(0, lado + 0.01f, 0), V(lado * 0.9f, 0.03f, 0.08f), Oscuro, V(0, giro + 45f, 0));
         }
 
-        static void Papeles(Vector3 centro, float radio, int n)
+        internal static void Papeles(Vector3 centro, float radio, int n)
         {
             for (int i = 0; i < n; i++)
                 Deco("Papel", centro + V(((float)azar.NextDouble() - 0.5f) * radio * 2f, 0.015f + i * 0.0004f, ((float)azar.NextDouble() - 0.5f) * radio * 2f),
                     V(0.22f, 0.004f, 0.3f), Blanco, V(0, azar.Next(360), 0));
         }
 
-        static void Techo(float x0, float z0, float x1, float z1, float alto = 3.3f) =>
+        internal static void Techo(float x0, float z0, float x1, float z1, float alto = 3.3f) =>
             Deco("Techo", V((x0 + x1) * 0.5f, alto, (z0 + z1) * 0.5f), V(x1 - x0 + 0.4f, 0.16f, z1 - z0 + 0.4f), Mat("techo", new Color(0.13f, 0.12f, 0.12f)));
 
-        static PuertaZombi Puerta(string nombre, Vector3 pos, float ancho, Material m)
+        internal static PuertaZombi Puerta(string nombre, Vector3 pos, float ancho, Material m)
         {
             var g = new GameObject(nombre).AddComponent<PuertaZombi>();
             g.transform.SetParent(arena, false);
@@ -244,7 +251,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ sectores
-        static void Suelos()
+        internal static void Suelos()
         {
             Solido("Piso", V(22, -0.5f, 45), V(112, 1, 108), Tierra);
             Deco("Calzada", V(0, 0.006f, 34), V(8, 0.01f, 52), Asfalto);
@@ -259,7 +266,7 @@ namespace SP.EditorTools
                 Cono("Charco", p, 1.1f + (float)azar.NextDouble(), 1f, 0.006f, 14, agua);
         }
 
-        static void RefugioDeInicio(NivelZombi nivel)
+        internal static void RefugioDeInicio(NivelZombi nivel)
         {
             var c = new Color(0.33f, 0.37f, 0.33f);
             Fachada(V(-5, 0, 0), V(5, 0, 0), V(0, 0, 1), 3.2f, c, false);
@@ -287,7 +294,7 @@ namespace SP.EditorTools
             Cajon(V(-4.2f, 0, 0.9f), 0.8f, 8f);
         }
 
-        static void Calle(NivelZombi nivel)
+        internal static void Calle(NivelZombi nivel)
         {
             var rosa = new Color(0.45f, 0.29f, 0.25f); var ocre = new Color(0.48f, 0.39f, 0.23f);
             var celeste = new Color(0.27f, 0.36f, 0.42f); var gris = new Color(0.36f, 0.35f, 0.34f);
@@ -334,7 +341,7 @@ namespace SP.EditorTools
             Letrero("COMISARIA  →", V(-6.74f, 2.4f, 50), -90f, 0.45f, new Color(1f, 0.85f, 0.3f));
         }
 
-        static void Plaza(NivelZombi nivel)
+        internal static void Plaza(NivelZombi nivel)
         {
             var gris = new Color(0.34f, 0.33f, 0.33f); var ladrillo = new Color(0.42f, 0.24f, 0.19f);
             Fachada(V(-7, 0, 62), V(-7, 0, 78), V(1, 0, 0), 4.6f, ladrillo);
@@ -384,7 +391,7 @@ namespace SP.EditorTools
             Solido("Gomas", V(47.2f, 0.5f, 47.4f), V(0.9f, 1f, 0.9f), Oscuro);
         }
 
-        static void Estacion(NivelZombi nivel)
+        internal static void Estacion(NivelZombi nivel)
         {
             // marquesina, surtidores y cartel
             foreach (var x in new[] { 31f, 45f })
@@ -427,7 +434,7 @@ namespace SP.EditorTools
             Papeles(V(51, 0, 68), 2.5f, 14);
         }
 
-        static void CasetaDelGenerador(NivelZombi nivel)
+        internal static void CasetaDelGenerador(NivelZombi nivel)
         {
             var c = new Color(0.42f, 0.43f, 0.38f);
             Fachada(V(16, 0, 68), V(18.6f, 0, 68), V(0, 0, 1), 3.3f, c, false);
@@ -473,7 +480,7 @@ namespace SP.EditorTools
             Barril(V(23f, 0, 69f), Rojo);
         }
 
-        static void Comisaria(NivelZombi nivel)
+        internal static void Comisaria(NivelZombi nivel)
         {
             var azul = new Color(0.2f, 0.27f, 0.42f);
             Fachada(V(32, 0, 78), V(38.6f, 0, 78), V(0, 0, -1), 4f, azul);
@@ -511,7 +518,7 @@ namespace SP.EditorTools
         }
 
         // El resto del pueblo: volumenes sin colision detras de las fachadas, para que el horizonte no quede vacio.
-        static void Fondo()
+        internal static void Fondo()
         {
             var tonos = new[] { Mat("fondo_a", new Color(0.17f, 0.15f, 0.17f)), Mat("fondo_b", new Color(0.13f, 0.16f, 0.2f)), Mat("fondo_c", new Color(0.2f, 0.17f, 0.13f)) };
             var zonas = new[] { new Rect(-30, -4, 14, 100), new Rect(17, -4, 46, 30), new Rect(70, 30, 12, 66), new Rect(-12, 93, 78, 14), new Rect(36, 27, 30, 6), new Rect(-30, -14, 60, 10) };
@@ -532,7 +539,7 @@ namespace SP.EditorTools
         }
 
         // Callejones sin salida: por ahi llega la horda sin aparecer a la vista.
-        static void Callejones()
+        internal static void Callejones()
         {
             var c = new Color(0.22f, 0.21f, 0.22f);
             // oeste de la calle (z 10-13 y 38-41)
@@ -574,7 +581,7 @@ namespace SP.EditorTools
             Costra(V(66, 0, 76), 1f, 12);
         }
 
-        static Transform Punto(string nombre, Vector3 pos)
+        internal static Transform Punto(string nombre, Vector3 pos)
         {
             var t = new GameObject(nombre).transform;
             t.SetParent(arena.parent, false);
@@ -582,14 +589,14 @@ namespace SP.EditorTools
             return t;
         }
 
-        static Transform[] PuntosEn(string nombre, params Vector3[] ps)
+        internal static Transform[] PuntosEn(string nombre, params Vector3[] ps)
         {
             var r = new Transform[ps.Length];
             for (int i = 0; i < ps.Length; i++) r[i] = Punto(nombre + i, ps[i]);
             return r;
         }
 
-        static void Puntos(NivelZombi nivel)
+        internal static void Puntos(NivelZombi nivel)
         {
             nivel.Salidas = PuntosEn("Salida", V(0, 1.05f, 4), V(-1.6f, 1.05f, 2.6f), V(1.6f, 1.05f, 2.6f), V(0, 1.05f, 1.4f));
             nivel.Apariciones = PuntosEn("Aparicion", V(-13.5f, 0, 14.5f), V(-13.5f, 0, 42.5f), V(13.5f, 0, 22.5f), V(32, 0, 36), V(24, 0, 37),

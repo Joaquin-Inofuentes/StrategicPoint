@@ -76,6 +76,13 @@ namespace SP.Zombis
         public void Soltado(Infectado quien) { if (AgarradoPor == quien) AgarradoPor = null; }
         public void Arrastrar(Vector3 delta) { if (control != null && control.enabled) control.Move(delta); }
 
+        // Inventario con el que se llega desde el refugio anterior (guardado).
+        public void Restaurar(bool botiquin, int reserva)
+        {
+            Botiquines = botiquin ? 1 : 0;
+            Reserva = Mathf.Clamp(reserva, ReservaMaxima / 2, ReservaMaxima);
+        }
+
         public bool DarMunicion()
         {
             if (Reserva >= ReservaMaxima) return false;

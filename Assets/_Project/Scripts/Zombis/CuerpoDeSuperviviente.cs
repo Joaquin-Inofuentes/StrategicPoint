@@ -18,6 +18,7 @@ namespace SP.Zombis
         CuerpoBipedo cuerpo;
         Transform modelo;
         float reloj;
+        public float Gesto;   // 0..1: brazo que acompana lo que dice en una cinematica
 
         public void Armar(SupervivienteZombi quien, int indice)
         {
@@ -27,8 +28,8 @@ namespace SP.Zombis
             var pantalon = KitDeEnemigo.Material("sobreviviente_pantalon", new Color(0.18f, 0.18f, 0.22f), 0.1f);
             var piel = KitDeEnemigo.Material("sobreviviente_piel", new Color(0.72f, 0.52f, 0.38f), 0.2f);
             cuerpo = new CuerpoBipedo(modelo, pantalon, KitDeEnemigo.Caucho, ropa, piel, 0.14f);
-            KitDeEnemigo.Pieza(cuerpo.Torso, "Pecho", MallaProcedural.Caja(new Vector3(indice == 1 ? 0.5f : 0.4f, 0.6f, 0.25f), 0.06f), ropa, new Vector3(0f, 0.32f, 0f));
-            KitDeEnemigo.Pieza(cuerpo.Cabeza, "Cara", MallaProcedural.Caja(new Vector3(0.22f, 0.24f, 0.22f), 0.07f), piel, new Vector3(0f, 0.03f, 0f));
+            SiluetaZombi.Redondear(cuerpo);
+            SiluetaZombi.Persona(cuerpo, indice == 1 ? 0.46f : 0.38f, ropa, piel);
             var oscuro = KitDeEnemigo.Material("sobreviviente_gorro", new Color(0.12f, 0.1f, 0.09f), 0.1f);
             if (indice == 0) KitDeEnemigo.Pieza(cuerpo.Cabeza, "Gorra", MallaProcedural.Caja(new Vector3(0.24f, 0.09f, 0.3f), 0.03f), ropa, new Vector3(0f, 0.18f, 0.03f));
             if (indice == 1) KitDeEnemigo.Pieza(cuerpo.Cabeza, "Gorro", MallaProcedural.TroncoDeCono(0.14f, 0.1f, 0.14f, 10), oscuro, new Vector3(0f, 0.12f, 0f));
@@ -64,6 +65,7 @@ namespace SP.Zombis
             cuerpo.Caminar(transform.position, s.Curando > 0f ? 0.8f : 0f, reloj, dt);
             cuerpo.Brazos[0].Pose(-75f, -35f);
             cuerpo.Brazos[1].Pose(-55f, -60f);
+            if (Gesto > 0f) cuerpo.Brazos[0].Pose(Mathf.Lerp(-75f, -105f + Mathf.Sin(reloj * 4f) * 18f, Gesto), -35f);
         }
     }
 }

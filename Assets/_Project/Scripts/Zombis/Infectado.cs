@@ -25,6 +25,7 @@ namespace SP.Zombis
         // Dormido: espera en el lugar hasta ver a alguien cerca, oir un ruido o recibir un tiro. El prototipo nace despierto.
         public bool Alerta = true;
         public float DistanciaDeDespertar = 12f;
+        public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
         public int Id { get; private set; }
         public float Muerto { get; private set; }   // segundos desde que murio
 
@@ -61,8 +62,8 @@ namespace SP.Zombis
             var ropa = KitDeEnemigo.Material("salado_ropa", indice % 3 == 0 ? new Color(0.24f, 0.20f, 0.19f) : new Color(0.20f, 0.23f, 0.27f), 0.1f);
             var sal = KitDeEnemigo.Material("salado_sal", new Color(0.92f, 0.90f, 0.86f), 0.75f);
             cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
-            KitDeEnemigo.Pieza(cuerpo.Torso, "Pecho", MallaProcedural.Caja(new Vector3(0.38f, 0.6f, 0.22f), 0.05f), ropa, new Vector3(0f, 0.32f, 0f));
-            KitDeEnemigo.Pieza(cuerpo.Cabeza, "Cara", MallaProcedural.Caja(new Vector3(0.22f, 0.25f, 0.22f), 0.06f), piel, new Vector3(0f, 0.05f, 0f));
+            SiluetaZombi.Redondear(cuerpo);
+            SiluetaZombi.Persona(cuerpo, 0.36f, ropa, piel);
             var cristal = MallaProcedural.TroncoDeCono(0.07f, 0.005f, 0.24f, 5);
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra1", cristal, sal, new Vector3(0.1f, 0.5f, -0.14f), new Vector3(-60f, 0f, -20f));
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra2", cristal, sal, new Vector3(-0.09f, 0.36f, -0.14f), new Vector3(-80f, 0f, 25f));
@@ -128,7 +129,7 @@ namespace SP.Zombis
                     aviso += dt;
                     if (aviso >= AvisoDeGolpe)
                     {
-                        objetivo.Salud.TakeDamage(Dano, Id);
+                        objetivo.Salud.TakeDamage(Mathf.RoundToInt(Dano * Fuerza), Id);
                         aviso = 0f; espera = Enfriamiento;
                     }
                 }
@@ -174,7 +175,7 @@ namespace SP.Zombis
                 empuje += d / m * (Separacion - m) / Separacion;
             }
 
-            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Rapidez * dt);
+            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Rapidez * Prisa * dt);
             if (paso.sqrMagnitude > 0f)
             {
                 Vector3 nueva = pos + paso;

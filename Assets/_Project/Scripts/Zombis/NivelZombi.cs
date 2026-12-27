@@ -19,9 +19,9 @@ namespace SP.Zombis
         public Action<SupervivienteZombi> Accion;
     }
 
-    // Capitulo 1, "Turno de noche": refugio de inicio, pueblo, tres fusibles, tablero con el esquema de la pared, alarma del surtidor y
+    // Base de los capitulos y capitulo 1, "Turno de noche": refugio de inicio, pueblo, tres fusibles, tablero con el esquema de la pared, alarma del surtidor y
     // refugio en la comisaria. Todo el estado lo decide esta clase (la autoridad); avanza solo con Paso(dt).
-    public sealed class NivelZombi : MonoBehaviour
+    public class NivelZombi : MonoBehaviour
     {
         public const int CantidadDeFusibles = 3;
         public const float SegundosDePista = 180f, SegundosDeAlarma = 45f, SegundosDeDerrota = 4f;
@@ -54,6 +54,7 @@ namespace SP.Zombis
         public int Derrotas { get; private set; }
         public int Reanimados { get; private set; }
         public int Bajas { get; private set; }
+        public int Caidas { get; private set; }       // veces que alguien quedo caido (equilibrio)
         public bool PuntoDeControlDeEnergia { get; private set; }
         public readonly bool[] FusibleTomado = new bool[CantidadDeFusibles];
         public readonly int[] EnZocalo = { -1, -1, -1 };
@@ -63,7 +64,7 @@ namespace SP.Zombis
         public event Action<string> AlSonar;           // id de sonido
         public event Action<FaseDelNivel> AlCambiarDeFase;
 
-        BotZombi[] bots;
+        protected BotZombi[] bots;
         NavMeshDataInstance malla;
         readonly float[] sostenido = new float[4];
         readonly bool[] apretaba = new bool[4];
@@ -72,25 +73,85 @@ namespace SP.Zombis
         readonly List<Infectado> porRetirar = new List<Infectado>();
         readonly HashSet<Infectado> contadas = new HashSet<Infectado>();
         readonly bool[] botiquinUsado = new bool[16];
-        float derrota, proximaOla, muerto;
+        float derrota, proximaOla;
         int especialesCreados;
         bool especialDelCamino;
 
         public int FusiblesJuntados { get { int n = 0; foreach (var f in FusibleTomado) if (f) n++; return n; } }
         public bool HayQueRefugiarse => Fase == FaseDelNivel.Refugiarse;
-        public bool HayPista => Fase == FaseDelNivel.Tablero && TiempoEnElTablero >= SegundosDePista;
-        public string TextoDePista => $"SURTIDORES: {Simbolos[Solucion[0]]} · COMISARIA: {Simbolos[Solucion[1]]} · CARTEL: {Simbolos[Solucion[2]]}";
+        public virtual bool HayPista => Fase == FaseDelNivel.Tablero && TiempoEnElTablero >= SegundosDePista;
+        public virtual string TextoDePista => $"SURTIDORES: {Simbolos[Solucion[0]]} · COMISARIA: {Simbolos[Solucion[1]]} · CARTEL: {Simbolos[Solucion[2]]}";
+
+        // ------------------------------------------------------------ lo que cambia cada capitulo
+        public virtual int Capitulo => 1;
+        public virtual string TituloDelCapitulo => HistoriaSalNegra.Capitulo;
+        public virtual Toma[] Intro => HistoriaSalNegra.Intro;
+        public virtual Toma[] Final => HistoriaSalNegra.Final;
+        // Donde quedan parados los cuatro en la escena final.
+        public virtual Vector3[] SitiosDelFinal => new[] { new Vector3(41.3f, 1.05f, 84.6f), new Vector3(43f, 1.05f, 84f), new Vector3(39.4f, 1.05f, 85.2f), new Vector3(44.2f, 1.05f, 85.6f) };
+        protected virtual Bounds ZonaDeNavegacion => new Bounds(new Vector3(20f, 0f, 45f), new Vector3(140f, 12f, 140f));
+        protected virtual bool DirectorActivo => Fase == FaseDelNivel.Fusibles || Fase == FaseDelNivel.Tablero;
+        public float Cegado(int jugador) => cegado[jugador];
+        // Equilibrio del capitulo (la supervivencia usa los suyos): golpe y paso de los infectados, tamano de las hordas y punteria de los bots.
+        protected virtual float FuerzaDeInfectados => 1.5f;
+        protected virtual float PrisaDeInfectados => 1.18f;
+        protected virtual float TamanoDeHordas => 1.3f;
+        protected virtual float ErrorDeBots => 5.5f;
+        protected virtual float ReaccionDeBots => 0.55f;
+
+        public virtual void CrearEspecialAlAzar(System.Random azar, Vector3 donde)
+        {
+            if (azar.Next(3) == 0) CrearCampanero(donde); else CrearAnzuelo(donde);
+        }
+
+        // Adonde va un bot que no es el lider cuando el puzle lo necesita en otro puesto.
+        public virtual bool ObjetivoDeAyudante(SupervivienteZombi quien, out Vector3 destino, out float radio, out Vector3 mira)
+        {
+            destino = mira = default; radio = 0f;
+            return false;
+        }
+
+        public virtual string TextoDelObjetivo()
+        {
+            switch (Fase)
+            {
+                case FaseDelNivel.Refugio: return "Abrí la puerta del refugio";
+                case FaseDelNivel.Fusibles: return $"Buscá los fusibles ({FusiblesJuntados}/{CantidadDeFusibles}): casa de la calle, taller y minimercado";
+                case FaseDelNivel.Tablero: return "Colocá los fusibles en el tablero según el esquema y bajá la palanca";
+                case FaseDelNivel.Alarma: return $"¡Aguantá! La persiana de la comisaría sube en {Mathf.CeilToInt(SegundosDeAlarma - Alarma)} s";
+                case FaseDelNivel.Refugiarse: return "Metanse todos en la comisaría y bajen la persiana";
+                default: return "";
+            }
+        }
+
+        // Animacion de actores durante las cinematicas ('k' de 0 a 1 dentro de la toma).
+        public virtual void AnimarCinematica(bool final, int toma, float k)
+        {
+            if (!final) return;
+            // Los que llegaron entran caminando desde la persiana hasta la radio.
+            var sitios = SitiosDelFinal;
+            float avance = toma > 0 ? 1f : Mathf.Clamp01(k * 1.25f);
+            for (int i = 0; i < 4 && i < Supervivientes.Count; i++)
+                Actor(i, Vector3.Lerp(sitios[i] + new Vector3(-1.5f, 0f, -3.6f), sitios[i], avance), avance < 1f ? (float?)null : 180f + (i - 1.5f) * 14f);
+        }
+
+        public virtual void FinDeCinematica(bool final) { }
+
+        // Mueve a un superviviente como actor; sin rumbo mira hacia donde camina.
+        protected void Actor(int i, Vector3 posicion, float? rumbo = null)
+        {
+            var s = Supervivientes[i];
+            Vector3 d = posicion - s.transform.position; d.y = 0f;
+            s.Teletransportar(posicion);
+            if (rumbo.HasValue) s.transform.rotation = Quaternion.Euler(0f, rumbo.Value, 0f);
+            else if (d.sqrMagnitude > 0.00001f) s.transform.rotation = Quaternion.LookRotation(d.normalized);
+        }
 
         public void Preparar(int semilla)
         {
             if (Preparado) return;
             Preparado = true;
             Semilla = semilla;
-            var azar = new System.Random(semilla);
-            for (int i = CantidadDeFusibles - 1; i > 0; i--) { int j = azar.Next(i + 1); (Solucion[i], Solucion[j]) = (Solucion[j], Solucion[i]); }
-            // Que el esquema nunca sea el orden trivial.
-            if (Solucion[0] == 0 && Solucion[1] == 1) (Solucion[0], Solucion[1]) = (1, 0);
-
             Infectado.Vivos.Clear();
             Hornear();
             Horda = new GameObject("Horda").AddComponent<HordaZombi>();
@@ -117,20 +178,30 @@ namespace SP.Zombis
                 for (int j = i + 1; j < 4; j++)
                     Physics.IgnoreCollision(Supervivientes[i].GetComponent<CharacterController>(), Supervivientes[j].GetComponent<CharacterController>());
             bots = new BotZombi[4];
-            for (int i = 0; i < 4; i++) bots[i] = new BotZombi(this, Supervivientes[i], semilla + 100 + i);
-            Director = new DirectorZombi(this, semilla);
-            PintarEsquema();
+            for (int i = 0; i < 4; i++) bots[i] = NuevoBot(i, semilla + 100 + i);
+            Director = new DirectorZombi(this, semilla) { Tamano = TamanoDeHordas };
+            PrepararCapitulo(new System.Random(semilla));
             CrearUsables();
             Encender(false);
             Fase = FaseDelNivel.Refugio;
         }
+
+        protected virtual void PrepararCapitulo(System.Random azar)
+        {
+            for (int i = CantidadDeFusibles - 1; i > 0; i--) { int j = azar.Next(i + 1); (Solucion[i], Solucion[j]) = (Solucion[j], Solucion[i]); }
+            // Que el esquema nunca sea el orden trivial.
+            if (Solucion[0] == 0 && Solucion[1] == 1) (Solucion[0], Solucion[1]) = (1, 0);
+            PintarEsquema();
+        }
+
+        BotZombi NuevoBot(int i, int semilla) => new BotZombi(this, Supervivientes[i], semilla) { Error = ErrorDeBots, TiempoDeReaccion = ReaccionDeBots };
 
         void Hornear()
         {
             var fuentes = new List<NavMeshBuildSource>();
             Physics.SyncTransforms();
             NavMeshBuilder.CollectSources(Arena, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);
-            var datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, new Bounds(new Vector3(20f, 0f, 45f), new Vector3(140f, 12f, 140f)), Vector3.zero, Quaternion.identity);
+            var datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, ZonaDeNavegacion, Vector3.zero, Quaternion.identity);
             if (malla.valid) malla.Remove();
             malla = NavMesh.AddNavMeshData(datos);
         }
@@ -143,7 +214,7 @@ namespace SP.Zombis
         void OnDestroy() => Desarmar();
 
         // ------------------------------------------------------------ usables
-        void CrearUsables()
+        protected virtual void CrearUsables()
         {
             Usables.Clear();
             Usables.Add(new Usable
@@ -178,6 +249,24 @@ namespace SP.Zombis
                 Texto = s => "Mantene [E] para bajar la palanca",
                 Accion = s => BajarPalanca()
             });
+            CrearUsablesComunes();
+            CrearBotonDeCierre();
+        }
+
+        protected void CrearBotonDeCierre()
+        {
+            Usables.Add(new Usable
+            {
+                Donde = () => BotonDeCierre.position, Radio = 2f,
+                Disponible = s => Fase == FaseDelNivel.Refugiarse && EnElRefugio(s.transform.position) && TodosAdentro(),
+                Texto = s => "[E] Bajar la persiana",
+                Accion = s => TerminarCapitulo()
+            });
+        }
+
+        // Municion, botiquines y rescate: iguales en todos los capitulos.
+        protected void CrearUsablesComunes()
+        {
             foreach (var m in Municiones)
             {
                 var t = m;
@@ -201,13 +290,15 @@ namespace SP.Zombis
                 Texto = s => "Mantene [E] para rescatar a los que faltan",
                 Accion = s => Rescatar()
             });
-            Usables.Add(new Usable
-            {
-                Donde = () => BotonDeCierre.position, Radio = 2f,
-                Disponible = s => Fase == FaseDelNivel.Refugiarse && EnElRefugio(s.transform.position) && TodosAdentro(),
-                Texto = s => "[E] Bajar la persiana",
-                Accion = s => { Abrir(PuertaRefugio, false); Director.Activo = false; Horda.RetirarTodos(); RetirarEspeciales(); ModoZombi.CompletarCapitulo(1); Cambiar(FaseDelNivel.Completado); }
-            });
+        }
+
+        protected void TerminarCapitulo()
+        {
+            Abrir(PuertaRefugio, false);
+            Director.Activo = false; Horda.RetirarTodos(); RetirarEspeciales();
+            ModoZombi.CompletarCapitulo(Capitulo);
+            GuardadoZombi.GuardarFin(this);
+            Cambiar(FaseDelNivel.Completado);
         }
 
         public void TomarFusible(int k)
@@ -264,7 +355,7 @@ namespace SP.Zombis
         }
 
         // Atajo de pruebas: junta los fusibles, los coloca y baja la palanca.
-        public void ForzarPuzle()
+        public virtual void ForzarPuzle()
         {
             if (Fase == FaseDelNivel.Refugio) { Abrir(PuertaInicio, true); Cambiar(FaseDelNivel.Fusibles); }
             for (int i = 0; i < CantidadDeFusibles; i++) TomarFusible(i);
@@ -309,7 +400,7 @@ namespace SP.Zombis
             if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
         }
 
-        void Encender(bool si)
+        protected void Encender(bool si)
         {
             if (LucesDeEnergia != null) foreach (var l in LucesDeEnergia) l.enabled = si;
             if (CartelesDeEnergia != null)
@@ -328,15 +419,15 @@ namespace SP.Zombis
             Sonar("puerta");
         }
 
-        void Cambiar(FaseDelNivel f)
+        protected void Cambiar(FaseDelNivel f)
         {
             Fase = f;
             if (f == FaseDelNivel.Tablero) TiempoEnElTablero = 0f;
             AlCambiarDeFase?.Invoke(f);
         }
 
-        void Avisar(string s) => AlAvisar?.Invoke(s);
-        void Sonar(string id) => AlSonar?.Invoke(id);
+        public void Avisar(string s) => AlAvisar?.Invoke(s);
+        public void Sonar(string id) => AlSonar?.Invoke(id);
 
         // ------------------------------------------------------------ infectados
         public InfectadoCampanero CrearCampanero(Vector3 p)
@@ -355,6 +446,43 @@ namespace SP.Zombis
             return i;
         }
 
+        public InfectadoZancudo CrearZancudo(Vector3 p)
+        {
+            var i = Infectado.Crear<InfectadoZancudo>(transform, 500 + especialesCreados++, "Zancudo");
+            i.AlClavar = z => { Sonar("salto"); Avisar($"¡El Zancudo inmovilizo a {z.Presa.Nombre}! Empujalo"); };
+            i.Aparecer(p); Especiales.Add(i);
+            return i;
+        }
+
+        public InfectadoOdre CrearOdre(Vector3 p)
+        {
+            var i = Infectado.Crear<InfectadoOdre>(transform, 500 + especialesCreados++, "Odre");
+            i.AlReventar = Reventar;
+            i.Aparecer(p); Especiales.Add(i);
+            return i;
+        }
+
+        readonly float[] cegado = new float[4];
+
+        // El Odre revienta: ciega y lastima a los que estan cerca y a la vista, y la salmuera atrae a la horda.
+        protected virtual void Reventar(InfectadoOdre odre)
+        {
+            Sonar("revienta");
+            Vector3 centro = odre.transform.position;
+            bool alcanzo = false;
+            foreach (var s in Supervivientes)
+            {
+                Vector3 d = s.transform.position - centro; d.y = 0f;
+                if (!s.Vivo || d.magnitude > InfectadoOdre.RadioDelEstallido || !Vision.Libre(centro + Vector3.up, s.transform.position)) continue;
+                cegado[s.Jugador] = InfectadoOdre.SegundosCegado;
+                if (s.EnPie) s.Salud.TakeDamage(Mathf.RoundToInt(InfectadoOdre.DanoDelEstallido * odre.Fuerza), odre.Id);
+                alcanzo = true;
+            }
+            if (!alcanzo) return;
+            Avisar("¡El Odre revento! La salmuera atrae a la horda");
+            Director.Horda(8);
+        }
+
         public int EspecialesVivos()
         {
             int n = 0;
@@ -362,7 +490,7 @@ namespace SP.Zombis
             return n;
         }
 
-        void RetirarEspeciales()
+        protected void RetirarEspeciales()
         {
             foreach (var e in Especiales) { e.Retirar(); Destruir(e.gameObject); }
             Especiales.Clear();
@@ -375,7 +503,7 @@ namespace SP.Zombis
                 if (!vivos[i].Alerta && (vivos[i].transform.position - desde).sqrMagnitude < 18f * 18f && !(vivos[i] is InfectadoCampanero)) vivos[i].Alerta = true;
         }
 
-        void Sembrar()
+        protected void Sembrar()
         {
             foreach (var t in Errantes)
             {
@@ -409,7 +537,7 @@ namespace SP.Zombis
         public bool EnElRefugio(Vector3 p) =>
             Mathf.Abs(p.x - CentroDelRefugio.x) <= TamanoDelRefugio.x * 0.5f && Mathf.Abs(p.z - CentroDelRefugio.z) <= TamanoDelRefugio.z * 0.5f;
 
-        public Vector3 LugarEnElRefugio(int k) => CentroDelRefugio + new Vector3(-2.4f + 1.6f * k, 0f, 1.5f);
+        public virtual Vector3 LugarEnElRefugio(int k) => CentroDelRefugio + new Vector3(-2.4f + 1.6f * k, 0f, 1.5f);
 
         // El jugador local si esta en pie; si no, el primer superviviente en pie.
         public SupervivienteZombi Lider()
@@ -437,7 +565,7 @@ namespace SP.Zombis
             return false;
         }
 
-        bool HayMuertos()
+        protected bool HayMuertos()
         {
             foreach (var s in Supervivientes) if (!s.Vivo) return true;
             return false;
@@ -449,13 +577,13 @@ namespace SP.Zombis
             return true;
         }
 
-        void Rescatar()
+        protected void Rescatar()
         {
             foreach (var s in Supervivientes) if (!s.Vivo) { s.Reponer(Rescate.position + Vector3.up * 1.05f, SupervivienteZombi.VidaAlReanimar); Avisar(s.Nombre + " volvio al grupo"); }
         }
 
         // A donde va el lider automatico.
-        public bool Objetivo(SupervivienteZombi quien, out Vector3 destino, out bool usar, out float radio, out bool sostener, out Vector3 mira)
+        public virtual bool Objetivo(SupervivienteZombi quien, out Vector3 destino, out bool usar, out float radio, out bool sostener, out Vector3 mira)
         {
             mira = quien.transform.position + quien.transform.forward;
             destino = quien.transform.position; usar = true; radio = 1.3f; sostener = false;
@@ -503,14 +631,20 @@ namespace SP.Zombis
                 return;
             }
             Tiempo += dt;
-            for (int i = Automatico ? 0 : 1; i < 4; i++) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
+            // Guia el primero en pie: en la partida automatica, o cuando quien juega murio (si no, los bots se quedaban esperandolo).
+            var guia = Automatico || !Supervivientes[0].Vivo ? Lider() : null;
+            for (int i = 0; i < 4; i++)
+            {
+                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
+                if (i > 0 || Automatico) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
+            }
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
                 if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no se quedan sin balas
                 var antes = s.Estado;
                 s.Paso(dt);
-                if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Avisar(s.Nombre + " cayo"); Sonar("caida"); }
+                if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Muerto) Avisar(s.Nombre + " murio");
             }
             for (int i = 0; i < 4; i++) Interactuar(Supervivientes[i], dt);
@@ -524,13 +658,14 @@ namespace SP.Zombis
                 if (vivos[i].Salud.IsAlive) contadas.Remove(vivos[i]);
                 else if (contadas.Add(vivos[i])) { Bajas++; Director.SumarBaja(vivos[i].transform.position); }
             }
-            Director.Activo = Fase == FaseDelNivel.Fusibles || Fase == FaseDelNivel.Tablero;
+            foreach (var i in vivos) { i.Fuerza = FuerzaDeInfectados; i.Prisa = PrisaDeInfectados; }
+            Director.Activo = DirectorActivo;
             Director.Paso(dt);
             AvanzarFase(dt);
             if (Lider() == null) { Derrotas++; derrota = 0f; Cambiar(FaseDelNivel.Derrota); Avisar("El grupo cayo"); }
         }
 
-        void AvanzarFase(float dt)
+        protected virtual void AvanzarFase(float dt)
         {
             if (Fase == FaseDelNivel.Fusibles || Fase == FaseDelNivel.Tablero)
             {
@@ -551,20 +686,20 @@ namespace SP.Zombis
             }
         }
 
-        public void Empezar()
+        public virtual void Empezar()
         {
             Sembrar();
             CrearCampanero(PuntoCampanero.position);
         }
 
-        public void VolverAlPuntoDeControl()
+        public virtual void VolverAlPuntoDeControl()
         {
             Horda.RetirarTodos(); RetirarEspeciales(); contadas.Clear(); Director.Reiniciar();
             derrota = 0f;
             Vector3 desde = PuntoDeControlDeEnergia ? Palanca.position - Palanca.forward * 2.5f : Salidas[0].position;
             for (int i = 0; i < 4; i++)
                 Supervivientes[i].Reponer(PuntoDeControlDeEnergia ? new Vector3(desde.x - 1.5f + i, 1.05f, desde.z) : Salidas[i].position, 70);
-            for (int i = 0; i < 4; i++) { usando[i] = null; atendiendo[i] = null; bots[i] = new BotZombi(this, Supervivientes[i], Semilla + 200 + i + Derrotas * 4); }
+            for (int i = 0; i < 4; i++) { usando[i] = null; atendiendo[i] = null; bots[i] = NuevoBot(i, Semilla + 200 + i + Derrotas * 4); }
             if (PuntoDeControlDeEnergia) { Abrir(PuertaRefugio, false); Cambiar(FaseDelNivel.Alarma); Alarma = 0f; proximaOla = 3f; return; }
             Abrir(PuertaInicio, false);
             for (int i = 0; i < CantidadDeFusibles; i++) { FusibleTomado[i] = false; Fusibles[i].gameObject.SetActive(true); EnZocalo[i] = -1; PintarZocalo(i); }
@@ -590,13 +725,23 @@ namespace SP.Zombis
             return mejor;
         }
 
+        // Vuelve a poner al grupo en pie en el punto de control (parte comun).
+        protected void ReponerGrupo(Vector3 donde, bool enFila)
+        {
+            Horda.RetirarTodos(); RetirarEspeciales(); contadas.Clear(); Director.Reiniciar();
+            derrota = 0f;
+            System.Array.Clear(cegado, 0, 4);
+            for (int i = 0; i < 4; i++) Supervivientes[i].Reponer(enFila ? donde + new Vector3(-1.5f + i, 0f, 0f) : Salidas[i].position, 70);
+            for (int i = 0; i < 4; i++) { usando[i] = null; atendiendo[i] = null; bots[i] = NuevoBot(i, Semilla + 200 + i + Derrotas * 4); }
+        }
+
         public SupervivienteZombi ParaReanimar(SupervivienteZombi s)
         {
             var c = CaidoMasCercano(s);
             return c != null && Vector3.Distance(c.transform.position, s.transform.position) <= 2.2f ? c : null;
         }
 
-        public float Progreso(int jugador)
+        public virtual float Progreso(int jugador)
         {
             if (atendiendo[jugador] != null) return atendiendo[jugador].Reanimacion / SupervivienteZombi.SegundosDeReanimar;
             return usando[jugador] != null && usando[jugador].Sostener > 0f ? sostenido[jugador] / usando[jugador].Sostener : 0f;

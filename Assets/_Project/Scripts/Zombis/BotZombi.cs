@@ -9,6 +9,7 @@ namespace SP.Zombis
     public sealed class BotZombi
     {
         public const float Vista = 28f, Reaccion = 0.3f;
+        public float Error = 2f, TiempoDeReaccion = Reaccion;
 
         readonly NivelZombi nivel;
         readonly SupervivienteZombi yo;
@@ -54,6 +55,12 @@ namespace SP.Zombis
                         else if (usarlo && cerca > 2f) { usar = true; mantener = sostener; mira = mirarA; }
                     }
                 }
+                else if (nivel.ObjetivoDeAyudante(yo, out var puesto, out float cercaDe, out Vector3 haciaDonde))
+                {
+                    if (Vector3.Distance(Plano(puesto), Plano(pos)) > cercaDe) { meta = puesto; moverse = cerca > 3f; }
+                    else if (cerca > 2f) { usar = mantener = true; mira = haciaDonde; }
+                    if (trabado > 3f) { yo.Teletransportar(puesto + Vector3.up * 0.2f); trabado = 0f; cuantas = 0; }
+                }
                 else
                 {
                     var guia = nivel.Lider();
@@ -86,10 +93,11 @@ namespace SP.Zombis
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
                 Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
-                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 4.0 - 2.0);
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Error;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
-                c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && (!mantener || cerca < 6f);
+                c.Disparar = apuntado > TiempoDeReaccion && rafaga % 0.9f < 0.55f && (!mantener || cerca < 6f) && nivel.Cegado(yo.Jugador) <= 0f
+                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido);
             }
             else
             {
@@ -133,6 +141,8 @@ namespace SP.Zombis
                 float puntaje = d;
                 if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
                 else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
+                else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
+                else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
                 if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * 1.15f)) continue;
                 mejor = puntaje; blanco = inf;
             }

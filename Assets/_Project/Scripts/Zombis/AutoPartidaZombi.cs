@@ -49,7 +49,7 @@ namespace SP.Zombis
         IEnumerator Correr()
         {
             var nivel = juego.Nivel;
-            juego.MostrarCinematica(HistoriaSalNegra.Intro, false);
+            juego.MostrarCinematica(nivel.Intro, false);
             juego.IrAToma(0, 0.6f);
             yield return Foto("1_intro");
             juego.TerminarCinematica();
@@ -59,10 +59,11 @@ namespace SP.Zombis
             while (nivel.Fase != FaseDelNivel.Completado && nivel.Tiempo < TopeDeSegundos)
             {
                 juego.Avanzar(default, Dt);
-                if (nivel.Fase != fase) { informe.AppendLine($"{nivel.Tiempo:0}s {nivel.Fase} (bajas {nivel.Bajas}, reanimados {nivel.Reanimados}, derrotas {nivel.Derrotas})"); Debug.Log($"[AutoPartidaZombi] {nivel.Tiempo:0}s {nivel.Fase}"); fase = nivel.Fase; enFase = 0f; }
+                if (nivel.Fase != fase) { informe.AppendLine($"{nivel.Tiempo:0}s {nivel.Fase} (bajas {nivel.Bajas}, caidas {nivel.Caidas}, reanimados {nivel.Reanimados}, derrotas {nivel.Derrotas})"); Debug.Log($"[AutoPartidaZombi] {nivel.Tiempo:0}s {nivel.Fase}"); fase = nivel.Fase; enFase = 0f; }
                 enFase += Dt;
                 string toma = null;
-                if (fase == FaseDelNivel.Refugio && enFase > 0.4f) toma = "2_refugio";
+                if (nivel is NivelDePuzles deP) toma = deP.FotoSugerida(juego, enFase);
+                else if (fase == FaseDelNivel.Refugio && enFase > 0.4f) toma = "2_refugio";
                 else if (fase == FaseDelNivel.Fusibles && nivel.FlujoDelEquipo() > 22f && Cerca(14f) >= 2) toma = "3_calle";
                 else if (fase == FaseDelNivel.Fusibles && nivel.Especiales.Exists(e => e is InfectadoCampanero && e.Salud.IsAlive && Vector3.Distance(e.transform.position, juego.Yo.transform.position) < 20f)) toma = "4_estacion";
                 else if (fase == FaseDelNivel.Tablero && nivel.TableroCorrecto()) toma = "5_tablero";
@@ -85,7 +86,7 @@ namespace SP.Zombis
                 juego.IrAToma(1, 0.5f);
                 yield return Foto("8_final");
             }
-            informe.Insert(0, $"{(gano && errores == 0 ? "OK" : "FALLO")} completado={gano} tiempo={nivel.Tiempo:0}s bajas={nivel.Bajas} reanimados={nivel.Reanimados} derrotas={nivel.Derrotas} errores={errores} capturas={sacadas.Count} fase={nivel.Fase}\n");
+            informe.Insert(0, $"{(gano && errores == 0 ? "OK" : "FALLO")} completado={gano} tiempo={nivel.Tiempo:0}s bajas={nivel.Bajas} caidas={nivel.Caidas} reanimados={nivel.Reanimados} derrotas={nivel.Derrotas} errores={errores} capturas={sacadas.Count} fase={nivel.Fase}\n");
             File.WriteAllText(Path.Combine(carpeta, "auto.txt"), informe.ToString());
             Debug.Log("[AutoPartidaZombi]\n" + informe);
             Application.logMessageReceived -= Registro;
