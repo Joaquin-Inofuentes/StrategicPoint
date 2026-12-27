@@ -14,7 +14,7 @@ namespace SP.EditorTools
     // Las pruebas TOT-AMB-* del plan §9. Corren con ChecksTotal.CorrerTodos -tot TOT-AMB y con la coherencia.
     public static partial class ChecksCoherencia
     {
-        const float DtAmb = 1f / 30f;
+        const float DtDeAmbiente = 1f / 30f;
 
         static GameObject SueloDeAmbiente(Vector3 tam)
         {
@@ -34,12 +34,12 @@ namespace SP.EditorTools
         {
             int vida = blanco.Current;
             float aviso = 0f;
-            for (float t = 0f; t < tope; t += DtAmb)
+            for (float t = 0f; t < tope; t += DtDeAmbiente)
             {
                 Physics.SyncTransforms();
                 bool antes = avisando();
-                p.Paso(DtAmb);
-                if (antes || avisando()) aviso += DtAmb;
+                p.Paso(DtDeAmbiente);
+                if (antes || avisando()) aviso += DtDeAmbiente;
                 if (blanco.Current < vida) return aviso;
             }
             return -1f;
@@ -67,10 +67,10 @@ namespace SP.EditorTools
                 var ms = new List<Health>();
                 for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) ms.Add(MunecoDeAmbiente(new Vector3(i * 2f, 0f, j * 2f)));
                 float aviso = 0f, medido = -1f;
-                for (float t = 0f; t < 40f && medido < 0f; t += DtAmb)
+                for (float t = 0f; t < 40f && medido < 0f; t += DtDeAmbiente)
                 {
-                    Physics.SyncTransforms(); h.Paso(DtAmb);
-                    if (h.Fase == FaseDelHuracan.Aviso) aviso += DtAmb;
+                    Physics.SyncTransforms(); h.Paso(DtDeAmbiente);
+                    if (h.Fase == FaseDelHuracan.Aviso) aviso += DtDeAmbiente;
                     if (ms.Any(m => m.Current < 100)) medido = aviso;
                 }
                 medidas["huracan (escombros)"] = medido;
@@ -94,7 +94,7 @@ namespace SP.EditorTools
             LimpiarAmbiente();
             string texto = string.Join(", ", medidas.Select(x => $"{x.Key} {x.Value:0.00}s"));
             Debug.Log("[Ambiente] aviso antes del dano: " + texto);
-            return medidas.Values.All(v => v >= 3f - 2f * DtAmb) ? null : texto;
+            return medidas.Values.All(v => v >= 3f - 2f * DtDeAmbiente) ? null : texto;
         }
 
         [Coherencia("TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla")]
@@ -175,10 +175,10 @@ namespace SP.EditorTools
             float periodo = tren.Espera + tren.SegundosDeAviso + (tren.Largo + tren.LargoDelTren) / tren.Velocidad, t0 = 0f, peor = 0f;
             Health enLaVia = MunecoDeAmbiente(Vector3.zero);
             int muertos = 0;
-            for (float t = 0f; salidas.Count < 10 && t < 200f; t += DtAmb)
+            for (float t = 0f; salidas.Count < 10 && t < 200f; t += DtDeAmbiente)
             {
                 var antes = tren.Fase;
-                Physics.SyncTransforms(); tren.Paso(DtAmb); t0 += DtAmb;
+                Physics.SyncTransforms(); tren.Paso(DtDeAmbiente); t0 += DtDeAmbiente;
                 if (antes != FaseDelTren.Paso && tren.Fase == FaseDelTren.Paso) salidas.Add(t0);
                 if (antes == FaseDelTren.Paso && tren.Fase == FaseDelTren.Espera)
                 {
@@ -206,7 +206,7 @@ namespace SP.EditorTools
             Granada.Simular(origen, v, null, camino, out var sinViento, out _);
             if (Mathf.Abs(sinViento.x) > 0.001f) return "sin viento se desvio";
             var h = PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.Direccion = Vector3.right; x.VientoBase = 10f; });
-            h.Paso(DtAmb);
+            h.Paso(DtDeAmbiente);
             Granada.Simular(origen, v, null, camino, out var conViento, out _);
             float t = (camino.Count - 1) * 0.04f, esperado = 0.5f * 10f * Viento.DerivaDeGranadaPorMs * t * t;
             // La granada de verdad, no solo la vista previa.
@@ -248,10 +248,10 @@ namespace SP.EditorTools
                     var tornado = PeligroDePrueba<Tornado>(x => { x.Radio = 30f; x.Arrastre = 9f; x.DanoPorGolpe = 0; });
                     tornado.transform.position = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 18f;
                     var huracan = PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.SegundosDeCalma = 0.5f; x.Direccion = new Vector3(Mathf.Cos(a + 2f), 0f, Mathf.Sin(a + 2f)); });
-                    for (float t = 0f; t < 8f; t += DtAmb)
+                    for (float t = 0f; t < 8f; t += DtDeAmbiente)
                     {
-                        Physics.SyncTransforms(); tornado.Paso(DtAmb); huracan.Paso(DtAmb);
-                        var modo = Physics.simulationMode; Physics.simulationMode = SimulationMode.Script; Physics.Simulate(DtAmb); Physics.simulationMode = modo;
+                        Physics.SyncTransforms(); tornado.Paso(DtDeAmbiente); huracan.Paso(DtDeAmbiente);
+                        var modo = Physics.simulationMode; Physics.simulationMode = SimulationMode.Script; Physics.Simulate(DtDeAmbiente); Physics.simulationMode = modo;
                         foreach (var h in cuerpos)
                         {
                             var p = h.transform.position;
@@ -278,9 +278,9 @@ namespace SP.EditorTools
             string Nombre() => h.Fase + (h.DeVuelta ? "-vuelta" : "");
             vistas.Add(Nombre());
             string falla = null;
-            for (float t = 0f; t < 80f && vistas.Count < 14; t += DtAmb)
+            for (float t = 0f; t < 80f && vistas.Count < 14; t += DtDeAmbiente)
             {
-                h.Paso(DtAmb); enFase += DtAmb;
+                h.Paso(DtDeAmbiente); enFase += DtDeAmbiente;
                 if (h.Fase != antes) { antes = h.Fase; enFase = 0f; vistas.Add(Nombre()); }
                 if (enFase < 2.5f) continue;   // los cambios se funden
                 if (Mathf.Abs(RenderSettings.fogDensity - Huracan.NieblaDe(h.Fase)) > 0.0005f) falla = $"niebla en {Nombre()}: {RenderSettings.fogDensity}";
@@ -308,9 +308,9 @@ namespace SP.EditorTools
                 for (int i = 0; i < 20; i++) MunecoDeAmbiente(new Vector3((i % 5) * 4f - 8f, 0f, (i / 5) * 4f - 8f)).Initialize(4100000 + i, 1000000);
                 var p = crear();
                 Physics.SyncTransforms();
-                for (int i = 0; i < 60; i++) p.Paso(DtAmb);   // calentar
+                for (int i = 0; i < 60; i++) p.Paso(DtDeAmbiente);   // calentar
                 var reloj = Stopwatch.StartNew();
-                for (int i = 0; i < 600; i++) p.Paso(DtAmb);
+                for (int i = 0; i < 600; i++) p.Paso(DtDeAmbiente);
                 costos[nombre] = reloj.Elapsed.TotalMilliseconds / 600.0;
             }
             Medir("tren", () => PeligroDePrueba<TrenPeligroso>(t => { t.Origen = new Vector3(-60f, 0f, 0f); t.Destino = new Vector3(60f, 0f, 0f); t.Espera = 1f; }));
