@@ -47,7 +47,7 @@ namespace SP.Zombis
             new Toma("n1_f4", 5.5f, V(44f, 2.4f, 86f), V(43f, 2.2f, 85f), V(37f, 1.5f, 81f), V(37f, 1.5f, 81f), "Elías",
                 "Antes de los planos hay que cruzar el control de la ruta. Conozco las garitas."),
             new Toma("n1_f5", 7f, V(40f, 9f, 70f), V(40f, 30f, 45f), V(40f, 3f, 85f), V(10f, 0f, 120f), "",
-                "Viene una tormenta de viento. En cuatro días la sal llega a todos los pueblos. Continuará: CORDÓN."),
+                "Viene una tormenta de viento. En cuatro días la sal llega a todos los pueblos. Continuará: CORDON."),
         };
     }
 }

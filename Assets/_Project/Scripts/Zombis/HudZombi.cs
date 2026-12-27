@@ -129,7 +129,8 @@ namespace SP.Zombis
         }
 
         public void Negro(float a) => negro.color = new Color(0f, 0f, 0f, a);
-        public void Grande(string s) => grande.text = s;
+        // Un mensaje por vez en el centro: mientras hay uno grande, el cartel y el aviso se apartan.
+        public void Grande(string s) { grande.text = s; cartel.enabled = aviso.enabled = string.IsNullOrEmpty(s); }
 
         public void Cine(bool si)
         {
