@@ -12,8 +12,10 @@ using SP.Combat;
 namespace SP.Rts
 {
     // Solo con "-rtsauto <carpeta>": IA contra IA en Play hasta que haya ganador, con prueba de los controles al final de la
-    // apertura, capturas e informe. "-rtsmapa n", "-rtsazul n", "-rtsrojo n" (0..2) y "-rtsmenu" (captura el menu).
-    public sealed class RtsAuto : MonoBehaviour
+    // apertura, capturas e informe. "-rtsmapa n", "-rtsazul n", "-rtsrojo n" (0..2), "-rtsmenu" (captura el menu), "-rtssemilla n",
+    // "-rtsbalance" (solo IA contra IA, sin la prueba de controles que regala recursos al azul) y "-rtsentrada" (solo raton y
+    // teclado virtuales, ver RtsAutoEntrada.cs).
+    public sealed partial class RtsAuto : MonoBehaviour
     {
         public const string Argumento = "-rtsauto";
         const float Dt = 0.1f;
@@ -21,8 +23,8 @@ namespace SP.Rts
         RtsDirector d;
         RtsControles c;
         string carpeta, prefijo;
-        int errores, capturas, mapa, azul, rojo;
-        bool dibuja, conMenu;
+        int errores, capturas, mapa, azul, rojo, semilla;
+        bool dibuja, conMenu, balance, entrada;
         RenderTexture destino;
         readonly StringBuilder informe = new StringBuilder();
 
@@ -39,13 +41,15 @@ namespace SP.Rts
             carpeta = i + 1 < args.Length ? args[i + 1] : "Temp/rtsauto";
             mapa = Numero(args, "-rtsmapa", 0); azul = Numero(args, "-rtsazul", 2); rojo = Numero(args, "-rtsrojo", 1);
             conMenu = Array.IndexOf(args, "-rtsmenu") >= 0;
+            semilla = Numero(args, "-rtssemilla", 1234);
+            balance = Array.IndexOf(args, "-rtsbalance") >= 0; entrada = Array.IndexOf(args, "-rtsentrada") >= 0;
             prefijo = "m" + mapa + "_";
             Directory.CreateDirectory(carpeta);
             dibuja = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
             if (dibuja) destino = new RenderTexture(1280, 720, 24);
             Application.logMessageReceived += Registro;
             Application.runInBackground = true;
-            UnityEngine.Random.InitState(1234 + mapa);
+            UnityEngine.Random.InitState(semilla + mapa);
             d.Preparar(mapa);
             c = d.gameObject.AddComponent<RtsControles>();
             c.Iniciar(d);
@@ -76,9 +80,10 @@ namespace SP.Rts
         IEnumerator Correr()
         {
             yield return Esperar(2f);
+            if (entrada) { yield return EntradaReal(); Cerrar(errores == 0, "auto_rts_entrada_m" + mapa); yield break; }
             // Apertura como jugador (niebla puesta): obreros, recuadro, construccion, entrenamiento, grupos y ordenes.
             yield return Foto("1_inicio", d.Mapa.Bases[0] * 0.85f, 32f);
-            yield return Controles();
+            if (!balance) yield return Controles();
             d.Comandantes.Add(new RtsIA(d, TeamId.Player, azul));
             d.Comandantes.Add(new RtsIA(d, TeamId.Enemy, rojo));
             Anotar($"mapa={d.Mapa.Nombre} azul={RtsAjustes.Dificultades[azul]} rojo={RtsAjustes.Dificultades[rojo]}");
@@ -138,10 +143,15 @@ namespace SP.Rts
             bool ok = d.Terminada && errores == 0;
             Anotar((ok ? "OK" : "FALLO") + $" ganador={(d.Ganador == TeamId.Player ? "AZUL" : "ROJO")} motivo=\"{d.MotivoDeFin}\" tiempo={d.Tiempo:0}s errores={errores} capturas={capturas} panelFinal={c.Hud.FinalVisible}");
             if (conMenu && dibuja) yield return Menu();
-            File.WriteAllText(Path.Combine(carpeta, "auto_rts_m" + mapa + ".txt"), informe.ToString());
+            Cerrar(ok && errores == 0, "auto_rts_m" + mapa + (balance ? "_" + azul + "v" + rojo + "_s" + semilla : ""));
+        }
+
+        void Cerrar(bool ok, string archivo)
+        {
+            File.WriteAllText(Path.Combine(carpeta, archivo + ".txt"), informe.ToString());
             Application.logMessageReceived -= Registro;
 #if UNITY_EDITOR
-            UnityEditor.EditorApplication.Exit(ok && errores == 0 ? 0 : 1);
+            UnityEditor.EditorApplication.Exit(ok ? 0 : 1);
 #else
             Application.Quit(ok ? 0 : 1);
 #endif
@@ -153,7 +163,7 @@ namespace SP.Rts
             c.Foco = d.Mapa.Bases[0] * 0.9f; c.Distancia = 56f; c.Encuadrar();
             var obreros = d.Unidades.FindAll(u => u.Bando == TeamId.Player && u.Tipo == TipoDeUnidad.Obrero);
             int n = c.SeleccionarRecuadro(Vector2.zero, new Vector2(1280f, 720f));
-            Comprobar(n == obreros.Count && n == 4, "recuadro selecciona los 4 obreros (" + n + ")");
+            Comprobar(n == obreros.Count && n == 4, "recuadro selecciona los 4 obreros (" + n + " de " + obreros.Count + " vivos)");
             c.GuardarGrupo(2);
             var ia = new RtsIA(d, TeamId.Player, 1);
             var sitio = ia.Sitio(TipoDeEdificio.Cuartel, 12f);
