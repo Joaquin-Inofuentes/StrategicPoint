@@ -455,8 +455,9 @@ namespace SP.Zombis
         }
 
         // A donde va el lider automatico.
-        public bool Objetivo(SupervivienteZombi quien, out Vector3 destino, out bool usar, out float radio, out bool sostener)
+        public bool Objetivo(SupervivienteZombi quien, out Vector3 destino, out bool usar, out float radio, out bool sostener, out Vector3 mira)
         {
+            mira = quien.transform.position + quien.transform.forward;
             destino = quien.transform.position; usar = true; radio = 1.3f; sostener = false;
             if (HayMuertos() && Vector3.Distance(quien.transform.position, Rescate.position) < 25f) { destino = Rescate.position; sostener = true; return true; }
             // Esperar al grupo en el camino.
@@ -470,8 +471,8 @@ namespace SP.Zombis
                     for (int i = 0; i < CantidadDeFusibles; i++) if (!FusibleTomado[i]) { destino = Fusibles[i].position; return true; }
                     return false;
                 case FaseDelNivel.Tablero:
-                    for (int i = 0; i < CantidadDeFusibles; i++) if (EnZocalo[i] != Solucion[i]) { destino = Zocalos[i].position - Zocalos[i].forward * 0.9f; radio = 0.6f; return true; }
-                    destino = Palanca.position - Palanca.forward * 0.9f; radio = 0.6f; sostener = true; return true;
+                    for (int i = 0; i < CantidadDeFusibles; i++) if (EnZocalo[i] != Solucion[i]) { destino = Zocalos[i].position - Zocalos[i].forward * 0.9f; mira = Zocalos[i].position; radio = 0.3f; return true; }
+                    destino = Palanca.position - Palanca.forward * 0.9f; mira = Palanca.position; radio = 0.4f; sostener = true; return true;
                 case FaseDelNivel.Alarma: destino = PuertaRefugio.transform.position - Vector3.forward * 6f; usar = false; radio = 2f; return true;
                 case FaseDelNivel.Refugiarse:
                     destino = BotonDeCierre.position; radio = 1.5f;

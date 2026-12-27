@@ -37,6 +37,7 @@ namespace SP.Zombis
 
             Vector3 meta = pos;
             bool moverse = false, usar = false, mantener = false;
+            Vector3 mira = default;
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = nivel.CaidoMasCercano(yo);
@@ -47,10 +48,10 @@ namespace SP.Zombis
                 }
                 else if (lider)
                 {
-                    if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener))
+                    if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener, out Vector3 mirarA))
                     {
                         if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f; }
-                        else if (usarlo && cerca > 2f) { usar = true; mantener = sostener; }
+                        else if (usarlo && cerca > 2f) { usar = true; mantener = sostener; mira = mirarA; }
                     }
                 }
                 else
@@ -104,6 +105,13 @@ namespace SP.Zombis
             {
                 if (mantener) c.Usar = true;
                 else { pulso += dt; c.Usar = pulso > 0.45f; if (c.Usar) pulso = 0f; }
+                // Al usar algo se lo mira: entre dos cosas pegadas gana la que se tiene enfrente.
+                if (mira != default && c.Usar)
+                {
+                    Vector3 v = mira - pos;
+                    c.Rumbo = rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+                    c.Disparar = false; c.Mover = Vector2.zero;
+                }
             }
             return c;
         }
