@@ -9,12 +9,15 @@ using UnityEngine.Rendering;
 namespace SP.Ambiente
 {
     // Solo con "-ambauto <carpeta>": el bot juega el nivel en Play, saca capturas, escribe auto.txt y cierra.
+    // Cierra siempre: si en 300 s reales (o "-ambtope <segundos>") no termino, escribe FALLO y sale con codigo 1.
     public sealed class AutoPartidaAmbiente : MonoBehaviour
     {
         public const string Argumento = "-ambauto";
         const float Dt = 1f / 30f, Tope = 420f;
 
         NivelAmbiente nivel;
+        float limite = 300f, inicio;
+        bool cerrado;
         string carpeta;
         RenderTexture destino;
         bool dibuja;
@@ -32,11 +35,36 @@ namespace SP.Ambiente
             dibuja = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
             if (dibuja) destino = new RenderTexture(1280, 720, 24);
             Application.logMessageReceived += Registro;
+            int t = Array.IndexOf(args, "-ambtope");
+            if (t >= 0 && t + 1 < args.Length && float.TryParse(args[t + 1], out float s)) limite = s;
+            inicio = Time.realtimeSinceStartup;
             Time.captureDeltaTime = Dt;
             nivel.Automatico = true;
             nivel.Camara.targetTexture = destino;
             nivel.Camara.enabled = false;
             StartCoroutine(Correr());
+        }
+
+        // Vigia aparte de la corrutina: si esta muere por una excepcion o la partida se eterniza, igual se cierra.
+        void Update()
+        {
+            if (cerrado || nivel == null || Time.realtimeSinceStartup - inicio < limite) return;
+            informe.Insert(0, $"FALLO nivel={nivel.gameObject.scene.name} no termino en {limite:0}s reales: estado={nivel.Estado} tiempo={nivel.Tiempo:0}s capturas={sacadas.Count} objetivo={nivel.TextoDelObjetivo()}\n");
+            Cerrar(false);
+        }
+
+        void Cerrar(bool bien)
+        {
+            cerrado = true;
+            StopAllCoroutines();
+            File.WriteAllText(Path.Combine(carpeta, "auto.txt"), informe.ToString());
+            Debug.Log("[AutoPartidaAmbiente]\n" + informe);
+            Application.logMessageReceived -= Registro;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(bien ? 0 : 1);
+#else
+            Application.Quit(bien ? 0 : 1);
+#endif
         }
 
         void Registro(string texto, string pila, LogType tipo)
@@ -84,14 +112,7 @@ namespace SP.Ambiente
             bool gano = nivel.Estado == EstadoAmbiente.Ganado;
             yield return Foto("8_final", null, null);
             informe.Insert(0, $"{(gano && errores == 0 ? "OK" : "FALLO")} nivel={nivel.gameObject.scene.name} estado={nivel.Estado} tiempo={nivel.Tiempo:0}s bajas={nivel.Bajas} vida_minima={vidaMinima} balas_desviadas={nivel.BalasDesviadas} errores={errores} capturas={sacadas.Count} objetivo={nivel.TextoDelObjetivo()}\n");
-            File.WriteAllText(Path.Combine(carpeta, "auto.txt"), informe.ToString());
-            Debug.Log("[AutoPartidaAmbiente]\n" + informe);
-            Application.logMessageReceived -= Registro;
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.Exit(gano && errores == 0 ? 0 : 1);
-#else
-            Application.Quit(gano ? 0 : 1);
-#endif
+            Cerrar(gano && errores == 0);
         }
 
         IEnumerator Foto(string nombre, Vector3? desde, Vector3? hacia)

@@ -1,0 +1,31 @@
+foto m1_1_inicio
+  control OK: recuadro selecciona los 4 obreros (4)
+  control OK: coloca el cuartel
+  control OK: entrena un obrero
+  control OK: el grupo 2 vuelve
+foto m1_1b_obra_y_grupo
+  control OK: los obreros terminan el cuartel
+  control OK: los obreros entregan recursos (10)
+  control OK: selecciona el ejercito (2)
+  control OK: mover atacando
+  control OK: la unidad avanza (4.8 m)
+  control OK: patrulla ida y vuelta (12)
+foto m1_1c_patrulla
+  control OK: mantener posicion
+mapa=CANTERA ROJA azul=DIFICIL rojo=NORMAL
+t=60s | AZUL ch=293 co=50 obreros=5 ejercito=2 edificios=3 mejoras=0 bajas=0 recolectado=463 | ROJO ch=730 co=50 obreros=4 ejercito=0 edificios=2 mejoras=0 bajas=0 recolectado=480 ataques0=0 ataques1=0
+foto m1_2_niebla_jugador
+t=120s | AZUL ch=172 co=233 obreros=12 ejercito=7 edificios=5 mejoras=0 bajas=0 recolectado=1475 | ROJO ch=445 co=195 obreros=10 ejercito=2 edificios=4 mejoras=0 bajas=0 recolectado=1100 ataques0=0 ataques1=0
+foto m1_3_arbol
+foto m1_4_base_y_ejercito
+t=180s | AZUL ch=800 co=504 obreros=13 ejercito=13 edificios=7 mejoras=1 bajas=0 recolectado=3244 | ROJO ch=680 co=400 obreros=10 ejercito=8 edificios=6 mejoras=0 bajas=0 recolectado=2110 ataques0=0 ataques1=0
+t=240s | AZUL ch=1304 co=735 obreros=13 ejercito=15 edificios=9 mejoras=3 bajas=0 recolectado=5094 | ROJO ch=755 co=445 obreros=10 ejercito=9 edificios=8 mejoras=0 bajas=0 recolectado=3060 ataques0=0 ataques1=0
+foto m1_6_combate
+t=300s | AZUL ch=249 co=1216 obreros=13 ejercito=13 edificios=11 mejoras=5 bajas=4 recolectado=5910 | ROJO ch=205 co=360 obreros=10 ejercito=9 edificios=10 mejoras=2 bajas=5 recolectado=4030 ataques0=1 ataques1=0
+foto m1_7_asalto_a_la_base
+foto m1_5_vehiculos
+t=360s | AZUL ch=39 co=1628 obreros=13 ejercito=14 edificios=11 mejoras=6 bajas=27 recolectado=6417 | ROJO ch=20 co=505 obreros=1 ejercito=2 edificios=8 mejoras=3 bajas=11 recolectado=4200 ataques0=1 ataques1=0
+t=420s | AZUL ch=39 co=2417 obreros=13 ejercito=14 edificios=11 mejoras=6 bajas=29 recolectado=7206 | ROJO ch=20 co=505 obreros=0 ejercito=1 edificios=5 mejoras=3 bajas=11 recolectado=4200 ataques0=1 ataques1=0
+t=430s | AZUL ch=39 co=2417 obreros=13 ejercito=14 edificios=11 mejoras=6 bajas=29 recolectado=7206 | ROJO ch=20 co=505 obreros=0 ejercito=1 edificios=4 mejoras=3 bajas=11 recolectado=4200 ataques0=1 ataques1=0
+foto m1_8_final
+OK ganador=AZUL motivo="Centro de mando destruido" tiempo=430s errores=0 capturas=10 panelFinal=True

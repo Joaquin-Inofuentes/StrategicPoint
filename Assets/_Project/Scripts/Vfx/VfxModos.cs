@@ -64,8 +64,8 @@ namespace SP.Vfx
         }
 
         // ---------- RTS ----------
-        public static void OrdenRts(Vector3 punto, bool ataque) { if (Activo) Vfx.Orden(punto, ataque); }
-        public static void ObraLista(Vector3 pos, float radio) { if (Activo) Vfx.Habilidad(HabilidadVfx.OndaDeChoque, pos, radio * 1.6f, new Color(0.4f, 0.95f, 0.6f)); }
+        public static void OrdenRts(Vector3 punto, bool ataque) { if (Activo) Vfx.Orden(punto, ataque, 2.2f); }   // camara alta: a escala 1 no se ve
+        public static void ObraLista(Vector3 pos, float radio) { if (Activo) Vfx.Habilidad(HabilidadVfx.OndaDeChoque, pos, radio * 2.6f, new Color(0.4f, 0.95f, 0.6f)); }
         public static void Derrumbe(Vector3 pos, float radio) { if (Activo) Vfx.Explosion(ExplosionVfx.Media, pos, Mathf.Clamp(radio * 0.4f, 0.8f, 1.5f)); }
 
         // ---------- clima ----------
@@ -105,7 +105,17 @@ namespace SP.Vfx
             estelas[(vehiculo, tipo)] = Vfx.Estela(vehiculo, tipo, 0f, escala);
         }
 
-        public static void Barro(Vector3 pos) { if (Activo) { Vfx.Impacto(SuperficieVfx.Tierra, pos, Vector3.up, 2.2f); Vfx.Caida(pos, 1.6f); } }
+        // Salpicon a los dos costados y un poco adelante: con la camara detras, lo que queda atras de la rueda no se ve.
+        public static void Barro(Vector3 pos)
+        {
+            if (!Activo) return;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var p = pos + new Vector3(s * 1.1f, 0.1f, 2.5f);
+                Vfx.Impacto(SuperficieVfx.Tierra, p, new Vector3(s * 0.5f, 1f, 0.6f), 3f);
+                Vfx.Impacto(SuperficieVfx.Arena, p, Vector3.up, 2f);
+            }
+        }
         public static void ExplosionDeSecuencia(Vector3 pos, float radio) { if (Activo) Vfx.Explosion(pos - Vector3.up * 0.5f, Mathf.Clamp(radio * 0.5f, 0.5f, 2.5f)); }
 
         // ---------- MOBA: estado de torres y Nucleo ----------
@@ -155,7 +165,7 @@ namespace SP.Vfx
             public Firma(Forma f, Color c, float medida = 0f, bool doble = false) { Forma = f; Color = c; Medida = medida; Doble = doble; }
         }
 
-        static Color C(float r, float g, float b) => new Color(r, g, b, 0.65f);
+        static Color C(float r, float g, float b) => new Color(r, g, b, 0.5f);
 
         public static Firma FirmaDeAviso(Ataque a)
         {
