@@ -1,0 +1,448 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using SP.Core;
+using SP.Red;
+
+namespace SP.Zombis.Olas
+{
+    public enum EstadoDeOlas { Preparacion, Ola, Terminada }
+
+    // Supervivencia en una arena: preparacion (comprar con chapas) -> ola -> preparacion, hasta que caiga todo el equipo. Cada quinta ola
+    // trae jefe y despues entra una marea nueva. Todo el estado lo decide esta clase (la autoridad); avanza solo con Paso(dt).
+    public sealed class ArenaDeOlas : MonoBehaviour
+    {
+        public const float SegundosDePreparacion = 30f, DistanciaDeAparicion = 9f;
+        public const int VidaAlVolver = 70, CuraEntreOlas = 30, Jugadores = 4;
+
+        [Header("Escena (lo arma el builder)")]
+        public string Id;
+        public string Titulo;
+        public Transform Arena;
+        public Transform[] Salidas, Puestos, Apariciones, Entradas;
+        public Transform Municion, Botiquin, PuestoDeTorreta, Radio;
+        public string ClaveDeRecord = RecordDeOlas.Clave;
+
+        public readonly List<SupervivienteZombi> Supervivientes = new List<SupervivienteZombi>();
+        public readonly List<Infectado> Especiales = new List<Infectado>();
+        public readonly List<Usable> Usables = new List<Usable>();
+        public readonly List<Barricada> Barricadas = new List<Barricada>();
+        public Torreta Torreta { get; private set; }
+        public HordaZombi Horda { get; private set; }
+        public JefeDeOlas Jefe { get; private set; }
+        public EstadoDeOlas Estado { get; private set; }
+        public Marea Marea { get; private set; }
+        public int Ola { get; private set; }            // la que esta en curso o la ultima jugada
+        public int Superadas { get; private set; }
+        public int Chapas { get; private set; }
+        public int Bajas { get; private set; }
+        public int Reanimados { get; private set; }
+        public float Reloj { get; private set; }        // lo que queda de preparacion
+        public float Tiempo { get; private set; }
+        public float TiempoDeLaOla { get; private set; }
+        public int Pendientes => pendientes;
+        public bool RecordNuevo { get; private set; }
+        public int Compras { get; private set; }
+        public bool Automatico;
+        public bool Preparado { get; private set; }
+        public int Semilla { get; private set; }
+
+        public event Action<string> AlAvisar, AlSonar;
+        public event Action<EstadoDeOlas> AlCambiarDeEstado;
+
+        System.Random azar;
+        NavMeshDataInstance malla;
+        BotDeOlas[] bots;
+        Transform especiales;
+        readonly float[] sostenido = new float[4];
+        readonly bool[] apretaba = new bool[4];
+        readonly Usable[] usando = new Usable[4];
+        readonly SupervivienteZombi[] atendiendo = new SupervivienteZombi[4];
+        readonly HashSet<Infectado> contadas = new HashSet<Infectado>();
+        readonly List<Vector3> candidatos = new List<Vector3>();
+        int pendientes, anzuelosPendientes, campanerosPendientes, especialesCreados;
+        float proximoSalado, proximoEspecial;
+
+        public int VivosDeLaOla
+        {
+            get
+            {
+                int n = Horda.CuantosVivos();
+                foreach (var e in Especiales) if (e.Salud.IsAlive) n++;
+                return n;
+            }
+        }
+
+        public void Preparar(int semilla)
+        {
+            if (Preparado) return;
+            Preparado = true;
+            Semilla = semilla;
+            azar = new System.Random(semilla);
+            Infectado.Vivos.Clear();
+            Hornear();
+            Horda = new GameObject("Horda").AddComponent<HordaZombi>();
+            Horda.transform.SetParent(transform, false);
+            Horda.Objetivo = 0;
+            especiales = new GameObject("Especiales").transform;
+            especiales.SetParent(transform, false);
+            for (int i = 0; i < Jugadores; i++)
+            {
+                var go = new GameObject("Superviviente_" + NivelZombi.Nombres[i]);
+                go.transform.SetParent(transform, false);
+                go.transform.position = Salidas[i].position;
+                var cc = go.AddComponent<CharacterController>();
+                cc.height = 2f; cc.radius = 0.3f;
+                var s = go.AddComponent<SupervivienteZombi>();
+                s.Jugador = i; s.Nombre = NivelZombi.Nombres[i]; s.SeLevantaSolo = false;
+                s.Preparar();
+                s.Teletransportar(Salidas[i].position);
+                s.DarBotiquin();
+                Supervivientes.Add(s);
+                Horda.Supervivientes.Add(s);
+                go.AddComponent<CuerpoDeSuperviviente>().Armar(s, i);
+            }
+            for (int i = 0; i < Jugadores; i++)
+                for (int j = i + 1; j < Jugadores; j++)
+                    Physics.IgnoreCollision(Supervivientes[i].GetComponent<CharacterController>(), Supervivientes[j].GetComponent<CharacterController>());
+            bots = new BotDeOlas[Jugadores];
+            for (int i = 0; i < Jugadores; i++) bots[i] = new BotDeOlas(this, Supervivientes[i], semilla + 100 + i);
+            foreach (var e in Entradas) Barricadas.Add(new Barricada(e));
+            Torreta = new Torreta(PuestoDeTorreta);
+            CrearUsables();
+            Chapas = FormulaDeOlas.ChapasIniciales;
+            Reloj = SegundosDePreparacion;
+            Estado = EstadoDeOlas.Preparacion;
+        }
+
+        void Hornear()
+        {
+            var fuentes = new List<NavMeshBuildSource>();
+            Physics.SyncTransforms();
+            NavMeshBuilder.CollectSources(Arena, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);
+            var datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, new Bounds(Vector3.zero, new Vector3(90f, 12f, 90f)), Vector3.zero, Quaternion.identity);
+            if (malla.valid) malla.Remove();
+            malla = NavMesh.AddNavMeshData(datos);
+        }
+
+        public void Desarmar()
+        {
+            if (malla.valid) malla.Remove();
+        }
+
+        void OnDestroy() => Desarmar();
+
+        void Avisar(string s) => AlAvisar?.Invoke(s);
+        void Sonar(string id) => AlSonar?.Invoke(id);
+
+        // ------------------------------------------------------------ compras
+        public int Precio(int baseDePrecio) => FormulaDeOlas.Precio(baseDePrecio, Marea);
+
+        bool Cobrar(int baseDePrecio)
+        {
+            int precio = Precio(baseDePrecio);
+            if (Chapas < precio) { Avisar($"No alcanzan las chapas (hacen falta {precio})"); Sonar("clic"); return false; }
+            Chapas -= precio; Compras++;
+            Sonar("arma");
+            return true;
+        }
+
+        public bool ComprarMunicion(SupervivienteZombi s) => s.Reserva < SupervivienteZombi.ReservaMaxima && Cobrar(FormulaDeOlas.PrecioDeMunicion) && s.DarMunicion();
+        public bool ComprarBotiquin(SupervivienteZombi s) => s.Botiquines == 0 && Cobrar(FormulaDeOlas.PrecioDeBotiquin) && s.DarBotiquin();
+
+        public bool ComprarBarricada(int k)
+        {
+            var b = Barricadas[k];
+            if (Estado != EstadoDeOlas.Preparacion || b.Vida >= Barricada.VidaMaxima) return false;
+            if (!Cobrar(b.EnPie ? FormulaDeOlas.PrecioDeArreglo : FormulaDeOlas.PrecioDeBarricada)) return false;
+            b.Levantar();
+            return true;
+        }
+
+        public bool ComprarTorreta()
+        {
+            if (Estado != EstadoDeOlas.Preparacion || Torreta.Municion >= Torreta.Balas) return false;
+            if (!Cobrar(Torreta.Puesta ? FormulaDeOlas.PrecioDeBalasDeTorreta : FormulaDeOlas.PrecioDeTorreta)) return false;
+            Torreta.Cargar();
+            return true;
+        }
+
+        void CrearUsables()
+        {
+            Usables.Clear();
+            Usables.Add(new Usable
+            {
+                Donde = () => Municion.position,
+                Disponible = s => s.Reserva < SupervivienteZombi.ReservaMaxima,
+                Texto = s => $"[E] Municion ({Precio(FormulaDeOlas.PrecioDeMunicion)} chapas)",
+                Accion = s => ComprarMunicion(s)
+            });
+            Usables.Add(new Usable
+            {
+                Donde = () => Botiquin.position,
+                Disponible = s => s.Botiquines == 0 && Estado == EstadoDeOlas.Preparacion,
+                Texto = s => $"[E] Botiquin ({Precio(FormulaDeOlas.PrecioDeBotiquin)} chapas)",
+                Accion = s => ComprarBotiquin(s)
+            });
+            for (int i = 0; i < Entradas.Length; i++)
+            {
+                int k = i;
+                Usables.Add(new Usable
+                {
+                    Donde = () => Entradas[k].position - Entradas[k].forward, Radio = 1.8f,
+                    Disponible = s => Estado == EstadoDeOlas.Preparacion && Barricadas[k].Vida < Barricada.VidaMaxima,
+                    Texto = s => Barricadas[k].EnPie ? $"[E] Arreglar la barricada ({Precio(FormulaDeOlas.PrecioDeArreglo)} chapas)"
+                        : $"[E] Levantar barricada ({Precio(FormulaDeOlas.PrecioDeBarricada)} chapas)",
+                    Accion = s => ComprarBarricada(k)
+                });
+            }
+            Usables.Add(new Usable
+            {
+                Donde = () => PuestoDeTorreta.position, Radio = 2f,
+                Disponible = s => Estado == EstadoDeOlas.Preparacion && Torreta.Municion < Torreta.Balas,
+                Texto = s => Torreta.Puesta ? $"[E] Recargar la torreta ({Precio(FormulaDeOlas.PrecioDeBalasDeTorreta)} chapas)"
+                    : $"[E] Instalar la torreta ({Precio(FormulaDeOlas.PrecioDeTorreta)} chapas)",
+                Accion = s => ComprarTorreta()
+            });
+            Usables.Add(new Usable
+            {
+                Donde = () => Radio.position, Radio = 1.8f, Sostener = 1f,
+                Disponible = s => Estado == EstadoDeOlas.Preparacion,
+                Texto = s => "Mantene [E] para llamar la ola ya",
+                Accion = s => EmpezarOla()
+            });
+        }
+
+        // ------------------------------------------------------------ olas
+        public void EmpezarOla()
+        {
+            if (Estado != EstadoDeOlas.Preparacion) return;
+            Ola++;
+            pendientes = FormulaDeOlas.Cantidad(Ola, Jugadores);
+            anzuelosPendientes = FormulaDeOlas.Anzuelos(Ola);
+            campanerosPendientes = FormulaDeOlas.Campaneros(Ola, Marea);
+            proximoSalado = 0f; proximoEspecial = 4f; TiempoDeLaOla = 0f; Jefe = null;
+            Cambiar(EstadoDeOlas.Ola);
+            Sonar("grito");
+            Avisar($"¡Ola {Ola}!");
+            if (FormulaDeOlas.HayJefe(Ola) && ElegirAparicion(out var p))
+            {
+                Jefe = Infectado.Crear<JefeDeOlas>(especiales, 700 + especialesCreados++, "Jefe");
+                Jefe.VidaDeJefe = FormulaDeOlas.SaludDelJefe(Ola, Jugadores);
+                Jefe.Aparecer(p); Especiales.Add(Jefe);
+                Avisar("¡Viene algo GRANDE!");
+            }
+        }
+
+        // Un punto de aparicion lejos de los supervivientes.
+        public bool ElegirAparicion(out Vector3 punto)
+        {
+            candidatos.Clear();
+            foreach (var t in Apariciones)
+            {
+                bool cerca = false;
+                foreach (var s in Supervivientes) if (s.Vivo && (s.transform.position - t.position).sqrMagnitude < DistanciaDeAparicion * DistanciaDeAparicion) { cerca = true; break; }
+                if (!cerca) candidatos.Add(t.position);
+            }
+            if (candidatos.Count == 0) foreach (var t in Apariciones) candidatos.Add(t.position);
+            punto = candidatos.Count > 0 ? candidatos[azar.Next(candidatos.Count)] + new Vector3((float)azar.NextDouble() - 0.5f, 0f, (float)azar.NextDouble() - 0.5f) : default;
+            return candidatos.Count > 0;
+        }
+
+        void Lanzar(float dt)
+        {
+            proximoSalado -= dt;
+            if (pendientes > 0 && proximoSalado <= 0f && Horda.EnUso.Count < HordaZombi.Tope && ElegirAparicion(out var p))
+            {
+                var inf = Horda.Aparecer(p);
+                if (inf != null)
+                {
+                    inf.Salud.Initialize(inf.Id, FormulaDeOlas.Salud(Ola, Jugadores, Marea));
+                    contadas.Remove(inf);
+                    pendientes--;
+                }
+                proximoSalado = FormulaDeOlas.Intervalo(Ola);
+            }
+            proximoEspecial -= dt;
+            if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes <= 0 || !ElegirAparicion(out var q)) return;
+            proximoEspecial = 8f;
+            if (anzuelosPendientes > 0)
+            {
+                anzuelosPendientes--;
+                var a = Infectado.Crear<InfectadoAnzuelo>(especiales, 700 + especialesCreados++, "Anzuelo");
+                a.AlLanzar = x => { Sonar("cable"); Avisar($"¡El Anzuelo agarro a {x.Presa.Nombre}!"); };
+                a.Aparecer(q); Especiales.Add(a);
+            }
+            else
+            {
+                campanerosPendientes--;
+                var c = Infectado.Crear<InfectadoCampanero>(especiales, 700 + especialesCreados++, "Campanero");
+                c.AlGritar = x => { Sonar("grito"); Avisar("¡El Campanero llamo a la horda!"); pendientes += 6; };
+                c.Aparecer(q); c.Alerta = true; Especiales.Add(c);
+            }
+        }
+
+        public bool OlaLimpia => pendientes == 0 && anzuelosPendientes == 0 && campanerosPendientes == 0 && VivosDeLaOla == 0;
+
+        void TerminarOla()
+        {
+            Superadas = Ola;
+            Chapas += FormulaDeOlas.Premio(Ola);
+            foreach (var s in Supervivientes)
+            {
+                if (!s.EnPie) s.Reponer(Puestos[s.Jugador].position, VidaAlVolver);
+                else s.Salud.Heal(CuraEntreOlas);
+            }
+            Anotar();
+            var antes = Marea;
+            Marea = FormulaDeOlas.MareaDe(Ola + 1, Semilla);
+            Reloj = SegundosDePreparacion;
+            Jefe = null;
+            Cambiar(EstadoDeOlas.Preparacion);
+            Sonar("reanimar");
+            Avisar(Marea != antes ? "Nueva marea: " + FormulaDeOlas.Nombre(Marea) : $"Ola {Ola} superada: +{FormulaDeOlas.Premio(Ola)} chapas");
+        }
+
+        void Anotar() => RecordNuevo |= RecordDeOlas.Anotar(Id, Superadas, Tiempo, ClaveDeRecord);
+
+        void Cambiar(EstadoDeOlas e)
+        {
+            Estado = e;
+            AlCambiarDeEstado?.Invoke(e);
+        }
+
+        // ------------------------------------------------------------ avance
+        public void Paso(float dt)
+        {
+            if (!Preparado || !Sesion.TengoAutoridad || Estado == EstadoDeOlas.Terminada) return;
+            if (!Application.isPlaying) Physics.SyncTransforms();
+            Tiempo += dt;
+            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
+            for (int i = 0; i < Jugadores; i++)
+            {
+                var s = Supervivientes[i];
+                if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no gastan chapas
+                var antes = s.Estado;
+                s.Paso(dt);
+                if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Avisar(s.Nombre + " cayo"); Sonar("caida"); }
+                if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Muerto) Avisar(s.Nombre + " murio");
+            }
+            for (int i = 0; i < Jugadores; i++) Interactuar(Supervivientes[i], dt);
+            Horda.Paso(dt);
+            for (int i = Especiales.Count - 1; i >= 0; i--)
+            {
+                var e = Especiales[i];
+                e.Paso(dt, Supervivientes);
+                if (e.Muerto <= HordaZombi.SegundosDeCuerpoEnElPiso) continue;
+                e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e); Destruir(e.gameObject);
+            }
+            var vivos = Infectado.Vivos;
+            foreach (var b in Barricadas)
+                for (int i = 0; i < vivos.Count; i++) b.Frenar(vivos[i], (vivos[i] is JefeDeOlas ? Barricada.DanoDelJefe : Barricada.DanoPorInfectado) * dt);
+            Torreta.Paso(dt);
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var v = vivos[i];
+                if (v.Salud.IsAlive || !contadas.Add(v)) continue;
+                Bajas++;
+                Chapas += v is JefeDeOlas ? FormulaDeOlas.ChapasPorJefe : v is InfectadoAnzuelo || v is InfectadoCampanero ? FormulaDeOlas.ChapasPorEspecial : FormulaDeOlas.ChapasPorBaja;
+            }
+            bool quedaAlguien = false;
+            foreach (var s in Supervivientes) quedaAlguien |= s.EnPie;
+            if (!quedaAlguien)
+            {
+                Anotar();
+                Cambiar(EstadoDeOlas.Terminada);
+                Sonar("caida");
+                return;
+            }
+            if (Estado == EstadoDeOlas.Preparacion)
+            {
+                Reloj -= dt;
+                if (Reloj <= 0f) EmpezarOla();
+            }
+            else
+            {
+                TiempoDeLaOla += dt;
+                Lanzar(dt);
+                if (OlaLimpia) TerminarOla();
+            }
+        }
+
+        static void Destruir(GameObject go)
+        {
+            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+        }
+
+        // ------------------------------------------------------------ [Usar]
+        public Usable UsableCercano(SupervivienteZombi s)
+        {
+            Usable mejor = null;
+            float md = float.MaxValue;
+            foreach (var u in Usables)
+            {
+                Vector3 d = u.Donde() - s.transform.position; d.y = 0f;
+                float m = d.magnitude;
+                if (m > u.Radio || !u.Disponible(s)) continue;
+                float puntaje = m - (m > 0.01f ? Vector3.Dot(d / m, s.transform.forward) : 0f) * 0.8f;
+                if (puntaje < md) { md = puntaje; mejor = u; }
+            }
+            return mejor;
+        }
+
+        public SupervivienteZombi CaidoMasCercano(SupervivienteZombi quien)
+        {
+            SupervivienteZombi mejor = null;
+            float md = float.MaxValue;
+            foreach (var s in Supervivientes)
+            {
+                if (s == quien || s.Estado != EstadoDeSuperviviente.Caido) continue;
+                float d = (s.transform.position - quien.transform.position).sqrMagnitude;
+                if (d < md) { md = d; mejor = s; }
+            }
+            return mejor;
+        }
+
+        public bool LoAtiendeOtro(SupervivienteZombi caido, SupervivienteZombi yo)
+        {
+            for (int i = 0; i < Jugadores; i++) if (i != yo.Jugador && atendiendo[i] == caido) return true;
+            return false;
+        }
+
+        public SupervivienteZombi ParaReanimar(SupervivienteZombi s)
+        {
+            var c = CaidoMasCercano(s);
+            return c != null && Vector3.Distance(c.transform.position, s.transform.position) <= 2.2f ? c : null;
+        }
+
+        public float Progreso(int jugador)
+        {
+            if (atendiendo[jugador] != null) return atendiendo[jugador].Reanimacion / SupervivienteZombi.SegundosDeReanimar;
+            return usando[jugador] != null && usando[jugador].Sostener > 0f ? sostenido[jugador] / usando[jugador].Sostener : 0f;
+        }
+
+        void Interactuar(SupervivienteZombi s, float dt)
+        {
+            int k = s.Jugador;
+            bool aprieta = s.EnPie && s.AgarradoPor == null && Sesion.Actual.TryComando(k, out var c) && c.Usar;
+            bool nuevo = aprieta && !apretaba[k];
+            apretaba[k] = aprieta;
+            if (!aprieta) { usando[k] = null; atendiendo[k] = null; sostenido[k] = 0f; return; }
+            var caido = ParaReanimar(s);
+            if (caido != null)
+            {
+                atendiendo[k] = caido; usando[k] = null;
+                if (caido.Reanimar(dt)) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
+                return;
+            }
+            atendiendo[k] = null;
+            var u = UsableCercano(s);
+            if (u == null) { usando[k] = null; return; }
+            if (u.Sostener <= 0f) { if (nuevo) u.Accion(s); return; }
+            if (usando[k] != u) { usando[k] = u; sostenido[k] = 0f; }
+            sostenido[k] += dt;
+            if (sostenido[k] >= u.Sostener) { sostenido[k] = 0f; usando[k] = null; u.Accion(s); }
+        }
+    }
+}
