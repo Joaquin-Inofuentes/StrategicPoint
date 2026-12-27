@@ -94,6 +94,21 @@ namespace SP.Core
             Version++;
         }
 
+        // Auditoria A01: cada derrumbe invalidaba todo y la grilla (hasta 25.000 consultas de fisica) se rehacia entera.
+        // Un derrumbe solo cambia su zona: se vuelven a sondear esos nodos. Sin grilla construida no hay nada que hacer
+        // (la proxima consulta la arma completa).
+        public const float MargenDeZona = 1f;
+        public static int Construcciones { get; private set; }
+
+        public static void Despejar(Bounds zona)
+        {
+            Version++;
+            if (dirty || !graph.IsBuilt) return;
+            var margen = Vector3.one * (Spacing * 0.5f + Clearance + MargenDeZona);
+            Physics.SyncTransforms();
+            graph.Reevaluar(zona.min - margen, zona.max + margen, IsBlockedAt);
+        }
+
         // Los statics sobreviven entre corridas en Edit mode (la suite no
         // hace domain reload) Y entre CARGAS DE ESCENA en el juego real:
         // una clase estatica no se entera de que cambio el mundo.
@@ -247,6 +262,7 @@ namespace SP.Core
                 Mathf.Min(area_.max.z + pad, MaxHalfExtent));
 
             graph.Build(min, max, Spacing, IsBlockedAt);
+            Construcciones++;
 
             Debug.Log($"[NavService] Grilla lista: {graph.Columns}x{graph.Rows} nodos, " +
                       $"{graph.BlockedCount} bloqueados, spacing {Spacing}, area {min} .. {max}");

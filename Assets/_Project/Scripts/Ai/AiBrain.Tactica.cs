@@ -125,7 +125,7 @@ namespace SP.Ai
         public void ReaccionarAGolpe(Soldier atacante)
         {
             if (self == null || Pasivo || self.Health == null || !self.Health.IsAlive) return;
-            if (atacante == null || atacante.Health == null || !atacante.Health.IsAlive || atacante == self) return;
+            if (atacante == null || atacante.Health == null || !atacante.Health.IsAlive || atacante == self || atacante.Team == self.Team) return;
             ultimoAtacanteId = atacante.Id;
             tiempoUltimoAtaque = Time.time;
             if (SiguiendoForzado) return;

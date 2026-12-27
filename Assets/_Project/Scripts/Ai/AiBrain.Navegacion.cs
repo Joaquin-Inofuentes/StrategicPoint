@@ -44,6 +44,16 @@ namespace SP.Ai
             ResetStuckWatch();
         }
 
+        // Auditoria A01: el que llama vuelve a pedir el mismo destino y el aviso salia cada 2,5 s por soldado (259 veces en ocho logs).
+        public const float RepetirAvisoDeBloqueo = 30f, MismoDestinoBloqueado = 3f;
+        Vector3 destinoAvisado; float avisoDeBloqueo = float.NegativeInfinity;
+        public bool AnotarDestinoBloqueado(Vector3 destino, float ahora)
+        {
+            if ((destino - destinoAvisado).sqrMagnitude < MismoDestinoBloqueado * MismoDestinoBloqueado && ahora - avisoDeBloqueo < RepetirAvisoDeBloqueo) return false;
+            destinoAvisado = destino; avisoDeBloqueo = ahora;
+            return true;
+        }
+
         void ResetStuckWatch()
         {
             ventanaT = 0f;
@@ -251,7 +261,8 @@ namespace SP.Ai
                 ResetStuckWatch();
                 if (movido.magnitude < AvanceMinimoEnVentana && alDestino.magnitude > threshold + 0.6f)
                 {
-                    GameLog.Line($"{self.DisplayName} no puede acercarse mas: el destino esta bloqueado");
+                    if (AnotarDestinoBloqueado(destination, Time.time))
+                        GameLog.Line($"{self.DisplayName} no puede acercarse mas: el destino esta bloqueado");
                     ClearPath();
                     return true;
                 }

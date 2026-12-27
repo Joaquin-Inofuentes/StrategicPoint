@@ -251,6 +251,34 @@ namespace SP.Core
             built = true;
         }
 
+        // Vuelve a preguntar solo por los nodos de una zona (un obstaculo que cayo), sin rehacer la grilla entera.
+        public int Reevaluar(Vector3 min, Vector3 max, System.Func<Vector3, bool> isBlocked)
+        {
+            if (!built || isBlocked == null) return 0;
+            int x0 = Mathf.Max(0, Mathf.FloorToInt((min.x - origin.x) / spacing)), x1 = Mathf.Min(cols - 1, Mathf.CeilToInt((max.x - origin.x) / spacing));
+            int z0 = Mathf.Max(0, Mathf.FloorToInt((min.z - origin.z) / spacing)), z1 = Mathf.Min(rows - 1, Mathf.CeilToInt((max.z - origin.z) / spacing));
+            int mirados = 0;
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int i = z * cols + x;
+                    bool mal = isBlocked(NodeToWorld(i));
+                    mirados++;
+                    if (mal == blocked[i]) continue;
+                    blocked[i] = mal;
+                    BlockedCount += mal ? 1 : -1;
+                }
+            EdgeCount = 0;
+            for (int i = 0; i < nodeCount; i++)
+            {
+                if (blocked[i]) continue;
+                for (int d = 0; d < NeighborCount; d++)
+                    if (TryGetNeighbor(i, d, out _, out _)) EdgeCount++;
+            }
+            EdgeCount /= 2;
+            return mirados;
+        }
+
         void EnsureCapacity(int n)
         {
             if (blocked != null && blocked.Length >= n) return;
