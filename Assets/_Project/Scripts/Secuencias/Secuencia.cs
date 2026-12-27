@@ -300,6 +300,9 @@ namespace SP.Secuencias
         protected virtual void HerirEscoltado(float dano) { }
 
         // ------------------------------------------------------------ arma
+        // De donde salen las balas propias.
+        protected virtual Vector3 Boca => Camara.transform.position + Camara.transform.forward * 1.5f - Camara.transform.up * 0.45f;
+
         public Blanco EnLaMira(out float distancia)
         {
             Vector3 o = Camara.transform.position, d = Camara.transform.forward;
@@ -331,7 +334,7 @@ namespace SP.Secuencias
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;
-            Disparo(cam.position + cam.forward * 1.5f - cam.up * 0.45f + cam.right * 0.25f, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.035f);
+            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.035f);
             if (blanco == null) return;
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
@@ -434,7 +437,7 @@ namespace SP.Secuencias
                 l.positionCount = 2;
                 trazos.Add(t = new Trazo { L = l });
             }
-            t.L.sharedMaterial = m; t.L.startWidth = ancho; t.L.endWidth = ancho * 0.6f;
+            t.L.sharedMaterial = m; t.L.startWidth = ancho * 0.35f; t.L.endWidth = ancho;
             t.L.SetPosition(0, a); t.L.SetPosition(1, b); t.L.enabled = true;
             t.Queda = 0.07f;
         }
