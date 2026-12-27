@@ -160,9 +160,19 @@ namespace SP.Vfx
             if (!Apagado) N.Trazar(a, b, color ?? new Color(1f, 0.85f, 0.45f, 0.9f), ancho, 0.12f);
         }
 
+        // sub06: cada numero de dano distinto se arma una sola vez.
+        static readonly System.Collections.Generic.Dictionary<long, string> numeros = new System.Collections.Generic.Dictionary<long, string>();
+
+        static string TextoDe(int valor, bool critico, bool curacion)
+        {
+            long clave = (long)valor * 4 + (critico ? 1 : 0) + (curacion ? 2 : 0);
+            if (!numeros.TryGetValue(clave, out var s)) numeros[clave] = s = (curacion ? "+" : "") + valor + (critico ? "!" : "");
+            return s;
+        }
+
         public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false)
         {
-            if (!Apagado) N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
+            if (!Apagado) N.Escribir(punto, TextoDe(valor, critico, curacion),
                 curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
         }
 
