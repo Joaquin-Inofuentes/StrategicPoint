@@ -17,7 +17,7 @@ namespace SP.Estandarte
     public static class SimulacionDeBandera
     {
         sealed class Tropa { public int Id; public TeamId Bando; public Vector3 Posicion; public float Vida, Espera; }
-        const float Paso = 0.25f, Alcance = 14f, Dps = 16f, Vida = 150f, Velocidad = 4f, AvanceBajoFuego = 0.5f;
+        const float Paso = 0.25f, Alcance = 14f, Dps = 12f, Vida = 150f, Velocidad = 4f, AvanceBajoFuego = 0.8f;
 
         public static ResultadoDeBandera Correr(int semilla, int capturas = 3, int rondas = 2, float segundos = 360f, float limite = 3600f)
         {

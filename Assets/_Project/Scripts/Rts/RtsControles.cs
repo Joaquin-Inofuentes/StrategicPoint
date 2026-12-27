@@ -61,7 +61,7 @@ namespace SP.Rts
             Camara.transform.SetPositionAndRotation(Foco - rot * Vector3.forward * Distancia, rot);
         }
 
-        void OnDestroy() { if (Pausado) Time.timeScale = 1f; }
+        void OnDestroy() { if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f); }
 
         void Update()
         {
@@ -290,7 +290,7 @@ namespace SP.Rts
         public void Pausar(bool si)
         {
             Pausado = si;
-            Time.timeScale = si ? 0f : 1f;
+            SP.Core.RelojDeJuego.PedirEscala(si ? 0f : 1f);
         }
 
         public void AlternarArbol() => Arbol = !Arbol;
