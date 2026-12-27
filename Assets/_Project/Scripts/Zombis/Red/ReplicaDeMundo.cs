@@ -10,7 +10,7 @@ namespace SP.Zombis
     // Lo que comparten capitulos y arenas al viajar: las cuatro personas y los infectados (con sus replicas en el cliente).
     public sealed class ReplicaDeMundo
     {
-        public enum Tipo : byte { Salado, Campanero, Anzuelo, Zancudo, Odre, Costra, Farolero, Mojon, Jefe, Bestia }
+        public enum Tipo : byte { Salado, Campanero, Anzuelo, Zancudo, Odre, Costra, Farolero, Mojon, Jefe, Bestia, Plaga }
 
         public readonly Dictionary<int, Infectado> Replicas = new Dictionary<int, Infectado>();
         public Action<Infectado> AlCrear;
@@ -24,10 +24,11 @@ namespace SP.Zombis
         static Tipo TipoDe(Infectado i) =>
             i is InfectadoCampanero ? Tipo.Campanero : i is InfectadoAnzuelo ? Tipo.Anzuelo : i is InfectadoZancudo ? Tipo.Zancudo : i is InfectadoOdre ? Tipo.Odre
             : i is InfectadoCostra ? Tipo.Costra : i is InfectadoFarolero ? Tipo.Farolero : i is InfectadoMojon ? Tipo.Mojon : i is JefeDeOlas ? Tipo.Jefe
-            : i is InfectadoDeBestiario ? Tipo.Bestia : Tipo.Salado;
+            : i is InfectadoDeBestiario ? Tipo.Bestia : i is SP.Vida.Plaga.ZombiVida ? Tipo.Plaga : Tipo.Salado;
 
         static ushort FichaDe(Infectado i)
         {
+            if (i is SP.Vida.Plaga.ZombiVida z) return (ushort)SP.Vida.Plaga.FabricaZombi.IndiceDe(z.Ficha);   // [vida-zombis]
             if (!(i is InfectadoDeBestiario b)) return 0;
             var todos = CatalogoDeEnemigos.Todos;
             for (int k = 0; k < todos.Count; k++) if (todos[k] == b.Ficha) return (ushort)k;
@@ -94,6 +95,7 @@ namespace SP.Zombis
                 case Tipo.Mojon: return Infectado.Crear<InfectadoMojon>(padre, k, "Mojon");
                 case Tipo.Jefe: return Infectado.Crear<JefeDeOlas>(padre, k, "Jefe");
                 case Tipo.Bestia: return InfectadoDeBestiario.Crear(padre, CatalogoDeEnemigos.Todos[b.Ficha], k);
+                case Tipo.Plaga: return SP.Vida.Plaga.ZombiVida.Crear(padre, SP.Vida.Plaga.FabricaZombi.Fichas.Todos[b.Ficha], k - 3000);   // [vida-zombis]
                 default: return Infectado.Crear(padre, k);
             }
         }

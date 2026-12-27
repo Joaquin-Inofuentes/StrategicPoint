@@ -415,6 +415,7 @@ namespace SP.Zombis.Olas
                 if (e is InfectadoDeBestiario usada) ReservaDeBestias.Devolver(usada); else Destruir(e.gameObject);
             }
             CampoDePeligros.Paso(dt, Supervivientes);
+            SP.Vida.Plaga.PlagaEnJuego.Arena(this, dt);   // [vida-zombis] apagada de fabrica
             var vivos = Infectado.Vivos;
             foreach (var b in Barricadas)
                 for (int i = 0; i < vivos.Count; i++) if (!BestiarioEnOlas.PasaPorArriba(vivos[i])) b.Frenar(vivos[i], (vivos[i] is JefeDeOlas ? Barricada.DanoDelJefe : Barricada.DanoPorInfectado) * dt);

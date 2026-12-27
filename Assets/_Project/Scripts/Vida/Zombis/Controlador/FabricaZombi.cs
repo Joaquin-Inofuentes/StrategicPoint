@@ -32,6 +32,13 @@ namespace SP.Vida.Plaga
 
         public ICatalogoVida<FichaZombi> Catalogo => Fichas;
 
+        public static int IndiceDe(FichaZombi f)
+        {
+            var todos = Fichas.Todos;
+            for (int i = 0; i < todos.Count; i++) if (todos[i] == f) return i;
+            return 0;
+        }
+
         public ICuerpoVida Armar(FichaZombi ficha, Transform padre, int lod = 0)
         {
             var c = Familias.Todas[ficha.Familia].Armar(ficha, padre);
