@@ -20,8 +20,9 @@ namespace SP.Secuencias
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
-        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "[A/D] timón  [W/S] acelerar";
+        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Piñeiro maneja  ·  [A/D] pedile que esquive";
 
+        public const float VueltaAlMedio = 1.2f;
         const float MedioRio = 13f, VidaDelJefe = 90f;
 
         public sealed class Mina { public float Z, X; public bool Tocada, Suelta; }
@@ -150,7 +151,7 @@ namespace SP.Secuencias
             Intro = new[]
             {
                 new Plano(4.5f, new Vector3(-12f, 7f, 14f), new Vector3(-6f, 3f, 8f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), "OCHOA", "La Urraca zarpó hace seis minutos con los códigos del radar."),
-                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "PIÑEIRO", "Yo manejo, vos tirás. Si cruza las boyas rojas, se perdió."),
+                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "PIÑEIRO", "Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro."),
                 new Plano(4f, new Vector3(0f, 3.5f, -9f), new Vector3(0f, 2.4f, -5f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 24f), "OCHOA", "Dejan minas en el canal. Tirales antes de que las pisen."),
             };
             Final = new[]
@@ -289,9 +290,11 @@ namespace SP.Secuencias
 
         protected override void Conducir(float dt)
         {
-            float quiere = 18f + Corriente + control.Marcha * 5f;
+            float quiere = 20f + Corriente;   // la velocidad es cosa del timonel
             velocidad = Mathf.MoveTowards(velocidad, quiere, 8f * dt);
-            Lateral = Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f);
+            // El jugador solo pide la esquiva; sin pedido, Piñeiro vuelve de a poco al medio del rio.
+            Lateral = control.Lado != 0f ? Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f)
+                : Mathf.MoveTowards(Lateral, 0f, VueltaAlMedio * dt);
             Avance += velocidad * dt;
             // Las minas fijas aparecen a medida que se acerca; las que suelta la barcaza ya entran sembradas.
             while (sembradas < Minas.Count && (Minas[sembradas].Z < Avance + 130f || jefe != null && jefe.Vivo))
