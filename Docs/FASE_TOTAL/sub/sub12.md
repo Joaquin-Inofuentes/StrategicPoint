@@ -77,3 +77,24 @@ En **modo edicion**: (a) cambiar `center` tras `AddComponent` -> ni `Raycast` ni
 | MOBA | no usa CharacterController | - |
 Ninguna falla observada en esos modulos por esto. Riesgo concreto: una prueba en modo edicion que busque supervivientes por fisica
 despues de moverlos no los encuentra (por ejemplo, un peligro de ambiente con `Afectables`).
+
+## Tercera vuelta: peligros en modos que ya existen
+`Ambiente/Modos/ClimaEnModos.cs` se cuelga al cargar la escena. **No agregue ninguna linea en archivos de sub10, sub13 ni sub19** ni edite escenas.
+Interruptor por nivel: PlayerPrefs `sp_amb_<escena>` (1/0) y `-ambclima si|no`. Prueba: COH-AMB-10. Los cuatro quedan PRENDIDOS; la cuenca (cap. 6) apagada.
+Nota para los pilotos y el video de otras sesiones: en esas cuatro escenas ahora aparece el peligro (`-ambclima no` lo saca).
+
+Medido con las partidas automaticas (bot que no esquiva los peligros; nadie lo jugo a mano). Campana sin modo dios (`MedirClima`, `-sindios`).
+| Modo (dueña) | Peligro | Sin | Con | Decision |
+|---|---|---|---|---|
+| Bandera Cantera (sub13), 3 partidas | tren en z=0 cada 40 s | 439, 604, 476 s; gana Jugador x3 | 332, 455, 551 s; gana Jugador x3; 12-17 arrollados. Una corrida anterior: 825 s y gano Enemigo (29 arrollados) | prendido |
+| Nivel 3 (sub10), 3-4 | tornado que cruza junto al jugador cada 60 s | gana; 144-150 s; dano 656-919; 0 caidas | gana; 149-157 s; dano 665-1111; 0 caidas | prendido |
+| Nivel 5 (sub10), 4 sin y 5 con | pasada de helicoptero cada 50 s | gana; 267-510 s; dano 628-2281; 0 caidas | gana; 298-376 s; dano 780-1284; 0 caidas | prendido |
+| Olas Estacion (sub19), 2+2 (repetibles) | huracan por fases | 10/10 olas; 571 s; 0 reanimados | 10/10 olas; 565 s; 1 reanimado; 14 rafagas | prendido |
+
+- Descartado: tornado permanente en la otra orilla del Nivel 3 (147 s -> 330 s y dano x3).
+- El ruido entre corridas es grande en bandera y Nivel 5: las muestras son chicas y no prueban que no haya efecto.
+- En campana el tren y las olas no se midieron con modo dios desactivado por humano; "caidas" en bandera y olas salen de su propio informe.
+- El helicoptero ahora dana sin bando en la marca tambien a soldados (atacante -1; con -3 el fuego amigo enemigo lo anulaba).
+- Capturas: `sub12_capturas/modos_tren_tornado.jpg` y `modos_heli_huracan.jpg` (`-ambfotos <carpeta>`). Corregido al mirarlas: las salpicaduras
+  del huracan salian como aros a la altura de los ojos (tambien pasaba en Amb_Temporal), y la pasada del helicoptero no se anunciaba en pantalla.
+- Herramientas: `MedirClima` juega campana/Operacion en el Editor con el piloto de `Assets/ZzGrabador` (con graficos; sin ellos el Editor se cae).

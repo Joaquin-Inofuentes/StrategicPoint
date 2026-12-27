@@ -53,7 +53,7 @@ namespace SP.Moba
                 () => { PlayerPrefs.SetInt("sp_moba_heroe", Elegido); PlayerPrefs.SetInt("sp_moba_dificultad", (int)DificultadElegida); Empezar(Environment.TickCount & 0x7fffffff); }, AlMenu);
         }
 
-        // Equipos de cinco sin heroes repetidos dentro del equipo. El jugador va por el carril central.
+        // Equipos de tres sin heroes repetidos en toda la partida (los avisos nombran al heroe). La persona empieza en el carril norte.
         public static (int[] aurora, int[] ceniza) Equipos(int semilla, int elegido)
         {
             var azar = new System.Random(semilla);
@@ -66,25 +66,26 @@ namespace SP.Moba
             }
             var mios = new List<int>(Mezcla());
             mios.Remove(elegido);
-            mios.Insert(1, elegido);
-            var suyos = Mezcla();
-            return (mios.GetRange(0, 5).ToArray(), new[] { suyos[0], suyos[1], suyos[2], suyos[3], suyos[4] });
+            mios.Insert(0, elegido);
+            var propios = mios.GetRange(0, DatosMoba.PorEquipo);
+            var suyos = new List<int>(Mezcla());
+            suyos.RemoveAll(propios.Contains);
+            return (propios.ToArray(), suyos.GetRange(0, DatosMoba.PorEquipo).ToArray());
         }
 
         public void Empezar(int semilla)
         {
             var (a, c) = Equipos(semilla, Elegido);
             Sim = new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida);
-            Yo = Sim.Heroes[1];
+            Yo = Sim.Heroes[0];
             Yo.Bot.Activo = false;
-            SP.Adaptativa.MedibleMoba.Enganchar(Sim, Yo);
             Yo.ElijeSusRangos = true;
             Vista = new GameObject("VistaMoba").AddComponent<VistaMoba>();
             Vista.Armar(Sim);
             Vista.Observador = Yo.Bando;
             Vista.Sincronizar(0f);
             Vista.Marcar(Yo);
-            Hud.Armar(Sim, Yo, Vista.Plano, i => { if (Sim.Comprar(Yo, i)) Sonar(SfxKind.AmmoPickup, 0.7f); }, i => Lanzar(i, ApuntadoAutomatico(i)));
+            Hud.Armar(Sim, Yo, Vista.Plano, i => { if (Sim.Comprar(Yo, i)) Sonar(SfxKind.AmmoPickup, 0.7f); }, i => Lanzar(i, ApuntadoAutomatico(i)), h => Relevar(h));
             foco = Yo.Pos;
             GameLog.Line($"[Moba] partida {semilla}: {Yo.Nombre}, dificultad {DificultadElegida}");
             Colocar();
@@ -135,9 +136,10 @@ namespace SP.Moba
             foreach (var e in Sim.Eventos)
             {
                 // Lo que pasa en la niebla no se ve ni se oye (los anuncios si).
-                if (e.Tipo != TipoDeEvento.Anuncio && !Sim.Visible(e.A, Yo.Bando)) continue;
+                if (e.Tipo != TipoDeEvento.Anuncio && e.Tipo != TipoDeEvento.Aviso && !Sim.Visible(e.A, Yo.Bando)) continue;
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
                 SP.Vfx.VfxModos.Moba(e);
+                SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:
@@ -162,9 +164,12 @@ namespace SP.Moba
                     case TipoDeEvento.Curacion: Vista.Onda(e.A, e.Radio, e.Color); break;
                     case TipoDeEvento.SubeNivel:
                         Vista.Onda(e.A, 2.6f, new Color(1f, 0.82f, 0.25f), 0.7f);
-                        if (e.Unidad == Yo) Sonar(SfxKind.Logro, 0.8f);
                         break;
                     case TipoDeEvento.Anuncio: Hud.Anuncio(e.Texto, e.Color); break;
+                    case TipoDeEvento.Aviso:
+                        Vista.Onda(e.A, e.Radio, e.Color, 0.8f);
+                        if (cerca > 0f) Sonar(e.Radio >= 4f ? SfxKind.CannonCrack : SfxKind.CameraSwoosh, cerca * 0.6f);
+                        break;
                 }
             }
             Sim.Eventos.Clear();
@@ -200,6 +205,26 @@ namespace SP.Moba
             return o != null ? o.Pos : Yo.Pos + Yo.Mira * Mathf.Min(a.Alcance, 8f);
         }
 
+        // Pasar a manejar a un companero.
+        public bool Relevar(UnidadHeroe a)
+        {
+            if (!Sim.Relevar(Yo, a)) return false;
+            Yo = a;
+            foco = a.Pos;
+            Vista.Marcar(a);
+            Hud.CambiarHeroe(a);
+            Sonar(SfxKind.CameraSwoosh, 0.8f);
+            GameLog.Line("[Moba] relevo: ahora manejas a " + a.Nombre);
+            return true;
+        }
+
+        // El n-esimo companero (sin contar el heroe actual); sin n, el siguiente que este en pie.
+        void Relevo(int n)
+        {
+            foreach (var h in Sim.Heroes)
+                if (h.Bando == Yo.Bando && h != Yo && h.Viva && n-- <= 0) { Relevar(h); return; }
+        }
+
         public bool Lanzar(int i, Vector2 punto)
         {
             var enemigo = Sim.MasCercano(punto, 2.5f, x => x.Bando != Yo.Bando && !x.EsEstructura && Sim.Visible(x, Yo.Bando));
@@ -225,13 +250,16 @@ namespace SP.Moba
             {
                 Vector2 punto = (r != null ? PuntoDelSuelo(r.position.ReadValue()) : null) ?? Yo.Pos;
                 bool subir = t.ctrlKey.isPressed;
-                var teclas = new[] { t.qKey, t.wKey, t.eKey, t.rKey };
+                var teclas = new[] { t.digit1Key, t.digit2Key, t.digit3Key, t.digit4Key };
                 for (int i = 0; i < 4; i++)
                 {
                     if (!teclas[i].wasPressedThisFrame) continue;
                     if (subir) Sim.SubirRango(Yo, i);
                     else Lanzar(i, punto);
                 }
+                if (t.tabKey.wasPressedThisFrame) Relevo(0);
+                if (t.f1Key.wasPressedThisFrame) Relevo(0);
+                if (t.f2Key.wasPressedThisFrame) Relevo(1);
                 if (t.bKey.wasPressedThisFrame) Sim.OrdenRegresar(Yo);
                 if (t.sKey.wasPressedThisFrame) Sim.OrdenMover(Yo, Yo.Pos);
                 if (t.pKey.wasPressedThisFrame) Hud.AbrirTienda(!Hud.TiendaAbierta);
@@ -266,6 +294,7 @@ namespace SP.Moba
                 if (pad.buttonEast.wasPressedThisFrame) Lanzar(2, ApuntadoAutomatico(2));
                 if (pad.rightShoulder.wasPressedThisFrame) Lanzar(3, ApuntadoAutomatico(3));
                 if (pad.dpad.up.wasPressedThisFrame) { int i = Sim.RangoSugerido(Yo); if (i >= 0) Sim.SubirRango(Yo, i); }
+                if (pad.leftShoulder.wasPressedThisFrame) Relevo(0);
                 if (pad.buttonSouth.wasPressedThisFrame) Sim.OrdenAvanzar(Yo, Yo.Pos + Yo.Mira * 6f);
                 if (pad.dpad.down.wasPressedThisFrame) Sim.OrdenRegresar(Yo);
                 if (pad.selectButton.wasPressedThisFrame) Hud.AbrirTienda(!Hud.TiendaAbierta);

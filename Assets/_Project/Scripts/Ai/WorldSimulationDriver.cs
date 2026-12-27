@@ -133,6 +133,7 @@ namespace SP.Ai
                 // juego real.
                 s.Health?.Tick(dtSoldado);
             }
+            SP.Simulacion.SimulacionTotal.Tick(dt);
             LastSoldadosSaltadosPorLod = saltados;
             LastAiWeaponMs = profileWatch.Elapsed.TotalMilliseconds;
 

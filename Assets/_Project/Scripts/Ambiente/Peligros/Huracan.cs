@@ -142,7 +142,7 @@ namespace SP.Ambiente
                 else if (Fase == FaseDelHuracan.Aviso) { Fase = FaseDelHuracan.Rafaga; Rafagas++; enTanda++; }
                 else if (Fase == FaseDelHuracan.Rafaga) Fase = enTanda >= RafagasAntesDelOjo ? FaseDelHuracan.Ojo : FaseDelHuracan.Calma;
                 else { Fase = FaseDelHuracan.Aviso; DeVuelta = !DeVuelta; enTanda = 0; Soplar(); }
-                if (Fase == FaseDelHuracan.Aviso) KitDeAmbiente.SonarEn("alerta", Camara(), 0.7f);
+                if (Fase == FaseDelHuracan.Aviso) SP.Sonido.SonidosDeAmbiente.Huracan();
             }
             Intensidad = Mathf.MoveTowards(Intensidad, Fase == FaseDelHuracan.Rafaga ? 1f : Fase == FaseDelHuracan.Aviso ? 0.25f : 0f, dt * 2.5f);
             sinOjo = Mathf.MoveTowards(sinOjo, Fase == FaseDelHuracan.Ojo ? 0f : 1f, dt * 1.5f);
@@ -152,7 +152,8 @@ namespace SP.Ambiente
 
             var d = Soplo;
             var camara = Camara();
-            SP.Vfx.VfxModos.Lluvia(camara, Centro.y, total);
+            // Las salpicaduras van en el piso de verdad (con la altura del centro salian como aros a la altura de los ojos).
+            if (Lluvia && Physics.Raycast(camara, Vector3.down, out var piso, 30f, ~0, QueryTriggerInteraction.Ignore)) SP.Vfx.VfxModos.Lluvia(camara, piso.point.y, total);
             lluvia.transform.position = camara + Vector3.up * 12f - d * 7f;
             hojas.transform.position = camara - d * 8f;
             var em = hojas.emission; em.rateOverTime = 15f + 90f * Intensidad;

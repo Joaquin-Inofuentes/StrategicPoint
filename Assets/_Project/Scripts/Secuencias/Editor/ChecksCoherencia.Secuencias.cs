@@ -407,6 +407,107 @@ namespace SP.EditorTools
             return fallas;
         }
 
+        [Coherencia("TOT-SEC-HELI-TREN se persigue un tren y aparece un helicoptero rival; si el tren llega, el convoy lo paga")]
+        static List<string> SecuenciasTrenYRival()
+        {
+            var fallas = new List<string>();
+            ConMision<MisionArtillero>(s =>
+            {
+                if (!Llegar(s, MisionArtillero.SalidaDelTren + 40f) || s.Locomotora == null) { fallas.Add("no aparece el tren"); return null; }
+                if (!s.Blancos.Any(b => b.Tipo == "vagon")) fallas.Add("el tren no tiene vagones");
+                float z0 = s.Locomotora.T.position.z - s.Avance;
+                Volar(s, () => false, true, 2f);
+                if (s.Locomotora.Vivo && s.Locomotora.T.position.z - s.Avance >= z0) fallas.Add("no se lo alcanza: el tren no se acerca");
+                if (!Llegar(s, MisionArtillero.SalidaDelRival + 40f) || s.Rival == null) { fallas.Add("no aparece el helicoptero rival"); return null; }
+                if (!Llegar(s, MisionArtillero.PasoDelTren + 20f)) { fallas.Add("cae antes del paso"); return null; }
+                if (!s.TrenDetenido || s.TrenLlego) fallas.Add("el piloto experto no para el tren");
+                return null;
+            });
+            ConMision<MisionArtillero>(s =>
+            {
+                // Sin tocar el gatillo desde que sale el tren: llega al paso y embiste.
+                if (!Llegar(s, MisionArtillero.SalidaDelTren + 20f)) return null;
+                for (float t = 0f; t < 120f && !s.TrenLlego && s.Fase == FaseDeSecuencia.Jugando; t += DtSec)
+                {
+                    float antes = s.Escoltado;
+                    var c = new Control(); s.Pilotar(ref c); c.Disparar = false;
+                    s.Paso(c, DtSec);
+                    if (s.TrenLlego && antes - s.Escoltado < 30f && s.Escoltado > 0f) fallas.Add($"el tren llega y el convoy casi no sufre ({antes:0} -> {s.Escoltado:0})");
+                }
+                if (!s.TrenLlego && s.Fase == FaseDeSecuencia.Jugando) fallas.Add("sin disparar el tren no llega");
+                return null;
+            });
+            return fallas;
+        }
+
+        [Coherencia("TOT-SEC-LANCHA minas flotantes, tiradores en la orilla y oleaje que mueve la mira")]
+        static List<string> SecuenciasLanchaRio()
+        {
+            var fallas = new List<string>();
+            ConMision<MisionLancha>(s =>
+            {
+                if (s.Minas.Count < 10) fallas.Add("casi no hay minas");
+                bool nido = false, mina = false;
+                Volar(s, () => { foreach (var b in s.Blancos) { nido |= b.Tipo == "nido" && Mathf.Abs(b.T.position.x - MisionLancha.Centro(b.T.position.z)) > 13f; mina |= b.Tipo == "mina"; } return nido && mina; }, true, 60f);
+                if (!nido) fallas.Add("no hay tiradores en la orilla");
+                if (!mina) fallas.Add("no aparecen minas flotantes");
+                float Vaiven()
+                {
+                    float min = 999f, max = -999f;
+                    for (int i = 0; i < 90; i++)
+                    {
+                        s.Paso(new Control(), DtSec);
+                        float e = Mathf.Asin(s.Camara.transform.forward.y) * Mathf.Rad2Deg;
+                        min = Mathf.Min(min, e); max = Mathf.Max(max, e);
+                    }
+                    return max - min;
+                }
+                float suelto = Vaiven();
+                s.PonerComodidad(true);
+                float estable = Vaiven();
+                if (suelto < 1f) fallas.Add($"el oleaje casi no mueve la mira ({suelto:0.0} grados)");
+                if (estable > 0.05f) fallas.Add($"con horizonte estable la mira se sigue moviendo ({estable:0.0})");
+                return null;
+            });
+            return fallas;
+        }
+
+        // Que aparecio y donde, en los primeros 1200 m.
+        static string Guion<T>(int semilla) where T : Secuencia
+        {
+            var vistos = new HashSet<Blanco>();
+            var h = new System.Text.StringBuilder();
+            ConMision<T>(s =>
+            {
+                Volar(s, () =>
+                {
+                    foreach (var b in s.Blancos) if (vistos.Add(b)) h.Append(b.Tipo).Append('@').Append(Mathf.RoundToInt(s.Avance / 25f)).Append(' ');
+                    return s.Avance >= 1200f || s.Caidas > 0;
+                }, true);
+                return null;
+            }, semilla);
+            return h.ToString();
+        }
+
+        [Coherencia("TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces")]
+        static List<string> SecuenciasSemillas()
+        {
+            var fallas = DeLasTres((id, c) =>
+            {
+                int caidas = c.Sum(x => x.Caidas);
+                float spread = c.Max(x => x.Tiempo) - c.Min(x => x.Tiempo);
+                Debug.Log($"[Secuencias] {id} semillas: caidas {caidas}, diferencia de duracion {spread:0}s");
+                if (caidas == 0) return "el bot medio no cae nunca";
+                return spread >= 4f ? null : $"todas duran lo mismo ({spread:0.0}s)";
+            });
+            foreach (var (id, distintos) in new[] {
+                ("moto", new[] { Guion<MisionMoto>(100), Guion<MisionMoto>(101), Guion<MisionMoto>(102) }),
+                ("lancha", new[] { Guion<MisionLancha>(100), Guion<MisionLancha>(101), Guion<MisionLancha>(102) }),
+                ("artillero", new[] { Guion<MisionArtillero>(100), Guion<MisionArtillero>(101), Guion<MisionArtillero>(102) }) })
+                if (distintos.Distinct().Count() < 3) fallas.Add(id + ": dos semillas traen las mismas apariciones");
+            return fallas;
+        }
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {

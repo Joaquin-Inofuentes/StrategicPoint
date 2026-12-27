@@ -193,6 +193,7 @@ namespace SP.Secuencias
             Fase = FaseDeSecuencia.Intro;
             plano = 0; enPlano = 0f;
             Hud.Cine(true);
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Dibujar(0f, 0f);
         }
 
@@ -221,6 +222,7 @@ namespace SP.Secuencias
         public void TerminarCinematica()
         {
             Hud.Cine(false);
+            SP.Sonido.SonidosDeSecuencia.Cine(false);
             if (Fase == FaseDeSecuencia.Intro) { Fase = FaseDeSecuencia.Jugando; Hud.Cartel(Objetivo, 4f); PonerCamara(0f); }
             else if (Fase == FaseDeSecuencia.Final)
             {
@@ -277,6 +279,7 @@ namespace SP.Secuencias
                 Vida = Mathf.Min(100f, Vida + 40f);
                 AlPasarPunto();
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
+                SP.Sonido.SonidosDeSecuencia.PuntoDeControl();
                 GameLog.Line("[Secuencia] " + Id + ": punto de control " + PuntoActual);
             }
             Hud.Actualizar(dt);
@@ -294,6 +297,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Caido;
             caido = 2.5f; Caidas++;
+            SP.Sonido.SonidosDeSecuencia.Caida();
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control...", 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
         }
@@ -318,6 +322,8 @@ namespace SP.Secuencias
             foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             fogonazo.enabled = false;
+            SP.Sonido.SonidosDeSecuencia.Ganada();
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Hud.Cine(true);
             Dibujar(0f, 0f);
             GameLog.Line($"[Secuencia] {Id}: completada en {Tiempo:0}s, bajas {Bajas}, caidas {Caidas}");
@@ -384,7 +390,7 @@ namespace SP.Secuencias
             if (!c.Disparar || proximoTiro > 0f || Recalentado) return;
             proximoTiro = Cadencia;
             Calor += CalorPorTiro;
-            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); }
+            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
             fogonazo.enabled = true;
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
@@ -440,6 +446,7 @@ namespace SP.Secuencias
                     b.Reloj -= dt;
                     if (b.Reloj > 0f || d > b.Alcance) continue;
                     b.Aviso = b.DuracionDeAviso = TiempoDeAviso * SP.Adaptativa.Adaptacion.Ayuda;
+                    SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
                     b.Marca = Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;

@@ -54,6 +54,7 @@ namespace SP.Adaptativa
             var go = new GameObject("MedidorDeDesempeno");
             DontDestroyOnLoad(go);
             instancia = go.AddComponent<MedidorDeDesempeno>();
+            go.AddComponent<EngancheMoba>();
             DificultadAdaptativa.Habilitada = Adaptacion.Activada;
         }
 

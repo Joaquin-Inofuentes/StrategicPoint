@@ -77,6 +77,7 @@ namespace SP.Historia
                 if (audioDeRadio != null)
                 {
                     audioDeRadio.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
+                    SP.Sonido.SonidosDeHistoria.Radio(audioDeRadio, duracion);
                     GameLog.Line($"[Historia] radio {p.Nombre}: {actual.Texto}");
                 }
             }

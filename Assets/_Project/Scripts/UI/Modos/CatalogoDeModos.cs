@@ -37,7 +37,7 @@ namespace SP.UI.Modos
                 M("cooperativo", "COOPERATIVO", "Arma una sala y juga la campana zombi con otros.", null, new Color(0.45f, 0.28f, 0.2f), zombis[0]),
                 M("bandera", "CAPTURA LA BANDERA", "Roba su bandera y traela a tu base.", null, new Color(0.5f, 0.38f, 0.14f), SP.Estandarte.AjustesDeBandera.Escenas),
                 M("puestos", "CAPTURA DE PUESTOS", "Toma puestos, suma puntos y compra refuerzos.", null, new Color(0.42f, 0.28f, 0.47f), "SC_Dominio", "SC_DominioBruma"),
-                M("moba", "TRES SENDAS", "Elegi un heroe y derriba las torres rivales.", "MobaButton", new Color(0.3f, 0.21f, 0.47f), SP.Moba.JuegoMoba.Escena),
+                M("moba", "CRUCE DE VIAS", "Elegi un heroe y derriba las torres rivales.", "MobaButton", new Color(0.3f, 0.21f, 0.47f), SP.Moba.JuegoMoba.Escena),
                 M("rts", "ESTRATEGIA RTS", "Construi la base, junta recursos y destrui al rival.", "RtsButton", new Color(0.14f, 0.32f, 0.28f), SP.Rts.RtsDirector.Escena),
                 M("vehiculos", "EN VEHICULO", "Maneja la moto o dispara desde la lancha y el helicoptero.", "SecuenciasButton", new Color(0.17f, 0.29f, 0.39f), SP.Secuencias.Catalogo.Escenas),
                 M("catastrofes", "CATASTROFES", "Escapa de trenes, tornados y huracanes.", "AmbienteButton", new Color(0.13f, 0.3f, 0.37f),

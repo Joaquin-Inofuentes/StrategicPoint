@@ -52,6 +52,9 @@ namespace SP.Niveles
         public string MotivoDeDerrota { get; private set; }
         public int CantidadDeFases => fases.Count;
 
+        // Numero de la fase con esa clave (-1 si no existe; antes de Iniciar no hay fases).
+        public int IndiceDeFase(string clave) => fases.FindIndex(f => f.clave == clave);
+
         protected abstract string ClaveDeNivel { get; }
         protected abstract int IdDeProgreso { get; }
         protected abstract void DefinirFases();
@@ -175,6 +178,7 @@ namespace SP.Niveles
 
             Reloj += dt;
             AccionEnPantalla = false;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             if (UsaCaza) CazaDeEnemigos.Tick(dt);
             var f = FaseActual;
             if (f == null) return;

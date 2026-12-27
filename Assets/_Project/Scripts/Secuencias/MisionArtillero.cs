@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using SP.Enemigos;
@@ -25,6 +26,25 @@ namespace SP.Secuencias
         public override float Escoltado => convoy;
         protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
         public override string Marcador => "[A/D] adelantar o frenar el helicóptero  [W/S] subir o bajar";
+
+        // El tren blindado corre por la via paralela hacia el paso del convoy: hay que perseguirlo y parar la locomotora. Al rato
+        // entra un helicoptero rival que se mide de igual a igual.
+        public const float SalidaDelTren = 1350f, PasoDelTren = 2250f, SalidaDelRival = 1650f, Via = -30f;
+        public Blanco Locomotora { get; private set; }
+        public Blanco Rival { get; private set; }
+        public bool TrenDetenido { get; private set; }
+        public bool TrenLlego { get; private set; }
+        readonly List<Blanco> vagones = new List<Blanco>();
+        float ventajaDelTren;
+
+        public override string Momento
+        {
+            get
+            {
+                if (Rival != null && Rival.Vivo && Rival.Edad > 1.2f && Rival.Edad < 3f) return "rival";
+                return Locomotora != null && Locomotora.Vivo && Locomotora.Edad > 1.5f && Locomotora.Edad < 4f ? "tren" : null;
+            }
+        }
 
         float convoy = 100f, corrimiento, subida;
         int camionetas;
@@ -62,7 +82,7 @@ namespace SP.Secuencias
                 for (int k = 0; k < 3; k++)
                 {
                     float lat = Azar(-95f, 45f);
-                    if (Mathf.Abs(lat) < 20f) continue;
+                    if (Mathf.Abs(lat) < 20f || Mathf.Abs(lat - Via) < 4.5f) continue;
                     sembrado.Pino(Punto(z + Azar(-3f, 3f), lat), Azar(4f, 9f), azar);
                 }
                 if (azar.Next(3) == 0) sembrado.Piedra(Punto(z, Azar(-45f, -12f), 0.3f), Azar(0.6f, 2.2f), azar);
@@ -79,6 +99,9 @@ namespace SP.Secuencias
                 }
             }
             sembrado.Cerrar(mundo);
+            // La via del tren.
+            for (int s = -1; s <= 1; s += 2) Piezas.Cinta(mundo, "Riel", Centro, -250f, fin, Via + s * 0.8f - 0.1f, 0.12f, Via + s * 0.8f + 0.1f, 0.12f, Piezas.Acero, 5f);
+            for (float z = -200f; z < fin; z += 2.4f) Piezas.Caja(mundo, "Durmiente", Punto(z, Via, 0.05f), new Vector3(2.6f, 0.08f, 0.5f), Piezas.Tronco);
 
             for (int i = 0; i < camiones.Length; i++) camiones[i] = Piezas.Camion(raiz, Piezas.Oliva, true);
 
@@ -132,15 +155,113 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
+            for (int i = 0; i < vientos.Length; i++) vientos[i] = Azar(-1.2f, 1.2f);   // viento de cola o de frente por tramo
+            En(SalidaDelTren, Tren);
+            En(SalidaDelRival, HelicopteroRival);
+            bool huboPuesto = true, huboDrones = false;
             for (float z = 40f; z < Meta - 90f; z += 70f)
             {
                 int i = Mathf.RoundToInt((z - 40f) / 70f);
                 float d = z;
-                En(d, () => Camioneta(i % 2 == 0 ? -12f : -16f, i % 2 == 0 ? 45f : -40f));
-                if (i % 2 == 1) En(d + 25f, () => Puesto(d + 95f, Azar(-38f, -24f)));
-                if (i % 2 == 0) En(d + 35f, () => { for (int k = 0; k < 3; k++) Dron(k); });
-                if (i % 5 == 4) En(d + 45f, () => Camioneta(-22f, -55f));
+                if (z > SalidaDelTren - 100f && z < SalidaDelTren + 330f) continue;   // la persecucion del tren es un tramo propio
+                // La semilla decide por donde entra cada camioneta y si ademas hay puesto de cohetes, drones o una segunda.
+                float lat = -Azar(11f, 20f), desfase = Azar(30f, 50f) * (azar.Next(2) == 0 ? 1f : -1f), atras = d + Azar(20f, 45f);
+                int drones = 2 + azar.Next(3);
+                En(d, () => Camioneta(lat, desfase));
+                // Nunca dos puestos ni dos tandas de drones seguidas: apilados no dejan salida.
+                huboPuesto = !huboPuesto && azar.Next(3) < 2;
+                if (huboPuesto) En(atras, () => Puesto(atras + 70f, Azar(-48f, -37f)));
+                huboDrones = !huboDrones && azar.Next(3) < 2;
+                if (huboDrones) En(d + 35f, () => { for (int k = 0; k < drones; k++) Dron(k); });
+                if (azar.Next(5) == 0) En(d + 45f, () => Camioneta(-22f, -55f));
             }
+        }
+
+        void Tren()
+        {
+            TrenDetenido = TrenLlego = false;
+            ventajaDelTren = 45f;
+            vagones.Clear();
+            for (int i = 0; i < 5; i++)
+            {
+                int n = i;
+                var t = Piezas.Nodo(raiz, i == 0 ? "Locomotora" : "Vagon", Punto(Avance + ventajaDelTren - i * 10f, Via));
+                Piezas.Caja(t, "Chasis", new Vector3(0f, 0.8f, 0f), new Vector3(2.6f, 0.4f, 8.6f), Piezas.Negro);
+                if (i == 0)
+                {
+                    Piezas.Caja(t, "Caldera", new Vector3(0f, 1.9f, 1.4f), new Vector3(2.3f, 1.8f, 5.2f), Piezas.Rojo);
+                    Piezas.Caja(t, "Cabina", new Vector3(0f, 2.6f, -2.6f), new Vector3(2.7f, 3f, 2.8f), Piezas.Rojo);
+                    Piezas.Cono(t, "Chimenea", new Vector3(0f, 3.4f, 2.8f), 0.35f, 0.55f, 1.3f, Piezas.Negro);
+                }
+                else
+                {
+                    Piezas.Caja(t, "Caja", new Vector3(0f, 2f, 0f), new Vector3(2.7f, 2f, 8f), Piezas.Mat("blindaje", 0.25f, 0.23f, 0.22f, 0.3f));
+                    Piezas.Caja(t, "Franja", new Vector3(0f, 2.6f, 0f), new Vector3(2.76f, 0.3f, 8.05f), Piezas.Rojo);
+                    if (i % 2 == 1) Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 3f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
+                }
+                bool armado = i == 2;
+                var b = new Blanco
+                {
+                    Tipo = i == 0 ? "locomotora" : "vagon", T = t, Centro = new Vector3(0f, 2.2f, 0f), Radio = i == 0 ? 2.6f : 2.2f,
+                    Vida = i == 0 ? 45f : 14f, Cadencia = i == 0 ? 5f : armado ? 5.5f : 0f, Dano = 6f, Alcance = 140f, Persistente = true
+                };
+                b.Mover = (yo, dt) =>
+                {
+                    if (n == 0) ventajaDelTren = Mathf.MoveTowards(ventajaDelTren, -25f, 2.5f * dt);
+                    t.position = Punto(Avance + ventajaDelTren - n * 10f, Via);
+                    if (n == 0 && (int)(yo.Edad * 10f) % 3 == 0) Particula(t.position + Vector3.up * 4.4f, 0.8f, 3f, 1.2f, new Vector3(0f, 2.5f, -5f), Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
+                };
+                Sumar(b);
+                vagones.Add(b);
+                if (i == 0) Locomotora = b;
+            }
+            Locomotora.AlMorir = _ =>
+            {
+                TrenDetenido = true;
+                Hud.Cartel("TREN DETENIDO", 2.5f);
+            };
+            Hud.Cartel("¡TREN BLINDADO! Para la locomotora antes de que llegue al paso", 4f);
+        }
+
+        // Sin locomotora los vagones quedan atras; si la locomotora llega al paso, corta el camino del convoy.
+        void SeguirTren()
+        {
+            if (Locomotora == null || vagones.Count == 0) return;
+            if (!TrenDetenido && Avance >= PasoDelTren)
+            {
+                TrenLlego = true;
+                convoy = Mathf.Max(0f, convoy - 40f);
+                Hud.Cartel("EL TREN EMBISTIÓ AL CONVOY", 3f);
+            }
+            if (!TrenDetenido && !TrenLlego) return;
+            foreach (var v in vagones) if (v.Vivo) Retirar(v);
+            vagones.Clear();
+        }
+
+        void HelicopteroRival()
+        {
+            var t = Piezas.Nodo(raiz, "HeliRival", PosicionDelArtillero(Vector2.zero) + new Vector3(-60f, 4f, 60f));
+            Piezas.Caja(t, "Casco", Vector3.zero, new Vector3(1.8f, 1.7f, 4.6f), Piezas.Mat("rival", 0.13f, 0.12f, 0.14f, 0.4f));
+            Piezas.Caja(t, "Cola", new Vector3(0f, 0.3f, -4f), new Vector3(0.4f, 0.5f, 3.8f), Piezas.Rojo);
+            Piezas.Caja(t, "Vidrio", new Vector3(0f, 0.3f, 2.35f), new Vector3(1.4f, 0.7f, 0.2f), Piezas.Azul);
+            for (int s = -1; s <= 1; s += 2) Piezas.Caja(t, "Patin", new Vector3(s * 0.8f, -1.3f, 0f), new Vector3(0.12f, 0.12f, 3.4f), Piezas.Acero);
+            var aspas = Piezas.Nodo(t, "Aspas", new Vector3(0f, 1.2f, 0f));
+            Piezas.Caja(aspas, "Pala1", Vector3.zero, new Vector3(8f, 0.06f, 0.3f), Piezas.Negro);
+            Piezas.Caja(aspas, "Pala2", Vector3.zero, new Vector3(0.3f, 0.06f, 8f), Piezas.Negro);
+            var rel = new Vector3(-60f, 4f, 60f);
+            float cohete = 5f;
+            var b = new Blanco { Tipo = "rival", T = t, Radio = 2.6f, Vida = 40f, Cadencia = 2.4f, Dano = 10f, Alcance = 90f, Persistente = true };
+            b.Mover = (yo, dt) =>
+            {
+                rel = Vector3.MoveTowards(rel, new Vector3(-34f, -2f + Mathf.Sin(yo.Edad * 0.7f) * 4f, Mathf.Sin(yo.Edad * 0.45f) * 26f), 16f * dt);
+                t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel;
+                t.rotation = Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 25f, Mathf.Cos(yo.Edad * 0.7f) * 8f);
+                aspas.Rotate(0f, 900f * dt, 0f, Space.Self);
+                cohete -= dt;
+                if (cohete <= 0f) { cohete = 7f; Cohete(yo.Posicion); }
+                if (yo.Edad > 35f) { Hud.Cartel("EL RIVAL SE RETIRA", 2f); Retirar(yo); }
+            };
+            Rival = Sumar(b);
         }
 
         void Camioneta(float lat, float desfase)
@@ -228,7 +349,8 @@ namespace SP.Secuencias
             Sumar(b);
         }
 
-        const float Velocidad = 11f;
+        readonly float[] vientos = new float[8];
+        float Velocidad => 11f + vientos[Mathf.Clamp((int)(Avance / 450f), 0, vientos.Length - 1)];
 
         Vector3 PosicionDelArtillero(Vector2 corrido) => new Vector3(Centro(Avance) + 40f, 27f + corrido.y, Avance - 4f + corrido.x);
 
@@ -238,6 +360,7 @@ namespace SP.Secuencias
             subida = Mathf.Clamp(subida + control.Marcha * 7f * dt, -7f, 7f);
             Lateral = corrimiento;
             Avance += Velocidad * dt;
+            SeguirTren();
             Colocar(dt);
         }
 
@@ -285,7 +408,8 @@ namespace SP.Secuencias
 
         protected override void AlVolver()
         {
-            convoy = 100f; camionetas = 0; corrimiento = subida = 0f; control = default;
+            convoy = 100f; camionetas = 0; corrimiento = subida = 0f;
+            Locomotora = null; Rival = null; TrenDetenido = TrenLlego = false; vagones.Clear(); control = default;
             Colocar(0f);
         }
 

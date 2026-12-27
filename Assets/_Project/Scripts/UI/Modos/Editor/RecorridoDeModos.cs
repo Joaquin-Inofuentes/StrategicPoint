@@ -8,6 +8,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -15,7 +17,7 @@ using SP.UI.Modos;
 
 namespace SP.EditorTools
 {
-    // Recorre de verdad (Play Mode) cada tarjeta de MODOS: la elige con "Enter", entra al modo, abre la pausa y vuelve al
+    // Recorre de verdad (Play Mode) cada tarjeta de MODOS: la elige con "Enter", entra al modo, abre la pausa con ESC y vuelve al
     // menu con el boton del propio modo. De paso saca las fotos. Resultado en Temp/modos_recorrido.txt.
     //   XVFB=1 Tools/Linux/unity_cola.sh modos -executeMethod SP.EditorTools.RecorridoDeModos.Correr -salida <carpeta> [-antes] [-solo moba,rts]
     // (SIN -quit: sale solo).
@@ -70,6 +72,8 @@ namespace SP.EditorTools
                 finales = Environment.GetCommandLineArgs().Contains("-finales");
                 Directory.CreateDirectory(salida);
                 Application.runInBackground = true;
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 EstiloDeModo.Apagado = antes;
                 limite = Time.realtimeSinceStartup + 1500f;
                 rutina = Aplanar(Todo());
@@ -160,6 +164,9 @@ namespace SP.EditorTools
             {
                 yield return Foto("menu_principal");
                 RevisarTextos(lienzo, "menu");
+                var sueltos = lienzo.GetComponentsInChildren<Button>().Where(b => b.transform.parent == lienzo && b.GetComponent<BotonRecogido>() == null).Select(b => b.name).ToList();
+                var permitidos = new[] { "ContinueButton", "PlayButton", "TutorialButton", "TutorialCompletoButton", "SettingsButton", "ExitButton", PantallaDeModos.NombreDelBoton };
+                Anotar(sueltos.All(permitidos.Contains), "menu: botones a la vista " + string.Join(", ", sueltos));
                 yield return AbrirPantalla();
                 yield return Foto("modos");
                 yield return Teclado();
@@ -198,7 +205,9 @@ namespace SP.EditorTools
                 for (int c = 0; c < PantallaDeModos.Columnas; c++) { vistos.Add(Elegido); Mover(c < 3 && f % 2 == 0 ? MoveDirection.Right : c < 3 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
-            informe.Add("SIN VERIFICAR teclado: ESC (en modo lote las teclas simuladas no llegan al juego); se prueba VOLVER");
+            yield return Tecla(Key.Escape);
+            Anotar(!panel.gameObject.activeSelf, "teclado: ESC cierra la pantalla de modos");
+            yield return AbrirPantalla();
             var volver = panel.transform.Find("Contenido/" + PantallaDeModos.NombreDeVolver).gameObject;
             EventSystem.current.SetSelectedGameObject(volver);
             ExecuteEvents.Execute(volver, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
@@ -206,20 +215,30 @@ namespace SP.EditorTools
             Anotar(!panel.gameObject.activeSelf, "teclado: ENTER en VOLVER cierra la pantalla de modos");
         }
 
-        // Abre la pausa del modo llamando a lo mismo que llama su tecla ESC.
-        static bool AbrirPausa()
+        // Los eventos encolados fuera de la actualizacion del juego los consume la del editor y el juego no los ve: por eso se
+        // encolan desde onBeforeUpdate de la actualizacion dinamica (un cuadro apretada y al siguiente suelta).
+        static int pasoDeTecla;
+        static Key teclaPedida;
+        static Keyboard teclado;
+
+        static void EncolarTecla()
         {
-            foreach (var m in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
-            {
-                var metodo = m.GetType().GetMethod("Pausar", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(bool) }, null);
-                if (metodo == null || m.GetType().Namespace == null || !m.GetType().Namespace.StartsWith("SP.")) continue;
-                metodo.Invoke(m, new object[] { true });
-                return true;
-            }
-            var comun = UnityEngine.Object.FindFirstObjectByType<PauseController>(FindObjectsInactive.Include);
-            if (comun == null) return false;
-            comun.ShowPause();
-            return true;
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic || pasoDeTecla == 0) return;
+            if (pasoDeTecla == 2) InputSystem.QueueStateEvent(teclado, new KeyboardState(teclaPedida));
+            else InputSystem.QueueStateEvent(teclado, new KeyboardState());
+            pasoDeTecla--;
+        }
+
+        static IEnumerator Tecla(Key tecla)
+        {
+            // El teclado que ya existia quedo deshabilitado por falta de foco de ventana: se usa uno propio, agregado con IgnoreFocus puesto.
+            if (teclado == null || !teclado.added) teclado = InputSystem.AddDevice<Keyboard>("TecladoDePrueba");
+            teclado.MakeCurrent();
+            teclaPedida = tecla; pasoDeTecla = 2;
+            InputSystem.onBeforeUpdate -= EncolarTecla;
+            InputSystem.onBeforeUpdate += EncolarTecla;
+            yield return Cuadros(6);
+            InputSystem.onBeforeUpdate -= EncolarTecla;
         }
 
         static Button BotonCon(string texto) => UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude)
@@ -274,10 +293,21 @@ namespace SP.EditorTools
             yield return Segundos(3f);
             if (Escena != esperada) { Anotar(false, $"{modo.Id}: esperaba {esperada} y esta {Escena}"); yield break; }
             Anotar(true, $"{modo.Id}: abre {esperada}");
+            if (finales && modo.Id == "catastrofes")
+            {
+                var nivel = UnityEngine.Object.FindFirstObjectByType<SP.Ambiente.NivelAmbiente>();
+                typeof(SP.Ambiente.NivelAmbiente).GetMethod("Ganar", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(nivel, null);
+                yield return Segundos(1.5f);
+                yield return Foto("final_" + modo.Id);
+                yield return Tecla(Key.Enter);
+                yield return Volvio(modo, "ENTER en su cartel final");
+                yield break;
+            }
             if (modo.Id == "bestiario" || modo.Id == "catastrofes")
             {
                 yield return Foto("dentro_" + modo.Id);
-                informe.Add($"SIN VERIFICAR {modo.Id}: su unica vuelta al menu es ESC (se comprueba por codigo en TOT-UI-MODOS-VUELTA)");
+                yield return Tecla(Key.Escape);
+                yield return Volvio(modo, "ESC");
                 yield break;
             }
             if (modo.Id == "moba")
@@ -291,9 +321,9 @@ namespace SP.EditorTools
 
             // Pausa (se insiste: puede haber una intro que todavia no deja pausar).
             Button menu = null;
-            for (int intento = 0; intento < 8 && menu == null; intento++)
+            for (int intento = 0; intento < 40 && menu == null; intento++)   // zombis no deja pausar durante su intro
             {
-                AbrirPausa();
+                yield return Tecla(Key.Escape);
                 yield return Segundos(0.5f);
                 menu = BotonCon("MENU") ?? BotonCon("MENÚ");
                 if (menu == null) yield return Segundos(2f);
@@ -320,7 +350,7 @@ namespace SP.EditorTools
             o.GetType().GetProperty(propiedad).GetSetMethod(true).Invoke(o, new[] { valor });
         }
 
-        // Fuerza la victoria (moba, rts, zombis, vehiculos), la fotografia y vuelve al menu con su boton.
+        // Fuerza la victoria (moba, rts, zombis, vehiculos, bandera, puestos), la fotografia y vuelve al menu con su boton.
         static IEnumerator Final(Modo modo)
         {
             yield return Segundos(2f);
@@ -341,6 +371,31 @@ namespace SP.EditorTools
                 case "vehiculos":
                     UnityEngine.Object.FindFirstObjectByType<SP.Secuencias.Secuencia>().Hud.Final();
                     break;
+                // Bandera y puestos: se termina el modelo y el juego sigue solo hasta su pantalla comun.
+                case "bandera":
+                    var partida = UnityEngine.Object.FindFirstObjectByType<SP.Estandarte.BanderaDirector>().Partida;
+                    Poner(partida, "Ganador", SP.Combat.TeamId.Player); Poner(partida, "Fase", SP.Estandarte.FaseDeBandera.Terminada);
+                    break;
+                case "puestos":
+                    var tablero = UnityEngine.Object.FindFirstObjectByType<SP.Dominio.DominioDirector>().Tablero;
+                    Poner(tablero, "Ganador", SP.Combat.TeamId.Player); Poner(tablero, "Fase", SP.Dominio.FaseDePartida.Terminada);
+                    break;
+            }
+            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "campana")
+            {
+                if (modo.Id == "campana") GameOutcomeController.Activo.ShowVictory();
+                yield return Esperar(() => BotonLlamado("ExitButton") != null, 40f);
+                yield return Segundos(1f);
+                yield return Esperar(() => !PantallaDeResultado.Animando, 30f);   // sin esto la foto sale a mitad del fundido
+                yield return Segundos(1f);
+                Anotar(PantallaDeResultado.AlfaDeFondoUltimo > 0f, $"{modo.Id}: fondo del resultado con alfa {PantallaDeResultado.AlfaDeFondoUltimo:0.00}");
+                yield return Foto("final_" + modo.Id);
+                var salir = BotonLlamado("ExitButton");
+                if (salir == null || BotonLlamado("RetryButton") == null) { Anotar(false, modo.Id + ": la partida termina sin la pantalla comun con botones"); yield break; }
+                Anotar(Cursor.lockState == CursorLockMode.None, modo.Id + ": con la pantalla final el cursor queda libre");
+                salir.onClick.Invoke();
+                yield return Volvio(modo, "su pantalla final");
+                yield break;
             }
             yield return Segundos(1.5f);
             yield return Foto("final_" + modo.Id);

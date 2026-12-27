@@ -217,7 +217,7 @@ namespace SP.EditorTools
         static string RegistroDeMoba() => ConMedidor(m =>
         {
             var sim = PartidaMoba(7);
-            MedibleMoba.Enganchar(sim, sim.Heroes[1]);   // el jugador, aca llevado por su bot
+            MedibleMoba.Enganchar(sim, () => sim.Heroes[1]);   // el jugador, aca llevado por su bot
             return HastaRegistrar("moba", "moba", m, 0.05f, dt => { sim.Paso(dt); sim.Eventos.Clear(); });
         });
 
@@ -243,9 +243,37 @@ namespace SP.EditorTools
             return string.Join("|", s.Heroes.Select(h => $"{h.Pos.x:R},{h.Pos.y:R},{h.Vida:R},{h.Muertes}")) + $"#{s.Bajas[0]}-{s.Bajas[1]}";
         }
 
+        // El enganche de verdad (EngancheMoba) sobre un JuegoMoba con partida puesta, y un relevo en el medio.
+        static string EngancheDeMoba()
+        {
+            var go = new GameObject("JuegoMoba");
+            try
+            {
+                var juego = go.AddComponent<JuegoMoba>();
+                var sim = PartidaMoba(9);
+                Poner(juego, "Sim", sim); Poner(juego, "Yo", sim.Heroes[0]);
+                if (EngancheMoba.Revisar(juego, null) != sim || sim.Palancas == null) return "EngancheMoba no engancha la partida";
+                var m = MedibleMoba.Enganchar(sim, () => juego.Yo);
+                sim.Heroes[1].Muertes = 3;
+                m.Leer(out var antes);
+                Poner(juego, "Yo", sim.Heroes[1]);   // relevo a uno que ya habia caido tres veces
+                m.Leer(out var despues);
+                sim.Heroes[1].Muertes++; sim.Heroes[2].Muertes++;
+                m.Leer(out var luego);
+                if (despues.Caidas != antes.Caidas) return "al relevar se cuentan caidas viejas";
+                if (luego.Caidas != despues.Caidas + 1 || luego.CaidasDeEscuadra != despues.CaidasDeEscuadra + 1) return "tras relevar no se sigue al heroe nuevo";
+                return null;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); MedidorDeDesempeno.Anotar((IPartidaMedible)null); }
+        }
+
+        static void Poner(JuegoMoba j, string propiedad, object valor) => typeof(JuegoMoba).GetProperty(propiedad).GetSetMethod(true).Invoke(j, new[] { valor });
+
         [Coherencia("TOT-DDA-MOBA")]
         static string DificultadAdaptativaMoba()
         {
+            string enganche = EngancheDeMoba();
+            if (enganche != null) return enganche;
             string sinEnganche = HuellaMoba(PartidaMoba(5));
             string apagada = ConAdaptativa(false, () => { var s = PartidaMoba(5); s.Palancas = new PalancasAdaptativas(); return HuellaMoba(s); });
             if (apagada != sinEnganche) return "apagada, la partida MOBA cambia";
