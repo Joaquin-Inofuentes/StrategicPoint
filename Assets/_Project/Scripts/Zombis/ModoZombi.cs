@@ -9,7 +9,7 @@ namespace SP.Zombis
     {
         public const string Prefijo = "SC_Zombi";
         public const string EscenaDelCapitulo1 = "SC_Zombi_N1";
-        public const int CantidadDeCapitulos = 5;
+        public const int CantidadDeCapitulos = 7;
         public static string Escena(int capitulo) => "SC_Zombi_N" + capitulo;
 
         public static bool EsEscena(string escena) => escena != null && escena.StartsWith(Prefijo, StringComparison.Ordinal);

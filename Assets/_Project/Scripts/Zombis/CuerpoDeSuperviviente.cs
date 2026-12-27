@@ -19,6 +19,7 @@ namespace SP.Zombis
         Transform modelo;
         float reloj;
         public float Gesto;   // 0..1: brazo que acompana lo que dice en una cinematica
+        public System.Action<CuerpoBipedo, float> Postura;   // el capitulo pisa la pose (cargar, accionar)
 
         public void Armar(SupervivienteZombi quien, int indice)
         {
@@ -66,6 +67,7 @@ namespace SP.Zombis
             cuerpo.Brazos[0].Pose(-75f, -35f);
             cuerpo.Brazos[1].Pose(-55f, -60f);
             if (Gesto > 0f) cuerpo.Brazos[0].Pose(Mathf.Lerp(-75f, -105f + Mathf.Sin(reloj * 4f) * 18f, Gesto), -35f);
+            Postura?.Invoke(cuerpo, reloj);
         }
     }
 }

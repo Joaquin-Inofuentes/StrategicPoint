@@ -49,6 +49,7 @@ namespace SP.EditorTools
         {
             if (capitulo == 1) return B.Armar();
             if (capitulo == 4 || capitulo == 5) return BuilderZombiLinea.Armar(capitulo);
+            if (capitulo >= 6) return BuilderZombiFinal.Armar(capitulo);
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
             B.Ambiente();
