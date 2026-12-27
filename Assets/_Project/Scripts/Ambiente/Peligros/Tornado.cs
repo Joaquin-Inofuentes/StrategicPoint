@@ -56,6 +56,7 @@ namespace SP.Ambiente
             baliza = new GameObject("BalizaDeAviso").AddComponent<Light>();
             baliza.transform.SetParent(transform, false); baliza.transform.localPosition = Vector3.up * 2f;
             baliza.type = LightType.Point; baliza.color = new Color(1f, 0.15f, 0.05f); baliza.range = Radio * 1.2f;
+            SP.Vfx.VfxModos.Tornado(transform, Radio);
         }
 
         public float DistanciaA(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.magnitude; }
