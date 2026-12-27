@@ -45,7 +45,20 @@ namespace SP.Zombis
         // El jugador local no ve su propio cuerpo.
         public void Mostrar(bool si)
         {
+            Visible = si;
             foreach (var r in modelo.GetComponentsInChildren<Renderer>(true)) r.enabled = si;
+        }
+
+        public bool Visible { get; private set; } = true;
+        public const float DistanciaQueEstorba = 1f, DistanciaQueDejaDeEstorbar = 1.15f;
+
+        // Un compañero pegado a la camara tapaba la pelea varios segundos: mientras esta encima no se dibuja.
+        public void DejarVer(Vector3 ojos)
+        {
+            Vector3 d = transform.position - ojos; d.y = 0f;
+            float limite = Visible ? DistanciaQueEstorba : DistanciaQueDejaDeEstorbar;
+            bool ver = d.sqrMagnitude >= limite * limite;
+            if (ver != Visible) Mostrar(ver);
         }
 
         void Update() => Animar(Time.deltaTime);

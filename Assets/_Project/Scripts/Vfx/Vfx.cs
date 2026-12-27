@@ -23,11 +23,14 @@ namespace SP.Vfx
         public static bool Apagado;
         static VfxNucleo N => VfxNucleo.Actual;
 
+        // -vfxoff apaga todos los efectos del juego; -vfxnuevosoff solo este modulo (sirve para medir lo que agrega).
+        public static bool ApagadoPor(string[] args) => SP.Efectos.AjustesDeCampo.TieneVfxOff(args) || System.Array.IndexOf(args, "-vfxnuevosoff") >= 0;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         static void LeerAjustes()
         {
             superficies.Clear();
-            Apagado = SP.Efectos.AjustesDeCampo.TieneVfxOff(System.Environment.GetCommandLineArgs());
+            Apagado = ApagadoPor(System.Environment.GetCommandLineArgs());
         }
         static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
 
@@ -160,20 +163,20 @@ namespace SP.Vfx
             if (!Apagado) N.Trazar(a, b, color ?? new Color(1f, 0.85f, 0.45f, 0.9f), ancho, 0.12f);
         }
 
-        // sub06: cada numero de dano distinto se arma una sola vez.
-        static readonly System.Collections.Generic.Dictionary<long, string> numeros = new System.Collections.Generic.Dictionary<long, string>();
-
-        static string TextoDe(int valor, bool critico, bool curacion)
-        {
-            long clave = (long)valor * 4 + (critico ? 1 : 0) + (curacion ? 2 : 0);
-            if (!numeros.TryGetValue(clave, out var s)) numeros[clave] = s = (curacion ? "+" : "") + valor + (critico ? "!" : "");
-            return s;
-        }
-
         public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false)
         {
-            if (!Apagado) N.Escribir(punto, TextoDe(valor, critico, curacion),
+            if (!Apagado) N.Escribir(punto, Cifra(valor, critico, curacion),
                 curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
+        }
+
+        // Cada cifra se arma una vez: concatenar en cada golpe era basura.
+        static readonly System.Collections.Generic.Dictionary<long, string> cifras = new System.Collections.Generic.Dictionary<long, string>(128);
+        static string Cifra(int valor, bool critico, bool curacion)
+        {
+            long clave = valor * 4L + (critico ? 2 : 0) + (curacion ? 1 : 0);
+            if (cifras.TryGetValue(clave, out var t)) return t;
+            if (cifras.Count >= 1024) cifras.Clear();
+            return cifras[clave] = (curacion ? "+" : "") + valor + (critico ? "!" : "");
         }
 
         // Columna de humo (y fuego) sobre algo averiado; se llama cada tanto mientras dure.

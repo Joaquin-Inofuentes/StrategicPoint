@@ -176,6 +176,10 @@ namespace SP.EditorTools
             if (SimMoba.PuntosLibres(yo) != 1) f.Add("al subir no queda un punto libre");
             if (s.SubirRango(yo, 3)) f.Add("la definitiva se pudo tomar en nivel 2");
             if (s.SubirRango(yo, 0)) f.Add("Q paso a rango 2 en nivel 2");
+            var bot = s.Heroes[0];
+            s.Experiencia(bot, bot.ParaSubir);
+            s.Experiencia(bot, bot.ParaSubir);
+            if (bot.NivelDeHeroe != 3 || bot.Rangos[0] != 1 || bot.Rangos[1] != 1 || bot.Rangos[2] != 1) f.Add("en nivel 3 los bots deben tener una de cada: " + string.Join(",", bot.Rangos));
             if (!s.SubirRango(yo, 1) || yo.Rangos[1] != 1 || SimMoba.PuntosLibres(yo) != 0) f.Add("no se pudo elegir W en nivel 2");
             s.Experiencia(yo, 100000);
             s.RepartirPuntos(yo);
@@ -360,6 +364,53 @@ namespace SP.EditorTools
                 if (s.VentajaDe(h) != null) f.Add("la ventaja no vence");
             }
             finally { NeutralesMoba.Proveedor = antes; }
+            return f;
+        }
+
+        [Coherencia("TOT-MOBA-NIEBLA los bots deciden con lo que su equipo ve: no persiguen, no defienden ni llaman al tren contra quien no ven")]
+        static List<string> TotMobaNiebla()
+        {
+            var f = new List<string>();
+            var s = MesaMoba(new[] { 5, 1, 2 }, new[] { 0, 3, 4 });   // Aguja primero
+            var yo = s.Heroes[0]; var rival = s.Heroes[3];
+            foreach (var h in s.Heroes) if (h != yo) h.Bot.Activo = false;
+            var lejos = new UnityEngine.Vector2(75f, 75f);
+            // Persecucion: el blanco se va de la vista y el heroe va adonde lo vio, no adonde esta.
+            yo.Bot.Activo = false;
+            yo.Pos = new UnityEngine.Vector2(40f, 40f); rival.Pos = yo.Pos + new UnityEngine.Vector2(10f, 0f);
+            s.OrdenAtacar(yo, rival);
+            s.Paso(0.05f);
+            rival.Pos = new UnityEngine.Vector2(120f, 30f);
+            s.Paso(0.05f);
+            if (yo.Orden != Orden.Mover || (yo.Destino - rival.Pos).magnitude < 20f) f.Add($"sigue al que no ve: {yo.Orden} hacia {yo.Destino}");
+            // Tren: no lo llama contra quien nadie ve; si lo ve, si.
+            yo.Bot.Activo = true; yo.Rangos[3] = 1;
+            for (int visto = 0; visto < 2; visto++)
+            {
+                rival.Pos = lejos; rival.Vida = rival.VidaMax * 0.5f;
+                yo.Mana = yo.ManaMax = 2000f; yo.Esperas[3] = 0f; yo.Vida = yo.VidaMax;
+                yo.Pos = visto == 0 ? new UnityEngine.Vector2(25f, 30f) : lejos - new UnityEngine.Vector2(7f, 7f);
+                bool llamo = false;
+                for (int i = 0; i < 40 && !llamo; i++) { rival.Pos = lejos; yo.Bot.Paso(s, 1f); llamo = yo.Esperas[3] > 0f; }
+                if (llamo != (visto == 1)) f.Add(visto == 0 ? "llamo al tren contra un rival que no ve" : "no llamo al tren con el rival a la vista");
+            }
+            return f;
+        }
+
+        [Coherencia("TOT-MOBA-GOAP los planes de los bots quedan en el registro y -goapoff los apaga sin frenar la partida")]
+        static List<string> TotMobaGoap()
+        {
+            var f = new List<string>();
+            var lineas = new List<string>();
+            var s = MesaMoba();
+            s.Registro = lineas.Add;
+            while (s.Tiempo < 60f) s.Paso(0.1f);
+            if (lineas.Count == 0 || !lineas.All(l => l.StartsWith("[GOAP] modo moba: ") && l.Contains("(costo "))) f.Add($"{lineas.Count} lineas de plan");
+            var sin = MesaMoba();
+            sin.SinPlanificador = true; sin.Registro = lineas.Add; int antes = lineas.Count;
+            while (!sin.Ganador.HasValue && sin.Tiempo < 1800f) sin.Paso(0.1f);
+            if (lineas.Count != antes || sin.Heroes.Any(h => h.Bot.Planes > 0)) f.Add("con el planificador apagado sigue planificando");
+            if (!sin.Ganador.HasValue) f.Add("sin planificador la partida no termina");
             return f;
         }
     }

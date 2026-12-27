@@ -14,8 +14,8 @@ namespace SP.Secuencias
         public override string Id => "moto";
         public override string Titulo => "SENDERO QUEMADO";
         public override string Objetivo => "Llevá el parte al puente antes de que lo corten";
-        public override float Meta => 6000f;
-        static readonly float[] puntosDeControl = { 1000f, 2000f, 3000f, 4000f, 5000f };   // sub06: era un arreglo nuevo en cada consulta
+        public override float Meta => 7500f;   // a fondo (30 m/s) son mas de 4 minutos
+        static readonly float[] puntosDeControl = { 1000f, 2000f, 3000f, 4000f, 5000f, 6000f, 7000f };   // sub06: era un arreglo nuevo en cada consulta
         public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "moto";
         public override Transform VehiculoPropio => moto;
@@ -46,7 +46,7 @@ namespace SP.Secuencias
         public sealed class Vado { public float Desde, Hasta; }
         public readonly List<Rampa> Rampas = new List<Rampa>();
         public readonly List<Vado> Vados = new List<Vado>();
-        public static readonly float[] ZonasDeRampa = { 1500f, 3500f, 5300f }, ZonasDeVado = { 800f, 2200f, 4300f }, ZonasDeTornado = { 2650f, 4750f };
+        public static readonly float[] ZonasDeRampa = { 1500f, 3500f, 5300f, 6900f }, ZonasDeVado = { 800f, 2200f, 4300f, 6400f }, ZonasDeTornado = { 2650f, 4750f, 5900f };
         public const float AltoDelCamion = 1.8f, LargoDelVado = 36f, VelocidadEnElVado = 15f;
         public Tornado Tornado { get; private set; }
         public bool EnElVado { get; private set; }
@@ -262,7 +262,7 @@ namespace SP.Secuencias
             Piezas.Persona(t, Piezas.Rojo, false, Vector3.zero);
             Piezas.Caja(t, "Bolsas", new Vector3(0f, 0.3f, 0.6f), new Vector3(1.4f, 0.6f, 0.4f), Piezas.Arena);
             t.rotation = Quaternion.Euler(0f, 180f, 0f);
-            Sumar(new Blanco { Tipo = "tirador", T = t, Centro = new Vector3(0f, 1.15f, 0f), Radio = 0.9f, Vida = 3f, Cadencia = 2.6f, Dano = 9f, Alcance = 65f });
+            Sumar(new Blanco { Tipo = "tirador", T = t, Centro = new Vector3(0f, 1.15f, 0f), Radio = 0.9f, Vida = 3f, Cadencia = 2.6f, Dano = 11f, Alcance = 65f });
         }
 
         void Motoquero(float carril)
@@ -303,7 +303,7 @@ namespace SP.Secuencias
                 if (Mathf.Abs(Lateral - o.X) > o.Ancho || (o.Saltable && altura > 0.55f) || (o.Alto > 0f && altura > o.Alto)) continue;
                 o.Tocado = true;
                 float exceso = velocidad - VelocidadSinDano;
-                if (exceso > 0f) Herir(exceso * (o.Saltable ? 3f : o.Alto > 0f ? 5f : 3.6f));
+                if (exceso > 0f) Herir(exceso * (o.Saltable ? 1.4f : o.Alto > 0f ? 2.5f : 1.7f));
                 velocidad = Mathf.Min(velocidad, 12f);
                 Explosion(Punto(o.Z, Lateral, 0.6f), 0.7f);
             }
@@ -367,7 +367,7 @@ namespace SP.Secuencias
                     if (!r.Usada && Visto(r.Z) && r.Z > Avance && r.Z < Avance + 60f) k += Mathf.Abs(x - r.X) * 40f;
                 if (Tornado != null && Tornado.DistanciaA(Punto(Avance + 15f, x)) < 9f) k += 9f - Tornado.DistanciaA(Punto(Avance + 15f, x));
                 foreach (var o in Obstaculos)
-                    if (!o.Saltable && o.Alto <= 0f && !o.Tocado && Visto(o.Z) && o.Z > Avance - 1f && o.Z < Avance + 30f && Mathf.Abs(x - o.X) < o.Ancho + 0.5f) k += 100f;
+                    if (!o.Saltable && o.Alto <= 0f && !o.Tocado && Visto(o.Z) && o.Z > Avance - 1f && o.Z < Avance + velocidad * 1.4f && Mathf.Abs(x - o.X) < o.Ancho + 0.5f) k += 100f;
                 foreach (var b in Blancos)
                     if (Advertido(b) && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.2f) k += 10f;
                 if (k < costo) { costo = k; mejor = x; }

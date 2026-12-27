@@ -27,7 +27,7 @@ namespace SP.Vfx
         public VfxSeguidos(VfxNucleo nucleo) => n = nucleo;
 
         public int Activos => vivos.Count;
-        public bool Vivo(int id)   // sub06: sin lambda (capturaba id en cada consulta, cada cuadro)
+        public bool Vivo(int id)
         {
             for (int i = 0; i < vivos.Count; i++) if (vivos[i].Id == id) return true;
             return false;
@@ -41,7 +41,9 @@ namespace SP.Vfx
         {
             if (objetivo == null) return 0;
             // Reaplicar el mismo estado solo lo renueva.
-            var s = vivos.Find(x => x.Clase == Clase.Estado && x.Objetivo == objetivo && x.Tipo == (int)estado);
+            Seguido s = null;   // sin lambda: Find con captura creaba basura en cada pedido
+            for (int i = 0; i < vivos.Count; i++)
+                if (vivos[i].Clase == Clase.Estado && vivos[i].Objetivo == objetivo && vivos[i].Tipo == (int)estado) { s = vivos[i]; break; }
             if (s == null && (s = Nuevo(Clase.Estado, (int)estado)) == null) return 0;
             Atar(s, objetivo, segundos, escala);
             s.Alto = Mathf.Clamp(alto, 0.3f, 8f);

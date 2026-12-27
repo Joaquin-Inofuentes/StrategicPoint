@@ -365,11 +365,15 @@ namespace SP.Moba
                 c.Anillo = KitDeEnemigo.Pieza(c.Raiz, "Anillo", MallaProcedural.Anillo(1.05f, 0.09f, 24), luz, new Vector3(0f, 0.08f, 0f)).transform;
         }
 
-        // El jugador se distingue con un segundo aro blanco.
+        // El jugador se distingue con un segundo aro blanco. Es uno solo: en un relevo cambia de heroe.
+        Transform marca;
+        public Transform Marca => marca;
         public void Marcar(Unidad u)
         {
             if (!Cuerpos.TryGetValue(u.Id, out var c)) return;
-            KitDeEnemigo.Pieza(c.Raiz, "Yo", MallaProcedural.Anillo(1.4f, 0.07f, 28), Mat(Color.white, 1.5f), new Vector3(0f, 0.09f, 0f));
+            if (marca == null) marca = KitDeEnemigo.Pieza(c.Raiz, "Yo", MallaProcedural.Anillo(1.4f, 0.07f, 28), Mat(Color.white, 1.5f), Vector3.zero).transform;
+            marca.SetParent(c.Raiz, false);
+            marca.localPosition = new Vector3(0f, 0.09f, 0f);
         }
 
         public void Sincronizar(float dt)
@@ -408,6 +412,9 @@ namespace SP.Moba
             Animar(dt);
         }
 
+        // Lo del otro bando que nadie propio alcanza a ver no se dibuja.
+        public bool Oculto(Bando b, Vector2 p) => Observador.HasValue && b != Observador.Value && !sim.Visible(p, Observador.Value);
+
         void Proyectiles()
         {
             foreach (var p in sim.Proyectiles)
@@ -421,6 +428,7 @@ namespace SP.Moba
                 }
                 float alto = p.Origen.Tipo == TipoDeUnidad.Torre ? Mathf.Lerp(0.9f, 5.8f, Mathf.Clamp01(Vector2.Distance(p.Pos, p.Sigue != null ? p.Sigue.Pos : p.Pos) / 10f)) : 1.1f;
                 t.position = V(p.Pos, alto);
+                t.gameObject.SetActive(!Oculto(p.Bando, p.Pos));
             }
             balasIdas.Clear();
             foreach (var par in balas) if (par.Key.Muerto || par.Key.Resta <= 0.01f && par.Key.Sigue == null) balasIdas.Add(par.Key);
@@ -440,6 +448,7 @@ namespace SP.Moba
                 // Mientras avisa, el aro se cierra hacia el radio real.
                 float r = z.Demora > 0f ? z.Radio * (1f + z.Demora * 0.5f) : z.Trampa ? z.Radio * 0.6f : z.Radio * (0.94f + 0.06f * Mathf.Sin(sim.Tiempo * 12f));
                 Trazar(l, z.Pos, r, z.Trampa ? 0.12f : z.Demora > 0f ? 0.18f : 0.45f);
+                l.enabled = !Oculto(z.Bando, z.Pos);
             }
             zonasIdas.Clear();
             foreach (var par in zonas) if (par.Key.Muerta) zonasIdas.Add(par.Key);

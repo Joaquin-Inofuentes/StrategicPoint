@@ -112,7 +112,11 @@ namespace SP.Presentation
                 if (anchoPanel < 840f) tabla.localScale = tabla.localScale * Mathf.Clamp(anchoPanel * 0.96f / 820f, 0.5f, 1f);
             }
             // A01 (punto 12): con el fondo translucido la tabla necesita su propia placa (debajo quedan la escena y la medalla de logro).
-            if (colorFondo.a < 0.99f) CrearPlaca(tabla);
+            if (colorFondo.a < 0.99f)
+            {
+                CrearPlaca(tabla);
+                tabla.SetSiblingIndex(degrade != null ? 1 : 0);   // debajo de los botones: con muchas filas la placa los pisaba
+            }
             DaVinci.VFXFinal.View.Game.Lg09_MedallaLogroView.Arrinconada = true;
             var fuente = statsViejo != null ? statsViejo.font : SP.Presentation.FuentesBelicas.Para(20);
             var filasUi = new List<(CanvasGroup g, RectTransform rt, Text valor, EstadisticasDeMision.Fila f)>();
@@ -205,7 +209,7 @@ namespace SP.Presentation
             rt.SetParent(tabla, false);
             rt.SetAsFirstSibling();
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(40f, -10f); rt.offsetMax = new Vector2(-40f, 8f);
+            rt.offsetMin = new Vector2(40f, -2f); rt.offsetMax = new Vector2(-40f, 6f);
             var img = go.GetComponent<Image>();
             img.color = new Color(0.02f, 0.03f, 0.05f, AlfaDePlaca);
             img.raycastTarget = false;

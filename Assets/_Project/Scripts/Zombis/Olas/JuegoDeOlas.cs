@@ -261,6 +261,7 @@ namespace SP.Zombis.Olas
             Vector3 pos = ver.transform.position + Vector3.up * altura - (yo.Vivo ? Vector3.zero : giro * Vector3.forward * 2.2f);
             if (sacudida > 0f) pos += new Vector3(Mathf.PerlinNoise(Arena.Tiempo * 30f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Arena.Tiempo * 30f) - 0.5f, 0f) * (0.2f * sacudida);
             Camara.transform.SetPositionAndRotation(pos, giro);
+            foreach (var s in Arena.Supervivientes) if (s != yo) s.GetComponent<CuerpoDeSuperviviente>().DejarVer(pos);
             arma.gameObject.SetActive(yo.Vivo);
             arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
             linterna.enabled = linternaPrendida && yo.Vivo;

@@ -33,6 +33,8 @@ namespace SP.Moba
         public float ProximoRelevo { get; private set; }
         readonly HashSet<Unidad> yaArrollados = new HashSet<Unidad>();
 
+        public const string AvisoPublico = "tren";   // las senales del tren se ven aunque no haya nadie cerca
+
         void Cruce(float dt) { PasoDeTren(dt); PasoDeConvoy(dt); }
 
         public bool AdelantarTren()
@@ -50,7 +52,7 @@ namespace SP.Moba
                     if (Tiempo < ProximoTren) return;
                     Tren = FaseDeTren.Aviso; AvisadoEn = Tiempo; ProximoTren = Tiempo + AvisoDeTren;
                     Anunciar("Viene el tren", Bando.Neutral);
-                    for (int c = 0; c < MapaMoba.Carriles; c++) Emitir(TipoDeEvento.Aviso, MapaMoba.Cruce(c), new Color(1f, 0.2f, 0.1f), 4f);
+                    for (int c = 0; c < MapaMoba.Carriles; c++) Emitir(TipoDeEvento.Aviso, MapaMoba.Cruce(c), new Color(1f, 0.2f, 0.1f), 4f, texto: AvisoPublico);
                     return;
                 case FaseDeTren.Aviso:
                     if (Tiempo < ProximoTren) return;

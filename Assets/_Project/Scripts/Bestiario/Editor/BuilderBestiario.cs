@@ -38,6 +38,10 @@ namespace SP.EditorTools
             }
         }
 
+        // Comando explicito para regenerar la hoja versionada (las pruebas escriben la suya en Logs/):
+        // -executeMethod SP.EditorTools.BuilderBestiario.Hoja
+        public static void Hoja() => SiluetasEnMascara.Hoja(SiluetasEnMascara.Todas(), "Docs/FASE_TOTAL/bestiario_siluetas.png");
+
         public static void Todo()
         {
             Construir();
@@ -131,6 +135,30 @@ namespace SP.EditorTools
             Canvas.ForceUpdateCanvases();
             camara.Render();
             Guardar(toma, Path.Combine(salida, "poligono.png"));
+
+            // Diez tipos al azar (semilla fija) puestos en la misma arena y vistos desde la distancia de combate, sin cartel.
+            Object.DestroyImmediate(cartel);
+            foreach (var e in a.Especiales) e.gameObject.SetActive(false);
+            var azar = new System.Random(2026);
+            var elegidos = new List<FichaDeEnemigo>(CatalogoDeEnemigos.Todos);
+            var chica = new RenderTexture(360, 400, 24);
+            camara.targetTexture = chica; camara.fieldOfView = 34f;
+            var nombres = new List<string>();
+            for (int i = 0; i < 10; i++)
+            {
+                int k = azar.Next(elegidos.Count);
+                var f = elegidos[k]; elegidos.RemoveAt(k);
+                var z = InfectadoDeBestiario.Crear(a.transform, f, 800 + i);
+                z.Aparecer(bicho);
+                z.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(desde - bicho, Vector3.up)) * Quaternion.Euler(0f, 25f, 0f);
+                camara.transform.position = Vector3.MoveTowards(bicho + Vector3.up * 2.2f, desde + Vector3.up, 8f);
+                camara.transform.LookAt(bicho + Vector3.up * 1.2f);
+                camara.Render();
+                Guardar(chica, Path.Combine(salida, $"azar{i}.png"));
+                nombres.Add(f.Nombre);
+                z.Retirar(); Object.DestroyImmediate(z.gameObject);
+            }
+            Debug.Log("[Bestiario] al azar: " + string.Join(", ", nombres));
             BestiarioPoligono.Ficha = null; a.Desarmar(); SP.Zombis.Infectado.Vivos.Clear();
         }
 

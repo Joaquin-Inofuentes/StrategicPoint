@@ -70,6 +70,29 @@ namespace SP.EditorTools
             Mathf.Max(a.Alto, b.Alto) / Mathf.Max(0.01f, Mathf.Min(a.Alto, b.Alto)) < Tamano
             && (Comun(a.Frente, b.Frente) > Superposicion || Comun(a.Perfil, b.Perfil) > Superposicion);
 
+        // 14 familias de 8; cada tipo, frente (blanco) y perfil (celeste).
+        public static void Hoja(List<Mascara> mascaras, string ruta)
+        {
+            const int Ancho = Lado * 2 + 8, Alto = Lado + 8;
+            int filas = (mascaras.Count + 7) / 8;
+            var hoja = new Texture2D(Ancho * 8, Alto * filas, TextureFormat.RGB24, false);
+            var fondo = new Color32[hoja.width * hoja.height];
+            for (int i = 0; i < fondo.Length; i++) fondo[i] = new Color32(24, 28, 38, 255);
+            hoja.SetPixels32(fondo);
+            for (int i = 0; i < mascaras.Count; i++)
+            {
+                int x0 = i % 8 * Ancho + 2, y0 = (filas - 1 - i / 8) * Alto + 4;
+                for (int p = 0; p < Lado * Lado; p++)
+                {
+                    if (mascaras[i].Frente[p]) hoja.SetPixel(x0 + p % Lado, y0 + p / Lado, Color.white);
+                    if (mascaras[i].Perfil[p]) hoja.SetPixel(x0 + Lado + 2 + p % Lado, y0 + p / Lado, new Color(0.45f, 0.8f, 1f));
+                }
+            }
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ruta));
+            System.IO.File.WriteAllBytes(ruta, hoja.EncodeToPNG());
+            Object.DestroyImmediate(hoja);
+        }
+
         public static List<Mascara> Todas()
         {
             var padre = new GameObject("siluetas").transform;

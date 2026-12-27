@@ -119,6 +119,7 @@ namespace SP.EditorTools
             if (Time.time - inicioDeEtapa > TopePorEtapa) { Informar(d, yo, t); Terminar(d, t, false, "trabado en " + etapa); return; }
 
             VigilarAlturas();
+            CaminarAMano();
             if (Time.time < proximaOrden) return;
             proximaOrden = Time.time + 2f;
             Mandar(d, yo);
@@ -151,14 +152,23 @@ namespace SP.EditorTools
             return mejor;
         }
 
-        // Primero el descanso y despues la salida: la salida queda casi encima de la entrada y una orden directa se da por
-        // cumplida (la IA mide la distancia al destino solo en el plano).
+        // La escalera se sube por puntos (puerta, descanso, salida): la salida queda casi encima de la puerta y una orden directa se da
+        // por cumplida (la IA mide la distancia al destino solo en el plano).
         static Vector3 Subir(Soldier yo, int torre)
         {
-            float medio = G.Nivel(G.Torres[torre].nivelBase) + G.Piso * 0.5f;
-            if (yo.transform.position.y - 0.8f >= medio - 0.4f) return G.SalidaDeTorre(torre);
+            float piso = G.Nivel(G.Torres[torre].nivelBase), medio = piso + G.Piso * 0.5f, pies = yo.transform.position.y - 0.8f;
             var r = G.RellanoDeTorre(torre);
-            return new Vector3(r.x, medio, r.z);
+            if (pies >= medio - 0.4f) return G.SalidaDeTorre(torre);
+            if (G.EnTorre(yo.transform.position, out int i, 0.6f) && i == torre) return new Vector3(r.x, medio, r.z);
+            return G.EntradaDeTorre(torre);
+        }
+
+        // Como con WASD: si no hay ruta por la malla (tramo sin salida de la escalera), camina derecho. No teletransporta.
+        static Vector3? aMano;
+        static void CaminarAMano()
+        {
+            var yo = Yo();
+            if (aMano.HasValue && yo != null && yo.Motor != null) yo.Motor.MoveTowards(aMano.Value, 0.3f, Time.deltaTime);
         }
 
         static void Mandar(OperacionDirector d, Soldier yo)
@@ -200,6 +210,13 @@ namespace SP.EditorTools
                 meta = d.heli.position + new Vector3(3f, 0f, 0f);
                 meta = new Vector3(meta.Value.x, yo.transform.position.y, meta.Value.z);
             }
+            // Un escudero de frente no muere nunca: se lo rodea, como haria el jugador.
+            if (meta != null && d.Fase == FaseOperacion.Resistir)
+            {
+                var cerca = EnemigoMasCercano(yo, true);
+                if (cerca != null && cerca.GetComponent<EnemigoEscudero>() != null && (cerca.transform.position - meta.Value).sqrMagnitude < 0.1f)
+                    meta = cerca.transform.position - cerca.transform.forward * 4f;
+            }
             if (meta == null || yo.Brain == null) return;
             var p = meta.Value;
             if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 3f, UnityEngine.AI.NavMesh.AllAreas)) p = h.position;
@@ -213,6 +230,10 @@ namespace SP.EditorTools
                 UnityEngine.AI.NavMesh.CalculatePath(desde ? de.position : yo.transform.position, p, UnityEngine.AI.NavMesh.AllAreas, camino);
                 Debug.Log($"[Resistir] quieto 16 s: estado={yo.Brain.State} orden={yo.Brain.TieneOrden} agente={(ag != null && ag.enabled && ag.isOnNavMesh)} meta={p.ToString("0.0")} camino={camino.status} esquinas={string.Join(" ", Array.ConvertAll(camino.corners, c => c.ToString("0.0")))}");
             }
+            var ruta = new UnityEngine.AI.NavMeshPath();
+            UnityEngine.AI.NavMesh.CalculatePath(yo.transform.position + Vector3.down * 0.8f, p, UnityEngine.AI.NavMesh.AllAreas, ruta);
+            aMano = quieto >= 4 && ruta.status != UnityEngine.AI.NavMeshPathStatus.PathComplete ? meta : null;
+            if (aMano.HasValue) { yo.Brain.CancelOrder(); return; }
             yo.Brain.IssueMoveOrder(p);
         }
 
