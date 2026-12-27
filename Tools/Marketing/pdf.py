@@ -33,7 +33,7 @@ for p in ['Dentro de cada bloque van de la más simple a la más completa: la ú
           'El arte está renderizado con los modelos 3D y la textura del propio juego. Las capturas son del juego, recortadas. Explosiones, humo, marcas y algunos encuadres son composiciones promocionales y no muestran una partida real.',
           'Los cuadros marcados GIF muestran cuatro momentos de la animación. Los GIF animados están en la carpeta kit_recomendado.',
           'Las poses de los soldados salen de las animaciones de fusil que usa el juego: apuntar, disparar, correr, agacharse y caminar.',
-          'No incluye el tráiler, que es una pieza de video.']:
+          'El tráiler es un video aparte: trailer/Strategic_Point_trailer.mp4.']:
     y=text(80,y,p,18,GR,maxw=1100)-12
 c.showPage()
 for s,t,a in SEC:

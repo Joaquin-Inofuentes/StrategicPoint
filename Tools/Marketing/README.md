@@ -17,3 +17,17 @@ correcciones hechas a ojo.
 
 Reglas de Steam usadas para las cápsulas: solo arte y nombre del juego, y el fondo
 de biblioteca sin texto (partner.steamgames.com/doc/store/assets, consultado 2026-12-27).
+
+## Tráiler
+
+    node trailer.js 0 1     # cuadros de las escenas animadas en fr/ (un solo proceso: en paralelo faltó memoria)
+    python3 flick.py        # avisa si algún cuadro parpadea
+    node assemble.js ../../Docs/Marketing_Final/trailer/Strategic_Point_trailer.mp4
+
+### Poner grabaciones reales
+
+Grabar la partida (1920×1080) y dejar el clip como `grabaciones/<toma>.mp4`; `assemble.js`
+lo usa en lugar de la escena. Nombres: escuadra, combate, goliat, canon, campanario,
+llegada, helipuerto, tab, tut1, zombis1, zombis2, rts1, rts2, dom1, dom2, ctf1, ctf2,
+moba1, moba2, final. Cada clip tiene que durar al menos lo que dura la toma (ver
+`SHOTS` y `CAPS` en `trailer.js`).
