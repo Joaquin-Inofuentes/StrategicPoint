@@ -200,6 +200,7 @@ namespace SP.Presentation
         // Fase zombis: boton aparte a la derecha de JUGAR. No toca el selector de niveles ni el progreso de la campana.
         Button botonZombi;
         public Button BotonZombi => botonZombi;
+        public Button BotonJugar => botonJugar;
 
         void PrepararModoZombi(Transform raiz, Button jugar)
         {

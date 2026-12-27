@@ -17,7 +17,9 @@ namespace SP.Historia
         public static DiarioDeHistoria Activo { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activo = null;
+        static void Reiniciar() { Activo = null; botonDelMenu = null; }
+
+        static Button botonDelMenu;
 
         public int Capitulo { get; private set; }   // -1 = pagina de personajes
         RectTransform hoja;
@@ -28,10 +30,9 @@ namespace SP.Historia
         // Boton arriba a la derecha del menu principal.
         public static Button PonerBoton(Transform lienzoDelMenu)
         {
-            var previo = lienzoDelMenu.Find(NombreDelBoton);
-            if (previo != null) return previo.GetComponent<Button>();
+            if (botonDelMenu != null && botonDelMenu.transform.parent == lienzoDelMenu) return botonDelMenu;
             Button b = null;
-            b = UiDeHistoria.Boton(lienzoDelMenu, NombreDelBoton, "DIARIO DE HISTORIA", 17, new Color(0.30f, 0.24f, 0.12f, 0.96f), () => Abrir(b));
+            b = botonDelMenu = UiDeHistoria.Boton(lienzoDelMenu, NombreDelBoton, "DIARIO DE HISTORIA", 17, new Color(0.30f, 0.24f, 0.12f, 0.96f), () => Abrir(b));
             var r = (RectTransform)b.transform;
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
             r.anchoredPosition = new Vector2(-18f, -18f);
