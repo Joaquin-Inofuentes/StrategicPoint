@@ -13,7 +13,7 @@ namespace SP.EditorTools
 {
     // Juega CAPTURA LA BANDERA entera en modo Play, con la IA en los dos bandos, y deja fotos:
     //   XVFB=1 Tools/Linux/unity_cola.sh bandera -executeMethod SP.EditorTools.PartidaDeBanderaAutomatica.Correr -pilotobandera
-    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos]     (sin -quit)
+    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos] [-semilla N] [-exigir]     (sin -quit)
     public static class PartidaDeBanderaAutomatica
     {
         const string Clave = "sp_partida_bandera";
@@ -21,9 +21,12 @@ namespace SP.EditorTools
         static int fotos;
         static bool sembrada;
         // Medicion: cuantos soldados a pie (sin los defensores) no se movieron en la ventana, y el mayor rato sin novedades.
-        const float Ventana = 5f;
+        const float Ventana = 5f, SequiaMaxima = 90f;
         static float muestra, ultimaNovedad, mayorSequia, trabadaDesde = -1f, mayorTrabada;
         static int plantados, medidos, novedades;
+        static readonly float[] avance = new float[2];   // metros por segundo: [0] sin blanco, [1] con blanco
+        static readonly int[] muestras = new int[2];
+        static bool perfilInformado;
         static readonly System.Collections.Generic.Dictionary<int, Vector3> antesEn = new System.Collections.Generic.Dictionary<int, Vector3>();
 
         static void Medir(BanderaDirector d, float t)
@@ -46,7 +49,15 @@ namespace SP.EditorTools
                 ahora[s.Id] = s.transform.position;
                 if (p.Fase == FaseDeBandera.Intermedio || d.RolDe(s) == RolDeBandera.Defensor || !antesEn.TryGetValue(s.Id, out var antes)) continue;
                 medidos++;
+                if (s.Brain != null) { int c = s.Brain.CurrentTarget != null ? 1 : 0; avance[c] += Vector3.Distance(s.transform.position, antes) / Ventana; muestras[c]++; }
                 if ((s.transform.position - antes).sqrMagnitude < 1f) plantados++;
+            }
+            if (!perfilInformado && t > 30f)
+            {
+                perfilInformado = true;
+                foreach (var s in ActorRegistry.All)
+                    if (s != null && s.Brain != null && s.Weapon != null && s.Health.IsAlive && s.gameObject.activeInHierarchy && s.Role != RoleType.Civilian)
+                        Debug.Log($"[Perfil] {s.Team} {s.Role} vida={s.Health.MaxHealth} alcance={s.Brain.EffectiveAttackRange:0.0} vision={s.Brain.EffectiveVisionRange:0.0} velocidad={s.Motor.MoveSpeed:0.00} arma={s.Weapon.CurrentWeaponKind}");
             }
             antesEn.Clear();
             foreach (var par in ahora) antesEn[par.Key] = par.Value;
@@ -84,6 +95,7 @@ namespace SP.EditorTools
                 var p = d.Partida;
                 Application.runInBackground = true;
                 Time.captureDeltaTime = 0.05f;
+                SinDibujar();
                 EditorApplication.QueuePlayerLoopUpdate();
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
                 float t = Time.timeSinceLevelLoad;
@@ -97,9 +109,19 @@ namespace SP.EditorTools
                     if (foto == 0f) { foto = real; return; }
                     if (real < foto + 2f) return;
                     Informar(d, $"[Partida] FIN gana {p.Ganador}");
-                    Debug.Log($"[Partida] MEDIDA caidos={d.Caidos[(int)TeamId.Player]}-{d.Caidos[(int)TeamId.Enemy]} plantados={(medidos > 0 ? 100f * plantados / medidos : 0f):0}% mayorSequia={mayorSequia:0}s mayorEmpateTrabado={mayorTrabada:0}s aguanteRival={d.aguanteDelRival}");
+                    Debug.Log($"[Partida] MEDIDA caidos={d.Caidos[(int)TeamId.Player]}-{d.Caidos[(int)TeamId.Enemy]} plantados={(medidos > 0 ? 100f * plantados / medidos : 0f):0}% mayorSequia={mayorSequia:0}s mayorEmpateTrabado={mayorTrabada:0}s avanceSinBlanco={avance[0] / Mathf.Max(1, muestras[0]):0.00} avanceConBlanco={avance[1] / Mathf.Max(1, muestras[1]):0.00} aguanteRival={d.aguanteDelRival}");
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Foto(d, "fin", false);
-                    Salir(0);
+                    // -exigir: la partida REAL tiene que jugarse (sale con 1 si no).
+                    int falla = 0;
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-exigir") >= 0)
+                    {
+                        int capturas = p.CapturasTotales(TeamId.Player) + p.CapturasTotales(TeamId.Enemy);
+                        string mal = (d.Robos[0] == 0 || d.Robos[1] == 0 ? " un bando nunca robo;" : "")
+                            + (capturas < 2 ? " menos de 2 capturas;" : "") + (mayorSequia > SequiaMaxima ? $" {mayorSequia:0} s sin novedades;" : "");
+                        Debug.Log(mal.Length == 0 ? "[Partida] EXIGENCIA OK" : "[Partida] EXIGENCIA FALLA:" + mal);
+                        falla = mal.Length == 0 ? 0 : 1;
+                    }
+                    Salir(falla);
                     return;
                 }
             }
@@ -112,6 +134,16 @@ namespace SP.EditorTools
             var nombre = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             var fondo = Resources.Load<GameObject>(SP.Presentation.FondoDeMinimapa.Carpeta + nombre);
             if (fondo != null && GameObject.Find(nombre) == null) UnityEngine.Object.Instantiate(fondo).name = fondo.name;
+        }
+
+        // Sin dispositivo grafico (-nographics) la camara del minimapa tira el Editor abajo al dibujar lineas y estelas:
+        // ninguna camara dibuja nada (solo en memoria, no se guarda). La partida no usa las camaras.
+        internal static void SinDibujar()
+        {
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            foreach (var c in Resources.FindObjectsOfTypeAll<Camera>()) { c.cullingMask = 0; c.enabled = false; }
+            foreach (var l in UnityEngine.Object.FindObjectsByType<LineRenderer>()) l.forceRenderingOff = true;
+            foreach (var l in UnityEngine.Object.FindObjectsByType<TrailRenderer>()) l.forceRenderingOff = true;
         }
 
         static void Informar(BanderaDirector d, string que)
