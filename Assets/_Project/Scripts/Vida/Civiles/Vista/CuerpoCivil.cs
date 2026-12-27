@@ -284,6 +284,10 @@ namespace SP.Vida.Gente
                 ultima[i] = h.localRotation;
             }
             conUltima = true;
+            // Si una pierna frenada dejo un pie bajo el piso, se levanta el cuerpo lo justo.
+            if (Quaternion.Angle(Modelo.localRotation, Quaternion.identity) > 20f) return;
+            float bajo = Mathf.Min(Modelo.InverseTransformPoint(pataI.Pie.position).y, Modelo.InverseTransformPoint(pataD.Pie.position).y) - AltoPie;
+            if (bajo < -0.015f) Modelo.localPosition += new Vector3(0f, -bajo, 0f);
         }
 
         public void Aplicar(Pose p)

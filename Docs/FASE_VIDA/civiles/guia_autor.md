@@ -56,3 +56,4 @@ Terminás cuando: los 8 dicen `distinto`, cero líneas ANIM, y miraste el PNG y 
 - La prenda `capa` se ve como tablas planas en personajes encorvados: evitala.
 - Antes de leer `previa_*.txt` comprobá que salió `[cola] ... exit=0` (si no, es el viejo).
 - Puestos y objetos grandes que no tapen la cara ni el oficio vistos desde 35° (la cámara de la columna de rutina).
+- Con `porte` hombro, no pongas `AgarreD` en el origen del objeto (el brazo salta): corrélo ~14 cm a lo largo del mango.

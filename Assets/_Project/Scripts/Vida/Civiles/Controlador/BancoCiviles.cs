@@ -191,11 +191,17 @@ namespace SP.Vida.Gente
             {
                 if (k.c == null) continue;
                 if (k.f.Reaccion == "socorre") { k.maniqui.TakeDamage(40, -1); CivilVida.Heridos.Add(k.maniqui); }
-                if (k.f.Reaccion == "corre" || k.f.Reaccion == "esconde") RefugiosCiviles.Puntos.Add(k.origen + new Vector3(0f, 0f, k.f.Reaccion == "corre" ? 3.3f : Mathf.Min(2.5f, k.f.VelocidadCaminar * 2.4f)));
             }
             var amenazas = carriles.Select(k => k.origen + new Vector3(-0.8f, 0f, -9f)).ToArray();
             var antesReac = carriles.Select(k => k.c != null ? k.c.transform.position : Vector3.zero).ToArray();
-            for (int i = 0; i < carriles.Count; i++) if (carriles[i].c != null) carriles[i].c.Estimular(Estimulo.Disparo, amenazas[i], 1f);
+            for (int i = 0; i < carriles.Count; i++)
+            {
+                var k = carriles[i]; if (k.c == null) continue;
+                // cada carril ve solo SU refugio (si no, se va al del vecino)
+                RefugiosCiviles.Puntos.Clear();
+                if (k.f.Reaccion == "corre" || k.f.Reaccion == "esconde") RefugiosCiviles.Puntos.Add(k.origen + new Vector3(0f, 0f, k.f.Reaccion == "corre" ? 3.6f : Mathf.Min(2.5f, k.f.VelocidadCaminar * 2.4f)));
+                k.c.Estimular(Estimulo.Disparo, amenazas[i], 1f);
+            }
             yield return Correr(4.5f, k => Reaccion(k, amenazas[carriles.IndexOf(k)], antesReac[carriles.IndexOf(k)]));
 
             // rutina junto al maniqui
