@@ -2,15 +2,15 @@ id	codigo	nombre	ataque	pasa	errores	metros	estados	pie_min_cm	salto_max_grados	
 acido-01	ZOM-01	Escupidor	1	SI	0	8.2	atacar,caminar,correr,dano,gargarizar,morir,quieto	-0.9	24.4	1	61	Vulnerable		si	0.006	
 acido-02	ZOM-02	Vomitador	2	SI	0	7.6	arcadas,atacar,caminar,correr,dano,morir,quieto	-0.9	28.4	1	29	Lento	movimiento	si	0.007	
 acido-03	ZOM-03	Sangre Viva	3	SI	0	8.8	atacar,caminar,correr,dano,latir,morir,quieto	-0.5	25.2	1	34	Quemado		si	0.008	
-acido-04	ZOM-04	Mortero de Bilis	4	SI	0	7.3	atacar,caminar,cebar_el_mortero,correr,dano,morir,quieto	-0.7	0.0	1	34	Derribado	movimiento arma curacion	si	0.009	
+acido-04	ZOM-04	Mortero de Bilis	4	SI	0	7.3	atacar,caminar,cebar_el_mortero,correr,dano,morir,quieto	-0.7	0.0	1	34	Derribado	movimiento arma curacion	si	0.008	
 acido-05	ZOM-05	Babosa	5	SI	0	7.1	atacar,caminar,correr,dano,morir,ojear,quieto	0.0	0.0	1	45	Resbaladizo	movimiento	si	0.005	
-humo-01	ZOM-06	Fumigeno	6	SI	0	7.7	atacar,caminar,correr,dano,morir,quieto,toser_humo	-0.8	21.5	1	11	Tinta	mira	si	0.006	
-humo-02	ZOM-07	Asfixiante	7	SI	0	7.9	ahogarse,atacar,caminar,correr,dano,morir,quieto	-0.8	23.3	1	35	Lento	movimiento	si	0.008	
+humo-01	ZOM-06	Fumigeno	6	SI	0	7.7	atacar,caminar,correr,dano,morir,quieto,toser_humo	-0.8	24.2	1	11	Tinta	mira	si	0.007	
+humo-02	ZOM-07	Asfixiante	7	SI	0	7.9	ahogarse,atacar,caminar,correr,dano,morir,quieto	-0.8	23.3	1	35	Lento	movimiento	si	0.007	
 humo-03	ZOM-08	Cenizo	8	SI	0	9.6	atacar,caminar,correr,dano,escarbar_ceniza,morir,quieto	-0.8	0.0	1	40	Derribado,Tinta,Quemado	movimiento arma curacion mira	si	0.013	
 humo-04	ZOM-09	Oxidador	9	SI	0	7.6	atacar,caminar,correr,dano,golpear_barril,morir,quieto	-0.9	18.6	1	10	ArmaTrabada	arma	si	0.007	
-humo-05	ZOM-10	Miasma	10	SI	0	7.3	atacar,caminar,correr,dano,morir,quieto,sahumar	-0.8	27.4	1	6	SinCuracion	curacion	si	0.010	
-explosivo-01	ZOM-11	Kamikaze	11	SI	0	10.6	atacar,caminar,correr,hincharse,morir,quieto	-0.8	34.7	1	45	Derribado	movimiento arma curacion	si	0.005	
-explosivo-02	ZOM-12	Lanzabubones	12	SI	0	8.0	atacar,caminar,correr,dano,malabarear_bubones,morir,quieto	-0.8	24.4	1	30	Sordo		si	0.008	
+humo-05	ZOM-10	Miasma	10	SI	0	7.3	atacar,caminar,correr,dano,morir,quieto,sahumar	-0.8	27.4	1	6	SinCuracion	curacion	si	0.011	
+explosivo-01	ZOM-11	Kamikaze	11	SI	0	10.6	atacar,caminar,correr,hincharse,morir,quieto	-0.8	34.7	1	45	Derribado	movimiento arma curacion	si	0.006	
+explosivo-02	ZOM-12	Lanzabubones	12	SI	0	8.0	atacar,caminar,correr,dano,malabarear_bubones,morir,quieto	-0.8	24.4	1	30	Sordo		si	0.007	
 explosivo-03	ZOM-13	Minador	13	SI	0	8.6	atacar,caminar,correr,dano,escarbar_nido,morir,quieto	-0.7	0.0	1	17	Sangrado		si	0.011	
 explosivo-04	ZOM-14	Racimo	14	SI	0	8.5	caminar,correr,dano,morir,quieto,sacudir_racimo	-0.8	33.7	1	23	Quemado		si	0.008	
 explosivo-05	ZOM-15	Detonador	15	SI	0	7.8	atacar,caminar,correr,dano,morir,quieto,zapatear_detonador	-0.9	18.8	1	28	Lento	movimiento	si	0.008	
