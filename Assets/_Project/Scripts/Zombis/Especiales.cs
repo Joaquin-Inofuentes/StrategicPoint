@@ -20,7 +20,7 @@ namespace SP.Zombis
 
         public override int VidaInicial => Vida;
         public override float Rapidez => 2.2f;
-        public override byte DatoDeRed => (byte)Mathf.CeilToInt(Mathf.Clamp01(TomandoAire / SegundosDeAviso) * 255f);
+        public override byte DatoDeRed => (byte)Mathf.CeilToInt(Mathf.Clamp01(TomandoAire / SegundosDeAviso) * 255f - 0.001f);   // sin el margen, releer un byte daba byte+1
 
         public override void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {

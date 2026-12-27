@@ -86,7 +86,7 @@ namespace SP.Moba
             };
             malla.RecalculateNormals(); malla.RecalculateTangents();
             KitDeEnemigo.Pieza(transform, "Suelo", malla, m, Vector3.zero);
-            KitDeEnemigo.Pieza(transform, "Abismo", MallaProcedural.Caja(new Vector3(330f, 1f, 330f)), Mat(new Color(0.06f, 0.09f, 0.08f)), new Vector3(75f, -0.62f, 75f));
+            KitDeEnemigo.Pieza(transform, "Abismo", MallaProcedural.Caja(new Vector3(330f, 1f, 330f)), Mat(new Color(0.09f, 0.18f, 0.11f)), new Vector3(75f, -0.62f, 75f));
         }
 
         void Muros()
@@ -235,7 +235,11 @@ namespace SP.Moba
                     var ojos = Mat(new Color(1f, 0.75f, 0.1f), 2.5f);
                     P(t, Bola(1f), lomo, 0f, 1f, -0.2f); P(t, Bola(0.62f), lomo, 0f, 1.35f, 0.75f);
                     P(t, Bola(0.11f), ojos, -0.24f, 1.5f, 1.3f); P(t, Bola(0.11f), ojos, 0.24f, 1.5f, 1.3f);
-                    for (int i = 0; i < 4; i++) P(t, Palo(0.22f, 0.9f), oscuro, (i % 2 == 0 ? -0.75f : 0.75f), 0.45f, i < 2 ? 0.45f : -0.75f);
+                    for (int i = 0; i < 4; i++)
+                    {   // patas con pie, para que no parezcan ruedas
+                        float px = i % 2 == 0 ? -0.75f : 0.75f, pz = i < 2 ? 0.45f : -0.75f;
+                        P(t, Caja(0.34f, 0.9f, 0.34f), lomo, px, 0.5f, pz); P(t, Caja(0.5f, 0.2f, 0.7f), oscuro, px, 0.1f, pz + 0.15f);
+                    }
                     for (int i = 0; i < 4; i++) P(t, Cono(0.2f, 0.75f), piedra, 0f, 2f - i * 0.08f, 0.35f - i * 0.4f, -15f);
                     if (u.Clase == 1) { P(t, Cono(0.22f, 1.3f), ojos, -0.55f, 2f, 0.8f, 20f, 0f, 35f); P(t, Cono(0.22f, 1.3f), ojos, 0.55f, 2f, 0.8f, 20f, 0f, -35f); t.localScale = Vector3.one * 1.9f; }
                     break;

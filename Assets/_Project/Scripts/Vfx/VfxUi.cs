@@ -7,7 +7,7 @@ namespace SP.Vfx
     // oscurece las orillas y con alfa topeado.
     public sealed class VfxUi : MonoBehaviour
     {
-        public const float AlfaMaximoDeBorde = 0.45f;
+        public const float AlfaMaximoDeBorde = 0.35f;
 
         static VfxUi actual;
         public static VfxUi Actual => actual != null ? actual : (actual = new GameObject("SP_VfxUi").AddComponent<VfxUi>().Armar());
@@ -91,6 +91,7 @@ namespace SP.Vfx
 
         public static void Golpe(bool baja = false)
         {
+            if (Vfx.Apagado) return;
             var u = Actual;
             u.tMarca = baja ? 0.4f : 0.18f;
             foreach (var i in u.rayas) i.color = baja ? new Color(1f, 0.35f, 0.25f) : Color.white;
@@ -100,7 +101,7 @@ namespace SP.Vfx
         // angulo en grados respecto del frente de la camara (0 = adelante, 90 = derecha).
         public static void DanoDesde(float angulo, float cantidad = 0.6f)
         {
-            if (!VfxNucleo.Valido(angulo)) return;
+            if (Vfx.Apagado || !VfxNucleo.Valido(angulo)) return;
             var u = Actual;
             u.tFlecha = 1.2f;
             u.flecha.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -angulo);
@@ -111,7 +112,7 @@ namespace SP.Vfx
         // Para estados propios: dano (rojo), veneno (verde), frio (celeste), curacion...
         public static void Borde(Color color, float cantidad = 0.6f)
         {
-            if (!VfxNucleo.Valido(cantidad)) return;
+            if (Vfx.Apagado || !VfxNucleo.Valido(cantidad)) return;
             var u = Actual;
             u.fuerza = Mathf.Clamp01(cantidad);
             u.tBorde = 1f;
@@ -121,6 +122,7 @@ namespace SP.Vfx
 
         public static void Cartel(string titulo, string detalle = "", Color? color = null)
         {
+            if (Vfx.Apagado) return;
             var u = Actual;
             u.cartel.text = titulo;
             u.subtitulo.text = detalle;

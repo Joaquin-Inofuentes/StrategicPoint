@@ -12,6 +12,12 @@ namespace SP.Secuencias
         public const string NombreDelBoton = "SecuenciasButton";
         public const string NombreDelPanel = "PanelSecuencias";
 
+        static Button botonDelMenu;
+        static GameObject panelAbierto;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { botonDelMenu = null; panelAbierto = null; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
@@ -27,7 +33,7 @@ namespace SP.Secuencias
             {
                 var menu = raiz.GetComponentInChildren<MainMenuController>(true);
                 if (menu == null || menu.BotonZombi == null) continue;
-                var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi);
+                var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi, menu.BotonJugar);
                 if (Application.isPlaying && AutoSecuencia.Activa) AutoSecuencia.DesdeElMenu(boton);
                 if (Application.isPlaying && RecorridoSecuencia.Activo) RecorridoSecuencia.Empezar();
                 return;
@@ -35,11 +41,10 @@ namespace SP.Secuencias
         }
 
         // A la izquierda de JUGAR; si otro boton ya ocupa ese lugar, baja un escalon.
-        public static Button Agregar(Transform raiz, Button modelo)
+        public static Button Agregar(Transform raiz, Button modelo, Button botonJugar = null)
         {
-            var viejo = raiz.Find(NombreDelBoton);
-            if (viejo != null) return viejo.GetComponent<Button>();
-            var jugar = raiz.Find("PlayButton") as RectTransform;
+            if (botonDelMenu != null && botonDelMenu.transform.parent == raiz) return botonDelMenu;
+            var jugar = (botonJugar != null ? botonJugar : modelo).transform as RectTransform;   // sin JUGAR, el molde hace de referencia
             var go = Object.Instantiate(modelo.gameObject, raiz);
             go.name = NombreDelBoton;
             var rt = (RectTransform)go.transform;
@@ -57,7 +62,7 @@ namespace SP.Secuencias
             b.onClick = new Button.ButtonClickedEvent();
             b.onClick.AddListener(() => Abrir(raiz, b));
             SP.UI.ButtonSfx.Attach(b);
-            return b;
+            return botonDelMenu = b;
         }
 
         static bool Ocupado(Transform raiz, RectTransform mio, Vector2 pos)
@@ -74,9 +79,8 @@ namespace SP.Secuencias
 
         public static GameObject Abrir(Transform raiz, Button modelo)
         {
-            var viejo = raiz.Find(NombreDelPanel);
-            if (viejo != null) return viejo.gameObject;
-            var fondo = new GameObject(NombreDelPanel, typeof(RectTransform), typeof(Image));
+            if (panelAbierto != null && panelAbierto.transform.parent == raiz) return panelAbierto;
+            var fondo = panelAbierto = new GameObject(NombreDelPanel, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
             var rt = (RectTransform)fondo.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;

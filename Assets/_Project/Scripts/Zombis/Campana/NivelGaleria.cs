@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 5, "Galeria 9": la mina a oscuras. Ventilar (compuertas segun el tablero del capataz), juntar las grabaciones de Nico entre
     // Faroleros, subir en el montacargas por turnos y correr antes de que se derrumbe la galeria alta.
-    public sealed class NivelGaleria : NivelDeLaLinea
+    public sealed partial class NivelGaleria : NivelDeLaLinea
     {
         public const float SegundosDeCarrera = 45f;
 

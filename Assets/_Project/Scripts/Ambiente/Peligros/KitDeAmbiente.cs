@@ -47,7 +47,7 @@ namespace SP.Ambiente
 
         public static Material Sombreado(string nombre, Color color)
         {
-            var m = new Material(Resources.Load<Shader>("Ambiente/" + nombre)) { name = "amb_" + nombre };
+            var m = new Material(SP.Core.RecursosCache.Cargar<Shader>("Ambiente/" + nombre)) { name = "amb_" + nombre };
             m.SetColor("_Color", color);
             return m;
         }

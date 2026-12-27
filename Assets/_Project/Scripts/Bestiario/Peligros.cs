@@ -15,6 +15,8 @@ namespace SP.Bestiario
         public float Radio, Vida, Demora, Reloj, Tic;
         public int Dano, Autor;
         public GameObject Dibujo;
+        public Color Color;
+        public int Id;          // para que un cliente en red reconozca el mismo peligro entre fotos
     }
 
     // Lo que queda suelto en la arena (proyectiles, marcas, charcos, minas, telas) y lo comun a todo el bestiario. Lo avanza la autoridad con
@@ -28,7 +30,7 @@ namespace SP.Bestiario
         public static void Limpiar()
         {
             foreach (var p in Activos) Borrar(p.Dibujo);
-            Activos.Clear(); AlPedirCrias = null;
+            Activos.Clear(); AlPedirCrias = null; creados = 0;
         }
 
         static void Borrar(GameObject go)
@@ -37,9 +39,11 @@ namespace SP.Bestiario
             if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
         }
 
+        static int creados;
+
         public static Peligro Crear(TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, int autor, Color color, float demora = 0f, Vector3 vel = default)
         {
-            var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel };
+            var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel, Color = color, Id = ++creados };
             var go = p.Dibujo = new GameObject("Peligro_" + tipo);
             go.transform.position = pos;
             var mat = KitDeEnemigo.Material("peligro_" + ColorUtility.ToHtmlStringRGB(color), color * 0.7f, 0.6f, 0f, color * 1.6f);
@@ -62,6 +66,24 @@ namespace SP.Bestiario
             }
             Activos.Add(p);
             return p;
+        }
+
+        static readonly List<Peligro> anteriores = new List<Peligro>();
+
+        // Cliente en red: deja en Activos exactamente los de la autoridad, en su orden. Aca solo se ven: el dano lo decide ella (Paso no corre).
+        public static void Replicar(IReadOnlyList<(int id, TipoDePeligro tipo, Vector3 pos, float radio, Color color)> fotos)
+        {
+            anteriores.Clear(); anteriores.AddRange(Activos); Activos.Clear();
+            foreach (var f in fotos)
+            {
+                int i = anteriores.FindIndex(x => x.Id == f.id);
+                Peligro p;
+                if (i >= 0) { p = anteriores[i]; anteriores.RemoveAt(i); Activos.Add(p); }
+                else { p = Crear(f.tipo, f.pos, f.radio, float.MaxValue, 0, -1, f.color); p.Id = f.id; }
+                p.Pos = f.pos;
+                if (p.Dibujo != null) p.Dibujo.transform.position = f.pos;
+            }
+            foreach (var p in anteriores) Borrar(p.Dibujo);
         }
 
         public static float Plana(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }

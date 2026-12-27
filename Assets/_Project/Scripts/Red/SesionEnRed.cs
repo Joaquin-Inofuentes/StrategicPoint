@@ -41,6 +41,7 @@ namespace SP.Red
         public int JugadorLocal { get; private set; }
         public int Capitulo { get; private set; } = 1;
         public int Semilla { get; private set; }
+        public bool EntroEnPartida { get; private set; }   // cliente que llego con el juego ya empezado
         public readonly bool[] Ocupado = new bool[IdsDeJugador.Maximo];
         public byte[] UltimoEstado { get; private set; }
         public uint NumeroDelUltimoEstado => ultimoEstado;
@@ -226,6 +227,7 @@ namespace SP.Red
                 case M.Bienvenida:
                     JugadorLocal = r.ReadByte();
                     bool jugando = r.ReadBoolean();
+                    EntroEnPartida = jugando;
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32();
                     Estado = jugando ? EstadoDeSala.Jugando : EstadoDeSala.EnSala;
                     break;
@@ -299,7 +301,7 @@ namespace SP.Red
             w.Write((sbyte)Math.Round(Math.Max(-1f, Math.Min(1f, c.Mover.y)) * 127f));
             w.Write(unchecked((ushort)(long)Math.Round(c.Rumbo / 360.0 * 65536.0)));
             w.Write((short)Math.Round(Math.Max(-90f, Math.Min(90f, c.Elevacion)) * 100f));
-            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0)));
+            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0) | (c.SinLuz ? 32 : 0)));
         }
 
         public static ComandoDeJugador LeerComando(BinaryReader r)
@@ -309,7 +311,7 @@ namespace SP.Red
             c.Rumbo = r.ReadUInt16() * (360f / 65536f);
             c.Elevacion = r.ReadInt16() / 100f;
             int b = r.ReadByte();
-            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0;
+            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0; c.SinLuz = (b & 32) != 0;
             return c;
         }
     }
