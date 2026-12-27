@@ -24,7 +24,7 @@ namespace SP.UI
         static readonly string[] Sonido = { "Volumen", "General", "VFX", "Musica", "Voces" };   // PM2: General=Ambiente, VFX=Efectos, + Musica
         static readonly string[] Interfaz = { "Tamaño de HUD", "Tamaño de mirilla" };
         static readonly string[] Control = { "Sensibilidad de mouse", "Sensibilidad de torreta" };
-        static readonly string[] Interruptores = { "InvertirEjeY", "EfectosDeCamara", "IaTactica" };
+        static readonly string[] Interruptores = { "InvertirEjeY", "EfectosDeCamara" };
         static readonly string[] Dano = { "Daño propio", "Daño enemigo" };   // R13 (T3): seccion DAÑO en la columna derecha
 
         public struct Resultado
@@ -144,7 +144,7 @@ namespace SP.UI
             y += HuecoSecciones;
             y = Seccion("Interfaz", xIzq, y, Interfaz, null);
             y += HuecoBoton;
-            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos", "Ayudas", "Adaptativa", "TutorialesDeModos" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
+            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos", "Ayudas", "Contenido" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
             y += HuecoSecciones - HuecoBoton;
             Poner("Sec_Graficos", xIzq, y, Columna, 24f, TextAnchor.MiddleLeft);
             Poner("SecSep_Graficos", xIzq, y + 26f, Columna, 2f);
