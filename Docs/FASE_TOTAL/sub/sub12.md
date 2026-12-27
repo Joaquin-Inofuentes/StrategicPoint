@@ -22,3 +22,7 @@
 - Los escombros del huracan no golpearon a nadie en la cuenca (0 impactos en 4 rafagas): 10 objetos en 80x160 m. El efecto real es empuje y desvio.
 - El viento no desvia a la IA de los infectados (no disparan). Sin jugar a mano con teclado/mando ni probar la posicion del boton CATASTROFES del menu.
 - Posible en otros modulos: `NivelZombi` y `ArenaDeOlas` tambien ajustan CharacterController recien creado (no tocado; el rayo del superviviente ya ignora CC).
+
+## Corrida final (rama claude/sub12-clima)
+- Coherencia completa: 265 OK, 1 falla (COH-BES-12, ya estaba en la linea base). Las otras fallas de la linea base pasaron en esta corrida; no investigue por que.
+- Suite: 4 checks de higiene fallan (sub08). En "Resources.Load directo" figuraba `KitDeAmbiente`, ya corregido (queda `Historia/EscenaDeHistoria.cs`); no se volvio a correr la suite despues.
