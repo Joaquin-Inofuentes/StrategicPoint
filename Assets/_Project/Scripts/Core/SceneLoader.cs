@@ -14,7 +14,16 @@ namespace SP.Core
 
         public static string Destino { get; private set; }
 
+        // La historia de campana puede quedarse con el pedido (muestra su escena y despues llama a CargarDirecto). Nulo en pruebas y pilotos.
+        public static System.Func<string, bool> Interceptor;
+
         public static void Cargar(string escenaDestino)
+        {
+            if (Interceptor != null && Interceptor(escenaDestino)) return;
+            CargarDirecto(escenaDestino);
+        }
+
+        public static void CargarDirecto(string escenaDestino)
         {
             Destino = escenaDestino;
             SceneManager.LoadScene(EscenaDeCarga);
