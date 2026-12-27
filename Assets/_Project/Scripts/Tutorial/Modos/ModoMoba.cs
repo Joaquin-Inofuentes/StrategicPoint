@@ -12,7 +12,7 @@ namespace SP.Tutorial.Modos
             Enganche.Mostrar(j, Crear(j.Sim, j.Yo), Esquina.IzquierdaAlMedio, -90f, () => !j.Hud.FinalVisible && !j.Hud.TiendaAbierta);
         }
 
-        public static PrimerosPasos Crear(SimMoba sim, UnidadHeroe yo) => new PrimerosPasos("moba", "ASEDIO", new[]
+        public static PrimerosPasos Crear(SimMoba sim, UnidadHeroe yo) => new PrimerosPasos("moba", "CRUCE DE VIAS", new[]
         {
             new Paso("MOVE A TU HEROE", "CLIC DERECHO EN EL SUELO Y CAMINA.", "RMB", () =>
             {
@@ -25,7 +25,7 @@ namespace SP.Tutorial.Modos
                 int antes = yo.Ultimos;
                 return () => yo.Ultimos > antes;
             }),
-            new Paso("USA UNA HABILIDAD", "Q W E R APUNTAN HACIA EL CURSOR. GASTAN MANA Y RECARGAN.", "Q W E R", () =>
+            new Paso("USA UNA HABILIDAD", "1 2 3 4 APUNTAN HACIA EL CURSOR. GASTAN MANA Y RECARGAN.", "1 2 3 4", () =>
             {
                 var antes = (float[])yo.Esperas.Clone();
                 return () =>
