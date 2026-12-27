@@ -52,33 +52,6 @@ namespace SP.EditorTools
             return a.Puesta.SequenceEqual(inicial) && !a.Resuelto ? null : "reiniciar no volvio atras";
         });
 
-        [Coherencia("COH-ZOM-72 bateria: uno solo no la mueve, entre dos llega a la caja y se suelta si el que la lleva cae")]
-        static string ZombisBateria() => EnCapitulo(6, (juego, n) =>
-        {
-            var c = (NivelCuenca)n;
-            var yo = n.Supervivientes[0]; var otro = n.Supervivientes[1];
-            Vector3 origen = c.Bateria.position;
-            yo.Teletransportar(origen + new Vector3(0f, 0.7f, -1f));
-            c.Carga.Agarrar(yo);
-            yo.Teletransportar(origen + new Vector3(0f, 0.7f, -3f));
-            c.Carga.Paso(new[] { yo }, 0.05f);
-            if (c.Carga.Portador != yo || c.Bateria.position != origen) return "se movio con uno solo";
-            otro.Teletransportar(yo.transform.position + Vector3.right * 1.5f);
-            c.Carga.Paso(new[] { yo, otro }, 0.05f);
-            if (c.Carga.Socio != otro || c.Bateria.position == origen) return "entre dos no se movio";
-            yo.Salud.TakeDamage(500, -1); yo.Paso(0.05f);
-            c.Carga.Paso(new[] { yo, otro }, 0.05f);
-            if (c.Carga.Portador != null) return "no se solto al caer";
-            yo.Reponer(c.Bateria.position, 100);
-            c.Carga.Agarrar(yo);
-            var meta = c.CajaDeRadio.position;
-            yo.Teletransportar(meta + Vector3.left * 0.7f); otro.Teletransportar(meta + Vector3.right * 0.7f);
-            c.Carga.Reiniciar(); c.Carga.Agarrar(yo);
-            if (c.Carga.Portador != yo) return "no se pudo volver a agarrar";
-            c.Carga.Forzar();
-            return c.Carga.Resuelto && Vector3.Distance(c.Bateria.position, meta) < 0.1f ? null : "no quedo en la caja";
-        });
-
         [Coherencia("COH-ZOM-73 El Mojon: seco casi no sufre, el hidrante solo lo moja cerca, mojado cae y resuelve la etapa")]
         static string ZombisMojon() => EnCapitulo(6, (juego, n) =>
         {

@@ -14,7 +14,7 @@ namespace SP.Zombis
         public PuertaZombi PortonDeEstacion;
 
         public PuzleAntenas Antenas { get; private set; }
-        public PuzleCarga Carga { get; private set; }
+        public PuzleCargarDeADos Carga { get; private set; }
         public PuzleJefe Jefatura { get; private set; }
         public InfectadoMojon Mojon { get; private set; }
         readonly float[] rumbos = new float[3];
@@ -32,9 +32,8 @@ namespace SP.Zombis
         {
             Antenas = new PuzleAntenas(Mandos, Faro.position, azar);
             Antenas.AlGirar = k => { if (Application.isPlaying) Sonar("clic"); else Orientar(true); PintarAntenas(); };
-            Carga = new PuzleCarga(Bateria, CajaDeRadio);
-            Carga.AlAgarrar = () => { Sonar("arma"); Avisar("Batería agarrada: que otro camine pegado"); };
-            Carga.AlSoltar = () => Avisar("Se soltó la batería");
+            Carga = new PuzleCargarDeADos(Bateria, CajaDeRadio, "la batería");
+            Carga.AlAvisar = m => { Sonar("arma"); Avisar(m); };
             Jefatura = new PuzleJefe(Hidrantes, () => Mojon);
             Jefatura.AlAbrir = k => { Sonar("revienta"); Avisar("¡Hidrante abierto!"); };
             Jefatura.AlChorro = Regar;
@@ -69,7 +68,7 @@ namespace SP.Zombis
             PintarAntenas();
         }
 
-        protected override int Trabajo(SupervivienteZombi s) => Carga != null && (Carga.Portador == s || Carga.Socio == s) ? 1 : 0;
+        protected override int Trabajo(SupervivienteZombi s) => Carga != null && Carga.Lleva(s) ? 1 : 0;
 
         void PintarAntenas()
         {
@@ -144,7 +143,7 @@ namespace SP.Zombis
                 if (!Vision.Libre(juego.Camara.transform.position, juego.Camara.transform.position + v)) return null;
                 return Mojon.Mojado > 0f ? "5_mojon_mojado" : "5_mojon_seco";
             }
-            if (e != null && e.Puzle == Carga) return Carga.Socio != null && TiempoEnLaEtapa > 6f ? "4_bateria" : null;
+            if (e != null && e.Puzle == Carga) return Carga.Portadores == 2 && TiempoEnLaEtapa > 6f ? "4_bateria" : null;
             return base.FotoSugerida(juego, enFase);
         }
 
