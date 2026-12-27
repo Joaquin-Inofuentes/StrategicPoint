@@ -72,3 +72,8 @@ Nunca se compiló ni se probó contra Photon. Hacelo en una **copia** del proyec
 8. No commitear `SP_FUSION`, `Assets/Photon/` ni el App ID.
 
 Qué mirar: Photon manda todo por el canal fiable (con pérdida puede haber tirones) y no está medido el tamaño máximo de mensaje (las fotos miden en promedio entre 200 y 800 bytes, según los KB/s medidos).
+
+## Grabación y A08
+- Clips en `Video/` de esta rama (z5, z6, z7, zolas; `.mp4` por LFS, `.log`, `.tsv`): no se subieron a `claude/video-final` por no tener permiso de empuje ahí.
+- **A08-12** (`TOT-RED-ROBUSTEZ`): la sala compara versión de protocolo y huella del bestiario; índices y números de orden validados; una foto o aviso ilegible se descarta. **A08-13** (`TOT-RED-SALA-CAPITULO`): el invitado ve el capítulo que elige el anfitrión. No se probó con dos procesos después de este cambio.
+- Al grabar: en la primera ejecución de un build el juego fuerza pantalla completa nativa y el HUD del primer clip queda para otra resolución; regrabar el primero.

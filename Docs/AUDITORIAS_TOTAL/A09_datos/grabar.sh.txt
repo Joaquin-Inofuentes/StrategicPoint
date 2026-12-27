@@ -1,0 +1,4 @@
+cd /home/user/StrategicPoint
+g(){ m=$1; t=$2; ini=$(date +%s); timeout $((t*8+300)) Tools/Linux/piloto.sh $m $t /opt/spbuild2 /opt/spbuild2/out; r=$?; pkill -9 -f StrategicPoint.x86_64 2>/dev/null; echo "GRABADO $m tope=$t exit=$r real=$(( $(date +%s)-ini ))s"; /opt/a09/analizar.sh $m; }
+for par in "$@"; do g ${par%%:*} ${par##*:}; done
+echo FINGRABAR

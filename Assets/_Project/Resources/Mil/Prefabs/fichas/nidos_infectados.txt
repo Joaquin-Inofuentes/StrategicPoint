@@ -1,0 +1,10 @@
+@clase=Destructible
+nidos_infectados-01|4100|E:tipo=racimo;huevos=6;espinas=0;accion=aplastar;estados=2;efecto=trampa|D:texto=Aplastar_huevos;vida=60;radio=3;cantidad=30|C:paleta=Cuero;nombre=Puesta latente|zombi
+nidos_infectados-02|4107|E:tipo=capullo;espinas=0;accion=cortar;estados=2;efecto=trampa|D:texto=Cortar_capullo;vida=80;radio=3;cantidad=35|C:paleta=Tela;nombre=El colgado|zombi
+nidos_infectados-03|4114|E:tipo=colmena;huevos=8;espinas=0;accion=quemar;estados=2;efecto=explosion|D:texto=Quemar_colmena;vida=200;radio=5;cantidad=55|C:paleta=Cuero;nombre=Termitero enfermo|zombi
+nidos_infectados-04|4121|E:tipo=vaina;brazos=5;espinas=0;accion=reventar;estados=2;efecto=explosion|D:texto=Reventar_vaina;vida=90;radio=4;cantidad=45|C:paleta=Rojo;nombre=Flor de esporas|zombi
+nidos_infectados-05|4128|E:tipo=tentaculos;brazos=5;espinas=0;accion=cercenar;estados=2;efecto=trampa|D:texto=Cercenar_raices;vida=150;radio=3;cantidad=40|C:paleta=Rojo;nombre=La madre raiz|zombi
+nidos_infectados-06|4135|E:tipo=membrana;espinas=0;accion=rasgar;estados=2;efecto=ninguno|D:texto=Rasgar_membrana;vida=110|C:paleta=Rojo;nombre=Velo de carne|zombi,estructura
+nidos_infectados-07|4142|E:tipo=costillar;huevos=4;espinas=0;accion=profanar;estados=2;efecto=senal|D:texto=Destruir_cria;vida=130;radio=8|C:paleta=Verde;nombre=Cuna de huesos|zombi,estructura
+nidos_infectados-08|4149|E:tipo=fauces;espinas=1;accion=cegar;estados=2;efecto=explosion|D:texto=Volar_fauces;vida=220;radio=5;cantidad=50|C:paleta=Rojo;nombre=Boca del suelo|zombi
+nidos_infectados-09|4156|E:tipo=patas;brazos=6;huevos=8;espinas=0;accion=derribar;estados=2;efecto=explosion|D:texto=Derribar_saco;vida=170;radio=5;cantidad=55|C:paleta=Verde;nombre=Zancudo gestante|zombi

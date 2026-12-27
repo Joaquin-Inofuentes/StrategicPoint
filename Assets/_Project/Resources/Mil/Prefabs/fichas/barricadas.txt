@@ -1,0 +1,10 @@
+@clase=Destructible
+barricadas-01|1401|E:forma=tablones;modulos=2;remate=cartel;accion=arrancar;estados=2;efecto=ninguno|D:texto=Arrancar_tablones;usos=1;vida=150;radio=2;cantidad=0|C:paleta=Madera;nombre=Paso clausurado|madera,estructura
+barricadas-02|1402|E:forma=muebles;modulos=1;remate=ninguno;accion=derribar;estados=2;efecto=senal|D:texto=Derribar_muebles;usos=1;vida=180;radio=8;cantidad=0|C:paleta=Cuero;nombre=Barricada vecinal|muebles,estructura
+barricadas-03|1403|E:forma=sacos;modulos=5;remate=tronera;accion=desarmar;estados=2;efecto=ninguno|D:texto=Retirar_sacos;usos=1;vida=350;radio=2;cantidad=0|C:paleta=Arena;nombre=Parapeto con tronera|sacos,estructura
+barricadas-04|1404|E:forma=alambre;modulos=2;remate=ninguno;accion=cortar;estados=2;efecto=trampa|D:texto=Cortar_alambre;usos=1;vida=100;radio=2;cantidad=15|C:paleta=MaderaOscura;nombre=Caballo de frisa|alambre,estructura
+barricadas-05|1405|E:forma=erizos;modulos=3;remate=alambre;accion=demoler;estados=2;efecto=ninguno|D:texto=Demoler_erizos;usos=1;vida=500;radio=2;cantidad=0|C:paleta=MetalOscuro;nombre=Linea de erizos|acero,estructura
+barricadas-06|1406|E:forma=neumaticos;modulos=4;remate=ninguno;accion=incendiar;estados=2;efecto=trampa|D:texto=Incendiar_gomas;usos=1;vida=220;radio=3;cantidad=25|C:paleta=Madera;nombre=Muro de cubiertas|goma,estructura
+barricadas-07|1407|E:forma=chapa;modulos=3;remate=alambre;accion=embestir;estados=2;efecto=senal|D:texto=Tumbar_chapas;usos=1;vida=200;radio=10;cantidad=0|C:paleta=Oliva;nombre=Cerco de chapa|chapa,estructura
+barricadas-08|1408|E:forma=caballetes;modulos=2;remate=faroles;accion=apartar;estados=2;efecto=luz|D:texto=Apartar_vallas;usos=1;vida=80;radio=5;cantidad=0|C:paleta=Rojo;nombre=Corte de calle|valla,estructura
+barricadas-09|1409|E:forma=estacas;modulos=3;remate=ninguno;accion=talar;estados=2;efecto=trampa|D:texto=Talar_estacas;usos=1;vida=250;radio=2;cantidad=30|C:paleta=Madera;nombre=Empalizada inclinada|estacas,estructura

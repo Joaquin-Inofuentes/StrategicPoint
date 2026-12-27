@@ -1,0 +1,10 @@
+@clase=Interactuable
+generadores-01|1701|E:motor=jaula;base=patin;tanque=arriba;escape=lateral;extra=ninguno;accion=arrancar;estados=2;efecto=luz|D:radio=10;largo=1.2;texto=Arrancar_generador|C:paleta=Naranja;nombre=Mula Portatil|portatil
+generadores-02|1708|E:motor=carenado;base=ruedas;tanque=ninguno;escape=doble;extra=cables;accion=encender;estados=2;efecto=luz|D:radio=12;largo=1.4;texto=Encender_equipo|C:paleta=Azul;nombre=Silencioso|movil
+generadores-03|1715|E:motor=contenedor;base=patin;tanque=lateral;escape=vertical;extra=ninguno;accion=activar;estados=3;efecto=senal|D:radio=18;largo=2.2;texto=Activar_central|C:paleta=Oliva;nombre=Central de Base|central
+generadores-04|1722|E:motor=jaula;base=remolque;tanque=trasero;escape=vertical;extra=mastil;accion=iluminar;estados=2;efecto=luz|D:radio=20;largo=1.6;texto=Encender_reflectores|C:paleta=Arena;nombre=Amanecer|iluminacion
+generadores-05|1729|E:motor=volante;base=patin;tanque=arriba;escape=vertical;extra=manivela;accion=dar_manivela;estados=4;efecto=luz|D:radio=9;largo=1.5;texto=Dar_manivela|C:paleta=Verde;nombre=Abuelo Diesel|antiguo
+generadores-06|1736|E:motor=turbina;base=patas;tanque=ninguno;escape=ninguno;extra=bobinas;accion=sobrecargar;estados=3;efecto=explosion|D:radio=5;cantidad=70;usos=1;largo=1.6;texto=Sobrecargar_nucleo|C:paleta=Gris;nombre=Tormenta|turbina
+generadores-07|1743|E:motor=carenado;base=patin;tanque=ninguno;escape=ninguno;extra=solar;accion=captar;estados=2;efecto=luz|D:radio=10;largo=1.3;texto=Conectar_panel|C:paleta=Blanco;nombre=Girasol|solar
+generadores-08|1750|E:motor=jaula;base=ruedas;tanque=ninguno;escape=lateral;extra=bidones;accion=repostar;estados=3;efecto=municion|D:usos=3;largo=1.3;texto=Repostar_motor|C:paleta=Rojo;nombre=Sediento|combustible
+generadores-09|1757|E:motor=turbina;base=remolque;tanque=lateral;escape=doble;extra=cables;accion=impulsar;estados=2;efecto=senal|D:radio=22;largo=1.8;texto=Impulsar_turbina|C:paleta=Amarillo;nombre=Vendaval|remolque
