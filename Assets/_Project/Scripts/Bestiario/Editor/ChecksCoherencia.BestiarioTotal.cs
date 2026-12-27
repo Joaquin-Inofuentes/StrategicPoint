@@ -18,7 +18,16 @@ namespace SP.EditorTools
     public static partial class ChecksCoherencia
     {
         const float PasoDeArena = 0.1f, DisparoCada = 0.3f, SegundosDeArena = 75f;
-        static readonly Vector3 Columna = new Vector3(2.5f, 0f, 3.5f);   // unico reparo de la arena, igual para los dos bots
+        // Dos juegos de arenas. SELECCION es la que se uso para elegir las respuestas y las mecanicas; VALIDACION no se uso para elegir nada y de
+        // ella sale el conteo oficial (D2 y D3): otras distancias, barricada, columna y ronda en espejo, y otra semilla.
+        sealed class Juego
+        {
+            public float[] Distancias; public float Lado; public int Semilla;
+        }
+        static readonly Juego Seleccion = new Juego { Distancias = new[] { 3f, 9f, 16f }, Lado = 1f, Semilla = 0 };
+        static readonly Juego Validacion = new Juego { Distancias = new[] { 6f, 11f, 17f }, Lado = -1f, Semilla = 41 };
+        static Juego juego = Seleccion;
+        static Vector3 Columna => new Vector3(2.5f * juego.Lado, 0f, 3.5f);   // el reparo de la arena, igual para los dos bots
 
         struct Resultado
         {
@@ -56,9 +65,10 @@ namespace SP.EditorTools
             using (var s = new Sala(raiz =>
             {
                 Obstaculo(raiz, Columna + Vector3.up * 1.5f, new Vector3(1.2f, 3f, 1.2f));
-                Obstaculo(raiz, new Vector3(-1f, 0.55f, 5.5f), new Vector3(5f, 1.1f, 0.4f));
+                Obstaculo(raiz, new Vector3(-1f * juego.Lado, 0.55f, 5.5f), new Vector3(5f, 1.1f, 0.4f));
             }))
             {
+                s.Semilla = juego.Semilla;
                 var o = s.Superviviente(Vector3.zero);
                 var propios = new List<InfectadoDeBestiario>();
                 for (int k = 0; k < 3; k++) propios.Add(s.Bicho(f, new Vector3((k - 1) * 2.2f, 0f, distancia + (k == 1 ? 0f : 1.5f))));
@@ -106,7 +116,7 @@ namespace SP.EditorTools
                         // Los dos caminan la misma ronda, a la velocidad del jugador y sin mirar al enemigo; la respuesta la cambia solo cuando declara algo.
                         if (o.AgarradoPor == null)
                         {
-                            var hacia = Ronda[paso % Ronda.Length] - o.transform.position; hacia.y = 0f;
+                            var hacia = Vector3.Scale(Ronda[paso % Ronda.Length], new Vector3(juego.Lado, 1f, 1f)) - o.transform.position; hacia.y = 0f;
                             if (hacia.magnitude < 0.4f) paso++;
                             var jugada = responde ? Respuesta(f, o, blanco, propios, que, lejos, cerca) : Vector3.zero;
                             var dir = jugada.sqrMagnitude > 0.01f ? Vector3.ClampMagnitude(jugada, 1f) : hacia.normalized;
@@ -119,7 +129,7 @@ namespace SP.EditorTools
                     }
                     else if (camina && o.AgarradoPor == null)
                     {
-                        var hacia = Ronda[paso % Ronda.Length] - o.transform.position; hacia.y = 0f;
+                        var hacia = Vector3.Scale(Ronda[paso % Ronda.Length], new Vector3(juego.Lado, 1f, 1f)) - o.transform.position; hacia.y = 0f;
                         if (hacia.magnitude < 0.4f) paso++;
                         else o.Arrastrar(hacia.normalized * (SupervivienteZombi.Velocidad * 0.6f * PasoDeArena));
                     }
@@ -219,14 +229,13 @@ namespace SP.EditorTools
             Defensa = casilla == 2 ? Defensa.Nada : f.Defensa, Habilidad = casilla == 3 ? Habilidad.Ninguna : f.Habilidad, Muerte = casilla == 4 ? Muerte.Cae : f.Muerte
         };
 
-        static readonly float[] Distancias = { 3f, 9f, 16f };
         static readonly string[] Casillas = { "movimiento", "ataque", "defensa", "habilidad", "muerte" };
 
         static string Rasgo(FichaDeEnemigo f)
         {
             var usa = new[] { f.Locomocion != Locomocion.Camina, f.Ataque != Ataque.Zarpa, f.Defensa != Defensa.Nada, f.Habilidad != Habilidad.Ninguna, f.Muerte != Muerte.Cae };
             if (!usa.Any(x => x)) return "sin rasgo propio";
-            var arenas = Distancias.SelectMany(d => new[] { (d, false, false), (d, true, false), (d, true, true) }).ToArray();
+            var arenas = juego.Distancias.SelectMany(d => new[] { (d, false, false), (d, true, false), (d, true, true) }).ToArray();
             var con = arenas.Select(a => Combate(f, a.d, false, a.Item2, a.Item3)).ToArray();
             var mudas = new List<string>();
             for (int c = 0; c < 5; c++)
@@ -241,19 +250,24 @@ namespace SP.EditorTools
             return mudas.Count == 0 ? null : "no se nota: " + string.Join(", ", mudas);
         }
 
-        static string SinRespuesta(FichaDeEnemigo f)
+        // Fraccion del daño que queda al aplicar la respuesta (0,75 o menos pasa). Negativo: el de referencia no recibio daño.
+        static (float razon, int con, int sin) Responder(FichaDeEnemigo f, Juego en)
         {
-            if (f.FuegoDirecto) return null;   // los cuenta TOT-BES-RESPUESTA contra el tope del 15 %
+            juego = en;
             int deFrente = 0, responde = 0;
-            foreach (var d in Distancias) { deFrente += Combate(f, d, false, deFrenteYAndando: true).Dano; responde += Combate(f, d, true, deFrenteYAndando: true).Dano; }
-            if (deFrente == 0) return "no llega a lastimar al que dispara de frente";
-            return responde <= deFrente * 0.75f ? null : $"la respuesta no alcanza ({responde} contra {deFrente})";
+            foreach (var d in en.Distancias) { deFrente += Combate(f, d, false, deFrenteYAndando: true).Dano; responde += Combate(f, d, true, deFrenteYAndando: true).Dano; }
+            juego = Seleccion;
+            return (deFrente == 0 ? -1f : (float)responde / deFrente, responde, deFrente);
         }
+
+        static string SinRespuesta((float razon, int con, int sin) r) => r.razon < 0f ? "no llega a lastimar al que dispara de frente"
+            : r.razon <= 0.75f ? null : $"la respuesta no alcanza ({r.con} contra {r.sin})";
 
         const string ArchivoDeConteo = "Assets/_Project/Resources/Bestiario/conteo.txt";
 
         // Los motivos por los que cada tipo no pasa cada criterio (null: pasa). Se mide una sola vez por corrida: son varios miles de arenas.
         static string[][] medicion;
+        static ((float razon, int con, int sin) seleccion, (float razon, int con, int sin) validacion)[] respuestas;
         static List<SiluetasEnMascara.Mascara> mascaras;
 
         static string[][] Medicion()
@@ -263,6 +277,7 @@ namespace SP.EditorTools
             mascaras = SiluetasEnMascara.Todas();
             var voces = new HashSet<string>();
             var m = new string[t.Count][];
+            respuestas = t.Select(f => (Responder(f, Seleccion), Responder(f, Validacion))).ToArray();
             foreach (var f in t)
             {
                 var casi = t.FirstOrDefault(o => o != f && (o.Locomocion != f.Locomocion ? 1 : 0) + (o.Ataque != f.Ataque ? 1 : 0) + (o.Defensa != f.Defensa ? 1 : 0)
@@ -272,13 +287,15 @@ namespace SP.EditorTools
                 m[f.Indice] = new[]
                 {
                     casi != null ? "casi igual a " + casi.Id : null,
-                    Rasgo(f),
-                    SinRespuesta(f),
+                    RasgoEn(f, Validacion),
+                    f.FuegoDirecto ? null : SinRespuesta(respuestas[f.Indice].validacion),
                     igual != null ? "se confunde con " + igual.Id : !voz || t.Count(o => o.Nombre == f.Nombre) > 1 ? "nombre o voz repetidos" : null
                 };
             }
             return medicion = m;
         }
+
+        static string RasgoEn(FichaDeEnemigo f, Juego en) { juego = en; try { return Rasgo(f); } finally { juego = Seleccion; } }
 
         static List<string> Fallan(int criterio) => CatalogoDeEnemigos.Todos.Where(f => Medicion()[f.Indice][criterio] != null)
             .Select(f => f.Id + ": " + Medicion()[f.Indice][criterio]).ToList();
@@ -341,6 +358,13 @@ namespace SP.EditorTools
             }
             var texto = "# Lo escribe TOT-BES-CONTEO con -escribirConteo. No editar a mano.\n" + $"distintos={distintos}\ntotal={t.Count}\n" + $"# fallan D1={fallan[0]} D2={fallan[1]} D3={fallan[2]} D4={fallan[3]}\n" + cuerpo;
             Debug.Log("[Bestiario] conteo\n" + texto);
+            var tabla = new StringBuilder("id\tnombre\tjugadas\tconsejo\tseleccion\tvalidacion\n");
+            string Baja((float razon, int con, int sin) r) => r.razon < 0f ? "sin daño de referencia" : $"{(1f - r.razon) * 100f:0}% ({r.con}/{r.sin})";
+            foreach (var f in t)
+                tabla.Append(f.Id).Append('\t').Append(f.Nombre).Append('\t').Append(string.Join(" + ", f.Maniobras.Where(x => x.Que != Tactica.Nada).Select(x => x.Que + (x.Metros > 0f ? " " + x.Metros + " m" : "")).Distinct()))
+                    .Append('\t').Append(f.Counter).Append('\t').Append(Baja(respuestas[f.Indice].seleccion)).Append('\t').Append(Baja(respuestas[f.Indice].validacion)).Append('\n');
+            File.WriteAllText("Logs/bestiario_respuestas.tsv", tabla.ToString());
+            Debug.Log($"[Bestiario] D3 en seleccion pasan {respuestas.Count(r => r.seleccion.razon >= 0f && r.seleccion.razon <= 0.75f)}, en validacion {respuestas.Count(r => r.validacion.razon >= 0f && r.validacion.razon <= 0.75f)}");
             if (Environment.GetCommandLineArgs().Contains("-escribirConteo"))
             {
                 File.WriteAllText(ArchivoDeConteo, texto);
@@ -428,6 +452,30 @@ namespace SP.EditorTools
                                 if (b.Salud.IsAlive && BestiarioEnOlas.Vivas(a.Especiales, b.Ficha.Id) > b.Ficha.TopeSimultaneo) mal = "de " + b.Ficha.Id + " hay mas que su tope";
                             }
                     }
+                    return null;
+                });
+                // PLAN §13: 40 livianos (la horda) mas 16 (los especiales, donde van las bestias). Forzando las dos listas al maximo.
+                ConArena("Estacion", a =>
+                {
+                    for (int i = 0; i < 100; i++) a.Horda.Aparecer(a.Apariciones[i % a.Apariciones.Length].position);
+                    if (a.Horda.EnUso.Count > HordaZombi.Tope || HordaZombi.Tope > 40) mal = "horda " + a.Horda.EnUso.Count;
+                    typeof(ArenaDeOlas).GetProperty("Estado").SetValue(a, EstadoDeOlas.Ola);
+                    typeof(ArenaDeOlas).GetProperty("Ola").SetValue(a, 12);
+                    var porSalir = typeof(ArenaDeOlas).GetField("bestiasPendientes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    porSalir.SetValue(a, 60);
+                    foreach (var s in a.Supervivientes) s.Salud.Invulnerable = true;
+                    a.Automatico = false;
+                    int topeHorda = a.Horda.EnUso.Count, topeEspeciales = 0, topeBestias = 0;
+                    for (float t = 0f; t < 90f && mal == null; t += 0.1f)
+                    {
+                        a.Paso(0.1f);
+                        int especiales = a.Especiales.Count(e => e.Salud.IsAlive);
+                        topeHorda = Mathf.Max(topeHorda, a.Horda.EnUso.Count); topeEspeciales = Mathf.Max(topeEspeciales, especiales); topeBestias = Mathf.Max(topeBestias, BestiarioEnOlas.Vivas(a.Especiales));
+                        if (BestiarioEnOlas.Vivas(a.Especiales) > BestiarioEnOlas.Tope || especiales > 16 || a.Horda.EnUso.Count > 40)
+                            mal = $"en el maximo: horda {a.Horda.EnUso.Count}, especiales {especiales}, bestias {BestiarioEnOlas.Vivas(a.Especiales)}";
+                    }
+                    Debug.Log($"[Bestiario] maximo forzado: horda {topeHorda}, especiales {topeEspeciales}, bestias {topeBestias}");
+                    if (topeBestias < 3) mal = "la prueba de maximo no llego a juntar bestias: " + topeBestias;
                     return null;
                 });
                 Debug.Log($"[Bestiario] tope: {maximo} bestias y {peligros} peligros a la vez; {apariciones.Count} apariciones con {usadas.Count} cuerpos armados");

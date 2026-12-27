@@ -230,9 +230,13 @@ namespace SP.Estandarte
         }
 
         // ---------------------------------------------------------------- gente
+        // sub06: una lista por bando que se vuelve a llenar (no guardar la referencia entre llamadas del mismo bando).
+        static readonly List<Soldier>[] vivos = { new List<Soldier>(64), new List<Soldier>(64), new List<Soldier>(8) };
+
         static List<Soldier> Vivos(TeamId bando)
         {
-            var lista = new List<Soldier>();
+            var lista = vivos[(int)bando];
+            lista.Clear();
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {

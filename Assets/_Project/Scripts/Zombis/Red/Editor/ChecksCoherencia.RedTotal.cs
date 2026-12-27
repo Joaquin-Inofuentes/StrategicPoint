@@ -253,13 +253,13 @@ namespace SP.EditorTools
         }
 
         // La partida no siempre saca los seis tipos: aca se ponen a mano, se mueven y se quita uno.
-        static string UnoDeCadaTipo(string id)
+        static string UnoDeCadaTipo(Func<Func<IMundoEnRed, Func<string>, string>, string> conMundo)
         {
             var corrida = new CorridaEnRed();
             var tipos = (SP.Bestiario.TipoDePeligro[])Enum.GetValues(typeof(SP.Bestiario.TipoDePeligro));
-            string error = ConArena(id, a =>
+            string error = conMundo((a, vista) =>
             {
-                void Foto() { corrida.Fotos.Add(a.Capturar().Escribir()); corrida.Vistas.Add(VistaConPeligros(a)); }
+                void Foto() { corrida.Fotos.Add(a.Capturar().Escribir()); corrida.Vistas.Add(vista()); }
                 for (int i = 0; i < tipos.Length; i++)
                     SP.Bestiario.CampoDePeligros.Crear(tipos[i], new Vector3(i * 1.234f, 0.5f, -i), 1.5f, 30f, 5, -1, new Color(0.2f, 0.1f * i, 0.9f));
                 Foto();
@@ -272,9 +272,9 @@ namespace SP.EditorTools
             });
             if (error != null) return error;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            return ConArena(id, a =>
+            return conMundo((a, vista) =>
             {
-                string falla = Reproducir(corrida, a, () => VistaConPeligros(a));
+                string falla = Reproducir(corrida, a, vista);
                 if (falla != null) return falla;
                 int dibujos = 0;
                 foreach (var g in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (g.name.StartsWith("Peligro_", StringComparison.Ordinal)) dibujos++;
@@ -322,7 +322,7 @@ namespace SP.EditorTools
                 string falla = ConArena(id, a => Reproducir(corrida, a, () => VistaConPeligros(a)));
                 if (falla != null) return falla;
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                return UnoDeCadaTipo(id);
+                return UnoDeCadaTipo(p => ConArena(id, a => p(a, () => VistaConPeligros(a))));
             }
             finally { SP.Bestiario.BestiarioEnOlas.Activo = antes; SP.Bestiario.CampoDePeligros.Limpiar(); }
         }

@@ -62,8 +62,13 @@ namespace SP.Bestiario
             get
             {
                 var s = new StringBuilder();
+                // «Dejalo para el final» (los que caminan) se calla si otra parte de la ficha dice a quien tirar primero o ultimo: no se contradicen.
+                bool ordenaOtro = false;
+                int k = 0;
+                foreach (var m in Maniobras) if (k++ > 0 && (m.Que & (Tactica.Primero | Tactica.Ultimo)) != 0) ordenaOtro = true;
+                string movimiento = Locomocion == Locomocion.Camina && ordenaOtro ? "" : TextosDeModulo.CounterLocomocion[(int)Locomocion];
                 foreach (var c in new[] { TextosDeModulo.CounterDefensa[(int)Defensa], TextosDeModulo.CounterHabilidad[(int)Habilidad],
-                    TextosDeModulo.CounterAtaque[(int)Ataque], TextosDeModulo.CounterLocomocion[(int)Locomocion], TextosDeModulo.CounterMuerte[(int)Muerte] })
+                    TextosDeModulo.CounterAtaque[(int)Ataque], movimiento, TextosDeModulo.CounterMuerte[(int)Muerte] })
                     if (c.Length > 0) s.Append(s.Length > 0 ? ". " : "").Append(Mayuscula(c));
                 return s.Append('.').ToString();
             }
@@ -118,6 +123,12 @@ namespace SP.Bestiario
                 });
             }
             return lista;
+        }
+
+        public static FichaDeEnemigo Por(string id)
+        {
+            foreach (var f in Todos) if (f.Id == id) return f;
+            return null;
         }
 
         static T E<T>(string v) where T : struct => (T)Enum.Parse(typeof(T), v, false);

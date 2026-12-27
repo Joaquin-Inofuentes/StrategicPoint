@@ -167,6 +167,25 @@ namespace SP.EditorTools
                 var sueltos = lienzo.GetComponentsInChildren<Button>().Where(b => b.transform.parent == lienzo && b.GetComponent<BotonRecogido>() == null).Select(b => b.name).ToList();
                 var permitidos = new[] { "ContinueButton", "PlayButton", "TutorialButton", "TutorialCompletoButton", "SettingsButton", "ExitButton", PantallaDeModos.NombreDelBoton };
                 Anotar(sueltos.All(permitidos.Contains), "menu: botones a la vista " + string.Join(", ", sueltos));
+                var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>();
+                menu.OnConfiguracionesClicked();
+                yield return Segundos(1f);
+                yield return Foto("ajustes");
+                var abrir = BotonLlamado(SP.UI.PanelAjustesExtra.BotonContenido);
+                if (abrir == null) Anotar(false, "configuraciones: falta el boton CONTENIDO");
+                else
+                {
+                    abrir.onClick.Invoke();
+                    yield return Segundos(1f);
+                    yield return Foto("contenido");
+                    var volver = BotonLlamado(SP.UI.VistaDeContenido.Volver);
+                    RevisarTextos(volver.transform.parent, "configuraciones > contenido");
+                    volver.onClick.Invoke();
+                    yield return Segundos(0.5f);
+                    Anotar(BotonLlamado(SP.UI.PanelAjustesExtra.BotonContenido) != null, "contenido: VOLVER regresa a los ajustes generales");
+                }
+                yield return AlMenu();
+                lienzo = Lienzo();
                 yield return AbrirPantalla();
                 yield return Foto("modos");
                 yield return Teclado();

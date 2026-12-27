@@ -65,6 +65,7 @@ namespace SP.Moba
             proximo -= dt;
             if (proximo > 0f) return;
             proximo = Reaccion * (0.8f + 0.4f * (float)s.Azar.NextDouble());
+            if (s.Palancas != null && yo.Bando == Bando.Ceniza) proximo /= s.Palancas.Agresividad;
             Pensar(s);
         }
 
@@ -72,13 +73,13 @@ namespace SP.Moba
         {
             if (yo.Regresando > 0f)
             {
-                if (s.MasCercano(yo.Pos, 10f, x => x.Bando != yo.Bando && x is UnidadHeroe && s.Visible(x, yo.Bando)) == null) return;
+                if (s.MasCercano(yo.Pos, 10f, yo, (m, q, x) => x.Bando != q.Bando && x is UnidadHeroe && m.Visible(x, q.Bando)) == null) return;
                 yo.Regresando = 0f;
             }
             bool enBase = s.EnLaFuente(yo, yo.Bando);
             if (enBase) Comprar(s);
             Vector2 casa = MapaMoba.Bases[(int)yo.Bando];
-            var enemigo = s.MasCercano(yo.Pos, 15f, x => x.Bando != yo.Bando && x is UnidadHeroe && s.Visible(x, yo.Bando)) as UnidadHeroe;
+            var enemigo = s.MasCercano(yo.Pos, 15f, yo, (m, q, x) => x.Bando != q.Bando && x is UnidadHeroe && m.Visible(x, q.Bando)) as UnidadHeroe;
 
             if (yo.Fraccion < Retirada) retirandose = true;
             if (enBase && yo.Fraccion > 0.9f) retirandose = false;
@@ -86,7 +87,7 @@ namespace SP.Moba
             if (!retirandose && enBase && yo.Fraccion < 0.8f) retirandose = true;
 
             // Torre enemiga: solo se entra con tropa que aguante los tiros.
-            var torre = s.MasCercano(yo.Pos, 14f, x => x.EsEstructura && x.Bando != yo.Bando);
+            var torre = s.MasCercano(yo.Pos, 14f, yo, (_, q, x) => x.EsEstructura && x.Bando != q.Bando);
             bool cubierto = torre == null || TropaBajo(s, torre) >= 1;
 
             ulong hechos = 0;
@@ -102,7 +103,7 @@ namespace SP.Moba
                 if (vale && d < yo.Alcance + 7f) hechos |= Ventaja;
                 else if (suyos > mios * 1.4f && d < 9f) hechos |= Superado;
             }
-            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, x => x.Bando != yo.Bando && x.Bando != Bando.Neutral && s.Visible(x, yo.Bando));
+            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, yo, (m, q, x) => x.Bando != q.Bando && x.Bando != Bando.Neutral && m.Visible(x, q.Bando));
             if (invasor != null && Vector2.Distance(yo.Pos, casa) < 90f) hechos |= BaseAmenazada;
             if (s.ConvoyActivo && yo.Fraccion > 0.5f && (Puesto == 2 || Vector2.Distance(yo.Pos, s.ConvoyPos) < 45f)) hechos |= HayConvoy;
             int campo = Puesto == 2 && s.Tiempo < 600f && yo.Fraccion > 0.45f ? CampoCercano(s) : -1;
@@ -129,13 +130,14 @@ namespace SP.Moba
             Planes++;
             if (plan.Estado != Busqueda.Exito || plan.LargoDelPlan == 0) return "empujar";
             var primera = acciones[plan.AccionDelPlan(0)].Nombre;
-            // Meta, acciones y costo, una linea cada vez que el plan cambia.
+            // Meta, acciones y costo cada vez que el plan cambia. Se anota sin armar texto (no pide memoria en combate);
+            // las lineas se escriben al terminar o pausar la partida (SimMoba.VolcarPlanes).
             if (s.Registro != null && (meta != metaAnotada || primera != accionAnotada))
             {
                 metaAnotada = meta; accionAnotada = primera;
-                var texto = primera;
-                for (int i = 1; i < plan.LargoDelPlan; i++) texto += ">" + acciones[plan.AccionDelPlan(i)].Nombre;
-                s.Registro($"[GOAP] modo moba: {DatosMoba.NombresDeBando[(int)yo.Bando]} {yo.Nombre} {NombreDeMeta(meta)} = {texto} (costo {plan.CostoDelPlan.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)})");
+                ulong pasos = 0;
+                for (int i = Mathf.Min(plan.LargoDelPlan, 8) - 1; i >= 0; i--) pasos = pasos << 8 | (ulong)(plan.AccionDelPlan(i) + 1);
+                s.Anotar(yo, meta, pasos, plan.CostoDelPlan);
             }
             return primera;
         }
@@ -146,6 +148,13 @@ namespace SP.Moba
             if (meta == Sano) return (hechos & EnBase) != 0 ? "curar" : "volver";
             foreach (var a in acciones) if (a.Aplicable(hechos) && (a.EfValor & meta) != 0) return a.Nombre;
             return "empujar";
+        }
+
+        public static string TextoDePlan(Bando bando, string heroe, ulong meta, ulong pasos, float costo, float tiempo)
+        {
+            var texto = "";
+            for (; pasos != 0; pasos >>= 8) texto += (texto.Length == 0 ? "" : ">") + acciones[(int)(pasos & 255) - 1].Nombre;
+            return $"[GOAP] modo moba: {DatosMoba.NombresDeBando[(int)bando]} {heroe} {NombreDeMeta(meta)} = {texto} (costo {costo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}) t={(int)tiempo / 60:00}:{(int)tiempo % 60:00}";
         }
 
         static string NombreDeMeta(ulong m)
@@ -242,7 +251,7 @@ namespace SP.Moba
                 }
             }
             // Rematar tropa; el que mejor juega espera al golpe justo.
-            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa && s.Visible(x, yo.Bando) && x.Vida < yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f));
+            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, (yo, tope: yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f)), (m, q, x) => x.Bando != q.yo.Bando && x.Tipo == TipoDeUnidad.Tropa && x.Vida < q.tope && m.Visible(x, q.yo.Bando));
             if (tropa != null && (dif != Dificultad.Facil || s.Azar.NextDouble() < 0.4)) { s.OrdenAtacar(yo, tropa); return; }
 
             // Frente: la tropa propia mas adelantada del carril.
@@ -256,7 +265,7 @@ namespace SP.Moba
                 }
             if (!hay) frente = 40f;
             Vector2 puesto = MapaMoba.PuntoDeCarril(carril, yo.Bando, frente - (yo.Datos.Distancia ? 4f : 1f));
-            var cerca = s.MasCercano(yo.Pos, yo.Alcance + 4f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa && s.Visible(x, yo.Bando));
+            var cerca = s.MasCercano(yo.Pos, yo.Alcance + 4f, yo, (m, q, x) => x.Bando != q.Bando && x.Tipo == TipoDeUnidad.Tropa && m.Visible(x, q.Bando));
             if (cerca != null && Vector2.Distance(yo.Pos, puesto) < 12f)
             {
                 if (yo.Mana > yo.ManaMax * 0.55f) Habilidades(s, null, false, cerca);
@@ -279,9 +288,10 @@ namespace SP.Moba
             foreach (var h in s.Heroes) if (h.Viva && h.Bando == b && (h.Pos - p).sqrMagnitude < 196f && s.Visible(h, yo.Bando)) f += h.Fraccion * (1f + h.NivelDeHeroe * 0.12f + h.Objetos.Count * 0.15f);
             foreach (var u in s.Unidades)
             {
-                if (!u.Viva || u.Bando != b || !s.Visible(u, yo.Bando)) continue;
-                if (u.Tipo == TipoDeUnidad.Tropa && (u.Pos - p).sqrMagnitude < 64f) f += 0.08f;
-                if (u.Tipo == TipoDeUnidad.Torre && (u.Pos - p).sqrMagnitude < 121f) f += 1.2f;
+                if (!u.Viva || u.Bando != b) continue;
+                // La distancia primero: mirar la niebla es lo caro y solo hace falta para los que estan cerca.
+                if (u.Tipo == TipoDeUnidad.Tropa && (u.Pos - p).sqrMagnitude < 64f && s.Visible(u, yo.Bando)) f += 0.08f;
+                if (u.Tipo == TipoDeUnidad.Torre && (u.Pos - p).sqrMagnitude < 121f) f += 1.2f;   // las estructuras se conocen
             }
             return f;
         }
@@ -348,7 +358,7 @@ namespace SP.Moba
                     {
                         // Cambiar de lugar solo conviene si arrastra al rival bajo la torre propia o si escapando deja atras al que estorba.
                         if (blanco == null || Vector2.Distance(yo.Pos, blanco.Pos) > a.Alcance) break;
-                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, x => x.Tipo == TipoDeUnidad.Torre && x.Bando == yo.Bando) != null;
+                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, yo, (_, q, x) => x.Tipo == TipoDeUnidad.Torre && x.Bando == q.Bando) != null;
                         bool estorba = huyendo && Vector2.Distance(blanco.Pos, casa) < Vector2.Distance(yo.Pos, casa);
                         if ((bajoLaMia || estorba) && s.Lanzar(yo, i, blanco.Pos, blanco)) return;
                         break;
@@ -376,6 +386,7 @@ namespace SP.Moba
             if (u is UnidadHeroe h && h.Orden != Orden.Nada && dif != Dificultad.Facil && SimMoba.Distancia(yo, u) > 4f)
                 p += h.Mira * h.Velocidad * (Vector2.Distance(yo.Pos, u.Pos) / velocidad) * (dif == Dificultad.Dificil ? 1f : 0.5f);
             float error = dif == Dificultad.Facil ? 2.8f : dif == Dificultad.Normal ? 1.1f : 0.25f;
+            if (s.Palancas != null && yo.Bando == Bando.Ceniza) error /= s.Palancas.Punteria;
             return p + new Vector2((float)s.Azar.NextDouble() - 0.5f, (float)s.Azar.NextDouble() - 0.5f) * (2f * error);
         }
     }

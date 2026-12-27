@@ -1,23 +1,22 @@
 # sub14 · bestiario (rama `claude/sub14-bestiario`)
 
-## Conteo medido (PLAN_FASE_TOTAL §5.2, R13)
-**95 de 112 tipos pasan D1–D4; 17 son variantes. No llega a los 100 pedidos.** Lo escribe `TOT-BES-CONTEO` en
-`Resources/Bestiario/conteo.txt` (con el motivo de cada variante), que lee el menú («95 TIPOS · 17 VARIANTES»).
+## Conteo oficial (PLAN_FASE_TOTAL §5.2, R13)
+**100 de 112 tipos pasan D1–D4 en validación; 12 variantes. El pedido dice «más de cien»: NO se cumple.**
+Lo escribe `TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú. `TOT-BES-RESPUESTA` queda en rojo (4 tipos).
 
-- D1: difiere en 2 o más de las 5 casillas. 112 pasan.
-- D2: cada rasgo declara su medida (`Modulos.cs`, `MedidasDeRasgo`: daño, tiempo, llegada, bajas, recorrido o arrastre) y la arena con y sin
-  él tiene que diferir en **esa** medida. Fallan 17: 9 por movimiento en tipos que pegan desde lejos (no cambia cuándo llega el primer golpe),
-  el resto por `Acelera`, `Alarido` o una defensa que no alarga el combate.
-- D3: bot que aplica la respuesta contra bot quieto de frente, 25 % o más. 112 pasan. Ningún tipo declara «fuego directo» (0 %, tope 15 %).
-- D4: máscaras 64×64 de frente y perfil, **lectura estricta** (basta una vista por encima de 0,80 con altura a menos de 1,3×). 112 pasan.
+- **Selección**: distancias 3, 9 y 16 m; con ella se buscó por programa la jugada de cada mecánica y se ajustaron mecánicas.
+- **Validación**: 6, 11 y 17 m, barricada, columna y ronda en espejo, otros id (semilla). No eligió nada y después de medirla no se tocó ningún
+  dato. D2 y D3 oficiales salen de acá. D1 y D4 no dependen de la arena.
+- D3 en selección pasa 112; en validación 108. D2 en validación deja 8 fuera (con D2 en selección y D3 en validación serían 107).
+- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas de la ficha. «Fuego directo» 0 de 112.
+- Tabla por tipo: `sub14_respuestas.md`.
 
-**Contra el 79 de A03:** no cambió la vara (64×64, ventana 4×4 m, 0,80 y 1,3×, como el plan; la lectura quedó más dura). Cambiaron los
-modelos: `Senas.cs` pone una pieza grande por movimiento, ataque, defensa y habilidad.
+**Consejos:** sin recetas numéricas; cuando una ficha pide a quién tirar primero, ya no dice además «dejalo para el final». Quedan frases
+repetidas en algunas fichas. Prueba en el Polígono real con entrada de jugador simulada (`ChecksCoherencia.PruebaDeConsejos`, 10 al azar,
+30 s): 9 con menos daño siguiendo el consejo y 1 sin daño en ninguno (`sub14_capturas/consejos10.jpg`). Es un jugador simulado, no una persona,
+y la escuadra estaba apartada.
 
-**Historia de la cifra, para el auditor:** 55 → 84 (arena de medición corregida) → 107 (señas y arreglos) → 112 (cambiando mecánicas de los que
-fallaban, con D2 «cualquier medida») → 90 (A04-10: medida declarada) → 95 (las bajas contaban muertos finales y no caídas; corregido).
-El catálogo se ajustó contra estas pruebas (ver `git log -p enemigos.txt`). `TOT-BES-RASGO` comprueba ahora una vez por mecánica, como dice el
-plan («una por rasgo»); los tipos donde un rasgo no se nota no la hacen fallar: se descuentan como variantes en `TOT-BES-CONTEO`.
+**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 → 95 → 111 → 82 → 83 → 111 (selección) → 100 (validación).
 
 ## Qué cambió en el juego
 - Señas grandes por movimiento, ataque, defensa y habilidad (`Senas.cs`). No hay chasis nuevos: siguen 14 cuerpos base.
@@ -33,7 +32,8 @@ plan («una por rasgo»); los tipos donde un rasgo no se nota no la hacen fallar
 | A02-07, -08, -09, A03-02, -11 | arreglado | `TOT-BES-FIRMA/RASGO/RESPUESTA/SILUETA/CONTEO` |
 | A03-01 | parcial | El número oficial existe y es el del menú, pero son 95, menos de 100 |
 | A04-10 | arreglado | Medida declarada por rasgo (`MedidasDeRasgo`) |
-| A02-10 | parcial | Olas, Sal Negra, polígono, Dominio y campaña de soldados (`COH-BES-18/19`). Falta RTS y MOBA |
+| D3 «respuesta declarada» (adelanto del auditor) | arreglado | Jugadas por ficha y tope del 15 %; la medición no pasa en todos |
+| A02-10 | parcial | Olas, Sal Negra, polígono, Dominio y campaña de soldados (`COH-BES-18/19`). MOBA: neutrales por `NeutralesDelMoba` (`COH-BES-20`, solo números y cuerpo). Falta RTS |
 | A02-11 | sigue | Los 23 enemigos anteriores no están en el catálogo (112 fichas propias) |
 | A02-12 | parcial | Hay respuesta, voz y tope por ficha. Vida y velocidad salen de la silueta; no hay `costoDeDirector` |
 | A02-13 | arreglado | `TOT-BES-AVISO` |
@@ -58,11 +58,9 @@ enterrados (no se les puede tirar) y la Novia Blanca, oculta, que los bots ignor
 Botón «EN DOMINIO Y CAMPAÑA DE SOLDADOS». Tope 2, neutrales. Cada soldado cercano tiene una sombra de superviviente; hornea su propia malla
 de navegación. Límites: la IA de los soldados **no las busca**, las explosiones no les hacen daño, no dan puntos ni botín y no se jugó.
 
-## Qué hace falta para RTS y MOBA
-- sub15 (RTS): si sus unidades son `Soldier` registradas en `ActorRegistry`, alcanza con sumar la escena a `EsEscenaDeSoldados`; hace falta que
-  diga en qué puntos del mapa van los campamentos y si las unidades deben atacarlas (un «es blanco» en su selección de objetivos).
-- sub11 (MOBA): su simulación es propia (`SimMoba`). Hace falta una interfaz de neutral ahí (posición, vida, daño recibido y hecho) o que sus
-  campamentos pidan al bestiario solo ficha y cuerpo (`CatalogoDeEnemigos` + `CuerpoDeBestiario.Armar`, que ya se pueden usar).
+## MOBA y RTS
+- MOBA: `NeutralesDelMoba.cs` usa la interfaz de sub11 desde mi carpeta, con el mismo interruptor apagado. No se jugó una partida.
+- RTS: queda para el final (pedido del coordinador). Hace falta de sub15 los puntos de campamento y que sus unidades las tomen por blanco.
 
 ## Archivos ajenos o compartidos (enganches mínimos)
 - `Zombis/Infectado.cs`: `AlturaDeBlanco` y `Renumerar`.
@@ -76,3 +74,19 @@ de navegación. Límites: la IA de los soldados **no las busca**, las explosione
 ## Sin verificar
 Nada se jugó a mano (polígono, campaña, desfile en Play, sonidos, equilibrio con los avisos más largos). Campaña probada solo en el
 capítulo 1. Sin GPU.
+
+## Auditoría A05
+- A05-01 (ola trabada): arreglado. `AntiTrabas.cs` (a los 15 s sin que cambie ninguna vida trae a la vista al que falta; al 4.º intento lo
+  retira) y los voladores no se alejan del piso de la arena. `COH-BES-21` (10 semillas × 6 olas, ola más larga 50 s, 1 rescate) y
+  `COH-BES-22`. No reproduje la traba original antes de arreglarla. Enganche: una línea en `ArenaDeOlas`.
+- Dificultad del capítulo 1: medido con 10 corridas aisladas por lado. Sin bestiario: 10/10 completados, 133 s, 1,9 caídas, 1 derrota.
+  Con bestiario (tope 1): 10/10, 128 s, 1,9 caídas, 0 derrotas. Sin más ajustes.
+- A05-10: es el D3 rehecho (arriba).
+- Corrección: antes anoté que el capítulo 1 sin bestiario se trababa con las semillas 1–3. Era mi diagnóstico (partidas seguidas en un
+  mismo proceso); aisladas, todas completan. No es un problema de sub19.
+
+La hoja de siluetas de las pruebas va a `Logs/`; la versionada se regenera con `-executeMethod SP.EditorTools.BuilderBestiario.Hoja`.
+
+## Ajustes guardados (pedido de sub04)
+`BestiarioEnCampana.Activo` y `NeutralesDeBestiario.Activo` se guardan en `PlayerPrefs` (`sp_bestiario_en_sal_negra`,
+`sp_bestiario_en_soldados`), apagados de fábrica; la copia en memoria se relee al entrar a jugar (R4).

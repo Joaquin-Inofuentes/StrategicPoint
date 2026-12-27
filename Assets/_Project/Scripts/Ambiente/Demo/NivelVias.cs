@@ -18,7 +18,7 @@ namespace SP.Ambiente
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoVias.Iniciar(this);
         public override string TextoDelObjetivo()
         {
-            if (Balizas < 2) return $"Cortá las balizas del blindaje ({Balizas}/2) · cuidado con los trenes";
+            if (Balizas < 2) return Balizas == 0 ? "Cortá las balizas del blindaje (0/2) · cuidado con los trenes" : "Cortá las balizas del blindaje (1/2) · cuidado con los trenes";
             if (!Heli.Derribado) return "¡Sin blindaje! Derribá el helicóptero";
             return "Llegá al punto de salida, al norte";
         }

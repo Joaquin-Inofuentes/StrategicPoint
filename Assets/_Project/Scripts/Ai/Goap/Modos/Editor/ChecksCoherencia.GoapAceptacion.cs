@@ -188,6 +188,28 @@ namespace SP.EditorTools
                 if (!lineas.Exists(x => x.Contains("Reanimar"))) return "sin plan de reanimar";
                 return ok ? null : "no lo levanto";
             });
+            // Plan 6.3: con amenaza, a la vista o cerca, no se levanta a nadie.
+            Caso("caido con amenaza", (d, oficial, compa, rival, lineas) =>
+            {
+                GoapEnfrentar(oficial, rival, 10f);
+                compa.gameObject.SetActive(true);
+                compa.transform.position = oficial.transform.position - oficial.transform.forward * 2f;
+                ActorRegistry.Register(compa);
+                compa.Health.TakeDamage(100000, -1);
+                if (compa.Health.IsAlive) return "no se pudo derribar al compañero";
+                oficial.Health.EscalarMaximo(100000, 1f);
+                oficial.Brain.GoapAtacar(rival);
+                bool levantado = GoapSimular(oficial, 8f, () => compa.Health.IsAlive);
+                Log(lineas, "caido con amenaza");
+                if (lineas.Count == 0) return "no hubo ningun plan (prueba mal armada)";
+                return levantado || lineas.Exists(x => x.Contains("Reanimar")) ? "quiso levantar al caido con la amenaza enfrente" : null;
+            });
+            var caido = new Situacion { Vida01 = 1f, DistanciaAlCaido = 2f };
+            var oficialQueReanima = new PerfilGoap { reanima = true };
+            var sinNadie = DominioDeSoldado.ElegirMeta(Hechos.HayCaido, caido, oficialQueReanima);
+            caido.Enemigos = 1;
+            var conUnoCerca = DominioDeSoldado.ElegirMeta(Hechos.HayCaido, caido, oficialQueReanima);
+            if (sinNadie != Meta.Reanimar || conUnoCerca == Meta.Reanimar) fallas.Add($"meta del caido: sin nadie {sinNadie}, con un enemigo cerca {conUnoCerca}");
             return fallas;
         }
     }

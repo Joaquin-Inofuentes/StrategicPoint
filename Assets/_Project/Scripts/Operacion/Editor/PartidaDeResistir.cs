@@ -16,7 +16,7 @@ namespace SP.EditorTools
     // Juega el objetivo 5 (RESISTIR: la mansion) y la extraccion en modo Play, sin jugador, para medir si la fase se completa sin saltos:
     //   Tools/Linux/unity_cola.sh resistir -nographics -executeMethod SP.EditorTools.PartidaDeResistir.Correr        (sin -quit)
     //   opcionales: -partidas N (por defecto 1), -dios 0 (por defecto el piloto usa modo dios: mide el flujo, no el equilibrio).
-    // El piloto solo da ordenes de movimiento (la IA pelea) y "aprieta E" en la terminal y en el helicoptero. Salida: 0 si todas completan sin ningun aviso "Failed to create agent".
+    // El piloto camina por la ruta y la IA pelea (semillas fijas 1000, 1001...), y "aprieta E" en la terminal y en el helicoptero. Salida: 0 si todas completan sin ningun aviso "Failed to create agent".
     public static class PartidaDeResistir
     {
         const string Clave = "sp_partida_resistir";
@@ -26,9 +26,10 @@ namespace SP.EditorTools
         static float proximaOrden, proximoInforme, inicio, inicioDeEtapa;
         static string etapa;
         static double limiteReal, proximoLatido;
-        static int avisosDeNavMesh, quieto, alturasMal;
-        static Vector3 ultimaPos;
-        static readonly List<string> resultados = new List<string>();
+        static int avisosDeNavMesh, alturasMal;
+        // Cada partida entra y sale de Play (estado limpio): los resultados sobreviven a la recarga en SessionState.
+        static int Jugadas { get => SessionState.GetInt(Clave + "_n", 0); set => SessionState.SetInt(Clave + "_n", value); }
+        static string Resultados { get => SessionState.GetString(Clave + "_res", ""); set => SessionState.SetString(Clave + "_res", value); }
 
         static int Arg(string nombre, int defecto)
         {
@@ -40,6 +41,7 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
+            Jugadas = 0; Resultados = "";
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Operacion.unity");
             EditorApplication.isPlaying = true;
         }
@@ -72,7 +74,15 @@ namespace SP.EditorTools
         {
             if (limiteReal == 0) limiteReal = EditorApplication.timeSinceStartup + 1800 * Mathf.Max(1, Arg("-partidas", 1));
             if (EditorApplication.timeSinceStartup > limiteReal) { Debug.Log("[Resistir] FIN sin terminar (tope de tiempo real)"); Salir(2); return; }
+            if (SessionState.GetBool(Clave + "_saliendo", false))
+            {
+                if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                SessionState.SetBool(Clave + "_saliendo", false);
+                EditorApplication.isPlaying = true;
+                return;
+            }
             if (!EditorApplication.isPlaying) return;
+            partida = Jugadas;
             if (EditorApplication.timeSinceStartup >= proximoLatido)
             {
                 proximoLatido = EditorApplication.timeSinceStartup + 20;
@@ -89,6 +99,8 @@ namespace SP.EditorTools
             if (fase == 1)
             {
                 if (Time.time < inicio) return;
+                UnityEngine.Random.InitState(1000 + partida);
+                destino = null;
                 OperacionPrueba.Arrancar(5);
                 ModoDios.Poner(Arg("-dios", 1) != 0);
                 avisosDeNavMesh = alturasMal = 0; malAlto.Clear();
@@ -119,7 +131,7 @@ namespace SP.EditorTools
             if (Time.time - inicioDeEtapa > TopePorEtapa) { Informar(d, yo, t); Terminar(d, t, false, "trabado en " + etapa); return; }
 
             VigilarAlturas();
-            CaminarAMano();
+            Caminar();
             if (Time.time < proximaOrden) return;
             proximaOrden = Time.time + 2f;
             Mandar(d, yo);
@@ -152,23 +164,46 @@ namespace SP.EditorTools
             return mejor;
         }
 
-        // La escalera se sube por puntos (puerta, descanso, salida): la salida queda casi encima de la puerta y una orden directa se da
-        // por cumplida (la IA mide la distancia al destino solo en el plano).
-        static Vector3 Subir(Soldier yo, int torre)
+        // Como el piloto -bot del player: camina por las esquinas de la ruta (como con WASD, nunca teletransporta) y se para a pelear
+        // solo cuando tiene un enemigo a la vista; la IA apunta y dispara.
+        static Vector3? destino;
+        static readonly UnityEngine.AI.NavMeshPath ruta = new UnityEngine.AI.NavMeshPath();
+        static float proximaRuta, peleandoDesde;
+        static int esquina;
+
+        static bool ALaVista(Soldier yo, Soldier otro)
         {
-            float piso = G.Nivel(G.Torres[torre].nivelBase), medio = piso + G.Piso * 0.5f, pies = yo.transform.position.y - 0.8f;
-            var r = G.RellanoDeTorre(torre);
-            if (pies >= medio - 0.4f) return G.SalidaDeTorre(torre);
-            if (G.EnTorre(yo.transform.position, out int i, 0.6f) && i == torre) return new Vector3(r.x, medio, r.z);
-            return G.EntradaDeTorre(torre);
+            if (otro == null || Vector3.Distance(yo.transform.position, otro.transform.position) > 25f) return false;
+            return !Physics.Linecast(yo.transform.position + Vector3.up * 0.6f, otro.transform.position + Vector3.up * 0.6f, out var h, ~0, QueryTriggerInteraction.Ignore)
+                || h.collider.GetComponentInParent<Soldier>() != null;
         }
 
-        // Como con WASD: si no hay ruta por la malla (tramo sin salida de la escalera), camina derecho. No teletransporta.
-        static Vector3? aMano;
-        static void CaminarAMano()
+        static void Caminar()
         {
             var yo = Yo();
-            if (aMano.HasValue && yo != null && yo.Motor != null) yo.Motor.MoveTowards(aMano.Value, 0.3f, Time.deltaTime);
+            if (!destino.HasValue || yo == null || yo.Motor == null) return;
+            var enemigo = EnemigoMasCercano(yo, true);
+            if (!ALaVista(yo, enemigo)) peleandoDesde = Time.time;
+            else if (Time.time - peleandoDesde < 12f) return;   // pelea; si en 12 s no lo bajo, se acerca
+            else if (Time.time - peleandoDesde > 20f) peleandoDesde = Time.time;
+            if (Time.time >= proximaRuta)
+            {
+                proximaRuta = Time.time + 1f; esquina = 1;
+                var de = yo.transform.position + Vector3.down * 0.8f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(de, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas)
+                    && UnityEngine.AI.NavMesh.SamplePosition(destino.Value, out var z, 2f, UnityEngine.AI.NavMesh.AllAreas))
+                    UnityEngine.AI.NavMesh.CalculatePath(a.position, z.position, UnityEngine.AI.NavMesh.AllAreas, ruta);
+                else ruta.ClearCorners();
+            }
+            var cs = ruta.corners;
+            var sig = destino.Value;
+            if (cs.Length > 1)
+            {
+                while (esquina < cs.Length - 1 && Vector3.ProjectOnPlane(cs[esquina] - yo.transform.position, Vector3.up).magnitude < 0.8f) esquina++;
+                sig = cs[Mathf.Min(esquina, cs.Length - 1)];
+            }
+            yo.Motor.LookTowards(sig, Time.deltaTime);
+            yo.Motor.MoveTowards(sig, 0.3f, Time.deltaTime);
         }
 
         static void Mandar(OperacionDirector d, Soldier yo)
@@ -176,17 +211,17 @@ namespace SP.EditorTools
             Vector3? meta = null;
             if (d.Fase == FaseOperacion.Resistir && d.MansionActiva)
             {
-                var enemigo = EnemigoMasCercano(yo, true);
+                var enemigo = Alcanzable(yo);
                 switch (d.EtapaMansion)
                 {
                     case OperacionDirector.EtapaDeLaMansion.Plaza:
                         meta = enemigo != null ? enemigo.transform.position : new Vector3(G.PortonX, 0f, G.Z0 - 8f);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.PlantaBaja:
-                        meta = enemigo != null ? enemigo.transform.position : Subir(yo, 0);
+                        meta = G.SalidaDeTorre(0);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.PrimerPiso:
-                        meta = enemigo != null ? enemigo.transform.position : Subir(yo, 1);
+                        meta = G.SalidaDeTorre(1);
                         break;
                     case OperacionDirector.EtapaDeLaMansion.SegundoPiso:
                         if (!d.MilicianosLiberados)
@@ -194,9 +229,9 @@ namespace SP.EditorTools
                             var terminal = d.PosDeUsoDeLaTerminal;
                             var dif = terminal - yo.transform.position; dif.y = 0f;
                             if (dif.magnitude < OperacionDirector.AlcanceDeLaTerminalDeCeldas - 1f) OperacionTerminal.PruebaToqueE = true;
-                            meta = enemigo != null ? enemigo.transform.position : terminal;
+                            meta = terminal;
                         }
-                        else meta = Subir(yo, 2);
+                        else meta = G.SalidaDeTorre(2);
                         break;
                     default:
                         meta = enemigo != null ? enemigo.transform.position : G.CentroDeLaAzotea;
@@ -218,23 +253,8 @@ namespace SP.EditorTools
                     meta = cerca.transform.position - cerca.transform.forward * 4f;
             }
             if (meta == null || yo.Brain == null) return;
-            var p = meta.Value;
-            if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 3f, UnityEngine.AI.NavMesh.AllAreas)) p = h.position;
-            if ((yo.transform.position - ultimaPos).sqrMagnitude < 0.04f) quieto++; else quieto = 0;
-            ultimaPos = yo.transform.position;
-            if (quieto == 8)
-            {
-                var camino = new UnityEngine.AI.NavMeshPath();
-                var ag = yo.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                bool desde = UnityEngine.AI.NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var de, 1.5f, UnityEngine.AI.NavMesh.AllAreas);
-                UnityEngine.AI.NavMesh.CalculatePath(desde ? de.position : yo.transform.position, p, UnityEngine.AI.NavMesh.AllAreas, camino);
-                Debug.Log($"[Resistir] quieto 16 s: estado={yo.Brain.State} orden={yo.Brain.TieneOrden} agente={(ag != null && ag.enabled && ag.isOnNavMesh)} meta={p.ToString("0.0")} camino={camino.status} esquinas={string.Join(" ", Array.ConvertAll(camino.corners, c => c.ToString("0.0")))}");
-            }
-            var ruta = new UnityEngine.AI.NavMeshPath();
-            UnityEngine.AI.NavMesh.CalculatePath(yo.transform.position + Vector3.down * 0.8f, p, UnityEngine.AI.NavMesh.AllAreas, ruta);
-            aMano = quieto >= 4 && ruta.status != UnityEngine.AI.NavMeshPathStatus.PathComplete ? meta : null;
-            if (aMano.HasValue) { yo.Brain.CancelOrder(); return; }
-            yo.Brain.IssueMoveOrder(p);
+            destino = meta;
+            yo.Brain.CancelOrder();
         }
 
         // Ante un atasco: que hay entre el piloto y cada enemigo cercano.
@@ -255,6 +275,25 @@ namespace SP.EditorTools
             }
         }
 
+        // El enemigo del mismo piso mas cercano POR LA RUTA; el que esta detras de una pared sin paso no sirve como meta.
+        static Soldier Alcanzable(Soldier yo)
+        {
+            Soldier mejor = null; float menor = float.MaxValue;
+            var camino = new UnityEngine.AI.NavMeshPath();
+            if (!UnityEngine.AI.NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var de, 2f, UnityEngine.AI.NavMesh.AllAreas)) return null;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Team != TeamId.Enemy || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (Mathf.Abs(s.transform.position.y - yo.transform.position.y) > 3f) continue;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(s.transform.position + Vector3.down * 0.8f, out var a, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(de.position, a.position, UnityEngine.AI.NavMesh.AllAreas, camino) || camino.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                var c = camino.corners; float largo = 0f;
+                for (int i = 1; i < c.Length; i++) largo += Vector3.Distance(c[i - 1], c[i]);
+                if (largo < menor) { menor = largo; mejor = s; }
+            }
+            return mejor;
+        }
+
         static void Informar(OperacionDirector d, Soldier yo, float t)
         {
             var sb = new StringBuilder();
@@ -273,18 +312,22 @@ namespace SP.EditorTools
         {
             if (!ok) Cercanos();
             if (ok && avisosDeNavMesh > 0) { ok = false; motivo += " con agentes fuera del NavMesh"; }
-            resultados.Add($"{(ok ? "OK" : "FALLA")} {motivo} t={t:0}s rescatados={d.EnemigosRescatadosDeUnAtasco} avisosNavMesh={avisosDeNavMesh} alturasMal={alturasMal}");
-            Debug.Log($"[Resistir] partida {partida + 1}: {resultados[resultados.Count - 1]}");
-            partida++;
-            if (partida < Arg("-partidas", 1)) { fase = 0; return; }
-            int bien = resultados.FindAll(r => r.StartsWith("OK")).Count;
-            Debug.Log($"[Resistir] FIN {bien}/{resultados.Count} completas: {string.Join(" ; ", resultados)}");
-            Salir(bien == resultados.Count ? 0 : 1);
+            string linea = $"{(ok ? "OK" : "FALLA")} {motivo} t={t:0}s rescatados={d.EnemigosRescatadosDeUnAtasco} avisosNavMesh={avisosDeNavMesh} alturasMal={alturasMal}";
+            Resultados += linea + "\n";
+            Jugadas++;
+            Debug.Log($"[Resistir] partida {Jugadas}: {linea}");
+            fase = 0;
+            if (Jugadas < Arg("-partidas", 1)) { SessionState.SetBool(Clave + "_saliendo", true); EditorApplication.isPlaying = false; return; }
+            var lineas = Resultados.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int bien = Array.FindAll(lineas, l => l.StartsWith("OK")).Length;
+            Debug.Log($"[Resistir] FIN {bien}/{lineas.Length} completas: {string.Join(" ; ", lineas)}");
+            Salir(bien == lineas.Length ? 0 : 1);
         }
 
         static void Salir(int codigo)
         {
             SessionState.SetBool(Clave, false);
+            SessionState.SetBool(Clave + "_saliendo", false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(codigo);
         }

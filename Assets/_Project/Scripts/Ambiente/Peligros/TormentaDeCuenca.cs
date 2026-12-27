@@ -9,7 +9,7 @@ namespace SP.Ambiente
     // Prueba de un peligro de ambiente en un nivel viejo, detras de un interruptor (apagado por defecto): en el capitulo 6 de
     // Sal Negra la tormenta de sal, que hasta ahora era solo dibujo, empuja, desvia los tiros y arrastra escombros.
     // Se prende con PlayerPrefs "sp_amb_tormenta_cuenca" = 1 o el argumento -ambtormenta. No edita la escena ni el nivel.
-    public sealed class TormentaDeCuenca : MonoBehaviour
+    public sealed partial class TormentaDeCuenca : MonoBehaviour
     {
         public const string Clave = "sp_amb_tormenta_cuenca", Argumento = "-ambtormenta";
 
@@ -17,7 +17,7 @@ namespace SP.Ambiente
         Huracan huracan;
         Text aviso;
         Canvas lienzo;
-        float reloj;
+        float reloj, sal;
         int rafagas;
 
         public static bool Activada => PlayerPrefs.GetInt(Clave, 0) == 1 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Argumento) >= 0;
@@ -31,7 +31,7 @@ namespace SP.Ambiente
 
         static void AlCargar(Scene escena, LoadSceneMode modo)
         {
-            if (!Activada) return;
+            if (!Activada || !SP.Red.Sesion.TengoAutoridad) return;   // en red la decide el anfitrion (NivelCuenca.Red)
             foreach (var raiz in escena.GetRootGameObjects())
             {
                 var j = raiz.GetComponentInChildren<JuegoZombi>();
@@ -45,6 +45,7 @@ namespace SP.Ambiente
             var t = new GameObject("TormentaDeCuenca").AddComponent<TormentaDeCuenca>();
             SceneManager.MoveGameObjectToScene(t.gameObject, juego.gameObject.scene);
             t.juego = juego;
+            nivel.PonerTormenta(t);
             t.huracan = Crear(nivel, t.transform);
             t.aviso = CrearCartel(t.transform);
             t.lienzo = t.aviso.GetComponentInParent<Canvas>();
@@ -94,6 +95,19 @@ namespace SP.Ambiente
             h.Centro = new Vector3(suma.x, 2f, suma.z); h.Tamano = new Vector3(LadoDeLaPared, 30f, LadoDeLaPared);
         }
 
+        // [sub19] Los escombros les pegaban casi siempre a los infectados: la sal que arrastra la rafaga lastima al grupo al descubierto.
+        public const float SegundosEntreGranos = 0.7f;
+        public const int DanoDeLaSal = 2;
+        public static void Arenar(Huracan h, NivelZombi nivel, float dt, ref float reloj)
+        {
+            if (h.Fase != FaseDelHuracan.Rafaga) { reloj = 0f; return; }
+            reloj += dt;
+            if (reloj < SegundosEntreGranos || !SP.Red.Sesion.TengoAutoridad) return;
+            reloj -= SegundosEntreGranos;
+            foreach (var s in nivel.Supervivientes)
+                if (s.EnPie && h.Expuesto(s.transform.position) && !h.ACubierto(s.Salud)) s.Salud.TakeDamage(DanoDeLaSal, -1);
+        }
+
         // Solo sopla mientras se juega: ni en cinematicas, pausa, refugio inicial o final.
         public static bool Sopla(FaseDelNivel fase) => fase == FaseDelNivel.Fusibles || fase == FaseDelNivel.Tablero || fase == FaseDelNivel.Alarma || fase == FaseDelNivel.Refugiarse;
 
@@ -105,7 +119,7 @@ namespace SP.Ambiente
             reloj = juego.Nivel.Tiempo;
             bool sopla = !juego.EnCinematica && !juego.Pausado && Sopla(juego.Nivel.Fase);
             if (huracan.gameObject.activeSelf != sopla) huracan.gameObject.SetActive(sopla);
-            if (sopla) { Acompanar(huracan, juego.Nivel); huracan.Paso(dt); }
+            if (sopla) { Acompanar(huracan, juego.Nivel); huracan.Paso(dt); Arenar(huracan, juego.Nivel, dt, ref sal); }
             if (huracan.Rafagas > rafagas) { rafagas = huracan.Rafagas; GameLog.Line($"[Ambiente] rafaga {rafagas}, escombros que golpearon: {huracan.Impactos}"); }
             var camara = juego.Camara;
             if (camara != null && lienzo.worldCamera != camara) { lienzo.worldCamera = camara; lienzo.planeDistance = camara.nearClipPlane + 0.03f; }
