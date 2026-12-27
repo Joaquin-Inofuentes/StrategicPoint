@@ -1,0 +1,10 @@
+@clase=Destructible
+cajones_fragiles-01|1301|E:forma=cajon;refuerzo=cruz;contenido=municion;accion=romper;estados=2;efecto=municion|D:texto=Romper_cajon;usos=1;vida=50;radio=2;cantidad=30|C:paleta=Madera;nombre=Cajon de cruceta|madera
+cajones_fragiles-02|1302|E:forma=pila;refuerzo=esquinas;contenido=municion;accion=derribar;estados=2;efecto=municion|D:texto=Derribar_pila;usos=1;vida=90;radio=2;cantidad=60|C:paleta=Arena;nombre=Pila de intendencia|madera
+cajones_fragiles-03|1303|E:forma=pallet_sacos;contenido=grano;accion=rajar;estados=2;efecto=ninguno|D:texto=Rajar_sacos;usos=1;vida=100;radio=2;cantidad=0|C:paleta=Tela;nombre=Carga de grano|pallet
+cajones_fragiles-04|1304|E:forma=pallets;contenido=ninguno;accion=patear;estados=2;efecto=senal|D:texto=Derribar_pallets;usos=1;vida=60;radio=6;cantidad=0|C:paleta=Madera;nombre=Pallets apilados|pallet
+cajones_fragiles-05|1305|E:forma=largo;refuerzo=zuncho;contenido=municion;accion=forzar;estados=2;efecto=municion|D:texto=Forzar_embalaje;usos=1;vida=80;radio=2;cantidad=45|C:paleta=Oliva;nombre=Embalaje de fusiles|militar
+cajones_fragiles-06|1306|E:forma=abierto;contenido=botellas;accion=volcar;estados=2;efecto=senal|D:texto=Volcar_botellas;usos=1;vida=30;radio=8;cantidad=0|C:paleta=Madera;nombre=Cajon de botellas|fragil
+cajones_fragiles-07|1307|E:forma=jaula;contenido=fruta;accion=registrar;estados=2;efecto=vida|D:texto=Romper_jaula;usos=1;vida=40;radio=2;cantidad=20|C:paleta=Arena;nombre=Jaula del mercado|fruta
+cajones_fragiles-08|1308|E:forma=carton;contenido=medicina;accion=abrir;estados=2;efecto=vida|D:texto=Abrir_paquetes;usos=1;vida=20;radio=2;cantidad=25|C:paleta=Arena;nombre=Paquetes de socorro|carton
+cajones_fragiles-09|1309|E:forma=ropero;refuerzo=listones;contenido=ninguno;accion=destrozar;estados=2;efecto=ninguno|D:texto=Destrozar_embalaje;usos=1;vida=130;radio=2;cantidad=0|C:paleta=Madera;nombre=Embalaje alto|madera

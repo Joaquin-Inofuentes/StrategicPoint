@@ -1,0 +1,10 @@
+@clase=Interactuable
+botiquines-01|3101|E:forma=maletin;accion=curar;estados=2;efecto=vida|D:texto=Usar_botiquin;usos=1;cantidad=40|C:paleta=Blanco;nombre=Maletin de campaña|portatil
+botiquines-02|3108|E:forma=pared;accion=abrir;estados=2;efecto=vida|D:texto=Abrir_botiquin;usos=2;cantidad=35|C:paleta=Blanco;nombre=Botiquin de pasillo|pared
+botiquines-03|3115|E:forma=poste;accion=auxiliar;estados=2;efecto=vida|D:texto=Pedir_auxilio;usos=4;cantidad=30|C:paleta=Amarillo;nombre=Baliza sanitaria|poste
+botiquines-04|3122|E:forma=vitrina;accion=abrir;estados=3;efecto=vida|D:texto=Abrir_vitrina;usos=4;cantidad=50;rol=Medic|C:paleta=Blanco;nombre=Vitrina de enfermeria|enfermeria
+botiquines-05|3129|E:forma=carro;accion=atender;estados=2;efecto=curar_zona|D:texto=Activar_monitor;usos=3;cantidad=25;radio=3|C:paleta=Azul;nombre=Carro de paro|movil
+botiquines-06|3136|E:forma=camilla;accion=vendar;estados=2;efecto=vida|D:texto=Vendarse;usos=3;cantidad=45|C:paleta=Verde;nombre=Camilla de triaje|camilla
+botiquines-07|3143|E:forma=arcon;accion=saquear;estados=2;efecto=vida|D:texto=Abrir_arcon;usos=5;cantidad=40|C:paleta=Oliva;nombre=Arcon del sanitario|arcon
+botiquines-08|3150|E:forma=heladera;accion=inyectar;estados=2;efecto=vida|D:texto=Tomar_suero;usos=2;cantidad=80;rol=Medic|C:paleta=Gris;nombre=Refrigerador de plasma|frio
+botiquines-09|3157|E:forma=puesto;accion=descansar;estados=2;efecto=curar_zona|D:texto=Atenderse;usos=10;cantidad=15;radio=4|C:paleta=Arena;nombre=Puesto de socorro|puesto
