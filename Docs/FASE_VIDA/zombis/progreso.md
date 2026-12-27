@@ -8,3 +8,4 @@ Solo "verificados en Play" va contra la meta (50+). Hora de Argentina (UTC-3).
 | 17:15 | 32 | 32 (8 de 8 pruebas antes de la tanda 2) | 32 | 0 | 0 | 27 verificados en 25 min | 18+ | ~18:00 | tanda 2 (28 tipos) en curso; integracion en partida sin probar; 52 materiales compartidos (plan: 32) |
 | 17:55 | 60 | 60 (8 de 8 pruebas) | 60 | 0 | 0 | 60 en 1 h 25 min | 0 (meta 50) | integracion en partida: hoy | pulido e integracion; 52 materiales (plan 32); red sin zonas |
 | 18:00 | 60 | 60 (8 de 8 pruebas) | 60 (repitiendo con codigo final) | 0 | 0 | 60 en 1 h 25 min | 0 | integracion en verde: ~19:00 | falta verificar la partida corregida y porton.sh; revision ciega 58/60 |
+| 18:55 | 60 | 60 (8 de 8 pruebas) | 60 | 0 | 0 | 60 en 2 h 25 min con integracion | 0 | terminado | red sin zonas; sordera sin audio; 52 materiales (plan 32); no probado por una persona |
