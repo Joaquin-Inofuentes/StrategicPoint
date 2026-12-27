@@ -23,7 +23,7 @@ namespace SP.Core
             // menu principal
             { "JUGAR", "PLAY" }, { "TUTORIAL", "TUTORIAL" }, { "SALIR", "QUIT" },
             { "COMANDO TACTICO EN PRIMERA PERSONA", "FIRST-PERSON TACTICAL COMMAND" },
-            { "Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
+            { "¿Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
             // dificultad
             { "ELEGI LA DIFICULTAD", "CHOOSE THE DIFFICULTY" },
             { "Cambia la vida y el dano de los enemigos, de tu escuadra y el tuyo.", "Changes the health and damage of enemies, your squad and yourself." },

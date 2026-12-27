@@ -369,6 +369,7 @@ namespace SP.Zombis
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
                 if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
                 linterna.enabled = yo.Linterna && yo.Vivo;
+                SP.Zombis.VestuarioZombi.AjustarCarteles(Camara.transform.position);
                 linterna.intensity = ModoZombi.IntensidadDeLinterna(Camara.transform, 2.6f);
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;

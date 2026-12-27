@@ -486,8 +486,12 @@ namespace SP.Tutorial
                     enemigoCuchillo = CrearEnemigoDePractica("Tut_Enemigo_Cuchillo", PuntoConVista(yo.transform.position, frente, 6f), yo.transform.position);
                     if (enemigoCuchillo != null) balizaCuchillo = TutorialBeacon.Crear("ENEMIGO · CUCHILLO [F]", new Color(1f, 0.3f, 0.25f), enemigoCuchillo.transform.position, enemigoCuchillo.transform, 1.2f, 12f);
                 },
-                Evaluar = () => { if (enemigoCuchillo != null && !enemigoCuchillo.Health.IsAlive && f.cuchilladaAcertada) f.enemigoApunalado = true; },
-                AlSalir = () => QuitarEnemigoDePractica(ref enemigoCuchillo, ref balizaCuchillo),
+                Evaluar = () =>
+                {
+                    AcercarEnemigoDelCuchillo();
+                    if (enemigoCuchillo != null && !enemigoCuchillo.Health.IsAlive && f.cuchilladaAcertada) f.enemigoApunalado = true;
+                },
+                AlSalir = () => { if (ui != null) ui.Compacto = false; QuitarEnemigoDePractica(ref enemigoCuchillo, ref balizaCuchillo); },
             });
 
             // 6b3 (ronda 7) -------------------------------------------
@@ -1376,6 +1380,21 @@ namespace SP.Tutorial
         {
             var f = driver.Rig.Cam != null ? Vector3.ProjectOnPlane(driver.Rig.Cam.transform.forward, Vector3.up).normalized : Vector3.forward;
             return f.sqrMagnitude < 0.01f ? Vector3.forward : f;
+        }
+
+        // A01 (punto 8): 40 s quietos tirando tajos al aire. El enemigo de practica viene caminando hasta quedar a tiro, y cuando
+        // esta cerca el panel se hace translucido para no taparlo.
+        public const float DistanciaDeAtaqueDePractica = 1.6f, DistanciaPanelCompacto = 7f, FraccionDeMarchaDePractica = 0.45f;
+
+        void AcercarEnemigoDelCuchillo()
+        {
+            var yo = driver.Brain.Current;
+            bool vivo = enemigoCuchillo != null && enemigoCuchillo.Health.IsAlive;
+            float d = vivo && yo != null ? Vector3.Distance(yo.transform.position, enemigoCuchillo.transform.position) : float.MaxValue;
+            if (ui != null) ui.Compacto = d < DistanciaPanelCompacto;
+            if (!vivo || yo == null || d > 20f || driver.Rig.Mode != ControlMode.Fps) return;
+            var motor = enemigoCuchillo.GetComponent<SoldierMotor>();
+            if (motor != null) motor.MoveTowards(yo.transform.position, DistanciaDeAtaqueDePractica, Time.deltaTime * FraccionDeMarchaDePractica);
         }
 
         void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza)
