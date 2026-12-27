@@ -71,6 +71,7 @@ namespace SP.Zombis
                 Color32 c = p.Color;
                 w.Write(p.Id); w.Write((byte)p.Tipo); w.Write(pos.X); w.Write(pos.Y); w.Write(pos.Z); w.Write(p.Radio); w.Write(c.r); w.Write(c.g); w.Write(c.b);
             }
+            SP.Vida.Plaga.PlagaEnRed.Escribir(w);   // [vida-zombis] los charcos y nubes de La Plaga
         }
 
         public static void LeerPeligros(BinaryReader r)
@@ -80,6 +81,7 @@ namespace SP.Zombis
                 peligros.Add((r.ReadInt32(), (TipoDePeligro)r.ReadByte(), new EstadoDeRed.Punto { X = r.ReadInt16(), Y = r.ReadInt16(), Z = r.ReadInt16() }.Valor,
                     r.ReadSingle(), new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255)));
             CampoDePeligros.Replicar(peligros);
+            SP.Vida.Plaga.PlagaEnRed.Leer(r);
         }
 
         public void Capturar(EstadoDeRed e, HordaZombi horda, List<Infectado> especiales)

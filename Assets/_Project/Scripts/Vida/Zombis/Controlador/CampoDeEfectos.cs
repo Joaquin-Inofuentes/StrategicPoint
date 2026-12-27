@@ -31,6 +31,7 @@ namespace SP.Vida.Plaga
         public Action<Zona> AlTerminar;
 
         public float Reloj { get; internal set; }
+        public int Id;                                          // para copiarla al cliente en red
         public bool Activa => Reloj >= Demora;
         internal float Tic, Resto;
         internal readonly HashSet<SupervivienteZombi> Alcanzados = new HashSet<SupervivienteZombi>();
@@ -70,6 +71,7 @@ namespace SP.Vida.Plaga
     public static class CampoDeEfectos
     {
         public const int Tope = 48;
+        static int ultimoId;
         public static readonly List<Zona> Zonas = new List<Zona>();
         public static readonly List<Tiro> Tiros = new List<Tiro>();
         public static float Piso = 0f;   // altura del piso de referencia para los tiros en arco
@@ -94,6 +96,7 @@ namespace SP.Vida.Plaga
             if (Zonas.Count >= Tope) { Destruir(Zonas[0].Dibujo); Zonas.RemoveAt(0); }
             z.Dir.y = 0f; z.Dir = z.Dir.sqrMagnitude > 0.001f ? z.Dir.normalized : Vector3.forward;
             z.Dibujo = DibujoDeZona.Armar(z);
+            z.Id = ++ultimoId;
             Zonas.Add(z);
             return z;
         }

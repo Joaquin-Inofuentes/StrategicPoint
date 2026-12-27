@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace SP.Vida.Plaga
 {
-    // La plaga en la partida real: olas de supervivencia y capitulos de Sal Negra. Apagada de fabrica (se prende desde el bestiario).
+    // La plaga en la partida real: olas de supervivencia y capitulos de Sal Negra. Encendida de fabrica; se apaga en
+    // Configuraciones > CONTENIDO o desde el bestiario. Cada capitulo y arena sortea solo sus familias (RepartoDePlaga).
     // Paso lo llama la autoridad en cada cuadro; aunque este apagada avanza lo que ya este suelto en el mundo.
     public static class PlagaEnJuego
     {
@@ -16,7 +17,7 @@ namespace SP.Vida.Plaga
         static bool? activa;
         public static bool Activa
         {
-            get => activa ?? (activa = PlayerPrefs.GetInt(Clave, 0) == 1).Value;
+            get => activa ?? (activa = PlayerPrefs.GetInt(Clave, 1) == 1).Value;
             set { activa = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
@@ -25,6 +26,7 @@ namespace SP.Vida.Plaga
         static int ola;
         static System.Random azar;
         static int creados;
+        static readonly List<FichaZombi> elegibles = new List<FichaZombi>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { activa = null; partida = null; }
@@ -48,7 +50,7 @@ namespace SP.Vida.Plaga
             if (proximo > 0f) return;
             proximo = CadaEnOlas;
             if (Vivos(a.Especiales) >= Mathf.Min(Tope, a.Ola + 1) || !a.ElegirAparicion(out var donde)) return;
-            Sumar(a.transform, donde, a.Especiales);
+            Sumar(a.transform, donde, a.Especiales, RepartoDePlaga.DeArena(a.Id));
         }
 
         public static void Capitulo(NivelZombi n, float dt)
@@ -65,7 +67,7 @@ namespace SP.Vida.Plaga
                 float cerca = float.MaxValue;
                 foreach (var s in n.Supervivientes) if (s.Vivo) cerca = Mathf.Min(cerca, (s.transform.position - t.position).magnitude);
                 if (cerca < 10f || cerca > 30f) continue;
-                Sumar(n.transform, t.position, n.Especiales);
+                Sumar(n.transform, t.position, n.Especiales, RepartoDePlaga.DeCapitulo(n.Capitulo));
                 return;
             }
             proximo = 3f;
@@ -79,9 +81,15 @@ namespace SP.Vida.Plaga
             return n;
         }
 
-        public static ZombiVida Sumar(Transform padre, Vector3 donde, List<Infectado> especiales)
+        public static ZombiVida Sumar(Transform padre, Vector3 donde, List<Infectado> especiales, string[] familias = null)
         {
             var todos = FabricaZombi.Fichas.Todos;
+            if (familias != null)
+            {
+                elegibles.Clear();
+                foreach (var f in todos) if (System.Array.IndexOf(familias, f.Familia) >= 0) elegibles.Add(f);
+                todos = elegibles;
+            }
             for (int intento = 0; intento < 10; intento++)
             {
                 var f = todos[azar.Next(todos.Count)];

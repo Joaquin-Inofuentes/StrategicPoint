@@ -5,29 +5,51 @@ using UnityEngine.SceneManagement;
 
 namespace SP.Vida.Fauna
 {
-    // Puebla un nivel con fauna de su bioma. Apagado de fabrica: se prende con FaunaDeNivel.Activo (o el argumento -fauna).
+    // Puebla un nivel con fauna de su bioma. Encendida de fabrica (Configuraciones > CONTENIDO > FAUNA; -fauna la fuerza).
+    // Es paisaje: sus capsulas son triggers, asi no frenan balas, pasos ni la vista de la IA; en zombis el tiro del superviviente las hiere igual.
     public sealed class FaunaDeNivel : MonoBehaviour
     {
         public const int MaxActivos = 40;
-        public static bool Activo;
-        public static readonly Dictionary<string, string[]> Biomas = new Dictionary<string, string[]>
+        public const string Clave = "sp_fauna";
+        static bool? activo;
+        static bool forzada;
+        public static bool Activo
         {
-            {"SC_Nivel3", new[] { "bosque", "montana", "pradera" }},
-            {"SC_Nivel4", new[] { "desierto", "sabana" }},
-            {"SC_Dominio", new[] { "sabana", "pradera", "desierto", "cielo" }},
-            {"SC_Zombi_N1", new[] { "ciudad", "hogar", "cueva" }},
-            {"SC_Gameplay", new[] { "granja", "ciudad", "hogar" }},
-        };
+            get => forzada || (activo ?? (activo = PlayerPrefs.GetInt(Clave, 1) == 1).Value);
+            set { activo = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        public static readonly Dictionary<string, string[]> Biomas = new Dictionary<string, string[]>();
+        public static readonly Dictionary<string, int> Densidad = new Dictionary<string, int>();   // animales como mucho en cada escena
+
+        static void Escena(string nombre, int cuantos, params string[] habitats) { Biomas[nombre] = habitats; Densidad[nombre] = cuantos; }
+
+        static FaunaDeNivel()
+        {
+            Escena("SC_Gameplay", 16, "granja", "ciudad", "hogar");
+            Escena("SC_Nivel3", 20, "bosque", "montana", "pradera");
+            Escena("SC_Nivel4", 16, "desierto", "sabana");
+            Escena("SC_Nivel5", 16, "pradera", "montana", "cielo");
+            Escena("SC_Operacion", 14, "pradera", "desierto", "cielo");
+            Escena("SC_Operacion_Cuarteles", 10, "ciudad", "hogar");
+            Escena("SC_Operacion_Ruta", 16, "pradera", "desierto", "sabana");
+            Escena("SC_Operacion_Ciudad", 10, "ciudad", "hogar");
+            Escena("SC_Dominio", 20, "sabana", "pradera", "desierto", "cielo");
+            Escena("SC_DominioBruma", 16, "bosque", "pradera", "humedal");
+            Escena("SC_Bandera_Rio", 14, "humedal", "bosque", "pradera");
+            Escena("SC_Bandera_Cantera", 14, "desierto", "montana", "cielo");
+            for (int n = 1; n <= 7; n++) Escena("SC_Zombi_N" + n, 10, "ciudad", "hogar", "cueva");
+            foreach (var a in new[] { "Estacion", "Playa", "Represa" }) Escena("SC_ZombiOlas_" + a, 8, "ciudad", "hogar");
+        }
         public readonly List<AnimalVida> Animales = new List<AnimalVida>();
         readonly FabricaAnimales fabrica = new FabricaAnimales();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Activo = false; }
+        static void Reiniciar() { activo = null; forzada = false; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Enganchar()
         {
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fauna") >= 0) Activo = true;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fauna") >= 0) forzada = true;
             SceneManager.sceneLoaded -= AlCargar; SceneManager.sceneLoaded += AlCargar;
         }
 
@@ -39,7 +61,16 @@ namespace SP.Vida.Fauna
             go.AddComponent<FaunaDeNivel>();
         }
 
-        void Start() => Poblar(gameObject.scene.name);
+        // Algunos niveles hornean el NavMesh en su propio Start: se espera a que exista.
+        System.Collections.IEnumerator Start()
+        {
+            for (int i = 0; i < 90; i++)
+            {
+                yield return null;
+                if (NavMesh.SamplePosition(Vector3.zero, out _, 500f, NavMesh.AllAreas)) break;
+            }
+            Poblar(gameObject.scene.name);
+        }
 
         // En los niveles de zombis no se dispara con ShotFiredEvent: JuegoZombi y JuegoDeOlas suman TiroDeZombis al evento de cada superviviente.
         public static FaunaDeNivel Actual { get; private set; }
@@ -53,9 +84,17 @@ namespace SP.Vida.Fauna
             {
                 if (a == null || !a.Vida.IsAlive) continue;
                 if ((a.transform.position - desde).sqrMagnitude <= AnimalVida.OidoDeDisparo * AnimalVida.OidoDeDisparo) a.Estimular(Estimulo.Disparo, desde, 1f);
-                var col = a.GetComponent<CapsuleCollider>();   // el rayo del superviviente termina en la capsula: esa bala es para el animal
-                if (col.enabled && (col.ClosestPoint(hasta) - hasta).sqrMagnitude < 0.0025f) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
+                var col = a.GetComponent<CapsuleCollider>();   // trigger: la bala no se frena, pero si lo cruza lo hiere
+                var tiro = hasta - desde;
+                if (col.enabled && col.Raycast(new Ray(desde, tiro.normalized), out _, tiro.magnitude)) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
             }
+        }
+
+        static bool HayAlguienCerca(Vector3 p)
+        {
+            foreach (var s in SP.Core.ActorRegistry.All)
+                if (s != null && (s.transform.position - p).sqrMagnitude < 64f) return true;
+            return false;
         }
 
         public int Poblar(string escena)
@@ -64,25 +103,29 @@ namespace SP.Vida.Fauna
             var candidatos = new List<FichaAnimal>();
             var cat = FabricaAnimales.Cargar();
             foreach (var f in cat.Todos)
-                if (!cat.EsVariante(f.Id) && !f.Acuatico && System.Array.IndexOf(habitats, f.Habitat) >= 0) candidatos.Add(f);
+                if (!cat.EsVariante(f.Id) && !f.Acuatico && f.Reaccion != "embiste" && f.Reaccion != "ataca" && System.Array.IndexOf(habitats, f.Habitat) >= 0) candidatos.Add(f);
             if (candidatos.Count == 0) return 0;
             var malla = NavMesh.CalculateTriangulation();
             if (malla.vertices.Length == 0) return 0;
-            var azar = new System.Random(escena.Length * 7919);
+            int semilla = 7919;
+            foreach (var c in escena) semilla = unchecked(semilla * 31 + c);
+            var azar = new System.Random(semilla);
+            int tope = Densidad.TryGetValue(escena, out var cuantos) ? Mathf.Min(cuantos, MaxActivos) : MaxActivos;
             int intentos = 0;
-            while (Animales.Count < MaxActivos && intentos++ < 200)
+            while (Animales.Count < tope && intentos++ < 200)
             {
                 var f = candidatos[azar.Next(candidatos.Count)];
                 int grupo = f.Social == "solo" ? 1 : f.Social == "pareja" ? 2 : 4;
                 var centro = malla.vertices[azar.Next(malla.vertices.Length)];
                 AnimalVida lider = null;
-                for (int i = 0; i < grupo && Animales.Count < MaxActivos; i++)
+                for (int i = 0; i < grupo && Animales.Count < tope; i++)
                 {
                     var p = centro + new Vector3((float)azar.NextDouble() * 4f - 2f, 0f, (float)azar.NextDouble() * 4f - 2f);
-                    if (!NavMesh.SamplePosition(p, out var h, 3f, NavMesh.AllAreas)) continue;
+                    if (!NavMesh.SamplePosition(p, out var h, 3f, NavMesh.AllAreas) || HayAlguienCerca(h.position)) continue;
                     var go = fabrica.Crear(f.Id, h.position, Quaternion.Euler(0f, azar.Next(360), 0f), transform);
                     if (go == null) break;
                     var a = go.GetComponent<AnimalVida>();
+                    go.GetComponent<CapsuleCollider>().isTrigger = true;
                     if (lider == null) lider = a; else { a.Lider = lider; a.Puesto = new Vector3((i % 2 == 0 ? 1f : -1f) * i * 0.8f, 0f, -i * 0.9f); }
                     Animales.Add(a);
                 }

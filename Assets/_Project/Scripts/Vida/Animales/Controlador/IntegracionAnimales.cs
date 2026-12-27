@@ -89,7 +89,7 @@ namespace SP.Vida.Fauna
             for (int i = 0; i < 90; i++) yield return null;
             var fauna = FaunaDeNivel.Actual;
             int n = fauna != null ? fauna.Animales.Count : 0;
-            Fila(escena + "_puebla", n > 0 && n <= FaunaDeNivel.MaxActivos, n + " animales");
+            Fila(escena + "_puebla", n > 0 && n <= FaunaDeNivel.Densidad[escena], n + " animales");
             if (n == 0) yield break;
 
             // un disparo real: lo publica un soldado de la escena junto a un animal que huye
@@ -138,7 +138,7 @@ namespace SP.Vida.Fauna
             var col = victima.GetComponent<CapsuleCollider>();
             Physics.SyncTransforms();
             var centro = col.bounds.center;
-            bool pego = Physics.Raycast(centro + Vector3.up * 6f, Vector3.down, out var h, 8f, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Health>() == victima.Vida;
+            bool pego = col.Raycast(new Ray(centro + Vector3.up * 6f, Vector3.down), out _, 8f);   // trigger: solo la hiere un rayo dirigido a ella
             if (pego) victima.Vida.TakeDamage(100000, tirador != null ? tirador.Id : -1);
             for (int i = 0; i < 60; i++) yield return null;
             Fila(escena + "_bala_mata", pego && !victima.Vida.IsAlive && victima.Estado == "muerto", $"{victima.Ficha.Nombre}: rayo {(pego ? "pega" : "no pega")}, estado {victima.Estado}");
