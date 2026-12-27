@@ -43,6 +43,7 @@ namespace SP.EditorTools
         static readonly Dictionary<string, double> ms = new Dictionary<string, double>(), gc = new Dictionary<string, double>();
         static readonly List<double> gcPorCuadro = new List<double>();
         static Action pasoDelJuego;
+        static readonly Dictionary<string, long> pilas = new Dictionary<string, long>();
         static double peorMs;
         static string peorCuadro = "", masBasura = "", carga_ = "";
         static int vivos, pedidosAntes, versionAntes, pedidos, rehechos;
@@ -125,6 +126,8 @@ namespace SP.EditorTools
                             pedidos = SP.Core.NavMeshViva.Pedidos - pedidosAntes; rehechos = SP.Core.NavMeshViva.Version - versionAntes;
                             ProfilerDriver.ClearAllFrames();
                             ProfilerDriver.profileEditor = false;
+                            // Solo con "-pilas si": cada pedido de memoria guarda su pila (dice archivo y linea).
+                            if (Arg("-pilas", "") == "si") ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.GCAlloc;
                             ProfilerDriver.enabled = true;
                             Profiler.enabled = true;
                             ultimoCuadroProfiler = -1;
@@ -173,7 +176,7 @@ namespace SP.EditorTools
             actual = Escenario.Todos.First(x => x.Nombre == nombre);
             etapa = Etapa.Calentar;
             cuadro = 0; medidos = 0; saltados = 0; gcTotal = 0; gcMax = 0; midiendo = false; peorMs = 0; peorCuadro = masBasura = carga_ = ""; pasoDelJuego = null;
-            ms.Clear(); gc.Clear(); gcPorCuadro.Clear(); tiempos.Clear();
+            ms.Clear(); gc.Clear(); gcPorCuadro.Clear(); tiempos.Clear(); pilas.Clear();
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
@@ -277,8 +280,36 @@ namespace SP.EditorTools
                     gcMax = Math.Max(gcMax, delCuadro);
                     medidos++;
                 }
+                if (ProfilerDriver.memoryRecordMode != ProfilerMemoryRecordMode.None) JuntarPilas(f);
             }
             ultimoCuadroProfiler = ultimo;
+        }
+
+        static void JuntarPilas(int cuadroDelProfiler)
+        {
+            using (var v = ProfilerDriver.GetRawFrameDataView(cuadroDelProfiler, 0))
+            {
+                if (v == null || !v.valid) return;
+                int marca = v.GetMarkerId("GC.Alloc");
+                var pila = new List<ulong>();
+                for (int i = 0; i < v.sampleCount; i++)
+                {
+                    if (v.GetSampleMarkerId(i) != marca) continue;
+                    pila.Clear();
+                    v.GetSampleCallstack(i, pila);
+                    var nombres = new List<string>();
+                    foreach (var dir in pila)
+                    {
+                        var m = v.ResolveMethodInfo(dir);
+                        if (string.IsNullOrEmpty(m.sourceFileName) || !m.sourceFileName.Contains("_Project") || m.sourceFileName.Contains("/Editor/")) continue;
+                        nombres.Add(Path.GetFileName(m.sourceFileName) + ":" + m.sourceFileLine);
+                        if (nombres.Count == 3) break;
+                    }
+                    if (nombres.Count == 0) continue;
+                    string clave = string.Join(" < ", nombres);
+                    pilas.TryGetValue(clave, out var a); pilas[clave] = a + v.GetSampleMetadataAsInt(i, 0);
+                }
+            }
         }
 
         static void Sumar(HierarchyFrameDataView v, int id, string padre, Dictionary<string, double> ms, Dictionary<string, double> gc)
@@ -341,6 +372,12 @@ namespace SP.EditorTools
             sb.AppendLine("\n== bytes de GC por cuadro");
             foreach (var kv in gc.Where(k => k.Value > 0).OrderByDescending(k => k.Value).Take(40))
                 sb.AppendLine(string.Format(c, "{0,10:0} B  {1}", kv.Value / n, kv.Key));
+            if (pilas.Count > 0)
+            {
+                sb.AppendLine("\n== bytes por cuadro segun la pila");
+                foreach (var kv in pilas.OrderByDescending(k => k.Value).Take(40)) sb.AppendLine(string.Format(c, "{0,8:0} B  {1}", (double)kv.Value / n, kv.Key));
+                ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.None;
+            }
             sb.AppendLine("\n== ms propios por cuadro");
             foreach (var kv in ms.OrderByDescending(k => k.Value).Take(45))
                 sb.AppendLine(string.Format(c, "{0,8:0.000} ms  {1}", kv.Value / n, kv.Key));
