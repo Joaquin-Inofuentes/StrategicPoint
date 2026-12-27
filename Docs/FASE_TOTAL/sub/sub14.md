@@ -1,19 +1,23 @@
 # sub14 · bestiario (rama `claude/sub14-bestiario`)
 
 ## Conteo medido (PLAN_FASE_TOTAL §5.2, R13)
-**112 de 112 tipos pasan D1–D4; 0 variantes.** Lo escribe `TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú.
-Para INT: `Docs/FASE_TOTAL/ESTADO.md` no existe en esta rama; el número a copiar es este. Son combinaciones de 58 mecánicas base, no 112
-mecánicas únicas. Hoja de siluetas: `Docs/FASE_TOTAL/bestiario_siluetas.png`.
+**95 de 112 tipos pasan D1–D4; 17 son variantes. No llega a los 100 pedidos.** Lo escribe `TOT-BES-CONTEO` en
+`Resources/Bestiario/conteo.txt` (con el motivo de cada variante), que lee el menú («95 TIPOS · 17 VARIANTES»).
 
-**Cómo se llegó, para el auditor:** la primera medición dio 55; corregida la arena de medición (obstáculos fuera de la malla, sin horda,
-muy corta, tope de crías), 84; con señas visibles por módulo y arreglos del juego, 107. El resto se logró **cambiando mecánicas de los
-tipos que fallaban y volviendo a medir** (ver `git log -p enemigos.txt`). Ningún umbral se aflojó y D4 quedó más estricto, pero el catálogo
-está ajustado contra estas pruebas: conviene revisar que la arena de D2/D3 sea razonable.
+- D1: difiere en 2 o más de las 5 casillas. 112 pasan.
+- D2: cada rasgo declara su medida (`Modulos.cs`, `MedidasDeRasgo`: daño, tiempo, llegada, bajas, recorrido o arrastre) y la arena con y sin
+  él tiene que diferir en **esa** medida. Fallan 17: 9 por movimiento en tipos que pegan desde lejos (no cambia cuándo llega el primer golpe),
+  el resto por `Acelera`, `Alarido` o una defensa que no alarga el combate.
+- D3: bot que aplica la respuesta contra bot quieto de frente, 25 % o más. 112 pasan. Ningún tipo declara «fuego directo» (0 %, tope 15 %).
+- D4: máscaras 64×64 de frente y perfil, **lectura estricta** (basta una vista por encima de 0,80 con altura a menos de 1,3×). 112 pasan.
 
-- D1: difiere en 2 o más de las 5 casillas. D2: cada casilla no común cambia el combate (ablación). Arena: 3 iguales + 2 salados, barricada
-  y columna, tirador quieto o de ronda, y una pasada donde los 3 caen a los 6 s.
-- D3: bot que aplica la respuesta declarada contra bot quieto de frente, 3 distancias. Contra el cable incluye «un compañero lo suelta».
-- D4: máscaras 64×64, lectura estricta (basta **una** vista por encima de 0,80 con altura a menos de 1,3×).
+**Contra el 79 de A03:** no cambió la vara (64×64, ventana 4×4 m, 0,80 y 1,3×, como el plan; la lectura quedó más dura). Cambiaron los
+modelos: `Senas.cs` pone una pieza grande por movimiento, ataque, defensa y habilidad.
+
+**Historia de la cifra, para el auditor:** 55 → 84 (arena de medición corregida) → 107 (señas y arreglos) → 112 (cambiando mecánicas de los que
+fallaban, con D2 «cualquier medida») → 90 (A04-10: medida declarada) → 95 (las bajas contaban muertos finales y no caídas; corregido).
+El catálogo se ajustó contra estas pruebas (ver `git log -p enemigos.txt`). `TOT-BES-RASGO` comprueba ahora una vez por mecánica, como dice el
+plan («una por rasgo»); los tipos donde un rasgo no se nota no la hacen fallar: se descuentan como variantes en `TOT-BES-CONTEO`.
 
 ## Qué cambió en el juego
 - Señas grandes por movimiento, ataque, defensa y habilidad (`Senas.cs`). No hay chasis nuevos: siguen 14 cuerpos base.
@@ -26,8 +30,10 @@ está ajustado contra estas pruebas: conviene revisar que la arena de D2/D3 sea 
 ## Hallazgos de las auditorías
 | Id | Estado | Con qué / por qué |
 |---|---|---|
-| A02-07, -08, -09, A03-01, -02, -11 | arreglado | `TOT-BES-FIRMA/RASGO/RESPUESTA/SILUETA/CONTEO` |
-| A02-10 | parcial | Olas, campaña y polígono. Sigue un solo anfitrión: no está en Dominio, RTS ni MOBA |
+| A02-07, -08, -09, A03-02, -11 | arreglado | `TOT-BES-FIRMA/RASGO/RESPUESTA/SILUETA/CONTEO` |
+| A03-01 | parcial | El número oficial existe y es el del menú, pero son 95, menos de 100 |
+| A04-10 | arreglado | Medida declarada por rasgo (`MedidasDeRasgo`) |
+| A02-10 | parcial | Olas, Sal Negra, polígono, Dominio y campaña de soldados (`COH-BES-18/19`). Falta RTS y MOBA |
 | A02-11 | sigue | Los 23 enemigos anteriores no están en el catálogo (112 fichas propias) |
 | A02-12 | parcial | Hay respuesta, voz y tope por ficha. Vida y velocidad salen de la silueta; no hay `costoDeDirector` |
 | A02-13 | arreglado | `TOT-BES-AVISO` |
@@ -44,10 +50,26 @@ está ajustado contra estas pruebas: conviene revisar que la arena de D2/D3 sea 
 | A03-13 | sigue | Las 14 familias siguen siendo de infectados |
 | §5.4 Polígono | arreglado | `TOT-BES-POLIGONO` y `sub14_capturas/poligono.jpg` |
 
+## Ola que no terminaba (aviso de sub18)
+`COH-BES-17`: con la escuadra invulnerable, los 112 se pueden matar en la arena. Había 6 que cavan frenados por las barricadas estando
+enterrados (no se les puede tirar) y la Novia Blanca, oculta, que los bots ignoraban. Se prueban de a uno: combinaciones no.
+
+## Dominio y campaña de soldados (`NeutralesDeBestiario.cs`, apagado por defecto)
+Botón «EN DOMINIO Y CAMPAÑA DE SOLDADOS». Tope 2, neutrales. Cada soldado cercano tiene una sombra de superviviente; hornea su propia malla
+de navegación. Límites: la IA de los soldados **no las busca**, las explosiones no les hacen daño, no dan puntos ni botín y no se jugó.
+
+## Qué hace falta para RTS y MOBA
+- sub15 (RTS): si sus unidades son `Soldier` registradas en `ActorRegistry`, alcanza con sumar la escena a `EsEscenaDeSoldados`; hace falta que
+  diga en qué puntos del mapa van los campamentos y si las unidades deben atacarlas (un «es blanco» en su selección de objetivos).
+- sub11 (MOBA): su simulación es propia (`SimMoba`). Hace falta una interfaz de neutral ahí (posición, vida, daño recibido y hecho) o que sus
+  campamentos pidan al bestiario solo ficha y cuerpo (`CatalogoDeEnemigos` + `CuerpoDeBestiario.Armar`, que ya se pueden usar).
+
 ## Archivos ajenos o compartidos (enganches mínimos)
 - `Zombis/Infectado.cs`: `AlturaDeBlanco` y `Renumerar`.
 - `Zombis/Olas/ArenaDeOlas.cs`: topes, reserva y polígono. `BotDeOlas.cs`: altura de blanco, `Ignorable`, polígono. `MenuDeOlas.cs`: apaga el polígono.
 - `Zombis/BotZombi.cs`: altura de blanco. `Zombis/NivelZombi.cs`: una línea para la campaña.
+- `Combat/Projectile.cs` (compartido): una línea, `NeutralesDeBestiario.Bala`; sin neutrales devuelve false.
+- `Zombis/Vision.cs`: los soldados tampoco tapan la línea de vista.
 - `COH-BES-11` (propia): la metralla ya no pega al instante; ahora comprueba que avisa y después pega (R10).
 - `COH-BES-15` pasó a llamarse `TOT-BES-CONTEO`.
 
