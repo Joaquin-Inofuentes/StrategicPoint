@@ -1,11 +1,7 @@
 # sub12 · clima y ambiente
 
 ## Hecho
-- COH-AMB-06 (las vias): el bot oscilaba en la barrera de la primera via. Ademas las balas atravesaban a los saqueadores por dos cosas de Unity 6000.6.2f1
-  (medido): un CharacterController recien ajustado (alto/radio/centro) no lo ve ningun rayo hasta apagarlo y prenderlo; y fuera de Play, sin paso de fisica,
-  las consultas lo siguen viendo donde estaba antes de Move. Arreglo: `Afectables.Refrescar` y `Physics.Simulate` en `NivelAmbiente.Paso` fuera de Play.
-  Se quito la prueba de caja a mano de las balas.
-- COH-AMB-07: en verde con lo anterior. COH-AMB-05 ya pasaba en coord-total con las escenas generadas (la linea base lo daba como falla).
+- COH-AMB-06 y 07: ver "Como quedaron en verde".
 - R10: helicoptero avisaba 1,3 s y huracan 1,8 s; ahora 3 s (medido en COH-AMB-08: tren 3,53, huracan 3,03, helicoptero 3,03).
   Avisos sonoros: se dejo de usar PlayClipAtPoint (caia a ~4 % a 25 m). No se pudo escuchar: el contenedor no tiene audio.
 - Revision visual: HUD sin objetivo sobre el cartel final, vias menos oscuras, explosion menos maciza. Capturas en `sub12_capturas/`.
@@ -22,7 +18,7 @@
 ## Limites / sin probar
 - Los escombros del huracan no golpearon a nadie en la cuenca (0 impactos en 5 rafagas): 10 objetos en 80x160 m. El efecto real es empuje y desvio.
 - El viento no desvia a la IA de los infectados (no disparan). Sin jugar a mano con teclado/mando ni probar la posicion del boton CATASTROFES del menu.
-- Posible en otros modulos: `NivelZombi` y `ArenaDeOlas` tambien ajustan CharacterController recien creado (no tocado; el rayo del superviviente ya ignora CC).
+- CharacterController en otros modulos: ver la seccion final (se corrige lo dicho en la primera entrega).
 
 ## Hallazgos A02 / A03 de ambiente
 | Id | Estado | Con que |
@@ -46,3 +42,24 @@ Archivo compartido nuevo: `S/Combat/Granada.cs`, dos lineas (viento en la vista 
 
 ## Corrida final (con coord-total 63296f23 ya fusionado)
 - Suite: pasa (exit 0). Coherencia: 282 OK, 1 falla (COH-BES-12, de sub14). ChecksTotal: 24 de 24.
+
+## Como quedaron en verde COH-AMB-06 y 07 (para el auditor)
+No se toco ningun umbral ni el cuerpo de esas dos pruebas.
+- **07 (temporal)**: ya pasaba en mi primera corrida sobre `coord-total` d9491e84, antes de cambiar nada. No la arregle yo.
+- **06 (vias)**: fallaba con el bot "Jugando" 420 s en z=23,19. Causa: en `NivelVias.Destino` el bot oscilaba entre la barrera y la via
+  (exigia estar a 1,2 m del punto de cruce). Es codigo del bot: lo usan las pruebas y `-ambauto`, **la persona que juega no lo ejecuta**.
+- **Tambien cambiado en el mismo commit (753c420f)**, por los tiros que atravesaban a los saqueadores:
+  - `NivelAmbiente.Paso` corre `Physics.Simulate` **solo fuera de Play**. Cambia la prueba, no el juego.
+  - `Afectables.Refrescar` al crear jugador y saqueadores: solo tiene efecto en modo edicion.
+  - Se quito la "prueba de caja a mano" de las balas. Esto si es codigo del juego: ahora los tiros usan solo el rayo de fisica
+    (en Play los rayos ven a los CharacterController, medido).
+- Conclusion: el atravesar saqueadores era del modo edicion (pruebas); no hay evidencia de que pasara jugando.
+- En Play, `-ambauto` gana los dos niveles (vias 50 s, vida minima 114; temporal 73 s, vida minima 132). No lo jugo una persona.
+- Pruebas propias que SI edite despues: COH-AMB-04 (solo el titulo: "no apunta a su bando", porque el disparo ahora es parejo) y
+  COH-AMB-09 (fija `RafagasAntesDelOjo = 99` para medir una rafaga sin ojo).
+
+## Partida automatica (`-ambauto`)
+Sobre `coord-total` 86e72506 las vias terminan solas (con graficos 45-79 s, con `-vfxoff`, y con `-nographics` 29 s). No pude reproducir el
+cuelgue de sub18; supongo que uso una version con el bot oscilando (hasta 420 s de juego con render por software), sin confirmar.
+Ahora cierra siempre: a los 300 s reales (`-ambtope`) escribe FALLO y sale con 1 (probado con `-ambtope 5`).
+
