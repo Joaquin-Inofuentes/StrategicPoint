@@ -248,7 +248,7 @@ namespace SP.Historia
                 // el clic sobre SALTAR (franja de arriba) lo atiende el boton
                 || mouse != null && mouse.leftButton.wasPressedThisFrame && mouse.position.ReadValue().y < Screen.height * 0.89f;
             bool saltar = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
-            Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f), avanzar, saltar);
+            Tick(UiDeHistoria.Paso, avanzar, saltar);
         }
 
         void OnDestroy() { if (Activa == this) Activa = null; }

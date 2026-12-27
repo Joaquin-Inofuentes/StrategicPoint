@@ -106,7 +106,7 @@ namespace SP.Historia
             if (gano)
             {
                 if (ganado == null && relojVictoria == 0f) { ganado = capitulo; if (radio != null) radio.Callar(); }
-                relojVictoria += Time.unscaledDeltaTime;
+                relojVictoria += UiDeHistoria.Paso;   // con tope: un tiron al ganar no se come el resultado
                 if (ganado != null && relojVictoria >= SegundosDeResultado && EscenaDeHistoria.Activa == null)
                 {
                     if (!ProgresoDeHistoria.Visto(ganado, Momento.Despues))
@@ -127,14 +127,14 @@ namespace SP.Historia
             if (radio == null) { radio = RadioDeCampo.Crear(); DontDestroyOnLoad(radio.gameObject); }
             radio.Colocar(capitulo.Numero == 0);
             if (nivel == null) nivel = FindAnyObjectByType<DirectorDeNivelBase>();
-            relojMision += Time.deltaTime;
+            relojMision += UiDeHistoria.Paso;   // mismo reloj que el cartel de inicio de nivel: a 2x la radio no lo pisa
             for (int i = 0; i < dichos.Length; i++)
             {
                 if (dichos[i] || !Toca(capitulo.Radio[i], relojMision, nivel != null ? nivel.FaseCruda : -1)) continue;
                 dichos[i] = true;
                 radio.Decir(capitulo.Radio[i].Linea);
             }
-            radio.Tick(Time.unscaledDeltaTime);
+            radio.Tick(UiDeHistoria.Paso);
         }
 
         bool resultadoEnPantalla => GameOutcomeController.Activo != null && GameOutcomeController.Activo.IsShowing;
