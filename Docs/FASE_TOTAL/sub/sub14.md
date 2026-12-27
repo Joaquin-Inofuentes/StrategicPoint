@@ -1,21 +1,22 @@
 # sub14 · bestiario (rama `claude/sub14-bestiario`)
 
 ## Conteo oficial (PLAN_FASE_TOTAL §5.2, R13)
-**111 de 112 tipos pasan D1–D4; 1 variante** (`globo`: se revienta solo y su defensa no se nota). `TOT-BES-*` en verde. Lo escribe
-`TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú.
+**100 de 112 tipos pasan D1–D4 en validación; 12 variantes. El pedido dice «más de cien»: NO se cumple.**
+Lo escribe `TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú. `TOT-BES-RESPUESTA` queda en rojo (4 tipos).
 
-- D1: difiere en 2 o más de las 5 casillas. D4: máscaras 64×64, lectura estricta.
-- D2: cada rasgo tiene que cambiar su medida declarada (`MedidasDeRasgo`).
-- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas declaradas por la ficha
-  (`ManiobrasDeModulo`). «Fuego directo»: 0 de 112 (tope 15 %). El bot y el umbral no se tocaron desde la medición de 83.
+- **Selección**: distancias 3, 9 y 16 m; con ella se buscó por programa la jugada de cada mecánica y se ajustaron mecánicas.
+- **Validación**: 6, 11 y 17 m, barricada, columna y ronda en espejo, otros id (semilla). No eligió nada y después de medirla no se tocó ningún
+  dato. D2 y D3 oficiales salen de acá. D1 y D4 no dependen de la arena.
+- D3 en selección pasa 112; en validación 108. D2 en validación deja 8 fuera (con D2 en selección y D3 en validación serían 107).
+- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas de la ficha. «Fuego directo» 0 de 112.
+- Tabla por tipo: `sub14_respuestas.md`.
 
-**Cómo subió de 83 a 111, para el auditor:** para cada mecánica se **buscó por programa** la jugada que más baja el daño en la arena de D3 y
-se reescribió el consejo de la ficha para que diga esa jugada (83 → 110); `centinela` cambió de ataque. La respuesta está elegida contra la
-misma arena que la mide. Control: con distancias que no se usaron para elegir (5, 12 y 18 m) pasaban 107 de 112 (medido antes del cambio de
-`centinela`). Varias jugadas buenas son «mantené distancia»: conviene revisar si son consejos con gracia, no solo que funcionen.
-Si el bot de referencia retrocede al ser encarado, la cifra baja mucho (con las jugadas viejas, 39; no re-medido).
+**Consejos:** sin recetas numéricas; cuando una ficha pide a quién tirar primero, ya no dice además «dejalo para el final». Quedan frases
+repetidas en algunas fichas. Prueba en el Polígono real con entrada de jugador simulada (`ChecksCoherencia.PruebaDeConsejos`, 10 al azar,
+30 s): 9 con menos daño siguiendo el consejo y 1 sin daño en ninguno (`sub14_capturas/consejos10.jpg`). Es un jugador simulado, no una persona,
+y la escuadra estaba apartada.
 
-**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 (A04-10) → 95 → 111 → 82 (D3 declarado) → 83 → 111.
+**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 → 95 → 111 → 82 → 83 → 111 (selección) → 100 (validación).
 
 ## Qué cambió en el juego
 - Señas grandes por movimiento, ataque, defensa y habilidad (`Senas.cs`). No hay chasis nuevos: siguen 14 cuerpos base.
