@@ -92,7 +92,7 @@ namespace SP.Bestiario
             for (int i = 0; i < Cuerpos.Count; i++)
             {
                 Cuerpos[i].Raiz.gameObject.SetActive(i / 8 > fila - 0.6f);
-                nombres[i].SetActive(Mathf.Abs(i / 8 - fila) < 0.6f);
+                nombres[i].SetActive(Mathf.Abs(i / 8 - fila) < 0.12f);   // a mitad de camino entre dos filas, ninguno
             }
             int f = Mathf.Clamp(Mathf.RoundToInt(fila), 0, PantallaDeBestiario.Familias.Length - 1);
             if (f == filaMostrada || cartel == null) return;

@@ -49,7 +49,7 @@ namespace SP.Bestiario
             if (espera > 0f) return true;
             espera = Regreso;
             // Delante del puesto del jugador, hacia la entrada: a distancia de combate y a la vista.
-            var donde = Vector3.MoveTowards(a.Puestos[0].position, a.Entradas[0].position, 9f);
+            var donde = Vector3.MoveTowards(a.Puestos[0].position, a.Entradas[0].position, 7f);
             bicho = ReservaDeBestias.Tomar(a.transform, Ficha, 900 + creados++);
             bicho.Aparecer(donde);
             bicho.Mordida = 1f;
