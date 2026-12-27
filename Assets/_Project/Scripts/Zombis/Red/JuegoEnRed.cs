@@ -20,6 +20,7 @@ namespace SP.Zombis
 
         public EstadoDeRed Replica { get; private set; }
         public Action<byte[]> AlMandar;                       // anfitrion: lo que acaba de mandar
+        public Action<byte[]> AlReplicar;                     // cliente: foto recien aplicada, antes de predecir
         public Action<string> AlAvisar, AlSonar;              // cliente
         public Action<SupervivienteZombi, Vector3, Vector3> AlDisparar;
         public Action<Vector3, Vector3> AlDisparoDeTorreta;
@@ -66,6 +67,7 @@ namespace SP.Zombis
                 aplicado = Sesion.NumeroDelUltimoEstado;
                 Replica = EstadoDeRed.Leer(Sesion.UltimoEstado);
                 mundo?.Replicar(Replica);
+                AlReplicar?.Invoke(Sesion.UltimoEstado);
                 predicho = Sesion.Confirmado;   // la foto trae lo que ya aplico la autoridad: se repite lo que falta
             }
             PredecirLoPropio();
