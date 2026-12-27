@@ -32,6 +32,7 @@ namespace SP.Ambiente
         {
             control = GetComponent<CharacterController>();
             control.height = 1.8f; control.radius = 0.35f; control.center = new Vector3(0f, 0.9f, 0f);
+            Afectables.Refrescar(control);
             Salud = GetComponent<Health>();
             Salud.Initialize(Id, VidaMaxima);
         }

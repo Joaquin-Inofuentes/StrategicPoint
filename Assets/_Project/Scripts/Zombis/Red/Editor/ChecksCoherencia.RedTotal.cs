@@ -240,6 +240,93 @@ namespace SP.EditorTools
             return string.Join("; ", malos);
         }
 
+        // ------------------------------------------------------------ peligros del bestiario
+        static string VistaConPeligros(ArenaDeOlas a)
+        {
+            var t = new StringBuilder(Vista(a.Supervivientes, a.Usables, $"{a.Estado} {a.Ola}"));
+            foreach (var p in SP.Bestiario.CampoDePeligros.Activos)
+            {
+                var d = new EstadoDeRed.Punto(p.Dibujo.transform.position);
+                t.Append('|').Append(p.Tipo).Append(' ').Append(d.X).Append(' ').Append(d.Y).Append(' ').Append(d.Z);
+            }
+            return t.ToString();
+        }
+
+        // La partida no siempre saca los seis tipos: aca se ponen a mano, se mueven y se quita uno.
+        static string UnoDeCadaTipo(string id)
+        {
+            var corrida = new CorridaEnRed();
+            var tipos = (SP.Bestiario.TipoDePeligro[])Enum.GetValues(typeof(SP.Bestiario.TipoDePeligro));
+            string error = ConArena(id, a =>
+            {
+                void Foto() { corrida.Fotos.Add(a.Capturar().Escribir()); corrida.Vistas.Add(VistaConPeligros(a)); }
+                for (int i = 0; i < tipos.Length; i++)
+                    SP.Bestiario.CampoDePeligros.Crear(tipos[i], new Vector3(i * 1.234f, 0.5f, -i), 1.5f, 30f, 5, -1, new Color(0.2f, 0.1f * i, 0.9f));
+                Foto();
+                foreach (var p in SP.Bestiario.CampoDePeligros.Activos) { p.Pos += new Vector3(0.371f, 0f, 0.5f); p.Dibujo.transform.position = p.Pos; }
+                Foto();
+                UnityEngine.Object.DestroyImmediate(SP.Bestiario.CampoDePeligros.Activos[0].Dibujo);
+                SP.Bestiario.CampoDePeligros.Activos.RemoveAt(0);
+                Foto();
+                return null;
+            });
+            if (error != null) return error;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return ConArena(id, a =>
+            {
+                string falla = Reproducir(corrida, a, () => VistaConPeligros(a));
+                if (falla != null) return falla;
+                int dibujos = 0;
+                foreach (var g in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (g.name.StartsWith("Peligro_", StringComparison.Ordinal)) dibujos++;
+                return dibujos == tipos.Length - 1 ? null : "dibujos en el cliente: " + dibujos;
+            });
+        }
+
+        [Coherencia("TOT-RED-SIMULADA-PELIGROS en una arena con bestiario el cliente ve los proyectiles y charcos de la autoridad (200 ms)")]
+        static string RedSimuladaPeligros()
+        {
+            string id = MenuDeOlas.Arenas[0];
+            CorridaEnRed corrida = null;
+            var tipos = new HashSet<SP.Bestiario.TipoDePeligro>();
+            int maximo = 0, bestias = 0;
+            bool antes = SP.Bestiario.BestiarioEnOlas.Activo;
+            try
+            {
+                SP.Bestiario.BestiarioEnOlas.Activo = true;
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                ConArena(id, a =>
+                {
+                    BotDeOlas piloto = null;
+                    corrida = CorrerEnRed(a, MenuSalaZombi.PrimeraArena, Mala, 7,
+                        s => (piloto ??= new BotDeOlas(a, s, 500)).Comando(DtTotal, false),
+                        () => a.Automatico = true,
+                        () =>
+                        {
+                            a.Paso(DtTotal);
+                            maximo = Mathf.Max(maximo, SP.Bestiario.CampoDePeligros.Activos.Count);
+                            foreach (var p in SP.Bestiario.CampoDePeligros.Activos) tipos.Add(p.Tipo);
+                            foreach (var e in a.Especiales) if (e is SP.Bestiario.InfectadoDeBestiario) bestias = Mathf.Max(bestias, 1);
+                        },
+                        () => a.Superadas >= 3 || a.Estado == EstadoDeOlas.Terminada || a.Tiempo >= 600f,
+                        () => a.Tiempo, () => VistaConPeligros(a), () => $"{id}: {a.Superadas} olas, {a.Estado}");
+                    return null;
+                });
+                if (corrida.Falla != null) return corrida.Falla;
+                int conPeligros = 0;
+                foreach (var v in corrida.Vistas)
+                    foreach (SP.Bestiario.TipoDePeligro t in Enum.GetValues(typeof(SP.Bestiario.TipoDePeligro)))
+                        if (v.Contains("|" + t + " ")) { conPeligros++; break; }
+                Debug.Log($"[RedTotal] peligros: {corrida.Resumen}; tipos {string.Join(",", tipos)}, max {maximo} a la vez, {conPeligros}/{corrida.Fotos.Count} fotos comparadas con peligros");
+                if (bestias == 0 || conPeligros == 0) return $"no hubo nada que comparar: bestias {bestias}, fotos con peligros {conPeligros}";
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                string falla = ConArena(id, a => Reproducir(corrida, a, () => VistaConPeligros(a)));
+                if (falla != null) return falla;
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                return UnoDeCadaTipo(id);
+            }
+            finally { SP.Bestiario.BestiarioEnOlas.Activo = antes; SP.Bestiario.CampoDePeligros.Limpiar(); }
+        }
+
         // ------------------------------------------------------------ sala y control de la arena
         [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente")]
         static string RedSimuladaSala()

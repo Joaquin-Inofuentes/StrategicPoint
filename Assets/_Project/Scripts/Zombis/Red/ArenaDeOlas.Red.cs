@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using UnityEngine;
+using SP.Bestiario;
 
 // Las arenas de olas en red: la misma foto que un capitulo (personas e infectados) mas olas, chapas, barricadas y torreta.
 namespace SP.Zombis.Olas
@@ -31,6 +33,32 @@ namespace SP.Zombis.Olas
         IReadOnlyList<SupervivienteZombi> IMundoEnRed.Equipo => Supervivientes;
         public void PasoDeCliente(float dt) { }
 
+        // Lo que el bestiario deja suelto (proyectiles, marcas, charcos, minas, telas).
+        readonly List<(int, TipoDePeligro, Vector3, float, Color)> peligros = new List<(int, TipoDePeligro, Vector3, float, Color)>();
+
+        static void EscribirPeligros(BinaryWriter w)
+        {
+            var activos = CampoDePeligros.Activos;
+            int n = Math.Min(activos.Count, 255);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++)
+            {
+                var p = activos[i];
+                var pos = new EstadoDeRed.Punto(p.Pos);
+                Color32 c = p.Color;
+                w.Write(p.Id); w.Write((byte)p.Tipo); w.Write(pos.X); w.Write(pos.Y); w.Write(pos.Z); w.Write(p.Radio); w.Write(c.r); w.Write(c.g); w.Write(c.b);
+            }
+        }
+
+        void LeerPeligros(BinaryReader r)
+        {
+            peligros.Clear();
+            for (int n = r.ReadByte(); n > 0; n--)
+                peligros.Add((r.ReadInt32(), (TipoDePeligro)r.ReadByte(), new EstadoDeRed.Punto { X = r.ReadInt16(), Y = r.ReadInt16(), Z = r.ReadInt16() }.Valor,
+                    r.ReadSingle(), new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255)));
+            CampoDePeligros.Replicar(peligros);
+        }
+
         public EstadoDeRed Capturar()
         {
             var e = new EstadoDeRed
@@ -48,6 +76,7 @@ namespace SP.Zombis.Olas
                 w.Write(Torreta.Puesta); w.Write((ushort)Torreta.Municion);
                 w.Write(Jefe != null ? (ushort)(Jefe.Id - Infectado.PrimerId + 1) : (ushort)0);
                 w.Write(Jefe != null ? Jefe.VidaDeJefe : 0);
+                EscribirPeligros(w);
             }
             e.Extra = m.ToArray();
             return e;
@@ -72,6 +101,7 @@ namespace SP.Zombis.Olas
             int jefe = r.ReadUInt16(), vida = r.ReadInt32();
             Jefe = jefe > 0 && Replica_.Replicas.TryGetValue(jefe - 1, out var inf) ? inf as JefeDeOlas : null;
             if (Jefe != null) Jefe.VidaDeJefe = vida;
+            LeerPeligros(r);
             var estado = (EstadoDeOlas)e.Fase;
             // Cada jugador guarda su record en su maquina.
             if (estado == EstadoDeOlas.Terminada && Estado != estado) Anotar();
