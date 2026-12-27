@@ -9,6 +9,7 @@ namespace SP.Red
         public bool EnRed => false;
         public bool TengoAutoridad => true;
         public int JugadorLocal => IdsDeJugador.Local;
+        public bool EsRemoto(int jugador) => false;
 
         public void EnviarComando(int jugador, in ComandoDeJugador comando)
         {

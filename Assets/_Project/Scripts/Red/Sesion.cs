@@ -8,6 +8,8 @@ namespace SP.Red
         public static bool TengoAutoridad => Actual.TengoAutoridad;
         public static int JugadorLocal => Actual.JugadorLocal;
 
+        public static SesionEnRed Red => Actual as SesionEnRed;
+
         public static void Abrir(ISesion sesion)
         {
             UnityEngine.Time.timeScale = 1f;   // en red nadie mas puede tocar el reloj: se entra con el normal
@@ -18,10 +20,11 @@ namespace SP.Red
         public static void Cerrar()
         {
             bool eraRed = Actual.EnRed;
+            Red?.Cerrar();
             Reiniciar();
             if (eraRed) SP.Core.ReinicioDeEstaticos.Restablecer();
         }
 
-        public static void Reiniciar() => Actual = new SesionLocal();
+        public static void Reiniciar() { Red?.Cerrar(); Actual = new SesionLocal(); }
     }
 }
