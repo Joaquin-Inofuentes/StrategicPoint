@@ -31,7 +31,7 @@ namespace SP.Bestiario
         public static readonly string[] CounterAtaque =
         {
             "empujalo cuando levanta los brazos", "salí del radio cuando se alza", "caminá de lado: el escupitajo va donde estabas", "matalo lejos o empujalo",
-            "un compañero lo suelta pegandole fuerte", "cortá la linea de vista mientras carga", "salí del circulo marcado", "no te quedes parado",
+            "cubrite cuando lo lanza; si te agarra, que un compañero le pegue fuerte", "cortá la linea de vista mientras carga", "salí del circulo marcado", "no te quedes parado",
             "ponete a su costado", "empujalo para despegarlo", "no pelees de espaldas a un hueco", "mantenelo a distancia"
         };
         public static readonly string[] Defensa =
