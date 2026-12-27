@@ -61,9 +61,8 @@ namespace SP.EditorTools
 
                 EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity", OpenSceneMode.Single);
                 var menu = UnityEngine.Object.FindAnyObjectByType<SP.Presentation.MainMenuController>();
-                try { typeof(SP.Presentation.MainMenuController).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null); }
-                catch (Exception ex) { Debug.Log("[Historia] menu sin armar del todo: " + ex.InnerException?.Message); }
                 var lienzo = menu.transform.parent;
+                ArmarMenu(menu, lienzo);
                 DiarioDeHistoria.PonerBoton(lienzo);
                 Foto("menu_con_diario", lienzo.gameObject);
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -74,6 +73,27 @@ namespace SP.EditorTools
                 if (previa != 0) PlayerPrefs.SetInt(clave, previa); else PlayerPrefs.DeleteKey(clave);
                 PlayerPrefs.Save();
             }
+        }
+
+        // Awake no sirve fuera de Play (usa DontDestroyOnLoad): se arman los mismos botones que arma el menu, uno por uno.
+        static void ArmarMenu(SP.Presentation.MainMenuController menu, Transform lienzo)
+        {
+            var tipo = typeof(SP.Presentation.MainMenuController);
+            Button De(string n) => lienzo.Find(n)?.GetComponent<Button>();
+            void Llamar(string metodo, params object[] args)
+            {
+                try { tipo.GetMethod(metodo, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, args); }
+                catch (Exception ex) { Debug.Log($"[Historia] menu: {metodo}: {ex.InnerException?.Message}"); }
+            }
+            var jugar = De("PlayButton"); var tutorial = De("TutorialButton"); var salir = De("ExitButton");
+            Llamar("PrepararConfiguraciones", lienzo, salir);
+            Llamar("OrdenarColumna", lienzo, new[] { null, jugar, tutorial, menu.BotonConfiguraciones, salir });
+            Llamar("PrepararTutorialCompleto", lienzo, tutorial);
+            Llamar("PrepararModoZombi", lienzo, jugar);
+            SP.Moba.MenuMoba.Agregar(lienzo, jugar);
+            SP.Ambiente.MenuDeTemporal.Colocar(lienzo, jugar);
+            SP.Rts.MenuRts.Agregar(lienzo, jugar);
+            if (menu.BotonZombi != null) SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi);
         }
 
         static void Foto(string nombre, GameObject raiz)
