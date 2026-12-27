@@ -183,6 +183,7 @@ namespace SP.EditorTools
             Time.captureDeltaTime = actual.PasoDeAdelanto > 0f ? actual.PasoDeAdelanto : Dt;
             // Sin traza en los avisos: el dispositivo grafico nulo tira uno por cuadro y su traza ensuciaba la basura medida.
             foreach (LogType t in Enum.GetValues(typeof(LogType))) Application.SetStackTraceLogType(t, StackTraceLogType.None);
+            double.TryParse(Arg("-picos", "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out picoDesde);
             Enganchar();
         }
 
@@ -225,7 +226,7 @@ namespace SP.EditorTools
         }
 
         // Solo con "-picos <ms>": que habia en la fisica cuando un cuadro paso ese tiempo (para buscar la causa).
-        static double picoDesde => double.TryParse(Arg("-picos", "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+        static double picoDesde;   // se lee una vez: leer la linea de comandos en cada cuadro pedia 1,6 KB y ensuciaba la basura medida
 
         static string Pico(double ms)
         {
