@@ -228,6 +228,7 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelVias>(out var n);
             if (f == null && n.Trenes.Sum(t => t.Pasadas) == 0) f = "no paso ningun tren";
             if (f == null && n.Heli.TirosHechos == 0) f = "el helicoptero no disparo";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
             LimpiarPeligros();
             return f;
         }
@@ -238,6 +239,7 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelTemporal>(out var n);
             if (f == null && n.Huracan.Rafagas == 0) f = "no hubo rafagas";
             if (f == null && n.BalasDesviadas == 0) f = "el viento no desvio balas";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
             LimpiarPeligros();
             return f;
         }

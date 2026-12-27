@@ -82,7 +82,7 @@ namespace SP.Ambiente
             foreach (var p in new[] { new Vector3(4, 0, 4), new Vector3(-6, 0, 48), new Vector3(6, 0, 80) }) Farol(p);
             Bloque(pista + Vector3.up * 0.03f, new Vector3(9f, 0.06f, 9f), KitDeAmbiente.Solido("pista", new Color(0.3f, 0.3f, 0.32f)), 0f, false);
             var senal = KitDeAmbiente.Solido("salida", new Color(0.1f, 0.6f, 0.3f), 0.5f, 0f, new Color(0.1f, 1.4f, 0.5f));
-            for (int i = 0; i < 4; i++) Bloque(pista + Quaternion.Euler(0f, 90f * i, 0f) * new Vector3(0f, 0.08f, 4.3f), new Vector3(8.6f, 0.08f, 0.25f), senal, 90f * i, false);
+            for (int i = 0; i < 4; i++) MarcasDeLlegada.Add(Bloque(pista + Quaternion.Euler(0f, 90f * i, 0f) * new Vector3(0f, 0.08f, 4.3f), new Vector3(8.6f, 0.08f, 0.25f), senal, 90f * i, false));
 
             Huracan = Poner<Huracan>("Huracan", Vector3.zero, h =>
             {

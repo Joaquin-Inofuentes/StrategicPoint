@@ -47,6 +47,8 @@ namespace SP.Ambiente
         AudioSource voz;
         bool armado;
         protected Transform escenario;
+        // Marcas luminosas de la zona de llegada: con el cartel de fin el jugador esta parado encima y tapan la pantalla.
+        public readonly List<GameObject> MarcasDeLlegada = new List<GameObject>();
 
         public abstract string TextoDelObjetivo();
         protected abstract void Construir();
@@ -224,6 +226,7 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
             SP.Sonido.SonidosDeAmbiente.Fin(true);
             SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");

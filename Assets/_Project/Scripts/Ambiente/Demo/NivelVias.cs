@@ -46,7 +46,7 @@ namespace SP.Ambiente
             }
             foreach (var p in new[] { new Vector3(-6, 0, 10), new Vector3(7, 0, 33), new Vector3(-22, 0, 37), new Vector3(-7, 0, 55), new Vector3(22, 0, 59), new Vector3(7, 0, 80), new Vector3(-6, 0, 98) }) Farol(p);
             var tope = KitDeAmbiente.Solido("salida", new Color(0.1f, 0.6f, 0.3f), 0.5f, 0f, new Color(0.1f, 1.4f, 0.5f));
-            Bloque(salida + Vector3.up * 0.03f, new Vector3(6f, 0.06f, 6f), tope, 0f, false);
+            MarcasDeLlegada.Add(Bloque(salida + Vector3.up * 0.03f, new Vector3(6f, 0.06f, 6f), tope, 0f, false));
 
             Trenes = new TrenPeligroso[3];
             for (int i = 0; i < 3; i++)

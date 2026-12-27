@@ -442,6 +442,47 @@ namespace SP.EditorTools
             return fallas.Count == 0 ? null : string.Join(" | ", fallas);
         }
 
+        // Con multitud las consultas van por turnos, pero el movimiento no puede ir a saltos: lo mismo por cuadro que de a pocos.
+        [Coherencia("TOT-AMB-SALTO en una multitud de 56 nadie se mueve a saltos: por cuadro, no mas que lo que da la velocidad del peligro")]
+        static string TotAmbSalto()
+        {
+            const float dt = 1f / 60f;
+            var fallas = new List<string>();
+            var textos = new List<string>();
+            void Medir(string nombre, float velocidadMaxima, System.Func<Peligro> crear)
+            {
+                LimpiarAmbiente(); SueloDeAmbiente(new Vector3(60f, 1f, 60f));
+                var piso = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(60f, 1f, 60f), transform = Matrix4x4.TRS(new Vector3(0f, -0.5f, 0f), Quaternion.identity, Vector3.one), area = 0 };
+                var malla = NavMesh.AddNavMeshData(UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), new List<NavMeshBuildSource> { piso }, new Bounds(Vector3.zero, new Vector3(80f, 20f, 80f)), Vector3.zero, Quaternion.identity));
+                try
+                {
+                    var cuerpos = new List<Health>();
+                    for (int i = 0; i < 56; i++) { var h = MunecoDeAmbiente(new Vector3((i % 8) * 2.4f - 8.4f, 0.1f, (i / 8) * 2.4f - 7.2f)); h.Initialize(4500000 + i, 1000000); cuerpos.Add(h); }
+                    var p = crear();
+                    var antes = cuerpos.Select(c => c.transform.position).ToArray();
+                    float salto = 0f, total = 0f;
+                    for (int k = 0; k < 360; k++)
+                    {
+                        Physics.SyncTransforms(); p.Paso(dt);
+                        for (int i = 0; i < cuerpos.Count; i++)
+                        {
+                            var d = cuerpos[i].transform.position - antes[i]; antes[i] = cuerpos[i].transform.position; d.y = 0f;
+                            salto = Mathf.Max(salto, d.magnitude); total += d.magnitude;
+                        }
+                    }
+                    float tope = velocidadMaxima * dt * 1.05f;
+                    textos.Add($"{nombre}: salto maximo {salto:0.000} m (tope {tope:0.000}), recorrido total {total:0} m");
+                    if (salto > tope || total < 20f) fallas.Add(textos[textos.Count - 1]);
+                }
+                finally { malla.Remove(); }
+            }
+            Medir("huracan", new GameObject("medida").AddComponent<Huracan>().EmpujeDeRafaga, () => PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.Tamano = new Vector3(70f, 20f, 70f); x.SegundosDeCalma = 0.2f; x.SegundosDeAviso = 0.2f; x.SegundosDeRafaga = 120f; }));
+            Medir("tornado", 2f * 6f + 5.5f, () => PeligroDePrueba<Tornado>(x => { x.DanoPorGolpe = 0; }));
+            LimpiarAmbiente();
+            Debug.Log("[Ambiente] salto por cuadro a 60: " + string.Join(" | ", textos));
+            return fallas.Count == 0 ? null : string.Join(" | ", fallas);
+        }
+
         // A08-04: el tope de "2 activos a la vez" existe por el presupuesto (2 x 0,3 ms). Los dos niveles que colocan mas de dos
         // peligros se miden enteros: la suma por paso tiene que entrar en ese mismo presupuesto, y la cantidad colocada queda fija.
         [Coherencia("TOT-AMB-COSTO-NIVEL las vias (4 peligros) y el temporal (3) entran en 0,6 ms por paso, el presupuesto de 2 activos")]
