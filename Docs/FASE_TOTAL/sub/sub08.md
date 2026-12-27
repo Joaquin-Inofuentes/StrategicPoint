@@ -94,3 +94,15 @@ Si sus copias también están rotas: el terreno se regenera con `FondoDelMundoBu
 
 ## Última medición
 `porton5`: 0 errores CS, suite OK, coherencia 306 con 0 fallas, `ChecksTotal` 30 con 0. Marcó "repositorio sucio" solo por el `.meta` de la prueba recién creada, ya versionado. La coherencia pasó de ~2 a ~10 minutos tras la última integración.
+
+## Tercera vuelta: portón
+| Pedido | Qué quedó | Medido |
+|---|---|---|
+| Rojas conocidas | `linea_base.tsv`: `clave, id, dueña, commit`. Falla solo una roja **no** listada o pruebas que desaparecen; avisa si una listada ya pasa | `porton7`: OK con `TOT-BES-RESPUESTA` (sub14) |
+| `SesionLog` | el bloque de 5 s se corta si cambia la escena; `COH-LOG-01/02` reproducen la `MissingReferenceException` sin el guardia | rojo → verde |
+| Estado entre pruebas | `GuardaDeEstado`: reinicia los registros estáticos antes de cada prueba; la que deja cambiado `IAPausada`, `timeScale`, modo dios, regeneración o dificultad falla con su nombre (`COH-GUARDA-01`) | ninguna de las actuales deja un interruptor cambiado; 59 dejan coberturas/actores (línea `[Estado]` del log). No reproduje que `COH-NIV-N3-05` deje `IAPausada` |
+| Rápida / completa | `porton.sh <et> --rapido` saltea las de `coherencia_lentas.txt` (32) y `ChecksTotal`; sin opción corren todas | rápida **234 s**; completa **1362 s** (coherencia 826 s) |
+
+Para el integrador: la rápida **no** corre las 32 lentas (entre ellas la evaluación D1–D4 del bestiario y las partidas MOBA y de vehículos); un cambio en esos módulos solo se ve en la completa. Al agregar una prueba de más de 3 s, sumarla a la lista. `COH-MOBA-08` sola tarda ~5 minutos: si su dueña la acorta, la completa baja mucho.
+
+La suite además reescribía `P_Soldier_Base.prefab` (campo nuevo `CuerpoDeGoap`): ahora lo respalda y restaura.
