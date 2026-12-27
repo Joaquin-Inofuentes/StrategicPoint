@@ -151,9 +151,6 @@ namespace SP.Vida.Fauna
         }
 
         // ------------------------------------------------------------ posturas
-        // Ojo: Cadena.Aplicar recalcula p.Apoyado (despues del gesto) a partir de Erguir, Enroscar y OndaVertical.
-        // Para que un apoyo levantado no cuente como apoyado hay que mover esos valores, no la marca.
-
         // Cuello erguido por encima de lo que da 'Erguir': los tramos 1..3 bajan 'grados' hacia atras, el 4 la mitad,
         // y el cuerpo sube lo que hace falta para que la parte trasera siga en el piso.
         static void Alzar(FichaAnimal f, Postura p, float grados)
@@ -230,8 +227,7 @@ namespace SP.Vida.Fauna
             }
             if (clip == CuerpoAnimal.Reaccion)
             {
-                if (f.Reaccion == "sumerge") p.Dy = -0.02f / Unidad(f);   // apenas bajo la superficie: mas hunde los apoyos
-                else if (f.Id == "serpientes-01") Reposo(f, p, 1f);
+                if (f.Id == "serpientes-01") Reposo(f, p, 1f);
                 else if (f.Id == "serpientes-02")   // aviso: enroscada, cabeza atras y cascabel sonando
                 {
                     Reposo(f, p, 1f);

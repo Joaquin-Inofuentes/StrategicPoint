@@ -30,12 +30,6 @@ namespace SP.Vida.Fauna
             float gordo = f.Buscar("abdomengordo").NSeguro(0, 1f);
             var centro = new Vector3(0f, 0f, -m.Ab * 0.45f);
             var radios = new Vector3(m.Aw * 0.95f * gordo, m.Ah * 0.95f * gordo, m.Ab * 0.5f);
-            float ga = Mathf.Max(m.To * 0.07f, m.H * 0.012f) * f.Buscar("patas").NSeguro(0, 1f);
-            for (int k = 0; k < m.Pares * 2; k++)   // coxas: unen cada pata al prosoma
-            {
-                float s = k % 2 == 0 ? -1f : 1f, z = Mathf.Lerp(m.To * 0.35f, -m.To * 0.4f, (float)(k / 2) / (m.Pares - 1));
-                c.Tubo(torax, 0, new Vector3(s * m.Aw * 0.3f, -m.Ah * 0.2f, z * 0.6f), new Vector3(s * m.Aw * 0.84f, -m.Ah * 0.3f, z), ga * 1.5f, ga * 1.2f);
-            }
             switch (f.Id)
             {
                 case Tarantula:
@@ -50,7 +44,7 @@ namespace SP.Vida.Fauna
                         c.Tubo(abdomen, i % 3 == 0 ? 2 : 1, raiz, raiz + dir * m.H * 0.2f, m.H * 0.025f, 0f);
                     }
                     for (int k = 0; k < m.Pares * 2; k++)   // rodillas naranjas
-                        c.Elip(c.Hueso("pata" + k + "_b"), 2, Vector3.one * m.H * 0.085f);
+                        Bolita(c, c.Hueso("pata" + k + "_b"), 2, Vector3.one * m.H * 0.09f, Vector3.zero);
                     Palpos(c, m, new Vector3(0.45f, 0.35f, 0.55f) * m.Pata * 0.6f, new Vector3(0.05f, -0.75f, 0.45f) * m.Pata * 0.6f, m.H * 0.085f, 0, 2);
                     break;
                 }
@@ -60,7 +54,7 @@ namespace SP.Vida.Fauna
                     {
                         float lado = i == 0 ? -1f : 1f, pz = f.P(4) * m.H;
                         var ante = c.Hueso("brazo" + i + "_b");
-                        c.Elip(ante, 0, new Vector3(pz * 0.2f, pz * 0.11f, pz * 0.23f), new Vector3(-lado * pz * 0.02f, 0f, pz * 0.48f));
+                        Bolita(c, ante, 0, new Vector3(pz * 0.21f, pz * 0.12f, pz * 0.24f), new Vector3(-lado * pz * 0.02f, 0f, pz * 0.48f));
                     }
                     Cola(c, m, abdomen);
                     break;
@@ -79,19 +73,19 @@ namespace SP.Vida.Fauna
                     // los cuatro ojos frontales, oscuros (tapan los del esqueleto)
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        c.Elip(c.Hueso("cabeza"), 0, Vector3.one * m.Hr * 0.6f, new Vector3(s * m.Hr * 0.65f, m.Hr * 0.35f, m.Hr * 1.14f));
-                        c.Elip(c.Hueso("cabeza"), 0, Vector3.one * m.Hr * 0.3f, new Vector3(s * m.Hr * 0.28f, m.Hr * 0.3f, m.Hr * 1.4f));
+                        c.Pieza(c.Hueso("cabeza"), 0, Formas.Elipsoide(Vector3.one * m.Hr * 0.68f, 5, 4), new Vector3(s * m.Hr * 0.65f, m.Hr * 0.35f, m.Hr * 1.14f));
+                        Bolita(c, c.Hueso("cabeza"), 0, Vector3.one * m.Hr * 0.32f, new Vector3(s * m.Hr * 0.28f, m.Hr * 0.3f, m.Hr * 1.4f));
                     }
                     // abanico: dos solapas plegadas sobre el abdomen, con franjas y ocelos
                     var h = c.Hueso("abanico", abdomen, new Vector3(0f, m.Ah * 0.86f, -m.Ab * 0.45f));
                     float a = m.H * 0.62f, l = m.Ab * 0.6f, g = m.H * 0.022f;
                     c.Lamina(h, 1, g, new Vector3(-a * 0.55f, 0f, l * 0.8f), new Vector3(a * 0.55f, 0f, l * 0.8f), new Vector3(a, 0f, 0f), new Vector3(a * 0.6f, 0f, -l), new Vector3(-a * 0.6f, 0f, -l), new Vector3(-a, 0f, 0f));
                     c.Lamina(h, 2, g, new Vector3(-a * 0.7f, g, l * 0.1f), new Vector3(a * 0.7f, g, l * 0.1f), new Vector3(a * 0.6f, g, -l * 0.25f), new Vector3(-a * 0.6f, g, -l * 0.25f));
-                    for (int s = -1; s <= 1; s += 2) c.Elip(h, 2, new Vector3(a * 0.18f, g, l * 0.22f), new Vector3(s * a * 0.3f, g, -l * 0.6f));
+                    for (int s = -1; s <= 1; s += 2) Bolita(c, h, 2, new Vector3(a * 0.19f, g, l * 0.23f), new Vector3(s * a * 0.3f, g, -l * 0.6f));
                     for (int k = 4; k < 6; k++)   // tercer par: penacho claro en la punta
                     {
                         var pata = c.Hueso("pata" + k + "_b");
-                        c.Elip(pata, 1, new Vector3(m.H * 0.07f, m.H * 0.1f, m.H * 0.07f), new Vector3(0f, -m.Pata * 0.45f, 0f));
+                        Bolita(c, pata, 1, new Vector3(m.H * 0.08f, m.H * 0.11f, m.H * 0.08f), new Vector3(0f, -m.Pata * 0.45f, 0f));
                     }
                     Palpos(c, m, new Vector3(0.15f, -0.05f, 0.4f) * m.H * 0.5f, new Vector3(0f, -0.55f, 0.15f) * m.H * 0.5f, m.H * 0.06f, 1, 2);
                     break;
@@ -102,9 +96,9 @@ namespace SP.Vida.Fauna
                     c.Elip(abdomen, 0, globo, centro);
                     // reloj de arena bajo el vientre y franja roja en la caida de atras, que se ve desde arriba (pegados a las caras del abdomen)
                     for (int s = -1; s <= 1; s += 2)
-                        c.Lamina(abdomen, 1, m.H * 0.02f, new Vector3(0f, -globo.y * 0.99f, centro.z), new Vector3(-globo.x * 0.4f, -globo.y * 0.8f, centro.z + s * globo.z * 0.45f), new Vector3(globo.x * 0.4f, -globo.y * 0.8f, centro.z + s * globo.z * 0.45f));
-                    c.Lamina(abdomen, 1, m.H * 0.02f, new Vector3(-globo.x * 0.06f, globo.y * 0.95f, centro.z - globo.z * 0.08f), new Vector3(globo.x * 0.06f, globo.y * 0.95f, centro.z - globo.z * 0.08f),
-                        new Vector3(globo.x * 0.17f, globo.y * 0.66f, centro.z - globo.z * 0.49f), new Vector3(-globo.x * 0.17f, globo.y * 0.66f, centro.z - globo.z * 0.49f));
+                        c.Lamina(abdomen, 1, m.H * 0.02f, new Vector3(0f, -globo.y * 1.01f, centro.z), new Vector3(-globo.x * 0.4f, -globo.y * 0.83f, centro.z + s * globo.z * 0.45f), new Vector3(globo.x * 0.4f, -globo.y * 0.83f, centro.z + s * globo.z * 0.45f));
+                    c.Lamina(abdomen, 1, m.H * 0.02f, new Vector3(-globo.x * 0.07f, globo.y * 1f, centro.z - globo.z * 0.03f), new Vector3(globo.x * 0.07f, globo.y * 1f, centro.z - globo.z * 0.03f),
+                        new Vector3(globo.x * 0.2f, globo.y * 0.76f, centro.z - globo.z * 0.54f), new Vector3(-globo.x * 0.2f, globo.y * 0.76f, centro.z - globo.z * 0.54f));
                     Palpos(c, m, new Vector3(0.2f, 0.05f, 0.35f) * m.H * 0.6f, new Vector3(0f, -0.6f, 0.2f) * m.H * 0.6f, m.H * 0.035f, 0, 2);
                     break;
                 }
@@ -121,7 +115,7 @@ namespace SP.Vida.Fauna
                         c.Tubo(dedo, 2, Vector3.zero, new Vector3(0f, r * 0.2f, r * 1.5f), r * 0.3f, 0f);
                     }
                     Palpos(c, m, new Vector3(0.5f, 0.3f, 0.6f) * m.Pata * 0.75f, new Vector3(0f, -0.25f, 0.8f) * m.Pata * 0.75f, m.H * 0.055f, 0, 2);
-                    for (int i = 0; i < 2; i++) c.Elip(c.Hueso("brazo" + i + "_b"), 2, Vector3.one * m.H * 0.08f, new Vector3(0f, -0.25f, 0.8f) * m.Pata * 0.75f);
+                    for (int i = 0; i < 2; i++) Bolita(c, c.Hueso("brazo" + i + "_b"), 2, Vector3.one * m.H * 0.085f, new Vector3(0f, -0.25f, 0.8f) * m.Pata * 0.75f);
                     break;
                 }
                 case Amblipigio:
@@ -159,6 +153,9 @@ namespace SP.Vida.Fauna
             }
         }
 
+        // Bolita de pocos triangulos (10) para rodillas, ojos y penachos: el tope de un aracnido es de 800.
+        static void Bolita(CuerpoAnimal c, Transform h, int color, Vector3 radios, Vector3 pos) => c.Pieza(h, color, Formas.Elipsoide(radios, 5, 2), pos);
+
         static void Palpos(CuerpoAnimal c, Medidas m, Vector3 codo, Vector3 punta, float r, int color, int colorPunta)
         {
             for (int i = 0; i < 2; i++)
@@ -186,7 +183,7 @@ namespace SP.Vida.Fauna
                 padre = h; pos = fin;
             }
             var vesicula = pos + new Vector3(0f, 0f, -r * 0.9f);
-            c.Elip(padre, 2, new Vector3(r * 0.85f, r * 0.85f, r * 1.15f), vesicula);
+            Bolita(c, padre, 2, new Vector3(r * 0.95f, r * 0.95f, r * 1.2f), vesicula);
             var punta = vesicula + new Vector3(0f, r * 1.5f, -r * 1.5f);
             c.Tubo(padre, 2, vesicula + new Vector3(0f, 0f, -r * 0.7f), punta, r * 0.4f, 0f);
             c.Punta(padre, punta);
@@ -226,7 +223,8 @@ namespace SP.Vida.Fauna
             var m = new Medidas(f);
             float onda = 0f, alza = 0f, abre = 0f;
             bool marcha = clip == SP.Vida.Clips.Caminar || clip == SP.Vida.Clips.Correr;
-            if (marcha) Correteo(f, m, clip == SP.Vida.Clips.Correr, metros, p);
+            // el brinco a la carrera, mas bajo: con patas tan cortas el del esqueleto da un tiron en la rodilla
+            if (f.Id == PavoReal && clip == SP.Vida.Clips.Correr) p.Dy *= 0.35f;
             if (clip == SP.Vida.Clips.Quieto) onda = Seno(t / 1.6f);
             else if (marcha)
             {
@@ -257,22 +255,6 @@ namespace SP.Vida.Fauna
             if (f.Id == PavoReal && clip == CuerpoAnimal.Reaccion) p.Girar("abdomen", 20f);
         }
 
-        // Pasos mas cortos que los del esqueleto (mismo ciclo, sin patinar): con la rodilla por encima del cuerpo,
-        // una zancada larga a esta velocidad retuerce la pata de un cuadro al siguiente.
-        static void Correteo(FichaAnimal f, Medidas m, bool corre, float metros, Postura p)
-        {
-            bool salta = f.Marcha == "salto";
-            Marchas.Ciclo(m.Pata, corre ? f.VelCorre : f.VelPaso, salta ? 0.4f : 0.62f, corre ? 0.6f : 0.45f, out var ciclo, out var rec, out _);
-            rec = Mathf.Min(rec, m.Pata * (corre ? 0.13f : 0.35f));
-            for (int k = 0; k < m.Pares * 2; k++)
-            {
-                int i = k / 2, l = k % 2;
-                float d = salta ? (i == m.Pares - 1 ? 0f : 0.5f) : f.Marcha == "onda" ? (float)i / m.Pares + l * 0.5f : ((i + l) % 2) * 0.5f;
-                p.Apoyado[k] = Marchas.Pie(metros / ciclo + d, rec, rec / ciclo, m.Pata * 0.1f, out var z, out var y);
-                p.Pie[k] = new Vector3(0f, y / m.Pata, z / m.Pata);
-            }
-        }
-
         static void Latigo(Postura p, int i, float barre, float sube, float punta)
         {
             float s = i == 0 ? -1f : 1f;
@@ -293,7 +275,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 2; i++)
                     {
                         float s = i == 0 ? -1f : 1f, r = Seno(t * 1.25f + i * 0.5f);
-                        PieEnAire(p, f, m, 6 + i, 22f + 12f * r, -68f - 9f * r, 0.72f + 0.06f * r);
+                        PieEnAire(p, f, m, 6 + i, 22f + 12f * r, -52f - 8f * r, 0.72f + 0.06f * r);
                         Palpo(p, i, 6f * Seno(t * 0.625f + i * 0.5f), 4f);
                     }
                     break;
@@ -340,7 +322,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 2; i++)
                     {
                         float s = i == 0 ? -1f : 1f, r = Seno(t * 1.5625f + i * 0.5f);
-                        PieEnAire(p, f, m, 6 + i, -8f + 12f * Seno(t * 1.5625f + i * 0.5f + 0.25f), -70f - 9f * r, 0.75f);
+                        PieEnAire(p, f, m, 6 + i, -6f + 11f * Seno(t * 1.5625f + i * 0.5f + 0.25f), -46f - 9f * r, 0.78f);
                         p.AlzarPie(i, -s * 0.12f, 0.05f + 0.07f * Pulso(t * 0.9375f + i * 0.5f), -0.08f);
                         Palpo(p, i, 10f * r, 0f);
                     }

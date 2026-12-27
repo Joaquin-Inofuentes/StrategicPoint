@@ -129,8 +129,8 @@ namespace SP.Vida.Fauna
                     Capuchon(2);
                     for (int s = -1; s <= 1; s += 2)
                         c.Elip(cabeza, 2, new Vector3(r * 0.12f, r * 0.5f, r * 0.16f), new Vector3(s * r * 0.82f, -r * 0.4f, r * 0.4f));
-                    for (int i = 0; i < 6; i++)   // moteado del lomo
-                        c.Elip(tronco, 2, Vector3.one * g * 0.14f, new Vector3((i % 2 == 0 ? -1f : 1f) * g * 0.6f, g * 0.68f, cl * (0.2f - i * 0.1f)));
+                    for (int i = 0; i < 4; i++)   // moteado del lomo
+                        c.Elip(tronco, 2, Vector3.one * g * 0.14f, new Vector3((i % 2 == 0 ? -1f : 1f) * g * 0.6f, g * 0.68f, cl * (0.18f - i * 0.13f)));
                     c.Elip(cola, 2, new Vector3(g * 0.8f, H * 0.018f, rabo * 0.1f), new Vector3(0f, 0f, -rabo * 0.86f));
                     Digitadas(1, 0.7f, 0.2f);
                     break;
@@ -157,16 +157,17 @@ namespace SP.Vida.Fauna
         }
 
         // Porte de rapaz posada: cuerpo erguido ('erguido', grados), cabeza nivelada, cola caída y alas plegadas
-        // levantadas de atrás ('alzapunta') para que no atraviesen el piso. Además asienta el cuerpo: el esqueleto pone la cadera
-        // a pata + 0,3 g y la pata mide 1,14 pata, así que en las macizas de pata corta los dedos no llegarían.
+        // levantadas de atrás ('alzapunta') para que no atraviesen el piso.
         static void Porte(FichaAnimal f, Postura p)
         {
             float e = f.Buscar("erguido").NSeguro(0, 0f);
             p.Cabeceo -= e; p.Cuello += 0.45f * e; p.Cabeza += 0.55f * e; p.Cola += 0.6f * e;
+            // Misma cadera que arma Ave; al erguir el cuerpo sube un poco y la pata (1,12 cadera) puede quedar estirada.
             float pata = f.P(2) * f.Alto, g = f.P(7) * f.Alto * 0.5f, rad = e * Mathf.Deg2Rad;
-            float alto = pata + g * (0.75f - 0.45f * Mathf.Cos(rad)), atras = g * 0.45f * Mathf.Sin(rad), alcance = pata * 1.05f;
+            float yt = Mathf.Max(pata + g * 0.45f, g * 1.02f), cadera = yt - g * 0.45f;
+            float alto = yt - g * 0.45f * Mathf.Cos(rad), atras = g * 0.45f * Mathf.Sin(rad), alcance = cadera * 1.05f;
             float falta = alto - Mathf.Sqrt(Mathf.Max(0f, alcance * alcance - atras * atras));
-            if (falta > 0f) p.Dy -= falta / Mathf.Max(pata, f.Alto * 0.2f);
+            if (falta > 0f) p.Dy -= falta / Mathf.Max(cadera, f.Alto * 0.2f);
         }
 
         static void RecogerPuntas(FichaAnimal f, Postura p)

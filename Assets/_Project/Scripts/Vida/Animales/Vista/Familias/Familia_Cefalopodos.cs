@@ -66,9 +66,9 @@ namespace SP.Vida.Fauna
                     break;
                 }
 
-                case "cefalopodos-04":   // concha enrollada, caperuza y sifon
+                case "cefalopodos-04":   // concha enrollada, caperuza, sifon y cirros propios (la ficha pide 0 brazos: los del esqueleto pasan el tope)
                 {
-                    Abanico(c, n, nr * 0.6f);
+                    CrearCirros(c, nucleo, largo, grosor, nr);
                     float R = H * 0.46f, W = H * 0.2f;
                     var o = new Vector3(0f, H * 0.14f, -R * 0.78f);
                     c.Lamina(manto, 0, W * 1.5f, Disco(o, R, 0f, 360f, 12));
@@ -123,6 +123,33 @@ namespace SP.Vida.Fauna
                     }
                     break;
                 }
+            }
+        }
+
+        const int NumCirros = 12;
+
+        // Ramillete de cirros de dos tramos (br<j>_0, br<j>_1), hacia adelante; como en el esqueleto, el brazo corre por su -Z.
+        static void CrearCirros(CuerpoAnimal c, Transform nucleo, float largo, float grosor, float nr)
+        {
+            float tramo = largo * 0.5f, r = grosor * 0.5f;
+            for (int j = 0; j < NumCirros; j++)
+            {
+                float rumbo = (j - (NumCirros - 1) * 0.5f) * 10f, g = rumbo * Mathf.Deg2Rad;
+                var a = c.Hueso("br" + j + "_0", nucleo, new Vector3(Mathf.Sin(g) * nr * 0.5f, nr * (j % 2 == 0 ? 0.45f : -0.5f), nr * 1.05f), new Vector3(-6f - Mathf.Abs(rumbo) * 0.05f, 180f + rumbo * 0.25f, 0f));
+                var b = c.Hueso("br" + j + "_1", a, new Vector3(0f, 0f, -tramo));
+                c.Tubo(a, 0, Vector3.zero, new Vector3(0f, 0f, -tramo * 1.06f), r, r * 0.7f);
+                c.Tubo(b, 0, Vector3.zero, new Vector3(0f, 0f, -tramo), r * 0.7f, 0f);
+                c.Punta(b, new Vector3(0f, 0f, -tramo));
+            }
+        }
+
+        // Onda de los cirros con la fase y la curvatura que dejo el esqueleto en la pose.
+        static void Cirros(Postura p)
+        {
+            for (int j = 0; j < NumCirros; j++)
+            {
+                p.Girar("br" + j + "_0", p.RadOnda * 0.7f * Marchas.Seno(p.RadFase + j * 0.37f));
+                p.Girar("br" + j + "_1", p.RadOnda * Marchas.Seno(p.RadFase - 0.17f + j * 0.37f) - p.Curvar * 0.8f);
             }
         }
 
@@ -252,7 +279,8 @@ namespace SP.Vida.Fauna
                     float a = Marchas.Seno(t / 1.6f);
                     p.Cabeza += 20f * a; p.Dz += -0.3f * Marchas.Seno(t / 1.6f + 0.25f); p.Dy += 0.18f * a;
                     p.Girar("sifon", 30f * Marchas.Seno(t * 1.25f));
-                    for (int j = 0; j < 12; j++)
+                    Cirros(p);
+                    for (int j = 0; j < NumCirros; j++)
                         p.Girar("br" + j + "_0", (j % 2 == 0 ? 1f : -1f) * (10f + 14f * a), (j - 5.5f) * (3f + 3f * a));
                     break;
                 }
@@ -305,8 +333,9 @@ namespace SP.Vida.Fauna
                     if (clip == CuerpoAnimal.Reaccion)   // mete los cirros en la concha y baja la caperuza
                     {
                         p.Curvar = 0f; p.RadOnda = 4f; p.Cabeceo = 0f; p.Cabeza = 8f + 3f * Marchas.Seno(t / 1.4f);
-                        for (int j = 0; j < 12; j++) p.Desplazar("br" + j + "_0", 0f, 0f, -2.1f);
+                        for (int j = 0; j < NumCirros; j++) { p.Desplazar("br" + j + "_0", 0f, 0f, -2.1f); p.Girar("br" + j + "_1", -18f); }
                     }
+                    Cirros(p);
                     break;
                 case "cefalopodos-05":
                     Soltar(p);

@@ -23,6 +23,8 @@ namespace SP.Vida.Fauna
             var m = new M(f);
             var tronco = c.Hueso("tronco"); var cabeza = c.Hueso("cabeza"); var mandibula = c.Hueso("mandibula");
             if (f.Id != "tiburones-05" && f.Id != "tiburones-07") AletasDeLomo(c, f, m);
+            // las piezas de mandibula se miden desde (0, -0.2 alto, 0.2 lh) de la cabeza, este donde este su bisagra
+            var boca = new Vector3(0f, -m.Alto * 0.2f, m.Lh * 0.2f) - mandibula.localPosition;
             switch (f.Id)
             {
                 case "tiburones-01":   // blanco: hocico conico, dientes, agallas, segunda dorsal, pelvicas
@@ -43,7 +45,7 @@ namespace SP.Vida.Fauna
                 }
                 case "tiburones-03":   // ballena: labio ancho y plano, lunares en hileras, quillas, opercular movil
                     c.Elip(cabeza, 0, new Vector3(m.Ancho * 0.52f, m.Alto * 0.17f, m.Lh * 0.34f), new Vector3(0f, m.Alto * 0.06f, m.Lh * 0.82f));
-                    c.Elip(mandibula, 1, new Vector3(m.Ancho * 0.48f, m.Alto * 0.07f, m.Lh * 0.3f), new Vector3(0f, 0f, m.Lh * 0.72f));
+                    c.Elip(mandibula, 1, new Vector3(m.Ancho * 0.48f, m.Alto * 0.07f, m.Lh * 0.3f), boca + new Vector3(0f, 0f, m.Lh * 0.72f));
                     Lunares(c, f, m);
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -67,6 +69,14 @@ namespace SP.Vida.Fauna
                     c.Punta(latigo, new Vector3(0f, l * 0.3f, -l * 0.52f));
                     Agallas(c, tronco, m, 5);
                     AletasChicas(c, m, 0.14f, 0.3f);
+                    // morro corto en punta, cejas sobre los ojos grandes, anal y las dos pinzas de las pelvicas
+                    c.Tubo(cabeza, 0, new Vector3(0f, 0f, m.Lh * 0.75f), new Vector3(0f, -m.Alto * 0.03f, m.Lh * 1.3f), m.Alto * 0.24f, 0f);
+                    c.Lamina(c.Hueso("v4"), 1, m.H * 0.012f, new Vector3(0f, -m.Alto * 0.12f, 0f), new Vector3(0f, -m.Alto * 0.4f, -m.Seg * 1.1f), new Vector3(0f, -m.Alto * 0.1f, -m.Seg));
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        c.Elip(cabeza, 0, new Vector3(m.Ancho * 0.1f, m.Alto * 0.06f, m.Lh * 0.2f), new Vector3(s * m.Ancho * 0.36f, m.Alto * 0.23f, m.Lh * 0.53f));
+                        c.Tubo(c.Hueso("v2"), 1, new Vector3(s * m.Ancho * 0.18f, -m.Alto * 0.3f, -m.Seg * 0.6f), new Vector3(s * m.Ancho * 0.2f, -m.Alto * 0.46f, -m.Seg * 2f), m.Alto * 0.045f, m.Alto * 0.015f);
+                    }
                     break;
                 }
                 case "tiburones-05":   // duende: pala plana sobre la boca, mandibula superior propia con dientes de aguja, cola baja y larga
@@ -77,12 +87,12 @@ namespace SP.Vida.Fauna
                     c.Punta(cabeza, new Vector3(0f, y, z + t * 1.08f));
                     var maxilar = c.Hueso("maxilar", cabeza, new Vector3(0f, -m.Alto * 0.22f, m.Lh * 0.5f));
                     c.Elip(maxilar, 1, new Vector3(m.Ancho * 0.24f, m.Alto * 0.07f, m.Lh * 0.34f), new Vector3(0f, 0f, m.Lh * 0.12f));
-                    c.Elip(mandibula, 0, new Vector3(m.Ancho * 0.25f, m.Alto * 0.08f, m.Lh * 0.36f), new Vector3(0f, -m.Alto * 0.04f, m.Lh * 0.47f));
+                    c.Elip(mandibula, 0, new Vector3(m.Ancho * 0.25f, m.Alto * 0.08f, m.Lh * 0.36f), boca + new Vector3(0f, -m.Alto * 0.04f, m.Lh * 0.47f));
                     for (int i = -3; i <= 3; i++)
                     {
                         float x = i * m.Ancho * 0.065f, fondo = m.Lh * (0.42f - 0.025f * i * i);
                         c.Tubo(maxilar, 1, new Vector3(x, 0f, fondo), new Vector3(x * 1.1f, -m.Alto * 0.17f, fondo + m.Lh * 0.05f), m.Alto * 0.022f, 0f);
-                        c.Tubo(mandibula, 1, new Vector3(x, -m.Alto * 0.04f, fondo + m.Lh * 0.35f), new Vector3(x * 1.1f, m.Alto * 0.1f, fondo + m.Lh * 0.4f), m.Alto * 0.02f, 0f);
+                        c.Tubo(mandibula, 1, boca + new Vector3(x, -m.Alto * 0.04f, fondo + m.Lh * 0.35f), boca + new Vector3(x * 1.1f, m.Alto * 0.1f, fondo + m.Lh * 0.4f), m.Alto * 0.02f, 0f);
                     }
                     var caudal = c.Hueso("caudal");
                     float l = f.P(3) * m.H;
@@ -97,6 +107,14 @@ namespace SP.Vida.Fauna
                     float z = m.Lh * 0.9f + f.Buscar("sierra").NSeguro(0, 0.3f) * m.L * 0.45f;
                     for (int s = -1; s <= 1; s += 2)
                         c.Tubo(cabeza, 2, new Vector3(s * m.Ancho * 0.1f, 0f, z), new Vector3(s * m.Ancho * 0.45f, -m.Alto * 0.4f, z - m.Alto * 0.15f), m.Alto * 0.04f, 0f);
+                    // entre diente y diente grande de la sierra va uno chico
+                    float largo = f.Buscar("sierra").NSeguro(0, 0.3f) * m.L;
+                    for (int i = 0; i < 6; i++)
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float zd = m.Lh + largo * (i + 0.5f) / 6.5f;
+                            c.Tubo(cabeza, 2, new Vector3(s * m.Ancho * 0.11f, 0f, zd), new Vector3(s * m.Ancho * 0.21f, 0f, zd), m.Alto * 0.024f, 0f);
+                        }
                     Agallas(c, tronco, m, 6);
                     AletasChicas(c, m, 0.42f, 0.2f);
                     break;
