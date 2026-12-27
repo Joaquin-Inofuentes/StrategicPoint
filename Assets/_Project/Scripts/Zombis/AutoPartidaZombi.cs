@@ -33,6 +33,7 @@ namespace SP.Zombis
             Application.logMessageReceived += Registro;
             Time.captureDeltaTime = Dt;
             juego.Camara.targetTexture = destino;
+            juego.Camara.enabled = false;   // solo dibuja al sacar una foto: sin GPU cada cuadro cuesta caro
             StartCoroutine(Correr());
         }
 
@@ -56,7 +57,7 @@ namespace SP.Zombis
             while (nivel.Fase != FaseDelNivel.Completado && nivel.Tiempo < TopeDeSegundos)
             {
                 juego.Avanzar(default, Dt);
-                if (nivel.Fase != fase) { informe.AppendLine($"{nivel.Tiempo:0}s {nivel.Fase} (bajas {nivel.Bajas}, reanimados {nivel.Reanimados}, derrotas {nivel.Derrotas})"); fase = nivel.Fase; enFase = 0f; }
+                if (nivel.Fase != fase) { informe.AppendLine($"{nivel.Tiempo:0}s {nivel.Fase} (bajas {nivel.Bajas}, reanimados {nivel.Reanimados}, derrotas {nivel.Derrotas})"); Debug.Log($"[AutoPartidaZombi] {nivel.Tiempo:0}s {nivel.Fase}"); fase = nivel.Fase; enFase = 0f; }
                 enFase += Dt;
                 string toma = null;
                 if (fase == FaseDelNivel.Refugio && enFase > 0.4f) toma = "2_refugio";
@@ -97,8 +98,8 @@ namespace SP.Zombis
         {
             sacadas.Add(nombre);
             if (!dibuja) yield break;
+            juego.Camara.enabled = true;
             for (int i = 0; i < 4; i++) yield return null;   // animaciones, luces y lienzo al dia
-            yield return new WaitForEndOfFrame();
             var pedido = new RenderPipeline.StandardRequest { destination = destino };
             RenderPipeline.SubmitRenderRequest(juego.Camara, pedido);
             var img = new Texture2D(1280, 720, TextureFormat.RGB24, false);
@@ -108,6 +109,8 @@ namespace SP.Zombis
             RenderTexture.active = antes;
             File.WriteAllBytes(Path.Combine(carpeta, nombre + ".png"), img.EncodeToPNG());
             Destroy(img);
+            juego.Camara.enabled = false;
+            Debug.Log("[AutoPartidaZombi] foto " + nombre);
         }
     }
 }
