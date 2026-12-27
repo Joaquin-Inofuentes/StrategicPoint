@@ -52,7 +52,7 @@ namespace SP.Vfx
         {
             var pos = heli.transform.position;
             if (!Physics.Raycast(pos + Vector3.down * 2f, Vector3.down, out var piso, 18f, ~0, QueryTriggerInteraction.Ignore)) return 0;
-            Vfx.Caida(piso.point, Mathf.Lerp(3f, 1.2f, piso.distance / 18f));
+            Vfx.Caida(piso.point, Mathf.Lerp(1.8f, 0.9f, piso.distance / 18f));
             return 1;
         }
 
@@ -67,7 +67,7 @@ namespace SP.Vfx
             {
                 float a = (pasada * 4 + i) * 0.618f;
                 var p = centro + lado * ((Mathf.Repeat(a, 1f) - 0.5f) * 24f) + Vector3.up * (Mathf.Repeat(a * 7f, 1f) * 4f - 1f) + d * ((Mathf.Repeat(a * 3f, 1f) - 0.5f) * 20f);
-                Vfx.Trazador(p, p + d * 3.5f, new Color(0.85f, 0.9f, 1f, 0.22f), 0.04f);
+                if ((p - centro).sqrMagnitude > 36f) Vfx.Trazador(p, p + d * 2.5f, new Color(0.85f, 0.9f, 1f, 0.16f), 0.025f);   // cerca de la camara se ven enormes
             }
             return 4;
         }
