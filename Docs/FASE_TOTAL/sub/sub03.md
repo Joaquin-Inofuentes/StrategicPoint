@@ -19,7 +19,9 @@
 - Determinismo: dos corridas de 80 ms dan la misma huella. A 200 ms se corre una vez.
 - Capítulos completados; arenas: 5 olas con jefe. Anfitrión sube 4,8 a 9,9 KB/s; atraso máximo 2 fotos (80 ms) y 5 (200 ms).
 
-Otras: `COH-RED` 9/9, `COH-ZOL` 9/9. Fallas que NO son de esta rama: `COH-ZOM-01` (dos archivos de `Rts/`), `COH-BES-07/12/13` (salen iguales en 79f11d44), `verificar_estatico.py` (4 hallazgos en archivos ajenos). La suite `HeadlessTestRunner.RunAll` no se corrió.
+Tras el merge de la principal (4a18fe5c, commit 193ea7a2): `TOT-RED-SIMULADA` 8/8, `COH-RED` 9/9, `COH-ZOL` 9/9, `COH-ZOM` 28/28, `COH-BES` 12/13 (`COH-BES-12`, de la línea base). `HeadlessTestRunner.RunAll`: 4 fallas de higiene, las de la línea base. La coherencia completa no se corrió entera.
+
+El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra); sus peligros no. No se probó una arena en red con el bestiario activo.
 
 ## Límites
 - Dos personas = el anfitrión (manejado por el bot del nivel) y un cliente (bot). El bot del cliente mira el estado del anfitrión: la latencia afecta sus órdenes, no lo que ve.
