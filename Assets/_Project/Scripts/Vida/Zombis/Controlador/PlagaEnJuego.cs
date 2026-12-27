@@ -11,9 +11,9 @@ namespace SP.Vida.Plaga
     public static class PlagaEnJuego
     {
         public const string Clave = "sp_plaga";
-        public const int Tope = 6, TopePorTipo = 1;
-        public const float CadaEnOlas = 9f, CadaEnCapitulo = 30f;
-        public const float Aguante = 4f, Prisa = 1.35f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
+        public const int Tope = 3, TopePorTipo = 1;
+        public const float CadaEnOlas = 18f, CadaEnCapitulo = 45f;
+        public const float Aguante = 2.5f, Prisa = 1.2f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
         static bool? activa;
         public static bool Activa
         {
@@ -29,12 +29,35 @@ namespace SP.Vida.Plaga
         static readonly List<FichaZombi> elegibles = new List<FichaZombi>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { activa = null; partida = null; }
+        static void Reiniciar() { activa = null; partida = null; enterrados.Clear(); }
+
+        // Sus proyectiles y charcos lo siguen usando: un zombi retirado queda apagado hasta que todos vencieron.
+        public const float SegundosEnterrado = 45f;
+        static readonly List<(ZombiVida z, float desde)> enterrados = new List<(ZombiVida, float)>();
+        static float reloj;
+        static int derrotas;
+
+        public static bool Enterrar(Infectado e)
+        {
+            if (!(e is ZombiVida z)) return false;
+            enterrados.Add((z, reloj));
+            return true;
+        }
+
+        static void Barrer(float dt)
+        {
+            reloj += dt;
+            while (enterrados.Count > 0 && reloj - enterrados[0].desde > SegundosEnterrado)
+            {
+                if (enterrados[0].z != null) CampoDeEfectos.Destruir(enterrados[0].z.gameObject);
+                enterrados.RemoveAt(0);
+            }
+        }
 
         static void Arrancar(object quien, Transform padre, int semilla, IReadOnlyList<SupervivienteZombi> equipo, System.Func<Vector3, Infectado> cria)
         {
             if (partida == quien) return;
-            partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0;
+            partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0; derrotas = 0; enterrados.Clear();
             CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
             EstadosDeVictima.AlLevantarseInfectado = donde => cria?.Invoke(donde);
             if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);
@@ -44,6 +67,7 @@ namespace SP.Vida.Plaga
         {
             Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
             CampoDeEfectos.Paso(dt, a.Supervivientes);
+            Barrer(dt);
             if (!Activa || a.Estado != EstadoDeOlas.Ola) return;
             if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
             proximo -= dt;
@@ -56,12 +80,14 @@ namespace SP.Vida.Plaga
         public static void Capitulo(NivelZombi n, float dt)
         {
             Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+            if (derrotas != n.Derrotas) { derrotas = n.Derrotas; CampoDeEfectos.Limpiar(); }   // vuelta al punto de control: sin charcos viejos
             CampoDeEfectos.Paso(dt, n.Supervivientes);
+            Barrer(dt);
             if (!Activa || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
             proximo -= dt;
             if (proximo > 0f) return;
             proximo = CadaEnCapitulo;
-            if (Vivos(n.Especiales) >= 2) return;
+            if (Vivos(n.Especiales) >= (n.Capitulo == 1 ? 1 : 2)) return;
             foreach (var t in n.Apariciones)
             {
                 float cerca = float.MaxValue;
