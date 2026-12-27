@@ -142,13 +142,13 @@ namespace SP.Secuencias
 
             Intro = new[]
             {
-                new Plano(4.5f, new Vector3(-34f, 6f, 30f), new Vector3(-24f, 4f, 14f), new Vector3(0f, 2f, -4f), new Vector3(0f, 2f, -8f), "CAPITÁN LUNA", "Tres camiones con las turbinas de repuesto. Sin ellas la ciudad queda a oscuras."),
+                new Plano(4.5f, new Vector3(-34f, 6f, 30f), new Vector3(-24f, 4f, 14f), new Vector3(0f, 2f, -4f), new Vector3(0f, 2f, -8f), "CAPITAN LUNA", "Tres camiones con las turbinas de repuesto. Sin ellas la ciudad queda a oscuras."),
                 new Plano(4f, new Vector3(20f, 27f, 12f), new Vector3(30f, 29f, 0f), new Vector3(42f, 26f, -4f), new Vector3(40f, 26f, -2f), "SOSA", "Puerta abierta y arma montada. Vos poné el ojo, yo vuelo."),
-                new Plano(4f, new Vector3(16f, 14f, -40f), new Vector3(10f, 10f, -28f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 40f), "CAPITÁN LUNA", "Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire."),
+                new Plano(4f, new Vector3(16f, 14f, -40f), new Vector3(10f, 10f, -28f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 40f), "CAPITAN LUNA", "Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire."),
             };
             Final = new[]
             {
-                new Plano(4.5f, new Vector3(-22f, 9f, -26f), new Vector3(-14f, 6f, -8f), new Vector3(0f, 2f, 10f), new Vector3(0f, 4f, 60f), "CAPITÁN LUNA", "Convoy en la represa. Las turbinas llegaron enteras."),
+                new Plano(4.5f, new Vector3(-22f, 9f, -26f), new Vector3(-14f, 6f, -8f), new Vector3(0f, 2f, 10f), new Vector3(0f, 4f, 60f), "CAPITAN LUNA", "Convoy en la represa. Las turbinas llegaron enteras."),
                 new Plano(5f, new Vector3(26f, 16f, -30f), new Vector3(34f, 30f, -46f), new Vector3(20f, 20f, 0f), new Vector3(0f, 14f, 70f), "SOSA", "Buen pulso, artillero. Volvemos a casa antes de que prendan las luces."),
             };
         }
@@ -231,7 +231,7 @@ namespace SP.Secuencias
             {
                 TrenLlego = true;
                 convoy = Mathf.Max(0f, convoy - 40f);
-                Hud.Cartel("EL TREN EMBISTIÓ AL CONVOY", 3f);
+                Hud.Cartel("EL TREN EMBISTIO AL CONVOY", 3f);
             }
             if (!TrenDetenido && !TrenLlego) return;
             foreach (var v in vagones) if (v.Vivo) Retirar(v);

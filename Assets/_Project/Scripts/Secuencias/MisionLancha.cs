@@ -10,7 +10,7 @@ namespace SP.Secuencias
     {
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoLancha.Iniciar(this);
         public override string Id => "lancha";
-        public override string Titulo => "RÍO ABAJO";
+        public override string Titulo => "RIO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
         public override float Meta => 6300f;   // a fondo (hasta 25 m/s con rapidos) son mas de 4 minutos
         public override float[] PuntosDeControl => new[] { 1050f, 2100f, 3150f, 4200f, 5250f };

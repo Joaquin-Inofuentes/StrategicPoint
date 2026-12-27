@@ -212,7 +212,7 @@ namespace SP.Secuencias
             Ver(s.Fase == FaseDeSecuencia.Final, $"{s.Id}: el piloto llega al final ({s.Tiempo:0}s de mision)");
             yield return Cuadros(3);
             yield return SaltarCinematica(s, FaseDeSecuencia.Completada);
-            Ver(Buscar("MENÚ PRINCIPAL") != null && Cursor.visible, s.Id + ": pantalla de resultado con el mouse libre");
+            Ver(Buscar("MENU PRINCIPAL") != null && Cursor.visible, s.Id + ": pantalla de resultado con el mouse libre");
         }
 
         IEnumerator Correr()
@@ -248,7 +248,7 @@ namespace SP.Secuencias
             Ver(!s.Pausado && Time.timeScale == 1f, "CONTINUAR reanuda");
             yield return Pausar(s);
             bool comodidad = s.Comodidad;
-            yield return Clic(comodidad ? "HORIZONTE ESTABLE: SÍ" : "HORIZONTE ESTABLE: NO");
+            yield return Clic(comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO");
             Ver(s.Comodidad != comodidad && s.Pausado, "la opcion de horizonte estable cambia sin salir de la pausa");
             yield return Foto("5b_pausa_horizonte");
             s.PonerComodidad(comodidad);
@@ -280,10 +280,10 @@ namespace SP.Secuencias
                     yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
                     yield return Terminar(s);
                 }
-                if (i + 1 < escenas.Length) yield return Clic("SIGUIENTE MISIÓN");
+                if (i + 1 < escenas.Length) yield return Clic("SIGUIENTE MISION");
             }
 
-            yield return Clic("MENÚ PRINCIPAL");
+            yield return Clic("MENU PRINCIPAL");
             yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Buscar(SP.UI.Modos.PantallaDeModos.NombreDelBoton) != null, "MENU PRINCIPAL vuelve al menu");
             yield return AbrirVentana();
             var primera = Buscar(escenas[0]);
@@ -294,7 +294,7 @@ namespace SP.Secuencias
             s = Mision();
             yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
             yield return Pausar(s);
-            yield return Clic("MENÚ PRINCIPAL");
+            yield return Clic("MENU PRINCIPAL");
             yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Time.timeScale == 1f && !AudioListener.pause, "desde la pausa vuelve al menu sin quedar frenado");
 
             foreach (var p in premios) if (p.Value == 0) PlayerPrefs.DeleteKey("sp_secuencia_" + p.Key);
