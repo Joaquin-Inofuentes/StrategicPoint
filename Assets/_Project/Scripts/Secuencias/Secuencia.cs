@@ -456,6 +456,7 @@ namespace SP.Secuencias
 
         protected void Explosion(Vector3 p, float r)
         {
+            SP.Vfx.VfxModos.ExplosionDeSecuencia(p, r);
             Particula(p, r * 0.4f, r * 1.5f, 0.3f, Vector3.zero, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
             for (int i = 0; i < 5; i++) Particula(p + AlAzar() * r * 0.4f, r * 0.4f, r * 1.1f, 0.9f, AlAzar() * 1.5f + Vector3.up * 2.5f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
             for (int i = 0; i < 9; i++) Particula(p, 0.22f, 0.08f, 0.8f, AlAzar() * 9f + Vector3.up * 6f, Piezas.Acero, 18f, true);

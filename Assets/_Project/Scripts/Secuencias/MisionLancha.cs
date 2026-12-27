@@ -224,6 +224,7 @@ namespace SP.Secuencias
                 if (!m.Tocada && m.Z > Avance + 10f && !Sembrada(m)) Sembrar(m);
             }
             Colocar();
+            SP.Vfx.VfxModos.Seguir(lancha, SP.Vfx.EstelaVfx.Agua, 1.8f);
             estela -= dt;
             if (estela <= 0f)
             {

@@ -175,7 +175,7 @@ namespace SP.Secuencias
             if (altura > 0f || subida > 0f)
             {
                 altura += subida * dt; subida -= 20f * dt;
-                if (altura <= 0f) { altura = 0f; subida = 0f; sacudida = 0.3f; }
+                if (altura <= 0f) { altura = 0f; subida = 0f; sacudida = 0.3f; SP.Vfx.VfxModos.Barro(Punto(Avance, Lateral, 0.1f)); }
             }
             foreach (var o in Obstaculos)
             {
@@ -187,6 +187,7 @@ namespace SP.Secuencias
                 Explosion(Punto(o.Z, Lateral, 0.6f), 0.7f);
             }
             Colocar(dt);
+            SP.Vfx.VfxModos.Seguir(moto, SP.Vfx.EstelaVfx.Polvo, 1.2f);
             polvo -= dt;
             if (polvo <= 0f && altura <= 0f)
             {

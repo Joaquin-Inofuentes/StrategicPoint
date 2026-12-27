@@ -380,7 +380,7 @@ namespace SP.Bestiario
             bool aTiro = dist <= Alcanza && dist >= a.Minimo && (!aDistancia || Vision.Libre(Pecho, o.transform.position))
                 && (Ficha.Ataque != Ataque.Cable || o.AgarradoPor == null);
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
-            if (Amague <= 0f) Voces.Sonar(Ficha, 1, Pecho);
+            if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza, Forma.Acento); }
             Amague += dt;
             Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
@@ -549,6 +549,7 @@ namespace SP.Bestiario
                 if (BajoTierra) Enterrar(false);
                 if (Oculto) { Oculto = false; Dibujar(); }
                 Voces.Sonar(Ficha, 2, Pecho);
+                SP.Vfx.VfxModos.Muerte(transform.position);
                 Desatar(objetivos);
             }
             base.Paso(dt, objetivos);   // cuenta el tiempo muerto
