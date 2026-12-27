@@ -133,7 +133,7 @@ namespace SP.Mil.Piezas.EditorMil
             }
         }
 
-        // Cuadros 1280x720 de 10 piezas en uso por cada bloque de 100 (Temp/mil_video/<bloque>/f0000.jpg); ffmpeg los une despues.
+        // Cuadros 1280x720 de 10 piezas en uso por cada bloque de 100 (Logs/mil_video/<bloque>/f0000.jpg); ffmpeg los une despues.
         public static void Video()
         {
             var ids = Aceptados();
@@ -142,7 +142,7 @@ namespace SP.Mil.Piezas.EditorMil
             {
                 var lote = ids.Skip(bloque * 100).Take(100).ToList();
                 var elegidas = Enumerable.Range(0, Math.Min(10, lote.Count)).Select(k => lote[k * lote.Count / Math.Min(10, lote.Count)]).ToList();
-                var carpeta = $"Temp/mil_video/{bloque * 100 + lote.Count:0000}";
+                var carpeta = $"Logs/mil_video/{bloque * 100 + lote.Count:0000}";
                 Directory.CreateDirectory(carpeta);
                 int cuadro = 0;
                 foreach (var id in elegidas) cuadro = Escena(id, rt, carpeta, cuadro);
