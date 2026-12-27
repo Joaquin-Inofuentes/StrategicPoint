@@ -79,8 +79,19 @@ namespace SP.Ambiente
             t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 28; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
             t.color = new Color(1f, 0.75f, 0.15f); t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
             t.GetComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f);
-            t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.72f);
+            t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.66f);   // [sub19] a 0.72 pisaba el cartel del capitulo
             return t;
+        }
+
+        // [sub19] Con la zona entera (80 x 160 m) 10 escombros no golpeaban a nadie: la pared de viento acompaña al grupo.
+        public const float LadoDeLaPared = 30f;
+        public static void Acompanar(Huracan h, NivelZombi nivel)
+        {
+            Vector3 suma = Vector3.zero; int n = 0;
+            foreach (var s in nivel.Supervivientes) if (s != null && s.Vivo) { suma += s.transform.position; n++; }
+            if (n == 0) return;
+            suma /= n;
+            h.Centro = new Vector3(suma.x, 2f, suma.z); h.Tamano = new Vector3(LadoDeLaPared, 30f, LadoDeLaPared);
         }
 
         // Solo sopla mientras se juega: ni en cinematicas, pausa, refugio inicial o final.
@@ -94,7 +105,7 @@ namespace SP.Ambiente
             reloj = juego.Nivel.Tiempo;
             bool sopla = !juego.EnCinematica && !juego.Pausado && Sopla(juego.Nivel.Fase);
             if (huracan.gameObject.activeSelf != sopla) huracan.gameObject.SetActive(sopla);
-            if (sopla) huracan.Paso(dt);
+            if (sopla) { Acompanar(huracan, juego.Nivel); huracan.Paso(dt); }
             if (huracan.Rafagas > rafagas) { rafagas = huracan.Rafagas; GameLog.Line($"[Ambiente] rafaga {rafagas}, escombros que golpearon: {huracan.Impactos}"); }
             var camara = juego.Camara;
             if (camara != null && lienzo.worldCamera != camara) { lienzo.worldCamera = camara; lienzo.planeDistance = camara.nearClipPlane + 0.03f; }

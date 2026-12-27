@@ -165,6 +165,34 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("TOT-AMB-PARED una pared entre el actor y el viento protege del empuje y de los escombros del huracan")]
+        static string TotAmbPared()
+        {
+            (float movido, int dano) Probar(bool conPared)
+            {
+                LimpiarAmbiente();
+                var h = PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Centro = Vector3.zero; x.Tamano = new Vector3(20f, 10f, 20f); x.Objetos = 60; x.SegundosDeCalma = 1f; x.Direccion = Vector3.right; x.RafagasAntesDelOjo = 99; });
+                if (conPared)
+                {
+                    var pared = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    pared.transform.position = new Vector3(-1.2f, 2f, 0f); pared.transform.localScale = new Vector3(0.4f, 4f, 8f);
+                }
+                var cuerpos = new List<Health>();
+                for (int i = -3; i <= 3; i++) cuerpos.Add(MunecoDeAmbiente(new Vector3(0f, 0f, i * 0.8f)));
+                var antes = cuerpos.Select(c => c.transform.position).ToList();
+                CorrerPeligro(h, 40f);
+                float movido = 0f; int dano = 0;
+                for (int i = 0; i < cuerpos.Count; i++) { movido = Mathf.Max(movido, (cuerpos[i].transform.position - antes[i]).magnitude); dano += 100 - cuerpos[i].Current; }
+                return (movido, dano);
+            }
+            var sin = Probar(false);
+            var con = Probar(true);
+            LimpiarAmbiente();
+            Debug.Log($"[Ambiente] pared: sin ella movidos {sin.movido:0.00} m y dano {sin.dano}; con ella {con.movido:0.00} m y dano {con.dano}");
+            if (sin.dano == 0 || sin.movido < 0.5f) return "sin pared no paso nada: la prueba no prueba nada";
+            return con.dano == 0 && con.movido < 0.001f ? null : $"detras de la pared: movido {con.movido:0.00} m, dano {con.dano}";
+        }
+
         [Coherencia("TOT-AMB-TREN cumple el horario en 10 pasadas, mata en la via y no a 2 m del borde")]
         static string TotAmbTren()
         {
@@ -220,6 +248,19 @@ namespace SP.EditorTools
             LimpiarAmbiente();
             return Mathf.Abs(conViento.x - esperado) <= esperado * 0.1f && Mathf.Abs(real - esperado) <= esperado * 0.1f ? null
                 : $"previa {conViento.x:0.00}, real {real:0.00}, esperado {esperado:0.00}";
+        }
+
+        [Coherencia("TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros")]
+        static string TotAmbHumo()
+        {
+            LimpiarAmbiente();
+            var punto = new Vector3(0f, 1f, 0f);
+            var antes = SP.Efectos.CB28_Viento.VientoEn(punto);
+            var h = PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.Direccion = Vector3.right; x.VientoBase = 10f; });
+            h.Paso(DtDeAmbiente);
+            var suma = SP.Efectos.CB28_Viento.VientoEn(punto) - antes;
+            LimpiarAmbiente();
+            return (suma - Vector3.right * 10f).magnitude < 0.5f ? null : "el viento del peligro no llega: " + suma;
         }
 
         [Coherencia("TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas")]

@@ -26,6 +26,22 @@ namespace SP.Bestiario
         // Cuantos de este tipo puede haber vivos a la vez (R6): los cuerpos grandes, uno solo.
         public int TopeSimultaneo => Silueta == Silueta.Coloso || Silueta == Silueta.Centauro || Silueta == Silueta.Jorobado ? 1 : 2;
 
+        // La respuesta declarada, en jugadas: las de sus cinco modulos. Sin ninguna, su respuesta es «fuego directo».
+        public IEnumerable<Maniobra> Maniobras
+        {
+            get
+            {
+                yield return ManiobrasDeModulo.Locomocion[(int)Locomocion]; yield return ManiobrasDeModulo.Ataque[(int)Ataque];
+                yield return ManiobrasDeModulo.Defensa[(int)Defensa]; yield return ManiobrasDeModulo.Habilidad[(int)Habilidad];
+                yield return ManiobrasDeModulo.Muerte[(int)Muerte];
+            }
+        }
+
+        public bool FuegoDirecto
+        {
+            get { foreach (var m in Maniobras) if (m.Que != Tactica.Nada) return false; return true; }
+        }
+
         public string Mecanica => $"{Locomocion}+{Ataque}+{Defensa}+{Habilidad}+{Muerte}";
 
         public string Descripcion

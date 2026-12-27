@@ -4,11 +4,17 @@ using SP.Combat;
 namespace SP.Ambiente
 {
     // Lo que el jugador (teclado, mando o bot) le pide al personaje en un paso.
+    // Lo del personaje viaja en un ComandoDeJugador (listo para red, R7); saltar y correr son propios de estas demos.
     public struct MandoAmbiente
     {
-        public Vector2 mover;
-        public float rumbo, elevacion;
-        public bool disparar, usar, saltar, recargar, correr;
+        public SP.Red.ComandoDeJugador comando;
+        public bool saltar, correr;
+        public Vector2 mover { get => comando.Mover; set => comando.Mover = value; }
+        public float rumbo { get => comando.Rumbo; set => comando.Rumbo = value; }
+        public float elevacion { get => comando.Elevacion; set => comando.Elevacion = value; }
+        public bool disparar { get => comando.Disparar; set => comando.Disparar = value; }
+        public bool usar { get => comando.Usar; set => comando.Usar = value; }
+        public bool recargar { get => comando.Recargar; set => comando.Recargar = value; }
     }
 
     // Personaje en primera persona de los niveles de demostracion. Pivote en los pies.

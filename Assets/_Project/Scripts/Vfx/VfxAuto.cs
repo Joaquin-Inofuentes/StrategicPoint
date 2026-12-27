@@ -20,6 +20,8 @@ namespace SP.Vfx
         static Scene escenaVista;
 
         public static bool Enganchado => enganchado;
+        public static bool EnPrueba;   // las pruebas fuerzan el enganche fuera de Play
+        public static int Impactos { get; private set; }
         public static int Caidas { get; private set; }
         public static int Curaciones { get; private set; }
 
@@ -67,6 +69,7 @@ namespace SP.Vfx
 
         static bool EnJuego()
         {
+            if (EnPrueba) return true;
             if (!Application.isPlaying) return false;
             var activa = SceneManager.GetActiveScene();
             if (activa != escenaVista)   // .name crea un string: se pide solo al cambiar de escena
@@ -86,6 +89,7 @@ namespace SP.Vfx
             ultimo = ahora;
             if (cupo < 1f) return;
             cupo -= 1f;
+            Impactos++;
             Vfx.ImpactoEn(col, punto, normal, 0.8f);
         }
 
@@ -95,7 +99,7 @@ namespace SP.Vfx
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
-            if (AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) return;
+            if (Vfx.ApagadoPor(Environment.GetCommandLineArgs())) return;
             Enganchar();
             VfxVigia.Crear();
         }

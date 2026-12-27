@@ -48,7 +48,13 @@ namespace SP.Rts
             Camara.fieldOfView = 45f; Camara.nearClipPlane = 1f; Camara.farClipPlane = 400f;
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = director.Mapa.Cielo;
             go.AddComponent<AudioListener>();
-            Foco = director.Mapa.Bases[(int)Mio] * 0.85f;
+            // Los iconos del minimapa y las esferas de ruta no son parte de la escena; los rombos de los soldados (siempre encima)
+            // tapaban el HUD: aqui el bando lo marcan los anillos.
+            Camara.cullingMask &= ~LayerMask.GetMask("Minimap", "Waypoints");
+            SP.Presentation.RomboVisibilidad.Suprimidos = true;
+            // Sin correr la base hacia abajo: quedaba tapada por el panel de seleccion.
+            var casa = director.Mapa.Bases[(int)Mio];
+            Foco = new Vector3(casa.x * 0.85f, 0f, casa.z);
             Encuadrar();
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
@@ -62,7 +68,11 @@ namespace SP.Rts
             Camara.transform.SetPositionAndRotation(Foco - rot * Vector3.forward * Distancia, rot);
         }
 
-        void OnDestroy() { if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f); }
+        void OnDestroy()
+        {
+            SP.Presentation.RomboVisibilidad.Suprimidos = false;
+            if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f);
+        }
 
         void Update()
         {
