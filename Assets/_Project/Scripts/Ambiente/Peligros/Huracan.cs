@@ -142,7 +142,7 @@ namespace SP.Ambiente
                 else if (Fase == FaseDelHuracan.Aviso) { Fase = FaseDelHuracan.Rafaga; Rafagas++; enTanda++; }
                 else if (Fase == FaseDelHuracan.Rafaga) Fase = enTanda >= RafagasAntesDelOjo ? FaseDelHuracan.Ojo : FaseDelHuracan.Calma;
                 else { Fase = FaseDelHuracan.Aviso; DeVuelta = !DeVuelta; enTanda = 0; Soplar(); }
-                if (Fase == FaseDelHuracan.Aviso) KitDeAmbiente.SonarEn("alerta", Camara(), 0.7f);
+                if (Fase == FaseDelHuracan.Aviso) SP.Sonido.SonidosDeAmbiente.Huracan();
             }
             Intensidad = Mathf.MoveTowards(Intensidad, Fase == FaseDelHuracan.Rafaga ? 1f : Fase == FaseDelHuracan.Aviso ? 0.25f : 0f, dt * 2.5f);
             sinOjo = Mathf.MoveTowards(sinOjo, Fase == FaseDelHuracan.Ojo ? 0f : 1f, dt * 1.5f);

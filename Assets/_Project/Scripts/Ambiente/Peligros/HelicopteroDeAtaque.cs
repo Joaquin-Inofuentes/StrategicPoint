@@ -188,7 +188,7 @@ namespace SP.Ambiente
                     if (reloj >= EntreRafagas)
                     {
                         Blanco = BuscarBlanco();
-                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; KitDeAmbiente.SonarEn("alerta", Blanco.transform.position, 0.6f); }
+                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; SP.Sonido.SonidosDeAmbiente.Helicoptero(Blanco.transform.position); }
                         else reloj = EntreRafagas - 0.4f;
                     }
                     break;
