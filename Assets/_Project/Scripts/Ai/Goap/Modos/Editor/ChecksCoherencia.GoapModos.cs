@@ -20,9 +20,9 @@ namespace SP.EditorTools
     // GOAP en los modos (Ai/Goap/Modos). Cada modo se abre y se corre sin graficos, en modo Editor, con su propio director.
     public static partial class ChecksCoherencia
     {
-        const string Escenas = "Assets/_Project/Scenes/";
+        const string GoapEscenas = "Assets/_Project/Scenes/";
 
-        static string ConModos(Func<string> prueba)
+        static string GoapConModos(Func<string> prueba)
         {
             InterruptorGoap.Forzado = true;
             ServicioGoap.Reiniciar(); ActivadorGoap.Reiniciar(); ActorRegistry.Clear();
@@ -38,20 +38,20 @@ namespace SP.EditorTools
             }
         }
 
-        static T AbrirModo<T>(string ruta) where T : MonoBehaviour
+        static T GoapAbrirModo<T>(string ruta) where T : MonoBehaviour
         {
             var escena = EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single);
             Physics.SyncTransforms();
             foreach (var raiz in escena.GetRootGameObjects())
             {
                 var d = raiz.GetComponentInChildren<T>(true);
-                if (d != null) { Despertar(); return d; }
+                if (d != null) { GoapDespertar(); return d; }
             }
             throw new Exception(ruta + " sin " + typeof(T).Name);
         }
 
         // En modo Editor no corren los Awake: se arranca cada soldado a mano.
-        static void Despertar()
+        static void GoapDespertar()
         {
             foreach (var s in UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsSortMode.InstanceID))
             {
@@ -63,7 +63,7 @@ namespace SP.EditorTools
         }
 
         // Ningun soldado con AiBrain decidiendo por su cuenta y agente GOAP a la vez.
-        static string UnSoloCerebro()
+        static string GoapUnSoloCerebro()
         {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
@@ -80,7 +80,7 @@ namespace SP.EditorTools
             return null;
         }
 
-        static Soldier AliadoVivo()
+        static Soldier GoapAliadoVivo()
         {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
@@ -92,7 +92,7 @@ namespace SP.EditorTools
         }
 
         // Activa por el tick del modo, pone a un aliado frente a un elegido y corre hasta que haya un plan con su linea GOAP.
-        static string CorrerModo(string modo, MonoBehaviour director, Action<float> tick)
+        static string GoapCorrerModo(string modo, MonoBehaviour director, Action<float> tick)
         {
             var lineas = new List<string>();
             Application.LogCallback oir = (m, t, k) => { if (m.Contains("[GOAP] modo " + modo)) lineas.Add(m); };
@@ -102,7 +102,7 @@ namespace SP.EditorTools
                 tick(0.1f);
                 if (ActivadorGoap.Elegidos.Count == 0) return modo + ": el tick del modo no activo ningun agente";
                 if (ActivadorGoap.Elegidos.Count > ActivadorGoap.Tope) return modo + ": " + ActivadorGoap.Elegidos.Count + " agentes, tope " + ActivadorGoap.Tope;
-                var aliado = AliadoVivo();
+                var aliado = GoapAliadoVivo();
                 if (aliado == null) return modo + ": no hay aliado para el contacto";
                 var oficial = ActivadorGoap.Elegidos[0].Soldado;
                 var frente = oficial.transform.forward; frente.y = 0f;
@@ -120,7 +120,7 @@ namespace SP.EditorTools
                     conPlan |= ActivadorGoap.Elegidos[0].Agente.TienePlan;
                     ActivadorGoap.Revisar(director, ActivadorGoap.Intervalo);   // cada paso: la linea sale en cuanto hay plan
                 }
-                var falla = UnSoloCerebro();
+                var falla = GoapUnSoloCerebro();
                 if (falla != null) return modo + ": " + falla;
                 if (!conPlan) return modo + ": nunca hubo plan";
                 var plan = lineas.Find(x => x.Contains(" = "));
@@ -131,46 +131,46 @@ namespace SP.EditorTools
             finally { Application.logMessageReceived -= oir; }
         }
 
-        static void Privado(MonoBehaviour d, string metodo) =>
+        static void GoapPrivado(MonoBehaviour d, string metodo) =>
             d.GetType().GetMethod(metodo, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(d, null);
 
-        static string ModoNivel(string escena) => ConModos(() =>
+        static string GoapModoNivel(string escena) => GoapConModos(() =>
         {
-            var d = AbrirModo<SP.Niveles.DirectorDeNivelBase>(Escenas + escena + ".unity");
+            var d = GoapAbrirModo<SP.Niveles.DirectorDeNivelBase>(GoapEscenas + escena + ".unity");
             d.Iniciar();
-            Despertar();
+            GoapDespertar();
             // Hay niveles sin enemigos al empezar (llegan por fase): se crean con la misma alta que usa el nivel.
-            var aliado = AliadoVivo();
+            var aliado = GoapAliadoVivo();
             bool hayEnemigos = false;
             foreach (var x in ActorRegistry.All) hayEnemigos |= ActivadorGoap.PuedeTenerCabeza(x);
             if (!hayEnemigos && aliado != null)
                 for (int i = 0; i < 4; i++) d.CrearEnemigo("Enemigo_Prueba_" + i, aliado.transform.position + new Vector3(i * 2f, 0f, 14f));
-            Despertar();
-            return CorrerModo("nivel", d, dt => d.Tick(dt));
+            GoapDespertar();
+            return GoapCorrerModo("nivel", d, dt => d.Tick(dt));
         });
 
-        static string ModoDominio() => ConModos(() =>
+        static string GoapModoDominio() => GoapConModos(() =>
         {
-            var d = AbrirModo<DominioDirector>(Escenas + "SC_Dominio.unity");
+            var d = GoapAbrirModo<DominioDirector>(GoapEscenas + "SC_Dominio.unity");
             d.Iniciar();
             d.Preparar();
             for (int i = 0; i < 8; i++) d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
-            Despertar();
-            return CorrerModo("dominio", d, dt => d.Tick(dt));
+            GoapDespertar();
+            return GoapCorrerModo("dominio", d, dt => d.Tick(dt));
         });
 
-        static string ModoBandera() => ConModos(() =>
+        static string GoapModoBandera() => GoapConModos(() =>
         {
-            var d = AbrirModo<BanderaDirector>(Plano_Estandarte.Ruta(AjustesDeBandera.EscenaDeRio));
+            var d = GoapAbrirModo<BanderaDirector>(Plano_Estandarte.Ruta(AjustesDeBandera.EscenaDeRio));
             d.Iniciar();
             d.PrepararBandera();
             for (int i = 0; i < 8; i++) d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             for (int i = 0; i < 2; i++) d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero);
-            Despertar();
-            return CorrerModo("bandera", d, dt => d.Tick(dt));
+            GoapDespertar();
+            return GoapCorrerModo("bandera", d, dt => d.Tick(dt));
         });
 
-        static string ModoRts() => ConModos(() =>
+        static string GoapModoRts() => GoapConModos(() =>
         {
             var go = new GameObject("RtsDirector");
             var d = go.AddComponent<RtsDirector>();
@@ -180,8 +180,8 @@ namespace SP.EditorTools
                 d.Preparar(0);
                 for (int i = 0; i < 8; i++) d.CrearUnidad(TeamId.Enemy, SP.Rts.TipoDeUnidad.Fusilero, new Vector3(i * 2f, 0f, 10f));
                 d.CrearUnidad(TeamId.Player, SP.Rts.TipoDeUnidad.Fusilero, new Vector3(0f, 0f, 0f));
-                Despertar();
-                return CorrerModo("rts", d, dt => d.Avanzar(dt));
+                GoapDespertar();
+                return GoapCorrerModo("rts", d, dt => d.Avanzar(dt));
             }
             finally
             {
@@ -191,19 +191,19 @@ namespace SP.EditorTools
             }
         });
 
-        static string ModoOperacion() => ConModos(() =>
+        static string GoapModoOperacion() => GoapConModos(() =>
         {
-            var d = AbrirModo<SP.Operacion.OperacionDirector>(Escenas + "SC_Operacion.unity");
-            return CorrerModo("operacion", d, dt => Privado(d, "Update"));
+            var d = GoapAbrirModo<SP.Operacion.OperacionDirector>(GoapEscenas + "SC_Operacion.unity");
+            return GoapCorrerModo("operacion", d, dt => GoapPrivado(d, "Update"));
         });
 
-        static string ModoNivel1() => ConModos(() =>
+        static string GoapModoNivel1() => GoapConModos(() =>
         {
-            var d = AbrirModo<SP.Mision.MisionDirector>(Escenas + "SC_Gameplay.unity");
-            return CorrerModo("nivel1", d, dt => Privado(d, "Update"));
+            var d = GoapAbrirModo<SP.Mision.MisionDirector>(GoapEscenas + "SC_Gameplay.unity");
+            return GoapCorrerModo("nivel1", d, dt => GoapPrivado(d, "Update"));
         });
 
-        static string ModoMoba() => ConModos(() =>
+        static string GoapModoMoba() => GoapConModos(() =>
         {
             var lineas = 0;
             Application.LogCallback oir = (m, t, k) => { if (m.Contains("[GOAP] modo moba: ") && m.Contains(" = ")) lineas++; };
@@ -228,8 +228,8 @@ namespace SP.EditorTools
             var fallas = new List<string>();
             var modos = new (string, Func<string>)[]
             {
-                ("nivel1", ModoNivel1), ("operacion", ModoOperacion), ("nivel3", () => ModoNivel("SC_Nivel3")), ("nivel4", () => ModoNivel("SC_Nivel4")),
-                ("nivel5", () => ModoNivel("SC_Nivel5")), ("dominio", ModoDominio), ("bandera", ModoBandera), ("rts", ModoRts), ("moba", ModoMoba),
+                ("nivel1", GoapModoNivel1), ("operacion", GoapModoOperacion), ("nivel3", () => GoapModoNivel("SC_Nivel3")), ("nivel4", () => GoapModoNivel("SC_Nivel4")),
+                ("nivel5", () => GoapModoNivel("SC_Nivel5")), ("dominio", GoapModoDominio), ("bandera", GoapModoBandera), ("rts", GoapModoRts), ("moba", GoapModoMoba),
             };
             foreach (var (nombre, correr) in modos)
             {
@@ -242,7 +242,7 @@ namespace SP.EditorTools
             return fallas;
         }
 
-        static List<Soldier> ArenaGoap(List<GameObject> creados, int enemigos, int aliados)
+        static List<Soldier> GoapArena(List<GameObject> creados, int enemigos, int aliados)
         {
             var lista = new List<Soldier>();
             for (int i = 0; i < enemigos; i++) lista.Add(SoldadoDeInfluencia(creados, TeamId.Enemy, new Vector3((i - enemigos * 0.5f) * 3f, 0.8f, 0f), true));
@@ -254,20 +254,20 @@ namespace SP.EditorTools
 
         // TOT-GOAP-UNICO: un solo cerebro por cuerpo, al activar, al morir un elegido y al apagar.
         [Coherencia("TOT-GOAP-UNICO")]
-        public static string Goap_Unico() => ConModos(() => ConGoap(creados =>
+        public static string Goap_Unico() => GoapConModos(() => ConGoap(creados =>
         {
-            var todos = ArenaGoap(creados, 14, 3);
+            var todos = GoapArena(creados, 14, 3);
             var d = new GameObject("Director").AddComponent<WorldSimulationDriver>();
             ActivadorGoap.UnOficialCada = 1;
             ActivadorGoap.Revisar(d, 0f);
             if (ActivadorGoap.Elegidos.Count != ActivadorGoap.Tope) return "con 14 enemigos hay " + ActivadorGoap.Elegidos.Count + " agentes, se esperaba el tope 12";
-            var f = UnSoloCerebro();
+            var f = GoapUnSoloCerebro();
             if (f != null) return f;
             var caido = ActivadorGoap.Elegidos[0].Soldado;
             caido.Health.TakeDamage(100000, -1);
             ActivadorGoap.Revisar(d, 2f);
             if (ActivadorGoap.Elegidos.Count != ActivadorGoap.Tope) return "el lugar del caido no se repuso";
-            f = UnSoloCerebro();
+            f = GoapUnSoloCerebro();
             if (f != null) return f;
             if (caido.Brain.CuerpoDeGoap || caido.Brain.Anulado) return "al caido no se le devolvio su cerebro";
             InterruptorGoap.Forzado = false;
@@ -294,10 +294,10 @@ namespace SP.EditorTools
 
             // Modos con soldados: apagado, el tick del modo no toca nada. (No se comparan trayectorias: en modo Editor AiBrain no
             // repite las posiciones ni entre dos corridas identicas SIN este modulo; medido el 2026-12-27.)
-            var arena = ConModos(() => ConGoap(creados =>
+            var arena = GoapConModos(() => ConGoap(creados =>
             {
                 InterruptorGoap.Forzado = false;
-                var todos = ArenaGoap(creados, 7, 4);
+                var todos = GoapArena(creados, 7, 4);
                 // Lejos y sin llegar a tiro: se ven y se persiguen (estos cuerpos de prueba no llevan arma).
                 foreach (var s in todos)
                 {
@@ -341,14 +341,14 @@ namespace SP.EditorTools
         }
 
         // Dominio real con 12 agentes en combate. cadaCuadro recibe los agentes; el costo medido incluye percibir, planificar y ejecutar.
-        static string DominioCon12(Func<DominioDirector, List<AgenteGoap>, string> prueba) => ConModos(() =>
+        static string GoapDominioCon12(Func<DominioDirector, List<AgenteGoap>, string> prueba) => GoapConModos(() =>
         {
-            var d = AbrirModo<DominioDirector>(Escenas + "SC_Dominio.unity");
+            var d = GoapAbrirModo<DominioDirector>(GoapEscenas + "SC_Dominio.unity");
             d.Iniciar();
             d.Preparar();
             for (int i = 0; i < 14; i++) d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             for (int i = 0; i < 6; i++) d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero);
-            Despertar();
+            GoapDespertar();
             ActivadorGoap.UnOficialCada = 1;
             d.Tick(0.1f);
             if (ActivadorGoap.Elegidos.Count != ActivadorGoap.Tope) return "solo " + ActivadorGoap.Elegidos.Count + " agentes";
@@ -371,21 +371,21 @@ namespace SP.EditorTools
             foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && s.Health.IsAlive) s.Health.EscalarMaximo(100000, 1f);
             Physics.SyncTransforms();
             SpatialGrid.Rebuild();
-            var blanco = AliadoVivo();
+            var blanco = GoapAliadoVivo();
             foreach (var a in agentes) a.Soldado.Brain.GoapAtacar(blanco);
             return prueba(d, agentes);
         });
 
-        static void CuadroGoap(List<AgenteGoap> agentes)
+        static void GoapCuadro(List<AgenteGoap> agentes)
         {
             for (int i = 0; i < agentes.Count; i++) agentes[i].Tick(1f / 60f);
             ServicioGoap.Bombear(ServicioGoap.PresupuestoPorCuadro);
         }
 
         [Coherencia("TOT-GOAP-COSTO")]
-        public static string Goap_Costo() => DominioCon12((d, agentes) =>
+        public static string Goap_Costo() => GoapDominioCon12((d, agentes) =>
         {
-            for (int i = 0; i < 120; i++) { SpatialGrid.Rebuild(); CuadroGoap(agentes); }
+            for (int i = 0; i < 120; i++) { SpatialGrid.Rebuild(); GoapCuadro(agentes); }
             const int cuadros = 1200;
             var reloj = new Stopwatch();
             double total = 0, peor = 0;
@@ -394,7 +394,7 @@ namespace SP.EditorTools
             {
                 SpatialGrid.Rebuild();
                 reloj.Restart();
-                CuadroGoap(agentes);
+                GoapCuadro(agentes);
                 reloj.Stop();
                 total += reloj.Elapsed.TotalMilliseconds;
                 peor = Math.Max(peor, reloj.Elapsed.TotalMilliseconds);
@@ -430,7 +430,7 @@ namespace SP.EditorTools
         });
 
         [Coherencia("TOT-GOAP-BASURA")]
-        public static string Goap_Basura() => DominioCon12((d, agentes) =>
+        public static string Goap_Basura() => GoapDominioCon12((d, agentes) =>
         {
             var grabador = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
             grabador.FilterToCurrentThread();
@@ -442,10 +442,10 @@ namespace SP.EditorTools
                 grabador.enabled = false;
                 return grabador.sampleBlockCount;
             }
-            Action cuadros = () => { for (int i = 0; i < 300; i++) CuadroGoap(agentes); };
+            Action cuadros = () => { for (int i = 0; i < 300; i++) GoapCuadro(agentes); };
             Action asignar = () => basura = new byte[64];
             SpatialGrid.Rebuild();
-            for (int i = 0; i < 600; i++) { SpatialGrid.Rebuild(); CuadroGoap(agentes); }
+            for (int i = 0; i < 600; i++) { SpatialGrid.Rebuild(); GoapCuadro(agentes); }
             Medir(cuadros);
             int control = Medir(asignar), n = Medir(cuadros);
             grabador.CollectFromAllThreads();

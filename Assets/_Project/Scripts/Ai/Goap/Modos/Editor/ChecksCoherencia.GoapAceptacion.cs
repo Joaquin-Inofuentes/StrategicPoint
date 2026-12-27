@@ -13,7 +13,7 @@ namespace SP.EditorTools
     public static partial class ChecksCoherencia
     {
         // Costo minimo por fuerza bruta (todas las secuencias de hasta LargoMaximoDePlan acciones).
-        static float Minimo(ulong e, in MetaGoap meta, AccionGoap[] a, float[] c, int prof)
+        static float GoapMinimo(ulong e, in MetaGoap meta, AccionGoap[] a, float[] c, int prof)
         {
             if (meta.Cumplida(e)) return 0f;
             float mejor = float.PositiveInfinity;
@@ -22,7 +22,7 @@ namespace SP.EditorTools
             {
                 if (c[i] < 0f || !a[i].Aplicable(e)) continue;
                 var e2 = a[i].Aplicar(e);
-                if (e2 != e) mejor = Mathf.Min(mejor, c[i] + Minimo(e2, meta, a, c, prof + 1));
+                if (e2 != e) mejor = Mathf.Min(mejor, c[i] + GoapMinimo(e2, meta, a, c, prof + 1));
             }
             return mejor;
         }
@@ -61,7 +61,7 @@ namespace SP.EditorTools
                 var real = PlanDe(p, hechos, meta, situacion, perfil);
                 if (real != esperado) { fallas.Add($"{caso}: {real} (esperaba {esperado})"); continue; }
                 DominioDeSoldado.Costos(acciones, situacion, perfil, costos);
-                float minimo = Minimo(hechos, DominioDeSoldado.Metas[(int)meta], acciones, costos, 0);
+                float minimo = GoapMinimo(hechos, DominioDeSoldado.Metas[(int)meta], acciones, costos, 0);
                 if (Mathf.Abs(minimo - p.CostoDelPlan) > 0.001f) fallas.Add($"{caso}: costo {p.CostoDelPlan} (el minimo es {minimo})");
             }
             return fallas;
@@ -95,16 +95,16 @@ namespace SP.EditorTools
         }
 
         // Un oficial de Dominio solo frente a lo que arme el escenario; devuelve las lineas GOAP que escribio.
-        static string ConOficial(Func<DominioDirector, Soldier, Soldier, Soldier, List<string>, string> escenario) => ConModos(() =>
+        static string GoapConOficial(Func<DominioDirector, Soldier, Soldier, Soldier, List<string>, string> escenario) => GoapConModos(() =>
         {
-            var d = AbrirModo<DominioDirector>(Escenas + "SC_Dominio.unity");
+            var d = GoapAbrirModo<DominioDirector>(GoapEscenas + "SC_Dominio.unity");
             d.Iniciar();
             d.Preparar();
             Coberturas.Registrar();   // en modo Editor no corre el arranque que las registra
             var oficial = d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero).Soldado;
             var compa = d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero).Soldado;
-            Despertar();
-            var rival = AliadoVivo();
+            GoapDespertar();
+            var rival = GoapAliadoVivo();
             if (oficial == null || compa == null || rival == null) return "no se pudo armar el escenario";
             foreach (var s in UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsSortMode.InstanceID))
                 if (s != oficial && s != compa && s != rival) { ActorRegistry.Unregister(s); s.gameObject.SetActive(false); }
@@ -123,7 +123,7 @@ namespace SP.EditorTools
             finally { Application.logMessageReceived -= oir; }
         });
 
-        static void Enfrentar(Soldier oficial, Soldier rival, float metros)
+        static void GoapEnfrentar(Soldier oficial, Soldier rival, float metros)
         {
             var frente = oficial.transform.forward; frente.y = 0f;
             rival.transform.position = oficial.transform.position + frente.normalized * metros;
@@ -131,7 +131,7 @@ namespace SP.EditorTools
             Physics.SyncTransforms();
         }
 
-        static bool Simular(Soldier s, float segundos, Func<bool> listo)
+        static bool GoapSimular(Soldier s, float segundos, Func<bool> listo)
         {
             for (float t = 0f; t < segundos; t += 0.1f)
             {
@@ -150,27 +150,27 @@ namespace SP.EditorTools
             var fallas = new List<string>();
             void Caso(string nombre, Func<DominioDirector, Soldier, Soldier, Soldier, List<string>, string> escenario)
             {
-                var f = ConOficial(escenario);
+                var f = GoapConOficial(escenario);
                 if (f != null) fallas.Add(nombre + ": " + f);
             }
             void Log(List<string> lineas, string nombre) => Debug.Log($"[TOT-GOAP] JUEGO {nombre}: {string.Join(" || ", lineas)}");
 
             Caso("sin municion", (d, oficial, compa, rival, lineas) =>
             {
-                Enfrentar(oficial, rival, 10f);
+                GoapEnfrentar(oficial, rival, 10f);
                 oficial.Weapon.RestaurarMunicion(0);
                 oficial.Brain.GoapAtacar(rival);
-                bool ok = Simular(oficial, 20f, () => lineas.Exists(x => x.Contains("Recargar")) && oficial.Weapon.CurrentAmmo > 0 && !oficial.Weapon.IsReloading);
+                bool ok = GoapSimular(oficial, 20f, () => lineas.Exists(x => x.Contains("Recargar")) && oficial.Weapon.CurrentAmmo > 0 && !oficial.Weapon.IsReloading);
                 Log(lineas, "sin municion");
                 return ok ? null : "no recargo con un plan de recarga (municion " + oficial.Weapon.CurrentAmmo + ")";
             });
             Caso("herido", (d, oficial, compa, rival, lineas) =>
             {
-                Enfrentar(oficial, rival, 10f);
+                GoapEnfrentar(oficial, rival, 10f);
                 oficial.Health.TakeDamage(Mathf.RoundToInt(oficial.Health.MaxHealth * 0.88f), -1);
                 oficial.Brain.GoapAtacar(rival);
                 float antes = Vector3.Distance(oficial.transform.position, rival.transform.position);
-                bool ok = Simular(oficial, 12f, () => Vector3.Distance(oficial.transform.position, rival.transform.position) > antes + 4f);
+                bool ok = GoapSimular(oficial, 12f, () => Vector3.Distance(oficial.transform.position, rival.transform.position) > antes + 4f);
                 Log(lineas, "herido");
                 if (!lineas.Exists(x => x.Contains("Retirarse"))) return "sin plan de retirada";
                 return ok ? null : "no se alejo";
@@ -183,7 +183,7 @@ namespace SP.EditorTools
                 ActorRegistry.Register(compa);
                 compa.Health.TakeDamage(100000, -1);
                 if (compa.Health.IsAlive) return "no se pudo derribar al compañero";
-                bool ok = Simular(oficial, 20f, () => compa.Health.IsAlive);
+                bool ok = GoapSimular(oficial, 20f, () => compa.Health.IsAlive);
                 Log(lineas, "aliado caido");
                 if (!lineas.Exists(x => x.Contains("Reanimar"))) return "sin plan de reanimar";
                 return ok ? null : "no lo levanto";
