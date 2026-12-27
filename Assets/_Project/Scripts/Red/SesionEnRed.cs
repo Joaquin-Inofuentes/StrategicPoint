@@ -41,6 +41,7 @@ namespace SP.Red
         public int JugadorLocal { get; private set; }
         public int Capitulo { get; private set; } = 1;
         public int Semilla { get; private set; }
+        public bool EntroEnPartida { get; private set; }   // cliente que llego con el juego ya empezado
         public readonly bool[] Ocupado = new bool[IdsDeJugador.Maximo];
         public byte[] UltimoEstado { get; private set; }
         public uint NumeroDelUltimoEstado => ultimoEstado;
@@ -226,6 +227,7 @@ namespace SP.Red
                 case M.Bienvenida:
                     JugadorLocal = r.ReadByte();
                     bool jugando = r.ReadBoolean();
+                    EntroEnPartida = jugando;
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32();
                     Estado = jugando ? EstadoDeSala.Jugando : EstadoDeSala.EnSala;
                     break;

@@ -28,7 +28,7 @@ namespace SP.Zombis
         public int Portadores => puntas.Count;
         public bool Lleva(SupervivienteZombi s) => puntas.Contains(s);
         public override string Pista => "uno en cada punta, caminen juntos hasta la marca amarilla";
-        public override string Estado => Resuelto ? "" : puntas.Count == 0 ? "(tomalo de una punta)" : puntas.Count == 1 ? "(falta la otra punta)" : $"(a {Mathf.RoundToInt(Plano(Bulto.position, Destino.position))} m)";
+        public override string Estado => Resuelto ? "" : puntas.Count == 0 ? "(tomalo de una punta)" : puntas.Count == 1 ? "(falta la otra punta)" : $"(a {Mathf.RoundToInt(Plano(new EstadoDeRed.Punto(Bulto.position).Valor, Destino.position))} m)";
 
         public override void Usables(List<Usable> lista, Func<bool> activo) => lista.Add(new Usable
         {

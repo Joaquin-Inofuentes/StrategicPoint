@@ -48,13 +48,14 @@ namespace SP.EditorTools
 
         // Bucle comun: la red avanza, el cliente decide (con un bot) y manda su comando, el anfitrion simula y manda la foto.
         static CorridaEnRed CorrerEnRed(IMundoEnRed mundo, int partida, Condicion red, int semilla, Func<SupervivienteZombi, ComandoDeJugador> piloto,
-            Action empezar, Action paso, Func<bool> termino, Func<float> tiempo, Func<string> vista, Func<string> estado)
+            Action empezar, Action paso, Func<bool> termino, Func<float> tiempo, Func<string> vista, Func<string> estado, Func<bool> entra = null)
         {
             var corrida = new CorridaEnRed();
             var simulada = new RedSimulada(semilla * 31 + 1) { Latencia = red.Latencia, Variacion = red.Variacion, Perdida = red.Perdida };
-            var sala = ArmarSala(simulada, 1, 4f);
-            var h = sala[0]; var c = sala[1];
-            if (h.Personas != 2 || c.Estado != EstadoDeSala.EnSala) { corrida.Falla = "no entro el cliente"; return corrida; }
+            // Sin 'entra' el cliente esta desde la sala; con 'entra' se suma con la partida empezada, cuando 'entra' da verdadero.
+            var sala = ArmarSala(simulada, entra == null ? 1 : 0, 4f);
+            var h = sala[0]; SesionEnRed c = entra == null ? sala[1] : null;
+            if (entra == null && (h.Personas != 2 || c.Estado != EstadoDeSala.EnSala)) { corrida.Falla = "no entro el cliente"; return corrida; }
             Sesion.Abrir(h);
             h.Empezar(partida, semilla);
             var mandadas = new Dictionary<uint, ulong>();
@@ -71,11 +72,13 @@ namespace SP.EditorTools
                 numero++;
                 mandadas[numero] = EstadoDeRed.Huella(d);
                 if (numero % CadaCuantasFotos == 0) { total = Mezclar(total, mandadas[numero]); vistas[numero] = vista(); }
+                else if (entra != null) vistas[numero] = vista();   // la primera que reciba puede ser cualquiera
             };
-            var cliente = new JuegoEnRed(c, null);
-            cliente.AlAvisar = recibidos.Add;
+            JuegoEnRed cliente = null;
             int comparadas = 0, atraso = 0;
-            c.AlRecibirEstado = (d, n) =>
+            uint primera = 0;
+            void Conectar() { cliente = new JuegoEnRed(c, null); cliente.AlAvisar = recibidos.Add; c.AlRecibirEstado = Recibir; }
+            void Recibir(byte[] d, uint n)
             {
                 if (n <= anterior) desacuerdo ??= "foto repetida o vieja aceptada: " + n;
                 anterior = n;
@@ -83,17 +86,23 @@ namespace SP.EditorTools
                 { desacuerdo ??= "foto " + n + " distinta de la del anfitrion"; return; }
                 comparadas++;
                 atraso = Mathf.Max(atraso, (int)(numero - n));
-                if (n % CadaCuantasFotos == 0) { corrida.Fotos.Add((byte[])d.Clone()); corrida.Vistas.Add(vistas[n]); }
-            };
+                if (primera == 0) primera = n;
+                if (n % CadaCuantasFotos == 0 || (entra != null && n == primera)) { corrida.Fotos.Add((byte[])d.Clone()); corrida.Vistas.Add(vistas[n]); }
+            }
+            if (c != null) Conectar();
             empezar();
-            int tics = 0, conPersona = 0;
+            int tics = 0, conPersona = 0, desdeQueEntro = 0;
             while (!termino() && desacuerdo == null)
             {
                 simulada.Avanzar(DtTotal);
                 foreach (var s in sala) s.Paso(DtTotal);
-                c.EnviarComando(c.JugadorLocal, piloto(mundo.Equipo[c.JugadorLocal]));
-                cliente.Paso(DtTotal);
-                if (h.EsRemoto(c.JugadorLocal)) conPersona++;
+                if (c == null && entra()) { c = new SesionEnRed(simulada.Unirse(h.Codigo)); sala.Add(c); Conectar(); }
+                if (c != null && c.Estado == EstadoDeSala.Jugando)
+                {
+                    c.EnviarComando(c.JugadorLocal, piloto(mundo.Equipo[c.JugadorLocal]));
+                    if (desdeQueEntro++ > 45 && h.EsRemoto(c.JugadorLocal)) conPersona++;   // 1,5 s para que llegue su primer comando
+                }
+                cliente?.Paso(DtTotal);
                 paso();
                 anfitrion.Paso(DtTotal);
                 tics++;
@@ -103,21 +112,23 @@ namespace SP.EditorTools
             {
                 simulada.Avanzar(DtTotal);
                 foreach (var s in sala) s.Paso(DtTotal);
-                cliente.Paso(DtTotal);
+                cliente?.Paso(DtTotal);
                 anfitrion.Paso(DtTotal);
             }
+            if (cliente == null) { corrida.Falla = "nunca se dio la condicion para entrar"; return corrida; }
             var verdad = mundo.Capturar().Escribir();
             corrida.Fotos.Add(verdad); corrida.Vistas.Add(vista());
             total = Mezclar(total, EstadoDeRed.Huella(verdad));
             corrida.Huella = total;
-            float persona = conPersona / (float)Mathf.Max(1, tics);
+            float persona = conPersona / (float)Mathf.Max(1, desdeQueEntro - 46);
             corrida.Resumen = $"[{red}] {estado()} en {jugado:0}s, {numero} fotos ({comparadas} iguales, atraso max {atraso}), perdidos {simulada.Perdidos}, " +
                 $"anfitrion {simulada.BytesDelAnfitrion / 1024f / (tics * DtTotal):0.0} KB/s, cliente con persona {persona:P0}, huella {total:x16}";
             if (desacuerdo != null) corrida.Falla = desacuerdo;
             else if (cliente.Replica == null || EstadoDeRed.Huella(cliente.Replica.Escribir()) != EstadoDeRed.Huella(verdad)) corrida.Falla = "el cliente termino desincronizado";
             else if (persona < 0.95f) corrida.Falla = "el remoto casi no jugo: " + persona;
-            else if (comparadas < numero * (1f - red.Perdida) * 0.5f) corrida.Falla = "llegaron muy pocas fotos";
-            else if (string.Join("|", recibidos) != string.Join("|", avisos)) corrida.Falla = $"avisos distintos: {recibidos.Count} contra {avisos.Count}";
+            else if (comparadas < (numero - primera) * (1f - red.Perdida) * 0.5f) corrida.Falla = "llegaron muy pocas fotos";
+            else if (entra != null && !c.EntroEnPartida) corrida.Falla = "la sesion no sabe que entro a mitad";
+            else if (entra == null ? string.Join("|", recibidos) != string.Join("|", avisos) : !string.Join("|", avisos).EndsWith(string.Join("|", recibidos), StringComparison.Ordinal)) corrida.Falla = $"avisos distintos: {recibidos.Count} contra {avisos.Count}";
             Sesion.Reiniciar();
             return corrida;
         }
@@ -152,7 +163,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ capitulos
-        static CorridaEnRed CorridaDeCapitulo(int capitulo, Condicion red, Func<CorridaEnRed, NivelZombi, string> despues = null)
+        static CorridaEnRed CorridaDeCapitulo(int capitulo, Condicion red, Func<CorridaEnRed, NivelZombi, string> despues = null, bool aMitad = false)
         {
             CorridaEnRed corrida = null;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -167,7 +178,8 @@ namespace SP.EditorTools
                     () => n.Fase == FaseDelNivel.Completado || n.Tiempo >= 1500f || n.Derrotas >= 6,
                     () => n.Tiempo,
                     () => Vista(n.Supervivientes, n.Usables, n.TextoDelObjetivo() + (n.HayPista ? n.TextoDePista : "")),
-                    () => $"{n.Fase}, derrotas {n.Derrotas}, bajas {n.Bajas}");
+                    () => $"{n.Fase}, derrotas {n.Derrotas}, bajas {n.Bajas}",
+                    aMitad ? () => n is NivelDePuzles d && d.PuntoDeControl >= 1 : (Func<bool>)null);
                 if (corrida.Falla == null && n.Fase != FaseDelNivel.Completado)
                     corrida.Falla = $"no termino: {n.Fase} etapa {(n is NivelDePuzles p ? p.EtapaActual : 0)} {n.TextoDelObjetivo()}";
                 return null;
@@ -206,6 +218,27 @@ namespace SP.EditorTools
         static string RedSimuladaN6() => Capitulo_EnRed(6);
         [Coherencia("TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista")]
         static string RedSimuladaN7() => Capitulo_EnRed(7);
+
+        // ------------------------------------------------------------ entrar con la partida empezada
+        [Coherencia("TOT-RED-SIMULADA-ENTRADA un cliente que entra a mitad de un capitulo 2-7 o de una arena recibe todo y sigue (200 ms)")]
+        static string RedSimuladaEntrada()
+        {
+            var malos = new List<string>();
+            for (int capitulo = 2; capitulo <= ModoZombi.CantidadDeCapitulos; capitulo++)
+            {
+                int k = capitulo;
+                var r = CorridaDeCapitulo(k, Mala, (c, n) => Reproducir(c, n, () => Vista(n.Supervivientes, n.Usables, n.TextoDelObjetivo() + (n.HayPista ? n.TextoDePista : ""))), true);
+                Debug.Log($"[RedTotal] entrada, capitulo {k}: {r.Resumen} {r.Falla}");
+                if (r.Falla != null) malos.Add($"capitulo {k}: {r.Falla}");
+            }
+            for (int k = 0; k < MenuDeOlas.Arenas.Length; k++)
+            {
+                var r = CorridaDeArena(k, Mala, true, true);
+                Debug.Log($"[RedTotal] entrada, {r.Resumen} {r.Falla}");
+                if (r.Falla != null) malos.Add($"{MenuDeOlas.Arenas[k]}: {r.Falla}");
+            }
+            return string.Join("; ", malos);
+        }
 
         // ------------------------------------------------------------ sala y control de la arena
         [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente")]
@@ -263,7 +296,7 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ olas
         const int OlasEnRed = 5;   // incluye el jefe de la quinta
 
-        static CorridaEnRed CorridaDeArena(int k, Condicion red, bool reproducir)
+        static CorridaEnRed CorridaDeArena(int k, Condicion red, bool reproducir, bool aMitad = false)
         {
             string id = MenuDeOlas.Arenas[k];
             CorridaEnRed corrida = null;
@@ -279,7 +312,8 @@ namespace SP.EditorTools
                     () => a.Superadas >= OlasEnRed || a.Estado == EstadoDeOlas.Terminada || a.Tiempo >= 900f,
                     () => a.Tiempo,
                     () => Vista(a.Supervivientes, a.Usables, $"{a.Estado} {a.Ola} {a.Chapas} {a.Marea} {a.Torreta.Municion}"),
-                    () => $"{id}: {a.Superadas} olas, {a.Estado}, bajas {a.Bajas}, compras {a.Compras}");
+                    () => $"{id}: {a.Superadas} olas, {a.Estado}, bajas {a.Bajas}, compras {a.Compras}",
+                    aMitad ? () => a.Ola >= 2 && a.Estado == EstadoDeOlas.Ola && a.TiempoDeLaOla > 3f : (Func<bool>)null);
                 if (corrida.Falla == null && a.Superadas < OlasEnRed) corrida.Falla = "no aguanto " + OlasEnRed + " olas";
                 if (corrida.Falla == null && !jefe) corrida.Falla = "no salio el jefe";
                 return null;
