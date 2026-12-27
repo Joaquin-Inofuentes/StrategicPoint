@@ -289,7 +289,7 @@ namespace SP.Presentation
         {
             new Tarjeta { Nombre = "TUTORIAL", Pedido = "Tutorial", Titulo = "ENTRENAMIENTO", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdTutorial, Color = new Color(0.2f, 0.45f, 0.62f),
                 Descripcion = "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica." },
-            new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, Color = new Color(0.25f, 0.45f, 0.28f),
+            new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel1, Color = new Color(0.25f, 0.45f, 0.28f),
                 Descripcion = "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad." },
             new Tarjeta { Nombre = "NIVEL 2", Pedido = "Nivel 2", Titulo = "OPERACION CUARTEL", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdOperacion, Color = new Color(0.62f, 0.33f, 0.16f),
                 Descripcion = "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero." },
