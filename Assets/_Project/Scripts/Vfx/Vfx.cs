@@ -26,6 +26,12 @@ namespace SP.Vfx
         // -vfxoff apaga todos los efectos del juego; -vfxnuevosoff solo este modulo (sirve para medir lo que agrega).
         public static bool ApagadoPor(string[] args) => SP.Efectos.AjustesDeCampo.TieneVfxOff(args) || System.Array.IndexOf(args, "-vfxnuevosoff") >= 0;
 
+        // Enganche opcional (SP.Mil.Fx, apagado por defecto): si devuelve algo distinto de 0, el efecto lo puso otro
+        // modulo y la receta de aqui no corre. Clave "impacto:Metal", "explosion:Grande", "habilidad:...", "estado:...".
+        public static System.Func<string, Vector3, Vector3, float, Transform, float, int> Sustituto;
+        public static System.Action<int> QuitarSustituto;
+        public static System.Action<Transform, EstadoVfx> QuitarEstadoSustituto;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         static void LeerAjustes()
         {
@@ -38,6 +44,7 @@ namespace SP.Vfx
         {
             if (Apagado) return;
             if (!N.EnRango(punto)) return;
+            if (Sustituto != null && Sustituto("impacto:" + superficie, punto, normal, E(escala), null, 0f) != 0) return;
             VfxRecetas.Impacto(N, superficie, punto, VfxNucleo.Valido(normal) && normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.up, E(escala));
         }
 
@@ -46,7 +53,9 @@ namespace SP.Vfx
         public static void Explosion(ExplosionVfx tipo, Vector3 punto, float escala = 1f)
         {
             if (Apagado) return;
-            if (N.EnRango(punto)) VfxRecetas.Explosion(N, tipo, punto, E(escala));
+            if (!N.EnRango(punto)) return;
+            if (Sustituto != null && Sustituto("explosion:" + tipo, punto, Vector3.up, E(escala), null, 0f) != 0) return;
+            VfxRecetas.Explosion(N, tipo, punto, E(escala));
         }
 
         // La variante sale de lo que haya debajo: agua, arena, nieve o tierra.
@@ -113,6 +122,8 @@ namespace SP.Vfx
         public static void Habilidad(HabilidadVfx habilidad, Vector3 punto, float radio = 3f, Color? color = null)
         {
             if (Apagado) return;
+            // La escala del sustituto sale del radio pedido (las recetas "mil" rondan 2,5 m de radio).
+            if (Sustituto != null && VfxNucleo.Valido(punto) && VfxNucleo.Valido(radio) && Sustituto("habilidad:" + habilidad, punto, Vector3.up, Mathf.Clamp(radio / 2.5f, 0.1f, 5f), null, 0f) != 0) return;
             if (N.EnRango(punto) && VfxNucleo.Valido(radio)) VfxRecetas.Habilidad(N, habilidad, punto, Mathf.Clamp(radio, 0.2f, 30f), color ?? new Color(0.4f, 0.8f, 1f));
         }
 
@@ -197,8 +208,13 @@ namespace SP.Vfx
         }
 
         // alto: altura de la unidad sobre transform.position (los pies).
-        public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f) => Apagado ? 0 : N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
-        public static void QuitarEstado(Transform unidad, EstadoVfx estado) { if (VfxNucleo.Existe) N.Seguidos.QuitarEstado(unidad, estado); }
+        public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f)
+        {
+            if (Apagado) return 0;
+            int otro = Sustituto != null && unidad != null ? Sustituto("estado:" + estado, unidad.position, Vector3.up, escala, unidad, segundos) : 0;
+            return otro != 0 ? otro : N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
+        }
+        public static void QuitarEstado(Transform unidad, EstadoVfx estado) { QuitarEstadoSustituto?.Invoke(unidad, estado); if (VfxNucleo.Existe) N.Seguidos.QuitarEstado(unidad, estado); }
 
         // Se emite segun lo que se mueve el objeto. segundos <= 0: hasta Quitar() o hasta que el objeto desaparezca.
         public static int Estela(Transform objeto, EstelaVfx estela, float segundos = 0f, float escala = 1f) => Apagado ? 0 : N.Seguidos.Estela(objeto, estela, segundos, escala);
@@ -207,7 +223,7 @@ namespace SP.Vfx
         public static int Ambiente(AmbienteVfx tipo, Vector3 centro, Vector3 tamano, Transform sigue = null, float segundos = 0f, float intensidad = 1f) =>
             Apagado ? 0 : N.Seguidos.Ambiente(tipo, centro, tamano, sigue, segundos, intensidad);
 
-        public static void Quitar(int id) { if (VfxNucleo.Existe) N.Seguidos.Quitar(id); }
+        public static void Quitar(int id) { if (id < 0) QuitarSustituto?.Invoke(id); else if (VfxNucleo.Existe) N.Seguidos.Quitar(id); }
         public static void QuitarDe(Transform objeto) { if (VfxNucleo.Existe) N.Seguidos.QuitarDe(objeto); }
     }
 }
