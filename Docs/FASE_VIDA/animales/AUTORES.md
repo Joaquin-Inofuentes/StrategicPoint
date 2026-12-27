@@ -31,12 +31,15 @@ el esqueleto de tu familia en `Vista/Esqueletos/` —sus proporciones y **adorno
    ≥3 huesos se mueven ≥5° en cada clip (≥2 en peces y cadenas). `Posar` es puro: en `Gesto` solo dependés de `t` (nada de azar ni `Time`).
 6. Triángulos (por la dimensión mayor, ver abajo). ≤3 colores por animal (índices 0,1,2 de la columna de colores).
 
-## Antes de entregar
-- Compilá solo para detectar tus errores: `cd /home/user/StrategicPoint && Tools/Linux/compilar_sombra.sh` (si el error es de otro archivo de familia, ignoralo;
-  si `Library/Bee` todavía no existe, avisalo en tu respuesta).
-- Respondé en ≤8 líneas: cuántas especies escribiste, qué verificaste y qué dudas quedan. No pegues código.
+## Antes de entregar (obligatorio: medite solo, sin Unity)
+- Evaluador sin Unity: `bash Docs/FASE_VIDA/animales/arnes/evaluar.sh <familia>` (compila el núcleo real con un UnityEngine simulado y mide
+  siluetas, proporciones, clips, animación y triángulos; compara también contra las familias ya escritas). Si todavía no existe, esperá
+  unos minutos haciendo tu trabajo; si al final sigue sin existir, avisalo. **Corregí hasta que tu familia salga sin problemas.**
+- No compiles con `compilar_sombra` salvo que el arnés no exista (y entonces con `flock /tmp/sombra.lock`). No abras Unity.
+- Respondé en ≤5 líneas: cuántas especies, resultado del evaluador y dudas. No pegues código.
 
-## Cambios del núcleo tras el piloto (leer)
+## Cambios del núcleo tras el piloto
 - La velocidad de corrida se topa sola a ~6 largos de pata/s (4 en artrópodos).
 - Triángulos, por la dimensión mayor (alto o largo): <0,45 m: 150–800; 0,45–1,6 m: 400–2000; >1,6 m: 800–4000.
-- Cadena ya tiene `mandibula` (p.Boca) y respeta `AlzarPie`. No compiles ni escribas fuera de tus archivos; si necesitás un arnés propio usá una carpeta del scratchpad con el nombre de tu familia.
+- Cadena tiene `mandibula` (p.Boca) y respeta `AlzarPie`. No escribas fuera de tus archivos.
+- Resultado del piloto: 50 de 50 pasaron en Play. Calidad visual buena: apuntá a siluetas reconocibles (el usuario las va a mirar).
