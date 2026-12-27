@@ -34,8 +34,10 @@ namespace SP.Vida.Plaga
         string clip = Vida.Clips.Quieto;
         bool murio;
 
-        public override int VidaInicial => Ficha.Vida;
-        public override float Rapidez => Ficha.Velocidad * (Ataque != null ? Ataque.FactorDeVelocidad : 1f);
+        public float Aguante = 1f;                      // en partida: aguantan mas que en el banco
+        public override int VidaInicial => Mathf.RoundToInt(Ficha.Vida * Aguante);
+        public float Apuro = 1f;
+        public override float Rapidez => Ficha.Velocidad * Apuro * (Ataque != null ? Ataque.FactorDeVelocidad : 1f);
         public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Invisible;
         public override int Mitigar(int d, Vector3 desde) => base.Mitigar(Ataque.Mitigar(d, desde), desde);

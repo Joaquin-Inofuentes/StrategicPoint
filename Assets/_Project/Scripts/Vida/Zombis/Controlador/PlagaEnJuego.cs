@@ -12,6 +12,7 @@ namespace SP.Vida.Plaga
         public const string Clave = "sp_plaga";
         public const int Tope = 6, TopePorTipo = 1;
         public const float CadaEnOlas = 9f, CadaEnCapitulo = 30f;
+        public const float Aguante = 4f, Prisa = 1.35f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
         static bool? activa;
         public static bool Activa
         {
@@ -86,6 +87,7 @@ namespace SP.Vida.Plaga
                 var f = todos[azar.Next(todos.Count)];
                 if (Vivos(especiales, f.Id) >= TopePorTipo) continue;
                 var z = ZombiVida.Crear(padre, f, creados++);
+                z.Aguante = Aguante; z.Apuro = Prisa;
                 z.Aparecer(donde);
                 z.Alerta = true;
                 especiales.Add(z);
