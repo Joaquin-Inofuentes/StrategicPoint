@@ -60,8 +60,10 @@ namespace SP.Ambiente
             Armar();
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, AutoPartidaAmbiente.Argumento) >= 0) gameObject.AddComponent<AutoPartidaAmbiente>().Iniciar(this, args);
-            else Cursor.lockState = CursorLockMode.Locked;
+            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         public void Armar()
         {
@@ -220,6 +222,7 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
 

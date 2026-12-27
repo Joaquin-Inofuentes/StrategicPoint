@@ -18,7 +18,8 @@ namespace SP.Red
         sealed class Puesto
         {
             public int Par = -1;
-            public readonly Queue<ComandoDeJugador> Cola = new Queue<ComandoDeJugador>();
+            public readonly Queue<(uint numero, ComandoDeJugador comando)> Cola = new Queue<(uint, ComandoDeJugador)>();
+            public uint Aplicado;     // numero del comando que esta en Actual
             public ComandoDeJugador Actual;
             public uint Ultimo;       // numero del ultimo comando recibido
             public float Silencio = SilencioParaBot * 2f, SinNada;
@@ -87,6 +88,21 @@ namespace SP.Red
             return true;
         }
 
+        // ------------------------------------------------------------ para la prediccion del cliente
+        const int Recordados = 64;   // unos 2 s de ordenes propias
+        readonly ComandoDeJugador[] enviados = new ComandoDeJugador[Recordados];
+        public uint UltimoEnviado => numero;
+        public uint UltimaFotoEnviada => numeroDeEstado;   // anfitrion
+        public uint Confirmado { get; private set; }   // cliente: ultima orden propia que la autoridad ya habia aplicado en la ultima foto
+        public uint Aplicado(int jugador) => puestos[jugador].Aplicado;
+
+        // Tal como le llega a la autoridad (cuantizada).
+        public bool TryEnviado(uint n, out ComandoDeJugador comando)
+        {
+            comando = enviados[n % Recordados];
+            return n > 0 && n <= numero && numero - n < Recordados;
+        }
+
         public void Empezar(int capitulo, int semilla)
         {
             if (!EsAnfitrion || Estado != EstadoDeSala.EnSala) return;
@@ -98,7 +114,12 @@ namespace SP.Red
         {
             if (!EsAnfitrion) return;
             uint n = ++numeroDeEstado;
-            ATodos(Mensaje(M.Estado, w => { w.Write(n); w.Write(estado); }), false);
+            // Cada cliente recibe, ademas de la foto, hasta donde se aplicaron sus ordenes.
+            for (int i = 1; i < puestos.Length; i++)
+            {
+                var p = puestos[i];
+                if (p.Par >= 0) red.Enviar(p.Par, Mensaje(M.Estado, w => { w.Write(n); w.Write(p.Aplicado); w.Write(estado); }), false);
+            }
         }
 
         public void EnviarEvento(byte[] evento, bool fiable = true)
@@ -160,10 +181,10 @@ namespace SP.Red
                     // Atrasado (rafaga): se salta, sin perder lo que se apreto.
                     while (p.Cola.Count > ColaMaxima)
                     {
-                        var v = c; c = p.Cola.Dequeue();
-                        c.Disparar |= v.Disparar; c.Recargar |= v.Recargar; c.Usar |= v.Usar; c.Habilidad |= v.Habilidad; c.Empujar |= v.Empujar;
+                        var v = c.comando; c = p.Cola.Dequeue();
+                        c.comando.Disparar |= v.Disparar; c.comando.Recargar |= v.Recargar; c.comando.Usar |= v.Usar; c.comando.Habilidad |= v.Habilidad; c.comando.Empujar |= v.Empujar;
                     }
-                    p.Actual = c;
+                    p.Actual = c.comando; p.Aplicado = c.numero;
                 }
             }
         }
@@ -176,6 +197,13 @@ namespace SP.Red
             else return;
             numero++;
             if (historia.Count > Redundancia) historia.RemoveAt(0);
+            using (var ida = new MemoryStream())
+            {
+                using var w = new BinaryWriter(ida);
+                Escribir(w, historia[historia.Count - 1]); w.Flush(); ida.Position = 0;
+                using var r = new BinaryReader(ida);
+                enviados[numero % Recordados] = LeerComando(r);
+            }
             red.Enviar(0, Mensaje(M.Comandos, w =>
             {
                 w.Write(numero); w.Write((byte)historia.Count);
@@ -217,7 +245,7 @@ namespace SP.Red
                     var c = LeerComando(r);
                     uint n = hasta - (uint)(cuantos - 1 - k);
                     if (n <= puesto.Ultimo) continue;
-                    puesto.Ultimo = n; puesto.Cola.Enqueue(c); puesto.Silencio = 0f;
+                    puesto.Ultimo = n; puesto.Cola.Enqueue((n, c)); puesto.Silencio = 0f;
                 }
                 return;
             }
@@ -242,7 +270,8 @@ namespace SP.Red
                     uint n = r.ReadUInt32();
                     if (n <= ultimoEstado) return;   // viejo o repetido
                     ultimoEstado = n;
-                    UltimoEstado = r.ReadBytes(p.Datos.Length - 5);
+                    Confirmado = r.ReadUInt32();
+                    UltimoEstado = r.ReadBytes(p.Datos.Length - 9);
                     AlRecibirEstado?.Invoke(UltimoEstado, n);
                     break;
                 case M.Evento:

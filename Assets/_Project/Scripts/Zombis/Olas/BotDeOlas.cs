@@ -94,7 +94,7 @@ namespace SP.Zombis.Olas
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
-                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido);
+                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && SP.Bestiario.BestiarioPoligono.PuedeTirar(blanco);
             }
             else
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SP.Actors;
 using SP.Combat;
 using SP.Core;
 using SP.Efectos;
@@ -15,7 +16,8 @@ namespace SP.Vfx
         const float ImpactosPorSegundo = 20f;
         static readonly List<IDisposable> subs = new List<IDisposable>();
         static float cupo = 6f, ultimo;
-        static bool enganchado;
+        static bool enganchado, escenaDeJuego;
+        static Scene escenaVista;
 
         public static bool Enganchado => enganchado;
         public static int Caidas { get; private set; }
@@ -38,7 +40,11 @@ namespace SP.Vfx
             var s = EnJuego() ? ActorRegistry.FindById(e.ActorId) : null;
             if (s == null) return;
             Caidas++;
-            Vfx.Caida(s.transform.position);
+            // El pivote del soldado esta al medio del cuerpo: el polvo va en el piso.
+            var p = s.transform.position;
+            if (Physics.Raycast(p + Vector3.up * 0.2f, Vector3.down, out var piso, 3f, ~0, QueryTriggerInteraction.Ignore) && piso.collider.GetComponentInParent<Soldier>() == null) p.y = piso.point.y;
+            else p.y -= 0.8f;
+            Vfx.Caida(p, 1.3f);
         }
 
         // Las curaciones chicas y seguidas no suman: Estado() solo renueva el que ya esta puesto.
@@ -61,8 +67,15 @@ namespace SP.Vfx
 
         static bool EnJuego()
         {
-            var escena = SceneManager.GetActiveScene().name;
-            return Application.isPlaying && escena.StartsWith("SC_", StringComparison.Ordinal) && escena != "SC_MainMenu" && escena != "SC_Loading";
+            if (!Application.isPlaying) return false;
+            var activa = SceneManager.GetActiveScene();
+            if (activa != escenaVista)   // .name crea un string: se pide solo al cambiar de escena
+            {
+                escenaVista = activa;
+                var n = activa.name;
+                escenaDeJuego = n.StartsWith("SC_", StringComparison.Ordinal) && n != "SC_MainMenu" && n != "SC_Loading";
+            }
+            return escenaDeJuego;
         }
 
         static void AlImpactar(Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId bando)
@@ -77,12 +90,14 @@ namespace SP.Vfx
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; }
+        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; escenaVista = default; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
-            if (!AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) Enganchar();
+            if (AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) return;
+            Enganchar();
+            VfxVigia.Crear();
         }
     }
 }

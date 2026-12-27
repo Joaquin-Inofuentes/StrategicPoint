@@ -17,6 +17,7 @@ namespace SP.Niveles
     // La derrota por escuadra caida ya la resuelve EstadoDePartida (WorldSimulationDriver): aqui solo se registra el final.
     public abstract class DirectorDeNivelBase : MonoBehaviour, IGuiaDeNivel
     {
+        public const float AlfaDeFondoDeVictoria = 0.72f;
         // Las asigna el plano (Editor) al cerrar la escena.
         public GameObject prefabEnemigo;
         public Transform raizMarcadores;
@@ -221,7 +222,8 @@ namespace SP.Niveles
             Cerrar(true, null);
             PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
-            if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory();
+            // A01 (punto 12): el fondo verde liso no dejaba ver nada; queda la escena congelada detras de un velo.
+            if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
         }
 
         public void Perder(string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido)

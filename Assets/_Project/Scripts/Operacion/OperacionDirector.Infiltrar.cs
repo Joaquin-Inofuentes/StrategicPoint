@@ -34,12 +34,15 @@ namespace SP.Operacion
             else PonerBaliza("SALIDA NORTE", new Color(1f, 0.82f, 0.3f), portonCuartel != null ? portonCuartel.transform.position : transform.position, null);
         }
         float tAvisoDePaso;
+        // A01 (punto 8): 20 s parado frente al porton mirando la mecha. Alcanza para salir del radio (11 m) y estalla antes.
+        public const float SegundosDeMechaDelPorton = 10f;
         void TickInfiltrar()
         {
             int vivos = Vivos(enemigosCuartel);
             // Bug #139: "al querer pasar me resalte abajo que debo cumplir el objetivo primero": cerca del porton cerrado, un aviso explica que falta.
             var yoPaso = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Brain != null ? PlayerInputDriver.Activo.Brain.Current : null;
-            if (yoPaso != null && portonCuartel != null && portonCuartel.activeSelf && Time.time >= tAvisoDePaso && !(cargaPorton != null && cargaPorton.EstaVolada))
+            // Con la mecha ya encendida no hay nada que explicar: el cartel repetido tapaba la cuenta.
+            if (yoPaso != null && portonCuartel != null && portonCuartel.activeSelf && Time.time >= tAvisoDePaso && !(cargaPorton != null && (cargaPorton.EstaVolada || cargaPorton.Situacion == CargaExplosiva.Estado.Ardiendo)))
             {
                 var dp = portonCuartel.transform.position - yoPaso.transform.position; dp.y = 0f;
                 if (dp.magnitude < 15f)
@@ -60,7 +63,11 @@ namespace SP.Operacion
             bool sinEnergia = generador != null && generador.EstaCaido;
             if (sinEnergia && !apagonHecho) ApagarCuartel();
             // Ronda 13 T12: la carga esta habilitada desde t=0 (ya no hay generador que cortar).
-            if (cargaPorton != null) cargaPorton.Habilitado = true;
+            if (cargaPorton != null)
+            {
+                cargaPorton.Habilitado = true;
+                cargaPorton.segundosDeMecha = Mathf.Min(cargaPorton.segundosDeMecha, SegundosDeMechaDelPorton);
+            }
             if (hud != null && cargaPorton != null)
             {
                 float f = cargaPorton.EstaVolada ? 1f : cargaPorton.Situacion == CargaExplosiva.Estado.Ardiendo ? 0.5f + 0.5f * (1f - Mathf.Clamp01(cargaPorton.MechaRestante / cargaPorton.segundosDeMecha)) : 0.5f * cargaPorton.Progreso01;

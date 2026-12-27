@@ -79,8 +79,14 @@ namespace SP.Vfx
 
         public static void Caida(VfxNucleo n, Vector3 p, float e)
         {
-            Corona(n, Capa.Polvo, p, 0.25f * e, 8, 0.9f, 0.15f, 0.55f * e, 0.9f, C(0.55f, 0.47f, 0.36f, 0.5f));
+            Corona(n, Capa.Polvo, p, 0.55f * e, 7, 1.1f, 0.35f, 0.42f * e, 0.9f, C(0.62f, 0.54f, 0.42f, 0.55f));   // bajo y en aro: que se vea quien cae
             Chorro(n, Capa.Esquirla, p + Vector3.up * 0.3f, Vector3.up, 4, 1f, 2.5f, 1f, 0.07f * e, 0.6f, C(0.3f, 0.24f, 0.18f));
+        }
+
+        public static void Humareda(VfxNucleo n, Vector3 p, bool fuego)
+        {
+            for (int i = 0; i < 3; i++) n.Emitir(Capa.Humo, p + n.EnEsfera() * 0.6f, Vector3.up * n.Entre(0.8f, 1.6f), n.Entre(0.6f, 1.1f), n.Entre(1.2f, 2f), Humo);
+            if (fuego) for (int i = 0; i < 4; i++) n.Emitir(Capa.Fuego, p + n.EnEsfera() * 0.5f, Vector3.up * n.Entre(0.5f, 1.4f), n.Entre(0.4f, 0.8f), n.Entre(0.3f, 0.6f), Color.Lerp(Fuego, FuegoClaro, n.Entre(0f, 1f)));
         }
 
         // ---------- explosiones ----------

@@ -15,10 +15,12 @@ namespace SP.Zombis
         public readonly SesionEnRed Sesion;
         readonly IMundoEnRed mundo;
         float reloj;
-        uint aplicado;
+        uint aplicado, predicho;
+        public bool Predecir = true;                          // cliente: mueve ya a su superviviente y corrige con cada foto
 
         public EstadoDeRed Replica { get; private set; }
         public Action<byte[]> AlMandar;                       // anfitrion: lo que acaba de mandar
+        public Action<byte[]> AlReplicar;                     // cliente: foto recien aplicada, antes de predecir
         public Action<string> AlAvisar, AlSonar;              // cliente
         public Action<SupervivienteZombi, Vector3, Vector3> AlDisparar;
         public Action<Vector3, Vector3> AlDisparoDeTorreta;
@@ -65,8 +67,19 @@ namespace SP.Zombis
                 aplicado = Sesion.NumeroDelUltimoEstado;
                 Replica = EstadoDeRed.Leer(Sesion.UltimoEstado);
                 mundo?.Replicar(Replica);
+                AlReplicar?.Invoke(Sesion.UltimoEstado);
+                predicho = Sesion.Confirmado;   // la foto trae lo que ya aplico la autoridad: se repite lo que falta
             }
+            PredecirLoPropio();
             while (Sesion.Eventos.Count > 0) Atender(Sesion.Eventos.Dequeue());
+        }
+
+        void PredecirLoPropio()
+        {
+            if (!Predecir || mundo == null || Replica == null || Sesion.JugadorLocal >= mundo.Equipo.Count) return;
+            var yo = mundo.Equipo[Sesion.JugadorLocal];
+            while (predicho < Sesion.UltimoEnviado)
+                if (Sesion.TryEnviado(++predicho, out var c)) yo.Predecir(c, SesionEnRed.TicDeComandos);
         }
 
         void Atender(byte[] datos)

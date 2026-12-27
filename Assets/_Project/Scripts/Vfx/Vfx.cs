@@ -24,7 +24,11 @@ namespace SP.Vfx
         static VfxNucleo N => VfxNucleo.Actual;
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void LeerAjustes() => Apagado = SP.Efectos.AjustesDeCampo.TieneVfxOff(System.Environment.GetCommandLineArgs());
+        static void LeerAjustes()
+        {
+            superficies.Clear();
+            Apagado = SP.Efectos.AjustesDeCampo.TieneVfxOff(System.Environment.GetCommandLineArgs());
+        }
         static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
 
         public static void Impacto(SuperficieVfx superficie, Vector3 punto, Vector3 normal, float escala = 1f)
@@ -68,9 +72,18 @@ namespace SP.Vfx
             ("muro", SuperficieVfx.Concreto), ("pared", SuperficieVfx.Concreto), ("concreto", SuperficieVfx.Concreto), ("concrete", SuperficieVfx.Concreto), ("wall", SuperficieVfx.Concreto), ("edificio", SuperficieVfx.Concreto), ("asfalto", SuperficieVfx.Concreto),
         };
 
+        static readonly System.Collections.Generic.Dictionary<Collider, SuperficieVfx> superficies = new System.Collections.Generic.Dictionary<Collider, SuperficieVfx>(256);
+
         public static SuperficieVfx SuperficieDe(Collider col)
         {
             if (col == null || col is TerrainCollider) return SuperficieVfx.Tierra;
+            if (superficies.TryGetValue(col, out var sabida)) return sabida;
+            if (superficies.Count >= 2048) superficies.Clear();
+            return superficies[col] = Clasificar(col);
+        }
+
+        static SuperficieVfx Clasificar(Collider col)
+        {
             if (col.GetComponentInParent<Soldier>() != null) return SuperficieVfx.Carne;
             if (col.GetComponentInParent<Vehicle>() != null) return SuperficieVfx.Metal;
             var r = col.GetComponent<Renderer>();
@@ -123,12 +136,12 @@ namespace SP.Vfx
         }
 
         // Marca de orden o seleccion en el piso (RTS / MOBA).
-        public static void Orden(Vector3 punto, bool ataque = false)
+        public static void Orden(Vector3 punto, bool ataque = false, float escala = 1f)
         {
             if (Apagado) return;
             var c = ataque ? new Color(1f, 0.3f, 0.2f, 0.9f) : new Color(0.35f, 0.95f, 0.5f, 0.9f);
-            N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f, 0.3f, 0.45f, c);
-            N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f, 0.15f, 0.6f, c);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f * escala, 0.3f * escala, 0.45f * escala, c);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f * escala, 0.15f * escala, 0.6f * escala, c);
         }
 
         public static void Rayo(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.12f, float segundos = 0.35f)
@@ -151,6 +164,12 @@ namespace SP.Vfx
         {
             if (!Apagado) N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
                 curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
+        }
+
+        // Columna de humo (y fuego) sobre algo averiado; se llama cada tanto mientras dure.
+        public static void Humareda(Vector3 punto, bool fuego)
+        {
+            if (!Apagado && N.EnRango(punto)) VfxRecetas.Humareda(N, punto, fuego);
         }
 
         // Alguien cae: nube baja y unas motas. Discreto a proposito.
