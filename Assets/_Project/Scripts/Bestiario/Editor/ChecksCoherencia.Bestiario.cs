@@ -103,6 +103,7 @@ namespace SP.EditorTools
             public int Dano, Crias;
             NavMeshDataInstance malla;
             int indice;
+            public int Semilla { set => indice = value; }   // corre los id (y con ellos los desfases) de los bichos
 
             public Sala(Action<Transform> obstaculos = null)   // los obstaculos entran en la malla de navegacion
             {

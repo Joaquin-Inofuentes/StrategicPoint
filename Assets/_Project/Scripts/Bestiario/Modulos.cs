@@ -86,9 +86,9 @@ namespace SP.Bestiario
         };
         public static readonly string[] CounterLocomocion =
         {
-            "dejalo para el final: primero los que te apuran", "no lo dejes tomar carrera encima: quedate a nueve metros", "movete cuando se encoge", "pega a los pies: quedate a nueve metros",
-            "da un paso al costado: si falla queda aturdido", "espera a que cruce y dispara en el centro", "dale mucho lugar: a trece metros gasta los saltos sin llegar", "las barricadas no lo frenan: quedate a trece metros",
-            "alejate cinco metros del monticulo antes de que asome", "rodealo sin dejar de mirarlo", "esquivalo de costado", "rodealo o salí de su linea", "una vez despierto, no pares de moverte de costado"
+            "dejalo para el final: primero los que te apuran", "no lo dejes tomar carrera encima: retrocede antes de que llegue", "movete cuando se encoge", "repta lento: mantené distancia y tirale a los pies",
+            "da un paso al costado: si falla queda aturdido", "espera a que cruce y dispara en el centro", "peleale desde lejos: gasta los saltos sin llegar", "las barricadas no lo frenan: peleale desde lejos",
+            "alejate del monticulo antes de que asome", "rodealo sin dejar de mirarlo", "esquivalo de costado", "rodealo o salí de su linea", "una vez despierto, no pares de moverte de costado"
         };
         public static readonly string[] Ataque =
         {
@@ -100,7 +100,7 @@ namespace SP.Bestiario
         {
             "empujalo cuando levanta los brazos", "salí del radio cuando se alza", "caminá de lado: el escupitajo va donde estabas", "matalo lejos o empujalo",
             "cubrite cuando lo lanza; si te agarra, que un compañero le pegue fuerte", "no dejes de tirarle: cada segundo que vive es otro rayo", "salí del circulo marcado", "no te quedes parado",
-            "quedate a nueve metros, fuera del cono", "empujalo para despegarlo", "no pelees de espaldas a un hueco", "mantenelo a distancia"
+            "salí del cono: mantené distancia", "empujalo para despegarlo", "no pelees de espaldas a un hueco", "mantenelo a distancia"
         };
         public static readonly string[] Defensa =
         {
@@ -109,8 +109,8 @@ namespace SP.Bestiario
         };
         public static readonly string[] CounterDefensa =
         {
-            "", "flanquealo: por detras no tiene coraza", "no pares de tirarle: hacen falta muchos mas tiros", "concentren el fuego sin pausa", "desgastalo desde nueve metros", "rafagas largas, y correte de costado cuando prepara el golpe",
-            "acercate o disparale a las sombras que se mueven", "dejalo acercarse antes de tirar", "tarda en caer: aguantalo a cinco metros o mas", "rodealo: por la nuca cae rapido", "disparale de lejos", "tiros espaciados: las rafagas rebotan"
+            "", "flanquealo: por detras no tiene coraza", "no pares de tirarle: hacen falta muchos mas tiros", "concentren el fuego sin pausa", "desgastalo sin acercarte", "rafagas largas, y correte de costado cuando prepara el golpe",
+            "acercate o disparale a las sombras que se mueven", "dejalo acercarse antes de tirar", "tarda en caer: que no se te pegue mientras le tiras", "rodealo: por la nuca cae rapido", "disparale de lejos", "tiros espaciados: las rafagas rebotan"
         };
         public static readonly string[] Habilidad =
         {
@@ -119,7 +119,7 @@ namespace SP.Bestiario
         };
         public static readonly string[] CounterHabilidad =
         {
-            "", "matalo mientras toma aire", "es el primero que tiene que caer", "rematalo de una vez", "eliminalo antes que a la horda", "pelealos de lejos: a trece metros",
+            "", "matalo mientras toma aire", "es el primero que tiene que caer", "rematalo de una vez", "eliminalo antes que a la horda", "resguarda a los de al lado: peleales desde lejos",
             "salí de la tela: empujar no sirve, caminar si", "caminá en contra cuando tira", "mirá el piso y disparale de lejos", "matalo primero o los muertos vuelven", "anticipá el salto", "buscalo a el: sin el los otros se ven", "poné una pared a tu espalda o matalo mientras toma aire"
         };
         public static readonly string[] Muerte =
