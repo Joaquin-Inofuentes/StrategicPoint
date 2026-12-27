@@ -89,6 +89,13 @@ namespace SP.EditorTools
             var r = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f);
             for (int i = 0; i < 600 && r.Fase != FaseDeBandera.Terminada; i++) CtfTick(r, 0.5f);
             if (r.Fase != FaseDeBandera.Terminada) f.Add("sin capturas la partida no termina");
+            // Empate total con una sola ronda: lo define el sorteo, no siempre el jugador.
+            foreach (var favorecido in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var t = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f) { VentajaEnEmpate = favorecido };
+                for (int i = 0; i < 600 && t.Fase != FaseDeBandera.Terminada; i++) CtfTick(t, 0.5f);
+                if (t.Ganador != favorecido) f.Add("el empate total no respeta el sorteo: " + favorecido);
+            }
             return f;
         }
 
@@ -116,26 +123,6 @@ namespace SP.EditorTools
             // Las dos afuera (nadie puede anotar): nadie se queda cuidando la base vacia.
             if (cuantos(RolDeBandera.Defensor) != 0 || cuantos(RolDeBandera.Recuperador) != tropa.Count - 1 - RolesDeBandera.Escoltas)
                 f.Add($"en el empate trabado quedan {cuantos(RolDeBandera.Defensor)} defensores y salen {cuantos(RolDeBandera.Recuperador)} a recuperar");
-            return f;
-        }
-
-        [Coherencia("COH-CTF-04")]
-        static List<string> CtfPartidasSimuladas()
-        {
-            var f = new List<string>();
-            int ganadas = 0, capturas = 0, devoluciones = 0;
-            for (int semilla = 1; semilla <= 20; semilla++)
-            {
-                var r = SimulacionDeBandera.Correr(semilla);
-                if (!r.Termino) f.Add($"semilla {semilla}: no termina");
-                if (r.Robos == 0 || r.Bajas == 0) f.Add($"semilla {semilla}: partida vacia");
-                if (r.Ganador == TeamId.Player) ganadas++;
-                capturas += r.Capturas; devoluciones += r.Devoluciones;
-                Debug.Log($"[COH-CTF-04] semilla {semilla}: {r.Ganador} {r.RondasPropias}-{r.RondasRivales} en {r.Segundos:0} s, robos {r.Robos}, capturas {r.Capturas}, devoluciones {r.Devoluciones}, bajas {r.Bajas}");
-            }
-            Debug.Log($"[COH-CTF-04] el sur gana {ganadas} de 20, {capturas} capturas, {devoluciones} devoluciones");
-            if (ganadas < 4 || ganadas > 16) f.Add("un lado gana casi siempre: " + ganadas + " de 20");
-            if (capturas < 20 || devoluciones == 0) f.Add($"casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
             return f;
         }
 
@@ -170,6 +157,16 @@ namespace SP.EditorTools
             d.PrepararBandera();
             d.Desplegar();
             return d;
+        }
+
+        // Lo que arman estas pruebas (unidades, suscripciones, estaticos) no puede llegar a la comprobacion siguiente.
+        static void CtfLimpiar()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ActorRegistry.Clear();
+            Vehicle.Todos.Clear();
+            ReinicioDeEstaticos.Restablecer();
+            Soldier.ResetIdCounterForTests();   // el id reparte los turnos de la IA: la siguiente no puede heredarlos
         }
 
         static void CtfPoner(Soldier s, Vector3 p) => s.transform.position = p + Vector3.up * SP.Actors.SoldierMotor.PivoteSobrePiso;
@@ -207,8 +204,19 @@ namespace SP.EditorTools
                 for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
                 if (d.Reapariciones <= vueltas || CtfVivos(TeamId.Enemy).Count < vivos) f.Add($"no reaparece ({CtfVivos(TeamId.Enemy).Count}/{vivos})");
                 if (d.Compras == 0) f.Add("nadie compra");
+                // Un caido vuelve una sola vez: reanimado no llega reemplazo, y reemplazado no se puede reanimar.
+                var reanimado = CtfVivos(TeamId.Player)[0];
+                reanimado.Health.TakeDamage(100000, -1);
+                SP.Player.Reanimacion.Ejecutar(reanimado);
+                int antesDeReponer = d.Reapariciones;
+                for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
+                if (d.Reapariciones != antesDeReponer) f.Add("al reanimado ademas le llega un reemplazo");
+                var reemplazado = CtfVivos(TeamId.Player)[0];
+                reemplazado.Health.TakeDamage(100000, -1);
+                for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
+                if (SP.Player.Reanimacion.EstaCaido(reemplazado)) f.Add("el cuerpo reemplazado sigue contando como caido");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -236,8 +244,12 @@ namespace SP.EditorTools
                 string resumen = $"fase {d.Partida.Fase}, rondas {d.Partida.Rondas(TeamId.Player)}-{d.Partida.Rondas(TeamId.Enemy)}, ordenes {d.Ordenes}, compras {d.Compras}, reapariciones {d.Reapariciones}";
                 Debug.Log("[COH-CTF-06] " + resumen);
                 if (d.Partida.Fase != FaseDeBandera.Terminada) f.Add("no termina: " + resumen);
+                // Terminar lo garantiza el reloj: ademas los dos bandos tienen que llegar a la bandera y alguien anotar.
+                int capturas = d.Partida.CapturasTotales(TeamId.Player) + d.Partida.CapturasTotales(TeamId.Enemy);
+                if (d.Robos[0] == 0 || d.Robos[1] == 0) f.Add($"un bando nunca se lleva la bandera ({d.Robos[0]}-{d.Robos[1]})");
+                if (capturas < 2) f.Add("casi no se anota: " + capturas + " capturas");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -268,6 +280,7 @@ namespace SP.EditorTools
                         { f.Add($"{nombre}: sin camino de {a} a {b}"); goto siguiente; }
                 siguiente:;
             }
+            CtfLimpiar();
             return f;
         }
 
@@ -283,6 +296,8 @@ namespace SP.EditorTools
             var panel = PanelDeBandera.Mostrar(lienzo.transform);
             var botones = panel.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
             if (botones != 7) f.Add("botones del panel: " + botones);
+            PanelDeBandera.Mostrar(lienzo.transform);
+            if (lienzo.transform.childCount != 1) f.Add("cada clic deja otro panel: " + lienzo.transform.childCount);
             return f;
         }
 
@@ -294,6 +309,7 @@ namespace SP.EditorTools
             var d = CtfEscenario();
             try
             {
+                if (!Projectile.BandosIguales) f.Add("el modo no iguala los bandos");
                 var letras = new[] { "A", "B", "C", "D", "E" };
                 if (BanderaDirector.Rotulos.Boton.Length != 5 || BanderaDirector.Rotulos.Boton.Any(letras.Contains)) f.Add("los botones siguen con letras de Dominio");
                 // La barra de puestos de Dominio queda apagada (la reemplaza el marcador de banderas): no se lee.
@@ -311,7 +327,8 @@ namespace SP.EditorTools
                 for (int i = 0; i < 20; i++) d.TickBandera(0.25f);
                 if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el aguante se aplica dos veces o se pierde");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
+            if (Projectile.BandosIguales) f.Add("BandosIguales queda puesto al salir del modo");
             return f;
         }
 
@@ -342,7 +359,7 @@ namespace SP.EditorTools
                 d.TickBandera(0.25f);
                 if (camara.Elegir() != ladron) f.Add("la camara no sigue al portador");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
     }

@@ -11,10 +11,20 @@ namespace SP.Estandarte
     // Panel del menu: mapa, capturas, rondas, minutos y dificultad (la de Dominio). Se arma por codigo.
     public static class PanelDeBandera
     {
+        static GameObject actual;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => actual = null;
+
         public static GameObject Mostrar(Transform raiz)
         {
+            if (actual != null)   // uno solo: se rearma para que los textos digan lo elegido ahora
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(actual);
+                else UnityEngine.Object.DestroyImmediate(actual);
+            }
             var font = FuentesBelicas.Para(0);
-            var panel = new GameObject("PanelBandera", typeof(RectTransform), typeof(Image));
+            var panel = actual = new GameObject("PanelBandera", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(raiz, false);
             panel.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 1f);
             var rt = panel.GetComponent<RectTransform>();

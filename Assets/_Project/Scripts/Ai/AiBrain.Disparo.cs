@@ -56,7 +56,7 @@ namespace SP.Ai
         public bool Herido => self != null && self.Health != null && self.Health.IsAlive
                               && self.Health.Current < self.Health.MaxHealth * FraccionDeHerido;
 
-        float DispersionMinima => !Humanizada ? 0f : (self.Team == TeamId.Enemy ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
+        float DispersionMinima => !Humanizada ? 0f : (self.Team == TeamId.Enemy && !Projectile.BandosIguales ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
 
         void ArmarReaccion()
         {

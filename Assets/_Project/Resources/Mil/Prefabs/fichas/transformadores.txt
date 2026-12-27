@@ -1,0 +1,10 @@
+@clase=Destructible
+transformadores-01|1100|E:tipo=tanque;base=losa;aisladores=3;radiadores=2;conservador=1;accion=sabotear;estados=2;efecto=explosion|D:texto=Sabotear;vida=200;radio=5;cantidad=60|C:paleta=Gris;nombre=Corazon de subestacion|energia
+transformadores-02|1107|E:tipo=poste;base=losa;aisladores=2;accion=derribar;estados=2;efecto=luz|D:texto=Cortar_energia;vida=90;radio=3;cantidad=20|C:paleta=Acero;nombre=Farolero colgado|energia,poste
+transformadores-03|1114|E:tipo=gabinete;base=losa;aisladores=0;radiadores=0;accion=forzar;estados=2;efecto=senal|D:texto=Forzar_gabinete;vida=130;radio=3;cantidad=15|C:paleta=Verde;nombre=Armario zumbador|energia
+transformadores-04|1121|E:tipo=seco;base=patines;aisladores=3;ventilador=1;accion=quemar;estados=2;efecto=ninguno|D:texto=Quemar_bobinas;vida=110;radio=3;cantidad=20|C:paleta=Naranja;nombre=Triple bobina|energia
+transformadores-05|1128|E:tipo=portico;base=losa;aisladores=3;radiadores=2;accion=derribar;estados=2;efecto=explosion|D:texto=Volar_portico;vida=400;radio=8;cantidad=90|C:paleta=Amarillo;nombre=Portico de la tormenta|estructura
+transformadores-06|1135|E:tipo=redondo;base=ruedas;aisladores=3;radiadores=1;accion=sabotear;estados=2;efecto=explosion|D:texto=Sabotear;vida=220;radio=5;cantidad=60|C:paleta=Azul;nombre=Caldero rodante|energia
+transformadores-07|1142|E:tipo=caja;base=patas;aisladores=3;accion=cortocircuitar;estados=2;efecto=luz|D:texto=Cortocircuitar;vida=60;radio=2;cantidad=20|C:paleta=Gris;nombre=Caja de chispas|energia
+transformadores-08|1149|E:tipo=condensadores;base=patines;aisladores=2;accion=descargar;estados=2;efecto=trampa|D:texto=Descargar;vida=150;radio=4;cantidad=45|C:paleta=Arena;nombre=Estante de rayos|energia
+transformadores-09|1156|E:tipo=gemelos;base=losa;aisladores=2;cerco=0;accion=separar;estados=2;efecto=explosion|D:texto=Cortar_puente;vida=260;radio=6;cantidad=70|C:paleta=Oliva;nombre=Los mellizos|energia

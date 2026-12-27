@@ -1,0 +1,10 @@
+@clase=Interactuable
+cajas_armas-01|2101|E:forma=cajon;arma=fusil;cantidad_armas=3;accion=abrir;estados=2;efecto=municion|D:texto=Abrir_cajon;usos=3;cantidad=30|C:paleta=Oliva;nombre=Cajon de fusiles|cajon
+cajas_armas-02|2108|E:forma=cajon_abierto;arma=escopeta;cantidad_armas=4;accion=recoger;estados=2;efecto=municion|D:texto=Tomar_escopeta;usos=4;cantidad=8|C:paleta=Madera;nombre=Cajon reventado|escopetas
+cajas_armas-03|2115|E:forma=armero;arma=fusil;cantidad_armas=4;accion=destrabar;estados=2;efecto=municion|D:texto=Quitar_traba;usos=4;cantidad=30|C:paleta=Gris;nombre=Armero de cuartel|armero
+cajas_armas-04|2122|E:forma=pared;arma=escopeta;cantidad_armas=3;accion=descolgar;estados=2;efecto=municion|D:texto=Descolgar_arma;usos=3;cantidad=8|C:paleta=Madera;nombre=Panoplia del puesto|pared
+cajas_armas-05|2129|E:forma=gabinete;arma=fusil;cantidad_armas=3;accion=abrir;estados=3;efecto=municion|D:texto=Abrir_gabinete;usos=3;cantidad=30|C:paleta=Azul;nombre=Gabinete blindado|gabinete
+cajas_armas-06|2136|E:forma=pabellon;arma=fusil;cantidad_armas=4;accion=tomar;estados=2;efecto=municion|D:texto=Tomar_fusil;usos=4;cantidad=20|C:paleta=Arena;nombre=Pabellon de fusiles|campamento
+cajas_armas-07|2143|E:forma=mesa;arma=pistola;cantidad_armas=4;accion=equipar;estados=2;efecto=municion|D:texto=Equipar_pistola;usos=6;cantidad=12|C:paleta=Verde;nombre=Mesa del intendente|mesa
+cajas_armas-08|2150|E:forma=tubos;accion=saquear;estados=2;efecto=explosion|D:texto=Sacar_lanzador;usos=6;cantidad=1;radio=4;rol=Assault|C:paleta=Oliva;nombre=Estiba de lanzadores|tubos
+cajas_armas-09|2157|E:forma=carro;arma=lanzador;cantidad_armas=2;accion=rearmar;estados=2;efecto=municion|D:texto=Rearmarse;usos=6;cantidad=2|C:paleta=Arena;nombre=Carro de armas pesadas|movil
