@@ -180,6 +180,7 @@ namespace SP.UI.Modos
                 case "puestos": menu.ElegirNivel(TarjetaDeNivel("DOMINIO · ")); break;
                 case "cooperativo": SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo); break;
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;   // lo mismo que su boton, que no existe en corridas automaticas
+                case "galerias": return SP.Galerias.PantallaDeGalerias.Abrir(raiz).gameObject;
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
                 default:
                     var b = recogedor.BotonDe(modo.Boton);
