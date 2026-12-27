@@ -36,6 +36,7 @@ namespace SP.Ambiente
         public int Rafagas { get; private set; }
 
         float reloj, total, relampago, trueno = -1f, sinOjo = 1f, proximaBusqueda;
+        int paso;
         int enTanda;
         readonly System.Collections.Generic.List<Health> cuerpos = new System.Collections.Generic.List<Health>();
         ParticleSystem lluvia, hojas;
@@ -184,8 +185,16 @@ namespace SP.Ambiente
             }
             float empuje = Fase == FaseDelHuracan.Ojo ? 0f : Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
             if (empuje > 0f && SP.Red.Sesion.TengoAutoridad)   // un cliente solo ve la tormenta
+            {
+                paso++;
+                int tandas = Afectables.Tandas(cuerpos.Count);
                 foreach (var h in cuerpos)
-                    if (h != null && h.IsAlive && Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
+                {
+                    if (h == null || !h.IsAlive) continue;
+                    int pasos = Afectables.PasosDe(h, paso, tandas);
+                    if (pasos > 0 && Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt * pasos));
+                }
+            }
 
             relampago -= dt;
             if (relampago <= -7f - (float)azar.NextDouble() * 6f) { relampago = 0.35f; trueno = 0.9f; }

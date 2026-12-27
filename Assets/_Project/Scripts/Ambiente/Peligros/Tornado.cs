@@ -19,7 +19,7 @@ namespace SP.Ambiente
         Transform visual;
         Transform[] piezas;
         float[] fase, altura;
-        int siguiente;
+        int siguiente, paso;
         float golpe, reloj;
         AudioSource voz;
         Light baliza;
@@ -104,7 +104,10 @@ namespace SP.Ambiente
             bool oye = DistanciaA(Sacudida.Oyente) < Radio;
             if (oye && !oyenteDentro) KitDeAmbiente.SonarEn("alerta", Sacudida.Oyente, 0.8f);
             oyenteDentro = oye;
-            foreach (var h in Afectables.EnRadio(transform.position, Radio, alcanzados))
+            paso++;
+            var cerca = Afectables.EnRadio(transform.position, Radio, alcanzados);
+            int tandas = Afectables.Tandas(cerca.Count);
+            foreach (var h in cerca)
             {
                 if (Resguardo.Dentro(h.transform.position)) { dentroDesde.Remove(h); continue; }
                 // Solo cuenta el tiempo seguido: quien salio del radio (no estaba en el paso anterior) vuelve a tener sus 3 s de aviso.
@@ -113,9 +116,13 @@ namespace SP.Ambiente
                 float r = DistanciaA(h.transform.position);
                 float f = Mathf.Clamp01(1f - r / Radio);
                 // La atraccion crece hacia el centro pero en el borde se escapa corriendo (5 m/s).
-                var d = VientoEn(h.transform.position) * (0.35f + 0.65f * f);
-                if (r < Nucleo && h.TryGetComponent<CharacterController>(out _)) d.y = 3f;
-                if (Afectables.Mover(h, d * dt)) ArrastreAcumulado += d.magnitude * dt;
+                int pasos = Afectables.PasosDe(h, paso, tandas);
+                if (pasos > 0)
+                {
+                    var d = VientoEn(h.transform.position) * (0.35f + 0.65f * f);
+                    if (r < Nucleo && h.TryGetComponent<CharacterController>(out _)) d.y = 3f;
+                    if (Afectables.Mover(h, d * (dt * pasos))) ArrastreAcumulado += d.magnitude * dt * pasos;
+                }
                 if (pega && r < Nucleo && reloj - desde >= SegundosDeAviso) { Danar(h, DanoPorGolpe); Golpes++; }
             }
             Sacudida.Sumar(transform.position, 0.45f, Radio * 2f);
