@@ -96,6 +96,7 @@ namespace SP.Ambiente
                 if (pega && r < Nucleo) { Danar(h, DanoPorGolpe); Golpes++; }
             }
             Sacudida.Sumar(transform.position, 0.45f, Radio * 2f);
+            SP.Sonido.SonidosDeAmbiente.Tornado(transform.position, Radio);
         }
     }
 }

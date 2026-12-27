@@ -52,6 +52,7 @@ namespace SP.Rts
             Encuadrar();
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
+            SP.Sonido.SonidosDeRts.Enganchar(director);
         }
 
         public void Encuadrar()
@@ -99,6 +100,7 @@ namespace SP.Rts
             Edificio = null;
             foreach (var u in unidades) if (u.Bando == Mio && u.Viva && !Seleccion.Contains(u)) Seleccion.Add(u);
             Marcar(true);
+            SP.Sonido.SonidosDeRts.Seleccion(Seleccion.Count);
         }
 
         public void SeleccionarEdificio(RtsEdificio e)
@@ -216,6 +218,7 @@ namespace SP.Rts
         {
             if (Edificio != null && Edificio.Bando == Mio) { Edificio.Reunion = punto; Director.Avisar(Mio, "Punto de reunion"); return; }
             if (Seleccion.Count == 0) return;
+            SP.Sonido.SonidosDeRts.Orden();
             if (Modo == ModoDeClic.AtacarMover) { Director.OrdenarGrupo(Seleccion, Orden.AtacarMover, punto); Cancelar(); return; }
             if (Modo == ModoDeClic.Patrullar) { Director.OrdenarGrupo(Seleccion, Orden.Patrullar, punto); Cancelar(); return; }
             if (debajo != null && debajo.Bando != Mio)

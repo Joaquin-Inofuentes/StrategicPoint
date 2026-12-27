@@ -140,6 +140,8 @@ namespace SP.Historia
             {
                 audioDeEscena.Stop();
                 var voz = Resources.Load<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
+                SP.Sonido.SonidosDeHistoria.Empezar();
+                if (voz != null) SP.Sonido.SonidosDeHistoria.Radio(audioDeEscena, voz.length);
                 if (voz != null) audioDeEscena.PlayOneShot(voz, SonidoDeRadio.Volumen);
                 else if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
             }

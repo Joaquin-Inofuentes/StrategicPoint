@@ -110,7 +110,7 @@ namespace SP.Ambiente
             {
                 reloj = 0f;
                 Fase = (FaseDelHuracan)(((int)Fase + 1) % 3);
-                if (Fase == FaseDelHuracan.Aviso) KitDeAmbiente.SonarEn("alerta", Camara(), 0.7f);
+                if (Fase == FaseDelHuracan.Aviso) SP.Sonido.SonidosDeAmbiente.Huracan();
                 if (Fase == FaseDelHuracan.Rafaga) Rafagas++;
             }
             Intensidad = Mathf.MoveTowards(Intensidad, Fase == FaseDelHuracan.Rafaga ? 1f : Fase == FaseDelHuracan.Aviso ? 0.25f : 0f, dt * 2.5f);

@@ -166,7 +166,9 @@ namespace SP.Ambiente
                 default: seg = 0.1f; fn = t => R() * 0.4f * (1f - t * 10f); break;
             }
             var datos = new float[(int)(seg * hz)];
-            for (int i = 0; i < datos.Length; i++) datos[i] = Mathf.Clamp(fn(i / (float)hz), -1f, 1f);
+            float pico = 0.85f;   // nunca mas de -1,4 dBFS: se escala, no se recorta (rotor y tornado saturaban)
+            for (int i = 0; i < datos.Length; i++) { datos[i] = fn(i / (float)hz); pico = Mathf.Max(pico, Mathf.Abs(datos[i])); }
+            for (int i = 0; i < datos.Length; i++) datos[i] *= 0.85f / pico;
             c = AudioClip.Create("amb_" + id, datos.Length, 1, hz, false);
             c.SetData(datos, 0);
             sonidos[id] = c;

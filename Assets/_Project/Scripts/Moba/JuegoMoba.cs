@@ -81,8 +81,9 @@ namespace SP.Moba
             Vista.Armar(Sim);
             Vista.Sincronizar(0f);
             Vista.Marcar(Yo);
-            Hud.Armar(Sim, Yo, Vista.Plano, i => { if (Sim.Comprar(Yo, i)) Sonar(SfxKind.AmmoPickup, 0.7f); }, i => Lanzar(i, ApuntadoAutomatico(i)));
+            Hud.Armar(Sim, Yo, Vista.Plano, i => { if (Sim.Comprar(Yo, i)) SP.Sonido.SonidosDeMoba.Compra(); }, i => Lanzar(i, ApuntadoAutomatico(i)));
             foco = Yo.Pos;
+            SP.Sonido.SonidosDeMoba.Empezar();
             GameLog.Line($"[Moba] partida {semilla}: {Yo.Nombre}, dificultad {DificultadElegida}");
             Colocar();
         }
@@ -122,7 +123,7 @@ namespace SP.Moba
         public void Terminar()
         {
             GameLog.Line("[Moba] gana " + DatosMoba.NombresDeBando[(int)Sim.Ganador.Value]);
-            Sonar(SfxKind.ObjetivoCumplido, 1f);
+            SP.Sonido.SonidosDeMoba.Fin(Sim.Ganador.Value == Yo.Bando);
             Hud.Final(Sim, Yo, () => SceneLoader.Cargar(Escena), AlMenu);
         }
 
@@ -131,6 +132,7 @@ namespace SP.Moba
             foreach (var e in Sim.Eventos)
             {
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
+                SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:
@@ -155,7 +157,6 @@ namespace SP.Moba
                     case TipoDeEvento.Curacion: Vista.Onda(e.A, e.Radio, e.Color); break;
                     case TipoDeEvento.SubeNivel:
                         Vista.Onda(e.A, 2.6f, new Color(1f, 0.82f, 0.25f), 0.7f);
-                        if (e.Unidad == Yo) Sonar(SfxKind.Logro, 0.8f);
                         break;
                     case TipoDeEvento.Anuncio: Hud.Anuncio(e.Texto, e.Color); break;
                 }
@@ -196,7 +197,7 @@ namespace SP.Moba
         {
             var enemigo = Sim.MasCercano(punto, 2.5f, x => x.Bando != Yo.Bando && !x.EsEstructura);
             if (!Sim.Lanzar(Yo, i, punto, enemigo)) return false;
-            Sonar(SfxKind.CameraSwoosh, 0.5f);
+            SP.Sonido.SonidosDeMoba.Habilidad(Yo.Datos.Habilidades[i], i);
             return true;
         }
 

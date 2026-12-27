@@ -242,6 +242,7 @@ namespace SP.Secuencias
                 PuntoActual++;
                 Vida = Mathf.Min(100f, Vida + 40f);
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
+                SP.Sonido.SonidosDeSecuencia.PuntoDeControl();
                 GameLog.Line("[Secuencia] " + Id + ": punto de control " + PuntoActual);
             }
             Hud.Actualizar(dt);
@@ -259,6 +260,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Caido;
             caido = 2.5f; Caidas++;
+            SP.Sonido.SonidosDeSecuencia.Caida();
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control...", 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
         }
@@ -283,6 +285,7 @@ namespace SP.Secuencias
             foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
             Blancos.Clear();
             fogonazo.enabled = false;
+            SP.Sonido.SonidosDeSecuencia.Ganada();
             Hud.Cine(true);
             Dibujar(0f, 0f);
             GameLog.Line($"[Secuencia] {Id}: completada en {Tiempo:0}s, bajas {Bajas}, caidas {Caidas}");
@@ -329,7 +332,7 @@ namespace SP.Secuencias
             if (!c.Disparar || proximoTiro > 0f || Recalentado) return;
             proximoTiro = Cadencia;
             Calor += CalorPorTiro;
-            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); }
+            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
             fogonazo.enabled = true;
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
@@ -376,6 +379,7 @@ namespace SP.Secuencias
                     b.Reloj -= dt;
                     if (b.Reloj > 0f || d > b.Alcance) continue;
                     b.Aviso = TiempoDeAviso;
+                    SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Marca = Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
                     continue;
