@@ -9,7 +9,7 @@ function scene(f,p){const[w,h]=FORMATS[f]||[1920,620];const S=(r,x,z,ry,o={})=>(
  // el heroe va a 'hx' del ancho: se desplaza la camara, no el personaje
  const asp=w/h,half=Math.tan(p.fov*Math.PI/360)*p.dist*asp,dx=(wide(f)?(p.hx-.5)*2*half:0)-p.lookx*(wide(f)?0:1);
  const objs=[S('Fusilero',0,0,p.yaw,{pose:p.pose,t:p.pt,hero:1,flash:.7,chin:p.chin})];
- const sq=wide(f)?[[p.medx??-.75,p.medz??-3],[1.6,-1.7],[2.9,-3.8]]:[[-1.15,-3],[1.55,-2],[2.9,-4.2]];
+ const sq=p.sq||(wide(f)?[[p.medx??-.75,p.medz??-3],[1.6,-1.7],[2.9,-3.8]]:[[-1.15,-3],[1.55,-2],[2.9,-4.2]]);
  if(f!=='icon'&&f!=='small')objs.push(S('Medico',...sq[0],.7,{pose:'crouch',med:1}),S('Comando',...sq[1],.95,{pose:'fire',flash:.8}),S('Francotirador',...sq[2],.9,{pose:'aim'}),
   ...[...sq,[0,0]].map(([x,z])=>K.F('ring',[x,.04,z],{r:.72,fg:1})),...[...Array(9)].map((_,i)=>K.F('box',[.9+i*.55,.05,-1.2-i*.85],{size:[.34,.05,.34],c:0x35e06a})),
   S('Comando',5.2,-9,-.9,{pose:'aim',fg:0}),S('Comando',6.6,-10,-.7,{pose:'run',fg:0}),K.F('ring',[5.2,.05,-9],{r:.9,c:0xff3b30}),K.F('ring',[6.6,.05,-10],{r:.9,c:0xff3b30}),

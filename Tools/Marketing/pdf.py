@@ -30,10 +30,10 @@ for s,t,a in SEC:
     c.linkRect('',s,(80,y+20,700,y+52),relative=0)
 y-=20
 for p in ['Dentro de cada bloque van de la más simple a la más completa: la última de cada bloque (20, 40, 60, 80 y 100) es la recomendada. El orden es un criterio de diseño, no una prueba con jugadores.',
-          'El arte está renderizado con los modelos 3D y la textura del propio juego. Las capturas son del juego, recortadas. Explosiones, humo, marcas y algunos encuadres son composiciones promocionales y no muestran una partida real.',
+          'El arte está renderizado con los modelos 3D y la textura del propio juego. Las capturas son del juego, de diciembre (las de octubre mostraban arte anterior), recortadas y aclaradas porque el nivel es nocturno. Explosiones, humo, marcas y algunos encuadres son composiciones promocionales y no muestran una partida real.',
           'Los cuadros marcados GIF muestran cuatro momentos de la animación. Los GIF animados están en la carpeta kit_recomendado.',
           'Las poses de los soldados salen de las animaciones de fusil que usa el juego: apuntar, disparar, correr, agacharse y caminar.',
-          'El tráiler es un video aparte: trailer/Strategic_Point_trailer.mp4.']:
+          'El tráiler es un video aparte: trailer/Strategic_Point_trailer.mp4. Cada toma dice arriba a la derecha si es captura del juego o recreación animada.','La auditoría de todo el material, con lo que se cambió y lo que falta, está en AUDITORIA.md.']:
     y=text(80,y,p,18,GR,maxw=1100)-12
 c.showPage()
 for s,t,a in SEC:

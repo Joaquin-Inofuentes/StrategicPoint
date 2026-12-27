@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategic Point — ficha del juego</title>
+<style>
+:root{--bg:#120a0d;--panel:#1d1216;--card:#281a1f;--fg:#efe8dc;--mut:#b5a99d;--am:#ffb000;--gr:#35e06a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--am)}
+.hero{position:relative;height:min(32vw,420px);min-height:220px;background:#000 url(kit_recomendado/steam/hero.png) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120a0dee 0%,#120a0d55 45%,#120a0d00 70%),linear-gradient(#0000 60%,var(--bg))}
+.hero img{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:min(40vw,520px);z-index:1}
+main{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+.top{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;margin-top:-28px;position:relative;z-index:2}
+video{width:100%;display:block;background:#000;border-radius:8px;aspect-ratio:16/9}
+.thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.thumbs a{display:block;border-radius:5px;overflow:hidden;border:2px solid transparent}
+.thumbs a:hover,.thumbs a:focus-visible{border-color:var(--am)}
+.thumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.side{background:var(--panel);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.side>img{display:block;width:100%}
+.side .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.side p{font-size:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px}
+dt{color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--card);color:var(--fg);font-size:13.5px;padding:3px 10px;border-radius:3px}
+h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--am);margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid #3a262c}
+.lead{font-size:clamp(26px,3.4vw,40px);line-height:1.15;font-weight:800;margin:6px 0 14px}
+.lead b{color:var(--am)}
+.cols{max-width:780px}
+.cols p{margin:12px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}
+.card{background:var(--card);border-radius:8px;padding:16px 18px;border-top:3px solid var(--am)}
+.card h3{font-size:18px;margin-bottom:4px}
+.card p{color:var(--mut);font-size:15.5px}
+.card small{color:var(--am);font-weight:700;letter-spacing:.1em;font-size:12.5px}
+figure{background:var(--card);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%}
+figcaption{padding:8px 14px 10px;font-size:14.5px;color:var(--mut)}
+figcaption b{color:var(--fg)}
+table{border-collapse:collapse;width:100%;max-width:780px}
+td{padding:8px 10px;border-bottom:1px solid #3a262c;font-size:15.5px}
+td:first-child{font-weight:700;white-space:nowrap;color:var(--am)}
+.cta{margin:40px 0 0;padding:34px 20px;text-align:center;border-radius:10px;background:linear-gradient(#2a1218cc,#2a1218cc),url(kit_recomendado/steam/main.png) center/cover}
+.cta p{font-size:clamp(24px,3vw,36px);font-weight:800}
+.cta b{color:var(--am)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 50px;color:var(--mut);font-size:14px}
+footer p{margin:6px 0}
+@media(max-width:820px){.top{grid-template-columns:1fr;margin-top:14px}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.thumbs{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero"><img src="kit_recomendado/steam/logo.png" alt="Strategic Point"></header>
+<main>
+<section class="top">
+ <div>
+  <video controls preload="metadata" poster="kit_recomendado/steam/main.png" src="trailer/Strategic_Point_trailer.mp4"></video>
+  <div class="thumbs">
+   <a href="kit_recomendado/capturas/blindado_goliat.jpg"><img src="kit_recomendado/capturas/blindado_goliat.jpg" alt="Captura: presentación del blindado Goliat"></a>
+   <a href="kit_recomendado/capturas/vista_de_mando.jpg"><img src="kit_recomendado/capturas/vista_de_mando.jpg" alt="Captura: vista de mando sobre la ciudad"></a>
+   <a href="kit_recomendado/capturas/aviso_de_canon.jpg"><img src="kit_recomendado/capturas/aviso_de_canon.jpg" alt="Captura: aviso de cañonazo sobre la escuadra"></a>
+   <a href="kit_recomendado/capturas/zona_de_extraccion.jpg"><img src="kit_recomendado/capturas/zona_de_extraccion.jpg" alt="Captura: zona de extracción"></a>
+   <a href="kit_recomendado/capturas/helicoptero.jpg"><img src="kit_recomendado/capturas/helicoptero.jpg" alt="Captura: helicóptero en el helipuerto"></a>
+   <a href="kit_recomendado/capturas/tutorial.jpg"><img src="kit_recomendado/capturas/tutorial.jpg" alt="Captura: tutorial del blindado"></a>
+  </div>
+ </div>
+ <aside class="side">
+  <img src="kit_recomendado/steam/header.png" alt="">
+  <div class="in">
+   <p>Shooter táctico en primera persona donde, con una tecla, pasás a ver el campo desde arriba y das órdenes a tu escuadra. La batalla no se detiene.</p>
+   <dl><dt>Género</dt><dd>Acción táctica + estrategia</dd><dt>Jugadores</dt><dd>Un jugador</dd><dt>Motor</dt><dd>Unity</dd><dt>Origen</dt><dd>Proyecto final universitario</dd></dl>
+   <div class="tags"><span>FPS táctico</span><span>RTS</span><span>Escuadra</span><span>Zombis</span><span>MOBA</span><span>Low poly</span><span>Campaña</span></div>
+  </div>
+ </aside>
+</section>
+
+<h2>Acerca de este juego</h2>
+<p class="lead">Comandá la escuadra. <b>Peleá en ella.</b></p>
+<div class="cols">
+ <p>Hace tres noches el valle dejó de contestar. Entrás con una escuadra chica y un solo plan: infiltrarte en el cuartel, hackear el centro de datos, escapar en un blindado y aguantar hasta que llegue el helicóptero.</p>
+ <p>Disparás en primera persona. Apretás <b>Tab</b> y la cámara sube: ahora ves el campo desde arriba, marcás rutas y repartís órdenes. Volvés a apretar y estás otra vez detrás del fusil.</p>
+</div>
+<div class="g2">
+ <figure><img src="kit_recomendado/gif/combate.gif" alt="Animación: tres soldados disparan desde una barricada"><figcaption><b>Peleá.</b> Animación hecha con los modelos del juego.</figcaption></figure>
+ <figure><img src="kit_recomendado/gif/mando.gif" alt="Animación: la escuadra vista desde arriba avanza hacia un enemigo"><figcaption><b>Comandá.</b> Animación hecha con los modelos del juego.</figcaption></figure>
+</div>
+
+<h2>Tres razones para entrar</h2>
+<div class="g3">
+ <div class="card"><h3>Dos juegos en uno</h3><p>Primera persona y vista de mando sobre la misma partida, sin pantalla de carga entre una y otra.</p></div>
+ <div class="card"><h3>Tres roles</h3><p>Asalto, Francotirador y Médico. Poseés al soldado que la situación pide, o al que sigue en pie.</p></div>
+ <div class="card"><h3>Una operación completa</h3><p>Infiltración, puestos de control, hackeo, fuga en blindado, resistencia y extracción.</p></div>
+</div>
+
+<h2>Siete modos</h2>
+<div class="g3">
+ <div class="card"><small>MODO 1</small><h3>Campaña</h3><p>Operación Cuartel: una noche, seis objetivos.</p></div>
+ <div class="card"><small>MODO 2</small><h3>Tutorial</h3><p>Guiado paso a paso: moverte, disparar, dar órdenes y manejar el blindado.</p></div>
+ <div class="card"><small>MODO 3</small><h3>Zombis · Sal Negra</h3><p>Historia por capítulos en el Valle de Ombú. Los infectados se guían por el oído.</p></div>
+ <div class="card"><small>MODO 4</small><h3>RTS</h3><p>Base, recolección, producción, mejoras y niebla de guerra.</p></div>
+ <div class="card"><small>MODO 5</small><h3>Dominio</h3><p>Capturá los puestos y comprá refuerzos.</p></div>
+ <div class="card"><small>MODO 6</small><h3>Capturá la bandera</h3><p>Robala y volvé con vida. Dos equipos con roles de IA.</p></div>
+ <div class="card"><small>MODO 7</small><h3>MOBA</h3><p>Tres carriles, ocho héroes y bots.</p></div>
+</div>
+
+<h2>Capturas del juego</h2>
+<div class="g2">
+ <figure><img src="kit_recomendado/capturas/blindado_goliat.jpg" alt=""><figcaption><b>El blindado Goliat.</b> Solo lo dañan cohetes y explosivos.</figcaption></figure>
+ <figure><img src="kit_recomendado/capturas/vista_de_mando.jpg" alt=""><figcaption><b>Vista de mando.</b> Dirigís la defensa de la plaza desde arriba.</figcaption></figure>
+ <figure><img src="kit_recomendado/capturas/zona_de_extraccion.jpg" alt=""><figcaption><b>Zona de extracción.</b> Hay que cubrirla hasta que llegue el helicóptero.</figcaption></figure>
+ <figure><img src="kit_recomendado/capturas/helicoptero.jpg" alt=""><figcaption><b>Extracción.</b> Nadie queda atrás.</figcaption></figure>
+</div>
+<p style="color:var(--mut);font-size:14.5px">Capturas de diciembre, aclaradas porque el nivel es nocturno.</p>
+
+<h2>Controles</h2>
+<table>
+ <tr><td>WASD · Shift</td><td>Moverte y correr</td></tr>
+ <tr><td>Clic izq. / der.</td><td>Disparar y apuntar</td></tr>
+ <tr><td>Q (mantener)</td><td>Radial de órdenes: ir, cubrirse, atacar, curar, demoler</td></tr>
+ <tr><td>Tab</td><td>Cambiar entre primera persona y vista de mando</td></tr>
+ <tr><td>F · G · R</td><td>Cuchillo, granada, recargar</td></tr>
+</table>
+
+<div class="cta"><p>Reuní la escuadra. <b>Tomá el punto.</b></p></div>
+</main>
+<footer>
+ <p>Música del tráiler: «Volatile Reaction», Kevin MacLeod (incompetech.com), licencia Creative Commons BY 3.0.</p>
+ <p>En el tráiler, las tomas rotuladas «recreación animada» y los GIF de esta página están hechos con los modelos del juego y no son partida grabada. Las imágenes rotuladas como capturas sí salen del juego.</p>
+ <p>Esta página es una maqueta de presentación para la entrega: no es una tienda real ni tiene precio.</p>
+</footer>
+</body>
+</html>
