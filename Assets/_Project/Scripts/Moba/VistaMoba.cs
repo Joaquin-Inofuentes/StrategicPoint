@@ -13,6 +13,7 @@ namespace SP.Moba
             public Vector3 Anterior;
             public float Golpe, Paso;
             public bool Usado;
+            public (TipoDeUnidad, int, Bando, int) Forma;
         }
 
         public readonly Dictionary<int, Cuerpo> Cuerpos = new Dictionary<int, Cuerpo>();
@@ -24,11 +25,13 @@ namespace SP.Moba
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => CuerpoDeNeutral = null;
         public Bando? Observador;    // con valor, lo que ese bando no ve no se dibuja
-        sealed class Fx { public Transform T; public LineRenderer L; public float Queda, Dura, Radio; public Vector3 Vel; public bool Chispa; }
+        sealed class Fx { public MeshRenderer Dibujo; public Transform T; public LineRenderer L; public float Queda, Dura, Radio; public Vector3 Vel; public bool Chispa; }
         readonly List<Fx> efectos = new List<Fx>();
         readonly Stack<Fx> anillos = new Stack<Fx>(), chispas = new Stack<Fx>();
-        readonly Dictionary<Proyectil, Transform> balas = new Dictionary<Proyectil, Transform>();
-        readonly Dictionary<Zona, LineRenderer> zonas = new Dictionary<Zona, LineRenderer>();
+        readonly Dictionary<Proyectil, (Transform t, int serie)> balas = new Dictionary<Proyectil, (Transform, int)>(160);
+        readonly Stack<Transform> balasLibres = new Stack<Transform>(160);
+        readonly Stack<LineRenderer> arosDeZona = new Stack<LineRenderer>(48);
+        readonly Dictionary<Zona, (LineRenderer l, int serie)> zonas = new Dictionary<Zona, (LineRenderer, int)>(48);
         readonly List<int> sobran = new List<int>();
         readonly List<Proyectil> balasIdas = new List<Proyectil>();
         readonly List<Zona> zonasIdas = new List<Zona>();
@@ -44,12 +47,59 @@ namespace SP.Moba
             return materiales[(c, brillo)] = KitDeEnemigo.Material("moba_" + ColorUtility.ToHtmlStringRGB(c) + "_" + brillo, c, 0.2f, 0f, brillo > 0f ? c * brillo : (Color?)null);
         }
 
+        readonly Dictionary<(TipoDeUnidad, int, Bando, int), Stack<Cuerpo>> reserva = new Dictionary<(TipoDeUnidad, int, Bando, int), Stack<Cuerpo>>();
+
+        static (TipoDeUnidad, int, Bando, int) Forma(Unidad u)
+            => (u.Tipo, u.Clase, u.Bando, u is UnidadHeroe h ? h.Indice : u.Neutral != null ? u.Neutral.Id.GetHashCode() : 0);
+
+        Cuerpo Nuevo(Unidad u)
+        {
+            var c = new Cuerpo { Raiz = new GameObject("Cuerpo").transform, Forma = Forma(u) };
+            c.Raiz.SetParent(transform, false);
+            c.Modelo = KitDeEnemigo.Nodo(c.Raiz, "m", Vector3.zero);
+            ArmarCuerpo(c, u);
+            return c;
+        }
+
+        Stack<Cuerpo> Reserva((TipoDeUnidad, int, Bando, int) forma)
+        {
+            if (!reserva.TryGetValue(forma, out var p)) reserva[forma] = p = new Stack<Cuerpo>(40);
+            return p;
+        }
+
+        // Cuerpos de tropa, balas, aros y chispas se crean ahora, no en combate.
+        void Precalentar()
+        {
+            var molde = new Unidad();
+            for (int b = 0; b < 2; b++)
+                for (int clase = 0; clase < 3; clase++)
+                {
+                    molde.Tipo = TipoDeUnidad.Tropa; molde.Bando = (Bando)b; molde.Clase = clase;
+                    for (int i = 0; i < (clase == 2 ? 8 : 18); i++) { var c = Nuevo(molde); c.Raiz.gameObject.SetActive(false); Reserva(c.Forma).Push(c); }
+                }
+            for (int i = 0; i < 96; i++) balasLibres.Push(NuevaBala());
+            for (int i = 0; i < 24; i++) { var l = Aro("zona", Color.white); l.gameObject.SetActive(false); arosDeZona.Push(l); }
+            for (int i = 0; i < 64; i++) { var f = new Fx { L = Aro("onda", Color.white) }; f.T = f.L.transform; f.L.gameObject.SetActive(false); anillos.Push(f); }
+            for (int i = 0; i < 260; i++) { var f = new Fx { Chispa = true, T = NuevaChispa() }; f.Dibujo = f.T.GetComponent<MeshRenderer>(); f.T.gameObject.SetActive(false); chispas.Push(f); }
+            efectos.Capacity = 512;
+        }
+
+        Transform NuevaBala()
+        {
+            var t = KitDeEnemigo.Pieza(transform, "bala", Bola(1f), Mat(Color.white, 2.6f), Vector3.zero).transform;
+            t.gameObject.SetActive(false);
+            return t;
+        }
+
+        Transform NuevaChispa() => KitDeEnemigo.Pieza(transform, "chispa", Caja(0.2f, 0.2f, 0.2f), Mat(Color.white, 2f), Vector3.zero).transform;
+
         public void Armar(SimMoba s)
         {
             sim = s;
             Terreno();
             Muros();
             Via();
+            Precalentar();
         }
 
         // ------------------------------------------------------------ escenario
@@ -246,10 +296,17 @@ namespace SP.Moba
         static void P(Transform t, Mesh m, Material mat, float x, float y, float z, float rx = 0f, float ry = 0f, float rz = 0f)
             => KitDeEnemigo.Pieza(t, "p", m, mat, new Vector3(x, y, z), new Vector3(rx, ry, rz));
 
-        static Mesh Bola(float r) => MallaProcedural.Revolucion(8, new Vector2(0f, -r), new Vector2(r * 0.75f, -r * 0.65f), new Vector2(r, 0f), new Vector2(r * 0.75f, r * 0.65f), new Vector2(0f, r));
-        static Mesh Cono(float r, float alto) => MallaProcedural.TroncoDeCono(r, 0.02f, alto, 8);
-        static Mesh Caja(float x, float y, float z) => MallaProcedural.Caja(new Vector3(x, y, z), Mathf.Min(x, Mathf.Min(y, z)) * 0.2f);
-        static Mesh Palo(float r, float alto) => MallaProcedural.Cilindro(r, alto, 7);
+        // Mallas compartidas por forma y medida.
+        static readonly Dictionary<(int, float, float, float), Mesh> mallas = new Dictionary<(int, float, float, float), Mesh>();
+        static Mesh Cacheada((int, float, float, float) clave, System.Func<Mesh> armar)
+        {
+            if (!mallas.TryGetValue(clave, out var m) || m == null) mallas[clave] = m = armar();
+            return m;
+        }
+        static Mesh Bola(float r) => Cacheada((0, r, 0f, 0f), () => MallaProcedural.Revolucion(8, new Vector2(0f, -r), new Vector2(r * 0.75f, -r * 0.65f), new Vector2(r, 0f), new Vector2(r * 0.75f, r * 0.65f), new Vector2(0f, r)));
+        static Mesh Cono(float r, float alto) => Cacheada((1, r, alto, 0f), () => MallaProcedural.TroncoDeCono(r, 0.02f, alto, 8));
+        static Mesh Caja(float x, float y, float z) => Cacheada((2, x, y, z), () => MallaProcedural.Caja(new Vector3(x, y, z), Mathf.Min(x, Mathf.Min(y, z)) * 0.2f));
+        static Mesh Palo(float r, float alto) => Cacheada((3, r, alto, 0f), () => MallaProcedural.Cilindro(r, alto, 7));
 
         void ArmarHeroe(Transform t, UnidadHeroe h)
         {
@@ -383,11 +440,11 @@ namespace SP.Moba
             {
                 if (!Cuerpos.TryGetValue(u.Id, out var c))
                 {
-                    c = new Cuerpo { Raiz = new GameObject(u.Tipo + "_" + u.Id).transform };
-                    c.Raiz.SetParent(transform, false);
-                    c.Modelo = KitDeEnemigo.Nodo(c.Raiz, "m", Vector3.zero);
+                    var libres = Reserva(Forma(u));
+                    c = libres.Count > 0 ? libres.Pop() : Nuevo(u);
+                    c.Golpe = c.Paso = 0f; c.Modelo.localPosition = Vector3.zero;
                     c.Raiz.position = c.Anterior = V(u.Pos);
-                    ArmarCuerpo(c, u);
+                    c.Raiz.gameObject.SetActive(true);
                     Cuerpos[u.Id] = c;
                 }
                 c.Usado = true;
@@ -405,7 +462,14 @@ namespace SP.Moba
             }
             sobran.Clear();
             foreach (var par in Cuerpos) if (!par.Value.Usado) sobran.Add(par.Key);
-            foreach (var id in sobran) { Destroy(Cuerpos[id].Raiz.gameObject); Cuerpos.Remove(id); }
+            foreach (var id in sobran)
+            {
+                var c = Cuerpos[id];
+                Cuerpos.Remove(id);
+                if (marca != null && marca.parent == c.Raiz) marca.SetParent(transform, false);
+                c.Raiz.gameObject.SetActive(false);
+                Reserva(c.Forma).Push(c);
+            }
             Proyectiles();
             Zonas();
             Escenario();
@@ -419,40 +483,47 @@ namespace SP.Moba
         {
             foreach (var p in sim.Proyectiles)
             {
-                if (!balas.TryGetValue(p, out var t))
+                Transform t;
+                if (!balas.TryGetValue(p, out var bala) || bala.serie != p.Serie)
                 {
                     var color = p.Origen is UnidadHeroe h ? h.Datos.Color : DatosMoba.ColoresDeBando[(int)p.Bando];
                     float r = p.Habilidad != null ? Mathf.Max(0.35f, p.Radio * 0.6f) : p.Origen.Tipo == TipoDeUnidad.Torre ? 0.45f : p.Origen.Tipo == TipoDeUnidad.Heroe ? 0.22f : 0.14f;
-                    t = KitDeEnemigo.Pieza(transform, "bala", Bola(1f), Mat(color, 2.6f), V(p.Pos), null, Vector3.one * r).transform;
-                    balas[p] = t;
+                    t = bala.t != null ? bala.t : balasLibres.Count > 0 ? balasLibres.Pop() : NuevaBala();
+                    t.GetComponent<MeshRenderer>().sharedMaterial = Mat(color, 2.6f);
+                    t.localScale = Vector3.one * r;
+                    balas[p] = (t, p.Serie);
                 }
+                else t = bala.t;
                 float alto = p.Origen.Tipo == TipoDeUnidad.Torre ? Mathf.Lerp(0.9f, 5.8f, Mathf.Clamp01(Vector2.Distance(p.Pos, p.Sigue != null ? p.Sigue.Pos : p.Pos) / 10f)) : 1.1f;
                 t.position = V(p.Pos, alto);
                 t.gameObject.SetActive(!Oculto(p.Bando, p.Pos));
             }
             balasIdas.Clear();
-            foreach (var par in balas) if (par.Key.Muerto || par.Key.Resta <= 0.01f && par.Key.Sigue == null) balasIdas.Add(par.Key);
-            foreach (var p in balasIdas) { Destroy(balas[p].gameObject); balas.Remove(p); }
+            foreach (var par in balas) if (par.Key.Serie != par.Value.serie || par.Key.Muerto || par.Key.Resta <= 0.01f && par.Key.Sigue == null) balasIdas.Add(par.Key);
+            foreach (var p in balasIdas) { var t = balas[p].t; t.gameObject.SetActive(false); balasLibres.Push(t); balas.Remove(p); }
         }
 
         void Zonas()
         {
             foreach (var z in sim.Zonas)
             {
-                if (!zonas.TryGetValue(z, out var l))
+                LineRenderer l;
+                if (!zonas.TryGetValue(z, out var aro) || aro.serie != z.Serie)
                 {
                     var color = z.Origen is UnidadHeroe h ? h.Datos.Color : Color.white;
-                    l = Aro("zona", color);
-                    zonas[z] = l;
+                    l = aro.l != null ? aro.l : arosDeZona.Count > 0 ? arosDeZona.Pop() : Aro("zona", color);
+                    l.sharedMaterial = Mat(color, 2.2f); l.gameObject.SetActive(true);
+                    zonas[z] = (l, z.Serie);
                 }
+                else l = aro.l;
                 // Mientras avisa, el aro se cierra hacia el radio real.
                 float r = z.Demora > 0f ? z.Radio * (1f + z.Demora * 0.5f) : z.Trampa ? z.Radio * 0.6f : z.Radio * (0.94f + 0.06f * Mathf.Sin(sim.Tiempo * 12f));
                 Trazar(l, z.Pos, r, z.Trampa ? 0.12f : z.Demora > 0f ? 0.18f : 0.45f);
                 l.enabled = !Oculto(z.Bando, z.Pos);
             }
             zonasIdas.Clear();
-            foreach (var par in zonas) if (par.Key.Muerta) zonasIdas.Add(par.Key);
-            foreach (var z in zonasIdas) { Destroy(zonas[z].gameObject); zonas.Remove(z); }
+            foreach (var par in zonas) if (par.Key.Muerta || par.Key.Serie != par.Value.serie) zonasIdas.Add(par.Key);
+            foreach (var z in zonasIdas) { var l = zonas[z].l; l.gameObject.SetActive(false); arosDeZona.Push(l); zonas.Remove(z); }
         }
 
         LineRenderer Aro(string nombre, Color color)
@@ -503,9 +574,9 @@ namespace SP.Moba
             for (int i = 0; i < cuantas && efectos.Count < 500; i++)
             {
                 var f = chispas.Count > 0 ? chispas.Pop() : new Fx { Chispa = true };
-                if (f.T == null) f.T = KitDeEnemigo.Pieza(transform, "chispa", Caja(0.2f, 0.2f, 0.2f), Mat(color, 2f), Vector3.zero).transform;
+                if (f.T == null) { f.T = NuevaChispa(); f.Dibujo = f.T.GetComponent<MeshRenderer>(); }
                 f.T.gameObject.SetActive(true);
-                f.T.GetComponent<MeshRenderer>().sharedMaterial = Mat(color, 2f);
+                f.Dibujo.sharedMaterial = Mat(color, 2f);
                 f.T.position = V(p, alto);
                 var d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.4f;
                 f.Vel = d * fuerza; f.Queda = f.Dura = Random.Range(0.25f, 0.6f);

@@ -21,7 +21,30 @@ namespace SP.Moba
         public readonly Dificultad[] Dificultades = new Dificultad[2];
         public readonly Unidad[] Nucleos = new Unidad[2];
         public System.Random Azar;
-        public System.Action<string> Registro;   // lineas del plan de cada bot (null: no se escribe nada)
+        public System.Action<string> Registro;   // lineas del plan de cada bot (null: no se anota nada)
+        struct Anotacion { public Bando Bando; public string Heroe; public ulong Meta, Pasos; public float Costo, Tiempo; }
+        readonly Anotacion[] planes = new Anotacion[8192];
+        int anotados;
+        public bool RegistroAlInstante;          // -goaplog: una linea en el momento (para cruzar con un video)
+
+        internal void Anotar(UnidadHeroe h, ulong meta, ulong pasos, float costo)
+        {
+            planes[anotados % planes.Length] = new Anotacion { Bando = h.Bando, Heroe = h.Nombre, Meta = meta, Pasos = pasos, Costo = costo, Tiempo = Tiempo };
+            anotados++;
+            if (RegistroAlInstante) VolcarPlanes();
+        }
+
+        int volcados;
+        // Escribe los planes anotados desde la ultima vez.
+        public void VolcarPlanes()
+        {
+            if (Registro == null) return;
+            for (volcados = Mathf.Max(volcados, anotados - planes.Length); volcados < anotados; volcados++)
+            {
+                var a = planes[volcados % planes.Length];
+                Registro(BotMoba.TextoDePlan(a.Bando, a.Heroe, a.Meta, a.Pasos, a.Costo, a.Tiempo));
+            }
+        }
         public bool SinPlanificador;             // -goapoff: los bots eligen por prioridad fija, sin GOAP
 
         float proximaOleada = PrimeraOleada;
@@ -37,6 +60,8 @@ namespace SP.Moba
         public SimMoba(int semilla, int[] aurora, int[] ceniza, Dificultad difAurora, Dificultad difCeniza)
         {
             Azar = new System.Random(semilla);
+            Reservar();
+            PrepararFrases();
             Dificultades[0] = difAurora; Dificultades[1] = difCeniza;
             for (int b = 0; b < 2; b++)
             {
@@ -137,7 +162,7 @@ namespace SP.Moba
             PasoDeProyectiles(dt);
             PasoDeZonas(dt);
             if (Tiempo > Derrumbe) DesgastarEstructuras(dt);
-            Unidades.RemoveAll(x => !x.Viva && !(x is UnidadHeroe) && x.Tipo != TipoDeUnidad.Nucleo);
+            Retirar();
         }
 
         void Estados(Unidad u, float dt)
@@ -183,7 +208,7 @@ namespace SP.Moba
         {
             if (Tropas(bando) >= TropasPorBando) return;
             float vida = (clase == 0 ? 430f : clase == 1 ? 270f : 900f) * crece;
-            var u = Nueva(new Unidad(), bando, TipoDeUnidad.Tropa, pos, vida);
+            var u = Nueva(UnidadLibre(), bando, TipoDeUnidad.Tropa, pos, vida);
             u.Clase = clase; u.Carril = carril; u.Ruta = ruta; u.Punto = punto; u.Velocidad = 4.4f;
             u.Ataque = (clase == 0 ? 15f : clase == 1 ? 23f : 48f) * crece;
             u.Alcance = clase == 0 ? 1.6f : clase == 1 ? 7f : 9f; u.Periodo = clase == 2 ? 2f : 1.25f;
@@ -208,7 +233,7 @@ namespace SP.Moba
                 for (int k = 0; k < cuantos; k++)
                 {
                     Vector2 p = MapaMoba.Campamentos[i] + (cuantos == 1 ? Vector2.zero : new Vector2(Mathf.Cos(k * 2.0944f), Mathf.Sin(k * 2.0944f)) * (n.Radio + 0.6f));
-                    var m = Nueva(new Unidad(), Bando.Neutral, TipoDeUnidad.Monstruo, p, n.Vida * crece);
+                    var m = Nueva(UnidadLibre(), Bando.Neutral, TipoDeUnidad.Monstruo, p, n.Vida * crece);
                     m.Neutral = n; m.Campo = i; m.Guarida = p; m.Radio = n.Radio; m.Velocidad = n.Velocidad;
                     m.Ataque = n.Dano * crece; m.Alcance = n.Alcance; m.Periodo = n.Periodo; m.Armadura = n.Armadura;
                     vivos.Add(m);
@@ -233,7 +258,7 @@ namespace SP.Moba
             Repartir(b, o.Pos, n.Experiencia, asesino, 0f);
             if (n.VentajaSegundos <= 0f || HayMonstruo(o.Campo)) return;
             foreach (var h in Heroes) if (h.Bando == b) { h.Ventaja = n; h.VentajaHasta = Tiempo + n.VentajaSegundos; }
-            Anunciar(DatosMoba.NombresDeBando[(int)b] + " gano la ventaja de " + n.Nombre, b);
+            Anunciar(Frase(DatosMoba.NombresDeBando[(int)b], " gano la ventaja de ", n.Nombre), b);
         }
 
         public NeutralMoba VentajaDe(UnidadHeroe h) => h.Ventaja != null && Tiempo < h.VentajaHasta ? h.Ventaja : null;
@@ -365,7 +390,7 @@ namespace SP.Moba
             a.Mira = (o.Pos - a.Pos).normalized;
             if (a.Alcance > 4f && a.Ataque > 0f)
             {
-                Proyectiles.Add(new Proyectil { Pos = a.Pos, Sigue = o, Origen = a, Bando = a.Bando, Dano = dano, Velocidad = a.EsEstructura ? 26f : 24f, Radio = 0.3f });
+                var bala = Disparar(); bala.Pos = a.Pos; bala.Sigue = o; bala.Origen = a; bala.Bando = a.Bando; bala.Dano = dano; bala.Velocidad = a.EsEstructura ? 26f : 24f; bala.Radio = 0.3f;
                 Emitir(TipoDeEvento.Disparo, a.Pos, u: a);
             }
             else
@@ -434,12 +459,12 @@ namespace SP.Moba
                     int b = 1 - (int)o.Bando;
                     TorresDerribadas[b]++;
                     foreach (var h in Heroes) if ((int)h.Bando == b) { Cobrar(h, 160f); Experiencia(h, 100); }
-                    Anunciar($"{DatosMoba.NombresDeBando[b]} derribo una torre del carril {MapaMoba.NombresDeCarril[o.Carril]}", (Bando)b);
+                    Anunciar(Frase(DatosMoba.NombresDeBando[b], " derribo una torre del carril ", MapaMoba.NombresDeCarril[o.Carril]), (Bando)b);
                     break;
                 }
                 case TipoDeUnidad.Nucleo:
                     Ganador = (Bando)(1 - (int)o.Bando);
-                    Anunciar("Nucleo destruido: gana " + DatosMoba.NombresDeBando[(int)Ganador.Value], Ganador.Value);
+                    Anunciar(Frase("Nucleo destruido: gana ", DatosMoba.NombresDeBando[(int)Ganador.Value]), Ganador.Value);
                     break;
             }
         }
@@ -462,12 +487,12 @@ namespace SP.Moba
                 Experiencia(asesino, 100 + 25 * v.NivelDeHeroe);
                 foreach (var a in v.Agresores)
                     if (a.Key != asesino && a.Key.Bando == asesino.Bando && Tiempo - a.Value < 10f) { a.Key.Asistencias++; Cobrar(a.Key, 110f); Experiencia(a.Key, 70 + 10 * v.NivelDeHeroe); }
-                Anunciar($"{asesino.Nombre} abatio a {v.Nombre}", asesino.Bando);
+                Anunciar(Frase(asesino.Nombre, " abatio a ", v.Nombre), asesino.Bando);
             }
             else
             {
                 Bajas[1 - (int)v.Bando]++;
-                Anunciar(v.Nombre + " cayo", (Bando)(1 - (int)v.Bando));
+                Anunciar(Frase(v.Nombre, " cayo"), (Bando)(1 - (int)v.Bando));
             }
             v.Racha = 0; v.Agresores.Clear();
         }
@@ -523,10 +548,12 @@ namespace SP.Moba
         }
 
         // Lo que conviene cuando no elige nadie: la definitiva apenas se puede y, si no, el orden Q, E, W.
+        readonly int[] metaDeRangos = new int[3];
         public int RangoSugerido(UnidadHeroe h)
         {
             if (PuedeSubir(h, 3)) return 3;
-            var meta = new int[3];   // el primer lugar del orden es la Q con la que ya se empieza
+            var meta = metaDeRangos;   // el primer lugar del orden es la Q con la que ya se empieza
+            meta[0] = meta[1] = meta[2] = 0;
             foreach (int i in ordenDeRangos)
                 if (++meta[i] > h.Rangos[i] && PuedeSubir(h, i)) return i;
             for (int i = 0; i < 3; i++) if (PuedeSubir(h, i)) return i;
@@ -710,7 +737,7 @@ namespace SP.Moba
             if ((destino - h.Pos).sqrMagnitude < 0.3f) return false;
             if (h.Camino == null || h.Camino.Count == 0 || (h.Camino[h.Camino.Count - 1] - destino).sqrMagnitude > 9f && Tiempo - h.CaminoHecho > 0.25f || Tiempo - h.CaminoHecho > 1.5f)
             {
-                h.Camino = MapaMoba.Camino(h.Pos, destino, h.Camino ?? new List<Vector2>(32));
+                h.Camino = MapaMoba.Camino(h.Pos, destino, h.Pasos);
                 h.CaminoHecho = Tiempo;
             }
             while (h.Camino.Count > 1 && (h.Camino[0] - h.Pos).sqrMagnitude < 1f) h.Camino.RemoveAt(0);

@@ -129,13 +129,14 @@ namespace SP.Moba
             Planes++;
             if (plan.Estado != Busqueda.Exito || plan.LargoDelPlan == 0) return "empujar";
             var primera = acciones[plan.AccionDelPlan(0)].Nombre;
-            // Meta, acciones y costo, una linea cada vez que el plan cambia.
+            // Meta, acciones y costo cada vez que el plan cambia. Se anota sin armar texto (no pide memoria en combate);
+            // las lineas se escriben al terminar o pausar la partida (SimMoba.VolcarPlanes).
             if (s.Registro != null && (meta != metaAnotada || primera != accionAnotada))
             {
                 metaAnotada = meta; accionAnotada = primera;
-                var texto = primera;
-                for (int i = 1; i < plan.LargoDelPlan; i++) texto += ">" + acciones[plan.AccionDelPlan(i)].Nombre;
-                s.Registro($"[GOAP] modo moba: {DatosMoba.NombresDeBando[(int)yo.Bando]} {yo.Nombre} {NombreDeMeta(meta)} = {texto} (costo {plan.CostoDelPlan.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)})");
+                ulong pasos = 0;
+                for (int i = Mathf.Min(plan.LargoDelPlan, 8) - 1; i >= 0; i--) pasos = pasos << 8 | (ulong)(plan.AccionDelPlan(i) + 1);
+                s.Anotar(yo, meta, pasos, plan.CostoDelPlan);
             }
             return primera;
         }
@@ -146,6 +147,13 @@ namespace SP.Moba
             if (meta == Sano) return (hechos & EnBase) != 0 ? "curar" : "volver";
             foreach (var a in acciones) if (a.Aplicable(hechos) && (a.EfValor & meta) != 0) return a.Nombre;
             return "empujar";
+        }
+
+        public static string TextoDePlan(Bando bando, string heroe, ulong meta, ulong pasos, float costo, float tiempo)
+        {
+            var texto = "";
+            for (; pasos != 0; pasos >>= 8) texto += (texto.Length == 0 ? "" : ">") + acciones[(int)(pasos & 255) - 1].Nombre;
+            return $"[GOAP] modo moba: {DatosMoba.NombresDeBando[(int)bando]} {heroe} {NombreDeMeta(meta)} = {texto} (costo {costo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}) t={(int)tiempo / 60:00}:{(int)tiempo % 60:00}";
         }
 
         static string NombreDeMeta(ulong m)
@@ -242,7 +250,7 @@ namespace SP.Moba
                 }
             }
             // Rematar tropa; el que mejor juega espera al golpe justo.
-            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, (yo, tope: yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f)), (m, q, x) => x.Bando != q.yo.Bando && m.Visible(x, q.yo.Bando) && x.Tipo == TipoDeUnidad.Tropa && x.Vida < q.tope);
+            var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, (yo, tope: yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f)), (m, q, x) => x.Bando != q.yo.Bando && x.Tipo == TipoDeUnidad.Tropa && x.Vida < q.tope && m.Visible(x, q.yo.Bando));
             if (tropa != null && (dif != Dificultad.Facil || s.Azar.NextDouble() < 0.4)) { s.OrdenAtacar(yo, tropa); return; }
 
             // Frente: la tropa propia mas adelantada del carril.
