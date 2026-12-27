@@ -21,6 +21,7 @@ namespace SP.Moba
         public readonly Dificultad[] Dificultades = new Dificultad[2];
         public readonly Unidad[] Nucleos = new Unidad[2];
         public System.Random Azar;
+        public SP.Adaptativa.IPalancasDeRival Palancas;   // null = sin dificultad adaptativa; el jugador es del bando Aurora
         public System.Action<string> Registro;   // lineas del plan de cada bot (null: no se escribe nada)
         public bool SinPlanificador;             // -goapoff: los bots eligen por prioridad fija, sin GOAP
 
@@ -365,6 +366,7 @@ namespace SP.Moba
             var h = origen as UnidadHeroe;
             if (h == null && origen != null && origen.Dueno != null) h = origen.Dueno;
             if (h != null) dano *= Dificultades[(int)h.Bando] == Dificultad.Facil ? 0.85f : Dificultades[(int)h.Bando] == Dificultad.Dificil ? 1.13f : 1f;
+            if (Palancas != null && o is UnidadHeroe && o.Bando == Bando.Aurora && origen != null && origen.Bando == Bando.Ceniza) dano *= Palancas.Dano;
             if (o.EsEstructura)
             {
                 // Asedio: sin tropa propia cerca, un heroe solo casi no rasca la torre.
@@ -432,6 +434,7 @@ namespace SP.Moba
         {
             v.Muertes++;
             v.Reaparece = 7f + v.NivelDeHeroe * 2f + Mathf.Min(20f, Tiempo / 90f);
+                if (Palancas != null && v.Bando == Bando.Aurora) v.Reaparece /= Palancas.Ayuda;
             v.Camino = null; v.Orden = Orden.Nada; v.Objetivo = null; v.Regresando = 0f;
             if (asesino == null)
             {

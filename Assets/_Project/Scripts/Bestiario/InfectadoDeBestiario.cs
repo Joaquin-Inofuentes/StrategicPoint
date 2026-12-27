@@ -418,7 +418,7 @@ namespace SP.Bestiario
             if (Ficha.Ataque == Ataque.Rayo && !Vision.Libre(Pecho, o.transform.position)) { Amague = 0f; espera = a.Enfriamiento * 0.6f; Linea(false); return false; }
             if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.2f) Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
-            if (Amague < a.Aviso) return true;
+            if (Amague < a.Aviso + MargenDeRed()) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);
             Golpear(o, objetivos, hacia, dist);
             return true;

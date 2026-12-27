@@ -17,7 +17,14 @@ namespace SP.Bestiario
     {
         public const int Tope = 2;
         public const float Cada = 45f, Primero = 30f, Cerca = 30f, Mordida = 0.5f;
-        public static bool Activo;
+        // Ajuste del jugador: se guarda (PlayerPrefs). La copia en memoria se vuelve a leer al entrar a jugar (R4).
+        public const string Clave = "sp_bestiario_en_soldados";
+        static bool? activo;
+        public static bool Activo
+        {
+            get => activo ?? (activo = PlayerPrefs.GetInt(Clave, 0) == 1).Value;
+            set { activo = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
         static NeutralesDeBestiario actual;
 
         public readonly List<InfectadoDeBestiario> Bestias = new List<InfectadoDeBestiario>();
@@ -32,7 +39,7 @@ namespace SP.Bestiario
         public static bool EsEscenaDeSoldados(string nombre) => nombre.StartsWith("SC_Dominio", StringComparison.Ordinal) || nombre.StartsWith("SC_Blockout_", StringComparison.Ordinal);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Activo = false; actual = null; }
+        static void Reiniciar() { activo = null; actual = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Escuchar() { SceneManager.sceneLoaded -= AlCargar; SceneManager.sceneLoaded += AlCargar; }

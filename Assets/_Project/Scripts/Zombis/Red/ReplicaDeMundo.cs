@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using SP.Bestiario;
 using SP.Zombis.Olas;
@@ -33,12 +34,43 @@ namespace SP.Zombis
             return 0;
         }
 
-        static EstadoDeRed.Bicho Foto(Infectado i) => new EstadoDeRed.Bicho
+        static EstadoDeRed.Bicho Foto(Infectado i)
         {
+            var b = new EstadoDeRed.Bicho
+            {
             Indice = (ushort)(i.Id - Infectado.PrimerId), Tipo = (byte)TipoDe(i), Ficha = FichaDe(i),
             Vida = (ushort)Mathf.Clamp(i.Salud.Current, 0, ushort.MaxValue), Rumbo = (byte)(EstadoDeRed.Vuelta(i.transform.eulerAngles.y) >> 8),
             Muerto = Byte(i.Muerto * 100f), Dato = i.DatoDeRed, Alerta = i.Alerta, Pos = new EstadoDeRed.Punto(i.transform.position)
-        };
+            };
+            if (i is InfectadoDeBestiario bestia) bestia.EscribirAviso(ref b);
+            return b;
+        }
+
+        // Lo que el bestiario deja suelto (proyectiles, marcas, charcos, minas, telas), en capitulos y en arenas.
+        static readonly List<(int, TipoDePeligro, Vector3, float, Color)> peligros = new List<(int, TipoDePeligro, Vector3, float, Color)>();
+
+        public static void EscribirPeligros(BinaryWriter w)
+        {
+            var activos = CampoDePeligros.Activos;
+            int n = Math.Min(activos.Count, 255);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++)
+            {
+                var p = activos[i];
+                var pos = new EstadoDeRed.Punto(p.Pos);
+                Color32 c = p.Color;
+                w.Write(p.Id); w.Write((byte)p.Tipo); w.Write(pos.X); w.Write(pos.Y); w.Write(pos.Z); w.Write(p.Radio); w.Write(c.r); w.Write(c.g); w.Write(c.b);
+            }
+        }
+
+        public static void LeerPeligros(BinaryReader r)
+        {
+            peligros.Clear();
+            for (int n = r.ReadByte(); n > 0; n--)
+                peligros.Add((r.ReadInt32(), (TipoDePeligro)r.ReadByte(), new EstadoDeRed.Punto { X = r.ReadInt16(), Y = r.ReadInt16(), Z = r.ReadInt16() }.Valor,
+                    r.ReadSingle(), new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255)));
+            CampoDePeligros.Replicar(peligros);
+        }
 
         public void Capturar(EstadoDeRed e, HordaZombi horda, List<Infectado> especiales)
         {
@@ -79,6 +111,7 @@ namespace SP.Zombis
                 inf.transform.SetPositionAndRotation(b.Pos.Valor, Quaternion.Euler(0f, b.Rumbo * (360f / 256f), 0f));
                 if (b.Vida > inf.Salud.MaxHealth) inf.Salud.Initialize(inf.Id, b.Vida);   // vida escalada por la ola o el jefe
                 inf.Replicar(b.Vida, b.Alerta, b.Muerto / 100f, b.Dato, equipo);
+                if (inf is InfectadoDeBestiario bestia) bestia.LeerAviso(b, equipo);
             }
             foreach (var par in Replicas)
                 if (!presentes.Contains(par.Key) && par.Value.gameObject.activeSelf) { par.Value.Retirar(); especiales.Remove(par.Value); }
@@ -89,8 +122,8 @@ namespace SP.Zombis
             Pos = new EstadoDeRed.Punto(s.transform.position), Rumbo = EstadoDeRed.Vuelta(s.transform.eulerAngles.y),
             Reserva = (ushort)s.Reserva, Presa = s.AgarradoPor != null ? (ushort)(s.AgarradoPor.Id - Infectado.PrimerId + 1) : (ushort)0,
             Estado = (byte)s.Estado, Vida = Byte(s.Salud.Current), Balas = Byte(s.Balas), Botiquines = Byte(s.Botiquines),
-            Desangre = Byte(s.Desangre * 4f), Recargando = Byte(s.Recargando * 100f), Curando = Byte(s.Curando * 50f), Reanimacion = Byte(s.Reanimacion * 50f),
-            Progreso = Byte(progreso * 255f), Cegado = Byte(cegado * 40f), Cargando = s.Cargando, Linterna = s.Linterna
+            Desangre = Byte(Mathf.Ceil(s.Desangre * 4f)), Recargando = Byte(s.Recargando * 100f), Curando = Byte(s.Curando * 50f), Reanimacion = Byte(s.Reanimacion * 50f),
+            Progreso = Byte(progreso * 255f), Cegado = Byte(Mathf.Ceil(cegado * 40f)), Cargando = s.Cargando, Linterna = s.Linterna
         };
 
         public void Aplicar(in EstadoDeRed.Persona p, SupervivienteZombi s)

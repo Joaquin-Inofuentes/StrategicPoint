@@ -10,7 +10,7 @@ using SP.Zombis.Olas;
 namespace SP.Zombis
 {
     // Solo en un player con "-redlocal anfitrion|cliente -redsalida <carpeta> -redpartida <1-7|101-103>": dos procesos juegan la misma
-    // partida por TransporteLocal y cada uno anota las huellas de las fotos. El bot del cliente decide mirando SU replica.
+    // partida por TransporteLocal (o Photon con -redphoton) y cada uno anota las huellas de las fotos. El bot del cliente decide mirando SU replica.
     public sealed class PruebaEnDosProcesos : MonoBehaviour
     {
         public const string Argumento = "-redlocal";
@@ -50,7 +50,9 @@ namespace SP.Zombis
             Application.targetFrameRate = 30;
             Directory.CreateDirectory(carpeta);
             GuardadoZombi.RutaDePrueba = Path.Combine(carpeta, "partida.json");
-            Salas.Servicio = new SalasLocales();
+            // Con -redphoton queda el servicio por defecto: con SP_FUSION es Photon (sin probar); sin el, una red simulada que no sirve aca.
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-redphoton") < 0) Salas.Servicio = new SalasLocales();
+            else if (Salas.Servicio.EsSimulado) { Terminar("FALLA -redphoton necesita el define SP_FUSION y el SDK de Photon", 1); yield break; }
             float limite = Time.realtimeSinceStartup + 60f;
             if (anfitrion)
             {

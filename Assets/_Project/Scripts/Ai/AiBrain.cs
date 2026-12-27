@@ -792,7 +792,7 @@ namespace SP.Ai
         }
 
         public bool Anulado;
-        public bool CuerpoDeGoap;   // Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
+        [System.NonSerialized] public bool CuerpoDeGoap;   // estado de ejecucion (no va al prefab): Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();

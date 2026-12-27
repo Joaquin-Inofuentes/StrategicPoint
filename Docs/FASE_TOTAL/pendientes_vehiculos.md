@@ -9,4 +9,4 @@ suite, coherencia y un player chico de Linux, hechos. Dificultad y duración aju
 Pendiente:
 - Que una persona juegue las tres y diga si la dificultad está bien.
 - Dificultad adaptativa (música y voces: sub05).
-- Del plan §10: huracán y troncos flotantes en la lancha, drones en la moto, azoteas en el helicóptero; entrada por `ComandoDeJugador`.
+- Del plan §10: troncos flotantes en la lancha, drones en la moto, azoteas en el helicóptero; autoridad de red.
