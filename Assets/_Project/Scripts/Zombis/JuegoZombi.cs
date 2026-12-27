@@ -336,6 +336,7 @@ namespace SP.Zombis
             rumbo += mirar.x;
             elevacion = Mathf.Clamp(elevacion + (invertirY ? -mirar.y : mirar.y), -75f, 75f);
             c.Rumbo = rumbo; c.Elevacion = elevacion;
+            c.SinLuz = !linternaPrendida;
             return c;
         }
 

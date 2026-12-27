@@ -6,7 +6,7 @@ using UnityEngine.AI;
 namespace SP.Bestiario
 {
     // Un tipo del bestiario en la partida: un Infectado cuyo cuerpo, movimiento, ataque, defensa, habilidad y muerte salen de su ficha.
-    public sealed class InfectadoDeBestiario : Infectado
+    public sealed partial class InfectadoDeBestiario : Infectado
     {
         struct Base { public int Vida; public float Velocidad, Fuerza; public Base(int v, float s, float f) { Vida = v; Velocidad = s; Fuerza = f; } }
         static readonly Base[] Bases =   // por silueta
