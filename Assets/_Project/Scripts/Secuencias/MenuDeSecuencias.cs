@@ -57,7 +57,7 @@ namespace SP.Secuencias
                 rt.anchoredPosition = pos;
             }
             var t = go.GetComponentInChildren<Text>(true);
-            if (t != null) { t.text = "MISIONES EN\nVEHÍCULO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
+            if (t != null) { t.text = "MISIONES EN\nVEHICULO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
             go.GetComponent<Image>().color = new Color(0.16f, 0.27f, 0.36f, 0.95f);
             var b = go.GetComponent<Button>();
             b.onClick = new Button.ButtonClickedEvent();
@@ -90,7 +90,7 @@ namespace SP.Secuencias
             var titulo = new GameObject("Titulo", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             titulo.transform.SetParent(fondo.transform, false);
             titulo.font = FuentesBelicas.Para(0); titulo.fontSize = 40; titulo.alignment = TextAnchor.MiddleCenter;
-            titulo.color = new Color(1f, 0.85f, 0.4f); titulo.text = "MISIONES EN VEHÍCULO";
+            titulo.color = new Color(1f, 0.85f, 0.4f); titulo.text = "MISIONES EN VEHICULO";
             titulo.rectTransform.sizeDelta = new Vector2(800f, 80f); titulo.rectTransform.anchoredPosition = new Vector2(0f, 170f);
 
             void Boton(string nombre, string texto, float y, System.Action accion)
@@ -113,6 +113,7 @@ namespace SP.Secuencias
                 int n = i;
                 Boton(Catalogo.Escenas[i], Catalogo.Nombres[i] + (Catalogo.Completada(i) ? "  (completada)" : ""), 80f - 70f * i, () =>
                 {
+                    MisionDeCampana.Cancelar();
                     GameLog.Line("Se selecciono la mision en vehiculo " + Catalogo.Escenas[n]);
                     SceneLoader.Cargar(Catalogo.Escenas[n]);
                 });

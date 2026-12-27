@@ -1,0 +1,95 @@
+id	resultado	milisegundos	falla
+TOT-AMB-AVISO todo peligro avisa 3 s o mas antes de poder danar	OK	240	
+TOT-AMB-COSTO cada peligro cuesta 0,3 ms por paso o menos y respeta sus topes	OK	143	
+TOT-AMB-FASES el huracan recorre sus fases en orden con la visibilidad, el oido y el empuje declarados	OK	14	
+TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros	OK	11	
+TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas	OK	1349	
+TOT-AMB-PARED una pared entre el actor y el viento protege del empuje y de los escombros del huracan	OK	83	
+TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla	OK	85	
+TOT-AMB-REFUGIO dentro de un resguardo no hay dano ni empuje del huracan ni del tornado	OK	93	
+TOT-AMB-TREN cumple el horario en 10 pasadas, mata en la via y no a 2 m del borde	OK	83	
+TOT-AMB-VIENTO una granada con viento cruzado cae desviada lo esperado (10 %)	OK	17	
+TOT-AUD-AVISOS	OK	154	
+TOT-AUD-CLIPS	OK	563	
+TOT-AUD-EVENTOS	OK	3	
+TOT-AUD-MEZCLA	OK	969	
+TOT-AUD-VOCES	OK	2	
+TOT-BES-AVISO todo ataque y todo peligro avisa 0,8 s o mas antes de lastimar	OK	1792	
+TOT-BES-CONTEO el numero que muestra la pantalla es el medido (tipos que pasan D1-D4; el resto, variantes)	OK	59443	
+TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro	OK	1	
+TOT-BES-POLIGONO se elige un tipo y se lo enfrenta: aparece, vuelve al morir, sin olas y sin que la escuadra caiga	OK	207	
+TOT-BES-RASGO D2: cada mecanica base cambia su medida declarada en un combate (con y sin ella)	OK	2	
+TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho	FALLA	1	enfermera: la respuesta no alcanza (200 contra 77); minero: la respuesta no alcanza (446 contra 276); verdugo: la respuesta no alcanza (854 contra 650); tendido: la respuesta no alcanza (1448 contra 188); vigia: la respuesta no alcanza (2152 contra 856); segador: la respuesta no alcanza (272 contra 128); novia: la respuesta no alcanza (858 contra 123); arrastrado: la respuesta no alcanza (196 contra 131); jauria: la respuesta no alcanza (80 contra 104); viuda: la respuesta no alcanza (173 contra 166); centinela: la respuesta no alcanza (1098 contra 298); taladro: la respuesta no alcanza (189 contra 197); faro: la respuesta no alcanza (1922 contra 250); panal: la respuesta no alcanza (1264 contra 1376); medusa: la respuesta no alcanza (98 contra 102); lampara: la respuesta no alcanza (1792 contra 288); campanula: la respuesta no alcanza (76 contra 89); antena: la respuesta no alcanza (486 contra 538); chimenea: la respuesta no alcanza (2271 contra 1695); fumigador: la respuesta no alcanza (256 contra 308); alambique: la respuesta no alcanza (1706 contra 526); pensante: la respuesta no alcanza (266 contra 128); llanto: la respuesta no alcanza (213 contra 115); rey: la respuesta no alcanza (1908 contra 1332); mimo: la respuesta no alcanza (264 contra 176); lancero: la respuesta no alcanza (584 contra 328); arriero: la respuesta no alcanza (2351 contra 272); heraldo: la respuesta no alcanza (1114 contra 351)
+TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia	OK	56	
+TOT-BES-TOPE ningun tipo supera su tope de vivos, ni las bestias ni los peligros el total	OK	496	
+TOT-DDA-ACERCA	OK	9	
+TOT-DDA-APAGADA	OK	7	
+TOT-DDA-BANDA	OK	3	
+TOT-DDA-CAMBIO	OK	0	
+TOT-DDA-CONVERGE	OK	6	
+TOT-DDA-ESTABLE	OK	3	
+TOT-DDA-JUSTA	OK	1	
+TOT-GOAP-APAGADO	OK	60	
+TOT-GOAP-BASURA	OK	525	
+TOT-GOAP-COSTO	OK	339	
+TOT-GOAP-DETERMINISMO	OK	3	
+TOT-GOAP-JUEGO	OK	662	
+TOT-GOAP-MODOS	OK	2524	
+TOT-GOAP-PLAN	OK	1	
+TOT-GOAP-UNICO	OK	36	
+TOT-HIS-FINALES	OK	161	
+TOT-HIS-GUARDADO	OK	21	
+TOT-INT-ESCENAS	OK	7035	
+TOT-INT-MENU	OK	84	
+TOT-MOBA-GOAP los planes de los bots quedan en el registro y -goapoff los apaga sin frenar la partida	OK	2346	
+TOT-MOBA-HEROES cada habilidad de cada heroe tiene efecto	OK	3	
+TOT-MOBA-NEUTRAL un tipo registrado sale en los campamentos espejados, respeta el tope de 12 y da premio y ventaja	OK	73	
+TOT-MOBA-NIEBLA los bots deciden con lo que su equipo ve: no persiguen, no defienden ni llaman al tren contra quien no ven	OK	1	
+TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10	OK	22324	
+TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 20 semillas, con mediana de 15 a 20	OK	41078	
+TOT-MOBA-RELEVO pasar de heroe conserva vida, nivel y enfriamientos y el que queda tiene plan en menos de 1 s	OK	22	
+TOT-MOBA-TOPE nunca mas de 30 tropas, 6 heroes, 12 neutrales y 9 estructuras por lado	OK	7465	
+TOT-MOBA-TREN el tren avisa 3 s o mas, arrolla solo sobre las vias y el convoy entregado trae refuerzos	OK	257	
+TOT-RED-LOCAL-TRANSPORTE sockets en loopback: entrar, sala llena, codigo malo, datos en ambos sentidos y cortes	OK	542	
+TOT-RED-SIMULADA-ENTRADA un cliente que entra a mitad de un capitulo 2-7 o de una arena recibe todo y sigue (200 ms)	OK	10822	
+TOT-RED-SIMULADA-N2 capitulo 2 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	4715	
+TOT-RED-SIMULADA-N3 capitulo 3 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	2892	
+TOT-RED-SIMULADA-N4 capitulo 4 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	2966	
+TOT-RED-SIMULADA-N5 capitulo 5 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	2370	
+TOT-RED-SIMULADA-N6 capitulo 6 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3174	
+TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3456	
+TOT-RED-SIMULADA-OLAS las tres arenas en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	6834	
+TOT-RED-SIMULADA-PELIGROS en una arena con bestiario el cliente ve los proyectiles y charcos de la autoridad (200 ms)	OK	677	
+TOT-RED-SIMULADA-PREDICCION a 200 ms el cliente se mueve ya y, tras reconciliar, su error de posicion queda acotado	OK	689	
+TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente	OK	137	
+TOT-SEC-ARCO el arma nunca apunta fuera de su arco	OK	729	
+TOT-SEC-ARCO-PROPIO el tiro no atraviesa el vehiculo propio en todo el arco	OK	594	
+TOT-SEC-COMPLETA-BOT un bot medio termina cada mision en 10 semillas y recibe dano	OK	34894	
+TOT-SEC-COMPLETA-PIERDE sin hacer nada se pierde en las 10 semillas	OK	6609	
+TOT-SEC-CONTROL al volver al punto de control no quedan marcas ni minas sueltas	OK	1475	
+TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos	OK	1	
+TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar	OK	30973	
+TOT-SEC-HELI-TREN se persigue un tren y aparece un helicoptero rival; si el tren llega, el convoy lo paga	OK	732	
+TOT-SEC-LANCHA minas flotantes, tiradores en la orilla y oleaje que mueve la mira	OK	246	
+TOT-SEC-MOTO la moto no sale del corredor; chocar rapido dana mas y chocar frenando solo frena	OK	1314	
+TOT-SEC-MOTO-BOSQUE troncos, rampas, vados y un tornado que cruza el sendero	OK	1209	
+TOT-SEC-REPETIBLE misma semilla y mismos comandos, mismo resultado	OK	5762	
+TOT-SEC-SEMILLA-DE-PARTIDA al jugar cada partida sortea semilla; la fija es solo para pruebas	OK	0	
+TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces	OK	3605	
+TOT-TUT-01 cada modo nuevo tiene de 4 a 7 pasos con titulo, texto y tecla	OK	1183	
+TOT-TUT-02 cada condicion se enciende con el estado puesto a mano salvo vehiculos (jugado de verdad: JugarTutoriales)	OK	5705	
+TOT-TUT-03 ningun texto supera el ancho del cartel y la tarjeta queda chica	OK	1223	
+TOT-TUT-04 saltar deja el juego en el mismo estado	OK	14	
+TOT-TUT-05 no reaparece tras completarse o saltarse, y se reactiva desde configuraciones	OK	132	
+TOT-UI-CONTENIDO	OK	63	
+TOT-UI-MODOS-BOTONES	OK	111	
+TOT-UI-MODOS-CAJAS	OK	115	
+TOT-UI-MODOS-ESCENAS	OK	5416	
+TOT-UI-MODOS-VUELTA	OK	2	
+TOT-UI-MODOS-ZOMBI-ENTRA	OK	97	
+TOT-VFX-APAGADO	OK	7078	
+TOT-VFX-AVISOS	OK	2	
+TOT-VFX-CARGA	OK	129	
+TOT-VFX-COSTO	OK	2	
+TOT-VFX-HISTORIA	OK	30	
+TOT-VFX-TOPE	OK	135	

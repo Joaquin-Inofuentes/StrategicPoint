@@ -473,7 +473,10 @@ namespace SP.EditorTools
             if (!System.IO.File.Exists(MedicionDeCosto)) return "no hay medicion " + MedicionDeCosto;
             var fallas = new List<string>();
             var vistas = new HashSet<string>();
-            foreach (var linea in System.IO.File.ReadAllLines(MedicionDeCosto))
+            var lineas = System.IO.File.ReadAllLines(MedicionDeCosto);
+            if (lineas.Length == 0 || !System.Text.RegularExpressions.Regex.IsMatch(lineas[0], @"^# medido sobre [0-9a-f]{7,} el \d{4}-\d{2}-\d{2}"))
+                return "la medicion no dice sobre que commit ni cuando se hizo";
+            foreach (var linea in lineas)
             {
                 var c = linea.Split('\t');
                 if (linea.StartsWith("#") || c.Length < 5 || c[0] == "escenario") continue;

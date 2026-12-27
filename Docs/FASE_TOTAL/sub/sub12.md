@@ -98,3 +98,13 @@ Medido con las partidas automaticas (bot que no esquiva los peligros; nadie lo j
 - Capturas: `sub12_capturas/modos_tren_tornado.jpg` y `modos_heli_huracan.jpg` (`-ambfotos <carpeta>`). Corregido al mirarlas: las salpicaduras
   del huracan salian como aros a la altura de los ojos (tambien pasaba en Amb_Temporal), y la pasada del helicoptero no se anunciaba en pantalla.
 - Herramientas: `MedirClima` juega campana/Operacion en el Editor con el piloto de `Assets/ZzGrabador` (con graficos; sin ellos el Editor se cae).
+
+### Muestra de 20 partidas (pedida por el coordinador; codigo 5f848851)
+Criterio: apagado por defecto si la finalizacion del bot empeora MAS de 10 puntos.
+| Modo | Con peligro | Sin peligro | Decision |
+|---|---|---|---|
+| Bandera Cantera, tren | 20/20 terminadas (gana Jugador 20); 297-638 s, mediana 395; arrollados 1-26, mediana 14,5 | no se corrio: con 20/20 no puede haber caida. Por eso no se sabe si cambia la duracion o quien gana | prendido |
+| Nivel 5, helicoptero (bot sin modo dios) | 17/20 ganadas (85 %); mediana 298 s, dano 1158 | 19/20 (95 %); mediana 260 s, dano 1212 | prendido: la caida es de 10 puntos, justo en el limite, no lo supera |
+
+- Nivel 5 es un caso al borde: con 20 partidas, 17 contra 19 no se distingue del azar, pero tampoco descarta una caida mayor. Las 4 derrotas
+  (3 con, 1 sin) son por quedarse sin defensores en la antena. Para apagarlo: `Encendido = false` en `ClimaEnModos.Tabla` o `sp_amb_SC_Nivel5 = 0`.

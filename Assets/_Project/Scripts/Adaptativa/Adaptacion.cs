@@ -13,12 +13,15 @@ namespace SP.Adaptativa
         // Para pruebas: simula una partida en batch.
         public static bool ForzadaEnBatch;
 
+        // Las palancas se leen en cada disparo: PlayerPrefs se consulta una vez y se recuerda.
+        static bool? ajuste;
+        public static void OlvidarAjuste() => ajuste = null;
         public static bool Activada
         {
-            get => PlayerPrefs.GetInt(Clave, 1) != 0;
+            get => ajuste ?? (ajuste = PlayerPrefs.GetInt(Clave, 0) != 0).Value;
             set
             {
-                PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save();
+                PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); ajuste = value;
                 if (!Application.isBatchMode) DificultadAdaptativa.Habilitada = value;   // tambien el director de dano (bug #240)
                 Reiniciar();
                 GameLog.Line("[Adaptativa] " + (value ? "activada" : "desactivada: valen solo las dificultades fijas"));
@@ -59,7 +62,7 @@ namespace SP.Adaptativa
             float antes = Controlador.Nivel;
             bool cambio = !Mathf.Approximately(Controlador.Evaluar(m), 0f);
             var f = ControladorAdaptativo.De(Controlador.Nivel);
-            string linea = $"ADAPT t={Time.realtimeSinceStartup:0} modo={modo} desempeno={Desempeno:0.00} nivel={antes:0.00}->{Controlador.Nivel:0.00} {f} " +
+            string linea = $"ADAPT t={Time.time:0} modo={modo} desempeno={Desempeno:0.00} nivel={antes:0.00}->{Controlador.Nivel:0.00} {f} " +
                 $"(vida {m.Vida * 100f:0}%, caidas {m.Caidas}+{m.CaidasDeEscuadra}, punteria {m.Aciertos}/{m.Tiros}, sin dano {m.SegundosSinDano:0} s, " +
                 $"dano/min {m.DanoPorMinuto:0.00}, botiquines {m.Botiquines}, objetivo {m.RitmoDeObjetivo:0.00})";
             GameLog.Line(linea);
@@ -78,9 +81,9 @@ namespace SP.Adaptativa
                 string ruta = Path.Combine(Carpeta, $"adapt_{modo}.csv");
                 if (!File.Exists(ruta)) File.WriteAllText(ruta, "segundos;desempeno;nivel;dano;cantidad;ritmo;punteria;ayuda\n");
                 File.AppendAllText(ruta, string.Format(CultureInfo.InvariantCulture, "{0:0};{1:0.00};{2:0.00};{3:0.00};{4:0.00};{5:0.00};{6:0.00};{7:0.00}\n",
-                    Time.realtimeSinceStartup, Desempeno, Controlador.Nivel, f.Dano, f.Cantidad, f.Agresividad, f.Punteria, f.Ayuda));
+                    Time.time, Desempeno, Controlador.Nivel, f.Dano, f.Cantidad, f.Agresividad, f.Punteria, f.Ayuda));
             }
-            catch (IOException) { }   // el registro nunca corta la partida
+            catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException) { }   // el registro nunca corta la partida
         }
     }
 }

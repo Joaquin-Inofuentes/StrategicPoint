@@ -55,6 +55,8 @@ namespace SP.EditorTools
             }
             string resumen = $"cap {capitulo} semilla {semilla}: {string.Join(" ", fases)} | tiempo {n.Tiempo:0}s bajas {n.Bajas} caidas {n.Caidas} reanimados {n.Reanimados} derrotas {n.Derrotas}"
                 + $" lider {(n.Lider() != null ? n.Lider().transform.position.ToString("0.0") : "-")}";
+            if (n.Fase != FaseDelNivel.Completado)   // donde se trabo: objetivo y lo que hace cada uno
+                resumen += " | " + n.TextoDelObjetivo() + " | " + string.Join(" ", n.Supervivientes.Select(s => $"{s.Nombre} {s.Estado} {s.Salud.Current} {s.transform.position:0.0}{(s.Cargando ? " carga" : "")}"));
             Debug.Log("[Zombis] partida automatica: " + resumen);
             return (n.Fase == FaseDelNivel.Completado, resumen, n.Caidas);
         }, semilla);
@@ -65,13 +67,13 @@ namespace SP.EditorTools
             var malos = new List<string>();
             int caidas = 0;
             for (int c = 1; c <= ModoZombi.CantidadDeCapitulos; c++)
-                foreach (var semilla in new[] { 7, 11 })
+                foreach (var semilla in new[] { 1, 2, 7, 11 })   // 2 trababa el capitulo 6
                 {
                     var r = PartidaSola(c, semilla);
                     caidas += r.caidas;
                     if (!r.termino) malos.Add("no termino " + r.resumen);
                 }
-            if (caidas < 3) malos.Add("equilibrio: solo " + caidas + " caidas en 6 partidas");
+            if (caidas < 3) malos.Add("equilibrio: solo " + caidas + " caidas en 28 partidas");
             return string.Join(" | ", malos);
         }
 

@@ -29,7 +29,7 @@ namespace SP.EditorTools
                 if (!id.StartsWith(Prefijo, StringComparison.OrdinalIgnoreCase) || !id.StartsWith(filtro, StringComparison.OrdinalIgnoreCase)) continue;
                 if (UnityEngine.Application.isBatchMode) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var reloj = Stopwatch.StartNew();
-                string falla = ChecksCoherencia.Correr(x.Value);
+                string falla = ChecksCoherencia.CorrerAislada(id, x.Value);
                 reloj.Stop();
                 total++;
                 if (falla != null) mal++;

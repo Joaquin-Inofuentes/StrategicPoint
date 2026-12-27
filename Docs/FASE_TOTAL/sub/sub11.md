@@ -11,10 +11,13 @@ El jugador elige habilidades (Ctrl+1-4) y tiene niebla de guerra.
 - `XVFB=1 ... BuilderMoba.Jugar -mobaauto <carpeta>`: partida sola con capturas (`sub11_capturas/`).
 
 ## Medido (ultima vuelta)
-- Coherencia completa: 369 OK, 0 fallas. Suite: exit 0. ChecksTotal TOT-MOBA 9/9.
-- En Unity: Aurora 56/100; dificil contra normal 31/40; 20 semillas de 11,7 a 23,7 min, mediana 15,6 (el plan pide 15-20: justo).
-- `Tools/Moba/arnes.sh 500` (.NET, no da las mismas partidas que Mono): equipos distintos Aurora 51,7 % (1000 partidas);
-  dificil contra normal 83 %; mediana 16,6 min, maximo 29,6; heroes entre 39 % (Lastre) y 61 % (Lince).
+- Coherencia completa: 419 OK y 6 fallas ajenas (TOT-BES-RESPUESTA; TOT-REN de bandera x2, galeria, olas_bestiario, RTS). Suite: exit 0.
+- Heroes en espejo (`TOT-MOBA-HEROES-PAREJOS`, 80 semillas x 2 lados, en Unity): 39 % (Savia) a 61 % (Vigia). Antes: Lince 73,
+  Aguja 34, Lastre 35. Arnes con 1000 partidas: 44-58 %. Lo que movio a Lince, Aguja y Lastre fue la velocidad, no el dano.
+  Interpretacion: "espejo" = cada par de equipos juega de los dos lados; no son duelos 1 contra 1.
+- Equilibrio por bando en esas 160: Aurora 94 (59 %, dentro de 35-65; en el arnes 47 %). Dificil contra normal 33/40.
+- Basura con el contador corregido de sub06 (f80c050b, usado solo para medir): moba y moba_tarde 0 B.
+- Porton del MOBA: ~105 s (antes 42 s): la muestra que distingue son 160 partidas (71 s), compartidas con COH-MOBA-08.
 
 ## Heroes: que tiene cada uno de propio
 - Brasa: maga de fuego. Arquetipo comun del genero; sin cambios.
@@ -57,8 +60,6 @@ Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hic
 - Raton y teclado probados solo con dispositivos virtuales (`-mobamanual`); nadie jugo a mano. Mando sin probar.
 - La niebla no oscurece el terreno 3D.
 - A04.md no estaba en coord-total al cerrar: los ids A04 salen del resumen del coordinador.
-- La coherencia completa paso de ~5 a ~10 min, en buena parte por las pruebas del MOBA.
-- Basura por cuadro del HUD (dato de sub06): no la toque para no pisar su arreglo; no esta medida con el HUD nuevo.
 - Sin voces ni musica propias.
 
 ## Niebla, orden de habilidades y GOAP
@@ -90,6 +91,13 @@ no sale en las fotos (otro lienzo): no se verifico que no tape los retratos.
 | Relevar | `sim.Relevos > 0` o `juego.Yo != yoInicial` (TAB, F1, F2; espera 8 s: `sim.ProximoRelevo`) |
 | Elegir habilidad | `SimMoba.PuntosLibres(yo) > 0` y luego 0 (Ctrl+1-4 o boton +) |
 | Campamento | `sim.VentajaDe(yo) != null` si el tipo da ventaja; con chatarreros, mirar `yo.Oro` |
+
+## Basura por cuadro (encargo sobre la rama de sub06)
+Mi rama incluye `claude/sub06-rendimiento` (b2ac68c8). Encima: HUD con un Text por dato y cadenas ya armadas
+(`RotulosMoba`), reserva de unidades/balas/zonas/cuerpos (`SimMoba.Reserva`, `VistaMoba.Precalentar`), mallas y sonidos en
+cache. Las lineas `[GOAP]` se anotan sin texto y se escriben al pausar o terminar (con su t=mm:ss); `-goaplog` las
+escribe al momento, que es lo que conviene para grabar video. No use `TextoSinBasura.Poner` para numeros: crea una cadena
+en cada cambio. Las tablas ocupan unos MB, se arman una vez.
 
 ## Archivos fuera de S/Moba
 - `UI/Modos/CatalogoDeModos.cs` (sub04): nombre y descripcion del modo.

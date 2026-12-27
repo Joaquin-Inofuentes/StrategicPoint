@@ -66,12 +66,16 @@ public partial class Grabador : MonoBehaviour
         StartCoroutine(Grabar()); StartCoroutine(Jugar());
     }
 
+    Texture2D cuadro;
     IEnumerator Grabar()
     {
         while (!fin)
         {
             yield return new WaitForEndOfFrame();
-            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            // Captura con ReadPixels a una textura RGB24 propia: con OpenGL, CaptureScreenshotAsTexture devuelve un formato que no es
+            // rgb24/argb/rgba y el video salia triplicado y rayado. (Arreglo tomado del grabador de sub21.)
+            if (cuadro == null) cuadro = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            var t = cuadro; t.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0, false);
             if (ff == null)
             {
                 var pix = t.format == TextureFormat.RGB24 ? "rgb24" : t.format == TextureFormat.ARGB32 ? "argb" : "rgba";
@@ -84,7 +88,7 @@ public partial class Grabador : MonoBehaviour
                 AudioRenderer.Render(buf);
                 var bytes = new byte[buf.Length * 4]; Buffer.BlockCopy(buf.ToArray(), 0, bytes, 0, bytes.Length); pcm.Write(bytes, 0, bytes.Length);
             }
-            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length); Destroy(t);
+            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length);
             if (++cuadros % (Fps * 30) == 0) Log("marca de tiempo del video; escena=" + SceneManager.GetActiveScene().name + EstadoTxt());
         }
     }
