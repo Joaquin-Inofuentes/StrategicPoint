@@ -546,8 +546,10 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         void Update()
         {

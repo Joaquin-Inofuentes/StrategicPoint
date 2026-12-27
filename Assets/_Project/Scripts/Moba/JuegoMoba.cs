@@ -87,6 +87,7 @@ namespace SP.Moba
             foco = Yo.Pos;
             GameLog.Line($"[Moba] partida {semilla}: {Yo.Nombre}, dificultad {DificultadElegida}");
             Colocar();
+            SP.Tutorial.Modos.ModoMoba.Iniciar(this);
         }
 
         void Sonar(SfxKind k, float volumen)
