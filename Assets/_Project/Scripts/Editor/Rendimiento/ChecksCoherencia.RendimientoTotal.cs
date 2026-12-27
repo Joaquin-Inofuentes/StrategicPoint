@@ -5,10 +5,10 @@ using System.Linq;
 
 namespace SP.EditorTools
 {
-    // TOT-REN-*: presupuesto del plan §13 contra la ULTIMA medicion (MedirEscenas, sin dibujar, 600 cuadros).
-    // La medicion necesita Play y no cabe dentro de una comprobacion: primero se corre
-    //   XVFB=1 unity_cola.sh rend -executeMethod SP.EditorTools.MedirEscenas.Correr     (deja Logs/rendimiento/resumen.tsv)
-    // y despues -coh TOT-REN. Sin medicion, fallan: no se da por bueno lo que no se midio.
+    // TOT-REN-*: presupuesto del plan §13 contra la medicion versionada (Docs/FASE_TOTAL/rendimiento_medicion.tsv).
+    // La medicion necesita Play y no cabe dentro de una comprobacion; se regenera con MedirEscenas y "-versionar <commit>"
+    // (comandos en Docs/FASE_TOTAL/rendimiento.md). La primera linea del archivo dice sobre que commit se midio.
+    // TOT-REN-COMPLETA falla si una escena de la build no esta en la medicion.
     public static partial class ChecksCoherencia
     {
         const double PresupuestoP95 = 16.0;
@@ -21,9 +21,9 @@ namespace SP.EditorTools
         static Dictionary<string, Medida> LeerMedicion()
         {
             var r = new Dictionary<string, Medida>();
-            string ruta = Path.Combine("Logs/rendimiento", MedirEscenas.Resumen);
+            string ruta = MedirEscenas.Versionada;
             if (!File.Exists(ruta)) return r;
-            var filas = File.ReadAllLines(ruta).Select(l => l.Split('\t')).ToList();
+            var filas = File.ReadAllLines(ruta).Where(l => !l.StartsWith("#")).Select(l => l.Split('\t')).ToList();
             if (filas.Count == 0) return r;
             var col = filas[0].ToList();
             double N(string[] f, string nombre) => double.Parse(f[col.IndexOf(nombre)], CultureInfo.InvariantCulture);
@@ -37,7 +37,7 @@ namespace SP.EditorTools
 
         static string RevisarEscena(string escena, bool sistemaNuevo)
         {
-            if (!LeerMedicion().TryGetValue(escena, out var m)) return "sin medicion (correr MedirEscenas antes)";
+            if (!LeerMedicion().TryGetValue(escena, out var m)) return "no esta en " + MedirEscenas.Versionada;
             if (m.Error != null) return m.Error;
             var fallas = new List<string>();
             if (m.P95 < 0 || m.P95 > PresupuestoP95) fallas.Add(string.Format(CultureInfo.InvariantCulture, "p95 {0:0.00} ms (tope {1:0} ms)", m.P95, PresupuestoP95));
@@ -74,6 +74,30 @@ namespace SP.EditorTools
         [Coherencia("TOT-REN-AMB-VIAS")] public static string Ren_AmbVias() => RevisarEscena("ambiente_vias", true);
         [Coherencia("TOT-REN-AMB-TEMPORAL")] public static string Ren_AmbTemporal() => RevisarEscena("ambiente_temporal", true);
         [Coherencia("TOT-REN-BESTIARIO")] public static string Ren_Bestiario() => RevisarEscena("bestiario", true);
+
+        [Coherencia("TOT-REN-MOBA-TARDE")] public static string Ren_MobaTarde() => RevisarEscena("moba_tarde", true);
+        [Coherencia("TOT-REN-OLAS-BESTIARIO")] public static string Ren_OlasBestiario() => RevisarEscena("olas_bestiario", true);
+        [Coherencia("TOT-REN-MENU")] public static string Ren_Menu() => RevisarEscena("menu", false);
+        [Coherencia("TOT-REN-PRUEBA")] public static string Ren_Prueba() => RevisarEscena("prueba", false);
+        [Coherencia("TOT-REN-GALERIA-VFX")] public static string Ren_GaleriaVfx() => RevisarEscena("galeria_vfx", true);
+        [Coherencia("TOT-REN-OPERACION-CUARTELES")] public static string Ren_Cuarteles() => RevisarEscena("operacion_cuarteles", false);
+        [Coherencia("TOT-REN-OPERACION-RUTA")] public static string Ren_Ruta() => RevisarEscena("operacion_ruta", false);
+        [Coherencia("TOT-REN-OPERACION-CIUDAD")] public static string Ren_Ciudad() => RevisarEscena("operacion_ciudad", false);
+
+        // Ninguna escena de la build queda sin medir. SC_Loading es la unica exceptuada: solo carga la que sigue.
+        [Coherencia("TOT-REN-COMPLETA")]
+        public static List<string> Ren_Completa()
+        {
+            var m = LeerMedicion();
+            var fallas = new List<string>();
+            foreach (var e in UnityEditor.EditorBuildSettings.scenes.Where(x => x.enabled && !x.path.EndsWith("/SC_Loading.unity")))
+            {
+                var escenario = Escenario.Todos.FirstOrDefault(x => x.Ruta == e.path);
+                if (escenario == null) fallas.Add("sin escenario de medicion: " + e.path);
+                else if (!m.TryGetValue(escenario.Nombre, out var fila) || fila.Error != null) fallas.Add("sin medir: " + escenario.Nombre);
+            }
+            return fallas;
+        }
 
         // Plan §13: ninguna escena nueva carga mas de 20 % por encima de la mas lenta de hoy.
         [Coherencia("TOT-REN-CARGA")]

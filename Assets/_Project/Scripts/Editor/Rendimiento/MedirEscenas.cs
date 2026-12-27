@@ -45,6 +45,7 @@ namespace SP.EditorTools
         static Action pasoDelJuego;
         static double peorMs;
         static string peorCuadro = "", masBasura = "", carga_ = "";
+        static int vivos, pedidosAntes, versionAntes, pedidos, rehechos;
 
         static MedirEscenas()
         {
@@ -60,7 +61,9 @@ namespace SP.EditorTools
 
         static string Salida => Arg("-salida", "Logs/rendimiento");
         public const string Resumen = "resumen.tsv";
-        public const string Cabecera = "escenario\tms_p50\tms_p95\tms_max\tgc_media\tgc_p50\tgc_max\tabrir_ms\trecarga_ms\tcuadros\tgc_nuevos";
+        public const string Cabecera = "escenario\tms_p50\tms_p95\tms_max\tgc_media\tgc_p50\tgc_max\tabrir_ms\trecarga_ms\tcuadros\tgc_nuevos\tvivos\tnav_pedidos\tnav_rehechos";
+        // La medicion que leen las TOT-REN. Se versiona con "-versionar <commit>".
+        public const string Versionada = "Docs/FASE_TOTAL/rendimiento_medicion.tsv";
         // Basura de los sistemas nuevos (y del bot que los conduce en secuencias y catastrofes).
         static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx" };
         static bool EsNuevo(string clave) => clave.StartsWith("Bot") || Nuevos.Any(n => clave.Contains("!SP." + n + "::") || clave.Contains("!SP." + n + "."));
@@ -87,12 +90,11 @@ namespace SP.EditorTools
                 int i = SessionState.GetInt(Clave + "indice", 0);
                 if (!EditorApplication.isPlayingOrWillChangePlaymode)
                 {
-                    if (i >= nombres.Length) { Cerrar(0); return; }
+                    if (i >= nombres.Length) { Versionar(); Cerrar(0); return; }
                     var e = Escenario.Todos.First(x => x.Nombre == nombres[i]);
-                    if (e.Ruta != null && !File.Exists(e.Ruta)) { Anotar(e.Nombre, "no existe " + e.Ruta); Siguiente(i); return; }
+                    if (!File.Exists(e.Ruta)) { Anotar(e.Nombre, "no existe " + e.Ruta); Siguiente(i); return; }
                     var sw = Stopwatch.StartNew();
-                    if (e.Ruta != null) EditorSceneManager.OpenScene(e.Ruta, OpenSceneMode.Single);
-                    else { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); e.Armar(); }
+                    EditorSceneManager.OpenScene(e.Ruta, OpenSceneMode.Single);
                     e.AntesDePlay?.Invoke();
                     SessionState.SetInt(Clave + "abrir", (int)sw.ElapsedMilliseconds);
                     SessionState.SetInt(Clave + "etapa", (int)Etapa.Calentar);
@@ -109,12 +111,17 @@ namespace SP.EditorTools
                     case Etapa.Calentar:
                         if (cuadro == 30) Preparar();
                         if (cuadro >= 30 + actual.CuadrosDeAdelanto) Time.captureDeltaTime = Dt;
-                        if (cuadro >= 30 + actual.CuadrosDeAdelanto + 300) { etapa = Etapa.Tiempo; cuadro = 0; tiempos.Clear(); midiendo = true; }
+                        if (cuadro >= 30 + actual.CuadrosDeAdelanto + 300) {
+                            etapa = Etapa.Tiempo; cuadro = 0; tiempos.Clear(); midiendo = true; vivos = 0;
+                            pedidosAntes = SP.Core.NavMeshViva.Pedidos; versionAntes = SP.Core.NavMeshViva.Version;
+                        }
                         break;
                     case Etapa.Tiempo:
+                        if (cuadro % 30 == 1) vivos = Math.Max(vivos, actual.Vivos != null ? actual.Vivos() : SP.Core.ActorRegistry.All.Count(s => s != null && s.Health.IsAlive));
                         if (tiempos.Count >= Cuadros)
                         {
                             midiendo = false;
+                            pedidos = SP.Core.NavMeshViva.Pedidos - pedidosAntes; rehechos = SP.Core.NavMeshViva.Version - versionAntes;
                             ProfilerDriver.ClearAllFrames();
                             ProfilerDriver.profileEditor = false;
                             ProfilerDriver.enabled = true;
@@ -129,7 +136,6 @@ namespace SP.EditorTools
                         {
                             ProfilerDriver.enabled = false;
                             Profiler.enabled = false;
-                            if (actual.Ruta != null)
                             {
                                 ProfilerDriver.ClearAllFrames();
                                 ProfilerDriver.enabled = Arg("-perfilcarga", "") == "si";
@@ -139,7 +145,6 @@ namespace SP.EditorTools
                                 etapa = Etapa.Recarga; cuadro = 0;
                                 pasoDelJuego = null;
                             }
-                            else Terminar(i, -1);
                         }
                         break;
                     case Etapa.Recarga:
@@ -308,10 +313,10 @@ namespace SP.EditorTools
         {
             var c = CultureInfo.InvariantCulture;
             int n = Math.Max(1, medidos);
-            string linea = string.Format(c, "{0}\t{1:0.00}\t{2:0.00}\t{3:0.00}\t{4:0}\t{5:0}\t{6:0}\t{7}\t{8:0}\t{9}\t{10:0}",
+            string linea = string.Format(c, "{0}\t{1:0.00}\t{2:0.00}\t{3:0.00}\t{4:0}\t{5:0}\t{6:0}\t{7}\t{8:0}\t{9}\t{10:0}\t{11}\t{12}\t{13}",
                 actual.Nombre, P(tiempos, 0.5), P(tiempos, 0.95), P(tiempos, 1), gcTotal / n, P(gcPorCuadro, 0.5), gcMax,
                 SessionState.GetInt(Clave + "abrir", -1), recargaMs, tiempos.Count,
-                gc.Where(k => EsNuevo(k.Key)).Sum(k => k.Value) / n);
+                gc.Where(k => EsNuevo(k.Key)).Sum(k => k.Value) / n, vivos, pedidos, rehechos);
             File.AppendAllText(Path.Combine(Salida, Resumen), linea + "\n");
             Debug.Log("[MedirEscenas] " + linea);
             var sb = new StringBuilder();
@@ -328,6 +333,14 @@ namespace SP.EditorTools
             File.WriteAllText(Path.Combine(Salida, actual.Nombre + ".txt"), sb.ToString());
             Siguiente(indice);
             SalirDePlay();
+        }
+
+        static void Versionar()
+        {
+            string commit = Arg("-versionar", "");
+            if (commit.Length == 0) return;
+            File.WriteAllText(Versionada, "# commit " + commit + " · " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+                " UTC · CPU sin dibujar, Editor en Play (ver rendimiento.md)\n" + File.ReadAllText(Path.Combine(Salida, Resumen)));
         }
 
         static void Anotar(string escenario, string motivo)

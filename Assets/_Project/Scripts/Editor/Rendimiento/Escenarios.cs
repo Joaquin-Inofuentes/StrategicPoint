@@ -12,12 +12,12 @@ namespace SP.EditorTools
     public sealed class Escenario
     {
         public string Nombre;
-        public string Ruta;                   // null: la escena se arma en memoria con Armar (no se guarda)
-        public Action Armar;                  // solo sin Ruta
+        public string Ruta;
         public Action AntesDePlay;
         public Func<Action> Preparar;         // en Play, al cuadro 30; devuelve el paso del bot de cada cuadro (o null)
         public int CuadrosDeAdelanto;         // cuadros previos con paso de juego largo, para llegar a la parte cargada
         public float PasoDeAdelanto;
+        public Func<int> Vivos;               // unidades vivas; null: soldados del registro
 
         const string S = "Assets/_Project/Scenes/";
 
@@ -46,9 +46,20 @@ namespace SP.EditorTools
             l.Add(Bandera("bandera_cantera", "Estandarte/SC_Bandera_Cantera"));
             foreach (var s in new[] { "Moto", "Lancha", "Artillero" })
                 l.Add(Secuencia("secuencia_" + s.ToLowerInvariant(), "Secuencias/Secuencia_" + s));
-            l.Add(Ambiente<SP.Ambiente.NivelVias>("ambiente_vias"));
-            l.Add(Ambiente<SP.Ambiente.NivelTemporal>("ambiente_temporal"));
+            l.Add(Ambiente("ambiente_vias", "Ambiente/Amb_Vias"));
+            l.Add(Ambiente("ambiente_temporal", "Ambiente/Amb_Temporal"));
             l.Add(Bestiario());
+            // Auditoria A02: el MOBA avanzado (mas de 300 unidades) y el bestiario en la supervivencia (sin pool).
+            var tarde = Moba(); tarde.Nombre = "moba_tarde"; tarde.CuadrosDeAdelanto = 7200; l.Add(tarde);
+            var bestias = Olas("olas_bestiario", "Zombis/SC_ZombiOlas_Estacion");
+            var prepararOlas = bestias.Preparar;
+            bestias.Preparar = () => { SP.Bestiario.BestiarioEnOlas.Activo = true; return prepararOlas(); };
+            bestias.CuadrosDeAdelanto = 1800;
+            l.Add(bestias);
+            // El resto de las escenas de la build, sin nadie que las juegue.
+            foreach (var (nombre, escena) in new[] { ("menu", "SC_MainMenu"), ("prueba", "SC_TestLevel"), ("galeria_vfx", "Vfx/SC_GaleriaVfx"),
+                ("operacion_cuarteles", "Operacion/SC_Operacion_Cuarteles"), ("operacion_ruta", "Operacion/SC_Operacion_Ruta"), ("operacion_ciudad", "Operacion/SC_Operacion_Ciudad") })
+                l.Add(new Escenario { Nombre = nombre, Ruta = S + escena + ".unity" });
             return l;
         }
 
@@ -122,14 +133,8 @@ namespace SP.EditorTools
 
         static Escenario Moba() => new Escenario
         {
-            Nombre = "moba", CuadrosDeAdelanto = 900, PasoDeAdelanto = 0.1f,
-            Armar = () =>
-            {
-                var camara = new GameObject("Camara") { tag = "MainCamera" }.AddComponent<Camera>();
-                camara.fieldOfView = 40f;
-                camara.gameObject.AddComponent<AudioListener>();
-                new GameObject("JuegoMoba").AddComponent<SP.Moba.JuegoMoba>().Camara = camara;
-            },
+            Nombre = "moba", Ruta = S + "Moba/SC_Moba.unity", CuadrosDeAdelanto = 900, PasoDeAdelanto = 0.1f,
+            Vivos = () => { var j = Uno<SP.Moba.JuegoMoba>(); return j != null && j.Sim != null ? j.Sim.Unidades.Count(u => u.Viva) : 0; },
             Preparar = () =>
             {
                 var j = Uno<SP.Moba.JuegoMoba>();
@@ -168,10 +173,9 @@ namespace SP.EditorTools
             }
         };
 
-        static Escenario Ambiente<T>(string nombre) where T : SP.Ambiente.NivelAmbiente => new Escenario
+        static Escenario Ambiente(string nombre, string escena) => new Escenario
         {
-            Nombre = nombre,
-            Armar = () => new GameObject("Nivel").AddComponent<T>(),
+            Nombre = nombre, Ruta = S + escena + ".unity",
             Preparar = () =>
             {
                 var n = Uno<SP.Ambiente.NivelAmbiente>();
@@ -184,7 +188,7 @@ namespace SP.EditorTools
         static Escenario Bestiario() => new Escenario
         {
             Nombre = "bestiario",
-            Armar = () => new GameObject("Desfile").AddComponent<SP.Bestiario.DesfileDeBestiario>(),
+            Ruta = S + "Zombis/SC_Zombi_Desfile.unity",
             Preparar = () =>
             {
                 var d = Uno<SP.Bestiario.DesfileDeBestiario>();
