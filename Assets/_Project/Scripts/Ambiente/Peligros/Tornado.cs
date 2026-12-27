@@ -23,7 +23,7 @@ namespace SP.Ambiente
         float golpe, reloj;
         AudioSource voz;
         Light baliza;
-        readonly System.Collections.Generic.Dictionary<SP.Combat.Health, float> dentroDesde = new System.Collections.Generic.Dictionary<SP.Combat.Health, float>();
+        readonly System.Collections.Generic.Dictionary<SP.Combat.Health, (float desde, float visto)> dentroDesde = new System.Collections.Generic.Dictionary<SP.Combat.Health, (float, float)>();
         bool oyenteDentro;
 
         protected override void Armar()
@@ -57,6 +57,13 @@ namespace SP.Ambiente
             baliza.transform.SetParent(transform, false); baliza.transform.localPosition = Vector3.up * 2f;
             baliza.type = LightType.Point; baliza.color = new Color(1f, 0.15f, 0.05f); baliza.range = Radio * 1.2f;
             SP.Vfx.VfxModos.Tornado(transform, Radio);
+        }
+
+        // Al disiparse (pasadas) nadie se lleva el tiempo acumulado al cruce siguiente.
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            dentroDesde.Clear(); oyenteDentro = false;
         }
 
         public float DistanciaA(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.magnitude; }
@@ -100,7 +107,9 @@ namespace SP.Ambiente
             foreach (var h in Afectables.EnRadio(transform.position, Radio, alcanzados))
             {
                 if (Resguardo.Dentro(h.transform.position)) { dentroDesde.Remove(h); continue; }
-                if (!dentroDesde.TryGetValue(h, out float desde) || reloj - desde < 0f) dentroDesde[h] = desde = reloj - dt;
+                // Solo cuenta el tiempo seguido: quien salio del radio (no estaba en el paso anterior) vuelve a tener sus 3 s de aviso.
+                float desde = dentroDesde.TryGetValue(h, out var rato) && reloj - rato.visto <= dt * 1.5f ? rato.desde : reloj - dt;
+                dentroDesde[h] = (desde, reloj);
                 float r = DistanciaA(h.transform.position);
                 float f = Mathf.Clamp01(1f - r / Radio);
                 // La atraccion crece hacia el centro pero en el borde se escapa corriendo (5 m/s).
