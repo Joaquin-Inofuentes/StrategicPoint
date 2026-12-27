@@ -24,7 +24,7 @@ namespace SP.Zombis
     public sealed class NivelZombi : MonoBehaviour
     {
         public const int CantidadDeFusibles = 3;
-        public const float SegundosDePista = 180f, SegundosDeAlarma = 35f, SegundosDeDerrota = 4f;
+        public const float SegundosDePista = 180f, SegundosDeAlarma = 45f, SegundosDeDerrota = 4f;
         public static readonly string[] Circuitos = { "SURTIDORES", "COMISARIA", "CARTEL" };
         public static readonly string[] Simbolos = { "TRIANGULO", "CIRCULO", "CUADRADO" };
         public static readonly string[] Nombres = { "Ines", "Tano", "Malena", "Elias" };
@@ -546,7 +546,7 @@ namespace SP.Zombis
             {
                 Alarma += dt;
                 proximaOla -= dt;
-                if (proximaOla <= 0f) { Director.Horda(7); proximaOla = 10f; }
+                if (proximaOla <= 0f) { Director.Horda(10); proximaOla = 8f; }
                 if (Alarma >= SegundosDeAlarma) { Abrir(PuertaRefugio, true); Cambiar(FaseDelNivel.Refugiarse); Avisar("¡La persiana de la comisaria esta abierta! Adentro"); }
             }
         }

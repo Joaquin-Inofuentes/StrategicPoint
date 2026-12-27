@@ -40,6 +40,8 @@ namespace SP.Zombis
         void Registro(string texto, string pila, LogType tipo)
         {
             if (tipo == LogType.Log || tipo == LogType.Warning) return;
+            // El indexador de busqueda del Editor tira una excepcion propia al arrancar en batchmode: no es del juego.
+            if (pila.Contains("UnityEditor.Search") && !pila.Contains("SP.")) return;
             errores++;
             informe.AppendLine("ERROR: " + texto);
         }
@@ -63,8 +65,8 @@ namespace SP.Zombis
                 if (fase == FaseDelNivel.Refugio && enFase > 0.4f) toma = "2_refugio";
                 else if (fase == FaseDelNivel.Fusibles && nivel.FlujoDelEquipo() > 22f && Cerca(14f) >= 2) toma = "3_calle";
                 else if (fase == FaseDelNivel.Fusibles && nivel.Especiales.Exists(e => e is InfectadoCampanero && e.Salud.IsAlive && Vector3.Distance(e.transform.position, juego.Yo.transform.position) < 20f)) toma = "4_estacion";
-                else if (fase == FaseDelNivel.Tablero && nivel.EnZocalo[1] >= 0 && Vector3.Distance(juego.Yo.transform.position, nivel.Zocalos[1].position) < 3f) toma = "5_tablero";
-                else if (fase == FaseDelNivel.Alarma && enFase > 14f && Cerca(14f) >= 4) toma = "6_alarma";
+                else if (fase == FaseDelNivel.Tablero && nivel.TableroCorrecto()) toma = "5_tablero";
+                else if (fase == FaseDelNivel.Alarma && enFase > 8f && (Delante(18f) >= 4 || enFase > 36f && Delante(22f) >= 2)) toma = "6_alarma";
                 else if (fase == FaseDelNivel.Refugiarse && nivel.EnElRefugio(juego.Yo.transform.position) && enFase > 1f) toma = "7_comisaria";
                 if (toma != null && !sacadas.Contains(toma)) yield return Foto(toma);
                 if ((int)(nivel.Tiempo / Dt) % 4 == 0) yield return null;   // cuatro pasos por cuadro
@@ -91,6 +93,19 @@ namespace SP.Zombis
         {
             int n = 0;
             foreach (var i in Infectado.Vivos) if (i.Salud.IsAlive && Vector3.Distance(i.transform.position, juego.Yo.transform.position) < radio) n++;
+            return n;
+        }
+
+        int Delante(float radio)
+        {
+            int n = 0;
+            var c = juego.Camara.transform;
+            foreach (var i in Infectado.Vivos)
+            {
+                if (!i.Salud.IsAlive) continue;
+                Vector3 v = i.transform.position + Vector3.up - c.position;
+                if (v.magnitude < radio && Vector3.Angle(c.forward, v) < 40f && Vision.Libre(c.position, c.position + v)) n++;
+            }
             return n;
         }
 

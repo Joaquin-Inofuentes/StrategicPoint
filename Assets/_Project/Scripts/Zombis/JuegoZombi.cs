@@ -145,12 +145,25 @@ namespace SP.Zombis
         public void MostrarCinematica(Toma[] guion, bool final)
         {
             tomas = guion; toma = -1; esFinal = final; saltando = 0f;
+            if (final) Posar();
             alarma.Stop();
             Hud.Cine(true);
             arma.gameObject.SetActive(false);
             linterna.enabled = false; fogonazo.enabled = false;
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(true);
             SiguienteToma();
+        }
+
+        // Los que llegaron, alrededor de la radio de la comisaria para la escena final.
+        void Posar()
+        {
+            Vector3[] sitios = { new Vector3(41.3f, 1.05f, 84.6f), new Vector3(43f, 1.05f, 84f), new Vector3(39.4f, 1.05f, 85.2f), new Vector3(44.2f, 1.05f, 85.6f) };
+            for (int i = 0; i < 4; i++)
+            {
+                var s = Nivel.Supervivientes[i];
+                s.Teletransportar(sitios[i]);
+                s.transform.rotation = Quaternion.Euler(0f, 180f + (i - 1.5f) * 14f, 0f);
+            }
         }
 
         void SiguienteToma()

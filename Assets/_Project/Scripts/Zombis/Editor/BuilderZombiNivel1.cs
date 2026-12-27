@@ -59,6 +59,7 @@ namespace SP.EditorTools
             Comisaria(nivel);
             Callejones();
             Puntos(nivel);
+            Fondo();
 
             nivel.LucesDeEnergia = lucesDeEnergia.ToArray();
             nivel.CartelesDeEnergia = cartelesDeEnergia.ToArray();
@@ -271,7 +272,7 @@ namespace SP.EditorTools
             nivel.PuertaInicio = Puerta("PuertaDelRefugio", V(0, 0, 8), 2.6f, Mat("puerta_verde", new Color(0.2f, 0.33f, 0.26f), 0.35f));
             Luz(V(0, 2.8f, 3.5f), new Color(1f, 0.8f, 0.55f), 2.4f, 10f);
             Deco("Tubo", V(0, 3.17f, 3.5f), V(1.4f, 0.06f, 0.14f), VentanaEncendida);
-            Letrero("PARADA 12 · REFUGIO", V(0, 2.75f, 7.72f), 0f, 0.32f, new Color(1f, 0.85f, 0.4f));
+            Letrero("PARADA 12 · REFUGIO", V(0, 2.82f, 7.72f), 0f, 0.17f, new Color(1f, 0.85f, 0.4f));
             Letrero("NO HAGAN RUIDO.\nOYEN TODO.", V(-4.76f, 1.9f, 4f), -90f, 0.28f, new Color(0.9f, 0.25f, 0.2f), 5f);
             Letrero("NICO: TE ESPERO EN CASA\n— INES", V(4.76f, 1.7f, 2.5f), 90f, 0.18f, new Color(0.85f, 0.85f, 0.8f), 4f);
             // banco, mesa con radio, mapa y camillas
@@ -489,8 +490,8 @@ namespace SP.EditorTools
             Luz(V(40, 3.6f, 76.6f), new Color(0.5f, 0.65f, 1f), 3f, 9f, true);
             Luz(V(40, 2.6f, 88), new Color(1f, 0.3f, 0.25f), 0.8f, 6f);
             var baliza = Mat("baliza", new Color(0.1f, 0.15f, 0.3f), 0.6f, new Color(0.01f, 0.01f, 0.02f));
-            cartelesDeEnergia.Add(Deco("Baliza", V(38, 3.6f, 77.7f), V(0.4f, 0.22f, 0.22f), baliza));
-            cartelesDeEnergia.Add(Deco("Baliza", V(42, 3.6f, 77.7f), V(0.4f, 0.22f, 0.22f), baliza));
+            cartelesDeEnergia.Add(Deco("Baliza", V(35.2f, 3.6f, 77.7f), V(0.4f, 0.22f, 0.22f), baliza));
+            cartelesDeEnergia.Add(Deco("Baliza", V(44.8f, 3.6f, 77.7f), V(0.4f, 0.22f, 0.22f), baliza));
             Solido("Mostrador", V(36, 0.55f, 84), V(4f, 1.1f, 0.7f), Madera);
             Solido("Escritorio", V(45, 0.42f, 86), V(2f, 0.84f, 1f), Madera);
             Deco("RadioDeVera", V(45, 1.05f, 86), V(0.7f, 0.4f, 0.3f), Oscuro);
@@ -507,6 +508,27 @@ namespace SP.EditorTools
             nivel.BotonDeCierre = boton;
             Deco("Boton", V(42.2f, 1.2f, 78.26f), V(0.24f, 0.24f, 0.1f), Rojo);
             Papeles(V(40, 0, 84), 4f, 20);
+        }
+
+        // El resto del pueblo: volumenes sin colision detras de las fachadas, para que el horizonte no quede vacio.
+        static void Fondo()
+        {
+            var tonos = new[] { Mat("fondo_a", new Color(0.17f, 0.15f, 0.17f)), Mat("fondo_b", new Color(0.13f, 0.16f, 0.2f)), Mat("fondo_c", new Color(0.2f, 0.17f, 0.13f)) };
+            var zonas = new[] { new Rect(-30, -4, 14, 100), new Rect(17, -4, 46, 30), new Rect(70, 30, 12, 66), new Rect(-12, 93, 78, 14), new Rect(36, 27, 30, 6), new Rect(-30, -14, 60, 10) };
+            foreach (var z in zonas)
+                for (float x = z.xMin; x + 5f <= z.xMax; x += 7.5f)
+                    for (float y = z.yMin; y + 4f <= z.yMax; y += 8.5f)
+                    {
+                        float alto = 3f + (float)azar.NextDouble() * 5f, ancho = 4f + (float)azar.NextDouble() * 2.5f;
+                        var centro = V(x + 3f, alto * 0.5f, y + 3f);
+                        Deco("CasaDeFondo", centro, V(ancho, alto, 5f), tonos[azar.Next(3)]);
+                        Deco("TechoDeFondo", centro + V(0, alto * 0.5f + 0.15f, 0), V(ancho + 0.4f, 0.3f, 5.4f), Oscuro);
+                        if (azar.Next(4) == 0) Deco("VentanaDeFondo", centro + V(0, 0.4f, -2.52f), V(0.9f, 0.8f, 0.04f), VentanaEncendida);
+                    }
+            Cono("TanqueDeAgua", V(-20, 9, 60), 2.2f, 2.2f, 2.6f, 10, Metal);
+            Cono("PataDeTanque", V(-20, 4, 60), 0.5f, 0.4f, 8f, 6, Metal);
+            Cono("Chimenea", V(30, 9, 125), 2.4f, 1.6f, 18f, 10, Metal);
+            Cono("Salar", V(52, 2.5f, 135), 16f, 2f, 5f, 14, Sal);
         }
 
         // Callejones sin salida: por ahi llega la horda sin aparecer a la vista.
