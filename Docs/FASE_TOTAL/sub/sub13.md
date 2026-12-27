@@ -114,3 +114,30 @@ su parte de RTS.
 - `COH-CTF-04` va en `coherencia_lentas.txt`: el portón rápido la saltea.
 - Quedan rojas a mi nombre en la línea base, anteriores a esta vuelta y **sin atender**: `TOT-REN-BANDERA-RIO` y `-CANTERA`
   (memoria pedida por cuadro; la medición es la versionada de sub06).
+
+## COH-CTF-04, tercera versión (rápida; reemplaza la tabla de la sección anterior)
+6 partidas reales en Play (3 por mapa), cada una en una sesión de Play nueva, semillas 1-6, paso de 0,1 s, una ronda a 2
+capturas. Unos 3 minutos sobre el arranque del Editor (antes unos 9).
+
+| Exige | Versión de 10 partidas | Ahora |
+|---|---|---|
+| Termina, no vacía, nunca 90 s sin novedades | sí | sí |
+| Capturas ≥ 1 de media, devoluciones > 0 | sí | sí |
+| Cada bando anota en ≥ 20 % de las partidas | sí | sí |
+| Reparto 20-80 % | sobre partidas ganadas | sobre capturas |
+
+El cambio de unidad es la parte más débil: un bando podría perder todas las partidas anotando 1 de cada 3 capturas. Motivo:
+las partidas no se repiten igual y con 6 partidas parejas "cada bando gana 2" falla solo cerca de 1 de cada 5 veces.
+Para medir victorias: `-ctfpormapa 10`.
+
+Medido: 3-3 y 4-2 y 1-5 en victorias; capturas 9-7, 9-6 y 5-10. Las tres corridas pasan.
+
+### No es determinista (pedido del coordinador, no cumplido)
+Con la misma semilla dos corridas divergen. Encontré y probé por separado:
+1. Unity no garantiza el orden en que despierta la escuadra de la escena: cambia `Soldier.Id` y el turno de la IA.
+2. `UnityEngine.Random` lo comparten la IA y efectos que a veces siguen el reloj real.
+3. `NavMeshViva` rehornea en segundo plano y termina en un cuadro distinto.
+4. El tren de la cantera (`ClimaEnModos`, sub12) se mueve en su `Update` con orden no fijado.
+Corrigiendo 1-3 la partida de Río con semilla 1 salió idéntica entera; las demás siguieron divergiendo entre los 20 y los
+120 s también sin tren. No encontré el resto. No dejé esos parches: tocaban `Soldier`, `WorldSimulationDriver` y
+`NavMeshViva` y no alcanzaban.
