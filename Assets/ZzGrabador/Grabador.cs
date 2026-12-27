@@ -100,6 +100,7 @@ public partial class Grabador : MonoBehaviour
         switch (modo)
         {
             case "tutorial": return "SC_Tutorial";
+            case "moba": return SP.Moba.JuegoMoba.Escena;
             case "n1": return "SC_Gameplay";
             case "n3": return "SC_Nivel3";
             case "n4": return "SC_Nivel4";

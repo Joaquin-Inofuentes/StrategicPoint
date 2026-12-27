@@ -37,10 +37,15 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 | A02-37 | arreglado | `TOT-DDA-CALMA` |
 | A02-38 | arreglado en parte | el ajuste se recuerda; el CSV se sigue escribiendo en el hilo principal (una línea cada 10 s), ahora sin cortar por permisos |
 
-## Verificado (con claude/coord-total 916adb40 fusionada, commit 8812f555)
+## Tercera vuelta: controlador nuevo (con claude/coord-total 1258985c)
 
-- Coherencia completa: 371 OK y 2 fallas, `TOT-DDA-ACERCA` y `TOT-DDA-BANDA` (umbrales del plan sin cambiar; propuesta en `dda.md`, sección "Umbrales").
+Detalle y tabla en `dda.md`. Señales adelantadas, subida lenta y solo tras respiro, endurecer menos que ayudar, ayuda por reposición, avisos y puntería enemiga, nivel entre capítulos, `t=` en tiempo de juego, ADAPT en Dominio. `Moba/JuegoMoba.cs` sigue sin enganche.
+
+## Verificado
+
+- Coherencia completa: 390 OK y 3 fallas: `TOT-DDA-ACERCA`, `TOT-DDA-BANDA` (mías, a la vista) y `TOT-BES-RESPUESTA` (bestiario, otro módulo; no la toqué).
 - Suite `HeadlessTestRunner.RunAll`: pasa.
-- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas, medidas antes de traer el MOBA nuevo); ESTABLE juega 30 partidas de olas.
+- `verificar_estatico.py`: 1 problema, `falta-meta Operacion/Editor/LucesPorNivel.cs` (otro módulo).
+- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas con este controlador); ESTABLE y JUSTA-OLAS juegan olas reales.
 - El enganche del MOBA se probó en el Editor (`TOT-DDA-MOBA`), no en una partida en Play.
 - Aparte: `COH-NIV-N3-05` deja `AiBrain.IAPausada`, coberturas y zonas puestas para las pruebas siguientes.
