@@ -10,6 +10,7 @@ const HIST={c_convoy:'Amanecer. El convoy entra al valle.',c_torre:'En la torre,
 const EDL=[...CINE.map(n=>[n]),['logo'],['siete'],['escuadra','CAMPAÑA','Operación Cuartel',1],['combate'],
  ['tab','UNA TECLA','de soldado a comandante'],['tut1','TUTORIAL','aprendé jugando',2],['zombis1','ZOMBIS','Sal Negra',3],['zombis2'],['rts1','RTS','base, ejército, conquista',4],['rts2'],
  ['dom1','DOMINIO','capturá los puestos',5],['dom2'],['ctf1','CAPTURA LA BANDERA','robala y volvé con vida',6],['ctf2'],['moba1','MOBA','tres carriles, ocho héroes',7],['moba2'],['final'],['fin']];
+const MODOS=EDL.filter(e=>e[3]).map(e=>e[1]);
 // MODO=zombis node assemble.js salida.mp4 arma el trailer de un solo modo
 const POR={campana:['CAMPAÑA','Operación Cuartel',[...CINE,'escuadra','combate','tab']],tutorial:['TUTORIAL','Aprendé jugando',['tut1','tut1_b','tut1_c']],
  zombis:['ZOMBIS','Sal Negra',['zombis1','zombis2','zombis1_b','zombis2_b']],rts:['RTS','Base, ejército, conquista',['rts1','rts2','rts1_b','rts2_b']],
@@ -19,7 +20,6 @@ const M=POR[process.env.MODO];
 if(M){const camp=process.env.MODO==='campana';EDL.length=0;EDL.push(...(camp?[]:[['modo']]),...M[2].map(n=>[n]),['fin']);
  if(camp){EDL.splice(CINE.length,0,['modo']);for(const e of EDL)if(e[0]==='tab')e.push('UNA TECLA','de soldado a comandante')}MODOS.splice(0,MODOS.length,M[0])}
 const FIJAS={modo:6*B,logo:6*B,siete:6*B,fin:12*B}; // placas: duracion en pulsos
-const MODOS=EDL.filter(e=>e[3]).map(e=>e[1]);
 const font=`@font-face{font-family:'Black Ops One';src:url(/node_modules/@fontsource/black-ops-one/files/black-ops-one-latin-400-normal.woff2)}@font-face{font-family:Rajdhani;font-weight:700;src:url(/node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2)}*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;position:relative;overflow:hidden}`;
 const word=px=>require('./kit').wordmark(px);
 (async()=>{const s=await require('./srv')(8790);const b=await chromium.launch();const pg=await b.newPage();await pg.setViewportSize({width:1920,height:1080});fs.mkdirSync('seg',{recursive:true});
