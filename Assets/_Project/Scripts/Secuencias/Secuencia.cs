@@ -80,7 +80,10 @@ namespace SP.Secuencias
         public float Lateral { get; protected set; }
         public bool Automatico;
         public float DanoRecibido { get; private set; }
-        public int Semilla = 1234;
+        // Las pruebas y el piloto automatico usan la fija; al jugar, cada partida sortea la suya (ver Start).
+        public const int SemillaDePrueba = 1234;
+        public int Semilla = SemillaDePrueba;
+        public static int ElegirSemilla(bool automatico) => automatico ? SemillaDePrueba : Guid.NewGuid().GetHashCode() & 0x7fffffff;
         public Habilidad Piloto = Habilidad.Experto;
 
         // Comodidad: sin sacudidas, sin cambios de zoom y sin subidas y bajadas de la camara.
@@ -558,9 +561,10 @@ namespace SP.Secuencias
         {
             if (Hud != null) return;
             Automatico = AutoSecuencia.Activa;
+            Semilla = ElegirSemilla(Automatico);
             RelojDeJuego.PedirEscala(1f);
             Armar();
-            GameLog.Line("[Secuencia] mision " + Id);
+            GameLog.Line("[Secuencia] mision " + Id + " semilla " + Semilla);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
             else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
