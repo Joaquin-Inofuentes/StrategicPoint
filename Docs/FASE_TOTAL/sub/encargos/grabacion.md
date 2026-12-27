@@ -71,3 +71,10 @@ git push origin HEAD:claude/video-final                                 # si lo 
 
 Límites del material, que el informe final va a repetir: dibujo por software (sin placa de video), 960×540 a 12 cuadros por segundo,
 y el que juega es un piloto automático.
+
+## Correcciones del 27/12 19:30 UTC (leer antes de subir)
+
+1. **El log va como `<modo>.log.txt`**, no `.log`: el `.gitignore` del repositorio descarta `*.log` y el archivo no se sube aunque `git add Video` no avise. Copialo con ese nombre (`cp out/<modo>.log Video/<modo>.log.txt`) y comprobá con `git ls-files Video`.
+2. **Pantalla virtual de 960x540**: si `Xvfb :55` ya estaba levantado a 1280x720, el player puede volver a ese tamaño y el video sale recortado (faltan la parte de arriba y la derecha del HUD). Cerrá ese Xvfb y dejá que `piloto.sh` (ya corregido en `claude/coord-total`) lo levante a 960x540, o levantalo a mano: `Xvfb :55 -screen 0 960x540x24`. Revisá en la hoja de cuadros que se vean el minimapa (arriba a la derecha) y el objetivo (arriba a la izquierda).
+3. **Si tu sesión no puede empujar a `claude/video-final`**, dejá `Video/<modo>.mp4`, `Video/<modo>.log.txt` y `Video/<modo>.tsv` en tu propia rama; el coordinador los toma de ahí.
+4. El sonido se graba aunque no haya pulseaudio (medido por sub19: -17 a -19 dB). Medilo igual con `ffmpeg -i <modo>.mp4 -af volumedetect -vn -f null -`.
