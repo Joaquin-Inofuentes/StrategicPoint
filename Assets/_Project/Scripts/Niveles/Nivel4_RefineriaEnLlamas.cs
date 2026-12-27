@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Actors;
+using SP.Ai;
 using SP.Combat;
 using SP.Core;
 using SP.Efectos;
@@ -17,6 +19,10 @@ namespace SP.Niveles
     // en 120 s mientras el fuego se propaga y cierra caminos, y extraer. Las referencias las asigna Plano_Nivel4.
     public sealed class Nivel4_RefineriaEnLlamas : DirectorDeNivelBase
     {
+        public const string FaseDeHuida = "huir";
+        // Alcance al que un centinela oye un disparo propio, y margen para dar por silenciosa una baja a cuchillo.
+        public const float RadioDeRuido = 48f, SegundosDeCuchillada = 0.5f;   // 48: lo que oye un enemigo libre
+        public const float SegundosParaDarLaVoz = 2f;   // desde que un centinela ve a alguien: margen para callarlo
         public const float SegundosDeHuida = 45f, SegundosDeColocacion = 3.5f, RadioDeCarga = 3.6f, SegundosDeExtraccion = 3f;
         public const float AlcanceDelReflector = 26f, AnguloDelReflector = 32f, RadioDeExplosionDeTanque = 10f;
         static readonly float[] DetonacionDeTanque = { 5f, 8f, 11f };
@@ -48,7 +54,8 @@ namespace SP.Niveles
         float progresoDeCarga, relojDeAlarma, proximaSirena, relojDeHuida, relojDeExtraccion, restanteDeHuida, proximaFuga = 2f;
         int fugasEncendidas, detonados, cerrados;
 
-        float exposicion, relojDeReflectores, relojDeEspera;
+        readonly HashSet<Soldier> silenciados = new HashSet<Soldier>();
+        float exposicion, relojDeReflectores, relojDeEspera, vistoPorCentinela;
         bool escuadraEnEspera, persecucion;
 
         // Sin alarma hasta la huida: no hay avispas ni persecucion.
@@ -72,12 +79,14 @@ namespace SP.Niveles
             PlanosCopiados = false; usoDePlanos = 0f;
             if (tanques != null) foreach (var t in tanques) if (t != null) t.SinDemolicion = true;
             PrepararPatrullas();
+            escuadraCallada = false; ultimaCuchillada = -10f; silenciados.Clear(); vistoPorCentinela = 0f;
+            Escuchar();
             PrepararReflectores();
 
             var infiltrar = AgregarFase("infiltrar", "INFILTRATE EN SILENCIO: PORTÓN SUR O BRECHA AL OESTE", () => Punto(zonaEntrada),
                 _ => (zonaEntrada != null && zonaEntrada.HayAliado) || EntroPorLaBrecha());
             infiltrar.alForzar = () => { };
-            infiltrar.alEntrar = () => Avisar("ESPERÁ QUE SE APAGUEN LOS REFLECTORES · BRECHA AL OESTE", 5f);
+            infiltrar.alEntrar = () => Avisar("SIGILO: LA ESCUADRA SE AGUANTA · EL CUCHILLO [F] NO HACE RUIDO, TU ARMA SÍ · BRECHA AL OESTE", 6f);
 
             for (int i = 0; i < 3; i++)
             {
@@ -89,7 +98,7 @@ namespace SP.Niveles
                 f.alForzar = () => Colocada(n);
             }
 
-            var huir = AgregarFase("huir", "DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE", () => Punto(zonaSalida), _ =>
+            var huir = AgregarFase(FaseDeHuida, "DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE", () => Punto(zonaSalida), _ =>
             {
                 if (zonaSalida == null || !zonaSalida.HayAliado) return false;
                 restanteDeHuida = TiempoRestante;
@@ -169,16 +178,20 @@ namespace SP.Niveles
             {
                 var s = CrearEnemigo(nombre + (i + 1), punto + new Vector3((i - (cantidad - 1) * 0.5f) * 5f, 0f, 3f));
                 if (s == null) continue;
-                if (s.Brain != null) { s.Brain.ConfigurarAlcances(Alarma ? 22f : 16f, 12f); s.Brain.Atrincherado = !Alarma; }
                 guardias.Add(s);
             }
-            if (Alarma) CazaDeEnemigos.Marcar(guardias);
-            else
-            {
-                var todas = new List<Soldier>(patrullas ?? new Soldier[0]);
-                todas.AddRange(guardias);
-                patrullas = todas.ToArray();
-            }
+            SumarALaPatrulla(guardias);
+        }
+
+        // Con sigilo, los recien llegados miran como centinelas; con la alarma sonando salen a cazar.
+        void SumarALaPatrulla(List<Soldier> nuevos)
+        {
+            foreach (var s in nuevos)
+                if (s.Brain != null) { s.Brain.ConfigurarAlcances(Alarma ? 22f : 16f, 12f); s.Brain.Atrincherado = !Alarma; }
+            if (Alarma) { CazaDeEnemigos.Marcar(nuevos); return; }
+            var todas = new List<Soldier>(patrullas ?? new Soldier[0]);
+            todas.AddRange(nuevos);
+            patrullas = todas.ToArray();
         }
 
         // Mantener [E] junto a un punto; al soltar retrocede de a poco.
@@ -226,6 +239,7 @@ namespace SP.Niveles
         {
             base.Tick(dt);
             if (Terminado) { AvisoUnico.Fijo("n4_carga", null); return; }
+            if (!Alarma && !escuadraCallada) CallarEscuadra(true);
             EsperarEnElInicio(dt);
             MoverReflectores(dt);
             if (!Alarma) Vigilar(dt);
@@ -247,6 +261,56 @@ namespace SP.Niveles
                 if (d.sqrMagnitude <= 36f) return true;
             }
             return false;
+        }
+
+        // ---------------------------------------------------------------- sigilo de la escuadra
+        // Alarma que saltaba sola a los 3,4 s (A01): la escuadra abria fuego por su cuenta y el centinela oia el tiro a 48 m.
+        // Hasta la alarma no dispara; se avisa por el jugador (tiro o cuerpo visto), no por la IA aliada.
+        bool escuadraCallada;
+        float ultimaCuchillada;
+        IDisposable escuchaDeTiros, escuchaDeCuchillo;
+
+        void Escuchar()
+        {
+            Desengancharse();
+            escuchaDeTiros = EventBus.Instance.Subscribe<ShotFiredEvent>(AlDisparar);
+            escuchaDeCuchillo = EventBus.Instance.Subscribe<MeleeAttackEvent>(e =>
+            {
+                var quien = ActorRegistry.FindById(e.AttackerId);
+                if (e.HitSomething && quien != null && quien.Team == TeamId.Player) ultimaCuchillada = Reloj;
+            });
+        }
+
+        void Desengancharse()
+        {
+            escuchaDeTiros?.Dispose();
+            escuchaDeCuchillo?.Dispose();
+            escuchaDeTiros = escuchaDeCuchillo = null;
+        }
+
+        void AlDisparar(ShotFiredEvent e)
+        {
+            if (Alarma || Terminado || patrullas == null) return;
+            var tirador = ActorRegistry.FindById(e.ShooterId);
+            if (tirador == null || tirador.Team != TeamId.Player) return;
+            foreach (var s in patrullas)
+                if (Vivo(s) && Vector3.Distance(s.transform.position, tirador.transform.position) <= RadioDeRuido)
+                {
+                    Sonar(s.DisplayName + " oyo un disparo de " + tirador.DisplayName);
+                    return;
+                }
+        }
+
+        void CallarEscuadra(bool callada)
+        {
+            escuadraCallada = callada;
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Brain != null)
+                    s.Brain.Stance = callada ? CombatStance.AltoElFuego : CombatStance.Libre;
+            }
         }
 
         // La escuadra arranca quieta (no entra sola a los reflectores); [Y] la llama.
@@ -335,14 +399,27 @@ namespace SP.Niveles
 
         void Vigilar(float dt)
         {
+            Soldier alerta = null, delatado = null;
             if (patrullas != null)
                 foreach (var s in patrullas)
                 {
                     if (s == null || s.Health == null) continue;
                     var blanco = s.Brain != null ? s.Brain.CurrentTarget : null;
+                    // Una baja a cuchillo no hace ruido; un herido, o un caido de otra forma, si.
+                    if (!s.Health.IsAlive && (silenciados.Contains(s) || Reloj - ultimaCuchillada <= SegundosDeCuchillada)) { silenciados.Add(s); continue; }
                     if (s.Health.Current < s.Health.MaxHealth) { Sonar(s.DisplayName + " herido"); return; }
-                    if (Vivo(s) && blanco != null && blanco.Team == TeamId.Player) { Sonar(s.DisplayName + " detecto a " + blanco.DisplayName + " a " + Vector3.Distance(s.transform.position, blanco.transform.position).ToString("0") + " m"); return; }
+                    if (Vivo(s) && blanco != null && blanco.Team == TeamId.Player) { alerta = s; delatado = blanco; }
                 }
+            vistoPorCentinela = alerta != null ? vistoPorCentinela + dt : 0f;
+            if (alerta != null)
+            {
+                if (vistoPorCentinela >= SegundosParaDarLaVoz)
+                {
+                    Sonar(alerta.DisplayName + " detecto a " + delatado.DisplayName + " a " + Vector3.Distance(alerta.transform.position, delatado.transform.position).ToString("0") + " m");
+                    return;
+                }
+                AlertQueue.Push("¡TE VIO UN CENTINELA! CALLALO CON [F] ANTES DE QUE AVISE", AlertPriority.Media, 1f);
+            }
             // Los reflectores no disparan al instante: hay que quedarse SegundosParaDetectar bajo el haz.
             bool visto = LucesEncendidas && AlguienBajoUnHaz();
             exposicion = Mathf.Max(0f, exposicion + (visto ? dt : -dt));
@@ -375,6 +452,7 @@ namespace SP.Niveles
         {
             if (Alarma) return;
             Alarma = true;
+            if (escuadraCallada) CallarEscuadra(false);
             relojDeAlarma = proximaSirena = 0f;
             Avisar("ALARMA: TE DESCUBRIERON", 4f);
             GameLog.Line("[Nivel] N4: alarma (" + motivo + ")");
@@ -455,6 +533,7 @@ namespace SP.Niveles
             if (s == null) return;
             if (tanque == 1) EnemigoMula.Aplicar(s);
             else EnemigoFogonero.Aplicar(s);
+            SumarALaPatrulla(new List<Soldier> { s });
         }
 
         // ---------------------------------------------------------------- cargas
@@ -570,6 +649,7 @@ namespace SP.Niveles
         protected override void OnDisable()
         {
             base.OnDisable();
+            Desengancharse();
             AvisoUnico.Fijo("n4_carga", null);
         }
     }

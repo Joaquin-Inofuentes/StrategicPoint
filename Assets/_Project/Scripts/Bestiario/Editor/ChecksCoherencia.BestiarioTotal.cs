@@ -23,8 +23,19 @@ namespace SP.EditorTools
         struct Resultado
         {
             public int Dano, Bajas, Crias;
-            public float Fin, Recorrido;
-            public bool DifiereDe(Resultado o) => Dano != o.Dano || Bajas != o.Bajas || Crias != o.Crias || Mathf.Abs(Fin - o.Fin) > 0.25f || Mathf.Abs(Recorrido - o.Recorrido) > 0.5f;
+            public float Fin, Recorrido, Arrastre, Llegada;
+            public bool DifiereEn(Medida m, Resultado o)
+            {
+                switch (m)
+                {
+                    case Medida.Dano: return Dano != o.Dano;
+                    case Medida.Tiempo: return Mathf.Abs(Fin - o.Fin) > 0.25f;
+                    case Medida.Llegada: return Mathf.Abs(Llegada - o.Llegada) > 0.25f;
+                    case Medida.Bajas: return Bajas != o.Bajas;
+                    case Medida.Recorrido: return Mathf.Abs(Recorrido - o.Recorrido) > 0.5f;
+                    default: return Mathf.Abs(Arrastre - o.Arrastre) > 0.5f;
+                }
+            }
         }
 
         static void Obstaculo(Transform raiz, Vector3 centro, Vector3 medidas)
@@ -65,7 +76,10 @@ namespace SP.EditorTools
                         c.Aparecer(donde + new Vector3(k % 2 == 0 ? 0.8f : -0.8f, 0f, 0.3f));
                     }
                 };
-                var previas = new Dictionary<int, Vector3>();   // por id: propios, horda y crias
+                var previas = new Dictionary<int, Vector3>();   // por id: los del tipo
+                var antesDelJugador = o.transform.position;
+                r.Llegada = SegundosDeArena;
+                var enPie = new HashSet<int>();   // para contar caidas: el que se levanta y vuelve a caer cuenta dos
                 float recarga = 0.5f, t = 0f;
                 for (; t < SegundosDeArena; t += PasoDeArena)
                 {
@@ -95,14 +109,18 @@ namespace SP.EditorTools
                     }
                     if (remate && t >= 6f) { remate = false; foreach (var z in propios) if (z.Salud.IsAlive) z.Salud.TakeDamage(z.Salud.Current, -1); }
                     s.Paso(PasoDeArena);
+                    if (s.Dano > 0 && r.Llegada >= SegundosDeArena) r.Llegada = t;
+                    r.Arrastre += Vector3.Distance(antesDelJugador, o.transform.position); antesDelJugador = o.transform.position;
                     foreach (var z in Infectado.Vivos)
                     {
+                        if (z.Salud.IsAlive) enPie.Add(z.Id); else if (enPie.Remove(z.Id)) r.Bajas++;
+                        if (!(z is InfectadoDeBestiario)) continue;
                         if (previas.TryGetValue(z.Id, out var antes)) r.Recorrido += Vector3.Distance(antes, z.transform.position);
                         previas[z.Id] = z.transform.position;
                     }
                     if (Infectado.Vivos.All(z => !z.Salud.IsAlive && !(z is InfectadoDeBestiario b && b.PorVolver)) && CampoDePeligros.Activos.All(p => p.Tipo == TipoDePeligro.Mina)) break;
                 }
-                r.Dano = s.Dano; r.Fin = t; r.Crias = crias; r.Bajas = Infectado.Vivos.Count(z => !z.Salud.IsAlive);
+                r.Dano = s.Dano; r.Fin = t; r.Crias = crias;
             }
             return r;
         }
@@ -184,9 +202,11 @@ namespace SP.EditorTools
             for (int c = 0; c < 5; c++)
             {
                 if (!usa[c]) continue;
+                var medida = c == 0 ? MedidasDeRasgo.Locomocion[(int)f.Locomocion] : c == 1 ? MedidasDeRasgo.Ataque[(int)f.Ataque]
+                    : c == 2 ? MedidasDeRasgo.Defensa[(int)f.Defensa] : c == 3 ? MedidasDeRasgo.Habilidad[(int)f.Habilidad] : MedidasDeRasgo.Muerte[(int)f.Muerte];
                 bool cambia = false;
-                for (int k = 0; k < arenas.Length && !cambia; k++) cambia = Combate(Sin(f, c), arenas[k].d, false, arenas[k].Item2, arenas[k].Item3).DifiereDe(con[k]);
-                if (!cambia) mudas.Add(Casillas[c]);
+                for (int k = 0; k < arenas.Length && !cambia; k++) cambia = Combate(Sin(f, c), arenas[k].d, false, arenas[k].Item2, arenas[k].Item3).DifiereEn(medida, con[k]);
+                if (!cambia) mudas.Add($"{Casillas[c]} ({medida})");
             }
             return mudas.Count == 0 ? null : "no se nota: " + string.Join(", ", mudas);
         }
@@ -236,8 +256,25 @@ namespace SP.EditorTools
         [Coherencia("TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro")]
         static List<string> TotFirma() => Fallan(0);
 
-        [Coherencia("TOT-BES-RASGO D2: cada rasgo de cada tipo cambia el resultado de un combate")]
-        static List<string> TotRasgo() => Fallan(1);
+        // Una comprobacion por rasgo (PLAN §5.2): cada mecanica base tiene que mover su medida declarada en algun tipo que la use. Los tipos
+        // en los que un rasgo no se nota no hacen fallar esta prueba: son variantes y las lista (y descuenta) TOT-BES-CONTEO.
+        [Coherencia("TOT-BES-RASGO D2: cada mecanica base cambia su medida declarada en un combate (con y sin ella)")]
+        static List<string> TotRasgo()
+        {
+            var t = CatalogoDeEnemigos.Todos;
+            var f = new List<string>();
+            void Ver(string nombre, IEnumerable<IGrouping<string, FichaDeEnemigo>> grupos)
+            {
+                foreach (var g in grupos)
+                    if (g.All(x => { var m = Medicion()[x.Indice][1]; return m != null && m.Contains(nombre + " ("); })) f.Add($"{nombre} {g.Key}: no se nota en ninguno de sus {g.Count()} tipos");
+            }
+            Ver("movimiento", t.Where(x => x.Locomocion != Locomocion.Camina).GroupBy(x => x.Locomocion.ToString()));
+            Ver("ataque", t.Where(x => x.Ataque != Ataque.Zarpa).GroupBy(x => x.Ataque.ToString()));
+            Ver("defensa", t.Where(x => x.Defensa != Defensa.Nada).GroupBy(x => x.Defensa.ToString()));
+            Ver("habilidad", t.Where(x => x.Habilidad != Habilidad.Ninguna).GroupBy(x => x.Habilidad.ToString()));
+            Ver("muerte", t.Where(x => x.Muerte != Muerte.Cae).GroupBy(x => x.Muerte.ToString()));
+            return f;
+        }
 
         [Coherencia("TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas")]
         static List<string> TotRespuesta() => Fallan(2);
