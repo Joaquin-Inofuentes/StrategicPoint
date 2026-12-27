@@ -145,11 +145,10 @@ namespace SP.Vida.Plaga
         // Se les quita el alcance (no 'enabled' ni la intensidad: la linterna del jugador las reescribe cada cuadro).
         void Apagar()
         {
-            var luces = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            for (int i = 0; i < luces.Length; i++)
+            foreach (var tipo in new[] { LightType.Point, LightType.Spot })
+            foreach (var l in Light.GetLights(tipo, 0))
             {
-                var l = luces[i];
-                if (l.type == LightType.Directional || l.range <= 0.02f || DistPlana(l.transform.position, Pos) > Radio) continue;
+                if (l.range <= 0.02f || DistPlana(l.transform.position, Pos) > Radio) continue;
                 apagadas.Add(l); alcances.Add(l.range);
                 l.range = 0.01f;
             }

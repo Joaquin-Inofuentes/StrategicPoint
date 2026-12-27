@@ -24,6 +24,7 @@ namespace SP.Vida.Plaga
         public int Rebotes;
 
         public override int VidaInicial => vida;
+        public Transform Modelo_ => modelo;   // para que cada ataque le cuelgue sus piezas
 
         public static ObjetoPlaga Crear(Vector3 pos, int vida, float radio, Mesh malla, Color color, float segundos, int autor)
         {

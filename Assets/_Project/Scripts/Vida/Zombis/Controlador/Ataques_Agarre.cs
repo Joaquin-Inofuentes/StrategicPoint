@@ -186,7 +186,7 @@ namespace SP.Vida.Plaga
             var haciaMi = Plano(Pos - donde);
             haciaMi = haciaMi.sqrMagnitude > 0.01f ? haciaMi.normalized : Vector3.forward;
             var nudo = ObjetoPlaga.Crear(donde + haciaMi * 1.4f, 70, 0.3f, CuerpoPlaga.Esfera(0.3f), Ambar, Dura, Autor);
-            var m = nudo.transform.Find("Modelo");
+            var m = nudo.Modelo_;
             var resina = KitDeEnemigo.Material("plaga_hongo", new Color(0.72f, 0.46f, 0.14f), 0.2f);
             for (int i = 0; i < 7; i++)
             {
@@ -227,7 +227,7 @@ namespace SP.Vida.Plaga
         void Soltar(int n, Vector3 donde, SupervivienteZombi presa)
         {
             var o = ObjetoPlaga.Crear(donde, 40, 0.18f, CuerpoPlaga.Esfera(0.14f), Carne, Dura, Autor);
-            var m = o.transform.Find("Modelo");
+            var m = o.Modelo_;
             var piel = KitDeEnemigo.Material("plaga_" + ColorUtility.ToHtmlStringRGB(new Color(0.55f, 0.42f, 0.52f)), new Color(0.55f, 0.42f, 0.52f), 0.25f);
             var hueso = KitDeEnemigo.Material("plaga_hueso", new Color(0.86f, 0.82f, 0.68f), 0.4f);
             // Antebrazo que arrastra, mano por delante y dedos que caminan.

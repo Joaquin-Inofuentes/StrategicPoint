@@ -410,8 +410,14 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
             raiz.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
             float alto = Mathf.Max(f.Alto, f.Esqueleto == Esqueleto.Bipedo ? 1.9f : 2.3f);
             camara.fieldOfView = 30f;
-            camara.transform.position = new Vector3(0f, alto * 0.62f, alto * 2.45f);
-            camara.transform.LookAt(new Vector3(0f, alto * 0.47f, 0f));
+            // Encuadre por lo que ocupa de verdad: nada cortado y con lugar para el rotulo.
+            var limites = new Bounds(Vector3.up, Vector3.one * 0.5f); bool primero = true;
+            foreach (var r in raiz.GetComponentsInChildren<Renderer>()) { if (primero) { limites = r.bounds; primero = false; } else limites.Encapsulate(r.bounds); }
+            float radio = Mathf.Max(limites.extents.y * 1.22f, Mathf.Max(limites.extents.x, limites.extents.z) * 1.12f);
+            float lejos = radio / Mathf.Tan(15f * Mathf.Deg2Rad) + limites.extents.z;
+            var centro = limites.center - Vector3.up * radio * 0.1f;
+            camara.transform.position = centro + new Vector3(0f, lejos * 0.14f, lejos);
+            camara.transform.LookAt(centro);
             rotulo.text = $"{f.Codigo}  {f.Nombre}\n{f.Id} · {f.Entrega}+{f.Efecto}";
             yield return null;
             c.Posar(f.ClipPropio, 0.55f, 0f);

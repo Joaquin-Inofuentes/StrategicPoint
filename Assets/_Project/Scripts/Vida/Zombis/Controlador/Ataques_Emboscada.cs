@@ -212,7 +212,7 @@ namespace SP.Vida.Plaga
             var o = ObjetoPlaga.Crear(desde, 25, 0.24f, MallaProcedural.Anillo(0.42f, 0.07f, 16), Ambar, SegundosDeVida, Autor);
             o.Velocidad_ = CampoDeEfectos.Arco(desde, new Vector3(cae.x, CampoDeEfectos.Piso, cae.z), Vuelo, 12f);
             o.Gravedad_ = 12f;
-            var modelo = o.transform.Find("Modelo");
+            var modelo = o.Modelo_;
             modelo.GetChild(0).localPosition = new Vector3(0f, 0.04f, 0f);
             var hierro = KitDeEnemigo.Material("plaga_plomo", new Color(0.24f, 0.26f, 0.28f), 0.55f);
             var diente = KitDeEnemigo.Material("plaga_hueso", new Color(0.86f, 0.82f, 0.68f), 0.4f);

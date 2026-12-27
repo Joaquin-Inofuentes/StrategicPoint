@@ -10,14 +10,15 @@ namespace SP.Vida.Plaga
         Image velo;
         Text aviso;
         SupervivienteZombi yo;
-        float proximaBusqueda;
+        System.Collections.Generic.IReadOnlyList<SupervivienteZombi> equipo;
 
-        public static void Crear(Transform padre)
+        public static void Crear(Transform padre, System.Collections.Generic.IReadOnlyList<SupervivienteZombi> equipo)
         {
             var go = new GameObject("EfectosDePlaga", typeof(Canvas), typeof(CanvasScaler));
             go.transform.SetParent(padre, false);
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 4;
             var p = go.AddComponent<PantallaDeEfectos>();
+            p.equipo = equipo;
             p.velo = new GameObject("Velo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             p.velo.transform.SetParent(go.transform, false);
             var r = p.velo.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
@@ -32,9 +33,7 @@ namespace SP.Vida.Plaga
         {
             if (yo == null)
             {
-                if ((proximaBusqueda -= Time.deltaTime) > 0f) return;
-                proximaBusqueda = 1f;
-                foreach (var s in FindObjectsByType<SupervivienteZombi>(FindObjectsSortMode.None)) if (s.Jugador == SP.Red.IdsDeJugador.Local) yo = s;
+                for (int i = 0; i < equipo.Count; i++) if (equipo[i] != null && equipo[i].Jugador == SP.Red.IdsDeJugador.Local) yo = equipo[i];
                 return;
             }
             Color color = Color.clear;

@@ -92,7 +92,7 @@ namespace SP.Vida.Plaga
         static void Brotar(Vector3 donde)
         {
             var o = ObjetoPlaga.Crear(new Vector3(donde.x, CampoDeEfectos.Piso, donde.z), 80, 0.35f, MallaProcedural.Cupula(0.42f, 12, 3), Ocre, 14f, 0);
-            var m = o.transform.Find("Modelo");
+            var m = o.Modelo_;
             var tallo = KitDeEnemigo.Material("plaga_hueso", new Color(0.86f, 0.82f, 0.68f), 0.4f);
             KitDeEnemigo.Pieza(m, "tallo", MallaProcedural.TroncoDeCono(0.18f, 0.12f, 0.5f, 8), tallo, new Vector3(0f, 0.25f, 0f));
             for (int i = 0; i < 5; i++)
@@ -183,7 +183,7 @@ namespace SP.Vida.Plaga
         void Soltar(Vector3 donde, SupervivienteZombi presa, int n)
         {
             var o = ObjetoPlaga.Crear(donde, 20, 0.16f, CuerpoPlaga.Esfera(0.15f), Carne, 6f, Autor);
-            var m = o.transform.Find("Modelo");
+            var m = o.Modelo_;
             var lomo = KitDeEnemigo.Material("plaga_larva", new Color(0.95f, 0.5f, 0.55f), 0.6f);
             for (int i = 1; i <= 3; i++)
                 KitDeEnemigo.Pieza(m, "anillo", CuerpoPlaga.Esfera(0.14f - 0.025f * i), lomo, new Vector3(0f, 0.15f - 0.02f * i, -0.15f * i));

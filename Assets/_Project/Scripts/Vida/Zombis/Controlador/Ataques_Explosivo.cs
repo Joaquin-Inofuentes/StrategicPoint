@@ -42,7 +42,7 @@ namespace SP.Vida.Plaga
     {
         protected static readonly Color Ambar = new Color(0.9f, 0.62f, 0.15f), Fuego = new Color(1f, 0.25f, 0.05f);
 
-        protected static Transform Modelo(ObjetoPlaga o) => o.transform.Find("Modelo");
+        protected static Transform Modelo(ObjetoPlaga o) => o.Modelo_;
 
         protected static void Adorno(ObjetoPlaga o, Mesh malla, Color color, Vector3 pos, Vector3? giro = null) =>
             KitDeEnemigo.Pieza(Modelo(o), "a", malla, KitDeEnemigo.Material("plaga_luz_" + ColorUtility.ToHtmlStringRGB(color), color * 0.55f, 0.7f, 0f, color * 1.4f), pos, giro);

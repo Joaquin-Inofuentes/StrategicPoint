@@ -166,8 +166,8 @@ namespace SP.Vida.Plaga
         void Huevo(Vector3 donde, int n)
         {
             var huevo = ObjetoPlaga.Crear(donde, 35, 0.32f, CuerpoPlaga.Esfera(0.3f), Ambar, SegundosDeEclosion + n * 0.3f, Autor);
-            var m = huevo.transform.Find("Modelo");
-            var cascara = m.Find("p");
+            var m = huevo.Modelo_;
+            var cascara = m.GetChild(0);
             cascara.GetComponent<MeshRenderer>().sharedMaterial = Cascara;
             cascara.localScale = new Vector3(1f, 1.35f, 1f);
             for (int i = 0; i < 5; i++)
@@ -195,8 +195,8 @@ namespace SP.Vida.Plaga
         static void Larva(Vector3 donde, int dano, int autor)
         {
             var larva = ObjetoPlaga.Crear(donde, 25, 0.2f, CuerpoPlaga.Esfera(0.18f), Ambar, VidaDeLarva, autor);
-            var m = larva.transform.Find("Modelo");
-            m.Find("p").GetComponent<MeshRenderer>().sharedMaterial = Carne;
+            var m = larva.Modelo_;
+            m.GetChild(0).GetComponent<MeshRenderer>().sharedMaterial = Carne;
             var anillos = new Transform[3];
             for (int i = 0; i < 3; i++)
             {
@@ -258,7 +258,7 @@ namespace SP.Vida.Plaga
         void Titere(int n, Vector3 donde)
         {
             var o = titeres[n] = ObjetoPlaga.Crear(donde, 70, 0.4f, CuerpoPlaga.Esfera(0.14f), Violeta, Dura + 1f, Autor);
-            var m = o.transform.Find("Modelo");
+            var m = o.Modelo_;
             var miembros = Munequito(m, 1.45f, Cruda, Violeta);
             var hilo = KitDeEnemigo.Nodo(m, "Hilo", Vector3.zero);
             Parte(hilo, MallaProcedural.Caja(new Vector3(0.02f, 0.02f, 1f)), Luz(Violeta), Vector3.zero);
@@ -347,7 +347,7 @@ namespace SP.Vida.Plaga
             o.transform.position = desde;
             o.Velocidad_ = CampoDeEfectos.Arco(desde, cae, Vuelo, G);
             o.Gravedad_ = G;
-            var m = o.transform.Find("Modelo");
+            var m = o.Modelo_;
             var miembros = Munequito(m, 0.95f, Cruda, Brasa);
             var marca = Zona(new Zona { Pos = Suelo(blanco), Radio = Impacto, Vida = Vuelo + 0.3f, Aspecto = Aspecto.Onda, Color = Brasa });
             int dano = Dano, autor = Autor;

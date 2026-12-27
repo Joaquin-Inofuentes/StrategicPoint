@@ -29,18 +29,18 @@ namespace SP.Vida.Plaga
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { activa = null; partida = null; }
 
-        static void Arrancar(object quien, Transform padre, int semilla, List<Infectado> especiales, System.Func<Vector3, Infectado> cria)
+        static void Arrancar(object quien, Transform padre, int semilla, IReadOnlyList<SupervivienteZombi> equipo, System.Func<Vector3, Infectado> cria)
         {
             if (partida == quien) return;
             partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0;
             CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
             EstadosDeVictima.AlLevantarseInfectado = donde => cria?.Invoke(donde);
-            if (Application.isPlaying) PantallaDeEfectos.Crear(padre);
+            if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);
         }
 
         public static void Arena(ArenaDeOlas a, float dt)
         {
-            Arrancar(a, a.transform, a.Semilla, a.Especiales, p => a.Horda.Aparecer(p));
+            Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
             CampoDeEfectos.Paso(dt, a.Supervivientes);
             if (!Activa || a.Estado != EstadoDeOlas.Ola) return;
             if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
@@ -53,7 +53,7 @@ namespace SP.Vida.Plaga
 
         public static void Capitulo(NivelZombi n, float dt)
         {
-            Arrancar(n, n.transform, n.Semilla, n.Especiales, p => n.Horda.Aparecer(p));
+            Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
             CampoDeEfectos.Paso(dt, n.Supervivientes);
             if (!Activa || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
             proximo -= dt;
