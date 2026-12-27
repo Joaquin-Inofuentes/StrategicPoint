@@ -71,8 +71,9 @@ namespace SP.Zombis
                 if (toma == "5_tablero" && !sacadas.Contains(toma))
                 {
                     // Encuadre fijo: que se vean a la vez los zocalos puestos, la palanca y el esquema.
-                    var desde = new Vector3(19f, 1.8f, 71.4f);
-                    juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(new Vector3(20.8f, 1.35f, 75.3f) - desde));
+                    juego.Linterna(false);   // los companeros quedan pegados al lente
+                    var desde = new Vector3(18.4f, 2.85f, 71.6f);   // por encima de las cabezas
+                    juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(new Vector3(20.8f, 1.2f, 75.3f) - desde));
                 }
                 if (toma != null && !sacadas.Contains(toma)) yield return Foto(toma);
                 if ((int)(nivel.Tiempo / Dt) % 4 == 0) yield return null;   // cuatro pasos por cuadro
