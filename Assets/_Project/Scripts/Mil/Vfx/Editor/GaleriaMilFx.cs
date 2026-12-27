@@ -46,8 +46,9 @@ namespace SP.EditorTools
             piso.transform.localScale = Vector3.one * 10f;
             piso.transform.position = new Vector3(0f, -0.02f, 0f);
             var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            mat.SetColor("_BaseColor", new Color(0.13f, 0.14f, 0.16f));
+            mat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.19f));
             piso.GetComponent<Renderer>().sharedMaterial = mat;
+            pisoActual = piso.transform;
             var cam = new GameObject("Camara").AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -60,13 +61,32 @@ namespace SP.EditorTools
             return cam;
         }
 
-        // Encuadre segun la extension medida del efecto.
-        static void Encuadrar(Camera cam, DescriptorFx d)
+        static Transform pisoActual;
+
+        // La camara mira el centro de lo que el efecto ocupa; el piso baja si el efecto nace en el aire o va bajo su origen.
+        static void Encuadrar(Camera cam, Bounds caja)
         {
-            float ext = Mathf.Clamp(d.Extension, 0.3f, 12f);
+            float ext = Mathf.Clamp(Mathf.Max(caja.extents.x, Mathf.Max(caja.extents.y, caja.extents.z)), 0.25f, 12f);
             var giro = Quaternion.Euler(25f, 0f, 0f);
-            var centro = new Vector3(0f, ext * 0.3f, 0f);
-            cam.transform.SetPositionAndRotation(centro - giro * Vector3.forward * (ext * 3.2f), giro);
+            cam.transform.SetPositionAndRotation(caja.center - giro * Vector3.forward * (ext * 3.3f + 0.2f), giro);
+            if (pisoActual != null) pisoActual.position = new Vector3(0f, Mathf.Min(-0.02f, caja.min.y - 0.05f), 0f);
+        }
+
+        // Caja (percentiles 3 a 97 por eje) de las muestras de los instantes pedidos.
+        static Bounds CajaDe(FichaFx f, FamiliaFx receta, params int[] instantes)
+        {
+            var medidas = Medicion.EnCpu(f, receta, 0, new LienzoCpu());
+            var m = instantes.SelectMany(i => medidas[i].Muestras).ToList();
+            if (m.Count == 0) return new Bounds(Vector3.zero, Vector3.one);
+            Vector2 Rango(Func<MuestraFx, float> eje)
+            {
+                var v = m.Select(eje).OrderBy(x => x).ToList();
+                return new Vector2(v[(int)((v.Count - 1) * 0.03f)], v[(int)((v.Count - 1) * 0.97f)]);
+            }
+            Vector2 x = Rango(q => q.X), y = Rango(q => q.Y), z = Rango(q => q.Z);
+            var caja = new Bounds();
+            caja.SetMinMax(new Vector3(x.x, y.x, z.x), new Vector3(x.y, y.y, z.y));
+            return caja;
         }
 
         static void Lanzar(FichaFx f, List<(float t, PasoFx p, float fase)> guion, FamiliaFx receta, ref int g, ref float reloj, float hasta)
@@ -115,8 +135,7 @@ namespace SP.EditorTools
                 {
                     var f = fichas[i];
                     var receta = (FamiliaFx)CatalogoFx.Actual.Receta(f.Familia);
-                    var d = Medicion.DescriptorEnCpu(f, receta);
-                    Encuadrar(cam, d);
+                    Encuadrar(cam, CajaDe(f, receta, 1));
                     MedidorUnity.Limpiar();
                     int g = 0;
                     float reloj = 0f;
@@ -148,7 +167,7 @@ namespace SP.EditorTools
                 {
                     var f = fichas[i];
                     var receta = (FamiliaFx)CatalogoFx.Actual.Receta(f.Familia);
-                    Encuadrar(cam, Medicion.DescriptorEnCpu(f, receta));
+                    Encuadrar(cam, CajaDe(f, receta, 0, 1, 2));
                     var guion = Medicion.Guion(f);
                     MedidorUnity.Limpiar();
                     int g = 0;

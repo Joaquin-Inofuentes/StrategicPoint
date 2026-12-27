@@ -209,7 +209,7 @@ namespace SP.Mil.Fx.Vista
             if (m == null) return;
             m.F.sharedMesh = MallaDe(forma);
             m.Desde = pos; m.Ini = escalaIni; m.Fin = escalaFin; m.Vida = vida; m.Edad = 0f; m.Subida = subida;
-            color.a = Mathf.Min(color.a, 0.75f);    // ninguna malla tapa del todo
+            color.a = Mathf.Min(color.a, 0.5f);    // ninguna malla tapa del todo
             m.C = color;
             m.Go.transform.rotation = Quaternion.Euler(0f, giro, 0f) * Quaternion.Euler(inclinacion, 0f, 0f);
             Aplicar(m);

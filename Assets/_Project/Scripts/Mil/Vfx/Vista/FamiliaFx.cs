@@ -51,6 +51,7 @@ namespace SP.Mil.Fx.Vista
     public abstract partial class FamiliaFx : IFamiliaFx
     {
         public const float DuracionDeTajada = 0.05f;
+        public const float Legibilidad = 1.5f;    // tamano de particulas: que se lean a distancia de juego
         protected const float Tau = Mathf.PI * 2f;
         protected const float Aureo = 2.39996323f;
 
@@ -104,7 +105,7 @@ namespace SP.Mil.Fx.Vista
                     {
                         Repartir(p, i, p.Cuenta, ref azar, out var pos, out var vel);
                         vel.y += p.Subida;
-                        l.Particula(p.Capa, m.Punto(pos), m.Dir(vel) * m.Escala, p.Tamano * m.Escala * azar.Entre(0.75f, 1.25f), p.Vida * azar.Entre(0.75f, 1.15f), color,
+                        l.Particula(p.Capa, m.Punto(pos), m.Dir(vel) * m.Escala, p.Tamano * Legibilidad * m.Escala * azar.Entre(0.75f, 1.25f), p.Vida * azar.Entre(0.75f, 1.15f), color,
                             p.Gravedad * m.Escala, p.Arrastre);
                     }
                     break;
@@ -243,7 +244,7 @@ namespace SP.Mil.Fx.Vista
                 var a = new Vector3(0f, p.Alto, 0f);
                 if (p.Patron == "cadena") a = EnPatron(p, patron, (i + 1) % n, n, ref azar, out _) * p.Radio;
                 else if (p.Forma == "cielo") a = new Vector3(b.x * 0.3f, Mathf.Max(1f, p.Alto), b.z * 0.3f);
-                l.Rayo(m.Punto(a), m.Punto(b), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
+                l.Rayo(m.Punto(a), m.Punto(b), color, Mathf.Max(0.06f, p.Tamano * 0.6f) * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
             }
         }
 
@@ -274,7 +275,7 @@ namespace SP.Mil.Fx.Vista
             {
                 var puntos = new Vector3[24];
                 for (int j = 0; j < puntos.Length; j++) puntos[j] = m.Punto(Camino(p, i, j / (puntos.Length - 1f)));
-                l.Cinta(puntos, color, p.Tamano * m.Escala, p.Vida, p.Duracion > 0f ? p.Duracion : p.Vida * 0.35f);
+                l.Cinta(puntos, color, Mathf.Max(0.1f, p.Tamano * Legibilidad) * m.Escala, p.Vida, p.Duracion > 0f ? p.Duracion : p.Vida * 0.35f);
             }
         }
 
