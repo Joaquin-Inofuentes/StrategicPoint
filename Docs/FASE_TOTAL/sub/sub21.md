@@ -61,3 +61,19 @@ nuevo `Tools/Linux/grabar_todo.sh`. No hizo falta ningún enganche en los módul
 - `historia` se muestra abriendo sus escenas una tras otra (con `-bot` el juego no las dispara solo); la radio en partida no
   se ve en el video.
 - El build de grabación usa OpenGL, no Vulkan.
+
+## Cierre (pedido del coordinador)
+
+El video final lo armó el coordinador con los clips de cada dueña (v2, 38 min, 27 modos, en `claude/video-final`). Esta rama no se
+integra: mis pilotos quedan como referencia y mis clips no se subieron.
+
+Hallazgos, medidos sobre la base d9491e84:
+
+- **NRE al ganar n1:** `SesionLog.LineaSoldado` <- `ConstruirBloque` <- `BloqueGradual`, `Component.get_transform()` sobre un
+  soldado destruido. En `coord-total` ya hay guardas (`SesionLog.cs` líneas 419 y 425): no requiere nada.
+- **n2 (mi `Piloto.Campana.cs`), fase forzada a los 110 s:** `Infiltrar/0` (la carga del portón la coloca solo el ASALTO y mi
+  piloto no lo envía; antes, a los 30 s sin avanzar en (16.5, -268.8)), `Puestos/0`, `CentroDeDatos/1` (en pantalla pide enviar
+  un aliado a la computadora), `Huir/1` (no conduce el tanque; trabado en (-12.9, 10.0)), `Resistir/1` y `Extraer/1` (causa no
+  investigada). Son límites de mi piloto; no probé que el nivel esté mal.
+- **n1:** un teletransporte en `Escapar`, trabado en (-31.2, 262.5); causa no investigada.
+- **Desfile mudo:** el del bestiario (`SC_Zombi_Desfile`, `DesfileDeBestiario.cs`), -91 dB; no es la exhibición de Dominio.
