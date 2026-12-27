@@ -15,6 +15,8 @@
 - Guardado de la historia (A02-66): capítulo en curso y avisos de radio ya dichos; reintentar y CONTINUAR los retoman, entrar desde el
   menú empieza de cero. El punto de control de la misión sigue siendo el del juego. El diario abre en el capítulo en curso.
 
+- Rótulos en mayúsculas sin tilde (R11).
+
 ## Auditoría A02
 | id | estado | prueba o motivo |
 |---|---|---|
@@ -24,20 +26,18 @@
 | A02-82 | arreglado (sub08) | Suite exit 0 con `coord-total` integrada |
 | A02-76 | no aplica | Efectos de transición: los da el módulo de efectos (sub18); TOT-VFX-HISTORIA pasa |
 
-## Medido (2026-12-27, con `claude/coord-total` integrada)
-- Coherencia completa: 353 OK, 0 fallas. ChecksTotal -tot TOT-HIS: 2 de 2.
-- Suite: exit 0.
-- Play en el Editor (antes de integrar y antes de finales y guardado; batch con gráficos, sonda temporal no versionada que simula Esc,
-  Espacio y clic): escena de entrada en los 7 capítulos, cierre tras la victoria en prólogo y Nivel 1, Esc sin abrir la pausa, radio
-  visible en las 7 misiones, botón SALTAR, diario. Capturas en `sub17_capturas/`.
+## Medido (2026-12-27, con `claude/coord-total` c922e2a3 integrada)
+- Coherencia completa: 354 OK, 0 fallas. Suite: exit 0.
+- Play en el Editor (batch con gráficos, sonda temporal no versionada): escena de entrada y cierre de los 7 capítulos, derrota y
+  reintento en el Nivel 3 (cuenta la derrota y no repite la radio), final "Nadie atrás" y su página del diario.
+  En una corrida anterior: Esc sin abrir la pausa, radio en las 7 misiones, botón SALTAR. Capturas en `sub17_capturas/`.
 
 ## Sin verificar
 - En un build del jugador (el build Linux no terminó en 2 h compilando shaders).
-- El sonido no se escuchó: solo se vio que había fuentes sonando.
+- El sonido no se escuchó.
 - El director no existe en batch, así que la sonda lo creó por reflexión; su arranque normal (`Crear`) lo cubren COH-HIST-03 y 09.
-- Finales, guardado y el paso a segundos reales no se jugaron en Play: solo pruebas.
-- El conteo de bajas y derrotas dentro del director (en una partida real) no tiene prueba propia; las pruebas cubren el registro.
-- Cierres de los capítulos 2 a 6 en Play (usan el mismo camino que el del 1).
+- Las victorias y derrotas de la sonda se forzaron (`ShowVictory`, `ShowDefeat`): no se ganó ninguna misión jugando.
+- Los otros tres finales y "CONTINUAR" desde el menú: solo por pruebas (TOT-HIS-FINALES y GUARDADO).
 
 ## Archivos ajenos o compartidos
 - `S/Presentation/PauseController.cs`: una línea en `Update`, para que el [Esc] que salta la escena no abra además la pausa.
