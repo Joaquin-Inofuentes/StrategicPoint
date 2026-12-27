@@ -40,6 +40,7 @@ namespace SP.Ai
         public void GoapAtacar(Soldier enemigo)
         {
             if (enemigo == null) return;
+            if (!bootstrapped) Bootstrap();
             target = enemigo;
             if (State != AiState.Attack) SetState(AiState.Chase);
         }
