@@ -207,7 +207,7 @@ namespace SP.Historia
                 Radio = new[]
                 {
                     new Aviso(13f, -1, Quien.Aldana, "Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido."),
-                    new Aviso(120f, 5, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
+                    new Aviso(120f, 6, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
                 },
                 Diario = "Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.",
             },

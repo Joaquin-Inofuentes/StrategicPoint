@@ -16,7 +16,7 @@ namespace SP.Niveles
     public sealed class Nivel5_LaAntena : DirectorDeNivelBase
     {
         public const float SegundosDeSabotaje = 3f, SegundosDeConexion = 3f;
-        public const float SegundosDeTransmision = 110f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
+        public const float SegundosDeTransmision = 90f, FactorConOficial = 0.5f, SegundosParaPerderLaCima = 20f, SegundosDeBengalas = 4f;
         public const float RadioDeUso = 4f, DistanciaDeAparicion = 25f;
         public const float SegundosAntesDeBuscarAlOficial = 30f, SegundosSinAliadoParaVolver = 8f;
         // A01 (punto 8): el generador de la antena se cae a mitad de la transmision y hay que ir a arrancarlo; sin enemigos
@@ -259,10 +259,10 @@ namespace SP.Niveles
         void Eventos()
         {
             if (evento == 0 && reloj >= 8f) { evento++; Drones(2); Avisar("DRONES SOBRE LA CIMA", 3f); }
-            else if (evento == 1 && reloj >= 22f) { evento++; LlamarOficial(); }
-            else if (evento == 2 && reloj >= 42f) { evento++; Drones(4); Avisar("ENJAMBRE DE DRONES", 3f); }
-            else if (evento == 3 && reloj >= 60f) { evento++; LlamarMula(); }
-            else if (evento == 4 && reloj >= 85f) { evento++; Drones(3); }
+            else if (evento == 1 && reloj >= 18f) { evento++; LlamarOficial(); }
+            else if (evento == 2 && reloj >= 30f) { evento++; Drones(4); Avisar("ENJAMBRE DE DRONES", 3f); }
+            else if (evento == 3 && reloj >= 45f) { evento++; LlamarMula(); }
+            else if (evento == 4 && reloj >= 65f) { evento++; Drones(3); }
         }
 
         void Drones(int cantidad)

@@ -56,7 +56,7 @@ namespace SP.Niveles
         {
             CargasDesactivadas = 0; TiempoDeColumna = 0f; PuenteVolado = false; usoDeBarricada = 0f; enCargas = false; contraataque = null; caminoPoblado = false; avisoDeMinas = false;
             if (barricada != null) barricada.SinDemolicion = true;
-            CableCortado = false; OficialDelPuesto = null; usoDeCable = 0f;
+            CableCortado = false; OficialDelPuesto = null; usoDeCable = 0f; refuerzoDelPuesto = false;
             int n = cargas != null ? cargas.Length : 0;
             avance = new float[n];
             desactivada = new bool[n];
@@ -193,8 +193,10 @@ namespace SP.Niveles
         }
 
         // -------------------------------------------------------------- puesto de mando (orilla sur)
-        // Al sur de la boca del puente: el cable del detonador y el oficial que la cuida.
-        Vector3 PuntoDelCable() => Punto("M_Obj_3") + new Vector3(0f, 0f, -8f);
+        // En el flanco oeste, entre la barricada y el rio (hay que desviarse): el cable del detonador y el oficial que lo cuida.
+        Vector3 PuntoDelCable() => Punto("M_Obj_3") + DesvioDelPuesto;
+        public static readonly Vector3 DesvioDelPuesto = new Vector3(-26f, 0f, -15f);
+        bool refuerzoDelPuesto;
         Vector3 PuntoDelPuesto() => Vivo(OficialDelPuesto) ? OficialDelPuesto.transform.position : PuntoDelCable();
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
@@ -213,6 +215,13 @@ namespace SP.Niveles
         bool TickPuesto(float dt)
         {
             if (CableCortado) return Despejada();
+            // Al caer el oficial baja un pelotón desde el puente a recuperar el puesto.
+            if (!refuerzoDelPuesto && !Vivo(OficialDelPuesto))
+            {
+                refuerzoDelPuesto = true;
+                for (int i = 0; i < 4; i++) CrearEnemigo("Enemigo_Puesto_Refuerzo_" + (i + 1), Punto("M_Obj_3") + new Vector3(-6f + i * 3f, 0f, -2f), destino: PuntoDelCable());
+                Avisar("BAJAN DEL PUENTE A RECUPERAR EL PUESTO", 3f);
+            }
             var j = Jugador != null ? Jugador() : null;
             bool cerca = j != null && DistanciaPlana(j.transform.position, PuntoDelCable()) <= RadioDeUso;
             bool usando = cerca && !Vivo(OficialDelPuesto) && Usando != null && Usando();

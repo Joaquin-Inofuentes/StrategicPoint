@@ -132,8 +132,8 @@ namespace SP.EditorTools
                 if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
             }
 
-            // Fase que no avanza en 150 s: se fuerza y queda anotado (un tope del piloto, no una duracion del nivel).
-            if (nivel != null && Time.time - faseDesde > 150f)
+            // Fase que no avanza en 300 s: se fuerza y queda anotado (un tope del piloto, no una duracion del nivel).
+            if (nivel != null && Time.time - faseDesde > 300f)
             {
                 fases.AppendLine($"  FORZADA {fase}");
                 forzadas++;
@@ -207,7 +207,7 @@ namespace SP.EditorTools
                 puente.Usando = () => aTiroDeUso;
                 EmpujarBlindado(puente, dt);
             }
-            uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto"));
+            uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("planos"));
 
             // Con un enemigo encima se frena a pelear; si no, avanza.
             if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))

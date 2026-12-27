@@ -24,7 +24,9 @@ namespace SP.Niveles
         const float SegundosEntreFugas = 6f, SegundosDeSirena = 12f;
         public const float SegundosParaDetectar = 1.5f, SegundosDeLuz = 8f, SegundosDeOscuridad = 4f;
         const float SegundosHastaLaPersecucion = 8f;
-        // A01 (punto 9): tramo del generador, entre el segundo y el tercer tanque.
+        // A01 (punto 9): tramo de los planos (oeste, tras el primer tanque) y del generador (entre el segundo y el tercero).
+        public const float SegundosParaCopiarLosPlanos = 4f;
+        public static readonly Vector3 PosicionDeLosPlanos = new Vector3(-42f, 0f, 31f);
         public const float SegundosParaCortarLaCorriente = 4f;
         public static readonly Vector3 PosicionDelGenerador = new Vector3(21f, 0f, 30f);
 
@@ -55,7 +57,8 @@ namespace SP.Niveles
         public bool Huyendo { get; private set; }
         public int CargasColocadas { get; private set; }
         public bool CorrienteCortada { get; private set; }
-        float usoDelGenerador;
+        public bool PlanosCopiados { get; private set; }
+        float usoDelGenerador, usoDePlanos;
         Transform generador;
 
         protected override string ClaveDeNivel => "N4";
@@ -66,6 +69,7 @@ namespace SP.Niveles
             Sigilo = false; exposicion = relojDeReflectores = relojDeEspera = 0f; escuadraEnEspera = persecucion = false;
             SP.Presentation.GameOutcomeController.NotaDeResultado = null;
             CorrienteCortada = false; usoDelGenerador = 0f;
+            PlanosCopiados = false; usoDePlanos = 0f;
             if (tanques != null) foreach (var t in tanques) if (t != null) t.SinDemolicion = true;
             PrepararPatrullas();
             PrepararReflectores();
@@ -78,6 +82,7 @@ namespace SP.Niveles
             for (int i = 0; i < 3; i++)
             {
                 int n = i;
+                if (n == 1) AgregarFaseDeLosPlanos();
                 if (n == 2) AgregarFaseDelGenerador();
                 var f = AgregarFase("sabotear_" + (n + 1), "COLOCÁ LA CARGA EN EL TANQUE " + (n + 1) + " DE 3", () => PuntoDeCarga(n), dt => Colocar(n, dt));
                 f.alEntrar = () => { progresoDeCarga = 0f; Custodios(n); };
@@ -105,6 +110,30 @@ namespace SP.Niveles
             extraer.alEntrar = () => extraer.limite = Mathf.Max(30f, restanteDeHuida);
         }
 
+        void AgregarFaseDeLosPlanos()
+        {
+            var p = AgregarFase("planos", "COPIÁ LOS PLANOS EN LA SALA DE BOMBAS DEL OESTE CON [E]", () => PosicionDeLosPlanos, CopiarPlanos);
+            p.alEntrar = () => Guardias("Enemigo_Planos_", PosicionDeLosPlanos, 3);
+            p.alForzar = PlanosListos;
+        }
+
+        bool CopiarPlanos(float dt)
+        {
+            if (PlanosCopiados) return true;
+            if (!Usar(dt, PosicionDeLosPlanos, ref usoDePlanos, SegundosParaCopiarLosPlanos, "COPIAR LOS PLANOS")) return false;
+            PlanosListos();
+            return true;
+        }
+
+        void PlanosListos()
+        {
+            if (PlanosCopiados) return;
+            PlanosCopiados = true;
+            AvisoUnico.Fijo("n4_carga", null);
+            Avisar("PLANOS COPIADOS: SEGUÍ CON EL SEGUNDO TANQUE", 3f);
+            GameLog.Line("[Nivel] N4: planos copiados");
+        }
+
         void AgregarFaseDelGenerador()
         {
             var g = AgregarFase("generador", "CORTÁ LA CORRIENTE: APAGÁ LOS REFLECTORES EN EL GENERADOR CON [E]", () => PosicionDelGenerador, CortarCorriente);
@@ -129,10 +158,16 @@ namespace SP.Niveles
                 var luz = NuevaLuz("LuzDelGenerador", caja.transform, LightType.Point, new Color(1f, 0.8f, 0.2f), 6f, 4f);
                 luz.transform.localPosition = new Vector3(0f, 1.2f, 0f);
             }
+            Guardias("Enemigo_Generador_", PosicionDelGenerador, 2);
+        }
+
+        // Guardias de un punto. Cuentan como patrulla: si ven a la escuadra o los hieren, suena la alarma.
+        void Guardias(string nombre, Vector3 punto, int cantidad)
+        {
             var guardias = new List<Soldier>();
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < cantidad; i++)
             {
-                var s = CrearEnemigo("Enemigo_Generador_" + (i + 1), PosicionDelGenerador + new Vector3(i == 0 ? -3f : 3f, 0f, 3f));
+                var s = CrearEnemigo(nombre + (i + 1), punto + new Vector3((i - (cantidad - 1) * 0.5f) * 5f, 0f, 3f));
                 if (s == null) continue;
                 if (s.Brain != null) { s.Brain.ConfigurarAlcances(Alarma ? 22f : 16f, 12f); s.Brain.Atrincherado = !Alarma; }
                 guardias.Add(s);
@@ -146,20 +181,25 @@ namespace SP.Niveles
             }
         }
 
-        bool CortarCorriente(float dt)
+        // Mantener [E] junto a un punto; al soltar retrocede de a poco.
+        bool Usar(float dt, Vector3 punto, ref float uso, float total, string verbo)
         {
-            if (CorrienteCortada) return true;
             var yo = Poseido();
-            var d = Vivo(yo) ? yo.transform.position - PosicionDelGenerador : Vector3.one * 999f;
+            var d = Vivo(yo) ? yo.transform.position - punto : Vector3.one * 999f;
             d.y = 0f;
             bool cerca = d.sqrMagnitude <= RadioDeCarga * RadioDeCarga;
             bool sosteniendo = cerca && OperacionTerminal.EMantenida();
-            usoDelGenerador = Mathf.Max(0f, usoDelGenerador + (sosteniendo ? dt : -dt * 0.6f));
+            uso = Mathf.Max(0f, uso + (sosteniendo ? dt : -dt * 0.6f));
             if (cerca) UiDeInteraccion.MarcarObjetivo();
-            float p01 = Mathf.Clamp01(usoDelGenerador / SegundosParaCortarLaCorriente);
-            AvisoUnico.Fijo("n4_carga", cerca ? $"MANTENÉ [E] PARA CORTAR LA CORRIENTE · {Mathf.RoundToInt(p01 * 100f)} %" : null);
+            AvisoUnico.Fijo("n4_carga", cerca ? $"MANTENÉ [E] PARA {verbo} · {Mathf.RoundToInt(Mathf.Clamp01(uso / total) * 100f)} %" : null);
             if (sosteniendo) UiDeInteraccion.Marcar();
-            if (p01 < 1f) return false;
+            return uso >= total;
+        }
+
+        bool CortarCorriente(float dt)
+        {
+            if (CorrienteCortada) return true;
+            if (!Usar(dt, PosicionDelGenerador, ref usoDelGenerador, SegundosParaCortarLaCorriente, "CORTAR LA CORRIENTE")) return false;
             CorrienteFuera();
             return true;
         }
