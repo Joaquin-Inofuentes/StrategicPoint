@@ -85,17 +85,17 @@ namespace SP.Vfx
             switch (tipo)
             {
                 case ExplosionVfx.Chica: Bola(n, centro, e * 0.6f, 8, 6); Restos(n, p, e, 10, C(0.3f, 0.24f, 0.18f)); break;
-                case ExplosionVfx.Media: Bola(n, centro, e, 16, 12); Restos(n, p, e, 20, C(0.3f, 0.24f, 0.18f)); n.Figurar(Forma.Anillo, p, Vector3.forward, 0.5f, 4.5f * e, 0.4f, C(1f, 0.85f, 0.6f, 0.55f)); break;
+                case ExplosionVfx.Media: Bola(n, centro, e, 16, 12); Restos(n, p, e, 20, C(0.3f, 0.24f, 0.18f)); n.Figurar(Forma.Anillo, p, Vector3.forward, 0.5f, 4.5f * e, 0.4f, C(1f, 0.85f, 0.6f, 0.35f)); break;
                 case ExplosionVfx.Grande:
                     Bola(n, centro, e * 1.6f, 30, 24); Restos(n, p, e * 1.4f, 34, C(0.28f, 0.22f, 0.17f));
-                    n.Figurar(Forma.Anillo, p, Vector3.forward, 1f, 8f * e, 0.55f, C(1f, 0.85f, 0.6f, 0.6f));
+                    n.Figurar(Forma.Anillo, p, Vector3.forward, 1f, 8f * e, 0.55f, C(1f, 0.85f, 0.6f, 0.35f));
                     for (int i = 0; i < 14; i++) n.Emitir(Capa.Humo, p + Vector3.up * (i * 0.25f * e), Vector3.up * n.Entre(0.6f, 1.6f) + n.EnEsfera() * 0.3f, e * n.Entre(0.9f, 1.5f), n.Entre(1.8f, 3f), Humo);
                     break;
                 case ExplosionVfx.Vehiculo:
                     Bola(n, centro, e * 1.4f, 26, 22); Restos(n, p, e * 1.3f, 24, C(0.12f, 0.12f, 0.13f));
                     Chorro(n, Capa.Chispa, centro, Vector3.up, 40, 6f, 15f, 1f, 0.07f * e, 0.9f, Chispa);
                     for (int i = 0; i < 6; i++) n.Trazar(centro, centro + (Vector3.up * n.Entre(0.5f, 1.5f) + n.EnEsfera()) * 2.2f * e, C(1f, 0.6f, 0.2f, 0.8f), 0.12f * e, 0.25f);
-                    n.Figurar(Forma.Anillo, p, Vector3.forward, 1f, 6f * e, 0.5f, C(1f, 0.7f, 0.4f, 0.6f));
+                    n.Figurar(Forma.Anillo, p, Vector3.forward, 1f, 6f * e, 0.5f, C(1f, 0.7f, 0.4f, 0.4f));
                     break;
                 case ExplosionVfx.Agua:
                     Chorro(n, Capa.Gota, p, Vector3.up, 80, 4f, 13f, 0.3f, 0.14f * e, 1.2f, Agua);
@@ -365,13 +365,13 @@ namespace SP.Vfx
             float area = Mathf.Min(tamano.x * tamano.z, 1600f) / 100f;   // por cada 100 m2
             switch (t)
             {
-                case AmbienteVfx.Lluvia: return 140f * area;
-                case AmbienteVfx.Nieve: return 45f * area;
-                case AmbienteVfx.Arena: return 40f * area;
-                case AmbienteVfx.Luciernagas: return 5f * area;
-                case AmbienteVfx.NieblaBaja: return 4f * area;
+                case AmbienteVfx.Lluvia: return 220f * area;
+                case AmbienteVfx.Nieve: return 110f * area;
+                case AmbienteVfx.Arena: return 100f * area;
+                case AmbienteVfx.Luciernagas: return 14f * area;
+                case AmbienteVfx.NieblaBaja: return 12f * area;
                 case AmbienteVfx.Burbujas: return 10f * area;
-                default: return 12f * area;
+                default: return 40f * area;
             }
         }
 
@@ -382,12 +382,12 @@ namespace SP.Vfx
             var techo = new Vector3(p.x, c.y + tam.y * 0.5f, p.z);
             switch (t)
             {
-                case AmbienteVfx.Nieve: n.Emitir(Capa.Copo, p, new Vector3(n.Entre(-0.4f, 0.4f), -n.Entre(0.6f, 1.3f), n.Entre(-0.4f, 0.4f)), n.Entre(0.05f, 0.12f), 4f, Nieve); break;
-                case AmbienteVfx.Lluvia: n.Emitir(Capa.Gota, techo, new Vector3(0.5f, -n.Entre(11f, 14f), 0f), 0.025f, Mathf.Max(0.2f, tam.y / 13f), C(0.65f, 0.75f, 0.85f, 0.45f)); break;
-                case AmbienteVfx.Ceniza: n.Emitir(Capa.Copo, p, new Vector3(n.Entre(-0.5f, 0.5f), -n.Entre(0.1f, 0.4f), n.Entre(-0.5f, 0.5f)), n.Entre(0.04f, 0.1f), 5f, C(0.5f, 0.48f, 0.46f, 0.85f)); break;
-                case AmbienteVfx.Hojas: n.Emitir(Capa.Hoja, p, new Vector3(n.Entre(0.4f, 1.6f), -n.Entre(0.2f, 0.6f), n.Entre(-0.5f, 0.5f)), n.Entre(0.12f, 0.22f), 4f, Color.Lerp(C(0.75f, 0.45f, 0.12f), C(0.4f, 0.55f, 0.18f), n.Entre(0f, 1f))); break;
-                case AmbienteVfx.Luciernagas: n.Emitir(Capa.Brillo, p, n.EnEsfera() * 0.4f, n.Entre(0.07f, 0.13f), n.Entre(1.5f, 3f), C(0.85f, 1f, 0.35f, 0.7f)); break;
-                case AmbienteVfx.PolvoEnSuspension: n.Emitir(Capa.Copo, p, n.EnEsfera() * 0.15f, n.Entre(0.02f, 0.05f), 4f, C(0.85f, 0.78f, 0.62f, 0.6f)); break;
+                case AmbienteVfx.Nieve: n.Emitir(Capa.Copo, p, new Vector3(n.Entre(-0.4f, 0.4f), -n.Entre(0.6f, 1.3f), n.Entre(-0.4f, 0.4f)), n.Entre(0.08f, 0.16f), 4f, Nieve); break;
+                case AmbienteVfx.Lluvia: n.Emitir(Capa.Gota, techo, new Vector3(0.5f, -n.Entre(11f, 14f), 0f), 0.04f, Mathf.Max(0.2f, tam.y / 13f), C(0.65f, 0.75f, 0.85f, 0.45f)); break;
+                case AmbienteVfx.Ceniza: n.Emitir(Capa.Copo, p, new Vector3(n.Entre(-0.5f, 0.5f), -n.Entre(0.1f, 0.4f), n.Entre(-0.5f, 0.5f)), n.Entre(0.07f, 0.13f), 5f, C(0.5f, 0.48f, 0.46f, 0.85f)); break;
+                case AmbienteVfx.Hojas: n.Emitir(Capa.Hoja, p, new Vector3(n.Entre(0.4f, 1.6f), -n.Entre(0.2f, 0.6f), n.Entre(-0.5f, 0.5f)), n.Entre(0.2f, 0.34f), 4f, Color.Lerp(C(0.75f, 0.45f, 0.12f), C(0.4f, 0.55f, 0.18f), n.Entre(0f, 1f))); break;
+                case AmbienteVfx.Luciernagas: n.Emitir(Capa.Brillo, p, n.EnEsfera() * 0.4f, n.Entre(0.13f, 0.22f), n.Entre(1.5f, 3f), C(0.85f, 1f, 0.35f, 0.7f)); break;
+                case AmbienteVfx.PolvoEnSuspension: n.Emitir(Capa.Copo, p, n.EnEsfera() * 0.15f, n.Entre(0.05f, 0.09f), 4f, C(0.85f, 0.78f, 0.62f, 0.6f)); break;
                 case AmbienteVfx.Brasas: n.Emitir(Capa.Chispa, piso, new Vector3(n.Entre(-0.5f, 0.5f), n.Entre(1.5f, 3f), n.Entre(-0.5f, 0.5f)), 0.035f, n.Entre(1f, 2f), Color.Lerp(Fuego, FuegoClaro, n.Entre(0f, 1f))); break;
                 case AmbienteVfx.NieblaBaja: n.Emitir(Capa.Polvo, piso + Vector3.up * 0.3f, new Vector3(n.Entre(-0.3f, 0.3f), 0f, n.Entre(-0.3f, 0.3f)), n.Entre(1.2f, 2.2f), 6f, C(0.7f, 0.74f, 0.78f, 0.2f)); break;
                 case AmbienteVfx.Burbujas: n.Emitir(Capa.Burbuja, piso, Vector3.up * n.Entre(0.2f, 0.6f), n.Entre(0.06f, 0.16f), 2.5f, C(0.75f, 0.9f, 1f, 0.8f)); break;

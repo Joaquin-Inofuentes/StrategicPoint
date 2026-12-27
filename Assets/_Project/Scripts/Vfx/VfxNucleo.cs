@@ -129,8 +129,15 @@ namespace SP.Vfx
                 render.velocityScale = 0.035f;
                 render.lengthScale = 1.5f;
             }
-            if (Application.isPlaying) ps.Play();
+            Cebar(ps);
             return ps;
+        }
+
+        // Un sistema detenido descarta lo emitido en su primer Simulate: se deja corriendo (en juego) o en pausa (capturas).
+        static void Cebar(ParticleSystem ps)
+        {
+            if (Application.isPlaying) ps.Play();
+            else ps.Simulate(0f, false, true, false);
         }
 
         // ---------- emision ----------
@@ -389,7 +396,7 @@ namespace SP.Vfx
             rayos.DevolverTodos();
             luces.DevolverTodos();
             textos.DevolverTodos();
-            foreach (var ps in Capas) ps.Clear();
+            foreach (var ps in Capas) { ps.Clear(); Cebar(ps); }
             concedidas = 0;
         }
 

@@ -174,7 +174,7 @@ namespace SP.Vfx
         static Sprite SpriteDeBorde() => sBorde != null ? sBorde : (sBorde = Dibujar("SP_Borde", 128, (u, v) =>
         {
             float d = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) * 0.6f + Mathf.Sqrt(u * u + v * v) * 0.4f;
-            return Mathf.SmoothStep(0f, 1f, (d - 0.7f) / 0.35f);
+            return Mathf.SmoothStep(0f, 1f, (d - 0.78f) / 0.3f);
         }));
 
         static Sprite SpriteDeArco() => sArco != null ? sArco : (sArco = Dibujar("SP_Arco", 256, (u, v) =>
