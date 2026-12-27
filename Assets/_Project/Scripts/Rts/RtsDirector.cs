@@ -429,6 +429,9 @@ namespace SP.Rts
                     metralleta.gameObject.AddComponent<TurretAI>().ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
             }
             v.Health.Initialize(-1, f.Vida);
+            // La barra flotante del vehiculo duplica la del HUD y mide el doble que el vehiculo visto desde arriba.
+            var barra = SP.Presentation.BarraDeVidaVehiculo.Asegurar(v);
+            if (barra != null) barra.enabled = false;
             if (b == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
             else v.MarcarBando(TeamId.Player);
             var cerebro = go.GetComponent<VehicleBrain>();

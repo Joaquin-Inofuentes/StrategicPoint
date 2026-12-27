@@ -82,7 +82,7 @@ namespace SP.Rts
             yield return Esperar(2f);
             if (entrada) { yield return EntradaReal(); Cerrar(errores == 0, "auto_rts_entrada_m" + mapa); yield break; }
             // Apertura como jugador (niebla puesta): obreros, recuadro, construccion, entrenamiento, grupos y ordenes.
-            yield return Foto("1_inicio", d.Mapa.Bases[0] * 0.85f, 32f);
+            yield return Foto("1_inicio", c.Foco, 32f);
             if (!balance) yield return Controles();
             d.Comandantes.Add(new RtsIA(d, TeamId.Player, azul));
             d.Comandantes.Add(new RtsIA(d, TeamId.Enemy, rojo));
