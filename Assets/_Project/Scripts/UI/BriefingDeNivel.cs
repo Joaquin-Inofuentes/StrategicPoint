@@ -25,6 +25,8 @@ namespace SP.UI
                 case "SC_Nivel4": return new[] { "NIVEL 4 · REFINERIA EN LLAMAS", "LA REFINERIA ABASTECE A SUS BLINDADOS.", "SABOTEALA." };
                 case "SC_Nivel5": return new[] { "NIVEL 5 · LA ANTENA", "SIN ANTENA EL ENEMIGO QUEDA SORDO.", "TOMALA Y RESISTÍ." };
                 case "SC_Dominio": return new[] { "DOMINIO · BATALLA POR EL CRUCE", "TOMÁ Y SOSTENÉ LAS BANDERAS.", "LLEGÁ A LA META DE PUNTOS. [Ñ] COMPRÁ REFUERZOS." };
+                case "SC_Bandera_Rio": return new[] { "BANDERA · PASO DEL RIO", "ROBA SU BANDERA Y TRAELA A TU BASE.", "LA TUYA TIENE QUE ESTAR EN CASA. [Ñ] COMPRAR." };
+                case "SC_Bandera_Cantera": return new[] { "BANDERA · LA CANTERA", "ROBA SU BANDERA Y TRAELA A TU BASE.", "LA TUYA TIENE QUE ESTAR EN CASA. [Ñ] COMPRAR." };
                 case "SC_DominioBruma": return new[] { "DOMINIO · CIUDADELA BRUMA", "TOMÁ Y SOSTENÉ LAS BANDERAS.", "LLEGÁ A LA META DE PUNTOS. [Ñ] COMPRÁ REFUERZOS." };
                 default: return null;
             }

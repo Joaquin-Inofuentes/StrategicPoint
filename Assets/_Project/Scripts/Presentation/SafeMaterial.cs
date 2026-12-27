@@ -62,6 +62,15 @@ namespace SP.Presentation
             {
                 if (EsUsable(template)) return template;
 
+                // Auditoria A01: en el player el material del primitivo es siempre Hidden/InternalErrorShader (la build no incluye el
+                // Default-Material) y salia un aviso por escena. Con una SRP activa se usa su shader por defecto, sin pasar por el primitivo.
+                var srp = GraphicsSettings.currentRenderPipeline;
+                if (srp != null && srp.defaultShader != null && srp.defaultShader.isSupported)
+                {
+                    template = new Material(srp.defaultShader) { hideFlags = HideFlags.HideAndDontSave };
+                    if (EsUsable(template)) return template;
+                }
+
                 var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 var candidato = temp.GetComponent<Renderer>().sharedMaterial;
                 bool sirve = EsUsable(candidato);
