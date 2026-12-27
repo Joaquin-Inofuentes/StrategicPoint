@@ -97,6 +97,10 @@ namespace SP.Bestiario
                     S(MallaProcedural.Anillo(0.42f * u, 0.1f * u, 14), dura, Izq - 0.06f * u, Bajo + 0.42f * u, 0f, 0f, 0f, 90f);
                     S(MallaProcedural.Anillo(0.42f * u, 0.1f * u, 14), dura, Der + 0.06f * u, Bajo + 0.42f * u, 0f, 0f, 0f, 90f);
                     break;
+                case Locomocion.Anida:     // nido: dos caparazones abiertos a los lados, pegados al piso
+                    S(MallaProcedural.Cupula(0.5f * u, 10, 3), ropa, Izq - 0.15f * u, Bajo, -0.1f * u);
+                    S(MallaProcedural.Cupula(0.5f * u, 10, 3), ropa, Der + 0.15f * u, Bajo, -0.1f * u);
+                    break;
                 case Locomocion.Fijo:      // cepo de piedras que lo clava al piso
                     for (int i = 0; i < 6; i++)
                         S(Pico(0.17f, 0.42f), dura, Mathf.Cos(i * 1.047f) * (caja.extents.x + 0.15f * u), 0.18f * u, Mathf.Sin(i * 1.047f) * (caja.extents.z + 0.15f * u));
@@ -154,6 +158,10 @@ namespace SP.Bestiario
         {
             switch (d)
             {
+                case Defensa.Pulso:     // dos aros parados, delante y detras
+                    S(MallaProcedural.Anillo(0.55f * u, 0.09f * u, 16), dura, 0f, Medio, Adelante + 0.1f * u, 90f);
+                    S(MallaProcedural.Anillo(0.55f * u, 0.09f * u, 16), dura, 0f, Medio, Atras - 0.1f * u, 90f);
+                    break;
                 case Defensa.Frente:    S(Bloque(0.75f, 0.85f, 0.07f), dura, 0f, Mathf.Max(0.43f * u, Medio), Adelante + 0.06f * u); break;
                 case Defensa.Umbral:    S(Bloque(0.55f, 0.55f, 0.12f), dura, 0f, Medio, Atras - 0.05f * u); S(Bloque(0.95f, 0.16f, 0.4f), dura, 0f, Arriba - 0.2f * u, 0f); break;
                 case Defensa.Regenera:  for (int i = 0; i < 3; i++) S(Bola(0.17f - 0.03f * i), vivo, Izq + 0.1f * u * i, Arriba - 0.15f * u * i, Atras * 0.6f); break;
@@ -174,6 +182,7 @@ namespace SP.Bestiario
             float t = Arriba;
             switch (h)
             {
+                case Habilidad.Bramido:   S(Cono(0.06f * u, 0.3f * u, 0.55f * u, 8), dura, Izq - 0.2f * u, Medio + 0.25f * u, 0f, 0f, 0f, 90f); S(Cono(0.06f * u, 0.3f * u, 0.55f * u, 8), dura, Der + 0.2f * u, Medio + 0.25f * u, 0f, 0f, 0f, -90f); break;
                 case Habilidad.Llama:     S(Cono(0.06f * u, 0.3f * u, 0.55f * u, 8), vivo, -0.2f * u, t + 0.22f * u, Atras * 0.5f, -15f, 0f, 20f); break;
                 case Habilidad.Cura:      S(Palo(0.95f), dura, Izq - 0.1f * u, t, 0f); S(Bloque(0.55f, 0.13f, 0.08f), vivo, Izq - 0.1f * u, t + 0.3f * u, 0f); break;
                 case Habilidad.Furia:     S(Pico(0.14f, 0.75f), vivo, Izq, t + 0.1f * u, 0f, 0f, 0f, 40f); S(Pico(0.14f, 0.75f), vivo, Der, t + 0.1f * u, 0f, 0f, 0f, -40f); break;

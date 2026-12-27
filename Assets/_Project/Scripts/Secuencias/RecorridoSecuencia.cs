@@ -254,9 +254,11 @@ namespace SP.Secuencias
             s.PonerComodidad(comodidad);
             yield return Clic("REINICIAR");
             var vieja = s;
+            int semilla = s.Semilla;
             yield return Esperar(() => vieja == null && Mision() != null, "REINICIAR vuelve a cargar la mision");
             s = Mision();
             Ver(s.Fase == FaseDeSecuencia.Intro && s.Avance < 1f && Time.timeScale == 1f, "arranca de cero");
+            Ver(s.Semilla != semilla, $"cada partida sortea su semilla ({semilla} -> {s.Semilla})");
 
             for (int i = 0; i < escenas.Length; i++)
             {

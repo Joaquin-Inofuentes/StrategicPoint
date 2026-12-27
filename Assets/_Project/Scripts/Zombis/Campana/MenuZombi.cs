@@ -7,7 +7,7 @@ namespace SP.Zombis
     // Ventana del modo zombi en el menu principal: continuar por refugio y seleccion de capitulo (se desbloquean en orden).
     public static class MenuZombi
     {
-        public static readonly string[] Titulos = { "TURNO DE NOCHE", "CORDÓN", "EL ARCHIVO", "VÍA MUERTA", "GALERÍA 9", "LA CUENCA", "COMPUERTAS" };
+        public static readonly string[] Titulos = { "TURNO DE NOCHE", "CORDON", "EL ARCHIVO", "VIA MUERTA", "GALERIA 9", "LA CUENCA", "COMPUERTAS" };
         public const string Nombre = "PanelZombi";
 
         public static bool Desbloqueado(int capitulo) => capitulo == 1 || ModoZombi.CapituloCompletado(capitulo - 1);
@@ -48,7 +48,7 @@ namespace SP.Zombis
             }
 
             if (partida != null && !partida.campanaCompleta)
-                Boton("Continuar", $"CONTINUAR · CAPÍTULO {partida.capitulo}", true, () => elegir(partida.capitulo, true));
+                Boton("Continuar", $"CONTINUAR · CAPITULO {partida.capitulo}", true, () => elegir(partida.capitulo, true));
             for (int i = 1; i <= ModoZombi.CantidadDeCapitulos; i++)
             {
                 int n = i;

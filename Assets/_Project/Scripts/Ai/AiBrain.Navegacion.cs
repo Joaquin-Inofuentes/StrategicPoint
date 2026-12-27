@@ -261,7 +261,8 @@ namespace SP.Ai
                 ResetStuckWatch();
                 if (movido.magnitude < AvanceMinimoEnVentana && alDestino.magnitude > threshold + 0.6f)
                 {
-                    if (AnotarDestinoBloqueado(destination, Time.time))
+                    // A01, punto 10: el plantado a proposito (operador de torreta, guardia) no esta trabado: no avisa.
+                    if (!Quieto && AnotarDestinoBloqueado(destination, Time.time))
                         GameLog.Line($"{self.DisplayName} no puede acercarse mas: el destino esta bloqueado");
                     ClearPath();
                     return true;
