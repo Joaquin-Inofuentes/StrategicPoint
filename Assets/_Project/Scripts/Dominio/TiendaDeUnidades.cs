@@ -480,6 +480,7 @@ namespace SP.Dominio
                     ai.ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
                 }
             }
+            if (Application.isPlaying) Estorbar(go);
             v.Health.Initialize(-1, ligero ? VidaDeLigero : VidaDeBlindado);
             if (p.Bando == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
             else v.MarcarBando(TeamId.Player);
@@ -503,6 +504,23 @@ namespace SP.Dominio
             if (p.Bando == TeamId.Enemy && !ligero) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
             if (Application.isPlaying) { MinimapIcon.AsegurarParaVehiculo(v); BarraDeVidaVehiculo.Asegurar(v); }
             return u;
+        }
+
+        // A01, punto 10: el NavMesh no sabia de vehiculos ni torretas y la infanteria empujaba contra ellos ("destino bloqueado").
+        // Recortan la malla solo cuando estan quietos, para que el vehiculo no se estorbe a si mismo al andar.
+        public static NavMeshObstacle Estorbar(GameObject go)
+        {
+            var caja = go != null ? go.GetComponent<BoxCollider>() : null;
+            if (caja == null) return null;
+            var o = go.GetComponent<NavMeshObstacle>();
+            if (o == null) o = go.AddComponent<NavMeshObstacle>();
+            o.shape = NavMeshObstacleShape.Box;
+            o.center = caja.center;
+            o.size = caja.size;
+            o.carving = true;
+            o.carveOnlyStationary = true;
+            o.carvingTimeToStationary = 0.5f;
+            return o;
         }
 
         Vector3 LugarLibre(Cuartel cuartel)
@@ -541,6 +559,7 @@ namespace SP.Dominio
             caja.center = new Vector3(0f, 0.55f, 0f); caja.size = new Vector3(2.2f, 1.1f, 1.6f);
             Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), p.Bando);
             Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), p.Bando);
+            if (Application.isPlaying) Estorbar(g);
             var t = TorretaFija.Instalar(g);
             if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta, p.Bando);
             return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t, Puesto = sitio };
