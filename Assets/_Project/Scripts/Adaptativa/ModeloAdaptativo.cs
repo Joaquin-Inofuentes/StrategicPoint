@@ -38,25 +38,42 @@ namespace SP.Adaptativa
         public const float Suavizado = 0.5f;      // peso de la muestra nueva
         public const float BandaMuerta = 0.05f;   // puntaje suavizado que no mueve nada
         public const float Proporcional = 0.3f, Integral = 0.04f;
-        public const float Histeresis = 0.08f;    // cambios pedidos menores que esto no se aplican (evita el temblor)
-        public const float PasoMaximo = 0.06f;
-        public const float VidaBuscada = 0.6f, PunteriaEsperada = 0.25f;
+        // Una caida sigue pesando en las evaluaciones siguientes (se va un 10% por periodo): con la vida sola, al que caia en las olas
+        // se le subia la dificultad porque entre caidas estaba sano.
+        public const float MemoriaDeCaidas = 0.9f;
+        public const float Histeresis = 0.12f;    // cambios pedidos menores que esto no se aplican (evita el temblor)
+        // Endurecer va a la mitad de velocidad que ayudar, y solo tras un respiro (dos periodos buenos seguidos).
+        public const float PasoMaximo = 0.06f, PasoDeSubida = 0.03f;
+        public const int BuenosParaSubir = 2;
+        public const float DanoQueAguanta = 0.6f, VidaDeRespiro = 0.75f;   // vidas por minuto; fraccion
+        public const float VidaBuscada = 0.8f, PunteriaEsperada = 0.25f;
+        // Cuanto mueve cada palanca en +1 y en -1. Endurecer nunca mueve mas que ayudar.
+        public const float SubeDano = 0.25f, SubeCantidad = 0.1f, SubeRitmo = 0.1f;
+        public const float BajaDano = 0.4f, BajaCantidad = 0.25f, BajaRitmo = 0.3f, BajaPunteria = 0.35f, SumaAyuda = 0.6f;
+
+        // Las ganancias con las que se midio una tabla de calibracion: si cambian, las pruebas que la leen fallan.
+        public static string Huella => string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}/{12}/{13}/{14}/{15}/{16}/{17}/{18}/{19}/{20}",
+            Suavizado, BandaMuerta, Proporcional, Integral, MemoriaDeCaidas, Histeresis, PasoMaximo, PasoDeSubida, BuenosParaSubir, DanoQueAguanta, VidaDeRespiro,
+            VidaBuscada, PunteriaEsperada, SubeDano, SubeCantidad, SubeRitmo, BajaDano, BajaCantidad, BajaRitmo, BajaPunteria, SumaAyuda);
 
         public float Nivel { get; private set; }
         public float PuntajeSuavizado { get; private set; }
-        float acumulado;
+        float acumulado, susto;
+        int buenos;
 
-        public void Reiniciar() { Nivel = 0f; PuntajeSuavizado = 0f; acumulado = 0f; }
+        public void Reiniciar() { Nivel = 0f; PuntajeSuavizado = 0f; acumulado = 0f; susto = 0f; buenos = 0; }
 
         // > 0: al jugador le sobra; < 0: le cuesta.
         public static float Puntaje(in Muestra m)
         {
-            float s = 1.6f * (Mathf.Clamp01(m.Vida) - VidaBuscada);
+            // El dano recibido por minuto avisa antes que la vida: entre curas la vida sigue alta hasta que la pelea ya es letal.
+            float s = 1.1f * (Mathf.Clamp01(m.Vida) - VidaBuscada) + Mathf.Clamp(0.5f * (0.4f - m.DanoPorMinuto), -0.4f, 0.15f);
             if (m.SegundosSinDano > 15f) s += 0.15f;
             s -= 0.6f * m.Caidas + 0.15f * Mathf.Min(m.CaidasDeEscuadra, 4);
             if (m.Tiros >= 10) s += Mathf.Clamp(0.6f * (Mathf.Clamp01((float)m.Aciertos / m.Tiros) - PunteriaEsperada), -0.2f, 0.2f);
             if (m.Recursos >= 0f) s += 0.3f * (Mathf.Clamp01(m.Recursos) - 0.5f);
-            s -= Mathf.Clamp(0.25f * (m.DanoPorMinuto - 0.6f), 0f, 0.2f) + 0.1f * Mathf.Min(m.Botiquines, 2);
+            s -= 0.1f * Mathf.Min(m.Botiquines, 2);
             if (m.RitmoDeObjetivo > 0f) s += Mathf.Clamp(0.2f * (m.RitmoDeObjetivo - 1f), -0.15f, 0.15f);
             return Mathf.Clamp(s, -1f, 1f);
         }
@@ -64,12 +81,23 @@ namespace SP.Adaptativa
         // Devuelve cuanto cambio el nivel.
         public float Evaluar(in Muestra m)
         {
-            PuntajeSuavizado = Mathf.Lerp(PuntajeSuavizado, Puntaje(m), Suavizado);
+            susto = Mathf.Max(susto * MemoriaDeCaidas, Mathf.Min(0.6f, 0.6f * m.Caidas + 0.2f * m.CaidasDeEscuadra));
+            PuntajeSuavizado = Mathf.Lerp(PuntajeSuavizado, Mathf.Clamp(Puntaje(m) - susto, -1f, 1f), Suavizado);
             float exceso = Mathf.Sign(PuntajeSuavizado) * Mathf.Max(0f, Mathf.Abs(PuntajeSuavizado) - BandaMuerta);
+            bool respiro = m.Caidas == 0 && m.CaidasDeEscuadra == 0 && m.DanoPorMinuto <= DanoQueAguanta && m.Vida >= VidaDeRespiro;
+            buenos = respiro ? buenos + 1 : 0;
             float antes = Nivel;
             acumulado = Mathf.Clamp(acumulado + Integral * exceso, -1f, 1f);
+            // Con una caida o castigo fuerte no queda nada de dificultad extra guardada.
+            if (m.Caidas > 0 || m.CaidasDeEscuadra > 0 || m.DanoPorMinuto > 2f * DanoQueAguanta) acumulado = Mathf.Min(acumulado, 0f);
             float pedido = Mathf.Clamp(acumulado + Proporcional * exceso, -1f, 1f);
-            if (Mathf.Abs(pedido - Nivel) > Histeresis) Nivel = Mathf.Clamp(Nivel + Mathf.Clamp(pedido - Nivel, -PasoMaximo, PasoMaximo), -1f, 1f);
+            if (buenos < BuenosParaSubir && pedido > Nivel)
+            {
+                // Sin respiro no se endurece (volver desde la ayuda hasta neutro si se puede).
+                pedido = Mathf.Max(Nivel, Mathf.Min(pedido, 0f));
+                acumulado = Mathf.Min(acumulado, Mathf.Max(Nivel, 0f));
+            }
+            if (Mathf.Abs(pedido - Nivel) > Histeresis || pedido <= -1f) Nivel = Mathf.Clamp(Nivel + Mathf.Clamp(pedido - Nivel, -PasoMaximo, PasoDeSubida), -1f, 1f);
             return Nivel - antes;
         }
 
@@ -79,11 +107,11 @@ namespace SP.Adaptativa
             nivel = Mathf.Clamp(nivel, -1f, 1f);
             return new Factores
             {
-                Dano = 1f + (nivel > 0f ? 0.6f : 0.3f) * nivel,   // x0,7 a x1,6
-                Cantidad = 1f + 0.25f * nivel,
-                Agresividad = 1f + 0.2f * nivel,
-                Punteria = 1f + 0.2f * nivel,
-                Ayuda = 1f + 0.35f * Mathf.Max(0f, -nivel),
+                Dano = 1f + (nivel > 0f ? SubeDano : BajaDano) * nivel,   // x0,6 a x1,25
+                Cantidad = 1f + (nivel > 0f ? SubeCantidad : BajaCantidad) * nivel,
+                Agresividad = 1f + (nivel > 0f ? SubeRitmo : BajaRitmo) * nivel,
+                Punteria = 1f + (nivel > 0f ? SubeRitmo : BajaPunteria) * nivel,
+                Ayuda = 1f + SumaAyuda * Mathf.Max(0f, -nivel),
             };
         }
     }

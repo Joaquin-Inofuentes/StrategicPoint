@@ -1,0 +1,28 @@
+// Herramienta temporal de auditoria (sub09, A07). No se versiona.
+// En el Editor en batch el DirectorDeHistoria no se crea (Application.isBatchMode). Con -audhistoria lo creo igual, por reflexion,
+// para poder ver la historia dentro de una partida con piloto. No cambia codigo del juego.
+using System;
+using System.Reflection;
+using UnityEngine;
+using SP.Historia;
+
+public static class HistoriaEnBatch
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Crear()
+    {
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-audhistoria") < 0) return;
+        if (DirectorDeHistoria.Instancia != null) return;
+        var t = typeof(DirectorDeHistoria);
+        const BindingFlags F = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        t.GetField("forzada", F).SetValue(null, true);
+        ProgresoDeHistoria.OlvidarVistas();
+        var go = new GameObject("DirectorDeHistoria(auditoria)");
+        UnityEngine.Object.DontDestroyOnLoad(go);
+        var d = go.AddComponent<DirectorDeHistoria>();
+        t.GetProperty("Instancia", F).SetValue(null, d);
+        var m = t.GetMethod("Interceptar", F);
+        SP.Core.SceneLoader.Interceptor = (Func<string, bool>)Delegate.CreateDelegate(typeof(Func<string, bool>), d, m);
+        Debug.Log("[AUD] DirectorDeHistoria creado en batch para la auditoria");
+    }
+}

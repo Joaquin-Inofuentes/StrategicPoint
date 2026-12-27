@@ -155,6 +155,7 @@ namespace SP.Zombis
             Preparado = true;
             Semilla = semilla;
             Infectado.Vivos.Clear();
+            SP.Bestiario.CampoDePeligros.Limpiar();   // los de una arena anterior no viajan en la foto de este capitulo
             Hornear();
             Horda = new GameObject("Horda").AddComponent<HordaZombi>();
             Horda.transform.SetParent(transform, false);

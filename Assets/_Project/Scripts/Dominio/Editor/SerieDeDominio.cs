@@ -33,6 +33,7 @@ namespace SP.EditorTools
         {
             SessionState.SetBool(Clave, true);
             Resultados = "";
+            SessionState.SetInt(Clave + "_sembrada", -1);
             SessionState.SetInt(Clave + "_antes", PlayerPrefs.GetInt(AjustesDePartida.ClaveDeDificultad, -1));
             var pedida = Arg("-dificultad", "normal").ToLowerInvariant();
             AjustesDePartida.Dificultad = pedida == "facil" ? NivelDificultad.Facil : pedida == "dificil" ? NivelDificultad.Dificil : NivelDificultad.Medio;
@@ -71,6 +72,12 @@ namespace SP.EditorTools
             foreach (var c in Camera.allCameras) c.enabled = false;
             if (Time.frameCount % 600 == 0) Debug.Log($"[Serie] t={d.Tablero.Transcurrido:0}s puntos={d.Tablero.Puntos(TeamId.Player)}-{d.Tablero.Puntos(TeamId.Enemy)} banderas={d.Tablero.BanderasDe(TeamId.Player)}-{d.Tablero.BanderasDe(TeamId.Enemy)}");
             var m = d.Tablero;
+            // Mismas semillas que la medida de sub01 (1000, 1001...), sembradas al aparecer el director.
+            if (SessionState.GetInt(Clave + "_sembrada", -1) != Jugadas)
+            {
+                SessionState.SetInt(Clave + "_sembrada", Jugadas);
+                UnityEngine.Random.InitState(1000 + Jugadas);
+            }
             if (Time.frameCount % 600 == 0)
             {
                 int obst = UnityEngine.Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Length;
