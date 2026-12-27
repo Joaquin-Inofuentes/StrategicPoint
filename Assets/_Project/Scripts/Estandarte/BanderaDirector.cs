@@ -52,6 +52,13 @@ namespace SP.Estandarte
         bool pilotoEnVivo;                             // bot con pantalla: suelta el soldado y lleva la camara
         public readonly int[] RolesVistos = new int[5];
         public readonly int[] Caidos = new int[2];    // soldados perdidos por bando en toda la partida
+        // Para las comprobaciones: se fijan antes de cargar la escena.
+        public static bool PilotoForzado;
+        public static int CapturasForzadas;           // 0 = lo elegido en el menu
+        public float SegundosJugados { get; private set; }
+        public float MayorSequia { get; private set; }   // mayor rato en juego sin que pasara nada con las banderas
+        float ultimaNovedad;
+        int novedades;
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
         readonly HashSet<int> reforzados = new HashSet<int>();
 
@@ -76,7 +83,7 @@ namespace SP.Estandarte
         public RolDeBandera? RolDe(Soldier s) => s != null && ordenes[(int)s.Team].TryGetValue(s.Id, out var o) ? o.Rol : (RolDeBandera?)null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activo = null;
+        static void Reiniciar() { Activo = null; PilotoForzado = false; CapturasForzadas = 0; }
 
         // La IA juega tambien tu bando (lo que hace -pilotobandera), para quien lo pide con la escena ya en marcha.
         public void ActivarPiloto()
@@ -118,6 +125,8 @@ namespace SP.Estandarte
             var args = Environment.GetCommandLineArgs();
             int bot = Array.IndexOf(args, "-bot");
             if (Array.IndexOf(args, "-pilotobandera") >= 0 || (bot >= 0 && bot + 1 < args.Length && args[bot + 1] == "bandera")) Automatico = true;
+            if (PilotoForzado) Automatico = true;
+            if (CapturasForzadas > 0) ConfigurarPartida(CapturasForzadas, 1, 360f);
             pilotoEnVivo = Automatico && !Application.isBatchMode;
             if (pilotoEnVivo) gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
@@ -171,7 +180,7 @@ namespace SP.Estandarte
                 capturasPedidas > 0 ? capturasPedidas : AjustesDeBandera.CapturasPorRonda,
                 rondasPedidas > 0 ? rondasPedidas : AjustesDeBandera.RondasParaGanar,
                 segundosPedidos > 0f ? segundosPedidos : AjustesDeBandera.MinutosPorRonda * 60f);
-            Partida.VentajaEnEmpate = new System.Random(Environment.TickCount).Next(2) == 0 ? TeamId.Player : TeamId.Enemy;
+            Partida.VentajaEnEmpate = UnityEngine.Random.value < 0.5f ? TeamId.Player : TeamId.Enemy;   // con semilla, se repite
             Partida.Tomada += AlTomar;
             Partida.Soltada += AlSoltar;
             Partida.Devuelta += AlDevolver;
@@ -184,6 +193,8 @@ namespace SP.Estandarte
             reforzados.Clear();
             Caidos[0] = Caidos[1] = 0;
             Robos[0] = Robos[1] = 0;
+            SegundosJugados = MayorSequia = ultimaNovedad = 0f;
+            novedades = 0;
             for (int i = 0; i < 2; i++) { ordenes[i].Clear(); indiceDeCompra[i] = 0; }
             ActualizarPuntos();
         }
@@ -207,6 +218,7 @@ namespace SP.Estandarte
             if (dt <= 0f || Partida.Fase == FaseDeBandera.Terminada) return;
             Juntar();
             Partida.Tick(dt, gente);
+            Medir(dt);
             ActualizarPuntos();
             if (Partida.Fase != FaseDeBandera.Terminada)
             {
@@ -227,6 +239,15 @@ namespace SP.Estandarte
             MostrarBanderas();
             ActualizarTexto();
             if (Automatico && Application.isPlaying && (Application.isBatchMode || pilotoEnVivo)) SoltarElManejado();
+        }
+
+        void Medir(float dt)
+        {
+            SegundosJugados += dt;
+            int n = Robos[0] + Robos[1] + Partida.Devoluciones(TeamId.Player) + Partida.Devoluciones(TeamId.Enemy)
+                  + Partida.CapturasTotales(TeamId.Player) + Partida.CapturasTotales(TeamId.Enemy);
+            if (n != novedades || Partida.Fase == FaseDeBandera.Intermedio) { novedades = n; ultimaNovedad = SegundosJugados; }
+            MayorSequia = Mathf.Max(MayorSequia, SegundosJugados - ultimaNovedad);
         }
 
         // ---------------------------------------------------------------- gente
