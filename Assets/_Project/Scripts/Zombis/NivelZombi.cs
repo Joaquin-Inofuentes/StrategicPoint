@@ -93,11 +93,13 @@ namespace SP.Zombis
         protected virtual bool DirectorActivo => Fase == FaseDelNivel.Fusibles || Fase == FaseDelNivel.Tablero;
         public float Cegado(int jugador) => cegado[jugador];
         // Equilibrio del capitulo (la supervivencia usa los suyos): golpe y paso de los infectados, tamano de las hordas y punteria de los bots.
-        protected virtual float FuerzaDeInfectados => 1.5f;
-        protected virtual float PrisaDeInfectados => 1.18f;
-        protected virtual float TamanoDeHordas => 1.3f;
-        protected virtual float ErrorDeBots => 5.5f;
-        protected virtual float ReaccionDeBots => 0.55f;
+        protected virtual float FuerzaDeInfectados => 1.8f;
+        protected virtual float PrisaDeInfectados => 1.3f;
+        protected virtual float TamanoDeHordas => 2f;
+        protected virtual float ErrorDeBots => 7f;
+        protected virtual float ReaccionDeBots => 0.7f;
+        protected virtual float RafagaDeBots => 0.38f;        // fraccion de cada ciclo en la que disparan
+        protected virtual float EmpujonesDeBots => 0.5f;      // probabilidad por segundo con uno encima
 
         public virtual void CrearEspecialAlAzar(System.Random azar, Vector3 donde)
         {
@@ -194,7 +196,7 @@ namespace SP.Zombis
             PintarEsquema();
         }
 
-        BotZombi NuevoBot(int i, int semilla) => new BotZombi(this, Supervivientes[i], semilla) { Error = ErrorDeBots, TiempoDeReaccion = ReaccionDeBots };
+        BotZombi NuevoBot(int i, int semilla) => new BotZombi(this, Supervivientes[i], semilla) { Error = ErrorDeBots, TiempoDeReaccion = ReaccionDeBots, Rafaga = RafagaDeBots, Empujones = EmpujonesDeBots };
 
         void Hornear()
         {

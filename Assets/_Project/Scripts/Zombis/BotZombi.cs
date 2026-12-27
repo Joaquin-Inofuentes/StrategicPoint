@@ -9,7 +9,7 @@ namespace SP.Zombis
     public sealed class BotZombi
     {
         public const float Vista = 28f, Reaccion = 0.3f;
-        public float Error = 2f, TiempoDeReaccion = Reaccion;
+        public float Error = 2f, TiempoDeReaccion = Reaccion, Rafaga = 0.55f, Empujones = 4f;
 
         readonly NivelZombi nivel;
         readonly SupervivienteZombi yo;
@@ -76,7 +76,7 @@ namespace SP.Zombis
                     }
                 }
                 if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar) { c.Habilidad = true; moverse = false; }
-                if (cerca < 1.7f && azar.NextDouble() < 4.0 * dt) c.Empujar = true;
+                if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
             Vector3 paso = Vector3.zero;
@@ -96,7 +96,7 @@ namespace SP.Zombis
                 rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Error;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
-                c.Disparar = apuntado > TiempoDeReaccion && rafaga % 0.9f < 0.55f && (!mantener || cerca < 6f) && nivel.Cegado(yo.Jugador) <= 0f
+                c.Disparar = apuntado > TiempoDeReaccion && rafaga % 0.9f < Rafaga && (!mantener || cerca < 6f) && nivel.Cegado(yo.Jugador) <= 0f
                     && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido);
             }
             else
