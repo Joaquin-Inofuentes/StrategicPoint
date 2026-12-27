@@ -2,3 +2,4 @@
 | hora | candidatos | distintos verificados | variantes | fallan | familias | ritmo última hora | ritmo medio 3 h | faltan | fin estimado | problemas |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 13:36 | 30 | 29 | 1 | 0 | 3 | sin ritmo todavía | sin ritmo todavía | 971 | sin estimación (arrancando F3) | ninguno |
+| 13:50 | 1342 | 1337 | 5 | 0 | 132 | 1308 (desde 13:36) | medido menos de 1 h | 0 | conteo cumplido; faltan revisión visual y portón | ninguno |
