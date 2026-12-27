@@ -9,7 +9,7 @@ namespace SP.Ambiente
     // Prueba de un peligro de ambiente en un nivel viejo, detras de un interruptor (apagado por defecto): en el capitulo 6 de
     // Sal Negra la tormenta de sal, que hasta ahora era solo dibujo, empuja, desvia los tiros y arrastra escombros.
     // Se prende con PlayerPrefs "sp_amb_tormenta_cuenca" = 1 o el argumento -ambtormenta. No edita la escena ni el nivel.
-    public sealed class TormentaDeCuenca : MonoBehaviour
+    public sealed partial class TormentaDeCuenca : MonoBehaviour
     {
         public const string Clave = "sp_amb_tormenta_cuenca", Argumento = "-ambtormenta";
 
@@ -31,7 +31,7 @@ namespace SP.Ambiente
 
         static void AlCargar(Scene escena, LoadSceneMode modo)
         {
-            if (!Activada) return;
+            if (!Activada || !SP.Red.Sesion.TengoAutoridad) return;   // en red la decide el anfitrion (NivelCuenca.Red)
             foreach (var raiz in escena.GetRootGameObjects())
             {
                 var j = raiz.GetComponentInChildren<JuegoZombi>();
@@ -45,6 +45,7 @@ namespace SP.Ambiente
             var t = new GameObject("TormentaDeCuenca").AddComponent<TormentaDeCuenca>();
             SceneManager.MoveGameObjectToScene(t.gameObject, juego.gameObject.scene);
             t.juego = juego;
+            nivel.PonerTormenta(t);
             t.huracan = Crear(nivel, t.transform);
             t.aviso = CrearCartel(t.transform);
             t.lienzo = t.aviso.GetComponentInParent<Canvas>();
