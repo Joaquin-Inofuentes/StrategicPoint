@@ -105,6 +105,7 @@ namespace SP.Zombis
         public void Cambiar()
         {
             Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? 1 : Partida + 1;
+            Sesion.Red?.ElegirCapitulo(Partida);
             Refrescar();
         }
 
@@ -173,6 +174,7 @@ namespace SP.Zombis
         void Refrescar()
         {
             var s = Sesion.Red;
+            if (s != null) s.ElegirCapitulo(Partida);   // la sala recien creada arranca con lo ya elegido (no hace nada si no cambio)
             bool libre = s == null || s.Estado == EstadoDeSala.Terminada;
             estado.text = libre ? (s != null ? s.Motivo : "Creá una sala o entrá con un código")
                 : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CODIGO DE SALA:  " + s.Codigo;

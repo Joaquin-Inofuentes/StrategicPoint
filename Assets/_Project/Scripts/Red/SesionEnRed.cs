@@ -103,6 +103,14 @@ namespace SP.Red
             return n > 0 && n <= numero && numero - n < Recordados;
         }
 
+        // [sub19, A08-13] Lo que el anfitrion elige en la sala lo ven los invitados antes de empezar.
+        public void ElegirCapitulo(int capitulo)
+        {
+            if (!EsAnfitrion || Estado != EstadoDeSala.EnSala || capitulo == Capitulo) return;
+            Capitulo = capitulo;
+            AvisarSala();
+        }
+
         public void Empezar(int capitulo, int semilla)
         {
             if (!EsAnfitrion || Estado != EstadoDeSala.EnSala) return;
@@ -262,6 +270,7 @@ namespace SP.Red
                 case M.Sala:
                     int bits = r.ReadByte();
                     for (int i = 0; i < Ocupado.Length; i++) Ocupado[i] = (bits & (1 << i)) != 0;
+                    Capitulo = r.ReadByte();
                     break;
                 case M.Empezar:
                     Capitulo = r.ReadByte(); Semilla = r.ReadInt32(); Estado = EstadoDeSala.Jugando;
@@ -305,7 +314,7 @@ namespace SP.Red
         {
             int bits = 0;
             for (int i = 0; i < Ocupado.Length; i++) if (Ocupado[i]) bits |= 1 << i;
-            ATodos(Mensaje(M.Sala, w => w.Write((byte)bits)), true);
+            ATodos(Mensaje(M.Sala, w => { w.Write((byte)bits); w.Write((byte)Capitulo); }), true);
         }
 
         void ATodos(byte[] datos, bool fiable)
