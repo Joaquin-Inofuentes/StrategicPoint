@@ -23,11 +23,14 @@ namespace SP.Vfx
         public static bool Apagado;
         static VfxNucleo N => VfxNucleo.Actual;
 
+        // -vfxoff apaga todos los efectos del juego; -vfxnuevosoff solo este modulo (sirve para medir lo que agrega).
+        public static bool ApagadoPor(string[] args) => SP.Efectos.AjustesDeCampo.TieneVfxOff(args) || System.Array.IndexOf(args, "-vfxnuevosoff") >= 0;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         static void LeerAjustes()
         {
             superficies.Clear();
-            Apagado = SP.Efectos.AjustesDeCampo.TieneVfxOff(System.Environment.GetCommandLineArgs());
+            Apagado = ApagadoPor(System.Environment.GetCommandLineArgs());
         }
         static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
 
