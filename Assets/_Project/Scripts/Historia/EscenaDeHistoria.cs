@@ -58,6 +58,13 @@ namespace SP.Historia
         {
             Capitulo = capitulo; Momento = momento; alTerminar = fin;
             lineas = capitulo.De(momento);
+            if (capitulo.Numero == 6 && momento == Momento.Despues)
+            {
+                var epilogo = GuionDeCampana.Epilogo(RegistroDeCampana.Final);
+                int n = lineas.Length;
+                Array.Resize(ref lineas, n + epilogo.Length);   // copia: el guion no se toca
+                Array.Copy(epilogo, 0, lineas, n, epilogo.Length);
+            }
             var raiz = transform;
             var negro = UiDeHistoria.Caja(raiz, "Negro", Color.black, true);
             UiDeHistoria.Anclar(negro.rectTransform, 0f, 0f, 1f, 1f, -400f);
@@ -250,7 +257,7 @@ namespace SP.Historia
                 // el clic sobre SALTAR (franja de arriba) lo atiende el boton
                 || mouse != null && mouse.leftButton.wasPressedThisFrame && mouse.position.ReadValue().y < Screen.height * 0.89f;
             bool saltar = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
-            Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f), avanzar, saltar);
+            Tick(UiDeHistoria.Paso, avanzar, saltar);
         }
 
         void OnDestroy() { if (Activa == this) Activa = null; }

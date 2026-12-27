@@ -261,7 +261,6 @@ namespace SP.Historia
                     L(Quien.Vega, "Mi viejo llamó. Dice que hice mucho ruido y que le debo un vidrio."),
                     L(Quien.Kes, "Las repetidoras están encendidas. El valle vuelve a contestar."),
                     L(Quien.Tadeo, "Esta vez me fijé para qué son."),
-                    L(Quien.Aldana, "Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa."),
                 },
                 Radio = new[]
                 {
@@ -271,6 +270,35 @@ namespace SP.Historia
                 Diario = "Última página. Seis días. El cruce tiene flores puestas sobre las bolsas de arena. No sé quién las trajo.",
             },
         };
+
+        // Cierre de la campana: se agrega al "despues" del cruce segun las bajas y las derrotas (ver RegistroDeCampana).
+        public static readonly string[] NombresDeFinal = { "NADIE ATRÁS", "EL VALLE ESPERÓ", "A TIEMPO, NO ENTEROS", "LO QUE COSTÓ" };
+
+        static readonly Linea[][] Epilogos =
+        {
+            new[]
+            {
+                L(Quien.Doc, "Cerré la libreta. No tuve que anotar a ninguno de los nuestros."),
+                L(Quien.Aldana, "Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa."),
+            },
+            new[]
+            {
+                L(Quien.Vega, "Mi viejo dice que aguantaron muchas noches. Tardamos demasiado."),
+                L(Quien.Aldana, "Volvemos todos enteros. El valle pagó la espera, y eso no se olvida."),
+            },
+            new[]
+            {
+                L(Quien.Doc, "Llegamos a tiempo para ellos. En la libreta también hay nombres nuestros."),
+                L(Quien.Aldana, "Nadie vuelve igual. Antes de irnos, pasamos a ver a cada herido."),
+            },
+            new[]
+            {
+                L(Quien.Kes, "Tarde y lastimados. Igual, las repetidoras están encendidas."),
+                L(Quien.Aldana, "Se ganó, y salió caro. La próxima orden la pienso dos veces."),
+            },
+        };
+
+        public static Linea[] Epilogo(FinalDeCampana f) => Epilogos[(int)f];
 
         public static CapituloDeCampana DeEscena(string escena)
         {
@@ -286,6 +314,7 @@ namespace SP.Historia
                 foreach (var l in c.Despues) yield return l;
                 foreach (var a in c.Radio) yield return a.Linea;
             }
+            foreach (var e in Epilogos) foreach (var l in e) yield return l;
         }
     }
 }
