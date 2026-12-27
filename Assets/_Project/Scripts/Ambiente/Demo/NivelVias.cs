@@ -15,6 +15,7 @@ namespace SP.Ambiente
 
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 4f);
 
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoVias.Iniciar(this);
         public override string TextoDelObjetivo()
         {
             if (Balizas < 2) return $"Cortá las balizas del blindaje ({Balizas}/2) · cuidado con los trenes";

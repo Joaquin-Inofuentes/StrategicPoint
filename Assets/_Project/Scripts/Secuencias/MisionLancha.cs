@@ -8,6 +8,7 @@ namespace SP.Secuencias
     // Persecucion por el rio con el arma de proa: escoltas, nidos en la orilla, minas, y al final la barcaza que se lleva los codigos.
     public sealed class MisionLancha : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoLancha.Iniciar(this);
         public override string Id => "lancha";
         public override string Titulo => "RÍO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";

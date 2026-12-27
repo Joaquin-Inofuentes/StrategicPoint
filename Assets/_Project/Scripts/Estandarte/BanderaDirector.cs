@@ -90,6 +90,7 @@ namespace SP.Estandarte
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
             Iniciar();
             Desplegar();
+            SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
