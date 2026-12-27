@@ -36,7 +36,11 @@ namespace SP.Bestiario
             }
         }
 
-        // Las que flotan pasan por encima de las barricadas.
-        public static bool PasaPorArriba(Infectado i) => i is InfectadoDeBestiario b && b.Ficha.Locomocion == Locomocion.Flota;
+        // Las que flotan pasan por encima de las barricadas y las que cavan, por debajo (enterradas no se les puede tirar: si la barricada
+        // las frenaba, la ola no terminaba mas).
+        public static bool PasaPorArriba(Infectado i) => i is InfectadoDeBestiario b && (b.Ficha.Locomocion == Locomocion.Flota || b.BajoTierra);
+
+        // Las ocultas se ven como sombras (queda el brillo de los ojos): los bots les tiran si no hay nada mas. Bajo tierra, no.
+        public static bool SombraTirable(Infectado i) => i is InfectadoDeBestiario b && !b.BajoTierra;
     }
 }

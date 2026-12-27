@@ -124,7 +124,7 @@ namespace SP.Zombis.Olas
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
-                if (!inf.Salud.IsAlive || inf.Ignorable) continue;
+                if (!inf.Salud.IsAlive || inf.Ignorable && !SP.Bestiario.BestiarioEnOlas.SombraTirable(inf)) continue;
                 float d = Vector3.Distance(inf.transform.position, ojos);
                 if (d > Vista) continue;
                 float puntaje = d;
@@ -133,6 +133,7 @@ namespace SP.Zombis.Olas
                 else if (inf is JefeDeOlas) puntaje = d * 0.8f;
                 else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
                 else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
+                if (inf.Ignorable) puntaje += 100f;   // primero lo que se ve bien
                 if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * inf.AlturaDeBlanco)) continue;
                 mejor = puntaje; blanco = inf;
             }

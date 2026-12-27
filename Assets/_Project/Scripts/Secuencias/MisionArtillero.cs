@@ -155,17 +155,25 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
+            for (int i = 0; i < vientos.Length; i++) vientos[i] = Azar(-1.2f, 1.2f);   // viento de cola o de frente por tramo
             En(SalidaDelTren, Tren);
             En(SalidaDelRival, HelicopteroRival);
+            bool huboPuesto = true, huboDrones = false;
             for (float z = 40f; z < Meta - 90f; z += 70f)
             {
                 int i = Mathf.RoundToInt((z - 40f) / 70f);
                 float d = z;
                 if (z > SalidaDelTren - 100f && z < SalidaDelTren + 330f) continue;   // la persecucion del tren es un tramo propio
-                En(d, () => Camioneta(i % 2 == 0 ? -12f : -16f, i % 2 == 0 ? 45f : -40f));
-                if (i % 2 == 1) En(d + 25f, () => Puesto(d + 95f, Azar(-48f, -37f)));
-                if (i % 2 == 0) En(d + 35f, () => { for (int k = 0; k < 3; k++) Dron(k); });
-                if (i % 5 == 4) En(d + 45f, () => Camioneta(-22f, -55f));
+                // La semilla decide por donde entra cada camioneta y si ademas hay puesto de cohetes, drones o una segunda.
+                float lat = -Azar(11f, 20f), desfase = Azar(30f, 50f) * (azar.Next(2) == 0 ? 1f : -1f), atras = d + Azar(20f, 45f);
+                int drones = 2 + azar.Next(3);
+                En(d, () => Camioneta(lat, desfase));
+                // Nunca dos puestos ni dos tandas de drones seguidas: apilados no dejan salida.
+                huboPuesto = !huboPuesto && azar.Next(3) < 2;
+                if (huboPuesto) En(atras, () => Puesto(atras + 70f, Azar(-48f, -37f)));
+                huboDrones = !huboDrones && azar.Next(3) < 2;
+                if (huboDrones) En(d + 35f, () => { for (int k = 0; k < drones; k++) Dron(k); });
+                if (azar.Next(5) == 0) En(d + 45f, () => Camioneta(-22f, -55f));
             }
         }
 
@@ -341,7 +349,8 @@ namespace SP.Secuencias
             Sumar(b);
         }
 
-        const float Velocidad = 11f;
+        readonly float[] vientos = new float[8];
+        float Velocidad => 11f + vientos[Mathf.Clamp((int)(Avance / 450f), 0, vientos.Length - 1)];
 
         Vector3 PosicionDelArtillero(Vector2 corrido) => new Vector3(Centro(Avance) + 40f, 27f + corrido.y, Avance - 4f + corrido.x);
 
