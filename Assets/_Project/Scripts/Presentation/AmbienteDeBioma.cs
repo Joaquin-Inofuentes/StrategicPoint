@@ -31,6 +31,7 @@ namespace SP.Presentation
         {
             if (string.IsNullOrEmpty(escena) || !escena.StartsWith("SC_", StringComparison.Ordinal)) return null;
             if (escena == "SC_MainMenu" || escena == "SC_Loading" || escena == "SC_Tutorial" || escena == "SC_TestLevel") return null;
+            if (SP.Moba.JuegoMoba.EsEscena(escena)) return null;
             if (SP.Zombis.ModoZombi.EsEscena(escena)) return null;   // el modo zombi pone su propio viento
             if (escena == "SC_Nivel5") return SfxKind.AmbienteValleViento;   // valle abierto con tormenta (la lluvia la pone CB-30)
             switch (bioma)
