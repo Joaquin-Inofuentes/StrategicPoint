@@ -1,0 +1,156 @@
+using UnityEngine;
+using UnityEngine.AI;
+using SP.Red;
+
+namespace SP.Zombis.Olas
+{
+    // Bot de la supervivencia: defiende su puesto, reanima, se cura, empuja y dispara. Como 'comprador' (partida automatica) ademas va a
+    // los puestos de compra durante la preparacion y usa [E], como lo haria una persona.
+    public sealed class BotDeOlas
+    {
+        const float Vista = 30f, Reaccion = 0.3f;
+
+        readonly ArenaDeOlas arena;
+        readonly SupervivienteZombi yo;
+        readonly System.Random azar;
+        readonly NavMeshPath camino;
+        readonly Vector3[] esquinas = new Vector3[16];
+        int cuantas;
+        float proximoCamino, proximaMirada, apuntado, rafaga, pulso, rumbo, trabado;
+        Vector3 marca;
+        Infectado blanco;
+
+        public BotDeOlas(ArenaDeOlas arena, SupervivienteZombi yo, int semilla)
+        {
+            this.arena = arena; this.yo = yo; azar = new System.Random(semilla);
+            camino = new NavMeshPath();
+        }
+
+        // Que conviene comprar ahora (null: nada). Deja ademas 'donde' pararse.
+        public bool Compra(out Vector3 donde, out bool sostener)
+        {
+            sostener = false; donde = default;
+            int chapas = arena.Chapas;
+            if (yo.Reserva < 120 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeMunicion)) { donde = arena.Municion.position; return true; }
+            if (yo.Botiquines == 0 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin)) { donde = arena.Botiquin.position; return true; }
+            for (int i = 0; i < arena.Barricadas.Count; i++)
+            {
+                var b = arena.Barricadas[i];
+                if (b.Vida >= Barricada.VidaMaxima * 0.7f) continue;
+                if (chapas < arena.Precio(b.EnPie ? FormulaDeOlas.PrecioDeArreglo : FormulaDeOlas.PrecioDeBarricada)) continue;
+                donde = arena.Entradas[i].position - arena.Entradas[i].forward * 1.2f; return true;
+            }
+            if (arena.Torreta.Municion < 60 && chapas >= arena.Precio(arena.Torreta.Puesta ? FormulaDeOlas.PrecioDeBalasDeTorreta : FormulaDeOlas.PrecioDeTorreta))
+            { donde = arena.PuestoDeTorreta.position; return true; }
+            // Con todo comprado y el equipo listo, no se espera el reloj.
+            if (arena.Reloj < ArenaDeOlas.SegundosDePreparacion - 6f) { donde = arena.Radio.position; sostener = true; return true; }
+            return false;
+        }
+
+        public ComandoDeJugador Comando(float dt, bool comprador)
+        {
+            var c = new ComandoDeJugador { Rumbo = rumbo };
+            if (!yo.Vivo) return c;
+            Vector3 pos = yo.transform.position;
+            proximaMirada -= dt;
+            if (proximaMirada <= 0f || (blanco != null && !blanco.Salud.IsAlive)) { Mirar(); proximaMirada = 0.25f; }
+            float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
+
+            Vector3 meta = arena.Puestos[yo.Jugador].position;
+            bool moverse = false, usar = false, mantener = false;
+            if (yo.EnPie && yo.AgarradoPor == null)
+            {
+                var caido = arena.CaidoMasCercano(yo);
+                if (caido != null && cerca > 3f && !arena.LoAtiendeOtro(caido, yo))
+                {
+                    if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
+                    else { meta = caido.transform.position; moverse = true; }
+                }
+                else if (comprador && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
+                {
+                    if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
+                    else { usar = true; mantener = sostener; }
+                }
+                else moverse = Plano(meta - pos).magnitude > 1f;
+                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
+                if (cerca < 1.7f && azar.NextDouble() < 4.0 * dt) c.Empujar = true;
+            }
+
+            Vector3 paso = Vector3.zero;
+            if (moverse)
+            {
+                paso = Hacia(meta, dt);
+                trabado = (pos - marca).sqrMagnitude < 0.6f ? trabado + dt : 0f;
+                if ((pos - marca).sqrMagnitude >= 0.6f) marca = pos;
+                if (trabado > 3f) { yo.Teletransportar(new Vector3(meta.x, pos.y, meta.z)); trabado = 0f; cuantas = 0; }
+            }
+            else trabado = 0f;
+
+            if (blanco != null)
+            {
+                Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
+                Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 4.0 - 2.0);
+                c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
+                apuntado += dt; rafaga += dt;
+                c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f;
+            }
+            else
+            {
+                apuntado = 0f;
+                if (paso.sqrMagnitude > 0.01f) rumbo = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
+                c.Recargar = yo.Balas < SupervivienteZombi.Cargador / 2;
+            }
+            c.Rumbo = rumbo;
+            var local = Quaternion.Euler(0f, -rumbo, 0f) * paso;
+            c.Mover = new Vector2(local.x, local.z);
+            if (usar)
+            {
+                if (mantener) c.Usar = true;
+                else { pulso += dt; c.Usar = pulso > 0.45f; if (c.Usar) pulso = 0f; }
+            }
+            return c;
+        }
+
+        static Vector3 Plano(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void Mirar()
+        {
+            blanco = null;
+            float mejor = float.MaxValue;
+            Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            var vivos = Infectado.Vivos;
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var inf = vivos[i];
+                if (!inf.Salud.IsAlive) continue;
+                float d = Vector3.Distance(inf.transform.position, ojos);
+                if (d > Vista) continue;
+                float puntaje = d;
+                if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
+                else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
+                else if (inf is JefeDeOlas) puntaje = d * 0.8f;
+                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * 1.15f)) continue;
+                mejor = puntaje; blanco = inf;
+            }
+        }
+
+        Vector3 Hacia(Vector3 meta, float dt)
+        {
+            proximoCamino -= dt;
+            Vector3 pos = yo.transform.position;
+            if (proximoCamino <= 0f || cuantas == 0)
+            {
+                proximoCamino = 0.4f; cuantas = 0;
+                if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
+                    && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
+            }
+            for (int i = 1; i < cuantas; i++)
+            {
+                Vector3 d = Plano(esquinas[i] - pos);
+                if (d.sqrMagnitude > 0.16f) return d.normalized;
+            }
+            return Plano(meta - pos).normalized;
+        }
+    }
+}
