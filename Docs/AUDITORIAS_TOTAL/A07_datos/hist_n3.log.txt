@@ -1,0 +1,508 @@
+[video 00:00.000] [juego 0.00s] [Log] [BOT] Audio offline=True 48000 Hz 2 canales
+[video 00:00.000] [juego 0.00s] [Log] [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[video 00:00.000] [juego 0.00s] [Log] Couldn't find a readme
+[video 00:00.000] [juego 0.00s] [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <fe1d7a670f4f4d078f963f4439913bcb>:0)
+UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351)
+System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <ada5ca24c2414cbb9aa0f67c3255a013>:0)
+System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <ada5ca24c2414cbb9aa0f67c3255a013>:0)
+UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:325)
+UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:428)
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:50)
+
+[video 00:00.000] [juego 3.17s] [Log] [BOT] Cargando SC_Nivel3
+[video 00:00.000] [juego 3.25s] [Log] [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] [Ambiente] Tornado en SC_Nivel3
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se apoyaron 4 soldados que estaban flotando o hundidos
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Menu de ordenes listo ([Q] sostenido)
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Dificultad FACIL: vida ajustada en 5 soldados
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Demolicion lista en 1 soldado(s) de asalto
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se registraron 316 puntos de cobertura
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se agregaron 31 obstaculos al minimapa
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se agregaron 2 vehiculos libres al minimapa
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se armaron 38 etiquetas de unidad
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Se armaron 3 carteles de revivir
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Inicio partida
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] Cargo la escena
+[video 00:00.000] [juego 11.75s] [Log] [NavService] Grilla lista: 159x159 nodos, 21739 bloqueados, spacing 2, area (-158.00, 0.00, -158.00) .. (158.00, 0.00, 158.00)
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] [Nivel] Fase N3/avanzar: ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] El aliado Enemigo se subió al vehículo Tanque_Enemigo como conductor
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] El aliado Enemigo se subió al vehículo Tanque_Enemigo como tripulante
+[video 00:00.000] [juego 11.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=0 arrastre=0m
+[video 00:00.000] [juego 11.75s] [Log] [BOT] Jugador listo: True
+[video 00:00.000] [juego 14.75s] [Log] [FLUJO] Modo dios ACTIVADO
+[video 00:00.000] [juego 14.75s] [Log] [BOT] Modo dios ACTIVADO para el piloto automatico
+[video 00:00.000] [juego 14.92s] [Log] [BOT] Objetivo nuevo: N3/avanzar
+[video 00:00.000] [juego 15.75s] [Log] [FLUJO] Precalentado de combate: sprites=16 sonidos=80 adornos=617 (2 ms) ms=5766 cuadros=49
+[video 00:00.000] [juego 16.92s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 17.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_1 es oficial (1/12)
+[video 00:00.000] [juego 17.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 17.33s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 20.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 20.92s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 21.00s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 22.25s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 22.58s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 23.00s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 23.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 23.33s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 23.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_4 es oficial (1/12)
+[video 00:00.000] [juego 23.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Camino_4 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 25.92s] [Log] [FLUJO] [FB] ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN
+[video 00:00.000] [juego 26.00s] [Log] [BOT] Blindado llevado a la zona
+[video 00:00.000] [juego 26.08s] [Log] [FLUJO] [Nivel] Fase N3/flanco: LIMPIÁ LA BATERÍA DEL FLANCO ESTE ANTES DE ROMPER LA BARRICADA
+[video 00:00.000] [juego 26.08s] [Log] [BOT] Objetivo nuevo: N3/flanco
+[video 00:00.000] [juego 26.17s] [Log] [FLUJO] [Asalto] Enemigo_flanco: oleada 1/4 (4)
+[video 00:00.000] [juego 26.25s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 26.75s] [Log] [FLUJO] [Ambiente] cruza el tornado 1
+[video 00:00.000] [juego 27.00s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 28.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_1 es oficial (1/12)
+[video 00:00.000] [juego 28.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 28.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 29.17s] [Log] [FLUJO] [Asalto] Enemigo_flanco: oleada 2/4 (4)
+[video 00:00.000] [juego 29.33s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 31.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_6 es oficial (1/12)
+[video 00:00.000] [juego 31.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_6 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 31.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=0 arrastre=0m
+[video 00:00.000] [juego 33.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 33.58s] [Log] [FLUJO] [Asalto] Enemigo_flanco: oleada 3/4 (5)
+[video 00:00.000] [juego 33.67s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 34.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_8 es oficial (1/12)
+[video 00:00.000] [juego 35.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_8 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 35.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_11 es oficial (1/12)
+[video 00:00.000] [juego 35.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_11 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 38.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_11 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 38.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 39.25s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 39.25s] [Log] [FLUJO] [Asalto] Enemigo_flanco: oleada 4/4 (5)
+[video 00:00.000] [juego 39.33s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 39.42s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 39.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_12 es oficial (1/12)
+[video 00:00.000] [juego 40.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_12 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 42.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_flanco_12 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 43.92s] [Log] [FLUJO] [Nivel] Fase N3/camino_oeste: LIMPIÁ LA GRANJA DEL OESTE: CUBRE EL CAMINO DEL BLINDADO
+[video 00:00.000] [juego 43.92s] [Log] [BOT] Objetivo nuevo: N3/camino_oeste
+[video 00:00.000] [juego 44.00s] [Log] [FLUJO] [Asalto] Enemigo_camino_oeste: oleada 1/4 (4)
+[video 00:00.000] [juego 44.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_1 es oficial (1/12)
+[video 00:00.000] [juego 44.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 45.42s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 46.17s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 47.25s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 49.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_1 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 50.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_2 es oficial (1/12)
+[video 00:00.000] [juego 50.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_2 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 51.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=0 arrastre=0m
+[video 00:00.000] [juego 53.75s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 53.92s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 54.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_2 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 55.25s] [Log] [FLUJO] [Asalto] Enemigo_camino_oeste: oleada 2/4 (4)
+[video 00:00.000] [juego 55.33s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 56.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_7 es oficial (1/12)
+[video 00:00.000] [juego 56.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_7 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 57.58s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 57.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_7 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 58.00s] [Log] [FLUJO] [Asalto] Enemigo_camino_oeste: oleada 3/4 (5)
+[video 00:00.000] [juego 58.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 58.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 es oficial (1/12)
+[video 00:00.000] [juego 58.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 59.67s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 59.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 61.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 61.67s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 62.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 64.17s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 64.75s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 64.83s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 65.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 67.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 68.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_10 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 68.67s] [Log] [FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_camino_oeste_12 8 s
+[video 00:00.000] [juego 68.75s] [Log] [FLUJO] Enemigo_Oficial1_1 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[video 00:00.000] [juego 68.92s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 69.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_11 es oficial (1/12)
+[video 00:00.000] [juego 69.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_11 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 69.67s] [Log] [FLUJO] [Asalto] Enemigo_camino_oeste: oleada 4/4 (5)
+[video 00:00.000] [juego 69.83s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 70.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 es oficial (2/12)
+[video 00:00.000] [juego 70.50s] [Log] [FLUJO] [CAIDA] Enemigo_Oficial1_3 cae 4.0 m: 25 de dano
+[video 00:00.000] [juego 71.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=0 arrastre=0m
+[video 00:00.000] [juego 72.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_11 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 73.00s] [Log] [FLUJO] Enemigo_Oficial1_2 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[video 00:00.000] [juego 73.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 74.50s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 74.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 75.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_camino_oeste_11 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 75.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 75.17s] [Log] [FLUJO] Enemigo_camino_oeste_14 deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[video 00:00.000] [juego 75.83s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 76.50s] [Log] [FLUJO] Enemigo_Oficial1_3 no puede acercarse mas: el destino esta bloqueado
+[video 00:00.000] [juego 76.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 es oficial (1/12)
+[video 00:00.000] [juego 76.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 78.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 78.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 79.67s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 80.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_3 es oficial (1/12)
+[video 00:00.000] [juego 80.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 80.25s] [Log] [FLUJO] [Nivel] Fase N3/barricada: ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]
+[video 00:00.000] [juego 80.25s] [Log] [BOT] Objetivo nuevo: N3/barricada
+[video 00:00.000] [juego 82.83s] [Log] [FLUJO] [FB] ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN
+[video 00:00.000] [juego 82.83s] [Log] [FLUJO] [FB] ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN
+[video 00:00.000] [juego 85.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 86.92s] [Log] [FLUJO] [Ambiente] cruza el tornado 2
+[video 00:00.000] [juego 87.42s] [Log] [FLUJO] [Nivel] Fase N3/puesto: BAJÁ AL OFICIAL Y CORTÁ EL CABLE DEL DETONADOR CON [E]
+[video 00:00.000] [juego 87.42s] [Log] [BOT] Objetivo nuevo: N3/puesto
+[video 00:00.000] [juego 87.50s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 88.25s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 88.33s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 88.83s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 91.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=0 arrastre=2m
+[video 00:00.000] [juego 93.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 94.08s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 94.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Barricada_1 es oficial (2/12)
+[video 00:00.000] [juego 94.17s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 94.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Barricada_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 94.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_3 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 95.17s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 95.58s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 95.67s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 96.42s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 98.42s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 98.42s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 98.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 98.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_3 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 99.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Guardia_2 es oficial (1/12)
+[video 00:00.000] [juego 99.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Guardia_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 101.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 es oficial (1/12)
+[video 00:00.000] [juego 101.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 103.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 103.00s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 105.25s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 105.33s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 106.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Refuerzo_1 es oficial (1/12)
+[video 00:00.000] [juego 106.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Refuerzo_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 108.92s] [Log] [FLUJO] [Nivel] N3: cable del detonador cortado
+[video 00:00.000] [juego 108.92s] [Log] [FLUJO] [Nivel] Fase N3/deposito: TOMÁ EL DEPÓSITO DE EXPLOSIVOS DEL ESTE: AHÍ GUARDAN EL DETONADOR DE REPUESTO
+[video 00:00.000] [juego 108.92s] [Log] [BOT] Objetivo nuevo: N3/deposito
+[video 00:00.000] [juego 109.00s] [Log] [FLUJO] [Asalto] Enemigo_deposito: oleada 1/4 (4)
+[video 00:00.000] [juego 109.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 109.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Refuerzo_2 es oficial (1/12)
+[video 00:00.000] [juego 109.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puesto_Refuerzo_2 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 110.25s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 110.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_1 es oficial (1/12)
+[video 00:00.000] [juego 110.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 110.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 111.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=29m
+[video 00:00.000] [juego 112.17s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 112.75s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 112.75s] [Log] [FLUJO] [Asalto] Enemigo_deposito: oleada 2/4 (4)
+[video 00:00.000] [juego 112.83s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 113.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_3 es oficial (1/12)
+[video 00:00.000] [juego 114.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 114.25s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 114.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_6 es oficial (1/12)
+[video 00:00.000] [juego 115.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_6 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 115.50s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 116.00s] [Log] [FLUJO] [Asalto] Enemigo_deposito: oleada 3/4 (5)
+[video 00:00.000] [juego 116.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 117.25s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 117.92s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 118.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_6 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 118.83s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 119.00s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 120.17s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 121.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_6 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 122.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_12 es oficial (1/12)
+[video 00:00.000] [juego 122.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_12 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 122.92s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 123.00s] [Log] [FLUJO] [Asalto] Enemigo_deposito: oleada 4/4 (5)
+[video 00:00.000] [juego 123.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 124.17s] [Log] [FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_deposito_16 8 s
+[video 00:00.000] [juego 124.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_12 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 124.92s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 126.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_14 es oficial (1/12)
+[video 00:00.000] [juego 126.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_14 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 126.75s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 127.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_deposito_14 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 128.33s] [Log] [FLUJO] [Nivel] Fase N3/cargas: TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]
+[video 00:00.000] [juego 128.42s] [Log] [BOT] Objetivo nuevo: N3/cargas
+[video 00:00.000] [juego 128.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_1 es oficial (1/12)
+[video 00:00.000] [juego 131.00s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 131.42s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 131.42s] [Log] [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[video 00:00.000] [juego 131.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=29m
+[video 00:00.000] [juego 131.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[video 00:00.000] [juego 132.08s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 132.17s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 132.58s] [Log] [FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
+[video 00:00.000] [juego 135.08s] [Log] [FLUJO] Enemigo_Puente_2 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[video 00:00.000] [juego 135.50s] [Log] [FLUJO] Enemigo_Puente_1 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[video 00:00.000] [juego 135.75s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 136.33s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 136.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_3 es oficial (1/12)
+[video 00:00.000] [juego 136.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 137.25s] [Log] [FLUJO] [Nivel] N3: carga 1 desactivada (1/3)
+[video 00:00.000] [juego 138.33s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 138.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 138.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_3 EliminarAmenaza = DispararCubierto (costo 2.5)
+[video 00:00.000] [juego 142.50s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 143.08s] [Log] [FLUJO] [Nivel] N3: carga 2 desactivada (2/3)
+[video 00:00.000] [juego 147.08s] [Log] [FLUJO] [Ambiente] cruza el tornado 3
+[video 00:00.000] [juego 148.08s] [Log] [FLUJO] [Nivel] N3: carga 3 desactivada (3/3)
+[video 00:00.000] [juego 148.08s] [Log] [FLUJO] [Nivel] Fase N3/morteros: CALLÁ LOS 2 MORTEROS DE LA OTRA ORILLA: BAJÁ AL OPERADOR O USÁ [E]
+[video 00:00.000] [juego 148.08s] [Log] [BOT] Objetivo nuevo: N3/morteros
+[video 00:00.000] [juego 148.17s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 148.25s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 148.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Bateria_2 es oficial (1/12)
+[video 00:00.000] [juego 149.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Bateria_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 149.42s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 151.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Bateria_2 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[video 00:00.000] [juego 151.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=29m
+[video 00:00.000] [juego 152.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Bateria_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[video 00:00.000] [juego 152.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Bateria_2 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[video 00:00.000] [juego 152.83s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 152.83s] [Log] [FLUJO] [Nivel] Fase N3/casa_oeste: LIMPIÁ EL PUESTO DEL OESTE: DESDE AHÍ GUÍAN AL TANQUE
+[video 00:00.000] [juego 152.83s] [Log] [BOT] Objetivo nuevo: N3/casa_oeste
+[video 00:00.000] [juego 152.92s] [Log] [FLUJO] [Asalto] Enemigo_casa_oeste: oleada 1/4 (4)
+[video 00:00.000] [juego 153.00s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 153.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_1 es oficial (1/12)
+[video 00:00.000] [juego 153.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 155.67s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 155.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_2 es oficial (1/12)
+[video 00:00.000] [juego 156.42s] [Log] [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[video 00:00.000] [juego 156.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_2 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 157.00s] [Log] [FLUJO] [Asalto] Enemigo_casa_oeste: oleada 2/4 (4)
+[video 00:00.000] [juego 157.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 158.75s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 161.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_6 es oficial (1/12)
+[video 00:00.000] [juego 161.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_6 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 161.67s] [Log] [FLUJO] [Asalto] Enemigo_casa_oeste: oleada 3/4 (5)
+[video 00:00.000] [juego 161.75s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 161.83s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 162.33s] [Log] [FLUJO] [GOAP] modo nivel: Tanque_Enemigo_Conductor es oficial (1/12)
+[video 00:00.000] [juego 163.08s] [Log] [FLUJO] [GOAP] modo nivel: Tanque_Enemigo_Conductor EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[video 00:00.000] [juego 163.58s] [Log] [FLUJO] Enemigo_casa_oeste_9 ayuda a Enemigo_casa_oeste_10: ataca a Soldado_3_Doc
+[video 00:00.000] [juego 163.58s] [Log] [FLUJO] Enemigo_casa_oeste_11 ayuda a Enemigo_casa_oeste_10: ataca a Soldado_3_Doc
+[video 00:00.000] [juego 163.58s] [Log] [FLUJO] Enemigo_casa_oeste_13 ayuda a Enemigo_casa_oeste_10: ataca a Soldado_3_Doc
+[video 00:00.000] [juego 164.50s] [Log] [FLUJO] [GOAP] modo nivel: Tanque_Enemigo_Artillero es oficial (1/12)
+[video 00:00.000] [juego 164.58s] [Log] [FLUJO] [GOAP] modo nivel: Tanque_Enemigo_Artillero Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 165.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_12 es oficial (1/12)
+[video 00:00.000] [juego 165.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_12 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 166.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 es oficial (1/12)
+[video 00:00.000] [juego 166.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 167.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 167.83s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 169.00s] [Log] [FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_casa_oeste_9 8 s
+[video 00:00.000] [juego 169.00s] [Log] [FLUJO] [Asalto] Enemigo_casa_oeste: oleada 4/4 (5)
+[video 00:00.000] [juego 169.08s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 169.25s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 170.17s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 170.75s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 171.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=32m
+[video 00:00.000] [juego 172.25s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 173.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 175.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_13 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 175.67s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 176.42s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_18 es oficial (1/12)
+[video 00:00.000] [juego 176.92s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 176.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_oeste_18 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 176.92s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 178.00s] [Log] [FLUJO] [Nivel] Fase N3/casa_este: LIMPIÁ EL PUESTO DEL ESTE Y DEJÁ EL CAMINO LIBRE PARA LA COLUMNA
+[video 00:00.000] [juego 178.00s] [Log] [BOT] Objetivo nuevo: N3/casa_este
+[video 00:00.000] [juego 178.02s] [Log] [FLUJO] [Asalto] Enemigo_casa_este: oleada 1/4 (4)
+[video 00:00.000] [juego 178.04s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 178.42s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 178.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_1 es oficial (1/12)
+[video 00:00.000] [juego 178.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[video 00:00.000] [juego 179.33s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 181.83s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_3 es oficial (1/12)
+[video 00:00.000] [juego 181.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 183.42s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 183.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_3 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 184.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_4 es oficial (1/12)
+[video 00:00.000] [juego 184.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_4 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 184.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_4 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 185.42s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 185.42s] [Log] [FLUJO] [Asalto] Enemigo_casa_este: oleada 2/4 (4)
+[video 00:00.000] [juego 185.50s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 186.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_6 es oficial (1/12)
+[video 00:00.000] [juego 187.08s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_6 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 187.92s] [Log] [FLUJO] Enemigo_casa_este_8 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[video 00:00.000] [juego 190.67s] [Log] [FLUJO] [Asalto] Enemigo_casa_este: oleada 3/4 (5)
+[video 00:00.000] [juego 190.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_6 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 190.83s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 191.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_9 es oficial (1/12)
+[video 00:00.000] [juego 191.67s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_9 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 191.75s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=32m
+[video 00:00.000] [juego 193.33s] [Log] [FLUJO] [Asalto] Enemigo_casa_este: oleada 4/4 (5)
+[video 00:00.000] [juego 193.42s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 193.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_14 es oficial (1/12)
+[video 00:00.000] [juego 194.50s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_14 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 194.67s] [Log] [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[video 00:00.000] [juego 195.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_casa_este_14 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 197.67s] [Log] [FLUJO] [Nivel] Fase N3/orilla: BARRÉ LAS TRINCHERAS DEL CENTRO DE LA ORILLA
+[video 00:00.000] [juego 197.67s] [Log] [BOT] Objetivo nuevo: N3/orilla
+[video 00:00.000] [juego 197.69s] [Log] [FLUJO] [Asalto] Enemigo_orilla: oleada 1/4 (4)
+[video 00:00.000] [juego 197.71s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 197.73s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 198.02s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 es oficial (1/12)
+[video 00:00.000] [juego 198.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 200.71s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 200.79s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 201.21s] [Log] [FLUJO] [Asalto] Enemigo_orilla: oleada 2/4 (4)
+[video 00:00.000] [juego 201.29s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 201.38s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 204.71s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 204.88s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 205.04s] [Log] [FLUJO] Enemigo_orilla_6 deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[video 00:00.000] [juego 205.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 205.29s] [Log] [FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_orilla_6 8 s
+[video 00:00.000] [juego 205.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 205.71s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 205.96s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 206.38s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 207.04s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 207.04s] [Log] [FLUJO] [Asalto] Enemigo_orilla: oleada 3/4 (5)
+[video 00:00.000] [juego 207.13s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 207.21s] [Log] [FLUJO] [Ambiente] cruza el tornado 4
+[video 00:00.000] [juego 210.04s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 210.04s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 210.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 210.79s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 211.29s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 211.29s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 211.38s] [Log] [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[video 00:00.000] [juego 211.79s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 211.79s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=32m
+[video 00:00.000] [juego 212.21s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 212.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 213.04s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 213.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 213.46s] [Log] [FLUJO] NavMesh: se rehace tras un derrumbe
+[video 00:00.000] [juego 213.71s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 214.21s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_2 es oficial (1/12)
+[video 00:00.000] [juego 214.29s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_2 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 215.13s] [Log] [FLUJO] [Asalto] Enemigo_orilla: oleada 4/4 (5)
+[video 00:00.000] [juego 215.21s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 217.21s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Puente_2 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 217.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_18 es oficial (1/12)
+[video 00:00.000] [juego 217.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_18 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 219.21s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_18 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 220.29s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 221.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_orilla_18 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 221.63s] [Log] [FLUJO] [Nivel] Fase N3/tanque: ROMPÉ LA ESCOLTA DEL TANQUE EN EL CAMINO NORTE
+[video 00:00.000] [juego 221.63s] [Log] [BOT] Objetivo nuevo: N3/tanque
+[video 00:00.000] [juego 221.65s] [Log] [FLUJO] [Asalto] Enemigo_tanque: oleada 1/4 (4)
+[video 00:00.000] [juego 221.67s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 221.73s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_1 es oficial (1/12)
+[video 00:00.000] [juego 221.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 224.81s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 226.31s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 226.48s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 226.98s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 227.73s] [Log] [FLUJO] [Asalto] Enemigo_tanque: oleada 2/4 (4)
+[video 00:00.000] [juego 227.81s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 228.23s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_4 es oficial (1/12)
+[video 00:00.000] [juego 228.31s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_4 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 231.48s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_8 es oficial (1/12)
+[video 00:00.000] [juego 231.81s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=35m
+[video 00:00.000] [juego 232.06s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_8 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 232.40s] [Log] [FLUJO] [Asalto] Enemigo_tanque: oleada 3/4 (5)
+[video 00:00.000] [juego 232.48s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 232.56s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 232.73s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_8 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 234.48s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 234.81s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_8 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 235.15s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_8 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 235.56s] [Log] [FLUJO] [Asalto] Enemigo_tanque: oleada 4/4 (5)
+[video 00:00.000] [juego 235.58s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 235.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_14 es oficial (1/12)
+[video 00:00.000] [juego 235.77s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_14 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 237.17s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_14 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 237.92s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_14 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 239.00s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_16 es oficial (1/12)
+[video 00:00.000] [juego 239.75s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_16 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 240.58s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_tanque_16 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 240.67s] [Log] [FLUJO] [Nivel] Fase N3/asegurar: ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA
+[video 00:00.000] [juego 240.67s] [Log] [BOT] Objetivo nuevo: N3/asegurar
+[video 00:00.000] [juego 244.04s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 244.38s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_1 es oficial (1/12)
+[video 00:00.000] [juego 244.96s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 245.04s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 245.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_1 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 246.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 247.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_2 es oficial (1/12)
+[video 00:00.000] [juego 247.71s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_2 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 248.04s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 248.71s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 249.79s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 es oficial (1/12)
+[video 00:00.000] [juego 249.88s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 250.29s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 251.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 251.88s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=35m
+[video 00:00.000] [juego 255.63s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 255.88s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 256.46s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 256.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 256.79s] [Log] [FLUJO] [FB] ACERCATE AL MURO: ESTAS A 37.2 m (MAX 4.5 m)
+[video 00:00.000] [juego 261.79s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 262.21s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 263.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 263.79s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 263.79s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 264.88s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 265.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[video 00:00.000] [juego 265.79s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 267.29s] [Log] [FLUJO] [Ambiente] cruza el tornado 5
+[video 00:00.000] [juego 267.38s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 267.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[video 00:00.000] [juego 268.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 Recargar = TomarCobertura>RecargarCubierto (costo 1.7)
+[video 00:00.000] [juego 269.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_3 EliminarAmenaza = DispararCubierto (costo 2.5)
+[video 00:00.000] [juego 271.13s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 271.88s] [Log] [FLUJO] [Ambiente] Tornado golpes=1 arrastre=35m
+[video 00:00.000] [juego 272.54s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_8 es oficial (1/12)
+[video 00:00.000] [juego 272.54s] [Log] [FLUJO] [FB] ACERCATE AL MURO: ESTAS A 37.2 m (MAX 4.5 m)
+[video 00:00.000] [juego 272.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_8 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 272.79s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 273.29s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 274.96s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_8 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 275.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_8 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 276.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_8 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[video 00:00.000] [juego 277.21s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 277.96s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_10 es oficial (1/12)
+[video 00:00.000] [juego 278.04s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_10 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 278.71s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 281.21s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 281.29s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 282.21s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_12 es oficial (1/12)
+[video 00:00.000] [juego 282.29s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_12 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 282.46s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 283.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_12 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 283.29s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_13 es oficial (1/12)
+[video 00:00.000] [juego 283.38s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_13 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 284.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_13 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 285.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 es oficial (1/12)
+[video 00:00.000] [juego 286.29s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 287.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 289.04s] [Log] [FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_Contraataque_14 8 s
+[video 00:00.000] [juego 289.63s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 Sobrevivir = Retirarse (costo 2.0)
+[video 00:00.000] [juego 290.46s] [Log] [FLUJO] [FB] ¡A CUBIERTO!
+[video 00:00.000] [juego 290.46s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[video 00:00.000] [juego 291.29s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_14 Reanimar = Reanimar (costo 1.0)
+[video 00:00.000] [juego 291.71s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 291.88s] [Log] [FLUJO] [Ambiente] Tornado golpes=4 arrastre=51m
+[video 00:00.000] [juego 292.96s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 293.96s] [Log] [FLUJO] HEADSHOT
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] [GOAP] modo nivel: Enemigo_Contraataque_15 es oficial (1/12)
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] [Nivel] N3: victoria
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] [Progreso] Nivel 3 completado en 04:42 (mejor 01:39)
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] Ganaste
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] Pantalla de ganar activa
+[video 00:00.000] [juego 294.13s] [Log] [BOT] Objetivo nuevo: N3/victoria
+[video 00:00.000] [juego 294.13s] [Log] [BOT] Nivel terminado: N3/victoria terminado=True
+[video 00:00.000] [juego 294.13s] [Log] [FLUJO] [FB] !
+[video 00:00.000] [juego 294.13s] [Warning] [VFXF_SpRoot] Scope: quedaron 1 suscripciones vivas en el bus de dominio (¿un modelo o controller sin Own?).
+[video 00:00.000] [juego 294.13s] [Warning] [VFXF_SpRoot] Scope: quedaron 3 suscripciones vivas en el bus de cues (¿vistas sin desenlazar?).
+[video 00:00.000] [juego 294.13s] [Log] [VFXF_SpRoot] AudioService: liberado (0 sonidos, 0 por enfriamiento, 0 por voces).
