@@ -39,6 +39,27 @@ namespace SP.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        //   PlayNivel -nivel SC_Operacion [-video ruta] -> integracion en un nivel real
+        public static void PlayNivel()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var r = new GameObject("RecorridoCiviles").AddComponent<RecorridoCiviles>();
+            r.escena = Arg("-nivel") ?? "SC_Operacion"; r.video = Arg("-video") ?? "";
+            EditorApplication.EnterPlaymode();
+        }
+
+        public const string EscenaPlaza = "Assets/_Project/Scenes/SC_Vida_Plaza.unity";
+        public static void CrearPlaza()
+        {
+            var escena = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            var cam = Camera.allCameras.Length > 0 ? Camera.allCameras[0] : new GameObject("Camara").AddComponent<Camera>();
+            cam.transform.position = new Vector3(0f, 22f, -34f); cam.transform.LookAt(Vector3.zero); cam.fieldOfView = 45f;
+            var piso = GameObject.CreatePrimitive(PrimitiveType.Plane); piso.name = "Piso"; piso.transform.localScale = new Vector3(8f, 1f, 8f);
+            new GameObject("PlazaCiviles").AddComponent<PlazaCiviles>();
+            Directory.CreateDirectory(Path.GetDirectoryName(EscenaPlaza));
+            EditorSceneManager.SaveScene(escena, EscenaPlaza);
+        }
+
         // ---------------- render en edicion
         sealed class Estudio : IDisposable
         {
