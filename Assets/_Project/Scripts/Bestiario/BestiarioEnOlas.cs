@@ -11,7 +11,9 @@ namespace SP.Bestiario
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => Activo = false;
 
-        public static int Cuantos(int ola) => Mathf.Min(2 + ola, 14);
+        public const int ComunesPorBestia = 2;
+        public const float Mordida = 0.6f;   // vienen ademas de los especiales de siempre: pegan menos
+        public static int Cuantos(int ola) => Mathf.Min(1 + ola, 10);
 
         // Las primeras olas traen solo cuerpos chicos; desde la tercera, cualquiera.
         public static FichaDeEnemigo Elegir(int ola, System.Random azar)

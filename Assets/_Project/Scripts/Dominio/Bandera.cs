@@ -79,7 +79,7 @@ namespace SP.Dominio
         // CB-34 (tela, anillo y columna de luz) mas el zocalo, que se ve aunque los efectos esten apagados.
         public void Mostrar()
         {
-            if (Estado == null) return;
+            if (Estado == null || radio <= 0f) return;   // radio 0: puesto sin captura (bandera transportable), no se dibuja
             float progreso = Progreso01;
             if (!izada && Application.isPlaying) { CB34_Bandera.Crear(transform, id); izada = true; progresoMostrado = -1f; }
             if (Estado.Dueno == duenoMostrado && Estado.Aspirante == aspiranteMostrado && Mathf.Abs(progreso - progresoMostrado) < 0.02f) return;

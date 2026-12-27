@@ -136,7 +136,7 @@ namespace SP.Ambiente
             if (meta != null)
             {
                 var d = meta.Donde - p; d.y = 0f;
-                if (d.magnitude < meta.Radio - 0.5f) { usar = true; return p; }
+                if (d.magnitude < meta.Radio - 0.2f) { usar = true; return d.magnitude > 1f ? meta.Donde : p; }
                 return meta.Donde;
             }
             if (Aguante < SegundosDeEspera) return new Vector3(-4f, 0f, 90f);
