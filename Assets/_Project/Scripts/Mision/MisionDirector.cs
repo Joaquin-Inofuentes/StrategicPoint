@@ -682,6 +682,7 @@ namespace SP.Mision
             }
             if (driver == null) driver = PlayerInputDriver.Activo;
             float dt = Time.deltaTime;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
 
             switch (Fase)
             {

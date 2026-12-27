@@ -77,6 +77,7 @@ namespace SP.Moba
             Sim = new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida);
             Yo = Sim.Heroes[1];
             Yo.Bot.Activo = false;
+            SP.Ai.Goap.CompaneroGoapMoba.Activar(Sim, Yo);
             Vista = new GameObject("VistaMoba").AddComponent<VistaMoba>();
             Vista.Armar(Sim);
             Vista.Sincronizar(0f);

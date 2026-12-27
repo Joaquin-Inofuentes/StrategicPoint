@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace SP.Moba
 {
+    // Conducta externa opcional (GOAP, Ai/Goap/Modos): true = este turno ya lo decidio.
+    public interface IConductaDeBot { bool Pensar(SimMoba s); }
+
     // Cerebro de un heroe. Tambien el del jugador, pero en ese caso queda apagado (Activo = false).
     public sealed class BotMoba
     {
@@ -9,6 +12,7 @@ namespace SP.Moba
         public readonly int Puesto;        // 0 superior, 1 central, 2 y 3 inferior, 4 selva
         public int Carril;
         public string Estado = "carril";
+        public IConductaDeBot Conducta;
         readonly UnidadHeroe yo;
         readonly Dificultad dif;
         float proximo;
@@ -42,6 +46,7 @@ namespace SP.Moba
 
         void Pensar(SimMoba s)
         {
+            if (Conducta != null && Conducta.Pensar(s)) return;
             if (yo.Regresando > 0f)
             {
                 if (s.MasCercano(yo.Pos, 10f, x => x.Bando != yo.Bando && x is UnidadHeroe) == null) return;
