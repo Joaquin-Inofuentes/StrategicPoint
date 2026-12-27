@@ -2,6 +2,7 @@ using SP.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using SP.Ambiente;
 using SP.Enemigos;
 
 namespace SP.Secuencias
@@ -11,27 +12,82 @@ namespace SP.Secuencias
     {
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoLancha.Iniciar(this);
         public override string Id => "lancha";
-        public override string Titulo => "RÍO ABAJO";
+        public override string Titulo => "RIO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
         public override float Meta => 6300f;   // a fondo (hasta 25 m/s con rapidos) son mas de 4 minutos
-        static readonly float[] puntosDeControl = { 1050f, 2100f, 3150f, 4200f, 5250f };   // sub06: era un arreglo nuevo en cada consulta
+        static readonly float[] puntosDeControl = { 900f, 1800f, 2700f, 3600f, 4500f, 5400f };   // sub06: era un arreglo nuevo en cada consulta (valores de sub16)
         public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "lancha";
         public override Transform VehiculoPropio => lancha;
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
-        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "[A/D] timón  [W/S] acelerar";
+        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Piñeiro maneja  ·  [A/D] pedile que esquive";
         public override void EscribirMarcador(System.Text.StringBuilder sb)
         {
             if (jefe != null && jefe.Vivo) sb.Append("LA URRACA  ").Num(Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)).Append('%');
-            else sb.Append("[A/D] timón  [W/S] acelerar");
+            else sb.Append("Piñeiro maneja  ·  [A/D] pedile que esquive");
         }
 
+        public const float VueltaAlMedio = 1.2f;
         const float MedioRio = 13f, VidaDelJefe = 90f;
 
         public sealed class Mina { public float Z, X; public bool Tocada, Suelta; }
         public readonly List<Mina> Minas = new List<Mina>();
+
+        // Un tramo del rio bajo huracan (el componente de ambiente, movido a mano): las rafagas anunciadas empujan la lancha
+        // hacia la orilla y el rio picado sacude mas la mira.
+        public const float HuracanDesde = 2300f, HuracanHasta = 3100f, DerivaPorViento = 0.22f;
+        public Huracan Huracan { get; private set; }
+
+        public override string Momento => Huracan != null && Huracan.Fase == FaseDelHuracan.Rafaga && Huracan.Rafagas == 2 ? "huracan" : null;
+
+        void Temporal(float dt)
+        {
+            bool dentro = Avance >= HuracanDesde && Avance < HuracanHasta;
+            if (!dentro) { QuitarHuracan(); return; }
+            if (Huracan == null)
+            {
+                var go = new GameObject("HuracanDelRio");
+                go.transform.SetParent(raiz, false);
+                Huracan = go.AddComponent<Huracan>();
+                Huracan.Manual = true;
+                Huracan.Niebla = false;                 // la niebla es la de la mision
+                Huracan.Direccion = azar.Next(2) == 0 ? Vector3.right : Vector3.left;
+                Huracan.Centro = lancha.position;
+                Huracan.Asegurar();
+                Hud.Cartel("HURACAN: LAS RAFAGAS TE EMPUJAN A LA ORILLA", 3.5f);
+            }
+            var antes = Huracan.Fase;
+            Huracan.Centro = lancha.position;
+            Huracan.Paso(dt);
+            if (Huracan.Fase != antes && Huracan.Fase == FaseDelHuracan.Aviso) Hud.Cartel("¡VIENE UNA RAFAGA! AGUANTA EL TIMON", 2.5f);
+            Cielo(Mathf.MoveTowards(temporal, 1f, dt * 0.4f));
+            Lateral = Mathf.Clamp(Lateral + Huracan.VientoEn(lancha.position).x * DerivaPorViento * dt, -MedioRio + 2f, MedioRio - 2f);
+        }
+
+        static readonly Color CieloSereno = new Color(0.56f, 0.66f, 0.72f), CieloDeTormenta = new Color(0.23f, 0.27f, 0.31f);
+        static readonly Color LuzSerena = new Color(0.50f, 0.58f, 0.66f), LuzDeTormenta = new Color(0.30f, 0.34f, 0.42f);
+        float temporal;
+
+        // El cielo se cierra al entrar al huracan y se abre al salir.
+        void Cielo(float k)
+        {
+            temporal = k;
+            var c = Color.Lerp(CieloSereno, CieloDeTormenta, k);
+            RenderSettings.fogColor = c; Camara.backgroundColor = c;
+            RenderSettings.fogEndDistance = Mathf.Lerp(230f, 150f, k);
+            RenderSettings.ambientLight = Color.Lerp(LuzSerena, LuzDeTormenta, k);
+        }
+
+        void QuitarHuracan()
+        {
+            if (Camara != null && temporal > 0f) Cielo(0f);
+            if (Huracan == null) return;
+            Peligro.Activos.Remove(Huracan);
+            Piezas.Borrar(Huracan.gameObject);
+            Huracan = null;
+        }
 
         Transform lancha, barcazaDeAdorno;
         Blanco jefe;
@@ -102,7 +158,7 @@ namespace SP.Secuencias
             Intro = new[]
             {
                 new Plano(4.5f, new Vector3(-12f, 7f, 14f), new Vector3(-6f, 3f, 8f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), "OCHOA", "La Urraca zarpó hace seis minutos con los códigos del radar."),
-                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "PIÑEIRO", "Yo manejo, vos tirás. Si cruza las boyas rojas, se perdió."),
+                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "PIÑEIRO", "Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro."),
                 new Plano(4f, new Vector3(0f, 3.5f, -9f), new Vector3(0f, 2.4f, -5f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 24f), "OCHOA", "Dejan minas en el canal. Tirales antes de que las pisen."),
             };
             Final = new[]
@@ -241,9 +297,11 @@ namespace SP.Secuencias
 
         protected override void Conducir(float dt)
         {
-            float quiere = 18f + Corriente + control.Marcha * 5f;
+            float quiere = 20f + Corriente;   // la velocidad es cosa del timonel
             velocidad = Mathf.MoveTowards(velocidad, quiere, 8f * dt);
-            Lateral = Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f);
+            // El jugador solo pide la esquiva; sin pedido, Piñeiro vuelve de a poco al medio del rio.
+            Lateral = control.Lado != 0f ? Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f)
+                : Mathf.MoveTowards(Lateral, 0f, VueltaAlMedio * dt);
             Avance += velocidad * dt;
             // Las minas fijas aparecen a medida que se acerca; las que suelta la barcaza ya entran sembradas.
             while (sembradas < Minas.Count && (Minas[sembradas].Z < Avance + 130f || jefe != null && jefe.Vivo))
@@ -251,6 +309,7 @@ namespace SP.Secuencias
                 var m = Minas[sembradas++];
                 if (!m.Tocada && m.Z > Avance + 10f && !Sembrada(m)) Sembrar(m);
             }
+            Temporal(dt);
             Colocar();
             SP.Vfx.VfxModos.Seguir(lancha, SP.Vfx.EstelaVfx.Agua, 1.8f);
             estela -= dt;
@@ -286,7 +345,7 @@ namespace SP.Secuencias
         protected override void PonerCamara(float dt)
         {
             // El oleaje mueve la mira (salvo con horizonte estable), sin sacarla del arco.
-            float ola = Comodidad ? 0f : Mathf.Sin(Tiempo * 2.1f) * 0.8f;
+            float ola = Comodidad ? 0f : Mathf.Sin(Tiempo * 2.1f) * (0.8f + (Huracan != null ? Huracan.Intensidad * 0.8f : 0f));
             var q = Quaternion.Euler(-Mathf.Clamp(elevacion + ola, LimiteDeElevacion.x, LimiteDeElevacion.y), rumbo, 0f);
             // De pie detras del arma de proa: el cañon gira con la mira.
             Vector3 arma = lancha.position + Vector3.up * 1.7f + Vector3.forward * 0.5f;
@@ -310,12 +369,16 @@ namespace SP.Secuencias
         protected override void AlVolver()
         {
             Lateral = 0f; velocidad = 16f; control = default; jefe = null;
+            QuitarHuracan();
             // Se quitan las minas que solto la barcaza y se vuelven a armar las del recorrido.
             sembradas = 0;
             Minas.RemoveAll(m => m.Suelta);
             foreach (var m in Minas) if (m.Z >= Avance) m.Tocada = false;
             Colocar();
         }
+
+        protected override void AlGanar() => QuitarHuracan();
+        protected override void AlLiberar() => QuitarHuracan();
 
         protected override bool Perdio(out string motivo)
         {

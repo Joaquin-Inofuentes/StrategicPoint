@@ -65,6 +65,7 @@ namespace SP.Moba
             proximo -= dt;
             if (proximo > 0f) return;
             proximo = Reaccion * (0.8f + 0.4f * (float)s.Azar.NextDouble());
+            if (s.Palancas != null && yo.Bando == Bando.Ceniza) proximo /= s.Palancas.Agresividad;
             Pensar(s);
         }
 
@@ -385,6 +386,7 @@ namespace SP.Moba
             if (u is UnidadHeroe h && h.Orden != Orden.Nada && dif != Dificultad.Facil && SimMoba.Distancia(yo, u) > 4f)
                 p += h.Mira * h.Velocidad * (Vector2.Distance(yo.Pos, u.Pos) / velocidad) * (dif == Dificultad.Dificil ? 1f : 0.5f);
             float error = dif == Dificultad.Facil ? 2.8f : dif == Dificultad.Normal ? 1.1f : 0.25f;
+            if (s.Palancas != null && yo.Bando == Bando.Ceniza) error /= s.Palancas.Punteria;
             return p + new Vector2((float)s.Azar.NextDouble() - 0.5f, (float)s.Azar.NextDouble() - 0.5f) * (2f * error);
         }
     }

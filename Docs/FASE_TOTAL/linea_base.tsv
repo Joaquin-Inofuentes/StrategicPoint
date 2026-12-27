@@ -1,26 +1,20 @@
-# Linea base del porton (Tools/Linux/porton.sh <etiqueta> --guardar). clave<TAB>valor
+# Linea base del porton. Rojas conocidas: clave<TAB>id<TAB>dueña<TAB>roja desde el commit. Solo entran pruebas NUEVAS que miden
+# un umbral del plan todavia no alcanzado, con dueña asignada. Se regenera con porton.sh <etiqueta> --guardar (respeta dueña y commit).
 errores_cs	0
-coh_total	429
-coh_falla	TOT-BES-RESPUESTA
-coh_falla	TOT-REN-AMB-TEMPORAL
-coh_falla	TOT-REN-AMB-VIAS
-coh_falla	TOT-REN-BANDERA-CANTERA
-coh_falla	TOT-REN-BANDERA-RIO
-coh_falla	TOT-REN-BESTIARIO
-coh_falla	TOT-REN-OLAS-BESTIARIO
-coh_falla	TOT-REN-RTS
-coh_falla	TOT-REN-SEC-ARTILLERO
-coh_falla	TOT-REN-SEC-LANCHA
-coh_falla	TOT-REN-SEC-MOTO
-tot_total	137
-tot_falla	TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho
-tot_falla	TOT-REN-AMB-TEMPORAL
-tot_falla	TOT-REN-AMB-VIAS
-tot_falla	TOT-REN-BANDERA-CANTERA
-tot_falla	TOT-REN-BANDERA-RIO
-tot_falla	TOT-REN-BESTIARIO
-tot_falla	TOT-REN-OLAS-BESTIARIO
-tot_falla	TOT-REN-RTS
-tot_falla	TOT-REN-SEC-ARTILLERO
-tot_falla	TOT-REN-SEC-LANCHA
-tot_falla	TOT-REN-SEC-MOTO
+coh_total	445
+coh_falla	TOT-BES-RESPUESTA	sub14	0bb85d17
+coh_falla	TOT-DDA-ACERCA	sub02	e1a0a967
+coh_falla	TOT-DDA-BANDA	sub02	e1a0a967
+coh_falla	TOT-DDA-JUSTA	sub02	e1a0a967
+coh_falla	TOT-REN-AMB-TEMPORAL	sub12	f80c050b
+coh_falla	TOT-REN-AMB-VIAS	sub12	f80c050b
+coh_falla	TOT-REN-BANDERA-CANTERA	sub13	f80c050b
+coh_falla	TOT-REN-BANDERA-RIO	sub13	f80c050b
+coh_falla	TOT-REN-BESTIARIO	sub14	f80c050b
+coh_falla	TOT-REN-MOBA	sub11	f80c050b
+coh_falla	TOT-REN-MOBA-TARDE	sub11	f80c050b
+coh_falla	TOT-REN-RTS	sub15	f80c050b
+coh_falla	TOT-REN-SEC-ARTILLERO	sub16	f80c050b
+coh_falla	TOT-REN-SEC-LANCHA	sub16	f80c050b
+coh_falla	TOT-REN-SEC-MOTO	sub16	f80c050b
+tot_total	131

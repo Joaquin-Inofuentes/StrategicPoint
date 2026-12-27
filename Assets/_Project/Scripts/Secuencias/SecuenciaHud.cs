@@ -106,7 +106,7 @@ namespace SP.Secuencias
             Llenar(avance, s.Avance / s.Meta, 420f);
             Llenar(vida, s.Vida / 100f, 262f);
             vida.color = s.Vida < 35f ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.35f, 0.85f, 0.4f);
-            texto.Clear().Append("VEHÍCULO ").Num(Mathf.CeilToInt(s.Vida)); TextoSinBasura.Poner(vidaTexto, texto);
+            texto.Clear().Append("VEHICULO ").Num(Mathf.CeilToInt(s.Vida)); TextoSinBasura.Poner(vidaTexto, texto);
             bool hay = s.Escoltado >= 0f;
             escoltaFondo.SetActive(hay);
             texto.Clear(); if (hay) texto.Append("CONVOY ").Num(Mathf.CeilToInt(s.Escoltado)); TextoSinBasura.Poner(escoltaTexto, texto);
@@ -122,19 +122,20 @@ namespace SP.Secuencias
             cartel.enabled = !si;   // el cartel quedaria debajo del titulo de la pausa
             if (!si) return;
             pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
-                (s.Comodidad ? "HORIZONTE ESTABLE: SÍ" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
-                ("MENÚ PRINCIPAL", () => { s.Pausar(false); s.Salir("SC_MainMenu"); }));
+                (s.Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
+                MisionDeCampana.Es(s.Id) ? ("ABANDONAR MISION", (Action)(() => s.VolverALaHistoria(false))) : ("MENU PRINCIPAL", (Action)(() => { s.Pausar(false); s.Salir("SC_MainMenu"); })));
         }
 
         public void Final()
         {
             juego.gameObject.SetActive(false);
-            string texto = $"MISIÓN CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
+            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
             int i = Array.IndexOf(Catalogo.Escenas, s.gameObject.scene.name);
             var repetir = ("REPETIR", (Action)(() => s.Salir(s.gameObject.scene.name)));
-            var menu = ("MENÚ PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
-            if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
-                final = Ventana("PanelFinal", texto, ("SIGUIENTE MISIÓN", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
+            var menu = ("MENU PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
+            if (MisionDeCampana.Es(s.Id)) final = Ventana("PanelFinal", texto, ("CONTINUAR", () => s.VolverALaHistoria(true)));
+            else if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
+                final = Ventana("PanelFinal", texto, ("SIGUIENTE MISION", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
             else final = Ventana("PanelFinal", texto, repetir, menu);
         }
 

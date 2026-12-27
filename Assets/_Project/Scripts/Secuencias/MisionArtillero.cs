@@ -26,7 +26,7 @@ namespace SP.Secuencias
         public override Vector2 Esquiva => new Vector2(corrimiento, subida);
         public override float Escoltado => convoy;
         protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
-        public override string Marcador => "[A/D] adelantar o frenar el helicóptero  [W/S] subir o bajar";
+        public override string Marcador => "Sosa vuela  ·  [A/D] [W/S] pedile que esquive";
 
         // El tren blindado corre por la via paralela hacia el paso del convoy: hay que perseguirlo y parar la locomotora. Al rato
         // entra un helicoptero rival que se mide de igual a igual.
@@ -143,13 +143,13 @@ namespace SP.Secuencias
 
             Intro = new[]
             {
-                new Plano(4.5f, new Vector3(-34f, 6f, 30f), new Vector3(-24f, 4f, 14f), new Vector3(0f, 2f, -4f), new Vector3(0f, 2f, -8f), "CAPITÁN LUNA", "Tres camiones con las turbinas de repuesto. Sin ellas la ciudad queda a oscuras."),
-                new Plano(4f, new Vector3(20f, 27f, 12f), new Vector3(30f, 29f, 0f), new Vector3(42f, 26f, -4f), new Vector3(40f, 26f, -2f), "SOSA", "Puerta abierta y arma montada. Vos poné el ojo, yo vuelo."),
-                new Plano(4f, new Vector3(16f, 14f, -40f), new Vector3(10f, 10f, -28f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 40f), "CAPITÁN LUNA", "Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire."),
+                new Plano(4.5f, new Vector3(-34f, 6f, 30f), new Vector3(-24f, 4f, 14f), new Vector3(0f, 2f, -4f), new Vector3(0f, 2f, -8f), "CAPITAN LUNA", "Tres camiones con las turbinas de repuesto. Sin ellas la ciudad queda a oscuras."),
+                new Plano(4f, new Vector3(20f, 27f, 12f), new Vector3(30f, 29f, 0f), new Vector3(42f, 26f, -4f), new Vector3(40f, 26f, -2f), "SOSA", "Vos poné el ojo, yo vuelo. Cuando tiren, avisame para dónde me corro."),
+                new Plano(4f, new Vector3(16f, 14f, -40f), new Vector3(10f, 10f, -28f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 40f), "CAPITAN LUNA", "Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire."),
             };
             Final = new[]
             {
-                new Plano(4.5f, new Vector3(-22f, 9f, -26f), new Vector3(-14f, 6f, -8f), new Vector3(0f, 2f, 10f), new Vector3(0f, 4f, 60f), "CAPITÁN LUNA", "Convoy en la represa. Las turbinas llegaron enteras."),
+                new Plano(4.5f, new Vector3(-22f, 9f, -26f), new Vector3(-14f, 6f, -8f), new Vector3(0f, 2f, 10f), new Vector3(0f, 4f, 60f), "CAPITAN LUNA", "Convoy en la represa. Las turbinas llegaron enteras."),
                 new Plano(5f, new Vector3(26f, 16f, -30f), new Vector3(34f, 30f, -46f), new Vector3(20f, 20f, 0f), new Vector3(0f, 14f, 70f), "SOSA", "Buen pulso, artillero. Volvemos a casa antes de que prendan las luces."),
             };
         }
@@ -232,7 +232,7 @@ namespace SP.Secuencias
             {
                 TrenLlego = true;
                 convoy = Mathf.Max(0f, convoy - 40f);
-                Hud.Cartel("EL TREN EMBISTIÓ AL CONVOY", 3f);
+                Hud.Cartel("EL TREN EMBISTIO AL CONVOY", 3f);
             }
             if (!TrenDetenido && !TrenLlego) return;
             foreach (var v in vagones) if (v.Vivo) Retirar(v);
@@ -357,8 +357,9 @@ namespace SP.Secuencias
 
         protected override void Conducir(float dt)
         {
-            corrimiento = Mathf.Clamp(corrimiento + control.Lado * 8f * dt, -10f, 10f);   // en la puerta que mira a -X, la derecha es +Z
-            subida = Mathf.Clamp(subida + control.Marcha * 7f * dt, -7f, 7f);
+            // En la puerta que mira a -X, la derecha es +Z. El jugador solo pide la esquiva: sin pedido, Sosa vuelve a su puesto.
+            corrimiento = control.Lado != 0f ? Mathf.Clamp(corrimiento + control.Lado * 8f * dt, -10f, 10f) : Mathf.MoveTowards(corrimiento, 0f, 2.5f * dt);
+            subida = control.Marcha != 0f ? Mathf.Clamp(subida + control.Marcha * 7f * dt, -7f, 7f) : Mathf.MoveTowards(subida, 0f, 2f * dt);
             Lateral = corrimiento;
             Avance += Velocidad * dt;
             SeguirTren();

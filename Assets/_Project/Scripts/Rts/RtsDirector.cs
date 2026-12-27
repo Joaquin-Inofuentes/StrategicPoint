@@ -132,6 +132,7 @@ namespace SP.Rts
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
                 Projectile.BandosIguales = false;
+                AiBrain.IAPausada = false;       // Terminar() la pausa: sin esto los otros modos quedan quietos (A02-68)
             }
         }
 

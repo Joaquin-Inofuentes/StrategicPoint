@@ -13,13 +13,27 @@ namespace SP.Bestiario
         public static FichaDeEnemigo Ficha;
         public static bool Activo => Ficha != null;
 
+        public static bool ElPilotoTira;   // para grabar: el soldado que maneja el piloto automatico si tira
+        static GameObject cartel;
+
         static ArenaDeOlas arena;
         static InfectadoDeBestiario bicho;
         static float espera;
         static int creados;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Ficha = null; arena = null; bicho = null; }
+        static void Reiniciar() { Ficha = null; arena = null; bicho = null; cartel = null; ElPilotoTira = false; }
+
+        // Cambia de tipo sin salir de la arena: se va el que esta y aparece el nuevo, con su ficha.
+        public static void Cambiar(FichaDeEnemigo f)
+        {
+            Ficha = f;
+            if (arena == null) return;
+            if (bicho != null) { arena.Especiales.Remove(bicho); bicho.Retirar(); ReservaDeBestias.Devolver(bicho); bicho = null; }
+            CampoDePeligros.Limpiar();
+            espera = 0.5f;
+            if (cartel != null) { Object.Destroy(cartel); cartel = Cartel(arena.transform); }
+        }
 
         public static bool PuedeTirar(Infectado blanco) => !Activo || blanco is InfectadoDeBestiario b && b.Presa != null;
 
@@ -27,7 +41,7 @@ namespace SP.Bestiario
         public static bool Paso(ArenaDeOlas a, float dt)
         {
             if (!Activo) return false;
-            if (arena != a) { arena = a; bicho = null; espera = 1.5f; if (Application.isPlaying) Cartel(a.transform); }
+            if (arena != a) { arena = a; bicho = null; espera = 1.5f; if (Application.isPlaying) cartel = Cartel(a.transform); }
             foreach (var s in a.Supervivientes)
                 if (!s.EnPie) s.Reponer(a.Puestos[s.Jugador].position, SupervivienteZombi.VidaMaxima);
             if (bicho != null && a.Especiales.Contains(bicho) && (bicho.Salud.IsAlive || bicho.PorVolver)) return true;

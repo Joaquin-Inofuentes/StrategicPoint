@@ -40,11 +40,46 @@ namespace SP.EditorTools
             EditorApplication.update += Paso;
             Application.logMessageReceived -= Contar;
             Application.logMessageReceived += Contar;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= Anotar;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += Anotar;
         }
+
+        static Camera dibujando;
+        static void Anotar(UnityEngine.Rendering.ScriptableRenderContext c, Camera cam) => dibujando = cam;
 
         static void Contar(string texto, string pila, LogType tipo)
         {
-            if (texto.Contains("visible additional lights")) avisos++;
+            if (!texto.Contains("visible additional lights")) return;
+            if (avisos++ == 0) Volcar();
+        }
+
+        // Las luces encendidas cuyo alcance toca la vista de la camara, agrupadas por "padre/luz".
+        static void Volcar()
+        {
+            var cam = Camera.main != null ? Camera.main : (Camera.allCamerasCount > 0 ? Camera.allCameras[0] : null);
+            if (cam == null) return;
+            var planos = GeometryUtility.CalculateFrustumPlanes(cam);
+            var grupos = new System.Collections.Generic.SortedDictionary<string, int>();
+            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (!l.enabled || l.type == LightType.Directional) continue;
+                if (!GeometryUtility.TestPlanesAABB(planos, new Bounds(l.transform.position, Vector3.one * l.range * 2f))) continue;
+                string clave = System.Text.RegularExpressions.Regex.Replace((l.transform.parent != null ? l.transform.parent.name : "-") + "/" + l.name, @"[_ ]?\(?-?\d+\)?", "");
+                grupos.TryGetValue(clave, out int n); grupos[clave] = n + 1;
+            }
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in grupos) sb.Append($" {kv.Key}={kv.Value}");
+            foreach (var c in Camera.allCameras)
+            {
+                var pl = GeometryUtility.CalculateFrustumPlanes(c);
+                int n = 0;
+                foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.enabled && l.type != LightType.Directional && GeometryUtility.TestPlanesAABB(pl, new Bounds(l.transform.position, Vector3.one * l.range * 2f))) n++;
+                sb.Append($" | cam {c.name} orto={c.orthographic} destino={(c.targetTexture != null ? c.targetTexture.name : "pantalla")} luces={n}");
+            }
+            int dir = 0, on = 0;
+            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled) { if (l.type == LightType.Directional) dir++; else on++; }
+            Debug.Log($"[Luces] dibujando={(dibujando != null ? dibujando.name + " " + dibujando.cameraType : "-")} encendidasAhora={on} soles={dir} cuadro={cuadros}:{sb}");
         }
 
         static int Encendidas()

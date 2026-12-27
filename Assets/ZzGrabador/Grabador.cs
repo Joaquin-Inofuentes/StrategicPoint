@@ -54,7 +54,7 @@ public partial class Grabador : MonoBehaviour
         Application.runInBackground = true;
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
-        if (modo == "desfile") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
+        if (modo == "exhibicion") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
         Time.captureFramerate = Fps;
         logv = new StreamWriter(salida + ".log") { AutoFlush = true };
         Application.logMessageReceived += AlLog;
@@ -66,12 +66,16 @@ public partial class Grabador : MonoBehaviour
         StartCoroutine(Grabar()); StartCoroutine(Jugar());
     }
 
+    Texture2D cuadro;
     IEnumerator Grabar()
     {
         while (!fin)
         {
             yield return new WaitForEndOfFrame();
-            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            // Captura con ReadPixels a una textura RGB24 propia: con OpenGL, CaptureScreenshotAsTexture devuelve un formato que no es
+            // rgb24/argb/rgba y el video salia triplicado y rayado. (Arreglo tomado del grabador de sub21.)
+            if (cuadro == null) cuadro = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            var t = cuadro; t.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0, false);
             if (ff == null)
             {
                 var pix = t.format == TextureFormat.RGB24 ? "rgb24" : t.format == TextureFormat.ARGB32 ? "argb" : "rgba";
@@ -84,7 +88,7 @@ public partial class Grabador : MonoBehaviour
                 AudioRenderer.Render(buf);
                 var bytes = new byte[buf.Length * 4]; Buffer.BlockCopy(buf.ToArray(), 0, bytes, 0, bytes.Length); pcm.Write(bytes, 0, bytes.Length);
             }
-            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length); Destroy(t);
+            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length);
             if (++cuadros % (Fps * 30) == 0) Log("marca de tiempo del video; escena=" + SceneManager.GetActiveScene().name + EstadoTxt());
         }
     }
@@ -100,7 +104,9 @@ public partial class Grabador : MonoBehaviour
             case "n3": return "SC_Nivel3";
             case "n4": return "SC_Nivel4";
             case "n5": return "SC_Nivel5";
-            case "dominio": return "SC_Dominio"; case "desfile": case "bruma": return "SC_DominioBruma";
+            case "dominio": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
+            case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
+            case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             default: return "SC_Operacion";
         }
     }
@@ -124,6 +130,8 @@ public partial class Grabador : MonoBehaviour
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
+        if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
+        if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
@@ -136,13 +144,13 @@ public partial class Grabador : MonoBehaviour
         }
         Log("Jugador listo: " + (PlayerInputDriver.Activo != null));
         yield return Espera(3f);
-        if (modo == "desfile") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
+        if (modo == "exhibicion") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
         yield return Cerrar();
     }
 
     IEnumerator Cerrar()
     {
-        int hasta = cuadros + Fps * (modo == "desfile" ? 1 : 8); while (cuadros < hasta) yield return null;
+        int hasta = cuadros + Fps * (modo == "exhibicion" ? 1 : 8); while (cuadros < hasta) yield return null;
         fin = true; yield return null; yield return null;
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(30000); }
         AudioRenderer.Stop(); pcm.Close();
