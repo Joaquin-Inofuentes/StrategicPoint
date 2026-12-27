@@ -389,6 +389,10 @@ namespace SP.Rts
             for (int i = 0; i < 4; i++) yield return null;
             yield return Guardar(camara, "menu_principal");
             if (boton == null) { Anotar("FALLO: falta el boton RTS en el menu"); errores++; yield break; }
+            // Al irse del RTS no puede quedar nada puesto para otros modos (A02-68). La partida termino, o sea que la IA esta pausada.
+            Destroy(d);
+            yield return null;
+            Comprobar(!SP.Ai.AiBrain.IAPausada && !SP.Combat.Projectile.BandosIguales, $"al salir del RTS no queda la IA pausada ({SP.Ai.AiBrain.IAPausada}) ni los bandos iguales ({SP.Combat.Projectile.BandosIguales})");
             boton.onClick.Invoke();
             for (int i = 0; i < 4; i++) yield return null;
             yield return Guardar(camara, "menu_rts");
