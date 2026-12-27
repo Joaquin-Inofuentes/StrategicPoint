@@ -8,7 +8,7 @@ using SP.Zombis.Olas;
 // -bot desfile (el desfile del bestiario) y -bot poligono (la practica contra un tipo elegido, cambiando cada 20 s).
 public partial class Grabador
 {
-    static readonly string[] EnElPoligono = { "capataz", "toro", "tendido", "dogo", "medusa", "chimenea", "cisterna", "montana" };
+    static readonly string[] EnElPoligono = { "capataz", "caldera", "tendido", "relicario", "medusa", "chimenea", "cisterna", "montana" };
 
     IEnumerator Bestiario(string escena)
     {
