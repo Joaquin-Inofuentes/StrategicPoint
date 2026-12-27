@@ -105,6 +105,7 @@ public partial class Grabador : MonoBehaviour
             case "n4": return "SC_Nivel4";
             case "n5": return "SC_Nivel5";
             case "dominio": return "SC_Dominio"; case "desfile": case "bruma": return "SC_DominioBruma";
+            case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
             default: return "SC_Operacion";
         }
     }
@@ -128,6 +129,7 @@ public partial class Grabador : MonoBehaviour
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
+        if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
