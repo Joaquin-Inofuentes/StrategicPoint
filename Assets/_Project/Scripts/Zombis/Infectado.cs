@@ -33,6 +33,7 @@ namespace SP.Zombis
         public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
         public int Id { get; private set; }
         public float Muerto { get; private set; }   // segundos desde que murio
+        public void Renumerar(int indice) => Id = PrimerId + indice;   // al reusar uno retirado
 
         protected float Reloj => reloj;
         protected NavMeshPath camino;

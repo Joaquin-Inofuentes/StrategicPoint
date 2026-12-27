@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SP.Zombis;
 using UnityEngine;
 
@@ -12,8 +13,17 @@ namespace SP.Bestiario
         static void Reiniciar() => Activo = false;
 
         public const int ComunesPorBestia = 2;
+        public const int Tope = 6;            // bestias vivas a la vez, sumando todos los tipos
         public const float Mordida = 0.6f;   // vienen ademas de los especiales de siempre: pegan menos
         public static int Cuantos(int ola) => Mathf.Min(1 + ola, 10);
+
+        public static int Vivas(IReadOnlyList<Infectado> especiales, string id = null)
+        {
+            int n = 0;
+            for (int i = 0; i < especiales.Count; i++)
+                if (especiales[i] is InfectadoDeBestiario b && (b.Salud.IsAlive || b.PorVolver) && (id == null || b.Ficha.Id == id)) n++;
+            return n;
+        }
 
         // Las primeras olas traen solo cuerpos chicos; desde la tercera, cualquiera.
         public static FichaDeEnemigo Elegir(int ola, System.Random azar)

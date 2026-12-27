@@ -43,7 +43,7 @@ namespace SP.Bestiario
         void Armar(Action volver)
         {
             titulo = Texto("Titulo", 0.02f, 0.91f, 0.98f, 0.99f, 26, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter);
-            titulo.text = $"BESTIARIO  ·  {CatalogoDeEnemigos.Todos.Count} tipos" + (CatalogoDeEnemigos.Distintos >= 0 ? $"  ·  {CatalogoDeEnemigos.Distintos} distintos, el resto variantes" : "");
+            titulo.text = CatalogoDeEnemigos.Distintos < 0 ? "BESTIARIO" : $"BESTIARIO  ·  {CatalogoDeEnemigos.Distintos} TIPOS  ·  {CatalogoDeEnemigos.Todos.Count - CatalogoDeEnemigos.Distintos} VARIANTES";
             for (int i = 0; i < familias.Length; i++)
             {
                 int n = i;
@@ -60,12 +60,18 @@ namespace SP.Bestiario
             marco.transform.SetParent(transform, false);
             Anclar((RectTransform)marco.transform, 0.4f, 0.15f, 0.66f, 0.89f);
             vista = marco.AddComponent<VistaDeBestia>();
-            detalle = Texto("Detalle", 0.675f, 0.15f, 0.985f, 0.89f, 15, new Color(0.9f, 0.92f, 0.95f), TextAnchor.UpperLeft);
+            detalle = Texto("Detalle", 0.675f, 0.25f, 0.985f, 0.89f, 15, new Color(0.9f, 0.92f, 0.95f), TextAnchor.UpperLeft);
             detalle.supportRichText = true;
             Boton("OlasDelBestiario", "JUGAR OLAS CON EL BESTIARIO", 0.18f, 0.03f, 0.385f, 0.11f, 16, () =>
             {
-                BestiarioEnOlas.Activo = true;
+                BestiarioEnOlas.Activo = true; BestiarioPoligono.Ficha = null;
                 GameLog.Line("Se selecciono la supervivencia con el bestiario");
+                SceneLoader.Cargar(MenuDeOlas.Escena(MenuDeOlas.Arenas[0]));
+            });
+            Boton("Poligono", "ENFRENTARLO EN EL POLIGONO", 0.675f, 0.15f, 0.985f, 0.23f, 16, () =>
+            {
+                BestiarioEnOlas.Activo = false; BestiarioPoligono.Ficha = Elegida;
+                GameLog.Line("Se abre el poligono con " + Elegida.Id);
                 SceneLoader.Cargar(MenuDeOlas.Escena(MenuDeOlas.Arenas[0]));
             });
             Button campana = null;

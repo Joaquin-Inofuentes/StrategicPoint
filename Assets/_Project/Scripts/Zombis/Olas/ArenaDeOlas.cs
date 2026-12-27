@@ -227,7 +227,7 @@ namespace SP.Zombis.Olas
         // ------------------------------------------------------------ olas
         public void EmpezarOla()
         {
-            if (Estado != EstadoDeOlas.Preparacion) return;
+            if (Estado != EstadoDeOlas.Preparacion || BestiarioPoligono.Activo) return;
             Ola++;
             SP.Adaptativa.Adaptacion.EntreEncuentros();
             pendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Cantidad(Ola, Jugadores));
@@ -280,16 +280,20 @@ namespace SP.Zombis.Olas
                 proximoSalado = FormulaDeOlas.Intervalo(Ola);
             }
             proximaBestia -= dt;
-            if (bestiasPendientes > 0 && proximaBestia <= 0f && ElegirAparicion(out var donde))
+            if (bestiasPendientes > 0 && proximaBestia <= 0f && BestiarioEnOlas.Vivas(Especiales) < BestiarioEnOlas.Tope && ElegirAparicion(out var donde))
             {
-                bestiasPendientes--; proximaBestia = 4f;
                 var ficha = BestiarioEnOlas.Elegir(Ola, azar);
-                // Las de sitio fijo no caminan hasta la arena: brotan adentro, delante de una entrada.
-                if (ficha.Locomocion == Locomocion.Fijo) donde = Vector3.MoveTowards(Entradas[azar.Next(Entradas.Length)].position, Vector3.zero, 5f);
-                var bestia = InfectadoDeBestiario.Crear(especiales, ficha, 700 + especialesCreados++);
-                Sumar(bestia, donde);
-                bestia.Mordida = BestiarioEnOlas.Mordida;
-                Avisar("Aparece: " + ficha.Nombre);
+                if (BestiarioEnOlas.Vivas(Especiales, ficha.Id) >= ficha.TopeSimultaneo) proximaBestia = 0.5f;   // ya hay su tope: se elige otro enseguida
+                else
+                {
+                    bestiasPendientes--; proximaBestia = 4f;
+                    // Las de sitio fijo no caminan hasta la arena: brotan adentro, delante de una entrada.
+                    if (ficha.Locomocion == Locomocion.Fijo) donde = Vector3.MoveTowards(Entradas[azar.Next(Entradas.Length)].position, Vector3.zero, 5f);
+                    var bestia = ReservaDeBestias.Tomar(especiales, ficha, 700 + especialesCreados++);
+                    Sumar(bestia, donde);
+                    bestia.Mordida = BestiarioEnOlas.Mordida;
+                    Avisar("Aparece: " + ficha.Nombre);
+                }
             }
             proximoEspecial -= dt;
             if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes + zancudosPendientes + odresPendientes <= 0 || !ElegirAparicion(out var q)) return;
@@ -405,7 +409,8 @@ namespace SP.Zombis.Olas
                 var e = Especiales[i];
                 e.Paso(dt, Supervivientes);
                 if (e.Muerto <= HordaZombi.SegundosDeCuerpoEnElPiso) continue;
-                e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e); Destruir(e.gameObject);
+                e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e);
+                if (e is InfectadoDeBestiario usada) ReservaDeBestias.Devolver(usada); else Destruir(e.gameObject);
             }
             CampoDePeligros.Paso(dt, Supervivientes);
             var vivos = Infectado.Vivos;
@@ -428,7 +433,8 @@ namespace SP.Zombis.Olas
                 Sonar("caida");
                 return;
             }
-            if (Estado == EstadoDeOlas.Preparacion)
+            if (BestiarioPoligono.Paso(this, dt)) { }
+            else if (Estado == EstadoDeOlas.Preparacion)
             {
                 Reloj -= dt;
                 if (Reloj <= 0f) EmpezarOla();
