@@ -139,6 +139,7 @@ namespace SP.Moba
                 if (e.Tipo != TipoDeEvento.Anuncio && e.Tipo != TipoDeEvento.Aviso && !Sim.Visible(e.A, Yo.Bando)) continue;
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
                 SP.Vfx.VfxModos.Moba(e);
+                SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:
@@ -163,7 +164,6 @@ namespace SP.Moba
                     case TipoDeEvento.Curacion: Vista.Onda(e.A, e.Radio, e.Color); break;
                     case TipoDeEvento.SubeNivel:
                         Vista.Onda(e.A, 2.6f, new Color(1f, 0.82f, 0.25f), 0.7f);
-                        if (e.Unidad == Yo) Sonar(SfxKind.Logro, 0.8f);
                         break;
                     case TipoDeEvento.Anuncio: Hud.Anuncio(e.Texto, e.Color); break;
                     case TipoDeEvento.Aviso:

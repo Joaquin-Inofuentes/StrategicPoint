@@ -67,17 +67,25 @@ namespace SP.EditorTools
         {
             var (a, c) = JuegoMoba.Equipos(11, 0);
             var sim = new SimMoba(11, a, c, SP.Moba.Dificultad.Normal, SP.Moba.Dificultad.Facil) { GuardarEventos = false };
-            var yo = sim.Heroes[1];
+            var yo = sim.Heroes[0];
             yo.Bot.Activo = false;
-            var ruta = MapaMoba.Ruta(1, yo.Bando);
-            return prueba(SP.Tutorial.Modos.ModoMoba.Crear(sim, yo), i =>
+            yo.ElijeSusRangos = true;
+            var ruta = MapaMoba.Ruta(0, yo.Bando);
+            return prueba(SP.Tutorial.Modos.ModoMoba.Crear(sim, () => yo), i =>
             {
-                if (i == 0 && yo.Orden != SP.Moba.Orden.Mover) sim.OrdenMover(yo, ruta[1]);
-                else if (i == 1) sim.OrdenAvanzar(yo, ruta[1]);
-                else if (i >= 2)
+                // El bot no cae: aca se prueban las condiciones de los pasos, no el combate.
+                if (yo.Viva) yo.Vida = yo.VidaMax;
+                switch (i)
                 {
-                    yo.Bot.Activo = true;
-                    if (i == 4 && sim.PuedeComprar(yo)) for (int k = 0; k < DatosMoba.Objetos.Length; k++) if (sim.Comprar(yo, k)) break;
+                    case 0: if (yo.Orden != SP.Moba.Orden.Mover) sim.OrdenMover(yo, ruta[1]); break;
+                    case 1: yo.Mana = yo.ManaMax; sim.Lanzar(yo, 0, yo.Pos + yo.Mira * 4f, sim.MasCercano(yo.Pos, 30f, x => x.Bando != yo.Bando && !x.EsEstructura)); break;
+                    case 2: sim.AdelantarTren(); yo.Pos = MapaMoba.Bases[(int)yo.Bando]; break;   // lejos de la via
+                    case 3: if (sim.ConvoyActivo) yo.Pos = sim.ConvoyPos; break;
+                    case 4: sim.Experiencia(yo, 400); if (SimMoba.PuntosLibres(yo) > 0) sim.SubirRango(yo, sim.RangoSugerido(yo)); break;
+                    case 5:
+                        foreach (var h in sim.Heroes) if (h.Bando == yo.Bando && h != yo && sim.Relevar(yo, h)) { yo = h; break; }
+                        break;
+                    case 6: yo.Bot.Activo = true; break;
                 }
                 sim.Paso(0.05f);
             }, sim);
@@ -232,16 +240,23 @@ namespace SP.EditorTools
             }
         }
 
+        static readonly Vector3 TutSotano = new Vector3(-13f, 0f, 16.5f);   // el primer resguardo marcado
+
         static void TutTemporal(NivelTemporal n, int paso)
         {
             switch (paso)
             {
                 case 0: TutMando(n, new Vector2(0f, 1f)); break;
                 case 1: TutUsar(n, n.Interacciones[0]); break;
-                case 2: TutUbicar(n, new Vector3(4f, 0f, 10f)); TutMando(n); break;   // detras de una tapia (el viento sopla del oeste)
-                case 3: TutUsar(n, n.Interacciones.Take(3).First(x => !x.Hecha)); break;
-                case 4: TutUsar(n, n.Interacciones[3]); break;
-                case 5: TutUbicar(n, new Vector3(0f, 0f, 90f)); TutMando(n); break;   // la pista
+                case 2: TutUbicar(n, TutSotano); TutMando(n); break;
+                case 3:
+                    // Se queda en el resguardo hasta el ojo y ahi camina.
+                    if (n.Huracan.Fase == FaseDelHuracan.Ojo) TutMando(n, new Vector2(0f, -1f));   // sale por el lado abierto
+                    else { TutUbicar(n, TutSotano); TutMando(n); }
+                    break;
+                case 4: TutUsar(n, n.Interacciones.Take(3).First(x => !x.Hecha)); break;
+                case 5: TutUsar(n, n.Interacciones[3]); break;
+                case 6: TutUbicar(n, new Vector3(0f, 0f, 90f)); TutMando(n); break;   // la pista
             }
         }
 
@@ -286,6 +301,26 @@ namespace SP.EditorTools
             finally { BestiarioEnOlas.Activo = activo; }
         });
 
+        static string TutPoligono(Func<PrimerosPasos, Action<int>, ArenaDeOlas, string> prueba) => ConArena(MenuDeOlas.Arenas[0], a =>
+        {
+            var antes = BestiarioPoligono.Ficha;
+            try
+            {
+                BestiarioPoligono.Ficha = CatalogoDeEnemigos.Todos[0];
+                a.Automatico = true;
+                var yo = a.Supervivientes[0];
+                return prueba(SP.Tutorial.Modos.ModoPoligono.Crear(a), i =>
+                {
+                    // Primero se ve vivo (la condicion lo mira entre paso y paso) y en la vuelta siguiente cae.
+                    bool estaba = a.Especiales.Exists(e => e is InfectadoDeBestiario && e.Salud.IsAlive);
+                    a.Paso(0.05f);
+                    if (i == 1) yo.Teletransportar(yo.transform.position + Vector3.forward * 0.4f);
+                    if (i >= 2 && estaba) foreach (var e in a.Especiales) if (e is InfectadoDeBestiario && e.Salud.IsAlive) { e.Salud.TakeDamage(999999, -1); break; }
+                }, a);
+            }
+            finally { BestiarioPoligono.Ficha = antes; }
+        });
+
         // Recorre todos los modos: "usar" recibe el tutorial y su bot.
         static List<string> TutTodos(Func<PrimerosPasos, Action<int>, string> usar)
         {
@@ -300,6 +335,7 @@ namespace SP.EditorTools
             Sumar(TutAmbiente<NivelVias>(SP.Tutorial.Modos.ModoVias.Crear, TutVias, (t, bot, _) => usar(t, bot)));
             Sumar(TutAmbiente<NivelTemporal>(SP.Tutorial.Modos.ModoTemporal.Crear, TutTemporal, (t, bot, _) => usar(t, bot)));
             Sumar(TutBestiario((t, bot, _) => usar(t, bot)));
+            Sumar(TutPoligono((t, bot, _) => usar(t, bot)));
             return f;
         }
 
@@ -323,7 +359,7 @@ namespace SP.EditorTools
         {
             var f = TutTodos((t, bot) =>
             {
-                if (t.Id != "bestiario") return TutCompletar(t, bot, t.Id == "moba" ? 60000 : 20000);
+                if (t.Id != "bestiario") return TutCompletar(t, bot, t.Id == "moba" ? 60000 : 30000);
                 // La pantalla solo cubre los tres primeros pasos; el resto ocurre en la arena (abajo).
                 for (int n = 0; n < 100 && t.Indice < 3; n++) { if (!t.Revisar()) bot(t.Indice); }
                 return t.Indice == 3 ? null : "bestiario: la pantalla queda en el paso " + (t.Indice + 1);

@@ -81,6 +81,7 @@ namespace SP.Dominio
         Font fuente;
         Text puntosPropios, puntosRivales, reloj, creditos, aviso, objetivoTexto, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
         RectTransform tiendaPanel, resultado;
+        Canvas lienzo;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
         readonly List<Articulo> articulos = new List<Articulo>();
         readonly List<Image> destinos = new List<Image>();   // [0] conmigo, [1..] banderas
@@ -255,6 +256,8 @@ namespace SP.Dominio
         void Update()
         {
             if (marcador == null) return;
+            if (lienzo == null && Raiz != null) lienzo = Raiz.GetComponentInParent<Canvas>();
+            SP.UI.Modos.EstiloDeModo.ApartarHud(lienzo);
             LeerTeclas(Keyboard.current);
             Tick(Time.unscaledDeltaTime);
         }

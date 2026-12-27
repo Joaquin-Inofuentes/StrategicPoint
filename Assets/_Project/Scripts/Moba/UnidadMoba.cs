@@ -25,6 +25,8 @@ namespace SP.Moba
         public int Carril = -1, Nivel, Punto, Clase;
         public Vector2[] Ruta;
         public Vector2 Guarida;
+        public NeutralMoba Neutral;     // solo en los de campamento
+        public int Campo;
         public float Vence, Rampa;
         public UnidadHeroe Dueno;
     }
@@ -47,6 +49,8 @@ namespace SP.Moba
         public readonly Mejoras Bono = new Mejoras();
         public readonly Dictionary<UnidadHeroe, float> Agresores = new Dictionary<UnidadHeroe, float>();
         public float AgredioAHeroe = -99f, UltimoDano = -99f;
+        public NeutralMoba Ventaja;              // la ultima ganada en un campamento
+        public float VentajaHasta;
         public bool ElijeSusRangos;              // lo maneja una persona: los puntos de habilidad quedan libres hasta que elija
 
         public Orden Orden;
