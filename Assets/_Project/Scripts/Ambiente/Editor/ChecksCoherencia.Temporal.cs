@@ -127,6 +127,61 @@ namespace SP.EditorTools
             return null;
         }
 
+        [Coherencia("COH-AMB-08 cada peligro avisa al menos 3 s antes de poder danar (R10)")]
+        static string AmbienteAvisos()
+        {
+            LimpiarPeligros();
+            const float dt = 1f / 30f;
+            var suelo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            suelo.transform.position = new Vector3(0f, -0.5f, 0f); suelo.transform.localScale = new Vector3(100f, 1f, 100f);
+
+            var tren = PeligroDePrueba<TrenPeligroso>(t => { t.Origen = new Vector3(-60f, 0f, 20f); t.Destino = new Vector3(60f, 0f, 20f); t.Espera = 1f; });
+            float avisoTren = 0f;
+            while (tren.Fase != FaseDelTren.Paso && avisoTren < 20f) { tren.Paso(dt); if (tren.Fase == FaseDelTren.Aviso) avisoTren += dt; }
+            LimpiarPeligros();
+
+            var huracan = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Niebla = false; x.Centro = Vector3.zero; });
+            float avisoHuracan = 0f;
+            while (huracan.Fase != FaseDelHuracan.Rafaga && avisoHuracan < 20f) { huracan.Paso(dt); if (huracan.Fase == FaseDelHuracan.Aviso) avisoHuracan += dt; }
+            LimpiarPeligros();
+
+            var heli = PeligroDePrueba<HelicopteroDeAtaque>(x => { x.Ancla = Vector3.zero; x.EntreRafagas = 0.5f; });
+            var blanco = MunecoDeAmbiente(Vector3.zero);
+            blanco.gameObject.AddComponent<SP.Zombis.SupervivienteZombi>().enabled = false;
+            float avisoHeli = 0f;
+            while (heli.TirosHechos == 0 && avisoHeli < 20f) { Physics.SyncTransforms(); heli.Paso(dt); if (heli.Fase == FaseDelHeli.Fijando) avisoHeli += dt; }
+            LimpiarPeligros();
+
+            Debug.Log($"[Ambiente] avisos: tren {avisoTren:0.00}s huracan {avisoHuracan:0.00}s helicoptero {avisoHeli:0.00}s");
+            const float minimo = 3f - 2f * dt;
+            return avisoTren >= minimo && avisoHuracan >= minimo && avisoHeli >= minimo ? null
+                : $"tren {avisoTren:0.00}s, huracan {avisoHuracan:0.00}s, helicoptero {avisoHeli:0.00}s";
+        }
+
+        [Coherencia("COH-AMB-09 la tormenta de la cuenca: apagada por defecto, empuja afuera, no en el refugio, y desvia el rayo")]
+        static string AmbienteTormentaDeCuenca()
+        {
+            LimpiarPeligros();
+            if (PlayerPrefs.GetInt(TormentaDeCuenca.Clave, 0) == 0 && TormentaDeCuenca.Activada) return "activada sin pedirlo";
+            var recto = Vector3.forward;
+            if (Viento.DesviarTiro(Vector3.zero, recto) != recto) return "sin viento desvio el tiro";
+            var nivel = new GameObject("cuenca").AddComponent<SP.Zombis.NivelCuenca>();
+            nivel.CentroDelRefugio = new Vector3(0f, 1.05f, 127f); nivel.TamanoDelRefugio = new Vector3(15.4f, 4f, 9.4f);
+            var h = TormentaDeCuenca.Crear(nivel, nivel.transform);
+            var afuera = MunecoDeAmbiente(new Vector3(0f, 0f, 40f));
+            var adentro = MunecoDeAmbiente(new Vector3(0f, 0f, 127f));
+            CorrerPeligro(h, h.SegundosDeCalma + h.SegundosDeAviso + 2f);
+            if (h.Rafagas < 1) return "sin rafaga";
+            if (afuera.transform.position.x < 1f) return "no empujo afuera: " + afuera.transform.position.x;
+            if ((adentro.transform.position - new Vector3(0f, 0f, 127f)).magnitude > 0.01f) return "empujo dentro del refugio";
+            float angulo = Vector3.Angle(recto, Viento.DesviarTiro(new Vector3(0f, 1.6f, 40f), recto));
+            if (angulo < 0.5f || angulo > 8f) return "desvio del rayo fuera de rango: " + angulo;
+            if (Viento.DesviarTiro(new Vector3(0f, 1.6f, 127f), recto) != recto) return "desvia dentro del refugio";
+            LimpiarPeligros();
+            Object.DestroyImmediate(nivel.gameObject);
+            return null;
+        }
+
         static string GanarNivel<T>(out T nivel) where T : NivelAmbiente
         {
             LimpiarPeligros();

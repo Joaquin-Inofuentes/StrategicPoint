@@ -138,7 +138,13 @@ namespace SP.Ambiente
 
         public static void SonarEn(string id, Vector3 donde, float volumen = 1f)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(Sonido(id), donde, volumen * Volumen);
+            // No PlayClipAtPoint: su caida logaritmica desde 1 m deja un aviso a 25 m en un 4 % de volumen.
+            if (!Application.isPlaying) return;
+            var go = new GameObject("son_" + id);
+            go.transform.position = donde;
+            var a = Fuente(go.transform, id, false, 140f, volumen);
+            a.Play();
+            UnityEngine.Object.Destroy(go, a.clip.length + 0.1f);
         }
 
         public static AudioClip Sonido(string id)

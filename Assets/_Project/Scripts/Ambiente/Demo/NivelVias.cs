@@ -24,7 +24,7 @@ namespace SP.Ambiente
 
         protected override void Construir()
         {
-            Ambiente(new Color(0.05f, 0.07f, 0.12f), new Color(0.3f, 0.34f, 0.46f), 0.7f, new Color(0.65f, 0.72f, 1f), 38f, 0.008f);
+            Ambiente(new Color(0.05f, 0.07f, 0.12f), new Color(0.44f, 0.49f, 0.64f), 1.1f, new Color(0.65f, 0.72f, 1f), 38f, 0.008f);
             var suelo = KitDeAmbiente.Solido("tierra", new Color(0.19f, 0.18f, 0.16f), 0.15f);
             var muro = KitDeAmbiente.Solido("muro", new Color(0.27f, 0.25f, 0.24f));
             var cont = new[] { KitDeAmbiente.Solido("cont_a", new Color(0.45f, 0.14f, 0.1f), 0.35f, 0.3f), KitDeAmbiente.Solido("cont_b", new Color(0.1f, 0.28f, 0.4f), 0.35f, 0.3f), KitDeAmbiente.Solido("cont_c", new Color(0.35f, 0.33f, 0.12f), 0.35f, 0.3f) };
