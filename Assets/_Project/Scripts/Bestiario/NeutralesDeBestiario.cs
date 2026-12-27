@@ -91,7 +91,8 @@ namespace SP.Bestiario
             go.transform.SetParent(transform, false);
             var cc = go.AddComponent<CharacterController>(); cc.height = 2f; cc.radius = 0.3f; cc.detectCollisions = false;
             x = go.AddComponent<SupervivienteZombi>();
-            x.Jugador = sombras.Count; x.SeLevantaSolo = false; x.Preparar();
+            x.Jugador = 100 + sombras.Count; x.SeLevantaSolo = false;   // nunca el jugador local: el medidor adaptativo la tomaba por el (A08-09)
+            x.Preparar();
             foreach (var c in s.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(cc, c);
             return sombras[s] = x;
         }

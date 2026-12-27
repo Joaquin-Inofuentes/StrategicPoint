@@ -20,11 +20,20 @@ namespace SP.Ambiente
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 2f);
 
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoTemporal.Iniciar(this);
+        // sub06: cada texto con numero se arma una sola vez.
+        static readonly System.Collections.Generic.Dictionary<int, string> objetivos = new System.Collections.Generic.Dictionary<int, string>();
+        static string Guardado(int cual, int n)
+        {
+            if (!objetivos.TryGetValue(cual * 1000 + n, out var s))
+                objetivos[cual * 1000 + n] = s = cual == 0 ? $"Juntá combustible ({n}/3) · las paredes te cubren de las ráfagas" : $"Aguantá: el helicóptero aliado te cubre ({n} s)";
+            return s;
+        }
+
         public override string TextoDelObjetivo()
         {
-            if (Bidones < 3) return $"Juntá combustible ({Bidones}/3) · las paredes te cubren de las ráfagas";
+            if (Bidones < 3) return Guardado(0, Bidones);
             if (!Encendido) return "Encendé el generador de la baliza, al norte";
-            if (Aguante < SegundosDeEspera) return $"Aguantá: el helicóptero aliado te cubre ({Mathf.CeilToInt(SegundosDeEspera - Aguante)} s)";
+            if (Aguante < SegundosDeEspera) return Guardado(1, Mathf.CeilToInt(SegundosDeEspera - Aguante));
             return "¡Subí! Llegá al helicóptero";
         }
 

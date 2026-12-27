@@ -11,7 +11,7 @@ namespace SP.Vfx
     {
         public static bool EnPrueba;
         public static int Pedidos { get; private set; }   // cuantas veces un modo pidio un efecto
-        static readonly Dictionary<(Transform, EstelaVfx), int> estelas = new Dictionary<(Transform, EstelaVfx), int>();
+        static readonly Dictionary<long, int> estelas = new Dictionary<long, int>();   // sub06: la clave con el enum en una tupla lo encajonaba
         static float proximaGota, proximoHumoDeTren;
 
         static bool Activo
@@ -101,8 +101,9 @@ namespace SP.Vfx
         public static void Seguir(Transform vehiculo, EstelaVfx tipo, float escala)
         {
             if (vehiculo == null || Vfx.Apagado || !(Application.isPlaying || EnPrueba)) return;
-            if (estelas.TryGetValue((vehiculo, tipo), out var id) && VfxNucleo.Existe && VfxNucleo.Actual.Seguidos.Vivo(id)) return;
-            estelas[(vehiculo, tipo)] = Vfx.Estela(vehiculo, tipo, 0f, escala);
+            long clave = ((long)vehiculo.GetHashCode() << 8) | (uint)(int)tipo;
+            if (estelas.TryGetValue(clave, out var id) && VfxNucleo.Existe && VfxNucleo.Actual.Seguidos.Vivo(id)) return;
+            estelas[clave] = Vfx.Estela(vehiculo, tipo, 0f, escala);
         }
 
         // Salpicon a los dos costados y un poco adelante: con la camara detras, lo que queda atras de la rueda no se ve.
