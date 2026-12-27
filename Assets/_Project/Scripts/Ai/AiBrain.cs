@@ -950,6 +950,9 @@ namespace SP.Ai
 
             TickOido(dt);
 
+            // Conducta GOAP opcional (ver AiBrain.Goap.cs).
+            if (TickConducta(dt)) { TickSeparacion(dt); return; }
+
             // WP4 (#087): el aliado herido en combate se repliega (cobertura / medico) disparando; mientras lo hace no persigue ni ataca.
             if (TickHerido(dt)) { TickSeparacion(dt); return; }
 

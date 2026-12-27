@@ -154,3 +154,9 @@ Docs/RONDA_14/entrega/*.rar
 # Licencia Unity (secretos)
 Tools/Licencia/licencia.env
 Tools/Licencia/*.ulf
+
+# Photon: el App ID y el SDK no se versionan (Docs/ACTIVAR_PHOTON.md)
+**/PhotonAppSettings.asset*
+/Assets/Photon/
+/Assets/Photon.meta
+*.unitypackage

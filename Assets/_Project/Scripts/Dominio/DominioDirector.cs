@@ -213,8 +213,8 @@ namespace SP.Dominio
             else if (!apurado && !acorralado && (propias < Desafio.BanderasParaContraofensiva || propias <= suyas)) return;
             relojDeContraofensiva -= dt;
             if (relojDeContraofensiva > 0f) return;
-            relojDeContraofensiva = Desafio.SegundosEntreContraofensivas;
-            int llegan = PedirRefuerzos(cuartelEnemigo.transform.position, Desafio.TamanoDeContraofensiva + (acorralado ? 2 : 0));
+            relojDeContraofensiva = Desafio.SegundosEntreContraofensivas / SP.Adaptativa.Adaptacion.Agresividad;
+            int llegan = PedirRefuerzos(cuartelEnemigo.transform.position, SP.Adaptativa.Adaptacion.Escalar(Desafio.TamanoDeContraofensiva + (acorralado ? 2 : 0)));
             if (acorralado && Regalar(TipoDeCompra.VehiculoLigero)) llegan++;
             if (llegan == 0) return;
             Contraofensivas++;

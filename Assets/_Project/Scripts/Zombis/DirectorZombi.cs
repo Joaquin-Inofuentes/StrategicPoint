@@ -48,7 +48,7 @@ namespace SP.Zombis
         }
 
         // Pide 'cuantos' infectados; salen de a uno.
-        public void Horda(int cuantos) { pendientes = Mathf.Min(pendientes + Mathf.RoundToInt(cuantos * Tamano), HordaZombi.Tope); Tandas++; porDetras = azar.NextDouble() < 0.75; }
+        public void Horda(int cuantos) { pendientes = Mathf.Min(pendientes + Mathf.RoundToInt(cuantos * Tamano * SP.Adaptativa.Adaptacion.Cantidad), HordaZombi.Tope); Tandas++; porDetras = azar.NextDouble() < 0.75; }
 
         public float IntensidadMaxima()
         {

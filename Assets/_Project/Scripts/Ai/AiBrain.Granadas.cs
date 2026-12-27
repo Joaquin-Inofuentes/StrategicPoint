@@ -20,7 +20,7 @@ namespace SP.Ai
 
         float proximaGranadaIA;
         bool granadasEnemigasAjustadas;
-        public static float RitmoDeGranadasDe(bool aliado) => aliado || !Dificultad.Activa ? 1f : Dificultad.PerfilActual.RitmoDeGranadas;
+        public static float RitmoDeGranadasDe(bool aliado) => aliado || !Dificultad.Activa ? 1f : Dificultad.PerfilActual.RitmoDeGranadas / SP.Adaptativa.Adaptacion.Agresividad;
         float huyendoHasta;
         float suprimidoHasta;
         bool estabaSuprimido;

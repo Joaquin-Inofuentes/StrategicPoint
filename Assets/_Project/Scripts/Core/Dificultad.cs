@@ -148,7 +148,7 @@ namespace SP.Core
         }
 
         // Cantidad de enemigos de una oleada/guarnicion segun la dificultad (x0,75 / x1 / x1,4). Fuera de la partida principal no cambia nada.
-        public static float FactorDeCantidad => Activa && !SinEscala ? Datos(Actual).CantidadDeOleadas : 1f;
+        public static float FactorDeCantidad => Activa && !SinEscala ? Datos(Actual).CantidadDeOleadas * SP.Adaptativa.Adaptacion.Cantidad : 1f;
         public static int Cantidad(int baseN, int minimo = 1)
         {
             if (!Activa || SinEscala || baseN <= 0) return baseN;
@@ -175,7 +175,7 @@ namespace SP.Core
         public static float MultiplicadorDeDano(int atacanteId, Health victima)
         {
             if (!Activa) return 1f;
-            if (SinEscala) return ProteccionDe(victima);
+            if (SinEscala) return ProteccionDe(victima) / AyudaPara(victima);
             var d = Datos(Actual);
             float m = 1f;
 
@@ -206,7 +206,14 @@ namespace SP.Core
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && d.VidaJugador > 0f) m /= d.VidaJugador;
                 if (v != null && v.Brain != null && v.Brain.IsPossessedByPlayer && victima.MaxHealth > 0) m *= FactorPorVidaDelJugador((float)victima.Current / victima.MaxHealth);
             }
-            return m;
+            return m / AyudaPara(victima);
+        }
+
+        // Dificultad adaptativa: menos dano al soldado manejado cuando le esta costando.
+        static float AyudaPara(Health victima)
+        {
+            var v = victima != null ? victima.GetComponent<Soldier>() : null;
+            return v != null && v.Brain != null && v.Brain.IsPossessedByPlayer ? SP.Adaptativa.Adaptacion.Ayuda : 1f;
         }
 
         // Dominio: el soldado que manejas recibe menos dano, y todavia menos con poca vida. Nadie mas se escala.

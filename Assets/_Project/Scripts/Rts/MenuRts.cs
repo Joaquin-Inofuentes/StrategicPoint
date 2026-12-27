@@ -4,7 +4,7 @@ using SP.Presentation;
 
 namespace SP.Rts
 {
-    // Entrada del RTS en el menu principal: boton propio (a la izquierda de JUGAR), mapa y dificultad.
+    // Entrada del RTS en el menu principal: boton propio (a la izquierda de la columna, debajo de TEMPORAL), mapa y dificultad.
     public static class MenuRts
     {
         public const string NombreDeBoton = "RtsButton", Panel = "PanelRts";
@@ -16,7 +16,7 @@ namespace SP.Rts
             var rt = (RectTransform)boton.transform;
             var rtJ = (RectTransform)jugar.transform;
             rt.sizeDelta = new Vector2(150f, rtJ.sizeDelta.y);
-            rt.anchoredPosition = rtJ.anchoredPosition - new Vector2(rtJ.sizeDelta.x * 0.5f + 75f + 12f, 0f);
+            rt.anchoredPosition = rtJ.anchoredPosition - new Vector2(rtJ.sizeDelta.x * 0.5f + 75f + 12f, rtJ.sizeDelta.y + 8f);
             boton.onClick.AddListener(() => Abrir(raiz, jugar));
             return boton;
         }

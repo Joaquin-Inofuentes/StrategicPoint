@@ -337,6 +337,14 @@ namespace SP.Combat
 
             var posPrevia = transform.position;
 
+            // Viento de huracanes y tornados (SP.Ambiente): empuja la trayectoria.
+            var deriva = SP.Ambiente.Viento.DerivaDeBala(posPrevia);
+            if (deriva != Vector3.zero)
+            {
+                if (gravity != 0f) velocity += deriva * dt;
+                else transform.rotation = Quaternion.LookRotation(transform.forward * effectiveSpeed + deriva * dt);
+            }
+
             if (gravity != 0f)
             {
                 // Integracion exacta para aceleracion constante (velocity
