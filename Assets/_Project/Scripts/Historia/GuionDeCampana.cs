@@ -185,14 +185,15 @@ namespace SP.Historia
                 Antes = new[]
                 {
                     L(Quien.Kes, "Krell mueve munición por tren hacia el puente. Los trenes no paran por nadie."),
-                    L(Quien.Aldana, "Cortan las balizas, le sacan el blindaje al helicóptero y salen por el norte."),
+                    L(Quien.Aldana, "Cortan las balizas, le sacan el blindaje al helicóptero y lo bajan."),
+                    L(Quien.Aldana, "Después desvían el tren de munición: dos palancas, y a sostener la cabina de señales."),
                     L(Quien.Tadeo, "Las balizas son mías. Las instalé yo. Se apagan con la llave del costado."),
                     L(Quien.Vega, "Mirá a los dos lados antes de cruzar. Me lo decía mi vieja."),
                     L(Quien.Doc, "Por una vez, hacele caso a alguien."),
                 },
                 Despues = new[]
                 {
-                    L(Quien.Kes, "Helicóptero abajo. La playa quedó a oscuras."),
+                    L(Quien.Kes, "Tren desviado. La munición duerme en una vía muerta."),
                     L(Quien.Aldana, "Sin ese tren, el puente tiene poca guardia por unas horas."),
                     L(Quien.Tadeo, "Van a querer volarlo antes de perderlo."),
                     L(Quien.Doc, "Entonces no hay tiempo para dormir. Otra vez."),
@@ -201,6 +202,7 @@ namespace SP.Historia
                 {
                     new Aviso(13f, null, Quien.Aldana, "Primero miren la vía. El helicóptero puede esperar."),
                     new Aviso(75f, null, Quien.Tadeo, "Una baliza menos y el helicóptero se queda sin techo."),
+                    new Aviso(125f, null, Quien.Tadeo, "Las palancas de agujas están una a cada lado. Crucen entre tren y tren."),
                 },
                 Diario = "Libreta de Doc. Contamos vagones toda la noche. Nadie se durmió: el suelo temblaba cada pocos minutos.",
             },

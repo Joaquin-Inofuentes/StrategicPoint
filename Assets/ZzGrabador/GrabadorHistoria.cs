@@ -93,7 +93,7 @@ public partial class Grabador
         {
             n.Automatico = true;
             var bot = new SP.Ambiente.BotAmbiente(n);
-            int tope = cuadros + Fps * 120;
+            int tope = cuadros + Fps * 220;   // con la fase de las agujas el piloto tarda unos 3 minutos
             while (n.Estado == SP.Ambiente.EstadoAmbiente.Jugando && cuadros < tope)
             {
                 float dt = Time.deltaTime / 3f;   // el piloto esta medido a pasos cortos

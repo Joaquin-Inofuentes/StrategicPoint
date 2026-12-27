@@ -75,5 +75,7 @@ llevan **el equipo de Tadeo para la antena** (hoy "turbinas de repuesto").
 - Temporal: 5 bidones y aguantar 75 s (189 s con bot, medido por sub12).
 - Vías: 4 balizas, helicóptero con 1100 y segunda fase "desviar el tren de munición" (2 palancas de agujas cruzando las vías, sostener la
   cabina unos 40 s, salir por el norte). Objetivo 2-3 min; sin hacer ni medir todavía.
-- Historia: el guion ya no dice cuántas balizas hay. Los textos de la segunda fase se agregan cuando sub12 entregue el commit.
+- Aplicado por sub12 en 306a5dcd (rama claude/sub12-clima): temporal 189 s y vías 174 s con bot (medido por sub12).
+- Historia: entrada, radio y cierre de vías cuentan las palancas y la cabina. No probado junto con 306a5dcd en esta rama.
+- El clip de historia entregado es anterior: si se regraba, vías dura unos 2 min más y el clip pasa de 240 s.
 
