@@ -152,6 +152,8 @@ namespace SP.Player
         // caja sea un poco de suerte, no una certeza.
         const float ProbabilidadDeSoltar = 0.5f;
         public const float ProbabilidadDeGranada = 0.3f;
+        // Dificultad adaptativa: al que le cuesta le caen mas cajas (x1 apagada, hasta x1,35).
+        public static float ProbabilidadDeSoltarAhora => ProbabilidadDeSoltar * SP.Adaptativa.Adaptacion.Ayuda;
 
         static void OnEnemigoMuerto(EntityDiedEvent evt)
         {
@@ -160,7 +162,7 @@ namespace SP.Player
             if (soldado == null || soldado.Team != TeamId.Enemy) return;
             // C2: una de cada ProbabilidadDeGranada de las bajas suelta ademas una GRANADA (verde) al lado de la municion.
             if (Random.value < ProbabilidadDeGranada) { CrearGranada(soldado.transform.position + new Vector3(0.9f, 0f, 0.3f)); GranadasSoltadas++; }
-            if (Random.value > ProbabilidadDeSoltar) return;
+            if (Random.value > ProbabilidadDeSoltarAhora) return;
             Crear(soldado.transform.position);
         }
     }

@@ -79,7 +79,8 @@ namespace SP.Zombis
                         if (!SinAtajos && (d > 30f || (d > 12f && trabado > 4f))) { yo.Teletransportar(guia.transform.position - guia.transform.forward * 1.2f); trabado = 0f; cuantas = 0; }
                     }
                 }
-                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar) { c.Habilidad = true; moverse = false; }
+                // Con un bulto en las manos no se puede curar: antes se quedaba parado intentandolo y el capitulo 6 no terminaba.
+                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar && !yo.Cargando) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 

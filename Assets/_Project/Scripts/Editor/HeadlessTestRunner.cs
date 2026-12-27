@@ -172,7 +172,7 @@ namespace SP.EditorTools
         // Una sesion de Play sin recarga de dominio deja vivos los estaticos de los registros (ActorRegistry, WorldSystemsRegistry, etc.): la suite
         // armaba su escena con ellos a medias y fallaba en checks que no tienen nada que ver (apuntado, recorrido de Kes) hasta recargar el dominio.
         // Unity corre los metodos [RuntimeInitializeOnLoadMethod(SubsystemRegistration)] al entrar a Play justamente para esto: se corren aca tambien.
-        static int ReiniciarEstaticosDeRuntime()
+        internal static int ReiniciarEstaticosDeRuntime()
         {
             int n = 0;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -248,7 +248,8 @@ namespace SP.EditorTools
         }
 
         static readonly string[] ArchivosGenerados = {
-            "Assets/_Project/Scenes/SC_TestLevel.unity", "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab" };
+            "Assets/_Project/Scenes/SC_TestLevel.unity", "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab",
+            "Assets/_Project/Prefabs/P_Soldier_Base.prefab" };   // la suite los regraba: un campo nuevo en un componente los ensuciaba
 
         static Dictionary<string, byte[]> RespaldarArchivosGenerados()
         {
