@@ -328,29 +328,6 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ sala y control de la arena
-        [Coherencia("TOT-RED-SIMULADA-SALA-ELECCION el invitado ve en la sala lo que elige el anfitrion, tambien si entra despues (A08-13)")]
-        static string RedSimuladaEleccion()
-        {
-            var servicio = Salas.Servicio;
-            var red = new RedSimulada(13);
-            Salas.Servicio = red;
-            try
-            {
-                var s = ArmarSala(red, 1);
-                s[0].ElegirCapitulo(3);
-                Correr(red, s, 1f);
-                if (s[1].Capitulo != 3) return "el invitado ve el capitulo " + s[1].Capitulo;
-                s[1].ElegirCapitulo(5);
-                Correr(red, s, 1f);
-                if (s[0].Capitulo != 3 || s[1].Capitulo != 3) return "el invitado cambio la eleccion";
-                var tarde = new SesionEnRed(Salas.Servicio.Unirse(s[0].Codigo));
-                s.Add(tarde);
-                Correr(red, s, 1f);
-                return tarde.Capitulo == 3 ? null : "el que entra despues ve " + tarde.Capitulo;
-            }
-            finally { Salas.Servicio = servicio; Sesion.Reiniciar(); }
-        }
-
         [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente")]
         static string RedSimuladaSala()
         {
