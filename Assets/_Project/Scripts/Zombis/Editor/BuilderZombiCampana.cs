@@ -48,6 +48,7 @@ namespace SP.EditorTools
         public static JuegoZombi Armar(int capitulo)
         {
             if (capitulo == 1) return B.Armar();
+            if (capitulo >= 6) return BuilderZombiFinal.Armar(capitulo);
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
             B.Ambiente();
