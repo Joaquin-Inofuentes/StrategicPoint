@@ -156,10 +156,83 @@ namespace SP.Ambiente
             {
                 var d = meta.Donde - p; d.y = 0f;
                 if (d.magnitude < meta.Radio - 0.2f) { usar = true; return d.magnitude > 1f ? meta.Donde : p; }
-                return meta.Donde;
+                return Rodear(p, meta.Donde);
             }
-            if (Aguante < SegundosDeEspera) return new Vector3(-4f, 0f, 90f);
-            return pista;
+            if (Aguante < SegundosDeEspera) return Rodear(p, new Vector3(-4f, 0f, 90f));
+            return Rodear(p, pista);
+        }
+
+        // Ruta del bot entre casas y tapias: si no hay linea recta, baja por un campo de distancias sobre una grilla de 1 m.
+        const int AnchoDeRuta = 69, LargoDeRuta = 102, OesteDeRuta = -34, SurDeRuta = -3;
+        bool[] tapado;
+        int[] campo, cola;
+        int destinoDelCampo = -1;
+        static readonly Collider[] vecinos = new Collider[16];
+        static readonly RaycastHit[] enElCamino = new RaycastHit[16];
+
+        static int Celda(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt(p.x) - OesteDeRuta, 0, AnchoDeRuta - 1)
+            + Mathf.Clamp(Mathf.RoundToInt(p.z) - SurDeRuta, 0, LargoDeRuta - 1) * AnchoDeRuta;
+        static Vector3 PuntoDe(int c) => new Vector3(c % AnchoDeRuta + OesteDeRuta, 0f, c / AnchoDeRuta + SurDeRuta);
+
+        static bool Libre(Vector3 desde, Vector3 hasta)
+        {
+            var d = hasta - desde; d.y = 0f;
+            float largo = d.magnitude;
+            if (largo < 0.1f) return true;
+            int n = Physics.SphereCastNonAlloc(new Vector3(desde.x, 1f, desde.z), 0.4f, d / largo, enElCamino, largo, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (enElCamino[i].collider.GetComponentInParent<SP.Combat.Health>() == null) return false;
+            return true;
+        }
+
+        Vector3 Rodear(Vector3 p, Vector3 meta)
+        {
+            if (Libre(p, meta)) return meta;
+            if (tapado == null)
+            {
+                tapado = new bool[AnchoDeRuta * LargoDeRuta]; campo = new int[tapado.Length]; cola = new int[tapado.Length];
+                for (int c = 0; c < tapado.Length; c++)
+                {
+                    int n = Physics.OverlapSphereNonAlloc(PuntoDe(c) + Vector3.up, 0.45f, vecinos, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++) if (vecinos[i].GetComponentInParent<SP.Combat.Health>() == null) { tapado[c] = true; break; }
+                }
+            }
+            int fin = Celda(meta);
+            if (fin != destinoDelCampo)
+            {
+                destinoDelCampo = fin;
+                for (int c = 0; c < campo.Length; c++) campo[c] = int.MaxValue;
+                campo[fin] = 0; cola[0] = fin;
+                for (int a = 0, b = 1; a < b; a++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int v = Vecino(cola[a], k);
+                        if (v >= 0 && !tapado[v] && campo[v] == int.MaxValue) { campo[v] = campo[cola[a]] + 1; cola[b++] = v; }
+                    }
+            }
+            // Se apunta a la celda mas adelantada del camino que todavia se ve en linea recta.
+            int aqui = Celda(p);
+            var punto = meta;
+            for (int paso = 0; paso < 8 && aqui != fin; paso++)
+            {
+                int mejor = -1;
+                for (int k = 0; k < 4; k++)
+                {
+                    int v = Vecino(aqui, k);
+                    if (v >= 0 && campo[v] != int.MaxValue && (mejor < 0 || campo[v] < campo[mejor])) mejor = v;
+                }
+                if (mejor < 0 || (paso > 0 && !Libre(p, PuntoDe(mejor)))) break;
+                aqui = mejor; punto = PuntoDe(aqui);
+            }
+            return punto;
+        }
+
+        static int Vecino(int c, int k)
+        {
+            int x = c % AnchoDeRuta, z = c / AnchoDeRuta;
+            if (k == 0) return x > 0 ? c - 1 : -1;
+            if (k == 1) return x < AnchoDeRuta - 1 ? c + 1 : -1;
+            if (k == 2) return z > 0 ? c - AnchoDeRuta : -1;
+            return z < LargoDeRuta - 1 ? c + AnchoDeRuta : -1;
         }
     }
 }
