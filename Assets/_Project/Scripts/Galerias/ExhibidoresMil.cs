@@ -21,6 +21,7 @@ namespace SP.Galerias
         public override string Unidad => "EFECTOS";
         public override Color Color => new Color(0.42f, 0.2f, 0.45f);
         public override int CuentaDelCatalogo => CatalogoFx.Actual.Todos.Count;
+        protected override bool EsVariante(string id) => CatalogoFx.Actual.EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => CatalogoFx.Actual.Familias.SelectMany(fam => CatalogoFx.Actual.Familia(fam)
@@ -63,7 +64,14 @@ namespace SP.Galerias
 
         public override Bounds Encuadre() => new Bounds(new Vector3(0f, 1.2f, 0f), new Vector3(5f, 3f, 5f));
 
-        public override void Limpiar() { FxMil.QuitarTodos(); SP.Vfx.VfxNucleo.Actual.Limpiar(); SP.Mil.Fx.Vista.NucleoMil.Actual.Limpiar(); ficha = null; }
+        // Sin crear nucleos al salir: en OnDestroy de la escena quedarian objetos sueltos.
+        public override void Limpiar()
+        {
+            FxMil.QuitarTodos();
+            if (SP.Vfx.VfxNucleo.Existe) SP.Vfx.VfxNucleo.Actual.Limpiar();
+            if (SP.Mil.Fx.Vista.NucleoMil.Existe) SP.Mil.Fx.Vista.NucleoMil.Actual.Limpiar();
+            ficha = null;
+        }
     }
 
     public sealed class ExhibidorDeGeometria : Exhibidor
@@ -73,6 +81,7 @@ namespace SP.Galerias
         public override string Unidad => "PIEZAS DE ESCENARIO";
         public override Color Color => new Color(0.45f, 0.36f, 0.2f);
         public override int CuentaDelCatalogo => CatalogoGeo.Actual.Todos.Count;
+        protected override bool EsVariante(string id) => CatalogoGeo.Actual.EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => CatalogoGeo.Actual.Familias.SelectMany(fam => CatalogoGeo.Actual.Familia(fam)
@@ -97,12 +106,13 @@ namespace SP.Galerias
         public override string Unidad => "PIEZAS";
         public override Color Color => new Color(0.2f, 0.36f, 0.28f);
         public override int CuentaDelCatalogo => CatalogoDePiezas.Actual.Todos.Count;
+        protected override bool EsVariante(string id) => CatalogoDePiezas.Actual.EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => CatalogoDePiezas.Actual.Familias.SelectMany(fam => CatalogoDePiezas.Actual.Familia(fam)
                 .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, f.Texto("nombre", Legible(f.Id)).Replace('_', ' ').ToUpperInvariant()))));
 
-        const float Distancia = 7f;
+        const float Distancia = 3.5f;
         FichaDePieza ficha;
         ArmaMil arma;
         VehiculoMil vehiculo;
@@ -289,6 +299,9 @@ namespace SP.Galerias
             for (int i = balas.Count - 1; i >= 0; i--)
                 if (i < balas.Count && balas[i] != null && balas[i].gameObject.activeSelf) balas[i].Tick(dt);
         }
+
+        // Con blanco, de costado: arma y blanco se ven sin taparse.
+        public override float? RumboInicial => blanco != null ? 265f : (float?)null;
 
         public override Bounds Encuadre()
         {

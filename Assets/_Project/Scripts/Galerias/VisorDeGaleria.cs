@@ -17,6 +17,7 @@ namespace SP.Galerias
         public const string Escena = "SC_Galeria";
         public const string RutaDeEscena = "Assets/_Project/Scenes/Galerias/SC_Galeria.unity";
         const int FamiliasALaVista = 11;
+        const float RumboDeFrente = 205f;
 
         // Lo que pidio el menu; sirve tambien para volver a la misma galeria.
         public static string Pedida = "efectos";
@@ -36,7 +37,7 @@ namespace SP.Galerias
         public float Distancia => distancia;
 
         Transform raiz;
-        float rumbo = 205f, cabeceo = 16f, zoom = 1f, distancia = 6f;
+        float rumbo = RumboDeFrente, cabeceo = 16f, zoom = 1f, distancia = 6f;
         Vector3 centro = new Vector3(0f, 1f, 0f);
         int accion;
         Text titulo, nombre, detalle, aviso, ayuda;
@@ -101,6 +102,7 @@ namespace SP.Galerias
             Elemento = (elemento % n + n) % n;
             accion = 0;
             Exhibidor.Mostrar(EntradaActual.Id);
+            rumbo = Exhibidor.RumboInicial ?? RumboDeFrente;
             Encuadrar(true);
             Escribir();
         }
@@ -118,7 +120,7 @@ namespace SP.Galerias
 
         public void Orbitar(float dRumbo, float dCabeceo) { rumbo += dRumbo; cabeceo = Mathf.Clamp(cabeceo + dCabeceo, -5f, 80f); }
         public void Acercar(float factor) => zoom = Mathf.Clamp(zoom * factor, 0.3f, 3f);
-        public void Recentrar() { rumbo = 205f; cabeceo = 16f; zoom = 1f; Encuadrar(true); }
+        public void Recentrar() { rumbo = Exhibidor.RumboInicial ?? RumboDeFrente; cabeceo = 16f; zoom = 1f; Encuadrar(true); }
 
         public void Volver()
         {
@@ -141,7 +143,7 @@ namespace SP.Galerias
             float radio = Mathf.Max(0.35f, b.extents.magnitude);
             float d = radio / Mathf.Sin(Camara.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.15f;
             float k = ya ? 1f : 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime);
-            centro = Vector3.Lerp(centro, b.center, k);
+            centro = b.center;   // sin retraso: el animal que huye o el vehiculo no se salen de cuadro
             distancia = Mathf.Lerp(distancia, d, ya ? 1f : k * 0.3f);
             PonerCamara();
         }
@@ -227,7 +229,7 @@ namespace SP.Galerias
         {
             var go = new GameObject("PantallaDeGaleria", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
-            var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 50;
+            var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 500;   // por encima de las barras flotantes del juego
             var escalado = go.GetComponent<CanvasScaler>();
             escalado.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             escalado.referenceResolution = new Vector2(960f, 540f);

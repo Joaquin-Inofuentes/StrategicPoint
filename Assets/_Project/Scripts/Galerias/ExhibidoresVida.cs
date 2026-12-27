@@ -16,6 +16,7 @@ namespace SP.Galerias
         public override string Unidad => "ZOMBIS";
         public override Color Color => new Color(0.46f, 0.2f, 0.17f);
         public override int CuentaDelCatalogo => FabricaZombi.Fichas.Todos.Count;
+        protected override bool EsVariante(string id) => FabricaZombi.Fichas.EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => FabricaZombi.Fichas.Familias.SelectMany(fam => FabricaZombi.Fichas.Familia(fam)
@@ -84,6 +85,7 @@ namespace SP.Galerias
         public override string Unidad => "ANIMALES";
         public override Color Color => new Color(0.24f, 0.4f, 0.2f);
         public override int CuentaDelCatalogo => FabricaAnimales.Cargar().Todos.Count;
+        protected override bool EsVariante(string id) => FabricaAnimales.Cargar().EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
         {

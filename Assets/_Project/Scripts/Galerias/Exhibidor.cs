@@ -42,6 +42,10 @@ namespace SP.Galerias
         public IReadOnlyList<string> Familias { get { Indexar(); return familias; } }
         public IReadOnlyList<Entrada> De(string familia) { Indexar(); return porFamilia[familia]; }
         public int Cuenta { get { Indexar(); return total; } }
+        // Los que no son variante (mismo diseno con otro color o tamano).
+        public int Distintos { get { Indexar(); return familias.Sum(f => porFamilia[f].Count(e => !EsVariante(e.Id))); } }
+        protected abstract bool EsVariante(string id);
+        public virtual float? RumboInicial => null;
 
         // ---- escena ----
         protected Transform Raiz { get; private set; }

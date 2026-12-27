@@ -142,6 +142,9 @@ namespace SP.EditorTools
                 // Teclado de verdad: flechas para recorrer. 5 familias seguidas y repartidas, 4 elementos cada una.
                 var vistos = new HashSet<string>();
                 var familias = new HashSet<string>();
+                var cuadros = new List<float>();
+                EditorApplication.CallbackFunction medir = () => cuadros.Add(Time.unscaledDeltaTime * 1000f);
+                EditorApplication.update += medir;
                 int saltos = Mathf.Max(1, v.Exhibidor.Familias.Count / 6);
                 for (int f = 0; f < 5; f++)
                 {
@@ -157,6 +160,9 @@ namespace SP.EditorTools
                     for (int s = 0; s < (f == 0 ? 1 : saltos); s++) v.SiguienteFamilia(1);
                     yield return Tecla(Key.DownArrow);
                 }
+                EditorApplication.update -= medir;
+                cuadros.Sort();
+                if (cuadros.Count > 0) informe.Add($"INFO  {clave}: cuadro mediana {cuadros[cuadros.Count / 2]:0.0} ms, p95 {cuadros[(int)(cuadros.Count * 0.95f)]:0.0} ms (Editor, dibujo por software)");
                 Anotar(vistos.Count >= 15 && familias.Count >= 5, $"{clave}: recorridos {vistos.Count} elementos de {familias.Count} familias con las flechas");
 
                 float yaw = v.Camara.transform.eulerAngles.y;

@@ -39,7 +39,7 @@ namespace SP.EditorTools
                 if (suma != e.CuentaDelCatalogo) f.Add($"{e.Clave}: las familias suman {suma}");
                 if (i < panel.Tarjetas.Count && !panel.Tarjetas[i].GetComponentsInChildren<Text>().Any(t => t.text.StartsWith(e.CuentaDelCatalogo + " ")))
                     f.Add($"{e.Clave}: la tarjeta no muestra {e.CuentaDelCatalogo}");
-                UnityEngine.Debug.Log($"[Galerias] {e.Clave}: {e.Cuenta} elementos, {e.Familias.Count} familias");
+                UnityEngine.Debug.Log($"[Galerias] {e.Clave}: {e.Cuenta} elementos, {e.Distintos} distintos, {e.Familias.Count} familias");
             }
             Object.DestroyImmediate(lienzo);
             return f;
