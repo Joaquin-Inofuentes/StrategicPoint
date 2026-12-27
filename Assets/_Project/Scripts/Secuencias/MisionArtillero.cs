@@ -250,6 +250,7 @@ namespace SP.Secuencias
             var p = PosicionDelArtillero(Esquiva);
             heli.SetPositionAndRotation(p + Vector3.down * 1.75f, Quaternion.Euler(Mathf.Sin(Tiempo * 1.3f) * 0.8f, 0f, control.Lado * 1.5f));
             rotor.Rotate(0f, 900f * dt, 0f, Space.Self);
+            SP.Vfx.VfxModos.LavadoDeRotor(p);
         }
 
         protected override void PonerCamara(float dt)

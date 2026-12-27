@@ -166,6 +166,7 @@ namespace SP.Moba
                 }
             }
             Sim.Eventos.Clear();
+            SP.Vfx.VfxModos.EstructurasMoba(Sim);
             Vista.Sincronizar(dt);
             Colocar();
             Hud.Refrescar(Sim, Yo, foco);
