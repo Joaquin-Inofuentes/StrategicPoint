@@ -60,7 +60,7 @@ namespace SP.EditorTools
                     var dir = new Vector3(1f, 0.38f, 0.75f).normalized;
                     cam.transform.position = b.center + dir * 20f; cam.transform.LookAt(b.center);
                     cam.orthographicSize = Mathf.Max(b.extents.magnitude * 0.82f, 0.05f);
-                    cam.targetTexture = rt; cam.Render();
+                    cam.targetTexture = rt; cam.Render(); if (lista.Count == 0) cam.Render();   // el primer render compila el shader y salia negro
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 320, 320), 0, 0); tex.Apply();
                     File.WriteAllBytes(outDir + "/" + f.Id + ".png", tex.EncodeToPNG());
                     lista.Add(f.Id + ".png\t" + f.Id + "\t" + f.Codigo + "\t" + f.Nombre);
