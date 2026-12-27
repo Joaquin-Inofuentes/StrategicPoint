@@ -148,7 +148,7 @@ namespace SP.Rts
             Comprobar(c.Seleccion.TrueForAll(u => u.Orden == Orden.Mantener), "H manda mantener");
 
             // Boton del panel: el clic sobre el HUD arma la orden y no toca la seleccion. Comando1 = segundo boton (Patrullar).
-            var boton = c.Hud.Lienzo.transform.Find("Comando1") as RectTransform;
+            var boton = c.Hud.PanelDeComando(1);
             yield return Clic(() => boton.position);
             Comprobar(c.Modo == ModoDeClic.Patrullar && c.Seleccion.Count == 4, "clic en el boton [P] del HUD (" + c.Modo + ", " + c.Seleccion.Count + ")");
             yield return Clic(Vacio, MouseButton.Right);
@@ -198,7 +198,7 @@ namespace SP.Rts
             yield return Tecla(Key.Space);
             Comprobar(Vector3.Distance(c.Foco, casa) < 1f, "Espacio vuelve a la base");
 
-            var minimapa = c.Hud.Lienzo.transform.Find("Minimapa") as RectTransform;
+            var minimapa = c.Hud.PanelDelMinimapa;
             yield return Clic(() => minimapa.position);
             Comprobar(c.Foco.magnitude < 4f, "clic en el centro del minimapa mira el centro del mapa (" + c.Foco.magnitude.ToString("0.0") + ")");
             yield return Tecla(Key.Digit3);
