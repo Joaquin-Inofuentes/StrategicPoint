@@ -105,13 +105,17 @@ Suite OK. Coherencia 418 con 12 fallas; ChecksTotal 131 con las mismas 12. Queda
 - Unidades, balas y efectos: pool por tipo (reactivar en vez de crear), materiales en un diccionario por color, y sin lambdas que capturen en lo que corre cada cuadro.
 - Para ver quién pide: `MedirEscenas ... -escenarios moba -pilas si` y leer «bytes por cuadro según la pila» en `Logs/rendimiento/<escena>.txt`.
 
-## Picos de física en niveles 3 a 5 (localizados, sin arreglar)
-`-picos 70` anota cada cuadro lento con el tiempo por fase y el de la simulación de física.
-- Es la física: en un cuadro de 271 ms, 264 ms son `PhysicsFixedUpdate`, con 64 a 192 trozos de `Fragmentador` recién activos.
-- **Sin el `TerrainCollider` no aparecieron picos** (nivel 3 máx. 36 ms, nivel 5 sin cuadros de física > 70 ms; una corrida de cada uno).
-- Sin choque de los trozos entre sí, el nivel 5 siguió en 248 ms. El terreno no tiene árboles (513×513, 308 m).
-- No es un primer contacto: apoyar 1 o 64 cajas en el terreno al cargar no lo evita, y activar los 256 trozos del pool en la carga tampoco (290, 130 y 251 ms).
-- Arreglos posibles (cambian cómo caen los escombros, por eso no los hice): que los trozos no choquen con el terreno y se apoyen en un plano o se asienten por altura, o lanzar muchos menos cuerpos cuando el suelo es terreno. Lanzar 16 por cuadro en vez de 256 no bastó.
+## Picos de física tras un derrumbe (arreglados)
+**Causa:** no eran los escombros. El primer derrumbe pide rehacer el NavMesh; el rehorneado ocupaba los 4 hilos y `PxScene.simulate` esperaba su turno. Con todas las colisiones apagadas el pico seguía; pausando el rehorneado desaparecía. Mi explicación anterior («trozos contra el terreno») era errónea: apagar el terreno quitaba el pico porque abarata el rehorneado y cambia el combate.
+
+**Arreglo:** `NavMeshViva.HilosDeHorneado = 1`. Los escombros no cambian (no toqué su código, por eso no hay capturas). La malla tarda algo más en estar lista (hasta 0,59 s frente a 0,37 s).
+
+| Peor cuadro | Todos los hilos | Un hilo |
+|---|---|---|
+| derrumbe nivel 3 / 4 / 5 | 283 / 115 / 246 ms | 58 / 26 / 54 ms |
+| nivel 3 / 4 | 202 / 129 ms | 24 / 15 ms |
+
+Pruebas: `TOT-REN-PICO-N3/4/5` (peor cuadro ≤ 100 ms) y `TOT-REN-PICO-HILOS`. **Una excepción:** en una corrida completa `derrumbe_nivel4` marcó 269 ms; en tres corridas aisladas (24 ms) y en la completa siguiente (25 ms) no se repitió, y no sé qué fue.
 
 ## Operación (para sub20, solo medido)
 - Grilla 398×398: el suelo `Mundo/Ground` mide 780×780 m. Se rehace entera en cada `NavService.Invalidate` (`OperacionDirector.cs:697,780,824`, `Infiltrar:131`, `Puestos:290`, `Atrincherar:79,137`).
