@@ -331,6 +331,9 @@ namespace SP.Secuencias
             Camara.fieldOfView = Comodidad ? 68f : 68f + (velocidad - 23f) * 0.9f;
         }
 
+        protected override void AlGanar() => QuitarTornado();
+        protected override void AlLiberar() => QuitarTornado();
+
         protected override void AlVolver()
         {
             Lateral = 0f; altura = subida = 0f; velocidad = 20f;

@@ -1,0 +1,59 @@
+// Herramienta temporal de auditoria A07 (no se versiona): una foto por cada linea de cada escena de la historia y por cada pagina del diario.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using SP.Historia;
+
+public static class HistoriaA07
+{
+    const int W = 960, H = 540;
+    public static void Todas()
+    {
+        var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, "-salida");
+        string carpeta = k >= 0 ? a[k + 1] : "Temp/historia_a07"; Directory.CreateDirectory(carpeta);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var indice = new System.Text.StringBuilder("archivo\tcapitulo\tmomento\tlinea\tquien\ttexto\n");
+        foreach (var c in GuionDeCampana.Capitulos)
+            foreach (Momento m in new[] { Momento.Antes, Momento.Despues })
+            {
+                var e = EscenaDeHistoria.Abrir(c, m);
+                for (int i = 0; i < e.Total; i++)
+                {
+                    e.IrA(i);
+                    string n = $"c{c.Numero}_{(m == Momento.Antes ? "a" : "d")}_{i:00}";
+                    Foto(Path.Combine(carpeta, n + ".jpg"), e.gameObject);
+                    var l = e.LineaActual;
+                    indice.Append(n).Append('\t').Append(c.Titulo).Append('\t').Append(m).Append('\t').Append(i).Append('\t').Append(l.Quien).Append('\t').Append(l.Texto).Append('\n');
+                }
+                e.Cerrar(false);
+            }
+        var d = DiarioDeHistoria.Abrir();
+        for (int p = -1; p < GuionDeCampana.Capitulos.Length; p++) { try { d.Ver(p); Foto(Path.Combine(carpeta, $"diario_{p + 1:00}.jpg"), d.gameObject); } catch (Exception ex) { Debug.Log("[A07] diario " + p + ": " + ex.Message); } }
+        d.Cerrar();
+        File.WriteAllText(Path.Combine(carpeta, "lineas.tsv"), indice.ToString());
+        if (Application.isBatchMode) EditorApplication.Exit(0);
+    }
+
+    static void Foto(string ruta, GameObject raiz)
+    {
+        var camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
+        camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = Color.black; camara.orthographic = true;
+        camara.transform.position = new Vector3(0f, 5000f, 0f);
+        var rt = new RenderTexture(W, H, 24); camara.targetTexture = rt;
+        var lienzo = raiz.GetComponent<Canvas>(); var escala = raiz.GetComponent<CanvasScaler>();
+        var referencia = escala != null ? escala.referenceResolution : new Vector2(960f, 540f);
+        if (escala != null) escala.enabled = false;
+        lienzo.renderMode = RenderMode.ScreenSpaceCamera; lienzo.worldCamera = camara; lienzo.planeDistance = 10f;
+        lienzo.scaleFactor = Mathf.Min(W / referencia.x, H / referencia.y);
+        for (int i = 0; i < 3; i++) { Canvas.ForceUpdateCanvases(); camara.Render(); }
+        var antes = RenderTexture.active; RenderTexture.active = rt;
+        var foto = new Texture2D(W, H, TextureFormat.RGB24, false); foto.ReadPixels(new Rect(0, 0, W, H), 0, 0); foto.Apply();
+        RenderTexture.active = antes; File.WriteAllBytes(ruta, foto.EncodeToJPG(80));
+        lienzo.worldCamera = null; camara.targetTexture = null;
+        UnityEngine.Object.DestroyImmediate(foto); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(camara.gameObject);
+        if (escala != null) escala.enabled = true;
+    }
+}

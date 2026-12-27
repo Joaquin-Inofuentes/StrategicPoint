@@ -144,6 +144,7 @@ namespace SP.Presentation
                 foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
                 {
                     if (l == null) continue;
+                    SP.Operacion.PresupuestoDeLuces.Anotar(l);   // tope de 32 luces en OpenGL/movil (A01 p. 10)
                     if (EsFarol(l)) faroles.Add(l);
                     if (l.type == LightType.Point) puntuales.Add(l);
                     if (l.type == LightType.Directional && !sol.ContainsKey(l) && l.gameObject.scene.IsValid()) { sol[l] = (l.intensity, l.shadows); versionAplicada = -1; }
