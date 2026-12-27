@@ -444,6 +444,7 @@ namespace SP.Zombis.Olas
             {
                 TiempoDeLaOla += dt;
                 Lanzar(dt);
+                if (BestiarioEnOlas.Activo && pendientes == 0 && bestiasPendientes == 0) AntiTrabas.Paso(this, dt);
                 if (OlaLimpia) TerminarOla();
             }
         }

@@ -68,3 +68,21 @@ Suite exit 0 · coherencia 337 OK y 0 fallas · ChecksTotal 60 OK y 0 fallas · 
 - Victoria de Bandera y Puestos: su HUD quedaba encimado detrás del velo; `EstiloDeModo.ApartarHud` lo apaga (+2 líneas en `HudDeBandera` y en `DominioHud`, más el campo).
 - A04-06 (rótulos REANIMAR): no es de `UI/Modos`, es `Presentation/IndicadorDeCaidos.cs` (HUD base). Causa leída en el código: el texto se limita al caído más cercano solo si hay soldado poseído (`cercano == null || s == cercano`); sin poseído salen todos.
 - Medido: suite exit 0 · coherencia 346 OK y 0 fallas · ChecksTotal 69/69 · recorrido en Play sin fallas (42 + finales).
+
+## Tercera vuelta (A05-06): CONFIGURACIONES > CONTENIDO
+Vista dentro del mismo panel (`UI/Modos/AjustesDeContenido.cs`); cada botón usa el ajuste del módulo:
+| Botón | Ajuste | ¿Se guarda? |
+|---|---|---|
+| Clima en niveles | `sp_amb_<escena>` de `ClimaEnModos.Tabla` (los 4 juntos) | sí |
+| Tormenta en la cuenca | `TormentaDeCuenca.Clave` | sí |
+| Bestiario en Sal Negra | `BestiarioEnCampana.Activo` | **no** (pedir a sub14) |
+| Bestiario en Dominio | `NeutralesDeBestiario.Activo` | **no** (pedir a sub14) |
+| IA táctica de oficiales | `InterruptorGoap.Opcion` | sí |
+| Dificultad adaptativa | `Adaptacion.Activada` | sí |
+| Tutoriales de modos | `GuardadoDeModos.Reactivar` | sí |
+
+Los argumentos de línea de comandos (`-ambclima`, `-ambtormenta`, `-goapoff`) siguen mandando sobre lo guardado y el botón no lo refleja.
+Compartidos: `PanelAjustesExtra.cs` (+2 líneas), `LayoutDeAjustes.cs` (2 listas), `PauseController.cs` (quitada la llamada a `InterruptorGoap.ConectarOpcion`).
+Prueba: `TOT-UI-CONTENIDO`.
+
+Medido: suite exit 0 · coherencia 368 OK y 0 fallas · ChecksTotal 85/85 · recorrido 44 OK y 0 fallas.
