@@ -41,6 +41,30 @@ namespace SP.Vida.Fauna
 
         void Start() => Poblar(gameObject.scene.name);
 
+        // En los niveles de zombis no se dispara con ShotFiredEvent: cada superviviente avisa con su propio evento (enganche sin editar Zombis).
+        readonly List<SP.Zombis.SupervivienteZombi> oidos = new List<SP.Zombis.SupervivienteZombi>();
+        float proximaBusqueda;
+
+        void Update()
+        {
+            if (oidos.Count > 0 || Time.time < proximaBusqueda || !gameObject.scene.name.StartsWith("SC_Zombi")) return;
+            proximaBusqueda = Time.time + 2f;
+            foreach (var s in FindObjectsByType<SP.Zombis.SupervivienteZombi>(FindObjectsSortMode.None)) { s.AlDisparar += Tiro; oidos.Add(s); }
+        }
+
+        void OnDestroy() { foreach (var s in oidos) if (s != null) s.AlDisparar -= Tiro; }
+
+        public void Tiro(SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta)
+        {
+            foreach (var a in Animales)
+            {
+                if (a == null || !a.Vida.IsAlive) continue;
+                if ((a.transform.position - desde).sqrMagnitude <= AnimalVida.OidoDeDisparo * AnimalVida.OidoDeDisparo) a.Estimular(Estimulo.Disparo, desde, 1f);
+                var col = a.GetComponent<CapsuleCollider>();   // el rayo del superviviente termina en la capsula: esa bala es para el animal
+                if (col.enabled && (col.ClosestPoint(hasta) - hasta).sqrMagnitude < 0.0025f) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
+            }
+        }
+
         public int Poblar(string escena)
         {
             if (!Biomas.TryGetValue(escena, out var habitats)) return 0;

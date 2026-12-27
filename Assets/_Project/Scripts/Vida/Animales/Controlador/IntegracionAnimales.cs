@@ -109,7 +109,25 @@ namespace SP.Vida.Fauna
                 var quiero = AnimalVida.EstadoDeReaccion(huidizo.Ficha.Reaccion);
                 Fila(escena + "_oye_disparo", huidizo.Estado == quiero, $"{huidizo.Ficha.Nombre}: {huidizo.Estado} (esperado {quiero}), se movio {Vector3.Distance(antes, huidizo.transform.position):0.0} m");
             }
-            else Fila(escena + "_oye_disparo", false, "no hay soldados en la escena");
+            else
+            {
+                // nivel de zombis: dispara un superviviente
+                SP.Zombis.SupervivienteZombi sv = null;
+                for (int i = 0; i < 300 && sv == null; i++) { sv = FindFirstObjectByType<SP.Zombis.SupervivienteZombi>(); yield return null; }
+                if (sv == null || sv.AlDisparar == null) Fila(escena + "_oye_disparo", false, "no hay quien dispare");
+                else
+                {
+                    for (int i = 0; i < 75; i++) yield return null;
+                    huidizo.Calmar();
+                    var p = sv.transform.position;
+                    huidizo.transform.position = new Vector3(p.x + 6f, huidizo.transform.position.y, p.z);
+                    var antes = huidizo.transform.position;
+                    sv.AlDisparar.Invoke(sv, p, p + Vector3.forward * 40f);
+                    for (int i = 0; i < 45; i++) yield return null;
+                    var quiero = AnimalVida.EstadoDeReaccion(huidizo.Ficha.Reaccion);
+                    Fila(escena + "_oye_disparo", huidizo.Estado == quiero, $"{huidizo.Ficha.Nombre}: {huidizo.Estado} (esperado {quiero}), se movio {Vector3.Distance(antes, huidizo.transform.position):0.0} m");
+                }
+            }
 
             // la bala: un rayo contra la capsula, como hace Projectile
             var victima = fauna.Animales[fauna.Animales.Count - 1];
@@ -123,6 +141,7 @@ namespace SP.Vida.Fauna
 
             // captura con una camara propia mirando al primer animal
             var cam = new GameObject("camCaptura").AddComponent<Camera>(); cam.enabled = false; cam.fieldOfView = 50f;
+            foreach (var a in fauna.Animales) if (a.Vida.IsAlive && a.Cuerpo.Alto * a.Cuerpo.Largo > huidizo.Cuerpo.Alto * huidizo.Cuerpo.Largo) huidizo = a;
             var foco = huidizo.transform.position + Vector3.up * huidizo.Cuerpo.Alto * 0.5f;
             float d = Mathf.Max(3f, huidizo.Cuerpo.Largo * 3f);
             cam.transform.position = foco + new Vector3(d, d * 0.7f, d); cam.transform.LookAt(foco);
