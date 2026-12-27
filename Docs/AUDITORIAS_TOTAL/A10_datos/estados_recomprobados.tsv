@@ -1,0 +1,162 @@
+A01-01	parcial	Hay clips de Sal Negra 1 a 4 con log (A09) y una grabación propia de olas; ninguno termina el capítulo y no hay video montado
+A01-02	parcial	Cada clip trae log con tiempo de video y de juego, sincronizados a menos de 0,6 s (A09 §3); el video montado no existe
+A01-03	parcial	Causa de las trabas corregida y con prueba (`AiBrain.AlturaDelPivote`, `COH-NIV-OP-01`); que el piloto complete Resistir sin salto no está demostrado; en mi grabación Operación quedó 73 s quieta en el portón (A09-07)
+A01-04	sigue	Los tres clips de campaña son con modo dios (A09-03); no hay ninguna pasada sin él
+A01-05	sigue	Dominio en el ejecutable: 234 a 1197 al corte (A09-08); en el Editor una victoria 4000 a 1091 (A07). Sin serie que diga la tasa
+A01-08	parcial	Cuatro de cinco tramos con cambio en código; en los clips quedan quietos nuevos (A09-07, A09-09, A09-10)
+A01-09	arreglado	`COH-NIV-G-N4c` y `Nivel4_RefineriaEnLlamas.cs:373` (alto el fuego antes de la alarma). En el clip el piloto igual juega a los tiros (A09-06)
+A01-10	parcial	Bajaron destino bloqueado, luces y shader de error; siguen avisos de colliders, MinimapFollow y rehaces de NavMesh en los logs de A09
+A01-11	parcial	GOAP, MOBA, clima, vehículos y red simulada existen; Photon sin compilar ni probar; conteo oficial 100
+A01-12	parcial	Signo de apertura del menú, placa de resultado y carteles del tanque con cambio; `test-results.xml` sigue siendo el de septiembre con 0 pruebas
+A03-03	arreglado	MOBA con 2 carriles, 3 contra 3, tren, convoy y relevo; sin río ni Coloso. Quedan rasgos del género (fuente, campamentos, cuatro teclas, seis casillas)
+A03-04	arreglado	El héroe Trueno y sus habilidades ya no existen (`DatosMoba.cs:77-133`)
+A03-05	arreglado	Vigía conserva nombre y rol con otro conjunto de habilidades
+A03-06	arreglado	El héroe Ancla ya no existe
+A03-07	arreglado	"Hinchado" y "El Patriarca de Sal" renombrados; quedan "La Novia Blanca", "Chillon" y "Lloron"
+A03-08	arreglado	"Jeep" pasó a "Todoterreno" (`RtsCatalogo.cs:51`)
+A03-09	sigue	No existe `TERCEROS.md`
+A03-10	sigue	No existe `ESTADO.md` ni decisión escrita sobre repositorios y MCP; nada instalado
+A03-11	arreglado	`TOT-BES-SILUETA` mide máscaras reales de 64×64
+A03-12	sigue	COH-CTF-04 sigue sobre el simulador abstracto; no hay prueba de aprobado o fallo sobre la partida real
+A03-13	sigue	Las 14 familias siguen siendo todas de infectados
+A03-14	parcial	Existe `TOT-BES-RESPUESTA`, pero es roja conocida en `linea_base.tsv` y 4 respuestas no alcanzan
+A02-01	parcial	`S/Editor/ChecksTotal.cs`; 159 ids `TOT-`; faltan `TOT-GOAP-SINPLAN`, `TOT-MOBA-ORIGINAL` y cinco `TOT-INT-*` del plan
+A02-02	parcial	`WorldSimulationDriver.cs:136` llama a `SimulacionTotal.Tick`, que solo bombea GOAP; MOBA, RTS, peligros y medidor siguen en su `Update`
+A02-03	sigue	No existe `Docs/FASE_TOTAL/PEDIDOS_A_INT.md`
+A02-04	parcial	Hay `dda.md`, `audio.md`, `rendimiento.md` y pendientes; faltan `ESTADO.md` y `TERCEROS.md`
+A02-06	parcial	El RTS ya usa `RelojDeJuego.PedirEscala`; queda `S/Red/Sesion.cs:15` (`Time.timeScale = 1f`), eximido a mano en COH-ZOM-01
+A02-10	parcial	El bestiario sale de las olas (campaña zombi, Dominio, MOBA) pero opcional y apagado de fábrica; un solo anfitrión; nada en RTS
+A02-11	sigue	`Catalogo.cs` lee solo `Bestiario/enemigos` (112 fichas); los 23 tipos anteriores siguen fuera
+A02-12	parcial	Respuesta, voz y tope existen pero calculados; la ficha no trae vida, velocidad, daño ni costo de director
+A02-15	arreglado	`BestiarioEnOlas.Tope = 6`, `Peligros.Tope = 32`, prueba `TOT-BES-TOPE`
+A02-16	parcial	Bestias y peligros se reusan (`ReservaDeBestias`); las voces siguen con `PlayClipAtPoint` y no hay medición de basura
+A02-19	parcial	Todos los daños esperan 0,8 s (`TOT-BES-AVISO`); los peligros siguen sin sonido propio
+A02-21	parcial	COH-BES-06 ya llama a `Retirar()`; la de voces sigue probando la fórmula
+A02-22	parcial	El menú muestra el conteo medido; siguen consejos genéricos en `Modulos.cs`, `Usos` solo se escribe y `Catalogo.Por(id)` sigue (la nota de la dueña dice que se quitó)
+A02-24	arreglado	`ActivadorGoap.cs:135-136` anula el cerebro; `TOT-GOAP-UNICO`. La demo y `GoapEnEscena` no pasan por ahí
+A02-26	parcial	Hay recarga y conductas de herido y aliado caído (`TOT-GOAP-JUEGO`); faltan las metas de proteger, tomar posición y cumplir orden
+A02-27	arreglado	`Planificador.LargoMaximoDePlan = 6`, `AgenteGoap.SegundosEntreReplanes = 2.5f`
+A02-28	arreglado	Sin `frameCount` en `S/Ai/Goap`; el bombeo va por `SimulacionTotal.Tick`
+A02-29	arreglado	`Planificador.cs:114` compara con la f guardada; `TOT-GOAP-PLAN` contra fuerza bruta
+A02-30	arreglado	Existen `TOT-GOAP-PLAN`, `-DETERMINISMO`, `-JUEGO`, `-UNICO`, `-COSTO`, `-BASURA`; falta `-SINPLAN`
+A02-31	parcial	`ServicioGoap.Reiniciar()` repone el presupuesto; queda `Shader.Find` en `VisorGoap.cs:52`
+A02-32	arreglado	Las pruebas leen `Docs/FASE_TOTAL/dda_campana.tsv` (180 partidas del juego); el modelo propio se borró. `TOT-DDA-ACERCA` y `-BANDA` quedan rojas conocidas: §7.2 no se cumple
+A02-33	arreglado	`SimMoba.Palancas`, `EngancheMoba.cs`, `TOT-DDA-MODOS`, `TOT-DDA-MOBA`
+A02-34	parcial	En batch ya no depende de `Time.time`; en el juego la onda de ±12 % sigue
+A02-35	arreglado	`TOT-DDA-APAGADA-PARTIDA` compara dos partidas reales de olas
+A02-36	parcial	`MedidorDeDesempeno.Paso(dt)` se puede llamar a mano; en batch no se crea solo
+A02-37	arreglado	`CalmaEntreEncuentros` y `TOT-DDA-CALMA`
+A02-38	parcial	`Activada` recuerda el valor; el CSV se sigue escribiendo en el hilo principal
+A02-40	parcial	Ahora 2 carriles, 3 contra 3, GOAP en bots, relevo, convoy y tren; siguen nivel máximo 15 y 4 habilidades, sin vista táctica ni `TOT-MOBA-ORIGINAL`
+A02-41	arreglado	`SimMoba.TropasPorBando = 30` y `TOT-MOBA-TOPE`
+A02-42	arreglado	`TOT-MOBA-PARTIDA` (20 semillas), `-PAREJO`, `-HEROES`, `-HEROES-PAREJOS`
+A02-43	arreglado	`HudMoba.cs:469` minimapa cada 0,1 s sin clonar
+A02-44	arreglado	`VistaMoba.Precalentar()` y reservas de cuerpos, balas y zonas; `MapaMoba` con arreglos de trabajo reutilizados. Sin prueba dedicada
+A02-45	parcial	Avisan 0,8 s las habilidades con demora; proyectiles, saltos y zonas sin demora siguen sin aviso
+A02-46	sigue	`JuegoMoba.cs:55` semilla por reloj y teclado directo; sin `ComandoDeJugador` (decisión declarada)
+A02-47	arreglado	Desempate por sorteo, sin venta, niveles de habilidad y anuncios en mayúsculas
+A02-49	arreglado	Avisos de 3 s en huracán, tornado y helicóptero; `TOT-AMB-AVISO`
+A02-50	arreglado	Resguardo comprobado antes de dañar; `TOT-AMB-REFUGIO`
+A02-51	parcial	Huracán por fases con niebla, oído y empuje (`TOT-AMB-FASES`); no sube el agua; el oído solo lo lee un enemigo de demostración
+A02-52	arreglado	`Afectables.cs:78-86` no saca del NavMesh; `TOT-AMB-NAV` con 20 corridas
+A02-53	arreglado	Daño parejo en la franja (`TOT-AMB-PAREJO`); el helicóptero sigue eligiendo blanco solo entre rivales
+A02-54	parcial	Viento en granadas y humo (`TOT-AMB-VIENTO`, `-HUMO`); los vehículos no sienten viento ni tornado
+A02-55	arreglado	`ClimaEnModos` en 4 escenas (Cantera, Nivel 3, Nivel 5, olas Estación); `COH-AMB-10`
+A02-56	arreglado	Topes de estallidos y sonidos; entrada por `ComandoDeJugador`
+A02-57	arreglado	Reinicio de estáticos; objetivos en mayúsculas. Queda el submenú con tildes
+A02-58	arreglado	`TOT-SEC-DURACION` exige 240 a 480 s; recorridos de 7500, 6300 y 3000 m
+A02-59	arreglado	Semilla real y sorteo al jugar; `TOT-SEC-COMPLETA-BOT`, `-REPETIBLE`, `-COMPLETA-PIERDE`
+A02-60	arreglado	Daño según velocidad (`MisionMoto.cs:305`); `TOT-SEC-MOTO`, `TOT-SEC-ARCO`
+A02-61	arreglado	`TOT-SEC-CONTROL`: sin marcas ni minas sueltas al volver
+A02-62	arreglado	`Retirar` no suma bajas
+A02-63	arreglado	Oleaje, horizonte estable, tornado en la moto, huracán en la lancha y entrada por comando, con pruebas
+A02-64	parcial	Partículas reutilizadas (`TOT-SEC-PARTICULAS`); siguen textos del HUD con tilde y en minúsculas
+A02-65	parcial	La campaña ahora intercala moto (cap. 2), playa de maniobras, lancha, temporal y helicóptero: prólogo y 11 capítulos. No es la trama de §11 y usa los niveles viejos
+A02-66	parcial	Cuatro finales y guardado de capítulo con prueba; `TOT-HIS-CAMPANA` no juega (marca victorias); el punto de control no lo guarda la historia
+A02-69	parcial	COH-CTF-04 en verde sobre el simulador abstracto ajustado
+A02-70	parcial	`Projectile.BandosIguales` en el RTS (COH-RTS-06); el rival DIFÍCIL recolecta 35 % más (ahora declarado en el menú)
+A02-71	sigue	Las pruebas de RTS y bandera siguen regalando recursos o moviendo a mano; sin prueba de partida real
+A02-72	parcial	Texto del HUD del RTS sin basura; siguen azar global, teclado directo y objetos sin pool
+A02-73	parcial	Hay recorrido con teclado y ratón virtuales; la partida automática la sigue jugando la IA por el jugador
+A02-74	sigue	`PartidaDeBandera.cs:128` el empate total en ronda impar va al jugador
+A02-75	sigue	`PanelDeBandera` crea objetos en cada `Mostrar`; `RtsHud` no libera texturas ni mallas
+A02-77	arreglado	Presupuesto común, `-vfxoff`, `TOT-VFX-APAGADO`, `TOT-VFX-TOPE`. `TOT-VFX-COSTO` no mide (A08-03)
+A02-80	sigue	`Salas.servicio` estático sin reinicio; flujos de memoria nuevos por comando
+A02-81	sigue	`TransporteFusion.cs` sin compilar; la prueba se saltea si no está Photon
+A04-01	parcial	`BanderaDirector.AguanteDelRival = 1.75f` y `COH-CTF-10`; según la dueña el rival ya anota pero el jugador gana 4 de 4 (IA contra IA)
+A04-02	arreglo declarado, sin comprobar	`RtsIA.cs:30` primer ataque a los 240 s y ataque forzado por espera; ninguna prueba exige que ataque; no lo volví a jugar
+A04-03	parcial	`Grabador.cs` ya conoce `moba`, `vias`, `temporal`, `moto`, `lancha` y `artillero`; `rts`, `bandera` e historia siguen cayendo en Operación (`:113` `default`)
+A04-05	parcial	Solo se corrigió la foto mal nombrada del MOBA
+A04-06	sigue	`IndicadorDeCaidos.cs:205`: sin soldado poseído salen todos los rótulos
+A04-07	no se puede comprobar leyendo	Las herramientas de captura siguen pasando el HUD a espacio de cámara; en mis grabaciones del ejecutable (A09) el HUD de Dominio y MOBA se ve bien
+A04-08	parcial	`TOT-MOBA-PARTIDA` exige 8 a 30 minutos y mediana de 15 a 20; quedan partidas sueltas por debajo de 15
+A04-10	arreglado	D2 compara cada rasgo en su medida declarada (`TOT-BES-RASGO`)
+A04-11	arreglado	`JuegoMoba.cs:74` sin héroes repetidos; `COH-MOBA-01` con 50 semillas
+A04-12	sigue	`Registros/` no está ignorado y hay 5707 archivos de sesión versionados
+A04-13	arreglado	Signo de apertura en el menú y "CATASTROFES" sin tilde
+A05-01	arreglado	`AntiTrabas.cs` (15 s sin cambio: trae o retira al que falta), `COH-BES-21` y `-22`; no se repitió en 4 partidas mías
+A05-02	arreglo declarado, sin comprobar	`BestiarioEnCampana.Tope = 1`; medición de la dueña (10 corridas por lado); no lo volví a jugar
+A05-03	arreglo declarado, sin comprobar	`TormentaDeCuenca.cs:88-110` pared que acompaña y daño de sal; sin medición escrita
+A05-04	arreglado	`HudZombi.Grande` apaga cartel y aviso; `COH-ZOM-86`
+A05-05	arreglado	`CuerpoDeSuperviviente.DejarVer`; `COH-ZOM-85`
+A05-06	parcial	Clima en 4 escenas viejas (Cantera, Nivel 3, Nivel 5, olas Estación); Operación y Nivel 4 sin nada nuevo; bestiario en Dominio y Sal Negra apagado de fábrica
+A05-08	parcial	`TOT-TUT-02` sigue poniendo el estado a mano (ahora lo dice su nombre); hay una partida jugada aparte (`sub07_jugado.tsv`, 62 de 62) que no es prueba automática
+A05-09	parcial	`TOT-VFX-COSTO` lee un archivo y resta (A08-03)
+A05-10	arreglado	D3 ejecuta la respuesta declarada de cada ficha; por eso `TOT-BES-RESPUESTA` es roja conocida
+A05-11	arreglado	`Infectados.Red.cs:93-101` manda el aviso; `TOT-RED-BESTIAS-AVISO`. Red simulada
+A05-12	arreglado	Los bots filtran por `Visible`; `TOT-MOBA-NIEBLA`
+A05-13	arreglado	`SimMoba.cs:559`; `COH-MOBA-09`
+A05-16	arreglado	Semilla sorteada, bajas y choque según velocidad, con pruebas
+A05-17	arreglado	`Secuencia.cs:342-343` retira los blancos al caer (lectura; sin prueba de ese caso)
+A05-19	sigue	`ReplicaDeMundo.cs:96` índice sin validar; cuenta de infectados en un byte (A08-12)
+A06-01	arreglado	Subida lenta y con respiro, tope de daño ×1,25, `TOT-DDA-JUSTA-OLAS` sobre olas reales (experto 9 de 10 contra 10 de 10). No lo volví a jugar
+A06-02	sigue	`TOT-DDA-ACERCA` es roja conocida; novato en Nivel 3: 0 de 10 apagada y 0 de 10 prendida (`dda_campana.tsv`)
+A06-03	arreglado	`MedidorDeDesempeno.cs:203-206` mide al primero de la escuadra; en `dda_campana.tsv` Dominio evalúa. Evalúa pero no ayuda: gana 1 de 30
+A06-04	parcial	ACERCA, BANDA y JUSTA leen 180 partidas del juego y las dos primeras quedan rojas declaradas; CONVERGE, CAMBIO y CALMA siguen sobre modelo
+A06-05	parcial	El nivel pasa entre capítulos de la misma familia; dentro de un capítulo sigue lento
+A06-06	arreglado	Ayudar mueve más que endurecer: daño ×0,60 a ×1,25 (`ModeloAdaptativo.cs:50-52`)
+A06-07	arreglado	`ADAPT t=` y CSV con `Time.time`
+A06-08	sigue	Dominio: 8 a 12 de 30 según la nota de GOAP, 3 de 10 según la de Dominio, 1 de 30 en `dda_campana.tsv`; en el ejecutable 234 a 1197 al corte (A09-08)
+A06-09	parcial	`conteo.txt`: 100 de 112 (D2 8, D3 4). Son 100, no más de 100
+A06-11	parcial	La cantidad se copia solo entre encuentros, pero la "calma" es 8 s sin daño ni tiros del soldado manejado, no el fin de la ola
+A06-10	arreglado	`MedidorDeDesempeno.ParaPrueba()`; pruebas que corren la adaptativa en olas, capítulos, Dominio, MOBA y vehículos
+A07-01	arreglado en parte	Por lectura: la campaña ahora es prólogo y 11 capítulos e incluye moto (2), playa de maniobras (4), lancha (6), ojo del temporal (8) y helicóptero (9) (`GuionDeCampana.cs:127-320`). No la jugué con esos capítulos
+A07-02	parcial	`conteo.txt`: 100 de 112; `TOT-BES-RESPUESTA` sigue roja (conocida en la línea base)
+A07-03	parcial	Ya existen las cinco `TOT-HIS-*`; `TOT-HIS-CAMPANA` no juega (reproduce escenas y marca victorias); en batch la historia sigue sin existir
+A07-04	arreglado	El aviso atado a la fase 13 ya no está (lectura)
+A07-05	parcial	Los cuatro finales ahora son escenas propias con título y fondo (`GuionDeCampana.cs:410-449`); las variables siguen siendo bajas y derrotas
+A07-06	arreglado	El HUD de la lancha ahora dice "Piñeiro maneja · [A/D] pedile que esquive" (`MisionLancha.cs:25-29`, lectura)
+A07-07	arreglo declarado, sin comprobar	`AntiTrabas.cs` actúa a los 15 s; no miré si "quedan 0" sigue demorando
+A07-08	sigue	`RegistroDeCampana.cs:36` sigue borrando las derrotas al entrar desde el menú
+A07-09	sigue	"Estamos los tres" sigue en el cierre
+A07-10	sigue	`ProgresoDeHistoria.Abierto` igual
+A07-11	sigue	No vi una caída en Play; cubierto solo por `TOT-SEC-CONTROL`
+A07-12	arreglado	`LucesPorNivel.cs.meta` versionado
+A07-13	parcial	Con el ejecutable se puede; `-bot historia` cae en Operación en `Grabador.cs` y no hay clip
+A08-01	arreglado en gran parte	43 pruebas `TOT-REN-*` y línea base con rojas conocidas; dibujo y GPU sin medir
+A08-02	parcial	La lambda por unidad ya no está; reservas de trabajo en `MapaMoba`; no volví a medir la basura
+A08-03	sigue	`TOT-VFX-COSTO` sigue restando columnas de un archivo
+A08-04	sigue	Medias en `TOT-GOAP-COSTO` y `TOT-AMB-COSTO`; las escenas de catástrofes ahora se miden con `TOT-REN-AMB-*` (rojas conocidas)
+A08-05	sigue	`TOT-BES-TOPE` compara contra 6
+A08-06	parcial	Partículas reutilizadas (`TOT-SEC-PARTICULAS`); `TOT-REN-SEC-*` rojas conocidas
+A08-07	sigue	`Huracan.cs` igual
+A08-08	arreglado	`Tornado.cs:109` olvida al que entra a un resguardo y la línea del aviso cambió (lectura)
+A08-09	arreglado	Lectura
+A08-10	arreglado	Lectura
+A08-11	arreglado	Lectura
+A08-12	sigue	`ReplicaDeMundo.cs:96`
+A08-13	sigue	`MenuSalaZombi.cs`
+A08-14	arreglado	Lectura
+A08-15	sigue	`Voces.cs:45`
+A08-16	sigue	`JuegoMoba.cs`
+A09-01	sigue	Ver §2 de este informe
+A09-02	parcial	`Grabador.cs:103-113` ya conoce `moba`, `vias`, `temporal`, `moto`, `lancha`, `artillero`, `desfile` y `poligono`; `rts`, `bandera` e `historia` siguen cayendo en Operación (`default`)
+A09-03	sigue	Sin clip de campaña sin modo dios
+A09-04	sigue	Sin clips nuevos normalizados
+A09-05	sigue	Ídem
+A09-06	sigue	Ídem
+A09-07	no se repitió	En mi grabación de n2 la carga del portón se coloca 22 s después de la orden y el portón vuela a los 30 s
+A09-08	sigue	Sin cambios en Dominio
+A09-09	sigue	Ídem
+A09-10	sigue	Ídem
+A09-11	sigue	Ídem

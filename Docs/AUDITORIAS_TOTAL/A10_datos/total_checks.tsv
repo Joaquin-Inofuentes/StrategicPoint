@@ -1,0 +1,160 @@
+id	resultado	milisegundos	falla
+TOT-AMB-AVISO todo peligro avisa 3 s o mas antes de poder danar	OK	318	
+TOT-AMB-COSTO cada peligro cuesta 0,3 ms por paso o menos y respeta sus topes	OK	147	
+TOT-AMB-FASES el huracan recorre sus fases en orden con la visibilidad, el oido y el empuje declarados	OK	44	
+TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros	OK	34	
+TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas	OK	1660	
+TOT-AMB-PARED una pared entre el actor y el viento protege del empuje y de los escombros del huracan	OK	142	
+TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla	OK	139	
+TOT-AMB-REENTRADA quien sale del tornado y vuelve tiene otra vez 3 s antes del dano	OK	59	
+TOT-AMB-REFUGIO dentro de un resguardo no hay dano ni empuje del huracan ni del tornado	OK	146	
+TOT-AMB-TREN cumple el horario en 10 pasadas, mata en la via y no a 2 m del borde	OK	90	
+TOT-AMB-VIENTO una granada con viento cruzado cae desviada lo esperado (10 %)	OK	86	
+TOT-AUD-AVISOS	OK	234	
+TOT-AUD-CLIPS	OK	662	
+TOT-AUD-EVENTOS	OK	37	
+TOT-AUD-MEZCLA	OK	1088	
+TOT-AUD-VOCES	OK	59	
+TOT-BES-AVISO todo ataque y todo peligro avisa 0,8 s o mas antes de lastimar	OK	2209	
+TOT-BES-CONTEO el numero que muestra la pantalla es el medido (tipos que pasan D1-D4; el resto, variantes)	OK	75654	
+TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro	OK	34	
+TOT-BES-POLIGONO se elige un tipo y se lo enfrenta: aparece, vuelve al morir, sin olas y sin que la escuadra caiga	OK	262	
+TOT-BES-RASGO D2: cada mecanica base cambia su medida declarada en un combate (con y sin ella)	OK	44	
+TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho	FALLA	43	dogo: la respuesta no alcanza (183 contra 236); anguila: la respuesta no alcanza (226 contra 224); faro: la respuesta no alcanza (206 contra 270); cargador: la respuesta no alcanza (168 contra 220)
+TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia	OK	98	
+TOT-BES-TOPE ningun tipo supera su tope de vivos, ni las bestias ni los peligros el total	OK	676	
+TOT-DDA-ACERCA	FALLA	38	nivel3: la distancia novato-experto pasa de 0.753 a 0.751 (hace falta reducirla 40%); operacion: la distancia novato-experto pasa de 0.536 a 0.409 (hace falta reducirla 40%); dominio: la distancia novato-experto pasa de 0.000 a 0.000 (hace falta reducirla 40%); 
+TOT-DDA-APAGADA	OK	51	
+TOT-DDA-APAGADA-PARTIDA	OK	381	
+TOT-DDA-AYUDA-CAMPANA	OK	292	
+TOT-DDA-BANDA	FALLA	47	nivel3 novato: 0/10 en banda (media 0.00); nivel3 medio: 2/10 en banda (media 0.15); nivel3 experto: 4/10 en banda (media 0.75); operacion novato: 3/10 en banda (media 0.57); operacion medio: 3/10 en banda (media 0.80); operacion experto: 0/10 en banda (media 0.98); dominio novato: 0/10 en banda (media 0.00); dominio medio: 0/10 en banda (media 0.01); dominio experto: 0/10 en banda (media 0.00); 
+TOT-DDA-CALMA	OK	61	
+TOT-DDA-CAMBIO	OK	31	
+TOT-DDA-CONVERGE	OK	47	
+TOT-DDA-ESTABLE	OK	39633	
+TOT-DDA-JUSTA	OK	44	
+TOT-DDA-JUSTA-OLAS	OK	26071	
+TOT-DDA-MOBA	OK	1799	
+TOT-DDA-MODOS	OK	3410	
+TOT-DDA-OLA	OK	18378	
+TOT-GOAP-APAGADO	OK	114	
+TOT-GOAP-BASURA	OK	510	
+TOT-GOAP-COSTO	OK	405	
+TOT-GOAP-DETERMINISMO	OK	35	
+TOT-GOAP-JUEGO	OK	1351	
+TOT-GOAP-MODOS	OK	3466	
+TOT-GOAP-PLAN	OK	52	
+TOT-GOAP-UNICO	OK	123	
+TOT-HIS-CAMPANA	OK	441	
+TOT-HIS-FINALES	OK	176	
+TOT-HIS-GUARDADO	OK	55	
+TOT-HIS-GUION	OK	615	
+TOT-HIS-SALTAR	OK	703	
+TOT-INT-ESCENAS	OK	9119	
+TOT-INT-MENU	OK	155	
+TOT-MOBA-GOAP los planes de los bots quedan en el registro y -goapoff los apaga sin frenar la partida	OK	1582	
+TOT-MOBA-HEROES cada habilidad de cada heroe tiene efecto	OK	56	
+TOT-MOBA-HEROES-PAREJOS en 160 partidas en espejo ningun heroe gana mas de 65 % ni menos de 35 %	OK	69248	
+TOT-MOBA-NEUTRAL un tipo registrado sale en los campamentos espejados, respeta el tope de 12 y da premio y ventaja	OK	93	
+TOT-MOBA-NIEBLA los bots deciden con lo que su equipo ve: no persiguen, no defienden ni llaman al tren contra quien no ven	OK	33	
+TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10	OK	4230	
+TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 20 semillas, con mediana de 15 a 20	OK	9113	
+TOT-MOBA-RELEVO pasar de heroe conserva vida, nivel y enfriamientos y el que queda tiene plan en menos de 1 s	OK	46	
+TOT-MOBA-TOPE nunca mas de 30 tropas, 6 heroes, 12 neutrales y 9 estructuras por lado	OK	5030	
+TOT-MOBA-TREN el tren avisa 3 s o mas, arrolla solo sobre las vias y el convoy entregado trae refuerzos	OK	257	
+TOT-RED-BESTIAS-AVISO el cliente ve el aviso de cada ataque del bestiario al menos 0,8 s antes del golpe (80 ms) y ve enterrarse y ocultarse	OK	800	
+TOT-RED-LOCAL-TRANSPORTE sockets en loopback: entrar, sala llena, codigo malo, datos en ambos sentidos y cortes	OK	571	
+TOT-RED-SIMULADA-ENTRADA un cliente que entra a mitad de un capitulo 2-7 o de una arena recibe todo y sigue (200 ms)	OK	11558	
+TOT-RED-SIMULADA-N2 capitulo 2 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	5050	
+TOT-RED-SIMULADA-N3 capitulo 3 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3328	
+TOT-RED-SIMULADA-N4 capitulo 4 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3479	
+TOT-RED-SIMULADA-N5 capitulo 5 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	2796	
+TOT-RED-SIMULADA-N6 capitulo 6 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3726	
+TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	3662	
+TOT-RED-SIMULADA-NUEVOS el jugador remoto se limpia con [V] y el cliente ve salmuera, caidos y especiales como el anfitrion	OK	547	
+TOT-RED-SIMULADA-OLAS las tres arenas en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista	OK	7770	
+TOT-RED-SIMULADA-PELIGROS en una arena con bestiario el cliente ve los proyectiles y charcos de la autoridad (200 ms)	OK	1090	
+TOT-RED-SIMULADA-PELIGROS-CAP en un capitulo con el bestiario activo el cliente ve las bestias y sus peligros (200 ms)	OK	2047	
+TOT-RED-SIMULADA-PREDICCION a 200 ms el cliente se mueve ya y, tras reconciliar, su error de posicion queda acotado	OK	819	
+TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente	OK	225	
+TOT-RED-SIMULADA-TORMENTA la tormenta opcional del capitulo 6 la decide el anfitrion y el cliente la ve igual, sin empujar por su cuenta	OK	808	
+TOT-REN-AMB-TEMPORAL	FALLA	34	sistemas nuevos piden 13 B por cuadro (tope 0; cuadro entero 63 B)
+TOT-REN-AMB-VIAS	FALLA	28	sistemas nuevos piden 245 B por cuadro (tope 0; cuadro entero 297 B)
+TOT-REN-BANDERA-CANTERA	FALLA	27	sistemas nuevos piden 1244 B por cuadro (tope 0; cuadro entero 3256 B)
+TOT-REN-BANDERA-RIO	FALLA	31	sistemas nuevos piden 914 B por cuadro (tope 0; cuadro entero 3287 B)
+TOT-REN-BESTIARIO	FALLA	26	sistemas nuevos piden 1666 B por cuadro (tope 0; cuadro entero 1716 B)
+TOT-REN-BRUMA	OK	32	
+TOT-REN-CARGA	OK	38	
+TOT-REN-COMPLETA	OK	49	
+TOT-REN-DOMINIO	OK	27	
+TOT-REN-GALERIA-VFX	OK	27	
+TOT-REN-GAMEPLAY	OK	26	
+TOT-REN-MEDIANA	FALLA	100	NO VERIFICADA: sin medicion fresca en esta maquina (porton.sh <etiqueta> --rendimiento)
+TOT-REN-MENU	OK	29	
+TOT-REN-MOBA	OK	29	
+TOT-REN-MOBA-TARDE	OK	36	
+TOT-REN-NIVEL3	OK	47	
+TOT-REN-NIVEL4	OK	33	
+TOT-REN-NIVEL5	OK	31	
+TOT-REN-OLAS-BESTIARIO	OK	34	
+TOT-REN-OLAS-ESTACION	OK	32	
+TOT-REN-OLAS-PLAYA	OK	30	
+TOT-REN-OLAS-REPRESA	OK	25	
+TOT-REN-OPERACION	OK	29	
+TOT-REN-OPERACION-CIUDAD	OK	62	
+TOT-REN-OPERACION-CUARTELES	OK	32	
+TOT-REN-OPERACION-RUTA	OK	31	
+TOT-REN-PICO-HILOS	OK	31	
+TOT-REN-PICO-N3	OK	34	
+TOT-REN-PICO-N4	OK	31	
+TOT-REN-PICO-N5	OK	30	
+TOT-REN-PRUEBA	OK	34	
+TOT-REN-RTS	FALLA	45	sistemas nuevos piden 520 B por cuadro (tope 0; cuadro entero 2495 B)
+TOT-REN-SEC-ARTILLERO	FALLA	30	sistemas nuevos piden 42 B por cuadro (tope 0; cuadro entero 92 B)
+TOT-REN-SEC-LANCHA	FALLA	27	sistemas nuevos piden 143 B por cuadro (tope 0; cuadro entero 195 B)
+TOT-REN-SEC-MOTO	FALLA	26	sistemas nuevos piden 65 B por cuadro (tope 0; cuadro entero 113 B)
+TOT-REN-TUTORIAL	OK	31	
+TOT-REN-ZOMBI-N1	OK	31	
+TOT-REN-ZOMBI-N2	OK	31	
+TOT-REN-ZOMBI-N3	OK	29	
+TOT-REN-ZOMBI-N4	OK	49	
+TOT-REN-ZOMBI-N5	OK	31	
+TOT-REN-ZOMBI-N6	OK	31	
+TOT-REN-ZOMBI-N7	OK	26	
+TOT-SEC-ARCO el arma nunca apunta fuera de su arco	OK	366	
+TOT-SEC-ARCO-PROPIO el tiro no atraviesa el vehiculo propio en todo el arco	OK	321	
+TOT-SEC-CAMPANA la historia lanza cada mision con un metodo y recibe victoria o derrota	OK	292	
+TOT-SEC-COMANDO la partida jugada por ComandoDeJugador es la misma que por control directo	OK	1185	
+TOT-SEC-COMPANERO en la lancha y el helicoptero maneja el companero y el jugador solo pide esquivar	OK	240	
+TOT-SEC-COMPLETA-BOT un bot medio termina cada mision en 10 semillas y recibe dano	OK	16152	
+TOT-SEC-COMPLETA-PIERDE sin hacer nada se pierde en las 10 semillas	OK	2900	
+TOT-SEC-CONTROL al volver al punto de control no quedan marcas ni minas sueltas	OK	784	
+TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos	OK	33	
+TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar	OK	15129	
+TOT-SEC-HELI-TREN se persigue un tren y aparece un helicoptero rival; si el tren llega, el convoy lo paga	OK	419	
+TOT-SEC-HURACAN un tramo del rio bajo huracan: rafagas anunciadas que empujan la lancha y sacuden la mira	OK	971	
+TOT-SEC-LANCHA minas flotantes, tiradores en la orilla y oleaje que mueve la mira	OK	123	
+TOT-SEC-MOTO la moto no sale del corredor; chocar rapido dana mas y chocar frenando solo frena	OK	625	
+TOT-SEC-MOTO-BOSQUE troncos, rampas, vados y un tornado que cruza el sendero	OK	742	
+TOT-SEC-PARTICULAS las particulas se reutilizan y no pasan de su tope	OK	785	
+TOT-SEC-REPETIBLE misma semilla y mismos comandos, mismo resultado	OK	2462	
+TOT-SEC-SEMILLA-DE-PARTIDA al jugar cada partida sortea semilla; la fija es solo para pruebas	OK	30	
+TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces	OK	1666	
+TOT-TUT-01 cada modo nuevo tiene de 4 a 7 pasos con titulo, texto y tecla	OK	982	
+TOT-TUT-02 cada condicion se enciende con el estado puesto a mano salvo vehiculos (jugado de verdad: JugarTutoriales)	OK	4624	
+TOT-TUT-03 ningun texto supera el ancho del cartel y la tarjeta queda chica	OK	1177	
+TOT-TUT-04 saltar deja el juego en el mismo estado	OK	42	
+TOT-TUT-05 no reaparece tras completarse o saltarse, y se reactiva desde configuraciones	OK	140	
+TOT-UI-CONTENIDO	OK	109	
+TOT-UI-MODOS-BOTONES	OK	241	
+TOT-UI-MODOS-CAJAS	OK	228	
+TOT-UI-MODOS-ESCENAS	OK	8713	
+TOT-UI-MODOS-MARCO	OK	30	
+TOT-UI-MODOS-VUELTA	OK	29	
+TOT-UI-MODOS-ZOMBI-ENTRA	OK	222	
+TOT-VFX-APAGADO	OK	7422	
+TOT-VFX-AVISOS	OK	34	
+TOT-VFX-CARGA	OK	175	
+TOT-VFX-COSTO	OK	27	
+TOT-VFX-HISTORIA	OK	51	
+TOT-VFX-TOPE	OK	190	
