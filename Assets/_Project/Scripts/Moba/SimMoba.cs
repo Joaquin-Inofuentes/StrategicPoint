@@ -21,6 +21,7 @@ namespace SP.Moba
         public readonly Dificultad[] Dificultades = new Dificultad[2];
         public readonly Unidad[] Nucleos = new Unidad[2];
         public System.Random Azar;
+        public SP.Adaptativa.IPalancasDeRival Palancas;   // null = sin dificultad adaptativa; el jugador es del bando Aurora
         public System.Action<string> Registro;   // lineas del plan de cada bot (null: no se anota nada)
         struct Anotacion { public Bando Bando; public string Heroe; public ulong Meta, Pasos; public float Costo, Tiempo; }
         readonly Anotacion[] planes = new Anotacion[8192];
