@@ -143,13 +143,14 @@ namespace SP.Historia
                 bool conocido = p.Id != Quien.Tadeo || ProgresoDeHistoria.Abierto(GuionDeCampana.Capitulos[1]);
                 float x0 = 0.025f + (i % 2) * 0.485f, y1 = 0.975f - (i / 2) * 0.325f;
                 var cara = UiDeHistoria.Figura(hoja, "Cara", Retratos.De(p.Id));
-                UiDeHistoria.Anclar(cara.rectTransform, x0, y1 - 0.30f, x0 + 0.135f, y1);
+                UiDeHistoria.Anclar(cara.rectTransform, x0, y1 - 0.170f, x0 + 0.105f, y1);
                 if (!conocido) cara.color = new Color(0.08f, 0.08f, 0.1f, 1f);
-                Parrafo(conocido ? p.Nombre : "???", 19, Retratos.Acento(p.Id), x0 + 0.147f, y1 - 0.06f, x0 + 0.465f, y1, FontStyle.Bold);
+                Parrafo(conocido ? p.Nombre : "???", 19, Retratos.Acento(p.Id), x0 + 0.115f, y1 - 0.048f, x0 + 0.465f, y1, FontStyle.Bold);
                 if (!conocido) continue;
-                Parrafo(p.Rol, 15, UiKit.TextoSuave, x0 + 0.147f, y1 - 0.105f, x0 + 0.465f, y1 - 0.06f);
-                Parrafo(p.Personalidad, 15, Color.white, x0 + 0.147f, y1 - 0.18f, x0 + 0.465f, y1 - 0.11f, FontStyle.Italic);
-                Parrafo(p.Ficha, 14, new Color(0.86f, 0.88f, 0.93f), x0 + 0.147f, y1 - 0.315f, x0 + 0.465f, y1 - 0.185f);
+                Parrafo(p.Rol, 16, UiKit.TextoSuave, x0 + 0.115f, y1 - 0.090f, x0 + 0.465f, y1 - 0.048f);
+                Parrafo(p.Personalidad, 16, Color.white, x0 + 0.115f, y1 - 0.172f, x0 + 0.465f, y1 - 0.092f, FontStyle.Italic);
+                // La ficha va debajo del retrato, a todo el ancho: a 960x540 se sigue leyendo (16 de referencia = 12 px).
+                Parrafo(p.Ficha, 16, new Color(0.86f, 0.88f, 0.93f), x0, y1 - 0.315f, x0 + 0.465f, y1 - 0.182f);
             }
         }
 
