@@ -11,8 +11,8 @@ Cómo se prueba: `Tools/Linux/unity_cola.sh coh -nographics -executeMethod SP.Ed
 | Zombis | botón SAL NEGRA ZOMBIS | `MenuZombi` | `HudZombi` · vestida | `HudZombi` · vestida | pausa y final |
 | Supervivencia por olas | dentro de Zombis | `MenuDeOlas` | `HudDeOlas` · vestida | `HudDeOlas` · vestida | pausa y final |
 | Cooperativo | dentro de Zombis | `MenuSalaZombi` | la de zombis | la de zombis | VOLVER de la sala |
-| Captura la bandera | tarjeta del selector | `PanelDeBandera` | común | `HudDeBandera`: cartel **sin botones** | pausa |
-| Captura de puestos | tarjetas del selector | ajustes de Dominio | común | `DominioHud`: cartel **sin botones** | pausa |
+| Captura la bandera | tarjeta del selector | `PanelDeBandera` | común | `HudDeBandera` y después `GameOutcomeController` (común) | pausa y final |
+| Captura de puestos | tarjetas del selector | ajustes de Dominio | común | `DominioHud` y después `GameOutcomeController` (común) | pausa y final |
 | MOBA | botón TRES SENDAS | elección de héroe | `HudMoba` · vestida | `HudMoba` · vestida | pausa y final |
 | RTS | botón ESTRATEGIA RTS | `MenuRts` | `RtsHud` · vestida | `RtsHud` · vestida | pausa y final |
 | Vehículos | botón MISIONES EN VEHÍCULO | `MenuDeSecuencias` | `SecuenciaHud` · vestida | `SecuenciaHud` · vestida | pausa y final |
@@ -38,9 +38,8 @@ Los botones sueltos (zombis, MOBA, RTS, catástrofes, vehículos, diario) **sigu
 De paso se corrige: en el menú anterior TRES SENDAS y CATÁSTROFES estaban uno encima del otro (`sub04_capturas/antes_menu_principal_*`).
 
 ## Límites
-- **ESC no verificado en automático**: en modo lote las teclas simuladas no llegan al juego (medido: `isPressed=False`). El recorrido abre la pausa llamando al mismo método que la tecla.
-- Catástrofes y el desfile del bestiario solo vuelven con ESC: comprobado por código (`TOT-UI-MODOS-VUELTA`), no en Play.
-- Bandera y Puestos no tienen botones en su cartel de fin; agregarlos es tocar su lógica de fin, no lo hice.
+- ESC se prueba con teclado simulado: sin foco de ventana el teclado queda deshabilitado, así que el recorrido agrega uno propio y encola la tecla en `onBeforeUpdate`. Zombis no deja pausar durante su intro.
+- Corrección: antes anoté que Bandera y Puestos terminaban sin botones. Estaba mal: su cartel propio no los tiene, pero la partida termina en la pantalla común (REINTENTAR / SALIR). No agregué nada.
 - Victoria fotografiada en MOBA, RTS, zombis y vehículos, forzada desde el recorrido. Derrotas y el fin de olas: mismo código de estilo, sin captura.
 - MOBA, RTS y catástrofes no guardaban progreso: COMPLETADO sale de la marca nueva `sp_modo_ganado_*`.
 - El desfile del bestiario se captura en negro en el recorrido (no investigado; es de otro módulo).
