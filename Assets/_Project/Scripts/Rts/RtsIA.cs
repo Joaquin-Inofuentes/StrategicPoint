@@ -12,17 +12,30 @@ namespace SP.Rts
         public int Obreros, Ola, OlaExtra, Torretas, Cuarteles;
         public bool Mejoras, Vehiculos;
 
+        // Lo que el menu le cuenta al jugador: la ventaja o desventaja de recursos del rival se declara.
+        public string Resumen
+        {
+            get
+            {
+                int pct = Mathf.RoundToInt((Ingreso - 1f) * 100f);
+                string ingreso = pct == 0 ? "recolecta igual que vos" : pct > 0 ? "recolecta " + pct + "% mas que vos" : "recolecta " + -pct + "% menos que vos";
+                return "El rival " + ingreso + " y prepara su primer ataque a los " + Mathf.RoundToInt(PrimerAtaque / 60f) + " minutos.";
+            }
+        }
+
         public static readonly PerfilDeIA[] Todos =
         {
-            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 480f, Obreros = 7, Ola = 12, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
-            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 360f, Obreros = 10, Ola = 14, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
-            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 280f, Obreros = 13, Ola = 16, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 360f, Obreros = 7, Ola = 8, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
+            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 240f, Obreros = 10, Ola = 10, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 200f, Obreros = 13, Ola = 12, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
         };
     }
 
     // Comandante rival: economia, construccion, tropas, mejoras, defensa y oleadas. Juega con las mismas reglas que el jugador.
     public sealed class RtsIA
     {
+        public const float EsperaMaximaDeOla = 90f;
+        public const int CupoMinimoDeAtaque = 6;
         public readonly TeamId Bando;
         public readonly PerfilDeIA Perfil;
         public int Ataques { get; private set; }
@@ -197,7 +210,9 @@ namespace SP.Rts
             int cupo = 0;
             foreach (var u in ejercito) cupo += u.Ficha.Cupo;
             int umbral = Mathf.Min(Perfil.Ola + Perfil.OlaExtra * Ataques, 30);
-            if (!atacando && d.Tiempo >= proximoAtaque && (cupo >= umbral || d.CupoTotal(Bando) - d.CupoUsado(Bando) < 2 && d.CupoTotal(Bando) >= RtsCatalogo.CupoMaximo))
+            // Si no junta la ola (la estan frenando), sale igual con lo que tenga: un rival que nunca ataca no juega.
+            bool tarde = d.Tiempo >= proximoAtaque + EsperaMaximaDeOla && cupo >= CupoMinimoDeAtaque;
+            if (!atacando && d.Tiempo >= proximoAtaque && (cupo >= umbral || tarde || d.CupoTotal(Bando) - d.CupoUsado(Bando) < 2 && d.CupoTotal(Bando) >= RtsCatalogo.CupoMaximo))
             {
                 atacando = true;
                 Ataques++;

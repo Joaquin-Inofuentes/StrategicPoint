@@ -185,6 +185,20 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("TOT-UI-MODOS-MARCO")]
+        static string ModosMarcoNoSeClona()
+        {
+            var go = new GameObject("Boton", typeof(RectTransform), typeof(Image), typeof(Button), typeof(SP.UI.ButtonSfx));
+            go.GetComponent<SP.UI.ButtonSfx>().OnSelect(null);
+            var copia = Object.Instantiate(go);
+            // Fuera de Play no corre OnEnable solo.
+            typeof(SP.UI.ButtonSfx).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(copia.GetComponent<SP.UI.ButtonSfx>(), null);
+            var marco = copia.GetComponent<Outline>();
+            bool mal = marco != null && marco.enabled;
+            Object.DestroyImmediate(go); Object.DestroyImmediate(copia);
+            return mal ? "la copia de un boton elegido queda con el marco prendido" : null;
+        }
+
         [Coherencia("TOT-UI-MODOS-VUELTA")]
         static List<string> ModosVuelta()
         {
