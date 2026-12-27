@@ -63,8 +63,10 @@ namespace SP.Core
             }
             var atacante = atacanteId >= 0 ? ActorRegistry.FindById(atacanteId) : null;
             bool atacaTuBando = atacante != null && atacante.Team == TeamId.Player;
-            if (equipo == TeamId.Player) return atacaTuBando ? 1f : Enemigo;   // la victima es tu bando: lo que no es tuyo es del enemigo
-            return atacaTuBando || atacante == null ? Propio : 1f;            // la victima es enemiga: lo tuyo (o sin duenio) usa tu coeficiente
+            // RTS (bandos iguales): los sliders cuentan respecto de su valor de fabrica; el 0,5 de fabrica daria el doble de aguante a un bando.
+            bool iguales = Projectile.BandosIguales;
+            if (equipo == TeamId.Player) return atacaTuBando ? 1f : Enemigo / (iguales ? EnemigoPorDefecto : 1f);   // la victima es tu bando: lo que no es tuyo es del enemigo
+            return atacaTuBando || atacante == null ? Propio / (iguales ? PropioPorDefecto : 1f) : 1f;            // la victima es enemiga: lo tuyo (o sin duenio) usa tu coeficiente
         }
     }
 }
