@@ -9,6 +9,9 @@ sin rombos ni iconos de minimapa en la cámara, sin barra de vida duplicada en v
 ventajas del bando del jugador apagadas en el RTS (duelos 8v8: azul ganaba casi siempre; ahora el ganador se invierte al
 cambiar de posición, salvo Asalto en Valle Partido, donde queda ventaja roja).
 
+Verificado: coherencia 263 OK y 2 fallas de la línea base (COH-AMB-06, COH-BES-12); suite con las 4 fallas de higiene de la línea
+base; balance de 28 partidas: la dificultad más alta gana 23 de 24 cruces desiguales (detalle en `../pendientes_rts.md`).
+
 Límites: el balance es IA contra IA (no hay partidas de una persona). Capturas en `sub15_capturas/`.
 
 ## Archivos ajenos o compartidos tocados (enganches mínimos)
@@ -20,7 +23,7 @@ Límites: el balance es IA contra IA (no hay partidas de una persona). Capturas 
 | `Core/AjustesDeDano.cs` | con `BandosIguales`, sliders relativos a su valor de fábrica | de fábrica el daño enemigo es x0,5 |
 | `Ai/AiBrain.Herido.cs` | sin repliegue del herido si `BandosIguales` | solo lo hacía el azul |
 | `Ai/AiBrain.cs` | mismo radio de oído | enemigo 48 m, aliado menos |
-| `Ai/AiBrain.Navegacion.cs` | sin descarte de blancos inalcanzables | solo el azul |
+| `Ai/AiBrain.Navegacion.cs` | con `BandosIguales`, el descarte de blancos inalcanzables vale para los dos | quitarlo trababa las partidas |
 | `Core/SesionLog.cs` | saltear soldados destruidos entre cuadros | excepción en una partida RTS |
 
 Sin `BandosIguales` (todos los demás modos) esos archivos se comportan como antes; `SesionLog` es el único cambio general.
