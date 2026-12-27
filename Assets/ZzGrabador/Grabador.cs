@@ -34,7 +34,7 @@ public partial class Grabador : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Arrancar()
     {
-        if (Arg("-bot") == null || FindFirstObjectByType<Grabador>() != null) return;
+        if (Arg("-bot") == null || Arg("-bot").StartsWith("vida") || FindFirstObjectByType<Grabador>() != null) return;   // [vida] esos bots tienen su grabador
         var g = new GameObject("Grabador"); DontDestroyOnLoad(g); var c = g.AddComponent<Grabador>();
         c.modo = Arg("-bot"); c.salida = Arg("-video"); if (Arg("-tope") != null) c.tope = float.Parse(Arg("-tope"));
     }

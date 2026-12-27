@@ -229,6 +229,7 @@ namespace SP.Zombis
             {
                 var o = objetivos[i];
                 if (o == null || o.Salud == null || !o.Salud.IsAlive) continue;
+                if (SP.Vida.Plaga.EstadosDeVictima.Tiene(o, SP.Vida.Plaga.EstadoV.Marcado)) return o;   // [vida-zombis] la horda va por el marcado
                 float d = (o.transform.position - transform.position).sqrMagnitude;
                 if (d < mejorD) { mejorD = d; mejor = o; }
             }
