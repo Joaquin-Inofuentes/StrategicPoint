@@ -10,7 +10,7 @@ namespace SP.Ambiente
         public static void Colocar(Transform raiz, Button jugar)
         {
             if (jugar == null) return;
-            var b = Copia(jugar, raiz, "AmbienteButton", "CATÁSTROFES", 17);
+            var b = Copia(jugar, raiz, "AmbienteButton", "CATASTROFES", 17);
             var rt = (RectTransform)b.transform;
             var rtJ = (RectTransform)jugar.transform;
             float ancho = 150f;
