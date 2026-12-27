@@ -30,9 +30,9 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 427440576
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 723515920
 Begin MonoManager ReloadAssembly
-- Finished resetting the current domain, in  0.015 seconds
+- Finished resetting the current domain, in  0.011 seconds
 [Physics::Module] Selected backend.
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 3.262990 ms
+UnloadTime: 0.799129 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -60,46 +60,50 @@ requesting fullscreen 960 x 540 at 0/1 Hz
 Desktop is 960 x 540 @ 0 Hz
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
-[BOT] Cargando Secuencia_Artillero
+[BOT] Cargando Secuencia_Lancha
 Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 6.317270 ms
+UnloadTime: 6.272537 ms
 Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11053.
-Total: 11.709910 ms (FindLiveObjects: 0.381334 ms CreateObjectMapping: 0.211544 ms MarkObjects: 10.931423 ms  DeleteObjects: 0.059259 ms)
+Total: 10.887872 ms (FindLiveObjects: 0.272056 ms CreateObjectMapping: 0.224518 ms MarkObjects: 10.220388 ms  DeleteObjects: 0.061037 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.408765 ms
-[FLUJO] [Secuencia] mision artillero semilla 960624272
-[BOT] Mision PUERTA ABIERTA: Cubrí al convoy desde el aire hasta la represa
+UnloadTime: 0.436521 ms
+[FLUJO] [Secuencia] mision lancha semilla 456439768
+[BOT] Mision RIO ABAJO: Alcanzá la barcaza y hundila antes de la frontera
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
-Unloading 7 unused Assets to reduce memory usage. Loaded Objects now: 21342.
-Total: 12.098158 ms (FindLiveObjects: 0.813172 ms CreateObjectMapping: 1.094778 ms MarkObjects: 9.838478 ms  DeleteObjects: 0.147150 ms)
+Unloading 7 unused Assets to reduce memory usage. Loaded Objects now: 14792.
+Total: 12.154182 ms (FindLiveObjects: 0.561661 ms CreateObjectMapping: 0.632954 ms MarkObjects: 10.682740 ms  DeleteObjects: 0.124643 ms)
 
 [BOT] Fase Jugando en 0s de juego
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[FLUJO] [Secuencia] artillero: punto de control 1
-[BOT] Punto de control 1/4 vida=100 bajas=27
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[FLUJO] [Secuencia] artillero: punto de control 2
-[BOT] Punto de control 2/4 vida=100 bajas=52
-[BOT] Situacion: tren
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[BOT] Situacion: rival
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[FLUJO] [Secuencia] artillero: punto de control 3
-[BOT] Punto de control 3/4 vida=100 bajas=65
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[FLUJO] [Secuencia] artillero: punto de control 4
-[BOT] Punto de control 4/4 vida=100 bajas=91
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[FLUJO] [Secuencia] artillero: completada en 277s, bajas 118, caidas 0
-[BOT] Fase Final en 277s de juego
-[BOT] marca de tiempo del video; escena=Secuencia_Artillero
-[BOT] Fase Completada en 277s de juego
-[BOT] Resultado: gano en 277s, bajas 118, caidas 0, avance 3000/3000
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: punto de control 1
+[BOT] Punto de control 1/6 vida=100 bajas=40
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: punto de control 2
+[BOT] Punto de control 2/6 vida=100 bajas=79
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[BOT] Situacion: huracan
+[FLUJO] [Secuencia] lancha: punto de control 3
+[BOT] Punto de control 3/6 vida=100 bajas=120
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: punto de control 4
+[BOT] Punto de control 4/6 vida=100 bajas=160
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: punto de control 5
+[BOT] Punto de control 5/6 vida=100 bajas=198
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: punto de control 6
+[BOT] Punto de control 6/6 vida=100 bajas=240
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[BOT] marca de tiempo del video; escena=Secuencia_Lancha
+[FLUJO] [Secuencia] lancha: completada en 320s, bajas 273, caidas 0
+[BOT] Fase Final en 320s de juego
+[BOT] Fase Completada en 320s de juego
+[BOT] Resultado: gano en 320s, bajas 273, caidas 0, avance 6301/6300
 [BOT] FIN
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05

@@ -22,11 +22,11 @@ namespace SP.Secuencias
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
-        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Piñeiro maneja  ·  [A/D] pedile que esquive";
+        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Kes maneja  ·  [A/D] pedile que esquive";
         public override void EscribirMarcador(System.Text.StringBuilder sb)
         {
             if (jefe != null && jefe.Vivo) sb.Append("LA URRACA  ").Num(Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)).Append('%');
-            else sb.Append("Piñeiro maneja  ·  [A/D] pedile que esquive");
+            else sb.Append("Kes maneja  ·  [A/D] pedile que esquive");
         }
 
         public const float VueltaAlMedio = 1.2f;
@@ -157,14 +157,14 @@ namespace SP.Secuencias
 
             Intro = new[]
             {
-                new Plano(4.5f, new Vector3(-12f, 7f, 14f), new Vector3(-6f, 3f, 8f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), "OCHOA", "La Urraca zarpó hace seis minutos con los códigos del radar."),
-                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "PIÑEIRO", "Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro."),
-                new Plano(4f, new Vector3(0f, 3.5f, -9f), new Vector3(0f, 2.4f, -5f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 24f), "OCHOA", "Dejan minas en el canal. Tirales antes de que las pisen."),
+                new Plano(4.5f, new Vector3(-12f, 7f, 14f), new Vector3(-6f, 3f, 8f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), "CMTE. ALDANA", "La Urraca zarpó hace seis minutos con los códigos de las repetidoras."),
+                new Plano(4f, new Vector3(3f, 2.4f, -2f), new Vector3(2.2f, 2f, -0.5f), new Vector3(0f, 1.4f, -1f), new Vector3(0f, 1.3f, 1f), "CABO KES", "Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro."),
+                new Plano(4f, new Vector3(0f, 3.5f, -9f), new Vector3(0f, 2.4f, -5f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 24f), "CMTE. ALDANA", "Dejan minas en el canal. Tirales antes de que las pisen."),
             };
             Final = new[]
             {
-                new Plano(4.5f, new Vector3(9f, 4f, 6f), new Vector3(11f, 6f, 2f), new Vector3(0f, 2f, 34f), new Vector3(0f, 1f, 36f), "PIÑEIRO", "¡Le diste al motor! Mirá cómo se va a pique."),
-                new Plano(5f, new Vector3(-5f, 3f, 7f), new Vector3(-3f, 2.2f, 4f), new Vector3(0f, 1.3f, 0f), new Vector3(0f, 1.3f, -0.5f), "OCHOA", "Los códigos se hundieron con ella. Vuelvan despacio, se lo ganaron."),
+                new Plano(4.5f, new Vector3(9f, 4f, 6f), new Vector3(11f, 6f, 2f), new Vector3(0f, 2f, 34f), new Vector3(0f, 1f, 36f), "CABO KES", "¡Le diste al motor! Mirá cómo se va a pique."),
+                new Plano(5f, new Vector3(-5f, 3f, 7f), new Vector3(-3f, 2.2f, 4f), new Vector3(0f, 1.3f, 0f), new Vector3(0f, 1.3f, -0.5f), "CMTE. ALDANA", "Los códigos se hundieron con ella. Vuelvan despacio, se lo ganaron."),
             };
         }
 
@@ -299,7 +299,7 @@ namespace SP.Secuencias
         {
             float quiere = 20f + Corriente;   // la velocidad es cosa del timonel
             velocidad = Mathf.MoveTowards(velocidad, quiere, 8f * dt);
-            // El jugador solo pide la esquiva; sin pedido, Piñeiro vuelve de a poco al medio del rio.
+            // El jugador solo pide la esquiva; sin pedido, Kes vuelve de a poco al medio del rio.
             Lateral = control.Lado != 0f ? Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f)
                 : Mathf.MoveTowards(Lateral, 0f, VueltaAlMedio * dt);
             Avance += velocidad * dt;
