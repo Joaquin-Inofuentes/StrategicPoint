@@ -19,7 +19,7 @@ n2|600|Nivel 2: Operacion Cuartel|
 n3|300|Nivel 3: Puente cortado|
 n4|300|Nivel 4: Refineria en llamas|
 n5|300|Nivel 5: La antena|
-historia|600|Historia de la campana|
+historia|760|Historia de la campana|
 dominio|300|Dominio|-dominiocorto
 bruma|300|Dominio: Ciudadela Bruma|-dominiocorto
 bandera_rio|300|Captura la bandera: Rio|-banderacorta
@@ -30,7 +30,7 @@ artillero|200|Mision en vehiculo: artillero|
 vias|200|Clima: las vias|
 temporal|200|Clima: el temporal|
 moba|360|MOBA|
-rts|360|RTS|-velocidad 2
+rts|360|RTS|-velocidad 3
 zombi1|300|Sal Negra 1|
 zombi2|300|Sal Negra 2|
 zombi3|300|Sal Negra 3|
@@ -41,7 +41,7 @@ zombi7|300|Sal Negra 7|
 olas_estacion|240|Olas: Estacion|
 olas_playa|240|Olas: Playa|
 olas_represa|240|Olas: Represa|
-desfile|60|Bestiario: desfile|'
+desfile|80|Bestiario: desfile|'
 
 libre() { df -BM --output=avail "$O" | tail -1 | tr -dc 0-9; }
 if [ $build = 1 ]; then

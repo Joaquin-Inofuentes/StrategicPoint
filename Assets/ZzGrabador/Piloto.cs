@@ -57,8 +57,8 @@ namespace SP.Grabacion
             string escena = EscenaDe(modo);
             if (escena == null || !Application.CanStreamedLevelBeLoaded(escena)) { g.Terminar(false, "no existe el modo o la escena: " + modo, 1f); yield break; }
             if (escena != SceneManager.GetActiveScene().name) SceneLoader.Cargar(escena);
-            float limite = Time.unscaledTime + 60f;
-            while (SceneManager.GetActiveScene().name != escena && Time.unscaledTime < limite) yield return null;
+            float limite = Reloj + 60f;
+            while (SceneManager.GetActiveScene().name != escena && Reloj < limite) yield return null;
             if (SceneManager.GetActiveScene().name != escena) { g.Terminar(false, "la escena no cargo: " + escena, 1f); yield break; }
             yield return null; yield return null;   // Awake y Start de la escena
             if (g.Velocidad != 1f) RelojDeJuego.PedirEscala(g.Velocidad);
@@ -79,16 +79,19 @@ namespace SP.Grabacion
             yield return juego;
         }
 
-        static IEnumerator Esperar(float segundos)
+        // Las esperas van en tiempo de video (cuadros grabados): con la captura cuadro a cuadro el reloj real corre a otro ritmo.
+        float Reloj => g.Segundos;
+
+        IEnumerator Esperar(float segundos)
         {
-            for (float t = 0f; t < segundos; t += Time.unscaledDeltaTime) yield return null;
+            for (float hasta = Reloj + segundos; Reloj < hasta; ) yield return null;
         }
 
         IEnumerator Aparecer<T>(Action<T> listo) where T : UnityEngine.Object
         {
             T x = null;
-            float limite = Time.unscaledTime + 30f;
-            while (x == null && Time.unscaledTime < limite) { x = FindAnyObjectByType<T>(); if (x == null) yield return null; }
+            float limite = Reloj + 30f;
+            while (x == null && Reloj < limite) { x = FindAnyObjectByType<T>(); if (x == null) yield return null; }
             if (x == null) g.Terminar(false, "no aparecio " + typeof(T).Name, 1f);
             else listo(x);
         }

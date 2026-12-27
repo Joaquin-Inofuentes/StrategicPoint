@@ -23,8 +23,8 @@ namespace SP.Grabacion
 
         IEnumerator Campana(string modo)
         {
-            float limite = Time.unscaledTime + 30f;
-            while ((PlayerInputDriver.Activo == null || PlayerInputDriver.Activo.Brain == null || PlayerInputDriver.Activo.Brain.Current == null) && Time.unscaledTime < limite) yield return null;
+            float limite = Reloj + 90f;   // los niveles apagan al jugador mientras dura la intro
+            while ((PlayerInputDriver.Activo == null || PlayerInputDriver.Activo.Brain == null || PlayerInputDriver.Activo.Brain.Current == null) && Reloj < limite) yield return null;
             if (PlayerInputDriver.Activo == null) { g.Terminar(false, "no hay jugador en la escena", 1f); yield break; }
             var entrada = EntradaVirtual.Asegurar(gameObject);
             if (!g.SinDios) ModoDios.Poner(true);
@@ -34,6 +34,8 @@ namespace SP.Grabacion
             string fase = "", ultima = "";
             float enFase = 0f, sinMoverse = 0f, rehacer = 0f, seguir = 8f, sostenerE = 0f;
             var antes = Vector3.zero;
+            float mejor = float.MaxValue, sinAcercarse = 0f;
+            var metaPrevia = Vector3.zero;
             int esquina = 1, forzadas = 0, teleportes = 0;
 
             while (true)
@@ -71,6 +73,16 @@ namespace SP.Grabacion
 
                 var hacia = meta - yo.transform.position; hacia.y = 0f;
                 bool llego = hacia.magnitude < 2.2f;
+                // Deslizarse contra un muro "se mueve" pero no avanza: si en 30 s no se acerca al objetivo, se lo pone al lado (anotado).
+                if ((meta - metaPrevia).sqrMagnitude > 9f) { metaPrevia = meta; mejor = float.MaxValue; sinAcercarse = 0f; }
+                if (llego || hacia.magnitude < mejor - 1.5f) { mejor = hacia.magnitude; sinAcercarse = 0f; } else sinAcercarse += dt;
+                if (sinAcercarse > 30f && NavMesh.SamplePosition(meta, out var junto, 8f, NavMesh.AllAreas))
+                {
+                    teleportes++; sinAcercarse = 0f; mejor = float.MaxValue;
+                    g.Anotar("PILOTO", $"FORZADO: 30 s sin acercarse al objetivo desde {yo.transform.position}, teleporte a {junto.position}");
+                    Llevar(yo, junto.position);
+                    yield return null; continue;
+                }
                 bool pelea = blanco != null && md < 22f * 22f;
                 if (blanco != null)
                 {
@@ -109,8 +121,7 @@ namespace SP.Grabacion
                         if (NavMesh.SamplePosition(destino, out var h, 8f, NavMesh.AllAreas))
                         {
                             g.Anotar("PILOTO", $"FORZADO: trabado en {yo.transform.position}, teleporte a {h.position}");
-                            yo.transform.position = h.position + Vector3.up * 0.1f;
-                            yo.Motor.ResetMotionState();
+                            Llevar(yo, h.position);
                         }
                     }
                 }
@@ -118,6 +129,15 @@ namespace SP.Grabacion
                 antes = yo.transform.position;
                 yield return null;
             }
+        }
+
+        static void Llevar(Soldier s, Vector3 donde)
+        {
+            var cc = s.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            s.transform.position = donde + Vector3.up * 0.1f;
+            if (cc != null) cc.enabled = true;
+            s.Motor.ResetMotionState();
         }
 
         static bool Tapado(Vector3 desde, Vector3 hasta, Transform yo, Transform otro)

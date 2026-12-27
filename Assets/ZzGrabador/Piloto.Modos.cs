@@ -74,25 +74,27 @@ namespace SP.Grabacion
             d.Comandantes.Add(new SP.Rts.RtsIA(d, TeamId.Player, 2));
             d.RevelarTodo = true;
             float informe = 0f, proximoCorte = 0f;
+            int turno = -1;
             var foco = d.Mapa.Bases[0] * 0.85f;
             float distancia = 40f;
             while (!d.Terminada)
             {
-                // Realizador: alterna la base propia con el lugar donde hay combate.
+                // Realizador: si hay combate va ahi; si no, recorre base propia, centro y base rival.
                 if (d.Tiempo >= proximoCorte)
                 {
-                    proximoCorte = d.Tiempo + 12f;
-                    foco = d.Mapa.Bases[0] * 0.85f; distancia = 40f;
+                    proximoCorte = d.Tiempo + 20f; turno++;
+                    foco = turno % 3 == 0 ? d.Mapa.Bases[0] * 0.8f : turno % 3 == 1 ? Vector3.zero : d.Mapa.Bases[1] * 0.8f;
+                    distancia = turno % 3 == 1 ? 75f : 48f;
                     foreach (var u in d.Unidades)
                     {
                         if (!u.Viva) continue;
                         bool cerca = false;
                         foreach (var o in d.Unidades) if (o.Viva && o.Bando != u.Bando && (o.Posicion - u.Posicion).sqrMagnitude < 256f) { cerca = true; break; }
-                        if (cerca) { foco = u.Posicion; distancia = 32f; break; }
+                        if (cerca) { foco = u.Posicion; distancia = 36f; break; }
                     }
                 }
-                c.Foco = Vector3.Lerp(c.Foco, foco, Time.unscaledDeltaTime * 2f);
-                c.Distancia = Mathf.Lerp(c.Distancia, distancia, Time.unscaledDeltaTime * 2f);
+                c.Foco = Vector3.Lerp(c.Foco, foco, 2f / Time.captureFramerate);
+                c.Distancia = Mathf.Lerp(c.Distancia, distancia, 2f / Time.captureFramerate);
                 if (d.Tiempo >= informe)
                 {
                     informe += 60f;
@@ -132,11 +134,12 @@ namespace SP.Grabacion
             n.Automatico = true;
             var bot = new SP.Ambiente.BotAmbiente(n);
             string objetivo = "";
+            const float Dt = 1f / 30f;   // el mismo paso que usa la partida automatica del modulo
+            float pendiente = 0f;
             while (n.Estado == SP.Ambiente.EstadoAmbiente.Jugando)
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.05f);
-                for (float queda = Time.deltaTime; queda > 0.001f && n.Estado == SP.Ambiente.EstadoAmbiente.Jugando; queda -= dt)
-                    n.Paso(bot.Mandar(Mathf.Min(queda, dt)), Mathf.Min(queda, dt));
+                for (pendiente += Time.deltaTime; pendiente >= Dt && n.Estado == SP.Ambiente.EstadoAmbiente.Jugando; pendiente -= Dt)
+                    n.Paso(bot.Mandar(Dt), Dt);
                 var t = n.TextoDelObjetivo();
                 if (Sin(t) != objetivo) { objetivo = Sin(t); g.Anotar("OBJETIVO", t); }
                 yield return null;
@@ -181,8 +184,8 @@ namespace SP.Grabacion
 
         IEnumerator Tutorial()
         {
-            float limite = Time.unscaledTime + 30f;
-            while (SP.Tutorial.TutorialManager.Instance == null && Time.unscaledTime < limite) yield return null;
+            float limite = Reloj + 30f;
+            while (SP.Tutorial.TutorialManager.Instance == null && Reloj < limite) yield return null;
             if (SP.Tutorial.TutorialManager.Instance == null) { g.Terminar(false, "no arranco el tutorial", 1f); yield break; }
             yield return Esperar(4f);
             var p = SP.Tutorial.TutorialAutoPlayer.Lanzar(0, true, false);
@@ -197,7 +200,24 @@ namespace SP.Grabacion
             if (d == null) yield break;
             bool fin = false;
             d.PartidaTerminada += (ganador, motivo) => { fin = true; g.Terminar(true, $"gana {ganador} por {motivo}"); };
+            var vista = StartCoroutine(AlternarVista());
             while (!fin) yield return null;
+            StopCoroutine(vista);
+        }
+
+        // El piloto del modo no mueve al soldado del jugador: para que se vea la batalla se alterna con la vista tactica ([Tab]).
+        IEnumerator AlternarVista()
+        {
+            var entrada = SP.Tutorial.EntradaVirtual.Asegurar(gameObject);
+            yield return Esperar(8f);
+            bool arriba = false;
+            while (true)
+            {
+                entrada.Apretar(UnityEngine.InputSystem.Key.Tab); yield return null; yield return null;
+                entrada.Soltar(UnityEngine.InputSystem.Key.Tab);
+                arriba = !arriba;
+                yield return Esperar(arriba ? 18f : 12f);
+            }
         }
 
         IEnumerator Bandera()
@@ -205,6 +225,7 @@ namespace SP.Grabacion
             SP.Estandarte.BanderaDirector d = null;
             yield return Aparecer<SP.Estandarte.BanderaDirector>(x => d = x);
             if (d == null) yield break;
+            var vista = StartCoroutine(AlternarVista());
             float informe = 0f;
             while (d.Partida == null || d.Partida.Fase != SP.Estandarte.FaseDeBandera.Terminada)
             {
@@ -216,6 +237,7 @@ namespace SP.Grabacion
                 }
                 yield return null;
             }
+            StopCoroutine(vista);
             g.Terminar(true, $"gana {d.Partida.Ganador}");
         }
     }
