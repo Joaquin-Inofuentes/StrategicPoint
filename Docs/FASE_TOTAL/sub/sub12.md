@@ -143,3 +143,20 @@ nivel y el HUD reusa cada texto. Lo que queda son creaciones de una sola vez (gr
 compartido); no llega a 0. Las dos pruebas siguen en rojo y muestran los valores viejos hasta que se regenere `rendimiento_medicion.tsv` (sub06/sub08).
 
 Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
+
+## Tres pedidos tras las auditorías
+
+**Salto por cuadro en multitudes** (`TOT-AMB-SALTO`, 56 cuerpos a 60 cuadros/s): antes, huracán 0,42 m y tornado 1,15 m en un cuadro; ahora
+0,07 y 0,19 m (sin turnos el tope es 0,07 y 0,31). Las consultas siguen por turnos; el movimiento, en todos los cuadros. Costo p95: 0,13 y 0,17 ms.
+
+**Cartel de fin:** las marcas verdes de llegada se ocultan al ganar (lo comprueban `COH-AMB-06/07`; no se miró en video).
+
+**A10-01, largo de los capítulos (propuesta, no aplicada; para acordar con sub17).** Tiempos del bot, que va directo; una persona no se midió.
+
+| | hoy | variante medida |
+|---|---|---|
+| temporal | 73 s | **189 s**: 5 bidones en vez de 3 (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s en vez de 35 |
+| vías | 50 s | **90 s**: 4 balizas en vez de 2 (nuevas en (-17, 81) y (17, 15)) y helicóptero con 1100 de vida en vez de 560 |
+
+Propuesta: aplicar la de temporal tal cual. Vías con esa variante no llega a 2 min; haría falta una segunda fase (el blindaje vuelve a media vida),
+que no está hecha ni medida.
