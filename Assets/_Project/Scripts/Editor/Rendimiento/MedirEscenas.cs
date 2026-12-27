@@ -214,7 +214,38 @@ namespace SP.EditorTools
                     hijos.Add(new PlayerLoopSystem { type = typeof(Bot), updateDelegate = CorrerBot });
                     bucle.subSystemList[f].subSystemList = hijos.ToArray();
                 }
+            if (picoDesde > 0) CronometrarFases(ref bucle);
             PlayerLoop.SetPlayerLoop(bucle);
+        }
+
+        // Con -picos: un reloj entre cada fase del bucle y otro alrededor de la simulacion de fisica.
+        static readonly Stopwatch porFase = new Stopwatch(), fisica = new Stopwatch();
+        static readonly Dictionary<string, double> fases_ = new Dictionary<string, double>();
+        struct Reloj { }
+
+        static void Sumar(string nombre, double ms) { fases_.TryGetValue(nombre, out var a); fases_[nombre] = a + ms; }
+
+        static void CronometrarFases(ref PlayerLoopSystem bucle)
+        {
+            var arriba = bucle.subSystemList.ToList();
+            for (int f = 0; f < arriba.Count; f++)
+            {
+                var fase = arriba[f];
+                if (fase.subSystemList == null || fase.type == null) continue;
+                string nombre = fase.type.Name;
+                var hijos = new List<PlayerLoopSystem> { new PlayerLoopSystem { type = typeof(Reloj), updateDelegate = () => porFase.Restart() } };
+                foreach (var h in fase.subSystemList)
+                {
+                    bool esFisica = h.type != null && h.type.Name == "PhysicsFixedUpdate";
+                    if (esFisica) hijos.Add(new PlayerLoopSystem { type = typeof(Reloj), updateDelegate = () => fisica.Restart() });
+                    hijos.Add(h);
+                    if (esFisica) hijos.Add(new PlayerLoopSystem { type = typeof(Reloj), updateDelegate = () => Sumar("fisica", fisica.Elapsed.TotalMilliseconds) });
+                }
+                hijos.Add(new PlayerLoopSystem { type = typeof(Reloj), updateDelegate = () => Sumar(nombre, porFase.Elapsed.TotalMilliseconds) });
+                fase.subSystemList = hijos.ToArray();
+                arriba[f] = fase;
+            }
+            bucle.subSystemList = arriba.ToArray();
         }
 
         struct Bot { }
@@ -226,6 +257,7 @@ namespace SP.EditorTools
             double este = reloj.Elapsed.TotalMilliseconds;
             if (midiendo && tiempos.Count < Cuadros) tiempos.Add(este);
             if (picoDesde > 0 && este > picoDesde && Application.isPlaying) Debug.Log(Pico(este));
+            fases_.Clear();
         }
 
         // Solo con "-picos <ms>": que habia en la fisica cuando un cuadro paso ese tiempo (para buscar la causa).
@@ -238,7 +270,7 @@ namespace SP.EditorTools
             var colisionadores = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude);
             return $"[PICO] {actual?.Nombre} etapa={etapa} cuadro={tiempos.Count} {ms:0} ms rigidbodies={cuerpos.Length} despiertos={despiertos.Count} " +
                    $"colliders={colisionadores.Length} malla={colisionadores.Count(c => c is MeshCollider)} terreno={colisionadores.Count(c => c is TerrainCollider)} " +
-                   $"fragmentos={SP.Presentation.Fragmentador.Activos} ejemplos={string.Join("|", despiertos.Take(5).Select(r => r.name))}";
+                   $"fragmentos={SP.Presentation.Fragmentador.Activos} fases={string.Join(",", fases_.Where(k => k.Value > 5).OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value.ToString("0")))} ejemplos={string.Join("|", despiertos.Take(5).Select(r => r.name))}";
         }
 
         static void CorrerBot()

@@ -27,42 +27,42 @@ Sobre la base `claude/coord-total` fusionada. «vivos» = máximo de unidades vi
 
 | Escena | p50 ms | p95 ms | máx ms | basura media B | pico B | recarga ms | vivos | rehechos NavMesh |
 |---|---|---|---|---|---|---|---|---|
-| operacion | 6.88 | 10.80 | 38.70 | 28 239 | 1 251 404 | 10958 | 87 | 1 |
-| gameplay | 3.60 | 5.41 | 22.78 | 1 043 | 50 293 | 1743 | 44 | 0 |
-| rts | 2.87 | 5.19 | 14.64 | 13 215 | 191 441 | 475 | 47 | 0 |
-| nivel4 | 2.91 | 4.60 | 155.79 | 4 426 | 856 890 | 811 | 10 | 1 |
-| bandera_rio | 3.36 | 4.09 | 12.57 | 1 817 | 104 754 | 702 | 24 | 1 |
-| dominio | 3.07 | 4.08 | 26.14 | 5 265 | 861 574 | 731 | 24 | 0 |
-| bandera_cantera | 3.00 | 4.02 | 11.29 | 2 657 | 162 580 | 678 | 24 | 0 |
-| nivel3 | 2.60 | 3.90 | 281.86 | 3 383 | 864 155 | 654 | 12 | 2 |
-| nivel5 | 2.46 | 3.85 | 70.97 | 3 798 | 864 979 | 630 | 11 | 0 |
-| bruma | 2.39 | 3.01 | 23.35 | 3 538 | 394 667 | 734 | 17 | 2 |
-| tutorial | 2.03 | 2.81 | 9.10 | 927 | 14 569 | 534 | 4 | 0 |
-| prueba | 1.67 | 2.52 | 30.30 | 5 295 | 603 984 | 563 | 7 | 0 |
-| zombi_n4 | 1.21 | 1.67 | 7.70 | 1 578 | 63 952 | 610 | 31 | 0 |
-| zombi_n7 | 0.91 | 1.66 | 6.45 | 2 660 | 528 038 | 599 | 8 | 0 |
-| bestiario | 0.81 | 1.65 | 2.19 | 164 | 2 148 | 568 | 0 | 0 |
-| zombi_n3 | 1.20 | 1.51 | 11.27 | 698 | 2 764 | 576 | 34 | 0 |
-| zombi_n6 | 1.17 | 1.48 | 6.69 | 2 604 | 373 126 | 733 | 16 | 0 |
-| zombi_n5 | 1.02 | 1.38 | 8.56 | 2 419 | 55 678 | 703 | 19 | 0 |
-| moba | 0.93 | 1.28 | 21.65 | 18 532 | 93 585 | 346 | 68 | 0 |
-| olas_playa | 0.94 | 1.26 | 9.13 | 1 399 | 28 580 | 437 | 5 | 0 |
-| zombi_n1 | 0.99 | 1.21 | 1.77 | 1 935 | 160 214 | 815 | 12 | 0 |
-| ambiente_temporal | 0.85 | 1.16 | 4.63 | 783 | 2 449 | 324 | 0 | 0 |
-| olas_represa | 0.88 | 1.12 | 5.49 | 1 353 | 13 773 | 416 | 5 | 0 |
-| moba_tarde | 0.86 | 1.06 | 10.09 | 24 560 | 85 958 | 282 | 77 | 0 |
-| zombi_n2 | 0.79 | 1.04 | 2.95 | 1 656 | 189 963 | 797 | 8 | 0 |
-| olas_estacion | 0.83 | 1.02 | 6.51 | 1 375 | 13 968 | 436 | 5 | 0 |
-| secuencia_lancha | 0.60 | 0.94 | 34.28 | 1 759 | 19 404 | 456 | 0 | 0 |
-| secuencia_moto | 0.50 | 0.91 | 24.14 | 1 067 | 16 872 | 576 | 0 | 0 |
-| olas_bestiario | 0.73 | 0.91 | 2.67 | 2 315 | 192 652 | 417 | 1 | 0 |
-| ambiente_vias | 0.72 | 0.89 | 3.96 | 1 221 | 63 638 | 381 | 0 | 0 |
-| secuencia_artillero | 0.49 | 0.77 | 25.86 | 837 | 16 146 | 463 | 0 | 0 |
-| galeria_vfx | 0.55 | 0.64 | 11.24 | 965 | 11 804 | 329 | 0 | 0 |
-| menu | 0.54 | 0.62 | 10.41 | 50 | 2 996 | 330 | 0 | 0 |
-| operacion_ciudad | 0.53 | 0.58 | 11.43 | 921 | 25 772 | 2301 | 0 | 0 |
-| operacion_cuarteles | 0.45 | 0.51 | 52.60 | 879 | 1 402 | 2147 | 0 | 0 |
-| operacion_ruta | 0.42 | 0.48 | 53.25 | 877 | 1 664 | 948 | 0 | 0 |
+| operacion | 6.98 | 9.98 | 37.75 | 28 317 | 1 238 894 | 10647 | 87 | 1 |
+| bandera_rio | 3.91 | 8.30 | 14.69 | 3 793 | 97 616 | 782 | 24 | 1 |
+| bandera_cantera | 3.87 | 5.68 | 17.01 | 3 997 | 791 030 | 889 | 24 | 1 |
+| bruma | 3.91 | 5.44 | 14.03 | 5 412 | 998 322 | 959 | 21 | 1 |
+| dominio | 3.47 | 5.31 | 70.08 | 2 509 | 266 919 | 1011 | 21 | 2 |
+| rts | 3.82 | 5.26 | 15.55 | 2 592 | 69 383 | 528 | 48 | 0 |
+| gameplay | 3.13 | 4.33 | 22.42 | 964 | 50 804 | 1685 | 44 | 0 |
+| nivel3 | 2.35 | 3.48 | 267.68 | 3 337 | 865 032 | 641 | 12 | 2 |
+| nivel5 | 2.20 | 3.28 | 51.44 | 2 303 | 422 201 | 609 | 11 | 0 |
+| nivel4 | 2.45 | 3.24 | 33.17 | 5 961 | 856 880 | 740 | 10 | 0 |
+| prueba | 1.81 | 2.62 | 42.06 | 5 413 | 855 596 | 570 | 6 | 0 |
+| tutorial | 1.76 | 2.09 | 10.94 | 966 | 14 782 | 567 | 4 | 0 |
+| olas_bestiario | 1.14 | 1.64 | 16.72 | 2 751 | 249 646 | 455 | 9 | 0 |
+| zombi_n4 | 1.23 | 1.54 | 7.86 | 1 416 | 32 268 | 628 | 31 | 0 |
+| zombi_n3 | 1.10 | 1.48 | 4.34 | 1 116 | 55 087 | 730 | 20 | 0 |
+| ambiente_temporal | 0.90 | 1.38 | 4.61 | 784 | 2 466 | 336 | 0 | 0 |
+| zombi_n6 | 1.11 | 1.34 | 10.30 | 1 235 | 55 316 | 708 | 16 | 0 |
+| moba_tarde | 0.99 | 1.21 | 8.59 | 525 | 6 552 | 328 | 75 | 0 |
+| zombi_n1 | 0.92 | 1.20 | 8.08 | 1 322 | 179 605 | 806 | 14 | 0 |
+| olas_represa | 0.85 | 1.16 | 5.33 | 1 353 | 13 795 | 428 | 5 | 0 |
+| zombi_n2 | 0.84 | 1.13 | 2.11 | 1 582 | 189 963 | 819 | 7 | 0 |
+| zombi_n5 | 0.90 | 1.12 | 8.37 | 2 489 | 29 358 | 695 | 8 | 0 |
+| olas_estacion | 0.88 | 1.12 | 7.90 | 1 372 | 13 822 | 460 | 5 | 0 |
+| ambiente_vias | 0.79 | 1.10 | 4.10 | 1 222 | 63 638 | 394 | 0 | 0 |
+| zombi_n7 | 0.87 | 1.09 | 3.24 | 3 226 | 528 226 | 645 | 9 | 0 |
+| olas_playa | 0.89 | 1.08 | 7.08 | 1 358 | 13 798 | 438 | 5 | 0 |
+| bestiario | 0.74 | 1.08 | 1.41 | 55 | 2 148 | 604 | 0 | 0 |
+| moba | 0.84 | 1.01 | 8.53 | 499 | 5 784 | 318 | 70 | 0 |
+| secuencia_artillero | 0.65 | 0.95 | 44.43 | 3 212 | 1 437 418 | 462 | 0 | 0 |
+| secuencia_lancha | 0.63 | 0.90 | 21.90 | 1 658 | 19 404 | 435 | 0 | 0 |
+| secuencia_moto | 0.53 | 0.82 | 21.41 | 1 066 | 16 872 | 597 | 0 | 0 |
+| galeria_vfx | 0.60 | 0.75 | 11.98 | 5 799 | 2 941 470 | 322 | 0 | 0 |
+| operacion_ruta | 0.55 | 0.69 | 12.01 | 5 784 | 2 941 470 | 1063 | 0 | 0 |
+| operacion_cuarteles | 0.51 | 0.61 | 11.86 | 889 | 4 829 | 2474 | 0 | 0 |
+| operacion_ciudad | 0.56 | 0.61 | 11.83 | 923 | 25 303 | 2680 | 0 | 0 |
+| menu | 0.38 | 0.49 | 9.40 | 52 | 2 996 | 367 | 0 | 0 |
 
 Antes de fusionar la base, con los tres arreglos, el p95 de Operación dio entre 11,65 y 16,28 ms en cinco corridas: **la variación entre corridas es grande** y una de ellas pasó el tope. Las recargas de `operacion_*` son de las subescenas sueltas.
 
@@ -82,22 +82,30 @@ Antes de fusionar la base, con los tres arreglos, el p95 de Operación dio entre
 6. **Carga de Operación:** en la recarga con profiler (14,3 s): `sceneLoaded` 2,4 s, `GameplaySceneBootstrap.Start` más de 2 s, `OperacionDirector.Start` 0,8 s.
 7. **Para la sesión principal:** `HudMoba.Refrescar` arma todos sus textos cada cuadro (guardar el último valor y asignar solo si cambia); `RtsDirector.Update` pide ~10 KB/cuadro (sin desglosar) y `RtsHud.LateUpdate` ~840 B.
 
-## Pruebas (base con el MOBA «Cruce de Vías», medición versionada)
-- Suite: pasa (exit 0). Coherencia: 376 OK y 8 fallas, todas `TOT-REN-*` de basura por cuadro (tope 0). Ninguna por tiempo ni por carga.
+## Pruebas
+- Suite: pasa. Coherencia: 7 fallas, todas `TOT-REN-*` de basura por cuadro (tope 0).
 
-| Prueba | B por cuadro (sistemas nuevos) | Dueña |
+| Prueba | B por cuadro antes → ahora | Dueña |
 |---|---|---|
-| TOT-REN-MOBA-TARDE | 24 513 | sub11 (MOBA) |
-| TOT-REN-MOBA | 18 473 | sub11 (MOBA) |
-| TOT-REN-RTS | 10 869 | sub15 (RTS) |
-| TOT-REN-GALERIA-VFX | 70 | sub18 (efectos) |
-| TOT-REN-BESTIARIO | 56 | sub14 (bestiario) |
-| TOT-REN-BANDERA-RIO | 35 | sub13 (bandera) |
-| TOT-REN-BANDERA-CANTERA | 31 | sub13 (bandera) |
-| TOT-REN-OLAS-BESTIARIO | 1 | sub14 (bestiario) |
+| TOT-REN-MOBA-TARDE | 24 513 → 466 | sub11 |
+| TOT-REN-MOBA | 18 473 → 442 | sub11 |
+| TOT-REN-RTS | 10 869 → 428 | sub15 |
+| TOT-REN-GALERIA-VFX | 70 → 1 | sub18 |
+| TOT-REN-BANDERA-RIO / CANTERA | 35 y 31 → 1 | sub13 |
+| TOT-REN-OLAS-BESTIARIO | 1 → 1 | sub14 |
 
-## Picos de física (investigación, sin resolver)
-`-picos 70` anota los cuadros lentos. En niveles 3 a 5 los cuadros de juego de 110 a 250 ms coinciden con la **primera rotura** (64 o 128 trozos de `Fragmentador` activos). No hay colliders de malla (0), así que no es su rehorneo. Lanzar 16 trozos por cuadro en vez de 256 **no** quitó esos cuadros (206 y 114 ms en ambos casos): la cantidad por cuadro no es la causa. `PxScene.simulate` de 150–250 ms solo lo vi con el profiler prendido. No está aislado.
+Lo que queda: uGUI necesita una cadena nueva cuando cambia un dato (reloj, contadores) y cada unidad nueva crea sus piezas y mallas. Llegar a 0 exacto pide pool de unidades y texto por dígitos.
+
+## Picos de física en niveles 3 a 5 (localizados, sin arreglar)
+`-picos 70` anota cada cuadro lento con el tiempo por fase y el de la simulación de física.
+- Es la física: en un cuadro de 271 ms, 264 ms son `PhysicsFixedUpdate`, con 64 a 192 trozos de `Fragmentador` recién activos.
+- **Sin el `TerrainCollider` no aparecieron picos** (nivel 3 máx. 36 ms, nivel 5 sin cuadros de física > 70 ms; una corrida de cada uno).
+- Sin choque de los trozos entre sí, el nivel 5 siguió en 248 ms. El terreno no tiene árboles (513×513, 308 m).
+- No es un primer contacto: apoyar 1 o 64 cajas en el terreno al cargar no lo evita.
+- Arreglos posibles (cambian cómo caen los escombros, por eso no los hice): que los trozos no choquen con el terreno y se apoyen en un plano o se asienten por altura, o lanzar muchos menos cuerpos cuando el suelo es terreno. Lanzar 16 por cuadro en vez de 256 no bastó.
+
+## Operación al borde
+Las últimas corridas dieron p95 10,5 a 14,6 ms (antes 11,6 a 16,3). La base cambió entretanto y no puedo atribuir la mejora a un cambio concreto. La basura de `SpBridgeHost` y `Vigilante` y la carga de ~11 s siguen sin tocar.
 
 ## Lo que pedía la auditoría A02
 - **MOBA con más de 300 unidades:** no aplica igual desde el MOBA nuevo (3 contra 3); máximo visto 77 unidades, p95 1,06–1,28 ms.
