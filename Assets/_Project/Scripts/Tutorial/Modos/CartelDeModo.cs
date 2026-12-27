@@ -41,6 +41,12 @@ namespace SP.Tutorial.Modos
             return c;
         }
 
+        Component duenio;
+        bool atado;
+
+        // El cartel se va cuando se cierra la pantalla que lo pidio.
+        public void Atar(Component c) { duenio = c; atado = true; }
+
         void Armar(Esquina esquina, float desplazamiento)
         {
             lienzo = GetComponent<Canvas>();
@@ -180,6 +186,7 @@ namespace SP.Tutorial.Modos
         void Update()
         {
             if (Tutorial == null) return;
+            if (atado && duenio == null) { Quitar(); return; }
             bool pausa = Time.timeScale < 0.05f;
             if (!pausa && !Tutorial.Terminado && Tutorial.Revisar())
             {
@@ -210,9 +217,12 @@ namespace SP.Tutorial.Modos
         public static void Mostrar(Component modo, PrimerosPasos tutorial, Esquina esquina, float desplazamiento = 0f, Func<bool> visible = null)
         {
             if (!Application.isPlaying || (Application.isBatchMode && !CapturaDeModos.Activa) || !Corresponde(tutorial.Id)) return;
-            var viejo = modo.GetComponentInChildren<CartelDeModo>();
+            var viejo = UnityEngine.Object.FindAnyObjectByType<CartelDeModo>();
             if (viejo != null) UnityEngine.Object.Destroy(viejo.gameObject);
-            CartelDeModo.Crear(modo.transform, tutorial, esquina, desplazamiento, visible);
+            // Dentro de otro lienzo (la pantalla del bestiario) no seria un lienzo propio: queda suelto y atado a su duenio.
+            bool enLienzo = modo.GetComponentInParent<Canvas>() != null;
+            var cartel = CartelDeModo.Crear(enLienzo ? null : modo.transform, tutorial, esquina, desplazamiento, visible);
+            if (enLienzo) cartel.Atar(modo);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace SP.Tutorial.Modos
     // BESTIARIO: la pantalla (familia, tipo, como ganarle) y la supervivencia con sus criaturas. Sigue de una escena a la otra.
     public static class ModoBestiario
     {
-        public static void Iniciar(PantallaDeBestiario p) => Enganche.Mostrar(p, Crear(p, null), Esquina.DerechaAlMedio, -20f);
+        public static void Iniciar(PantallaDeBestiario p) => Enganche.Mostrar(p, Crear(p, null), Esquina.DerechaAlMedio, 90f);
 
         public static void Iniciar(ArenaDeOlas a)
         {

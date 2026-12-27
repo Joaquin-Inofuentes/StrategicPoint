@@ -116,7 +116,6 @@ namespace SP.Tutorial.Modos
                     l.renderMode = RenderMode.ScreenSpaceCamera; l.worldCamera = camara; l.planeDistance = camara.nearClipPlane + 0.05f;
                 }
             yield return null; yield return null;
-            yield return new WaitForEndOfFrame();
             Canvas.ForceUpdateCanvases();
             camara.Render();
             var antes = RenderTexture.active;

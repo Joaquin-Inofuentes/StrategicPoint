@@ -12,7 +12,7 @@ namespace SP.Tutorial.Modos
         public static void Iniciar(BanderaDirector b)
         {
             if (b.Automatico) return;
-            Enganche.Mostrar(b, Crear(b), Esquina.IzquierdaAlMedio, -40f, () => b.Partida != null && b.Partida.Fase != FaseDeBandera.Terminada);
+            Enganche.Mostrar(b, Crear(b), Esquina.DerechaAlMedio, 30f, () => b.Partida != null && b.Partida.Fase != FaseDeBandera.Terminada);
         }
 
         public static PrimerosPasos Crear(BanderaDirector b) => new PrimerosPasos("bandera", "BANDERA", new[]
