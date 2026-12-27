@@ -220,7 +220,6 @@ namespace SP.EditorTools
         }
 
         const string ArchivoDeConteo = "Assets/_Project/Resources/Bestiario/conteo.txt";
-        const string HojaDeSiluetas = "Docs/FASE_TOTAL/bestiario_siluetas.png";
 
         // Los motivos por los que cada tipo no pasa cada criterio (null: pasa). Se mide una sola vez por corrida: son varios miles de arenas.
         static string[][] medicion;
@@ -283,23 +282,7 @@ namespace SP.EditorTools
         static List<string> TotSilueta()
         {
             var f = Fallan(3);
-            // Hoja: 14 familias de 8; cada tipo, frente (blanco) y perfil (celeste).
-            const int L = SiluetasEnMascara.Lado, Ancho = L * 2 + 8, Alto = L + 8;
-            var hoja = new Texture2D(Ancho * 8, Alto * 14, TextureFormat.RGB24, false);
-            var fondo = new Color32[hoja.width * hoja.height];
-            for (int i = 0; i < fondo.Length; i++) fondo[i] = new Color32(24, 28, 38, 255);
-            hoja.SetPixels32(fondo);
-            for (int i = 0; i < mascaras.Count; i++)
-            {
-                int x0 = i % 8 * Ancho + 2, y0 = (13 - i / 8) * Alto + 4;
-                for (int p = 0; p < L * L; p++)
-                {
-                    if (mascaras[i].Frente[p]) hoja.SetPixel(x0 + p % L, y0 + p / L, Color.white);
-                    if (mascaras[i].Perfil[p]) hoja.SetPixel(x0 + L + 2 + p % L, y0 + p / L, new Color(0.45f, 0.8f, 1f));
-                }
-            }
-            File.WriteAllBytes(HojaDeSiluetas, hoja.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(hoja);
+            SiluetasEnMascara.Hoja(mascaras, "Logs/bestiario_siluetas.png");   // la versionada, solo con BuilderBestiario.Hoja
             return f;
         }
 
