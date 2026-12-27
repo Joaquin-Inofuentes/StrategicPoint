@@ -26,7 +26,10 @@ namespace SP.Moba
         int oleada, ids;
         public const int Campos = 4;
         readonly float[] reaparicionDeCampo = new float[Campos];
-        readonly Unidad[] deCampo = new Unidad[Campos];
+        public const int MaximoPorCampo = 3;
+        readonly List<Unidad>[] deCampo = { new List<Unidad>(), new List<Unidad>(), new List<Unidad>(), new List<Unidad>() };
+        readonly int[] apariciones = new int[Campos];
+        public int Relevos { get; private set; }
 
         // heroes[b]: indices de DatosMoba.Heroes del bando b (hasta 5).
         public SimMoba(int semilla, int[] aurora, int[] ceniza, Dificultad difAurora, Dificultad difCeniza)
@@ -186,24 +189,52 @@ namespace SP.Moba
             u.ProximoAtaque = (float)Azar.NextDouble() * 0.5f;
         }
 
+        // Campamentos espejados: 0 con 3 y 1 con 2.
+        public static int PuestoDeCampo(int campo) => campo == 0 || campo == 3 ? 0 : 1;
+
         void Campamentos(float dt)
         {
             for (int i = 0; i < Campos; i++)
             {
-                if (deCampo[i] != null && deCampo[i].Viva) continue;
-                if (deCampo[i] != null) { deCampo[i] = null; reaparicionDeCampo[i] = Tiempo + 70f; }
+                var vivos = deCampo[i];
+                if (HayMonstruo(i)) continue;
+                if (vivos.Count > 0) { reaparicionDeCampo[i] = Tiempo + vivos[0].Neutral.Reaparicion; vivos.Clear(); }
                 if (Tiempo < 35f || Tiempo < reaparicionDeCampo[i]) continue;
-                Vector2 p = MapaMoba.Campamentos[i];
+                var n = NeutralesMoba.Para(PuestoDeCampo(i), apariciones[i]++);
                 float crece = 1f + Tiempo / 60f * 0.05f;
-                var m = Nueva(new Unidad(), Bando.Neutral, TipoDeUnidad.Monstruo, p, 900f * crece);
-                m.Guarida = p; m.Radio = 1.2f; m.Velocidad = 4f;
-                m.Ataque = 38f * crece; m.Alcance = 2f; m.Periodo = 1.4f; m.Armadura = 15f;
-                deCampo[i] = m;
+                int cuantos = Mathf.Clamp(n.Cantidad, 1, MaximoPorCampo);
+                for (int k = 0; k < cuantos; k++)
+                {
+                    Vector2 p = MapaMoba.Campamentos[i] + (cuantos == 1 ? Vector2.zero : new Vector2(Mathf.Cos(k * 2.0944f), Mathf.Sin(k * 2.0944f)) * (n.Radio + 0.6f));
+                    var m = Nueva(new Unidad(), Bando.Neutral, TipoDeUnidad.Monstruo, p, n.Vida * crece);
+                    m.Neutral = n; m.Campo = i; m.Guarida = p; m.Radio = n.Radio; m.Velocidad = n.Velocidad;
+                    m.Ataque = n.Dano * crece; m.Alcance = n.Alcance; m.Periodo = n.Periodo; m.Armadura = n.Armadura;
+                    vivos.Add(m);
+                }
             }
         }
 
-        public bool HayMonstruo(int i) => deCampo[i] != null && deCampo[i].Viva;
-        public Unidad Monstruo(int i) => deCampo[i];
+        public bool HayMonstruo(int i) => Monstruo(i) != null;
+        public Unidad Monstruo(int i)
+        {
+            foreach (var m in deCampo[i]) if (m.Viva) return m;
+            return null;
+        }
+
+        // Cayo un neutral: premio para quien lo remato y, si era el ultimo del campamento, ventaja para su equipo.
+        void Premiar(Unidad o, Unidad origen, UnidadHeroe asesino)
+        {
+            var n = o.Neutral;
+            if (n == null || origen == null) return;
+            Bando b = origen.Bando;
+            if (asesino != null) Cobrar(asesino, n.Oro);
+            Repartir(b, o.Pos, n.Experiencia, asesino, 0f);
+            if (n.VentajaSegundos <= 0f || HayMonstruo(o.Campo)) return;
+            foreach (var h in Heroes) if (h.Bando == b) { h.Ventaja = n; h.VentajaHasta = Tiempo + n.VentajaSegundos; }
+            Anunciar(DatosMoba.NombresDeBando[(int)b] + " gano la ventaja de " + n.Nombre, b);
+        }
+
+        public NeutralMoba VentajaDe(UnidadHeroe h) => h.Ventaja != null && Tiempo < h.VentajaHasta ? h.Ventaja : null;
 
         // ------------------------------------------------------------ consultas
         public bool HayTorre(Bando b, int carril, int nivel)
@@ -258,6 +289,7 @@ namespace SP.Moba
         {
             float v = u.Velocidad;
             if (u is UnidadHeroe h && h.Bono.Tiempo > 0f) v += h.Bono.Velocidad;
+            if (u is UnidadHeroe con) v += VentajaDe(con)?.VentajaVelocidad ?? 0f;
             if (u.Lento > 0f) v *= 1f - u.LentoFuerza;
             return v;
         }
@@ -316,6 +348,7 @@ namespace SP.Moba
             if (h != null)
             {
                 if (h.Bono.Tiempo > 0f) { periodo /= 1f + h.Bono.Cadencia; dano *= 1f + h.Bono.Fuerza; }
+                dano *= 1f + (VentajaDe(h)?.VentajaFuerza ?? 0f);
                 h.Regresando = 0f;
                 if (o is UnidadHeroe) h.AgredioAHeroe = Tiempo;
             }
@@ -355,6 +388,7 @@ namespace SP.Moba
             }
             if (o.Marcado > 0f) dano *= 1.15f;
             float armadura = o.Armadura + (o is UnidadHeroe b && b.Bono.Tiempo > 0f ? b.Bono.Armadura : 0f);
+            if (o is UnidadHeroe aventajado) armadura += VentajaDe(aventajado)?.VentajaArmadura ?? 0f;
             dano *= 100f / (100f + armadura);
             if (o.Escudo > 0f) { float c = Mathf.Min(o.Escudo, dano); o.Escudo -= c; dano -= c; }
             var victima = o as UnidadHeroe;
@@ -391,13 +425,8 @@ namespace SP.Moba
                     break;
                 }
                 case TipoDeUnidad.Monstruo:
-                {
-                    if (origen == null) break;
-                    Bando b = origen.Bando;
-                    if (asesino != null) Cobrar(asesino, 90f);
-                    Repartir(b, o.Pos, 150, asesino, 0f);
+                    Premiar(o, origen, asesino);
                     break;
-                }
                 case TipoDeUnidad.Torre:
                 {
                     int b = 1 - (int)o.Bando;

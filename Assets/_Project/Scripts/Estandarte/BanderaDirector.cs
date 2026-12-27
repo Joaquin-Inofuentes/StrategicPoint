@@ -377,41 +377,43 @@ namespace SP.Estandarte
         // ---------------------------------------------------------------- avisos y vista
         public static string Nombre(TeamId estandarte) => estandarte == TeamId.Player ? "TU BANDERA" : "LA BANDERA ENEMIGA";
 
-        void Avisar(string texto, TeamId bueno, SfxKind sonido)
+        void Avisar(string texto, TeamId bueno)
         {
             GameLog.Line("[Bandera] " + texto);
             if (!Application.isPlaying) return;
             AvisoUnico.Mostrar(texto, 3f, Bandera.ColorDe(bueno), AvisoUnico.PrioridadCritica);
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(sonido), 0.8f, 1f, "Bandera");
         }
 
         void AlTomar(TeamId e, int id)
         {
             Economia.Subsidiar(ReglasDeBandera.Rival(e), ReglasDeBandera.PremioTomar);
-            Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e),
-                e == TeamId.Player ? SfxKind.BanderaPerdida : SfxKind.BanderaCapturada);
+            Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e));
+            SP.Sonido.SonidosDeBandera.Tomada(e == TeamId.Player);
         }
 
-        void AlSoltar(TeamId e, Vector3 donde) => Avisar(Nombre(e) + " CAYO AL PISO", e, SfxKind.CompraRechazada);
+        void AlSoltar(TeamId e, Vector3 donde) { Avisar(Nombre(e) + " CAYO AL PISO", e); SP.Sonido.SonidosDeBandera.Caida(); }
 
         void AlDevolver(TeamId e, int id)
         {
             if (id != 0) Economia.Subsidiar(e, ReglasDeBandera.PremioDevolver);
-            Avisar(Nombre(e) + " VOLVIO A LA BASE", e, SfxKind.CompraHecha);
+            Avisar(Nombre(e) + " VOLVIO A LA BASE", e);
+            SP.Sonido.SonidosDeBandera.Devuelta();
         }
 
         void AlAnotar(TeamId quien, int id)
         {
             Economia.Subsidiar(quien, ReglasDeBandera.PremioCapturar);
             Avisar((quien == TeamId.Player ? "CAPTURA PROPIA " : "CAPTURA ENEMIGA ") + Partida.Capturas(TeamId.Player) + " - " + Partida.Capturas(TeamId.Enemy),
-                quien, quien == TeamId.Player ? SfxKind.BanderaCapturada : SfxKind.BanderaPerdida);
+                quien);
+            SP.Sonido.SonidosDeBandera.Capturada(quien == TeamId.Player);
         }
 
         void AlGanarRonda(TeamId ganador, MotivoDeRonda motivo)
         {
             Economia.Subsidiar(ganador, ReglasDeBandera.PremioRonda);
             Avisar($"RONDA {Partida.Ronda} {(ganador == TeamId.Player ? "GANADA" : "PERDIDA")}: {Partida.Rondas(TeamId.Player)} - {Partida.Rondas(TeamId.Enemy)}",
-                ganador, ganador == TeamId.Player ? SfxKind.VictoriaDominio : SfxKind.BanderaPerdida);
+                ganador);
+            SP.Sonido.SonidosDeBandera.RondaGanada(ganador == TeamId.Player);
             if (Partida.Fase == FaseDeBandera.Terminada) MostrarBanderas();
         }
 
@@ -440,7 +442,8 @@ namespace SP.Estandarte
                 }
             }
             Physics.SyncTransforms();
-            Avisar("RONDA " + Partida.Ronda, TeamId.Player, SfxKind.CompraHecha);
+            Avisar("RONDA " + Partida.Ronda, TeamId.Player);
+            SP.Sonido.SonidosDeBandera.Ronda();
         }
 
         public Vector3 ObjetivoDelJugador()

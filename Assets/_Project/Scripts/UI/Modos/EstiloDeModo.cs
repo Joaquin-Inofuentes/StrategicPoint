@@ -11,6 +11,13 @@ namespace SP.UI.Modos
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { if (!Application.isEditor) Apagado = false; }
 
+        // Con la pantalla comun de resultado puesta, el HUD propio del modo se apaga: su velo es translucido y quedaba todo encimado.
+        public static void ApartarHud(Canvas hud)
+        {
+            var comun = SP.Presentation.GameOutcomeController.Activo;
+            if (hud != null) hud.enabled = comun == null || !comun.IsShowing;
+        }
+
         // En pausa, ir al menu pierde la partida: va en rojo. En el final ya no se pierde nada.
         public static void Vestir(GameObject panel, bool pausa)
         {

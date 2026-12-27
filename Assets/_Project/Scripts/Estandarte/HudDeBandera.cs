@@ -15,6 +15,7 @@ namespace SP.Estandarte
         Font fuente;
         Text propio, rival, reloj, estadoPropio, estadoRival, resultado;
         GameObject raiz, panelResultado;
+        Canvas lienzo;
         float hasta;
 
         public string TextoMarcador => propio != null ? propio.text + " | " + rival.text : "";
@@ -52,6 +53,8 @@ namespace SP.Estandarte
 
         void Update()
         {
+            if (lienzo == null && raiz != null) lienzo = raiz.GetComponent<Canvas>();
+            SP.UI.Modos.EstiloDeModo.ApartarHud(lienzo);
             if ((hasta -= Time.unscaledDeltaTime) > 0f) return;
             hasta = 0.2f;
             Refrescar();

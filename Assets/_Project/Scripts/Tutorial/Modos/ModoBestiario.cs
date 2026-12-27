@@ -6,11 +6,13 @@ namespace SP.Tutorial.Modos
     // BESTIARIO: la pantalla (familia, tipo, como ganarle) y la supervivencia con sus criaturas. Sigue de una escena a la otra.
     public static class ModoBestiario
     {
-        public static void Iniciar(PantallaDeBestiario p) => Enganche.Mostrar(p, Crear(p, null), Esquina.DerechaAlMedio, 90f);
+        public static void Iniciar(PantallaDeBestiario p) => Enganche.Mostrar(p, Crear(p, null), Esquina.DerechaAlMedio, 120f);
 
         public static void Iniciar(ArenaDeOlas a)
         {
-            if (!BestiarioEnOlas.Activo || a.Automatico) return;
+            if (a.Automatico) return;
+            if (BestiarioPoligono.Activo) { ModoPoligono.Iniciar(a); return; }
+            if (!BestiarioEnOlas.Activo) return;
             Enganche.Mostrar(a, Crear(null, a), Esquina.DerechaAlMedio, -20f, () => a.Estado != EstadoDeOlas.Terminada);
         }
 

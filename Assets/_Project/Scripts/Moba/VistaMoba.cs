@@ -19,6 +19,10 @@ namespace SP.Moba
         public Texture2D Plano;      // el mapa visto de arriba (tambien fondo del minimapa)
 
         SimMoba sim;
+        // Cuerpo propio para un tipo de neutral: recibe el nodo del modelo y devuelve true si lo armo.
+        public static System.Func<Transform, NeutralMoba, bool> CuerpoDeNeutral;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => CuerpoDeNeutral = null;
         public Bando? Observador;    // con valor, lo que ese bando no ve no se dibuja
         sealed class Fx { public Transform T; public LineRenderer L; public float Queda, Dura, Radio; public Vector3 Vel; public bool Chispa; }
         readonly List<Fx> efectos = new List<Fx>();
@@ -336,6 +340,7 @@ namespace SP.Moba
                     break;
                 case TipoDeUnidad.Monstruo:
                 {
+                    if (CuerpoDeNeutral != null && CuerpoDeNeutral(t, u.Neutral)) break;
                     // Chatarrero: encorvado, con la carretilla de chapas que se le saca al vencerlo.
                     var trapo = Mat(new Color(0.45f, 0.38f, 0.22f)); var chapa = Mat(new Color(0.55f, 0.45f, 0.3f));
                     var ojos = Mat(new Color(1f, 0.75f, 0.1f), 2.5f);
