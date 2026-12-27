@@ -47,7 +47,8 @@ namespace SP.Efectos
             Contexto = new ContextoDeNivel(escena);
             InfluenciaDeCampo.Limpiar();
             Contexto.Vestido.RegistrarInfluencias();
-            InfluenciaDeCampo.RegistrarVegetacionYCrateres(FindObjectsByType<Transform>(FindObjectsInactive.Exclude));
+            var raices = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+            for (int i = 0; i < raices.Length; i++) InfluenciaDeCampo.RegistrarVegetacionYCrateres(raices[i].GetComponentsInChildren<Transform>(false));
             foreach (var ficha in CatalogoDeCampo.Todas)
             {
                 var efecto = ficha.Crear();
