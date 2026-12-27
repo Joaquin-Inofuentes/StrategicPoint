@@ -15,6 +15,7 @@ namespace SP.Rts
     public static class RtsAjustes
     {
         public static int Mapa;
+        public static bool BasesInvertidas;   // solo la partida automatica (-rtsinvertir): separa ventaja de bando de la de posicion
         public static int Dificultad = 1;
         public static readonly string[] Dificultades = { "FACIL", "NORMAL", "DIFICIL" };
     }
@@ -81,6 +82,7 @@ namespace SP.Rts
             Projectile.BandosIguales = true;     // y sin las ventajas solo azules: cabeza, repliegue del herido y dano a vehiculos
             AiBrain.IAPausada = false;
             Mapa = RtsMapa.Crear(mapa);
+            if (RtsAjustes.BasesInvertidas) (Mapa.Bases[0], Mapa.Bases[1]) = (Mapa.Bases[1], Mapa.Bases[0]);
             raiz = new GameObject("RTS").transform;
             var arena = new GameObject("Escenario").transform;
             arena.SetParent(raiz, false);
