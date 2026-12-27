@@ -23,6 +23,8 @@ namespace SP.Secuencias
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => actual = null;
 
+        const float TopeEnSegundos = 420f;
+        const string TarjetaDeVehiculos = "Modo_vehiculos";
         Keyboard teclado;
         Mouse raton;
         readonly HashSet<Key> teclas = new HashSet<Key>();
@@ -86,6 +88,8 @@ namespace SP.Secuencias
         // El estado se reenvia cada cuadro, como un dispositivo de verdad que sigue apretado.
         void Update()
         {
+            // Si la corrutina se corta (algo que no aparecio), no dejar el proceso colgado.
+            if (Time.realtimeSinceStartup > TopeEnSegundos) { Anotar("FALLA el recorrido no termino en " + TopeEnSegundos + " s"); fallas++; Salir(); return; }
             if (teclado == null) return;
             if (Keyboard.current != teclado) teclado.MakeCurrent();
             if (Mouse.current != raton) raton.MakeCurrent();
@@ -148,6 +152,14 @@ namespace SP.Secuencias
             Ver(pulsado, "el clic del mouse llega a " + nombre);
         }
 
+        // El camino del jugador: menu -> MODOS -> tarjeta de vehiculos -> ventana con las tres misiones.
+        IEnumerator AbrirVentana()
+        {
+            yield return Cuadros(5);
+            if (Buscar(TarjetaDeVehiculos) == null) yield return Clic(SP.UI.Modos.PantallaDeModos.NombreDelBoton);
+            yield return Clic(TarjetaDeVehiculos);
+        }
+
         IEnumerator EntrarA(string escena)
         {
             yield return Esperar(() => SceneManager.GetActiveScene().name == escena && Mision() != null, "carga la escena " + escena);
@@ -208,11 +220,11 @@ namespace SP.Secuencias
             string[] escenas = Catalogo.Escenas;
             yield return Cuadros(30);
             yield return Foto("1_menu");
-            yield return Clic(MenuDeSecuencias.NombreDelBoton);
+            yield return AbrirVentana();
             yield return Foto("2_ventana");
             yield return Clic("Volver");
             Ver(Buscar(escenas[0]) == null, "VOLVER cierra la ventana");
-            yield return Clic(MenuDeSecuencias.NombreDelBoton);
+            yield return AbrirVentana();
             int antes = cargas;
             yield return Clic(escenas[0]);
             yield return EntrarA(escenas[0]);
@@ -270,8 +282,8 @@ namespace SP.Secuencias
             }
 
             yield return Clic("MENÚ PRINCIPAL");
-            yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Buscar(MenuDeSecuencias.NombreDelBoton) != null, "MENU PRINCIPAL vuelve al menu");
-            yield return Clic(MenuDeSecuencias.NombreDelBoton);
+            yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Buscar(SP.UI.Modos.PantallaDeModos.NombreDelBoton) != null, "MENU PRINCIPAL vuelve al menu");
+            yield return AbrirVentana();
             var primera = Buscar(escenas[0]);
             Ver(primera != null && primera.GetComponentInChildren<Text>().text.Contains("completada"), "el menu marca la mision completada");
             yield return Foto("7_menu_completadas");
@@ -286,6 +298,11 @@ namespace SP.Secuencias
             foreach (var p in premios) if (p.Value == 0) PlayerPrefs.DeleteKey("sp_secuencia_" + p.Key);
             PlayerPrefs.Save();
             Anotar($"FIN fallas={fallas} errores={errores}");
+            Salir();
+        }
+
+        void Salir()
+        {
             Application.logMessageReceived -= Registro;
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(fallas + errores == 0 ? 0 : 1);

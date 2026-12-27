@@ -53,7 +53,7 @@ namespace SP.Moba
                 () => { PlayerPrefs.SetInt("sp_moba_heroe", Elegido); PlayerPrefs.SetInt("sp_moba_dificultad", (int)DificultadElegida); Empezar(Environment.TickCount & 0x7fffffff); }, AlMenu);
         }
 
-        // Equipos de tres sin heroes repetidos dentro del equipo. La persona empieza en el carril norte.
+        // Equipos de tres sin heroes repetidos en toda la partida (los avisos nombran al heroe). La persona empieza en el carril norte.
         public static (int[] aurora, int[] ceniza) Equipos(int semilla, int elegido)
         {
             var azar = new System.Random(semilla);
@@ -67,10 +67,10 @@ namespace SP.Moba
             var mios = new List<int>(Mezcla());
             mios.Remove(elegido);
             mios.Insert(0, elegido);
-            var suyos = Mezcla();
-            var rival = new int[DatosMoba.PorEquipo];
-            System.Array.Copy(suyos, rival, rival.Length);
-            return (mios.GetRange(0, rival.Length).ToArray(), rival);
+            var propios = mios.GetRange(0, DatosMoba.PorEquipo);
+            var suyos = new List<int>(Mezcla());
+            suyos.RemoveAll(propios.Contains);
+            return (propios.ToArray(), suyos.GetRange(0, DatosMoba.PorEquipo).ToArray());
         }
 
         public void Empezar(int semilla)
