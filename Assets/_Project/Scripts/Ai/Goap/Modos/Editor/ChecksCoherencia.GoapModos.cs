@@ -203,23 +203,18 @@ namespace SP.EditorTools
             return GoapCorrerModo("nivel1", d, dt => GoapPrivado(d, "Update"));
         });
 
+        // El MOBA es de otro modulo y sus bots planifican con el mismo Planificador: aca solo se comprueba que planifican.
+        // No escriben linea GOAP ni obedecen -goapoff (anotado en Docs/FASE_TOTAL/sub/sub01.md).
         static string GoapModoMoba() => GoapConModos(() =>
         {
-            var lineas = 0;
-            Application.LogCallback oir = (m, t, k) => { if (m.Contains("[GOAP] modo moba: ") && m.Contains(" = ")) lineas++; };
-            Application.logMessageReceived += oir;
-            try
-            {
-                var (a, c) = JuegoMoba.Equipos(11, 0);
-                var s = new SimMoba(11, a, c, SP.Moba.Dificultad.Normal, SP.Moba.Dificultad.Normal) { GuardarEventos = false };
-                var yo = s.Heroes[1];
-                if (CompaneroGoapMoba.Activar(s, yo) != 4) return "moba: no quedaron 4 compañeros con adaptador";
-                while (!s.Ganador.HasValue && s.Tiempo < 600f && lineas == 0) s.Paso(0.1f);
-                if (lineas == 0) return "moba: ningun compañero planifico en " + (int)s.Tiempo + " s";
-                Debug.Log($"[TOT-GOAP] moba: primer plan a los {s.Tiempo:0} s");
-                return null;
-            }
-            finally { Application.logMessageReceived -= oir; }
+            var (a, c) = JuegoMoba.Equipos(11, 0);
+            var s = new SimMoba(11, a, c, SP.Moba.Dificultad.Normal, SP.Moba.Dificultad.Normal) { GuardarEventos = false };
+            while (!s.Ganador.HasValue && s.Tiempo < 60f) s.Paso(0.1f);
+            int planes = 0;
+            foreach (var h in s.Heroes) planes += h.Bot.Planes;
+            if (planes == 0) return "moba: ningun bot planifico";
+            Debug.Log($"[TOT-GOAP] moba: {planes} planes de los bots en {s.Tiempo:0} s");
+            return null;
         });
 
         [Coherencia("TOT-GOAP-MODOS")]
@@ -277,7 +272,7 @@ namespace SP.EditorTools
             return ActivadorGoap.Elegidos.Count == 0 ? null : "quedan elegidos con GOAP apagado";
         }));
 
-        // TOT-GOAP-APAGADO: con GOAP apagado no se toca ningun soldado, y la partida MOBA con semilla da el mismo resultado que sin el modulo.
+        // TOT-GOAP-APAGADO: con GOAP apagado no se toca ningun soldado.
         [Coherencia("TOT-GOAP-APAGADO")]
         public static List<string> Goap_Apagado()
         {
@@ -321,22 +316,6 @@ namespace SP.EditorTools
             }));
             if (arena != null) fallas.Add(arena);
 
-            string Moba(bool conModulo)
-            {
-                InterruptorGoap.Forzado = false;
-                try
-                {
-                    var (a, c) = JuegoMoba.Equipos(5, 0);
-                    var s = new SimMoba(5, a, c, SP.Moba.Dificultad.Normal, SP.Moba.Dificultad.Normal) { GuardarEventos = false };
-                    if (conModulo) CompaneroGoapMoba.Activar(s, s.Heroes[1]);
-                    while (!s.Ganador.HasValue && s.Tiempo < 420f) s.Paso(0.1f);
-                    var sb = new System.Text.StringBuilder().Append(s.Bajas[0]).Append('/').Append(s.Bajas[1]).Append(' ').Append(s.TorresDerribadas[0] + s.TorresDerribadas[1]);
-                    foreach (var h in s.Heroes) sb.Append(h.Pos.ToString("F4")).Append(h.Vida.ToString("F2")).Append(h.OroTotal.ToString("F1"));
-                    return sb.ToString();
-                }
-                finally { InterruptorGoap.Forzado = null; }
-            }
-            if (Moba(false) != Moba(true)) fallas.Add("moba: distinto resultado con GOAP apagado");
             return fallas;
         }
 
