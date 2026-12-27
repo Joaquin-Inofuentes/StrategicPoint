@@ -140,6 +140,7 @@ namespace SP.Vida.Tropa
         void LateUpdate()
         {
             if (Cuerpo == null) return;
+            Cuerpo.OcultarArmaDelJuego();
             var cam = CamaraPrincipal.Actual;
             if (cam != null)
             {

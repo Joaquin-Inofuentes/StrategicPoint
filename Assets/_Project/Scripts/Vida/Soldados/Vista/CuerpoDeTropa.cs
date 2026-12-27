@@ -166,10 +166,25 @@ namespace SP.Vida.Tropa
                 // Hermite: al despegar y al apoyar el pie queda quieto respecto del mundo (pendiente = -avance del cuerpo).
                 float m = -ciclo * (1f - apoyo), s2 = s * s, s3 = s2 * s;
                 z = (2f * s3 - 3f * s2 + 1f) * -medio + (s3 - 2f * s2 + s) * m + (-2f * s3 + 3f * s2) * medio + (s3 - s2) * m;
-                y = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(s * Mathf.PI)), 0.9f) * alzada;
+                // Despega y apoya rapido: con exponente alto el pie en vuelo iba casi a ras mientras todavia avanzaba (parecia patinar).
+                y = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(s * Mathf.PI)), 0.5f) * alzada;
             }
             var p = new Vector3(x * h, y, 0f) + rumbo * z;
             pie.Poner(p.x / h, p.y / h, p.z / h);
+        }
+
+        // El modelo del arma del juego cuelga de "WeaponVisual" (con hijos): si el tipo lleva la suya, se apaga entero.
+        readonly List<Renderer> armaDelJuego = new List<Renderer>(8);
+        public void OcultarArmaDelJuego()
+        {
+            if (!Equipo.OcultaArmaDelJuego) return;
+            if (armaDelJuego.Count == 0 || armaDelJuego[0] == null)
+            {
+                armaDelJuego.Clear();
+                foreach (var t in Raiz.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "WeaponVisual") armaDelJuego.AddRange(t.GetComponentsInChildren<Renderer>(true));
+            }
+            for (int i = 0; i < armaDelJuego.Count; i++) if (armaDelJuego[i] != null) armaDelJuego[i].enabled = false;
         }
 
         public void Destruir() => Equipo.Destruir();

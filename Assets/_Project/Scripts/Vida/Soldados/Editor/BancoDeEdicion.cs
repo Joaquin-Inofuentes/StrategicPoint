@@ -101,10 +101,7 @@ namespace SP.EditorTools
             var look = go.AddComponent<SoldierLook>();
             look.Aplicar();
             var cuerpo = new CuerpoDeTropa(f, go.transform, go.GetComponentInChildren<Animator>(true));
-            // El fusil del juego no se ve en los tipos con arma propia.
-            if (cuerpo.Equipo.OcultaArmaDelJuego)
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-                    if (r.name == "WeaponVisual") r.enabled = false;
+            cuerpo.OcultarArmaDelJuego();   // el fusil del juego no se ve en los tipos con arma propia
             return cuerpo;
         }
     }
