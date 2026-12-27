@@ -20,7 +20,7 @@ Herramienta: `S/Dominio/Editor/SerieDeDominio.cs` (N partidas seguidas, IA real,
 
 **Trabas.** La ruta era completa, pero había un vehículo o torreta en el medio (el NavMesh no los conocía) y la infantería empujaba hasta rendirse. Ahora recortan la malla mientras están quietos. Además, el operador de torreta está en `Quieto` a propósito y avisaba "destino bloqueado": ya no avisa.
 
-**Equilibrio (Cruce de Caminos, MEDIO).** Con el arreglo de navegación y el desafío original (`VidaDelRival` 1,4) el piloto ganó **3 de 10** (antes del arreglo: 0 de 2). Se bajó a 1,3; **la tanda de 10 con ese valor está corriendo y todavía no valida el cambio**. Ciudadela Bruma sin medir.
+**Equilibrio (Cruce de Caminos, MEDIO).** Con el arreglo de navegación y el desafío original (`VidaDelRival` 1,4) el piloto ganó **3 de 10** (antes del arreglo: 0 de 2). Se probó bajar a 1,3 y se **deshizo** (queda 1,4): la muestra era chica y la medición de sub01 con otro piloto da 50 %. Falta comparar los dos pilotos con 30 partidas. Ciudadela Bruma sin medir.
 
 ## 3. Luces
 
