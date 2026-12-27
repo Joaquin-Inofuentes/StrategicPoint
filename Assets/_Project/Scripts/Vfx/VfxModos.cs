@@ -12,7 +12,7 @@ namespace SP.Vfx
         public static bool EnPrueba;
         public static int Pedidos { get; private set; }   // cuantas veces un modo pidio un efecto
         static readonly Dictionary<(Transform, EstelaVfx), int> estelas = new Dictionary<(Transform, EstelaVfx), int>();
-        static float proximaGota;
+        static float proximaGota, proximoHumoDeTren;
 
         static bool Activo
         {
@@ -25,7 +25,7 @@ namespace SP.Vfx
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { estelas.Clear(); proximoHumo.Clear(); EnPrueba = false; Pedidos = 0; proximaGota = 0f; }
+        static void Reiniciar() { estelas.Clear(); proximoHumo.Clear(); EnPrueba = false; Pedidos = 0; proximaGota = proximoHumoDeTren = 0f; }
 
         static Vector3 P(Vector2 p, float y = 0f) => new Vector3(p.x, y, p.y);
 
@@ -92,6 +92,9 @@ namespace SP.Vfx
             if (!Activo) return;
             Seguir(locomotora, EstelaVfx.Polvo, 3f);
             Seguir(locomotora, EstelaVfx.Chispas, 2f);
+            if (Time.time < proximoHumoDeTren && proximoHumoDeTren - Time.time < 1f) return;
+            proximoHumoDeTren = Time.time + 0.08f;
+            Vfx.Humareda(locomotora.position + Vector3.up * 4f, false);   // chimenea
         }
 
         // ---------- vehiculos ----------
@@ -120,6 +123,28 @@ namespace SP.Vfx
                 Pedidos++;
                 Vfx.Humareda(P(u.Pos, u.Tipo == TipoDeUnidad.Nucleo ? 3.5f : 4.5f), u.Fraccion < 0.25f);
             }
+        }
+
+        // ---------- helicoptero artillero ----------
+        static float proximoLavado, proximoTiro;
+
+        // Anillos de polvo en el piso mientras el helicoptero vuela sobre el valle.
+        public static void LavadoDeRotor(Vector3 heli)
+        {
+            if (Time.time < proximoLavado && proximoLavado - Time.time < 1f) return;
+            proximoLavado = Time.time + 0.12f;
+            if (heli.y > 40f || !Activo) return;
+            Vfx.Caida(new Vector3(heli.x - 6f, 0.05f, heli.z), 2.5f);
+        }
+
+        // Trazadora y polvo donde pega (con tope de ritmo: la cadencia del arma es mas rapida que lo que se necesita ver).
+        public static void Tiro(Vector3 boca, Vector3 destino)
+        {
+            if (Time.time < proximoTiro && proximoTiro - Time.time < 1f) return;
+            proximoTiro = Time.time + 0.1f;
+            if (!Activo) return;
+            Vfx.Trazador(Vector3.Lerp(boca, destino, 0.1f), destino, new Color(1f, 0.75f, 0.3f, 0.7f), 0.08f);
+            if (destino.y < 1.5f) Vfx.Impacto(SuperficieVfx.Tierra, destino, Vector3.up, 2.5f);
         }
 
         // ---------- bestiario: cada tipo de ataque avisa con su forma y color (no los del enemigo) ----------

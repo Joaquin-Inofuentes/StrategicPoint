@@ -20,6 +20,7 @@ namespace SP.Vfx
             var go = new GameObject("SP_VfxVigia");
             DontDestroyOnLoad(go);
             go.AddComponent<VfxVigia>();
+            go.AddComponent<VfxHistoria>();
         }
 
         void Update()

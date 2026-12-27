@@ -223,6 +223,33 @@ namespace SP.EditorTools
             return vistas.Count == 12 ? null : "se esperaban 12 avisos, hay " + vistas.Count;
         }
 
+        [Coherencia("TOT-VFX-HISTORIA")]
+        public static string TotVfx_Historia()
+        {
+            var escena = SP.Historia.EscenaDeHistoria.Abrir(SP.Historia.GuionDeCampana.Capitulos[0], SP.Historia.Momento.Antes);
+            var go = new GameObject("vfxh");
+            try
+            {
+                var h = go.AddComponent<VfxHistoria>();
+                h.Tick(0.1f, escena);
+                if (h.Piezas == 0 || h.Piezas > VfxHistoria.MaxPiezas) return "piezas " + h.Piezas + " (tope " + VfxHistoria.MaxPiezas + ")";
+                for (int i = 0; i < 40; i++) h.Tick(0.1f, escena);
+                if (h.Piezas > VfxHistoria.MaxPiezas) return "crece con el tiempo";
+                foreach (var img in h.Lienzo.GetComponentsInChildren<UnityEngine.UI.Image>())
+                {
+                    if (img.raycastTarget) return img.name + " se come los clics";
+                    if (img.name != "Linea" && img.color.a > VfxHistoria.AlfaMaximoDeClima + 0.001f) return img.name + " tapa demasiado: " + img.color.a;
+                }
+                h.Tick(0.1f, null);
+                return h.Lienzo.enabled ? "no se apaga al cerrar la escena" : null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                if (escena != null) UnityEngine.Object.DestroyImmediate(escena.gameObject);
+            }
+        }
+
         // La misma partida MOBA con el puente de efectos escuchando y con -vfxoff tiene que terminar igual.
         static string PartidaMobaConEfectos(bool apagado, out int pedidos)
         {
