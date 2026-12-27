@@ -54,7 +54,7 @@ namespace SP.Zombis
                 "Las cuatro compuertas ceden a la vez. El agua baja por el valle."),
             new Toma("n7_f2", 7f, V(7f, 3.6f, 24f), V(6f, 3.2f, 15f), V(0f, 1.8f, 31f), V(0f, 1.6f, 18f), "Tano",
                 "¡Agárrense! Este camión aguantó quince años de ripio; aguanta un poco de agua."),
-            new Toma("n7_f3", 6.5f, V(5f, 6f, 42f), V(3f, 5.4f, 38f), V(0f, 1.6f, 18f), V(0f, 1.2f, 12f), "Lanz · radio",
+            new Toma("n7_f3", 6.5f, V(-6f, 8f, 37f), V(-4f, 7f, 31f), V(0f, 1.6f, 18f), V(0f, 1.2f, 12f), "Lanz · radio",
                 "¿Qué hicieron? El camino de la mina se está llenando. ¡Las muestras! Vuelvan por mí..."),
             new Toma("n7_f4", 6.5f, V(-24f, 24f, 46f), V(-30f, 34f, 30f), V(0f, 3f, 74f), V(0f, 0f, 30f), "",
                 "La radio de Lanz se apagó bajo el salar. La veta quedó debajo de ocho metros de agua."),

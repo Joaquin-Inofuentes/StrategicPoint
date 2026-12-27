@@ -138,7 +138,10 @@ namespace SP.Zombis
             {
                 if (Mojon == null || !Mojon.Salud.IsAlive || TiempoEnLaEtapa < 2f || Cegado(0) > 0f) return null;
                 // de frente al jefe, un poco de costado, para que se vean la costra y el nucleo
-                if (!Encuadrar(juego, Mojon.transform.position + Vector3.up * 2f, 8f, 1.2f, Mojon.transform.eulerAngles.y + 25f)) return null;
+                // (el muro de la estacion esta en z 84: la camara no lo cruza, o el porton tapa al jefe)
+                bool enElPatio = Mojon.transform.position.z > 84f;
+                if (!Encuadrar(juego, Mojon.transform.position + Vector3.up * 2f, 8f, 1.2f, Mojon.transform.eulerAngles.y + 25f,
+                        desde => (desde.z > 85.5f) == enElPatio && Mathf.Abs(desde.z - 84f) > 1.5f && Mathf.Abs(desde.x) < 22f)) return null;
                 return Mojon.Mojado > 0f ? "5_mojon_mojado" : "5_mojon_seco";
             }
             if (e != null && e.Puzle == Carga) return Carga.Portadores == 2 && TiempoEnLaEtapa > 6f && Encuadrar(juego, Bateria.position + Vector3.up * 0.4f, 5.5f, 2.2f, 200f) ? "4_bateria" : null;
