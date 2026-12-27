@@ -165,8 +165,18 @@ namespace SP.Vfx
 
         public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false)
         {
-            if (!Apagado) N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
+            if (!Apagado) N.Escribir(punto, Cifra(valor, critico, curacion),
                 curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
+        }
+
+        // Cada cifra se arma una vez: concatenar en cada golpe era basura.
+        static readonly System.Collections.Generic.Dictionary<long, string> cifras = new System.Collections.Generic.Dictionary<long, string>(128);
+        static string Cifra(int valor, bool critico, bool curacion)
+        {
+            long clave = valor * 4L + (critico ? 2 : 0) + (curacion ? 1 : 0);
+            if (cifras.TryGetValue(clave, out var t)) return t;
+            if (cifras.Count >= 1024) cifras.Clear();
+            return cifras[clave] = (curacion ? "+" : "") + valor + (critico ? "!" : "");
         }
 
         // Columna de humo (y fuego) sobre algo averiado; se llama cada tanto mientras dure.
