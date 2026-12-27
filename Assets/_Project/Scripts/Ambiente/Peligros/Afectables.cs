@@ -16,6 +16,7 @@ namespace SP.Ambiente
         static readonly Collider[] choques = new Collider[4096];
         static readonly HashSet<Health> vistos = new HashSet<Health>();
         static readonly RaycastHit[] golpes = new RaycastHit[32];
+        const float MargenDePared = 0.4f;   // el centro no se acerca mas que esto a una pared
 
         public static List<Health> EnRadio(Vector3 centro, float radio, List<Health> salida)
         {
@@ -83,6 +84,17 @@ namespace SP.Ambiente
             return d.x * d.x + d.z * d.z <= 0.35f * 0.35f && d.y > -0.25f;
         }
 
+        // A08-07: con mas de 10 cuerpos, los que no tienen CharacterController (infectados, soldados) se mueven de a tandas, una
+        // por paso, con el tramo acumulado. El jugador y los supervivientes se mueven en todos los pasos.
+        public const int CuerposPorPaso = 10;
+        public static int Tandas(int cuerpos) => Mathf.Max(1, (cuerpos + CuerposPorPaso - 1) / CuerposPorPaso);
+
+        // Cuantos pasos de movimiento le tocan a este cuerpo ahora: 0 si no es su turno.
+        public static int PasosDe(Health h, int paso, int tandas) =>
+            tandas <= 1 || h.TryGetComponent<CharacterController>(out _) ? 1 : (int)((uint)(h.ActorId + paso) % (uint)tandas) == 0 ? tandas : 0;
+
+        static bool EsCuerpo(Collider c) => c.TryGetComponent<Health>(out _) || c.GetComponentInParent<Health>() != null;
+
         // Empuja o arrastra sin atravesar paredes ni sacar del NavMesh a quien estaba sobre el. Los vehiculos no se mueven.
         public static bool Mover(Health h, Vector3 delta)
         {
@@ -99,9 +111,10 @@ namespace SP.Ambiente
             if (h.TryGetComponent<SP.Vehicles.Vehicle>(out _)) return false;
             float largo = delta.magnitude;
             if (largo < 0.0001f) return false;
-            int n = Physics.SphereCastNonAlloc(CentroDe(h), 0.25f, delta / largo, golpes, largo + 0.15f, ~0, QueryTriggerInteraction.Ignore);
+            // Un rayo y no una esfera: con la gente apelotonada en el tornado cada esfera tocaba a sus vecinos (A08-07, medido).
+            int n = Physics.RaycastNonAlloc(CentroDe(h), delta / largo, golpes, largo + MargenDePared, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (golpes[i].distance > 0f && golpes[i].collider.GetComponentInParent<Health>() == null) return false;
+                if (!EsCuerpo(golpes[i].collider)) return false;
             if (enMalla && !SobreLaMalla(antes + delta)) return false;
             h.transform.position += delta;
             return true;
