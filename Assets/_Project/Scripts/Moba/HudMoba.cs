@@ -364,6 +364,7 @@ namespace SP.Moba
             var b = Boton(pausa.transform, "SEGUIR", 24, UiKit.Primario, Centro, new Vector2(0f, 40f), new Vector2(280f, 50f), seguir);
             Boton(pausa.transform, "ELEGIR OTRO HEROE", 20, UiKit.Neutro, Centro, new Vector2(0f, -24f), new Vector2(280f, 44f), reiniciar);
             Boton(pausa.transform, "MENU PRINCIPAL", 20, UiKit.Peligro, Centro, new Vector2(0f, -80f), new Vector2(280f, 44f), menu);
+            SP.UI.Modos.EstiloDeModo.Vestir(pausa, true);
             UiKit.Elegir(b);
         }
 
@@ -397,6 +398,8 @@ namespace SP.Moba
             }
             var bt = Boton(t, "JUGAR OTRA", 24, UiKit.Primario, Abajo, new Vector2(-150f, 54f), new Vector2(260f, 50f), otra);
             Boton(t, "MENU PRINCIPAL", 22, UiKit.Neutro, Abajo, new Vector2(150f, 54f), new Vector2(260f, 50f), menu);
+            SP.UI.Modos.EstiloDeModo.Vestir(final, false);
+            if (gane) SP.UI.Modos.CatalogoDeModos.MarcarGanado("moba");
             UiKit.Elegir(bt);
         }
 

@@ -1,0 +1,126 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using SP.Presentation;
+using SP.UI.Modos;
+
+namespace SP.EditorTools
+{
+    // Pantalla de MODOS. El recorrido real en Play (entrar y volver de cada modo) es RecorridoDeModos.
+    public static partial class ChecksCoherencia
+    {
+        const string MenuDeModos = "Assets/_Project/Scenes/SC_MainMenu.unity";
+
+        [Coherencia("TOT-UI-MODOS-ESCENAS")]
+        static List<string> ModosEscenas()
+        {
+            var f = new List<string>();
+            var build = EditorBuildSettings.scenes.Where(s => s.enabled).ToDictionary(s => Path.GetFileNameWithoutExtension(s.path), s => s.path);
+            foreach (var modo in CatalogoDeModos.Todos)
+                foreach (var escena in modo.Escenas)
+                {
+                    if (!build.TryGetValue(escena, out var ruta)) { f.Add($"{modo.Id}: {escena} no esta en el build"); continue; }
+                    if (!EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single).IsValid()) f.Add($"{modo.Id}: {escena} no abre");
+                }
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return f;
+        }
+
+        // Arma el menu como lo arma su Awake (que fuera de Play no se puede llamar entero).
+        static (MainMenuController menu, Transform lienzo, Button abrir) MenuArmado()
+        {
+            EditorSceneManager.OpenScene(MenuDeModos, OpenSceneMode.Single);
+            var menu = Object.FindFirstObjectByType<MainMenuController>();
+            var lienzo = menu.transform.parent;
+            Button De(string n) => lienzo.Find(n).GetComponent<Button>();
+            var jugar = De("PlayButton");
+            typeof(MainMenuController).GetMethod("PrepararModoZombi", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, new object[] { lienzo, jugar });
+            SP.Moba.MenuMoba.Agregar(lienzo, jugar);
+            SP.Ambiente.MenuDeTemporal.Colocar(lienzo, jugar);
+            SP.Rts.MenuRts.Agregar(lienzo, jugar);
+            var abrir = PantallaDeModos.Instalar(menu, lienzo, jugar);
+            SP.Secuencias.MenuDeSecuencias.Agregar(lienzo, menu.BotonZombi);
+            SP.Historia.DiarioDeHistoria.PonerBoton(lienzo);
+            lienzo.GetComponent<RecogedorDeBotones>().Recoger();
+            return (menu, lienzo, abrir);
+        }
+
+        [Coherencia("TOT-UI-MODOS-BOTONES")]
+        static List<string> ModosBotones()
+        {
+            var f = new List<string>();
+            var (menu, lienzo, abrir) = MenuArmado();
+            var hijos = lienzo.Cast<Transform>().Where(h => h.gameObject.activeSelf && h.GetComponent<Button>() != null).ToList();
+            foreach (var modo in CatalogoDeModos.Todos.Where(m => m.Boton != null))
+            {
+                var iguales = hijos.Where(h => h.name == modo.Boton).ToList();
+                if (iguales.Count != 1) { f.Add($"{modo.Boton}: hay {iguales.Count}"); continue; }
+                if (iguales[0].GetComponent<BotonRecogido>() == null || iguales[0].GetComponent<CanvasGroup>().alpha > 0f) f.Add(modo.Boton + " sigue suelto en la pantalla principal");
+            }
+            var visibles = hijos.Where(h => h.GetComponent<BotonRecogido>() == null).ToList();
+            var textos = visibles.Select(h => h.GetComponentInChildren<Text>(true).text).ToList();
+            foreach (var repetido in textos.GroupBy(t => t).Where(g => g.Count() > 1)) f.Add("boton duplicado en el menu: " + repetido.Key);
+            if (visibles.Count(h => h.name == PantallaDeModos.NombreDelBoton) != 1) f.Add("no hay exactamente un boton MODOS");
+            foreach (var h in visibles.Where(h => h.name != "PlayButton" && h.name != "TutorialButton" && h.name != "ExitButton"
+                         && h.name != PantallaDeModos.NombreDelBoton)) f.Add("boton suelto que no se esperaba: " + h.name);
+
+            var panel = PantallaDeModos.Abrir(menu, lienzo, abrir);
+            if (panel.Tarjetas.Count != CatalogoDeModos.Todos.Length) f.Add($"tarjetas: {panel.Tarjetas.Count} de {CatalogoDeModos.Todos.Length}");
+            if (panel.transform.Find(PantallaDeModos.NombreDeVolver) == null) f.Add("falta VOLVER");
+            // Las ventanas de los modulos clonan los botones recogidos: las copias tienen que verse.
+            var copia = Object.Instantiate(lienzo.Find("ZombiButton").gameObject, lienzo);
+            var grupo = copia.GetComponent<CanvasGroup>();
+            if (grupo != null && (grupo.alpha < 1f || !grupo.interactable)) f.Add("la copia de un boton recogido queda invisible");
+            return f;
+        }
+
+        [Coherencia("TOT-UI-MODOS-CAJAS")]
+        static List<string> ModosCajas()
+        {
+            var f = new List<string>();
+            var (menu, lienzo, abrir) = MenuArmado();
+            var panel = PantallaDeModos.Abrir(menu, lienzo, abrir);
+            Canvas.ForceUpdateCanvases();
+            foreach (var t in panel.GetComponentsInChildren<Text>(true))
+            {
+                var caja = t.rectTransform.sizeDelta;
+                var a = t.GetGenerationSettings(new Vector2(caja.x, 0f));
+                a.resizeTextForBestFit = false; a.fontSize = t.resizeTextMinSize; a.scaleFactor = 1f;
+                float alto = t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, a);
+                if (alto > caja.y + 3f) f.Add($"'{t.text}' necesita {alto:0} de alto y tiene {caja.y:0}");
+            }
+            var cajas = panel.GetComponentsInChildren<Button>(true).Select(b => (b.name, r: new Rect(((RectTransform)b.transform).anchoredPosition - ((RectTransform)b.transform).sizeDelta * 0.5f, ((RectTransform)b.transform).sizeDelta))).ToList();
+            var pantalla = new Rect(-480f, -270f, 960f, 540f);
+            for (int i = 0; i < cajas.Count; i++)
+            {
+                var r = cajas[i].r;
+                if (r.xMin < pantalla.xMin || r.xMax > pantalla.xMax || r.yMin < pantalla.yMin || r.yMax > pantalla.yMax) f.Add(cajas[i].name + " se sale de 960x540");
+                for (int j = i + 1; j < cajas.Count; j++) if (r.Overlaps(cajas[j].r)) f.Add($"{cajas[i].name} se superpone con {cajas[j].name}");
+            }
+            return f;
+        }
+
+        [Coherencia("TOT-UI-MODOS-VUELTA")]
+        static List<string> ModosVuelta()
+        {
+            const string S = "Assets/_Project/Scripts/";
+            // Quien carga SC_MainMenu desde cada modo (campana, bandera y puestos usan la pausa comun).
+            var quien = new Dictionary<string, string>
+            {
+                { "campana", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
+                { "zombis", "Zombis/JuegoZombi.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
+                { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" },
+            };
+            var f = new List<string>();
+            foreach (var modo in CatalogoDeModos.Todos.Where(m => m.Escenas.Length > 0))
+                if (!quien.TryGetValue(modo.Id, out var archivo) || !File.ReadAllText(S + archivo).Contains("\"SC_MainMenu\""))
+                    f.Add(modo.Id + ": sin camino de vuelta al menu");
+            return f;
+        }
+    }
+}
