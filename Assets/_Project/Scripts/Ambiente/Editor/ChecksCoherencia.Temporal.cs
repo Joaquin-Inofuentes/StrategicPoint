@@ -183,6 +183,24 @@ namespace SP.EditorTools
             return null;
         }
 
+        [Coherencia("COH-AMB-10 los peligros en modos viejos: escenas en la build, un interruptor por nivel y la linea de comandos manda")]
+        static string AmbienteEnModos()
+        {
+            LimpiarPeligros();
+            foreach (var e in ClimaEnModos.Tabla)
+            {
+                if (!EditorBuildSettings.scenes.Any(s => s.enabled && System.IO.Path.GetFileNameWithoutExtension(s.path) == e.Escena)) return e.Escena + " no esta en la build";
+                if (ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "no" })) return e.Escena + ": -ambclima no no apaga";
+                if (!ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "si" })) return e.Escena + ": -ambclima si no prende";
+                if (!PlayerPrefs.HasKey(ClimaEnModos.Clave(e.Escena)) && ClimaEnModos.Activado(e, new string[0]) != e.Encendido) return e.Escena + ": sin guardar no vale el de la tabla";
+                var p = ClimaEnModos.Crear(e.Peligro, null);
+                if (p == null || p.GetType().Name.IndexOf(e.Peligro.ToString(), System.StringComparison.Ordinal) < 0) return e.Escena + ": no arma " + e.Peligro;
+                Object.DestroyImmediate(p.gameObject);
+            }
+            LimpiarPeligros();
+            return null;
+        }
+
         static string GanarNivel<T>(out T nivel) where T : NivelAmbiente
         {
             LimpiarPeligros();
