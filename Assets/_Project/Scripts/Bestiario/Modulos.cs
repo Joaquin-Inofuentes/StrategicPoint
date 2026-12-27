@@ -27,6 +27,54 @@ namespace SP.Bestiario
             { Medida.Dano, Medida.Dano, Medida.Dano, Medida.Bajas, Medida.Tiempo, Medida.Llegada, Medida.Dano, Medida.Tiempo, Medida.Dano, Medida.Arrastre, Medida.Dano, Medida.Arrastre };
     }
 
+    // La respuesta de cada modulo como algo que se EJECUTA (D3): es el texto de TextosDeModulo.Counter* puesto en jugadas. Nada = el consejo
+    // no pide otra cosa que apuntar y tirar.
+    [System.Flags]
+    public enum Tactica
+    {
+        Nada = 0, Lejos = 1, Cerca = 2, Rodear = 4, Costado = 8, CostadoAlPreparar = 16, AtrasAlPreparar = 32, Cubrirse = 64, SalirDeMarcas = 128,
+        SalirDeCharcos = 256, SalirDeTelas = 512, EvitarMinas = 1024, Empujar = 2048, Primero = 4096, Ultimo = 8192, SinPausa = 16384, Espaciado = 32768,
+        Sombras = 65536, EsperarCerca = 131072, Repartir = 262144, LejosAlRematar = 524288, CubrirseAlRematar = 1048576, Companero = 2097152
+    }
+
+    public struct Maniobra
+    {
+        public Tactica Que; public float Metros;
+        public Maniobra(Tactica que, float metros = 0f) { Que = que; Metros = metros; }
+    }
+
+    public static class ManiobrasDeModulo
+    {
+        static Maniobra M(Tactica t, float m = 0f) => new Maniobra(t, m);
+        static Maniobra No => default;
+
+        public static readonly Maniobra[] Locomocion =
+        {
+            M(Tactica.Lejos, 8f), M(Tactica.Primero), M(Tactica.CostadoAlPreparar), No, M(Tactica.CostadoAlPreparar), No, No, No,
+            M(Tactica.CostadoAlPreparar), M(Tactica.Primero), M(Tactica.Costado), M(Tactica.Rodear), M(Tactica.Lejos, 9f)
+        };
+        public static readonly Maniobra[] Ataque =
+        {
+            M(Tactica.Empujar), M(Tactica.AtrasAlPreparar), M(Tactica.Costado), M(Tactica.Lejos | Tactica.Empujar, 7f), M(Tactica.Cubrirse | Tactica.Companero),
+            M(Tactica.Cubrirse), M(Tactica.SalirDeMarcas), M(Tactica.SalirDeCharcos | Tactica.Costado), M(Tactica.CostadoAlPreparar), M(Tactica.Empujar), No, M(Tactica.Lejos, 6f)
+        };
+        public static readonly Maniobra[] Defensa =
+        {
+            No, M(Tactica.Rodear), M(Tactica.SinPausa), M(Tactica.SinPausa), M(Tactica.SinPausa), M(Tactica.SinPausa), M(Tactica.Cerca | Tactica.Sombras, 6f),
+            M(Tactica.Cerca | Tactica.EsperarCerca, 9.5f), M(Tactica.Repartir), M(Tactica.Rodear), M(Tactica.Lejos, 5f), M(Tactica.Espaciado)
+        };
+        public static readonly Maniobra[] Habilidad =
+        {
+            No, M(Tactica.Primero), M(Tactica.Primero), M(Tactica.Primero), M(Tactica.Primero), M(Tactica.Primero), M(Tactica.SalirDeTelas), M(Tactica.Lejos, 13f),
+            M(Tactica.EvitarMinas | Tactica.Lejos, 8f), M(Tactica.Primero), No, M(Tactica.Primero | Tactica.Sombras), M(Tactica.Primero)
+        };
+        public static readonly Maniobra[] Muerte =
+        {
+            No, M(Tactica.LejosAlRematar, 4f), M(Tactica.SalirDeCharcos), No, M(Tactica.Primero), M(Tactica.Ultimo), M(Tactica.CubrirseAlRematar), No,
+            M(Tactica.EvitarMinas), M(Tactica.LejosAlRematar, 8f), M(Tactica.SalirDeCharcos), M(Tactica.LejosAlRematar, 8f)
+        };
+    }
+
     // Que hace cada modulo y como se le gana: con esto se arman la descripcion y el counter, asi nunca contradicen a la mecanica.
     public static class TextosDeModulo
     {
@@ -61,7 +109,7 @@ namespace SP.Bestiario
         };
         public static readonly string[] CounterDefensa =
         {
-            "", "flanquealo: por detras no tiene coraza", "tirale a la cabeza", "concentren el fuego sin pausa", "rompelo y no lo dejes descansar", "rafagas largas",
+            "", "flanquealo: por detras no tiene coraza", "no pares de tirarle: hacen falta muchos mas tiros", "concentren el fuego sin pausa", "rompelo y no lo dejes descansar", "rafagas largas",
             "acercate o disparale a las sombras que se mueven", "dejalo acercarse antes de tirar", "repartan el fuego en el tiempo", "rodealo: por la nuca cae rapido", "disparale de lejos", "tiros espaciados: las rafagas rebotan"
         };
         public static readonly string[] Habilidad =
