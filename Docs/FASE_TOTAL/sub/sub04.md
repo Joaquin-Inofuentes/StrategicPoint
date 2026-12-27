@@ -57,3 +57,6 @@ De paso se corrige: en el menú anterior TRES SENDAS y CATÁSTROFES estaban uno 
 - Sin búsquedas por nombre en `UI/Modos`: `RecogedorDeBotones` guarda la referencia de cada botón.
 - Compartidos extra: `MainMenuController` (se guardan los 3 botones y se pasan a `Instalar`), `MenuDeTemporal.Colocar` ahora devuelve el botón, y `BotonDelMenu` (1 línea) en `MenuDeSecuencias` y `DiarioDeHistoria`.
 - Medido: suite exit 0; coherencia 294 OK y 0 fallas; ChecksTotal sin fallas; recorrido en Play sin fallas. Reemplaza los números de coherencia de arriba.
+
+## Última corrida (tras integrar coord-total 95d7e7fb)
+Suite exit 0 · coherencia 337 OK y 0 fallas · ChecksTotal 60 OK y 0 fallas · recorrido en Play de las 11 tarjetas, 41 comprobaciones sin fallas.
