@@ -16,11 +16,11 @@ namespace SP.EditorTools
         static readonly string[] EscenasDeHoy =
             { "tutorial", "gameplay", "operacion", "nivel3", "nivel4", "nivel5", "dominio", "bruma" };
 
-        sealed class Medida { public double P95, GcMedia, GcNuevos, Recarga; public string Error; }
+        sealed class FilaDeRendimiento { public double P95, GcMedia, GcNuevos, Recarga; public string Error; }
 
-        static Dictionary<string, Medida> LeerMedicion()
+        static Dictionary<string, FilaDeRendimiento> LeerMedicion()
         {
-            var r = new Dictionary<string, Medida>();
+            var r = new Dictionary<string, FilaDeRendimiento>();
             string ruta = MedirEscenas.Versionada;
             if (!File.Exists(ruta)) return r;
             var filas = File.ReadAllLines(ruta).Where(l => !l.StartsWith("#")).Select(l => l.Split('\t')).ToList();
@@ -29,8 +29,8 @@ namespace SP.EditorTools
             double N(string[] f, string nombre) => double.Parse(f[col.IndexOf(nombre)], CultureInfo.InvariantCulture);
             foreach (var f in filas.Skip(1))
             {
-                if (f.Length < col.Count) { r[f[0]] = new Medida { Error = f.Length > 1 ? f[1] : "fila incompleta" }; continue; }
-                r[f[0]] = new Medida { P95 = N(f, "ms_p95"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
+                if (f.Length < col.Count) { r[f[0]] = new FilaDeRendimiento { Error = f.Length > 1 ? f[1] : "fila incompleta" }; continue; }
+                r[f[0]] = new FilaDeRendimiento { P95 = N(f, "ms_p95"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
             }
             return r;
         }
