@@ -166,6 +166,7 @@ namespace SP.EditorTools
             ActorRegistry.Clear();
             Vehicle.Todos.Clear();
             ReinicioDeEstaticos.Restablecer();
+            Soldier.ResetIdCounterForTests();   // el id reparte los turnos de la IA: la siguiente no puede heredarlos
         }
 
         static void CtfPoner(Soldier s, Vector3 p) => s.transform.position = p + Vector3.up * SP.Actors.SoldierMotor.PivoteSobrePiso;
