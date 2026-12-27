@@ -14,7 +14,8 @@ namespace SP.Secuencias
         public override string Titulo => "RÍO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
         public override float Meta => 4600f;
-        public override float[] PuntosDeControl => new[] { 920f, 1840f, 2760f, 3680f };
+        static readonly float[] puntosDeControl = { 920f, 1840f, 2760f, 3680f };   // sub06: era un arreglo nuevo en cada consulta
+        public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "lancha";
         public override Transform VehiculoPropio => lancha;
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);

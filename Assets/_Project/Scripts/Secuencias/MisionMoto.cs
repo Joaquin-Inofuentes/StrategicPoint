@@ -15,7 +15,8 @@ namespace SP.Secuencias
         public override string Titulo => "SENDERO QUEMADO";
         public override string Objetivo => "Llevá el parte al puente antes de que lo corten";
         public override float Meta => 6000f;
-        public override float[] PuntosDeControl => new[] { 1000f, 2000f, 3000f, 4000f, 5000f };
+        static readonly float[] puntosDeControl = { 1000f, 2000f, 3000f, 4000f, 5000f };   // sub06: era un arreglo nuevo en cada consulta
+        public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "moto";
         public override Transform VehiculoPropio => moto;
         public override string Momento
