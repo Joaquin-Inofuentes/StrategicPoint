@@ -222,7 +222,7 @@ namespace SP.Secuencias
             {
                 rel = Vector3.MoveTowards(rel, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
                 t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
-                if (yo.Edad > 18f) Destruir(yo);
+                if (yo.Edad > 18f) { Explosion(yo.Posicion, 1.2f); Retirar(yo); }
             };
             Sumar(b);
         }
