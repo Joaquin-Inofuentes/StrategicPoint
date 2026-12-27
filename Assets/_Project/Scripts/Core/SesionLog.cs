@@ -381,6 +381,7 @@ namespace SP.Core
         IEnumerable<bool> ConstruirBloque(StringBuilder sb)
         {
             bloques++;
+            var escena = SceneManager.GetActiveScene();   // el bloque se arma en varios cuadros: si cambia, lo juntado ya no vale
             var drv = PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             sb.AppendLine($"=== BLOQUE {bloques} [{Reloj} | escena {SceneManager.GetActiveScene().name}] ===");
@@ -417,11 +418,14 @@ namespace SP.Core
             sb.AppendLine($"ALIADOS ({aliados.Count}):");
             foreach (var s in aliados) if (s != null) sb.AppendLine(LineaSoldado(s) + (s.Health.IsAlive ? "" : " MUERTO"));
             yield return true;
+            if (SceneManager.GetActiveScene() != escena) { sb.AppendLine("(bloque cortado: cambio de escena)"); yield break; }
             sb.AppendLine($"ENEMIGOS ({enemigos.Count} vivos, {reservas} en reserva):");
             for (int i = 0; i < enemigos.Count; i++)
             {
                 if (enemigos[i] != null) sb.AppendLine(LineaSoldado(enemigos[i]));   // puede destruirse entre cuadros (RTS)
-                if ((i & 7) == 7) yield return true;
+                if ((i & 7) != 7) continue;
+                yield return true;
+                if (SceneManager.GetActiveScene() != escena) { sb.AppendLine("(bloque cortado: cambio de escena)"); yield break; }
             }
 
             // VEHICULOS
