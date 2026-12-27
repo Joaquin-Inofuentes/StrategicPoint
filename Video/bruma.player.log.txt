@@ -1,0 +1,489 @@
+Processor: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 core(s) @ 2300 MHz 
+Available Memory: 16087 MB 
+Linux Kernel and distribution: Linux 6.18 Ubuntu 24.04 64bit
+System Language: en
+System has not been booted with systemd as init system (PID 1). Can't operate.
+Failed to connect to bus: Host is down
+Keyboard Layout: default
+Selected window backend: x11 
+Mono path[0] = '/opt/spbuild2/StrategicPoint_Data/Managed'
+Mono config path = '/opt/spbuild2/StrategicPoint_Data/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+Display 0 'screen': 1280x720 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 1280 x 720 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Initialize engine version: 6000.6.2f1 (770e33f6875c)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/spbuild2/StrategicPoint_Data/UnitySubsystems
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_A
+RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
+_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
+_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 264051600
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.010 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 0
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+requesting resize 960 x 540
+resizing window to 960 x 540
+Desktop is 1280 x 720 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Disable old input system
+UnloadTime: 2.699980 ms
+[FLUJO] Pantalla de menu cargada
+[BOT] Audio offline=True 48000 Hz 2 canales
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[BOT] Grabando 960x540 rgb24
+requesting resize 960 x 540
+requesting fullscreen 960 x 540 at 0/1 Hz
+Setting up downscaled viewport at 960 x 540
+Desktop is 1280 x 720 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[BOT] Cargando SC_DominioBruma
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 8.267324 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11053.
+Total: 11.687383 ms (FindLiveObjects: 0.407678 ms CreateObjectMapping: 0.293769 ms MarkObjects: 10.776118 ms  DeleteObjects: 0.068365 ms)
+
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.476320 ms
+[FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
+[FLUJO] Menu de ordenes listo ([Q] sostenido)
+[FLUJO] Dificultad MEDIO: vida ajustada en 0 soldados
+[FLUJO] Demolicion lista en 1 soldado(s) de asalto
+[FLUJO] Se registraron 851 puntos de cobertura
+[FLUJO] Se agregaron 88 obstaculos al minimapa
+[FLUJO] Se armaron 91 etiquetas de unidad
+[FLUJO] Se armaron 3 carteles de revivir
+[FLUJO] Inicio partida
+[FLUJO] Cargo la escena
+[NavService] Grilla lista: 245x245 nodos, 27264 bloqueados, spacing 2, area (-244.00, 0.00, -244.00) .. (244.00, 0.00, 244.00)
+[FLUJO] [Nivel] Fase DOMINIO/dominio: TOMA LAS BANDERAS
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_1 es oficial (1/12)
+[FLUJO] El aliado Rival_Fusilero_29 se subió al vehículo Ligero_E_24 como conductor
+[FLUJO] El aliado Rival_Fusilero_32 se subió al vehículo Ligero_E_24 como metralleta
+[FLUJO] [Piloto] compra Fusilero
+[BOT] Jugador listo: True
+Unloading 57 unused Assets to reduce memory usage. Loaded Objects now: 25462.
+Total: 23.428029 ms (FindLiveObjects: 1.495440 ms CreateObjectMapping: 0.681847 ms MarkObjects: 16.205163 ms  DeleteObjects: 4.696177 ms)
+
+[FLUJO] [Piloto] compra Asalto
+[BOT] Dominio: 3 a 4, banderas 1-1
+[FLUJO] Precalentado de combate: sprites=16 sonidos=80 adornos=358 (2 ms) ms=14446 cuadros=44
+[FLUJO] El aliado Recluta_Fusilero_34 se subió al vehículo Ligero_P_33 como conductor
+[FLUJO] El aliado Recluta_Fusilero_35 se subió al vehículo Ligero_P_33 como metralleta
+[FLUJO] [Piloto] compra VehiculoLigero
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 es oficial (2/12)
+[FLUJO] [Piloto] compra Fusilero
+[FLUJO] Ligero_E_24 aplasto un obstaculo a 8.2 m/s
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Piloto] compra Medico
+[FLUJO] [Dominio] Player toma la bandera C
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas2-D
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Enemy neutraliza la bandera C
+[BOT] Dominio: 117 a 78, banderas 1-1
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [Piloto] compra Torreta
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Dominio] Enemy toma la bandera C
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] RECLUTA_FUSILERO_34: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_34 esta herido (6/150): se repliega
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Player toma la bandera D
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] El aliado Rival_Fusilero_65 se subió al vehículo Ligero_E_58 como conductor
+[FLUJO] El aliado Rival_Fusilero_74 se subió al vehículo Ligero_E_58 como metralleta
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Piloto] compra Francotirador
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 es oficial (2/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] RECLUTA_FUSILERO_35: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_35 esta herido (59/150): se repliega
+[FLUJO] [FB] SOLDADO_3_DOC: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Soldado_3_Doc esta herido (59/150): se repliega
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 23.5 m/s
+[FLUJO] Recluta_Fusilero_45 va a revivir a Soldado_3_Doc
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas2-C
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 12.3 m/s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Enemy toma la bandera B
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.9)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_7 pide refuerzos (0 acuden)
+[BOT] Dominio: 253 a 286, banderas 2-3
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] [FB] RECLUTA_MEDICO_50: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Medico_50 esta herido (54/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 Recargar = TomarCobertura>RecargarCubierto (costo 2.4)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] !
+[FLUJO] El aliado Rival_Fusilero_83 se subió al vehículo Ligero_E_76 como conductor
+[FLUJO] El aliado Rival_Fusilero_89 se subió al vehículo Ligero_E_76 como metralleta
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] RECLUTA_FUSILERO_45: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_45 esta herido (59/150): se repliega
+[FLUJO] Recluta_Medico_50 esta herido (41/150): se repliega
+[FLUJO] Soldado_1_Vega esta herido (37/150): se repliega
+[FLUJO] Soldado_1_Vega murio
+[FLUJO] [Dominio] Enemy neutraliza la bandera A
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 27.0 m/s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Recluta_Fusilero_45 esta herido (46/150): se repliega
+[FLUJO] Recluta_Fusilero_45 esta herido (46/150): se repliega
+[FLUJO] [Dominio] Enemy toma la bandera A
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] Recluta_Medico_50 esta herido (15/150): se repliega
+[FLUJO] Recluta_Fusilero_45 esta herido (46/150): se repliega
+[FLUJO] [FB] RECLUTA_MEDICO_50 VA A CURAR A RECLUTA_FUSILERO_45
+[FLUJO] Recluta_Medico_50 va a atender a Recluta_Fusilero_45
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Recluta_Fusilero_45 esta herido (6/150): se repliega
+[FLUJO] Recluta_Fusilero_45 esta herido (6/150): se repliega
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] Camara cambio de Soldado_3_Doc a Recluta_Asalto_44 (pedido con [Espacio])
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Soldado_2_Kes fue atropellado a 27.0 m/s (120 de daño)
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 24.7 m/s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.7)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] RECLUTA_FRANCOTIRADOR_75: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Francotirador_75 esta herido (55/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas1-A
+[FLUJO] Recluta_Francotirador_75 esta herido (16/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] !
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 10.4 m/s
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 5.7 m/s
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 5.3 m/s
+[FLUJO] [FB] SOLDADO_2_KES: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Soldado_2_Kes esta herido (55/150): se repliega
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Soldado_2_Kes murio
+[FLUJO] Soldado_2_Kes fue atropellado a 12.8 m/s (120 de daño)
+[FLUJO] [Dominio] Player se reagrupa: llegan 4 fusileros
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] RECLUTA_ASALTO_44: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Asalto_44 esta herido (56/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Recluta_Fusilero_91 va a revivir a Recluta_Asalto_44
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] Dominio: 323 a 644, banderas 1-4
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 4.0 m/s
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Piloto] compra Blindado
+[FLUJO] Ligero_E_58 aplasto un obstaculo a 8.3 m/s
+[FLUJO] El aliado Recluta_Fusilero_96 se subió al vehículo Tanque_P_95 como conductor
+[FLUJO] El aliado Recluta_Fusilero_97 se subió al vehículo Tanque_P_95 como cañón
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Dominio] Enemy neutraliza la bandera D
+[FLUJO] [Dominio] Player neutraliza la bandera A
+[FLUJO] [Dominio] Enemy toma la bandera D
+[FLUJO] [Dominio] Player toma la bandera A
+[FLUJO] [Piloto] compra ApoyoMortero
+[FLUJO] [Piloto] compra Asalto
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Dominio] Enemy neutraliza la bandera A
+[FLUJO] [Piloto] compra Fusilero
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas0-C
+[FLUJO] Rival_Fusilero_7 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] RECLUTA_FUSILERO_36: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_36 esta herido (59/150): se repliega
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Piloto] compra Asalto
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Enemy toma la bandera A
+[FLUJO] [Dominio] EL ENEMIGO TIENE LAS 5: SACALE UNA EN 120 S
+[FLUJO] [FB] !
+[FLUJO] Camara cambio de Recluta_Asalto_44 a Recluta_Fusilero_97 (pedido con [Espacio])
+[BOT] Dominio: 352 a 1050, banderas 0-5
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] El aliado Rival_Fusilero_108 se subió al vehículo Ligero_E_102 como conductor
+[FLUJO] El aliado Rival_Fusilero_111 se subió al vehículo Ligero_E_102 como metralleta
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] RECLUTA_FUSILERO_96: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_96 esta herido (59/150): se repliega
+[FLUJO] [Dominio] Player se reagrupa: llegan 4 fusileros
+[FLUJO] [Piloto] compra Fusilero
+[FLUJO] [Dominio] Player neutraliza la bandera A
+[FLUJO] [Dominio] DOMINIO TOTAL CORTADO
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [FB] !
+[FLUJO] [Piloto] compra Medico
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 2.1)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [Piloto] compra ApoyoMortero
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Player toma la bandera A
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 Sobrevivir = Retirarse (costo 2.0)
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/defender1-A
+[FLUJO] [FB] RECLUTA_FUSILERO_93: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_93 esta herido (47/150): se repliega
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [FB] RECLUTA_FUSILERO_91: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_91 esta herido (51/150): se repliega
+[FLUJO] Recluta_Fusilero_100 esta herido (59/150): se repliega
+[FLUJO] HEADSHOT
+[FLUJO] [Piloto] compra Torreta
+[FLUJO] [Dominio] Player neutraliza la bandera C
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] El aliado Rival_Fusilero_120 se subió al vehículo Tanque_E_119 como conductor
+[FLUJO] El aliado Rival_Fusilero_126 se subió al vehículo Tanque_E_119 como cañón
+[BOT] Dominio: 414 a 1446, banderas 1-3
+[FLUJO] Recluta_Fusilero_91 esta herido (51/150): se repliega
+[FLUJO] [FB] RECLUTA_MEDICO_117 VA A CURAR A RECLUTA_FUSILERO_91
+[FLUJO] Recluta_Medico_117 va a atender a Recluta_Fusilero_91
+[FLUJO] [FB] !
+[FLUJO] Recluta_Fusilero_91 se queda quieto: lo estan curando
+[FLUJO] [Piloto] compra Francotirador
+[FLUJO] Recluta_Medico_117 recibio otra orden: deja el pedido de Recluta_Fusilero_91
+[FLUJO] [FB] !
+[FLUJO] Rival_Fusilero_120 ayuda a Rival_Mula_98: ataca a Recluta_Fusilero_100
+[FLUJO] Rival_Fusilero_126 ayuda a Rival_Mula_98: ataca a Recluta_Fusilero_100
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] RECLUTA_FUSILERO_100: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_100 esta herido (53/150): se repliega
+[FLUJO] [Dominio] Player neutraliza la bandera D
+[FLUJO] [FB] RECLUTA_FUSILERO_94: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_94 esta herido (47/150): se repliega
+[FLUJO] [Dominio] Player toma la bandera D
+[FLUJO] [Dominio] Enemy toma la bandera C
+[FLUJO] [Piloto] compra ApoyoMortero
+[FLUJO] Recluta_Fusilero_100 esta herido (23/150): se repliega
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas2-C
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] Recluta_Fusilero_100 esta herido (3/150): se repliega
+[FLUJO] Recluta_Fusilero_92 ayuda a Recluta_Fusilero_114: ataca a Rival_Mula_98
+[FLUJO] [Dominio] Player neutraliza la bandera C
+[FLUJO] Recluta_Fusilero_94 esta herido (32/150): se repliega
+[FLUJO] [FB] RECLUTA_FUSILERO_113: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_113 esta herido (54/150): se repliega
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Recluta_Fusilero_115 ayuda a Recluta_Fusilero_92: ataca a Rival_Mula_90
+[BOT] Dominio: 526 a 1662, banderas 2-2
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] RECLUTA_FUSILERO_92: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_92 esta herido (50/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
+[FLUJO] [FB] !
+[FLUJO] [Piloto] compra Torreta
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_14 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] RECLUTA_FUSILERO_97: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_97 esta herido (59/150): se repliega
+[FLUJO] [FB] !
+[FLUJO] Recluta_Asalto_99 va a revivir a Recluta_Fusilero_97
+[FLUJO] [Dominio] Player toma la bandera C
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo dominio: Rival_Asalto_16 es oficial (2/12)
+[FLUJO] [Piloto] compra Francotirador
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Dominio] Enemy neutraliza la bandera D
+[FLUJO] [FB] RECLUTA_FUSILERO_94: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_94 esta herido (38/150): se repliega
+[FLUJO] Recluta_Fusilero_115 esta herido (59/150): se repliega
+[FLUJO] [FB] RECLUTA_FUSILERO_115: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_115 esta herido (33/150): se repliega
+[FLUJO] [FB] !
+[FLUJO] [FB] RECLUTA_FUSILERO_114: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_114 esta herido (21/150): se repliega
+[FLUJO] [FB] RECLUTA_MEDICO_117 VA A CURAR A RECLUTA_FUSILERO_115
+[FLUJO] Recluta_Medico_117 va a atender a Recluta_Fusilero_115
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Enemy toma la bandera D
+[FLUJO] Recluta_Medico_117 anota el pedido de Recluta_Fusilero_94 (en cola: 1)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Rival_Fusilero_126 deja de dispararle a una pared: descarta a Recluta_Fusilero_115 8 s
+[FLUJO] [FB] !
+[FLUJO] Recluta_Medico_117 recibio otra orden: deja el pedido de Recluta_Fusilero_115
+[FLUJO] [FB] RECLUTA_MEDICO_117 VA A CURAR A RECLUTA_FUSILERO_94
+[FLUJO] Recluta_Medico_117 va a atender a Recluta_Fusilero_94
+[FLUJO] Recluta_Fusilero_94 se queda quieto: lo estan curando
+[FLUJO] Recluta_Fusilero_94 esta herido (29/150): se repliega
+[FLUJO] [FB] !
+[FLUJO] Recluta_Fusilero_94 se queda quieto: lo estan curando
+[FLUJO] [FB] CURANDO…
+[FLUJO] [FB] +14
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] RECLUTA_ASALTO_99: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Asalto_99 esta herido (59/150): se repliega
+[FLUJO] Recluta_Fusilero_114 esta herido (13/150): se repliega
+[FLUJO] [FB] RECLUTA_MEDICO_117 VA A CURAR A RECLUTA_FUSILERO_114
+[FLUJO] Recluta_Medico_117 va a atender a Recluta_Fusilero_114
+[FLUJO] Recluta_Asalto_99 esta herido (20/150): se repliega
+[FLUJO] [FB] !
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/defender2-C
+[FLUJO] Camara cambio de Recluta_Fusilero_97 a Recluta_Francotirador_128 (pedido con [Espacio])
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Rival_Fusilero_111 deja de dispararle a una pared: descarta a Recluta_Francotirador_128 8 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Recluta_Fusilero_116 ayuda a Recluta_Asalto_101: ataca a Rival_Mula_98
+[FLUJO] [Piloto] compra ApoyoMortero
+[FLUJO] [FB] RECLUTA_ASALTO_101: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Asalto_101 esta herido (58/150): se repliega
+[FLUJO] [FB] RECLUTA_MEDICO_117 VA A CURAR A RECLUTA_ASALTO_101
+[FLUJO] Recluta_Medico_117 va a atender a Recluta_Asalto_101
+[FLUJO] Recluta_Asalto_101 se queda quieto: lo estan curando
+[FLUJO] [FB] CURANDO…
+[FLUJO] [FB] +14
+[FLUJO] [FB] !
+[FLUJO] El aliado Rival_Fusilero_135 se subió al vehículo Ligero_E_134 como conductor
+[FLUJO] El aliado Rival_Fusilero_144 se subió al vehículo Ligero_E_134 como metralleta
+[FLUJO] [FB] RECLUTA_FUSILERO_115: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_115 esta herido (41/150): se repliega
+[FLUJO] Rival_Fusilero_111 deja de dispararle a una pared: descarta a Recluta_Fusilero_115 8 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
+[BOT] Dominio: 716 a 1846, banderas 2-3
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [FB] !
+[FLUJO] [Piloto] compra Asalto
+[FLUJO] [FB] RECLUTA_FUSILERO_112: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_112 esta herido (50/150): se repliega
+[FLUJO] Recluta_Francotirador_128 esta herido (48/150): se repliega
+[FLUJO] Rival_Fusilero_32 deja de dispararle a una pared: descarta a Recluta_Francotirador_128 8 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 2.0)
+[FLUJO] [Piloto] compra Fusilero
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] Rival_Fusilero_111 deja de dispararle a una pared: descarta a Recluta_Francotirador_128 8 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] RECLUTA_FUSILERO_116: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_116 esta herido (49/150): se repliega
+[FLUJO] Recluta_Fusilero_116 esta herido (23/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] Ligero_E_134 aplasto un obstaculo a 27.0 m/s
+[FLUJO] Ligero_E_134 aplasto un obstaculo a 25.2 m/s
+[FLUJO] Ligero_E_134 aplasto un obstaculo a 23.6 m/s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] Recluta_Fusilero_115 va a revivir a Recluta_Francotirador_128
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Dominio] Enemy neutraliza la bandera C
+[FLUJO] [FB] !
+[FLUJO] [FB] RECLUTA_FUSILERO_115: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_115 esta herido (56/150): se repliega
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Dominio] Enemy toma la bandera C
+[FLUJO] [FB] !
+[FLUJO] Recluta_Fusilero_115 esta herido (4/150): se repliega
+[FLUJO] [Piloto] compra Asalto
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Camara cambio de Recluta_Francotirador_128 a Recluta_Asalto_145 (pedido con [Espacio])
+[BOT] marca de tiempo del video; escena=SC_DominioBruma fase=DOMINIO/banderas1-D
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] RECLUTA_FUSILERO_91: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_91 esta herido (56/150): se repliega
+[BOT] Dominio terminado: ganador=nadie (tope) 802 a 2181
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Dominio] Player se reagrupa: llegan 4 fusileros
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] FIN
+[VFXF_SpRoot] Scope: quedaron 1 suscripciones vivas en el bus de dominio (¿un modelo o controller sin Own?).
+[VFXF_SpRoot] Scope: quedaron 3 suscripciones vivas en el bus de cues (¿vistas sin desenlazar?).
+[VFXF_SpRoot] AudioService: liberado (0 sonidos, 0 por enfriamiento, 0 por voces).
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed
