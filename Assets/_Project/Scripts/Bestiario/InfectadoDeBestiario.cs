@@ -55,6 +55,8 @@ namespace SP.Bestiario
         Base De => Bases[(int)Ficha.Silueta];
 
         public override int VidaInicial => De.Vida;
+        // El centro de la capsula: a los rastreros y enanos el 1,15 fijo les pasaba por arriba.
+        public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Oculto || BajoTierra;
         public float Furor => Ficha.Habilidad == Habilidad.Furia && Salud.Current * 2 < Salud.MaxHealth ? 1.7f : 1f;
 
