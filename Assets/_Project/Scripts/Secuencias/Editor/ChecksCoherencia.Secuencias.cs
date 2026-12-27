@@ -549,6 +549,37 @@ namespace SP.EditorTools
         static List<string> SecuenciasParticulas() =>
             new[] { Reusa<MisionMoto>(), Reusa<MisionLancha>(), Reusa<MisionArtillero>() }.Where(x => x != null).ToList();
 
+        [Coherencia("TOT-SEC-HURACAN un tramo del rio bajo huracan: rafagas anunciadas que empujan la lancha y sacuden la mira")]
+        static List<string> SecuenciasHuracan()
+        {
+            var fallas = new List<string>();
+            ConMision<MisionLancha>(s =>
+            {
+                if (!Llegar(s, MisionLancha.HuracanDesde + 20f) || s.Huracan == null) { fallas.Add("no aparece el huracan"); return null; }
+                bool aviso = false;
+                float deriva = 0f, previo = s.Lateral;
+                for (float t = 0f; t < 40f && s.Huracan != null && s.Fase == FaseDeSecuencia.Jugando; t += DtSec)
+                {
+                    var fase = s.Huracan.Fase;
+                    aviso |= fase == SP.Ambiente.FaseDelHuracan.Aviso;
+                    // Entre rafagas se vuelve al medio del rio; durante la rafaga no se toca el timon.
+                    s.Paso(new Control { Lado = fase == SP.Ambiente.FaseDelHuracan.Rafaga ? 0f : Mathf.Clamp(-s.Lateral, -1f, 1f) }, DtSec);
+                    if (fase == SP.Ambiente.FaseDelHuracan.Rafaga) deriva += Mathf.Abs(s.Lateral - previo);
+                    previo = s.Lateral;
+                }
+                if (!aviso) fallas.Add("las rafagas no se anuncian");
+                if (deriva < 3f) fallas.Add($"las rafagas casi no empujan ({deriva:0.0} m)");
+                return null;
+            });
+            ConMision<MisionLancha>(s =>
+            {
+                if (!Llegar(s, MisionLancha.HuracanHasta + 30f)) { fallas.Add("el piloto no cruza el huracan"); return null; }
+                if (s.Huracan != null || SP.Ambiente.Peligro.Activos.Any(p => p != null && p is SP.Ambiente.Huracan)) fallas.Add("el huracan no se va al salir del tramo");
+                return null;
+            });
+            return fallas;
+        }
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {

@@ -322,6 +322,7 @@ namespace SP.Secuencias
 
         void Ganar()
         {
+            AlGanar();
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
             foreach (var b in Blancos) Retirar(b);
@@ -345,6 +346,8 @@ namespace SP.Secuencias
 
         protected virtual void HerirEscoltado(float dano) { }
         protected virtual void AlPasarPunto() { }
+        protected virtual void AlGanar() { }
+        protected virtual void AlLiberar() { }
 
         // El piloto reacciona a un aviso recien cuando paso su tiempo de reaccion.
         protected bool Advertido(Blanco b) => b.Vivo && b.Aviso >= 0f && TiempoDeAviso - b.Aviso >= Piloto.Reaccion && Visto(b.Tiro * 3.7f);
@@ -663,6 +666,7 @@ namespace SP.Secuencias
         public void Liberar()
         {
             if (mundo == null) return;
+            AlLiberar();
             foreach (var f in mundo.GetComponentsInChildren<MeshFilter>(true))
                 if (f.sharedMesh != null && f.sharedMesh.hideFlags == HideFlags.DontSave) Piezas.Borrar(f.sharedMesh);
         }
