@@ -9,7 +9,14 @@ namespace SP.Bestiario
     {
         public const int Tope = 1;
         public const float Cada = 45f, Primero = 30f, Mordida = 0.5f;
-        public static bool Activo;
+        // Ajuste del jugador: se guarda (PlayerPrefs). La copia en memoria se vuelve a leer al entrar a jugar (R4).
+        public const string Clave = "sp_bestiario_en_sal_negra";
+        static bool? activo;
+        public static bool Activo
+        {
+            get => activo ?? (activo = PlayerPrefs.GetInt(Clave, 0) == 1).Value;
+            set { activo = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
 
         static NivelZombi nivel;
         static float proximo;
@@ -17,7 +24,7 @@ namespace SP.Bestiario
         static System.Random azar;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Activo = false; nivel = null; }
+        static void Reiniciar() { activo = null; nivel = null; }
 
         public static bool Sirve(FichaDeEnemigo f) => f.Locomocion != Locomocion.Fijo && f.Silueta != Silueta.Coloso && f.Silueta != Silueta.Centauro
             && !CatalogoDeEnemigos.EsVariante(f.Id);
