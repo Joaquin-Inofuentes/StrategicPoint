@@ -39,7 +39,7 @@ namespace SP.EditorTools
         static readonly List<double> tiempos = new List<double>(Cuadros);
         static readonly Stopwatch reloj = new Stopwatch(), carga = new Stopwatch();
         static bool midiendo, enganchado;
-        static double gcTotal, gcMax;
+        static double gcTotal, gcMax, gcNuevos;
         static readonly Dictionary<string, double> ms = new Dictionary<string, double>(), gc = new Dictionary<string, double>();
         static readonly List<double> gcPorCuadro = new List<double>();
         static Action pasoDelJuego;
@@ -65,9 +65,9 @@ namespace SP.EditorTools
         public const string Cabecera = "escenario\tms_p50\tms_p95\tms_max\tgc_media\tgc_p50\tgc_max\tabrir_ms\trecarga_ms\tcuadros\tgc_nuevos\tvivos\tnav_pedidos\tnav_rehechos";
         // La medicion que leen las TOT-REN. Se versiona con "-versionar <commit>".
         public const string Versionada = "Docs/FASE_TOTAL/rendimiento_medicion.tsv";
-        // Basura de los sistemas nuevos (y del bot que los conduce en secuencias y catastrofes).
+        // Basura de los sistemas nuevos: todo pedido con algun cuadro de la pila en sus carpetas.
         static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx" };
-        static bool EsNuevo(string clave) => clave.StartsWith("Bot") || Nuevos.Any(n => clave.Contains("!SP." + n + "::") || clave.Contains("!SP." + n + "."));
+        static bool EsNuevo(string archivo) => Nuevos.Any(n => archivo.Contains("/Scripts/" + n + "/"));
 
         public static void Correr()
         {
@@ -126,8 +126,8 @@ namespace SP.EditorTools
                             pedidos = SP.Core.NavMeshViva.Pedidos - pedidosAntes; rehechos = SP.Core.NavMeshViva.Version - versionAntes;
                             ProfilerDriver.ClearAllFrames();
                             ProfilerDriver.profileEditor = false;
-                            // Solo con "-pilas si": cada pedido de memoria guarda su pila (dice archivo y linea).
-                            if (Arg("-pilas", "") == "si") ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.GCAlloc;
+                            // Cada pedido de memoria guarda su pila: dice de que modulo sale aunque lo llame un Update heredado.
+                            ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.GCAlloc;
                             ProfilerDriver.enabled = true;
                             Profiler.enabled = true;
                             ultimoCuadroProfiler = -1;
@@ -175,7 +175,7 @@ namespace SP.EditorTools
         {
             actual = Escenario.Todos.First(x => x.Nombre == nombre);
             etapa = Etapa.Calentar;
-            cuadro = 0; medidos = 0; saltados = 0; gcTotal = 0; gcMax = 0; midiendo = false; peorMs = 0; peorCuadro = masBasura = carga_ = ""; pasoDelJuego = null;
+            cuadro = 0; medidos = 0; saltados = 0; gcTotal = 0; gcMax = 0; gcNuevos = 0; midiendo = false; peorMs = 0; peorCuadro = masBasura = carga_ = ""; pasoDelJuego = null;
             ms.Clear(); gc.Clear(); gcPorCuadro.Clear(); tiempos.Clear(); pilas.Clear();
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
@@ -330,16 +330,20 @@ namespace SP.EditorTools
                     pila.Clear();
                     v.GetSampleCallstack(i, pila);
                     var nombres = new List<string>();
+                    bool nuevo = false;
                     foreach (var dir in pila)
                     {
                         var m = v.ResolveMethodInfo(dir);
-                        if (string.IsNullOrEmpty(m.sourceFileName) || !m.sourceFileName.Contains("_Project") || m.sourceFileName.Contains("/Editor/")) continue;
-                        nombres.Add(Path.GetFileName(m.sourceFileName) + ":" + m.sourceFileLine);
-                        if (nombres.Count == 3) break;
+                        var archivo = m.sourceFileName;
+                        if (string.IsNullOrEmpty(archivo) || !archivo.Contains("_Project") || archivo.Contains("/Editor/")) continue;
+                        nuevo |= EsNuevo(archivo);
+                        if (nombres.Count < 3) nombres.Add(Path.GetFileName(archivo) + ":" + m.sourceFileLine);
                     }
-                    if (nombres.Count == 0) continue;
+                    int bytes = v.GetSampleMetadataAsInt(i, 0);
+                    if (nuevo) gcNuevos += bytes;
+                    if (nombres.Count == 0) nombres.Add("(sin codigo del juego en la pila)");
                     string clave = string.Join(" < ", nombres);
-                    pilas.TryGetValue(clave, out var a); pilas[clave] = a + v.GetSampleMetadataAsInt(i, 0);
+                    pilas.TryGetValue(clave, out var a); pilas[clave] = a + bytes;
                 }
             }
         }
@@ -376,14 +380,14 @@ namespace SP.EditorTools
         // Solo con "-perfilcarga si": anota el cuadro mas caro de la recarga sin ensuciar las cifras del juego.
         static void PerfilDeCarga()
         {
-            double total = gcTotal, maximo = gcMax;
+            double total = gcTotal, maximo = gcMax, nuevos = gcNuevos;
             int cuantos = gcPorCuadro.Count;
             var msAntes = new Dictionary<string, double>(ms); var gcAntes = new Dictionary<string, double>(gc);
             string juego = peorCuadro, basura = masBasura;
             peorMs = 0; peorCuadro = ""; medidos = 0; ultimoCuadroProfiler = ProfilerDriver.firstFrameIndex - 1;
             Juntar();
             ProfilerDriver.enabled = false; Profiler.enabled = false;
-            carga_ = peorCuadro; peorCuadro = juego; masBasura = basura; gcTotal = total; gcMax = maximo; medidos = cuantos;
+            carga_ = peorCuadro; peorCuadro = juego; masBasura = basura; gcTotal = total; gcMax = maximo; gcNuevos = nuevos; medidos = cuantos;
             gcPorCuadro.RemoveRange(cuantos, gcPorCuadro.Count - cuantos);
             ms.Clear(); foreach (var kv in msAntes) ms[kv.Key] = kv.Value;
             gc.Clear(); foreach (var kv in gcAntes) gc[kv.Key] = kv.Value;
@@ -396,7 +400,7 @@ namespace SP.EditorTools
             string linea = string.Format(c, "{0}\t{1:0.00}\t{2:0.00}\t{3:0.00}\t{4:0}\t{5:0}\t{6:0}\t{7}\t{8:0}\t{9}\t{10:0}\t{11}\t{12}\t{13}",
                 actual.Nombre, P(tiempos, 0.5), P(tiempos, 0.95), P(tiempos, 1), gcTotal / n, P(gcPorCuadro, 0.5), gcMax,
                 SessionState.GetInt(Clave + "abrir", -1), recargaMs, tiempos.Count,
-                gc.Where(k => EsNuevo(k.Key)).Sum(k => k.Value) / n, vivos, pedidos, rehechos);
+                gcNuevos / n, vivos, pedidos, rehechos);
             File.AppendAllText(Path.Combine(Salida, Resumen), linea + "\n");
             Debug.Log("[MedirEscenas] " + linea);
             var sb = new StringBuilder();
@@ -404,12 +408,12 @@ namespace SP.EditorTools
             sb.AppendLine("\n== bytes de GC por cuadro");
             foreach (var kv in gc.Where(k => k.Value > 0).OrderByDescending(k => k.Value).Take(40))
                 sb.AppendLine(string.Format(c, "{0,10:0} B  {1}", kv.Value / n, kv.Key));
-            if (pilas.Count > 0)
+            if (Arg("-pilas", "") == "si")
             {
                 sb.AppendLine("\n== bytes por cuadro segun la pila");
-                foreach (var kv in pilas.OrderByDescending(k => k.Value).Take(40)) sb.AppendLine(string.Format(c, "{0,8:0} B  {1}", (double)kv.Value / n, kv.Key));
-                ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.None;
+                foreach (var kv in pilas.OrderByDescending(k => k.Value).Take(400)) sb.AppendLine(string.Format(c, "{0,8:0} B  {1}", (double)kv.Value / n, kv.Key));
             }
+            ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.None;
             sb.AppendLine("\n== ms propios por cuadro");
             foreach (var kv in ms.OrderByDescending(k => k.Value).Take(45))
                 sb.AppendLine(string.Format(c, "{0,8:0.000} ms  {1}", kv.Value / n, kv.Key));
