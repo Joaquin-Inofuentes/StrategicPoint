@@ -51,6 +51,7 @@ namespace SP.Estandarte
         bool pilotoEnVivo;                             // bot con pantalla: suelta el soldado y lleva la camara
         public readonly int[] RolesVistos = new int[5];
         public readonly int[] Caidos = new int[2];    // soldados perdidos por bando en toda la partida
+        public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
         readonly HashSet<int> reforzados = new HashSet<int>();
 
         struct Caido { public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
@@ -153,6 +154,7 @@ namespace SP.Estandarte
                 capturasPedidas > 0 ? capturasPedidas : AjustesDeBandera.CapturasPorRonda,
                 rondasPedidas > 0 ? rondasPedidas : AjustesDeBandera.RondasParaGanar,
                 segundosPedidos > 0f ? segundosPedidos : AjustesDeBandera.MinutosPorRonda * 60f);
+            Partida.VentajaEnEmpate = new System.Random(Environment.TickCount).Next(2) == 0 ? TeamId.Player : TeamId.Enemy;
             Partida.Tomada += AlTomar;
             Partida.Soltada += AlSoltar;
             Partida.Devuelta += AlDevolver;
@@ -164,6 +166,7 @@ namespace SP.Estandarte
             porVolver.Clear();
             reforzados.Clear();
             Caidos[0] = Caidos[1] = 0;
+            Robos[0] = Robos[1] = 0;
             for (int i = 0; i < 2; i++) { ordenes[i].Clear(); indiceDeCompra[i] = 0; }
             ActualizarPuntos();
         }
@@ -387,6 +390,7 @@ namespace SP.Estandarte
 
         void AlTomar(TeamId e, int id)
         {
+            Robos[(int)ReglasDeBandera.Rival(e)]++;
             Economia.Subsidiar(ReglasDeBandera.Rival(e), ReglasDeBandera.PremioTomar);
             Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e),
                 e == TeamId.Player ? SfxKind.BanderaPerdida : SfxKind.BanderaCapturada);

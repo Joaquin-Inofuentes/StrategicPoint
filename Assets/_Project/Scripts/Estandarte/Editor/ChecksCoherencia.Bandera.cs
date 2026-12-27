@@ -89,6 +89,13 @@ namespace SP.EditorTools
             var r = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f);
             for (int i = 0; i < 600 && r.Fase != FaseDeBandera.Terminada; i++) CtfTick(r, 0.5f);
             if (r.Fase != FaseDeBandera.Terminada) f.Add("sin capturas la partida no termina");
+            // Empate total con una sola ronda: lo define el sorteo, no siempre el jugador.
+            foreach (var favorecido in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var t = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f) { VentajaEnEmpate = favorecido };
+                for (int i = 0; i < 600 && t.Fase != FaseDeBandera.Terminada; i++) CtfTick(t, 0.5f);
+                if (t.Ganador != favorecido) f.Add("el empate total no respeta el sorteo: " + favorecido);
+            }
             return f;
         }
 
@@ -119,23 +126,76 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Perfil de combate de un recluta recien comprado de ese bando, leido del juego (prefab, tienda y arma).
+        static PerfilDeCombate CtfPerfil(TeamId bando)
+        {
+            var d = CtfEscenario();
+            try
+            {
+                if (bando == TeamId.Enemy) d.TickBandera(0.25f);   // entra con su aguante
+                return PerfilDeCombate.De(CtfVivos(bando)[0]);
+            }
+            finally { d.Liberar(); }
+        }
+
+        // El mapa real: linea de tiro contra sus colisionadores y camino por su NavMesh.
+        static TerrenoDeBandera CtfTerreno(string nombre)
+        {
+            var escena = EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(nombre), OpenSceneMode.Single);
+            var d = escena.GetRootGameObjects().Select(r => r.GetComponentInChildren<BanderaDirector>(true)).First(x => x != null);
+            Physics.SyncTransforms();
+            var camino = new NavMeshPath();
+            var alto = Vector3.up * 1.4f;
+            return new TerrenoDeBandera
+            {
+                CasaPropia = d.baseAliada.position,
+                CasaEnemiga = d.baseEnemiga.position,
+                Carril = d.carril,
+                SeVen = (a, b) => !Physics.Linecast(a + alto, b + alto, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore),
+                PasoHacia = (a, b) =>
+                {
+                    if (!NavMesh.SamplePosition(a, out var desde, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(b, out var hasta, 8f, NavMesh.AllAreas)
+                        || !NavMesh.CalculatePath(desde.position, hasta.position, NavMesh.AllAreas, camino)) return b;
+                    var esquinas = camino.corners;
+                    for (int i = 1; i < esquinas.Length; i++)
+                        if ((esquinas[i] - a).sqrMagnitude > 0.25f) return esquinas[i];
+                    return b;
+                },
+            };
+        }
+
+        // Partidas simuladas en los dos mapas reales con los numeros de combate de cada bando (los dos lados iguales: mide
+        // reglas, roles y mapa, no la ventaja de nadie). No reemplaza a la partida real: PartidaDeBanderaAutomatica -exigir.
         [Coherencia("COH-CTF-04")]
         static List<string> CtfPartidasSimuladas()
         {
             var f = new List<string>();
-            int ganadas = 0, capturas = 0, devoluciones = 0;
-            for (int semilla = 1; semilla <= 20; semilla++)
+            var perfiles = new[] { CtfPerfil(TeamId.Player), CtfPerfil(TeamId.Enemy) };
+            for (int k = 0; k < 2; k++)
             {
-                var r = SimulacionDeBandera.Correr(semilla);
-                if (!r.Termino) f.Add($"semilla {semilla}: no termina");
-                if (r.Robos == 0 || r.Bajas == 0) f.Add($"semilla {semilla}: partida vacia");
-                if (r.Ganador == TeamId.Player) ganadas++;
-                capturas += r.Capturas; devoluciones += r.Devoluciones;
-                Debug.Log($"[COH-CTF-04] semilla {semilla}: {r.Ganador} {r.RondasPropias}-{r.RondasRivales} en {r.Segundos:0} s, robos {r.Robos}, capturas {r.Capturas}, devoluciones {r.Devoluciones}, bajas {r.Bajas}");
+                var perfil = perfiles[k];
+                Debug.Log($"[COH-CTF-04] perfil {(TeamId)k}: vida {perfil.Vida}, velocidad {perfil.Velocidad:0.00}, alcance {perfil.Alcance:0.0}, dps {perfil.DanoPorSegundo:0.0}, dispersion {perfil.Dispersion}");
+                int ganadas = 0, capturas = 0, devoluciones = 0, robos = 0, vacias = 0, sinTerminar = 0;
+                foreach (var mapa in AjustesDeBandera.Escenas)
+                {
+                    var terreno = CtfTerreno(mapa);
+                    for (int semilla = 1; semilla <= 10; semilla++)
+                    {
+                        var r = SimulacionDeBandera.Correr(semilla, perfil, terreno);
+                        if (!r.Termino) sinTerminar++;
+                        if (r.Robos == 0 || r.Bajas == 0) vacias++;
+                        if (r.Ganador == TeamId.Player) ganadas++;
+                        capturas += r.Capturas; devoluciones += r.Devoluciones; robos += r.Robos;
+                        Debug.Log($"[COH-CTF-04] perfil {(TeamId)k} {mapa} semilla {semilla}: {r.Ganador} {r.RondasPropias}-{r.RondasRivales} en {r.Segundos:0} s, robos {r.Robos}, capturas {r.Capturas}, devoluciones {r.Devoluciones}, bajas {r.Bajas}");
+                    }
+                }
+                string con = "perfil " + (TeamId)k;
+                Debug.Log($"[COH-CTF-04] {con}: el sur gana {ganadas} de 20, {vacias} vacias, {robos} robos, {capturas} capturas, {devoluciones} devoluciones");
+                if (sinTerminar > 0) f.Add($"{con}: {sinTerminar} no terminan");
+                if (vacias > 0) f.Add($"{con}: {vacias} partidas vacias");
+                if (ganadas < 4 || ganadas > 16) f.Add($"{con}: un lado gana casi siempre: {ganadas} de 20");
+                if (capturas < 20 || devoluciones == 0) f.Add($"{con}: casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
             }
-            Debug.Log($"[COH-CTF-04] el sur gana {ganadas} de 20, {capturas} capturas, {devoluciones} devoluciones");
-            if (ganadas < 4 || ganadas > 16) f.Add("un lado gana casi siempre: " + ganadas + " de 20");
-            if (capturas < 20 || devoluciones == 0) f.Add($"casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
             return f;
         }
 
@@ -236,6 +296,10 @@ namespace SP.EditorTools
                 string resumen = $"fase {d.Partida.Fase}, rondas {d.Partida.Rondas(TeamId.Player)}-{d.Partida.Rondas(TeamId.Enemy)}, ordenes {d.Ordenes}, compras {d.Compras}, reapariciones {d.Reapariciones}";
                 Debug.Log("[COH-CTF-06] " + resumen);
                 if (d.Partida.Fase != FaseDeBandera.Terminada) f.Add("no termina: " + resumen);
+                // Terminar lo garantiza el reloj: ademas los dos bandos tienen que llegar a la bandera y alguien anotar.
+                int capturas = d.Partida.CapturasTotales(TeamId.Player) + d.Partida.CapturasTotales(TeamId.Enemy);
+                if (d.Robos[0] == 0 || d.Robos[1] == 0) f.Add($"un bando nunca se lleva la bandera ({d.Robos[0]}-{d.Robos[1]})");
+                if (capturas < 2) f.Add("casi no se anota: " + capturas + " capturas");
             }
             finally { d.Liberar(); }
             return f;
@@ -283,6 +347,8 @@ namespace SP.EditorTools
             var panel = PanelDeBandera.Mostrar(lienzo.transform);
             var botones = panel.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
             if (botones != 7) f.Add("botones del panel: " + botones);
+            PanelDeBandera.Mostrar(lienzo.transform);
+            if (lienzo.transform.childCount != 1) f.Add("cada clic deja otro panel: " + lienzo.transform.childCount);
             return f;
         }
 
