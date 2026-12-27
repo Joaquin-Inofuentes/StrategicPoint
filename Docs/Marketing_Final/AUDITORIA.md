@@ -103,3 +103,8 @@ Ahora la propuesta 20 lo muestra sobre el arte de campaña desenfocado, igual qu
 - **¿Qué roles se juegan en campaña?** Asalto, Francotirador y Médico.
 - **¿Tiene multijugador en línea?** No. Los modos son para un jugador, contra IA.
 - **¿De dónde sale la música?** «Volatile Reaction», de Kevin MacLeod, licencia Creative Commons BY 3.0, con el crédito puesto.
+
+## Cambio posterior
+
+El tráiler se rehízo: cinemática inicial y todas las escenas animadas, sin capturas.
+Lo que este informe dice sobre capturas y duración del tráiler describe la versión anterior.

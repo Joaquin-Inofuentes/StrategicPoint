@@ -41,3 +41,12 @@ lo usa en lugar de la escena. Nombres: escuadra, combate, goliat, canon, campana
 llegada, helipuerto, tab, tut1, zombis1, zombis2, rts1, rts2, dom1, dom2, ctf1, ctf2,
 moba1, moba2, final. Cada clip tiene que durar al menos lo que dura la toma (ver
 `SHOTS` y `CAPS` en `trailer.js`).
+
+## Tráiler actual: todo animado
+
+El tráiler ya no usa capturas: abre con una cinemática (tomas `c_*`) y todas las escenas
+son recreaciones animadas. Lo anterior sobre `CAPS` quedó sin efecto.
+
+    node prueba.js dom1@0.5        # cuadro de prueba en pr/
+    MODO=zombis node assemble.js t_zombis.mp4   # tráiler de un modo
+    # modos: campana tutorial zombis rts dominio bandera moba
