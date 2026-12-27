@@ -54,7 +54,7 @@ namespace SP.Zombis
             new Toma("n3_f3", 6f, V(0f, 6.6f, 76.5f), V(0f, 6.4f, 76.8f), V(-2f, 5.3f, 80f), V(2f, 5.3f, 80f), "Elías",
                 "La Galería se entra desde la playa de carga. Lanz sacaba la sal en tren."),
             new Toma("n3_f4", 6f, V(12f, 9f, 70f), V(20f, 18f, 52f), V(0f, 4f, 82f), V(-10f, 0f, 130f), "",
-                "A lo lejos, una locomotora encendida. Continuará: VÍA MUERTA."),
+                "A lo lejos, una locomotora encendida. Continuará: VIA MUERTA."),
         };
     }
 }

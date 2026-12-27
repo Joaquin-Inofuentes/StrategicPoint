@@ -50,7 +50,7 @@ namespace SP.Historia
         public static void OlvidarVistas()
         {
             foreach (var c in GuionDeCampana.Capitulos) { PlayerPrefs.DeleteKey(Clave(c, Momento.Antes)); PlayerPrefs.DeleteKey(Clave(c, Momento.Despues)); }
-            PlayerPrefs.Save();
+            RegistroDeCampana.Olvidar();
         }
 
         public static bool EsAutomatico(string[] args, bool batch)

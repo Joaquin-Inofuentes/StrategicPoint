@@ -1,0 +1,18 @@
+// Herramienta temporal de auditoria (no se versiona): abre el menu principal y entra en Play; al salir de Play cierra el Editor.
+using UnityEditor;
+using UnityEditor.SceneManagement;
+public static class EntrarAPlay
+{
+    public static void Menu()
+    {
+        SessionState.SetBool("a05_play", true);
+        EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity");
+        EditorApplication.isPlaying = true;
+    }
+    [InitializeOnLoadMethod]
+    static void Enganchar()
+    {
+        if (!SessionState.GetBool("a05_play", false)) return;
+        EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredEditMode) EditorApplication.Exit(0); };
+    }
+}

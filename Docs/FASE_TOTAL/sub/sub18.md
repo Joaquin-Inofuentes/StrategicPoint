@@ -25,10 +25,19 @@ Las llamadas de dibujo no se pudieron medir (el contador devuelve 0). No dice na
 ## Cómo se sacaron las capturas
 Dentro de las escenas reales, con un guion temporal (no versionado) que provoca el evento: enemigos del bestiario creados en la arena y avanzados hasta el aviso, orden y obra del RTS por sus propios métodos, salto de la moto, muerte y curación en SC_Gameplay, las 7 escenas de historia.
 
+## Costo en partida y apagado (hallazgo de auditoría sobre TOT-VFX-COSTO y -APAGADO)
+- `TOT-VFX-APAGADO`: misma semilla con y sin efectos en MOBA, RTS, Nivel3 (campaña) y arena Estación; la campaña necesita reponer los estáticos entre corridas para repetirse.
+- `TOT-VFX-COSTO` lee `Docs/FASE_TOTAL/vfx_costo.tsv`: Operación, Dominio y MOBA tardío en Play con bots, CPU sin dibujo, mediana de 4 corridas alternadas con y sin `-vfxnuevosoff` (apaga solo este módulo; `-vfxoff` apaga también los 36 efectos viejos).
+- Resultado: la diferencia con efectos sale negativa en las tres, o sea que es menor que la variación entre corridas. En Operación el p95 varía de 9,7 a 15,2 ms entre corridas iguales: **esa medición no puede resolver 0,5 ms por sí sola**; descarta un costo grande, no certifica el tope. En MOBA tardío la variación es menor salvo una corrida.
+- Complemento: `TOT-VFX-CARGA` (módulo solo, carga máxima de ~2800 partículas) da mediana 0,19 a 0,27 ms; en las partidas medidas hubo como mucho 212 partículas.
+- Marcador `ParticleSystem.Update` del perfilador en Operación: 0,16 ms sin efectos nuevos y 0,17 a 0,19 ms con ellos (incluye todas las partículas de la escena).
+- Basura de la galería (`TOT-REN-GALERIA-VFX` de sub06): 70 B → 0 B por cuadro, medido con su `MedirEscenas`.
+- Para regenerar (con la herramienta de sub06 en `S/Editor/Rendimiento/`): `MedirEscenas.Correr -escenarios operacion,moba_tarde` (con `-nographics`) y `-escenarios dominio` (con `XVFB=1`), 4 veces con `-vfxnuevosoff` y 4 sin él, alternadas; mediana de `ms_p50` y `ms_p95`.
+
 ## Medido
 - `TOT-VFX-TOPE`: pico 2946 partículas, 88 objetos.
 - `TOT-VFX-APAGADO`: 1402 pedidos en una partida MOBA; mismo estado final con los efectos apagados.
-- `TOT-VFX-COSTO`: mediana cerca de 0,19 ms (CPU del hilo principal, carga sintética máxima; el dibujo NO se midió, no hay GPU).
+- `TOT-VFX-CARGA`: mediana cerca de 0,19 ms (CPU del hilo principal, carga sintética máxima; el dibujo NO se midió, no hay GPU).
 - Con `claude/coord-total` 63296f23 fusionada: (último: 86e72506) suite en verde y coherencia 291 OK, 0 fallas.
 
 ## Archivos ajenos tocados (una llamada por evento, solo efecto)

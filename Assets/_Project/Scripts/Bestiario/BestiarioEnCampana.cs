@@ -4,11 +4,11 @@ using UnityEngine;
 namespace SP.Bestiario
 {
     // Algunos tipos del bestiario sueltos en los capitulos de la campaña de zombis. Apagado de fabrica: se prende desde la pantalla del
-    // bestiario. Tope: dos vivos a la vez, uno cada 30 s, solo tipos que caminan hasta la escuadra, sin colosales y sin variantes.
+    // bestiario. Tope: uno vivo a la vez, uno cada 45 s, fuera de la alarma y la huida, solo tipos que caminan hasta la escuadra, sin colosales y sin variantes.
     public static class BestiarioEnCampana
     {
-        public const int Tope = 2;
-        public const float Cada = 30f, Primero = 20f, Mordida = 0.6f;
+        public const int Tope = 1;
+        public const float Cada = 45f, Primero = 30f, Mordida = 0.5f;
         public static bool Activo;
 
         static NivelZombi nivel;
@@ -36,7 +36,8 @@ namespace SP.Bestiario
                 };
             }
             CampoDePeligros.Paso(dt, n.Supervivientes);
-            if (n.Fase == FaseDelNivel.Refugio) return;
+            // Ni al salir del refugio ni en el climax (alarma y huida): ahi el capitulo ya aprieta solo.
+            if (n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
             proximo -= dt;
             if (proximo > 0f) return;
             int vivos = 0;

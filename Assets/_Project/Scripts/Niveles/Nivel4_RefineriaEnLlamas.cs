@@ -22,6 +22,9 @@ namespace SP.Niveles
         public const string FaseDeHuida = "huir";
         // Alcance al que un centinela oye un disparo propio, y margen para dar por silenciosa una baja a cuchillo.
         public const float RadioDeRuido = 48f, SegundosDeCuchillada = 0.5f;   // 48: lo que oye un enemigo libre
+        // Vigias de la entrada (tramo de sigilo): distraidos, ven menos, para poder llegarles con el cuchillo.
+        public const int Vigias = 2;
+        public const float VistaDeVigia = 9f, VistaDeCentinela = 16f;
         public const float SegundosParaDarLaVoz = 2f;   // desde que un centinela ve a alguien: margen para callarlo
         public const float SegundosDeHuida = 45f, SegundosDeColocacion = 3.5f, RadioDeCarga = 3.6f, SegundosDeExtraccion = 3f;
         public const float AlcanceDelReflector = 26f, AnguloDelReflector = 32f, RadioDeExplosionDeTanque = 10f;
@@ -55,6 +58,7 @@ namespace SP.Niveles
         int fugasEncendidas, detonados, cerrados;
 
         readonly HashSet<Soldier> silenciados = new HashSet<Soldier>();
+        bool asaltando, descubierto;
         float exposicion, relojDeReflectores, relojDeEspera, vistoPorCentinela;
         bool escuadraEnEspera, persecucion;
 
@@ -79,7 +83,7 @@ namespace SP.Niveles
             PlanosCopiados = false; usoDePlanos = 0f;
             if (tanques != null) foreach (var t in tanques) if (t != null) t.SinDemolicion = true;
             PrepararPatrullas();
-            escuadraCallada = false; ultimaCuchillada = -10f; silenciados.Clear(); vistoPorCentinela = 0f;
+            escuadraCallada = false; ultimaCuchillada = -10f; silenciados.Clear(); vistoPorCentinela = 0f; asaltando = descubierto = false;
             Escuchar();
             PrepararReflectores();
 
@@ -87,6 +91,13 @@ namespace SP.Niveles
                 _ => (zonaEntrada != null && zonaEntrada.HayAliado) || EntroPorLaBrecha());
             infiltrar.alForzar = () => { };
             infiltrar.alEntrar = () => Avisar("SIGILO: LA ESCUADRA SE AGUANTA · EL CUCHILLO [F] NO HACE RUIDO, TU ARMA SÍ · BRECHA AL OESTE", 6f);
+
+            var vigias = AgregarFase("vigias", "EN SILENCIO: CALLÁ A LOS 2 VIGÍAS DE LA ENTRADA CON EL CUCHILLO [F]", PuntoDeVigia, _ => VigiaEnPie() == null);
+            vigias.alForzar = () =>
+            {
+                for (int i = 0; i < Vigias && patrullas != null && i < patrullas.Length; i++)
+                    if (Vivo(patrullas[i])) { silenciados.Add(patrullas[i]); patrullas[i].Health.AplicarDanoDeGuion(patrullas[i].Health.Current); }
+            };
 
             for (int i = 0; i < 3; i++)
             {
@@ -97,6 +108,36 @@ namespace SP.Niveles
                 f.alEntrar = () => { progresoDeCarga = 0f; Custodios(n); };
                 f.alForzar = () => Colocada(n);
             }
+
+            // Con las tres cargas puestas la guarnicion se da cuenta: hay que abrirse paso hasta el porton (A01, punto 9).
+            Guarnicion("patio_oeste", "ARMADAS. LA GUARNICIÓN SALE: LIMPIÁ EL PATIO DEL OESTE", new Vector3(-34f, 0f, 14f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Zapador, Especial.Ninguno, Especial.Ninguno });
+            Guarnicion("noroeste", "LIMPIÁ LA SALA DE BOMBAS: DE AHÍ SALEN LOS REFUERZOS", new Vector3(-30f, 0f, 40f),
+                new[] { Especial.Ninguno, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Zapador, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Ninguno, Especial.Dron, Especial.Oficial, Especial.Ninguno });
+            Guarnicion("explanada", "CRUZÁ LA EXPLANADA DEL SUR Y BARRÉ LA PATRULLA PESADA", new Vector3(2f, 0f, -18f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Zapador, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno });
+            Guarnicion("patio_este", "LIMPIÁ LA CASETA DE CONTROL DEL ESTE PARA LIBERAR EL PORTÓN", new Vector3(36f, 0f, -14f),
+                new[] { Especial.Ninguno, Especial.Zapador, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Oficial, Especial.Ninguno });
+            Guarnicion("muelle", "EL MUELLE DE CARGA DEL ESTE PIDE REFUERZOS: CALLALO", new Vector3(42f, 0f, 30f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Zapador },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Dron },
+                new[] { Especial.Mula, Especial.Oficial, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno });
+            Guarnicion("brecha", "TE CIERRAN LA RETIRADA: LIMPIÁ LA BRECHA DEL SUDOESTE", new Vector3(-36f, 0f, -24f),
+                new[] { Especial.Ninguno, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Ninguno, Especial.Zapador, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Mula, Especial.Ninguno, Especial.Ninguno });
+            Guarnicion("porton", "ÚLTIMA DEFENSA: DESPEJÁ EL PORTÓN NORTE", new Vector3(28f, 0f, 38f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Fogonero },
+                new[] { Especial.Ninguno, Especial.Mula, Especial.Ninguno, Especial.Dron },
+                new[] { Especial.Oficial, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Zapador });
 
             var huir = AgregarFase(FaseDeHuida, "DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE", () => Punto(zonaSalida), _ =>
             {
@@ -117,6 +158,26 @@ namespace SP.Niveles
             extraer.sinPuntoDeControl = true;   // depende de la huida (reloj, derrumbes, sigilo): se reintenta desde ella
             // Comparte el reloj de la huida (con un margen minimo para llegar del porton al punto).
             extraer.alEntrar = () => extraer.limite = Mathf.Max(30f, restanteDeHuida);
+        }
+
+        // Asalto que ya no es en silencio: suena la alarma, pero no cuenta como haber sido descubierto antes.
+        void Guarnicion(string clave, string texto, Vector3 centro, params Especial[][] oleadas)
+        {
+            var f = FaseDeAsalto(clave, texto, centro, oleadas);
+            var entrar = f.alEntrar;
+            f.alEntrar = () => { asaltando = true; Sonar("la guarnicion sale con las cargas armadas"); entrar(); };
+        }
+
+        Soldier VigiaEnPie()
+        {
+            for (int i = 0; i < Vigias && patrullas != null && i < patrullas.Length; i++) if (Vivo(patrullas[i])) return patrullas[i];
+            return null;
+        }
+
+        Vector3 PuntoDeVigia()
+        {
+            var v = VigiaEnPie();
+            return v != null ? v.transform.position : Punto(zonaEntrada);
         }
 
         void AgregarFaseDeLosPlanos()
@@ -347,7 +408,8 @@ namespace SP.Niveles
             foreach (var s in patrullas)
             {
                 if (s == null || s.Brain == null) continue;
-                s.Brain.ConfigurarAlcances(16f, 12f);
+                float vista = Array.IndexOf(patrullas, s) < Vigias ? VistaDeVigia : VistaDeCentinela;
+                s.Brain.ConfigurarAlcances(vista, Mathf.Min(12f, vista));
                 s.Brain.Atrincherado = true;   // CazaDeEnemigos no los manda a buscar a quien todavia no vieron
                 if (!Application.isPlaying) continue;
                 var l = NuevaLuz("Linterna", s.transform, LightType.Spot, new Color(1f, 0.93f, 0.75f), 14f, 3f);
@@ -408,7 +470,9 @@ namespace SP.Niveles
                     // Una baja a cuchillo no hace ruido; un herido, o un caido de otra forma, si.
                     if (!s.Health.IsAlive && (silenciados.Contains(s) || Reloj - ultimaCuchillada <= SegundosDeCuchillada)) { silenciados.Add(s); continue; }
                     if (s.Health.Current < s.Health.MaxHealth) { Sonar(s.DisplayName + " herido"); return; }
-                    if (Vivo(s) && blanco != null && blanco.Team == TeamId.Player) { alerta = s; delatado = blanco; }
+                    // Solo cuenta lo que tiene a la vista: el que corre a ayudar a un companero desde lejos no vio nada.
+                    float vista = Array.IndexOf(patrullas, s) < Vigias ? VistaDeVigia : VistaDeCentinela;
+                    if (Vivo(s) && blanco != null && blanco.Team == TeamId.Player && Vector3.Distance(s.transform.position, blanco.transform.position) <= vista) { alerta = s; delatado = blanco; }
                 }
             vistoPorCentinela = alerta != null ? vistoPorCentinela + dt : 0f;
             if (alerta != null)
@@ -452,6 +516,7 @@ namespace SP.Niveles
         {
             if (Alarma) return;
             Alarma = true;
+            if (!asaltando) descubierto = true;
             if (escuadraCallada) CallarEscuadra(false);
             relojDeAlarma = proximaSirena = 0f;
             Avisar("ALARMA: TE DESCUBRIERON", 4f);
@@ -576,7 +641,7 @@ namespace SP.Niveles
         {
             Huyendo = true;
             relojDeHuida = 0f;
-            Sigilo = !Alarma;
+            Sigilo = !descubierto;
             persecucion = false;
             Sonar();
             if (Sigilo)

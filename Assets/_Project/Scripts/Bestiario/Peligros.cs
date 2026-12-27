@@ -15,6 +15,7 @@ namespace SP.Bestiario
         public float Radio, Vida, Demora, Reloj, Tic;
         public int Dano, Autor;
         public bool SoloALaVista;
+        public float Empuje;   // metros que aparta al que alcanza (onda)
         public GameObject Dibujo;
         public Color Color;
         public int Id;          // para que un cliente en red reconozca el mismo peligro entre fotos
@@ -149,6 +150,12 @@ namespace SP.Bestiario
                         else
                             for (int j = 0; j < objetivos.Count; j++)
                                 if (objetivos[j].EnPie && Plana(p.Pos, objetivos[j].transform.position) <= p.Radio && SP.Zombis.Vision.Libre(p.Pos + Vector3.up, objetivos[j].transform.position)) objetivos[j].Salud.TakeDamage(p.Dano, p.Autor);
+                        if (p.Empuje > 0f)
+                            for (int j = 0; j < objetivos.Count; j++)
+                            {
+                                Vector3 d = objetivos[j].transform.position - p.Pos; d.y = 0f;
+                                if (objetivos[j].EnPie && d.magnitude <= p.Radio && d.magnitude > 0.1f) objetivos[j].Arrastrar(d.normalized * p.Empuje);
+                            }
                         fuera = true;
                         break;
                     case TipoDePeligro.Charco:

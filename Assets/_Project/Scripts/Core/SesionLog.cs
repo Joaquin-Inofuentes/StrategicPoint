@@ -415,12 +415,12 @@ namespace SP.Core
                 if (s.Team == TeamId.Player) aliados.Add(s); else if (s.Health.IsAlive) enemigos.Add(s);
             }
             sb.AppendLine($"ALIADOS ({aliados.Count}):");
-            foreach (var s in aliados) sb.AppendLine(LineaSoldado(s) + (s.Health.IsAlive ? "" : " MUERTO"));
+            foreach (var s in aliados) if (s != null) sb.AppendLine(LineaSoldado(s) + (s.Health.IsAlive ? "" : " MUERTO"));
             yield return true;
             sb.AppendLine($"ENEMIGOS ({enemigos.Count} vivos, {reservas} en reserva):");
             for (int i = 0; i < enemigos.Count; i++)
             {
-                sb.AppendLine(LineaSoldado(enemigos[i]));
+                if (enemigos[i] != null) sb.AppendLine(LineaSoldado(enemigos[i]));   // puede destruirse entre cuadros (RTS)
                 if ((i & 7) == 7) yield return true;
             }
 
