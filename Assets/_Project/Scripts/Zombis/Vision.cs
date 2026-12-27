@@ -12,6 +12,7 @@ namespace SP.Zombis
             Vector3 d = hasta - desde;
             float largo = d.magnitude;
             if (largo < 0.05f) return true;
+            if (!SP.Vida.Plaga.CampoDeEfectos.Despejado(desde, hasta)) return false;   // [vida-zombis] el humo tapa
             int n = Physics.RaycastNonAlloc(desde, d / largo, golpes, largo, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {

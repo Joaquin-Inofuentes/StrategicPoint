@@ -3,7 +3,7 @@
 # Uso: porton.sh <etiqueta> [--rapido | --guardar | --rendimiento]
 #   sin opcion  completa (integracion): todas las pruebas y ChecksTotal.
 #   --rapido    porton de cada rama: saltea las de Docs/FASE_TOTAL/coherencia_lentas.txt y ChecksTotal (ya van dentro de coherencia).
-#   --rendimiento  mide el commit base y HEAD en esta maquina (rendimiento.py, mas de 1 h) y corre TOT-REN-MEDIANA. Nada mas.
+#   --rendimiento  mide el commit base y HEAD en esta maquina (rendimiento.py, varias horas; reanudable: repetir la orden) y corre TOT-REN-MEDIANA. Nada mas.
 #   --guardar   reescribe la linea base con lo medido (solo completa, despues de revisarlo).
 # Sale con 1 si hay una roja que no esta en Docs/FASE_TOTAL/linea_base.tsv, si desaparecen pruebas o si la corrida ensucia el repositorio.
 P="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$P" || exit 2

@@ -84,14 +84,25 @@ namespace SP.Ambiente
             return d.x * d.x + d.z * d.z <= 0.35f * 0.35f && d.y > -0.25f;
         }
 
-        // A08-07: con mas de 10 cuerpos, los que no tienen CharacterController (infectados, soldados) se mueven de a tandas, una
-        // por paso, con el tramo acumulado. El jugador y los supervivientes se mueven en todos los pasos.
+        // A08-07: con mas de 10 cuerpos, los que no tienen CharacterController (infectados, soldados) consultan paredes y NavMesh
+        // de a tandas, una por paso, por todo el tramo hasta su proximo turno; y lo recorren de a un poco en cada paso (sin saltos).
         public const int CuerposPorPaso = 10;
         public static int Tandas(int cuerpos) => Mathf.Max(1, (cuerpos + CuerposPorPaso - 1) / CuerposPorPaso);
 
-        // Cuantos pasos de movimiento le tocan a este cuerpo ahora: 0 si no es su turno.
-        public static int PasosDe(Health h, int paso, int tandas) =>
-            tandas <= 1 || h.TryGetComponent<CharacterController>(out _) ? 1 : (int)((uint)(h.ActorId + paso) % (uint)tandas) == 0 ? tandas : 0;
+        public static bool LeToca(Health h, int paso, int tandas) => (int)((uint)(h.ActorId + paso) % (uint)tandas) == 0;
+
+        // Devuelve los metros movidos en este paso. 'tramos' guarda el avance por paso ya validado de cada cuerpo.
+        public static float Arrastrar(Health h, Vector3 porPaso, int paso, int tandas, Dictionary<Health, Vector3> tramos)
+        {
+            if (tandas <= 1 || h.TryGetComponent<CharacterController>(out _)) return Mover(h, porPaso) ? porPaso.magnitude : 0f;
+            if (LeToca(h, paso, tandas))
+            {
+                if (PuedeDesplazar(h, porPaso * tandas)) tramos[h] = porPaso; else tramos.Remove(h);
+            }
+            if (!tramos.TryGetValue(h, out var tramo)) return 0f;
+            h.transform.position += tramo;
+            return tramo.magnitude;
+        }
 
         static bool EsCuerpo(Collider c) => c.TryGetComponent<Health>(out _) || c.GetComponentInParent<Health>() != null;
 
@@ -109,6 +120,18 @@ namespace SP.Ambiente
                 return false;
             }
             if (h.TryGetComponent<SP.Vehicles.Vehicle>(out _)) return false;
+            if (!PuedeDesplazar(h, delta, enMalla)) return false;
+            h.transform.position += delta;
+            return true;
+        }
+
+        // Para cuerpos sin CharacterController: hay pared o borde de la malla en el tramo?
+        static bool PuedeDesplazar(Health h, Vector3 delta) => h != null && SP.Red.Sesion.TengoAutoridad
+            && !h.TryGetComponent<SP.Vehicles.Vehicle>(out _) && PuedeDesplazar(h, delta, SobreLaMalla(h.transform.position));
+
+        static bool PuedeDesplazar(Health h, Vector3 delta, bool enMalla)
+        {
+            var antes = h.transform.position;
             float largo = delta.magnitude;
             if (largo < 0.0001f) return false;
             // Un rayo y no una esfera: con la gente apelotonada en el tornado cada esfera tocaba a sus vecinos (A08-07, medido).
@@ -116,7 +139,6 @@ namespace SP.Ambiente
             for (int i = 0; i < n; i++)
                 if (!EsCuerpo(golpes[i].collider)) return false;
             if (enMalla && !SobreLaMalla(antes + delta)) return false;
-            h.transform.position += delta;
             return true;
         }
     }

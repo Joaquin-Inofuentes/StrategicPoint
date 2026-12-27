@@ -2,18 +2,18 @@ using UnityEngine;
 
 namespace SP.Ambiente
 {
-    // Nivel 2, "Ojo del temporal": un caserio bajo un huracan con un tornado suelto. Juntar tres bidones, encender el generador,
+    // Nivel 2, "Ojo del temporal": un caserio bajo un huracan con un tornado suelto. Juntar cinco bidones, encender el generador,
     // aguantar hasta que llegue el helicoptero aliado y subir.
     public sealed class NivelTemporal : NivelAmbiente
     {
-        public const float SegundosDeEspera = 35f;
+        public const float SegundosDeEspera = 75f;
         public Huracan Huracan { get; private set; }
         public Tornado Tornado { get; private set; }
         public HelicopteroDeAtaque Aliado { get; private set; }
         public int Bidones { get; private set; }
         public bool Encendido { get; private set; }
         public float Aguante { get; private set; }
-        readonly Interaccion[] bidones = new Interaccion[3];
+        readonly Interaccion[] bidones = new Interaccion[5];
         Interaccion generador;
         Vector3 pista = new Vector3(0f, 0f, 90f);
 
@@ -25,13 +25,13 @@ namespace SP.Ambiente
         static string Guardado(int cual, int n)
         {
             if (!objetivos.TryGetValue(cual * 1000 + n, out var s))
-                objetivos[cual * 1000 + n] = s = cual == 0 ? $"Juntá combustible ({n}/3) · las paredes te cubren de las ráfagas" : $"Aguantá: el helicóptero aliado te cubre ({n} s)";
+                objetivos[cual * 1000 + n] = s = cual == 0 ? $"Juntá combustible ({n}/5) · las paredes te cubren de las ráfagas" : $"Aguantá: el helicóptero aliado te cubre ({n} s)";
             return s;
         }
 
         public override string TextoDelObjetivo()
         {
-            if (Bidones < 3) return Guardado(0, Bidones);
+            if (Bidones < 5) return Guardado(0, Bidones);
             if (!Encendido) return "Encendé el generador de la baliza, al norte";
             if (Aguante < SegundosDeEspera) return Guardado(1, Mathf.CeilToInt(SegundosDeEspera - Aguante));
             return "¡Subí! Llegá al helicóptero";
@@ -82,7 +82,7 @@ namespace SP.Ambiente
             foreach (var p in new[] { new Vector3(4, 0, 4), new Vector3(-6, 0, 48), new Vector3(6, 0, 80) }) Farol(p);
             Bloque(pista + Vector3.up * 0.03f, new Vector3(9f, 0.06f, 9f), KitDeAmbiente.Solido("pista", new Color(0.3f, 0.3f, 0.32f)), 0f, false);
             var senal = KitDeAmbiente.Solido("salida", new Color(0.1f, 0.6f, 0.3f), 0.5f, 0f, new Color(0.1f, 1.4f, 0.5f));
-            for (int i = 0; i < 4; i++) Bloque(pista + Quaternion.Euler(0f, 90f * i, 0f) * new Vector3(0f, 0.08f, 4.3f), new Vector3(8.6f, 0.08f, 0.25f), senal, 90f * i, false);
+            for (int i = 0; i < 4; i++) MarcasDeLlegada.Add(Bloque(pista + Quaternion.Euler(0f, 90f * i, 0f) * new Vector3(0f, 0.08f, 4.3f), new Vector3(8.6f, 0.08f, 0.25f), senal, 90f * i, false));
 
             Huracan = Poner<Huracan>("Huracan", Vector3.zero, h =>
             {
@@ -96,8 +96,10 @@ namespace SP.Ambiente
             bidones[0] = Bidon(new Vector3(-14f, 0f, 16f));
             bidones[1] = Bidon(new Vector3(13f, 0f, 41f));
             bidones[2] = Bidon(new Vector3(-12f, 0f, 68f));
+            bidones[3] = Bidon(new Vector3(24f, 0f, 68f));
+            bidones[4] = Bidon(new Vector3(-24f, 0f, 34f));
             generador = Usable("encender el generador", new Vector3(0f, 0f, 80f), 3f, Encender);
-            generador.Disponible = () => Bidones >= 3;
+            generador.Disponible = () => Bidones >= 5;
             Enemigo(14, 25); Enemigo(-22, 43); Enemigo(12, 58); Enemigo(-10, 77);
         }
 

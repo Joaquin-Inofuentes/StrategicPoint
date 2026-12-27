@@ -2,15 +2,24 @@ using UnityEngine;
 
 namespace SP.Ambiente
 {
-    // Nivel 1, "Playa de maniobras": de noche, cruzar tres vias con trenes, cortar las dos balizas que blindan al helicoptero,
-    // derribarlo y llegar al punto de salida.
+    // Nivel 1, "Playa de maniobras": de noche, cruzar tres vias con trenes, cortar las cuatro balizas que blindan al helicoptero
+    // y derribarlo. Despues, desviar el tren de municion: dos palancas de agujas en lados opuestos, sostener la cabina de
+    // senales mientras entra el ultimo tren y salir por el norte.
     public sealed class NivelVias : NivelAmbiente
     {
         public static readonly float[] Vias = { 26f, 48f, 70f };
         public TrenPeligroso[] Trenes { get; private set; }
         public HelicopteroDeAtaque Heli { get; private set; }
         public int Balizas { get; private set; }
-        Interaccion primera, segunda;
+        Interaccion primera, segunda, tercera, cuarta, agujaOeste, agujaEste;
+        public const float SegundosDeCabina = 40f, RadioDeCabina = 5f;
+        public static readonly Vector3 Cabina = new Vector3(0f, 0f, 59f);
+        public int Palancas { get; private set; }
+        public float Aguante { get; private set; }
+        public bool Sosteniendo { get; private set; }     // ya empezo la defensa de la cabina
+        public bool CabinaAsegurada => Aguante >= SegundosDeCabina;
+        GameObject zonaDeCabina;
+        static readonly System.Collections.Generic.Dictionary<int, string> cuentas = new System.Collections.Generic.Dictionary<int, string>();
         Vector3 salida = new Vector3(0f, 0f, 94f);
 
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 4f);
@@ -18,10 +27,22 @@ namespace SP.Ambiente
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoVias.Iniciar(this);
         public override string TextoDelObjetivo()
         {
-            if (Balizas < 2) return Balizas == 0 ? "Cortá las balizas del blindaje (0/2) · cuidado con los trenes" : "Cortá las balizas del blindaje (1/2) · cuidado con los trenes";
+            if (Balizas < 4) return balizas[Balizas];
             if (!Heli.Derribado) return "¡Sin blindaje! Derribá el helicóptero";
+            if (Palancas < 2) return Palancas == 0 ? "Desviá el tren de munición: palancas de agujas (0/2), una a cada lado" : "Desviá el tren de munición: palancas de agujas (1/2), falta la del otro lado";
+            if (!CabinaAsegurada)
+            {
+                int n = Mathf.CeilToInt(SegundosDeCabina - Aguante);
+                if (!cuentas.TryGetValue(n, out var t)) cuentas[n] = t = $"Sostené la cabina de señales: entra el último tren ({n} s)";
+                return t;
+            }
             return "Llegá al punto de salida, al norte";
         }
+        static readonly string[] balizas =
+        {
+            "Cortá las balizas del blindaje (0/4) · cuidado con los trenes", "Cortá las balizas del blindaje (1/4) · cuidado con los trenes",
+            "Cortá las balizas del blindaje (2/4) · cuidado con los trenes", "Cortá las balizas del blindaje (3/4) · cuidado con los trenes"
+        };
 
         protected override void Construir()
         {
@@ -46,7 +67,7 @@ namespace SP.Ambiente
             }
             foreach (var p in new[] { new Vector3(-6, 0, 10), new Vector3(7, 0, 33), new Vector3(-22, 0, 37), new Vector3(-7, 0, 55), new Vector3(22, 0, 59), new Vector3(7, 0, 80), new Vector3(-6, 0, 98) }) Farol(p);
             var tope = KitDeAmbiente.Solido("salida", new Color(0.1f, 0.6f, 0.3f), 0.5f, 0f, new Color(0.1f, 1.4f, 0.5f));
-            Bloque(salida + Vector3.up * 0.03f, new Vector3(6f, 0.06f, 6f), tope, 0f, false);
+            MarcasDeLlegada.Add(Bloque(salida + Vector3.up * 0.03f, new Vector3(6f, 0.06f, 6f), tope, 0f, false));
 
             Trenes = new TrenPeligroso[3];
             for (int i = 0; i < 3; i++)
@@ -61,24 +82,48 @@ namespace SP.Ambiente
             }
             Heli = Poner<HelicopteroDeAtaque>("HelicopteroEnemigo", new Vector3(0f, 16f, 66f), h =>
             {
-                h.Ancla = new Vector3(0f, 0f, 66f); h.Blindado = true; h.Altura = 13f; h.RadioDeOrbita = 17f; h.VidaMaxima = 560;
+                h.Ancla = new Vector3(0f, 0f, 66f); h.Blindado = true; h.Altura = 13f; h.RadioDeOrbita = 17f; h.VidaMaxima = 1100;
                 h.DanoPorTiro = 6; h.TirosPorRafaga = 10; h.EntreRafagas = 4.5f;
             });
+            tercera = Usable("cortar la baliza norte", new Vector3(-17f, 0f, 81f), 2f, () => Cortada());
+            cuarta = Usable("cortar la baliza sur", new Vector3(17f, 0f, 15f), 2f, () => Cortada());
             primera = Usable("cortar la baliza oeste", new Vector3(-17f, 0f, 37f), 2f, () => Cortada());
             segunda = Usable("cortar la baliza este", new Vector3(17f, 0f, 59f), 2f, () => Cortada());
+            agujaOeste = Usable("accionar la palanca de agujas oeste", new Vector3(-24f, 0f, 19f), 2.5f, () => Palancas++);
+            agujaEste = Usable("accionar la palanca de agujas este", new Vector3(24f, 0f, 80f), 2.5f, () => Palancas++);
+            agujaOeste.Disponible = agujaEste.Disponible = () => Heli.Derribado;
+            // La cabina: un puesto entre la segunda y la tercera via; el piso azul marca donde hay que quedarse.
+            var casilla = KitDeAmbiente.Solido("cabina", new Color(0.32f, 0.28f, 0.2f), 0.2f);
+            var foco = KitDeAmbiente.Solido("cabina_marca", new Color(0.1f, 0.35f, 0.8f), 0.5f, 0f, new Color(0.1f, 0.4f, 1.2f));
+            Bloque(Cabina + new Vector3(-4f, 1.5f, 0f), new Vector3(2f, 3f, 2.4f), casilla);
+            zonaDeCabina = new GameObject("ZonaDeCabina");
+            zonaDeCabina.transform.SetParent(escenario, false);
+            for (int i = 0; i < 4; i++)
+                Bloque(Cabina + Quaternion.Euler(0f, 90f * i, 0f) * new Vector3(0f, 0.06f, 3.4f), new Vector3(6.8f, 0.06f, 0.2f), foco, 90f * i, false).transform.SetParent(zonaDeCabina.transform, true);
+            zonaDeCabina.SetActive(false);
             Enemigo(-13, 19); Enemigo(-21, 41); Enemigo(13, 37); Enemigo(20, 64); Enemigo(-11, 83); Enemigo(12, 90);
         }
 
         void Cortada()
         {
             Balizas++;
-            if (Balizas >= 2) Heli.Blindado = false;
+            if (Balizas >= 4) Heli.Blindado = false;
         }
 
         protected override void AvanzarNivel(float dt)
         {
             var d = Jugador.transform.position - salida; d.y = 0f;
-            if (Heli.Derribado && d.magnitude < 3.2f) Ganar();
+            zonaDeCabina.SetActive(Palancas >= 2 && !CabinaAsegurada);
+            if (Heli.Derribado && Palancas >= 2 && !CabinaAsegurada)
+            {
+                var c = Jugador.transform.position - Cabina; c.y = 0f;
+                if (c.magnitude < RadioDeCabina)
+                {
+                    if (!Sosteniendo) { Sosteniendo = true; Enemigo(-22, 58); Enemigo(22, 60); Enemigo(-10, 66); Enemigo(14, 53); }
+                    Aguante += dt;
+                }
+            }
+            if (Heli.Derribado && CabinaAsegurada && d.magnitude < 3.2f) Ganar();
         }
 
         // Ruta del bot: cruza las vias solo cuando el tren esta lejos.
@@ -86,8 +131,9 @@ namespace SP.Ambiente
         {
             esperar = usar = false;
             var p = Jugador.transform.position;
-            Vector3 meta = !primera.Hecha ? primera.Donde : !segunda.Hecha ? segunda.Donde : !Heli.Derribado ? new Vector3(0f, 0f, 61f) : salida;
-            var interes = !primera.Hecha ? primera : !segunda.Hecha ? segunda : null;
+            var interes = !primera.Hecha ? primera : !segunda.Hecha ? segunda : !tercera.Hecha ? tercera : !cuarta.Hecha ? cuarta
+                : !Heli.Derribado ? null : !agujaOeste.Hecha ? agujaOeste : !agujaEste.Hecha ? agujaEste : null;
+            Vector3 meta = interes != null ? interes.Donde : !Heli.Derribado ? new Vector3(0f, 0f, 61f) : !CabinaAsegurada ? Cabina : salida;
             if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.2f; if (usar) return d.magnitude > 1f ? meta : p; }
             for (int i = 0; i < Vias.Length; i++)
             {

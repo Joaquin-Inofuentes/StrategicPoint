@@ -22,6 +22,9 @@ namespace SP.EditorTools
 
         static bool Desde1 => Array.IndexOf(Environment.GetCommandLineArgs(), "-desde1") >= 0;
 
+        // -encima: el jugador se para sobre la carga, donde llega el aliado (como hacia el piloto del video).
+        static bool Encima => Array.IndexOf(Environment.GetCommandLineArgs(), "-encima") >= 0;
+
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
@@ -66,6 +69,13 @@ namespace SP.EditorTools
                 bool ok = asalto != null && carga.EnviarA(asalto, out motivo);
                 Debug.Log($"[Sonda] carga={carga.name}@{carga.transform.position:F1} asalto={(asalto != null ? asalto.DisplayName + "@" + asalto.transform.position.ToString("F1") : "-")} enviado={ok} {motivo}");
                 if (!ok) { Salir(1); return; }
+                if (Encima)
+                {
+                    // Posiciones medidas en el video n2: el jugador sobre la carga y el asalto llegando desde el sur.
+                    yo.transform.position = new Vector3(0f, yo.transform.position.y, -174.4f);
+                    asalto.transform.position = new Vector3(1.9f, asalto.transform.position.y, -205.2f);
+                    Physics.SyncTransforms();
+                }
                 inicio = Time.time; proximo = 0f; fase = 3; return;
             }
             // Entre una carga y la otra: esperar la explosion y el cambio de objetivo.

@@ -13,6 +13,8 @@ namespace SP.Ai.Goap
         public static readonly List<AgenteGoap> Agentes = new List<AgenteGoap>(64);
         public static readonly int[] Ejecuciones = new int[12];   // veces que arranco cada Acto (depuracion y pruebas)
         public static int NodosEnElCuadro { get; private set; }
+        static int turnos;   // orden de activacion: desfasa las percepciones sin depender del Id (global entre partidas)
+        public static void ReiniciarTurnos() => turnos = 0;
 
         // Un modo puede escuchar esto para traer tropas de verdad ademas del aviso a las cercanas.
         public static event Action<Soldier, Vector3> RefuerzosPedidos;
@@ -48,7 +50,7 @@ namespace SP.Ai.Goap
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reiniciar()
         {
-            Agentes.Clear(); cola.Clear(); actual = null; primero = cuantos = 0; PresupuestoPorCuadro = 160; NodosEnElCuadro = 0; RefuerzosPedidos = null;
+            Agentes.Clear(); cola.Clear(); actual = null; primero = cuantos = 0; PresupuestoPorCuadro = 160; NodosEnElCuadro = 0; RefuerzosPedidos = null; turnos = 0;
             plan.Cancelar();
             Array.Clear(Ejecuciones, 0, Ejecuciones.Length);
         }
@@ -91,6 +93,7 @@ namespace SP.Ai.Goap
             var a = s.GetComponent<AgenteGoap>();
             if (a == null) a = s.gameObject.AddComponent<AgenteGoap>();
             a.Configurar(perfil ?? PerfilPorRol(s.Role));
+            a.Turno = turnos++;
             a.enabled = true;
             a.Enganchar();
             return a;

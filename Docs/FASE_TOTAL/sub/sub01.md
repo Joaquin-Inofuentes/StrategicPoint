@@ -95,6 +95,40 @@ Mismas semillas 1000–1029, mismo piloto y dificultad. Base `coord-total` 12589
 
 Portón en `bb478843`: compila y la suite pasa; una falla en coherencia y en `ChecksTotal`, `TOT-BES-RESPUESTA` (de sub14; en `fb35be4d` salió igual con `-goapoff`); y marca el repositorio sucio por `Operacion/Editor/LucesPorNivel.cs.meta`, que falta en la base. `TOT-GOAP` 8 de 8 y `COH-GOAP` 01–04 pasan.
 
+## Las cuatro tandas de Dominio 30 + 30 (conclusión)
+
+Semillas 1000–1029, `PilotoDeDominio`, NORMAL. Victorias del piloto de 30 partidas, con intervalo del 95 % (binomial, Wilson). Esta sección reemplaza las conclusiones de las dos anteriores.
+
+| Tanda | Código | Con GOAP | Sin GOAP |
+|---|---|---|---|
+| 1 | d78a8d1a + sub01 (`b84dce3c`) | 15 (33–67 %) | 15 (33–67 %) |
+| 2 | 1258985c + `bb478843` | 8 (14–44 %) | 12 (25–58 %) |
+| 3 | igual que la 1 (`b84dce3c`), repetida | 10 (19–51 %) | 11 (22–54 %) |
+| 4 | `c9f51f30` | 8 (14–44 %) | 13 (27–61 %) |
+
+- **Ninguna diferencia es significativa** (Fisher): 15 contra 8 entre tandas, p = 0,11; 8 contra 13 dentro de la tanda 4, p = 0,28.
+- La 1 y la 3 son el mismo código con las mismas semillas y dan 15 y 10: la caída no se puede atribuir a un commit, y no se bisecó (acordado con el coordinador).
+- Sumando las cuatro: con GOAP 41 de 120 (26–43 %), sin GOAP 51 de 120 (34–51 %); p = 0,23. El rival gana más de lo que pierde también sin GOAP.
+- Las derrotas bruscas (menos de 500 puntos), de la 1 a la 4: con GOAP 7, 3, 5, 0; sin GOAP 2, 3, 2, 1. No se sostiene que reanimar bajo fuego fuera la causa.
+- Datos: `sub01_medidas/SC_Dominio_30.tsv`, `_30_sin_amenaza.tsv`, `_30_repetida_b84dce3c.tsv`, `_30_c9f51f30.tsv`.
+
+## Pendiente (dueña: sub01): Dominio no se repite con la misma semilla
+
+Arreglado lo de GOAP y del medidor:
+- El desfase de percepción salía de `Id % 7`, y el `Id` sigue creciendo de una partida a otra. Ahora sale del orden de activación (`TOT-GOAP-DETERMINISMO` lo comprueba). El planificador ya era determinista.
+- El medidor sembraba después de que la escena despertara; ahora siembra y fija el paso antes de cargarla.
+- El medidor borra las preferencias que cambian el juego (dificultad global y de Dominio, meta, minutos, adaptativa, GOAP, bestiario, clima, daños), las imprime al empezar y las restaura al salir. Si el proceso se mata a mitad, quedan en su valor de fábrica.
+
+**Sigue sin repetirse.** Con esos cambios, semillas 1000 y 1001 jugadas dos veces (`SC_Dominio_repetibilidad.tsv`): ninguna partida coincide, tampoco sin GOAP (la 1001 sin GOAP la gana el rival una vez y el jugador la otra). Las fuentes que quedan están fuera de GOAP. Candidatas vistas en el código, **sin aislar ni probar**:
+- `UnityEngine.Random` compartido entre la IA (`AiBrain` disparo, táctica, granadas), la dispersión de las armas y los efectos (`Projectile`): cualquier cambio en el orden de consumo corre toda la secuencia.
+- `Time.time` absoluto en relojes de la IA y `Time.unscaledTime` en avisos de `AiBrain`.
+- Recorte del NavMesh (`carving`) asíncrono, y la física.
+- Presupuestos por `Time.frameCount` en `Projectile` (efectos).
+
+## Medidor y preferencias
+
+Las tandas 1 a 4 se jugaron con las preferencias guardadas de esta máquina (adaptativa 0, dificultad global 0, Dominio NORMAL, GOAP forzado por partida). Ninguna se jugó con el medidor nuevo, salvo las de repetibilidad.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |
