@@ -12,7 +12,7 @@ namespace SP.Tutorial.Modos
             Enganche.Mostrar(s, t, Esquina.ArribaIzquierda, 0f, () => s.Fase == FaseDeSecuencia.Jugando || s.Fase == FaseDeSecuencia.Caido);
         }
 
-        public static Paso Disparar(Secuencia s) => new Paso("DISPARA", "APUNTA CON EL MOUSE Y MANTENE EL CLIC PARA TIRAR.", "MOUSE LMB",
+        public static Paso Disparar(Secuencia s) => new Paso("DISPARA", "APUNTA Y TIRA EN RAFAGAS: SI EL ARMA SE RECALIENTA, ESPERA.", "MOUSE LMB",
             () => () => s.Fase == FaseDeSecuencia.Jugando && s.Calor > 0.01f);
 
         public static Paso Destruir(Secuencia s, string titulo, string texto) => new Paso(titulo, texto, "LMB", () =>
@@ -62,7 +62,31 @@ namespace SP.Tutorial.Modos
                 float desde = m.Avance;
                 return () => m.Obstaculos.Exists(o => o.Saltable && !o.Tocado && o.Z > desde && o.Z < m.Avance - 1f);
             }),
-            PasosDeSecuencia.PuntoDeControl(m),
+            new Paso("CRUZA EL VADO", "EL AGUA TE FRENA: ELEGI LA LINEA ANTES DE ENTRAR.", "A D", () =>
+            {
+                float desde = m.Avance;
+                return () => !m.Vados.Exists(v => v.Hasta > desde) || m.Vados.Exists(v => v.Hasta > desde && m.Avance > v.Hasta);
+            }),
+            new Paso("SALTA CON LA RAMPA", "PONETE EN LA LINEA DE LA RAMPA PARA PASAR SOBRE EL CAMION.", "A D", () =>
+            {
+                float desde = m.Avance;
+                return () => m.Rampas.Exists(r => r.Usada && r.Z > desde) || !m.Rampas.Exists(r => r.Z > m.Avance);
+            }),
+            new Paso("PASA EL TORNADO", "TE EMPUJA DE LADO Y PEGA DE CERCA. COMPENSA CON A Y D.", "A D", () =>
+            {
+                float desde = m.Avance;
+                return () =>
+                {
+                    bool quedan = false;
+                    foreach (var z in MisionMoto.ZonasDeTornado)
+                    {
+                        if (z <= desde) continue;
+                        if (m.Avance > z + 35f) return true;
+                        quedan = true;
+                    }
+                    return !quedan;
+                };
+            }),
         });
     }
 
@@ -72,7 +96,7 @@ namespace SP.Tutorial.Modos
 
         public static PrimerosPasos Crear(MisionLancha m) => new PrimerosPasos("lancha", "LANCHA", new[]
         {
-            new Paso("TOMA EL TIMON", "A Y D GIRAN. OJO CON LAS MINAS DEL RIO.", "A D", () =>
+            new Paso("TOMA EL TIMON", "A Y D GIRAN. ESQUIVA LAS MINAS; EL OLEAJE MUEVE LA MIRA.", "A D", () =>
             {
                 float antes = m.Lateral;
                 return () => Mathf.Abs(m.Lateral - antes) > 2f;
@@ -101,6 +125,17 @@ namespace SP.Tutorial.Modos
             PasosDeSecuencia.Destruir(m, "CUBRI AL CONVOY", "LOS CAMIONES DE ABAJO SON TUYOS. BAJA UN ENEMIGO."),
             PasosDeSecuencia.Esquivar(m, "COHETES Y LUCES", "REVENTALOS EN EL AIRE O CORRE EL HELICOPTERO.", "W A S D"),
             PasosDeSecuencia.PuntoDeControl(m),
+            new Paso("EL TREN BLINDADO", "PARA LA LOCOMOTORA ANTES DE QUE LLEGUE AL PASO DEL CONVOY.", "LMB",
+                () => () => m.TrenDetenido || m.TrenLlego),
+            new Paso("EL HELICOPTERO RIVAL", "DERRIBALO Y CORRETE DE SUS COHETES.", "LMB W A S D", () =>
+            {
+                bool visto = false;
+                return () =>
+                {
+                    if (m.Rival != null && m.Rival.Vivo) { visto = true; return false; }
+                    return visto || (m.Rival == null && m.Avance > MisionArtillero.SalidaDelRival + 200f);
+                };
+            }),
         });
     }
 }
