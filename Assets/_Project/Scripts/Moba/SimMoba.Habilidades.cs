@@ -69,7 +69,7 @@ namespace SP.Moba
                 case FormaDeHabilidad.Senuelo:
                 {
                     punto = MapaMoba.Sacar(h.Pos + dir * Mathf.Min(dist, a.Alcance), 0.8f);
-                    var t = Nueva(new Unidad(), h.Bando, TipoDeUnidad.Ingenio, punto, 320f + 110f * rango + h.Poder);
+                    var t = Nueva(new Unidad(), h.Bando, TipoDeUnidad.Ingenio, punto, 150f + 50f * rango + h.Poder * 0.5f);
                     t.Clase = 1; t.Radio = 0.8f; t.Vence = Tiempo + a.Duracion; t.Dueno = h;
                     break;
                 }

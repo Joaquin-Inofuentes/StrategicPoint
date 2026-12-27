@@ -275,7 +275,15 @@ namespace SP.Ai
             // cuerpo (BoxCollider centrado) el agent tiene que saber que su
             // "suelo" queda por debajo del transform.
             var col = GetComponent<Collider>();
-            if (col != null) agent.baseOffset = Mathf.Max(0f, transform.position.y - col.bounds.min.y);
+            if (col != null) agent.baseOffset = AlturaDelPivote(transform, col);
+        }
+
+        // Distancia del pivote a la base del collider. Para la caja se calcula desde el transform: col.bounds lo actualiza la fisica recien en
+        // su proximo paso, y justo despues de un teletransporte daba la altura del piso anterior (A01: aliados con el agent 7 a 14 m abajo).
+        public static float AlturaDelPivote(Transform t, Collider col)
+        {
+            float abajo = col is BoxCollider b ? t.TransformPoint(b.center - Vector3.up * (b.size.y * 0.5f)).y : col.bounds.min.y;
+            return Mathf.Max(0f, t.position.y - abajo);
         }
 
         bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;

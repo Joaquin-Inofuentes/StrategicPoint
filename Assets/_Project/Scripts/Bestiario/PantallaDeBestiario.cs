@@ -84,13 +84,23 @@ namespace SP.Bestiario
                 GameLog.Line(TextoDeCampana);
             });
             Pintar(campana, BestiarioEnCampana.Activo);
+            Button soldados = null;
+            soldados = Boton("BestiasEnSoldados", TextoDeSoldados, 0.4f, 0.115f, 0.66f, 0.147f, 14, () =>
+            {
+                NeutralesDeBestiario.Activo = !NeutralesDeBestiario.Activo;
+                soldados.GetComponentInChildren<Text>(true).text = TextoDeSoldados;
+                Pintar(soldados, NeutralesDeBestiario.Activo);
+                GameLog.Line(TextoDeSoldados);
+            });
+            Pintar(soldados, NeutralesDeBestiario.Activo);
             Boton("VerDesfile", "VER EL DESFILE", 0.59f, 0.03f, 0.7f, 0.11f, 16, () => SceneLoader.Cargar(DesfileDeBestiario.Escena));
             var v = Boton("Volver", "VOLVER", 0.72f, 0.03f, 0.9f, 0.11f, 16, () => { Destroy(gameObject); volver?.Invoke(); });
             ElegirFamilia(0);
             SP.UI.UiKit.Elegir(familias[0]);
         }
 
-        static string TextoDeCampana => "EN LA CAMPAÑA: " + (BestiarioEnCampana.Activo ? "SI" : "NO");
+        static string TextoDeSoldados => "EN DOMINIO Y CAMPAÑA DE SOLDADOS: " + (NeutralesDeBestiario.Activo ? "SI" : "NO");
+        static string TextoDeCampana => "EN SAL NEGRA: " + (BestiarioEnCampana.Activo ? "SI" : "NO");
 
         public void ElegirFamilia(int i)
         {
