@@ -14,7 +14,7 @@ namespace SP.Secuencias
     public sealed class AutoSecuencia : MonoBehaviour
     {
         public const string Argumento = "-secuenciaauto";
-        const float Dt = 1f / 30f, TopeDeSegundos = 400f;
+        const float Dt = 1f / 30f, TopeDeSegundos = 700f;
 
         public static bool Activa => Array.IndexOf(Environment.GetCommandLineArgs(), Argumento) >= 0;
 
