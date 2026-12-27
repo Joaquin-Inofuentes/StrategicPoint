@@ -18,6 +18,9 @@ namespace SP.EditorTools
             for (int i = 0; i < progreso.Length; i++) progreso[i] = ModoZombi.CapituloCompletado(i + 1);
             GuardadoZombi.RutaDePrueba = Path.Combine("Temp", "partida_zombi_prueba.json");
             File.Delete(GuardadoZombi.RutaDePrueba);
+            // Lo que arma la prueba se borra al terminar (COH-ZOM-40 arma varios capitulos seguidos).
+            var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var previos = new HashSet<GameObject>(escena.GetRootGameObjects());
             var juego = BuilderZombiCampana.Armar(capitulo);
             var nivel = juego.Nivel;
             try
@@ -35,9 +38,7 @@ namespace SP.EditorTools
                 for (int i = 0; i < progreso.Length; i++)
                     if (!progreso[i]) PlayerPrefs.DeleteKey(ModoZombi.ClaveDeCapitulo(i + 1));
                 PlayerPrefs.Save();
-                // La escena de la prueba no tiene que quedar para la comprobacion siguiente.
-                Object.DestroyImmediate(nivel.Arena.gameObject);
-                foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(go);
+                foreach (var go in escena.GetRootGameObjects()) if (!previos.Contains(go)) Object.DestroyImmediate(go);
             }
         }
 
