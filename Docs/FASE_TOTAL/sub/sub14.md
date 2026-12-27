@@ -77,7 +77,14 @@ de navegación. Límites: la IA de los soldados **no las busca**, las explosione
 Nada se jugó a mano (polígono, campaña, desfile en Play, sonidos, equilibrio con los avisos más largos). Campaña probada solo en el
 capítulo 1. Sin GPU.
 
-## Visto de paso (no es del bestiario)
-El capítulo 1 de Sal Negra, con bots y el bestiario apagado, se completa con la semilla 7 pero queda en «Refugiarse» hasta los 900 s con las
-semillas 1, 2 y 3 (corridas seguidas en un mismo proceso). Para sub19.
+## Auditoría A05
+- A05-01 (ola trabada): arreglado. `AntiTrabas.cs` (a los 15 s sin que cambie ninguna vida trae a la vista al que falta; al 4.º intento lo
+  retira) y los voladores no se alejan del piso de la arena. `COH-BES-21` (10 semillas × 6 olas, ola más larga 50 s, 1 rescate) y
+  `COH-BES-22`. No reproduje la traba original antes de arreglarla. Enganche: una línea en `ArenaDeOlas`.
+- Dificultad del capítulo 1: medido con 10 corridas aisladas por lado. Sin bestiario: 10/10 completados, 133 s, 1,9 caídas, 1 derrota.
+  Con bestiario (tope 1): 10/10, 128 s, 1,9 caídas, 0 derrotas. Sin más ajustes.
+- A05-10: es el D3 rehecho (arriba).
+- Corrección: antes anoté que el capítulo 1 sin bestiario se trababa con las semillas 1–3. Era mi diagnóstico (partidas seguidas en un
+  mismo proceso); aisladas, todas completan. No es un problema de sub19.
+
 La hoja de siluetas de las pruebas va a `Logs/`; la versionada se regenera con `-executeMethod SP.EditorTools.BuilderBestiario.Hoja`.
