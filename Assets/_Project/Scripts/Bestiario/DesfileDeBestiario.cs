@@ -10,7 +10,7 @@ namespace SP.Bestiario
     public sealed class DesfileDeBestiario : MonoBehaviour
     {
         public const string Escena = "SC_Zombi_Desfile";
-        public const float Columna = 2.6f, Fila = 7f, SegundosPorFila = 5f;
+        public const float Columna = 2.3f, Fila = 7f, SegundosPorFila = 5f;
 
         public Camera Camara;
         public readonly List<CuerpoDeBestiario> Cuerpos = new List<CuerpoDeBestiario>();
@@ -27,7 +27,7 @@ namespace SP.Bestiario
             var todos = CatalogoDeEnemigos.Todos;
             // Niebla: las filas de atras no se pisan con la que se esta mirando.
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.07f, 0.09f, 0.13f);
-            RenderSettings.fogStartDistance = 19f; RenderSettings.fogEndDistance = 38f;
+            RenderSettings.fogStartDistance = 15f; RenderSettings.fogEndDistance = 26f;   // las filas de atras apenas se insinuan
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.34f, 0.36f, 0.42f);
             var piso = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -49,11 +49,22 @@ namespace SP.Bestiario
             {
                 var lugar = SP.Enemigos.KitDeEnemigo.Nodo(transform, todos[i].Id, Lugar(i));
                 Cuerpos.Add(CuerpoDeBestiario.Armar(todos[i], lugar));
-                nombres.Add(Cartel(lugar, todos[i].Nombre, new Vector3(0f, 0.05f, 1.6f), 0.042f, Color.white).gameObject);
+                // En dos renglones los nombres largos: asi entran mas grandes sin pisarse.
+                nombres.Add(Cartel(lugar, EnDosRenglones(todos[i].Nombre), new Vector3(0f, -0.1f, 1.7f), 0.062f, Color.white).gameObject);
             }
             cartel = Cartel(Camara.transform, "", new Vector3(0f, 0.31f, 1f), 0.008f, new Color(1f, 0.85f, 0.4f));
             cartel.transform.localRotation = Quaternion.identity;
             Encuadrar(0f);
+        }
+
+        // Parte en el espacio mas cercano al medio los nombres que no entran en una columna.
+        static string EnDosRenglones(string n)
+        {
+            if (n.Length <= 11) return n;
+            int mejor = -1;
+            for (int i = 0; i < n.Length; i++)
+                if (n[i] == ' ' && (mejor < 0 || Mathf.Abs(i - n.Length / 2) < Mathf.Abs(mejor - n.Length / 2))) mejor = i;
+            return mejor < 0 ? n : n.Substring(0, mejor) + "\n" + n.Substring(mejor + 1);
         }
 
         public static Vector3 Lugar(int i) => new Vector3((i % 8 - 3.5f) * Columna, 0f, -(i / 8) * Fila);
@@ -75,8 +86,8 @@ namespace SP.Bestiario
 
         public void Encuadrar(float fila)
         {
-            Camara.transform.position = new Vector3(0f, 5.5f, -fila * Fila + 15.5f);
-            Camara.transform.LookAt(new Vector3(0f, 0.8f, -fila * Fila));
+            Camara.transform.position = new Vector3(0f, 4.8f, -fila * Fila + 14f);
+            Camara.transform.LookAt(new Vector3(0f, 1.7f, -fila * Fila));
             // Las filas ya vistas quedarian delante de la camara; los nombres (que se dibujan por encima de todo) solo en la fila mirada.
             for (int i = 0; i < Cuerpos.Count; i++)
             {
