@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace SP.Moba
 {
-    // Solo con "-mobaauto <carpeta>": diez bots juegan una partida entera en Play, saca las capturas, escribe auto.txt y cierra.
+    // Solo con "-mobaauto <carpeta>": seis bots juegan una partida entera en Play, saca las capturas, escribe auto.txt y cierra.
     public sealed class AutoPartidaMoba : MonoBehaviour
     {
         public const string Argumento = "-mobaauto";
@@ -32,7 +32,7 @@ namespace SP.Moba
             Application.logMessageReceived += Registro;
             juego.Camara.targetTexture = destino;
             juego.Camara.enabled = false;   // solo dibuja al sacar una foto
-            StartCoroutine(Correr());
+            StartCoroutine(Vigilar(Correr()));
         }
 
         void Registro(string texto, string pila, LogType tipo)
@@ -42,6 +42,25 @@ namespace SP.Moba
             if (pila.Contains("UnityEditor.Search") && !pila.Contains("SP.")) return;
             errores++;
             informe.AppendLine("ERROR: " + texto + "\n" + pila);
+        }
+
+        // Una excepcion corta la corrutina sin cerrar el Editor: se anota y se sale con error.
+        IEnumerator Vigilar(IEnumerator pasos)
+        {
+            while (true)
+            {
+                try { if (!pasos.MoveNext()) yield break; }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                    File.WriteAllText(Path.Combine(carpeta, "auto.txt"), "FALLO excepcion\n" + ex);
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.Exit(1);
+#endif
+                    yield break;
+                }
+                yield return pasos.Current;
+            }
         }
 
         IEnumerator Correr()
@@ -83,7 +102,17 @@ namespace SP.Moba
                     torreVista = sim.Unidades.Find(u => u.Tipo == TipoDeUnidad.Torre && u.Viva && u.Fraccion < 0.6f && Heroes(sim, u.Pos, 13f) >= 1);
                     if (torreVista != null) { juego.Enfocar(torreVista.Pos); yield return Fotograma("07_torre"); }
                 }
-                if (!sacadas.Contains("08_coloso") && sim.HayMonstruo(4) && sim.Tiempo > 300f) { juego.Enfocar(sim.Monstruo(4).Pos, 0.8f); yield return Fotograma("08_coloso"); }
+                if (!sacadas.Contains("08_tren") && sim.Tren == FaseDeTren.Paso && sim.TrenCabeza > MapaMoba.LargoDeVia * 0.5f + 10f && sim.Tiempo > 60f) { juego.Enfocar(new Vector2(75f, 75f), 1.35f); juego.Presentar(0.01f); yield return Foto("08_tren"); }
+                if (!sacadas.Contains("08b_aviso") && sim.Tren == FaseDeTren.Aviso) { juego.Enfocar(MapaMoba.Cruce(0), 1f); yield return Fotograma("08b_aviso"); }
+                if (!sacadas.Contains("08c_convoy") && sim.ConvoyActivo && sim.ConvoyAvance != 0f) { juego.Enfocar(sim.ConvoyPos, 0.95f); yield return Fotograma("08c_convoy"); }
+                if (!sacadas.Contains("08d_chatarrero") && sim.HayMonstruo(0) && sim.Tiempo > 40f) { juego.Vista.Observador = null; juego.Enfocar(sim.Monstruo(0).Pos, 0.65f); yield return Fotograma("08d_chatarrero"); juego.Vista.Observador = yo.Bando; }
+                if (!sacadas.Contains("08e_relevo") && sim.Tiempo > 90f)
+                {
+                    var otro = sim.Heroes.Find(h => h.Bando == yo.Bando && h != yo && h.Viva);
+                    yo.Bot.Activo = false;
+                    if (otro != null && juego.Relevar(otro)) { yo = juego.Yo; juego.Presentar(0.05f); juego.Enfocar(yo.Pos); yield return Foto("08e_relevo"); }
+                    yo.Bot.Activo = true;
+                }
                 if (!sacadas.Contains("09_base") && sim.Tiempo > 30f && (sim.Tiempo > 700f)) { juego.Enfocar(sim.Nucleos[0].Pos, 1.3f); yield return Fotograma("09_base"); }
                 yield return null;
             }
