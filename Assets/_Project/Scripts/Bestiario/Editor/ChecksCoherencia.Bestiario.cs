@@ -104,13 +104,14 @@ namespace SP.EditorTools
             NavMeshDataInstance malla;
             int indice;
 
-            public Sala()
+            public Sala(Action<Transform> obstaculos = null)   // los obstaculos entran en la malla de navegacion
             {
                 Sesion.Reiniciar(); Infectado.Vivos.Clear(); CampoDePeligros.Limpiar();
                 CampoDePeligros.AlPedirCrias = (p, n) => Crias += n;
                 Raiz = new GameObject("Sala").transform;
                 var piso = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 piso.transform.SetParent(Raiz, false); piso.transform.position = new Vector3(0f, -0.5f, 0f); piso.transform.localScale = new Vector3(60f, 1f, 60f);
+                obstaculos?.Invoke(Raiz);
                 Physics.SyncTransforms();
                 var fuentes = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(Raiz, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);
@@ -121,7 +122,7 @@ namespace SP.EditorTools
             public SupervivienteZombi Superviviente(Vector3 pos)
             {
                 var go = new GameObject("Blanco" + Objetivos.Count);
-                go.transform.SetParent(Raiz, false); go.transform.position = pos + Vector3.up;
+                go.transform.SetParent(Raiz, false); go.transform.SetPositionAndRotation(pos + Vector3.up, Quaternion.Euler(0f, 180f, 0f));
                 var cc = go.AddComponent<CharacterController>(); cc.height = 2f; cc.radius = 0.3f;
                 var s = go.AddComponent<SupervivienteZombi>();
                 s.Jugador = Objetivos.Count; s.SeLevantaSolo = false; s.Preparar();
@@ -407,6 +408,21 @@ namespace SP.EditorTools
             Ver(Muerte.Metralla, (s, z, a, o) => { Matar(z); s.Paso(); return s.Dano >= 8; });
             Ver(Muerte.Sana, (s, z, a, o) => { a.Salud.TakeDamage(50, -1); int v = a.Salud.Current; Matar(z); s.Paso(); return a.Salud.Current >= v + 40; });
             Ver(Muerte.Implosion, (s, z, a, o) => { float d = Vector3.Distance(o.transform.position, z.transform.position); Matar(z); s.Paso(); return Vector3.Distance(o.transform.position, z.transform.position) < d - 1f; });
+            return f;
+        }
+
+        [Coherencia("COH-BES-14 bestiario: la altura a la que apuntan los bots cae dentro del cuerpo de cada tipo")]
+        static List<string> BestiarioBlancoDeBots()
+        {
+            var f = new List<string>();
+            foreach (var x in CatalogoDeEnemigos.Todos)
+                using (var s = new Sala())
+                {
+                    var z = s.Bicho(x, new Vector3(0f, 0f, 8f));
+                    var ojos = new Vector3(0f, 1f + SupervivienteZombi.AlturaDeOjos, 0f);
+                    var v = z.transform.position + Vector3.up * z.AlturaDeBlanco - ojos;
+                    if (!z.GetComponent<Collider>().Raycast(new Ray(ojos, v.normalized), out _, 20f)) f.Add($"{x.Id}: tiro a {z.AlturaDeBlanco:0.00} m no le pega");
+                }
             return f;
         }
 

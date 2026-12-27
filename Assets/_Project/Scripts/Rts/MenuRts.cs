@@ -35,11 +35,15 @@ namespace SP.Rts
             return b;
         }
 
+        static GameObject panelAbierto;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => panelAbierto = null;
+
         public static GameObject Abrir(Transform raiz, Button modelo)
         {
-            var viejo = raiz.Find(Panel);
-            if (viejo != null) return viejo.gameObject;
-            var fondo = new GameObject(Panel, typeof(RectTransform), typeof(Image));
+            if (panelAbierto != null && panelAbierto.transform.parent == raiz) return panelAbierto;
+            var fondo = panelAbierto = new GameObject(Panel, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
             var rt = (RectTransform)fondo.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;

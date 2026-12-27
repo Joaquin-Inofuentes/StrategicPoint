@@ -8,7 +8,7 @@ namespace SP.Zombis
 {
     // El Mojon: el sereno de la estacion de bombeo, cubierto de costra hasta el doble de su tamano, con un mojon de hormigon soldado al
     // hombro. Seco casi no siente las balas; el agua dulce le ablanda la costra y deja a la vista el nucleo. Pisoton y embestida avisados.
-    public sealed class InfectadoMojon : Infectado
+    public sealed partial class InfectadoMojon : Infectado
     {
         public const int Vida = 4200, DanoDelPisoton = 24, DanoDeLaEmbestida = 30;
         public const float RadioDelPisoton = 3.6f, SegundosDeAviso = 1.2f, SegundosDeEmbestida = 1.1f, VelocidadDeEmbestida = 11f;

@@ -186,3 +186,7 @@ Assets/_Project/Art/Bruma/TerrainData_Bruma.asset lfs
 Assets/_Project/Art/Bruma/Mallas_Paisaje.asset lfs
 Assets/_Project/Art/Relieve/TerrainData_*.asset lfs
 Assets/_Project/Art/Relieve/Mallas_*.asset lfs
+
+# sub08: binarios que la regla unity-yaml (eol=lf) trataria como texto y romperia
+Assets/_Project/Terrains/TerrainData_Fondo.asset -text -diff -merge binary
+*.roto~ -text -diff -merge binary

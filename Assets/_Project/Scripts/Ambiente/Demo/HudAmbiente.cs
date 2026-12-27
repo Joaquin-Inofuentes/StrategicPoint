@@ -8,7 +8,7 @@ namespace SP.Ambiente
     public sealed class HudAmbiente : MonoBehaviour
     {
         Text objetivo, aviso, estado, grande, sub, viento;
-        Image vida, dano, mira, progreso, progresoFondo, velo;
+        Image fondoObjetivo, vida, dano, mira, progreso, progresoFondo, velo;
         Font fuente;
         float golpe;
 
@@ -34,7 +34,8 @@ namespace SP.Ambiente
             dano = Panel("Dano", new Color(0.7f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
             velo = Panel("Velo", new Color(0f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
             foreach (var p in new[] { dano, velo }) { p.rectTransform.anchorMin = Vector2.zero; p.rectTransform.anchorMax = Vector2.one; }
-            Panel("FondoObjetivo", new Color(0f, 0f, 0f, 0.55f), new Vector2(0.5f, 1f), new Vector2(860f, 40f)).rectTransform.anchoredPosition = new Vector2(0f, -28f);
+            fondoObjetivo = Panel("FondoObjetivo", new Color(0f, 0f, 0f, 0.55f), new Vector2(0.5f, 1f), new Vector2(860f, 40f));
+            fondoObjetivo.rectTransform.anchoredPosition = new Vector2(0f, -28f);
             objetivo = Texto("Objetivo", 22, new Vector2(0.5f, 1f), new Vector2(0f, -28f), Color.white);
             aviso = Texto("Aviso", 30, new Vector2(0.5f, 0.76f), Vector2.zero, new Color(1f, 0.75f, 0.15f));
             viento = Texto("Viento", 18, new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Color(0.75f, 0.9f, 1f));
@@ -84,7 +85,8 @@ namespace SP.Ambiente
             dano.color = new Color(0.7f, 0f, 0f, golpe * 0.6f + (f < 0.3f ? 0.12f : 0f));
             estado.text = j.Recargando > 0f ? "RECARGANDO..." : j.Balas + " / " + JugadorAmbiente.Cargador;
             bool jugando = n.Estado == EstadoAmbiente.Jugando;
-            objetivo.text = n.TextoDelObjetivo();
+            objetivo.text = jugando ? n.TextoDelObjetivo() : "";
+            fondoObjetivo.enabled = jugando;
             aviso.text = jugando ? n.AvisoActual() : "";
             aviso.color = Mathf.Repeat(Time.unscaledTime * 3f, 1f) < 0.5f ? new Color(1f, 0.75f, 0.15f) : new Color(1f, 0.35f, 0.15f);
             var w = Viento.En(j.transform.position);
@@ -95,6 +97,7 @@ namespace SP.Ambiente
                 viento.text = "VIENTO " + Mathf.RoundToInt(w.magnitude * 3.6f) + " km/h " + hacia;
             }
             else viento.text = "";
+            if (!jugando) viento.text = "";
             var u = n.InteraccionCerca;
             bool conBarra = jugando && u != null && u.Avance > 0f;
             progreso.enabled = progresoFondo.enabled = conBarra;

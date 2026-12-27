@@ -19,11 +19,21 @@ namespace SP.Vfx
     // Todo es pooled y con presupuesto (ver VfxNucleo): pedir de mas no crea objetos, solo se descarta.
     public static class Vfx
     {
+        // -vfxoff: la fachada no hace nada (ni crea objetos). La simulacion no depende de este modulo.
+        public static bool Apagado;
         static VfxNucleo N => VfxNucleo.Actual;
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void LeerAjustes()
+        {
+            superficies.Clear();
+            Apagado = SP.Efectos.AjustesDeCampo.TieneVfxOff(System.Environment.GetCommandLineArgs());
+        }
         static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
 
         public static void Impacto(SuperficieVfx superficie, Vector3 punto, Vector3 normal, float escala = 1f)
         {
+            if (Apagado) return;
             if (!N.EnRango(punto)) return;
             VfxRecetas.Impacto(N, superficie, punto, VfxNucleo.Valido(normal) && normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.up, E(escala));
         }
@@ -32,6 +42,7 @@ namespace SP.Vfx
 
         public static void Explosion(ExplosionVfx tipo, Vector3 punto, float escala = 1f)
         {
+            if (Apagado) return;
             if (N.EnRango(punto)) VfxRecetas.Explosion(N, tipo, punto, E(escala));
         }
 
@@ -61,9 +72,18 @@ namespace SP.Vfx
             ("muro", SuperficieVfx.Concreto), ("pared", SuperficieVfx.Concreto), ("concreto", SuperficieVfx.Concreto), ("concrete", SuperficieVfx.Concreto), ("wall", SuperficieVfx.Concreto), ("edificio", SuperficieVfx.Concreto), ("asfalto", SuperficieVfx.Concreto),
         };
 
+        static readonly System.Collections.Generic.Dictionary<Collider, SuperficieVfx> superficies = new System.Collections.Generic.Dictionary<Collider, SuperficieVfx>(256);
+
         public static SuperficieVfx SuperficieDe(Collider col)
         {
             if (col == null || col is TerrainCollider) return SuperficieVfx.Tierra;
+            if (superficies.TryGetValue(col, out var sabida)) return sabida;
+            if (superficies.Count >= 2048) superficies.Clear();
+            return superficies[col] = Clasificar(col);
+        }
+
+        static SuperficieVfx Clasificar(Collider col)
+        {
             if (col.GetComponentInParent<Soldier>() != null) return SuperficieVfx.Carne;
             if (col.GetComponentInParent<Vehicle>() != null) return SuperficieVfx.Metal;
             var r = col.GetComponent<Renderer>();
@@ -89,6 +109,7 @@ namespace SP.Vfx
 
         public static void Habilidad(HabilidadVfx habilidad, Vector3 punto, float radio = 3f, Color? color = null)
         {
+            if (Apagado) return;
             if (N.EnRango(punto) && VfxNucleo.Valido(radio)) VfxRecetas.Habilidad(N, habilidad, punto, Mathf.Clamp(radio, 0.2f, 30f), color ?? new Color(0.4f, 0.8f, 1f));
         }
 
@@ -97,21 +118,27 @@ namespace SP.Vfx
         // Avisos de zona (antes de que pegue algo): se ven en el piso y parpadean mientras duran.
         public static void AvisoCircular(Vector3 centro, float radio, float segundos, Color? color = null)
         {
+            if (Apagado) return;
             var c = color ?? Peligro;
             N.Figurar(Forma.Disco, centro, Vector3.forward, radio, radio, segundos, c, 60f, 4f, true);
             var relleno = c; relleno.a *= 0.5f;
             N.Figurar(Forma.Disco, centro + Vector3.up * 0.02f, Vector3.forward, 0.05f, radio * 1.3f, segundos * 1.2f, relleno);
         }
 
-        public static void AvisoCono(Vector3 origen, Vector3 direccion, float radio, float angulo, float segundos, Color? color = null) =>
-            N.Figurar(Forma.Sector, origen, direccion, radio, radio, segundos, color ?? Peligro, angulo, 4f, true);
+        public static void AvisoCono(Vector3 origen, Vector3 direccion, float radio, float angulo, float segundos, Color? color = null)
+        {
+            if (!Apagado) N.Figurar(Forma.Sector, origen, direccion, radio, radio, segundos, color ?? Peligro, angulo, 4f, true);
+        }
 
-        public static void AvisoLinea(Vector3 origen, Vector3 direccion, float largo, float ancho, float segundos, Color? color = null) =>
-            N.Figurar(Forma.Linea, origen, direccion, ancho, ancho, segundos, color ?? Peligro, 60f, largo, true);
+        public static void AvisoLinea(Vector3 origen, Vector3 direccion, float largo, float ancho, float segundos, Color? color = null)
+        {
+            if (!Apagado) N.Figurar(Forma.Linea, origen, direccion, ancho, ancho, segundos, color ?? Peligro, 60f, largo, true);
+        }
 
         // Marca de orden o seleccion en el piso (RTS / MOBA).
         public static void Orden(Vector3 punto, bool ataque = false)
         {
+            if (Apagado) return;
             var c = ataque ? new Color(1f, 0.3f, 0.2f, 0.9f) : new Color(0.35f, 0.95f, 0.5f, 0.9f);
             N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f, 0.3f, 0.45f, c);
             N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f, 0.15f, 0.6f, c);
@@ -119,6 +146,7 @@ namespace SP.Vfx
 
         public static void Rayo(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.12f, float segundos = 0.35f)
         {
+            if (Apagado) return;
             var c = color ?? new Color(0.55f, 0.8f, 1f);
             float quiebre = Mathf.Min((b - a).magnitude * 0.04f, 0.6f);
             N.Trazar(a, b, c, ancho, segundos, quiebre);
@@ -127,25 +155,44 @@ namespace SP.Vfx
             Impacto(SuperficieVfx.Energia, b, Vector3.up);
         }
 
-        public static void Trazador(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.05f) =>
-            N.Trazar(a, b, color ?? new Color(1f, 0.85f, 0.45f, 0.9f), ancho, 0.12f);
+        public static void Trazador(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.05f)
+        {
+            if (!Apagado) N.Trazar(a, b, color ?? new Color(1f, 0.85f, 0.45f, 0.9f), ancho, 0.12f);
+        }
 
-        public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false) =>
-            N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
+        public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false)
+        {
+            if (!Apagado) N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
                 curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
+        }
 
-        public static void Texto(Vector3 punto, string texto, Color color, float tamano = 1f, float segundos = 1.2f) => N.Escribir(punto, texto, color, tamano, segundos);
+        // Columna de humo (y fuego) sobre algo averiado; se llama cada tanto mientras dure.
+        public static void Humareda(Vector3 punto, bool fuego)
+        {
+            if (!Apagado && N.EnRango(punto)) VfxRecetas.Humareda(N, punto, fuego);
+        }
+
+        // Alguien cae: nube baja y unas motas. Discreto a proposito.
+        public static void Caida(Vector3 pies, float escala = 1f)
+        {
+            if (!Apagado && N.EnRango(pies)) VfxRecetas.Caida(N, pies, E(escala));
+        }
+
+        public static void Texto(Vector3 punto, string texto, Color color, float tamano = 1f, float segundos = 1.2f)
+        {
+            if (!Apagado) N.Escribir(punto, texto, color, tamano, segundos);
+        }
 
         // alto: altura de la unidad sobre transform.position (los pies).
-        public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f) => N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
+        public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f) => Apagado ? 0 : N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
         public static void QuitarEstado(Transform unidad, EstadoVfx estado) { if (VfxNucleo.Existe) N.Seguidos.QuitarEstado(unidad, estado); }
 
         // Se emite segun lo que se mueve el objeto. segundos <= 0: hasta Quitar() o hasta que el objeto desaparezca.
-        public static int Estela(Transform objeto, EstelaVfx estela, float segundos = 0f, float escala = 1f) => N.Seguidos.Estela(objeto, estela, segundos, escala);
+        public static int Estela(Transform objeto, EstelaVfx estela, float segundos = 0f, float escala = 1f) => Apagado ? 0 : N.Seguidos.Estela(objeto, estela, segundos, escala);
 
         // Caja de ambiente. sigue != null: centro es relativo a ese transform (p. ej. la camara).
         public static int Ambiente(AmbienteVfx tipo, Vector3 centro, Vector3 tamano, Transform sigue = null, float segundos = 0f, float intensidad = 1f) =>
-            N.Seguidos.Ambiente(tipo, centro, tamano, sigue, segundos, intensidad);
+            Apagado ? 0 : N.Seguidos.Ambiente(tipo, centro, tamano, sigue, segundos, intensidad);
 
         public static void Quitar(int id) { if (VfxNucleo.Existe) N.Seguidos.Quitar(id); }
         public static void QuitarDe(Transform objeto) { if (VfxNucleo.Existe) N.Seguidos.QuitarDe(objeto); }

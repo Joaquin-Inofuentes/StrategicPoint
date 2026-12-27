@@ -22,7 +22,7 @@ namespace SP.Moba
         public System.Random Azar;
 
         float proximaOleada = PrimeraOleada;
-        int oleada, ids, pasos;
+        int oleada, ids;
         readonly float[] reaparicionDeCampo = new float[6];
         readonly Unidad[] deCampo = new Unidad[6];
 
@@ -64,7 +64,8 @@ namespace SP.Moba
         static Vector2 Aparicion(Bando b, int puesto)
         {
             float a = puesto * 1.25f;
-            return MapaMoba.Bases[(int)b] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 6.5f;
+            var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            return MapaMoba.Bases[(int)b] + (b == Bando.Aurora ? d : new Vector2(-d.y, -d.x)) * 6.5f;
         }
 
         Unidad Nueva(Unidad u, Bando bando, TipoDeUnidad tipo, Vector2 pos, float vida)
@@ -107,8 +108,8 @@ namespace SP.Moba
             Oleadas();
             Campamentos(dt);
             int cuantas = Unidades.Count;
-            // El orden se invierte paso a paso: ningun bando pega siempre primero.
-            bool alReves = (++pasos & 1) == 0;
+            // El orden se sortea en cada paso: ningun bando pega siempre primero.
+            bool alReves = Azar.Next(2) == 0;
             for (int i = 0; i < cuantas && !Ganador.HasValue; i++)
             {
                 var u = Unidades[alReves ? cuantas - 1 - i : i];
@@ -144,9 +145,11 @@ namespace SP.Moba
             proximaOleada += EntreOleadas;
             oleada++;
             float crece = 1f + Tiempo / 60f * 0.055f;
-            for (int b = 0; b < 2; b++)
+            int primero = Azar.Next(2);
+            for (int k = 0; k < 2; k++)
                 for (int c = 0; c < MapaMoba.Carriles; c++)
                 {
+                    int b = k ^ primero;
                     var bando = (Bando)b;
                     bool arrasado = !HayTorre((Bando)(1 - b), c, 2);   // sin torre de base enfrente, la oleada trae un coloso de asedio extra
                     int n = 6 + (oleada % 3 == 0 ? 1 : 0) + (arrasado ? 1 : 0);
@@ -156,7 +159,7 @@ namespace SP.Moba
                         int clase = i < 3 ? 0 : i < 6 ? 1 : 2;
                         float vida = (clase == 0 ? 430f : clase == 1 ? 270f : 900f) * crece;
                         Vector2 dir = (ruta[1] - ruta[0]).normalized;
-                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Tropa, ruta[0] + dir * (7f - i * 0.9f) + new Vector2(-dir.y, dir.x) * ((i % 3 - 1) * 1.3f), vida);
+                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Tropa, ruta[0] + dir * (7f - i * 0.9f) + new Vector2(-dir.y, dir.x) * ((i % 3 - 1) * (b == 0 ? 1.3f : -1.3f)), vida);
                         u.Clase = clase; u.Carril = c; u.Ruta = ruta; u.Punto = 1; u.Velocidad = 4.4f;
                         u.Ataque = (clase == 0 ? 15f : clase == 1 ? 23f : 48f) * crece;
                         u.Alcance = clase == 0 ? 1.6f : clase == 1 ? 7f : 9f; u.Periodo = clase == 2 ? 2f : 1.25f;
@@ -256,8 +259,12 @@ namespace SP.Moba
                     if (d2 >= min * min) continue;
                     float d = Mathf.Sqrt(d2);
                     Vector2 dir = d < 0.01f ? new Vector2(Mathf.Cos(a.Id), Mathf.Sin(a.Id)) : new Vector2(dx / d, dy / d);
-                    // Contra una estructura sale del todo y un poco de costado, para rodearla.
-                    if (b.EsEstructura) a.Pos += dir * (min - d) + new Vector2(-dir.y, dir.x) * 0.08f;
+                    // Contra una estructura sale del todo y un poco de costado (hacia donde ya iba), para rodearla sin preferir una mano.
+                    if (b.EsEstructura)
+                    {
+                        var costado = new Vector2(-dir.y, dir.x);
+                        a.Pos += dir * (min - d) + costado * (Vector2.Dot(costado, a.Mira) < 0f ? -0.08f : 0.08f);
+                    }
                     else a.Pos += dir * ((min - d) * 0.25f);
                 }
             }
@@ -425,6 +432,67 @@ namespace SP.Moba
                 }
         }
 
+        // Orden en que suben las habilidades normales (nivel 2 en adelante); la definitiva entra en 5, 9 y 13.
+        static readonly int[] ordenDeRangos = { 0, 2, 1, 0, 0, 2, 1, 0, 2, 1, 2, 1 };
+
+        public static int NivelQueDesbloquea(int habilidad)
+        {
+            if (habilidad == 3) return 5;
+            if (habilidad == 0) return 1;
+            for (int n = 2, usados = 1; n <= DatosMoba.NivelMaximo; n++)
+                if (n != 5 && n != 9 && n != 13 && usados < ordenDeRangos.Length && ordenDeRangos[usados++] == habilidad) return n;
+            return DatosMoba.NivelMaximo;
+        }
+
+        public static int PuntosLibres(UnidadHeroe h) => h.NivelDeHeroe - h.Rangos[0] - h.Rangos[1] - h.Rangos[2] - h.Rangos[3];
+
+        // Una habilidad normal no pasa de la mitad del nivel (hacia arriba) ni de 4; la definitiva se abre en 5, 9 y 13.
+        public static bool PuedeSubir(UnidadHeroe h, int i)
+        {
+            if (PuntosLibres(h) <= 0) return false;
+            int n = h.NivelDeHeroe;
+            int tope = i == 3 ? (n >= 13 ? 3 : n >= 9 ? 2 : n >= 5 ? 1 : 0) : Mathf.Min(4, (n + 1) / 2);
+            return h.Rangos[i] < tope;
+        }
+
+        public bool SubirRango(UnidadHeroe h, int i)
+        {
+            if (!PuedeSubir(h, i)) return false;
+            h.Rangos[i]++;
+            return true;
+        }
+
+        // Lo que conviene cuando no elige nadie: la definitiva apenas se puede y, si no, el orden Q, E, W.
+        public int RangoSugerido(UnidadHeroe h)
+        {
+            if (PuedeSubir(h, 3)) return 3;
+            var meta = new int[3];
+            meta[0] = 1;
+            foreach (int i in ordenDeRangos)
+                if (++meta[i] > h.Rangos[i] && PuedeSubir(h, i)) return i;
+            for (int i = 0; i < 3; i++) if (PuedeSubir(h, i)) return i;
+            return -1;
+        }
+
+        public void RepartirPuntos(UnidadHeroe h)
+        {
+            for (int i = RangoSugerido(h); i >= 0 && SubirRango(h, i); i = RangoSugerido(h)) { }
+        }
+
+        // ------------------------------------------------------------ vision (niebla de guerra del jugador; los bots ven todo)
+        public static float Vision(Unidad u)
+            => u.Tipo == TipoDeUnidad.Heroe ? 18f : u.Tipo == TipoDeUnidad.Nucleo ? 22f : u.Tipo == TipoDeUnidad.Torre ? 16f : 12f;
+
+        public bool Visible(Vector2 p, Bando b)
+        {
+            foreach (var a in Unidades)
+                if (a.Viva && a.Bando == b) { float r = Vision(a); if ((a.Pos - p).sqrMagnitude <= r * r) return true; }
+            return false;
+        }
+
+        // Las estructuras se conocen siempre; lo demas del otro lado, solo si alguien propio lo tiene cerca.
+        public bool Visible(Unidad u, Bando b) => u.Bando == b || u.EsEstructura || Visible(u.Pos, b);
+
         public void Experiencia(UnidadHeroe h, int xp)
         {
             if (h.NivelDeHeroe >= DatosMoba.NivelMaximo) return;
@@ -433,15 +501,7 @@ namespace SP.Moba
             {
                 h.Experiencia -= h.ParaSubir;
                 h.NivelDeHeroe++;
-                // La definitiva en 5, 9 y 13; el resto reparte Q, E, W.
-                int n = h.NivelDeHeroe;
-                if (n == 5 || n == 9 || n == 13) h.Rangos[3]++;
-                else
-                {
-                    int[] orden = { 0, 2, 1, 0, 0, 2, 1, 0, 2, 1, 2, 1 };
-                    int usados = h.Rangos[0] + h.Rangos[1] + h.Rangos[2];
-                    if (usados < orden.Length) h.Rangos[orden[usados]]++;
-                }
+                if (!h.ElijeSusRangos || h.Bot.Activo) RepartirPuntos(h);
                 Recalcular(h);
                 Emitir(TipoDeEvento.SubeNivel, h.Pos, DatosMoba.ColoresDeBando[(int)h.Bando], u: h);
             }

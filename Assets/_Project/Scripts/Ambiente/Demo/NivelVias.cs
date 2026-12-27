@@ -15,6 +15,7 @@ namespace SP.Ambiente
 
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 4f);
 
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoVias.Iniciar(this);
         public override string TextoDelObjetivo()
         {
             if (Balizas < 2) return $"Cortá las balizas del blindaje ({Balizas}/2) · cuidado con los trenes";
@@ -24,7 +25,7 @@ namespace SP.Ambiente
 
         protected override void Construir()
         {
-            Ambiente(new Color(0.05f, 0.07f, 0.12f), new Color(0.3f, 0.34f, 0.46f), 0.7f, new Color(0.65f, 0.72f, 1f), 38f, 0.008f);
+            Ambiente(new Color(0.05f, 0.07f, 0.12f), new Color(0.44f, 0.49f, 0.64f), 1.1f, new Color(0.65f, 0.72f, 1f), 38f, 0.008f);
             var suelo = KitDeAmbiente.Solido("tierra", new Color(0.19f, 0.18f, 0.16f), 0.15f);
             var muro = KitDeAmbiente.Solido("muro", new Color(0.27f, 0.25f, 0.24f));
             var cont = new[] { KitDeAmbiente.Solido("cont_a", new Color(0.45f, 0.14f, 0.1f), 0.35f, 0.3f), KitDeAmbiente.Solido("cont_b", new Color(0.1f, 0.28f, 0.4f), 0.35f, 0.3f), KitDeAmbiente.Solido("cont_c", new Color(0.35f, 0.33f, 0.12f), 0.35f, 0.3f) };
@@ -87,7 +88,7 @@ namespace SP.Ambiente
             var p = Jugador.transform.position;
             Vector3 meta = !primera.Hecha ? primera.Donde : !segunda.Hecha ? segunda.Donde : !Heli.Derribado ? new Vector3(0f, 0f, 61f) : salida;
             var interes = !primera.Hecha ? primera : !segunda.Hecha ? segunda : null;
-            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.4f; if (usar) return p; }
+            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.2f; if (usar) return d.magnitude > 1f ? meta : p; }
             for (int i = 0; i < Vias.Length; i++)
             {
                 float z = Vias[i];
@@ -98,7 +99,8 @@ namespace SP.Ambiente
                 if (!hayQueCruzar) continue;
                 // Los cruces se hacen por las barreras (x = 0).
                 var cruce = new Vector3(Mathf.Clamp(p.x, -2.5f, 2.5f), 0f, z + (sur ? -4f : 4f));
-                if (Vector3.Distance(new Vector3(p.x, 0f, p.z), cruce) > 1.2f) return cruce;
+                // Ya en la barrera (o pasada hacia la via) no se vuelve atras: exigir estar a 1,2 m dejaba al bot oscilando en el borde.
+                if (Mathf.Abs(p.x) > 3.5f || (sur ? p.z < cruce.z - 1.2f : p.z > cruce.z + 1.2f)) return cruce;
                 if (Trenes[i].Fase != FaseDelTren.Espera || Trenes[i].SegundosHastaElPaso < 4.5f) { esperar = true; return p; }
                 return new Vector3(cruce.x, 0f, z + (sur ? 6f : -6f));
             }
