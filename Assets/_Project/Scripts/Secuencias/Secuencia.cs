@@ -7,6 +7,7 @@ using UnityEngine.InputSystem.UI;
 using SP.Combat;
 using SP.Core;
 using SP.Presentation;
+using SP.Red;
 
 namespace SP.Secuencias
 {
@@ -237,6 +238,22 @@ namespace SP.Secuencias
                 if (Application.isPlaying && !Automatico) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             }
         }
+
+        // ------------------------------------------------------------ entrada del jugador (R7)
+        // Lo que el jugador quiere llega como ComandoDeJugador (sin teclas ni camaras, listo para viajar por red). Mirar va en angulos
+        // absolutos; Mover.x es el timon y Mover.y el acelerador (en el helicoptero, la altura). Habilidad es el salto.
+        public ComandoDeJugador AComando(in Control c) => new ComandoDeJugador
+        {
+            Mover = new Vector2(c.Lado, c.Marcha), Rumbo = RumboBase + c.Rumbo, Elevacion = c.Elevacion, Disparar = c.Disparar, Habilidad = c.Saltar
+        };
+
+        Control DesdeComando(in ComandoDeJugador c) => new Control
+        {
+            Lado = Mathf.Clamp(c.Mover.x, -1f, 1f), Marcha = Mathf.Clamp(c.Mover.y, -1f, 1f),
+            Rumbo = Mathf.DeltaAngle(RumboBase, c.Rumbo), Elevacion = c.Elevacion, Disparar = c.Disparar, Saltar = c.Habilidad
+        };
+
+        public void Paso(in ComandoDeJugador comando, float dt) => Paso(DesdeComando(comando), dt);
 
         // ------------------------------------------------------------ un cuadro
         public void Paso(in Control c, float dt)
@@ -641,7 +658,7 @@ namespace SP.Secuencias
                 c.Saltar |= pad.buttonSouth.isPressed;
             }
             c.Rumbo = rumbo + ratonX; c.Elevacion = elevacion + ratonY;
-            Paso(c, Mathf.Min(dt, 0.05f));
+            Paso(AComando(c), Mathf.Min(dt, 0.05f));
         }
 
         public void Pausar(bool si)

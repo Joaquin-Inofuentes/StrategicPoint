@@ -580,6 +580,33 @@ namespace SP.EditorTools
             return fallas;
         }
 
+        static string PorComando<T>() where T : Secuencia
+        {
+            string Jugar(bool porComando)
+            {
+                string h = null;
+                ConMision<T>(s =>
+                {
+                    s.Piloto = Habilidad.Media;
+                    for (int i = 0; i < 1800; i++)
+                    {
+                        var c = new Control();
+                        s.Pilotar(ref c);
+                        if (porComando) s.Paso(s.AComando(c), DtSec); else s.Paso(c, DtSec);
+                    }
+                    h = $"{s.Avance:0.00} {s.Vida:0.0} {s.DanoRecibido:0.0} {s.Bajas} {s.Lateral:0.00}";
+                    return null;
+                });
+                return h;
+            }
+            string directo = Jugar(false), comando = Jugar(true);
+            return directo == comando ? null : typeof(T).Name + ": " + directo + " / " + comando;
+        }
+
+        [Coherencia("TOT-SEC-COMANDO la partida jugada por ComandoDeJugador es la misma que por control directo")]
+        static List<string> SecuenciasPorComando() =>
+            new[] { PorComando<MisionMoto>(), PorComando<MisionLancha>(), PorComando<MisionArtillero>() }.Where(x => x != null).ToList();
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {
