@@ -61,6 +61,8 @@ namespace SP.EditorTools
             var reloj = Stopwatch.StartNew();
             var buenos = new List<DescriptorFx>();
             var fallan = new List<string>();
+            int conParticulasPedidas = 0, conParticulasLeidas = 0;
+            float particulas40 = 0f;
             foreach (var f in c.Todos)
             {
                 var errores = SP.Mil.Fx.Vista.Medicion.Calidad(f);
@@ -72,8 +74,20 @@ namespace SP.EditorTools
                     if (d != null && d.Vacio[1]) errores.Add("no se ve nada en t=40 %");
                 }
                 if (errores.Count > 0) fallan.Add("falla " + f.Id + ": " + string.Join("; ", errores));
-                else buenos.Add(d);
+                else
+                {
+                    buenos.Add(d);
+                    if (f.Pasos.Any(p => p.Tipo <= TipoDePaso.Espiral))
+                    {
+                        conParticulasPedidas++;
+                        if (d.Conteo[0, 0] + d.Conteo[1, 0] + d.Conteo[2, 0] > 0f) conParticulasLeidas++;
+                        particulas40 += d.Conteo[1, 0];
+                    }
+                }
             }
+            // La medicion tiene que haber leido particulas de verdad de los ParticleSystem.
+            UnityEngine.Debug.Log($"[Coherencia] MIL-VFX-CONTEO particulas: {conParticulasLeidas}/{conParticulasPedidas} efectos con particulas leidas, media {particulas40 / Mathf.Max(1, conParticulasPedidas):F1} vivas en t=40 %");
+            if (conParticulasLeidas < conParticulasPedidas * 0.98f) return "solo se leyeron particulas en " + conParticulasLeidas + " de " + conParticulasPedidas;
             var variantes = DescriptorFx.Variantes(buenos);
             var estrictas = DescriptorFx.Variantes(buenos, true);
             int distintos = buenos.Count - variantes.Count, estrictos = buenos.Count - estrictas.Count;
