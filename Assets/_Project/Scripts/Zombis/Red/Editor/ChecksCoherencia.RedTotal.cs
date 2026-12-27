@@ -207,6 +207,59 @@ namespace SP.EditorTools
         [Coherencia("TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista")]
         static string RedSimuladaN7() => Capitulo_EnRed(7);
 
+        // ------------------------------------------------------------ sala y control de la arena
+        [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente")]
+        static string RedSimuladaSala()
+        {
+            var lienzo = new GameObject("Lienzo", typeof(RectTransform), typeof(Canvas));
+            var modelo = new GameObject("Modelo", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+            modelo.transform.SetParent(lienzo.transform, false);
+            var enLaBuild = new HashSet<string>();
+            foreach (var e in UnityEditor.EditorBuildSettings.scenes) if (e.enabled) enLaBuild.Add(System.IO.Path.GetFileNameWithoutExtension(e.path));
+            var menu = MenuSalaZombi.Abrir(lienzo.transform, modelo.GetComponent<UnityEngine.UI.Button>());
+            var vistas = new HashSet<string>();
+            for (int i = 0; i < 10; i++)
+            {
+                if (!enLaBuild.Contains(MenuSalaZombi.Escena(menu.Partida))) return "sin escena: " + MenuSalaZombi.Titulo(menu.Partida);
+                vistas.Add(MenuSalaZombi.Escena(menu.Partida));
+                menu.Cambiar();
+            }
+            if (vistas.Count != 10 || menu.Partida != 1) return "partidas ofrecidas: " + vistas.Count;
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return ConArena(MenuDeOlas.Arenas[0], a =>
+            {
+                var juego = UnityEngine.Object.FindFirstObjectByType<JuegoDeOlas>();
+                var servicio = Salas.Servicio;
+                var red = new RedSimulada(13);
+                Salas.Servicio = red;
+                try
+                {
+                    var s = ArmarSala(red, 1);
+                    s[0].Empezar(MenuSalaZombi.PrimeraArena, 7);
+                    Correr(red, s, 1f);
+                    Sesion.Abrir(s[1]);
+                    juego.Armar(s[1].Semilla);
+                    if (juego.Red == null || juego.Yo != a.Supervivientes[1]) return "no tomo su puesto";
+                    var foto = a.Capturar();
+                    foto.Personas[1].Vida = 55;
+                    s[0].EnviarEstado(foto.Escribir());
+                    for (int i = 0; i < 30; i++)
+                    {
+                        red.Avanzar(DtTotal); s[0].Paso(DtTotal); s[1].Paso(DtTotal);
+                        juego.Avanzar(new ComandoDeJugador { Rumbo = 30f, SinLuz = true }, DtTotal);
+                    }
+                    if (juego.Yo.Salud.Current != 55 || a.Tiempo > 0f) return $"no aplico la foto o simulo: vida {juego.Yo.Salud.Current}, tiempo {a.Tiempo}";
+                    return s[0].TryComando(1, out var c) && c.SinLuz && Mathf.Abs(c.Rumbo - 30f) < 0.1f ? null : "el anfitrion no recibio su comando";
+                }
+                finally
+                {
+                    Salas.Servicio = servicio;
+                    if (juego.Hud != null) UnityEngine.Object.DestroyImmediate(juego.Hud.gameObject);
+                }
+            });
+        }
+
         // ------------------------------------------------------------ olas
         const int OlasEnRed = 5;   // incluye el jefe de la quinta
 

@@ -1,0 +1,42 @@
+# sub03 · Red simulada zombi
+
+**Red real (Photon): SIN VERIFICAR.** No se tocó `Red/Fusion/` ni se agregaron paquetes. Todo lo de abajo es red simulada en un solo proceso.
+
+## Qué había (relevamiento sobre 79f11d44)
+- Sesión con anfitrión, salas, comandos a 30 Hz, fotos a 20 Hz y avisos/sonidos/tiros como eventos.
+- Solo capítulo 1: la foto llevaba fusibles y zócalos; no conocía puzles ni puertas de 2-7, ni a Costra, Farolero o Mojón. Las olas no tenían red.
+- La linterna de una persona remota no viajaba.
+
+## Qué hay ahora
+- Capítulos 2-7: etapa, punto de control, todos los puzles, puertas propias, objetos cargados y especiales (`Zombis/Red/*.Red.cs`).
+- 3 arenas: olas, chapas, marea, barricadas, torreta, jefe y bestiario (`ArenaDeOlas.Red.cs`); `JuegoDeOlas` juega como anfitrión o cliente.
+- Sala: botón CAMBIAR CAPITULO (capítulos 1-7 y 3 arenas).
+- El daño, las apariciones y el azar siguen solo en la autoridad. `ComandoDeJugador` suma `SinLuz`.
+
+## Pruebas (`Red/Editor/ChecksCoherencia.RedTotal.cs`, todas OK)
+`-coh TOT-RED-SIMULADA`: N2…N7, OLAS y SALA. Condiciones: 80 ms ±30 con 3 % de pérdida y 200 ms ±60 con 10 %.
+- Cada foto que recibe el cliente es igual byte a byte a la del anfitrión; una de cada 10 se reproduce en un mundo cliente y se comparan bytes y textos de uso de cada jugador (solo en la corrida de 80 ms).
+- Determinismo: dos corridas de 80 ms dan la misma huella. A 200 ms se corre una vez.
+- Capítulos completados; arenas: 5 olas con jefe. Anfitrión sube 4,8 a 9,9 KB/s; atraso máximo 2 fotos (80 ms) y 5 (200 ms).
+
+Otras: `COH-RED` 9/9, `COH-ZOL` 9/9. Fallas que NO son de esta rama: `COH-ZOM-01` (dos archivos de `Rts/`), `COH-BES-07/12/13` (salen iguales en 79f11d44), `verificar_estatico.py` (4 hallazgos en archivos ajenos). La suite `HeadlessTestRunner.RunAll` no se corrió.
+
+## Límites
+- Dos personas = el anfitrión (manejado por el bot del nivel) y un cliente (bot). El bot del cliente mira el estado del anfitrión: la latencia afecta sus órdenes, no lo que ve.
+- Ese bot no se teletransporta al trabarse y frena al llegar según la demora (`BotZombi.SinAtajos`, `Demora`). Sin frenar, el capítulo 2 no terminaba a 200 ms (oscilaba en la llave de la garita).
+- El cliente no predice su propio movimiento: con 200 ms se va a sentir.
+- Los charcos y proyectiles del bestiario (`CampoDePeligros`) no se ven en el cliente.
+- Sin probar: dos procesos separados, cliente que entra a mitad de los capítulos 2-7 o de una arena, cinemáticas y capturas en pantalla del cliente.
+
+## Enganches fuera de `Red/` y `Zombis/Red/` (para resolver al fusionar)
+| Archivo | Cambio | Por qué |
+|---|---|---|
+| `Zombis/Puzles/KitDePuzles.cs`, `Campana/PuzlesDeViaYMina.cs`, `Final/PuzlesFinales.cs`, `Campana/Nivel{DePuzles,Cordon,Archivo,ViaMuerta,Galeria}.cs`, `Final/NivelCuenca.cs`, `Campana/EspecialesDeCampana.cs`, `Campana/EspecialesDeLaMina.cs`, `Final/InfectadoMojon.cs`, `Bestiario/InfectadoDeBestiario.cs`, `Olas/Defensas.cs` | palabra `partial` | serializar desde `Zombis/Red/` |
+| `Zombis/NivelZombi.cs` | 2 líneas en `Paso` | linterna de la persona remota |
+| `Campana/NivelDeLaLinea.cs` | 1 condición | no pisar esa linterna |
+| `Final/NivelCompuertas.cs` | `partial` + 1 condición | el cliente no debe crear el Zancudo de media compuerta |
+| `Zombis/Especiales.cs` | 1 línea (`DatoDeRed` del Campanero) | error real: al releerlo daba un byte más |
+| `Zombis/JuegoZombi.cs` | 1 línea | mandar `SinLuz` |
+| `Zombis/BotZombi.cs` | 2 campos y 4 líneas | bot remoto sin atajos |
+| `Olas/ArenaDeOlas.cs` | `partial` y 3 líneas | los bots no pisan a la persona remota |
+| `Olas/JuegoDeOlas.cs` | unas 35 líneas | sesión en red en la arena |
