@@ -7,8 +7,11 @@ namespace SP.Tutorial.Modos
     // RtsDirector.RevisarFinal (pierde quien se queda sin centro de mando). Teclas: RtsControles.Comandos.
     public static class ModoRts
     {
-        public static void Iniciar(RtsControles c) =>
+        public static void Iniciar(RtsControles c)
+        {
+            if (c.Director.GetComponent<RtsAuto>() != null) return;   // IA contra IA: nadie a quien ensenar
             Enganche.Mostrar(c, Crear(c.Director, c), Esquina.ArribaDerecha, 46f, () => !c.Director.Terminada && !c.Arbol && !c.Pausado);
+        }
 
         public static PrimerosPasos Crear(RtsDirector d, RtsControles c)
         {

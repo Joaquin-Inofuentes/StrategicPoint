@@ -17,7 +17,7 @@ namespace SP.EditorTools
         const int Lado = 1024;
         const float Altura = 0.2f;
 
-        public static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma" };
+        public static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma", "SC_Bandera_Rio", "SC_Bandera_Cantera" };
 
         public static void Correr()
         {
@@ -29,6 +29,7 @@ namespace SP.EditorTools
         static void Hornear(string nombre)
         {
             var ruta = $"Assets/_Project/Scenes/{nombre}.unity";
+            if (!System.IO.File.Exists(ruta)) ruta = $"Assets/_Project/Scenes/Estandarte/{nombre}.unity";
             if (!System.IO.File.Exists(ruta)) return;
             EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single);
             if (nombre == "SC_Operacion")

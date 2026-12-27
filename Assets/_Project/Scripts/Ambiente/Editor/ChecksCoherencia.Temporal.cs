@@ -93,7 +93,7 @@ namespace SP.EditorTools
             return null;
         }
 
-        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no toca a su bando y cae al derribarlo")]
+        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no apunta a su bando y cae al derribarlo")]
         static string AmbienteHelicoptero()
         {
             LimpiarPeligros();
@@ -168,6 +168,7 @@ namespace SP.EditorTools
             var nivel = new GameObject("cuenca").AddComponent<SP.Zombis.NivelCuenca>();
             nivel.CentroDelRefugio = new Vector3(0f, 1.05f, 127f); nivel.TamanoDelRefugio = new Vector3(15.4f, 4f, 9.4f);
             var h = TormentaDeCuenca.Crear(nivel, nivel.transform);
+            h.RafagasAntesDelOjo = 99;
             var afuera = MunecoDeAmbiente(new Vector3(0f, 0f, 40f));
             var adentro = MunecoDeAmbiente(new Vector3(0f, 0f, 127f));
             CorrerPeligro(h, h.SegundosDeCalma + h.SegundosDeAviso + 2f);

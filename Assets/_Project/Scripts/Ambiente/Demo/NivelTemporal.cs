@@ -50,6 +50,13 @@ namespace SP.Ambiente
                 Bloque(c + new Vector3(3f, 0.8f, 1.5f), new Vector3(0.5f, 1.6f, 2.5f), muro);
                 Bloque(c + new Vector3(-1.5f, 3.6f, 0f), new Vector3(3.6f, 0.2f, 6.4f), techo, 0f, false);
             }
+            // Sotanos marcados: adentro no entran ni el tornado ni el huracan.
+            var marca = KitDeAmbiente.Solido("resguardo", new Color(0.1f, 0.35f, 0.8f), 0.5f, 0f, new Color(0.1f, 0.4f, 1.2f));
+            foreach (var c in new[] { casas[0], casas[3], casas[4] })
+            {
+                Resguardo.Crear(escenario, c + new Vector3(0f, 1.5f, 0.5f), new Vector3(5.5f, 3f, 5f));
+                Bloque(c + new Vector3(0f, 0.04f, 0.5f), new Vector3(2.4f, 0.04f, 2.4f), marca, 45f, false);
+            }
             Vector3[] tapias = { new Vector3(3, 0, 10), new Vector3(-3, 0, 30), new Vector3(3, 0, 44), new Vector3(-3, 0, 58), new Vector3(3, 0, 70), new Vector3(-6, 0, 90), new Vector3(8, 0, 88) };
             foreach (var t in tapias) Bloque(t + new Vector3(0f, 1.1f, 0f), new Vector3(0.6f, 2.2f, 3.5f), cerco);
             var azar = new System.Random(21);
@@ -102,7 +109,7 @@ namespace SP.Ambiente
             Aliado = Poner<HelicopteroDeAtaque>("HelicopteroAliado", new Vector3(0f, 18f, 90f), h =>
             {
                 h.Equipo = Bando.Aliado; h.Ancla = pista; h.Altura = 14f; h.RadioDeOrbita = 16f;
-                h.DanoPorTiro = 14; h.EntreRafagas = 1.6f; h.SegundosParaFijar = 0.6f; h.Dispersion = 0.6f; h.Blindado = true;
+                h.DanoPorTiro = 14; h.EntreRafagas = 1.6f; h.Dispersion = 0.6f; h.Blindado = true;
             });
             Aliado.transform.position = new Vector3(-70f, 30f, 120f);   // llega desde lejos
             Enemigo(-24, 90); Enemigo(24, 88); Enemigo(-20, 68); Enemigo(22, 60);

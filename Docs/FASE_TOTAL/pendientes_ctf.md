@@ -10,7 +10,7 @@ Sin verificar en Unity:
 
 Falta:
 - Sin prueba a mano ni en player (teclado, tienda, ordenes, panel del menu).
-- Mapas de bloques sin vestuario ni minimapa horneado.
-- Los soldados en combate se plantan; revisar en partidas largas si hay estancamientos.
-- La tienda y el minimapa muestran letras A-E de Dominio (A = bandera propia, E = enemiga).
-- Sin `-bot bandera` en `Assets/ZzGrabador` para grabar video.
+
+- Visto en `sub/sub13.md`: sin estancamientos largos en las ultimas corridas.
+
+- `-bot bandera` listo; falta verlo grabando (sub21).

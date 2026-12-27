@@ -148,6 +148,7 @@ namespace SP.Secuencias
                 img.gameObject.AddComponent<Button>().onClick.AddListener(() => accion());
                 Texto(img.rectTransform, 22, centro, Vector2.zero, new Vector2(340f, 40f), Color.white).text = botones[i].Item1;
             }
+            SP.UI.Modos.EstiloDeModo.Vestir(fondo.gameObject, nombre == "Pausa");
             return fondo.gameObject;
         }
 

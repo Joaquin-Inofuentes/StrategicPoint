@@ -14,6 +14,7 @@ namespace SP.Bestiario
         public Vector3 Pos, Vel;
         public float Radio, Vida, Demora, Reloj, Tic;
         public int Dano, Autor;
+        public bool SoloALaVista;
         public GameObject Dibujo;
         public Color Color;
         public int Id;          // para que un cliente en red reconozca el mismo peligro entre fotos
@@ -33,10 +34,29 @@ namespace SP.Bestiario
             Activos.Clear(); AlPedirCrias = null; creados = 0;
         }
 
+        public const int Tope = 32;        // peligros sueltos a la vez: el mas viejo se va
+        public const float Aviso = 0.8f;   // ni los charcos ni el fuego lastiman antes (R10)
+
+        // Los dibujos se guardan apagados y se reusan (R5).
+        static readonly Dictionary<string, Stack<GameObject>> dibujos = new Dictionary<string, Stack<GameObject>>();
+
+        static Transform reserva;
+
         static void Borrar(GameObject go)
         {
             if (go == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
+            go.SetActive(false);
+            if (reserva == null) reserva = new GameObject("ReservaDePeligros").transform;
+            go.transform.SetParent(reserva, false);   // fuera de la raiz de la escena: en la raiz solo lo que esta a la vista
+            if (!dibujos.TryGetValue(go.name, out var pila)) dibujos[go.name] = pila = new Stack<GameObject>();
+            pila.Push(go);
+        }
+
+        static GameObject Reusar(string clave)
+        {
+            if (dibujos.TryGetValue(clave, out var pila))
+                while (pila.Count > 0) { var g = pila.Pop(); if (g != null) { g.transform.SetParent(null, false); g.SetActive(true); return g; } }
+            return null;
         }
 
         static int creados;
@@ -44,7 +64,11 @@ namespace SP.Bestiario
         public static Peligro Crear(TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, int autor, Color color, float demora = 0f, Vector3 vel = default)
         {
             var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel, Color = color, Id = ++creados };
-            var go = p.Dibujo = new GameObject("Peligro_" + tipo);
+            if (Activos.Count >= Tope) { Borrar(Activos[0].Dibujo); Activos.RemoveAt(0); }
+            string clave = $"Peligro_{tipo}_{radio:0.00}_{ColorUtility.ToHtmlStringRGB(color)}";
+            var go = p.Dibujo = Reusar(clave);
+            if (go != null) { go.transform.position = pos; Activos.Add(p); return p; }
+            go = p.Dibujo = new GameObject(clave);
             go.transform.position = pos;
             var mat = KitDeEnemigo.Material("peligro_" + ColorUtility.ToHtmlStringRGB(color), color * 0.7f, 0.6f, 0f, color * 1.6f);
             switch (tipo)
@@ -120,10 +144,15 @@ namespace SP.Bestiario
                         break;
                     case TipoDePeligro.Marca:
                         if (p.Reloj < p.Demora) break;
-                        Danar(p.Pos, p.Radio, p.Dano, p.Autor, objetivos); fuera = true;
+                        if (!p.SoloALaVista) Danar(p.Pos, p.Radio, p.Dano, p.Autor, objetivos);
+                        else
+                            for (int j = 0; j < objetivos.Count; j++)
+                                if (objetivos[j].EnPie && Plana(p.Pos, objetivos[j].transform.position) <= p.Radio && SP.Zombis.Vision.Libre(p.Pos + Vector3.up, objetivos[j].transform.position)) objetivos[j].Salud.TakeDamage(p.Dano, p.Autor);
+                        fuera = true;
                         break;
                     case TipoDePeligro.Charco:
                     case TipoDePeligro.Fuego:
+                        if (p.Reloj < Aviso) break;
                         p.Tic += dt;
                         if (p.Tic < 0.5f) break;
                         p.Tic = 0f;

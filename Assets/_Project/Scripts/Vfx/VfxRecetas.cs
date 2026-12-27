@@ -79,7 +79,7 @@ namespace SP.Vfx
 
         public static void Caida(VfxNucleo n, Vector3 p, float e)
         {
-            Corona(n, Capa.Polvo, p, 0.25f * e, 8, 0.9f, 0.15f, 0.55f * e, 0.9f, C(0.55f, 0.47f, 0.36f, 0.5f));
+            Corona(n, Capa.Polvo, p, 0.55f * e, 7, 1.1f, 0.35f, 0.42f * e, 0.9f, C(0.62f, 0.54f, 0.42f, 0.55f));   // bajo y en aro: que se vea quien cae
             Chorro(n, Capa.Esquirla, p + Vector3.up * 0.3f, Vector3.up, 4, 1f, 2.5f, 1f, 0.07f * e, 0.6f, C(0.3f, 0.24f, 0.18f));
         }
 

@@ -1,0 +1,448 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using SP.Presentation;
+using SP.UI.Modos;
+
+namespace SP.EditorTools
+{
+    // Recorre de verdad (Play Mode) cada tarjeta de MODOS: la elige con "Enter", entra al modo, abre la pausa y vuelve al
+    // menu con el boton del propio modo. De paso saca las fotos. Resultado en Temp/modos_recorrido.txt.
+    //   XVFB=1 Tools/Linux/unity_cola.sh modos -executeMethod SP.EditorTools.RecorridoDeModos.Correr -salida <carpeta> [-antes] [-solo moba,rts]
+    // (SIN -quit: sale solo).
+    public static class RecorridoDeModos
+    {
+        const string Clave = "sp_recorrido_modos";
+        const string Resultado = "Temp/modos_recorrido.txt";
+        static readonly (int w, int h)[] Res = { (960, 540), (1920, 1080) };
+
+        static IEnumerator rutina;
+        static string salida;
+        static bool antes, finales;
+        static string[] solo;
+        static float limite;
+        static int fallas;
+        static readonly List<string> marcasPrevias = new List<string>();
+        static readonly List<string> informe = new List<string>();
+        static Camera camaraUi;
+        static RenderTexture rtMundo, rtUi;
+        static RawImage fondoMundo;
+
+        public static void Correr()
+        {
+            SessionState.SetBool(Clave, true);
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity");
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void Enganchar()
+        {
+            if (!SessionState.GetBool(Clave, false)) return;
+            EditorApplication.update -= Paso;
+            EditorApplication.update += Paso;
+        }
+
+        static string Arg(string nombre)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, nombre);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+        }
+
+        static void Paso()
+        {
+            if (!EditorApplication.isPlaying) return;
+            if (rutina == null)
+            {
+                salida = Arg("-salida") ?? "Logs/modos";
+                antes = Environment.GetCommandLineArgs().Contains("-antes");
+                solo = Arg("-solo")?.Split(',');
+                finales = Environment.GetCommandLineArgs().Contains("-finales");
+                Directory.CreateDirectory(salida);
+                Application.runInBackground = true;
+                EstiloDeModo.Apagado = antes;
+                limite = Time.realtimeSinceStartup + 1500f;
+                rutina = Aplanar(Todo());
+            }
+            EditorApplication.QueuePlayerLoopUpdate();
+            bool sigue;
+            try { sigue = rutina.MoveNext() && Time.realtimeSinceStartup < limite; }
+            catch (Exception e) { Anotar(false, "excepcion: " + e); sigue = false; }
+            if (sigue) return;
+            if (Time.realtimeSinceStartup >= limite) Anotar(false, "se acabo el tiempo");
+            informe.Insert(0, (fallas == 0 ? "OK" : "FALLO") + $" {fallas} fallas");
+            Directory.CreateDirectory("Temp");
+            File.WriteAllLines(Resultado, informe);
+            SessionState.SetBool(Clave, false);
+            foreach (var modo in CatalogoDeModos.Todos) { PlayerPrefs.DeleteKey(CatalogoDeModos.PrefAbierto + modo.Id); PlayerPrefs.DeleteKey(CatalogoDeModos.PrefGanado + modo.Id); }
+            foreach (var clave in marcasPrevias) PlayerPrefs.SetInt(clave, 1);
+            PlayerPrefs.Save();
+            EstiloDeModo.Apagado = false;
+            EditorApplication.update -= Paso;
+            EditorApplication.Exit(fallas == 0 ? 0 : 1);
+        }
+
+        static void Anotar(bool bien, string texto)
+        {
+            if (!bien) fallas++;
+            var linea = (bien ? "OK    " : "FALLA ") + texto;
+            informe.Add(linea);
+            Debug.Log("[Recorrido] " + linea);
+        }
+
+        static IEnumerator Aplanar(IEnumerator raiz)
+        {
+            var pila = new Stack<IEnumerator>();
+            pila.Push(raiz);
+            while (pila.Count > 0)
+            {
+                if (!pila.Peek().MoveNext()) { pila.Pop(); continue; }
+                if (pila.Peek().Current is IEnumerator hijo) { pila.Push(hijo); continue; }
+                yield return null;
+            }
+        }
+
+        static IEnumerator Cuadros(int n) { int meta = Time.frameCount + n; while (Time.frameCount < meta) yield return null; }
+        static IEnumerator Segundos(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) yield return null; }
+
+        static IEnumerator Esperar(Func<bool> listo, float tope)
+        {
+            float t = Time.realtimeSinceStartup + tope;
+            while (!listo() && Time.realtimeSinceStartup < t) yield return null;
+        }
+
+        static string Escena => SceneManager.GetActiveScene().name;
+
+        static IEnumerator AlMenu()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("SC_MainMenu");
+            yield return Cuadros(3);
+            yield return Segundos(1.5f);
+        }
+
+        static Transform Lienzo() => UnityEngine.Object.FindFirstObjectByType<MainMenuController>().transform.parent;
+
+        static IEnumerator Todo()
+        {
+            yield return Cuadros(10);
+            // Las marcas NUEVO y COMPLETADO se guardan en PlayerPrefs: se empieza sin ellas para verlas y al final se reponen.
+            foreach (var modo in CatalogoDeModos.Todos)
+            {
+                foreach (var clave in new[] { CatalogoDeModos.PrefAbierto + modo.Id, CatalogoDeModos.PrefGanado + modo.Id })
+                {
+                    if (PlayerPrefs.HasKey(clave)) marcasPrevias.Add(clave);
+                    PlayerPrefs.DeleteKey(clave);
+                }
+            }
+            yield return AlMenu();
+            var lienzo = Lienzo();
+            if (antes)
+            {
+                // Menu de antes: sin MODOS y con los botones sueltos a la vista.
+                lienzo.Find(PantallaDeModos.NombreDelBoton).gameObject.SetActive(false);
+                lienzo.GetComponent<RecogedorDeBotones>().enabled = false;
+                foreach (var g in lienzo.GetComponentsInChildren<CanvasGroup>())
+                    if (g.GetComponent<BotonRecogido>() != null) g.alpha = 1f;
+                yield return Foto("menu_principal");
+            }
+            else
+            {
+                yield return Foto("menu_principal");
+                RevisarTextos(lienzo, "menu");
+                yield return AbrirPantalla();
+                yield return Foto("modos");
+                yield return Teclado();
+            }
+
+            foreach (var modo in CatalogoDeModos.Todos)
+            {
+                if (solo != null && !solo.Contains(modo.Id)) continue;
+                yield return AlMenu();
+                yield return Probar(modo);
+            }
+        }
+
+        static IEnumerator AbrirPantalla()
+        {
+            var boton = Lienzo().Find(PantallaDeModos.NombreDelBoton).gameObject;
+            ExecuteEvents.Execute(boton, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Cuadros(3);
+        }
+
+        static GameObject Elegido => EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+
+        static void Mover(MoveDirection d)
+        {
+            var e = new AxisEventData(EventSystem.current) { moveDir = d };
+            ExecuteEvents.Execute(Elegido, e, ExecuteEvents.moveHandler);
+        }
+
+        static IEnumerator Teclado()
+        {
+            var panel = Lienzo().Find(PantallaDeModos.NombreDelPanel).GetComponent<PantallaDeModos>();
+            var vistos = new HashSet<GameObject>();
+            // Fila por fila con las flechas: tienen que pasar por todas las tarjetas sin salir de la pantalla.
+            for (int f = 0; f < 3; f++)
+            {
+                for (int c = 0; c < PantallaDeModos.Columnas; c++) { vistos.Add(Elegido); Mover(c < 3 && f % 2 == 0 ? MoveDirection.Right : c < 3 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
+            }
+            Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
+            informe.Add("SIN VERIFICAR teclado: ESC (en modo lote las teclas simuladas no llegan al juego); se prueba VOLVER");
+            var volver = panel.transform.Find("Contenido/" + PantallaDeModos.NombreDeVolver).gameObject;
+            EventSystem.current.SetSelectedGameObject(volver);
+            ExecuteEvents.Execute(volver, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Cuadros(2);
+            Anotar(!panel.gameObject.activeSelf, "teclado: ENTER en VOLVER cierra la pantalla de modos");
+        }
+
+        // Abre la pausa del modo llamando a lo mismo que llama su tecla ESC.
+        static bool AbrirPausa()
+        {
+            foreach (var m in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
+            {
+                var metodo = m.GetType().GetMethod("Pausar", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(bool) }, null);
+                if (metodo == null || m.GetType().Namespace == null || !m.GetType().Namespace.StartsWith("SP.")) continue;
+                metodo.Invoke(m, new object[] { true });
+                return true;
+            }
+            var comun = UnityEngine.Object.FindFirstObjectByType<PauseController>(FindObjectsInactive.Include);
+            if (comun == null) return false;
+            comun.ShowPause();
+            return true;
+        }
+
+        static Button BotonCon(string texto) => UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude)
+            .FirstOrDefault(b => b.IsInteractable() && b.GetComponentInChildren<Text>() != null && b.GetComponentInChildren<Text>().text.ToUpperInvariant().Contains(texto));
+
+        static Button BotonLlamado(string nombre) => UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name == nombre && b.IsInteractable());
+
+        static IEnumerator Probar(Modo modo)
+        {
+            yield return AbrirPantalla();
+            var panel = Lienzo().Find(PantallaDeModos.NombreDelPanel).GetComponent<PantallaDeModos>();
+            int i = Array.IndexOf(CatalogoDeModos.Todos, modo);
+            var tarjeta = panel.Tarjetas[i].gameObject;
+            EventSystem.current.SetSelectedGameObject(tarjeta);
+            ExecuteEvents.Execute(tarjeta, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Cuadros(5);
+            yield return Segundos(0.5f);
+
+            // El paso siguiente dentro de la ventana del modo, hasta entrar a una escena.
+            Button paso = null;
+            string esperada = null;
+            if (Escena == "SC_MainMenu")
+            {
+                yield return Foto("modo_" + modo.Id);
+                RevisarTextos(Lienzo(), "ventana de " + modo.Id);
+                switch (modo.Id)
+                {
+                    case "campana": paso = BotonLlamado("Nivel1"); esperada = "SC_Tutorial"; break;
+                    case "zombis": paso = BotonLlamado("Capitulo1"); esperada = modo.Escenas[0]; break;
+                    case "bandera": paso = BotonCon("EMPEZAR"); esperada = modo.Escenas[0]; break;
+                    case "puestos": paso = BotonLlamado("Empezar"); esperada = "SC_Dominio"; break;
+                    case "rts": paso = BotonLlamado("Comenzar"); esperada = SP.Rts.RtsDirector.Escena; break;
+                    case "vehiculos": paso = BotonLlamado(SP.Secuencias.Catalogo.Escenas[0]); esperada = SP.Secuencias.Catalogo.Escenas[0]; break;
+                    case "catastrofes": paso = BotonLlamado(SP.Ambiente.NivelAmbiente.EscenaDeVias); esperada = SP.Ambiente.NivelAmbiente.EscenaDeVias; break;
+                    case "cooperativo": paso = BotonLlamado("Salir"); break;
+                    case "historia": paso = BotonLlamado("Volver"); break;
+                    case "bestiario": paso = BotonLlamado("VerDesfile"); esperada = SP.Bestiario.DesfileDeBestiario.Escena; break;
+                }
+                if (paso == null) { Anotar(false, modo.Id + ": no aparecio el boton esperado en su ventana"); yield break; }
+                paso.onClick.Invoke();
+                if (esperada == null)
+                {
+                    yield return Segundos(1f);
+                    var p = Lienzo().Find(PantallaDeModos.NombreDelPanel);
+                    Anotar(p != null && p.gameObject.activeSelf && p.GetComponent<CanvasGroup>().interactable, modo.Id + ": abre su ventana y al volver queda la pantalla de modos");
+                    yield break;
+                }
+            }
+            else esperada = modo.Escenas[0];
+
+            yield return Esperar(() => Escena == esperada, 60f);
+            yield return Segundos(3f);
+            if (Escena != esperada) { Anotar(false, $"{modo.Id}: esperaba {esperada} y esta {Escena}"); yield break; }
+            Anotar(true, $"{modo.Id}: abre {esperada}");
+            if (modo.Id == "bestiario" || modo.Id == "catastrofes")
+            {
+                yield return Foto("dentro_" + modo.Id);
+                informe.Add($"SIN VERIFICAR {modo.Id}: su unica vuelta al menu es ESC (se comprueba por codigo en TOT-UI-MODOS-VUELTA)");
+                yield break;
+            }
+            if (modo.Id == "moba")
+            {
+                yield return Foto("moba_elegir");
+                var jugar = BotonCon("JUGAR");
+                if (jugar != null) { jugar.onClick.Invoke(); yield return Segundos(3f); }
+            }
+
+            if (finales) { yield return Final(modo); yield break; }
+
+            // Pausa (se insiste: puede haber una intro que todavia no deja pausar).
+            Button menu = null;
+            for (int intento = 0; intento < 8 && menu == null; intento++)
+            {
+                AbrirPausa();
+                yield return Segundos(0.5f);
+                menu = BotonCon("MENU") ?? BotonCon("MENÚ");
+                if (menu == null) yield return Segundos(2f);
+            }
+            if (menu == null)
+            {
+                yield return Foto("sinpausa_" + modo.Id);
+                Anotar(false, modo.Id + ": la pausa no tiene ningun boton para volver al menu");
+                yield break;
+            }
+            yield return Foto("pausa_" + modo.Id);
+            RevisarTextos(menu.transform.parent, "pausa de " + modo.Id);
+            menu.onClick.Invoke();
+            yield return Segundos(0.5f);
+            var si = BotonLlamado("YesButton");
+            if (si != null) si.onClick.Invoke();
+            yield return Volvio(modo, "su pausa");
+        }
+
+        static void Poner(object o, string propiedad, object valor)
+        {
+            var campo = o.GetType().GetField(propiedad);
+            if (campo != null) { campo.SetValue(o, valor); return; }
+            o.GetType().GetProperty(propiedad).GetSetMethod(true).Invoke(o, new[] { valor });
+        }
+
+        // Fuerza la victoria (moba, rts, zombis, vehiculos), la fotografia y vuelve al menu con su boton.
+        static IEnumerator Final(Modo modo)
+        {
+            yield return Segundos(2f);
+            switch (modo.Id)
+            {
+                case "moba":
+                    var sim = UnityEngine.Object.FindFirstObjectByType<SP.Moba.JuegoMoba>().Sim;
+                    Poner(sim, "Ganador", Enum.ToObject(typeof(SP.Moba.Bando), 0));
+                    break;
+                case "rts":
+                    var rts = UnityEngine.Object.FindFirstObjectByType<SP.Rts.RtsControles>().Director;
+                    Poner(rts, "Ganador", rts.Vista); Poner(rts, "Terminada", true);
+                    break;
+                case "zombis":
+                    UnityEngine.Object.FindFirstObjectByType<SP.Zombis.JuegoZombi>().Hud.Final("CAPITULO 1 COMPLETADO", "Tiempo 04:10  -  Infectados abatidos 57", () => { }, () => { },
+                        () => { Time.timeScale = 1f; SceneManager.LoadScene("SC_MainMenu"); });
+                    break;
+                case "vehiculos":
+                    UnityEngine.Object.FindFirstObjectByType<SP.Secuencias.Secuencia>().Hud.Final();
+                    break;
+            }
+            yield return Segundos(1.5f);
+            yield return Foto("final_" + modo.Id);
+            var menu = BotonCon("MENU") ?? BotonCon("MENÚ");
+            if (menu == null) { Anotar(false, modo.Id + ": la pantalla final no tiene boton al menu"); yield break; }
+            if (!antes) RevisarTextos(menu.transform.parent, "final de " + modo.Id);
+            menu.onClick.Invoke();
+            yield return Volvio(modo, "su pantalla final");
+        }
+
+        static IEnumerator Volvio(Modo modo, string como)
+        {
+            yield return Esperar(() => Escena == "SC_MainMenu", 40f);
+            Anotar(Escena == "SC_MainMenu", $"{modo.Id}: vuelve al menu por {como}");
+        }
+
+        // Ningun texto visible fuera de su caja (alto) ni fuera de la pantalla.
+        static void RevisarTextos(Transform raiz, string donde)
+        {
+            if (antes || raiz == null) return;
+            Canvas.ForceUpdateCanvases();
+            var malos = new List<string>();
+            foreach (var t in raiz.GetComponentsInChildren<Text>())
+            {
+                if (!t.enabled || string.IsNullOrEmpty(t.text) || t.GetComponentsInParent<BotonRecogido>().Length > 0) continue;
+                float alto = Alto(t);
+                if (alto > t.rectTransform.rect.height + 3f) malos.Add($"'{t.text.Replace('\n', ' ')}' {alto:0}>{t.rectTransform.rect.height:0}");
+            }
+            Anotar(malos.Count == 0, $"textos dentro de su caja en {donde}" + (malos.Count == 0 ? "" : ": " + string.Join(" | ", malos.Take(6))));
+        }
+
+        // Alto que necesita el texto en su ancho; con auto-ajuste, al cuerpo minimo (hasta ahi puede achicarse).
+        static float Alto(Text t)
+        {
+            if (!t.resizeTextForBestFit) return t.preferredHeight;
+            var a = t.GetGenerationSettings(new Vector2(t.rectTransform.rect.width, 0f));
+            a.resizeTextForBestFit = false;
+            a.fontSize = t.resizeTextMinSize;
+            return t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, a) / t.pixelsPerUnit;
+        }
+
+        // ------------------------------------------------------------ fotos (mismo metodo que CapturasDeUiCompletas)
+        static void Preparar()
+        {
+            if (camaraUi != null) return;
+            var go = new GameObject("__camaraDeUi", typeof(Camera));
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            go.transform.position = new Vector3(0f, 5000f, 0f);
+            camaraUi = go.GetComponent<Camera>();
+            camaraUi.enabled = false; camaraUi.orthographic = true;
+            camaraUi.clearFlags = CameraClearFlags.SolidColor; camaraUi.backgroundColor = Color.black;
+            camaraUi.nearClipPlane = 0.1f; camaraUi.farClipPlane = 10f;
+            var f = new GameObject("__fondoMundo", typeof(Canvas), typeof(RawImage));
+            UnityEngine.Object.DontDestroyOnLoad(f);
+            var cv = f.GetComponent<Canvas>();
+            cv.renderMode = RenderMode.ScreenSpaceCamera; cv.sortingOrder = -32000;
+            fondoMundo = f.GetComponent<RawImage>();
+            fondoMundo.raycastTarget = false;
+        }
+
+        static IEnumerator Foto(string nombre)
+        {
+            Preparar();
+            foreach (var (w, h) in Res)
+            {
+                if (rtUi == null || rtUi.width != w)
+                {
+                    var (m, u) = (rtMundo, rtUi);
+                    rtMundo = new RenderTexture(w, h, 24); rtUi = new RenderTexture(w, h, 24);
+                    camaraUi.targetTexture = rtUi; camaraUi.orthographicSize = h / 2f;
+                    var principalAntes = Camera.main;
+                    if (principalAntes != null) principalAntes.targetTexture = rtMundo;
+                    if (m != null) { m.Release(); u.Release(); UnityEngine.Object.DestroyImmediate(m); UnityEngine.Object.DestroyImmediate(u); }
+                }
+                var principal = Camera.main;
+                if (principal != null) principal.targetTexture = rtMundo;
+                Convertir();
+                yield return Cuadros(3);
+                Convertir();
+                Canvas.ForceUpdateCanvases();
+                principal = Camera.main;
+                fondoMundo.texture = rtMundo;
+                fondoMundo.enabled = principal != null;
+                if (principal != null) { principal.targetTexture = rtMundo; principal.Render(); }
+                camaraUi.Render();
+                var previo = RenderTexture.active;
+                RenderTexture.active = rtUi;
+                var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+                RenderTexture.active = previo;
+                File.WriteAllBytes($"{salida}/{(antes ? "antes" : "despues")}_{nombre}_{w}x{h}.jpg", tex.EncodeToJPG(80));
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+        }
+
+        static void Convertir()
+        {
+            foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include))
+            {
+                if (!c.isRootCanvas || c.renderMode == RenderMode.WorldSpace || c.worldCamera == camaraUi) continue;
+                c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camaraUi; c.planeDistance = 1f;
+            }
+        }
+    }
+}

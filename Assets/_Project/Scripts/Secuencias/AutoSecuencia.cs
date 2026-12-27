@@ -67,6 +67,8 @@ namespace SP.Secuencias
                 if (fotos < marcas.Length && s.Avance >= s.Meta * marcas[fotos] && s.EnLaMira(out _) != null) yield return Foto("2_juego_" + fotos++);
                 else if (fotos < marcas.Length && s.Avance >= s.Meta * (marcas[fotos] + 0.05f)) yield return Foto("2_juego_" + fotos++);
                 if (!conAviso && s.Blancos.Exists(b => b.Proyectil && b.Edad > 1.5f || b.Aviso > 0f && b.Aviso < 0.4f)) { conAviso = true; yield return Foto("3_aviso"); }
+                var momento = s.Momento;
+                if (momento != null && !sacadas.Contains("4_" + momento)) yield return Foto("4_" + momento);
                 if (++paso % 6 == 0) yield return null;
             }
             bool gano = s.Fase == FaseDeSecuencia.Final;
