@@ -58,12 +58,8 @@ namespace SP.Moba
         }
 
         // Camino del carril visto por un bando (de su base a la del otro).
-        public static Vector2[] Ruta(int carril, Bando bando)
-        {
-            var r = (Vector2[])rutas[carril].Clone();
-            if (bando == Bando.Ceniza) System.Array.Reverse(r);
-            return r;
-        }
+        public static Vector2[] Ruta(int carril, Bando bando) => bando == Bando.Ceniza ? alReves[carril] : rutas[carril];   // no modificar
+        static readonly Vector2[][] alReves = System.Array.ConvertAll(rutas, r => { var i = (Vector2[])r.Clone(); System.Array.Reverse(i); return i; });
 
         public static float Largo(int carril)
         {

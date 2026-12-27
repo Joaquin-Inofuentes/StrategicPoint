@@ -314,6 +314,10 @@ namespace SP.EditorTools
                     neutrales = System.Math.Max(neutrales, x.Unidades.Count(u => u.Viva && u.Bando == Bando.Neutral));
                     if (x.Heroes.Count > 6) f.Add("mas de 6 heroes");
                 });
+            var nueva = new Unidad(); var usada = new Unidad { Id = 9, Vida = 5f, Viva = false, Carril = 2, Marcado = 3f, Objetivo = nueva, Radio = 2f, Vence = 4f };
+            usada.Reiniciar();
+            foreach (var campo in typeof(Unidad).GetFields())
+                if (!Equals(campo.GetValue(usada), campo.GetValue(nueva))) f.Add("una unidad reusada conserva " + campo.Name);
             UnityEngine.Debug.Log($"[Moba] maximos: tropas por bando {tropas}, neutrales {neutrales}, estructuras por bando {estructuras}");
             if (tropas > 30) f.Add($"{tropas} tropas de un bando");
             if (neutrales > 12) f.Add($"{neutrales} neutrales");
@@ -415,10 +419,12 @@ namespace SP.EditorTools
             var s = MesaMoba();
             s.Registro = lineas.Add;
             while (s.Tiempo < 60f) s.Paso(0.1f);
+            s.VolcarPlanes();
             if (lineas.Count == 0 || !lineas.All(l => l.StartsWith("[GOAP] modo moba: ") && l.Contains("(costo "))) f.Add($"{lineas.Count} lineas de plan");
             var sin = MesaMoba();
             sin.SinPlanificador = true; sin.Registro = lineas.Add; int antes = lineas.Count;
             while (!sin.Ganador.HasValue && sin.Tiempo < 1800f) sin.Paso(0.1f);
+            sin.VolcarPlanes();
             if (lineas.Count != antes || sin.Heroes.Any(h => h.Bot.Planes > 0)) f.Add("con el planificador apagado sigue planificando");
             if (!sin.Ganador.HasValue) f.Add("sin planificador la partida no termina");
             return f;
