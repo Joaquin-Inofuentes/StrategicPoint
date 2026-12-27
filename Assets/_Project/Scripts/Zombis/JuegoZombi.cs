@@ -235,7 +235,7 @@ namespace SP.Zombis
             foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
             bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos && !Sesion.EnRed;
             Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO", $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
-                hayMas ? (System.Action)Siguiente : null, Reiniciar, AlMenu);
+                hayMas ? (System.Action)Siguiente : null, Sesion.EnRed ? null : (System.Action)Reiniciar, AlMenu);
         }
 
         public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo)); }
@@ -249,7 +249,7 @@ namespace SP.Zombis
             AudioListener.pause = si && !Sesion.EnRed;
             Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = si;
-            Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Reiniciar(); }, () => { Pausar(false); AlMenu(); });
+            Hud.Pausa(si, () => Pausar(false), Sesion.EnRed ? null : (System.Action)(() => { Pausar(false); Reiniciar(); }), () => { Pausar(false); AlMenu(); });
         }
 
         // ------------------------------------------------------------ cuadro

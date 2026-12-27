@@ -181,6 +181,7 @@ namespace SP.Zombis
             fondo.raycastTarget = true;
             Texto(fondo.rectTransform, 40, new Vector2(0.5f, 0.82f), Vector2.zero, new Vector2(900f, 50f), new Color(1f, 0.85f, 0.4f)).text = encabezado;
             detalle = Texto(fondo.rectTransform, 20, new Vector2(0.5f, 0.65f), Vector2.zero, new Vector2(900f, 90f), Color.white);
+            botones = Array.FindAll(botones, b => b.Item2 != null);   // en red no todo se puede
             for (int i = 0; i < botones.Length; i++)
             {
                 var img = Panel(fondo.rectTransform, "Boton" + i, new Color(0.2f, 0.45f, 0.35f), new Vector2(0.5f, 0.47f), new Vector2(0.5f, 0.47f), new Vector2(340f, 52f));

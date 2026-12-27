@@ -28,7 +28,7 @@ El `.gitignore` ya excluye `PhotonAppSettings.asset` (ahí está el App ID), `As
 - `SesionEnRed` (`Scripts/Red/`): anfitrión que simula; clientes que mandan comandos a 30 Hz y reciben fotos a 20 Hz y eventos.
 - `ITransporte` / `IServicioDeSalas`: lo único que cambia entre la red simulada (`RedSimulada`) y Photon (`TransporteFusion`).
 - `EstadoDeRed`, `NivelZombi.Red.cs`, `JuegoEnRed` (`Scripts/Zombis/Red/`): qué se replica.
-- Comprobaciones: `COH-RED-01` a `08`.
+- Comprobaciones: `COH-RED-01` a `09`.
 
 ## Límites actuales
 - Solo el capítulo 1; hasta 4 jugadores; los puestos libres los cubren bots; si se va el anfitrión termina la partida.
