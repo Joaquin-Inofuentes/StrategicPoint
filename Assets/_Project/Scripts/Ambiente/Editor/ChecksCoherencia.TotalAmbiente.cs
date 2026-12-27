@@ -222,6 +222,19 @@ namespace SP.EditorTools
                 : $"previa {conViento.x:0.00}, real {real:0.00}, esperado {esperado:0.00}";
         }
 
+        [Coherencia("TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros")]
+        static string TotAmbHumo()
+        {
+            LimpiarAmbiente();
+            var punto = new Vector3(0f, 1f, 0f);
+            var antes = SP.Efectos.CB28_Viento.VientoEn(punto);
+            var h = PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.Direccion = Vector3.right; x.VientoBase = 10f; });
+            h.Paso(DtDeAmbiente);
+            var suma = SP.Efectos.CB28_Viento.VientoEn(punto) - antes;
+            LimpiarAmbiente();
+            return (suma - Vector3.right * 10f).magnitude < 0.5f ? null : "el viento del peligro no llega: " + suma;
+        }
+
         [Coherencia("TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas")]
         static string TotAmbNav()
         {
