@@ -41,7 +41,7 @@ namespace SP.Zombis
                 "La bóveda está en el subsuelo, bajo agua. Con la corriente conectada, el que pise mal no vuelve."),
             new Toma("n3_i3", 6f, V(-4f, 1.8f, 15f), V(-3f, 1.7f, 18f), V(3f, 1.2f, 32f), V(1f, 1.2f, 27f), "Tano",
                 "Válvulas, bomba y afuera. Uno lee el plano y otro gira. Yo giro."),
-            new Toma("n3_i4", 6.5f, V(1f, 2.4f, 13f), V(-1f, 2.4f, 16f), V(0f, 1.4f, 8f), V(0f, 1.4f, 12f), "Vera · radio",
+            new Toma("n3_i4", 6.5f, V(3.5f, 2.8f, 11f), V(2f, 2.6f, 13f), V(0f, 1.3f, 19f), V(0f, 1.6f, 22f), "Vera · radio",
                 "Cuando abran la bóveda va a sonar la sirena. La salida segura es por el techo."),
         };
 
