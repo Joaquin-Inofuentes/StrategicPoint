@@ -72,8 +72,9 @@ namespace SP.Ambiente
             float dist = d.magnitude;
             vertical = control.isGrounded ? -2f : vertical + Physics.gravity.y * dt;
             var mover = Vector3.zero;
-            bool ve = jugador.Salud.IsAlive && dist < AlcanceDeAlerta && Afectables.Despejado(transform.position + Vector3.up * 1.4f, jugador.Ojos, transform);
-            if (jugador.Salud.IsAlive && dist < AlcanceDeAlerta && (dist > Alcance || !ve))
+            float alerta = AlcanceDeAlerta * Peligro.FactorDeOido(transform.position);   // con la tormenta oyen menos
+            bool ve = jugador.Salud.IsAlive && dist < alerta && Afectables.Despejado(transform.position + Vector3.up * 1.4f, jugador.Ojos, transform);
+            if (jugador.Salud.IsAlive && dist < alerta && (dist > Alcance || !ve))
             {
                 mover = d.normalized;
                 if (desvio > 0f) { desvio -= dt; mover = Vector3.Cross(Vector3.up, mover) * lado; }
@@ -82,7 +83,7 @@ namespace SP.Ambiente
             control.Move((mover * Velocidad + Vector3.up * vertical) * dt);
             var paso = transform.position - antes; paso.y = 0f;
             if (mover != Vector3.zero && desvio <= 0f && paso.magnitude < Velocidad * dt * 0.35f) { desvio = 1.1f; lado = azar.Next(2) == 0 ? -1 : 1; }
-            if (dist < AlcanceDeAlerta && d != Vector3.zero) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * dt);
+            if (dist < alerta && d != Vector3.zero) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * dt);
             cuerpo.Caminar(transform.position, 0f, reloj, dt);
 
             espera -= dt;

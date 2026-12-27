@@ -13,7 +13,7 @@ namespace SP.Moba
         public Vector2 Pos, Mira = Vector2.up;
         public float Vida, VidaMax, Ataque, Alcance, Periodo, Velocidad, Armadura, Radio = 0.6f;
         public float ProximoAtaque, Aturdido, Inmovilizado, Lento, LentoFuerza, Escudo, EscudoTiempo;
-        public float QuemaPorSegundo, QuemaTiempo;
+        public float QuemaPorSegundo, QuemaTiempo, Marcado;
         public Unidad Quemador;
         public bool Viva = true;
         public Unidad Objetivo;
@@ -31,7 +31,7 @@ namespace SP.Moba
 
     public sealed class Mejoras
     {
-        public float Tiempo, Velocidad, Cadencia, Fuerza, Armadura;
+        public float Tiempo, Velocidad, Cadencia, Fuerza, Armadura, Alcance;
     }
 
     public sealed class UnidadHeroe : Unidad
@@ -47,7 +47,7 @@ namespace SP.Moba
         public readonly Mejoras Bono = new Mejoras();
         public readonly Dictionary<UnidadHeroe, float> Agresores = new Dictionary<UnidadHeroe, float>();
         public float AgredioAHeroe = -99f, UltimoDano = -99f;
-        public float Coloso;                     // segundos de bendicion
+        public bool ElijeSusRangos;              // lo maneja una persona: los puntos de habilidad quedan libres hasta que elija
 
         public Orden Orden;
         public Vector2 Destino;
@@ -80,7 +80,15 @@ namespace SP.Moba
         public bool Trampa, Muerta;
     }
 
-    public enum TipoDeEvento { Golpe, Area, Rayo, Muerte, SubeNivel, Curacion, Salto, Anuncio, Disparo }
+    // Corta el paso de los que no son de su bando.
+    public sealed class Obstaculo
+    {
+        public Vector2 Pos;
+        public float Radio, Vence;
+        public Bando Bando;
+    }
+
+    public enum TipoDeEvento { Golpe, Area, Rayo, Muerte, SubeNivel, Curacion, Salto, Anuncio, Disparo, Aviso }
 
     public struct Evento
     {

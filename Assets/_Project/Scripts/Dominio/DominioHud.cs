@@ -15,6 +15,18 @@ namespace SP.Dominio
     // DOMINIO (7.H): barra con las 5 banderas, puntajes, reloj, creditos e ingreso, mando, tienda, resultado y banderas en el
     // minimapa. Se arma por codigo sobre un canvas propio a 960x540 (escala Expand: entra entero en cualquier pantalla) y
     // lee el Marcador y la Economia cada 0,2 s.
+    // Como se nombran los cinco puntos en botones, frases y minimapa. Otro modo sobre la misma tienda pone los suyos.
+    public sealed class RotulosDePuntos
+    {
+        public string[] Boton, Frase, Mini;
+        public static readonly RotulosDePuntos DeDominio = new RotulosDePuntos
+        {
+            Boton = new[] { "A", "B", "C", "D", "E" },
+            Frase = new[] { "LA BANDERA A", "LA BANDERA B", "LA BANDERA C", "LA BANDERA D", "LA BANDERA E" },
+            Mini = new[] { "A", "B", "C", "D", "E" },
+        };
+    }
+
     public class DominioHud : MonoBehaviour
     {
         public static readonly Vector2 Referencia = new Vector2(960f, 540f);
@@ -74,6 +86,9 @@ namespace SP.Dominio
         readonly List<Image> destinos = new List<Image>();   // [0] conmigo, [1..] banderas
         int cursor;
         float hastaRefrescar, restoDeAviso;
+
+        public RotulosDePuntos Rotulos = RotulosDePuntos.DeDominio;   // se asigna antes de Configurar
+        public Func<int, TeamId?> DuenoEnMinimapa;                       // null = el del tablero
 
         public void Configurar(TeamId bando, Marcador marcador, Economia economia, Vector3[] posicionesDeBanderas,
             ITiendaDeDominio tienda, MandoDeDominio mando)
@@ -361,7 +376,7 @@ namespace SP.Dominio
             }
 
             if (!TiendaAbierta) return;
-            Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A LA BANDERA " + ReglasDeDominio.Letra(Destino));
+            Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A " + Rotulos.Frase[Destino]);
             if (articulos.Count > 0) Poner(detalleTexto, QueHace(articulos[cursor].Tipo));
             if (tienda != null)
             {
@@ -412,7 +427,7 @@ namespace SP.Dominio
                 {
                     f.Mini = Imagen(rect, "Bandera" + ReglasDeDominio.Letra(i), Color.white, false);
                     f.Mini.rectTransform.sizeDelta = new Vector2(12f, 12f);
-                    var letra = Texto(f.Mini.rectTransform, ReglasDeDominio.Letra(i).ToString(), 10, Vector2.one * 0.5f, Vector2.zero, new Vector2(12f, 12f));
+                    var letra = Texto(f.Mini.rectTransform, Rotulos.Mini[i], 10, Vector2.one * 0.5f, Vector2.zero, new Vector2(12f, 12f));
                     letra.color = Color.black;
                 }
                 // Fuera del encuadre: se trae hacia el centro hasta que entre (queda en el borde, en su direccion).
@@ -422,7 +437,8 @@ namespace SP.Dominio
                     hay = mapa.TryWorldToMinimapPoint(centro + (banderas[i] - centro) * k, out local);
                 f.Mini.enabled = hay;
                 f.Mini.rectTransform.localPosition = local;
-                f.Mini.color = marcador.Banderas[i].Dueno.HasValue ? ColorDe(marcador.Banderas[i].Dueno, bando) : Color.white;
+                var duenio = DuenoEnMinimapa != null ? DuenoEnMinimapa(i) : marcador.Banderas[i].Dueno;
+                f.Mini.color = duenio.HasValue ? ColorDe(duenio, bando) : Color.white;
             }
         }
 
@@ -516,7 +532,7 @@ namespace SP.Dominio
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
             {
                 int cual = i;
-                destinos.Add(FondoDe(BotonConTexto(tiendaPanel, ReglasDeDominio.Letra(i).ToString(), arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual))));
+                destinos.Add(FondoDe(BotonConTexto(tiendaPanel, Rotulos.Boton[i], arriba, new Vector2(-64f + i * 66f, -64f), new Vector2(60f, 30f), () => FijarDestino(cual))));
             }
             articulos.Clear();
             cursor = 0;

@@ -21,7 +21,9 @@ namespace SP.Sonido
         // lechos en lazo (evitan silencios con juego activo)
         LechoCampo, LechoSala,
         // musica calma en lazo (sin percusion: el proyecto no lleva musica de accion)
-        MusicaMoba, MusicaCine
+        MusicaMoba, MusicaCine,
+        // formas de habilidad del MOBA nuevo
+        HabCanje, HabBarrera, HabTren, HabSenuelo, HabRevelar
     }
 
     public struct FichaDeSonido
@@ -58,6 +60,11 @@ namespace SP.Sonido
                 case SonidoTotal.HabTorreta: return F(0.3f, 0.55f, 1);
                 case SonidoTotal.HabTrampa: return F(0.15f, 0.3f, 1);
                 case SonidoTotal.HabDefinitiva: return F(0.8f, 1.3f, 2);
+                case SonidoTotal.HabCanje: return F(0.3f, 0.5f, 1);
+                case SonidoTotal.HabBarrera: return F(0.4f, 0.6f, 1);
+                case SonidoTotal.HabTren: return F(0.9f, 1.3f, 2, 1);
+                case SonidoTotal.HabSenuelo: return F(0.3f, 0.5f, 1);
+                case SonidoTotal.HabRevelar: return F(0.5f, 0.8f, 1);
                 case SonidoTotal.MobaRayo: return F(0.12f, 0.3f, 1, 2, 0.12f);
                 case SonidoTotal.MobaSalto: return F(0.12f, 0.3f, 0, 2, 0.15f);
                 case SonidoTotal.MobaCuracion: return F(0.25f, 0.5f, 0, 1, 0.3f);

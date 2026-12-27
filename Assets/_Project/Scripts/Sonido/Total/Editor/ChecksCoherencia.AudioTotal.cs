@@ -159,6 +159,7 @@ namespace SP.EditorTools
             Moba(SP.Moba.TipoDeEvento.SubeNivel, SonidoTotal.MobaSubeNivel);   // yo == null == unidad del evento
             Moba(SP.Moba.TipoDeEvento.Anuncio, SonidoTotal.MobaAnuncio);
             Moba(SP.Moba.TipoDeEvento.Muerte, SonidoTotal.MobaCaida);
+            Moba(SP.Moba.TipoDeEvento.Aviso, SonidoTotal.AvisoEnemigo);
             Espera("MOBA compra", SonidosDeMoba.Compra, SonidoTotal.MobaCompra);
 
             var textos = new (string, SonidoTotal)[] { ("Obra lista: Cuartel", SonidoTotal.RtsObraLista), ("Mejora lista: x", SonidoTotal.RtsMejoraLista),

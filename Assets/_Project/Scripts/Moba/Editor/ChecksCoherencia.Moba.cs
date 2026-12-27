@@ -30,15 +30,15 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-MOBA-02 mapa: 3 carriles libres, caminos sin atravesar muros y torres espejadas")]
+        [Coherencia("COH-MOBA-02 mapa: 2 carriles libres, caminos sin atravesar muros y torres espejadas")]
         static List<string> MobaMapa()
         {
             var f = new List<string>();
-            for (int c = 0; c < 3; c++)
+            for (int c = 0; c < MapaMoba.Carriles; c++)
             {
                 for (float d = 4f; d < MapaMoba.Largo(c) - 4f; d += 1f)
                     if (!MapaMoba.Libre(MapaMoba.PuntoDeCarril(c, Bando.Aurora, d), 2f)) { f.Add($"carril {c} tapado a los {d} m"); break; }
-                for (int n = 0; n < 3; n++)
+                for (int n = 0; n < MapaMoba.NivelesDeTorre; n++)
                 {
                     var a = MapaMoba.PosicionDeTorre(c, n, Bando.Aurora);
                     var b = MapaMoba.PosicionDeTorre(c, n, Bando.Ceniza);
@@ -46,7 +46,7 @@ namespace SP.EditorTools
                     if ((espejo - b).magnitude > 0.5f) f.Add($"torre {c}/{n} no espejada: {a} {b}");
                 }
             }
-            foreach (var destino in MapaMoba.Campamentos.Concat(MapaMoba.Colosos).Concat(MapaMoba.Bases))
+            foreach (var destino in MapaMoba.Campamentos.Concat(MapaMoba.Muelles).Concat(MapaMoba.Bases))
             {
                 var p = MapaMoba.Bases[0];
                 var camino = MapaMoba.Camino(p, destino);
@@ -96,20 +96,20 @@ namespace SP.EditorTools
         static List<string> MobaReglas()
         {
             var f = new List<string>();
-            var s = new SimMoba(3, new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 0, 1 }, Dificultad.Normal, Dificultad.Normal);
+            var s = new SimMoba(3, new[] { 0, 1, 2 }, new[] { 5, 6, 7 }, Dificultad.Normal, Dificultad.Normal);
             var h = s.Heroes[0];
             h.Oro = 5000f;
             float antes = h.Ataque;
             if (!s.Comprar(h, 1) || h.Ataque <= antes) f.Add("comprar en base no sumo ataque");
-            h.Pos = new UnityEngine.Vector2(75f, 75f);
+            h.Pos = new UnityEngine.Vector2(60f, 60f);
             if (s.Comprar(h, 0)) f.Add("compro lejos de la base");
             s.Experiencia(h, 100000);
             if (h.NivelDeHeroe != DatosMoba.NivelMaximo || h.Rangos[3] != 3 || h.Rangos.Sum() != DatosMoba.NivelMaximo) f.Add($"niveles: {h.NivelDeHeroe}, rangos {string.Join(",", h.Rangos)}");
-            var interior = s.Unidades.First(u => u.Tipo == TipoDeUnidad.Torre && u.Bando == Bando.Ceniza && u.Carril == 1 && u.Nivel == 1);
+            var interior = s.Unidades.First(u => u.Tipo == TipoDeUnidad.Torre && u.Bando == Bando.Ceniza && u.Carril == 0 && u.Nivel == 1);
             float v = interior.Vida;
             s.Danar(h, interior, 500f, true);
             if (interior.Vida != v || s.Vulnerable(s.Nucleos[1])) f.Add("se puede pegar a una estructura protegida");
-            foreach (var t in s.Unidades.Where(u => u.Tipo == TipoDeUnidad.Torre && u.Bando == Bando.Ceniza && u.Carril == 1).ToList())
+            foreach (var t in s.Unidades.Where(u => u.Tipo == TipoDeUnidad.Torre && u.Bando == Bando.Ceniza && u.Carril == 0).ToList())
                 for (int i = 0; i < 100 && t.Viva; i++) s.Danar(h, t, 1000f, true);
             if (!s.Vulnerable(s.Nucleos[1])) f.Add("el nucleo sigue protegido sin torres");
             for (int i = 0; i < 100 && !s.Ganador.HasValue; i++) s.Danar(h, s.Nucleos[1], 2000f, true);
@@ -142,8 +142,190 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("COH-MOBA-08 equilibrio: en 30 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
+        static List<string> MobaEquilibrio()
+        {
+            var f = new List<string>();
+            int aurora = 0;
+            for (int semilla = 1; semilla <= 30; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
+            int dificil = 0;
+            for (int semilla = 1; semilla <= 20; semilla++)
+            {
+                if (PartidaMoba(semilla, Dificultad.Dificil, Dificultad.Normal).Ganador == Bando.Aurora) dificil++;
+                if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Dificil).Ganador == Bando.Ceniza) dificil++;
+            }
+            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/30, dificil contra normal {dificil}/40");
+            if (aurora < 11 || aurora > 19) f.Add($"Aurora gano {aurora} de 30");
+            if (dificil < 28) f.Add($"dificil gano solo {dificil} de 40 contra normal");
+            return f;
+        }
+
+        [Coherencia("COH-MOBA-09 el jugador elige que habilidad sube y la niebla oculta a quien esta lejos")]
+        static List<string> MobaEleccionYNiebla()
+        {
+            var f = new List<string>();
+            var s = new SimMoba(3, new[] { 0, 1, 2 }, new[] { 5, 6, 7 }, Dificultad.Normal, Dificultad.Normal);
+            var yo = s.Heroes[1];
+            yo.Bot.Activo = false; yo.ElijeSusRangos = true;
+            s.Experiencia(yo, yo.ParaSubir);
+            if (SimMoba.PuntosLibres(yo) != 1) f.Add("al subir no queda un punto libre");
+            if (s.SubirRango(yo, 3)) f.Add("la definitiva se pudo tomar en nivel 2");
+            if (s.SubirRango(yo, 0)) f.Add("Q paso a rango 2 en nivel 2");
+            if (!s.SubirRango(yo, 1) || yo.Rangos[1] != 1 || SimMoba.PuntosLibres(yo) != 0) f.Add("no se pudo elegir W en nivel 2");
+            s.Experiencia(yo, 100000);
+            s.RepartirPuntos(yo);
+            if (SimMoba.PuntosLibres(yo) != 0 || yo.Rangos[3] != 3) f.Add("repartir deja puntos sin usar: " + string.Join(",", yo.Rangos));
+            var rival = s.Heroes[3];
+            if (s.Visible(rival, Bando.Aurora)) f.Add("se ve al rival en su base desde la otra punta");
+            rival.Pos = yo.Pos + new UnityEngine.Vector2(5f, 0f);
+            if (!s.Visible(rival, Bando.Aurora)) f.Add("no se ve al rival que esta al lado");
+            if (!s.Visible(s.Nucleos[1], Bando.Aurora)) f.Add("las estructuras deben conocerse siempre");
+            return f;
+        }
+
         [Coherencia("COH-MOBA-06 escena en la build y boton en el menu")]
         static string MobaEscena()
             => !EditorBuildSettings.scenes.Any(x => x.enabled && x.path == BuilderMoba.Ruta) ? "SC_Moba no esta en la build" : null;
+
+        // ---------------------------------------------------------------- criterios del plan (§8)
+        static SimMoba MesaMoba(int[] a = null, int[] c = null)
+            => new SimMoba(3, a ?? new[] { 0, 1, 2 }, c ?? new[] { 5, 6, 7 }, Dificultad.Normal, Dificultad.Normal);
+
+        static void Apagar(SimMoba s) { foreach (var h in s.Heroes) h.Bot.Activo = false; }
+
+        [Coherencia("TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 10 semillas")]
+        static List<string> TotMobaPartida()
+        {
+            var f = new List<string>();
+            var minutos = new List<string>();
+            for (int semilla = 101; semilla <= 110; semilla++)
+            {
+                var s = PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal);
+                float m = s.Tiempo / 60f;
+                minutos.Add($"{m:0.0}");
+                if (!s.Ganador.HasValue || m < 8f || m > 30f) f.Add($"semilla {semilla}: {s.Ganador} en {m:0.0} min");
+            }
+            UnityEngine.Debug.Log("[Moba] duraciones: " + string.Join(" ", minutos));
+            return f;
+        }
+
+        [Coherencia("TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10")]
+        static List<string> TotMobaParejo()
+        {
+            int aurora = 0;
+            for (int semilla = 201; semilla <= 210; semilla++)
+            {
+                var equipo = JuegoMoba.Equipos(semilla, semilla % DatosMoba.Heroes.Length).aurora;
+                var s = MesaMoba(equipo, equipo);
+                s.Azar = new System.Random(semilla);
+                s.GuardarEventos = false;
+                while (!s.Ganador.HasValue && s.Tiempo < 2700f) s.Paso(0.1f);
+                if (s.Ganador == Bando.Aurora) aurora++;
+            }
+            UnityEngine.Debug.Log($"[Moba] parejo: Aurora {aurora}/10");
+            return aurora < 3 || aurora > 7 ? new List<string> { $"Aurora gano {aurora} de 10" } : new List<string>();
+        }
+
+        [Coherencia("TOT-MOBA-HEROES cada habilidad de cada heroe tiene efecto")]
+        static List<string> TotMobaHeroes()
+        {
+            var f = new List<string>();
+            for (int n = 0; n < DatosMoba.Heroes.Length; n++)
+                for (int i = 0; i < 4; i++)
+                {
+                    var s = MesaMoba(new[] { n, (n + 1) % 8, (n + 2) % 8 });
+                    Apagar(s);
+                    var h = s.Heroes[0];
+                    var rival = s.Heroes[3];
+                    h.Pos = new UnityEngine.Vector2(40f, 40f); rival.Pos = h.Pos + new UnityEngine.Vector2(2.5f, 0f);
+                    h.Rangos[i] = 1; h.Mana = 2000f; h.Vida = h.VidaMax * 0.5f;
+                    var a = h.Datos.Habilidades[i];
+                    string antes = Foto(s, h, rival);
+                    if (!s.Lanzar(h, i, rival.Pos, rival)) { f.Add($"{h.Nombre}: {a.Nombre} no se pudo usar"); continue; }
+                    float mana = h.Mana;
+                    bool cambio = false;
+                    for (int k = 0; k < 60 && !cambio; k++) { cambio = Foto(s, h, rival) != antes; s.Paso(0.05f); }
+                    if (!cambio) f.Add($"{h.Nombre}: {a.Nombre} no cambia nada");
+                }
+            return f;
+        }
+
+        // Lo que una habilidad puede tocar, sin contar mana ni enfriamientos (cambian siempre que se usa).
+        static string Foto(SimMoba s, UnidadHeroe h, UnidadHeroe r)
+            => $"{h.Pos}{h.Escudo > 0f}{h.Bono.Tiempo > 0f} {r.Vida < r.VidaMax}{r.Aturdido > 0f}{r.Inmovilizado > 0f}{r.Marcado > 0f}{r.Lento > 0f} {s.Obstaculos.Count} {s.Zonas.Count} {s.Proyectiles.Count} {s.ProximoTren <= s.Tiempo}{s.Revelado[0] > s.Tiempo} {s.Unidades.FindAll(u => u.Tipo == TipoDeUnidad.Ingenio).Count}";
+
+        [Coherencia("TOT-MOBA-RELEVO pasar de heroe conserva vida, nivel y enfriamientos y el que queda tiene plan en menos de 1 s")]
+        static List<string> TotMobaRelevo()
+        {
+            var f = new List<string>();
+            var s = MesaMoba();
+            var de = s.Heroes[0]; var a = s.Heroes[1];
+            de.Bot.Activo = false; de.ElijeSusRangos = true;
+            for (int i = 0; i < 100; i++) s.Paso(0.1f);
+            a.Vida = a.VidaMax * 0.6f; a.Esperas[0] = 5f; s.Experiencia(a, 500);
+            float vida = a.Vida, espera = a.Esperas[0], mana = a.Mana; int nivel = a.NivelDeHeroe, planes = de.Bot.Planes;
+            if (!s.Relevar(de, a)) return new List<string> { "no se pudo relevar" };
+            if (a.Vida != vida || a.Esperas[0] != espera || a.Mana != mana || a.NivelDeHeroe != nivel) f.Add("el relevo cambio el estado del heroe");
+            if (a.Bot.Activo || !de.Bot.Activo) f.Add("el control no paso de uno al otro");
+            if (s.Relevar(a, de)) f.Add("se pudo relevar sin esperar");
+            float t = s.Tiempo;
+            while (de.Bot.Planes == planes && s.Tiempo < t + 2f) s.Paso(0.05f);
+            if (de.Bot.Planes == planes || s.Tiempo - t >= 1f) f.Add($"el heroe dejado tardo {s.Tiempo - t:0.00} s en tener plan");
+            while (s.Tiempo < s.ProximoRelevo) s.Paso(0.1f);
+            if (de.Viva && !s.Relevar(a, de)) f.Add("no se pudo volver tras la espera");
+            return f;
+        }
+
+        [Coherencia("TOT-MOBA-TOPE nunca mas de 30 tropas, 6 heroes, 12 neutrales y 9 estructuras por lado")]
+        static List<string> TotMobaTope()
+        {
+            var f = new List<string>();
+            int tropas = 0, neutrales = 0, estructuras = 0;
+            for (int semilla = 1; semilla <= 3; semilla++)
+                PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal, cadaPaso: x =>
+                {
+                    for (int b = 0; b < 2; b++)
+                    {
+                        tropas = System.Math.Max(tropas, x.Tropas((Bando)b));
+                        estructuras = System.Math.Max(estructuras, x.Unidades.Count(u => u.Viva && u.EsEstructura && (int)u.Bando == b));
+                    }
+                    neutrales = System.Math.Max(neutrales, x.Unidades.Count(u => u.Viva && u.Bando == Bando.Neutral));
+                    if (x.Heroes.Count > 6) f.Add("mas de 6 heroes");
+                });
+            UnityEngine.Debug.Log($"[Moba] maximos: tropas por bando {tropas}, neutrales {neutrales}, estructuras por bando {estructuras}");
+            if (tropas > 30) f.Add($"{tropas} tropas de un bando");
+            if (neutrales > 12) f.Add($"{neutrales} neutrales");
+            if (estructuras > 9) f.Add($"{estructuras} estructuras");
+            return f.Distinct().ToList();
+        }
+
+        [Coherencia("TOT-MOBA-TREN el tren avisa 3 s o mas, arrolla solo sobre las vias y el convoy entregado trae refuerzos")]
+        static List<string> TotMobaTren()
+        {
+            var f = new List<string>();
+            var s = MesaMoba();
+            Apagar(s);
+            var en = s.Heroes[0]; var fuera = s.Heroes[1];   // del mismo bando: no se pelean mientras esperan
+            float avisado = -1f, golpe = -1f;
+            while (s.Tiempo < 70f && golpe < 0f)
+            {
+                en.Pos = new UnityEngine.Vector2(75f, 75f); fuera.Pos = new UnityEngine.Vector2(72f, 72f);
+                en.Vida = en.VidaMax; fuera.Vida = fuera.VidaMax;
+                s.Paso(0.05f);
+                if (avisado < 0f && s.Tren == FaseDeTren.Aviso) avisado = s.Tiempo;
+                if (s.Arrollados > 0 && en.Vida < en.VidaMax) golpe = s.Tiempo;
+            }
+            if (avisado < 0f || golpe < 0f || golpe - avisado < 3f) f.Add($"aviso {avisado:0.0}, golpe {golpe:0.0}");
+            if (en.Vida >= en.VidaMax * 0.9f) f.Add("no arrollo al que estaba en las vias");
+            if (fuera.Vida < fuera.VidaMax) f.Add("golpeo a uno fuera de las vias");
+            // Convoy: un bando solo lo lleva a su muelle y el tren siguiente baja sus refuerzos.
+            while (!s.ConvoyActivo && s.Tiempo < 200f) s.Paso(0.1f);
+            for (int i = 0; i < 400 && s.ConvoyActivo; i++) { en.Pos = s.ConvoyPos; en.Vida = en.VidaMax; en.Viva = true; fuera.Pos = new UnityEngine.Vector2(20f, 20f); s.Paso(0.1f); }
+            if (s.Convoyes[0] != 1) return f.Append("el convoy no se entrego").ToList();
+            int antes = s.Tropas(Bando.Aurora), pasadas = s.Pasadas;
+            while (s.Pasadas == pasadas && s.Tiempo < 400f) s.Paso(0.1f);
+            if (s.Tropas(Bando.Aurora) <= antes) f.Add($"sin refuerzos: {antes} -> {s.Tropas(Bando.Aurora)}");
+            return f;
+        }
     }
 }

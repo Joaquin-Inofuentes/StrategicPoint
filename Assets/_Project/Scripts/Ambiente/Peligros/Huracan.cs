@@ -4,28 +4,40 @@ using SP.Combat;
 
 namespace SP.Ambiente
 {
-    public enum FaseDelHuracan { Calma, Aviso, Rafaga }
+    public enum FaseDelHuracan { Calma, Aviso, Rafaga, Ojo }
 
-    // Huracan de zona: viento constante con rafagas anunciadas que empujan (a cubierto de una pared no), desvian balas, lluvia,
-    // objetos volando que golpean, niebla y relampagos.
+    // Huracan de zona: rafagas anunciadas que empujan (a cubierto de una pared no), desvian balas y tiran objetos; despues de
+    // unas cuantas pasa el ojo (sin viento, se ve y se oye bien) y vuelve la pared soplando para el otro lado. Lluvia y relampagos.
     public sealed class Huracan : Peligro
     {
         public Vector3 Direccion = Vector3.right;
         public float VientoBase = 3f, VientoDeRafaga = 16f;
         public float EmpujeBase = 0.6f, EmpujeDeRafaga = 4.2f;     // m/s sobre los cuerpos al descubierto
-        public float SegundosDeCalma = 6f, SegundosDeAviso = 1.8f, SegundosDeRafaga = 3.5f;
+        public float SegundosDeCalma = 5f, SegundosDeAviso = 3f, SegundosDeRafaga = 3.5f;
         public Vector3 Centro, Tamano = new Vector3(200f, 30f, 200f);
         public float AlcanceDeAbrigo = 2.5f;
         public int DanoDeObjeto = 8;
         public int Objetos = 16;
-        public bool Niebla = true;
+        public bool Niebla = true, Lluvia = true;
+        public int RafagasAntesDelOjo = 3;
+        public float SegundosDeOjo = 10f;
+        public bool DeVuelta { get; private set; }    // despues del ojo la pared sopla al reves
+        public Vector3 Soplo => (DeVuelta ? -Direccion : Direccion).normalized;
+
+        // Lo declarado por fase: densidad de la niebla (visibilidad) y parte del alcance del oido que queda.
+        public static float NieblaDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 0.006f : f == FaseDelHuracan.Rafaga ? 0.034f : f == FaseDelHuracan.Aviso ? 0.022f : 0.017f;
+        public static float OidoDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 1f : f == FaseDelHuracan.Rafaga ? 0.45f : f == FaseDelHuracan.Aviso ? 0.7f : 0.8f;
+        public float EmpujeDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 0f : f == FaseDelHuracan.Rafaga ? EmpujeDeRafaga : f == FaseDelHuracan.Aviso ? Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, 0.25f) : EmpujeBase;
+        public override float OidoEn(Vector3 p) => Expuesto(p) ? OidoDe(Fase) : 1f;
 
         public FaseDelHuracan Fase { get; private set; }
         public float Intensidad { get; private set; }   // 0 calma .. 1 rafaga
         public int Impactos { get; private set; }
         public int Rafagas { get; private set; }
 
-        float reloj, total, relampago, trueno = -1f, golpeados;
+        float reloj, total, relampago, trueno = -1f, sinOjo = 1f, proximaBusqueda;
+        int enTanda;
+        readonly System.Collections.Generic.List<Health> cuerpos = new System.Collections.Generic.List<Health>();
         ParticleSystem lluvia, hojas;
         Transform[] cosas;
         Vector3[] donde;
@@ -40,18 +52,20 @@ namespace SP.Ambiente
             return Mathf.Abs(d.x) <= Tamano.x * 0.5f && Mathf.Abs(d.z) <= Tamano.z * 0.5f && Mathf.Abs(d.y) <= Tamano.y;
         }
 
-        public float Fuerza => Mathf.Lerp(VientoBase, VientoDeRafaga, Intensidad);
-        public override Vector3 VientoEn(Vector3 p) => Contiene(p) ? Direccion.normalized * Fuerza : Vector3.zero;
+        public float Fuerza => Mathf.Lerp(VientoBase * sinOjo, VientoDeRafaga, Intensidad);
+        public bool Expuesto(Vector3 p) => Contiene(p) && !Resguardo.Dentro(p);
+        public override Vector3 VientoEn(Vector3 p) => Expuesto(p) ? Soplo * Fuerza : Vector3.zero;
 
         public bool ACubierto(Health h)
         {
             var c = Afectables.CentroDe(h);
-            return !Afectables.Despejado(c, c - Direccion.normalized * AlcanceDeAbrigo, h.transform);
+            return !Afectables.Despejado(c, c - Soplo * AlcanceDeAbrigo, h.transform);
         }
 
         public override string Aviso(Vector3 p)
         {
-            if (!Contiene(p)) return null;
+            if (!Expuesto(p)) return null;
+            if (Fase == FaseDelHuracan.Ojo) return "EL OJO DEL HURACAN: AVANZA AHORA";
             return Fase == FaseDelHuracan.Aviso ? "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED" : Fase == FaseDelHuracan.Rafaga ? "RAFAGA" : null;
         }
 
@@ -60,6 +74,7 @@ namespace SP.Ambiente
             var d = Direccion.normalized;
             lluvia = KitDeAmbiente.Particulas(transform, "Lluvia", new Color(0.7f, 0.78f, 0.9f, 0.5f), 900, 750f, 0.9f, 0.05f);
             var sh = lluvia.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40f, 1f, 40f);
+            var er = lluvia.emission; er.enabled = Lluvia;
             var v = lluvia.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
             v.x = d.x * 8f; v.y = -20f; v.z = d.z * 8f;
             var r = lluvia.GetComponent<ParticleSystemRenderer>();
@@ -92,9 +107,23 @@ namespace SP.Ambiente
             voz.spatialBlend = 0f;
         }
 
+        // La lluvia y las hojas van con el viento, tambien cuando se da vuelta.
+        void Soplar()
+        {
+            var d = Soplo;
+            var v = lluvia.velocityOverLifetime; v.x = d.x * 8f; v.z = d.z * 8f;
+            var v2 = hojas.velocityOverLifetime; v2.x = d.x * 13f; v2.z = d.z * 13f;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (voz != null && Application.isPlaying) voz.Play();
+        }
+
         Vector3 Sortear(bool cualquiera)
         {
-            var d = Direccion.normalized;
+            var d = Soplo;
             var lado = Vector3.Cross(Vector3.up, d);
             float a = (float)azar.NextDouble(), b = (float)azar.NextDouble(), c = (float)azar.NextDouble();
             float ancho = Mathf.Abs(Vector3.Dot(Tamano, new Vector3(Mathf.Abs(lado.x), 0f, Mathf.Abs(lado.z))));
@@ -105,18 +134,23 @@ namespace SP.Ambiente
         protected override void Avanzar(float dt)
         {
             reloj += dt; total += dt;
-            float dura = Fase == FaseDelHuracan.Calma ? SegundosDeCalma : Fase == FaseDelHuracan.Aviso ? SegundosDeAviso : SegundosDeRafaga;
+            float dura = Fase == FaseDelHuracan.Calma ? SegundosDeCalma : Fase == FaseDelHuracan.Aviso ? SegundosDeAviso : Fase == FaseDelHuracan.Ojo ? SegundosDeOjo : SegundosDeRafaga;
             if (reloj >= dura)
             {
                 reloj = 0f;
-                Fase = (FaseDelHuracan)(((int)Fase + 1) % 3);
+                if (Fase == FaseDelHuracan.Calma) Fase = FaseDelHuracan.Aviso;
+                else if (Fase == FaseDelHuracan.Aviso) { Fase = FaseDelHuracan.Rafaga; Rafagas++; enTanda++; }
+                else if (Fase == FaseDelHuracan.Rafaga) Fase = enTanda >= RafagasAntesDelOjo ? FaseDelHuracan.Ojo : FaseDelHuracan.Calma;
+                else { Fase = FaseDelHuracan.Aviso; DeVuelta = !DeVuelta; enTanda = 0; Soplar(); }
                 if (Fase == FaseDelHuracan.Aviso) SP.Sonido.SonidosDeAmbiente.Huracan();
-                if (Fase == FaseDelHuracan.Rafaga) Rafagas++;
             }
             Intensidad = Mathf.MoveTowards(Intensidad, Fase == FaseDelHuracan.Rafaga ? 1f : Fase == FaseDelHuracan.Aviso ? 0.25f : 0f, dt * 2.5f);
-            voz.volume = (0.35f + 0.65f * Intensidad) * KitDeAmbiente.Volumen;
+            sinOjo = Mathf.MoveTowards(sinOjo, Fase == FaseDelHuracan.Ojo ? 0f : 1f, dt * 1.5f);
+            if (Niebla) RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, NieblaDe(Fase), dt * 0.02f);
+            voz.volume = (0.35f * sinOjo + 0.65f * Intensidad) * KitDeAmbiente.Volumen;
+            var emision = lluvia.emission; emision.rateOverTime = Fase == FaseDelHuracan.Ojo ? 60f : 750f;
 
-            var d = Direccion.normalized;
+            var d = Soplo;
             var camara = Camara();
             SP.Vfx.VfxModos.Lluvia(camara, Centro.y, total);
             lluvia.transform.position = camara + Vector3.up * 12f - d * 7f;
@@ -134,16 +168,23 @@ namespace SP.Ambiente
                 if (Intensidad > 0.5f && total > pegoHasta[i] && Contiene(donde[i]))
                     foreach (var h in Afectables.EnCaja(donde[i], new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity, alcanzados))
                     {
+                        if (!Expuesto(h.transform.position) || ACubierto(h)) continue;
                         Danar(h, DanoDeObjeto); Impactos++; pegoHasta[i] = total + 1.5f;
                         KitDeAmbiente.Estallido(donde[i], new Color(0.5f, 0.4f, 0.25f, 0.9f), 14, 4f, 0.15f, 0.5f);
                         break;
                     }
             }
 
-            // Empuje sobre los cuerpos: se consulta alrededor de la camara y en el centro de la zona (lo lejano no se ve ni importa).
-            float empuje = Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
-            foreach (var h in Afectables.EnRadio(new Vector3(camara.x, Centro.y, camara.z), 45f, alcanzados))
-                if (Contiene(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
+            // Empuje sobre los cuerpos de TODA la zona (no de los que rodean a la camara). Quien esta se consulta dos veces por segundo.
+            if (total >= proximaBusqueda)
+            {
+                proximaBusqueda = total + 0.5f;
+                cuerpos.Clear(); cuerpos.AddRange(Afectables.EnCaja(Centro, new Vector3(Tamano.x * 0.5f, Tamano.y, Tamano.z * 0.5f), Quaternion.identity, alcanzados));
+            }
+            float empuje = Fase == FaseDelHuracan.Ojo ? 0f : Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
+            if (empuje > 0f)
+                foreach (var h in cuerpos)
+                    if (h != null && h.IsAlive && Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
 
             relampago -= dt;
             if (relampago <= -7f - (float)azar.NextDouble() * 6f) { relampago = 0.35f; trueno = 0.9f; }

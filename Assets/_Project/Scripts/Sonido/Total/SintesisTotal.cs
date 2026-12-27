@@ -127,6 +127,11 @@ namespace SP.Sonido
                 case SonidoTotal.HabTorreta: d = Onda(0.42f, t => (Cuadrada(t < 0.2f ? 180f : 260f, t) + r.Blanco() * 0.3f * Mathf.Exp(-30f * (t % 0.2f))) * Env(t, 0.42f, 0.004f, 3f)); break;
                 case SonidoTotal.HabTrampa: d = Onda(0.2f, t => (Metal(2100f, t) + r.Blanco()) * Mathf.Exp(-35f * (t % 0.09f)) * Env(t, 0.2f, 0.001f, 4f)); break;
                 case SonidoTotal.HabDefinitiva: d = Onda(1f, t => (Sierra(110f, t) + Sierra(165.5f, t) + r.Grave(0.05f) * 2f) * Env(t, 1f, 0.25f, 1.8f)); break;
+                case SonidoTotal.HabCanje: d = Onda(0.4f, t => (S(400f + 900f * t, t) + S(1300f - 900f * t, t)) * Env(t, 0.4f, 0.01f, 3f)); break;
+                case SonidoTotal.HabBarrera: d = Onda(0.5f, t => (Metal(130f, t) + r.Grave(0.3f) * Mathf.Exp(-12f * t)) * Env(t, 0.5f, 0.003f, 5f)); break;
+                case SonidoTotal.HabTren: d = Onda(1.1f, t => (Sierra(196f, t) + Sierra(247f, t)) * Mathf.Clamp01(t * 12f) * Mathf.Clamp01((1.1f - t) * 8f)); break;
+                case SonidoTotal.HabSenuelo: d = Onda(0.4f, t => S(880f + 160f * S(14f, t), t) * Env(t, 0.4f, 0.02f, 4f)); break;
+                case SonidoTotal.HabRevelar: d = Notas(0.07f, 0.4f, 6f, Campana, 988f, 1319f, 1976f); break;
                 case SonidoTotal.MobaRayo: d = Onda(0.2f, t => (r.Blanco() * (S(60f, t) > 0f ? 1f : 0.2f) + 0.4f * Cuadrada(2300f - 6000f * t, t)) * Env(t, 0.2f, 0.001f, 10f)); break;
                 case SonidoTotal.MobaSalto: d = Barrido(0.18f, 300f, 1100f, 9f); break;
                 case SonidoTotal.MobaCuracion: d = Barrido(0.36f, 620f, 930f, 5f, 0.06f, 0.1f); break;

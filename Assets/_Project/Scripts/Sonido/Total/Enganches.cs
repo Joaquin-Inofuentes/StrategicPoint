@@ -20,6 +20,11 @@ namespace SP.Sonido
                 case Moba.FormaDeHabilidad.SobreEnemigo: return SonidoTotal.HabSobreEnemigo;
                 case Moba.FormaDeHabilidad.CurarAliado: return SonidoTotal.HabCurar;
                 case Moba.FormaDeHabilidad.Torreta: return SonidoTotal.HabTorreta;
+                case Moba.FormaDeHabilidad.Canje: return SonidoTotal.HabCanje;
+                case Moba.FormaDeHabilidad.Barrera: return SonidoTotal.HabBarrera;
+                case Moba.FormaDeHabilidad.LlamarTren: return SonidoTotal.HabTren;
+                case Moba.FormaDeHabilidad.Senuelo: return SonidoTotal.HabSenuelo;
+                case Moba.FormaDeHabilidad.Revelar: return SonidoTotal.HabRevelar;
                 default: return SonidoTotal.HabTrampa;
             }
         }
@@ -44,6 +49,7 @@ namespace SP.Sonido
                 case Moba.TipoDeEvento.Curacion: if (cerca > 0f) AudioTotal.Tocar(SonidoTotal.MobaCuracion, cerca * 0.4f); break;
                 case Moba.TipoDeEvento.SubeNivel: if (e.Unidad == yo) AudioTotal.Tocar(SonidoTotal.MobaSubeNivel, 0.8f); break;
                 case Moba.TipoDeEvento.Anuncio: AudioTotal.Tocar(SonidoTotal.MobaAnuncio, 0.6f); break;
+                case Moba.TipoDeEvento.Aviso: if (cerca > 0f) AudioTotal.Tocar(SonidoTotal.AvisoEnemigo, 0.4f + 0.4f * cerca); break;
                 case Moba.TipoDeEvento.Muerte: if (e.Unidad == yo) AudioTotal.Tocar(SonidoTotal.MobaCaida, 0.8f); break;
             }
         }

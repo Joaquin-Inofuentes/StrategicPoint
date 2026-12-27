@@ -76,17 +76,29 @@ namespace SP.Ambiente
             return ps;
         }
 
-        // Estallido de una vez (impactos, explosiones): se destruye solo.
+        // Estallido de una vez (impactos, explosiones): sale de un grupo fijo que se reutiliza (tope de 24 a la vez).
+        public const int TopeDeEstallidos = 24;
+        static readonly ParticleSystem[] estallidos = new ParticleSystem[TopeDeEstallidos];
+        static int proximoEstallido;
+
         public static void Estallido(Vector3 donde, Color color, int cuantas, float velocidad, float tamano, float vida)
         {
             if (!Application.isPlaying) return;
-            var ps = Particulas(null, "Estallido", color, cuantas, 0f, vida, tamano, velocidad);
+            int i = proximoEstallido; proximoEstallido = (i + 1) % TopeDeEstallidos;
+            var ps = estallidos[i];
+            if (ps == null) ps = estallidos[i] = Particulas(null, "Estallido", color, 128, 0f, vida, tamano, velocidad);
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ps.transform.position = donde;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = tamano * 0.3f;
-            var main = ps.main; main.startSpeed = new ParticleSystem.MinMaxCurve(velocidad * 0.3f, velocidad);
+            var main = ps.main;
+            main.startColor = color; main.startLifetime = vida; main.startSize = new ParticleSystem.MinMaxCurve(tamano * 0.6f, tamano * 1.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(velocidad * 0.3f, velocidad);
+            ps.Play();
             ps.Emit(cuantas);
-            UnityEngine.Object.Destroy(ps.gameObject, vida + 0.2f);
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { materiales.Clear(); sonidos.Clear(); System.Array.Clear(estallidos, 0, TopeDeEstallidos); proximoEstallido = 0; }
 
         public static GameObject Caja(Transform padre, string nombre, Vector3 pos, Vector3 tam, Material m, bool solida, Vector3? giro = null)
         {
@@ -138,7 +150,13 @@ namespace SP.Ambiente
 
         public static void SonarEn(string id, Vector3 donde, float volumen = 1f)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(Sonido(id), donde, volumen * Volumen);
+            // No PlayClipAtPoint: su caida logaritmica desde 1 m deja un aviso a 25 m en un 4 % de volumen.
+            if (!Application.isPlaying) return;
+            var go = new GameObject("son_" + id);
+            go.transform.position = donde;
+            var a = Fuente(go.transform, id, false, 140f, volumen);
+            a.Play();
+            UnityEngine.Object.Destroy(go, a.clip.length + 0.1f);
         }
 
         public static AudioClip Sonido(string id)
@@ -187,6 +205,9 @@ namespace SP.Ambiente
             float d = Vector3.Distance(donde, Oyente);
             if (d < radio) fuerza = Mathf.Min(1f, Mathf.Max(fuerza, cuanta * (1f - d / radio)));
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { fuerza = 0f; Oyente = Vector3.zero; }
 
         public static float Tomar(float dt) { float f = fuerza; fuerza = Mathf.MoveTowards(fuerza, 0f, dt * 1.6f); return f; }
     }
