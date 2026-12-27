@@ -69,7 +69,7 @@ namespace SP.Moba
                 case FormaDeHabilidad.Senuelo:
                 {
                     punto = MapaMoba.Sacar(h.Pos + dir * Mathf.Min(dist, a.Alcance), 0.8f);
-                    var t = Nueva(UnidadLibre(), h.Bando, TipoDeUnidad.Ingenio, punto, 150f + 50f * rango + h.Poder * 0.5f);
+                    var t = Nueva(UnidadLibre(), h.Bando, TipoDeUnidad.Ingenio, punto, 80f + 30f * rango + h.Poder * 0.3f);
                     t.Clase = 1; t.Radio = 0.8f; t.Vence = Tiempo + a.Duracion; t.Dueno = h;
                     break;
                 }
@@ -135,7 +135,7 @@ namespace SP.Moba
                 case FormaDeHabilidad.Torreta:
                 {
                     punto = MapaMoba.Sacar(h.Pos + dir * Mathf.Min(dist, a.Alcance), 0.8f);
-                    var t = Nueva(UnidadLibre(), h.Bando, TipoDeUnidad.Ingenio, punto, 300f + 60f * rango + h.Poder);
+                    var t = Nueva(UnidadLibre(), h.Bando, TipoDeUnidad.Ingenio, punto, 240f + 45f * rango + h.Poder);
                     t.Ataque = dano; t.Alcance = a.Radio; t.Periodo = 0.9f; t.Radio = 0.7f; t.Vence = Tiempo + a.Duracion; t.Dueno = h;
                     break;
                 }
