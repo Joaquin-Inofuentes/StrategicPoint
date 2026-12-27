@@ -99,9 +99,9 @@ namespace SP.EditorTools
                 float n = Adaptacion.Controlador.Nivel;
                 var f = Adaptacion.Actual;
                 if (Mathf.Abs(n) > 1f || Mathf.Abs(n - previo) > ControladorAdaptativo.PasoMaximo + 1e-4f
-                    || f.Dano < 0.7f - 1e-4f || f.Dano > 1f + ControladorAdaptativo.SubeDano + 1e-4f || f.Cantidad < 0.75f - 1e-4f || f.Cantidad > 1f + ControladorAdaptativo.SubeCantidad + 1e-4f
-                    || f.Agresividad < 0.8f - 1e-4f || f.Agresividad > 1f + ControladorAdaptativo.SubeRitmo + 1e-4f || f.Punteria < 0.8f - 1e-4f || f.Punteria > 1f + ControladorAdaptativo.SubeRitmo + 1e-4f
-                    || f.Ayuda < 1f || f.Ayuda > 1.35f + 1e-4f) EnLimites = false;
+                    || f.Dano < 1f - ControladorAdaptativo.BajaDano - 1e-4f || f.Dano > 1f + ControladorAdaptativo.SubeDano + 1e-4f || f.Cantidad < 1f - ControladorAdaptativo.BajaCantidad - 1e-4f || f.Cantidad > 1f + ControladorAdaptativo.SubeCantidad + 1e-4f
+                    || f.Agresividad < 1f - ControladorAdaptativo.BajaRitmo - 1e-4f || f.Agresividad > 1f + ControladorAdaptativo.SubeRitmo + 1e-4f || f.Punteria < 1f - ControladorAdaptativo.BajaPunteria - 1e-4f || f.Punteria > 1f + ControladorAdaptativo.SubeRitmo + 1e-4f
+                    || f.Ayuda < 1f || f.Ayuda > 1f + ControladorAdaptativo.SumaAyuda + 1e-4f) EnLimites = false;
                 if (!Mathf.Approximately(n, previo))
                 {
                     int s = n > previo ? 1 : -1;
@@ -182,6 +182,21 @@ namespace SP.EditorTools
                     if (!p.EnLimites) fallas += $"{h.Nombre}: fuera de limites o paso; ";
                     if (p.CambiosPorMinuto > 2) fallas += $"{h.Nombre}: {p.CambiosPorMinuto} cambios de sentido en un minuto; ";
                 }
+            return fallas;
+        }
+
+        // Auditoria A06-01: en olas la adaptativa mataba al grupo que sin ella pasaba. Los que juegan bien no pueden llegar menos lejos.
+        [Coherencia("TOT-DDA-JUSTA-OLAS")]
+        static string DificultadAdaptativaJustaEnOlas()
+        {
+            var fallas = "";
+            foreach (var h in new[] { Habilidades[1], Habilidades[2] })
+            {
+                List<ResultadoDeBot> a = Diez(h, false), b = Diez(h, true);
+                int sin = a.Count(x => x.Gano), con = b.Count(x => x.Gano);
+                double olasSin = a.Average(x => (double)x.Superadas), olasCon = b.Average(x => (double)x.Superadas);
+                if (con < sin - 1 || olasCon < olasSin - 0.5) fallas += $"{h.Nombre}: gana {sin}/10 -> {con}/10, olas {olasSin:0.0} -> {olasCon:0.0}; ";
+            }
             return fallas;
         }
     }

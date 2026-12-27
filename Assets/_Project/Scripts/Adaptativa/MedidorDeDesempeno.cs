@@ -14,7 +14,7 @@ namespace SP.Adaptativa
     // escena conserva el nivel; cambiar de escena lo vuelve a cero.
     public sealed class MedidorDeDesempeno : MonoBehaviour
     {
-        public const float Periodo = 10f, CadaMuestra = 0.5f, CalmaEntreEncuentros = 8f;
+        public const float Periodo = 10f, PeriodoEnApuros = 4f, CadaMuestra = 0.5f, CalmaEntreEncuentros = 8f;
         // Tiempos de referencia por objetivo: una ola y una etapa de capitulo.
         public const float SegundosPorOla = 90f, SegundosPorEtapa = 150f;
 
@@ -111,10 +111,21 @@ namespace SP.Adaptativa
             subs.Clear();
         }
 
+        // Los capitulos de una misma campania comparten nivel; la pantalla de carga no cuenta; el menu u otro modo lo borran.
+        public static string Familia(string escena)
+        {
+            if (escena == "SC_Loading") return null;
+            if (escena.StartsWith("SC_Zombi_N", StringComparison.Ordinal)) return "zombis";
+            if (escena.StartsWith("SC_Nivel", StringComparison.Ordinal) || escena == "SC_Gameplay" || escena == "SC_Operacion") return "campania";
+            return escena;
+        }
+
         void AlCargarEscena(Scene s, LoadSceneMode m)
         {
             if (m != LoadSceneMode.Single) return;
-            if (s.name != escena) { Adaptacion.Reiniciar(); escena = s.name; }
+            var f = Familia(s.name);
+            if (f != null && f != escena) { Adaptacion.Reiniciar(); escena = f; }
+            else Adaptacion.EntreEncuentros();   // capitulo siguiente o reintento: el nivel sigue
             superviviente = null; soldado = null; olas = null; nivel = null; externa = medida = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = ultimoCombate = 0f;
             DificultadAdaptativa.Habilitada = Adaptacion.Activada;
             Vaciar();
@@ -135,14 +146,17 @@ namespace SP.Adaptativa
             // Calma de verdad: estar 8 s a cubierto tirando no es "entre encuentros".
             if (tiros + aciertos > combatePrevio) { combatePrevio = tiros + aciertos; ultimoCombate = reloj; }
             if (reloj - Mathf.Max(ultimoDano, ultimoCombate) >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
-            if (reloj < proxima) return;
+            // En apuros se evalua antes: ayudar no puede esperar el periodo entero.
+            float pasado = reloj - (proxima - Periodo);
+            bool apuro = caidas > 0 || caidasDeEscuadra > 0 || danoRecibido > 0.35f;
+            if (reloj < proxima && !(apuro && pasado >= PeriodoEnApuros)) return;
             if (muestras > 0)
             {
                 var m = new Muestra
                 {
                     Vida = sumaVida / muestras, Recursos = sumaRecursos / muestras, Caidas = caidas, CaidasDeEscuadra = caidasDeEscuadra,
                     Tiros = tiros, Aciertos = Mathf.Min(aciertos, tiros), SegundosSinDano = reloj - ultimoDano,
-                    DanoPorMinuto = danoRecibido * 60f / Periodo, Botiquines = botiquines, RitmoDeObjetivo = ritmoDeObjetivo,
+                    DanoPorMinuto = danoRecibido * 60f / Mathf.Max(PeriodoEnApuros, pasado), Botiquines = botiquines, RitmoDeObjetivo = ritmoDeObjetivo,
                 };
                 if (m.HayCombate(Periodo)) Adaptacion.Evaluar(modo, m);
             }
@@ -185,6 +199,15 @@ namespace SP.Adaptativa
                 soldado = null;
                 foreach (var s in ActorRegistry.All)
                     if (s != null && s.Brain != null && s.Brain.IsPossessedByPlayer && s.Health != null && s.Health.IsAlive) { soldado = s; municionMaxima = 0; break; }
+            }
+            // Sin soldado poseido (vista de mando, piloto automatico) se mide al primero de la escuadra en pie.
+            if (soldado == null)
+                foreach (var s in ActorRegistry.All)
+                    if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive) { soldado = s; municionMaxima = 0; break; }
+            if (dominio)
+            {
+                var t = SP.Dominio.DominioDirector.Activo.Tablero;
+                if (t != null) ritmoDeObjetivo = (t.Puntos(TeamId.Player) + 200f) / (t.Puntos(TeamId.Enemy) + 200f);
             }
             if (soldado == null) return true;   // entre una caida y el cambio de soldado: lo contado se conserva
             jugadorId = soldado.Id;
