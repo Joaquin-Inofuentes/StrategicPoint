@@ -178,7 +178,7 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 
 ### SOL-14 SIGILO — Francotirador
 - Firma: `fusil_de_cerrojo_antimaterial+extrema+camuflaje_y_cambio_de_nido+un_tiro_letal+cerrojo_lento`. Proporciones: `0.9,1.0,1.2,0.8,0.8,1.2,1.1,2.2`.
-- Equipo (silueta): Capa de tiras colgantes (ghillie) que hace del cuerpo un montículo irregular desde la cabeza a las pantorrillas; fusil de 1,6 m con freno de boca grande.
+- Equipo (silueta): Capa de tiras colgantes (ghillie) con una joroba de ramas de 50 cm detrás de la cabeza y los hombros (montículo asimétrico de perfil, hasta las pantorrillas); fusil de 1,6 m con freno de boca grande.
 - Porte: Fusil a lo largo del cuerpo, casi arrastrando la punta.
 - Clip `cuerpo_a_tierra`: 4,0 s: se deja caer a cuerpo a tierra (cuerpo entero horizontal), codos apoyados, piernas abiertas en V, acciona el cerrojo con la derecha en un pequeño círculo, respira (torso sube y baja una vez) y repta de lado medio metro.
 - Decisión: Quieto y sin disparar hasta tener blanco >30 m; prioriza al que esté apuntando a un aliado; después de un tiro repta a otro nido a 6 m.
@@ -190,7 +190,7 @@ recon-06|SOL-18|Buzo tactico|MEDUSA|118|arpon+muy_corta+emboscada_desde_el_agua+
 - Firma: `telemetro_y_subfusil+larga+puesto_de_observacion+corrige_punteria_aliada+indefenso_observando`. Proporciones: `1.0,1.15,0.85,1.3,1.25,0.85,1.0,0.2`.
 - Equipo (silueta): Telémetro de coincidencia: barra horizontal de 1 m a la altura de los ojos con un objetivo grueso en cada punta, sobre arnés; trípode corto colgado atrás.
 - Porte: Las dos manos en los extremos de la barra, codos abiertos como alas.
-- Clip `medir_distancia`: 3,0 s simétrico en plano horizontal a la altura de la cabeza: gira barra, cabeza y torso juntos 60 grados a un lado y a otro en tres saltos, gira las dos perillas en sentido opuesto, levanta una mano con dedos contando; piernas quietas y juntas.
+- Clip `medir_distancia`: 3,0 s vertical y sagital: toma tres medidas a tres alturas (de pie, media sentadilla, cuclillas) sin girar el torso, sube y baja la barra, gira las dos perillas en sentido opuesto y al final levanta una mano contando con los dedos; pies juntos.
 - Decisión: Se ubica detrás de la línea aliada (nunca por delante del aliado más retrasado) y elige el blanco al que apuntan más aliados.
 - Habilidad: Corrección: aliados a 15 m tienen dispersión x0,6 contra el blanco medido.
 - Hecho de arena: Tres aliados con dispersión 1,0 pasan a <=0,65 mientras mide, y vuelve a 1,0 al alejarlo.
@@ -240,7 +240,7 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 
 ### SOL-19 SIEMBRA — Minador
 - Firma: `minas_antipersona+corta+minar_el_paso+campo_minado+lento_para_sembrar`. Proporciones: `0.85,1.15,1.0,0.85,1.0,1.15,1.15,1.8`.
-- Equipo (silueta): Torre de seis discos de mina apilados en un bastidor a la espalda, que supera la cabeza en 40 cm.
+- Equipo (silueta): Columna angosta de seis discos de mina de canto, uno sobre otro, en un bastidor a la espalda que supera la cabeza en 40 cm (no más ancha que el torso).
 - Porte: Una mina plana contra la cadera derecha, palita en la izquierda.
 - Clip `sembrar_mina`: 2,8 s: paso atrás en cuclillas, cava con la izquierda tres golpes cortos en el piso, saca un disco por encima del hombro, lo apoya con las dos manos, lo cubre barriendo y retrocede dos pasos de espaldas; la cabeza mira siempre hacia el enemigo.
 - Decisión: Predice la recta entre enemigos y aliados, coloca minas a 3 m una de otra en ese paso mientras el enemigo esté a >10 m; si se acerca se pone detrás del campo.
@@ -260,7 +260,7 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 
 ### SOL-21 MECHA — Demoliciones
 - Firma: `cargas_y_detonador+media+colocar_y_detonar+explosion_a_distancia+vulnerable_al_colocar`. Proporciones: `1.1,0.85,0.9,1.15,1.1,0.85,0.95,0.9`.
-- Equipo (silueta): Carrete de cable como una rueda de 70 cm a la espalda, visible de perfil; caja detonadora con émbolo en T delante del pecho.
+- Equipo (silueta): Carrete de cable como rueda de 80 cm plana contra la espalda, de frente (asoma a ambos lados del torso, de canto en el perfil); caja detonadora con émbolo en T delante del pecho.
 - Porte: Caja contra el vientre con la izquierda, derecha sobre el émbolo.
 - Clip `girar_carrete_y_detonar`: 3,2 s: camina de espaldas desenrollando (manivela circular con la mano a la espalda), apoya la caja en el piso, sube el émbolo tirando con las dos manos hasta la frente, lo hunde con todo el peso cayendo sobre las rodillas y se tapa la cabeza.
 - Decisión: Elige una cobertura que use el enemigo, se acerca, pega la carga, retrocede 10 m y solo detona cuando hay al menos 2 enemigos en el radio.
@@ -292,7 +292,7 @@ ingenieros-06|SOL-24|Lanzallamas|BRASA|124|lanzallamas+muy_corta+limpiar_pasillo
 - Firma: `lanzallamas+muy_corta+limpiar_pasillos+prende_fuego+tanque_explosivo`. Proporciones: `0.95,1.25,0.95,0.75,0.8,1.0,1.1,1.0`.
 - Equipo (silueta): Tres tanques esféricos en triángulo mucho más anchos que la espalda, manguera gruesa en lazo y lanza larga con llama piloto; capucha ignífuga cilíndrica.
 - Porte: Lanza baja con dos manos separadas, hombro adelantado.
-- Clip `rociar_en_abanico`: 2,6 s: de pie de costado con pies muy abiertos, la lanza traza un ocho horizontal a la altura de la cadera; el torso se inclina atrás contra el empuje y la cabeza se aparta del calor; termina golpeando la válvula a la espalda.
+- Clip `rociar_en_abanico`: 2,6 s: pie adelantado, tres latigazos de la lanza de arriba de la cabeza hacia el piso (plano sagital, sin barrido lateral), el torso cae con cada uno y se echa atrás contra el empuje; termina golpeando la válvula a la espalda con la izquierda.
 - Decisión: Busca el estrechamiento entre muros más cercano al enemigo y lo incendia; si hay aliados dentro del cono no dispara; con vida <30 % suelta los tanques y huye.
 - Habilidad: Fuego persistente en el suelo 6 s (10 de daño por segundo).
 - Hecho de arena: Tres enemigos obligados a pasar por un hueco de 3 m: los tres reciben daño continuo del suelo aun después de que dejó de rociar.
@@ -334,7 +334,7 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 - Firma: `balancin_de_cajas+contacto+reponer_la_linea+recarga_aliados+se_mueve_lento`. Proporciones: `0.8,1.25,1.35,0.8,1.0,1.3,1.25,1.0`.
 - Equipo (silueta): Balancín: pértiga de 1,8 m sobre los hombros con dos cajones colgando de cadenas a la altura de las rodillas.
 - Porte: Antebrazos encima de la pértiga, como yugo.
-- Clip `repartir_cargadores`: 2,4 s: se agacha recto hasta apoyar los cajones, mano derecha abre tapa, lanza cargadores de abajo arriba alternando derecha e izquierda en arcos hacia los lados, se levanta empujando con las piernas.
+- Clip `repartir_cargadores`: 2,4 s erguido: da media vuelta sobre sí mismo para presentar un cajón y después el otro (pértiga girando en planta), lanza cargadores hacia atrás por encima del hombro alternando manos y acomoda la pértiga con un salto corto de hombros; no se agacha.
 - Decisión: Ronda de reparto: visita a los aliados en orden de circuito, adelantando al que esté recargando.
 - Habilidad: Reponer munición completa y quitar la recarga de aliados a 2 m.
 - Hecho de arena: Tres aliados con el arma vacía en posiciones separadas: los tres quedan con cargador lleno en <14 s.
@@ -352,7 +352,7 @@ sanidad-06|SOL-30|Conductor|VOLANTE|130|carretilla_motorizada+media+transportar_
 
 ### SOL-29 CANTIMPLORA — Abastecedor
 - Firma: `torre_de_provisiones+corta+puesto_de_reparto+deja_cajas+tarda_en_descargar`. Proporciones: `0.85,1.1,1.0,1.0,1.2,1.15,1.35,2.2`.
-- Equipo (silueta): Portacargas en torre: cajas y bidones escalonados más altos que un segundo cuerpo, con ollas colgando a los costados y manta arriba.
+- Equipo (silueta): Portacargas en T: torre de bultos más alta que la cabeza rematada por una tabla de 1,2 m de ancho con ollas colgando de las puntas y manta enrollada encima.
 - Porte: Pulgares en las correas, doblado bajo el peso.
 - Clip `descargar_fardo`: 3,6 s: se sienta hacia atrás de golpe, suelta correas, gira el tronco a la derecha y baja tres bultos en semicírculo horizontal hasta la izquierda, se seca la frente y se incorpora en dos tiempos con las manos en las rodillas.
 - Decisión: Elige el punto tapado equidistante de los aliados, planta la caja allí y vuelve a la retaguardia; repone cuando la caja se agota.
@@ -384,7 +384,7 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 
 ### SOL-31 SABLE — Oficial
 - Firma: `pistola_y_sable+corta+ordenar_foco+concentra_el_fuego+blanco_prioritario`. Proporciones: `1.2,1.0,0.95,1.2,1.0,1.15,0.8,0.0`.
-- Equipo (silueta): Capa larga y ancha hasta las pantorrillas, gorra de plato muy ancha y sable desenvainado.
+- Equipo (silueta): Hemicapa rígida solo desde el hombro izquierdo, volada 1 m hacia atrás hasta las pantorrillas (lado derecho descubierto), gorra de plato muy ancha y sable desenvainado.
 - Porte: Sable apoyado en el hombro derecho, pistola en la izquierda, erguido.
 - Clip `senalar_con_sable`: 2,8 s: alza el sable vertical sobre la cabeza, lo baja en corte amplio hasta extenderlo horizontal al frente, mantiene, sacude la capa con la izquierda hacia atrás; un pie adelantado, mentón arriba.
 - Decisión: Elige el enemigo que más daño hizo en los últimos segundos y ordena foco; no cambia la orden hasta que caiga.
@@ -424,7 +424,7 @@ mando-06|SOL-36|Operador de dron|ZANGANO|136|dron_cuadricoptero+muy_larga+pilota
 
 ### SOL-35 PALOMA — Mensajero
 - Firma: `bicicleta_plegable_y_pistola+media+llevar_partes+velocidad_y_relevo+casi_sin_blindaje`. Proporciones: `1.25,0.8,0.85,1.0,1.0,0.85,0.85,1.5`.
-- Equipo (silueta): Bicicleta plegada en la espalda (dos ruedas grandes visibles de perfil) y bolsa de correo cruzada.
+- Equipo (silueta): Bicicleta plegada vertical en la espalda, una rueda sobre la otra (la de arriba supera la cabeza, la de abajo a la altura de la cadera), y bolsa de correo cruzada.
 - Porte: Manos en la correa de la bolsa, trote.
 - Clip `entregar_parte`: 1,4 s muy rápido: sprint en el lugar con rodillas altas, frena en zancada, mete la derecha en la bolsa, extiende el sobre con reverencia corta, saluda con la mano a la sien y gira sobre un pie para salir.
 - Decisión: Corre entre el emisor y el aliado aislado más lejano, siempre por el lado de los muros opuesto al enemigo; nunca para a tirar.
@@ -468,7 +468,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 - Firma: `perro_y_pistola+corta+soltar_el_perro+el_perro_inmoviliza+depende_del_perro`. Proporciones: `1.15,0.95,1.2,1.0,1.0,0.95,0.9,1.2`.
 - Equipo (silueta): Perro pastor de 60 cm de alzada adelantado al costado con correa tensa; manga de mordida cilíndrica muy gruesa en el brazo izquierdo.
 - Porte: Correa en la derecha, manga levantada delante.
-- Clip `soltar_correa`: 2,6 s asimétrico y bajo: se inclina a la altura del perro, acaricia dos veces, suelta el mosquetón y lanza el brazo derecho adelante en un barrido rasante, silba con dos dedos y trota de lado.
+- Clip `soltar_correa`: 2,6 s asimétrico: el perro tira y lo arrastra en tres zancadas bruscas con el torso echado atrás, clava los talones, suelta el mosquetón, silba con dos dedos y revolea la correa sobre la cabeza.
 - Decisión: Suelta el perro al enemigo más aislado y él dispara a otro distinto; si el perro recibe daño lo llama.
 - Habilidad: Perro: corre 8 m/s, muerde 15 y deja al blanco sin moverse ni disparar mientras lo sujeta.
 - Hecho de arena: Un tirador enemigo que hostiga a un aliado deja de hacer daño 4 s mientras el perro lo sujeta a 18 m.
@@ -486,7 +486,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 
 ### SOL-40 GARROCHA — Cazador de tanques
 - Firma: `pertiga_con_carga_hueca+contacto+emboscada_y_estocada+revienta_al_pesado+suicida_si_falla`. Proporciones: `1.25,1.0,1.25,0.95,0.9,1.2,1.0,1.5`.
-- Equipo (silueta): Pértiga de 2,4 m con cono de carga hueca de 40 cm en la punta y un abanico de ramas sobre la espalda.
+- Equipo (silueta): Pértiga de 2,4 m con cono de carga hueca de 40 cm en la punta, contrapeso en disco en la cola y rodilleras gruesas.
 - Porte: Pértiga bajo la axila como lanza.
 - Clip `estocada_de_pertiga`: 2,0 s: agazapado, retrasa la lanza lentamente con las dos manos hasta atrás, explota en tres pasos largos lineales y estocada con el brazo delantero extendido, rueda hacia atrás; cabeza pegada al asta.
 - Decisión: Ignora a los que tengan menos de 300 de vida máxima; se oculta tras el muro que el pesado vaya a pasar y ataca cuando está a <4 m.
@@ -506,7 +506,7 @@ especiales-06|SOL-42|Interrogador|FAROL|142|porra_y_foco+corta+aislar_y_capturar
 
 ### SOL-42 FAROL — Interrogador
 - Firma: `porra_y_foco+corta+aislar_y_capturar+ciega_y_hace_confesar+no_mata`. Proporciones: `0.95,1.1,0.85,1.2,1.1,1.0,1.1,1.7`.
-- Equipo (silueta): Lámpara de pantalla cónica de 50 cm en un brazo sobre el hombro, silla plegable atada a la espalda y gabardina.
+- Equipo (silueta): Lámpara de pantalla cónica de 50 cm en un brazo sobre el hombro, silla plegable atada a la espalda y chaleco ceñido (sin abrigo largo).
 - Porte: Manos a la espalda, encorvado, la porra colgando.
 - Clip `encender_foco`: 4,0 s lento: baja el brazo de la lámpara hasta la altura de la cara, camina en semicírculo alrededor de un punto con las manos atrás, se inclina bruscamente, golpea la palma con la porra y se endereza frotándose el mentón.
 - Decisión: Busca al enemigo más separado de sus compañeros, se acerca por la sombra, lo deslumbra y lo retiene sin matarlo; con la confesión marca al resto.
@@ -548,7 +548,7 @@ terreno-06|SOL-48|Jinete|HERRADURA|148|sable_y_caballo+variable+carga_a_caballo+
 
 ### SOL-45 LIANA — Machetero de selva
 - Firma: `machete+contacto+abre_senda+corta_obstaculos+sin_tiro`. Proporciones: `0.9,1.15,1.25,0.9,1.0,1.2,0.9,1.9`.
-- Equipo (silueta): Sombrero cónico de 90 cm, fardo de hojas de palma en abanico a la espalda y machete de 70 cm.
+- Equipo (silueta): Cabeza descubierta con vincha, fardo de hojas de palma en abanico de 1,4 m de ancho a la espalda (a la altura de los hombros) y machete de 70 cm.
 - Porte: Machete bajo en la derecha, izquierda apartando.
 - Clip `machetear_en_cruz`: 1,6 s: tajos cruzados en X (arriba derecha a abajo izquierda y al revés), cada uno con un paso corto de ese lado, la izquierda aparta a la altura de la cara; torso gira 40 grados por tajo.
 - Decisión: Va en línea recta al enemigo cortando lo que estorbe; se agacha y espera en la maleza si el enemigo mira hacia él.
@@ -650,7 +650,7 @@ tripulaciones-06|SOL-54|Paracaidista de carga|BULTO|154|contenedor_lanzable+larg
 
 ### SOL-54 BULTO — Paracaidista de carga
 - Firma: `contenedor_lanzable+larga+abastece_desde_fuera+lanza_equipo_pesado+desarmado_cargando`. Proporciones: `0.95,1.25,0.95,0.75,1.0,1.25,1.0,0.0`.
-- Equipo (silueta): Contenedor cúbico de 80 cm sobre patines en la espalda, sobre él el paracaídas enrollado y cintas colgando.
+- Equipo (silueta): Contenedor cúbico de 80 cm en la espalda sobre dos patines largos que bajan hasta las pantorrillas, paracaídas enrollado encima y cintas colgando.
 - Porte: Manos en las cinchas sobre el pecho.
 - Clip `lanzar_contenedor`: 2,8 s: gira de espaldas al destino, flexiona, empuja con las dos manos sobre la cabeza hacia atrás como catapulta con salto de ambos pies, hace seña de pulgar en alto con el brazo girando en molinete.
 - Decisión: Localiza al aliado cercado sin ruta, lanza por encima del muro y vuelve a cargar; no entra al combate.
@@ -672,9 +672,9 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 
 ### SOL-55 HORCA — Miliciano
 - Firma: `escopeta_de_caza_y_horca+corta+en_turba+valor_en_grupo+huye_si_queda_solo`. Proporciones: `0.9,1.1,1.0,0.8,1.15,1.1,1.25,1.2`.
-- Equipo (silueta): Placa de cartel vial octogonal como peto, olla como casco y horca de tres dientes vertical que pasa la cabeza.
+- Equipo (silueta): Placa de cartel vial octogonal como peto, pañuelo anudado plano en la cabeza y horca de tres dientes de 50 cm de ancho que pasa la cabeza.
 - Porte: Horca en la izquierda, escopeta quebrada en la derecha.
-- Clip `blandir_horca`: 2,0 s: levanta la horca con ambos brazos y la sacude arriba tres veces gritando, saltitos de pies juntos, la clava adelante a la altura del vientre y retrocede.
+- Clip `blandir_horca`: 2,0 s: golpea dos veces el piso con el mango de la horca, gira la cabeza a izquierda y derecha buscando vecinos, hace seña de "vengan" con el brazo derecho por detrás y adelanta un paso encorvado.
 - Decisión: Cuenta aliados a 8 m: con 2 o más carga en grupo; con menos, corre al compañero más cercano sin disparar.
 - Habilidad: Turba: daño x1,5 con dos o más aliados cerca.
 - Hecho de arena: Solo corre hasta juntarse con dos aliados lejanos y recién entonces derriba a un enemigo de 200.
@@ -682,7 +682,7 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 
 ### SOL-56 PONCHO — Guerrillero
 - Firma: `fusil_viejo_y_trampas+media+golpe_y_dispersion+trampa_de_cable+poco_aguante`. Proporciones: `1.1,0.9,1.1,1.0,0.85,1.25,1.0,1.8`.
-- Equipo (silueta): Poncho en rombo que cubre brazos y llega a las rodillas (frente triangular ancho), pañuelo con colas largas a la nuca.
+- Equipo (silueta): Poncho corto en rombo horizontal de 1,4 m de punta a punta a la altura de los codos, que termina en la cadera (piernas descubiertas, casi plano de perfil), pañuelo con colas largas a la nuca.
 - Porte: Fusil oculto bajo el poncho, asomando la boca.
 - Clip `tender_cable`: 2,8 s: en cuclillas estira el cable lateralmente abriendo los brazos de par en par, ata a la izquierda, rueda hacia la derecha, se echa el poncho sobre la cabeza y queda bulto.
 - Decisión: Pone el cable entre él y el enemigo, dispara una vez para provocar y huye de modo que el perseguidor cruce el cable.
@@ -714,7 +714,7 @@ irregulares-06|SOL-60|Recluta|NOVATO|160|fusil_prestado+corta+pega_al_veterano+a
 - Firma: `fusil_y_campana+media_larga+guardia_fija+alarma_temprana+no_persigue`. Proporciones: `1.25,1.2,0.9,1.2,0.9,0.95,1.3,0.1`.
 - Equipo (silueta): Capote acampanado hasta los tobillos con capucha alta, farol al extremo de un palo en alto y campana colgando.
 - Porte: Palo del farol en la izquierda, fusil al hombro.
-- Clip `ronda_con_farol`: 4,0 s: ronda lenta de cuatro pasos, sube el farol muy alto y lo pendula de lado a lado, hace visera con la mano, golpea la campana con la culata tres veces.
+- Clip `ronda_con_farol`: 4,0 s: camina cuatro pasos en cuadrado girando en cada esquina, farol quieto en alto, hace visera con la mano y tira tres veces hacia abajo de la cuerda de la campana con todo el brazo derecho.
 - Decisión: Vigila en 360 grados desde su puesto; ante el primer intruso toca alarma y solo después dispara; vuelve al puesto si se aleja >3 m.
 - Habilidad: Alarma: aliados dormidos o de espaldas a 30 m se activan y miran al intruso.
 - Hecho de arena: Intruso que entra por detrás de dos aliados: ambos se dan vuelta antes de que llegue a 15 m de ellos.
