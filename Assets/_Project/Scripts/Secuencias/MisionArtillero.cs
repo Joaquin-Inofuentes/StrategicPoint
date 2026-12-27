@@ -1,0 +1,310 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using SP.Enemigos;
+
+namespace SP.Secuencias
+{
+    // Artillero de puerta: el helicoptero escolta un convoy por el valle. Camionetas, cohetes (se pueden derribar), drones y puestos.
+    public sealed class MisionArtillero : Secuencia
+    {
+        public override string Id => "artillero";
+        public override string Titulo => "PUERTA ABIERTA";
+        public override string Objetivo => "Cubrí al convoy desde el aire hasta la represa";
+        public override float Meta => 1300f;
+        public override float[] PuntosDeControl => new[] { 430f, 860f };
+        protected override string Motor => "heli";
+        protected override float RumboBase => -90f;   // la puerta mira al valle (-X)
+        protected override Vector2 LimiteDeRumbo => new Vector2(-70f, 70f);
+        protected override Vector2 LimiteDeElevacion => new Vector2(-60f, 8f);
+        protected override float Cadencia => 0.075f;
+        protected override float CalorPorTiro => 0.022f;
+        protected override float UmbralDeEsquiva => 3f;
+        public override Vector2 Esquiva => new Vector2(corrimiento, subida);
+        public override float Escoltado => convoy;
+        public override string Marcador => "[A/D] adelantar o frenar el helicóptero  [W/S] subir o bajar";
+
+        float convoy = 100f, corrimiento, subida;
+        Transform heli, rotor, arma;
+        readonly Transform[] camiones = new Transform[3];
+
+        public static float Centro(float z) => 18f * Mathf.Sin(z / 170f) + 7f * Mathf.Sin(z / 71f);
+
+        Vector3 Punto(float z, float lat, float y = 0f) => new Vector3(Centro(z) + lat, y, z);
+        float Azar(float a, float b) => a + (float)azar.NextDouble() * (b - a);
+        protected override Vector3 OrigenDePlano => Fase == FaseDeSecuencia.Final ? Punto(Meta + 30f, 0f) : Punto(0f, 0f);
+
+        protected override void ArmarMundo()
+        {
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.54f, 0.58f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.66f, 0.62f, 0.60f);
+            RenderSettings.fogStartDistance = 80f; RenderSettings.fogEndDistance = 330f;
+            var sol = new GameObject("Sol").AddComponent<Light>();
+            sol.transform.SetParent(mundo, false);
+            sol.type = LightType.Directional; sol.intensity = 1.35f; sol.color = new Color(1f, 0.88f, 0.68f); sol.shadows = LightShadows.Soft;
+            sol.transform.rotation = Quaternion.Euler(40f, -70f, 0f);
+
+            float fin = Meta + 450f;
+            Piezas.Cinta(mundo, "Valle", Centro, -250f, fin, -200f, -0.05f, 120f, -0.05f, Piezas.Mat("valle", 0.40f, 0.36f, 0.21f), 8f);
+            Piezas.Cinta(mundo, "Ruta", Centro, -250f, fin, -5f, 0.03f, 5f, 0.03f, Piezas.Mat("ruta", 0.17f, 0.17f, 0.18f, 0.2f), 5f);
+            for (float z = -200f; z < fin; z += 9f) Piezas.Caja(mundo, "Linea", Punto(z, 0f, 0.06f), new Vector3(0.25f, 0.02f, 3.5f), Piezas.Blanco);
+
+            var sembrado = new Piezas.Sembrador();
+            var monte = MallaProcedural.TroncoDeCono(1f, 0.18f, 1f, 7);
+            for (float z = -200f; z < fin; z += 6f)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    float lat = Azar(-95f, 45f);
+                    if (Mathf.Abs(lat) < 20f) continue;
+                    sembrado.Pino(Punto(z + Azar(-3f, 3f), lat), Azar(4f, 9f), azar);
+                }
+                if (azar.Next(3) == 0) sembrado.Piedra(Punto(z, Azar(-45f, -12f), 0.3f), Azar(0.6f, 2.2f), azar);
+                if (azar.Next(4) == 0)
+                {
+                    float r = Azar(18f, 40f), alto = Azar(14f, 34f);
+                    sembrado.Poner(monte, Piezas.Mat("monte", 0.33f, 0.28f, 0.2f), Punto(z, Azar(-190f, -125f), alto * 0.5f), Quaternion.Euler(0f, azar.Next(360), 0f), new Vector3(r, alto, r));
+                }
+                if (azar.Next(14) == 0)
+                {
+                    var casa = Piezas.Nodo(mundo, "Casa", Punto(z, Azar(-55f, -22f)));
+                    Piezas.Caja(casa, "Muro", new Vector3(0f, 1.6f, 0f), new Vector3(6f, 3.2f, 5f), Piezas.Mat("adobe", 0.62f, 0.5f, 0.36f));
+                    Piezas.Caja(casa, "Techo", new Vector3(0f, 3.5f, 0f), new Vector3(6.6f, 0.5f, 5.6f), Piezas.Mat("teja", 0.45f, 0.2f, 0.14f));
+                }
+            }
+            sembrado.Cerrar(mundo);
+
+            for (int i = 0; i < camiones.Length; i++) camiones[i] = Piezas.Camion(raiz, Piezas.Oliva, true);
+
+            // La represa del final.
+            var represa = Piezas.Nodo(mundo, "Represa", Punto(Meta + 110f, 0f));
+            var hormigon = Piezas.Mat("hormigon", 0.56f, 0.55f, 0.52f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Piezas.Caja(represa, "Muro", new Vector3(s * 40f, 11f, 0f), new Vector3(68f, 22f, 9f), hormigon);
+                Piezas.Caja(represa, "Torre", new Vector3(s * 8f, 14f, -1f), new Vector3(5f, 28f, 11f), hormigon);
+                Piezas.Bola(represa, "Baliza", new Vector3(s * 8f, 29f, -1f), 1f, Piezas.Luz("meta", new Color(0.3f, 0.9f, 1f)));
+            }
+            Piezas.Caja(represa, "Dintel", new Vector3(0f, 19f, 0f), new Vector3(14f, 6f, 9f), hormigon);
+
+            // El helicoptero: desde la puerta se ven el piso de cabina, el marco, el patin y el arma.
+            heli = Piezas.Nodo(raiz, "Helicoptero");
+            var casco = Piezas.Oliva;
+            Piezas.Caja(heli, "Piso", new Vector3(1.1f, -0.1f, 0f), new Vector3(2.4f, 0.18f, 3.4f), Piezas.Acero);
+            Piezas.Caja(heli, "Techo", new Vector3(1.1f, 2.35f, 0f), new Vector3(2.5f, 0.18f, 3.6f), casco);
+            for (int s = -1; s <= 1; s += 2) Piezas.Caja(heli, "Marco", new Vector3(0f, 1.1f, s * 1.75f), new Vector3(0.14f, 2.4f, 0.16f), casco);
+            Piezas.Caja(heli, "Fondo", new Vector3(2.35f, 1.1f, 0f), new Vector3(0.14f, 2.4f, 3.6f), casco);
+            Piezas.Caja(heli, "Trompa", new Vector3(1.2f, 0.8f, 3.2f), new Vector3(2.1f, 1.7f, 2.6f), casco, new Vector3(0f, 0f, 0f));
+            Piezas.Caja(heli, "Cola", new Vector3(1.2f, 1.5f, -5f), new Vector3(0.5f, 0.6f, 6.6f), casco);
+            Piezas.Caja(heli, "Deriva", new Vector3(1.2f, 2.6f, -8f), new Vector3(0.15f, 2f, 0.8f), casco);
+            Piezas.Caja(heli, "Patin", new Vector3(-0.2f, -1.1f, 0f), new Vector3(0.14f, 0.14f, 4.4f), Piezas.Acero);
+            for (int s = -1; s <= 1; s += 2) Piezas.Caja(heli, "Pata", new Vector3(0.05f, -0.6f, s * 1.2f), new Vector3(0.1f, 1.1f, 0.1f), Piezas.Acero, new Vector3(0f, 0f, -22f));
+            Piezas.Persona(heli, Piezas.Azul, true, new Vector3(1.4f, 0.45f, 2.2f));
+            rotor = Piezas.Nodo(heli, "Rotor", new Vector3(1.2f, 2.85f, 0f));
+            for (int k = 0; k < 4; k++) Piezas.Caja(rotor, "Pala" + k, Quaternion.Euler(0f, k * 90f, 0f) * new Vector3(3.6f, 0f, 0f), new Vector3(7f, 0.05f, 0.34f), Piezas.Negro, new Vector3(0f, k * 90f, 0f));
+            arma = Piezas.Nodo(raiz, "ArmaDePuerta");
+            Piezas.Caja(arma, "Caja", new Vector3(0f, 0f, 0f), new Vector3(0.24f, 0.24f, 0.5f), Piezas.Acero);
+            for (int k = 0; k < 6; k++)
+            {
+                var o = Quaternion.Euler(0f, 0f, k * 60f) * new Vector3(0.065f, 0f, 0f);
+                Piezas.Cono(arma, "Tubo", o + new Vector3(0f, 0f, 0.65f), 0.026f, 0.026f, 0.85f, Piezas.Negro, new Vector3(90f, 0f, 0f), 6);
+            }
+            Piezas.Caja(arma, "Cinta", new Vector3(-0.2f, -0.14f, -0.05f), new Vector3(0.14f, 0.2f, 0.28f), Piezas.Oliva);
+
+            Intro = new[]
+            {
+                new Plano(4.5f, new Vector3(-34f, 6f, 30f), new Vector3(-24f, 4f, 14f), new Vector3(0f, 2f, -4f), new Vector3(0f, 2f, -8f), "CAPITÁN LUNA", "Tres camiones con las turbinas de repuesto. Sin ellas la ciudad queda a oscuras."),
+                new Plano(4f, new Vector3(20f, 27f, 12f), new Vector3(30f, 29f, 0f), new Vector3(42f, 26f, -4f), new Vector3(40f, 26f, -2f), "SOSA", "Puerta abierta y arma montada. Vos poné el ojo, yo vuelo."),
+                new Plano(4f, new Vector3(16f, 14f, -40f), new Vector3(10f, 10f, -28f), new Vector3(0f, 1f, 10f), new Vector3(0f, 1f, 40f), "CAPITÁN LUNA", "Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire."),
+            };
+            Final = new[]
+            {
+                new Plano(4.5f, new Vector3(-22f, 9f, -26f), new Vector3(-14f, 6f, -8f), new Vector3(0f, 2f, 10f), new Vector3(0f, 4f, 60f), "CAPITÁN LUNA", "Convoy en la represa. Las turbinas llegaron enteras."),
+                new Plano(5f, new Vector3(26f, 16f, -30f), new Vector3(34f, 30f, -46f), new Vector3(20f, 20f, 0f), new Vector3(0f, 14f, 70f), "SOSA", "Buen pulso, artillero. Volvemos a casa antes de que prendan las luces."),
+            };
+        }
+
+        protected override void Programar()
+        {
+            for (float z = 40f; z < Meta - 90f; z += 70f)
+            {
+                int i = Mathf.RoundToInt((z - 40f) / 70f);
+                float d = z;
+                En(d, () => Camioneta(i % 2 == 0 ? -12f : -16f, i % 2 == 0 ? 45f : -40f));
+                if (i % 2 == 1) En(d + 25f, () => Puesto(d + 95f, Azar(-38f, -24f)));
+                if (i % 3 == 2) En(d + 35f, () => { for (int k = 0; k < 3; k++) Dron(k); });
+                if (i % 5 == 4) En(d + 45f, () => Camioneta(-22f, -55f));
+            }
+        }
+
+        void Camioneta(float lat, float desfase)
+        {
+            var t = Piezas.Camion(raiz, Piezas.Rojo, false);
+            t.name = "Camioneta";
+            float z = Avance + desfase, x = lat;
+            t.position = Punto(z, x);
+            var b = new Blanco { Tipo = "camioneta", T = t, Centro = new Vector3(0f, 1.6f, 0f), Radio = 2.4f, Vida = 12f, Cadencia = 3.6f, Dano = 6f, Alcance = 120f, AlEscoltado = true, Persistente = true };
+            b.Mover = (yo, dt) =>
+            {
+                z = Mathf.MoveTowards(z, Avance + Mathf.Sin(yo.Edad * 0.5f) * 14f, (Velocidad + 9f) * dt);
+                x = Mathf.MoveTowards(x, lat + 4f, 1f * dt);
+                t.position = Punto(z, x);
+                if ((int)(yo.Edad * 12f) % 2 == 0) Particula(Punto(z - 3.2f, x, 0.4f), 0.4f, 1.6f, 0.5f, Vector3.up, Piezas.Mat("polvo", 0.55f, 0.45f, 0.3f));
+            };
+            Sumar(b);
+        }
+
+        void Puesto(float z, float lat)
+        {
+            var t = Piezas.Nodo(raiz, "Puesto", Punto(z, lat));
+            Piezas.Caja(t, "Parapeto", new Vector3(0f, 0.5f, 0f), new Vector3(3.6f, 1f, 3.6f), Piezas.Arena);
+            Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 1f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
+            Piezas.Cono(t, "Lanzador", new Vector3(0.9f, 2f, 0f), 0.22f, 0.22f, 1.8f, Piezas.Negro, new Vector3(0f, 0f, -60f));
+            float reloj = 0.8f;
+            var b = new Blanco { Tipo = "puesto", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 2.2f, Vida = 8f };
+            b.Mover = (yo, dt) =>
+            {
+                reloj -= dt;
+                if (reloj > 0f || Mathf.Abs(t.position.z - Avance) > 110f) return;
+                reloj = 5.5f;
+                Cohete(yo.Posicion + Vector3.up);
+            };
+            Sumar(b);
+        }
+
+        // Cohete al helicoptero: apunta a donde estaba al salir; hay que moverse o reventarlo.
+        void Cohete(Vector3 desde)
+        {
+            var t = Piezas.Nodo(raiz, "Cohete", desde);
+            Piezas.Cono(t, "Cuerpo", Vector3.zero, 0.2f, 0.12f, 1.4f, Piezas.Acero, new Vector3(90f, 0f, 0f));
+            Piezas.Bola(t, "Llama", new Vector3(0f, 0f, -0.9f), 0.32f, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
+            Vector2 apuntado = Esquiva;
+            float edad = 0f, humo = 0f, duracion = 3.4f;
+            var b = new Blanco { Tipo = "cohete", T = t, Radio = 1.3f, Vida = 2f, Persistente = true, Proyectil = true };
+            b.Mover = (yo, dt) =>
+            {
+                edad += dt; humo -= dt;
+                // Relativo al helicoptero, que avanza mientras el cohete viaja.
+                Vector3 destino = PosicionDelArtillero(apuntado);
+                t.position = Vector3.MoveTowards(t.position, destino, Vector3.Distance(t.position, destino) * dt / Mathf.Max(0.05f, duracion - edad));
+                if ((destino - t.position).sqrMagnitude > 0.1f) t.rotation = Quaternion.LookRotation(destino - t.position);
+                if (humo <= 0f) { humo = 0.07f; Particula(t.position, 0.3f, 1.2f, 0.7f, Vector3.up * 0.5f, Piezas.Mat("estela", 0.75f, 0.74f, 0.72f)); }
+                if (edad < duracion - 0.15f) return;
+                if (Vector2.Distance(Esquiva, apuntado) < UmbralDeEsquiva) Herir(22f);
+                else Hud.Cartel("¡ESQUIVADO!", 0.8f);
+                yo.Vivo = false;
+                Explosion(t.position + Vector3.left * 3f, 1.6f);
+                Piezas.Borrar(t.gameObject);
+            };
+            Sumar(b);
+            Hud.Cartel("¡COHETE!", 1.2f);
+        }
+
+        void Dron(int k)
+        {
+            var t = Piezas.Nodo(raiz, "Dron", Punto(Avance + 70f + k * 14f, -48f - k * 8f, 20f + k * 4f));
+            Piezas.Caja(t, "Cuerpo", Vector3.zero, new Vector3(1.1f, 0.4f, 1.1f), Piezas.Negro);
+            Piezas.Bola(t, "Ojo", new Vector3(0.55f, 0f, 0f), 0.2f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f));
+            for (int i = 0; i < 4; i++)
+            {
+                var o = Quaternion.Euler(0f, 45f + i * 90f, 0f) * new Vector3(0f, 0.2f, 1.2f);
+                Piezas.Cono(t, "Helice", o, 0.55f, 0.55f, 0.05f, Piezas.Acero);
+            }
+            var rel = new Vector3(-48f - k * 8f, -6f + k * 3f, 30f + k * 14f);
+            var b = new Blanco { Tipo = "dron", T = t, Radio = 1.2f, Vida = 3f, Cadencia = 3f, Dano = 7f, Alcance = 55f, Persistente = true };
+            b.Mover = (yo, dt) =>
+            {
+                rel = Vector3.MoveTowards(rel, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
+                t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
+                if (yo.Edad > 18f) Destruir(yo);
+            };
+            Sumar(b);
+        }
+
+        const float Velocidad = 11f;
+
+        Vector3 PosicionDelArtillero(Vector2 corrido) => new Vector3(Centro(Avance) + 40f, 27f + corrido.y, Avance - 4f + corrido.x);
+
+        protected override void Conducir(float dt)
+        {
+            corrimiento = Mathf.Clamp(corrimiento + control.Lado * 8f * dt, -10f, 10f);   // en la puerta que mira a -X, la derecha es +Z
+            subida = Mathf.Clamp(subida + control.Marcha * 7f * dt, -7f, 7f);
+            Lateral = corrimiento;
+            Avance += Velocidad * dt;
+            Colocar(dt);
+        }
+
+        void Colocar(float dt)
+        {
+            for (int i = 0; i < camiones.Length; i++)
+            {
+                float z = Avance + 12f - i * 11f;
+                camiones[i].SetPositionAndRotation(Punto(z, 1.6f), Quaternion.LookRotation(Punto(z + 3f, 1.6f) - Punto(z, 1.6f)));
+                if (convoy < 45f && dt > 0f && (int)(Tiempo * 10f + i * 3f) % 4 == 0) Particula(camiones[i].position + Vector3.up * 2.5f, 0.6f, 2.4f, 1.1f, Vector3.up * 3f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
+            }
+            var p = PosicionDelArtillero(Esquiva);
+            heli.SetPositionAndRotation(p + Vector3.down * 1.75f, Quaternion.Euler(Mathf.Sin(Tiempo * 1.3f) * 0.8f, 0f, control.Lado * 1.5f));
+            rotor.Rotate(0f, 900f * dt, 0f, Space.Self);
+        }
+
+        protected override void PonerCamara(float dt)
+        {
+            var q = Quaternion.Euler(-elevacion, RumboBase + rumbo, 0f);
+            Vector3 cabeza = PosicionDelArtillero(Esquiva) + new Vector3(0.25f, 0f, 0f);
+            Camara.transform.SetPositionAndRotation(cabeza, q);
+            Camara.fieldOfView = 62f;
+            arma.SetPositionAndRotation(cabeza + q * new Vector3(0.22f, -0.38f, 0.75f), q);
+        }
+
+        protected override Vector3 DestinoDelTiro(Blanco b, bool pega) =>
+            b.AlEscoltado ? camiones[(int)b.Edad % camiones.Length].position + Vector3.up * 2f : base.DestinoDelTiro(b, pega);
+
+        protected override void HerirEscoltado(float dano)
+        {
+            if (Fase != FaseDeSecuencia.Jugando) return;
+            convoy = Mathf.Max(0f, convoy - dano * 0.7f);
+            Chispa(camiones[azar.Next(camiones.Length)].position + Vector3.up * 2.2f, 1.6f);
+        }
+
+        protected override bool Perdio(out string motivo)
+        {
+            if (convoy <= 0f) { motivo = "Perdimos el convoy"; return true; }
+            motivo = "Derribaron el helicóptero";
+            return Vida <= 0f;
+        }
+
+        protected override void AlVolver()
+        {
+            convoy = 100f; corrimiento = subida = 0f; control = default;
+            Colocar(0f);
+        }
+
+        protected override void AnimarPlano(bool final, int indice, float k, float dt)
+        {
+            float z = final ? Meta + 30f + Mathf.Lerp(indice == 0 ? 0f : 45f, indice == 0 ? 45f : 68f, k) : -10f + (indice + k) * 4f;
+            for (int i = 0; i < camiones.Length; i++)
+            {
+                float zi = z + 12f - i * 11f;
+                camiones[i].SetPositionAndRotation(Punto(zi, final ? 0f : 1.6f), Quaternion.LookRotation(Punto(zi + 3f, 0f) - Punto(zi, 0f)));
+            }
+            var origen = final ? Punto(Meta + 30f, 0f) : Punto(0f, 0f);
+            Vector3 p = final ? origen + new Vector3(24f - (indice + k) * 3f, 24f + (indice + k) * 4f, (indice + k) * 26f) : new Vector3(Centro(0f) + 40f, 25.3f, -4f);
+            heli.SetPositionAndRotation(p, Quaternion.identity);
+            arma.SetPositionAndRotation(p + new Vector3(0f, 1.35f, 0.7f), Quaternion.Euler(20f, -90f, 0f));
+            rotor.Rotate(0f, 900f * Mathf.Max(dt, 0.01f), 0f, Space.Self);
+        }
+
+        public override void Pilotar(ref Control c)
+        {
+            Apuntar(ref c, 150f);
+            // Ante un cohete, se corre hacia el lado con mas lugar.
+            bool cohete = false;
+            foreach (var b in Blancos) if (b.Vivo && (b.Proyectil || b.Aviso >= 0f && !b.AlEscoltado)) cohete = true;
+            if (!cohete) return;
+            c.Lado = corrimiento > 0f ? -1f : 1f;
+            c.Marcha = subida > 0f ? -1f : 1f;
+        }
+    }
+}

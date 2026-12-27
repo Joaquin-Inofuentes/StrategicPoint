@@ -31,6 +31,7 @@ namespace SP.UI
             else if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Dano") == null) ConstruirDano(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de R13 (T3)
             if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Graficos") == null) ConstruirGraficos(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de la seccion GRAFICOS
             PrepararPM2(rt);   // PM2: musica, subtitulos, controles y rotulos de canal (idempotente)
+            PrepararAdaptativa(rt);
             EstiloDeAjustes.Vestir(rt);
             Refrescar(rt);
             var layout = LayoutDeAjustes.Asegurar(settingsPanel);
@@ -212,6 +213,7 @@ namespace SP.UI
             Poner(panel, "Pantalla", SP.Core.Loc.T(AjustesDeJuego.PantallaCompleta ? "COMPLETA" : "VENTANA"));
             Poner(panel, "Idioma", TextoDeIdioma());
             RefrescarPM2(panel);
+            RefrescarAdaptativa(panel);
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());
