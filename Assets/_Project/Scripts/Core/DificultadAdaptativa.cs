@@ -92,7 +92,7 @@ namespace SP.Core
             VidaPromedioDeLaEscuadra = n > 0 ? suma / n : 1f;
             SP.Adaptativa.Adaptacion.Evaluar("campania", new SP.Adaptativa.Muestra
             {
-                Vida = VidaPromedioDeLaEscuadra, CaidasDeEscuadra = Mathf.Max(CaidosRecientes, muertos),
+                Vida = VidaPromedioDeLaEscuadra, Caidas = Mathf.Max(CaidosRecientes, muertos),
                 SegundosSinDano = ahora - ultimoDano, Recursos = -1f,
             });
         }

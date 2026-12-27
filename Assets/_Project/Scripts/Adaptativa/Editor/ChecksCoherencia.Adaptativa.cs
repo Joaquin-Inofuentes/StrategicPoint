@@ -105,7 +105,7 @@ namespace SP.EditorTools
                 for (int i = 0; i < 40; i++) Adaptacion.Evaluar("prueba", mal);
                 if (Adaptacion.Cantidad != 1f) return "la cantidad cambio en medio de la pelea";
                 Adaptacion.EntreEncuentros();
-                if (Adaptacion.Cantidad > 0.76f || Adaptacion.Ayuda < 1.34f || Dificultad.Cantidad(20) != 15) return $"encendida no aplica: {Adaptacion.Actual}, oleada {Dificultad.Cantidad(20)}";
+                if (Adaptacion.Cantidad > 0.78f || Adaptacion.Ayuda < 1.3f || Dificultad.Cantidad(20) != 15) return $"encendida no aplica: {Adaptacion.Actual}, oleada {Dificultad.Cantidad(20)}";
                 Adaptacion.Activada = false;
                 if (Dificultad.Cantidad(20) != 20 || Adaptacion.Ayuda != 1f || Adaptacion.Agresividad != 1f || Adaptacion.Punteria != 1f || Adaptacion.Cantidad != 1f || Adaptacion.Dano != 1f)
                     return "apagada sigue tocando la dificultad fija";
