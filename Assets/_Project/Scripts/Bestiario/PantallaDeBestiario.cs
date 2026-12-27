@@ -43,7 +43,7 @@ namespace SP.Bestiario
         void Armar(Action volver)
         {
             titulo = Texto("Titulo", 0.02f, 0.91f, 0.98f, 0.99f, 26, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter);
-            titulo.text = $"BESTIARIO  ·  {CatalogoDeEnemigos.Todos.Count} tipos";
+            titulo.text = $"BESTIARIO  ·  {CatalogoDeEnemigos.Todos.Count} tipos" + (CatalogoDeEnemigos.Distintos >= 0 ? $"  ·  {CatalogoDeEnemigos.Distintos} distintos, el resto variantes" : "");
             for (int i = 0; i < familias.Length; i++)
             {
                 int n = i;
@@ -86,7 +86,7 @@ namespace SP.Bestiario
         {
             Elegida = f;
             for (int k = 0; k < tipos.Length; k++) Pintar(tipos[k], k == f.Indice % 8);
-            detalle.text = $"<color=#FFD966><b>{f.Nombre.ToUpperInvariant()}</b></color>\n\n{f.Descripcion}\n\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{f.Counter}";
+            detalle.text = $"<color=#FFD966><b>{f.Nombre.ToUpperInvariant()}</b></color>{(CatalogoDeEnemigos.EsVariante(f.Id) ? "  (VARIANTE)" : "")}\n\n{f.Descripcion}\n\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{f.Counter}";
             vista.Mostrar(f);
         }
 
