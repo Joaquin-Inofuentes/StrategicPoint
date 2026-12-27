@@ -188,7 +188,7 @@ namespace SP.Ambiente
                     if (reloj >= EntreRafagas)
                     {
                         Blanco = BuscarBlanco();
-                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; KitDeAmbiente.SonarEn("alerta", Blanco.transform.position, 0.6f); }
+                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; SP.Sonido.SonidosDeAmbiente.Helicoptero(Blanco.transform.position); }
                         else reloj = EntreRafagas - 0.4f;
                     }
                     break;
@@ -257,7 +257,7 @@ namespace SP.Ambiente
             KitDeAmbiente.SonarEn("disparo", origen, 0.8f);
             KitDeAmbiente.Estallido(punto + Vector3.up * 0.2f, new Color(1f, 0.75f, 0.35f, 0.9f), 8, 4f, 0.22f, 0.35f);
             foreach (var h in Afectables.EnCaja(punto + Vector3.up * 0.9f, new Vector3(0.55f, 0.9f, 0.55f), Quaternion.identity, alcanzados))
-                if (h != Salud) { Danar(h, DanoPorTiro, Equipo == Bando.Enemigo ? -3 : SinAtacante); Aciertos++; }   // en la franja marcada no distingue bandos
+                if (h != Salud) { Danar(h, DanoPorTiro); Aciertos++; }   // en la franja marcada no distingue bandos
         }
 
         void Apagar()

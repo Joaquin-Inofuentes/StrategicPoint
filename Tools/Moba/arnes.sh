@@ -7,7 +7,7 @@ cat > "$T/Arnes.csproj" <<FIN
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
  <ItemGroup>
-  <Compile Include="$S/Moba/DatosMoba.cs;$S/Moba/MapaMoba.cs;$S/Moba/UnidadMoba.cs;$S/Moba/SimMoba*.cs;$S/Moba/BotMoba.cs;$S/Ai/Goap/Planificador.cs;Arnes.cs"/>
+  <Compile Include="$S/Moba/DatosMoba.cs;$S/Moba/MapaMoba.cs;$S/Moba/UnidadMoba.cs;$S/Moba/SimMoba*.cs;$S/Moba/BotMoba.cs;$S/Moba/NeutralesMoba.cs;$S/Ai/Goap/Planificador.cs;Arnes.cs"/>
   <Reference Include="UnityEngine.CoreModule"><HintPath>$U/PlaybackEngines/LinuxStandaloneSupport/Variations/mono/Managed/UnityEngine.CoreModule.dll</HintPath></Reference>
  </ItemGroup>
 </Project>
