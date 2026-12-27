@@ -75,6 +75,7 @@ namespace SP.EditorTools
             Directory.CreateDirectory(Salida);
             var resumen = Path.Combine(Salida, Resumen);
             if (pedido.Length == 0 || !File.Exists(resumen)) File.WriteAllText(resumen, Cabecera + "\n");
+            else File.WriteAllLines(resumen, File.ReadAllLines(resumen).Where(l => !lista.Any(e => l.StartsWith(e.Nombre + "\t"))).ToArray());   // se miden de nuevo
             SessionState.SetString(Clave + "lista", string.Join(",", lista.Select(e => e.Nombre)));
             SessionState.SetInt(Clave + "indice", 0);
             SessionState.SetInt(Clave + "etapa", (int)Etapa.Abrir);

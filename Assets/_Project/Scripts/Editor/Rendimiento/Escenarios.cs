@@ -116,6 +116,7 @@ namespace SP.EditorTools
         static Escenario Zombi(string nombre, string escena) => new Escenario
         {
             Nombre = nombre, Ruta = S + escena + ".unity", CuadrosDeAdelanto = 300, PasoDeAdelanto = 0.05f,
+            Vivos = () => Uno<SP.Zombis.JuegoZombi>().Nivel.Horda.CuantosVivos(),
             Preparar = () =>
             {
                 var j = Uno<SP.Zombis.JuegoZombi>();
@@ -128,6 +129,7 @@ namespace SP.EditorTools
         static Escenario Olas(string nombre, string escena) => new Escenario
         {
             Nombre = nombre, Ruta = S + escena + ".unity", CuadrosDeAdelanto = 600, PasoDeAdelanto = 0.1f,
+            Vivos = () => Uno<SP.Zombis.Olas.JuegoDeOlas>().Arena.VivosDeLaOla,
             Preparar = () => { Uno<SP.Zombis.Olas.JuegoDeOlas>().Arena.Automatico = true; return null; }
         };
 
