@@ -104,6 +104,14 @@ namespace SP.UI
             return anilloConPunto;
         }
 
+        // La mira con punto (1024 px, pixel por pixel) y el anillo de progreso se creaban al apuntar por primera vez a algo:
+        // 70 ms y 4,2 MB en un cuadro de juego (medido en nivel 5). Se crean al armar el HUD, que es parte de la carga.
+        static void PrepararFormas()
+        {
+            AnilloConPunto();
+            CirculoDeProgreso.Precalentar();
+        }
+
         public bool FormaInteractuable { get; private set; }
         void MostrarFormaInteractuable(bool si)
         {
@@ -293,6 +301,7 @@ namespace SP.UI
             if (cross != null)
             {
                 cross.sprite = AnilloDeMira();
+                PrepararFormas();
                 crosshairBaseColor = cross.color;
                 crosshairSpriteSize = cross.rectTransform.sizeDelta * FactorDeMira;
                 RecomputeCrosshairSize();
@@ -368,6 +377,7 @@ namespace SP.UI
                     if (crosshair != null)
                     {
                         crosshair.sprite = AnilloDeMira();
+                        PrepararFormas();
                         crosshairBaseColor = crosshair.color;
                         crosshairSpriteSize = crosshair.rectTransform.sizeDelta * FactorDeMira;
                         RecomputeCrosshairSize();

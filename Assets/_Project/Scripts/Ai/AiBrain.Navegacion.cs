@@ -141,7 +141,7 @@ namespace SP.Ai
 
         bool VigilarInalcanzable(float distanciaAlBlanco, float dt)
         {
-            if (target == null || self.Team != SP.Combat.TeamId.Player || SP.Combat.Projectile.BandosIguales) return false;
+            if (target == null || (self.Team != SP.Combat.TeamId.Player && !SP.Combat.Projectile.BandosIguales)) return false;   // RTS: los dos bandos
             if (Time.time - chaseUltimaLlamada > 1f) { chaseSinLineaT = 0f; chaseDistRef = distanciaAlBlanco; }
             chaseUltimaLlamada = Time.time;
             chaseSinLineaT += dt;

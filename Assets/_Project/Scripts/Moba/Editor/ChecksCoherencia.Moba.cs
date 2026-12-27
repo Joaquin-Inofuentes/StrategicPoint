@@ -15,6 +15,48 @@ namespace SP.EditorTools
             return s;
         }
 
+        // Varias partidas a la vez (la simulacion no usa nada del Editor). El resultado de cada una no depende del orden.
+        public static SimMoba[] PartidasMoba(int cuantas, System.Func<int, SimMoba> jugar)
+        {
+            MapaMoba.Camino(MapaMoba.Bases[0], MapaMoba.Muelles[1]);   // la rejilla se arma antes de repartir
+            var r = new SimMoba[cuantas];
+            System.Threading.Tasks.Parallel.For(0, cuantas, i => r[i] = jugar(i));
+            return r;
+        }
+
+        // Muestra en espejo del porton, con semillas fijas: cada par de equipos juega de los dos lados. Se juega una vez por corrida.
+        public const int SemillasEnEspejo = 80;
+        static SimMoba[] enEspejo;
+        static SimMoba[] MuestraEnEspejo()
+            => enEspejo ?? (enEspejo = PartidasMoba(SemillasEnEspejo * 2, i =>
+            {
+                int semilla = i / 2 + 1;
+                var (a, c) = JuegoMoba.Equipos(semilla, semilla % DatosMoba.Heroes.Length);
+                var s = new SimMoba(semilla, i % 2 == 0 ? a : c, i % 2 == 0 ? c : a, Dificultad.Normal, Dificultad.Normal) { GuardarEventos = false };
+                while (!s.Ganador.HasValue && s.Tiempo < 2700f) s.Paso(0.1f);
+                return s;
+            }));
+
+        [Coherencia("TOT-MOBA-HEROES-PAREJOS en 160 partidas en espejo ningun heroe gana mas de 65 % ni menos de 35 %")]
+        static List<string> TotMobaHeroesParejos()
+        {
+            var f = new List<string>();
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            var partidas = MuestraEnEspejo();
+            var texto = new List<string>();
+            for (int n = 0; n < DatosMoba.Heroes.Length; n++)
+            {
+                var suyas = partidas.SelectMany(s => s.Heroes.Where(h => h.Indice == n).Select(h => s.Ganador == h.Bando)).ToList();
+                float p = 100f * suyas.Count(g => g) / suyas.Count;
+                texto.Add($"{DatosMoba.Heroes[n].Nombre} {p:0}% ({suyas.Count})");
+                if (p < 35f || p > 65f) f.Add($"{DatosMoba.Heroes[n].Nombre} gana {p:0}% de {suyas.Count}");
+            }
+            UnityEngine.Debug.Log($"[Moba] heroes en espejo: {string.Join(", ", texto)} ({reloj.Elapsed.TotalSeconds:0} s)");
+            return f;
+        }
+
+        public static SimMoba PartidaDeMuestra(int semilla, Dificultad a, Dificultad c, float tope = 2700f) => PartidaMoba(semilla, a, c, tope);
+
         [Coherencia("COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias, compras validas y sin heroes repetidos en la partida")]
         static List<string> MobaDatos()
         {
@@ -147,20 +189,19 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-MOBA-08 equilibrio: en 100 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
+        // Version del porton, con semillas fijas. La muestra grande es MuestraMoba.Correr (resultado en la nota de sub11).
+        [Coherencia("COH-MOBA-08 equilibrio: en 160 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
         static List<string> MobaEquilibrio()
         {
             var f = new List<string>();
-            int aurora = 0;
-            for (int semilla = 1; semilla <= 100; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            var espejo = MuestraEnEspejo();
+            int aurora = espejo.Count(s => s.Ganador == Bando.Aurora);
+            var duelos = PartidasMoba(40, i => PartidaMoba(i / 2 + 1, i % 2 == 0 ? Dificultad.Dificil : Dificultad.Normal, i % 2 == 0 ? Dificultad.Normal : Dificultad.Dificil));
             int dificil = 0;
-            for (int semilla = 1; semilla <= 20; semilla++)
-            {
-                if (PartidaMoba(semilla, Dificultad.Dificil, Dificultad.Normal).Ganador == Bando.Aurora) dificil++;
-                if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Dificil).Ganador == Bando.Ceniza) dificil++;
-            }
-            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/100, dificil contra normal {dificil}/40");
-            if (aurora < 35 || aurora > 65) f.Add($"Aurora gano {aurora} de 100");
+            for (int i = 0; i < duelos.Length; i++) if (duelos[i].Ganador == (i % 2 == 0 ? Bando.Aurora : Bando.Ceniza)) dificil++;
+            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/{espejo.Length}, dificil contra normal {dificil}/40 ({reloj.Elapsed.TotalSeconds:0} s)");
+            if (aurora < espejo.Length * 0.35f || aurora > espejo.Length * 0.65f) f.Add($"Aurora gano {aurora} de {espejo.Length}");
             if (dificil < 28) f.Add($"dificil gano solo {dificil} de 40 contra normal");
             return f;
         }
@@ -207,9 +248,10 @@ namespace SP.EditorTools
         {
             var f = new List<string>();
             var minutos = new List<float>();
+            var partidas = PartidasMoba(20, i => PartidaMoba(101 + i, Dificultad.Normal, Dificultad.Normal, tope: 1800f));
             for (int semilla = 101; semilla <= 120; semilla++)
             {
-                var s = PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal, tope: 1800f);   // a los 30 min se corta: sin ganador es falla
+                var s = partidas[semilla - 101];   // a los 30 min se corta: sin ganador es falla
                 float m = s.Tiempo / 60f;
                 minutos.Add(m);
                 if (!s.Ganador.HasValue || m < 8f || m > 30f) f.Add($"semilla {semilla}: {s.Ganador} en {m:0.0} min");
@@ -224,16 +266,16 @@ namespace SP.EditorTools
         [Coherencia("TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10")]
         static List<string> TotMobaParejo()
         {
-            int aurora = 0;
-            for (int semilla = 201; semilla <= 210; semilla++)
+            int aurora = PartidasMoba(10, i =>
             {
+                int semilla = 201 + i;
                 var equipo = JuegoMoba.Equipos(semilla, semilla % DatosMoba.Heroes.Length).aurora;
                 var s = MesaMoba(equipo, equipo);
                 s.Azar = new System.Random(semilla);
                 s.GuardarEventos = false;
                 while (!s.Ganador.HasValue && s.Tiempo < 2700f) s.Paso(0.1f);
-                if (s.Ganador == Bando.Aurora) aurora++;
-            }
+                return s;
+            }).Count(s => s.Ganador == Bando.Aurora);
             UnityEngine.Debug.Log($"[Moba] parejo: Aurora {aurora}/10");
             return aurora < 3 || aurora > 7 ? new List<string> { $"Aurora gano {aurora} de 10" } : new List<string>();
         }
@@ -304,6 +346,10 @@ namespace SP.EditorTools
                     neutrales = System.Math.Max(neutrales, x.Unidades.Count(u => u.Viva && u.Bando == Bando.Neutral));
                     if (x.Heroes.Count > 6) f.Add("mas de 6 heroes");
                 });
+            var nueva = new Unidad(); var usada = new Unidad { Id = 9, Vida = 5f, Viva = false, Carril = 2, Marcado = 3f, Objetivo = nueva, Radio = 2f, Vence = 4f };
+            usada.Reiniciar();
+            foreach (var campo in typeof(Unidad).GetFields())
+                if (!Equals(campo.GetValue(usada), campo.GetValue(nueva))) f.Add("una unidad reusada conserva " + campo.Name);
             UnityEngine.Debug.Log($"[Moba] maximos: tropas por bando {tropas}, neutrales {neutrales}, estructuras por bando {estructuras}");
             if (tropas > 30) f.Add($"{tropas} tropas de un bando");
             if (neutrales > 12) f.Add($"{neutrales} neutrales");
@@ -405,10 +451,12 @@ namespace SP.EditorTools
             var s = MesaMoba();
             s.Registro = lineas.Add;
             while (s.Tiempo < 60f) s.Paso(0.1f);
+            s.VolcarPlanes();
             if (lineas.Count == 0 || !lineas.All(l => l.StartsWith("[GOAP] modo moba: ") && l.Contains("(costo "))) f.Add($"{lineas.Count} lineas de plan");
             var sin = MesaMoba();
             sin.SinPlanificador = true; sin.Registro = lineas.Add; int antes = lineas.Count;
             while (!sin.Ganador.HasValue && sin.Tiempo < 1800f) sin.Paso(0.1f);
+            sin.VolcarPlanes();
             if (lineas.Count != antes || sin.Heroes.Any(h => h.Bot.Planes > 0)) f.Add("con el planificador apagado sigue planificando");
             if (!sin.Ganador.HasValue) f.Add("sin planificador la partida no termina");
             return f;
