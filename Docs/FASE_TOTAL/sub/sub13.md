@@ -78,3 +78,23 @@ Ahora vuelve una sola vez (`COH-CTF-05`).
 - Suite: pasa (exit 0).
 - `COH-CTF-04` con el código final, dos corridas: 7-3 y 6-4.
 - La coherencia modifica `Docs/FASE_TOTAL/bestiario_siluetas.png` (no es de este módulo); el portón lo marcaría como repo sucio.
+
+## A04-01: bandos iguales (`Projectile.BandosIguales`, de sub15)
+El modo lo pone al armarse y lo apaga al salir (`COH-CTF-09`). Se quitó la vida extra del rival (1,75 → 1,0), se igualaron
+los alcances (antes: recluta propio 16 m, rival 35 m) y la dispersión mínima del rival ahora también respeta el interruptor.
+
+| 20 partidas reales (10 por mapa) | Victorias propio-rival | Capturas propio-rival | Anota el propio / el rival |
+|---|---|---|---|
+| Antes (rival con 75 % más de vida) | 14-6 | 43-25 | 18 / 12 |
+| Interruptor, sin vida extra, mismos alcances | 14-6 | 41-23 | 19 / 13 |
+| Además, misma dispersión (lo que queda) | 14-6 | 36-22 | 17 / 16 |
+
+**El interruptor no equilibra el modo**: reemplaza a la vida extra, pero tu bando sigue ganando 7 de cada 10. Sospechas sin
+comprobar: la escuadra inicial propia (Vega, Kes francotirador, Doc médico) contra 6 fusileros, las tácticas solo del
+bando jugador en `AiBrain.Tactica`, el lanzacohetes del asalto propio y el doble daño a vehículos.
+
+**Fragilidad de `COH-CTF-04`:** con el rival ganando 30 %, las 10 partidas dan menos de 2 victorias suyas cerca de 1 de cada
+7 corridas. No se aflojó el umbral.
+
+Archivos compartidos: `AiBrain.Disparo.cs` (1 línea); el resto de `BandosIguales` se tomó del commit `fbb98510` de sub15 sin
+su parte de RTS.

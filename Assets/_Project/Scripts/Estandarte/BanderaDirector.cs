@@ -31,9 +31,10 @@ namespace SP.Estandarte
             Frase = new[] { "TU BANDERA", "LA ZONA OESTE", "LA ZONA CENTRAL", "LA ZONA ESTE", "LA BANDERA ENEMIGA" },
             Mini = new[] { "B", "O", "C", "E", "B" },
         };
-        // Vida del rival en este modo, respecto de un recluta. Tu bando tiene ventajas de IA que el otro no (repliegue,
-        // reanimacion, menos dispersion); sin esto el rival cae 3 a 1 y no anota nunca. Medido en Docs/FASE_TOTAL/sub/sub13.md.
-        public const float AguanteDelRival = 1.75f;
+        // Los dos equipos son iguales (Projectile.BandosIguales y mismos alcances): el rival ya no necesita vida extra.
+        // Se puede cambiar para medir (-aguanterival). Medicion en Docs/FASE_TOTAL/sub/sub13.md.
+        public const float AguanteDelRival = 1f;
+        public const float VisionDeSoldado = 22f, AtaqueDeSoldado = 13f;
 
         public static new BanderaDirector Activo { get; private set; }
 
@@ -96,8 +97,16 @@ namespace SP.Estandarte
             base.OnEnable();
         }
 
+        // Fuera de Play OnDisable no corre: quien arma el director a mano lo suelta con Liberar.
+        public new void Liberar()
+        {
+            Projectile.BandosIguales = false;
+            base.Liberar();
+        }
+
         protected override void OnDisable()
         {
+            Projectile.BandosIguales = false;
             subCaida?.Dispose(); subCaida = null;
             if (Activo == this) Activo = null;
             base.OnDisable();
@@ -153,6 +162,7 @@ namespace SP.Estandarte
             idDeProgreso = AjustesDeBandera.IdDeProgreso;
             Configurar(int.MaxValue / 4, 1e9f);   // el marcador de puestos nunca termina la partida
             Preparar();
+            Projectile.BandosIguales = true;       // sin las ventajas de la campana para tu bando; se apaga al salir
             Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);
             Tablero.FijarDueno(ReglasDeDominio.BanderaB, TeamId.Player);
             Tablero.FijarDueno(ReglasDeDominio.BanderaD, TeamId.Enemy);
@@ -243,8 +253,11 @@ namespace SP.Estandarte
                 var s = todos[i];
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null) continue;
                 porId[s.Id] = s;
-                if (s.Team == TeamId.Enemy && s.Health.IsAlive && reforzados.Add(s.Id))
-                    s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
+                if (s.Health.IsAlive && reforzados.Add(s.Id))
+                {
+                    if (s.Brain != null) s.Brain.ConfigurarAlcances(VisionDeSoldado, AtaqueDeSoldado);
+                    if (s.Team == TeamId.Enemy) s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
+                }
                 gente.Add(new Participante { Id = s.Id, Bando = s.Team, Posicion = s.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso, Apto = s.Health.IsAlive && APie(s) });
             }
         }

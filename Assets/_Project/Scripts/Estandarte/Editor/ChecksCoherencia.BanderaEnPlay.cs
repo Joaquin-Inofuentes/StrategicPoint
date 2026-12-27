@@ -19,10 +19,21 @@ namespace SP.EditorTools
     {
         public const string IdDeBanderaEnPlay = "COH-CTF-04";
         const string CtfClave = "sp_coh_ctf04";
-        const int CtfPartidasPorMapa = 5, CtfRondas = 1, CtfCapturas = 3, CtfMinutos = 6;
+        const int CtfRondas = 1, CtfCapturas = 3, CtfMinutos = 6;
         const float CtfPaso = 0.05f, CtfSequiaMaxima = 90f, CtfSegundosDeJuegoMaximos = 900f;
         // Las que pedia la comprobacion anterior (20 partidas): cada bando gana entre 4 y 16 (20 %-80 %) y hay 1 captura de media.
         const float CtfParteMinima = 0.2f;
+
+        // 5 por mapa; "-ctfpormapa 10" para medir con mas partidas.
+        static int CtfPartidasPorMapa
+        {
+            get
+            {
+                var a = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(a, "-ctfpormapa");
+                return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out var n) && n > 0 ? n : 5;
+            }
+        }
 
         [Coherencia(IdDeBanderaEnPlay)]
         static string CtfPartidasReales() => "necesita Play: se corre con -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos en batch";
@@ -142,7 +153,7 @@ namespace SP.EditorTools
             if (anotaPropio < minimo || anotaRival < minimo) f.Add($"un bando casi nunca anota: {anotaPropio} y {anotaRival} partidas de {total}");
             int capturas = partidas.Sum(v => v[5] + v[6]), devoluciones = partidas.Sum(v => v[7]);
             if (capturas < total || devoluciones == 0) f.Add($"casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
-            Debug.Log($"[{IdDeBanderaEnPlay}] {partidas.Count} partidas: ganan {propias} a {rivales}, anota el propio en {anotaPropio} y el rival en {anotaRival}, {capturas} capturas, {devoluciones} devoluciones");
+            Debug.Log($"[{IdDeBanderaEnPlay}] {partidas.Count} partidas: ganan {propias} a {rivales}, anota el propio en {anotaPropio} y el rival en {anotaRival}, {capturas} capturas ({partidas.Sum(v => v[5])} propias, {partidas.Sum(v => v[6])} rivales), {devoluciones} devoluciones");
             return f;
         }
 

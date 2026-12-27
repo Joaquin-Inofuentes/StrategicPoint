@@ -298,6 +298,7 @@ namespace SP.EditorTools
             var d = CtfEscenario();
             try
             {
+                if (!Projectile.BandosIguales) f.Add("el modo no iguala los bandos");
                 var letras = new[] { "A", "B", "C", "D", "E" };
                 if (BanderaDirector.Rotulos.Boton.Length != 5 || BanderaDirector.Rotulos.Boton.Any(letras.Contains)) f.Add("los botones siguen con letras de Dominio");
                 // La barra de puestos de Dominio queda apagada (la reemplaza el marcador de banderas): no se lee.
@@ -316,6 +317,7 @@ namespace SP.EditorTools
                 if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el aguante se aplica dos veces o se pierde");
             }
             finally { d.Liberar(); }
+            if (Projectile.BandosIguales) f.Add("BandosIguales queda puesto al salir del modo");
             return f;
         }
 
