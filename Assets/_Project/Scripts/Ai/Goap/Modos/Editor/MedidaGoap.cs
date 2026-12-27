@@ -53,14 +53,21 @@ namespace SP.EditorTools
         {
             Directory.CreateDirectory(Salida);
             SessionState.SetBool(Clave, true);
+            // -goapdesde N: retoma desde la partida N (cada par de partidas comparte semilla) si el Editor se cayo.
+            SessionState.SetInt(Clave + "_partida", int.Parse(Arg("-goapdesde", "0")));
+            DominioDesafioMedio();
             EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{Escena}.unity");
             EditorApplication.isPlaying = true;
         }
+
+        // El "piloto medio" de la banda de equilibrio.
+        static void DominioDesafioMedio() => AjustesDePartida.Dificultad = NivelDificultad.Medio;
 
         [InitializeOnLoadMethod]
         static void Enganchar()
         {
             if (!SessionState.GetBool(Clave, false)) return;
+            partida = SessionState.GetInt(Clave + "_partida", 0);
             EditorApplication.update -= Paso;
             EditorApplication.update += Paso;
         }
