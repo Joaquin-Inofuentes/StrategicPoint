@@ -43,7 +43,7 @@ namespace SP.Zombis
         {
             var texto = new StringBuilder();
             texto.AppendLine($"dispositivo grafico: {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType}); CPU: {SystemInfo.processorType} x{SystemInfo.processorCount}");
-            texto.AppendLine($"Editor en Play, batchmode; dibujado: {(dibuja ? "si, 1280x720" : "no (solo CPU)")}; {Cuadros} cuadros por tramo");
+            texto.AppendLine($"Editor en Play, batchmode; dibujado: {(dibuja ? "si, 1280x720" : "no (solo CPU)")}; superviviente invulnerable; {Cuadros} cuadros por tramo");
             proto.Horda.Objetivo = 0;
             yield return Tramo(texto, 0, 120);
             proto.Horda.Objetivo = HordaZombi.Tope;

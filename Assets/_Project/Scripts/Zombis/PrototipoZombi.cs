@@ -28,6 +28,7 @@ namespace SP.Zombis
             if (MedidorZombi.Pedido(out var salida))
             {
                 automatico = true;
+                Jugador.Salud.Invulnerable = true;   // si cae, la horda se queda sin objetivo y se mediria una escena en reposo
                 gameObject.AddComponent<MedidorZombi>().Iniciar(this, salida);
             }
         }
