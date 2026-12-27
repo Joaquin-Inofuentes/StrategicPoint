@@ -255,8 +255,7 @@ namespace SP.Niveles
         {
             enCargas = true;
             Avisar("TANQUE AL NORTE: USÁ EL BLINDADO", 4f);
-            morteros[0] = AparecerEn("Enemigo_Puente_Mortero", "M_Mortero_1");
-            EnemigoMortero.Aplicar(morteros[0]);
+            EnemigoMortero.Aplicar(AparecerEn("Enemigo_Puente_Mortero", "M_Mortero_1"));
             for (int i = 0; i < 4; i++) Aparecer("Enemigo_Puente_" + (i + 1), "rio", i);
         }
 
@@ -312,16 +311,16 @@ namespace SP.Niveles
         {
             enCargas = false;
             AvisoUnico.Fijo("nivel_accion", null);
+            // Una bateria de dos morteros repartida en los flancos (junto a las casas): hay que cruzar la orilla para callarla.
             for (int i = 0; i < 2; i++)
             {
                 sabotaje[i] = 0f;
-                if (Vivo(morteros[i])) continue;
-                // El primero entro con el puente; si ya lo bajaron, queda bajado. El segundo entra ahora.
-                if (i == 0 && morteros[0] != null) continue;
-                morteros[i] = AparecerEn(i == 0 ? "Enemigo_Puente_Mortero" : "Enemigo_Orilla_Mortero", "M_Mortero_" + (i + 1));
+                morteros[i] = CrearEnemigo("Enemigo_Bateria_" + (i + 1), PosicionesDeLaBateria[i]);
                 EnemigoMortero.Aplicar(morteros[i]);
             }
         }
+
+        public static readonly Vector3[] PosicionesDeLaBateria = { new Vector3(-26f, 0f, 63f), new Vector3(26f, 0f, 74f) };
 
         Vector3 PuntoDeMortero()
         {
