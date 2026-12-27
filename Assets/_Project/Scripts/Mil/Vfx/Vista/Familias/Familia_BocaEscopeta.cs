@@ -21,40 +21,40 @@ namespace SP.Mil.Fx.Vista
                 {
                     float x = (c - (canones - 1) * 0.5f) * p.F("separacion", 0.5f);
                     var f = Paso(TipoDePaso.Chorro, "Fuego", "fuego", p.N("fuego", 18) / canones);
-                    f.Forma = "cono"; f.Radio = largo * 0.5f; f.Alto = ancho * 0.6f; f.Giro = x; f.Velocidad = 2f; f.Tamano = 0.2f; f.Vida = 0.17f; f.Retardo = t;
+                    f.Forma = "cono"; f.Radio = largo * 0.5f; f.Alto = ancho * 0.6f; f.Giro = x; f.Velocidad = 2f; f.Tamano = 0.3f; f.Vida = 0.46f; f.Retardo = t;
                     pasos.Add(f);
                     if (p.N("postas", 12) > 0)
                     {
                         var s = Paso(TipoDePaso.Chorro, "Raya", p.S("color", "chispa"), p.N("postas", 12));
-                        s.Forma = p.S("dispersion", "disco"); s.Radio = largo; s.Alto = ancho; s.Giro = x; s.Velocidad = largo * 5f; s.Tamano = 0.07f; s.Vida = 0.3f; s.Retardo = t;
+                        s.Forma = p.S("dispersion", "disco"); s.Radio = largo; s.Alto = ancho; s.Giro = x; s.Velocidad = largo * 3f; s.Tamano = 0.09f; s.Vida = 0.48f; s.Arrastre = 0.4f; s.Retardo = t;
                         pasos.Add(s);
                     }
                     var h = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo", 16) / canones);
-                    h.Forma = p.S("humoforma", "cono"); h.Radio = largo * p.F("humolargo", 0.7f); h.Alto = ancho; h.Giro = x; h.Velocidad = 0.9f; h.Tamano = 0.28f;
-                    h.Vida = 1.1f; h.Retardo = t + 0.05f; h.Arrastre = 0.5f;
+                    h.Forma = p.S("humoforma", "cono"); h.Radio = largo * p.F("humolargo", 0.7f); h.Alto = ancho; h.Giro = x; h.Velocidad = 0.9f; h.Tamano = 0.16f;
+                    h.Vida = 0.55f; h.Retardo = t + 0.05f; h.Arrastre = 0.5f;
                     pasos.Add(h);
                 }
             }
             if (p.Tiene("malla"))
             {
-                var m = Malla(p.S("malla"), "fuegoclaro", ancho * 1.4f, 0.16f);
+                var m = Malla(p.S("malla"), "fuegoclaro", ancho * 1.4f, 0.38f);
                 m.Alto = largo * 0.6f;
                 pasos.Add(m);
             }
             if (p.N("aliento") > 0)
             {
                 var b = Paso(TipoDePaso.Chorro, "Chispa", "brasa", p.N("aliento"));
-                b.Forma = "disco"; b.Radio = largo * 0.6f; b.Alto = ancho * 1.3f; b.Velocidad = largo * 2f; b.Tamano = 0.07f; b.Vida = 0.9f; b.Duracion = 0.3f;
+                b.Forma = "disco"; b.Radio = largo * 0.6f; b.Alto = ancho * 1.3f; b.Velocidad = largo * 2f; b.Tamano = 0.07f; b.Vida = 0.6f; b.Duracion = 0.3f;
                 pasos.Add(b);
             }
             if (p.N("cartucho") > 0)
             {
                 var k = Paso(TipoDePaso.Chorro, "Esquirla", "rojo", p.N("cartucho"));
-                k.Forma = "cartucho"; k.Velocidad = 2.2f; k.Tamano = 0.12f; k.Vida = 0.9f; k.Retardo = 0.25f;
+                k.Forma = "cartucho"; k.Velocidad = 2.2f; k.Tamano = 0.12f; k.Vida = 0.5f; k.Retardo = 0.1f;
                 pasos.Add(k);
             }
             if (p.B("taco")) pasos.Add(Fig("Anillo", "humoclaro", ancho * 1.2f, 0.45f));
-            pasos.Add(Luz("fuego", 4f, 0.12f));
+            pasos.Add(Luz("fuego", 4f, 0.3f));
             pasos.Add(Sonido("disparo"));
         }
 

@@ -18,22 +18,22 @@ namespace SP.Mil.Fx.Vista
             for (int g = 0; g < golpes; g++)
             {
                 var e = Paso(TipoDePaso.Bola, "Destello", color, puntas * 5);
-                e.Forma = p.S("estrella", "plana"); e.Lados = puntas; e.Radio = r; e.Velocidad = p.F("vel", 1.5f); e.Tamano = r * 0.3f; e.Vida = 0.13f;
+                e.Forma = p.S("estrella", "plana"); e.Lados = puntas; e.Radio = r; e.Velocidad = p.F("vel", 1.5f); e.Tamano = r * 0.45f; e.Vida = 0.34f;
                 e.Retardo = g * p.F("cadencia", 0.11f); e.Giro = g * 0.5f / puntas; e.Alto = g * r * p.F("avance", 0f);
                 pasos.Add(e);
                 var c = Paso(TipoDePaso.Bola, "Brillo", "fuegoclaro", 1);
-                c.Velocidad = 0f; c.Radio = 0f; c.Tamano = r * 0.6f; c.Vida = 0.09f; c.Retardo = e.Retardo;
+                c.Velocidad = 0f; c.Radio = 0f; c.Tamano = r * 1.1f; c.Vida = 0.3f; c.Retardo = e.Retardo;
                 pasos.Add(c);
             }
             if (p.N("lengua") > 0)
             {
                 var l = Paso(TipoDePaso.Chorro, "Fuego", "fuego", p.N("lengua"));
-                l.Forma = "lengua"; l.Radio = r * p.F("largo", 2f); l.Velocidad = 2f; l.Tamano = r * 0.3f; l.Vida = 0.16f;
+                l.Forma = "lengua"; l.Radio = r * p.F("largo", 2f); l.Velocidad = 2f; l.Tamano = r * 0.42f; l.Vida = 0.38f;
                 pasos.Add(l);
             }
             if (p.Tiene("malla"))
             {
-                var m = Malla(p.S("malla"), color, r * p.F("ancho", 1f), 0.14f);
+                var m = Malla(p.S("malla"), color, r * p.F("ancho", 1f), 0.36f);
                 m.Alto = r * p.F("largo", 2f);
                 pasos.Add(m);
             }
@@ -41,16 +41,16 @@ namespace SP.Mil.Fx.Vista
             if (p.N("humo") > 0)
             {
                 var h = Paso(TipoDePaso.Bola, "Humo", "humoclaro", p.N("humo"));
-                h.Forma = p.S("estela", "voluta"); h.Radio = r * p.F("estelalargo", 2f); h.Velocidad = 0.5f; h.Tamano = r * 0.35f; h.Vida = 0.8f; h.Retardo = 0.05f; h.Arrastre = 0.5f;
+                h.Forma = p.S("estela", "voluta"); h.Radio = r * p.F("estelalargo", 2f); h.Velocidad = 0.5f; h.Tamano = r * 0.22f; h.Vida = 0.42f; h.Retardo = 0.05f; h.Arrastre = 0.5f;
                 pasos.Add(h);
             }
             if (p.N("casquillo") > 0)
             {
                 var k = Paso(TipoDePaso.Chorro, "Esquirla", "laton", p.N("casquillo"));
-                k.Forma = "casquillo"; k.Velocidad = 2f; k.Tamano = 0.07f; k.Vida = 0.7f; k.Retardo = 0.03f;
+                k.Forma = "casquillo"; k.Velocidad = 2f; k.Tamano = 0.08f; k.Vida = 0.42f; k.Retardo = 0.03f;
                 pasos.Add(k);
             }
-            pasos.Add(Luz("fuegoclaro", r * 6f, 0.1f));
+            pasos.Add(Luz("fuegoclaro", r * 6f, 0.25f));
             pasos.Add(Sonido("disparo"));
         }
 

@@ -21,11 +21,11 @@ namespace SP.Mil.Fx.Vista
             for (int k = 0; k < tandas; k++)
             {
                 var c = Cinta(forma, color, ancho, vida, lineas);
-                c.Alto = largo; c.Giro = p.F("torcer") * k; c.Lados = k; c.Tamano = 0.07f; c.Retardo = k * ritmo;
+                c.Alto = largo; c.Giro = p.F("torcer") * k; c.Lados = k; c.Tamano = 0.13f; c.Retardo = k * ritmo;
                 pasos.Add(c);
                 var h = Paso(TipoDePaso.Chorro, "Raya", color, Mathf.Min(10 * lineas, 120 / tandas));
                 h.Forma = forma; h.Patron = "cabeza"; h.Lados = k; h.Cuenta = Mathf.Max(8, h.Cuenta); h.Radio = ancho; h.Alto = largo; h.Giro = c.Giro;
-                h.Arrastre = lineas; h.Velocidad = 3f; h.Tamano = 0.12f; h.Vida = 0.18f; h.Retardo = c.Retardo; h.Duracion = vuelo;
+                h.Arrastre = lineas; h.Velocidad = 3f; h.Tamano = 0.22f; h.Vida = 0.18f; h.Retardo = c.Retardo; h.Duracion = vuelo;
                 pasos.Add(h);
             }
             var fin = p.S("remate", "");

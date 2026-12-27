@@ -14,15 +14,15 @@ namespace SP.Mil.Fx.Vista
         {
             float r = p.F("radio", 1.2f), v = p.F("vel", 4f), alto = p.F("alto", 1.5f);
             string modo = p.S("modo", "corona"), color = p.S("color", "polvo");
-            var polvo = Paso(TipoDePaso.Corona, "Polvo", color, p.N("polvo", 40));
+            var polvo = Paso(TipoDePaso.Corona, "Polvo", color, p.N("polvo", 40) * 2);
             polvo.Patron = "p_" + modo; polvo.Lados = p.N("lados", 5); polvo.Radio = r; polvo.Alto = alto; polvo.Velocidad = v;
-            polvo.Tamano = r * 0.22f; polvo.Vida = 1.1f; polvo.Arrastre = 0.45f;
+            polvo.Tamano = r * 0.38f; polvo.Vida = 1.1f; polvo.Arrastre = 0.45f;
             if (modo == "geiser") { polvo.Duracion = 0.2f; polvo.Arrastre = 0.3f; }
             pasos.Add(polvo);
-            var esq = Paso(TipoDePaso.Bola, "Esquirla", "piedra", p.N("esquirlas", 24));
-            esq.Patron = "e_" + modo; esq.Lados = polvo.Lados; esq.Radio = r; esq.Alto = alto; esq.Velocidad = v * 1.4f; esq.Tamano = 0.1f; esq.Vida = 0.9f;
+            var esq = Paso(TipoDePaso.Bola, "Esquirla", "piedra", p.N("esquirlas", 24) * 2);
+            esq.Patron = "e_" + modo; esq.Lados = polvo.Lados; esq.Radio = r; esq.Alto = alto; esq.Velocidad = v * 1.4f; esq.Tamano = 0.18f; esq.Vida = 0.9f;
             pasos.Add(esq);
-            var onda = Fig(modo == "cupula" ? "Cupula" : "Anillo", "blanco", r * (modo == "implosion" ? 1.3f : 1.7f), 0.32f);
+            var onda = Fig(modo == "cupula" ? "Cupula" : "Anillo", "blanco", r * (modo == "implosion" ? 1.3f : 1.7f), 0.65f);
             if (modo == "implosion") onda.Velocidad = -1f;
             pasos.Add(onda);
             switch (modo)

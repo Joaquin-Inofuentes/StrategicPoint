@@ -12,7 +12,7 @@ namespace SP.Mil.Fx.Vista
 
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
-            float largo = p.F("largo", 7f), vuelo = p.F("vuelo", 1.3f);
+            float largo = p.F("largo", 5f), vuelo = p.F("vuelo", 1.3f);
             string color = p.S("color", "arcano");
             int orbes = p.N("orbes", 2);
             PasoFx Tramo(string capa, string paleta, int cuenta, string rol, float tam, float vida)
@@ -24,16 +24,17 @@ namespace SP.Mil.Fx.Vista
                 pasos.Add(s);
                 return s;
             }
-            Tramo("Brillo", color, 220, "orbe", 0.2f, p.F("dura", 0.6f));
-            Tramo("Estrella", "blanco", 45, "nucleo", 0.35f, 0.2f);
+            Tramo("Brillo", color, 220, "orbe", 0.28f, p.F("dura", 0.6f));
+            Tramo("Brillo", color, 45, "nucleo", 0.5f, 0.22f);
+            Tramo("Estrella", "blanco", 14, "nucleo", 0.3f, 0.14f);
             if (p.N("halos") > 0)
             {
-                var h = Tramo("Runa", color, p.N("halos") * 24, "halo", 0.16f, 0.7f);
+                var h = Tramo("Runa", color, p.N("halos") * 24, "halo", 0.22f, 0.7f);
                 h.Lados = p.N("halos"); h.Gravedad = 0.05f;
             }
             if (p.B("final"))
             {
-                var f = Tramo("Rombo", color, 45, "nova", 0.25f, 0.6f);
+                var f = Tramo("Rombo", color, 45, "nova", 0.32f, 0.6f);
                 f.Retardo = vuelo; f.Duracion = 0f;
             }
             if (p.B("sello")) pasos.Add(Sello("runa_suelo", color, largo * 0.35f, vuelo + 0.4f));

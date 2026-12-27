@@ -17,22 +17,22 @@ namespace SP.Mil.Fx.Vista
             {
                 var s = Paso(TipoDePaso.Chorro, capa, color, cuenta);
                 s.Patron = rol; s.Forma = p.S("modo", "recto"); s.Radio = alcance; s.Alto = p.F("altura", 1.2f); s.Lados = p.N("boquillas", 1);
-                s.Giro = p.F("amplitud", 1f); s.Abanico = p.F("apertura", 0.12f); s.Tamano = tam; s.Vida = vida; s.Duracion = dura; s.Arrastre = 0.2f;
+                s.Giro = p.F("amplitud", 1f); s.Abanico = p.F("apertura", 0.12f); s.Tamano = tam; s.Vida = vida; s.Duracion = dura;
                 s.Pulsos = p.N("pulsos", 1) > 1 ? p.N("pulsos") : 1;
                 pasos.Add(s);
                 return s;
             }
             // Con pulsos, cada rafaga sale en una sola tajada: el fuego se ve en bolsas separadas.
-            Tramo("Fuego", p.S("color", "fuego"), 250, "chorro", 0.3f, p.F("vida", 0.5f));
-            Tramo("Brillo", "fuegoclaro", 60, "alma", 0.25f, p.F("vida", 0.5f) * 0.4f);
+            Tramo("Fuego", p.S("color", "fuego"), 260, "chorro", 0.5f, p.F("vida", 0.5f));
+            Tramo("Brillo", "fuegoclaro", 50, "alma", 0.35f, p.F("vida", 0.5f) * 0.55f);
             if (p.B("humo"))
             {
-                var h = Tramo("Humo", "hollin", 50, "humo", 0.5f, 1.2f);
+                var h = Tramo("Humo", "hollin", 40, "humo", 0.5f, 1.2f);
                 h.Retardo = 0.2f; h.Subida = 1f;
             }
             if (p.B("charco"))
             {
-                var c = Tramo("Fuego", "brasa", 40, "charco", 0.35f, 0.9f);
+                var c = Tramo("Fuego", "brasa", 40, "charco", 0.5f, 0.9f);
                 c.Retardo = 0.3f;
             }
             pasos.Add(Luz("fuego", 6f, dura, 0f));
@@ -64,7 +64,7 @@ namespace SP.Mil.Fx.Vista
             var d = Dir(p, boca, m, t);
             var boquilla = new Vector3(0f, p.Alto, m > 1 && p.Forma != "giro" ? (boca - (m - 1) * 0.5f) * 0.7f : 0f);
             var ruido = azar.EnEsfera() * p.Abanico;
-            float v = p.Radio * 2.6f;
+            float v = p.Radio * 2.1f;
             // La caida solo aplica al tiro en arco, donde el combustible es pesado.
             float cae = p.Forma == "arco" ? -v * 0.45f : 0f;
             switch (p.Patron)

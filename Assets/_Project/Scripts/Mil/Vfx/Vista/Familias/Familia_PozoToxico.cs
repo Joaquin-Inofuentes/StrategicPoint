@@ -40,7 +40,7 @@ namespace SP.Mil.Fx.Vista
             {
                 for (int i = 0; i < p.N("eructos", 3); i++)
                 {
-                    var m = Malla("domo", "acido", r * 1.3f, 0.55f); m.Alto = r * 0.6f; m.Retardo = i * dur / p.N("eructos", 3); pasos.Add(m);
+                    var m = Malla("domo", "acido", r * 0.55f, 0.55f); m.Alto = r * 0.25f; m.Retardo = i * dur / p.N("eructos", 3); pasos.Add(m);
                 }
             }
             else if (extra == "onda")

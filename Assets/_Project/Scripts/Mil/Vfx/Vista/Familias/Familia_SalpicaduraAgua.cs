@@ -22,10 +22,10 @@ namespace SP.Mil.Fx.Vista
                 float x = b * p.F("paso", 1.4f), k = 1f - b * 0.22f, t = b * p.F("ritmo", 0.22f);
                 for (int c = 0; c < coronas; c++)
                 {
-                    var g = Paso(TipoDePaso.Corona, "Gota", color, p.N("gotas", 60) / (rebotes * coronas));
+                    var g = Paso(TipoDePaso.Corona, "Gota", color, Mathf.Min(300, p.N("gotas", 60) * 2) / (rebotes * coronas));
                     g.Forma = p.B("sesgo") ? "sesgada" : "corona"; g.Patron = patron; g.Lados = p.N("puntas", 6);
                     g.Radio = r * k * (1f - 0.55f * c); g.Velocidad = v * k * (1f + 0.45f * c); g.Abanico = elev + 0.25f * c; g.Alto = x;
-                    g.Tamano = 0.09f; g.Vida = 0.75f; g.Retardo = t + c * 0.2f;
+                    g.Tamano = 0.15f; g.Vida = 0.85f; g.Retardo = t + c * 0.2f;
                     pasos.Add(g);
                 }
                 for (int a = 0; a < p.N("anillos", 2); a++)
@@ -38,7 +38,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("chorro") > 0)
             {
                 var j = Paso(TipoDePaso.Chorro, "Gota", color, p.N("chorro"));
-                j.Forma = "chorro"; j.Radio = r * 0.12f; j.Velocidad = v * p.F("fuerza", 1.3f); j.Tamano = 0.12f; j.Vida = 0.8f;
+                j.Forma = "chorro"; j.Radio = r * 0.12f; j.Velocidad = v * p.F("fuerza", 1.3f); j.Tamano = 0.18f; j.Vida = 0.9f;
                 j.Retardo = p.F("demora", 0.25f); j.Duracion = 0.15f;
                 pasos.Add(j);
             }
@@ -51,9 +51,9 @@ namespace SP.Mil.Fx.Vista
             if (p.B("domo")) { var d = Fig("Cupula", color, r * 0.8f, 0.4f); pasos.Add(d); }
             if (p.N("niebla") > 0)
             {
-                var n = Paso(TipoDePaso.Corona, "Niebla", "blanco", p.N("niebla"));
+                var n = Paso(TipoDePaso.Corona, "Niebla", color, p.N("niebla"));
                 n.Forma = "corona"; n.Patron = patron; n.Lados = p.N("puntas", 6); n.Radio = r * 0.5f; n.Velocidad = v * 0.35f; n.Abanico = 0.2f;
-                n.Tamano = r * 0.6f; n.Vida = 1f;
+                n.Tamano = r * 0.16f; n.Vida = 0.9f;
                 pasos.Add(n);
             }
             if (p.B("sello")) pasos.Add(Sello("aro_suelo", "aguaoscura", r * 2.4f, 1.1f));

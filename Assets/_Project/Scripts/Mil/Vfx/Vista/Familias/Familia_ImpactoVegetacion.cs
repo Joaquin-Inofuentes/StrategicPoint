@@ -14,8 +14,8 @@ namespace SP.Mil.Fx.Vista
         {
             float r = p.F("radio", 0.6f), v = p.F("vel", 3f), alto = p.F("alto", 1f);
             string modo = p.S("modo", "estallido"), verde = p.S("color", "hoja");
-            var hojas = Paso(TipoDePaso.Bola, "Hoja", verde, p.N("hojas", 30));
-            hojas.Patron = "h_" + modo; hojas.Radio = r; hojas.Alto = alto; hojas.Velocidad = v; hojas.Tamano = 0.12f; hojas.Vida = 1.2f; hojas.Arrastre = 0.35f;
+            var hojas = Paso(TipoDePaso.Bola, "Hoja", verde, p.N("hojas", 30) * 2);
+            hojas.Patron = "h_" + modo; hojas.Radio = r; hojas.Alto = alto; hojas.Velocidad = v; hojas.Tamano = 0.19f; hojas.Vida = 1.2f; hojas.Arrastre = 0.35f;
             switch (modo)
             {
                 case "caida": hojas.Arrastre = 0.5f; hojas.Duracion = 0.35f; hojas.Gravedad = 0.15f; break;
@@ -29,10 +29,10 @@ namespace SP.Mil.Fx.Vista
             if (ramas > 0)
             {
                 var c = Cinta("rama_" + modo, "madera", r * 1.2f, 0.7f, ramas);
-                c.Alto = alto * 0.6f; c.Tamano = 0.035f; c.Duracion = 0.12f;
+                c.Alto = alto * 0.6f; c.Tamano = 0.09f; c.Duracion = 0.12f;
                 pasos.Add(c);
                 var a = Paso(TipoDePaso.Bola, "Esquirla", "madera", ramas * 3);
-                a.Radio = 0.08f; a.Velocidad = v * 0.6f; a.Tamano = 0.06f; a.Vida = 0.7f; a.Subida = 1f;
+                a.Radio = 0.08f; a.Velocidad = v * 0.6f; a.Tamano = 0.12f; a.Vida = 0.7f; a.Subida = 1f;
                 pasos.Add(a);
             }
             if (modo == "polen")

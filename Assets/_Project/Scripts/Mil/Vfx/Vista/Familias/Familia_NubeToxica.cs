@@ -22,7 +22,6 @@ namespace SP.Mil.Fx.Vista
             burbujas.Patron = "#" + forma; burbujas.Lados = nube.Lados; burbujas.Radio = r; burbujas.Alto = h; burbujas.Velocidad = 0.3f;
             burbujas.Tamano = 0.1f; burbujas.Vida = 1.4f; burbujas.Duracion = 1.4f; burbujas.Retardo = 0.3f;
             pasos.Add(burbujas);
-            if (forma == "domo") pasos.Add(Fig("Cupula", c, r, 2.4f));
             if (forma == "rosquilla") pasos.Add(Fig("Anillo", "acido", r * 1.3f, 1.4f, 2));
             if (forma == "reptante") pasos.Add(Sello("charco", c, r * 3f, 3f));
             pasos.Add(Luz(c, r * 2.5f, 0.8f));

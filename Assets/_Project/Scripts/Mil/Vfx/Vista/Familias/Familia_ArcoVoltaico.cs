@@ -48,7 +48,7 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "triangulo": for (int i = 0; i < 3; i++) U(Punta(i), Punta((i + 1) % 3)); break;
                 case "radial": for (int i = 1; i < 7; i++) U(Punta(0), Punta(i)); break;
-                case "fila": { int i = Mathf.Min(4, (int)(fase * 5f)); U(Punta(i), Punta(i + 1)); U(Punta(i), Punta(i + 1)); break; }
+                case "fila": { int i = Mathf.Min(4, (int)(fase * 5f)); for (int j = 0; j < 5; j++) U(Punta(j), Punta(j + 1)); U(Punta(i) + new Vector3(0f, 0.3f, 0f), Punta(i + 1) + new Vector3(0f, 0.3f, 0f)); break; }
                 case "portico": U(Punta(0), pies[1]); U(Punta(1), pies[0]); U(Punta(0), Punta(1)); break;
                 case "cuadrado": U(Punta(0), Punta(2)); U(Punta(1), Punta(3)); for (int i = 0; i < 4; i++) U(Punta(i), Punta((i + 1) % 4)); break;
                 case "tierra":
@@ -83,11 +83,11 @@ namespace SP.Mil.Fx.Vista
             var pies = new List<Vector3>(); var h = new List<float>();
             Postes(modo, pies, h);
             var arcos = Paso(TipoDePaso.Rayo, "Brillo", color, 1);
-            arcos.Patron = "arcos:" + modo; arcos.Radio = r; arcos.Duracion = dur; arcos.Pulsos = p.N("pulsos", 10); arcos.Vida = dur / arcos.Pulsos;    // sin solape: el pool de rayos del juego es de 24
-            arcos.Tamano = p.F("grosor", 0.3f) * r; arcos.Abanico = p.F("quiebre", 0.5f);
+            arcos.Patron = "arcos:" + modo; arcos.Radio = r; arcos.Duracion = dur; arcos.Pulsos = p.N("pulsos", 10); arcos.Vida = dur / arcos.Pulsos * 1.5f;    // solape de a lo sumo dos pulsos: el pool de rayos del juego es de 24
+            arcos.Tamano = p.F("grosor", 0.55f) * r; arcos.Abanico = p.F("quiebre", 0.5f);
             pasos.Add(arcos);
             var hierro = Paso(TipoDePaso.Chorro, "Cuadro", "metal", 8 * pies.Count);
-            hierro.Patron = "postes:" + modo; hierro.Radio = r; hierro.Velocidad = 0f; hierro.Tamano = 0.09f * r; hierro.Vida = dur + 0.3f; hierro.Gravedad = -0.6f;
+            hierro.Patron = "postes:" + modo; hierro.Radio = r; hierro.Velocidad = 0f; hierro.Tamano = 0.13f * r; hierro.Vida = dur + 0.3f; hierro.Gravedad = -0.6f;
             pasos.Add(hierro);
             var chispas = Paso(TipoDePaso.Chorro, "Chispa", "chispa", p.N("chispas", 40));
             chispas.Patron = "puntas:" + modo; chispas.Radio = r; chispas.Velocidad = 1.5f * r; chispas.Tamano = 0.05f * r; chispas.Vida = 0.4f;

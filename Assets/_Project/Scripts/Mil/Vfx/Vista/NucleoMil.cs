@@ -21,6 +21,8 @@ namespace SP.Mil.Fx.Vista
 
         readonly Dictionary<(string, int, int), ParticleSystem> sistemas = new Dictionary<(string, int, int), ParticleSystem>();
         public IEnumerable<ParticleSystem> Sistemas => sistemas.Values;
+        readonly Dictionary<ParticleSystem, float> frenos = new Dictionary<ParticleSystem, float>();
+        static ParticleSystem.Particle[] bufer = new ParticleSystem.Particle[600];
         static readonly Dictionary<string, Texture2D> texturas = new Dictionary<string, Texture2D>();
         static readonly Dictionary<string, Mesh> mallas = new Dictionary<string, Mesh>();
         static Mesh quad;
@@ -102,15 +104,7 @@ namespace SP.Mil.Fx.Vista
             grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(1f, 0.5f), new GradientAlphaKey(0f, 1f) });
             color.color = grad;
-            if (k > 0)
-            {
-                var freno = ps.limitVelocityOverLifetime;
-                freno.enabled = true;
-                freno.limit = 1000f;
-                freno.drag = k * 0.25f * 6f;
-                freno.multiplyDragByParticleSize = false;
-                freno.multiplyDragByParticleVelocity = true;
-            }
+            if (k > 0) frenos[ps] = k * 0.25f * 6f;
             ps.GetComponent<ParticleSystemRenderer>().maxParticleSize = capa.MaxEnPantalla;
             if (Application.isPlaying) ps.Play(); else ps.Simulate(0f, false, true, false);
             return sistemas[clave] = ps;
@@ -250,6 +244,15 @@ namespace SP.Mil.Fx.Vista
         public void Tick(float dt)
         {
             if (!(dt > 0f)) return;
+            // Freno lineal (v *= e^-kt), el mismo que usa LienzoCpu. El modulo de arrastre de Unity es cuadratico.
+            foreach (var par in frenos)
+            {
+                if (par.Key == null || par.Key.particleCount == 0) continue;
+                int n = par.Key.GetParticles(bufer);
+                float queda = Mathf.Exp(-par.Value * dt);
+                for (int i = 0; i < n; i++) bufer[i].velocity *= queda;
+                par.Key.SetParticles(bufer, n);
+            }
             for (var c = cintas.Primero(); c != null;)
             {
                 var s = cintas.Siguiente(c);

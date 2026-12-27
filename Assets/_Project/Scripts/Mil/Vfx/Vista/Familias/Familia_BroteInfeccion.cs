@@ -28,13 +28,17 @@ namespace SP.Mil.Fx.Vista
                     break;
                 }
                 case "racimo":
+                {
+                    var v = Malla("esfera", "toxico", r * 1.8f, 0.9f, n); v.Tamano = r * 0.2f; v.Alto = r * 0.55f; v.Abanico = 0f;
+                    pasos.Add(v);
                     for (int i = 0; i < n; i++)
                     {
                         var e = Esporas("Burbuja", c, 36, "#vaina", r * 1.8f, h * (0.3f + 0.7f * ((i * 2) % n) / (float)n), 1.6f, i * 0.17f);
-                        e.Lados = n; e.Giro = i / (float)n; e.Tamano = 0.22f; e.Vida = 0.6f;
+                        e.Lados = n; e.Giro = i / (float)n; e.Tamano = 0.4f; e.Vida = 1f; e.Velocidad = 0.9f;
                         pasos.Add(e);
                     }
                     break;
+                }
                 case "tallos":
                 {
                     var k = Cinta("parabola", "toxico", r, 1.5f, n); k.Alto = h * 0.6f; k.Tamano = 0.1f;

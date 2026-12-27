@@ -15,11 +15,11 @@ namespace SP.Mil.Fx.Vista
         {
             float r = p.F("radio", 0.6f), alto = p.F("alto", 0.6f);
             var astillas = Cinta("#" + p.S("forma", "estallido"), "madera", r, p.F("vida", 0.7f), p.N("astillas", 7));
-            astillas.Lados = p.N("giros", 3); astillas.Alto = alto; astillas.Tamano = p.F("grosor", 0.08f); 
+            astillas.Lados = p.N("giros", 3); astillas.Alto = alto; astillas.Tamano = p.F("grosor", 0.05f);
             pasos.Add(astillas);
 
-            var trozos = Paso(TipoDePaso.Chorro, "Gota", "madera", p.N("trozos", 14));
-            trozos.Patron = "#" + p.S("forma", "estallido"); trozos.Radio = r * 0.1f; trozos.Velocidad = r * 4f; trozos.Tamano = 0.07f;
+            var trozos = Paso(TipoDePaso.Chorro, "Gota", "madera", p.N("trozos", 14) * 3);
+            trozos.Patron = "#" + p.S("forma", "estallido"); trozos.Radio = r * 0.1f; trozos.Velocidad = r * 4f; trozos.Tamano = 0.11f;
             trozos.Vida = 0.6f; trozos.Lados = astillas.Lados;
             pasos.Add(trozos);
 
@@ -67,8 +67,8 @@ namespace SP.Mil.Fx.Vista
             var d = Dir(azim, elev);
             var lado = Plano(azim + Mathf.PI * 0.5f);
             var arriba = Vector3.Cross(d, lado);
-            float a = t * Tau * p.Lados + copia, amp = p.Radio * 0.13f * Mathf.Sin(t * Mathf.PI);
-            var q = d * (p.Radio * largo * (0.12f + t)) + (lado * Mathf.Cos(a) + arriba * Mathf.Sin(a)) * amp;
+            float a = t * Tau * p.Lados + copia, amp = p.Radio * 0.035f * Mathf.Sin(t * Mathf.PI);
+            var q = d * (p.Radio * largo * (0.65f + 0.55f * t)) + (lado * Mathf.Cos(a) + arriba * Mathf.Sin(a)) * amp;
             q.y -= p.Alto * t * t * p.Radio;
             if (p.Forma == "#lluvia") q.y = 4f * p.Alto * t * (1f - t * 0.85f);
             return q;

@@ -103,9 +103,9 @@ namespace SP.Mil.Fx.Vista
                 case "nube_negra":
                 {
                     pasos.Add(En(Estallido(20, r * 0.6f, 0f), c));
-                    var h = Nube(TipoDePaso.Bola, "Niebla", "hollin", 90, r * 1.2f, r * 0.5f, r * 0.9f, 2.4f, 0.05f);
+                    var h = Nube(TipoDePaso.Bola, "Niebla", "humo", 90, r * 1.2f, r * 0.5f, r * 0.9f, 2.4f, 0.05f);
                     pasos.Add(En(h, c));
-                    var lluvia = Nube(TipoDePaso.Lluvia, "Esquirla", "metal", n, r * 3f, 1.5f, 0.1f, 1.2f, 0.25f);
+                    var lluvia = Nube(TipoDePaso.Lluvia, "Esquirla", "metal", n, r * 3f, 1.5f, 0.22f, 1.2f, 0.25f);
                     lluvia.Duracion = 0.9f; lluvia.Patron = "disco";
                     pasos.Add(En(lluvia, c));
                     break;

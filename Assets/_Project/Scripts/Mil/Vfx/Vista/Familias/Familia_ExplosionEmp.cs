@@ -28,7 +28,7 @@ namespace SP.Mil.Fx.Vista
             }
             if (p.N("rayos") > 0)
             {
-                var z = new PasoFx { Tipo = TipoDePaso.Rayo, Paleta = color, Cuenta = p.N("rayos"), Radio = r, Alto = p.F("origen", 0.2f), Tamano = 0.12f, Vida = 0.3f, Abanico = 0.6f };
+                var z = new PasoFx { Tipo = TipoDePaso.Rayo, Paleta = color, Cuenta = p.N("rayos"), Radio = r, Alto = p.F("origen", 0.2f), Tamano = 0.2f, Vida = 0.55f, Abanico = 0.6f };
                 z.Patron = p.S("rpat", "aro"); z.Lados = p.N("lados", 5);
                 z.Duracion = p.F("descarga", 0.3f); z.Pulsos = Mathf.Max(1, p.N("pulsos", 1));
                 pasos.Add(z);
@@ -49,12 +49,12 @@ namespace SP.Mil.Fx.Vista
             {
                 var s = Paso(TipoDePaso.Corona, "Raya", color, p.N("chispas"));
                 s.Patron = p.S("chpat", "aro"); s.Lados = p.N("lados", 5); s.Radio = r * 0.35f; s.Alto = p.F("altochispa", 0.1f);
-                s.Velocidad = r * 2f; s.Abanico = p.F("abanico", 0.05f); s.Tamano = 0.07f; s.Vida = 0.5f; s.Arrastre = 0.4f;
+                s.Velocidad = r * 2f; s.Abanico = p.F("abanico", 0.05f); s.Tamano = 0.12f; s.Vida = 0.5f; s.Arrastre = 0.4f;
                 pasos.Add(s);
             }
             // chisporroteo residual sobre el metal afectado
             var resto = Paso(TipoDePaso.Bola, "Destello", color, p.N("resto", 10));
-            resto.Patron = "disco"; resto.Radio = r * 0.8f; resto.Alto = 0.2f; resto.Velocidad = 0.2f; resto.Tamano = 0.18f;
+            resto.Patron = "disco"; resto.Radio = r * 0.8f; resto.Alto = 0.2f; resto.Velocidad = 0.2f; resto.Tamano = 0.3f;
             resto.Vida = 0.25f; resto.Retardo = 0.35f; resto.Duracion = 0.9f;
             pasos.Add(resto);
             if (p.Tiene("sello")) pasos.Add(Sello(p.S("sello"), color, r * 2f, 1.4f));

@@ -18,11 +18,11 @@ namespace SP.Mil.Fx.Vista
             float v = p.F("vel", 3f), alto = p.F("alto", 1.2f), dur = p.F("ritmo", 0.6f);
 
             var c = Paso(TipoDePaso.Chorro, "Esquirla", color, vainas);
-            c.Patron = modo; c.Alto = alto; c.Velocidad = v; c.Abanico = p.F("abanico", 0.12f); c.Tamano = 0.1f; c.Vida = 0.8f;
+            c.Patron = modo; c.Alto = alto; c.Velocidad = v; c.Abanico = p.F("abanico", 0.12f); c.Tamano = 0.15f; c.Vida = 1f;
             c.Duracion = dur; c.Pulsos = rafagas > 1 ? rafagas : 1;
             pasos.Add(c);
             var brillo = Paso(TipoDePaso.Chorro, "Rombo", "oro", vainas / 2);
-            brillo.Patron = modo; brillo.Alto = alto; brillo.Velocidad = v * 0.95f; brillo.Abanico = c.Abanico; brillo.Tamano = 0.07f; brillo.Vida = 0.45f;
+            brillo.Patron = modo; brillo.Alto = alto; brillo.Velocidad = v * 0.95f; brillo.Abanico = c.Abanico; brillo.Tamano = 0.11f; brillo.Vida = 0.6f;
             brillo.Gravedad = 1.2f; brillo.Duracion = dur; brillo.Pulsos = c.Pulsos;
             pasos.Add(brillo);
             if (p.N("rebote") > 0)
@@ -30,7 +30,7 @@ namespace SP.Mil.Fx.Vista
                 for (int k = 1; k <= p.N("rebote"); k++)
                 {
                     var r = Paso(TipoDePaso.Chorro, "Esquirla", color, vainas / (k + 1));
-                    r.Patron = "rebote_" + modo; r.Alto = alto; r.Velocidad = v; r.Abanico = 0.3f / k; r.Tamano = 0.09f; r.Vida = 0.45f;
+                    r.Patron = "rebote_" + modo; r.Alto = alto; r.Velocidad = v; r.Abanico = 0.3f / k; r.Tamano = 0.14f; r.Vida = 0.45f;
                     r.Retardo = 0.55f + 0.32f * (k - 1); r.Duracion = dur; r.Pulsos = c.Pulsos;
                     pasos.Add(r);
                 }
@@ -38,7 +38,7 @@ namespace SP.Mil.Fx.Vista
             if (p.B("eslabones"))
             {
                 var e = Paso(TipoDePaso.Chorro, "Cuadro", "metal", vainas);
-                e.Patron = "atras"; e.Alto = alto; e.Velocidad = v * 0.5f; e.Abanico = 0.1f; e.Tamano = 0.08f; e.Vida = 0.7f; e.Gravedad = 0.6f;
+                e.Patron = "atras"; e.Alto = alto; e.Velocidad = v * 0.5f; e.Abanico = 0.1f; e.Tamano = 0.11f; e.Vida = 0.7f; e.Gravedad = 0.6f;
                 e.Duracion = dur; e.Pulsos = c.Pulsos;
                 pasos.Add(e);
             }

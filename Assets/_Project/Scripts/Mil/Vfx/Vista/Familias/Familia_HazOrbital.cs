@@ -13,7 +13,7 @@ namespace SP.Mil.Fx.Vista
 
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
-            float r = p.F("radio", 2f), h = p.F("alto", 5f), t = p.F("aviso", 0.7f), g = p.F("grosor", 0.18f);
+            float r = p.F("radio", 2f), h = p.F("alto", 5f), t = p.F("aviso", 0.3f), g = p.F("grosor", 0.2f);
             string color = p.S("color", "electrico"), modo = p.S("modo", "unico"), mira = p.S("mira", "reticula");
             int n = p.N("columnas", 1);
 
@@ -30,7 +30,7 @@ namespace SP.Mil.Fx.Vista
                     a.Velocidad = -1f; a.Retardo = i * 0.1f;
                     pasos.Add(a);
                 }
-            else if (mira.Length > 0) pasos.Add(Sello(mira, color, r * p.F("mirat", 0.9f), t + 0.5f));
+            else if (mira.Length > 0) pasos.Add(Sello(mira, color, r * p.F("mirat", 0.8f), t + 1.2f));
 
             for (int i = 0; i < n; i++)
             {
@@ -47,17 +47,17 @@ namespace SP.Mil.Fx.Vista
                     case "escalera": dist = r * (u * 2f - 1f); giro = 0f; alto = h * (0.3f + 0.7f * u); cuando = t + i * 0.08f; break;
                     case "nucleo": if (i > 0) { dist = r; giro = (i - 1) / (float)(n - 1); alto = h * 0.45f; cuando = t + 0.35f; gr = g * 0.5f; } else gr = g * 2f; break;
                 }
-                var haz = Cinta("baja", color, dist, 0.75f, 4);
+                var haz = Cinta("baja", color, dist, 1.5f, 4);
                 haz.Giro = giro; haz.Abanico = boca; haz.Alto = alto; haz.Tamano = gr; haz.Retardo = cuando; haz.Duracion = 0.18f; haz.Subida = gr;
                 pasos.Add(haz);
                 var caida = Paso(TipoDePaso.Bola, "Raya", "celeste", Mathf.Max(8, 70 / n));
                 caida.Forma = "caida"; caida.Radio = dist; caida.Giro = giro; caida.Abanico = boca; caida.Alto = alto; caida.Subida = 0f;
-                caida.Tamano = gr * 0.7f; caida.Vida = 0.3f; caida.Retardo = cuando; caida.Duracion = 0.25f;
+                caida.Tamano = gr * 0.7f; caida.Vida = 0.7f; caida.Retardo = cuando; caida.Duracion = 0.25f;
                 pasos.Add(caida);
                 string imp = p.S("impacto", "aro");
                 var golpe = Paso(TipoDePaso.Bola, imp == "polvo" ? "Polvo" : "Chispa", imp == "polvo" ? "polvo" : color, Mathf.Max(8, p.N("restos", 100) / n));
-                golpe.Forma = "imp_" + imp; golpe.Radio = dist; golpe.Giro = giro; golpe.Velocidad = r; golpe.Tamano = imp == "polvo" ? 0.3f : 0.09f;
-                golpe.Vida = 0.6f; golpe.Retardo = cuando + 0.18f;
+                golpe.Forma = "imp_" + imp; golpe.Radio = dist; golpe.Giro = giro; golpe.Velocidad = r; golpe.Tamano = imp == "polvo" ? 0.4f : 0.15f;
+                golpe.Vida = 1.1f; golpe.Retardo = cuando + 0.18f;
                 pasos.Add(golpe);
             }
             if (p.B("domo")) { var d = Malla("domo", color, r * 1.3f, 0.5f); d.Alto = r * 0.7f; d.Retardo = t + 0.18f; pasos.Add(d); }

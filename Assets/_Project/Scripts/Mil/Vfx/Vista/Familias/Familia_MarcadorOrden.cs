@@ -31,7 +31,7 @@ namespace SP.Mil.Fx.Vista
                     break;
                 case "defender":    // escudo: cupula y muro de hexagonos
                     pasos.Add(Sello("hexagono", c, r * 2.2f, t));
-                    var cu = Fig("Cupula", c, r, t * 0.9f);
+                    var cu = Fig("Cupula", c, r * 0.65f, t * 0.9f);
                     pasos.Add(cu);
                     var hx = Paso(TipoDePaso.Corona, "Hexagono", c, n * 8); hx.Radio = r; hx.Velocidad = 0f; hx.Gravedad = 0f; hx.Subida = 0.7f; hx.Vida = t * 0.8f; hx.Tamano = 0.3f; hx.Duracion = t * 0.4f; hx.Pulsos = 3;
                     pasos.Add(hx);

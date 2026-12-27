@@ -14,9 +14,9 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             float r = p.F("radio", 0.25f), v = p.F("vel", 3.5f);
-            var gotas = Paso(TipoDePaso.Chorro, p.S("capa", "Gota"), p.S("color", "sangre"), p.N("gotas", 18));
+            var gotas = Paso(TipoDePaso.Chorro, p.S("capa", "Gota"), p.S("color", "sangre"), p.N("gotas", 18) * 2);
             gotas.Patron = "#" + p.S("forma", "salida"); gotas.Lados = p.N("brazos", 3); gotas.Radio = r; gotas.Velocidad = v;
-            gotas.Abanico = p.F("abanico", 0.1f); gotas.Tamano = p.F("grano", 0.05f); gotas.Vida = p.F("vida", 0.45f);
+            gotas.Abanico = p.F("abanico", 0.1f); gotas.Tamano = p.F("grano", 0.08f); gotas.Vida = p.F("vida", 0.45f);
             gotas.Pulsos = p.N("pulsos", 1); gotas.Duracion = p.F("duracion", 0f);
             pasos.Add(gotas);
 
@@ -30,9 +30,9 @@ namespace SP.Mil.Fx.Vista
             int manchas = p.N("manchas");
             if (manchas > 0)
             {
-                var m = Sello(p.S("marca", "charco"), "sangre", r * p.F("tammancha", 0.8f), 0.9f, manchas);
+                var m = Sello(p.S("marca", "charco"), "sangre", r * p.F("tammancha", 0.8f), 0.45f, manchas);
                 if (manchas > 1) { m.Patron = p.S("disposicion", "linea"); m.Radio = r * 1.6f; }
-                m.Retardo = 0.15f;
+                m.Retardo = 0.1f;
                 pasos.Add(m);
             }
             pasos.Add(Sonido("impacto_carne"));

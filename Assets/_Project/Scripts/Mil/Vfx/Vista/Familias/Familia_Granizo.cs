@@ -20,7 +20,7 @@ namespace SP.Mil.Fx.Vista
             int n = p.N("piedras", 60);
 
             var cae = Paso(TipoDePaso.Lluvia, "Esquirla", color, n);
-            cae.Forma = modo; cae.Radio = r; cae.Alto = alto; cae.Velocidad = v; cae.Tamano = p.F("grano", 0.09f);
+            cae.Forma = modo; cae.Radio = r; cae.Alto = alto; cae.Velocidad = v; cae.Tamano = p.F("grano", 0.2f);
             cae.Gravedad = -1.2f; cae.Vida = caida; cae.Duracion = dur; cae.Pulsos = p.N("pulsos", 1);
             pasos.Add(cae);
 
@@ -42,7 +42,7 @@ namespace SP.Mil.Fx.Vista
             }
             if (p.N("bloque") > 0)
             {
-                var roca = Malla("esfera", color, r * 0.7f, caida);
+                var roca = Malla("esfera", color, r * 0.5f, caida);
                 roca.Patron = "cae"; roca.Alto = alto;
                 pasos.Add(roca);
                 var estalla = Malla("estrella", color, r * 1.8f, 0.45f);
@@ -74,7 +74,7 @@ namespace SP.Mil.Fx.Vista
         {
             switch (modo)
             {
-                case "cortina": return new Vector3(azar.Entre(-0.08f, 0.08f), 0f, u * 4f - 2f);
+                case "cortina": return new Vector3((u * 4f - 2f) * 0.85f + azar.Entre(-0.1f, 0.1f), 0f, (u * 4f - 2f) * 0.6f);
                 case "avance": return new Vector3(u * 4f - 2f, 0f, azar.Entre(-0.45f, 0.45f));
                 case "aro": return Plano(i * Aureo) * azar.Entre(1.25f, 1.5f);
                 case "andanadas":

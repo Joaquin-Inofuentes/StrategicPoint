@@ -35,7 +35,7 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(k);
             string sello = p.S("sello", "grieta");
             if (sello != "no") pasos.Add(Sello(sello, "celeste", r * 2f, 1.3f));
-            for (int i = 0; i < p.N("onda", 1); i++) { var a = Fig("Anillo", "blanco", r * (1.15f + 0.3f * i), 0.45f); a.Retardo = 0.12f * i; pasos.Add(a); }
+            for (int i = 0; i < p.N("onda", 1); i++) { var a = Fig("Anillo", "celeste", r * (1.15f + 0.3f * i), 0.45f); a.Retardo = 0.12f * i; pasos.Add(a); }
             pasos.Add(Luz("hielo", r * 2.5f, 0.35f));
             pasos.Add(Sonido("hielo"));
         }

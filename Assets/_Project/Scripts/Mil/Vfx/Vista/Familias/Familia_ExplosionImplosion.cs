@@ -90,12 +90,13 @@ namespace SP.Mil.Fx.Vista
                         barra.Giro = s < 0 ? 0.5f : 0f; barra.Alto = c.y; barra.Tamano = 0.12f;
                         pasos.Add(barra);
                         pasos.Add(En(Entra("Brillo", "electrico", a / 2, r * 0.45f, t, 0.18f), c + V(s * r * 1.6f, 0f, 0f)));
-                        var sale = Nube(TipoDePaso.Chorro, "Fuego", "fuego", b / 2, 0.15f, r * 3f, r * 0.3f, 0.6f, t);
+                        var sale = Nube(TipoDePaso.Chorro, "Fuego", "fuego", b / 2, 0.15f, r * 3f, r * 0.45f, 1.4f, t);
+                        sale.Arrastre = 0.3f;
                         sale.Abanico = 0.2f;
-                        pasos.Add(En(sale, c + V(0f, 0f, s * r * 0.4f)));
+                        pasos.Add(En(sale, c + V(s * r * 0.9f, 0f, 0f)));
                     }
-                    var muro = Sale("Fuego", "fuegoclaro", b / 2, r * 3f, r * 0.3f, 0.6f, t, "linea");
-                    muro.Radio = r * 1.5f; muro.Giro = 0.25f; muro.Tipo = TipoDePaso.Chorro;
+                    var muro = Sale("Fuego", "fuegoclaro", b / 2, r * 3f, r * 0.4f, 1.4f, t, "linea");
+                    muro.Radio = r * 1.5f; muro.Giro = 0.06f; muro.Tipo = TipoDePaso.Chorro;
                     pasos.Add(En(muro, c));
                     break;
                 case "jaula":
@@ -129,11 +130,11 @@ namespace SP.Mil.Fx.Vista
                         var s = c + Plano(i * Tau / k) * r * 1.5f;
                         pasos.Add(En(Entra("Brillo", "plasma", a / k, r * 0.4f, t * 0.6f, 0.14f), s));
                         pasos.Add(En(Tras(new PasoFx { Tipo = TipoDePaso.Rayo, Paleta = "plasma", Cuenta = 1, Radio = 0.01f, Tamano = 0.3f, Vida = t * 0.5f, Abanico = 0.5f, Patron = "punto", Alto = 0f }, t * 0.5f), s));
-                        var cin = Cinta("tiro", "plasma", r, t * 0.7f);
+                        var cin = Cinta("tiro", "plasma", r, t * 1.6f);
                         cin.Alto = c.y; cin.Retardo = t * 0.4f; cin.Duracion = t * 0.3f; cin.Tamano = 0.1f;
                         pasos.Add(En(cin, s));
                     }
-                    pasos.Add(En(Sale("Fuego", "plasma", b, r * 2.5f, r * 0.3f, 0.6f, t), c));
+                    pasos.Add(En(Sale("Fuego", "plasma", b, r * 2.5f, r * 0.2f, 1.4f, t), c));
                     break;
                 }
                 case "suelo":

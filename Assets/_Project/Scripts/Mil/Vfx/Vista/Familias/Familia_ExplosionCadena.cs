@@ -95,8 +95,8 @@ namespace SP.Mil.Fx.Vista
                 // en "pinza" las parejas estallan a la vez, desde los extremos hacia el centro
                 float t = (modo == "pinza" ? i / 2 : modo == "cruz" ? (i + 3) / 4 : modo == "doblefila" ? i * 0.5f : i) * dt;
                 float crece = 1f + p.F("crece") * i / n;
-                pasos.Add(En(Nube(TipoDePaso.Bola, "Fuego", "fuego", 130 / n, r * 0.25f * crece, r * 1.6f * crece, r * 0.55f * crece, 0.5f, t), foco));
-                var humo = Nube(TipoDePaso.Bola, "Humo", "humo", 60 / n, r * 0.3f, r * 0.5f, r * 0.6f * crece, 1.1f, t + 0.1f);
+                pasos.Add(En(Nube(TipoDePaso.Bola, "Fuego", "fuego", 130 / n, r * 0.25f * crece, r * 1.6f * crece, r * 0.6f * crece, 0.85f, t), foco));
+                var humo = Nube(TipoDePaso.Bola, "Humo", "humo", 40 / n, r * 0.3f, r * 0.5f, r * 0.45f * crece, 0.9f, t + 0.1f);
                 humo.Subida = p.F("humo", 0.6f);
                 pasos.Add(En(humo, foco));
                 if (p.B("chispas"))

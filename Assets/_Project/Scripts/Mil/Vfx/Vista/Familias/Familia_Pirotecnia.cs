@@ -14,6 +14,7 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             string forma = p.S("forma", "peonia"), color = p.S("color", "oro");
+            if (forma == "fuente" || forma == "candelas" || forma == "rueda") { EnTierra(p, pasos, forma, color); return; }
             int cohetes = p.N("cohetes", 1);
             float alto = p.F("alto", 4f), subida = p.F("ascenso", 0.6f);
             for (int i = 0; i < cohetes; i++)
@@ -22,11 +23,11 @@ namespace SP.Mil.Fx.Vista
                 float h = alto * (1f + (i % 2) * p.F("desnivel"));
                 float t0 = i * p.F("desfase", 0.25f);
                 var estela = Cinta("vertical", "chispa", x, subida + 0.25f);
-                estela.Patron = "pi_estela"; estela.Alto = h; estela.Duracion = subida; estela.Retardo = t0; estela.Tamano = 0.07f;
+                estela.Patron = "pi_estela"; estela.Alto = h; estela.Duracion = subida; estela.Retardo = t0; estela.Tamano = 0.1f;
                 pasos.Add(estela);
-                var e = Paso(TipoDePaso.Bola, forma == "sauce" || forma == "palmera" ? "Raya" : "Estrella", color, p.N("estrellas", 80) / cohetes);
-                e.Patron = "pi_" + forma; e.Radio = x; e.Alto = h; e.Velocidad = p.F("apertura", 3f); e.Lados = p.N("puntas", 5);
-                e.Tamano = p.F("tam", 0.14f); e.Vida = p.F("vida", 1.4f); e.Arrastre = p.F("freno", 0.25f); e.Gravedad = p.F("peso", 0.05f); e.Retardo = t0 + subida;
+                var e = Paso(TipoDePaso.Bola, forma == "sauce" || forma == "palmera" ? "Raya" : "Estrella", color, p.N("estrellas", 90) / cohetes);
+                e.Patron = "pi_" + forma; e.Radio = x; e.Alto = h; e.Velocidad = p.F("apertura", 3f) * 1.6f; e.Lados = p.N("puntas", 5);
+                e.Tamano = p.F("tam", 0.24f); e.Vida = p.F("vida", 1.4f); e.Arrastre = p.F("freno", 0.25f); e.Gravedad = p.F("peso", 0.05f); e.Retardo = t0 + subida;
                 pasos.Add(e);
             }
             var destello = Paso(TipoDePaso.Chorro, "Brillo", "blanco", 1);
@@ -36,8 +37,52 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(Sonido("cohete"));
         }
 
+        // Pirotecnia de suelo: no sube ningun cohete, se quema donde esta.
+        static void EnTierra(ParamsFx p, List<PasoFx> pasos, string forma, string color)
+        {
+            float alto = p.F("alto", 2f), v = p.F("apertura", 5f), dur = p.F("dur", 1.4f);
+            if (forma == "fuente")
+            {
+                var f = Paso(TipoDePaso.Chorro, "Raya", color, 260);
+                f.Patron = "pi_fuente"; f.Alto = 0.3f; f.Velocidad = v; f.Tamano = 0.12f; f.Vida = 1f; f.Gravedad = 0.8f; f.Duracion = dur;
+                pasos.Add(f);
+                var tubo = Malla("cono", "hollin", 0.5f, dur + 0.5f); tubo.Alto = 0.45f;
+                pasos.Add(tubo);
+            }
+            else if (forma == "candelas")
+            {
+                int n = p.N("bocas", 5);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (i / (float)(n - 1) * 2f - 1f) * 0.9f, t0 = i * 0.14f;
+                    var c = Paso(TipoDePaso.Chorro, "Estrella", i % 2 == 0 ? color : "blanco", 45);
+                    c.Patron = "pi_candela"; c.Giro = a; c.Velocidad = v * 1.3f; c.Tamano = 0.3f; c.Vida = 0.55f; c.Duracion = 0.7f; c.Retardo = t0; c.Gravedad = 0.35f; c.Arrastre = 0.02f;
+                    pasos.Add(c);
+                    var estela = Cinta("vertical", "chispa", 0f, 1.6f);
+                    estela.Patron = "pi_candela"; estela.Giro = a; estela.Alto = alto * 1.6f; estela.Duracion = 0.5f; estela.Retardo = t0; estela.Tamano = 0.07f;
+                    pasos.Add(estela);
+                }
+            }
+            else
+            {
+                int brazos = p.N("puntas", 4);
+                var aro = Cinta("circulo", color, alto * 0.55f, dur + 0.4f);
+                aro.Patron = "pi_rueda"; aro.Alto = alto; aro.Duracion = 0.3f; aro.Tamano = 0.09f;
+                pasos.Add(aro);
+                var ch = Paso(TipoDePaso.Chorro, "Raya", "chispa", 300);
+                ch.Patron = "pi_rueda"; ch.Alto = alto; ch.Radio = alto * 0.55f; ch.Lados = brazos; ch.Velocidad = v * 0.7f; ch.Tamano = 0.13f; ch.Vida = 0.55f; ch.Gravedad = 0.25f; ch.Duracion = dur;
+                pasos.Add(ch);
+                var poste = Malla("columna", "madera", 0.18f, dur + 0.5f); poste.Alto = alto;
+                pasos.Add(poste);
+            }
+            pasos.Add(Luz(color, alto * 2f, dur));
+            pasos.Add(Sonido("cohete"));
+        }
+
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
+            if (p.Patron == "pi_candela") return new Vector3(Mathf.Sin(p.Giro) * t, Mathf.Cos(p.Giro) * t - 0.25f * t * t, 0f) * p.Alto;
+            if (p.Patron == "pi_rueda") return new Vector3(Mathf.Cos(t * Tau) * p.Radio, p.Alto + Mathf.Sin(t * Tau) * p.Radio, 0f);
             if (p.Patron == "pi_estela") return new Vector3(p.Radio * t, p.Alto * t, 0f);
             return base.Camino(p, copia, t);
         }
@@ -46,6 +91,28 @@ namespace SP.Mil.Fx.Vista
         {
             if (p.Patron == null || !p.Patron.StartsWith("pi_")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
             float u = i / (float)Mathf.Max(1, n), a = u * Tau, v = p.Velocidad;
+            if (p.Patron == "pi_fuente")
+            {
+                pos = new Vector3(0f, p.Alto, 0f);
+                var r = azar.EnEsfera();
+                vel = new Vector3(r.x * 0.3f, 1f, r.z * 0.3f) * (v * azar.Entre(0.55f, 1.1f));
+                return;
+            }
+            if (p.Patron == "pi_candela")
+            {
+                pos = new Vector3(0f, 0.1f, 0f);
+                vel = new Vector3(Mathf.Sin(p.Giro), Mathf.Cos(p.Giro), 0f) * (v * azar.Entre(0.75f, 1f)) + azar.EnEsfera() * 0.25f;
+                return;
+            }
+            if (p.Patron == "pi_rueda")
+            {
+                int brazos = Mathf.Max(2, p.Lados);
+                float ang = (i % brazos) * Tau / brazos + u * Tau * 2f;
+                var fuera = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f);
+                pos = new Vector3(0f, p.Alto, 0f) + fuera * p.Radio;
+                vel = (new Vector3(-fuera.y, fuera.x, 0f) + fuera * 0.35f) * (v * azar.Entre(0.8f, 1.1f));
+                return;
+            }
             pos = new Vector3(p.Radio, p.Alto, 0f);
             float y = 1f - 2f * (i + 0.5f) / n, rr = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
             var esfera = Plano(i * Aureo) * rr + new Vector3(0f, y, 0f);
@@ -96,7 +163,7 @@ namespace SP.Mil.Fx.Vista
                 {
                     int k = i % 5;
                     var c = k == 4 ? Vector3.zero : new Vector3(Mathf.Cos(k * Tau / 4f), Mathf.Sin(k * Tau / 4f), 0f) * (v * 1.1f);
-                    pos += c; vel = esfera * (v * 0.22f);
+                    pos += c; vel = esfera * (v * 0.3f);
                     break;
                 }
                 default: vel = Vector3.zero; break;    // destello

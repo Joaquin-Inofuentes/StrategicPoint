@@ -41,6 +41,10 @@ namespace SP.Mil.Fx.Vista
 
         static PasoFx Haz(string seccion, string capa, string color, int cuenta, float vel, float apertura, float tam, float vida, float rumbo = 0f, float elev = 0.15f, float t = 0f)
         {
+            // La llama y la metralla tienen que seguir a la vista cuando el humo ya se abrio.
+            if (capa == "Fuego") vida *= 1.6f;
+            else if (capa == "Raya" || capa == "Chispa") { vida *= 1.6f; tam *= 1.7f; }
+            else if (capa == "Humo") vida *= 0.85f;
             var q = Nube(TipoDePaso.Chorro, capa, color, cuenta, 0.2f, vel, tam, vida, t);
             q.Forma = seccion; q.Abanico = apertura; q.Giro = rumbo; q.Alto = elev; q.Arrastre = 0.3f;
             return q;
@@ -66,7 +70,7 @@ namespace SP.Mil.Fx.Vista
                 case "claymore":
                     pasos.Add(Haz("plano", "Raya", "chispa", n + m, v * 1.6f, ap * 2.5f, 0.09f, 0.5f, 0f, 0.05f));
                     pasos.Add(Haz("plano", "Polvo", "polvo", 80, v * 0.45f, ap * 2.5f, 0.45f, 1f, 0f, 0.02f, 0.05f));
-                    var sec = Fig("Sector", "fuegoclaro", p.F("largo", 4f), 0.35f);
+                    var sec = Fig("Sector", "fuegoclaro", p.F("largo", 4f), 0.8f);
                     sec.Abanico = 1f;
                     pasos.Add(sec);
                     break;

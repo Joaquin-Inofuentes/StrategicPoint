@@ -20,7 +20,7 @@ namespace SP.Mil.Fx.Vista
             {
                 case "helice1": pos = Plano(u * Tau * 2.5f) * r + new Vector3(0f, h * u, 0f); vel *= 0.15f; break;
                 case "helice2": pos = Plano(u * Tau * 1.2f + (i % 2) * Mathf.PI) * (r * 1.7f) + new Vector3(0f, h * u, 0f); vel *= 0.1f; break;
-                case "chimenea": pos = new Vector3(j.x * 0.1f, h, j.z * 0.1f); vel.y *= 2.2f; break;
+                case "chimenea": pos = new Vector3(j.x * r, h * (0.3f + 0.8f * u), j.z * r); vel.y *= 1.4f; break;
                 case "tres": { int k = i % 3; pos = Plano(k * Tau / 3f + 0.3f) * (r * 2.2f) + j * 0.07f; vel.y *= 0.6f + k * 0.7f; break; }
                 case "anillos": pos = Plano(i * Aureo) * (r * 1.6f) + new Vector3(0f, 0.1f, 0f); vel.y = p.Velocidad * 1.3f; break;
                 case "nube": pos = new Vector3(j.x * r * 2f, h + j.y * 0.3f, j.z * r * 2f); vel = j * 0.15f; break;
@@ -36,11 +36,11 @@ namespace SP.Mil.Fx.Vista
         {
             float alto = p.F("alto", 1.8f), r = p.F("radio", 0.4f), dur = p.F("dur", 2f);
             string c = p.S("color", "toxico"), forma = p.S("forma", "helice1");
-            var b = Paso(TipoDePaso.Chorro, "Burbuja", c, p.N("burbujas", 80));
-            b.Patron = forma; b.Radio = r; b.Alto = alto; b.Velocidad = 0.8f; b.Tamano = 0.17f; b.Vida = 0.9f; b.Duracion = dur; b.Pulsos = p.N("pulsos", 1);
+            var b = Paso(TipoDePaso.Chorro, "Burbuja", c, p.N("burbujas", 120));
+            b.Patron = forma; b.Radio = r; b.Alto = alto; b.Velocidad = 0.8f; b.Tamano = 0.3f; b.Vida = 0.9f; b.Duracion = dur; b.Pulsos = p.N("pulsos", 1);
             pasos.Add(b);
             var brillo = Paso(TipoDePaso.Chorro, "Brillo", c, 30);
-            brillo.Patron = forma; brillo.Radio = r; brillo.Alto = alto; brillo.Velocidad = 0.8f; brillo.Tamano = 0.1f; brillo.Vida = 0.6f; brillo.Duracion = dur;
+            brillo.Patron = forma; brillo.Radio = r; brillo.Alto = alto; brillo.Velocidad = 0.8f; brillo.Tamano = 0.17f; brillo.Vida = 0.6f; brillo.Duracion = dur;
             brillo.Pulsos = b.Pulsos;
             pasos.Add(brillo);
             if (p.N("charco") == 1) pasos.Add(Sello("charco", c, r * 4f, dur));

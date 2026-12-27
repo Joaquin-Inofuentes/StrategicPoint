@@ -19,38 +19,38 @@ namespace SP.Mil.Fx.Vista
             {
                 float t = g * p.F("cadencia", 0.1f);
                 var l = Paso(TipoDePaso.Chorro, "Fuego", color, p.N("lengua", 14));
-                l.Forma = p.S("punta", "aguja"); l.Radio = largo; l.Velocidad = 2f; l.Tamano = 0.14f; l.Vida = 0.17f; l.Retardo = t;
+                l.Forma = p.S("punta", "aguja"); l.Radio = largo; l.Velocidad = 2f; l.Tamano = 0.2f; l.Vida = 0.4f; l.Retardo = t;
                 pasos.Add(l);
                 int venteos = p.N("venteos");
                 if (venteos > 0)
                 {
                     var v = Paso(TipoDePaso.Chorro, "Raya", "fuegoclaro", venteos * p.N("ranuras", 1) * 7);
                     v.Forma = p.S("freno", "radial"); v.Lados = venteos; v.Pulsos = 1; v.Alto = p.N("ranuras", 1); v.Radio = lado;
-                    v.Velocidad = 3f; v.Tamano = 0.1f; v.Vida = 0.16f; v.Retardo = t;
+                    v.Velocidad = 3f; v.Tamano = 0.14f; v.Vida = 0.38f; v.Retardo = t;
                     pasos.Add(v);
                     var f = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", venteos * p.N("ranuras", 1) * 3);
-                    f.Forma = v.Forma; f.Lados = venteos; f.Alto = v.Alto; f.Radio = lado * 1.3f; f.Velocidad = 1.2f; f.Tamano = 0.18f; f.Vida = 0.7f;
+                    f.Forma = v.Forma; f.Lados = venteos; f.Alto = v.Alto; f.Radio = lado * 1.3f; f.Velocidad = 1.2f; f.Tamano = 0.12f; f.Vida = 0.36f;
                     f.Retardo = t + 0.04f; f.Arrastre = 0.5f;
                     pasos.Add(f);
                 }
             }
             var nucleo = Paso(TipoDePaso.Bola, "Brillo", "fuegoclaro", 1);
-            nucleo.Velocidad = 0f; nucleo.Radio = 0f; nucleo.Tamano = 0.4f; nucleo.Vida = 0.1f;
+            nucleo.Velocidad = 0f; nucleo.Radio = 0f; nucleo.Tamano = 0.65f; nucleo.Vida = 0.3f;
             pasos.Add(nucleo);
             for (int i = 0; i < p.N("diamantes"); i++)
             {
                 var d = Paso(TipoDePaso.Bola, "Rombo", "blanco", 1);
-                d.Forma = "diamante"; d.Alto = largo * (0.35f + 0.3f * i); d.Velocidad = 0.2f; d.Tamano = 0.28f - 0.04f * i; d.Vida = 0.2f;
+                d.Forma = "diamante"; d.Alto = largo * (0.35f + 0.3f * i); d.Velocidad = 0.2f; d.Tamano = 0.28f - 0.04f * i; d.Vida = 0.42f;
                 pasos.Add(d);
             }
             if (p.N("humo") > 0)
             {
                 var h = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo"));
-                h.Forma = "frente"; h.Radio = largo * p.F("alcance", 1f); h.Velocidad = 1f; h.Tamano = 0.2f; h.Vida = 0.9f; h.Retardo = 0.08f; h.Arrastre = 0.4f;
+                h.Forma = "frente"; h.Radio = largo * p.F("alcance", 1f); h.Velocidad = 1f; h.Tamano = 0.13f; h.Vida = 0.42f; h.Retardo = 0.06f; h.Arrastre = 0.4f;
                 pasos.Add(h);
             }
-            if (p.B("polvo")) pasos.Add(Fig("Disco", "polvo", lado * 1.6f, 0.5f));
-            pasos.Add(Luz("fuegoclaro", 3f, 0.1f));
+            if (p.B("polvo")) pasos.Add(Fig("Disco", "polvo", lado * 1.6f, 0.4f));
+            pasos.Add(Luz("fuegoclaro", 3f, 0.25f));
             pasos.Add(Sonido("disparo"));
         }
 

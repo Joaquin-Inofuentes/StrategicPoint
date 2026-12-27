@@ -11,7 +11,7 @@ namespace SP.Mil.Fx.Vista
         public override string Uso => "Portal de entrada o salida de unidades";
 
         // Cuantas bocas tiene la forma.
-        static int Bocas(string forma) => forma == "gemelos" ? 2 : forma == "triple" ? 3 : 1;
+        static int Bocas(string forma) => forma == "gemelos" ? 2 : forma == "triple" || forma == "torre" ? 3 : 1;
 
         // Punto de la boca b: a = angulo sobre el contorno, k = 0 (centro) .. 1 (borde). Unidades de radio.
         static Vector3 Boca(string forma, int b, float a, float k)
@@ -35,6 +35,7 @@ namespace SP.Mil.Fx.Vista
                     var lado = Plano(b * Tau / 3f + Mathf.PI * 0.5f);
                     return centro + lado * (c * k * 0.65f) + new Vector3(0f, 0.9f + s * k * 0.85f, 0f);
                 }
+                case "torre": return new Vector3(c * k * (1.2f - 0.2f * b), 0.1f + b * 1.5f, s * k * (1.2f - 0.2f * b));    // tres bocas horizontales apiladas
                 case "inclinado": return new Vector3(c * k * 1.1f, 1f + s * k * 0.8f, s * k * 0.8f);
                 case "naciente": return new Vector3(c * k * 1.9f, Mathf.Abs(s) * k * 1.2f, 0f);    // medio portal que sale del suelo
                 default: return new Vector3(c * k, 1.2f + s * k, 0f);    // redondo

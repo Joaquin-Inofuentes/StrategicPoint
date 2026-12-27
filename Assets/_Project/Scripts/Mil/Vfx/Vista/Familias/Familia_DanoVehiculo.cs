@@ -27,13 +27,13 @@ namespace SP.Mil.Fx.Vista
             if (p.N("llamas") > 0)
             {
                 var f = Foco("Fuego", "fuego", p.N("llamas"), focos, disp, sep, base_);
-                f.Velocidad = p.F("lengua", 1f); f.Abanico = 0.25f; f.Tamano = p.F("llama", 0.25f); f.Vida = 0.45f; f.Duracion = dur; f.Giro = p.F("viento") * 0.5f;
+                f.Velocidad = p.F("lengua", 1f); f.Abanico = 0.25f; f.Tamano = p.F("llama", 0.25f) * 1.4f; f.Vida = 0.45f; f.Duracion = dur; f.Giro = p.F("viento") * 0.5f;
                 pasos.Add(f);
             }
             if (p.N("chispas") > 0)
             {
                 var c = Foco("Chispa", "chispa", p.N("chispas"), focos, disp, sep, base_);
-                c.Velocidad = p.F("velChispa", 4f); c.Abanico = 1.2f; c.Tamano = 0.05f; c.Vida = 0.5f; c.Duracion = dur; c.Pulsos = p.N("chisporroteo", 4);
+                c.Velocidad = p.F("velChispa", 4f); c.Abanico = 1.2f; c.Tamano = 0.1f; c.Vida = 0.5f; c.Duracion = dur; c.Pulsos = p.N("chisporroteo", 4);
                 pasos.Add(c);
             }
             for (int i = 0; i < p.N("arcos"); i++)
@@ -61,7 +61,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("restos") > 0)
             {
                 var e = Paso(TipoDePaso.Bola, "Esquirla", "metal", p.N("restos"));
-                e.Radio = 0.3f; e.Velocidad = 4f; e.Tamano = 0.12f; e.Vida = 1.1f; e.Subida = 3f; e.Retardo = dur * 0.25f;
+                e.Radio = 0.3f; e.Velocidad = 4f; e.Tamano = 0.25f; e.Vida = 1.1f; e.Subida = 3f; e.Retardo = dur * 0.25f;
                 pasos.Add(e);
             }
             if (p.N("aro") > 0)

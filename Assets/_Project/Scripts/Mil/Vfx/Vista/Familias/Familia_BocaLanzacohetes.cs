@@ -20,18 +20,18 @@ namespace SP.Mil.Fx.Vista
 
             var f = Paso(TipoDePaso.Chorro, "Fuego", color, 30);
             f.Patron = "f_" + frente; f.Lados = tubos; f.Radio = sep; f.Velocidad = frente == "aguja" ? 11f : 5f;
-            f.Abanico = frente == "aguja" ? 0.05f : frente == "corona" ? 1.1f : 0.25f; f.Tamano = 0.2f; f.Vida = 0.3f; f.Arrastre = 0.4f;
+            f.Abanico = frente == "aguja" ? 0.05f : frente == "corona" ? 1.1f : 0.25f; f.Tamano = 0.34f; f.Vida = 0.62f; f.Arrastre = 0.4f;
             f.Pulsos = salva; f.Duracion = dur;
             pasos.Add(f);
 
             var t = Paso(TipoDePaso.Chorro, "Fuego", color, p.N("llama", 36));
             t.Patron = "t_" + rebufo; t.Lados = tubos; t.Radio = sep; t.Alto = largo; t.Velocidad = atras; t.Abanico = ab;
-            t.Tamano = 0.26f; t.Vida = 0.35f; t.Arrastre = 0.45f; t.Pulsos = salva; t.Duracion = dur;
+            t.Tamano = 0.36f; t.Vida = 0.66f; t.Arrastre = 0.45f; t.Pulsos = salva; t.Duracion = dur;
             pasos.Add(t);
 
-            var h = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo", 44));
-            h.Patron = "t_" + rebufo; h.Lados = tubos; h.Radio = sep; h.Alto = largo; h.Velocidad = atras * 0.75f; h.Abanico = ab * 1.3f;
-            h.Tamano = 0.3f; h.Vida = 1.3f; h.Arrastre = 0.5f; h.Retardo = 0.03f; h.Pulsos = salva; h.Duracion = dur;
+            var h = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo", 24));
+            h.Patron = "t_" + rebufo; h.Lados = tubos; h.Radio = sep; h.Alto = largo * 1.8f; h.Velocidad = atras * 0.75f; h.Abanico = ab * 1.3f;
+            h.Tamano = 0.15f; h.Vida = 0.8f; h.Arrastre = 0.5f; h.Retardo = 0.03f; h.Pulsos = salva; h.Duracion = dur;
             pasos.Add(h);
 
             for (int i = 0; i < p.N("aros"); i++)
@@ -43,19 +43,19 @@ namespace SP.Mil.Fx.Vista
             if (p.N("puas") > 0)
             {
                 var c = Paso(TipoDePaso.Chorro, "Chispa", "chispa", p.N("puas") * 8);
-                c.Patron = "puas"; c.Lados = p.N("puas"); c.Alto = largo * 0.5f; c.Velocidad = 6f; c.Abanico = 0.06f; c.Tamano = 0.06f; c.Vida = 0.4f;
+                c.Patron = "puas"; c.Lados = p.N("puas"); c.Alto = largo * 0.5f; c.Velocidad = 6f; c.Abanico = 0.06f; c.Tamano = 0.09f; c.Vida = 0.6f;
                 pasos.Add(c);
             }
             if (p.B("polvo"))
             {
                 var d = Paso(TipoDePaso.Corona, "Polvo", "polvo", 40);
-                d.Patron = "suelo"; d.Alto = largo + 0.8f; d.Velocidad = 4f; d.Tamano = 0.28f; d.Vida = 1.1f; d.Arrastre = 0.45f; d.Retardo = 0.08f;
+                d.Patron = "suelo"; d.Alto = largo + 0.8f; d.Velocidad = 4f; d.Tamano = 0.18f; d.Vida = 0.75f; d.Arrastre = 0.45f; d.Retardo = 0.08f;
                 pasos.Add(d);
             }
             var b = Paso(TipoDePaso.Chorro, "Brillo", "fuegoclaro", 1);
-            b.Velocidad = 0f; b.Tamano = 0.7f; b.Vida = 0.1f;
+            b.Velocidad = 0f; b.Tamano = 1.1f; b.Vida = 0.45f;
             pasos.Add(b);
-            pasos.Add(Luz("fuegoclaro", 5f, 0.2f));
+            pasos.Add(Luz("fuegoclaro", 5f, 0.45f));
             pasos.Add(Sonido("cohete"));
         }
 

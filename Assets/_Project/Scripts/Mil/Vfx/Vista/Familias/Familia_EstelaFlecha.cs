@@ -22,15 +22,15 @@ namespace SP.Mil.Fx.Vista
                 pasos.Add(s);
                 return s;
             }
-            Tramo("Brillo", p.S("color", "blanco"), 170, "linea", 0.09f, p.F("dura", 0.45f));
-            Tramo("Raya", "madera", Mathf.Min(70, 14 * flechas), "punta", 0.16f, 0.07f);
+            Tramo("Brillo", p.S("color", "blanco"), 170, "linea", 0.16f, p.F("dura", 0.45f));
+            Tramo("Raya", "madera", Mathf.Min(70, 14 * flechas), "punta", 0.3f, 0.07f);
             string plumas = p.S("plumas", "cola");
-            if (plumas != "no") Tramo("Pluma", p.S("pluma", "blanco"), plumas == "nube" ? 30 : 45, plumas, 0.22f, plumas == "cola" ? 0.2f : 0.9f).Gravedad = -0.04f;
+            if (plumas != "no") Tramo("Pluma", p.S("pluma", "blanco"), plumas == "nube" ? 30 : 45, plumas, 0.32f, plumas == "cola" ? 0.2f : 0.9f).Gravedad = -0.04f;
             string remate = p.S("remate", "nada");
             if (remate == "brasas") Tramo("Fuego", "fuego", 80, "brasas", 0.25f, 0.4f);
             else if (remate != "nada")
             {
-                var f = Tramo(remate == "clavada" ? "Raya" : "Esquirla", remate == "clavada" ? "madera" : "polvo", remate == "clavada" ? Mathf.Min(110, 40 * flechas) : 40, remate, remate == "clavada" ? 0.13f : 0.12f, remate == "clavada" ? 1.1f : 0.6f);
+                var f = Tramo(remate == "clavada" ? "Raya" : "Esquirla", remate == "clavada" ? "madera" : "polvo", remate == "clavada" ? Mathf.Min(110, 40 * flechas) : 40, remate, remate == "clavada" ? 0.22f : 0.2f, remate == "clavada" ? 1.1f : 0.6f);
                 f.Retardo = vuelo; f.Duracion = 0f;
             }
         }

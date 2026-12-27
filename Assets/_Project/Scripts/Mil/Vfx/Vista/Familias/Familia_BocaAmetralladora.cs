@@ -31,29 +31,32 @@ namespace SP.Mil.Fx.Vista
                 if (montaje == "rotativa" || p.B("alterna")) { primera = k % bocas.Count; ultima = primera + 1; }
                 for (int b = primera; b < ultima; b++)
                 {
-                    var f = Paso(TipoDePaso.Chorro, "Fuego", "fuego", 8);
-                    f.Forma = p.S("fogonazo", "lengua"); f.Radio = largo; f.Alto = bocas[b].x; f.Giro = bocas[b].z; f.Velocidad = 1.5f; f.Tamano = 0.15f; f.Vida = 0.09f; f.Retardo = t;
+                    var f = Paso(TipoDePaso.Chorro, "Fuego", "fuego", 10);
+                    f.Forma = p.S("fogonazo", "lengua"); f.Radio = largo; f.Alto = bocas[b].x; f.Giro = bocas[b].z; f.Velocidad = 1.5f; f.Tamano = 0.25f; f.Vida = 0.22f; f.Retardo = t;
                     pasos.Add(f);
+                    var n = Paso(TipoDePaso.Bola, "Brillo", "fuegoclaro", 1);
+                    n.Patron = "boca"; n.Alto = bocas[b].x; n.Giro = bocas[b].z; n.Velocidad = 0f; n.Tamano = 0.4f; n.Vida = 0.18f; n.Retardo = t;
+                    pasos.Add(n);
                 }
             }
             var casq = Paso(TipoDePaso.Chorro, "Esquirla", "laton", pulsos * p.N("casquillos", 2));
             casq.Forma = p.S("expulsion", "derecha"); casq.Velocidad = p.F("fuerza", 2.5f); casq.Radio = montaje == "simple" ? 0.05f : sep;
-            casq.Tamano = 0.09f; casq.Vida = 0.8f; casq.Duracion = pulsos * cadencia; casq.Pulsos = pulsos;
+            casq.Tamano = 0.11f; casq.Vida = 0.5f; casq.Duracion = pulsos * cadencia; casq.Pulsos = pulsos;
             pasos.Add(casq);
             if (p.B("eslabones"))
             {
                 var e = Paso(TipoDePaso.Chorro, "Cuadro", "metal", pulsos * 2);
-                e.Forma = "izquierda"; e.Velocidad = 1.2f; e.Radio = 0.05f; e.Tamano = 0.07f; e.Vida = 0.7f; e.Duracion = pulsos * cadencia; e.Pulsos = pulsos;
+                e.Forma = "izquierda"; e.Velocidad = 1.2f; e.Radio = 0.05f; e.Tamano = 0.09f; e.Vida = 0.5f; e.Duracion = pulsos * cadencia; e.Pulsos = pulsos;
                 pasos.Add(e);
             }
             if (p.N("trazadora") > 0)
             {
                 var z = Paso(TipoDePaso.Chorro, "Raya", p.S("color", "amarillo"), p.N("trazadora"));
-                z.Forma = "traza"; z.Radio = largo * 3f; z.Velocidad = 12f; z.Tamano = 0.09f; z.Vida = 0.25f; z.Duracion = pulsos * cadencia; z.Pulsos = pulsos;
+                z.Forma = "traza"; z.Radio = largo * 3f; z.Velocidad = 12f; z.Tamano = 0.14f; z.Vida = 0.25f; z.Duracion = pulsos * cadencia; z.Pulsos = pulsos;
                 pasos.Add(z);
             }
             var humo = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo", 14));
-            humo.Forma = p.S("humoforma", "reguero"); humo.Radio = largo; humo.Velocidad = 0.6f; humo.Tamano = 0.22f; humo.Vida = 0.9f;
+            humo.Forma = p.S("humoforma", "reguero"); humo.Radio = largo; humo.Velocidad = 0.6f; humo.Tamano = 0.13f; humo.Vida = 0.5f;
             humo.Duracion = pulsos * cadencia; humo.Retardo = 0.05f; humo.Arrastre = 0.4f;
             pasos.Add(humo);
             var luz = Luz("fuegoclaro", 3f, 0.08f);
@@ -67,6 +70,7 @@ namespace SP.Mil.Fx.Vista
             float u = (i + 0.5f) / n, L = p.Radio, a = azar.U() * Tau;
             var boca = new Vector3(p.Alto, 0f, p.Giro);
             float x = azar.U();
+            if (p.Patron == "boca") { pos = boca + new Vector3(0f, 0.1f, 0f); vel = Vector3.zero; return; }
             switch (p.Forma)
             {
                 case "lengua": pos = boca + new Vector3(0f, L * u, 0f) + Plano(a) * (0.1f * L * (1f - u)); break;

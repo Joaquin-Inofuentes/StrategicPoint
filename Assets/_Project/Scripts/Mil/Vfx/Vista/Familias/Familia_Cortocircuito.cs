@@ -18,20 +18,20 @@ namespace SP.Mil.Fx.Vista
             string color = p.S("color", "electrico");
             int pulsos = p.N("pulsos", 4);
 
-            var chispas = Paso(TipoDePaso.Chorro, "Chispa", color, p.N("chispas", 60));
-            chispas.Forma = modo; chispas.Radio = r; chispas.Velocidad = v; chispas.Tamano = 0.04f; chispas.Vida = p.F("vida", 0.35f);
+            var chispas = Paso(TipoDePaso.Chorro, "Chispa", color, Mathf.Min(300, p.N("chispas", 60) * 3));
+            chispas.Forma = modo; chispas.Radio = r; chispas.Velocidad = v; chispas.Tamano = 0.075f; chispas.Vida = p.F("vida", 0.55f);
             chispas.Duracion = dur; chispas.Pulsos = pulsos;
             pasos.Add(chispas);
 
             var flash = Paso(TipoDePaso.Chorro, "Destello", "blanco", pulsos * p.N("flashes", 1));
-            flash.Forma = modo; flash.Lados = 1; flash.Radio = r; flash.Velocidad = 0f; flash.Tamano = r * 0.45f; flash.Vida = 0.16f;
+            flash.Forma = modo; flash.Lados = 1; flash.Radio = r; flash.Velocidad = 0f; flash.Tamano = r * 0.8f; flash.Vida = 0.3f;
             flash.Duracion = dur; flash.Pulsos = pulsos;
             pasos.Add(flash);
 
             if (p.N("arcos") > 0)
             {
                 var a = Paso(TipoDePaso.Rayo, "Brillo", color, p.N("arcos"));
-                a.Forma = modo; a.Radio = r; a.Vida = 0.18f; a.Duracion = dur; a.Pulsos = pulsos; a.Tamano = 0.12f; a.Abanico = 0.6f;
+                a.Forma = modo; a.Radio = r; a.Vida = 0.35f; a.Duracion = dur; a.Pulsos = pulsos; a.Tamano = 0.12f; a.Abanico = 0.6f;
                 pasos.Add(a);
             }
             if (p.N("marcas") > 0)
@@ -43,7 +43,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("humo") > 0)
             {
                 var h = Paso(TipoDePaso.Chorro, "Humo", "humo", p.N("humo"));
-                h.Forma = modo; h.Lados = 2; h.Radio = r; h.Velocidad = 0.7f * r; h.Tamano = 0.18f * r; h.Vida = 0.9f; h.Duracion = dur; h.Retardo = 0.2f;
+                h.Forma = modo; h.Lados = 2; h.Radio = r; h.Velocidad = 0.7f * r; h.Tamano = 0.24f * r; h.Vida = 0.9f; h.Duracion = dur; h.Retardo = 0.2f;
                 pasos.Add(h);
             }
             pasos.Add(Luz(color, r * 4f, 0.15f));

@@ -23,31 +23,31 @@ namespace SP.Mil.Fx.Vista
                 return s;
             }
 
-            Trozos(p.S("capa", "Cuadro"), color, p.N("trozos", 30), p.S("forma", "estallido"), p.F("tam", 0.16f), p.F("vida", 0.9f));
-            if (p.N("astillas") > 0) Trozos("Esquirla", color, p.N("astillas"), "astillas", 0.07f, 0.7f);
+            Trozos(p.S("capa", "Cuadro"), color, p.N("trozos", 30), p.S("forma", "estallido"), p.F("tam", 0.26f), p.F("vida", 1.15f));
+            if (p.N("astillas") > 0) Trozos("Esquirla", color, p.N("astillas"), "astillas", 0.13f, 0.95f);
             if (p.N("polvo") > 0)
             {
-                var d = Trozos("Polvo", p.S("polvocolor", "polvo"), p.N("polvo"), p.S("polvoforma", "base"), 0.4f, 1.1f);
+                var d = Trozos("Polvo", p.S("polvocolor", "polvo"), p.N("polvo"), p.S("polvoforma", "base"), 0.42f, 1.1f);
                 d.Velocidad = p.F("polvovel", 1.5f); d.Arrastre = 0.4f;
             }
             if (p.S("contenido").Length > 0)
             {
-                var c = Trozos(p.S("contenidocapa", "Gota"), p.S("contenido"), p.N("cantidad", 40), p.S("contenidoforma", "surtidor"), 0.1f, 1f);
+                var c = Trozos(p.S("contenidocapa", "Gota"), p.S("contenido"), p.N("cantidad", 40), p.S("contenidoforma", "surtidor"), 0.17f, 1.15f);
                 c.Velocidad = p.F("contenidovel", 4f); c.Retardo = 0.04f; c.Duracion = p.F("derrame"); c.Gravedad = p.F("peso");
             }
             if (p.N("aros") > 0)
             {
                 var a = Cinta(p.S("aroforma", "aros"), "metal", r, 1.1f, p.N("aros"));
-                a.Alto = h; a.Duracion = 0.05f; a.Tamano = 0.08f;
+                a.Alto = h; a.Duracion = 0.05f; a.Tamano = 0.1f;
                 pasos.Add(a);
             }
             if (p.N("piezas") > 0)
             {
-                var m = Malla(p.S("pieza", "cubo"), color, r, p.F("piezavida", 0.7f), p.N("piezas"));
+                var m = Malla(p.S("pieza", "cubo"), color, r, p.F("piezavida", 1f), p.N("piezas"));
                 m.Tamano = p.F("piezatam", 0.15f); m.Alto = p.F("piezaalto", 0.3f); m.Patron = p.S("piezapatron", "aro"); m.Abanico = p.F("vuelco", 0.8f); m.Subida = p.F("piezasube");
                 pasos.Add(m);
             }
-            if (p.S("sello").Length > 0) pasos.Add(Sello(p.S("sello"), p.S("sellocolor", color), p.F("sellotam", 1.6f), 1.8f));
+            if (p.S("sello").Length > 0) pasos.Add(Sello(p.S("sello"), p.S("sellocolor", color), p.F("sellotam", 1.6f), 1.3f));
             if (p.B("onda")) pasos.Add(Fig("Anillo", color, r * 3f, 0.3f));
             pasos.Add(Sonido("romper_" + p.S("material", "madera")));
         }

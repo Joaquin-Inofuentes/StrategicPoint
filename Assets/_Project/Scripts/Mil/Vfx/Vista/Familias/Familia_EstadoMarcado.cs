@@ -18,7 +18,7 @@ namespace SP.Mil.Fx.Vista
             int pulsos = p.N("pulsos", 16);
             var c = Paso(TipoDePaso.Chorro, p.S("capa", "Rombo"), color, p.N("puntos", 320));
             c.Patron = modo; c.Radio = r; c.Alto = alto; c.Pulsos = pulsos; c.Duracion = dur; c.Vida = dur / pulsos * 1.4f;
-            c.Tamano = p.F("tam", 0.11f); c.Velocidad = 0f;
+            c.Tamano = p.F("tam", 0.18f); c.Velocidad = 0f;
             pasos.Add(c);
             if (p.S("sello") != "") pasos.Add(Sello(p.S("sello"), color, r * p.F("suelo", 3f), dur));
             if (p.B("haz"))
@@ -103,7 +103,7 @@ namespace SP.Mil.Fx.Vista
                     float g = (j % 3) * Tau / 3f + tau * Tau, e = r * (2f - 1.3f * tau);
                     var v = Circ(t * Tau * 7f, 1f);
                     float a = Mathf.Abs(v.x) + Mathf.Abs(v.y);
-                    pos = centro + Plano(g) * e + new Vector3(v.x / a * 0.18f, v.y / a * 0.3f, 0f);
+                    pos = centro + Plano(g) * e + new Vector3(v.x / a * 0.32f, v.y / a * 0.5f, 0f);
                     return;
                 }
                 case "cuenta":      // aro de cuenta regresiva que se va vaciando

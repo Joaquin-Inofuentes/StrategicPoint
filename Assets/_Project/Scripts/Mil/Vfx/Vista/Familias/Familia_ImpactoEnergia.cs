@@ -24,7 +24,7 @@ namespace SP.Mil.Fx.Vista
             {
                 case "panal": pasos.Add(Sello("panal", color, r * 1.6f, 0.7f)); break;
                 case "borde": { var c = Cinta("hex", "blanco", r * 1.3f, 0.5f); c.Duracion = 0.2f; pasos.Add(c); break; }
-                case "domo": pasos.Add(Malla("domo", color, r * 2.1f, 0.6f)); break;
+                case "domo": pasos.Add(Malla("domo", color, r * 1.4f, 0.6f)); break;
                 case "muro": { var c = Cinta("hexmuro", "blanco", r, 0.6f, 2); c.Duracion = 0.15f; pasos.Add(c); break; }
                 case "descarga":
                 {

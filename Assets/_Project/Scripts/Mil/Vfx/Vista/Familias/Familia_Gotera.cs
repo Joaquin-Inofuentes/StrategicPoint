@@ -29,33 +29,33 @@ namespace SP.Mil.Fx.Vista
             for (int g = 0; g < gotas; g++)
             {
                 float t = g * periodo;
-                var gota = Nuevo("Gota", "gota", chorro, t);
-                gota.Tamano = p.F("grosor", 0.11f); gota.Vida = caida * 1.1f; gota.Velocidad = sesgo;
+                var gota = Nuevo("Gota", "gota", chorro * 3, t);
+                gota.Tamano = p.F("grosor", 0.2f); gota.Vida = caida * 1.1f; gota.Velocidad = sesgo;
                 float golpe = t + caida;
                 if (salpica == "corona")
                 {
                     var s = Nuevo("Gota", "corona", 8, golpe);
-                    s.Tamano = 0.05f; s.Vida = 0.35f; s.Velocidad = p.F("fuerza", 1.6f);
+                    s.Tamano = 0.11f; s.Vida = 0.6f; s.Velocidad = p.F("fuerza", 1.6f);
                 }
                 else if (salpica == "surtidor")
                 {
                     var s = Nuevo("Gota", "surtidor", 7, golpe);
-                    s.Tamano = 0.06f; s.Vida = 0.55f; s.Velocidad = p.F("fuerza", 3f);
+                    s.Tamano = 0.11f; s.Vida = 0.7f; s.Velocidad = p.F("fuerza", 3f);
                 }
                 else if (salpica == "burbujas")
                 {
                     var s = Nuevo("Burbuja", "burbuja", 6, golpe);
-                    s.Tamano = 0.12f; s.Vida = 0.9f; s.Velocidad = 0.5f;
+                    s.Tamano = 0.24f; s.Vida = 1.2f; s.Velocidad = 0.5f;
                 }
                 else if (salpica == "niebla")
                 {
                     var s = Nuevo("Niebla", "niebla", 5, golpe);
-                    s.Tamano = 0.35f; s.Vida = 1f; s.Velocidad = 0.6f; s.Paleta = "humoclaro";
+                    s.Tamano = 0.6f; s.Vida = 1.4f; s.Velocidad = 0.6f; s.Paleta = "humoclaro";
                 }
                 if (salpica == "anillo" || p.B("ondas"))
                     for (int j = 0; j < fuentes; j++)
                     {
-                        var o = Fig("Anillo", agua, p.F("onda", 0.5f), 0.55f, 1);
+                        var o = Fig("Anillo", agua, p.F("onda", 0.5f), 1f, 1);
                         o.Retardo = golpe + j * desfase;
                         // Con varias fuentes, un anillo en cada una (Giro lleva la separacion; la figura mide 0.4 * Radio).
                         if (fuentes > 1) { o.Patron = "fuente:" + disp; o.Cuenta = fuentes; o.Giro = r; o.Radio = p.F("onda", 0.5f) * 2.5f; j = fuentes; }
@@ -64,7 +64,7 @@ namespace SP.Mil.Fx.Vista
             }
             if (p.B("charco"))
             {
-                var c = Sello("charco", agua, p.F("charcotam", 1f), gotas * periodo + 0.6f, p.N("charcos", 1));
+                var c = Sello("charco", agua == "agua" ? "aguaoscura" : agua, p.F("charcotam", 1f), gotas * periodo + 0.6f, p.N("charcos", 1));
                 c.Retardo = caida; c.Patron = "fuente:" + disp; c.Radio = r; c.Giro = r;
                 pasos.Add(c);
             }
@@ -110,7 +110,7 @@ namespace SP.Mil.Fx.Vista
             switch (partes[0])
             {
                 case "gota":
-                    pos = new Vector3(f.x - p.Velocidad * 0.5f, p.Alto + f.y + k * 0.16f, f.z);
+                    pos = new Vector3(f.x - p.Velocidad * 0.5f, p.Alto + f.y + k * 0.09f, f.z);
                     vel = new Vector3(p.Velocidad, 0f, 0f);
                     break;
                 case "corona": pos = suelo + Plano(a) * 0.05f; vel = (Plano(a) + new Vector3(0f, 1.1f, 0f)) * p.Velocidad * 0.7f; break;

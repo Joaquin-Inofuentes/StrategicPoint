@@ -61,7 +61,7 @@ namespace SP.Mil.Fx.Vista
                 case "valvulas":   // soplidos alternados de valvulas en columna, a lados opuestos
                     for (int i = 0; i < n; i++)
                     {
-                        var a = Fuga(c, 150 / n, 0f, h * (0.3f + i * 0.9f), new Vector3(i % 2 == 0 ? 1f : -1f, 0f, 0f), l, i * 0.35f, 0.3f); a.Vida = 0.8f;
+                        var a = Fuga(c, 150 / n, 0f, h * (0.3f + i * 0.9f), new Vector3(i % 2 == 0 ? 1f : -1f, 0f, 0f), l, i * 0.35f, 0.3f); a.Vida = 1f;
                         pasos.Add(a);
                     }
                     break;
@@ -100,10 +100,10 @@ namespace SP.Mil.Fx.Vista
         // Radio = x de la boca; Alto = y de la boca; la direccion va codificada en Patron.
         static PasoFx Fuga(string c, int cuantas, float x, float y, Vector3 dir, float largo, float retardo, float duracion)
         {
-            var f = Paso(TipoDePaso.Chorro, "Niebla", c, cuantas);
+            var f = Paso(TipoDePaso.Chorro, "Niebla", c, cuantas * 3 / 2);
             var d = dir.normalized;
             f.Patron = "#fuga" + Num(d.x) + Num(d.y) + Num(d.z);
-            f.Radio = x; f.Alto = y; f.Velocidad = largo * 1.8f; f.Abanico = 0.14f; f.Tamano = 0.2f; f.Vida = 0.7f; f.Arrastre = 0.2f; f.Retardo = retardo; f.Duracion = duracion;
+            f.Radio = x; f.Alto = y; f.Velocidad = largo * 1.8f; f.Abanico = 0.14f; f.Tamano = 0.27f; f.Vida = 0.85f; f.Arrastre = 0.2f; f.Retardo = retardo; f.Duracion = duracion;
             return f;
         }
 

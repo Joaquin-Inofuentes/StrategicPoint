@@ -18,7 +18,7 @@ namespace SP.Mil.Fx.Vista
 
             var borde = Paso(TipoDePaso.Chorro, p.S("capa", "Brillo"), color, p.N("puntos", 40) * pulsos);
             borde.Patron = figura; borde.Lados = p.N("lados", 4); borde.Radio = r; borde.Alto = p.F("alto", 0.05f);
-            borde.Velocidad = 0f; borde.Tamano = p.F("grano", 0.22f); borde.Vida = dur / pulsos * 0.7f; borde.Duracion = dur; borde.Pulsos = pulsos;
+            borde.Velocidad = 0f; borde.Tamano = p.F("grano", 0.32f); borde.Vida = dur / pulsos * 1.05f; borde.Duracion = dur; borde.Pulsos = pulsos;
             borde.Giro = p.F("giro"); borde.Subida = p.F("subida"); borde.Abanico = p.F("abanico", 0.3f); borde.Forma = p.S("salida", "");
             if (borde.Cuenta > 330) borde.Cuenta = 330;
             pasos.Add(borde);
@@ -27,7 +27,7 @@ namespace SP.Mil.Fx.Vista
             if (sellos > 0)
                 for (int k = 0; k < pulsos; k++)
                 {
-                    var s = Sello(p.S("sello", "cruz_suelo"), color, p.F("tamSello", r), dur / pulsos * 0.6f, sellos);
+                    var s = Sello(p.S("sello", "cruz_suelo"), color, p.F("tamSello", r), dur / pulsos * 0.9f, sellos);
                     s.Retardo = dur * k / pulsos; s.Radio = p.F("selloEn", 1f) * r; s.Giro = p.F("selloGiro");
                     pasos.Add(s);
                 }

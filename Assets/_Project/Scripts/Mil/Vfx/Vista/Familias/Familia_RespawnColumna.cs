@@ -24,8 +24,8 @@ namespace SP.Mil.Fx.Vista
                     break;
                 case "descenso":
                 {
-                    var ll = Paso(TipoDePaso.Lluvia, "Raya", c, 90);
-                    ll.Patron = "aro"; ll.Radio = r * 0.7f; ll.Alto = h; ll.Velocidad = h * 1.8f; ll.Abanico = 0.02f; ll.Tamano = 0.1f; ll.Vida = 0.5f; ll.Duracion = 0.9f;
+                    var ll = Paso(TipoDePaso.Lluvia, "Raya", c, 160);
+                    ll.Patron = "aro"; ll.Radio = r * 0.7f; ll.Alto = h; ll.Velocidad = h * 1.8f; ll.Abanico = 0.02f; ll.Tamano = 0.24f; ll.Vida = 0.6f; ll.Duracion = 0.9f;
                     pasos.Add(ll);
                     var a = Fig("Anillo", c, r * 3f, 0.8f, n); a.Velocidad = -1f;
                     pasos.Add(a);

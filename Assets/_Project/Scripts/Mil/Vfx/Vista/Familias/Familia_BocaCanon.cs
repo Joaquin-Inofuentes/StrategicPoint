@@ -19,26 +19,26 @@ namespace SP.Mil.Fx.Vista
             {
                 float t = g * p.F("cadencia", 0.3f);
                 var f = Paso(TipoDePaso.Chorro, "Fuego", "fuego", p.N("fuego", 40));
-                f.Forma = p.S("fogonazo", "pera"); f.Radio = largo; f.Velocidad = 2f; f.Tamano = largo * 0.18f; f.Vida = 0.3f; f.Retardo = t;
+                f.Forma = p.S("fogonazo", "pera"); f.Radio = largo; f.Velocidad = 2f; f.Tamano = largo * 0.22f; f.Vida = 0.9f; f.Retardo = t;
                 pasos.Add(f);
                 var n = Paso(TipoDePaso.Bola, "Brillo", "fuegoclaro", 2);
-                n.Velocidad = 0.1f; n.Radio = 0.1f; n.Tamano = 1.6f; n.Vida = 0.16f; n.Retardo = t;
+                n.Velocidad = 0.1f; n.Radio = 0.1f; n.Tamano = 1.8f; n.Vida = 0.65f; n.Retardo = t;
                 pasos.Add(n);
             }
             for (int i = 0; i < p.N("rosquillas", 1); i++)
             {
                 var h = Paso(TipoDePaso.Corona, "Humo", "humoclaro", 26);
                 h.Forma = "rosquilla"; h.Radio = r * p.F("boca", 0.35f) * (1f + 0.35f * i); h.Alto = largo * (0.5f + 0.45f * i); h.Velocidad = p.F("apertura", 1f);
-                h.Tamano = 0.4f; h.Vida = 1.5f; h.Retardo = 0.06f + 0.12f * i; h.Subida = p.F("empuje", 1.2f); h.Arrastre = 0.3f;
+                h.Tamano = 0.28f; h.Vida = 1.1f; h.Retardo = 0.06f + 0.12f * i; h.Subida = p.F("empuje", 1.2f); h.Arrastre = 0.3f;
                 pasos.Add(h);
             }
             if (p.N("freno") > 0)
             {
                 var v = Paso(TipoDePaso.Chorro, "Fuego", "fuegoclaro", p.N("freno") * 9);
-                v.Forma = "freno"; v.Lados = p.N("freno"); v.Radio = largo * p.F("lado", 0.6f); v.Alto = p.F("inclinado", 0f); v.Velocidad = 3f; v.Tamano = 0.35f; v.Vida = 0.25f;
+                v.Forma = "freno"; v.Lados = p.N("freno"); v.Radio = largo * p.F("lado", 0.6f); v.Alto = p.F("inclinado", 0f); v.Velocidad = 1.5f; v.Tamano = 0.55f; v.Vida = 0.85f;
                 pasos.Add(v);
                 var vh = v.Copia();
-                vh.Capa = "Humo"; vh.Paleta = "humo"; vh.Radio *= 1.4f; vh.Velocidad = 1.2f; vh.Vida = 1.4f; vh.Retardo = 0.06f; vh.Arrastre = 0.5f;
+                vh.Capa = "Humo"; vh.Paleta = "humo"; vh.Radio *= 1.4f; vh.Velocidad = 1.2f; vh.Tamano = 0.22f; vh.Vida = 1.05f; vh.Retardo = 0.06f; vh.Arrastre = 0.5f;
                 pasos.Add(vh);
             }
             for (int i = 0; i < p.N("ondas", 1); i++)
@@ -50,12 +50,12 @@ namespace SP.Mil.Fx.Vista
             if (p.N("polvo") > 0)
             {
                 var d = Paso(TipoDePaso.Corona, "Polvo", "polvo", p.N("polvo"));
-                d.Patron = "piso"; d.Forma = p.S("polvoforma", "aro"); d.Radio = r; d.Velocidad = 1.4f; d.Tamano = 0.45f; d.Vida = 1.7f; d.Retardo = 0.08f; d.Arrastre = 0.3f;
+                d.Patron = "piso"; d.Forma = p.S("polvoforma", "aro"); d.Radio = r; d.Velocidad = 1.4f; d.Tamano = 0.34f; d.Vida = 1.15f; d.Retardo = 0.08f; d.Arrastre = 0.3f;
                 pasos.Add(d);
             }
             if (p.Tiene("malla"))
             {
-                var m = Malla(p.S("malla"), "fuegoclaro", r * p.F("anchomalla", 1f), 0.25f);
+                var m = Malla(p.S("malla"), "fuegoclaro", r * p.F("anchomalla", 1f), 0.75f);
                 m.Alto = largo * p.F("altomalla", 0.8f);
                 pasos.Add(m);
             }
@@ -65,7 +65,7 @@ namespace SP.Mil.Fx.Vista
                 b.Forma = "brasas"; b.Radio = largo; b.Velocidad = largo * 2.5f; b.Tamano = 0.09f; b.Vida = 1.1f; b.Arrastre = 0.3f;
                 pasos.Add(b);
             }
-            pasos.Add(Luz("fuego", r * 5f, 0.3f));
+            pasos.Add(Luz("fuego", r * 5f, 0.6f));
             pasos.Add(Sonido("canon"));
         }
 

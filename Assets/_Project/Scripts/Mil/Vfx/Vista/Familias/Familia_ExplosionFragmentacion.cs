@@ -21,28 +21,28 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(nucleo);
 
             var rayas = Paso(TipoDePaso.Bola, "Raya", p.S("color", "chispa"), puntas * p.N("largo", 12));
-            rayas.Forma = modo; rayas.Lados = puntas; rayas.Radio = r * 0.5f; rayas.Velocidad = v; rayas.Tamano = 0.09f; rayas.Vida = 0.55f; rayas.Arrastre = 0.45f;
+            rayas.Forma = modo; rayas.Lados = puntas; rayas.Radio = r * 0.5f; rayas.Velocidad = v; rayas.Tamano = 0.22f; rayas.Vida = 0.85f; rayas.Arrastre = 0.45f;
             pasos.Add(rayas);
 
-            var frag = Paso(TipoDePaso.Bola, "Esquirla", "metal", puntas * 3);
-            frag.Forma = modo; frag.Lados = puntas; frag.Radio = r * 0.3f; frag.Velocidad = v * 0.7f; frag.Tamano = 0.12f; frag.Vida = 1.1f; frag.Arrastre = 0.15f;
+            var frag = Paso(TipoDePaso.Bola, "Esquirla", "metal", puntas * 6);
+            frag.Forma = modo; frag.Lados = puntas; frag.Radio = r * 0.3f; frag.Velocidad = v * 0.7f; frag.Tamano = 0.24f; frag.Vida = 1.1f; frag.Arrastre = 0.15f;
             pasos.Add(frag);
 
             if (p.B("puas"))
             {
-                var c = Cinta("pua_" + modo, "chispa", r * 1.3f, 0.35f, Mathf.Min(12, puntas));
-                c.Lados = puntas; c.Tamano = 0.06f;
+                var c = Cinta("pua_" + modo, "chispa", r * 1.3f, 0.8f, Mathf.Min(12, puntas));
+                c.Lados = puntas; c.Tamano = 0.12f;
                 pasos.Add(c);
             }
             if (p.N("rebote") > 0)
             {
                 var b = Paso(TipoDePaso.Bola, "Chispa", "brasa", puntas * p.N("rebote"));
-                b.Forma = "rebote"; b.Lados = puntas; b.Radio = r; b.Velocidad = v * 0.3f; b.Tamano = 0.07f; b.Vida = 0.5f; b.Retardo = 0.22f;
+                b.Forma = "rebote"; b.Lados = puntas; b.Radio = r; b.Velocidad = v * 0.3f; b.Tamano = 0.14f; b.Vida = 0.5f; b.Retardo = 0.22f;
                 pasos.Add(b);
             }
-            var humo = Paso(TipoDePaso.Bola, "Humo", "humo", p.N("humo", 10));
+            var humo = Paso(TipoDePaso.Bola, "Humo", "humo", p.N("humo", 7));
             humo.Patron = p.S("patronhumo", "esfera"); humo.Lados = puntas; humo.Radio = r * p.F("humor", 0.2f); humo.Alto = 0.2f; humo.Velocidad = 0.6f;
-            humo.Tamano = r * 0.22f; humo.Vida = 1.2f; humo.Retardo = 0.05f;
+            humo.Tamano = r * 0.14f; humo.Vida = 1.2f; humo.Retardo = 0.05f;
             pasos.Add(humo);
             if (p.B("onda")) pasos.Add(Fig("Anillo", "polvo", r * 1.5f, 0.35f));
             if (p.Tiene("sello")) pasos.Add(Sello(p.S("sello"), "hollin", r * 1.3f, 1.5f));

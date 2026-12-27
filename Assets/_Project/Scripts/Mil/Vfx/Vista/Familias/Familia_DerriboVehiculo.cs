@@ -24,14 +24,15 @@ namespace SP.Mil.Fx.Vista
             float r = p.F("radio", 1.5f), alto = p.F("alto", 3f);
             int piezas = p.N("piezas", 24), fuego = p.N("fuego", 50), humo = p.N("columna", 60);
 
-            var bola = Propio("Fuego", "fuego", fuego, "f:", modo, r, r * 1.6f, 0.45f, 0.7f);
-            var trozos = Propio("Esquirla", "metal", piezas, "p:", modo, r, p.F("vel", 6f), 0.14f, 1.1f);
-            var col = Propio("Humo", "hollin", humo, "h:", modo, r, alto / 1.6f, 0.4f, 1.6f);
+            var bola = Propio("Fuego", "fuego", fuego, "f:", modo, r, r * 1.1f, 0.45f, 1.6f);
+            var trozos = Propio("Esquirla", "metal", piezas, "p:", modo, r, p.F("vel", 6f), 0.3f, 1.8f);
+            trozos.Gravedad = -0.6f;
+            var col = Propio("Humo", "humo", humo, "h:", modo, r, alto / 1.6f, 0.5f, 1.6f);
             col.Alto = alto; col.Duracion = 0.8f; col.Retardo = 0.15f;
             if (modo == "doble") { bola.Duracion = 0.4f; bola.Pulsos = 2; trozos.Duracion = 0.4f; trozos.Pulsos = 2; }
             if (modo == "incendio") { bola.Duracion = 1.4f; bola.Velocidad = 1f; }
-            if (modo == "municion") { trozos.Capa = "Chispa"; trozos.Paleta = "chispa"; trozos.Duracion = 1.2f; trozos.Pulsos = p.N("pulsos", 6); trozos.Tamano = 0.07f; }
-            if (modo == "soplete") { bola.Duracion = 1.2f; bola.Velocidad = alto * 2f; bola.Vida = 0.5f; }
+            if (modo == "municion") { trozos.Capa = "Chispa"; trozos.Paleta = "chispa"; trozos.Duracion = 1.2f; trozos.Pulsos = p.N("pulsos", 6); trozos.Tamano = 0.12f; }
+            if (modo == "soplete") { bola.Duracion = 1.2f; bola.Velocidad = alto * 1.5f; bola.Vida = 0.8f; }
             pasos.Add(bola); pasos.Add(trozos); pasos.Add(col);
 
             switch (modo)

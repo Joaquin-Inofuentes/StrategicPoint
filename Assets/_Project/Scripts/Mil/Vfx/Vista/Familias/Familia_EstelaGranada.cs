@@ -25,12 +25,12 @@ namespace SP.Mil.Fx.Vista
                 return s;
             }
             string trazo = p.S("trazo", "punto");
-            Tramo("Brillo", p.S("color", "oro"), Mathf.Min(300, puntos * PorPunto * ramas), trazo, trazo == "punto" ? 0.2f : 0.12f, p.F("dura", 1f));
-            Tramo("Esquirla", "metal", 24, "granada", 0.2f, 0.07f).Gravedad = -1.2f;
+            Tramo("Brillo", p.S("color", "oro"), Mathf.Min(300, puntos * PorPunto * ramas), trazo, trazo == "punto" ? 0.34f : 0.22f, p.F("dura", 1f));
+            Tramo("Esquirla", "metal", 24, "granada", 0.34f, 0.07f).Gravedad = -1.2f;
             string remate = p.S("remate", "nada");
             if (remate == "mecha")
             {
-                var c = Tramo("Chispa", "chispa", 70, "mecha", 0.07f, 0.35f);
+                var c = Tramo("Chispa", "chispa", 70, "mecha", 0.14f, 0.35f);
                 c.Velocidad = 1.5f;
             }
             else if (remate != "nada")

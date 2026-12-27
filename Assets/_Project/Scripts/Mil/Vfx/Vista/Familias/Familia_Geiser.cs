@@ -17,7 +17,7 @@ namespace SP.Mil.Fx.Vista
             string color = p.S("color", "agua"), modo = p.S("modo", "recto");
             var g = Paso(TipoDePaso.Chorro, "Gota", color, p.N("gotas", 220));
             g.Forma = modo; g.Lados = p.N("bocas", 1); g.Pulsos = p.N("pulsos", 1); g.Duracion = dur;
-            g.Radio = r; g.Velocidad = v; g.Abanico = p.F("apertura", 0.07f); g.Giro = p.F("vueltas", 2f); g.Tamano = 0.12f;
+            g.Radio = r; g.Velocidad = v; g.Abanico = p.F("apertura", 0.07f); g.Giro = p.F("vueltas", 2f); g.Tamano = 0.16f;
             g.Vida = p.F("vida", 1f);
             pasos.Add(g);
             if (p.N("vapor") > 0)
@@ -83,6 +83,13 @@ namespace SP.Mil.Fx.Vista
                     break;
             }
             vel = dir.normalized * v;
+            // Cada pulso sale como un chorro estirado y no como un grumo: parte de las gotas ya va en camino.
+            if (p.Pulsos > 1)
+            {
+                float ya = azar.U() * 0.7f * p.Duracion / p.Pulsos;
+                pos += vel * ya + new Vector3(0f, -4.9f * ya * ya, 0f);
+                vel.y -= 9.81f * ya;
+            }
         }
     }
 }

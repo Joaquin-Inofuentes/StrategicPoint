@@ -13,28 +13,28 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             var modo = p.S("modo", "simple");
-            float alto = p.F("alto", 5f), r = p.F("radio", 1f), dur = p.F("dur", 0.2f), vr = p.F("vrayo", 0.3f);
+            float alto = p.F("alto", 5f), r = p.F("radio", 1f), dur = p.F("dur", 0.2f), vr = p.F("vrayo", 1f);
             string color = p.S("color", "electrico");
 
             var rayo = Paso(TipoDePaso.Rayo, "Brillo", color, 1);
             rayo.Forma = modo; rayo.Alto = alto; rayo.Radio = r; rayo.Vida = vr; rayo.Duracion = dur; rayo.Pulsos = p.N("pulsos", 2);
-            rayo.Tamano = p.F("grosor", 0.3f); rayo.Abanico = p.F("quiebre", 0.8f);
+            rayo.Tamano = p.F("grosor", 0.55f); rayo.Abanico = p.F("quiebre", 0.8f);
             pasos.Add(rayo);
 
             if (p.N("chispas") > 0)
             {
                 var c = Paso(TipoDePaso.Chorro, "Chispa", color, p.N("chispas"));
-                c.Forma = modo; c.Radio = r; c.Alto = alto; c.Velocidad = 4f * r; c.Tamano = 0.07f; c.Vida = 0.55f;
+                c.Forma = modo; c.Radio = r; c.Alto = alto; c.Velocidad = 4f * r; c.Tamano = 0.12f; c.Vida = 0.85f;
                 c.Duracion = dur; c.Pulsos = rayo.Pulsos;
                 pasos.Add(c);
             }
-            var marca = Sello("quemadura", "hollin", r * p.F("marca", 1.2f), p.F("dura", 1.5f), p.N("marcas", 1));
+            var marca = Sello("quemadura", "hollin", r * p.F("marca", 1.2f), p.F("dura", 1.2f), p.N("marcas", 1));
             marca.Patron = "r_" + modo; marca.Radio = r;
             pasos.Add(marca);
             if (p.N("humo") > 0)
             {
                 var h = Paso(TipoDePaso.Chorro, "Humo", "humo", p.N("humo"));
-                h.Forma = modo; h.Lados = 1; h.Radio = r; h.Alto = alto; h.Velocidad = 0.6f * r; h.Tamano = 0.3f * r; h.Vida = 1.1f;
+                h.Forma = modo; h.Lados = 1; h.Radio = r; h.Alto = alto; h.Velocidad = 0.6f * r; h.Tamano = 0.17f * r; h.Vida = 0.75f;
                 h.Retardo = dur + 0.1f;
                 pasos.Add(h);
             }

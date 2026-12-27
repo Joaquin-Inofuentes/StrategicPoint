@@ -17,21 +17,21 @@ namespace SP.Mil.Fx.Vista
             int tubos = p.N("tubos", 1), pulsos = p.N("pulsos", 4);
             string salida = p.S("salida", "atras");
 
-            var h = Tubos(p.S("capa", "Humo"), p.S("color", "humo"), p.N("humo", 60), salida, tubos, sep, alto);
-            h.Velocidad = v; h.Abanico = p.F("abanico", 0.15f); h.Tamano = p.F("grano", 0.2f); h.Vida = p.F("vida", 0.8f);
+            var h = Tubos(p.S("capa", "Humo"), p.S("color", "humo"), p.N("humo", 60) * 3 / 2, salida, tubos, sep, alto);
+            h.Velocidad = v; h.Abanico = p.F("abanico", 0.15f); h.Tamano = p.F("grano", 0.2f) * 1.25f; h.Vida = p.F("vida", 0.8f) * 1.25f;
             h.Duracion = dur; h.Pulsos = pulsos; h.Arrastre = p.F("freno", 0.3f); h.Subida = p.F("subida", 0.2f); h.Patron = p.N("alterno") > 0 ? "alterno" : "juntos";
             pasos.Add(h);
             if (p.N("llama") > 0)
             {
                 var f = Tubos("Fuego", "fuego", p.N("llama"), salida, tubos, sep, alto);
-                f.Velocidad = v * 1.3f; f.Abanico = 0.06f; f.Tamano = 0.14f; f.Vida = 0.18f; f.Duracion = dur; f.Pulsos = p.N("explosiones", pulsos);
+                f.Velocidad = v * 1.3f; f.Abanico = 0.06f; f.Tamano = 0.26f; f.Vida = 0.4f; f.Duracion = dur; f.Pulsos = p.N("explosiones", pulsos);
                 f.Patron = h.Patron;
                 pasos.Add(f);
             }
             if (p.N("chispas") > 0)
             {
                 var c = Tubos("Chispa", "brasa", p.N("chispas"), salida, tubos, sep, alto);
-                c.Velocidad = v * 2.2f; c.Abanico = 0.3f; c.Tamano = 0.05f; c.Vida = 0.6f; c.Duracion = dur; c.Pulsos = pulsos;
+                c.Velocidad = v * 2.2f; c.Abanico = 0.3f; c.Tamano = 0.09f; c.Vida = 0.6f; c.Duracion = dur; c.Pulsos = pulsos;
                 pasos.Add(c);
             }
             if (p.N("goteo") > 0)
@@ -43,7 +43,7 @@ namespace SP.Mil.Fx.Vista
             for (int i = 0; i < p.N("aros"); i++)
             {
                 var a = Paso(TipoDePaso.Corona, "Humo", p.S("color", "humo"), 18);
-                a.Patron = "rosca"; a.Forma = salida; a.Radio = 0.18f; a.Alto = alto; a.Velocidad = v * 0.6f; a.Tamano = 0.09f; a.Vida = 0.9f;
+                a.Patron = "rosca"; a.Forma = salida; a.Radio = 0.18f; a.Alto = alto; a.Velocidad = v * 0.6f; a.Tamano = 0.12f; a.Vida = 0.9f;
                 a.Retardo = dur * i / p.N("aros"); a.Arrastre = 0.15f;
                 pasos.Add(a);
             }

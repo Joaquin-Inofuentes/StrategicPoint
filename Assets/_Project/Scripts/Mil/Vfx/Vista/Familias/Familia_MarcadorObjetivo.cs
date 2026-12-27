@@ -44,10 +44,10 @@ namespace SP.Mil.Fx.Vista
                 case "rayos":       // pararrayos: descargas repetidas desde lo alto
                     for (int k = 0; k < n; k++)
                     {
-                        var ry = Paso(TipoDePaso.Rayo, "Brillo", c, 3); ry.Alto = h; ry.Radio = r * 0.6f; ry.Patron = "aro"; ry.Giro = k / (3f * n); ry.Abanico = 0.8f; ry.Tamano = 0.3f; ry.Vida = 0.3f; ry.Retardo = t * k / n;
+                        var ry = Paso(TipoDePaso.Rayo, "Brillo", c, 3); ry.Alto = h; ry.Radio = r * 0.6f; ry.Patron = "aro"; ry.Giro = k / (3f * n); ry.Abanico = 0.8f; ry.Tamano = 0.4f; ry.Vida = t / n * 1.2f; ry.Retardo = t * k / n;
                         pasos.Add(ry);
                     }
-                    var pico = Malla("piramide", c, r * 1.5f, t); pico.Alto = r * 2f;
+                    var pico = Malla("piramide", c, r * 0.6f, t); pico.Alto = r * 0.9f;
                     pasos.Add(pico);
                     break;
                 case "bengala":     // bengala que sube, se abre y deja caer brasas
@@ -65,7 +65,8 @@ namespace SP.Mil.Fx.Vista
                 case "faro":        // haz horizontal que barre girando sobre un mastil
                     var mas = Cinta("vertical", c, 0f, t + 0.3f); mas.Alto = h * 0.6f; mas.Tamano = 0.2f;
                     pasos.Add(mas);
-                    for (int k = 0; k < n * 4; k++) { var g = Cinta("radial", c, h * 0.6f, 0.3f); g.Alto = h * 0.6f; g.Giro = k / (n * 4f); g.Retardo = t * k / (n * 4f); g.Tamano = 0.35f; pasos.Add(g); }
+                    for (int k = 0; k < n * 4; k++) { var g = Cinta("radial", c, h * 0.6f, 0.3f); g.Alto = h * 0.6f; g.Giro = k / (n * 4f); g.Retardo = t * k / (n * 4f); g.Tamano = 0.12f; pasos.Add(g); }
+                    pasos.Add(Sello("aro_suelo", c, r * 3f, t));
                     break;
                 case "escalera":    // flechas-cono apiladas que caen marcando el sitio
                     for (int k = 0; k < n; k++)
@@ -84,7 +85,7 @@ namespace SP.Mil.Fx.Vista
                 default:            // "sonar": cupulas y ondas de radio desde una antena baja
                     var an = Malla("anillos", c, r * 1.6f, t); an.Alto = r * 2f;
                     pasos.Add(an);
-                    for (int k = 0; k < n; k++) { var cu = Fig("Cupula", c, h * 0.6f, t * 0.45f); cu.Retardo = t * 0.55f * k / n; pasos.Add(cu); }
+                    for (int k = 0; k < n; k++) { var cu = Fig("Anillo", c, h * 0.5f, t * 0.6f); cu.Alto = r * 0.5f * k; cu.Retardo = t * 0.55f * k / n; pasos.Add(cu); }
                     break;
             }
             pasos.Add(Luz(c, h, t * 0.5f));

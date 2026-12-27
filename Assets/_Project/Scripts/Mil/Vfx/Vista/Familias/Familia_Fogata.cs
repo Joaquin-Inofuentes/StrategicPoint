@@ -36,8 +36,8 @@ namespace SP.Mil.Fx.Vista
                 case "piedras": pasos.Add(Sello("aro_suelo", "piedra", r * 2.8f, 2.4f)); var m = Malla("cristal", "piedra", r * 1.2f, 2.4f, 9); m.Tamano = 0.13f; m.Alto = 0.25f; pasos.Add(m); break;
                 case "tipi": Palos(pasos, "tipi", 7, r * 1.4f, alto * 1.6f); break;
                 case "asador": Palos(pasos, "asador", 3, r * 1.7f, alto * 1.1f); break;
-                case "troncos": Palos(pasos, "troncos", 5, r * 1.8f, 0.2f); pasos.Add(Sello("quemadura", "hollin", r * 3f, 2.4f)); break;
-                case "cenizas": pasos.Add(Sello("estrella" == lecho ? "grieta" : "quemadura", "brasa", r * 2.6f, 2.4f)); break;
+                case "troncos": Palos(pasos, "troncos", 5, r * 1.2f, 0.08f); pasos.Add(Sello("quemadura", "hollin", r * 3f, 2.4f)); break;
+                case "cenizas": pasos.Add(Sello("estrella" == lecho ? "grieta" : "quemadura", "estrella" == lecho ? "brasa" : "hollin", r * 2.6f, 2.4f)); break;
                 case "cerco": var j = Malla("jaula", "metal", r * 2.3f, 2.4f); j.Alto = alto * 0.8f; pasos.Add(j); break;
             }
             pasos.Add(Luz("fuego", r * 6f, 2f));
@@ -59,7 +59,7 @@ namespace SP.Mil.Fx.Vista
                 case "asador":
                     if (copia == 2) return new Vector3((t * 2f - 1f) * p.Radio, p.Alto, 0f);
                     return new Vector3((copia * 2 - 1) * p.Radio, p.Alto * 1.25f * t, 0f);
-                case "troncos": return new Vector3((t * 2f - 1f) * p.Radio * 0.6f, p.Alto, (copia - (p.Cuenta - 1) * 0.5f) * p.Radio * 0.4f);
+                case "troncos": return Plano(copia * Mathf.PI / p.Cuenta + 0.3f) * ((t * 2f - 1f) * p.Radio) + new Vector3(0f, p.Alto + copia * 0.015f, 0f);    // leña cruzada en estrella
                 default: return base.Camino(p, copia, t);
             }
         }

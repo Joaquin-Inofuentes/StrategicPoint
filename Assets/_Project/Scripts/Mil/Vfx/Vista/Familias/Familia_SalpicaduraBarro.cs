@@ -13,21 +13,21 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             var modo = p.S("modo", "corona");
-            float r = p.F("radio", 1f), v = p.F("vel", 4f), vida = p.F("vida", 0.8f), dur = p.F("dur", 0f);
+            float r = p.F("radio", 1f), v = p.F("vel", 4f), vida = p.F("vida", 0.9f), dur = p.F("dur", 0f);
             string color = p.S("color", "barro");
 
-            var pegotes = Paso(TipoDePaso.Chorro, "Barro", color, p.N("pegotes", 30));
-            pegotes.Forma = modo; pegotes.Radio = r; pegotes.Velocidad = v; pegotes.Tamano = 0.16f * r; pegotes.Vida = vida;
+            var pegotes = Paso(TipoDePaso.Chorro, "Barro", color, p.N("pegotes", 30) * 2);
+            pegotes.Forma = modo; pegotes.Radio = r; pegotes.Velocidad = v; pegotes.Tamano = 0.27f * r; pegotes.Vida = vida * 1.2f;
             pegotes.Duracion = dur; pegotes.Pulsos = p.N("pulsos", 1);
             pasos.Add(pegotes);
 
-            var gotas = Paso(TipoDePaso.Chorro, "Gota", color, p.N("gotas", 24));
-            gotas.Forma = modo; gotas.Radio = r; gotas.Velocidad = v * 1.35f; gotas.Tamano = 0.07f * r; gotas.Vida = vida * 0.75f;
+            var gotas = Paso(TipoDePaso.Chorro, "Gota", color, p.N("gotas", 24) * 2);
+            gotas.Forma = modo; gotas.Radio = r; gotas.Velocidad = v * 1.35f; gotas.Tamano = 0.13f * r; gotas.Vida = vida;
             gotas.Duracion = dur; gotas.Pulsos = p.N("pulsos", 1);
             pasos.Add(gotas);
 
-            var manchas = Sello("charco", color, r * p.F("mancha", 0.7f), vida + 0.6f, p.N("manchas", 1));
-            manchas.Patron = "m_" + modo; manchas.Radio = r; manchas.Retardo = p.F("cae", 0.25f);
+            var manchas = Sello("charco", color, r * p.F("mancha", 0.7f) * 1.15f, vida, p.N("manchas", 1));
+            manchas.Patron = "m_" + modo; manchas.Radio = r; manchas.Retardo = p.F("cae", 0.18f);
             pasos.Add(manchas);
         }
 

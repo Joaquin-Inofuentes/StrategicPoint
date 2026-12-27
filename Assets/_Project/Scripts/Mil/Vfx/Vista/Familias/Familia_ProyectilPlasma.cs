@@ -12,22 +12,24 @@ namespace SP.Mil.Fx.Vista
 
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
-            float largo = p.F("largo", 7f), vuelo = p.F("vuelo", 1f);
+            float largo = p.F("largo", 4.5f), vuelo = p.F("vuelo", 1f);
             string color = p.S("color", "plasma");
             int bolas = p.N("bolas", 5);
             PasoFx Tramo(string capa, string paleta, int cuenta, string rol, float tam, float vida)
             {
                 var s = Paso(TipoDePaso.Bola, capa, paleta, cuenta);
                 s.Patron = rol; s.Forma = p.S("ruta", "recta"); s.Radio = largo; s.Alto = p.F("alto", 1.5f); s.Lados = bolas;
-                s.Abanico = p.F("grosor", 0.4f); s.Giro = p.F("crece", 0f); s.Tamano = tam; s.Vida = vida; s.Duracion = vuelo;
+                s.Abanico = p.F("grosor", 0.4f) * 1.15f; s.Giro = p.F("crece", 0f); s.Tamano = tam; s.Vida = vida; s.Duracion = vuelo;
                 pasos.Add(s);
                 return s;
             }
-            Tramo("Brillo", color, Mathf.Min(300, bolas * 36), p.S("bola", "esfera"), 0.22f, p.F("dura", 0.3f));
-            if (p.B("rastro")) Tramo("Chispa", color, 50, "rastro", 0.07f, 0.5f).Gravedad = -0.8f;
+            float dura = p.F("dura", 0.3f) * 1.8f;
+            Tramo("Brillo", color, Mathf.Min(260, bolas * 30), p.S("bola", "esfera"), 0.34f, dura);
+            Tramo("Brillo", "blanco", bolas * 3, "centro", 0.3f, dura * 0.8f);
+            if (p.B("rastro")) Tramo("Chispa", color, 50, "rastro", 0.12f, 0.6f).Gravedad = -0.8f;
             if (p.B("final"))
             {
-                var f = Tramo("Aro", color, 40, "salpicar", 0.2f, 0.45f);
+                var f = Tramo("Aro", color, 40, "salpicar", 0.3f, 0.45f);
                 f.Retardo = vuelo; f.Duracion = 0f;
             }
             if (p.N("arcos") > 0)
@@ -73,6 +75,12 @@ namespace SP.Mil.Fx.Vista
             {
                 var d = azar.EnEsfera().normalized;
                 pos = Ruta(p, i % bolas, 1f) + d * 0.2f; vel = d * p.Radio * 0.4f;
+                return;
+            }
+            if (p.Patron == "centro")
+            {
+                int c = Mathf.Min(bolas - 1, i * bolas / Mathf.Max(1, n));
+                pos = Ruta(p, c, 0.08f + 0.92f * (bolas <= 1 ? 1f : c / (float)(bolas - 1))) + azar.EnEsfera() * 0.04f;
                 return;
             }
             int por = Mathf.Max(1, n / bolas), bola = Mathf.Min(bolas - 1, i / por), j = i % por;

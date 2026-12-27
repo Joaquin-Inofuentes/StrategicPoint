@@ -17,14 +17,14 @@ namespace SP.Mil.Fx.Vista
             string color = p.S("color", "arcano"), modo = p.S("modo", "esfera");
 
             var s = Paso(TipoDePaso.Bola, p.S("capa", "Rombo"), color, p.N("motas", 140));
-            s.Forma = modo; s.Radio = r; s.Alto = h; s.Lados = p.N("brazos", 4); s.Tamano = p.F("grano", 0.12f);
+            s.Forma = modo; s.Radio = r; s.Alto = h; s.Lados = p.N("brazos", 4); s.Tamano = p.F("grano", 0.2f);
             s.Vida = 0.45f; s.Duracion = t - 0.35f; s.Pulsos = p.N("pulsos", 1);
             pasos.Add(s);
 
             if (p.N("cintas") > 0)
             {
                 var c = Cinta("succion", "violeta", r, 0.7f, p.N("cintas"));
-                c.Alto = p.F("desde", 0.1f); c.Subida = h; c.Lados = p.N("vueltas"); c.Duracion = t * 0.6f; c.Retardo = t * 0.2f; c.Tamano = 0.09f;
+                c.Alto = p.F("desde", 0.1f); c.Subida = h; c.Lados = p.N("vueltas"); c.Duracion = t * 0.6f; c.Retardo = t * 0.2f; c.Tamano = 0.16f;
                 pasos.Add(c);
             }
             string nucleo = p.S("nucleo");
@@ -45,7 +45,7 @@ namespace SP.Mil.Fx.Vista
             }
             string final = p.S("final", "nova");
             var fin = Paso(TipoDePaso.Bola, final == "columna" ? "Raya" : "Estrella", color, p.N("restos", 60));
-            fin.Forma = "fin_" + final; fin.Alto = h; fin.Radio = r; fin.Tamano = 0.14f; fin.Vida = 0.5f; fin.Retardo = t;
+            fin.Forma = "fin_" + final; fin.Alto = h; fin.Radio = r; fin.Tamano = 0.22f; fin.Vida = 0.5f; fin.Retardo = t;
             pasos.Add(fin);
             if (p.B("sello")) pasos.Add(Sello("espiral_suelo", "violeta", r * 1.4f, t + 0.4f));
             pasos.Add(Luz(color, r * 2f, 0.3f, t));

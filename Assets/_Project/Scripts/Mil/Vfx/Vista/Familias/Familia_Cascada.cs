@@ -20,15 +20,21 @@ namespace SP.Mil.Fx.Vista
             {
                 var g = Paso(TipoDePaso.Lluvia, "Gota", color, p.N("gotas", 240) / escalones);
                 g.Forma = borde; g.Lados = p.N("hilos"); g.Radio = ancho * 0.5f * (1f + e * p.F("ensancha", 0f));
-                g.Alto = hs * (escalones - e); g.Velocidad = v; g.Giro = e * v * caida; g.Tamano = 0.12f; g.Vida = caida * 0.95f; g.Duracion = dur;
+                g.Alto = hs * (escalones - e); g.Velocidad = v; g.Giro = e * v * caida; g.Tamano = escalones > 1 || ancho < 1f ? 0.2f : 0.12f; g.Vida = caida * 0.95f; g.Duracion = dur;
                 pasos.Add(g);
                 if (p.N("niebla", 40) > 0)
                 {
                     var n = Paso(TipoDePaso.Chorro, "Niebla", "blanco", p.N("niebla", 40) / escalones);
                     n.Forma = "niebla_" + borde; n.Lados = p.N("hilos"); n.Radio = g.Radio; n.Alto = hs * (escalones - 1 - e); n.Giro = (e + 1) * v * caida;
-                    n.Velocidad = p.F("bruma", 0.6f); n.Tamano = 0.45f; n.Vida = 0.9f; n.Retardo = caida * (e + 1) * 0.8f; n.Duracion = dur;
+                    n.Velocidad = p.F("bruma", 0.6f); n.Tamano = escalones > 1 ? 0.28f : 0.45f; n.Vida = 0.9f; n.Retardo = caida * (e + 1) * 0.8f; n.Duracion = dur;
                     pasos.Add(n);
                 }
+            }
+            for (int e = 0; escalones > 1 && e < escalones; e++)    // labio y lamina de cada escalon
+            {
+                var c = Cinta(borde, color, ancho * 0.5f * (1f + e * p.F("ensancha", 0f)), dur + 0.3f, 6);
+                c.Alto = hs; c.Subida = hs * (escalones - 1 - e); c.Giro = e * v * caida; c.Velocidad = v * caida; c.Duracion = 0.5f; c.Tamano = 0.09f;
+                pasos.Add(c);
             }
             if (p.N("vetas") > 0)
             {
@@ -115,7 +121,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (p.Forma == "domo_iris") return new Vector3(Mathf.Cos(t * Mathf.PI) * p.Radio, p.Alto + Mathf.Sin(t * Mathf.PI) * p.Radio, p.Radio * 0.6f);
             var q = Borde(p.Forma, (copia + 0.5f) / Mathf.Max(1, p.Cuenta), p.Radio, p.Lados, out var salida);
-            return q + salida * (p.Velocidad * t) + new Vector3(0f, p.Alto * (1f - t * t), 0f);
+            return q + salida * (p.Giro + p.Velocidad * t) + new Vector3(0f, p.Subida + p.Alto * (1f - t * t), 0f);
         }
     }
 }

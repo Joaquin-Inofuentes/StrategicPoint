@@ -61,8 +61,8 @@ namespace SP.Mil.Fx.Vista
                 m.Patron = "bloque"; m.Lados = forma; m.Alto = alto; m.Tamano = r; m.Retardo = Bloque(forma, i)[4];
                 pasos.Add(m);
             }
-            var polvo = Paso(TipoDePaso.Chorro, "Polvo", "polvo", n * 5);
-            polvo.Patron = "pie"; polvo.Lados = forma; polvo.Radio = r; polvo.Velocidad = 1.2f; polvo.Tamano = 0.35f * r; polvo.Vida = 0.9f; polvo.Duracion = 0.5f;
+            var polvo = Paso(TipoDePaso.Chorro, "Polvo", "polvo", n * 3);
+            polvo.Patron = "pie"; polvo.Lados = forma; polvo.Radio = r; polvo.Velocidad = 1.2f; polvo.Tamano = 0.22f * r; polvo.Vida = 0.9f; polvo.Duracion = 0.5f;
             pasos.Add(polvo);
             var piedras = Paso(TipoDePaso.Chorro, "Esquirla", c, n * 3);
             piedras.Patron = "pie"; piedras.Lados = forma; piedras.Radio = r; piedras.Velocidad = 3f; piedras.Tamano = 0.12f; piedras.Vida = 0.7f; piedras.Retardo = 0.15f;

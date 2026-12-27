@@ -90,10 +90,12 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "hervor":
                 {
-                    pasos.Add(Sello("cuadro", c, r * 3f, 3f));
-                    pasos.Add(Burbujas(c, 100, "grilla", r * 1.5f, 1.4f));
+                    pasos.Add(Sello("charco", c, r * 3.4f, 3f));
+                    pasos.Add(Burbujas(c, 100, "grilla", r * 1.2f, 1.4f));
+                    var sal = Salpica(c, 60, "disco", r * 1.2f, h * 3f, 0.3f); sal.Duracion = 1.2f; sal.Abanico = 0.1f;
+                    pasos.Add(sal);
                     var v = Paso(TipoDePaso.Chorro, "Humo", "toxico", 60);
-                    v.Patron = "grilla"; v.Radio = r * 1.5f; v.Velocidad = h * 2f; v.Abanico = 0.05f; v.Tamano = 0.35f; v.Vida = 1.4f; v.Duracion = 1.6f;
+                    v.Patron = "grilla"; v.Radio = r * 1.1f; v.Velocidad = 0f; v.Subida = h * 1.3f; v.Abanico = 0.05f; v.Tamano = 0.25f; v.Vida = 1.4f; v.Duracion = 1.6f;
                     pasos.Add(v);
                     break;
                 }

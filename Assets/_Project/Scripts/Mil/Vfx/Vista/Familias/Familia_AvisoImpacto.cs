@@ -25,7 +25,7 @@ namespace SP.Mil.Fx.Vista
                     for (int k = 0; k < 4; k++)
                     {
                         var v = Cinta("lado_poligono", c, r * (1f - 0.24f * k), t * 0.3f, n);
-                        v.Lados = n; v.Giro = k * p.F("giro", 30f) / 360f; v.Retardo = t * k / 4f; v.Tamano = 0.12f;
+                        v.Lados = n; v.Giro = k * p.F("giro", 30f) / 360f; v.Retardo = t * k / 4f; v.Tamano = 0.22f;
                         v.Abanico = p.F("tramo", 1f);
                         pasos.Add(v);
                     }
@@ -33,7 +33,7 @@ namespace SP.Mil.Fx.Vista
                 case "agujas":      // flechas que avanzan a saltos hacia el centro
                     for (int k = 0; k < 4; k++)
                     {
-                        var s = Sello("flecha", c, r * 0.4f, t * 0.28f, n);
+                        var s = Sello("flecha", c, r * 0.65f, t * 0.3f, n);
                         s.Patron = "hacia"; s.Radio = r * (1.2f - 0.3f * k); s.Retardo = t * k / 4f;
                         pasos.Add(s);
                     }
@@ -60,14 +60,15 @@ namespace SP.Mil.Fx.Vista
                 case "sombra":      // sombra que se agranda bajo un proyectil que cae
                     for (int i = 0; i < n; i++) { var d = Fig("Disco", "hollin", r * (i + 1f) / n, t / n + 0.1f); d.Retardo = t * i / n; pasos.Add(d); }
                     var roca = Paso(TipoDePaso.Lluvia, "Fuego", c, 45);
-                    roca.Forma = "meteoro"; roca.Alto = r * 2.5f; roca.Velocidad = r * 2.5f / t; roca.Duracion = t; roca.Vida = 0.3f; roca.Tamano = 0.5f;
+                    roca.Forma = "meteoro"; roca.Alto = r * 2.5f; roca.Velocidad = r * 2.5f / t; roca.Duracion = t; roca.Vida = 0.3f; roca.Tamano = 0.75f;
                     pasos.Add(roca);
+                    pasos.Add(Fig("Anillo", c, r * 1.1f, t));    // borde visible: el hollin solo no se lee sobre suelo oscuro
                     break;
                 case "grilla":      // tramado de puntos que se comprime
                     for (int k = 0; k < n; k++)
                     {
                         var g = Paso(TipoDePaso.Bola, "Cuadro", c, 49);
-                        g.Patron = "grilla"; g.Radio = r * (1f - 0.75f * k / n); g.Alto = 0.01f; g.Velocidad = 0f; g.Gravedad = -0.6f; g.Retardo = t * k / n; g.Vida = t / n * 1.1f; g.Tamano = 0.16f;
+                        g.Patron = "grilla"; g.Radio = r * (1f - 0.75f * k / n); g.Alto = 0.01f; g.Velocidad = 0f; g.Gravedad = -0.6f; g.Retardo = t * k / n; g.Vida = t / n * 1.8f; g.Tamano = 0.38f;
                         pasos.Add(g);
                     }
                     break;

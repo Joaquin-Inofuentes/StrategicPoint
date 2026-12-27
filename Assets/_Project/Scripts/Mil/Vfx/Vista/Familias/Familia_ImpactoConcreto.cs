@@ -14,21 +14,21 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             float r = p.F("radio", 0.5f), v = p.F("vel", 4f);
-            var cascotes = Paso(TipoDePaso.Chorro, p.S("capa", "Cuadro"), p.S("color", "piedra"), p.N("cascotes", 24));
+            var cascotes = Paso(TipoDePaso.Chorro, p.S("capa", "Cuadro"), p.S("color", "piedra"), p.N("cascotes", 24) * 2);
             cascotes.Patron = "#" + p.S("forma", "completo"); cascotes.Lados = p.N("brazos", 3); cascotes.Radio = r * 0.15f;
-            cascotes.Velocidad = v; cascotes.Abanico = p.F("abanico", 0.15f); cascotes.Tamano = p.F("grano", 0.07f); cascotes.Vida = p.F("vida", 0.7f);
+            cascotes.Velocidad = v; cascotes.Abanico = p.F("abanico", 0.15f); cascotes.Tamano = p.F("grano", 0.07f) * 2.8f; cascotes.Vida = p.F("vida", 0.7f);
             pasos.Add(cascotes);
 
-            var polvo = Paso(TipoDePaso.Chorro, "Niebla", "polvo", p.N("nube", 18));
+            var polvo = Paso(TipoDePaso.Chorro, "Niebla", "polvo", p.N("nube", 18) * 2);
             polvo.Patron = "#pared_" + p.S("polvo", "mancha"); polvo.Lados = p.N("brazos", 3); polvo.Radio = r * p.F("mancha", 0.9f);
-            polvo.Velocidad = p.F("expande", 0.5f); polvo.Abanico = 0.05f; polvo.Tamano = r * 0.3f; polvo.Vida = 1.1f; polvo.Arrastre = 0.5f;
+            polvo.Velocidad = p.F("expande", 0.5f); polvo.Abanico = 0.05f; polvo.Tamano = r * 0.5f; polvo.Vida = 1.1f; polvo.Arrastre = 0.5f;
             polvo.Gravedad = -0.05f; polvo.Retardo = 0.03f;
             pasos.Add(polvo);
 
             int grietas = p.N("grietas", 1);
             if (grietas > 0)
             {
-                var g = Sello(p.S("marca", "grieta"), "hollin", r * p.F("tamgrieta", 1.2f), 1.3f, grietas);
+                var g = Sello(p.S("marca", "grieta"), "hollin", r * p.F("tamgrieta", 1.2f), 0.9f, grietas);
                 if (grietas > 1) { g.Patron = p.S("disposicion", "linea"); g.Radio = r * 0.9f; }
                 pasos.Add(g);
             }

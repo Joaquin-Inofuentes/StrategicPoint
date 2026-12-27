@@ -15,10 +15,10 @@ namespace SP.Mil.Fx.Vista
         {
             string carga = p.S("carga", "aro"), descarga = p.S("descarga", "haz"), color = p.S("color", "plasma"), capa = p.S("chispa", "Brillo");
             int lados = p.N("lados", 6), pulsos = Mathf.Max(1, p.N("pulsos", 1));
-            float r = p.F("radio", 1f), t = p.F("tcarga", 0.5f), largo = p.F("largo", 3f);
+            float r = p.F("radio", 1f), t = p.F("tcarga", 0.5f) * 0.45f, largo = p.F("largo", 3f);
 
             var c = Paso(TipoDePaso.Corona, capa, color, p.N("motas", 60));
-            c.Patron = "c_" + carga; c.Lados = lados; c.Radio = r; c.Velocidad = r / 0.3f; c.Tamano = 0.12f; c.Vida = 0.3f; c.Duracion = t;
+            c.Patron = "c_" + carga; c.Lados = lados; c.Radio = r; c.Velocidad = r / 0.3f; c.Tamano = 0.14f; c.Vida = 0.3f; c.Duracion = t;
             pasos.Add(c);
             var nucleo = Paso(TipoDePaso.Chorro, "Brillo", color, 8);
             nucleo.Velocidad = 0f; nucleo.Tamano = 0.3f; nucleo.Vida = 0.2f; nucleo.Duracion = t;
@@ -39,8 +39,8 @@ namespace SP.Mil.Fx.Vista
                 {
                     case "haz":
                     {
-                        var h = Cinta("haz", color, r * 0.25f, 0.45f, 3);
-                        h.Alto = largo; h.Tamano = 0.1f; h.Retardo = en; h.Giro = k * 0.17f;
+                        var h = Cinta("haz", color, r * 0.25f, 0.9f, 3);
+                        h.Alto = largo; h.Tamano = 0.2f; h.Retardo = en; h.Giro = k * 0.17f;
                         pasos.Add(h);
                         break;
                     }
@@ -48,8 +48,8 @@ namespace SP.Mil.Fx.Vista
                     {
                         for (int j = 0; j < 3; j++)
                         {
-                            var a = Malla("toro", color, r * (0.8f + 0.5f * j), 0.45f);
-                            a.Alto = 0.3f; a.Subida = largo * (2.4f - 0.7f * j); a.Retardo = en + j * 0.05f;
+                            var a = Malla("toro", color, r * (0.8f + 0.5f * j), 0.8f);
+                            a.Alto = 0.3f; a.Subida = largo * (1.4f - 0.4f * j); a.Retardo = en + j * 0.05f;
                             pasos.Add(a);
                         }
                         break;
@@ -57,44 +57,44 @@ namespace SP.Mil.Fx.Vista
                     case "hexagonos":
                     {
                         var h = Paso(TipoDePaso.Chorro, "Hexagono", color, 48 / pulsos);
-                        h.Patron = "d_hex"; h.Lados = lados; h.Radio = r * 0.6f; h.Velocidad = largo * 1.8f; h.Tamano = 0.22f; h.Vida = 0.6f; h.Arrastre = 0.2f; h.Retardo = en;
+                        h.Patron = "d_hex"; h.Lados = lados; h.Radio = r * 0.6f; h.Velocidad = largo * 1.8f; h.Tamano = 0.32f; h.Vida = 0.9f; h.Arrastre = 0.3f; h.Retardo = en;
                         pasos.Add(h);
                         break;
                     }
                     case "rayos":
                     {
                         var y = Paso(TipoDePaso.Rayo, "Brillo", color, lados);
-                        y.Patron = "aro"; y.Radio = r * 1.6f; y.Alto = largo * 0.7f; y.Abanico = 0.6f; y.Tamano = 0.15f; y.Vida = 0.3f; y.Retardo = en; y.Giro = k * 0.11f;
+                        y.Patron = "aro"; y.Radio = r * 1.6f; y.Alto = largo * 0.7f; y.Abanico = 0.6f; y.Tamano = 0.25f; y.Vida = 0.7f; y.Retardo = en; y.Giro = k * 0.11f;
                         pasos.Add(y);
                         break;
                     }
                     case "cono":
                     {
                         var h = Paso(TipoDePaso.Chorro, capa, color, 90 / pulsos);
-                        h.Patron = "d_cono"; h.Velocidad = largo * 2.2f; h.Abanico = 0.55f; h.Tamano = 0.14f; h.Vida = 0.45f; h.Arrastre = 0.3f; h.Retardo = en;
+                        h.Patron = "d_cono"; h.Velocidad = largo * 2.2f; h.Abanico = 0.55f; h.Tamano = 0.2f; h.Vida = 0.85f; h.Arrastre = 0.45f; h.Retardo = en;
                         pasos.Add(h);
                         break;
                     }
                     case "orbe":
                     {
                         var o = Paso(TipoDePaso.Bola, "Brillo", color, 60 / pulsos);
-                        o.Patron = "d_orbe"; o.Radio = r * 0.45f; o.Velocidad = largo / 0.5f; o.Tamano = 0.2f; o.Vida = 0.55f; o.Retardo = en;
+                        o.Patron = "d_orbe"; o.Radio = r * 0.45f; o.Velocidad = largo / 0.8f; o.Tamano = 0.22f; o.Vida = 0.85f; o.Retardo = en;
                         pasos.Add(o);
-                        var m = Malla("esfera", color, r, 0.5f);
-                        m.Subida = largo / 0.5f; m.Retardo = en;
+                        var m = Malla("esfera", color, r, 0.8f);
+                        m.Subida = largo / 0.8f; m.Retardo = en;
                         pasos.Add(m);
                         break;
                     }
                     default:
                     {
-                        var l = Cinta("lanzas", color, r * 1.3f, 0.5f, Mathf.Clamp(lados, 2, 12));
-                        l.Alto = largo; l.Tamano = 0.08f; l.Retardo = en; l.Giro = k * 0.5f / Mathf.Max(1, lados);
+                        var l = Cinta("lanzas", color, r * 1.3f, 0.9f, Mathf.Clamp(lados, 2, 12));
+                        l.Alto = largo; l.Tamano = 0.15f; l.Retardo = en; l.Giro = k * 0.5f / Mathf.Max(1, lados);
                         pasos.Add(l);
                         break;
                     }
                 }
             }
-            var onda = Fig("Anillo", color, r * 1.3f, 0.3f);
+            var onda = Fig("Anillo", color, r * 1.3f, 0.55f);
             onda.Retardo = t;
             pasos.Add(onda);
             var luz = Luz(color, r * 4f, 0.3f, t);

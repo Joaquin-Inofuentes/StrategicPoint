@@ -48,7 +48,7 @@ namespace SP.Mil.Fx.Vista
                     var s = En(c, fin);
                     pasos.Add(s);
                 }
-                pasos.Add(En(Nube(TipoDePaso.Bola, "Fuego", "fuego", 140 / n, r * 0.2f, r * 2.2f, r * 0.6f, 0.45f, llega), fin));
+                pasos.Add(En(Nube(TipoDePaso.Bola, "Fuego", "fuego", 140 / n, r * 0.2f, r * 2.2f, r * 0.6f, 0.75f, llega), fin));
                 var humo = Nube(TipoDePaso.Bola, "Humo", "humo", 60 / n, r * 0.3f, r * 0.6f, r * 0.6f, 0.9f, llega + 0.08f);
                 humo.Subida = 0.5f;
                 pasos.Add(En(humo, fin));

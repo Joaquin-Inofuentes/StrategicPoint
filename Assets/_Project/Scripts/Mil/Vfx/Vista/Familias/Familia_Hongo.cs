@@ -24,6 +24,14 @@ namespace SP.Mil.Fx.Vista
             corona.Velocidad = 0.7f; corona.Abanico = 0.2f; corona.Tamano = r * 0.4f; corona.Vida = 1.6f; corona.Retardo = 0.45f; corona.Subida = alto * 1.4f;
             corona.Arrastre = 0.5f;
             pasos.Add(corona);
+            // Brasa que sigue encendida dentro del sombrero (opcional: sin "ardor" la ficha queda igual).
+            if (p.N("ardor") > 0)
+            {
+                var f = Paso(TipoDePaso.Corona, "Fuego", "fuego", p.N("ardor"));
+                f.Patron = corona.Patron; f.Lados = corona.Lados; f.Radio = corona.Radio * 0.85f; f.Velocidad = 0.5f; f.Abanico = 0.3f;
+                f.Tamano = r * 0.26f; f.Vida = 1.1f; f.Retardo = 0.5f; f.Subida = corona.Subida; f.Arrastre = 0.5f;
+                pasos.Add(f);
+            }
             for (int i = 0; i < p.N("anillos", 1); i++)
             {
                 var a = Fig("Anillo", "fuegoclaro", r * (1.4f + i * 0.7f), 0.5f);
@@ -33,7 +41,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("brasas") > 0)
             {
                 var b = Paso(TipoDePaso.Bola, "Chispa", "brasa", p.N("brasas"));
-                b.Radio = 0.2f; b.Velocidad = r * 3f; b.Tamano = 0.07f; b.Vida = 1.2f; b.Subida = 2f;
+                b.Radio = 0.2f; b.Velocidad = r * 3f; b.Tamano = p.F("grano", 0.07f); b.Vida = 1.2f; b.Subida = 2f;
                 pasos.Add(b);
             }
             pasos.Add(Sello("crater", "hollin", r * 1.6f, 2f));
