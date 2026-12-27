@@ -19,8 +19,8 @@ namespace SP.Mil.Fx.Vista
             float caida = alto / v;
             int n = p.N("piedras", 60);
 
-            var cae = Paso(TipoDePaso.Lluvia, "Esquirla", color, n);
-            cae.Forma = modo; cae.Radio = r; cae.Alto = alto; cae.Velocidad = v; cae.Tamano = p.F("grano", 0.2f);
+            var cae = Paso(TipoDePaso.Lluvia, "Gota", color, n);    // Gota: redonda y con estela (Esquirla se ve como cuadraditos)
+            cae.Forma = modo; cae.Radio = r; cae.Alto = alto; cae.Velocidad = v; cae.Tamano = p.F("grano", 0.15f);
             cae.Gravedad = -1.2f; cae.Vida = caida; cae.Duracion = dur; cae.Pulsos = p.N("pulsos", 1);
             pasos.Add(cae);
 
@@ -28,7 +28,7 @@ namespace SP.Mil.Fx.Vista
             for (int k = 0; k < p.N("rebotes", 1); k++)
             {
                 float salto = p.F("salto", 2.5f) / (1 + k);
-                var reb = Paso(TipoDePaso.Chorro, "Esquirla", color, n * 2 / (3 + k));
+                var reb = Paso(TipoDePaso.Chorro, "Gota", color, n * 2 / (3 + k));
                 reb.Forma = modo; reb.Lados = 1; reb.Radio = r; reb.Alto = alto; reb.Velocidad = salto; reb.Tamano = cae.Tamano * 0.8f;
                 reb.Vida = salto / 6f; reb.Duracion = dur; reb.Pulsos = cae.Pulsos; reb.Retardo = t;
                 pasos.Add(reb);

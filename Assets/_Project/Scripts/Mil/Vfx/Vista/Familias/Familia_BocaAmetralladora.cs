@@ -52,7 +52,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("trazadora") > 0)
             {
                 var z = Paso(TipoDePaso.Chorro, "Raya", p.S("color", "amarillo"), p.N("trazadora"));
-                z.Forma = "traza"; z.Radio = largo * 3f; z.Velocidad = 12f; z.Tamano = 0.14f; z.Vida = 0.25f; z.Duracion = pulsos * cadencia; z.Pulsos = pulsos;
+                z.Forma = "traza"; z.Radio = p.F("traza", largo * 3f); z.Velocidad = p.F("veltraza", 12f); z.Tamano = p.F("grosortraza", 0.14f); z.Vida = 0.25f; z.Duracion = pulsos * cadencia; z.Pulsos = pulsos;
                 pasos.Add(z);
             }
             var humo = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", p.N("humo", 14));

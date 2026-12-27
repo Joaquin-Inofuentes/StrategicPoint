@@ -56,7 +56,7 @@ namespace SP.Mil.Fx.Vista
                     pasos.Add(a);
                     var b = Humo(c, 80, "#suelo", r * 2f, 0.1f, r * 1.5f, 0.65f); b.Arrastre = 0.3f;
                     pasos.Add(b);
-                    var s = Sello("charco", c, r * 3f, 1.6f); s.Retardo = 0.65f;
+                    var s = Sello("charco", c, r * 1.8f, 1.6f); s.Retardo = 0.65f;
                     pasos.Add(s);
                     break;
                 }
@@ -102,9 +102,9 @@ namespace SP.Mil.Fx.Vista
                 }
                 default:    // cruz: el humo entra por brazos y escapa hacia arriba en los extremos
                 {
-                    var a = Humo(c, 80, "#brazos", r * 2.4f, 0.3f, r * 2.8f, 0f); a.Lados = n;
+                    var a = Humo(c, 80, "#brazos", r * 2.4f, 0.3f, r * 2.8f, 0f); a.Lados = n; a.Tamano = 0.55f;
                     pasos.Add(a);
-                    var b = Humo(c, 100, "#puntas", r * 1.8f, 0.1f, h * 1.6f, 0.7f); b.Lados = n; b.Duracion = 0.5f;
+                    var b = Humo(c, 100, "#puntas", r * 1.8f, 0.1f, h * 1.6f, 0.7f); b.Lados = n; b.Duracion = 0.5f; b.Tamano = 0.5f;
                     pasos.Add(b);
                     break;
                 }

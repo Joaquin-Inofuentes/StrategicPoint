@@ -22,7 +22,7 @@ namespace SP.Mil.Fx.Vista
             var esq = Paso(TipoDePaso.Bola, "Esquirla", "piedra", p.N("esquirlas", 24) * 2);
             esq.Patron = "e_" + modo; esq.Lados = polvo.Lados; esq.Radio = r; esq.Alto = alto; esq.Velocidad = v * 1.4f; esq.Tamano = 0.18f; esq.Vida = 0.9f;
             pasos.Add(esq);
-            var onda = Fig(modo == "cupula" ? "Cupula" : "Anillo", "blanco", r * (modo == "implosion" ? 1.3f : 1.7f), 0.65f);
+            var onda = Fig(modo == "cupula" ? "Cupula" : "Anillo", "blanco", r * (modo == "implosion" ? 1.3f : modo == "cupula" ? 1.15f : 1.7f), 0.65f);
             if (modo == "implosion") onda.Velocidad = -1f;
             pasos.Add(onda);
             switch (modo)

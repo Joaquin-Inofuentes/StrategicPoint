@@ -24,7 +24,7 @@ namespace SP.Mil.Fx.Vista
             }
             var s = Paso(TipoDePaso.Chorro, p.S("capa", "Estrella"), color, p.N("chispas", 24));
             s.Patron = p.S("forma", "estallido"); s.Lados = p.N("puntas", 5); s.Radio = r; s.Alto = h; s.Velocidad = p.F("vel", 2f);
-            s.Tamano = 0.14f; s.Vida = p.F("vidachispa", 0.7f); s.Retardo = p.F("espera"); s.Duracion = p.F("goteo"); s.Pulsos = p.N("pulsos");
+            s.Tamano = p.F("tam", 0.14f); s.Vida = p.F("vidachispa", 0.7f); s.Retardo = p.F("espera"); s.Duracion = p.F("goteo"); s.Pulsos = p.N("pulsos");
             pasos.Add(s);
             for (int i = 0; i < p.N("anillos"); i++)
             {

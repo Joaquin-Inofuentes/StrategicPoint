@@ -49,7 +49,7 @@ namespace SP.Mil.Fx.Vista
                 h.Forma = "frente"; h.Radio = largo * p.F("alcance", 1f); h.Velocidad = 1f; h.Tamano = 0.13f; h.Vida = 0.42f; h.Retardo = 0.06f; h.Arrastre = 0.4f;
                 pasos.Add(h);
             }
-            if (p.B("polvo")) pasos.Add(Fig("Disco", "polvo", lado * 1.6f, 0.4f));
+            if (p.B("polvo")) pasos.Add(Fig("Disco", "polvo", p.F("disco", lado * 1.6f), 0.4f));
             pasos.Add(Luz("fuegoclaro", 3f, 0.25f));
             pasos.Add(Sonido("disparo"));
         }

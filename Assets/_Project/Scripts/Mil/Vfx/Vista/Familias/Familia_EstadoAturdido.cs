@@ -17,7 +17,7 @@ namespace SP.Mil.Fx.Vista
             float r = p.F("radio", 0.5f), alto = p.F("alto", 2f), dur = p.F("dur", 2.4f);
             var e = Paso(TipoDePaso.Chorro, p.S("capa", "Estrella"), color, p.N("particulas", 190));
             e.Patron = modo; e.Lados = p.N("estrellas", 3); e.Radio = r; e.Alto = alto; e.Giro = p.F("vueltas", 2f);
-            e.Duracion = dur; e.Vida = p.F("estela", 0.3f); e.Tamano = p.F("tam", 0.19f); e.Velocidad = 0f;
+            e.Duracion = dur; e.Vida = p.F("estela", 0.3f); e.Tamano = p.F("tam", 0.27f); e.Velocidad = 0f;
             pasos.Add(e);
             if (p.B("cinta"))
             {

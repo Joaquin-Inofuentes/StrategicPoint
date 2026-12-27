@@ -20,6 +20,7 @@ namespace SP.Mil.Fx.Vista
             var c = Paso(TipoDePaso.Chorro, "Esquirla", color, vainas);
             c.Patron = modo; c.Alto = alto; c.Velocidad = v; c.Abanico = p.F("abanico", 0.12f); c.Tamano = 0.15f; c.Vida = 1f;
             c.Duracion = dur; c.Pulsos = rafagas > 1 ? rafagas : 1;
+            if (modo == "caida") c.Tamano = 0.28f;
             pasos.Add(c);
             var brillo = Paso(TipoDePaso.Chorro, "Rombo", "oro", vainas / 2);
             brillo.Patron = modo; brillo.Alto = alto; brillo.Velocidad = v * 0.95f; brillo.Abanico = c.Abanico; brillo.Tamano = 0.11f; brillo.Vida = 0.6f;
@@ -69,7 +70,7 @@ namespace SP.Mil.Fx.Vista
                 case "abanico": d = Plano((u - 0.5f) * Mathf.PI) + new Vector3(0f, 0.3f + 1.2f * (i % 3) * 0.5f, 0f); break;
                 case "rasante": d = new Vector3(1.6f, 0.1f, azar.Entre(-0.2f, 0.2f)); break;
                 case "globo": d = new Vector3(0.45f, 1.4f, 0f); v *= 1.35f; break;
-                case "caida": d = new Vector3(0.18f, -0.4f, 0f); pos.x = azar.Entre(-0.15f, 0.15f); v *= 0.4f; break;
+                case "caida": d = new Vector3(0.18f, -0.4f, 0f); pos.x = azar.Entre(-0.45f, 0.45f); v *= 0.4f; break;
                 case "atras": d = new Vector3(0.4f, 0.7f, -1f); break;
                 case "cruz": d = Plano((i % 4) * Tau / 4f) + new Vector3(0f, 0.8f, 0f); break;
                 default: d = new Vector3(1f, 0.8f, 0f); break;

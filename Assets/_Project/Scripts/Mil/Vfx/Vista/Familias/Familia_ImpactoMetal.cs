@@ -19,7 +19,7 @@ namespace SP.Mil.Fx.Vista
             if (p.N("esquirlas") > 0)
             {
                 var e = Paso(TipoDePaso.Bola, "Esquirla", "metal", p.N("esquirlas"));
-                e.Radio = 0.1f; e.Velocidad = v * 0.5f; e.Tamano = 0.09f; e.Vida = 0.8f; e.Subida = 1.5f;
+                e.Radio = 0.1f; e.Velocidad = v * 0.5f; e.Tamano = 0.17f; e.Vida = 0.8f; e.Subida = 1.5f;
                 pasos.Add(e);
             }
             if (p.B("onda")) pasos.Add(Fig("Anillo", "fuegoclaro", r * 1.5f, 0.3f));

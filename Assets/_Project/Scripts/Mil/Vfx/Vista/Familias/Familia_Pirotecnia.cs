@@ -162,8 +162,8 @@ namespace SP.Mil.Fx.Vista
                 case "pi_racimo":
                 {
                     int k = i % 5;
-                    var c = k == 4 ? Vector3.zero : new Vector3(Mathf.Cos(k * Tau / 4f), Mathf.Sin(k * Tau / 4f), 0f) * (v * 1.1f);
-                    pos += c; vel = esfera * (v * 0.3f);
+                    var c = k == 4 ? Vector3.zero : new Vector3(Mathf.Cos(k * Tau / 4f), Mathf.Sin(k * Tau / 4f), 0f) * (v * 0.55f);
+                    pos += c; vel = esfera * (v * 0.45f);
                     break;
                 }
                 default: vel = Vector3.zero; break;    // destello

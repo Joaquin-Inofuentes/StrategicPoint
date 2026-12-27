@@ -21,7 +21,7 @@ namespace SP.Mil.Fx.Vista
             for (int k = 0; k < tandas; k++)
             {
                 var c = Cinta(forma, color, ancho, vida, lineas);
-                c.Alto = largo; c.Giro = p.F("torcer") * k; c.Lados = k; c.Tamano = 0.13f; c.Retardo = k * ritmo;
+                c.Alto = largo; c.Giro = p.F("torcer") * k; c.Lados = k; c.Tamano = p.S("remate") == "humo" ? 0.22f : 0.13f; c.Retardo = k * ritmo;
                 pasos.Add(c);
                 var h = Paso(TipoDePaso.Chorro, "Raya", color, Mathf.Min(10 * lineas, 120 / tandas));
                 h.Forma = forma; h.Patron = "cabeza"; h.Lados = k; h.Cuenta = Mathf.Max(8, h.Cuenta); h.Radio = ancho; h.Alto = largo; h.Giro = c.Giro;
@@ -44,7 +44,7 @@ namespace SP.Mil.Fx.Vista
             else if (fin == "humo")
             {
                 var s = Paso(TipoDePaso.Chorro, "Humo", "humoclaro", 40);
-                s.Forma = forma; s.Patron = "cabeza"; s.Cuenta = 40; s.Radio = ancho; s.Alto = largo; s.Arrastre = lineas; s.Velocidad = 0.2f; s.Tamano = 0.2f; s.Vida = 1.4f; s.Duracion = vuelo; s.Retardo = 0.05f;
+                s.Forma = forma; s.Patron = "cabeza"; s.Cuenta = 40; s.Radio = ancho; s.Alto = largo; s.Arrastre = lineas; s.Velocidad = 0.2f; s.Tamano = 0.24f; s.Vida = 0.7f; s.Duracion = vuelo; s.Retardo = 0.05f;
                 pasos.Add(s);
             }
             var b = Paso(TipoDePaso.Chorro, "Destello", "fuegoclaro", 1);

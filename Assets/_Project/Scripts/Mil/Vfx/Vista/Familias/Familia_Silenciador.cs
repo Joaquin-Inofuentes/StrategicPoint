@@ -27,6 +27,7 @@ namespace SP.Mil.Fx.Vista
                 var a = Paso(TipoDePaso.Corona, "Niebla", color, 90 / anillos);
                 a.Patron = perfil; a.Lados = p.N("lados", 4); a.Radio = radio; a.Alto = 0.15f + paso * k; a.Giro = k * p.F("torcer");
                 a.Velocidad = p.F("abre", 0.35f); a.Tamano = p.B("hilo") ? 0.19f : 0.13f; a.Vida = p.B("hilo") ? 1.6f : 1f; a.Arrastre = 0.4f;
+                if (perfil == "venteo") a.Tamano = 0.32f;
                 a.Retardo = (perfil == "reflujo" ? anillos - 1 - k : k) * ritmo;
                 if (pulsos > 1) { a.Pulsos = pulsos; a.Duracion = 0.3f * pulsos; }
                 pasos.Add(a);

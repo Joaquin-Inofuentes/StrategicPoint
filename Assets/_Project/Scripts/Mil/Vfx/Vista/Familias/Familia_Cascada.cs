@@ -54,7 +54,7 @@ namespace SP.Mil.Fx.Vista
             }
             if (p.N("rocas") > 0)
             {
-                var m = Malla("piramide", "piedra", ancho * 0.6f, dur + 0.8f, p.N("rocas"));
+                var m = Malla("piramide", "piedra", Mathf.Min(1f, ancho * 0.6f), dur + 0.8f, p.N("rocas"));
                 m.Patron = "linea"; m.Tamano = 0.3f; m.Alto = 0.7f;
                 pasos.Add(m);
             }

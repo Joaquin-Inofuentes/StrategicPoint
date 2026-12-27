@@ -21,7 +21,7 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(nube);
             var gotas = Paso(TipoDePaso.Lluvia, p.S("gota", "Gota"), p.S("color", "agua"), p.N("gotas", 170));
             gotas.Forma = "gotas"; gotas.Patron = forma; gotas.Radio = r; gotas.Alto = alto; gotas.Velocidad = v; gotas.Giro = viento;
-            gotas.Abanico = nube.Abanico; gotas.Tamano = 0.07f; gotas.Vida = caida * 0.95f; gotas.Duracion = dur; gotas.Pulsos = p.N("rafagas", 1); gotas.Retardo = 0.15f;
+            gotas.Abanico = nube.Abanico; gotas.Tamano = gotas.Capa == "Copo" ? 0.16f : 0.07f; gotas.Vida = caida * 0.95f; gotas.Duracion = dur; gotas.Pulsos = p.N("rafagas", 1); gotas.Retardo = 0.15f;
             gotas.Gravedad = 1f - CapasFx.De(gotas.Capa).Gravedad;    // toda gota cae igual, sea cual sea su capa
             pasos.Add(gotas);
             if (p.N("salpica", 60) > 0)

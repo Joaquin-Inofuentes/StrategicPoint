@@ -17,7 +17,7 @@ namespace SP.Mil.Fx.Vista
             int n = p.N("n", 3);
             var bichos = Paso(TipoDePaso.Espiral, "Triangulo", c, p.N("bichos", 160));
             bichos.Patron = "#" + forma; bichos.Lados = n; bichos.Radio = r; bichos.Alto = h; bichos.Velocidad = 1.2f;
-            bichos.Tamano = 0.15f; bichos.Vida = 0.8f; bichos.Duracion = 2.2f; bichos.Gravedad = -0.4f;
+            bichos.Tamano = 0.22f; bichos.Vida = 0.8f; bichos.Duracion = 2.2f; bichos.Gravedad = -0.4f;
             pasos.Add(bichos);
             var alas = Paso(TipoDePaso.Espiral, "Brillo", p.S("brillo", "polen"), p.N("bichos", 160) / 4);
             alas.Patron = "#" + forma; alas.Lados = n; alas.Radio = r; alas.Alto = h; alas.Velocidad = 0.6f;

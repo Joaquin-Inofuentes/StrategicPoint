@@ -19,6 +19,15 @@ namespace SP.Mil.Fx.Vista
             nube.Patron = "ht_" + forma; nube.Radio = r; nube.Alto = alto; nube.Lados = p.N("pisos", 3); nube.Tamano = p.F("tam", 0.45f);
             nube.Velocidad = 0.08f; nube.Vida = p.F("vida", 4f); nube.Duracion = dur; nube.Pulsos = p.N("pulsos", 8); nube.Arrastre = 0.3f;
             pasos.Add(nube);
+            // Grumos en sombra (y cresta clara si la nube es oscura): la nube gana volumen y deja de ser una mancha lisa.
+            bool oscura = color == "humo";
+            for (int s = 0; s < 2; s++)
+            {
+                var g = Paso(TipoDePaso.Chorro, "Humo", oscura ? (s == 0 ? "hollin" : "humoclaro") : "gris", nube.Cuenta / (s == 0 ? 5 : 9));
+                g.Patron = nube.Patron; g.Radio = r; g.Alto = s == 0 ? alto * 0.35f : alto * 1.1f; g.Lados = nube.Lados; g.Tamano = nube.Tamano * (s == 0 ? 0.75f : 0.6f);
+                g.Velocidad = 0.15f; g.Vida = nube.Vida; g.Duracion = dur; g.Pulsos = nube.Pulsos; g.Arrastre = 0.3f;
+                pasos.Add(g);
+            }
             for (int i = 0; i < p.N("botes", 1); i++)
             {
                 var b = Malla("tubo", "metal", 0.18f, 1.5f);

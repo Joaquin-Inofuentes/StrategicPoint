@@ -77,7 +77,7 @@ namespace SP.Mil.Fx.Vista
                     break;
                 }
                 case "lengua":
-                    pos = new Vector3((-2.5f + h * 1.5f) * r, Mathf.Abs(ruido.y) * 0.15f * r, a * 0.22f * r * (0.3f + h));
+                    pos = new Vector3((-2.5f + h * 1.5f) * r, Mathf.Abs(ruido.y) * 0.6f * r, a * 0.45f * r * (0.3f + h));
                     vel = new Vector3(v * (1f + h), 0.1f, ruido.z * 0.1f);
                     break;
                 case "haboob":

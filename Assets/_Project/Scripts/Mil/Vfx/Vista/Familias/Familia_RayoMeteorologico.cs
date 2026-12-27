@@ -90,8 +90,8 @@ namespace SP.Mil.Fx.Vista
                 case "haz":
                     for (int i = 0; i < 5; i++)
                     {
-                        var d = Plano(i * Tau / 5f) * (0.5f * r);
-                        R(cielo + d * 0.3f, d * (i == 0 ? 0f : 1f), g, q * 0.5f);
+                        var d = Plano(i * Tau / 5f) * (1.5f * r);
+                        R(cielo + d * 0.12f, d * (i == 0 ? 0f : 1f), g * (i == 0 ? 0.6f : 0.3f), q);
                     }
                     break;
                 case "nube":

@@ -66,7 +66,7 @@ namespace SP.Mil.Fx.Vista
                 }
                 default:            // piel: saltos cortos al azar por toda la superficie
                     a = Plano(azar.U() * Tau) * r + Vector3.up * (azar.U() * h);
-                    b = a + azar.EnEsfera() * (r * 1.2f); break;
+                    b = a + azar.EnEsfera() * (r * 2.2f); break;
             }
         }
 

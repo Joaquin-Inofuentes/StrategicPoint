@@ -65,6 +65,32 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(Luz(color, r * 3f, 0.4f, t));
         }
 
+        // La columna no es una barra maciza: halo tenue, nucleo fino claro y dos hebras sueltas.
+        public override void Pintar(ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase)
+        {
+            if (p.Tipo != TipoDePaso.Cinta || p.Forma != "baja") { base.Pintar(l, f, p, pedido, fase); return; }
+            var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
+            var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
+            var halo = color; halo.a *= 0.22f;
+            var nucleo = Color.Lerp(color, Color.white, 0.6f); nucleo.a = 0.95f;
+            var hebra = color; hebra.a *= 0.6f;
+            float g = p.Tamano * m.Escala;
+            for (int c = 0; c < 4; c++)
+            {
+                var puntos = new Vector3[24];
+                for (int j = 0; j < puntos.Length; j++)
+                {
+                    float t = j / (puntos.Length - 1f);
+                    var q = Camino(p, c, t);
+                    var centro = (Camino(p, 0, t) + Camino(p, 2, t)) * 0.5f;
+                    if (c < 2) q = centro;    // halo y nucleo van por el eje
+                    else q += (q - centro) * 1.4f;
+                    puntos[j] = m.Punto(q);
+                }
+                l.Cinta(puntos, c == 0 ? halo : c == 1 ? nucleo : hebra, Mathf.Max(0.05f, g * (c == 0 ? 2.6f : c == 1 ? 0.6f : 0.25f)), p.Vida, p.Duracion);
+            }
+        }
+
         static PasoFx Retrasado(PasoFx p, float retardo) { p.Retardo = retardo; return p; }
 
         protected override Vector3 Camino(PasoFx p, int copia, float t)

@@ -46,8 +46,9 @@ namespace SP.Mil.Fx.Vista
                     for (int i = 0; i < n; i++)
                     {
                         float ini = -r * 0.5f + r * i / n;
-                        Carril(pasos, c, 0f, ini, 0.25f, r / n * 0.75f, a, t * 0.5f, t * i / n);
-                        var m = Malla("domo", "naranja", a * 1.3f, 0.4f); m.Retardo = t * i / n + t * 0.4f; m.Patron = "en"; m.Subida = 0f; m.Lados = i; m.Radio = a * 1.3f;
+                        Carril(pasos, c, 0f, ini, 0.25f, r / n * 0.75f, a, t + 0.3f, 0f);
+                        Relleno(pasos, c, 0f, ini, 0.25f, r / n * 0.75f, a, t * 0.6f, t * i / n);
+                        var m = Malla("domo", "naranja", a, 0.4f); m.Retardo = t * i / n + t * 0.4f; m.Patron = "en"; m.Subida = 0f; m.Lados = i; m.Radio = a;
                         m.Giro = ini + r / n * 0.4f;
                         pasos.Add(m);
                     }

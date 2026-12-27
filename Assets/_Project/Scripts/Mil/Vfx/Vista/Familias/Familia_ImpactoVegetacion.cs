@@ -72,7 +72,7 @@ namespace SP.Mil.Fx.Vista
                 case "h_dos":
                 {
                     float s = i % 2 == 0 ? 1f : -1f;
-                    pos = new Vector3(s * r * 0.3f, h * 0.3f, 0f) + ruido * 0.12f; vel = new Vector3(s * v, v * 0.45f, ruido.z * 0.4f); break;
+                    pos = new Vector3(s * r * 0.3f, h * 0.3f, 0f) + ruido * 0.12f; vel = new Vector3(s * v * (0.1f + 0.7f * azar.U()), v * (0.3f + 0.4f * azar.U()), ruido.z * 0.4f); break;
                 }
                 case "h_copa":
                 {

@@ -91,10 +91,10 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "embudo":
                 {
-                    var m = Malla("embudo", c, r * 3f, 1.4f); m.Alto = h; m.Abanico = 0f;
+                    var m = Malla("embudo", c, r * 1.3f, 1.4f); m.Alto = h; m.Abanico = 0f;
                     pasos.Add(m);
-                    var e = Paso(TipoDePaso.Espiral, "Brillo", c, 70);
-                    e.Patron = "#embudo"; e.Lados = n; e.Radio = r * 1.5f; e.Alto = h; e.Velocidad = 0.8f; e.Tamano = 0.2f; e.Vida = 0.7f; e.Duracion = 0.9f;
+                    var e = Paso(TipoDePaso.Espiral, "Brillo", c, 180);
+                    e.Patron = "#embudo"; e.Lados = n; e.Radio = r * 1.5f; e.Alto = h; e.Velocidad = 0.8f; e.Tamano = 0.24f; e.Vida = 0.7f; e.Duracion = 0.9f;
                     pasos.Add(e);
                     break;
                 }

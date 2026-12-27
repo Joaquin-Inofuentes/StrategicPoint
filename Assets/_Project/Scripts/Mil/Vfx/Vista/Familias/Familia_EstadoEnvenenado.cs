@@ -37,10 +37,10 @@ namespace SP.Mil.Fx.Vista
             float alto = p.F("alto", 1.8f), r = p.F("radio", 0.4f), dur = p.F("dur", 2f);
             string c = p.S("color", "toxico"), forma = p.S("forma", "helice1");
             var b = Paso(TipoDePaso.Chorro, "Burbuja", c, p.N("burbujas", 120));
-            b.Patron = forma; b.Radio = r; b.Alto = alto; b.Velocidad = 0.8f; b.Tamano = 0.3f; b.Vida = 0.9f; b.Duracion = dur; b.Pulsos = p.N("pulsos", 1);
+            b.Patron = forma; b.Radio = r; b.Alto = alto; b.Velocidad = 0.8f; b.Tamano = 0.4f; b.Vida = 0.9f; b.Duracion = dur; b.Pulsos = p.N("pulsos", 1);
             pasos.Add(b);
             var brillo = Paso(TipoDePaso.Chorro, "Brillo", c, 30);
-            brillo.Patron = forma; brillo.Radio = r; brillo.Alto = alto; brillo.Velocidad = 0.8f; brillo.Tamano = 0.17f; brillo.Vida = 0.6f; brillo.Duracion = dur;
+            brillo.Patron = forma; brillo.Radio = r; brillo.Alto = alto; brillo.Velocidad = 0.8f; brillo.Tamano = 0.24f; brillo.Vida = 0.6f; brillo.Duracion = dur;
             brillo.Pulsos = b.Pulsos;
             pasos.Add(brillo);
             if (p.N("charco") == 1) pasos.Add(Sello("charco", c, r * 4f, dur));

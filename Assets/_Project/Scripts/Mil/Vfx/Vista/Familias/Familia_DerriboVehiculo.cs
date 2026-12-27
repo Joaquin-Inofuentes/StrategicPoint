@@ -32,6 +32,7 @@ namespace SP.Mil.Fx.Vista
             if (modo == "doble") { bola.Duracion = 0.4f; bola.Pulsos = 2; trozos.Duracion = 0.4f; trozos.Pulsos = 2; }
             if (modo == "incendio") { bola.Duracion = 1.4f; bola.Velocidad = 1f; }
             if (modo == "municion") { trozos.Capa = "Chispa"; trozos.Paleta = "chispa"; trozos.Duracion = 1.2f; trozos.Pulsos = p.N("pulsos", 6); trozos.Tamano = 0.12f; }
+            if (modo == "aplastado") { bola.Tamano = 0.9f; col.Tamano = 0.9f; trozos.Tamano = 0.4f; }
             if (modo == "soplete") { bola.Duracion = 1.2f; bola.Velocidad = alto * 1.5f; bola.Vida = 0.8f; }
             pasos.Add(bola); pasos.Add(trozos); pasos.Add(col);
 

@@ -18,7 +18,7 @@ namespace SP.Mil.Fx.Vista
             chorro.Patron = "s_" + modo; chorro.Radio = r; chorro.Alto = largo; chorro.Velocidad = v; chorro.Tamano = 0.07f; chorro.Vida = 0.5f; chorro.Retardo = 0.04f;
             chorro.Duracion = 0.1f;
             if (modo == "tandem") { chorro.Duracion = 0.5f; chorro.Pulsos = 2; chorro.Vida = 0.35f; }
-            if (modo == "fundido") { chorro.Vida = 0.9f; chorro.Duracion = 0.25f; chorro.Gravedad = 0.2f; }
+            if (modo == "fundido") { chorro.Vida = 0.9f; chorro.Duracion = 0.25f; chorro.Gravedad = 0.2f; chorro.Tamano = 0.045f; }
             pasos.Add(chorro);
             var entrada = Paso(TipoDePaso.Corona, "Chispa", "brasa", p.N("entrada", 16));
             entrada.Patron = "aro"; entrada.Radio = r * 0.3f; entrada.Velocidad = v * 0.35f; entrada.Abanico = 0.1f; entrada.Tamano = 0.05f; entrada.Vida = 0.3f;
@@ -39,7 +39,7 @@ namespace SP.Mil.Fx.Vista
                     var c = Cinta("helice", "fuegoclaro", r, 0.6f, 2); c.Alto = largo; c.Lados = 3; c.Duracion = 0.2f; pasos.Add(c);
                     break;
                 }
-                case "fundido": pasos.Add(Sello("charco", "brasa", r * 2f, 1f)); break;
+                case "fundido": pasos.Add(Sello("charco", "brasa", r * 1.2f, 1f)); break;
                 case "tridente": { var c = Cinta("tridente", "blanco", largo, 0.45f, 3); c.Duracion = 0.1f; pasos.Add(c); break; }
                 case "petalos":
                 {

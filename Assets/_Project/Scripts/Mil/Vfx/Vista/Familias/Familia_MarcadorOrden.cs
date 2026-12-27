@@ -63,7 +63,7 @@ namespace SP.Mil.Fx.Vista
                 case "ruta":        // cadena de puntos de paso hacia el destino
                     for (int k = 0; k < n; k++)
                     {
-                        var q = Sello("aro_suelo", c, r * 0.5f, t * 1.4f - t * k / n); q.Patron = "fijo"; q.Giro = r * (k % 2 == 0 ? 0.55f : -0.55f); q.Alto = r * (-2f + 4f * k / (n - 1f)); q.Retardo = t * k / n;
+                        var q = Sello("aro_suelo", c, r * 0.9f, t * 1.4f - t * k / n); q.Patron = "fijo"; q.Giro = r * (k % 2 == 0 ? 0.55f : -0.55f); q.Alto = r * (-2f + 4f * k / (n - 1f)); q.Retardo = t * k / n;
                         pasos.Add(q);
                     }
                     var hito = Malla("cristal", c, r * 0.6f, t * 0.8f); hito.Retardo = t; hito.Alto = r; hito.Patron = "fijo"; hito.Giro = r * 2f;

@@ -15,9 +15,9 @@ namespace SP.Mil.Fx.Vista
             float r = p.F("radio", 2f), v = p.F("vel", 9f);
             string modo = p.S("modo", "disco"), color = p.S("color", "chispa");
             var met = Paso(TipoDePaso.Corona, "Raya", color, p.N("metralla", 60));
-            met.Patron = "m_" + modo; met.Radio = r; met.Velocidad = v; met.Tamano = 0.08f; met.Vida = 0.55f;
-            if (modo == "racimo") { met.Duracion = 0.35f; met.Pulsos = 3; met.Vida = 0.35f; }
-            if (modo == "rebote") { met.Gravedad = 0.6f; met.Vida = 0.9f; }
+            met.Patron = "m_" + modo; met.Radio = r; met.Velocidad = v; met.Tamano = 0.13f; met.Vida = 0.6f;
+            if (modo == "racimo") { met.Duracion = 0.35f; met.Pulsos = 3; met.Vida = 0.6f; }
+            if (modo == "rebote") { met.Gravedad = 0.6f; met.Vida = 1.1f; }
             pasos.Add(met);
             int trazas = p.N("trazas");
             if (trazas > 0)
@@ -25,7 +25,7 @@ namespace SP.Mil.Fx.Vista
                 var c = Cinta("g_" + modo, "fuegoclaro", r * 1.4f, 0.4f, trazas); c.Tamano = 0.045f; c.Duracion = 0.1f; pasos.Add(c);
             }
             var polvo = Paso(TipoDePaso.Corona, "Polvo", "polvo", p.N("polvo", 30));
-            polvo.Patron = "d_" + modo; polvo.Radio = r; polvo.Velocidad = v * 0.35f; polvo.Tamano = r * 0.2f; polvo.Vida = 1.3f; polvo.Arrastre = 0.5f; polvo.Retardo = 0.04f;
+            polvo.Patron = "d_" + modo; polvo.Radio = r; polvo.Velocidad = v * 0.35f; polvo.Tamano = r * 0.24f; polvo.Vida = 1.3f; polvo.Arrastre = 0.5f; polvo.Retardo = 0.04f;
             pasos.Add(polvo);
             var bola = Paso(TipoDePaso.Bola, "Fuego", "fuego", 10);
             bola.Radio = r * 0.1f; bola.Velocidad = r * 0.6f; bola.Tamano = r * 0.2f; bola.Vida = 0.22f;
@@ -80,7 +80,7 @@ namespace SP.Mil.Fx.Vista
                     if (i % 2 == 1) { pos.y = r * 0.55f; vel = Plano(a) * v * 0.55f; }
                     break;
                 case "espiral":
-                    vel = (Plano(u * Tau * 2f) + new Vector3(0f, 0.04f, 0f)) * (p.Velocidad * (0.25f + u)); break;
+                    vel = (Plano(u * Tau * 1.25f) + new Vector3(0f, 0.04f, 0f)) * (p.Velocidad * (0.15f + 1.2f * u)); break;
                 case "racimo":
                 {
                     int s = i * 3 / n;
@@ -104,7 +104,7 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "anillo":
                     vel = (Plano(u * Tau) + new Vector3(0f, 0.02f, 0f)) * p.Velocidad;
-                    pos = Plano(u * Tau) * (r * (met ? 0.35f : 0.2f)) + new Vector3(0f, 0.12f, 0f);
+                    pos = Plano(u * Tau) * (r * (met ? 0.6f : 0.45f)) + new Vector3(0f, 0.12f, 0f);
                     break;
             }
         }

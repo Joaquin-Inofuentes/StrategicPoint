@@ -19,7 +19,7 @@ namespace SP.Mil.Fx.Vista
                 case "jacob": Poner(-0.2f, 0f, 2.6f); Poner(0.2f, 0f, 2.6f); break;
                 case "triangulo": for (int i = 0; i < 3; i++) { var q = Plano(i * Tau / 3f + 0.5f); Poner(q.x, q.z, 1.1f); } break;
                 case "radial": Poner(0f, 0f, 2f); for (int i = 0; i < 6; i++) { var q = Plano(i * Tau / 6f); Poner(q.x * 1.6f, q.z * 1.6f, 0.45f); } break;
-                case "fila": for (int i = 0; i < 6; i++) Poner(-2.5f + i, 0f, 0.8f); break;
+                case "fila": for (int i = 0; i < 6; i++) Poner(-2f + 0.8f * i, 0f, 1.6f); break;
                 case "portico": Poner(-0.8f, 0f, 2f); Poner(0.8f, 0f, 2f); break;
                 case "cuadrado": for (int i = 0; i < 4; i++) { var q = Plano(i * Tau / 4f + 0.785f); Poner(q.x * 1.3f, q.z * 1.3f, 0.7f); } break;
                 case "tierra": Poner(-0.6f, 0f, 1.6f); Poner(0.6f, 0f, 1.6f); break;

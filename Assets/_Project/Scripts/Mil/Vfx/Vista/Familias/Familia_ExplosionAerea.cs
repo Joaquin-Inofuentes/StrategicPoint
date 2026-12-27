@@ -117,9 +117,13 @@ namespace SP.Mil.Fx.Vista
                     {
                         var dir = Plano(i * Tau / 4f);
                         for (int k = 1; k <= 3; k++)
-                            pasos.Add(En(Frag(n / 12, 0.6f, 1.3f, k * 0.07f, "Brillo", "fuegoclaro"), c + dir * r * 1.1f * k));
+                        {
+                            var brote = Frag(n / 12, 0.6f, 1.3f, k * 0.07f, "Brillo", "fuegoclaro");
+                            brote.Tamano = 0.28f;
+                            pasos.Add(En(brote, c + dir * r * 1.1f * k));
+                        }
                     }
-                    var cae = Nube(TipoDePaso.Lluvia, "Chispa", "brasa", 60, r * 3f, 2f, 0.07f, 1.2f, 0.3f);
+                    var cae = Nube(TipoDePaso.Lluvia, "Chispa", "brasa", 60, r * 3f, 2f, 0.14f, 1.2f, 0.3f);
                     cae.Patron = "cruz"; cae.Duracion = 0.5f;
                     pasos.Add(En(cae, c));
                     break;

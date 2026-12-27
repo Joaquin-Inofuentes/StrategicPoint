@@ -14,9 +14,9 @@ namespace SP.Mil.Fx.Vista
         public override void Construir(ParamsFx p, List<PasoFx> pasos)
         {
             float r = p.F("radio", 0.25f), v = p.F("vel", 3.5f);
-            var gotas = Paso(TipoDePaso.Chorro, p.S("capa", "Gota"), p.S("color", "sangre"), p.N("gotas", 18) * 2);
+            var gotas = Paso(TipoDePaso.Chorro, p.S("capa", "Gota"), p.S("color", "sangre"), p.N("gotas", 18) * 4);
             gotas.Patron = "#" + p.S("forma", "salida"); gotas.Lados = p.N("brazos", 3); gotas.Radio = r; gotas.Velocidad = v;
-            gotas.Abanico = p.F("abanico", 0.1f); gotas.Tamano = p.F("grano", 0.08f); gotas.Vida = p.F("vida", 0.45f);
+            gotas.Abanico = p.F("abanico", 0.1f); gotas.Tamano = p.F("grano", 0.08f) * 0.55f; gotas.Vida = p.F("vida", 0.45f);
             gotas.Pulsos = p.N("pulsos", 1); gotas.Duracion = p.F("duracion", 0f);
             pasos.Add(gotas);
 
@@ -24,7 +24,7 @@ namespace SP.Mil.Fx.Vista
             {
                 var velo = Paso(TipoDePaso.Chorro, "Niebla", "sangre", p.N("velo"));
                 velo.Patron = "#" + p.S("formavelo", p.S("forma", "salida")); velo.Lados = gotas.Lados; velo.Radio = r; velo.Velocidad = v * p.F("lentovelo", 0.3f);
-                velo.Abanico = 0.2f; velo.Tamano = r * 0.45f; velo.Vida = 0.4f; velo.Arrastre = 0.5f;
+                velo.Abanico = 0.2f; velo.Tamano = r * 0.3f; velo.Vida = 0.4f; velo.Arrastre = 0.5f;
                 pasos.Add(velo);
             }
             int manchas = p.N("manchas");
@@ -59,7 +59,8 @@ namespace SP.Mil.Fx.Vista
                 case "#rasante": d = Plano(-Mathf.PI * 0.75f + azar.Entre(-0.2f, 0.2f)) * (0.3f + u) + new Vector3(0f, 0.08f, 0f); break;
                 default: d = new Vector3(0f, 1f, 0f); break;
             }
-            vel = (d + azar.EnEsfera() * p.Abanico) * v;
+            // Gotas sueltas, no una mancha: cada una sale a su velocidad y algo desviada.
+            vel = (d * azar.Entre(0.45f, 1.35f) + azar.EnEsfera() * (p.Abanico + 0.12f)) * v;
         }
     }
 }

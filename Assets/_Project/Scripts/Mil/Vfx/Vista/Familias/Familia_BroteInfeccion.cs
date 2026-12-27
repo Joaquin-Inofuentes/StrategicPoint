@@ -29,12 +29,12 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "racimo":
                 {
-                    var v = Malla("esfera", "toxico", r * 1.8f, 0.9f, n); v.Tamano = r * 0.2f; v.Alto = r * 0.55f; v.Abanico = 0f;
+                    var v = Malla("esfera", "toxico", r * 1.8f, 0.9f, n); v.Tamano = r * 0.35f; v.Alto = r * 0.9f; v.Abanico = 0f;
                     pasos.Add(v);
                     for (int i = 0; i < n; i++)
                     {
-                        var e = Esporas("Burbuja", c, 36, "#vaina", r * 1.8f, h * (0.3f + 0.7f * ((i * 2) % n) / (float)n), 1.6f, i * 0.17f);
-                        e.Lados = n; e.Giro = i / (float)n; e.Tamano = 0.4f; e.Vida = 1f; e.Velocidad = 0.9f;
+                        var e = Esporas("Burbuja", c, 36, "#vaina", r * 1.8f, h * (0.3f + 0.7f * ((i * 2) % n) / (float)n), 1.6f, i * 0.1f);
+                        e.Lados = n; e.Giro = i / (float)n; e.Tamano = 0.65f; e.Vida = 1.1f; e.Velocidad = 0.9f;
                         pasos.Add(e);
                     }
                     break;
@@ -51,11 +51,11 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "tentaculos":
                 {
-                    var k = Cinta("parabola", c, r * 2.6f, 1f, n); k.Alto = h * 0.45f; k.Tamano = 0.2f;
+                    var k = Cinta("parabola", c, r * 2.6f, 1f, n); k.Alto = h * 0.6f; k.Tamano = 0.34f;
                     pasos.Add(k);
                     var s = Sello("charco", c, r * 0.9f, 1.6f, n); s.Radio = r * 2.6f; s.Retardo = 0.3f;
                     pasos.Add(s);
-                    var e = Esporas("Barro", c, 60, "#puntas", r * 2.6f, 0.05f, 2f, 0.35f); e.Lados = n; e.Gravedad = 0.2f;
+                    var e = Esporas("Barro", c, 60, "#puntas", r * 2.6f, 0.05f, 2f, 0.3f); e.Lados = n; e.Gravedad = 0.2f; e.Tamano = 0.3f;
                     pasos.Add(e);
                     break;
                 }
@@ -93,9 +93,9 @@ namespace SP.Mil.Fx.Vista
                 }
                 case "pustulas":
                 {
-                    var m = Malla("domo", c, r * 1.7f, 0.6f, n); m.Patron = "linea"; m.Tamano = r * 0.3f; m.Alto = r * 0.5f; m.Abanico = 0f;
+                    var m = Malla("domo", c, r * 1.7f, 1.2f, n); m.Patron = "linea"; m.Tamano = r * 0.42f; m.Alto = r * 0.75f; m.Abanico = 0f;
                     pasos.Add(m);
-                    var e = Esporas("Gota", c, 100, "#fila", r * 1.7f, r * 0.4f, h * 2.5f, 0.45f); e.Lados = n;
+                    var e = Esporas("Gota", c, 100, "#fila", r * 1.7f, r * 0.6f, h * 1.3f, 0.2f); e.Lados = n; e.Tamano = 0.3f;
                     pasos.Add(e);
                     break;
                 }

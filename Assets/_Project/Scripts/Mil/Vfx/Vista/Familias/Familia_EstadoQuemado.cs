@@ -37,7 +37,7 @@ namespace SP.Mil.Fx.Vista
             float alto = p.F("alto", 1.8f), r = p.F("radio", 0.35f), dur = p.F("dur", 2f);
             string c = p.S("color", "fuego"), forma = p.S("forma", "cuerpo");
             var llamas = Paso(TipoDePaso.Chorro, "Fuego", c, p.N("llamas", 110));
-            llamas.Patron = forma; llamas.Radio = r; llamas.Alto = alto; llamas.Velocidad = 0.9f; llamas.Tamano = 0.24f; llamas.Vida = 0.55f;
+            llamas.Patron = forma; llamas.Radio = r; llamas.Alto = alto; llamas.Velocidad = 0.9f; llamas.Tamano = forma == "espalda" ? 0.36f : 0.24f; llamas.Vida = 0.55f;
             llamas.Duracion = dur; llamas.Pulsos = p.N("pulsos", 1);
             pasos.Add(llamas);
             var chispas = Paso(TipoDePaso.Chorro, "Chispa", "chispa", 36);
