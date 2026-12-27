@@ -37,7 +37,12 @@ namespace SP.EditorTools
             SessionState.SetInt(Clave + "_antes", PlayerPrefs.GetInt(AjustesDePartida.ClaveDeDificultad, -1));
             var pedida = Arg("-dificultad", "normal").ToLowerInvariant();
             AjustesDePartida.Dificultad = pedida == "facil" ? NivelDificultad.Facil : pedida == "dificil" ? NivelDificultad.Dificil : NivelDificultad.Medio;
-            Debug.Log($"[Serie] {Arg("-escena", "SC_Dominio")} x{Total} dificultad={AjustesDePartida.Dificultad}");
+            // Preferencias fijadas para que la medida sea repetible: las de fabrica.
+            AjustesDePartida.Meta = AjustesDePartida.MetaPorDefecto;
+            AjustesDePartida.Minutos = 12;
+            SP.Ai.Goap.InterruptorGoap.Opcion = true;
+            PlayerPrefs.DeleteKey(SP.Adaptativa.Adaptacion.Clave);   // apagada, como de fabrica
+            Debug.Log($"[Serie] {Arg("-escena", "SC_Dominio")} x{Total} dificultad={AjustesDePartida.Dificultad} meta={AjustesDePartida.Meta} minutos={AjustesDePartida.Minutos} goap={SP.Ai.Goap.InterruptorGoap.Opcion}");
             EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{Arg("-escena", "SC_Dominio")}.unity");
             EditorApplication.isPlaying = true;
         }
