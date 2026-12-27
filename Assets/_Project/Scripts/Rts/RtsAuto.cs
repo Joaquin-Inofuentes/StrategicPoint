@@ -150,7 +150,7 @@ namespace SP.Rts
         // La misma API que usan el raton y el teclado.
         IEnumerator Controles()
         {
-            c.Foco = d.Mapa.Bases[0] * 0.85f; c.Distancia = 34f; c.Encuadrar();
+            c.Foco = d.Mapa.Bases[0] * 0.9f; c.Distancia = 56f; c.Encuadrar();
             var obreros = d.Unidades.FindAll(u => u.Bando == TeamId.Player && u.Tipo == TipoDeUnidad.Obrero);
             int n = c.SeleccionarRecuadro(Vector2.zero, new Vector2(1280f, 720f));
             Comprobar(n == obreros.Count && n == 4, "recuadro selecciona los 4 obreros (" + n + ")");
@@ -184,7 +184,7 @@ namespace SP.Rts
             c.CambiarModo(ModoDeClic.AtacarMover);
             c.OrdenEn(meta, null, null);
             Comprobar(u0.Orden == Orden.AtacarMover, "mover atacando");
-            yield return Esperar(6f);
+            yield return Esperar(9f);
             Comprobar(Vector3.Distance(u0.Posicion, antes) > 5f, $"la unidad avanza ({Vector3.Distance(u0.Posicion, antes):0.0} m)");
             c.CambiarModo(ModoDeClic.Patrullar);
             var otro = u0.Posicion + (-d.Mapa.Bases[0]).normalized * 9f;

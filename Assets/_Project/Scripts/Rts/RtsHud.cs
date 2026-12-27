@@ -70,7 +70,7 @@ namespace SP.Rts
 
             for (int i = 0; i < 15; i++)
             {
-                var p = Panel(go.transform, "Comando" + i, new Vector2(1f, 0f), new Vector2(-312f + (i % 3) * 126f - 0f + 0f, 254f - (i / 3) * 54f), new Vector2(122f, 50f), 0.95f);
+                var p = Panel(go.transform, "Comando" + i, new Vector2(1f, 0f), new Vector2(-320f + (i % 3) * 126f, 254f - (i / 3) * 54f), new Vector2(122f, 50f), 0.95f);
                 var b = p.gameObject.AddComponent<Button>();
                 int k = i;
                 b.onClick.AddListener(() => { if (k < acciones.Count && acciones[k] != null) acciones[k](); });

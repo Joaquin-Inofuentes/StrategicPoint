@@ -328,7 +328,14 @@ namespace SP.Rts
                 float y = -u.Raiz.position.y + 0.08f;
                 u.Marca.transform.localPosition = u.Anillo.transform.localPosition = new Vector3(0f, y, 0f);
             }
+            if (f.Vehiculo)
+                foreach (var anillo in new[] { u.Marca, u.Anillo })
+                {
+                    var e = anillo.transform.parent.lossyScale;
+                    anillo.transform.localScale = new Vector3(1f / e.x, 1f / e.y, 1f / e.z);
+                }
             u.Destino = u.Posicion;
+            u.Ocultar(false);
             Unidades.Add(u);
             Bando(b).UnidadesCreadas++;
             return u;
@@ -394,8 +401,12 @@ namespace SP.Rts
             return true;
         }
 
-        static void Casco(Transform s) =>
-            KitDeEnemigo.Pieza(s, "CascoDeObra", MallaProcedural.Cupula(0.3f, 10, 3), KitDeEnemigo.Material("rts_casco", new Color(1f, 0.82f, 0.1f), 0.4f, 0f, new Color(0.25f, 0.18f, 0f)), new Vector3(0f, 0.82f, 0f));
+        static void Casco(Transform s)
+{
+            var naranja = KitDeEnemigo.Material("rts_obra", new Color(1f, 0.5f, 0.05f), 0.3f, 0f, new Color(0.3f, 0.12f, 0f));
+            KitDeEnemigo.Pieza(s, "CascoDeObra", MallaProcedural.Cupula(0.34f, 10, 3), naranja, new Vector3(0f, 0.82f, 0f));
+            KitDeEnemigo.Pieza(s, "Mochila", MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f), naranja, new Vector3(0f, 0.25f, -0.32f));
+        }
 
         RtsUnidad CrearVehiculo(TeamId b, TipoDeUnidad tipo, Vector3 p)
         {
