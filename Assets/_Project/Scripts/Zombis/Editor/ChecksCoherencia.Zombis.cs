@@ -17,6 +17,7 @@ namespace SP.EditorTools
         {
             public bool EnRed => true;
             public bool TengoAutoridad => false;
+            public bool EsRemoto(int jugador) => false;
             public int JugadorLocal => 1;
             public void EnviarComando(int jugador, in ComandoDeJugador comando) { }
             public bool TryComando(int jugador, out ComandoDeJugador comando) { comando = default; return false; }

@@ -62,6 +62,9 @@ namespace SP.Combat
             Current = Mathf.Clamp(actual, 1, maxHealth);
         }
 
+        // Cliente en red: copia la vida que decidio el anfitrion, sin eventos.
+        public void Replicar(int actual) => Current = Mathf.Clamp(actual, 0, maxHealth);
+
         // C2 (2026-12-14): vida escalada por la dificultad, idempotente. Se recuerda a que maximo y con que factor se escalo: si alguien
         // vuelve a inicializar con OTRO valor (pesado, perro, refuerzo clonado) el vigilante lo detecta y escala de nuevo desde la base.
         public int MaxEscalado { get; private set; }
