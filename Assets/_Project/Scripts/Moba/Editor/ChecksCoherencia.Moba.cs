@@ -147,20 +147,20 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-MOBA-08 equilibrio: en 30 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
+        [Coherencia("COH-MOBA-08 equilibrio: en 100 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
         static List<string> MobaEquilibrio()
         {
             var f = new List<string>();
             int aurora = 0;
-            for (int semilla = 1; semilla <= 30; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
+            for (int semilla = 1; semilla <= 100; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
             int dificil = 0;
             for (int semilla = 1; semilla <= 20; semilla++)
             {
                 if (PartidaMoba(semilla, Dificultad.Dificil, Dificultad.Normal).Ganador == Bando.Aurora) dificil++;
                 if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Dificil).Ganador == Bando.Ceniza) dificil++;
             }
-            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/30, dificil contra normal {dificil}/40");
-            if (aurora < 11 || aurora > 19) f.Add($"Aurora gano {aurora} de 30");
+            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/100, dificil contra normal {dificil}/40");
+            if (aurora < 35 || aurora > 65) f.Add($"Aurora gano {aurora} de 100");
             if (dificil < 28) f.Add($"dificil gano solo {dificil} de 40 contra normal");
             return f;
         }
@@ -198,19 +198,22 @@ namespace SP.EditorTools
 
         static void Apagar(SimMoba s) { foreach (var h in s.Heroes) h.Bot.Activo = false; }
 
-        [Coherencia("TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 10 semillas")]
+        [Coherencia("TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 20 semillas, con mediana de 15 a 20")]
         static List<string> TotMobaPartida()
         {
             var f = new List<string>();
-            var minutos = new List<string>();
-            for (int semilla = 101; semilla <= 110; semilla++)
+            var minutos = new List<float>();
+            for (int semilla = 101; semilla <= 120; semilla++)
             {
-                var s = PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal);
+                var s = PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal, tope: 1800f);   // a los 30 min se corta: sin ganador es falla
                 float m = s.Tiempo / 60f;
-                minutos.Add($"{m:0.0}");
+                minutos.Add(m);
                 if (!s.Ganador.HasValue || m < 8f || m > 30f) f.Add($"semilla {semilla}: {s.Ganador} en {m:0.0} min");
             }
-            UnityEngine.Debug.Log("[Moba] duraciones: " + string.Join(" ", minutos));
+            minutos.Sort();
+            float mediana = (minutos[9] + minutos[10]) * 0.5f;
+            UnityEngine.Debug.Log($"[Moba] duraciones: {string.Join(" ", minutos.Select(x => x.ToString("0.0")))} (mediana {mediana:0.0})");
+            if (mediana < 15f || mediana > 20f) f.Add($"mediana {mediana:0.0} min, fuera de 15-20");
             return f;
         }
 

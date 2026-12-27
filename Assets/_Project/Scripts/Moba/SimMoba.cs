@@ -36,13 +36,13 @@ namespace SP.Moba
             for (int b = 0; b < 2; b++)
             {
                 var bando = (Bando)b;
-                var n = Nueva(new Unidad(), bando, TipoDeUnidad.Nucleo, MapaMoba.Bases[b] + (b == 0 ? new Vector2(1, 1) : new Vector2(-1, -1)), 5500f);
+                var n = Nueva(new Unidad(), bando, TipoDeUnidad.Nucleo, MapaMoba.Bases[b] + (b == 0 ? new Vector2(1, 1) : new Vector2(-1, -1)), 11000f);
                 n.Radio = 3.2f; n.Armadura = 20f;
                 Nucleos[b] = n;
                 for (int c = 0; c < MapaMoba.Carriles; c++)
                     for (int t = 0; t < MapaMoba.NivelesDeTorre; t++)
                     {
-                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Torre, MapaMoba.PosicionDeTorre(c, t, bando), 3000f + 500f * t);
+                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Torre, MapaMoba.PosicionDeTorre(c, t, bando), 5700f + 800f * t);
                         u.Carril = c; u.Nivel = t; u.Radio = 1.7f; u.Ataque = 150f + 20f * t; u.Alcance = 11f; u.Periodo = 1.1f; u.Armadura = 30f;
                     }
                 var lista = b == 0 ? aurora : ceniza;
@@ -337,7 +337,7 @@ namespace SP.Moba
                 if (h != null) h.DanoAEstructuras += dano;
                 if (Tiempo > 1200f) dano *= 1f + (Tiempo - 1200f) / 500f;
             }
-            if (o.Marcado > 0f) dano *= 1.2f;
+            if (o.Marcado > 0f) dano *= 1.15f;
             float armadura = o.Armadura + (o is UnidadHeroe b && b.Bono.Tiempo > 0f ? b.Bono.Armadura : 0f);
             dano *= 100f / (100f + armadura);
             if (o.Escudo > 0f) { float c = Mathf.Min(o.Escudo, dano); o.Escudo -= c; dano -= c; }
