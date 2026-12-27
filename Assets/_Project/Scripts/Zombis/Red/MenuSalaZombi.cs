@@ -15,7 +15,8 @@ namespace SP.Zombis
         public const int PrimeraArena = 101;   // en Empezar: 1-7 capitulos, 101-103 arenas de olas
 
         public int Partida { get; private set; } = 1;
-        public static string Titulo(int p) => p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
+        public static bool Valida(int p) => (p >= 1 && p <= ModoZombi.CantidadDeCapitulos) || (p >= PrimeraArena && p < PrimeraArena + Olas.MenuDeOlas.Arenas.Length);
+        public static string Titulo(int p) => !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
         public static string Escena(int p) => p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
 
         Button modelo;
@@ -105,6 +106,7 @@ namespace SP.Zombis
         public void Cambiar()
         {
             Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? 1 : Partida + 1;
+            Sesion.Red?.Elegir(Partida);
             Refrescar();
         }
 
@@ -112,6 +114,7 @@ namespace SP.Zombis
         {
             Cerrar();
             Sesion.Abrir(new SesionEnRed(Salas.Servicio.Crear()));
+            Sesion.Red.Elegir(Partida);
             Refrescar();
         }
 
@@ -157,6 +160,7 @@ namespace SP.Zombis
             if (s != null)
             {
                 s.Paso(dt);
+                if (s.Estado == EstadoDeSala.Jugando && !Valida(s.Capitulo)) s.Cerrar(SesionEnRed.OtraVersion);
                 if (s.Estado == EstadoDeSala.Jugando)
                 {
                     cargando = true;
