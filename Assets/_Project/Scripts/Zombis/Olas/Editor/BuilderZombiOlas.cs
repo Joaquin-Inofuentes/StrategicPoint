@@ -323,8 +323,8 @@ namespace SP.EditorTools
             {
                 Cilindro("Turbina", V(x, 0, 11), 2.2f, 1.8f, tubo);
                 Cilindro("Eje", V(x, 1.8f, 11), 0.7f, 0.9f, baranda);
-                Solido("Tuberia", V(x * 1.3f, 0.6f, -5), V(1.2f, 1.2f, 12f), tubo);
-                for (float z = -10f; z <= 0f; z += 3.3f) Deco("Brida", V(x * 1.3f, 0.6f, z), V(1.4f, 1.4f, 0.2f), baranda);
+                Solido("Tuberia", V(x * 1.3f, 0.6f, -9.5f), V(1.2f, 1.2f, 9f), tubo);
+                for (float z = -13f; z <= -6f; z += 3.3f) Deco("Brida", V(x * 1.3f, 0.6f, z), V(1.4f, 1.4f, 0.2f), baranda);
             }
             Solido("SalaDeMando", V(12.5f, 1.5f, -14.5f), V(6f, 3f, 4f), hormigon);
             Deco("Ventanal", V(12.5f, 1.8f, -12.47f), V(4.6f, 1.1f, 0.04f), Mat("ventana_fria", new Color(0.5f, 0.8f, 0.9f), 0.6f, new Color(0.4f, 0.9f, 1f)));

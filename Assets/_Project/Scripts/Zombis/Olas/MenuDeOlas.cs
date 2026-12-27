@@ -4,7 +4,7 @@ using SP.Core;
 
 namespace SP.Zombis.Olas
 {
-    // Entrada a la supervivencia desde el menu: un boton junto al de zombis que abre la eleccion de arena con su record.
+    // Eleccion de arena de la supervivencia con su record; se abre desde la ventana del modo zombi (MenuZombi).
     public static class MenuDeOlas
     {
         public static readonly string[] Arenas = { "Estacion", "Playa", "Represa" };
@@ -12,31 +12,13 @@ namespace SP.Zombis.Olas
 
         public static string Escena(string arena) => ModoZombi.Prefijo + "Olas_" + arena;
 
-        public static Button Poner(Button zombi)
-        {
-            if (zombi == null) return null;
-            var raiz = zombi.transform.parent;
-            var rtZ = (RectTransform)zombi.transform;
-            var boton = Copia(zombi, raiz, "OlasButton", "SUPERVIVENCIA", 17);
-            ((RectTransform)boton.transform).anchoredPosition = rtZ.anchoredPosition + new Vector2(rtZ.sizeDelta.x + 8f, 0f);
-            GameObject panel = null;
-            boton.onClick.AddListener(() =>
-            {
-                if (panel == null) panel = Panel(raiz, zombi, boton);
-                panel.SetActive(true);
-                panel.transform.SetAsLastSibling();
-                SP.UI.UiKit.Elegir(panel.GetComponentInChildren<Button>());
-            });
-            return boton;
-        }
-
-        static GameObject Panel(Transform raiz, Button molde, Button origen)
+        public static GameObject Abrir(Transform raiz, Button molde)
         {
             var go = new GameObject("PanelDeOlas", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(raiz, false);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 0.96f);
+            go.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 1f);
             var texto = molde.GetComponentInChildren<Text>(true);
             var t = new GameObject("Titulo", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             t.transform.SetParent(rt, false);
@@ -52,7 +34,7 @@ namespace SP.Zombis.Olas
                 r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(420f, volver ? 46f : 64f);
                 r.anchoredPosition = new Vector2(0f, volver ? -160f : 80f - 76f * i);
-                if (volver) b.onClick.AddListener(() => { go.SetActive(false); SP.UI.UiKit.Elegir(origen); });
+                if (volver) b.onClick.AddListener(() => Object.Destroy(go));
                 else
                 {
                     string arena = Arenas[i];
@@ -64,6 +46,7 @@ namespace SP.Zombis.Olas
                     });
                 }
             }
+            SP.UI.UiKit.Elegir(go.GetComponentInChildren<Button>());
             return go;
         }
 

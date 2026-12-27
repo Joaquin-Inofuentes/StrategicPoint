@@ -210,7 +210,6 @@ namespace SP.Presentation
             botonZombi.onClick.RemoveAllListeners();
             botonZombi.onClick.AddListener(OnZombiClicked);
             SP.UI.ButtonSfx.Attach(botonZombi);
-            SP.Zombis.Olas.MenuDeOlas.Poner(botonZombi);
         }
 
         GameObject panelZombi;

@@ -87,8 +87,11 @@ namespace SP.Zombis.Olas
                 else if (estado == EstadoDeOlas.Ola && a.Ola >= 8 && a.TiempoDeLaOla > 14f) { toma = "5_ola8"; desde = new Vector3(16f, 15f, -20f); mira = new Vector3(0f, 0f, 2f); }
                 if (toma != null && !sacadas.Contains(toma))
                 {
-                    if (desde != default) juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(mira - desde));
+                    // Los encuadres desde afuera van sin el arma en mano.
+                    var arma = juego.Camara.transform.Find("ArmaEnMano").gameObject;
+                    if (desde != default) { arma.SetActive(false); juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(mira - desde)); }
                     yield return Foto(toma);
+                    arma.SetActive(true);
                 }
                 if (++cuadro % 4 == 0) yield return null;
             }
@@ -107,7 +110,7 @@ namespace SP.Zombis.Olas
             informe.Insert(0, $"{(ok ? "OK" : "FALLO")} arena={arena} olas={superadas} tiempo={tiempo:0}s bajas={a.Bajas} reanimados={a.Reanimados} compras={a.Compras} record={record} errores={errores} capturas={sacadas.Count}\n");
             File.WriteAllText(Path.Combine(carpeta, "auto_" + arena + ".txt"), informe.ToString());
             Debug.Log("[AutoPartidaOlas]\n" + informe);
-            if (conMenu && dibuja) yield return Menu();
+            if (conMenu && dibuja) { yield return Menu(); ok &= errores == 0; }
             RecordDeOlas.Borrar(arena, ClaveDeRecord);
             Application.logMessageReceived -= Registro;
 #if UNITY_EDITOR
@@ -122,16 +125,26 @@ namespace SP.Zombis.Olas
             DontDestroyOnLoad(gameObject);
             SceneManager.LoadScene("SC_MainMenu");
             for (int i = 0; i < 20; i++) yield return null;
-            var camara = Camera.main != null ? Camera.main : new GameObject("CamaraDeFoto").AddComponent<Camera>();
-            foreach (var c in FindObjectsByType<Canvas>())
-                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camara; c.planeDistance = 1f; }
+            // Una camara propia para el lienzo del menu (se recorren solo las raices de la escena, sin busquedas globales).
+            var camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
+            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = Color.black;
+            var raices = SceneManager.GetActiveScene().GetRootGameObjects();
+            foreach (var r in raices)
+                foreach (var c in r.GetComponentsInChildren<Canvas>())
+                    if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camara; c.planeDistance = 1f; }
             camara.targetTexture = destino;
             juego = null;
             yield return FotoDe(camara, "7_menu");
-            var boton = GameObject.Find("OlasButton");
-            if (boton == null) { errores++; Debug.Log("[AutoPartidaOlas] el menu no tiene el boton de supervivencia"); yield break; }
-            boton.GetComponent<Button>().onClick.Invoke();
-            yield return FotoDe(camara, "8_menu_arenas");
+            foreach (var (nombre, foto) in new[] { ("ZombiButton", "8_menu_zombi"), ("Supervivencia_Olas", "9_menu_arenas") })
+            {
+                Button boton = null;
+                foreach (var r in raices)
+                    foreach (var x in r.GetComponentsInChildren<Button>())
+                        if (x.name == nombre) boton = x;
+                if (boton == null) { Debug.Log("[AutoPartidaOlas] falta el boton " + nombre); errores++; yield break; }
+                boton.onClick.Invoke();
+                yield return FotoDe(camara, foto);
+            }
         }
 
         int EnPie()

@@ -54,6 +54,7 @@ namespace SP.Zombis
                 bool libre = Desbloqueado(n);
                 Boton("Capitulo" + n, $"{n}. {Titulos[n - 1]}" + (ModoZombi.CapituloCompletado(n) ? "  (completado)" : libre ? "" : "  (bloqueado)"), libre, () => elegir(n, false));
             }
+            Boton("Supervivencia_Olas", "SUPERVIVENCIA POR OLAS", true, () => Olas.MenuDeOlas.Abrir(raiz, modelo));
             Boton("Volver", "VOLVER", true, () => { Object.Destroy(fondo); volver?.Invoke(); });
             return fondo;
         }

@@ -141,7 +141,7 @@ namespace SP.EditorTools
                 if (!esta) return ruta + " no esta en la build";
                 if (!ModoZombi.EsEscena(MenuDeOlas.Escena(id))) return "la escena no es del modo zombi: " + id;
             }
-            return File.ReadAllText("Assets/_Project/Scripts/Presentation/MainMenuController.cs").Contains("MenuDeOlas.Poner(botonZombi)") ? null : "el menu no tiene el boton";
+            return File.ReadAllText("Assets/_Project/Scripts/Zombis/Campana/MenuZombi.cs").Contains("MenuDeOlas.Abrir(raiz, modelo)") ? null : "el menu zombi no tiene el boton";
         }
     }
 }
