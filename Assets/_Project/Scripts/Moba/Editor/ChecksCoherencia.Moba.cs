@@ -15,7 +15,7 @@ namespace SP.EditorTools
             return s;
         }
 
-        [Coherencia("COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias y compras validas")]
+        [Coherencia("COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias, compras validas y sin heroes repetidos en la partida")]
         static List<string> MobaDatos()
         {
             var f = new List<string>();
@@ -27,6 +27,11 @@ namespace SP.EditorTools
             }
             var nombres = DatosMoba.Heroes.SelectMany(h => h.Habilidades.Select(a => a.Nombre)).ToList();
             if (nombres.Distinct().Count() != nombres.Count) f.Add("habilidades repetidas");
+            for (int semilla = 1; semilla <= 50; semilla++)
+            {
+                var (a, c) = JuegoMoba.Equipos(semilla, semilla % DatosMoba.Heroes.Length);
+                if (a.Concat(c).Distinct().Count() != 2 * DatosMoba.PorEquipo) { f.Add("heroes repetidos con la semilla " + semilla); break; }
+            }
             return f;
         }
 
