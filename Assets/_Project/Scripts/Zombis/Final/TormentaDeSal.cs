@@ -10,7 +10,7 @@ namespace SP.Zombis
 
         void LateUpdate()
         {
-            var c = Camera.main;
+            var c = SP.Core.CamaraPrincipal.Actual;
             if (c == null) return;
             Vector3 centro = c.transform.position;
             float dt = Time.deltaTime, t = Time.time;

@@ -11,6 +11,7 @@ namespace SP.Zombis
 
         [Header("Represa")]
         public Transform[] Volantes, Compuertas, Cascadas, BarrasDeTraba;
+        public Light Sol;
         public Transform BombaDeMano, RuedaDeTraba, PalancaDeMando, ZonaDelMando, Aguja, Camion, Crecida, Rampa;
         public PuertaZombi RejaDelMando;
 
@@ -110,6 +111,8 @@ namespace SP.Zombis
             var e = Actual;
             if (e != null && e.Puzle == Relevo) return Relevo.Traba > 0.4f && Relevo.Girando ? "4_relevo" : null;
             if (e != null && e.Puzle == Asedio) return Asedio.Avance > 30f ? "5_asedio" : null;
+            if (Fase == FaseDelNivel.Refugiarse)
+                return EnElRefugio(juego.Yo.transform.position) && enFase > 1f && Encuadrar(juego, new Vector3(0f, 2f, 33f), 9f, 2.5f, 35f) ? "7_refugio_final" : null;
             return base.FotoSugerida(juego, enFase);
         }
 
@@ -173,7 +176,7 @@ namespace SP.Zombis
                 float a = toma == 1 ? Mathf.Clamp01(k * 1.5f) : 1f;
                 Vera.Poner(toma == 4 ? Vector3.Lerp(hasta, new Vector3(-6f, 0f, 56f), k) : Vector3.Lerp(desde, hasta, a), toma == 4 ? 310f : 180f, toma == 1 ? Mathf.Clamp01(k * 3f - 1.5f) : toma == 4 ? 0.7f : 0f, Paso);
             }
-            if (toma == 2) Lanz.Poner(Vector3.Lerp(new Vector3(17f, 0f, 70f), new Vector3(27f, 0f, 75f), k), 63f, k < 0.5f ? 1f : 0f, Paso);
+            if (toma == 2) Lanz.Poner(Vector3.Lerp(new Vector3(12f, 0f, 78f), new Vector3(23f, 0f, 81f), k), 75f, k < 0.5f ? 1f : 0f, Paso);
         }
 
         // Epilogo: amanece sobre la laguna y el grupo mira desde la cresta de la represa.
@@ -202,8 +205,7 @@ namespace SP.Zombis
             RenderSettings.ambientLight = new Color(0.62f, 0.52f, 0.48f);
             var camara = GetComponent<JuegoZombi>().Camara;
             if (camara != null) camara.backgroundColor = cielo;
-            foreach (var l in FindObjectsByType<Light>())
-                if (l.type == LightType.Directional) { l.color = new Color(1f, 0.78f, 0.55f); l.intensity = 1.3f; l.transform.rotation = Quaternion.Euler(22f, -35f, 0f); }
+            if (Sol != null) { Sol.color = new Color(1f, 0.78f, 0.55f); Sol.intensity = 1.3f; Sol.transform.rotation = Quaternion.Euler(22f, -35f, 0f); }
         }
     }
 }

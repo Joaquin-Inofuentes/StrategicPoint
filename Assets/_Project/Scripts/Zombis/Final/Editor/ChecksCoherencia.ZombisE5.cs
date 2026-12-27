@@ -56,8 +56,7 @@ namespace SP.EditorTools
         static string ZombisMojon() => EnCapitulo(6, (juego, n) =>
         {
             var c = (NivelCuenca)n;
-            n.ForzarPuzle(); n.ForzarPuzle(); n.ForzarPuzle();   // puerta+antenas, bateria
-            if (c.Actual == null || c.Actual.Puzle != c.Jefatura) { n.ForzarPuzle(); }
+            for (int k = 0; k < 4 && (c.Actual == null || c.Actual.Puzle != c.Jefatura); k++) n.ForzarPuzle();
             var j = c.Mojon;
             if (j == null || !j.Salud.IsAlive) return "no aparecio: etapa " + c.EtapaActual;
             j.Salud.TakeDamage(100, -1);

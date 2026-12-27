@@ -44,6 +44,21 @@ namespace SP.Zombis
         protected PersonajeDeHistoria Vera => Personaje("Vera", new Color(0.30f, 0.45f, 0.24f), false, new Color(0.30f, 0.16f, 0.08f));
         protected PersonajeDeHistoria Lanz => Personaje("Lanz", new Color(0.62f, 0.56f, 0.45f), true, new Color(0.7f, 0.7f, 0.72f));
 
+        // Encuadre de las capturas: desde afuera, a 'distancia', en el primer angulo con la vista libre (empezando por 'rumbo').
+        protected static bool Encuadrar(JuegoZombi juego, Vector3 objetivo, float distancia, float alto, float rumbo)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                float giro = rumbo + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30f;
+                Vector3 desde = objetivo + Quaternion.Euler(0f, giro, 0f) * new Vector3(0f, 0f, distancia) + Vector3.up * alto;
+                if (!Vision.Libre(desde, objetivo + Vector3.up * 0.6f)) continue;
+                juego.Linterna(false);
+                juego.Camara.transform.SetPositionAndRotation(desde, Quaternion.LookRotation(objetivo - desde));
+                return true;
+            }
+            return false;
+        }
+
         public override void FinDeCinematica(bool final)
         {
             foreach (var p in personajes.Values) { if (Application.isPlaying) Destroy(p.Raiz.gameObject); else DestroyImmediate(p.Raiz.gameObject); }

@@ -136,14 +136,12 @@ namespace SP.Zombis
             var e = Actual;
             if (e != null && e.Puzle == Jefatura)
             {
-                if (Mojon == null || !Mojon.Salud.IsAlive || TiempoEnLaEtapa < 2f) return null;
-                var yo = juego.Yo;
-                Vector3 v = Mojon.transform.position + Vector3.up * 2f - juego.Camara.transform.position;
-                if (v.magnitude > 17f || Vector3.Angle(juego.Camara.transform.forward, v) > 30f) return null;
-                if (!Vision.Libre(juego.Camara.transform.position, juego.Camara.transform.position + v)) return null;
+                if (Mojon == null || !Mojon.Salud.IsAlive || TiempoEnLaEtapa < 2f || Cegado(0) > 0f) return null;
+                // de frente al jefe, un poco de costado, para que se vean la costra y el nucleo
+                if (!Encuadrar(juego, Mojon.transform.position + Vector3.up * 2f, 8f, 1.2f, Mojon.transform.eulerAngles.y + 25f)) return null;
                 return Mojon.Mojado > 0f ? "5_mojon_mojado" : "5_mojon_seco";
             }
-            if (e != null && e.Puzle == Carga) return Carga.Portadores == 2 && TiempoEnLaEtapa > 6f ? "4_bateria" : null;
+            if (e != null && e.Puzle == Carga) return Carga.Portadores == 2 && TiempoEnLaEtapa > 6f && Encuadrar(juego, Bateria.position + Vector3.up * 0.4f, 5.5f, 2.2f, 200f) ? "4_bateria" : null;
             return base.FotoSugerida(juego, enFase);
         }
 

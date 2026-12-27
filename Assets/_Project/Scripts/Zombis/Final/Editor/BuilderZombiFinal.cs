@@ -364,6 +364,7 @@ namespace SP.EditorTools
             B.Solido("Piso", V(0, -0.5f, 44), V(110, 1, 108), piso);
             B.Deco("Camino", V(0, 0.006f, 34), V(7, 0.01f, 52), B.Asfalto);
             B.Deco("Explanada", V(0, 0.008f, 73), V(56, 0.01f, 27), Rotulo("losa", new Color(0.29f, 0.29f, 0.29f), 0.4f));
+            n.Sol = GameObject.Find("Luna").GetComponent<Light>();
             Inicio(n, "REPRESA DE OMBU · GUARDIA", "VERA, ACA\nESTAMOS", new Color(0.30f, 0.34f, 0.36f));
 
             // quebrada de entrada y explanada, con nichos para la horda
