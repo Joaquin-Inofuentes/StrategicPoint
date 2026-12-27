@@ -271,7 +271,7 @@ namespace SP.Zombis
     // Si queda uno solo con vida, el torno lo sube a el.
     public sealed class PuzleMontacargas : Puzle
     {
-        public const float RadioDeJaula = 1.8f, SegundosDeTorno = 3f, AltoDeArriba = 2.5f;
+        public const float RadioDeJaula = 1.8f, SegundosDeTorno = 6f, AltoDeArriba = 2.5f;
         public const int Capacidad = 2;
         public readonly Transform Jaula, TornoAbajo, TornoArriba, Llegada;
         readonly float alto;

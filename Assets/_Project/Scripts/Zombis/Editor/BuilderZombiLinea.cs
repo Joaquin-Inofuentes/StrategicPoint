@@ -401,7 +401,7 @@ namespace SP.EditorTools
             n.Errantes = B.PuntosEn("Errante", V(-6, 0, 24), V(5, 0, 30), V(-8, 0, 14), V(2, 0, 38), V(-6, 0, 64), V(6, 0, 68));
             n.PuntoCampanero = B.Punto("PuntoCampanero", V(7, 0, 61));
             n.PuntoAnzuelo = B.Punto("PuntoAnzuelo", V(0, 0, 41));
-            n.Emboscadas = B.PuntosEn("Emboscada", V(-7, 0, 30), V(5, 4, 94));
+            n.Emboscadas = B.PuntosEn("Emboscada", V(-7, 0, 30), V(5, 4, 94), V(-8, 0, 62), V(-6, 4, 96));
             n.Controles = B.PuntosEn("Control", V(0, 1.05f, 31), V(0, 1.05f, 61), V(0, 5.05f, 78), V(0, 5.05f, 97));
             n.Recorrido = new[] { V(0, 0, 2), V(0, 0, 22), V(0, 0, 56), V(0, 0, 72), V(0, 4, 76), V(0, 4, 102) };
             n.LucesDeEnergia = new Light[0]; n.CartelesDeEnergia = new Renderer[0];

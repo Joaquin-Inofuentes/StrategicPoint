@@ -27,8 +27,8 @@ namespace SP.Zombis
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1.2f, 5.05f, 103f), new Vector3(0.9f, 5.05f, 102.6f), new Vector3(-2.8f, 5.05f, 104f), new Vector3(2.6f, 5.05f, 103.8f) };
         protected override Bounds ZonaDeNavegacion => new Bounds(new Vector3(0f, 2f, 56f), new Vector3(50f, 16f, 130f));
         protected override string TextoDelRefugioFinal => "¡La boca de la mina! Metanse todos en la sala del cabrestante y bajen la persiana";
-        protected override float TamanoDeHordas => 1.5f;
-        protected override float FuerzaDeInfectados => 1.6f;
+        protected override float TamanoDeHordas => 2.2f;
+        protected override float FuerzaDeInfectados => 2.1f;
 
         protected override void ArmarEtapas(System.Random azar)
         {
@@ -49,10 +49,11 @@ namespace SP.Zombis
             Sumar(FaseDelNivel.Fusibles, Ventilacion, "Ventilen la galería: compuertas según el tablero y enciendan el ventilador", () => CrearOdre(Emboscadas[0].position),
                 () => { ventilando = true; Sonar("energia"); Avisar("Hay aire. Las grabaciones estan mas adentro: apaguen las luces cerca de los Faroleros"); });
             Sumar(FaseDelNivel.Tablero, Registro, "Junten las grabaciones de Nico sin alumbrar a los Faroleros (F apaga la linterna)", Faroleros);
-            Sumar(FaseDelNivel.Tablero, Montacargas, "Suban en el montacargas por turnos: uno mueve el torno", () => Director.Horda(5),
+            // El torno hace ruido: mientras se sube llegan olas.
+            Sumar(FaseDelNivel.Alarma, Montacargas, "Suban en el montacargas por turnos: uno mueve el torno", () => CrearCostra(Emboscadas[2].position),
                 () => { Horda.RetirarTodos(); RetirarEspeciales(); Avisar("Todos arriba. ¡El techo cruje!"); });
             Sumar(FaseDelNivel.Alarma, Carrera, "¡Derrumbe! Corran hasta la boca de la mina",
-                () => { Sonar("revienta"); CrearCostra(Emboscadas[1].position); },
+                () => { Sonar("revienta"); CrearCostra(Emboscadas[1].position); CrearZancudo(Emboscadas[3].position); },
                 () => Avisar("La boca de la mina esta abierta: adentro"));
         }
 

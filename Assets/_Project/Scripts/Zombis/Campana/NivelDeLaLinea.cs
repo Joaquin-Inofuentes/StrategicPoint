@@ -60,7 +60,7 @@ namespace SP.Zombis
                 {
                     case PuzleCargarDeADos c: return c.Portadores == 2 && TiempoEnLaEtapa > 6f ? nombre : null;
                     case PuzleCambioDeVia v: return v.Visto[0] && TiempoEnLaEtapa > 4f ? nombre : null;
-                    case PuzleMontacargas m: return m.Viajes >= 1 ? nombre : null;
+                    case PuzleMontacargas m: return m.Viajes == 0 && TiempoEnLaEtapa > 5f ? nombre : null;
                     case PuzleCarrera r: return r.Transcurrido > 12f ? nombre : null;
                 }
             }
