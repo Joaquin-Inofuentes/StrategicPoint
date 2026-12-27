@@ -38,14 +38,14 @@ namespace SP.Ai.Goap
         public static Toggle ConectarOpcion(GameObject panel)
         {
             if (panel == null) return null;
-            var ya = panel.transform.Find(Nombre + "_Toggle");
-            var modelo = panel.transform.Find("EfectosDeCamara_Toggle");
+            var ya = SP.Core.BuscarHijo.Ruta(panel.transform, Nombre + "_Toggle");
+            var modelo = SP.Core.BuscarHijo.Ruta(panel.transform, "EfectosDeCamara_Toggle");
             if (ya == null && modelo == null) return null;
             if (ya == null)
             {
                 var copia = UnityEngine.Object.Instantiate(modelo.gameObject, panel.transform, false);
                 copia.name = Nombre + "_Toggle";
-                var etiqueta = copia.transform.Find("EfectosDeCamara_Label");
+                var etiqueta = SP.Core.BuscarHijo.Ruta(copia.transform, "EfectosDeCamara_Label");
                 if (etiqueta != null)
                 {
                     etiqueta.name = Nombre + "_Label";
