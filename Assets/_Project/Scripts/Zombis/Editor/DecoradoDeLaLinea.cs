@@ -169,7 +169,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ mina
-        static Material Piedra(int i) => B.Mat("roca" + i, i == 0 ? new Color(0.34f, 0.29f, 0.28f) : i == 1 ? new Color(0.27f, 0.25f, 0.29f) : new Color(0.40f, 0.34f, 0.30f));
+        static Material Piedra(int i) => B.Mat("roca" + i, i == 0 ? new Color(0.46f, 0.39f, 0.35f) : i == 1 ? new Color(0.38f, 0.35f, 0.40f) : new Color(0.54f, 0.45f, 0.38f));
 
         public static void Bloque(Transform padre, Vector3 pos, float radio)
         {
@@ -181,6 +181,7 @@ namespace SP.EditorTools
         public static void Roca(float x0, float z0, float x1, float z1, float piso, float alto = 5.2f)
         {
             var a = V(x0, piso, z0); var b = V(x1, piso, z1);
+            VestuarioZombi.AnotarRoca(a, b);
             var d = b - a; float largo = d.magnitude;
             bool enX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
             Tope("Roca", (a + b) * 0.5f + V(0, alto * 0.5f, 0), enX ? V(largo + 0.6f, alto, 0.7f) : V(0.7f, alto, largo + 0.6f));
@@ -222,7 +223,7 @@ namespace SP.EditorTools
             Pieza("Lampara", MallaProcedural.Capsula(0.12f, 0.32f, 8, 2), B.VentanaEncendida, p);
             Pieza("Pantalla", MallaProcedural.TroncoDeCono(0.3f, 0.06f, 0.2f, 10), B.Oscuro, p + V(0, 0.24f, 0));
             Vara(p + V(0, 0.3f, 0), p + V(0, 1.4f, 0), 0.015f, B.Oscuro);
-            B.Luz(p + V(0, -0.3f, 0), new Color(1f, 0.68f, 0.34f), 2.3f, 10f);
+            B.Luz(p + V(0, -0.3f, 0), new Color(1f, 0.72f, 0.42f), 3.4f, 13f);
         }
 
         public static void Vagoneta(Vector3 p, float giro)

@@ -52,6 +52,7 @@ namespace SP.EditorTools
         {
             int k = System.Array.IndexOf(MenuDeOlas.Arenas, id);
             azar = new System.Random(4321 + k);
+            VestuarioZombi.Reiniciar();
             var raiz = new GameObject("Supervivencia");
             var a = raiz.AddComponent<ArenaDeOlas>();
             var juego = raiz.AddComponent<JuegoDeOlas>();
@@ -79,6 +80,7 @@ namespace SP.EditorTools
                 Cono("Marca", fuera * (Medio - 1f) + V(0, 0.012f, 0), 1.1f, 1.1f, 0.006f, 4, Mat("marca", new Color(0.8f, 0.6f, 0.1f)));
                 Costra(fuera * (Medio + 4f) + lado * 4f, 1.2f, 14);
             }
+            VestuarioZombi.Vestir(arena, k == 0 ? "olas_estacion" : k == 1 ? "olas_playa" : "olas_represa");
             a.Entradas = entradas.ToArray();
             a.Apariciones = apariciones.ToArray();
             a.Salidas = Puntos("Salida", V(-2.5f, 1.05f, -3), V(2.5f, 1.05f, -3), V(-2.5f, 1.05f, 4), V(2.5f, 1.05f, 4));
@@ -193,12 +195,12 @@ namespace SP.EditorTools
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = k == 0 ? new Color(0.32f, 0.36f, 0.46f) : k == 1 ? new Color(0.46f, 0.36f, 0.3f) : new Color(0.3f, 0.4f, 0.44f);
+            RenderSettings.ambientLight = k == 0 ? new Color(0.50f, 0.55f, 0.68f) : k == 1 ? new Color(0.62f, 0.50f, 0.43f) : new Color(0.48f, 0.60f, 0.66f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = k == 0 ? new Color(0.07f, 0.09f, 0.15f) : k == 1 ? new Color(0.22f, 0.13f, 0.1f) : new Color(0.09f, 0.14f, 0.17f);
+            RenderSettings.fogColor = k == 0 ? new Color(0.11f, 0.14f, 0.23f) : k == 1 ? new Color(0.30f, 0.19f, 0.15f) : new Color(0.13f, 0.20f, 0.25f);
             RenderSettings.fogStartDistance = 28f; RenderSettings.fogEndDistance = 120f;
             var luz = new GameObject(k == 1 ? "Atardecer" : "Luna").AddComponent<Light>();
-            luz.type = LightType.Directional; luz.intensity = k == 1 ? 0.9f : 0.75f;
+            luz.type = LightType.Directional; luz.intensity = k == 1 ? 1.15f : 1.05f;
             luz.color = k == 1 ? new Color(1f, 0.62f, 0.38f) : new Color(0.62f, 0.72f, 1f);
             luz.shadows = LightShadows.Soft;
             luz.transform.rotation = Quaternion.Euler(k == 1 ? 24f : 48f, -30f, 0f);
@@ -216,6 +218,7 @@ namespace SP.EditorTools
                 for (int s = -1; s <= 1; s += 2)
                 {
                     Solido("Muro", giro * V(s * centro, 1.4f, Medio), V(tramo, 2.8f, 0.5f), pared, 90f * i);
+                    VestuarioZombi.Anotar(giro * V(s * Hueco * 0.5f, 0, Medio), giro * V(s * Medio, 0, Medio), giro * Vector3.back, 2.8f, color, false);
                     Deco("Cornisa", giro * V(s * centro, 2.88f, Medio), V(tramo, 0.16f, 0.66f), oscuro, V(0, 90f * i, 0));
                     Deco("Marco", giro * V(s * (Hueco * 0.5f + 0.1f), 1.5f, Medio), V(0.2f, 3f, 0.66f), Mat("amarillo", new Color(0.85f, 0.62f, 0.08f), 0.3f), V(0, 90f * i, 0));
                 }

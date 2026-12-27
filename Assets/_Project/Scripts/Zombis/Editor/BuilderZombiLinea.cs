@@ -46,6 +46,7 @@ namespace SP.EditorTools
         {
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
+            VestuarioZombi.Reiniciar();
             B.Ambiente();
             var raiz = new GameObject("NivelZombi");
             var nivel = capitulo == 4 ? (NivelDeLaLinea)raiz.AddComponent<NivelViaMuerta>() : raiz.AddComponent<NivelGaleria>();
@@ -54,6 +55,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelViaMuerta v) Via(v); else Galeria((NivelGaleria)nivel);
+            VestuarioZombi.Vestir(B.arena, capitulo == 4 ? "via" : "mina");
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };
             var cam = camara.AddComponent<Camera>();
@@ -68,8 +70,8 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ capitulo 4
         static void Via(NivelViaMuerta n)
         {
-            RenderSettings.ambientLight = new Color(0.34f, 0.34f, 0.44f);
-            RenderSettings.fogColor = new Color(0.11f, 0.09f, 0.14f);
+            RenderSettings.ambientLight = new Color(0.50f, 0.50f, 0.62f);
+            RenderSettings.fogColor = new Color(0.15f, 0.13f, 0.20f);
             RenderSettings.fogStartDistance = 26f;
             var chapa = new Color(0.36f, 0.24f, 0.18f);
             B.Solido("Piso", V(0, -0.5f, 56), V(72, 1, 130), B.Mat("balasto", new Color(0.25f, 0.23f, 0.22f)));
@@ -242,9 +244,9 @@ namespace SP.EditorTools
         {
             var luna = GameObject.Find("Luna");
             if (luna != null) Object.DestroyImmediate(luna);
-            RenderSettings.ambientLight = new Color(0.21f, 0.20f, 0.25f);
-            RenderSettings.fogColor = new Color(0.018f, 0.018f, 0.028f);
-            RenderSettings.fogStartDistance = 9f; RenderSettings.fogEndDistance = 52f;
+            RenderSettings.ambientLight = new Color(0.52f, 0.49f, 0.55f);
+            RenderSettings.fogColor = new Color(0.07f, 0.065f, 0.085f);
+            RenderSettings.fogStartDistance = 18f; RenderSettings.fogEndDistance = 80f;
             var piso = B.Mat("mina_piso", new Color(0.33f, 0.29f, 0.27f));
             B.Solido("Piso", V(0, -0.5f, 56), V(48, 1, 120), piso);
             var vest = new Color(0.27f, 0.3f, 0.32f);

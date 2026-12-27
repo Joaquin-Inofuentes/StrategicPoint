@@ -42,6 +42,7 @@ namespace SP.EditorTools
         {
             azar = new System.Random(1234);
             lucesDeEnergia.Clear(); cartelesDeEnergia.Clear();
+            VestuarioZombi.Reiniciar();
             Ambiente();
             var raiz = new GameObject("NivelZombi");
             var nivel = raiz.AddComponent<NivelZombi>();
@@ -61,6 +62,7 @@ namespace SP.EditorTools
             Puntos(nivel);
             Fondo();
             DecoradoZombi.Pueblo();
+            VestuarioZombi.Vestir(arena, "pueblo");
 
             nivel.LucesDeEnergia = lucesDeEnergia.ToArray();
             nivel.CartelesDeEnergia = cartelesDeEnergia.ToArray();
@@ -82,12 +84,12 @@ namespace SP.EditorTools
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.30f, 0.34f, 0.45f);
+            RenderSettings.ambientLight = new Color(0.50f, 0.54f, 0.68f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.07f, 0.09f, 0.15f);
-            RenderSettings.fogStartDistance = 22f; RenderSettings.fogEndDistance = 110f;
+            RenderSettings.fogColor = new Color(0.10f, 0.13f, 0.21f);
+            RenderSettings.fogStartDistance = 28f; RenderSettings.fogEndDistance = 135f;
             var luna = new GameObject("Luna").AddComponent<Light>();
-            luna.type = LightType.Directional; luna.intensity = 0.7f; luna.color = new Color(0.62f, 0.72f, 1f); luna.shadows = LightShadows.Soft;
+            luna.type = LightType.Directional; luna.intensity = 1.05f; luna.color = new Color(0.62f, 0.72f, 1f); luna.shadows = LightShadows.Soft;
             luna.transform.rotation = Quaternion.Euler(48f, -30f, 0f);
         }
 
@@ -147,6 +149,7 @@ namespace SP.EditorTools
         // Fachada de 'a' a 'b' (alineada a un eje) con ventanas y cornisa hacia 'dentro'.
         internal static void Fachada(Vector3 a, Vector3 b, Vector3 dentro, float alto, Color color, bool ventanas = true)
         {
+            VestuarioZombi.Anotar(a, b, dentro, alto, color, ventanas);
             Vector3 d = b - a; float largo = d.magnitude; Vector3 eje = d / largo; Vector3 medio = (a + b) * 0.5f;
             bool enX = Mathf.Abs(eje.x) > 0.5f;
             var pared = Mat("pared_" + ColorUtility.ToHtmlStringRGB(color), color);
@@ -234,8 +237,11 @@ namespace SP.EditorTools
                     V(0.22f, 0.004f, 0.3f), Blanco, V(0, azar.Next(360), 0));
         }
 
-        internal static void Techo(float x0, float z0, float x1, float z1, float alto = 3.3f) =>
+        internal static void Techo(float x0, float z0, float x1, float z1, float alto = 3.3f)
+        {
+            VestuarioZombi.AnotarTecho(x0, z0, x1, z1, alto);
             Deco("Techo", V((x0 + x1) * 0.5f, alto, (z0 + z1) * 0.5f), V(x1 - x0 + 0.4f, 0.16f, z1 - z0 + 0.4f), Mat("techo", new Color(0.13f, 0.12f, 0.12f)));
+        }
 
         internal static PuertaZombi Puerta(string nombre, Vector3 pos, float ancho, Material m)
         {

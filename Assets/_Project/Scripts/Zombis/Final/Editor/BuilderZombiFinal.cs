@@ -47,6 +47,7 @@ namespace SP.EditorTools
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
             A.Reiniciar();
+            VestuarioZombi.Reiniciar();
             B.Ambiente();
             var raiz = new GameObject("NivelZombi");
             var nivel = capitulo == 6 ? (NivelDeCierre)raiz.AddComponent<NivelCuenca>() : raiz.AddComponent<NivelCompuertas>();
@@ -55,6 +56,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelCuenca c) Cuenca(c); else Represa((NivelCompuertas)nivel);
+            VestuarioZombi.Vestir(B.arena, capitulo == 6 ? "cuenca" : "represa");
             nivel.LucesDeEnergia = new Light[0]; nivel.CartelesDeEnergia = new Renderer[0];
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };
@@ -138,7 +140,7 @@ namespace SP.EditorTools
         {
             var viento = new Color(0.30f, 0.27f, 0.26f);
             RenderSettings.fogColor = viento; RenderSettings.fogStartDistance = 14f; RenderSettings.fogEndDistance = 115f;
-            RenderSettings.ambientLight = new Color(0.42f, 0.38f, 0.38f);
+            RenderSettings.ambientLight = new Color(0.52f, 0.47f, 0.47f);
             var luna = GameObject.Find("Luna").GetComponent<Light>(); luna.color = new Color(1f, 0.84f, 0.68f); luna.intensity = 0.8f;
 
             var salar = Rotulo("salar", new Color(0.52f, 0.50f, 0.49f), 0.35f);
@@ -347,12 +349,13 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ capitulo 7
         static void Represa(NivelCompuertas n)
         {
-            var cielo = new Color(0.08f, 0.11f, 0.17f);
+            var cielo = new Color(0.14f, 0.19f, 0.29f);
             RenderSettings.fogColor = cielo; RenderSettings.fogStartDistance = 30f; RenderSettings.fogEndDistance = 150f;
-            RenderSettings.ambientLight = new Color(0.34f, 0.38f, 0.50f);
+            RenderSettings.ambientLight = new Color(0.58f, 0.63f, 0.80f);
+            var sol = GameObject.Find("Luna").GetComponent<Light>(); sol.intensity = 1.35f; sol.color = new Color(0.72f, 0.80f, 1f);
 
-            var roca = Rotulo("roca", new Color(0.23f, 0.20f, 0.19f));
-            var piso = Rotulo("piso_represa", new Color(0.27f, 0.26f, 0.24f), 0.25f);
+            var roca = Rotulo("roca", new Color(0.36f, 0.32f, 0.29f));
+            var piso = Rotulo("piso_represa", new Color(0.36f, 0.35f, 0.32f), 0.25f);
             var hormigon = Rotulo("represa", new Color(0.46f, 0.46f, 0.43f), 0.15f);
             var hormigon2 = Rotulo("represa_osc", new Color(0.33f, 0.34f, 0.33f), 0.15f);
             var chapa = Rotulo("chapa", new Color(0.30f, 0.22f, 0.18f), 0.45f);

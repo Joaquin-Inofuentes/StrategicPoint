@@ -52,6 +52,7 @@ namespace SP.EditorTools
             if (capitulo >= 6) return BuilderZombiFinal.Armar(capitulo);
             B.azar = new System.Random(4321 + capitulo);
             B.lucesDeEnergia.Clear(); B.cartelesDeEnergia.Clear();
+            VestuarioZombi.Reiniciar();
             B.Ambiente();
             var raiz = new GameObject("NivelZombi");
             var nivel = capitulo == 2 ? (NivelDePuzles)raiz.AddComponent<NivelCordon>() : raiz.AddComponent<NivelArchivo>();
@@ -60,6 +61,7 @@ namespace SP.EditorTools
             B.arena = new GameObject("Arena").transform;
             nivel.Arena = B.arena;
             if (nivel is NivelCordon c) Cordon(c); else Archivo((NivelArchivo)nivel);
+            VestuarioZombi.Vestir(B.arena, capitulo == 2 ? "cordon" : "archivo");
 
             var camara = new GameObject("Camara") { tag = "MainCamera" };
             var cam = camara.AddComponent<Camera>();
