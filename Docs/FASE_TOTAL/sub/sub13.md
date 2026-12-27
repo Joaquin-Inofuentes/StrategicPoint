@@ -107,3 +107,10 @@ según el orden.
 
 Archivos compartidos: `AiBrain.Disparo.cs` (1 línea); el resto de `BandosIguales` se tomó del commit `fbb98510` de sub15 sin
 su parte de RTS.
+
+## Cierre con bandos iguales
+- `porton.sh sub13` completo: **PORTON OK** (igual o mejor que la línea base; sin rojas nuevas y sin ensuciar el repositorio).
+- `COH-CTF-04` en esa corrida: 10 partidas: ganan 7 a 3, anota el propio en 7 y el rival en 7, 28 capturas (16 propias, 12 rivales), 130 devoluciones.
+- `COH-CTF-04` va en `coherencia_lentas.txt`: el portón rápido la saltea.
+- Quedan rojas a mi nombre en la línea base, anteriores a esta vuelta y **sin atender**: `TOT-REN-BANDERA-RIO` y `-CANTERA`
+  (memoria pedida por cuadro; la medición es la versionada de sub06).
