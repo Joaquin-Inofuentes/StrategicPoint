@@ -46,6 +46,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         video = Arg("-video"); atlas = Arg("-atlas"); tsv = Arg("-tsv") ?? "Docs/FASE_VIDA/zombis/play.tsv";
         Application.logMessageReceived += AlLog;
         var argumentos = Environment.GetCommandLineArgs();
+        if (Array.IndexOf(argumentos, "-capitulo") >= 0) { yield return Capitulo(int.Parse(Arg("-capitulo"))); Salir(); yield break; }
         if (Array.IndexOf(argumentos, "-partida") >= 0) { yield return Partida(Arg("-partida")); Salir(); yield break; }
         Escenario();
         yield return null;
@@ -122,6 +123,31 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(); ff = null; }
         PlagaEnJuego.Activa = antes;
         Debug.Log($"[BOT] PARTIDA arena={arena} ola={a.Ola} zombis_plaga={vistos.Count} tipos={string.Join(",", tipos)} ataques={ataques} dano_plaga={dano} errores={errores} {ultimoError}");
+    }
+
+    // Un capitulo de Sal Negra con la plaga prendida: el lider automatico juega.
+    IEnumerator Capitulo(int n)
+    {
+        bool antes = PlagaEnJuego.Activa;
+        PlagaEnJuego.Activa = true;
+        DontDestroyOnLoad(gameObject);
+        SP.Core.SceneLoader.Cargar(SP.Zombis.ModoZombi.Escena(n));
+        JuegoZombi juego = null;
+        for (int i = 0; i < 900 && (juego == null || juego.Hud == null); i++) { juego = FindFirstObjectByType<JuegoZombi>(); yield return null; }
+        if (juego == null) { Debug.Log("[BOT] CAPITULO FALLA: no cargo"); PlagaEnJuego.Activa = antes; yield break; }
+        errores = 0; ultimoError = "";
+        var nivel = juego.Nivel; nivel.Automatico = true;
+        var vistos = new Dictionary<ZombiVida, int>(); var fases = new HashSet<string>();
+        for (float t = 0f; t < 300f && nivel.Fase != FaseDelNivel.Completado; t += 1f / Fps)
+        {
+            fases.Add(nivel.Fase.ToString());
+            foreach (var e in nivel.Especiales) if (e is ZombiVida z) vistos[z] = Mathf.Max(z.Ataques, vistos.TryGetValue(z, out var v) ? v : 0);
+            yield return null;
+        }
+        int dano = 0, ataques = vistos.Values.Sum();
+        foreach (var p in EstadosDeVictima.DanoPorAutor) dano += p.Value;
+        PlagaEnJuego.Activa = antes;
+        Debug.Log($"[BOT] CAPITULO {n} fases={string.Join(",", fases)} zombis_plaga={vistos.Count} ataques={ataques} dano_plaga={dano} bajas={nivel.Bajas} derrotas={nivel.Derrotas} errores={errores} {ultimoError}");
     }
 
     // 100 a la vez: milisegundos de CPU por cuadro (logica + pose) y basura.
