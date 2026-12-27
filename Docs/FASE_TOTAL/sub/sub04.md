@@ -60,3 +60,11 @@ De paso se corrige: en el menú anterior TRES SENDAS y CATÁSTROFES estaban uno 
 
 ## Última corrida (tras integrar coord-total 95d7e7fb)
 Suite exit 0 · coherencia 337 OK y 0 fallas · ChecksTotal 60 OK y 0 fallas · recorrido en Play de las 11 tarjetas, 41 comprobaciones sin fallas.
+
+## Segunda vuelta (sobre coord-total 51e99efd)
+- Capturas `despues_*` rehechas sobre esta base, a 960×540 y 1920×1080.
+- Tarjeta del MOBA: CRUCE DE VIAS.
+- A04-13: el menú principal muestra «¿Primera vez?» con signo de apertura y ya no tiene «CATÁSTROFES» con tilde. Siguen con tilde en mayúsculas, en ventanas de otros módulos: zombis (CAPÍTULO, CORDÓN, VÍA MUERTA, GALERÍA), vehículos (VEHÍCULO, RÍO, HELICÓPTERO, MENÚ, MISIÓN) e historia (LÍNEA, PRÓLOGO, CAPÍTULO).
+- Victoria de Bandera y Puestos: su HUD quedaba encimado detrás del velo; `EstiloDeModo.ApartarHud` lo apaga (+2 líneas en `HudDeBandera` y en `DominioHud`, más el campo).
+- A04-06 (rótulos REANIMAR): no es de `UI/Modos`, es `Presentation/IndicadorDeCaidos.cs` (HUD base). Causa leída en el código: el texto se limita al caído más cercano solo si hay soldado poseído (`cercano == null || s == cercano`); sin poseído salen todos.
+- Medido: suite exit 0 · coherencia 346 OK y 0 fallas · ChecksTotal 69/69 · recorrido en Play sin fallas (42 + finales).

@@ -16,12 +16,13 @@ namespace SP.Ai.Goap
         public const ulong JuntoAlCaido = 1UL << 10;
         public const ulong CaidoReanimado = 1UL << 11;
         public const ulong ASalvo = 1UL << 12;
-        public const int Cantidad = 13;
+        public const ulong SinMunicion = 1UL << 13;   // cargador vacio o recargando
+        public const int Cantidad = 14;
 
         static readonly string[] nombres =
         {
             "amenaza", "neutralizada", "linea", "cubierto", "hayCobertura", "flanqueando", "puedeFlanquear",
-            "puedePedir", "pedidos", "hayCaido", "juntoAlCaido", "reanimado", "aSalvo"
+            "puedePedir", "pedidos", "hayCaido", "juntoAlCaido", "reanimado", "aSalvo", "sinMunicion"
         };
 
         public static string Describir(ulong e)
@@ -33,8 +34,8 @@ namespace SP.Ai.Goap
         }
     }
 
-    public enum Acto { Avanzar, Disparar, TomarCobertura, DispararCubierto, Flanquear, DispararDeFlanco, PedirRefuerzos, IrAlCaido, Reanimar, Retirarse }
-    public enum Meta { Ninguna, Sobrevivir, Reanimar, PedirRefuerzos, EliminarAmenaza }
+    public enum Acto { Avanzar, Disparar, TomarCobertura, DispararCubierto, Flanquear, DispararDeFlanco, PedirRefuerzos, IrAlCaido, Reanimar, Retirarse, Recargar, RecargarCubierto }
+    public enum Meta { Ninguna, Sobrevivir, Reanimar, PedirRefuerzos, EliminarAmenaza, Recargar }
 
     // Numeros que modulan prioridades y costos (no son hechos booleanos).
     public struct Situacion
@@ -71,19 +72,21 @@ namespace SP.Ai.Goap
         public static AccionGoap[] CrearAcciones() => new[]
         {
             new AccionGoap("Avanzar", 2f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.ConLineaDeTiro, false).Produce(Hechos.ConLineaDeTiro),
-            new AccionGoap("Disparar", 5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.ConLineaDeTiro).Produce(Hechos.AmenazaNeutralizada),
+            new AccionGoap("Disparar", 5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.ConLineaDeTiro).Requiere(Hechos.SinMunicion, false).Produce(Hechos.AmenazaNeutralizada),
             new AccionGoap("Buscar cobertura", 1.5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.HayCobertura).Requiere(Hechos.EnCobertura, false)
                 .Produce(Hechos.EnCobertura).Produce(Hechos.ConLineaDeTiro),
             new AccionGoap("Disparar cubierto", 2.5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.EnCobertura).Requiere(Hechos.ConLineaDeTiro)
-                .Produce(Hechos.AmenazaNeutralizada),
+                .Requiere(Hechos.SinMunicion, false).Produce(Hechos.AmenazaNeutralizada),
             new AccionGoap("Flanquear", 2.5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.PuedeFlanquear).Requiere(Hechos.EnFlanco, false)
                 .Produce(Hechos.EnFlanco).Produce(Hechos.ConLineaDeTiro).Produce(Hechos.EnCobertura, false),
             new AccionGoap("Disparar de flanco", 1.5f).Requiere(Hechos.HayAmenaza).Requiere(Hechos.EnFlanco).Requiere(Hechos.ConLineaDeTiro)
-                .Produce(Hechos.AmenazaNeutralizada),
+                .Requiere(Hechos.SinMunicion, false).Produce(Hechos.AmenazaNeutralizada),
             new AccionGoap("Pedir refuerzos", 1f).Requiere(Hechos.PuedePedirRefuerzos).Produce(Hechos.RefuerzosPedidos),
             new AccionGoap("Ir al caido", 2f).Requiere(Hechos.HayCaido).Requiere(Hechos.JuntoAlCaido, false).Produce(Hechos.JuntoAlCaido),
             new AccionGoap("Reanimar", 1f).Requiere(Hechos.HayCaido).Requiere(Hechos.JuntoAlCaido).Produce(Hechos.CaidoReanimado),
             new AccionGoap("Retirarse", 2f).Requiere(Hechos.HayAmenaza).Produce(Hechos.ASalvo).Produce(Hechos.EnCobertura, false),
+            new AccionGoap("Recargar", 5f).Requiere(Hechos.SinMunicion).Produce(Hechos.SinMunicion, false),
+            new AccionGoap("Recargar cubierto", 1f).Requiere(Hechos.SinMunicion).Requiere(Hechos.EnCobertura).Produce(Hechos.SinMunicion, false),
         };
 
         public static readonly MetaGoap[] Metas =
@@ -93,6 +96,7 @@ namespace SP.Ai.Goap
             new MetaGoap("Reanimar", Hechos.CaidoReanimado, Hechos.CaidoReanimado),
             new MetaGoap("Pedir refuerzos", Hechos.RefuerzosPedidos, Hechos.RefuerzosPedidos),
             new MetaGoap("Eliminar amenaza", Hechos.AmenazaNeutralizada, Hechos.AmenazaNeutralizada),
+            new MetaGoap("Recargar", Hechos.SinMunicion, 0),
         };
 
         public static Meta ElegirMeta(ulong e, in Situacion s, PerfilGoap p)
@@ -103,6 +107,7 @@ namespace SP.Ai.Goap
             // Reanimar si no hay nadie disparando encima, o si el caido esta al lado.
             if (p.reanima && (e & Hechos.HayCaido) != 0 && s.Vida01 > 0.25f && (!amenaza || !s.BajoFuego || s.DistanciaAlCaido < 5f))
                 return Meta.Reanimar;
+            if ((e & Hechos.SinMunicion) != 0) return Meta.Recargar;
             if ((e & Hechos.PuedePedirRefuerzos) != 0 && s.Enemigos >= s.Aliados + 2) return Meta.PedirRefuerzos;
             return amenaza ? Meta.EliminarAmenaza : Meta.Ninguna;
         }

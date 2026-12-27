@@ -792,10 +792,11 @@ namespace SP.Ai
         }
 
         public bool Anulado;
+        public bool CuerpoDeGoap;   // Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
-            if (IsPossessedByPlayer || self == null || Anulado) return;   // Anulado: lo maneja otro componente (el perro enemigo)
+            if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;
             if (!self.gameObject.activeInHierarchy) return;
