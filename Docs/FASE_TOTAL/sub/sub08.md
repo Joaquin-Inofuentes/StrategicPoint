@@ -70,4 +70,4 @@ Comprobado con `Library` vacía: el primer arranque deja `git status` limpio. `p
 - RTS y misiones en vehículo: ventanas completas, una sola aunque el botón se pulse dos veces. El diario devuelve siempre el mismo botón.
 - Dominio y bandera: HUD completo; en bandera la barra de Dominio queda oculta.
 - Entrar en Play además reescribe `Post_DitherEffect.mat` y tres `M_Vestido_Marco_*.mat` (no lo hacen suite ni coherencia): sin arreglar.
-- Con el cambio de sitio de sub11 el diseño final del menú no lo volví a capturar.
+- Menú final (con el arreglo de sub11) capturado de nuevo: los seis botones de modo se ven enteros.
