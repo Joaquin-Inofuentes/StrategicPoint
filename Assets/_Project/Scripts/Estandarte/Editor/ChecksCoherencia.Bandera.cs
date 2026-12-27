@@ -252,6 +252,7 @@ namespace SP.EditorTools
                 var d = escena.GetRootGameObjects().Select(r => r.GetComponentInChildren<BanderaDirector>(true)).FirstOrDefault(x => x != null);
                 if (d == null || d.baseAliada == null || d.baseEnemiga == null || d.materialAliado == null || d.materialEnemigo == null
                     || d.cuartelAliado == null || d.banderas == null || d.banderas.Length != 5) { f.Add(nombre + ": director incompleto"); continue; }
+                if (d.banderas.Any(b => b == null || b.radio > 0f)) f.Add(nombre + ": un puesto de Dominio se dibujaria como bandera");
                 var solidos = escena.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ObstacleMarker>(true)).Select(o => o.transform.position).ToList();
                 foreach (var a in solidos)
                     if (!solidos.Exists(b => (b - MapaDeDominio.Espejo(a)).sqrMagnitude <= 0.25f)) { f.Add($"{nombre}: {a} sin pieza espejo"); break; }
