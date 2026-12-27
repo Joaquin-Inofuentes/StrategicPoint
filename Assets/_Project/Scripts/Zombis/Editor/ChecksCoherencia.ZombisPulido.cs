@@ -133,6 +133,25 @@ namespace SP.EditorTools
             && VestuarioZombi.EscalaDeCartel(10f) == 1f && VestuarioZombi.EscalaDeCartel(0.5f) == VestuarioZombi.CartelMinimo && Mathf.Abs(VestuarioZombi.EscalaDeCartel(1.4f) - 0.5f) < 0.01f
                 ? null : "escala de cartel";
 
+        [Coherencia("COH-ZOM-87 un bot herido que carga algo no se frena para curarse (no puede)")]
+        static string ZombisCargarHerido() => EnCapitulo(6, (juego, n) =>
+        {
+            n.Automatico = true;
+            n.Empezar();
+            n.ForzarPuzle(); n.ForzarPuzle();   // del refugio a la bateria
+            var c = (NivelCuenca)n;
+            c.Director.Activo = false; c.Horda.RetirarTodos(); Infectado.Vivos.Clear();
+            var a = n.Supervivientes[0]; var b = n.Supervivientes[1];
+            a.Teletransportar(c.Bateria.position + Vector3.back + Vector3.up); b.Teletransportar(c.Bateria.position + Vector3.forward + Vector3.up);
+            c.Carga.Tomar(a); c.Carga.Tomar(b);
+            if (c.Carga.Portadores != 2) return "no la tomaron los dos";
+            a.DarBotiquin(); a.Salud.TakeDamage(70, -1);
+            var antes = a.transform.position;
+            for (int i = 0; i < 40; i++) n.Paso(0.05f);
+            float anduvo = Vector3.Distance(a.transform.position, antes);
+            return anduvo > 1f ? null : "el que carga herido no camina: " + anduvo;
+        });
+
         [Coherencia("COH-ZOM-85 un compañero encima de la camara no se dibuja y vuelve al apartarse")]
         static string ZombisCompaneroEncima()
         {
