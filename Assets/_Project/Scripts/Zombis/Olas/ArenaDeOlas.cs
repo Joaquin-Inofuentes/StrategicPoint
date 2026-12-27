@@ -139,7 +139,7 @@ namespace SP.Zombis.Olas
         void Sonar(string id) => AlSonar?.Invoke(id);
 
         // ------------------------------------------------------------ compras
-        public int Precio(int baseDePrecio) => FormulaDeOlas.Precio(baseDePrecio, Marea);
+        public int Precio(int baseDePrecio) => Mathf.RoundToInt(FormulaDeOlas.Precio(baseDePrecio, Marea) / SP.Adaptativa.Adaptacion.Ayuda);
 
         bool Cobrar(int baseDePrecio)
         {
@@ -221,11 +221,12 @@ namespace SP.Zombis.Olas
         {
             if (Estado != EstadoDeOlas.Preparacion) return;
             Ola++;
+            SP.Adaptativa.Adaptacion.EntreEncuentros();
             pendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Cantidad(Ola, Jugadores));
             anzuelosPendientes = FormulaDeOlas.Anzuelos(Ola);
             campanerosPendientes = FormulaDeOlas.Campaneros(Ola, Marea);
-            zancudosPendientes = FormulaDeOlas.Zancudos(Ola);
-            odresPendientes = FormulaDeOlas.Odres(Ola);
+            zancudosPendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Zancudos(Ola));
+            odresPendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Odres(Ola));
             proximoSalado = 0f; proximoEspecial = 4f; TiempoDeLaOla = 0f; Jefe = null;
             Cambiar(EstadoDeOlas.Ola);
             Sonar("grito");

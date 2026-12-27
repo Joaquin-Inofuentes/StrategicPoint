@@ -86,11 +86,11 @@ namespace SP.Zombis
             {
                 case RitmoDelDirector.Subida:
                     proximaTanda -= dt; especial -= dt;
-                    if (proximaTanda <= 0f) { Horda(5 + azar.Next(4)); proximaTanda = EntreTandas; }
+                    if (proximaTanda <= 0f) { Horda(5 + azar.Next(4)); proximaTanda = EntreTandas / SP.Adaptativa.Adaptacion.Agresividad; }
                     if (especial <= 0f && nivel.EspecialesVivos() == 0 && ElegirAparicion(false, out var donde))
                     {
                         nivel.CrearEspecialAlAzar(azar, donde);
-                        especial = EnfriamientoDeEspecial;
+                        especial = EnfriamientoDeEspecial / SP.Adaptativa.Adaptacion.Agresividad;
                     }
                     if (maxima >= UmbralDePico || reloj > 45f) Pasar(RitmoDelDirector.Pico);
                     break;
