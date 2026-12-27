@@ -126,7 +126,7 @@ namespace SP.EditorTools
                 return;
             }
 
-            if (Time.time >= ultimaOrden)
+            if (Time.time >= ultimaOrden && fase != "N4/infiltrar" && fase != "N4/vigias")
             {
                 ultimaOrden = Time.time + 8f;
                 if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
@@ -185,7 +185,10 @@ namespace SP.EditorTools
 
         static void Jugar(Soldier yo, float dt)
         {
-            var enemigo = EnemigoVisible(yo, VistaDeTiro);
+            // Tramo de sigilo: no tira ni llama a la escuadra; llega y acuchilla.
+            bool sigilo = fase == "N4/infiltrar" || fase == "N4/vigias";
+            var enemigo = sigilo ? null : EnemigoVisible(yo, VistaDeTiro);
+            if (fase == "N4/vigias") Acuchillar(yo);
             if (enemigo != null && yo.Weapon != null)
             {
                 if (yo.Weapon.CurrentAmmo <= 0) yo.Weapon.ReponerMunicion();
@@ -198,7 +201,7 @@ namespace SP.EditorTools
             if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
                 meta = mision.Civil.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
-            bool llego = plano.magnitude <= 2.2f;
+            bool llego = plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
             OperacionTerminal.PruebaMantenerE = aTiroDeUso;
             var puente = nivel as Nivel3_PuenteCortado;
@@ -238,6 +241,21 @@ namespace SP.EditorTools
                 Physics.SyncTransforms();
                 fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
                 trabadoDesde = Time.time;
+            }
+        }
+
+        static float proximoTajo;
+
+        static void Acuchillar(Soldier yo)
+        {
+            if (yo.Weapon == null || Time.time < proximoTajo) return;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (!Vivo(s) || s.Team != TeamId.Enemy || Plano(s.transform.position, yo.transform.position) > 2f) continue;
+                var hacia = s.transform.position - yo.transform.position; hacia.y = 0f;
+                yo.transform.rotation = Quaternion.LookRotation(hacia);
+                proximoTajo = Time.time + 0.5f;
+                if (yo.Weapon.TryMelee()) { disparo = true; return; }
             }
         }
 
