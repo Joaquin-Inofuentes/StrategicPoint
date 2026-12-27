@@ -48,6 +48,7 @@ namespace SP.Moba
         public readonly Dictionary<UnidadHeroe, float> Agresores = new Dictionary<UnidadHeroe, float>();
         public float AgredioAHeroe = -99f, UltimoDano = -99f;
         public float Coloso;                     // segundos de bendicion
+        public bool ElijeSusRangos;              // lo maneja una persona: los puntos de habilidad quedan libres hasta que elija
 
         public Orden Orden;
         public Vector2 Destino;

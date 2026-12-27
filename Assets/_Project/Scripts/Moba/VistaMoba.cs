@@ -19,6 +19,7 @@ namespace SP.Moba
         public Texture2D Plano;      // el mapa visto de arriba (tambien fondo del minimapa)
 
         SimMoba sim;
+        public Bando? Observador;    // con valor, lo que ese bando no ve no se dibuja
         sealed class Fx { public Transform T; public LineRenderer L; public float Queda, Dura, Radio; public Vector3 Vel; public bool Chispa; }
         readonly List<Fx> efectos = new List<Fx>();
         readonly Stack<Fx> anillos = new Stack<Fx>(), chispas = new Stack<Fx>();
@@ -275,7 +276,7 @@ namespace SP.Moba
                     Cuerpos[u.Id] = c;
                 }
                 c.Usado = true;
-                bool visible = u.Viva;
+                bool visible = u.Viva && (!Observador.HasValue || sim.Visible(u, Observador.Value));
                 if (c.Raiz.gameObject.activeSelf != visible) c.Raiz.gameObject.SetActive(visible);
                 if (!visible) continue;
                 var p = V(u.Pos);
