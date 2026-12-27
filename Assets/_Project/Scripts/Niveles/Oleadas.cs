@@ -52,9 +52,14 @@ namespace SP.Niveles
             if (lista.Count > 0) espera = lista[0].Retraso;
         }
 
+        // Si mayor que 0: cuando no queda nadie vivo entre oleadas, la siguiente no tarda mas que esto (A01 punto 8: la escuadra
+        // limpiaba el frente y esperaba de brazos cruzados hasta que se cumplia el retraso).
+        public float EsperaSinEnemigos;
+
         public void Tick(float dt)
         {
             if (TodasLanzadas) return;
+            if (EsperaSinEnemigos > 0f && enLaOleada == 0 && Creados > 0 && espera > EsperaSinEnemigos && Vivos == 0) espera = EsperaSinEnemigos;
             espera -= dt;
             if (espera > 0f) return;
             var o = lista[OleadaActual];

@@ -92,6 +92,7 @@ namespace SP.Red
         const int Recordados = 64;   // unos 2 s de ordenes propias
         readonly ComandoDeJugador[] enviados = new ComandoDeJugador[Recordados];
         public uint UltimoEnviado => numero;
+        public uint UltimaFotoEnviada => numeroDeEstado;   // anfitrion
         public uint Confirmado { get; private set; }   // cliente: ultima orden propia que la autoridad ya habia aplicado en la ultima foto
         public uint Aplicado(int jugador) => puestos[jugador].Aplicado;
 

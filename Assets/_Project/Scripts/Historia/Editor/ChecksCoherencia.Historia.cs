@@ -211,6 +211,23 @@ namespace SP.EditorTools
                     }
                 }
             UnityEngine.Object.DestroyImmediate(radio.gameObject);
+            var diario = DiarioDeHistoria.Abrir();
+            TamanoFijo(diario.gameObject, new Vector2(1280f, 720f));
+            ConHistoriaLimpia(() =>
+            {
+                foreach (var c in GuionDeCampana.Capitulos) { ProgresoDeHistoria.MarcarVisto(c, Momento.Antes); ProgresoDeHistoria.MarcarVisto(c, Momento.Despues); }
+                for (int i = -1; i < GuionDeCampana.Capitulos.Length; i++)
+                {
+                    diario.Ver(i);
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var t in diario.GetComponentsInChildren<Text>(false))
+                    {
+                        float d = Desborde(t);
+                        if (d > 0.5f) fallas.Add($"diario pagina {i}: se pasa {d:0} px: {t.text}");
+                    }
+                }
+            });
+            diario.Cerrar();
             return fallas;
         }
 
