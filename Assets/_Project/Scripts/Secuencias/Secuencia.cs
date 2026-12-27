@@ -45,6 +45,7 @@ namespace SP.Secuencias
         public Transform T;
         public Vector3 Centro;            // desplazamiento del centro de impacto
         public float Vida = 3f, Radio = 1f;
+        public float DuracionDeAviso;     // lo que dura el aviso en curso (la adaptativa lo alarga)
         public float Cadencia, Reloj, Aviso = -1f, Dano = 8f, Alcance = 70f, Edad;
         public Vector2 Apunte;
         public int Tiro;                  // numero del aviso en curso
@@ -188,6 +189,7 @@ namespace SP.Secuencias
                 motorAudio.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Sfx); motorAudio.Play();
                 if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
+            SP.Adaptativa.MedibleSecuencia.Enganchar(this);
             rumbo = 0f; elevacion = 0f;
             AlVolver();
             Fase = FaseDeSecuencia.Jugando;
@@ -367,7 +369,7 @@ namespace SP.Secuencias
         protected virtual void AlLiberar() { }
 
         // El piloto reacciona a un aviso recien cuando paso su tiempo de reaccion.
-        protected bool Advertido(Blanco b) => b.Vivo && b.Aviso >= 0f && TiempoDeAviso - b.Aviso >= Piloto.Reaccion && Visto(b.Tiro * 3.7f);
+        protected bool Advertido(Blanco b) => b.Vivo && b.Aviso >= 0f && b.DuracionDeAviso - b.Aviso >= Piloto.Reaccion && Visto(b.Tiro * 3.7f);
 
         // Peligros que al piloto se le pasan: siempre los mismos para una misma semilla.
         protected bool Visto(float clave)
@@ -470,7 +472,7 @@ namespace SP.Secuencias
                 {
                     b.Reloj -= dt;
                     if (b.Reloj > 0f || d > b.Alcance) continue;
-                    b.Aviso = TiempoDeAviso;
+                    b.Aviso = b.DuracionDeAviso = TiempoDeAviso * SP.Adaptativa.Adaptacion.Ayuda;
                     SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
@@ -481,13 +483,13 @@ namespace SP.Secuencias
                 b.Marca.position = b.Posicion + Vector3.up * (b.Radio * 0.8f + 0.5f);
                 b.Marca.localScale = Vector3.one * (1f + Mathf.PingPong(b.Edad * 8f, 1f) + d * 0.02f);
                 if (b.Aviso > 0f) continue;
-                b.Aviso = -1f; b.Reloj = b.Cadencia;
+                b.Aviso = -1f; b.Reloj = b.Cadencia / SP.Adaptativa.Adaptacion.Agresividad;
                 Piezas.Borrar(b.Marca.gameObject);
-                bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva;
+                bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva * SP.Adaptativa.Adaptacion.Punteria;
                 Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
-                if (b.AlEscoltado) HerirEscoltado(b.Dano);
-                else if (pega) Herir(b.Dano);
+                if (b.AlEscoltado) HerirEscoltado(b.Dano * SP.Adaptativa.Adaptacion.Dano);
+                else if (pega) Herir(b.Dano * SP.Adaptativa.Adaptacion.Dano);
             }
             Blancos.RemoveAll(x => !x.Vivo);
         }
