@@ -58,9 +58,12 @@ namespace SP.EditorTools
                 float t = Time.timeSinceLevelLoad;
                 if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Fotos(d, t);
-                if (p.Fase == FaseDeBandera.Terminada && (foto == 0f || t > foto + 1f))
+                // La pantalla de victoria detiene el tiempo del juego: la espera va por reloj real.
+                float real = (float)EditorApplication.timeSinceStartup;
+                if (p.Fase == FaseDeBandera.Terminada)
                 {
-                    if (foto == 0f) { foto = t; return; }
+                    if (foto == 0f) { foto = real; return; }
+                    if (real < foto + 2f) return;
                     Informar(d, $"[Partida] FIN gana {p.Ganador}");
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Foto(d, "fin", false);
                     Salir(0);
