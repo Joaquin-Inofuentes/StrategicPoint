@@ -21,13 +21,13 @@ namespace SP.Historia
         public Linea(Quien quien, string texto, bool porRadio = false) { Quien = quien; Texto = texto; PorRadio = porRadio; }
     }
 
-    // Aviso de radio en plena mision: sale a los 'Segundos' de tomar el control, o antes si el nivel llega a la fase 'Fase' (-1 = solo por tiempo).
+    // Aviso de radio en plena mision: sale a los 'Segundos' de tomar el control, o al llegar el nivel a la fase de nombre 'Fase' (null = solo por tiempo).
     public readonly struct Aviso
     {
         public readonly float Segundos;
-        public readonly int Fase;
+        public readonly string Fase;
         public readonly Linea Linea;
-        public Aviso(float segundos, int fase, Quien quien, string texto) { Segundos = segundos; Fase = fase; Linea = new Linea(quien, texto, true); }
+        public Aviso(float segundos, string fase, Quien quien, string texto) { Segundos = segundos; Fase = fase; Linea = new Linea(quien, texto, true); }
     }
 
     public sealed class CapituloDeCampana
@@ -89,7 +89,7 @@ namespace SP.Historia
                     L(Quien.Doc, "¿Sabemos en qué estado está?"),
                     L(Quien.Aldana, "Sabemos que sigue transmitiendo. Salimos esta noche."),
                 },
-                Radio = new[] { new Aviso(14f, -1, Quien.Aldana, "Es práctica, pero háganla en serio. Allá afuera no hay segunda vuelta.") },
+                Radio = new[] { new Aviso(14f, null, Quien.Aldana, "Es práctica, pero háganla en serio. Allá afuera no hay segunda vuelta.") },
                 Diario = "Libreta de Doc, víspera. Vega no durmió. Kes revisó el blindado dos veces. Del otro lado de los cerros no se ve ni una luz.",
             },
             new CapituloDeCampana
@@ -117,14 +117,40 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(13f, -1, Quien.Aldana, "Avancen juntos. Primero el centro; el refugio queda al norte."),
-                    new Aviso(70f, -1, Quien.Tadeo, "¿Son ustedes? Oigo pasos afuera. No sé cuánto aguanta esta puerta."),
+                    new Aviso(13f, null, Quien.Aldana, "Avancen juntos. Primero el centro; el refugio queda al norte."),
+                    new Aviso(70f, null, Quien.Tadeo, "¿Son ustedes? Oigo pasos afuera. No sé cuánto aguanta esta puerta."),
                 },
                 Diario = "Libreta de Doc. Paciente 1: Tadeo Ríos. Heridas leves. La culpa no se la puedo vendar.",
             },
             new CapituloDeCampana
             {
-                Numero = 2, Id = "n2", Titulo = "CAPITULO 2 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
+                Numero = 2, Id = "moto", Titulo = "CAPITULO 2 · EL SENDERO QUEMADO", Mision = "En vehículo · Moto: sendero quemado", Fondo = Fondo.Campamento,
+                Escenas = new[] { "Secuencia_Moto" },
+                Antes = new[]
+                {
+                    L(Quien.Aldana, "Sin radio, lo que nos contó Tadeo no sale del valle. El parte va en moto hasta la columna o no va."),
+                    L(Quien.Vega, "Voy yo. Me crié en ese monte."),
+                    L(Quien.Kes, "Hay viento arremolinado sobre el bosque quemado. Dos embudos desde que miro."),
+                    L(Quien.Aldana, "Luz roja es que ya te apuntan. Cambiá de línea y no frenes a pelear."),
+                    L(Quien.Doc, "Y volvé entero. No tengo ganas de abrir la libreta por vos."),
+                },
+                Despues = new[]
+                {
+                    L(Quien.Vega, "Parte entregado. La columna sabe que el valle contesta."),
+                    L(Quien.Aldana, "Buen trabajo. Van a venir, pero necesitan saber por dónde."),
+                    L(Quien.Tadeo, "Eso está en el disco del cuartel. Las rutas, las guardias, todo."),
+                    L(Quien.Kes, "Entonces ya sabemos qué puerta golpear."),
+                },
+                Radio = new[]
+                {
+                    new Aviso(13f, null, Quien.Aldana, "Te seguimos por el humo, Vega. No te salgas del sendero."),
+                    new Aviso(90f, null, Quien.Kes, "Embudo a tu izquierda. No le apuestes carreras."),
+                },
+                Diario = "Libreta de Doc. Vega volvió con la cara negra de hollín. Dice que el monte de su infancia ya no está.",
+            },
+            new CapituloDeCampana
+            {
+                Numero = 3, Id = "n2", Titulo = "CAPITULO 3 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
                 Escenas = new[] { "SC_Operacion" },
                 Antes = new[]
                 {
@@ -147,14 +173,40 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(16f, -1, Quien.Tadeo, "Estoy en su frecuencia. Los puestos alimentan al centro de datos: primero uno, después el otro."),
-                    new Aviso(110f, -1, Quien.Aldana, "Van bien. No se separen en el patio."),
+                    new Aviso(16f, null, Quien.Tadeo, "Estoy en su frecuencia. Los puestos alimentan al centro de datos: primero uno, después el otro."),
+                    new Aviso(110f, null, Quien.Aldana, "Van bien. No se separen en el patio."),
                 },
                 Diario = "Libreta de Doc. Krell dijo el apellido del comandante como quien saluda a un vecino. A Aldana no le gustó nada.",
             },
             new CapituloDeCampana
             {
-                Numero = 3, Id = "n3", Titulo = "CAPITULO 3 · EL UNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
+                Numero = 4, Id = "vias", Titulo = "CAPITULO 4 · PLAYA DE MANIOBRAS", Mision = "Catástrofes · Playa de maniobras", Fondo = Fondo.Cuartel,
+                Escenas = new[] { "Amb_Vias" },
+                Antes = new[]
+                {
+                    L(Quien.Kes, "Krell mueve munición por tren hacia el puente. Los trenes no paran por nadie."),
+                    L(Quien.Aldana, "Cortan las dos balizas, le sacan el blindaje al helicóptero y salen por el norte."),
+                    L(Quien.Tadeo, "Las balizas son mías. Las instalé yo. Se apagan con la llave del costado."),
+                    L(Quien.Vega, "Mirá a los dos lados antes de cruzar. Me lo decía mi vieja."),
+                    L(Quien.Doc, "Por una vez, hacele caso a alguien."),
+                },
+                Despues = new[]
+                {
+                    L(Quien.Kes, "Helicóptero abajo. La playa quedó a oscuras."),
+                    L(Quien.Aldana, "Sin ese tren, el puente tiene poca guardia por unas horas."),
+                    L(Quien.Tadeo, "Van a querer volarlo antes de perderlo."),
+                    L(Quien.Doc, "Entonces no hay tiempo para dormir. Otra vez."),
+                },
+                Radio = new[]
+                {
+                    new Aviso(13f, null, Quien.Aldana, "Primero miren la vía. El helicóptero puede esperar."),
+                    new Aviso(75f, null, Quien.Tadeo, "Una baliza menos y el helicóptero se queda sin techo."),
+                },
+                Diario = "Libreta de Doc. Contamos vagones toda la noche. Nadie se durmió: el suelo temblaba cada pocos minutos.",
+            },
+            new CapituloDeCampana
+            {
+                Numero = 5, Id = "n3", Titulo = "CAPITULO 5 · EL UNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
                 Escenas = new[] { "SC_Nivel3" },
                 Antes = new[]
                 {
@@ -176,15 +228,40 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(13f, -1, Quien.Kes, "Pegados al blindado. Yo miro las alturas."),
-                    new Aviso(100f, 6, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
-                    new Aviso(200f, 13, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
+                    new Aviso(13f, null, Quien.Kes, "Pegados al blindado. Yo miro las alturas."),
+                    new Aviso(100f, "cargas", Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
+                    new Aviso(200f, "asegurar", Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
                 },
                 Diario = "Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.",
             },
             new CapituloDeCampana
             {
-                Numero = 4, Id = "n4", Titulo = "CAPITULO 4 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
+                Numero = 6, Id = "lancha", Titulo = "CAPITULO 6 · RIO ABAJO", Mision = "En vehículo · Lancha: río abajo", Fondo = Fondo.Puente,
+                Escenas = new[] { "Secuencia_Lancha" },
+                Antes = new[]
+                {
+                    L(Quien.Tadeo, "Una lancha salió del puente con los códigos de las repetidoras. Si llega al dique, Krell me apaga para siempre."),
+                    L(Quien.Aldana, "No va a llegar. Kes maneja, vos tirás."),
+                    L(Quien.Kes, "Dejan minas en el canal. Se revientan antes de que las pisemos."),
+                    L(Quien.Vega, "Yo me quedo a cuidar el puente. No me entusiasma nadar."),
+                },
+                Despues = new[]
+                {
+                    L(Quien.Kes, "Le dimos al motor. Se fue a pique con los códigos."),
+                    L(Quien.Tadeo, "Entonces la red del valle vuelve a ser mía. Gracias."),
+                    L(Quien.Aldana, "Falta el combustible de sus blindados. Ya sabemos dónde está."),
+                    L(Quien.Doc, "Vuelvan despacio. Ya me alcanza con los que tengo."),
+                },
+                Radio = new[]
+                {
+                    new Aviso(13f, null, Quien.Kes, "Agarrate. El río viene crecido."),
+                    new Aviso(90f, null, Quien.Tadeo, "Los escucho cortar el agua. Les quedan pocas boyas."),
+                },
+                Diario = "Libreta de Doc. Kes llegó empapada y no quiso cambiarse hasta dejar el motor seco.",
+            },
+            new CapituloDeCampana
+            {
+                Numero = 7, Id = "n4", Titulo = "CAPITULO 7 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
                 Escenas = new[] { "SC_Nivel4" },
                 Antes = new[]
                 {
@@ -206,14 +283,66 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(13f, -1, Quien.Aldana, "Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido."),
-                    new Aviso(120f, 14, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
+                    new Aviso(13f, null, Quien.Aldana, "Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido."),
+                    new Aviso(120f, "huir", Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
                 },
                 Diario = "Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.",
             },
             new CapituloDeCampana
             {
-                Numero = 5, Id = "n5", Titulo = "CAPITULO 5 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
+                Numero = 8, Id = "temporal", Titulo = "CAPITULO 8 · OJO DEL TEMPORAL", Mision = "Catástrofes · Ojo del temporal", Fondo = Fondo.Antena,
+                Escenas = new[] { "Amb_Temporal" },
+                Antes = new[]
+                {
+                    L(Quien.Doc, "Se viene un huracán encima del caserío. Todavía hay gente en los sótanos."),
+                    L(Quien.Aldana, "Sin baliza el helicóptero no nos encuentra. Junten combustible y enciendan el generador."),
+                    L(Quien.Tadeo, "Con ese viento las balas se van de costado. Las paredes cubren."),
+                    L(Quien.Vega, "¿Y si el viento me lleva?"),
+                    L(Quien.Kes, "Te anoto como carga perdida."),
+                },
+                Despues = new[]
+                {
+                    L(Quien.Doc, "Subimos a diecisiete vecinos. A uno en brazos."),
+                    L(Quien.Aldana, "El helicóptero es nuestro hasta que se mueva el convoy."),
+                    L(Quien.Tadeo, "El convoy lleva mi equipo para la antena. Sin eso no sale nada del valle."),
+                    L(Quien.Vega, "Nunca pensé que me iba a gustar tanto un techo."),
+                },
+                Radio = new[]
+                {
+                    new Aviso(13f, null, Quien.Tadeo, "El ojo pasa en unos minutos. No se confíen de la calma."),
+                    new Aviso(90f, null, Quien.Doc, "Hay un tornado suelto. A cubierto cuando suene."),
+                },
+                Diario = "Libreta de Doc. Diecisiete nombres nuevos, ninguno herido de bala. Fue un buen día raro.",
+            },
+            new CapituloDeCampana
+            {
+                Numero = 9, Id = "artillero", Titulo = "CAPITULO 9 · PUERTA ABIERTA", Mision = "En vehículo · Helicóptero: puerta abierta", Fondo = Fondo.Cruce,
+                Escenas = new[] { "Secuencia_Artillero" },
+                Antes = new[]
+                {
+                    L(Quien.Aldana, "Tres camiones con el equipo de Tadeo. Sin ellos la antena es un fierro en un cerro."),
+                    L(Quien.Kes, "Puerta abierta y arma montada. Vos poné el ojo, yo vuelo."),
+                    L(Quien.Tadeo, "Krell tiene un tren blindado. Si llega al paso antes que el convoy, se acabó."),
+                    L(Quien.Vega, "Yo voy en el primer camión. No me dejen mal."),
+                    R(Quien.Krell, "Comandante, sus camiones hacen mucho polvo. Los veo desde acá."),
+                },
+                Despues = new[]
+                {
+                    L(Quien.Kes, "Convoy en la represa. Los equipos llegaron enteros."),
+                    L(Quien.Tadeo, "Con esto puedo hablarle al país entero desde la antena."),
+                    L(Quien.Aldana, "Entonces queda subir. Descansen una hora."),
+                    L(Quien.Doc, "Una hora. La voy a controlar yo."),
+                },
+                Radio = new[]
+                {
+                    new Aviso(13f, null, Quien.Kes, "Cohetes en las lomas. Reventalos en el aire."),
+                    new Aviso(90f, null, Quien.Aldana, "Ese tren no puede llegar al paso. Es la prioridad."),
+                },
+                Diario = "Libreta de Doc. Desde arriba el valle parece intacto. Vega dice que así quiere recordarlo.",
+            },
+            new CapituloDeCampana
+            {
+                Numero = 10, Id = "n5", Titulo = "CAPITULO 10 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
                 Escenas = new[] { "SC_Nivel5" },
                 Antes = new[]
                 {
@@ -235,15 +364,15 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(13f, -1, Quien.Kes, "Valle largo y sin techo. De piedra en piedra."),
-                    new Aviso(130f, 2, Quien.Tadeo, "Ya veo la antena en mi equipo. El conector está en la caseta de la cima."),
-                    new Aviso(210f, 3, Quien.Aldana, "Transmitiendo. Que no la toquen."),
+                    new Aviso(13f, null, Quien.Kes, "Valle largo y sin techo. De piedra en piedra."),
+                    new Aviso(130f, "tomar", Quien.Tadeo, "Ya veo la antena en mi equipo. El conector está en la caseta de la cima."),
+                    new Aviso(210f, "resistir", Quien.Aldana, "Transmitiendo. Que no la toquen."),
                 },
                 Diario = "Libreta de Doc. Escuché mi propia voz leyendo nombres en la radio de la columna. Varios hombres se sacaron el casco.",
             },
             new CapituloDeCampana
             {
-                Numero = 6, Id = "dominio", Titulo = "CAPITULO 6 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
+                Numero = 11, Id = "dominio", Titulo = "CAPITULO 11 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
                 Escenas = new[] { "SC_Dominio", "SC_DominioBruma" },
                 Antes = new[]
                 {
@@ -264,41 +393,75 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(14f, -1, Quien.Aldana, "El centro vale doble. Tómenlo temprano y no lo regalen."),
-                    new Aviso(180f, -1, Quien.Tadeo, "Las cámaras de la ruta muestran autos de prensa. Aguanten."),
+                    new Aviso(14f, null, Quien.Aldana, "El centro vale doble. Tómenlo temprano y no lo regalen."),
+                    new Aviso(180f, null, Quien.Tadeo, "Las cámaras de la ruta muestran autos de prensa. Aguanten."),
                 },
                 Diario = "Última página. Seis días. El cruce tiene flores puestas sobre las bolsas de arena. No sé quién las trajo.",
             },
         };
 
-        // Cierre de la campana: se agrega al "despues" del cruce segun las bajas y las derrotas (ver RegistroDeCampana).
+        // Cierre de la campana: una escena propia segun las bajas y las derrotas (ver RegistroDeCampana).
         public static readonly string[] NombresDeFinal = { "NADIE ATRAS", "EL VALLE ESPERO", "A TIEMPO, NO ENTEROS", "LO QUE COSTO" };
 
-        static readonly Linea[][] Epilogos =
+        public static readonly CapituloDeCampana[] Finales =
         {
-            new[]
+            new CapituloDeCampana
             {
+                Numero = -1, Id = "final_nadie", Titulo = "FINAL · NADIE ATRAS", Fondo = Fondo.Aldea, Escenas = new string[0],
+                Antes = new Linea[0], Radio = new Aviso[0],
+                Despues = new[]
+                {
+                R(Quien.Tadeo, "Las repetidoras están encendidas. Escuchen: el pueblo entero está hablando a la vez."),
+                L(Quien.Vega, "Mi viejo pregunta si traje pan. Ni un abrazo, pan."),
                 L(Quien.Doc, "Cerré la libreta. No tuve que anotar a ninguno de los nuestros."),
+                L(Quien.Kes, "Revisé el blindado una vez más. Por costumbre."),
                 L(Quien.Aldana, "Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa."),
+                },
             },
-            new[]
+            new CapituloDeCampana
             {
-                L(Quien.Vega, "Mi viejo dice que aguantaron muchas noches. Tardamos demasiado."),
-                L(Quien.Aldana, "Volvemos todos enteros. El valle pagó la espera, y eso no se olvida."),
+                Numero = -1, Id = "final_espera", Titulo = "FINAL · EL VALLE ESPERO", Fondo = Fondo.Campamento, Escenas = new string[0],
+                Antes = new Linea[0], Radio = new Aviso[0],
+                Despues = new[]
+                {
+                L(Quien.Vega, "Mi viejo dice que aguantaron muchas noches sin luz. Tardamos demasiado."),
+                R(Quien.Tadeo, "Hay casas que no contestan todavía. Sigo llamando."),
+                L(Quien.Doc, "A nosotros no nos falta nadie. A varios vecinos, sí les faltó el médico."),
+                L(Quien.Kes, "Podemos volver. Queda mucho por levantar."),
+                L(Quien.Aldana, "Volvemos enteros. El valle pagó la espera, y eso no se olvida."),
+                },
             },
-            new[]
+            new CapituloDeCampana
             {
+                Numero = -1, Id = "final_heridos", Titulo = "FINAL · A TIEMPO, NO ENTEROS", Fondo = Fondo.Antena, Escenas = new string[0],
+                Antes = new Linea[0], Radio = new Aviso[0],
+                Despues = new[]
+                {
+                R(Quien.Tadeo, "El mensaje salió a tiempo. Ya hay ambulancias en la ruta."),
                 L(Quien.Doc, "Llegamos a tiempo para ellos. En la libreta también hay nombres nuestros."),
+                L(Quien.Vega, "El que me cubrió no puede caminar. Le debo los chistes de un año."),
+                L(Quien.Kes, "Faltaron veinte segundos. Yo los había contado."),
                 L(Quien.Aldana, "Nadie vuelve igual. Antes de irnos, pasamos a ver a cada herido."),
+                },
             },
-            new[]
+            new CapituloDeCampana
             {
-                L(Quien.Kes, "Tarde y lastimados. Igual, las repetidoras están encendidas."),
+                Numero = -1, Id = "final_costo", Titulo = "FINAL · LO QUE COSTO", Fondo = Fondo.Refineria, Escenas = new string[0],
+                Antes = new Linea[0], Radio = new Aviso[0],
+                Despues = new[]
+                {
+                R(Quien.Krell, "Perdí, comandante. Mire a su alrededor y dígame si usted ganó."),
+                L(Quien.Vega, "Callate. Ya no das órdenes."),
+                L(Quien.Doc, "No me quedan páginas. Empecé otra libreta."),
+                R(Quien.Tadeo, "Las repetidoras funcionan. Ojalá alcance para pedir perdón."),
+                L(Quien.Kes, "Tarde y lastimados. Igual, el valle vuelve a tener luz."),
                 L(Quien.Aldana, "Se ganó, y salió caro. La próxima orden la pienso dos veces."),
+                },
             },
         };
 
-        public static Linea[] Epilogo(FinalDeCampana f) => Epilogos[(int)f];
+        public static CapituloDeCampana EscenaFinal(FinalDeCampana f) => Finales[(int)f];
+        public static CapituloDeCampana DeId(string id) { foreach (var c in Capitulos) if (c.Id == id) return c; return null; }
 
         public static CapituloDeCampana DeEscena(string escena)
         {
@@ -314,7 +477,7 @@ namespace SP.Historia
                 foreach (var l in c.Despues) yield return l;
                 foreach (var a in c.Radio) yield return a.Linea;
             }
-            foreach (var e in Epilogos) foreach (var l in e) yield return l;
+            foreach (var f in Finales) foreach (var l in f.Despues) yield return l;
         }
     }
 }

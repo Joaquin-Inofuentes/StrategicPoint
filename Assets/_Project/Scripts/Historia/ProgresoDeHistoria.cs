@@ -25,22 +25,26 @@ namespace SP.Historia
 
         static bool Completado(CapituloDeCampana c)
         {
-            switch (c.Numero)
+            switch (c.Id)
             {
-                case 0: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial);
-                case 2: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
-                case 3: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel3);
-                case 4: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel4);
-                case 5: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel5);
-                case 6: return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdDominio) || ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdBruma);
-                default: return false;   // el nivel 1 no guarda progreso: cuenta lo visto
+                case "tutorial": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial);
+                case "n2": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdOperacion);
+                case "n3": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel3);
+                case "n4": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel4);
+                case "n5": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel5);
+                case "dominio": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdDominio) || ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdBruma);
+                case "moto": case "lancha": case "artillero": return PlayerPrefs.GetInt("sp_secuencia_" + c.Id, 0) == 1;
+                default: return false;   // el nivel 1 y los de clima no guardan progreso propio: cuenta lo visto
             }
         }
+
+        // Se puede jugar desde el diario: lo ya abierto y el capitulo que sigue al ultimo cerrado.
+        public static bool Jugable(CapituloDeCampana c) => Abierto(c) || Disponible(GuionDeCampana.Capitulos[c.Numero - 1], Momento.Despues);
 
         static readonly string[] ArgumentosAutomaticos =
         {
             "-bot", "-autodemo", "-capturas", "-validar", "-pilotodominio", "-pruebaop", "-tomas", "-escena", "-juego", "-rafaga",
-            "-spshot", "-spmetrics", "-zombiauto", "-olasauto", "-sinhistoria",
+            "-spshot", "-spmetrics", "-zombiauto", "-olasauto", "-secuenciaauto", "-secuenciarecorrido", "-ambauto", RecorridoDeHistoria.Argumento, "-sinhistoria",
         };
 
         // -conhistoria: la historia sale aunque maneje el piloto (-bot), para que aparezca en el video.
