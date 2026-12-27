@@ -47,8 +47,15 @@ libre() { df -BM --output=avail "$O" | tail -1 | tr -dc 0-9; }
 if [ $build = 1 ]; then
   [ "$(libre)" -ge 4096 ] || { echo "menos de 4 GB libres: limpiar antes de seguir" >&2; exit 1; }
   rm -rf "$B"/StrategicPoint* "$B"/UnityPlayer.so
-  XVFB=1 "$P/Tools/Linux/unity_cola.sh" build -quit -executeMethod SP.EditorTools.CliBuilder.BuildLinux64 -salida "$B/StrategicPoint.x86_64" || { grep -E "error CS|Error building" "$P/Logs/cola/build.log" | head -20; exit 1; }
-  git -C "$P" status --short   # el build no tiene que dejar cambios en lo versionado
+  antes=$(git -C "$P" status --porcelain)
+  echo "build (la primera vez compila shaders y puede tardar horas; log: Logs/cola/build.log) $(date -u +%T)"
+  XVFB=1 "$P/Tools/Linux/unity_cola.sh" build -executeMethod SP.EditorTools.BuildGrabador.Linux -salida "$B/StrategicPoint.x86_64"; r=$?
+  # Lo que el build toco en lo versionado se devuelve (solo lo que no estaba cambiado de antes).
+  git -C "$P" status --porcelain | while read -r e f; do
+    grep -qF -- "$f" <<< "$antes" && continue
+    case $e in M) git -C "$P" checkout -q -- "$f";; '??') case $f in Assets/Resources*) rm -rf "$P/$f";; esac;; esac
+  done
+  [ $r = 0 ] || { grep -E "error CS|Error building|BuildGrabador" "$P/Logs/cola/build.log" | head -20; exit 1; }
 fi
 
 en_lista() { [ -z "$modos" ] && return 0; for x in $modos; do [ "$x" = "$1" ] && return 0; done; return 1; }
