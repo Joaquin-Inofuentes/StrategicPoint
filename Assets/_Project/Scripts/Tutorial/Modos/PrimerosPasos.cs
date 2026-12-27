@@ -60,7 +60,7 @@ namespace SP.Tutorial.Modos
 
     public static class GuardadoDeModos
     {
-        public static readonly string[] Ids = { "moba", "rts", "bandera", "moto", "lancha", "artillero", "vias", "temporal", "bestiario" };
+        public static readonly string[] Ids = { "moba", "rts", "bandera", "moto", "lancha", "artillero", "vias", "temporal", "bestiario", "poligono" };
         public static string Clave(string id) => "sp_tutmodo_" + id;
         static string ClaveDePaso(string id) => Clave(id) + "_paso";
 
