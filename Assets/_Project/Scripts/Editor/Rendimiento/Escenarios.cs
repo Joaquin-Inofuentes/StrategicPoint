@@ -50,7 +50,7 @@ namespace SP.EditorTools
             l.Add(Ambiente("ambiente_temporal", "Ambiente/Amb_Temporal"));
             l.Add(Bestiario());
             // Auditoria A02: el MOBA avanzado (mas de 300 unidades) y el bestiario en la supervivencia (sin pool).
-            var tarde = Moba(); tarde.Nombre = "moba_tarde"; tarde.CuadrosDeAdelanto = 3600;   // 6 min: mas adelante la partida ya termino l.Add(tarde);
+            var tarde = Moba(); tarde.Nombre = "moba_tarde"; tarde.CuadrosDeAdelanto = 3600; l.Add(tarde);   // 6 min: mas adelante la partida ya termino
             var bestias = Olas("olas_bestiario", "Zombis/SC_ZombiOlas_Estacion");
             var prepararOlas = bestias.Preparar;
             bestias.Preparar = () => { SP.Bestiario.BestiarioEnOlas.Activo = true; return prepararOlas(); };
