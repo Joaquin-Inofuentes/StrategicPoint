@@ -17,7 +17,7 @@ namespace SP.Mil.Piezas.Vista
             int brazos = f.Entero("brazos", 1), placas = f.Entero("placas", 2);
             cae = c.NuevoGrupo("Caida", new Vector3(0f, 0.25f, 0.1f), Mov.Rota, Vector3.right,
                 // angulo segun altura y bulto de la cabeza, para que la punta quede apoyada
-                tipo == "tendido" || tipo == "doble" ? 92f : tipo == "peligro" || tipo == "flechas" || tipo == "valla" || tipo == "altavoces" ? 88f : 90.5f);
+                tipo == "tendido" || tipo == "doble" ? 92f : tipo == "altavoces" ? 83f : tipo == "flechas" ? 86.5f : tipo == "semaforo" ? 89f : tipo == "peligro" || tipo == "valla" ? 88f : 90.5f);
             roto = c.NuevoGrupo("Restos", Vector3.zero, Mov.Dano);
 
             if (tipo == "farol")

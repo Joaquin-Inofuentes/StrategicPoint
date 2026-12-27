@@ -30,10 +30,10 @@ namespace SP.Mil.Piezas.Vista
             else if (tipo == "marinero")
             {
                 // saco de lona: panza caida, pliegues y boca fruncida
-                c.Revolucion(t, new Vector3(0f, y0, 0f), Eje.Y, 9, new Vector2(0.17f, 0f), new Vector2(0.235f, h * 0.12f), new Vector2(0.21f, h * 0.38f), new Vector2(0.15f, h * 0.62f), new Vector2(0.17f, h * 0.76f), new Vector2(0.045f, h * 0.9f), new Vector2(0.07f, h * 0.94f), new Vector2(0.15f, h * 1.05f), new Vector2(0.06f, h * 1.01f));
-                c.Anillo(cu, new Vector3(0f, y0 + h * 0.905f, 0f), 0.055f, 0.035f, Eje.Y, 10, 4);
+                c.Revolucion(t, new Vector3(0f, y0, 0f), Eje.Y, 10, new Vector2(0.17f, 0f), new Vector2(0.20f, h * 0.06f), new Vector2(0.20f, h * 0.55f), new Vector2(0.185f, h * 0.76f), new Vector2(0.085f, h * 0.9f), new Vector2(0.09f, h * 0.94f), new Vector2(0.14f, h * 1.03f), new Vector2(0.06f, h * 1.0f));
+                c.Anillo(cu, new Vector3(0f, y0 + h * 0.915f, 0f), 0.095f, 0.035f, Eje.Y, 10, 4);
                 c.Simetrico(s => c.Cable(cu, 0.012f, 5, new Vector3(s * 0.05f, y0 + h * 0.9f, 0.04f), new Vector3(s * 0.14f, y0 + h * 0.84f, 0.14f), new Vector3(s * 0.13f, y0 + h * 0.68f, 0.18f)));
-                c.Caja(Mat.MetalOscuro, new Vector3(0f, y0 + h * 0.5f, 0.175f), new Vector3(0.14f, 0.07f, 0.03f), 0.008f);
+                c.Caja(Mat.MetalOscuro, new Vector3(0f, y0 + h * 0.5f, 0.198f), new Vector3(0.14f, 0.07f, 0.03f), 0.008f);
             }
             else if (tipo == "mochila")
             {
@@ -53,7 +53,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Simetrico(sx => c.Simetrico(sy => c.Caja(z, new Vector3(sx * (w / 2 - 0.03f), y0 + h / 2 + sy * (h / 2 - 0.03f), 0f), new Vector3(0.08f, 0.08f, d + 0.015f), 0.015f)));
             }
 
-            float zf = tipo == "petate" ? h / 2 : tipo == "marinero" ? 0.19f : d / 2;
+            float zf = tipo == "petate" ? h / 2 : tipo == "marinero" ? 0.2f : d / 2;
             float ytop = tipo == "marinero" ? y0 + h * 0.82f : y1;
 
             // cierre / apertura
@@ -90,7 +90,7 @@ namespace SP.Mil.Piezas.Vista
             if (bol == "cartucheras") for (int i = -1; i <= 1; i++) Bolsillo(new Vector3(i * w * 0.31f, y0 + h * 0.25f, zf + 0.025f), new Vector3(w * 0.25f, h * 0.38f, 0.08f));
 
             if (correa == "hombros")
-                c.Simetrico(s => { float zb = tipo == "petate" ? -h / 2 : tipo == "marinero" ? -0.17f : -d / 2; c.Cable(cu, 0.022f, 6, new Vector3(s * w * 0.22f, ytop - 0.04f, zb + 0.02f), new Vector3(s * w * 0.27f, ytop - 0.1f, zb - 0.09f), new Vector3(s * w * 0.3f, y0 + h * 0.4f, zb - 0.11f), new Vector3(s * w * 0.3f, y0 + 0.05f, zb + 0.01f)); });
+                c.Simetrico(s => { float zb = tipo == "petate" ? -h / 2 : tipo == "marinero" ? -0.2f : -d / 2; c.Cable(cu, 0.022f, 6, new Vector3(s * w * 0.22f, ytop - 0.04f, zb + 0.02f), new Vector3(s * w * 0.27f, ytop - 0.1f, zb - 0.09f), new Vector3(s * w * 0.3f, y0 + h * 0.4f, zb - 0.11f), new Vector3(s * w * 0.3f, y0 + 0.05f, zb + 0.01f)); });
             else if (correa == "asa")
             {
                 if (tipo == "marinero") c.Cable(cu, 0.02f, 6, new Vector3(-0.16f, y0 + h * 0.7f, 0f), new Vector3(-0.26f, y0 + h * 0.62f, 0f), new Vector3(-0.26f, y0 + h * 0.3f, 0f), new Vector3(-0.16f, y0 + h * 0.22f, 0f));

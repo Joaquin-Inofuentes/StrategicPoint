@@ -176,6 +176,14 @@ namespace SP.Mil.Piezas.Vista
                     c.Revolucion(Mat.Acento, d * r * 1.05f, d * 0.4f + Vector3.up, 5, new Vector2(0.28f, 0f), new Vector2(0.38f, l * 0.7f), new Vector2(0f, l));
                     c.Revolucion(Mat.LuzCian, d * r * 1.05f + Quaternion.Euler(0f, 90f, 0f) * d * 0.45f, d * 0.6f + Vector3.up, 5, new Vector2(0.18f, 0f), new Vector2(0.2f, l * 0.4f), new Vector2(0f, l * 0.6f));
                 }
+            // estado activado: aro de energia sobre la base y orbes que se encienden
+            var activo = c.NuevoGrupo("Activo", new Vector3(0f, y, 0f), Mov.Muestra);
+            c.En(activo, () =>
+            {
+                Aro(c, Mat.LuzAmbar, new Vector3(0f, y + 0.12f, 0f), r * 0.78f, 0.18f, Eje.Y, 20);
+                for (int i = 0; i < 4; i++) c.Esfera(Mat.LuzAmbar, Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * r * 0.78f + Vector3.up * (y + 0.9f), 0.22f, 8, 5);
+                for (int i = 0; i < 4; i++) c.Barra(Mat.LuzAmbar, Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * r * 0.78f + Vector3.up * (y + 0.1f), Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * r * 0.78f + Vector3.up * (y + 0.9f), 0.05f, 5);
+            });
             var restos = c.NuevoGrupo("Restos", Vector3.zero, Mov.Dano);
             c.En(restos, () => { for (int i = 0; i < 8; i++) c.Caja(i % 2 == 0 ? piedra : Mat.Gris, new Vector3(c.Rango(-r, r), y + 0.2f, c.Rango(-r, r)), Vector3.one * c.Rango(0.35f, 0.8f), 0f, new Vector3(c.Rango(0f, 45f), c.Rango(0f, 90f), c.Rango(0f, 45f))); });
             c.Colision(new Vector3(0f, y * 0.5f, 0f), new Vector3(r * 2f, y, r * 2f));

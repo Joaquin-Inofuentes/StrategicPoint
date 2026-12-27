@@ -163,7 +163,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Caja(Mat.Metal, new Vector3(0f, yTop * 0.55f, -h - 0.62f), new Vector3(ancho * 0.6f, 0.09f, 1.45f), 0.03f, new Vector3(-32f, 0f, 0f));
                 for (int i = 0; i < 4; i++) c.Caja(Mat.MetalOscuro, new Vector3(0f, yTop * 0.55f + 0.07f + (i - 1.5f) * 0.17f, -h - 0.62f + (i - 1.5f) * 0.27f), new Vector3(ancho * 0.55f, 0.04f, 0.08f));
                 for (int s = -1; s <= 1; s += 2)
-                    for (int i = 0; i < 4; i++) c.Barra(Mat.MetalOscuro, new Vector3(s * wc * 0.4f, techo - 0.05f, h * 0.15f - i * 0.2f), new Vector3(s * wc * 0.52f, techo + 0.24f, h * 0.15f - i * 0.2f), 0.07f, 8);
+                    for (int i = 0; i < 4; i++) c.Barra(Mat.MetalOscuro, new Vector3(s * wc * 0.42f, techo - 0.36f, -h * 0.48f - i * 0.2f), new Vector3(s * wc * 0.6f, techo - 0.04f, -h * 0.48f - i * 0.2f), 0.07f, 8);   // lanzafumigenos pegados al costado alto
             }
             else if (carga == "helice")
             {

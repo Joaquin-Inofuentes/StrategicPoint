@@ -98,7 +98,12 @@ namespace SP.Mil.Piezas.Vista
             string carga = f.Texto("carga", "ninguna");
             float zc = (zCola + -0.55f) * 0.5f - 0.15f;
             if (carga == "cajon") c.Repetir(3, i => c.Caja(Mat.Madera, new Vector3((i - 1) * 0.5f, yb + 0.12f, zc), new Vector3(0.45f, 0.35f, 0.55f), 0.03f, new Vector3(0f, c.Rango(-8f, 8f), 0f)));
-            else if (carga == "camilla") c.Simetrico(s => { c.Caja(Mat.Blanco, new Vector3(s * 0.35f, yb + 0.14f, zc + 0.05f), new Vector3(0.55f, 0.1f, 1.4f), 0.04f); c.Caja(Mat.Rojo, new Vector3(s * 0.35f, yb + 0.2f, zc + 0.05f), new Vector3(0.12f, 0.02f, 0.4f)); c.Caja(Mat.Rojo, new Vector3(s * 0.35f, yb + 0.2f, zc + 0.05f), new Vector3(0.4f, 0.02f, 0.12f)); });
+            else if (carga == "camilla")
+            {
+                // portacamillas: travesanos con postes hasta el piso
+                c.Repetir(2, i => { float zr = zc + 0.05f + (i == 0 ? -0.55f : 0.55f); c.Barra(Mat.MetalOscuro, new Vector3(-ancho * 0.45f, yb + 0.07f, zr), new Vector3(ancho * 0.45f, yb + 0.07f, zr), 0.035f); c.Simetrico(s => c.Barra(Mat.MetalOscuro, new Vector3(s * ancho * 0.43f, yPiso, zr), new Vector3(s * ancho * 0.43f, yb + 0.08f, zr), 0.035f)); });
+                c.Simetrico(s => { c.Caja(Mat.Blanco, new Vector3(s * 0.35f, yb + 0.14f, zc + 0.05f), new Vector3(0.55f, 0.1f, 1.4f), 0.04f); c.Caja(Mat.Rojo, new Vector3(s * 0.35f, yb + 0.2f, zc + 0.05f), new Vector3(0.12f, 0.02f, 0.4f)); c.Caja(Mat.Rojo, new Vector3(s * 0.35f, yb + 0.2f, zc + 0.05f), new Vector3(0.4f, 0.02f, 0.12f)); });
+            }
             else if (carga == "antena") { c.Caja(Mat.MetalOscuro, new Vector3(-0.4f, yb + 0.18f, zc), new Vector3(0.5f, 0.4f, 0.7f), 0.05f); c.Barra(Mat.Metal, new Vector3(-0.4f, yb + 0.3f, zc), new Vector3(-0.4f, yb + 2.0f, zc - 0.2f), 0.02f, 6); c.Cono(Mat.Metal, new Vector3(0.45f, yb + 0.55f, zc), 0.05f, 0.42f, 0.18f, Eje.Y, 14); c.Barra(Mat.Metal, new Vector3(0.45f, yb, zc), new Vector3(0.45f, yb + 0.5f, zc), 0.035f); }
             else if (carga == "cisterna") { c.Cilindro(Mat.Gris, new Vector3(0f, yb + 0.35f, zc), 0.42f, Mathf.Abs(zCola) - 0.8f, Eje.Z, 16); c.Repetir(3, i => c.Anillo(Mat.MetalOscuro, new Vector3(0f, yb + 0.35f, zc - 0.35f + i * 0.35f), 0.43f, 0.05f, Eje.Z, 16, 6)); c.Cilindro(Mat.MetalOscuro, new Vector3(0f, yb + 0.8f, zc), 0.12f, 0.1f, Eje.Y, 10); }
             else c.Cilindro(Mat.Goma, new Vector3(0f, yb + 0.0f, zCola - 0.16f), rueda * 0.85f, 0.22f, Eje.Z, 14);

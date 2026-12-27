@@ -122,7 +122,10 @@ namespace SP.Mil.Piezas.Vista
             c.Caja(Mat.Blanco, p + new Vector3(0f, 1.28f, 0.212f), new Vector3(0.36f, 0.22f, 0.02f));
             c.Caja(Mat.Negro, p + new Vector3(0f, 1.3f, 0.226f), new Vector3(0.24f, 0.07f, 0.014f));
             c.Caja(Mat.MetalOscuro, p + new Vector3(0f, 0.55f, 0.185f), new Vector3(0.3f, 0.5f, 0.02f));
-            c.Cable(Mat.Negro, 0.028f, 6, p + new Vector3(0.24f, 1.0f, 0f), p + new Vector3(0.4f, 0.55f, 0.06f), p + new Vector3(0.4f, 0.25f, 0.12f), p + new Vector3(0.31f, 0.7f, 0.14f));
+            // La manguera sigue al pico: una version en reposo y otra estirada cuando se toma.
+            var lado = p.x < 0f ? "I" : "";
+            c.En(c.NuevoGrupo("MangueraColgada" + lado, Vector3.zero, Mov.Oculta), () => c.Cable(Mat.Negro, 0.028f, 6, p + new Vector3(0.23f, 1.0f, 0f), p + new Vector3(0.4f, 0.55f, 0.06f), p + new Vector3(0.4f, 0.25f, 0.12f), p + new Vector3(0.31f, 0.72f, 0.14f)));
+            c.En(c.NuevoGrupo("MangueraTirada" + lado, Vector3.zero, Mov.Muestra), () => c.Cable(Mat.Negro, 0.028f, 6, p + new Vector3(0.23f, 1.0f, 0f), p + new Vector3(0.4f, 0.55f, 0.12f), p + new Vector3(0.4f, 0.3f, 0.32f), p + new Vector3(0.31f, 0.72f, 0.44f)));
             var g = c.NuevoGrupo(p.x < 0f ? "PicoI" : "Pico", p + new Vector3(0.28f, 0.8f, 0.14f), Mov.Desliza, Vector3.forward, 0.3f);
             c.En(g, () =>
             {

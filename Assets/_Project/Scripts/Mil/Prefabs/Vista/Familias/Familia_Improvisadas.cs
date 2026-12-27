@@ -169,7 +169,7 @@ namespace SP.Mil.Piezas.Vista
             if (f.Si("bayoneta"))
             {
                 float yh = yb - rr - 0.012f;
-                c.Perfil(Mat.Acero, new[] { V(largo - 0.10f, yh + 0.018f), V(largo + 0.17f, yh + 0.010f), V(largo + 0.23f, yh - 0.012f), V(largo - 0.02f, yh - 0.038f), V(largo - 0.10f, yh - 0.012f) }, 0.010f);
+                c.Perfil(Mat.Acero, new[] { V(largo - 0.10f, yh + 0.030f), V(largo + 0.17f, yh + 0.012f), V(largo + 0.23f, yh - 0.012f), V(largo - 0.02f, yh - 0.038f), V(largo - 0.10f, yh - 0.012f) }, 0.010f);
                 c.Caja(cinta, new Vector3(0f, yh + 0.012f, largo - 0.07f), new Vector3(0.050f, 0.050f, 0.040f), 0.012f);
             }
             if (f.Si("garrafa"))

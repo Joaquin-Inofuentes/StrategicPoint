@@ -242,7 +242,8 @@ namespace SP.Mil.Piezas.Vista
                 if (i < 9) c.Barra(Mat.Amarillo, P(g, 1.65f), P(h, 1.65f), 0.025f, 5);
             }
             var bis = V(0f, 1.24f, -0.4f);
-            var tapa = c.NuevoGrupo("Tapa", bis, Mov.Rota, Vector3.right, -95f);
+            c.Caja(Mat.Acero, V(0f, 1.21f, -0.41f), V(0.22f, 0.09f, 0.08f), 0.02f);   // bisagra entre tapa y cubierta
+            var tapa = c.NuevoGrupo("Tapa", bis, Mov.Rota, Vector3.right, -80f);   // no llega a atravesar la baranda
             c.En(tapa, () =>
             {
                 c.Cupula(Mat.MetalOscuro, V(0f, 1.2f, 0f), 0.42f, 0.2f, 14, 3);

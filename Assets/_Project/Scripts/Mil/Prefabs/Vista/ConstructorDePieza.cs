@@ -91,7 +91,9 @@ namespace SP.Mil.Piezas.Vista
             // orientacion: normal 2D del perfil (dy, -dx) con el signo del area, asi sirven tambien tubos huecos y perfiles concavos
             float area = 0f;
             for (int k = 0; k < perfil.Length; k++) { var a = perfil[k]; var b = perfil[(k + 1) % perfil.Length]; area += a.x * b.y - b.x * a.y; }
-            float signo = area >= 0f ? 1f : -1f;
+            // perfil abierto: manda el sentido vertical (con dos puntos el area es 0 y el ruido de coma flotante invertia las caras)
+            bool cerrado = (perfil[0] - perfil[perfil.Length - 1]).sqrMagnitude <= 1e-10f;
+            float signo = cerrado ? (area >= 0f ? 1f : -1f) : (perfil[perfil.Length - 1].y - perfil[0].y >= -1e-5f ? 1f : -1f);
             for (int k = 0; k + 1 < perfil.Length; k++)
             {
                 var a = perfil[k]; var b = perfil[k + 1];

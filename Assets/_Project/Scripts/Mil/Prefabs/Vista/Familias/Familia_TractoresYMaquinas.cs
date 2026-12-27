@@ -229,6 +229,7 @@ namespace SP.Mil.Piezas.Vista
                     c.Perfil(Mat.MetalOscuro, new[] { new Vector2(1.1f, 0.65f), new Vector2(1.35f, 0.75f), new Vector2(2.35f, 0.12f), new Vector2(2.15f, 0f) }, 0.14f);
                     c.Repetir(8, i => { float t = i / 7f; c.Caja(Mat.Acero, Vector3.Lerp(new Vector3(0f, 0.78f, 1.35f), new Vector3(0f, 0.18f, 2.35f), t), new Vector3(0.2f, 0.09f, 0.09f), 0f, new Vector3(32f, 0f, 0f)); });
                     c.Caja(Mat.MetalOscuro, new Vector3(0f, 0.55f, 1.18f), new Vector3(1.3f, 0.4f, 0.1f), 0.03f);
+                    c.Caja(Mat.MetalOscuro, new Vector3(0f, 0.55f, 0.98f), new Vector3(0.55f, 0.28f, 0.36f), 0.05f);   // enganche al chasis
                 }
                 else Cuchara(Mat.MetalOscuro, 0f, 0.04f, 1.12f, 1.6f, 0.75f);
                 Cabina(cab, new Vector3(0f, 0.8f, -0.1f), 1.0f, 1.0f, 1.2f);

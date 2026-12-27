@@ -63,12 +63,16 @@ namespace SP.Mil.Piezas.Vista
                     c.Caja(Mat.MetalOscuro, b, new Vector3(0.14f, 0.08f, 0.14f), 0.02f);
                 });
             else if (extra == "balizas")
+            {
+                // Losa ritual que une las balizas (y queda cuando se llevan la reliquia).
+                c.Cilindro(Mat.Hormigon, new Vector3(0f, 0.02f, 0f), 0.86f, 0.04f, Eje.Y, 14);
                 c.Simetrico(s => c.Simetrico(t =>
                 {
                     var p = new Vector3(s * 0.62f, 0f, t * 0.5f);
                     c.Cilindro(Mat.MetalOscuro, p + Vector3.up * 0.2f, 0.045f, 0.4f, Eje.Y, 6);
                     c.Cupula(Mat.LuzCian, p + Vector3.up * 0.4f, 0.06f, 0.09f, 8, 2);
-                }));
+                }));            }
+
             else if (extra == "campana")
             {
                 float top = y + alto + 0.12f;

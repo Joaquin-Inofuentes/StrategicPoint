@@ -73,6 +73,11 @@ namespace SP.Mil.Piezas.Vista
                 float k = asta == "doble" ? 1.1f : 1.3f;
                 foreach (var m in g.PorMaterial.Values)
                     for (int i = 0; i < m.V.Count; i++) m.V[i] = new Vector3(m.V[i].x * k, h - (h - m.V[i].y) * k, m.V[i].z);
+                // al arriarse, el borde inferior queda por encima de la base (no la atraviesa ni se hunde en el piso)
+                float bajo = h;
+                foreach (var m in g.PorMaterial.Values)
+                    foreach (var v in m.V) bajo = Mathf.Min(bajo, v.y);
+                g.Cantidad = Mathf.Min(h * 0.35f, Mathf.Max(0.2f, bajo - y0 - 0.1f));
             });
             if (extra == "tensores")
                 for (int i = 0; i < 3; i++)

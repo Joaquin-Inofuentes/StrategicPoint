@@ -132,7 +132,7 @@ namespace SP.Mil.Piezas.Vista
                 var g = c.NuevoGrupo("Tubo", top, Mov.Desliza, Vector3.up, 0.5f);
                 c.En(g, () =>
                 {
-                    c.Cilindro(Mat.Acero, top + new Vector3(0f, 0.28f, 0f), 0.055f, 0.5f, Eje.Y, 10);
+                    c.Cilindro(Mat.Acero, top + new Vector3(0f, 0.03f, 0f), 0.055f, 1.0f, Eje.Y, 10); // largo: al subir sigue metido en el pilar
                     c.Caja(Mat.Acento, top + new Vector3(0f, 0.6f, 0.04f), new Vector3(0.17f, 0.18f, 0.26f), 0.04f);
                     c.Caja(Mat.Vidrio, top + new Vector3(0f, 0.6f, 0.175f), new Vector3(0.12f, 0.11f, 0.015f), 0.003f);
                     c.Caja(Mat.MetalOscuro, top + new Vector3(0f, 0.71f, 0.08f), new Vector3(0.2f, 0.025f, 0.3f), 0.006f);

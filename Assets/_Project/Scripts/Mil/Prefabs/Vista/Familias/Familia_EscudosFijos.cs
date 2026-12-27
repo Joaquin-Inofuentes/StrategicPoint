@@ -140,7 +140,7 @@ namespace SP.Mil.Piezas.Vista
                     c.Barra(Mat.Acento, a, b, 0.055f, 8); c.Barra(Mat.Acento, b, d, 0.04f, 8);
                     c.Esfera(Mat.Acero, b, 0.075f, 8, 4); c.Esfera(Mat.LuzCian, d, 0.065f, 8, 4);
                 });
-                var campo = c.NuevoGrupo("Campo", new Vector3(0f, y0 + h * 0.6f, 0f));
+                var campo = c.NuevoGrupo("Campo", new Vector3(0f, y0 + h * 0.6f, 0f), Mov.Muestra);
                 c.En(campo, () =>
                 {
                     for (int fila = 0; fila < 3; fila++)
@@ -158,7 +158,7 @@ namespace SP.Mil.Piezas.Vista
                 {
                     float x = s * w * 0.3f;
                     c.Caja(Mat.MetalOscuro, new Vector3(x, 0.035f, -0.14f), new Vector3(0.1f, 0.07f, 0.7f), 0.02f);
-                    c.Barra(Mat.Metal, new Vector3(x, y0 + h * 0.55f, -0.04f), new Vector3(x, 0.05f, -0.46f), 0.03f, 6);
+                    c.Barra(Mat.Metal, new Vector3(cuerpo == "energia" ? s * w * 0.55f : x, y0 + h * 0.55f, -0.04f), new Vector3(x, 0.05f, -0.46f), 0.03f, 6); // energia: hasta el codo del emisor
                 });
             else if (soporte == "ruedas")
             {
@@ -216,8 +216,18 @@ namespace SP.Mil.Piezas.Vista
                 c.Cable(Mat.Negro, 0.018f, 5, new Vector3(w * 0.22f, 0.28f, -0.34f), new Vector3(w * 0.3f, 0.06f, -0.22f), new Vector3(w * 0.12f, y0 + 0.1f, -0.18f));
             }
 
-            var aviso = c.NuevoGrupo("Piloto", new Vector3(0f, y0 + h, -0.06f), Mov.Muestra);
-            c.En(aviso, () => c.Esfera(Mat.LuzVerde, new Vector3(0f, y0 + h + 0.05f, -0.04f), 0.045f, 8, 4));
+            // piloto de anclado: baliza con pie apoyado en algo solido segun el cuerpo (nunca en el aire)
+            var pie = cuerpo == "energia" ? new Vector3(-w * 0.22f, y0 + 0.18f, -0.12f)
+                : cuerpo == "persiana" ? new Vector3(-w * 0.5f, y0 + 0.28f, 0.1f)
+                : cuerpo == "proa" ? new Vector3(0f, y0 + h + 0.08f, w * 0.2f)
+                : cuerpo == "escalonado" ? new Vector3(-w * 0.24f, y0 + h, 0f)
+                : new Vector3(0f, y0 + h, 0f);
+            var aviso = c.NuevoGrupo("Piloto", pie, Mov.Muestra);
+            c.En(aviso, () =>
+            {
+                c.Cilindro(Mat.MetalOscuro, pie + Vector3.up * 0.02f, 0.045f, 0.09f, Eje.Y, 8);
+                c.Esfera(Mat.LuzVerde, pie + Vector3.up * 0.095f, 0.055f, 8, 4);
+            });
         }
     }
 }

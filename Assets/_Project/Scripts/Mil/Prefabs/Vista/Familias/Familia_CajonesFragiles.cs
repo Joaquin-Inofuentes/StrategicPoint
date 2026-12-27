@@ -205,7 +205,8 @@ namespace SP.Mil.Piezas.Vista
                 {
                     float g = i * Mathf.PI / 3f + 0.4f;
                     var b = new Vector3(Mathf.Sin(g) * w * 0.55f, y0, Mathf.Cos(g) * w * 0.4f);
-                    var punta = b + new Vector3(c.Rango(-0.12f, 0.12f), c.Rango(0.25f, 0.55f), c.Rango(-0.12f, 0.12f));
+                    // astillas cortas y volcadas hacia afuera (no estacas paradas)
+                    var punta = b + new Vector3(Mathf.Sin(g) * c.Rango(0.18f, 0.3f), c.Rango(0.1f, 0.26f), Mathf.Cos(g) * c.Rango(0.18f, 0.3f));
                     c.Revolucion(tabla, b, punta - b, 5, new Vector2(0.055f, 0f), new Vector2(0.04f, (punta - b).magnitude * 0.6f), new Vector2(0f, (punta - b).magnitude));
                 }
                 if (contenido == "ninguno") return;

@@ -226,13 +226,14 @@ namespace SP.Mil.Piezas.Vista
             for (int i = 0; i < 11; i++) c.Caja(Mat.Acero, V(0f, h - (i + 1) * 0.23f, -2.65f - i * 0.25f), V(1.1f, 0.06f, 0.3f), 0.01f);
             c.Simetrico(s => { c.Barra(Mat.Acento, V(s * 0.6f, h, -2.5f), V(s * 0.6f, 0.05f, -5.3f), 0.07f, 6); c.Barra(Mat.Amarillo, V(s * 0.6f, h + 1f, -2.45f), V(s * 0.6f, 1f, -5.2f), 0.04f, 6); c.Barra(Mat.Amarillo, V(s * 0.6f, h, -2.5f), V(s * 0.6f, h + 1f, -2.45f), 0.04f, 6); c.Barra(Mat.Amarillo, V(s * 0.6f, 0.05f, -5.2f), V(s * 0.6f, 1f, -5.2f), 0.04f, 6); });
             c.Simetrico(s => c.Caja(Mat.Gris, V(s * 0.7f, h - 0.15f, -0.2f), V(0.12f, 0.12f, 0.9f), 0.02f));
-            var ext = c.NuevoGrupo("Extension", V(0f, h, -0.45f), Mov.Desliza, Vector3.forward, 2.8f);
+            // Guardada sobre la plataforma; al accionarla sale hacia adelante sin despegarse del borde.
+            var ext = c.NuevoGrupo("Extension", V(0f, h, -0.45f), Mov.Desliza, Vector3.forward, 1.9f);
             c.En(ext, () =>
             {
-                c.Caja(Mat.Acero, V(0f, h + 0.15f, 1.05f), V(1.4f, 0.1f, 3.1f), 0.02f);
-                for (int i = 0; i < 8; i++) c.Caja(Mat.Metal, V(0f, h + 0.21f, -0.3f + i * 0.38f), V(1.25f, 0.025f, 0.08f));
-                c.Simetrico(s => Baranda(c, Mat.Rojo, s * 0.66f, h + 0.2f, -0.4f, 2.55f, 4, 0.85f));
-                c.Cilindro(Mat.Goma, V(0f, h + 0.1f, 2.66f), 0.1f, 1.5f, Eje.X, 8);
+                c.Caja(Mat.Acero, V(0f, h + 0.15f, -0.95f), V(1.4f, 0.1f, 3.1f), 0.02f);
+                for (int i = 0; i < 8; i++) c.Caja(Mat.Metal, V(0f, h + 0.21f, -2.3f + i * 0.38f), V(1.25f, 0.025f, 0.08f));
+                c.Simetrico(s => Baranda(c, Mat.Rojo, s * 0.66f, h + 0.2f, -2.4f, 0.55f, 4, 0.85f));
+                c.Cilindro(Mat.Goma, V(0f, h + 0.1f, 0.66f), 0.1f, 1.5f, Eje.X, 8);
             });
         }
 
@@ -248,7 +249,19 @@ namespace SP.Mil.Piezas.Vista
                     c.Cono(Mat.Acento, V(s * 0.95f, 3.12f, t * L), 0.2f, 0.02f, 0.25f, Eje.Y, 8);
                     c.Barra(Mat.Cuero, V(s * 0.95f, 2.8f, t * L), V(s * 0.95f, 1.2f, t * (L + 1.4f)), 0.035f, 5);
                 });
-                var mitad = c.NuevoGrupo(t < 0 ? "MitadSur" : "MitadNorte", V(0f, 1.2f, t * L), Mov.Rota, Vector3.right, -t * 70f);
+                // Cortado: cada mitad cae desde su pilar y el resto queda tendido en el fondo (nada bajo el piso).
+                var caida = c.NuevoGrupo(t < 0 ? "CaidaSur" : "CaidaNorte", V(0f, 1.2f, t * L), Mov.Muestra);
+                c.En(caida, () =>
+                {
+                    for (int i = 0; i < 11; i++)
+                    {
+                        var m = i % 3 == 1 ? Mat.MaderaOscura : Mat.Madera;
+                        if (i < 3) c.Caja(m, V(0f, 0.98f - i * 0.38f, t * (L - 0.07f - i * 0.05f)), V(1.8f, 0.33f, 0.08f), 0.012f);
+                        else c.Caja(m, V(c.Rango(-0.12f, 0.12f), 0.05f + (i % 2) * 0.012f, t * (L - 0.45f - (i - 3) * 0.4f)), V(1.8f, 0.08f, 0.33f), 0.012f, V(0f, c.Rango(-12f, 12f), 0f));
+                    }
+                    c.Simetrico(s => c.Cable(Mat.Cuero, 0.03f, 5, V(s * 0.8f, 1.2f, t * L), V(s * 0.8f, 0.06f, t * (L - 0.25f)), V(s * 0.85f, 0.05f, t * (L - 1.9f)), V(s * 0.7f, 0.05f, t * 0.4f)));
+                });
+                var mitad = c.NuevoGrupo(t < 0 ? "MitadSur" : "MitadNorte", V(0f, 1.2f, t * L), Mov.Oculta);
                 c.En(mitad, () =>
                 {
                     float Y(float z) => 0.55f + 0.65f * (z / L) * (z / L);

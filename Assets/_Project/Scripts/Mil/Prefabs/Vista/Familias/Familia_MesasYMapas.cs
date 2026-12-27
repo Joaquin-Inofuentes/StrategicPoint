@@ -37,7 +37,13 @@ namespace SP.Mil.Piezas.Vista
                 c.Caja(fondo, p, new Vector3(an, al, 0.02f));
                 c.Frente(Mat.Verde, new[] { new Vector2(p.x - an * 0.4f, p.y - al * 0.3f), new Vector2(p.x - an * 0.1f, p.y - al * 0.35f), new Vector2(p.x - an * 0.02f, p.y + al * 0.05f), new Vector2(p.x - an * 0.32f, p.y + al * 0.3f) }, 0.01f, p.z + 0.014f);
                 c.Frente(Mat.Azul, new[] { new Vector2(p.x + an * 0.04f, p.y - al * 0.45f), new Vector2(p.x + an * 0.13f, p.y - al * 0.45f), new Vector2(p.x + an * 0.06f, p.y), new Vector2(p.x + an * 0.2f, p.y + al * 0.45f), new Vector2(p.x + an * 0.11f, p.y + al * 0.45f), new Vector2(p.x - an * 0.03f, p.y) }, 0.01f, p.z + 0.015f);
-                c.En(marcas, () => { c.Barra(Mat.Rojo, p + new Vector3(-an * 0.3f, -al * 0.2f, 0.035f), p + new Vector3(an * 0.3f, al * 0.2f, 0.035f), 0.02f, 5); c.Esfera(Mat.Rojo, p + new Vector3(an * 0.3f, al * 0.2f, 0.035f), 0.06f, 8, 4); });
+                c.En(marcas, () =>
+                {
+                    // ruta a trazos terminada en una cruz sobre el objetivo
+                    c.Repetir(4, i => { float u = i / 4.5f; c.Barra(Mat.Rojo, p + new Vector3(-an * 0.34f + an * 0.64f * u, -al * 0.24f + al * 0.46f * u * u, 0.03f), p + new Vector3(-an * 0.34f + an * 0.64f * (u + 0.13f), -al * 0.24f + al * 0.46f * (u + 0.13f) * (u + 0.13f), 0.03f), 0.014f, 5); });
+                    var x = p + new Vector3(an * 0.3f, al * 0.2f, 0.035f);
+                    c.Simetrico(s => c.Barra(Mat.Rojo, x + new Vector3(-0.07f, -s * 0.07f, 0f), x + new Vector3(0.07f, s * 0.07f, 0f), 0.022f, 5));
+                });
                 c.Repetir(3, i => c.Cilindro(i == 1 ? Mat.Amarillo : Mat.Rojo, p + new Vector3(-an * 0.22f + i * an * 0.24f, al * (i == 1 ? -0.18f : 0.22f), 0.03f), 0.03f, 0.03f, Eje.Z, 8));
             }
             void Patas(float an, float fo, float y, float r, Mat m) => c.Simetrico(sx => c.Simetrico(sz => c.Barra(m, new Vector3(sx * an * 0.5f, 0f, sz * fo * 0.5f), new Vector3(sx * an * 0.5f, y, sz * fo * 0.5f), r, 8)));

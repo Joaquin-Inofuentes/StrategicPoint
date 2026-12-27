@@ -85,8 +85,16 @@ namespace SP.Mil.Piezas.Vista
                 {
                     float y = 0.32f + i * 0.22f;
                     var p = new Vector3(0f, y, 0.25f);
-                    var g = i == 2 ? c.NuevoGrupo("Cajon", p, Mov.Desliza, Vector3.forward, 0.3f) : c.Actual;
+                    var g = i == 2 ? c.NuevoGrupo("Cajon", p, Mov.Desliza, Vector3.forward, 0.2f) : c.Actual;
                     c.En(g, () => { c.Caja(Mat.Blanco, p, new Vector3(0.64f, 0.18f, 0.035f), 0.008f); c.Caja(Mat.MetalOscuro, p + new Vector3(0f, 0.04f, 0.035f), new Vector3(0.26f, 0.03f, 0.035f), 0.006f); });
+                    if (i == 2)
+                        c.En(g, () =>
+                        {
+                            // caja del cajon: queda oculta cerrado y une el frente con el mueble al abrirse
+                            c.Caja(Mat.Metal, new Vector3(0f, y - 0.075f, 0.12f), new Vector3(0.6f, 0.02f, 0.23f), 0f);
+                            c.Simetrico(s => c.Caja(Mat.Metal, new Vector3(s * 0.29f, y - 0.01f, 0.12f), new Vector3(0.02f, 0.12f, 0.23f), 0f));
+                            Frascos(c, new Vector3(0f, y - 0.065f, 0.15f), 3, 0.15f);
+                        });
                 }
                 c.Cable(Mat.MetalOscuro, 0.018f, 6, new Vector3(0.38f, 0.86f, -0.18f), new Vector3(0.52f, 0.92f, -0.18f), new Vector3(0.52f, 0.92f, 0.18f), new Vector3(0.38f, 0.86f, 0.18f));
                 // monitor

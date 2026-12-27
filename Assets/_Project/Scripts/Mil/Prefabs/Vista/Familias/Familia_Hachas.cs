@@ -47,7 +47,9 @@ namespace SP.Mil.Piezas.Vista
                     Cuerpo(Mat.Acero, g0 * 0.55f, P(-0.060f, 0.115f), P(0.100f, 0.115f), P(0.110f, 0.140f), P(0.030f, 0.162f), P(-0.050f, 0.145f));
                     break;
                 case "media_luna":
-                    c.Simetrico(s => c.Cable(Mat.MetalOscuro, 0.012f * k, 8, new Vector3(0f, 0.010f, zc + s * 0.050f * k), new Vector3(0f, 0.085f * k, zc + s * 0.095f * k)));
+                    // cuello central y dos brazos que llegan hasta el filo: la medialuna va enmangada, no flotando
+                    Cuerpo(Mat.MetalOscuro, g0 * 0.85f, P(-0.032f, -0.022f), P(0.032f, -0.022f), P(0.022f, 0.080f), P(0.038f, 0.165f), P(-0.038f, 0.165f), P(-0.022f, 0.080f));
+                    c.Simetrico(s => c.Cable(Mat.MetalOscuro, 0.012f * k, 8, new Vector3(0f, 0.010f, zc + s * 0.050f * k), new Vector3(0f, 0.135f * k, zc + s * 0.100f * k)));
                     Cuerpo(Mat.Acento, g0 * 0.7f, P(-0.160f, 0.050f), P(-0.110f, 0.115f), P(-0.055f, 0.140f), P(0f, 0.148f), P(0.055f, 0.140f), P(0.110f, 0.115f), P(0.160f, 0.050f), P(0.135f, 0.155f), P(0.075f, 0.205f), P(0f, 0.222f), P(-0.075f, 0.205f), P(-0.135f, 0.155f));
                     Cuerpo(Mat.Acero, g0 * 0.35f, P(-0.135f, 0.155f), P(-0.075f, 0.205f), P(0f, 0.222f), P(0.075f, 0.205f), P(0.135f, 0.155f), P(0.092f, 0.225f), P(0f, 0.252f), P(-0.092f, 0.225f));
                     break;

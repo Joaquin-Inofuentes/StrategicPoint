@@ -16,6 +16,7 @@ namespace SP.Mil.Piezas.Vista
             var hierro = Mat.MetalOscuro;
             float piso = 0.14f, frente = a;
             var asiento = new Vector3(0f, piso, 0f);
+            Grupo baja = null;   // la jaula colgante desciende con el rehen adentro
             if (tipo == "jaula")
             {
                 c.Caja(Mat.Acento, new Vector3(0f, 0.07f, 0f), new Vector3(w, 0.14f, w), 0.03f);
@@ -34,6 +35,12 @@ namespace SP.Mil.Piezas.Vista
                     if (d.z > a * 0.8f) c.En(g, () => c.Barra(Mat.Metal, d + Vector3.up * piso, d + Vector3.up * (piso + h), 0.028f, 5));
                     else c.Barra(hierro, d + Vector3.up * piso, d + Vector3.up * (piso + h), 0.028f, 5);
                 }
+                c.En(g, () =>
+                {
+                    var p = Quaternion.Euler(0f, 25.714f, 0f) * Vector3.forward * a;
+                    foreach (var y in new[] { piso + h * 0.3f, piso + h - 0.08f })
+                        c.Barra(Mat.Metal, new Vector3(-p.x, y, a * 0.95f), new Vector3(p.x, y, a * 0.95f), 0.034f, 4);
+                });
                 Aro(c, hierro, new Vector3(0f, piso + h * 0.55f, 0f), a, 0.06f, Eje.Y, 12);
                 Aro(c, Mat.Arena, new Vector3(0f, piso + h, 0f), a, 0.1f, Eje.Y, 12);
                 if (techo == "cupula")
@@ -68,15 +75,20 @@ namespace SP.Mil.Piezas.Vista
                 c.Caja(Mat.Madera, new Vector3(0f, yt * 0.5f, -a - 0.35f), new Vector3(0.22f, yt, 0.22f), 0.03f);
                 c.Caja(Mat.Madera, new Vector3(0f, yt, -a * 0.5f - 0.1f), new Vector3(0.18f, 0.18f, a + 0.7f), 0.02f);
                 c.Barra(Mat.Madera, new Vector3(0f, yt - 0.7f, -a - 0.3f), new Vector3(0f, yt - 0.05f, -a * 0.4f), 0.07f, 6);
-                c.Barra(hierro, new Vector3(0f, yt, 0f), new Vector3(0f, piso + h + a * 0.5f, 0f), 0.035f, 5);
-                c.Cilindro(Mat.Acento, new Vector3(0f, piso - 0.07f, 0f), a, 0.14f, Eje.Y, 10);
-                for (int i = 0; i < 10; i++)
+                const float caida = 0.38f;
+                c.Barra(hierro, new Vector3(0f, yt, 0f), new Vector3(0f, piso + h + a * 0.55f - caida, 0f), 0.035f, 5);
+                baja = c.NuevoGrupo("Jaula", Vector3.zero, Mov.Desliza, Vector3.down, caida);
+                c.En(baja, () =>
                 {
-                    var d = Quaternion.Euler(0f, i * 36f, 0f) * Vector3.forward * (a - 0.05f);
-                    c.Barra(hierro, d + Vector3.up * piso, d + Vector3.up * (piso + h), 0.026f, 5);
-                    c.Barra(hierro, d + Vector3.up * (piso + h), Vector3.up * (piso + h + a * 0.55f), 0.026f, 5);
-                }
-                Aro(c, hierro, new Vector3(0f, piso + h, 0f), a - 0.05f, 0.08f, Eje.Y, 10);
+                    c.Cilindro(Mat.Acento, new Vector3(0f, piso - 0.07f, 0f), a, 0.14f, Eje.Y, 10);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        var d = Quaternion.Euler(0f, i * 36f, 0f) * Vector3.forward * (a - 0.05f);
+                        c.Barra(hierro, d + Vector3.up * piso, d + Vector3.up * (piso + h), 0.026f, 5);
+                        c.Barra(hierro, d + Vector3.up * (piso + h), Vector3.up * (piso + h + a * 0.55f), 0.026f, 5);
+                    }
+                    Aro(c, hierro, new Vector3(0f, piso + h, 0f), a - 0.05f, 0.08f, Eje.Y, 10);
+                });
                 frente = a;
             }
             else if (tipo == "silla")
@@ -88,7 +100,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Simetrico(s => c.Caja(Mat.Madera, new Vector3(s * 0.27f, 0.98f, -0.25f), new Vector3(0.08f, 0.85f, 0.08f), 0.015f));
                 c.Caja(Mat.Madera, new Vector3(0f, 1.3f, -0.25f), new Vector3(0.62f, 0.18f, 0.07f), 0.02f);
                 asiento.z = 0.02f; frente = 0.3f;
-                if (extra != "cadenas") Aro(c, Mat.Arena, new Vector3(0f, 0.93f, -0.03f), 0.24f, 0.06f, Eje.Y, 10);
+                if (extra != "cadenas") Atadura(c, new Vector3(0f, 0.93f, -0.03f), 0.24f, 1, piso, "");
             }
             else if (tipo == "contenedor")
             {
@@ -128,7 +140,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Cilindro(Mat.Hormigon, new Vector3(0f, 0.05f, 0f), a, 0.1f, Eje.Y, 12);
                 c.Cilindro(Mat.Madera, new Vector3(0f, piso + h * 0.5f, -0.3f), 0.13f, h, Eje.Y, 9);
                 c.Caja(Mat.Madera, new Vector3(0f, piso + h * 0.85f, -0.3f), new Vector3(w * 0.75f, 0.14f, 0.14f), 0.02f);
-                for (int i = 0; i < 3; i++) Aro(c, Mat.Arena, new Vector3(0f, piso + 0.62f + i * 0.2f, -0.12f), 0.3f, 0.055f, Eje.Y, 10);
+                Atadura(c, new Vector3(0f, piso + 0.62f, -0.12f), 0.3f, 3, piso, "");
                 asiento.z = -0.02f; frente = 0.3f;
             }
             else
@@ -150,7 +162,11 @@ namespace SP.Mil.Piezas.Vista
                 });
                 frente = a + 0.22f;
             }
-            if (rehen != "nadie") Persona(c, rehen, asiento);
+            if (rehen != "nadie")
+            {
+                if (baja != null) c.En(baja, () => Persona(c, rehen, asiento));
+                else Persona(c, rehen, asiento);
+            }
             if (extra == "candado")
             {
                 var p = new Vector3(tipo == "contenedor" ? -0.02f : a * 0.55f, piso + 0.95f, frente + 0.05f);
@@ -179,9 +195,33 @@ namespace SP.Mil.Piezas.Vista
                 var p = new Vector3(a * 0.6f, 0.02f, frente + 0.4f);
                 for (int i = -1; i <= 1; i++) c.Cilindro(Mat.Rojo, p + new Vector3(i * 0.13f, 0.16f, 0f), 0.065f, 0.34f, Eje.Y, 8);
                 c.Caja(Mat.Negro, p + Vector3.up * 0.16f, new Vector3(0.44f, 0.08f, 0.16f), 0.01f);
-                c.Caja(Mat.LuzRoja, p + new Vector3(0f, 0.16f, 0.09f), new Vector3(0.16f, 0.06f, 0.02f), 0f);
-                c.Cable(Mat.Amarillo, 0.015f, 5, p + Vector3.up * 0.34f, p + new Vector3(-0.2f, 0.45f, -0.15f), new Vector3(0.2f, piso + 0.5f, asiento.z));
+                // Desarmada: la luz pasa a verde y el cable queda cortado.
+                var fin = new Vector3(0.2f, piso + 0.5f, asiento.z);
+                c.En(c.NuevoGrupo("Armada", Vector3.zero, Mov.Oculta), () =>
+                {
+                    c.Caja(Mat.LuzRoja, p + new Vector3(0f, 0.16f, 0.09f), new Vector3(0.16f, 0.06f, 0.02f), 0f);
+                    c.Cable(Mat.Amarillo, 0.015f, 5, p + Vector3.up * 0.34f, p + new Vector3(-0.2f, 0.45f, -0.15f), fin);
+                });
+                c.En(c.NuevoGrupo("Desarmada", Vector3.zero, Mov.Muestra), () =>
+                {
+                    c.Caja(Mat.LuzVerde, p + new Vector3(0f, 0.16f, 0.09f), new Vector3(0.16f, 0.06f, 0.02f), 0f);
+                    c.Cable(Mat.Amarillo, 0.015f, 5, p + Vector3.up * 0.34f, p + new Vector3(-0.02f, 0.48f, 0.05f), p + new Vector3(0.14f, 0.3f, 0.12f));
+                    c.Cable(Mat.Amarillo, 0.015f, 5, fin, fin + new Vector3(0.12f, -0.25f, 0.2f), new Vector3(fin.x + 0.2f, 0.08f, frente + 0.15f));
+                });
             }
+        }
+
+        // Cuerdas que sujetan al rehen: al soltarlo desaparecen y quedan enrolladas en el piso.
+        static void Atadura(ConstructorDePieza c, Vector3 o, float radio, int vueltas, float piso, string sufijo)
+        {
+            c.En(c.NuevoGrupo("Atado" + sufijo, Vector3.zero, Mov.Oculta), () =>
+            {
+                for (int i = 0; i < vueltas; i++) Aro(c, Mat.Arena, o + Vector3.up * (i * 0.2f), radio, 0.055f, Eje.Y, 10);
+            });
+            c.En(c.NuevoGrupo("Suelto" + sufijo, Vector3.zero, Mov.Muestra), () =>
+            {
+                for (int i = 0; i < 2; i++) Aro(c, Mat.Arena, new Vector3(0.38f + i * 0.09f, piso + 0.03f + i * 0.05f, 0.42f - i * 0.06f), 0.17f, 0.05f, Eje.Y, 8);
+            });
         }
 
         static void Reja(ConstructorDePieza c, Mat m, Vector3 a, Vector3 b, float h, int n)

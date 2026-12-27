@@ -48,8 +48,9 @@ namespace SP.Mil.Piezas.Vista
                     var brazo = c.NuevoGrupo("Brazo" + i, eje, Mov.Rota, Vector3.right, 80f);
                     c.En(brazo, () =>
                     {
-                        var punta = eje + Quaternion.Euler(-40f, 0f, 0f) * new Vector3(0f, 0.34f, 0f) + new Vector3(0f, 0f, 0.0f);
-                        punta.z = eje.z + Mathf.Abs(punta.z - eje.z);
+                        var punta = eje + Quaternion.Euler(-40f, 0f, 0f) * new Vector3(0f, 0.34f, 0f);
+                        // Al piso arranca echada hacia atras (si no, al accionarla se hunde); en el resto, hacia el frente.
+                        punta.z = eje.z + (montaje == "piso" ? -1f : 1f) * Mathf.Abs(punta.z - eje.z);
                         c.Barra(Mat.Metal, eje, punta, 0.022f);
                         c.Esfera(Mat.Rojo, punta, 0.055f, 10, 6);
                     });
@@ -92,7 +93,18 @@ namespace SP.Mil.Piezas.Vista
                 c.En(on, () => c.Esfera(Mat.LuzVerde, p + (montaje == "consola" ? new Vector3(0f, 0f, 0.035f) : new Vector3(0f, 0.035f, 0f)), 0.033f, 8, 4));
             }
             if (f.Si("jaula"))
-                c.Simetrico(s => c.Cable(Mat.Amarillo, 0.018f, 6, new Vector3(s * 0.3f, y - 0.3f, zf), new Vector3(s * 0.3f, y + 0.05f, zf + 0.3f), new Vector3(s * 0.3f, y + 0.42f, zf + 0.3f), new Vector3(s * 0.3f, y + 0.45f, zf - 0.05f)));
+            {
+                if (montaje == "piso")
+                    // Arcos de proteccion apoyados sobre la placa, a los lados del mando.
+                    c.Simetrico(s => c.Cable(Mat.Amarillo, 0.018f, 6, new Vector3(s * 0.3f, 0.06f, -0.3f), new Vector3(s * 0.3f, 0.52f, -0.24f), new Vector3(s * 0.3f, 0.52f, 0.24f), new Vector3(s * 0.3f, 0.06f, 0.3f)));
+                else
+                {
+                    c.Simetrico(s => c.Cable(Mat.Amarillo, 0.018f, 6, new Vector3(s * 0.3f, y - 0.3f, zf), new Vector3(s * 0.3f, y + 0.05f, zf + 0.3f), new Vector3(s * 0.3f, y + 0.42f, zf + 0.3f), new Vector3(s * 0.3f, y + 0.45f, zf - 0.05f)));
+                    // Travesano que une los dos arcos al poste.
+                    c.Barra(Mat.Amarillo, new Vector3(-0.3f, y - 0.3f, zf), new Vector3(0.3f, y - 0.3f, zf), 0.018f, 6);
+                    c.Barra(Mat.MetalOscuro, new Vector3(0f, y - 0.3f, 0f), new Vector3(0f, y - 0.3f, zf), 0.03f, 6);
+                }
+            }
             int cables = f.Entero("cables", 0);
             for (int i = 0; i < cables; i++)
             {

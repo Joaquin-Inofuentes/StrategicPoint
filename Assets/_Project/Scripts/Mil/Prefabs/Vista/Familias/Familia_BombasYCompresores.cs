@@ -53,6 +53,7 @@ namespace SP.Mil.Piezas.Vista
         {
             Patin(c, 0.7f, 1.4f);
             float y = 0.45f;
+            Piloto(c, V(0f, y + 0.35f, -0.3f));
             Motor(c, V(0f, y, -0.3f), 0.23f, 0.6f, Mat.Acento);
             c.Cilindro(Mat.Gris, V(0f, y, -0.66f), 0.25f, 0.14f, Eje.Z, 12);
             var eje = c.NuevoGrupo("Acople", V(0f, y, 0.08f), Mov.Giro, Vector3.forward, 6f);
@@ -70,6 +71,14 @@ namespace SP.Mil.Piezas.Vista
             c.Barra(Mat.Metal, V(0.24f, y + 0.47f, 0.3f), V(0.24f, y + 0.47f, 0.46f), 0.025f, 6);
         }
 
+        // piloto de marcha: se enciende al activar (el giro y la llave casi no se notan quietos)
+        void Piloto(ConstructorDePieza c, Vector3 p)
+        {
+            c.Cilindro(Mat.MetalOscuro, p, 0.055f, 0.04f, Eje.Y, 8);
+            var l = c.NuevoGrupo("Piloto", p, Mov.Muestra);
+            c.En(l, () => c.Cupula(Mat.LuzVerde, p + V(0f, 0.02f, 0f), 0.05f, 0.07f, 8, 3));
+        }
+
         void Volante(ConstructorDePieza c, Vector3 p, float r)
         {
             var v = c.NuevoGrupo("Llave", p, Mov.Rota, Vector3.forward, 270f);
@@ -79,6 +88,7 @@ namespace SP.Mil.Piezas.Vista
         void TanqueH(FichaDePieza f, ConstructorDePieza c, int man)
         {
             float y = 0.45f, r = 0.28f;
+            Piloto(c, V(0f, y + r + 0.48f, -0.28f));
             c.Revolucion(Mat.Acento, V(0f, y, 0f), Eje.Z, 14, new Vector2(0f, -0.82f), new Vector2(r * 0.7f, -0.78f), new Vector2(r, -0.65f), new Vector2(r, 0.65f), new Vector2(r * 0.7f, 0.78f), new Vector2(0f, 0.82f));
             c.Simetrico(s => c.Caja(Mat.MetalOscuro, V(s * 0.17f, 0.12f, -0.5f), V(0.07f, 0.24f, 0.1f), 0.015f));
             c.Simetrico(s => c.Cilindro(Mat.Goma, V(s * 0.24f, 0.12f, 0.5f), 0.12f, 0.08f, Eje.X, 9));
@@ -103,6 +113,7 @@ namespace SP.Mil.Piezas.Vista
         void TanqueV(FichaDePieza f, ConstructorDePieza c, int man)
         {
             float r = 0.36f;
+            Piloto(c, V(-0.16f, 2.1f, 0f));
             c.Revolucion(Mat.Acento, V(0f, 0f, 0f), Eje.Y, 14, new Vector2(0f, 0.2f), new Vector2(r * 0.75f, 0.24f), new Vector2(r, 0.38f), new Vector2(r, 1.42f), new Vector2(r * 0.75f, 1.56f), new Vector2(0f, 1.62f));
             c.Repetir(3, i => { float g = i * 2.0944f + 0.5f; var d = V(Mathf.Cos(g), 0f, Mathf.Sin(g)); c.Barra(Mat.MetalOscuro, d * 0.34f + V(0f, 0.02f, 0f), d * 0.24f + V(0f, 0.45f, 0f), 0.04f, 6); });
             c.Anillo(Mat.MetalOscuro, V(0f, 0.5f, 0f), r, 0.04f, Eje.Y, 14, 3);
@@ -182,6 +193,7 @@ namespace SP.Mil.Piezas.Vista
             c.Cable(Mat.Rojo, 0.05f, 8, V(0f, 0.58f, 0.2f), V(0.25f, 0.62f, 0.3f), V(0.48f, 0.05f, 0.4f), V(0.62f, 0.05f, 0.1f));
             c.Cilindro(Mat.Metal, V(-0.68f, 0.09f, 0.78f), 0.09f, 0.16f, Eje.X, 10);
             if (man > 0) Manometro(c, V(0.16f, 0.62f, 0.14f), 0.065f);
+            Piloto(c, V(-0.14f, 0.65f, -0.1f));
         }
 
         void Pozo(FichaDePieza f, ConstructorDePieza c, int man)

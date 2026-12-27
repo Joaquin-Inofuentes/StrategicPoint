@@ -110,7 +110,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Cilindro(Mat.Negro, new Vector3(-0.01f, 0.06f, 0.095f), 0.016f, 0.03f, Eje.Z, 10);
                 c.Esfera(Mat.LuzAmbar, new Vector3(-0.01f, 0.06f, 0.112f), 0.008f, 8, 4);
                 c.Anillo(Mat.Negro, new Vector3(-0.01f, 0.06f, 0.11f), 0.019f, 0.007f, Eje.Z, 10, 5);
-                c.Repetir(3, i => c.Barra(Mat.Verde, new Vector3(-0.07f, 0f, 0.06f), new Vector3(-0.10f + i * 0.025f, 0.09f - i * 0.008f, 0.085f), 0.004f, 5));
+                c.Repetir(3, i => c.Barra(Mat.Verde, new Vector3(-0.075f, 0f, 0.108f), new Vector3(-0.105f + i * 0.028f, 0.065f - i * 0.008f, 0.12f), 0.004f, 5));
             }
         }
         static Vector3 Y(float y) => new Vector3(0f, y, 0f);

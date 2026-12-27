@@ -39,7 +39,7 @@ namespace SP.Mil.Piezas.Vista
             c.Repetir(3, i => c.Caja(Mat.MetalOscuro, new Vector3(0f, yP - 0.09f, z0 + 0.15f + i * (L - 0.3f) * 0.5f), new Vector3(ancho * 0.7f, 0.1f, 0.1f), 0.025f));
             float[] zs = ejes >= 2 ? new[] { r * 1.15f, -r * 1.15f } : new[] { -0.1f };
             if (m == "carreta" && ejes >= 2) zs = new[] { zF - 0.45f, z0 + 0.55f };
-            for (int e = 0; e < zs.Length; e++)
+            for (int e = 0; e < zs.Length && m != "trineo"; e++) // el trineo va sobre patines, sin ruedas
             {
                 float z = zs[e], rr = m == "carreta" && ejes >= 2 && e == 0 ? r * 0.72f : r;
                 c.Barra(Mat.MetalOscuro, new Vector3(-xR, rr, z), new Vector3(xR, rr, z), 0.055f);

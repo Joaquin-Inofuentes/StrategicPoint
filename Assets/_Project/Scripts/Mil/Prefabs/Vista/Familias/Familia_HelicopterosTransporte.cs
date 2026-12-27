@@ -217,7 +217,7 @@ namespace SP.Mil.Piezas.Vista
             {
                 // carga colgada: de la grua queda entre las patas; del resto, debajo de la panza
                 float y = grua ? 1.5f : -1.6f, yg = grua ? 3.0f : Piso;
-                c.Simetrico(s => { foreach (var z in new[] { 1.1f, -1.1f }) c.Barra(Mat.Negro, new Vector3(0f, yg, 0f), new Vector3(s * 0.9f, y + 0.7f, z), 0.035f, 5); });
+                if (grua || tipo != "red") c.Simetrico(s => { foreach (var z in new[] { 1.1f, -1.1f }) c.Barra(Mat.Negro, new Vector3(0f, yg, 0f), new Vector3(s * 0.9f, y + 0.7f, z), 0.035f, 5); });
                 if (tipo == "contenedor")
                 {
                     c.Caja(Mat.Rojo, new Vector3(0f, y, 0f), new Vector3(2.2f, 1.5f, 4.0f), 0.08f);
@@ -228,6 +228,12 @@ namespace SP.Mil.Piezas.Vista
                     c.Caja(Mat.Oliva, new Vector3(0f, y, 0f), new Vector3(1.9f, 0.7f, 3.6f), 0.18f);
                     c.Caja(Mat.Oliva, new Vector3(0f, y + 0.6f, -0.45f), new Vector3(1.7f, 0.6f, 1.6f), 0.2f);
                     c.Simetrico(s => { foreach (var z in new[] { 1.2f, -1.2f }) c.Cilindro(Mat.Goma, new Vector3(s * 0.98f, y - 0.35f, z), 0.5f, 0.35f, Eje.X, 14); });
+                }
+                else if (!grua)
+                {
+                    // bajo la panza no hay altura: red apoyada, una sola capa, para no quedar por debajo de las ruedas
+                    for (int i = 0; i < 4; i++) c.Caja(Mat.Madera, new Vector3((i % 2 - 0.5f) * 0.95f, 0.34f, (i / 2 - 0.5f) * 1.1f), new Vector3(0.88f, 0.65f, 1.0f), 0.06f, new Vector3(0f, c.Rango(-9f, 9f), 0f));
+                    c.Simetrico(s => { foreach (var z in new[] { 0.9f, -0.9f }) c.Cable(Mat.Negro, 0.03f, 4, new Vector3(0f, Piso, 0f), new Vector3(s * 0.9f, 0.68f, z), new Vector3(s * 0.96f, 0.05f, z)); });
                 }
                 else
                 {

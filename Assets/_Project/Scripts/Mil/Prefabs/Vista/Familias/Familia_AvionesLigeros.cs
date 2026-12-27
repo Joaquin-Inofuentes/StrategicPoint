@@ -252,7 +252,7 @@ namespace SP.Mil.Piezas.Vista
         static void Butaca(ConstructorDePieza c, Vector3 p)
         {
             c.Caja(Mat.MetalOscuro, p + new Vector3(0f, 0.08f, 0f), new Vector3(0.38f, 0.14f, 0.38f), 0.05f);
-            c.Caja(Mat.Blanco, p + new Vector3(0f, 0.38f, -0.2f), new Vector3(0.4f, 0.5f, 0.11f), 0.04f, new Vector3(-10f, 0f, 0f));
+            c.Caja(Mat.Cuero, p + new Vector3(0f, 0.38f, -0.2f), new Vector3(0.4f, 0.5f, 0.11f), 0.04f, new Vector3(-10f, 0f, 0f));
             c.Caja(Mat.MetalOscuro, p + new Vector3(0f, 0.68f, -0.26f), new Vector3(0.22f, 0.16f, 0.1f), 0.04f);
         }
     }

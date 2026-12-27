@@ -1,4 +1,4 @@
-// previsualizar [--familias a,b] [--png salida.png] [--conteo]
+// previsualizar [--familias a,b] [--png salida.png] [--detalle] [--contra-todo] [--activado | --roto]
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,8 +10,10 @@ using SP.Mil.Piezas.Vista;
 
 static class Program
 {
+    static int estadoDibujado;   // --estado: 1 = activado, 2 = roto (restos visibles)
     static int Main(string[] args)
     {
+        estadoDibujado = Array.IndexOf(args, "--activado") >= 0 ? 1 : Array.IndexOf(args, "--roto") >= 0 ? 2 : 0;
         string Arg(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
         var raiz = Arg("--fichas");
         var soloF = Arg("--familias")?.Split(',').ToHashSet();
@@ -28,6 +30,13 @@ static class Program
         foreach (var v in conteo.Variantes.Where(v => Mia(v.id) || Mia(v.con))) Console.WriteLine($"  variante {v.id} se confunde con {v.con}");
         foreach (var v in conteo.Fallan.Where(v => Mia(v.id))) Console.WriteLine($"  FALLA {v.id}: {v.motivo}");
 
+        if (args.Contains("--caras"))
+        {
+            var malas = new List<(string id, float pct)>();
+            foreach (var f in fichas) { var p = RegistroDeFamilias.Planear(f); if (p != null) malas.Add((f.Id, Invertidas(p))); }
+            foreach (var m in malas.Where(m => m.pct > 1.5f).OrderByDescending(m => m.pct)) Console.WriteLine($"  CARAS {m.id}: {m.pct:0.0}% de pixeles muestran una cara invertida");
+            Console.WriteLine($"caras: {malas.Count(m => m.pct > 1.5f)} piezas con mas de 1.5% invertido, {malas.Count(m => m.pct > 10f)} con mas de 10%");
+        }
         var png = Arg("--png");
         if (png != null) Dibujar(png, fichas);
         if (args.Contains("--detalle"))
@@ -79,7 +88,7 @@ static class Program
         var min = new Vector3(1e9f, 1e9f, 1e9f); var max = -min;
         foreach (var g in p.Grupos)
         {
-            if (g.OcultoEnReposo) continue;
+            if (!Visible(g)) continue;
             foreach (var kv in g.PorMaterial)
             {
                 var m = (Mat)kv.Key;
@@ -87,7 +96,7 @@ static class Program
                 var col = Colores[m]; var v = kv.Value;
                 for (int i = 0; i + 2 < v.T.Count; i += 3)
                 {
-                    Vector3 a = q * v.V[v.T[i]], b = q * v.V[v.T[i + 1]], c = q * v.V[v.T[i + 2]];
+                    Vector3 a = q * Pose(g, v.V[v.T[i]]), b = q * Pose(g, v.V[v.T[i + 1]]), c = q * Pose(g, v.V[v.T[i + 2]]);
                     tris.Add((a, b, c, col));
                     min = Vector3.Min(min, Vector3.Min(a, Vector3.Min(b, c))); max = Vector3.Max(max, Vector3.Max(a, Vector3.Max(b, c)));
                 }
@@ -99,7 +108,7 @@ static class Program
         foreach (var t in tris)
         {
             var nor = Vector3.Cross(t.b - t.a, t.c - t.a).normalized;
-            if (nor.z > 0.02f) nor = -nor;
+            if (nor.z > 0.001f) continue;   // Unity no dibuja caras traseras
             float k = 0.45f + 0.65f * Math.Max(0f, Vector3.Dot(nor, luz));
             Vector3 P(Vector3 v) => new Vector3(an * 0.5f + (v.x - (min.x + max.x) * 0.5f) * s, al * 0.5f - (v.y - (min.y + max.y) * 0.5f) * s, v.z);
             Vector3 a = P(t.a), b = P(t.b), c = P(t.c);
@@ -119,6 +128,67 @@ static class Program
                     Pixel(rgb, w, ox + x, oy + y, (int)Math.Min(255, t.col.r * k + 8), (int)Math.Min(255, t.col.g * k + 8), (int)Math.Min(255, t.col.b * k + 8));
                 }
         }
+    }
+
+    static bool Visible(Grupo g)
+    {
+        for (var x = g; x != null; x = x.Padre)
+        {
+            if (x.Movimiento == Mov.Dano && estadoDibujado != 2) return false;
+            if (x.Movimiento == Mov.Muestra && estadoDibujado == 0) return false;
+            if (x.Movimiento == Mov.Oculta && estadoDibujado != 0) return false;
+        }
+        return true;
+    }
+
+    // Misma pose que VistaPiezaMil.Estado con progreso 1 (aplicada de hijo a padre).
+    static Vector3 Pose(Grupo g, Vector3 v)
+    {
+        if (estadoDibujado == 0) return v;
+        for (var x = g; x != null; x = x.Padre)
+        {
+            if (x.Movimiento == Mov.Desliza) v += x.Eje.normalized * x.Cantidad;
+            else if (x.Movimiento == Mov.Rota) v = x.Pivote + Quaternion.AngleAxis(x.Cantidad, x.Eje) * (v - x.Pivote);
+        }
+        return v;
+    }
+
+    // Porcentaje de pixeles (6 vistas) cuya cara mas cercana mira hacia atras: Unity no la dibuja y se ve un agujero.
+    static float Invertidas(PlanoDePieza p)
+    {
+        const int L = 96; int total = 0, mal = 0;
+        foreach (var q in new[] { Quaternion.Euler(0, 0, 0), Quaternion.Euler(0, 90f, 0), Quaternion.Euler(0, 180f, 0), Quaternion.Euler(0, 270f, 0), Quaternion.Euler(-90f, 0, 0), Quaternion.Euler(-35f, 0, 0) * Quaternion.Euler(0, 45f, 0) })
+        {
+            var z = new float[L * L]; var atras = new bool[L * L]; for (int i = 0; i < z.Length; i++) z[i] = 1e9f;
+            p.Limites(out var a0, out var a1); var centro = (a0 + a1) * 0.5f; float e = Math.Max(0.001f, (a1 - a0).magnitude);
+            foreach (var g in p.Grupos)
+            {
+                if (g.OcultoEnReposo) continue;
+                foreach (var m in g.PorMaterial.Values)
+                    for (int i = 0; i + 2 < m.T.Count; i += 3)
+                    {
+                        Vector3 P(int k) { var v = q * (m.V[m.T[i + k]] - centro) / e; return new Vector3((v.x + 0.5f) * (L - 1), (v.y + 0.5f) * (L - 1), v.z); }
+                        Vector3 a = P(0), b = P(1), c = P(2);
+                        float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+                        if (Math.Abs(area) < 1e-5f) continue;
+                        bool trasera = Vector3.Cross(b - a, c - a).z > 0f;
+                        int x0 = Math.Max(0, (int)Math.Min(a.x, Math.Min(b.x, c.x))), x1 = Math.Min(L - 1, (int)Math.Max(a.x, Math.Max(b.x, c.x)) + 1);
+                        int y0 = Math.Max(0, (int)Math.Min(a.y, Math.Min(b.y, c.y))), y1 = Math.Min(L - 1, (int)Math.Max(a.y, Math.Max(b.y, c.y)) + 1);
+                        for (int y = y0; y <= y1; y++)
+                            for (int x = x0; x <= x1; x++)
+                            {
+                                float w0 = ((b.x - x) * (c.y - y) - (b.y - y) * (c.x - x)) / area, w1 = ((c.x - x) * (a.y - y) - (c.y - y) * (a.x - x)) / area, w2 = 1 - w0 - w1;
+                                if (w0 < 0f || w1 < 0f || w2 < 0f) continue;
+                                float d = w0 * a.z + w1 * b.z + w2 * c.z;
+                                int k = y * L + x;
+                                if (d < z[k] - 1e-5f) { z[k] = d; atras[k] = trasera; }
+                                else if (d < z[k] + 1e-5f && !trasera) atras[k] = false;
+                            }
+                    }
+            }
+            for (int i = 0; i < z.Length; i++) if (z[i] < 1e8f) { total++; if (atras[i]) mal++; }
+        }
+        return total == 0 ? 0f : 100f * mal / total;
     }
 
     static void Pixel(byte[] rgb, int w, int x, int y, int r, int g, int b)

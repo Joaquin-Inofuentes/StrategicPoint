@@ -187,12 +187,18 @@ namespace SP.Mil.Piezas.Vista
                     }
             }
             if (f.Si("pantalla"))
+            {
+                // biombo cortaviento plegado en tres hojas: las hojas se tocan en los postes (bisagras)
+                const float R = 0.74f;
+                Vector3 Poste(int i) { float a = (-75f + i * 50f) * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(a) * R, 0.33f, -Mathf.Cos(a) * R); }
                 c.Repetir(3, i =>
                 {
-                    float a = (-50f + i * 50f) * Mathf.Deg2Rad; var p = new Vector3(Mathf.Sin(a) * 0.78f, 0.32f, -Mathf.Cos(a) * 0.78f);
-                    c.Caja(Mat.Metal, p, new Vector3(0.58f, 0.6f, 0.035f), 0.008f, new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
-                    c.Cilindro(Mat.MetalOscuro, p + Vector3.up * 0.02f, 0.028f, 0.66f, Eje.Y, 6);
+                    Vector3 p = Poste(i), q = Poste(i + 1); float a = -50f + i * 50f;
+                    c.Caja(Mat.Metal, (p + q) * 0.5f, new Vector3((q - p).magnitude, 0.56f, 0.035f), 0.008f, new Vector3(0f, -a, 0f));
+                    c.Caja(Mat.MetalOscuro, (p + q) * 0.5f + Vector3.up * 0.29f, new Vector3((q - p).magnitude, 0.035f, 0.055f), 0.008f, new Vector3(0f, -a, 0f));
                 });
+                c.Repetir(4, i => c.Cilindro(Mat.MetalOscuro, Poste(i), 0.03f, 0.66f, Eje.Y, 6));
+            }
             if (f.Si("banco"))
             {
                 float x = f.Num("lejos", 0.85f) + 0.1f;

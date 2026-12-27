@@ -41,7 +41,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Simetrico(s => c.Caja(Mat.MetalOscuro, new Vector3(s * an * 0.5f, 0.025f, 0f), new Vector3(0.1f, 0.05f, 0.66f), 0.012f));
                 c.Caja(Mat.Acento, new Vector3(0f, 0.95f, -0.12f), new Vector3(an, 0.1f, 0.08f), 0.015f);
                 for (int i = 0; i < n; i++) Arma(c, new Vector3((i - (n - 1) * 0.5f) * 0.3f, 0.7f, 0f), Vector3.up, Vector3.forward, arma, 1.1f);
-                var t = c.NuevoGrupo("Traba", new Vector3(-an * 0.5f, 0.82f, 0.09f), Mov.Rota, Vector3.up, -110f);
+                var t = c.NuevoGrupo("Traba", new Vector3(-an * 0.5f, 0.82f, 0.09f), Mov.Rota, Vector3.forward, 85f);   // barrera que se levanta
                 c.En(t, () => { c.Barra(Mat.Amarillo, new Vector3(-an * 0.5f, 0.82f, 0.09f), new Vector3(an * 0.5f, 0.82f, 0.09f), 0.022f, 6); c.Caja(Mat.MetalOscuro, new Vector3(an * 0.5f - 0.04f, 0.82f, 0.09f), new Vector3(0.09f, 0.11f, 0.07f), 0.01f); });
                 c.Caja(Mat.Acento, new Vector3(-an * 0.5f, 0.82f, 0.02f), new Vector3(0.06f, 0.06f, 0.16f), 0.008f);
             }

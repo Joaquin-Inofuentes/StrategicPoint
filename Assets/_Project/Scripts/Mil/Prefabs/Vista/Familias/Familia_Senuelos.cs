@@ -128,9 +128,15 @@ namespace SP.Mil.Piezas.Vista
                     }
                 });
                 c.Caja(Mat.MetalOscuro, new Vector3(0f, 0.46f, 0f), new Vector3(1.0f, 0.2f, 2.6f), 0.08f);
-                c.Caja(Mat.Acento, new Vector3(0f, 0.98f, 0.95f), new Vector3(1.28f, 0.88f, 0.75f), 0.24f);
-                c.Caja(Mat.Acento, new Vector3(0f, 0.76f, 1.42f), new Vector3(0.9f, 0.45f, 0.4f), 0.16f);
-                c.Caja(Mat.Negro, new Vector3(0f, 1.17f, 1.33f), new Vector3(0.9f, 0.3f, 0.03f), 0f);
+                // cabina y capo en una sola silueta, apoyada en el chasis
+                c.Perfil(Mat.Acento, new[] { new Vector2(0.55f, 0.52f), new Vector2(1.5f, 0.52f), new Vector2(1.66f, 0.66f), new Vector2(1.66f, 0.94f), new Vector2(1.4f, 1.06f), new Vector2(1.22f, 1.52f), new Vector2(1.06f, 1.62f), new Vector2(0.66f, 1.62f), new Vector2(0.55f, 1.48f) }, 1.24f, 0f, 0.9f);
+                c.Caja(Mat.Negro, new Vector3(0f, 1.29f, 1.325f), new Vector3(0.94f, 0.36f, 0.04f), 0f, new Vector3(-21f, 0f, 0f));
+                c.Caja(Mat.MetalOscuro, new Vector3(0f, 0.6f, 1.66f), new Vector3(1.26f, 0.14f, 0.12f), 0.04f);
+                c.Simetrico(s =>
+                {
+                    c.Caja(Mat.Negro, new Vector3(s * 0.595f, 1.27f, 0.88f), new Vector3(0.04f, 0.32f, 0.42f), 0f);
+                    c.Cilindro(Mat.Amarillo, new Vector3(s * 0.4f, 0.82f, 1.67f), 0.08f, 0.03f, Eje.Z, 8);
+                });
                 c.Frente(Mat.Tela, new[] { new Vector2(-0.68f, 0.58f), new Vector2(0.68f, 0.58f), new Vector2(0.68f, 1.3f), new Vector2(0.45f, 1.62f), new Vector2(-0.45f, 1.62f), new Vector2(-0.68f, 1.3f) }, 1.7f, -0.5f, 0.94f);
                 for (int i = 0; i < 3; i++) c.Caja(Mat.Cuero, new Vector3(0f, 1.63f, -1.1f + i * 0.6f), new Vector3(0.92f, 0.03f, 0.09f), 0f);
             }
