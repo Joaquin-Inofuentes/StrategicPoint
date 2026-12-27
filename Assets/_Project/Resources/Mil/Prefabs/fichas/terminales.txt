@@ -1,0 +1,10 @@
+@clase=Interactuable
+terminales-01|1401|E:base=columna;pantalla=plana;teclado=bandeja;extra=camara;asiento=0;accion=consultar;estados=2;efecto=ninguno|D:usos=0;texto=Consultar_terminal|C:paleta=Gris;nombre=Atalaya|consulta
+terminales-02|1408|E:base=pedestal;pantalla=doble;teclado=inclinado;extra=antena;asiento=0;accion=transmitir;estados=3;efecto=senal|D:radio=12;texto=Transmitir_datos|C:paleta=Azul;nombre=Enlace Gemelo|enlace
+terminales-03|1415|E:base=gabinete;pantalla=crt;teclado=botonera;extra=cables;asiento=0;accion=reiniciar;estados=3;efecto=luz|D:radio=10;texto=Reiniciar_sistema|C:paleta=Arena;nombre=Archivo Viejo|retro
+terminales-04|1422|E:base=tripode;pantalla=holograma;teclado=ninguno;extra=cables;asiento=0;accion=proyectar;estados=2;efecto=senal|D:radio=15;texto=Proyectar_mapa|C:paleta=Oliva;nombre=Oraculo de Campo|holo
+terminales-05|1429|E:base=atril;pantalla=triple;teclado=bandeja;extra=parlantes;asiento=1;accion=vigilar;estados=2;efecto=senal|D:radio=20;texto=Vigilar_sector|C:paleta=Naranja;nombre=Mirador Triple|vigilancia
+terminales-06|1436|E:base=gabinete;pantalla=plana;teclado=inclinado;extra=impresora;asiento=0;accion=imprimir;estados=2;efecto=municion|D:usos=3;texto=Imprimir_vale|C:paleta=Verde;nombre=Intendente|logistica
+terminales-07|1443|E:base=pedestal;pantalla=columna_alta;teclado=botonera;extra=parlantes;asiento=0;accion=anunciar;estados=2;efecto=senal|D:radio=18;texto=Anunciar_alerta|C:paleta=Rojo;nombre=Pregonero|alerta
+terminales-08|1450|E:base=columna;pantalla=crt;teclado=ninguno;extra=visera;asiento=0;accion=leer;estados=2;efecto=ninguno|D:usos=1;texto=Leer_bitacora|C:paleta=Amarillo;nombre=Cronista|bitacora
+terminales-09|1457|E:base=atril;pantalla=plana;teclado=botonera;extra=antena;asiento=1;accion=hackear;estados=4;efecto=captura|D:usos=1;texto=Hackear_enlace|C:paleta=MetalOscuro;nombre=Intruso|hack

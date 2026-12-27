@@ -19,6 +19,15 @@ namespace SP.Zombis
 
         public ReplicaDeMundo(Transform raiz) => this.raiz = raiz;
 
+        // Dos maquinas con distinto bestiario no pueden jugar juntas: se compara al entrar a la sala.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void AnunciarContenido() => SP.Red.SesionEnRed.HuellaDeContenido = () =>
+        {
+            int h = 17;
+            foreach (var f in CatalogoDeEnemigos.Todos) foreach (var c in f.Id) h = unchecked(h * 31 + c);
+            return h;
+        };
+
         public static byte Byte(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v), 0, 255);
 
         static Tipo TipoDe(Infectado i) =>
@@ -93,8 +102,9 @@ namespace SP.Zombis
                 case Tipo.Farolero: return Infectado.Crear<InfectadoFarolero>(padre, k, "Farolero");
                 case Tipo.Mojon: return Infectado.Crear<InfectadoMojon>(padre, k, "Mojon");
                 case Tipo.Jefe: return Infectado.Crear<JefeDeOlas>(padre, k, "Jefe");
-                case Tipo.Bestia: return InfectadoDeBestiario.Crear(padre, CatalogoDeEnemigos.Todos[b.Ficha], k);
-                default: return Infectado.Crear(padre, k);
+                case Tipo.Bestia: return b.Ficha < CatalogoDeEnemigos.Todos.Count ? InfectadoDeBestiario.Crear(padre, CatalogoDeEnemigos.Todos[b.Ficha], k) : null;
+                case Tipo.Salado: return Infectado.Crear(padre, k);
+                default: return null;   // un tipo que esta version no conoce
             }
         }
 
@@ -105,7 +115,12 @@ namespace SP.Zombis
             foreach (var b in e.Infectados)
             {
                 presentes.Add(b.Indice);
-                if (!Replicas.TryGetValue(b.Indice, out var inf)) { Replicas[b.Indice] = inf = Crear(b); AlCrear?.Invoke(inf); }
+                if (!Replicas.TryGetValue(b.Indice, out var inf))
+                {
+                    inf = Crear(b);
+                    if (inf == null) continue;
+                    Replicas[b.Indice] = inf; AlCrear?.Invoke(inf);
+                }
                 if (!inf.gameObject.activeSelf) inf.Aparecer(b.Pos.Valor);
                 if (b.Tipo != 0 && !especiales.Contains(inf)) especiales.Add(inf);
                 inf.transform.SetPositionAndRotation(b.Pos.Valor, Quaternion.Euler(0f, b.Rumbo * (360f / 256f), 0f));

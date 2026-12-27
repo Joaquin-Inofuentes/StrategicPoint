@@ -16,6 +16,8 @@ namespace SP.Zombis
         readonly IMundoEnRed mundo;
         float reloj;
         uint aplicado, predicho;
+        bool avisado;
+        public int Descartados { get; private set; }         // mensajes del anfitrion que no se pudieron leer
         public bool Predecir = true;                          // cliente: mueve ya a su superviviente y corrige con cada foto
 
         public EstadoDeRed Replica { get; private set; }
@@ -65,13 +67,30 @@ namespace SP.Zombis
             if (Sesion.NumeroDelUltimoEstado != aplicado)
             {
                 aplicado = Sesion.NumeroDelUltimoEstado;
-                Replica = EstadoDeRed.Leer(Sesion.UltimoEstado);
-                mundo?.Replicar(Replica);
-                AlReplicar?.Invoke(Sesion.UltimoEstado);
-                predicho = Sesion.Confirmado;   // la foto trae lo que ya aplico la autoridad: se repite lo que falta
+                // Una foto mala (cortada, o de otra version) se descarta: la siguiente la reemplaza.
+                try
+                {
+                    Replica = EstadoDeRed.Leer(Sesion.UltimoEstado);
+                    mundo?.Replicar(Replica);
+                    AlReplicar?.Invoke(Sesion.UltimoEstado);
+                    predicho = Sesion.Confirmado;   // la foto trae lo que ya aplico la autoridad: se repite lo que falta
+                }
+                catch (Exception e) when (EsDeLectura(e)) { Descartar(e); }
             }
             PredecirLoPropio();
-            while (Sesion.Eventos.Count > 0) Atender(Sesion.Eventos.Dequeue());
+            while (Sesion.Eventos.Count > 0)
+                try { Atender(Sesion.Eventos.Dequeue()); }
+                catch (Exception e) when (EsDeLectura(e)) { Descartar(e); }
+        }
+
+        static bool EsDeLectura(Exception e) => e is IOException || e is ArgumentException || e is IndexOutOfRangeException;
+
+        void Descartar(Exception e)
+        {
+            Descartados++;
+            if (avisado) return;
+            avisado = true;
+            Debug.LogWarning("[Red] mensaje del anfitrion ilegible: " + e.Message);
         }
 
         void PredecirLoPropio()

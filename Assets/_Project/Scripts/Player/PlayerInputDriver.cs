@@ -1771,7 +1771,7 @@ namespace SP.Player
             // Ronda 13 (T5): antes de empezar, el texto y la pista son la unica guia; mientras se mantiene [E] queda SOLO el engranaje de la mira.
             if (!KeyBindings.IsPressed(KeyBindings.Interactuar))
             {
-                SetInstructionText($"Mantener [E] para revivir a {caido.DisplayName}");
+                SetInstructionText($"Mantener [E] para revivir a {caido.DisplayName.Substring(caido.DisplayName.LastIndexOf('_') + 1)}");   // "Soldado_2_Kes" -> "Kes"
                 DetenerAnimacionDeRevivir();
                 EngranajeDeRevivir.Ocultar();
                 return;

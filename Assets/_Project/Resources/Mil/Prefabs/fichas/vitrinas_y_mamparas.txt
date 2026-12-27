@@ -1,0 +1,10 @@
+@clase=Destructible
+vitrinas_y_mamparas-01|2100|E:tipo=pedestal;contenido=copa;accion=romper;estados=2;efecto=senal|D:texto=Romper_vitrina;vida=30;radio=6|C:paleta=MaderaOscura;nombre=El trofeo|vidrio
+vitrinas_y_mamparas-02|2107|E:tipo=mostrador;contenido=joyas;accion=saquear;estados=2;efecto=senal|D:texto=Romper_mostrador;vida=35;radio=8|C:paleta=Madera;nombre=Mostrador del joyero|vidrio
+vitrinas_y_mamparas-03|2114|E:tipo=oficina;paneles=3;accion=romper;estados=2;efecto=ninguno|D:texto=Romper_mampara;vida=40|C:paleta=Azul;nombre=Mampara de oficina|vidrio,mampara
+vitrinas_y_mamparas-04|2121|E:tipo=biombo;paneles=4;accion=tumbar;estados=2;efecto=ninguno|D:texto=Romper_biombo;vida=30|C:paleta=Rojo;nombre=Biombo plegado|vidrio,mampara
+vitrinas_y_mamparas-05|2128|E:tipo=ventanal;paneles=3;accion=reventar;estados=2;efecto=ninguno|D:texto=Reventar_ventanal;vida=60|C:paleta=Blanco;nombre=Ventanal de guardia|estructura
+vitrinas_y_mamparas-06|2135|E:tipo=tubo;contenido=cristal;accion=liberar;estados=2;efecto=explosion|D:texto=Liberar_muestra;vida=90;radio=4;cantidad=35|C:paleta=Acero;nombre=Tubo de contencion|estructura
+vitrinas_y_mamparas-07|2142|E:tipo=rodante;paneles=3;accion=astillar;estados=2;efecto=ninguno|D:texto=Astillar_blindaje;vida=160|C:paleta=Oliva;nombre=Mampara rodante|vidrio,blindado
+vitrinas_y_mamparas-08|2149|E:tipo=armario;contenido=botellas;accion=romper;estados=2;efecto=ninguno|D:texto=Romper_vitrina;vida=45|C:paleta=Madera;nombre=Botellero antiguo|vidrio
+vitrinas_y_mamparas-09|2156|E:tipo=taquilla;paneles=3;accion=asaltar;estados=2;efecto=senal|D:texto=Romper_taquilla;vida=80;radio=10|C:paleta=Verde;nombre=Taquilla del portero|estructura

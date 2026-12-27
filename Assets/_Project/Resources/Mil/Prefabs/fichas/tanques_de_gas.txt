@@ -1,0 +1,10 @@
+@clase=Destructible
+tanques_de_gas-01|1201|E:forma=garrafa;protector=collar;valvula=volante;accion=abrir;estados=2;efecto=explosion|D:texto=Abrir_garrafa;usos=1;vida=40;radio=4;cantidad=60|C:paleta=Naranja;nombre=Garrafa de cocina|gas
+tanques_de_gas-02|1202|E:forma=cilindros;cantidad=3;protector=capuchon;valvula=volante;accion=volcar;estados=2;efecto=explosion|D:texto=Volcar_cilindros;usos=1;vida=80;radio=5;cantidad=90|C:paleta=Verde;nombre=Cilindros de taller|gas
+tanques_de_gas-03|1203|E:forma=bala;protector=ninguno;valvula=manometro;tuberia=1;accion=purgar;estados=2;efecto=explosion|D:texto=Purgar_tanque;usos=1;vida=220;radio=9;cantidad=140|C:paleta=Blanco;nombre=Salchicha de propano|gas,estructura
+tanques_de_gas-04|1204|E:forma=esfera;protector=jaula;valvula=doble;tuberia=1;accion=sobrecargar;estados=2;efecto=explosion|D:texto=Sobrecargar;usos=1;vida=320;radio=11;cantidad=180|C:paleta=Gris;nombre=Gran esfera|gas,estructura
+tanques_de_gas-05|1205|E:forma=rack;cantidad=4;protector=capuchon;valvula=volante;accion=romper;estados=2;efecto=explosion|D:texto=Romper_jaula;usos=1;vida=150;radio=7;cantidad=120|C:paleta=Azul;nombre=Jaula de reparto|gas
+tanques_de_gas-06|1206|E:forma=carro;protector=ninguno;valvula=manometro;accion=encender;estados=2;efecto=explosion|D:texto=Encender_soplete;usos=1;vida=70;radio=4;cantidad=70|C:paleta=Azul;nombre=Carro soldador|gas
+tanques_de_gas-07|1207|E:forma=criogenico;protector=ninguno;valvula=manometro;accion=ventear;estados=2;efecto=trampa|D:texto=Ventear_gas;usos=1;vida=130;radio=4;cantidad=25|C:paleta=Metal;nombre=Termo criogenico|frio
+tanques_de_gas-08|1208|E:forma=remolque;protector=jaula;valvula=doble;accion=desenganchar;estados=2;efecto=explosion|D:texto=Soltar_remolque;usos=1;vida=180;radio=7;cantidad=120|C:paleta=Amarillo;nombre=Remolque cisterna|gas,estructura
+tanques_de_gas-09|1209|E:forma=torre;protector=collar;valvula=manometro;tuberia=1;accion=despresurizar;estados=2;efecto=explosion|D:texto=Cerrar_llave;usos=1;vida=260;radio=8;cantidad=150|C:paleta=Arena;nombre=Columna de presion|gas,estructura
