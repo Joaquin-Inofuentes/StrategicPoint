@@ -78,6 +78,8 @@ namespace SP.Moba
         {
             var (a, c) = Equipos(semilla, Elegido);
             Sim = new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida);
+            Sim.Registro = GameLog.Line;
+            Sim.SinPlanificador = !SP.Ai.Goap.InterruptorGoap.Activo;   // mismo -goapoff y misma opcion que los demas modos
             Yo = Sim.Heroes[0];
             Yo.Bot.Activo = false;
             Yo.ElijeSusRangos = true;
