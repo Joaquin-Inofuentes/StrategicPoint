@@ -123,7 +123,9 @@ namespace SP.Zombis.Olas
             CrearUsables();
             Chapas = FormulaDeOlas.ChapasIniciales;
             Reloj = SegundosDePreparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
             Estado = EstadoDeOlas.Preparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
         }
 
         void Hornear()

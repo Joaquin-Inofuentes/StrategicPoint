@@ -244,6 +244,19 @@ namespace SP.EditorTools
             Arco<MisionArtillero>(-90f, new Vector2(-70f, 70f), new Vector2(-60f, 8f)),
         }.Where(x => x != null).ToList();
 
+        static string Recalienta<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            float t = 0f;
+            for (; t < 20f && !s.Recalentado; t += DtSec) s.Paso(new Control { Disparar = true }, DtSec);
+            if (!s.Recalentado || t < 3f) return $"{s.Id}: con el gatillo apretado se recalienta a los {t:0.0}s (recalentada={s.Recalentado})";
+            for (float e = 0f; e < 3f; e += DtSec) s.Paso(new Control(), DtSec);
+            return s.Recalentado ? s.Id + ": no se enfria" : null;
+        });
+
+        [Coherencia("COH-SEC-13 el arma se recalienta con fuego seguido y se enfria al soltar")]
+        static List<string> SecuenciasRecalientan() =>
+            new[] { Recalienta<MisionMoto>(), Recalienta<MisionLancha>(), Recalienta<MisionArtillero>() }.Where(x => x != null).ToList();
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {

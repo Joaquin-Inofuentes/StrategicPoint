@@ -37,6 +37,7 @@ namespace SP.Bestiario
             var p = go.AddComponent<PantallaDeBestiario>();
             p.molde = molde;
             p.Armar(volver);
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(p);
             return p;
         }
 

@@ -366,7 +366,8 @@ namespace SP.Secuencias
         {
             fogonazo.enabled = false;
             proximoTiro -= dt;
-            Calor = Mathf.Max(0f, Calor - dt * 0.42f);
+            // Con el gatillo apretado casi no enfria: unos segundos de fuego seguido la recalientan.
+            Calor = Mathf.Max(0f, Calor - dt * (c.Disparar && !Recalentado ? 0.1f : 0.42f));
             if (Recalentado && Calor < 0.35f) Recalentado = false;
             var blanco = EnLaMira(out float dist);
             Hud.Mira(blanco != null);
@@ -378,7 +379,7 @@ namespace SP.Secuencias
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;
-            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.035f);
+            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.055f);
             if (blanco == null) return;
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
@@ -433,7 +434,7 @@ namespace SP.Secuencias
                 b.Aviso = -1f; b.Reloj = b.Cadencia;
                 Piezas.Borrar(b.Marca.gameObject);
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva;
-                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.09f);
+                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
                 if (b.AlEscoltado) HerirEscoltado(b.Dano);
                 else if (pega) Herir(b.Dano);
@@ -482,6 +483,7 @@ namespace SP.Secuencias
 
         protected void Disparo(Vector3 a, Vector3 b, Material m, float ancho)
         {
+            SP.Vfx.VfxModos.Tiro(a, b);
             Trazo t = null;
             foreach (var x in trazos) if (x.Queda <= 0f) { t = x; break; }
             if (t == null)
@@ -544,8 +546,10 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         void Update()
         {
