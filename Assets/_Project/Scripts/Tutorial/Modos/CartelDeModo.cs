@@ -20,6 +20,10 @@ namespace SP.Tutorial.Modos
         public const Key TeclaDeSaltar = Key.Backspace;
         public const string TextoDeSaltar = "[RETROCESO] SALTAR";
 
+        public static CartelDeModo Actual { get; private set; }   // uno solo por escena
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => Actual = null;
+
         public PrimerosPasos Tutorial { get; private set; }
         public RectTransform Panel { get; private set; }
         Func<bool> visible;
@@ -38,6 +42,7 @@ namespace SP.Tutorial.Modos
             c.Tutorial = tutorial; c.visible = visible;
             c.Armar(esquina, desplazamiento);
             c.Mostrar();
+            Actual = c;
             return c;
         }
 
@@ -211,13 +216,14 @@ namespace SP.Tutorial.Modos
 
     public static class Enganche
     {
+        public const string ArgumentoDeCaptura = "-tutcaptura";   // las capturas corren en modo batch y si quieren el cartel
         public static bool Corresponde(string id) => !GuardadoDeModos.Visto(id);
 
         // Punto comun de los enganches de cada modo: solo en juego y solo si no se vio.
         public static void Mostrar(Component modo, PrimerosPasos tutorial, Esquina esquina, float desplazamiento = 0f, Func<bool> visible = null)
         {
-            if (!Application.isPlaying || (Application.isBatchMode && !CapturaDeModos.Activa) || !Corresponde(tutorial.Id)) return;
-            var viejo = UnityEngine.Object.FindAnyObjectByType<CartelDeModo>();
+            if (!Application.isPlaying || (Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), ArgumentoDeCaptura) < 0) || !Corresponde(tutorial.Id)) return;
+            var viejo = CartelDeModo.Actual;
             if (viejo != null) UnityEngine.Object.Destroy(viejo.gameObject);
             // Dentro de otro lienzo (la pantalla del bestiario) no seria un lienzo propio: queda suelto y atado a su duenio.
             bool enLienzo = modo.GetComponentInParent<Canvas>() != null;

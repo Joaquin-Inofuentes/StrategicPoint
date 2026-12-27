@@ -33,3 +33,6 @@ Código: `S/Tutorial/Modos/`. El "polígono" del encargo no existe en el código
 2. `SC_Moba` tampoco está en el repositorio ni en la lista de compilación; el botón del menú no tendría escena que cargar.
 3. En las tres secuencias el arma no llega a recalentar: entre tiros se enfría más de lo que se calienta
    (moto y lancha: +0,028 contra −0,046; helicóptero: +0,022 contra −0,032). Por eso el texto no lo menciona.
+4. La suite (`HeadlessTestRunner.RunAll`) da FALLO con 4 chequeos: `Resources.Load` directo (`Historia/EscenaDeHistoria.cs`,
+   `Ambiente/Peligros/KitDeAmbiente.cs`), `Transform.Find` 157 de 144, búsquedas globales 41 de 39 y reintentos 1 de 0. En los
+   detalles no figura ningún archivo de `Tutorial/Modos`. No la corrí sin mis cambios para comparar.
