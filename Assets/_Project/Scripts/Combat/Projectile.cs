@@ -395,6 +395,8 @@ namespace SP.Combat
             var puntoDeImpacto = transform.position;
             // R20 (#995): los soldados se buscan solo HASTA la primera pared del tramo (un enemigo pegado a la pared sigue recibiendo el tiro).
             bool hayMundo = BuscarChoqueDelMundo(posPrevia, out var puntoMundo, out var normalMundo, out var colMundo);
+            // Bestias neutrales del bestiario (apagadas de fabrica: sin ellas devuelve false).
+            if (SP.Bestiario.NeutralesDeBestiario.Bala(posPrevia, transform.position, damage, ownerId, hayMundo ? puntoMundo : (Vector3?)null)) { Expire(); return; }
             var hit = BuscarBlancoEnElTramo(posPrevia, hayMundo ? puntoMundo : transform.position, ref puntoDeImpacto);
 
             if (hit != null)

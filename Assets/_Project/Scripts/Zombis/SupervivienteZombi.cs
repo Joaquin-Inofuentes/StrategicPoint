@@ -206,6 +206,7 @@ namespace SP.Zombis
             if (!SeLevantaSolo) Balas--;
             Vector3 ojos = transform.position + Vector3.up * (EnPie ? AlturaDeOjos : -0.2f);
             Vector3 dir = Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward;
+            dir = SP.Ambiente.Viento.DesviarTiro(ojos, dir);   // [sub12] sin peligros de ambiente no cambia nada
             // El primer golpe que no sea otro superviviente (sin fuego amigo en esta version).
             int n = Physics.RaycastNonAlloc(ojos, dir, golpes, 80f, ~0, QueryTriggerInteraction.Ignore);
             int mejor = -1;

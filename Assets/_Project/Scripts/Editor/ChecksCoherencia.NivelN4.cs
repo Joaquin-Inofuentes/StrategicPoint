@@ -86,8 +86,8 @@ namespace SP.EditorTools
             if (d == null) return fallas;
             d.Iniciar();
             var claves = new List<string>();
-            for (int i = 0; i < 10 && !d.Terminado; i++) { claves.Add(d.Clave); d.ForzarSiguiente(); }
-            string esperado = "N4/infiltrar,N4/sabotear_1,N4/sabotear_2,N4/sabotear_3,N4/huir,N4/extraer";
+            for (int i = 0; i < 24 && !d.Terminado; i++) { claves.Add(d.Clave); d.ForzarSiguiente(); }
+            string esperado = "N4/infiltrar,N4/vigias,N4/sabotear_1,N4/planos,N4/sabotear_2,N4/generador,N4/sabotear_3,N4/patio_oeste,N4/noroeste,N4/explanada,N4/patio_este,N4/muelle,N4/brecha,N4/porton,N4/huir,N4/extraer";
             if (string.Join(",", claves) != esperado) fallas.Add("fases: " + string.Join(",", claves));
             if (!d.Victoria) fallas.Add("ForzarSiguiente no gana el nivel");
             if (d.CargasColocadas != 3) fallas.Add("cargas colocadas: " + d.CargasColocadas);
@@ -95,7 +95,7 @@ namespace SP.EditorTools
             // Derrota por tiempo en la huida.
             d = AbrirN4(fallas);
             d.Iniciar();
-            for (int i = 0; i < 4; i++) d.ForzarSiguiente();
+            while (!d.Clave.EndsWith("/" + Nivel4_RefineriaEnLlamas.FaseDeHuida) && !d.Terminado) d.ForzarSiguiente();
             for (float t = 0f; t < Nivel4_RefineriaEnLlamas.SegundosDeHuida + 2f && !d.Terminado; t += 0.5f) d.Tick(0.5f);
             if (!d.Terminado || d.Victoria) fallas.Add("agotar el tiempo de huida no derrota");
             if (d.Cerrados != 3) fallas.Add("caminos cerrados en la huida: " + d.Cerrados);

@@ -537,7 +537,9 @@ namespace SP.Zombis
             return l != null ? Flujo(l.transform.position) : 0f;
         }
 
-        public bool EnElRefugio(Vector3 p) =>
+        public bool EnElRefugio(Vector3 p) => AdentroDelRefugio(new EstadoDeRed.Punto(p).Valor);   // en cm, como viaja por la red
+
+        bool AdentroDelRefugio(Vector3 p) =>
             Mathf.Abs(p.x - CentroDelRefugio.x) <= TamanoDelRefugio.x * 0.5f && Mathf.Abs(p.z - CentroDelRefugio.z) <= TamanoDelRefugio.z * 0.5f;
 
         public virtual Vector3 LugarEnElRefugio(int k) => CentroDelRefugio + new Vector3(-2.4f + 1.6f * k, 0f, 1.5f);
@@ -638,13 +640,15 @@ namespace SP.Zombis
             var guia = Automatico || !Supervivientes[0].Vivo ? Lider() : null;
             for (int i = 0; i < 4; i++)
             {
-                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
+                cegado[i] = Salmuera.Secar(cegado[i], dt, i);
                 if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
             }
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
                 if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
+                // La linterna de una persona remota viaja en su comando.
+                if (Sesion.Actual.EsRemoto(i) && Sesion.Actual.TryComando(i, out var remoto)) s.Linterna = !remoto.SinLuz;
                 var antes = s.Estado;
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }
@@ -655,6 +659,7 @@ namespace SP.Zombis
             porRetirar.Clear();
             foreach (var e in Especiales) { e.Paso(dt, Supervivientes); if (e.Muerto > HordaZombi.SegundosDeCuerpoEnElPiso) porRetirar.Add(e); }
             foreach (var e in porRetirar) { e.Retirar(); Especiales.Remove(e); contadas.Remove(e); Destruir(e.gameObject); }
+            SP.Bestiario.BestiarioEnCampana.Paso(this, dt);   // apagado de fabrica
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {

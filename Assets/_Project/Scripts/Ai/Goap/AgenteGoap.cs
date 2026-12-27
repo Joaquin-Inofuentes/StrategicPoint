@@ -16,7 +16,8 @@ namespace SP.Ai.Goap
         const float SegundosEntrePercepciones = 0.3f;
         const float SegundosDeRadio = 1.2f;
         const float SegundosMaximosDeAccion = 9f;
-        const float SegundosDeCombateDelegado = 4f;   // despues se replanifica con la situacion nueva
+        const float SegundosDeCombateDelegado = 4f;
+        const float SegundosEntreReplanes = 2.5f;   // despues se replanifica con la situacion nueva
         const float DistanciaParaReanimar = 1.8f;
 
         Soldier self;
@@ -33,6 +34,9 @@ namespace SP.Ai.Goap
         Collider duenoDeCobertura;
         readonly float[] costos = new float[16];
         Meta metaDelPlan, metaPedida;
+        ulong hechosPedidos, actosAnotados;
+        float pedidoEn;
+        public float CostoDelPlan { get; private set; }
 
         // Para el visor y las pruebas.
         public Meta Meta => metaDelPlan;
@@ -88,10 +92,11 @@ namespace SP.Ai.Goap
                 proximaPercepcion = reloj + SegundosEntrePercepciones + (self.Id % 7) * 0.01f;
                 Percibir();
                 var meta = DominioDeSoldado.ElegirMeta(hechos, situacion, perfil);
-                if (meta != Meta.Ninguna && (!TienePlan || meta != metaDelPlan)) { metaPedida = meta; ServicioGoap.Pedir(this); }
+                // Se replanifica sin plan, al cambiar la meta o un hecho, o cada SegundosEntreReplanes.
+                if (meta != Meta.Ninguna && (!TienePlan || meta != metaDelPlan || hechos != hechosPedidos || reloj - pedidoEn >= SegundosEntreReplanes))
+                { metaPedida = meta; hechosPedidos = hechos; pedidoEn = reloj; ServicioGoap.Pedir(this); }
                 else if (meta == Meta.Ninguna && TienePlan) AbandonarPlan();
             }
-            ServicioGoap.BombearUnaVezPorCuadro();
             return TienePlan && Ejecutar(dt);
         }
 
@@ -143,6 +148,8 @@ namespace SP.Ai.Goap
                 e |= Hechos.HayCaido;
                 if (situacion.DistanciaAlCaido <= DistanciaParaReanimar) e |= Hechos.JuntoAlCaido;
             }
+            var arma = self.Weapon;
+            if (arma != null && (arma.CurrentAmmo <= 0 || arma.IsReloading)) e |= Hechos.SinMunicion;
             hechos = e;
         }
 
@@ -169,11 +176,19 @@ namespace SP.Ai.Goap
             if (p.Estado != Busqueda.Exito) { AbandonarPlan(); return; }
             // Mismo primer paso que el que se esta ejecutando: no reinicia la accion.
             bool sigue = TienePlan && p.LargoDelPlan > 0 && p.AccionDelPlan(0) == plan[paso];
+            if (!sigue && progreso > 0f) AccionesEnCurso.Terminar(self);
             largo = p.LargoDelPlan;
-            for (int i = 0; i < largo; i++) plan[i] = p.AccionDelPlan(i);
+            ulong actos = (ulong)metaPedida;
+            for (int i = 0; i < largo; i++) { plan[i] = p.AccionDelPlan(i); actos = actos * 16UL + (ulong)(plan[i] + 1); }
             paso = 0;
             metaDelPlan = metaPedida;
+            CostoDelPlan = p.CostoDelPlan;
             Version++;
+            if (actos != actosAnotados)   // plan distinto del anterior
+            {
+                actosAnotados = actos;
+                ServicioGoap.Anotar(new ServicioGoap.PlanAnotado { Agente = this, Meta = metaDelPlan, Actos = actos, Largo = largo, Costo = CostoDelPlan });
+            }
             if (!sigue) EmpezarPaso();
         }
 
@@ -205,7 +220,7 @@ namespace SP.Ai.Goap
             var acto = (Acto)plan[paso];
             bool delegado = acto == Acto.Avanzar || acto == Acto.Disparar || acto == Acto.DispararCubierto || acto == Acto.DispararDeFlanco;
             if (reloj - inicioDeAccion > (delegado ? SegundosDeCombateDelegado : SegundosMaximosDeAccion)) { AbandonarPlan(); return false; }
-            bool necesitaAmenaza = acto != Acto.IrAlCaido && acto != Acto.Reanimar;
+            bool necesitaAmenaza = acto != Acto.IrAlCaido && acto != Acto.Reanimar && acto != Acto.Recargar && acto != Acto.RecargarCubierto;
             if (necesitaAmenaza && (amenaza == null || !amenaza.Health.IsAlive || !amenaza.gameObject.activeInHierarchy)) { AbandonarPlan(); return false; }
 
             switch (acto)
@@ -241,6 +256,17 @@ namespace SP.Ai.Goap
                         self.Motor.SetCrouching(true);
                         SiguientePaso();
                     }
+                    return true;
+
+                case Acto.Recargar:
+                case Acto.RecargarCubierto:
+                    var arma = self.Weapon;
+                    if (arma == null) { AbandonarPlan(); return false; }
+                    self.Motor.SetCrouching(true);
+                    if (amenaza != null) self.Motor.LookTowards(amenaza.transform.position, dt);
+                    if (arma.IsReloading) return true;
+                    if (arma.CurrentAmmo > 0) { self.Motor.SetCrouching(false); SiguientePaso(); return true; }
+                    if (!arma.Reload()) { AbandonarPlan(); return false; }
                     return true;
 
                 case Acto.PedirRefuerzos:

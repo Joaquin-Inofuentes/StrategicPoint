@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 4, "Via muerta": playa ferroviaria de cargas. Llevar la bateria a la locomotora entre dos, armar los cambios de via desde la
     // cabina con un companero en tierra y aguantar mientras el motor toma temperatura. El grupo sale en el furgon de cola.
-    public sealed class NivelViaMuerta : NivelDeLaLinea
+    public sealed partial class NivelViaMuerta : NivelDeLaLinea
     {
         public const float SegundosDeArranque = 55f;
 
@@ -22,7 +22,7 @@ namespace SP.Zombis
         public PuzleZona Arranque { get; private set; }
 
         public override int Capitulo => 4;
-        public override string TituloDelCapitulo => "CAPITULO 4 · VÍA MUERTA";
+        public override string TituloDelCapitulo => "CAPITULO 4 · VIA MUERTA";
         public override Toma[] Intro => HistoriaDeLaLinea.IntroDeLaVia;
         public override Toma[] Final => HistoriaDeLaLinea.FinalDeLaVia;
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1f, 1.05f, 91.6f), new Vector3(0.8f, 1.05f, 91.2f), new Vector3(-1.6f, 1.05f, 93.4f), new Vector3(1.6f, 1.05f, 93.2f) };

@@ -13,7 +13,9 @@ namespace SP.Zombis
         Text objetivo, aviso, cartel, municion, pista, subtitulo, quien, saltar, titulo, grande;
         readonly Text[] nombre = new Text[4];
         readonly Image[] barra = new Image[4];
-        Image dano, progreso, progresoFondo, negro, mira, ceguera;
+        Image dano, progreso, progresoFondo, negro, mira;
+        Salmuera salmuera;
+        public MarcadoresZombi Marcadores { get; private set; }
         GameObject pausa, final;
         Text textoFinal;
         float cartelHasta, danoActual;
@@ -42,10 +44,13 @@ namespace SP.Zombis
             raiz = (RectTransform)transform;
 
             dano = Panel(raiz, "Dano", new Color(0.6f, 0f, 0f, 0f), Vector2.zero, Vector2.one);
-            ceguera = Panel(raiz, "Salmuera", new Color(0.86f, 0.92f, 0.95f, 0f), Vector2.zero, Vector2.one);
+            salmuera = new Salmuera(raiz);
             juego = Vacio(raiz, "Juego");
-            objetivo = Texto(juego, 22, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(900f, 30f), Color.white);
-            pista = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(900f, 26f), new Color(1f, 0.85f, 0.4f));
+            Marcadores = new MarcadoresZombi(juego);
+            // Anclados por arriba: un objetivo de dos lineas crece hacia abajo y la pista se corre.
+            objetivo = Texto(juego, 22, new Vector2(0.5f, 1f), new Vector2(0f, -MargenDeArriba), new Vector2(900f, 30f), Color.white, TextAnchor.UpperCenter);
+            pista = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(900f, 26f), new Color(1f, 0.85f, 0.4f), TextAnchor.UpperCenter);
+            objetivo.rectTransform.pivot = pista.rectTransform.pivot = new Vector2(0.5f, 1f);
             cartel = Texto(juego, 22, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(900f, 30f), new Color(1f, 0.9f, 0.6f));
             aviso = Texto(juego, 20, new Vector2(0.5f, 0.36f), Vector2.zero, new Vector2(700f, 30f), Color.white);
             progresoFondo = Panel(juego, "ProgresoFondo", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 0.32f), new Vector2(0.5f, 0.32f), new Vector2(224f, 14f));
@@ -112,11 +117,20 @@ namespace SP.Zombis
 
         public void Cartel(string s) { cartel.text = s; cartelHasta = 4f; }
         public void Golpe(float fuerza) => danoActual = Mathf.Min(0.45f, danoActual + fuerza);
+        public const float MargenDeArriba = 16f;
         // Salmuera del Odre en los ojos: tapa la vista y se va en el ultimo segundo y medio.
-        public void Ceguera(float segundos) => ceguera.color = new Color(0.86f, 0.92f, 0.95f, Mathf.Clamp01(segundos / 1.5f) * 0.82f);
+        public void Ceguera(float segundos) => salmuera.Poner(segundos);
+
+        public void PonerObjetivo(string texto, string deLaPista)
+        {
+            objetivo.text = texto;
+            pista.text = deLaPista;
+            pista.rectTransform.anchoredPosition = new Vector2(0f, -(MargenDeArriba + Mathf.Max(30f, objetivo.preferredHeight) + 4f));
+        }
 
         public void Negro(float a) => negro.color = new Color(0f, 0f, 0f, a);
-        public void Grande(string s) => grande.text = s;
+        // Un mensaje por vez en el centro: mientras hay uno grande, el cartel y el aviso se apartan.
+        public void Grande(string s) { grande.text = s; cartel.enabled = aviso.enabled = string.IsNullOrEmpty(s); }
 
         public void Cine(bool si)
         {
@@ -143,8 +157,8 @@ namespace SP.Zombis
                 barra[i].color = !s.EnPie ? new Color(0.8f, 0.15f, 0.1f) : k > 0.6f ? new Color(0.4f, 0.85f, 0.4f) : k > 0.3f ? new Color(0.95f, 0.75f, 0.2f) : new Color(0.95f, 0.4f, 0.15f);
             }
             municion.text = (yo.Recargando > 0f ? "RECARGANDO\n" : "") + yo.Balas + " / " + yo.Reserva;
-            objetivo.text = n.TextoDelObjetivo();
-            pista.text = n.HayPista ? "PISTA · " + n.TextoDePista : "";
+            PonerObjetivo(n.TextoDelObjetivo(), n.HayPista ? "PISTA · " + n.TextoDePista : "");
+            Marcadores.Refrescar(lienzo.worldCamera, n.Supervivientes, yo, n.Especiales);
             var caido = yo.EnPie ? n.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? n.UsableCercano(yo) : null;
             aviso.text = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguis disparando. Esperá ayuda."
@@ -192,6 +206,7 @@ namespace SP.Zombis
                 b.onClick.AddListener(() => accion());
                 Texto(img.rectTransform, 22, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320f, 34f), Color.white).text = botones[i].Item1;
             }
+            SP.UI.Modos.EstiloDeModo.Vestir(fondo.gameObject, encabezado == "PAUSA");
             return fondo.gameObject;
         }
     }

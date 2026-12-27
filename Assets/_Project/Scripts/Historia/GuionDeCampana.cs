@@ -43,7 +43,7 @@ namespace SP.Historia
 
     public static class GuionDeCampana
     {
-        public const string Titulo = "LA LÍNEA DE ALDANA";
+        public const string Titulo = "LA LINEA DE ALDANA";
 
         public static readonly Personaje[] Personajes =
         {
@@ -70,7 +70,7 @@ namespace SP.Historia
         {
             new CapituloDeCampana
             {
-                Numero = 0, Id = "tutorial", Titulo = "PRÓLOGO · LA VÍSPERA", Mision = "Entrenamiento", Fondo = Fondo.Campamento,
+                Numero = 0, Id = "tutorial", Titulo = "PROLOGO · LA VISPERA", Mision = "Entrenamiento", Fondo = Fondo.Campamento,
                 Escenas = new[] { "SC_Tutorial" },
                 Antes = new[]
                 {
@@ -94,7 +94,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 1, Id = "n1", Titulo = "CAPÍTULO 1 · LA VOZ EN LA ALDEA", Mision = "Nivel 1 · Rescate en la aldea", Fondo = Fondo.Aldea,
+                Numero = 1, Id = "n1", Titulo = "CAPITULO 1 · LA VOZ EN LA ALDEA", Mision = "Nivel 1 · Rescate en la aldea", Fondo = Fondo.Aldea,
                 Escenas = new[] { "SC_Gameplay" },
                 Antes = new[]
                 {
@@ -124,7 +124,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 2, Id = "n2", Titulo = "CAPÍTULO 2 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
+                Numero = 2, Id = "n2", Titulo = "CAPITULO 2 · LA CASA DEL CORONEL", Mision = "Nivel 2 · Asalto al cuartel", Fondo = Fondo.Cuartel,
                 Escenas = new[] { "SC_Operacion" },
                 Antes = new[]
                 {
@@ -154,7 +154,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 3, Id = "n3", Titulo = "CAPÍTULO 3 · EL ÚNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
+                Numero = 3, Id = "n3", Titulo = "CAPITULO 3 · EL UNICO PASO", Mision = "Nivel 3 · Puente cortado", Fondo = Fondo.Puente,
                 Escenas = new[] { "SC_Nivel3" },
                 Antes = new[]
                 {
@@ -177,14 +177,14 @@ namespace SP.Historia
                 Radio = new[]
                 {
                     new Aviso(13f, -1, Quien.Kes, "Pegados al blindado. Yo miro las alturas."),
-                    new Aviso(100f, 2, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
-                    new Aviso(200f, 3, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
+                    new Aviso(100f, 6, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
+                    new Aviso(200f, 13, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
                 },
                 Diario = "Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.",
             },
             new CapituloDeCampana
             {
-                Numero = 4, Id = "n4", Titulo = "CAPÍTULO 4 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
+                Numero = 4, Id = "n4", Titulo = "CAPITULO 4 · HUMO SOBRE EL VALLE", Mision = "Nivel 4 · Refinería en llamas", Fondo = Fondo.Refineria,
                 Escenas = new[] { "SC_Nivel4" },
                 Antes = new[]
                 {
@@ -207,13 +207,13 @@ namespace SP.Historia
                 Radio = new[]
                 {
                     new Aviso(13f, -1, Quien.Aldana, "Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido."),
-                    new Aviso(120f, 4, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
+                    new Aviso(120f, 14, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
                 },
                 Diario = "Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.",
             },
             new CapituloDeCampana
             {
-                Numero = 5, Id = "n5", Titulo = "CAPÍTULO 5 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
+                Numero = 5, Id = "n5", Titulo = "CAPITULO 5 · QUE SE ESCUCHE", Mision = "Nivel 5 · La antena", Fondo = Fondo.Antena,
                 Escenas = new[] { "SC_Nivel5" },
                 Antes = new[]
                 {
@@ -243,7 +243,7 @@ namespace SP.Historia
             },
             new CapituloDeCampana
             {
-                Numero = 6, Id = "dominio", Titulo = "CAPÍTULO 6 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
+                Numero = 6, Id = "dominio", Titulo = "CAPITULO 6 · EL CRUCE", Mision = "Dominio · Batalla por el cruce", Fondo = Fondo.Cruce,
                 Escenas = new[] { "SC_Dominio", "SC_DominioBruma" },
                 Antes = new[]
                 {
@@ -261,7 +261,6 @@ namespace SP.Historia
                     L(Quien.Vega, "Mi viejo llamó. Dice que hice mucho ruido y que le debo un vidrio."),
                     L(Quien.Kes, "Las repetidoras están encendidas. El valle vuelve a contestar."),
                     L(Quien.Tadeo, "Esta vez me fijé para qué son."),
-                    L(Quien.Aldana, "Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa."),
                 },
                 Radio = new[]
                 {
@@ -271,6 +270,35 @@ namespace SP.Historia
                 Diario = "Última página. Seis días. El cruce tiene flores puestas sobre las bolsas de arena. No sé quién las trajo.",
             },
         };
+
+        // Cierre de la campana: se agrega al "despues" del cruce segun las bajas y las derrotas (ver RegistroDeCampana).
+        public static readonly string[] NombresDeFinal = { "NADIE ATRAS", "EL VALLE ESPERO", "A TIEMPO, NO ENTEROS", "LO QUE COSTO" };
+
+        static readonly Linea[][] Epilogos =
+        {
+            new[]
+            {
+                L(Quien.Doc, "Cerré la libreta. No tuve que anotar a ninguno de los nuestros."),
+                L(Quien.Aldana, "Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa."),
+            },
+            new[]
+            {
+                L(Quien.Vega, "Mi viejo dice que aguantaron muchas noches. Tardamos demasiado."),
+                L(Quien.Aldana, "Volvemos todos enteros. El valle pagó la espera, y eso no se olvida."),
+            },
+            new[]
+            {
+                L(Quien.Doc, "Llegamos a tiempo para ellos. En la libreta también hay nombres nuestros."),
+                L(Quien.Aldana, "Nadie vuelve igual. Antes de irnos, pasamos a ver a cada herido."),
+            },
+            new[]
+            {
+                L(Quien.Kes, "Tarde y lastimados. Igual, las repetidoras están encendidas."),
+                L(Quien.Aldana, "Se ganó, y salió caro. La próxima orden la pienso dos veces."),
+            },
+        };
+
+        public static Linea[] Epilogo(FinalDeCampana f) => Epilogos[(int)f];
 
         public static CapituloDeCampana DeEscena(string escena)
         {
@@ -286,6 +314,7 @@ namespace SP.Historia
                 foreach (var l in c.Despues) yield return l;
                 foreach (var a in c.Radio) yield return a.Linea;
             }
+            foreach (var e in Epilogos) foreach (var l in e) yield return l;
         }
     }
 }

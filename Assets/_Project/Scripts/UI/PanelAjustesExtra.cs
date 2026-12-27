@@ -32,6 +32,8 @@ namespace SP.UI
             if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Graficos") == null) ConstruirGraficos(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de la seccion GRAFICOS
             PrepararPM2(rt);   // PM2: musica, subtitulos, controles y rotulos de canal (idempotente)
             PrepararAdaptativa(rt);
+            PrepararTutorialesDeModos(rt);
+            PrepararContenido(rt);   // sub04: vista CONTENIDO (interruptores de clima, bestiario, IA...)
             EstiloDeAjustes.Vestir(rt);
             Refrescar(rt);
             var layout = LayoutDeAjustes.Asegurar(settingsPanel);
@@ -214,6 +216,8 @@ namespace SP.UI
             Poner(panel, "Idioma", TextoDeIdioma());
             RefrescarPM2(panel);
             RefrescarAdaptativa(panel);
+            RefrescarTutorialesDeModos(panel);
+            RefrescarContenido(panel);
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());

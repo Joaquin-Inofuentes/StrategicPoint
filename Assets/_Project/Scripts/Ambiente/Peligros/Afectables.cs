@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using SP.Actors;
 using SP.Combat;
 
@@ -12,7 +13,7 @@ namespace SP.Ambiente
     // Consulta por fisica: sin registros propios ni busquedas de escena, asi funciona en cualquier nivel.
     public static class Afectables
     {
-        static readonly Collider[] choques = new Collider[1024];
+        static readonly Collider[] choques = new Collider[4096];
         static readonly HashSet<Health> vistos = new HashSet<Health>();
         static readonly RaycastHit[] golpes = new RaycastHit[32];
 
@@ -64,23 +65,44 @@ namespace SP.Ambiente
             return true;
         }
 
+        // Solo importa en modo edicion (pruebas): cambiar el `center` de un CharacterController recien creado deja a los rayos sin
+        // verlo (medido en 6000.6.2f1; `height` y `radius` solos no, y en Play no pasa). Apagarlo y prenderlo rehace la forma.
+        public static void Refrescar(CharacterController c) { c.enabled = false; c.enabled = true; }
+
         public static Vector3 CentroDe(Health h)
         {
             var c = h.GetComponent<Collider>();
             return c != null ? c.bounds.center : h.transform.position + Vector3.up;
         }
 
-        // Empuja o arrastra sin atravesar paredes. Los vehiculos no se mueven.
+        // Sobre el NavMesh visto desde arriba (levantado sigue valiendo) y nunca por debajo de el.
+        public static bool SobreLaMalla(Vector3 p)
+        {
+            if (!NavMesh.SamplePosition(p, out var h, 4f, NavMesh.AllAreas)) return false;
+            var d = p - h.position;
+            return d.x * d.x + d.z * d.z <= 0.35f * 0.35f && d.y > -0.25f;
+        }
+
+        // Empuja o arrastra sin atravesar paredes ni sacar del NavMesh a quien estaba sobre el. Los vehiculos no se mueven.
         public static bool Mover(Health h, Vector3 delta)
         {
             if (h == null || !SP.Red.Sesion.TengoAutoridad) return false;
-            if (h.TryGetComponent<CharacterController>(out var cc) && cc.enabled) { cc.Move(delta); return true; }
+            var antes = h.transform.position;
+            bool enMalla = SobreLaMalla(antes);
+            if (h.TryGetComponent<CharacterController>(out var cc) && cc.enabled)
+            {
+                cc.Move(delta);
+                if (!enMalla || SobreLaMalla(h.transform.position)) return true;
+                cc.enabled = false; h.transform.position = antes; cc.enabled = true;
+                return false;
+            }
             if (h.TryGetComponent<SP.Vehicles.Vehicle>(out _)) return false;
             float largo = delta.magnitude;
             if (largo < 0.0001f) return false;
             int n = Physics.SphereCastNonAlloc(CentroDe(h), 0.25f, delta / largo, golpes, largo + 0.15f, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
                 if (golpes[i].distance > 0f && golpes[i].collider.GetComponentInParent<Health>() == null) return false;
+            if (enMalla && !SobreLaMalla(antes + delta)) return false;
             h.transform.position += delta;
             return true;
         }

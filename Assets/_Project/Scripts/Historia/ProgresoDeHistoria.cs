@@ -43,9 +43,20 @@ namespace SP.Historia
             "-spshot", "-spmetrics", "-zombiauto", "-olasauto", "-sinhistoria",
         };
 
+        // -conhistoria: la historia sale aunque maneje el piloto (-bot), para que aparezca en el video.
+        public const string ArgumentoConHistoria = "-conhistoria";
+        public static bool EsForzada(string[] args) => Array.IndexOf(args, ArgumentoConHistoria) >= 0;
+
+        public static void OlvidarVistas()
+        {
+            foreach (var c in GuionDeCampana.Capitulos) { PlayerPrefs.DeleteKey(Clave(c, Momento.Antes)); PlayerPrefs.DeleteKey(Clave(c, Momento.Despues)); }
+            RegistroDeCampana.Olvidar();
+        }
+
         public static bool EsAutomatico(string[] args, bool batch)
         {
             if (batch) return true;
+            if (EsForzada(args)) return false;
             foreach (var a in args) if (Array.IndexOf(ArgumentosAutomaticos, a) >= 0) return true;
             return false;
         }

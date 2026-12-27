@@ -22,7 +22,11 @@ namespace SP.Historia
         {
             Instancia = null;
             SceneLoader.Interceptor = null;
-            if (ProgresoDeHistoria.EsAutomatico(System.Environment.GetCommandLineArgs(), Application.isBatchMode)) return;
+            var args = System.Environment.GetCommandLineArgs();
+            if (ProgresoDeHistoria.EsAutomatico(args, Application.isBatchMode)) return;
+            forzada = ProgresoDeHistoria.EsForzada(args);
+            // Para grabar: cada corrida muestra las escenas aunque esta maquina ya las haya visto.
+            if (forzada) ProgresoDeHistoria.OlvidarVistas();
             var go = new GameObject("DirectorDeHistoria");
             DontDestroyOnLoad(go);
             Instancia = go.AddComponent<DirectorDeHistoria>();
@@ -40,6 +44,12 @@ namespace SP.Historia
             return lista;
         }
 
+        // Reintentar (misma escena) y CONTINUAR una partida guardada retoman el capitulo; lo demas lo empieza de cero.
+        public static bool Retoma(string actual, string destino, bool cargaPartida) => cargaPartida || destino == actual;
+
+        static bool forzada;
+        string escenaARetomar;
+        bool derrotaContada;
         CapituloDeCampana capitulo, ganado;
         RadioDeCampo radio;
         DirectorDeNivelBase nivel;
@@ -50,8 +60,13 @@ namespace SP.Historia
 
         bool Interceptar(string destino)
         {
-            if (cargando) return true;
-            var lista = Pendientes(ganado, SceneManager.GetActiveScene().name, destino, PartidaGuardada.PendienteDeRestaurar != null);
+            // Si la escena se destruyo sin terminar (carga directa por fuera), no queda trabado el cambio de escena.
+            if (cargando && EscenaDeHistoria.Activa != null) return true;
+            cargando = false;
+            string actual = SceneManager.GetActiveScene().name;
+            bool carga = PartidaGuardada.PendienteDeRestaurar != null;
+            escenaARetomar = Retoma(actual, destino, carga) ? destino : null;
+            var lista = Pendientes(ganado, actual, destino, carga);
             ganado = null;
             if (lista.Count == 0) return false;
             cargando = true;
@@ -60,11 +75,12 @@ namespace SP.Historia
             return true;
         }
 
-        static void Reproducir(List<(CapituloDeCampana capitulo, Momento momento)> lista, int i, System.Action fin)
+        // Cada escena se marca como vista al TERMINAR (mirada o saltada): si se cierra el juego a la mitad, vuelve a salir.
+        public static void Reproducir(List<(CapituloDeCampana capitulo, Momento momento)> lista, int i, System.Action fin)
         {
-            if (i >= lista.Count) { fin(); return; }
-            ProgresoDeHistoria.MarcarVisto(lista[i].capitulo, lista[i].momento);
-            EscenaDeHistoria.Abrir(lista[i].capitulo, lista[i].momento, () => Reproducir(lista, i + 1, fin));
+            if (i >= lista.Count) { fin?.Invoke(); return; }
+            var (c, m) = lista[i];
+            EscenaDeHistoria.Abrir(c, m, () => { ProgresoDeHistoria.MarcarVisto(c, m); Reproducir(lista, i + 1, fin); });
         }
 
         void AlEntrarEnEscena(string nombre)
@@ -74,8 +90,18 @@ namespace SP.Historia
             ganado = null; nivel = null;
             relojVictoria = relojMision = 0f;
             dichos = capitulo != null ? new bool[capitulo.Radio.Length] : null;
+            derrotaContada = false;
+            if (capitulo != null)
+            {
+                RegistroDeCampana.Entrar(capitulo, escenaARetomar == nombre);
+                escenaARetomar = null;
+                for (int i = 0; i < dichos.Length; i++) dichos[i] = RegistroDeCampana.RadioDicha(capitulo, i);
+            }
             if (radio != null) radio.Callar();
             menuPendiente = nombre == "SC_MainMenu";
+            // Con -conhistoria el piloto puede entrar al nivel sin pasar por el cargador: la entrada sale igual.
+            if (forzada && capitulo != null && EscenaDeHistoria.Activa == null && !ProgresoDeHistoria.Visto(capitulo, Momento.Antes))
+                Reproducir(new List<(CapituloDeCampana, Momento)> { (capitulo, Momento.Antes) }, 0, null);
         }
 
         void Update()
@@ -84,7 +110,7 @@ namespace SP.Historia
             if (activa != escena) AlEntrarEnEscena(activa);
             if (menuPendiente)
             {
-                var menu = FindAnyObjectByType<MainMenuController>();
+                var menu = MainMenuController.Activo;
                 if (menu != null && menu.transform.parent != null) { DiarioDeHistoria.PonerBoton(menu.transform.parent); menuPendiente = false; }
             }
             if (capitulo == null) return;
@@ -94,19 +120,22 @@ namespace SP.Historia
                 || capitulo.Numero == 0 && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado;
             if (gano)
             {
-                if (ganado == null && relojVictoria == 0f) { ganado = capitulo; if (radio != null) radio.Callar(); }
-                relojVictoria += Time.unscaledDeltaTime;
+                if (ganado == null && relojVictoria == 0f)
+                {
+                    ganado = capitulo;
+                    if (radio != null) radio.Callar();
+                    RegistroDeCampana.Victoria(capitulo, ActorRegistry.CountDead(SP.Combat.TeamId.Player));
+                }
+                relojVictoria += UiDeHistoria.Paso;   // con tope: un tiron al ganar no se come el resultado
                 if (ganado != null && relojVictoria >= SegundosDeResultado && EscenaDeHistoria.Activa == null)
                 {
                     if (!ProgresoDeHistoria.Visto(ganado, Momento.Despues))
-                    {
-                        ProgresoDeHistoria.MarcarVisto(ganado, Momento.Despues);
-                        EscenaDeHistoria.Abrir(ganado, Momento.Despues);
-                    }
+                        Reproducir(new List<(CapituloDeCampana, Momento)> { (ganado, Momento.Despues) }, 0, null);
                     ganado = null;
                 }
                 return;
             }
+            if (resultado != null && resultado.IsShowing && !derrotaContada) { derrotaContada = true; RegistroDeCampana.Derrota(capitulo); }
             TickDeRadio();
         }
 
@@ -118,15 +147,16 @@ namespace SP.Historia
             if (drv == null || !drv.enabled || CinematicaDeOperacion.IntroActiva) return;
             if (radio == null) { radio = RadioDeCampo.Crear(); DontDestroyOnLoad(radio.gameObject); }
             radio.Colocar(capitulo.Numero == 0);
-            if (nivel == null) nivel = FindAnyObjectByType<DirectorDeNivelBase>();
-            relojMision += Time.deltaTime;
+            if (nivel == null) nivel = GuiaDeNivel.Actual as DirectorDeNivelBase;   // se registra solo al activarse
+            relojMision += UiDeHistoria.Paso;   // mismo reloj que el cartel de inicio de nivel: a 2x la radio no lo pisa
             for (int i = 0; i < dichos.Length; i++)
             {
                 if (dichos[i] || !Toca(capitulo.Radio[i], relojMision, nivel != null ? nivel.FaseCruda : -1)) continue;
                 dichos[i] = true;
+                RegistroDeCampana.MarcarRadio(capitulo, i);
                 radio.Decir(capitulo.Radio[i].Linea);
             }
-            radio.Tick(Time.unscaledDeltaTime);
+            radio.Tick(UiDeHistoria.Paso);
         }
 
         bool resultadoEnPantalla => GameOutcomeController.Activo != null && GameOutcomeController.Activo.IsShowing;

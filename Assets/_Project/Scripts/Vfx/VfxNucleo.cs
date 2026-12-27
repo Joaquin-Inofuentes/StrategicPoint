@@ -16,7 +16,7 @@ namespace SP.Vfx
     public sealed class VfxNucleo : MonoBehaviour
     {
         public const int MaxParticulas = 3500, MaxFiguras = 48, MaxRayos = 24, MaxLuces = 4, MaxTextos = 24, MaxSeguidos = 64;
-        public const float LuzMaxima = 4f, AlfaMaximoDeBrillo = 0.7f, DistanciaDeVista = 110f;
+        public const float DistanciaDeLuz = 22f, LuzMaxima = 4f, AlfaMaximoDeBrillo = 0.7f, DistanciaDeVista = 110f;
 
         struct DatosDeCapa { public bool Aditiva, Estirada; public float Gravedad, Crece, MaxEnPantalla; public Texture2D Textura; public int Maximo; }
 
@@ -47,6 +47,8 @@ namespace SP.Vfx
         public int LucesActivas => luces.Activos;
         public int TextosActivos => textos.Activos;
         public static int TopeDeParticulas => Mathf.RoundToInt(MaxParticulas * PresupuestoDeEfectos.Factor);
+        // Tope declarado de cada capa (R6); ademas todo cuenta contra el presupuesto global de SP.Efectos.
+        public static TopeDeEfecto TopeDe(Capa capa) => new TopeDeEfecto(Datos(capa).Maximo, 1, DistanciaDeVista).Escalado(PresupuestoDeEfectos.Factor);
         public int ParticulasVivas
         {
             get { int n = 0; foreach (var ps in Capas) if (ps != null) n += ps.particleCount; return n; }
@@ -96,7 +98,7 @@ namespace SP.Vfx
             var main = ps.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.maxParticles = d.Maximo;
+            main.maxParticles = TopeDe(capa).Particulas;
             main.startSpeed = 0f;
             main.gravityModifier = d.Gravedad;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -130,6 +132,7 @@ namespace SP.Vfx
                 render.lengthScale = 1.5f;
             }
             Cebar(ps);
+            PresupuestoDeEfectos.Registrar(ps);
             return ps;
         }
 
@@ -158,7 +161,7 @@ namespace SP.Vfx
         public bool Emitir(Capa capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color color)
         {
             if (!Valido(pos) || !Valido(vel) || !(tamano > 0f) || !(vida > 0f) || !Valido(tamano) || !Valido(vida) || !Valido(color.r + color.g + color.b + color.a)) return false;
-            if (concedidas >= TopeDeParticulas) return false;
+            if (concedidas >= TopeDeParticulas || PresupuestoDeEfectos.Conceder(1) == 0) return false;
             concedidas++;
             color.r = Mathf.Clamp01(color.r); color.g = Mathf.Clamp01(color.g); color.b = Mathf.Clamp01(color.b); color.a = Mathf.Clamp01(color.a);
             if (capa == Capa.Brillo) color.a = Mathf.Min(color.a, AlfaMaximoDeBrillo);
@@ -273,6 +276,8 @@ namespace SP.Vfx
         public void Alumbrar(Vector3 pos, Color color, float intensidad, float rango, float vida)
         {
             if (!EnRango(pos) || !(vida > 0f) || !Valido(intensidad + rango)) return;
+            // Cada luz puntual casi duplica los triangulos del cuadro (medido en el MOBA): solo de cerca, donde se nota.
+            if (!PresupuestoDeEfectos.EnRango(pos, DistanciaDeLuz)) return;
             var l = luces.Pedir();
             if (l == null) return;
             l.Edad = 0f; l.Vida = vida; l.Pico = Mathf.Clamp(intensidad, 0f, LuzMaxima);
@@ -334,7 +339,7 @@ namespace SP.Vfx
         {
             if (!(dt > 0f)) return;
             hastaContar -= dt;
-            if (hastaContar <= 0f) { hastaContar = 0.2f; concedidas = ParticulasVivas; }
+            if (hastaContar <= 0f) { hastaContar = 0.2f; concedidas = ParticulasVivas; PresupuestoDeEfectos.Contar(); }
             Seguidos.Tick(dt);
             for (var f = figuras.Primero(); f != null;)
             {
@@ -398,11 +403,17 @@ namespace SP.Vfx
             textos.DevolverTodos();
             foreach (var ps in Capas) { ps.Clear(); Cebar(ps); }
             concedidas = 0;
+            PresupuestoDeEfectos.Contar();
         }
 
         void Update() => Tick(Time.deltaTime);
 
-        void OnDestroy() { if (actual == this) actual = null; }
+        void OnDestroy()
+        {
+            foreach (var ps in Capas) PresupuestoDeEfectos.Olvidar(ps);
+            PresupuestoDeEfectos.Contar();
+            if (actual == this) actual = null;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { actual = null; matFigura = matRayo = null; }
