@@ -41,6 +41,7 @@ namespace SP.Bestiario
         public float Aturdido { get; private set; }
         public float Escudo { get; private set; }
         public float Amague { get; private set; }   // segundos del aviso de ataque en curso
+        public bool Preparando => Amague > 0f || fase == 1 || avisoHabilidad > 0f;   // esta avisando algo
         public int Golpes { get; private set; }     // ataques ejecutados
         public int Usos { get; private set; }       // veces que actuo la habilidad
         public SupervivienteZombi Presa { get; private set; }
@@ -74,6 +75,7 @@ namespace SP.Bestiario
                     case Locomocion.Acecha: v *= carrera > 0f ? 1.6f : 0.25f; break;
                     case Locomocion.Cava: v *= BajoTierra ? 1.5f : 1f; break;
                     case Locomocion.Zigzag: v *= 1.15f; break;
+                    case Locomocion.Anida: v *= 1.25f; break;
                     case Locomocion.Fijo: return 0f;
                 }
                 return v * Furor * (Aceleron > 0f ? 1.4f : 1f);
@@ -113,6 +115,7 @@ namespace SP.Bestiario
             espera = 0.5f; recargaHabilidad = 3f; avisoHabilidad = sinDano = carrera = especial = recargaEspecial = tope = ventana = espinas = mordida = curando = 0f;
             Aturdido = Amague = 0f; rafaga = esquivas = fase = Golpes = Usos = 0; renacio = murio = false; impulso = Vector3.zero;
             Aceleron = Resguardo = Velado = 0f; levantados.Clear();
+            siesta = despertando = inmune = 0f; Dormir(Ficha.Locomocion == Locomocion.Anida);
             especialIman = ventana = rumboZigzag = 0f; ocultoPorVela = false; direccion = Vector3.zero; Dibujar();
             Escudo = Ficha.Defensa == Defensa.Caparazon ? 90f : 0f;
             vidaVista = Salud.Current; BajoTierra = Oculto = false;
@@ -138,6 +141,7 @@ namespace SP.Bestiario
             Alerta = true;
             Vector3 d = desde - transform.position; d.y = 0f;
             float angulo = Vector3.Angle(transform.forward, d), dist = d.magnitude;
+            if (inmune > 0f) return 0;
             float r = dano;
             switch (Ficha.Defensa)
             {
@@ -151,6 +155,7 @@ namespace SP.Bestiario
                 case Defensa.Espinas: if (dist < 4f) { espinas = 3f; origenDeEspinas = desde; } break;
             }
             if (Aturdido > 0f) r *= 2f;
+            if (Ficha.Defensa == Defensa.Pulso && r > 0f) inmune = SegundosCerrado;
             sinDano = 0f;
             return Mathf.Max(0, Mathf.RoundToInt(r));
         }
@@ -161,6 +166,7 @@ namespace SP.Bestiario
             if (!Salud.IsAlive) { Morir(dt, objetivos); return; }
             espera -= dt; sinDano += dt; recargaHabilidad -= dt; recargaEspecial -= dt;
             ventana += dt; if (ventana >= 1f) { ventana = 0f; tope = 0f; }
+            inmune -= dt;
             Defender(dt, objetivos);
             var o = Cercano(objetivos);
             if (o == null) { Amague = 0f; Soltar(); return; }
@@ -170,6 +176,16 @@ namespace SP.Bestiario
             {
                 if (Salud.Current >= VidaInicial && dist > DistanciaDeDespertar) return;
                 Alerta = true;
+            }
+            if (Dormido)
+            {
+                Herido(o);
+                siesta += dt;
+                if (despertando <= 0f && (dist <= RadioDeSiesta || Salud.Current < Salud.MaxHealth || siesta > SiestaMaxima)) { despertando = 0.0001f; Voces.Sonar(Ficha, 1, Pecho); }
+                if (despertando <= 0f) return;
+                despertando += dt;
+                if (despertando < KitDeAviso) return;
+                Dormir(false);
             }
             proximaVoz -= dt;
             if (proximaVoz <= 0f) { proximaVoz = 5f + Id % 5; Voces.Sonar(Ficha, 0, Pecho, 0.45f); }
@@ -188,6 +204,13 @@ namespace SP.Bestiario
             if (Especial(dt, o, objetivos, hacia, dist)) return;
             if (Atacar(dt, o, objetivos, hacia, dist)) return;
             Acercarse(dt, o, hacia, dist);
+        }
+
+        // Hecho un bulto: aplastado hasta que despierta.
+        void Dormir(bool si)
+        {
+            Dormido = si;
+            modelo.localScale = si ? new Vector3(1.1f, 0.6f, 1.1f) : Vector3.one;
         }
 
         void Defender(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
@@ -347,10 +370,14 @@ namespace SP.Bestiario
                 case Locomocion.Flota:
                     if (Vision.Libre(transform.position + Vector3.up * 2.2f, o.transform.position + Vector3.up * 1.2f))
                     {
-                        // Derecho al blanco por el aire: las barricadas no lo frenan.
-                        transform.position += hacia.normalized * (Rapidez * Prisa * dt);
-                        Girar(hacia, 360f * dt);
-                        return;
+                        // Derecho al blanco por el aire: las barricadas no lo frenan. Pero sin salirse de la arena: tiene que quedar piso cerca.
+                        var sobre = transform.position + hacia.normalized * (Rapidez * Prisa * dt);
+                        if (NavMesh.SamplePosition(sobre, out _, 1.6f, NavMesh.AllAreas))
+                        {
+                            transform.position = sobre;
+                            Girar(hacia, 360f * dt);
+                            return;
+                        }
                     }
                     break;
                 case Locomocion.Rueda:
@@ -387,8 +414,9 @@ namespace SP.Bestiario
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
             if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza); }
             Amague += dt;
-            // El grito queda apuntado en la segunda mitad del aviso: ahi hay tiempo de correrse al costado.
-            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.5f) Girar(hacia, 360f * dt);
+            // Cubrirse corta la carga del rayo (y la pierde: tiene que volver a tomar aire); el grito queda apuntado casi desde que empieza.
+            if (Ficha.Ataque == Ataque.Rayo && !Vision.Libre(Pecho, o.transform.position)) { Amague = 0f; espera = a.Enfriamiento * 0.6f; Linea(false); return false; }
+            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.2f) Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
             if (Amague < a.Aviso) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);
@@ -479,6 +507,13 @@ namespace SP.Bestiario
             if (avisoHabilidad > 0f)
             {
                 avisoHabilidad += dt;
+                if (Ficha.Habilidad == Habilidad.Bramido)
+                {
+                    if (avisoHabilidad < KitDeAviso) return;
+                    avisoHabilidad = 0f; recargaHabilidad = 6f; Usos++;
+                    Empellon(objetivos, transform.position, 14f, 3f);
+                    return;
+                }
                 if (avisoHabilidad < 1.5f) return;
                 avisoHabilidad = 0f; recargaHabilidad = 14f; Usos++;
                 CampoDePeligros.AlPedirCrias?.Invoke(transform.position, 3);
@@ -490,6 +525,9 @@ namespace SP.Bestiario
             {
                 case Habilidad.Llama:
                     if (dist < 25f) { avisoHabilidad = 0.0001f; Voces.Sonar(Ficha, 0, Pecho, 1f); }
+                    break;
+                case Habilidad.Bramido:
+                    if (dist < 14f) { avisoHabilidad = 0.0001f; Voces.Sonar(Ficha, 0, Pecho, 1f); }
                     break;
                 case Habilidad.Cura:
                     recargaHabilidad = 1f;
@@ -536,7 +574,29 @@ namespace SP.Bestiario
         }
 
         float especialIman;
+        float siesta, despertando, inmune;
+        public bool Dormido { get; private set; }
+        public const float RadioDeSiesta = 8.5f, SiestaMaxima = 20f, SegundosCerrado = 0.6f;
         bool ocultoPorVela;
+
+        // Aparta a los que estan a menos de 'radio' del centro.
+        static void Empellon(IReadOnlyList<SupervivienteZombi> objetivos, Vector3 centro, float radio, float metros)
+        {
+            foreach (var s in objetivos)
+            {
+                Vector3 d = s.transform.position - centro; d.y = 0f;
+                if (s.EnPie && d.magnitude < radio && d.magnitude > 0.1f) s.Arrastrar(d.normalized * metros);
+            }
+        }
+
+        // Lo saca de donde haya quedado (bajo tierra, dormido, a mitad de un salto) y lo pone en 'punto', ya despierto.
+        public void Destrabar(Vector3 punto)
+        {
+            if (BajoTierra) Enterrar(false);
+            if (Dormido) Dormir(false);
+            fase = 0; Amague = 0f; Alerta = true;
+            transform.position = punto;
+        }
 
         // Se levanta (renacimiento o un levantador).
         public override void Levantar(int vida)
@@ -554,6 +614,7 @@ namespace SP.Bestiario
             {
                 murio = true; Soltar(); Linea(false); Amague = avisoHabilidad = 0f; especialIman = 0f;
                 if (BajoTierra) Enterrar(false);
+                if (Dormido) Dormir(false);
                 if (Oculto) { Oculto = false; Dibujar(); }
                 Voces.Sonar(Ficha, 2, Pecho);
                 SP.Vfx.VfxModos.Muerte(transform.position);
@@ -571,6 +632,7 @@ namespace SP.Bestiario
             var vivos = Infectado.Vivos;
             switch (Ficha.Muerte)
             {
+                case Muerte.Onda: CampoDePeligros.Crear(TipoDePeligro.Marca, aqui, 7f, 2f, 0, Id, color, KitDeAviso).Empuje = 3.5f; break;
                 case Muerte.Explota: CampoDePeligros.Crear(TipoDePeligro.Marca, aqui, 3f, 2f, Mathf.RoundToInt(18 * Fuerza), Id, color, KitDeAviso); break;
                 case Muerte.Charco: CampoDePeligros.Crear(TipoDePeligro.Charco, aqui, 2f, 6f, 3, Id, color); break;
                 case Muerte.Brasas: CampoDePeligros.Crear(TipoDePeligro.Fuego, aqui, 2.4f, 5f, 3, Id, new Color(1f, 0.35f, 0.02f)); break;

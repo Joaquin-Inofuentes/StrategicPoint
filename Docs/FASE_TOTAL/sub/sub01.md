@@ -56,6 +56,23 @@ Qué se puede decir y qué no:
 - Nivel3 no mide dificultad de victoria: el bot no usa [E] ni conduce y salta las fases que no puede (casi todas). Solo sirve para comparar el combate, con pocos agentes (2–3).
 - No se cambió ningún número de equilibrio. Palancas si se quiere suavizar: `ActivadorGoap.UnOficialCada` y el `reanima` de los oficiales.
 
+## Dominio 30 + 30 (la medición que vale)
+
+Base `coord-total` d78a8d1a, dificultad NORMAL, `PilotoDeDominio`, semillas 1000–1029, mismas con y sin GOAP. Tabla completa en `sub01_medidas/SC_Dominio_30.tsv`.
+
+| | con GOAP | sin GOAP |
+|---|---|---|
+| Gana el piloto | 15 de 30 (50 %; intervalo del 95 %: 33–67 %) | 15 de 30 (50 %; 33–67 %) |
+| Duración media (s de juego) | 371 | 418 |
+| Bajas propias / enemigas | 36,3 / 65,3 | 40,1 / 64,3 |
+| Daño recibido / infligido | 8217 / 18121 | 9228 / 18324 |
+
+- Con GOAP el piloto queda dentro de la banda pedida (35–65 %): GOAP queda prendido y no se cambió ningún comportamiento ni número.
+- El 3 contra 6 de las 10 primeras partidas no se repitió; reemplaza a la tabla de Dominio de arriba.
+- Las partidas con GOAP duran algo menos (371 contra 418 s); no se probó si esa diferencia es significativa.
+
+Para sub10: en SC_Nivel3 el bot de `MedidaGoap` salta 3 de 4 fases (no usa [E] ni conduce). Es un límite del piloto, no de GOAP.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |

@@ -30,7 +30,7 @@ namespace SP.Zombis
             new Toma("n4_f3", 6.5f, V(12f, 4f, 80f), V(13f, 4.5f, 82f), V(0f, 2f, 92f), V(0f, 2f, 96f), "Elías",
                 "Ya lo sé. Por eso voy adelante en la Galería 9. Ese es mi turno."),
             new Toma("n4_f4", 7f, V(16f, 8f, 86f), V(22f, 14f, 80f), V(0f, 2f, 100f), V(0f, 1f, 125f), "",
-                "El ramal termina en la boca de la mina. Quedan dos días. Continuará: GALERÍA 9."),
+                "El ramal termina en la boca de la mina. Quedan dos días. Continuará: GALERIA 9."),
         };
 
         public static readonly Toma[] IntroDeLaGaleria =

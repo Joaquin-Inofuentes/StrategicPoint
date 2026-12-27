@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text;
+using UnityEditor.SceneManagement;
 using SP.Core;
 using SP.Moba;
 using Dificultad = SP.Moba.Dificultad;
@@ -250,65 +252,244 @@ namespace SP.EditorTools
             }
         }
 
-        // La misma partida MOBA con el puente de efectos escuchando y con -vfxoff tiene que terminar igual.
-        static string PartidaMobaConEfectos(bool apagado, out int pedidos)
+        // ---------- TOT-VFX-APAGADO: misma semilla con y sin efectos, mismo resultado, en cuatro modos ----------
+
+        static int PedidosDeEfectos() => VfxModos.Pedidos + VfxAuto.Impactos + VfxAuto.Caidas + VfxAuto.Curaciones;
+
+        // Lo mismo que hace Unity al entrar en Play: cada modulo vuelve sus estaticos al arranque. Sin esto una corrida
+        // hereda cosas de la anterior y no se puede comparar.
+        static void ReiniciarEstaticos()
+        {
+            foreach (var m in UnityEditor.TypeCache.GetMethodsWithAttribute<RuntimeInitializeOnLoadMethodAttribute>())
+            {
+                var a = (RuntimeInitializeOnLoadMethodAttribute)Attribute.GetCustomAttribute(m, typeof(RuntimeInitializeOnLoadMethodAttribute));
+                if (a.loadType == RuntimeInitializeLoadType.SubsystemRegistration && m.GetParameters().Length == 0) m.Invoke(null, null);
+            }
+        }
+
+        // Ademas hay contadores y relojes estaticos sin reinicio (ids de soldado, turno de tickeo, proximos avisos): se
+        // fotografian antes de la primera corrida y se reponen antes de cada una.
+        static List<(System.Reflection.FieldInfo, object)> FotoDeEstaticos()
+        {
+            var foto = new List<(System.Reflection.FieldInfo, object)>();
+            foreach (var t in typeof(SP.Ai.WorldSimulationDriver).Assembly.GetTypes())
+            {
+                if (t.ContainsGenericParameters || t.Namespace == null || !t.Namespace.StartsWith("SP.")) continue;
+                foreach (var c in t.GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
+                    if (!c.IsInitOnly && !c.IsLiteral && (c.FieldType.IsPrimitive || c.FieldType.IsEnum)) foto.Add((c, c.GetValue(null)));
+            }
+            return foto;
+        }
+
+        static List<(System.Reflection.FieldInfo, object)> estaticos;
+
+        // Corre un modo con los puentes activos (o apagados) y devuelve la foto final de la simulacion.
+        static string CorrerModo(Func<Action<float>, string> modo, bool apagado, out int pedidos)
         {
             bool antes = V.Apagado;
+            ReiniciarEstaticos();
+            if (estaticos == null) estaticos = FotoDeEstaticos();
+            foreach (var (campo, valor) in estaticos) campo.SetValue(null, valor);
             V.Apagado = apagado;
-            VfxModos.EnPrueba = true;
-            int p0 = VfxModos.Pedidos;
+            VfxModos.EnPrueba = VfxAuto.EnPrueba = true;
+            bool enganchado = VfxAuto.Enganchado;
+            VfxAuto.Soltar();
+            if (!apagado) VfxAuto.Enganchar();
+            int p0 = PedidosDeEfectos(), pasada = 0, mirados = 0;
+            var azar = UnityEngine.Random.state;
+            UnityEngine.Random.InitState(11);
             try
             {
-                var s = new SimMoba(11, new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 0, 1 }, Dificultad.Normal, Dificultad.Normal);
-                for (int i = 0; i < 6000 && !s.Ganador.HasValue; i++)
+                string foto = modo(dt =>
                 {
-                    s.Paso(0.05f);
-                    foreach (var e in s.Eventos) VfxModos.Moba(e);
-                    s.Eventos.Clear();
-                    VfxModos.EstructurasMoba(s);
-                    if (!apagado && VfxNucleo.Existe) VfxNucleo.Actual.Tick(0.05f);
+                    if (apagado) return;
+                    mirados += VfxVigia.Revisar(pasada++);
+                    if (VfxNucleo.Existe) VfxNucleo.Actual.Tick(dt);
+                });
+                pedidos = PedidosDeEfectos() - p0 + mirados;
+                return foto;
+            }
+            finally
+            {
+                UnityEngine.Random.state = azar;
+                VfxAuto.Soltar();
+                if (enganchado) VfxAuto.Enganchar();
+                V.Apagado = antes;
+                VfxModos.EnPrueba = VfxAuto.EnPrueba = false;
+                if (VfxNucleo.Existe) UnityEngine.Object.DestroyImmediate(VfxNucleo.Actual.gameObject);
+            }
+        }
+
+        static void Anotar(StringBuilder sb, Vector3 p, int vida) => sb.Append('|').Append(vida).Append('@').Append(p.x.ToString("R")).Append(',').Append(p.z.ToString("R"));
+
+        static string ModoMoba(Action<float> efectos)
+        {
+            var s = new SimMoba(11, new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 0, 1 }, Dificultad.Normal, Dificultad.Normal);
+            for (int i = 0; i < 6000 && !s.Ganador.HasValue; i++)
+            {
+                s.Paso(0.05f);
+                foreach (var e in s.Eventos) VfxModos.Moba(e);
+                s.Eventos.Clear();
+                VfxModos.EstructurasMoba(s);
+                efectos(0.05f);
+            }
+            var sb = new StringBuilder().Append(s.Tiempo).Append('|').Append(s.Azar.Next());
+            foreach (var u in s.Unidades) sb.Append('|').Append(u.Id).Append(':').Append(u.Vida).Append('@').Append(u.Pos.x).Append(',').Append(u.Pos.y);
+            return sb.ToString();
+        }
+
+        static void PasoDeSoldados(float dt)
+        {
+            Physics.SyncTransforms();
+            SP.Ai.WorldSimulationDriver.Step(dt);
+            foreach (var p in SP.Combat.Projectile.ActiveInstances.ToArray()) p.Tick(dt);
+        }
+
+        static string FotoDeSoldados(List<SP.Actors.Soldier> lista)
+        {
+            var sb = new StringBuilder().Append(lista.Count);
+            foreach (var s in lista) Anotar(sb, s.transform.position, s.Health.Current);
+            return sb.ToString();
+        }
+
+        static string ModoCampana(Action<float> efectos)
+        {
+            var escena = EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Nivel3.unity", OpenSceneMode.Single);
+            SP.Red.Sesion.Reiniciar(); ActorRegistry.Clear();
+            // Registro en el orden de la jerarquia: el de FindObjects cambia entre cargas y con el la simulacion.
+            var lista = new List<SP.Actors.Soldier>();
+            foreach (var raiz in escena.GetRootGameObjects()) lista.AddRange(raiz.GetComponentsInChildren<SP.Actors.Soldier>(true));
+            foreach (var s in lista) ActorRegistry.Register(s);
+            try
+            {
+                // La escuadra se planta junto al primer enemigo para que haya tiros.
+                var enemigo = lista.Find(s => s.Team == SP.Combat.TeamId.Enemy);
+                int k = 0;
+                foreach (var s in lista)
+                    if (s.Team == SP.Combat.TeamId.Player && enemigo != null) s.transform.position = enemigo.transform.position + new Vector3(-3f + 2f * k++, 0f, -12f);
+                for (int i = 0; i < 400; i++) { PasoDeSoldados(0.1f); efectos(0.1f); }
+                return FotoDeSoldados(lista);
+            }
+            finally
+            {
+                foreach (var p in SP.Combat.Projectile.ActiveInstances.ToArray()) UnityEngine.Object.DestroyImmediate(p.gameObject);
+                ActorRegistry.Clear(); SP.Red.Sesion.Reiniciar();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            }
+        }
+
+        static string ModoRts(Action<float> efectos)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("RtsDirector");
+            var d = go.AddComponent<SP.Rts.RtsDirector>();
+            BuilderRts.Asignar(d);
+            try
+            {
+                d.Preparar(0);
+                d.Comandantes.Clear();
+                d.Comandantes.Add(new SP.Rts.RtsIA(d, SP.Combat.TeamId.Player, 2));
+                d.Comandantes.Add(new SP.Rts.RtsIA(d, SP.Combat.TeamId.Enemy, 1));
+                for (int i = 0; i < 2400 && !d.Terminada; i++)
+                {
+                    d.Avanzar(0.1f);
+                    PasoDeSoldados(0.1f);
+                    efectos(0.1f);
                 }
-                var sb = new System.Text.StringBuilder().Append(s.Tiempo).Append('|').Append(s.Azar.Next());
-                foreach (var u in s.Unidades) sb.Append('|').Append(u.Id).Append(':').Append(u.Vida).Append('@').Append(u.Pos.x).Append(',').Append(u.Pos.y);
-                pedidos = VfxModos.Pedidos - p0;
+                var sb = new StringBuilder().Append(d.Tiempo).Append('|').Append(d.Unidades.Count).Append('|').Append(d.Edificios.Count);
+                foreach (var u in d.Unidades) Anotar(sb, u.Posicion, u.Salud != null ? u.Salud.Current : 0);
+                foreach (var e in d.Edificios) Anotar(sb, e.Posicion, e.Salud.Current);
                 return sb.ToString();
             }
             finally
             {
-                V.Apagado = antes;
-                VfxModos.EnPrueba = false;
-                if (VfxNucleo.Existe) UnityEngine.Object.DestroyImmediate(VfxNucleo.Actual.gameObject);
+                foreach (var u in d.Unidades) if (u.Vehiculo != null) u.Vehiculo.LiberarMateriales();
+                foreach (var p in SP.Combat.Projectile.ActiveInstances.ToArray()) UnityEngine.Object.DestroyImmediate(p.gameObject);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                ActorRegistry.Clear();
+                SP.Ai.AiBrain.IAPausada = false;
+                SP.Core.Dificultad.SoltarModoDeDominio();
+            }
+        }
+
+        static string ModoOlas(Action<float> efectos)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            bool bestiario = SP.Bestiario.BestiarioEnOlas.Activo;
+            SP.Bestiario.BestiarioEnOlas.Activo = true;
+            string foto = null;
+            try
+            {
+                ConArena("Estacion", a =>
+                {
+                    a.Automatico = true;
+                    for (int i = 0; i < 2400 && a.Estado != SP.Zombis.Olas.EstadoDeOlas.Terminada; i++) { a.Paso(0.05f); efectos(0.05f); }
+                    var sb = new StringBuilder().Append(a.Tiempo).Append('|').Append(a.Ola).Append('|').Append(a.Bajas);
+                    foreach (var s in a.Supervivientes) Anotar(sb, s.transform.position, s.Salud.Current);
+                    foreach (var z in SP.Zombis.Infectado.Vivos) Anotar(sb, z.transform.position, z.Salud.Current);
+                    foto = sb.ToString();
+                    return null;
+                });
+                return foto;
+            }
+            finally
+            {
+                SP.Bestiario.BestiarioEnOlas.Activo = bestiario;
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             }
         }
 
         [Coherencia("TOT-VFX-APAGADO")]
         public static string TotVfx_Apagado()
         {
-            string con = PartidaMobaConEfectos(false, out int pedidos);
-            string sin = PartidaMobaConEfectos(true, out int pedidosApagado);
-            if (pedidos == 0) return "la partida no pidio ningun efecto: la prueba no prueba nada";
-            if (pedidosApagado != 0) return "con -vfxoff se pidieron " + pedidosApagado + " efectos";
-            if (con != sin) return "la simulacion cambia con los efectos";
-            bool antes = V.Apagado;
-            V.Apagado = true;
-            try
+            var fallas = new List<string>();
+            var resumen = new StringBuilder();
+            foreach (var (nombre, modo) in new (string, Func<Action<float>, string>)[] { ("MOBA", ModoMoba), ("RTS", ModoRts), ("campaña (Nivel3)", ModoCampana), ("olas (Estacion)", ModoOlas) })
             {
-                if (VfxNucleo.Existe) UnityEngine.Object.DestroyImmediate(VfxNucleo.Actual.gameObject);
-                V.Explosion(Vector3.zero);
-                V.AvisoCircular(Vector3.zero, 2f, 1f);
-                V.Rayo(Vector3.zero, Vector3.one);
-                V.Caida(Vector3.zero);
-                VfxUi.Golpe();
-                if (VfxNucleo.Existe) return "apagado y aun asi crea objetos";
+                string sin = CorrerModo(modo, true, out int apagados);
+                string con = CorrerModo(modo, false, out int pedidos);
+                resumen.Append($" {nombre}: {pedidos} pedidos, foto de {sin.Length} caracteres;");
+                if (apagados != 0) fallas.Add($"{nombre}: apagado y aun asi {apagados} pedidos");
+                if (pedidos == 0) fallas.Add($"{nombre}: no se pidio ningun efecto, la prueba no prueba nada");
+                if (con != sin)
+                {
+                    bool repite = CorrerModo(modo, true, out _) == sin;
+                    fallas.Add(repite ? $"{nombre}: la simulacion cambia con los efectos" : $"{nombre}: la simulacion no se repite ni sin efectos (no se puede comparar)");
+                }
             }
-            finally { V.Apagado = antes; }
-            UnityEngine.Debug.Log("[Coherencia] TOT-VFX-APAGADO " + pedidos + " pedidos, mismo estado final");
-            return null;
+            UnityEngine.Debug.Log("[Coherencia] TOT-VFX-APAGADO" + resumen);
+            return fallas.Count == 0 ? null : string.Join("; ", fallas);
         }
 
-        // Costo de CPU del hilo principal (reloj + pedidos + simulacion de particulas) con la carga al maximo. No mide el dibujo.
+        // ---------- TOT-VFX-COSTO: en partida real, contra la medicion versionada ----------
+        // La medicion necesita Play: se hace con MedirEscenas (sub06), con y sin -vfxnuevosoff, y se guarda en este archivo
+        // (comandos en Docs/FASE_TOTAL/sub/sub18.md). CPU sin dibujo: no dice nada de la GPU.
+        public const string MedicionDeCosto = "Docs/FASE_TOTAL/vfx_costo.tsv";
+        static readonly string[] EscenasDeCosto = { "operacion", "dominio", "moba_tarde" };
+
         [Coherencia("TOT-VFX-COSTO")]
-        public static string TotVfx_Costo() => ConVfx(n =>
+        public static string TotVfx_Costo()
+        {
+            if (!System.IO.File.Exists(MedicionDeCosto)) return "no hay medicion " + MedicionDeCosto;
+            var fallas = new List<string>();
+            var vistas = new HashSet<string>();
+            foreach (var linea in System.IO.File.ReadAllLines(MedicionDeCosto))
+            {
+                var c = linea.Split('\t');
+                if (linea.StartsWith("#") || c.Length < 5 || c[0] == "escenario") continue;
+                double N(int i) => double.Parse(c[i], System.Globalization.CultureInfo.InvariantCulture);
+                double d50 = N(3) - N(1), d95 = N(4) - N(2);
+                vistas.Add(c[0]);
+                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO {c[0]}: p50 {d50:+0.00;-0.00} ms, p95 {d95:+0.00;-0.00} ms");
+                if (d50 > 0.5 || d95 > 0.5) fallas.Add($"{c[0]}: los efectos suman p50 {d50:0.00} ms y p95 {d95:0.00} ms (tope 0,5)");
+            }
+            foreach (var e in EscenasDeCosto) if (!vistas.Contains(e)) fallas.Add("falta medir " + e);
+            return fallas.Count == 0 ? null : string.Join("; ", fallas);
+        }
+
+        // Ademas del costo en partida: el modulo solo, con la carga al maximo (reloj + pedidos + particulas).
+        [Coherencia("TOT-VFX-CARGA")]
+        public static string TotVfx_Carga() => ConVfx(n =>
         {
             var unidades = Cargar(n);
             try
@@ -328,7 +509,7 @@ namespace SP.EditorTools
                 }
                 tiempos.Sort();
                 double mediana = tiempos[tiempos.Count / 2], p95 = tiempos[tiempos.Count * 95 / 100];
-                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO mediana {mediana:F3} ms, p95 {p95:F3} ms, {vivas / tiempos.Count} particulas en promedio");
+                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-CARGA mediana {mediana:F3} ms, p95 {p95:F3} ms, {vivas / tiempos.Count} particulas en promedio");
                 return mediana <= 0.5 ? null : $"mediana {mediana:F3} ms (p95 {p95:F3}) sobre 0,5 ms";
             }
             finally { foreach (var u in unidades) UnityEngine.Object.DestroyImmediate(u.gameObject); }

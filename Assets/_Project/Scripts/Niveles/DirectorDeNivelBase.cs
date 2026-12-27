@@ -17,7 +17,7 @@ namespace SP.Niveles
     // La derrota por escuadra caida ya la resuelve EstadoDePartida (WorldSimulationDriver): aqui solo se registra el final.
     public abstract class DirectorDeNivelBase : MonoBehaviour, IGuiaDeNivel
     {
-        public const float AlfaDeFondoDeVictoria = 0.72f;
+        public const float AlfaDeFondoDeVictoria = 0.55f;
         // Las asigna el plano (Editor) al cerrar la escena.
         public GameObject prefabEnemigo;
         public Transform raizMarcadores;
@@ -165,6 +165,33 @@ namespace SP.Niveles
             return f;
         }
 
+        // Todo asalto cierra con un remate: la reserva que sale cuando ya parece limpio.
+        static readonly Especial[] Remate = { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno };
+
+        // Fase de asalto: limpiar un punto de enemigos (ver Asalto). El rombo senala al que quede.
+        protected Fase FaseDeAsalto(string clave, string texto, Vector3 centro, params Especial[][] oleadas)
+        {
+            Asalto asalto = null;
+            var conRemate = new List<Especial[]>(oleadas) { Remate }.ToArray();
+            var f = AgregarFase(clave, texto, () => asalto != null ? asalto.Punto : centro, _ =>
+            {
+                if (asalto == null) return false;
+                asalto.Tick();
+                return asalto.Completo;
+            });
+            f.alEntrar = () => asalto = new Asalto("Enemigo_" + clave, centro, conRemate,
+                (nombre, pos) => CrearEnemigo(nombre, pos, 180f, 160, centro), PosicionDelJugador);
+            f.alForzar = () => { };
+            return f;
+        }
+
+        static Vector3? PosicionDelJugador()
+        {
+            var d = PlayerInputDriver.Activo;
+            var yo = d != null && d.Brain != null ? d.Brain.Current : null;
+            return yo != null ? yo.transform.position : (Vector3?)null;
+        }
+
         // Fase tipica: un soldado propio vivo llega a la zona.
         protected Fase FaseLlegar(string clave, string texto, ZonaDeObjetivo zona)
             => AgregarFase(clave, texto, () => zona != null ? zona.transform.position : transform.position, _ => zona != null && zona.HayAliado);
@@ -226,7 +253,21 @@ namespace SP.Niveles
             PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
             // A01 (punto 12): el fondo verde liso no dejaba ver nada; queda la escena congelada detras de un velo.
-            if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
+            if (GameOutcomeController.Activo != null)
+            {
+                OcultarHud(RosterView.Activo, GameOutcomeController.Activo.transform);
+                OcultarHud(WeaponStatusView.Activo, GameOutcomeController.Activo.transform);
+                GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
+            }
+        }
+
+        // Con el velo translucido el HUD se veia detras del resultado. Si la pantalla cuelga de ese mismo objeto, no se toca.
+        static void OcultarHud(Component vista, Transform resultado)
+        {
+            if (vista == null || resultado.IsChildOf(vista.transform)) return;
+            var g = vista.GetComponent<CanvasGroup>();
+            if (g == null) g = vista.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = 0f;
         }
 
         public void Perder(string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido)

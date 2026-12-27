@@ -20,6 +20,10 @@ namespace SP.Rts
         Font fuente;
         Text recursos, ficha, aviso, ayuda, textoArbol, textoFinal, textoModo;
         RectTransform recuadro, minimapa, barras;
+        // Referencias para pruebas con entrada simulada: se guardan al crear el HUD en vez de buscarlas por nombre (integracion).
+        public RectTransform PanelDelMinimapa { get; private set; }
+        readonly System.Collections.Generic.List<RectTransform> panelesDeComando = new System.Collections.Generic.List<RectTransform>();
+        public RectTransform PanelDeComando(int i) => i >= 0 && i < panelesDeComando.Count ? panelesDeComando[i] : null;
         GameObject panelArbol, panelFinal, panelPausa;
         Texture2D mapa, niebla;
         Color32[] pixeles, pixelesDeNiebla;
@@ -59,6 +63,7 @@ namespace SP.Rts
             ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nCtrl+1-9 grupo  F1 obrero libre  F2 ejercito\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa";
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
+            PanelDelMinimapa = mm as RectTransform;
             minimapa = Nodo(mm, "Imagen", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(208f, 208f));
             var raw = minimapa.gameObject.AddComponent<RawImage>();
             mapa = new Texture2D(PixelesDeMinimapa, PixelesDeMinimapa, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
@@ -72,6 +77,7 @@ namespace SP.Rts
             for (int i = 0; i < 15; i++)
             {
                 var p = Panel(go.transform, "Comando" + i, new Vector2(1f, 0f), new Vector2(-320f + (i % 3) * 126f, 254f - (i / 3) * 54f), new Vector2(122f, 50f), 0.95f);
+                panelesDeComando.Add(p as RectTransform);
                 var b = p.gameObject.AddComponent<Button>();
                 int k = i;
                 b.onClick.AddListener(() => { if (k < acciones.Count && acciones[k] != null) acciones[k](); });

@@ -74,6 +74,37 @@ namespace SP.EditorTools
             return "la escena no tiene director";
         }
 
+        // La campana favorece al bando del jugador (dano enemigo x0,5 de fabrica, entre otras); en el RTS los dos pegan igual.
+        [Coherencia("COH-RTS-06 en el RTS un golpe azul y uno rojo sacan lo mismo")]
+        static string RtsBandosIguales()
+        {
+            var go = new GameObject("RtsDirector");
+            var d = go.AddComponent<RtsDirector>();
+            BuilderRts.Asignar(d);
+            SP.Core.AjustesDeDano.ForzarParaPrueba(SP.Core.AjustesDeDano.PropioPorDefecto, SP.Core.AjustesDeDano.EnemigoPorDefecto);
+            try
+            {
+                d.Preparar(0);
+                var azul = d.Unidades.Find(u => u.Bando == TeamId.Player);
+                var rojo = d.Unidades.Find(u => u.Bando == TeamId.Enemy);
+                int vidaAzul = azul.Salud.Current, vidaRojo = rojo.Salud.Current;
+                azul.Salud.TakeDamage(20, rojo.Soldado.Id);
+                rojo.Salud.TakeDamage(20, azul.Soldado.Id);
+                int alAzul = vidaAzul - azul.Salud.Current, alRojo = vidaRojo - rojo.Salud.Current;
+                return alAzul == 20 && alRojo == 20 ? null : $"20 de dano: al azul le saca {alAzul} y al rojo {alRojo}";
+            }
+            finally
+            {
+                SP.Core.AjustesDeDano.Liberar();
+                Object.DestroyImmediate(go);
+                var raiz = GameObject.Find("RTS");
+                if (raiz != null) Object.DestroyImmediate(raiz);
+                SP.Ai.AiBrain.IAPausada = false;
+                SP.Core.Dificultad.SoltarModoDeDominio();
+                Projectile.BandosIguales = false;
+            }
+        }
+
         // Partida en edicion (sin fisica ni IA de soldados): economia, obra, produccion, niebla, torreta del arbol y final.
         [Coherencia("COH-RTS-05 partida minima: cobrar, construir, producir, investigar y ganar")]
         static string RtsPartidaMinima()
@@ -118,6 +149,7 @@ namespace SP.EditorTools
                 if (raiz != null) Object.DestroyImmediate(raiz);
                 SP.Ai.AiBrain.IAPausada = false;
                 SP.Core.Dificultad.SoltarModoDeDominio();
+                Projectile.BandosIguales = false;
             }
         }
     }

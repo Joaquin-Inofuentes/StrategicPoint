@@ -276,7 +276,6 @@ namespace SP.Presentation
                     camFxToggle.SetIsOnWithoutNotify(SP.CameraSystem.CameraFxSettings.Enabled);
                     camFxToggle.onValueChanged.AddListener(v => SP.CameraSystem.CameraFxSettings.Enabled = v);
                 }
-                SP.Ai.Goap.InterruptorGoap.ConectarOpcion(settingsPanel);
             }
         }
 

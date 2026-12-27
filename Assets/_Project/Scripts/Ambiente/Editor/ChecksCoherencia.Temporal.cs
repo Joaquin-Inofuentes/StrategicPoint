@@ -152,10 +152,17 @@ namespace SP.EditorTools
             while (heli.TirosHechos == 0 && avisoHeli < 20f) { Physics.SyncTransforms(); heli.Paso(dt); if (heli.Fase == FaseDelHeli.Fijando) avisoHeli += dt; }
             LimpiarPeligros();
 
-            Debug.Log($"[Ambiente] avisos: tren {avisoTren:0.00}s huracan {avisoHuracan:0.00}s helicoptero {avisoHeli:0.00}s");
+            var tornado = PeligroDePrueba<Tornado>(x => { });
+            var enElNucleo = MunecoDeAmbiente(new Vector3(1f, 0f, 0f));
+            float avisoTornado = 0f;
+            while (enElNucleo.Current == 100 && avisoTornado < 20f) { Physics.SyncTransforms(); if (tornado.Aviso(enElNucleo.transform.position) == null) break; tornado.Paso(dt); avisoTornado += dt; }
+            if (enElNucleo.Current == 100) avisoTornado = 0f;   // sin aviso en pantalla o sin dano: no se pudo medir
+            LimpiarPeligros();
+
+            Debug.Log($"[Ambiente] avisos: tren {avisoTren:0.00}s huracan {avisoHuracan:0.00}s helicoptero {avisoHeli:0.00}s tornado {avisoTornado:0.00}s");
             const float minimo = 3f - 2f * dt;
-            return avisoTren >= minimo && avisoHuracan >= minimo && avisoHeli >= minimo ? null
-                : $"tren {avisoTren:0.00}s, huracan {avisoHuracan:0.00}s, helicoptero {avisoHeli:0.00}s";
+            return avisoTren >= minimo && avisoHuracan >= minimo && avisoHeli >= minimo && avisoTornado >= minimo ? null
+                : $"tren {avisoTren:0.00}s, huracan {avisoHuracan:0.00}s, helicoptero {avisoHeli:0.00}s, tornado {avisoTornado:0.00}s";
         }
 
         [Coherencia("COH-AMB-09 la tormenta de la cuenca: apagada por defecto, empuja afuera, no en el refugio, y desvia el rayo")]

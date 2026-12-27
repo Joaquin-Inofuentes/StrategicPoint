@@ -203,8 +203,8 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar: return Plaza;
                 case FaseDeMision.Resistir: return Plaza;
-                // Con custodios en pie el rombo senala al primero que quede (puede estar detras de una casa).
-                case FaseDeMision.Rescatar: return CustodiaEnPie ? CustodioEnPie.transform.position : Civil != null ? Civil.transform.position : PosicionDelJugador();
+                // Con puestos en pie el rombo senala el que toca (o al enemigo que quede en el).
+                case FaseDeMision.Rescatar: return CustodiaEnPie ? PuestoEnCurso.Punto : Civil != null ? Civil.transform.position : PosicionDelJugador();
                 default: return Helipuerto;
             }
         }
@@ -770,73 +770,71 @@ namespace SP.Mision
 
         // A01 (punto 9): el nivel se acababa en dos minutos y el rescate era solo caminar hasta el civil. Ahora lo retiene un
         // oficial con su guardia: el tramo intermedio es tomar el refugio. Solo se pone al ganar la plaza (saltar de fase no la crea).
-        public const float RadioDeAvisoDeCustodia = 25f, RadioDelRefugio = 35f;
-        public Soldier OficialDelRefugio { get; private set; }
-        readonly List<Soldier> custodios = new List<Soldier>();
-        bool refuerzoDelRefugio;
+        // Para llegar al civil hay que desarmar los dos puestos que vigilan el camino y tomar el refugio.
+        public const float RadioDeAvisoDeCustodia = 25f;
+        readonly List<Asalto> puestos = new List<Asalto>();
 
-        // El civil se libera al caer el oficial, su guardia y el pelotón que viene a relevarlo. Uno que se fue lejos no cuenta:
-        // el rescate no puede quedar trabado por un enemigo perdido.
-        public Soldier CustodioEnPie
+        public Asalto PuestoEnCurso
         {
             get
             {
-                for (int i = 0; i < custodios.Count; i++)
-                {
-                    var s = custodios[i];
-                    if (s != null && s.Health != null && s.Health.IsAlive && Plano(s.transform.position, RefugioDelCivil) <= RadioDelRefugio) return s;
-                }
+                for (int i = 0; i < puestos.Count; i++) if (!puestos[i].Completo) return puestos[i];
                 return null;
             }
         }
-        public bool CustodiaEnPie => CustodioEnPie != null;
+        public bool CustodiaEnPie => PuestoEnCurso != null;
 
         void PonerGuardiaDelRefugio()
         {
-            custodios.Clear();
-            refuerzoDelRefugio = false;
+            puestos.Clear();
             var r = RefugioDelCivil;
-            OficialDelRefugio = CrearEnemigo("Enemigo_Refugio_Oficial", r + new Vector3(0f, 0f, -7f));
-            if (OficialDelRefugio != null) { Patrullar(OficialDelRefugio, 2f, 1.5f); EnemigoOficial.Aplicar(OficialDelRefugio); custodios.Add(OficialDelRefugio); }
-            int n = Escalar(4);
-            for (int i = 0; i < n; i++)
-            {
-                var s = CrearEnemigo($"Enemigo_Refugio_Guardia_{i + 1}", r + new Vector3((i - (n - 1) * 0.5f) * 5f, 0f, -11f));
-                if (s == null) continue;
-                custodios.Add(s);
-                Patrullar(s, 2.5f, 1.5f);
-                if (i == 0) EnemigoFogonero.Aplicar(s);
-                else if (i == 1) EnemigoDron.Aplicar(s);
-            }
-            GameLog.Line($"Mision: un oficial y {n} guardias retienen al civil en el refugio");
+            puestos.Add(Puesto("Puesto_Oeste", new Vector3(-38f, 0f, r.z - 80f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Zapador },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno }));
+            puestos.Add(Puesto("Puesto_Este", new Vector3(40f, 0f, r.z - 45f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Zapador, Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno }));
+            puestos.Add(Puesto("Refugio", r + new Vector3(0f, 0f, -8f),
+                new[] { Especial.Oficial, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Zapador },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Dron },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno }));
+            GameLog.Line("Mision: el civil esta custodiado (2 puestos y el refugio)");
         }
 
-        // Al caer el oficial llega el pelotón de relevo desde los dos costados del refugio.
-        void TickRelevoDelRefugio()
-        {
-            if (refuerzoDelRefugio || OficialDelRefugio == null || (OficialDelRefugio.Health != null && OficialDelRefugio.Health.IsAlive)) return;
-            refuerzoDelRefugio = true;
-            int n = Escalar(5);
-            for (int i = 0; i < n; i++)
+        Asalto Puesto(string nombre, Vector3 centro, params Especial[][] oleadas)
+            => new Asalto("Enemigo_" + nombre, centro, oleadas, (n, pos) =>
             {
-                float lado = i % 2 == 0 ? -1f : 1f;
-                var s = CrearEnemigo($"Enemigo_Relevo_{i + 1}", RefugioDelCivil + new Vector3(lado * (20f + i * 1.5f), 0f, -4f));
-                if (s == null) continue;
-                custodios.Add(s);
-                if (s.Brain != null) s.Brain.IssueMoveOrder(RefugioDelCivil + new Vector3(lado * 4f, 0f, -8f));
+                var s = CrearEnemigo(n, pos);
+                if (s != null && s.Brain != null) s.Brain.IssueMoveOrder(centro + (s.transform.position - centro) * 0.3f);
+                return s;
+            }, () => PosicionDelJugador());
+
+        // El puesto despierta cuando la escuadra se le acerca.
+        void TickPuestos()
+        {
+            var p = PuestoEnCurso;
+            if (p == null) return;
+            if (p.Lanzadas == 0)
+            {
+                if (Plano(PosicionDelJugador(), p.Centro) > RadioDeAvisoDeCustodia + 15f) return;
+                AlertQueue.Push("PUESTO ENEMIGO: LIMPIALO PARA LLEGAR AL CIVIL", AlertPriority.Alta, 3f);
             }
-            AlertQueue.Push("¡LLEGA EL RELEVO DEL REFUGIO! AGUANTALOS PARA SACAR AL CIVIL", AlertPriority.Alta, 4f);
-            GameLog.Line($"Mision: relevo del refugio ({n})");
+            p.Tick();
         }
 
         void TickRescatar()
         {
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             float d = Plano(PosicionDelJugador(), Civil.transform.position);
-            TickRelevoDelRefugio();
+            TickPuestos();
             if (CustodiaEnPie)
             {
-                if (d <= RadioDeAvisoDeCustodia) AvisoUnico.Mostrar("EL CIVIL ESTA CUSTODIADO: DESPEJÁ EL REFUGIO", 2f, new Color(1f, 0.7f, 0.3f), AvisoUnico.PrioridadAlta);
+                if (d <= RadioDeAvisoDeCustodia) AvisoUnico.Mostrar("EL CIVIL ESTA CUSTODIADO: LIMPIÁ LOS PUESTOS Y EL REFUGIO", 2f, new Color(1f, 0.7f, 0.3f), AvisoUnico.PrioridadAlta);
                 return;
             }
             if (d > RadioDeRescate) return;
