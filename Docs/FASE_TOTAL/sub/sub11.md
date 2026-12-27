@@ -11,11 +11,10 @@ El jugador elige habilidades (Ctrl+1-4) y tiene niebla de guerra.
 - `XVFB=1 ... BuilderMoba.Jugar -mobaauto <carpeta>`: partida sola con capturas (`sub11_capturas/`).
 
 ## Medido
-- Coherencia completa: 297 OK, 0 fallas. Suite: exit 0.
-- Arnes fuera de Unity, 500 semillas por fila: equipos distintos, Aurora 50,7 % (1000 partidas); dificil contra normal 80 %;
-  heroes entre 42 % (Aguja) y 61 % (Vigia); duracion media 13-14 min, ninguna de mas de 30.
-- En Unity (Mono da otras partidas que .NET con la misma semilla): Aurora 16/30; dificil contra normal 31/40.
-- COH-MOBA-08 paso de 20 a 40 partidas de dificultad (mismo 70 %): las 10 primeras semillas daban 9/20 con 74 % real en 80.
+- Coherencia completa: exit 0, ninguna falla (incluye COH-MOBA y TOT-MOBA). Suite: exit 0.
+- En Unity: Aurora 49/100; dificil contra normal 33/40; 20 semillas de 13 a 21 min, mediana 16,3; tope 30 tropas.
+- `Tools/Moba/arnes.sh 500` (.NET, no da las mismas partidas que Mono): equipos distintos Aurora 49,2 % (1000 partidas);
+  dificil contra normal 81 %; mediana 16,4 min, maximo 28,4; heroes entre 38 % (Lastre) y 64 % (Vigia).
 
 ## Heroes: que tiene cada uno de propio
 - Brasa: maga de fuego. Arquetipo comun del genero; sin cambios.
@@ -42,6 +41,9 @@ Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hic
 | A02-45 | parcial | tren, definitivas de area, barreras y zonas avisan con sonido y luz; las habilidades basicas no |
 | A02-46 | sigue | `ComandoDeJugador` es para primera persona; aca se usan las ordenes de la simulacion |
 | A02-47 | arreglado | texto de W/E, orden del desgaste, `Vender` quitado, anuncios en mayusculas |
+| A04-05 | no aplica | ya no hay Coloso; la foto se reemplazo por 08_tren, 08c_convoy y 08d_chatarrero |
+| A04-08 | arreglado | TOT-MOBA-PARTIDA (20 semillas, tope 30 min, mediana 15-20), COH-MOBA-08 con 100 partidas, arnes en `Tools/Moba/` |
+| A04-11 | arreglado | COH-MOBA-01: ningun heroe se repite |
 | A03-03 | atendido | mapa y reglas propias (arriba); quedan del genero torres, nucleo, tropas y tienda. Lo debe juzgar la auditoria |
 | A03-04 | arreglado | Trueno eliminado |
 | A03-05 | arreglado | Vigia rehecho |
@@ -50,8 +52,12 @@ Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hic
 ## Limites
 - Nadie jugo con raton, teclado ni mando.
 - La niebla no oscurece el terreno 3D; los bots ven todo.
-- Plan §8 pide 15-20 min; la media es 13-14.
-- Sin voces ni musica propias. COH-MOBA y TOT-MOBA suman unos 4 minutos a la coherencia.
+- A04.md no estaba en coord-total al cerrar: los ids A04 salen del resumen del coordinador.
+- La coherencia completa paso de ~5 a ~10 min, en buena parte por las pruebas del MOBA.
+- Basura por cuadro del HUD (dato de sub06): no la toque para no pisar su arreglo; no esta medida con el HUD nuevo.
+- Sin voces ni musica propias.
 
 ## Archivos fuera de S/Moba
-- Ninguno. Usa (sin modificar) `S/Ai/Goap/Planificador.cs`. `MenuMoba` ocupa la columna derecha, dos filas bajo JUGAR (para sub04).
+- `UI/Modos/CatalogoDeModos.cs` (sub04): nombre y descripcion del modo.
+- `Tutorial/Modos/ModoMoba.cs` (sub07): titulo y teclas 1-4. Faltan pasos para tren, convoy y relevo (para sub07).
+- `Tools/Moba/` (nuevo). Usa sin modificar `Ai/Goap/Planificador.cs`.
