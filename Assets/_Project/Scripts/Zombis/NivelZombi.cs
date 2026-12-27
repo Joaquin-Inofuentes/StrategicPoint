@@ -645,6 +645,8 @@ namespace SP.Zombis
             {
                 var s = Supervivientes[i];
                 if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
+                // La linterna de una persona remota viaja en su comando.
+                if (Sesion.Actual.EsRemoto(i) && Sesion.Actual.TryComando(i, out var remoto)) s.Linterna = !remoto.SinLuz;
                 var antes = s.Estado;
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }

@@ -9,7 +9,7 @@ namespace SP.Zombis
 
     // Cargar entre dos: cada punta la toma una persona ([Usar] sostenido); el bulto va en el medio de los dos. Con las manos ocupadas no
     // se dispara y se camina despacio. [Empujar] suelta; si se separan demasiado o uno cae, se cae el bulto.
-    public sealed class PuzleCargarDeADos : Puzle
+    public sealed partial class PuzleCargarDeADos : Puzle
     {
         public const float SeparacionMaxima = 3.6f, AlturaDelBulto = 0.75f, RadioDeEntrega = 3f, SegundosDeTomar = 0.4f;
         public readonly Transform Bulto, Destino;
@@ -135,7 +135,7 @@ namespace SP.Zombis
 
     // Cambio de via: las palancas estan en la cabina y la posicion correcta de cada cambio solo se ve parado junto a su poste, abajo.
     // Lo que ve uno queda anotado en pantalla para todos. Con los tres bien, la palanca de la cabina autoriza el paso.
-    public sealed class PuzleCambioDeVia : Puzle
+    public sealed partial class PuzleCambioDeVia : Puzle
     {
         public const float RadioDeVista = 2.6f, RadioDeCabina = 7f, SegundosDeCambio = 0.6f;
         public readonly bool[] Solucion, Puesta, Visto;
@@ -269,7 +269,7 @@ namespace SP.Zombis
 
     // Montacargas por turnos: entran dos en la jaula y otro mueve el torno. Primero el torno de abajo; despues el de arriba sube al resto.
     // Si queda uno solo con vida, el torno lo sube a el.
-    public sealed class PuzleMontacargas : Puzle
+    public sealed partial class PuzleMontacargas : Puzle
     {
         public const float RadioDeJaula = 1.8f, SegundosDeTorno = 4.5f, AltoDeArriba = 2.5f;
         public const int Capacidad = 2;
@@ -431,7 +431,7 @@ namespace SP.Zombis
     }
 
     // Carrera contra el derrumbe: hay que llegar a la meta antes de que el techo se venga abajo; despues cada segundo lastima.
-    public sealed class PuzleCarrera : Puzle
+    public sealed partial class PuzleCarrera : Puzle
     {
         public const float RadioDeMeta = 4f, SegundosEntreGolpes = 1f;
         public const int DanoPorGolpe = 7;
