@@ -10,7 +10,7 @@ Carpeta: `Assets/_Project/Scripts/Ai/Goap/Modos/`. GOAP encendido por defecto; s
 | Operación | ídem | `OperacionDirector.Update` |
 | Niveles 3–5, Dominio, captura la bandera | ídem | `DirectorDeNivelBase.Tick` (uno solo para los tres) |
 | RTS | ídem, solo el rival; `RtsIA` sigue mandando | `RtsDirector.Avanzar` |
-| MOBA | los 4 compañeros del jugador, con un adaptador: solo "socorrer a un aliado atacado por un héroe"; el resto lo decide `BotMoba` | `JuegoMoba.Empezar` |
+| MOBA | es de sub11: sus bots ya planifican con `Planificador`; sub01 no engancha nada ahí | — |
 
 Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularCerebro`) y el agente GOAP lo usa como cuerpo (moverse, tirar, sentidos): para "avanzar y disparar" sigue corriendo la máquina de estados de siempre, pero solo a través del agente.
 
@@ -19,14 +19,14 @@ Tope: 12 agentes. Cada elegido tiene el `AiBrain` anulado (`KitDeEnemigo.AnularC
 - Hordas y soldados comunes (plan §6.2).
 - Enemigos con máquina propia, para no tener dos cerebros: los del kit (`EnemigoDeCampo`, incluye `EnemigoOficial`), Pesado, Francotirador, perro. Tanque jefe y helicóptero no son soldados.
 - Escuadra aliada: la sigue manejando `AiBrain` (plan §6.2). No se activaron acompañantes de historia.
-- MOBA: los héroes rivales y el héroe del jugador no cambian. El MOBA no tiene hoy "relevo" de héroe en el código, así que no hay héroe dejado que conectar.
+- MOBA: el adaptador de sub01 (`CompaneroGoapMoba`) se quitó al rehacer sub11 el modo. Sus bots no escriben línea `[GOAP]` ni obedecen `-goapoff`: queda para sub11.
 
 ## Mediciones (modo Editor, `-nographics`, esta máquina)
 
 - `TOT-GOAP-COSTO`, 12 agentes en SC_Dominio, 1200 cuadros: media 0,034–0,050 ms/cuadro (percibir + planificar + ejecutar); peor cuadro 0,20–0,80 ms (el criterio es la media y el plan suelto) según la corrida; peor plan suelto 0,002 ms; 11,6–11,7 agentes con plan de media. La prueba usa 1 oficial por soldado para llegar a 12; en partida son 1 de cada 6.
 - `TOT-GOAP-BASURA`: 0 asignaciones en 300 cuadros con 12 agentes, sin contar el registro de planes (una línea de log cuando un plan cambia, revisado 1 vez por segundo).
-- `TOT-GOAP-MODOS`: plan y línea `[GOAP]` en los 9 casos (nivel1, operacion, nivel3, nivel4, nivel5, dominio, bandera, rts, moba). En los de soldados la prueba acerca un aliado a un oficial para forzar el contacto; en nivel5, que no tiene enemigos al empezar, los crea con `CrearEnemigo`.
-- Sobre la última `coord-total` fusionada (commit 8be9f4e5): suite en verde, coherencia 345 OK y 0 fallas, `ChecksTotal` 68 en verde. Un conflicto en `Moba/JuegoMoba.Empezar` con sub11: quedan las dos líneas.
+- `TOT-GOAP-MODOS`: plan y línea `[GOAP]` en los 8 modos de soldados (nivel1, operacion, nivel3, nivel4, nivel5, dominio, bandera, rts) y, en el MOBA de sub11, solo que los bots planifican (879 planes en 60 s; sin línea de log). En los de soldados la prueba acerca un aliado a un oficial para forzar el contacto; en nivel5, que no tiene enemigos al empezar, los crea con `CrearEnemigo`.
+- Sobre `coord-total` 51e99efd fusionada: suite en verde, coherencia 354 OK y 0 fallas, `ChecksTotal` 77 en verde. Las tablas de equilibrio de la segunda vuelta se midieron antes, sobre una base anterior.
 - `TOT-GOAP-JUEGO` (Dominio, modo Editor): sin munición planifica `TomarCobertura>RecargarCubierto` y recupera munición; herido planifica `Retirarse` y se aleja; con un compañero caído planifica `IrAlCaido>Reanimar` y lo levanta. El plan pedía el Polígono; se corrió en SC_Dominio.
 
 ## Segunda vuelta: en Play y efecto en el equilibrio
@@ -69,7 +69,7 @@ Qué se puede decir y qué no:
 | A02-29 (filtro de entradas viejas) | arreglado | `TOT-GOAP-PLAN` (costo igual al de fuerza bruta en 14 casos) |
 | A02-30 (faltan pruebas) | arreglado: COSTO, DETERMINISMO, JUEGO, UNICO y PLAN. DETERMINISMO cubre la decisión y el planificador, no el movimiento de `AiBrain` | `TOT-GOAP-*` |
 | A02-31 (menores) | parcial: se reinician los estáticos y la demo ya no escribe `Time.timeScale`; sigue el `Shader.Find` del visor de depuración | — |
-| A02-40 (MOBA distinto del plan) | sigue, es del módulo de sub11; de ahí sub01 solo cubre los compañeros con GOAP | `TOT-GOAP-MODOS` |
+| A02-40 (MOBA distinto del plan) | de sub11, que rehizo el modo; sub01 ya no toca el MOBA | — |
 
 ## Archivos compartidos tocados (enganches)
 
@@ -77,8 +77,7 @@ Qué se puede decir y qué no:
 - `Editor/Goap/GoapDemo.cs`: `RelojDeJuego` en lugar de `Time.timeScale`. Además `S/Ai/Goap/` (dominio, planificador, servicio, agente).
 - `Ai/AiBrain.cs`: campo `CuerpoDeGoap` y la guarda de `Tick` pasa a `(Anulado && !CuerpoDeGoap)`.
 - `Dominio/PuertosDeDominio.cs`: el comandante sigue dando órdenes a un cuerpo de GOAP.
-- `Moba/BotMoba.cs`: interfaz `IConductaDeBot`, campo `Conducta` y una línea en `Pensar`.
-- `Moba/JuegoMoba.cs`, `Mision/MisionDirector.cs`, `Operacion/OperacionDirector.cs`, `Niveles/DirectorDeNivelBase.cs`, `Rts/RtsDirector.cs`: una línea cada uno.
+- `Mision/MisionDirector.cs`, `Operacion/OperacionDirector.cs`, `Niveles/DirectorDeNivelBase.cs`, `Rts/RtsDirector.cs`: una línea cada uno.
 - `Presentation/PauseController.cs` (una línea, el interruptor) y `UI/LayoutDeAjustes.cs` (nombre `IaTactica` en `Interruptores`).
 
 ## Límites
