@@ -1,0 +1,19 @@
+using System;
+using UnityEngine;
+
+namespace SP.Zombis
+{
+    // Datos comunes del modo zombi. Sus escenas empiezan con SC_Zombi: los sistemas automaticos de la campana (clima, luz legible,
+    // efectos de campo) las saltean y el modo pone su propio ambiente.
+    public static class ModoZombi
+    {
+        public const string Prefijo = "SC_Zombi";
+        public const string EscenaDelCapitulo1 = "SC_Zombi_N1";
+
+        public static bool EsEscena(string escena) => escena != null && escena.StartsWith(Prefijo, StringComparison.Ordinal);
+
+        public static string ClaveDeCapitulo(int n) => "sp_zombi_cap" + n;
+        public static bool CapituloCompletado(int n) => PlayerPrefs.GetInt(ClaveDeCapitulo(n), 0) == 1;
+        public static void CompletarCapitulo(int n) { PlayerPrefs.SetInt(ClaveDeCapitulo(n), 1); PlayerPrefs.Save(); }
+    }
+}

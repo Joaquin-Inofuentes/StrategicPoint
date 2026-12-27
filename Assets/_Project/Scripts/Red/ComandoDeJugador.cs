@@ -9,6 +9,6 @@ namespace SP.Red
         public Vector2 Mover;     // x = derecha, y = adelante, relativo al rumbo
         public float Rumbo;       // yaw
         public float Elevacion;   // pitch, positivo = arriba
-        public bool Disparar, Recargar, Usar, Habilidad;
+        public bool Disparar, Recargar, Usar, Habilidad, Empujar;
     }
 }

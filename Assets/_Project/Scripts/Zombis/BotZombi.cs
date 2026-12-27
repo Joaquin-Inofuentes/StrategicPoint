@@ -1,0 +1,151 @@
+using UnityEngine;
+using UnityEngine.AI;
+using SP.Red;
+
+namespace SP.Zombis
+{
+    // Bot superviviente: llena el mismo ComandoDeJugador que una persona. Sigue al lider, dispara, empuja, reanima, se cura y ayuda al
+    // agarrado. Como 'lider' (partida automatica) ademas va al objetivo del nivel y lo usa.
+    public sealed class BotZombi
+    {
+        public const float Vista = 28f, Reaccion = 0.3f;
+
+        readonly NivelZombi nivel;
+        readonly SupervivienteZombi yo;
+        readonly System.Random azar;
+        readonly NavMeshPath camino = new NavMeshPath();
+        readonly Vector3[] esquinas = new Vector3[24];
+        int cuantas;
+        float proximoCamino, proximaMirada, apuntado, rafaga, pulso, trabado, rumbo;
+        Infectado blanco;
+        Vector3 marca;
+
+        public BotZombi(NivelZombi nivel, SupervivienteZombi yo, int semilla)
+        {
+            this.nivel = nivel; this.yo = yo; azar = new System.Random(semilla);
+            camino = new NavMeshPath();
+        }
+
+        public ComandoDeJugador Comando(float dt, bool lider)
+        {
+            var c = new ComandoDeJugador { Rumbo = rumbo };
+            if (!yo.Vivo) return c;
+            Vector3 pos = yo.transform.position;
+            proximaMirada -= dt;
+            if (proximaMirada <= 0f || (blanco != null && !blanco.Salud.IsAlive)) { Mirar(); proximaMirada = 0.25f; }
+            float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
+
+            Vector3 meta = pos;
+            bool moverse = false, usar = false, mantener = false;
+            if (yo.EnPie && yo.AgarradoPor == null)
+            {
+                var caido = nivel.CaidoMasCercano(yo);
+                if (caido != null && cerca > 3.5f && Vector3.Distance(caido.transform.position, pos) < 35f && !nivel.LoAtiendeOtro(caido, yo))
+                {
+                    if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
+                    else { meta = caido.transform.position; moverse = true; }
+                }
+                else if (lider)
+                {
+                    if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener))
+                    {
+                        if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f; }
+                        else if (usarlo && cerca > 2f) { usar = true; mantener = sostener; }
+                    }
+                }
+                else
+                {
+                    var guia = nivel.Lider();
+                    if (guia != null && guia != yo)
+                    {
+                        int k = yo.Jugador;
+                        Vector3 sitio = guia.transform.position + Quaternion.Euler(0f, guia.transform.eulerAngles.y, 0f) * new Vector3(k == 1 ? -1.4f : k == 2 ? 1.4f : 0f, 0f, k == 3 ? -2.8f : -1.8f);
+                        float d = Vector3.Distance(Plano(guia.transform.position), Plano(pos));
+                        // Adentro del refugio final todos entran.
+                        if (nivel.HayQueRefugiarse && !nivel.EnElRefugio(pos)) { meta = nivel.LugarEnElRefugio(k); moverse = true; }
+                        else if (d > 3.2f && !nivel.HayQueRefugiarse) { meta = d > 6f ? guia.transform.position : sitio; moverse = true; }
+                        if (d > 30f || (d > 12f && trabado > 4f)) { yo.Teletransportar(guia.transform.position - guia.transform.forward * 1.2f); trabado = 0f; cuantas = 0; }
+                    }
+                }
+                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar) { c.Habilidad = true; moverse = false; }
+                if (cerca < 1.7f && azar.NextDouble() < 4.0 * dt) c.Empujar = true;
+            }
+
+            Vector3 paso = Vector3.zero;
+            if (moverse)
+            {
+                paso = Hacia(meta, dt);
+                trabado = (pos - marca).sqrMagnitude < 0.6f ? trabado + dt : 0f;
+                if ((pos - marca).sqrMagnitude >= 0.6f) marca = pos;
+                if (lider && trabado > 3f && cuantas > 1) { yo.Teletransportar(esquinas[1] + Vector3.up * 1.05f); trabado = 0f; cuantas = 0; }
+            }
+            else trabado = 0f;
+
+            if (blanco != null)
+            {
+                Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
+                Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 4.0 - 2.0);
+                c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
+                apuntado += dt; rafaga += dt;
+                c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && (!mantener || cerca < 6f);
+            }
+            else
+            {
+                apuntado = 0f;
+                if (paso.sqrMagnitude > 0.01f) rumbo = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
+                c.Recargar = yo.Balas < SupervivienteZombi.Cargador / 2;
+            }
+            c.Rumbo = rumbo;
+            var local = Quaternion.Euler(0f, -rumbo, 0f) * paso;
+            c.Mover = new Vector2(local.x, local.z);
+
+            if (usar)
+            {
+                if (mantener) c.Usar = true;
+                else { pulso += dt; c.Usar = pulso > 0.45f; if (c.Usar) pulso = 0f; }
+            }
+            return c;
+        }
+
+        static Vector3 Plano(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void Mirar()
+        {
+            blanco = null;
+            float mejor = float.MaxValue;
+            Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            var vivos = Infectado.Vivos;
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var inf = vivos[i];
+                if (!inf.Salud.IsAlive) continue;
+                float d = Vector3.Distance(inf.transform.position, ojos);
+                if (d > Vista || (!inf.Alerta && d > 14f)) continue;
+                float puntaje = d;
+                if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
+                else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
+                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * 1.15f)) continue;
+                mejor = puntaje; blanco = inf;
+            }
+        }
+
+        Vector3 Hacia(Vector3 meta, float dt)
+        {
+            proximoCamino -= dt;
+            Vector3 pos = yo.transform.position;
+            if (proximoCamino <= 0f || cuantas == 0)
+            {
+                proximoCamino = 0.4f; cuantas = 0;
+                if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
+                    && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
+            }
+            for (int i = 1; i < cuantas; i++)
+            {
+                Vector3 d = Plano(esquinas[i] - pos);
+                if (d.sqrMagnitude > 0.16f) return d.normalized;
+            }
+            return Plano(meta - pos).normalized;
+        }
+    }
+}

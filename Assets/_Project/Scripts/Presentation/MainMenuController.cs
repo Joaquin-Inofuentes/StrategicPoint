@@ -32,6 +32,7 @@ namespace SP.Presentation
             PrepararConfiguraciones(canvasRoot, exitBtn);
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
+            PrepararModoZombi(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
@@ -185,6 +186,38 @@ namespace SP.Presentation
             botonTutorialCompleto.onClick.RemoveAllListeners();
             botonTutorialCompleto.onClick.AddListener(OnTutorialCompletoClicked);
             SP.UI.ButtonSfx.Attach(botonTutorialCompleto);
+        }
+
+        // Fase zombis: boton aparte a la derecha de JUGAR. No toca el selector de niveles ni el progreso de la campana.
+        Button botonZombi;
+        public Button BotonZombi => botonZombi;
+
+        void PrepararModoZombi(Transform raiz, Button jugar)
+        {
+            if (jugar == null) return;
+            var go = Instantiate(jugar.gameObject, raiz);
+            go.name = "ZombiButton";
+            var rt = (RectTransform)go.transform;
+            var rtJ = (RectTransform)jugar.transform;
+            float ancho = 150f;
+            rt.sizeDelta = new Vector2(ancho, rtJ.sizeDelta.y);
+            rt.anchoredPosition = rtJ.anchoredPosition + new Vector2(rtJ.sizeDelta.x * 0.5f + ancho * 0.5f + 12f, 0f);
+            var t = go.GetComponentInChildren<Text>(true);
+            if (t != null) { t.text = SP.Zombis.HistoriaSalNegra.Titulo + "\nZOMBIS"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
+            var img = go.GetComponent<Image>();
+            if (img != null) img.color = new Color(0.36f, 0.16f, 0.14f, 0.95f);
+            botonZombi = go.GetComponent<Button>();
+            botonZombi.onClick.RemoveAllListeners();
+            botonZombi.onClick.AddListener(OnZombiClicked);
+            SP.UI.ButtonSfx.Attach(botonZombi);
+        }
+
+        public void OnZombiClicked()
+        {
+            if (actionTaken) return;
+            actionTaken = true;
+            GameLog.Line("Se selecciono el modo zombi: capitulo 1");
+            SceneLoader.Cargar(SP.Zombis.ModoZombi.EscenaDelCapitulo1);
         }
 
         static void Colocar(Button b, float y)

@@ -9,7 +9,7 @@ namespace SP.Zombis
     // Infectado comun ("Salado"), liviano: sin Soldier, sin cobertura ni tactica. Persigue al superviviente vivo mas cercano por el NavMesh y
     // lo golpea con un aviso previo. La logica (Paso) la corre solo quien tiene la autoridad; la animacion (Update) es de cada maquina.
     [RequireComponent(typeof(Health))]
-    public sealed class Infectado : MonoBehaviour
+    public class Infectado : MonoBehaviour
     {
         public const int PrimerId = 1000000;   // fuera del rango de Soldier.Id
         public const int VidaMaxima = 60, Dano = 8;
@@ -20,23 +20,31 @@ namespace SP.Zombis
         public static readonly List<Infectado> Vivos = new List<Infectado>();
 
         public Health Salud { get; private set; }
+        public virtual int VidaInicial => VidaMaxima;
+        public virtual float Rapidez => Velocidad;
+        // Dormido: espera en el lugar hasta ver a alguien cerca, oir un ruido o recibir un tiro. El prototipo nace despierto.
+        public bool Alerta = true;
+        public float DistanciaDeDespertar = 12f;
         public int Id { get; private set; }
         public float Muerto { get; private set; }   // segundos desde que murio
 
-        NavMeshPath camino;
+        protected float Reloj => reloj;
+        protected NavMeshPath camino;
         readonly Vector3[] esquinas = new Vector3[16];
         int cuantas, siguiente;
         float proximoCalculo, aviso, espera, reloj;
-        CuerpoBipedo cuerpo;
-        Transform modelo;
+        protected CuerpoBipedo cuerpo;
+        protected Transform modelo;
 
-        public static Infectado Crear(Transform padre, int indice)
+        public static Infectado Crear(Transform padre, int indice) => Crear<Infectado>(padre, indice, "Salado_" + indice);
+
+        public static T Crear<T>(Transform padre, int indice, string nombre) where T : Infectado
         {
-            var go = new GameObject("Salado_" + indice);
+            var go = new GameObject(nombre);
             go.transform.SetParent(padre, false);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 0.9f, 0f); col.height = 1.8f; col.radius = 0.3f;
-            var i = go.AddComponent<Infectado>();
+            var i = go.AddComponent<T>();
             i.Salud = go.GetComponent<Health>();
             i.Id = PrimerId + indice;
             i.camino = new NavMeshPath();
@@ -46,11 +54,11 @@ namespace SP.Zombis
         }
 
         // Silueta propia: encorvado, piel palida y costra de cristales de sal en la espalda.
-        void ArmarModelo(int indice)
+        protected virtual void ArmarModelo(int indice)
         {
             modelo = KitDeEnemigo.Nodo(transform, "Modelo", Vector3.zero);
             var piel = KitDeEnemigo.Material("salado_piel", new Color(0.55f, 0.60f, 0.52f), 0.2f);
-            var ropa = KitDeEnemigo.Material("salado_ropa", new Color(0.24f, 0.20f, 0.19f), 0.1f);
+            var ropa = KitDeEnemigo.Material("salado_ropa", indice % 3 == 0 ? new Color(0.24f, 0.20f, 0.19f) : new Color(0.20f, 0.23f, 0.27f), 0.1f);
             var sal = KitDeEnemigo.Material("salado_sal", new Color(0.92f, 0.90f, 0.86f), 0.75f);
             cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
             KitDeEnemigo.Pieza(cuerpo.Torso, "Pecho", MallaProcedural.Caja(new Vector3(0.38f, 0.6f, 0.22f), 0.05f), ropa, new Vector3(0f, 0.32f, 0f));
@@ -62,26 +70,36 @@ namespace SP.Zombis
             modelo.localScale = Vector3.one * (0.94f + (indice % 5) * 0.03f);
         }
 
-        public void Aparecer(Vector3 posicion)
+        public virtual void Aparecer(Vector3 posicion)
         {
             transform.SetPositionAndRotation(posicion, Quaternion.identity);
             gameObject.SetActive(true);
             modelo.localRotation = Quaternion.identity; modelo.localPosition = Vector3.zero;
             if (Salud == null) Salud = GetComponent<Health>();
-            Salud.Initialize(Id, VidaMaxima);
+            Salud.Initialize(Id, VidaInicial);
+            Alerta = true;
             GetComponent<Collider>().enabled = true;
             Muerto = 0f; cuantas = 0; aviso = 0f; espera = 0f;
             proximoCalculo = (Id % 8) * CadaCuantoRecalcula / 8f;   // escalonado: no todos piden camino en el mismo cuadro
             if (!Vivos.Contains(this)) Vivos.Add(this);
         }
 
-        public void Retirar()
+        // Empujon de un superviviente: lo corre hacia atras y le corta el zarpazo.
+        public virtual void Empujar(Vector3 desde)
+        {
+            Vector3 d = transform.position - desde; d.y = 0f;
+            Vector3 nueva = transform.position + d.normalized * 1.3f;
+            if (NavMesh.SamplePosition(nueva, out var h, 0.8f, NavMesh.AllAreas)) transform.position = h.position;
+            aviso = 0f; espera = Mathf.Max(espera, 1.4f); Alerta = true;
+        }
+
+        public virtual void Retirar()
         {
             Vivos.Remove(this);
             gameObject.SetActive(false);
         }
 
-        public void Paso(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
+        public virtual void Paso(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
         {
             if (!Salud.IsAlive)
             {
@@ -92,6 +110,11 @@ namespace SP.Zombis
             espera -= dt;
             var objetivo = Cercano(objetivos);
             if (objetivo == null) { aviso = 0f; return; }
+            if (!Alerta)
+            {
+                if (Salud.Current >= VidaInicial && (objetivo.transform.position - transform.position).sqrMagnitude > DistanciaDeDespertar * DistanciaDeDespertar) return;
+                Alerta = true;
+            }
 
             Vector3 pos = transform.position;
             Vector3 hacia = objetivo.transform.position - pos; hacia.y = 0f;
@@ -113,19 +136,32 @@ namespace SP.Zombis
             else
             {
                 aviso = 0f;
-                proximoCalculo -= dt;
-                if (proximoCalculo <= 0f) Recalcular(objetivo.transform.position);
-                Vector3 meta = objetivo.transform.position;
-                while (siguiente < cuantas)
-                {
-                    Vector3 d = esquinas[siguiente] - pos; d.y = 0f;
-                    if (d.sqrMagnitude > 0.09f) { meta = esquinas[siguiente]; break; }
-                    siguiente++;
-                }
-                avance = meta - pos; avance.y = 0f;
-                avance = avance.normalized;
+                avance = Rumbo(objetivo.transform.position, dt);
             }
 
+            Mover(avance, hacia, distancia, dt);
+        }
+
+        // Direccion (plana) hacia la meta por el NavMesh.
+        protected Vector3 Rumbo(Vector3 destino, float dt)
+        {
+            Vector3 pos = transform.position;
+            proximoCalculo -= dt;
+            if (proximoCalculo <= 0f) Recalcular(destino);
+            Vector3 meta = destino;
+            while (siguiente < cuantas)
+            {
+                Vector3 d = esquinas[siguiente] - pos; d.y = 0f;
+                if (d.sqrMagnitude > 0.09f) { meta = esquinas[siguiente]; break; }
+                siguiente++;
+            }
+            var avance = meta - pos; avance.y = 0f;
+            return avance.normalized;
+        }
+
+        protected void Mover(Vector3 avance, Vector3 hacia, float distancia, float dt)
+        {
+            Vector3 pos = transform.position;
             Vector3 empuje = Vector3.zero;
             for (int i = 0; i < Vivos.Count; i++)
             {
@@ -138,7 +174,7 @@ namespace SP.Zombis
                 empuje += d / m * (Separacion - m) / Separacion;
             }
 
-            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Velocidad * dt);
+            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Rapidez * dt);
             if (paso.sqrMagnitude > 0f)
             {
                 Vector3 nueva = pos + paso;
@@ -158,7 +194,7 @@ namespace SP.Zombis
             if (NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
         }
 
-        SupervivienteZombi Cercano(IReadOnlyList<SupervivienteZombi> objetivos)
+        protected SupervivienteZombi Cercano(IReadOnlyList<SupervivienteZombi> objetivos)
         {
             SupervivienteZombi mejor = null;
             float mejorD = float.MaxValue;
@@ -173,7 +209,7 @@ namespace SP.Zombis
         }
 
         // Presentacion: piernas procedurales, brazos al frente, zarpazo y caida.
-        void Update()
+        protected virtual void Update()
         {
             if (cuerpo == null) return;
             float dt = Time.deltaTime;
@@ -188,7 +224,7 @@ namespace SP.Zombis
             cuerpo.Caminar(transform.position, 0.15f, reloj, dt);
             float golpe = Mathf.Clamp01(aviso / AvisoDeGolpe);
             for (int i = 0; i < 2; i++)
-                cuerpo.Brazos[i].Pose(-70f - 70f * golpe + Mathf.Sin(reloj * 5f + i * 3f + Id) * 10f, -15f);
+                cuerpo.Brazos[i].Pose((Alerta ? -70f : 0f) - 70f * golpe + Mathf.Sin(reloj * (Alerta ? 5f : 1.3f) + i * 3f + Id) * 10f, -15f);
         }
 
         void OnDestroy() => Vivos.Remove(this);

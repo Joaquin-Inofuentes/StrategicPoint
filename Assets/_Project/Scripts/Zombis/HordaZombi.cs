@@ -53,6 +53,12 @@ namespace SP.Zombis
             }
         }
 
+        public void RetirarTodos()
+        {
+            foreach (var inf in enUso) { inf.Retirar(); reserva.Add(inf); }
+            enUso.Clear();
+        }
+
         // Null si ya hay 'Tope' en uso.
         public Infectado Aparecer(Vector3 posicion)
         {

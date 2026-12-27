@@ -31,6 +31,7 @@ namespace SP.Efectos
             !string.IsNullOrEmpty(escena)
             && escena.StartsWith("SC_", StringComparison.Ordinal)
             && escena != "SC_MainMenu" && escena != "SC_Loading"
+            && !SP.Zombis.ModoZombi.EsEscena(escena)   // fase zombis: cada capitulo trae su clima (si no, el bioma por defecto hacia llover)
             && !AjustesDeCampo.TieneVfxOff(args);
 
         // Crea y arma el director de la escena (lo usa el arranque automatico y las comprobaciones sin modo Play).

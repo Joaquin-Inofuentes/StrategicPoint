@@ -1,56 +1,206 @@
+using System;
 using UnityEngine;
 using SP.Combat;
 using SP.Red;
 
 namespace SP.Zombis
 {
-    // Superviviente del prototipo: obedece el ComandoDeJugador de la sesion (nunca lee teclas). Disparo instantaneo; caido, se levanta solo.
+    public enum EstadoDeSuperviviente { EnPie, Caido, Muerto }
+
+    // Superviviente: obedece el ComandoDeJugador de la sesion (nunca lee teclas), venga de una persona o de un bot. Disparo instantaneo,
+    // recarga, empujon, botiquin y caida: caido se puede reanimar; la tercera caida seguida mata. En el prototipo se levanta solo.
     [RequireComponent(typeof(Health), typeof(CharacterController))]
     public sealed class SupervivienteZombi : MonoBehaviour
     {
         public const int PrimerId = 2000000;
-        public const float Velocidad = 5f, AlturaDeOjos = 0.6f, Cadencia = 0.12f, SegundosCaido = 5f;
-        public const int DanoPorTiro = 34, VidaMaxima = 100;
+        public const float Velocidad = 5f, AlturaDeOjos = 0.6f, Cadencia = 0.12f, CadenciaCaido = 0.45f, SegundosCaido = 5f;
+        public const int DanoPorTiro = 34, VidaMaxima = 100, Cargador = 30, ReservaMaxima = 240;
+        public const float SegundosDeRecarga = 1.8f, SegundosDeDesangre = 45f, SegundosDeReanimar = 4f, SegundosDeBotiquin = 2.5f, SegundosEntreEmpujones = 0.8f;
+        public const int VidaAlReanimar = 40, CaidasAntesDeMorir = 2, CuraDeBotiquin = 70;
 
         public int Jugador = IdsDeJugador.Local;
+        public string Nombre = "Ines";
+        public bool SeLevantaSolo = true;
         public Health Salud { get; private set; }
+        public EstadoDeSuperviviente Estado { get; private set; }
         public int Tiros { get; private set; }
+        public int Balas { get; private set; } = Cargador;
+        public int Reserva { get; private set; } = ReservaMaxima;
+        public int Botiquines { get; private set; }
+        public int Caidas { get; private set; }
+        public float Recargando { get; private set; }
+        public float Curando { get; private set; }
+        public float Desangre { get; private set; }
+        public float Reanimacion { get; private set; }
+        public Infectado AgarradoPor { get; private set; }
+        public int Curaciones { get; private set; }
+        public bool EnPie => Estado == EstadoDeSuperviviente.EnPie;
+        public bool Vivo => Estado != EstadoDeSuperviviente.Muerto;
+
+        public Action<SupervivienteZombi, Vector3, Vector3> AlDisparar;   // origen, punto de llegada
+        public Action<SupervivienteZombi> AlEmpujar, AlRecargar;
 
         CharacterController control;
-        float enfriando, caido;
+        float enfriando, caido, empujon, vertical;
 
         public void Preparar()
         {
             Salud = GetComponent<Health>();
             control = GetComponent<CharacterController>();
             Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            Estado = EstadoDeSuperviviente.EnPie;
+            Balas = Cargador; Reserva = ReservaMaxima; Botiquines = 0; Caidas = 0;
+            Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null;
+        }
+
+        // Vuelve a estar en pie en 'posicion' (punto de control o rescate).
+        public void Reponer(Vector3 posicion, int vida)
+        {
+            Teletransportar(posicion);
+            Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            if (vida < VidaMaxima) Salud.TakeDamage(VidaMaxima - vida, -1);
+            Estado = EstadoDeSuperviviente.EnPie;
+            Caidas = 0; AgarradoPor = null; Curando = Desangre = Reanimacion = Recargando = 0f;
+            Balas = Cargador; Reserva = Mathf.Max(Reserva, ReservaMaxima / 2);
+        }
+
+        public void Teletransportar(Vector3 posicion)
+        {
+            if (control == null) control = GetComponent<CharacterController>();
+            control.enabled = false;
+            transform.position = posicion;
+            control.enabled = true;
+        }
+
+        public void Agarrado(Infectado quien) { AgarradoPor = quien; Curando = 0f; }
+        public void Soltado(Infectado quien) { if (AgarradoPor == quien) AgarradoPor = null; }
+        public void Arrastrar(Vector3 delta) { if (control != null && control.enabled) control.Move(delta); }
+
+        public bool DarMunicion()
+        {
+            if (Reserva >= ReservaMaxima) return false;
+            Reserva = ReservaMaxima;
+            return true;
+        }
+
+        public bool DarBotiquin()
+        {
+            if (Botiquines > 0) return false;
+            Botiquines = 1;
+            return true;
+        }
+
+        // Lo llama quien lo esta ayudando mientras mantiene [Usar].
+        public bool Reanimar(float dt)
+        {
+            if (Estado != EstadoDeSuperviviente.Caido) return false;
+            Reanimacion += dt * 2f;   // el doble porque sin ayuda baja a la misma velocidad
+            if (Reanimacion < SegundosDeReanimar) return false;
+            Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            Salud.TakeDamage(VidaMaxima - VidaAlReanimar, -1);
+            Estado = EstadoDeSuperviviente.EnPie;
+            Reanimacion = 0f;
+            return true;
         }
 
         public void Paso(float dt)
         {
             if (!Salud.IsAlive)
             {
-                caido += dt;
-                if (caido >= SegundosCaido) { caido = 0f; Salud.Initialize(PrimerId + Jugador, VidaMaxima); }
-                return;
+                if (SeLevantaSolo)
+                {
+                    caido += dt;
+                    if (caido >= SegundosCaido) { caido = 0f; Salud.Initialize(PrimerId + Jugador, VidaMaxima); }
+                    return;
+                }
+                if (Estado == EstadoDeSuperviviente.EnPie) Caer();
+                if (Estado == EstadoDeSuperviviente.Muerto) return;
+                Reanimacion = Mathf.Max(0f, Reanimacion - dt);
+                if (Reanimacion <= 0f) Desangre -= dt;
+                if (Desangre <= 0f) { Estado = EstadoDeSuperviviente.Muerto; return; }
             }
-            Salud.Tick(dt);
-            enfriando -= dt;
+            if (SeLevantaSolo) Salud.Tick(dt);
+            enfriando -= dt; empujon -= dt;
+            if (Recargando > 0f)
+            {
+                Recargando -= dt;
+                if (Recargando <= 0f) { int n = Mathf.Min(Cargador - Balas, Reserva); Balas += n; Reserva -= n; Recargando = 0f; }
+            }
             if (!Sesion.Actual.TryComando(Jugador, out var c)) return;
             transform.rotation = Quaternion.Euler(0f, c.Rumbo, 0f);
-            Vector2 m = Vector2.ClampMagnitude(c.Mover, 1f);
-            control.Move((transform.right * m.x + transform.forward * m.y) * (Velocidad * dt) + Physics.gravity * (dt * dt * 5f));
-            if (c.Disparar && enfriando <= 0f) Disparar(c);
+            if (Estado == EstadoDeSuperviviente.EnPie)
+            {
+                Vector2 m = AgarradoPor != null ? Vector2.zero : Vector2.ClampMagnitude(c.Mover, 1f);
+                if (Curando > 0f) m *= 0.4f;
+                vertical = control.isGrounded ? -2f : vertical + Physics.gravity.y * dt;
+                control.Move((transform.right * m.x + transform.forward * m.y) * (Velocidad * dt) + Vector3.up * (vertical * dt));
+                if (AgarradoPor != null) return;
+                if (c.Empujar && empujon <= 0f && !SeLevantaSolo) Empujon();
+                if (c.Habilidad && Botiquines > 0 && Salud.Current < VidaMaxima)
+                {
+                    Curando += dt;
+                    if (Curando >= SegundosDeBotiquin)
+                    {
+                        Curando = 0f; Botiquines--; Curaciones++; Caidas = 0;
+                        Salud.Heal(CuraDeBotiquin);
+                    }
+                    return;
+                }
+                Curando = 0f;
+            }
+            bool quiereRecargar = (c.Recargar && Balas < Cargador) || (Balas == 0 && c.Disparar);
+            if (quiereRecargar && Recargando <= 0f && Reserva > 0 && !SeLevantaSolo) { Recargando = SegundosDeRecarga; AlRecargar?.Invoke(this); }
+            if (c.Disparar && enfriando <= 0f && Recargando <= 0f && (Balas > 0 || SeLevantaSolo)) Disparar(c);
         }
+
+        void Caer()
+        {
+            AgarradoPor = null; Curando = 0f; Recargando = 0f;
+            if (Caidas >= CaidasAntesDeMorir) { Estado = EstadoDeSuperviviente.Muerto; return; }
+            Caidas++;
+            Estado = EstadoDeSuperviviente.Caido;
+            Desangre = SegundosDeDesangre / Caidas;
+            Reanimacion = 0f;
+        }
+
+        void Empujon()
+        {
+            empujon = SegundosEntreEmpujones;
+            var vivos = Infectado.Vivos;
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var inf = vivos[i];
+                if (!inf.Salud.IsAlive) continue;
+                Vector3 d = inf.transform.position - transform.position; d.y = 0f;
+                if (d.sqrMagnitude > 4f || Vector3.Dot(d.normalized, transform.forward) < 0.3f) continue;
+                inf.Empujar(transform.position);
+            }
+            AlEmpujar?.Invoke(this);
+        }
+
+        static readonly RaycastHit[] golpes = new RaycastHit[24];
 
         void Disparar(in ComandoDeJugador c)
         {
-            enfriando = Cadencia;
+            enfriando = EnPie ? Cadencia : CadenciaCaido;
             Tiros++;
-            Vector3 ojos = transform.position + Vector3.up * AlturaDeOjos;
+            if (!SeLevantaSolo) Balas--;
+            Vector3 ojos = transform.position + Vector3.up * (EnPie ? AlturaDeOjos : -0.2f);
             Vector3 dir = Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward;
-            if (!Physics.Raycast(ojos + dir * 0.5f, dir, out var h, 80f, ~0, QueryTriggerInteraction.Ignore)) return;
-            if (h.collider.TryGetComponent<Infectado>(out var inf)) inf.Salud.TakeDamage(DanoPorTiro, PrimerId + Jugador);
+            // El primer golpe que no sea otro superviviente (sin fuego amigo en esta version).
+            int n = Physics.RaycastNonAlloc(ojos, dir, golpes, 80f, ~0, QueryTriggerInteraction.Ignore);
+            int mejor = -1;
+            for (int i = 0; i < n; i++)
+                if (!(golpes[i].collider is CharacterController) && (mejor < 0 || golpes[i].distance < golpes[mejor].distance)) mejor = i;
+            if (mejor < 0) { AlDisparar?.Invoke(this, ojos, ojos + dir * 60f); return; }
+            var h = golpes[mejor];
+            AlDisparar?.Invoke(this, ojos, h.point);
+            if (h.collider.TryGetComponent<Infectado>(out var inf))
+            {
+                bool cabeza = h.point.y - inf.transform.position.y > 1.45f;
+                inf.Alerta = true;
+                inf.Salud.TakeDamage(cabeza ? DanoPorTiro * 2 : DanoPorTiro, PrimerId + Jugador);
+            }
         }
     }
 }
