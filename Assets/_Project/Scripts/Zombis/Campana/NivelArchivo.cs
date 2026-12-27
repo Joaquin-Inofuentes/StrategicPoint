@@ -88,7 +88,7 @@ namespace SP.Zombis
             {
                 float avance = toma > 0 ? 1f : Mathf.Clamp01(k * 1.3f);
                 for (int i = 0; i < 4; i++)
-                    Actor(i, Vector3.Lerp(sitios[i] + new Vector3(0f, 0f, -5f), sitios[i], avance), avance < 1f ? (float?)null : 180f + (i - 1.5f) * 16f);
+                    Actor(i, Vector3.Lerp(sitios[i] + new Vector3(0f, 0f, -2.3f), sitios[i], avance), avance < 1f ? (float?)null : 180f + (i - 1.5f) * 16f);
                 return;
             }
             for (int i = 0; i < 4; i++)

@@ -23,11 +23,11 @@ namespace SP.Zombis
 
         public static readonly Toma[] FinalDelCordon =
         {
-            new Toma("n2_f1", 6f, V(-6f, 2.8f, 92f), V(-3f, 2.4f, 93.5f), V(0f, 1.2f, 98f), V(0f, 1.2f, 98f), "Inés",
+            new Toma("n2_f1", 6f, V(-5f, 2.8f, 94.7f), V(-3f, 2.4f, 95.2f), V(0f, 1.2f, 98f), V(0f, 1.2f, 98f), "Inés",
                 "Elías... esos partes. Hay una firma tuya de hace tres semanas. Antes de la veta."),
-            new Toma("n2_f2", 7f, V(4f, 2f, 94f), V(3f, 1.9f, 95f), V(1f, 1.4f, 98f), V(0f, 1.4f, 98f), "Elías",
+            new Toma("n2_f2", 7f, V(4f, 2f, 94.7f), V(3f, 1.9f, 95.3f), V(1f, 1.4f, 98f), V(0f, 1.4f, 98f), "Elías",
                 "Hubo un primer caso. Un perforista. Me ordenaron callarlo y lo callé."),
-            new Toma("n2_f3", 6.5f, V(0f, 2.4f, 92f), V(0f, 2.2f, 93f), V(-2f, 1.3f, 99f), V(2f, 1.3f, 99f), "Malena",
+            new Toma("n2_f3", 6.5f, V(0f, 2.4f, 94.6f), V(0f, 2.2f, 95f), V(-2f, 1.3f, 99f), V(2f, 1.3f, 99f), "Malena",
                 "Lo discutimos vivos. Mis planos están en el archivo de Meridiana, y la planta baja se está inundando."),
             new Toma("n2_f4", 5.5f, V(10f, 8f, 90f), V(14f, 16f, 76f), V(0f, 1f, 98f), V(0f, 0f, 120f), "",
                 "Quedan tres días para la tormenta. Continuará: EL ARCHIVO."),
@@ -47,11 +47,11 @@ namespace SP.Zombis
 
         public static readonly Toma[] FinalDelArchivo =
         {
-            new Toma("n3_f1", 6.5f, V(-6f, 7f, 73f), V(-3f, 6.6f, 74.5f), V(0f, 5.2f, 79f), V(0f, 5.2f, 79f), "Malena",
+            new Toma("n3_f1", 6.5f, V(-4.5f, 6.7f, 76.6f), V(-2.5f, 6.4f, 76.8f), V(0f, 5.2f, 79.5f), V(0f, 5.2f, 79.5f), "Malena",
                 "Están los planos. La veta pasa bajo el pueblo, la ruta y llega al salar."),
-            new Toma("n3_f2", 6.5f, V(4f, 6.2f, 75f), V(3f, 6.1f, 75.5f), V(0f, 5.4f, 79f), V(-1f, 5.4f, 79f), "Inés",
+            new Toma("n3_f2", 6.5f, V(3.5f, 6.3f, 76.6f), V(2.5f, 6.2f, 76.8f), V(0f, 5.4f, 79f), V(-1f, 5.4f, 79f), "Inés",
                 "En el margen hay una lista de turnos. Nico bajó a la Galería 9 la noche del derrame."),
-            new Toma("n3_f3", 6f, V(0f, 6.5f, 73f), V(0f, 6.3f, 74f), V(-2f, 5.3f, 80f), V(2f, 5.3f, 80f), "Elías",
+            new Toma("n3_f3", 6f, V(0f, 6.6f, 76.5f), V(0f, 6.4f, 76.8f), V(-2f, 5.3f, 80f), V(2f, 5.3f, 80f), "Elías",
                 "La Galería se entra desde la playa de carga. Lanz sacaba la sal en tren."),
             new Toma("n3_f4", 6f, V(12f, 9f, 70f), V(20f, 18f, 52f), V(0f, 4f, 82f), V(-10f, 0f, 130f), "",
                 "A lo lejos, una locomotora encendida. Continuará: VÍA MUERTA."),

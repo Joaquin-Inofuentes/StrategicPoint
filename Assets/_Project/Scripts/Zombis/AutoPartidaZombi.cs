@@ -52,6 +52,8 @@ namespace SP.Zombis
             juego.MostrarCinematica(nivel.Intro, false);
             juego.IrAToma(0, 0.6f);
             yield return Foto("1_intro");
+            if (nivel is NivelDePuzles)
+                for (int t = 1; t < nivel.Intro.Length; t++) { juego.IrAToma(t, 0.6f); yield return Foto("1_intro_" + t); }
             juego.TerminarCinematica();
             nivel.Automatico = true;
             float enFase = 0f;
@@ -85,6 +87,8 @@ namespace SP.Zombis
                 if (!juego.EnCinematica) juego.Avanzar(default, Dt);
                 juego.IrAToma(1, 0.5f);
                 yield return Foto("8_final");
+                if (nivel is NivelDePuzles)
+                    for (int t = 0; t < nivel.Final.Length; t++) if (t != 1) { juego.IrAToma(t, 0.7f); yield return Foto("8_final_" + t); }
             }
             informe.Insert(0, $"{(gano && errores == 0 ? "OK" : "FALLO")} completado={gano} tiempo={nivel.Tiempo:0}s bajas={nivel.Bajas} caidas={nivel.Caidas} reanimados={nivel.Reanimados} derrotas={nivel.Derrotas} errores={errores} capturas={sacadas.Count} fase={nivel.Fase}\n");
             File.WriteAllText(Path.Combine(carpeta, "auto.txt"), informe.ToString());

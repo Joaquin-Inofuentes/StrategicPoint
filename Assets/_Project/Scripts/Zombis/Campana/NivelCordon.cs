@@ -69,7 +69,7 @@ namespace SP.Zombis
                 var sitios = SitiosDelFinal;
                 float avance = toma > 0 ? 1f : Mathf.Clamp01(k * 1.3f);
                 for (int i = 0; i < 4; i++)
-                    Actor(i, Vector3.Lerp(sitios[i] + new Vector3(0f, 0f, -7f), sitios[i], avance), avance < 1f ? (float?)null : 180f + (i - 1.5f) * 16f);
+                    Actor(i, Vector3.Lerp(sitios[i] + new Vector3(0f, 0f, -3f), sitios[i], avance), avance < 1f ? (float?)null : 180f + (i - 1.5f) * 16f);
                 return;
             }
             // El grupo llega caminando por la ruta; en la tercera toma un Zancudo salta sobre un camion.

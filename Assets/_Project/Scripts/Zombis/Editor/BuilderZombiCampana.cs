@@ -143,6 +143,9 @@ namespace SP.EditorTools
                 B.Deco("CruzV", V(0, 0, -0.11f), V(0.06f, 0.2f, 0.02f), B.Rojo, null, b);
             }
             n.Rescate = B.Punto("Rescate", rescate);
+            // deposito detras de la puerta: el que golpea sabe adonde
+            B.Solido("Deposito", rescate + V(0, 1.55f, 2.2f), V(3.4f, 3.1f, 2.4f), B.Mat("deposito", new Color(0.24f, 0.27f, 0.3f)));
+            B.Deco("TechoDeDeposito", rescate + V(0, 3.18f, 2.05f), V(3.8f, 0.16f, 2.9f), B.Oscuro);
             B.Deco("PuertaDeRescate", rescate + V(0, 1.2f, 0.9f), V(1.4f, 2.4f, 0.12f), B.Madera);
             B.Letrero("GOLPEEN SI QUEDAN VIVOS", rescate + V(0, 2.65f, 0.82f), 0f, 0.14f, new Color(1f, 0.8f, 0.35f), 3f);
         }
