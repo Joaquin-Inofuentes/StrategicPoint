@@ -58,6 +58,8 @@ namespace SP.Bestiario
             // (1,7 KB de basura por cuadro y su costo en pleno desfile).
             if (Application.isPlaying) foreach (var f in todos) Voces.Clip(f, 0);
             // Las voces se sintetizan al armar (hacerlo al sonar pedia 60 KB cada vez) y suenan por una sola fuente.
+            carteles = new string[PantallaDeBestiario.Familias.Length];
+            for (int f = 0; f < carteles.Length; f++) carteles[f] = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {todos.Count})";
             voz = Camara.gameObject.AddComponent<AudioSource>();
             voz.playOnAwake = false; voz.spatialBlend = 0f;
             clips = new AudioClip[todos.Count];
