@@ -138,6 +138,8 @@ namespace SP.Secuencias
         // Las particulas apagadas se guardan y se vuelven a usar: en combate no se crean ni se destruyen objetos por particula.
         readonly Stack<Transform> cubosLibres = new Stack<Transform>(), bolasLibres = new Stack<Transform>();
         public int ParticulasCreadas { get; private set; }
+        readonly Stack<Efecto> efectosLibres = new Stack<Efecto>();
+        readonly Stack<Transform> marcasLibres = new Stack<Transform>();
         public int ParticulasPedidas { get; private set; }
         readonly List<Efecto> efectos = new List<Efecto>();
         sealed class Trazo { public LineRenderer L; public float Queda; }
@@ -189,6 +191,8 @@ namespace SP.Secuencias
                 sonidos = gameObject.AddComponent<AudioSource>(); sonidos.playOnAwake = false;
                 motorAudio = gameObject.AddComponent<AudioSource>(); motorAudio.loop = true; motorAudio.clip = Piezas.Motor(Motor);
                 motorAudio.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Sfx); motorAudio.Play();
+                // Los sonidos se hornean la primera vez que suenan: se preparan de a uno por cuadro durante la entrada.
+                StartCoroutine(PrepararSonidos());
                 if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
             SP.Adaptativa.MedibleSecuencia.Enganchar(this);
@@ -196,6 +200,11 @@ namespace SP.Secuencias
             AlVolver();
             Fase = FaseDeSecuencia.Jugando;
             PonerCamara(0f);
+        }
+
+        static System.Collections.IEnumerator PrepararSonidos()
+        {
+            foreach (var _ in GenericSfx.PrecargarPorPasos()) yield return null;
         }
 
         public void EmpezarConIntro()
@@ -431,11 +440,19 @@ namespace SP.Secuencias
             if (blanco.Vida <= 0f) Destruir(blanco);
         }
 
+        void SoltarMarca(Blanco b)
+        {
+            if (b.Marca == null) return;
+            b.Marca.gameObject.SetActive(false);
+            marcasLibres.Push(b.Marca);
+            b.Marca = null;
+        }
+
         // Sale de la partida sin contar como blanco destruido (se escapo, quedo atras o se reinicia el tramo).
         protected void Retirar(Blanco b)
         {
             b.Vivo = false;
-            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            SoltarMarca(b);
             if (b.T != null) Piezas.Borrar(b.T.gameObject);
         }
 
@@ -445,7 +462,7 @@ namespace SP.Secuencias
             b.Vivo = false; Bajas++;
             Explosion(b.Posicion, Mathf.Clamp(b.Radio * 1.6f, 1f, 6f));
             b.AlMorir?.Invoke(b);
-            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            SoltarMarca(b);
             Piezas.Borrar(b.T.gameObject);
         }
 
@@ -478,7 +495,9 @@ namespace SP.Secuencias
                     SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
-                    b.Marca = Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
+                    b.Marca = marcasLibres.Count > 0 ? marcasLibres.Pop()
+                        : Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
+                    b.Marca.gameObject.SetActive(true);
                     continue;
                 }
                 b.Aviso -= dt;
@@ -486,7 +505,7 @@ namespace SP.Secuencias
                 b.Marca.localScale = Vector3.one * (1f + Mathf.PingPong(b.Edad * 8f, 1f) + d * 0.02f);
                 if (b.Aviso > 0f) continue;
                 b.Aviso = -1f; b.Reloj = b.Cadencia / SP.Adaptativa.Adaptacion.Agresividad;
-                Piezas.Borrar(b.Marca.gameObject);
+                SoltarMarca(b);
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva * SP.Adaptativa.Adaptacion.Punteria;
                 Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
@@ -570,7 +589,9 @@ namespace SP.Secuencias
             }
             t.position = pos;
             t.localScale = Vector3.one * e0;
-            efectos.Add(new Efecto { T = t, Vida = vida, Escala0 = e0, Escala1 = e1, Velocidad = vel, Gravedad = gravedad, Cubo = cubo });
+            var fx = efectosLibres.Count > 0 ? efectosLibres.Pop() : new Efecto();
+            fx.T = t; fx.Edad = 0f; fx.Vida = vida; fx.Escala0 = e0; fx.Escala1 = e1; fx.Velocidad = vel; fx.Gravedad = gravedad; fx.Cubo = cubo;
+            efectos.Add(fx);
         }
 
         Vector3 AlAzar() => new Vector3((float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f);
@@ -592,7 +613,7 @@ namespace SP.Secuencias
             {
                 var e = efectos[i];
                 e.Edad += dt;
-                if (e.Edad >= e.Vida) { e.T.gameObject.SetActive(false); (e.Cubo ? cubosLibres : bolasLibres).Push(e.T); efectos.RemoveAt(i); continue; }
+                if (e.Edad >= e.Vida) { e.T.gameObject.SetActive(false); (e.Cubo ? cubosLibres : bolasLibres).Push(e.T); efectosLibres.Push(e); efectos.RemoveAt(i); continue; }
                 float k = e.Edad / e.Vida;
                 e.Velocidad.y -= e.Gravedad * dt;
                 e.T.position += e.Velocidad * dt;
