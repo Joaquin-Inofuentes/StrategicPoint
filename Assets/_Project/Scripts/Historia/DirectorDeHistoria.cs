@@ -27,10 +27,18 @@ namespace SP.Historia
             forzada = ProgresoDeHistoria.EsForzada(args);
             // Para grabar: cada corrida muestra las escenas aunque esta maquina ya las haya visto.
             if (forzada) ProgresoDeHistoria.OlvidarVistas();
+            Encender();
+        }
+
+        // Pone el director en marcha (lo usa tambien el recorrido de la campana, que corre sin la deteccion de automaticos).
+        public static DirectorDeHistoria Encender()
+        {
+            if (Instancia != null) return Instancia;
             var go = new GameObject("DirectorDeHistoria");
             DontDestroyOnLoad(go);
             Instancia = go.AddComponent<DirectorDeHistoria>();
             SceneLoader.Interceptor = Instancia.Interceptar;
+            return Instancia;
         }
 
         // Que escenas tocan antes de cargar 'destino': la de cierre del nivel ganado que aun no se vio y la de entrada del que empieza.
@@ -57,6 +65,10 @@ namespace SP.Historia
         bool[] dichos;
         bool cargando, menuPendiente;
         string escena = "";
+        int carga;
+        // Las misiones en vehiculo y las de clima no tienen la escuadra: se miran por su propio componente.
+        SP.Secuencias.Secuencia secuencia;
+        SP.Ambiente.NivelAmbiente ambiente;
 
         bool Interceptar(string destino)
         {
@@ -80,11 +92,27 @@ namespace SP.Historia
         {
             if (i >= lista.Count) { fin?.Invoke(); return; }
             var (c, m) = lista[i];
-            EscenaDeHistoria.Abrir(c, m, () => { ProgresoDeHistoria.MarcarVisto(c, m); Reproducir(lista, i + 1, fin); });
+            EscenaDeHistoria.Abrir(c, m, () =>
+            {
+                ProgresoDeHistoria.MarcarVisto(c, m);
+                // Tras el cierre del cruce va la escena del final que salio, y despues lo que seguia.
+                if (c.Id == "dominio" && m == Momento.Despues) EscenaDeHistoria.Abrir(GuionDeCampana.EscenaFinal(RegistroDeCampana.Final), Momento.Despues, () => Reproducir(lista, i + 1, fin));
+                else Reproducir(lista, i + 1, fin);
+            });
         }
 
-        void AlEntrarEnEscena(string nombre)
+        void AlEntrarEnEscena(Scene s)
         {
+            string nombre = s.name;
+            // La misma escena cargada otra vez sin pasar por SC_Loading (la [R] de los niveles de clima) es un reintento.
+            if (nombre == escena) escenaARetomar = nombre;
+            carga = s.handle.GetHashCode();
+            secuencia = null; ambiente = null;
+            foreach (var raiz in s.GetRootGameObjects())
+            {
+                if (secuencia == null) secuencia = raiz.GetComponentInChildren<SP.Secuencias.Secuencia>(true);
+                if (ambiente == null) ambiente = raiz.GetComponentInChildren<SP.Ambiente.NivelAmbiente>(true);
+            }
             escena = nombre;
             capitulo = GuionDeCampana.DeEscena(nombre);
             ganado = null; nivel = null;
@@ -106,8 +134,8 @@ namespace SP.Historia
 
         void Update()
         {
-            string activa = SceneManager.GetActiveScene().name;
-            if (activa != escena) AlEntrarEnEscena(activa);
+            var activa = SceneManager.GetActiveScene();
+            if (activa.name != escena || activa.handle.GetHashCode() != carga) AlEntrarEnEscena(activa);
             if (menuPendiente)
             {
                 var menu = MainMenuController.Activo;
@@ -117,6 +145,8 @@ namespace SP.Historia
 
             var resultado = GameOutcomeController.Activo;
             bool gano = resultado != null && resultado.VictoriaEnPantalla
+                || secuencia != null && secuencia.Fase == SP.Secuencias.FaseDeSecuencia.Completada
+                || ambiente != null && ambiente.Estado == SP.Ambiente.EstadoAmbiente.Ganado
                 || capitulo.Numero == 0 && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado;
             if (gano)
             {
@@ -135,7 +165,11 @@ namespace SP.Historia
                 }
                 return;
             }
-            if (resultado != null && resultado.IsShowing && !derrotaContada) { derrotaContada = true; RegistroDeCampana.Derrota(capitulo); }
+            bool perdio = resultado != null && resultado.IsShowing
+                || secuencia != null && secuencia.Fase == SP.Secuencias.FaseDeSecuencia.Caido
+                || ambiente != null && ambiente.Estado == SP.Ambiente.EstadoAmbiente.Perdido;
+            if (perdio && !derrotaContada) RegistroDeCampana.Derrota(capitulo);
+            derrotaContada = perdio;   // cada caida cuenta una vez
             TickDeRadio();
         }
 
@@ -143,15 +177,22 @@ namespace SP.Historia
         {
             if (!ProgresoDeHistoria.RadioActiva || EscenaDeHistoria.Activa != null || Time.timeScale <= 0f) return;
             if (resultadoEnPantalla) return;
-            var drv = PlayerInputDriver.Activo;
-            if (drv == null || !drv.enabled || CinematicaDeOperacion.IntroActiva) return;
+            if (secuencia != null) { if (secuencia.Fase != SP.Secuencias.FaseDeSecuencia.Jugando || secuencia.Pausado) return; }
+            else if (ambiente != null) { if (ambiente.Estado != SP.Ambiente.EstadoAmbiente.Jugando) return; }
+            else
+            {
+                var drv = PlayerInputDriver.Activo;
+                if (drv == null || !drv.enabled || CinematicaDeOperacion.IntroActiva) return;
+            }
             if (radio == null) { radio = RadioDeCampo.Crear(); DontDestroyOnLoad(radio.gameObject); }
             radio.Colocar(capitulo.Numero == 0);
             if (nivel == null) nivel = GuiaDeNivel.Actual as DirectorDeNivelBase;   // se registra solo al activarse
             relojMision += UiDeHistoria.Paso;   // mismo reloj que el cartel de inicio de nivel: a 2x la radio no lo pisa
             for (int i = 0; i < dichos.Length; i++)
             {
-                if (dichos[i] || !Toca(capitulo.Radio[i], relojMision, nivel != null ? nivel.FaseCruda : -1)) continue;
+                var a = capitulo.Radio[i];
+                int suFase = a.Fase == null || nivel == null ? -1 : nivel.IndiceDeFase(a.Fase);
+                if (dichos[i] || !Toca(a, relojMision, nivel != null ? nivel.FaseCruda : -1, suFase)) continue;
                 dichos[i] = true;
                 RegistroDeCampana.MarcarRadio(capitulo, i);
                 radio.Decir(capitulo.Radio[i].Linea);
@@ -168,6 +209,8 @@ namespace SP.Historia
         }
 
         // Los avisos atados a una fase del nivel esperan a esa fase (y unos segundos, para no pisar el briefing); el resto va por tiempo.
-        public static bool Toca(Aviso a, float segundos, int fase) => a.Fase >= 0 ? fase >= a.Fase && segundos > 8f : segundos >= a.Segundos;
+        // 'suFase' es el numero que el nivel le dio a la fase del aviso (-1 si aun no la tiene).
+        public static bool Toca(Aviso a, float segundos, int fase, int suFase) =>
+            a.Fase != null ? suFase >= 0 && fase >= suFase && segundos > 8f : segundos >= a.Segundos;
     }
 }
