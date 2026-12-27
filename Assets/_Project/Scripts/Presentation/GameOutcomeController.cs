@@ -59,6 +59,7 @@ namespace SP.Presentation
         // distintos (Reintentar/Salir Y Continuar/Configuraciones) a la
         // vez, una confusión total.
         public bool IsShowing => shown;
+        public bool VictoriaEnPantalla => shown && victoryPanel != null && victoryPanel.activeSelf;
 
         public void Bind(GameObject victory, GameObject defeat)
         {
