@@ -69,6 +69,14 @@ Qué se ve (controlador de la tercera vuelta):
 
 Condiciones de la medición: en el Nivel 3 el blindado es invulnerable y avanza solo, y un bot trabado 6 s salta 4 m.
 
+## Preferencias del Editor y el calibrador (revisión por la regresión de Nivel 3)
+
+Volcado de `~/.config/unity3d/JOACO/Strategic Point/prefs` después de la tercera vuelta, solo lo que cambia el juego: `sp_dificultad_v2`=0 (FACIL, la de fábrica), `sp_dominio_dificultad`=1 (MEDIO), `sp_dificultad_adaptativa`=0, `sp_goap`=1. No hay claves de clima, tormenta, bestiario, daño ni meta/minutos de Dominio (valen las de fábrica).
+
+Fallo del calibrador en las corridas anteriores: fijaba la dificultad de Dominio pero **no la global** (`sp_dificultad_v2`), la que usan Nivel 3 y Operación; la frase «dificultad Medio» de arriba solo vale para Dominio. El log de la última tanda dice FACIL. El de la primera no se conservó, así que no sé con cuál corrió. Además, al salir guardaba la adaptativa en 1 si no había clave. Ahora borra (= fábrica) todo lo que cambia el juego antes de jugar, lo restaura al salir y escribe los valores en el log. Si la corrida se corta, no restaura.
+
+El tornado de Nivel 3 (8d5c4b1a) no existía en el código de la primera corrida.
+
 ## Olas
 
 Encuentro: supervivencia en la estación de servicio, 12 olas, cuatro bots de la misma habilidad, 10 semillas (100–109), dt 0,05 s. Los bots se fijaron mirando solo partidas con la adaptativa apagada.
