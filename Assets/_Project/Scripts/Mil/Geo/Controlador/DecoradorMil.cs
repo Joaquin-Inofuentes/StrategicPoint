@@ -25,11 +25,31 @@ namespace SP.Mil.Geo.Controlador
                 if (ocupado.Any(o => (o.centro - p2).sqrMagnitude < (o.radio + radio) * (o.radio + radio))) continue;
                 if (!Physics.Raycast(new Vector3(x, zona.max.y + 1f, z), Vector3.down, out var suelo, zona.size.y + 2f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 if (PisaNavMesh(suelo.point, radio) || Physics.CheckBox(suelo.point + Vector3.up * (radio + 0.2f), new Vector3(radio, radio, radio), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
-                if (FabricaGeo.Actual.Crear(f.Id, suelo.point, Quaternion.Euler(0f, azar.Next(360), 0f), raiz) == null) continue;
+                var puesto = FabricaGeo.Actual.Crear(f.Id, suelo.point, Quaternion.Euler(0f, azar.Next(360), 0f), raiz);
+                if (puesto == null) continue;
+                // La huella real (no la declarada) tampoco puede pisar el NavMesh.
+                if (HuellaPisaNavMesh(puesto)) { FabricaGeo.Actual.Devolver(puesto); continue; }
                 ocupado.Add((p2, radio)); puestos++;
                 Physics.SyncTransforms();
             }
             return puestos;
+        }
+
+        static bool HuellaPisaNavMesh(GameObject go)
+        {
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return false;
+            var b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            foreach (var c in go.GetComponentsInChildren<Collider>()) b.Encapsulate(c.bounds);
+            int nx = Mathf.Max(1, Mathf.CeilToInt(b.size.x / 0.5f)), nz = Mathf.Max(1, Mathf.CeilToInt(b.size.z / 0.5f));
+            for (int i = 0; i <= nx; i++)
+                for (int k = 0; k <= nz; k++)
+                {
+                    var q = new Vector3(b.min.x + b.size.x * i / nx, go.transform.position.y, b.min.z + b.size.z * k / nz);
+                    if (NavMesh.SamplePosition(q, out var h, 1.6f, NavMesh.AllAreas) && new Vector2(h.position.x - q.x, h.position.z - q.z).sqrMagnitude < 0.09f) return true;
+                }
+            return false;
         }
 
         static bool PisaNavMesh(Vector3 p, float radio)
