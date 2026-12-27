@@ -18,6 +18,8 @@ namespace SP.Vfx
         static bool enganchado;
 
         public static bool Enganchado => enganchado;
+        public static int Caidas { get; private set; }
+        public static int Curaciones { get; private set; }
 
         public static void Enganchar()
         {
@@ -27,6 +29,25 @@ namespace SP.Vfx
             subs.Add(EventBus.Instance.Subscribe<GrenadeExplodedEvent>(e => { if (EnJuego()) Vfx.Explosion(e.Position, 0.8f); }));
             subs.Add(EventBus.Instance.Subscribe<VehicleDestroyedEvent>(e => { if (EnJuego() && e.Vehicle != null) Vfx.Explosion(ExplosionVfx.Vehiculo, e.Vehicle.transform.position, 1.3f); }));
             subs.Add(EventBus.Instance.Subscribe<HeadshotEvent>(e => { if (EnJuego()) Vfx.Impacto(SuperficieVfx.Carne, e.Point, Vector3.up, 1.4f); }));
+            subs.Add(EventBus.Instance.Subscribe<EntityDiedEvent>(AlMorir));
+            subs.Add(EventBus.Instance.Subscribe<HealedEvent>(AlCurar));
+        }
+
+        static void AlMorir(EntityDiedEvent e)
+        {
+            var s = EnJuego() ? ActorRegistry.FindById(e.ActorId) : null;
+            if (s == null) return;
+            Caidas++;
+            Vfx.Caida(s.transform.position);
+        }
+
+        // Las curaciones chicas y seguidas no suman: Estado() solo renueva el que ya esta puesto.
+        static void AlCurar(HealedEvent e)
+        {
+            var s = EnJuego() && e.Amount >= 3 ? ActorRegistry.FindById(e.TargetId) : null;
+            if (s == null) return;
+            Curaciones++;
+            Vfx.Estado(s.transform, EstadoVfx.Curando, 0.9f);
         }
 
         public static void Soltar()

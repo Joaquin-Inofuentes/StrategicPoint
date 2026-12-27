@@ -49,6 +49,7 @@ namespace SP.Ambiente
                 fase[i] = (float)azar.NextDouble() * Mathf.PI * 2f; altura[i] = (float)azar.NextDouble();
             }
             voz = KitDeAmbiente.Fuente(visual, "tornado", true, 90f);
+            SP.Vfx.VfxModos.Tornado(transform, Radio);
         }
 
         public float DistanciaA(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.magnitude; }

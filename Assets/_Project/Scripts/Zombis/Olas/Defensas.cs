@@ -5,7 +5,7 @@ namespace SP.Zombis.Olas
 {
     // Barricada que tapa una entrada: los infectados no la pasan y la van rompiendo. No tiene collider (los supervivientes la saltan y
     // se dispara por encima). forward local = hacia afuera de la arena.
-    public sealed class Barricada
+    public sealed partial class Barricada
     {
         public const float VidaMaxima = 500f, DanoPorInfectado = 4f, DanoDelJefe = 40f, MedioAncho = 2.35f, MedioFondo = 0.7f;
 
@@ -51,7 +51,7 @@ namespace SP.Zombis.Olas
     }
 
     // Torreta: dispara sola al infectado mas cercano a la vista mientras le queden balas.
-    public sealed class Torreta
+    public sealed partial class Torreta
     {
         public const int Balas = 150, Dano = 20, IdDeAtacante = SupervivienteZombi.PrimerId + 10;
         public const float Alcance = 18f, Cadencia = 0.3f;

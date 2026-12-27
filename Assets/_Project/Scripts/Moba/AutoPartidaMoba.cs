@@ -51,6 +51,7 @@ namespace SP.Moba
             var sim = juego.Sim;
             var yo = juego.Yo;
             yo.Bot.Activo = true;
+            juego.Presentar(0.05f);
             yield return Foto("02_inicio");
             var minutos = 0f;
             float proximoInforme = 120f;
@@ -69,7 +70,7 @@ namespace SP.Moba
                 if (!sacadas.Contains("03_carril") && sim.Tiempo > 45f) yield return Foto("03_carril");
                 if (!sacadas.Contains("04_pelea") && Pelea(sim, out var centro, 3)) { juego.Enfocar(centro, 0.85f); yield return Fotograma("04_pelea"); }
                 if (!sacadas.Contains("05_habilidades") && sim.Tiempo > 240f && sim.Zonas.Count > 0 && Pelea(sim, out var c2, 3) && Vector2.Distance(c2, sim.Zonas[0].Pos) < 12f) { juego.Enfocar(sim.Zonas[0].Pos, 0.75f); yield return Fotograma("05_habilidades"); }
-                if (!sacadas.Contains("06_tienda") && sim.Tiempo > 200f && sim.PuedeComprar(yo) && !yo.Viva) { juego.Hud.AbrirTienda(true); yield return Foto("06_tienda"); juego.Hud.AbrirTienda(false); }
+                if (!sacadas.Contains("06_tienda") && sim.Tiempo > 200f && sim.PuedeComprar(yo) && !yo.Viva) { juego.Hud.AbrirTienda(true); juego.Presentar(0.01f); yield return Foto("06_tienda"); juego.Hud.AbrirTienda(false); }
                 if (!sacadas.Contains("07_torre") && sim.Tiempo > 120f)
                 {
                     torreVista = sim.Unidades.Find(u => u.Tipo == TipoDeUnidad.Torre && u.Viva && u.Fraccion < 0.6f && Heroes(sim, u.Pos, 13f) >= 1);

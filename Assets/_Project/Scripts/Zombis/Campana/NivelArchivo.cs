@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 3, "El archivo": oficinas inundadas de Meridiana. Orientar tres valvulas segun los planos (uno los lee, otro opera) y arrancar
     // la bomba para vaciar el sotano sin electrificarlo; abrir la caja de los planos; sirena y salida por los techos.
-    public sealed class NivelArchivo : NivelDePuzles
+    public sealed partial class NivelArchivo : NivelDePuzles
     {
         public const float SegundosDeSirena = 40f;
 

@@ -87,7 +87,7 @@ namespace SP.Ambiente
             var p = Jugador.transform.position;
             Vector3 meta = !primera.Hecha ? primera.Donde : !segunda.Hecha ? segunda.Donde : !Heli.Derribado ? new Vector3(0f, 0f, 61f) : salida;
             var interes = !primera.Hecha ? primera : !segunda.Hecha ? segunda : null;
-            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.4f; if (usar) return p; }
+            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.2f; if (usar) return d.magnitude > 1f ? meta : p; }
             for (int i = 0; i < Vias.Length; i++)
             {
                 float z = Vias[i];
@@ -98,7 +98,8 @@ namespace SP.Ambiente
                 if (!hayQueCruzar) continue;
                 // Los cruces se hacen por las barreras (x = 0).
                 var cruce = new Vector3(Mathf.Clamp(p.x, -2.5f, 2.5f), 0f, z + (sur ? -4f : 4f));
-                if (Vector3.Distance(new Vector3(p.x, 0f, p.z), cruce) > 1.2f) return cruce;
+                // Ya en la barrera (o pasada hacia la via) no se vuelve atras: exigir estar a 1,2 m dejaba al bot oscilando en el borde.
+                if (Mathf.Abs(p.x) > 3.5f || (sur ? p.z < cruce.z - 1.2f : p.z > cruce.z + 1.2f)) return cruce;
                 if (Trenes[i].Fase != FaseDelTren.Espera || Trenes[i].SegundosHastaElPaso < 4.5f) { esperar = true; return p; }
                 return new Vector3(cruce.x, 0f, z + (sur ? 6f : -6f));
             }

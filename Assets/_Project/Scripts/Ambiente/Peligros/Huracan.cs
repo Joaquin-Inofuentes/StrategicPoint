@@ -118,6 +118,7 @@ namespace SP.Ambiente
 
             var d = Direccion.normalized;
             var camara = Camara();
+            SP.Vfx.VfxModos.Lluvia(camara, Centro.y, total);
             lluvia.transform.position = camara + Vector3.up * 12f - d * 7f;
             hojas.transform.position = camara - d * 8f;
             var em = hojas.emission; em.rateOverTime = 15f + 90f * Intensidad;

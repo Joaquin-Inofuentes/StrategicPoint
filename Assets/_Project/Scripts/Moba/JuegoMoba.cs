@@ -133,6 +133,7 @@ namespace SP.Moba
             {
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
                 SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);
+                SP.Vfx.VfxModos.Moba(e);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:

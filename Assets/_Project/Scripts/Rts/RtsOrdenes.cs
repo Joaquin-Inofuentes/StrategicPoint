@@ -275,7 +275,7 @@ namespace SP.Rts
             {
                 e.Avance = Mathf.Min(1f, e.Avance + parte);
                 e.Modelo.localScale = new Vector3(1f, Mathf.Max(0.15f, e.Avance), 1f);
-                if (e.Listo) Avisar(e.Bando, "Obra lista: " + e.Ficha.Nombre);
+                if (e.Listo) { Avisar(e.Bando, "Obra lista: " + e.Ficha.Nombre); SP.Vfx.VfxModos.ObraLista(e.Posicion, e.Radio); }
             }
             e.Salud.Heal(Mathf.Max(1, Mathf.RoundToInt(e.Salud.MaxHealth * parte * 0.8f)));
             e.VidaVista = e.Salud.Current;
@@ -372,6 +372,7 @@ namespace SP.Rts
         void Derrumbar(RtsEdificio e)
         {
             Edificios.Remove(e);
+            SP.Vfx.VfxModos.Derrumbe(e.Posicion, e.Radio);
             foreach (var c in e.Cola) if (c.EsMejora) Bando(e.Bando).EnCurso.Remove(c.Mejora);
             Bando(e.Bando).EdificiosPerdidos++;
             Avisar(e.Bando, "Perdido: " + e.Ficha.Nombre);
