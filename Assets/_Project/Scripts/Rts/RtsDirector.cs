@@ -148,11 +148,13 @@ namespace SP.Rts
             if (Terminada || dt <= 0f) return;
             Tiempo += dt;
             TickEdificios(dt);
+            // A08-10: lo que sobra del intervalo se guarda (antes se descartaba y todo iba mas lento segun los cuadros por segundo).
             relojDeOrdenes -= dt;
-            if (relojDeOrdenes <= 0f)
+            if (relojDeOrdenes <= 0.0001f)
             {
-                float paso = Mathf.Max(IntervaloDeOrdenes, dt);
-                relojDeOrdenes = IntervaloDeOrdenes;
+                // Un cuadro mas largo que dos intervalos se cobra entero de una vez.
+                float paso = -relojDeOrdenes < IntervaloDeOrdenes ? IntervaloDeOrdenes : IntervaloDeOrdenes - relojDeOrdenes;
+                relojDeOrdenes += paso;
                 for (int i = Unidades.Count - 1; i >= 0; i--) TickUnidad(Unidades[i], paso);
             }
             relojDeNiebla -= dt;
