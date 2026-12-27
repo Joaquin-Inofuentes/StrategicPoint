@@ -84,6 +84,7 @@ namespace SP.EditorTools
             Directory.CreateDirectory("Temp");
             File.WriteAllLines(Resultado, informe);
             SessionState.SetBool(Clave, false);
+            foreach (var modo in CatalogoDeModos.Todos) { PlayerPrefs.DeleteKey(CatalogoDeModos.PrefAbierto + modo.Id); PlayerPrefs.DeleteKey(CatalogoDeModos.PrefGanado + modo.Id); }
             foreach (var clave in marcasPrevias) PlayerPrefs.SetInt(clave, 1);
             PlayerPrefs.Save();
             EstiloDeModo.Apagado = false;
@@ -135,12 +136,14 @@ namespace SP.EditorTools
         static IEnumerator Todo()
         {
             yield return Cuadros(10);
-            // Las marcas NUEVO se guardan en PlayerPrefs: se empieza sin ellas para verlas y al final se reponen.
+            // Las marcas NUEVO y COMPLETADO se guardan en PlayerPrefs: se empieza sin ellas para verlas y al final se reponen.
             foreach (var modo in CatalogoDeModos.Todos)
             {
-                string clave = CatalogoDeModos.PrefAbierto + modo.Id;
-                if (PlayerPrefs.HasKey(clave)) marcasPrevias.Add(clave);
-                PlayerPrefs.DeleteKey(clave);
+                foreach (var clave in new[] { CatalogoDeModos.PrefAbierto + modo.Id, CatalogoDeModos.PrefGanado + modo.Id })
+                {
+                    if (PlayerPrefs.HasKey(clave)) marcasPrevias.Add(clave);
+                    PlayerPrefs.DeleteKey(clave);
+                }
             }
             yield return AlMenu();
             var lienzo = Lienzo();
@@ -196,7 +199,7 @@ namespace SP.EditorTools
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
             informe.Add("SIN VERIFICAR teclado: ESC (en modo lote las teclas simuladas no llegan al juego); se prueba VOLVER");
-            var volver = panel.transform.Find(PantallaDeModos.NombreDeVolver).gameObject;
+            var volver = panel.transform.Find("Contenido/" + PantallaDeModos.NombreDeVolver).gameObject;
             EventSystem.current.SetSelectedGameObject(volver);
             ExecuteEvents.Execute(volver, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
             yield return Cuadros(2);
