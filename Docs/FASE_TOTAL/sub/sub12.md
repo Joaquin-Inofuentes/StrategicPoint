@@ -155,7 +155,7 @@ Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
 
 | | antes | ahora | cambio |
 |---|---|---|---|
-| temporal | 73 s | 189 s | 5 bidones (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s |
+| temporal | 73 s | 125 s | 5 bidones (nuevos en (24, 68) y (-24, 34)) y aguantar 75 s. Los 189 s informados antes incluían ~60 s con el bot trabado contra paredes; ahora rodea (`NivelTemporal.Rodear`, solo bot) |
 | vías | 50 s | 174 s | 4 balizas, helicóptero con 1100 de vida y segunda fase: palancas de agujas en (-24, 19) y (24, 80), y cabina de señales en (0, 59) durante 40 s con 4 hostiles más |
 
 La ayuda en pantalla (`Tutorial/Modos/ModoAmbiente.cs`) y su prueba siguen los niveles nuevos. Los videos `Video/vias` y `Video/temporal` son de los
