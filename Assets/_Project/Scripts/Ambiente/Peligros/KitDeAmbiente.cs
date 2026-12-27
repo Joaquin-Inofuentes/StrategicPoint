@@ -98,7 +98,7 @@ namespace SP.Ambiente
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { materiales.Clear(); sonidos.Clear(); System.Array.Clear(estallidos, 0, TopeDeEstallidos); proximoEstallido = 0; }
+        static void Reiniciar() { materiales.Clear(); sonidos.Clear(); System.Array.Clear(estallidos, 0, TopeDeEstallidos); proximoEstallido = 0; System.Array.Clear(fuentes, 0, TopeDeSonidos); proximaFuente = 0; }
 
         public static GameObject Caja(Transform padre, string nombre, Vector3 pos, Vector3 tam, Material m, bool solida, Vector3? giro = null)
         {
@@ -148,15 +148,21 @@ namespace SP.Ambiente
             return a;
         }
 
+        // Sonidos puntuales: salen de un grupo fijo de fuentes que se reutiliza (tope de 12 a la vez).
+        // No PlayClipAtPoint: su caida logaritmica desde 1 m deja un aviso a 25 m en un 4 % de volumen.
+        public const int TopeDeSonidos = 12;
+        static readonly AudioSource[] fuentes = new AudioSource[TopeDeSonidos];
+        static int proximaFuente;
+
         public static void SonarEn(string id, Vector3 donde, float volumen = 1f)
         {
-            // No PlayClipAtPoint: su caida logaritmica desde 1 m deja un aviso a 25 m en un 4 % de volumen.
             if (!Application.isPlaying) return;
-            var go = new GameObject("son_" + id);
-            go.transform.position = donde;
-            var a = Fuente(go.transform, id, false, 140f, volumen);
+            int i = proximaFuente; proximaFuente = (i + 1) % TopeDeSonidos;
+            var a = fuentes[i];
+            if (a == null) a = fuentes[i] = Fuente(new GameObject("son_ambiente").transform, id, false, 140f);
+            a.Stop();
+            a.transform.position = donde; a.clip = Sonido(id); a.volume = volumen * Volumen;
             a.Play();
-            UnityEngine.Object.Destroy(go, a.clip.length + 0.1f);
         }
 
         public static AudioClip Sonido(string id)

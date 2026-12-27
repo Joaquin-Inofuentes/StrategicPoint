@@ -10,7 +10,7 @@ Qué hace: estima cada 10 s cómo le va al jugador (vida, caídas, puntería, da
 | Puntería | x0,8 – x1,1 | campaña, Dominio, MOBA |
 | Ayuda (nunca baja de 1) | x1 – x1,35 | avisos, precios y curas en olas; caja de munición (50 % → 68 %) y curación del médico (41 → 55/s) en campaña; reaparición en MOBA |
 
-Modos: campaña, zombis, olas, Dominio, MOBA y las tres misiones en vehículo (ahí el daño, el ritmo de tiro, la puntería y la duración del aviso enemigo). Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA; apagada o en batch todo vale x1.
+Modos: campaña, zombis, olas, Dominio, MOBA y las tres misiones en vehículo (ahí el daño, el ritmo de tiro, la puntería y la duración del aviso enemigo). Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA. **Viene APAGADA** (decisión del coordinador) mientras ACERCA, BANDA y JUSTA no pasen con datos reales; apagada o en batch todo vale x1. El mismo interruptor apaga el ajuste de daño del director (bug #240). Quien ya la había prendido la conserva.
 Registro: línea `ADAPT` en el log y `Logs/adapt_<modo>.csv` (en el juego compilado, `persistentDataPath/Logs`).
 Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campana.tsv` y fallan si cambiaron las ganancias; la tabla de olas queda en `Logs/adapt_calibracion.txt`.
 

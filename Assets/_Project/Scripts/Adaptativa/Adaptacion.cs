@@ -18,7 +18,7 @@ namespace SP.Adaptativa
         public static void OlvidarAjuste() => ajuste = null;
         public static bool Activada
         {
-            get => ajuste ?? (ajuste = PlayerPrefs.GetInt(Clave, 1) != 0).Value;
+            get => ajuste ?? (ajuste = PlayerPrefs.GetInt(Clave, 0) != 0).Value;
             set
             {
                 PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); ajuste = value;

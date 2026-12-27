@@ -91,7 +91,7 @@ namespace SP.Moba
                     Con(H("Embestida", FormaDeHabilidad.Salto, 13, 55, 9, 3f, 60, 30, "Carga y empuja a quienes alcanza."), h => h.Empuje = 3f),
                     Con(H("Sacudida", FormaDeHabilidad.ZonaPropia, 70, 100, 0, 7f, 150, 90, "Golpea el piso y a los 0.8 s aturde alrededor."), h => { h.Aturde = 1.6f; h.Demora = 0.8f; }) } },
             new Heroe { Nombre = "Lince", Rol = "Cazadora", Frase = "Ni la vas a oir.", Color = new Color(0.62f, 0.35f, 0.85f),
-                Vida = 620, VidaPorNivel = 92, Mana = 320, Ataque = 57, AtaquePorNivel = 3.2f, Alcance = 2.6f, Periodo = 0.95f, Velocidad = 6.4f, Armadura = 22,
+                Vida = 620, VidaPorNivel = 92, Mana = 320, Ataque = 55, AtaquePorNivel = 3.0f, Alcance = 2.6f, Periodo = 0.95f, Velocidad = 6.4f, Armadura = 22,
                 Compras = new[] { 0, 4, 1, 10, 1, 7, 9 },
                 Habilidades = new[] {
                     Con(H("Zarpazo", FormaDeHabilidad.SobreEnemigo, 6, 40, 3.5f, 0, 50, 30, "Corte que suma parte del ataque."), h => h.DanoPorAtaque = 0.9f),

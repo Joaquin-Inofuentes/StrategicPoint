@@ -2,6 +2,8 @@
 
 Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 
+**La adaptativa viene APAGADA POR DEFECTO** (coordinador, segunda revisión): ACERCA y BANDA quedan rojas a nombre de sub02 hasta que pasen con datos reales.
+
 ## Enganches en archivos de otros módulos (para resolver conflictos)
 
 | Archivo (bajo S/) | Qué | Por qué |

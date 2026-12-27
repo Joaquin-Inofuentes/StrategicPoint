@@ -22,6 +22,8 @@ namespace SP.Moba
         public readonly Unidad[] Nucleos = new Unidad[2];
         public System.Random Azar;
         public SP.Adaptativa.IPalancasDeRival Palancas;   // null = sin dificultad adaptativa; el jugador es del bando Aurora
+        public System.Action<string> Registro;   // lineas del plan de cada bot (null: no se escribe nada)
+        public bool SinPlanificador;             // -goapoff: los bots eligen por prioridad fija, sin GOAP
 
         float proximaOleada = PrimeraOleada;
         int oleada, ids;
@@ -511,8 +513,7 @@ namespace SP.Moba
         public int RangoSugerido(UnidadHeroe h)
         {
             if (PuedeSubir(h, 3)) return 3;
-            var meta = new int[3];
-            meta[0] = 1;
+            var meta = new int[3];   // el primer lugar del orden es la Q con la que ya se empieza
             foreach (int i in ordenDeRangos)
                 if (++meta[i] > h.Rangos[i] && PuedeSubir(h, i)) return i;
             for (int i = 0; i < 3; i++) if (PuedeSubir(h, i)) return i;
@@ -524,7 +525,7 @@ namespace SP.Moba
             for (int i = RangoSugerido(h); i >= 0 && SubirRango(h, i); i = RangoSugerido(h)) { }
         }
 
-        // ------------------------------------------------------------ vision (niebla de guerra del jugador; los bots ven todo)
+        // ------------------------------------------------------------ vision (la misma niebla vale para la persona y para los bots)
         public static float Vision(Unidad u)
             => u.Tipo == TipoDeUnidad.Heroe ? 18f : u.Tipo == TipoDeUnidad.Nucleo ? 22f : u.Tipo == TipoDeUnidad.Torre ? 16f : 12f;
 
@@ -666,6 +667,9 @@ namespace SP.Moba
                 {
                     var o = h.Objetivo;
                     if (o == null || !o.Viva) { h.Orden = Orden.Nada; h.Objetivo = null; break; }
+                    // Se perdio en la niebla: ir adonde se lo vio por ultima vez.
+                    if (!Visible(o, h.Bando)) { h.Orden = Orden.Mover; h.Objetivo = null; break; }
+                    h.Destino = o.Pos;
                     if (Distancia(h, o) <= AlcanceDe(h) + h.Radio && (h.Alcance > 4f || MapaMoba.LineaLibre(h.Pos, o.Pos))) { if (Vulnerable(o)) Atacar(h, o); }
                     else Caminar(h, o.Pos, dt);
                     break;

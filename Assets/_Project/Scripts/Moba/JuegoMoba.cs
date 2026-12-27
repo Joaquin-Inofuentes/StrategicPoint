@@ -44,6 +44,7 @@ namespace SP.Moba
             MostrarSeleccion();
             var args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, AutoPartidaMoba.Argumento) >= 0) gameObject.AddComponent<AutoPartidaMoba>().Iniciar(this, args);
+            if (Array.IndexOf(args, EntradaSimuladaMoba.Argumento) >= 0) gameObject.AddComponent<EntradaSimuladaMoba>().Iniciar(this, args);
         }
 
         public void MostrarSeleccion()
@@ -77,6 +78,8 @@ namespace SP.Moba
         {
             var (a, c) = Equipos(semilla, Elegido);
             Sim = new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida);
+            Sim.Registro = GameLog.Line;
+            Sim.SinPlanificador = !SP.Ai.Goap.InterruptorGoap.Activo;   // mismo -goapoff y misma opcion que los demas modos
             Yo = Sim.Heroes[0];
             Yo.Bot.Activo = false;
             Yo.ElijeSusRangos = true;
@@ -136,7 +139,7 @@ namespace SP.Moba
             foreach (var e in Sim.Eventos)
             {
                 // Lo que pasa en la niebla no se ve ni se oye (los anuncios si).
-                if (e.Tipo != TipoDeEvento.Anuncio && e.Tipo != TipoDeEvento.Aviso && !Sim.Visible(e.A, Yo.Bando)) continue;
+                if (e.Tipo != TipoDeEvento.Anuncio && e.Texto != SimMoba.AvisoPublico && !Sim.Visible(e.A, Yo.Bando)) continue;
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
                 SP.Vfx.VfxModos.Moba(e);
                 SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);

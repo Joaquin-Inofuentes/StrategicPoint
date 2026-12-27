@@ -132,5 +132,45 @@ namespace SP.EditorTools
             VestuarioZombi.AlturaDeCartel(3.1f, 1.65f, 10f) == 3.1f && VestuarioZombi.AlturaDeCartel(1.5f, 1.65f, 1f) == 1.5f && Mathf.Abs(VestuarioZombi.AlturaDeCartel(3.1f, 1.65f, 1.3f) - 2.196f) < 0.01f
             && VestuarioZombi.EscalaDeCartel(10f) == 1f && VestuarioZombi.EscalaDeCartel(0.5f) == VestuarioZombi.CartelMinimo && Mathf.Abs(VestuarioZombi.EscalaDeCartel(1.4f) - 0.5f) < 0.01f
                 ? null : "escala de cartel";
+
+        [Coherencia("COH-ZOM-85 un compañero encima de la camara no se dibuja y vuelve al apartarse")]
+        static string ZombisCompaneroEncima()
+        {
+            var go = new GameObject("s");
+            try
+            {
+                go.AddComponent<CharacterController>();
+                var s = go.AddComponent<SupervivienteZombi>();
+                s.Preparar();
+                var c = go.AddComponent<CuerpoDeSuperviviente>();
+                c.Armar(s, 1);
+                bool Se() { foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.enabled) return true; return false; }
+                c.DejarVer(go.transform.position + new Vector3(0f, 0.6f, 0.7f));
+                if (Se() || c.Visible) return "a 0,7 m se sigue dibujando";
+                c.DejarVer(go.transform.position + new Vector3(0f, 0.6f, 1.08f));
+                if (Se()) return "parpadea en el borde";
+                c.DejarVer(go.transform.position + new Vector3(0f, 0.6f, 2f));
+                return Se() && c.Visible ? null : "no volvio a dibujarse";
+            }
+            finally { Object.DestroyImmediate(go); Sesion.Reiniciar(); }
+        }
+
+        [Coherencia("COH-ZOM-86 con el mensaje grande no quedan cartel ni aviso encima")]
+        static string ZombisUnMensaje()
+        {
+            var camara = new GameObject("camara").AddComponent<Camera>();
+            var hud = HudZombi.Crear(camara);
+            try
+            {
+                hud.Cartel("prueba");
+                Text cartel = null;
+                foreach (var t in hud.GetComponentsInChildren<Text>(true)) if (t.text == "prueba") cartel = t;
+                hud.Grande("EL GRUPO CAYO");
+                if (cartel.enabled) return "el cartel sigue debajo del mensaje grande";
+                hud.Grande("");
+                return cartel.enabled ? null : "el cartel no volvio";
+            }
+            finally { Object.DestroyImmediate(hud.gameObject); Object.DestroyImmediate(camara.gameObject); }
+        }
     }
 }
