@@ -38,15 +38,20 @@ namespace SP.Adaptativa
         public const float Suavizado = 0.5f;      // peso de la muestra nueva
         public const float BandaMuerta = 0.05f;   // puntaje suavizado que no mueve nada
         public const float Proporcional = 0.3f, Integral = 0.04f;
-        public const float Histeresis = 0.08f;    // cambios pedidos menores que esto no se aplican (evita el temblor)
+        // Una caida sigue pesando en las evaluaciones siguientes (se va un 10% por periodo): con la vida sola, al que caia en las olas
+        // se le subia la dificultad porque entre caidas estaba sano.
+        public const float MemoriaDeCaidas = 0.9f;
+        public const float Histeresis = 0.12f;    // cambios pedidos menores que esto no se aplican (evita el temblor)
         public const float PasoMaximo = 0.06f;
-        public const float VidaBuscada = 0.6f, PunteriaEsperada = 0.25f;
+        public const float VidaBuscada = 0.8f, PunteriaEsperada = 0.25f;
+        // Cuanto sube cada palanca en el nivel +1. Calibrado con bots: mas que esto le quitaba partidas al experto (TOT-DDA-JUSTA).
+        public const float SubeDano = 0.4f, SubeCantidad = 0.15f, SubeRitmo = 0.1f;
 
         public float Nivel { get; private set; }
         public float PuntajeSuavizado { get; private set; }
-        float acumulado;
+        float acumulado, susto;
 
-        public void Reiniciar() { Nivel = 0f; PuntajeSuavizado = 0f; acumulado = 0f; }
+        public void Reiniciar() { Nivel = 0f; PuntajeSuavizado = 0f; acumulado = 0f; susto = 0f; }
 
         // > 0: al jugador le sobra; < 0: le cuesta.
         public static float Puntaje(in Muestra m)
@@ -64,12 +69,13 @@ namespace SP.Adaptativa
         // Devuelve cuanto cambio el nivel.
         public float Evaluar(in Muestra m)
         {
-            PuntajeSuavizado = Mathf.Lerp(PuntajeSuavizado, Puntaje(m), Suavizado);
+            susto = Mathf.Max(susto * MemoriaDeCaidas, Mathf.Min(0.6f, 0.6f * m.Caidas + 0.2f * m.CaidasDeEscuadra));
+            PuntajeSuavizado = Mathf.Lerp(PuntajeSuavizado, Mathf.Clamp(Puntaje(m) - susto, -1f, 1f), Suavizado);
             float exceso = Mathf.Sign(PuntajeSuavizado) * Mathf.Max(0f, Mathf.Abs(PuntajeSuavizado) - BandaMuerta);
             float antes = Nivel;
             acumulado = Mathf.Clamp(acumulado + Integral * exceso, -1f, 1f);
             float pedido = Mathf.Clamp(acumulado + Proporcional * exceso, -1f, 1f);
-            if (Mathf.Abs(pedido - Nivel) > Histeresis) Nivel = Mathf.Clamp(Nivel + Mathf.Clamp(pedido - Nivel, -PasoMaximo, PasoMaximo), -1f, 1f);
+            if (Mathf.Abs(pedido - Nivel) > Histeresis || pedido <= -1f) Nivel = Mathf.Clamp(Nivel + Mathf.Clamp(pedido - Nivel, -PasoMaximo, PasoMaximo), -1f, 1f);
             return Nivel - antes;
         }
 
@@ -79,10 +85,10 @@ namespace SP.Adaptativa
             nivel = Mathf.Clamp(nivel, -1f, 1f);
             return new Factores
             {
-                Dano = 1f + (nivel > 0f ? 0.6f : 0.3f) * nivel,   // x0,7 a x1,6
-                Cantidad = 1f + 0.25f * nivel,
-                Agresividad = 1f + 0.2f * nivel,
-                Punteria = 1f + 0.2f * nivel,
+                Dano = 1f + (nivel > 0f ? SubeDano : 0.3f) * nivel,   // x0,7 a x1,4
+                Cantidad = 1f + (nivel > 0f ? SubeCantidad : 0.25f) * nivel,
+                Agresividad = 1f + (nivel > 0f ? SubeRitmo : 0.2f) * nivel,
+                Punteria = 1f + (nivel > 0f ? SubeRitmo : 0.2f) * nivel,
                 Ayuda = 1f + 0.35f * Mathf.Max(0f, -nivel),
             };
         }

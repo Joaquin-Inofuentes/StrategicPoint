@@ -6,16 +6,18 @@ using SP.Combat;
 namespace SP.Core
 {
     // Bug #240 ("que vayan variando los danos de los enemigos"): la PALANCA DE DANO de la dificultad adaptativa (SP.Adaptativa). El nivel
-    // lo decide un solo controlador, alimentado por MedidorDeDesempeno en la partida; aca se traduce a dano (x0,7 a x1,6) y se le suma la
+    // lo decide un solo controlador, alimentado por MedidorDeDesempeno en la partida; aca se traduce a dano (x0,7 a x1,4) y se le suma la
     // variacion: una ola lenta de +-12 % y un rasgo fijo por enemigo (+-15 %). Apagada en Configuraciones, todo vale x1.
     public static class DificultadAdaptativa
     {
-        public const float Minimo = 0.7f, Maximo = 1.6f;
+        public const float Minimo = 0.7f, Maximo = 1.4f;
         public const float AmplitudDeLaOla = 0.12f, SegundosDeLaOla = 22f, AmplitudDeRasgo = 0.15f, VentanaDeCaidos = 45f;
 
         public static bool Habilitada = true;
         // Para checks: congela el factor (null = se mueve solo).
         public static float? Forzado;
+        // Para mediciones sin Play (Time.time no avanza en el Editor): el reloj de la ola.
+        public static Func<float> RelojDeLaOla;
 
         public static float Factor => SP.Adaptativa.ControladorAdaptativo.De(SP.Adaptativa.Adaptacion.Controlador.Nivel).Dano;
         public static float VidaPromedioDeLaEscuadra { get; private set; } = 1f;
@@ -30,7 +32,7 @@ namespace SP.Core
         {
             Resetear();
             VidaPromedioDeLaEscuadra = 1f;
-            subMuerte?.Dispose(); subDano?.Dispose(); subMuerte = subDano = null; Forzado = null; Habilitada = true;
+            subMuerte?.Dispose(); subDano?.Dispose(); subMuerte = subDano = null; Forzado = null; RelojDeLaOla = null; Habilitada = true;
         }
 
         // Una partida nueva arranca otra vez en x1.
@@ -59,7 +61,7 @@ namespace SP.Core
         {
             if (!Habilitada) return 1f;
             float f = Forzado ?? Factor;
-            float ola = 1f + AmplitudDeLaOla * Mathf.Sin(Time.time / SegundosDeLaOla * 2f * Mathf.PI);
+            float ola = 1f + AmplitudDeLaOla * Mathf.Sin((RelojDeLaOla?.Invoke() ?? Time.time) / SegundosDeLaOla * 2f * Mathf.PI);
             return f * ola * RasgoDelEnemigo(atacanteId);
         }
 

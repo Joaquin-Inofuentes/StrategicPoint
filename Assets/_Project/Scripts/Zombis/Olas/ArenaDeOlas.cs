@@ -43,6 +43,7 @@ namespace SP.Zombis.Olas
         public float Tiempo { get; private set; }
         public float TiempoDeLaOla { get; private set; }
         public int Pendientes => pendientes;
+        public BotDeOlas Bot(int i) => bots[i];
         public bool RecordNuevo { get; private set; }
         public int Compras { get; private set; }
         public bool Automatico;
@@ -276,7 +277,7 @@ namespace SP.Zombis.Olas
                     contadas.Remove(inf);
                     pendientes--;
                 }
-                proximoSalado = FormulaDeOlas.Intervalo(Ola);
+                proximoSalado = FormulaDeOlas.Intervalo(Ola) / SP.Adaptativa.Adaptacion.Agresividad;
             }
             proximaBestia -= dt;
             if (bestiasPendientes > 0 && proximaBestia <= 0f && ElegirAparicion(out var donde))

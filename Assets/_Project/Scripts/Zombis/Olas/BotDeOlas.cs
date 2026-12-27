@@ -8,7 +8,10 @@ namespace SP.Zombis.Olas
     // los puestos de compra durante la preparacion y usa [E], como lo haria una persona.
     public sealed class BotDeOlas
     {
-        const float Vista = 30f, Reaccion = 0.3f, Punteria = 2.0f;
+        const float Vista = 30f;
+        // Habilidad (los valores de siempre por defecto; los bots novato/medio/experto de la calibracion adaptativa los cambian).
+        public float Reaccion = 0.3f, Punteria = 2.0f, Empujones = 4f, Retroceso = 0f;
+        public int CurarBajo = 50;
 
         readonly ArenaDeOlas arena;
         readonly SupervivienteZombi yo;
@@ -72,8 +75,10 @@ namespace SP.Zombis.Olas
                     else { usar = true; mantener = sostener; }
                 }
                 else moverse = Plano(meta - pos).magnitude > 1f;
-                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
-                if (cerca < 1.7f && azar.NextDouble() < 4.0 * dt) c.Empujar = true;
+                // Tomar distancia del que se viene encima (0 = no lo hace).
+                if (!usar && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }
+                if (yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
+                if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
             Vector3 paso = Vector3.zero;
