@@ -7,3 +7,4 @@ Solo "verificados en Play" cuenta contra la meta de 50.
 | 17:10 | 6 | 6 | 0 | 0 | 0 en edición | base + piloto en 40 min | 50 | sin medir aún (falta el banco de Play) | ninguno abierto |
 | 17:15 | 6 | 6 | 0 | 0 | 0 en edición | base + piloto en 40 min | 50 | sin medir (primera prueba en Play en construcción) | el soldado base tiraba granadas y huía de ellas (arreglado) |
 | 19:10 | 6 | 6 | **6** | 0 | 0 | piloto en Play en ~95 min (21 corridas para pasar las reglas de animación); ahora ~5 min por familia en Play | 44 | se estima tras la primera tanda de autores | patinaje y saltos de articulaciones (resueltos) |
+| 20:12 | 42 (6 familias; 5 en manos de autores) | 12 (apoyo + sanidad) | 7 | 0 | SOL-26 y SOL-27 en la corrida en curso | piloto ~95 min; autor de sanidad ~50 min; Play ~5 min por familia | 43 | sin fecha firme: depende de cuántos pasen Play a la primera | los tipos nuevos fallan la regla de patinaje por poco (11-14 %, tope 10 %) |
