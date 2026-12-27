@@ -415,8 +415,9 @@ public partial class Grabador : MonoBehaviour
             if (sigilo)
             {
                 enemigo = null;
-                var cerca = Enemigo(cam.position, yo.transform, 2.4f, out _);
-                if (cerca != null && Time.time > tTajo)
+                // La distancia se mide desde el soldado (la camara va varios metros atras).
+                var cerca = Enemigo(cam.position, yo.transform, 12f, out _);
+                if (cerca != null && Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up).magnitude <= 2.1f && Time.time > tTajo)
                 {
                     tTajo = Time.time + 0.6f;
                     yo.Motor.RotateYaw(Vector3.SignedAngle(Vector3.ProjectOnPlane(yo.transform.forward, Vector3.up), Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up), Vector3.up));
