@@ -22,7 +22,7 @@ namespace SP.Tutorial.Modos
             () => () => n.Jugador.Balas < JugadorAmbiente.Cargador);
     }
 
-    // Playa de maniobras (NivelVias): trenes, dos balizas que blindan al helicoptero, derribarlo y salir.
+    // Playa de maniobras (NivelVias): trenes, cuatro balizas que blindan al helicoptero, derribarlo, desviar el tren y salir.
     public static class ModoVias
     {
         public static void Iniciar(NivelVias n) => PasosDeAmbiente.Mostrar(n, Crear(n));
@@ -33,16 +33,20 @@ namespace SP.Tutorial.Modos
             PasosDeAmbiente.Disparar(n),
             new Paso("CRUZA LA PRIMERA VIA", "CUANDO SUENE LA ALARMA NO CRUCES: EL TREN MATA.", "W",
                 () => () => n.Jugador.transform.position.z > NivelVias.Vias[0] + 4f),
-            new Paso("CORTA UNA BALIZA", "DOS BALIZAS BLINDAN AL HELICOPTERO. PARATE AL LADO Y MANTENE E.", "E",
+            new Paso("CORTA UNA BALIZA", "CUATRO BALIZAS BLINDAN AL HELICOPTERO. PARATE AL LADO Y MANTENE E.", "E",
                 () => () => n.Balizas >= 1),
-            new Paso("CORTA LA OTRA", "ESTA DEL OTRO LADO, DESPUES DE LA SEGUNDA VIA.", "E",
-                () => () => n.Balizas >= 2),
-            new Paso("DERRIBA EL HELICOPTERO", "SIN BLINDAJE, TIRALE. DESPUES VE A LA SALIDA DEL NORTE.", "LMB",
+            new Paso("CORTA LAS CUATRO", "HAY DOS A CADA LADO DE LAS VIAS.", "E",
+                () => () => n.Balizas >= 4),
+            new Paso("DERRIBA EL HELICOPTERO", "SIN BLINDAJE, TIRALE.", "LMB",
                 () => () => n.Heli.Derribado),
+            new Paso("ACCIONA LAS AGUJAS", "DOS PALANCAS, UNA A CADA LADO. PARATE AL LADO Y MANTENE E.", "E",
+                () => () => n.Palancas >= 2),
+            new Paso("SOSTEN LA CABINA", "QUEDATE EN EL CUADRO AZUL HASTA QUE ENTRE EL TREN. DESPUES, AL NORTE.", "W A S D",
+                () => () => n.CabinaAsegurada),
         });
     }
 
-    // Ojo del temporal (NivelTemporal): huracan con rafagas, tornado, tres bidones, generador y helicoptero aliado.
+    // Ojo del temporal (NivelTemporal): huracan con rafagas, tornado, cinco bidones, generador y helicoptero aliado.
     public static class ModoTemporal
     {
         public static void Iniciar(NivelTemporal n) => PasosDeAmbiente.Mostrar(n, Crear(n));
@@ -50,7 +54,7 @@ namespace SP.Tutorial.Modos
         public static PrimerosPasos Crear(NivelTemporal n) => new PrimerosPasos("temporal", "TEMPORAL", new[]
         {
             PasosDeAmbiente.Caminar(n),
-            new Paso("CARGA UN BIDON", "PARATE AL LADO Y MANTENE E. HACEN FALTA TRES.", "E",
+            new Paso("CARGA UN BIDON", "PARATE AL LADO Y MANTENE E. HACEN FALTA CINCO.", "E",
                 () => () => n.Bidones >= 1),
             new Paso("BUSCA UN RESGUARDO", "LAS MARCAS AZULES: AHI NO ENTRAN NI EL VIENTO NI EL TORNADO.", "W A S D", () =>
             {
@@ -71,8 +75,8 @@ namespace SP.Tutorial.Modos
                     return (n.Jugador.transform.position - desde.Value).magnitude > 6f;
                 };
             }),
-            new Paso("JUNTA LOS TRES", "LLENA EL GENERADOR CON LOS TRES BIDONES.", "E",
-                () => () => n.Bidones >= 3),
+            new Paso("JUNTA LOS CINCO", "LLENA EL GENERADOR CON LOS CINCO BIDONES.", "E",
+                () => () => n.Bidones >= 5),
             new Paso("ENCENDE LA BALIZA", "EL GENERADOR ESTA AL NORTE. MANTENE E.", "E",
                 () => () => n.Encendido),
             new Paso("SUBITE AL HELICOPTERO", "AGUANTA HASTA QUE ATERRICE Y LLEGA A LA PISTA.", "W A S D",
