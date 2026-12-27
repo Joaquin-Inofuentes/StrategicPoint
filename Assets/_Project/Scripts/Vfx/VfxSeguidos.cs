@@ -27,7 +27,11 @@ namespace SP.Vfx
         public VfxSeguidos(VfxNucleo nucleo) => n = nucleo;
 
         public int Activos => vivos.Count;
-        public bool Vivo(int id) => vivos.Exists(s => s.Id == id);
+        public bool Vivo(int id)   // sub06: sin lambda (capturaba id en cada consulta, cada cuadro)
+        {
+            for (int i = 0; i < vivos.Count; i++) if (vivos[i].Id == id) return true;
+            return false;
+        }
         public void Quitar(int id) => vivos.RemoveAll(s => s.Id == id);
         public void QuitarDe(Transform objetivo) => vivos.RemoveAll(s => s.Objetivo == objetivo);
         public void QuitarEstado(Transform objetivo, EstadoVfx e) => vivos.RemoveAll(s => s.Clase == Clase.Estado && s.Objetivo == objetivo && s.Tipo == (int)e);
