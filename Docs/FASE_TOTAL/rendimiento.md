@@ -76,3 +76,8 @@ Los cambios entre las dos columnas que no salen de un arreglo (ver abajo) son **
 5. **Basura continua en campaña:** `SpBridgeHost.Update` 10 KB/cuadro y `Vigilante.PasarPorLotes` (`AjustesDeNivelNov08`: `FindObjectsByType<Transform>` de toda la escena en cada cambio de fase, 1,2 MB) en Operación.
 6. **Carga de Operación:** en la recarga con profiler (14,3 s): `sceneLoaded` 2,4 s, `GameplaySceneBootstrap.Start` más de 2 s, `OperacionDirector.Start` 0,8 s.
 7. **Para la sesión principal:** `HudMoba.Refrescar` arma todos sus textos cada cuadro (guardar el último valor y asignar solo si cambia); `RtsDirector.Update` pide ~10 KB/cuadro (sin desglosar) y `RtsHud.LateUpdate` ~840 B.
+
+## Pruebas corridas en esta rama
+- `TOT-REN-*`: 29, de las que 5 fallan (basura en sistemas nuevos: MOBA, RTS, bestiario y las dos banderas). Leen `Logs/rendimiento/resumen.tsv`, que no se versiona: hay que medir antes. La última corrida usó la medición «después» copiada a esa ruta.
+- Coherencia completa: además de esas 5, fallan `COH-AMB-05/06/07`, `COH-BES-07/12/13`, `COH-MOBA-06` y `COH-ZOM-01`. Las 6 de Ambiente y Bestiario repetidas con mis cuatro archivos devueltos a la versión de la principal fallan igual. `MOBA-06` (escena sin construir) y `ZOM-01` (archivos de RTS) no las repetí.
+- Suite (`HeadlessTestRunner.RunAll`): 4 chequeos fallan (`Resources.Load` directo en Historia y Ambiente, y topes de `Transform.Find`, búsquedas globales y reintentos). No la repetí sin mis cambios; mi código de juego no agrega ninguna búsqueda ni `Resources.Load` (revisado en el diff).
