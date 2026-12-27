@@ -63,7 +63,7 @@ namespace SP.Historia
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
             cam.transform.position = new Vector3(0f, 5000f, 0f);
             var rt = new RenderTexture(960, 540, 24); cam.targetTexture = rt;
-            var lienzos = FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+            var lienzos = DeTodas<Canvas>().Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
             foreach (var c in lienzos) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f; }
             Canvas.ForceUpdateCanvases(); cam.Render(); Canvas.ForceUpdateCanvases(); cam.Render();
             var antes = RenderTexture.active; RenderTexture.active = rt;
@@ -86,10 +86,10 @@ namespace SP.Historia
         // Textos e imagenes visibles de otros lienzos que quedan debajo de la tarjeta de radio (sin contar velos de pantalla entera).
         string LoQueTapa()
         {
-            var radio = EnRaizPersistente();
+            var radio = GrupoDeRadio();
             if (radio == null) return "sin radio";
             var tarjeta = EnPantalla(radio.GetComponent<Image>());
-            var tapados = FindObjectsByType<Graphic>(FindObjectsSortMode.None)
+            var tapados = DeTodas<Graphic>()
                 .Where(g => g.enabled && g.canvas != null && g.canvas.enabled && g.canvas.renderMode != RenderMode.WorldSpace && !g.transform.IsChildOf(radio.transform.parent)
                     && g.color.a * g.canvasRenderer.GetInheritedAlpha() > 0.05f && (!(g is Text t) || t.text.Length > 0))
                 .Where(g => { var r = EnPantalla(g); return r.width * r.height < Screen.width * Screen.height * 0.5f && r.Overlaps(tarjeta); })
@@ -112,15 +112,21 @@ namespace SP.Historia
 
         bool RadioVisible()
         {
-            var r = EnRaizPersistente();
+            var r = GrupoDeRadio();
             return r != null && r.alpha > 0.99f;
         }
 
-        CanvasGroup grupoDeRadio;
-        CanvasGroup EnRaizPersistente()
+        static CanvasGroup GrupoDeRadio()
         {
-            if (grupoDeRadio == null) { var r = FindAnyObjectByType<RadioDeCampo>(); if (r != null) grupoDeRadio = r.GetComponentInChildren<CanvasGroup>(); }
-            return grupoDeRadio;
+            var r = DirectorDeHistoria.Instancia != null ? DirectorDeHistoria.Instancia.Radio : null;
+            return r != null ? r.GetComponentInChildren<CanvasGroup>() : null;
+        }
+
+        // Todo lo que cuelga de las escenas cargadas y de lo que sobrevive a los cambios de escena (sin barrer el juego entero).
+        System.Collections.Generic.IEnumerable<T> DeTodas<T>() where T : Component
+        {
+            var raices = SceneManager.GetActiveScene().GetRootGameObjects().Concat(gameObject.scene.GetRootGameObjects());
+            return raices.SelectMany(r => r.GetComponentsInChildren<T>(false));
         }
 
         IEnumerator Start()

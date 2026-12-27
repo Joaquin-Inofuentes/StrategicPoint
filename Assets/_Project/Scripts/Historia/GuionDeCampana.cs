@@ -199,7 +199,7 @@ namespace SP.Historia
                 },
                 Radio = new[]
                 {
-                    new Aviso(13f, null, Quien.Aldana, "Primero miren la vía, después disparen."),
+                    new Aviso(13f, null, Quien.Aldana, "Primero miren la vía. El helicóptero puede esperar."),
                     new Aviso(75f, null, Quien.Tadeo, "Una baliza menos y el helicóptero se queda sin techo."),
                 },
                 Diario = "Libreta de Doc. Contamos vagones toda la noche. Nadie se durmió: el suelo temblaba cada pocos minutos.",

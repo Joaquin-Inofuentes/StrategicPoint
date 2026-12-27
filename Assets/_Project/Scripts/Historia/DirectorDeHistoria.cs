@@ -55,6 +55,8 @@ namespace SP.Historia
         // Reintentar (misma escena) y CONTINUAR una partida guardada retoman el capitulo; lo demas lo empieza de cero.
         public static bool Retoma(string actual, string destino, bool cargaPartida) => cargaPartida || destino == actual;
 
+        public RadioDeCampo Radio => radio;
+
         static bool forzada;
         string escenaARetomar;
         bool derrotaContada;
