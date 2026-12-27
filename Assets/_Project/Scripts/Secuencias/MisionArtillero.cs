@@ -14,6 +14,7 @@ namespace SP.Secuencias
         public override float Meta => 3000f;
         public override float[] PuntosDeControl => new[] { 600f, 1200f, 1800f, 2400f };
         protected override string Motor => "heli";
+        public override Transform VehiculoPropio => heli;
         protected override float RumboBase => -90f;   // la puerta mira al valle (-X)
         protected override Vector2 LimiteDeRumbo => new Vector2(-70f, 70f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-60f, 8f);
@@ -222,7 +223,7 @@ namespace SP.Secuencias
             {
                 rel = Vector3.MoveTowards(rel, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
                 t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
-                if (yo.Edad > 18f) Destruir(yo);
+                if (yo.Edad > 18f) { Explosion(yo.Posicion, 1.2f); Retirar(yo); }
             };
             Sumar(b);
         }
@@ -257,7 +258,7 @@ namespace SP.Secuencias
         protected override void PonerCamara(float dt)
         {
             var q = Quaternion.Euler(-elevacion, RumboBase + rumbo, 0f);
-            Vector3 cabeza = PosicionDelArtillero(Esquiva) + new Vector3(0.25f, 0f, 0f);
+            Vector3 cabeza = PosicionDelArtillero(Esquiva) + new Vector3(-0.3f, 0f, 0f);   // asomado: el tubo no toca el piso
             Camara.transform.SetPositionAndRotation(cabeza, q);
             Camara.fieldOfView = 62f;
             arma.SetPositionAndRotation(cabeza + q * new Vector3(0.22f, -0.38f, 0.75f), q);

@@ -4,4 +4,4 @@ Hecho (Assets/_Project/Scripts/Ambiente): Tornado, Huracan, TrenPeligroso y Heli
 niveles Amb_Vias y Amb_Temporal, boton CATASTROFES en el menu.
 
 ## Estado (sub12)
-COH-AMB-01 a 09 pasan. Detalle, limites y archivos tocados: `sub/sub12.md`.
+COH-AMB-01 a 09 y TOT-AMB-* (8) pasan. Detalle, limites y archivos tocados: `sub/sub12.md`.

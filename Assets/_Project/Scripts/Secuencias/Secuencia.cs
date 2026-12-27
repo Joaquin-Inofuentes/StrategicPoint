@@ -115,6 +115,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
+        public virtual string Momento => null;
 
         public Plano[] Intro { get; protected set; }
         public Plano[] Final { get; protected set; }
@@ -141,7 +143,9 @@ namespace SP.Secuencias
         protected virtual void AnimarPlano(bool final, int indice, float k, float dt) { }
         protected virtual bool Perdio(out string motivo) { motivo = "Te derribaron"; return Vida <= 0f; }
 
-        protected void En(float avance, Action crear) => apariciones.Add(new Aparicion { Avance = avance, Crear = crear });
+        // La semilla corre cada aparicion unos metros: dos semillas no juegan la misma persecucion.
+        protected void En(float avance, Action crear) =>
+            apariciones.Add(new Aparicion { Avance = Mathf.Max(0f, avance + ((float)azar.NextDouble() * 2f - 1f) * 14f), Crear = crear });
 
         // ------------------------------------------------------------ armado
         public void Armar()
@@ -294,7 +298,7 @@ namespace SP.Secuencias
 
         void Volver()
         {
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             Avance = PuntoActual > 0 ? PuntosDeControl[PuntoActual - 1] : 0f;
             proxima = 0;
@@ -309,7 +313,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             fogonazo.enabled = false;
             Hud.Cine(true);
@@ -346,6 +350,10 @@ namespace SP.Secuencias
         // ------------------------------------------------------------ arma
         // De donde salen las balas propias.
         protected virtual Vector3 Boca => Camara.transform.position + Camara.transform.forward * 1.5f - Camara.transform.up * 0.45f;
+
+        // Vehiculo propio y arma: el tiro nunca debe cruzarlos (lo comprueba TOT-SEC-ARCO).
+        public abstract Transform VehiculoPropio { get; }
+        public Vector3 BocaDelArma => Boca;
 
         public Blanco EnLaMira(out float distancia)
         {
@@ -386,6 +394,14 @@ namespace SP.Secuencias
             if (blanco.Vida <= 0f) Destruir(blanco);
         }
 
+        // Sale de la partida sin contar como blanco destruido (se escapo, quedo atras o se reinicia el tramo).
+        protected void Retirar(Blanco b)
+        {
+            b.Vivo = false;
+            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            if (b.T != null) Piezas.Borrar(b.T.gameObject);
+        }
+
         public void Destruir(Blanco b)
         {
             if (!b.Vivo) return;
@@ -414,7 +430,7 @@ namespace SP.Secuencias
                 b.Edad += dt;
                 b.Mover?.Invoke(b, dt);
                 if (!b.Vivo) continue;
-                if (!b.Persistente && b.T.position.z < Avance - 40f) { b.Vivo = false; if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject); Piezas.Borrar(b.T.gameObject); continue; }
+                if (!b.Persistente && b.T.position.z < Avance - 40f) { Retirar(b); continue; }
                 if (b.Cadencia <= 0f) continue;
                 float d = Vector3.Distance(b.Posicion, Camara.transform.position);
                 if (b.Aviso < 0f)

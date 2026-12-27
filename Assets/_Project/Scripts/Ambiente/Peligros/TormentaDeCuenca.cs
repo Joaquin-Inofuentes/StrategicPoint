@@ -63,8 +63,7 @@ namespace SP.Ambiente
             h.Direccion = new Vector3(13f, 0f, -3f);   // la misma que los granos de sal
             h.VientoBase = 1.5f; h.VientoDeRafaga = 9f; h.EmpujeBase = 0.3f; h.EmpujeDeRafaga = 2.5f;
             h.SegundosDeCalma = 14f; h.DanoDeObjeto = 4; h.Objetos = 10;
-            var refugio = new Bounds(nivel.CentroDelRefugio, nivel.TamanoDelRefugio);
-            h.Abrigado = p => refugio.Contains(new Vector3(p.x, refugio.center.y, p.z));
+            Resguardo.Crear(go.transform, nivel.CentroDelRefugio, nivel.TamanoDelRefugio);
             h.Asegurar();
             return h;
         }

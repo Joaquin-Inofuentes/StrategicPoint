@@ -33,6 +33,7 @@ namespace SP.Operacion
         public const int DanoDeMetralla = 8;
         public const float VelocidadDePatrulla = 4f;
         public const string CartelDeBalas = "NECESITAS COHETES O EXPLOSIVOS";
+        public const float SegundosHastaElSegundoCartel = 10f, SegundosEntreCarteles = 30f;
         // Carga adosada del Asalto.
         public const float SegundosParaAdosar = 2.5f, RadioParaAdosar = 3.5f, DistanciaSiSeMueve = 3f, SegundosDeMechaAdosada = 3f;
         public const int DanoDeCargaAdosada = 600;
@@ -194,7 +195,8 @@ namespace SP.Operacion
             BalasAbsorbidas++;
             if (Time.time >= proximoCartel)
             {
-                proximoCartel = Time.time + 4f;
+                // A01 (punto 12): salia cada 4 s durante toda la pelea. La primera vez se repite pronto; despues es un recordatorio.
+                proximoCartel = Time.time + (CartelesDeBalas == 0 ? SegundosHastaElSegundoCartel : SegundosEntreCarteles);
                 CartelesDeBalas++;
                 AvisoCentral.Mostrar(CartelDeBalas, 2.2f, new Color(0.45f, 0.06f, 0.05f, 0.9f));
             }
