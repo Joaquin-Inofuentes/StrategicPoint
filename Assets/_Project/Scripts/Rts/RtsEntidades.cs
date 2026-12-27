@@ -14,6 +14,12 @@ namespace SP.Rts
         public float Radio = 0.8f;
         public GameObject Marca, Anillo;     // marca de bando y anillo de seleccion
         public bool Oculta;                  // tapada por la niebla del que mira
+        // El rombo grande de los vehiculos tapa la vista desde arriba: aqui el bando lo marca el anillo.
+        bool EsRombo(Transform t)
+        {
+            for (; t != null && t != Raiz; t = t.parent) if (t.name == "RomboTanque") return true;
+            return false;
+        }
         public Vector3 Posicion => Raiz != null ? Raiz.position : Vector3.zero;
         public virtual bool Viva => Raiz != null && Salud != null && Salud.IsAlive;
         public abstract string Nombre { get; }
@@ -23,7 +29,7 @@ namespace SP.Rts
         {
             Oculta = oculta;
             if (Raiz == null) return;
-            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = oculta;
+            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = oculta || EsRombo(r.transform);
         }
     }
 
