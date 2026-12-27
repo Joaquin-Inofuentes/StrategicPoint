@@ -67,7 +67,7 @@ namespace SP.Ambiente
                     else if (vias.Heli.Fase == FaseDelHeli.Rafaga && !sacadas.Contains("4_heli_disparando")) toma = "4_heli_disparando";
                     else if (nivel.Tiempo > 12f && !sacadas.Contains("5_heli_reflector")) { toma = "5_heli_reflector"; desde = vias.Heli.transform.position + new Vector3(14f, -3f, -22f); hacia = vias.Heli.transform.position + new Vector3(0f, -4f, 0f); }
                     else if (vias.Balizas >= 2 && bot.Objetivo == vias.Heli.Salud && !sacadas.Contains("6_tirando_al_heli")) toma = "6_tirando_al_heli";
-                    else if (vias.Heli.Fase == FaseDelHeli.Cayendo && vias.Heli.transform.position.y < 8f) toma = "7_derribado";
+                    else if (vias.Heli.Fase == FaseDelHeli.Cayendo && vias.Heli.transform.position.y < 8f) { toma = "7_derribado"; var hp = vias.Heli.transform.position; desde = hp + new Vector3(10f, 4f, -13f); hacia = hp; }
                 }
                 else if (temporal != null)
                 {

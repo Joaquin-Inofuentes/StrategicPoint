@@ -493,6 +493,7 @@ namespace SP.Secuencias
 
         protected void Disparo(Vector3 a, Vector3 b, Material m, float ancho)
         {
+            SP.Vfx.VfxModos.Tiro(a, b);
             Trazo t = null;
             foreach (var x in trazos) if (x.Queda <= 0f) { t = x; break; }
             if (t == null)
@@ -555,8 +556,10 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         void Update()
         {

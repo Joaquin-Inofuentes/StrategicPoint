@@ -8,6 +8,7 @@ namespace SP.Secuencias
     // Moto por el bosque: esquivar troncos y piedras (o saltarlos), y bajar a los tiradores y motoqueros del camino.
     public sealed class MisionMoto : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoMoto.Iniciar(this);
         public override string Id => "moto";
         public override string Titulo => "SENDERO QUEMADO";
         public override string Objetivo => "Llevá el parte al puente antes de que lo corten";

@@ -7,6 +7,7 @@ namespace SP.Secuencias
     // Artillero de puerta: el helicoptero escolta un convoy por el valle. Camionetas, cohetes (se pueden derribar), drones y puestos.
     public sealed class MisionArtillero : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoArtillero.Iniciar(this);
         public override string Id => "artillero";
         public override string Titulo => "PUERTA ABIERTA";
         public override string Objetivo => "Cubrí al convoy desde el aire hasta la represa";
@@ -250,6 +251,7 @@ namespace SP.Secuencias
             var p = PosicionDelArtillero(Esquiva);
             heli.SetPositionAndRotation(p + Vector3.down * 1.75f, Quaternion.Euler(Mathf.Sin(Tiempo * 1.3f) * 0.8f, 0f, control.Lado * 1.5f));
             rotor.Rotate(0f, 900f * dt, 0f, Space.Self);
+            SP.Vfx.VfxModos.LavadoDeRotor(p);
         }
 
         protected override void PonerCamara(float dt)
