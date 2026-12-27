@@ -57,8 +57,16 @@ namespace SP.Bestiario
             // sub06: las voces de llamada se sintetizan al armar; antes cada una se generaba al sonar la primera vez
             // (1,7 KB de basura por cuadro y su costo en pleno desfile).
             if (Application.isPlaying) foreach (var f in todos) Voces.Clip(f, 0);
+            // Las voces se sintetizan al armar (hacerlo al sonar pedia 60 KB cada vez) y suenan por una sola fuente.
+            voz = Camara.gameObject.AddComponent<AudioSource>();
+            voz.playOnAwake = false; voz.spatialBlend = 0f;
+            clips = new AudioClip[todos.Count];
+            for (int i = 0; i < todos.Count; i++) clips[i] = Voces.Clip(todos[i], 0);
             Encuadrar(0f);
         }
+
+        AudioSource voz;
+        AudioClip[] clips;
 
         // Parte en el espacio mas cercano al medio los nombres que no entran en una columna.
         static string EnDosRenglones(string n)
@@ -115,7 +123,7 @@ namespace SP.Bestiario
             if (porSonar >= 8 || proximaVozDeFila > 0f) return;
             int i = fila * 8 + porSonar++;
             proximaVozDeFila = 0.5f;
-            if (i < Cuerpos.Count && Camara != null) Voces.Sonar(CatalogoDeEnemigos.Todos[i], 0, Camara.transform.position + Camara.transform.forward * 3f, 0.8f);
+            if (i < Cuerpos.Count && voz != null) voz.PlayOneShot(clips[i], 0.8f * SP.Zombis.SonidosZombi.Volumen);
         }
 
         void Update()
