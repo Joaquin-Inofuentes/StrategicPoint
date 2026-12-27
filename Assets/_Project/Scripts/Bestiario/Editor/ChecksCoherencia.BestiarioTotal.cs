@@ -6,6 +6,7 @@ using System.Text;
 using UnityEngine;
 using SP.Bestiario;
 using SP.Zombis;
+using SP.Zombis.Olas;
 
 namespace SP.EditorTools
 {
@@ -199,37 +200,87 @@ namespace SP.EditorTools
         }
 
         const string ArchivoDeConteo = "Assets/_Project/Resources/Bestiario/conteo.txt";
+        const string HojaDeSiluetas = "Docs/FASE_TOTAL/bestiario_siluetas.png";
 
-        static (string texto, int distintos) MedirBestiario()
+        // Los motivos por los que cada tipo no pasa cada criterio (null: pasa). Se mide una sola vez por corrida: son varios miles de arenas.
+        static string[][] medicion;
+        static List<SiluetasEnMascara.Mascara> mascaras;
+
+        static string[][] Medicion()
+        {
+            if (medicion != null) return medicion;
+            var t = CatalogoDeEnemigos.Todos;
+            mascaras = SiluetasEnMascara.Todas();
+            var voces = new HashSet<string>();
+            var m = new string[t.Count][];
+            foreach (var f in t)
+            {
+                var casi = t.FirstOrDefault(o => o != f && (o.Locomocion != f.Locomocion ? 1 : 0) + (o.Ataque != f.Ataque ? 1 : 0) + (o.Defensa != f.Defensa ? 1 : 0)
+                    + (o.Habilidad != f.Habilidad ? 1 : 0) + (o.Muerte != f.Muerte ? 1 : 0) < 2);
+                var igual = t.FirstOrDefault(o => o != f && SiluetasEnMascara.SeConfunden(mascaras[f.Indice], mascaras[o.Indice]));
+                bool voz = voces.Add(f.Silueta + " " + Voces.Altura(f));
+                m[f.Indice] = new[]
+                {
+                    casi != null ? "casi igual a " + casi.Id : null,
+                    Rasgo(f),
+                    SinRespuesta(f),
+                    igual != null ? "se confunde con " + igual.Id : !voz || t.Count(o => o.Nombre == f.Nombre) > 1 ? "nombre o voz repetidos" : null
+                };
+            }
+            return medicion = m;
+        }
+
+        static List<string> Fallan(int criterio) => CatalogoDeEnemigos.Todos.Where(f => Medicion()[f.Indice][criterio] != null)
+            .Select(f => f.Id + ": " + Medicion()[f.Indice][criterio]).ToList();
+
+        [Coherencia("TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro")]
+        static List<string> TotFirma() => Fallan(0);
+
+        [Coherencia("TOT-BES-RASGO D2: cada rasgo de cada tipo cambia el resultado de un combate")]
+        static List<string> TotRasgo() => Fallan(1);
+
+        [Coherencia("TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas")]
+        static List<string> TotRespuesta() => Fallan(2);
+
+        [Coherencia("TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia")]
+        static List<string> TotSilueta()
+        {
+            var f = Fallan(3);
+            // Hoja: 14 familias de 8; cada tipo, frente (blanco) y perfil (celeste).
+            const int L = SiluetasEnMascara.Lado, Ancho = L * 2 + 8, Alto = L + 8;
+            var hoja = new Texture2D(Ancho * 8, Alto * 14, TextureFormat.RGB24, false);
+            var fondo = new Color32[hoja.width * hoja.height];
+            for (int i = 0; i < fondo.Length; i++) fondo[i] = new Color32(24, 28, 38, 255);
+            hoja.SetPixels32(fondo);
+            for (int i = 0; i < mascaras.Count; i++)
+            {
+                int x0 = i % 8 * Ancho + 2, y0 = (13 - i / 8) * Alto + 4;
+                for (int p = 0; p < L * L; p++)
+                {
+                    if (mascaras[i].Frente[p]) hoja.SetPixel(x0 + p % L, y0 + p / L, Color.white);
+                    if (mascaras[i].Perfil[p]) hoja.SetPixel(x0 + L + 2 + p % L, y0 + p / L, new Color(0.45f, 0.8f, 1f));
+                }
+            }
+            File.WriteAllBytes(HojaDeSiluetas, hoja.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(hoja);
+            return f;
+        }
+
+        [Coherencia("TOT-BES-CONTEO el numero que muestra la pantalla es el medido (tipos que pasan D1-D4; el resto, variantes)")]
+        static string TotConteo()
         {
             var t = CatalogoDeEnemigos.Todos;
-            var mascaras = SiluetasEnMascara.Todas();
-            var voces = new HashSet<string>();
             var cuerpo = new StringBuilder();
             int distintos = 0;
             var fallan = new int[4];
             foreach (var f in t)
             {
                 var motivos = new List<string>();
-                var casi = t.FirstOrDefault(o => o != f && (o.Locomocion != f.Locomocion ? 1 : 0) + (o.Ataque != f.Ataque ? 1 : 0) + (o.Defensa != f.Defensa ? 1 : 0)
-                    + (o.Habilidad != f.Habilidad ? 1 : 0) + (o.Muerte != f.Muerte ? 1 : 0) < 2);
-                if (casi != null) { motivos.Add("D1 casi igual a " + casi.Id); fallan[0]++; }
-                var d2 = Rasgo(f); if (d2 != null) { motivos.Add("D2 " + d2); fallan[1]++; }
-                var d3 = SinRespuesta(f); if (d3 != null) { motivos.Add("D3 " + d3); fallan[2]++; }
-                var igual = t.FirstOrDefault(o => o != f && SiluetasEnMascara.SeConfunden(mascaras[f.Indice], mascaras[o.Indice]));
-                bool voz = voces.Add(f.Silueta + " " + Voces.Altura(f));
-                if (igual != null || !voz || t.Count(o => o.Nombre == f.Nombre) > 1) { motivos.Add("D4 " + (igual != null ? "se confunde con " + igual.Id : "nombre o voz repetidos")); fallan[3]++; }
+                for (int c = 0; c < 4; c++) if (Medicion()[f.Indice][c] != null) { motivos.Add($"D{c + 1} {Medicion()[f.Indice][c]}"); fallan[c]++; }
                 if (motivos.Count == 0) distintos++;
                 else cuerpo.Append("variante ").Append(f.Id).Append(": ").Append(string.Join("; ", motivos)).Append('\n');
             }
-            var cabeza = "# Lo escribe COH-BES-15 con -escribirConteo. No editar a mano.\n" + $"distintos={distintos}\ntotal={t.Count}\n" + $"# fallan D1={fallan[0]} D2={fallan[1]} D3={fallan[2]} D4={fallan[3]}\n";
-            return (cabeza + cuerpo, distintos);
-        }
-
-        [Coherencia("COH-BES-15 bestiario: el conteo de tipos distintos (D1-D4) que muestra la pantalla es el medido")]
-        static string BestiarioConteo()
-        {
-            var (texto, distintos) = MedirBestiario();
+            var texto = "# Lo escribe TOT-BES-CONTEO con -escribirConteo. No editar a mano.\n" + $"distintos={distintos}\ntotal={t.Count}\n" + $"# fallan D1={fallan[0]} D2={fallan[1]} D3={fallan[2]} D4={fallan[3]}\n" + cuerpo;
             Debug.Log("[Bestiario] conteo\n" + texto);
             if (Environment.GetCommandLineArgs().Contains("-escribirConteo"))
             {
@@ -237,8 +288,93 @@ namespace SP.EditorTools
                 UnityEditor.AssetDatabase.ImportAsset(ArchivoDeConteo);
             }
             if (!File.Exists(ArchivoDeConteo)) return "falta " + ArchivoDeConteo;
-            var escrito = File.ReadAllText(ArchivoDeConteo).Replace("\r", "");
-            return escrito == texto ? null : $"medido {distintos} distintos; el archivo dice otra cosa (correr con -escribirConteo y revisar)";
+            return File.ReadAllText(ArchivoDeConteo).Replace("\r", "") == texto ? null : $"medido {distintos} distintos; el archivo dice otra cosa (correr con -escribirConteo y revisar)";
+        }
+
+        [Coherencia("TOT-BES-AVISO todo ataque y todo peligro avisa 0,8 s o mas antes de lastimar")]
+        static List<string> TotAviso()
+        {
+            var f = new List<string>();
+            float minimo = SP.Enemigos.KitDeEnemigo.AvisoMinimo;
+            foreach (Ataque a in Enum.GetValues(typeof(Ataque)))
+                if (InfectadoDeBestiario.Ataques[(int)a].Aviso < minimo - 0.001f) f.Add($"{a}: {InfectadoDeBestiario.Ataques[(int)a].Aviso:0.0} s");
+            // En la arena: nadie recibe daño antes de 0,8 s, ni de un ataque ni de lo que deja un bicho al morir.
+            foreach (var x in CatalogoDeEnemigos.Todos)
+                foreach (bool muerto in new[] { false, true })
+                    using (var s = new Sala())
+                    {
+                        s.Superviviente(Vector3.zero);
+                        var z = s.Bicho(x, new Vector3(0f, 0f, 1.3f));
+                        if (muerto) z.Salud.TakeDamage(z.Salud.Current, -1);
+                        float t = 0f;
+                        for (; t < 1.5f && s.Dano == 0; t += 0.05f) s.Paso(0.05f);
+                        if (s.Dano > 0 && t < minimo - 0.001f) f.Add($"{x.Id}{(muerto ? " al morir" : "")}: daño a los {t:0.00} s");
+                    }
+            return f;
+        }
+
+        [Coherencia("TOT-BES-POLIGONO se elige un tipo y se lo enfrenta: aparece, vuelve al morir, sin olas y sin que la escuadra caiga")]
+        static string TotPoligono()
+        {
+            var elegido = CatalogoDeEnemigos.Todos[8];
+            BestiarioPoligono.Ficha = elegido;
+            try
+            {
+                return ConArena("Estacion", a =>
+                {
+                    a.Automatico = true;
+                    InfectadoDeBestiario Vivo() => a.Especiales.OfType<InfectadoDeBestiario>().FirstOrDefault(b => b.Salud.IsAlive);
+                    void Correr(float seg) { for (float t = 0f; t < seg; t += 0.05f) a.Paso(0.05f); }
+                    Correr(8f);
+                    var z = Vivo();
+                    if (z == null || z.Ficha != elegido) return "no aparecio el elegido";
+                    if (z.Salud.Current != z.Salud.MaxHealth) return "los compañeros le tiraron";
+                    z.Salud.TakeDamage(z.Salud.Current, -1);
+                    Correr(BestiarioPoligono.Regreso + 3f);
+                    if (Vivo() == null) return "no volvio";
+                    Correr(60f);
+                    if (a.Ola != 0 || a.Estado != EstadoDeOlas.Preparacion) return "corrieron las olas";
+                    return a.Supervivientes.All(s => s.Vivo) ? null : "cayo la escuadra";
+                });
+            }
+            finally { BestiarioPoligono.Ficha = null; CampoDePeligros.Limpiar(); ReservaDeBestias.Vaciar(); }
+        }
+
+        [Coherencia("TOT-BES-TOPE ningun tipo supera su tope de vivos, ni las bestias ni los peligros el total")]
+        static string TotTope()
+        {
+            BestiarioEnOlas.Activo = true;
+            try
+            {
+                for (int i = 0; i < CampoDePeligros.Tope * 2; i++) CampoDePeligros.Crear(TipoDePeligro.Mina, Vector3.zero, 1f, 30f, 1, -1, Color.white);
+                if (CampoDePeligros.Activos.Count != CampoDePeligros.Tope) return "peligros " + CampoDePeligros.Activos.Count;
+                CampoDePeligros.Limpiar();
+                string mal = null;
+                int maximo = 0, peligros = 0;
+                var usadas = new HashSet<InfectadoDeBestiario>();
+                var apariciones = new HashSet<int>();
+                ConArena("Estacion", a =>
+                {
+                    a.Automatico = true;
+                    while (a.Superadas < 6 && a.Estado != EstadoDeOlas.Terminada && a.Tiempo < 1500f && mal == null)
+                    {
+                        a.Paso(0.05f);
+                        int vivas = BestiarioEnOlas.Vivas(a.Especiales);
+                        maximo = Mathf.Max(maximo, vivas); peligros = Mathf.Max(peligros, CampoDePeligros.Activos.Count);
+                        if (vivas > BestiarioEnOlas.Tope) mal = "bestias a la vez " + vivas;
+                        foreach (var e in a.Especiales)
+                            if (e is InfectadoDeBestiario b)
+                            {
+                                usadas.Add(b); apariciones.Add(b.Id);
+                                if (b.Salud.IsAlive && BestiarioEnOlas.Vivas(a.Especiales, b.Ficha.Id) > b.Ficha.TopeSimultaneo) mal = "de " + b.Ficha.Id + " hay mas que su tope";
+                            }
+                    }
+                    return null;
+                });
+                Debug.Log($"[Bestiario] tope: {maximo} bestias y {peligros} peligros a la vez; {apariciones.Count} apariciones con {usadas.Count} cuerpos armados");
+                return mal;
+            }
+            finally { BestiarioEnOlas.Activo = false; CampoDePeligros.Limpiar(); ReservaDeBestias.Vaciar(); }
         }
     }
 }

@@ -104,7 +104,34 @@ namespace SP.EditorTools
                 d.Camara.Render();
                 Guardar(toma, Path.Combine(salida, $"desfile{fila}.png"));
             }
+            CapturarPoligono(salida);
             Debug.Log("[Bestiario] capturas en " + salida);
+        }
+
+        // La arena con un tipo elegido y su ficha, vista desde donde esta el jugador.
+        static void CapturarPoligono(string salida)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BestiarioPoligono.Ficha = CatalogoDeEnemigos.Todos[8];
+            var juego = BuilderZombiOlas.Armar("Estacion");
+            var a = juego.Arena;
+            a.Preparar(7);
+            for (int i = 0; i < 40; i++) a.Paso(0.05f);
+            var camara = new GameObject("CamaraDePoligono").AddComponent<Camera>();
+            camara.fieldOfView = 65f;
+            var bicho = a.Especiales[0].transform.position;
+            var desde = a.Supervivientes[0].transform.position + Vector3.up * 1.2f;
+            camara.transform.position = Vector3.MoveTowards(bicho + Vector3.up * 2f, desde, 7f);
+            camara.transform.LookAt(bicho + Vector3.up * 1.2f);
+            var cartel = BestiarioPoligono.Cartel(a.transform);
+            var lienzo = cartel.GetComponent<Canvas>();
+            lienzo.renderMode = RenderMode.ScreenSpaceCamera; lienzo.worldCamera = camara; lienzo.planeDistance = 0.5f;
+            var toma = new RenderTexture(1280, 720, 24);
+            camara.targetTexture = toma;
+            Canvas.ForceUpdateCanvases();
+            camara.Render();
+            Guardar(toma, Path.Combine(salida, "poligono.png"));
+            BestiarioPoligono.Ficha = null; a.Desarmar(); SP.Zombis.Infectado.Vivos.Clear();
         }
 
         static void Guardar(RenderTexture rt, string ruta)
