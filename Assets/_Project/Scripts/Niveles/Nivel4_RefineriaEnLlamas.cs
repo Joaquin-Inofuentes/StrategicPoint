@@ -86,7 +86,7 @@ namespace SP.Niveles
             var infiltrar = AgregarFase("infiltrar", "INFILTRATE EN SILENCIO: PORTÓN SUR O BRECHA AL OESTE", () => Punto(zonaEntrada),
                 _ => (zonaEntrada != null && zonaEntrada.HayAliado) || EntroPorLaBrecha());
             infiltrar.alForzar = () => { };
-            infiltrar.alEntrar = () => Avisar("LA ESCUADRA NO DISPARA: EL CUCHILLO [F] ES SILENCIOSO, TUS TIROS SE OYEN · BRECHA AL OESTE", 6f);
+            infiltrar.alEntrar = () => Avisar("SIGILO: LA ESCUADRA SE AGUANTA · EL CUCHILLO [F] NO HACE RUIDO, TU ARMA SÍ · BRECHA AL OESTE", 6f);
 
             for (int i = 0; i < 3; i++)
             {
