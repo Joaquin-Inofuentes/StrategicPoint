@@ -1,12 +1,13 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using SP.Core;
 using SP.Historia;
 
-// -bot historia: un tramo de la moto y un capitulo entero (Playa de maniobras) con su escena de entrada, la partida con
-// radio jugada por el piloto, la victoria y el cierre; despues un final de campana y el diario. Los tiempos van en segundos de video.
+// -bot historia: el paso de un capitulo de escuadra (Nivel 1) a uno en vehiculo (la moto) y a uno de clima (Playa de
+// maniobras), cada uno con su entrada y su radio; el de clima completo, con victoria y cierre. Al final, el diario. Los tiempos van en segundos de video.
 public partial class Grabador
 {
     IEnumerator Cuadros(float segundos) { int hasta = cuadros + Mathf.RoundToInt(segundos * Fps); while (cuadros < hasta) yield return null; }
@@ -43,10 +44,26 @@ public partial class Grabador
         DirectorDeHistoria.Encender();
         yield return Cuadros(4f);
 
+        // Capitulo 1, con la escuadra: entrada y un tramo de partida con la radio (avanzan hacia el centro).
+        SceneLoader.Cargar("SC_Gameplay");
+        yield return Dialogo("n1", 4f);
+        yield return Llegada("SC_Gameplay");
+        int limite = cuadros + Fps * 40, tecla = cuadros + Fps * 3;
+        while ((SP.Player.PlayerInputDriver.Activo == null || !SP.Player.PlayerInputDriver.Activo.enabled) && cuadros < limite)
+        {
+            // La intro del nivel termina esperando una tecla.
+            if (cuadros > tecla) { tecla = cuadros + Fps * 2; In.Apretar(Key.Enter); yield return null; In.Soltar(Key.Enter); }
+            yield return null;
+        }
+        yield return Cuadros(9f);   // el cartel de inicio del nivel
+        In.Apretar(Key.W);
+        yield return Cuadros(11f);
+        In.Soltar(Key.W);
+
         // Capitulo 2, la moto: entrada y un tramo de partida con la radio.
         var moto = SP.Secuencias.Catalogo.Escenas[0];
         SceneLoader.Cargar(moto);
-        yield return Dialogo("moto", 5f);
+        yield return Dialogo("moto", 4f);
         yield return Llegada(moto);
         var s = FindFirstObjectByType<SP.Secuencias.Secuencia>();
         if (s == null) Log("ERROR: no aparecio la mision de la moto");
@@ -54,7 +71,7 @@ public partial class Grabador
         {
             s.Automatico = true;
             s.TerminarCinematica();
-            int hasta = cuadros + Fps * 26;
+            int hasta = cuadros + Fps * 21;
             while (cuadros < hasta && s != null)
             {
                 var c = new SP.Secuencias.Control();
@@ -68,7 +85,7 @@ public partial class Grabador
         // Capitulo 4, la playa de maniobras: completo.
         var vias = SP.Ambiente.NivelAmbiente.EscenaDeVias;
         SceneLoader.Cargar(vias);
-        yield return Dialogo("vias/antes", 5f);
+        yield return Dialogo("vias/antes", 4f);
         yield return Llegada(vias);
         var n = FindFirstObjectByType<SP.Ambiente.NivelAmbiente>();
         if (n == null) Log("ERROR: no aparecio la playa de maniobras");
@@ -84,15 +101,12 @@ public partial class Grabador
                 yield return null;
             }
             Log("Playa de maniobras: " + n.Estado);
-            if (n.Estado == SP.Ambiente.EstadoAmbiente.Ganado) yield return Dialogo("vias/despues", 5f);
+            if (n.Estado == SP.Ambiente.EstadoAmbiente.Ganado) yield return Dialogo("vias/despues", 4.5f);
         }
 
-        // Un final de la campana y el diario.
+        // El diario, con los tres capitulos recorridos.
         SceneLoader.Cargar("SC_MainMenu");
         yield return Llegada("SC_MainMenu");
-        yield return Cuadros(2f);
-        EscenaDeHistoria.Abrir(GuionDeCampana.EscenaFinal(FinalDeCampana.NadieAtras), Momento.Despues);
-        yield return Dialogo("final", 5f);
         yield return Cuadros(1f);
         var d = DiarioDeHistoria.Abrir();
         d.Ver(GuionDeCampana.DeId("vias").Numero);
