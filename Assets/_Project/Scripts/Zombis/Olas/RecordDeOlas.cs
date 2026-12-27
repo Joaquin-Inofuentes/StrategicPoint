@@ -7,7 +7,15 @@ namespace SP.Zombis.Olas
     {
         public const string Clave = "sp_zombi_olas";
 
-        static string K(string clave, string arena, string dato) => clave + "_" + arena + "_" + dato;
+        // sub06: el HUD consulta el record cada cuadro; las claves y el texto se arman una sola vez.
+        static readonly System.Collections.Generic.Dictionary<(string, string, string), string> claves = new System.Collections.Generic.Dictionary<(string, string, string), string>();
+        static readonly System.Collections.Generic.Dictionary<(int, float), string> textos = new System.Collections.Generic.Dictionary<(int, float), string>();
+
+        static string K(string clave, string arena, string dato)
+        {
+            if (!claves.TryGetValue((clave, arena, dato), out var k)) claves[(clave, arena, dato)] = k = clave + "_" + arena + "_" + dato;
+            return k;
+        }
 
         public static int Ola(string arena, string clave = Clave) => PlayerPrefs.GetInt(K(clave, arena, "ola"), 0);
         public static float Tiempo(string arena, string clave = Clave) => PlayerPrefs.GetFloat(K(clave, arena, "tiempo"), 0f);
@@ -29,7 +37,13 @@ namespace SP.Zombis.Olas
             PlayerPrefs.Save();
         }
 
-        public static string Texto(string arena, string clave = Clave) =>
-            Ola(arena, clave) == 0 ? "sin record" : $"record: ola {Ola(arena, clave)} en {SP.Core.ProgresoDeNiveles.Formato(Tiempo(arena, clave))}";
+        public static string Texto(string arena, string clave = Clave)
+        {
+            int ola = Ola(arena, clave);
+            if (ola == 0) return "sin record";
+            float t = Tiempo(arena, clave);
+            if (!textos.TryGetValue((ola, t), out var s)) textos[(ola, t)] = s = $"record: ola {ola} en {SP.Core.ProgresoDeNiveles.Formato(t)}";
+            return s;
+        }
     }
 }

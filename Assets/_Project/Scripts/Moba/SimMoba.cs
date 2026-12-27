@@ -269,6 +269,22 @@ namespace SP.Moba
             return mejor;
         }
 
+        // sub06: la misma busqueda con lo que el filtro necesita como argumento; con un lambda sin capturas no pide memoria
+        // (las capturas de "x => Enemigos(u, x)" eran 14 KB por cuadro).
+        public Unidad MasCercano<T>(Vector2 p, float radio, T quien, System.Func<SimMoba, T, Unidad, bool> vale)
+        {
+            Unidad mejor = null;
+            float d = radio * radio;
+            for (int i = 0; i < Unidades.Count; i++)
+            {
+                var u = Unidades[i];
+                if (!u.Viva) continue;
+                float e = (u.Pos - p).sqrMagnitude;
+                if (e < d && vale(this, quien, u)) { d = e; mejor = u; }
+            }
+            return mejor;
+        }
+
         public static float Distancia(Unidad a, Unidad b) => Vector2.Distance(a.Pos, b.Pos) - b.Radio;
 
         // ------------------------------------------------------------ movimiento
@@ -561,9 +577,9 @@ namespace SP.Moba
             // Se revisa el blanco cada tanto, escalonado.
             if (o == null || (o.EsEstructura && (u.Id + (int)(Tiempo * 4f)) % 3 == 0))
             {
-                var n = MasCercano(u.Pos, 9f, x => Enemigos(u, x) && x.Tipo != TipoDeUnidad.Monstruo && (x.Tipo == TipoDeUnidad.Tropa || x.Tipo == TipoDeUnidad.Ingenio))
-                    ?? MasCercano(u.Pos, 10f, x => Enemigos(u, x) && x.EsEstructura && Vulnerable(x))
-                    ?? MasCercano(u.Pos, 8f, x => Enemigos(u, x) && x is UnidadHeroe);
+                var n = MasCercano(u.Pos, 9f, u, (s, q, x) => Enemigos(q, x) && x.Tipo != TipoDeUnidad.Monstruo && (x.Tipo == TipoDeUnidad.Tropa || x.Tipo == TipoDeUnidad.Ingenio))
+                    ?? MasCercano(u.Pos, 10f, u, (s, q, x) => Enemigos(q, x) && x.EsEstructura && s.Vulnerable(x))
+                    ?? MasCercano(u.Pos, 8f, u, (s, q, x) => Enemigos(q, x) && x is UnidadHeroe);
                 if (n != null) o = n;
             }
             u.Objetivo = o;
@@ -585,10 +601,10 @@ namespace SP.Moba
             if (t.ProximoAtaque > 0f) return;
             float r = t.Alcance;
             // Primero quien esta pegando a un heroe propio debajo de la torre.
-            var o = MasCercano(t.Pos, r, x => x is UnidadHeroe e && e.Bando != t.Bando && Tiempo - e.AgredioAHeroe < 1.5f);
+            var o = MasCercano(t.Pos, r, t, (s, q, x) => x is UnidadHeroe e && e.Bando != q.Bando && s.Tiempo - e.AgredioAHeroe < 1.5f);
             if (o == null && t.Objetivo != null && t.Objetivo.Viva && t.Objetivo.Tipo == TipoDeUnidad.Tropa && Distancia(t, t.Objetivo) <= r) o = t.Objetivo;
-            if (o == null) o = MasCercano(t.Pos, r, x => Enemigos(t, x) && (x.Tipo == TipoDeUnidad.Tropa || x.Tipo == TipoDeUnidad.Ingenio));
-            if (o == null) o = MasCercano(t.Pos, r, x => Enemigos(t, x) && x is UnidadHeroe);
+            if (o == null) o = MasCercano(t.Pos, r, t, (s, q, x) => Enemigos(q, x) && (x.Tipo == TipoDeUnidad.Tropa || x.Tipo == TipoDeUnidad.Ingenio));
+            if (o == null) o = MasCercano(t.Pos, r, t, (s, q, x) => Enemigos(q, x) && x is UnidadHeroe);
             if (o != null) Atacar(t, o);
             else { t.Objetivo = null; t.Rampa = 0f; }
         }
@@ -611,7 +627,7 @@ namespace SP.Moba
         {
             if (Tiempo >= u.Vence) { u.Viva = false; Emitir(TipoDeEvento.Muerte, u.Pos, DatosMoba.ColoresDeBando[(int)u.Bando], 0.6f, u: u); return; }
             if (u.ProximoAtaque > 0f) return;
-            var o = MasCercano(u.Pos, u.Alcance, x => Enemigos(u, x) && !x.EsEstructura && x.Tipo != TipoDeUnidad.Monstruo);
+            var o = MasCercano(u.Pos, u.Alcance, u, (s, q, x) => Enemigos(q, x) && !x.EsEstructura && x.Tipo != TipoDeUnidad.Monstruo);
             if (o != null) Atacar(u, o);
         }
 
@@ -678,7 +694,7 @@ namespace SP.Moba
                 case Orden.Nada:
                 {
                     // Quieto o en marcha de ataque: pega a lo que tenga a tiro.
-                    var o = MasCercano(h.Pos, AlcanceDe(h) + (h.Orden == Orden.Avanzar ? 3f : 0.5f), x => Enemigos(h, x) && Vulnerable(x) && x.Tipo != TipoDeUnidad.Monstruo);
+                    var o = MasCercano(h.Pos, AlcanceDe(h) + (h.Orden == Orden.Avanzar ? 3f : 0.5f), h, (s, q, x) => Enemigos(q, x) && s.Vulnerable(x) && x.Tipo != TipoDeUnidad.Monstruo);
                     if (o != null)
                     {
                         if (Distancia(h, o) <= AlcanceDe(h) + h.Radio) Atacar(h, o);
@@ -697,7 +713,7 @@ namespace SP.Moba
             if ((destino - h.Pos).sqrMagnitude < 0.3f) return false;
             if (h.Camino == null || h.Camino.Count == 0 || (h.Camino[h.Camino.Count - 1] - destino).sqrMagnitude > 9f && Tiempo - h.CaminoHecho > 0.25f || Tiempo - h.CaminoHecho > 1.5f)
             {
-                h.Camino = MapaMoba.Camino(h.Pos, destino);
+                h.Camino = MapaMoba.Camino(h.Pos, destino, h.Camino ?? new List<Vector2>(32));
                 h.CaminoHecho = Tiempo;
             }
             while (h.Camino.Count > 1 && (h.Camino[0] - h.Pos).sqrMagnitude < 1f) h.Camino.RemoveAt(0);
