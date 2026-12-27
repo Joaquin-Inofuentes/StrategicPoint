@@ -44,7 +44,7 @@ namespace SP.EditorTools
         static readonly List<double> gcPorCuadro = new List<double>();
         static Action pasoDelJuego;
         static double peorMs;
-        static string peorCuadro = "", masBasura = "";
+        static string peorCuadro = "", masBasura = "", carga_ = "";
 
         static MedirEscenas()
         {
@@ -131,6 +131,9 @@ namespace SP.EditorTools
                             Profiler.enabled = false;
                             if (actual.Ruta != null)
                             {
+                                ProfilerDriver.ClearAllFrames();
+                                ProfilerDriver.enabled = Arg("-perfilcarga", "") == "si";
+                                Profiler.enabled = ProfilerDriver.enabled;
                                 carga.Restart();
                                 EditorSceneManager.LoadSceneInPlayMode(actual.Ruta, new LoadSceneParameters(LoadSceneMode.Single));
                                 etapa = Etapa.Recarga; cuadro = 0;
@@ -140,7 +143,12 @@ namespace SP.EditorTools
                         }
                         break;
                     case Etapa.Recarga:
-                        if (cuadro >= 2) Terminar(i, carga.Elapsed.TotalMilliseconds);
+                        if (cuadro >= 2)
+                        {
+                            double total = carga.Elapsed.TotalMilliseconds;
+                            if (ProfilerDriver.enabled) { PerfilDeCarga(); }
+                            Terminar(i, total);
+                        }
                         break;
                 }
             }
@@ -158,7 +166,7 @@ namespace SP.EditorTools
         {
             actual = Escenario.Todos.First(x => x.Nombre == nombre);
             etapa = Etapa.Calentar;
-            cuadro = 0; medidos = 0; saltados = 0; gcTotal = 0; gcMax = 0; midiendo = false; peorMs = 0; peorCuadro = masBasura = ""; pasoDelJuego = null;
+            cuadro = 0; medidos = 0; saltados = 0; gcTotal = 0; gcMax = 0; midiendo = false; peorMs = 0; peorCuadro = masBasura = carga_ = ""; pasoDelJuego = null;
             ms.Clear(); gc.Clear(); gcPorCuadro.Clear(); tiempos.Clear();
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
@@ -280,6 +288,22 @@ namespace SP.EditorTools
             return o[Math.Min(o.Count - 1, (int)(o.Count * p))];
         }
 
+        // Solo con "-perfilcarga si": anota el cuadro mas caro de la recarga sin ensuciar las cifras del juego.
+        static void PerfilDeCarga()
+        {
+            double total = gcTotal, maximo = gcMax;
+            int cuantos = gcPorCuadro.Count;
+            var msAntes = new Dictionary<string, double>(ms); var gcAntes = new Dictionary<string, double>(gc);
+            string juego = peorCuadro, basura = masBasura;
+            peorMs = 0; peorCuadro = ""; medidos = 0; ultimoCuadroProfiler = ProfilerDriver.firstFrameIndex - 1;
+            Juntar();
+            ProfilerDriver.enabled = false; Profiler.enabled = false;
+            carga_ = peorCuadro; peorCuadro = juego; masBasura = basura; gcTotal = total; gcMax = maximo; medidos = cuantos;
+            gcPorCuadro.RemoveRange(cuantos, gcPorCuadro.Count - cuantos);
+            ms.Clear(); foreach (var kv in msAntes) ms[kv.Key] = kv.Value;
+            gc.Clear(); foreach (var kv in gcAntes) gc[kv.Key] = kv.Value;
+        }
+
         static void Terminar(int indice, double recargaMs)
         {
             var c = CultureInfo.InvariantCulture;
@@ -300,6 +324,7 @@ namespace SP.EditorTools
                 sb.AppendLine(string.Format(c, "{0,8:0.000} ms  {1}", kv.Value / n, kv.Key));
             sb.AppendLine("\n== peor cuadro (profiler)").AppendLine(peorCuadro);
             sb.AppendLine("\n== cuadro con mas basura").AppendLine(masBasura);
+            if (carga_.Length > 0) sb.AppendLine("\n== peor cuadro de la recarga (profiler)").AppendLine(carga_);
             File.WriteAllText(Path.Combine(Salida, actual.Nombre + ".txt"), sb.ToString());
             Siguiente(indice);
             SalirDePlay();
