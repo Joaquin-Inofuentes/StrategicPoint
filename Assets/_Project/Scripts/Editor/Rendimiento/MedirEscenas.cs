@@ -219,7 +219,22 @@ namespace SP.EditorTools
 
         static void AlTerminarCuadro()
         {
-            if (midiendo && tiempos.Count < Cuadros) tiempos.Add(reloj.Elapsed.TotalMilliseconds);
+            double este = reloj.Elapsed.TotalMilliseconds;
+            if (midiendo && tiempos.Count < Cuadros) tiempos.Add(este);
+            if (picoDesde > 0 && este > picoDesde && Application.isPlaying) Debug.Log(Pico(este));
+        }
+
+        // Solo con "-picos <ms>": que habia en la fisica cuando un cuadro paso ese tiempo (para buscar la causa).
+        static double picoDesde => double.TryParse(Arg("-picos", "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+
+        static string Pico(double ms)
+        {
+            var cuerpos = UnityEngine.Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Exclude);
+            var despiertos = cuerpos.Where(r => !r.isKinematic && !r.IsSleeping()).ToList();
+            var colisionadores = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude);
+            return $"[PICO] {actual?.Nombre} etapa={etapa} cuadro={tiempos.Count} {ms:0} ms rigidbodies={cuerpos.Length} despiertos={despiertos.Count} " +
+                   $"colliders={colisionadores.Length} malla={colisionadores.Count(c => c is MeshCollider)} terreno={colisionadores.Count(c => c is TerrainCollider)} " +
+                   $"fragmentos={SP.Presentation.Fragmentador.Activos} ejemplos={string.Join("|", despiertos.Take(5).Select(r => r.name))}";
         }
 
         static void CorrerBot()
