@@ -109,8 +109,9 @@ namespace SP.Vida.Gente
         public void Estimular(Estimulo que, Vector3 origen, float intensidad)
         {
             if (Estado == "muerto") return;
-            UltimoEstimulo = reloj; amenaza = origen;
+            // Un grito ajeno no desvia a quien ya esta reaccionando a lo que vio.
             if (que == Estimulo.Llamado && Estado != "rutina" && Estado != "caminar") return;
+            UltimoEstimulo = reloj; amenaza = origen;
             if (Estado == "rutina" || Estado == "caminar" || Estado == "volver") Reaccionar(que != Estimulo.Llamado);
         }
 
