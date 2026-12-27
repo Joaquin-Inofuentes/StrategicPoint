@@ -23,10 +23,15 @@ namespace SP.Grabacion
 
         IEnumerator Campana(string modo)
         {
-            float limite = Reloj + 90f;   // los niveles apagan al jugador mientras dura la intro
-            while ((PlayerInputDriver.Activo == null || PlayerInputDriver.Activo.Brain == null || PlayerInputDriver.Activo.Brain.Current == null) && Reloj < limite) yield return null;
-            if (PlayerInputDriver.Activo == null) { g.Terminar(false, "no hay jugador en la escena", 1f); yield break; }
+            // Los niveles apagan al jugador durante la intro y la toma inicial pide "presiona una tecla": se toca Espacio cada tanto (pasa de plano sin saltear la intro).
             var entrada = EntradaVirtual.Asegurar(gameObject);
+            float limite = Reloj + 150f, tecla = Reloj + 6f;
+            while ((PlayerInputDriver.Activo == null || PlayerInputDriver.Activo.Brain == null || PlayerInputDriver.Activo.Brain.Current == null) && Reloj < limite)
+            {
+                if (Reloj >= tecla) { tecla = Reloj + 6f; entrada.Apretar(Key.Space); yield return null; yield return null; entrada.Soltar(Key.Space); }
+                yield return null;
+            }
+            if (PlayerInputDriver.Activo == null) { g.Terminar(false, "no hay jugador en la escena", 1f); yield break; }
             if (!g.SinDios) ModoDios.Poner(true);
             g.Anotar("PILOTO", $"campana {modo}: modo dios {(ModoDios.Activo ? "SI" : "NO")}, dificultad {Dificultad.Actual}");
 

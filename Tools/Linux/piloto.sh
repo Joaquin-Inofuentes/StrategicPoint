@@ -12,7 +12,7 @@ for i in $(seq 30); do [ -S /tmp/.X11-unix/X55 ] && break; sleep 1; done; sleep 
 rm -f "$O/$n".video.mp4* "$O/$n".mp4 "$O/$n".log   # nunca dar por buena una grabacion anterior
 pactl info >/dev/null 2>&1 || { pulseaudio --start --exit-idle-time=-1 ${SP_PULSE_ARGS}; pactl load-module module-null-sink sink_name=v >/dev/null; pactl set-default-sink v; }
 # Reloj de pared: si el juego se cuelga no se traba la tanda entera.
-timeout -k 30 $(( tope * ${SP_PARED_POR_SEG:-10} + 600 )) "$B/StrategicPoint.x86_64" -screen-width 960 -screen-height 540 -screen-fullscreen 0 \
+timeout -k 30 $(( tope * ${SP_PARED_POR_SEG:-30} + 600 )) "$B/StrategicPoint.x86_64" -screen-width 960 -screen-height 540 -screen-fullscreen 0 \
   -logFile "$O/$n.player.log" -bot "$m" -video "$O/$n.video.mp4" -tope "$tope" "${extra[@]}" >/dev/null 2>&1
 salida=$?
 cp "$O/$n.video.mp4.log" "$O/$n.log" 2>/dev/null
