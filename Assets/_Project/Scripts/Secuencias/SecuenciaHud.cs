@@ -114,7 +114,8 @@ namespace SP.Secuencias
 
         public void Pausa(bool si)
         {
-            if (pausa != null) Destroy(pausa);
+            if (pausa != null) { pausa.SetActive(false); Destroy(pausa); }   // inactiva ya: el boton viejo no recibe el proximo clic
+            cartel.enabled = !si;   // el cartel quedaria debajo del titulo de la pausa
             if (!si) return;
             pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
                 (s.Comodidad ? "HORIZONTE ESTABLE: SÍ" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),

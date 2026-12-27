@@ -83,6 +83,12 @@ namespace SP.Vfx
             Chorro(n, Capa.Esquirla, p + Vector3.up * 0.3f, Vector3.up, 4, 1f, 2.5f, 1f, 0.07f * e, 0.6f, C(0.3f, 0.24f, 0.18f));
         }
 
+        public static void Humareda(VfxNucleo n, Vector3 p, bool fuego)
+        {
+            for (int i = 0; i < 3; i++) n.Emitir(Capa.Humo, p + n.EnEsfera() * 0.6f, Vector3.up * n.Entre(0.8f, 1.6f), n.Entre(0.6f, 1.1f), n.Entre(1.2f, 2f), Humo);
+            if (fuego) for (int i = 0; i < 4; i++) n.Emitir(Capa.Fuego, p + n.EnEsfera() * 0.5f, Vector3.up * n.Entre(0.5f, 1.4f), n.Entre(0.4f, 0.8f), n.Entre(0.3f, 0.6f), Color.Lerp(Fuego, FuegoClaro, n.Entre(0f, 1f)));
+        }
+
         // ---------- explosiones ----------
 
         public static void Explosion(VfxNucleo n, ExplosionVfx tipo, Vector3 p, float e)

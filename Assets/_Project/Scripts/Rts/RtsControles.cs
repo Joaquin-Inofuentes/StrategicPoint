@@ -52,6 +52,7 @@ namespace SP.Rts
             Encuadrar();
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
+            if (LeerEntrada) SP.Tutorial.Modos.ModoRts.Iniciar(this);
         }
 
         public void Encuadrar()
