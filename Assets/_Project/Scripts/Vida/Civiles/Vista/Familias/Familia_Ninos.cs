@@ -11,7 +11,7 @@ namespace SP.Vida.Gente
             Madera = new Color(0.55f, 0.36f, 0.18f), Celeste = new Color(0.65f, 0.9f, 1f);
 
         // radio del aro de Sofi, en fraccion del alto
-        const float RadioAro = 0.2f;
+        const float RadioAro = 0.185f;
 
         public override void Vestir(CuerpoCivil c)
         {

@@ -1,7 +1,8 @@
 # Civiles: progreso (hora de Buenos Aires, UTC-3)
 
-Solo "verificados en Play" cuenta contra la meta de 100. La tarea horaria no se pudo crear (bloqueada por el clasificador de permisos); las filas se agregan a mano mientras la sesión trabaja.
+Solo "verificados en Play" cuenta contra la meta de 100. Tarea horaria `trig_01185p69MseCo2uSt8dkkvrG` creada a las 17:39 (los primeros intentos los bloqueó el clasificador de permisos; el usuario la autorizó).
 
 | hora | escritos | distintos en edición | verificados en Play | variantes | fallan | ritmo | faltan | fin estimado | problemas |
 |---|---|---|---|---|---|---|---|---|---|
 | 27/12 17:25 | 8 | 8 | 8 | 0 | 0 | primera familia (incluye la base): ~55 min | 92 | sin medir aún con autores en paralelo | los rótulos del video salen por subtítulos; transiciones de carrera y daño usan 0,32 s en vez de 0,15 s (plan §3.5) para no pasar de 20° por cuadro; carrera a 2,65 m/s (adulto) con fase de vuelo |
+| 27/12 18:15 | 48 | 48 | 48 | 0 | 0 | 40 tipos en ~1 h con 5 autores en paralelo | 52 | ~20:00 si la siguiente tanda rinde igual (estimación) | falta repetir Play de los 48 con la base final (en curso), revisión ciega, rendimiento con 100 e integración en niveles sin probar |

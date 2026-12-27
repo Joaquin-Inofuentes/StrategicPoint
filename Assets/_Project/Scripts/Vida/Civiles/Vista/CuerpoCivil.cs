@@ -177,7 +177,7 @@ namespace SP.Vida.Gente
             fijaP = new Vector3[huesos.Count]; fijaR = new Quaternion[huesos.Count]; ultima = new Quaternion[huesos.Count];
             esDeArriba = new bool[huesos.Count];
             for (int i = 0; i < huesos.Count; i++)
-                for (int b = (int)Hueso.Columna1; b <= (int)Hueso.ManoD; b++) if (huesos[i] == hueso[b]) esDeArriba[i] = true;
+                for (int b = (int)Hueso.Columna1; b <= (int)Hueso.PieD; b++) if (huesos[i] == hueso[b]) esDeArriba[i] = true;
             for (int i = 0; i < huesos.Count; i++) if (huesos[i] == hueso[(int)Hueso.Objeto]) esDeArriba[i] = true;
         }
 
@@ -271,7 +271,7 @@ namespace SP.Vida.Gente
             for (int i = 0; i < huesos.Count; i++) { huesos[i].localPosition = fijaP[i]; huesos[i].localRotation = fijaR[i]; }
         }
 
-        // Tope de velocidad angular de tronco, cabeza, brazos y objeto (las piernas no: tienen que plantar).
+        // Tope de velocidad angular de todos los huesos y el objeto. Los clips solos ya cumplen: solo actua al cambiar de clip.
         bool conUltima;
         public void OlvidarGiro() => conUltima = false;
         public void LimitarGiro(float maximo)

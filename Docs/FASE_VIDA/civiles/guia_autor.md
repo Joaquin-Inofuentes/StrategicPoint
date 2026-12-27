@@ -47,3 +47,12 @@ cat Logs/civiles/previa_<familia>.txt     # distinto/VARIANTE y fallas ANIM
 La cola de Unity es compartida (un editor por vez): no la saltees ni llames a Unity directo. Si un comando tarda más de 10 min, corrélo en segundo plano y esperá. No corras el modo Play (lo hace el integrador).
 
 Terminás cuando: los 8 dicen `distinto`, cero líneas ANIM, y miraste el PNG y cada tipo se reconoce por su oficio (objeto en la mano, puesto, ropa; nada flotando ni atravesando el cuerpo de forma grosera). Informe final: tabla corta id–nombre–rutina–reacción, y lo flojo o no resuelto dicho de frente.
+
+## Aprendido en la primera tanda (leelo)
+- Niños: piernas de 0,43 m o más, o saltan más de 20° al caminar y correr.
+- Nada de saltos con los dos pies en el aire (la prueba lo marca como flotar).
+- El objeto en `quieto` no puede pasar el piso: el punto más bajo tiene que quedar entre -3 y +2 cm.
+- Los nombres de rutina ya usados: `grep -hv "^#" Assets/_Project/Resources/Vida/Civiles/fichas/*.txt | cut -d'|' -f10`.
+- La prenda `capa` se ve como tablas planas en personajes encorvados: evitala.
+- Antes de leer `previa_*.txt` comprobá que salió `[cola] ... exit=0` (si no, es el viejo).
+- Puestos y objetos grandes que no tapen la cara ni el oficio vistos desde 35° (la cámara de la columna de rutina).
