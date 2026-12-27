@@ -136,12 +136,12 @@ namespace SP.Vfx
         }
 
         // Marca de orden o seleccion en el piso (RTS / MOBA).
-        public static void Orden(Vector3 punto, bool ataque = false)
+        public static void Orden(Vector3 punto, bool ataque = false, float escala = 1f)
         {
             if (Apagado) return;
             var c = ataque ? new Color(1f, 0.3f, 0.2f, 0.9f) : new Color(0.35f, 0.95f, 0.5f, 0.9f);
-            N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f, 0.3f, 0.45f, c);
-            N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f, 0.15f, 0.6f, c);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f * escala, 0.3f * escala, 0.45f * escala, c);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f * escala, 0.15f * escala, 0.6f * escala, c);
         }
 
         public static void Rayo(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.12f, float segundos = 0.35f)
