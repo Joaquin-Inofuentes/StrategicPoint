@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 4, "Via muerta": playa ferroviaria de cargas. Llevar la bateria a la locomotora entre dos, armar los cambios de via desde la
     // cabina con un companero en tierra y aguantar mientras el motor toma temperatura. El grupo sale en el furgon de cola.
-    public sealed class NivelViaMuerta : NivelDeLaLinea
+    public sealed partial class NivelViaMuerta : NivelDeLaLinea
     {
         public const float SegundosDeArranque = 55f;
 

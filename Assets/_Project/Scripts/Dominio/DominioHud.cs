@@ -61,6 +61,7 @@ namespace SP.Dominio
         public bool TiendaAbierta => tiendaPanel != null && tiendaPanel.gameObject.activeSelf;
         public int Destino { get; private set; } = -1;   // bandera a la que van las compras; -1: siguen al jugador
         public RectTransform Raiz { get; private set; }
+        public RectTransform BarraDelMarcador { get; private set; }
         public SfxKind? UltimoSonido { get; private set; }
         public string TextoCreditos => creditos != null ? creditos.text : "";
         public string TextoAviso => aviso != null ? aviso.text : "";
@@ -456,7 +457,7 @@ namespace SP.Dominio
             Raiz = (RectTransform)go.transform;
             if (Application.isPlaying && EventSystem.current == null) new GameObject("EventSystem_Dominio", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var barra = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(560f, 76f));
+            var barra = BarraDelMarcador = Panel(Raiz, "Barra", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(560f, 76f));
             var arriba = new Vector2(0.5f, 1f);
             puntosPropios = Texto(barra, "", 17, arriba, new Vector2(-212f, -8f), new Vector2(130f, 54f));
             puntosPropios.color = PaletaDeCampo.Aliado;

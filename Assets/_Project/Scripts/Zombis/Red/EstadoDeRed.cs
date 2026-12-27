@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SP.Zombis
 {
     // Foto del capitulo que viaja del anfitrion a los clientes. Todo va cuantizado (lo que se compara es exactamente lo que llega):
-    // posiciones en centimetros, rumbos en fracciones de vuelta. Cubre lo comun y el puzle del capitulo 1.
+    // posiciones en centimetros, rumbos en fracciones de vuelta. 'Extra' es lo propio de cada capitulo o arena (puzles, puertas, olas).
     public sealed class EstadoDeRed
     {
         public struct Punto : IEquatable<Punto>
@@ -28,7 +28,7 @@ namespace SP.Zombis
 
         public struct Bicho
         {
-            public ushort Indice, Vida;
+            public ushort Indice, Vida, Ficha;   // Ficha: cual del bestiario (tipo 9)
             public byte Tipo, Rumbo, Muerto, Dato;
             public bool Alerta;
             public Punto Pos;
@@ -41,6 +41,8 @@ namespace SP.Zombis
         public float Tiempo, TiempoEnElTablero, Alarma;
         public readonly Persona[] Personas = new Persona[4];
         public readonly List<Bicho> Infectados = new List<Bicho>();
+
+        public byte[] Extra = System.Array.Empty<byte>();
 
         public static ushort Vuelta(float grados) => unchecked((ushort)Mathf.RoundToInt(Mathf.Repeat(grados, 360f) / 360f * 65536f));
         public static float Grados(ushort v) => v * (360f / 65536f);
@@ -62,8 +64,9 @@ namespace SP.Zombis
             w.Write((byte)Infectados.Count);
             foreach (var b in Infectados)
             {
-                w.Write(b.Indice); w.Write(b.Vida); w.Write(b.Tipo); w.Write(b.Rumbo); w.Write(b.Muerto); w.Write(b.Dato); w.Write(b.Alerta); Escribir(w, b.Pos);
+                w.Write(b.Indice); w.Write(b.Vida); w.Write(b.Ficha); w.Write(b.Tipo); w.Write(b.Rumbo); w.Write(b.Muerto); w.Write(b.Dato); w.Write(b.Alerta); Escribir(w, b.Pos);
             }
+            w.Write((ushort)Extra.Length); w.Write(Extra);
             w.Flush();
             return m.ToArray();
         }
@@ -89,9 +92,10 @@ namespace SP.Zombis
             for (int i = 0; i < n; i++)
                 e.Infectados.Add(new Bicho
                 {
-                    Indice = r.ReadUInt16(), Vida = r.ReadUInt16(), Tipo = r.ReadByte(), Rumbo = r.ReadByte(), Muerto = r.ReadByte(), Dato = r.ReadByte(),
+                    Indice = r.ReadUInt16(), Vida = r.ReadUInt16(), Ficha = r.ReadUInt16(), Tipo = r.ReadByte(), Rumbo = r.ReadByte(), Muerto = r.ReadByte(), Dato = r.ReadByte(),
                     Alerta = r.ReadBoolean(), Pos = LeerPunto(r)
                 });
+            e.Extra = r.ReadBytes(r.ReadUInt16());
             return e;
         }
 

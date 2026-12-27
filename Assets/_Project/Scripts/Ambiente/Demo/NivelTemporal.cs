@@ -19,6 +19,7 @@ namespace SP.Ambiente
 
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 2f);
 
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoTemporal.Iniciar(this);
         public override string TextoDelObjetivo()
         {
             if (Bidones < 3) return $"Juntá combustible ({Bidones}/3) · las paredes te cubren de las ráfagas";

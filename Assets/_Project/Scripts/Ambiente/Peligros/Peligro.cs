@@ -56,6 +56,19 @@ namespace SP.Ambiente
             return v;
         }
 
+        public const float VelocidadDeTiro = 130f, DistanciaDeReferencia = 25f;
+
+        // Disparos instantaneos (rayo): no hay vuelo que curvar, se corre la direccion lo que una bala de 130 m/s se habria
+        // desviado a 25 m. Sin viento devuelve la direccion tal cual.
+        public static Vector3 DesviarTiro(Vector3 origen, Vector3 direccion)
+        {
+            var deriva = DerivaDeBala(origen);
+            if (deriva == Vector3.zero) return direccion;
+            float t = DistanciaDeReferencia / VelocidadDeTiro;
+            var lateral = Vector3.ProjectOnPlane(deriva, direccion) * (0.5f * t * t);
+            return (direccion * DistanciaDeReferencia + lateral).normalized;
+        }
+
         public static Vector3 DerivaDeBala(Vector3 posicion) => Peligro.Activos.Count == 0 ? Vector3.zero : En(posicion) * DerivaPorMs;
     }
 }

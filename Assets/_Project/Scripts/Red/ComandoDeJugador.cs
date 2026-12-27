@@ -10,5 +10,6 @@ namespace SP.Red
         public float Rumbo;       // yaw
         public float Elevacion;   // pitch, positivo = arriba
         public bool Disparar, Recargar, Usar, Habilidad, Empujar;
+        public bool SinLuz;       // linterna apagada (estado, no un pulso): la autoridad la necesita para los Faroleros
     }
 }

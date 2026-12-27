@@ -108,6 +108,7 @@ namespace SP.Estandarte
             if (k >= 0 && k + 1 < args.Length && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) aguanteDelRival = v;
             Iniciar();
             Desplegar();
+            SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
@@ -127,7 +128,7 @@ namespace SP.Estandarte
             hudDeTienda.Rotulos = Rotulos;
             hudDeTienda.DuenoEnMinimapa = i => i == ReglasDeDominio.BanderaA ? TeamId.Player : i == ReglasDeDominio.BanderaE ? TeamId.Enemy : (TeamId?)null;
             hudDeTienda.Configurar(TeamId.Player, Tablero, Economia, puntos, Tienda, mandoPropio);
-            var barra = hudDeTienda.Raiz != null ? hudDeTienda.Raiz.Find("Barra") : null;
+            var barra = hudDeTienda.BarraDelMarcador;
             if (barra != null) barra.gameObject.SetActive(false);   // el marcador es el de banderas
             var hud = GetComponent<HudDeBandera>();
             if (hud == null) hud = gameObject.AddComponent<HudDeBandera>();

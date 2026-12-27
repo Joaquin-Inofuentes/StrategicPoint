@@ -12,7 +12,7 @@ namespace SP.Zombis.Olas
 
     // Supervivencia en una arena: preparacion (comprar con chapas) -> ola -> preparacion, hasta que caiga todo el equipo. Cada quinta ola
     // trae jefe y despues entra una marea nueva. Todo el estado lo decide esta clase (la autoridad); avanza solo con Paso(dt).
-    public sealed class ArenaDeOlas : MonoBehaviour
+    public sealed partial class ArenaDeOlas : MonoBehaviour
     {
         public const float SegundosDePreparacion = 30f, DistanciaDeAparicion = 9f;
         public const int VidaAlVolver = 70, CuraEntreOlas = 30, Jugadores = 4;
@@ -123,7 +123,9 @@ namespace SP.Zombis.Olas
             CrearUsables();
             Chapas = FormulaDeOlas.ChapasIniciales;
             Reloj = SegundosDePreparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
             Estado = EstadoDeOlas.Preparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
         }
 
         void Hornear()
@@ -385,12 +387,12 @@ namespace SP.Zombis.Olas
             if (!Preparado || !Sesion.TengoAutoridad || Estado == EstadoDeOlas.Terminada) return;
             if (!Application.isPlaying) Physics.SyncTransforms();
             Tiempo += dt;
-            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
+            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) if (!Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
             for (int i = 0; i < Jugadores; i++)
             {
                 var s = Supervivientes[i];
                 cegado[i] = Mathf.Max(0f, cegado[i] - dt);
-                if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no gastan chapas
+                if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no gastan chapas
                 var antes = s.Estado;
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Avisar(s.Nombre + " cayo"); Sonar("caida"); }
@@ -489,6 +491,7 @@ namespace SP.Zombis.Olas
 
         public float Progreso(int jugador)
         {
+            if (!Sesion.TengoAutoridad) return progresoReplicado[jugador];
             if (atendiendo[jugador] != null) return atendiendo[jugador].Reanimacion / SupervivienteZombi.SegundosDeReanimar;
             return usando[jugador] != null && usando[jugador].Sostener > 0f ? sostenido[jugador] / usando[jugador].Sostener : 0f;
         }

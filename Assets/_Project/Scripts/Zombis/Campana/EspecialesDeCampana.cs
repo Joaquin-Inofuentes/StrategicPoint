@@ -8,7 +8,7 @@ namespace SP.Zombis
 {
     // Zancudo: patas largas y brazos de garra. Se agazapa (aviso), salta por arriba de todo y deja clavado a uno en el piso; se lo saca
     // de encima con un empujon o pegandole entre varios. Si falla el salto queda un momento expuesto.
-    public sealed class InfectadoZancudo : Infectado
+    public sealed partial class InfectadoZancudo : Infectado
     {
         public const int Vida = 130, DanoParaSoltar = 40, DanoPorZarpazo = 5;
         public const float SegundosDeAviso = 0.9f, SegundosDeSalto = 0.75f, Recarga = 7f, Minimo = 3.5f, Maximo = 14f, Altura = 2.6f;
@@ -131,7 +131,7 @@ namespace SP.Zombis
     }
 
     // Odre: hinchado de salmuera, lento. Al morir (o al llegar encima) revienta: ciega a los que estan cerca y atrae a la horda.
-    public sealed class InfectadoOdre : Infectado
+    public sealed partial class InfectadoOdre : Infectado
     {
         public const int Vida = 90, DanoDelEstallido = 10;
         public const float RadioDelEstallido = 4.5f, SegundosCegado = 6f, SegundosDeHinchazon = 1.1f;
