@@ -115,6 +115,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
+        public virtual string Momento => null;
 
         public Plano[] Intro { get; protected set; }
         public Plano[] Final { get; protected set; }
