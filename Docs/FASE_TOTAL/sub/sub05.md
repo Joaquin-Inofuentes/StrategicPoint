@@ -19,3 +19,16 @@ Rama `claude/sub05-audio`. Detalle en `Docs/FASE_TOTAL/audio.md`. Carpeta propia
 | `Historia/RadioDeCampo.cs`, `EscenaDeHistoria.cs` | baja del resto al hablar; fondo de la escena | ducking, sin silencios |
 
 No se tocó ningún compartido de la lista de INT (`GenericSfx`, `AudioDirector`, etc.), ni escenas, ni metas ajenos.
+
+## Resultados (Unity 6000.6.2f1, batch sin gráficos)
+
+- `TOT-AUD-*`: 5 de 5 OK.
+- Coherencia completa: 10 fallas (`COH-AMB-05/06/07`, `COH-BES-07/12/13`, `COH-CTF-04`, `COH-MOBA-02/06`, `COH-ZOM-01`). La misma lista
+  de identificadores sale en la base sin estos cambios (commit anterior): no las introduce sub05. No se compararon los detalles de cada una.
+- Suite (`HeadlessTestRunner.RunAll`): 4 checks fallan, los mismos en la base (Camera.main/Resources.Load, Transform.Find, búsquedas
+  globales, reintentos por frame).
+- `Tools/Linux/compilar_sombra.sh`: OK.
+
+## Falta
+
+Escucha y grabación en juego; aviso del huracán a 1,8 s (R10 pide 3 s, es de Ambiente); limitador sin control de pico real.
