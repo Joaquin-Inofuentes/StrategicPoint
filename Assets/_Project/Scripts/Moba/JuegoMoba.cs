@@ -135,6 +135,7 @@ namespace SP.Moba
                 // Lo que pasa en la niebla no se ve ni se oye (los anuncios si).
                 if (e.Tipo != TipoDeEvento.Anuncio && !Sim.Visible(e.A, Yo.Bando)) continue;
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
+                SP.Vfx.VfxModos.Moba(e);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:

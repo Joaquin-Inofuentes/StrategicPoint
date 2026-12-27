@@ -8,7 +8,7 @@ namespace SP.Zombis
 {
     // Costra: blindado de frente. Baja la cabeza (aviso), embiste en linea recta, se lleva puesto al primero y lo manda lejos del grupo.
     // El punto debil esta en la espalda: gira despacio, se lo flanquea.
-    public sealed class InfectadoCostra : Infectado
+    public sealed partial class InfectadoCostra : Infectado
     {
         public const int Vida = 340, DanoDeEmbestida = 18;
         public const float SegundosDeAviso = 1f, SegundosDeEmbestida = 1.3f, VelocidadDeEmbestida = 10f, SegundosAturdido = 2.2f, Recarga = 8f;
@@ -139,7 +139,7 @@ namespace SP.Zombis
     }
 
     // Farolero: quieto en la oscuridad. Una linterna apuntandole (o un tiro) lo enfurece; con las luces apagadas se lo rodea.
-    public sealed class InfectadoFarolero : Infectado
+    public sealed partial class InfectadoFarolero : Infectado
     {
         public const int Vida = 170;
         public const float AlcanceDeLuz = 13f, AnguloDeLuz = 26f, SegundosDeAguante = 1.3f, DistanciaDeRoce = 1.3f;

@@ -147,8 +147,10 @@ namespace SP.EditorTools
         // que solo corre con -capturas, una vez por toma y fuera de Update. 127 + 6 = 133.
         // Ronda 17: +4 (hueso.Find de las insignias en SoldierLook, 2 guardas idempotentes de AjustesDeNivelR17 y 1 de FuentesDeAgua.ArmarParticulas); todos de arranque, ninguno por frame. 140 + 4 = 144.
         // R13 (cierre): el conteo real ya venia en 140 desde antes de la ronda (el cupo 127 estaba desactualizado); se alinea con lo medido y desde aca solo baja.
-        const int PresupuestoFindPorNombre = 144;
-        static readonly Regex PatronFindPorNombre = new Regex(@"(?<!Shader)(?<!GameObject)(?<!Object)\.Find\(\s*[""\w]");
+        // sub08: el patron tambien contaba List<T>.Find(x => ...), que no busca por nombre (8 casos hoy, 1 de ellos ya estaba en 144). Se excluyen las lambdas
+        // (Transform.Find solo recibe texto) y el cupo baja en ese mismo 1: 144 -> 143, para que no quede mas flojo.
+        const int PresupuestoFindPorNombre = 143;
+        static readonly Regex PatronFindPorNombre = new Regex(@"(?<!Shader)(?<!GameObject)(?<!Object)\.Find\(\s*(?![\w\s,()]*=>)[""\w]");
         static readonly Regex PatronMetodoPorFrame = new Regex(@"\b(void|bool|float|Vector\d)\s+(Update|LateUpdate|FixedUpdate|UpdateFrom|UpdateInVehicle|TickPlayerAim|Tick)\s*\(");
         static readonly Regex PatronCabeceraMetodo = new Regex(@"^\s*(public |private |protected |internal |static |override |virtual )*[\w<>\[\],\.?]+\s+\w+\s*\([^;]*\)\s*$");
 
