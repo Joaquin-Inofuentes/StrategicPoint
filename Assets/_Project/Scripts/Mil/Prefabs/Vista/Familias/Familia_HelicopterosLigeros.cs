@@ -3,7 +3,7 @@ using SP.Mil.Piezas.Modelo;
 
 namespace SP.Mil.Piezas.Vista
 {
-    // Helicoptero ligero. E: cabina(burbuja|gota|utilitaria|abierta), cola(viga|celosia|carenada), antipar(rotor|fenestron|soplado|coaxial),
+    // Helicoptero ligero. E: cabina(burbuja|gota|utilitaria|abierta), cola(viga|celosia|carenada), antipar(rotor|entubado|soplado|coaxial),
     // tren(patines|ruedas|flotadores), palas(2..5), estab(ninguno|te|uve|hache), equipo(ninguno|camilla|reflector|tanques|gancho|fumigador), armas.
     [FamiliaMil("helicopteros_ligeros", "aire")]
     public sealed class Familia_HelicopterosLigeros : IFamiliaDePieza
@@ -175,7 +175,7 @@ namespace SP.Mil.Piezas.Vista
                 c.Barra(Mat.Metal, p, p + new Vector3(0.22f, 0f, 0f), 0.045f);
                 RotorCola(c, p + new Vector3(0.24f, 0f, 0f), 0.82f, 2);
             }
-            else if (tipo == "fenestron")
+            else if (tipo == "entubado")
             {
                 var o = new Vector3(0f, y + 0.12f, z - 0.45f);
                 // aro hueco por segmentos (Tubo/Anillo dibujan una tapa interior)
@@ -205,7 +205,7 @@ namespace SP.Mil.Piezas.Vista
         static void Estabilizador(ConstructorDePieza c, string tipo, string antipar, Vector3 p, Mat chapa)
         {
             float y = p.y, z = p.z;
-            if (tipo == "te") c.Caja(chapa, new Vector3(0f, y + (antipar == "fenestron" ? 1.55f : 1.05f), z - (antipar == "fenestron" ? 0.95f : 0.25f)), new Vector3(2.1f, 0.08f, 0.45f), 0.025f);
+            if (tipo == "te") c.Caja(chapa, new Vector3(0f, y + (antipar == "entubado" ? 1.55f : 1.05f), z - (antipar == "entubado" ? 0.95f : 0.25f)), new Vector3(2.1f, 0.08f, 0.45f), 0.025f);
             else if (tipo == "uve") c.Simetrico(s => c.Caja(chapa, new Vector3(s * 0.55f, y + 0.35f, z + 1.1f), new Vector3(1.15f, 0.07f, 0.42f), 0.02f, new Vector3(0f, s * 14f, s * 35f)));
             else if (tipo == "hache")
             {

@@ -4,8 +4,8 @@ using SP.Mil.Piezas.Modelo;
 namespace SP.Mil.Piezas.Vista
 {
     // Todoterreno liviano. E: techo(abierto|lona|duro|jaula), ejes(2|3), arma(ninguna|metralleta|canon), carga(ninguna|cajon|camilla|antena|cisterna), snorkel, pala.
-    [FamiliaMil("jeeps", "ruedas")]
-    public sealed class Familia_Jeeps : IFamiliaDePieza
+    [FamiliaMil("todoterrenos", "ruedas")]
+    public sealed class Familia_Todoterrenos : IFamiliaDePieza
     {
         public void Armar(FichaDePieza f, ConstructorDePieza c, int lod)
         {

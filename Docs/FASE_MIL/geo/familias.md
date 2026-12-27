@@ -3,7 +3,7 @@
 | grupo | clase | bioma | familia | rasgo |
 |---|---|---|---|---|
 | fortificacion | Prop/Modular | militar | `sacos_terreros` | piloto, ya hecha |
-| fortificacion | Prop/Modular | militar | `hesco` | gaviones de malla rellenos, apilados |
+| fortificacion | Prop/Modular | militar | `gaviones` | gaviones de malla rellenos, apilados |
 | fortificacion | Prop/Modular | militar | `alambre_puas` | concertinas y alambradas con postes |
 | fortificacion | Prop/Modular | militar | `erizo_checo` | obstaculos antitanque de vigas |
 | fortificacion | Prop/Modular | militar | `diente_dragon` | piramides y bloques antitanque de hormigon |

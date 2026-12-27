@@ -15,7 +15,7 @@ namespace SP.Mil.Geo.Vista
             string chapa = c.Mat("m1", "oxido"), negro = c.Mat("m2", "acero_oscuro");
             var azar = c.Azar(3);
             bool grande = tipo == "camion" || tipo == "cisterna" || tipo == "colectivo" || tipo == "blindado";
-            float rr = grande ? 0.52f : tipo == "jeep" || tipo == "pickup" ? 0.42f : 0.33f;
+            float rr = grande ? 0.52f : tipo == "todoterreno" || tipo == "pickup" ? 0.42f : 0.33f;
             float piso = rr * 0.75f, xf = L * 0.5f - rr * 1.9f, xr = -L * 0.5f + rr * 1.9f;
             if (tipo == "colectivo") { xf -= 0.6f; xr += 0.8f; }
 
@@ -100,7 +100,7 @@ namespace SP.Mil.Geo.Vista
                     c.Caja(chapa, new Vector3(xa - 0.05f, cintura - 0.16f, 0f), new Vector3(0.06f, 0.4f, W * 0.86f), 0.02f, new Vector3(0f, 0f, 35f));
                     capotX = xb - L * 0.3f; capotL = L * 0.26f;
                 }
-                else if (tipo == "jeep")
+                else if (tipo == "todoterreno")
                 {
                     Carroceria(xa, xb, piso, cintura + 0.12f, cintura - 0.02f, W * 0.86f, xr, xf);
                     for (int s = -1; s <= 1; s += 2) c.Tubo(negro, new[] { new Vector3(xa + 0.3f, cintura, s * W * 0.4f), new Vector3(xa + 0.4f, H, s * W * 0.36f), new Vector3(-0.1f, H, s * W * 0.36f), new Vector3(0.1f, cintura, s * W * 0.4f) }, 0.05f, 6);

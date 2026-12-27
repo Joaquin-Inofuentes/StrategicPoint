@@ -9,7 +9,7 @@ No escribas `.meta`, no hagas git, **no lances Unity**, no edites archivos compa
 
 ## Antes de empezar, leé
 1. `Vista/ConstructorDePieza.cs` (TODA la API: Caja, Cilindro, Cono, Tubo, Revolucion, Esfera, Cupula, Barra, Cable, Anillo, Perfil, Planta, Frente, Casco, Cuna, Rueda, Torreta, grupos animados) y `Vista/Plano.cs` (enum `Mat`, `Mov`, `Eje`).
-2. Un ejemplo de tu clase: `Familia_Pistolas.cs` (arma), `Familia_Jeeps.cs` (vehículo), `Familia_Palancas.cs` (interactuable), con sus `fichas/*.txt`.
+2. Un ejemplo de tu clase: `Familia_Pistolas.cs` (arma), `Familia_Todoterrenos.cs` (vehículo), `Familia_Palancas.cs` (interactuable), con sus `fichas/*.txt`.
 3. La sección "Guía de modelado para autores" de `Docs/FASE_MIL/prefabs/fuentes.md`.
 
 ## Reglas de código

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SP.Mil.Geo.Vista
 {
-    // Protección antiexplosión. E: tipo (t|tfila|tele|concertina|hesco|hesco2|inclinado|escudo|alero|jaula|arco)
+    // Protección antiexplosión. E: tipo (t|tfila|tele|concertina|gavion|gavion2|inclinado|escudo|alero|jaula|arco)
     [FamiliaMil("muro_antiexplosion", "fortificacion")]
     public sealed class Familia_MuroAntiexplosion : IFamiliaGeo
     {
@@ -85,10 +85,10 @@ namespace SP.Mil.Geo.Vista
                         Concertina(c, t, alto + 0.33f, 0.33f, n * 5, lod);
                     }
                     break;
-                case "hesco":
+                case "gavion":
                     for (int i = 0; i < n; i++) Celda(c, V((i - (n - 1) * 0.5f) * 1.06f, 0f, 0f), 1.06f, alto);
                     break;
-                case "hesco2":
+                case "gavion2":
                     for (int i = 0; i < n; i++)
                         for (int k = 0; k < 2; k++) Celda(c, V((i - (n - 1) * 0.5f) * 1.06f, 0f, (k - 0.5f) * 1.06f), 1.06f, alto);
                     for (int i = 0; i < n - 1; i++) Celda(c, V((i - (n - 2) * 0.5f) * 1.06f, alto - 0.02f, 0f), 1.06f, alto);

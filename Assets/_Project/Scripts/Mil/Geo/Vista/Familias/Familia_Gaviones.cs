@@ -5,8 +5,8 @@ using UnityEngine;
 namespace SP.Mil.Geo.Vista
 {
     // Gaviones de malla rellenos. E: planta, niveles, celdas, celda (chica|media|grande), remate (nada|sacos|concertina|techo)
-    [FamiliaMil("hesco", "fortificacion")]
-    public sealed class Familia_Hesco : IFamiliaGeo
+    [FamiliaMil("gaviones", "fortificacion")]
+    public sealed class Familia_Gaviones : IFamiliaGeo
     {
         struct Tramo { public Vector3 Origen; public float Rumbo; public int Celdas, Niveles, Paso; public bool Angosto; }
 
