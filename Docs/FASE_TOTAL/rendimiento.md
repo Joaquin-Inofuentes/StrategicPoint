@@ -1,7 +1,7 @@
 # Rendimiento (sub06)
 
 ## Resumen en 10 palabras
-Tiempos cumplen; once escenas piden memoria cada cuadro todavía.
+Tiempos y picos cumplen; diez escenas todavía piden memoria.
 
 ## Qué se midió y qué no
 - CPU sin dibujar, en el Editor en Play, batchmode, 4 núcleos, sin GPU. **No se afirman cuadros por segundo ni tiempos de un player compilado.**
@@ -27,42 +27,45 @@ Sobre la base `claude/coord-total` fusionada. «vivos» = máximo de unidades vi
 
 | Escena | p50 ms | p95 ms | máx ms | basura media B | sistemas nuevos B | pico B | recarga ms |
 |---|---|---|---|---|---|---|---|
-| operacion | 5.36 | 8.27 | 109.64 | 29 306 | 20 | 1 251 704 | 10165 |
-| dominio | 3.57 | 6.61 | 14.05 | 3 168 | 7 | 126 450 | 717 |
-| bandera_cantera | 3.53 | 4.56 | 29.78 | 3 298 | 924 | 97 514 | 774 |
-| rts | 2.84 | 4.42 | 10.90 | 2 493 | 515 | 68 751 | 446 |
-| bandera_rio | 2.97 | 3.51 | 7.01 | 1 817 | 261 | 96 718 | 784 |
-| nivel3 | 2.28 | 3.38 | 195.44 | 3 705 | 412 | 864 840 | 634 |
-| nivel5 | 2.13 | 3.31 | 49.05 | 4 073 | 364 | 864 109 | 596 |
-| bruma | 2.61 | 3.31 | 18.04 | 7 269 | 0 | 832 214 | 790 |
-| gameplay | 2.77 | 3.26 | 9.42 | 919 | 0 | 50 293 | 1564 |
-| prueba | 1.74 | 2.36 | 38.39 | 5 318 | 0 | 857 000 | 513 |
-| nivel4 | 1.99 | 2.24 | 3.21 | 3 530 | 0 | 382 800 | 740 |
-| tutorial | 1.68 | 1.90 | 10.61 | 970 | 0 | 14 505 | 516 |
-| zombi_n4 | 1.23 | 1.54 | 4.21 | 1 481 | 24 | 9 508 | 595 |
-| ambiente_temporal | 0.89 | 1.36 | 5.68 | 66 | 13 | 2 127 | 311 |
-| zombi_n6 | 1.12 | 1.33 | 7.73 | 2 712 | 24 | 432 472 | 645 |
-| zombi_n3 | 1.01 | 1.28 | 5.55 | 790 | 24 | 8 318 | 553 |
-| olas_estacion | 1.04 | 1.27 | 9.81 | 171 | 0 | 6 273 | 400 |
-| zombi_n5 | 1.00 | 1.22 | 7.83 | 2 198 | 24 | 55 765 | 639 |
-| zombi_n1 | 0.93 | 1.16 | 7.62 | 1 176 | 24 | 160 334 | 672 |
-| olas_bestiario | 0.83 | 1.14 | 6.95 | 149 | 0 | 2 396 | 391 |
-| moba_tarde | 0.86 | 1.12 | 20.10 | 690 | 640 | 55 058 | 294 |
-| olas_playa | 0.83 | 1.07 | 6.77 | 168 | 0 | 6 290 | 408 |
-| olas_represa | 0.81 | 1.05 | 6.39 | 164 | 0 | 6 290 | 378 |
-| zombi_n2 | 0.83 | 1.04 | 6.34 | 1 361 | 24 | 174 902 | 732 |
-| secuencia_lancha | 0.70 | 1.04 | 23.12 | 438 | 387 | 52 288 | 380 |
-| ambiente_vias | 0.71 | 1.03 | 4.19 | 298 | 245 | 107 238 | 367 |
-| moba | 0.84 | 1.02 | 8.06 | 574 | 517 | 23 075 | 305 |
-| zombi_n7 | 0.80 | 0.99 | 1.90 | 2 634 | 24 | 512 284 | 599 |
-| bestiario | 0.68 | 0.99 | 3.28 | 48 | 1 | 498 | 547 |
-| secuencia_moto | 0.51 | 0.74 | 28.61 | 164 | 113 | 5 332 | 471 |
-| operacion_ciudad | 0.57 | 0.72 | 11.71 | 5 825 | 0 | 2 941 934 | 3017 |
-| galeria_vfx | 0.56 | 0.64 | 11.28 | 898 | 0 | 11 804 | 329 |
-| secuencia_artillero | 0.42 | 0.63 | 20.95 | 193 | 143 | 35 920 | 433 |
-| operacion_cuarteles | 0.44 | 0.50 | 14.24 | 887 | 0 | 5 298 | 2198 |
-| menu | 0.37 | 0.48 | 8.29 | 50 | 0 | 2 979 | 336 |
-| operacion_ruta | 0.42 | 0.47 | 56.32 | 882 | 0 | 2 466 | 994 |
+| operacion | 5.76 | 8.51 | 109.31 | 28 903 | 0 | 1 238 018 | 10683 |
+| dominio | 3.06 | 4.68 | 39.73 | 2 968 | 17 | 124 070 | 756 |
+| derrumbe_nivel5 | 2.38 | 4.62 | 67.05 | 3 606 | 364 | 863 778 | 720 |
+| bandera_cantera | 3.23 | 4.24 | 10.72 | 2 952 | 816 | 113 382 | 732 |
+| derrumbe_nivel3 | 2.42 | 4.19 | 85.77 | 2 143 | 410 | 235 668 | 710 |
+| rts | 2.88 | 4.06 | 12.16 | 2 500 | 524 | 68 556 | 487 |
+| nivel3 | 2.46 | 4.01 | 32.89 | 4 026 | 432 | 864 994 | 640 |
+| nivel5 | 2.15 | 3.73 | 53.78 | 3 558 | 295 | 864 126 | 608 |
+| bandera_rio | 2.98 | 3.57 | 9.56 | 2 821 | 583 | 95 412 | 719 |
+| gameplay | 2.93 | 3.52 | 11.28 | 1 097 | 0 | 50 294 | 1713 |
+| bruma | 2.52 | 3.28 | 25.94 | 3 715 | 7 | 382 132 | 744 |
+| nivel4 | 2.06 | 2.63 | 23.73 | 3 508 | 0 | 382 816 | 744 |
+| derrumbe_nivel4 | 1.99 | 2.54 | 25.06 | 3 130 | 0 | 382 700 | 903 |
+| prueba | 1.77 | 2.44 | 37.86 | 6 598 | 0 | 856 762 | 577 |
+| tutorial | 1.62 | 1.84 | 4.48 | 965 | 0 | 14 117 | 505 |
+| zombi_n3 | 1.32 | 1.65 | 5.75 | 898 | 14 | 32 430 | 614 |
+| zombi_n4 | 1.22 | 1.50 | 4.46 | 1 450 | 24 | 3 718 | 581 |
+| olas_bestiario | 1.27 | 1.48 | 2.92 | 341 | 202 | 62 403 | 418 |
+| zombi_n5 | 1.05 | 1.35 | 8.19 | 2 075 | 24 | 56 866 | 700 |
+| olas_estacion | 1.05 | 1.30 | 10.27 | 169 | 0 | 6 754 | 399 |
+| zombi_n6 | 1.05 | 1.23 | 6.60 | 1 733 | 24 | 356 944 | 701 |
+| ambiente_temporal | 0.84 | 1.17 | 5.16 | 65 | 13 | 1 600 | 321 |
+| zombi_n1 | 0.90 | 1.11 | 10.31 | 1 010 | 24 | 160 321 | 741 |
+| zombi_n2 | 0.82 | 1.10 | 1.71 | 1 477 | 24 | 175 078 | 760 |
+| zombi_n7 | 0.89 | 1.10 | 9.30 | 2 872 | 24 | 512 284 | 567 |
+| moba_tarde | 0.90 | 1.10 | 2.75 | 49 | 0 | 534 | 337 |
+| olas_represa | 0.87 | 1.07 | 5.41 | 167 | 0 | 6 273 | 379 |
+| olas_playa | 0.86 | 1.06 | 6.56 | 161 | 0 | 6 436 | 439 |
+| moba | 0.85 | 1.05 | 3.41 | 99 | 0 | 21 844 | 328 |
+| bestiario | 0.68 | 0.99 | 3.33 | 54 | 1 | 2 148 | 543 |
+| ambiente_vias | 0.73 | 0.98 | 3.76 | 298 | 245 | 107 278 | 374 |
+| galeria_vfx | 0.67 | 0.94 | 11.75 | 917 | 0 | 11 879 | 377 |
+| secuencia_lancha | 0.54 | 0.77 | 22.51 | 298 | 248 | 5 320 | 412 |
+| operacion_ciudad | 0.59 | 0.73 | 53.84 | 924 | 0 | 25 772 | 2545 |
+| secuencia_moto | 0.52 | 0.72 | 21.44 | 168 | 116 | 5 315 | 499 |
+| menu | 0.42 | 0.64 | 4.74 | 56 | 0 | 3 567 | 420 |
+| secuencia_artillero | 0.42 | 0.63 | 21.58 | 214 | 165 | 28 040 | 414 |
+| operacion_cuarteles | 0.48 | 0.58 | 11.93 | 5 789 | 0 | 2 941 934 | 2431 |
+| operacion_ruta | 0.44 | 0.50 | 53.04 | 882 | 0 | 2 426 | 1019 |
 
 Antes de fusionar la base, con los tres arreglos, el p95 de Operación dio entre 11,65 y 16,28 ms en cinco corridas: **la variación entre corridas es grande** y una de ellas pasó el tope. Las recargas de `operacion_*` son de las subescenas sueltas.
 
@@ -85,20 +88,20 @@ Antes de fusionar la base, con los tres arreglos, el p95 de Operación dio entre
 ## Cómo se cuenta la basura de «sistemas nuevos»
 Todo pedido de memoria cuya pila de llamadas pasa por `Moba`, `Rts`, `Estandarte`, `Historia`, `Bestiario`, `Ambiente`, `Secuencias` o `Vfx`. **Hasta el commit 2492ec06 se contaba de menos** (se atribuía por el método del cuadro: se escapaban el `Update` que la bandera hereda de Dominio y todo lo que corría bajo mi bot). Las secuencias y el ambiente daban 0 B sin ser cierto; las cifras de arriba no se comparan con las anteriores.
 
-## Pruebas (porton.sh sub06, base coord-total 1e99f203)
-Suite OK. Coherencia 418 con 12 fallas; ChecksTotal 131 con las mismas 12. Quedan en `linea_base.tsv` como rojas conocidas:
+## Pruebas (porton.sh sub06, base coord-total 1258985c + sub11 7c709686)
+Suite OK. Coherencia 429 con 11 fallas; ChecksTotal 137 con las mismas 11. Están en `linea_base.tsv` como rojas conocidas. Los bytes varían entre corridas según cuántos eventos caen en los 600 cuadros.
 
 | Prueba | B por cuadro | Dueña | Qué asigna lo que queda |
 |---|---|---|---|
-| TOT-REN-BANDERA-CANTERA | 924 | sub13 | Líneas de `GameLog` de GOAP, `Feedback` y navegación que dispara `BanderaDirector`; estelas de VFX |
-| TOT-REN-MOBA-TARDE | 640 | sub11 | Piezas y mallas de unidades y balas nuevas (`VistaMoba`, `KitDeEnemigo`, `MallaProcedural.Revolucion`), rutas de los bots (`MapaMoba.LineaLibre`), textos del HUD al cambiar |
-| TOT-REN-MOBA | 517 | sub11 | Lo mismo |
-| TOT-REN-RTS | 515 | sub15 | Lambdas de `RtsControles.Comandos`/`Limpiar`, mensajes de `Health`/órdenes, materiales por disparo, textos al cambiar |
-| TOT-REN-SEC-LANCHA / ARTILLERO / MOTO | 387 / 143 / 113 | secuencias | Piezas de cada blanco o efecto nuevo (`PiezasDeSecuencia`, `KitDeEnemigo`) |
-| TOT-REN-BANDERA-RIO | 261 | sub13 | Como la cantera |
-| TOT-REN-AMB-VIAS / TEMPORAL | 245 / 13 | sub12 | Síntesis de sonidos la primera vez (`SintesisTotal`) |
+| TOT-REN-BANDERA-CANTERA / RIO | 816 / 583 | sub13 | Líneas de `GameLog` de GOAP, `Feedback` y navegación que dispara `BanderaDirector`; estelas de VFX |
+| TOT-REN-RTS | 524 | sub15 | Lambdas de `RtsControles`, mensajes de salud y órdenes, materiales por disparo, textos al cambiar |
+| TOT-REN-SEC-LANCHA / ARTILLERO / MOTO | 248 / 165 / 116 | sub16 | Piezas de cada blanco o efecto nuevo (`PiezasDeSecuencia`, `KitDeEnemigo`) |
+| TOT-REN-AMB-VIAS / TEMPORAL | 245 / 13 | sub12 | Síntesis de un sonido la primera vez (`SintesisTotal`) |
+| TOT-REN-OLAS-BESTIARIO | 202 | sub14 | Sonido y piezas de cada bicho nuevo (`Voces`, `Siluetas`), texto de `HudPulido` |
 | TOT-REN-BESTIARIO | 1 | sub14 | Texto al cambiar de fila |
-| TOT-BES-RESPUESTA | (no es de rendimiento) | sub14 | Falla igual sin mis cambios |
+| TOT-BES-RESPUESTA | (no es de rendimiento) | sub14 | Falla también sin mis cambios |
+
+MOBA y MOBA tarde quedaron en verde con los cambios de sub11.
 
 **Para llegar a 0 (sub11 y sub15):**
 - Texto de HUD: armarlo en un `StringBuilder` que se reusa y ponerlo con `SP.UI.TextoSinBasura.Poner(text, sb)`; números con `sb.Num(valor, cifras)`. Solo crea la cadena si cambió.
