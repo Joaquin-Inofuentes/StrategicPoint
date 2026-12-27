@@ -15,6 +15,17 @@ namespace SP.EditorTools
             return s;
         }
 
+        // Varias partidas a la vez (la simulacion no usa nada del Editor). El resultado de cada una no depende del orden.
+        public static SimMoba[] PartidasMoba(int cuantas, System.Func<int, SimMoba> jugar)
+        {
+            MapaMoba.Camino(MapaMoba.Bases[0], MapaMoba.Muelles[1]);   // la rejilla se arma antes de repartir
+            var r = new SimMoba[cuantas];
+            System.Threading.Tasks.Parallel.For(0, cuantas, i => r[i] = jugar(i));
+            return r;
+        }
+
+        public static SimMoba PartidaDeMuestra(int semilla, Dificultad a, Dificultad c, float tope = 2700f) => PartidaMoba(semilla, a, c, tope);
+
         [Coherencia("COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias, compras validas y sin heroes repetidos en la partida")]
         static List<string> MobaDatos()
         {
@@ -147,20 +158,18 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-MOBA-08 equilibrio: en 100 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
+        // Version del porton, con semillas fijas. La muestra grande es MuestraMoba.Correr (resultado en la nota de sub11).
+        [Coherencia("COH-MOBA-08 equilibrio: en 30 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas")]
         static List<string> MobaEquilibrio()
         {
             var f = new List<string>();
-            int aurora = 0;
-            for (int semilla = 1; semilla <= 100; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            int aurora = PartidasMoba(30, i => PartidaMoba(i + 1, Dificultad.Normal, Dificultad.Normal)).Count(s => s.Ganador == Bando.Aurora);
+            var duelos = PartidasMoba(40, i => PartidaMoba(i / 2 + 1, i % 2 == 0 ? Dificultad.Dificil : Dificultad.Normal, i % 2 == 0 ? Dificultad.Normal : Dificultad.Dificil));
             int dificil = 0;
-            for (int semilla = 1; semilla <= 20; semilla++)
-            {
-                if (PartidaMoba(semilla, Dificultad.Dificil, Dificultad.Normal).Ganador == Bando.Aurora) dificil++;
-                if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Dificil).Ganador == Bando.Ceniza) dificil++;
-            }
-            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/100, dificil contra normal {dificil}/40");
-            if (aurora < 35 || aurora > 65) f.Add($"Aurora gano {aurora} de 100");
+            for (int i = 0; i < duelos.Length; i++) if (duelos[i].Ganador == (i % 2 == 0 ? Bando.Aurora : Bando.Ceniza)) dificil++;
+            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/30, dificil contra normal {dificil}/40 ({reloj.Elapsed.TotalSeconds:0} s)");
+            if (aurora < 11 || aurora > 19) f.Add($"Aurora gano {aurora} de 30");
             if (dificil < 28) f.Add($"dificil gano solo {dificil} de 40 contra normal");
             return f;
         }
@@ -207,9 +216,10 @@ namespace SP.EditorTools
         {
             var f = new List<string>();
             var minutos = new List<float>();
+            var partidas = PartidasMoba(20, i => PartidaMoba(101 + i, Dificultad.Normal, Dificultad.Normal, tope: 1800f));
             for (int semilla = 101; semilla <= 120; semilla++)
             {
-                var s = PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal, tope: 1800f);   // a los 30 min se corta: sin ganador es falla
+                var s = partidas[semilla - 101];   // a los 30 min se corta: sin ganador es falla
                 float m = s.Tiempo / 60f;
                 minutos.Add(m);
                 if (!s.Ganador.HasValue || m < 8f || m > 30f) f.Add($"semilla {semilla}: {s.Ganador} en {m:0.0} min");
@@ -224,16 +234,16 @@ namespace SP.EditorTools
         [Coherencia("TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10")]
         static List<string> TotMobaParejo()
         {
-            int aurora = 0;
-            for (int semilla = 201; semilla <= 210; semilla++)
+            int aurora = PartidasMoba(10, i =>
             {
+                int semilla = 201 + i;
                 var equipo = JuegoMoba.Equipos(semilla, semilla % DatosMoba.Heroes.Length).aurora;
                 var s = MesaMoba(equipo, equipo);
                 s.Azar = new System.Random(semilla);
                 s.GuardarEventos = false;
                 while (!s.Ganador.HasValue && s.Tiempo < 2700f) s.Paso(0.1f);
-                if (s.Ganador == Bando.Aurora) aurora++;
-            }
+                return s;
+            }).Count(s => s.Ganador == Bando.Aurora);
             UnityEngine.Debug.Log($"[Moba] parejo: Aurora {aurora}/10");
             return aurora < 3 || aurora > 7 ? new List<string> { $"Aurora gano {aurora} de 10" } : new List<string>();
         }

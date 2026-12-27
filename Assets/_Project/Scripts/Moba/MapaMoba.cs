@@ -159,9 +159,16 @@ namespace SP.Moba
 
         // sub06: arreglos de trabajo reusados (cada ruta pedia ~0,3 MB) y la lista del heroe se vuelve a llenar.
         // El monticulo ordena igual que el SortedSet de antes (costo y, a igualdad, indice).
-        static float[] costo; static int[] padre; static bool[] cerrado;
-        static readonly SP.Core.NodeMinHeap abiertos = new SP.Core.NodeMinHeap();
-        static readonly List<Vector2> celdas = new List<Vector2>(128);
+        // Uno por hilo: las pruebas juegan varias partidas a la vez.
+        sealed class Trabajo
+        {
+            public readonly float[] Costo = new float[N * N];
+            public readonly int[] Padre = new int[N * N];
+            public readonly bool[] Cerrado = new bool[N * N];
+            public readonly SP.Core.NodeMinHeap Abiertos = new SP.Core.NodeMinHeap();
+            public readonly List<Vector2> Celdas = new List<Vector2>(128);
+        }
+        [System.ThreadStatic] static Trabajo trabajo;
 
         public static List<Vector2> Camino(Vector2 desde, Vector2 hasta, List<Vector2> salida)
         {
@@ -170,7 +177,8 @@ namespace SP.Moba
             if (LineaLibre(desde, hasta)) { salida.Add(hasta); return salida; }
             if (libre == null) ArmarRejilla();
             int a = Indice(desde), b = Indice(hasta);
-            if (costo == null) { costo = new float[N * N]; padre = new int[N * N]; cerrado = new bool[N * N]; }
+            var t = trabajo ?? (trabajo = new Trabajo());
+            var costo = t.Costo; var padre = t.Padre; var cerrado = t.Cerrado; var abiertos = t.Abiertos; var celdas = t.Celdas;
             System.Array.Clear(cerrado, 0, cerrado.Length);
             for (int i = 0; i < costo.Length; i++) { costo[i] = float.MaxValue; padre[i] = -1; }
             abiertos.Clear();
