@@ -70,7 +70,7 @@ namespace SP.EditorTools
             yield return Modo(null, "08_temporal", () => Vacia<SP.Ambiente.NivelTemporal>("Amb_Temporal"), 1f, null, 4f);
             yield return Modo("SC_MainMenu", "09_bestiario", () =>
             {
-                var lienzo = UnityObject.FindAnyObjectByType<Canvas>().rootCanvas;
+                var lienzo = UnityObject.FindAnyObjectByType<SP.Presentation.MainMenuController>().GetComponentInParent<Canvas>().rootCanvas;
                 SP.Bestiario.PantallaDeBestiario.Abrir(lienzo.transform, null, null);
             }, 2f);
 

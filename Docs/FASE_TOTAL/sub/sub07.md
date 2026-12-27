@@ -27,12 +27,11 @@ Código: `S/Tutorial/Modos/`. El "polígono" del encargo no existe en el código
 | `UI/PanelAjustesExtra.cs` | 2 líneas (preparar y refrescar el botón) |
 | `UI/LayoutDeAjustes.cs` | `"TutorialesDeModos"` en la lista de botones de INTERFAZ |
 
-## Hallazgos en módulos ajenos (no los toqué)
-1. `COH-AMB-05/06/07` fallan en esta rama: faltan las escenas `Amb_Vias`/`Amb_Temporal`, y el bot del módulo pierde los dos
-   niveles (a los 49 s antes de la primera vía y a los 119 s junto al primer bidón).
-2. `SC_Moba` tampoco está en el repositorio ni en la lista de compilación; el botón del menú no tendría escena que cargar.
-3. En las tres secuencias el arma no llega a recalentar: entre tiros se enfría más de lo que se calienta
-   (moto y lancha: +0,028 contra −0,046; helicóptero: +0,022 contra −0,032). Por eso el texto no lo menciona.
-4. La suite (`HeadlessTestRunner.RunAll`) da FALLO con 4 chequeos: `Resources.Load` directo (`Historia/EscenaDeHistoria.cs`,
-   `Ambiente/Peligros/KitDeAmbiente.cs`), `Transform.Find` 157 de 144, búsquedas globales 41 de 39 y reintentos 1 de 0. En los
-   detalles no figura ningún archivo de `Tutorial/Modos`. No la corrí sin mis cambios para comparar.
+## Verificado tras traer `claude/coord-total` (86e72506)
+- Suite `HeadlessTestRunner.RunAll`: exit 0 (búsquedas globales 39 de 39).
+- Coherencia completa: 294 OK, ninguna FALLA. `ChecksTotal`: sin fallas, con `TOT-TUT-01..05`.
+- Las 9 capturas se rehicieron sobre esa integración.
+
+## Para saber
+- En las tres secuencias, con las cadencias y el enfriado actuales el arma se enfría entre tiros más de lo que se calienta
+  (lectura del código, sin probar en juego); el texto del tutorial no menciona el recalentado.
