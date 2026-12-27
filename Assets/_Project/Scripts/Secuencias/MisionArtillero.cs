@@ -21,6 +21,7 @@ namespace SP.Secuencias
         protected override float UmbralDeEsquiva => 3f;
         public override Vector2 Esquiva => new Vector2(corrimiento, subida);
         public override float Escoltado => convoy;
+        protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
         public override string Marcador => "[A/D] adelantar o frenar el helicóptero  [W/S] subir o bajar";
 
         float convoy = 100f, corrimiento, subida;

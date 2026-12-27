@@ -59,7 +59,8 @@ namespace SP.Zombis
             }
             Boton("Supervivencia_Olas", "SUPERVIVENCIA POR OLAS", true, () => Olas.MenuDeOlas.Abrir(raiz, modelo), -1, false);
             Boton("Cooperativo", "COOPERATIVO (SALA)", true, () => MenuSalaZombi.Abrir(raiz, modelo), 1);
-            Boton("Volver", "VOLVER", true, () => { Object.Destroy(fondo); volver?.Invoke(); });
+            Boton("Bestiario", "BESTIARIO", true, () => SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null), -1, false);
+            Boton("Volver", "VOLVER", true, () => { Object.Destroy(fondo); volver?.Invoke(); }, 1);
             return fondo;
         }
     }

@@ -17,7 +17,7 @@ namespace SP.Estandarte
     public static class SimulacionDeBandera
     {
         sealed class Tropa { public int Id; public TeamId Bando; public Vector3 Posicion; public float Vida, Espera; }
-        const float Paso = 0.25f, Alcance = 14f, Dps = 16f, Vida = 150f, Velocidad = 4f;
+        const float Paso = 0.25f, Alcance = 14f, Dps = 12f, Vida = 150f, Velocidad = 4f, AvanceBajoFuego = 0.8f;
 
         public static ResultadoDeBandera Correr(int semilla, int capturas = 3, int rondas = 2, float segundos = 360f, float limite = 3600f)
         {
@@ -69,8 +69,12 @@ namespace SP.Estandarte
                     }
                     bool corre = p.Llevado(u.Id) != null;
                     if (blanco >= 0 && !corre) dano[blanco] += Dps * Paso * (0.2f + 1.6f * (float)azar.NextDouble());
-                    if ((blanco < 0 || corre) && roles[(int)u.Bando].TryGetValue(u.Id, out var orden))
-                        u.Posicion = Vector3.MoveTowards(u.Posicion, orden.Destino, Velocidad * (corre ? ReglasDeBandera.FactorDePortador : 1f) * Paso);
+                    // Atacando, recuperando o escoltando se avanza tambien bajo fuego; el defensor se planta.
+                    if (roles[(int)u.Bando].TryGetValue(u.Id, out var orden))
+                    {
+                        float paso = corre ? ReglasDeBandera.FactorDePortador : blanco < 0 ? 1f : orden.Rol == RolDeBandera.Defensor ? 0f : AvanceBajoFuego;
+                        u.Posicion = Vector3.MoveTowards(u.Posicion, orden.Destino, Velocidad * paso * Paso);
+                    }
                 }
                 for (int i = 0; i < tropas.Count; i++)
                 {

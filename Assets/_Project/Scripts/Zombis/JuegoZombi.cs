@@ -235,7 +235,7 @@ namespace SP.Zombis
             foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
             bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos && !Sesion.EnRed;
             Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO", $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
-                hayMas ? (System.Action)Siguiente : null, Reiniciar, AlMenu);
+                hayMas ? (System.Action)Siguiente : null, Sesion.EnRed ? null : (System.Action)Reiniciar, AlMenu);
         }
 
         public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo)); }
@@ -249,7 +249,7 @@ namespace SP.Zombis
             AudioListener.pause = si && !Sesion.EnRed;
             Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = si;
-            Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Reiniciar(); }, () => { Pausar(false); AlMenu(); });
+            Hud.Pausa(si, () => Pausar(false), Sesion.EnRed ? null : (System.Action)(() => { Pausar(false); Reiniciar(); }), () => { Pausar(false); AlMenu(); });
         }
 
         // ------------------------------------------------------------ cuadro
@@ -368,6 +368,7 @@ namespace SP.Zombis
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
                 if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
                 linterna.enabled = yo.Linterna && yo.Vivo;
+                linterna.intensity = ModoZombi.IntensidadDeLinterna(Camara.transform, 2.6f);
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;
                 Hud.Refrescar(Nivel, yo, dt);

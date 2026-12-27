@@ -94,6 +94,7 @@ namespace SP.Rts
         void TickUnidad(RtsUnidad u, float dt)
         {
             if (!u.Viva) { Enterrar(u, dt); return; }
+            if (u.SegundosCaida > 0f) Levantada(u);
             if (!u.Armada) u.Armada = Armar(u);
             u.RelojDeReorden += dt; u.RelojDeDisparo -= dt;
             switch (u.Orden)
@@ -186,9 +187,19 @@ namespace SP.Rts
             {
                 var boca = u.Posicion + Vector3.up * (u.Vehiculo != null ? 1.6f : 0.4f) + hacia.normalized * (u.Radio + 0.4f);
                 Pool.Spawn(boca, (o.Posicion + Vector3.up - boca).normalized, u.Soldado != null ? u.Soldado.Id : -1, u.Bando, 0);
-                if (u.Tipo == TipoDeUnidad.Tanque || u.Tipo == TipoDeUnidad.Asalto)
+                if (u.Tipo == TipoDeUnidad.Tanque)
                     SP.Efectos.CB24_Mortero.Impactar(o.Posicion + Vector3.up * 0.6f - hacia.normalized * o.Radio);
             }
+        }
+
+        // Un medico la reanimo antes de que la retiraran.
+        void Levantada(RtsUnidad u)
+        {
+            u.SegundosCaida = 0f;
+            Bando(u.Bando).UnidadesPerdidas--;
+            Bando(Rival(u.Bando)).Bajas--;
+            if (u.Marca != null) u.Marca.SetActive(true);
+            Detener(u);
         }
 
         void Enterrar(RtsUnidad u, float dt)
@@ -264,7 +275,7 @@ namespace SP.Rts
             {
                 e.Avance = Mathf.Min(1f, e.Avance + parte);
                 e.Modelo.localScale = new Vector3(1f, Mathf.Max(0.15f, e.Avance), 1f);
-                if (e.Listo) Avisar(e.Bando, e.Ficha.Nombre + " terminado");
+                if (e.Listo) Avisar(e.Bando, "Obra lista: " + e.Ficha.Nombre);
             }
             e.Salud.Heal(Mathf.Max(1, Mathf.RoundToInt(e.Salud.MaxHealth * parte * 0.8f)));
             e.VidaVista = e.Salud.Current;
@@ -361,7 +372,7 @@ namespace SP.Rts
             Edificios.Remove(e);
             foreach (var c in e.Cola) if (c.EsMejora) Bando(e.Bando).EnCurso.Remove(c.Mejora);
             Bando(e.Bando).EdificiosPerdidos++;
-            Avisar(e.Bando, e.Ficha.Nombre + " destruido");
+            Avisar(e.Bando, "Perdido: " + e.Ficha.Nombre);
             if (e.Raiz == null) return;
             if (Application.isPlaying) SP.Efectos.CB24_Mortero.Impactar(e.Posicion + Vector3.up);
             RtsMundo.Quitar(e.Raiz.gameObject);

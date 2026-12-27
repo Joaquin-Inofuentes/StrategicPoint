@@ -33,6 +33,7 @@ namespace SP.Secuencias
         Vector3 Punto(float z, float lat, float y = 0f) => new Vector3(Centro(z) + lat, y, z);
         float Azar(float a, float b) => a + (float)azar.NextDouble() * (b - a);
         protected override Vector3 OrigenDePlano => lancha.position;
+        protected override Vector3 Boca => canon != null ? canon.TransformPoint(new Vector3(0f, 0.02f, 1.5f)) : base.Boca;
 
         protected override void ArmarMundo()
         {

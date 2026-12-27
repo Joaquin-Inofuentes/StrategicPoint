@@ -350,5 +350,39 @@ namespace SP.EditorTools
             }
             finally { Sesion.Reiniciar(); Salas.Servicio = servicio; }
         }
+
+        [Coherencia("COH-RED-09 el driver del juego arranca como cliente: maneja su puesto, recibe la foto y avisa sin simular")]
+        static string RedDriverCliente() => ConCapitulo((juego, n) =>
+        {
+            var servicio = Salas.Servicio;
+            var red = new RedSimulada(13);
+            Salas.Servicio = red;
+            try
+            {
+                var s = ArmarSala(red, 1);
+                s[0].Empezar(1, 7);
+                Correr(red, s, 1f);
+                Sesion.Abrir(s[1]);
+                juego.Armar(s[1].Semilla);
+                if (juego.Red == null || juego.Yo != n.Supervivientes[1]) return "no tomo su puesto";
+                if (Infectado.Vivos.Count != 0) return "el cliente poblo el nivel solo";
+                var foto = n.Capturar();
+                foto.Personas[1].Vida = 55;
+                foto.Infectados.Add(new EstadoDeRed.Bicho { Indice = 3, Vida = 60, Pos = new EstadoDeRed.Punto(new Vector3(0f, 0f, 20f)) });
+                s[0].EnviarEstado(foto.Escribir());
+                for (int i = 0; i < 30; i++)
+                {
+                    red.Avanzar(DtDeRed); s[0].Paso(DtDeRed); s[1].Paso(DtDeRed);
+                    juego.Avanzar(new ComandoDeJugador { Rumbo = 30f }, DtDeRed);
+                }
+                if (juego.Yo.Salud.Current != 55 || Infectado.Vivos.Count != 1) return $"no aplico la foto: vida {juego.Yo.Salud.Current}, infectados {Infectado.Vivos.Count}";
+                return s[0].TryComando(1, out var c) && Mathf.Abs(c.Rumbo - 30f) < 0.1f ? null : "el anfitrion no recibio su comando";
+            }
+            finally
+            {
+                Salas.Servicio = servicio;
+                if (juego.Hud != null) UnityEngine.Object.DestroyImmediate(juego.Hud.gameObject);
+            }
+        });
     }
 }

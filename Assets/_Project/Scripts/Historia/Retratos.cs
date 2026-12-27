@@ -129,8 +129,8 @@ namespace SP.Historia
                     break;
                 case Quien.Vega:
                     // Casco amarillo de asalto con barbijo, chaleco y cicatriz
-                    l.Elipse(160, cy + 62, 96, 66, C(0xD9A526));
-                    l.Rect(58, cy + 40, 204, 18, C(0xB4841A));
+                    l.Elipse(160, cy + 78, 94, 46, C(0xD9A526));
+                    l.Rect(58, cy + 34, 204, 16, C(0xB4841A));
                     l.Rect(120, cy + 112, 80, 8, C(0xF4C64C));
                     l.Trazo(78, cy + 44, 128, cy - 86, 6, C(0x2B2418));
                     l.Trazo(242, cy + 44, 192, cy - 86, 6, C(0x2B2418));

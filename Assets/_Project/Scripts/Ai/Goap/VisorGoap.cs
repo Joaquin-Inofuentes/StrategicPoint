@@ -81,7 +81,7 @@ namespace SP.Ai.Goap
         {
             if (!visible) return;
             var lista = ServicioGoap.Agentes;
-            var cam = Camera.main;
+            var cam = SP.Core.CamaraPrincipal.Actual;
             GUI.Box(new Rect(8, 8, 760, 24 + 18 * lista.Count), "GOAP  [F9]");
             for (int i = 0; i < lista.Count; i++)
             {

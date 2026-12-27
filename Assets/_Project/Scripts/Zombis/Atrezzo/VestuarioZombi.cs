@@ -53,6 +53,7 @@ namespace SP.Zombis
             a = new Atrezzo(1000 + tema.Length * 31 + tema[0]);
             azar = new System.Random(77 + tema[0] * 13 + tema.Length);
             Reservar(arena);
+            CartelesDeUnaCara(arena);
             Absorber(arena);
             foreach (var p in paredes) Fachada(p, tema);
             for (int i = 0; i < techos.Count; i++) Techo(techos[i], alturas[i]);
@@ -76,6 +77,23 @@ namespace SP.Zombis
             foreach (var go in arena.gameObject.scene.GetRootGameObjects())
                 if (go.transform != arena && go.name != "Camara" && go.transform.position != Vector3.zero) a.Reservar(go.transform.position, 1.4f);
             foreach (var p in arena.GetComponentsInChildren<PuertaZombi>(true)) a.Reservar(p.transform.position, 2.2f);
+        }
+
+        // Un cartel se lee solo de frente: el material de TMP dibuja las dos caras y por detras salia en espejo.
+        static readonly Dictionary<Material, Material> unaCara = new Dictionary<Material, Material>();
+        static void CartelesDeUnaCara(Transform arena)
+        {
+            foreach (var t in arena.GetComponentsInChildren<TextMeshPro>(true))
+            {
+                var m = t.fontSharedMaterial;
+                if (m == null || !m.HasProperty("_CullMode") || m.GetFloat("_CullMode") == 2f) continue;
+                if (!unaCara.TryGetValue(m, out var copia) || copia == null)
+                {
+                    unaCara[m] = copia = new Material(m) { name = m.name + " (una cara)" };
+                    copia.SetFloat("_CullMode", 2f);
+                }
+                t.fontSharedMaterial = copia;
+            }
         }
 
         // Las piezas sueltas que ya habia (sin choque y que nadie mueve) pasan al mismo lienzo: cientos de dibujos menos.

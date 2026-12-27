@@ -190,12 +190,12 @@ namespace SP.Historia
             float lado = l.Quien == Quien.Krell ? 1f : -1f;
             bool mismo = Indice > 0 && lineas[Indice - 1].Quien == l.Quien;
             r.anchoredPosition = new Vector2(mismo ? 0f : lado * 120f * (1f - entrada) * (1f - entrada), Mathf.Sin(reloj * 1.7f) * 3f);
-            retrato.color = l.PorRadio ? new Color(0.82f, 1f, 0.86f, 0.9f + 0.1f * Mathf.PerlinNoise(reloj * 14f, 0.3f)) : Color.white;
+            retrato.color = l.PorRadio ? new Color(0.92f, 1f, 0.94f, 0.9f + 0.1f * Mathf.PerlinNoise(reloj * 14f, 0.3f)) : Color.white;
 
             // Camara lenta sobre el fondo: acercamiento y paneo que cambian con cada linea.
             float k = 1.06f + 0.012f * Mathf.Min(reloj, 25f) / 3f;
             fondo.rectTransform.localScale = Vector3.one * k;
-            fondo.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(reloj * 0.11f + Indice) * 30f, Mathf.Cos(reloj * 0.07f) * 8f);
+            fondo.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(reloj * 0.11f + Indice) * 30f, 100f + Mathf.Cos(reloj * 0.07f) * 8f);   // subido: el pie del fondo queda sobre el cuadro de texto
             for (int i = 0; i < motas.Length; i++)
             {
                 float semilla = Mathf.Repeat(i * 0.6180339f, 1f), vel = Capitulo.Fondo == Fondo.Puente ? -520f : 14f + 40f * semilla;

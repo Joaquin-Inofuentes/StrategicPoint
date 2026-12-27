@@ -14,9 +14,9 @@ namespace SP.Rts
 
         public static readonly PerfilDeIA[] Todos =
         {
-            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 420f, Obreros = 7, Ola = 12, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
-            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 300f, Obreros = 10, Ola = 14, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
-            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 240f, Obreros = 13, Ola = 16, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 480f, Obreros = 7, Ola = 12, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
+            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 360f, Obreros = 10, Ola = 14, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 280f, Obreros = 13, Ola = 16, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
         };
     }
 

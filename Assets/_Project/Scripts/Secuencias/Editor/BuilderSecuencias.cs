@@ -31,7 +31,7 @@ namespace SP.EditorTools
         // Con -secuenciaauto <carpeta> juega las tres seguidas y cierra (necesita dispositivo grafico para las capturas).
         public static void JugarTodas()
         {
-            EditorSceneManager.OpenScene(Ruta(0));
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity");
             EditorApplication.isPlaying = true;
         }
     }

@@ -86,6 +86,32 @@ namespace SP.EditorTools
             return fallas;
         }
 
+        [Coherencia("COH-A01-06")]
+        public static List<string> A01_FarolesDentroDelTope()
+        {
+            var fallas = new List<string>();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var faroles = new List<Light>();
+            for (int i = 0; i < 49; i++)
+            {
+                var poste = new GameObject("Luz_" + i + "_0");
+                poste.transform.position = new Vector3(i * 20f, 0f, 0f);
+                var l = new GameObject("Luz").AddComponent<Light>();
+                l.type = LightType.Point;
+                l.transform.SetParent(poste.transform, false);
+                if (!SombrasDeLuces.EsFarol(l)) fallas.Add("no reconoce el farol del vestidor");
+                faroles.Add(l);
+            }
+            var cercano = faroles[0]; var lejano = faroles[48];
+            SombrasDeLuces.LimitarFaroles(faroles, Vector3.zero, SombrasDeLuces.TopeDeFaroles);
+            int encendidos = faroles.FindAll(l => l.enabled).Count;
+            if (encendidos != SombrasDeLuces.TopeDeFaroles) fallas.Add("faroles encendidos: " + encendidos);
+            if (!cercano.enabled || lejano.enabled) fallas.Add("no quedan los mas cercanos al foco");
+            SombrasDeLuces.LimitarFaroles(faroles, new Vector3(960f, 0f, 0f), SombrasDeLuces.TopeDeFaroles);
+            if (cercano.enabled || !lejano.enabled) fallas.Add("al mover el foco no se vuelven a encender");
+            return fallas;
+        }
+
         [Coherencia("COH-A01-05")]
         public static List<string> A01_MaterialSinShaderDeError()
         {

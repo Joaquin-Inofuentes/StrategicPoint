@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using SP.Core;
+using SP.Presentation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SP.Bestiario
+{
+    // Escena de desfile (SC_Zombi_Desfile): los tipos formados por familia, una fila cada una; la camara las recorre.
+    public sealed class DesfileDeBestiario : MonoBehaviour
+    {
+        public const string Escena = "SC_Zombi_Desfile";
+        public const float Columna = 3.2f, Fila = 5.5f, SegundosPorFila = 5f;
+
+        public Camera Camara;
+        public readonly List<CuerpoDeBestiario> Cuerpos = new List<CuerpoDeBestiario>();
+        float reloj;
+        TextMesh cartel;
+        int filaMostrada = -1;
+
+        void Start() => Armar();
+
+        public void Armar()
+        {
+            if (Cuerpos.Count > 0) return;
+            var todos = CatalogoDeEnemigos.Todos;
+            RenderSettings.fog = false;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.34f, 0.36f, 0.42f);
+            var piso = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            piso.transform.SetParent(transform, false);
+            piso.transform.localPosition = new Vector3(0f, 0f, -36f);
+            piso.transform.localScale = new Vector3(6f, 1f, 12f);
+            piso.GetComponent<Renderer>().sharedMaterial = SP.Enemigos.KitDeEnemigo.Material("desfile_piso", new Color(0.13f, 0.14f, 0.16f), 0.1f);
+            var sol = new GameObject("Sol").AddComponent<Light>();
+            sol.transform.SetParent(transform, false);
+            sol.type = LightType.Directional; sol.intensity = 1.3f; sol.transform.rotation = Quaternion.Euler(42f, 155f, 0f);
+            if (Camara == null)
+            {
+                Camara = new GameObject("CamaraDeDesfile").AddComponent<Camera>();
+                Camara.gameObject.AddComponent<AudioListener>();
+                Camara.transform.SetParent(transform, false);
+            }
+            Camara.fieldOfView = 45f; Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = new Color(0.07f, 0.09f, 0.13f);
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var lugar = SP.Enemigos.KitDeEnemigo.Nodo(transform, todos[i].Id, Lugar(i));
+                Cuerpos.Add(CuerpoDeBestiario.Armar(todos[i], lugar));
+                Cartel(lugar, todos[i].Nombre, new Vector3(0f, 0.05f, 1.6f), 0.05f, Color.white);
+            }
+            cartel = Cartel(Camara.transform, "", new Vector3(0f, 0.31f, 1f), 0.008f, new Color(1f, 0.85f, 0.4f));
+            cartel.transform.localRotation = Quaternion.identity;
+            Encuadrar(0f);
+        }
+
+        public static Vector3 Lugar(int i) => new Vector3((i % 8 - 3.5f) * Columna, 0f, -(i / 8) * Fila);
+
+        static TextMesh Cartel(Transform padre, string texto, Vector3 pos, float tam, Color color)
+        {
+            var t = new GameObject("Cartel", typeof(TextMesh)).GetComponent<TextMesh>();
+            t.transform.SetParent(padre, false);
+            t.transform.localPosition = pos;
+            t.transform.localRotation = Quaternion.Euler(35f, 180f, 0f);
+            t.font = FuentesBelicas.Para(0);
+            t.GetComponent<MeshRenderer>().sharedMaterial = t.font.material;
+            t.fontSize = 64; t.characterSize = tam; t.anchor = TextAnchor.MiddleCenter; t.color = color; t.text = texto;
+            return t;
+        }
+
+        // 'fila' continua: la camara mira la fila desde adelante.
+        public void Encuadrar(float fila)
+        {
+            Camara.transform.position = new Vector3(0f, 7f, -fila * Fila + 21f);
+            Camara.transform.LookAt(new Vector3(0f, 0.9f, -fila * Fila));
+            int f = Mathf.Clamp(Mathf.RoundToInt(fila), 0, PantallaDeBestiario.Familias.Length - 1);
+            if (f == filaMostrada || cartel == null) return;
+            filaMostrada = f;
+            cartel.text = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {CatalogoDeEnemigos.Todos.Count})";
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            reloj += dt;
+            int filas = PantallaDeBestiario.Familias.Length;
+            // Se queda en cada fila y pasa a la siguiente en el ultimo segundo.
+            float t = Mathf.Repeat(reloj / SegundosPorFila, filas);
+            Encuadrar(Mathf.Floor(t) + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, t - Mathf.Floor(t))));
+            for (int i = 0; i < Cuerpos.Count; i++)
+                if (Mathf.Abs(i / 8 - t) < 4f) Cuerpos[i].Caminar(1.1f * dt, reloj + i, dt, Mathf.Max(0f, Mathf.Repeat(reloj + i % 8 * 0.4f, 4f) - 3f));
+            var k = Keyboard.current;
+            var p = Gamepad.current;
+            if ((k != null && k.escapeKey.wasPressedThisFrame) || (p != null && p.buttonEast.wasPressedThisFrame)) SceneLoader.Cargar("SC_MainMenu");
+        }
+    }
+}

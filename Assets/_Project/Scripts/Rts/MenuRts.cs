@@ -43,7 +43,7 @@ namespace SP.Rts
             fondo.transform.SetParent(raiz, false);
             var rt = (RectTransform)fondo.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
-            fondo.GetComponent<Image>().color = new Color(0.03f, 0.05f, 0.06f, 0.97f);
+            fondo.GetComponent<Image>().color = new Color(0.03f, 0.05f, 0.06f, 1f);
 
             Text Titulo(string s, int tam, float y, float alto)
             {

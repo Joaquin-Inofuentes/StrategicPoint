@@ -84,6 +84,33 @@ namespace SP.Presentation
                 if (vehiculos[i] != null && sinSondas.Add(vehiculos[i])) LuzLegible.SacarSondas(vehiculos[i].gameObject);
         }
 
+        // Auditoria A01: URP dibuja 32 luces adicionales y los niveles vestidos encienden 49 faroles (58 luces en el N4). Quedan los
+        // mas cercanos a lo que mira la camara; el resto del presupuesto es para reflectores, linternas, antorchas y fogonazos.
+        public const int TopeDeFaroles = 18;
+        readonly List<Light> faroles = new List<Light>(64);
+        static readonly System.Comparison<Light> PorCercaniaEnElPiso = (a, b) => EnElPiso(a).CompareTo(EnElPiso(b));
+        static float EnElPiso(Light l) { var d = l.transform.position - desde; d.y = 0f; return d.sqrMagnitude; }
+
+        public static bool EsFarol(Light l) => l.type == LightType.Point && l.name == "Luz" && l.transform.parent != null && l.transform.parent.name.StartsWith("Luz_");
+
+        // Solo se encienden o apagan los faroles del vestidor: ninguno cuenta para el juego (ni vision enemiga ni Luminaria).
+        public static void LimitarFaroles(List<Light> lista, Vector3 foco, int tope)
+        {
+            lista.RemoveAll(l => l == null);
+            desde = foco;
+            lista.Sort(PorCercaniaEnElPiso);
+            for (int i = 0; i < lista.Count; i++)
+                if (lista[i].enabled != i < tope) lista[i].enabled = i < tope;
+        }
+
+        // Donde la camara corta el piso (vista tactica); mirando al horizonte, unos metros por delante.
+        public static Vector3 FocoDe(Transform cam)
+        {
+            var f = cam.forward;
+            float d = f.y < -0.1f ? Mathf.Min(-cam.position.y / f.y, 60f) : 15f;
+            return cam.position + f * Mathf.Max(0f, d);
+        }
+
         // Cada escena trae su propio ambiente: se vuelve a tomar como base.
         void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar; }
         void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar; }
@@ -93,7 +120,7 @@ namespace SP.Presentation
             if (m == UnityEngine.SceneManagement.LoadSceneMode.Single)
             {
                 ambienteBase = -1f;
-                sol.Clear(); puntuales.Clear(); atenuadas.Clear(); sinSondas.Clear();
+                sol.Clear(); puntuales.Clear(); faroles.Clear(); atenuadas.Clear(); sinSondas.Clear();
                 proximo = proximaBusqueda = 0f;   // las luces nuevas se ven ya, no a los 4 s
             }
             versionAplicada = -1;
@@ -109,6 +136,7 @@ namespace SP.Presentation
             {
                 proximaBusqueda = Time.unscaledTime + 4f;
                 puntuales.Clear();
+                faroles.Clear();
                 // los soles de una escena descargada quedan como claves nulas: se podan para que el diccionario no crezca
                 solesCaidos.Clear();
                 foreach (var kv in sol) if (kv.Key == null) solesCaidos.Add(kv.Key);
@@ -116,6 +144,7 @@ namespace SP.Presentation
                 foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
                 {
                     if (l == null) continue;
+                    if (EsFarol(l)) faroles.Add(l);
                     if (l.type == LightType.Point) puntuales.Add(l);
                     if (l.type == LightType.Directional && !sol.ContainsKey(l) && l.gameObject.scene.IsValid()) { sol[l] = (l.intensity, l.shadows); versionAplicada = -1; }
                     if ((l.type == LightType.Point || l.type == LightType.Spot) && atenuadas.Add(l) && l.gameObject.scene.IsValid() && l.GetComponentInParent<SP.Actors.Soldier>() == null)
@@ -125,6 +154,7 @@ namespace SP.Presentation
             var cam = CamaraPrincipal.Actual;
             if (cam == null) return;
             var p = cam.transform.position;
+            LimitarFaroles(faroles, FocoDe(cam.transform), TopeDeFaroles);
             puntuales.RemoveAll(l => l == null);
             desde = p;
             puntuales.Sort(PorCercania);

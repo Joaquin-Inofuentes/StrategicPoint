@@ -31,6 +31,7 @@ namespace SP.Secuencias
         Vector3 Punto(float z, float lat, float y = 0f) => new Vector3(Centro(z) + lat, y, z);
 
         protected override Vector3 OrigenDePlano => moto.position;
+        protected override Vector3 Boca => moto.TransformPoint(new Vector3(0.3f, 1.25f, 0.8f));
 
         float Azar(float a, float b) => a + (float)azar.NextDouble() * (b - a);
 
@@ -111,7 +112,7 @@ namespace SP.Secuencias
             };
             Final = new[]
             {
-                new Plano(4f, new Vector3(11f, 3f, 24f), new Vector3(8f, 2.2f, 30f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 3f), "GUARDIA", "¡Es Vera! ¡Abran paso, abran paso!"),
+                new Plano(4f, new Vector3(3.8f, 2.8f, 13f), new Vector3(3f, 1.8f, 8f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1.1f, 1f), "GUARDIA", "¡Es Vera! ¡Abran paso, abran paso!"),
                 new Plano(5f, new Vector3(-4f, 1.8f, 7f), new Vector3(-2.5f, 1.7f, 4.5f), new Vector3(0f, 1.2f, 0f), new Vector3(0f, 1.3f, 0f), "VERA", "Parte entregado. Díganles que el valle todavía es nuestro."),
             };
         }

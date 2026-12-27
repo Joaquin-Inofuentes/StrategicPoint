@@ -55,7 +55,8 @@ namespace SP.EditorTools
         {
             if (!Application.isPlaying) return;
             if (cuadros == 0) { Time.captureDeltaTime = 1f / 30f; Application.runInBackground = true; SP.Core.PartidaGuardada.ModoPrueba = true; }
-            if (++cuadros < 30f * float.Parse(Arg("-segundos", "30"))) return;
+            ++cuadros;
+            if (Time.timeSinceLevelLoad < float.Parse(Arg("-segundos", "20")) && cuadros < 200000) return;
             var luces = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).Where(l => l.enabled && l.type != LightType.Directional).ToArray();
             lineas.AppendLine($"luces encendidas={luces.Length} tiempo de juego={Time.timeSinceLevelLoad:0.0} s");
             foreach (var g in luces.GroupBy(l => l.name + " <- " + (l.transform.parent != null ? l.transform.parent.name : "-")).OrderByDescending(g => g.Count()))

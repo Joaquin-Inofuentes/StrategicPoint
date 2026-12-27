@@ -26,7 +26,10 @@ namespace SP.Secuencias
             foreach (var raiz in escena.GetRootGameObjects())
             {
                 var menu = raiz.GetComponentInChildren<MainMenuController>(true);
-                if (menu != null && menu.BotonZombi != null) { Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi); return; }
+                if (menu == null || menu.BotonZombi == null) continue;
+                var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi);
+                if (Application.isPlaying && AutoSecuencia.Activa) AutoSecuencia.DesdeElMenu(boton);
+                return;
             }
         }
 

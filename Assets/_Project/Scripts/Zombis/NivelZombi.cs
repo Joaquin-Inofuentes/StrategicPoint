@@ -182,6 +182,7 @@ namespace SP.Zombis
             bots = new BotZombi[4];
             for (int i = 0; i < 4; i++) bots[i] = NuevoBot(i, semilla + 100 + i);
             Director = new DirectorZombi(this, semilla) { Tamano = TamanoDeHordas };
+            SP.Adaptativa.MedidorDeDesempeno.Anotar(this);
             PrepararCapitulo(new System.Random(semilla));
             CrearUsables();
             Encender(false);
