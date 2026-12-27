@@ -64,6 +64,14 @@ namespace SP.Enemigos
                 rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
                 sobreElMinimapa = go.GetComponent<RawImage>();
                 sobreElMinimapa.texture = ruido; sobreElMinimapa.raycastTarget = false;
+                // Sin rotulo la estatica violeta parecia un material roto (se reporto como tal al ver los videos).
+                var letra = new GameObject("Rotulo", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
+                letra.transform.SetParent(rt, false);
+                letra.rectTransform.anchorMin = new Vector2(0f, 0f); letra.rectTransform.anchorMax = new Vector2(1f, 0f);
+                letra.rectTransform.pivot = new Vector2(0.5f, 0f); letra.rectTransform.sizeDelta = new Vector2(0f, 24f);
+                letra.font = SP.Presentation.FuentesBelicas.Para(0); letra.fontSize = 13; letra.alignment = TextAnchor.MiddleCenter;
+                letra.color = Color.white; letra.text = "SEÑAL INTERFERIDA"; letra.raycastTarget = false;
+                letra.GetComponent<Outline>().effectColor = Color.black;
             }
             if (sobreElMinimapa == null) return;
             sobreElMinimapa.enabled = fuerza > 0f;

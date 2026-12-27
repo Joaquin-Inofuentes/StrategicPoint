@@ -24,6 +24,7 @@ namespace SP.Ambiente
         {
             new Entrada { Escena = "SC_Bandera_Cantera", Peligro = PeligroDeModo.Tren, Encendido = true },
             new Entrada { Escena = "SC_Nivel3", Peligro = PeligroDeModo.Tornado, Encendido = true },
+            new Entrada { Escena = "SC_Nivel4", Peligro = PeligroDeModo.Helicoptero, Encendido = true },   // solo con la alarma sonando
             new Entrada { Escena = "SC_Nivel5", Peligro = PeligroDeModo.Helicoptero, Encendido = true },
             new Entrada { Escena = "SC_ZombiOlas_Estacion", Peligro = PeligroDeModo.Huracan, Encendido = true },
         };
@@ -129,6 +130,7 @@ namespace SP.Ambiente
             if (olas != null) return !olas.Pausado && olas.Arena.Estado == SP.Zombis.Olas.EstadoDeOlas.Ola;
             if (Datos.Peligro == PeligroDeModo.Tren) { var b = SP.Estandarte.BanderaDirector.Activo; return b != null && b.Partida != null && b.Partida.Fase != SP.Estandarte.FaseDeBandera.Terminada; }
             var guia = SP.Niveles.GuiaDeNivel.Actual;
+            if (guia is SP.Niveles.Nivel4_RefineriaEnLlamas n4 && !n4.Alarma) return false;   // en la entrada en sigilo no hay helicoptero
             return guia != null && !guia.Terminado && SP.Player.PlayerInputDriver.Activo != null;
         }
 

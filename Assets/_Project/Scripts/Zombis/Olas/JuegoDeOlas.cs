@@ -77,7 +77,7 @@ namespace SP.Zombis.Olas
             }
             foreach (var s in Arena.Supervivientes)
             {
-                s.AlDisparar += Disparo;
+                s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis;
                 s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f);
                 s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f);
             }

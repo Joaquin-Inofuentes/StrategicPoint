@@ -145,6 +145,7 @@ namespace SP.Zombis
                 if (Recargando <= 0f) { int n = Mathf.Min(Cargador - Balas, Reserva); Balas += n; Reserva -= n; Recargando = 0f; }
             }
             if (!Sesion.Actual.TryComando(Jugador, out var c)) return;
+            SP.Vida.Plaga.EstadosDeVictima.Filtrar(this, ref c);   // [vida-zombis] lo que la plaga le hace al mando
             transform.rotation = Quaternion.Euler(0f, c.Rumbo, 0f);
             if (Estado == EstadoDeSuperviviente.EnPie)
             {
