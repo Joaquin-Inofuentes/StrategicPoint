@@ -20,7 +20,7 @@ namespace SP.Ambiente
             var m = new MandoAmbiente();
             var destino = nivel.Destino(out bool esperar, out bool usar);
             var d = destino - j.transform.position; d.y = 0f;
-            var dir = !esperar && !usar && d.magnitude > 0.5f ? d.normalized : Vector3.zero;
+            var dir = !esperar && d.magnitude > 0.5f ? d.normalized : Vector3.zero;
             // Trabado contra algo: rodear.
             var paso = j.transform.position - previa; paso.y = 0f; previa = j.transform.position;
             if (dir != Vector3.zero && paso.magnitude < 2f * dt) quieto += dt; else quieto = 0f;
