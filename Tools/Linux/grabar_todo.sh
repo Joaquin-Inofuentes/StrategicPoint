@@ -11,7 +11,7 @@ esac; shift; done
 O=${O:-$B/out}; mkdir -p "$O"
 
 # modo | tope en segundos de video | capitulo del video | argumentos extra
-LISTA='menu|8|Menu principal|
+LISTA='menu|12|Menu principal|
 tutorial|420|Tutorial|
 n1.sindios|300|Nivel 1 (sin modo dios)|-sindios
 n1|420|Nivel 1|

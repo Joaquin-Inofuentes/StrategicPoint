@@ -7,7 +7,7 @@ n=$1; tope=$2; B=${3:-/opt/spbuild2}; O=${4:-$B/out}; [ $# -ge 4 ] && shift 4 ||
 mkdir -p "$O"; export DISPLAY=:55
 m=${n%%.*}; extra=("$@")
 case $m in bandera_*) extra+=(-mapa "${m#bandera_}"); m=bandera;; esac
-pgrep -f 'Xvfb :55' >/dev/null || { rm -f /tmp/.X55-lock /tmp/.X11-unix/X55; nohup Xvfb :55 -screen 0 1280x720x24 >/dev/null 2>&1 & }
+pgrep -f 'Xvfb :55' >/dev/null || { rm -f /tmp/.X55-lock /tmp/.X11-unix/X55; nohup Xvfb :55 -screen 0 960x540x24 >/dev/null 2>&1 & }
 for i in $(seq 30); do [ -S /tmp/.X11-unix/X55 ] && break; sleep 1; done; sleep 1
 rm -f "$O/$n".video.mp4* "$O/$n".mp4 "$O/$n".log   # nunca dar por buena una grabacion anterior
 pactl info >/dev/null 2>&1 || { pulseaudio --start --exit-idle-time=-1 ${SP_PULSE_ARGS}; pactl load-module module-null-sink sink_name=v >/dev/null; pactl set-default-sink v; }

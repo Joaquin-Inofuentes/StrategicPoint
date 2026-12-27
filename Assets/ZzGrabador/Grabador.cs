@@ -25,7 +25,7 @@ namespace SP.Grabacion
         public float Velocidad { get; private set; } = 1f;
 
         string salida;
-        int fps = 12, cuadros, errores, canales = 2, hz;
+        int fps = 12, espera, cuadros, errores, canales = 2, hz;
         float tope = 300f, colaFinal = -1f;
         bool cerrado;
         string resultado = "TOPE se llego al tope sin terminar";
@@ -64,6 +64,7 @@ namespace SP.Grabacion
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            Screen.SetResolution(960, 540, FullScreenMode.Windowed);
             Time.captureFramerate = fps;
             log = new StreamWriter(salida + ".log", false, new UTF8Encoding(false)) { AutoFlush = true };
             Application.logMessageReceived += AlLog;
@@ -122,16 +123,16 @@ namespace SP.Grabacion
         {
             if (ffmpeg == null)
             {
+                if (++espera < 3) return;   // el cambio de resolucion tarda unos cuadros
                 ancho = Screen.width & ~1; alto = Screen.height & ~1;
                 cuadro = new Texture2D(ancho, alto, TextureFormat.RGB24, false);
                 var psi = new ProcessStartInfo("ffmpeg",
-                    $"-nostdin -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {ancho}x{alto} -r {fps} -i pipe:0 -vf vflip -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p \"{salida}\"")
+                    $"-y -loglevel error -f rawvideo -pix_fmt rgb24 -s {ancho}x{alto} -r {fps} -i pipe:0 -vf vflip -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p \"{salida}\"")
                 { UseShellExecute = false, RedirectStandardInput = true };
-                // ProcessStartInfo cierra stdin si se pide -nostdin: la entrada va por pipe:0.
-                psi.Arguments = psi.Arguments.Replace("-nostdin ", "");
                 ffmpeg = Process.Start(psi);
                 entrada = ffmpeg.StandardInput.BaseStream;
             }
+            if (Screen.width < ancho || Screen.height < alto) return;
             cuadro.ReadPixels(new Rect(0, 0, ancho, alto), 0, 0, false);
             var crudo = cuadro.GetRawTextureData<byte>().ToArray();
             entrada.Write(crudo, 0, crudo.Length);
