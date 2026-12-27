@@ -41,6 +41,7 @@ namespace SP.Bestiario
         public float Aturdido { get; private set; }
         public float Escudo { get; private set; }
         public float Amague { get; private set; }   // segundos del aviso de ataque en curso
+        public bool Preparando => Amague > 0f || fase == 1 || avisoHabilidad > 0f;   // esta avisando algo
         public int Golpes { get; private set; }     // ataques ejecutados
         public int Usos { get; private set; }       // veces que actuo la habilidad
         public SupervivienteZombi Presa { get; private set; }

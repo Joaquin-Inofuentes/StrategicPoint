@@ -47,9 +47,10 @@ namespace SP.EditorTools
         static readonly Vector3[] Ronda = { new Vector3(3.5f, 0f, 3.5f), new Vector3(0f, 0f, 8f), new Vector3(-3.5f, 0f, 3.5f), Vector3.zero };
 
         // Tres iguales y dos salados comunes (la horda que reciben las auras) contra un tirador, con una barricada baja en el medio y una columna.
-        // 'responde': aplica la respuesta declarada. 'camina': hace una ronda fija (pisa lo que quede en el piso). Si no, quieto de frente.
+        // D3: el bot camina una ronda y dispara de frente; con 'responde' ejecuta ademas las jugadas declaradas por la ficha.
+        // D2: quieto de frente, o 'camina' (ronda fija, pisa lo que quede en el piso).
         // 'remate': a los 6 s los tres caen de golpe (una granada), para ver lo que hacen al morir aun los que un solo tirador no llega a matar.
-        static Resultado Combate(FichaDeEnemigo f, float distancia, bool responde, bool camina = false, bool remate = false)
+        static Resultado Combate(FichaDeEnemigo f, float distancia, bool responde, bool camina = false, bool remate = false, bool deFrenteYAndando = false)
         {
             var r = new Resultado();
             using (var s = new Sala(raiz =>
@@ -67,7 +68,18 @@ namespace SP.EditorTools
                     comun.Aparecer(new Vector3(k == 0 ? -3.5f : 3.5f, 0f, distancia + 3f));
                 }
                 int crias = 0, paso = 0;
-                float agarrado = 0f;
+                float agarrado = 0f, empujon = 0f;
+                int tiros = 0;
+                // Las jugadas declaradas por la ficha (solo el que responde).
+                var que = Tactica.Nada;
+                float lejos = 0f, cerca = float.MaxValue;
+                if (responde)
+                    foreach (var m in f.Maniobras)
+                    {
+                        que |= m.Que;
+                        if ((m.Que & Tactica.Lejos) != 0) lejos = Mathf.Max(lejos, m.Metros);
+                        if ((m.Que & Tactica.Cerca) != 0) cerca = Mathf.Min(cerca, m.Metros);
+                    }
                 CampoDePeligros.AlPedirCrias = (donde, n) =>
                 {
                     for (int k = 0; k < n && crias < 30; k++, crias++)
@@ -83,29 +95,46 @@ namespace SP.EditorTools
                 float recarga = 0.5f, t = 0f;
                 for (; t < SegundosDeArena; t += PasoDeArena)
                 {
-                    var blanco = Blanco(o, propios);
+                    var blanco = Blanco(o, propios, que, tiros);
                     if (blanco != null)
                     {
                         var v = blanco.transform.position - o.transform.position; v.y = 0f;
                         if (v.sqrMagnitude > 0.01f) o.transform.rotation = Quaternion.LookRotation(v);
                     }
-                    if (responde && o.AgarradoPor == null) o.Arrastrar(Respuesta(f, o, blanco, propios) * (SupervivienteZombi.Velocidad * PasoDeArena));
+                    if (deFrenteYAndando)
+                    {
+                        // Los dos caminan la misma ronda, a la velocidad del jugador y sin mirar al enemigo; la respuesta la cambia solo cuando declara algo.
+                        if (o.AgarradoPor == null)
+                        {
+                            var hacia = Ronda[paso % Ronda.Length] - o.transform.position; hacia.y = 0f;
+                            if (hacia.magnitude < 0.4f) paso++;
+                            var jugada = responde ? Respuesta(f, o, blanco, propios, que, lejos, cerca) : Vector3.zero;
+                            var dir = jugada.sqrMagnitude > 0.01f ? Vector3.ClampMagnitude(jugada, 1f) : hacia.normalized;
+                            o.Arrastrar(dir * (SupervivienteZombi.Velocidad * PasoDeArena));
+                        }
+                        empujon -= PasoDeArena;
+                        if ((que & Tactica.Empujar) != 0 && empujon <= 0f && blanco != null && blanco.Salud.IsAlive
+                            && Vector3.ProjectOnPlane(blanco.transform.position - o.transform.position, Vector3.up).magnitude < Empujon)
+                        { blanco.Empujar(o.transform.position); empujon = SupervivienteZombi.SegundosEntreEmpujones; }
+                    }
                     else if (camina && o.AgarradoPor == null)
                     {
                         var hacia = Ronda[paso % Ronda.Length] - o.transform.position; hacia.y = 0f;
                         if (hacia.magnitude < 0.4f) paso++;
                         else o.Arrastrar(hacia.normalized * (SupervivienteZombi.Velocidad * 0.6f * PasoDeArena));
                     }
-                    // "Un compañero lo suelta pegandole fuerte": la respuesta declarada contra el cable.
+                    // "Que un compañero le pegue fuerte": la jugada declarada contra el cable.
                     agarrado = o.AgarradoPor != null ? agarrado + PasoDeArena : 0f;
-                    if (responde && agarrado > 0.8f) { o.AgarradoPor.Salud.TakeDamage(o.AgarradoPor.Mitigar(SupervivienteZombi.DanoPorTiro, o.transform.position), -1); agarrado -= DisparoCada; }
+                    if ((que & Tactica.Companero) != 0 && agarrado > 0.8f) { o.AgarradoPor.Salud.TakeDamage(o.AgarradoPor.Mitigar(SupervivienteZombi.DanoPorTiro, o.transform.position), -1); agarrado -= DisparoCada; }
                     recarga -= PasoDeArena;
-                    // Rafagas de 4 s con 2,5 s de pausa: sin pausa no se veria nada de lo que depende de dejar descansar.
-                    if (blanco != null && recarga <= 0f && t % 6.5f < 4f)
+                    // Rafagas de 4 s con 2,5 s de pausa (sin pausa no se veria lo que depende de dejar descansar), salvo que la jugada pida otra cosa.
+                    bool dispara = (que & Tactica.SinPausa) != 0 || t % 6.5f < 4f;
+                    if (blanco != null && (que & Tactica.EsperarCerca) != 0 && Vector3.Distance(blanco.transform.position, o.transform.position) > 10f) dispara = false;
+                    if (blanco != null && recarga <= 0f && dispara)
                     {
-                        recarga = DisparoCada;
+                        recarga = (que & Tactica.Espaciado) != 0 ? InfectadoDeBestiario.SegundosCerrado + 0.05f : DisparoCada;
                         var ojos = o.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
-                        if (Vision.Libre(ojos, blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco)) blanco.Salud.TakeDamage(blanco.Mitigar(SupervivienteZombi.DanoPorTiro, ojos), -1);
+                        if (Vision.Libre(ojos, blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco)) { blanco.Salud.TakeDamage(blanco.Mitigar(SupervivienteZombi.DanoPorTiro, ojos), -1); tiros++; }
                     }
                     if (remate && t >= 6f) { remate = false; foreach (var z in propios) if (z.Salud.IsAlive) z.Salud.TakeDamage(z.Salud.Current, -1); }
                     s.Paso(PasoDeArena);
@@ -125,61 +154,62 @@ namespace SP.EditorTools
             return r;
         }
 
-        // El mas cercano de los que se pueden tirar; el que tiene agarrado al tirador o levanta/cura a los otros va primero.
-        static Infectado Blanco(SupervivienteZombi o, List<InfectadoDeBestiario> propios)
+        // El mas cercano de los que se pueden tirar (y el que lo tiene agarrado, primero). Con jugadas declaradas, a quien elegir antes o despues.
+        static Infectado Blanco(SupervivienteZombi o, List<InfectadoDeBestiario> propios, Tactica que, int tiros)
         {
             if (o.AgarradoPor != null && o.AgarradoPor.Salud.IsAlive) return o.AgarradoPor;
             Infectado mejor = null; float md = float.MaxValue;
             foreach (var z in Infectado.Vivos)
             {
-                if (!z.Salud.IsAlive || z.Ignorable) continue;
-                float d = (z.transform.position - o.transform.position).sqrMagnitude;
+                bool sombra = (que & Tactica.Sombras) != 0 && BestiarioEnOlas.SombraTirable(z);
+                if (!z.Salud.IsAlive || z.Ignorable && !sombra) continue;
+                float d = (z.transform.position - o.transform.position).magnitude;
+                bool propio = z is InfectadoDeBestiario;
+                if (propio && (que & Tactica.Primero) != 0) d -= 100f;
+                if (propio && (que & Tactica.Ultimo) != 0) d += 100f;
+                if ((que & Tactica.Repartir) != 0) d += ((z.Id + tiros) % 3) * 50f;
                 if (d < md) { md = d; mejor = z; }
             }
             return mejor;
         }
 
-        // Hacia donde caminar aplicando los counters declarados por sus modulos (TextosDeModulo).
-        static Vector3 Respuesta(FichaDeEnemigo f, SupervivienteZombi o, Infectado blanco, List<InfectadoDeBestiario> propios)
+        const float Empujon = 1.7f;
+
+        // Hacia donde lleva la respuesta (cero: nada que hacer ahora, sigue la ronda). SOLO las jugadas que declara la ficha (FichaDeEnemigo.Maniobras).
+        static Vector3 Respuesta(FichaDeEnemigo f, SupervivienteZombi o, Infectado blanco, List<InfectadoDeBestiario> propios, Tactica que, float lejos, float cerca)
         {
+            bool Usa(Tactica t) => (que & t) != 0;
             Vector3 pos = o.transform.position, ir = Vector3.zero;
-            // Salir de lo marcado, de los charcos, telas y minas, y de la trayectoria de lo que vuela.
             foreach (var p in CampoDePeligros.Activos)
             {
                 Vector3 d = pos - p.Pos; d.y = 0f;
-                if (p.Tipo == TipoDePeligro.Proyectil)
-                {
-                    Vector3 lado = Vector3.Cross(Vector3.up, p.Vel.normalized);
-                    if (d.magnitude < 6f) ir += lado * (Vector3.Dot(d, lado) >= 0f ? 2f : -2f);
-                }
-                else if (d.magnitude < p.Radio + 0.8f) ir += (d.sqrMagnitude > 0.01f ? d.normalized : Vector3.right) * 3f;
+                bool sale = p.Tipo == TipoDePeligro.Marca && Usa(Tactica.SalirDeMarcas) || (p.Tipo == TipoDePeligro.Charco || p.Tipo == TipoDePeligro.Fuego) && Usa(Tactica.SalirDeCharcos)
+                    || p.Tipo == TipoDePeligro.Telarana && Usa(Tactica.SalirDeTelas) || p.Tipo == TipoDePeligro.Mina && Usa(Tactica.EvitarMinas);
+                if (sale && d.magnitude < p.Radio + 0.8f) ir += (d.sqrMagnitude > 0.01f ? d.normalized : Vector3.right) * 3f;
             }
-            if (blanco == null) return Vector3.ClampMagnitude(ir, 1f);
-            Vector3 a = pos - blanco.transform.position; a.y = 0f;
-            float dist = a.magnitude;
-            Vector3 lejos = dist > 0.01f ? a / dist : Vector3.back, costado = Vector3.Cross(Vector3.up, lejos);
-            // Distancia que pide la respuesta: lejos de lo que pega de cerca; cerca de lo que de lejos no se deja tirar.
-            var ataque = InfectadoDeBestiario.Ataques[(int)f.Ataque];
-            float quiere = ataque.Alcance <= 3f || f.Ataque == Ataque.Estalla ? 7f : f.Ataque == Ataque.Rocia || f.Ataque == Ataque.Grito ? ataque.Alcance + 1.5f : 8f;
-            if (f.Locomocion == Locomocion.Fijo && (f.Ataque == Ataque.Rocia || f.Ataque == Ataque.Grito)) quiere = ataque.Alcance * 2f + 1.5f;   // de sitio fijo pegan al doble
-            if (f.Defensa == Defensa.Lejania) quiere = Mathf.Min(quiere, 8.5f);
-            if (f.Defensa == Defensa.Sigilo) quiere = Mathf.Min(quiere, 6.5f);
-            if (f.Defensa == Defensa.Espinas) quiere = Mathf.Max(quiere, 5f);
-            if (dist < quiere - 0.5f) ir += lejos * 1.5f;
-            else if (dist > quiere + 1.5f) ir -= lejos;
-            // Coraza de frente y nuca: se rodea. Grito y rayo: al costado / detras de la columna. Saltos y embestidas: paso al costado.
-            if (f.Defensa == Defensa.Frente || f.Defensa == Defensa.Nuca || f.Ataque == Ataque.Grito) ir += costado * 1.5f;
-            var cargando = f.Ataque == Ataque.Rayo || f.Ataque == Ataque.Cable ? propios.FirstOrDefault(z => z.Salud.IsAlive && z.Amague > 0f) : null;
-            if (cargando != null)   // cortar la linea de vista del que este cargando, sea o no el blanco
+            var avisando = propios.FirstOrDefault(z => z.Salud.IsAlive && z.Preparando);
+            if (blanco != null)
             {
-                Vector3 detras = Columna + (Columna - cargando.transform.position).normalized * 1.4f - pos; detras.y = 0f;
-                if (detras.magnitude > 0.3f) ir += detras.normalized * 3f; else return Vector3.ClampMagnitude(ir, 0.2f);
+                Vector3 a = pos - blanco.transform.position; a.y = 0f;
+                float dist = a.magnitude;
+                Vector3 fuera = dist > 0.01f ? a / dist : Vector3.back, costado = Vector3.Cross(Vector3.up, fuera);
+                if (Usa(Tactica.Lejos) && dist < lejos) ir += fuera * 1.5f;
+                if (Usa(Tactica.Cerca) && dist > cerca) ir -= fuera * 1.5f;
+                if (Usa(Tactica.Rodear)) ir += costado * 1.5f;
+                if (Usa(Tactica.Costado)) ir += costado;
+                if (Usa(Tactica.CostadoAlPreparar) && avisando != null) ir += costado * 2f;
+                if (Usa(Tactica.AtrasAlPreparar) && avisando != null) ir += fuera * 3f;
+                if (Usa(Tactica.LejosAlRematar) && blanco.Salud.Current <= SupervivienteZombi.DanoPorTiro && dist < 8f) ir += fuera * 3f;
             }
-            if (f.Locomocion == Locomocion.Embiste || f.Locomocion == Locomocion.Salta || f.Locomocion == Locomocion.Rueda || f.Ataque == Ataque.Escupe || f.Ataque == Ataque.Lluvia || f.Habilidad == Habilidad.Mina) ir += costado;
-            // No quedar arrinconado: al acercarse al borde, volver hacia el centro por el costado.
-            Vector3 borde = new Vector3(pos.x, 0f, pos.z);
-            if (borde.magnitude > 20f) ir += (-borde.normalized + Vector3.Cross(Vector3.up, borde.normalized)) * 2f;
-            return Vector3.ClampMagnitude(ir, 1f);
+            var cubrirse = Usa(Tactica.Cubrirse) ? avisando : null;
+            if (cubrirse == null && Usa(Tactica.CubrirseAlRematar) && blanco != null && blanco.Salud.Current <= SupervivienteZombi.DanoPorTiro) cubrirse = blanco as InfectadoDeBestiario;
+            if (cubrirse != null)
+            {
+                Vector3 detras = Columna + (Columna - cubrirse.transform.position).normalized * 1.4f - pos; detras.y = 0f;
+                if (detras.magnitude > 0.3f) ir += detras.normalized * 3f;
+            }
+            if (new Vector3(pos.x, 0f, pos.z).magnitude > 20f) ir += new Vector3(-pos.x, 0f, -pos.z).normalized * 2f;   // no quedar arrinconado
+            return ir;
         }
 
         static FichaDeEnemigo Sin(FichaDeEnemigo f, int casilla) => new FichaDeEnemigo
@@ -213,10 +243,11 @@ namespace SP.EditorTools
 
         static string SinRespuesta(FichaDeEnemigo f)
         {
-            int quieto = 0, responde = 0;
-            foreach (var d in Distancias) { quieto += Combate(f, d, false).Dano; responde += Combate(f, d, true).Dano; }
-            if (quieto == 0) return "no llega a lastimar al que dispara quieto";
-            return responde <= quieto * 0.75f ? null : $"la respuesta no alcanza ({responde} contra {quieto})";
+            if (f.FuegoDirecto) return null;   // los cuenta TOT-BES-RESPUESTA contra el tope del 15 %
+            int deFrente = 0, responde = 0;
+            foreach (var d in Distancias) { deFrente += Combate(f, d, false, deFrenteYAndando: true).Dano; responde += Combate(f, d, true, deFrenteYAndando: true).Dano; }
+            if (deFrente == 0) return "no llega a lastimar al que dispara de frente";
+            return responde <= deFrente * 0.75f ? null : $"la respuesta no alcanza ({responde} contra {deFrente})";
         }
 
         const string ArchivoDeConteo = "Assets/_Project/Resources/Bestiario/conteo.txt";
@@ -275,8 +306,16 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas")]
-        static List<string> TotRespuesta() => Fallan(2);
+        [Coherencia("TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho")]
+        static List<string> TotRespuesta()
+        {
+            var f = Fallan(2);
+            var t = CatalogoDeEnemigos.Todos;
+            int directos = t.Count(x => x.FuegoDirecto);
+            Debug.Log($"[Bestiario] fuego directo: {directos} de {t.Count}");
+            if (directos > t.Count * 0.15f) f.Add($"«fuego directo» en {directos} de {t.Count}: pasa del 15 %");
+            return f;
+        }
 
         [Coherencia("TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia")]
         static List<string> TotSilueta()
