@@ -48,7 +48,8 @@ namespace SP.Vida.Tropa
         public void Medir()
         {
             float tobillo = Mathf.Min(PieD.position.y, PieI.position.y);
-            AlturaDeTobillo = Mathf.Clamp(tobillo - Piso, 0.04f, 0.2f);
+            // El tobillo queda ~7,5 cm sobre la suela. No se mide contra el piso: al armar el cuerpo el juego todavia no lo apoyo.
+            AlturaDeTobillo = 0.075f;
             // La coronilla queda aprox. 0,13 m (escalado) sobre el hueso de la cabeza.
             Alto = Mathf.Max(1f, Cabeza.position.y + 0.14f * Cabeza.lossyScale.y - (tobillo - AlturaDeTobillo));
         }

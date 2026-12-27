@@ -13,6 +13,7 @@ namespace SP.Vida.Tropa
         public readonly RigHumano Rig;
         public readonly FamiliaDeVista Familia;
         public readonly Equipo Equipo;
+        public Vector3 Rumbo = Vector3.forward;     // hacia donde se desplaza, en el espacio del soldado
 
         static readonly Dictionary<string, FamiliaDeVista> familias = new Dictionary<string, FamiliaDeVista>(StringComparer.Ordinal);
         readonly List<string> clips = new List<string>(SP.Vida.Clips.Base);
@@ -108,6 +109,8 @@ namespace SP.Vida.Tropa
             else
             {
                 Familia.Porte(Ficha, t, metros, ref p);
+                if (clip == SP.Vida.Clips.Caminar) Pisar(ref p, metros, 0.9f, 0.6f, 0.1f);
+                else if (clip == SP.Vida.Clips.Correr) Pisar(ref p, metros, 1.9f, 0.34f, 0.18f);
                 if (clip == SP.Vida.Clips.Dano)
                 {
                     // Resorte amortiguado: sacudon del torso y la cabeza que vuelve solo.
@@ -115,6 +118,31 @@ namespace SP.Vida.Tropa
                     p.torsoX -= 28f * r; p.torsoZ += 14f * r; p.cabezaX -= 16f * r;
                 }
             }
+        }
+
+        // Marcha por metros recorridos: el pie apoyado retrocede exactamente lo que avanza el cuerpo (no patina) y el otro
+        // vuela hacia adelante. ciclo = metros por dos pasos; apoyo = fraccion del ciclo en el suelo.
+        void Pisar(ref PoseSoldado p, float metros, float ciclo, float apoyo, float alzada)
+        {
+            float h = Rig.Alto, fase = Mathf.Repeat(metros / ciclo, 1f);
+            var rumbo = Rumbo.sqrMagnitude > 0.01f ? Rumbo.normalized : Vector3.forward;
+            p.caida += 0.025f;
+            Pie(ref p.pieD, fase, 0.065f, rumbo, ciclo, apoyo, alzada, h);
+            Pie(ref p.pieI, Mathf.Repeat(fase + 0.5f, 1f), -0.065f, rumbo, ciclo, apoyo, alzada, h);
+        }
+
+        static void Pie(ref PoseSoldado.Pie pie, float f, float x, Vector3 rumbo, float ciclo, float apoyo, float alzada, float h)
+        {
+            float medio = ciclo * apoyo * 0.5f, z, y = 0f;
+            if (f < apoyo) z = medio - f * ciclo;
+            else
+            {
+                float s = (f - apoyo) / (1f - apoyo);
+                z = Mathf.Lerp(-medio, medio, PoseSoldado.Suave(s));
+                y = Mathf.Sin(s * Mathf.PI) * alzada;
+            }
+            var p = new Vector3(x * h, y, 0f) + rumbo * z;
+            pie.Poner(p.x / h, p.y / h, p.z / h);
         }
 
         public void Destruir() => Equipo.Destruir();

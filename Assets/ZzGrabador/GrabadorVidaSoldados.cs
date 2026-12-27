@@ -27,8 +27,9 @@ public partial class Grabador
         public readonly HashSet<string> estados = new HashSet<string>();
         public readonly HashSet<string> clips = new HashSet<string>();
         public float atacarDesde = -1f, anticipacion = -1f;
+        public string dondeGira = "";
         Quaternion[] giros; readonly Vector3[] pies = new Vector3[2]; readonly bool[] apoyado = new bool[2];
-        Vector3 antes; bool hay; string clipAntes; float cambio;
+        Vector3 antes; bool hay; string clipAntes, clipAnterior; float cambio;
 
         public void Cuadro(SoldadoVivo v, float dt, int disparos)
         {
@@ -41,7 +42,7 @@ public partial class Grabador
             if (v.Clip == Clips.Atacar && atacarDesde < 0f) atacarDesde = Time.time;
             if (v.Clip != Clips.Atacar && disparos == 0) atacarDesde = -1f;
             if (disparos > 0 && anticipacion < 0f && atacarDesde >= 0f) anticipacion = Time.time - atacarDesde;
-            if (v.Clip != clipAntes) { clipAntes = v.Clip; cambio = 0f; }
+            if (v.Clip != clipAntes) { clipAnterior = clipAntes; clipAntes = v.Clip; cambio = 0f; }
             cambio += dt;
             bool vivo = v.Yo.Health.IsAlive;
             var huesos = c.Huesos;
@@ -50,7 +51,11 @@ public partial class Grabador
             {
                 var q = huesos[i].localRotation;
                 // Velocidad de giro llevada a 30 cuadros por segundo (regla 5).
-                if (hay && vivo) giroMax = Mathf.Max(giroMax, Quaternion.Angle(giros[i], q) / Mathf.Max(1f, dt * 30f));
+                if (hay && vivo)
+                {
+                    float g = Quaternion.Angle(giros[i], q) / Mathf.Max(1f, dt * 30f);
+                    if (g > giroMax) { giroMax = g; dondeGira = huesos[i].name + " " + clipAnterior + ">" + v.Clip + " " + cambio.ToString("0.00"); }
+                }
                 giros[i] = q;
             }
             for (int i = 0; i < 2; i++)
@@ -70,36 +75,37 @@ public partial class Grabador
         }
     }
 
-    Camera camaraBanco; TextMesh cartelBanco;
+    Camera camaraBanco; RotuloDeBanco rotuloBanco;
 
     void Encuadrar(Arena a, float dt)
     {
         var s = a.Sujeto.transform.position;
-        var min = s; var max = s;
-        foreach (var e in a.Enemigos) if (e != null) { min = Vector3.Min(min, e.transform.position); max = Vector3.Max(max, e.transform.position); }
-        foreach (var e in a.Aliados) if (e != null) { min = Vector3.Min(min, e.transform.position); max = Vector3.Max(max, e.transform.position); }
-        var centro = Vector3.Lerp(s, (min + max) * 0.5f, 0.45f);
-        float largo = Mathf.Max(max.z - min.z, (max.x - min.x) * 0.8f);
-        float d = Mathf.Clamp(4.2f + largo * 0.55f, 4.2f, 26f);
-        var destino = centro + new Vector3(d * 0.85f, 0.8f + d * 0.33f, d * 0.55f);
+        var suma = Vector3.zero; int n = 0;
+        foreach (var e in a.Enemigos) if (e != null) { suma += e.transform.position; n++; }
+        foreach (var e in a.Aliados) if (e != null) { suma += e.transform.position; n++; }
+        var hacia = n > 0 ? suma / n - s : Vector3.forward;
+        hacia.y = 0f;
+        float lejos = hacia.magnitude;
+        hacia = lejos > 0.1f ? hacia / lejos : Vector3.forward;
+        var lado = Vector3.Cross(Vector3.up, hacia);
+        // Sin nadie mas: plano cercano de tres cuartos. Con otros: detras y al costado del sujeto, mirando hacia ellos.
+        Vector3 destino, mira;
+        if (n == 0) { destino = s + new Vector3(3.2f, 1.1f, 2.6f); mira = s + Vector3.up * 0.1f; }
+        else
+        {
+            float d = Mathf.Clamp(3.6f + lejos * 0.16f, 3.6f, 9f);
+            destino = s + lado * d * 0.85f - hacia * d * 0.55f + Vector3.up * (0.9f + d * 0.28f);
+            mira = s + hacia * Mathf.Min(lejos * 0.4f, 8f);
+        }
         var t = camaraBanco.transform;
         t.position = Vector3.Lerp(t.position, destino, 1f - Mathf.Exp(-4f * dt));
-        var mira = Quaternion.LookRotation(centro + Vector3.up * 0.2f - t.position);
-        t.rotation = Quaternion.Slerp(t.rotation, mira, 1f - Mathf.Exp(-6f * dt));
+        t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(mira - t.position), 1f - Mathf.Exp(-6f * dt));
     }
 
     void Cartel(string texto)
     {
-        if (cartelBanco == null)
-        {
-            cartelBanco = new GameObject("CartelDeBanco", typeof(TextMesh)).GetComponent<TextMesh>();
-            cartelBanco.transform.SetParent(camaraBanco.transform, false);
-            cartelBanco.transform.localPosition = new Vector3(-0.66f, 0.37f, 1f);
-            cartelBanco.font = SP.Presentation.FuentesBelicas.Para(0);
-            cartelBanco.GetComponent<MeshRenderer>().sharedMaterial = cartelBanco.font.material;
-            cartelBanco.fontSize = 48; cartelBanco.characterSize = 0.0052f; cartelBanco.anchor = TextAnchor.UpperLeft; cartelBanco.color = Color.white;
-        }
-        cartelBanco.text = texto;
+        if (rotuloBanco == null) rotuloBanco = camaraBanco.gameObject.AddComponent<RotuloDeBanco>();
+        rotuloBanco.texto = texto;
     }
 
     IEnumerator VidaSoldados()
@@ -228,6 +234,7 @@ public partial class Grabador
         bool ok = erroresDeTipo == 0 && m.metros > 4f && m.clips.Contains(Clips.Caminar) && m.clips.Contains(Clips.Correr) && cumplido && muerte && dano
                   && m.pieMin > -0.05f && desliza <= 25f;
         var inv = CultureInfo.InvariantCulture;
+        detalle += $" giro[{m.dondeGira}] cabezaMuerto={cabeza.y:0.00}";
         EscribirFila(ruta, f, string.Join("\t", f.Codigo, f.Id, f.Familia, erroresDeTipo.ToString(), m.metros.ToString("0.0", inv),
             string.Join(",", m.estados), (m.pieMin * 100f).ToString("0.0", inv), desliza.ToString("0", inv), m.giroMax.ToString("0", inv),
             m.anticipacion.ToString("0.00", inv), disparos.ToString(), cumplido ? "SI" : "NO", detalle.Replace('\t', ' '), muerte && dano ? "SI" : "NO",
@@ -245,5 +252,19 @@ public partial class Grabador
         lineas.Sort(StringComparer.Ordinal);
         lineas.Insert(0, CabeceraVida);
         File.WriteAllLines(ruta, lineas);
+    }
+}
+
+// Cartel del video de la tropa (IMGUI: entra en la captura de pantalla).
+public sealed class RotuloDeBanco : MonoBehaviour
+{
+    public string texto = "";
+    GUIStyle estilo;
+    void OnGUI()
+    {
+        if (estilo == null) estilo = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.UpperLeft, wordWrap = true, padding = new RectOffset(10, 10, 6, 6) };
+        estilo.normal.textColor = Color.white;
+        float ancho = Screen.width - 24f;
+        GUI.Box(new Rect(12f, 10f, ancho, estilo.CalcHeight(new GUIContent(texto), ancho)), texto, estilo);
     }
 }

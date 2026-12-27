@@ -95,6 +95,7 @@ namespace SP.Vida.Tropa
             float m = d.magnitude;
             if (m > 2f) m = 0f;
             metros += m;
+            if (m > 0.001f && Cuerpo != null) Cuerpo.Rumbo = transform.InverseTransformDirection(d / m);
             Velocidad = Mathf.MoveTowards(Velocidad, dt > 0f ? m / dt : 0f, 20f * dt);
 
             string nuevo;
