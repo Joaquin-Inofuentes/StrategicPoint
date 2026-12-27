@@ -21,7 +21,7 @@ namespace SP.Zombis
         bool ventilando;
 
         public override int Capitulo => 5;
-        public override string TituloDelCapitulo => "CAPITULO 5 · GALERÍA 9";
+        public override string TituloDelCapitulo => "CAPITULO 5 · GALERIA 9";
         public override Toma[] Intro => HistoriaDeLaLinea.IntroDeLaGaleria;
         public override Toma[] Final => HistoriaDeLaLinea.FinalDeLaGaleria;
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1.2f, 5.05f, 103f), new Vector3(0.9f, 5.05f, 102.6f), new Vector3(-2.8f, 5.05f, 104f), new Vector3(2.6f, 5.05f, 103.8f) };
