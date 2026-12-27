@@ -245,6 +245,35 @@ namespace SP.EditorTools
             return null;
         });
 
+        // En los extremos del arco (y en el medio) la linea de tiro no cruza ninguna pieza del vehiculo propio.
+        static string Libre<T>(Vector2 rumbo, Vector2 elevacion) where T : Secuencia => ConMision<T>(s =>
+        {
+            foreach (var r in new[] { rumbo.x, rumbo.x * 0.5f, 0f, rumbo.y * 0.5f, rumbo.y })
+                foreach (var e in new[] { elevacion.x, 0f, elevacion.y })
+                {
+                    s.Paso(new Control { Rumbo = r, Elevacion = e }, DtSec);
+                    var d = s.Camara.transform.forward;
+                    var tiro = new Ray(s.BocaDelArma + d * 0.05f, d);
+                    foreach (var pieza in s.VehiculoPropio.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        // En la caja local de la pieza, para no inflar las piezas giradas.
+                        var t = pieza.transform;
+                        var local = new Ray(t.InverseTransformPoint(tiro.origin), t.InverseTransformDirection(tiro.direction));
+                        if (pieza.GetComponent<MeshFilter>().sharedMesh.bounds.IntersectRay(local, out float dist) && dist < 6f)
+                            return $"{s.Id}: con rumbo {r:0} y elevacion {e:0} el tiro cruza {pieza.name}";
+                    }
+                }
+            return null;
+        });
+
+        [Coherencia("TOT-SEC-ARCO-PROPIO el tiro no atraviesa el vehiculo propio en todo el arco")]
+        static List<string> SecuenciasArcoPropio() => new[]
+        {
+            Libre<MisionMoto>(new Vector2(-75f, 75f), new Vector2(-30f, 20f)),
+            Libre<MisionLancha>(new Vector2(-110f, 110f), new Vector2(-25f, 22f)),
+            Libre<MisionArtillero>(new Vector2(-70f, 70f), new Vector2(-60f, 8f)),
+        }.Where(x => x != null).ToList();
+
         [Coherencia("TOT-SEC-ARCO el arma nunca apunta fuera de su arco")]
         static List<string> SecuenciasArco() => new[]
         {

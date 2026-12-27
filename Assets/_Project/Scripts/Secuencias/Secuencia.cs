@@ -349,6 +349,10 @@ namespace SP.Secuencias
         // De donde salen las balas propias.
         protected virtual Vector3 Boca => Camara.transform.position + Camara.transform.forward * 1.5f - Camara.transform.up * 0.45f;
 
+        // Vehiculo propio y arma: el tiro nunca debe cruzarlos (lo comprueba TOT-SEC-ARCO).
+        public abstract Transform VehiculoPropio { get; }
+        public Vector3 BocaDelArma => Boca;
+
         public Blanco EnLaMira(out float distancia)
         {
             Vector3 o = Camara.transform.position, d = Camara.transform.forward;

@@ -15,6 +15,7 @@ namespace SP.Secuencias
         public override float Meta => 6000f;
         public override float[] PuntosDeControl => new[] { 1000f, 2000f, 3000f, 4000f, 5000f };
         protected override string Motor => "moto";
+        public override Transform VehiculoPropio => moto;
         public override string Marcador => $"{velocidad * 3.6f:0} km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar";
         protected override Vector2 LimiteDeElevacion => new Vector2(-30f, 20f);
         protected override float UmbralDeEsquiva => 1.4f;
