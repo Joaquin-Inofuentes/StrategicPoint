@@ -119,3 +119,7 @@ El rótulo ZAPADOR que queda tras la placa de efectos es de `Assets/ZzGrabador`.
 ### Archivos fuera de mis carpetas, además de los ya anotados
 `Presentation/PantallaDeResultado.cs` (orden de la placa), `Historia/GuionDeCampana.cs` (índices de avisos de N3 y N4),
 `Editor/ChecksCoherencia.{Nivel3,NivelN4}.cs` (listas de fases).
+
+### Portón final de la tercera tanda (`f766c0dc`, con `coord-total` fusionada)
+Compila, suite OK, coherencia 367/367, ChecksTotal 84/84. El script termina en FALLA por "repositorio sucio": la corrida modifica
+`P_Soldier_Base.prefab` y `bestiario_siluetas.png`. Ninguno se versionó; no toqué el prefab en mis commits.
