@@ -16,3 +16,10 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 | `Zombis/Olas/BotDeOlas.cs` | habilidad en campos públicos (mismos valores por defecto) y `Retroceso` (0 por defecto) | novato/medio/experto |
 
 `SimMoba` usa `SP.Adaptativa.IPalancasDeRival`; si el MOBA cambia, lo único que conoce su interior es `S/Adaptativa/MedibleMoba.cs`.
+
+## Verificado (tras fusionar la principal en 03c61d3b)
+
+- `TOT-DDA-`: 9 pasan; `ACERCA` y `BANDA` fallan con la medición de `dda.md`.
+- `COH-MOBA` 6/6 y `COH-ZOL` 9/9 pasan. `COH-ZOM` se corrió antes de fusionar: falló solo `COH-ZOM-01` (`Rts/RtsAuto.cs`, `Rts/RtsControles.cs` escriben el reloj).
+- Suite (`HeadlessTestRunner.RunAll`): FALLA 4 checks, ninguno por líneas de sub02 (no agrega `Find`, `Camera.main` ni `Resources.Load`): `Resources.Load` en `Historia/EscenaDeHistoria.cs` y `Ambiente/Peligros/KitDeAmbiente.cs`; `Transform.Find` 157 de 144; búsquedas globales 41 de 39; `Find` por cuadro 1 de 0.
+- `TOT-DDA-` juega 50 partidas de olas: suma 2–3 min a `CorrerTodos`.
