@@ -63,3 +63,17 @@ Sobre `coord-total` 86e72506 las vias terminan solas (con graficos 45-79 s, con 
 cuelgue de sub18; supongo que uso una version con el bot oscilando (hasta 420 s de juego con render por software), sin confirmar.
 Ahora cierra siempre: a los 300 s reales (`-ambtope`) escribe FALLO y sale con 1 (probado con `-ambtope 5`).
 
+## CharacterController y rayos (corrige la primera entrega)
+Medido en 6000.6.2f1. **En Play no pasa** (6 combinaciones: mismo cuadro, tras 5 pasos de fisica y tras Move, todas vistas).
+En **modo edicion**: (a) cambiar `center` tras `AddComponent` -> ni `Raycast` ni `OverlapSphere` lo ven (`height`/`radius` solos si);
+(b) tras `Move`, ningun CC se ve donde esta hasta `Physics.Simulate`.
+| Donde | Que ajusta | Efecto |
+|---|---|---|
+| `Zombis/NivelZombi.cs:167` | height, radius | (a) no. (b) si, en pruebas en modo edicion |
+| `Zombis/Olas/ArenaDeOlas.cs:105` | height, radius | idem |
+| `Zombis/Editor/BuilderZombiPrototipo.cs:62` | height, radius | se guarda en la escena; sin efecto |
+| `Bestiario/Editor/ChecksCoherencia.Bestiario.cs:125` | height, radius | (a) no |
+| `Editor/BlockoutArtDresser.cs:678,910` | center incluido | herramienta de armado de escenas; lo guardado se recarga bien (no medido aparte) |
+| MOBA | no usa CharacterController | - |
+Ninguna falla observada en esos modulos por esto. Riesgo concreto: una prueba en modo edicion que busque supervivientes por fisica
+despues de moverlos no los encuentra (por ejemplo, un peligro de ambiente con `Afectables`).
