@@ -80,7 +80,10 @@ def pasada(arbol, escenas, nombre, cuadros):
                    "SP.EditorTools.MedirEscenas.Correr", "-escenarios", ",".join(lista), "-salida", salida, "-cuadros", str(cuadros),
                    env=dict(os.environ, XVFB=entorno.get("XVFB", "")))
         if r.returncode != 0:
-            fallas.append("la pasada %s%s termino con exit %d (ver %s/Logs/cola)" % (nombre, sufijo, r.returncode, arbol))
+            detalle = "la pasada %s%s termino con exit %d (ver %s/Logs/cola)" % (nombre, sufijo, r.returncode, arbol)
+            if not leer(os.path.join(salida, "resumen.tsv")):   # no midio nada (no compila, no abre): seguir una hora no sirve
+                sys.exit("FALLA " + detalle)
+            fallas.append(detalle)
     if arbol == ARBOL_BASE:   # jugar reescribe materiales y registros; en HEAD los devuelve porton.sh
         git(ARBOL_BASE, "checkout", "-q", "--", "Assets", "Registros")
         git(ARBOL_BASE, "clean", "-qfd", "Registros")

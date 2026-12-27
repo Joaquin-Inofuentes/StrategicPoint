@@ -200,7 +200,7 @@ namespace SP.EditorTools
         static void Preparar()
         {
             // "-hilosnav <n>": cuantos hilos usa el rehorneado (0: todos), para medir el antes y el despues.
-            if (int.TryParse(Arg("-hilosnav", ""), out var hilos)) SP.Core.NavMeshViva.HilosDeHorneado = hilos;
+            if (int.TryParse(Arg("-hilosnav", ""), out var hilos)) typeof(SP.Core.NavMeshViva).GetField("HilosDeHorneado")?.SetValue(null, hilos);   // por reflexion: rendimiento.py compila esta herramienta tambien en el commit base
             if (actual.Preparar == null) return;
             pasoDelJuego = actual.Preparar();
         }
