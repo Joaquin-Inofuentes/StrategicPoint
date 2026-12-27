@@ -66,7 +66,7 @@ namespace SP.Vfx
         // ---------- RTS ----------
         public static void OrdenRts(Vector3 punto, bool ataque) { if (Activo) Vfx.Orden(punto, ataque); }
         public static void ObraLista(Vector3 pos, float radio) { if (Activo) Vfx.Habilidad(HabilidadVfx.OndaDeChoque, pos, radio * 1.6f, new Color(0.4f, 0.95f, 0.6f)); }
-        public static void Derrumbe(Vector3 pos, float radio) { if (Activo) Vfx.Explosion(ExplosionVfx.Grande, pos, Mathf.Clamp(radio * 0.6f, 1f, 2.5f)); }
+        public static void Derrumbe(Vector3 pos, float radio) { if (Activo) Vfx.Explosion(ExplosionVfx.Media, pos, Mathf.Clamp(radio * 0.4f, 0.8f, 1.5f)); }
 
         // ---------- clima ----------
         public static void Tornado(Transform embudo, float radio)
