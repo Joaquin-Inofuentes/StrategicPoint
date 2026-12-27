@@ -1,3 +1,4 @@
+using SP.UI;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -73,7 +74,15 @@ namespace SP.Ambiente
             return t;
         }
 
-        static string Mayus(string s) => s.ToUpperInvariant().Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U');
+        // sub06: se pedia cada cuadro; cada texto distinto se convierte una sola vez.
+        static readonly System.Collections.Generic.Dictionary<string, string> mayusculas = new System.Collections.Generic.Dictionary<string, string>();
+        static string Mayus(string s)
+        {
+            if (s == null) return "";
+            if (!mayusculas.TryGetValue(s, out var m)) mayusculas[s] = m = s.ToUpperInvariant().Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U');
+            return m;
+        }
+        readonly System.Text.StringBuilder texto = new System.Text.StringBuilder(128);
 
         public void Golpe(float f) => golpe = Mathf.Min(0.5f, golpe + f);
 
@@ -85,7 +94,8 @@ namespace SP.Ambiente
             vida.rectTransform.sizeDelta = new Vector2(260f * f, 16f);
             vida.color = f > 0.4f ? new Color(0.35f, 0.9f, 0.4f) : new Color(1f, 0.3f, 0.2f);
             dano.color = new Color(0.7f, 0f, 0f, golpe * 0.6f + (f < 0.3f ? 0.12f : 0f));
-            estado.text = j.Recargando > 0f ? "RECARGANDO..." : j.Balas + " / " + JugadorAmbiente.Cargador;
+            texto.Clear(); if (j.Recargando > 0f) texto.Append("RECARGANDO..."); else texto.Num(j.Balas).Append(" / ").Num(JugadorAmbiente.Cargador);
+            TextoSinBasura.Poner(estado, texto);
             bool jugando = n.Estado == EstadoAmbiente.Jugando;
             objetivo.text = jugando ? Mayus(n.TextoDelObjetivo()) : "";
             fondoObjetivo.enabled = jugando;
@@ -96,7 +106,7 @@ namespace SP.Ambiente
             {
                 float ang = Vector3.SignedAngle(Quaternion.Euler(0f, j.Rumbo, 0f) * Vector3.forward, w, Vector3.up);
                 string hacia = Mathf.Abs(ang) < 45f ? "de espalda" : Mathf.Abs(ang) > 135f ? "de frente" : ang > 0f ? "hacia la derecha >>>" : "<<< hacia la izquierda";
-                viento.text = Mayus("VIENTO " + Mathf.RoundToInt(w.magnitude * 3.6f) + " km/h " + hacia);
+                texto.Clear().Append("VIENTO ").Num(Mathf.RoundToInt(w.magnitude * 3.6f)).Append(" KM/H ").Append(Mayus(hacia)); TextoSinBasura.Poner(viento, texto);
             }
             else viento.text = "";
             if (!jugando) viento.text = "";

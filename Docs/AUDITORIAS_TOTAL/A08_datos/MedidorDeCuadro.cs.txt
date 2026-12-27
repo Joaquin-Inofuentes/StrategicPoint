@@ -1,0 +1,92 @@
+// Herramienta temporal de auditoria (sub09, A08). No se versiona.
+// -audperf <archivo>: por escena, costo de CPU por cuadro de la simulacion (scripts + fisica + navegacion), hilo principal entero
+// y basura por cuadro, con ProfilerRecorder. No cambia nada del juego.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Profiling;
+using Unity.Profiling.LowLevel.Unsafe;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public sealed class MedidorDeCuadro : MonoBehaviour
+{
+    static readonly string[] Sim =
+    {
+        "Update.ScriptRunBehaviourUpdate", "FixedUpdate.ScriptRunBehaviourFixedUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate",
+        "Update.ScriptRunDelayedDynamicFrameRate", "FixedUpdate.ScriptRunDelayedFixedFrameRate", "FixedUpdate.PhysicsFixedUpdate", "PreUpdate.AIUpdate",
+        "PreLateUpdate.DirectorUpdateAnimationBegin", "PreLateUpdate.DirectorUpdateAnimationEnd",
+    };
+
+    sealed class Datos { public List<float> sim = new List<float>(), hilo = new List<float>(), gc = new List<float>(), escala = new List<float>(), soldados = new List<float>(); }
+
+    string archivo, escena = "";
+    float desde;
+    readonly List<ProfilerRecorder> sim = new List<ProfilerRecorder>();
+    ProfilerRecorder hilo, gc;
+    readonly Dictionary<string, Datos> porEscena = new Dictionary<string, Datos>();
+    float proximoVolcado;
+    string encontrados = "";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Crear()
+    {
+        var a = Environment.GetCommandLineArgs();
+        int i = Array.IndexOf(a, "-audperf");
+        if (i < 0 || i + 1 >= a.Length || FindFirstObjectByType<MedidorDeCuadro>() != null) return;
+        var go = new GameObject("MedidorDeCuadro(auditoria)");
+        DontDestroyOnLoad(go);
+        go.AddComponent<MedidorDeCuadro>().archivo = a[i + 1];
+    }
+
+    void Start()
+    {
+        var disponibles = new List<ProfilerRecorderHandle>();
+        ProfilerRecorderHandle.GetAvailable(disponibles);
+        foreach (var h in disponibles)
+        {
+            var d = ProfilerRecorderHandle.GetDescription(h);
+            if (Array.IndexOf(Sim, d.Name) >= 0) { var r = new ProfilerRecorder(h, 1); r.Start(); sim.Add(r); encontrados += d.Name + " "; }
+        }
+        hilo = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", 1);
+        gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 1);
+        Debug.Log("[AUD] MedidorDeCuadro: marcadores " + sim.Count + " de " + Sim.Length + ": " + encontrados + " hilo=" + hilo.Valid + " gc=" + gc.Valid);
+    }
+
+    void LateUpdate()
+    {
+        string actual = SceneManager.GetActiveScene().name;
+        if (actual != escena) { escena = actual; desde = Time.realtimeSinceStartup + 4f; }
+        if (Time.realtimeSinceStartup < desde || Time.timeScale <= 0f) return;
+        if (!porEscena.TryGetValue(escena, out var d)) porEscena[escena] = d = new Datos();
+        long ns = 0;
+        foreach (var r in sim) ns += r.LastValue;
+        d.sim.Add(ns / 1e6f);
+        d.hilo.Add(hilo.Valid ? hilo.LastValue / 1e6f : -1f);
+        d.gc.Add(gc.Valid ? gc.LastValue : -1f);
+        d.escala.Add(Time.timeScale);
+        if (Time.frameCount % 30 == 0 || d.soldados.Count == 0) d.soldados.Add(FindObjectsByType<Animator>(FindObjectsSortMode.None).Length);
+        if (Time.realtimeSinceStartup >= proximoVolcado) { proximoVolcado = Time.realtimeSinceStartup + 5f; Volcar(); }
+    }
+
+    static float P(List<float> v, float p) { if (v.Count == 0) return -1f; var o = v.OrderBy(x => x).ToList(); return o[Mathf.Clamp((int)(p * (o.Count - 1)), 0, o.Count - 1)]; }
+
+    void Volcar()
+    {
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        using (var w = new StreamWriter(archivo, false))
+        {
+            w.WriteLine("escena\tcuadros\tsim_p50_ms\tsim_p95_ms\tsim_max_ms\thilo_p50_ms\thilo_p95_ms\tgc_p50_bytes\tgc_p95_bytes\tcuadros_sin_basura\tescala_p50\tanimadores_p50\tmarcadores");
+            foreach (var k in porEscena)
+            {
+                var d = k.Value;
+                w.WriteLine(string.Join("\t", k.Key, d.sim.Count.ToString(), P(d.sim, .5f).ToString("0.00", c), P(d.sim, .95f).ToString("0.00", c), P(d.sim, 1f).ToString("0.00", c),
+                    P(d.hilo, .5f).ToString("0.00", c), P(d.hilo, .95f).ToString("0.00", c), P(d.gc, .5f).ToString("0", c), P(d.gc, .95f).ToString("0", c),
+                    d.gc.Count(x => x == 0f).ToString(), P(d.escala, .5f).ToString("0.00", c), P(d.soldados, .5f).ToString("0", c), sim.Count.ToString()));
+            }
+        }
+    }
+
+    void OnDestroy() { try { Volcar(); } catch { } foreach (var r in sim) r.Dispose(); hilo.Dispose(); gc.Dispose(); }
+}

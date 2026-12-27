@@ -71,11 +71,13 @@ namespace SP.Rts
             var mapas = new Button[RtsMapa.Nombres.Length];
             var dificultades = new Button[RtsAjustes.Dificultades.Length];
             var descripcion = Titulo("", 16, 25f, 26f);
+            var reglas = Titulo("", 15, -108f, 24f);
             void Pintar()
             {
                 for (int i = 0; i < mapas.Length; i++) mapas[i].GetComponent<Image>().color = i == RtsAjustes.Mapa ? new Color(0.2f, 0.5f, 0.3f) : new Color(0.2f, 0.26f, 0.34f);
                 for (int i = 0; i < dificultades.Length; i++) dificultades[i].GetComponent<Image>().color = i == RtsAjustes.Dificultad ? new Color(0.62f, 0.4f, 0.14f) : new Color(0.2f, 0.26f, 0.34f);
                 descripcion.text = RtsMapa.Crear(RtsAjustes.Mapa).Descripcion;
+                reglas.text = PerfilDeIA.Todos[RtsAjustes.Dificultad].Resumen;
             }
             Titulo("MAPA", 18, 115f, 26f);
             for (int i = 0; i < mapas.Length; i++)

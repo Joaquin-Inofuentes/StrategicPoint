@@ -15,6 +15,7 @@ namespace SP.Rts
     public static class RtsAjustes
     {
         public static int Mapa;
+        public static bool BasesInvertidas;   // solo la partida automatica (-rtsinvertir): separa ventaja de bando de la de posicion
         public static int Dificultad = 1;
         public static readonly string[] Dificultades = { "FACIL", "NORMAL", "DIFICIL" };
     }
@@ -81,6 +82,7 @@ namespace SP.Rts
             Projectile.BandosIguales = true;     // y sin las ventajas solo azules: cabeza, repliegue del herido y dano a vehiculos
             AiBrain.IAPausada = false;
             Mapa = RtsMapa.Crear(mapa);
+            if (RtsAjustes.BasesInvertidas) (Mapa.Bases[0], Mapa.Bases[1]) = (Mapa.Bases[1], Mapa.Bases[0]);
             raiz = new GameObject("RTS").transform;
             var arena = new GameObject("Escenario").transform;
             arena.SetParent(raiz, false);
@@ -132,6 +134,7 @@ namespace SP.Rts
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
                 Projectile.BandosIguales = false;
+                AiBrain.IAPausada = false;       // Terminar() la pausa: sin esto los otros modos quedan quietos (A02-68)
             }
         }
 
@@ -145,11 +148,13 @@ namespace SP.Rts
             if (Terminada || dt <= 0f) return;
             Tiempo += dt;
             TickEdificios(dt);
+            // A08-10: lo que sobra del intervalo se guarda (antes se descartaba y todo iba mas lento segun los cuadros por segundo).
             relojDeOrdenes -= dt;
-            if (relojDeOrdenes <= 0f)
+            if (relojDeOrdenes <= 0.0001f)
             {
-                float paso = Mathf.Max(IntervaloDeOrdenes, dt);
-                relojDeOrdenes = IntervaloDeOrdenes;
+                // Un cuadro mas largo que dos intervalos se cobra entero de una vez.
+                float paso = -relojDeOrdenes < IntervaloDeOrdenes ? IntervaloDeOrdenes : IntervaloDeOrdenes - relojDeOrdenes;
+                relojDeOrdenes += paso;
                 for (int i = Unidades.Count - 1; i >= 0; i--) TickUnidad(Unidades[i], paso);
             }
             relojDeNiebla -= dt;
@@ -454,6 +459,8 @@ namespace SP.Rts
         }
 
         // ------------------------------------------------------------ niebla y mejoras
+        readonly List<Renderer> dibujosDeVeta = new List<Renderer>(16);
+
         public void ActualizarNiebla()
         {
             for (int i = 0; i < 2; i++)
@@ -469,7 +476,10 @@ namespace SP.Rts
             foreach (var e in Edificios) e.Ocultar(!RevelarTodo && e.Bando != Vista && !mia.Explorado(e.Posicion));
             foreach (var y in Yacimientos)
                 if (y.Objeto != null)
-                    foreach (var r in y.Objeto.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = !RevelarTodo && !mia.Explorado(y.Posicion);
+                    {
+                    y.Objeto.GetComponentsInChildren(dibujosDeVeta);
+                    foreach (var r in dibujosDeVeta) r.forceRenderingOff = !RevelarTodo && !mia.Explorado(y.Posicion);
+                }
         }
 
         // Municion del que pega y blindaje del que recibe, en el factor de dano de cada uno.

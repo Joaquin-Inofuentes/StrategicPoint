@@ -1,5 +1,6 @@
 # Comprobaciones que porton.sh --rapido saltea (3 s o mas en porton7). La corrida completa las ejecuta TODAS.
 # Formato: id segundos-medidos. TOT-INT-ESCENAS tarda 9 s y se queda en la rapida (escenas rotas).
+# Las cinco TOT-BES-FIRMA/RASGO/RESPUESTA/SILUETA/CONTEO salen de una sola evaluacion (~70 s): se saltean juntas o no sirve.
 COH-MOBA-08 312
 TOT-BES-CONTEO 75
 TOT-MOBA-PARTIDA 47
@@ -29,3 +30,6 @@ TOT-GOAP-MODOS 3
 TOT-SEC-CONTROL 3
 TOT-BES-FIRMA 69
 TOT-SEC-DURACION 37
+TOT-BES-RASGO 68
+TOT-BES-RESPUESTA 68
+TOT-BES-SILUETA 68

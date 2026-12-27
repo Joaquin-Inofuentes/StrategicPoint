@@ -94,3 +94,36 @@ Si sus copias también están rotas: el terreno se regenera con `FondoDelMundoBu
 
 ## Última medición
 `porton5`: 0 errores CS, suite OK, coherencia 306 con 0 fallas, `ChecksTotal` 30 con 0. Marcó "repositorio sucio" solo por el `.meta` de la prueba recién creada, ya versionado. La coherencia pasó de ~2 a ~10 minutos tras la última integración.
+
+## Tercera vuelta: portón
+| Pedido | Qué quedó | Medido |
+|---|---|---|
+| Rojas conocidas | `linea_base.tsv`: `clave, id, dueña, commit`. Falla solo una roja **no** listada o pruebas que desaparecen; avisa si una listada ya pasa | `porton7`: OK con `TOT-BES-RESPUESTA` (sub14) |
+| `SesionLog` | el bloque de 5 s se corta si cambia la escena; `COH-LOG-01/02` reproducen la `MissingReferenceException` sin el guardia | rojo → verde |
+| Estado entre pruebas | `GuardaDeEstado`: reinicia los registros estáticos antes de cada prueba; la que deja cambiado `IAPausada`, `timeScale`, modo dios, regeneración o dificultad falla con su nombre (`COH-GUARDA-01`) | ninguna de las actuales deja un interruptor cambiado; 59 dejan coberturas/actores (línea `[Estado]` del log). No reproduje que `COH-NIV-N3-05` deje `IAPausada` |
+| Rápida / completa | `porton.sh <et> --rapido` saltea las de `coherencia_lentas.txt` (32) y `ChecksTotal`; sin opción corren todas | rápida **234 s**; completa **1362 s** (coherencia 826 s) |
+
+Para el integrador: la rápida **no** corre las 32 lentas (entre ellas la evaluación D1–D4 del bestiario y las partidas MOBA y de vehículos); un cambio en esos módulos solo se ve en la completa. Al agregar una prueba de más de 3 s, sumarla a la lista. `COH-MOBA-08` sola tarda ~5 minutos: si su dueña la acorta, la completa baja mucho.
+
+La suite además reescribía `P_Soldier_Base.prefab` (campo nuevo `CuerpoDeGoap`): ahora lo respalda y restaura.
+
+## A08-01 (presupuesto §13, primer renglón)
+| Pedido | Estado |
+|---|---|
+| (a) herramienta por escena versionada | la tiene sub06 (`MedirEscenas`, `claude/sub06-rendimiento`); no la copié. **Falta integrarla** |
+| (b) línea base por escena | `rendimiento_base.tsv`: copia congelada de la medición de sub06 sobre `2ec99a9e` (36 escenas). No es la de E0, que nunca se midió. Basura: columnas `gc_*` de ese archivo |
+| (c) prueba con los umbrales del plan | `TOT-REN-MEDIANA` (mediana ≤ base +15 %, p95 ≤ 16 ms). Probada: verde con la base, roja con +20 % y con p95 17,5, roja sin medición |
+| portón | la completa borra la medición vieja, corre `MedirEscenas` si está en el árbol y la prueba la lee; la rápida no mide |
+
+Hoy queda **roja** en esta rama (dueña sub06): no hay medición versionada hasta integrar la suya. Sin probar de punta a punta el paso de medición del portón. Riesgo: sub06 midió p95 de Operación entre 11,65 y 16,28 ms en cinco corridas, y hay escenas con mediana de ~0,4 ms, así que el +15 % puede parpadear; no lo aflojé. La basura por cuadro la juzgan las `TOT-REN-*` de sub06, no esta.
+
+### De punta a punta (sobre `claude/coord-total` 8e066223)
+`porton.sh <et> --rendimiento`: 36 escenas, 997 s, repositorio limpio. **`TOT-REN-MEDIANA` roja: 34 escenas pasan de +15 %** (razón mediana contra la base 1,37; datos en `sub08_rendimiento_rend1.tsv`). Todas con p95 ≤ 16 ms en esta corrida.
+- Que `menu` (+35 %) y `galeria_vfx` (+43 %), sin simulación de combate, suban igual indica que la diferencia es sobre todo **de máquina** (la base la midió sub06 en otro contenedor). No lo demostré midiendo `2ec99a9e` aquí.
+- Entre dos corridas en esta misma máquina, las seis primeras escenas variaron hasta 13 % (operacion 10,19 → 9,22; gameplay 4,60 → 4,07).
+- **No re-congelé la base**: el umbral solo tiene sentido si base y medición salen de la misma máquina. Decisión pendiente de quien integra: medir la base en la máquina del portón.
+- En la coherencia normal la prueba compara la medición versionada de sub06 contra su propia copia: **pasa sin demostrar nada** hasta que se vuelva a medir.
+
+Otros arreglos de esta vuelta: la primera corrida cayó con SIGSEGV en Dominio y mi paso no lo marcaba (ahora dos tandas y falla si cae); la medición ensuciaba materiales y `Registros/` (ahora los devuelve); `--guardar` duplicaba cada roja como `SIN-DUEÑA`.
+
+Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas listadas con dueña.
