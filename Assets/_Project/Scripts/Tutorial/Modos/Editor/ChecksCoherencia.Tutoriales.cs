@@ -203,7 +203,7 @@ namespace SP.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(go); Peligro.Activos.Clear(); }
         }
 
-        const float DtAmb = 1f / 30f;
+        const float TutDtAmb = 1f / 30f;
 
         static void TutUbicar(NivelAmbiente n, Vector3 donde)
         {
@@ -215,7 +215,7 @@ namespace SP.EditorTools
         }
 
         static void TutMando(NivelAmbiente n, Vector2 mover = default, bool disparar = false, bool usar = false) =>
-            n.Paso(new MandoAmbiente { mover = mover, disparar = disparar, usar = usar }, DtAmb);
+            n.Paso(new MandoAmbiente { mover = mover, disparar = disparar, usar = usar }, TutDtAmb);
 
         static void TutUsar(NivelAmbiente n, SP.Ambiente.Interaccion i) { TutUbicar(n, i.Donde); TutMando(n, usar: true); }
 
