@@ -13,12 +13,13 @@ namespace SP.Ambiente
         public Vector3 Direccion = Vector3.right;
         public float VientoBase = 3f, VientoDeRafaga = 16f;
         public float EmpujeBase = 0.6f, EmpujeDeRafaga = 4.2f;     // m/s sobre los cuerpos al descubierto
-        public float SegundosDeCalma = 6f, SegundosDeAviso = 1.8f, SegundosDeRafaga = 3.5f;
+        public float SegundosDeCalma = 5f, SegundosDeAviso = 3f, SegundosDeRafaga = 3.5f;
         public Vector3 Centro, Tamano = new Vector3(200f, 30f, 200f);
         public float AlcanceDeAbrigo = 2.5f;
         public int DanoDeObjeto = 8;
         public int Objetos = 16;
-        public bool Niebla = true;
+        public bool Niebla = true, Lluvia = true;
+        public System.Func<Vector3, bool> Abrigado;   // zonas techadas del nivel: ahi no hay viento ni golpes
 
         public FaseDelHuracan Fase { get; private set; }
         public float Intensidad { get; private set; }   // 0 calma .. 1 rafaga
@@ -41,7 +42,8 @@ namespace SP.Ambiente
         }
 
         public float Fuerza => Mathf.Lerp(VientoBase, VientoDeRafaga, Intensidad);
-        public override Vector3 VientoEn(Vector3 p) => Contiene(p) ? Direccion.normalized * Fuerza : Vector3.zero;
+        public bool Expuesto(Vector3 p) => Contiene(p) && (Abrigado == null || !Abrigado(p));
+        public override Vector3 VientoEn(Vector3 p) => Expuesto(p) ? Direccion.normalized * Fuerza : Vector3.zero;
 
         public bool ACubierto(Health h)
         {
@@ -51,7 +53,7 @@ namespace SP.Ambiente
 
         public override string Aviso(Vector3 p)
         {
-            if (!Contiene(p)) return null;
+            if (!Expuesto(p)) return null;
             return Fase == FaseDelHuracan.Aviso ? "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED" : Fase == FaseDelHuracan.Rafaga ? "RAFAGA" : null;
         }
 
@@ -60,6 +62,7 @@ namespace SP.Ambiente
             var d = Direccion.normalized;
             lluvia = KitDeAmbiente.Particulas(transform, "Lluvia", new Color(0.7f, 0.78f, 0.9f, 0.5f), 900, 750f, 0.9f, 0.05f);
             var sh = lluvia.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40f, 1f, 40f);
+            var er = lluvia.emission; er.enabled = Lluvia;
             var v = lluvia.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
             v.x = d.x * 8f; v.y = -20f; v.z = d.z * 8f;
             var r = lluvia.GetComponent<ParticleSystemRenderer>();
@@ -92,6 +95,12 @@ namespace SP.Ambiente
             voz.spatialBlend = 0f;
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (voz != null && Application.isPlaying) voz.Play();
+        }
+
         Vector3 Sortear(bool cualquiera)
         {
             var d = Direccion.normalized;
@@ -118,6 +127,7 @@ namespace SP.Ambiente
 
             var d = Direccion.normalized;
             var camara = Camara();
+            SP.Vfx.VfxModos.Lluvia(camara, Centro.y, total);
             lluvia.transform.position = camara + Vector3.up * 12f - d * 7f;
             hojas.transform.position = camara - d * 8f;
             var em = hojas.emission; em.rateOverTime = 15f + 90f * Intensidad;
@@ -133,6 +143,7 @@ namespace SP.Ambiente
                 if (Intensidad > 0.5f && total > pegoHasta[i] && Contiene(donde[i]))
                     foreach (var h in Afectables.EnCaja(donde[i], new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity, alcanzados))
                     {
+                        if (!Expuesto(h.transform.position)) continue;
                         Danar(h, DanoDeObjeto); Impactos++; pegoHasta[i] = total + 1.5f;
                         KitDeAmbiente.Estallido(donde[i], new Color(0.5f, 0.4f, 0.25f, 0.9f), 14, 4f, 0.15f, 0.5f);
                         break;
@@ -142,7 +153,7 @@ namespace SP.Ambiente
             // Empuje sobre los cuerpos: se consulta alrededor de la camara y en el centro de la zona (lo lejano no se ve ni importa).
             float empuje = Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
             foreach (var h in Afectables.EnRadio(new Vector3(camara.x, Centro.y, camara.z), 45f, alcanzados))
-                if (Contiene(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
+                if (Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
 
             relampago -= dt;
             if (relampago <= -7f - (float)azar.NextDouble() * 6f) { relampago = 0.35f; trueno = 0.9f; }

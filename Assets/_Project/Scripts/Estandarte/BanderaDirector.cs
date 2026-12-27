@@ -90,6 +90,7 @@ namespace SP.Estandarte
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
             Iniciar();
             Desplegar();
+            SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
@@ -106,7 +107,7 @@ namespace SP.Estandarte
             hudDeTienda = GetComponent<DominioHud>();
             if (hudDeTienda == null) hudDeTienda = gameObject.AddComponent<DominioHud>();
             hudDeTienda.Configurar(TeamId.Player, Tablero, Economia, puntos, Tienda, mandoPropio);
-            var barra = hudDeTienda.Raiz != null ? hudDeTienda.Raiz.Find("Barra") : null;
+            var barra = hudDeTienda.BarraDelMarcador;
             if (barra != null) barra.gameObject.SetActive(false);   // el marcador es el de banderas
             var hud = GetComponent<HudDeBandera>();
             if (hud == null) hud = gameObject.AddComponent<HudDeBandera>();

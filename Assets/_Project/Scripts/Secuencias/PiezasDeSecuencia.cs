@@ -135,7 +135,7 @@ namespace SP.Secuencias
                 if (n >= 4) { tri.AddRange(new[] { n - 4, n - 2, n - 3, n - 3, n - 2, n - 1 }); }
                 if (zz >= z1) break;
             }
-            var malla = new Mesh { name = nombre, indexFormat = IndexFormat.UInt32 };
+            var malla = new Mesh { name = nombre, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
             malla.SetVertices(v); malla.SetTriangles(tri, 0); malla.RecalculateNormals(); malla.RecalculateBounds();
             KitDeEnemigo.Pieza(padre, nombre, malla, m, Vector3.zero);
         }
@@ -170,7 +170,7 @@ namespace SP.Secuencias
             {
                 foreach (var p in partes)
                 {
-                    var malla = new Mesh { name = "Sembrado", indexFormat = IndexFormat.UInt32 };
+                    var malla = new Mesh { name = "Sembrado", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
                     malla.CombineMeshes(p.Value.ToArray(), true, true);
                     KitDeEnemigo.Pieza(padre, "Sembrado", malla, p.Key.Item1, Vector3.zero);
                 }

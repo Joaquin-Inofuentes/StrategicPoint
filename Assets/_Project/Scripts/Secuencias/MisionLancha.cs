@@ -8,20 +8,21 @@ namespace SP.Secuencias
     // Persecucion por el rio con el arma de proa: escoltas, nidos en la orilla, minas, y al final la barcaza que se lleva los codigos.
     public sealed class MisionLancha : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoLancha.Iniciar(this);
         public override string Id => "lancha";
         public override string Titulo => "RÍO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
-        public override float Meta => 1700f;
-        public override float[] PuntosDeControl => new[] { 560f, 1150f };
+        public override float Meta => 4600f;
+        public override float[] PuntosDeControl => new[] { 920f, 1840f, 2760f, 3680f };
         protected override string Motor => "lancha";
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
-        protected override float UmbralDeEsquiva => 1.8f;
+        protected override float UmbralDeEsquiva => 2.4f;
         public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "[A/D] timón  [W/S] acelerar";
 
         const float MedioRio = 13f, VidaDelJefe = 90f;
 
-        public sealed class Mina { public float Z, X; public bool Tocada; }
+        public sealed class Mina { public float Z, X; public bool Tocada, Suelta; }
         public readonly List<Mina> Minas = new List<Mina>();
 
         Transform lancha, barcazaDeAdorno;
@@ -148,7 +149,7 @@ namespace SP.Secuencias
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.7f, -0.4f)).localRotation = Quaternion.Euler(0f, 180f, 0f);
             float z = Avance + 90f, edad0 = (float)azar.NextDouble() * 6f;
             t.position = Punto(z, carril);
-            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 3f, Dano = 8f, Alcance = 70f, Persistente = true };
+            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 12f, Alcance = 70f, Persistente = true };
             b.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + distancia, (velocidad + 14f) * dt);
@@ -167,7 +168,7 @@ namespace SP.Secuencias
             Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
             Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
-            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 5f, Cadencia = 2.6f, Dano = 7f, Alcance = 75f });
+            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 5f, Cadencia = 2.4f, Dano = 11f, Alcance = 75f });
         }
 
         void Jefe()
@@ -176,14 +177,14 @@ namespace SP.Secuencias
             float z = Avance + 75f;
             t.position = Punto(z, 0f);
             float proximaMina = 4f;
-            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 8f, Alcance = 90f, Persistente = true, Objetivo = true };
+            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 12f, Alcance = 90f, Persistente = true, Objetivo = true };
             jefe.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + 36f, (velocidad + 8f) * dt);
                 float x = Mathf.Sin(yo.Edad * 0.45f) * 5f;
                 t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 2.5f) * 0.1f), Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 8f, 0f));
                 proximaMina -= dt;
-                if (proximaMina <= 0f) { proximaMina = 4.5f; Minas.Add(new Mina { Z = z - 9f, X = x }); Sembrar(Minas[Minas.Count - 1]); }
+                if (proximaMina <= 0f) { proximaMina = 4.5f; Minas.Add(new Mina { Z = z - 9f, X = x, Suelta = true }); Sembrar(Minas[Minas.Count - 1]); }
                 Estela(Punto(z - 9f, x, 0.05f));
                 if (yo.Vida < VidaDelJefe * 0.5f) { yo.Cadencia = 1.7f; if ((int)(yo.Edad * 8f) % 3 == 0) Particula(yo.Posicion, 0.6f, 2f, 1f, Vector3.up * 3f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f)); }
             };
@@ -203,7 +204,7 @@ namespace SP.Secuencias
             b.Mover = (yo, dt) =>
             {
                 t.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
-                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(24f); Destruir(yo); }
+                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Destruir(yo); }
             };
             b.AlMorir = _ => m.Tocada = true;
             Sumar(b);
@@ -215,7 +216,7 @@ namespace SP.Secuencias
         {
             float quiere = 18f + control.Marcha * 5f;
             velocidad = Mathf.MoveTowards(velocidad, quiere, 8f * dt);
-            Lateral = Mathf.Clamp(Lateral + control.Lado * 8f * dt, -MedioRio + 2f, MedioRio - 2f);
+            Lateral = Mathf.Clamp(Lateral + control.Lado * 6.5f * dt, -MedioRio + 2f, MedioRio - 2f);
             Avance += velocidad * dt;
             // Las minas fijas aparecen a medida que se acerca; las que suelta la barcaza ya entran sembradas.
             while (sembradas < Minas.Count && (Minas[sembradas].Z < Avance + 130f || jefe != null && jefe.Vivo))
@@ -224,6 +225,7 @@ namespace SP.Secuencias
                 if (!m.Tocada && m.Z > Avance + 10f && !Sembrada(m)) Sembrar(m);
             }
             Colocar();
+            SP.Vfx.VfxModos.Seguir(lancha, SP.Vfx.EstelaVfx.Agua, 1.8f);
             estela -= dt;
             if (estela <= 0f)
             {
@@ -259,6 +261,7 @@ namespace SP.Secuencias
             var q = Quaternion.Euler(-elevacion, rumbo, 0f);
             // De pie detras del arma de proa: el cañon gira con la mira.
             Vector3 arma = lancha.position + Vector3.up * 1.7f + Vector3.forward * 0.5f;
+            if (Comodidad) arma.y = 1.7f;
             Camara.transform.SetPositionAndRotation(arma - q * Vector3.forward * 1.6f + Vector3.up * 0.7f, q);
             if (canon == null) canon = Canon();
             canon.SetPositionAndRotation(arma, q);
@@ -280,7 +283,7 @@ namespace SP.Secuencias
             Lateral = 0f; velocidad = 16f; control = default; jefe = null;
             // Se quitan las minas que solto la barcaza y se vuelven a armar las del recorrido.
             sembradas = 0;
-            Minas.RemoveAll(m => m.Z > Meta + 400f);
+            Minas.RemoveAll(m => m.Suelta);
             foreach (var m in Minas) if (m.Z >= Avance) m.Tocada = false;
             Colocar();
         }
@@ -315,9 +318,9 @@ namespace SP.Secuencias
             {
                 float k = Mathf.Abs(x - Lateral) * 0.3f + Mathf.Abs(x) * 0.05f;
                 foreach (var m in Minas)
-                    if (!m.Tocada && m.Z > Avance - 3f && m.Z < Avance + 30f && Mathf.Abs(x - m.X) < 2.8f) k += 100f;
+                    if (!m.Tocada && Visto(m.Z) && m.Z > Avance - 3f && m.Z < Avance + 30f && Mathf.Abs(x - m.X) < 2.8f) k += 100f;
                 foreach (var b in Blancos)
-                    if (b.Vivo && b.Aviso >= 0f && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.3f) k += 10f;
+                    if (Advertido(b) && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.3f) k += 10f;
                 if (k < costo) { costo = k; mejor = x; }
             }
             c.Lado = Mathf.Clamp((mejor - Lateral) * 2f, -1f, 1f);

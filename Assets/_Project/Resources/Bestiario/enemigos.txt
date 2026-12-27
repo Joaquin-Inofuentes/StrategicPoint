@@ -1,5 +1,5 @@
 # Bestiario de Sal Negra. id|nombre|silueta|adorno|paleta|locomocion|ataque|defensa|habilidad|muerte|lema
-salinero|Salinero|Encorvado|Cristales|salmuera|Camina|Zarpa|Nada|Ninguna|Cae|El peon de la mina que nunca salio del turno
+salinero|Salinero|Encorvado|Cristales|salmuera|Camina|Zarpa|Nada|Mina|Trampa|El peon de la mina que nunca salio del turno
 pregonero|Pregonero|Encorvado|Campana|oxido|Camina|Grito|Nada|Llama|Alarido|Repite a gritos el ultimo aviso de evacuacion
 farolillo|Candilero|Encorvado|Farol|brasa|Acecha|Rafaga|Sigilo|Ninguna|Brasas|Lleva prendido el candil de su guardia
 atado|Encadenado|Encorvado|Cadenas|ceniza|Camina|Cable|Umbral|Ninguna|Trampa|Arrastra las cadenas del montacargas
@@ -7,7 +7,7 @@ enfermera|Enfermera de Guardia|Encorvado|Mascara|cal|Zigzag|Drena|Nada|Cura|Sana
 minero|Picahielo|Encorvado|Puas|petroleo|Corre|Zarpa|Espinas|Furia|Metralla|Las estalactitas de sal le salieron por los hombros
 velador|Velador|Encorvado|Velas|violeta|Parpadea|Drena|Regenera|Revive|Implosion|Reza por los caidos y los caidos contestan
 desertor|Desertor|Encorvado|Escudo|oliva|Embiste|Topetazo|Frente|Evade|Trampa|Huyo con el escudo antidisturbios todavia en el brazo
-capataz|Capataz|Coloso|Corona|oxido|Camina|Mazazo|Umbral|Acelera|Alarido|Todavia da ordenes y le hacen caso
+capataz|Capataz|Coloso|Corona|oxido|Camina|Mazazo|Umbral|Acelera|Explota|Todavia da ordenes y le hacen caso
 prensa|La Prensa|Coloso|Escudo|ceniza|Embiste|Mazazo|Frente|Ninguna|Cae|Una plancha de la compuerta fundida al pecho
 caldera|Caldera|Coloso|Tubos|brasa|Camina|Grito|Lejania|Furia|Brasas|Los tubos le silban cuando se calienta
 toro|Buey de Sal|Coloso|Cuernos|hueso|Embiste|Topetazo|Nuca|Furia|Explota|Tiraba de las vagonetas y no se canso
@@ -37,7 +37,7 @@ galgo|Galgo|Sabueso|Cola|hueso|Zigzag|Rafaga|Esquiva|Ninguna|Divide|No hay tiro 
 jauria|Guia de Jauria|Sabueso|Campana|oxido|Corre|Grito|Nada|Acelera|Alarido|Su cencerro ordena a la manada
 hiena|Carronero|Sabueso|Sacos|bilis|Acecha|Drena|Regenera|Ninguna|Sana|Come lo que otros dejan y se repone
 cerbero|Mastin Cornudo|Sabueso|Cuernos|sangre|Salta|Zarpa|Umbral|Furia|Metralla|Las astas le crecieron para adentro y para afuera
-rastreador|Rastreador|Sabueso|Antenas|cobalto|Parpadea|Zarpa|Sigilo|Llama|Trampa|Te encontro antes de que lo vieras
+rastreador|Rastreador|Sabueso|Antenas|cobalto|Parpadea|Zarpa|Tope|Llama|Trampa|Te encontro antes de que lo vieras
 pirico|Perro Bomba|Sabueso|Tubos|brasa|Corre|Estalla|Lejania|Ninguna|Brasas|Alguien le ato el tubo y lo solto
 tejedora|Tejedora|Arana|Hongos|violeta|Camina|Escupe|Nada|Telarana|Divide|Tiende hilos de sal entre los postes
 viuda|Viuda Roja|Arana|Mascara|sangre|Acecha|Drena|Sigilo|Telarana|Charco|La marca roja es lo unico que se ve
@@ -54,10 +54,10 @@ anguila|Anguila|Gusano|Antenas|cobalto|Zigzag|Rayo|Esquiva|Evade|Explota|Chispor
 sanguijuela|Sanguijuela|Gusano|Mascara|sangre|Repta|Drena|Tope|Furia|Charco|No suelta hasta llenarse
 larva|Larva Madre|Gusano|Sacos|musgo|Camina|Escupe|Umbral|Llama|Divide|Palpita antes de parir
 oruga|Oruga de Cal|Gusano|Puas|cal|Camina|Rocia|Espinas|Escuda|Charco|Su baba endurece a la horda
-dragon|Culebra Ardiente|Gusano|Cuernos|brasa|Cava|Grito|Lejania|Ninguna|Brasas|Sale del suelo echando humo
+dragon|Culebra Ardiente|Gusano|Cuernos|brasa|Cava|Grito|Nuca|Ninguna|Brasas|Sale del suelo echando humo
 rodado|Rodado|Bola|Puas|petroleo|Rueda|Topetazo|Espinas|Ninguna|Cae|Un ovillo de alambre y carne
 nodulo|Nodulo|Bola|Cristales|salmuera|Rueda|Topetazo|Caparazon|Ninguna|Metralla|Rueda por la pendiente del salar
-barril|Barril Vivo|Bola|Sacos|oliva|Rueda|Estalla|Umbral|Ninguna|Explota|No le acerques fuego
+barril|Barril Vivo|Bola|Sacos|oliva|Rueda|Estalla|Frente|Ninguna|Explota|No le acerques fuego
 bolardo|Volante|Bola|Sierra|oxido|Rueda|Zarpa|Frente|Furia|Cae|El volante de la bomba cobro vida propia
 carbon|Ascua|Bola|Tubos|brasa|Rueda|Rocia|Nada|Ninguna|Brasas|Deja el piso al rojo donde frena
 faro|Farola|Bola|Farol|oro|Rueda|Rayo|Tope|Vela|Implosion|Su luz encandila y esconde a los demas
@@ -69,9 +69,9 @@ medusa|Medusa de Salmuera|Medusa|Cristales|salmuera|Flota|Cable|Lejania|Ninguna|
 lampara|Animero|Medusa|Farol|violeta|Flota|Rayo|Caparazon|Revive|Implosion|Las luces malas del cementerio minero
 nube|Nube Acida|Medusa|Hongos|musgo|Flota|Lluvia|Nada|Telarana|Charco|Llueve solo donde estas vos
 campanula|Campanula|Medusa|Campana|cobalto|Flota|Grito|Tope|Acelera|Alarido|Su tanido apura a todo lo que oye
-corona|Aureola|Medusa|Corona|oro|Flota|Drena|Regenera|Cura|Sana|La siguen porque cura
+corona|Aureola|Medusa|Corona|oro|Flota|Drena|Caparazon|Cura|Sana|La siguen porque cura
 pulpo|Pulpo de Represa|Medusa|Cadenas|petroleo|Flota|Cable|Umbral|Iman|Trampa|Tira de vos sin tocarte
-tabano|Tabano|Avispon|Puas|petroleo|Flota|Rafaga|Esquiva|Ninguna|Cae|Zumba detras de tu oreja
+tabano|Tabano|Avispon|Puas|petroleo|Flota|Rafaga|Sigilo|Ninguna|Cae|Zumba detras de tu oreja
 libelula|Libelula|Avispon|Cola|cobalto|Zigzag|Escupe|Nada|Evade|Explota|Nunca esta donde apuntaste
 polilla|Polilla|Avispon|Antenas|ceniza|Flota|Rocia|Sigilo|Vela|Sana|El polvo de sus alas tapa la vista
 bombardero|Bombardero|Avispon|Sacos|oliva|Flota|Lluvia|Nada|Mina|Explota|Suelta sacos desde arriba
@@ -87,7 +87,7 @@ antena|Repetidora|Raigon|Antenas|cobalto|Fijo|Rayo|Caparazon|Escuda|Explota|Retr
 carnivora|Boca de Pozo|Raigon|Puas|sangre|Cava|Rafaga|Espinas|Ninguna|Implosion|Parece un pozo hasta que muerde
 chimenea|Chimenea|Raigon|Tubos|brasa|Fijo|Grito|Frente|Llama|Brasas|Escupe vapor y criaturas
 campanario|Espadana|Raigon|Campana|hueso|Fijo|Escupe|Lejania|Revive|Implosion|Toca a muerto y los muertos se levantan
-cargador|Changarin|Jorobado|Sacos|barro|Camina|Lluvia|Nada|Ninguna|Trampa|Carga bolsas de sal que nunca entrega
+cargador|Changarin|Jorobado|Sacos|barro|Camina|Lluvia|Nada|Ninguna|Alarido|Carga bolsas de sal que nunca entrega
 fumigador|Fumigador|Jorobado|Tubos|bilis|Camina|Rocia|Lejania|Telarana|Charco|El tanque de la espalda todavia gotea
 tortuga|Tortugon|Jorobado|Escudo|oliva|Camina|Topetazo|Nuca|Escuda|Cae|Una puerta blindada lo cubre casi entero
 florido|Hongal|Jorobado|Hongos|violeta|Camina|Escupe|Regenera|Cura|Sana|El jardin de la joroba cura a la manada
@@ -105,9 +105,9 @@ rey|El Contador|Cabezon|Corona|petroleo|Parpadea|Escupe|Tope|Llama|Divide|Lleva 
 mimo|Imitador|Cabezon|Cola|violeta|Acecha|Zarpa|Esquiva|Vela|Renace|Camina cuando vos caminas
 jinete|Jinete de Vagoneta|Centauro|Tubos|oxido|Embiste|Zarpa|Nada|Ninguna|Explota|Medio hombre y medio carro minero
 lancero|Lancero|Centauro|Cuernos|hueso|Corre|Topetazo|Frente|Ninguna|Cae|Viene con la barrera del paso a nivel
-arriero|Arriero|Centauro|Campana|barro|Camina|Cable|Nada|Acelera|Alarido|Enlaza rezagados
+arriero|Arriero|Centauro|Campana|barro|Camina|Cable|Nada|Acelera|Metralla|Enlaza rezagados
 artillero|Artillero|Centauro|Escudo|oliva|Camina|Lluvia|Frente|Mina|Metralla|El mortero de salvas le quedo en el lomo
-cazador|Montero|Centauro|Antenas|musgo|Zigzag|Escupe|Sigilo|Evade|Trampa|Tira y se esconde
+cazador|Montero|Centauro|Antenas|musgo|Zigzag|Escupe|Sigilo|Evade|Alarido|Tira y se esconde
 heraldo|Heraldo|Centauro|Corona|oro|Corre|Grito|Lejania|Furia|Renace|Anuncia la ola que viene detras
 quimera|Quimera|Centauro|Cola|sangre|Salta|Mazazo|Nuca|Furia|Brasas|Cosida con lo que habia a mano
 patriarca|El Patriarca de Sal|Centauro|Cristales|salmuera|Camina|Mazazo|Tope|Revive|Brasas|El primero que respiro la veta

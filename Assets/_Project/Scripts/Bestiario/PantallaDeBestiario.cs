@@ -37,13 +37,14 @@ namespace SP.Bestiario
             var p = go.AddComponent<PantallaDeBestiario>();
             p.molde = molde;
             p.Armar(volver);
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(p);
             return p;
         }
 
         void Armar(Action volver)
         {
             titulo = Texto("Titulo", 0.02f, 0.91f, 0.98f, 0.99f, 26, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter);
-            titulo.text = $"BESTIARIO  ·  {CatalogoDeEnemigos.Todos.Count} tipos";
+            titulo.text = $"BESTIARIO  ·  {CatalogoDeEnemigos.Todos.Count} tipos" + (CatalogoDeEnemigos.Distintos >= 0 ? $"  ·  {CatalogoDeEnemigos.Distintos} distintos, el resto variantes" : "");
             for (int i = 0; i < familias.Length; i++)
             {
                 int n = i;
@@ -62,17 +63,28 @@ namespace SP.Bestiario
             vista = marco.AddComponent<VistaDeBestia>();
             detalle = Texto("Detalle", 0.675f, 0.15f, 0.985f, 0.89f, 15, new Color(0.9f, 0.92f, 0.95f), TextAnchor.UpperLeft);
             detalle.supportRichText = true;
-            Boton("OlasDelBestiario", "JUGAR OLAS CON EL BESTIARIO", 0.18f, 0.03f, 0.47f, 0.11f, 16, () =>
+            Boton("OlasDelBestiario", "JUGAR OLAS CON EL BESTIARIO", 0.18f, 0.03f, 0.385f, 0.11f, 16, () =>
             {
                 BestiarioEnOlas.Activo = true;
                 GameLog.Line("Se selecciono la supervivencia con el bestiario");
                 SceneLoader.Cargar(MenuDeOlas.Escena(MenuDeOlas.Arenas[0]));
             });
-            Boton("VerDesfile", "VER EL DESFILE", 0.49f, 0.03f, 0.7f, 0.11f, 16, () => SceneLoader.Cargar(DesfileDeBestiario.Escena));
+            Button campana = null;
+            campana = Boton("BestiasEnCampana", TextoDeCampana, 0.4f, 0.03f, 0.57f, 0.11f, 16, () =>
+            {
+                BestiarioEnCampana.Activo = !BestiarioEnCampana.Activo;
+                campana.GetComponentInChildren<Text>(true).text = TextoDeCampana;
+                Pintar(campana, BestiarioEnCampana.Activo);
+                GameLog.Line(TextoDeCampana);
+            });
+            Pintar(campana, BestiarioEnCampana.Activo);
+            Boton("VerDesfile", "VER EL DESFILE", 0.59f, 0.03f, 0.7f, 0.11f, 16, () => SceneLoader.Cargar(DesfileDeBestiario.Escena));
             var v = Boton("Volver", "VOLVER", 0.72f, 0.03f, 0.9f, 0.11f, 16, () => { Destroy(gameObject); volver?.Invoke(); });
             ElegirFamilia(0);
             SP.UI.UiKit.Elegir(familias[0]);
         }
+
+        static string TextoDeCampana => "EN LA CAMPAÑA: " + (BestiarioEnCampana.Activo ? "SI" : "NO");
 
         public void ElegirFamilia(int i)
         {
@@ -86,7 +98,7 @@ namespace SP.Bestiario
         {
             Elegida = f;
             for (int k = 0; k < tipos.Length; k++) Pintar(tipos[k], k == f.Indice % 8);
-            detalle.text = $"<color=#FFD966><b>{f.Nombre.ToUpperInvariant()}</b></color>\n\n{f.Descripcion}\n\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{f.Counter}";
+            detalle.text = $"<color=#FFD966><b>{f.Nombre.ToUpperInvariant()}</b></color>{(CatalogoDeEnemigos.EsVariante(f.Id) ? "  (VARIANTE)" : "")}\n\n{f.Descripcion}\n\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{f.Counter}";
             vista.Mostrar(f);
         }
 

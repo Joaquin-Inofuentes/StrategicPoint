@@ -55,6 +55,8 @@ namespace SP.Bestiario
         Base De => Bases[(int)Ficha.Silueta];
 
         public override int VidaInicial => De.Vida;
+        // El centro de la capsula: a los rastreros y enanos el 1,15 fijo les pasaba por arriba.
+        public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Oculto || BajoTierra;
         public float Furor => Ficha.Habilidad == Habilidad.Furia && Salud.Current * 2 < Salud.MaxHealth ? 1.7f : 1f;
 
@@ -380,9 +382,10 @@ namespace SP.Bestiario
             bool aTiro = dist <= Alcanza && dist >= a.Minimo && (!aDistancia || Vision.Libre(Pecho, o.transform.position))
                 && (Ficha.Ataque != Ataque.Cable || o.AgarradoPor == null);
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
-            if (Amague <= 0f) Voces.Sonar(Ficha, 1, Pecho);
+            if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza); }
             Amague += dt;
-            Girar(hacia, 360f * dt);
+            // El grito queda apuntado en la segunda mitad del aviso: ahi hay tiempo de correrse al costado.
+            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.5f) Girar(hacia, 360f * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
             if (Amague < a.Aviso) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);
@@ -414,10 +417,11 @@ namespace SP.Bestiario
                     Salud.TakeDamage(Salud.Current, Id);
                     break;
                 case Ataque.Cable:
+                    if (!Vision.Libre(Pecho, o.transform.position)) break;   // si se cubrio durante el aviso, el gancho pega en la pared
                     Presa = o; vidaAlAgarrar = Salud.Current; mordida = 0f; espera = a.Enfriamiento;
                     o.Agarrado(this);
                     break;
-                case Ataque.Rayo: o.Salud.TakeDamage(Pega(a.Dano), Id); break;   // ya se comprobo la linea de vista en este paso
+                case Ataque.Rayo: if (Vision.Libre(Pecho, o.transform.position)) o.Salud.TakeDamage(Pega(a.Dano), Id); break;   // cortar la vista mientras carga lo anula
                 case Ataque.Lluvia: CampoDePeligros.Crear(TipoDePeligro.Marca, suelo, 2.4f, 2f, Pega(a.Dano), Id, color, 1.4f); break;
                 case Ataque.Rocia: CampoDePeligros.Crear(TipoDePeligro.Charco, suelo, 1.8f, 4.5f, Pega(a.Dano), Id, color); break;
                 case Ataque.Grito:
@@ -549,6 +553,7 @@ namespace SP.Bestiario
                 if (BajoTierra) Enterrar(false);
                 if (Oculto) { Oculto = false; Dibujar(); }
                 Voces.Sonar(Ficha, 2, Pecho);
+                SP.Vfx.VfxModos.Muerte(transform.position);
                 Desatar(objetivos);
             }
             base.Paso(dt, objetivos);   // cuenta el tiempo muerto
