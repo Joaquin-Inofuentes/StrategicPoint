@@ -72,9 +72,14 @@ namespace SP.Vida.Plaga
         void Pisar(int i, float z, float altura, float cadera)
         {
             bool del = i < 2; float largo = (del ? largoDel : largoTra) * 0.5f;
-            PataDeDosHuesos.Resolver(z, -(cadera - AltoDePie - altura), largo, largo, del, out float a, out float r);
+            // Altura e inclinacion reales del hombro o la cadera: el lomo cabecea al galopar.
+            var raizDePata = Patas[i].Cadera.parent;
+            float alto = Raiz.InverseTransformPoint(Patas[i].Cadera.position).y;
+            float cabeceo = Mathf.DeltaAngle(0f, (Quaternion.Inverse(Raiz.rotation) * raizDePata.rotation).eulerAngles.x);
+            var meta = Quaternion.Euler(-cabeceo, 0f, 0f) * new Vector3(0f, -(alto - AltoDePie - altura), z);
+            PataDeDosHuesos.Resolver(meta.z, meta.y, largo, largo, del, out float a, out float r);
             Patas[i].Pose(a, r);
-            Patas[i].Pie.localRotation = Quaternion.Euler(-(a + r), 0f, 0f);
+            Patas[i].Pie.localRotation = Quaternion.Euler(-(a + r) - cabeceo, 0f, 0f);
         }
 
         void Base(float cadera) { var p = Cadera.localPosition; p.y = cadera; Cadera.localPosition = p; }
@@ -97,12 +102,12 @@ namespace SP.Vida.Plaga
             float fase = Mathf.Repeat(AnimacionProcedural.AvanceDeZancada(metros, zancada), 1f);
             float cadera = altoPelvis - Alto * (0.04f + 0.03f * carrera) - Mathf.Abs(Mathf.Sin(fase * Mathf.PI * 2f)) * Alto * 0.025f;
             Base(cadera);
+            Girar(Columna, Mathf.Sin(fase * Mathf.PI * 4f) * 4f * carrera, Mathf.Sin(fase * Mathf.PI * 2f) * 7f);
             for (int i = 0; i < 4; i++)
             {
                 var paso = AnimacionProcedural.Paso(fase + (carrera > 0.5f ? Galope[i] : Trote[i]), zancada, Alto * (0.1f + 0.12f * carrera));
                 Pisar(i, paso.x, paso.y, cadera);
             }
-            Girar(Columna, Mathf.Sin(fase * Mathf.PI * 4f) * 4f * carrera, Mathf.Sin(fase * Mathf.PI * 2f) * 7f);
             Girar(Cabeza, Mathf.Sin(fase * Mathf.PI * 4f) * 7f);
             for (int i = 0; i < 3; i++) Girar(Cola[i], -10f * carrera, Mathf.Sin(fase * Mathf.PI * 2f - i) * 22f);
         }
