@@ -14,6 +14,11 @@ namespace SP.Zombis
 
         public static bool EsEscena(string escena) => escena != null && escena.StartsWith(Prefijo, StringComparison.Ordinal);
 
+        // La linterna pegada a una pared o a la cabeza de un companero quemaba la pantalla: de cerca baja la intensidad.
+        public static float IntensidadDeLinterna(Transform camara, float plena) =>
+            Physics.Raycast(camara.position, camara.forward, out var h, 3.5f, ~0, QueryTriggerInteraction.Ignore)
+                ? plena * Mathf.Clamp(h.distance / 3.5f, 0.15f, 1f) : plena;
+
         public static string ClaveDeCapitulo(int n) => "sp_zombi_cap" + n;
         public static bool CapituloCompletado(int n) => PlayerPrefs.GetInt(ClaveDeCapitulo(n), 0) == 1;
         public static void CompletarCapitulo(int n) { PlayerPrefs.SetInt(ClaveDeCapitulo(n), 1); PlayerPrefs.Save(); }
