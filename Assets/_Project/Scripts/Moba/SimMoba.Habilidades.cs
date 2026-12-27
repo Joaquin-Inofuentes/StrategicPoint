@@ -91,7 +91,7 @@ namespace SP.Moba
                 {
                     var o = EnemigoPara(h, a, punto, objetivo);
                     if (o == null) return false;
-                    if (a.Ejecuta > 0f) dano += a.Ejecuta * (o.VidaMax - o.Vida) * (o.Tipo == TipoDeUnidad.Monstruo ? 0.3f : 1f);
+                    if (a.Ejecuta > 0f) dano += a.Ejecuta * (o.VidaMax - o.Vida);
                     h.Mira = (o.Pos - h.Pos).normalized;
                     Emitir(a.Saltos > 0 ? TipoDeEvento.Rayo : TipoDeEvento.Golpe, o.Pos, h.Datos.Color, 1.4f, h.Pos, u: h);
                     Aplicar(h, o, a, dano, h.Pos);
@@ -191,8 +191,6 @@ namespace SP.Moba
 
         void Aplicar(Unidad origen, Unidad o, Habilidad a, float dano, Vector2 desde)
         {
-            bool grande = o.Tipo == TipoDeUnidad.Monstruo && o.Clase == 1;
-            if (!grande)
             {
                 if (a.Aturde > 0f) o.Aturdido = Mathf.Max(o.Aturdido, a.Aturde);
                 if (a.Inmoviliza > 0f) o.Inmovilizado = Mathf.Max(o.Inmovilizado, a.Inmoviliza);

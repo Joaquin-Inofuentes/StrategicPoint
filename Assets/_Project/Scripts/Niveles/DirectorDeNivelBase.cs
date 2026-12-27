@@ -178,6 +178,7 @@ namespace SP.Niveles
 
             Reloj += dt;
             AccionEnPantalla = false;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             if (UsaCaza) CazaDeEnemigos.Tick(dt);
             var f = FaseActual;
             if (f == null) return;

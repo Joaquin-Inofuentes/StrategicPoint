@@ -17,7 +17,7 @@ namespace SP.Tutorial.Modos
 
         public static PrimerosPasos Crear(BanderaDirector b) => new PrimerosPasos("bandera", "BANDERA", new[]
         {
-            new Paso("SALI DE TU BASE", "CAMINA HACIA LA BANDERA ENEMIGA, MARCADA CON LA E.", "W A S D", () =>
+            new Paso("SALI DE TU BASE", "CAMINA HACIA LA BANDERA ENEMIGA, MARCADA COMO SUYA.", "W A S D", () =>
             {
                 var s = OrderService.ManejadoAMano;
                 var antes = s != null ? s.transform.position : default;
@@ -38,7 +38,7 @@ namespace SP.Tutorial.Modos
                 tienda.Intento += oir;
                 return () => compro;
             }),
-            new Paso("MANDA A LA TROPA", "F5 A F8 Y F11 LOS MANDAN A CADA PUNTO. F5 ES TU BANDERA.", "F5 F8", () =>
+            new Paso("MANDA A LA TROPA", "F5 A F8 Y F11 LOS MANDAN A CADA PUNTO. F5 ES LA TUYA.", "F5 F8", () =>
             {
                 var mando = b.GetComponent<MandoDeDominio>();
                 string antes = mando != null ? mando.UltimaOrden : "";
