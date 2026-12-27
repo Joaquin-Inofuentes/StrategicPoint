@@ -126,13 +126,20 @@ namespace SP.EditorTools
 
         static readonly Dictionary<System.Type, Corrida[]> medias = new Dictionary<System.Type, Corrida[]>();
 
-        static Corrida JugarMedio<T>(int semilla) where T : Secuencia
+        static Corrida JugarMedio<T>(int semilla, bool aFondo = false) where T : Secuencia
         {
             var r = new Corrida();
             ConMision<T>(s =>
             {
                 s.Piloto = Habilidad.Media;
-                Volar(s, () => s.Fase == FaseDeSecuencia.Final || s.Caidas >= 8, true);
+                // En el helicoptero W/S es la altura, no el acelerador: ahi el jugador no puede apurar el recorrido.
+                for (float t = 0f; t < 700f && s.Fase != FaseDeSecuencia.Final && s.Caidas < 8; t += DtSec)
+                {
+                    var c = new Control();
+                    s.Pilotar(ref c);
+                    if (aFondo && !(s is MisionArtillero)) c.Marcha = 1f;
+                    s.Paso(c, DtSec);
+                }
                 r = new Corrida { Gana = s.Fase == FaseDeSecuencia.Final, Tiempo = s.Tiempo, Dano = s.DanoRecibido, Caidas = s.Caidas };
                 Debug.Log($"[Secuencias] bot medio {s.Id} semilla {semilla}: gana={r.Gana} tiempo={r.Tiempo:0}s dano={r.Dano:0} caidas={r.Caidas} avance={s.Avance:0}/{s.Meta:0} escolta={s.Escoltado:0}");
                 return null;
@@ -506,6 +513,29 @@ namespace SP.EditorTools
                 ("artillero", new[] { Guion<MisionArtillero>(100), Guion<MisionArtillero>(101), Guion<MisionArtillero>(102) }) })
                 if (distintos.Distinct().Count() < 3) fallas.Add(id + ": dos semillas traen las mismas apariciones");
             return fallas;
+        }
+
+        [Coherencia("TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar")]
+        static List<string> SecuenciasDuracionAFondo()
+        {
+            var fallas = new List<string>();
+            foreach (var (id, jugar) in new (string, System.Func<int, Corrida>)[] { ("moto", n => JugarMedio<MisionMoto>(n, true)), ("lancha", n => JugarMedio<MisionLancha>(n, true)) })
+            {
+                var c = Enumerable.Range(100, Semillas).Select(jugar).ToArray();
+                float min = c.Min(x => x.Tiempo), max = c.Max(x => x.Tiempo);
+                Debug.Log($"[Secuencias] {id} a fondo: {min:0}-{max:0}s, gana {c.Count(x => x.Gana)}/{Semillas}, caidas {c.Sum(x => x.Caidas)}");
+                if (min < 240f || max > 480f || c.Any(x => !x.Gana)) fallas.Add($"{id}: dura {min:0}-{max:0}s, gana {c.Count(x => x.Gana)}/{Semillas}");
+            }
+            return fallas;
+        }
+
+        [Coherencia("TOT-SEC-SEMILLA-DE-PARTIDA al jugar cada partida sortea semilla; la fija es solo para pruebas")]
+        static string SecuenciasSemillaDePartida()
+        {
+            var vistas = new HashSet<int>();
+            for (int i = 0; i < 20; i++) vistas.Add(Secuencia.ElegirSemilla(false));
+            if (vistas.Count < 20) return "repite semilla al jugar: " + vistas.Count + " distintas de 20";
+            return Secuencia.ElegirSemilla(true) == Secuencia.SemillaDePrueba ? null : "el piloto automatico no usa la semilla de prueba";
         }
 
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
