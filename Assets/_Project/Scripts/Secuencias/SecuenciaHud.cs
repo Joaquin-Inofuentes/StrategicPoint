@@ -14,6 +14,7 @@ namespace SP.Secuencias
         Image vida, calor, escolta, avance, dano, mira;
         GameObject escoltaFondo, pausa, final;
         float cartelQueda, golpe;
+        int vidaEscrita = int.MinValue, escoltaEscrita = int.MinValue;
         static Font fuente;
 
         public static SecuenciaHud Crear(Secuencia s, Transform padre)
@@ -103,9 +104,12 @@ namespace SP.Secuencias
             Llenar(avance, s.Avance / s.Meta, 420f);
             Llenar(vida, s.Vida / 100f, 262f);
             vida.color = s.Vida < 35f ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.35f, 0.85f, 0.4f);
-            vidaTexto.text = "VEHICULO " + Mathf.CeilToInt(s.Vida);
+            int v = Mathf.CeilToInt(s.Vida);
+            if (v != vidaEscrita) { vidaEscrita = v; vidaTexto.text = "VEHICULO " + v; }
             bool hay = s.Escoltado >= 0f;
-            escoltaFondo.SetActive(hay); escoltaTexto.text = hay ? "CONVOY " + Mathf.CeilToInt(s.Escoltado) : "";
+            escoltaFondo.SetActive(hay);
+            int e = hay ? Mathf.CeilToInt(s.Escoltado) : -1;
+            if (e != escoltaEscrita) { escoltaEscrita = e; escoltaTexto.text = hay ? "CONVOY " + e : ""; }
             if (hay) Llenar(escolta, s.Escoltado / 100f, 262f);
             Llenar(calor, s.Calor, 262f);
             calor.color = s.Recalentado ? Color.red : new Color(0.95f, 0.6f, 0.15f);

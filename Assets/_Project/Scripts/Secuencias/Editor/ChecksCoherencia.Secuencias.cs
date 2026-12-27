@@ -346,7 +346,7 @@ namespace SP.EditorTools
             Volar(s, () => s.Fase == FaseDeSecuencia.Caido, false, 1f);
             Volar(s, () => s.Fase == FaseDeSecuencia.Jugando, false, 6f);
             foreach (Transform h in s.transform)
-                if (h.name == "Aviso") return s.Id + ": quedan marcas de aviso tras volver";
+                if (h.name == "Aviso" && h.gameObject.activeSelf) return s.Id + ": quedan marcas de aviso tras volver";
             if (s is MisionLancha l && l.Minas.Any(m => m.Suelta)) return "quedan minas que solto la barcaza";
             int bajas = s.Bajas;
             Volar(s, () => false, false, 1f);

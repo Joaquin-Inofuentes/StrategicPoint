@@ -9,8 +9,22 @@ namespace SP.Secuencias
     // Modelos, terreno, efectos y sonidos de las misiones en vehiculo. Todo armado por codigo (original), sin assets propios.
     public static class Piezas
     {
-        public static Material Mat(string clave, float r, float g, float b, float suavidad = 0.12f) => KitDeEnemigo.Material("sec_" + clave, new Color(r, g, b), suavidad);
-        public static Material Luz(string clave, Color c, float fuerza = 2.5f) => KitDeEnemigo.Material("sec_luz_" + clave, c * 0.6f, 0.5f, 0f, c * fuerza);
+        // Cache propia por clave: sin ella cada pedido armaba la cadena "sec_..." (basura en cada particula y cada tiro).
+        static readonly Dictionary<string, Material> mates = new Dictionary<string, Material>(), luces = new Dictionary<string, Material>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { mates.Clear(); luces.Clear(); cajas.Clear(); conos.Clear(); bolas.Clear(); }
+
+        public static Material Mat(string clave, float r, float g, float b, float suavidad = 0.12f)
+        {
+            if (!mates.TryGetValue(clave, out var m) || m == null) mates[clave] = m = KitDeEnemigo.Material("sec_" + clave, new Color(r, g, b), suavidad);
+            return m;
+        }
+
+        public static Material Luz(string clave, Color c, float fuerza = 2.5f)
+        {
+            if (!luces.TryGetValue(clave, out var m) || m == null) luces[clave] = m = KitDeEnemigo.Material("sec_luz_" + clave, c * 0.6f, 0.5f, 0f, c * fuerza);
+            return m;
+        }
 
         public static Material Tierra => Mat("tierra", 0.36f, 0.27f, 0.17f);
         public static Material Pasto => Mat("pasto", 0.17f, 0.25f, 0.11f);
@@ -40,14 +54,30 @@ namespace SP.Secuencias
 
         public static Transform Nodo(Transform padre, string nombre, Vector3 pos = default) => KitDeEnemigo.Nodo(padre, nombre, pos);
 
-        public static MeshRenderer Caja(Transform p, string n, Vector3 pos, Vector3 tam, Material m, Vector3? giro = null) =>
-            KitDeEnemigo.Pieza(p, n, MallaProcedural.Caja(tam, Mathf.Min(tam.x, Mathf.Min(tam.y, tam.z)) * 0.18f), m, pos, giro);
+        // Las mallas se recuerdan por sus medidas: pedirlas de nuevo a MallaProcedural armaba la clave (basura) en cada pieza.
+        static readonly Dictionary<(Vector3, float), Mesh> cajas = new Dictionary<(Vector3, float), Mesh>();
+        static readonly Dictionary<(Vector3, int), Mesh> conos = new Dictionary<(Vector3, int), Mesh>();
+        static readonly Dictionary<float, Mesh> bolas = new Dictionary<float, Mesh>();
 
-        public static MeshRenderer Cono(Transform p, string n, Vector3 pos, float r0, float r1, float alto, Material m, Vector3? giro = null, int lados = 8) =>
-            KitDeEnemigo.Pieza(p, n, MallaProcedural.TroncoDeCono(r0, r1, alto, lados), m, pos, giro);
+        public static MeshRenderer Caja(Transform p, string n, Vector3 pos, Vector3 tam, Material m, Vector3? giro = null)
+        {
+            float bisel = Mathf.Min(tam.x, Mathf.Min(tam.y, tam.z)) * 0.18f;
+            if (!cajas.TryGetValue((tam, bisel), out var malla) || malla == null) cajas[(tam, bisel)] = malla = MallaProcedural.Caja(tam, bisel);
+            return KitDeEnemigo.Pieza(p, n, malla, m, pos, giro);
+        }
 
-        public static MeshRenderer Bola(Transform p, string n, Vector3 pos, float radio, Material m) =>
-            KitDeEnemigo.Pieza(p, n, MallaProcedural.Capsula(radio, radio * 2f, 9, 3), m, pos);
+        public static MeshRenderer Cono(Transform p, string n, Vector3 pos, float r0, float r1, float alto, Material m, Vector3? giro = null, int lados = 8)
+        {
+            var clave = (new Vector3(r0, r1, alto), lados);
+            if (!conos.TryGetValue(clave, out var malla) || malla == null) conos[clave] = malla = MallaProcedural.TroncoDeCono(r0, r1, alto, lados);
+            return KitDeEnemigo.Pieza(p, n, malla, m, pos, giro);
+        }
+
+        public static MeshRenderer Bola(Transform p, string n, Vector3 pos, float radio, Material m)
+        {
+            if (!bolas.TryGetValue(radio, out var malla) || malla == null) bolas[radio] = malla = MallaProcedural.Capsula(radio, radio * 2f, 9, 3);
+            return KitDeEnemigo.Pieza(p, n, malla, m, pos);
+        }
 
         // ------------------------------------------------------------ gente y vehiculos (mirando a +Z, origen en el piso)
         public static Transform Persona(Transform padre, Material ropa, bool sentado, Vector3 pos)

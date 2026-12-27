@@ -13,7 +13,8 @@ namespace SP.Secuencias
         public override string Titulo => "PUERTA ABIERTA";
         public override string Objetivo => "Cubrí al convoy desde el aire hasta la represa";
         public override float Meta => 3000f;
-        public override float[] PuntosDeControl => new[] { 600f, 1200f, 1800f, 2400f };
+        static readonly float[] controles = { 600f, 1200f, 1800f, 2400f };
+        public override float[] PuntosDeControl => controles;
         protected override string Motor => "heli";
         public override Transform VehiculoPropio => heli;
         protected override float RumboBase => -90f;   // la puerta mira al valle (-X)
