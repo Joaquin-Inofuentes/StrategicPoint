@@ -135,3 +135,11 @@ No se impone por cantidad. El §13 es un presupuesto de CPU (0,3 ms cada uno, 2 
 enteros (`TOT-AMB-COSTO-NIVEL`, 2700 pasos): vías, 4 peligros (hasta 4 amenazando a la vez), p95 0,06 ms; temporal, 3, p95 0,11 a 0,19 ms. La
 prueba fija además esas cantidades. Imponer turnos cambiaría los niveles: los tres trenes ocupan casi siempre los dos lugares y el helicóptero
 quedaría sin atacar. Umbral del plan sin tocar.
+
+## TOT-REN-AMB-VIAS / -TEMPORAL (memoria por cuadro)
+
+Medido con `MedirEscenas -escenarios ambiente_vias,ambiente_temporal`: vías 245 → 16 B, temporal 13 → 2 B. Los sonidos se sintetizan al armar el
+nivel y el HUD reusa cada texto. Lo que queda son creaciones de una sola vez (grupos de sonidos y partículas, textos en mayúsculas nuevos, código
+compartido); no llega a 0. Las dos pruebas siguen en rojo y muestran los valores viejos hasta que se regenere `rendimiento_medicion.tsv` (sub06/sub08).
+
+Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
