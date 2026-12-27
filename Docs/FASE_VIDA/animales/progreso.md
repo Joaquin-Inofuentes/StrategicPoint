@@ -3,3 +3,4 @@
 | hora | escritos | distintos en edición | verificados en Play | variantes | fallan | ritmo | faltan | fin estimado | problemas |
 |---|---|---|---|---|---|---|---|---|---|
 | 17:13 | 50 | 50 | 36 | 0 | 14 con algún fallo en edición (los 50 pasan en Play) | primeros 50 en ~45 min | 264 | 3 a 4 h más (estimación temprana) | 44 familias lanzadas en paralelo; falta integración en niveles y atlas |
+| 18:00 | 354 | 354 | 354 | 0 | 0 en el banco y en las pruebas VIDA-ANI | 304 verificados entre 17:13 y 17:58 | 0 (meta 300 cumplida) | cierre (integración, atlas, video, revisión ciega) en ~1,5 h | integración en niveles aún sin probar |
