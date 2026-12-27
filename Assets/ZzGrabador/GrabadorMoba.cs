@@ -20,12 +20,15 @@ public partial class Grabador
         j.Empezar(11);
         var s = j.Sim;
         s.RegistroAlInstante = true;   // lineas [GOAP] a medida que cambian los planes
-        j.Yo.Bot.Activo = true;
         Log($"Empieza la partida: {j.Yo.Nombre}, tres contra tres");
-        yield return Espera(2f);
+        // La tienda primero, todavia en la base y con el bot quieto, para que se vea la compra.
         j.Hud.AbrirTienda(true);
-        yield return Espera(3f);
+        yield return Espera(2f);
+        if (s.Comprar(j.Yo, 4)) Log("Compra en la tienda: " + DatosMoba.Objetos[4].Nombre);
+        yield return Espera(2f);
         j.Hud.AbrirTienda(false);
+        j.Yo.Bot.Activo = true;
+        bool cartel = true;
 
         int c0 = cuadros, bajas = 0, torres = 0, trenes = 0, convoyes = 0;
         bool convoy = false;
@@ -33,6 +36,8 @@ public partial class Grabador
         while (!s.Ganador.HasValue && (cuadros - c0) / Fps < tope)
         {
             yield return null;
+            // El cartel de primeros pasos se ve un rato y se salta, como con la tecla Retroceso.
+            if (cartel && s.Tiempo > 22f) { cartel = false; var c = SP.Tutorial.Modos.CartelDeModo.Actual; if (c != null) { c.Saltar(); Log("Se salta el cartel de primeros pasos"); } }
             if (s.Bajas[0] + s.Bajas[1] != bajas) { bajas = s.Bajas[0] + s.Bajas[1]; Log($"Bajas {s.Bajas[0]} a {s.Bajas[1]}"); }
             if (s.TorresDerribadas[0] + s.TorresDerribadas[1] != torres) { torres = s.TorresDerribadas[0] + s.TorresDerribadas[1]; Log($"Torres {s.TorresDerribadas[0]} a {s.TorresDerribadas[1]}"); }
             if (s.Pasadas != trenes) { trenes = s.Pasadas; Log($"Pasa el tren ({trenes}), arrollados hasta ahora {s.Arrollados}"); }

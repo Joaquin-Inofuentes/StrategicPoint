@@ -65,6 +65,9 @@ public partial class Grabador
         Log("CONFIGURACIONES");
         yield return Espera(4f);
         yield return Tocar(ConNombre(PanelAjustesExtra.BotonContenido), "CONTENIDO", 1f, 3f);
+        var fila = ConNombre(PanelAjustesExtra.BotonAdaptativa);
+        Log($"Adaptativa: activada={SP.Adaptativa.Adaptacion.Activada} guardada={PlayerPrefs.HasKey(SP.Adaptativa.Adaptacion.Clave)} " +
+            $"valor={PlayerPrefs.GetInt(SP.Adaptativa.Adaptacion.Clave, -1)} en pantalla={string.Join("|", fila.GetComponentsInChildren<Text>().Select(t => t.name + ":" + t.text))}");
         // Cada interruptor se cambia y se deja como estaba.
         foreach (var nombre in new[] { PanelAjustesExtra.BotonClima, PanelAjustesExtra.BotonTormenta, PanelAjustesExtra.BotonIa })
         {
