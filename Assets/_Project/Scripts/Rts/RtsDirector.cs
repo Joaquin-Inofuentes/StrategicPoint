@@ -132,6 +132,7 @@ namespace SP.Rts
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
                 Projectile.BandosIguales = false;
+                AiBrain.IAPausada = false;       // Terminar() la pausa: sin esto los otros modos quedan quietos (A02-68)
             }
         }
 
@@ -454,6 +455,8 @@ namespace SP.Rts
         }
 
         // ------------------------------------------------------------ niebla y mejoras
+        readonly List<Renderer> dibujosDeVeta = new List<Renderer>(16);
+
         public void ActualizarNiebla()
         {
             for (int i = 0; i < 2; i++)
@@ -469,7 +472,10 @@ namespace SP.Rts
             foreach (var e in Edificios) e.Ocultar(!RevelarTodo && e.Bando != Vista && !mia.Explorado(e.Posicion));
             foreach (var y in Yacimientos)
                 if (y.Objeto != null)
-                    foreach (var r in y.Objeto.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = !RevelarTodo && !mia.Explorado(y.Posicion);
+                    {
+                    y.Objeto.GetComponentsInChildren(dibujosDeVeta);
+                    foreach (var r in dibujosDeVeta) r.forceRenderingOff = !RevelarTodo && !mia.Explorado(y.Posicion);
+                }
         }
 
         // Municion del que pega y blindaje del que recibe, en el factor de dano de cada uno.

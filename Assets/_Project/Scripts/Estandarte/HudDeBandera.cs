@@ -64,14 +64,20 @@ namespace SP.Estandarte
         {
             var p = director != null ? director.Partida : null;
             if (p == null || raiz == null) return;
-            propio.text = "VOS " + p.Capturas(TeamId.Player) + "/" + p.CapturasPorRonda + "\nRONDAS " + p.Rondas(TeamId.Player) + "/" + p.RondasParaGanar;
-            rival.text = "ENEMIGO " + p.Capturas(TeamId.Enemy) + "/" + p.CapturasPorRonda + "\nRONDAS " + p.Rondas(TeamId.Enemy) + "/" + p.RondasParaGanar;
+            Marcador(propio, "VOS ", p, TeamId.Player);
+            Marcador(rival, "ENEMIGO ", p, TeamId.Enemy);
             int s = Mathf.CeilToInt(p.Restante);
-            reloj.text = p.Fase == FaseDeBandera.Intermedio ? "DESCANSO"
-                : (p.Fase == FaseDeBandera.MuerteSubita ? "SUBITA " : "R" + p.Ronda + "  ") + (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
+            sb.Clear();
+            if (p.Fase == FaseDeBandera.Intermedio) sb.Append("DESCANSO");
+            else
+            {
+                if (p.Fase == FaseDeBandera.MuerteSubita) sb.Append("SUBITA "); else sb.Append('R').Num(p.Ronda).Append("  ");
+                sb.Num(s / 60, 2).Append(':').Num(s % 60, 2);
+            }
+            TextoSinBasura.Poner(reloj, sb);
             reloj.color = p.Fase == FaseDeBandera.MuerteSubita ? PaletaDeCampo.Objetivo : Color.white;
-            estadoPropio.text = Estado("TUYA", p.De(TeamId.Player), director.Portador(TeamId.Player));
-            estadoRival.text = Estado("SUYA", p.De(TeamId.Enemy), director.Portador(TeamId.Enemy));
+            Estado(estadoPropio, "TUYA", p.De(TeamId.Player), director.Portador(TeamId.Player));
+            Estado(estadoRival, "SUYA", p.De(TeamId.Enemy), director.Portador(TeamId.Enemy));
             bool fin = p.Fase == FaseDeBandera.Terminada;
             panelResultado.SetActive(fin);
             if (!fin) return;
@@ -81,10 +87,22 @@ namespace SP.Estandarte
             resultado.color = gane ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
         }
 
-        static string Estado(string de, Estandarte e, SP.Actors.Soldier portador)
-            => de + ": " + (e.Estado == EstadoDeEstandarte.EnBase ? "EN LA BASE"
-                : e.Estado == EstadoDeEstandarte.Tirado ? "EN EL PISO " + Mathf.CeilToInt(e.RelojTirado) + " S"
-                : "LA LLEVA " + (portador != null && portador.Team == TeamId.Player ? "UNO TUYO" : "UN ENEMIGO"));
+        readonly System.Text.StringBuilder sb = new System.Text.StringBuilder(128);   // sub06: sin memoria por cuadro
+
+        void Marcador(Text t, string quien, PartidaDeBandera p, TeamId bando)
+        {
+            sb.Clear().Append(quien).Num(p.Capturas(bando)).Append('/').Num(p.CapturasPorRonda).Append("\nRONDAS ").Num(p.Rondas(bando)).Append('/').Num(p.RondasParaGanar);
+            TextoSinBasura.Poner(t, sb);
+        }
+
+        void Estado(Text t, string de, Estandarte e, SP.Actors.Soldier portador)
+        {
+            sb.Clear().Append(de).Append(": ");
+            if (e.Estado == EstadoDeEstandarte.EnBase) sb.Append("EN LA BASE");
+            else if (e.Estado == EstadoDeEstandarte.Tirado) sb.Append("EN EL PISO ").Num(Mathf.CeilToInt(e.RelojTirado)).Append(" S");
+            else sb.Append("LA LLEVA ").Append(portador != null && portador.Team == TeamId.Player ? "UNO TUYO" : "UN ENEMIGO");
+            TextoSinBasura.Poner(t, sb);
+        }
 
         static RectTransform Caja(Transform padre, string nombre, Vector2 ancla, Vector2 posicion, Vector2 tamano, Color color)
         {

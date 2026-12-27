@@ -33,6 +33,8 @@ namespace SP.UI
         // lados para que se lea nitido aunque se escale.
         const float GrosorDelAnillo = 0.17f;   // fraccion del radio
 
+        public static void Precalentar() => Disco();
+
         static Sprite Disco()
         {
             if (discoCache != null) return discoCache;

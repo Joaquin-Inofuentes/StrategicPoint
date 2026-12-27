@@ -139,6 +139,11 @@ namespace SP.Rts
                 yield return null;
             }
             Anotar(Estado());
+            // Si nadie remata, queda escrito en que anda cada soldado (para no adivinar).
+            if (d.Tiempo >= RtsDirector.TopeDePartida)
+                foreach (var u in d.Unidades)
+                    if (u.Viva && u.Soldado != null && u.Tipo != TipoDeUnidad.Obrero)
+                        Anotar($"  quieto {u.Bando} {u.Tipo} orden={u.Orden} ia={u.Soldado.Brain.State} pos={u.Posicion} destino={u.Destino}");
             d.RevelarTodo = true;
             d.ActualizarNiebla();
             yield return Foto("8_final", d.Mapa.Bases[1 - (int)d.Ganador] * 0.8f, 55f);
@@ -384,6 +389,10 @@ namespace SP.Rts
             for (int i = 0; i < 4; i++) yield return null;
             yield return Guardar(camara, "menu_principal");
             if (boton == null) { Anotar("FALLO: falta el boton RTS en el menu"); errores++; yield break; }
+            // Al irse del RTS no puede quedar nada puesto para otros modos (A02-68). La partida termino, o sea que la IA esta pausada.
+            Destroy(d);
+            yield return null;
+            Comprobar(!SP.Ai.AiBrain.IAPausada && !SP.Combat.Projectile.BandosIguales, $"al salir del RTS no queda la IA pausada ({SP.Ai.AiBrain.IAPausada}) ni los bandos iguales ({SP.Combat.Projectile.BandosIguales})");
             boton.onClick.Invoke();
             for (int i = 0; i < 4; i++) yield return null;
             yield return Guardar(camara, "menu_rts");

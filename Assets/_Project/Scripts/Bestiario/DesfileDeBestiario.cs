@@ -71,6 +71,8 @@ namespace SP.Bestiario
         }
 
         // 'fila' continua: la camara mira la fila desde adelante.
+        string[] carteles;
+
         public void Encuadrar(float fila)
         {
             Camara.transform.position = new Vector3(0f, 5.5f, -fila * Fila + 15.5f);
@@ -84,7 +86,8 @@ namespace SP.Bestiario
             int f = Mathf.Clamp(Mathf.RoundToInt(fila), 0, PantallaDeBestiario.Familias.Length - 1);
             if (f == filaMostrada || cartel == null) return;
             filaMostrada = f;
-            cartel.text = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {CatalogoDeEnemigos.Todos.Count})";
+            if (carteles == null) carteles = new string[PantallaDeBestiario.Familias.Length];   // sub06: cada cartel se arma una vez
+            cartel.text = carteles[f] ?? (carteles[f] = PantallaDeBestiario.Familias[f] + $"   ({f * 8 + 1}-{f * 8 + 8} de {CatalogoDeEnemigos.Todos.Count})");
         }
 
         void Update()

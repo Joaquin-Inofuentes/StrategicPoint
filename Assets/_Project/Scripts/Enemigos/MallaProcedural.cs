@@ -9,9 +9,12 @@ namespace SP.Enemigos
         static readonly Dictionary<string, Mesh> cache = new Dictionary<string, Mesh>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => cache.Clear();
+        static void Reiniciar() { cache.Clear(); atajos.Clear(); }
 
         public static int EnCache => cache.Count;
+
+        // sub06: pedir una malla ya hecha armaba sus puntos y su clave de texto. Primero se mira por los numeros.
+        static readonly Dictionary<(int, float, float, float, int, int), Mesh> atajos = new Dictionary<(int, float, float, float, int, int), Mesh>();
 
         sealed class Armado
         {
@@ -45,6 +48,13 @@ namespace SP.Enemigos
         public static Mesh Caja(Vector3 tam, float bisel = 0f)
         {
             bisel = Mathf.Clamp(bisel, 0f, Mathf.Min(tam.x, Mathf.Min(tam.y, tam.z)) * 0.45f);
+            var atajo = (0, tam.x, tam.y, tam.z, (int)(bisel * 100000f), 0);
+            if (atajos.TryGetValue(atajo, out var lista) && lista != null) return lista;
+            return atajos[atajo] = ArmarCaja(tam, bisel);
+        }
+
+        static Mesh ArmarCaja(Vector3 tam, float bisel)
+        {
             string clave = "caja:" + F(tam) + ":" + F(bisel);
             if (cache.TryGetValue(clave, out var hecha) && hecha != null) return hecha;
             var a = new Armado(); var h = tam * 0.5f;
@@ -103,11 +113,14 @@ namespace SP.Enemigos
             return cache[clave] = a.Cerrar(clave);
         }
 
-        public static Mesh Cilindro(float radio, float alto, int lados = 10) =>
-            Revolucion(lados, new Vector2(radio, -alto * 0.5f), new Vector2(radio, alto * 0.5f));
+        public static Mesh Cilindro(float radio, float alto, int lados = 10) => TroncoDeCono(radio, radio, alto, lados);
 
-        public static Mesh TroncoDeCono(float radioBase, float radioTope, float alto, int lados = 10) =>
-            Revolucion(lados, new Vector2(radioBase, -alto * 0.5f), new Vector2(radioTope, alto * 0.5f));
+        public static Mesh TroncoDeCono(float radioBase, float radioTope, float alto, int lados = 10)
+        {
+            var atajo = (1, radioBase, radioTope, alto, lados, 0);
+            if (atajos.TryGetValue(atajo, out var m) && m != null) return m;
+            return atajos[atajo] = Revolucion(lados, new Vector2(radioBase, -alto * 0.5f), new Vector2(radioTope, alto * 0.5f));
+        }
 
         public static Mesh Cupula(float radio, int lados = 10, int anillos = 3)
         {
@@ -118,6 +131,13 @@ namespace SP.Enemigos
 
         // alto = largo total, incluidas las dos medias esferas.
         public static Mesh Capsula(float radio, float alto, int lados = 10, int anillos = 2)
+        {
+            var atajo = (2, radio, alto, 0f, lados, anillos);
+            if (atajos.TryGetValue(atajo, out var hecha) && hecha != null) return hecha;
+            return atajos[atajo] = ArmarCapsula(radio, alto, lados, anillos);
+        }
+
+        static Mesh ArmarCapsula(float radio, float alto, int lados, int anillos)
         {
             float medio = Mathf.Max(0f, alto * 0.5f - radio);
             var p = new Vector2[(anillos + 1) * 2];

@@ -102,7 +102,7 @@ namespace SP.Moba
                     while (punto < ruta.Length - 1 && MapaMoba.Avance(c, bando, ruta[punto]) <= avanzado) punto++;
                     for (int i = 0; i < 4; i++) NuevaTropa(bando, c, i < 3 ? 0 : 2, cruce + lado * (6f + i), ruta, punto, crece);
                 }
-                Anunciar("El tren descargo refuerzos de " + DatosMoba.NombresDeBando[b], bando);
+                Anunciar(Frase("El tren descargo refuerzos de ", DatosMoba.NombresDeBando[b]), bando);
             }
         }
 
@@ -126,7 +126,7 @@ namespace SP.Moba
             ConvoyActivo = false; ProximoConvoy = Tiempo + EntreConvoyes;
             Convoyes[(int)bando]++; refuerzos[(int)bando] = true;
             foreach (var h in Heroes) if (h.Bando == bando) { Cobrar(h, 150f); Experiencia(h, 180); }
-            Anunciar(DatosMoba.NombresDeBando[(int)bando] + " se llevo el convoy", bando);
+            Anunciar(Frase(DatosMoba.NombresDeBando[(int)bando], " se llevo el convoy"), bando);
         }
 
         // Los bultos, barreras y cercos corren hacia afuera a los que no son del bando que los puso.
@@ -135,7 +135,7 @@ namespace SP.Moba
             for (int i = Obstaculos.Count - 1; i >= 0; i--)
             {
                 var o = Obstaculos[i];
-                if (Tiempo >= o.Vence) { Obstaculos.RemoveAt(i); continue; }
+                if (Tiempo >= o.Vence) { Obstaculos.RemoveAt(i); obstaculosLibres.Push(o); continue; }
                 foreach (var u in Unidades)
                 {
                     if (!u.Viva || u.EsEstructura || u.Bando == o.Bando) continue;
