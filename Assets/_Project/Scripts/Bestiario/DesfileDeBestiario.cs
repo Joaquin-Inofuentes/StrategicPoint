@@ -53,6 +53,9 @@ namespace SP.Bestiario
             }
             cartel = Cartel(Camara.transform, "", new Vector3(0f, 0.31f, 1f), 0.008f, new Color(1f, 0.85f, 0.4f));
             cartel.transform.localRotation = Quaternion.identity;
+            // sub06: las voces de llamada se sintetizan al armar; antes cada una se generaba al sonar la primera vez
+            // (1,7 KB de basura por cuadro y su costo en pleno desfile).
+            if (Application.isPlaying) foreach (var f in todos) Voces.Clip(f, 0);
             Encuadrar(0f);
         }
 
