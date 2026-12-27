@@ -28,7 +28,7 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra); 
 - Ese bot no se teletransporta al trabarse y frena al llegar según la demora (`BotZombi.SinAtajos`, `Demora`). Sin frenar, el capítulo 2 no terminaba a 200 ms (oscilaba en la llave de la garita).
 - El cliente no predice su propio movimiento: con 200 ms se va a sentir.
 - Los charcos y proyectiles del bestiario (`CampoDePeligros`) no se ven en el cliente.
-- Sin probar: dos procesos separados, cliente que entra a mitad de los capítulos 2-7 o de una arena, cinemáticas y capturas en pantalla del cliente.
+- Sin probar: dos procesos separados, cinemáticas y capturas en pantalla del cliente.
 
 ## Enganches fuera de `Red/` y `Zombis/Red/` (para resolver al fusionar)
 | Archivo | Cambio | Por qué |
@@ -42,3 +42,7 @@ El bestiario sí viaja en la foto (posición, vida, ficha, oculto/bajo tierra); 
 | `Zombis/BotZombi.cs` | 2 campos y 4 líneas | bot remoto sin atajos |
 | `Olas/ArenaDeOlas.cs` | `partial` y 3 líneas | los bots no pisan a la persona remota |
 | `Olas/JuegoDeOlas.cs` | unas 35 líneas | sesión en red en la arena |
+
+## Segunda vuelta
+- **Entrar a mitad** (`TOT-RED-SIMULADA-ENTRADA`, OK): capítulos 2-7 y 3 arenas, 200 ms ±60 y 10 % de pérdida; el que llega reproduce el estado completo y termina. Ya no ve la intro (`SesionEnRed.EntroEnPartida`, 1 línea en `JuegoZombi.Start`).
+- Dos textos salían distintos por el redondeo a cm de las posiciones: `NivelZombi.EnElRefugio` (decide con la posición en cm) y la distancia del cartel de `PuzleCargarDeADos.Estado` (1 línea en cada uno).

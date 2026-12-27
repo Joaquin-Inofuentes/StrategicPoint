@@ -537,7 +537,9 @@ namespace SP.Zombis
             return l != null ? Flujo(l.transform.position) : 0f;
         }
 
-        public bool EnElRefugio(Vector3 p) =>
+        public bool EnElRefugio(Vector3 p) => AdentroDelRefugio(new EstadoDeRed.Punto(p).Valor);   // en cm, como viaja por la red
+
+        bool AdentroDelRefugio(Vector3 p) =>
             Mathf.Abs(p.x - CentroDelRefugio.x) <= TamanoDelRefugio.x * 0.5f && Mathf.Abs(p.z - CentroDelRefugio.z) <= TamanoDelRefugio.z * 0.5f;
 
         public virtual Vector3 LugarEnElRefugio(int k) => CentroDelRefugio + new Vector3(-2.4f + 1.6f * k, 0f, 1.5f);
