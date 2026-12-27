@@ -138,6 +138,7 @@ public partial class Grabador : MonoBehaviour
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
         if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
         if (modo == "moto" || modo == "lancha" || modo == "artillero") { yield return Vehiculo(escena); yield return Cerrar(); yield break; }   // [sub16]
+        if (modo == "historia") { yield return Historia(); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
