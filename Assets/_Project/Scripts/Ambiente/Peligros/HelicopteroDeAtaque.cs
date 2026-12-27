@@ -19,7 +19,8 @@ namespace SP.Ambiente
         public Vector3 Ancla;
         public float RadioDeOrbita = 18f, Altura = 16f, VelocidadAngular = 14f, Alcance = 45f, RadioDelReflector = 4.5f;
         public int VidaMaxima = 600, DanoPorTiro = 6, TirosPorRafaga = 12;
-        public float SegundosParaFijar = 1.3f, EntreTiros = 0.09f, EntreRafagas = 3.5f, Dispersion = 1.6f;
+        public float SegundosParaFijar = 3f,   // R10: la marca se ve y suena 3 s antes del primer tiro
+         EntreTiros = 0.09f, EntreRafagas = 3.5f, Dispersion = 1.6f;
         public bool Blindado;                 // con el escudo puesto no recibe dano
         public bool Aterrizando;              // baja sobre Ancla y no dispara
         public Bando Bando => Equipo;
@@ -144,7 +145,7 @@ namespace SP.Ambiente
             rotorCola.Rotate((Fase == FaseDelHeli.Destruido ? 0f : 2000f) * dt, 0f, 0f, Space.Self);
             for (int i = 0; i < trazos.Length; i++) if (trazos[i].enabled && (hasta[i] -= dt) <= 0f) trazos[i].enabled = false;
 
-            if (!Salud.IsAlive && !Derribado) { Fase = FaseDelHeli.Cayendo; reloj = 0f; Apagar(); KitDeAmbiente.SonarEn("explosion", transform.position); KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.55f, 0.1f, 1f), 50, 9f, 1.2f, 0.9f); }
+            if (!Salud.IsAlive && !Derribado) { Fase = FaseDelHeli.Cayendo; reloj = 0f; Apagar(); KitDeAmbiente.SonarEn("explosion", transform.position); KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.55f, 0.1f, 0.75f), 60, 11f, 0.7f, 0.8f); }
             var em = humo.emission;
             em.rateOverTime = Derribado ? 40f : Salud.Current < VidaMaxima / 2 ? 14f : 0f;
             if (Fase == FaseDelHeli.Destruido) return;
@@ -158,7 +159,7 @@ namespace SP.Ambiente
                     transform.position = new Vector3(transform.position.x, Ancla.y + 1.2f, transform.position.z);
                     Fase = FaseDelHeli.Destruido; motor.Stop();
                     KitDeAmbiente.SonarEn("explosion", transform.position);
-                    KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.6f, 0.1f, 1f), 90, 12f, 1.8f, 1.2f);
+                    KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.6f, 0.1f, 0.75f), 110, 14f, 1.1f, 1.1f);
                     Sacudida.Sumar(transform.position, 1f, 60f);
                     foreach (var h in Afectables.EnRadio(transform.position, 6f, alcanzados)) if (h != Salud) Danar(h, 45);
                 }

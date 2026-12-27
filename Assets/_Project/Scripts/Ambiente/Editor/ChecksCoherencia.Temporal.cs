@@ -127,6 +127,37 @@ namespace SP.EditorTools
             return null;
         }
 
+        [Coherencia("COH-AMB-08 cada peligro avisa al menos 3 s antes de poder danar (R10)")]
+        static string AmbienteAvisos()
+        {
+            LimpiarPeligros();
+            const float dt = 1f / 30f;
+            var suelo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            suelo.transform.position = new Vector3(0f, -0.5f, 0f); suelo.transform.localScale = new Vector3(100f, 1f, 100f);
+
+            var tren = PeligroDePrueba<TrenPeligroso>(t => { t.Origen = new Vector3(-60f, 0f, 20f); t.Destino = new Vector3(60f, 0f, 20f); t.Espera = 1f; });
+            float avisoTren = 0f;
+            while (tren.Fase != FaseDelTren.Paso && avisoTren < 20f) { tren.Paso(dt); if (tren.Fase == FaseDelTren.Aviso) avisoTren += dt; }
+            LimpiarPeligros();
+
+            var huracan = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Niebla = false; x.Centro = Vector3.zero; });
+            float avisoHuracan = 0f;
+            while (huracan.Fase != FaseDelHuracan.Rafaga && avisoHuracan < 20f) { huracan.Paso(dt); if (huracan.Fase == FaseDelHuracan.Aviso) avisoHuracan += dt; }
+            LimpiarPeligros();
+
+            var heli = PeligroDePrueba<HelicopteroDeAtaque>(x => { x.Ancla = Vector3.zero; x.EntreRafagas = 0.5f; });
+            var blanco = MunecoDeAmbiente(Vector3.zero);
+            blanco.gameObject.AddComponent<SP.Zombis.SupervivienteZombi>().enabled = false;
+            float avisoHeli = 0f;
+            while (heli.TirosHechos == 0 && avisoHeli < 20f) { Physics.SyncTransforms(); heli.Paso(dt); if (heli.Fase == FaseDelHeli.Fijando) avisoHeli += dt; }
+            LimpiarPeligros();
+
+            Debug.Log($"[Ambiente] avisos: tren {avisoTren:0.00}s huracan {avisoHuracan:0.00}s helicoptero {avisoHeli:0.00}s");
+            const float minimo = 3f - 2f * dt;
+            return avisoTren >= minimo && avisoHuracan >= minimo && avisoHeli >= minimo ? null
+                : $"tren {avisoTren:0.00}s, huracan {avisoHuracan:0.00}s, helicoptero {avisoHeli:0.00}s";
+        }
+
         static string GanarNivel<T>(out T nivel) where T : NivelAmbiente
         {
             LimpiarPeligros();

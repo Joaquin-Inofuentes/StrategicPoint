@@ -13,7 +13,7 @@ namespace SP.Ambiente
         public Vector3 Direccion = Vector3.right;
         public float VientoBase = 3f, VientoDeRafaga = 16f;
         public float EmpujeBase = 0.6f, EmpujeDeRafaga = 4.2f;     // m/s sobre los cuerpos al descubierto
-        public float SegundosDeCalma = 6f, SegundosDeAviso = 1.8f, SegundosDeRafaga = 3.5f;
+        public float SegundosDeCalma = 5f, SegundosDeAviso = 3f, SegundosDeRafaga = 3.5f;
         public Vector3 Centro, Tamano = new Vector3(200f, 30f, 200f);
         public float AlcanceDeAbrigo = 2.5f;
         public int DanoDeObjeto = 8;
