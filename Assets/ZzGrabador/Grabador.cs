@@ -137,6 +137,7 @@ public partial class Grabador : MonoBehaviour
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
+        if (modo == "vidaani") { yield return VidaAnimales(); yield return Cerrar(); yield break; }
         if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
         if (modo == "rts") { yield return Rts(); yield return Cerrar(); yield break; }   // [sub15]
         if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
