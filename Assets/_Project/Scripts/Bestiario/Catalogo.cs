@@ -23,6 +23,25 @@ namespace SP.Bestiario
         public Habilidad Habilidad;
         public Muerte Muerte;
 
+        // Cuantos de este tipo puede haber vivos a la vez (R6): los cuerpos grandes, uno solo.
+        public int TopeSimultaneo => Silueta == Silueta.Coloso || Silueta == Silueta.Centauro || Silueta == Silueta.Jorobado ? 1 : 2;
+
+        // La respuesta declarada, en jugadas: las de sus cinco modulos. Sin ninguna, su respuesta es «fuego directo».
+        public IEnumerable<Maniobra> Maniobras
+        {
+            get
+            {
+                yield return ManiobrasDeModulo.Locomocion[(int)Locomocion]; yield return ManiobrasDeModulo.Ataque[(int)Ataque];
+                yield return ManiobrasDeModulo.Defensa[(int)Defensa]; yield return ManiobrasDeModulo.Habilidad[(int)Habilidad];
+                yield return ManiobrasDeModulo.Muerte[(int)Muerte];
+            }
+        }
+
+        public bool FuegoDirecto
+        {
+            get { foreach (var m in Maniobras) if (m.Que != Tactica.Nada) return false; return true; }
+        }
+
         public string Mecanica => $"{Locomocion}+{Ataque}+{Defensa}+{Habilidad}+{Muerte}";
 
         public string Descripcion
@@ -60,10 +79,26 @@ namespace SP.Bestiario
 
         public static IReadOnlyList<FichaDeEnemigo> Todos => todos ?? (todos = Leer(RecursosCache.Cargar<TextAsset>(Recurso).text));
 
-        public static FichaDeEnemigo Por(string id)
+        // El conteo medido (criterio D1-D4, PLAN_FASE_TOTAL §5.2). Lo escribe TOT-BES-CONTEO; la misma prueba falla si queda viejo.
+        public const string RecursoDeConteo = "Bestiario/conteo";
+        static int distintos = -1;
+        static HashSet<string> variantes;
+
+        public static int Distintos { get { LeerConteo(); return distintos; } }
+        public static bool EsVariante(string id) { LeerConteo(); return variantes.Contains(id); }
+
+        static void LeerConteo()
         {
-            foreach (var f in Todos) if (f.Id == id) return f;
-            return null;
+            if (variantes != null) return;
+            variantes = new HashSet<string>();
+            var a = RecursosCache.Cargar<TextAsset>(RecursoDeConteo);
+            if (a == null) return;
+            foreach (var cruda in a.text.Split('\n'))
+            {
+                var l = cruda.Trim();
+                if (l.StartsWith("distintos=")) int.TryParse(l.Substring(10), out distintos);
+                else if (l.StartsWith("variante ")) variantes.Add(l.Substring(9, l.IndexOf(':') - 9));
+            }
         }
 
         // id|nombre|silueta|adorno|paleta|locomocion|ataque|defensa|habilidad|muerte|lema. Lineas vacias o con # no cuentan.

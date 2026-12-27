@@ -104,13 +104,14 @@ namespace SP.EditorTools
             NavMeshDataInstance malla;
             int indice;
 
-            public Sala()
+            public Sala(Action<Transform> obstaculos = null)   // los obstaculos entran en la malla de navegacion
             {
                 Sesion.Reiniciar(); Infectado.Vivos.Clear(); CampoDePeligros.Limpiar();
                 CampoDePeligros.AlPedirCrias = (p, n) => Crias += n;
                 Raiz = new GameObject("Sala").transform;
                 var piso = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 piso.transform.SetParent(Raiz, false); piso.transform.position = new Vector3(0f, -0.5f, 0f); piso.transform.localScale = new Vector3(60f, 1f, 60f);
+                obstaculos?.Invoke(Raiz);
                 Physics.SyncTransforms();
                 var fuentes = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(Raiz, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);
@@ -201,11 +202,13 @@ namespace SP.EditorTools
                         s.Paso(0.12f);
                     }
                     if (t >= 60f) f.Add($"{x.Id} no muere ({z.Salud.Current}/{z.Salud.MaxHealth})");
+                    z.Retirar();
+                    if (z.gameObject.activeSelf || Infectado.Vivos.Contains(z)) f.Add(x.Id + " no se retira");
                 }
             return f;
         }
 
-        [Coherencia("COH-BES-07 bestiario: las 12 formas de moverse se comportan distinto")]
+        [Coherencia("COH-BES-07 bestiario: las 13 formas de moverse se comportan distinto")]
         static List<string> BestiarioMovimiento()
         {
             var f = new List<string>();
@@ -254,6 +257,12 @@ namespace SP.EditorTools
                 return z.transform.position.z < a - 0.5f;
             }, 20f);
             Ver(Locomocion.Fijo, (s, z) => Recorre(s, z, 3f) < 0.01f);
+            Ver(Locomocion.Anida, (s, z) =>
+            {
+                bool quieto = Recorre(s, z, 3f) < 0.01f && z.Dormido;
+                z.Salud.TakeDamage(5, -1); s.Correr(InfectadoDeBestiario.KitDeAviso + 0.2f);
+                return quieto && !z.Dormido && Recorre(s, z, 1f) > 2f;
+            });
             return f;
         }
 
@@ -310,7 +319,7 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-BES-09 bestiario: las 10 defensas cambian el dano recibido")]
+        [Coherencia("COH-BES-09 bestiario: las 11 defensas cambian el dano recibido")]
         static List<string> BestiarioDefensas()
         {
             var f = new List<string>();
@@ -324,6 +333,7 @@ namespace SP.EditorTools
                     if (!ok(s, z, delante, atras)) f.Add(d + " no hace nada");
                 }
             }
+            Ver(Defensa.Pulso, (s, z, a, b) => { int x = z.Mitigar(34, a), y = z.Mitigar(34, a); s.Correr(0.8f); return x == 34 && y == 0 && z.Mitigar(34, a) == 34; });
             Ver(Defensa.Nada, (s, z, a, b) => z.Mitigar(34, a) == 34 && z.Mitigar(34, b) == 34);
             Ver(Defensa.Frente, (s, z, a, b) => z.Mitigar(40, a) == 10 && z.Mitigar(40, b) == 40);
             Ver(Defensa.Umbral, (s, z, a, b) => z.Mitigar(34, a) < 15 && z.Mitigar(68, a) == 68);
@@ -338,7 +348,7 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-BES-10 bestiario: las 11 habilidades tienen su efecto")]
+        [Coherencia("COH-BES-10 bestiario: las 12 habilidades tienen su efecto")]
         static List<string> BestiarioHabilidades()
         {
             var f = new List<string>();
@@ -352,6 +362,7 @@ namespace SP.EditorTools
                     if (!ok(s, z, aliado)) f.Add(h + " sin efecto");
                 }
             }
+            Ver(Habilidad.Bramido, (s, z, a) => { s.Correr(3.5f); bool aviso = s.Objetivos[0].transform.position.z > -0.1f; s.Correr(1.5f); return aviso && s.Objetivos[0].transform.position.z < -2f; });
             Ver(Habilidad.Llama, (s, z, a) => { s.Correr(4f); bool aviso = s.Crias == 0; s.Correr(1.5f); return aviso && s.Crias == 3; });
             Ver(Habilidad.Cura, (s, z, a) => { a.Salud.TakeDamage(50, -1); s.Correr(6f); return a.Salud.Current > 60; });
             Ver(Habilidad.Furia, (s, z, a) => { float sano = z.Furor; z.Salud.TakeDamage(60, -1); return sano == 1f && z.Furor > 1.5f; });
@@ -381,7 +392,7 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("COH-BES-11 bestiario: las 10 muertes especiales tienen su efecto")]
+        [Coherencia("COH-BES-11 bestiario: las 11 muertes especiales tienen su efecto")]
         static List<string> BestiarioMuertes()
         {
             var f = new List<string>();
@@ -397,6 +408,7 @@ namespace SP.EditorTools
                 }
             }
             bool Hay(TipoDePeligro t) => CampoDePeligros.Activos.Any(p => p.Tipo == t);
+            Ver(Muerte.Onda, (s, z, a, o) => { Matar(z); s.Paso(); bool aviso = o.transform.position.z > -0.1f; s.Correr(1f); return aviso && o.transform.position.z < -2f; });
             Ver(Muerte.Explota, (s, z, a, o) => { Matar(z); s.Paso(); bool aviso = s.Dano == 0; s.Correr(1f); return aviso && s.Dano >= 18; });
             Ver(Muerte.Charco, (s, z, a, o) => { Matar(z); s.Correr(2f); return Hay(TipoDePeligro.Charco); });
             Ver(Muerte.Brasas, (s, z, a, o) => { int v = a.Salud.Current; a.transform.position = z.transform.position + Vector3.right; Matar(z); s.Correr(2f); return Hay(TipoDePeligro.Fuego) && a.Salud.Current < v; });
@@ -404,9 +416,24 @@ namespace SP.EditorTools
             Ver(Muerte.Divide, (s, z, a, o) => { Matar(z); s.Correr(1f); return s.Crias == 2; });
             Ver(Muerte.Renace, (s, z, a, o) => { Matar(z); s.Paso(); bool vuelve = z.PorVolver; s.Correr(1.3f); bool vivo = z.Salud.IsAlive; Matar(z); s.Correr(2f); return vuelve && vivo && !z.Salud.IsAlive && !z.PorVolver; });
             Ver(Muerte.Alarido, (s, z, a, o) => { Matar(z); s.Paso(); return a.Alerta && a.Aceleron > 0f; });
-            Ver(Muerte.Metralla, (s, z, a, o) => { Matar(z); s.Paso(); return s.Dano >= 8; });
+            Ver(Muerte.Metralla, (s, z, a, o) => { Matar(z); s.Paso(); bool aviso = s.Dano == 0; s.Correr(1f); return aviso && s.Dano >= 8; });   // revienta tras el aviso (R10)
             Ver(Muerte.Sana, (s, z, a, o) => { a.Salud.TakeDamage(50, -1); int v = a.Salud.Current; Matar(z); s.Paso(); return a.Salud.Current >= v + 40; });
             Ver(Muerte.Implosion, (s, z, a, o) => { float d = Vector3.Distance(o.transform.position, z.transform.position); Matar(z); s.Paso(); return Vector3.Distance(o.transform.position, z.transform.position) < d - 1f; });
+            return f;
+        }
+
+        [Coherencia("COH-BES-14 bestiario: la altura a la que apuntan los bots cae dentro del cuerpo de cada tipo")]
+        static List<string> BestiarioBlancoDeBots()
+        {
+            var f = new List<string>();
+            foreach (var x in CatalogoDeEnemigos.Todos)
+                using (var s = new Sala())
+                {
+                    var z = s.Bicho(x, new Vector3(0f, 0f, 8f));
+                    var ojos = new Vector3(0f, 1f + SupervivienteZombi.AlturaDeOjos, 0f);
+                    var v = z.transform.position + Vector3.up * z.AlturaDeBlanco - ojos;
+                    if (!z.GetComponent<Collider>().Raycast(new Ray(ojos, v.normalized), out _, 20f)) f.Add($"{x.Id}: tiro a {z.AlturaDeBlanco:0.00} m no le pega");
+                }
             return f;
         }
 

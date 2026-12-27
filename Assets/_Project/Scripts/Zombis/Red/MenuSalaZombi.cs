@@ -12,12 +12,17 @@ namespace SP.Zombis
     public sealed class MenuSalaZombi : MonoBehaviour
     {
         public const string Nombre = "PanelSalaZombi";
-        public const int CapituloCooperativo = 1;
+        public const int PrimeraArena = 101;   // en Empezar: 1-7 capitulos, 101-103 arenas de olas
+
+        public int Partida { get; private set; } = 1;
+        public static string Titulo(int p) => p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
+        public static string Escena(int p) => p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
 
         Button modelo;
         Text estado, lista;
         InputField codigo;
-        Button crear, unirse, sumar, empezar;
+        Button crear, unirse, sumar, empezar, cambiar;
+        Text titulo;
         readonly List<SesionEnRed> prueba = new List<SesionEnRed>();
         bool cargando;
 
@@ -38,17 +43,18 @@ namespace SP.Zombis
 
         void Armar()
         {
-            var titulo = Texto("Titulo", 36, new Vector2(0f, 210f), new Vector2(800f, 50f), new Color(1f, 0.85f, 0.4f));
-            titulo.text = "COOPERATIVO · " + MenuZombi.Titulos[CapituloCooperativo - 1];
+            titulo = Texto("Titulo", 36, new Vector2(0f, 210f), new Vector2(800f, 50f), new Color(1f, 0.85f, 0.4f));
             var nota = Texto("Nota", 16, new Vector2(0f, 170f), new Vector2(900f, 24f), new Color(1f, 1f, 1f, 0.65f));
             nota.text = Salas.Servicio.EsSimulado ? "Red simulada en esta máquina: para jugar por internet falta activar Photon (Docs/ACTIVAR_PHOTON.md)." : "Por internet con Photon.";
             estado = Texto("Estado", 30, new Vector2(0f, 125f), new Vector2(900f, 40f), Color.white);
             lista = Texto("Lista", 20, new Vector2(0f, 45f), new Vector2(700f, 110f), Color.white);
             crear = Boton("CrearSala", "CREAR SALA", -225f, -55f, Crear);
             codigo = Campo(new Vector2(0f, -55f));
-            unirse = Boton("Unirse", "ENTRAR CON CÓDIGO", 225f, -55f, () => Unirse(codigo.text));
+            unirse = Boton("Unirse", "ENTRAR CON CODIGO", 225f, -55f, () => Unirse(codigo.text));
             sumar = Boton("SumarPrueba", "SUMAR JUGADOR DE PRUEBA", -225f, -125f, SumarPrueba);
             empezar = Boton("Empezar", "EMPEZAR", 225f, -125f, Empezar);
+            cambiar = Boton("Cambiar", "CAMBIAR CAPITULO", 0f, -125f, Cambiar);
+            cambiar.GetComponent<RectTransform>().sizeDelta = new Vector2(190f, 52f);
             Boton("Salir", "VOLVER", 0f, -200f, () => { Sesion.Cerrar(); Destroy(gameObject); });
             Refrescar();
         }
@@ -95,6 +101,13 @@ namespace SP.Zombis
             return b;
         }
 
+        // Capitulos 1 a 7 y despues las tres arenas.
+        public void Cambiar()
+        {
+            Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? 1 : Partida + 1;
+            Refrescar();
+        }
+
         public void Crear()
         {
             Cerrar();
@@ -123,7 +136,7 @@ namespace SP.Zombis
             if (s == null || !s.EsAnfitrion || s.Estado != EstadoDeSala.EnSala) return;
             foreach (var p in prueba) p.Cerrar();
             prueba.Clear();
-            s.Empezar(CapituloCooperativo, System.Environment.TickCount & 0x7fffffff);
+            s.Empezar(Partida, System.Environment.TickCount & 0x7fffffff);
         }
 
         void Cerrar()
@@ -150,7 +163,7 @@ namespace SP.Zombis
                     Application.runInBackground = true;
                     GuardadoZombi.Continuando = false;
                     GameLog.Line("[Red] empieza el cooperativo, puesto " + s.JugadorLocal);
-                    SceneLoader.Cargar(ModoZombi.Escena(s.Capitulo));
+                    SceneLoader.Cargar(Escena(s.Capitulo));
                     return;
                 }
             }
@@ -162,13 +175,15 @@ namespace SP.Zombis
             var s = Sesion.Red;
             bool libre = s == null || s.Estado == EstadoDeSala.Terminada;
             estado.text = libre ? (s != null ? s.Motivo : "Creá una sala o entrá con un código")
-                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CÓDIGO DE SALA:  " + s.Codigo;
+                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CODIGO DE SALA:  " + s.Codigo;
             var texto = "";
             if (!libre && s.Estado == EstadoDeSala.EnSala)
                 for (int i = 0; i < IdsDeJugador.Maximo; i++)
                     texto += $"{NivelZombi.Nombres[i]}: {(s.Ocupado[i] ? (i == s.JugadorLocal ? "vos" : "jugador") : "bot")}{(i == 0 ? " (anfitrión)" : "")}\n";
             lista.text = texto;
             bool anfitrion = !libre && s.EsAnfitrion;
+            titulo.text = "COOPERATIVO · " + Titulo(libre || anfitrion ? Partida : s.Capitulo);
+            cambiar.interactable = libre || anfitrion;
             sumar.interactable = anfitrion && Salas.Servicio.EsSimulado && s.Personas < IdsDeJugador.Maximo;
             empezar.interactable = anfitrion;
             crear.interactable = libre; unirse.interactable = libre; codigo.interactable = libre;

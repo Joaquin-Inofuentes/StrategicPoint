@@ -77,6 +77,8 @@ namespace SP.Rts
             Activo = this;
             Dificultad.SinEscala = true;           // sin el perfil de vida y dano de la campana: los dos bandos son iguales
             Dificultad.Forzada = NivelDificultad.Medio;
+            Dificultad.Activa = false;           // puede quedar encendida de la campana: punteria y reaccion distintas por bando
+            Projectile.BandosIguales = true;     // y sin las ventajas solo azules: cabeza, repliegue del herido y dano a vehiculos
             AiBrain.IAPausada = false;
             Mapa = RtsMapa.Crear(mapa);
             raiz = new GameObject("RTS").transform;
@@ -129,6 +131,7 @@ namespace SP.Rts
             {
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
+                Projectile.BandosIguales = false;
             }
         }
 
@@ -152,6 +155,7 @@ namespace SP.Rts
             relojDeNiebla -= dt;
             if (relojDeNiebla <= 0f) { relojDeNiebla = IntervaloDeNiebla; ActualizarNiebla(); ActualizarFactores(); }
             foreach (var c in Comandantes) c.Tick(dt);
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             RevisarFinal();
         }
 
@@ -429,6 +433,9 @@ namespace SP.Rts
                     metralleta.gameObject.AddComponent<TurretAI>().ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
             }
             v.Health.Initialize(-1, f.Vida);
+            // La barra flotante del vehiculo duplica la del HUD y mide el doble que el vehiculo visto desde arriba.
+            var barra = SP.Presentation.BarraDeVidaVehiculo.Asegurar(v);
+            if (barra != null) barra.enabled = false;
             if (b == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
             else v.MarcarBando(TeamId.Player);
             var cerebro = go.GetComponent<VehicleBrain>();
@@ -501,6 +508,7 @@ namespace SP.Rts
             Terminada = true;
             Ganador = ganador;
             MotivoDeFin = motivo;
+            SP.Sonido.SonidosDeRts.Fin(ganador == Vista);
             foreach (var u in Unidades) Detener(u);
             AiBrain.IAPausada = true;
             foreach (var u in Unidades) u.CerebroDeVehiculo?.Stop();

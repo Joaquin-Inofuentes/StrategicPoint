@@ -58,7 +58,7 @@ namespace SP.Dominio
                 if (especial != null) return true;
                 if (TorretaFija.De(Soldado) != null) return false;
                 var c = Soldado.Brain;
-                return c != null && c.enabled && !c.Anulado && !c.MontadoEnVehiculo && !OrderService.LoManejaElJugador(Soldado);
+                return c != null && (c.CuerpoDeGoap || (c.enabled && !c.Anulado)) && !c.MontadoEnVehiculo && !OrderService.LoManejaElJugador(Soldado);
             }
         }
         public bool Ociosa => especial != null

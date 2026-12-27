@@ -17,7 +17,11 @@ namespace SP.Historia
         public static EscenaDeHistoria Activa { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activa = null;
+        static void Reiniciar() { Activa = null; cuadroDeCierre = -1; }
+
+        static int cuadroDeCierre = -1;
+        // El [Esc] que salta la escena no abre ademas la pausa (lo consulta PauseController), sea cual sea el orden de los Update.
+        public static bool CapturaEsc => Activa != null || cuadroDeCierre == Time.frameCount;
 
         public CapituloDeCampana Capitulo { get; private set; }
         public Momento Momento { get; private set; }
@@ -38,6 +42,7 @@ namespace SP.Historia
         AudioSource audioDeEscena;
         GameObject seleccionPrevia;
         float escalaPrevia;
+        SP.Player.PlayerInputDriver entradaPausada;
 
         public static EscenaDeHistoria Abrir(CapituloDeCampana capitulo, Momento momento, Action alTerminar = null)
         {
@@ -53,6 +58,13 @@ namespace SP.Historia
         {
             Capitulo = capitulo; Momento = momento; alTerminar = fin;
             lineas = capitulo.De(momento);
+            if (capitulo.Numero == 6 && momento == Momento.Despues)
+            {
+                var epilogo = GuionDeCampana.Epilogo(RegistroDeCampana.Final);
+                int n = lineas.Length;
+                Array.Resize(ref lineas, n + epilogo.Length);   // copia: el guion no se toca
+                Array.Copy(epilogo, 0, lineas, n, epilogo.Length);
+            }
             var raiz = transform;
             var negro = UiDeHistoria.Caja(raiz, "Negro", Color.black, true);
             UiDeHistoria.Anclar(negro.rectTransform, 0f, 0f, 1f, 1f, -400f);
@@ -96,6 +108,13 @@ namespace SP.Historia
             {
                 escalaPrevia = Time.timeScale;
                 RelojDeJuego.PedirEscala(0f);
+                // Detras de la escena nadie dispara ni vuelve a bloquear el cursor (pasa al ganar el tutorial, que no tiene pantalla de resultado).
+                var drv = SP.Player.PlayerInputDriver.Activo;
+                if (drv != null && drv.enabled)
+                {
+                    entradaPausada = drv; drv.enabled = false;
+                    Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+                }
                 if (EventSystem.current != null) { seleccionPrevia = EventSystem.current.currentSelectedGameObject; EventSystem.current.SetSelectedGameObject(null); }
                 audioDeEscena = gameObject.AddComponent<AudioSource>();
                 audioDeEscena.playOnAwake = false; audioDeEscena.spatialBlend = 0f; audioDeEscena.ignoreListenerPause = true;
@@ -139,7 +158,9 @@ namespace SP.Historia
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
-                var voz = Resources.Load<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
+                var voz = SP.Core.RecursosCache.Cargar<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
+                SP.Sonido.SonidosDeHistoria.Empezar();
+                if (voz != null) SP.Sonido.SonidosDeHistoria.Radio(audioDeEscena, voz.length);
                 if (voz != null) audioDeEscena.PlayOneShot(voz, SonidoDeRadio.Volumen);
                 else if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
             }
@@ -215,6 +236,8 @@ namespace SP.Historia
             if (Activa == this) Activa = null;
             if (Application.isPlaying)
             {
+                cuadroDeCierre = Time.frameCount;
+                if (entradaPausada != null) entradaPausada.enabled = true;
                 RelojDeJuego.PedirEscala(escalaPrevia);
                 if (EventSystem.current != null && seleccionPrevia != null) EventSystem.current.SetSelectedGameObject(seleccionPrevia);
                 if (Saltada) GameLog.Line($"[Historia] escena {Capitulo.Id}/{Momento} saltada");
@@ -234,7 +257,7 @@ namespace SP.Historia
                 // el clic sobre SALTAR (franja de arriba) lo atiende el boton
                 || mouse != null && mouse.leftButton.wasPressedThisFrame && mouse.position.ReadValue().y < Screen.height * 0.89f;
             bool saltar = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
-            Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f), avanzar, saltar);
+            Tick(UiDeHistoria.Paso, avanzar, saltar);
         }
 
         void OnDestroy() { if (Activa == this) Activa = null; }

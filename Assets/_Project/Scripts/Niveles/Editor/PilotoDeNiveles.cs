@@ -1,0 +1,327 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using SP.Actors;
+using SP.Combat;
+using SP.Core;
+using SP.Mision;
+using SP.Niveles;
+using SP.Operacion;
+using SP.Player;
+using SP.Presentation;
+
+namespace SP.EditorTools
+{
+    // Partida automatica sin graficos de los niveles 1 y 3-5 para medir duracion y tiempos muertos (A01, puntos 8 y 9).
+    // El soldado manejado camina (NavMesh, a su velocidad normal) hasta el punto del objetivo, tira al enemigo que ve y mantiene
+    // [E] al llegar. La escuadra lo sigue y es invulnerable, sin multiplicador de dano. Sirve para comparar antes/despues,
+    // no para medir dificultad ni el ritmo de una persona.
+    //   unity_cola.sh piloto -nographics -executeMethod SP.EditorTools.PilotoDeNiveles.Correr -escena SC_Nivel3 -salida x.txt [-tope 600]
+    // Un segundo cuenta como MUERTO si el jugador se movio menos de 1 m, no disparo, no veia enemigos a 30 m y no estaba usando [E]
+    // sobre algo a su alcance.
+    [InitializeOnLoad]
+    public static class PilotoDeNiveles
+    {
+        const string Clave = "SP.PilotoDeNiveles.activo";
+        const float Paso = 1f / 30f, VistaDeTiro = 22f, VistaDeActividad = 30f, AlcanceDeUso = 4f;
+
+        static PilotoDeNiveles()
+        {
+            if (SessionState.GetBool(Clave, false)) Enganchar();
+        }
+
+        static string Arg(string nombre, string def)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, nombre);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : def;
+        }
+
+        public static void Correr()
+        {
+            string escena = Arg("-escena", "SC_Nivel3");
+            EditorSceneManager.OpenScene(AssetDatabase.FindAssets(escena + " t:Scene").Select(AssetDatabase.GUIDToAssetPath)
+                .First(p => Path.GetFileNameWithoutExtension(p) == escena));
+            SessionState.SetBool(Clave, true);
+            Enganchar();
+            EditorApplication.isPlaying = true;
+        }
+
+        static void Enganchar() => EditorApplication.update += Cuadro;
+
+        static int cuadros, ultimoCuadroDeJuego = -1;
+        static double empezoReal;
+        static float inicio = -1f, faseDesde, segundoDesde, ultimaOrden, trabadoDesde;
+        static string fase = "";
+        static DirectorDeNivelBase nivel;
+        static MisionDirector mision;
+        static Vector3 posDelSegundo, posDeTrabado;
+        static bool disparo, vio, uso;
+        static int muertosSeguidos, muertosTotal, peorRacha, forzadas, disparos;
+        static string peorRachaFase = "", faseDeLaRacha = "";
+        static readonly StringBuilder fases = new StringBuilder();
+        static readonly NavMeshPath camino = new NavMeshPath();
+
+        static void Cuadro()
+        {
+            if (!Application.isPlaying) return;
+            if (cuadros++ == 0)
+            {
+                Time.captureDeltaTime = Paso;
+                Application.runInBackground = true;
+                PartidaGuardada.ModoPrueba = true;
+                empezoReal = EditorApplication.timeSinceStartup;
+            }
+            // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada durante la corrida.
+            foreach (var c in Camera.allCameras)
+            {
+                if (c.cullingMask != 0) mascaras[c] = c.cullingMask;
+                c.cullingMask = 0;
+            }
+            if (cuadros < 5) return;
+            // EditorApplication.update puede correr varias veces por cuadro de juego: se juega una sola, o el soldado iria mas rapido.
+            if (Time.frameCount == ultimoCuadroDeJuego) return;
+            ultimoCuadroDeJuego = Time.frameCount;
+
+            // La cinematica de apertura deja a todos pausados: se salta antes de buscar al soldado manejado.
+            var intro = UnityEngine.Object.FindAnyObjectByType<CinematicaDeIntro>();
+            if (intro != null && SP.Ai.AiBrain.IAPausada) { intro.Saltar(); return; }
+
+            var driver = PlayerInputDriver.Activo;
+            var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
+            if (nivel == null) nivel = UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
+            if (mision == null) mision = MisionDirector.Instancia;
+            // Al ganar, el Nivel 1 le saca el soldado al jugador (cinematica): el final se mira antes de exigir soldado.
+            bool gano = nivel != null ? nivel.Terminado && nivel.Victoria : mision != null && mision.Fase == FaseDeMision.Victoria;
+            bool termino = nivel != null ? nivel.Terminado : mision != null && (gano || mision.Fase == FaseDeMision.Derrota);
+            if (inicio >= 0f && termino)
+            {
+                // Con capturas se espera a que termine de armarse la pantalla de resultado.
+                if (Arg("-fotos", null) != null)
+                {
+                    if (finDesde < 0) finDesde = EditorApplication.timeSinceStartup;
+                    var salida = GameOutcomeController.Activo;
+                    if (EditorApplication.timeSinceStartup - finDesde < (salida != null && salida.IsShowing ? 12 : 40)) return;
+                    Fotografiar("final");
+                }
+                Cerrar(gano ? "VICTORIA" : "DERROTA");
+                return;
+            }
+            if (yo == null || (nivel == null && mision == null))
+            {
+                if (EditorApplication.timeSinceStartup - empezoReal > 120) Cerrar("SIN ESCENA JUGABLE");
+                return;
+            }
+
+            if (inicio < 0f)
+            {
+                inicio = faseDesde = segundoDesde = trabadoDesde = Time.time;
+                posDelSegundo = posDeTrabado = yo.transform.position;
+            }
+
+            Proteger();
+            string ahora = nivel != null ? nivel.Clave : "N1/" + mision.Fase;
+            if (ahora != fase)
+            {
+                if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
+                fase = ahora;
+                faseDesde = trabadoDesde = Time.time;
+            }
+
+            float tope = float.Parse(Arg("-tope", "600"), CultureInfo.InvariantCulture);
+            if (Time.time - inicio > tope || EditorApplication.timeSinceStartup - empezoReal > 1500)
+            {
+                Cerrar("TOPE DE TIEMPO");
+                return;
+            }
+
+            if (Time.time >= ultimaOrden && fase != "N4/infiltrar" && fase != "N4/vigias")
+            {
+                ultimaOrden = Time.time + 8f;
+                if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
+            }
+
+            // Fase que no avanza en 300 s: se fuerza y queda anotado (un tope del piloto, no una duracion del nivel).
+            if (nivel != null && Time.time - faseDesde > 300f)
+            {
+                fases.AppendLine($"  FORZADA {fase}");
+                forzadas++;
+                faseDesde = Time.time;
+                nivel.ForzarSiguiente();
+                return;
+            }
+
+            Jugar(yo, Time.deltaTime);
+            if (Time.time - faseDesde > 3f) Fotografiar(fase);
+            Medir(yo);
+        }
+
+        static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+
+        static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
+
+        static void Proteger()
+        {
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+                if (Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
+            var vehiculos = WorldSystemsRegistry.Vehicles;
+            foreach (var v in vehiculos)
+                if (v != null && v.Bando == TeamId.Player && v.Health != null) v.Health.Invulnerable = true;
+        }
+
+        static Soldier EnemigoVisible(Soldier yo, float alcance)
+        {
+            var ojo = yo.transform.position + Vector3.up * 0.7f;
+            Soldier mejor = null;
+            float d = alcance;
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (!Vivo(s) || s.Team != TeamId.Enemy || !s.gameObject.activeInHierarchy) continue;
+                var blanco = s.transform.position + Vector3.up * 0.4f;
+                float dist = Vector3.Distance(ojo, blanco);
+                if (dist >= d) continue;
+                bool tapado = false;
+                var dir = (blanco - ojo) / Mathf.Max(0.01f, dist);
+                foreach (var h in Physics.RaycastAll(ojo, dir, dist, ~0, QueryTriggerInteraction.Ignore))
+                    if (h.collider.GetComponentInParent<Soldier>() == null) { tapado = true; break; }
+                if (tapado) continue;
+                mejor = s; d = dist;
+            }
+            return mejor;
+        }
+
+        static void Jugar(Soldier yo, float dt)
+        {
+            // Tramo de sigilo: no tira ni llama a la escuadra; llega y acuchilla.
+            bool sigilo = fase == "N4/infiltrar" || fase == "N4/vigias";
+            var enemigo = sigilo ? null : EnemigoVisible(yo, VistaDeTiro);
+            if (fase == "N4/vigias") Acuchillar(yo);
+            if (enemigo != null && yo.Weapon != null)
+            {
+                if (yo.Weapon.CurrentAmmo <= 0) yo.Weapon.ReponerMunicion();
+                var boca = yo.transform.position + Vector3.up * 0.6f;
+                if (yo.Weapon.TryFire(boca, (enemigo.transform.position + Vector3.up * 0.4f - boca).normalized)) { disparo = true; disparos++; }
+            }
+
+            Vector3 meta = nivel != null ? nivel.PuntoObjetivo() : mision.PuntoObjetivoActual();
+            // Con el civil detras no se lo deja atras: si quedo lejos, se vuelve a buscarlo (mas de 25 s atras pierde la mision).
+            if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
+                meta = mision.Civil.transform.position;
+            var plano = meta - yo.transform.position; plano.y = 0f;
+            bool llego = plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
+            bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
+            OperacionTerminal.PruebaMantenerE = aTiroDeUso;
+            var puente = nivel as Nivel3_PuenteCortado;
+            if (puente != null)
+            {
+                puente.Usando = () => aTiroDeUso;
+                EmpujarBlindado(puente, dt);
+            }
+            uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("morteros") || fase.Contains("planos"));
+
+            // Con un enemigo encima se frena a pelear; si no, avanza.
+            if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))
+            {
+                posDeTrabado = yo.transform.position; trabadoDesde = Time.time;
+                return;
+            }
+            var motor = yo.GetComponent<SoldierMotor>();
+            if (motor == null) return;
+            Vector3 paso = meta;
+            if (NavMesh.SamplePosition(yo.transform.position, out var desde, 3f, NavMesh.AllAreas)
+                && (NavMesh.SamplePosition(meta, out var hasta, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(meta, out hasta, 8f, NavMesh.AllAreas))
+                && NavMesh.CalculatePath(desde.position, hasta.position, NavMesh.AllAreas, camino) && camino.corners.Length > 1)
+            {
+                // La primera esquina que todavia esta lejos (la pegada a los pies no hace avanzar, sobre todo en rampas).
+                int i = 1;
+                while (i < camino.corners.Length - 1 && Plano(camino.corners[i], yo.transform.position) < 0.6f) i++;
+                paso = camino.corners[i];
+            }
+            motor.MoveTowards(paso, 0.2f, dt);
+
+            // Trabado 6 s: se lo corre 3 m por el camino (queda anotado).
+            if (Vector3.Distance(yo.transform.position, posDeTrabado) > 1f) { posDeTrabado = yo.transform.position; trabadoDesde = Time.time; }
+            else if (Time.time - trabadoDesde > 6f)
+            {
+                var salto = Vector3.MoveTowards(yo.transform.position, paso, 3f);
+                if (NavMesh.SamplePosition(salto, out var h, 4f, NavMesh.AllAreas)) yo.transform.position = h.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
+                Physics.SyncTransforms();
+                fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
+                trabadoDesde = Time.time;
+            }
+        }
+
+        static float proximoTajo;
+        static readonly Dictionary<Camera, int> mascaras = new Dictionary<Camera, int>();
+        static readonly HashSet<string> fotografiadas = new HashSet<string>();
+        static double finDesde = -1;
+
+        static void Fotografiar(string nombre)
+        {
+            string carpeta = Arg("-fotos", null);
+            var cam = SP.Core.CamaraPrincipal.Actual;
+            if (carpeta == null || cam == null || !fotografiadas.Add(nombre)) return;
+            Directory.CreateDirectory(carpeta);
+            Foto.Sacar(Path.Combine(carpeta, Arg("-escena", "x") + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
+        }
+
+        static void Acuchillar(Soldier yo)
+        {
+            if (yo.Weapon == null || Time.time < proximoTajo) return;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (!Vivo(s) || s.Team != TeamId.Enemy || Plano(s.transform.position, yo.transform.position) > 2f) continue;
+                var hacia = s.transform.position - yo.transform.position; hacia.y = 0f;
+                yo.transform.rotation = Quaternion.LookRotation(hacia);
+                proximoTajo = Time.time + 0.5f;
+                if (yo.Weapon.TryMelee()) { disparo = true; return; }
+            }
+        }
+
+        // El piloto no maneja: el blindado vacio avanza solo por el camino hasta la zona, a 6 m/s.
+        static void EmpujarBlindado(Nivel3_PuenteCortado n, float dt)
+        {
+            if (!n.Clave.EndsWith("avanzar") || n.blindado == null || n.zonaCamino == null) return;
+            var p = n.blindado.transform.position;
+            var meta = n.zonaCamino.transform.position; meta.y = p.y;
+            n.blindado.transform.position = Vector3.MoveTowards(p, meta, 6f * dt);
+        }
+
+        static void Medir(Soldier yo)
+        {
+            if (Time.time - segundoDesde < 1f) return;
+            segundoDesde = Time.time;
+            vio = EnemigoVisible(yo, VistaDeActividad) != null;
+            bool muerto = !disparo && !vio && !uso && Vector3.Distance(yo.transform.position, posDelSegundo) < 1f;
+            posDelSegundo = yo.transform.position;
+            disparo = false;
+            if (!muerto) { muertosSeguidos = 0; return; }
+            muertosTotal++;
+            if (muertosSeguidos++ == 0) faseDeLaRacha = fase;
+            if (muertosSeguidos > peorRacha) { peorRacha = muertosSeguidos; peorRachaFase = faseDeLaRacha; }
+        }
+
+        static void Cerrar(string resultado)
+        {
+            float total = inicio < 0f ? 0f : Time.time - inicio;
+            if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
+            string informe = $"{Arg("-escena", "?")} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
+            File.WriteAllText(Arg("-salida", "piloto.txt"), informe);
+            Debug.Log("[Piloto] " + informe);
+            OperacionTerminal.PruebaMantenerE = false;
+            SessionState.SetBool(Clave, false);
+            EditorApplication.update -= Cuadro;
+            EditorApplication.Exit(0);
+        }
+    }
+}

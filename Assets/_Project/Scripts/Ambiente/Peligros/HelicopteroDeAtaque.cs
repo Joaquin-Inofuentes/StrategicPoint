@@ -15,11 +15,15 @@ namespace SP.Ambiente
         public const int PrimerId = 3000000;
         static int creados;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarIds() => creados = 0;
+
         public Bando Equipo = Bando.Enemigo;
         public Vector3 Ancla;
         public float RadioDeOrbita = 18f, Altura = 16f, VelocidadAngular = 14f, Alcance = 45f, RadioDelReflector = 4.5f;
         public int VidaMaxima = 600, DanoPorTiro = 6, TirosPorRafaga = 12;
-        public float SegundosParaFijar = 1.3f, EntreTiros = 0.09f, EntreRafagas = 3.5f, Dispersion = 1.6f;
+        public float SegundosParaFijar = 3f,   // R10: la marca se ve y suena 3 s antes del primer tiro
+         EntreTiros = 0.09f, EntreRafagas = 3.5f, Dispersion = 1.6f;
         public bool Blindado;                 // con el escudo puesto no recibe dano
         public bool Aterrizando;              // baja sobre Ancla y no dispara
         public Bando Bando => Equipo;
@@ -39,7 +43,8 @@ namespace SP.Ambiente
         readonly LineRenderer[] trazos = new LineRenderer[5];
         readonly float[] hasta = new float[5];
         ParticleSystem humo;
-        float angulo, reloj, proximo, total, caida;
+        float angulo, reloj, proximo, total, caida, frenada;
+        public const float SegundosDeCaida = 3.2f;   // R10: el que esta debajo tiene ese tiempo para salir
         int quedan, trazo;
         System.Random azar = new System.Random(5);
         AudioSource motor;
@@ -107,7 +112,8 @@ namespace SP.Ambiente
 
         public override string Aviso(Vector3 p)
         {
-            if (Equipo != Bando.Enemigo || (Fase != FaseDelHeli.Fijando && Fase != FaseDelHeli.Rafaga)) return null;
+            if (Fase == FaseDelHeli.Cayendo) { var c = p - transform.position; c.y = 0f; return c.magnitude < 8f ? "¡CAE EL HELICOPTERO! CORRE" : null; }
+            if (Fase != FaseDelHeli.Fijando && Fase != FaseDelHeli.Rafaga) return null;
             var d = p - Marca; d.y = 0f;
             return d.magnitude < 5f ? "¡EL HELICOPTERO TE MARCA! MOVETE" : null;
         }
@@ -144,13 +150,14 @@ namespace SP.Ambiente
             rotorCola.Rotate((Fase == FaseDelHeli.Destruido ? 0f : 2000f) * dt, 0f, 0f, Space.Self);
             for (int i = 0; i < trazos.Length; i++) if (trazos[i].enabled && (hasta[i] -= dt) <= 0f) trazos[i].enabled = false;
 
-            if (!Salud.IsAlive && !Derribado) { Fase = FaseDelHeli.Cayendo; reloj = 0f; Apagar(); KitDeAmbiente.SonarEn("explosion", transform.position); KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.55f, 0.1f, 1f), 50, 9f, 1.2f, 0.9f); }
+            if (!Salud.IsAlive && !Derribado) { Fase = FaseDelHeli.Cayendo; reloj = 0f; Apagar(); KitDeAmbiente.SonarEn("explosion", transform.position); KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.55f, 0.1f, 0.75f), 60, 11f, 0.7f, 0.8f); }
             var em = humo.emission;
             em.rateOverTime = Derribado ? 40f : Salud.Current < VidaMaxima / 2 ? 14f : 0f;
             if (Fase == FaseDelHeli.Destruido) return;
             if (Fase == FaseDelHeli.Cayendo)
             {
-                caida += 9f * dt;
+                if (caida == 0f) frenada = 2f * Mathf.Max(0f, transform.position.y - Ancla.y - 1.2f) / (SegundosDeCaida * SegundosDeCaida);
+                caida += frenada * dt;
                 transform.position += new Vector3(0f, -caida * dt, 0f);
                 cuerpo.Rotate(25f * dt, 280f * dt, 10f * dt, Space.Self);
                 if (transform.position.y <= Ancla.y + 1.2f)
@@ -158,7 +165,7 @@ namespace SP.Ambiente
                     transform.position = new Vector3(transform.position.x, Ancla.y + 1.2f, transform.position.z);
                     Fase = FaseDelHeli.Destruido; motor.Stop();
                     KitDeAmbiente.SonarEn("explosion", transform.position);
-                    KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.6f, 0.1f, 1f), 90, 12f, 1.8f, 1.2f);
+                    KitDeAmbiente.Estallido(transform.position, new Color(1f, 0.6f, 0.1f, 0.75f), 110, 14f, 1.1f, 1.1f);
                     Sacudida.Sumar(transform.position, 1f, 60f);
                     foreach (var h in Afectables.EnRadio(transform.position, 6f, alcanzados)) if (h != Salud) Danar(h, 45);
                 }
@@ -181,7 +188,7 @@ namespace SP.Ambiente
                     if (reloj >= EntreRafagas)
                     {
                         Blanco = BuscarBlanco();
-                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; KitDeAmbiente.SonarEn("alerta", Blanco.transform.position, 0.6f); }
+                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; SP.Sonido.SonidosDeAmbiente.Helicoptero(Blanco.transform.position); }
                         else reloj = EntreRafagas - 0.4f;
                     }
                     break;
@@ -250,7 +257,7 @@ namespace SP.Ambiente
             KitDeAmbiente.SonarEn("disparo", origen, 0.8f);
             KitDeAmbiente.Estallido(punto + Vector3.up * 0.2f, new Color(1f, 0.75f, 0.35f, 0.9f), 8, 4f, 0.22f, 0.35f);
             foreach (var h in Afectables.EnCaja(punto + Vector3.up * 0.9f, new Vector3(0.55f, 0.9f, 0.55f), Quaternion.identity, alcanzados))
-                if (Rival(h)) { Danar(h, DanoPorTiro, Equipo == Bando.Enemigo ? -3 : SinAtacante); Aciertos++; }
+                if (h != Salud) { Danar(h, DanoPorTiro); Aciertos++; }   // en la franja marcada no distingue bandos
         }
 
         void Apagar()

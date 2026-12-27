@@ -53,7 +53,7 @@ namespace SP.Ai
         // Devuelve true si este tick lo uso el repliegue (el llamador no corre el switch de estados).
         bool TickHerido(float dt)
         {
-            if (self.Team != TeamId.Player) return false;
+            if (self.Team != TeamId.Player || Projectile.BandosIguales) return false;   // RTS: los dos bandos iguales
             float v = Vida01;
             bool bajoFuego = Time.time - tiempoUltimoAtaque < 4f;
             bool enCombate = (target != null && (State == AiState.Chase || State == AiState.Attack)) || bajoFuego;

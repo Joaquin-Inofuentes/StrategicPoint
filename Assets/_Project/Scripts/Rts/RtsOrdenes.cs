@@ -275,7 +275,7 @@ namespace SP.Rts
             {
                 e.Avance = Mathf.Min(1f, e.Avance + parte);
                 e.Modelo.localScale = new Vector3(1f, Mathf.Max(0.15f, e.Avance), 1f);
-                if (e.Listo) Avisar(e.Bando, "Obra lista: " + e.Ficha.Nombre);
+                if (e.Listo) { Avisar(e.Bando, "Obra lista: " + e.Ficha.Nombre); SP.Vfx.VfxModos.ObraLista(e.Posicion, e.Radio); }
             }
             e.Salud.Heal(Mathf.Max(1, Mathf.RoundToInt(e.Salud.MaxHealth * parte * 0.8f)));
             e.VidaVista = e.Salud.Current;
@@ -349,6 +349,7 @@ namespace SP.Rts
             var lateral = Vector3.Cross(Vector3.up, d.normalized);
             var u = CrearUnidad(e.Bando, tipo, e.Posicion + d.normalized * (e.Radio + 2f) + lateral * UnityEngine.Random.Range(-1.5f, 1.5f));
             if (u == null) return;
+            if (e.Bando == Vista) SP.Sonido.SonidosDeRts.UnidadLista();
             if (tipo == TipoDeUnidad.Obrero) Recolectar(u, VetaCercana(e.Reunion, TipoDeRecurso.Chatarra, 14f) ?? VetaCercana(u.Posicion, null));
             else Ordenar(u, Orden.AtacarMover, e.Reunion + new Vector3(UnityEngine.Random.Range(-3f, 3f), 0f, UnityEngine.Random.Range(-3f, 3f)));
         }
@@ -364,12 +365,14 @@ namespace SP.Rts
             e.RelojDeDisparo = RtsCatalogo.CadenciaDeTorreta;
             var boca = e.Cabezal.position + e.Cabezal.forward * 2.1f;
             var hacia = (o.Posicion + Vector3.up * 0.2f - boca).normalized;
+            SP.Sonido.SonidosDeRts.Torreta(boca);
             Pool.Spawn(boca, hacia, -1, e.Bando, Mathf.RoundToInt(RtsCatalogo.DanoDeTorreta * (o.Soldado != null ? 1f : 0.6f)));
         }
 
         void Derrumbar(RtsEdificio e)
         {
             Edificios.Remove(e);
+            SP.Vfx.VfxModos.Derrumbe(e.Posicion, e.Radio);
             foreach (var c in e.Cola) if (c.EsMejora) Bando(e.Bando).EnCurso.Remove(c.Mejora);
             Bando(e.Bando).EdificiosPerdidos++;
             Avisar(e.Bando, "Perdido: " + e.Ficha.Nombre);

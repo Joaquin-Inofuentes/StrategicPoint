@@ -642,7 +642,7 @@ namespace SP.Ai
             // Bug #235 ("si un enemigo escucha disparos en su zona que vaya de donde escucho el disparo"): los enemigos libres OYEN mas lejos
             // (RadioDeOido) y van hacia donde sono el tiro aunque no vean a nadie; al llegar, la vista (Chase) hace el resto.
             float d = Vector3.Distance(self.transform.position, shooter.transform.position);
-            float oido = (self.Team == SP.Combat.TeamId.Enemy ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.OidoEfectivo;
+            float oido = (self.Team == SP.Combat.TeamId.Enemy || SP.Combat.Projectile.BandosIguales ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.OidoEfectivo;
             if (d > oido) return;
 
             target = shooter;
@@ -792,10 +792,11 @@ namespace SP.Ai
         }
 
         public bool Anulado;
+        public bool CuerpoDeGoap;   // Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
-            if (IsPossessedByPlayer || self == null || Anulado) return;   // Anulado: lo maneja otro componente (el perro enemigo)
+            if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;
             if (!self.gameObject.activeInHierarchy) return;

@@ -22,6 +22,7 @@ namespace SP.Zombis
         public Health Salud { get; private set; }
         public virtual int VidaInicial => VidaMaxima;
         public virtual float Rapidez => Velocidad;
+        public virtual float AlturaDeBlanco => 1.15f;               // adonde apuntan los bots, sobre los pies
         public virtual bool Ignorable => Velado > 0f;                 // los bots lo esquivan (no le disparan)
         public virtual int Mitigar(int dano, Vector3 desde) => Resguardo > 0f ? Mathf.Max(1, dano / 2) : dano;  // blindajes
         // Auras del bestiario (segundos que quedan; las descuenta CampoDePeligros): apuro, resguardo y vela.
@@ -32,6 +33,7 @@ namespace SP.Zombis
         public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
         public int Id { get; private set; }
         public float Muerto { get; private set; }   // segundos desde que murio
+        public void Renumerar(int indice) => Id = PrimerId + indice;   // al reusar uno retirado
 
         protected float Reloj => reloj;
         protected NavMeshPath camino;

@@ -38,6 +38,10 @@ namespace SP.EditorTools
             }
         }
 
+        // Comando explicito para regenerar la hoja versionada (las pruebas escriben la suya en Logs/):
+        // -executeMethod SP.EditorTools.BuilderBestiario.Hoja
+        public static void Hoja() => SiluetasEnMascara.Hoja(SiluetasEnMascara.Todas(), "Docs/FASE_TOTAL/bestiario_siluetas.png");
+
         public static void Todo()
         {
             Construir();
@@ -104,7 +108,58 @@ namespace SP.EditorTools
                 d.Camara.Render();
                 Guardar(toma, Path.Combine(salida, $"desfile{fila}.png"));
             }
+            CapturarPoligono(salida);
             Debug.Log("[Bestiario] capturas en " + salida);
+        }
+
+        // La arena con un tipo elegido y su ficha, vista desde donde esta el jugador.
+        static void CapturarPoligono(string salida)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BestiarioPoligono.Ficha = CatalogoDeEnemigos.Todos[8];
+            var juego = BuilderZombiOlas.Armar("Estacion");
+            var a = juego.Arena;
+            a.Preparar(7);
+            for (int i = 0; i < 40; i++) a.Paso(0.05f);
+            var camara = new GameObject("CamaraDePoligono").AddComponent<Camera>();
+            camara.fieldOfView = 65f;
+            var bicho = a.Especiales[0].transform.position;
+            var desde = a.Supervivientes[0].transform.position + Vector3.up * 1.2f;
+            camara.transform.position = Vector3.MoveTowards(bicho + Vector3.up * 2f, desde, 7f);
+            camara.transform.LookAt(bicho + Vector3.up * 1.2f);
+            var cartel = BestiarioPoligono.Cartel(a.transform);
+            var lienzo = cartel.GetComponent<Canvas>();
+            lienzo.renderMode = RenderMode.ScreenSpaceCamera; lienzo.worldCamera = camara; lienzo.planeDistance = 0.5f;
+            var toma = new RenderTexture(1280, 720, 24);
+            camara.targetTexture = toma;
+            Canvas.ForceUpdateCanvases();
+            camara.Render();
+            Guardar(toma, Path.Combine(salida, "poligono.png"));
+
+            // Diez tipos al azar (semilla fija) puestos en la misma arena y vistos desde la distancia de combate, sin cartel.
+            Object.DestroyImmediate(cartel);
+            foreach (var e in a.Especiales) e.gameObject.SetActive(false);
+            var azar = new System.Random(2026);
+            var elegidos = new List<FichaDeEnemigo>(CatalogoDeEnemigos.Todos);
+            var chica = new RenderTexture(360, 400, 24);
+            camara.targetTexture = chica; camara.fieldOfView = 34f;
+            var nombres = new List<string>();
+            for (int i = 0; i < 10; i++)
+            {
+                int k = azar.Next(elegidos.Count);
+                var f = elegidos[k]; elegidos.RemoveAt(k);
+                var z = InfectadoDeBestiario.Crear(a.transform, f, 800 + i);
+                z.Aparecer(bicho);
+                z.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(desde - bicho, Vector3.up)) * Quaternion.Euler(0f, 25f, 0f);
+                camara.transform.position = Vector3.MoveTowards(bicho + Vector3.up * 2.2f, desde + Vector3.up, 8f);
+                camara.transform.LookAt(bicho + Vector3.up * 1.2f);
+                camara.Render();
+                Guardar(chica, Path.Combine(salida, $"azar{i}.png"));
+                nombres.Add(f.Nombre);
+                z.Retirar(); Object.DestroyImmediate(z.gameObject);
+            }
+            Debug.Log("[Bestiario] al azar: " + string.Join(", ", nombres));
+            BestiarioPoligono.Ficha = null; a.Desarmar(); SP.Zombis.Infectado.Vivos.Clear();
         }
 
         static void Guardar(RenderTexture rt, string ruta)

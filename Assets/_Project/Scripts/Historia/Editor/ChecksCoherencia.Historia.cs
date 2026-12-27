@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 using SP.Historia;
 
 namespace SP.EditorTools
@@ -11,10 +12,15 @@ namespace SP.EditorTools
     {
         static void ConHistoriaLimpia(Action cuerpo)
         {
-            var claves = GuionDeCampana.Capitulos.SelectMany(c => new[] { ProgresoDeHistoria.Clave(c, Momento.Antes), ProgresoDeHistoria.Clave(c, Momento.Despues) }).ToArray();
-            var previas = claves.ToDictionary(k => k, k => PlayerPrefs.GetInt(k, 0));
+            var claves = GuionDeCampana.Capitulos.SelectMany(c => new[] { ProgresoDeHistoria.Clave(c, Momento.Antes), ProgresoDeHistoria.Clave(c, Momento.Despues) })
+                .Concat(RegistroDeCampana.Claves()).ToArray();
+            var previas = claves.Where(PlayerPrefs.HasKey).ToDictionary(k => k, k => PlayerPrefs.GetInt(k));
             try { foreach (var k in claves) PlayerPrefs.DeleteKey(k); cuerpo(); }
-            finally { foreach (var k in claves) { if (previas[k] != 0) PlayerPrefs.SetInt(k, previas[k]); else PlayerPrefs.DeleteKey(k); } PlayerPrefs.Save(); }
+            finally
+            {
+                foreach (var k in claves) { if (previas.TryGetValue(k, out var v)) PlayerPrefs.SetInt(k, v); else PlayerPrefs.DeleteKey(k); }
+                PlayerPrefs.Save();
+            }
         }
 
         [Coherencia("COH-HIST-01")]
@@ -146,6 +152,225 @@ namespace SP.EditorTools
             diario.Cerrar();
             if (DiarioDeHistoria.Activo != null) fallas.Add("el diario no se cierra");
             UnityEngine.Object.DestroyImmediate(menu);
+            return fallas;
+        }
+
+        // Alto que pide un texto a su tamano pleno (sin el achique automatico) contra el alto de su caja. 0 o menos: entra.
+        static float Desborde(Text t)
+        {
+            var ajustes = t.GetGenerationSettings(t.rectTransform.rect.size);
+            ajustes.resizeTextForBestFit = false;
+            ajustes.fontSize = t.resizeTextMaxSize;
+            ajustes.verticalOverflow = VerticalWrapMode.Overflow;
+            return new TextGenerator().GetPreferredHeight(t.text, ajustes) / t.pixelsPerUnit - t.rectTransform.rect.height;
+        }
+
+        static Text Hijo(GameObject raiz, string nombre) => raiz.GetComponentsInChildren<Text>(true).First(t => t.name == nombre);
+
+        // Lienzo de tamano fijo (el de referencia), para medir igual con o sin pantalla.
+        static void TamanoFijo(GameObject lienzo, Vector2 tam)
+        {
+            var escala = lienzo.GetComponent<CanvasScaler>();
+            if (escala != null) escala.enabled = false;
+            lienzo.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            ((RectTransform)lienzo.transform).sizeDelta = tam;
+            Canvas.ForceUpdateCanvases();
+        }
+
+        [Coherencia("COH-HIST-06")]
+        static List<string> HistoriaLineasEntranEnElSubtitulo()
+        {
+            var fallas = new List<string>();
+            foreach (var c in GuionDeCampana.Capitulos)
+                foreach (var m in new[] { Momento.Antes, Momento.Despues })
+                {
+                    var e = EscenaDeHistoria.Abrir(c, m);
+                    TamanoFijo(e.gameObject, new Vector2(1280f, 720f));
+                    for (int i = 0; i < e.Total; i++)
+                    {
+                        e.IrA(i);
+                        Canvas.ForceUpdateCanvases();
+                        float d = Desborde(Hijo(e.gameObject, "Texto"));
+                        if (d > 0.5f) fallas.Add($"{c.Id}/{m} linea {i + 1}: se pasa {d:0} px del subtitulo");
+                    }
+                    e.Cerrar(false);
+                }
+            // Control: la medicion tiene que notar un texto que no entra (si no, la prueba no prueba nada).
+            var control = EscenaDeHistoria.Abrir(GuionDeCampana.Capitulos[0], Momento.Antes);
+            TamanoFijo(control.gameObject, new Vector2(1280f, 720f));
+            var caja = Hijo(control.gameObject, "Texto");
+            caja.text = string.Join(" ", Enumerable.Repeat("palabra", 80));
+            if (Desborde(caja) <= 0.5f) fallas.Add("la medicion de ancho no detecta un texto que no entra");
+            control.Cerrar(false);
+            var radio = RadioDeCampo.Crear();
+            TamanoFijo(radio.gameObject, RadioDeCampo.Referencia);
+            foreach (var c in GuionDeCampana.Capitulos)
+                foreach (var a in c.Radio)
+                {
+                    radio.Fijar(a.Linea);
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var nombre in new[] { "Texto", "Nombre" })
+                    {
+                        float d = Desborde(Hijo(radio.gameObject, nombre));
+                        if (d > 0.5f) fallas.Add($"{c.Id} radio ({nombre}): se pasa {d:0} px de la tarjeta: {a.Linea.Texto}");
+                    }
+                }
+            UnityEngine.Object.DestroyImmediate(radio.gameObject);
+            var diario = DiarioDeHistoria.Abrir();
+            TamanoFijo(diario.gameObject, new Vector2(1280f, 720f));
+            ConHistoriaLimpia(() =>
+            {
+                foreach (var c in GuionDeCampana.Capitulos) { ProgresoDeHistoria.MarcarVisto(c, Momento.Antes); ProgresoDeHistoria.MarcarVisto(c, Momento.Despues); }
+                for (int i = -1; i < GuionDeCampana.Capitulos.Length; i++)
+                {
+                    diario.Ver(i);
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var t in diario.GetComponentsInChildren<Text>(false))
+                    {
+                        float d = Desborde(t);
+                        if (d > 0.5f) fallas.Add($"diario pagina {i}: se pasa {d:0} px: {t.text}");
+                    }
+                }
+            });
+            diario.Cerrar();
+            return fallas;
+        }
+
+        [Coherencia("COH-HIST-07")]
+        static List<string> HistoriaElencoEnVariosCapitulos()
+        {
+            var fallas = new List<string>();
+            foreach (var p in GuionDeCampana.Personajes)
+            {
+                int n = GuionDeCampana.Capitulos.Count(c => c.Antes.Concat(c.Despues).Concat(c.Radio.Select(a => a.Linea)).Any(l => l.Quien == p.Id));
+                if (n < 3) fallas.Add($"{p.Nombre} habla en {n} capitulos, se piden 3");
+            }
+            foreach (var l in GuionDeCampana.TodasLasLineas())
+                if (!Enum.IsDefined(typeof(Quien), l.Quien)) fallas.Add("linea sin hablante: " + l.Texto);
+            foreach (var c in GuionDeCampana.Capitulos)
+                if (c.Antes.Length == 0 || c.Despues.Length == 0) fallas.Add(c.Id + ": sin apertura o sin cierre");
+            return fallas;
+        }
+
+        [Coherencia("COH-HIST-08")]
+        static List<string> HistoriaSaltarDejaElMismoEstado()
+        {
+            var fallas = new List<string>();
+            foreach (var c in GuionDeCampana.Capitulos)
+            {
+                string Correr(bool saltar)
+                {
+                    string estado = "";
+                    ConHistoriaLimpia(() =>
+                    {
+                        int fines = 0;
+                        var lista = new List<(CapituloDeCampana, Momento)> { (c, Momento.Antes), (c, Momento.Despues) };
+                        DirectorDeHistoria.Reproducir(lista, 0, () => fines++);
+                        for (int i = 0; i < 4000 && EscenaDeHistoria.Activa != null; i++) EscenaDeHistoria.Activa.Tick(0.5f, false, saltar);
+                        estado = $"fines={fines} antes={ProgresoDeHistoria.Visto(c, Momento.Antes)} despues={ProgresoDeHistoria.Visto(c, Momento.Despues)} " +
+                            $"abierta={EscenaDeHistoria.Activa != null} diario={ProgresoDeHistoria.Disponible(c, Momento.Despues)}";
+                    });
+                    return estado;
+                }
+                string mirada = Correr(false), saltada = Correr(true);
+                if (mirada != saltada || !mirada.StartsWith("fines=1 antes=True despues=True")) fallas.Add($"{c.Id}: mirada [{mirada}] saltada [{saltada}]");
+            }
+            return fallas;
+        }
+
+        [Coherencia("COH-HIST-09")]
+        static List<string> HistoriaGuardadoRetoma()
+        {
+            var fallas = new List<string>();
+            ConHistoriaLimpia(() =>
+            {
+                var n1 = GuionDeCampana.DeEscena("SC_Gameplay");
+                var lista = DirectorDeHistoria.Pendientes(null, "SC_MainMenu", "SC_Gameplay", false);
+                // Cerrar el juego a mitad de la escena: la proxima vez vuelve a salir.
+                DirectorDeHistoria.Reproducir(lista, 0, null);
+                EscenaDeHistoria.Activa.Cerrar(false);
+                if (ProgresoDeHistoria.Visto(n1, Momento.Antes)) fallas.Add("una escena cortada a la mitad quedo como vista");
+                if (DirectorDeHistoria.Pendientes(null, "SC_MainMenu", "SC_Gameplay", false).Count != 1) fallas.Add("la escena cortada no vuelve a salir");
+                DirectorDeHistoria.Reproducir(lista, 0, null);
+                EscenaDeHistoria.Activa.Saltar();
+                if (DirectorDeHistoria.Pendientes(null, "SC_MainMenu", "SC_Gameplay", false).Count != 0) fallas.Add("la escena ya vista se repite");
+                if (DirectorDeHistoria.Pendientes(null, "SC_MainMenu", "SC_Operacion", true).Count != 0) fallas.Add("CONTINUAR repite la entrada");
+            });
+            var conPiloto = new[] { "juego", "-bot", "n1", ProgresoDeHistoria.ArgumentoConHistoria };
+            if (ProgresoDeHistoria.EsAutomatico(conPiloto, false) || !ProgresoDeHistoria.EsForzada(conPiloto)) fallas.Add("-conhistoria no activa la historia con -bot");
+            if (!ProgresoDeHistoria.EsAutomatico(conPiloto, true)) fallas.Add("en batch la historia no debe existir ni con -conhistoria");
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-FINALES")]
+        static List<string> HistoriaFinales()
+        {
+            var fallas = new List<string>();
+            var cruce = GuionDeCampana.DeEscena("SC_Dominio");
+            var n1 = GuionDeCampana.DeEscena("SC_Gameplay");
+            var n3 = GuionDeCampana.DeEscena("SC_Nivel3");
+            var vistos = new HashSet<string>();
+            foreach (var (bajas, derrotas, esperado) in new[]
+            {
+                (0, 0, FinalDeCampana.NadieAtras), (0, 3, FinalDeCampana.ValleEsperando),
+                (1, 2, FinalDeCampana.ATiempoNoEnteros), (1, 3, FinalDeCampana.LoQueCosto),
+            })
+                ConHistoriaLimpia(() =>
+                {
+                    // Las dos variables se juntan de capitulos distintos, como al jugar.
+                    RegistroDeCampana.Entrar(n1, false);
+                    RegistroDeCampana.Victoria(n1, bajas);
+                    RegistroDeCampana.Entrar(n3, false);
+                    for (int i = 0; i < derrotas; i++) RegistroDeCampana.Derrota(n3);
+                    RegistroDeCampana.Victoria(n3, 0);
+                    RegistroDeCampana.Entrar(cruce, false);
+                    RegistroDeCampana.Victoria(cruce, 5);
+                    if (!RegistroDeCampana.HayFinal || RegistroDeCampana.Final != esperado)
+                        fallas.Add($"bajas {bajas}, derrotas {derrotas}: salio {RegistroDeCampana.Final}, se esperaba {esperado}");
+                    var e = EscenaDeHistoria.Abrir(cruce, Momento.Despues);
+                    var epilogo = GuionDeCampana.Epilogo(esperado);
+                    if (e.Total != cruce.Despues.Length + epilogo.Length) fallas.Add(esperado + ": la escena no agrega su epilogo");
+                    TamanoFijo(e.gameObject, new Vector2(1280f, 720f));
+                    for (int i = 0; i < e.Total; i++)
+                    {
+                        e.IrA(i);
+                        Canvas.ForceUpdateCanvases();
+                        if (Desborde(Hijo(e.gameObject, "Texto")) > 0.5f) fallas.Add($"{esperado}: la linea {i + 1} no entra en el subtitulo");
+                    }
+                    if (!vistos.Add(e.LineaActual.Texto)) fallas.Add(esperado + ": termina igual que otro final");
+                    e.Cerrar(false);
+                });
+            if (vistos.Count != Enum.GetValues(typeof(FinalDeCampana)).Length || GuionDeCampana.NombresDeFinal.Length != vistos.Count)
+                fallas.Add("no hay un final distinto y con nombre para cada combinacion");
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-GUARDADO")]
+        static List<string> HistoriaGuardaCapituloYAvance()
+        {
+            var fallas = new List<string>();
+            ConHistoriaLimpia(() =>
+            {
+                var n3 = GuionDeCampana.DeEscena("SC_Nivel3");
+                if (RegistroDeCampana.CapituloEnCurso != -1) fallas.Add("sin jugar ya hay capitulo en curso");
+                RegistroDeCampana.Entrar(n3, false);
+                RegistroDeCampana.MarcarRadio(n3, 0);
+                RegistroDeCampana.Derrota(n3);
+                // CONTINUAR o reintentar: mismo capitulo, sin repetir la radio y sin perder la cuenta.
+                if (!DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", true) || !DirectorDeHistoria.Retoma("SC_Nivel3", "SC_Nivel3", false))
+                    fallas.Add("continuar o reintentar no retoman");
+                RegistroDeCampana.Entrar(n3, true);
+                if (RegistroDeCampana.CapituloEnCurso != 3) fallas.Add("no recuerda el capitulo: " + RegistroDeCampana.CapituloEnCurso);
+                if (!RegistroDeCampana.RadioDicha(n3, 0) || RegistroDeCampana.RadioDicha(n3, 1)) fallas.Add("la radio dicha no se retoma bien");
+                if (RegistroDeCampana.Derrotas != 1) fallas.Add("se perdio la cuenta de derrotas al retomar");
+                var diario = DiarioDeHistoria.Abrir();
+                if (diario.Capitulo != 3) fallas.Add("el diario no abre en el capitulo en curso");
+                diario.Cerrar();
+                // Empezar de cero desde el menu.
+                if (DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", false)) fallas.Add("entrar desde el menu no es retomar");
+                RegistroDeCampana.Entrar(n3, false);
+                if (RegistroDeCampana.RadioDicha(n3, 0) || RegistroDeCampana.Derrotas != 0) fallas.Add("empezar de cero conserva el intento anterior");
+            });
             return fallas;
         }
     }

@@ -7,7 +7,7 @@ namespace SP.Bestiario
 {
     // Cuerpo armado por codigo de un tipo: silueta (familia) + adorno + paleta, con su animacion procedural. Sirve igual para el enemigo vivo,
     // el bestiario y el desfile. Origen en los pies, frente +Z.
-    public sealed class CuerpoDeBestiario
+    public sealed partial class CuerpoDeBestiario
     {
         public Transform Raiz;
         public float Alto, Radio;                    // para la capsula de colision y las camaras
@@ -66,6 +66,7 @@ namespace SP.Bestiario
             c.Forma();
             c.Colgar(f.Adorno);
             c.Marcas(f.Defensa);
+            c.Senas(f);
             return c;
         }
 

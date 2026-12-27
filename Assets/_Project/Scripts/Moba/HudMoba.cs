@@ -18,7 +18,16 @@ namespace SP.Moba
         Image vida, mana, xp, retrato;
         readonly Text[] vidaTexto = new Text[2];
         readonly Image[] enfria = new Image[4];
-        readonly Text[] habilidad = new Text[4], espera = new Text[4];
+        readonly Text[] habilidad = new Text[4];
+        readonly Button[] mas = new Button[4];
+        SimMoba simulacion;
+        UnidadHeroe jugador;
+        Text retratoNombre, via;
+        readonly Button[] relevo = new Button[DatosMoba.PorEquipo - 1];
+        readonly Text[] relevoTexto = new Text[DatosMoba.PorEquipo - 1];
+        readonly UnidadHeroe[] relevoDe = new UnidadHeroe[DatosMoba.PorEquipo - 1];
+        System.Action<UnidadHeroe> relevar;
+        Color32[] pixMini;
         readonly Text[] casilla = new Text[DatosMoba.Casillas];
         GameObject tienda, seleccion, pausa, final;
         readonly Button[] compra = new Button[DatosMoba.Objetos.Length];
@@ -104,8 +113,8 @@ namespace SP.Moba
             seleccion = Vacio(raiz, "Seleccion").gameObject;
             var t = seleccion.transform;
             var fondo = UiKit.Velo(t, "fondo", 0.94f); fondo.raycastTarget = true;
-            Texto(t, "ASEDIO DE LAS TRES SENDAS", 36, UiKit.Dorado, Arriba, new Vector2(0f, -44f), new Vector2(900f, 46f));
-            Texto(t, "Cinco contra cinco. Derriba las torres y destrui el nucleo enemigo. Elegi tu heroe.", 20, UiKit.TextoSuave, Arriba, new Vector2(0f, -84f), new Vector2(900f, 26f));
+            Texto(t, "CRUCE DE VIAS", 36, UiKit.Dorado, Arriba, new Vector2(0f, -44f), new Vector2(900f, 46f));
+            Texto(t, "Tres contra tres. Cuidado con el tren, disputa el convoy y derriba el nucleo rival. Elegi tu heroe.", 20, UiKit.TextoSuave, Arriba, new Vector2(0f, -84f), new Vector2(900f, 26f));
             for (int i = 0; i < DatosMoba.Heroes.Length; i++)
             {
                 var h = DatosMoba.Heroes[i];
@@ -121,7 +130,7 @@ namespace SP.Moba
             var panel = Caja(t, UiKit.Fila, Centro, new Vector2(0f, -68f), new Vector2(918f, 150f));
             UiKit.Redondear(panel);
             Texto(panel.transform, "\"" + e.Frase + "\"", 18, UiKit.Dorado, Centro, new Vector2(0f, 58f), new Vector2(880f, 24f));
-            string[] teclas = { "Q", "W", "E", "R" };
+            string[] teclas = { "1", "2", "3", "4" };
             for (int i = 0; i < 4; i++)
                 Texto(panel.transform, $"[{teclas[i]}] {e.Habilidades[i].Nombre}  -  {e.Habilidades[i].Descripcion}", 18, Color.white, Centro, new Vector2(0f, 28f - i * 27f), new Vector2(860f, 25f), TextAnchor.MiddleLeft);
             Texto(t, "DIFICULTAD DEL ENEMIGO", 18, UiKit.TextoSuave, Centro, new Vector2(0f, -164f), new Vector2(400f, 24f));
@@ -133,13 +142,14 @@ namespace SP.Moba
             }
             var jugarB = Boton(t, "JUGAR", 28, UiKit.Primario, Centro, new Vector2(0f, -258f), new Vector2(300f, 54f), jugar);
             Boton(t, "VOLVER", 20, UiKit.Peligro, Centro, new Vector2(-380f, -258f), new Vector2(170f, 42f), volver);
-            Texto(t, "Clic derecho: moverte / atacar  ·  QWER: habilidades  ·  B: volver a base  ·  P: tienda  ·  A: avanzar atacando", 16, UiKit.TextoSuave, Abajo, new Vector2(0f, 22f), new Vector2(1100f, 22f));
+            Texto(t, "Clic derecho: moverte / atacar  ·  1-4: habilidades  ·  TAB: relevo  ·  B: volver a base  ·  P: tienda  ·  A: avanzar atacando", 16, UiKit.TextoSuave, Abajo, new Vector2(0f, 22f), new Vector2(1100f, 22f));
             UiKit.Elegir(jugarB);
         }
 
         // ------------------------------------------------------------ partida
-        public void Armar(SimMoba sim, UnidadHeroe yo, Texture2D plano, System.Action<int> comprar, System.Action<int> lanzar)
+        public void Armar(SimMoba sim, UnidadHeroe yo, Texture2D plano, System.Action<int> comprar, System.Action<int> lanzar, System.Action<UnidadHeroe> alRelevar)
         {
+            simulacion = sim; jugador = yo; relevar = alRelevar;
             if (seleccion != null) { Destroy(seleccion); seleccion = null; }
             barras = Vacio(raiz, "Barras");
             juego = Vacio(raiz, "Juego");
@@ -157,20 +167,28 @@ namespace SP.Moba
             var p = panel.transform;
             retrato = Caja(p, yo.Datos.Color, Centro, new Vector2(-282f, 14f), new Vector2(72f, 72f));
             UiKit.Redondear(retrato);
-            Texto(retrato.transform, yo.Nombre.ToUpper(), 17, Color.black, Centro, new Vector2(0f, 8f), new Vector2(70f, 24f)).GetComponent<Shadow>().enabled = false;
+            retratoNombre = Texto(retrato.transform, yo.Nombre.ToUpper(), 17, Color.black, Centro, new Vector2(0f, 8f), new Vector2(70f, 24f));
+            retratoNombre.GetComponent<Shadow>().enabled = false;
             nivel = Texto(retrato.transform, "", 19, Color.black, Centro, new Vector2(0f, -17f), new Vector2(70f, 24f));
             nivel.GetComponent<Shadow>().enabled = false;
-            string[] teclas = { "Q", "W", "E", "R" };
+            string[] teclas = { "1", "2", "3", "4" };
             for (int i = 0; i < 4; i++)
             {
                 int n = i;
                 var img = Caja(p, UiKit.Fila, Centro, new Vector2(-188f + i * 104f, 17f), new Vector2(98f, 66f), true);
                 img.gameObject.AddComponent<Button>().onClick.AddListener(() => lanzar(n));
-                habilidad[i] = Texto(img.transform, "", 15, Color.white, Centro, new Vector2(0f, -6f), new Vector2(94f, 48f));
+                
                 Texto(img.transform, teclas[i], 18, UiKit.Dorado, new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(20f, 20f));
                 enfria[i] = Caja(img.transform, new Color(0f, 0f, 0f, 0.72f), Abajo, Vector2.zero, new Vector2(98f, 0f));
                 enfria[i].rectTransform.pivot = Abajo;
-                espera[i] = Texto(img.transform, "", 26, Color.white, Centro, Vector2.zero, new Vector2(94f, 40f));
+                // El nombre va despues del velo de recarga para que siempre se lea; los segundos reemplazan al rango, no lo tapan.
+                habilidad[i] = Texto(img.transform, "", 15, Color.white, Centro, new Vector2(0f, -6f), new Vector2(94f, 48f));
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                int n = i;
+                mas[i] = Boton(p, "+ " + teclas[i], 17, UiKit.Primario, Centro, new Vector2(-188f + i * 104f, 72f), new Vector2(98f, 26f), () => simulacion.SubirRango(jugador, n));
+                mas[i].gameObject.SetActive(false);
             }
             vida = BarraFija(p, new Vector2(-33f, -28f), 394f, 16f, new Color(0.28f, 0.82f, 0.36f));
             mana = BarraFija(p, new Vector2(-33f, -46f), 394f, 12f, new Color(0.3f, 0.55f, 1f));
@@ -185,7 +203,7 @@ namespace SP.Moba
                 var img = Caja(p, UiKit.FilaApagada, Centro, new Vector2(196f + i % 3 * 49f, -31f - i / 3 * 18f), new Vector2(47f, 17f));
                 casilla[i] = Texto(img.transform, "", 11, Color.white, Centro, Vector2.zero, new Vector2(46f, 16f));
             }
-            ayuda = Texto(juego, "Clic der.: mover/atacar · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
+            ayuda = Texto(juego, "Clic der.: mover/atacar · Ctrl+1-4: subir habilidad · TAB: relevo · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
 
             // Minimapa: el terreno reducido y puntos encima.
             var marco = Caja(juego, UiKit.Placa, new Vector2(0f, 0f), new Vector2(LadoMinimapa * 0.5f + 12f, LadoMinimapa * 0.5f + 12f), new Vector2(LadoMinimapa + 8f, LadoMinimapa + 8f));
@@ -199,7 +217,46 @@ namespace SP.Moba
             foreach (var m in MapaMoba.Muros) Punto(fondoMini, m.Centro, Mathf.RoundToInt(m.Radio), new Color32(20, 30, 22, 255));
             minimapa.texture = puntos;
 
+            via = Texto(juego, "", 18, UiKit.Dorado, Arriba, new Vector2(0f, -110f), new Vector2(900f, 24f));
+            for (int i = 0; i < relevo.Length; i++)
+            {
+                int n = i;
+                relevo[i] = Boton(juego, "", 15, UiKit.Fila, new Vector2(0f, 1f), new Vector2(104f, -34f - i * 52f), new Vector2(188f, 46f), () => { if (relevoDe[n] != null) relevar(relevoDe[n]); });
+                relevoTexto[i] = relevo[i].GetComponentInChildren<Text>();
+            }
             ArmarTienda(comprar);
+        }
+
+        public void CambiarHeroe(UnidadHeroe yo)
+        {
+            jugador = yo;
+            retrato.color = yo.Datos.Color;
+            retratoNombre.text = yo.Nombre.ToUpper();
+        }
+
+        void Companeros(SimMoba sim, UnidadHeroe yo)
+        {
+            int n = 0;
+            foreach (var h in sim.Heroes)
+            {
+                if (h.Bando != yo.Bando || h == yo || n >= relevo.Length) continue;
+                relevoDe[n] = h;
+                relevo[n].interactable = sim.PuedeRelevar(yo, h);
+                float falta = sim.ProximoRelevo - sim.Tiempo;
+                string estado = !h.Viva ? $"cayo · {Mathf.CeilToInt(h.Reaparece)} s" : falta > 0f ? $"espera {Mathf.CeilToInt(falta)} s" : $"vida {Mathf.RoundToInt(h.Fraccion * 100)}%";
+                relevoTexto[n].text = $"[F{n + 1}] {h.Nombre.ToUpper()} {h.NivelDeHeroe}\n{estado}";
+                n++;
+            }
+        }
+
+        static string TextoDeVia(SimMoba sim)
+        {
+            string tren = sim.Tren == FaseDeTren.Aviso ? "<color=#FF5540>VIENE EL TREN: SALI DE LAS VIAS</color>"
+                : sim.Tren == FaseDeTren.Paso ? "<color=#FF5540>TREN EN PASO</color>"
+                : $"Tren en {Mathf.CeilToInt(sim.ProximoTren - sim.Tiempo + SimMoba.AvisoDeTren)} s";
+            string convoy = sim.ConvoyActivo ? $"CONVOY EN EL CRUCE {Mathf.RoundToInt(Mathf.Abs(sim.ConvoyAvance) * 100)}%" + (sim.ConvoyAvance < 0f ? " AURORA" : sim.ConvoyAvance > 0f ? " CENIZA" : "")
+                : $"Convoy en {Mathf.CeilToInt(Mathf.Max(0f, sim.ProximoConvoy - sim.Tiempo))} s";
+            return tren + "   ·   " + convoy;
         }
 
         static Image BarraFija(Transform p, Vector2 pos, float ancho, float alto, Color c)
@@ -214,7 +271,8 @@ namespace SP.Moba
 
         void ArmarTienda(System.Action<int> comprar)
         {
-            var fondo = Caja(juego, UiKit.Placa, Centro, new Vector2(0f, 50f), new Vector2(760f, 400f), true);
+            var placa = UiKit.Placa; placa.a = 0.97f;   // opaca: el mundo y los carteles no se mezclan con los precios
+            var fondo = Caja(juego, placa, Centro, new Vector2(0f, 50f), new Vector2(760f, 400f), true);
             UiKit.Redondear(fondo);
             tienda = fondo.gameObject;
             tiendaTitulo = Texto(fondo.transform, "", 26, UiKit.Dorado, Arriba, new Vector2(0f, -26f), new Vector2(720f, 34f));
@@ -232,7 +290,7 @@ namespace SP.Moba
             tienda.SetActive(false);
         }
 
-        public void AbrirTienda(bool si) { if (tienda != null) tienda.SetActive(si); }
+        public void AbrirTienda(bool si) { if (tienda != null) tienda.SetActive(si); if (si) muerte.text = ""; }
 
         public void Anuncio(string s, Color c) { anuncios.Enqueue((s, c)); while (anuncios.Count > 4) anuncios.Dequeue(); }
 
@@ -246,16 +304,35 @@ namespace SP.Moba
 
         void PintarMinimapa(SimMoba sim, UnidadHeroe yo, Vector2 foco)
         {
-            var pix = (Color32[])fondoMini.Clone();
+            if (pixMini == null) pixMini = new Color32[fondoMini.Length];
+            var pix = pixMini;
+            System.Array.Copy(fondoMini, pix, pix.Length);
+            // Niebla: se oscurece lo que nadie del equipo alcanza a ver (celdas de 3 m).
+            for (int cy = 0; cy < 150; cy += 3)
+                for (int cx = 0; cx < 150; cx += 3)
+                {
+                    if (sim.Visible(new Vector2(cx + 1.5f, cy + 1.5f), yo.Bando)) continue;
+                    for (int y = cy; y < cy + 3; y++)
+                        for (int x = cx; x < cx + 3; x++) { var f = pix[y * 150 + x]; pix[y * 150 + x] = new Color32((byte)(f.r / 2), (byte)(f.g / 2), (byte)(f.b / 2), 255); }
+                }
             foreach (var u in sim.Unidades)
             {
-                if (!u.Viva || u is UnidadHeroe) continue;
+                if (!u.Viva || u is UnidadHeroe || !sim.Visible(u, yo.Bando)) continue;
                 Color32 c = DatosMoba.ColoresDeBando[(int)u.Bando];
                 Punto(pix, u.Pos, u.Tipo == TipoDeUnidad.Nucleo ? 6 : u.Tipo == TipoDeUnidad.Torre ? 3 : u.Tipo == TipoDeUnidad.Monstruo ? 2 : 1, c);
             }
+            if (sim.ConvoyActivo) Punto(pix, sim.ConvoyPos, 5, new Color32(255, 210, 60, 255));
+            if (sim.TrenCerca)
+            {
+                float largo = MapaMoba.LargoDeVia;
+                float cabeza = sim.Tren == FaseDeTren.Paso ? sim.TrenCabeza : 0f;
+                if (sim.Tren == FaseDeTren.Aviso) for (float m = 0; m < largo; m += 6f) Punto(pix, MapaMoba.PuntoDeVia(m), 1, new Color32(255, 60, 40, 255));
+                else for (float m = cabeza - SimMoba.LargoDeTren; m < cabeza; m += 3f)
+                    if (m > 0f && m < largo) Punto(pix, MapaMoba.PuntoDeVia(sim.TrenSentido > 0 ? m : largo - m), 2, new Color32(255, 255, 255, 255));
+            }
             foreach (var h in sim.Heroes)
             {
-                if (!h.Viva) continue;
+                if (!h.Viva || !sim.Visible(h, yo.Bando)) continue;
                 Punto(pix, h.Pos, 4, h == yo ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 255));
                 Punto(pix, h.Pos, 3, DatosMoba.ColoresDeBando[(int)h.Bando]);
                 Punto(pix, h.Pos, 1, h.Datos.Color);
@@ -288,8 +365,8 @@ namespace SP.Moba
             var tam = raiz.rect.size;
             foreach (var u in sim.Unidades)
             {
-                if (!u.Viva) continue;
-                float alto = u.Tipo == TipoDeUnidad.Heroe ? 3f : u.Tipo == TipoDeUnidad.Torre ? 7.6f : u.Tipo == TipoDeUnidad.Nucleo ? 8.5f : u.Tipo == TipoDeUnidad.Monstruo ? u.Clase == 1 ? 6f : 3f : 1.7f;
+                if (!u.Viva || !sim.Visible(u, yo.Bando)) continue;
+                float alto = u.Tipo == TipoDeUnidad.Heroe ? 3f : u.Tipo == TipoDeUnidad.Torre ? 7.6f : u.Tipo == TipoDeUnidad.Nucleo ? 8.5f : u.Tipo == TipoDeUnidad.Monstruo ? 3f : 1.7f;
                 var v = camara.WorldToViewportPoint(VistaMoba.V(u.Pos, alto));
                 if (v.z <= 0f || v.x < -0.03f || v.x > 1.03f || v.y < -0.03f || v.y > 1.03f) continue;
                 // A los enemigos heridos o heroes; la tropa entera no ensucia la pantalla.
@@ -305,7 +382,7 @@ namespace SP.Moba
                 b.Vida.color = u == yo ? new Color(0.35f, 0.95f, 0.4f) : DatosMoba.ColoresDeBando[(int)u.Bando];
                 b.Escudo.rectTransform.sizeDelta = new Vector2((w - 2f) * Mathf.Clamp01(u.Escudo / u.VidaMax), 3f);
                 b.Nombre.text = u is UnidadHeroe he ? (he == yo ? "VOS · " : "") + he.Nombre + " " + he.NivelDeHeroe + (u.Aturdido > 0f ? "  ATURDIDO" : "")
-                    : u.EsEstructura && !sim.Vulnerable(u) ? "protegida" : u.Tipo == TipoDeUnidad.Monstruo && u.Clase == 1 ? "COLOSO" : "";
+                    : u.EsEstructura && !sim.Vulnerable(u) ? "protegida" : "";
             }
             for (; n < pool.Count; n++) pool[n].Raiz.gameObject.SetActive(false);
         }
@@ -322,22 +399,25 @@ namespace SP.Moba
             Llenar(xp, yo.NivelDeHeroe >= DatosMoba.NivelMaximo ? 1f : (float)yo.Experiencia / yo.ParaSubir);
             vidaTexto[0].text = $"{Mathf.CeilToInt(yo.Vida)} / {Mathf.RoundToInt(yo.VidaMax)}";
             vidaTexto[1].text = $"{(int)yo.Mana} / {Mathf.RoundToInt(yo.ManaMax)}";
+            Companeros(sim, yo);
+            via.text = TextoDeVia(sim);
+            for (int i = 0; i < 4; i++) mas[i].gameObject.SetActive(SimMoba.PuedeSubir(yo, i));
             ficha.text = $"{yo.Bajas}/{yo.Muertes}/{yo.Asistencias}  ·  {yo.Ultimos} ult.";
             oro.text = (int)yo.Oro + " oro";
             for (int i = 0; i < 4; i++)
             {
                 var a = d.Habilidades[i];
                 int r = yo.Rangos[i];
-                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? "nivel 5" : new string('|', r));
                 float e = Mathf.Max(0f, yo.Esperas[i]), total = a.Espera * (1f - yo.Recarga);
                 bool sinMana = yo.Mana < a.Mana;
+                habilidad[i].text = a.Nombre + "\n" + (r == 0 ? (SimMoba.PuedeSubir(yo, i) ? "sin aprender" : "nivel " + SimMoba.NivelQueDesbloquea(i))
+                    : e > 0f ? $"<size=20><color=#FFD452>{Mathf.CeilToInt(e)} s</color></size>" : new string('|', r));
                 enfria[i].rectTransform.sizeDelta = new Vector2(98f, r == 0 || sinMana ? 66f : 66f * Mathf.Clamp01(e / total));
                 enfria[i].color = sinMana && r > 0 ? new Color(0.05f, 0.1f, 0.4f, 0.7f) : new Color(0f, 0f, 0f, 0.72f);
-                espera[i].text = e > 0f && r > 0 ? Mathf.CeilToInt(e).ToString() : "";
             }
             for (int i = 0; i < DatosMoba.Casillas; i++)
                 casilla[i].text = i < yo.Objetos.Count ? DatosMoba.Objetos[yo.Objetos[i]].Nombre.Split(' ')[0] : "";
-            muerte.text = !yo.Viva ? $"CAISTE\nVolves en {Mathf.CeilToInt(yo.Reaparece)} s  ·  podes comprar mientras esperas" : yo.Regresando > 0f ? $"Volviendo a la base... {yo.Regresando:0.0}" : "";
+            muerte.text = TiendaAbierta ? "" : !yo.Viva ? $"CAISTE\nVolves en {Mathf.CeilToInt(yo.Reaparece)} s  ·  podes comprar mientras esperas" : yo.Regresando > 0f ? $"Volviendo a la base... {yo.Regresando:0.0}" : "";
             if (TiendaAbierta)
             {
                 bool puede = sim.PuedeComprar(yo);
@@ -346,10 +426,10 @@ namespace SP.Moba
             }
             if (sim.Tiempo >= anuncioHasta)
             {
-                if (anuncios.Count > 0) { var (s, c) = anuncios.Dequeue(); anuncio.text = s; anuncio.color = Color.Lerp(c, Color.white, 0.35f); anuncioHasta = sim.Tiempo + 2.5f; }
+                if (anuncios.Count > 0) { var (s, c) = anuncios.Dequeue(); anuncio.text = s.ToUpperInvariant(); anuncio.color = Color.Lerp(c, Color.white, 0.35f); anuncioHasta = sim.Tiempo + 2.5f; }
                 else anuncio.text = "";
             }
-            if (Time.unscaledTime >= proximoMini || sim.Tiempo >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = 0f; }
+            if (Time.unscaledTime >= proximoMini) { PintarMinimapa(sim, yo, foco); proximoMini = Time.unscaledTime + 0.1f; }
         }
 
         // ------------------------------------------------------------ pausa y final
@@ -364,6 +444,7 @@ namespace SP.Moba
             var b = Boton(pausa.transform, "SEGUIR", 24, UiKit.Primario, Centro, new Vector2(0f, 40f), new Vector2(280f, 50f), seguir);
             Boton(pausa.transform, "ELEGIR OTRO HEROE", 20, UiKit.Neutro, Centro, new Vector2(0f, -24f), new Vector2(280f, 44f), reiniciar);
             Boton(pausa.transform, "MENU PRINCIPAL", 20, UiKit.Peligro, Centro, new Vector2(0f, -80f), new Vector2(280f, 44f), menu);
+            SP.UI.Modos.EstiloDeModo.Vestir(pausa, true);
             UiKit.Elegir(b);
         }
 
@@ -397,6 +478,8 @@ namespace SP.Moba
             }
             var bt = Boton(t, "JUGAR OTRA", 24, UiKit.Primario, Abajo, new Vector2(-150f, 54f), new Vector2(260f, 50f), otra);
             Boton(t, "MENU PRINCIPAL", 22, UiKit.Neutro, Abajo, new Vector2(150f, 54f), new Vector2(260f, 50f), menu);
+            SP.UI.Modos.EstiloDeModo.Vestir(final, false);
+            if (gane) SP.UI.Modos.CatalogoDeModos.MarcarGanado("moba");
             UiKit.Elegir(bt);
         }
 

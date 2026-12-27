@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 6, "La cuenca": el salar en plena tormenta. Alinear la cadena de antenas para recuperar a Vera, llevar una bateria entre dos
     // hasta la caja de la radio y vencer a El Mojon en la estacion de bombeo mojandole la costra con los hidrantes.
-    public sealed class NivelCuenca : NivelDeCierre
+    public sealed partial class NivelCuenca : NivelDeCierre
     {
         [Header("Cuenca")]
         public Transform[] Mandos, Platos, Haces, Hidrantes, Chorros;

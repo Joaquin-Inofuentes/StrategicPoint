@@ -45,6 +45,8 @@ namespace SP.Vfx
             return new List<(string, List<Puesto>)> { ("impactos", impactos), ("explosiones", explosiones), ("habilidades", habilidades), ("avisos", avisos) };
         }
 
+        List<(string, List<Puesto>)> cache;
+
         public static Vector3 Lugar(int pagina, int i) => new Vector3((i % 4) * Paso, 0f, pagina * 40f + (i / 4) * Paso);
 
         void Start()
@@ -61,7 +63,7 @@ namespace SP.Vfx
             reloj += Time.deltaTime;
             if (reloj < 2.5f) return;
             reloj = 0f;
-            var paginas = Paginas();
+            var paginas = cache ?? (cache = Paginas());   // se arma una vez: rearmarla era basura periodica
             for (int k = 0; k < paginas.Count; k++)
                 for (int i = 0; i < paginas[k].Item2.Count; i++) paginas[k].Item2[i].Lanzar(Lugar(k, i));
         }

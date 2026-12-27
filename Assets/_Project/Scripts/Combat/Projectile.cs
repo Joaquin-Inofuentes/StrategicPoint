@@ -395,6 +395,8 @@ namespace SP.Combat
             var puntoDeImpacto = transform.position;
             // R20 (#995): los soldados se buscan solo HASTA la primera pared del tramo (un enemigo pegado a la pared sigue recibiendo el tiro).
             bool hayMundo = BuscarChoqueDelMundo(posPrevia, out var puntoMundo, out var normalMundo, out var colMundo);
+            // Bestias neutrales del bestiario (apagadas de fabrica: sin ellas devuelve false).
+            if (SP.Bestiario.NeutralesDeBestiario.Bala(posPrevia, transform.position, damage, ownerId, hayMundo ? puntoMundo : (Vector3?)null)) { Expire(); return; }
             var hit = BuscarBlancoEnElTramo(posPrevia, hayMundo ? puntoMundo : transform.position, ref puntoDeImpacto);
 
             if (hit != null)
@@ -1190,7 +1192,7 @@ namespace SP.Combat
             int pasos = Mathf.Max(1, Mathf.CeilToInt(largo / Mathf.Max(0.05f, hitRadius)));
             // Bug #094: contra enemigos la fase amplia mira mas lejos: la cabeza queda ~1 m ARRIBA del pivote del soldado y con
             // hitRadius (1 m) una bala al casco no lo "veia" cerca. El cuerpo sigue decidiendo con su propio collider.
-            float rango = ownerTeam == TeamId.Player ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
+            float rango = ownerTeam == TeamId.Player || BandosIguales ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
             var previa = desde;
             for (int i = 1; i <= pasos; i++)
             {
@@ -1239,11 +1241,14 @@ namespace SP.Combat
 
         // #107/#108: el headshot del bando jugador sobre un enemigo mata al instante. Interruptor solo para los checks que miden varios tiros a la cabeza.
         public static bool HeadshotMataAlInstante = true;
+        // Modos de dos bandos iguales (RTS): apaga las ventajas que la campana da solo al bando del jugador (la caja de cabeza,
+        // el repliegue del herido en AiBrain y el multiplicador contra vehiculos en WeaponHolder).
+        public static bool BandosIguales;
         public static int HeadshotsDelJugador { get; private set; }
         public static Vector3 UltimoImpactoEnSoldado { get; private set; }   // donde pego la ultima bala a un soldado (checks)
         public static bool UltimoImpactoFueCabeza { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; }
+        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; BandosIguales = false; }
 
         static void AnunciarHeadshot(Vector3 punto, bool mata)
         {
@@ -1263,7 +1268,7 @@ namespace SP.Combat
         {
             ultimoImpactoFueCabeza = false;
             if (victima == null) return false;
-            if (victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
+            if (!BandosIguales && victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
             {
                 var cabeza = HitboxCabeza.De(victima);
                 if (cabeza != null)
