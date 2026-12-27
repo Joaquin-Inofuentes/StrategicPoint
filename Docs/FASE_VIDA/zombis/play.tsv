@@ -15,31 +15,31 @@ explosivo-03	ZOM-13	Minador	13	SI	0	8.6	atacar,caminar,correr,dano,escarbar_nido
 explosivo-04	ZOM-14	Racimo	14	SI	0	8.5	caminar,correr,dano,morir,quieto,sacudir_racimo	-0.8	33.7	1	23	Quemado		si	0.008	
 explosivo-05	ZOM-15	Detonador	15	SI	0	7.8	atacar,caminar,correr,dano,morir,quieto,zapatear_detonador	-0.9	18.8	1	28	Lento	movimiento	si	0.008	
 fuego-01	ZOM-16	Lanzallamas	16	SI	0	7.8	atacar,caminar,correr,dano,morir,purgar_boquilla,quieto	-0.5	22.8	1	85	Quemado		si	0.007	
-fuego-02	ZOM-17	Antorcha	17	SI	0	8.8	atacar,caminar,correr,dano,morir,quieto,retorcerse	-0.9	23.8	1	42	Quemado		si	0.011	
+fuego-02	ZOM-17	Antorcha	17	SI	0	8.8	atacar,caminar,correr,dano,morir,quieto,retorcerse	-0.9	23.8	1	43	Quemado		si	0.011	
 fuego-03	ZOM-18	Brasero	18	SI	0	7.2	atacar,avivar_a_pisotones,caminar,correr,dano,morir,quieto	-0.9	25.4	1	50	Quemado		si	0.011	
 fuego-04	ZOM-19	Zanjero	19	SI	0	7.9	atacar,caminar,correr,dano,morir,palear,quieto	-0.8	23.1	1	67	Quemado		si	0.006	
 fuego-05	ZOM-20	Magmatico	20	SI	0	7.3	atacar,caminar,correr,dano,escarbar,morir,quieto	-1.0	0.0	1	63	Lento,Quemado	movimiento	si	0.010	
-voltio-01	ZOM-21	Gelido	21	SI	0	7.8	atacar,caminar,correr,dano,morir,quieto,tiritar_y_resoplar	-0.9	19.7	1	36	Lento,Congelado	movimiento arma curacion	si	0.007	
+voltio-01	ZOM-21	Gelido	21	SI	0	7.8	atacar,caminar,correr,dano,morir,quieto,tiritar_y_resoplar	-0.9	19.7	1	36	Lento,Congelado	movimiento arma curacion	si	0.006	
 voltio-02	ZOM-22	Escarcha	22	SI	0	7.4	atacar,caminar,correr,dano,enroscarse_en_la_pista,morir,quieto	0.0	0.0	1	6	Resbaladizo	movimiento	si	0.007	
-voltio-03	ZOM-23	Voltaico	23	SI	0	8.4	atacar,caminar,correr,dano,morir,pasarse_la_chispa,quieto	-0.7	21.0	1	18	MiraSacudida	mira	si	0.008	
-voltio-04	ZOM-24	Pulso	24	SI	0	7.6	atacar,caminar,correr,dano,latir_en_el_aro,morir,quieto	-0.9	28.4	1	5	HudApagado		si	0.008	
+voltio-03	ZOM-23	Voltaico	23	SI	0	8.4	atacar,caminar,correr,dano,morir,pasarse_la_chispa,quieto	-0.7	21.0	1	18	MiraSacudida	mira	si	0.007	
+voltio-04	ZOM-24	Pulso	24	SI	0	7.6	atacar,caminar,correr,dano,latir_en_el_aro,morir,quieto	-0.9	28.4	1	5	HudApagado		si	0.007	
 voltio-05	ZOM-25	Estatico	25	SI	0	9.0	atacar,caminar,correr,dano,morir,quieto,sacudirse_la_carga	-0.9	0.0	1	25	ArmaTrabada	arma	si	0.014	
-veneno-01	ZOM-26	Mordedor	26	SI	0	10.1	atacar,caminar,correr,dano,morir,olfatear_y_escarbar,quieto	-0.7	0.0	1	16	Veneno		si	0.010	
+veneno-01	ZOM-26	Mordedor	26	SI	0	10.1	atacar,caminar,correr,dano,morir,olfatear_y_escarbar,quieto	-0.7	0.0	1	16	Veneno		si	0.009	
 veneno-02	ZOM-27	Esporas	27	SI	0	7.4	atacar,caminar,correr,dano,morir,quieto,sacudir_el_sombrero	-1.0	24.4	1	17	Infectado		si	0.011	
 veneno-03	ZOM-28	Dardero	28	SI	0	8.4	arrancarse_una_pua,atacar,caminar,correr,dano,morir,quieto	-1.0	22.7	1	15	Sangrado		si	0.010	
 veneno-04	ZOM-29	Parasitador	29	SI	0	7.8	atacar,caminar,correr,dano,morir,quieto,rascarse	-0.8	24.3	1	28	Parasitos		si	0.010	
 veneno-05	ZOM-30	Radiactivo	30	SI	0	7.9	atacar,caminar,correr,dano,morir,orbitar_el_nucleo,quieto	-0.8	20.6	1	338	VidaReducida		si	0.007	
 agarre-01	ZOM-31	Ahorcador	31	SI	0	7.9	atacar,caminar,correr,dano,morir,quieto,relamerse	-0.8	21.5	1	33	Pegado,Desarmado	movimiento arma	si	0.007	
 agarre-02	ZOM-32	Constrictor	32	SI	0	7.9	atacar,caminar,correr,medir_la_presa,morir,quieto	-0.7	0.0	1	39	Pegado,Desarmado,SinCuracion	movimiento arma curacion	si	0.014	
-agarre-03	ZOM-33	Resinero	33	SI	0	7.3	atacar,caminar,correr,dano,despegarse_las_manos,morir,quieto	-0.9	24.4	1	15	Pegado	movimiento	si	0.013	
-agarre-04	ZOM-34	Desmembrado	34	SI	0	8.4	atacar,caminar,correr,dano,morir,quieto,quitarse_un_brazo	-1.0	23.7	1	22	Lento,Pegado	movimiento	si	0.007	
-agarre-05	ZOM-35	Hipnotico	35	SI	0	7.4	atacar,caminar,correr,danza_de_cobra,morir,quieto	-1.0	17.8	1	16	Atraido	movimiento	si	0.007	
+agarre-03	ZOM-33	Resinero	33	SI	0	7.3	atacar,caminar,correr,dano,despegarse_las_manos,morir,quieto	-0.9	24.4	1	15	Pegado	movimiento	si	0.009	
+agarre-04	ZOM-34	Desmembrado	34	SI	0	8.4	atacar,caminar,correr,dano,morir,quieto,quitarse_un_brazo	-1.0	23.7	1	22	Lento,Pegado	movimiento	si	0.008	
+agarre-05	ZOM-35	Hipnotico	35	SI	0	7.4	atacar,caminar,correr,danza_de_cobra,morir,quieto	-1.0	17.8	1	16	Atraido	movimiento	si	0.008	
 sentidos-02	ZOM-36	Aullador	36	SI	0	9.2	atacar,aullar_erguido,caminar,correr,dano,morir,quieto	-0.7	0.0	1	10	MiraSacudida	mira	si	0.011	
-sentidos-03	ZOM-37	Sonico	37	SI	0	7.7	atacar,caminar,correr,dano,morir,quieto,templar_el_diapason	-0.8	27.3	1	8	Sordo		si	0.006	
-sentidos-01	ZOM-38	Cegador	38	SI	0	8.4	atacar,barrer_con_el_foco,caminar,correr,dano,morir,quieto	-0.7	24.7	1	4	Cegado	mira	si	0.005	
+sentidos-03	ZOM-37	Sonico	37	SI	0	7.7	atacar,caminar,correr,dano,morir,quieto,templar_el_diapason	-0.8	27.3	1	8	Sordo		si	0.007	
+sentidos-01	ZOM-38	Cegador	38	SI	0	8.4	atacar,barrer_con_el_foco,caminar,correr,dano,morir,quieto	-0.7	24.7	1	4	Cegado	mira	si	0.006	
 sentidos-04	ZOM-39	Calamar de Tinta	39	SI	0	7.6	atacar,caminar,correr,dano,impulsarse_a_chorro,morir,quieto	0.0	0.0	1	9	Tinta	mira	si	0.008	
-sentidos-05	ZOM-40	Bebedor de Luz	40	SI	0	8.0	atacar,caminar,correr,dano,morir,quieto,sorber_la_luz	-0.8	18.5	1	17	HudApagado		si	0.007	
-invocacion-01	ZOM-41	Enjambre	41	SI	0	8.0	atacar,caminar,correr,dano,espantarse_los_bichos,morir,quieto	-0.8	25.8	1	24	MiraSacudida	mira	si	0.020	
+sentidos-05	ZOM-40	Bebedor de Luz	40	SI	0	8.0	atacar,caminar,correr,dano,morir,quieto,sorber_la_luz	-0.8	18.5	1	17	HudApagado		si	0.008	
+invocacion-01	ZOM-41	Enjambre	41	SI	0	8.0	atacar,caminar,correr,dano,espantarse_los_bichos,morir,quieto	-0.8	25.8	1	24	MiraSacudida	mira	si	0.014	
 invocacion-02	ZOM-42	Nodriza	42	SI	0	6.7	atacar,caminar,correr,dano,morir,parir_huevos,quieto	0.0	0.0	1	32	Lento	movimiento	si	0.009	
 invocacion-03	ZOM-43	Titiritero	43	SI	0	7.4	atacar,caminar,correr,morir,quieto,tirar_de_los_hilos	-0.9	15.2	1	28	Pegado	movimiento	si	0.007	
 invocacion-04	ZOM-44	Lanzacadaveres	44	SI	0	7.4	atacar,caminar,cebar_la_catapulta,correr,dano,morir,quieto	-0.8	20.7	1	36	Derribado	movimiento arma curacion	si	0.006	
@@ -49,11 +49,11 @@ fisico-02	ZOM-47	Ariete	47	SI	0	8.6	atacar,caminar,cocear_el_suelo,correr,dano,m
 fisico-03	ZOM-48	Lanzaescombros	48	SI	0	7.3	arrancar_cascotes,atacar,caminar,correr,dano,morir,quieto	-0.9	18.7	1	32	Lento,Derribado	movimiento arma curacion	si	0.006	
 fisico-04	ZOM-49	Pisoton	49	SI	0	7.4	atacar,caminar,correr,dano,morir,quieto,sacudirse_el_pie	-0.9	26.8	1	22	Derribado	movimiento arma curacion	si	0.005	
 fisico-05	ZOM-50	Latigo Oseo	50	SI	0	8.3	atacar,caminar,correr,dano,morir,quieto,revolear_el_latigo	-1.0	23.7	1	28	Desarmado,Sangrado	arma	si	0.009	
-emboscada-01	ZOM-51	Topo	51	SI	0	8.6	atacar,caminar,correr,dano,erguirse_a_tantear,morir,quieto	-0.8	0.0	1	30	Derribado	movimiento arma curacion	si	0.009	
+emboscada-01	ZOM-51	Topo	51	SI	0	8.6	atacar,caminar,correr,dano,erguirse_a_tantear,morir,quieto	-0.8	0.0	1	30	Derribado	movimiento arma curacion	si	0.008	
 emboscada-02	ZOM-52	Geiser	52	SI	0	7.3	atacar,bambolear_la_presion,caminar,correr,dano,morir,quieto	-0.8	24.3	1	18	Derribado	movimiento arma curacion	si	0.007	
 emboscada-03	ZOM-53	Trampero	53	SI	0	7.9	atacar,caminar,correr,dano,morir,quieto,tantear_el_piso	-0.7	23.4	1	12	Pegado	movimiento	si	0.010	
 emboscada-04	ZOM-54	Espinero	54	SI	0	7.2	alzarse_y_barrer,atacar,caminar,correr,dano,morir,quieto	0.0	0.0	1	31	Lento,Sangrado	movimiento	si	0.005	
-emboscada-05	ZOM-55	Acechador	55	SI	0	9.2	afilar_las_hoces,atacar,caminar,correr,dano,morir,quieto	-0.8	25.3	1	38	Sangrado		si	0.008	
+emboscada-05	ZOM-55	Acechador	55	SI	0	9.2	afilar_las_hoces,atacar,caminar,correr,dano,morir,quieto	-0.8	25.3	1	38	Sangrado		si	0.007	
 sabotaje-01	ZOM-56	Ladron	56	SI	0	9.7	atacar,caminar,contar_el_botin,correr,dano,morir,quieto	-0.9	37.6	1	10			si	0.009	
 sabotaje-02	ZOM-57	Desarmador	57	SI	0	8.2	atacar,caminar,correr,dano,morir,quieto,revolear_el_latigo	-0.9	20.1	1	14	Desarmado	arma	si	0.007	
 sabotaje-03	ZOM-58	Magnetico	58	SI	0	7.4	atacar,atraer_chatarra,caminar,correr,morir,quieto	-0.8	21.7	1	24	MiraSacudida	mira	si	0.007	

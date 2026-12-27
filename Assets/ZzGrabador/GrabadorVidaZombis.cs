@@ -94,6 +94,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
         video = Arg("-video");
         int ataques = 0;
         var porId = new Dictionary<int, int>();
+        var vida = new Dictionary<ZombiVida, float[]>();   // nacio, distancia minima, recorrido
         for (float t = 0f; t < 200f && a.Estado != SP.Zombis.Olas.EstadoDeOlas.Terminada; t += 1f / Fps)
         {
             if (a.Estado == SP.Zombis.Olas.EstadoDeOlas.Preparacion && !a.Automatico) a.EmpezarOla();
@@ -101,6 +102,13 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
             ZombiVida foco = null;
             foreach (var e in a.Especiales)
                 if (e is ZombiVida z && z.Salud.IsAlive) { vistos.Add(z.Id); tipos.Add(z.Ficha.Codigo); porId[z.Id] = z.Ataques; if (foco == null) foco = z; }
+            foreach (var e in a.Especiales)
+                if (e is ZombiVida q)
+                {
+                    if (!vida.TryGetValue(q, out var d)) vida[q] = d = new[] { t, 999f, 0f, 0f };
+                    if (!q.Salud.IsAlive) { if (d[3] == 0f) { d[3] = 1f; Debug.Log($"[BOT] murio {q.Ficha.Codigo} vivio={t - d[0]:0.0}s cerca_min={d[1]:0.0}m camino={q.Metros:0.0}m ataques={q.Ataques} pos={q.transform.position}"); } continue; }
+                    foreach (var s in a.Supervivientes) if (s.Vivo) d[1] = Mathf.Min(d[1], Vector3.Distance(s.transform.position, q.transform.position));
+                }
             var yo = a.Supervivientes[0].transform.position;
             var mira = foco != null ? foco.transform.position : yo;
             camara.transform.position = Vector3.Lerp(camara.transform.position, (yo + mira) * 0.5f + new Vector3(0f, 11f, -11f), 0.05f);
@@ -109,6 +117,7 @@ public sealed class GrabadorVidaZombis : MonoBehaviour
             yield return null;
         }
         foreach (var v in porId.Values) ataques += v;
+        foreach (var p in vida) if (p.Key != null && p.Key.Salud.IsAlive) Debug.Log($"[BOT] vivo {p.Key.Ficha.Codigo} cerca_min={p.Value[1]:0.0}m camino={p.Key.Metros:0.0}m ataques={p.Key.Ataques} estado={p.Key.Estado} pos={p.Key.transform.position}");
         int dano = EstadosDeVictima.DanoPorAutor.Where(p => porId.ContainsKey(p.Key)).Sum(p => p.Value);
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(); ff = null; }
         PlagaEnJuego.Activa = antes;
