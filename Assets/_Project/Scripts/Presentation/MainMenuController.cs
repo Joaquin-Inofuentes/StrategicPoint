@@ -33,6 +33,7 @@ namespace SP.Presentation
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
             PrepararModoZombi(canvasRoot, playBtn);
+            SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
             SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
             SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)

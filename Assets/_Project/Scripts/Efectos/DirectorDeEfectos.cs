@@ -31,6 +31,7 @@ namespace SP.Efectos
             !string.IsNullOrEmpty(escena)
             && escena.StartsWith("SC_", StringComparison.Ordinal)
             && escena != "SC_MainMenu" && escena != "SC_Loading"
+            && !SP.Moba.JuegoMoba.EsEscena(escena)
             && !SP.Zombis.ModoZombi.EsEscena(escena)   // fase zombis: cada capitulo trae su clima (si no, el bioma por defecto hacia llover)
             && !AjustesDeCampo.TieneVfxOff(args);
 

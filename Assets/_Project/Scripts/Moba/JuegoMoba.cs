@@ -93,7 +93,7 @@ namespace SP.Moba
             if (Time.unscaledTime - u < 0.09f) return;
             ultimoSonido[k] = Time.unscaledTime;
             var clip = GenericSfx.Get(k);
-            if (clip != null) voz.PlayOneShot(clip, volumen * AudioDirector.GainFor(SfxChannel.Weapons));
+            if (clip != null) voz.PlayOneShot(clip, volumen * AudioDirector.GainFor(SfxChannel.Sfx));
         }
 
         void Update()
