@@ -15,7 +15,7 @@ namespace SP.Vida.Fauna
             {"SC_Nivel3", new[] { "bosque", "montana", "pradera" }},
             {"SC_Nivel4", new[] { "desierto", "sabana" }},
             {"SC_Dominio", new[] { "sabana", "pradera", "desierto", "cielo" }},
-            {"SC_Zombi_Estacion", new[] { "ciudad", "hogar", "cueva" }},
+            {"SC_Zombi_N1", new[] { "ciudad", "hogar", "cueva" }},
             {"SC_Gameplay", new[] { "granja", "ciudad", "hogar" }},
         };
         public readonly List<AnimalVida> Animales = new List<AnimalVida>();

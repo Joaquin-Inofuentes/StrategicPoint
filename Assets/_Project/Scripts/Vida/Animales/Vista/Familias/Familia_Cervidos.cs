@@ -117,7 +117,7 @@ namespace SP.Vida.Fauna
         public override void Matiz(FichaAnimal f, string clip, float t, float metros, Postura p)
         {
             if (clip != SP.Vida.Clips.Correr) return;
-            p.Dy = p.Dy * 0.4f - 0.075f; p.Cabeceo *= 0.5f; p.Lomo *= 0.6f;
+            p.Dy = p.Dy * 0.4f - 0.06f; p.Cabeceo *= 0.5f; p.Lomo *= 0.6f;
             for (int i = 0; i < 4; i++) p.Pie[i] = new Vector3(0f, p.Pie[i].y * 0.3f, p.Pie[i].z);
         }
 
@@ -181,7 +181,8 @@ namespace SP.Vida.Fauna
                 }
                 case "erguirse_a_ramonear_pudu":   // se para sobre las patas traseras y mordisquea en alto
                 {
-                    float k = Meseta(u, 0.02f, 0.28f, 0.72f, 0.96f), q = Marchas.Seno(t * 1.875f);
+                    // dos intentos: uno corto y otro largo
+                    float k = 0.6f * Pulso(u, 0f, 0.3f) + Meseta(u, 0.34f, 0.54f, 0.82f, 0.98f), q = Marchas.Seno(t * 1.875f);
                     p.Cabeceo += -46f * k; p.Dy += 0.2f * k; p.Dz += -0.15f * k; p.Cuello += -12f * k; p.Cabeza += 6f * k + 12f * q * k;
                     p.Boca += 14f * k * (1f + q); p.CabezaGiro += 22f * Marchas.Seno(t / 1.6f) * k; p.Orejas += 20f * q * k;
                     p.AlzarPie(0, 0f, 0.75f * k, 0.1f * k); p.AlzarPie(1, 0f, 0.65f * k, 0.1f * k);

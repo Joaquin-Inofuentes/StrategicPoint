@@ -178,6 +178,8 @@ namespace SP.Vida.Fauna
 
         public override void Matiz(FichaAnimal f, string clip, float t, float metros, Postura p)
         {
+            // Saltito corto: con la pata corta, el rebote entero del esqueleto estira la rodilla de golpe.
+            if (clip == Clips.Caminar && f.Marcha == "vuelo") p.Dy *= 0.4f;
             if (p.Patas < 0.5f && clip != Clips.Morir) Porte(f, p);
             // En los clips comunes del esqueleto el ave quieta apenas mueve cabeza y cola: respira y acomoda el cuello.
             if (clip == Clips.Quieto) p.Cuello += 11f * Marchas.Seno(t / 3.3f);

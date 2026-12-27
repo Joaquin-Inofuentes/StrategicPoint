@@ -42,20 +42,20 @@ namespace SP.Vida.Fauna
                         c.Elip(o, 1, new Vector3(d * 0.24f, d * 0.24f, d * 0.12f));
                         c.Elip(cabeza, 1, new Vector3(d * 0.15f, d * 0.22f, d * 0.1f), new Vector3(s * d * 0.3f, d * 0.08f, d * 0.58f), new Vector3(0f, s * 20f, s * 35f));
                         c.Elip(cabeza, 0, Vector3.one * d * 0.055f, new Vector3(s * d * 0.27f, d * 0.13f, d * 0.69f));
-                        c.Elip(cabeza, 2, Vector3.one * d * 0.03f, new Vector3(s * d * 0.27f, d * 0.13f, d * 0.75f));
+                        c.Elip(cabeza, 1, Vector3.one * d * 0.03f, new Vector3(s * d * 0.27f, d * 0.13f, d * 0.75f));
                     }
                     c.Elip(cabeza, 0, new Vector3(d * 0.3f, d * 0.24f, hoc * 0.6f + d * 0.1f), new Vector3(0f, -d * 0.14f, d * 0.55f + hoc * 0.35f));
-                    c.Elip(cabeza, 2, new Vector3(d * 0.11f, d * 0.08f, d * 0.07f), new Vector3(0f, -d * 0.08f, d * 0.68f + hoc));
+                    c.Elip(cabeza, 1, new Vector3(d * 0.11f, d * 0.08f, d * 0.07f), new Vector3(0f, -d * 0.08f, d * 0.68f + hoc));
                     // banda negra de los hombros y patas negras
                     c.Elip(pecho, 1, new Vector3(w * 0.55f, ry * 1.08f, l * 0.15f), new Vector3(0f, 0f, -l * 0.02f));
                     Patas(c, f, 1, 1.12f);
                     // cana de bambu cruzada en la boca, con hojas
                     var cana = c.Hueso("bambu", c.Hueso("mandibula"), new Vector3(0f, 0f, d * 0.25f + hoc * 0.6f));
-                    c.Tubo(cana, 1, new Vector3(-d * 1.15f, -d * 0.4f, 0f), new Vector3(d * 1.15f, d * 0.55f, 0f), d * 0.085f, d * 0.07f);
+                    c.Tubo(cana, 2, new Vector3(-d * 1.15f, -d * 0.4f, 0f), new Vector3(d * 1.15f, d * 0.55f, 0f), d * 0.085f, d * 0.07f);
                     for (int i = 0; i < 3; i++)
                     {
                         var b = new Vector3(d * (0.75f + 0.2f * i), d * (0.38f + 0.08f * i), 0f);
-                        c.Lamina(cana, 1, d * 0.04f, b, b + new Vector3(d * 0.05f, d * 0.4f, d * 0.1f), b + new Vector3(d * 0.45f, d * (0.6f - 0.2f * i), d * 0.1f));
+                        c.Lamina(cana, 2, d * 0.04f, b, b + new Vector3(d * 0.05f, d * 0.4f, d * 0.1f), b + new Vector3(d * 0.45f, d * (0.6f - 0.2f * i), d * 0.1f));
                     }
                     break;
                 }
@@ -64,7 +64,7 @@ namespace SP.Vida.Fauna
                 {
                     // medialuna del pecho
                     for (int s = -1; s <= 1; s += 2)
-                        c.Tubo(pecho, 1, new Vector3(0f, -ry * 0.55f, l * 0.27f), new Vector3(s * w * 0.3f, ry * 0.05f, l * 0.25f), w * 0.08f, w * 0.03f);
+                        c.Tubo(pecho, 1, new Vector3(0f, -ry * 0.55f, l * 0.27f), new Vector3(s * w * 0.42f, ry * 0.25f, l * 0.24f), w * 0.14f, w * 0.05f);
                     // lengua larga, colgando del hocico
                     var len = c.Hueso("lengua", c.Hueso("mandibula"), new Vector3(0f, 0f, d * 0.15f + hoc * 0.7f), new Vector3(30f, 0f, 0f));
                     c.Tubo(len, 1, Vector3.zero, new Vector3(0f, -d * 0.05f, d * 0.55f), d * 0.11f, d * 0.08f);
@@ -77,21 +77,19 @@ namespace SP.Vida.Fauna
 
                 case "osos-05":
                 {
-                    // pelambre: mechones largos en la nuca, el lomo y la panza
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float z = l * (0.45f - 0.15f * i), alto = ry * (i % 2 == 0 ? 0.75f : 0.45f);
-                        c.Tubo(tronco, 0, new Vector3(0f, ry * 0.55f, z), new Vector3(0f, ry * 0.9f + alto, z - l * 0.14f), w * 0.2f, 0f);
-                        for (int s = -1; s <= 1; s += 2)
-                            c.Tubo(tronco, 0, new Vector3(s * w * 0.3f, -ry * 0.3f, z), new Vector3(s * w * 0.55f, -ry * 1.3f - alto * 0.5f, z - l * 0.08f), w * 0.17f, 0f);
-                    }
+                    // pelambre: capa que cuelga de los flancos, melena en la nuca y orejas con flecos
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        c.Tubo(cuello, 0, new Vector3(0f, 0f, 0f), new Vector3(s * w * 0.75f, -ry * 0.55f, -d * 0.2f), w * 0.26f, 0f);
-                        c.Tubo(cuello, 0, new Vector3(0f, ry * 0.2f, 0f), new Vector3(s * w * 0.55f, ry * 0.75f, -d * 0.4f), w * 0.22f, 0f);
+                        for (int i = 0; i < 6; i++)
+                        {
+                            float z = l * (0.45f - 0.18f * i), largo = ry * (i % 2 == 0 ? 1.75f : 1.4f);
+                            c.Tubo(tronco, 0, new Vector3(s * w * 0.28f, ry * 0.15f, z), new Vector3(s * w * 0.5f, -largo, z - l * 0.07f), w * 0.22f, w * 0.03f);
+                        }
+                        c.Elip(cuello, 0, new Vector3(w * 0.28f, ry * 0.75f, d * 0.5f), new Vector3(s * w * 0.28f, -ry * 0.15f, 0f), new Vector3(0f, 0f, s * 20f));
                         var o = c.Hueso(s < 0 ? "orejaI" : "orejaD");
-                        c.Tubo(o, 0, new Vector3(0f, d * 0.15f, 0f), new Vector3(s * d * 0.55f, d * 0.6f, -d * 0.05f), d * 0.16f, 0f);
+                        c.Tubo(o, 0, new Vector3(0f, d * 0.15f, 0f), new Vector3(s * d * 0.6f, -d * 0.05f, -d * 0.1f), d * 0.2f, d * 0.04f);
                     }
+                    c.Elip(pecho, 0, new Vector3(w * 0.5f, ry * 0.8f, l * 0.3f), new Vector3(0f, ry * 0.45f, -l * 0.1f));
                     // labios sueltos y claros en la punta del hocico
                     c.Elip(cabeza, 1, new Vector3(d * 0.19f, d * 0.16f, d * 0.17f), punta);
                     c.Elip(cabeza, 2, Vector3.one * d * 0.085f, punta + new Vector3(0f, d * 0.08f, d * 0.14f));
@@ -219,7 +217,7 @@ namespace SP.Vida.Fauna
                     float a = Marchas.Seno(t * 1.25f), mira = Marchas.Seno(t / 3.2f);
                     p.Cabeceo += -18f - 40f * sube; p.Dy += 0.04f + 0.3f * sube; p.Dz += -0.14f * sube;
                     p.Alabeo += 13f * a; p.Giro += -13f * a; p.Cuello += 4f + 20f * sube; p.Cabeza += 6f + 22f * sube; p.CabezaGiro += 55f * mira;
-                    p.AlzarPie(0, 0.22f, 0.55f + 0.6f * sube + 0.35f * a, 0.3f); p.AlzarPie(1, -0.22f, 0.55f + 0.6f * sube - 0.35f * a, 0.3f);
+                    p.AlzarPie(0, 0.22f, 0.55f + 0.6f * sube + 0.28f * a, 0.3f); p.AlzarPie(1, -0.22f, 0.55f + 0.6f * sube - 0.28f * a, 0.3f);
                     p.AlzarPie(2, -0.12f, 0.3f * Mathf.Max(0f, -a), 0.2f * sube); p.AlzarPie(3, 0.12f, 0.3f * Mathf.Max(0f, a), 0.2f * sube);
                     p.Girar("pata0_c", -30f - 25f * a); p.Girar("pata1_c", -30f + 25f * a);
                     break;

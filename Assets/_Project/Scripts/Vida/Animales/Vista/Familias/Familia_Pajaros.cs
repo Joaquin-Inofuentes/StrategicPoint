@@ -142,6 +142,14 @@ namespace SP.Vida.Fauna
 
         public override void Matiz(FichaAnimal f, string clip, float t, float metros, Postura p)
         {
+            // Los de patas diminutas no caminan: avanzan con un vuelo bajo.
+            if (clip == Clips.Caminar && f.P(2) < 0.12f)
+            {
+                float o = Marchas.Seno(metros * 1.875f / Mathf.Max(0.05f, f.VelPaso));
+                p.Patas = 1f; p.Apoyado[0] = p.Apoyado[1] = false; p.Pie[0] = p.Pie[1] = Vector3.zero;
+                p.Dy = 1.2f - 0.1f * o; p.Alabeo = 0f; p.Cabeceo = -10f; p.AlaPliegue = 0f; p.AlaSube = 28f * o; p.Cuello = 14f; p.Cola = 5f * o;
+                return;
+            }
             if (p.Patas < 0.5f && clip != Clips.Morir) Porte(f, p);
             if (clip == Clips.Quieto) p.Cuello += 11f * Marchas.Seno(t / 3.3f);
             else if (clip == CuerpoAnimal.Reaccion && f.Reaccion == "ignora")

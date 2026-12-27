@@ -98,7 +98,7 @@ namespace SP.Vida.Fauna
                 {
                     float u = Mathf.Repeat(t / 3.2f, 1f);
                     float del = Suave(u / 0.28f) * Suave((1f - u) / 0.25f), tras = Suave((u - 0.2f) / 0.28f) * Suave((0.88f - u) / 0.25f);
-                    p.Cabeceo += 17f * (del - tras); p.Dy += -0.17f * (del + tras);
+                    p.Cabeceo += 17f * (del - tras); p.Dy += -0.19f * (del + tras);
                     p.Cuello += -24f * del + 14f * tras; p.Cabeza += 14f * del; p.Cola += 25f * tras;
                     p.Boca += 9f * tras * (1f + Marchas.Seno(t * 1.25f)); break;
                 }

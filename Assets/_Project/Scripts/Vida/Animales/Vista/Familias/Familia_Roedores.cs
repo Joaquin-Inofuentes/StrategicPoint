@@ -107,7 +107,7 @@ namespace SP.Vida.Fauna
         }
 
         // El jerbo se sostiene sobre las traseras con el pecho en alto; cabeza y cola compensan la inclinación.
-        static void Erguir(Postura p) { p.Cabeceo += -48f; p.Cuello += 16f; p.Cabeza += 24f; p.Cola += 30f; }
+        static void Erguir(Postura p) { p.Cabeceo += -48f; p.Cuello += 16f; p.Cabeza += 24f; p.Cola += 68f; }
 
         // Manitos del jerbo: siguen al hombro (sube con el cuerpo y con la nariz) para que el brazo no se pliegue de golpe.
         static void Recoger(Postura p)

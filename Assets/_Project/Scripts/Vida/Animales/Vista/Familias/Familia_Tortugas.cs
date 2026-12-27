@@ -127,10 +127,9 @@ namespace SP.Vida.Fauna
                 case "zarandear_para_enterrarse":   // vaiven de lado a lado, remando arena sobre el lomo, con la trompa afuera
                 {
                     float a = Marchas.Seno(t * 1.25f), b = Marchas.Seno(t * 1.25f + 0.25f);
-                    p.Alabeo += 8f * a; p.Giro += 14f * b; p.CabezaGiro += -20f * b; p.Cuello += -22f; p.Cabeza += -14f;
+                    p.Alabeo += 7f * a; p.Giro += 9f * b; p.CabezaGiro += -20f * b; p.Cuello += -22f; p.Cabeza += -14f;
                     p.Girar("trompita", -18f * Marchas.Seno(t * 0.625f));
                     p.Girar("faldon", 10f * Marchas.Seno(t * 1.875f), 0f, -9f * a);
-                    for (int i = 0; i < 4; i++) p.Pie[i] += new Vector3(0f, 0f, (i == 0 || i == 3 ? 0.18f : -0.18f) * a);
                     break;
                 }
                 case "cerrar_caparazon":   // mete cabeza, patas y cola y levanta la bisagra

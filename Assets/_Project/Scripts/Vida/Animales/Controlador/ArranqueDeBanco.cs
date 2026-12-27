@@ -7,8 +7,7 @@ namespace SP.Vida.Fauna
     {
         void Start()
         {
-            var b = gameObject.AddComponent<BancoAnimales>();
-            b.Terminado = () =>
+            System.Action salir = () =>
             {
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.Exit(0);
@@ -16,6 +15,10 @@ namespace SP.Vida.Fauna
                 Application.Quit();
 #endif
             };
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-vidaint");
+            if (i >= 0) { var x = gameObject.AddComponent<IntegracionAnimales>(); x.Terminado = salir; x.Correr(args[i + 1]); return; }
+            gameObject.AddComponent<BancoAnimales>().Terminado = salir;
         }
     }
 }

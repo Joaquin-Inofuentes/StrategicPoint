@@ -25,6 +25,15 @@ namespace SP.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        // Escena zoologico (se guarda; al abrirla y dar Play aparecen los animales).
+        public static void Zoologico()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject("Zoologico").AddComponent<ZoologicoAnimales>();
+            Directory.CreateDirectory("Assets/_Project/Scenes/Vida");
+            EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), "Assets/_Project/Scenes/Vida/SC_Vida_Zoologico.unity");
+        }
+
         // Atlas: -executeMethod SP.EditorTools.HerramientasAnimales.Atlas [-vidaids ...|-vidafam ...] -vidaout carpeta
         // Un PNG por animal en pose de su clip propio, mas lista.tsv (archivo, id, codigo, nombre) para rotular.
         public static void Atlas()

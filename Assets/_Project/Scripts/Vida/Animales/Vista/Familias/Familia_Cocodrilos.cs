@@ -120,28 +120,32 @@ namespace SP.Vida.Fauna
                 {
                     float fase = t / 3.2f - Mathf.Floor(t / 3.2f);
                     float giro = 360f * (fase - Mathf.Sin(fase * Mathf.PI * 2f) / (Mathf.PI * 2f) * 0.5f);
-                    float alto = 0.5f - 0.5f * Mathf.Cos(giro * Mathf.Deg2Rad);
-                    p.Alabeo += giro; p.Dy += 0.75f * alto; p.Boca += 12f; p.Cuello += 8f;
+                    p.Alabeo += giro; p.Boca += 12f; p.Cuello += 8f;
                     p.ColaGiro += 30f * Marchas.Seno(t * 0.9375f); p.CuelloGiro += 14f * Marchas.Seno(t * 0.625f);
-                    Rodar(f, giro, 0.75f * alto, p);
+                    Rodar(f, giro, p);
                     break;
                 }
             }
         }
 
         // Las cuatro patas giran con el tronco (en unidades de largo de pata) para que no queden clavadas al piso.
-        static void Rodar(FichaAnimal f, float giro, float alza, Postura p)
+        static void Rodar(FichaAnimal f, float giro, Postura p)
         {
             float H = f.Alto, W = f.P(6) * H, s = f.P(7), hf = f.P(0) * H, hr = f.P(1) * H, U = (hf + hr) * 0.5f;
-            float eje = U * (1f - 0.55f * s) + W * 0.55f * 0.35f;
+            float eje = U * (1f - 0.55f * s) + W * 0.55f * f.Buscar("cuerpo").NSeguro(0, 1f) * 0.35f;
             var q = Quaternion.Euler(0f, 0f, giro);
+            var deltas = new Vector3[4]; float alza = 0f;
             for (int i = 0; i < 4; i++)
             {
-                float lado = i % 2 == 0 ? -1f : 1f, total = (i < 2 ? hf : hr) * 1.18f;
-                var reposo = new Vector3(lado * (W * 0.36f + s * total * 0.55f), -eje, 0f);
-                var delta = (q * reposo - reposo) / U;
-                p.AlzarPie(i, delta.x, delta.y + alza, 0f);
+                float lado = i % 2 == 0 ? -1f : 1f, total = (i < 2 ? hf : hr) * 1.18f, l3 = total * 0.17f * 0.94f;
+                // se gira el tobillo (no la planta): el ultimo tramo de la pata siempre cuelga y no se da vuelta de golpe
+                var tobillo = new Vector3(lado * (W * 0.36f + s * total * 0.55f), l3 - eje, 0f);
+                deltas[i] = (q * tobillo - tobillo) / U;
+                alza = Mathf.Max(alza, -deltas[i].y);
             }
+            // el cuerpo sube lo justo para que ninguna pata atraviese el piso
+            p.Dy += alza;
+            for (int i = 0; i < 4; i++) p.AlzarPie(i, deltas[i].x, deltas[i].y + alza, 0f);
         }
     }
 }

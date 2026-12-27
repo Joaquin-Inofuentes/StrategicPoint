@@ -102,10 +102,10 @@ namespace SP.Vida.Fauna
                 case "lamer_pata_y_frotar_cara":   // mano derecha a la boca, lametazos y pasada por la cara
                 {
                     float lame = Marchas.Seno(t * 1.25f), pasa = Marchas.Seno(t / 1.6f);
-                    p.Cabeceo += -6f; p.Cuello += 26f + 6f * pasa; p.Cabeza += 24f + 16f * lame; p.CabezaAlabeo += 18f * pasa; p.CabezaGiro += 22f;
+                    p.Cabeceo += -24f; p.Dy += -0.3f; p.Cuello += 22f + 6f * pasa; p.Cabeza += 26f + 16f * lame; p.CabezaAlabeo += 18f * pasa; p.CabezaGiro += 22f;
                     p.Boca += 14f + 12f * Marchas.Seno(t * 1.25f + 0.25f);
-                    p.AlzarPie(1, -0.18f - 0.08f * pasa, 0.68f + 0.09f * lame, 0.12f);
-                    p.Cola += -48f; p.ColaGiro += 40f + 8f * pasa; p.Orejas += 8f * lame; break;
+                    p.AlzarPie(1, -0.18f - 0.08f * pasa, 0.82f + 0.09f * lame, 0.12f);
+                    p.Cola += -36f; p.ColaGiro += 40f + 8f * pasa; p.Orejas += 8f * lame; break;
                 }
                 case "amasar_cojin_ronroneando":   // amasa con las dos manos, despacio, y entrecierra
                 {

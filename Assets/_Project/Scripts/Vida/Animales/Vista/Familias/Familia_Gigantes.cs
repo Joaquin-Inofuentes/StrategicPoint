@@ -156,11 +156,13 @@ namespace SP.Vida.Fauna
                     p.Dy += -0.14f * k; p.Cabeceo += 14f * k; p.Cuello += 122f * k; p.Cabeza += -62f * k + 9f * trago; p.Boca += 10f * k + 9f * trago; p.Orejas += 15f * trago;
                     break;
                 }
-                case "segar_pasto_a_ras":   // morro a ras del suelo que barre de lado a lado y mastica
+                case "segar_pasto_a_ras":   // morro a ras del suelo que barre de lado a lado, avanzando una mano y luego la otra
                 {
-                    float a = Marchas.Seno(t * 0.625f);
-                    p.Cuello += 30f; p.Cabeza += 6f; p.CuelloGiro += 30f * a; p.CabezaGiro += 14f * a; p.Boca += 9f + 9f * Marchas.Seno(t * 1.875f);
-                    p.Orejas += 24f * Marchas.Seno(t * 1.25f); p.ColaGiro += 16f * Marchas.Seno(t * 0.9375f);
+                    float a = Marchas.Seno(t * 0.625f), paso = Marchas.Seno(t * 0.625f + 0.25f);
+                    p.Cuello += 30f; p.Cabeza += 6f; p.CuelloGiro += 34f * a; p.CabezaGiro += 16f * a; p.CabezaAlabeo += -12f * a; p.Boca += 9f + 9f * Marchas.Seno(t * 1.875f);
+                    p.Girar("orejaI", 0f, 26f * Marchas.Seno(t * 1.25f)); p.Girar("orejaD", 0f, 26f * Marchas.Seno(t * 1.25f));
+                    p.ColaGiro += 24f * Marchas.Seno(t * 0.9375f); p.Giro += 3f * a;
+                    p.AlzarPie(0, 0f, Mathf.Max(0f, paso) * 0.14f, 0.1f * a); p.AlzarPie(1, 0f, Mathf.Max(0f, -paso) * 0.14f, -0.1f * a);
                     break;
                 }
                 case "cornear_hacia_lo_alto":   // agacha la testuz y lanza el cuerno hacia arriba, rascando con una mano

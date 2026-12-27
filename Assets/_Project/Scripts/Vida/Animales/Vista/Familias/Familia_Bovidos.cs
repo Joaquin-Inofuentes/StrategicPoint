@@ -67,7 +67,7 @@ namespace SP.Vida.Fauna
                     for (int s = -1; s <= 1; s += 2)
                         c.Lamina(tronco, 0, w * 0.1f, V(s * w * 0.46f, ry * 0.2f, l * 0.55f), V(s * w * 0.6f, -H * 0.35f, l * 0.5f),
                             V(s * w * 0.6f, -H * 0.35f, -l * 0.55f), V(s * w * 0.44f, ry * 0.2f, -l * 0.58f));
-                    c.Lamina(tronco, 1, w * 0.1f, V(-w * 0.55f, 0f, l * 0.56f), V(w * 0.55f, 0f, l * 0.56f), V(w * 0.45f, -H * 0.33f, l * 0.6f), V(-w * 0.45f, -H * 0.33f, l * 0.6f));
+                    c.Lamina(tronco, 0, w * 0.1f, V(-w * 0.55f, 0f, l * 0.56f), V(w * 0.55f, 0f, l * 0.56f), V(w * 0.45f, -H * 0.33f, l * 0.6f), V(-w * 0.45f, -H * 0.33f, l * 0.6f));
                     c.Elip(pecho, 0, V(w * 0.42f, ry * 0.6f, l * 0.2f), V(0f, ry * 0.7f, -l * 0.02f));
                     break;
                 case "bovidos-07":   // cornamenta descomunal
