@@ -35,7 +35,7 @@ namespace SP.Zombis
 
         public static readonly Toma[] IntroDeLaGaleria =
         {
-            new Toma("n5_i1", 7f, V(0f, 2.9f, 0.6f), V(0f, 2.6f, 3f), V(0f, 1.4f, 9f), V(0f, 1.2f, 16f), "",
+            new Toma("n5_i1", 7f, V(-4f, 3.4f, 9.5f), V(-2f, 3f, 14f), V(2f, 1.6f, 28f), V(0f, 1.4f, 40f), "",
                 "Galería 9. Sin ventilación el aire dura una hora. Sin luz, se oye todo."),
             new Toma("n5_i2", 6.5f, V(3.5f, 2.3f, 13f), V(2.5f, 2.2f, 15f), V(-1f, 1.2f, 10f), V(-1f, 1.3f, 12f), "Malena",
                 "Las compuertas del aire siguen un orden. El capataz lo dejaba anotado en su tablero."),
@@ -57,11 +57,11 @@ namespace SP.Zombis
         {
             new Toma("n5_f1", 7f, V(2.2f, 6.5f, 101f), V(1.4f, 6.3f, 101.8f), V(0f, 5.3f, 106f), V(0f, 5.4f, 106f), "Nico",
                 "Inés... no te acerques. Ya casi no veo. Te reconozco por cómo respirás."),
-            new Toma("n5_f2", 7.5f, V(-2.4f, 6.4f, 108f), V(-1.8f, 6.3f, 107.6f), V(0f, 5.2f, 104f), V(0f, 5.2f, 103f), "Nico",
+            new Toma("n5_f2", 7.5f, V(-3.6f, 6.4f, 104f), V(-3f, 6.3f, 104.6f), V(0f, 5.3f, 106f), V(0.4f, 5.3f, 105.5f), "Nico",
                 "El agua dulce disuelve la costra. Toda. La represa de Vera alcanza para inundar el salar."),
             new Toma("n5_f3", 6.5f, V(-2.6f, 6.6f, 101.4f), V(-2f, 6.4f, 101.8f), V(0.5f, 5.2f, 104.5f), V(0.5f, 5.2f, 105f), "Inés",
                 "Voy a volver con esa agua. No te muevas de acá. ¿Me oís? Voy a volver."),
-            new Toma("n5_f4", 7f, V(0f, 7f, 99f), V(0f, 7.2f, 100f), V(0f, 5f, 106f), V(0f, 5.5f, 108f), "Vera · radio",
+            new Toma("n5_f4", 7f, V(4.5f, 6.8f, 101f), V(3.5f, 6.6f, 101.4f), V(-1f, 5.2f, 105f), V(-2f, 5.4f, 106f), "Vera · radio",
                 "Se levantó el viento. Tienen que cruzar la cuenca con la tormenta encima. Continuará: LA CUENCA."),
         };
     }

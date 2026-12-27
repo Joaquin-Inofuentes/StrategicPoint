@@ -108,7 +108,7 @@ namespace SP.EditorTools
         static string ZombisMontacargas() => EnCapitulo(5, (juego, n) =>
         {
             var g = (NivelGaleria)n;
-            n.ForzarPuzle(); n.ForzarPuzle(); n.ForzarPuzle();
+            n.ForzarPuzle(); n.ForzarPuzle();   // saltan la ventilacion y las grabaciones
             var m = g.Montacargas;
             if (g.Actual == null || g.Actual.Puzle != m) return "no llego al montacargas: " + g.EtapaActual;
             m.Reiniciar();
