@@ -461,6 +461,7 @@ namespace SP.Operacion
             }
             if (hud != null && (Fase == FaseOperacion.Infiltrar || Fase == FaseOperacion.CentroDeDatos)) hud.OcultarTimer();   // Puestos usa el timer para la mecha
             TickComposicion();
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             ActualizarPasos();
             TickAnilloDeSubida();
             TickUmbralDelBlindado();   // R19 (E3)

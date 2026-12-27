@@ -164,6 +164,9 @@ namespace SP.EditorTools
             {
                 yield return Foto("menu_principal");
                 RevisarTextos(lienzo, "menu");
+                var sueltos = lienzo.GetComponentsInChildren<Button>().Where(b => b.transform.parent == lienzo && b.GetComponent<BotonRecogido>() == null).Select(b => b.name).ToList();
+                var permitidos = new[] { "ContinueButton", "PlayButton", "TutorialButton", "TutorialCompletoButton", "SettingsButton", "ExitButton", PantallaDeModos.NombreDelBoton };
+                Anotar(sueltos.All(permitidos.Contains), "menu: botones a la vista " + string.Join(", ", sueltos));
                 yield return AbrirPantalla();
                 yield return Foto("modos");
                 yield return Teclado();
@@ -290,6 +293,16 @@ namespace SP.EditorTools
             yield return Segundos(3f);
             if (Escena != esperada) { Anotar(false, $"{modo.Id}: esperaba {esperada} y esta {Escena}"); yield break; }
             Anotar(true, $"{modo.Id}: abre {esperada}");
+            if (finales && modo.Id == "catastrofes")
+            {
+                var nivel = UnityEngine.Object.FindFirstObjectByType<SP.Ambiente.NivelAmbiente>();
+                typeof(SP.Ambiente.NivelAmbiente).GetMethod("Ganar", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(nivel, null);
+                yield return Segundos(1.5f);
+                yield return Foto("final_" + modo.Id);
+                yield return Tecla(Key.Enter);
+                yield return Volvio(modo, "ENTER en su cartel final");
+                yield break;
+            }
             if (modo.Id == "bestiario" || modo.Id == "catastrofes")
             {
                 yield return Foto("dentro_" + modo.Id);
@@ -368,10 +381,14 @@ namespace SP.EditorTools
                     Poner(tablero, "Ganador", SP.Combat.TeamId.Player); Poner(tablero, "Fase", SP.Dominio.FaseDePartida.Terminada);
                     break;
             }
-            if (modo.Id == "bandera" || modo.Id == "puestos")
+            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "campana")
             {
+                if (modo.Id == "campana") GameOutcomeController.Activo.ShowVictory();
                 yield return Esperar(() => BotonLlamado("ExitButton") != null, 40f);
-                yield return Segundos(2f);
+                yield return Segundos(1f);
+                yield return Esperar(() => !PantallaDeResultado.Animando, 30f);   // sin esto la foto sale a mitad del fundido
+                yield return Segundos(1f);
+                Anotar(PantallaDeResultado.AlfaDeFondoUltimo > 0f, $"{modo.Id}: fondo del resultado con alfa {PantallaDeResultado.AlfaDeFondoUltimo:0.00}");
                 yield return Foto("final_" + modo.Id);
                 var salir = BotonLlamado("ExitButton");
                 if (salir == null || BotonLlamado("RetryButton") == null) { Anotar(false, modo.Id + ": la partida termina sin la pantalla comun con botones"); yield break; }
