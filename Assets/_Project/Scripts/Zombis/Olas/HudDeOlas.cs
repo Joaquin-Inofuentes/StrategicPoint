@@ -50,7 +50,7 @@ namespace SP.Zombis.Olas
             titulo = Texto(juego, 30, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(900f, 40f), Color.white);
             detalle = Texto(juego, 18, new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(1100f, 26f), new Color(0.85f, 0.9f, 1f));
             chapas = Texto(juego, 26, new Vector2(0f, 1f), new Vector2(170f, -30f), new Vector2(300f, 36f), Dorado, TextAnchor.MiddleLeft);
-            cartel = Texto(juego, 24, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(900f, 34f), new Color(1f, 0.9f, 0.6f));
+            cartel = Texto(juego, 24, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(900f, 34f), new Color(1f, 0.9f, 0.6f));
             aviso = Texto(juego, 20, new Vector2(0.5f, 0.36f), Vector2.zero, new Vector2(800f, 30f), Color.white);
             progresoFondo = Panel(juego, "ProgresoFondo", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 0.32f), new Vector2(0.5f, 0.32f), new Vector2(224f, 14f));
             progreso = Panel(progresoFondo.rectTransform, "Progreso", new Color(0.4f, 0.9f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220f, 10f));
