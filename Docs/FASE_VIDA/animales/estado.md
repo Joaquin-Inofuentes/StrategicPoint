@@ -4,7 +4,9 @@
 - 354 animales en 51 familias, 7 esqueletos. `play.tsv`: 354 OK. `VIDA-ANI-*` en verde (conteo 354, controles de duplicados detectados).
 - Integración en `SC_Nivel3`, `SC_Dominio`, `SC_Zombi_N1` (apagada de fábrica; se prende con `-fauna` o `FaunaDeNivel.Activo`): 40 animales por nivel,
   huyen de disparos y las balas los matan. 100 a la vez: 2,6 ms de CPU por cuadro en el Editor, 0 B de basura.
-- Escena `SC_Vida_Zoologico`. Revisión ciega: `revision_ciega.md`.
+- Escena `SC_Vida_Zoologico` (creada; no se recorrió a mano). Revisión ciega: `revision_ciega.md`.
+- `porton.sh vida --rapido`: OK, sin rojas nuevas (suite verde; 14 rojas de coherencia ya conocidas en la línea base).
+- Enganches: `enganches.md` (dos líneas en `Zombis`, una en el grabador).
 
 ## Cómo se corre
 - Medir sin Unity: `bash Docs/FASE_VIDA/animales/arnes/evaluar.sh todo`
@@ -20,6 +22,6 @@
 - La regla «≤4 con la misma conducta» y las proporciones se miden; la conducta (IMedible) solo compara velocidad, daño y reacción.
 
 ## Flojo o sin verificar
-- Formas señaladas por los revisores: mamíferos marinos segmentados, alas plegadas rectangulares, algunas patas muy finas.
+- Formas señaladas por los revisores (los cuerpos marinos segmentados ya se alisaron): alas plegadas rectangulares, algunas patas muy finas.
 - Las animaciones se comprueban con medidas; nadie las miró una por una.
 - Red (multijugador): la fauna no se replica.
