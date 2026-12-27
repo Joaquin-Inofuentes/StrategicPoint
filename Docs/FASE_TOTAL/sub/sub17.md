@@ -70,3 +70,10 @@ llevan **el equipo de Tadeo para la antena** (hoy "turbinas de repuesto").
 
 ## Visto de paso (no es de la historia)
 - `Core/SesionLog.LineaSoldado`: `MissingReferenceException` al cambiar de escena.
+
+## A10-01 · largo de vías y temporal (decidido, implementa sub12)
+- Temporal: 5 bidones y aguantar 75 s (189 s con bot, medido por sub12).
+- Vías: 4 balizas, helicóptero con 1100 y segunda fase "desviar el tren de munición" (2 palancas de agujas cruzando las vías, sostener la
+  cabina unos 40 s, salir por el norte). Objetivo 2-3 min; sin hacer ni medir todavía.
+- Historia: el guion ya no dice cuántas balizas hay. Los textos de la segunda fase se agregan cuando sub12 entregue el commit.
+

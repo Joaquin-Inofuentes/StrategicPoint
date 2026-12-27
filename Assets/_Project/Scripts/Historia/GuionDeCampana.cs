@@ -185,7 +185,7 @@ namespace SP.Historia
                 Antes = new[]
                 {
                     L(Quien.Kes, "Krell mueve munición por tren hacia el puente. Los trenes no paran por nadie."),
-                    L(Quien.Aldana, "Cortan las dos balizas, le sacan el blindaje al helicóptero y salen por el norte."),
+                    L(Quien.Aldana, "Cortan las balizas, le sacan el blindaje al helicóptero y salen por el norte."),
                     L(Quien.Tadeo, "Las balizas son mías. Las instalé yo. Se apagan con la llave del costado."),
                     L(Quien.Vega, "Mirá a los dos lados antes de cruzar. Me lo decía mi vieja."),
                     L(Quien.Doc, "Por una vez, hacele caso a alguien."),
