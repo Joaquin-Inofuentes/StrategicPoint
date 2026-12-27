@@ -95,6 +95,7 @@ namespace SP.EditorTools
                 var p = d.Partida;
                 Application.runInBackground = true;
                 Time.captureDeltaTime = 0.05f;
+                SinDibujar();
                 EditorApplication.QueuePlayerLoopUpdate();
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
                 float t = Time.timeSinceLevelLoad;
@@ -133,6 +134,16 @@ namespace SP.EditorTools
             var nombre = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             var fondo = Resources.Load<GameObject>(SP.Presentation.FondoDeMinimapa.Carpeta + nombre);
             if (fondo != null && GameObject.Find(nombre) == null) UnityEngine.Object.Instantiate(fondo).name = fondo.name;
+        }
+
+        // Sin dispositivo grafico (-nographics) la camara del minimapa tira el Editor abajo al dibujar lineas y estelas:
+        // ninguna camara dibuja nada (solo en memoria, no se guarda). La partida no usa las camaras.
+        internal static void SinDibujar()
+        {
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            foreach (var c in Resources.FindObjectsOfTypeAll<Camera>()) { c.cullingMask = 0; c.enabled = false; }
+            foreach (var l in UnityEngine.Object.FindObjectsByType<LineRenderer>()) l.forceRenderingOff = true;
+            foreach (var l in UnityEngine.Object.FindObjectsByType<TrailRenderer>()) l.forceRenderingOff = true;
         }
 
         static void Informar(BanderaDirector d, string que)

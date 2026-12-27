@@ -61,9 +61,12 @@ namespace SP.EditorTools
             string filtro = i >= 0 && i + 1 < args.Length ? args[i + 1] : "";
             var informe = new StringBuilder();
             int total = 0, mal = 0;
+            bool enPlay = false;
             foreach (var x in Todas())
             {
                 if (!x.Key.Id.StartsWith(filtro, StringComparison.OrdinalIgnoreCase)) continue;
+                // Necesita el juego en marcha (los NavMeshAgent no caminan fuera de Play): queda para el final y ella cierra.
+                if (Application.isBatchMode && x.Key.Id == IdDeBanderaEnPlay) { enPlay = true; continue; }
                 // Cada comprobacion arranca en una escena vacia: no hereda objetos de la anterior.
                 if (Application.isBatchMode) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 string falla = Correr(x.Value);
@@ -73,6 +76,7 @@ namespace SP.EditorTools
                 informe.AppendLine(linea);
                 Debug.Log("[Coherencia] " + linea);
             }
+            if (enPlay) { CtfEmpezarEnPlay(total, mal, informe.ToString()); return; }
             if (total == 0) { mal = 1; informe.AppendLine("FALLA no se encontro ninguna comprobacion"); }
             informe.Insert(0, (mal == 0 ? "OK" : "FALLO") + $" {total} comprobaciones, {mal} fallas\n");
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoDeResultado));

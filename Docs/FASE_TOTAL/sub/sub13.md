@@ -20,6 +20,7 @@
 Con el arreglo del empate: mayor rato sin novedades 29-34 s (antes hasta 170 s); soldados quietos en ventanas de 5 s (sin contar defensores) 4-12 %.
 
 ## Archivos fuera de mi carpeta
+- `Editor/ChecksCoherencia.cs` (sub08): 5 líneas en `CorrerTodos` para dejar `COH-CTF-04` al final, en Play.
 - `Dominio/DominioHud.cs` y `Dominio/MandoDeDominio.cs` (sub20): enganche `RotulosDePuntos` y `DuenoEnMinimapa`; en Dominio los textos quedan iguales.
 - `Editor/Niveles/MinimapaHorneado.cs`: las dos escenas en la lista y la carpeta `Scenes/Estandarte/`.
 - Nuevos: `Materials/Estandarte/`, `Materials/Vestido/M_Vestido_Suelo_Bandera_*` y `M_Vestido_Bosque_Metal`, `Textures/Vestido/T_Suelo_Bandera_*`, `Resources/Minimapas/SC_Bandera_*`.
@@ -30,40 +31,45 @@ Con el arreglo del empate: mayor rato sin novedades 29-34 s (antes hasta 170 s);
 - Al entrar en Play desde el editor el fondo del minimapa no se pone (`FondoDeMinimapa` solo atiende `LoadSceneMode.Single`); la corrida automática lo pone a mano.
 - El vestidor reescribe materiales compartidos `M_Vestido_*` al correr: devolverlos con `git checkout`.
 
-## Segunda vuelta (auditorías A02 y A03, con `coord-total` fusionada)
+## Segunda vuelta (auditorías A02 y A03)
 
 | Id | Estado | Con qué |
 |---|---|---|
-| A02-69 `COH-CTF-04` | **Sigue en rojo, a la vista** | Ya no usa números propios; con los reales, la simulación queda vacía (abajo) |
-| A03-12 constantes del doble | Arreglado | `PerfilDeCombate` lee vida, velocidad, alcance, radio y dispersión de unidades reales, y daño, cadencia y recarga del fusil y la IA. Avance con blanco: 0,50 medido |
-| A02-71 (parte bandera) `COH-CTF-06` | Arreglado en parte | 06 exige que los dos bandos roben y 2 capturas (sigue moviendo a los soldados a mano). La partida real es `PartidaDeBanderaAutomatica -exigir`: 6 de 6 bien, pero no entra en `-coh` |
+| A02-69 / A03-12 `COH-CTF-04` | Arreglado | Juega el juego real (abajo). La simulación abstracta y sus constantes se borraron |
+| A02-71 (parte bandera) | Arreglado | 04 son partidas reales; 06 además exige que los dos bandos roben y 2 capturas |
 | A02-74 desempate | Arreglado | `VentajaEnEmpate` se sortea; `COH-CTF-02` |
 | A02-75 (parte bandera) panel | Arreglado | Un solo panel; `COH-CTF-08` |
 | A02-68 `IAPausada` | No es mío (RTS, sub15) | No lo comprobé |
 
-### `COH-CTF-04`: capturas y devoluciones en 20 semillas
-| Simulación | Capturas | Devoluciones | Partidas vacías |
-|---|---|---|---|
-| Antes de `638d7d32` (línea base inicial) | 2 | 12 | 9 |
-| Con constantes retocadas (lo que objeta A03) | 37 | 224 | 0 |
-| Números reales, tropa propia en ambos lados | 0 | 5 | 15 |
-| Números reales, tropa rival en ambos lados | 0 | 0 | 20 |
+## COH-CTF-04
 
-Corre sobre los dos mapas reales (línea de tiro y NavMesh). Aun así no representa el juego: no tiene cobertura buscada,
-repliegue ni reanimación, y todos tiran sin pausa al más cercano. No encontré una regla del juego que corregir: la partida
-real con esos números sí se juega. No aflojé umbrales ni retoqué constantes. **Decisión pendiente del coordinador**:
-dejarla en rojo, o retirarla y poner `-exigir` en el portón (unos 20 minutos las 6 partidas).
+**Por qué se reemplazó (decisión del coordinador).** La abstracta, con los números reales, daba partidas vacías: 15 de 20 con la
+tropa propia y 20 de 20 con la rival (18 y 20 sobre los mapas reales con línea de tiro y NavMesh). Las partidas del juego con
+esos números no están vacías. Antes solo pasaba con constantes propias retocadas (A03-12).
 
-### Partidas reales con `-exigir` (rondas y capturas tú-rival)
-| Mapa · semilla | Rondas | Capturas |
+**Qué hace ahora.** 10 partidas enteras en Play, sin gráficos, IA en los dos bandos: 5 en Paso del Río y 5 en La Cantera,
+semillas 1 a 10, una ronda a 3 capturas, 6 minutos. Unos 8 minutos de reloj. Archivo: `Editor/ChecksCoherencia.BanderaEnPlay.cs`.
+
+| Exige | La vieja (20 simulaciones) | La nueva (10 partidas reales) |
 |---|---|---|
-| Río 1234 / 7 / 21 | 2-0 / 2-0 / 2-0 | 6-0 / 4-2 / 6-1 |
-| Cantera 1234 / 7 / 21 | 2-0 / 2-1 / 2-1 | 4-2 / 8-5 / 7-4 |
+| Termina | sí | sí |
+| No vacía | robos > 0 y bajas > 0 | robos > 0 y bajas > 0 |
+| Reparto de victorias | cada bando 20-80 % | cada bando 20-80 % |
+| Capturas | ≥ 1 de media | ≥ 1 de media |
+| Devoluciones | > 0 | > 0 |
+| Cada bando anota | no se pedía | en ≥ 20 % de las partidas |
+| Sin novedades | no se pedía | nunca más de 90 s |
 
-Exige: los dos bandos roban, 2 capturas o más y nunca más de 90 s sin novedades. Las devoluciones reales no se miden.
-Las corridas no son deterministas. Alcance efectivo medido jugando: recluta propio 16,2 m, rival 35,1 m.
+Medición (semillas 1-10, 10 partidas): ganan 7 a 3, el propio anota en 10 y el rival en 6, 38 capturas, 105 devoluciones,
+mayor rato sin novedades 46 s. Las semillas de la abstracta no producen las mismas partidas en el juego real (otro motor),
+así que no hay comparación partida a partida. La corrida no es determinista y el margen de victorias del rival es el punto
+más frágil: con 2 de 10 pasa justo. Antes del arreglo de la reaparición doble salió 8-2 (aguante 1,75) y 9-1 (2,0).
 
-## Pruebas al cierre
-- `-coh COH-CTF`: 9 de 10 (falla 04, explicada arriba).
-- Coherencia completa: 305 OK y 1 falla (`COH-CTF-04`), corrida antes de pasar el avance de 0,44 a 0,50.
-- Suite: pasa (exit 0), con la misma salvedad.
+**Sin gráficos en Play.** La cámara del minimapa tira el Editor abajo al dibujar líneas sin tarjeta gráfica: en esa corrida
+ninguna cámara dibuja. En modo editor no se puede jugar: los `NavMeshAgent` no caminan.
+
+**Error del juego encontrado.** Un caído se podía reanimar y además recibía reemplazo (dos por uno, sobre todo en tu bando).
+Ahora vuelve una sola vez (`COH-CTF-05`).
+
+**Portón.** Con 04 dentro de la coherencia no hace falta sumar `-exigir` al portón.
+
