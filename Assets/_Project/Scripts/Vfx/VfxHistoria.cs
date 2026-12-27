@@ -73,6 +73,7 @@ namespace SP.Vfx
                 r.sizeDelta = tam;
                 r.anchoredPosition = new Vector2(Mathf.Repeat(s * 3571f + v.x * reloj, 1280f) - 640f, Mathf.Repeat(i * 97f + v.y * reloj, 400f) - 130f);
                 motas[i].color = c;
+                motas[i].sprite = tam.x == tam.y ? suave : null;   // redondas; las rayas quedan rectas
             }
             for (int i = 0; i < Bandas; i++)
             {
