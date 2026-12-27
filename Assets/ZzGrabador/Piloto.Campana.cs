@@ -100,7 +100,13 @@ namespace SP.Grabacion
                 if (usar && llego) { sostenerE += dt; if (sostenerE % 4f < 3f) entrada.Apretar(Key.E); else entrada.Soltar(Key.E); }
                 else { sostenerE = 0f; entrada.Soltar(Key.E); }
 
-                if (!llego && !(pelea && md < 14f * 14f))
+                // Escapando, el civil se pierde si queda a mas de 40 m: se lo espera (sin contar como trabado).
+                var mision = MisionDirector.Instancia;
+                bool esperar = MisionDirector.Activo && mision.Fase == FaseDeMision.Escapar && mision.Civil != null
+                               && Vector3.Distance(mision.Civil.transform.position, yo.transform.position) > 14f;
+                if (esperar) sinAcercarse = 0f;
+
+                if (!llego && !esperar && !(pelea && md < 14f * 14f))
                 {
                     rehacer -= dt;
                     if (rehacer <= 0f)
