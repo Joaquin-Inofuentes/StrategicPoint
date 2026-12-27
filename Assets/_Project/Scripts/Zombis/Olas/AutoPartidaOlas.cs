@@ -123,12 +123,14 @@ namespace SP.Zombis.Olas
         IEnumerator Menu()
         {
             DontDestroyOnLoad(gameObject);
+            foreach (Transform hijo in transform) hijo.gameObject.SetActive(false);   // los supervivientes no salen en la foto del menu
             SceneManager.LoadScene("SC_MainMenu");
             for (int i = 0; i < 20; i++) yield return null;
-            // Una camara propia para el lienzo del menu (se recorren solo las raices de la escena, sin busquedas globales).
-            var camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
-            camara.clearFlags = CameraClearFlags.SolidColor; camara.backgroundColor = Color.black;
+            // La camara del menu (o una propia); se recorren solo las raices de la escena, sin busquedas globales.
             var raices = SceneManager.GetActiveScene().GetRootGameObjects();
+            Camera camara = null;
+            foreach (var r in raices) if (camara == null) camara = r.GetComponentInChildren<Camera>();
+            if (camara == null) camara = new GameObject("CamaraDeFoto").AddComponent<Camera>();
             foreach (var r in raices)
                 foreach (var c in r.GetComponentsInChildren<Canvas>())
                     if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camara; c.planeDistance = 1f; }
