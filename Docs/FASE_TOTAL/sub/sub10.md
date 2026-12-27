@@ -83,3 +83,39 @@ Está en verde.
 `Tools/Linux/porton.sh`: compila sin errores, suite OK, coherencia 338/338, ChecksTotal 60/60. El script termina en FALLA solo
 porque la corrida reescribe `Docs/FASE_TOTAL/bestiario_siluetas.png` (de otro módulo); no se versionó.
 Las cifras de la sección "Pruebas" de arriba son de la primera tanda y quedan reemplazadas por estas.
+
+## Tercera tanda (puntos 1–3 del coordinador)
+
+### Duración con el piloto, sin gráficos
+| Nivel | Antes de esta tanda | Después |
+|---|---|---|
+| N1 | 3:07 | 4:48 |
+| N3 | 1:50 | 4:30 |
+| N4 | 1:22 | 4:36 |
+
+Ninguna fase forzada; peor racha quieta: N1 17 s, N3 21 s, N4 2 s. Con gráficos (corrida de las capturas) N3 dio 5:51 y N4 5:08–5:18:
+hay variación entre corridas. El piloto es invulnerable y apunta perfecto: una persona tardará bastante más, y eso **no** está medido.
+Riesgo de diseño: casi todo lo añadido es combate por oleadas (N3 y N4 terminan con 150–180 bajas); conviene que alguien lo juegue
+antes de darlo por bueno.
+
+### Qué se sumó
+- `S/Niveles/Asalto.cs`: oleadas en un punto, sin relojes; cierra al limpiarlo; ningún enemigo sale sin camino a pie hasta el punto
+  (en una primera versión el flanco de N3 quedó trabado 300 s por eso).
+- N1: dos puestos y el refugio antes de llegar al civil. N3: granja, flanco, depósito, dos casas, trincheras y escolta del tanque.
+  N4: vigías a cuchillo (sigilo) y guarnición de siete puntos tras armar las cargas.
+- No se usaron el bestiario ni los peligros de ambiente.
+- `SP.EditorTools.PruebaDeSigiloN4.Correr` (modo juego): 45 s sin tocar nada; sin el alto el fuego falla a los 5,6 s. No está en el portón.
+
+### Capturas (`sub10_capturas/`), miradas
+- Corregido al verlas: panel de N1 sin mencionar los puestos, placa que pisaba los botones con muchas filas, HUD visible detrás de
+  GANASTE, velo demasiado oscuro (0,72 → 0,55; el fondo nocturno igual se ve oscuro).
+- `n2_completado.jpg` es una victoria **forzada** a los 25 s: el panel de objetivo que asoma arriba a la izquierda no está
+  comprobado en una victoria real (ahí corre antes la toma final). `OperacionHud` es de sub20.
+- N1 con gráficos no llegó al final dentro del tiempo: faltan las fotos de Escapar y de su victoria.
+
+### Para sub21
+El rótulo ZAPADOR que queda tras la placa de efectos es de `Assets/ZzGrabador`.
+
+### Archivos fuera de mis carpetas, además de los ya anotados
+`Presentation/PantallaDeResultado.cs` (orden de la placa), `Historia/GuionDeCampana.cs` (índices de avisos de N3 y N4),
+`Editor/ChecksCoherencia.{Nivel3,NivelN4}.cs` (listas de fases).
