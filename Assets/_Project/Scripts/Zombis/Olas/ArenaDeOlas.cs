@@ -228,7 +228,7 @@ namespace SP.Zombis.Olas
         {
             if (Estado != EstadoDeOlas.Preparacion) return;
             Ola++;
-            pendientes = FormulaDeOlas.Cantidad(Ola, Jugadores);
+            pendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Cantidad(Ola, Jugadores));
             anzuelosPendientes = FormulaDeOlas.Anzuelos(Ola);
             campanerosPendientes = FormulaDeOlas.Campaneros(Ola, Marea);
             zancudosPendientes = FormulaDeOlas.Zancudos(Ola);
@@ -352,7 +352,7 @@ namespace SP.Zombis.Olas
             foreach (var s in Supervivientes)
             {
                 if (!s.EnPie) s.Reponer(Puestos[s.Jugador].position, VidaAlVolver);
-                else s.Salud.Heal(CuraEntreOlas);
+                else s.Salud.Heal(Mathf.RoundToInt(CuraEntreOlas * SP.Adaptativa.Adaptacion.Ayuda));
             }
             Anotar();
             var antes = Marea;

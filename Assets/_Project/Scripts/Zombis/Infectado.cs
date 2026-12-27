@@ -108,6 +108,16 @@ namespace SP.Zombis
             aviso = 0f; espera = Mathf.Max(espera, 1.4f); Alerta = true;
         }
 
+        // Lo propio de cada especial que hay que ver en los clientes (un byte).
+        public virtual byte DatoDeRed => 0;
+
+        // Cliente en red: copia del estado del anfitrion (la posicion la pone quien llama).
+        public virtual void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
+        {
+            Salud.Replicar(vida); Alerta = alerta; Muerto = muerto;
+            GetComponent<Collider>().enabled = Salud.IsAlive;
+        }
+
         public virtual void Retirar()
         {
             Vivos.Remove(this);
@@ -143,8 +153,8 @@ namespace SP.Zombis
                     aviso += dt;
                     if (aviso >= AvisoDeGolpe)
                     {
-                        objetivo.Salud.TakeDamage(Mathf.RoundToInt(Dano * Fuerza), Id);
-                        aviso = 0f; espera = Enfriamiento;
+                        objetivo.Salud.TakeDamage(Mathf.RoundToInt(Dano * Fuerza / SP.Adaptativa.Adaptacion.Ayuda), Id);
+                        aviso = 0f; espera = Enfriamiento / SP.Adaptativa.Adaptacion.Agresividad;
                     }
                 }
             }

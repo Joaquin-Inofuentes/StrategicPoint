@@ -10,7 +10,7 @@ namespace SP.Zombis
     // Superviviente: obedece el ComandoDeJugador de la sesion (nunca lee teclas), venga de una persona o de un bot. Disparo instantaneo,
     // recarga, empujon, botiquin y caida: caido se puede reanimar; la tercera caida seguida mata. En el prototipo se levanta solo.
     [RequireComponent(typeof(Health), typeof(CharacterController))]
-    public sealed class SupervivienteZombi : MonoBehaviour
+    public sealed partial class SupervivienteZombi : MonoBehaviour
     {
         public const int PrimerId = 2000000;
         public const float Velocidad = 5f, AlturaDeOjos = 0.6f, Cadencia = 0.12f, CadenciaCaido = 0.45f, SegundosCaido = 5f;
@@ -72,6 +72,14 @@ namespace SP.Zombis
             control.enabled = false;
             transform.position = posicion;
             control.enabled = true;
+        }
+
+        // Cliente en red: se copia lo que decidio el anfitrion, sin avisos ni reglas.
+        public void Replicar(EstadoDeSuperviviente estado, int vida, int balas, int reserva, int botiquines, float desangre, float recargando, float curando, float reanimacion, Infectado presa)
+        {
+            Estado = estado; Salud.Replicar(vida);
+            Balas = balas; Reserva = reserva; Botiquines = botiquines;
+            Desangre = desangre; Recargando = recargando; Curando = curando; Reanimacion = reanimacion; AgarradoPor = presa;
         }
 
         public void Agarrado(Infectado quien) { AgarradoPor = quien; Curando = 0f; }
