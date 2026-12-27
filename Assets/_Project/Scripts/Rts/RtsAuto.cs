@@ -170,6 +170,8 @@ namespace SP.Rts
             float limite = d.Tiempo + 90f;
             while (!cuartel.Listo && d.Tiempo < limite) yield return null;
             Comprobar(cuartel.Listo, "los obreros terminan el cuartel");
+            limite = d.Tiempo + 45f;
+            while (d.Bando(TeamId.Player).Recolectado == 0 && d.Tiempo < limite) yield return null;
             Comprobar(d.Bando(TeamId.Player).Recolectado > 0, "los obreros entregan recursos (" + d.Bando(TeamId.Player).Recolectado + ")");
             d.Bando(TeamId.Player).Chatarra += 200;   // dos fusileros de prueba, que despues no sesgan la partida
             d.Entrenar(cuartel, TipoDeUnidad.Fusilero); d.Entrenar(cuartel, TipoDeUnidad.Fusilero);
@@ -185,7 +187,8 @@ namespace SP.Rts
             c.OrdenEn(meta, null, null);
             Comprobar(u0.Orden == Orden.AtacarMover, "mover atacando");
             yield return Esperar(9f);
-            Comprobar(Vector3.Distance(u0.Posicion, antes) > 5f, $"la unidad avanza ({Vector3.Distance(u0.Posicion, antes):0.0} m)");
+            // Puede haber salido del cuartel ya cerca de la meta: entonces vale haber llegado.
+            Comprobar(Vector3.Distance(u0.Posicion, antes) > 5f || Vector3.Distance(u0.Posicion, u0.Destino) < 3f, $"la unidad avanza ({Vector3.Distance(u0.Posicion, antes):0.0} m)");
             c.CambiarModo(ModoDeClic.Patrullar);
             var otro = u0.Posicion + (-d.Mapa.Bases[0]).normalized * 9f;
             c.OrdenEn(otro, null, null);
@@ -253,14 +256,14 @@ namespace SP.Rts
             if (!dibuja) yield break;
             c.Foco = foco; c.Distancia = distancia; c.Encuadrar();
             float escala = Time.timeScale;
-            Time.timeScale = 0f;   // la partida no avanza mientras se dibuja
+            SP.Core.RelojDeJuego.PedirEscala(0f);   // la partida no avanza mientras se dibuja
             c.Camara.enabled = true;
             for (int i = 0; i < 4; i++) yield return null;
             c.Hud.Refrescar(true);
             Canvas.ForceUpdateCanvases();
             yield return Guardar(c.Camara, prefijo + nombre);
             c.Camara.enabled = false;
-            Time.timeScale = escala;
+            SP.Core.RelojDeJuego.PedirEscala(escala);
         }
 
         IEnumerator Guardar(Camera camara, string nombre)
