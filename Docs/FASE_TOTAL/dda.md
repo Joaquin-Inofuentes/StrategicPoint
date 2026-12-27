@@ -65,7 +65,7 @@ Qué se ve (controlador de la tercera vuelta):
 - **Dominio:** ahora sí hay evaluaciones (niveles −0,11 a −0,25), pero la escuadra de bots cae entera en 27–63 s y el nivel no llega a pesar. No sirve para juzgar.
 - JUSTA pasa en Dominio de forma vacía (el experto no gana ninguna en ningún caso).
 
-**No comparable con la primera corrida:** las filas «apagada» también cambiaron (novato en Nivel 3: 0,49 y 10/10 antes; 0,00 y 0/10 ahora). Entre las dos se fusionó `coord-total` (916adb40 y 1258985c), con cambios de otros módulos; supongo que viene de ahí, pero no aislé qué commit. Las diferencias válidas son apagada contra prendida dentro de esta tabla. Los cambios del controlador se midieron juntos, no de a uno.
+**No comparable con la primera corrida** (ver «Regresión de Nivel 3»). Las diferencias válidas son apagada contra prendida dentro de esta tabla. Los cambios del controlador se midieron juntos, no de a uno.
 
 Condiciones de la medición: en el Nivel 3 el blindado es invulnerable y avanza solo, y un bot trabado 6 s salta 4 m.
 
@@ -76,6 +76,20 @@ Volcado de `~/.config/unity3d/JOACO/Strategic Point/prefs` después de la tercer
 Fallo del calibrador en las corridas anteriores: fijaba la dificultad de Dominio pero **no la global** (`sp_dificultad_v2`), la que usan Nivel 3 y Operación; la frase «dificultad Medio» de arriba solo vale para Dominio. El log de la última tanda dice FACIL. El de la primera no se conservó, así que no sé con cuál corrió. Además, al salir guardaba la adaptativa en 1 si no había clave. Ahora borra (= fábrica) todo lo que cambia el juego antes de jugar, lo restaura al salir y escribe los valores en el log. Si la corrida se corta, no restaura.
 
 El tornado de Nivel 3 (8d5c4b1a) no existía en el código de la primera corrida.
+
+### Regresión de Nivel 3: la línea base de la primera corrida no se reproduce
+
+Novato, Nivel 3, adaptativa apagada, semillas 100–109, FACIL:
+
+| Código | Condición | Gana | Vida media |
+|---|---|---|---|
+| primera corrida (tabla versionada en d964e168) | como se corrió entonces | 10/10 | 0,49 |
+| d964e168, repetido hoy | tal cual | 0/10 | 0,025 |
+| d964e168, repetido hoy | `-goapoff` | 0/10 | 0,09 |
+| 3ae21ef4 + coord-total 29ab99ee | preferencias de fábrica fijadas | 0/10 | 0,00 |
+| ídem | además `-ambclima no` | 0/10 | 0,00 |
+
+Con el mismo código de entonces tampoco gana, así que los cambios posteriores y el tornado no explican la diferencia. Supongo que hubo algo del entorno que no quedó registrado (una preferencia del Editor u otra cosa); no lo encontré. No hay, por lo tanto, evidencia de una regresión del juego en Nivel 3 medida con este bot, ni de lo contrario. Experto en Dominio con fábrica fijada: 2/10, vida 0,05 (primera corrida 1/10, 0,07).
 
 ## Olas
 
