@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using SP.Combat;
+using SP.Core;
+using SP.Efectos;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SP.Vfx
+{
+    // Engancha lo que el juego ya avisa (balas, granadas, vehiculos) para que se note contra que se pega. Sin tocar esos
+    // sistemas. Se apaga con -vfxoff, igual que SP.Efectos.
+    public static class VfxAuto
+    {
+        const float ImpactosPorSegundo = 20f;
+        static readonly List<IDisposable> subs = new List<IDisposable>();
+        static float cupo = 6f, ultimo;
+        static bool enganchado;
+
+        public static bool Enganchado => enganchado;
+
+        public static void Enganchar()
+        {
+            if (enganchado) return;
+            enganchado = true;
+            Projectile.ImpactoEnEscenario += AlImpactar;
+            subs.Add(EventBus.Instance.Subscribe<GrenadeExplodedEvent>(e => { if (EnJuego()) Vfx.Explosion(e.Position, 0.8f); }));
+            subs.Add(EventBus.Instance.Subscribe<VehicleDestroyedEvent>(e => { if (EnJuego() && e.Vehicle != null) Vfx.Explosion(ExplosionVfx.Vehiculo, e.Vehicle.transform.position, 1.3f); }));
+            subs.Add(EventBus.Instance.Subscribe<HeadshotEvent>(e => { if (EnJuego()) Vfx.Impacto(SuperficieVfx.Carne, e.Point, Vector3.up, 1.4f); }));
+        }
+
+        public static void Soltar()
+        {
+            if (!enganchado) return;
+            enganchado = false;
+            Projectile.ImpactoEnEscenario -= AlImpactar;
+            foreach (var s in subs) s.Dispose();
+            subs.Clear();
+        }
+
+        static bool EnJuego()
+        {
+            var escena = SceneManager.GetActiveScene().name;
+            return Application.isPlaying && escena.StartsWith("SC_", StringComparison.Ordinal) && escena != "SC_MainMenu" && escena != "SC_Loading";
+        }
+
+        static void AlImpactar(Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId bando)
+        {
+            if (!EnJuego()) return;
+            float ahora = Time.time;
+            cupo = Mathf.Min(6f, cupo + Mathf.Max(0f, ahora - ultimo) * ImpactosPorSegundo);
+            ultimo = ahora;
+            if (cupo < 1f) return;
+            cupo -= 1f;
+            Vfx.ImpactoEn(col, punto, normal, 0.8f);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { Soltar(); cupo = 6f; ultimo = 0f; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Arrancar()
+        {
+            if (!AjustesDeCampo.TieneVfxOff(Environment.GetCommandLineArgs())) Enganchar();
+        }
+    }
+}

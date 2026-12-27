@@ -1,0 +1,153 @@
+using SP.Actors;
+using SP.Vehicles;
+using UnityEngine;
+
+namespace SP.Vfx
+{
+    // API unica de efectos visuales para cualquier modo (MOBA, RTS, zombis, clima, vehiculos, enemigos):
+    //
+    //   Vfx.Impacto(SuperficieVfx.Metal, punto, normal);      Vfx.ImpactoEn(collider, punto, normal);
+    //   Vfx.Explosion(punto, 1f);                             // elige la variante por el piso
+    //   Vfx.Explosion(ExplosionVfx.Electrica, punto, 1.5f);
+    //   Vfx.Habilidad(HabilidadVfx.OndaDeChoque, punto, 6f, color);
+    //   Vfx.AvisoCircular(punto, 4f, 1.5f); Vfx.AvisoCono(...); Vfx.AvisoLinea(...);
+    //   int id = Vfx.Estado(unidad.transform, EstadoVfx.Quemado, 4f);   Vfx.Quitar(id);
+    //   int id = Vfx.Estela(lancha, EstelaVfx.Agua);
+    //   int id = Vfx.Ambiente(AmbienteVfx.Nieve, centro, tamano);
+    //   Vfx.Rayo(a, b); Vfx.Trazador(a, b); Vfx.Numero(punto, 25); VfxUi.Golpe();
+    //
+    // Todo es pooled y con presupuesto (ver VfxNucleo): pedir de mas no crea objetos, solo se descarta.
+    public static class Vfx
+    {
+        static VfxNucleo N => VfxNucleo.Actual;
+        static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
+
+        public static void Impacto(SuperficieVfx superficie, Vector3 punto, Vector3 normal, float escala = 1f)
+        {
+            if (!N.EnRango(punto)) return;
+            VfxRecetas.Impacto(N, superficie, punto, VfxNucleo.Valido(normal) && normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.up, E(escala));
+        }
+
+        public static void ImpactoEn(Collider col, Vector3 punto, Vector3 normal, float escala = 1f) => Impacto(SuperficieDe(col), punto, normal, escala);
+
+        public static void Explosion(ExplosionVfx tipo, Vector3 punto, float escala = 1f)
+        {
+            if (N.EnRango(punto)) VfxRecetas.Explosion(N, tipo, punto, E(escala));
+        }
+
+        // La variante sale de lo que haya debajo: agua, arena, nieve o tierra.
+        public static void Explosion(Vector3 punto, float escala = 1f)
+        {
+            var tipo = escala < 0.75f ? ExplosionVfx.Chica : escala > 1.6f ? ExplosionVfx.Grande : ExplosionVfx.Media;
+            if (VfxNucleo.Valido(punto) && Physics.Raycast(punto + Vector3.up, Vector3.down, out var h, 4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var s = SuperficieDe(h.collider);
+                if (s == SuperficieVfx.Agua) tipo = ExplosionVfx.Agua;
+                else if (s == SuperficieVfx.Arena) tipo = ExplosionVfx.Arena;
+                else if (s == SuperficieVfx.Nieve) tipo = ExplosionVfx.Nieve;
+            }
+            Explosion(tipo, punto, escala);
+        }
+
+        static readonly (string, SuperficieVfx)[] Palabras =
+        {
+            ("agua", SuperficieVfx.Agua), ("water", SuperficieVfx.Agua), ("charco", SuperficieVfx.Agua), ("rio", SuperficieVfx.Agua),
+            ("nieve", SuperficieVfx.Nieve), ("snow", SuperficieVfx.Nieve), ("hielo", SuperficieVfx.Nieve),
+            ("arena", SuperficieVfx.Arena), ("sand", SuperficieVfx.Arena), ("desierto", SuperficieVfx.Arena), ("duna", SuperficieVfx.Arena),
+            ("vidrio", SuperficieVfx.Vidrio), ("glass", SuperficieVfx.Vidrio), ("ventana", SuperficieVfx.Vidrio),
+            ("madera", SuperficieVfx.Madera), ("wood", SuperficieVfx.Madera), ("cajon", SuperficieVfx.Madera), ("tabla", SuperficieVfx.Madera), ("tronco", SuperficieVfx.Madera), ("arbol", SuperficieVfx.Madera),
+            ("metal", SuperficieVfx.Metal), ("chapa", SuperficieVfx.Metal), ("container", SuperficieVfx.Metal), ("contenedor", SuperficieVfx.Metal), ("barril", SuperficieVfx.Metal), ("reja", SuperficieVfx.Metal), ("tanque", SuperficieVfx.Metal),
+            ("hoja", SuperficieVfx.Vegetacion), ("arbusto", SuperficieVfx.Vegetacion), ("mato", SuperficieVfx.Vegetacion), ("copa", SuperficieVfx.Vegetacion),
+            ("muro", SuperficieVfx.Concreto), ("pared", SuperficieVfx.Concreto), ("concreto", SuperficieVfx.Concreto), ("concrete", SuperficieVfx.Concreto), ("wall", SuperficieVfx.Concreto), ("edificio", SuperficieVfx.Concreto), ("asfalto", SuperficieVfx.Concreto),
+        };
+
+        public static SuperficieVfx SuperficieDe(Collider col)
+        {
+            if (col == null || col is TerrainCollider) return SuperficieVfx.Tierra;
+            if (col.GetComponentInParent<Soldier>() != null) return SuperficieVfx.Carne;
+            if (col.GetComponentInParent<Vehicle>() != null) return SuperficieVfx.Metal;
+            var r = col.GetComponent<Renderer>();
+            return SuperficiePorNombre(col.name + " " + (r != null && r.sharedMaterial != null ? r.sharedMaterial.name : ""));
+        }
+
+        // Por inicio de palabra ("M_Arena_01", "MuroNorte"): "inferior" no es un rio.
+        public static SuperficieVfx SuperficiePorNombre(string nombre)
+        {
+            var sb = new System.Text.StringBuilder(" ");
+            char previo = ' ';
+            foreach (var ch in nombre)
+            {
+                if (!char.IsLetter(ch) || (char.IsUpper(ch) && char.IsLower(previo))) sb.Append(' ');
+                if (char.IsLetter(ch)) sb.Append(char.ToLowerInvariant(ch));
+                previo = ch;
+            }
+            var s = sb.ToString();
+            foreach (var (palabra, sup) in Palabras)
+                if (s.Contains(" " + palabra)) return sup;
+            return SuperficieVfx.Tierra;
+        }
+
+        public static void Habilidad(HabilidadVfx habilidad, Vector3 punto, float radio = 3f, Color? color = null)
+        {
+            if (N.EnRango(punto) && VfxNucleo.Valido(radio)) VfxRecetas.Habilidad(N, habilidad, punto, Mathf.Clamp(radio, 0.2f, 30f), color ?? new Color(0.4f, 0.8f, 1f));
+        }
+
+        static readonly Color Peligro = new Color(1f, 0.3f, 0.15f, 0.7f);
+
+        // Avisos de zona (antes de que pegue algo): se ven en el piso y parpadean mientras duran.
+        public static void AvisoCircular(Vector3 centro, float radio, float segundos, Color? color = null)
+        {
+            var c = color ?? Peligro;
+            N.Figurar(Forma.Disco, centro, Vector3.forward, radio, radio, segundos, c, 60f, 4f, true);
+            var relleno = c; relleno.a *= 0.5f;
+            N.Figurar(Forma.Disco, centro + Vector3.up * 0.02f, Vector3.forward, 0.05f, radio * 1.3f, segundos * 1.2f, relleno);
+        }
+
+        public static void AvisoCono(Vector3 origen, Vector3 direccion, float radio, float angulo, float segundos, Color? color = null) =>
+            N.Figurar(Forma.Sector, origen, direccion, radio, radio, segundos, color ?? Peligro, angulo, 4f, true);
+
+        public static void AvisoLinea(Vector3 origen, Vector3 direccion, float largo, float ancho, float segundos, Color? color = null) =>
+            N.Figurar(Forma.Linea, origen, direccion, ancho, ancho, segundos, color ?? Peligro, 60f, largo, true);
+
+        // Marca de orden o seleccion en el piso (RTS / MOBA).
+        public static void Orden(Vector3 punto, bool ataque = false)
+        {
+            var c = ataque ? new Color(1f, 0.3f, 0.2f, 0.9f) : new Color(0.35f, 0.95f, 0.5f, 0.9f);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 1.1f, 0.3f, 0.45f, c);
+            N.Figurar(Forma.Anillo, punto, Vector3.forward, 0.6f, 0.15f, 0.6f, c);
+        }
+
+        public static void Rayo(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.12f, float segundos = 0.35f)
+        {
+            var c = color ?? new Color(0.55f, 0.8f, 1f);
+            float quiebre = Mathf.Min((b - a).magnitude * 0.04f, 0.6f);
+            N.Trazar(a, b, c, ancho, segundos, quiebre);
+            var suave = c; suave.a *= 0.35f;
+            N.Trazar(a, b, suave, ancho * 3f, segundos, quiebre);
+            Impacto(SuperficieVfx.Energia, b, Vector3.up);
+        }
+
+        public static void Trazador(Vector3 a, Vector3 b, Color? color = null, float ancho = 0.05f) =>
+            N.Trazar(a, b, color ?? new Color(1f, 0.85f, 0.45f, 0.9f), ancho, 0.12f);
+
+        public static void Numero(Vector3 punto, int valor, bool critico = false, bool curacion = false) =>
+            N.Escribir(punto, (curacion ? "+" : "") + valor + (critico ? "!" : ""),
+                curacion ? new Color(0.45f, 1f, 0.5f) : critico ? new Color(1f, 0.6f, 0.15f) : Color.white, critico ? 1.5f : 1f);
+
+        public static void Texto(Vector3 punto, string texto, Color color, float tamano = 1f, float segundos = 1.2f) => N.Escribir(punto, texto, color, tamano, segundos);
+
+        // alto: altura de la unidad sobre transform.position (los pies).
+        public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f) => N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
+        public static void QuitarEstado(Transform unidad, EstadoVfx estado) { if (VfxNucleo.Existe) N.Seguidos.QuitarEstado(unidad, estado); }
+
+        // Se emite segun lo que se mueve el objeto. segundos <= 0: hasta Quitar() o hasta que el objeto desaparezca.
+        public static int Estela(Transform objeto, EstelaVfx estela, float segundos = 0f, float escala = 1f) => N.Seguidos.Estela(objeto, estela, segundos, escala);
+
+        // Caja de ambiente. sigue != null: centro es relativo a ese transform (p. ej. la camara).
+        public static int Ambiente(AmbienteVfx tipo, Vector3 centro, Vector3 tamano, Transform sigue = null, float segundos = 0f, float intensidad = 1f) =>
+            N.Seguidos.Ambiente(tipo, centro, tamano, sigue, segundos, intensidad);
+
+        public static void Quitar(int id) { if (VfxNucleo.Existe) N.Seguidos.Quitar(id); }
+        public static void QuitarDe(Transform objeto) { if (VfxNucleo.Existe) N.Seguidos.QuitarDe(objeto); }
+    }
+}
