@@ -41,3 +41,9 @@ Ahora se excluyen las lambdas y el cupo baja de 144 a 143 (la base contada igual
 
 ## Sin verificar
 No probé en player ni con gráficos los menús tocados (RTS, misiones en vehículo, diario) ni la voz y radio de la historia: solo compilación, suite y coherencia.
+
+## Auditoría A02 (leída de `claude/coord-total`)
+| Id | Estado en esta rama |
+|---|---|
+| A02-82 (suite en rojo) | **Arreglado y medido** sobre `4a18fe5c`: `suite2.log`, exit 0; Transform.Find 143/143, búsquedas globales 39/39, reintentos 0/0, sin `Resources.Load` directo. Ningún cupo subió. No medido sobre la integración de `coord-total` |
+| A02-01 (sin `ChecksTotal` ni pruebas `TOT-*`) | **Parcial**: el corredor y `Logs/total_checks.tsv` existen y corren las 7 `TOT-DDA-*`. Las pruebas `TOT-*` de los demás módulos son de sus sesiones. Usa el atributo `[Coherencia]`, no un `[Total]` como dice el plan §4 |
