@@ -145,6 +145,8 @@ namespace SP.Ai
         // -- ni sensado, ni movimiento, ni disparo -- para TODOS los AiBrain a la vez. Lo
         // prende/apaga CinematicaDeIntro.
         public static bool IAPausada;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarPausaDeIA() => IAPausada = false;   // R4: sin recarga de dominio sobreviviria entre partidas
 
         void NuevaOrden()
         {

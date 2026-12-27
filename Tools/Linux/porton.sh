@@ -1,14 +1,15 @@
 #!/bin/bash
 # Porton de integracion: compila, corre suite, coherencia y ChecksTotal, y resume leyendo Logs/cola/*.log (Unity borra Temp/ al salir).
-# Uso: porton.sh <etiqueta> [--rapido | --guardar]
+# Uso: porton.sh <etiqueta> [--rapido | --guardar | --rendimiento]
 #   sin opcion  completa (integracion): todas las pruebas y ChecksTotal.
 #   --rapido    porton de cada rama: saltea las de Docs/FASE_TOTAL/coherencia_lentas.txt y ChecksTotal (ya van dentro de coherencia).
+#   --rendimiento  mide cada escena en Play (MedirEscenas, ~15 min) y corre TOT-REN-MEDIANA contra rendimiento_base.tsv. Nada mas.
 #   --guardar   reescribe la linea base con lo medido (solo completa, despues de revisarlo).
 # Sale con 1 si hay una roja que no esta en Docs/FASE_TOTAL/linea_base.tsv, si desaparecen pruebas o si la corrida ensucia el repositorio.
 P="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$P" || exit 2
 e=$1; opcion=$2
-[ -n "$e" ] || { echo "uso: porton.sh <etiqueta> [--rapido | --guardar]"; exit 2; }
-case $opcion in ""|--rapido|--guardar) ;; *) echo "opcion desconocida: $opcion"; exit 2 ;; esac
+[ -n "$e" ] || { echo "uso: porton.sh <etiqueta> [--rapido | --guardar | --rendimiento]"; exit 2; }
+case $opcion in ""|--rapido|--guardar|--rendimiento) ;; *) echo "opcion desconocida: $opcion"; exit 2 ;; esac
 rapido=(); [ "$opcion" = --rapido ] && rapido=(-rapida)
 inicio=$(date +%s)
 BASE=Docs/FASE_TOTAL/linea_base.tsv
@@ -26,6 +27,31 @@ ncs=$(printf '%s' "$cs" | grep -c .)
 printf 'errores_cs\t%s\n' "$ncs" >> "$medido"
 echo "errores CS: $ncs"; [ -n "$cs" ] && echo "$cs"
 if [ $r != 0 ] || [ "$ncs" != 0 ]; then echo "PORTON FALLA: no compila (exit $r); no se corren las pruebas"; exit 1; fi
+
+# Plan §13: medicion por escena. Las de Dominio y Bandera necesitan Xvfb (con -nographics el editor cae con SIGSEGV), igual que las mide rendimiento.
+if [ "$opcion" = --rendimiento ]; then
+  echo "== rendimiento"
+  rm -f Logs/rendimiento/resumen.tsv
+  CON_PANTALLA="dominio bruma bandera_rio bandera_cantera"
+  sin=$(grep -v '^#' Docs/FASE_TOTAL/rendimiento_base.tsv | tail -n +2 | cut -f1 | grep -vxF -f <(printf '%s\n' $CON_PANTALLA) | paste -sd,)
+  seguidos=$(git ls-files --others --exclude-standard Registros Assets | sort)
+  correr rend -executeMethod SP.EditorTools.MedirEscenas.Correr -escenarios "$sin"; r=$?
+  [ $r = 0 ] || mal+=("la medicion sin pantalla termino con exit $r, ver $L/$e-rend.log")
+  rm -f "$L/$e-rend2.log"; XVFB=1 Tools/Linux/unity_cola.sh "$e-rend2" -executeMethod SP.EditorTools.MedirEscenas.Correr -escenarios "${CON_PANTALLA// /,}" >/dev/null; r=$?
+  [ $r = 0 ] || mal+=("la medicion con pantalla termino con exit $r, ver $L/$e-rend2.log")
+  echo "escenas medidas: $(tail -n +2 Logs/rendimiento/resumen.tsv 2>/dev/null | wc -l)"
+  correr coh -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos -coh TOT-REN-MEDIANA; r=$?
+  grep -E "^\[Coherencia\] (OK|FALLA)" "$L/$e-coh.log" | tr ';' '\n' | cut -c1-200
+  [ $r = 0 ] || mal+=("TOT-REN-MEDIANA en rojo")
+  # Jugar en el Editor reescribe materiales y deja registros de sesion: se devuelve lo que ensucio ESTA medicion.
+  comm -13 <(printf '%s\n' "$antes" | grep '^ M' | cut -c4- | tr -d '"' | sort) <(git diff --name-only -- Assets Registros | sort) | while read -r f; do git checkout -q -- "$f"; done
+  comm -13 <(printf '%s\n' "$seguidos") <(git ls-files --others --exclude-standard Registros Assets | sort) | while read -r f; do [ -n "$f" ] && rm -f "$f"; done
+  echo "== resultado ($(( $(date +%s) - inicio )) s)"
+  if [ ${#mal[@]} = 0 ]; then echo "RENDIMIENTO OK"; exit 0; fi
+  printf 'RENDIMIENTO FALLA: %s\n' "${mal[@]}"; exit 1
+fi
+
+rm -f Logs/rendimiento/resumen.tsv   # ninguna corrida compara contra una medicion vieja
 
 echo "== suite"
 correr suite -executeMethod SP.EditorTools.HeadlessTestRunner.RunAll; r=$?
@@ -72,11 +98,15 @@ if [ -n "$sucio" ]; then echo "la corrida ensucio el repositorio:"; echo "$sucio
 # Linea base: clave<TAB>id<TAB>dueña<TAB>commit para las rojas conocidas; clave<TAB>valor para los totales.
 if [ "$opcion" = --guardar ]; then
   previa=$(cat "$BASE" 2>/dev/null); hoy=$(git rev-parse --short HEAD)
+  vistas=" "
   { echo "# Linea base del porton. Rojas conocidas: clave<TAB>id<TAB>dueña<TAB>roja desde el commit. Solo entran pruebas NUEVAS que miden"
     echo "# un umbral del plan todavia no alcanzado, con dueña asignada. Se regenera con porton.sh <etiqueta> --guardar (respeta dueña y commit)."
     while IFS=$'\t' read -r k v; do
       case $k in
-        *_falla) fila=$(printf '%s\n' "$previa" | awk -F'\t' -v k="$k" -v v="$v" '$1==k && $2==v{print; exit}')
+        # La misma prueba sale en coherencia y en ChecksTotal: se anota una sola vez.
+        *_falla) case "$vistas" in *" $v "*) continue ;; esac; vistas="$vistas$v "
+                 claves="$k"; case $k in coh_falla|tot_falla) claves="coh_falla|tot_falla" ;; esac
+                 fila=$(printf '%s\n' "$previa" | awk -F'\t' -v c="$claves" -v v="$v" '$1 ~ "^("c")$" && $2==v{print; exit}')
                  if [ -n "$fila" ]; then echo "$fila"; else printf '%s\t%s\t%s\t%s\n' "$k" "$v" "SIN-DUEÑA" "$hoy"; fi ;;
         *) printf '%s\t%s\n' "$k" "$v" ;;
       esac

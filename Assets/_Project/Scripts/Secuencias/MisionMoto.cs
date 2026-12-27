@@ -1,3 +1,4 @@
+using SP.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,8 +15,8 @@ namespace SP.Secuencias
         public override string Titulo => "SENDERO QUEMADO";
         public override string Objetivo => "Llevá el parte al puente antes de que lo corten";
         public override float Meta => 7500f;   // a fondo (30 m/s) son mas de 4 minutos
-        static readonly float[] controles = { 1000f, 2000f, 3000f, 4000f, 5000f, 6000f, 7000f };
-        public override float[] PuntosDeControl => controles;
+        static readonly float[] puntosDeControl = { 1000f, 2000f, 3000f, 4000f, 5000f, 6000f, 7000f };   // sub06: era un arreglo nuevo en cada consulta
+        public override float[] PuntosDeControl => puntosDeControl;
         protected override string Motor => "moto";
         public override Transform VehiculoPropio => moto;
         public override string Momento
@@ -27,18 +28,8 @@ namespace SP.Secuencias
                 return EnElVado && Avance - Vados[0].Desde > 10f && Avance < Vados[0].Hasta ? "vado" : null;
             }
         }
-        // Solo se arma la cadena cuando cambia el numero (cero basura por cuadro).
-        int kmhEscrito = -1;
-        string marcador;
-        public override string Marcador
-        {
-            get
-            {
-                int kmh = Mathf.RoundToInt(velocidad * 3.6f);
-                if (kmh != kmhEscrito) { kmhEscrito = kmh; marcador = kmh + " km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar"; }
-                return marcador;
-            }
-        }
+        public override string Marcador => $"{velocidad * 3.6f:0} km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar";
+        public override void EscribirMarcador(System.Text.StringBuilder sb) => sb.Num(Mathf.RoundToInt(velocidad * 3.6f)).Append(" km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar");
         protected override Vector2 LimiteDeElevacion => new Vector2(-30f, 20f);
         protected override float UmbralDeEsquiva => 1.4f;
 
