@@ -73,6 +73,28 @@ Base `coord-total` d78a8d1a, dificultad NORMAL, `PilotoDeDominio`, semillas 1000
 
 Para sub10: en SC_Nivel3 el bot de `MedidaGoap` salta 3 de 4 fases (no usa [E] ni conduce). Es un límite del piloto, no de GOAP.
 
+## El oficial levanta solo sin amenaza (plan §6.3) y 30 + 30 repetidas
+
+Cambio (`bb478843`): la meta de reanimar exige que el oficial no tenga blanco a la vista ni enemigos cerca. `TOT-GOAP-JUEGO` suma el caso "caído con amenaza" y la comprobación de que reanimar pide que no haya enemigos. No es un ajuste de equilibrio.
+
+Mismas semillas 1000–1029, mismo piloto y dificultad. Base `coord-total` 1258985c más este cambio; la tabla de arriba se midió sobre d78a8d1a. Datos en `sub01_medidas/SC_Dominio_30_sin_amenaza.tsv`.
+
+| | antes: con / sin GOAP | después: con / sin GOAP |
+|---|---|---|
+| Gana el piloto | 15 / 15 de 30 | 8 / 12 de 30 |
+| Derrotas bruscas (menos de 500 puntos propios) | 7 de 15 / 2 de 15 | 3 de 22 / 3 de 18 |
+| Partidas perdidas antes de 300 s | 6 / 2 | 4 / 3 |
+| Duración media (s) | 371 / 418 | 408 / 409 |
+| Bajas propias (media) | 36,3 / 40,1 | 45,2 / 43,6 |
+| Daño recibido (media) | 8217 / 9228 | 9547 / 9272 |
+
+- Las derrotas bruscas con GOAP bajan de 7 a 3 en 30 partidas y quedan igual que sin GOAP. Es compatible con que las causara reanimar bajo fuego, pero **no lo demuestra**: 7 contra 3 no es significativo (Fisher, p ≈ 0,3), la base cambió entre las dos tandas y las partidas no se repiten exactamente.
+- El piloto gana menos en los dos brazos (con GOAP 27 %, sin GOAP 40 %). Sin GOAP bajó de 15 a 12, así que parte no es de este módulo. Con GOAP queda bajo la banda de 35–65 % (8 de 30; intervalo del 95 %: 14–44 %). La diferencia 8 contra 12 tampoco es significativa.
+- No pude comparar cuántas veces se planificó reanimar antes y después: el log de la tanda anterior se sobrescribió. En la nueva hay 219 líneas con `Reanimar`.
+- No se cambió ningún número.
+
+Portón en `bb478843`: compila y la suite pasa; una falla en coherencia y en `ChecksTotal`, `TOT-BES-RESPUESTA` (de sub14; en `fb35be4d` salió igual con `-goapoff`); y marca el repositorio sucio por `Operacion/Editor/LucesPorNivel.cs.meta`, que falta en la base. `TOT-GOAP` 8 de 8 y `COH-GOAP` 01–04 pasan.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |
