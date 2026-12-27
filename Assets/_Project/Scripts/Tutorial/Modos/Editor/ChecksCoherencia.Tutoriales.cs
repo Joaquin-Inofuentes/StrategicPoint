@@ -70,7 +70,7 @@ namespace SP.EditorTools
             var yo = sim.Heroes[1];
             yo.Bot.Activo = false;
             var ruta = MapaMoba.Ruta(1, yo.Bando);
-            return prueba(ModoMoba.Crear(sim, yo), i =>
+            return prueba(SP.Tutorial.Modos.ModoMoba.Crear(sim, yo), i =>
             {
                 if (i == 0 && yo.Orden != SP.Moba.Orden.Mover) sim.OrdenMover(yo, ruta[1]);
                 else if (i == 1) sim.OrdenAvanzar(yo, ruta[1]);
@@ -98,7 +98,7 @@ namespace SP.EditorTools
                 var yo = d.Vista;
                 var ia = new RtsIA(d, yo, 1);
                 var rival = RtsDirector.Rival(yo);
-                return prueba(ModoRts.Crear(d, c), i =>
+                return prueba(SP.Tutorial.Modos.ModoRts.Crear(d, c), i =>
                 {
                     var obrero = d.Unidades.Find(u => u.Bando == yo && u.Viva && u.Tipo == TipoDeUnidad.Obrero);
                     var soldados = d.Unidades.FindAll(u => u.Bando == yo && u.Viva && u.Tipo != TipoDeUnidad.Obrero);
@@ -150,7 +150,7 @@ namespace SP.EditorTools
             {
                 var yo = CtfVivos(TeamId.Player)[0];
                 OrderService.ManejadoAMano = yo;
-                return prueba(ModoBandera.Crear(d), i =>
+                return prueba(SP.Tutorial.Modos.ModoBandera.Crear(d), i =>
                 {
                     switch (i)
                     {
@@ -254,7 +254,7 @@ namespace SP.EditorTools
             {
                 BestiarioEnOlas.Activo = false;
                 var p = PantallaDeBestiario.Abrir(lienzo.transform, null, null);
-                return prueba(ModoBestiario.Crear(p, null), i =>
+                return prueba(SP.Tutorial.Modos.ModoBestiario.Crear(p, null), i =>
                 {
                     if (i == 0) p.ElegirFamilia(2);
                     else if (i == 1) p.Mostrar(CatalogoDeEnemigos.Todos[p.Familia * 8 + 3]);
@@ -273,7 +273,7 @@ namespace SP.EditorTools
                 BestiarioEnOlas.Activo = true;
                 a.Automatico = true;
                 GuardadoDeModos.GuardarPaso("bestiario", 3);
-                var t = ModoBestiario.Crear(null, a);
+                var t = SP.Tutorial.Modos.ModoBestiario.Crear(null, a);
                 if (t.Indice != 3) return "no retoma en la arena";
                 return TutCompletar(t, i =>
                 {
@@ -294,11 +294,11 @@ namespace SP.EditorTools
             Sumar(TutMoba((t, bot, _) => usar(t, bot)));
             Sumar(TutRts((t, bot, _) => usar(t, bot)));
             Sumar(TutBandera((t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionMoto>(ModoMoto.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionLancha>(ModoLancha.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutSecuencia<MisionArtillero>(ModoArtillero.Crear, (t, bot, _) => usar(t, bot)));
-            Sumar(TutAmbiente<NivelVias>(ModoVias.Crear, TutVias, (t, bot, _) => usar(t, bot)));
-            Sumar(TutAmbiente<NivelTemporal>(ModoTemporal.Crear, TutTemporal, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionMoto>(SP.Tutorial.Modos.ModoMoto.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionLancha>(SP.Tutorial.Modos.ModoLancha.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutSecuencia<MisionArtillero>(SP.Tutorial.Modos.ModoArtillero.Crear, (t, bot, _) => usar(t, bot)));
+            Sumar(TutAmbiente<NivelVias>(SP.Tutorial.Modos.ModoVias.Crear, TutVias, (t, bot, _) => usar(t, bot)));
+            Sumar(TutAmbiente<NivelTemporal>(SP.Tutorial.Modos.ModoTemporal.Crear, TutTemporal, (t, bot, _) => usar(t, bot)));
             Sumar(TutBestiario((t, bot, _) => usar(t, bot)));
             return f;
         }
