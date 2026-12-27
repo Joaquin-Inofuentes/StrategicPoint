@@ -237,6 +237,7 @@ namespace SP.Zombis.Olas
             zancudosPendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Zancudos(Ola));
             odresPendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Odres(Ola));
             bestiasPendientes = BestiarioEnOlas.Activo ? SP.Adaptativa.Adaptacion.Escalar(BestiarioEnOlas.Cuantos(Ola)) : 0; proximaBestia = 2f;
+            pendientes = Mathf.Max(4, pendientes - bestiasPendientes * BestiarioEnOlas.ComunesPorBestia);   // ocupan lugar en la ola
             proximoSalado = 0f; proximoEspecial = 4f; TiempoDeLaOla = 0f; Jefe = null;
             Cambiar(EstadoDeOlas.Ola);
             Sonar("grito");
@@ -282,9 +283,13 @@ namespace SP.Zombis.Olas
             proximaBestia -= dt;
             if (bestiasPendientes > 0 && proximaBestia <= 0f && ElegirAparicion(out var donde))
             {
-                bestiasPendientes--; proximaBestia = 3f;
+                bestiasPendientes--; proximaBestia = 4f;
                 var ficha = BestiarioEnOlas.Elegir(Ola, azar);
-                Sumar(InfectadoDeBestiario.Crear(especiales, ficha, 700 + especialesCreados++), donde);
+                // Las de sitio fijo no caminan hasta la arena: brotan adentro, delante de una entrada.
+                if (ficha.Locomocion == Locomocion.Fijo) donde = Vector3.MoveTowards(Entradas[azar.Next(Entradas.Length)].position, Vector3.zero, 5f);
+                var bestia = InfectadoDeBestiario.Crear(especiales, ficha, 700 + especialesCreados++);
+                Sumar(bestia, donde);
+                bestia.Mordida = BestiarioEnOlas.Mordida;
                 Avisar("Aparece: " + ficha.Nombre);
             }
             proximoEspecial -= dt;

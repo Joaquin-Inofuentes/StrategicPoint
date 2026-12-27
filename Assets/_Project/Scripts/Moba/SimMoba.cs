@@ -23,7 +23,7 @@ namespace SP.Moba
         public SP.Adaptativa.IPalancasDeRival Palancas;   // null = sin dificultad adaptativa; el jugador es del bando Aurora
 
         float proximaOleada = PrimeraOleada;
-        int oleada, ids, pasos;
+        int oleada, ids;
         readonly float[] reaparicionDeCampo = new float[6];
         readonly Unidad[] deCampo = new Unidad[6];
 
@@ -65,7 +65,8 @@ namespace SP.Moba
         static Vector2 Aparicion(Bando b, int puesto)
         {
             float a = puesto * 1.25f;
-            return MapaMoba.Bases[(int)b] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 6.5f;
+            var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            return MapaMoba.Bases[(int)b] + (b == Bando.Aurora ? d : new Vector2(-d.y, -d.x)) * 6.5f;
         }
 
         Unidad Nueva(Unidad u, Bando bando, TipoDeUnidad tipo, Vector2 pos, float vida)
@@ -108,8 +109,8 @@ namespace SP.Moba
             Oleadas();
             Campamentos(dt);
             int cuantas = Unidades.Count;
-            // El orden se invierte paso a paso: ningun bando pega siempre primero.
-            bool alReves = (++pasos & 1) == 0;
+            // El orden se sortea en cada paso: ningun bando pega siempre primero.
+            bool alReves = Azar.Next(2) == 0;
             for (int i = 0; i < cuantas && !Ganador.HasValue; i++)
             {
                 var u = Unidades[alReves ? cuantas - 1 - i : i];
@@ -145,9 +146,11 @@ namespace SP.Moba
             proximaOleada += EntreOleadas;
             oleada++;
             float crece = 1f + Tiempo / 60f * 0.055f;
-            for (int b = 0; b < 2; b++)
+            int primero = Azar.Next(2);
+            for (int k = 0; k < 2; k++)
                 for (int c = 0; c < MapaMoba.Carriles; c++)
                 {
+                    int b = k ^ primero;
                     var bando = (Bando)b;
                     bool arrasado = !HayTorre((Bando)(1 - b), c, 2);   // sin torre de base enfrente, la oleada trae un coloso de asedio extra
                     int n = 6 + (oleada % 3 == 0 ? 1 : 0) + (arrasado ? 1 : 0);
@@ -157,7 +160,7 @@ namespace SP.Moba
                         int clase = i < 3 ? 0 : i < 6 ? 1 : 2;
                         float vida = (clase == 0 ? 430f : clase == 1 ? 270f : 900f) * crece;
                         Vector2 dir = (ruta[1] - ruta[0]).normalized;
-                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Tropa, ruta[0] + dir * (7f - i * 0.9f) + new Vector2(-dir.y, dir.x) * ((i % 3 - 1) * 1.3f), vida);
+                        var u = Nueva(new Unidad(), bando, TipoDeUnidad.Tropa, ruta[0] + dir * (7f - i * 0.9f) + new Vector2(-dir.y, dir.x) * ((i % 3 - 1) * (b == 0 ? 1.3f : -1.3f)), vida);
                         u.Clase = clase; u.Carril = c; u.Ruta = ruta; u.Punto = 1; u.Velocidad = 4.4f;
                         u.Ataque = (clase == 0 ? 15f : clase == 1 ? 23f : 48f) * crece;
                         u.Alcance = clase == 0 ? 1.6f : clase == 1 ? 7f : 9f; u.Periodo = clase == 2 ? 2f : 1.25f;
@@ -257,8 +260,12 @@ namespace SP.Moba
                     if (d2 >= min * min) continue;
                     float d = Mathf.Sqrt(d2);
                     Vector2 dir = d < 0.01f ? new Vector2(Mathf.Cos(a.Id), Mathf.Sin(a.Id)) : new Vector2(dx / d, dy / d);
-                    // Contra una estructura sale del todo y un poco de costado, para rodearla.
-                    if (b.EsEstructura) a.Pos += dir * (min - d) + new Vector2(-dir.y, dir.x) * 0.08f;
+                    // Contra una estructura sale del todo y un poco de costado (hacia donde ya iba), para rodearla sin preferir una mano.
+                    if (b.EsEstructura)
+                    {
+                        var costado = new Vector2(-dir.y, dir.x);
+                        a.Pos += dir * (min - d) + costado * (Vector2.Dot(costado, a.Mira) < 0f ? -0.08f : 0.08f);
+                    }
                     else a.Pos += dir * ((min - d) * 0.25f);
                 }
             }

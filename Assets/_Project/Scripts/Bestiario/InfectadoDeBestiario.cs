@@ -30,6 +30,7 @@ namespace SP.Bestiario
 
         static FichaDeEnemigo porArmar;
 
+        public float Mordida = 1f;   // cuanto pega respecto de lo normal (la supervivencia lo baja)
         public FichaDeEnemigo Ficha { get; private set; }
         public CuerpoDeBestiario Forma { get; private set; }
         public bool PorVolver => !Salud.IsAlive && Ficha.Muerte == Muerte.Renace && !renacio;
@@ -389,7 +390,7 @@ namespace SP.Bestiario
             return true;
         }
 
-        int Pega(int dano) => Mathf.Max(1, Mathf.RoundToInt(dano * Fuerza * De.Fuerza * (Furor > 1f ? 1.3f : 1f)));
+        int Pega(int dano) => Mathf.Max(1, Mathf.RoundToInt(dano * Fuerza * De.Fuerza * Mordida * (Furor > 1f ? 1.3f : 1f)));
 
         void Golpear(SupervivienteZombi o, IReadOnlyList<SupervivienteZombi> objetivos, Vector3 hacia, float dist)
         {
