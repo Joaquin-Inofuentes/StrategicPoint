@@ -19,7 +19,7 @@ namespace SP.Zombis
 
     // Pieza de puzle reutilizable. El estado lo decide quien tiene la autoridad (el nivel); todo puzle se puede resolver con una sola
     // persona y bots, da una pista y se puede forzar en pruebas.
-    public abstract class Puzle
+    public abstract partial class Puzle
     {
         public bool Resuelto { get; private set; }
         public Action AlResolver;
@@ -45,7 +45,7 @@ namespace SP.Zombis
     }
 
     // Palanca: se baja manteniendo [Usar]. 'Puede' decide si al bajarla resuelve o falla.
-    public sealed class PuzlePalanca : Puzle
+    public sealed partial class PuzlePalanca : Puzle
     {
         readonly Transform palanca;
         readonly string texto;
@@ -73,7 +73,7 @@ namespace SP.Zombis
     }
 
     // Recoger: juntar varias cosas sueltas por el mapa (llaves, fusibles, planos).
-    public sealed class PuzleRecoger : Puzle
+    public sealed partial class PuzleRecoger : Puzle
     {
         readonly Transform[] cosas;
         readonly string nombre;
@@ -126,7 +126,7 @@ namespace SP.Zombis
     }
 
     // Codigo: varias ruedas de 0 a 9; las cifras estan escritas en partes repartidos. Leer un parte la anota en pantalla para todos.
-    public sealed class PuzleCodigo : Puzle
+    public sealed partial class PuzleCodigo : Puzle
     {
         public readonly int[] Solucion, Puesto, Orden;
         public readonly bool[] Leida;
@@ -204,7 +204,7 @@ namespace SP.Zombis
     }
 
     // Dos a la vez: dos puestos separados hay que sostenerlos al mismo tiempo. Con una sola persona, un bot va al otro.
-    public sealed class PuzleDosALaVez : Puzle
+    public sealed partial class PuzleDosALaVez : Puzle
     {
         public const float Segundos = 2f, Alcance = 1.8f;
         readonly Transform[] puestos;
@@ -277,7 +277,7 @@ namespace SP.Zombis
     }
 
     // Valvulas: cada una tiene cuatro posiciones (cuartos de vuelta). El plano dice cual va; al arrancar la bomba se comprueba.
-    public sealed class PuzleValvulas : Puzle
+    public sealed partial class PuzleValvulas : Puzle
     {
         public static readonly string[] Posiciones = { "ARRIBA", "DERECHA", "ABAJO", "IZQUIERDA" };
         public readonly int[] Solucion, Puesta;
@@ -345,7 +345,7 @@ namespace SP.Zombis
     }
 
     // Zona a defender: el mecanismo avanza solo mientras haya alguien en pie adentro.
-    public sealed class PuzleZona : Puzle
+    public sealed partial class PuzleZona : Puzle
     {
         readonly Transform centro;
         readonly float radio, duracion;

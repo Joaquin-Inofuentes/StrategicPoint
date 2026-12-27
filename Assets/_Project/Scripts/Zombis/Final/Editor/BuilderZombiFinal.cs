@@ -130,7 +130,7 @@ namespace SP.EditorTools
             n.Rescate = B.Punto("Rescate", rescate);
             A.Torre(rescate + V(0, 0, 2.6f), 1.5f, 3.6f, 9, Rotulo("deposito", new Color(0.30f, 0.33f, 0.36f)), Rotulo("chapa", new Color(0.30f, 0.22f, 0.18f), 0.45f));
             B.Deco("PuertaDeRescate", rescate + V(0, 1.2f, 1.05f), V(1.3f, 2.4f, 0.14f), B.Madera);
-            B.Letrero("GOLPEEN SI QUEDAN VIVOS", rescate + V(0, 2.65f, 0.95f), 0f, 0.13f, new Color(1f, 0.8f, 0.35f), 3f);
+            B.Letrero("GOLPEEN SI QUEDAN VIVOS", rescate + V(0, 2.65f, 0.7f), 0f, 0.13f, new Color(1f, 0.8f, 0.35f), 3f);
         }
 
         static void Montanas(float z) => D.Montanas(z, -90f, 90f);
@@ -394,8 +394,8 @@ namespace SP.EditorTools
             var panol = Rotulo("panol", new Color(0.34f, 0.30f, 0.24f));
             A.Nave(-26, 50, 5f, 7f, 3.2f, panol, chapa);
             A.Nave(26, 48, 5f, 8f, 3.4f, panol, chapa);
-            B.Letrero("PAÑOL", V(-23.3f, 2.8f, 50), -90f, 0.3f, Color.white, 3f);
-            B.Letrero("TALLER", V(23.3f, 2.9f, 48), 90f, 0.3f, Color.white, 3f);
+            B.Letrero("PAÑOL", V(-23.02f, 2.8f, 50), -90f, 0.3f, Color.white, 3f);
+            B.Letrero("TALLER", V(23.02f, 2.9f, 48), 90f, 0.3f, Color.white, 3f);
             var sitios = new[] { V(-22.4f, 1f, 47.5f), V(7.8f, 0.9f, 20.6f), V(22.4f, 1f, 51) };
             var volante = Rotulo("volante_maniobra", new Color(0.95f, 0.7f, 0.1f), 0.6f, new Color(0.5f, 0.33f, 0.02f));
             n.Volantes = new Transform[3];

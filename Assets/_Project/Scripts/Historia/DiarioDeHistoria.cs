@@ -17,7 +17,10 @@ namespace SP.Historia
         public static DiarioDeHistoria Activo { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activo = null;
+        static void Reiniciar() { Activo = null; botonDelMenu = null; }
+
+        static Button botonDelMenu;
+        public static Button BotonDelMenu => botonDelMenu;
 
         public int Capitulo { get; private set; }   // -1 = pagina de personajes
         RectTransform hoja;
@@ -28,10 +31,9 @@ namespace SP.Historia
         // Boton arriba a la derecha del menu principal.
         public static Button PonerBoton(Transform lienzoDelMenu)
         {
-            var previo = lienzoDelMenu.Find(NombreDelBoton);
-            if (previo != null) return previo.GetComponent<Button>();
+            if (botonDelMenu != null && botonDelMenu.transform.parent == lienzoDelMenu) return botonDelMenu;
             Button b = null;
-            b = UiDeHistoria.Boton(lienzoDelMenu, NombreDelBoton, "DIARIO DE HISTORIA", 17, new Color(0.30f, 0.24f, 0.12f, 0.96f), () => Abrir(b));
+            b = botonDelMenu = UiDeHistoria.Boton(lienzoDelMenu, NombreDelBoton, "DIARIO DE HISTORIA", 17, new Color(0.30f, 0.24f, 0.12f, 0.96f), () => Abrir(b));
             var r = (RectTransform)b.transform;
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(1f, 1f);
             r.anchoredPosition = new Vector2(-18f, -18f);
@@ -74,8 +76,9 @@ namespace SP.Historia
             UiKit.Redondear(h);
             hoja = h.rectTransform;
             UiDeHistoria.Anclar(hoja, 0.32f, 0.04f, 0.97f, 0.865f);
-            Ver(0);
-            UiKit.Elegir(pestanas[0]);
+            int enCurso = Mathf.Max(0, RegistroDeCampana.CapituloEnCurso);   // abre donde se quedo
+            Ver(enCurso);
+            UiKit.Elegir(pestanas[enCurso]);
         }
 
         public void Ver(int capitulo)
@@ -107,7 +110,9 @@ namespace SP.Historia
             vista.uvRect = new Rect(0f, 0.08f, 1f, 0.72f);
             vista.color = abierto ? Color.white : new Color(0.16f, 0.16f, 0.2f, 1f);
             Parrafo(abierto ? c.Titulo : "CAPÍTULO SIN ABRIR", 28, Ambar, 0.04f, 0.36f, 0.96f, 0.43f, FontStyle.Bold);
-            Parrafo(c.Mision, 18, UiKit.TextoSuave, 0.04f, 0.30f, 0.96f, 0.355f);
+            string estado = c.Numero == 6 && RegistroDeCampana.HayFinal ? "  ·  FINAL: " + GuionDeCampana.NombresDeFinal[(int)RegistroDeCampana.Final]
+                : c.Numero == RegistroDeCampana.CapituloEnCurso ? "  ·  EN CURSO" : "";
+            Parrafo(c.Mision + estado, 18, UiKit.TextoSuave, 0.04f, 0.30f, 0.96f, 0.355f);
             string pagina = !abierto ? "Jugá la misión para escribir esta página."
                 : ProgresoDeHistoria.Disponible(c, Momento.Despues) ? c.Diario : "La página se escribe cuando termines la misión.";
             Parrafo(pagina, 21, Color.white, 0.04f, 0.14f, 0.96f, 0.28f, FontStyle.Italic);

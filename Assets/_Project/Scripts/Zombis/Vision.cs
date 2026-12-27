@@ -16,7 +16,7 @@ namespace SP.Zombis
             for (int i = 0; i < n; i++)
             {
                 var c = golpes[i].collider;
-                if (c is CharacterController || c.TryGetComponent<Infectado>(out _)) continue;
+                if (c is CharacterController || c.TryGetComponent<Infectado>(out _) || c.GetComponentInParent<SP.Actors.Soldier>() != null) continue;
                 return false;
             }
             return true;

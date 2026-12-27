@@ -58,6 +58,13 @@ namespace SP.Historia
         {
             Capitulo = capitulo; Momento = momento; alTerminar = fin;
             lineas = capitulo.De(momento);
+            if (capitulo.Numero == 6 && momento == Momento.Despues)
+            {
+                var epilogo = GuionDeCampana.Epilogo(RegistroDeCampana.Final);
+                int n = lineas.Length;
+                Array.Resize(ref lineas, n + epilogo.Length);   // copia: el guion no se toca
+                Array.Copy(epilogo, 0, lineas, n, epilogo.Length);
+            }
             var raiz = transform;
             var negro = UiDeHistoria.Caja(raiz, "Negro", Color.black, true);
             UiDeHistoria.Anclar(negro.rectTransform, 0f, 0f, 1f, 1f, -400f);
@@ -151,7 +158,7 @@ namespace SP.Historia
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
-                var voz = Resources.Load<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
+                var voz = SP.Core.RecursosCache.Cargar<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
                 if (voz != null) audioDeEscena.PlayOneShot(voz, SonidoDeRadio.Volumen);
                 else if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
             }

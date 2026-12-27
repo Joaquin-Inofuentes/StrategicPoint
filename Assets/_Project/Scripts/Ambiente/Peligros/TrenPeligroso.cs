@@ -157,12 +157,12 @@ namespace SP.Ambiente
             reloj += dt;
             if (Fase == FaseDelTren.Espera && reloj >= Espera)
             {
-                Fase = FaseDelTren.Aviso; reloj = 0f;
+                Fase = FaseDelTren.Aviso; reloj -= Espera;   // el sobrante pasa a la fase siguiente: el horario no se corre
                 if (Application.isPlaying) { campana.Play(); KitDeAmbiente.SonarEn("bocina", Vector3.Lerp(Origen, Destino, Cruce), 0.9f); }
             }
             else if (Fase == FaseDelTren.Aviso && reloj >= SegundosDeAviso)
             {
-                Fase = FaseDelTren.Paso; reloj = 0f; Avance = 0f; Pasadas++;
+                Fase = FaseDelTren.Paso; reloj -= SegundosDeAviso; Avance = 0f; Pasadas++;
                 tren.gameObject.SetActive(true);
                 tren.position = Origen;
                 if (Application.isPlaying) { bocina.Play(); rodar.Play(); }
@@ -170,13 +170,14 @@ namespace SP.Ambiente
             else if (Fase == FaseDelTren.Paso)
             {
                 float antes = Avance;
-                Avance += Velocidad * dt;
+                Avance = Velocidad * reloj;
                 tren.position = Origen + dir * Avance;
+                SP.Vfx.VfxModos.Tren(tren);
                 Arrollar(antes, Avance);
                 Sacudida.Sumar(Origen + dir * Mathf.Clamp(Vector3.Dot(Sacudida.Oyente - Origen, dir), Avance - LargoDelTren, Avance), 0.55f, 18f);
                 if (Avance - LargoDelTren > Largo)
                 {
-                    Fase = FaseDelTren.Espera; reloj = 0f;
+                    Fase = FaseDelTren.Espera; reloj -= (Largo + LargoDelTren) / Velocidad;
                     tren.gameObject.SetActive(false);
                     if (Application.isPlaying) campana.Stop();
                 }

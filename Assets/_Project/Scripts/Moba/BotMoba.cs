@@ -1,27 +1,54 @@
+using SP.Ai.Goap;
 using UnityEngine;
 
 namespace SP.Moba
 {
-    // Cerebro de un heroe. Tambien el del jugador, pero en ese caso queda apagado (Activo = false).
+    // Cerebro de un heroe: lee hechos de la partida, elige la meta mas urgente, arma el plan con el planificador GOAP del juego
+    // y ejecuta su primera accion. Tambien es el del heroe de la persona, pero entonces queda apagado (Activo = false).
     public sealed class BotMoba
     {
         public bool Activo = true;
-        public readonly int Puesto;        // 0 superior, 1 central, 2 y 3 inferior, 4 selva
+        public readonly int Puesto;        // 0 norte, 1 sur, 2 libre (patio, convoy y el carril que haga falta)
         public int Carril;
-        public string Estado = "carril";
+        public string Estado = "empujar";
+        public int Planes { get; private set; }
+        public float UltimoPlan { get; private set; } = -99f;
         readonly UnidadHeroe yo;
         readonly Dificultad dif;
+        readonly Planificador plan = new Planificador(128);
         float proximo;
         bool retirandose;
+
+        // Hechos
+        const ulong Herido = 1, EnBase = 2, TorreEncima = 4, Superado = 8, BaseAmenazada = 16, Ventaja = 32, HayConvoy = 64, HayChatarra = 128, TorreATiro = 256;
+        // Metas
+        const ulong Sano = 1UL << 20, Aparte = 1UL << 21, BaseSegura = 1UL << 22, RivalFuera = 1UL << 23, ConvoyNuestro = 1UL << 24, Chatarra = 1UL << 25, Carriles = 1UL << 26;
+
+        static readonly AccionGoap[] acciones =
+        {
+            new AccionGoap("volver", 1f).Requiere(Herido).Requiere(EnBase, false).Produce(EnBase),
+            new AccionGoap("curar", 1f).Requiere(EnBase).Produce(Sano),
+            new AccionGoap("salir de torre", 1f).Requiere(TorreEncima).Produce(Aparte),
+            new AccionGoap("replegarse", 1f).Requiere(Superado).Produce(Aparte),
+            new AccionGoap("defender", 1f).Requiere(BaseAmenazada).Produce(BaseSegura),
+            new AccionGoap("pelear", 1f).Requiere(Ventaja).Produce(RivalFuera),
+            new AccionGoap("escoltar", 1f).Requiere(HayConvoy).Produce(ConvoyNuestro),
+            new AccionGoap("chatarra", 1f).Requiere(HayChatarra).Produce(Chatarra),
+            new AccionGoap("asediar", 1f).Requiere(TorreATiro).Produce(Carriles),
+            new AccionGoap("empujar", 3f).Produce(Carriles),
+        };
 
         public BotMoba(UnidadHeroe h, int puesto, Dificultad d)
         {
             yo = h; Puesto = puesto; dif = d;
-            Carril = puesto == 0 ? 0 : puesto == 1 ? 1 : puesto <= 3 ? 2 : 1;
+            Carril = puesto == 1 ? 1 : 0;
         }
 
         float Reaccion => dif == Dificultad.Facil ? 0.75f : dif == Dificultad.Normal ? 0.35f : 0.15f;
         float Retirada => dif == Dificultad.Facil ? 0.18f : dif == Dificultad.Normal ? 0.27f : 0.33f;
+
+        // El bot retoma un heroe que la persona dejo: piensa en el proximo paso.
+        public void Tomar() { Activo = true; retirandose = false; proximo = 0f; }
 
         public void Muerto(SimMoba s) { retirandose = false; if (Activo) Comprar(s); }
 
@@ -55,110 +82,133 @@ namespace SP.Moba
             if (yo.Fraccion < Retirada) retirandose = true;
             if (enBase && yo.Fraccion > 0.9f) retirandose = false;
             if (yo.Fraccion > 0.7f && retirandose && !enBase && enemigo == null) retirandose = false;
-            if (!retirandose && enBase && yo.Fraccion < 0.8f) { Estado = "curando"; s.OrdenMover(yo, casa + new Vector2(yo.Bando == Bando.Aurora ? 3 : -3, 0)); return; }
-
-            if (retirandose)
-            {
-                Estado = "retirada";
-                Habilidades(s, enemigo, true);
-                if (enemigo == null && !enBase && Vector2.Distance(yo.Pos, casa) > 35f && s.Tiempo - yo.UltimoDano > 4f) s.OrdenRegresar(yo);
-                else s.OrdenMover(yo, casa);
-                return;
-            }
+            if (!retirandose && enBase && yo.Fraccion < 0.8f) retirandose = true;
 
             // Torre enemiga: solo se entra con tropa que aguante los tiros.
             var torre = s.MasCercano(yo.Pos, 14f, x => x.EsEstructura && x.Bando != yo.Bando);
             bool cubierto = torre == null || TropaBajo(s, torre) >= 1;
-            if (torre != null && torre.Tipo == TipoDeUnidad.Torre && SimMoba.Distancia(torre, yo) < torre.Alcance + 1.5f && (!cubierto || (torre.Objetivo == yo && yo.Fraccion < 0.8f)) && dif != Dificultad.Facil)
-            {
-                Estado = "salir de torre";
-                Vector2 fuera = yo.Pos + (yo.Pos - torre.Pos).normalized * 6f;
-                s.OrdenMover(yo, fuera);
-                return;
-            }
 
+            ulong hechos = 0;
+            if (retirandose || (!enBase && enemigo == null && yo.Oro > 1600f && yo.Objetos.Count < DatosMoba.Casillas && s.Tiempo - yo.UltimoDano > 5f && yo.Fraccion < 0.65f)) hechos |= Herido;
+            if (enBase) hechos |= EnBase;
+            if (dif != Dificultad.Facil && torre != null && torre.Tipo == TipoDeUnidad.Torre && SimMoba.Distancia(torre, yo) < torre.Alcance + 1.5f && (!cubierto || (torre.Objetivo == yo && yo.Fraccion < 0.8f))) hechos |= TorreEncima;
             if (enemigo != null)
             {
                 float mios = Fuerza(s, yo.Bando, enemigo.Pos), suyos = Fuerza(s, (Bando)(1 - (int)yo.Bando), enemigo.Pos);
                 bool bajoSuTorre = torre != null && torre.Tipo == TipoDeUnidad.Torre && Vector2.Distance(enemigo.Pos, torre.Pos) < torre.Alcance;
                 bool vale = (mios >= suyos * (dif == Dificultad.Facil ? 0.7f : 0.9f) || enemigo.Fraccion < 0.3f) && (!bajoSuTorre || (cubierto && enemigo.Fraccion < 0.35f));
                 float d = SimMoba.Distancia(yo, enemigo);
-                if (vale && d < yo.Alcance + 7f)
+                if (vale && d < yo.Alcance + 7f) hechos |= Ventaja;
+                else if (suyos > mios * 1.4f && d < 9f) hechos |= Superado;
+            }
+            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, x => x.Bando != yo.Bando && x.Bando != Bando.Neutral);
+            if (invasor != null && Vector2.Distance(yo.Pos, casa) < 90f) hechos |= BaseAmenazada;
+            if (s.ConvoyActivo && yo.Fraccion > 0.5f && (Puesto == 2 || Vector2.Distance(yo.Pos, s.ConvoyPos) < 45f)) hechos |= HayConvoy;
+            int campo = Puesto == 2 && s.Tiempo < 600f && yo.Fraccion > 0.45f ? CampoCercano(s) : -1;
+            if (campo >= 0) hechos |= HayChatarra;
+            if (torre != null && cubierto && s.Vulnerable(torre) && SimMoba.Distancia(yo, torre) < yo.Alcance + 6f) hechos |= TorreATiro;
+
+            // La meta mas urgente; con el convoy en juego, escoltar pesa mas que pelear lejos de el.
+            ulong meta = (hechos & Herido) != 0 ? Sano
+                : (hechos & (TorreEncima | Superado)) != 0 ? Aparte
+                : (hechos & BaseAmenazada) != 0 ? BaseSegura
+                : (hechos & Ventaja) != 0 ? RivalFuera
+                : (hechos & HayConvoy) != 0 ? ConvoyNuestro
+                : (hechos & HayChatarra) != 0 ? Chatarra
+                : Carriles;
+            plan.Empezar(hechos, new MetaGoap("meta", meta, meta), acciones);
+            plan.Avanzar(64);
+            Planes++;
+            UltimoPlan = s.Tiempo;
+            Estado = plan.Estado == Busqueda.Exito && plan.LargoDelPlan > 0 ? acciones[plan.AccionDelPlan(0)].Nombre : "empujar";
+            Hacer(s, enemigo, invasor, torre, cubierto, campo, enBase, casa);
+        }
+
+        void Hacer(SimMoba s, UnidadHeroe enemigo, Unidad invasor, Unidad torre, bool cubierto, int campo, bool enBase, Vector2 casa)
+        {
+            switch (Estado)
+            {
+                case "volver":
+                    Habilidades(s, enemigo, true);
+                    if (enemigo == null && Vector2.Distance(yo.Pos, casa) > 35f && s.Tiempo - yo.UltimoDano > 4f) s.OrdenRegresar(yo);
+                    else s.OrdenMover(yo, casa);
+                    break;
+                case "curar":
+                    s.OrdenMover(yo, casa + new Vector2(yo.Bando == Bando.Aurora ? 3 : -3, 0));
+                    break;
+                case "salir de torre":
+                    s.OrdenMover(yo, yo.Pos + (yo.Pos - torre.Pos).normalized * 6f);
+                    break;
+                case "replegarse":
+                    Habilidades(s, enemigo, true);
+                    s.OrdenMover(yo, yo.Pos + (casa - yo.Pos).normalized * 8f);
+                    break;
+                case "defender":
+                    Habilidades(s, invasor as UnidadHeroe, false, invasor);
+                    s.OrdenAvanzar(yo, invasor.Pos);
+                    break;
+                case "pelear":
                 {
-                    Estado = "pelea";
                     var blanco = dif == Dificultad.Facil ? enemigo : MasDebil(s, yo.Alcance + 5f) ?? enemigo;
                     Habilidades(s, blanco, false);
                     // Los de distancia se alejan entre tiro y tiro de los que pegan de cerca.
                     if (dif == Dificultad.Dificil && yo.Datos.Distancia && !blanco.Datos.Distancia && SimMoba.Distancia(yo, blanco) < 5f && yo.ProximoAtaque > 0.25f)
                         s.OrdenMover(yo, yo.Pos + (yo.Pos - blanco.Pos).normalized * 4f);
                     else s.OrdenAtacar(yo, blanco);
-                    return;
+                    break;
                 }
-                if (suyos > mios * 1.4f && d < 9f)
+                case "escoltar":
+                    Habilidades(s, enemigo, false);
+                    s.OrdenAvanzar(yo, s.ConvoyPos + MapaMoba.FueraDeLaVia(casa) * 4f);
+                    break;
+                case "chatarra":
                 {
-                    Estado = "replegarse";
-                    Habilidades(s, enemigo, true);
-                    s.OrdenMover(yo, yo.Pos + (casa - yo.Pos).normalized * 8f);
-                    return;
+                    var m = s.Monstruo(campo);
+                    if (SimMoba.Distancia(yo, m) < yo.Alcance + 3f) { Habilidades(s, null, false, m); s.OrdenAtacar(yo, m); }
+                    else s.OrdenMover(yo, m.Pos);
+                    break;
                 }
+                case "asediar":
+                    Habilidades(s, enemigo, false);
+                    s.OrdenAtacar(yo, torre);
+                    break;
+                default:
+                    Empujar(s);
+                    break;
             }
-
-            // Con oro para algo grande y lejos de todo, vuelve a comprar.
-            if (!enBase && enemigo == null && yo.Oro > 1600f && yo.Objetos.Count < DatosMoba.Casillas && s.Tiempo - yo.UltimoDano > 5f && yo.Fraccion < 0.65f) { Estado = "comprar"; s.OrdenRegresar(yo); return; }
-
-            // Defensa del nucleo.
-            var invasor = s.MasCercano(s.Nucleos[(int)yo.Bando].Pos, 26f, x => x.Bando != yo.Bando && x.Bando != Bando.Neutral);
-            if (invasor != null && Vector2.Distance(yo.Pos, casa) < 90f) { Estado = "defensa"; Habilidades(s, invasor as UnidadHeroe, false, invasor); s.OrdenAvanzar(yo, invasor.Pos); return; }
-
-            if (Puesto == 4 && s.Tiempo < 720f && Selva(s)) return;
-            Empujar(s, torre, cubierto);
         }
 
-        bool Selva(SimMoba s)
+        int CampoCercano(SimMoba s)
         {
             int mejor = -1;
             float d = float.MaxValue;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < SimMoba.Campos; i++)
             {
-                if (!s.HayMonstruo(i)) continue;
-                if (i >= 4 && (yo.NivelDeHeroe < 8 || AliadosCerca(s, s.Monstruo(i).Pos, 25f) < 2)) continue;
-                if (i < 4 && (i < 2) != (yo.Bando == Bando.Aurora)) continue;
+                if (!s.HayMonstruo(i) || (i < 2) != (yo.Bando == Bando.Aurora)) continue;
                 float e = Vector2.Distance(yo.Pos, s.Monstruo(i).Pos);
-                if (i >= 4) e -= 30f;
                 if (e < d) { d = e; mejor = i; }
             }
-            if (mejor < 0 || yo.Fraccion < 0.45f) return false;
-            var m = s.Monstruo(mejor);
-            Estado = "selva";
-            if (SimMoba.Distancia(yo, m) < yo.Alcance + 3f) { Habilidades(s, null, false, m); s.OrdenAtacar(yo, m); }
-            else s.OrdenMover(yo, m.Pos);
-            return true;
+            return mejor;
         }
 
-        void Empujar(SimMoba s, Unidad torre, bool cubierto)
+        void Empujar(SimMoba s)
         {
-            // Avanzada la partida, el equipo se junta en el carril mas roto.
+            // El puesto libre, y todos cuando la partida avanza, van al carril mas roto.
             int carril = Carril;
-            if (s.Tiempo > 720f)
+            if (s.Tiempo > 600f || Puesto == 2)
             {
                 int mejor = 99;
-                for (int c = 0; c < 3; c++)
+                for (int c = 0; c < MapaMoba.Carriles; c++)
                 {
                     int quedan = 0;
-                    for (int t = 0; t < 3; t++) if (s.HayTorre((Bando)(1 - (int)yo.Bando), c, t)) quedan++;
-                    int puntaje = quedan * 4 + (c == 1 ? 0 : 1);
+                    for (int t = 0; t < MapaMoba.NivelesDeTorre; t++) if (s.HayTorre((Bando)(1 - (int)yo.Bando), c, t)) quedan++;
+                    int puntaje = quedan * 4 + (c == Carril ? 0 : 1);
                     if (puntaje < mejor) { mejor = puntaje; carril = c; }
                 }
             }
-            if (torre != null && cubierto && s.Vulnerable(torre) && SimMoba.Distancia(yo, torre) < yo.Alcance + 6f)
-            {
-                Estado = "asedio";
-                s.OrdenAtacar(yo, torre);
-                return;
-            }
             // Rematar tropa; el que mejor juega espera al golpe justo.
             var tropa = s.MasCercano(yo.Pos, yo.Alcance + 6f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa && x.Vida < yo.Ataque * (dif == Dificultad.Facil ? 0.8f : 1.1f));
-            if (tropa != null && (dif != Dificultad.Facil || s.Azar.NextDouble() < 0.4)) { Estado = "rematar"; s.OrdenAtacar(yo, tropa); return; }
+            if (tropa != null && (dif != Dificultad.Facil || s.Azar.NextDouble() < 0.4)) { s.OrdenAtacar(yo, tropa); return; }
 
             // Frente: la tropa propia mas adelantada del carril.
             float frente = 0f;
@@ -170,17 +220,14 @@ namespace SP.Moba
                     if (a > frente) { frente = a; hay = true; }
                 }
             if (!hay) frente = 40f;
-            float atras = yo.Datos.Distancia ? 4f : 1f;
-            Vector2 puesto = MapaMoba.PuntoDeCarril(carril, yo.Bando, frente - atras);
+            Vector2 puesto = MapaMoba.PuntoDeCarril(carril, yo.Bando, frente - (yo.Datos.Distancia ? 4f : 1f));
             var cerca = s.MasCercano(yo.Pos, yo.Alcance + 4f, x => x.Bando != yo.Bando && x.Tipo == TipoDeUnidad.Tropa);
             if (cerca != null && Vector2.Distance(yo.Pos, puesto) < 12f)
             {
-                Estado = "farmear";
                 if (yo.Mana > yo.ManaMax * 0.55f) Habilidades(s, null, false, cerca);
                 s.OrdenAtacar(yo, cerca);
                 return;
             }
-            Estado = "carril";
             s.OrdenAvanzar(yo, puesto);
         }
 
@@ -204,15 +251,6 @@ namespace SP.Moba
             return f;
         }
 
-        static int AliadosCercaDe(SimMoba s, Bando b, Vector2 p, float r)
-        {
-            int n = 0;
-            foreach (var h in s.Heroes) if (h.Viva && h.Bando == b && (h.Pos - p).sqrMagnitude < r * r) n++;
-            return n;
-        }
-
-        int AliadosCerca(SimMoba s, Vector2 p, float r) => AliadosCercaDe(s, yo.Bando, p, r);
-
         UnidadHeroe MasDebil(SimMoba s, float radio)
         {
             UnidadHeroe mejor = null;
@@ -221,7 +259,16 @@ namespace SP.Moba
             return mejor;
         }
 
-        // blanco: heroe enemigo (o null); otro: tropa o monstruo cuando se farmea.
+        // Llamar al tren conviene si hay mas rivales que propios cerca de las vias.
+        bool ConvieneElTren(SimMoba s)
+        {
+            int suyos = 0, mios = 0;
+            foreach (var h in s.Heroes)
+                if (h.Viva && MapaMoba.DistanciaAVia(h.Pos) < 6f) { if (h.Bando == yo.Bando) mios++; else suyos++; }
+            return suyos > 0 && suyos >= mios;
+        }
+
+        // blanco: heroe enemigo (o null); otro: tropa o chatarrero cuando se farmea.
         void Habilidades(SimMoba s, UnidadHeroe blanco, bool huyendo, Unidad otro = null)
         {
             if (s.Azar.NextDouble() > (dif == Dificultad.Facil ? 0.3f : dif == Dificultad.Normal ? 0.7f : 1f)) return;
@@ -231,16 +278,20 @@ namespace SP.Moba
             {
                 if (!s.Lista(yo, i)) continue;
                 var a = yo.Datos.Habilidades[i];
+                if (a.Forma == FormaDeHabilidad.LlamarTren) { if (ConvieneElTren(s) && s.Lanzar(yo, i, yo.Pos)) return; continue; }
                 if (i == 3 && blanco == null) continue;
                 switch (a.Forma)
                 {
                     case FormaDeHabilidad.CurarAliado:
                         if (s.Lanzar(yo, i, yo.Pos)) return;
                         break;
+                    case FormaDeHabilidad.Revelar:
+                        if (blanco != null && s.Lanzar(yo, i, yo.Pos)) return;
+                        break;
                     case FormaDeHabilidad.Mejora:
                     {
-                        bool curaDeEquipo = a.Curacion > 0f;
-                        if (curaDeEquipo)
+                        if (a.Quieto > 0f && (huyendo || blanco == null || SimMoba.Distancia(yo, blanco) > yo.Alcance + a.AlcanceExtra)) break;
+                        if (a.Curacion > 0f)
                         {
                             foreach (var h in s.Heroes)
                                 if (h.Viva && h.Bando == yo.Bando && h.Fraccion < 0.55f && Vector2.Distance(h.Pos, yo.Pos) < a.Radio) { s.Lanzar(yo, i, yo.Pos); return; }
@@ -255,15 +306,28 @@ namespace SP.Moba
                             if (s.Lanzar(yo, i, Apuntar(s, blanco, 40f))) return;
                         }
                         break;
+                    case FormaDeHabilidad.Barrera:
+                        if (blanco != null && SimMoba.Distancia(yo, blanco) < a.Alcance && s.Lanzar(yo, i, Vector2.Lerp(yo.Pos, blanco.Pos, huyendo ? 0.5f : 1.1f))) return;
+                        break;
+                    case FormaDeHabilidad.Canje:
+                    {
+                        // Cambiar de lugar solo conviene si arrastra al rival bajo la torre propia o si escapando deja atras al que estorba.
+                        if (blanco == null || Vector2.Distance(yo.Pos, blanco.Pos) > a.Alcance) break;
+                        bool bajoLaMia = s.MasCercano(yo.Pos, 10f, x => x.Tipo == TipoDeUnidad.Torre && x.Bando == yo.Bando) != null;
+                        bool estorba = huyendo && Vector2.Distance(blanco.Pos, casa) < Vector2.Distance(yo.Pos, casa);
+                        if ((bajoLaMia || estorba) && s.Lanzar(yo, i, blanco.Pos, blanco)) return;
+                        break;
+                    }
+                    case FormaDeHabilidad.Senuelo:
+                        if (u != null && Vector2.Distance(yo.Pos, u.Pos) < 11f && s.Lanzar(yo, i, Vector2.Lerp(yo.Pos, u.Pos, 0.7f))) return;
+                        break;
                     default:
                     {
                         if (u == null || !u.Viva || u.EsEstructura) break;
                         float d = Vector2.Distance(yo.Pos, u.Pos);
                         float alcance = a.Forma == FormaDeHabilidad.ZonaPropia ? a.Radio * 0.85f : a.Forma == FormaDeHabilidad.Torreta ? 12f : a.Alcance;
-                        // El tiro largo solo remata: nadie lo gasta en un heroe sano desde lejos.
-                        if (a.Alcance > 30f) alcance = blanco != null && blanco.Fraccion < 0.45f ? a.Alcance : 18f;
                         if (d > alcance) break;
-                        float vel = a.Forma == FormaDeHabilidad.Proyectil ? (a.Alcance > 30f ? 34f : 22f) : 100f;
+                        float vel = a.Forma == FormaDeHabilidad.Proyectil ? 22f : 100f;
                         if (s.Lanzar(yo, i, Apuntar(s, u, vel), u)) return;
                         break;
                     }

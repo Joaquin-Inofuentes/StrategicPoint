@@ -24,6 +24,16 @@ namespace SP.Estandarte
     {
         public const float SegundosEntreOrdenes = 0.7f, SegundosEntreCompras = 2f;
         public const float Carril = 38f;
+        // Los cinco puntos de la tienda y las ordenes, dichos como lo que son aca (antes: letras A-E de Dominio).
+        public static readonly RotulosDePuntos Rotulos = new RotulosDePuntos
+        {
+            Boton = new[] { "TUYA", "OESTE", "CENTRO", "ESTE", "SUYA" },
+            Frase = new[] { "TU BANDERA", "LA ZONA OESTE", "LA ZONA CENTRAL", "LA ZONA ESTE", "LA BANDERA ENEMIGA" },
+            Mini = new[] { "B", "O", "C", "E", "B" },
+        };
+        // Vida del rival en este modo, respecto de un recluta. Tu bando tiene ventajas de IA que el otro no (repliegue,
+        // reanimacion, menos dispersion); sin esto el rival cae 3 a 1 y no anota nunca. Medido en Docs/FASE_TOTAL/sub/sub13.md.
+        public const float AguanteDelRival = 1.75f;
 
         public static new BanderaDirector Activo { get; private set; }
 
@@ -31,13 +41,17 @@ namespace SP.Estandarte
         public Transform baseAliada, baseEnemiga;     // pie de cada bandera
         public Material materialAliado, materialEnemigo;
         public float carril = Carril;
+        [NonSerialized] public float aguanteDelRival = AguanteDelRival;   // no se guarda en la escena: manda la constante
 
         public PartidaDeBandera Partida { get; private set; }
         public int Reapariciones { get; private set; }
         public int Ordenes { get; private set; }
         public int Compras { get; private set; }
         public bool Automatico;                       // juega tambien el bando del jugador (bot y comprobaciones)
+        bool pilotoEnVivo;                             // bot con pantalla: suelta el soldado y lleva la camara
         public readonly int[] RolesVistos = new int[5];
+        public readonly int[] Caidos = new int[2];    // soldados perdidos por bando en toda la partida
+        readonly HashSet<int> reforzados = new HashSet<int>();
 
         struct Caido { public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
         readonly List<Caido> porVolver = new List<Caido>();
@@ -87,9 +101,14 @@ namespace SP.Estandarte
             var args = Environment.GetCommandLineArgs();
             int bot = Array.IndexOf(args, "-bot");
             if (Array.IndexOf(args, "-pilotobandera") >= 0 || (bot >= 0 && bot + 1 < args.Length && args[bot + 1] == "bandera")) Automatico = true;
+            pilotoEnVivo = Automatico && !Application.isBatchMode;
+            if (pilotoEnVivo) gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
+            int k = Array.IndexOf(args, "-aguanterival");   // para calibrar
+            if (k >= 0 && k + 1 < args.Length && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) aguanteDelRival = v;
             Iniciar();
             Desplegar();
+            SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
@@ -101,18 +120,21 @@ namespace SP.Estandarte
                 for (int i = Vivos(bando).Count; i < ReglasDeBandera.TropaPorBando; i++) Tienda.Regalar(bando, TipoDeCompra.Fusilero);
             mandoPropio = GetComponent<MandoDeDominio>();
             if (mandoPropio == null) mandoPropio = gameObject.AddComponent<MandoDeDominio>();
+            mandoPropio.Rotulos = Rotulos;
             mandoPropio.Configurar(TeamId.Player, puntos, Tienda);
             mandoPropio.enabled = !Automatico;
             hudDeTienda = GetComponent<DominioHud>();
             if (hudDeTienda == null) hudDeTienda = gameObject.AddComponent<DominioHud>();
+            hudDeTienda.Rotulos = Rotulos;
+            hudDeTienda.DuenoEnMinimapa = i => i == ReglasDeDominio.BanderaA ? TeamId.Player : i == ReglasDeDominio.BanderaE ? TeamId.Enemy : (TeamId?)null;
             hudDeTienda.Configurar(TeamId.Player, Tablero, Economia, puntos, Tienda, mandoPropio);
-            var barra = hudDeTienda.Raiz != null ? hudDeTienda.Raiz.Find("Barra") : null;
+            var barra = hudDeTienda.BarraDelMarcador;
             if (barra != null) barra.gameObject.SetActive(false);   // el marcador es el de banderas
             var hud = GetComponent<HudDeBandera>();
             if (hud == null) hud = gameObject.AddComponent<HudDeBandera>();
             hud.Configurar(this);
             if (Application.isPlaying)
-                hudDeTienda.Avisar("A: TU BANDERA · E: LA ENEMIGA · [Ñ] COMPRAR · F5-F8 / F11: ORDENES");
+                hudDeTienda.Avisar("B EN EL MAPA: LAS BANDERAS · [Ñ] COMPRAR · F5-F8 / F11: ORDENES");
         }
 
         // Idempotente: reglas de la bandera sobre la economia y la tienda de Dominio.
@@ -140,6 +162,8 @@ namespace SP.Estandarte
             subCaida?.Dispose();
             subCaida = EventBus.Instance.Subscribe<EntityDiedEvent>(AlCaer);
             porVolver.Clear();
+            reforzados.Clear();
+            Caidos[0] = Caidos[1] = 0;
             for (int i = 0; i < 2; i++) { ordenes[i].Clear(); indiceDeCompra[i] = 0; }
             ActualizarPuntos();
         }
@@ -182,7 +206,7 @@ namespace SP.Estandarte
             FrenarPortadores();
             MostrarBanderas();
             ActualizarTexto();
-            if (Automatico && Application.isPlaying && Application.isBatchMode) SoltarElManejado();
+            if (Automatico && Application.isPlaying && (Application.isBatchMode || pilotoEnVivo)) SoltarElManejado();
         }
 
         // ---------------------------------------------------------------- gente
@@ -209,6 +233,8 @@ namespace SP.Estandarte
                 var s = todos[i];
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null) continue;
                 porId[s.Id] = s;
+                if (s.Team == TeamId.Enemy && s.Health.IsAlive && reforzados.Add(s.Id))
+                    s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
                 gente.Add(new Participante { Id = s.Id, Bando = s.Team, Posicion = s.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso, Apto = s.Health.IsAlive && APie(s) });
             }
         }
@@ -303,6 +329,7 @@ namespace SP.Estandarte
         {
             var s = ActorRegistry.FindById(e.ActorId);
             if (s == null || s.Role == RoleType.Civilian || Partida == null) return;
+            Caidos[(int)s.Team]++;
             int quien = s.Health.LastAttackerId;
             var autor = quien >= 0 ? ActorRegistry.FindById(quien) : null;
             if (autor != null && autor.Team != s.Team) Partida.RegistrarBaja(autor.Team);

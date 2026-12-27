@@ -12,7 +12,7 @@ namespace SP.Zombis.Olas
 
     // Supervivencia en una arena: preparacion (comprar con chapas) -> ola -> preparacion, hasta que caiga todo el equipo. Cada quinta ola
     // trae jefe y despues entra una marea nueva. Todo el estado lo decide esta clase (la autoridad); avanza solo con Paso(dt).
-    public sealed class ArenaDeOlas : MonoBehaviour
+    public sealed partial class ArenaDeOlas : MonoBehaviour
     {
         public const float SegundosDePreparacion = 30f, DistanciaDeAparicion = 9f;
         public const int VidaAlVolver = 70, CuraEntreOlas = 30, Jugadores = 4;
@@ -124,6 +124,7 @@ namespace SP.Zombis.Olas
             Chapas = FormulaDeOlas.ChapasIniciales;
             Reloj = SegundosDePreparacion;
             Estado = EstadoDeOlas.Preparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
         }
 
         void Hornear()
@@ -227,7 +228,7 @@ namespace SP.Zombis.Olas
         // ------------------------------------------------------------ olas
         public void EmpezarOla()
         {
-            if (Estado != EstadoDeOlas.Preparacion) return;
+            if (Estado != EstadoDeOlas.Preparacion || BestiarioPoligono.Activo) return;
             Ola++;
             SP.Adaptativa.Adaptacion.EntreEncuentros();
             pendientes = SP.Adaptativa.Adaptacion.Escalar(FormulaDeOlas.Cantidad(Ola, Jugadores));
@@ -280,16 +281,20 @@ namespace SP.Zombis.Olas
                 proximoSalado = FormulaDeOlas.Intervalo(Ola);
             }
             proximaBestia -= dt;
-            if (bestiasPendientes > 0 && proximaBestia <= 0f && ElegirAparicion(out var donde))
+            if (bestiasPendientes > 0 && proximaBestia <= 0f && BestiarioEnOlas.Vivas(Especiales) < BestiarioEnOlas.Tope && ElegirAparicion(out var donde))
             {
-                bestiasPendientes--; proximaBestia = 4f;
                 var ficha = BestiarioEnOlas.Elegir(Ola, azar);
-                // Las de sitio fijo no caminan hasta la arena: brotan adentro, delante de una entrada.
-                if (ficha.Locomocion == Locomocion.Fijo) donde = Vector3.MoveTowards(Entradas[azar.Next(Entradas.Length)].position, Vector3.zero, 5f);
-                var bestia = InfectadoDeBestiario.Crear(especiales, ficha, 700 + especialesCreados++);
-                Sumar(bestia, donde);
-                bestia.Mordida = BestiarioEnOlas.Mordida;
-                Avisar("Aparece: " + ficha.Nombre);
+                if (BestiarioEnOlas.Vivas(Especiales, ficha.Id) >= ficha.TopeSimultaneo) proximaBestia = 0.5f;   // ya hay su tope: se elige otro enseguida
+                else
+                {
+                    bestiasPendientes--; proximaBestia = 4f;
+                    // Las de sitio fijo no caminan hasta la arena: brotan adentro, delante de una entrada.
+                    if (ficha.Locomocion == Locomocion.Fijo) donde = Vector3.MoveTowards(Entradas[azar.Next(Entradas.Length)].position, Vector3.zero, 5f);
+                    var bestia = ReservaDeBestias.Tomar(especiales, ficha, 700 + especialesCreados++);
+                    Sumar(bestia, donde);
+                    bestia.Mordida = BestiarioEnOlas.Mordida;
+                    Avisar("Aparece: " + ficha.Nombre);
+                }
             }
             proximoEspecial -= dt;
             if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes + zancudosPendientes + odresPendientes <= 0 || !ElegirAparicion(out var q)) return;
@@ -385,12 +390,12 @@ namespace SP.Zombis.Olas
             if (!Preparado || !Sesion.TengoAutoridad || Estado == EstadoDeOlas.Terminada) return;
             if (!Application.isPlaying) Physics.SyncTransforms();
             Tiempo += dt;
-            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
+            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) if (!Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
             for (int i = 0; i < Jugadores; i++)
             {
                 var s = Supervivientes[i];
-                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
-                if (i > 0 && s.Reserva < 60) s.DarMunicion();   // los bots no gastan chapas
+                cegado[i] = Salmuera.Secar(cegado[i], dt, i);
+                if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no gastan chapas
                 var antes = s.Estado;
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Avisar(s.Nombre + " cayo"); Sonar("caida"); }
@@ -405,7 +410,8 @@ namespace SP.Zombis.Olas
                 var e = Especiales[i];
                 e.Paso(dt, Supervivientes);
                 if (e.Muerto <= HordaZombi.SegundosDeCuerpoEnElPiso) continue;
-                e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e); Destruir(e.gameObject);
+                e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e);
+                if (e is InfectadoDeBestiario usada) ReservaDeBestias.Devolver(usada); else Destruir(e.gameObject);
             }
             CampoDePeligros.Paso(dt, Supervivientes);
             var vivos = Infectado.Vivos;
@@ -428,7 +434,8 @@ namespace SP.Zombis.Olas
                 Sonar("caida");
                 return;
             }
-            if (Estado == EstadoDeOlas.Preparacion)
+            if (BestiarioPoligono.Paso(this, dt)) { }
+            else if (Estado == EstadoDeOlas.Preparacion)
             {
                 Reloj -= dt;
                 if (Reloj <= 0f) EmpezarOla();
@@ -489,6 +496,7 @@ namespace SP.Zombis.Olas
 
         public float Progreso(int jugador)
         {
+            if (!Sesion.TengoAutoridad) return progresoReplicado[jugador];
             if (atendiendo[jugador] != null) return atendiendo[jugador].Reanimacion / SupervivienteZombi.SegundosDeReanimar;
             return usando[jugador] != null && usando[jugador].Sostener > 0f ? sostenido[jugador] / usando[jugador].Sostener : 0f;
         }

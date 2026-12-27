@@ -7,6 +7,26 @@ namespace SP.Bestiario
     public enum Habilidad { Ninguna, Llama, Cura, Furia, Acelera, Escuda, Telarana, Iman, Mina, Revive, Evade, Vela }
     public enum Muerte { Cae, Explota, Charco, Divide, Renace, Alarido, Metralla, Sana, Trampa, Implosion, Brasas }
 
+    // Lo que cada rasgo dice que cambia en un combate (PLAN_FASE_TOTAL §5.2 D2). La prueba mira SOLO esa medida, con y sin el rasgo.
+    //   Dano: daño recibido por el jugador. Tiempo: cuanto tarda en terminar el combate. Llegada: cuando recibe el primer golpe.
+    //   Bajas: cuantos enemigos caen (con las crias). Recorrido: por donde andan los del tipo. Arrastre: por donde termina andando el jugador.
+    public enum Medida { Dano, Tiempo, Llegada, Bajas, Recorrido, Arrastre }
+
+    public static class MedidasDeRasgo
+    {
+        // En el orden de cada enum.
+        public static readonly Medida[] Locomocion =   // como te alcanza: cuando llega el primer golpe
+            { Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada, Medida.Llegada };
+        public static readonly Medida[] Ataque =
+            { Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano, Medida.Dano };
+        public static readonly Medida[] Defensa =      // cuanto cuesta matarlo; las espinas lastiman
+            { Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Tiempo, Medida.Dano };
+        public static readonly Medida[] Habilidad =    // Ninguna, Llama, Cura, Furia, Acelera, Escuda, Telarana, Iman, Mina, Revive, Evade, Vela
+            { Medida.Dano, Medida.Bajas, Medida.Tiempo, Medida.Dano, Medida.Llegada, Medida.Tiempo, Medida.Arrastre, Medida.Arrastre, Medida.Dano, Medida.Bajas, Medida.Recorrido, Medida.Tiempo };
+        public static readonly Medida[] Muerte =       // Cae, Explota, Charco, Divide, Renace, Alarido, Metralla, Sana, Trampa, Implosion, Brasas
+            { Medida.Dano, Medida.Dano, Medida.Dano, Medida.Bajas, Medida.Tiempo, Medida.Llegada, Medida.Dano, Medida.Tiempo, Medida.Dano, Medida.Arrastre, Medida.Dano };
+    }
+
     // Que hace cada modulo y como se le gana: con esto se arman la descripcion y el counter, asi nunca contradicen a la mecanica.
     public static class TextosDeModulo
     {
@@ -31,7 +51,7 @@ namespace SP.Bestiario
         public static readonly string[] CounterAtaque =
         {
             "empujalo cuando levanta los brazos", "salí del radio cuando se alza", "caminá de lado: el escupitajo va donde estabas", "matalo lejos o empujalo",
-            "un compañero lo suelta pegandole fuerte", "cortá la linea de vista mientras carga", "salí del circulo marcado", "no te quedes parado",
+            "cubrite cuando lo lanza; si te agarra, que un compañero le pegue fuerte", "cortá la linea de vista mientras carga", "salí del circulo marcado", "no te quedes parado",
             "ponete a su costado", "empujalo para despegarlo", "no pelees de espaldas a un hueco", "mantenelo a distancia"
         };
         public static readonly string[] Defensa =

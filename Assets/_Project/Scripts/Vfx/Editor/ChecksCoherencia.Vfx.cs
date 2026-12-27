@@ -1,4 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using SP.Core;
+using SP.Moba;
+using Dificultad = SP.Moba.Dificultad;
 using SP.Vfx;
 using UnityEngine;
 using V = SP.Vfx.Vfx;
@@ -145,6 +150,188 @@ namespace SP.EditorTools
                 return null;
             }
             finally { UnityEngine.Object.DestroyImmediate(u.gameObject); }
+        });
+
+        // Carga pesada sostenida: explosiones, habilidades, 40 unidades con estado, estelas y dos ambientes.
+        static void CargaPesada(VfxNucleo n, List<Transform> unidades, int cuadro)
+        {
+            if (cuadro % 6 == 0) V.Explosion(ExplosionVfx.Media, new Vector3(cuadro % 17, 0f, cuadro % 11));
+            if (cuadro % 9 == 0) V.Habilidad(HabilidadVfx.GolpeSuelo, new Vector3(cuadro % 7, 0f, 3f), 4f);
+            V.Impacto(SuperficieVfx.Concreto, new Vector3(cuadro % 13, 0.5f, 2f), Vector3.up);
+            if (cuadro % 30 == 0)
+                for (int i = 0; i < unidades.Count; i++)
+                    V.Estado(unidades[i], (EstadoVfx)(i % 14), 1f);
+            foreach (var u in unidades) u.position += Vector3.right * 0.05f;
+        }
+
+        static List<Transform> Cargar(VfxNucleo n)
+        {
+            var unidades = new List<Transform>();
+            for (int i = 0; i < 40; i++)
+            {
+                var t = new GameObject("U" + i).transform;
+                t.position = new Vector3(i % 8, 0f, i / 8);
+                unidades.Add(t);
+            }
+            for (int i = 0; i < 10; i++) V.Estela(unidades[i], (EstelaVfx)(i % 9));
+            V.Ambiente(AmbienteVfx.Lluvia, Vector3.up * 4f, new Vector3(30f, 8f, 30f));
+            V.Ambiente(AmbienteVfx.Ceniza, Vector3.up * 4f, new Vector3(30f, 8f, 30f));
+            return unidades;
+        }
+
+        [Coherencia("TOT-VFX-TOPE")]
+        public static string TotVfx_Tope() => ConVfx(n =>
+        {
+            var unidades = Cargar(n);
+            try
+            {
+                for (int i = 0; i < 100; i++) V.Estela(unidades[i % 40], EstelaVfx.Fuego);
+                int hijos = -1, pico = 0;
+                for (int c = 0; c < 240; c++)
+                {
+                    CargaPesada(n, unidades, c);
+                    for (int k = 0; k < 8; k++) V.Explosion(ExplosionVfx.Grande, new Vector3(k, 0f, 0f), 2f);
+                    n.Simular(0.02f);
+                    pico = Math.Max(pico, n.ParticulasVivas);
+                    // Entre recuentos (0,2 s) el tope se cuida contando lo pedido, asi que nunca se pasa.
+                    if (n.ParticulasVivas > VfxNucleo.TopeDeParticulas) return "cuadro " + c + ": " + n.ParticulasVivas + " particulas, tope " + VfxNucleo.TopeDeParticulas;
+                    foreach (Capa capa in Enum.GetValues(typeof(Capa)))
+                        if (n.Capas[(int)capa].particleCount > VfxNucleo.TopeDe(capa).Particulas) return capa + " pasa su tope declarado";
+                    if (SP.Efectos.PresupuestoDeEfectos.ParticulasVivas < n.ParticulasVivas) return "las particulas no cuentan en el presupuesto global";
+                    if (n.Seguidos.Activos > VfxNucleo.MaxSeguidos) return "seguidos " + n.Seguidos.Activos;
+                    if (n.FigurasActivas > VfxNucleo.MaxFiguras || n.RayosActivos > VfxNucleo.MaxRayos || n.LucesActivas > VfxNucleo.MaxLuces || n.TextosActivos > VfxNucleo.MaxTextos) return "un pool se pasa";
+                    if (c == 120) hijos = n.transform.childCount;
+                }
+                if (n.transform.childCount > VfxNucleo.MaxFiguras + VfxNucleo.MaxRayos + VfxNucleo.MaxLuces + VfxNucleo.MaxTextos + n.Capas.Length) return "demasiados objetos";
+                UnityEngine.Debug.Log("[Coherencia] TOT-VFX-TOPE pico " + pico + " particulas, " + hijos + " objetos");
+                return pico > 0 ? null : "no se emitio nada";
+            }
+            finally { foreach (var u in unidades) UnityEngine.Object.DestroyImmediate(u.gameObject); }
+        });
+
+        [Coherencia("TOT-VFX-AVISOS")]
+        public static string TotVfx_Avisos()
+        {
+            var vistas = new Dictionary<string, SP.Bestiario.Ataque>();
+            foreach (SP.Bestiario.Ataque a in Enum.GetValues(typeof(SP.Bestiario.Ataque)))
+            {
+                var f = VfxModos.FirmaDeAviso(a);
+                var clave = f.Forma + " " + ColorUtility.ToHtmlStringRGB(f.Color);
+                if (vistas.TryGetValue(clave, out var otro)) return a + " avisa igual que " + otro;
+                vistas[clave] = a;
+            }
+            return vistas.Count == 12 ? null : "se esperaban 12 avisos, hay " + vistas.Count;
+        }
+
+        [Coherencia("TOT-VFX-HISTORIA")]
+        public static string TotVfx_Historia()
+        {
+            var escena = SP.Historia.EscenaDeHistoria.Abrir(SP.Historia.GuionDeCampana.Capitulos[0], SP.Historia.Momento.Antes);
+            var go = new GameObject("vfxh");
+            try
+            {
+                var h = go.AddComponent<VfxHistoria>();
+                h.Tick(0.1f, escena);
+                if (h.Piezas == 0 || h.Piezas > VfxHistoria.MaxPiezas) return "piezas " + h.Piezas + " (tope " + VfxHistoria.MaxPiezas + ")";
+                for (int i = 0; i < 40; i++) h.Tick(0.1f, escena);
+                if (h.Piezas > VfxHistoria.MaxPiezas) return "crece con el tiempo";
+                foreach (var img in h.Lienzo.GetComponentsInChildren<UnityEngine.UI.Image>())
+                {
+                    if (img.raycastTarget) return img.name + " se come los clics";
+                    if (img.name != "Linea" && img.color.a > VfxHistoria.AlfaMaximoDeClima + 0.001f) return img.name + " tapa demasiado: " + img.color.a;
+                }
+                h.Tick(0.1f, null);
+                return h.Lienzo.enabled ? "no se apaga al cerrar la escena" : null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                if (escena != null) UnityEngine.Object.DestroyImmediate(escena.gameObject);
+            }
+        }
+
+        // La misma partida MOBA con el puente de efectos escuchando y con -vfxoff tiene que terminar igual.
+        static string PartidaMobaConEfectos(bool apagado, out int pedidos)
+        {
+            bool antes = V.Apagado;
+            V.Apagado = apagado;
+            VfxModos.EnPrueba = true;
+            int p0 = VfxModos.Pedidos;
+            try
+            {
+                var s = new SimMoba(11, new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 0, 1 }, Dificultad.Normal, Dificultad.Normal);
+                for (int i = 0; i < 6000 && !s.Ganador.HasValue; i++)
+                {
+                    s.Paso(0.05f);
+                    foreach (var e in s.Eventos) VfxModos.Moba(e);
+                    s.Eventos.Clear();
+                    VfxModos.EstructurasMoba(s);
+                    if (!apagado && VfxNucleo.Existe) VfxNucleo.Actual.Tick(0.05f);
+                }
+                var sb = new System.Text.StringBuilder().Append(s.Tiempo).Append('|').Append(s.Azar.Next());
+                foreach (var u in s.Unidades) sb.Append('|').Append(u.Id).Append(':').Append(u.Vida).Append('@').Append(u.Pos.x).Append(',').Append(u.Pos.y);
+                pedidos = VfxModos.Pedidos - p0;
+                return sb.ToString();
+            }
+            finally
+            {
+                V.Apagado = antes;
+                VfxModos.EnPrueba = false;
+                if (VfxNucleo.Existe) UnityEngine.Object.DestroyImmediate(VfxNucleo.Actual.gameObject);
+            }
+        }
+
+        [Coherencia("TOT-VFX-APAGADO")]
+        public static string TotVfx_Apagado()
+        {
+            string con = PartidaMobaConEfectos(false, out int pedidos);
+            string sin = PartidaMobaConEfectos(true, out int pedidosApagado);
+            if (pedidos == 0) return "la partida no pidio ningun efecto: la prueba no prueba nada";
+            if (pedidosApagado != 0) return "con -vfxoff se pidieron " + pedidosApagado + " efectos";
+            if (con != sin) return "la simulacion cambia con los efectos";
+            bool antes = V.Apagado;
+            V.Apagado = true;
+            try
+            {
+                if (VfxNucleo.Existe) UnityEngine.Object.DestroyImmediate(VfxNucleo.Actual.gameObject);
+                V.Explosion(Vector3.zero);
+                V.AvisoCircular(Vector3.zero, 2f, 1f);
+                V.Rayo(Vector3.zero, Vector3.one);
+                V.Caida(Vector3.zero);
+                VfxUi.Golpe();
+                if (VfxNucleo.Existe) return "apagado y aun asi crea objetos";
+            }
+            finally { V.Apagado = antes; }
+            UnityEngine.Debug.Log("[Coherencia] TOT-VFX-APAGADO " + pedidos + " pedidos, mismo estado final");
+            return null;
+        }
+
+        // Costo de CPU del hilo principal (reloj + pedidos + simulacion de particulas) con la carga al maximo. No mide el dibujo.
+        [Coherencia("TOT-VFX-COSTO")]
+        public static string TotVfx_Costo() => ConVfx(n =>
+        {
+            var unidades = Cargar(n);
+            try
+            {
+                var tiempos = new List<double>();
+                var reloj = new Stopwatch();
+                const float dt = 1f / 60f;
+                long vivas = 0;
+                for (int c = 0; c < 600; c++)
+                {
+                    reloj.Restart();
+                    CargaPesada(n, unidades, c);
+                    n.Tick(dt);
+                    foreach (var ps in n.Capas) ps.Simulate(dt, false, false, false);
+                    reloj.Stop();
+                    if (c >= 120) { tiempos.Add(reloj.Elapsed.TotalMilliseconds); vivas += n.ParticulasVivas; }
+                }
+                tiempos.Sort();
+                double mediana = tiempos[tiempos.Count / 2], p95 = tiempos[tiempos.Count * 95 / 100];
+                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO mediana {mediana:F3} ms, p95 {p95:F3} ms, {vivas / tiempos.Count} particulas en promedio");
+                return mediana <= 0.5 ? null : $"mediana {mediana:F3} ms (p95 {p95:F3}) sobre 0,5 ms";
+            }
+            finally { foreach (var u in unidades) UnityEngine.Object.DestroyImmediate(u.gameObject); }
         });
     }
 }

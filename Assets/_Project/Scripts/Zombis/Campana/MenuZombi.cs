@@ -28,7 +28,7 @@ namespace SP.Zombis
             titulo.rectTransform.sizeDelta = new Vector2(700f, 110f); titulo.rectTransform.anchoredPosition = new Vector2(0f, 190f);
 
             var partida = GuardadoZombi.Leer();
-            float y = 90f;
+            float y = 100f;
             // Los capitulos van en dos columnas; el resto, al centro.
             void Boton(string nombre, string texto, bool activo, System.Action accion, int columna = 0, bool baja = true)
             {
@@ -37,7 +37,7 @@ namespace SP.Zombis
                 var r = (RectTransform)go.transform;
                 r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(440f, 52f); r.anchoredPosition = new Vector2(columna * 228f, y);
-                if (baja) y -= 62f;
+                if (baja) y -= 56f;
                 var t = go.GetComponentInChildren<Text>(true);
                 if (t != null) { t.text = texto; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 20; }
                 var b = go.GetComponent<Button>();

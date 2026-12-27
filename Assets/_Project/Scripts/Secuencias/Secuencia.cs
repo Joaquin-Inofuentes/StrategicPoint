@@ -29,6 +29,15 @@ namespace SP.Secuencias
         { Segundos = s; Desde = desde; Hasta = hasta; MiraA = miraA; MiraB = miraB; Quien = quien; Texto = texto; }
     }
 
+    // Como juega el piloto automatico. Experto: ve todo en el acto. Medio: tarda en reaccionar, apunta con error y a veces no ve un peligro;
+    // es la vara con la que se mide la dificultad.
+    public struct Habilidad
+    {
+        public float Reaccion, VelocidadDeMira, Error, Descuido;
+        public static Habilidad Experto => new Habilidad { VelocidadDeMira = 200f };
+        public static Habilidad Media => new Habilidad { Reaccion = 0.4f, VelocidadDeMira = 100f, Error = 1.6f, Descuido = 0.22f };
+    }
+
     public sealed class Blanco
     {
         public string Tipo;
@@ -37,6 +46,7 @@ namespace SP.Secuencias
         public float Vida = 3f, Radio = 1f;
         public float Cadencia, Reloj, Aviso = -1f, Dano = 8f, Alcance = 70f, Edad;
         public Vector2 Apunte;
+        public int Tiro;                  // numero del aviso en curso
         public bool Vivo = true, Objetivo, AlEscoltado, Persistente, Proyectil;
         public Action<Blanco, float> Mover;
         public Action<Blanco> AlMorir;
@@ -70,6 +80,22 @@ namespace SP.Secuencias
         public float Lateral { get; protected set; }
         public bool Automatico;
         public float DanoRecibido { get; private set; }
+        public int Semilla = 1234;
+        public Habilidad Piloto = Habilidad.Experto;
+
+        // Comodidad: sin sacudidas, sin cambios de zoom y sin subidas y bajadas de la camara.
+        public const string ClaveDeComodidad = "sp_secuencia_comodidad";
+        public bool Comodidad { get; private set; }
+        public void PonerComodidad(bool si)
+        {
+            Comodidad = si;
+            PlayerPrefs.SetInt(ClaveDeComodidad, si ? 1 : 0); PlayerPrefs.Save();
+            if (Fase == FaseDeSecuencia.Jugando) PonerCamara(0f);
+        }
+
+        System.Random azarDelPiloto;
+        int tiros;
+        float errorRumbo, errorElevacion, cambioDeError;
         public Camera Camara;
         public SecuenciaHud Hud { get; private set; }
         public readonly List<Blanco> Blancos = new List<Blanco>();
@@ -89,6 +115,8 @@ namespace SP.Secuencias
         public virtual Vector2 Esquiva => new Vector2(Lateral, 0f);
         public virtual float Escoltado => -1f;   // vida de lo que hay que proteger (-1: no hay)
         public virtual string Marcador => "";
+        // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
+        public virtual string Momento => null;
 
         public Plano[] Intro { get; protected set; }
         public Plano[] Final { get; protected set; }
@@ -115,12 +143,16 @@ namespace SP.Secuencias
         protected virtual void AnimarPlano(bool final, int indice, float k, float dt) { }
         protected virtual bool Perdio(out string motivo) { motivo = "Te derribaron"; return Vida <= 0f; }
 
-        protected void En(float avance, Action crear) => apariciones.Add(new Aparicion { Avance = avance, Crear = crear });
+        // La semilla corre cada aparicion unos metros: dos semillas no juegan la misma persecucion.
+        protected void En(float avance, Action crear) =>
+            apariciones.Add(new Aparicion { Avance = Mathf.Max(0f, avance + ((float)azar.NextDouble() * 2f - 1f) * 14f), Crear = crear });
 
         // ------------------------------------------------------------ armado
         public void Armar()
         {
-            azar = new System.Random(1234);
+            azar = new System.Random(Semilla);
+            azarDelPiloto = new System.Random(Semilla * 31 + 7);
+            Comodidad = PlayerPrefs.GetInt(ClaveDeComodidad, 0) == 1;
             raiz = transform;
             mundo = Piezas.Nodo(raiz, "Mundo");
             if (Camara == null)
@@ -231,7 +263,7 @@ namespace SP.Secuencias
             while (proxima < apariciones.Count && apariciones[proxima].Avance <= Avance) apariciones[proxima++].Crear();
             sacudida = Mathf.MoveTowards(sacudida, 0f, dt * 1.6f);
             PonerCamara(dt);
-            if (sacudida > 0f && !Automatico)
+            if (sacudida > 0f && !Automatico && !Comodidad)
                 Camara.transform.position += new Vector3(Mathf.Sin(Tiempo * 61f), Mathf.Sin(Tiempo * 73f), 0f) * (sacudida * 0.14f);
             Armas(c, dt);
             Enemigos(dt);
@@ -241,6 +273,7 @@ namespace SP.Secuencias
             {
                 PuntoActual++;
                 Vida = Mathf.Min(100f, Vida + 40f);
+                AlPasarPunto();
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
                 GameLog.Line("[Secuencia] " + Id + ": punto de control " + PuntoActual);
             }
@@ -265,7 +298,7 @@ namespace SP.Secuencias
 
         void Volver()
         {
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             Avance = PuntoActual > 0 ? PuntosDeControl[PuntoActual - 1] : 0f;
             proxima = 0;
@@ -280,7 +313,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             fogonazo.enabled = false;
             Hud.Cine(true);
@@ -298,10 +331,29 @@ namespace SP.Secuencias
         }
 
         protected virtual void HerirEscoltado(float dano) { }
+        protected virtual void AlPasarPunto() { }
+
+        // El piloto reacciona a un aviso recien cuando paso su tiempo de reaccion.
+        protected bool Advertido(Blanco b) => b.Vivo && b.Aviso >= 0f && TiempoDeAviso - b.Aviso >= Piloto.Reaccion && Visto(b.Tiro * 3.7f);
+
+        // Peligros que al piloto se le pasan: siempre los mismos para una misma semilla.
+        protected bool Visto(float clave)
+        {
+            unchecked
+            {
+                uint h = (uint)(Mathf.RoundToInt(clave * 10f) * 73856093) ^ (uint)((Semilla + Caidas * 977) * 19349663);
+                h ^= h >> 13; h *= 2654435761u; h ^= h >> 16;
+                return h % 1000 >= Piloto.Descuido * 1000f;
+            }
+        }
 
         // ------------------------------------------------------------ arma
         // De donde salen las balas propias.
         protected virtual Vector3 Boca => Camara.transform.position + Camara.transform.forward * 1.5f - Camara.transform.up * 0.45f;
+
+        // Vehiculo propio y arma: el tiro nunca debe cruzarlos (lo comprueba TOT-SEC-ARCO).
+        public abstract Transform VehiculoPropio { get; }
+        public Vector3 BocaDelArma => Boca;
 
         public Blanco EnLaMira(out float distancia)
         {
@@ -322,7 +374,8 @@ namespace SP.Secuencias
         {
             fogonazo.enabled = false;
             proximoTiro -= dt;
-            Calor = Mathf.Max(0f, Calor - dt * 0.42f);
+            // Con el gatillo apretado casi no enfria: unos segundos de fuego seguido la recalientan.
+            Calor = Mathf.Max(0f, Calor - dt * (c.Disparar && !Recalentado ? 0.1f : 0.42f));
             if (Recalentado && Calor < 0.35f) Recalentado = false;
             var blanco = EnLaMira(out float dist);
             Hud.Mira(blanco != null);
@@ -334,11 +387,19 @@ namespace SP.Secuencias
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;
-            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.035f);
+            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.055f);
             if (blanco == null) return;
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
             if (blanco.Vida <= 0f) Destruir(blanco);
+        }
+
+        // Sale de la partida sin contar como blanco destruido (se escapo, quedo atras o se reinicia el tramo).
+        protected void Retirar(Blanco b)
+        {
+            b.Vivo = false;
+            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            if (b.T != null) Piezas.Borrar(b.T.gameObject);
         }
 
         public void Destruir(Blanco b)
@@ -354,6 +415,7 @@ namespace SP.Secuencias
         // ------------------------------------------------------------ enemigos
         protected Blanco Sumar(Blanco b)
         {
+            b.Cadencia *= 1f - 0.25f * Mathf.Clamp01(Avance / Meta);   // hacia el final tiran mas seguido
             b.Reloj = b.Cadencia * (0.3f + 0.5f * (float)azar.NextDouble());
             Blancos.Add(b);
             return b;
@@ -368,7 +430,7 @@ namespace SP.Secuencias
                 b.Edad += dt;
                 b.Mover?.Invoke(b, dt);
                 if (!b.Vivo) continue;
-                if (!b.Persistente && b.T.position.z < Avance - 40f) { b.Vivo = false; if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject); Piezas.Borrar(b.T.gameObject); continue; }
+                if (!b.Persistente && b.T.position.z < Avance - 40f) { Retirar(b); continue; }
                 if (b.Cadencia <= 0f) continue;
                 float d = Vector3.Distance(b.Posicion, Camara.transform.position);
                 if (b.Aviso < 0f)
@@ -377,6 +439,7 @@ namespace SP.Secuencias
                     if (b.Reloj > 0f || d > b.Alcance) continue;
                     b.Aviso = TiempoDeAviso;
                     b.Apunte = Esquiva;
+                    b.Tiro = ++tiros;
                     b.Marca = Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
                     continue;
                 }
@@ -387,7 +450,7 @@ namespace SP.Secuencias
                 b.Aviso = -1f; b.Reloj = b.Cadencia;
                 Piezas.Borrar(b.Marca.gameObject);
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva;
-                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.09f);
+                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
                 if (b.AlEscoltado) HerirEscoltado(b.Dano);
                 else if (pega) Herir(b.Dano);
@@ -405,7 +468,7 @@ namespace SP.Secuencias
             Blanco mejor = null; float puntaje = float.MaxValue; float yaw = 0f, pitch = 0f;
             foreach (var b in Blancos)
             {
-                if (!b.Vivo) continue;
+                if (!b.Vivo || b.Edad < Piloto.Reaccion) continue;
                 Vector3 v = b.Posicion - o;
                 float d = v.magnitude;
                 if (d > alcance) continue;
@@ -415,8 +478,15 @@ namespace SP.Secuencias
                 float s = d * (b.Proyectil ? 0.2f : b.Cadencia > 0f ? 1f : 2f) - (b.Aviso >= 0f ? 15f : 0f);
                 if (s < puntaje) { puntaje = s; mejor = b; yaw = y; pitch = p; }
             }
-            c.Rumbo = Mathf.MoveTowards(rumbo, mejor != null ? yaw : 0f, 200f * dt);
-            c.Elevacion = Mathf.MoveTowards(elevacion, mejor != null ? pitch : 0f, 150f * dt);
+            cambioDeError -= dt;
+            if (cambioDeError <= 0f)
+            {
+                cambioDeError = 0.5f;
+                errorRumbo = ((float)azarDelPiloto.NextDouble() * 2f - 1f) * Piloto.Error;
+                errorElevacion = ((float)azarDelPiloto.NextDouble() * 2f - 1f) * Piloto.Error;
+            }
+            c.Rumbo = Mathf.MoveTowards(rumbo, mejor != null ? yaw + errorRumbo : 0f, Piloto.VelocidadDeMira * dt);
+            c.Elevacion = Mathf.MoveTowards(elevacion, mejor != null ? pitch + errorElevacion : 0f, Piloto.VelocidadDeMira * 0.75f * dt);
             // Como un jugador: tira cuando ya esta encima, y suelta antes de recalentar.
             c.Disparar = mejor != null && Calor < 0.92f && EnLaMira(out _) != null;
         }
@@ -429,6 +499,7 @@ namespace SP.Secuencias
 
         protected void Disparo(Vector3 a, Vector3 b, Material m, float ancho)
         {
+            SP.Vfx.VfxModos.Tiro(a, b);
             Trazo t = null;
             foreach (var x in trazos) if (x.Queda <= 0f) { t = x; break; }
             if (t == null)
@@ -456,6 +527,7 @@ namespace SP.Secuencias
 
         protected void Explosion(Vector3 p, float r)
         {
+            SP.Vfx.VfxModos.ExplosionDeSecuencia(p, r);
             Particula(p, r * 0.4f, r * 1.5f, 0.3f, Vector3.zero, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
             for (int i = 0; i < 5; i++) Particula(p + AlAzar() * r * 0.4f, r * 0.4f, r * 1.1f, 0.9f, AlAzar() * 1.5f + Vector3.up * 2.5f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
             for (int i = 0; i < 9; i++) Particula(p, 0.22f, 0.08f, 0.8f, AlAzar() * 9f + Vector3.up * 6f, Piezas.Acero, 18f, true);
@@ -490,8 +562,10 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         void Update()
         {
@@ -556,6 +630,14 @@ namespace SP.Secuencias
             SceneLoader.Cargar(escena);
         }
 
-        void OnDestroy() { if (Pausado) { RelojDeJuego.PedirEscala(1f); AudioListener.pause = false; } }
+        // Las mallas del terreno se arman por partida: hay que soltarlas a mano (en las pruebas no corre OnDestroy).
+        public void Liberar()
+        {
+            if (mundo == null) return;
+            foreach (var f in mundo.GetComponentsInChildren<MeshFilter>(true))
+                if (f.sharedMesh != null && f.sharedMesh.hideFlags == HideFlags.DontSave) Piezas.Borrar(f.sharedMesh);
+        }
+
+        void OnDestroy() { Liberar(); if (Pausado) { RelojDeJuego.PedirEscala(1f); AudioListener.pause = false; } }
     }
 }

@@ -14,8 +14,14 @@ namespace SP.Presentation
         // (los cargados a mano en el Inspector), no los agregados por
         // código estando en Edit mode. Por eso la conexión real pasa acá,
         // en Awake, que sí corre durante Play mode.
+        public static MainMenuController Activo { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarActivo() => Activo = null;
+
         void Awake()
         {
+            Activo = this;
             // El cartel contextual ("MANTEN [E]...") sobrevive al cambio de escena: en el menu quedaba pegado el de la partida anterior.
             InteractHintView.Mostrar(null);
             var canvasRoot = transform.parent;
@@ -33,9 +39,10 @@ namespace SP.Presentation
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
             PrepararModoZombi(canvasRoot, playBtn);
-            SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
-            SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
-            SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
+            var mobaBtn = SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
+            var ambienteBtn = SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
+            var rtsBtn = SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
+            SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
@@ -194,6 +201,7 @@ namespace SP.Presentation
         // Fase zombis: boton aparte a la derecha de JUGAR. No toca el selector de niveles ni el progreso de la campana.
         Button botonZombi;
         public Button BotonZombi => botonZombi;
+        public Button BotonJugar => botonJugar;
 
         void PrepararModoZombi(Transform raiz, Button jugar)
         {

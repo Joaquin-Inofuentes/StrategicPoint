@@ -13,7 +13,7 @@ namespace SP.Moba
         static float DanoDe(UnidadHeroe h, Habilidad a, int rango)
         {
             float d = a.Dano + a.DanoPorRango * (rango - 1) + h.Poder * a.DanoPorPoder + h.Ataque * a.DanoPorAtaque;
-            return a.Dano <= 0f && a.DanoPorAtaque <= 0f ? 0f : d * (h.Coloso > 0f ? 1.18f : 1f);
+            return a.Dano <= 0f && a.DanoPorAtaque <= 0f ? 0f : d;
         }
 
         // punto: donde apunta. objetivo: opcional (si la forma necesita uno y no llega, se busca el mas cercano al punto).
@@ -36,11 +36,46 @@ namespace SP.Moba
                     punto = h.Pos + dir * Mathf.Min(dist, a.Alcance);
                     bool persiste = a.Duracion > 0f || a.Demora <= 0f;
                     float dura = a.Duracion > 0f ? a.Duracion : a.Demora <= 0f ? 3f : 0f;
+                    if (a.Demora > 0f) Emitir(TipoDeEvento.Aviso, punto, h.Datos.Color, a.Radio);
                     Zonas.Add(new Zona { Pos = punto, Radio = a.Radio, Demora = a.Demora, Dura = dura, Cada = persiste ? dura / (a.Aturde > 0f ? 4f : a.Demora > 0f ? 3f : 4f) : 0f, Dano = dano, Origen = h, Bando = h.Bando, Habilidad = a });
                     break;
                 }
                 case FormaDeHabilidad.ZonaPropia:
-                    Golpear(h, h.Pos, a.Radio, a, dano);
+                    if (a.Demora <= 0f) { Golpear(h, h.Pos, a.Radio, a, dano); break; }
+                    Zonas.Add(new Zona { Pos = h.Pos, Radio = a.Radio, Demora = a.Demora, Dano = dano, Origen = h, Bando = h.Bando, Habilidad = a });
+                    Emitir(TipoDeEvento.Aviso, h.Pos, h.Datos.Color, a.Radio);
+                    break;
+                case FormaDeHabilidad.Canje:
+                {
+                    var o = EnemigoPara(h, a, punto, objetivo);
+                    if (o == null || (o.Tipo == TipoDeUnidad.Monstruo)) return false;
+                    Vector2 mio = h.Pos;
+                    h.Pos = o.Pos; o.Pos = mio; h.Camino = null;
+                    Emitir(TipoDeEvento.Salto, mio, h.Datos.Color, b: h.Pos, u: h);
+                    Aplicar(h, o, a, dano, o.Pos);
+                    break;
+                }
+                case FormaDeHabilidad.Barrera:
+                {
+                    punto = h.Pos + dir * Mathf.Min(dist, a.Alcance);
+                    Vector2 lado = new Vector2(-dir.y, dir.x);
+                    for (int k = -2; k <= 2; k++) Obstaculos.Add(new Obstaculo { Pos = punto + lado * (k * a.Radio * 0.55f), Radio = 0.8f, Vence = Tiempo + a.Duracion, Bando = h.Bando });
+                    Emitir(TipoDeEvento.Aviso, punto, h.Datos.Color, a.Radio);
+                    break;
+                }
+                case FormaDeHabilidad.LlamarTren:
+                    if (!AdelantarTren()) return false;
+                    break;
+                case FormaDeHabilidad.Senuelo:
+                {
+                    punto = MapaMoba.Sacar(h.Pos + dir * Mathf.Min(dist, a.Alcance), 0.8f);
+                    var t = Nueva(new Unidad(), h.Bando, TipoDeUnidad.Ingenio, punto, 150f + 50f * rango + h.Poder * 0.5f);
+                    t.Clase = 1; t.Radio = 0.8f; t.Vence = Tiempo + a.Duracion; t.Dueno = h;
+                    break;
+                }
+                case FormaDeHabilidad.Revelar:
+                    Revelado[(int)h.Bando] = Tiempo + a.Duracion;
+                    foreach (var x in Heroes) if (x.Viva && x.Bando != h.Bando) { x.Marcado = a.Marca; Emitir(TipoDeEvento.Area, x.Pos, h.Datos.Color, 2f); }
                     break;
                 case FormaDeHabilidad.Salto:
                 {
@@ -54,8 +89,7 @@ namespace SP.Moba
                 }
                 case FormaDeHabilidad.SobreEnemigo:
                 {
-                    var o = objetivo != null && objetivo.Viva && Enemigos(h, objetivo) && !objetivo.EsEstructura && Distancia(h, objetivo) <= a.Alcance + 0.5f
-                        ? objetivo : MasCercano(punto, 6f, x => Enemigos(h, x) && !x.EsEstructura && Distancia(h, x) <= a.Alcance + 0.5f);
+                    var o = EnemigoPara(h, a, punto, objetivo);
                     if (o == null) return false;
                     if (a.Ejecuta > 0f) dano += a.Ejecuta * (o.VidaMax - o.Vida) * (o.Tipo == TipoDeUnidad.Monstruo ? 0.3f : 1f);
                     h.Mira = (o.Pos - h.Pos).normalized;
@@ -114,12 +148,24 @@ namespace SP.Moba
             return true;
         }
 
+        Unidad EnemigoPara(UnidadHeroe h, Habilidad a, Vector2 punto, Unidad objetivo)
+            => objetivo != null && objetivo.Viva && Enemigos(h, objetivo) && !objetivo.EsEstructura && Distancia(h, objetivo) <= a.Alcance + 0.5f
+                ? objetivo : MasCercano(punto, 6f, x => Enemigos(h, x) && !x.EsEstructura && Distancia(h, x) <= a.Alcance + 0.5f);
+
+        public float AlcanceDe(UnidadHeroe h) => h.Alcance + (h.Bono.Tiempo > 0f ? h.Bono.Alcance : 0f);
+
         void Potenciar(UnidadHeroe x, Habilidad a, UnidadHeroe origen = null, int rango = 1)
         {
             float mas = 1f + 0.2f * (rango - 1);
             var m = x.Bono;
-            m.Tiempo = a.Duracion; m.Velocidad = a.Velocidad; m.Cadencia = a.Cadencia * mas; m.Fuerza = a.Fuerza * mas; m.Armadura = a.Armadura * mas;
-            if (a.Escudo > 0f) { x.Escudo = a.Escudo * mas + (origen != null ? origen.Poder * 0.5f : 0f); x.EscudoTiempo = a.Duracion; }
+            m.Tiempo = a.Duracion; m.Velocidad = a.Velocidad; m.Cadencia = a.Cadencia * mas; m.Fuerza = a.Fuerza * mas; m.Armadura = a.Armadura * mas; m.Alcance = a.AlcanceExtra;
+            if (a.Quieto > 0f) { x.Inmovilizado = a.Quieto; x.Orden = Orden.Nada; }
+            if (a.Escudo > 0f)
+            {
+                int cerca = 0;
+                if (a.EscudoPorEnemigo > 0f) foreach (var u in Unidades) if (u.Viva && Enemigos(x, u) && !u.EsEstructura && (u.Pos - x.Pos).sqrMagnitude < a.Radio * a.Radio) cerca++;
+                x.Escudo = a.Escudo * mas + a.EscudoPorEnemigo * Mathf.Min(cerca, 6) * mas + (origen != null ? origen.Poder * 0.5f : 0f); x.EscudoTiempo = a.Duracion;
+            }
             if (a.Curacion > 0f && origen != null) Curar(origen, x, a.Curacion * mas + origen.Poder * 0.5f);
         }
 
@@ -153,8 +199,10 @@ namespace SP.Moba
                 if (a.Lentitud > 0f) { o.Lento = Mathf.Max(o.Lento, a.DuracionLentitud); o.LentoFuerza = a.Lentitud; }
                 Vector2 d = o.Pos - desde;
                 if (a.Empuje > 0f && d.sqrMagnitude > 0.01f) o.Pos = MapaMoba.Sacar(o.Pos + d.normalized * a.Empuje, o.Radio);
-                if (a.Atrae > 0f && origen != null) o.Pos = MapaMoba.Sacar(origen.Pos + (o.Pos - origen.Pos).normalized * (origen.Radio + o.Radio + 0.6f), o.Radio);
-                if (o is UnidadHeroe oh && (a.Aturde > 0f || a.Atrae > 0f)) { oh.Regresando = 0f; oh.Camino = null; }
+                if (a.ALaVia > 0f) o.Pos = MapaMoba.Sacar(o.Pos - MapaMoba.FueraDeLaVia(o.Pos) * Mathf.Min(a.ALaVia, MapaMoba.DistanciaAVia(o.Pos)), o.Radio);
+                if (a.Voltea && origen != null) o.Pos = MapaMoba.Sacar(origen.Pos - (o.Pos - origen.Pos).normalized * 5f, o.Radio);
+                if (a.Marca > 0f) o.Marcado = a.Marca;
+                if (o is UnidadHeroe oh && (a.Aturde > 0f || a.Voltea)) { oh.Regresando = 0f; oh.Camino = null; }
             }
             Danar(origen, o, dano, false);
         }
@@ -203,7 +251,14 @@ namespace SP.Moba
                 {
                     z.Demora -= dt;
                     if (z.Demora > 0f) continue;
-                    if (z.Dura <= 0f) { Golpear(z.Origen, z.Pos, z.Radio, z.Habilidad, z.Dano); z.Muerta = true; continue; }
+                    if (z.Dura <= 0f)
+                    {
+                        Golpear(z.Origen, z.Pos, z.Radio, z.Habilidad, z.Dano); z.Muerta = true;
+                        if (z.Habilidad.Bulto > 0f) Obstaculos.Add(new Obstaculo { Pos = z.Pos, Radio = 1.3f, Vence = Tiempo + z.Habilidad.Bulto, Bando = z.Bando });
+                        if (z.Habilidad.Cerco)
+                            for (int k = 0; k < 14; k++) { float an = k * 6.2831853f / 14f; Obstaculos.Add(new Obstaculo { Pos = z.Pos + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * z.Radio, Radio = 1.4f, Vence = Tiempo + 4f, Bando = z.Bando }); }
+                        continue;
+                    }
                 }
                 z.Dura -= dt;
                 if (z.Trampa)

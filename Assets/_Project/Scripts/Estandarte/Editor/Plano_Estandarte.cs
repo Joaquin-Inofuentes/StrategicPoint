@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using SP.Combat;
 using SP.Dominio;
+using SP.Efectos;
 using SP.Estandarte;
 using SP.Player;
 using SP.Presentation;
@@ -113,7 +114,33 @@ namespace SP.EditorTools
             director.idDeProgreso = AjustesDeBandera.IdDeProgreso;
             EditorUtility.SetDirty(director);
 
-            return KitDePlano.Cerrar("Estandarte/" + escena, rio ? "Paso del rio: tres puentes." : "La cantera: macizos y pasillos.");
+            var resumen = KitDePlano.Cerrar("Estandarte/" + escena, rio ? "Paso del rio: tres puentes." : "La cantera: macizos y pasillos.");
+            // Arte y luz con las piezas de los niveles (sin colliders: el NavMesh no cambia). El nombre elige el bioma.
+            resumen += " " + VestidorDeNivel.Vestir(rio ? "Bandera_Rio" : "Bandera_Cantera_Ruta");
+            Agua();
+            return resumen;
+        }
+
+        // El vestidor no tiene pieza para agua: toma el rio por un parapeto. Se le saca ese arte y queda como agua.
+        static void Agua()
+        {
+            var agua = Pintura("Agua", PaletaDeCampo.Agua * 0.7f);
+            agua.SetFloat("_Smoothness", 0.85f);
+            var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            foreach (var raiz in escena.GetRootGameObjects())
+                foreach (var t in raiz.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == null || !t.name.StartsWith("Rio_")) continue;
+                    foreach (var nombre in new[] { VestidorDeNivel.NombreArte, VestidorDeNivel.NombreArteFijo })
+                    {
+                        var arte = t.Find(nombre);
+                        if (arte != null) Object.DestroyImmediate(arte.gameObject);
+                    }
+                    var mr = t.GetComponent<MeshRenderer>();
+                    if (mr != null) { mr.enabled = true; mr.sharedMaterial = agua; }
+                }
+            EditorSceneManager.MarkSceneDirty(escena);
+            EditorSceneManager.SaveScene(escena);
         }
 
         static void Cubo(float g, string n, string tipo, float x, float z, float w, float h, float d, int vida = 999999)
@@ -162,13 +189,13 @@ namespace SP.EditorTools
         // Media de LA CANTERA: macizo central partido, pasillos laterales con terrazas y maquinaria.
         static void MitadCantera(float g)
         {
-            Cubo(g, "Macizo_Central", "Torre", -9f, -7f, 12f, 4.5f, 9f);
-            Cubo(g, "Macizo_Flanco", "Torre", -30f, -18f, 9f, 3.8f, 18f);
-            Cubo(g, "Macizo_Borde", "Torre", 52f, -12f, 12f, 5f, 12f);
-            Cubo(g, "Laja", "Torre", 24f, -12f, 16f, 2.8f, 3f);
-            Cubo(g, "Laja_Sur", "Torre", 14f, -30f, 3f, 2.8f, 14f);
+            Cubo(g, "Roca_Central", "Torre", -9f, -7f, 12f, 4.5f, 9f);
+            Cubo(g, "Roca_Flanco", "Torre", -30f, -18f, 9f, 3.8f, 18f);
+            Cubo(g, "Roca_Borde", "Torre", 52f, -12f, 12f, 5f, 12f);
+            Cubo(g, "Roca_Laja", "Torre", 24f, -12f, 16f, 2.8f, 3f);
+            Cubo(g, "Roca_Laja_Sur", "Torre", 14f, -30f, 3f, 2.8f, 14f);
             Cubo(g, "Grua", "Contenedor", -16f, -30f, 8f, 2.8f, 3f);
-            Cubo(g, "Volqueta", "Contenedor", 38f, -30f, 3f, 2.6f, 8f);
+            Cubo(g, "Camion_Volqueta", "Contenedor", 38f, -30f, 3f, 2.6f, 8f);
             Cubo(g, "Cinta", "Contenedor", -48f, -6f, 3f, 1.6f, 10f);
             Cubo(g, "Muro_Flojo", "Brecha", 0f, -18f, 7f, 2.4f, 0.8f, 600);
             Cob(g, 4f, -6f, false); Cob(g, -2f, -38f, true); Cob(g, 26f, -40f, true); Cob(g, -36f, -36f, false);
@@ -178,14 +205,29 @@ namespace SP.EditorTools
             for (int i = 0; i < 5; i++) Piedra(g, 52f - (i % 2) * 3f, -42f + i * 5f, 1.4f);
         }
 
+        // Materiales propios, fuera de M_Blockout_*: el vestidor repinta de gris todo lo que tenga ese prefijo.
+        static Material Pintura(string clave, Color c)
+        {
+            const string dir = "Assets/_Project/Materials/Estandarte";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/_Project/Materials", "Estandarte");
+            string ruta = dir + "/M_Bandera_" + clave + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Bandera_" + clave };
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", 0.05f);
+            AssetDatabase.CreateAsset(m, ruta);
+            return m;
+        }
+
         static void Arbol(float g, float x, float z)
         {
-            Adorno(PrimitiveType.Cylinder, "Tronco", new Vector3(x * g, 1.2f, z * g), new Vector3(0.5f, 1.2f, 0.5f), KitDePlano.Mat("Tronco", new Color(0.30f, 0.21f, 0.14f)));
-            Adorno(PrimitiveType.Sphere, "Copa", new Vector3(x * g, 3.2f, z * g), new Vector3(2.8f, 2.6f, 2.8f), KitDePlano.Mat("Copa", new Color(0.18f, 0.34f, 0.17f)));
+            Adorno(PrimitiveType.Cylinder, "Tronco", new Vector3(x * g, 1.2f, z * g), new Vector3(0.5f, 1.2f, 0.5f), Pintura("Tronco", new Color(0.30f, 0.21f, 0.14f)));
+            Adorno(PrimitiveType.Sphere, "Copa", new Vector3(x * g, 3.2f, z * g), new Vector3(2.8f, 2.6f, 2.8f), Pintura("Copa", new Color(0.18f, 0.34f, 0.17f)));
         }
 
         static void Piedra(float g, float x, float z, float tam)
-            => Adorno(PrimitiveType.Sphere, "Piedra", new Vector3(x * g, tam * 0.3f, z * g), new Vector3(tam * 2f, tam, tam * 1.6f), KitDePlano.Mat("Piedra", new Color(0.45f, 0.40f, 0.34f)));
+            => Adorno(PrimitiveType.Sphere, "Piedra", new Vector3(x * g, tam * 0.3f, z * g), new Vector3(tam * 2f, tam, tam * 1.6f), Pintura("Piedra", new Color(0.45f, 0.40f, 0.34f)));
 
         // Decorado sin collider, pegado a los bordes: no cambia caminos ni tiros.
         static void Adorno(PrimitiveType tipo, string nombre, Vector3 pos, Vector3 escala, Material mat)

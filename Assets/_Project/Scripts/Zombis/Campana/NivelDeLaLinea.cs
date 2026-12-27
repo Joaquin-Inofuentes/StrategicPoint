@@ -31,7 +31,7 @@ namespace SP.Zombis
         {
             for (int k = 0; k < Supervivientes.Count; k++)
             {
-                if (k == 0 && !Automatico) continue;
+                if ((k == 0 && !Automatico) || SP.Red.Sesion.Actual.EsRemoto(k)) continue;
                 var s = Supervivientes[k];
                 bool prendida = true;
                 foreach (var e in Especiales)

@@ -85,6 +85,7 @@ namespace SP.Zombis
         {
             foreach (var t in arena.GetComponentsInChildren<TextMeshPro>(true))
             {
+                if (!carteles.Contains(t)) { carteles.Add(t); alturasDeCartel.Add(t.transform.position.y); }
                 var m = t.fontSharedMaterial;
                 if (m == null || !m.HasProperty("_CullMode") || m.GetFloat("_CullMode") == 2f) continue;
                 if (!unaCara.TryGetValue(m, out var copia) || copia == null)
@@ -93,6 +94,37 @@ namespace SP.Zombis
                     copia.SetFloat("_CullMode", 2f);
                 }
                 t.fontSharedMaterial = copia;
+            }
+        }
+
+        // De cerca un cartel grande no entra en la vista (se leia "ANT" o "MANUAL"): se achica y baja al arrimarse.
+        public const float DistanciaPlenaDeCartel = 2.8f, DistanciaBajadoDelTodo = 1.8f, CartelMinimo = 0.45f;
+        static readonly List<TextMeshPro> carteles = new List<TextMeshPro>();
+        static readonly List<float> alturasDeCartel = new List<float>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OlvidarCarteles() { carteles.Clear(); alturasDeCartel.Clear(); unaCara.Clear(); }
+
+        public static float EscalaDeCartel(float distancia) => Mathf.Clamp(distancia / DistanciaPlenaDeCartel, CartelMinimo, 1f);
+
+        // Altura a la que se dibuja un cartel puesto en 'alto' visto desde 'ojos' a 'distancia' (en planta): nunca sube.
+        public static float AlturaDeCartel(float alto, float ojos, float distancia)
+        {
+            float tope = ojos + Mathf.Max(0.3f, distancia * 0.42f);
+            return alto <= tope ? alto : Mathf.Lerp(alto, tope, Mathf.InverseLerp(DistanciaPlenaDeCartel, DistanciaBajadoDelTodo, distancia));
+        }
+
+        public static void AjustarCarteles(Vector3 ojos)
+        {
+            for (int i = carteles.Count - 1; i >= 0; i--)
+            {
+                var t = carteles[i];
+                if (t == null) { carteles.RemoveAt(i); alturasDeCartel.RemoveAt(i); continue; }
+                var d = t.transform.position - ojos; d.y = 0f;
+                float m = d.magnitude, k = EscalaDeCartel(m);
+                var p = t.transform.position;
+                float y = AlturaDeCartel(alturasDeCartel[i], ojos.y, m);
+                if (Mathf.Abs(p.y - y) > 0.005f) t.transform.position = new Vector3(p.x, y, p.z);
+                if (Mathf.Abs(t.transform.localScale.x - k) > 0.005f) t.transform.localScale = new Vector3(k, k, k);
             }
         }
 

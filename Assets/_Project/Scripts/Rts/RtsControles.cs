@@ -52,6 +52,7 @@ namespace SP.Rts
             Encuadrar();
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
+            if (LeerEntrada) SP.Tutorial.Modos.ModoRts.Iniciar(this);
         }
 
         public void Encuadrar()
@@ -216,6 +217,7 @@ namespace SP.Rts
         {
             if (Edificio != null && Edificio.Bando == Mio) { Edificio.Reunion = punto; Director.Avisar(Mio, "Punto de reunion"); return; }
             if (Seleccion.Count == 0) return;
+            SP.Vfx.VfxModos.OrdenRts(punto, Modo == ModoDeClic.AtacarMover || (debajo != null && debajo.Bando != Mio));
             if (Modo == ModoDeClic.AtacarMover) { Director.OrdenarGrupo(Seleccion, Orden.AtacarMover, punto); Cancelar(); return; }
             if (Modo == ModoDeClic.Patrullar) { Director.OrdenarGrupo(Seleccion, Orden.Patrullar, punto); Cancelar(); return; }
             if (debajo != null && debajo.Bando != Mio)

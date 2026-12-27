@@ -1,0 +1,63 @@
+# sub11 · MOBA "Cruce de Vias"
+
+## Que es ahora
+Playa de cargas: 2 carriles y una via de tren que parte el mapa con horario (avisa 4 s, arrolla a quien este). 3 contra 3,
+relevo entre los heroes del equipo (TAB / F1 / F2), convoy en el cruce (quien lo lleva a su muelle recibe refuerzos del
+tren siguiente), campamentos de chatarreros, tope de 30 tropas por bando. Bots con el planificador GOAP del juego.
+El jugador elige habilidades (Ctrl+1-4) y tiene niebla de guerra.
+
+## Como se prueba
+- `-coh COH-MOBA` (01-09) y `ChecksTotal.CorrerTodos -tot TOT-MOBA` (PARTIDA, PAREJO, HEROES, RELEVO, TOPE, TREN).
+- `XVFB=1 ... BuilderMoba.Jugar -mobaauto <carpeta>`: partida sola con capturas (`sub11_capturas/`).
+
+## Medido
+- Coherencia completa: exit 0, ninguna falla (incluye COH-MOBA y TOT-MOBA). Suite: exit 0.
+- En Unity: Aurora 49/100; dificil contra normal 33/40; 20 semillas de 13 a 21 min, mediana 16,3; tope 30 tropas.
+- `Tools/Moba/arnes.sh 500` (.NET, no da las mismas partidas que Mono): equipos distintos Aurora 49,2 % (1000 partidas);
+  dificil contra normal 81 %; mediana 16,4 min, maximo 28,4; heroes entre 38 % (Lastre) y 64 % (Vigia).
+
+## Heroes: que tiene cada uno de propio
+- Brasa: maga de fuego. Arquetipo comun del genero; sin cambios.
+- Muralla: escudo y aturdir. Arquetipo comun; su golpe de area ahora avisa 0,8 s.
+- Lince: salto y remate. Arquetipo comun; sin cambios.
+- Vigia (rehecho): marca con bengala, senuelo que atrae torres, se planta para ganar alcance, reflector que revela y marca.
+- Savia: curadora. Arquetipo comun; sin cambios.
+- Aguja (nuevo, reemplaza a Trueno): empuja hacia las vias, canje de lugar, barrera de paso a nivel, llama al tren.
+- Lastre (nuevo, reemplaza a Ancla): arroja bultos que cortan el paso, tira por sobre el hombro, escudo por cercados, cerco de cajones.
+- Fragua: ingeniera con torreta. Arquetipo comun; sin cambios.
+Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hice una busqueda propia.
+
+## Hallazgos de auditoria
+| Id | Estado | Con que / por que |
+|---|---|---|
+| A02-05 | arreglado | COH-MOBA-06 |
+| A02-33 | sigue | el MOBA no lee la dificultad adaptativa (enganche de sub02) |
+| A02-39 | arreglado | COH-MOBA-02 |
+| A02-40 | parcial | via, 3v3, relevo, GOAP, convoy. Faltan: 2 habilidades + definitiva y nivel 1-10 (siguen 4 y 15), catalogo del bestiario, vista tactica, reusar torretas/economia |
+| A02-41 | arreglado | TOT-MOBA-TOPE |
+| A02-42 | arreglado en parte | TOT-MOBA-PARTIDA, -PAREJO; -HEROES prueba el efecto, no duelos espejo |
+| A02-43 | arreglado | minimapa a 10 Hz sobre un arreglo fijo |
+| A02-44 | sigue | sin reserva de cuerpos, balas ni caminos |
+| A02-45 | parcial | tren, definitivas de area, barreras y zonas avisan con sonido y luz; las habilidades basicas no |
+| A02-46 | sigue | `ComandoDeJugador` es para primera persona; aca se usan las ordenes de la simulacion |
+| A02-47 | arreglado | texto de W/E, orden del desgaste, `Vender` quitado, anuncios en mayusculas |
+| A04-05 | no aplica | ya no hay Coloso; la foto se reemplazo por 08_tren, 08c_convoy y 08d_chatarrero |
+| A04-08 | arreglado | TOT-MOBA-PARTIDA (20 semillas, tope 30 min, mediana 15-20), COH-MOBA-08 con 100 partidas, arnes en `Tools/Moba/` |
+| A04-11 | arreglado | COH-MOBA-01: ningun heroe se repite |
+| A03-03 | atendido | mapa y reglas propias (arriba); quedan del genero torres, nucleo, tropas y tienda. Lo debe juzgar la auditoria |
+| A03-04 | arreglado | Trueno eliminado |
+| A03-05 | arreglado | Vigia rehecho |
+| A03-06 | arreglado | Ancla eliminado |
+
+## Limites
+- Nadie jugo con raton, teclado ni mando.
+- La niebla no oscurece el terreno 3D; los bots ven todo.
+- A04.md no estaba en coord-total al cerrar: los ids A04 salen del resumen del coordinador.
+- La coherencia completa paso de ~5 a ~10 min, en buena parte por las pruebas del MOBA.
+- Basura por cuadro del HUD (dato de sub06): no la toque para no pisar su arreglo; no esta medida con el HUD nuevo.
+- Sin voces ni musica propias.
+
+## Archivos fuera de S/Moba
+- `UI/Modos/CatalogoDeModos.cs` (sub04): nombre y descripcion del modo.
+- `Tutorial/Modos/ModoMoba.cs` (sub07): titulo y teclas 1-4. Faltan pasos para tren, convoy y relevo (para sub07).
+- `Tools/Moba/` (nuevo). Usa sin modificar `Ai/Goap/Planificador.cs`.
