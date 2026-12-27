@@ -11,6 +11,10 @@ namespace SP.Zombis
         public const float Vista = 28f, Reaccion = 0.3f;
         public float Error = 2f, TiempoDeReaccion = Reaccion, Rafaga = 0.55f, Empujones = 4f;
 
+        // Para un bot que juega desde otra maquina: frena al llegar segun la demora de ida y vuelta, y no puede teletransportarse.
+        public float Demora;
+        public bool SinAtajos;
+
         readonly NivelZombi nivel;
         readonly SupervivienteZombi yo;
         readonly System.Random azar;
@@ -59,7 +63,7 @@ namespace SP.Zombis
                 {
                     if (Vector3.Distance(Plano(puesto), Plano(pos)) > cercaDe) { meta = puesto; moverse = cerca > 3f; }
                     else if (cerca > 2f) { usar = mantener = true; mira = haciaDonde; }
-                    if (trabado > 3f) { yo.Teletransportar(puesto + Vector3.up * 0.2f); trabado = 0f; cuantas = 0; }
+                    if (trabado > 3f && !SinAtajos) { yo.Teletransportar(puesto + Vector3.up * 0.2f); trabado = 0f; cuantas = 0; }
                 }
                 else
                 {
@@ -72,7 +76,7 @@ namespace SP.Zombis
                         // Adentro del refugio final todos entran.
                         if (nivel.HayQueRefugiarse && !nivel.EnElRefugio(pos)) { meta = nivel.LugarEnElRefugio(k); moverse = true; }
                         else if (d > 3.2f && !nivel.HayQueRefugiarse) { meta = d > 6f ? guia.transform.position : sitio; moverse = true; }
-                        if (d > 30f || (d > 12f && trabado > 4f)) { yo.Teletransportar(guia.transform.position - guia.transform.forward * 1.2f); trabado = 0f; cuantas = 0; }
+                        if (!SinAtajos && (d > 30f || (d > 12f && trabado > 4f))) { yo.Teletransportar(guia.transform.position - guia.transform.forward * 1.2f); trabado = 0f; cuantas = 0; }
                     }
                 }
                 if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar) { c.Habilidad = true; moverse = false; }
@@ -85,7 +89,7 @@ namespace SP.Zombis
                 paso = Hacia(meta, dt);
                 trabado = (pos - marca).sqrMagnitude < 0.6f ? trabado + dt : 0f;
                 if ((pos - marca).sqrMagnitude >= 0.6f) marca = pos;
-                if (lider && trabado > 3f && cuantas > 1) { yo.Teletransportar(esquinas[1] + Vector3.up * 1.05f); trabado = 0f; cuantas = 0; }
+                if (lider && !SinAtajos && trabado > 3f && cuantas > 1) { yo.Teletransportar(esquinas[1] + Vector3.up * 1.05f); trabado = 0f; cuantas = 0; }
             }
             else trabado = 0f;
 
@@ -108,6 +112,7 @@ namespace SP.Zombis
             c.Rumbo = rumbo;
             var local = Quaternion.Euler(0f, -rumbo, 0f) * paso;
             c.Mover = new Vector2(local.x, local.z);
+            if (Demora > 0f && moverse) c.Mover *= Mathf.Clamp(Vector3.Distance(Plano(meta), Plano(pos)) / (SupervivienteZombi.Velocidad * Demora), 0.2f, 1f);
 
             if (usar)
             {

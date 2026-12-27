@@ -172,6 +172,7 @@ namespace SP.Ambiente
                 float antes = Avance;
                 Avance += Velocidad * dt;
                 tren.position = Origen + dir * Avance;
+                SP.Vfx.VfxModos.Tren(tren);
                 Arrollar(antes, Avance);
                 Sacudida.Sumar(Origen + dir * Mathf.Clamp(Vector3.Dot(Sacudida.Oyente - Origen, dir), Avance - LargoDelTren, Avance), 0.55f, 18f);
                 if (Avance - LargoDelTren > Largo)
