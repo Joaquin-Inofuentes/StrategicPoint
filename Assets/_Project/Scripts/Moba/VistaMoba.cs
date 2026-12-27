@@ -359,11 +359,15 @@ namespace SP.Moba
                 c.Anillo = KitDeEnemigo.Pieza(c.Raiz, "Anillo", MallaProcedural.Anillo(1.05f, 0.09f, 24), luz, new Vector3(0f, 0.08f, 0f)).transform;
         }
 
-        // El jugador se distingue con un segundo aro blanco.
+        // El jugador se distingue con un segundo aro blanco. Es uno solo: en un relevo cambia de heroe.
+        Transform marca;
+        public Transform Marca => marca;
         public void Marcar(Unidad u)
         {
             if (!Cuerpos.TryGetValue(u.Id, out var c)) return;
-            KitDeEnemigo.Pieza(c.Raiz, "Yo", MallaProcedural.Anillo(1.4f, 0.07f, 28), Mat(Color.white, 1.5f), new Vector3(0f, 0.09f, 0f));
+            if (marca == null) marca = KitDeEnemigo.Pieza(c.Raiz, "Yo", MallaProcedural.Anillo(1.4f, 0.07f, 28), Mat(Color.white, 1.5f), Vector3.zero).transform;
+            marca.SetParent(c.Raiz, false);
+            marca.localPosition = new Vector3(0f, 0.09f, 0f);
         }
 
         public void Sincronizar(float dt)

@@ -27,6 +27,10 @@ El jugador elige habilidades (Ctrl+1-4) y tiene niebla de guerra.
 - Fragua: ingeniera con torreta. Arquetipo comun; sin cambios.
 Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hice una busqueda propia.
 
+## Neutrales (para sub14)
+`NeutralesMoba.cs`: `NeutralesMoba.Proveedor = (puesto, aparicion) => new NeutralMoba { ... }`; cuerpo opcional con
+`VistaMoba.CuerpoDeNeutral`. Tope 12 (3 por campamento). Prueba `TOT-MOBA-NEUTRAL`.
+
 ## Hallazgos de auditoria
 | Id | Estado | Con que / por que |
 |---|---|---|
@@ -50,12 +54,31 @@ Brasa, Muralla, Lince, Savia y Fragua: A03 no les hallo coincidencias; yo no hic
 | A03-06 | arreglado | Ancla eliminado |
 
 ## Limites
-- Nadie jugo con raton, teclado ni mando.
+- Raton y teclado probados solo con dispositivos virtuales (`-mobamanual`); nadie jugo a mano. Mando sin probar.
 - La niebla no oscurece el terreno 3D; los bots ven todo.
 - A04.md no estaba en coord-total al cerrar: los ids A04 salen del resumen del coordinador.
 - La coherencia completa paso de ~5 a ~10 min, en buena parte por las pruebas del MOBA.
 - Basura por cuadro del HUD (dato de sub06): no la toque para no pisar su arreglo; no esta medida con el HUD nuevo.
 - Sin voces ni musica propias.
+
+## Entrada simulada
+`XVFB=1 Tools/Linux/unity_cola.sh moba_manual -executeMethod SP.EditorTools.BuilderMoba.Jugar -mobamanual <carpeta>`
+24 comprobaciones OK (`sub11_capturas/entrada_simulada.txt`, fotos `m0*.jpg`). La experiencia para subir de nivel y el rival al
+lado los pone la prueba. Encontro un fallo real (el aro blanco quedaba en el heroe dejado), corregido. El cartel del tutorial
+no sale en las fotos (otro lienzo): no se verifico que no tape los retratos.
+
+## Para sub07: a que atar cada paso del tutorial
+`Crear(SimMoba sim, UnidadHeroe yo)` recibe un `yo` fijo; con relevo hay que leer el actual (`JuegoMoba.Yo`).
+| Paso | Condicion |
+|---|---|
+| Ver venir el tren | `sim.Tren == FaseDeTren.Aviso` (dura 4 s; `sim.ProximoTren`, `sim.AvisadoEn`) |
+| Salir de las vias | durante `sim.TrenCerca`: `MapaMoba.DistanciaAVia(yo.Pos) > 4f`; arrollados en `sim.Arrollados` |
+| Llego el convoy | `sim.ConvoyActivo` (posicion `sim.ConvoyPos`) |
+| Escoltarlo | `(yo.Pos - sim.ConvoyPos).magnitude < SimMoba.RadioDeEscolta` |
+| Entregarlo | `sim.Convoyes[(int)yo.Bando] > 0` (refuerzos en el tren siguiente) |
+| Relevar | `sim.Relevos > 0` o `juego.Yo != yoInicial` (TAB, F1, F2; espera 8 s: `sim.ProximoRelevo`) |
+| Elegir habilidad | `SimMoba.PuntosLibres(yo) > 0` y luego 0 (Ctrl+1-4 o boton +) |
+| Campamento | `sim.VentajaDe(yo) != null` si el tipo da ventaja; con chatarreros, mirar `yo.Oro` |
 
 ## Archivos fuera de S/Moba
 - `UI/Modos/CatalogoDeModos.cs` (sub04): nombre y descripcion del modo.

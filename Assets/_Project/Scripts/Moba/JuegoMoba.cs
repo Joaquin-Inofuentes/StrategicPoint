@@ -44,6 +44,7 @@ namespace SP.Moba
             MostrarSeleccion();
             var args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, AutoPartidaMoba.Argumento) >= 0) gameObject.AddComponent<AutoPartidaMoba>().Iniciar(this, args);
+            if (Array.IndexOf(args, EntradaSimuladaMoba.Argumento) >= 0) gameObject.AddComponent<EntradaSimuladaMoba>().Iniciar(this, args);
         }
 
         public void MostrarSeleccion()
