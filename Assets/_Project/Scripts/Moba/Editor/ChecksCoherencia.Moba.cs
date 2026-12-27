@@ -142,6 +142,47 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("COH-MOBA-08 equilibrio: en 30 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 14 de 20 o mas")]
+        static List<string> MobaEquilibrio()
+        {
+            var f = new List<string>();
+            int aurora = 0;
+            for (int semilla = 1; semilla <= 30; semilla++) if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Normal).Ganador == Bando.Aurora) aurora++;
+            int dificil = 0;
+            for (int semilla = 1; semilla <= 10; semilla++)
+            {
+                if (PartidaMoba(semilla, Dificultad.Dificil, Dificultad.Normal).Ganador == Bando.Aurora) dificil++;
+                if (PartidaMoba(semilla, Dificultad.Normal, Dificultad.Dificil).Ganador == Bando.Ceniza) dificil++;
+            }
+            UnityEngine.Debug.Log($"[Moba] equilibrio: Aurora {aurora}/30, dificil contra normal {dificil}/20");
+            if (aurora < 11 || aurora > 19) f.Add($"Aurora gano {aurora} de 30");
+            if (dificil < 14) f.Add($"dificil gano solo {dificil} de 20 contra normal");
+            return f;
+        }
+
+        [Coherencia("COH-MOBA-09 el jugador elige que habilidad sube y la niebla oculta a quien esta lejos")]
+        static List<string> MobaEleccionYNiebla()
+        {
+            var f = new List<string>();
+            var s = new SimMoba(3, new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 0, 1 }, Dificultad.Normal, Dificultad.Normal);
+            var yo = s.Heroes[1];
+            yo.Bot.Activo = false; yo.ElijeSusRangos = true;
+            s.Experiencia(yo, yo.ParaSubir);
+            if (SimMoba.PuntosLibres(yo) != 1) f.Add("al subir no queda un punto libre");
+            if (s.SubirRango(yo, 3)) f.Add("la definitiva se pudo tomar en nivel 2");
+            if (s.SubirRango(yo, 0)) f.Add("Q paso a rango 2 en nivel 2");
+            if (!s.SubirRango(yo, 1) || yo.Rangos[1] != 1 || SimMoba.PuntosLibres(yo) != 0) f.Add("no se pudo elegir W en nivel 2");
+            s.Experiencia(yo, 100000);
+            s.RepartirPuntos(yo);
+            if (SimMoba.PuntosLibres(yo) != 0 || yo.Rangos[3] != 3) f.Add("repartir deja puntos sin usar: " + string.Join(",", yo.Rangos));
+            var rival = s.Heroes[5];
+            if (s.Visible(rival, Bando.Aurora)) f.Add("se ve al rival en su base desde la otra punta");
+            rival.Pos = yo.Pos + new UnityEngine.Vector2(5f, 0f);
+            if (!s.Visible(rival, Bando.Aurora)) f.Add("no se ve al rival que esta al lado");
+            if (!s.Visible(s.Nucleos[1], Bando.Aurora)) f.Add("las estructuras deben conocerse siempre");
+            return f;
+        }
+
         [Coherencia("COH-MOBA-06 escena en la build y boton en el menu")]
         static string MobaEscena()
             => !EditorBuildSettings.scenes.Any(x => x.enabled && x.path == BuilderMoba.Ruta) ? "SC_Moba no esta en la build" : null;

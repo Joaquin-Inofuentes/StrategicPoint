@@ -125,6 +125,7 @@ namespace SP.Zombis.Olas
             Chapas = FormulaDeOlas.ChapasIniciales;
             Reloj = SegundosDePreparacion;
             Estado = EstadoDeOlas.Preparacion;
+            SP.Tutorial.Modos.ModoBestiario.Iniciar(this);
         }
 
         void Hornear()
@@ -390,7 +391,7 @@ namespace SP.Zombis.Olas
             for (int i = 0; i < Jugadores; i++)
             {
                 var s = Supervivientes[i];
-                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
+                cegado[i] = Salmuera.Secar(cegado[i], dt, i);
                 if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no gastan chapas
                 var antes = s.Estado;
                 s.Paso(dt);

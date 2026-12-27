@@ -28,6 +28,19 @@ namespace SP.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // Player de Linux chico (menu, carga y las tres misiones) para probar lo que el Editor no ve: shaders y codigo recortados.
+        // Correrlo: Logs/veh_build/misiones.x86_64 -secuenciarecorrido <carpeta>
+        public static void ConstruirPlayerDePrueba()
+        {
+            var escenas = new List<string> { "Assets/_Project/Scenes/SC_MainMenu.unity", "Assets/_Project/Scenes/SC_Loading.unity" };
+            for (int i = 0; i < Catalogo.Escenas.Length; i++) escenas.Add(Ruta(i));
+            var informe = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            { scenes = escenas.ToArray(), locationPathName = "Logs/veh_build/misiones.x86_64", target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
+            var r = informe.summary;
+            Debug.Log($"[Secuencias] build {r.result}, {r.totalErrors} errores, {r.totalSize / (1024 * 1024)} MB");
+            EditorApplication.Exit(r.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
         // Con -secuenciaauto <carpeta> juega las tres seguidas y cierra (necesita dispositivo grafico para las capturas).
         public static void JugarTodas()
         {

@@ -20,6 +20,37 @@ namespace SP.EditorTools
         static float informe, limite, foto;
         static int fotos;
         static bool sembrada;
+        // Medicion: cuantos soldados a pie (sin los defensores) no se movieron en la ventana, y el mayor rato sin novedades.
+        const float Ventana = 5f;
+        static float muestra, ultimaNovedad, mayorSequia, trabadaDesde = -1f, mayorTrabada;
+        static int plantados, medidos, novedades;
+        static readonly System.Collections.Generic.Dictionary<int, Vector3> antesEn = new System.Collections.Generic.Dictionary<int, Vector3>();
+
+        static void Medir(BanderaDirector d, float t)
+        {
+            var p = d.Partida;
+            int n = p.Tomas(TeamId.Player) + p.Tomas(TeamId.Enemy) + p.Devoluciones(TeamId.Player) + p.Devoluciones(TeamId.Enemy)
+                  + p.CapturasTotales(TeamId.Player) + p.CapturasTotales(TeamId.Enemy);
+            if (n != novedades || p.Fase == FaseDeBandera.Intermedio) { novedades = n; ultimaNovedad = t; }
+            mayorSequia = Mathf.Max(mayorSequia, t - ultimaNovedad);
+            bool trabada = p.De(TeamId.Player).Estado == EstadoDeEstandarte.Llevado && p.De(TeamId.Enemy).Estado == EstadoDeEstandarte.Llevado;
+            if (!trabada) trabadaDesde = -1f;
+            else { if (trabadaDesde < 0f) trabadaDesde = t; mayorTrabada = Mathf.Max(mayorTrabada, t - trabadaDesde); }
+            if (t < muestra) return;
+            muestra = t + Ventana;
+            var ahora = new System.Collections.Generic.Dictionary<int, Vector3>();
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (s.Brain != null && s.Brain.MontadoEnVehiculo) continue;
+                ahora[s.Id] = s.transform.position;
+                if (p.Fase == FaseDeBandera.Intermedio || d.RolDe(s) == RolDeBandera.Defensor || !antesEn.TryGetValue(s.Id, out var antes)) continue;
+                medidos++;
+                if ((s.transform.position - antes).sqrMagnitude < 1f) plantados++;
+            }
+            antesEn.Clear();
+            foreach (var par in ahora) antesEn[par.Key] = par.Value;
+        }
         static readonly System.Collections.Generic.HashSet<string> vistas = new System.Collections.Generic.HashSet<string>();
 
         static string Arg(string nombre, string porDefecto = null)
@@ -54,8 +85,9 @@ namespace SP.EditorTools
                 Application.runInBackground = true;
                 Time.captureDeltaTime = 0.05f;
                 EditorApplication.QueuePlayerLoopUpdate();
-                if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(1234); }
+                if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
                 float t = Time.timeSinceLevelLoad;
+                Medir(d, t);
                 if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Fotos(d, t);
                 // La pantalla de victoria detiene el tiempo del juego: la espera va por reloj real.
@@ -65,12 +97,21 @@ namespace SP.EditorTools
                     if (foto == 0f) { foto = real; return; }
                     if (real < foto + 2f) return;
                     Informar(d, $"[Partida] FIN gana {p.Ganador}");
+                    Debug.Log($"[Partida] MEDIDA caidos={d.Caidos[(int)TeamId.Player]}-{d.Caidos[(int)TeamId.Enemy]} plantados={(medidos > 0 ? 100f * plantados / medidos : 0f):0}% mayorSequia={mayorSequia:0}s mayorEmpateTrabado={mayorTrabada:0}s aguanteRival={d.aguanteDelRival}");
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Foto(d, "fin", false);
                     Salir(0);
                     return;
                 }
             }
             if (EditorApplication.timeSinceStartup > limite) { Debug.Log("[Partida] sin terminar"); Salir(2); }
+        }
+
+        // Al entrar en Play desde el editor la primera escena no llega como Single y el fondo no se pone solo (en el juego si).
+        static void PonerFondoDeMinimapa()
+        {
+            var nombre = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            var fondo = Resources.Load<GameObject>(SP.Presentation.FondoDeMinimapa.Carpeta + nombre);
+            if (fondo != null && GameObject.Find(nombre) == null) UnityEngine.Object.Instantiate(fondo).name = fondo.name;
         }
 
         static void Informar(BanderaDirector d, string que)

@@ -53,6 +53,13 @@ namespace SP.Moba
             yo.Bot.Activo = true;
             juego.Presentar(0.05f);
             yield return Foto("02_inicio");
+            // Subida de nivel manejada por una persona: aparecen los botones "+" y el punto queda libre hasta elegir.
+            yo.Bot.Activo = false;
+            sim.Experiencia(yo, yo.ParaSubir);
+            juego.Presentar(0.05f);
+            yield return Foto("02b_elegir_habilidad");
+            sim.RepartirPuntos(yo);
+            yo.Bot.Activo = true;
             var minutos = 0f;
             float proximoInforme = 120f;
             Unidad torreVista = null;

@@ -142,7 +142,9 @@ namespace SP.Secuencias
         protected virtual void AnimarPlano(bool final, int indice, float k, float dt) { }
         protected virtual bool Perdio(out string motivo) { motivo = "Te derribaron"; return Vida <= 0f; }
 
-        protected void En(float avance, Action crear) => apariciones.Add(new Aparicion { Avance = avance, Crear = crear });
+        // La semilla corre cada aparicion unos metros: dos semillas no juegan la misma persecucion.
+        protected void En(float avance, Action crear) =>
+            apariciones.Add(new Aparicion { Avance = Mathf.Max(0f, avance + ((float)azar.NextDouble() * 2f - 1f) * 14f), Crear = crear });
 
         // ------------------------------------------------------------ armado
         public void Armar()
@@ -296,7 +298,7 @@ namespace SP.Secuencias
 
         void Volver()
         {
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             Avance = PuntoActual > 0 ? PuntosDeControl[PuntoActual - 1] : 0f;
             proxima = 0;
@@ -311,7 +313,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
-            foreach (var b in Blancos) Piezas.Borrar(b.T.gameObject);
+            foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
             fogonazo.enabled = false;
             Hud.Cine(true);
@@ -368,7 +370,8 @@ namespace SP.Secuencias
         {
             fogonazo.enabled = false;
             proximoTiro -= dt;
-            Calor = Mathf.Max(0f, Calor - dt * 0.42f);
+            // Con el gatillo apretado casi no enfria: unos segundos de fuego seguido la recalientan.
+            Calor = Mathf.Max(0f, Calor - dt * (c.Disparar && !Recalentado ? 0.1f : 0.42f));
             if (Recalentado && Calor < 0.35f) Recalentado = false;
             var blanco = EnLaMira(out float dist);
             Hud.Mira(blanco != null);
@@ -380,11 +383,19 @@ namespace SP.Secuencias
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;
-            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.035f);
+            Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.055f);
             if (blanco == null) return;
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
             if (blanco.Vida <= 0f) Destruir(blanco);
+        }
+
+        // Sale de la partida sin contar como blanco destruido (se escapo, quedo atras o se reinicia el tramo).
+        protected void Retirar(Blanco b)
+        {
+            b.Vivo = false;
+            if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject);
+            if (b.T != null) Piezas.Borrar(b.T.gameObject);
         }
 
         public void Destruir(Blanco b)
@@ -415,7 +426,7 @@ namespace SP.Secuencias
                 b.Edad += dt;
                 b.Mover?.Invoke(b, dt);
                 if (!b.Vivo) continue;
-                if (!b.Persistente && b.T.position.z < Avance - 40f) { b.Vivo = false; if (b.Marca != null) Piezas.Borrar(b.Marca.gameObject); Piezas.Borrar(b.T.gameObject); continue; }
+                if (!b.Persistente && b.T.position.z < Avance - 40f) { Retirar(b); continue; }
                 if (b.Cadencia <= 0f) continue;
                 float d = Vector3.Distance(b.Posicion, Camara.transform.position);
                 if (b.Aviso < 0f)
@@ -435,7 +446,7 @@ namespace SP.Secuencias
                 b.Aviso = -1f; b.Reloj = b.Cadencia / SP.Adaptativa.Adaptacion.Agresividad;
                 Piezas.Borrar(b.Marca.gameObject);
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva * SP.Adaptativa.Adaptacion.Punteria;
-                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.09f);
+                Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
                 if (b.AlEscoltado) HerirEscoltado(b.Dano * SP.Adaptativa.Adaptacion.Dano);
                 else if (pega) Herir(b.Dano * SP.Adaptativa.Adaptacion.Dano);
@@ -484,6 +495,7 @@ namespace SP.Secuencias
 
         protected void Disparo(Vector3 a, Vector3 b, Material m, float ancho)
         {
+            SP.Vfx.VfxModos.Tiro(a, b);
             Trazo t = null;
             foreach (var x in trazos) if (x.Queda <= 0f) { t = x; break; }
             if (t == null)
@@ -546,8 +558,10 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         void Update()
         {

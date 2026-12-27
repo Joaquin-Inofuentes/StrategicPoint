@@ -8,6 +8,7 @@ namespace SP.Secuencias
     // Persecucion por el rio con el arma de proa: escoltas, nidos en la orilla, minas, y al final la barcaza que se lleva los codigos.
     public sealed class MisionLancha : Secuencia
     {
+        protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoLancha.Iniciar(this);
         public override string Id => "lancha";
         public override string Titulo => "RÍO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
@@ -155,7 +156,7 @@ namespace SP.Secuencias
                 if (yo.Edad > 16f) distancia -= 14f * dt;   // se rinde y queda atras
                 float x = Mathf.Clamp(carril + Mathf.Sin(yo.Edad * 0.9f + edad0) * 4f, -MedioRio + 2f, MedioRio - 2f);
                 t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 4f) * 0.08f), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 0.9f + edad0) * 9f));
-                if (z < Avance - 6f) Destruir(yo);
+                if (z < Avance - 6f) Retirar(yo);
                 Estela(Punto(z - 2.6f, x, 0.05f));
             };
             Sumar(b);
@@ -203,7 +204,7 @@ namespace SP.Secuencias
             b.Mover = (yo, dt) =>
             {
                 t.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
-                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Destruir(yo); }
+                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
             };
             b.AlMorir = _ => m.Tocada = true;
             Sumar(b);
@@ -257,7 +258,9 @@ namespace SP.Secuencias
 
         protected override void PonerCamara(float dt)
         {
-            var q = Quaternion.Euler(-elevacion, rumbo, 0f);
+            // El oleaje mueve la mira (salvo con horizonte estable), sin sacarla del arco.
+            float ola = Comodidad ? 0f : Mathf.Sin(Tiempo * 2.1f) * 0.8f;
+            var q = Quaternion.Euler(-Mathf.Clamp(elevacion + ola, LimiteDeElevacion.x, LimiteDeElevacion.y), rumbo, 0f);
             // De pie detras del arma de proa: el cañon gira con la mira.
             Vector3 arma = lancha.position + Vector3.up * 1.7f + Vector3.forward * 0.5f;
             if (Comodidad) arma.y = 1.7f;

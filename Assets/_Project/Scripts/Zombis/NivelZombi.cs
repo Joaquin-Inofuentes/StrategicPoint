@@ -640,7 +640,7 @@ namespace SP.Zombis
             var guia = Automatico || !Supervivientes[0].Vivo ? Lider() : null;
             for (int i = 0; i < 4; i++)
             {
-                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
+                cegado[i] = Salmuera.Secar(cegado[i], dt, i);
                 if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
             }
             for (int i = 0; i < 4; i++)
@@ -659,6 +659,7 @@ namespace SP.Zombis
             porRetirar.Clear();
             foreach (var e in Especiales) { e.Paso(dt, Supervivientes); if (e.Muerto > HordaZombi.SegundosDeCuerpoEnElPiso) porRetirar.Add(e); }
             foreach (var e in porRetirar) { e.Retirar(); Especiales.Remove(e); contadas.Remove(e); Destruir(e.gameObject); }
+            SP.Bestiario.BestiarioEnCampana.Paso(this, dt);   // apagado de fabrica
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {

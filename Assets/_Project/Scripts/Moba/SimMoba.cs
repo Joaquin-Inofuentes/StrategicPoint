@@ -447,6 +447,55 @@ namespace SP.Moba
             return DatosMoba.NivelMaximo;
         }
 
+        public static int PuntosLibres(UnidadHeroe h) => h.NivelDeHeroe - h.Rangos[0] - h.Rangos[1] - h.Rangos[2] - h.Rangos[3];
+
+        // Una habilidad normal no pasa de la mitad del nivel (hacia arriba) ni de 4; la definitiva se abre en 5, 9 y 13.
+        public static bool PuedeSubir(UnidadHeroe h, int i)
+        {
+            if (PuntosLibres(h) <= 0) return false;
+            int n = h.NivelDeHeroe;
+            int tope = i == 3 ? (n >= 13 ? 3 : n >= 9 ? 2 : n >= 5 ? 1 : 0) : Mathf.Min(4, (n + 1) / 2);
+            return h.Rangos[i] < tope;
+        }
+
+        public bool SubirRango(UnidadHeroe h, int i)
+        {
+            if (!PuedeSubir(h, i)) return false;
+            h.Rangos[i]++;
+            return true;
+        }
+
+        // Lo que conviene cuando no elige nadie: la definitiva apenas se puede y, si no, el orden Q, E, W.
+        public int RangoSugerido(UnidadHeroe h)
+        {
+            if (PuedeSubir(h, 3)) return 3;
+            var meta = new int[3];
+            meta[0] = 1;
+            foreach (int i in ordenDeRangos)
+                if (++meta[i] > h.Rangos[i] && PuedeSubir(h, i)) return i;
+            for (int i = 0; i < 3; i++) if (PuedeSubir(h, i)) return i;
+            return -1;
+        }
+
+        public void RepartirPuntos(UnidadHeroe h)
+        {
+            for (int i = RangoSugerido(h); i >= 0 && SubirRango(h, i); i = RangoSugerido(h)) { }
+        }
+
+        // ------------------------------------------------------------ vision (niebla de guerra del jugador; los bots ven todo)
+        public static float Vision(Unidad u)
+            => u.Tipo == TipoDeUnidad.Heroe ? 18f : u.Tipo == TipoDeUnidad.Nucleo ? 22f : u.Tipo == TipoDeUnidad.Torre ? 16f : 12f;
+
+        public bool Visible(Vector2 p, Bando b)
+        {
+            foreach (var a in Unidades)
+                if (a.Viva && a.Bando == b) { float r = Vision(a); if ((a.Pos - p).sqrMagnitude <= r * r) return true; }
+            return false;
+        }
+
+        // Las estructuras se conocen siempre; lo demas del otro lado, solo si alguien propio lo tiene cerca.
+        public bool Visible(Unidad u, Bando b) => u.Bando == b || u.EsEstructura || Visible(u.Pos, b);
+
         public void Experiencia(UnidadHeroe h, int xp)
         {
             if (h.NivelDeHeroe >= DatosMoba.NivelMaximo) return;
@@ -455,14 +504,7 @@ namespace SP.Moba
             {
                 h.Experiencia -= h.ParaSubir;
                 h.NivelDeHeroe++;
-                // La definitiva en 5, 9 y 13; el resto reparte Q, E, W.
-                int n = h.NivelDeHeroe;
-                if (n == 5 || n == 9 || n == 13) h.Rangos[3]++;
-                else
-                {
-                    int usados = h.Rangos[0] + h.Rangos[1] + h.Rangos[2];
-                    if (usados < ordenDeRangos.Length) h.Rangos[ordenDeRangos[usados]]++;
-                }
+                if (!h.ElijeSusRangos || h.Bot.Activo) RepartirPuntos(h);
                 Recalcular(h);
                 Emitir(TipoDeEvento.SubeNivel, h.Pos, DatosMoba.ColoresDeBando[(int)h.Bando], u: h);
             }
