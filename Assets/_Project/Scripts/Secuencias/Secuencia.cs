@@ -130,7 +130,11 @@ namespace SP.Secuencias
         readonly List<Aparicion> apariciones = new List<Aparicion>();
         int proxima;
 
-        sealed class Efecto { public Transform T; public float Edad, Vida, Escala0, Escala1; public Vector3 Velocidad; public float Gravedad; }
+        sealed class Efecto { public Transform T; public float Edad, Vida, Escala0, Escala1; public Vector3 Velocidad; public float Gravedad; public bool Cubo; }
+        // Las particulas apagadas se guardan y se vuelven a usar: en combate no se crean ni se destruyen objetos por particula.
+        readonly Stack<Transform> cubosLibres = new Stack<Transform>(), bolasLibres = new Stack<Transform>();
+        public int ParticulasCreadas { get; private set; }
+        public int ParticulasPedidas { get; private set; }
         readonly List<Efecto> efectos = new List<Efecto>();
         sealed class Trazo { public LineRenderer L; public float Queda; }
         readonly List<Trazo> trazos = new List<Trazo>();
@@ -526,9 +530,23 @@ namespace SP.Secuencias
         protected void Particula(Vector3 pos, float e0, float e1, float vida, Vector3 vel, Material m, float gravedad = 0f, bool cubo = false)
         {
             if (efectos.Count > 220) return;
-            var t = cubo ? Piezas.Caja(mundo, "Fx", pos, Vector3.one, m).transform : Piezas.Bola(mundo, "Fx", pos, 0.5f, m).transform;
+            ParticulasPedidas++;
+            var libres = cubo ? cubosLibres : bolasLibres;
+            Transform t;
+            if (libres.Count > 0)
+            {
+                t = libres.Pop();
+                t.GetComponent<MeshRenderer>().sharedMaterial = m;
+                t.gameObject.SetActive(true);
+            }
+            else
+            {
+                t = cubo ? Piezas.Caja(mundo, "Fx", pos, Vector3.one, m).transform : Piezas.Bola(mundo, "Fx", pos, 0.5f, m).transform;
+                ParticulasCreadas++;
+            }
+            t.position = pos;
             t.localScale = Vector3.one * e0;
-            efectos.Add(new Efecto { T = t, Vida = vida, Escala0 = e0, Escala1 = e1, Velocidad = vel, Gravedad = gravedad });
+            efectos.Add(new Efecto { T = t, Vida = vida, Escala0 = e0, Escala1 = e1, Velocidad = vel, Gravedad = gravedad, Cubo = cubo });
         }
 
         Vector3 AlAzar() => new Vector3((float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f, (float)azar.NextDouble() * 2f - 1f);
@@ -550,7 +568,7 @@ namespace SP.Secuencias
             {
                 var e = efectos[i];
                 e.Edad += dt;
-                if (e.Edad >= e.Vida) { Piezas.Borrar(e.T.gameObject); efectos.RemoveAt(i); continue; }
+                if (e.Edad >= e.Vida) { e.T.gameObject.SetActive(false); (e.Cubo ? cubosLibres : bolasLibres).Push(e.T); efectos.RemoveAt(i); continue; }
                 float k = e.Edad / e.Vida;
                 e.Velocidad.y -= e.Gravedad * dt;
                 e.T.position += e.Velocidad * dt;

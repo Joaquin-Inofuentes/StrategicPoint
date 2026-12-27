@@ -538,6 +538,17 @@ namespace SP.EditorTools
             return Secuencia.ElegirSemilla(true) == Secuencia.SemillaDePrueba ? null : "el piloto automatico no usa la semilla de prueba";
         }
 
+        static string Reusa<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            Volar(s, () => s.Tiempo >= 90f || s.Fase == FaseDeSecuencia.Final, true);
+            return s.ParticulasPedidas > s.ParticulasCreadas * 4 && s.ParticulasCreadas <= 440 ? null
+                : $"{s.Id}: {s.ParticulasCreadas} objetos para {s.ParticulasPedidas} particulas";
+        });
+
+        [Coherencia("TOT-SEC-PARTICULAS las particulas se reutilizan y no pasan de su tope")]
+        static List<string> SecuenciasParticulas() =>
+            new[] { Reusa<MisionMoto>(), Reusa<MisionLancha>(), Reusa<MisionArtillero>() }.Where(x => x != null).ToList();
+
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>
         {
