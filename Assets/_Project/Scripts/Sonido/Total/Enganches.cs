@@ -6,7 +6,7 @@ namespace SP.Sonido
     // Un metodo por modulo: desde cada modo se llama una linea y la traduccion evento -> sonido queda aca.
     public static class SonidosDeMoba
     {
-        public static void Empezar() => AudioTotal.Lecho(SonidoTotal.LechoCampo);
+        public static void Empezar() { AudioTotal.Lecho(SonidoTotal.LechoCampo); AudioTotal.Musica(SonidoTotal.MusicaMoba); }
 
         public static SonidoTotal De(Moba.FormaDeHabilidad f)
         {
@@ -32,7 +32,7 @@ namespace SP.Sonido
         }
 
         public static void Compra() => AudioTotal.Tocar(SonidoTotal.MobaCompra, 0.7f);
-        public static void Fin(bool gane) => AudioTotal.Tocar(gane ? SonidoTotal.Victoria : SonidoTotal.Derrota);
+        public static void Fin(bool gane) { AudioTotal.Musica(null); AudioTotal.Tocar(gane ? SonidoTotal.Victoria : SonidoTotal.Derrota); }
 
         // Eventos de la simulacion que no tenian sonido (o lo tenian generico). 'cerca' va de 0 a 1.
         public static void Evento(in Moba.Evento e, Moba.Unidad yo, float cerca)
@@ -86,6 +86,7 @@ namespace SP.Sonido
 
     public static class SonidosDeSecuencia
     {
+        public static void Cine(bool si) => AudioTotal.Musica(si ? SonidoTotal.MusicaCine : (SonidoTotal?)null);
         public static void AvisoEnemigo(bool cohete, Vector3 donde) => AudioTotal.TocarEn(cohete ? SonidoTotal.AvisoCohete : SonidoTotal.AvisoEnemigo, donde, 0.8f, 200f);
         public static void PuntoDeControl() => AudioTotal.Tocar(SonidoTotal.PuntoDeControl);
         public static void Recalentado() => AudioTotal.Tocar(SonidoTotal.Recalentado, 0.7f);

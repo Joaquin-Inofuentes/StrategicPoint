@@ -187,6 +187,7 @@ namespace SP.Secuencias
             Fase = FaseDeSecuencia.Intro;
             plano = 0; enPlano = 0f;
             Hud.Cine(true);
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Dibujar(0f, 0f);
         }
 
@@ -215,6 +216,7 @@ namespace SP.Secuencias
         public void TerminarCinematica()
         {
             Hud.Cine(false);
+            SP.Sonido.SonidosDeSecuencia.Cine(false);
             if (Fase == FaseDeSecuencia.Intro) { Fase = FaseDeSecuencia.Jugando; Hud.Cartel(Objetivo, 4f); PonerCamara(0f); }
             else if (Fase == FaseDeSecuencia.Final)
             {
@@ -315,6 +317,7 @@ namespace SP.Secuencias
             Blancos.Clear();
             fogonazo.enabled = false;
             SP.Sonido.SonidosDeSecuencia.Ganada();
+            SP.Sonido.SonidosDeSecuencia.Cine(true);
             Hud.Cine(true);
             Dibujar(0f, 0f);
             GameLog.Line($"[Secuencia] {Id}: completada en {Tiempo:0}s, bajas {Bajas}, caidas {Caidas}");

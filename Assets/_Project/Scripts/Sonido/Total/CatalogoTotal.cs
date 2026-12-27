@@ -19,7 +19,9 @@ namespace SP.Sonido
         // comunes
         Victoria, Derrota,
         // lechos en lazo (evitan silencios con juego activo)
-        LechoCampo, LechoSala
+        LechoCampo, LechoSala,
+        // musica calma en lazo (sin percusion: el proyecto no lleva musica de accion)
+        MusicaMoba, MusicaCine
     }
 
     public struct FichaDeSonido
@@ -85,6 +87,8 @@ namespace SP.Sonido
                 case SonidoTotal.Interaccion: return F(0.2f, 0.4f, 1, 1);
                 case SonidoTotal.Victoria:
                 case SonidoTotal.Derrota: return F(1.2f, 2f, 2, 1, 1f);
+                case SonidoTotal.MusicaMoba:
+                case SonidoTotal.MusicaCine: return F(15.9f, 16.1f, 1, 1, 0f, true);
                 default: return F(7.9f, 8.1f, 1, 1, 0f, true);   // lechos
             }
         }

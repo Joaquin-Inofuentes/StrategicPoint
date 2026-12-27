@@ -77,6 +77,17 @@ namespace SP.Sonido
         static float Campana(float f, float t) => S(f, t) + 0.4f * S(f * 2.76f, t) + 0.15f * S(f * 5.4f, t);
         static float Metal(float f, float t) => S(f, t) + 0.5f * S(f * 2f, t) + 0.25f * S(f * 3f, t);
 
+        // Cuatro acordes de 4 s (16,5 s con la cola del cruce); 'pulso' = notas sueltas por segundo.
+        static float[] Tema(float[] raices, bool[] mayor, float pulso) => Onda(16.5f, t =>
+        {
+            int k = (int)(t / 4f) % raices.Length;
+            float en = t % 4f, f = raices[k], tercera = f * (mayor[k] ? 1.26f : 1.189f), quinta = f * 1.498f;
+            float colchon = (S(f, t) + 0.7f * S(tercera, t) + 0.6f * S(quinta, t) + 0.25f * S(f * 2.003f, t)) * Mathf.Clamp01(en * 1.6f) * Mathf.Clamp01((4f - en) * 1.6f);
+            int n = (int)(en * pulso);
+            float nota = (n % 3 == 0 ? f : n % 3 == 1 ? quinta : tercera) * 2f, desde = en - n / pulso;
+            return colchon * 0.4f + S(nota, desde) * 0.5f * Mathf.Clamp01(desde * 80f) * Mathf.Exp(-3.5f * desde);
+        });
+
         public static float[] Muestras(SonidoTotal s)
         {
             var r = new Ruido(1000 + (int)s * 37);
@@ -151,6 +162,10 @@ namespace SP.Sonido
                 case SonidoTotal.Derrota: d = Notas(0.3f, 0.9f, 2f, Metal, 330f, 311f, 247f, 165f); break;
 
                 // Lechos de 8 s: la costura se funde sola (ver Cerrar).
+                // La menor, fa, do, sol: un colchon con notas sueltas.
+                case SonidoTotal.MusicaMoba: d = Tema(new[] { 220f, 174.6f, 261.6f, 196f }, new[] { false, true, true, true }, 2f); break;
+                // Re menor, si bemol, fa, do: mas grave y lento.
+                case SonidoTotal.MusicaCine: d = Tema(new[] { 146.8f, 116.5f, 174.6f, 130.8f }, new[] { false, true, true, true }, 1f); break;
                 case SonidoTotal.LechoCampo: d = Onda(8.5f, t => r.Grave(0.04f) * (1f + 0.4f * S(0.25f, t)) + 0.01f * S(4100f, t) * Mathf.Max(0f, S(0.875f, t)) * Mathf.Max(0f, S(11f, t))); break;
                 default: d = Onda(8.5f, t => 0.35f * S(98f, t) + 0.25f * S(147f, t) * (1f + S(0.25f, t)) * 0.5f + r.Grave(0.01f) * 0.6f); break;
             }

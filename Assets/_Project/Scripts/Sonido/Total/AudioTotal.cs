@@ -56,7 +56,7 @@ namespace SP.Sonido
 
         readonly AudioSource[] fuentes = new AudioSource[RepartoDeVoces.Tope];
         readonly RepartoDeVoces reparto = new RepartoDeVoces();
-        AudioSource lecho;
+        AudioSource lecho, musica;
         float radioHasta;
         bool bajando;
 
@@ -105,7 +105,7 @@ namespace SP.Sonido
             var canal = CatalogoTotal.De(s).EsAviso ? SfxChannel.Sfx : SfxChannel.Ui;
             float v = Mathf.Clamp01(volumen * AudioDirector.GainFor(canal)) * AudioDirector.MargenDeSfx;
             if (v <= 0f) return;
-            int i = host.reparto.Pedir(s, Time.unscaledTime, clip.length);
+            int i = host.reparto.Pedir(s, Ahora, clip.length);
             if (i < 0) return;
             var a = host.fuentes[i] != null ? host.fuentes[i] : host.fuentes[i] = host.Nueva("Voz" + i);
             a.Stop();
@@ -129,18 +129,35 @@ namespace SP.Sonido
             host.lecho.Play();
         }
 
+        // Musica calma en lazo; null = callarla. Sale por el canal de musica de las opciones.
+        public static void Musica(SonidoTotal? s, float volumen = 0.9f)
+        {
+            if (!Application.isPlaying) return;
+            var host = Actual;
+            if (!s.HasValue) { if (host.musica != null) host.musica.Stop(); return; }
+            if (host.musica == null) host.musica = host.Nueva("Musica");
+            var clip = SintesisTotal.Clip(s.Value);
+            if (host.musica.clip == clip && host.musica.isPlaying) return;
+            host.musica.clip = clip; host.musica.loop = true; host.musica.spatialBlend = 0f;
+            host.musica.volume = volumen * AudioDirector.GainFor(SfxChannel.Music);
+            host.musica.Play();
+        }
+
+        // Con captura cuadro a cuadro el reloj real no sigue al audio grabado.
+        static float Ahora => Time.captureFramerate > 0 ? Time.time : Time.unscaledTime;
+
         // La voz o la radio baja todo lo demas mientras dura. 'voz' queda afuera de la baja.
         public static void Radio(AudioSource voz, float segundos)
         {
             if (!Application.isPlaying) return;
             if (voz != null) voz.ignoreListenerVolume = true;
             var host = Actual;
-            host.radioHasta = Mathf.Max(host.radioHasta, Time.unscaledTime + segundos);
+            host.radioHasta = Mathf.Max(host.radioHasta, Ahora + segundos);
         }
 
         void LateUpdate()
         {
-            if (Time.unscaledTime < radioHasta) { bajando = true; AudioListener.volume = Mathf.Min(AudioListener.volume, BajaPorRadio); }
+            if (Ahora < radioHasta) { bajando = true; AudioListener.volume = Mathf.Min(AudioListener.volume, BajaPorRadio); }
             else if (bajando)
             {
                 AudioListener.volume = Mathf.MoveTowards(AudioListener.volume, AudioDucking.UserVolumeCeiling, Time.unscaledDeltaTime / SegundosDeSubida);
