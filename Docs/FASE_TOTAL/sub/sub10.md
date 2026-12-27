@@ -55,7 +55,26 @@ está medido.
 | `Historia/GuionDeCampana.cs` | índices de fase de 3 avisos de radio (N3 y N4) |
 | `Editor/ChecksCoherencia.{Nivel3,NivelN4,AuditoriaR2}.cs` | fases esperadas |
 
+## Segunda tanda (pedida por el coordinador, sobre `coord-total`)
+
+### Alarma y sigilo del Nivel 4
+- Causa reproducida con `SondaA01` sin tocar nada: alarma a los 3,43 y 3,50 s (`Enemigo_Centinela_1 detecto a Soldado_1_Vega a 29 m`).
+  La escuadra abría fuego sola y el centinela oía el tiro (oído: 48 m).
+- Ahora: la escuadra está en alto el fuego hasta la alarma; la dan tus tiros a 48 m o menos de un centinela, un centinela herido,
+  un reflector, o un centinela que te ve durante 2 s (margen para callarlo con [F]). Una baja a cuchillo es silenciosa.
+  Custodios y guardias nuevos cuentan como centinelas.
+- Después: 60 s sin tocar nada, sin alarma. El piloto sí la dispara, porque tira desde lejos (no juega en sigilo).
+- Prueba nueva `COH-NIV-G-N4c`. El recorrido completo en sigilo a cuchillo **no** se jugó.
+
+### `COH-NIV-PC-02`
+La reanudación no estaba rota: la huida dejó de ser la fase 4 (hoy es la 6, por `planos` y `generador`). La prueba toma ahora el
+número con `d.IndiceDeFase(Nivel4_RefineriaEnLlamas.FaseDeHuida)` y sigue exigiendo `Huyendo`, `Alarma`, sin `Sigilo` y sin nota de sigilo.
+Está en verde.
+
+### Medición de N4
+82 s (antes 54 s), 5 s muertos, peor racha 2 s.
+
 ## Para el coordinador (no hecho, no es mío)
 - El rótulo ZAPADOR tras la placa de efectos es de la grabadora (`Assets/ZzGrabador/`).
-- N4: la alarma sigue saltando antes del primer tanque si la escuadra te sigue (`Enemigo_Centinela_1 detecto a Soldado_3_Doc a 28 m`).
 - La grabadora usa `GuiaDeNivel.Clave`: verá las fases nuevas `N3/puesto`, `N3/morteros`, `N4/planos`, `N4/generador` (no probado).
+- En `S/Operacion` (hoy de sub20) toqué `TanqueJefe.cs` (cartel cada 30 s) y `OperacionDirector.Infiltrar.cs` (mecha 10 s).
