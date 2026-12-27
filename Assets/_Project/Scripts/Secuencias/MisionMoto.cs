@@ -20,6 +20,8 @@ namespace SP.Secuencias
         protected override float UmbralDeEsquiva => 1.4f;
 
         const float MedioCamino = 5f;
+        // Por debajo de esta velocidad (frenando) un choque solo frena; por encima, dana mas cuanto mas rapido se va.
+        public const float VelocidadSinDano = 18f;
 
         public sealed class Obstaculo { public float Z, X, Ancho; public bool Saltable, Tocado; }
         public readonly List<Obstaculo> Obstaculos = new List<Obstaculo>();
@@ -160,7 +162,7 @@ namespace SP.Secuencias
                 z = Mathf.MoveTowards(z, objetivo, (velocidad + 12f) * dt);
                 x = Mathf.MoveTowards(x, carril + Mathf.Sin(yo.Edad * 1.4f) * 2f, 3f * dt);
                 t.SetPositionAndRotation(Punto(z, x), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 1.4f) * 14f));
-                if (yo.Edad > 14f || Avance > Meta - 40f) { x = Mathf.MoveTowards(x, carril * 9f, 9f * dt); if (Mathf.Abs(x) > 8f) Destruir(yo); }
+                if (yo.Edad > 14f || Avance > Meta - 40f) { x = Mathf.MoveTowards(x, carril * 9f, 9f * dt); if (Mathf.Abs(x) > 8f) Retirar(yo); }
             };
             Sumar(b);
         }
@@ -183,8 +185,9 @@ namespace SP.Secuencias
                 if (o.Tocado || o.Z < antes - 0.6f || o.Z > Avance + 0.6f) continue;
                 if (Mathf.Abs(Lateral - o.X) > o.Ancho || (o.Saltable && altura > 0.55f)) continue;
                 o.Tocado = true;
-                Herir(o.Saltable ? 15f : 18f);
-                velocidad = 12f;
+                float exceso = velocidad - VelocidadSinDano;
+                if (exceso > 0f) Herir(exceso * (o.Saltable ? 3f : 3.6f));
+                velocidad = Mathf.Min(velocidad, 12f);
                 Explosion(Punto(o.Z, Lateral, 0.6f), 0.7f);
             }
             Colocar(dt);

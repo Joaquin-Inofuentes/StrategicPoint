@@ -113,6 +113,9 @@ namespace SP.EditorTools
             RolesDeBandera.Asignar(TeamId.Player, p, tropa, 30f, o);
             var ladron = p.De(TeamId.Player).Posicion;
             if (cuantos(RolDeBandera.Recuperador) < 3 || o.Values.Any(x => x.Rol == RolDeBandera.Recuperador && x.Destino != ladron)) f.Add("no salen a recuperar");
+            // Las dos afuera (nadie puede anotar): nadie se queda cuidando la base vacia.
+            if (cuantos(RolDeBandera.Defensor) != 0 || cuantos(RolDeBandera.Recuperador) != tropa.Count - 1 - RolesDeBandera.Escoltas)
+                f.Add($"en el empate trabado quedan {cuantos(RolDeBandera.Defensor)} defensores y salen {cuantos(RolDeBandera.Recuperador)} a recuperar");
             return f;
         }
 
@@ -280,6 +283,66 @@ namespace SP.EditorTools
             var panel = PanelDeBandera.Mostrar(lienzo.transform);
             var botones = panel.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
             if (botones != 7) f.Add("botones del panel: " + botones);
+            return f;
+        }
+
+        // La tienda y las ordenes dicen lo que son en este modo; el rival entra con su aguante y tu bando como siempre.
+        [Coherencia("COH-CTF-09")]
+        static List<string> CtfRotulosYAguante()
+        {
+            var f = new List<string>();
+            var d = CtfEscenario();
+            try
+            {
+                var letras = new[] { "A", "B", "C", "D", "E" };
+                if (BanderaDirector.Rotulos.Boton.Length != 5 || BanderaDirector.Rotulos.Boton.Any(letras.Contains)) f.Add("los botones siguen con letras de Dominio");
+                // La barra de puestos de Dominio queda apagada (la reemplaza el marcador de banderas): no se lee.
+                var barras = d.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Barra").ToList();
+                if (barras.Any(b => b.gameObject.activeSelf)) f.Add("la barra A-E de Dominio se ve");
+                var textos = d.GetComponentsInChildren<UnityEngine.UI.Text>(true)
+                    .Where(t => !barras.Any(b => t.transform.IsChildOf(b))).Select(t => t.text).ToList();
+                foreach (var esperado in BanderaDirector.Rotulos.Boton)
+                    if (!textos.Contains(esperado)) f.Add("falta el boton " + esperado + " en la tienda");
+                if (textos.Any(letras.Contains)) f.Add("queda un rotulo A-E de Dominio en la interfaz");
+                d.TickBandera(0.25f);
+                int rival = Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * d.aguanteDelRival);
+                if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el rival no entra con su aguante");
+                if (CtfVivos(TeamId.Player).Any(s => s.Health.MaxHealth != TiendaDeUnidades.VidaDeSoldado)) f.Add("tu tropa cambio de vida");
+                for (int i = 0; i < 20; i++) d.TickBandera(0.25f);
+                if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el aguante se aplica dos veces o se pierde");
+            }
+            finally { d.Liberar(); }
+            return f;
+        }
+
+        // Los dos mapas vestidos, con el rio como agua y con su minimapa; la camara del piloto sigue al portador.
+        [Coherencia("COH-CTF-10")]
+        static List<string> CtfVestidoYCamara()
+        {
+            var f = new List<string>();
+            foreach (var nombre in AjustesDeBandera.Escenas)
+            {
+                if (Resources.Load<GameObject>(FondoDeMinimapa.Carpeta + nombre) == null) f.Add(nombre + ": sin minimapa horneado");
+                var escena = EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(nombre), OpenSceneMode.Single);
+                var todos = escena.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToList();
+                if (!todos.Any(t => t.name == VestidorDeNivel.NombreRaiz)) f.Add(nombre + ": sin vestir");
+                foreach (var t in todos.Where(t => t.name.StartsWith("Rio_")))
+                {
+                    var mr = t.GetComponent<MeshRenderer>();
+                    if (mr == null || !mr.enabled || mr.sharedMaterial == null || mr.sharedMaterial.name != "M_Bandera_Agua") { f.Add(nombre + ": " + t.name + " no se ve como agua"); break; }
+                }
+            }
+            var d = CtfEscenario();
+            try
+            {
+                var camara = d.gameObject.AddComponent<CamaraDeBandera>();
+                camara.Configurar(d);
+                var ladron = CtfVivos(TeamId.Player)[2];
+                CtfPoner(ladron, CtfNorte);
+                d.TickBandera(0.25f);
+                if (camara.Elegir() != ladron) f.Add("la camara no sigue al portador");
+            }
+            finally { d.Liberar(); }
             return f;
         }
     }

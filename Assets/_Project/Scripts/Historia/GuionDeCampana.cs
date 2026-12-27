@@ -177,8 +177,8 @@ namespace SP.Historia
                 Radio = new[]
                 {
                     new Aviso(13f, -1, Quien.Kes, "Pegados al blindado. Yo miro las alturas."),
-                    new Aviso(100f, 2, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
-                    new Aviso(200f, 3, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
+                    new Aviso(100f, 3, Quien.Tadeo, "Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido."),
+                    new Aviso(200f, 5, Quien.Aldana, "Puente limpio. La columna está en camino: esa orilla es de ustedes."),
                 },
                 Diario = "Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.",
             },
@@ -207,7 +207,7 @@ namespace SP.Historia
                 Radio = new[]
                 {
                     new Aviso(13f, -1, Quien.Aldana, "Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido."),
-                    new Aviso(120f, 4, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
+                    new Aviso(120f, 6, Quien.Vega, "Detonadores armados. Ahora sí: ¡corran!"),
                 },
                 Diario = "Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.",
             },

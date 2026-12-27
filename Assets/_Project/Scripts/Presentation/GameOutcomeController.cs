@@ -37,7 +37,7 @@ namespace SP.Presentation
         // suscripto ANTES de que ocurriera cada muerte de la partida.
         float startTime;
 
-        void Awake() { Registrar(); startTime = Time.time; }
+        void Awake() { Registrar(); startTime = Time.time; DaVinci.VFXFinal.View.Game.Lg09_MedallaLogroView.Arrinconada = false; }
 
         // La pantalla de resultado se diagrama en un lienzo de 960x540. Con match 0,5 un monitor ultra ancho (21:9) deja el lienzo
         // de ~466 de alto y los botones de abajo se salen; uno 5:4 deja la tabla de 820 mas ancha que el lienzo. Mientras el

@@ -27,6 +27,9 @@ namespace SP.Zombis
         protected virtual void EscribirCapitulo(BinaryWriter w) { }
         protected virtual void LeerCapitulo(BinaryReader r) { }
         protected virtual void AlCrearReplica(Infectado inf) { }
+        // Un cliente no rehornea al abrirse una puerta (una persona no lo necesita); un bot que juegue como cliente, si.
+        public void RehornearNavegacion() => Hornear();
+
         public virtual void PasoDeCliente(float dt) { PuertaInicio.Paso(dt); PuertaRefugio.Paso(dt); }
 
         public EstadoDeRed Capturar()
