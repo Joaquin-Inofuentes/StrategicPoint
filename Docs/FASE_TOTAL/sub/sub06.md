@@ -9,4 +9,6 @@ Para que el coordinador resuelva choques al fusionar. Todo lo demás está en `S
 | `S/UI/CirculoDeProgreso.cs` | `public static void Precalentar()` (1 línea) | Lo mismo |
 | `S/Moba/HudMoba.cs` (módulo de la principal) | `PintarMinimapa` reusa `pixMini`; repintado cada 0,1 s (3 líneas) | Clonaba 90 KB por cuadro y el freno ponía `proximoMini = 0` |
 
+| `S/Core/NavMeshViva.cs` | `HilosDeHorneado = 1` en el rehorneado (4 líneas) | Con todos los hilos la física esperaba: cuadros de 200-300 ms |
+
 Las cuatro cosas están medidas en `Docs/FASE_TOTAL/rendimiento.md`.

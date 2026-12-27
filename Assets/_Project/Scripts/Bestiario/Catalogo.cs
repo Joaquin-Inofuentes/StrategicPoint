@@ -125,6 +125,12 @@ namespace SP.Bestiario
             return lista;
         }
 
+        public static FichaDeEnemigo Por(string id)
+        {
+            foreach (var f in Todos) if (f.Id == id) return f;
+            return null;
+        }
+
         static T E<T>(string v) where T : struct => (T)Enum.Parse(typeof(T), v, false);
     }
 }
