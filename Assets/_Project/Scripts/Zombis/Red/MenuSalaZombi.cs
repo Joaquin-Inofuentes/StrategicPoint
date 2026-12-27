@@ -50,7 +50,7 @@ namespace SP.Zombis
             lista = Texto("Lista", 20, new Vector2(0f, 45f), new Vector2(700f, 110f), Color.white);
             crear = Boton("CrearSala", "CREAR SALA", -225f, -55f, Crear);
             codigo = Campo(new Vector2(0f, -55f));
-            unirse = Boton("Unirse", "ENTRAR CON CÓDIGO", 225f, -55f, () => Unirse(codigo.text));
+            unirse = Boton("Unirse", "ENTRAR CON CODIGO", 225f, -55f, () => Unirse(codigo.text));
             sumar = Boton("SumarPrueba", "SUMAR JUGADOR DE PRUEBA", -225f, -125f, SumarPrueba);
             empezar = Boton("Empezar", "EMPEZAR", 225f, -125f, Empezar);
             cambiar = Boton("Cambiar", "CAMBIAR CAPITULO", 0f, -125f, Cambiar);
@@ -175,7 +175,7 @@ namespace SP.Zombis
             var s = Sesion.Red;
             bool libre = s == null || s.Estado == EstadoDeSala.Terminada;
             estado.text = libre ? (s != null ? s.Motivo : "Creá una sala o entrá con un código")
-                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CÓDIGO DE SALA:  " + s.Codigo;
+                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CODIGO DE SALA:  " + s.Codigo;
             var texto = "";
             if (!libre && s.Estado == EstadoDeSala.EnSala)
                 for (int i = 0; i < IdsDeJugador.Maximo; i++)

@@ -23,7 +23,7 @@ namespace SP.Zombis
         public PuzleZona Defensa { get; private set; }
 
         public override int Capitulo => 2;
-        public override string TituloDelCapitulo => "CAPITULO 2 · CORDÓN";
+        public override string TituloDelCapitulo => "CAPITULO 2 · CORDON";
         public override Toma[] Intro => HistoriaDeCampana.IntroDelCordon;
         public override Toma[] Final => HistoriaDeCampana.FinalDelCordon;
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1.2f, 1.05f, 98f), new Vector3(0.8f, 1.05f, 97.4f), new Vector3(-3f, 1.05f, 98.8f), new Vector3(2.8f, 1.05f, 98.6f) };

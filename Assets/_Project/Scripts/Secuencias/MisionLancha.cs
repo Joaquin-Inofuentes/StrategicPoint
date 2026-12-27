@@ -12,8 +12,8 @@ namespace SP.Secuencias
         public override string Id => "lancha";
         public override string Titulo => "RÍO ABAJO";
         public override string Objetivo => "Alcanzá la barcaza y hundila antes de la frontera";
-        public override float Meta => 4600f;
-        public override float[] PuntosDeControl => new[] { 920f, 1840f, 2760f, 3680f };
+        public override float Meta => 6300f;   // a fondo (hasta 25 m/s con rapidos) son mas de 4 minutos
+        public override float[] PuntosDeControl => new[] { 1050f, 2100f, 3150f, 4200f, 5250f };
         protected override string Motor => "lancha";
         public override Transform VehiculoPropio => lancha;
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
@@ -166,13 +166,14 @@ namespace SP.Secuencias
             var t = Piezas.Lancha(raiz, Piezas.Negro, 4.5f);
             t.name = "Escolta";
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.7f, -0.4f)).localRotation = Quaternion.Euler(0f, 180f, 0f);
-            float z = Avance + 90f, edad0 = (float)azar.NextDouble() * 6f;
+            float z = Avance + 90f, salida = Avance, edad0 = (float)azar.NextDouble() * 6f;
             t.position = Punto(z, carril);
-            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 16f, Alcance = 70f, Persistente = true };
+            var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 14f, Alcance = 70f, Persistente = true };
             b.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + distancia, (velocidad + 14f) * dt);
-                if (yo.Edad > 16f) distancia -= 14f * dt;   // se rinde y queda atras
+                // Se rinde por distancia recorrida: si fuera por tiempo, a fondo se le apilaban las escoltas al jugador.
+                if (Avance - salida > 280f) distancia -= 14f * dt;
                 float x = Mathf.Clamp(carril + Mathf.Sin(yo.Edad * 0.9f + edad0) * 4f, -MedioRio + 2f, MedioRio - 2f);
                 t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 4f) * 0.08f), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 0.9f + edad0) * 9f));
                 if (z < Avance - 6f) Retirar(yo);
@@ -187,7 +188,7 @@ namespace SP.Secuencias
             Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
             Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
-            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 5f, Cadencia = 2.4f, Dano = 15f, Alcance = 75f });
+            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 4f, Cadencia = 2.6f, Dano = 12f, Alcance = 75f });
         }
 
         void Jefe()
@@ -196,7 +197,7 @@ namespace SP.Secuencias
             float z = Avance + 75f;
             t.position = Punto(z, 0f);
             float proximaMina = 4f;
-            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 15f, Alcance = 90f, Persistente = true, Objetivo = true };
+            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 13f, Alcance = 90f, Persistente = true, Objetivo = true };
             jefe.Mover = (yo, dt) =>
             {
                 z = Mathf.MoveTowards(z, Avance + 36f, (velocidad + 8f) * dt);
@@ -223,7 +224,7 @@ namespace SP.Secuencias
             b.Mover = (yo, dt) =>
             {
                 t.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
-                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(36f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
+                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
             };
             b.AlMorir = _ => m.Tocada = true;
             Sumar(b);
@@ -339,7 +340,7 @@ namespace SP.Secuencias
             {
                 float k = Mathf.Abs(x - Lateral) * 0.3f + Mathf.Abs(x) * 0.05f;
                 foreach (var m in Minas)
-                    if (!m.Tocada && Visto(m.Z) && m.Z > Avance - 3f && m.Z < Avance + 30f && Mathf.Abs(x - m.X) < 2.8f) k += 100f;
+                    if (!m.Tocada && Visto(m.Z) && m.Z > Avance - 3f && m.Z < Avance + velocidad * 1.7f && Mathf.Abs(x - m.X) < 2.8f) k += 100f;
                 foreach (var b in Blancos)
                     if (Advertido(b) && Mathf.Abs(x - b.Apunte.x) < UmbralDeEsquiva + 0.3f) k += 10f;
                 if (k < costo) { costo = k; mejor = x; }

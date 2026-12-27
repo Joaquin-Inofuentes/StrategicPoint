@@ -63,7 +63,7 @@ namespace SP.Historia
             for (int i = 0; i <= caps.Length; i++)
             {
                 int n = i == caps.Length ? -1 : i;
-                string texto = n < 0 ? "PERSONAJES" : ProgresoDeHistoria.Abierto(caps[i]) ? caps[i].Titulo : (i == 0 ? "PRÓLOGO" : "CAPÍTULO " + i) + " · ???";
+                string texto = n < 0 ? "PERSONAJES" : ProgresoDeHistoria.Abierto(caps[i]) ? caps[i].Titulo : (i == 0 ? "PROLOGO" : "CAPITULO " + i) + " · ???";
                 var b = UiDeHistoria.Boton(transform, "Pestana" + i, texto, 18, UiKit.Neutro, () => Ver(n));
                 float y1 = 0.865f - i * 0.089f - (n < 0 ? 0.02f : 0f);
                 UiDeHistoria.Anclar((RectTransform)b.transform, 0.03f, y1 - 0.078f, 0.30f, y1);
@@ -76,8 +76,9 @@ namespace SP.Historia
             UiKit.Redondear(h);
             hoja = h.rectTransform;
             UiDeHistoria.Anclar(hoja, 0.32f, 0.04f, 0.97f, 0.865f);
-            Ver(0);
-            UiKit.Elegir(pestanas[0]);
+            int enCurso = Mathf.Max(0, RegistroDeCampana.CapituloEnCurso);   // abre donde se quedo
+            Ver(enCurso);
+            UiKit.Elegir(pestanas[enCurso]);
         }
 
         public void Ver(int capitulo)
@@ -108,20 +109,22 @@ namespace SP.Historia
             UiDeHistoria.Anclar(vista.rectTransform, 0.04f, 0.45f, 0.96f, 0.96f);
             vista.uvRect = new Rect(0f, 0.08f, 1f, 0.72f);
             vista.color = abierto ? Color.white : new Color(0.16f, 0.16f, 0.2f, 1f);
-            Parrafo(abierto ? c.Titulo : "CAPÍTULO SIN ABRIR", 28, Ambar, 0.04f, 0.36f, 0.96f, 0.43f, FontStyle.Bold);
-            Parrafo(c.Mision, 18, UiKit.TextoSuave, 0.04f, 0.30f, 0.96f, 0.355f);
+            Parrafo(abierto ? c.Titulo : "CAPITULO SIN ABRIR", 28, Ambar, 0.04f, 0.36f, 0.96f, 0.43f, FontStyle.Bold);
+            string estado = c.Numero == 6 && RegistroDeCampana.HayFinal ? "  ·  FINAL: " + GuionDeCampana.NombresDeFinal[(int)RegistroDeCampana.Final]
+                : c.Numero == RegistroDeCampana.CapituloEnCurso ? "  ·  EN CURSO" : "";
+            Parrafo(c.Mision + estado, 18, UiKit.TextoSuave, 0.04f, 0.30f, 0.96f, 0.355f);
             string pagina = !abierto ? "Jugá la misión para escribir esta página."
                 : ProgresoDeHistoria.Disponible(c, Momento.Despues) ? c.Diario : "La página se escribe cuando termines la misión.";
             Parrafo(pagina, 21, Color.white, 0.04f, 0.14f, 0.96f, 0.28f, FontStyle.Italic);
             Escena(c, Momento.Antes, "VER ESCENA: ANTES", 0.04f, 0.34f);
-            Escena(c, Momento.Despues, "VER ESCENA: DESPUÉS", 0.36f, 0.66f);
+            Escena(c, Momento.Despues, "VER ESCENA: DESPUES", 0.36f, 0.66f);
             Text radio = null;
             var b = UiDeHistoria.Boton(hoja, "Radio", TextoDeRadio(), 17, UiKit.Neutro, () => { ProgresoDeHistoria.RadioActiva = !ProgresoDeHistoria.RadioActiva; radio.text = TextoDeRadio(); });
             radio = b.GetComponentInChildren<Text>();
             UiDeHistoria.Anclar((RectTransform)b.transform, 0.68f, 0.03f, 0.96f, 0.12f);
         }
 
-        static string TextoDeRadio() => "RADIO EN MISIÓN: " + (ProgresoDeHistoria.RadioActiva ? "SÍ" : "NO");
+        static string TextoDeRadio() => "RADIO EN MISION: " + (ProgresoDeHistoria.RadioActiva ? "SI" : "NO");
 
         void Escena(CapituloDeCampana c, Momento m, string texto, float x0, float x1)
         {

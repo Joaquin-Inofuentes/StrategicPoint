@@ -12,10 +12,15 @@ namespace SP.EditorTools
     {
         static void ConHistoriaLimpia(Action cuerpo)
         {
-            var claves = GuionDeCampana.Capitulos.SelectMany(c => new[] { ProgresoDeHistoria.Clave(c, Momento.Antes), ProgresoDeHistoria.Clave(c, Momento.Despues) }).ToArray();
-            var previas = claves.ToDictionary(k => k, k => PlayerPrefs.GetInt(k, 0));
+            var claves = GuionDeCampana.Capitulos.SelectMany(c => new[] { ProgresoDeHistoria.Clave(c, Momento.Antes), ProgresoDeHistoria.Clave(c, Momento.Despues) })
+                .Concat(RegistroDeCampana.Claves()).ToArray();
+            var previas = claves.Where(PlayerPrefs.HasKey).ToDictionary(k => k, k => PlayerPrefs.GetInt(k));
             try { foreach (var k in claves) PlayerPrefs.DeleteKey(k); cuerpo(); }
-            finally { foreach (var k in claves) { if (previas[k] != 0) PlayerPrefs.SetInt(k, previas[k]); else PlayerPrefs.DeleteKey(k); } PlayerPrefs.Save(); }
+            finally
+            {
+                foreach (var k in claves) { if (previas.TryGetValue(k, out var v)) PlayerPrefs.SetInt(k, v); else PlayerPrefs.DeleteKey(k); }
+                PlayerPrefs.Save();
+            }
         }
 
         [Coherencia("COH-HIST-01")]
@@ -294,6 +299,78 @@ namespace SP.EditorTools
             var conPiloto = new[] { "juego", "-bot", "n1", ProgresoDeHistoria.ArgumentoConHistoria };
             if (ProgresoDeHistoria.EsAutomatico(conPiloto, false) || !ProgresoDeHistoria.EsForzada(conPiloto)) fallas.Add("-conhistoria no activa la historia con -bot");
             if (!ProgresoDeHistoria.EsAutomatico(conPiloto, true)) fallas.Add("en batch la historia no debe existir ni con -conhistoria");
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-FINALES")]
+        static List<string> HistoriaFinales()
+        {
+            var fallas = new List<string>();
+            var cruce = GuionDeCampana.DeEscena("SC_Dominio");
+            var n1 = GuionDeCampana.DeEscena("SC_Gameplay");
+            var n3 = GuionDeCampana.DeEscena("SC_Nivel3");
+            var vistos = new HashSet<string>();
+            foreach (var (bajas, derrotas, esperado) in new[]
+            {
+                (0, 0, FinalDeCampana.NadieAtras), (0, 3, FinalDeCampana.ValleEsperando),
+                (1, 2, FinalDeCampana.ATiempoNoEnteros), (1, 3, FinalDeCampana.LoQueCosto),
+            })
+                ConHistoriaLimpia(() =>
+                {
+                    // Las dos variables se juntan de capitulos distintos, como al jugar.
+                    RegistroDeCampana.Entrar(n1, false);
+                    RegistroDeCampana.Victoria(n1, bajas);
+                    RegistroDeCampana.Entrar(n3, false);
+                    for (int i = 0; i < derrotas; i++) RegistroDeCampana.Derrota(n3);
+                    RegistroDeCampana.Victoria(n3, 0);
+                    RegistroDeCampana.Entrar(cruce, false);
+                    RegistroDeCampana.Victoria(cruce, 5);
+                    if (!RegistroDeCampana.HayFinal || RegistroDeCampana.Final != esperado)
+                        fallas.Add($"bajas {bajas}, derrotas {derrotas}: salio {RegistroDeCampana.Final}, se esperaba {esperado}");
+                    var e = EscenaDeHistoria.Abrir(cruce, Momento.Despues);
+                    var epilogo = GuionDeCampana.Epilogo(esperado);
+                    if (e.Total != cruce.Despues.Length + epilogo.Length) fallas.Add(esperado + ": la escena no agrega su epilogo");
+                    TamanoFijo(e.gameObject, new Vector2(1280f, 720f));
+                    for (int i = 0; i < e.Total; i++)
+                    {
+                        e.IrA(i);
+                        Canvas.ForceUpdateCanvases();
+                        if (Desborde(Hijo(e.gameObject, "Texto")) > 0.5f) fallas.Add($"{esperado}: la linea {i + 1} no entra en el subtitulo");
+                    }
+                    if (!vistos.Add(e.LineaActual.Texto)) fallas.Add(esperado + ": termina igual que otro final");
+                    e.Cerrar(false);
+                });
+            if (vistos.Count != Enum.GetValues(typeof(FinalDeCampana)).Length || GuionDeCampana.NombresDeFinal.Length != vistos.Count)
+                fallas.Add("no hay un final distinto y con nombre para cada combinacion");
+            return fallas;
+        }
+
+        [Coherencia("TOT-HIS-GUARDADO")]
+        static List<string> HistoriaGuardaCapituloYAvance()
+        {
+            var fallas = new List<string>();
+            ConHistoriaLimpia(() =>
+            {
+                var n3 = GuionDeCampana.DeEscena("SC_Nivel3");
+                if (RegistroDeCampana.CapituloEnCurso != -1) fallas.Add("sin jugar ya hay capitulo en curso");
+                RegistroDeCampana.Entrar(n3, false);
+                RegistroDeCampana.MarcarRadio(n3, 0);
+                RegistroDeCampana.Derrota(n3);
+                // CONTINUAR o reintentar: mismo capitulo, sin repetir la radio y sin perder la cuenta.
+                if (!DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", true) || !DirectorDeHistoria.Retoma("SC_Nivel3", "SC_Nivel3", false))
+                    fallas.Add("continuar o reintentar no retoman");
+                RegistroDeCampana.Entrar(n3, true);
+                if (RegistroDeCampana.CapituloEnCurso != 3) fallas.Add("no recuerda el capitulo: " + RegistroDeCampana.CapituloEnCurso);
+                if (!RegistroDeCampana.RadioDicha(n3, 0) || RegistroDeCampana.RadioDicha(n3, 1)) fallas.Add("la radio dicha no se retoma bien");
+                if (RegistroDeCampana.Derrotas != 1) fallas.Add("se perdio la cuenta de derrotas al retomar");
+                var diario = DiarioDeHistoria.Abrir();
+                if (diario.Capitulo != 3) fallas.Add("el diario no abre en el capitulo en curso");
+                diario.Cerrar();
+                // Empezar de cero desde el menu.
+                if (DirectorDeHistoria.Retoma("SC_MainMenu", "SC_Nivel3", false)) fallas.Add("entrar desde el menu no es retomar");
+                RegistroDeCampana.Entrar(n3, false);
+                if (RegistroDeCampana.RadioDicha(n3, 0) || RegistroDeCampana.Derrotas != 0) fallas.Add("empezar de cero conserva el intento anterior");
+            });
             return fallas;
         }
     }

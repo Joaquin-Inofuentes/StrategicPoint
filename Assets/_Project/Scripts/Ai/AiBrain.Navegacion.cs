@@ -141,7 +141,7 @@ namespace SP.Ai
 
         bool VigilarInalcanzable(float distanciaAlBlanco, float dt)
         {
-            if (target == null || self.Team != SP.Combat.TeamId.Player) return false;
+            if (target == null || self.Team != SP.Combat.TeamId.Player || SP.Combat.Projectile.BandosIguales) return false;
             if (Time.time - chaseUltimaLlamada > 1f) { chaseSinLineaT = 0f; chaseDistRef = distanciaAlBlanco; }
             chaseUltimaLlamada = Time.time;
             chaseSinLineaT += dt;
@@ -261,7 +261,8 @@ namespace SP.Ai
                 ResetStuckWatch();
                 if (movido.magnitude < AvanceMinimoEnVentana && alDestino.magnitude > threshold + 0.6f)
                 {
-                    if (AnotarDestinoBloqueado(destination, Time.time))
+                    // A01, punto 10: el plantado a proposito (operador de torreta, guardia) no esta trabado: no avisa.
+                    if (!Quieto && AnotarDestinoBloqueado(destination, Time.time))
                         GameLog.Line($"{self.DisplayName} no puede acercarse mas: el destino esta bloqueado");
                     ClearPath();
                     return true;

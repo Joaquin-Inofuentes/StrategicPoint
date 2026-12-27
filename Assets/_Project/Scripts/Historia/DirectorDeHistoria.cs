@@ -44,7 +44,12 @@ namespace SP.Historia
             return lista;
         }
 
+        // Reintentar (misma escena) y CONTINUAR una partida guardada retoman el capitulo; lo demas lo empieza de cero.
+        public static bool Retoma(string actual, string destino, bool cargaPartida) => cargaPartida || destino == actual;
+
         static bool forzada;
+        string escenaARetomar;
+        bool derrotaContada;
         CapituloDeCampana capitulo, ganado;
         RadioDeCampo radio;
         DirectorDeNivelBase nivel;
@@ -58,7 +63,10 @@ namespace SP.Historia
             // Si la escena se destruyo sin terminar (carga directa por fuera), no queda trabado el cambio de escena.
             if (cargando && EscenaDeHistoria.Activa != null) return true;
             cargando = false;
-            var lista = Pendientes(ganado, SceneManager.GetActiveScene().name, destino, PartidaGuardada.PendienteDeRestaurar != null);
+            string actual = SceneManager.GetActiveScene().name;
+            bool carga = PartidaGuardada.PendienteDeRestaurar != null;
+            escenaARetomar = Retoma(actual, destino, carga) ? destino : null;
+            var lista = Pendientes(ganado, actual, destino, carga);
             ganado = null;
             if (lista.Count == 0) return false;
             cargando = true;
@@ -82,6 +90,13 @@ namespace SP.Historia
             ganado = null; nivel = null;
             relojVictoria = relojMision = 0f;
             dichos = capitulo != null ? new bool[capitulo.Radio.Length] : null;
+            derrotaContada = false;
+            if (capitulo != null)
+            {
+                RegistroDeCampana.Entrar(capitulo, escenaARetomar == nombre);
+                escenaARetomar = null;
+                for (int i = 0; i < dichos.Length; i++) dichos[i] = RegistroDeCampana.RadioDicha(capitulo, i);
+            }
             if (radio != null) radio.Callar();
             menuPendiente = nombre == "SC_MainMenu";
             // Con -conhistoria el piloto puede entrar al nivel sin pasar por el cargador: la entrada sale igual.
@@ -105,8 +120,13 @@ namespace SP.Historia
                 || capitulo.Numero == 0 && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado;
             if (gano)
             {
-                if (ganado == null && relojVictoria == 0f) { ganado = capitulo; if (radio != null) radio.Callar(); }
-                relojVictoria += Time.unscaledDeltaTime;
+                if (ganado == null && relojVictoria == 0f)
+                {
+                    ganado = capitulo;
+                    if (radio != null) radio.Callar();
+                    RegistroDeCampana.Victoria(capitulo, ActorRegistry.CountDead(SP.Combat.TeamId.Player));
+                }
+                relojVictoria += UiDeHistoria.Paso;   // con tope: un tiron al ganar no se come el resultado
                 if (ganado != null && relojVictoria >= SegundosDeResultado && EscenaDeHistoria.Activa == null)
                 {
                     if (!ProgresoDeHistoria.Visto(ganado, Momento.Despues))
@@ -115,6 +135,7 @@ namespace SP.Historia
                 }
                 return;
             }
+            if (resultado != null && resultado.IsShowing && !derrotaContada) { derrotaContada = true; RegistroDeCampana.Derrota(capitulo); }
             TickDeRadio();
         }
 
@@ -127,14 +148,15 @@ namespace SP.Historia
             if (radio == null) { radio = RadioDeCampo.Crear(); DontDestroyOnLoad(radio.gameObject); }
             radio.Colocar(capitulo.Numero == 0);
             if (nivel == null) nivel = GuiaDeNivel.Actual as DirectorDeNivelBase;   // se registra solo al activarse
-            relojMision += Time.deltaTime;
+            relojMision += UiDeHistoria.Paso;   // mismo reloj que el cartel de inicio de nivel: a 2x la radio no lo pisa
             for (int i = 0; i < dichos.Length; i++)
             {
                 if (dichos[i] || !Toca(capitulo.Radio[i], relojMision, nivel != null ? nivel.FaseCruda : -1)) continue;
                 dichos[i] = true;
+                RegistroDeCampana.MarcarRadio(capitulo, i);
                 radio.Decir(capitulo.Radio[i].Linea);
             }
-            radio.Tick(Time.unscaledDeltaTime);
+            radio.Tick(UiDeHistoria.Paso);
         }
 
         bool resultadoEnPantalla => GameOutcomeController.Activo != null && GameOutcomeController.Activo.IsShowing;

@@ -860,7 +860,7 @@ namespace SP.Combat
             {
                 // Lanzacohetes: proyectil lento con explosion de area. El multiplicador contra vehiculos (2,5) solo lo aplica el bando del jugador:
                 // asi los cohetes del pesado enemigo no pegan de golpe 2,5 veces mas fuerte al tanque propio.
-                float mVeh = owner.Team == TeamId.Player ? espec.MultiplicadorVsVehiculo : 1f;
+                float mVeh = owner.Team == TeamId.Player && !Projectile.BandosIguales ? espec.MultiplicadorVsVehiculo : 1f;
                 pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh)?.PonerEstilo(WeaponKind.Rocket);
             }
             else

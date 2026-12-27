@@ -65,6 +65,17 @@ namespace SP.Niveles
             var f1 = AgregarFase("avanzar", "ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN", () => Punto("M_Obj_1"), _ => TickCamino());
             f1.alRestaurar = () => { };
 
+            // A01 (punto 9): tramos de combate en los flancos, con los especiales que ya existen.
+            FaseDeAsalto("flanco", "LIMPIÁ LA BATERÍA DEL FLANCO ESTE ANTES DE ROMPER LA BARRICADA", new Vector3(24f, 0f, -62f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Zapador, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno });
+
+            FaseDeAsalto("camino_oeste", "LIMPIÁ LA GRANJA DEL OESTE: CUBRE EL CAMINO DEL BLINDADO", new Vector3(-24f, 0f, -52f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Zapador, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Oficial, Especial.Ninguno });
+
             var f2 = AgregarFase("barricada", "ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]", () => Punto("M_Obj_2"), TickBarricada);
             f2.alEntrar = EntrarEnBarricada;
             f2.alForzar = RomperBarricada;
@@ -77,6 +88,11 @@ namespace SP.Niveles
                 CortarCable();
             };
 
+            FaseDeAsalto("deposito", "TOMÁ EL DEPÓSITO DE EXPLOSIVOS DEL ESTE: AHÍ GUARDAN EL DETONADOR DE REPUESTO", new Vector3(26f, 0f, -8f),
+                new[] { Especial.Ninguno, Especial.Zapador, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno, Especial.Oficial });
+
             var f3 = AgregarFase("cargas", "TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]", PuntoDeCarga, TickCargas);
             f3.alEntrar = EntrarEnPuente;
             f3.alForzar = () => { for (int i = 0; i < avance.Length; i++) Desactivar(i); };
@@ -86,6 +102,24 @@ namespace SP.Niveles
             var baterias = AgregarFase("morteros", "CALLÁ LOS 2 MORTEROS DE LA OTRA ORILLA: BAJÁ AL OPERADOR O USÁ [E]", PuntoDeMortero, TickMorteros);
             baterias.alEntrar = EntrarEnMorteros;
             baterias.alForzar = () => { for (int i = 0; i < 2; i++) Silenciar(i); };
+
+            FaseDeAsalto("casa_oeste", "LIMPIÁ EL PUESTO DEL OESTE: DESDE AHÍ GUÍAN AL TANQUE", new Vector3(-28f, 0f, 62f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Zapador, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno });
+            FaseDeAsalto("casa_este", "LIMPIÁ EL PUESTO DEL ESTE Y DEJÁ EL CAMINO LIBRE PARA LA COLUMNA", new Vector3(28f, 0f, 76f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Ninguno, Especial.Zapador, Especial.Dron, Especial.Ninguno, Especial.Oficial });
+
+            FaseDeAsalto("orilla", "BARRÉ LAS TRINCHERAS DEL CENTRO DE LA ORILLA", new Vector3(2f, 0f, 58f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Zapador, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno });
+            FaseDeAsalto("tanque", "ROMPÉ LA ESCOLTA DEL TANQUE EN EL CAMINO NORTE", new Vector3(0f, 0f, 86f),
+                new[] { Especial.Ninguno, Especial.Zapador, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno });
 
             var f4 = AgregarFase("asegurar", "ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA", () => Punto("M_Obj_4"), TickAsegurar);
             f4.alEntrar = EntrarEnOrilla;

@@ -15,6 +15,7 @@ using SP.Mision;
 using SP.Niveles;
 using SP.Operacion;
 using SP.Player;
+using SP.Presentation;
 
 namespace SP.EditorTools
 {
@@ -79,8 +80,11 @@ namespace SP.EditorTools
                 empezoReal = EditorApplication.timeSinceStartup;
             }
             // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada durante la corrida.
-            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                foreach (var c in Camera.allCameras) c.cullingMask = 0;
+            foreach (var c in Camera.allCameras)
+            {
+                if (c.cullingMask != 0) mascaras[c] = c.cullingMask;
+                c.cullingMask = 0;
+            }
             if (cuadros < 5) return;
             // EditorApplication.update puede correr varias veces por cuadro de juego: se juega una sola, o el soldado iria mas rapido.
             if (Time.frameCount == ultimoCuadroDeJuego) return;
@@ -97,7 +101,19 @@ namespace SP.EditorTools
             // Al ganar, el Nivel 1 le saca el soldado al jugador (cinematica): el final se mira antes de exigir soldado.
             bool gano = nivel != null ? nivel.Terminado && nivel.Victoria : mision != null && mision.Fase == FaseDeMision.Victoria;
             bool termino = nivel != null ? nivel.Terminado : mision != null && (gano || mision.Fase == FaseDeMision.Derrota);
-            if (inicio >= 0f && termino) { Cerrar(gano ? "VICTORIA" : "DERROTA"); return; }
+            if (inicio >= 0f && termino)
+            {
+                // Con capturas se espera a que termine de armarse la pantalla de resultado.
+                if (Arg("-fotos", null) != null)
+                {
+                    if (finDesde < 0) finDesde = EditorApplication.timeSinceStartup;
+                    var salida = GameOutcomeController.Activo;
+                    if (EditorApplication.timeSinceStartup - finDesde < (salida != null && salida.IsShowing ? 12 : 40)) return;
+                    Fotografiar("final");
+                }
+                Cerrar(gano ? "VICTORIA" : "DERROTA");
+                return;
+            }
             if (yo == null || (nivel == null && mision == null))
             {
                 if (EditorApplication.timeSinceStartup - empezoReal > 120) Cerrar("SIN ESCENA JUGABLE");
@@ -126,7 +142,7 @@ namespace SP.EditorTools
                 return;
             }
 
-            if (Time.time >= ultimaOrden)
+            if (Time.time >= ultimaOrden && fase != "N4/infiltrar" && fase != "N4/vigias")
             {
                 ultimaOrden = Time.time + 8f;
                 if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
@@ -143,6 +159,7 @@ namespace SP.EditorTools
             }
 
             Jugar(yo, Time.deltaTime);
+            if (Time.time - faseDesde > 3f) Fotografiar(fase);
             Medir(yo);
         }
 
@@ -185,7 +202,10 @@ namespace SP.EditorTools
 
         static void Jugar(Soldier yo, float dt)
         {
-            var enemigo = EnemigoVisible(yo, VistaDeTiro);
+            // Tramo de sigilo: no tira ni llama a la escuadra; llega y acuchilla.
+            bool sigilo = fase == "N4/infiltrar" || fase == "N4/vigias";
+            var enemigo = sigilo ? null : EnemigoVisible(yo, VistaDeTiro);
+            if (fase == "N4/vigias") Acuchillar(yo);
             if (enemigo != null && yo.Weapon != null)
             {
                 if (yo.Weapon.CurrentAmmo <= 0) yo.Weapon.ReponerMunicion();
@@ -198,7 +218,7 @@ namespace SP.EditorTools
             if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
                 meta = mision.Civil.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
-            bool llego = plano.magnitude <= 2.2f;
+            bool llego = plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
             OperacionTerminal.PruebaMantenerE = aTiroDeUso;
             var puente = nivel as Nivel3_PuenteCortado;
@@ -238,6 +258,33 @@ namespace SP.EditorTools
                 Physics.SyncTransforms();
                 fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
                 trabadoDesde = Time.time;
+            }
+        }
+
+        static float proximoTajo;
+        static readonly Dictionary<Camera, int> mascaras = new Dictionary<Camera, int>();
+        static readonly HashSet<string> fotografiadas = new HashSet<string>();
+        static double finDesde = -1;
+
+        static void Fotografiar(string nombre)
+        {
+            string carpeta = Arg("-fotos", null);
+            var cam = SP.Core.CamaraPrincipal.Actual;
+            if (carpeta == null || cam == null || !fotografiadas.Add(nombre)) return;
+            Directory.CreateDirectory(carpeta);
+            Foto.Sacar(Path.Combine(carpeta, Arg("-escena", "x") + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
+        }
+
+        static void Acuchillar(Soldier yo)
+        {
+            if (yo.Weapon == null || Time.time < proximoTajo) return;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (!Vivo(s) || s.Team != TeamId.Enemy || Plano(s.transform.position, yo.transform.position) > 2f) continue;
+                var hacia = s.transform.position - yo.transform.position; hacia.y = 0f;
+                yo.transform.rotation = Quaternion.LookRotation(hacia);
+                proximoTajo = Time.time + 0.5f;
+                if (yo.Weapon.TryMelee()) { disparo = true; return; }
             }
         }
 

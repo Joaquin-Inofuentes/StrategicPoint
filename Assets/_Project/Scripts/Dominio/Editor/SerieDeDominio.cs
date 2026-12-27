@@ -67,7 +67,15 @@ namespace SP.EditorTools
             Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
             Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
             Time.captureDeltaTime = 0.05f;
+            // Sin camaras: dibujar no cambia la partida, y sin graficos el dibujado tiro el Editor (senal 11).
+            foreach (var c in Camera.allCameras) c.enabled = false;
+            if (Time.frameCount % 600 == 0) Debug.Log($"[Serie] t={d.Tablero.Transcurrido:0}s puntos={d.Tablero.Puntos(TeamId.Player)}-{d.Tablero.Puntos(TeamId.Enemy)} banderas={d.Tablero.BanderasDe(TeamId.Player)}-{d.Tablero.BanderasDe(TeamId.Enemy)}");
             var m = d.Tablero;
+            if (Time.frameCount % 600 == 0)
+            {
+                int obst = UnityEngine.Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Length;
+                Debug.Log($"[Serie] obstaculos={obst} vehiculos={SP.Vehicles.Vehicle.Todos.Count}");
+            }
             if (m.Fase != FaseDePartida.Terminada) return;
 
             string linea = string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};{3};{4:0}", m.Ganador, m.Motivo, m.Puntos(TeamId.Player), m.Puntos(TeamId.Enemy), m.Transcurrido);

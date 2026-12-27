@@ -48,7 +48,9 @@ namespace SP.Historia
         public static Text Texto(Transform padre, string nombre, string texto, int tam, Color color, TextAnchor alinear = TextAnchor.MiddleLeft, FontStyle estilo = FontStyle.Normal)
         {
             var t = Nodo(padre, nombre, typeof(Text)).GetComponent<Text>();
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Las fuentes del juego desde el principio. El cuerpo del texto va en la de lectura aunque sea grande: si no, el gestor de
+            // fuentes le pone la de titulos (cambia toda letra de 26 o mas) y el dialogo se lee peor y ocupa mas.
+            t.font = SP.Presentation.FuentesBelicas.Para(estilo == FontStyle.Bold ? tam : 0);
             t.text = texto; t.fontSize = tam; t.color = color; t.alignment = alinear; t.fontStyle = estilo; t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = tam;
@@ -66,6 +68,9 @@ namespace SP.Historia
             if (Application.isPlaying) ButtonSfx.Attach(b);
             return b;
         }
+
+        // Segundos reales de este cuadro (no dependen de la camara lenta ni del modo dios). Grabando cuadro a cuadro manda el video.
+        public static float Paso => Mathf.Min(Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime, 0.1f);
 
         public static void Quitar(Object o)
         {

@@ -13,16 +13,18 @@ Moto, lancha y artillero duran entre 4 y 8 minutos, con 4 o 5 puntos de control.
 - Player: `-executeMethod SP.EditorTools.BuilderSecuencias.ConstruirPlayerDePrueba`, luego `Logs/veh_build/misiones.x86_64 -secuenciarecorrido <carpeta>`.
 
 ## Medido (27-12-2026)
-- COH-SEC (8) y TOT-SEC (12) en verde. Con `claude/coord-total` al 27-12 14:20 UTC fusionada: coherencia completa 340 OK y 0 fallas; suite pasa.
+- COH-SEC (8) y TOT-SEC (14) en verde. Con `claude/coord-total` c922e2a3 fusionada: coherencia completa 354 OK y 0 fallas; suite pasa.
 - TOT: `-executeMethod SP.EditorTools.ChecksTotal.CorrerTodos -tot TOT-SEC`.
 - TOT-SEC-CONTROL, -REPETIBLE y -MOTO (choque según velocidad) cubren el punto 3 del coordinador.
 - Bot medio (0,4 s de reacción, error de puntería, se le pasa el 22 % de los peligros), 10 semillas. Gana 10/10 y recibe daño 10/10.
 
 | Misión | Duración | Daño medio | Caídas en 10 corridas |
 |---|---|---|---|
-| moto | 266–335 s | 388 | 12 |
-| lancha | 250–317 s | 159 | 2 |
+| moto | 332–358 s | 271 | 1 |
+| lancha | 337–403 s | 121 | 1 |
 | artillero | 264–329 s | 195 | 4 |
+
+Acelerando siempre (mismo bot): moto 279–405 s (30 caídas), lancha 276–390 s (14 caídas), 10/10 ganadas. En el helicóptero el jugador no acelera (W/S es la altura).
 
 - Sin hacer nada se pierde en las 10 semillas.
 - Recorrido con entrada simulada (menú → MODOS → En vehículo → misión → pausa → resultado): 85 pasos OK, 0 fallas. El tramo largo de cada misión lo vuela el piloto automático, no la entrada simulada.
@@ -47,8 +49,18 @@ Moto, lancha y artillero duran entre 4 y 8 minutos, con 4 o 5 puntos de control.
 |---|---|---|
 | A04-09 (media) | arreglado | La semilla elige encuentros, lados y distancias; rápidos en la lancha y viento en el helicóptero cambian la duración; el bot medio cae a veces. `TOT-SEC-SEMILLAS`; sin hacer nada se pierde (`TOT-SEC-COMPLETA-PIERDE`) |
 
+## Adelanto del auditor (27-12, leyó hasta dac510af)
+
+| Punto | Estado | Cómo se comprueba |
+|---|---|---|
+| 1. A fondo duraba menos de 4 min | arreglado: moto 7500 m, lancha 6300 m | `TOT-SEC-DURACION-A-FONDO` |
+| 2. Semilla siempre 1234 al jugar | arreglado: cada partida sortea la suya; fija solo en pruebas y piloto automático | `TOT-SEC-SEMILLA-DE-PARTIDA` y el recorrido (REINICIAR cambia la semilla) |
+| 3. `Bajas` contaba a los que se van | ya arreglado (A02-62, da1db901) | `TOT-SEC-CONTROL` |
+| 4. Choque de moto con daño fijo | ya arreglado (A02-60, da1db901) | `TOT-SEC-MOTO` |
+| 5. `TOT-SEC` fuera de `ChecksTotal` | ya arreglado: los ids empiezan con `TOT-SEC-` | `ChecksTotal.CorrerTodos -tot TOT-SEC` corre 14 |
+
 ## Límites
-- La dificultad está medida con bots. Falta que la juegue una persona; la lancha es la más blanda (0 caídas).
+- La dificultad está medida con bots. Falta que la juegue una persona. A fondo se cae bastante más que a velocidad normal.
 - Las oleadas comunes se repiten a lo largo del recorrido; las situaciones nuevas las cortan.
 - Música y voces las lleva sub05. No enganchado a la dificultad adaptativa (sub02).
 - Del plan §10 faltan: drones y motoristas extra en la moto, troncos flotantes y huracán en la lancha, azoteas en el helicóptero.
