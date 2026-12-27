@@ -82,6 +82,7 @@ namespace SP.Zombis.Olas
         {
             if (Preparado) return;
             Preparado = true;
+            SP.Adaptativa.MedidorDeDesempeno.Anotar(this);
             Semilla = semilla;
             azar = new System.Random(semilla);
             Infectado.Vivos.Clear();

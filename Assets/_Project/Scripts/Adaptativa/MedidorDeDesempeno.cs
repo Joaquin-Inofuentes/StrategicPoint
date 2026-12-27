@@ -19,6 +19,13 @@ namespace SP.Adaptativa
         public const float SegundosPorOla = 90f, SegundosPorEtapa = 150f;
 
         static MedidorDeDesempeno instancia;
+        // Los modos de zombis se anotan solos al armarse (nada de busquedas globales).
+        static SupervivienteZombi local;
+        static ArenaDeOlas arenaAnotada;
+        static NivelZombi nivelAnotado;
+        public static void Anotar(SupervivienteZombi s) { if (s.Jugador == SP.Red.IdsDeJugador.Local) local = s; }
+        public static void Anotar(ArenaDeOlas a) => arenaAnotada = a;
+        public static void Anotar(NivelZombi n) => nivelAnotado = n;
         readonly List<IDisposable> subs = new List<IDisposable>();
         SupervivienteZombi superviviente;
         Soldier soldado;
@@ -27,10 +34,10 @@ namespace SP.Adaptativa
         float danoRecibido, ritmoDeObjetivo, inicioDeEtapa;
         ArenaDeOlas olas;
         NivelZombi nivel;
-        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano, proximaBusqueda;
+        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { instancia = null; Adaptacion.Reiniciar(); Adaptacion.ForzadaEnBatch = false; }
+        static void Reiniciar() { instancia = null; local = null; arenaAnotada = null; nivelAnotado = null; Adaptacion.Reiniciar(); Adaptacion.ForzadaEnBatch = false; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Crear()
@@ -79,7 +86,7 @@ namespace SP.Adaptativa
         {
             if (m != LoadSceneMode.Single) return;
             if (s.name != escena) { Adaptacion.Reiniciar(); escena = s.name; }
-            superviviente = null; soldado = null; olas = null; nivel = null; etapa = -1; jugadorId = -1; proximaBusqueda = 0f; reloj = ultimoDano = 0f;
+            superviviente = null; soldado = null; olas = null; nivel = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = 0f;
             DificultadAdaptativa.Habilitada = Adaptacion.Activada;
             Vaciar();
         }
@@ -112,12 +119,10 @@ namespace SP.Adaptativa
         // False = no hay una partida que medir (menu, tutorial).
         bool Muestrear()
         {
-            if (superviviente == null && soldado == null && reloj >= proximaBusqueda)
+            if (superviviente == null && local != null)
             {
-                proximaBusqueda = reloj + 3f;
-                foreach (var s in FindObjectsByType<SupervivienteZombi>(FindObjectsSortMode.None))
-                    if (s.Jugador == SP.Red.IdsDeJugador.Local) { superviviente = s; tirosPrevios = s.Tiros; curaciones = s.Curaciones; }
-                if (superviviente != null) { olas = FindFirstObjectByType<ArenaDeOlas>(); nivel = FindFirstObjectByType<NivelZombi>(); }
+                superviviente = local; tirosPrevios = local.Tiros; curaciones = local.Curaciones;
+                olas = arenaAnotada; nivel = nivelAnotado;
             }
             if (superviviente != null)
             {

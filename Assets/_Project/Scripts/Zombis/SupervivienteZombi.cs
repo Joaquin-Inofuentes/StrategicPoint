@@ -50,6 +50,7 @@ namespace SP.Zombis
             Salud = GetComponent<Health>();
             control = GetComponent<CharacterController>();
             Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            SP.Adaptativa.MedidorDeDesempeno.Anotar(this);
             Estado = EstadoDeSuperviviente.EnPie;
             Balas = Cargador; Reserva = ReservaMaxima; Botiquines = 0; Caidas = 0;
             Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null; Cargando = false; Linterna = true;
