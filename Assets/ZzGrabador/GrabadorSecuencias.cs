@@ -11,6 +11,8 @@ public partial class Grabador
 
     IEnumerator Vehiculo(string escena)
     {
+        // Sin el cartel de primeros pasos: el piloto no aprieta teclas y quedaria fijo en pantalla todo el clip.
+        SP.Tutorial.Modos.GuardadoDeModos.Marcar(modo);
         SceneLoader.Cargar(escena);
         Secuencia s = null;
         float limite = Time.realtimeSinceStartup + 400f;
@@ -26,7 +28,7 @@ public partial class Grabador
         Log($"Mision {s.Titulo}: {s.Objetivo}");
 
         const float paso = 1f / 30f;
-        float deuda = 0f, inicio = Time.time;
+        float deuda = 0f, inicio = Time.time, mirada = 0f;
         int punto = 0, caidas = 0;
         string momento = null;
         var fase = s.Fase;
@@ -38,6 +40,10 @@ public partial class Grabador
                 if (s.Fase == FaseDeSecuencia.Jugando)
                 {
                     s.Pilotar(ref c);
+                    // Sin nada cerca, el artillero mira hacia la ruta y el convoy en vez del horizonte.
+                    if (s is MisionArtillero && !s.Blancos.Exists(b => b.Vivo && Vector3.Distance(b.Posicion, s.Camara.transform.position) < 150f))
+                        c.Elevacion = Mathf.MoveTowards(mirada, -18f, 30f * paso);
+                    mirada = c.Elevacion;
                     if (s is MisionMoto) c.Marcha = 1f;   // a fondo (en la lancha y el helicoptero maneja el companero)
                 }
                 s.Paso(c, paso);
