@@ -83,5 +83,5 @@ Qué se puede decir y qué no:
 ## Límites
 
 - Se jugó en Play en el Editor bajo Xvfb (ver "Segunda vuelta"), no en el player compilado, y ninguna persona jugó. El interruptor de Configuraciones no se miró en pantalla.
-- `TOT-GOAP-APAGADO` comprueba que no se toca ningún soldado y que el MOBA con semilla da el mismo resultado. No compara trayectorias de soldados: `AiBrain` no las repite en modo Editor ni entre dos corridas sin este módulo.
+- `TOT-GOAP-APAGADO` comprueba que no se toca ningún soldado. No compara trayectorias de soldados: `AiBrain` no las repite en modo Editor ni entre dos corridas sin este módulo.
 - Las capturas de `Core/CapturasDeBuild*` no congelan a los elegidos (ya los ven como anulados); usar `-goapoff` para capturar.
