@@ -87,7 +87,7 @@ namespace SP.Ambiente
             var p = Jugador.transform.position;
             Vector3 meta = !primera.Hecha ? primera.Donde : !segunda.Hecha ? segunda.Donde : !Heli.Derribado ? new Vector3(0f, 0f, 61f) : salida;
             var interes = !primera.Hecha ? primera : !segunda.Hecha ? segunda : null;
-            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.4f; if (usar) return p; }
+            if (interes != null) { var d = meta - p; d.y = 0f; usar = d.magnitude < interes.Radio - 0.2f; if (usar) return d.magnitude > 1f ? meta : p; }
             for (int i = 0; i < Vias.Length; i++)
             {
                 float z = Vias[i];

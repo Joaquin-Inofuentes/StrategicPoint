@@ -121,7 +121,7 @@ namespace SP.EditorTools
             public SupervivienteZombi Superviviente(Vector3 pos)
             {
                 var go = new GameObject("Blanco" + Objetivos.Count);
-                go.transform.SetParent(Raiz, false); go.transform.position = pos + Vector3.up;
+                go.transform.SetParent(Raiz, false); go.transform.SetPositionAndRotation(pos + Vector3.up, Quaternion.Euler(0f, 180f, 0f));
                 var cc = go.AddComponent<CharacterController>(); cc.height = 2f; cc.radius = 0.3f;
                 var s = go.AddComponent<SupervivienteZombi>();
                 s.Jugador = Objetivos.Count; s.SeLevantaSolo = false; s.Preparar();
