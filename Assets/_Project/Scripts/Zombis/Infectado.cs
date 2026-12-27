@@ -22,8 +22,10 @@ namespace SP.Zombis
         public Health Salud { get; private set; }
         public virtual int VidaInicial => VidaMaxima;
         public virtual float Rapidez => Velocidad;
-        public virtual bool Ignorable => false;                       // los bots lo esquivan (no le disparan)
-        public virtual int Mitigar(int dano, Vector3 desde) => dano;  // blindajes
+        public virtual bool Ignorable => Velado > 0f;                 // los bots lo esquivan (no le disparan)
+        public virtual int Mitigar(int dano, Vector3 desde) => Resguardo > 0f ? Mathf.Max(1, dano / 2) : dano;  // blindajes
+        // Auras del bestiario (segundos que quedan; las descuenta CampoDePeligros): apuro, resguardo y vela.
+        [System.NonSerialized] public float Aceleron, Resguardo, Velado;
         // Dormido: espera en el lugar hasta ver a alguien cerca, oir un ruido o recibir un tiro. El prototipo nace despierto.
         public bool Alerta = true;
         public float DistanciaDeDespertar = 12f;
@@ -83,8 +85,18 @@ namespace SP.Zombis
             Alerta = true;
             GetComponent<Collider>().enabled = true;
             Muerto = 0f; cuantas = 0; aviso = 0f; espera = 0f;
+            Aceleron = Resguardo = Velado = 0f;
             proximoCalculo = (Id % 8) * CadaCuantoRecalcula / 8f;   // escalonado: no todos piden camino en el mismo cuadro
             if (!Vivos.Contains(this)) Vivos.Add(this);
+        }
+
+        // Un caido que vuelve a pararse (antes de que lo retiren).
+        public virtual void Levantar(int vida)
+        {
+            Salud.Initialize(Id, vida);
+            Muerto = 0f; aviso = 0f; espera = 1f; Alerta = true;
+            GetComponent<Collider>().enabled = true;
+            modelo.localRotation = Quaternion.identity; modelo.localPosition = Vector3.zero;
         }
 
         // Empujon de un superviviente: lo corre hacia atras y le corta el zarpazo.
@@ -177,7 +189,7 @@ namespace SP.Zombis
                 empuje += d / m * (Separacion - m) / Separacion;
             }
 
-            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Rapidez * Prisa * dt);
+            Vector3 paso = Vector3.ClampMagnitude(avance + empuje, 1f) * (Rapidez * Prisa * (Aceleron > 0f && !(this is SP.Bestiario.InfectadoDeBestiario) ? 1.4f : 1f) * dt);
             if (paso.sqrMagnitude > 0f)
             {
                 Vector3 nueva = pos + paso;

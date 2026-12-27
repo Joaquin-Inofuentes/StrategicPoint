@@ -57,7 +57,8 @@ namespace SP.Zombis
                 Boton("Capitulo" + n, $"{n}. {Titulos[n - 1]}" + (ModoZombi.CapituloCompletado(n) ? "  (completado)" : libre ? "" : "  (bloqueado)"), libre, () => elegir(n, false),
                     sola ? 0 : n % 2 == 1 ? -1 : 1, sola || n % 2 == 0);
             }
-            Boton("Supervivencia_Olas", "SUPERVIVENCIA POR OLAS", true, () => Olas.MenuDeOlas.Abrir(raiz, modelo));
+            Boton("Supervivencia_Olas", "SUPERVIVENCIA POR OLAS", true, () => Olas.MenuDeOlas.Abrir(raiz, modelo), -1, false);
+            Boton("Bestiario", "BESTIARIO", true, () => SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null), 1);
             Boton("Volver", "VOLVER", true, () => { Object.Destroy(fondo); volver?.Invoke(); });
             return fondo;
         }

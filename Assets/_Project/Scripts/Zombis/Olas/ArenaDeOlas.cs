@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using SP.Core;
 using SP.Red;
+using SP.Bestiario;
 
 namespace SP.Zombis.Olas
 {
@@ -61,7 +62,8 @@ namespace SP.Zombis.Olas
         readonly SupervivienteZombi[] atendiendo = new SupervivienteZombi[4];
         readonly HashSet<Infectado> contadas = new HashSet<Infectado>();
         readonly List<Vector3> candidatos = new List<Vector3>();
-        int pendientes, anzuelosPendientes, campanerosPendientes, zancudosPendientes, odresPendientes, especialesCreados;
+        int pendientes, anzuelosPendientes, campanerosPendientes, zancudosPendientes, odresPendientes, especialesCreados, bestiasPendientes;
+        float proximaBestia;
         readonly float[] cegado = new float[4];
         public float Cegado(int jugador) => cegado[jugador];
         float proximoSalado, proximoEspecial;
@@ -71,7 +73,7 @@ namespace SP.Zombis.Olas
             get
             {
                 int n = Horda.CuantosVivos();
-                foreach (var e in Especiales) if (e.Salud.IsAlive) n++;
+                foreach (var e in Especiales) if (e.Salud.IsAlive || e is InfectadoDeBestiario b && b.PorVolver) n++;
                 return n;
             }
         }
@@ -83,6 +85,11 @@ namespace SP.Zombis.Olas
             Semilla = semilla;
             azar = new System.Random(semilla);
             Infectado.Vivos.Clear();
+            CampoDePeligros.Limpiar();
+            CampoDePeligros.AlPedirCrias = (donde, n) =>
+            {
+                for (int k = 0; k < n; k++) Horda.Aparecer(donde + new Vector3((k % 2 == 0 ? 0.8f : -0.8f) * (1 + k / 2), 0f, 0.4f));
+            };
             Hornear();
             Horda = new GameObject("Horda").AddComponent<HordaZombi>();
             Horda.transform.SetParent(transform, false);
@@ -226,6 +233,7 @@ namespace SP.Zombis.Olas
             campanerosPendientes = FormulaDeOlas.Campaneros(Ola, Marea);
             zancudosPendientes = FormulaDeOlas.Zancudos(Ola);
             odresPendientes = FormulaDeOlas.Odres(Ola);
+            bestiasPendientes = BestiarioEnOlas.Activo ? BestiarioEnOlas.Cuantos(Ola) : 0; proximaBestia = 2f;
             proximoSalado = 0f; proximoEspecial = 4f; TiempoDeLaOla = 0f; Jefe = null;
             Cambiar(EstadoDeOlas.Ola);
             Sonar("grito");
@@ -267,6 +275,14 @@ namespace SP.Zombis.Olas
                     pendientes--;
                 }
                 proximoSalado = FormulaDeOlas.Intervalo(Ola);
+            }
+            proximaBestia -= dt;
+            if (bestiasPendientes > 0 && proximaBestia <= 0f && ElegirAparicion(out var donde))
+            {
+                bestiasPendientes--; proximaBestia = 3f;
+                var ficha = BestiarioEnOlas.Elegir(Ola, azar);
+                Sumar(InfectadoDeBestiario.Crear(especiales, ficha, 700 + especialesCreados++), donde);
+                Avisar("Aparece: " + ficha.Nombre);
             }
             proximoEspecial -= dt;
             if (proximoEspecial > 0f || anzuelosPendientes + campanerosPendientes + zancudosPendientes + odresPendientes <= 0 || !ElegirAparicion(out var q)) return;
@@ -327,7 +343,7 @@ namespace SP.Zombis.Olas
             Avisar("¡El Odre revento! La salmuera atrae a la horda");
         }
 
-        public bool OlaLimpia => pendientes == 0 && anzuelosPendientes == 0 && campanerosPendientes == 0 && zancudosPendientes == 0 && odresPendientes == 0 && VivosDeLaOla == 0;
+        public bool OlaLimpia => pendientes == 0 && bestiasPendientes == 0 && anzuelosPendientes == 0 && campanerosPendientes == 0 && zancudosPendientes == 0 && odresPendientes == 0 && VivosDeLaOla == 0;
 
         void TerminarOla()
         {
@@ -384,16 +400,17 @@ namespace SP.Zombis.Olas
                 if (e.Muerto <= HordaZombi.SegundosDeCuerpoEnElPiso) continue;
                 e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e); Destruir(e.gameObject);
             }
+            CampoDePeligros.Paso(dt, Supervivientes);
             var vivos = Infectado.Vivos;
             foreach (var b in Barricadas)
-                for (int i = 0; i < vivos.Count; i++) b.Frenar(vivos[i], (vivos[i] is JefeDeOlas ? Barricada.DanoDelJefe : Barricada.DanoPorInfectado) * dt);
+                for (int i = 0; i < vivos.Count; i++) if (!BestiarioEnOlas.PasaPorArriba(vivos[i])) b.Frenar(vivos[i], (vivos[i] is JefeDeOlas ? Barricada.DanoDelJefe : Barricada.DanoPorInfectado) * dt);
             Torreta.Paso(dt);
             for (int i = 0; i < vivos.Count; i++)
             {
                 var v = vivos[i];
                 if (v.Salud.IsAlive || !contadas.Add(v)) continue;
                 Bajas++;
-                Chapas += v is JefeDeOlas ? FormulaDeOlas.ChapasPorJefe : v is InfectadoAnzuelo || v is InfectadoCampanero || v is InfectadoZancudo || v is InfectadoOdre ? FormulaDeOlas.ChapasPorEspecial : FormulaDeOlas.ChapasPorBaja;
+                Chapas += v is JefeDeOlas ? FormulaDeOlas.ChapasPorJefe : v is InfectadoDeBestiario || v is InfectadoAnzuelo || v is InfectadoCampanero || v is InfectadoZancudo || v is InfectadoOdre ? FormulaDeOlas.ChapasPorEspecial : FormulaDeOlas.ChapasPorBaja;
             }
             bool quedaAlguien = false;
             foreach (var s in Supervivientes) quedaAlguien |= s.EnPie;

@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using SP.Enemigos;
+using SP.Zombis;
+using UnityEngine;
+
+namespace SP.Bestiario
+{
+    public enum TipoDePeligro { Proyectil, Marca, Charco, Fuego, Mina, Telarana }
+
+    public sealed class Peligro
+    {
+        public TipoDePeligro Tipo;
+        public Vector3 Pos, Vel;
+        public float Radio, Vida, Demora, Reloj, Tic;
+        public int Dano, Autor;
+        public GameObject Dibujo;
+    }
+
+    // Lo que queda suelto en la arena (proyectiles, marcas, charcos, minas, telas) y lo comun a todo el bestiario. Lo avanza la autoridad con
+    // Paso(dt): no depende de que el enemigo que lo creo siga vivo.
+    public static class CampoDePeligros
+    {
+        public static readonly List<Peligro> Activos = new List<Peligro>();
+        public static Action<Vector3, int> AlPedirCrias;   // lo resuelve quien aloja la partida (la horda o la sala de prueba)
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Limpiar()
+        {
+            foreach (var p in Activos) Borrar(p.Dibujo);
+            Activos.Clear(); AlPedirCrias = null;
+        }
+
+        static void Borrar(GameObject go)
+        {
+            if (go == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
+        }
+
+        public static Peligro Crear(TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, int autor, Color color, float demora = 0f, Vector3 vel = default)
+        {
+            var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel };
+            var go = p.Dibujo = new GameObject("Peligro_" + tipo);
+            go.transform.position = pos;
+            var mat = KitDeEnemigo.Material("peligro_" + ColorUtility.ToHtmlStringRGB(color), color * 0.7f, 0.6f, 0f, color * 1.6f);
+            switch (tipo)
+            {
+                case TipoDePeligro.Proyectil: KitDeEnemigo.Pieza(go.transform, "Bala", MallaProcedural.Capsula(0.16f, 0.34f, 8, 2), mat, Vector3.zero); break;
+                case TipoDePeligro.Mina: KitDeEnemigo.Pieza(go.transform, "Mina", MallaProcedural.Cupula(0.22f, 8, 3), mat, Vector3.zero); break;
+                default:
+                    KitDeEnemigo.Pieza(go.transform, "Borde", MallaProcedural.Anillo(radio, 0.12f, 24), mat, new Vector3(0f, 0.07f, 0f));
+                    if (tipo == TipoDePeligro.Charco || tipo == TipoDePeligro.Fuego)
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float a = i * 2.4f, r = radio * 0.75f * Mathf.Sqrt((i + 0.5f) / 7f);
+                            KitDeEnemigo.Pieza(go.transform, "Mancha", tipo == TipoDePeligro.Fuego ? MallaProcedural.TroncoDeCono(0.14f, 0.005f, 0.45f, 5) : MallaProcedural.Cilindro(0.32f, 0.04f, 8), mat,
+                                new Vector3(Mathf.Cos(a) * r, tipo == TipoDePeligro.Fuego ? 0.22f : 0.03f, Mathf.Sin(a) * r));
+                        }
+                    if (tipo == TipoDePeligro.Telarana)
+                        for (int i = 0; i < 4; i++) KitDeEnemigo.Pieza(go.transform, "Hilo", MallaProcedural.Caja(new Vector3(radio * 2f, 0.02f, 0.03f)), mat, new Vector3(0f, 0.05f, 0f), new Vector3(0f, i * 45f, 0f));
+                    break;
+            }
+            Activos.Add(p);
+            return p;
+        }
+
+        public static float Plana(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+
+        static void Danar(Vector3 centro, float radio, int dano, int autor, IReadOnlyList<SupervivienteZombi> objetivos)
+        {
+            for (int i = 0; i < objetivos.Count; i++)
+                if (objetivos[i].EnPie && Plana(centro, objetivos[i].transform.position) <= radio) objetivos[i].Salud.TakeDamage(dano, autor);
+        }
+
+        public static void Paso(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
+        {
+            var vivos = Infectado.Vivos;
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var v = vivos[i];
+                v.Aceleron = Mathf.Max(0f, v.Aceleron - dt); v.Resguardo = Mathf.Max(0f, v.Resguardo - dt); v.Velado = Mathf.Max(0f, v.Velado - dt);
+            }
+            for (int i = Activos.Count - 1; i >= 0; i--)
+            {
+                if (i >= Activos.Count) continue;
+                var p = Activos[i];
+                p.Reloj += dt;
+                bool fuera = p.Reloj >= p.Vida;
+                switch (p.Tipo)
+                {
+                    case TipoDePeligro.Proyectil:
+                        var sig = p.Pos + p.Vel * dt;
+                        if (!Vision.Libre(p.Pos, sig)) { fuera = true; break; }
+                        p.Pos = sig;
+                        if (p.Dibujo != null) p.Dibujo.transform.position = sig;
+                        for (int j = 0; j < objetivos.Count; j++)
+                            if (objetivos[j].EnPie && Vector3.Distance(sig, objetivos[j].transform.position) <= p.Radio) { objetivos[j].Salud.TakeDamage(p.Dano, p.Autor); fuera = true; break; }
+                        break;
+                    case TipoDePeligro.Marca:
+                        if (p.Reloj < p.Demora) break;
+                        Danar(p.Pos, p.Radio, p.Dano, p.Autor, objetivos); fuera = true;
+                        break;
+                    case TipoDePeligro.Charco:
+                    case TipoDePeligro.Fuego:
+                        p.Tic += dt;
+                        if (p.Tic < 0.5f) break;
+                        p.Tic = 0f;
+                        Danar(p.Pos, p.Radio, p.Dano, p.Autor, objetivos);
+                        if (p.Tipo == TipoDePeligro.Fuego)   // el fuego tambien quema a la horda
+                            for (int j = vivos.Count - 1; j >= 0; j--)
+                                if (vivos[j].Salud.IsAlive && Plana(p.Pos, vivos[j].transform.position) <= p.Radio) vivos[j].Salud.TakeDamage(p.Dano * 2, p.Autor);
+                        break;
+                    case TipoDePeligro.Mina:
+                        if (p.Reloj < p.Demora) break;
+                        for (int j = 0; j < objetivos.Count; j++)
+                            if (objetivos[j].EnPie && Plana(p.Pos, objetivos[j].transform.position) <= p.Radio) { Danar(p.Pos, p.Radio + 1f, p.Dano, p.Autor, objetivos); fuera = true; break; }
+                        break;
+                    case TipoDePeligro.Telarana:
+                        for (int j = 0; j < objetivos.Count; j++)
+                        {
+                            Vector3 d = p.Pos - objetivos[j].transform.position; d.y = 0f;
+                            if (objetivos[j].EnPie && d.magnitude <= p.Radio && d.magnitude > 0.2f) objetivos[j].Arrastrar(d.normalized * (2.6f * dt));
+                        }
+                        break;
+                }
+                if (!fuera) continue;
+                Borrar(p.Dibujo);
+                Activos.Remove(p);
+            }
+        }
+    }
+}
