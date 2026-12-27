@@ -30,6 +30,8 @@ namespace SP.Rts
 
         public string TextoDeRecursos => recursos.text;
         public bool FinalVisible => panelFinal.activeSelf;
+        public RectTransform ZonaDeMinimapa => minimapa;
+        public RectTransform BotonDeComando(int i) => (RectTransform)botones[i].transform;
 
         public void Iniciar(RtsControles controles)
         {

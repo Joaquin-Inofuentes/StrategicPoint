@@ -139,6 +139,11 @@ namespace SP.Rts
                 yield return null;
             }
             Anotar(Estado());
+            // Si nadie remata, queda escrito en que anda cada soldado (para no adivinar).
+            if (d.Tiempo >= RtsDirector.TopeDePartida)
+                foreach (var u in d.Unidades)
+                    if (u.Viva && u.Soldado != null && u.Tipo != TipoDeUnidad.Obrero)
+                        Anotar($"  quieto {u.Bando} {u.Tipo} orden={u.Orden} ia={u.Soldado.Brain.State} pos={u.Posicion} destino={u.Destino}");
             d.RevelarTodo = true;
             d.ActualizarNiebla();
             yield return Foto("8_final", d.Mapa.Bases[1 - (int)d.Ganador] * 0.8f, 55f);
