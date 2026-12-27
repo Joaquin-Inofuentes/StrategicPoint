@@ -55,7 +55,7 @@ namespace SP.EditorTools
 
         static void Enganchar() => EditorApplication.update += Cuadro;
 
-        static int cuadros;
+        static int cuadros, ultimoCuadroDeJuego = -1;
         static double empezoReal;
         static float inicio = -1f, faseDesde, segundoDesde, ultimaOrden, trabadoDesde;
         static string fase = "";
@@ -64,7 +64,7 @@ namespace SP.EditorTools
         static Vector3 posDelSegundo, posDeTrabado;
         static bool disparo, vio, uso;
         static int muertosSeguidos, muertosTotal, peorRacha, forzadas, disparos;
-        static string peorRachaFase = "";
+        static string peorRachaFase = "", faseDeLaRacha = "";
         static readonly StringBuilder fases = new StringBuilder();
         static readonly NavMeshPath camino = new NavMeshPath();
 
@@ -82,19 +82,27 @@ namespace SP.EditorTools
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 foreach (var c in Camera.allCameras) c.cullingMask = 0;
             if (cuadros < 5) return;
+            // EditorApplication.update puede correr varias veces por cuadro de juego: se juega una sola, o el soldado iria mas rapido.
+            if (Time.frameCount == ultimoCuadroDeJuego) return;
+            ultimoCuadroDeJuego = Time.frameCount;
+
+            // La cinematica de apertura deja a todos pausados: se salta antes de buscar al soldado manejado.
+            var intro = UnityEngine.Object.FindAnyObjectByType<CinematicaDeIntro>();
+            if (intro != null && SP.Ai.AiBrain.IAPausada) { intro.Saltar(); return; }
 
             var driver = PlayerInputDriver.Activo;
             var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
             if (nivel == null) nivel = UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
             if (mision == null) mision = MisionDirector.Instancia;
+            // Al ganar, el Nivel 1 le saca el soldado al jugador (cinematica): el final se mira antes de exigir soldado.
+            bool gano = nivel != null ? nivel.Terminado && nivel.Victoria : mision != null && mision.Fase == FaseDeMision.Victoria;
+            bool termino = nivel != null ? nivel.Terminado : mision != null && (gano || mision.Fase == FaseDeMision.Derrota);
+            if (inicio >= 0f && termino) { Cerrar(gano ? "VICTORIA" : "DERROTA"); return; }
             if (yo == null || (nivel == null && mision == null))
             {
                 if (EditorApplication.timeSinceStartup - empezoReal > 120) Cerrar("SIN ESCENA JUGABLE");
                 return;
             }
-
-            var intro = UnityEngine.Object.FindAnyObjectByType<CinematicaDeIntro>();
-            if (intro != null && SP.Ai.AiBrain.IAPausada) { intro.Saltar(); return; }
 
             if (inicio < 0f)
             {
@@ -111,12 +119,10 @@ namespace SP.EditorTools
                 faseDesde = trabadoDesde = Time.time;
             }
 
-            bool termino = nivel != null ? nivel.Terminado : mision.Fase == FaseDeMision.Victoria || mision.Fase == FaseDeMision.Derrota;
             float tope = float.Parse(Arg("-tope", "600"), CultureInfo.InvariantCulture);
-            if (termino || Time.time - inicio > tope || EditorApplication.timeSinceStartup - empezoReal > 1500)
+            if (Time.time - inicio > tope || EditorApplication.timeSinceStartup - empezoReal > 1500)
             {
-                bool gano = nivel != null ? nivel.Victoria : mision.Fase == FaseDeMision.Victoria;
-                Cerrar(gano ? "VICTORIA" : termino ? "DERROTA" : "TOPE DE TIEMPO");
+                Cerrar("TOPE DE TIEMPO");
                 return;
             }
 
@@ -139,6 +145,8 @@ namespace SP.EditorTools
             Jugar(yo, Time.deltaTime);
             Medir(yo);
         }
+
+        static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
 
@@ -186,6 +194,9 @@ namespace SP.EditorTools
             }
 
             Vector3 meta = nivel != null ? nivel.PuntoObjetivo() : mision.PuntoObjetivoActual();
+            // Con el civil detras no se lo deja atras: si quedo lejos, se vuelve a buscarlo (mas de 25 s atras pierde la mision).
+            if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
+                meta = mision.Civil.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
             bool llego = plano.magnitude <= 2.2f;
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
@@ -199,14 +210,23 @@ namespace SP.EditorTools
             uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto"));
 
             // Con un enemigo encima se frena a pelear; si no, avanza.
-            if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f)) return;
+            if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))
+            {
+                posDeTrabado = yo.transform.position; trabadoDesde = Time.time;
+                return;
+            }
             var motor = yo.GetComponent<SoldierMotor>();
             if (motor == null) return;
             Vector3 paso = meta;
             if (NavMesh.SamplePosition(yo.transform.position, out var desde, 3f, NavMesh.AllAreas)
                 && (NavMesh.SamplePosition(meta, out var hasta, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(meta, out hasta, 8f, NavMesh.AllAreas))
                 && NavMesh.CalculatePath(desde.position, hasta.position, NavMesh.AllAreas, camino) && camino.corners.Length > 1)
-                paso = camino.corners[1];
+            {
+                // La primera esquina que todavia esta lejos (la pegada a los pies no hace avanzar, sobre todo en rampas).
+                int i = 1;
+                while (i < camino.corners.Length - 1 && Plano(camino.corners[i], yo.transform.position) < 0.6f) i++;
+                paso = camino.corners[i];
+            }
             motor.MoveTowards(paso, 0.2f, dt);
 
             // Trabado 6 s: se lo corre 3 m por el camino (queda anotado).
@@ -216,7 +236,7 @@ namespace SP.EditorTools
                 var salto = Vector3.MoveTowards(yo.transform.position, paso, 3f);
                 if (NavMesh.SamplePosition(salto, out var h, 4f, NavMesh.AllAreas)) yo.transform.position = h.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
                 Physics.SyncTransforms();
-                fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s");
+                fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
                 trabadoDesde = Time.time;
             }
         }
@@ -240,7 +260,8 @@ namespace SP.EditorTools
             disparo = false;
             if (!muerto) { muertosSeguidos = 0; return; }
             muertosTotal++;
-            if (++muertosSeguidos > peorRacha) { peorRacha = muertosSeguidos; peorRachaFase = fase; }
+            if (muertosSeguidos++ == 0) faseDeLaRacha = fase;
+            if (muertosSeguidos > peorRacha) { peorRacha = muertosSeguidos; peorRachaFase = faseDeLaRacha; }
         }
 
         static void Cerrar(string resultado)

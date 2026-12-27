@@ -203,7 +203,8 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar: return Plaza;
                 case FaseDeMision.Resistir: return Plaza;
-                case FaseDeMision.Rescatar: return Civil != null ? Civil.transform.position : PosicionDelJugador();
+                // Con el oficial en pie el rombo lo senala a el (puede quedar detras de una casa).
+                case FaseDeMision.Rescatar: return CustodiaEnPie ? OficialDelRefugio.transform.position : Civil != null ? Civil.transform.position : PosicionDelJugador();
                 default: return Helipuerto;
             }
         }
