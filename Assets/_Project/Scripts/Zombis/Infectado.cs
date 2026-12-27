@@ -131,8 +131,8 @@ namespace SP.Zombis
                     aviso += dt;
                     if (aviso >= AvisoDeGolpe)
                     {
-                        objetivo.Salud.TakeDamage(Mathf.RoundToInt(Dano * Fuerza), Id);
-                        aviso = 0f; espera = Enfriamiento;
+                        objetivo.Salud.TakeDamage(Mathf.RoundToInt(Dano * Fuerza / SP.Adaptativa.Adaptacion.Ayuda), Id);
+                        aviso = 0f; espera = Enfriamiento / SP.Adaptativa.Adaptacion.Agresividad;
                     }
                 }
             }
