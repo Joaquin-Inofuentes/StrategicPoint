@@ -62,16 +62,17 @@ namespace SP.Niveles
         {
             if (Lanzadas >= oleadas.Length || Quedan > 1) return;
             var o = oleadas[Lanzadas];
-            for (int i = 0; i < o.Length; i++)
+            int cuantos = SP.Adaptativa.Adaptacion.Escalar(o.Length);   // palanca de cantidad de la adaptativa (apagada vale x1)
+            for (int i = 0; i < cuantos; i++)
             {
                 var s = crear(nombre + "_" + (Creados + 1), Salida(Creados));
                 Creados++;
                 if (s == null) continue;
-                ComposicionDeEnemigos.Aplicar(o[i], s);
+                ComposicionDeEnemigos.Aplicar(o[i % o.Length], s);
                 vivos.Add(s);
             }
             Lanzadas++;
-            GameLog.Line($"[Asalto] {nombre}: oleada {Lanzadas}/{oleadas.Length} ({o.Length})");
+            GameLog.Line($"[Asalto] {nombre}: oleada {Lanzadas}/{oleadas.Length} ({cuantos})");
         }
 
         // Alrededor del punto, del lado contrario al jugador.

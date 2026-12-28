@@ -41,7 +41,7 @@ namespace SP.Adaptativa
         float danoRecibido, ritmoDeObjetivo, inicioDeEtapa;
         ArenaDeOlas olas;
         NivelZombi nivel;
-        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano, ultimoCombate;
+        float sumaVida, sumaRecursos, reloj, proxima, ultimoDano, ultimoCombate, golpeALaEscuadra = -100f;
         int combatePrevio;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -61,7 +61,7 @@ namespace SP.Adaptativa
         // Sin Play (pruebas y bots): se crea antes de armar la partida y se avanza a mano con Paso.
         public static MedidorDeDesempeno ParaPrueba()
         {
-            Olvidar(); Adaptacion.Reiniciar();
+            Olvidar(); Adaptacion.Reiniciar(); ReposicionDeCampana.Olvidar();
             var m = new GameObject("MedidorDeDesempeno").AddComponent<MedidorDeDesempeno>();
             m.Suscribir();
             m.Vaciar();   // como al cargar la escena: la primera evaluacion recien al cumplirse un periodo
@@ -83,6 +83,8 @@ namespace SP.Adaptativa
             SceneManager.sceneLoaded += AlCargarEscena;
             subs.Add(EventBus.Instance.Subscribe<DamageTakenEvent>(e =>
             {
+                var herido = ActorRegistry.FindById(e.TargetId);
+                if (herido != null && herido.Team == TeamId.Player && herido.Role != RoleType.Civilian) golpeALaEscuadra = reloj;
                 if (jugadorId < 0) return;
                 if (e.TargetId == jugadorId)
                 {
@@ -126,7 +128,8 @@ namespace SP.Adaptativa
             var f = Familia(s.name);
             if (f != null && f != escena) { Adaptacion.Reiniciar(); escena = f; }
             else Adaptacion.EntreEncuentros();   // capitulo siguiente o reintento: el nivel sigue
-            superviviente = null; soldado = null; olas = null; nivel = null; externa = medida = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = ultimoCombate = 0f;
+            superviviente = null; soldado = null; olas = null; nivel = null; externa = medida = null; etapa = -1; jugadorId = -1; reloj = ultimoDano = ultimoCombate = 0f; golpeALaEscuadra = -100f;
+            ReposicionDeCampana.Olvidar();
             DificultadAdaptativa.Habilitada = Adaptacion.Activada;
             Vaciar();
         }
@@ -143,6 +146,8 @@ namespace SP.Adaptativa
             if (acumulado < CadaMuestra) return;
             acumulado = 0f;
             if (!Muestrear()) { Vaciar(); return; }
+            if (modo == "campania" || modo == "dominio") ReponerEscuadra();
+            ReposicionDeCampana.Anunciar();
             // Calma de verdad: estar 8 s a cubierto tirando no es "entre encuentros".
             if (tiros + aciertos > combatePrevio) { combatePrevio = tiros + aciertos; ultimoCombate = reloj; }
             if (reloj - Mathf.Max(ultimoDano, ultimoCombate) >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
@@ -161,6 +166,28 @@ namespace SP.Adaptativa
                 if (m.HayCombate(Periodo)) Adaptacion.Evaluar(modo, m);
             }
             Vaciar();
+        }
+
+        void ReponerEscuadra()
+        {
+            float fraccion = ReposicionDeCampana.PorSegundo(reloj - golpeALaEscuadra) * CadaMuestra;
+            if (fraccion <= 0f) return;
+            foreach (var s in ActorRegistry.All)
+                if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.gameObject.activeInHierarchy) ReposicionDeCampana.Reponer(s, fraccion);
+        }
+
+        // Vida del que se maneja o la media de la escuadra (los caidos cuentan 0), la que este peor: la partida se pierde por la escuadra.
+        static float VidaDeLaEscuadra(Soldier manejado)
+        {
+            float propia = (float)manejado.Health.Current / Mathf.Max(1, manejado.Health.MaxHealth), suma = 0f;
+            int n = 0;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Team != TeamId.Player || s.Role == RoleType.Civilian || s.Health == null) continue;
+                n++;
+                if (s.Health.IsAlive) suma += (float)s.Health.Current / Mathf.Max(1, s.Health.MaxHealth);
+            }
+            return n > 0 ? Mathf.Min(propia, suma / n) : propia;
         }
 
         // False = no hay una partida que medir (menu, tutorial).
@@ -213,7 +240,7 @@ namespace SP.Adaptativa
             jugadorId = soldado.Id;
             int municion = soldado.Weapon != null ? soldado.Weapon.MunicionTotal : -1;
             municionMaxima = Mathf.Max(municionMaxima, municion);
-            Sumar((float)soldado.Health.Current / Mathf.Max(1, soldado.Health.MaxHealth),
+            Sumar(dominio ? (float)soldado.Health.Current / Mathf.Max(1, soldado.Health.MaxHealth) : VidaDeLaEscuadra(soldado),
                 municion >= 0 && municionMaxima > 0 ? (float)municion / municionMaxima : 0.5f);
             return true;
         }

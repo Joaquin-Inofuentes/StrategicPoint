@@ -43,7 +43,7 @@ namespace SP.Adaptativa
         public const float MemoriaDeCaidas = 0.9f;
         public const float Histeresis = 0.12f;    // cambios pedidos menores que esto no se aplican (evita el temblor)
         // Endurecer va a la mitad de velocidad que ayudar, y solo tras un respiro (dos periodos buenos seguidos).
-        public const float PasoMaximo = 0.06f, PasoDeSubida = 0.03f;
+        public const float PasoMaximo = 0.15f, PasoDeSubida = 0.03f;
         public const int BuenosParaSubir = 2;
         public const float DanoQueAguanta = 0.6f, VidaDeRespiro = 0.75f;   // vidas por minuto; fraccion
         public const float VidaBuscada = 0.8f, PunteriaEsperada = 0.25f;
@@ -53,9 +53,10 @@ namespace SP.Adaptativa
 
         // Las ganancias con las que se midio una tabla de calibracion: si cambian, las pruebas que la leen fallan.
         public static string Huella => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}/{12}/{13}/{14}/{15}/{16}/{17}/{18}/{19}/{20}",
+            "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}/{12}/{13}/{14}/{15}/{16}/{17}/{18}/{19}/{20}/{21}/{22}/{23}/{24}/{25}",
             Suavizado, BandaMuerta, Proporcional, Integral, MemoriaDeCaidas, Histeresis, PasoMaximo, PasoDeSubida, BuenosParaSubir, DanoQueAguanta, VidaDeRespiro,
-            VidaBuscada, PunteriaEsperada, SubeDano, SubeCantidad, SubeRitmo, BajaDano, BajaCantidad, BajaRitmo, BajaPunteria, SumaAyuda);
+            VidaBuscada, PunteriaEsperada, SubeDano, SubeCantidad, SubeRitmo, BajaDano, BajaCantidad, BajaRitmo, BajaPunteria, SumaAyuda,
+            ReposicionDeCampana.EnCalma, ReposicionDeCampana.BajoFuego, ReposicionDeCampana.Calma, ReposicionDeCampana.Tope, ReposicionDeCampana.NivelDeAyudaCompleta);
 
         public float Nivel { get; private set; }
         public float PuntajeSuavizado { get; private set; }
