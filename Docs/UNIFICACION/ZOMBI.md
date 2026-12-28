@@ -1,42 +1,45 @@
 # Modo zombi contra la campaña
 
-Pedido: que Sal Negra, olas y La Plaga tengan y funcionen como la campaña, con los mismos soldados y el mismo MVC.
-Leído en el código; no es una medición.
+Pedido: que el modo zombi tenga y funcione como la campaña, con los mismos soldados y el mismo MVC.
 
-**Hecho: olas con tu escuadra** (`S/Horda/`). Todo lo que pide la tabla ya lo tiene ese modo. La tabla sigue describiendo a **Sal Negra** y a las tres arenas
-clásicas, que siguen en el motor viejo. Detalle abajo.
+| Modo | Motor | Soldados |
+|---|---|---|
+| **Sal Negra** (7 capítulos), de a uno | el de la campaña (`SalNegraDirector`) | los de la fábrica común |
+| **Olas con tu escuadra** (4 mapas), de a uno y en co-op | el de la campaña (`HordaDirector`) | los de la fábrica común |
+| Sal Negra en co-op | el viejo (`JuegoZombi`, `JuegoEnRed`) | `SupervivienteZombi`, vestido con los modelos originales |
+| Arenas clásicas de olas (3) | el viejo (`JuegoDeOlas`) | ídem |
+| La Plaga y el bestiario | piezas que usan los dos | no traen soldados |
 
-**Causa de fondo.** El modo zombi es otro motor: `JuegoZombi` lee el teclado, mueve la cámara y dibuja el arma, y `SupervivienteZombi` hace de
-soldado sin usar `Soldier`, `WeaponHolder`, `AiBrain` ni `PlayerInputDriver`. Lo nombran 61 archivos de juego y 19 de prueba.
+## Sal Negra con tu escuadra
 
-| Tema | Campaña | Zombi hoy | Falta |
-|---|---|---|---|
-| Cuerpo | modelos originales | los mismos modelos, por adaptador | **hecho en esta rama** (`PielDeSoldado`) |
-| Soldado | `Soldier` + ficha + fábrica | `SupervivienteZombi`, clase aparte | todo |
-| Cámara | tercera persona, hombro, vista táctica | solo primera persona | tercera persona y táctica |
-| Movimiento | correr, saltar, agacharse, cobertura | caminar a velocidad fija | los cuatro |
-| Armas | arsenal por clase, cambio, cuchillo, granadas | una carabina de disparo instantáneo y un empujón | arsenal, cambio, cuchillo y granadas |
-| Órdenes | seguir, ir, atacar, cubrir, rueda | ninguna: los bots deciden solos | todas |
-| Cambiar de soldado | sí | no | sí |
-| Caídos | sin límite en campaña; 10 s y muerte definitiva en Dominio, Bandera y RTS | 45 s, después 22; muere a la tercera | la misma regla |
-| Levantar | 3,5 s sosteniendo (2 s el médico) | 4 s sosteniendo | la misma regla |
-| Reclutar | tienda por secciones | en olas, compras con chapas (sin soldados); en Sal Negra, nada | reclutar en olas y refugios |
-| HUD | escuadra, minimapa, objetivo | HUD propio, sin minimapa | el HUD común |
-| Pausa y final | comunes | propios | los comunes |
-| Guardado | por misión | por refugio, propio | se conserva: es del modo |
-| Co-op | `CoopDeCampana` | `JuegoEnRed`, otra réplica | una sola réplica |
+Menú → ZOMBIS → cualquier capítulo. Los puzles, los refugios, el guardado, las hordas y las cinemáticas son los de siempre (`NivelZombi` y sus capítulos);
+cambia todo lo que está alrededor.
 
-## Camino propuesto
+| Pieza | Qué hace |
+|---|---|
+| `SistemasDeCampana` | un prefab con las cámaras, el HUD, el mando, la pausa, el resultado y la simulación del Nivel 1. Se pone al cargar el capítulo. Se rehace con *SP → Campaña → Hornear sistemas* |
+| `SalNegraDirector` | hereda de `DirectorDeNivelBase`, como los niveles 3 a 5: arma la escuadra, muestra el objetivo del puzle, pasa las cinemáticas y cierra con la pantalla de resultado |
+| `SupervivienteZombi.Soldado` | el superviviente **es** un soldado: camina, tira, recarga y se levanta con el código de la campaña. Queda lo del capítulo: cuánto aguanta caído, el rescate, lo que lleva en las manos y quién lo agarra |
+| `Infectado.Soldado` | cada infectado lleva adentro un soldado rival que solo presta el blanco. Balas, granadas, cuchillo, compañeros y minimapa lo tratan como a cualquier enemigo |
+| `MandoDeCompaneros` | tus tres compañeros pelean con la IA de la campaña y, cuando el puzle lo pide, ocupan el otro puesto, levantan caídos y entran al refugio con las órdenes de siempre |
+| `CineZombi` | las cinemáticas, compartidas con el co-op viejo |
 
-Que el modo zombi corra **sobre** el motor de la campaña, no copiarle funciones de a una.
+**Qué cambia para quien juega.** Cámara al hombro, táctica y primera persona; correr, saltar, agacharse; arsenal por clase, granadas y cuchillo; órdenes con [Q];
+cambio de cuerpo; minimapa de cada capítulo. Inés es médica, Tano fusilero, Malena exploradora y Elías asalto.
+La linterna pasa a [N] (en la campaña [F] es el cuchillo), [V] empuja o suelta lo que cargás, y el botiquín se abre donde está y cura a los que tenés al lado.
 
-1. **Z1. Víctima común.** Los infectados persiguen y dañan a una interfaz, no a `SupervivienteZombi`. `Soldier` la cumple. Sin cambios para quien juega.
-2. **Z2. Olas con `Soldier`.** Director heredado de `DirectorDeNivelBase`, fábrica, cámara, armas, órdenes, caídos y HUD de la campaña. Es el modo más chico: valida el camino.
-3. **Z3. Reclutar en olas** con la tienda por secciones, pagando con chapas.
-4. **Z4. Sal Negra**, los siete capítulos: puzles, refugios y especiales sobre `Soldier`.
-5. **Z5. Red y limpieza**: `CoopDeCampana` para todo y se retiran `SupervivienteZombi` y su réplica.
+**Los caídos** tienen el tiempo del capítulo (45 s, la segunda vez la mitad, y a la tercera se mueren hasta el rescate), no los 10 s de los modos donde se recluta:
+acá no hay a quién reclutar. Si cae todo el grupo, se vuelve al último punto de control.
 
-**Riesgo.** Z4 y Z5 reemplazan lo que hoy está probado en red (Sal Negra 1 y 2 sobre Photon). Hasta Z3, el modo viejo sigue disponible.
+**Jugado en Play.** Un bot maneja a quien manejaría la persona y los otros tres van solos, sin protección:
+
+@@TABLA@@
+
+El bot apunta mejor que una persona y conoce los puzles: prueba que se termina, no que la dificultad esté bien. Además, con teclado simulado: saltar la
+cinemática, abrir con [E], cambiar de cuerpo, caer y que un compañero te levante. Se repite con `PartidaDeSalNegra` (`-salnegra 1,2,3`, `-teclado`).
+
+**Falta:** el co-op de Sal Negra sobre este motor. Hoy sigue el viejo, que está probado en red; se reemplaza cuando el nuevo pase las mismas pruebas.
+Lo cuidan `SAL-SISTEMAS-01`, `SAL-ESCUADRA-01`, `SAL-CAIDA-01`, `SAL-MANDO-01`, `SAL-COMPANEROS-01` y `SAL-MINIMAPA-01`.
 
 ## Olas con tu escuadra
 
@@ -44,7 +47,7 @@ Menú → ZOMBIS → SUPERVIVENCIA POR OLAS, columna izquierda. Corre en los cua
 
 | Pieza | Qué hace |
 |---|---|
-| `CatalogoDeInfectados` | una fila por infectado: Salado, Corredor, Odre (revienta), Campanero (llama a más) y Coloso (cada cinco olas) |
+| `CatalogoDeInfectados` | una fila por infectado: Salado, Corredor, Odre (revienta), Campanero (llama a más), Coloso (cada cinco olas), Anzuelo (arrastra con un cable) y Zancudo (salta encima) |
 | `EnemigoInfectado` | un soldado enemigo con otro cuerpo, como el Fogonero: balas, granadas, cuchillo, aliados y minimapa lo tratan igual que a un rival |
 | `PartidaDeHorda` | las reglas, sin escena ni reloj de Unity |
 | `HordaDirector` | hereda de Dominio, como Captura la bandera: tienda, caídos de 10 s, órdenes, cambio de soldado, cámara y HUD |
@@ -56,4 +59,9 @@ Entre olas se recluta con créditos, y cada cuatro olas se suma un puesto con m�
 **Jugado en Play por el piloto, sin protección y reclutando:** cayó en la ola 15 a los 17 minutos en El Río (865 infectados). En otra versión del equilibrio,
 más fácil, pasó 14 olas en 15 minutos en La Cantera y en El Cruce, y 25 en 40 minutos en El Valle, sin perder. Es un bot con puntería perfecta: no dice cómo le va a una persona.
 
-**Falta:** co-op en este modo (las arenas clásicas sí lo tienen), torretas y barricadas de las arenas clásicas, las mareas, y los especiales con agarre (Anzuelo, Zancudo).
+Desde la ola 6 entra una **marea** que cambia cada cinco olas: niebla, más campaneros, bajas que pagan la mitad o infectados más duros.
+Al que agarran no camina ni tira: lo suelta un compañero pegándole al infectado, o se cansa a los 5 segundos.
+
+**En co-op:** partidas 410 a 413 de la sala, sobre la misma réplica que La Libreta y Puestos. @@COOP@@
+
+**Falta:** las barricadas de las arenas clásicas (acá hay torretas en la tienda).

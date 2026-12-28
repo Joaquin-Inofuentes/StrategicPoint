@@ -10,6 +10,8 @@ Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [
 | Una unidad que se compra | una fila en `CatalogoDeUnidades` o `RtsCatalogo` | `UNI-OFERTA-*`, `COH-RTS-*` |
 | Una misión | una entrada en `S/Campana/Libreta.Acto<n>.cs` | `UNI-CAMPANA-01` a `06` |
 | Un clima o un paisaje | `AmbienteDeMision` (luz y bruma) y `PoblacionDePaisaje` (gente, fauna, aire) | `UNI-CAMPANA-07`, `08` |
+| Un infectado de las olas | una fila en `S/Horda/CatalogoDeInfectados.cs` | `HOR-MAPAS-01`, `HOR-REGLAS-01` |
+| Un modo que se juegue con la campaña en una escena ajena | `SistemasDeCampana.Poner(escena)` y un director que herede de `DirectorDeNivelBase` | `SAL-SISTEMAS-01` |
 | Una ventaja solo para tu bando en la campaña | preguntar `Bandos.ComoPropio(equipo)`, nunca `Team == Player` | `UNI-BANDO-01` |
 
 (`S/` es `Assets/_Project/Scripts/`.)
@@ -63,4 +65,4 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
-- Sal Negra sobre el motor de la campaña: [`ZOMBI.md`](ZOMBI.md).
+- El co-op de Sal Negra sigue en el motor viejo: [`ZOMBI.md`](ZOMBI.md).
