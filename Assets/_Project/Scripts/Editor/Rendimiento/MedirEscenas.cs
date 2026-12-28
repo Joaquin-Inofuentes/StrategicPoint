@@ -73,7 +73,7 @@ namespace SP.EditorTools
         // La medicion que leen las TOT-REN. Se versiona con "-versionar <commit>".
         public const string Versionada = "Docs/FASE_TOTAL/rendimiento_medicion.tsv";
         // Basura de los sistemas nuevos: todo pedido con algun cuadro de la pila en sus carpetas.
-        static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx" };
+        static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx", "Vida", "Mil", "Galerias", "Campana", "Tropa", "Horda" };
         static bool EsNuevo(string archivo) => Nuevos.Any(n => archivo.Contains("/Scripts/" + n + "/"));
 
         public static void Correr()
@@ -441,7 +441,15 @@ namespace SP.EditorTools
             string commit = Arg("-versionar", "");
             if (commit.Length == 0) return;
             File.WriteAllText(Versionada, "# commit " + commit + " · " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
-                " UTC · CPU sin dibujar, Editor en Play (ver rendimiento.md)\n" + File.ReadAllText(Path.Combine(Salida, Resumen)));
+                " UTC · maquina " + Maquina() + " · CPU sin dibujar, Editor en Play (ver rendimiento.md)\n" + File.ReadAllText(Path.Combine(Salida, Resumen)));
+        }
+
+        // Que maquina midio: dos contenedores iguales, o el mismo tras reiniciarse, no miden igual.
+        static string Maquina()
+        {
+            const string arranque = "/proc/sys/kernel/random/boot_id";
+            string id = File.Exists(arranque) ? File.ReadAllText(arranque).Trim().Split('-')[0] : Environment.MachineName;
+            return SystemInfo.processorCount + " nucleos, arranque " + id;
         }
 
         static void Anotar(string escenario, string motivo)
