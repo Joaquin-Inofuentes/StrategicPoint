@@ -108,6 +108,12 @@ namespace SP.Rts
                 ReservaDeSoldados.Activar(this);
                 ReservaDeSoldados.Precalentar(prefabAliado, 32, Mapa.Bases[0]);
                 ReservaDeSoldados.Precalentar(prefabEnemigo, 32, Mapa.Bases[1]);
+                ReservaDeVehiculos.Activar(this);
+                for (int i = 0; i < 2; i++)   // la primera tanda de cada modelo de cada bando
+                {
+                    ReservaDeVehiculos.Precalentar(prefabVehiculo, false, 2, Mapa.Bases[i]);
+                    ReservaDeVehiculos.Precalentar(prefabVehiculo, true, 2, Mapa.Bases[i]);
+                }
             }
             PrepararMallas();
             foreach (var y in Mapa.Yacimientos)
@@ -151,6 +157,7 @@ namespace SP.Rts
         {
             if (malla.valid) malla.Remove();
             ReservaDeSoldados.Desactivar(this);
+            ReservaDeVehiculos.Desactivar(this);
             SP.Red.ModoEnRed.Quitar(this);
             if (Activo == this)
             {
@@ -454,20 +461,13 @@ namespace SP.Rts
             var f = RtsCatalogo.De(tipo);
             bool ligero = f.Ligero;
             if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) p = hit.position;
-            var go = Instantiate(prefabVehiculo, p + Vector3.up * 0.6f, Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized), raiz);
+            var go = ReservaDeVehiculos.Sacar(prefabVehiculo, ligero, p + Vector3.up * 0.6f, Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized), raiz);
             go.name = f.Nombre + "_" + b + "_" + (++numero);
             var v = go.GetComponent<Vehicle>();
             if (v == null) { RtsMundo.Quitar(go); return null; }
             go.transform.localScale *= f.Escala;
             var motor = go.GetComponent<VehicleMotor>();
             if (motor != null && !Mathf.Approximately(f.Rapidez, 1f)) motor.Configurar(motor.VelocidadBase * f.Rapidez, motor.Aceleracion * f.Rapidez);
-            if (ligero)
-            {
-                v.QuitarCanon();
-                var metralleta = v.TorretaMetralleta;
-                if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
-                    metralleta.gameObject.AddComponent<TurretAI>().ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
-            }
             v.Health.Initialize(-1, f.Vida);
             // La barra flotante del vehiculo duplica la del HUD y mide el doble que el vehiculo visto desde arriba.
             var barra = SP.Presentation.BarraDeVidaVehiculo.Asegurar(v);
