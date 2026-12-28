@@ -235,14 +235,15 @@ namespace SP.EditorTools
                 EscribirResultado(ok, null);
                 if (!Application.isBatchMode && !string.IsNullOrEmpty(escenaPrevia) && !escenaPrevia.EndsWith("SC_TestLevel.unity"))
                     UnityEditor.SceneManagement.EditorSceneManager.OpenScene(escenaPrevia);
-                RestaurarArchivosGenerados(respaldo);
             }
             catch (Exception ex)
             {
                 EscribirResultado(false, ex.ToString());
+                RestaurarArchivosGenerados(respaldo);   // antes del Exit: la excepcion tampoco deja el repositorio sucio
                 if (Application.isBatchMode) EditorApplication.Exit(1);
                 throw;
             }
+            RestaurarArchivosGenerados(respaldo);
 
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
