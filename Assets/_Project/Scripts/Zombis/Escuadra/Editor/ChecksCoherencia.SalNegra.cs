@@ -175,6 +175,32 @@ namespace SP.EditorTools
             if (!cerca.Cuerpo.Motor.Retenido) f.Add("se mueve mientras lo levanta");
         });
 
+        // En cooperativo: lo del capitulo viaja entero, los puestos los pone el anfitrion y los infectados del invitado tambien son blancos.
+        [Coherencia("SAL-RED-01")]
+        static List<string> SalRed() => SalConCapitulo((n, f) =>
+        {
+            for (int i = 1; i <= ModoZombi.CantidadDeCapitulos; i++)
+                if (!CampanaEnRed.Valida(i) || CampanaEnRed.Escena(i) != ModoZombi.Escena(i)) f.Add("la partida " + i + " no abre su capitulo");
+            n.Abrir(n.PuertaInicio, true);
+            n.TomarFusible(1);
+            var elias = n.Supervivientes[3];
+            n.TomarMando(elias);
+            var a = n.Horda.Aparecer(elias.transform.position + Vector3.forward * 7f);
+            int numero = a.Numero;
+            elias.Cargando = true;
+            byte[] foto = n.Capturar().Escribir(), elenco = Volcar(n.EscribirElenco);
+            // De vuelta al principio, y llega la foto.
+            elias.Cargando = false; n.OrdenarElenco(); n.Abrir(n.PuertaInicio, false); n.FusibleTomado[1] = false; n.Horda.RetirarTodos();
+            using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(elenco))) n.LeerElenco(r);
+            n.Replicar(EstadoDeRed.Leer(foto));
+            if (n.Supervivientes[0] != elias || elias.Jugador != 0) f.Add("los puestos no son los del anfitrion");
+            if (!n.FusibleTomado[1] || !n.PuertaInicio.Abierta) f.Add("el puzle no quedo como en el anfitrion");
+            if (!elias.Cargando || !elias.Cuerpo.Weapon.Trabada) f.Add("lo que lleva en las manos no viajo");
+            var copia = Infectado.Vivos.FirstOrDefault(x => x != a && x.Numero == numero);
+            if (copia == null || copia.Anfitrion == null || !ActorRegistry.All.Contains(copia.Anfitrion)) f.Add("el infectado del invitado no es un blanco");
+            else if (Infectado.De(copia.Anfitrion) != copia) f.Add("no se encuentra al infectado desde su blanco");
+        });
+
         [Coherencia("SAL-MINIMAPA-01")]
         static List<string> SalMinimapa()
         {
