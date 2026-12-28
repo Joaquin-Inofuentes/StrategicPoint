@@ -388,6 +388,7 @@ public partial class Grabador : MonoBehaviour
         Vector3 ultima = default; int esquina = 1, trabas = 0;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
+        int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
         while (!Terminado() && Time.time - inicio < tope && (cuadros - cuadroInicio) / Fps < tope)
         {
             yield return null;
@@ -412,6 +413,21 @@ public partial class Grabador : MonoBehaviour
             // N4 en silencio (A09-06): hasta silenciar a los vigias no se tira; se les llega y se usa el cuchillo.
             bool sigilo = clave == "N4/infiltrar" || clave == "N4/vigias";
             var n4 = GuiaDeNivel.Actual as Nivel4_RefineriaEnLlamas;
+            // -sindios: sin municion infinita el piloto va a las cajas, como haria una persona, y no tira a mas de 30 m.
+            bool aLaCaja = false;
+            if (sinDios && !enVehiculo && yo.Weapon != null && yo.Weapon.UsaReservas && yo.Weapon.Loadout.Count > 0)
+            {
+                var principal = yo.Weapon.Loadout[0];
+                if (enemigo != null && Vector3.Distance(blanco, yo.transform.position) > 30f) enemigo = null;
+                if (yo.Weapon.ReservaDe(principal) <= 0)
+                {
+                    CajaDeSuministros caja = null; float md = 150f;
+                    foreach (var c in CajaDeSuministros.Todas) if (c != null && c.Disponible) { float d = Vector3.Distance(c.transform.position, yo.transform.position); if (d < md) { md = d; caja = c; } }
+                    if (caja != null) { aLaCaja = true; meta = caja.transform.position; hayGol = true; }
+                }
+                else if (yo.Weapon.CurrentWeaponKind != principal && Time.time > tArma) { tArma = Time.time + 3f; In.Apretar(Key.Digit1); yield return null; In.Soltar(Key.Digit1); }
+                if (CajaDeSuministros.Recogidas != cajasUsadas) { cajasUsadas = CajaDeSuministros.Recogidas; tClave = Time.time; Log($"Caja de suministros usada ({cajasUsadas}) a los {Time.time - inicio:0} s"); }
+            }
             if (sigilo)
             {
                 enemigo = null;
@@ -443,9 +459,20 @@ public partial class Grabador : MonoBehaviour
             // En la mansion, estar debajo del objetivo (otro piso) no es haber llegado.
             var om = OperacionDirector.Instancia;
             if (hayGol && om != null && om.MansionActiva && Mathf.Abs(meta.y - yo.transform.position.y) > 3f) dist += Mathf.Abs(meta.y - yo.transform.position.y);
+            // -sindios: un caido cerca se revive antes que nada (sin Kes, por ejemplo, el blindado de N2 no se repara).
+            Soldier caido = null;
+            if (sinDios && !enVehiculo)
+            {
+                float md = 45f;
+                foreach (var s in ActorRegistry.All) if (s != null && s != yo && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.gameObject.activeInHierarchy && s.Health != null && !s.Health.IsAlive)
+                { float d = Vector3.Distance(s.transform.position, yo.transform.position); if (d < md) { md = d; caido = s; } }
+                if (caido != null) { meta = caido.transform.position; hayGol = true; aLaCaja = true; dist = Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude; }
+                if (caido == null && caidoAntes != null && caidoAntes.Health.IsAlive) { Log($"Revivido {caidoAntes.name} a los {Time.time - inicio:0} s"); tClave = Time.time; }
+                caidoAntes = caido;
+            }
             var mm = MisionDirector.Instancia;
             bool esperarCivil = mm != null && mm.Fase == FaseDeMision.Escapar && mm.Civil != null && Vector3.Distance(mm.Civil.transform.position, yo.transform.position) > 18f;
-            if (!enVehiculo && hayGol && dist > (sigilo ? 1.3f : 2.5f) && !esperarCivil && (enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
+            if (!enVehiculo && hayGol && dist > (aLaCaja ? 1.2f : sigilo ? 1.3f : 2.5f) && (aLaCaja || !esperarCivil) && (aLaCaja || enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
             {
                 if (Time.time > tPath)
                 {
@@ -485,6 +512,7 @@ public partial class Grabador : MonoBehaviour
                     if (ok && mandado != clave) { mandado = clave; tClave = Time.time; }
                 }
             }
+            if (caido != null) usar = dist < 1.6f;   // [E] sostenida sin soltar hasta que se levanta
             Teclas(usar, Key.E);
 
             if (!caminar) { tAvance = Time.time; ultima = yo.transform.position; }
