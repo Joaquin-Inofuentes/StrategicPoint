@@ -61,3 +61,15 @@ Flechas: elemento y familia · Re/Av Pág: 10 familias · arrastrar o Q/E: girar
 - `TOT-GAL-*` en edición, 20 elementos por catálogo: p95 de un paso entre 0,00 y 0,05 ms; peor `Mostrar` 39 ms.
 - No medido: cuadros por segundo en un player con GPU, ni el costo de dibujar; los efectos no avanzan en la medición de edición.
 - Video: `Video/galerias.mp4` (290 s, seis galerías, build de `ab23eddb`, 0 errores y 0 excepciones en el log).
+
+## Portón completo (sobre `29112646`)
+Compila sin errores, suite OK, coherencia 536 con 16 rojas, ChecksTotal 178 con 13 rojas, sin cambios nuevos en el repositorio. 12 rojas están en `linea_base.tsv`. No están:
+
+| Roja | En el portón | Repetida aislada |
+|---|---|---|
+| `MIL-GEO-COSTO` | 2,11 ms (tope 2) | falla, 2,23 ms |
+| `MIL-PRE-COSTO` | 2,67 ms (tope 2) | falla, 3,05 ms |
+| `TOT-AMB-COSTO-OLEADA` | mediana de p95 0,352 ms (tope 0,3) | falla, 0,337 ms (antes pasó una vez) |
+| `COH-CTF-04B` | una partida no termina | pasa |
+
+Mi rama no cambia `Scripts/Mil`, `Scripts/Ambiente` ni `Scripts/Estandarte` respecto de la coordinadora. No las corrí sobre la base en esta máquina, así que no está probado que allá fallen igual.
