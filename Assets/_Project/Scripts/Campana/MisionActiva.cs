@@ -66,6 +66,7 @@ namespace SP.Campana
             var d = go.AddComponent<DirectorDeMision>();
             d.Configurar(m, lugares, viejo.prefabAliado, viejo.prefabEnemigo, viejo.raizEnemigos);
             go.AddComponent<AmbienteDeMision>().Configurar(m.Paisaje, m.Clima);
+            go.AddComponent<PobladorDeMision>().Configurar(m, lugares);
             go.SetActive(true);
             GameLog.Line($"[Campana] {m.Id} {m.Titulo} en {m.Mapa} ({m.Clima})");
             return d;

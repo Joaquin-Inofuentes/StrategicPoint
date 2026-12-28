@@ -24,6 +24,7 @@ namespace SP.Tropa
     {
         public const string Ruta = "Soldados/P_CuerpoDeSoldado";
         const float AlturaDeLaCadera = CuerpoBipedo.AlturaDeCadera;
+        const float AlturaDeRodilla = 0.1f;   // del centro del hueso al piso cuando apoya
 
         sealed class Miembro
         {
@@ -125,6 +126,12 @@ namespace SP.Tropa
             cadera.SetPositionAndRotation(pelvis.position, pelvis.rotation * caderaDe);
             columna.rotation = nodos.Torso.rotation * columnaDe;
             if (nodos.Cabeza != null) cabeza.rotation = nodos.Cabeza.rotation * cabezaDe;
+            for (int i = 0; i < miembros.Length; i++) miembros[i].Seguir();
+            // Los muslos del modelo son mas largos que los de caja: arrodillado, la rodilla apoya en el piso y no lo atraviesa.
+            float hundida = 0f;
+            for (int i = 0; i < 2; i++) hundida = Mathf.Max(hundida, AlturaDeRodilla - nodos.Raiz.InverseTransformPoint(miembros[i].B.position).y);
+            if (hundida <= 0f) return;
+            cadera.position += nodos.Raiz.up * Mathf.Min(hundida, 0.25f);
             for (int i = 0; i < miembros.Length; i++) miembros[i].Seguir();
         }
     }

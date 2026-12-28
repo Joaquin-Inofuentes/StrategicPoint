@@ -241,6 +241,31 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Lo que puebla cada paisaje existe, no ataca y no incluye chicos.
+        [Coherencia("UNI-CAMPANA-08")]
+        static List<string> UniPoblacion()
+        {
+            var f = new List<string>();
+            var fauna = SP.Vida.Fauna.FabricaAnimales.Cargar(); var gente = SP.Vida.Gente.CargaCiviles.Catalogo;
+            foreach (Paisaje p in System.Enum.GetValues(typeof(Paisaje)))
+            {
+                var r = PoblacionDePaisaje.De(p);
+                if (r.Fauna < 1 || r.Animales.Length == 0) f.Add($"{p}: sin fauna");
+                foreach (var id in r.Animales)
+                {
+                    var a = fauna.Buscar(id);
+                    if (a == null) f.Add($"{p}: no existe {id}");
+                    else if (a.Reaccion == "ataca" || a.Reaccion == "embiste") f.Add($"{p}: {a.Nombre} ataca");
+                }
+                foreach (var fam in r.Familias)
+                    if (!gente.Todos.Any(c => c.Familia == fam && PoblacionDePaisaje.EsAdulto(c))) f.Add($"{p}: sin adultos en {fam}");
+                if (r.Gente > 0 != r.Familias.Length > 0) f.Add($"{p}: {r.Gente} personas de {r.Familias.Length} familias");
+                if (r.Gente + r.Fauna > 24) f.Add($"{p}: {r.Gente + r.Fauna} seres, el tope es 24");
+            }
+            if (gente.Todos.Any(c => PoblacionDePaisaje.EsAdulto(c) && (c.Edad == "nino" || c.Edad == "adolescente"))) f.Add("hay chicos en la guerra");
+            return f;
+        }
+
         [Coherencia("UNI-CAMPANA-07")]
         static string UniAmbientes()
         {
