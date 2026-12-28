@@ -154,6 +154,9 @@ namespace SP.Red
             Ver(suyo != null, "el invitado 1 maneja a " + (suyo != null ? suyo.DisplayName : "nadie"));
             int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
+            // Sal Negra no se abre a los tiros: el anfitrion juega el capitulo con el bot del modo (fusibles, puertas, refugio) y el invitado pelea al lado.
+            bool capitulo = SP.Zombis.SalNegraDirector.Activo != null;
+            if (capitulo) { SP.Zombis.SalNegraDirector.Automatica = true; quieto = true; }
             Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f, traer = 0f; int traidos = 0; bool quedan = true;
             // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
@@ -162,7 +165,7 @@ namespace SP.Red
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
                 // Paso el tiempo y todavia no se cruzo con nadie: se le pone un enemigo a la vista.
-                if (t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
+                if (!capitulo && t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
                 {
                     traer = 6f;
                     var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
@@ -174,6 +177,13 @@ namespace SP.Red
                 yield return null;
             }
             golpe.Dispose();
+            if (capitulo)
+            {
+                var d = SP.Zombis.SalNegraDirector.Activo;
+                Hito($"CAPITULO {d.Nivel.Fase}: {d.TextoObjetivo} · bajas {d.Nivel.Bajas} · golpes del invitado {d.GolpesDeOtros}");
+                Ver(d.Nivel.Fase != SP.Zombis.FaseDelNivel.Refugio, "el capitulo avanza en red");
+                SP.Zombis.SalNegraDirector.Automatica = false; quieto = false;
+            }
             Hito($"MUNDO {Coop.Poblacion}, {Coop.BytesMandados / Mathf.Max(1f, Time.unscaledTime - empezo) / 1024f:0.0} KB por segundo sin contar la envoltura");
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
@@ -261,6 +271,7 @@ namespace SP.Red
             while (Time.realtimeSinceStartup < limite)
             {
                 if (Coop == null) break;   // se corto: el anfitrion se fue
+                RehornearSiCambio();
                 if (!cayo && primero != null && !primero.Health.IsAlive) { cayo = true; Hito("veo caer a " + primero.DisplayName); }
                 if (cayo && !cambio && Time.realtimeSinceStartup > proximoDiag)
                 {
@@ -340,6 +351,16 @@ namespace SP.Red
             s.Motor.LookTowards(s.transform.position + paso, dt * 2f);
             s.Motor.SetRunning(true);
             s.Motor.Move(paso.normalized, dt);
+        }
+
+        // El invitado no rehornea al abrirse una puerta (una persona no lo necesita): este bot, si.
+        SP.Zombis.FaseDelNivel faseVista;
+        void RehornearSiCambio()
+        {
+            var d = SP.Zombis.SalNegraDirector.Activo;
+            if (d == null || d.Nivel.Fase == faseVista) return;
+            faseVista = d.Nivel.Fase; d.Nivel.RehornearNavegacion();
+            Hito($"capitulo en {faseVista}, infectados a la vista {SP.Zombis.Infectado.Vivos.Count}, fotos {d.FotosDelCapitulo}");
         }
 
         static Soldier Blanco(Soldier s)
