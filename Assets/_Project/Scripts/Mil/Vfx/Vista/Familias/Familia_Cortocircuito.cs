@@ -95,7 +95,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (!patron.StartsWith("c_")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
-            return Sitio(patron.Substring(2), i);
+            return Sitio(Recorte(patron, 2), i);
         }
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)

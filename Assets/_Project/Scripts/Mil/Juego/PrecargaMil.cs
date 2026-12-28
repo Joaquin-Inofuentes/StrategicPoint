@@ -22,12 +22,31 @@ namespace SP.Mil.Juego
 
         static void AlCargar(Scene escena, LoadSceneMode modo) => Precargar();
 
+        // Los sonidos que piden las familias de efectos (Sonido("...")): cada uno se sintetiza la primera vez que suena.
+        static readonly string[] SonidosDeEfectos =
+        {
+            "acido", "alarma", "arcano", "averia", "brote", "canon", "cascada", "casquillo", "chapoteo", "chorro_agua", "cofre", "cohete",
+            "colapso", "crepitar", "derrape", "disolucion", "disparo", "electrico", "emerge", "emp", "energia", "enjambre", "escudo",
+            "explosion", "fuego", "gas", "gota", "grito", "helicoptero", "hielo", "hojas", "impacto_arena", "impacto_carne",
+            "impacto_madera", "impacto_piedra", "impacto_tierra", "impacto_vidrio", "invocacion", "lluvia", "mecanismo", "motor",
+            "piedra", "portal", "propulsor", "rafaga", "recoger", "refuerzo", "respawn", "rodado", "salpicadura", "silenciado", "siseo",
+            "soldadura", "sombra", "trueno", "vapor", "viento",
+        };
+
+        static void PrecargarSonidos()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var id in SonidosDeEfectos) SP.Ambiente.KitDeAmbiente.Sonido(id);
+            SP.Ambiente.KitDeAmbiente.PrepararFuentes();
+        }
+
         public static void Precargar()
         {
             if (EnganchesMil.Activo && !SP.Vfx.Vfx.Apagado)
             {
                 _ = CatalogoFx.Actual;
                 NucleoMil.Actual.Precalentar();   // el nucleo es de la escena: se rehace en cada una
+                PrecargarSonidos();
             }
             if (ContenidoMil.Decorado)
             {

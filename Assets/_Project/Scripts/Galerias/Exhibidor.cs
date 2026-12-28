@@ -80,14 +80,18 @@ namespace SP.Galerias
 
         public static string Legible(string id) => string.IsNullOrEmpty(id) ? "" : SinTildes(id.Replace('_', ' ').Replace('-', ' '));
 
+        // Los avisos se repiten (un efecto en bucle vuelve a ponerlos): cada texto se convierte una vez.
+        static readonly Dictionary<string, string> sinTildes = new Dictionary<string, string>();
+
         // R11: el texto en pantalla va en mayusculas y sin tildes; varios catalogos traen nombres y frases con ellas.
         public static string SinTildes(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
+            if (sinTildes.TryGetValue(s, out var hecho)) return hecho;
             var sb = new System.Text.StringBuilder(s.Length);
             foreach (var c in s.Normalize(System.Text.NormalizationForm.FormD))
                 if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(char.ToUpperInvariant(c));
-            return sb.ToString();
+            return sinTildes[s] = sb.ToString();
         }
 
         protected static void Borrar(Object o)

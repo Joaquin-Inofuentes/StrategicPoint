@@ -93,6 +93,7 @@ namespace SP.Mil.Fx.Vista
             { "huella", (u, v) => Math.Max((1f - R(u * 2.2f, (v + 0.25f) * 1.6f)) * 5f, (1f - R(u * 2.4f, (v - 0.55f) * 2.6f)) * 5f) },
         };
 
+        public static IEnumerable<string> Nombres => formulas.Keys;
         public static bool Existe(string nombre) => formulas.ContainsKey(nombre);
         public static float Alfa(string nombre, float u, float v) => C01((formulas.TryGetValue(nombre, out var f) ? f : formulas["disco"])(u, v));
     }

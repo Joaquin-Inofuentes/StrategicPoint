@@ -77,7 +77,7 @@ namespace SP.Mil.Fx.Vista
             float g = p.Tamano * m.Escala;
             for (int c = 0; c < 4; c++)
             {
-                var puntos = new Vector3[24];
+                var puntos = PuntosDeCinta;
                 for (int j = 0; j < puntos.Length; j++)
                 {
                     float t = j / (puntos.Length - 1f);

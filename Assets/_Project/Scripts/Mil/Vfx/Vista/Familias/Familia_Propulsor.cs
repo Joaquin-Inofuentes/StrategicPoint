@@ -99,7 +99,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (p.Patron == null || p.Patron.Length < 2 || p.Patron[1] != ':') { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
             int t = i % Mathf.Max(1, p.Lados);
-            var b = Boquilla(p.Patron.Substring(2), p.Forma, t, p.Lados, p.Radio, p.Alto);
+            var b = Boquilla(Recorte(p.Patron, 2), p.Forma, t, p.Lados, p.Radio, p.Alto);
             var eje = Eje(p.Forma);
             if (p.Patron[0] == 'd')
             {
