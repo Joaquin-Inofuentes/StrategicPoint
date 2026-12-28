@@ -25,7 +25,10 @@ public partial class Grabador
             Log($"Galeria {clave}: {v.TextoDeTitulo}");
             yield return Muestra(v, clave);
             v.Volver();
-            yield return Espera(2.5f);
+            // La carga del menu pasa por SC_Loading y no tarda siempre lo mismo: se espera a que GALERIAS este de nuevo abierta.
+            tope = Time.time + 30f;
+            while ((PantallaDeGalerias.Actual == null || !PantallaDeGalerias.Actual.gameObject.activeInHierarchy) && Time.time < tope) yield return null;
+            yield return Espera(1.5f);
         }
         yield return Tocar(ConNombre(PantallaDeGalerias.NombreDeVolver), "VOLVER de galerias", 0.7f, 2f);
         Log("Recorrido de galerias terminado");
