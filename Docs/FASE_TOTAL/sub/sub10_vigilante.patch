@@ -1,0 +1,13 @@
+diff --git a/Assets/_Project/Scripts/Presentation/DestructibilidadDelNivel.cs b/Assets/_Project/Scripts/Presentation/DestructibilidadDelNivel.cs
+index 784c0aa0..b16949f0 100644
+--- a/Assets/_Project/Scripts/Presentation/DestructibilidadDelNivel.cs
++++ b/Assets/_Project/Scripts/Presentation/DestructibilidadDelNivel.cs
+@@ -213,7 +213,7 @@ static void SuscribirOtrasEscenas()
+         static void AlCargarOtraEscena(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode modo)
+         {
+             if (!Application.isPlaying || !EscenaConPasadaPropia(s.name)) return;
+-            var go = new GameObject("VigilanteDeDestruccionTotal") { hideFlags = HideFlags.DontSave };
++            var go = new GameObject("VigilanteDeDestruccionTotal");   // sin DontSave: ese flag lo hacia sobrevivir al cambio de escena
+             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
+             go.AddComponent<VigilanteDeDestruccion>();
+         }
