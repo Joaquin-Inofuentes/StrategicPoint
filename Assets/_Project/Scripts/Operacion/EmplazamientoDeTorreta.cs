@@ -38,8 +38,9 @@ namespace SP.Operacion
             var sacos = new GameObject("SacosDeArena").transform;
             sacos.SetParent(transform, false);
             // Arco al frente (+Z local) de -75 a +75 grados y un saco en cada flanco; dos hileras (la de arriba corrida media pieza).
-            var mat = SafeMaterial.Create(ColorSaco);
-            var matOsc = SafeMaterial.Create(ColorSacoOscuro);
+            // Compartidos: los sacos no se tinen, y cada torreta comprada pedia dos materiales nuevos.
+            var mat = SafeMaterial.Compartido(ColorSaco);
+            var matOsc = SafeMaterial.Compartido(ColorSacoOscuro);
             const float radio = 2.1f;
             for (int capa = 0; capa < 2; capa++)
                 for (int i = 0; i < 9; i++)

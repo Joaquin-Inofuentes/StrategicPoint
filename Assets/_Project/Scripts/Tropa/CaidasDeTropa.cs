@@ -20,6 +20,7 @@ namespace SP.Tropa
         sealed class Caido { public Soldier Quien; public float Resta; public bool Muerto; }
 
         readonly List<Caido> caidos = new List<Caido>(32);
+        readonly Stack<Caido> sueltos = new Stack<Caido>(32);   // cada caida pedia una ficha nueva
         readonly Func<Soldier, bool> enUso;            // el cuerpo que mira la camara no se retira todavia
         readonly Action<Soldier> retirar;
 
@@ -42,7 +43,9 @@ namespace SP.Tropa
             if (s == null || s.Health == null || s.Health.IsAlive || s.Health.MuerteDefinitiva) return;
             foreach (var c in caidos) if (c.Quien == s) return;
             s.RestoDeCaida = ReglasDeCaida.SegundosCaido;
-            caidos.Add(new Caido { Quien = s, Resta = ReglasDeCaida.SegundosCaido });
+            var ficha = sueltos.Count > 0 ? sueltos.Pop() : new Caido();
+            ficha.Quien = s; ficha.Resta = ReglasDeCaida.SegundosCaido; ficha.Muerto = false;
+            caidos.Add(ficha);
         }
 
         public void Tick(float dt)
@@ -57,6 +60,7 @@ namespace SP.Tropa
                 if (!c.Muerto && s.Health.IsAlive)
                 {
                     caidos.RemoveAt(i);
+                    sueltos.Push(c);
                     s.RestoDeCaida = -1f;
                     Levantado?.Invoke(s);
                     continue;
@@ -68,6 +72,7 @@ namespace SP.Tropa
                 if (!c.Muerto) { Morir(c); continue; }
                 if (enUso != null && enUso(s)) continue;
                 caidos.Remove(c);
+                sueltos.Push(c);
                 retirar(s);
             }
         }

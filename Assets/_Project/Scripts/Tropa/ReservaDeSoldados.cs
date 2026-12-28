@@ -121,8 +121,7 @@ namespace SP.Tropa
                 f.Restaurar();
                 go.transform.SetParent(padre, false);
                 go.transform.SetPositionAndRotation(punto, rumbo);
-                go.SetActive(true);
-                f.DespuesDeEncender();
+                go.SetActive(true);   // el Animator arranca de cero solo al volver a encenderse
                 Reusados++;
                 return go.GetComponent<Soldier>();
             }
@@ -165,6 +164,7 @@ namespace SP.Tropa
         readonly List<Parte> partes = new List<Parte>(64);
         readonly List<Encendido> encendidos = new List<Encendido>(64);
         readonly List<Valor> valores = new List<Valor>(256);
+        static readonly object SinArrancar = false;
         static readonly FieldInfo arrancado = typeof(Soldier).GetField("bootstrapped", BindingFlags.NonPublic | BindingFlags.Instance);
         static readonly Dictionary<Type, FieldInfo[]> camposPorTipo = new Dictionary<Type, FieldInfo[]>();
         // Lo que un modo le cuelga a un soldado despues de nacer y no debe sobrevivirle.
@@ -191,6 +191,13 @@ namespace SP.Tropa
         static bool EsAjeno(Type t)
         {
             if (!ajenos.TryGetValue(t, out var si)) ajenos[t] = si = Array.IndexOf(ComponentesAjenos, t.Name) >= 0;
+            return si;
+        }
+
+        readonly Dictionary<Transform, bool> hijos = new Dictionary<Transform, bool>();
+        bool EsHijoAjeno(Transform t)
+        {
+            if (!hijos.TryGetValue(t, out var si)) hijos[t] = si = Array.IndexOf(HijosAjenos, t.name) >= 0;
             return si;
         }
 
@@ -256,8 +263,8 @@ namespace SP.Tropa
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 var h = transform.GetChild(i);
-                // Solo se le mira el nombre (pide memoria) a lo que no estaba al nacer.
-                if (!DeNacimiento(h) && Array.IndexOf(HijosAjenos, h.name) >= 0) DestroyImmediate(h.gameObject);
+                // Solo se le mira el nombre (pide memoria) a lo que no estaba al nacer, y una sola vez por hijo.
+                if (!DeNacimiento(h) && EsHijoAjeno(h)) DestroyImmediate(h.gameObject);
             }
             foreach (var p in partes)
             {
@@ -280,7 +287,7 @@ namespace SP.Tropa
             foreach (var v in valores) Poner(v);
             // Vuelve a presentarse: identidad nueva, vida entera y alta en el registro.
             var s = GetComponent<Soldier>();
-            arrancado.SetValue(s, false);   // bool ya encajado: no pide memoria
+            arrancado.SetValue(s, SinArrancar);   // ya encajado: pasar 'false' suelto pediria memoria en cada vuelta
             s.Bootstrap();
         }
 
@@ -320,12 +327,6 @@ namespace SP.Tropa
         {
             var t = o is Component c ? c.transform : o is GameObject g ? g.transform : null;
             return t != null && t.IsChildOf(transform);
-        }
-
-        public void DespuesDeEncender()
-        {
-            var animador = GetComponentInChildren<Animator>();
-            if (animador != null && animador.isActiveAndEnabled) animador.Rebind();
         }
     }
 }
