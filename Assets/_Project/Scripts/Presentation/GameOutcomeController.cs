@@ -193,7 +193,7 @@ namespace SP.Presentation
         static void FocusRetryButton(GameObject panel)
         {
             if (panel == null || EventSystem.current == null) return;
-            var t = panel.transform.Find("RetryButton");
+            var t = panel.transform.Find("NextButton") ?? panel.transform.Find("RetryButton");   // para seguir la campana alcanza con Enter
             if (t != null) EventSystem.current.SetSelectedGameObject(t.gameObject);
         }
 
@@ -327,7 +327,6 @@ namespace SP.Presentation
             go.GetComponent<Image>().color = new Color(0.86f, 0.62f, 0.12f);
             var t = go.GetComponentInChildren<Text>(true);
             if (t != null) { t.text = oferta.Value.texto; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = t.fontSize; }
-            ((RectTransform)go.transform).anchoredPosition = salir.anchoredPosition + new Vector2(0f, -(salir.sizeDelta.y + 12f));
             BotonSiguiente = go.GetComponent<Button>();
             BotonSiguiente.onClick = new Button.ButtonClickedEvent();   // sin el SALIR grabado en la escena
             BotonSiguiente.onClick.AddListener(() =>

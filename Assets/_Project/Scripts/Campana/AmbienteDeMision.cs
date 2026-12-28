@@ -18,6 +18,8 @@ namespace SP.Campana
         ParticleSystem cae;
         Caida receta;
         float resto;
+        bool cubierto;
+        Camera pintada;
         static MaterialPropertyBlock bloque;
 
         public void Configurar(Paisaje p, ClimaDeMision c) { paisaje = p; clima = c; }
@@ -51,7 +53,6 @@ namespace SP.Campana
         {
             switch (c)
             {
-                case ClimaDeMision.Lluvia: return new Caida { Maximo = 700, Ritmo = 800f, Gravedad = 0f, TamMin = 0.02f, TamMax = 0.035f, Vida = 0.8f, Viento = new Vector3(1.5f, -15f, 0f), Color = new Color(0.6f, 0.68f, 0.78f, 0.5f), Trazo = true };
                 case ClimaDeMision.Polvo: return new Caida { Maximo = 420, Ritmo = 160f, TamMin = 0.03f, TamMax = 0.09f, Vida = 2.4f, Viento = new Vector3(11f, -0.6f, 2f), Color = new Color(0.86f, 0.68f, 0.42f, 0.5f) };
                 case ClimaDeMision.Humo: return new Caida { Maximo = 260, Ritmo = 70f, TamMin = 0.02f, TamMax = 0.06f, Vida = 3.5f, Viento = new Vector3(1.8f, -0.7f, 0.6f), Color = new Color(0.16f, 0.14f, 0.13f, 0.8f) };
                 case ClimaDeMision.Ventisca: return new Caida { Maximo = 700, Ritmo = 320f, TamMin = 0.03f, TamMax = 0.06f, Vida = 2f, Viento = new Vector3(7f, -4.5f, 1.5f), Color = new Color(0.95f, 0.97f, 1f, 0.75f) };
@@ -65,6 +66,8 @@ namespace SP.Campana
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = a.Bruma; RenderSettings.fogStartDistance = a.Desde; RenderSettings.fogEndDistance = a.Hasta;
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = a.Cielo;
+            if (clima == ClimaDeMision.Despejado) RenderSettings.skybox = RecursosCache.Cargar<Material>("Campana/M_CieloDeMision");
+            else if (clima != ClimaDeMision.Noche) { RenderSettings.skybox = null; cubierto = true; }   // tapado: el cielo es la misma bruma
             Light sol = null;
             foreach (var raiz in gameObject.scene.GetRootGameObjects())
             {
@@ -73,9 +76,13 @@ namespace SP.Campana
             }
             if (sol != null)
             {
+                RenderSettings.sun = sol;
                 sol.color = a.Sol; sol.intensity = a.Intensidad;
                 sol.transform.rotation = Quaternion.Euler(a.Altura, sol.transform.eulerAngles.y, 0f);
             }
+            // La lluvia es la del juego (con truenos): en los mapas de bosque llovia siempre.
+            var tormenta = DirectorDeEfectos.Efecto<CB30_Tormenta>();
+            if (tormenta != null) tormenta.Clima = clima == ClimaDeMision.Lluvia;
             var c = LoQueCae(clima);
             if (!c.HasValue || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             receta = c.Value;
@@ -98,6 +105,7 @@ namespace SP.Campana
         void LateUpdate()
         {
             var camara = CamaraPrincipal.Actual;
+            if (cubierto && camara != null && camara != pintada) { pintada = camara; camara.backgroundColor = RenderSettings.fogColor; }
             if (cae == null || camara == null) return;
             var ojo = camara.transform.position;
             resto += receta.Ritmo * Mathf.Min(Time.deltaTime, 0.05f);

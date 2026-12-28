@@ -34,6 +34,7 @@ namespace SP.Efectos
         public override TopeDeEfecto TopeBase => new TopeDeEfecto(900, 4, 80f);
         public override int Instancias => rayos.Count;
         public bool Automatica { get; set; } = true;
+        public bool? Clima { get; set; }   // quien fija el tiempo (las misiones de la libreta); null = segun el bioma
         public bool Lloviendo => llueve;
         public int Relampagos { get; private set; }
         public int Truenos { get; private set; }
@@ -107,7 +108,7 @@ namespace SP.Efectos
             if (hastaBioma <= 0f)
             {
                 hastaBioma = 1f;
-                llueve = (hayOjo ? Contexto.BiomaEn(new Vector3(ojo.x, 0f, ojo.z)) : Contexto.BiomaBase) == BiomaDeCampo.Bosque;
+                llueve = Clima ?? (hayOjo ? Contexto.BiomaEn(new Vector3(ojo.x, 0f, ojo.z)) : Contexto.BiomaBase) == BiomaDeCampo.Bosque;
             }
             if (llueve && Automatica)
             {

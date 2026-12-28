@@ -69,6 +69,8 @@ namespace SP.Presentation
             var botones = new List<CanvasGroup>();
             var cargar = panel.transform.Find("LoadSaveButton") as RectTransform;
             var fila_botones = new List<RectTransform>();
+            var seguir = panel.transform.Find("NextButton") as RectTransform;
+            if (seguir != null) { fila_botones.Add(seguir); botones.Add(Grupo(seguir)); }
             if (reintentar != null) { fila_botones.Add(reintentar); botones.Add(Grupo(reintentar)); }
             if (cargar != null && cargar.gameObject.activeSelf) { fila_botones.Add(cargar); botones.Add(Grupo(cargar)); }
             if (salir != null) { fila_botones.Add(salir); botones.Add(Grupo(salir)); }
@@ -97,7 +99,18 @@ namespace SP.Presentation
             // Tabla de estadisticas (reemplaza la linea suelta "Stats").
             var viejo = panel.transform.Find("Resumen");
             if (viejo != null) Object.Destroy(viejo.gameObject);
-            if (statsViejo != null) statsViejo.text = "";
+            if (statsViejo != null)
+            {
+                // El renglon del nivel ("SIGILO PERFECTO", la frase de la libreta) va entre el titulo y la tabla.
+                statsViejo.text = GameOutcomeController.NotaDeResultado ?? "";
+                if (statsViejo.text.Length > 0)
+                {
+                    var rn = (RectTransform)statsViejo.transform;
+                    rn.anchorMin = new Vector2(0.06f, 0.785f); rn.anchorMax = new Vector2(0.94f, 0.865f); rn.offsetMin = rn.offsetMax = Vector2.zero;
+                    statsViejo.alignment = TextAnchor.MiddleCenter; statsViejo.color = new Color(0.93f, 0.90f, 0.80f);
+                    statsViejo.resizeTextForBestFit = true; statsViejo.resizeTextMinSize = 10; statsViejo.resizeTextMaxSize = 20;
+                }
+            }
             var tabla = new GameObject("Resumen", typeof(RectTransform)).GetComponent<RectTransform>();
             tabla.SetParent(panel.transform, false);
             tabla.anchorMin = tabla.anchorMax = new Vector2(0.5f, 0.6f);
