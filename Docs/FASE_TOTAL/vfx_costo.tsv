@@ -1,8 +1,13 @@
-# medido sobre e6c07fce el 2026-12-28
-# MedirVfxPares: una partida, efectos si/no en bloques de 60 cuadros (orden ABBA, 10 descartados), media recortada 10 % por bloque.
+# medido sobre 2a13819c el 2026-12-28
+# MedirVfxPares -pares 300: una partida, efectos si/no en bloques de 60 cuadros (orden ABBA, 10 descartados), media recortada 10 % por bloque, mas una carga fija de efectos.
 # mediana de las diferencias con - sin, e intervalo de 95 % (remuestreo). ms de CPU del cuadro, sin dibujo. Maquina de 4 nucleos.
 escenario	variante	pares	dif_mediana	ic95_bajo	ic95_alto	p50_sin	p50_con	p95_sin	p95_con	pct_cuadros_con_particulas	pico_particulas	pico_mil	commit
-operacion	con_mil	150	-0.132	-0.382	0.163	7.105	7.000	12.927	12.216	8	87	16	e6c07fce
-dominio	base	150	-0.007	-0.044	0.030	4.311	4.318	7.326	7.379	68	323	20	e6c07fce
-moba_tarde	base	150	0.030	0.021	0.055	0.996	1.022	1.410	1.527	100	452	10	e6c07fce
-operacion	base	150	-0.098	-0.337	0.136	7.405	7.265	12.505	12.159	8	73	11	e6c07fce
+operacion	base	300	0.213	-0.053	0.384	7.564	7.689	12.712	12.548	100	552	41	2a13819c
+operacion	con_mil	300	0.161	0.019	0.359	7.652	7.708	12.290	12.302	100	566	46	2a13819c
+dominio	base	300	0.113	0.092	0.136	2.745	2.885	5.148	5.503	100	2170	64	2a13819c
+moba_tarde	base	300	0.250	0.235	0.265	1.156	1.406	1.749	2.165	100	899	37	2a13819c
+# Tanda anterior sobre el mismo commit con 150 pares (con_mil quedo sin decidir: intervalo hasta 0,568), por eso se duplicaron:
+# operacion	base	150	0.240	0.066	0.394	7.402	7.614	11.336	11.044	100	558	48	2a13819c
+# operacion	con_mil	150	0.374	0.121	0.568	7.203	7.500	11.150	11.372	100	562	46	2a13819c
+# dominio	base	150	0.113	0.093	0.144	3.884	4.124	6.194	6.694	100	2149	64	2a13819c
+# moba_tarde	base	150	0.230	0.219	0.246	1.072	1.305	1.642	2.104	100	865	35	2a13819c
