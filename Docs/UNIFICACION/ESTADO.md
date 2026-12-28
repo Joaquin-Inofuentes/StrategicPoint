@@ -33,3 +33,28 @@ reales, sin gentilicios como enemigo, sin chicos en el combate (`UNI-CAMPANA-02`
 la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
 
 Los monstruos no entran en estas misiones a propósito: son guerras inspiradas en hechos reales. Tienen sus propios modos (Sal Negra, olas, La Plaga).
+
+Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
+
+## Qué se probó y cómo
+
+**Jugado en Play por un piloto automático** (escuadra invulnerable: prueba que se puede terminar, no que la dificultad esté bien):
+
+- Las 45 misiones, una atrás de otra: todas terminan. En la primera pasada dos se trabaron (`a2c2m3` y `a3c3m3`, un rival rezagado); corregidas y repetidas sin ayuda.
+- Con gráficos, ocho misiones de los cinco actos y los cuatro mapas: se miraron las capturas de luz, clima, cartel y pantalla final.
+- Dominio completo en NORMAL: gana el jugador 4000 a 3273 en 8:49. Es una sola partida.
+- La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
+
+**En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
+
+**RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
+
+**Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
+
+## Qué falta
+
+- Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
+- Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
+- La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
+- El suelo del desierto conserva manchas de pasto: es del mapa.
+- El modo zombi: [`ZOMBI.md`](ZOMBI.md).
