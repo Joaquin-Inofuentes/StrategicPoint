@@ -23,6 +23,7 @@ namespace SP.EditorTools
     public static class JugarTutoriales
     {
         const float Dt = 0.1f, TopePorPaso = 900f;
+        public const string Informe = "Logs/tut_jugar.tsv", Sello = "Logs/tut_jugar.commit";   // el sello se escribe solo si se llego al final
         static Stack<IEnumerator> pila;
         static int ultimoCuadro = -1, fallas;
         static readonly StringBuilder informe = new StringBuilder("modo\tpaso\ttitulo\tresultado\tsegundos_de_juego\n");
@@ -72,6 +73,7 @@ namespace SP.EditorTools
         {
             var vistos = GuardadoDeModos.Ids.ToDictionary(id => id, id => GuardadoDeModos.Visto(id));
             GuardadoDeModos.Reactivar();
+            File.Delete(Sello);
             Time.captureDeltaTime = Dt;
             Application.runInBackground = true;
             if (Toca("moba")) yield return Moba();
@@ -86,7 +88,9 @@ namespace SP.EditorTools
             if (Toca("poligono")) yield return Poligono();
             foreach (var kv in vistos) if (kv.Value) GuardadoDeModos.Marcar(kv.Key);
             Directory.CreateDirectory("Logs");
-            File.WriteAllText("Logs/tut_jugar.tsv", informe.ToString());
+            File.WriteAllText(Informe, informe.ToString());
+            using (var git = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", "rev-parse HEAD") { RedirectStandardOutput = true, UseShellExecute = false }))
+                File.WriteAllText(Sello, git.StandardOutput.ReadToEnd());
             Debug.Log($"[TutJugar] fin, fallas {fallas}\n{informe}");
             EditorApplication.update -= Avanzar;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
