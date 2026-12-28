@@ -178,7 +178,7 @@ namespace SP.Vida.Fauna
                 {
                     float golpe = Onda(t, 1.5625f);
                     p.Giro += 40f * k; p.Dx += 0.1f * k * Onda(t, 0.625f); p.Orejas += -20f * k;
-                    for (int i = 3; i <= 6; i++) p.Girar("v" + i, 0f, 13f * k * golpe);
+                    for (int i = 3; i <= 6; i++) p.Girar(Nombres.De("v", i), 0f, 13f * k * golpe);
                     p.Girar("caudal", 0f, 20f * k * golpe);
                     p.Girar("bisturiI", 0f, -45f * k); p.Girar("bisturiD", 0f, 45f * k);
                     p.Onda = 3f; p.Aleta = 20f; p.AletaFase = t * 0.9375f;

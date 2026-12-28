@@ -69,7 +69,7 @@ namespace SP.Mil.Fx.Vista
             var ru = azar.EnEsfera();
             pos = new Vector3(0f, 0.12f, 0f);
             vel = (Plano(a) + new Vector3(0f, met ? 0.04f + ru.y * 0.05f : 0.06f, 0f)) * v;
-            switch (p.Patron.Substring(2))
+            switch (Recorte(p.Patron, 2))
             {
                 case "aspas":
                 {

@@ -73,8 +73,20 @@ namespace SP.Ambiente
             c.Peligro.gameObject.SetActive(false);
             c.aviso = Cartel(go.transform);
             c.lienzo = c.aviso.GetComponentInParent<Canvas>();
+            Precalentar();
             GameLog.Line($"[Ambiente] {e.Peligro} en {e.Escena}");
             return c;
+        }
+
+        // Sonidos, voces y particulas del peligro se arman con el nivel: al primer uso caian en plena partida.
+        static void Precalentar()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var id in new[] { "alerta", "disparo", "explosion", "rotor", "tornado", "tren", "bocina", "campana", "viento", "trueno" }) KitDeAmbiente.Sonido(id);
+            KitDeAmbiente.PrepararFuentes();
+            KitDeAmbiente.PrepararEstallidos();
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            SP.Sonido.AudioTotal.Preparar();
         }
 
         // Las medidas de cada peligro en su nivel. Se arman aparte para que las pruebas midan lo mismo que el juego.

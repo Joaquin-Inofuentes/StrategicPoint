@@ -98,7 +98,7 @@ namespace SP.Mil.Fx.Vista
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             bool bruma = p.Forma.StartsWith("niebla_");
-            string forma = bruma ? p.Forma.Substring(7) : p.Forma;
+            string forma = bruma ? Recorte(p.Forma, 7) : p.Forma;
             var q = Borde(forma, azar.U(), p.Radio, p.Lados, out var salida);
             var ruido = azar.EnEsfera();
             if (bruma)

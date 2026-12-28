@@ -86,6 +86,7 @@ namespace SP.Mil.Fx.Vista
         public void Cinta(Vector3[] puntos, Color color, float ancho, float vida, float revelado)
         {
             Cintas++;
+            puntos = (Vector3[])puntos.Clone();   // quien dibuja reusa su arreglo
             float alfa = color.a, total = Mathf.Max(0.01f, vida);
             Agregar(Otro, total, (k, ins) =>
             {

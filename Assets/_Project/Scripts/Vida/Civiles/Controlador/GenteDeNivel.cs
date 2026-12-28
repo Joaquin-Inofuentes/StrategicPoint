@@ -117,6 +117,19 @@ namespace SP.Vida.Gente
         void Awake() => Actual = this;
         void OnDestroy() { if (Actual == this) Actual = null; RefugiosCiviles.Puntos.Clear(); }
 
+        // Orden por insercion: List.Sort pide un delegado en cada llamada, y de un repaso al otro la lista casi no cambia.
+        void OrdenarPorCercania(Vector3 ojo)
+        {
+            for (int i = 1; i < gente.Count; i++)
+            {
+                var g = gente[i];
+                float d = (g.transform.position - ojo).sqrMagnitude;
+                int j = i - 1;
+                while (j >= 0 && (gente[j].transform.position - ojo).sqrMagnitude > d) { gente[j + 1] = gente[j]; j--; }
+                gente[j + 1] = g;
+            }
+        }
+
         void Update()
         {
             if (Time.unscaledTime < proximo) return;
@@ -126,7 +139,7 @@ namespace SP.Vida.Gente
             var ambiente = CivilesDeAmbiente.Actual;
             // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
-            gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
+            OrdenarPorCercania(c);
             for (int i = 0; i < gente.Count; i++)
             {
                 bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;

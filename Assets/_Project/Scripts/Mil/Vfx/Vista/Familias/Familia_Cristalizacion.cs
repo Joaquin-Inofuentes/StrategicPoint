@@ -108,7 +108,7 @@ namespace SP.Mil.Fx.Vista
             int n = p.Cuenta, olas = Mathf.Max(1, Mathf.RoundToInt(p.Abanico));
             for (int i = 0; i < n; i++)
             {
-                Sitio(p.Patron.Substring(6), p.Lados, olas, i, n, p.Radio, out var pos, out var alto, out var ancho, out var giro, out var incl);
+                Sitio(Recorte(p.Patron, 6), p.Lados, olas, i, n, p.Radio, out var pos, out var alto, out var ancho, out var giro, out var incl);
                 var fin = new Vector3(p.Tamano * ancho, p.Alto * alto, p.Tamano * ancho) * m.Escala;
                 l.Malla(p.Forma, m.Punto(pos), giro, incl, new Vector3(fin.x, fin.y * 0.05f, fin.z), fin, p.Vida, color, 0f);
             }

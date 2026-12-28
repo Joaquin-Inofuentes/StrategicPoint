@@ -278,7 +278,7 @@ namespace SP.Vida.Fauna
                 case "enterrarse_en_arena":   // ondas cortas de costillas que van de adelante a atras y la hunden
                 {
                     float k = 0.5f - 0.5f * Mathf.Cos(t * Mathf.PI * 2f * Ciclo);
-                    for (int i = 3; i <= N; i++) p.Girar("s" + i, 0f, 17f * Marchas.Seno(t * 5f * Ciclo - i * 0.37f) * (i % 2 == 0 ? 1f : -1f));
+                    for (int i = 3; i <= N; i++) p.Girar(Nombres.De("s", i), 0f, 17f * Marchas.Seno(t * 5f * Ciclo - i * 0.37f) * (i % 2 == 0 ? 1f : -1f));
                     p.Desplazar("cabeza", 0f, -0.37f * f.P(1) * f.Alto * k / Unidad(f), 0f);
                     p.Cabeza += 6f * k; p.CabezaAlabeo += 18f * Marchas.Seno(t * 5f * Ciclo);
                     break;

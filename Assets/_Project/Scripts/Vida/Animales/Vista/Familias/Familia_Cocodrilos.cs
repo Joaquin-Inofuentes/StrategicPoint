@@ -128,13 +128,15 @@ namespace SP.Vida.Fauna
             }
         }
 
+        static readonly Vector3[] deltas = new Vector3[4];
+
         // Las cuatro patas giran con el tronco (en unidades de largo de pata) para que no queden clavadas al piso.
         static void Rodar(FichaAnimal f, float giro, Postura p)
         {
             float H = f.Alto, W = f.P(6) * H, s = f.P(7), hf = f.P(0) * H, hr = f.P(1) * H, U = (hf + hr) * 0.5f;
             float eje = U * (1f - 0.55f * s) + W * 0.55f * f.Buscar("cuerpo").NSeguro(0, 1f) * 0.35f;
             var q = Quaternion.Euler(0f, 0f, giro);
-            var deltas = new Vector3[4]; float alza = 0f;
+            float alza = 0f;
             for (int i = 0; i < 4; i++)
             {
                 float lado = i % 2 == 0 ? -1f : 1f, total = (i < 2 ? hf : hr) * 1.18f, l3 = total * 0.17f * 0.94f;
