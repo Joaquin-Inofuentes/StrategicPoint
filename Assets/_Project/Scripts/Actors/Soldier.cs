@@ -159,7 +159,8 @@ namespace SP.Actors
 
             // En juego, todo soldado se viste segun su clase (los enemigos
             // instanciados por script tambien, sin tener que cablearlo).
-            if (Application.isPlaying && GetComponent<SoldierLook>() == null) gameObject.AddComponent<SoldierLook>();
+            // El que presta solo el blanco (un infectado, ver FabricaDeSoldados.Anfitrion) no tiene cuerpo que vestir.
+            if (Application.isPlaying && motor != null && GetComponent<SoldierLook>() == null) gameObject.AddComponent<SoldierLook>();
         }
 
         void OnDestroy() => ActorRegistry.Unregister(this);

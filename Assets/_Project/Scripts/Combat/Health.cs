@@ -57,6 +57,7 @@ namespace SP.Combat
         // Paso el tiempo de auxilio: ya no se lo puede reanimar. Solo un Initialize (soldado nuevo) lo borra.
         public bool MuerteDefinitiva { get; private set; }
         public void MorirDeVerdad() { if (!IsAlive) MuerteDefinitiva = true; }
+        public void PermitirAuxilio() => MuerteDefinitiva = false;   // vuelve en el punto de control o en el rescate
 
         // Restaura la vida exacta (cargar partida / volver a un bug): 0 = muerto, >0 = vivo con esa vida (revive si estaba muerto).
         public void RestaurarVida(int actual)

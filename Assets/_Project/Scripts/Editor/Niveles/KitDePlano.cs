@@ -455,6 +455,34 @@ namespace SP.EditorTools
             return d;
         }
 
+        // Los sistemas de SC_Gameplay sin nivel, escuadra ni armas, en un prefab: los usa Sal Negra (ver SistemasDeCampana). No guarda ninguna escena.
+        [MenuItem("SP/Campana/Hornear sistemas")]
+        public static void HornearSistemas()
+        {
+            Base("Sistemas", 60f, 60f, Vector3.zero);
+            PrepararServicios();
+            var escena = SceneManager.GetActiveScene();
+            var raizNueva = new GameObject("SistemasDeCampana");
+            var s = raizNueva.AddComponent<SP.Campana.SistemasDeCampana>();
+            s.prefabAliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
+            s.prefabEnemigo = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabEnemigo);
+            // El blindado del mando no existe aca: queda guardado y lejos para que nadie lo encuentre.
+            if (blindado != null) { blindado.gameObject.SetActive(false); blindado.transform.position = Vector3.down * 500f; }
+            foreach (var go in escena.GetRootGameObjects())
+            {
+                if (go.name != "UI_World" && go.name != "UI_Canvas" && go.name != "Cameras" && go.name != "Systems" && go.name != "Vehicles") continue;
+                if (PrefabUtility.IsPartOfPrefabInstance(go)) PrefabUtility.UnpackPrefabInstance(PrefabUtility.GetOutermostPrefabInstanceRoot(go), PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                go.transform.SetParent(raizNueva.transform, true);
+            }
+            foreach (var i in raizNueva.GetComponentsInChildren<MinimapIcon>(true)) Object.DestroyImmediate(i.gameObject);
+            foreach (var d in raizNueva.GetComponentsInChildren<PlayerInputDriver>(true)) d.Squad = new List<Soldier>();
+            PersistirMateriales();
+            const string ruta = "Assets/_Project/Resources/Campana/SistemasDeCampana.prefab";
+            PrefabUtility.SaveAsPrefabAsset(raizNueva, ruta, out bool ok);
+            Debug.Log($"[Campana] sistemas {(ok ? "horneados" : "SIN GUARDAR")}: {raizNueva.GetComponentsInChildren<Transform>(true).Length} objetos en {ruta}");
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
         // Nivel minimo jugable: piso de 60x60, escuadra al sur, 1 enemigo a un lado y zona de victoria al norte.
         public static string PlanoMinimo<T>(string escena, string titulo) where T : DirectorDeNivelBase
         {

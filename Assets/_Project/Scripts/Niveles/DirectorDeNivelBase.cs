@@ -66,6 +66,7 @@ namespace SP.Niveles
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
+        public virtual string TituloDelObjetivo => "OBJETIVO " + (FaseCruda + 1) + "/" + CantidadDeFases;
         public virtual string TextoObjetivo => FaseActual != null ? FaseActual.texto : "";
         Fase FaseActual => indice >= 0 && indice < fases.Count ? fases[indice] : null;
 

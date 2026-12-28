@@ -100,7 +100,7 @@ namespace SP.Adaptativa
                 if (jugadorId < 0) return;
                 if (e.ActorId == jugadorId) { caidas++; return; }
                 var s = ActorRegistry.FindById(e.ActorId);
-                bool companiero = superviviente != null ? e.ActorId >= SupervivienteZombi.PrimerId && e.ActorId < SupervivienteZombi.PrimerId + 4
+                bool companiero = superviviente != null && !superviviente.EsSoldado ? e.ActorId >= SupervivienteZombi.PrimerId && e.ActorId < SupervivienteZombi.PrimerId + 4
                     : s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian;
                 if (companiero) caidasDeEscuadra++;
             }));
@@ -210,7 +210,7 @@ namespace SP.Adaptativa
                     if (etapa >= 0 && ahora > etapa) ritmoDeObjetivo = (olas != null ? SegundosPorOla : SegundosPorEtapa) / Mathf.Max(1f, reloj - inicioDeEtapa);
                     etapa = ahora; inicioDeEtapa = reloj;
                 }
-                jugadorId = SupervivienteZombi.PrimerId + superviviente.Jugador;
+                jugadorId = superviviente.Salud.ActorId;
                 tiros += Mathf.Max(0, superviviente.Tiros - tirosPrevios); tirosPrevios = superviviente.Tiros;
                 Sumar((float)superviviente.Salud.Current / SupervivienteZombi.VidaMaxima,
                     0.7f * superviviente.Reserva / SupervivienteZombi.ReservaMaxima + 0.3f * Mathf.Min(1, superviviente.Botiquines));
