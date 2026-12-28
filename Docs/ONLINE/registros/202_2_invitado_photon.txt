@@ -1,0 +1,61 @@
+# 202_2_invitado_photon · 2026-12-28T11:31:16Z · código f28f7ba3
+
+== anfitrion
+OK
+11:29:45.899 OK    entraron 2 de 2 (4.9 s) 
+11:29:59.374 OK    la mision arranca: SC_Operacion
+11:29:59.404 OK    el invitado 1 maneja a Soldado_1_Vega
+11:30:18.598 MUNDO 121 cuerpos: 3 propios, 86 enemigos, 3 vehiculos, 24 civiles, 5 animales, 10.0 KB por segundo sin contar la envoltura
+11:30:18.598 OK    el soldado del invitado se movio en el anfitrion: 10.6 m
+11:30:18.598 TIROS del invitado aceptados 68, rechazados 1, correcciones de lugar 0
+11:30:18.598 OK    dano hecho por el invitado, contado en el anfitrion: 68, bajas 0
+11:30:21.605 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:30:24.962 el invitado subio a Tanque_Fuga de Driver
+11:30:46.484 OK    el invitado subio al vehiculo
+11:30:46.484 OK    el vehiculo que manejo el invitado avanzo 78.8 m en el anfitrion
+11:30:46.484 OK    canonazos del invitado: 3
+11:30:47.492 OK    el invitado se bajo y el vehiculo quedo libre
+11:30:47.500 CAIDA de Soldado_1_Vega
+11:30:50.207 OK    tras caer, el invitado maneja a Soldado_3_Doc
+11:30:54.662 OK    el invitado reanimo a Soldado_1_Vega
+11:30:54.663 sin guia de nivel: la victoria se declara directamente
+11:31:04.725 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Operacion
+11:31:12.981 OK    se fue el invitado y el anfitrion lo detecta
+11:31:15.997 OK    su soldado volvio a la IA
+11:31:15.997 OK    el anfitrion sigue en la mision
+11:31:15.998 RENDIMIENTO cuadro mediana 16.7 ms, p95 22.2 ms, peor 887 ms, cuadros 3953
+11:31:15.998 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:29:46.175 OK    entra a la sala con el codigo 
+11:30:03.234 OK    la mision arranca: SC_Operacion
+11:30:03.237 manejo a Soldado_1_Vega (puesto 1)
+11:30:20.586 ORDEN a Soldado_3_Doc: estaba a 12.0 m del punto y llego a 3.5 m (1 pedidas)
+11:30:20.586 OK    el aliado obedecio la orden del invitado
+11:30:24.747 pido subir a Tanque_Fuga a 5.4 m
+11:30:25.203 OK    voy al volante
+11:30:34.220 OK    manejo: 78.8 m
+11:30:40.868 OK    paso al canon
+11:30:44.500 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:30:46.473 OK    me baje y sigo a pie
+11:30:46.474 OBJETIVO recibido: INFILTRAR
+11:30:47.741 veo caer a Soldado_1_Vega
+11:30:47.742 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_1_Vega, libre Soldado_3_Doc
+11:30:49.747 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_1_Vega, libre Soldado_3_Doc
+11:30:49.999 sigo jugando con Soldado_3_Doc
+11:30:54.443 pido reanimar a Soldado_1_Vega
+11:30:54.939 VICTORIA recibida, pantalla visible: True
+11:31:05.300 sigo al anfitrion a SC_Operacion, manejo a Soldado_3_Doc
+11:31:12.746 SALE el invitado
+11:31:12.746 OK    vio su caida
+11:31:12.746 OK    siguio jugando despues de caer
+11:31:12.746 OK    recibio la victoria
+11:31:12.746 OK    siguio la recarga
+11:31:12.746 OK    recibio objetivos: 1
+11:31:12.746 RED fotos 1127, mayor espera entre fotos 6191 ms, cuerpos 148, cambios de escena aplicados 921, sin par 112, tiros 124, ida y vuelta 385 ms, fotos no mandadas por atasco 43
+11:31:12.747 RENDIMIENTO cuadro mediana 16.7 ms, p95 18.1 ms, peor 6191 ms, cuadros 3379
+11:31:12.747 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 11654 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.33 m, peor 376.7 m, vida distinta 0.15 % de 72311, cuerpos que faltan (mediana/max) 0/0

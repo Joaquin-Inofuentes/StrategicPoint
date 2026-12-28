@@ -1,0 +1,36 @@
+# 407_2_anfitrion_photon · 2026-12-28T11:46:42Z · código f28f7ba3
+
+== anfitrion
+OK
+11:45:45.926 OK    entraron 2 de 2 (4.2 s) 
+11:45:47.351 OK    la mision arranca: SC_RTS
+11:45:47.352 RTS duelo, comandantes de la maquina 1
+11:46:27.090 OK    el invitado termino sus pruebas
+11:46:27.090 OK    comandos del invitado cumplidos: 3
+11:46:27.091 ESTADO t 39 unidades 8/5 edificios 2/2 en obra 0 chatarra 40/470, 2.8 KB por segundo
+11:46:42.316 OK    revancha en marcha: t 10 unidades 4/4 edificios 1/1 en obra 0 chatarra 330/330
+11:46:42.317 SALE el anfitrion
+11:46:42.335 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 347 ms, cuadros 3183
+11:46:42.335 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:45:46.209 OK    entra a la sala con el codigo 
+11:45:49.723 OK    la mision arranca: SC_RTS
+11:45:52.742 OK    mando el lado Enemy
+11:45:52.759 OK    veo las bases: t 5 unidades 4/4 edificios 2/1 en obra 1 chatarra 0/250
+11:45:56.089 OK    mi obrero fue a donde lo mande: de 16.8 a 3.0 m
+11:45:56.090 OK    pido un obrero nuevo
+11:45:56.576 OK    la produccion se ve en mi maquina
+11:45:57.595 OK    pido construir una vivienda
+11:45:57.614 OK    la obra aparecio
+11:46:01.080 OK    la obra avanza: 20 %
+11:46:27.076 ESTADO t 40 unidades 8/5 edificios 2/2 en obra 0 chatarra 40/470, obreros al empezar 4, estados recibidos 124
+11:46:27.365 OK    recibi el final: prueba
+11:46:34.133 OK    sigo al anfitrion en la revancha
+11:46:43.643 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:46:43.646 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 243 ms, cuadros 3039
+11:46:43.646 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 3643 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.24 m, peor 0.9 m, vida distinta 0.00 % de 5122, cuerpos que faltan (mediana/max) 0/0

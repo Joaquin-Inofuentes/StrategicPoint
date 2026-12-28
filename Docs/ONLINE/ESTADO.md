@@ -2,6 +2,8 @@
 
 Medido el 28/12/2026 en la rama `claude/online-coop`. **Photon Fusion 2.0.12 conecta y se juega en cooperativo**, con procesos distintos unidos a la misma sala de Photon (región `sa`).
 
+**Registros:** la última tanda completa, hecha con un solo código, está en [`registros/`](registros/) (un archivo por partida con lo que anotó cada máquina). Se rehacen con `Tools/Online/guardar_registros.sh`.
+
 ## Qué quedó probado sobre Photon
 Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot manejando a cada soldado propio.
 
@@ -50,8 +52,8 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - Cuadro: mediana 16,7 ms (tope de 60 por segundo), **sin dibujar nada**. El costo gráfico en red no está medido.
 
 ## Qué falta o no se probó
-- **UDP**, que es lo normal en una PC: este contenedor lo bloquea.
-- **Una persona jugando** con teclado, cámara y pantalla. Tampoco se tocaron con el mouse los botones de la sala ni CO-OP EN LÍNEA de La Libreta.
+- **UDP**, que es lo normal en una PC: este contenedor lo bloquea. El intento está en `registros/401_2_invitado_udp.txt`: Photon ni conecta.
+- **Una persona jugando** (guion listo en [`PRUEBA_CON_PERSONAS.md`](PRUEBA_CON_PERSONAS.md)) con teclado, cámara y pantalla. Tampoco se tocaron con el mouse los botones de la sala ni CO-OP EN LÍNEA de La Libreta.
 - Windows, WebGL y celulares.
 - Las demás misiones de La Libreta: usan los mismos cuatro mapas y el mismo director.
 - La fuga en tanque de Operación Cuartel con un invitado. Se cambió para que maneje la IA y no la persona, pero ese tramo no se jugó en red.
@@ -60,7 +62,16 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - Paneles, cargas y granadas usados por el invitado: están programados, sin prueba propia.
 
 ## Controles del proyecto
-Portón rápido con el código de los modos: compila, suite en verde y 552 de 558 comprobaciones de coherencia (35 lentas salteadas). Las 6 rojas son las que ya figuraban en la línea base. Hay tres controles nuevos, `TOT-RED-MODOS-*`.
+En el portón, sin Photon:
+- `TOT-RED-CAMPANA-ANFITRION`: el cooperativo real cumple lo que pide un invitado (moverse, tirar, mandar, subir, manejar, comprar) y rechaza lo que no puede (saltos, daño sin tiros, mandar enemigos, basura).
+- `TOT-RED-CAMPANA-INVITADO`: otra máquina arma los mismos cuerpos, vidas, asientos y estado del modo con lo que mandó el anfitrión.
+- `TOT-RED-FUSION-COMPILA`: el transporte de Photon compila aunque el SDK no esté (con firmas propias) y, si está, también contra el SDK.
+- `TOT-RED-MODOS-*`: tablero, bandera, MOBA a pasos fijos y catálogo.
+- `TOT-RED-SIMULADA-SALA`: vuelve a exigir 10 escenas distintas entre capítulos y arenas. En campaña y modos exige que se ofrezcan todas las partidas, con títulos distintos: ahí varias comparten mapa a propósito.
+
+Ninguna reemplaza a la tanda sobre Photon: no cargan escenas ni prueban cámara o pantalla.
+
+Al escribirlas apareció un error: dentro del Editor el cooperativo de campaña no arrancaba (en el juego armado sí). Ya está corregido, pero **falta jugarlo en el Editor**.
 
 ## Límites conocidos
 - La escuadra es de todos: si dos personas mandan al mismo soldado, vale la última orden.
