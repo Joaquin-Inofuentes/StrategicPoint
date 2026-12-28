@@ -118,10 +118,16 @@ namespace SP.EditorTools
                     if (!e.Cerrada || e.Saltada || fines != 1) fallas.Add($"{c.Id}/{m}: no termino sola (fines={fines})");
                 }
             int n = 0;
-            var otra = EscenaDeHistoria.Abrir(GuionDeCampana.Capitulos[0], Momento.Antes, () => n++);
-            otra.Tick(1f, false, false);
-            otra.Tick(0.1f, false, true);
-            if (!otra.Cerrada || !otra.Saltada || n != 1 || EscenaDeHistoria.Activa != null) fallas.Add("saltar no cierra la escena una sola vez");
+            int escenas = 0;
+            foreach (var c in GuionDeCampana.Capitulos)
+                foreach (var m in new[] { Momento.Antes, Momento.Despues })
+                {
+                    var otra = EscenaDeHistoria.Abrir(c, m, () => n++);
+                    escenas++;
+                    otra.Tick(1f, false, false);
+                    otra.Tick(0.1f, false, true);
+                    if (!otra.Cerrada || !otra.Saltada || n != escenas || EscenaDeHistoria.Activa != null) fallas.Add($"{c.Id}/{m}: saltar no cierra la escena una sola vez");
+                }
             // Sin tocar nada, avanza sola.
             var sola = EscenaDeHistoria.Abrir(GuionDeCampana.Capitulos[0], Momento.Antes);
             for (int i = 0; i < 2000 && !sola.Cerrada; i++) sola.Tick(0.2f, false, false);
@@ -397,12 +403,19 @@ namespace SP.EditorTools
             return fallas;
         }
 
-        // Los 12 capitulos en orden, de punta a punta, por las mismas funciones que usa el director. Las partidas en si se juegan
-        // en Play con RecorridoDeHistoria.
+        // Los 12 capitulos en orden. La victoria de cada uno sale del registro que deja RecorridoDeHistoria jugando en Play con
+        // pilotos (antes la prueba la marcaba sin jugar); un registro de otra version del codigo no vale.
         [Coherencia("TOT-HIS-CAMPANA")]
         static List<string> HistoriaCampanaDePuntaAPunta()
         {
             var fallas = new List<string>();
+            var ganados = new HashSet<string>();
+            var lineas = System.IO.File.Exists(RecorridoDeHistoria.Registro) ? System.IO.File.ReadAllLines(RecorridoDeHistoria.Registro) : new string[0];
+            if (lineas.Length == 0) fallas.Add("sub17: no hay partida jugada (correr JugarCampana)");
+            else if (lineas[0] != "# huella\t" + RecorridoDeHistoria.Huella()) fallas.Add("sub17: la partida registrada es de otra version del codigo (correr JugarCampana)");
+            else foreach (var l in lineas.Skip(1)) { var p = l.Split('\t'); if (p.Length > 1 && p[1].StartsWith("VICTORIA")) ganados.Add(p[0]); }
+            foreach (var c in GuionDeCampana.Capitulos)
+                if (!ganados.Contains(c.Id)) fallas.Add($"sub17: el capitulo {c.Id} no se gano jugando");
             ConHistoriaLimpia(() =>
             {
                 var caps = GuionDeCampana.Capitulos;
