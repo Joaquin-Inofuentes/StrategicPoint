@@ -163,6 +163,7 @@ namespace SP.Red
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
                 if (capitulo && SP.Zombis.SalNegraDirector.Activo.Terminado) break;
+                if (capitulo && (latido -= Time.unscaledDeltaTime) <= 0f) { latido = 15f; Latir(); }
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
@@ -355,6 +356,15 @@ namespace SP.Red
             s.Motor.LookTowards(s.transform.position + paso, dt * 2f);
             s.Motor.SetRunning(true);
             s.Motor.Move(paso.normalized, dt);
+        }
+
+        float latido = 5f;
+        void Latir()
+        {
+            var n = SP.Zombis.SalNegraDirector.Activo.Nivel; var a = new System.Text.StringBuilder();
+            foreach (var s in n.Supervivientes)
+                a.Append($" {s.Nombre}:{(s.EnPie ? s.Salud.Current.ToString() : s.Estado.ToString())}@({s.transform.position.x:0},{s.transform.position.z:0}){s.Cuerpo.Brain.State}{(s.Dirigido ? "*" : "")}{(s.Cuerpo.Brain.IsPossessedByPlayer ? "P" + s.Cuerpo.Brain.IdDeJugador : "")}");
+            Hito($"LATIDO {n.Fase} t {n.Tiempo:0} vivos {n.Horda.CuantosVivos()} bajas {n.Bajas} |{a}");
         }
 
         // El invitado no rehornea al abrirse una puerta (una persona no lo necesita): este bot, si.
