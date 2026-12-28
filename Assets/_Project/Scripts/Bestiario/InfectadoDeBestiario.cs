@@ -28,6 +28,11 @@ namespace SP.Bestiario
             new DatosDeAtaque(6.5f, 0f, 0.9f, 4f, 9),    new DatosDeAtaque(1.7f, 0f, 0.8f, 3f, 3),    new DatosDeAtaque(1.8f, 0f, 0.8f, 2.2f, 7),  new DatosDeAtaque(1.5f, 0f, 0.8f, 1.6f, 4)
         };
 
+        // Para que la respuesta declarada se pueda cumplir: la embestida fija el rumbo a mitad del aviso y el salto en el ultimo cuarto
+        // (moverse despues los esquiva) y el que esta clavado al piso gira despacio (se lo puede rodear).
+        const float AvisoDeSalto = 0.6f, AvisoDeEmbestida = 1f; const float ApuntaEmbestida = 0.5f, ApuntaSalto = 0.75f, GiroDeFijo = 40f;
+        float Giro(float grados) => Ficha.Locomocion == Locomocion.Fijo ? GiroDeFijo : grados;
+
         public const float KitDeAviso = SP.Enemigos.KitDeEnemigo.AvisoMinimo;   // nada pega sin avisar al menos esto
 
         static FichaDeEnemigo porArmar;
@@ -54,7 +59,7 @@ namespace SP.Bestiario
         readonly HashSet<int> levantados = new HashSet<int>();
 
         DatosDeAtaque Datos => Ataques[(int)Ficha.Ataque];
-        float Alcanza => Datos.Alcance * (Ficha.Locomocion == Locomocion.Fijo && Datos.Alcance < 10f && Datos.Alcance > 3f ? 2f : 1f);
+        float Alcanza => Datos.Alcance * (Ficha.Locomocion == Locomocion.Fijo && Datos.Alcance < 10f && Datos.Alcance > 3f && Ficha.Ataque != Ataque.Grito ? 2f : 1f);   // el grito no: se le gana con distancia
         Base De => Bases[(int)Ficha.Silueta];
 
         public override int VidaInicial => De.Vida;
@@ -287,13 +292,13 @@ namespace SP.Bestiario
                     carrera = Vigilado(objetivos) ? 0f : 1f;
                     return false;
                 case Locomocion.Salta:
-                    if (fase == 0 && recargaEspecial <= 0f && dist > 4f && dist < 12f && Amague <= 0f) { fase = 1; especial = 0f; }
+                    if (fase == 0 && recargaEspecial <= 0f && dist > 4f && dist < 12f && Amague <= 0f) { fase = 1; especial = 0f; llegada = o.transform.position - hacia.normalized * Mathf.Min(1.2f, Alcanza * 0.7f); }
                     if (fase == 1)
                     {
-                        especial += dt; Girar(hacia, 720f * dt);
-                        if (especial < 0.6f) return true;
+                        especial += dt;
+                        if (especial < AvisoDeSalto * ApuntaSalto) { Girar(hacia, 720f * dt); llegada = o.transform.position - hacia.normalized * Mathf.Min(1.2f, Alcanza * 0.7f); }
+                        if (especial < AvisoDeSalto) return true;
                         salida = transform.position;
-                        llegada = o.transform.position - hacia.normalized * Mathf.Min(1.2f, Alcanza * 0.7f);
                         if (NavMesh.SamplePosition(llegada, out var h, 2.5f, NavMesh.AllAreas)) llegada = h.position; else llegada = salida;
                         fase = 2; especial = 0f;
                     }
@@ -303,12 +308,13 @@ namespace SP.Bestiario
                     if (especial >= 1f) { transform.position = llegada; fase = 0; recargaEspecial = 3.5f; }
                     return true;
                 case Locomocion.Embiste:
-                    if (fase == 0 && recargaEspecial <= 0f && dist > 4.5f && dist < 16f && Amague <= 0f && Vision.Libre(Pecho, o.transform.position)) { fase = 1; especial = 0f; Voces.Sonar(Ficha, 1, Pecho); }
+                    if (fase == 0 && recargaEspecial <= 0f && dist > 4.5f && dist < 16f && Amague <= 0f && Vision.Libre(Pecho, o.transform.position)) { fase = 1; especial = 0f; direccion = hacia.normalized; Voces.Sonar(Ficha, 1, Pecho); }
                     if (fase == 1)
                     {
-                        especial += dt; Girar(hacia, 360f * dt);
-                        if (especial < 1f) return true;
-                        direccion = hacia.normalized; fase = 2; especial = 0f;
+                        especial += dt;
+                        if (especial < AvisoDeEmbestida * ApuntaEmbestida) { Girar(hacia, 360f * dt); direccion = hacia.normalized; }
+                        if (especial < AvisoDeEmbestida) return true;
+                        fase = 2; especial = 0f;
                     }
                     if (fase != 2) return false;
                     especial += dt;
@@ -355,7 +361,7 @@ namespace SP.Bestiario
 
         void Acercarse(float dt, SupervivienteZombi o, Vector3 hacia, float dist)
         {
-            if (Ficha.Locomocion == Locomocion.Fijo) { Girar(hacia, 180f * dt); return; }
+            if (Ficha.Locomocion == Locomocion.Fijo) { Girar(hacia, GiroDeFijo * dt); return; }
             bool aDistancia = Datos.Alcance > 3f;
             if (aDistancia && dist <= Alcanza * 0.8f && Vision.Libre(Pecho, o.transform.position)) { Girar(hacia, 360f * dt); carrera = Ficha.Locomocion == Locomocion.Corre ? 0f : carrera; return; }
             if (dist <= Datos.Alcance * 0.8f) { Girar(hacia, 360f * dt); return; }
@@ -398,7 +404,7 @@ namespace SP.Bestiario
             if (aDistancia && dist < a.Minimo && dist <= 1.6f)
             {
                 if (espera <= 0f) { if (Amague <= 0f) Voces.Sonar(Ficha, 1, Pecho); Amague += dt; if (Amague >= KitDeAviso) { o.Salud.TakeDamage(Mathf.RoundToInt(6 * Fuerza), Id); Golpes++; Amague = 0f; espera = 1.3f; } }
-                Girar(hacia, 540f * dt);
+                Girar(hacia, Giro(540f) * dt);
                 return true;
             }
             if (rafaga > 0)
@@ -416,7 +422,7 @@ namespace SP.Bestiario
             Amague += dt;
             // Cubrirse corta la carga del rayo (y la pierde: tiene que volver a tomar aire); el grito queda apuntado casi desde que empieza.
             if (Ficha.Ataque == Ataque.Rayo && !Vision.Libre(Pecho, o.transform.position)) { Amague = 0f; espera = a.Enfriamiento * 0.6f; Linea(false); return false; }
-            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.2f) Girar(hacia, 360f * dt);
+            if (Ficha.Ataque != Ataque.Grito || Amague < a.Aviso * 0.2f) Girar(hacia, Giro(360f) * dt);
             if (Ficha.Ataque == Ataque.Rayo) Linea(true, o.transform.position);
             if (Amague < a.Aviso + MargenDeRed()) return true;
             Amague = 0f; espera = a.Enfriamiento / Furor; Linea(false);

@@ -57,18 +57,18 @@ namespace SP.EditorTools
         static int Difieren(FichaDeEnemigo a, FichaDeEnemigo b) => (a.Locomocion != b.Locomocion ? 1 : 0) + (a.Ataque != b.Ataque ? 1 : 0)
             + (a.Defensa != b.Defensa ? 1 : 0) + (a.Habilidad != b.Habilidad ? 1 : 0) + (a.Muerte != b.Muerte ? 1 : 0);
 
-        // Pasa en seleccion: cada rasgo se nota en LOS TRES juegos y la respuesta deja 70 % del daño o menos en CADA uno (margen).
+        // Pasa en seleccion: cada rasgo se nota en LOS CUATRO juegos y la respuesta deja 70 % del daño o menos en CADA uno (margen).
         static (string mal, float peor) EnSeleccion(FichaDeEnemigo f)
         {
             float peor = 0f;
             if (!f.FuegoDirecto)
-                foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3 })
+                foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3, Seleccion4 })
                 {
                     var r = Responder(f, j);
                     peor = Mathf.Max(peor, r.razon < 0f ? 9f : r.razon);
                     if (peor > 0.7f) return ($"D3 {r.con} contra {r.sin}", peor);
                 }
-            foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3 })
+            foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3, Seleccion4 })
             {
                 var mudas = RasgoEn(f, j);
                 if (mudas != null) return ("D2 " + mudas, peor);
