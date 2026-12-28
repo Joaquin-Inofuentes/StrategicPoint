@@ -12,3 +12,31 @@ Para que el coordinador resuelva choques al fusionar. Todo lo demás está en `S
 | `S/Core/NavMeshViva.cs` | `HilosDeHorneado = 1` en el rehorneado (4 líneas) | Con todos los hilos la física esperaba: cuadros de 200-300 ms |
 
 Las cuatro cosas están medidas en `Docs/FASE_TOTAL/rendimiento.md`.
+
+## Para la unificación (`claude/unificacion-opus`)
+Decisión del coordinador (28-12): la reserva de soldados **no** la escribe sub06. Esto es el diseño pedido; nada de esto está hecho ni medido.
+
+### Reserva de soldados
+- **Cupo:** cada modo que crea soldados en juego (refuerzos de bandera, tienda de Dominio, RTS, olas) declara su máximo simultáneo.
+- **Precalentado:** al cargar la partida se crean inactivos y ya armados (mochila, etiqueta, materiales compartidos) hasta el cupo; comprar o reforzar activa uno. Lo creado al cargar no cuenta como basura por cuadro. Medir el costo de carga en ms y MB.
+- **Reciclado:** nunca un aliado ni un cuerpo visible. Si la reserva se agota, solo un rival caído hace más de 60 s y fuera de cámara. Si entra la regla de OPUS (caído 10 s auxiliable y después se retira), el punto natural es devolverlo a la reserva en `FabricaDeSoldados.Retirar`.
+- **Dónde engancha:** según OPUS, todo recluta nace en `S/Tropa/FabricaDeSoldados.Crear` (no lo revisé; no está en esta rama).
+- **Cuidado:** al reusar hay que reiniciar vida, cerebro, arma, registros, eventos, marcadores y las referencias que cada modo guarda al soldado.
+
+### De dónde sale la basura que queda (B/cuadro, `-pilas si`)
+Bandera río / cantera, con los materiales compartidos ya puestos (`f76349b9`):
+
+| Origen | Río | Cantera | ¿Lo quita la reserva? |
+|---|---|---|---|
+| `UnitLabelView.Construir`, desde `RegistrarTodas` en cada entrega | 243 | 437 | Sí |
+| `TiendaDeUnidades.CrearSoldado` y `CubeFxReactor` | 73 | 190 | Sí |
+| `Coberturas.Puntuada` | 80 | 345 | No |
+| `TurretAI` → `ActorRegistry` | 148 | 148 | No |
+| `SesionLog` | 117 | 117 | No |
+| `WeaponHolder.TryFire` | 115 | 86 | No |
+| `GameLog` (GOAP, `Feedback`) | 136 | 146 | No |
+
+Antes de `f76349b9`, además: `WeaponBackRack` 639 / 853 y materiales de `SafeMaterial` 262 / 350.
+
+### Síntesis de sonido al cargar (RTS)
+En RTS lo que más pide es sintetizar sonidos en juego (`SfxSintetico`, `SfxSinteticoDeCampo`, `GenericSfx`; las entradas mayores, de 300 a 1470 B). Sintetizarlos al cargar, como sub14 con las voces del desfile, en el servicio común de sonido. Sin dueña asignada todavía y sin hacer. Ni con esto ni con la reserva está demostrado que se llegue a 0 B.
