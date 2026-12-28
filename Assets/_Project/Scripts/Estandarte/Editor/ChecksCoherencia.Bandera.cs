@@ -126,6 +126,45 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Un vehiculo arriba de la bandera no la vuelve intocable, y el de la IA no estaciona encima.
+        [Coherencia("COH-CTF-11")]
+        static List<string> CtfVehiculoEncima()
+        {
+            var f = new List<string>();
+            var alCostado = CtfNorte + new Vector3(4f, 0f, 0f);
+            foreach (bool tapada in new[] { false, true })
+            {
+                var p = new PartidaDeBandera(CtfSur, CtfNorte);
+                p.De(TeamId.Enemy).Tapado = tapada;
+                CtfTick(p, 0.1f, CtfP(1, TeamId.Player, alCostado));
+                if ((p.De(TeamId.Enemy).Estado == EstadoDeEstandarte.Llevado) != tapada) f.Add($"a 4 m, tapada={tapada}: {p.De(TeamId.Enemy).Estado}");
+            }
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var p = new PartidaDeBandera(CtfSur, CtfNorte);
+                var casa = p.De(ReglasDeBandera.Rival(bando)).Casa;
+                float d = Vector3.Distance(BanderaDirector.PuntoDeVehiculo(p, bando), casa);
+                if (d < 10f || d > 20f) f.Add($"{bando}: el vehiculo apoya a {d:0} m de la bandera ajena");
+            }
+            // En la escena: el director avisa que esta tapada.
+            var dir = CtfEscenario();
+            try
+            {
+                dir.PrepararBandera();
+                var v = new GameObject("Vehiculo").AddComponent<Vehicle>();
+                if (!Vehicle.Todos.Contains(v)) Vehicle.Todos.Add(v);
+                v.transform.position = dir.Partida.De(TeamId.Player).Casa + Vector3.up * 0.6f;
+                dir.TickBandera(0.1f);
+                if (!dir.Partida.De(TeamId.Player).Tapado || dir.Partida.De(TeamId.Enemy).Tapado) f.Add("el director no marca la bandera tapada");
+                v.transform.position += Vector3.right * 12f;
+                dir.TickBandera(0.1f);
+                if (dir.Partida.De(TeamId.Player).Tapado) f.Add("sigue tapada al irse el vehiculo");
+                Vehicle.Todos.Remove(v);
+            }
+            finally { dir.Liberar(); CtfLimpiar(); }
+            return f;
+        }
+
         static BanderaDirector CtfEscenario()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

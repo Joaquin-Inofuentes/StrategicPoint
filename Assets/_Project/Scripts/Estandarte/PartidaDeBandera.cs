@@ -10,6 +10,8 @@ namespace SP.Estandarte
     public static class ReglasDeBandera
     {
         public const float RadioDeToque = 2.2f, RadioDeBase = 4f, AlturaDeToque = 3f;
+        // Con un vehiculo encima nadie llega a pisarla: se toca desde el costado del vehiculo.
+        public const float RadioTapada = 5.5f;
         public const float SegundosDeRetorno = 20f, SegundosDeIntermedio = 6f, SegundosDeMuerteSubita = 120f;
         public const float FactorDePortador = 0.85f;
         public const int PremioTomar = 10, PremioDevolver = 20, PremioCapturar = 80, PremioRonda = 100;
@@ -28,6 +30,9 @@ namespace SP.Estandarte
         public EstadoDeEstandarte Estado;
         public int PortadorId;        // 0 = nadie
         public float RelojTirado;     // segundos que faltan para volver solo
+        public bool Tapado;           // hay un vehiculo encima (lo avisa el director)
+        public float RadioDeToque => Tapado ? ReglasDeBandera.RadioTapada : ReglasDeBandera.RadioDeToque;
+        public float RadioDeEntrega => Tapado ? Mathf.Max(ReglasDeBandera.RadioTapada, ReglasDeBandera.RadioDeBase) : ReglasDeBandera.RadioDeBase;
     }
 
     public struct Participante
@@ -199,7 +204,7 @@ namespace SP.Estandarte
                 for (int i = 0; i < gente.Count; i++)
                 {
                     var g = gente[i];
-                    if (!g.Apto || g.Bando != e.Dueno || !Toca(g.Posicion, e.Posicion, ReglasDeBandera.RadioDeToque)) continue;
+                    if (!g.Apto || g.Bando != e.Dueno || !Toca(g.Posicion, e.Posicion, e.RadioDeToque)) continue;
                     ACasa(e);
                     devoluciones[(int)g.Bando]++;
                     Devuelta?.Invoke(e.Dueno, g.Id);
@@ -212,7 +217,7 @@ namespace SP.Estandarte
                 for (int i = 0; i < gente.Count; i++)
                 {
                     var g = gente[i];
-                    if (!g.Apto || g.Bando == e.Dueno || Llevado(g.Id) != null || !Toca(g.Posicion, e.Posicion, ReglasDeBandera.RadioDeToque)) continue;
+                    if (!g.Apto || g.Bando == e.Dueno || Llevado(g.Id) != null || !Toca(g.Posicion, e.Posicion, e.RadioDeToque)) continue;
                     e.Estado = EstadoDeEstandarte.Llevado;
                     e.PortadorId = g.Id;
                     e.Posicion = g.Posicion;
@@ -231,7 +236,7 @@ namespace SP.Estandarte
                 if (e.Estado != EstadoDeEstandarte.Llevado || (Fase != FaseDeBandera.EnJuego && Fase != FaseDeBandera.MuerteSubita)) continue;
                 var quien = ReglasDeBandera.Rival(e.Dueno);
                 var propio = De(quien);
-                if (propio.Estado != EstadoDeEstandarte.EnBase || !Toca(e.Posicion, propio.Casa, ReglasDeBandera.RadioDeBase)) continue;
+                if (propio.Estado != EstadoDeEstandarte.EnBase || !Toca(e.Posicion, propio.Casa, propio.RadioDeEntrega)) continue;
                 int portador = e.PortadorId;
                 ACasa(e);
                 capturas[(int)quien]++;

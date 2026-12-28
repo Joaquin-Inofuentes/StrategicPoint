@@ -229,6 +229,7 @@ namespace SP.Estandarte
             PrepararBandera();
             if (dt <= 0f || Partida.Fase == FaseDeBandera.Terminada) return;
             Juntar();
+            MarcarTapadas();
             Partida.Tick(dt, gente);
             Medir(dt);
             ActualizarPuntos();
@@ -374,11 +375,36 @@ namespace SP.Estandarte
             return !caminando && d.sqrMagnitude > 36f;
         }
 
+        // Un vehiculo estacionado arriba tapaba la bandera: ni robarla ni devolverla (partidas trabadas de hasta 7 minutos).
+        const float DistanciaQueTapa = 5f, ApoyoDeVehiculo = 16f;
+
+        void MarcarTapadas()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var e = Partida.De((TeamId)i);
+                e.Tapado = false;
+                if (e.Estado == EstadoDeEstandarte.Llevado) continue;
+                for (int k = 0; k < Vehicle.Todos.Count && !e.Tapado; k++)
+                    e.Tapado = Vehicle.Todos[k] != null && PartidaDeBandera.Toca(Vehicle.Todos[k].transform.position, e.Posicion, DistanciaQueTapa);
+            }
+        }
+
+        // Donde apoya un vehiculo: al ladron lo persigue; a una bandera quieta la cubre desde el lado propio, sin pisarla.
+        public static Vector3 PuntoDeVehiculo(PartidaDeBandera p, TeamId bando)
+        {
+            var propia = p.De(bando);
+            var ajena = p.De(ReglasDeBandera.Rival(bando));
+            if (propia.Estado == EstadoDeEstandarte.Llevado) return propia.Posicion;
+            var bandera = propia.Estado == EstadoDeEstandarte.Tirado ? propia.Posicion : ajena.Casa;
+            var haciaCasa = propia.Casa - ajena.Casa; haciaCasa.y = 0f;
+            return bandera + haciaCasa.normalized * ApoyoDeVehiculo;
+        }
+
         // Los vehiculos no llevan bandera: apoyan persiguiendo al ladron o atacando la base ajena.
         void MandarVehiculos(TeamId bando)
         {
-            var propia = Partida.De(bando);
-            var punto = propia.Estado != EstadoDeEstandarte.EnBase ? propia.Posicion : Partida.De(ReglasDeBandera.Rival(bando)).Casa;
+            var punto = PuntoDeVehiculo(Partida, bando);
             for (int i = 0; i < Vehicle.Todos.Count; i++)
             {
                 var v = Vehicle.Todos[i];
