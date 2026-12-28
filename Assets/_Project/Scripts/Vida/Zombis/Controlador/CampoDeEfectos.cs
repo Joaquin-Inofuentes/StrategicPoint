@@ -82,6 +82,7 @@ namespace SP.Vida.Plaga
             foreach (var z in Zonas) Destruir(z.Dibujo);
             foreach (var t in Tiros) Destruir(t.Dibujo);
             Zonas.Clear(); Tiros.Clear();
+            ultimoId = 0;   // misma semilla, mismos bytes en red
             ObjetoPlaga.LimpiarTodos();
         }
 

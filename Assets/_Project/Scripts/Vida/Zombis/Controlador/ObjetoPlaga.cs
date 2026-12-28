@@ -85,6 +85,7 @@ namespace SP.Vida.Plaga
         {
             foreach (var o in objetos) if (o != null) { o.Retirar(); CampoDeEfectos.Destruir(o.gameObject); }
             objetos.Clear();
+            creados = 5000;
         }
     }
 }

@@ -100,23 +100,30 @@ namespace SP.EditorTools
         static List<string> VidajRed()
         {
             var f = new List<string>();
-            CampoDeEfectos.Limpiar(); PlagaEnRed.Limpiar();
+            CampoDeEfectos.Limpiar();
             try
             {
                 CampoDeEfectos.Agregar(new Zona { Pos = new Vector3(3f, 0.5f, -7f), Radio = 4f, Aspecto = Aspecto.Nube, Vida = 6f, Color = Color.green });
-                CampoDeEfectos.Agregar(new Zona { Forma = Forma.Cono, Pos = Vector3.one, Radio = 5f, Angulo = 60f, Aspecto = Aspecto.Fuego, Vida = 2f });
-                var m = new MemoryStream();
-                using (var w = new BinaryWriter(m, System.Text.Encoding.UTF8, true)) PlagaEnRed.Escribir(w);
-                var paquete = m.ToArray();
-                using (var r = new BinaryReader(new MemoryStream(paquete))) PlagaEnRed.Leer(r);
-                if (PlagaEnRed.Copias != 2) f.Add("llegaron " + PlagaEnRed.Copias + " de 2");
-                paquete[1 + 4] = 200;   // forma de la primera zona
-                using (var r = new BinaryReader(new MemoryStream(paquete))) PlagaEnRed.Leer(r);
-                if (PlagaEnRed.Copias != 1) f.Add("una forma desconocida no se descarto");
-                using (var r = new BinaryReader(new MemoryStream(new byte[] { 0 }))) PlagaEnRed.Leer(r);
-                if (PlagaEnRed.Copias != 0) f.Add("las areas vencidas quedan dibujadas en el cliente");
+                CampoDeEfectos.Agregar(new Zona { Forma = Forma.Cono, Pos = Vector3.one, Dir = new Vector3(1f, 0f, 1f), Radio = 5f, Angulo = 60f, Aspecto = Aspecto.Fuego, Vida = 2f });
+                byte[] Paquete()
+                {
+                    var m = new MemoryStream();
+                    using (var w = new BinaryWriter(m, System.Text.Encoding.UTF8, true)) PlagaEnRed.Escribir(w);
+                    return m.ToArray();
+                }
+                void Leer(byte[] p) { using var r = new BinaryReader(new MemoryStream(p)); PlagaEnRed.Leer(r); }
+                var paquete = Paquete();
+                CampoDeEfectos.Limpiar();
+                Leer(paquete);
+                if (CampoDeEfectos.Zonas.Count != 2) f.Add("llegaron " + CampoDeEfectos.Zonas.Count + " de 2");
+                if (!Paquete().SequenceEqual(paquete)) f.Add("el cliente no vuelve a armar los mismos bytes");
+                var roto = (byte[])paquete.Clone(); roto[1 + 4] = 200;   // forma de la primera zona
+                Leer(roto);
+                if (CampoDeEfectos.Zonas.Count != 1) f.Add("una forma desconocida no se descarto");
+                Leer(new byte[] { 0 });
+                if (CampoDeEfectos.Zonas.Count != 0) f.Add("las areas vencidas quedan dibujadas en el cliente");
             }
-            finally { CampoDeEfectos.Limpiar(); PlagaEnRed.Limpiar(); }
+            finally { CampoDeEfectos.Limpiar(); }
             return f;
         }
 

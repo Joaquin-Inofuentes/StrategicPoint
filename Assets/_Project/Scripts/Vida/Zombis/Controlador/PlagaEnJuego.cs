@@ -72,7 +72,7 @@ namespace SP.Vida.Plaga
             if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
             proximo -= dt;
             if (proximo > 0f) return;
-            proximo = CadaEnOlas;
+            proximo = CadaEnOlas * Holgura();
             if (Vivos(a.Especiales) >= Mathf.Min(Tope, a.Ola + 1) || !a.ElegirAparicion(out var donde)) return;
             Sumar(a.transform, donde, a.Especiales, RepartoDePlaga.DeArena(a.Id));
         }
@@ -83,10 +83,11 @@ namespace SP.Vida.Plaga
             if (derrotas != n.Derrotas) { derrotas = n.Derrotas; CampoDeEfectos.Limpiar(); }   // vuelta al punto de control: sin charcos viejos
             CampoDeEfectos.Paso(dt, n.Supervivientes);
             Barrer(dt);
-            if (!Activa || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
+            // Con el bestiario puesto en la campaña los especiales ya son los suyos: no se suman dos catalogos.
+            if (!Activa || SP.Bestiario.BestiarioEnCampana.Activo || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
             proximo -= dt;
             if (proximo > 0f) return;
-            proximo = CadaEnCapitulo;
+            proximo = CadaEnCapitulo * Holgura();
             if (Vivos(n.Especiales) >= (n.Capitulo == 1 ? 1 : 2)) return;
             foreach (var t in n.Apariciones)
             {
@@ -98,6 +99,9 @@ namespace SP.Vida.Plaga
             }
             proximo = 3f;
         }
+
+        // Con la dificultad adaptativa apretando, la plaga se espacia: los dos refuerzos juntos volvian injusta la supervivencia.
+        static float Holgura() { float c = Mathf.Max(1f, SP.Adaptativa.Adaptacion.Cantidad); return c * c * c; }
 
         public static int Vivos(IReadOnlyList<Infectado> especiales, string id = null)
         {
