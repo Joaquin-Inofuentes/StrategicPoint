@@ -218,26 +218,8 @@ namespace SP.Historia
             if (antena == null || yo == null) return;
             int vivos = SP.Core.ActorRegistry.CountAlive(SP.Combat.TeamId.Player);
             var meta = antena.PuntoObjetivo(); var p = yo.transform.position;
-            var debajo = string.Join(", ", Physics.RaycastAll(new Vector3(p.x, 30f, p.z), Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore)
-                .Where(h => h.collider.GetComponentInParent<SP.Actors.Soldier>() == null).OrderByDescending(h => h.point.y).Select(h => h.collider.name + "@" + h.point.y.ToString("0.0") + (h.collider.enabled ? "" : " apagado")));
-            Anotar($"{n}: en {p} meta {meta}; columna: {debajo}");
             Anotar($"{n}: t={segundos:0}s fase={antena.Clave} transmision={antena.Transmision:0}/{SP.Niveles.Nivel5_LaAntena.SegundosDeTransmision:0} generadorCaido={antena.GeneradorCaido} " +
                 $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
-        }
-
-        // La falla de N5 en la campana: las terrazas dejan de estar. Anota el primer cuadro en que cambian y en que estado quedaron.
-        string colinaAntes;
-        void VigilarColina(string n, float segundos)
-        {
-            if (!n.EndsWith("n5")) return;
-            var estado = string.Join("; ", Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.name.StartsWith("Terraza_") && t.gameObject.scene.IsValid()).Select(t =>
-            {
-                var c = t.GetComponent<Collider>();
-                return $"{t.name} activo={t.gameObject.activeInHierarchy} collider={(c == null ? "no hay" : c.enabled.ToString())} en {t.position} escala {t.lossyScale} padre={(t.parent != null ? t.parent.name : "-")} componentes={string.Join("+", t.GetComponents<Component>().Select(x => x is SP.Presentation.ObstacleMarker m ? "ObstacleMarker(destruible=" + m.EsDestruible + ")" : x.GetType().Name))} vigilantes={FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).Count(x => x.GetType().Name.StartsWith("Vigilante"))}";
-            }).OrderBy(x => x, StringComparer.Ordinal));
-            if (estado == colinaAntes) return;
-            colinaAntes = estado;
-            Anotar($"{n}: COLINA t={segundos:0.0}s {estado}");
         }
 
         // Niveles de escuadra: el piloto camina, tira y usa. Nadie fuerza fases ni la victoria.
@@ -253,7 +235,6 @@ namespace SP.Historia
                 var r = SP.Presentation.GameOutcomeController.Activo;
                 if (r != null && r.IsShowing) break;
                 PilotoDeSuelo(Time.deltaTime);
-                VigilarColina(n, Time.time - inicio);
                 if (Time.time - inicio >= medicion) { medicion += 60f; Medir(n, Time.time - inicio); }
                 if (!vista && RadioVisible()) { vista = true; Anotar($"{n}: la radio tapa: {LoQueTapa()}"); }
                 yield return null;

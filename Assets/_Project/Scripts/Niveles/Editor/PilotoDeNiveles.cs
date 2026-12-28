@@ -244,19 +244,11 @@ namespace SP.EditorTools
                 ultimaOrden = Time.time + 8f;
                 if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
             }
-            var antes = yo.transform.position;
             Jugar(yo, dt);
             Auxiliar(yo, dt);
-            // Traza de saltos del piloto (destrabe) y de cambios bruscos de altura: asi se ve como quedo metido en una terraza de N5.
-            var ahora = yo.transform.position;
-            if ((ahora - antes).sqrMagnitude > 1f || Mathf.Abs(ahora.y - ultimaAltura) > 1.5f && ultimaAltura != 0f)
-                Debug.Log($"[Piloto] salto en {fase}: {antes} -> {ahora}, antes estaba a altura {ultimaAltura:0.0}");
-            ultimaAltura = ahora.y;
         }
 
-        static float ultimaAltura;
-
-        public static void SoltarPasoExterno() { ultimaAltura = 0f; nivel = null; mision = null; fase = ""; ultimaOrden = 0f; OperacionTerminal.PruebaMantenerE = false; }
+        public static void SoltarPasoExterno() { nivel = null; mision = null; fase = ""; ultimaOrden = 0f; OperacionTerminal.PruebaMantenerE = false; }
 
         static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
