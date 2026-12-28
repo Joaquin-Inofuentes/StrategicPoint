@@ -208,7 +208,7 @@ namespace SP.EditorTools
             {
                 { "campana", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
                 { "zombis", "Zombis/JuegoZombi.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
-                { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" },
+                { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" }, { "galerias", "Galerias/VisorDeGaleria.cs" },
             };
             var f = new List<string>();
             foreach (var modo in CatalogoDeModos.Todos.Where(m => m.Escenas.Length > 0))
