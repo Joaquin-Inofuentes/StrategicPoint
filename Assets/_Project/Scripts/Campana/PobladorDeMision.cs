@@ -64,6 +64,7 @@ namespace SP.Campana
             var azar = new System.Random(mision.Numero * 7919 + 17);
             // En co-op los seres los crea y los mueve el anfitrion; el humo y el aire son de cada maquina.
             if (SP.Red.Sesion.TengoAutoridad) foreach (var paso in Poblar(azar)) yield return paso;   // de a uno por cuadro: sin tiron al arrancar
+            GameLog.Line($"[Campana] {mision.Id}: {gente.Count} vecinos y {fauna.Count} animales");
             Humear(azar);
             Ambientar();
         }

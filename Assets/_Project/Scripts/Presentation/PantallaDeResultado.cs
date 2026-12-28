@@ -106,7 +106,7 @@ namespace SP.Presentation
                 if (statsViejo.text.Length > 0)
                 {
                     var rn = (RectTransform)statsViejo.transform;
-                    rn.anchorMin = new Vector2(0.06f, 0.785f); rn.anchorMax = new Vector2(0.94f, 0.865f); rn.offsetMin = rn.offsetMax = Vector2.zero;
+                    rn.anchorMin = new Vector2(0.06f, 0.78f); rn.anchorMax = new Vector2(0.94f, 0.85f); rn.offsetMin = rn.offsetMax = Vector2.zero;
                     statsViejo.alignment = TextAnchor.MiddleCenter; statsViejo.color = new Color(0.93f, 0.90f, 0.80f);
                     statsViejo.resizeTextForBestFit = true; statsViejo.resizeTextMinSize = 10; statsViejo.resizeTextMaxSize = 20;
                 }
