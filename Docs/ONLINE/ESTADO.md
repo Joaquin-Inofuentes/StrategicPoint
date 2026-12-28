@@ -16,9 +16,8 @@ Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot mane
 | 304 La Libreta (mapa Cruce) | 2 | en verde | 5 enemigos, 10 civiles, 8 animales |
 | 307 La Libreta (mapa Cantera) | 2 | en verde | 3 enemigos, 10 civiles, 8 animales |
 | 316 La Libreta (mapa Bruma) | 4 | sincroniza bien; en una corrida el invitado hizo daño y en la otra no | 10 animales |
-| Olas de zombis, arena 101 | 2 | en verde, réplicas idénticas | 2 olas, 32 bajas |
-| Sal Negra, capítulo 1 | 2 | completo, réplicas idénticas | 189 bajas |
-| Sal Negra, capítulo 2 | 2 | completo, réplicas idénticas (una corrida anterior no llegó al final: los bots se trabaron en el armero) | 100 bajas |
+| Olas de zombis, arenas 101, 102 y 103 | 2 | en verde, réplicas idénticas | 2 olas, 32 a 34 bajas |
+| Sal Negra, capítulos 1 a 7 | 2 | los siete completos de principio a fin, réplicas idénticas (el 2, en una de tres corridas, no llegó: los bots se trabaron en el armero) | 39 a 189 bajas |
 
 ### Modos (segunda tanda, misma fecha)
 Cada modo usa la misma capa de red: solo agrega cómo se escribe su estado (`IModoEnRed`).
@@ -33,7 +32,9 @@ Cada modo usa la misma capa de red: solo agrega cómo se escribe su estado (`IMo
 | 407 RTS duelo (uno contra otro) | 2 | en verde |
 | 409 MOBA | 2 y 4 | en verde; una partida entera hasta el final (754 s de juego) quedó idéntica en las dos máquinas: 376 sumas de control iguales, 0 distintas |
 
-Los mapas 406 y 408 (RTS, Cantera Roja) usan el mismo código que 405 y 407 y no se corrieron.
+En el MOBA, un tercer jugador que entró 24 s tarde recibió la historia, tomó un héroe que llevaba la máquina y quedó sincronizado.
+
+Los otros dos mapas (406 en equipo y 408 duelo, Cantera Roja) también quedaron en verde.
 
 ### Mandos del invitado
 Probado en 201, 202, 401 y 403: el invitado manda a un aliado a un punto y va; sube a un vehículo, lo maneja, pasa al cañón, tira y se baja. El vehículo avanzó lo mismo en las dos máquinas (20 a 79 m). En 304, el anfitrión tocó SIGUIENTE MISIÓN y el invitado lo siguió a la misión 4.
@@ -43,7 +44,7 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 **Ojo:** los objetivos que los bots no terminaron se completaron *a la fuerza* para llegar a la victoria. Prueba que la red los replica, no que cada misión se pueda ganar de a dos.
 
 ## Números
-- Otros soldados, civiles y animales: 0,01 a 0,11 m de diferencia mediana entre pantallas; 95 % por debajo de 0,9 m.
+- Otros soldados, civiles y animales: 0,01 a 0,11 m de diferencia mediana entre pantallas; 95 % por debajo de 1,4 m (sin contar los primeros 10 s, mientras termina de cargar).
 - Retardo de lo que se ve: unos 300 ms; ida y vuelta, unos 370 ms. Es **desde este contenedor y por WebSocket**; por UDP y desde Argentina debería ser menor, sin medir.
 - Tráfico del anfitrión, sin contar la envoltura de Fusion: 3 a 18 KB por segundo en campaña, Puestos y Bandera; unos 3 en RTS y menos de 1 en MOBA.
 - Cuadro: mediana 16,7 ms (tope de 60 por segundo), **sin dibujar nada**. El costo gráfico en red no está medido.
@@ -52,12 +53,14 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - **UDP**, que es lo normal en una PC: este contenedor lo bloquea.
 - **Una persona jugando** con teclado, cámara y pantalla. Tampoco se tocaron con el mouse los botones de la sala ni CO-OP EN LÍNEA de La Libreta.
 - Windows, WebGL y celulares.
-- Los capítulos 3 a 7 de Sal Negra y las otras dos arenas, sobre Photon.
 - Las demás misiones de La Libreta: usan los mismos cuatro mapas y el mismo director.
 - La fuga en tanque de Operación Cuartel con un invitado. Se cambió para que maneje la IA y no la persona, pero ese tramo no se jugó en red.
 - MOBA entre sistemas distintos (por ejemplo, Windows contra WebGL). Cada máquina simula por su cuenta: si los decimales dieran distinto, el juego lo detecta y avisa, pero no lo corrige.
 - Los paneles de Puestos, Bandera, RTS y MOBA en la pantalla de un invitado: corren sin errores, nadie los miró.
 - Paneles, cargas y granadas usados por el invitado: están programados, sin prueba propia.
+
+## Controles del proyecto
+Portón rápido con el código de los modos: compila, suite en verde y 552 de 558 comprobaciones de coherencia (35 lentas salteadas). Las 6 rojas son las que ya figuraban en la línea base. Hay tres controles nuevos, `TOT-RED-MODOS-*`.
 
 ## Límites conocidos
 - La escuadra es de todos: si dos personas mandan al mismo soldado, vale la última orden.

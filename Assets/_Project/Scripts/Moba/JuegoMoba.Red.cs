@@ -15,7 +15,7 @@ namespace SP.Moba
     {
         public const float Tic = 1f / 30f;
         const int CadaCuantoSuma = 60, Tope = 240;   // pasos entre sumas de control; pasos por cuadro al ponerse al dia
-        enum Op : byte { Mover, Avanzar, Atacar, Regresar, Subir, Lanzar, Comprar, Relevar, Soltar }
+        enum Op : byte { Mover, Avanzar, Atacar, Regresar, Subir, Lanzar, Comprar, Relevar, Soltar, Tomar }
         enum M : byte { Pasos, Historia, Suma }
         enum Q : byte { Elijo, Comando, Historia }
 
@@ -67,7 +67,7 @@ namespace SP.Moba
         bool Cumplir(Cmd c)
         {
             var h = De(c.Jugador);
-            if (h == null) return false;
+            if (h == null && c.Que != Op.Tomar) return false;
             switch (c.Que)
             {
                 case Op.Mover: Sim.OrdenMover(h, c.Punto); return true;
@@ -81,6 +81,12 @@ namespace SP.Moba
                     if (c.X < 0 || c.X >= Sim.Heroes.Count || !Sim.Relevar(h, Sim.Heroes[c.X])) return false;
                     if (EnRed) manejan[c.Jugador] = c.X;
                     if (!EnRed || c.Jugador == Sesion.JugadorLocal) Cambiar(Sim.Heroes[c.X]);
+                    return true;
+                case Op.Tomar:   // entro tarde (o volvio): se queda con un heroe que llevaba la maquina
+                    if (h != null || c.X < 0 || c.X >= Sim.Heroes.Count || !Sim.Heroes[c.X].Bot.Activo) return false;
+                    var libre = Sim.Heroes[c.X];
+                    libre.Bot.Activo = false; libre.ElijeSusRangos = true; manejan[c.Jugador] = c.X;
+                    if (c.Jugador == Sesion.JugadorLocal) Cambiar(libre);
                     return true;
                 case Op.Soltar:
                     h.ElijeSusRangos = false; h.Bot.Tomar(); Sim.RepartirPuntos(h); manejan[c.Jugador] = -1;
@@ -147,7 +153,7 @@ namespace SP.Moba
             int mio = quien[Sesion.JugadorLocal];
             Montar(new SimMoba(semilla, a, c, Dificultad.Normal, dif), sinPlan, mio >= 0 ? mio : 0);
             foreach (int i in quien) if (i >= 0) { Sim.Heroes[i].Bot.Activo = false; Sim.Heroes[i].ElijeSusRangos = true; }
-            if (mio < 0) { Yo.Bot.Activo = true; Yo.ElijeSusRangos = false; }   // no llego a tener heroe: mira
+            if (mio < 0) { int deOtro = Array.IndexOf(quien, 0); Yo.Bot.Activo = deOtro < 0; Yo.ElijeSusRangos = deOtro >= 0; }   // entro tarde: mira hasta que le den un heroe
             Vista.Suave = true;
             paso = 0; acumulado = 0f;
             GameLog.Line($"[Moba] partida en red {semilla}: puesto {Sesion.JugadorLocal}, {Yo.Nombre}");
@@ -170,11 +176,17 @@ namespace SP.Moba
                 case Q.Elijo: elegidos[jugador] = r.ReadByte(); break;
                 case Q.Comando:
                     var c = LeerCmd(r); c.Jugador = (byte)jugador;
-                    if (Sim == null || c.Que == Op.Soltar || float.IsNaN(c.Punto.x + c.Punto.y)) return;
+                    if (Sim == null || c.Que >= Op.Soltar || float.IsNaN(c.Punto.x + c.Punto.y)) return;
                     ComandosDeOtros++; porMandar.Add(c);
                     break;
                 case Q.Historia:
+                    if (Sim == null) return;
                     int hasta = paso;
+                    if (manejan[jugador] < 0)
+                    {
+                        int suyoAhora = Sim.Heroes.FindIndex(x => x.Bando == (jugador == 3 ? Bando.Ceniza : Bando.Aurora) && x.Bot.Activo);
+                        if (suyoAhora >= 0) porMandar.Add(new Cmd { Jugador = (byte)jugador, Que = Op.Tomar, X = suyoAhora });
+                    }
                     ModoEnRed.Avisar(w => { w.Write((byte)M.Historia); w.Write(hasta); w.Write(historia.Count); foreach (var (p, q) in historia) { w.Write(p); Escribir(w, q); } });
                     break;
             }
