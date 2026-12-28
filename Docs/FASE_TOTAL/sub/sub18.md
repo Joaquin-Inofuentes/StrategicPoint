@@ -27,16 +27,17 @@ Dentro de las escenas reales, con un guion temporal (no versionado) que provoca 
 
 ## Costo en partida y apagado
 - `TOT-VFX-APAGADO`: misma semilla con y sin efectos en MOBA, RTS, Nivel3 y arena Estación.
-- `TOT-VFX-COSTO` (A05-09): `MedirVfxPares` alterna efectos sí/no dentro de la misma partida y compara bloques vecinos; lee `Docs/FASE_TOTAL/vfx_costo.tsv` y pasa solo si el intervalo de 95 % queda entero en 0,5 ms o menos.
+- `TOT-VFX-COSTO` (A05-09, A13): `MedirVfxPares` alterna efectos sí/no dentro de la misma partida; lee `Docs/FASE_TOTAL/vfx_costo.tsv`. Deben pasar dos criterios: intervalo de 95 % de la diferencia pareada en 0,5 ms o menos, y p95 del cuadro que no suba más de 0,5 ms. Además `S/Vfx` tiene que ser igual al del commit medido: si cambia, hay que volver a medir.
 
-| Escena | Diferencia mediana | Intervalo 95 % | Cuadros con partículas |
+Medido sobre `e6c07fce`:
+| Escena | Diferencia mediana (intervalo 95 %) | p95 con − sin | Cuadros con partículas |
 |---|---|---|---|
-| Operación | 0,00 ms | −0,20 a 0,29 | 21 % |
-| Operación + catálogo Mil | −0,13 ms | −0,31 a 0,18 | 7 % (hasta 14 efectos Mil) |
-| Dominio | 0,02 ms | −0,02 a 0,05 | 52 % |
-| MOBA tardío | 0,03 ms | 0,02 a 0,04 | 100 % |
+| Operación | −0,10 ms (−0,34 a 0,14) | −0,35 ms | 8 % |
+| Operación + catálogo Mil | −0,13 ms (−0,38 a 0,16) | −0,71 ms | 8 % |
+| Dominio | −0,01 ms (−0,04 a 0,03) | 0,05 ms | 68 % |
+| MOBA tardío | 0,03 ms (0,02 a 0,06) | 0,12 ms | 100 % |
 
-- Límites: es CPU sin dibujo. En Operación los efectos son esporádicos (la cifra es el costo sostenido, no el de una ráfaga; el peor caso del módulo solo lo da `TOT-VFX-CARGA`, 0,19 a 0,33 ms). La media recortada descarta el 10 % de cuadros más caros de cada bloque; el p95 por cuadro con y sin efectos está en el archivo.
+- Límites: CPU sin dibujo. En Operación los efectos son esporádicos (costo sostenido, no de ráfaga; el peor caso del módulo solo lo da `TOT-VFX-CARGA`).
 - Regenerar: `Tools/Linux/unity_cola.sh x -nographics -executeMethod SP.EditorTools.MedirVfxPares.Correr -escena operacion` (y `-mil`, `moba_tarde`; `dominio` con `XVFB=1` y sin `-nographics`), copiar `Logs/vfx_pares.tsv` bajo el encabezado.
 - Basura de la galería: 0 B por cuadro (antes 70).
 
