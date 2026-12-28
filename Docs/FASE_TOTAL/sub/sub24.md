@@ -43,8 +43,8 @@ Zombis y olas, con Plaga y fauna (4 / 3 animales) contra ambas apagadas:
 | olas_playa | 1.07 | 1.13 | +6 | 1.74 |
 | olas_represa | 1.01 | 1.19 | +18 | 1.64 |
 
-Todas cumplen p95 ≤ 16 ms. La Plaga sola queda dentro del ruido; el costo es la fauna, que ahora avanza 1 de cada 4 cuadros lejos de la cámara.
-La medición es ruidosa (±20 % en escenas de ~1 ms). Las otras 12 escenas, contra la base `a89ba8fc` (con la fauna todavía más cara):
+Todas cumplen p95 ≤ 16 ms. En una pasada aparte, la Plaga sola quedó dentro del ruido; el costo es la fauna, que ahora avanza 1 de cada 4 cuadros lejos de la cámara.
+La medición es ruidosa (±20 % en escenas de ~1 ms). Las otras 12 escenas, contra la base `a89ba8fc` (1 pasada de base contra 2 del cambio, con la fauna todavía más cara):
 mediana entre -14 % y +10 %, p95 máximo 13,4 ms. Sin medir: el costo de dibujar (se mide sin gráficos).
 
 ## Fallos encontrados al encenderla (arreglados)
