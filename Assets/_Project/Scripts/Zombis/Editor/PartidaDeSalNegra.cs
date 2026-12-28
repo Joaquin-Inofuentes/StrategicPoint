@@ -81,6 +81,7 @@ namespace SP.EditorTools
             }
             foreach (var c in Camera.allCameras)   // solo dibuja al sacar una foto
             {
+                if (Arg("-fotos", null) != null && c.targetTexture != null) continue;   // el minimapa
                 if (c.cullingMask != 0) mascaras[c] = c.cullingMask;
                 c.cullingMask = 0;
             }
