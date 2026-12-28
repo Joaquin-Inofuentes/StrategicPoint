@@ -23,6 +23,10 @@ namespace SP.Vida.Tropa
             Yo.Motor.Move(u.normalized * Mathf.Min(1f, velocidad / Mathf.Max(0.1f, Yo.Motor.MoveSpeed)), dt);
         }
 
+        // Fuego para clavar al enemigo en su sitio: va a la cintura para abajo, que es donde salta la tierra. En el juego un tiro
+        // a la cabeza mata al instante, y asi el que cubre se quedaba sin nadie a quien cubrir.
+        protected static Vector3 Bajo(Soldier s) => s.transform.position + Vector3.down * 0.2f;
+
         // El primer solido (no un soldado) entre los dos puntos.
         protected bool Tapa(Vector3 desde, Vector3 hasta, out RaycastHit golpe)
         {
@@ -91,7 +95,7 @@ namespace SP.Vida.Tropa
                 case 0:
                     // Fuego de cobertura: el enemigo apuntado pierde punteria mientras la pareja corre.
                     Estado = "cubriendo"; Frenar(); Agacharse(true);
-                    if (Disparar(blanco, dt)) ObrasDeTropa.PonerDispersion(blanco, 1.8f, 1.2f);
+                    if (Disparar(Bajo(blanco), dt)) ObrasDeTropa.PonerDispersion(blanco, 1.8f, 1.2f);
                     return true;
                 case 1:
                     Estado = "saltando"; Agacharse(false);
@@ -105,7 +109,7 @@ namespace SP.Vida.Tropa
                     return true;
                 case 2:
                     Estado = "apuntando"; Frenar(); Agacharse(true);
-                    Disparar(blanco, dt);
+                    Disparar(Bajo(blanco), dt);
                     return true;
             }
             return false;
@@ -550,7 +554,7 @@ namespace SP.Vida.Tropa
                     break;
                 default: return false;
             }
-            if (apuntado != null && Distancia(apuntado.transform.position) <= Ficha.Alcance) Disparar(apuntado, dt);
+            if (apuntado != null && Distancia(apuntado.transform.position) <= Ficha.Alcance) Disparar(Bajo(apuntado), dt);
             else Animar(Clips.Atacar);
             return true;
         }
