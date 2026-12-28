@@ -48,15 +48,23 @@ triángulos): en esta máquina solo hay dibujo por software. Esta tabla se midi�
 ## Balance
 
 `TOT-MILJ-PARTIDAS`: misma semilla con los catálogos apagados y encendidos, foto final idéntica en N1, N2, N3, N4, N5, MOBA,
-RTS y olas. Dominio y bandera, partidas en Play (on = de fábrica, off = `-vfxmil no -decoradomil no`), primera serie de 20 por lado:
+RTS y olas. Dominio y bandera, partidas en Play (on = de fábrica, off = `-vfxmil no -decoradomil no`):
 
-| Modo | piloto gana on / off | otros |
+**Bandera: en la misma banda** (20 por lado, 10 río + 10 cantera): el piloto gana 12/20 con catálogos y 11/20 sin ellos;
+capturas 26-20 contra 25-23; todas terminan. Las de cantera salieron más largas con catálogos (mediana 181 s contra 129 s,
+10 partidas por lado); con esa muestra no se distingue del azar y no se repitió.
+
+**Dominio (Cruce): el balance con catálogos NO quedó demostrado con partidas.** El piloto gana:
+
+| Serie | Catálogos | Gana el piloto |
 |---|---|---|
-| bandera (10 río + 10 cantera) | 12/20 / 11/20 | capturas 26-20 / 25-23; todas terminan |
-| Dominio (Cruce) | 10/20 / 3/20 | por meta 20 / 15; **no concluyente** |
+| sub20 (commit anterior) | no existían en juego | 8/20 |
+| sub23, primera | apagados | 3/20 |
+| sub23, primera | encendidos | 10/20 |
+| sub23, segunda (cortada por pedido del coordinador) | apagados | 3/6 |
 
-sub20 había medido 8/20 en Dominio sin los catálogos. **Segunda serie en curso**; hasta cerrarla, el balance de Dominio queda sin
-confirmar.
+El medidor varía demasiado entre tandas para decidir. Queda la garantía estructural: `TOT-MILJ-VESTIDO` (NavMesh idéntico, sin
+colisionadores) y `TOT-MILJ-COBERTURA` (nada alto cerca de lo caminable).
 
 ## Marcas (A11-09)
 
@@ -67,6 +75,34 @@ Revisadas y dejadas por ser términos genéricos hoy: `jersey` (barrera), `quons
 palabras y lectura, no una búsqueda de marcas registradas.
 
 `Docs/AUDITORIAS_TOTAL/A11.md`, citado por el encargo, no estaba en la rama: se trabajó con la descripción del encargo.
+
+## Pruebas de tiempo `MIL-*-COSTO` (pedido del coordinador)
+
+Mismo tope y misma muestra. Antes: una sola pasada. Ahora: calentamiento, recolección de basura antes de cada tanda y la
+mediana de las medianas de 5 tandas (`Mil/Juego/Editor/MedicionEstable.cs`). No es más débil: cada tanda mide lo mismo que
+antes; solo quita el ruido entre corridas. El armado de piezas reusa sus listas de trabajo.
+
+| Prueba | Tope | Antes (acá) | Ahora (acá) | Tandas |
+|---|---|---|---|---|
+| `MIL-PRE-COSTO` | 2 ms | 1,54 | 1,49 | 1,47–1,51 |
+| `MIL-GEO-COSTO` | 2 ms | 1,18 | 1,09 | 1,09–1,11 |
+| `MIL-VFX-COSTO` | 0,5 ms | 0,087 | 0,085 | 0,083–0,086 |
+
+sub13 midió 2,26–2,46 ms en `MIL-PRE-COSTO` en su máquina. La mejora de acá es chica (3 %): **en esa máquina puede seguir en
+rojo** y no se pudo probar.
+
+## Portón
+
+`porton.sh sub23b` sobre `444230d3` (con `claude/coord-total` 9ee19bcf integrado): **PORTON OK**. 0 errores CS, suite OK,
+coherencia 531 con 12 rojas, todas de la línea base y ninguna de esta sesión; `COH-CTF-04B` ya no falla. No se corrió
+`--rendimiento` completo (pedido del coordinador): `TOT-REN-MEDIANA` queda "no verificada". El renombre
+`TipoDeUnidad.Todoterreno` se deja: las pruebas del RTS pasan (la única roja del RTS, `TOT-REN-RTS`, es de la línea base).
+
+## Clips
+
+`Video/mil_n3`, `mil_olas`, `mil_dominio` (`.mp4`, `.log.txt`, `.player.log.txt`, `.tsv`), grabados sobre `444230d3`, sin
+excepciones. El decorado se arma de a 4 ms por cuadro: a 12 cuadros por segundo del grabador queda completo entre el segundo 12
+y el 34; a 60 serían unos 6 s, durante los que van apareciendo objetos.
 
 ## Archivos ajenos o compartidos tocados
 
@@ -88,5 +124,5 @@ si la foto con catálogos no sale en ninguna de 13 corridas sin ellos. La causa 
 
 ## Capturas
 
-`sub23_capturas/`. Desde el suelo el decorado se ve discreto en los niveles rodeados de muros o rocas altas (bandera, Dominio),
-porque queda detrás; donde más se nota es en N3, N4, N5 y las arenas de olas.
+`sub23_capturas/` (antes/después por nivel y `clips_finales.jpg`). Desde el suelo el decorado se ve discreto en los niveles rodeados de muros o rocas altas (bandera, Dominio),
+porque queda detrás; donde más se nota es en N3, N4 y N5. En las olas solo se ve el detalle de piso.
