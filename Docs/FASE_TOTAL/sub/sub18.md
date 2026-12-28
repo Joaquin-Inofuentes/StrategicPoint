@@ -33,7 +33,7 @@ Medido sobre `3ce895e9`:
 | Escena | Diferencia mediana (intervalo 95 %) | p95 con − sin | Cuadros con partículas |
 |---|---|---|---|
 | Operación | −0,01 ms (−0,17 a 0,22) | −0,35 ms | 7 % |
-| Operación + catálogo Mil | −0,14 ms (−0,47 a 0,04) | −0,34 ms | 8 % |
+| Operación + catálogo Mil (medido sobre `152c4f0a`) | 0,01 ms (−0,23 a 0,17) | −0,51 ms | 24 % |
 | Dominio | 0,03 ms (−0,02 a 0,07) | 0,03 ms | 21 % |
 | MOBA tardío | 0,03 ms (0,02 a 0,04) | 0,07 ms | 100 % |
 
@@ -42,7 +42,7 @@ Medido sobre `3ce895e9`:
 ## Basura por cuadro (pedido de sub27 y TOT-REN-GALERIA-VFX)
 Medido con `MedirEscenas -pilas si`, B por cuadro, antes → después:
 - Las líneas listadas (`LienzoNucleo`, `Familia_ExplosionMortero`, `FamiliaFx` cintas, `NucleoMil`, `Vfx.cs` 45/55/108) → no aparecen o 1 B (nombre de un colisionador nuevo).
-- Galería de efectos: 1544 → 729 B. Lo que queda es de familias de `Mil/Vfx` no listadas (Invocación 528, ImpactoVidrio 67, CuraciónArea 58, Teletransporte 29, ExplosiónGranada 20, ExplosiónCadena y `FxModelo` 26). Nada de `S/Vfx`.
+- Galería de efectos: 1544 → 729 → 0 B de sistemas nuevos (con `Mil/Vfx` ya a mi cargo: subcadenas, siluetas, cruz y foco en caché). `MIL-VFX-*` 10/10 y `TOT-MILJ-PICO` en verde.
 - Quedan creaciones de una sola vez (mallas de figura, texturas y materiales de `Mil`), unos 150 B promediados en la ventana de RTS.
 
 - Regenerar: `Tools/Linux/unity_cola.sh x -nographics -executeMethod SP.EditorTools.MedirVfxPares.Correr -escena operacion` (y `-mil`, `moba_tarde`; `dominio` con `XVFB=1` y sin `-nographics`), copiar `Logs/vfx_pares.tsv` bajo el encabezado.
