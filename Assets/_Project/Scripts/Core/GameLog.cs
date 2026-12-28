@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text;
 using UnityEngine;
 
 namespace SP.Core
@@ -12,28 +11,34 @@ namespace SP.Core
     // mezclarse con el otro.
     public static class GameLog
     {
-        static readonly StringBuilder buffer = new StringBuilder();
-
         // Bug #052: cada linea hacia Debug.Log CON pila (en el editor, ~1 ms por linea: ExtractStackTrace) y reescribia el
-        // archivo entero. Ahora sin pila y el archivo se escribe como mucho una vez por segundo.
-        const int MaximoDelBuffer = 400000;
+        // archivo entero. Ahora sin pila, y al archivo se le agrega solo lo nuevo (reescribirlo entero pedia cientos de KB cada
+        // segundo); se baja a disco como mucho una vez por segundo.
+        const int MaximoDeCaracteres = 400000;
+        static StreamWriter salida;
+        static int escritos;
         static float ultimaEscritura = -10f;
         static bool pendiente;
 
         public static void Line(string message)
         {
             Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "[FLUJO] {0}", message);
-            buffer.AppendLine(message);
-            // Sin tope el buffer crecia toda la sesion y cada volcado reescribia el archivo entero (memoria y E/S cada vez mayores).
-            if (buffer.Length > MaximoDelBuffer) buffer.Remove(0, buffer.Length - MaximoDelBuffer / 2);
-            pendiente = true;
-            if (Time.realtimeSinceStartup - ultimaEscritura >= 1f) TryFlush();
+            try
+            {
+                // Con tope: pasado el maximo el archivo empieza de nuevo.
+                if (salida == null || escritos > MaximoDeCaracteres) Abrir();
+                salida.WriteLine(message);
+                escritos += message != null ? message.Length : 0;
+                pendiente = true;
+                if (Time.realtimeSinceStartup - ultimaEscritura >= 1f) TryFlush();
+            }
+            catch { /* solo un log de conveniencia, no debe romper nada si falla */ }
         }
 
         public static void Clear()
         {
-            buffer.Clear();
-            TryFlush();
+            try { Abrir(); }
+            catch { /* idem */ }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,12 +47,20 @@ namespace SP.Core
 
         static string FilePath => Path.Combine(Application.dataPath, "..", "GameFlowLog.txt");
 
+        static void Abrir()
+        {
+            salida?.Dispose();
+            salida = null;
+            escritos = 0;
+            salida = new StreamWriter(new FileStream(FilePath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite));
+        }
+
         static void TryFlush()
         {
             ultimaEscritura = Time.realtimeSinceStartup;
             pendiente = false;
-            try { File.WriteAllText(FilePath, buffer.ToString()); }
-            catch { /* solo un log de conveniencia, no debe romper nada si falla */ }
+            try { salida?.Flush(); }
+            catch { /* idem */ }
         }
     }
 }

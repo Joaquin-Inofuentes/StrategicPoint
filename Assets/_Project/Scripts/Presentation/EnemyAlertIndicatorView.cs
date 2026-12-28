@@ -119,17 +119,19 @@ namespace SP.Presentation
             if (markerRenderer == null) BuildMarker(); else if (!Permitida) markerRenderer.enabled = false;
             else if (latido < 0f) escalaBase = markerRenderer.transform.localScale;   // R19: el latido vuelve a la escala que tenia
 
-            sub?.Dispose();
-            sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
+            if (sub == null) sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
         }
 
-        void OnDisable() => sub?.Dispose();
+        void OnDisable() { if (soldier == null || !soldier.EnReserva) Soltar(); }   // en la reserva queda suscripto
+
+        void Soltar() { sub?.Dispose(); sub = null; }
 
         // Destruir el GameObject NO libera el Material creado en runtime:
         // queda huerfano hasta cambiar de escena. Mismo criterio que ya
         // aplica KillFeedbackDirector.SilhouetteFlash con su silueta.
         void OnDestroy()
         {
+            Soltar();
             if (ownedMaterial == null) return;
             // El constructor de escena agrega este componente en Edit mode,
             // donde Destroy no esta permitido (mismo patron que SelectionRingFx).
