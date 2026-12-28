@@ -69,7 +69,9 @@ namespace SP.Zombis
             for (int k = 1; k < 4; k++)
             {
                 var o = n.Supervivientes[k];
-                if (o != s && o.EnPie && o.AgarradoPor == null && Plano(o.transform.position, caido.transform.position) < mia) return false;
+                if (o == s || !o.EnPie || o.AgarradoPor != null) continue;
+                float suya = Plano(o.transform.position, caido.transform.position);
+                if (suya < mia - 0.05f || (suya < mia + 0.05f && k < s.Jugador)) return false;   // empatados va el primero
             }
             return true;
         }
