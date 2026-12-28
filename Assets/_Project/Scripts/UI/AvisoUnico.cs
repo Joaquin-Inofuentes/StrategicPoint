@@ -233,7 +233,8 @@ namespace SP.UI
             }
             float objetivo = t.Length > 0 ? 1f : 0f;
             alfa = Mathf.MoveTowards(alfa, objetivo, Time.unscaledDeltaTime * (objetivo > alfa ? 8f : 2.5f));
-            grupo.alpha = Dibujar ? alfa : 0f;   // pedido de pulido: sin cartel en pantalla; la cola y TextoActual siguen funcionando
+            bool tienda = SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;   // tapaba lo que se esta por comprar
+            grupo.alpha = Dibujar && !tienda ? alfa : 0f;   // pedido de pulido: sin cartel en pantalla; la cola y TextoActual siguen funcionando
             if (vibrando && t.Length > 0)
             {
                 caja.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(ahora * 13f));
