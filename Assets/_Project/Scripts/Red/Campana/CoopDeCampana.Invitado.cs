@@ -58,6 +58,23 @@ namespace SP.Red
             return true;
         }
 
+        // Lo llama cada bala que da en un soldado. true = el dano no se cobra aca: o lo pide el invitado que tiro, o ya lo va a pedir.
+        public static bool GolpeEnRed(int tirador, Soldier blanco, int dano, bool mortal)
+        {
+            var a = Activo;
+            if (a == null || !a.preparada) return false;
+            if (a.red.EsAnfitrion)
+            {
+                for (int j = 1; j < a.invitados.Length; j++) { var s = a.invitados[j]?.Suyo?.Soldado; if (s != null && s.Id == tirador) return true; }
+                return false;
+            }
+            var c = a.miCuerpo != null && a.miCuerpo.Soldado != null && a.miCuerpo.Soldado.Id == tirador ? a.DeSoldado(blanco) : null;
+            if (c == null || !blanco.Health.IsAlive) return true;
+            c.MiGolpe = Time.unscaledTime;
+            a.Pedir(P.Golpe, w => { w.Write(c.Numero); w.Write((ushort)Mathf.Clamp(dano, 0, 65535)); w.Write(mortal); });
+            return true;
+        }
+
         void PrepararInvitado(Scene nueva)
         {
             cuadrosDesdeLaCarga = 0; relojDeListo = 0f; ultimaFoto = 0f; alDia = false;
@@ -401,7 +418,7 @@ namespace SP.Red
             if (c.Soldado == null) { c.Salud.Replicar(vida); return; }
 
             var s = c.Soldado;
-            CopiarVida(s, vida);
+            CopiarVida(s, vida, ahora - c.MiGolpe < 1.5f && miCuerpo != null && miCuerpo.Soldado != null ? miCuerpo.Soldado.Id : -1);
             s.RestoDeCaida = caida == 0 || caida == MurioDeVerdad ? -1f : (caida - 1) / 10f;
             if (caida == MurioDeVerdad && !s.Health.MuerteDefinitiva) s.Health.MorirDeVerdad();
             if (c == miCuerpo) return;
@@ -416,16 +433,17 @@ namespace SP.Red
         }
 
         // La vida la decide el anfitrion, pero aca tienen que salir los mismos avisos que en una partida normal: golpe, caida, cura, vuelta a la vida.
-        static void CopiarVida(Soldier s, int vida)
+        static void CopiarVida(Soldier s, int vida, int deQuien)
         {
             var h = s.Health;
             int antes = h.Current;
             if (vida == antes) return;
             if (antes <= 0) Reanimacion.Ejecutar(s);
+            if (vida > h.MaxHealth) h.EscalarMaximo(vida, 1f);   // la dificultad pudo subirle el tope despues del alta
             h.Replicar(vida);
             var bus = EventBus.Instance;
             if (vida > antes) { if (antes > 0) bus.Publish(new HealedEvent(s.Id, vida - antes, vida)); return; }
-            bus.Publish(new DamageTakenEvent(s.Id, -1, antes - vida, vida));
+            bus.Publish(new DamageTakenEvent(s.Id, deQuien, antes - vida, vida));
             if (vida <= 0) bus.Publish(new EntityDiedEvent(s.Id));
         }
     }

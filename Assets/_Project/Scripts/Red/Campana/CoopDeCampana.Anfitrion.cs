@@ -34,7 +34,8 @@ namespace SP.Red
             public bool ConLugar, Usando;
             public byte Correccion;          // el invitado la devuelve: hasta entonces sus posiciones no valen
             public Vector3 Puesto;           // donde lo dejo el ultimo cuadro: si cambio, lo movio la mision
-            public float UltimoTiro, Margen, RelojDeRevivir;
+            public float UltimoTiro, Margen, RelojDeRevivir, SinSoldado;
+            public int Golpes;               // aciertos que puede cobrar por los tiros aceptados
         }
 
         readonly Invitado[] invitados = new Invitado[IdsDeJugador.Maximo];
@@ -117,6 +118,12 @@ namespace SP.Red
                     if (s != null && s.Health.IsAlive && (origen - s.transform.position).sqrMagnitude < 9f && velocidad.sqrMagnitude < 900f && s.Weapon.ConsumirGranada())
                         Granada.Lanzar(origen, velocidad, s);
                     break;
+                case P.Golpe:
+                    ushort aQuien = r.ReadUInt16(); int dano = r.ReadUInt16(); bool mortal = r.ReadBoolean();
+                    if (s == null || i.Golpes <= 0 || !porNumero.TryGetValue(aQuien, out var blanco) || blanco.Soldado == null || blanco.Soldado.Team == s.Team) break;
+                    i.Golpes--;
+                    blanco.Soldado.Health.TakeDamage(Mathf.Min(dano, WeaponCatalog.Get(s.Weapon.CurrentWeaponKind).Damage * 2), s.Id, mortal);
+                    break;
                 case P.Cuchillo: if (s != null && s.Health.IsAlive) s.Weapon.TryMelee(); break;
                 case P.Revivir:
                     if (s != null && s.Health.IsAlive && porNumero.TryGetValue(r.ReadUInt16(), out var caido) && caido.Soldado != null
@@ -178,6 +185,7 @@ namespace SP.Red
             if (i.Margen < 1f) { TirosRechazados++; return; }
             i.Margen -= 1f;
             TirosPedidos++;
+            i.Golpes = Mathf.Min(24, i.Golpes + Mathf.Max(1, WeaponCatalog.Get(arma).Pellets));
             s.Weapon.DispararReplicado(boca, dir.normalized);
         }
 
@@ -201,7 +209,20 @@ namespace SP.Red
                     float d = (c.T.position - yo.transform.position).sqrMagnitude;
                     if (d < cerca) { cerca = d; mejor = c; }
                 }
-                if (mejor != null) Entregar(j, i, mejor, true);
+                if (mejor != null) { i.SinSoldado = 0f; Entregar(j, i, mejor, true); continue; }
+                // Mas personas que soldados: entra un refuerzo. Si los hay pero estan caidos, espera a que lo levanten.
+                i.SinSoldado += Time.unscaledDeltaTime;
+                if (i.SinSoldado < 1.5f) continue;
+                i.SinSoldado = 0f;
+                int propios = 0;
+                foreach (var c in cuerpos) if (c.Soldado != null && c.Soldado.Team == TeamId.Player && c.Soldado.Role != RoleType.Civilian && c.Soldado.gameObject.activeInHierarchy && !c.Soldado.Health.MuerteDefinitiva) propios++;
+                if (propios >= red.Personas) continue;
+                var nuevo = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
+                {
+                    Prefab = MoldeDeSoldado(TeamId.Player, yo.Role), Nombre = "Soldado_" + (propios + 1) + "_Refuerzo", Bando = TeamId.Player, Clase = SP.Tropa.ClaseDeTropa.Fusilero,
+                    Vida = yo.Health.VidaBase, Punto = yo.transform.position - yo.transform.forward * 2f, Rumbo = yo.transform.rotation,
+                });
+                if (nuevo != null) { ActorRegistry.Register(nuevo); GameLog.Line("[Red] entra un refuerzo para el jugador " + (j + 1)); }
             }
         }
 

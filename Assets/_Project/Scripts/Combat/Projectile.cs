@@ -423,7 +423,8 @@ namespace SP.Combat
                         if (poseido != null && poseido.Id == ownerId) AnunciarHeadshot(puntoDeImpacto, !mascara && (instakill || hit.Health.Current <= finalDamage));
                         if (instakill && !mascara) EfectoDeHeadshotMortal(puntoDeImpacto);
                     }
-                    hit.Health.TakeDamage(finalDamage, ownerId, instakill);
+                    // En cooperativo el acierto de un invitado lo ve su maquina (aca el blanco ya se movio) y lo cobra el anfitrion.
+                    if (!SP.Red.CoopDeCampana.GolpeEnRed(ownerId, hit, finalDamage, instakill)) hit.Health.TakeDamage(finalDamage, ownerId, instakill);
                     ImpactCubes.Spawn(puntoDeImpacto, -transform.forward, ImpactSurface.Soldier, finalDamage);
                 }
                 Expire();

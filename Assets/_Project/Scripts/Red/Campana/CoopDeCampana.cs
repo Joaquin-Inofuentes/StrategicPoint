@@ -28,7 +28,7 @@ namespace SP.Red
         const float PorMetro = 50f;   // 2 cm; alcanza hasta 655 m del centro
 
         enum E : byte { Escena, Altas, Bajas, Cambios, Tiros, Explosion, Granada, Clips, Turno, Objetivo, Resultado, Corregir }
-        enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir }
+        enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir, Golpe }
         [Flags] enum F : byte { Vivo = 1, Activo = 2, Agachado = 4, Corre = 8, Salta = 16 }   // los 3 bits altos: dueno + 1
 
         sealed class Cuerpo
@@ -41,6 +41,7 @@ namespace SP.Red
             public CivilVida Civil;
             public AnimalVida Animal;
             public string Clip = "";
+            public float MiGolpe = -10f;   // invitado: cuando le pegue por ultima vez
             public Health Salud => Soldado != null ? Soldado.Health : Vehiculo != null ? Vehiculo.Health : Civil != null ? Civil.Salud : Animal.Vida;
             public string ClipActual => Civil != null ? Civil.ClipActual : Animal != null ? Animal.Clip : "";
             public byte[] Ultima;       // anfitrion: lo ultimo mandado
