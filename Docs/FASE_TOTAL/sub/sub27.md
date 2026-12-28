@@ -82,3 +82,12 @@ Basura casi por el piso; 0 B todavía no se alcanza.
 - Portón `--rapido` sobre 0b50e63e: compila y suite en 0. Coherencia: las rojas de la línea base más `MIL-PRE-COSTO` (tiempo), que también falla sobre 7537cea6 en esta máquina (2,18 y 2,30 ms).
 - `UNI-*` y `COH-RTS-*` en verde dentro de coherencia; `COH-CTF-*` en verde, con 04 y 04B. Las tres `TOT-REN` siguen rojas (leen la tabla versionada).
 - Que las vistas sigan funcionando en un soldado reusado no tiene prueba propia: `UNI-RESERVA-01` corre fuera de Play.
+
+### Con el criterio nuevo de sub06 (merge de 911e1210)
+La medición ahora cuenta más carpetas, incluida `Tropa`. Dos corridas sobre el merge, sin re-correr el portón:
+
+| Escena | Tabla de sub06 (22b9fd67) | Con la segunda vuelta |
+|---|---|---|
+| rts | 569 | 252 y 376 |
+| bandera_rio | 465 | 340 y 173 |
+| bandera_cantera | 361 | 141 y 99 |
