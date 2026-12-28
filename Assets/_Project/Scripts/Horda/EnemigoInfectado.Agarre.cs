@@ -25,7 +25,7 @@ namespace SP.Horda
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ReiniciarPresas() => presas.Clear();
 
-        float recargaDeAgarre = 2f, llevaAgarrado, mordida, vuelo;
+        float recargaDeAgarre = 0.4f, llevaAgarrado, mordida, vuelo;
         int vidaAlAgarrar;
         Vector3 desdeDondeSalta, dondeCae;
         Soldier mira;
