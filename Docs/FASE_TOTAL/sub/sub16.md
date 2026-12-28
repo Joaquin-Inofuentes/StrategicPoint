@@ -88,6 +88,14 @@ Basura: queda la solución de sub06 (`EscribirMarcador` + `TextoSinBasura`) más
 `TOT-REN-SEC-MOTO` 65 B, `-LANCHA` 143 B, `-ARTILLERO` 42 B (tope 0: siguen rojas). Suite: pasa. Coherencia: 441 OK y 13 fallas
 (las 3 de basura de vehículos; el resto de otros módulos: bestiario, dificultad adaptativa, rendimiento).
 
+## Basura por cuadro a 0 (28-12)
+
+Con `claude/coord-total` c60403a0 fusionada. Enemigos, proyectiles, partículas, marcas, trazos, materiales, sonidos y figuras de efectos se
+preparan al cargar y se reutilizan (`TOT-SEC-RESERVA`, `TOT-SEC-PARTICULAS`). `MedirEscenas`, 6 corridas de las tres escenas (cada corrida
+sortea su semilla): `gc_nuevos` 0 B en 14 de 18 medidas y 1 B en las otras 4. El artillero daba 234 B por un aviso que se sintetizaba al
+primer uso y por los enemigos nuevos. `rendimiento_medicion.tsv` (de sub06) no lo toqué: `TOT-REN-SEC-*` sigue roja hasta que se vuelva a
+versionar. Los clips de `Video/` son anteriores; el comportamiento de juego no cambió (mismos resultados con las 10 semillas).
+
 ## Límites
 - La dificultad está medida con bots. Falta que la juegue una persona. A fondo se cae bastante más que a velocidad normal.
 - Las oleadas comunes se repiten a lo largo del recorrido; las situaciones nuevas las cortan.
