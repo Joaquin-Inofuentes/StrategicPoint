@@ -213,7 +213,7 @@ namespace SP.Historia
         void Medir(string n, float segundos)
         {
             var m1 = SP.Mision.MisionDirector.Instancia;
-            if (m1 != null) Anotar($"{n}: DIAG t={segundos:0} fase={m1.Fase} yo={(SP.Player.PlayerInputDriver.Activo?.Brain?.Current?.transform.position)} meta={m1.PuntoObjetivoActual()} enemigos=" + string.Join(" ", SP.Core.ActorRegistry.All.Where(e => e != null && e.Team == SP.Combat.TeamId.Enemy && e.Health != null && e.Health.IsAlive && e.name.Contains("Puesto")).Select(e => e.name + "@" + e.transform.position)));
+            if (m1 != null) Anotar($"{n}: DIAG t={segundos:0} fase={m1.Fase} yo={(SP.Player.PlayerInputDriver.Activo?.Brain?.Current?.transform.position)} meta={m1.PuntoObjetivoActual()} enemigos=" + string.Join(" ", SP.Core.ActorRegistry.All.Where(e => e != null && e.Team == SP.Combat.TeamId.Enemy && e.Health != null && e.Health.IsAlive && Vector3.Distance(e.transform.position, m1.PuntoObjetivoActual()) < 30f).Select(e => e.name + "@" + e.transform.position + (e.gameObject.activeInHierarchy ? "" : "(inactivo)") + " hp=" + e.Health.Current + " comp=" + string.Join("+", e.GetComponents<MonoBehaviour>().Select(c => c.GetType().Name).Where(x => x.StartsWith("Enemigo"))))));
             var antena = SP.Niveles.GuiaDeNivel.Actual as SP.Niveles.Nivel5_LaAntena;
             var d = SP.Player.PlayerInputDriver.Activo;
             var yo = d != null && d.Brain != null ? d.Brain.Current : null;
