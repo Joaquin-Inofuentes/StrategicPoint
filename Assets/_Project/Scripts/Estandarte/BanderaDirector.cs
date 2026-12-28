@@ -90,6 +90,15 @@ namespace SP.Estandarte
         {
             Automatico = true;
             if (mandoPropio != null) mandoPropio.enabled = false;
+            if (!Application.isBatchMode) LlevarLaCamara();
+        }
+
+        // Bot con pantalla: se suelta el soldado manejado y la camara sigue la bandera.
+        void LlevarLaCamara()
+        {
+            if (pilotoEnVivo) return;
+            pilotoEnVivo = true;
+            gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
         }
 
         public void ConfigurarPartida(int capturas, int rondas, float segundos)
@@ -127,8 +136,7 @@ namespace SP.Estandarte
             if (Array.IndexOf(args, "-pilotobandera") >= 0 || (bot >= 0 && bot + 1 < args.Length && args[bot + 1] == "bandera")) Automatico = true;
             if (PilotoForzado) Automatico = true;
             if (CapturasForzadas > 0) ConfigurarPartida(CapturasForzadas, 1, 360f);
-            pilotoEnVivo = Automatico && !Application.isBatchMode;
-            if (pilotoEnVivo) gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
+            if (Automatico && !Application.isBatchMode) LlevarLaCamara();
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
             int k = Array.IndexOf(args, "-aguanterival");   // para calibrar
             if (k >= 0 && k + 1 < args.Length && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) aguanteDelRival = v;
