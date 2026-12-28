@@ -84,9 +84,9 @@ namespace SP.Ambiente
             return d.x * d.x + d.z * d.z <= 0.35f * 0.35f && d.y > -0.25f;
         }
 
-        // A08-07: con mas de 10 cuerpos, los que no tienen CharacterController (infectados, soldados) consultan paredes y NavMesh
+        // A08-07: con mas de 8 cuerpos, los que no tienen CharacterController (infectados, soldados) consultan paredes y NavMesh
         // de a tandas, una por paso, por todo el tramo hasta su proximo turno; y lo recorren de a un poco en cada paso (sin saltos).
-        public const int CuerposPorPaso = 10;
+        public const int CuerposPorPaso = 8;
         public static int Tandas(int cuerpos) => Mathf.Max(1, (cuerpos + CuerposPorPaso - 1) / CuerposPorPaso);
 
         public static bool LeToca(Health h, int paso, int tandas) => (int)((uint)(h.ActorId + paso) % (uint)tandas) == 0;
