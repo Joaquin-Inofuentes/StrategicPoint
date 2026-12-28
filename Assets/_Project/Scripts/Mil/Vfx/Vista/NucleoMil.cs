@@ -160,7 +160,7 @@ namespace SP.Mil.Fx.Vista
             l.shadowCastingMode = ShadowCastingMode.Off;
             l.receiveShadows = false;
             l.useWorldSpace = true;
-            return new Cinta_ { L = l };
+            return new Cinta_ { L = l, P = new Vector3[24] };   // 24: el largo de las cintas de las familias
         }
 
         Malla_ CrearForma()

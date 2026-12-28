@@ -117,13 +117,18 @@ namespace SP.Vida.Gente
         void Awake() => Actual = this;
         void OnDestroy() { if (Actual == this) Actual = null; RefugiosCiviles.Puntos.Clear(); }
 
-        // Objeto fijo en vez de una lambda que capture la camara: esa pedia memoria en cada repaso.
-        sealed class PorCercania : IComparer<CivilVida>
+        // Orden por insercion: List.Sort pide un delegado en cada llamada, y de un repaso al otro la lista casi no cambia.
+        void OrdenarPorCercania(Vector3 ojo)
         {
-            public Vector3 Ojo;
-            public int Compare(CivilVida a, CivilVida b) => (a.transform.position - Ojo).sqrMagnitude.CompareTo((b.transform.position - Ojo).sqrMagnitude);
+            for (int i = 1; i < gente.Count; i++)
+            {
+                var g = gente[i];
+                float d = (g.transform.position - ojo).sqrMagnitude;
+                int j = i - 1;
+                while (j >= 0 && (gente[j].transform.position - ojo).sqrMagnitude > d) { gente[j + 1] = gente[j]; j--; }
+                gente[j + 1] = g;
+            }
         }
-        readonly PorCercania porCercania = new PorCercania();
 
         void Update()
         {
@@ -134,8 +139,7 @@ namespace SP.Vida.Gente
             var ambiente = CivilesDeAmbiente.Actual;
             // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
-            porCercania.Ojo = c;
-            gente.Sort(porCercania);
+            OrdenarPorCercania(c);
             for (int i = 0; i < gente.Count; i++)
             {
                 bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;
