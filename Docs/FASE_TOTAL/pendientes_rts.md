@@ -17,3 +17,6 @@ Estado: modo en `Assets/_Project/Scripts/Rts/`, escena `SC_RTS`, entrada en el m
 
 ## Como correr
 `XVFB=1 Tools/Linux/unity_cola.sh rts_auto -executeMethod SP.EditorTools.BuilderRts.Jugar -rtsauto <carpeta> -rtsmapa 0 -rtsmenu` (sin `-quit`).
+
+## A04-02 abierto
+Con la base c60403a0 el azul gana 32 de 40 espejos NORMAL con GOAP (IC95 65-90 %). Las cifras de balance de arriba son anteriores. Detalle en `sub/sub15.md`.
