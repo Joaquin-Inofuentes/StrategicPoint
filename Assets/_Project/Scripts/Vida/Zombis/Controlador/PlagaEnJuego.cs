@@ -68,7 +68,8 @@ namespace SP.Vida.Plaga
             Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
             CampoDeEfectos.Paso(dt, a.Supervivientes);
             Barrer(dt);
-            if (!Activa || a.Estado != EstadoDeOlas.Ola) return;
+            // [integracion] Con la dificultad adaptativa rigiendo, la Plaga no suma en olas: juntas hacian oscilar el nivel (TOT-DDA-ESTABLE, novato 3 giros por minuto).
+            if (!Activa || SP.Adaptativa.Adaptacion.Rige || a.Estado != EstadoDeOlas.Ola) return;
             if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
             proximo -= dt;
             if (proximo > 0f) return;
