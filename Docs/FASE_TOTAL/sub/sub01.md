@@ -147,6 +147,8 @@ Arreglo (`Ai/Goap/Modos/ActivadorGoap.cs`), parte de `47f30eb7` de sub15 (`Ocupa
 
 Falta, sin medir: el espejo de RTS con este arreglo (sub15) y si el `AguanteDelRival = 1.2` de la bandera compensaba este error (sub13). La diferencia de sub15 (14–6 contra 10–10) con 20 partidas tampoco es significativa por sí sola (Fisher, p ≈ 0,3).
 
+Portón en `e4f94f0b`: 0 errores, suite OK, coherencia 512 con 13 fallas y `ChecksTotal` 165 con 13 fallas, ninguna nueva (todas en la lista de rojas conocidas, de otras sesiones). Marca el repositorio sucio por 7 materiales de `Materials/Vestido` que la corrida reescribe; `TOT-GOAP` sola no los toca.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |
