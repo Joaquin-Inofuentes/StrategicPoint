@@ -19,7 +19,24 @@ namespace SP.UI
                 while (i < actual.Length && actual[i] == sb[i]) i++;
                 if (i == actual.Length) return;
             }
-            texto.text = sb.ToString();
+            texto.text = Cadena(sb);
+        }
+
+        // Los mismos numeros vuelven una y otra vez (vida, recursos, cupo): la cadena de cada contenido se crea una sola vez.
+        const int TopeDeCadenas = 4096;
+        static readonly Dictionary<int, string> cadenas = new Dictionary<int, string>(TopeDeCadenas);
+        public static string Cadena(StringBuilder sb)
+        {
+            int clave = unchecked((int)2166136261);
+            for (int i = 0; i < sb.Length; i++) clave = unchecked((clave ^ sb[i]) * 16777619);
+            if (cadenas.TryGetValue(clave, out var s) && s.Length == sb.Length)
+            {
+                int i = 0;
+                while (i < s.Length && s[i] == sb[i]) i++;
+                if (i == s.Length) return s;
+            }
+            if (cadenas.Count >= TopeDeCadenas) cadenas.Clear();
+            return cadenas[clave] = sb.ToString();
         }
 
         // Entero sin pasar por ToString; "cifras" rellena con ceros a la izquierda.

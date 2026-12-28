@@ -157,9 +157,12 @@ namespace SP.Combat
             if (esObus) transform.localScale = new Vector3(RestScale * 2f, RestScale * 2f, RestScale * TraceStretch * 1.3f);
             ownerId = shooterId;
             ownerTeam = shooterTeam;
-            var miEquipo = shooterTeam;
-            predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != miEquipo && s.gameObject.activeInHierarchy;
-            predicadoSupresion = s => s != null && s.Health != null && s.Team != miEquipo && s.Health.IsAlive;
+            // Una vez por proyectil del pool (leen ownerTeam): armarlos en cada disparo pedia memoria.
+            if (predicadoObjetivo == null)
+            {
+                predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != ownerTeam && s.gameObject.activeInHierarchy;
+                predicadoSupresion = s => s != null && s.Health != null && s.Team != ownerTeam && s.Health.IsAlive;
+            }
             // Bug #079: la FURIA (5 bajas seguidas) duplica el dano de TODO lo que dispare el soldado que la tiene (balas y explosiones).
             damage = SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId) > 1f ? Mathf.RoundToInt(dmg * SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId)) : dmg;
             explosionRadius = explosionRadiusValue;
