@@ -29,15 +29,22 @@ Dentro de las escenas reales, con un guion temporal (no versionado) que provoca 
 - `TOT-VFX-APAGADO`: misma semilla con y sin efectos en MOBA, RTS, Nivel3 y arena Estación.
 - `TOT-VFX-COSTO` (A05-09, A13): `MedirVfxPares` alterna efectos sí/no dentro de la misma partida; lee `Docs/FASE_TOTAL/vfx_costo.tsv`. Deben pasar dos criterios: intervalo de 95 % de la diferencia pareada en 0,5 ms o menos, y p95 del cuadro que no suba más de 0,5 ms. Además `S/Vfx` tiene que ser igual al del commit medido: si cambia, hay que volver a medir.
 
-Medido sobre `e6c07fce`:
+Medido sobre `3ce895e9`:
 | Escena | Diferencia mediana (intervalo 95 %) | p95 con − sin | Cuadros con partículas |
 |---|---|---|---|
-| Operación | −0,10 ms (−0,34 a 0,14) | −0,35 ms | 8 % |
-| Operación + catálogo Mil | −0,13 ms (−0,38 a 0,16) | −0,71 ms | 8 % |
-| Dominio | −0,01 ms (−0,04 a 0,03) | 0,05 ms | 68 % |
-| MOBA tardío | 0,03 ms (0,02 a 0,06) | 0,12 ms | 100 % |
+| Operación | −0,01 ms (−0,17 a 0,22) | −0,35 ms | 7 % |
+| Operación + catálogo Mil | −0,14 ms (−0,47 a 0,04) | −0,34 ms | 8 % |
+| Dominio | 0,03 ms (−0,02 a 0,07) | 0,03 ms | 21 % |
+| MOBA tardío | 0,03 ms (0,02 a 0,04) | 0,07 ms | 100 % |
 
-- Límites: CPU sin dibujo. En Operación los efectos son esporádicos (costo sostenido, no de ráfaga; el peor caso del módulo solo lo da `TOT-VFX-CARGA`).
+- Límites: CPU sin dibujo. En Operación los efectos son escasos aun con enemigos invulnerables (costo sostenido, no de ráfaga), y la actividad varía entre corridas (3 a 21 %): la prueba exige 5 % como mínimo.
+
+## Basura por cuadro (pedido de sub27 y TOT-REN-GALERIA-VFX)
+Medido con `MedirEscenas -pilas si`, B por cuadro, antes → después:
+- Las líneas listadas (`LienzoNucleo`, `Familia_ExplosionMortero`, `FamiliaFx` cintas, `NucleoMil`, `Vfx.cs` 45/55/108) → no aparecen o 1 B (nombre de un colisionador nuevo).
+- Galería de efectos: 1544 → 729 B. Lo que queda es de familias de `Mil/Vfx` no listadas (Invocación 528, ImpactoVidrio 67, CuraciónArea 58, Teletransporte 29, ExplosiónGranada 20, ExplosiónCadena y `FxModelo` 26). Nada de `S/Vfx`.
+- Quedan creaciones de una sola vez (mallas de figura, texturas y materiales de `Mil`), unos 150 B promediados en la ventana de RTS.
+
 - Regenerar: `Tools/Linux/unity_cola.sh x -nographics -executeMethod SP.EditorTools.MedirVfxPares.Correr -escena operacion` (y `-mil`, `moba_tarde`; `dominio` con `XVFB=1` y sin `-nographics`), copiar `Logs/vfx_pares.tsv` bajo el encabezado.
 - Basura de la galería: 0 B por cuadro (antes 70).
 
