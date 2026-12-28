@@ -24,6 +24,7 @@ namespace SP.EditorTools
     // [E] al llegar. La escuadra lo sigue y es invulnerable, sin multiplicador de dano. Sirve para comparar antes/despues,
     // no para medir dificultad ni el ritmo de una persona.
     //   unity_cola.sh piloto -nographics -executeMethod SP.EditorTools.PilotoDeNiveles.Correr -escena SC_Nivel3 -salida x.txt [-tope 600]
+    // LA LIBRETA: "-misiones a1c1m1,a2c1m1" (o "todas") juega una atras de otra, cada una en su mapa, y suma todo en -salida.
     // Un segundo cuenta como MUERTO si el jugador se movio menos de 1 m, no disparo, no veia enemigos a 30 m y no estaba usando [E]
     // sobre algo a su alcance.
     [InitializeOnLoad]
@@ -46,7 +47,7 @@ namespace SP.EditorTools
 
         public static void Correr()
         {
-            string escena = Arg("-escena", "SC_Nivel3");
+            string escena = Pendientes().Count > 0 ? SP.Campana.Libreta.Por(Pendientes()[0]).Mapa : Arg("-escena", "SC_Nivel3");
             EditorSceneManager.OpenScene(AssetDatabase.FindAssets(escena + " t:Scene").Select(AssetDatabase.GUIDToAssetPath)
                 .First(p => Path.GetFileNameWithoutExtension(p) == escena));
             SessionState.SetBool(Clave, true);
@@ -55,6 +56,41 @@ namespace SP.EditorTools
         }
 
         static void Enganchar() => EditorApplication.update += Cuadro;
+
+        // ------------------------------------------------------------ varias misiones de la libreta en la misma corrida
+        static List<string> pendientes;
+        static int jugadas, cuadroDeCarga = -1;
+        static float auxilio;
+
+        static List<string> Pendientes()
+        {
+            if (pendientes != null) return pendientes;
+            string l = Arg("-misiones", "");
+            return pendientes = l == "todas" ? SP.Campana.Libreta.Misiones.Select(m => m.Id).ToList() : l.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+
+        static void Cargar(string id)
+        {
+            var m = SP.Campana.Libreta.Por(id);
+            nivel = null; mision = null; fase = ""; inicio = -1f; ultimaOrden = 0f; finDesde = -1;
+            muertosSeguidos = muertosTotal = peorRacha = forzadas = disparos = 0; peorRachaFase = faseDeLaRacha = "";
+            fases.Clear(); fotografiadas.Clear(); mascaras.Clear();
+            SP.Campana.MisionActiva.Elegir(m);
+            cuadroDeCarga = Time.frameCount;
+            empezoReal = EditorApplication.timeSinceStartup;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(m.Mapa);
+        }
+
+        // El herido de la mision se levanta con el mismo auxilio del juego: pegado a el, el tiempo de siempre.
+        static void Auxiliar(Soldier yo, float dt)
+        {
+            if (!(nivel is SP.Campana.DirectorDeMision)) return;
+            var caido = Reanimacion.CaidoMasCercano(yo, 2.4f);
+            if (caido == null) { auxilio = 0f; return; }
+            uso = true; auxilio += dt;
+            if (auxilio < 3f) return;
+            auxilio = 0f; Reanimacion.Ejecutar(caido, 0.5f);
+        }
 
         static int cuadros, ultimoCuadroDeJuego = -1;
         static double empezoReal;
@@ -78,6 +114,7 @@ namespace SP.EditorTools
                 Application.runInBackground = true;
                 PartidaGuardada.ModoPrueba = true;
                 empezoReal = EditorApplication.timeSinceStartup;
+                if (Pendientes().Count > 0) { Cargar(Pendientes()[0]); return; }
             }
             // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada durante la corrida.
             foreach (var c in Camera.allCameras)
@@ -85,7 +122,7 @@ namespace SP.EditorTools
                 if (c.cullingMask != 0) mascaras[c] = c.cullingMask;
                 c.cullingMask = 0;
             }
-            if (cuadros < 5) return;
+            if (cuadros < 5 || cuadroDeCarga >= 0 && Time.frameCount < cuadroDeCarga + 5) return;
             // EditorApplication.update puede correr varias veces por cuadro de juego: se juega una sola, o el soldado iria mas rapido.
             if (Time.frameCount == ultimoCuadroDeJuego) return;
             ultimoCuadroDeJuego = Time.frameCount;
@@ -149,7 +186,7 @@ namespace SP.EditorTools
             }
 
             // Fase que no avanza en 300 s: se fuerza y queda anotado (un tope del piloto, no una duracion del nivel).
-            if (nivel != null && Time.time - faseDesde > 300f)
+            if (nivel != null && Time.time - faseDesde > (Pendientes().Count > 0 ? 180f : 300f))
             {
                 fases.AppendLine($"  FORZADA {fase}");
                 forzadas++;
@@ -159,6 +196,7 @@ namespace SP.EditorTools
             }
 
             Jugar(yo, Time.deltaTime);
+            Auxiliar(yo, Time.deltaTime);
             if (Time.time - faseDesde > 3f) Fotografiar(fase);
             Medir(yo);
         }
@@ -272,7 +310,7 @@ namespace SP.EditorTools
             var cam = SP.Core.CamaraPrincipal.Actual;
             if (carpeta == null || cam == null || !fotografiadas.Add(nombre)) return;
             Directory.CreateDirectory(carpeta);
-            Foto.Sacar(Path.Combine(carpeta, Arg("-escena", "x") + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
+            Foto.Sacar(Path.Combine(carpeta, (Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "x")) + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
         }
 
         static void Acuchillar(Soldier yo)
@@ -315,10 +353,12 @@ namespace SP.EditorTools
         {
             float total = inicio < 0f ? 0f : Time.time - inicio;
             if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
-            string informe = $"{Arg("-escena", "?")} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
-            File.WriteAllText(Arg("-salida", "piloto.txt"), informe);
+            string cual = Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "?");
+            string informe = $"{cual} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
+            if (jugadas == 0) File.WriteAllText(Arg("-salida", "piloto.txt"), informe); else File.AppendAllText(Arg("-salida", "piloto.txt"), informe);
             Debug.Log("[Piloto] " + informe);
             OperacionTerminal.PruebaMantenerE = false;
+            if (++jugadas < Pendientes().Count) { Cargar(Pendientes()[jugadas]); return; }
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Cuadro;
             EditorApplication.Exit(0);
