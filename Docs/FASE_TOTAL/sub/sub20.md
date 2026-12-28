@@ -27,7 +27,7 @@ Herramienta: `S/Dominio/Editor/SerieDeDominio.cs` (N partidas seguidas, IA real,
 | Mapa | Piloto gana | Cambios de equilibrio |
 |---|---|---|
 | Cruce de Caminos | **8/20 (40 %)**, IC95 aprox. 22–61 % | ninguno: ya está en la banda 35–65 % |
-| Ciudadela Bruma | midiendo | |
+| Ciudadela Bruma | **11/20 (55 %)**, IC95 aprox. 34–74 % | ninguno |
 
 No se midieron FÁCIL ni DIFÍCIL. Las partidas no se repiten con la misma semilla, así que una tanda de 20 solo distingue diferencias grandes.
 

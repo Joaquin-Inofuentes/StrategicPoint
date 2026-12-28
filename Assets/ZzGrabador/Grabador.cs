@@ -111,8 +111,8 @@ public partial class Grabador : MonoBehaviour
             case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
             case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
-            case "bandera": case "cantera": return EscenaDeBandera(modo);   // [sub13]
             case "rts": return SP.Rts.RtsDirector.Escena;   // [sub15]
+            case "bandera": case "cantera": return EscenaDeBandera(modo);   // [sub13]
             default: return "SC_Operacion";
         }
     }

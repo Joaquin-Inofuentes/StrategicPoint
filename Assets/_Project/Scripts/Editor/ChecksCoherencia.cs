@@ -64,7 +64,9 @@ namespace SP.EditorTools
         public static string CorrerAislada(string id, MethodInfo metodo)
         {
             GuardaDeEstado.Antes();
+            var foto = RastroDeArchivos.Sacar();
             string falla = Correr(metodo);
+            RastroDeArchivos.Anotar(id, foto);
             string estado = GuardaDeEstado.Despues(out var restos);
             if (restos.Length > 0) Debug.Log($"[Estado] {id} deja:{restos}");
             if (estado == null) return falla;

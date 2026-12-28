@@ -168,7 +168,9 @@ namespace SP.EditorTools
         // solo cuando tiene un enemigo a la vista; la IA apunta y dispara.
         static Vector3? destino;
         static readonly UnityEngine.AI.NavMeshPath ruta = new UnityEngine.AI.NavMeshPath();
-        static float proximaRuta, peleandoDesde;
+        static float proximaRuta, peleandoDesde, quietoDesde, saliendoHasta;
+        static int torreDeSalida;
+        static Vector3 ancla;
         static int esquina;
 
         static bool ALaVista(Soldier yo, Soldier otro)
@@ -186,17 +188,25 @@ namespace SP.EditorTools
             if (!ALaVista(yo, enemigo)) peleandoDesde = Time.time;
             else if (Time.time - peleandoDesde < 12f) return;   // pelea; si en 12 s no lo bajo, se acerca
             else if (Time.time - peleandoDesde > 20f) peleandoDesde = Time.time;
+            // Dentro de una torre puede quedar empujando una pared bajo el tramo de subida: tras 8 s sin moverse sale a la puerta y reintenta.
+            if ((yo.transform.position - ancla).sqrMagnitude > 0.25f) { ancla = yo.transform.position; quietoDesde = Time.time; }
+            if (Time.time - quietoDesde > 8f && G.EnTorre(yo.transform.position, out int torre, 0.6f))
+            {
+                saliendoHasta = Time.time + 4f; torreDeSalida = torre; quietoDesde = Time.time; proximaRuta = 0f;
+                Debug.Log($"[Resistir] piloto trabado en la torre {G.Torres[torre].nombre}: sale a la puerta");
+            }
+            var meta = Time.time < saliendoHasta ? G.EntradaDeTorre(torreDeSalida) : destino.Value;
             if (Time.time >= proximaRuta)
             {
                 proximaRuta = Time.time + 1f; esquina = 1;
                 var de = yo.transform.position + Vector3.down * 0.8f;
                 if (UnityEngine.AI.NavMesh.SamplePosition(de, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas)
-                    && UnityEngine.AI.NavMesh.SamplePosition(destino.Value, out var z, 2f, UnityEngine.AI.NavMesh.AllAreas))
+                    && UnityEngine.AI.NavMesh.SamplePosition(meta, out var z, 2f, UnityEngine.AI.NavMesh.AllAreas))
                     UnityEngine.AI.NavMesh.CalculatePath(a.position, z.position, UnityEngine.AI.NavMesh.AllAreas, ruta);
                 else ruta.ClearCorners();
             }
             var cs = ruta.corners;
-            var sig = destino.Value;
+            var sig = meta;
             if (cs.Length > 1)
             {
                 while (esquina < cs.Length - 1 && Vector3.ProjectOnPlane(cs[esquina] - yo.transform.position, Vector3.up).magnitude < 0.8f) esquina++;
@@ -263,6 +273,13 @@ namespace SP.EditorTools
             var yo = Yo();
             if (yo == null) return;
             var de = yo.transform.position + Vector3.up * 0.5f;
+            var cs = ruta.corners;
+            var sig = cs.Length > 1 ? cs[Mathf.Min(esquina, cs.Length - 1)] : (destino ?? de);
+            var hacia = sig - yo.transform.position; hacia.y = 0f;
+            var tapan = new StringBuilder();
+            foreach (var h in Physics.SphereCastAll(yo.transform.position, 0.4f, hacia.normalized, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(yo.transform)) tapan.Append($" {h.collider.name}@{h.distance:0.00}");
+            Debug.Log($"[Resistir] atasco: yo={yo.transform.position.ToString("0.00")} destino={(destino.HasValue ? destino.Value.ToString("0.0") : "-")} ruta={ruta.status} esquina={esquina}/{cs.Length} [{string.Join(" ", Array.ConvertAll(cs, c => c.ToString("0.0")))}] delante:{tapan} poseidoIA={yo.Brain.IsPossessedByPlayer} estado={yo.Brain.State} escala={Time.timeScale}");
             foreach (var s in ActorRegistry.All)
             {
                 if (s == null || s.Team != TeamId.Enemy || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
