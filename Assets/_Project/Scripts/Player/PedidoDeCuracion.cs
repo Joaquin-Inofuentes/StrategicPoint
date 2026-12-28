@@ -114,7 +114,7 @@ namespace SP.Player
         public static bool SolicitarReanimar(Soldier caido, Soldier medicoManual = null)
         {
             Cancelar();
-            if (caido == null || caido.Health == null || caido.Health.IsAlive || caido.Team != TeamId.Player) return false;
+            if (caido == null || caido.Health == null || caido.Health.IsAlive || caido.Health.MuerteDefinitiva || caido.Team != TeamId.Player) return false;
             var poseido = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Brain != null ? PlayerInputDriver.Activo.Brain.Current : null;
             var medico = medicoManual != null && medicoManual.Health != null && medicoManual.Health.IsAlive
                 ? medicoManual : (MedicoDisponible(caido) ?? (caido == poseido ? RescatistaCercano(caido) : null));
@@ -380,7 +380,7 @@ namespace SP.Player
             Soldier mejor = null; float mejorD = RadioParaReanimarEnCalma;
             foreach (var a in ActorRegistry.All)
             {
-                if (a == null || a == medico || a.Team != medico.Team || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive) continue;
+                if (a == null || a == medico || a.Team != medico.Team || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive || a.Health.MuerteDefinitiva) continue;
                 if (!a.gameObject.activeInHierarchy) continue;
                 float d = Vector3.Distance(a.transform.position, medico.transform.position);
                 if (d >= mejorD || (d > RadioDeReanimarAlLado && !HayCalma(a.transform.position))) continue;
@@ -397,7 +397,7 @@ namespace SP.Player
         static bool RescatarAlJugador()
         {
             var yo = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Brain != null ? PlayerInputDriver.Activo.Brain.Current : null;
-            if (yo == null || yo.Health == null || yo.Health.IsAlive || yo.Team != TeamId.Player || !yo.gameObject.activeInHierarchy) return false;
+            if (yo == null || yo.Health == null || yo.Health.IsAlive || yo.Health.MuerteDefinitiva || yo.Team != TeamId.Player || !yo.gameObject.activeInHierarchy) return false;
             if (ActorRegistry.FindNearestEnemyInRange(yo.transform.position, TeamId.Player, RadioDePeligroDelRescate) != null) return false;
             // RescateAutomatico (pedido al morir) ya tiene a alguien en camino y canalizando: no se le pisa la orden.
             if (RescateAutomatico.Activo && RescateAutomatico.Caido == yo) return false;
@@ -472,7 +472,7 @@ namespace SP.Player
 
             if (Reanimando)
             {
-                if (Herido.Health.IsAlive || !Enfermero.Health.IsAlive) { Cancelar(); return; }
+                if (Herido.Health.IsAlive || Herido.Health.MuerteDefinitiva || !Enfermero.Health.IsAlive) { Cancelar(); return; }
                 // Reanimacion automatica: si vuelve la accion se corta (el medico vuelve a pelear normal).
                 if (reanimacionAutomatica && !HayCalma(Enfermero.transform.position)) { Cancelar(); return; }
                 restante -= dt;

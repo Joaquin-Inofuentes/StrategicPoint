@@ -35,6 +35,7 @@ namespace SP.Presentation
         public const float SegundosDelPolvo = 0.6f;
         public static readonly Color ColorDelDestello = new Color(1.0f, 0.45f, 0.30f) * 1.6f;
         public static readonly Color ColorCubosComun = new Color(1.00f, 0.30f, 0.24f);
+        public static readonly Color ColorCubosAliado = new Color(0.30f, 0.62f, 1.00f);
         public static readonly Color ColorCubosPesado = new Color(0.45f, 0.13f, 0.72f);
 
         public static int Retirados { get; private set; }
@@ -240,6 +241,16 @@ namespace SP.Presentation
             var cam = CamaraPrincipal.Actual;
             if (cam != null && (cam.transform.position - centro).sqrMagnitude < MetrosDelSonido * MetrosDelSonido)
                 AudioDirector.PlayAt(SfxKind.ImpactDirt, centro, 0.35f, 1f, PerfilEspacial.Para(SfxKind.ImpactDirt), 1.4f);
+        }
+
+        // Cierre inmediato para quien ya murio de verdad (modos con reclutas): el mismo lenguaje de cubos, sin esperar turno.
+        public static void Disolver(Soldier s)
+        {
+            if (s == null) return;
+            var smrs = s.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var c = new Cadaver { s = s, cuerpo = smrs, tintes = new Color[smrs.Length], colorCubos = s.Team == TeamId.Enemy ? ColorCubosComun : ColorCubosAliado };
+            for (int i = 0; i < smrs.Length; i++) c.tintes[i] = CubeFxReactor.ReadTint(smrs[i]);
+            Desintegrar(c);
         }
 
         // 12 huesos (los primeros) y 8 mas para la variante grande del pesado.

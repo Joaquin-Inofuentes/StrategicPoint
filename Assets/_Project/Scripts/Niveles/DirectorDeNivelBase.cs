@@ -305,25 +305,17 @@ namespace SP.Niveles
         }
 
         // Alta de un enemigo en juego (mismos numeros que MisionDirector.CrearEnemigo). Con destino, avanza hacia alli.
-        public Soldier CrearEnemigo(string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3? destino = null)
+        public Soldier CrearEnemigo(string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3? destino = null,
+            SP.Tropa.ClaseDeTropa clase = SP.Tropa.ClaseDeTropa.SinDefinir)
         {
-            if (prefabEnemigo == null) return null;
-            if (NavMesh.SamplePosition(pos, out var hit, 4f, NavMesh.AllAreas)) pos = hit.position;
-            var go = Instantiate(prefabEnemigo, pos + Vector3.up * 0.8f, Quaternion.Euler(0f, yaw, 0f), raizEnemigos);
-            go.name = nombre;
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            s.Configure(nombre, TeamId.Enemy, RoleType.Enemy, vida);
-            s.Bootstrap();
-            ApoyoEnElPiso.Apoyar(go.transform);
-            if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
-            Dificultad.AjustarVida(s);
-            if (s.Brain != null)
+            var s = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
             {
-                s.Brain.ConfigurarAlcances(22f, 13f);
-                s.Brain.ReactivarNavegacion();
-                if (destino.HasValue) s.Brain.SetPatrolRoute(new[] { destino.Value, pos });
-            }
+                Prefab = prefabEnemigo, Padre = raizEnemigos, Nombre = nombre, Bando = TeamId.Enemy, Clase = clase, Rol = RoleType.Enemy, Vida = vida,
+                Punto = pos, Rumbo = Quaternion.Euler(0f, yaw, 0f), RadioDeMalla = 4f, Vision = 22f, Ataque = 13f,
+            });
+            if (s == null) return null;
+            Dificultad.AjustarVida(s);
+            if (s.Brain != null && destino.HasValue) s.Brain.SetPatrolRoute(new[] { destino.Value, pos });
             if (destino.HasValue) CazaDeEnemigos.Marcar(new[] { s });
             EnemigosCreados++;
             return s;

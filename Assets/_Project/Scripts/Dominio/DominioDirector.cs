@@ -10,6 +10,7 @@ using SP.Mision;
 using SP.Niveles;
 using SP.Player;
 using SP.Presentation;
+using SP.Tropa;
 using SP.UI;
 using SP.Vehicles;
 
@@ -21,7 +22,6 @@ namespace SP.Dominio
     {
         public const string ClaveDeMejorPuntaje = "sp_dominio_mejor";
         public const int TropaInicialDelRival = 3;
-        public const float SegundosDeCadaver = 30f;
         public const float RadioDeBarro = 8f;
 
         public static DominioDirector Activo { get; private set; }
@@ -58,8 +58,8 @@ namespace SP.Dominio
         bool configurada;
         readonly Dictionary<Soldier, Vector3> destinos = new Dictionary<Soldier, Vector3>();
         readonly Dictionary<Vehicle, Vector3> destinosDeVehiculo = new Dictionary<Vehicle, Vector3>();
-        readonly Dictionary<Soldier, float> caidos = new Dictionary<Soldier, float>();
-        readonly List<Soldier> aBorrar = new List<Soldier>();
+        // 10 s para auxiliar al caido; despues muere de verdad. La misma regla para los dos bandos y para la escuadra inicial.
+        public CaidasDeTropa Caidas { get; private set; }
         readonly RescateDeFusilero rescate = new RescateDeFusilero();
         IDisposable subMuerte, subVehiculo;
         Func<Vector3, int, int> refuerzosDelOficial;
@@ -177,7 +177,7 @@ namespace SP.Dominio
                 var s = todos[i];
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.GetComponent<EnemigoDeCampo>() != null) continue;
                 float k = AguanteDe(s.Team);
-                s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * k), k);
+                s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, k), k);
             }
         }
 
@@ -298,7 +298,9 @@ namespace SP.Dominio
             subVehiculo = EventBus.Instance.Subscribe<VehicleDestroyedEvent>(AlDestruirVehiculo);
             refuerzosDelOficial = PedirRefuerzos;
             EnemigoOficial.Refuerzos = refuerzosDelOficial;
-            destinos.Clear(); destinosDeVehiculo.Clear(); caidos.Clear();
+            destinos.Clear(); destinosDeVehiculo.Clear();
+            Caidas = new CaidasDeTropa(EnUso, RetirarCuerpo);
+            Caidas.MurioDeVerdad += AlMorirDeVerdad;
             objetivo = -1;
             Desafio = null;
             Contraofensivas = 0;
@@ -356,7 +358,7 @@ namespace SP.Dominio
             Tienda.Tick(dt);
             if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
             TickRescate(dt);
-            TickCadaveres(dt);
+            Caidas.Tick(dt);
             ActualizarGuia();
         }
 
@@ -372,24 +374,26 @@ namespace SP.Dominio
             if (drv != null && drv.Brain != null && (drv.Brain.Current == null || !drv.Brain.Current.Health.IsAlive)) drv.TryPossess(u.Soldado);
         }
 
-        // Los cuerpos de los reclutas se retiran solos (la escuadra inicial queda).
-        void TickCadaveres(float dt)
+        static bool EnUso(Soldier s)
         {
-            if (caidos.Count == 0) return;
-            aBorrar.Clear();
-            aBorrar.AddRange(caidos.Keys);
             var drv = PlayerInputDriver.Activo;
-            foreach (var s in aBorrar)
-            {
-                if (s == null || s.Health == null || s.Health.IsAlive) { caidos.Remove(s); continue; }
-                float t = caidos[s] - dt;
-                bool enUso = (drv != null && drv.Brain != null && drv.Brain.Current == s) || RescateAutomatico.Caido == s;
-                if (t > 0f || enUso) { caidos[s] = t; continue; }
-                caidos.Remove(s);
-                destinos.Remove(s);
-                ActorRegistry.Unregister(s);
-                if (Application.isPlaying) Destroy(s.gameObject); else DestroyImmediate(s.gameObject);
-            }
+            return drv != null && drv.enabled && drv.Brain != null && drv.Brain.Current == s;
+        }
+
+        void RetirarCuerpo(Soldier s)
+        {
+            destinos.Remove(s);
+            FabricaDeSoldados.Retirar(s);
+        }
+
+        // Si murio el que manejabas, pasas al companero vivo mas cercano (sin nadie, espera el relevo de TickRescate).
+        void AlMorirDeVerdad(Soldier s)
+        {
+            GameLog.Line("[Tropa] " + s.name + " murio: nadie lo levanto en " + ReglasDeCaida.SegundosCaido + " s");
+            if (!Application.isPlaying || !EnUso(s)) return;
+            var otro = ActorRegistry.FindNearest(s.transform.position, x => x != s && x.Team == s.Team && x.Role != RoleType.Civilian
+                && x.Health != null && x.Health.IsAlive && x.gameObject.activeInHierarchy && (x.Brain == null || !x.Brain.MontadoEnVehiculo));
+            if (otro != null) PlayerInputDriver.Activo.TryPossess(otro);
         }
 
         // ---------------------------------------------------------------- objetivo (guia y piloto)
@@ -504,8 +508,7 @@ namespace SP.Dominio
             if (s == null || s.Role == RoleType.Civilian) return;
             var tipo = s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
             if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), tipo);
-            foreach (var u in Tienda.Unidades)
-                if (u.Soldado == s || u.Tripulacion.Contains(s)) { caidos[s] = SegundosDeCadaver; break; }
+            Caidas.Caer(s);
         }
 
         // No paga el suicidio del Dron ni el fuego del propio bando.

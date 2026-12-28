@@ -139,7 +139,7 @@ namespace SP.Presentation
                 for (int i = 0; i < todos.Count; i++)
                 {
                     var c = todos[i];
-                    if (c == null || c == yo || c.Team != TeamId.Player || c.Role == RoleType.Civilian || c.Health == null || c.Health.IsAlive || !c.gameObject.activeInHierarchy) continue;
+                    if (c == null || c == yo || c.Team != TeamId.Player || !SP.Player.Reanimacion.EstaCaido(c)) continue;
                     float dc = (c.transform.position - yo.transform.position).sqrMagnitude;
                     if (dc < mejor) { mejor = dc; cercano = c; }
                 }
@@ -148,7 +148,7 @@ namespace SP.Presentation
             {
                 var s = todos[i];
                 if (s == null || s.Team != TeamId.Player || s.Role == RoleType.Civilian || s.Health == null) continue;
-                bool caido = !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+                bool caido = SP.Player.Reanimacion.EstaCaido(s);
                 if (!caido) { avisados.Remove(s); continue; }
 
                 if (!avisados.Contains(s))
@@ -201,7 +201,7 @@ namespace SP.Presentation
                 string nombre = s.DisplayName.Replace("Soldado_", "").Replace("_", " ").ToUpperInvariant();
                 string quienReanima = SP.Player.PedidoDeCuracion.Reanimando && SP.Player.PedidoDeCuracion.Herido == s && SP.Player.PedidoDeCuracion.Enfermero != null
                     ? "REANIMANDO " + Mathf.RoundToInt(SP.Player.PedidoDeCuracion.ProgresoDeReanimar * 100f) + "%" : "REANIMAR";
-                m.texto.text = $"{nombre} · {quienReanima} · {Mathf.RoundToInt(d)} m";
+                m.texto.text = $"{nombre} · {quienReanima} · {Mathf.RoundToInt(d)} m" + (s.RestoDeCaida >= 0f ? $" · {Mathf.CeilToInt(s.RestoDeCaida)} s" : "");
                 bool conTexto = !tactica && (cercano == null || s == cercano);
                 m.texto.enabled = conTexto; m.fondo.enabled = conTexto;
             }
@@ -210,7 +210,7 @@ namespace SP.Presentation
             foreach (var kv in marcas)
             {
                 var s = kv.Key;
-                bool sigue = s != null && s.Health != null && !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+                bool sigue = SP.Player.Reanimacion.EstaCaido(s);
                 if (!sigue) borrar.Add(s);
             }
             foreach (var s in borrar) { if (marcas[s].raiz != null) Destroy(marcas[s].raiz.gameObject); marcas.Remove(s); }

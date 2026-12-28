@@ -62,8 +62,6 @@ namespace SP.Estandarte
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
         readonly HashSet<int> reforzados = new HashSet<int>();
 
-        struct Caido { public Soldier Quien; public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
-        readonly List<Caido> porVolver = new List<Caido>();
         readonly List<Participante> gente = new List<Participante>();
         readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
         readonly Dictionary<int, OrdenDeRol>[] ordenes = { new Dictionary<int, OrdenDeRol>(), new Dictionary<int, OrdenDeRol>() };
@@ -149,7 +147,7 @@ namespace SP.Estandarte
         public void Desplegar()
         {
             foreach (var s in Vivos(TeamId.Player))
-                if (s.GetComponent<EnemigoDeCampo>() == null) s.Health.EscalarMaximo(TiendaDeUnidades.VidaDeSoldado, 1f);
+                if (s.GetComponent<EnemigoDeCampo>() == null) s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, 1f), 1f);
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                 for (int i = Vivos(bando).Count; i < ReglasDeBandera.TropaPorBando; i++) Tienda.Regalar(bando, TipoDeCompra.Fusilero);
             mandoPropio = GetComponent<MandoDeDominio>();
@@ -197,7 +195,7 @@ namespace SP.Estandarte
             Partida.RondaEmpieza += AlEmpezarRonda;
             subCaida?.Dispose();
             subCaida = EventBus.Instance.Subscribe<EntityDiedEvent>(AlCaer);
-            porVolver.Clear();
+            Caidas.MurioDeVerdad += Reemplazar;
             reforzados.Clear();
             Caidos[0] = Caidos[1] = 0;
             Robos[0] = Robos[1] = 0;
@@ -231,7 +229,6 @@ namespace SP.Estandarte
             if (Partida.Fase != FaseDeBandera.Terminada)
             {
                 TickPartida(dt);   // economia, entregas, torretas, restos y cuerpos
-                TickReaparicion(dt);
                 if (Partida.Fase != FaseDeBandera.Intermedio)
                 {
                     if ((relojDeOrdenes -= dt) <= 0f) { relojDeOrdenes = SegundosEntreOrdenes; Mandar(TeamId.Enemy); Mandar(TeamId.Player); }
@@ -289,7 +286,7 @@ namespace SP.Estandarte
                 if (s.Health.IsAlive && reforzados.Add(s.Id))
                 {
                     if (s.Brain != null) s.Brain.ConfigurarAlcances(VisionDeSoldado, AtaqueDeSoldado);
-                    if (s.Team == TeamId.Enemy) s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
+                    if (s.Team == TeamId.Enemy) s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, aguanteDelRival), aguanteDelRival);
                 }
                 gente.Add(new Participante { Id = s.Id, Bando = s.Team, Posicion = s.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso, Apto = s.Health.IsAlive && APie(s) });
             }
@@ -389,34 +386,16 @@ namespace SP.Estandarte
             int quien = s.Health.LastAttackerId;
             var autor = quien >= 0 ? ActorRegistry.FindById(quien) : null;
             if (autor != null && autor.Team != s.Team) Partida.RegistrarBaja(autor.Team);
+        }
+
+        // Nadie lo levanto a tiempo (CaidasDeTropa): murio de verdad y llega otro igual desde la base.
+        void Reemplazar(Soldier s)
+        {
+            if (s.Role == RoleType.Civilian) return;
             var tipo = TipoDeCompra.Fusilero;
             foreach (var u in Tienda.Unidades)
                 if (u.Soldado == s && u.Item.Categoria == CategoriaDeCompra.Soldado) { tipo = u.Tipo; break; }
-            porVolver.Add(new Caido { Quien = s, Bando = s.Team, Tipo = tipo, Resta = ReglasDeBandera.SegundosDeReaparicion });
-        }
-
-        void TickReaparicion(float dt)
-        {
-            for (int i = porVolver.Count - 1; i >= 0; i--)
-            {
-                var c = porVolver[i];
-                // Lo reanimaron (medico, rescate, escuadra en calma): ya volvio; sin reemplazo, o habria dos.
-                if (c.Quien != null && c.Quien.Health.IsAlive) { porVolver.RemoveAt(i); continue; }
-                c.Resta -= dt;
-                if (c.Resta > 0f) { porVolver[i] = c; continue; }
-                porVolver.RemoveAt(i);
-                Volver(c.Bando, c.Tipo);
-                Retirar(c.Quien);
-            }
-        }
-
-        // El cuerpo de quien ya tiene reemplazo deja de poder reanimarse (inactivo no cuenta como caido).
-        static void Retirar(Soldier cuerpo)
-        {
-            if (cuerpo == null || cuerpo.Health.IsAlive) return;
-            var drv = PlayerInputDriver.Activo;
-            if (drv != null && drv.enabled && drv.Brain != null && drv.Brain.Current == cuerpo) return;
-            cuerpo.gameObject.SetActive(false);
+            Volver(s.Team, tipo);
         }
 
         void Volver(TeamId bando, TipoDeCompra tipo)
@@ -489,10 +468,7 @@ namespace SP.Estandarte
         // Ronda nueva: todos vivos, cada uno en su base.
         void AlEmpezarRonda()
         {
-            var caidos = porVolver.ToArray();
-            porVolver.Clear();
-            foreach (var c in caidos)
-                if (c.Quien == null || !c.Quien.Health.IsAlive) { Volver(c.Bando, c.Tipo); Retirar(c.Quien); }
+            Caidas.RetirarTodos();
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
             {
                 ordenes[(int)bando].Clear();

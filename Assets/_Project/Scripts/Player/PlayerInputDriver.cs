@@ -1741,7 +1741,7 @@ namespace SP.Player
         public bool TryRevivir(Soldier caido, bool sostenidoLoSuficiente)
         {
             if (caido == null || caido.Health == null || caido.Health.IsAlive || !sostenidoLoSuficiente) return false;
-            Reanimacion.Ejecutar(caido);   // ronda 13: camino unico (vida + cerebro + seleccion)
+            if (!Reanimacion.Ejecutar(caido)) return false;   // ronda 13: camino unico (vida + cerebro + seleccion)
             GameLog.Line($"{caido.DisplayName} fue revivido");
             return true;
         }
