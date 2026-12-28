@@ -56,3 +56,16 @@ Muertos civiles: 1 en 3 partidas. Datos en `sub25_datos/`.
 - Proyectiles explosivos (cañón, cohete) no dañan civiles: solo balas y granadas.
 - Cooperativo en red: los civiles no se replican (solo afecta a zombis, donde no entran).
 - El texto del botón no tiene traducción, igual que las otras filas de Contenido.
+
+## Portón (`porton.sh sub25b --rapido`)
+
+0 errores CS, suite OK, coherencia 499 comprobaciones con 13 fallas (34 lentas salteadas), sin archivos nuevos en el repo.
+11 son las conocidas de `linea_base.tsv`. Las 2 que no están listadas miden tiempo y **fallan también en la base**
+(`claude/coord-total` sin estos cambios, corridas solas en esta máquina):
+
+| prueba | tope | con estos cambios | base |
+|---|---|---|---|
+| `MIL-PRE-COSTO` (armar, mediana) | 2 ms | 2,33 / 3,46 ms | 3,10 ms |
+| `TOT-AMB-COSTO-OLEADA` (tornado, mediana de p95) | 0,3 ms | 0,378 / 0,328 ms | 0,308 ms |
+
+No las agregué a la línea base: no son mías.
