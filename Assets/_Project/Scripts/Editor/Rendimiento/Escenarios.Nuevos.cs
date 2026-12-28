@@ -21,14 +21,14 @@ namespace SP.EditorTools
                     return null;
                 };
             }
-            // La Libreta poblada: una mision del ultimo acto por mapa (la primera de cada uno).
-            foreach (var m in Libreta.Misiones.Where(x => x.Campana.Acto.Numero == Libreta.Actos.Count()).GroupBy(x => x.Mapa).Select(g => g.First()))
+            // La Libreta poblada, el peor caso de cada mapa: la mision que arranca con mas rivales.
+            foreach (var m in Libreta.Misiones.GroupBy(x => x.Mapa).Select(g => g.OrderByDescending(x => x.Objetivos[0].Rivales.Length).First()))
                 l.Add(Mision(m));
         }
 
         static Escenario Mision(MisionDeActo m) => new Escenario
         {
-            Nombre = "libreta_" + m.Id, CuadrosDeAdelanto = 600, PasoDeAdelanto = 0.05f,
+            Nombre = "libreta_" + m.Mapa.Replace("SC_", "").ToLowerInvariant(), CuadrosDeAdelanto = 200, PasoDeAdelanto = 0.05f,
             Ruta = UnityEditor.AssetDatabase.FindAssets(m.Mapa + " t:Scene").Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
                 .First(p => System.IO.Path.GetFileNameWithoutExtension(p) == m.Mapa),
             Preparar = () =>
