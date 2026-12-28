@@ -45,6 +45,7 @@ namespace SP.EditorTools
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var r = new GameObject("RecorridoCiviles").AddComponent<RecorridoCiviles>();
             r.escena = Arg("-nivel") ?? "SC_Operacion"; r.video = Arg("-video") ?? "";
+            r.sinCiviles = Environment.GetCommandLineArgs().Contains("-sinCiviles");
             EditorApplication.EnterPlaymode();
         }
 

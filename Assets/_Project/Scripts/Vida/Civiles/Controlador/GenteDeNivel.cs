@@ -4,6 +4,7 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using SP.Operacion;
 using SP.Core;
+using SP.Actors;
 
 namespace SP.Vida.Gente
 {
@@ -12,8 +13,9 @@ namespace SP.Vida.Gente
     {
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
         public static bool Activa = true;
-        public const int TopeComun = 60, Cuantos = 24;
+        public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
         readonly List<CivilVida> gente = new List<CivilVida>();
+        public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
         float proximo;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -47,18 +49,39 @@ namespace SP.Vida.Gente
             var fabrica = new FabricaCiviles();
             var todos = fabrica.Catalogo.Todos;
             if (todos.Count == 0) return 0;
-            int salto = azar.Next(todos.Count);
-            for (int i = 0; i < cuantos * 4 && gente.Count < cuantos; i++)
+            // Corrillos de 6 (no gente suelta por todo el mapa). Fuera de la ciudad, entre 15 y 60 m de donde arranca el jugador.
+            if (ambiente == null)
+            {
+                foreach (var s in ActorRegistry.All)
+                    if (s != null && s.Team == SP.Combat.TeamId.Player)
+                    {
+                        var origen = s.transform.position;
+                        var cerca = centros.FindAll(p => { float d = (p - origen).sqrMagnitude; return d > 15f * 15f && d < 60f * 60f; });
+                        if (cerca.Count > 0) centros = cerca;
+                        break;
+                    }
+            }
+            var anclas = new List<Vector3>();
+            for (int i = 0; i < 200 && anclas.Count < cuantos / PorCorrillo; i++)
             {
                 var c = centros[azar.Next(centros.Count)];
-                var p = c + new Vector3((float)azar.NextDouble() * 6f - 3f, 0f, (float)azar.NextDouble() * 6f - 3f);
+                if (!NavMesh.SamplePosition(c, out var h, 3f, NavMesh.AllAreas)) continue;
+                if (anclas.TrueForAll(a => (a - h.position).sqrMagnitude > 14f * 14f)) anclas.Add(h.position);
+            }
+            if (anclas.Count == 0) return 0;
+            int salto = azar.Next(todos.Count);
+            for (int i = 0; i < cuantos * 6 && gente.Count < cuantos; i++)
+            {
+                var ancla = anclas[(gente.Count / PorCorrillo) % anclas.Count];
+                var p = ancla + new Vector3((float)azar.NextDouble() * 12f - 6f, 0f, (float)azar.NextDouble() * 12f - 6f);
                 if (!NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) continue;
+                if (gente.Exists(g => (g.transform.position - hit.position).sqrMagnitude < 1.6f * 1.6f)) continue;
                 var f = todos[(salto + gente.Count * 13) % todos.Count];
                 var go = fabrica.Crear(f.Id, hit.position, Quaternion.Euler(0f, azar.Next(360), 0f), transform);
                 var civil = go.GetComponent<CivilVida>();
                 if (NavMesh.SamplePosition(hit.position + Quaternion.Euler(0f, azar.Next(360), 0f) * Vector3.forward * 6f, out var otro, 3f, NavMesh.AllAreas)) civil.Ruta = new[] { otro.position };
                 gente.Add(civil);
-                if (i % 7 == 0 && !RefugiosCiviles.Puntos.Contains(hit.position)) RefugiosCiviles.Puntos.Add(hit.position);
+                if (gente.Count % PorCorrillo == 1) RefugiosCiviles.Puntos.Add(hit.position + new Vector3(0f, 0f, 8f));
             }
             return gente.Count;
         }
