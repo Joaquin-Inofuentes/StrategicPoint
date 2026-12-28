@@ -153,6 +153,10 @@ namespace SP.EditorTools
 
         static void Teclas(params UnityEngine.InputSystem.Key[] apretadas)
         {
+            // Sin foco el Editor se guarda las teclas: aca van siempre al juego.
+            var a = UnityEngine.InputSystem.InputSystem.settings;
+            a.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            a.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var k = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             UnityEngine.InputSystem.InputSystem.QueueStateEvent(k, new UnityEngine.InputSystem.LowLevel.KeyboardState(apretadas));
         }
