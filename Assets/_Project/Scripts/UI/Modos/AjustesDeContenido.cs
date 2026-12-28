@@ -11,7 +11,8 @@ namespace SP.UI
     {
         public const string BotonContenido = "Contenido", BotonClima = "ClimaEnNiveles", BotonTormenta = "TormentaDeCuenca",
             BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales",
-            BotonPlaga = "PlagaEnSalNegra", BotonFauna = "FaunaEnNiveles";
+            BotonPlaga = "PlagaEnSalNegra", BotonFauna = "FaunaEnNiveles",
+            BotonCiviles = "CivilesEnNiveles";
 
         static void PrepararContenido(RectTransform panel)
         {
@@ -34,6 +35,7 @@ namespace SP.UI
             Interruptor(BotonIa, "IA TACTICA DE OFICIALES", () => SP.Ai.Goap.InterruptorGoap.Opcion = !SP.Ai.Goap.InterruptorGoap.Opcion);
             Interruptor(BotonPlaga, "LA PLAGA EN SAL NEGRA", () => SP.Vida.Plaga.PlagaEnJuego.Activa = !SP.Vida.Plaga.PlagaEnJuego.Activa);
             Interruptor(BotonFauna, "FAUNA", () => SP.Vida.Fauna.FaunaDeNivel.Activo = !SP.Vida.Fauna.FaunaDeNivel.Activo);
+            Interruptor(BotonCiviles, "CIVILES EN NIVELES", () => SP.Vida.Gente.GenteDeNivel.Activa = !SP.Vida.Gente.GenteDeNivel.Activa);
             Texto(panel, font, VistaDeContenido.Titulo, "CONTENIDO", 30, TextAnchor.MiddleCenter, EstiloDeAjustes.Dorado);
             Texto(panel, font, VistaDeContenido.Nota, SP.Core.Loc.T("* HASTA CERRAR EL JUEGO"), 15, TextAnchor.MiddleCenter, EstiloDeAjustes.Etiqueta);
             Boton(panel, font, VistaDeContenido.Volver, SP.Core.Loc.T("VOLVER"), () => vista.Mostrar(false));
@@ -70,6 +72,7 @@ namespace SP.UI
             Poner(panel, BotonIa, SiNo(SP.Ai.Goap.InterruptorGoap.Opcion));
             Poner(panel, BotonPlaga, SiNo(SP.Vida.Plaga.PlagaEnJuego.Activa));
             Poner(panel, BotonFauna, SiNo(SP.Vida.Fauna.FaunaDeNivel.Activo));
+            Poner(panel, BotonCiviles, SiNo(SP.Vida.Gente.GenteDeNivel.Activa));
         }
     }
 
@@ -82,7 +85,7 @@ namespace SP.UI
         static readonly string[] Filas =
         {
             PanelAjustesExtra.BotonClima, PanelAjustesExtra.BotonTormenta, PanelAjustesExtra.BotonBestiarioZombi, PanelAjustesExtra.BotonBestiarioSoldados,
-            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonPlaga, PanelAjustesExtra.BotonFauna, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales,
+            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonPlaga, PanelAjustesExtra.BotonFauna, PanelAjustesExtra.BotonCiviles, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales,
         };
 
         public bool Visible { get; private set; }

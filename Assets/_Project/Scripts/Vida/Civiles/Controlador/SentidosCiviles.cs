@@ -20,6 +20,13 @@ namespace SP.Vida.Gente
             Projectile.ImpactoEnEscenario += Bala;
         }
 
+        // Pruebas en edicion: suelta lo que Conectar tomo, para no dejar escuchas entre comprobaciones.
+        public static void Desconectar()
+        {
+            tiros?.Dispose(); granadas?.Dispose(); tiros = granadas = null;
+            Projectile.ImpactoEnEscenario -= Bala;
+        }
+
         static void Tiro(ShotFiredEvent e)
         {
             if (CivilVida.Vivos.Count == 0) return;

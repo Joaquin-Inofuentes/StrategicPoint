@@ -25,7 +25,7 @@ namespace SP.Vida.Gente
         {
             Application.logMessageReceived += AlLog;
             Time.captureFramerate = 30;
-            GenteDeNivel.Activa = !sinCiviles;
+            GenteDeNivel.Forzar(!sinCiviles);
             SceneManager.LoadScene(escena);
             float limite = Time.realtimeSinceStartup + 240f;
             while ((SceneManager.GetActiveScene().name != escena || (!sinCiviles && (GenteDeNivel.Actual == null || GenteDeNivel.Actual.Gente.Count == 0))) && Time.realtimeSinceStartup < limite) yield return null;
