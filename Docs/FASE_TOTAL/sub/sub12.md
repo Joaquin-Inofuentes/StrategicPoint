@@ -160,3 +160,17 @@ Coherencia completa: 444 en verde, 12 rojas, todas de la línea base.
 
 La ayuda en pantalla (`Tutorial/Modos/ModoAmbiente.cs`) y su prueba siguen los niveles nuevos. Los videos `Video/vias` y `Video/temporal` son de los
 niveles cortos; para regrabar, `piloto.sh` necesita tope 240 o más.
+
+## TOT-AMB-COSTO-OLEADA intermitente
+
+El tope no cambió (0,3 ms), ni los 56 cuerpos, ni la estadística (p95 por tanda de 600 pasos y mediana entre tandas).
+
+| | antes | ahora |
+|---|---|---|
+| calentamiento | 60 pasos | 600: todas las tandas miden la multitud ya apiñada, el caso caro |
+| tandas | 3 (la primera con la multitud todavía dispersa) | 5 |
+| memoria | `GC.Collect` una vez | limpieza completa antes de cada tanda |
+
+No es más débil: mismo tope sobre la misma estadística, con más muestras y sin contar la fase dispersa. Además se bajó el costo real: tandas de
+8 cuerpos en vez de 10 (`Afectables.CuerposPorPaso`); consultan paredes menos seguido (cada 7 pasos con 56) y se mueven igual en todos.
+Cinco corridas aisladas: tornado 0,195 a 0,219 ms, huracán 0,131 a 0,145 (antes, cuatro corridas: tornado 0,20 a 0,28; sub08 llegó a 0,309).

@@ -17,7 +17,8 @@ namespace SP.EditorTools
     // los soldados caminan con NavMeshAgent, que fuera de Play no avanza. CorrerTodos la deja para el final y la cierra ella.
     public static partial class ChecksCoherencia
     {
-        public const string IdDeBanderaEnPlay = "COH-CTF-04";
+        public const string IdDeBanderaEnPlay = "COH-CTF-04", IdDeBanderaLarga = "COH-CTF-04B";
+        const int CtfPorMapaLarga = 10;   // 04B: 20 partidas (coherencia_lentas.txt: no corre en el porton rapido)
         const string CtfClave = "sp_coh_ctf04";
         const int CtfCapturas = 2;   // una ronda (6 minutos como mucho) a dos capturas
         const float CtfPaso = 0.1f, CtfSequiaMaxima = 90f, CtfSegundosDeJuegoMaximos = 900f;
@@ -25,7 +26,7 @@ namespace SP.EditorTools
         const float CtfParteMinima = 0.2f;
 
         // 3 por mapa (unos 3 minutos); "-ctfpormapa 10" para medir con mas partidas.
-        static int CtfPartidasPorMapa
+        static int CtfPorMapaCorta
         {
             get
             {
@@ -38,12 +39,29 @@ namespace SP.EditorTools
         [Coherencia(IdDeBanderaEnPlay)]
         static string CtfPartidasReales() => "necesita Play: se corre con -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos en batch";
 
+        [Coherencia(IdDeBanderaLarga)]
+        static string CtfVictoriasRepartidas() => CtfPartidasReales();
+
+        // CorrerTodos aparta aca las que necesitan Play. Devuelve false para todas las demas.
+        static readonly List<string> ctfPendientes = new List<string>();
+        static bool CtfDiferir(string id)
+        {
+            if (id != IdDeBanderaEnPlay && id != IdDeBanderaLarga) return false;
+            ctfPendientes.Add(id);
+            return true;
+        }
+
+        // Con las dos se juegan las 20 una sola vez y la corta juzga las primeras de cada mapa.
+        static bool CtfPide(string id) => CtfGet("ids").Split('|').Contains(id);
+        static int CtfPartidasPorMapa => Mathf.Max(CtfPide(IdDeBanderaEnPlay) ? CtfPorMapaCorta : 0, CtfPide(IdDeBanderaLarga) ? CtfPorMapaLarga : 0);
+
         // Entre escenas y recargas de dominio el avance vive en SessionState (texto).
         static string CtfGet(string k) => SessionState.GetString(CtfClave + k, "");
         static void CtfSet(string k, string v) => SessionState.SetString(CtfClave + k, v);
 
         static void CtfEmpezarEnPlay(int total, int mal, string informe)
         {
+            CtfSet("ids", string.Join("|", ctfPendientes)); ctfPendientes.Clear();
             CtfSet("total", total.ToString()); CtfSet("mal", mal.ToString()); CtfSet("informe", informe);
             CtfSet("partidas", ""); CtfSet("n", "0"); CtfSet("abierta", "0"); CtfSet("hecha", "");
             CtfCopiarMateriales();
@@ -168,10 +186,9 @@ namespace SP.EditorTools
             Directory.Delete(CtfCopia, true);
         }
 
-        static List<string> CtfJuzgar(List<int[]> partidas)
+        static List<string> CtfJuzgar(List<int[]> partidas, int total)
         {
             var f = new List<string>();
-            int total = CtfPartidasPorMapa * AjustesDeBandera.Escenas.Length;
             if (partidas.Count < total) f.Add($"solo {partidas.Count} de {total} partidas");
             for (int i = 0; i < partidas.Count; i++)
             {
@@ -194,6 +211,27 @@ namespace SP.EditorTools
             return f;
         }
 
+        // 04B: ningun bando gana mas del 80 % y en cada mapa hay capturas de los dos.
+        static List<string> CtfJuzgarLarga(List<int[]> partidas, int porMapa)
+        {
+            var f = new List<string>();
+            int total = porMapa * AjustesDeBandera.Escenas.Length;
+            if (partidas.Count < total) f.Add($"solo {partidas.Count} de {total} partidas");
+            for (int i = 0; i < partidas.Count; i++)
+                if (partidas[i][0] == 0 || partidas[i][3] + partidas[i][4] == 0 || partidas[i][8] == 0 || partidas[i][9] > CtfSequiaMaxima)
+                    f.Add($"partida {i + 1}: no termina, vacia o mas de {CtfSequiaMaxima} s sin novedades");
+            int propias = partidas.Count(v => v[1] == 1), rivales = partidas.Count - propias;
+            int tope = Mathf.FloorToInt(total * (1f - CtfParteMinima));
+            if (propias > tope || rivales > tope) f.Add($"un bando gana mas del 80 %: {propias} a {rivales}");
+            for (int m = 0; m < AjustesDeBandera.Escenas.Length; m++)
+            {
+                var delMapa = partidas.Skip(m * porMapa).Take(porMapa).ToList();
+                if (delMapa.Sum(v => v[5]) == 0 || delMapa.Sum(v => v[6]) == 0) f.Add($"{AjustesDeBandera.Escenas[m]}: un bando no captura nunca ({delMapa.Sum(v => v[5])}-{delMapa.Sum(v => v[6])})");
+            }
+            Debug.Log($"[{IdDeBanderaLarga}] {partidas.Count} partidas: ganan {propias} a {rivales}, capturas {partidas.Sum(v => v[5])} a {partidas.Sum(v => v[6])}");
+            return f;
+        }
+
         static void CtfCerrar(string problema)
         {
             SessionState.SetBool(CtfClave, false);
@@ -203,13 +241,21 @@ namespace SP.EditorTools
             CtfBorrarRegistros();
             CtfNoGuardarMateriales();
             CtfReponerMateriales();
-            var fallas = CtfJuzgar(partidas);
-            if (problema != null) fallas.Insert(0, problema);
-            int total = int.Parse(CtfGet("total")) + 1, mal = int.Parse(CtfGet("mal")) + (fallas.Count > 0 ? 1 : 0);
-            string linea = fallas.Count == 0 ? "OK    " + IdDeBanderaEnPlay : "FALLA " + IdDeBanderaEnPlay + ": " + string.Join("; ", fallas);
-            Debug.Log("[Coherencia] " + linea);
+            int porMapa = CtfPartidasPorMapa, total = int.Parse(CtfGet("total")), mal = int.Parse(CtfGet("mal"));
+            var lineas = "";
+            foreach (var id in CtfGet("ids").Split('|'))
+            {
+                var fallas = id == IdDeBanderaLarga ? CtfJuzgarLarga(partidas, porMapa)
+                    : CtfJuzgar(partidas.Where((v, i) => i % porMapa < CtfPorMapaCorta).ToList(), CtfPorMapaCorta * AjustesDeBandera.Escenas.Length);
+                if (problema != null) fallas.Insert(0, problema);
+                total++;
+                if (fallas.Count > 0) mal++;
+                string linea = fallas.Count == 0 ? "OK    " + id : "FALLA " + id + ": " + string.Join("; ", fallas);
+                Debug.Log("[Coherencia] " + linea);
+                lineas += linea + "\n";
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoDeResultado));
-            File.WriteAllText(ArchivoDeResultado, (mal == 0 ? "OK" : "FALLO") + $" {total} comprobaciones, {mal} fallas\n" + CtfGet("informe") + linea + "\n");
+            File.WriteAllText(ArchivoDeResultado, (mal == 0 ? "OK" : "FALLO") + $" {total} comprobaciones, {mal} fallas\n" + CtfGet("informe") + lineas);
             EditorApplication.Exit(mal == 0 ? 0 : 1);
         }
     }

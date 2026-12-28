@@ -418,13 +418,15 @@ namespace SP.EditorTools
                         cc.gameObject.AddComponent<Health>().Initialize(4200000 + i, 1000000);
                     }
                     var p = crear();
-                    // Tres tandas de 600 pasos y la mediana de sus p95: una sola tanda variaba mas de 0,15 ms entre corridas iguales.
-                    System.GC.Collect();   // la basura de las pruebas anteriores no se cobra en esta medicion
+                    // Mediana del p95 de cinco tandas de 600 pasos. Antes: 600 pasos de calentamiento, para que las cinco midan la
+                    // multitud ya apinada (el caso caro); y memoria limpia antes de cada tanda.
+                    MedirPasos(new[] { p }, 600, 0, null);
                     var p95 = new List<double>();
                     var todo = new List<double>();
-                    for (int tanda = 0; tanda < 3; tanda++)
+                    for (int tanda = 0; tanda < 5; tanda++)
                     {
-                        var ms = MedirPasos(new[] { p }, tanda == 0 ? 60 : 0, 600, null);
+                        System.GC.Collect(); System.GC.WaitForPendingFinalizers(); System.GC.Collect();
+                        var ms = MedirPasos(new[] { p }, 0, 600, null);
                         p95.Add(Percentil(ms, 0.95)); todo.AddRange(ms);
                     }
                     double mediana = Percentil(p95, 0.5);

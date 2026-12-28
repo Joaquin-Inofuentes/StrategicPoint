@@ -13,6 +13,12 @@
 | Originalidad | 5 nombres cambiados | `fuentes.md` |
 | Atlas y video | 001-048, 049-088, 089-120 | esta carpeta |
 
+## Cierre (27/12, 23:31)
+- Rama con `claude/coord-total` ya traída; dos conflictos resueltos con la versión del coordinador.
+- `porton.sh civiles2`: **PORTON OK (igual o mejor que la línea base)**, repositorio sin cambios. Quedan 12 rojas conocidas de otras sesiones.
+- `GenteDeNivel.Activa = false` de fábrica (pedido del coordinador hasta medir balance y balas reales). La integración en niveles de arriba se midió con el poblado encendido.
+- Integración: `SC_Operacion`, `SC_Gameplay` y `SC_Nivel3` con los mismos errores que sin civiles (1, del indexador del editor); reaccionan 6, 18 y 19 civiles al alcance (algunos siguen en su rutina en Gameplay y Nivel3). Ver `integracion.tsv`.
+
 ## Qué mide y qué no la prueba en Play
 Cada tipo, en un banco: aparece, quieto, camina 5 m, corre, recibe un estímulo de disparo, reacciona, hace su rutina junto a un maniquí, recibe daño y muere. Se mide: errores de consola, metros, velocidades (±20 %), estados, pies contra el piso, deslizamiento, salto de pose, reacción, movimiento de rutina, daño y muerte.
 - El daño y la muerte se aplican con `Health.TakeDamage`; **no** se probó una bala real del juego contra un civil.
