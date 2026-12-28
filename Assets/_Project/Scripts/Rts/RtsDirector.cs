@@ -428,7 +428,7 @@ namespace SP.Rts
             else v.MarcarBando(TeamId.Player);
             var cerebro = go.GetComponent<VehicleBrain>();
             cerebro?.Bootstrap();
-            var u = new RtsUnidad { Bando = b, Tipo = tipo, Vehiculo = v, CerebroDeVehiculo = cerebro, Salud = v.Health, Raiz = go.transform, Armada = true };
+            var u = new RtsUnidad { Bando = b, Tipo = tipo, Vehiculo = v, CerebroDeVehiculo = cerebro, Salud = v.Health, Raiz = go.transform };
             var roles = new[] { VehicleSeatRole.Driver, ligero ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
             for (int i = 0; i < 2; i++)
             {
