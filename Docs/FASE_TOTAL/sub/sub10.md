@@ -150,3 +150,41 @@ Repositorio limpio. **FALLA por una roja no listada: `COH-CTF-04`** («un bando 
 En `sub10d` pasaba. Entre ambas entró la fusión de `coord-total`, con cambios de Bandera/IA; mis commits posteriores a la fusión
 tocan el grabador, el helicóptero de N4 y el rótulo del minimapa. No la comprobé sobre `coord-total` sola. No toqué la prueba.
 El resto de las rojas está listado como conocido (`TOT-REN-MEDIANA`: sin medición fresca en esta máquina).
+
+## Sin modo dios: segunda medición, con el piloto corregido (build de `86c864c6`)
+El piloto ahora va a las cajas cuando se queda sin reserva, tira a 30 m como máximo y revive a los caídos (solo con `-sindios`).
+**Todo está medido en dificultad FACIL** (la que trae el juego), con una máquina sin placa de video y pocos intentos.
+
+| Nivel | Con el piloto corregido | Con el piloto anterior |
+|---|---|---|
+| N1 | 3 corridas, ninguna terminó y ninguna perdió: 3/3 vivos. A los 420 s de juego va por la oleada 3/4 del refugio | derrota (sin munición) |
+| N2 | 1 corrida al tope de 600 s: llega a `Resistir/PlantaBaja` con 3/3, sin fases forzadas (una segunda se cortó al empezar) | trabado en Huir/2 |
+| N3 | **no se volvió a medir** | gana 1 de 3 (video) + 1 de 1 |
+| N4 | **gana 3 de 3** (376, 390 y 445 s), un revivido en cada una | derrota |
+| N5 | **no se volvió a medir** | gana 2 de 2 (puntería 32 %, 325 disparos, 52 bajas) |
+
+Las corridas de N1 n.º 1 y 2 las cortó el límite de 40 min reales (N1 corre unas 8 veces más lento que el tiempo real aquí).
+
+### Bot o juego
+- **N1:** la derrota por munición era del piloto: no iba a las cajas y gastaba todo (tiraba hasta a 45 m). Con cajas no vuelve a quedar varado.
+- **N2:** era del piloto: no revivía a Kes. **N4:** la mejora coincide con que ahora revive (muestra chica).
+- **Sin probar:** que una persona que acierte 30 % pueda. El piloto de N5 acertó 32 %, pero eso no se extrapola solo a N1.
+
+### Criterio propuesto para «la campaña se puede ganar sin modo dios»
+En FACIL, el piloto con `-sindios` corre cada nivel 5 veces con tope de 900 s de juego. Pasa si en **cada** nivel gana al menos 3 de 5,
+con `SALTADO` = 0 en las ganadas, y se informa puntería, revividos, cajas y saltos por traba.
+**Falta para cumplirlo:** terminar N1 y N2 (tope más alto, máquina más rápida), completar 5 intentos en todos y decidir qué se exige en Medio.
+
+## Para la unificación (no se arregló nada de esto en el juego)
+- **N1, munición:** 7 cajas (salida, dos junto a la plaza, cuatro en los caminos), reponen todo cada 45 s. El jugador (Asalto) lleva 96 balas
+  de fusil, 48 de pistola y 4 cohetes. Al empezar el log ajusta la vida de 37 soldados; después salen 7 en las líneas, 11 en tres oleadas y 51 en los dos puestos y
+  el refugio. Las cajas tienen un rombo propio; no comprobé que un jugador nuevo las descubra cuando se queda sin balas.
+- **N1, ritmo:** los tres puntos de guardia se llevan la mayor parte del nivel (cerca de 6 min de juego del piloto).
+- **N1, caminos:** el log repite «no puede acercarse más: el destino está bloqueado» (oficiales del refugio y algunos aliados).
+- **N2, Kes:** es la única que repara el blindado (`ReparacionDeTanque`). Si cae, la fase espera hasta que la revivan; el cartel lo dice.
+  En la Operación no hay cajas: la munición se repone al empezar cada objetivo.
+- **N3:** en 2 de 3 intentos con el piloto anterior cae toda la escuadra (camino oeste y depósito). No se sabe cuánto es por no revivir.
+- **N4, explanada:** 13 enemigos en tres oleadas (4+4+5) con Dron, Oficial, Fogonero, Mula y Zapador; hay bloques de cobertura alrededor
+  de (2,-18). La entrada en silencio no evita esta pelea: la alarma suena con las cargas. N4 no tiene cajas y la munición no se limita.
+- **Minimapa:** la estática violeta es la interferencia del Oficial (radio 25 m), ahora rotulada.
+- **`COH-CTF-04`** (bandera, 1 a 9): pasada a sub13 por el coordinador.
