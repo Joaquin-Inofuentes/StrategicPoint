@@ -78,7 +78,8 @@ namespace SP.EditorTools
             SP.Campana.MisionActiva.Elegir(m);
             cuadroDeCarga = Time.frameCount;
             empezoReal = EditorApplication.timeSinceStartup;
-            SceneLoader.CargarDirecto(m.Mapa);   // el camino del juego: tambien suelta la pausa de la pantalla de resultado
+            Time.timeScale = 1f;   // lo mismo que hacen los botones de la pantalla de resultado
+            SceneLoader.CargarDirecto(m.Mapa);
         }
 
         // El herido de la mision se levanta con el mismo auxilio del juego: pegado a el, el tiempo de siempre.
