@@ -19,7 +19,7 @@ namespace SP.EditorTools
     {
         const float PasoDeArena = 0.1f, DisparoCada = 0.3f, SegundosDeArena = 75f;
         // Juegos de arenas. Con SELECCION a SELECCION4 se eligen respuestas y mecanicas. El conteo oficial (D2 y D3) sale de la arena del
-        // juez independiente (ChecksCoherencia.BestiarioJuez.cs), que no se usa para elegir nada; VALIDACION es la anterior y ya no decide. Una validacion ya vista pasa a
+        // segundo juez (ChecksCoherencia.BestiarioJuez2.cs), que no se usa para elegir nada; VALIDACION es la anterior y ya no decide. Una validacion ya vista pasa a
         // seleccion (2 fue validacion y dio 100 de 112; 3 dio 88 de 112; 4 dio 105 de 112); la siguiente queda fijada en un commit anterior a medirla.
         sealed class Juego
         {
@@ -282,7 +282,7 @@ namespace SP.EditorTools
             mascaras = SiluetasEnMascara.Todas();
             var voces = new HashSet<string>();
             var m = new string[t.Count][];
-            respuestas = t.Select(f => (Responder(f, Seleccion), Responder(f, Juez))).ToArray();   // oficial: la arena del juez (BestiarioJuez.cs)
+            respuestas = t.Select(f => (Responder(f, Seleccion), Responder(f, Juez2))).ToArray();   // oficial: la arena del segundo juez (BestiarioJuez2.cs)
             foreach (var f in t)
             {
                 var casi = t.FirstOrDefault(o => o != f && (o.Locomocion != f.Locomocion ? 1 : 0) + (o.Ataque != f.Ataque ? 1 : 0) + (o.Defensa != f.Defensa ? 1 : 0)
@@ -292,7 +292,7 @@ namespace SP.EditorTools
                 m[f.Indice] = new[]
                 {
                     casi != null ? "casi igual a " + casi.Id : null,
-                    RasgoEn(f, Juez),
+                    RasgoEn(f, Juez2),
                     f.FuegoDirecto ? null : SinRespuesta(respuestas[f.Indice].validacion),
                     igual != null ? "se confunde con " + igual.Id : !voz || t.Count(o => o.Nombre == f.Nombre) > 1 ? "nombre o voz repetidos" : null
                 };
