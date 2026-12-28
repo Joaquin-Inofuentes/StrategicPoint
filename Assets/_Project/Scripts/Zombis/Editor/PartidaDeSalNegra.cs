@@ -76,6 +76,7 @@ namespace SP.EditorTools
                 Time.captureDeltaTime = Paso; Application.runInBackground = true;
                 PartidaGuardada.ModoPrueba = true;
                 GuardadoZombi.RutaDePrueba = "Temp/partida_salnegra.json";
+                if (Teclado) SalNegraDirector.Automatica = SalNegraDirector.SinCine = false;
                 Cargar(capitulos[0]);
                 return;
             }
@@ -91,6 +92,7 @@ namespace SP.EditorTools
             float tope = float.Parse(Arg("-tope", "900"));
             if (d == null || d.Nivel == null) { if (EditorApplication.timeSinceStartup - empezoReal > 90) Cerrar(null, "SIN DIRECTOR"); return; }
             if (inicio < 0f) { inicio = faseDesde = Time.time; }
+            if (Teclado) { ComoPersona(d); return; }
             var n = d.Nivel;
             if (EditorApplication.timeSinceStartup > latido)
             {
@@ -109,6 +111,50 @@ namespace SP.EditorTools
             if (d.Terminado && d.Victoria) { if (Time.time - faseDesde < 2f && Time.timeScale > 0f) return; Fotografiar(n.Capitulo + "_final"); Cerrar(d, "COMPLETO"); }
             else if (d.Terminado) Cerrar(d, "DERROTA");
             else if (Time.time - inicio > tope || EditorApplication.timeSinceStartup - empezoReal > 1500) Cerrar(d, "TOPE DE TIEMPO en " + fase);
+        }
+
+        // "-teclado": lo que el bot no ejercita. Salta la cinematica con [ESPACIO], abre la puerta con [E], cambia de cuerpo, cae y lo levantan.
+        static bool Teclado => Array.IndexOf(Environment.GetCommandLineArgs(), "-teclado") >= 0;
+        static int paso;
+        static float pasoDesde;
+        static void ComoPersona(SalNegraDirector d)
+        {
+            var n = d.Nivel;
+            var mando = PlayerInputDriver.Activo;
+            float t = Time.time - pasoDesde;
+            if (paso == 0) { pasoDesde = Time.time; t = 0f; paso = 1; }
+            bool Paso(bool listo, string que, float limite)
+            {
+                if (!listo && t < limite) return false;
+                informe.AppendLine($"  {(listo ? "OK" : "FALLA")} {que} ({t:0.0} s)");
+                if (!listo) errores++;
+                paso++; pasoDesde = Time.time; Teclas();
+                return true;
+            }
+            switch (paso)
+            {
+                case 1: Teclas(UnityEngine.InputSystem.Key.Space); Paso(!d.Cine.Activa, "la cinematica se salta con espacio", 5f); break;
+                case 2: Paso(mando != null && mando.enabled && mando.Brain.Current == d.Yo.Cuerpo && d.Yo.Nombre == "Ines", "se maneja a Ines con el mando de la campana", 3f); break;
+                case 3:
+                    if (t < 0.1f) d.Yo.Teletransportar(n.PuertaInicio.transform.position - Vector3.forward * 1.2f + Vector3.up * 0.3f);
+                    else Teclas(UnityEngine.InputSystem.Key.E);
+                    Paso(n.Fase == FaseDelNivel.Fusibles, "[E] abre la puerta del refugio", 4f); break;
+                case 4:
+                    if (t < 0.1f) PossessionService.Swap(mando.Brain, n.Supervivientes.First(s => s.Nombre == "Tano").Cuerpo);
+                    Paso(d.Yo.Nombre == "Tano" && d.Yo.Jugador == 0, "al cambiar de cuerpo el puesto va con el", 2f); break;
+                case 5: Paso(n.Supervivientes.All(s => s == d.Yo || s.Cuerpo.Brain.FollowTarget == d.Yo.Cuerpo || s.Cuerpo.Brain.CurrentTarget != null), "los otros siguen al nuevo o pelean", 6f); break;
+                case 6:
+                    if (d.Yo.Salud.IsAlive && t < 0.1f) d.Yo.Salud.TakeDamage(100000, -1);
+                    Paso(t > 0.5f && d.Yo.Nombre == "Tano" && d.Yo.EnPie && d.Yo.Salud.IsAlive, "caido, un companero lo levanta", 40f); break;
+                case 7: Paso(mando.Rig.Mode == SP.CameraSystem.ControlMode.Fps && !mando.IsHandlingDeath, "vuelve a primera persona", 6f); break;
+                default: Cerrar(d, errores == 0 ? "TECLADO OK" : "TECLADO CON FALLAS"); break;
+            }
+        }
+
+        static void Teclas(params UnityEngine.InputSystem.Key[] apretadas)
+        {
+            var k = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(k, new UnityEngine.InputSystem.LowLevel.KeyboardState(apretadas));
         }
 
         static string Estado(NivelZombi n) => string.Join(" ", n.Supervivientes.Select(s =>
