@@ -100,7 +100,7 @@ namespace SP.EditorTools
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
                 float t = Time.timeSinceLevelLoad;
                 Medir(d, t);
-                if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); }
+                if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); if (t - ultimaNovedad > 45f) Volcar(d, t); }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Fotos(d, t);
                 // La pantalla de victoria detiene el tiempo del juego: la espera va por reloj real.
                 float real = (float)EditorApplication.timeSinceStartup;
@@ -144,6 +144,24 @@ namespace SP.EditorTools
             foreach (var c in Resources.FindObjectsOfTypeAll<Camera>()) { c.cullingMask = 0; c.enabled = false; }
             foreach (var l in UnityEngine.Object.FindObjectsByType<LineRenderer>()) l.forceRenderingOff = true;
             foreach (var l in UnityEngine.Object.FindObjectsByType<TrailRenderer>()) l.forceRenderingOff = true;
+        }
+
+        // Partida trabada: donde esta cada uno, que orden tiene y a quien le tira.
+        static void Volcar(BanderaDirector d, float t)
+        {
+            var linea = new System.Text.StringBuilder($"[Trabada] {t:0}s\n");
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.Brain == null) continue;
+                var p = s.transform.position;
+                antesEn.TryGetValue(s.Id, out var antes);
+                var blanco = s.Brain.CurrentTarget;
+                linea.Append($"  {s.Team} {s.Id} {d.RolDe(s)} en {p} avanzo {(antes == Vector3.zero ? -1f : Vector3.Distance(p, antes)):0.0} va a {d.DestinoDe(s)} orden {s.Brain.CurrentOrderDestination} ")
+                    .Append(blanco != null ? $"blanco {blanco.Team} {blanco.Id} a {Vector3.Distance(blanco.transform.position, p):0.0} m" : "sin blanco")
+                    .Append(s.Brain.MontadoEnVehiculo ? " montado" : "").Append('\n');
+            }
+            foreach (var v in SP.Vehicles.Vehicle.Todos) if (v != null && !v.IsDestroyed) linea.Append($"  VEHICULO {v.name} {v.Bando} en {v.transform.position} chofer {v.Driver != null}\n");
+            Debug.Log(linea.ToString());
         }
 
         static void Informar(BanderaDirector d, string que)
