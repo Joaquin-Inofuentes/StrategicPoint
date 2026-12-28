@@ -14,9 +14,10 @@ namespace SP.EditorTools
     // JUEZ INDEPENDIENTE del conteo del bestiario (A13-01, sub26). Quien ajusta fichas o mecanicas NO mira esta arena.
     // El criterio, el combate, el bot y los umbrales son los de ChecksCoherencia.BestiarioTotal: aca solo cambia la arena
     // (sorteada una vez: distancias, lado, semilla, columna y barricada) y queda fijada en un commit anterior a medir.
-    // Se mide a mano, no en el porton (si se midiera en cada corrida dejaria de ser una validacion no vista):
+    // La medicion que vale como independiente es la UNICA hecha a mano y versionada en juez.txt. Desde esa medicion la arena es tambien la del
+    // conteo oficial (TOT-BES-CONTEO): si alguien vuelve a ajustar fichas, hace falta un juez con una arena nueva.
     //   -executeMethod SP.EditorTools.ChecksCoherencia.MedirJuez -medido <commit> -fijado <commit> -salida juez.txt
-    // TOT-BES-JUEZ solo lee el dato versionado.
+    // TOT-BES-JUEZ solo lee el dato versionado y exige que el menu muestre ese numero.
     public static partial class ChecksCoherencia
     {
         static readonly Juego Juez = new Juego { Distancias = new[] { 6.5f, 8.5f, 17.5f }, Lado = -1f, Semilla = 5613, Pilar = new Vector2(2.5f, 2.5f), Barrera = new Vector2(-0.5f, 7f) };
@@ -99,6 +100,9 @@ namespace SP.EditorTools
             if (total != t.Count) f.Add($"el dato es de {total} tipos; el catalogo tiene {t.Count}");
             if (variantes.Count != total - distintos || variantes.Distinct().Count() != variantes.Count || variantes.Any(id => t.All(x => x.Id != id)))
                 f.Add("las variantes listadas no cierran con distintos y total");
+            var menu = File.Exists(ArchivoDeConteo) ? File.ReadAllLines(ArchivoDeConteo) : new string[0];
+            if (!menu.Contains("distintos=" + distintos) || !menu.Where(l => l.StartsWith("variante ")).Select(l => l.Substring(9).Split(':')[0]).SequenceEqual(variantes))
+                f.Add(ArchivoDeConteo + " (lo que muestra el juego) no dice lo mismo que el juez: cambio el catalogo y falta una medicion independiente");
             if (distintos < MinimoDelJuez) f.Add($"{distintos} de {total} distintos: no son mas de 100");
             return f;
         }
