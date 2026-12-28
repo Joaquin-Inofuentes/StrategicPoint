@@ -176,3 +176,14 @@ El 1,2 no compensaba el error de GOAP solo rojo (ese GOAP ayudaba al rival). La 
 4. `ClimaEnModos` (tren, sub12) se mueve en su `Update` sin orden fijado.
 **Sin cerrar:** con 1-3 corregidas (parches no guardados) y sin tren, las partidas seguían divergiendo entre los 20 y 120 s;
 la causa restante no la encontré (candidatas: agentes de navegación y proyectiles en sus propios `Update`).
+
+## TOT-REN-BANDERA-RIO / CANTERA (sigue en rojo: medido y sin arreglar)
+`MedirEscenas -escenarios bandera_rio,bandera_cantera -pilas si` (28/12): sistemas nuevos 1799 B (río) y 1433 B (cantera)
+por cuadro; tope 0. De eso, ~100-155 B son pedidos cuya pila corta ya muestra archivos del modo (suscripciones de los
+componentes de cada refuerzo y líneas de `GameLog`); el resto sale de crear soldados (refuerzos y compras):
+`TiendaDeUnidades.CrearSoldado` (Instantiate + componentes + suscripciones).
+Fuera de la cuenta de «nuevos» pero en el cuadro entero: `WeaponBackRack` (855-1068 B), `UnitLabelView` (388-485 B),
+`SafeMaterial` en `WeaponHolder` y `EnemyAlertIndicatorView` (175-219 B cada uno).
+Para llegar a 0 hace falta un depósito de soldados reutilizables en la tienda (Dominio, sub20) y materiales compartidos
+(combate, con sub06). No se hizo: es código común y no alcanza con cambiar `Estandarte/`.
+Ojo: `MedirEscenas` deja modificados materiales `M_Vestido_*` y registros en `Registros/`.
