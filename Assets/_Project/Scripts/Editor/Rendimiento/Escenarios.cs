@@ -152,12 +152,11 @@ namespace SP.EditorTools
         static Escenario Zombi(string nombre, string escena) => new Escenario
         {
             Nombre = nombre, Ruta = S + escena + ".unity", CuadrosDeAdelanto = 300, PasoDeAdelanto = 0.05f,
-            Vivos = () => Uno<SP.Zombis.JuegoZombi>().Nivel.Horda.CuantosVivos(),
+            Vivos = () => SP.Zombis.SalNegraDirector.Activo.Nivel.Horda.CuantosVivos(),
             Preparar = () =>
             {
-                var j = Uno<SP.Zombis.JuegoZombi>();
-                j.TerminarCinematica();
-                j.Nivel.Automatico = true;
+                SP.Zombis.SalNegraDirector.Automatica = true;
+                if (SP.Zombis.SalNegraDirector.Activo.Cine.Activa) SP.Zombis.SalNegraDirector.Activo.Cine.Cerrar();
                 return null;
             }
         };

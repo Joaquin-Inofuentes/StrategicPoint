@@ -207,7 +207,7 @@ namespace SP.EditorTools
             var quien = new Dictionary<string, string>
             {
                 { "campana", "Presentation/PauseController.cs" }, { "libreta", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
-                { "zombis", "Zombis/JuegoZombi.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
+                { "zombis", "Presentation/PauseController.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
                 { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" }, { "galerias", "Galerias/VisorDeGaleria.cs" },
             };
             var f = new List<string>();

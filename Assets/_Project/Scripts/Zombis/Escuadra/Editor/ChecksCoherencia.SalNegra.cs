@@ -1,0 +1,187 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using SP.Actors;
+using SP.Ai;
+using SP.CameraSystem;
+using SP.Campana;
+using SP.Combat;
+using SP.Core;
+using SP.Player;
+using SP.Presentation;
+using SP.Red;
+using SP.Tropa;
+using SP.Zombis;
+
+namespace SP.EditorTools
+{
+    // SAL-*: Sal Negra con la escuadra y el motor de la campana. La partida entera de cada capitulo se juega en Play con PartidaDeSalNegra.
+    public static partial class ChecksCoherencia
+    {
+        static List<string> SalConCapitulo(System.Action<NivelZombi, List<string>> prueba)
+        {
+            var f = new List<string>();
+            Sesion.Reiniciar(); ActorRegistry.Clear();
+            var nivel = BuilderZombiNivel1.Armar().Nivel;
+            var aliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
+            bool reservas = WeaponHolder.ReservasActivas;
+            try
+            {
+                Infectado.ComoSoldados = true;
+                nivel.Reparto = (n, i) =>
+                {
+                    var s = FabricaDeSoldados.Crear(new PedidoDeSoldado
+                    {
+                        Prefab = aliado, Padre = n.transform, Nombre = "Soldado_" + (i + 1) + "_" + NivelZombi.Nombres[i], Bando = TeamId.Player,
+                        Clase = SalNegraDirector.Clases[i], Vida = SupervivienteZombi.VidaMaxima, Punto = n.Salidas[i].position, Rumbo = Quaternion.identity, RadioDeMalla = 1f,
+                    });
+                    var z = s.gameObject.AddComponent<SupervivienteZombi>();
+                    z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
+                    z.Encarnar(s);
+                    z.Teletransportar(n.Salidas[i].position);
+                    return z;
+                };
+                nivel.Preparar(7);
+                nivel.Director.Activo = false;
+                prueba(nivel, f);
+            }
+            finally
+            {
+                Infectado.ComoSoldados = false;
+                WeaponHolder.ReservasActivas = reservas;
+                nivel.Desarmar();
+                Infectado.Vivos.Clear();
+                Sesion.Reiniciar(); ActorRegistry.Clear();
+            }
+            return f;
+        }
+
+        [Coherencia("SAL-SISTEMAS-01")]
+        static List<string> SalSistemas()
+        {
+            var f = new List<string>();
+            var p = Resources.Load<GameObject>(SistemasDeCampana.Ruta);
+            if (p == null) return new List<string> { "falta el prefab: correr SP/Campana/Hornear sistemas" };
+            void Uno<T>() where T : Component { int n = p.GetComponentsInChildren<T>(true).Length; if (n != 1) f.Add($"{typeof(T).Name}: hay {n}, va 1"); }
+            Uno<PlayerInputDriver>(); Uno<PlayerBrain>(); Uno<CameraRig>(); Uno<WorldSimulationDriver>(); Uno<ProjectilePool>(); Uno<GameOutcomeController>(); Uno<PauseController>(); Uno<SP.UI.RosterView>();
+            if (p.GetComponentsInChildren<BattleManager>(true).Length > 0) f.Add("trae el BattleManager: ganaria al matar a todos");
+            if (p.GetComponentsInChildren<Soldier>(true).Any(s => s.Team == TeamId.Player)) f.Add("trae soldados: la escuadra la pone cada modo");
+            if (p.GetComponentsInChildren<Component>(true).Any(c => c == null)) f.Add("tiene componentes perdidos");
+            var s2 = p.GetComponent<SistemasDeCampana>();
+            if (s2.prefabAliado == null || s2.prefabEnemigo == null) f.Add("sin los prefabs de soldado");
+            return f;
+        }
+
+        // Los cuatro son soldados de la fabrica, con su clase, y los infectados son rivales que las balas y la mira de siempre encuentran.
+        [Coherencia("SAL-ESCUADRA-01")]
+        static List<string> SalEscuadra() => SalConCapitulo((n, f) =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var s = n.Supervivientes[i];
+                if (!s.EsSoldado || s.Salud != s.Cuerpo.Health) { f.Add(s.Nombre + ": no es un soldado"); continue; }
+                if (s.Cuerpo.Clase != SalNegraDirector.Clases[i]) f.Add(s.Nombre + ": clase " + s.Cuerpo.Clase);
+                if (s.GetComponent<CharacterController>() != null || s.GetComponent<CuerpoDeSuperviviente>() != null) f.Add(s.Nombre + ": arrastra el cuerpo viejo");
+                if (ActorRegistry.FindById(s.Cuerpo.Id) != s.Cuerpo) f.Add(s.Nombre + ": no esta en el registro");
+            }
+            var inf = n.Horda.Aparecer(n.Supervivientes[0].transform.position + Vector3.forward * 6f);
+            var a = inf.Anfitrion;
+            if (a == null || a.Team != TeamId.Enemy || inf.Id != a.Id) { f.Add("el infectado no es un rival"); return; }
+            if (!ActorRegistry.All.Contains(a)) f.Add("el infectado vivo no esta en el registro");
+            if (Mathf.Abs(a.transform.position.y - inf.transform.position.y - SoldierMotor.PivoteSobrePiso) > 0.01f) f.Add("el blanco no esta a la altura del pecho");
+            inf.Alerta = false;
+            inf.Salud.TakeDamage(10, n.Supervivientes[0].Cuerpo.Id);
+            if (!inf.Alerta) f.Add("un tiro no lo despierta");
+            inf.Salud.TakeDamage(1, n.Supervivientes[0].Cuerpo.Id, true);
+            if (inf.Salud.IsAlive) f.Add("un tiro en la cabeza no tumba al infectado comun");
+            inf.Retirar();
+            if (ActorRegistry.All.Contains(a)) f.Add("el infectado guardado sigue en el registro");
+            var c = n.CrearCampanero(n.Supervivientes[0].transform.position + Vector3.forward * 9f);
+            c.Salud.TakeDamage(30, n.Supervivientes[0].Cuerpo.Id, true);
+            if (!c.Salud.IsAlive) f.Add("un tiro en la cabeza mata de una a un especial");
+        });
+
+        // Caer, desangrarse, levantarse por el camino de la campana y morir a la tercera; el que vuelve en el refugio vuelve entero.
+        [Coherencia("SAL-CAIDA-01")]
+        static List<string> SalCaida() => SalConCapitulo((n, f) =>
+        {
+            var s = n.Supervivientes[1];
+            void Tumbar() { s.Salud.TakeDamage(100000, -1); s.Paso(0.05f); }
+            for (int vez = 1; vez <= 2; vez++)
+            {
+                Tumbar();
+                if (s.Estado != EstadoDeSuperviviente.Caido || s.Cuerpo.RestoDeCaida <= 0f) f.Add($"caida {vez}: {s.Estado}, reloj {s.Cuerpo.RestoDeCaida:0.0}");
+                float antes = s.Desangre; s.Paso(1f);
+                if (s.Desangre >= antes) f.Add("no se desangra");
+                antes = s.Desangre; s.Cuerpo.Auxilio = 0.5f; s.Paso(0.1f);
+                if (s.Desangre < antes) f.Add("se desangra mientras lo levantan");
+                if (!Reanimacion.Ejecutar(s.Cuerpo, 0.5f)) f.Add("el auxilio de la campana no lo levanta");
+                s.Paso(0.05f);
+                if (!s.EnPie || s.Cuerpo.RestoDeCaida >= 0f) f.Add($"levantado {vez}: {s.Estado}");
+            }
+            Tumbar();
+            if (s.Estado != EstadoDeSuperviviente.Muerto || Reanimacion.Ejecutar(s.Cuerpo)) f.Add("a la tercera caida todavia se lo puede levantar");
+            s.Reponer(n.Salidas[1].position, SupervivienteZombi.VidaMaxima);
+            if (!s.EnPie || !s.Salud.IsAlive || s.Caidas != 0) f.Add("el rescatado no vuelve entero");
+            var otro = n.Supervivientes[2];
+            otro.Salud.TakeDamage(100000, -1); otro.Paso(0.05f);
+            for (int i = 0; i < 100 && !otro.Salud.IsAlive; i++) otro.Reanimar(0.05f);
+            otro.Paso(0.05f);
+            if (!otro.EnPie) f.Add("un companero no lo levanta");
+        });
+
+        // Con un bulto o agarrado no se tira ni se camina; el puesto 0 es siempre el de quien maneja la persona y el elenco vuelve a su orden.
+        [Coherencia("SAL-MANDO-01")]
+        static List<string> SalMando() => SalConCapitulo((n, f) =>
+        {
+            var s = n.Supervivientes[0];
+            s.Cargando = true; s.Paso(0.05f);
+            if (!s.Cuerpo.Weapon.Trabada || s.Cuerpo.Weapon.TryFire(s.transform.position + Vector3.up, Vector3.forward)) f.Add("tira con las manos ocupadas");
+            if (s.Cuerpo.Motor.FactorDeBuff >= 1f) f.Add("no va mas despacio con el bulto");
+            s.Cargando = false; s.Paso(0.05f);
+            if (s.Cuerpo.Weapon.Trabada || s.Cuerpo.Motor.FactorDeBuff != 1f) f.Add("soltado el bulto sigue trabado");
+            var z = n.CrearAnzuelo(s.transform.position + Vector3.forward * 8f);
+            s.Agarrado(z); s.Paso(0.05f);
+            if (s.Cuerpo.Motor.MoveSpeed != 0f) f.Add("agarrado camina");
+            s.Soltado(z); s.Paso(0.05f);
+            if (s.Cuerpo.Motor.MoveSpeed <= 0f) f.Add("suelto no camina");
+
+            var elias = n.Supervivientes[3];
+            n.TomarMando(elias);
+            if (n.Supervivientes[0] != elias || elias.Jugador != 0 || s.Jugador != 3 || n.Lider() != elias) f.Add("cambiar de cuerpo no cambia el puesto");
+            n.OrdenarElenco();
+            for (int i = 0; i < 4; i++) if (n.Supervivientes[i].Nombre != NivelZombi.Nombres[i] || n.Supervivientes[i].Jugador != i) f.Add("el elenco no vuelve a su orden: " + n.Supervivientes[i].Nombre);
+        });
+
+        // Los companeros van adonde los necesita el puzle, auxilian y entran al refugio con las ordenes de siempre.
+        [Coherencia("SAL-COMPANEROS-01")]
+        static List<string> SalCompaneros() => SalConCapitulo((n, f) =>
+        {
+            var m = new MandoDeCompaneros(n, () => default);
+            var caido = n.Supervivientes[0];
+            caido.Salud.TakeDamage(100000, -1); caido.Paso(0.05f);
+            int van = 0, usan = 0;
+            for (int i = 1; i < 4; i++)
+            {
+                var c = m.Comandar(i, null, 0.05f);
+                if (n.Supervivientes[i].Cuerpo.Brain.State == AiState.MovingToOrder) van++;
+                if (c.Usar) usan++;
+            }
+            if (van + usan != 1) f.Add($"al caido van {van} y lo levantan {usan}: tiene que ir uno solo");
+            var cerca = n.Supervivientes[2];
+            cerca.Teletransportar(caido.transform.position + Vector3.right * 1.2f);
+            if (!m.Comandar(2, null, 0.05f).Usar) f.Add("el que esta al lado no lo levanta");
+            if (!cerca.Cuerpo.Motor.Retenido) f.Add("se mueve mientras lo levanta");
+        });
+
+        [Coherencia("SAL-MINIMAPA-01")]
+        static List<string> SalMinimapa()
+        {
+            var f = new List<string>();
+            for (int i = 1; i <= ModoZombi.CantidadDeCapitulos; i++)
+                if (Resources.Load<GameObject>(FondoDeMinimapa.Carpeta + ModoZombi.Escena(i)) == null) f.Add("capitulo " + i + " sin mapa: correr MinimapaHorneado.CorrerSalNegra");
+            return f;
+        }
+    }
+}
