@@ -1,9 +1,6 @@
 # Linea base por escena del plan §13 (la de E0 nunca se midio: es la primera completa, de sub06). CPU sin dibujar, Editor en Play.
 # Congelada: solo se cambia a proposito, con el motivo en el commit. Medida sobre:
 # commit 2ec99a9e · 2026-12-27 17:04 UTC · CPU sin dibujar, Editor en Play (ver rendimiento.md)
-# base_propia rts 7f3a03f2 · 2026-12-28: sub15 (b8576160) adelanto a proposito el primer ataque NORMAL de 360 a 240 s, donde empieza el tramo medido.
-#   Antes media la partida sin combate; ahora mide el primer ataque. No es mas debil: igual con igual (2ec99a9e con ataque a 240 s contra 5cfcfb72, 10 pares)
-#   p50 3,43 -> 3,85 ms (+12 %, dentro del +15 %), igual costo por unidad viva; el umbral no cambia.
 escenario	ms_p50	ms_p95	ms_max	gc_media	gc_p50	gc_max	abrir_ms	recarga_ms	cuadros	gc_nuevos	vivos	nav_pedidos	nav_rehechos
 tutorial	1.68	1.90	10.61	970	727	14505	315	516	600	0	4	0	0
 gameplay	2.77	3.26	9.42	919	506	50293	421	1564	600	0	44	0	0
@@ -22,7 +19,7 @@ olas_estacion	1.04	1.27	9.81	171	114	6273	104	400	600	0	6	0	0
 olas_playa	0.83	1.07	6.77	168	114	6290	109	408	600	0	4	0	0
 olas_represa	0.81	1.05	6.39	164	114	6290	103	378	600	0	5	0	0
 moba	0.84	1.02	8.06	574	98	23075	82	305	600	517	71	0	0
-rts	4.14	8.13	108.60	9470	878	1466686	118	528	600	907	51	0	0
+rts	2.84	4.42	10.90	2493	1786	68751	83	446	600	515	48	0	0
 secuencia_moto	0.51	0.74	28.61	164	34	5332	77	471	600	113	0	0	0
 secuencia_lancha	0.70	1.04	23.12	438	34	52288	76	380	600	387	0	0	0
 secuencia_artillero	0.42	0.63	20.95	193	34	35920	72	433	600	143	0	0	0
