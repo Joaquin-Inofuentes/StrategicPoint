@@ -169,7 +169,7 @@ namespace SP.Red
             if (v == null || v.IsDestroyed || dir.sqrMagnitude < 0.5f || v.RoleOf(s) != (canon ? VehicleSeatRole.Gunner : VehicleSeatRole.Passenger1)) return;
             var arma = canon ? v.TorretaCanon : v.TorretaMetralleta;
             if (arma == null || (boca - v.transform.position).sqrMagnitude > 900f) return;
-            float ahora = Time.unscaledTime;
+            float ahora = Ahora;
             i.MargenDeCanon = Mathf.Min(canon ? 1.5f : 8f, i.MargenDeCanon + (ahora - i.UltimoCanon) / Mathf.Max(0.03f, arma.EffectiveCooldown) * 1.2f);
             i.UltimoCanon = ahora;
             if (i.MargenDeCanon < 1f) { TirosRechazados++; return; }

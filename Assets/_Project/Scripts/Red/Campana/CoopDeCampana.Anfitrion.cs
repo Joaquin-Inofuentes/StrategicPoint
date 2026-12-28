@@ -138,9 +138,9 @@ namespace SP.Red
                 case P.Cuchillo: if (s != null && s.Health.IsAlive) s.Weapon.TryMelee(); break;
                 case P.Revivir:
                     if (s != null && s.Health.IsAlive && porNumero.TryGetValue(r.ReadUInt16(), out var caido) && caido.Soldado != null
-                        && Vector3.Distance(caido.T.position, s.transform.position) < 5f && Time.unscaledTime - i.RelojDeRevivir > 1.5f)
+                        && Vector3.Distance(caido.T.position, s.transform.position) < 5f && Ahora - i.RelojDeRevivir > 1.5f)
                     {
-                        i.RelojDeRevivir = Time.unscaledTime;
+                        i.RelojDeRevivir = Ahora;
                         Reanimacion.Ejecutar(caido.Soldado);
                     }
                     break;
@@ -151,7 +151,7 @@ namespace SP.Red
         {
             Descubrir(false);
             MandarAltas(cuerpos);   // tambien vacia (MOBA): es la senal de que ya esta al dia
-            var cambios = catalogo.Cambios(true, Time.unscaledTime);
+            var cambios = catalogo.Cambios(true, Ahora);
             if (cambios != null) Avisar(E.Cambios, w => w.Write(cambios));
             MandarAsientos(true);
             objetivoMandado = null; modoMandado = null; relojDeModo = 0f;
@@ -192,7 +192,7 @@ namespace SP.Red
             if (!s.Health.IsAlive || dir.sqrMagnitude < 0.5f || (boca - s.transform.position).sqrMagnitude > 25f) { TirosRechazados++; return; }
             Equipar(s, arma);
             // La cadencia la lleva la maquina del invitado; aca se aceptan rafagas juntas por la red, no mas tiros de los que da el arma.
-            float ahora = Time.unscaledTime, cadencia = Mathf.Max(0.02f, WeaponCatalog.Get(arma).Cooldown);
+            float ahora = Ahora, cadencia = Mathf.Max(0.02f, WeaponCatalog.Get(arma).Cooldown);
             i.Margen = Mathf.Min(6f, i.Margen + (ahora - i.UltimoTiro) / cadencia * 1.15f);
             i.UltimoTiro = ahora;
             if (i.Margen < 1f) { TirosRechazados++; return; }
@@ -342,7 +342,7 @@ namespace SP.Red
             MandarAsientos(false);
             for (int j = 1; j < invitados.Length; j++)
                 if (invitados[j] != null && invitados[j].AvisarLugar) { invitados[j].AvisarLugar = false; if (invitados[j].Suyo?.T != null) MandarLugar(j, invitados[j]); }
-            var cambios = catalogo.Cambios(false, Time.unscaledTime);
+            var cambios = catalogo.Cambios(false, Ahora);
             if (cambios != null) Avisar(E.Cambios, w => w.Write(cambios));
             if (tiros.Count > 0)
             {

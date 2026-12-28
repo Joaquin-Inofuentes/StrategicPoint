@@ -70,7 +70,7 @@ namespace SP.Red
             }
             var c = a.miCuerpo != null && a.miCuerpo.Soldado != null && a.miCuerpo.Soldado.Id == tirador ? a.DeSoldado(blanco) : null;
             if (c == null || !blanco.Health.IsAlive) return true;
-            c.MiGolpe = Time.unscaledTime;
+            c.MiGolpe = Ahora;
             a.Pedir(P.Golpe, w => { w.Write(c.Numero); w.Write((ushort)Mathf.Clamp(dano, 0, 65535)); w.Write(mortal); });
             return true;
         }
@@ -88,7 +88,7 @@ namespace SP.Red
             {
                 if (miCuerpo != null && miCuerpo.Soldado != null && e.AttackerId == miCuerpo.Soldado.Id) Pedir(P.Cuchillo, null);
             }));
-            ObjectiveDiamondMarker.Crear(() => puntoDelObjetivo);
+            if (Application.isPlaying) ObjectiveDiamondMarker.Crear(() => puntoDelObjetivo);
         }
 
         void PasoDeInvitado(float dt)
@@ -165,6 +165,7 @@ namespace SP.Red
                 {
                     if (deCarga == carga) return;
                     carga = deCarga; preparada = false;
+                    if (!Application.isPlaying) return;   // comprobaciones: la escena la abren ellas
                     MisionActiva.Elegir(Libreta.Por(r.ReadInt16()));
                     SceneLoader.CargarDirecto(r.ReadString());
                     return;
@@ -189,7 +190,7 @@ namespace SP.Red
                 case E.Bajas:
                     int b = r.ReadUInt16();
                     for (int k = 0; k < b; k++)
-                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { if (ido == miCuerpo) miCuerpo = null; ido.T.gameObject.SetActive(false); Destroy(ido.T.gameObject); }
+                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { if (ido == miCuerpo) miCuerpo = null; ido.T.gameObject.SetActive(false); if (Application.isPlaying) Destroy(ido.T.gameObject); else DestroyImmediate(ido.T.gameObject); }
                     break;
                 case E.Cambios: catalogo.Aplicar(r); break;
                 case E.Tiros:
@@ -314,7 +315,7 @@ namespace SP.Red
             else if (clase >= 2)
             {
                 var giro = Quaternion.Euler(0f, rumbo, 0f);
-                var go = clase == 2 ? gente.Crear(nombre, lugar, giro) : fauna.Crear(nombre, lugar, giro);
+                var go = clase == 2 ? (gente ??= new FabricaCiviles()).Crear(nombre, lugar, giro) : (fauna ??= new FabricaAnimales()).Crear(nombre, lugar, giro);
                 if (go == null) return;
                 t = go.transform;
                 if (clase == 2) { c.Civil = go.GetComponent<CivilVida>(); c.Civil.AutoPaso = false; c.Civil.Salud.Initialize(c.Civil.Salud.ActorId, vida); }
@@ -336,8 +337,8 @@ namespace SP.Red
             cuerpos.Add(c); porNumero[numero] = c; porCuerpo[t] = c;
         }
 
-        readonly FabricaCiviles gente = new FabricaCiviles();
-        readonly FabricaAnimales fauna = new FabricaAnimales();
+        // Leen Resources: no pueden crearse en el constructor (en el Editor revienta y el componente queda a medias).
+        FabricaCiviles gente; FabricaAnimales fauna;
 
         static GameObject MoldeDeSoldado(TeamId bando, RoleType rol)
         {
@@ -405,7 +406,7 @@ namespace SP.Red
                 Copiando = true;
                 using var r = new BinaryReader(new MemoryStream(datos));
                 if (r.ReadByte() != carga) return;
-                float ahora = Time.unscaledTime;
+                float ahora = Ahora;
                 if (ultimaFoto > 0f && FotosRecibidas > 20) RetrasoMaximo = Mathf.Max(RetrasoMaximo, ahora - ultimaFoto);
                 ultimaFoto = ahora; FotosRecibidas++;
                 int n = r.ReadUInt16();

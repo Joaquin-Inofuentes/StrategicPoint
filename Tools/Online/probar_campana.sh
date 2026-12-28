@@ -4,7 +4,7 @@
 # TODO=1 muestra todos los hitos (quedan en Logs/online/<prueba>/<quien>.txt). Necesita el player de Tools/Linux/probar_red_local.sh (metodo SP.EditorTools.ConstruirRedLocal.Construir).
 P="$(cd "$(dirname "$0")/../.." && pwd)"; BIN="$P/Logs/redlocal/player/redlocal.x86_64"
 p=${1:-201}; n=${2:-2}; fin=${3:-invitado}; seg=${4:-40}
-D="$P/Logs/online/${p}_${n}_$fin${RED_ETIQUETA:-}"; rm -rf "$D"; mkdir -p "$D"
+D="$P/Logs/online/${p}_${n}_$fin${RED_ETIQUETA:-}"; rm -rf "$D"; mkdir -p "$D"; git -C "$P" describe --always --dirty > "$D/commit"
 quienes="anfitrion"; for ((i=1;i<n;i++)); do quienes="$quienes cliente$i"; done
 for q in $quienes; do
   timeout $((seg+400)) "$BIN" -batchmode -nographics -logFile "$D/$q.log" -redcampana $q -redsalida "$D" -redpartida "$p" -redjugadores "$n" -redfin "$fin" -redjugar "$seg" $RED_EXTRA >/dev/null 2>&1 &

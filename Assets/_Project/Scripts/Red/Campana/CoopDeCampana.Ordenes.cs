@@ -34,7 +34,7 @@ namespace SP.Red
             if (Copiando || !a.alDia || !a.preparada || s == null || s.Team != TeamId.Player || s == a.MiSoldado || CampanaEnRed.EsDeOtroJugador(s)) return true;
             var c = a.DeSoldado(s);
             if (c == null) return true;
-            float ahora = Time.unscaledTime;
+            float ahora = Ahora;
             if (s == a.ultimoOrdenado && que == a.ultimaOrden && (punto - a.ultimoPunto).sqrMagnitude < 0.04f && ahora - a.relojDeOrden < SegundosEntreRepetidas) return true;
             a.ultimoOrdenado = s; a.ultimaOrden = que; a.ultimoPunto = punto; a.relojDeOrden = ahora;
             ushort objetivo = blanco != null && a.porCuerpo.TryGetValue(blanco.transform, out var b) ? b.Numero : (ushort)0;

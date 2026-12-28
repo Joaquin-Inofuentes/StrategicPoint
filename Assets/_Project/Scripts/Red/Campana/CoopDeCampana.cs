@@ -27,8 +27,8 @@ namespace SP.Red
         const string Menu = "SC_MainMenu";
         const float PorMetro = 50f;   // 2 cm; alcanza hasta 655 m del centro
 
-        enum E : byte { Escena, Altas, Bajas, Cambios, Tiros, Explosion, Granada, Clips, Turno, Objetivo, Resultado, Corregir, Asientos, Canon, CorregirVehiculo, Modo, ModoAviso }
-        enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir, Golpe, Orden, OrdenDeVehiculo, Asiento, Canon, Modo }
+        public enum E : byte { Escena, Altas, Bajas, Cambios, Tiros, Explosion, Granada, Clips, Turno, Objetivo, Resultado, Corregir, Asientos, Canon, CorregirVehiculo, Modo, ModoAviso }
+        public enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir, Golpe, Orden, OrdenDeVehiculo, Asiento, Canon, Modo }
         [Flags] enum F : byte { Vivo = 1, Activo = 2, Agachado = 4, Corre = 8, Salta = 16 }   // los 3 bits altos: dueno + 1
 
         sealed class Cuerpo
@@ -91,6 +91,8 @@ namespace SP.Red
             }
         }
         public int CargaActual => carga;
+        static float Ahora => Application.isPlaying ? Time.unscaledTime : relojDeEditor;   // fuera de Play el reloj de Unity no avanza
+        static float relojDeEditor = 100f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { Activo = null; UltimoMotivo = ""; }
@@ -99,25 +101,41 @@ namespace SP.Red
         public static CoopDeCampana Iniciar()
         {
             if (Activo != null) Destroy(Activo.gameObject);
-            var go = new GameObject("CoopDeCampana");
-            DontDestroyOnLoad(go);
-            var c = go.AddComponent<CoopDeCampana>();
+            var c = Armar(Sesion.Red);
+            DontDestroyOnLoad(c.gameObject);
+            SceneManager.sceneLoaded += c.AlCargar;
+            Application.runInBackground = true;
+            while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
+            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
+            return c;
+        }
+
+        // Sin cargar escenas: tambien lo usan las comprobaciones del Editor, que llaman a AbrirEscena, Cuadro y Desarmar a mano.
+        public static CoopDeCampana Armar(SesionEnRed sesion)
+        {
+            var c = new GameObject("CoopDeCampana").AddComponent<CoopDeCampana>();
             Activo = c;
-            c.red = Sesion.Red;
+            c.red = sesion;
             c.red.EsperaParaCortar = SesionEnRed.SilencioAlCargar;
             UltimoMotivo = "";
-            Application.runInBackground = true;
             c.red.AlRecibirEvento = c.AtenderEvento;
             c.red.AlRecibirEstado = c.AtenderFoto;
             c.red.AlRecibirPedido = (j, d) => { try { c.AtenderPedido(j, d); } catch (Exception e) when (EsDeLectura(e)) { Debug.LogWarning("[Red] pedido ilegible: " + e.Message); } };
             c.red.AlEntrar = c.Entro;
             c.red.AlSalir = c.Salio;
-            SceneManager.sceneLoaded += c.AlCargar;
             GameLog.Line($"[Red] empieza la campana en cooperativo, puesto {c.red.JugadorLocal}");
-            while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
-            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
             return c;
         }
+
+        public void AbrirEscena(Scene escena) => AlCargar(escena, LoadSceneMode.Single);
+        public void Cuadro(float dt)
+        {
+            relojDeEditor += dt;
+            Update_(dt);
+            if (cerrando || !preparada) return;
+            if (red.EsAnfitrion) CierreDeAnfitrion(dt); else CierreDeInvitado(dt);
+        }
+        public void Desarmar() { OnDestroy(); DestroyImmediate(gameObject); }
 
         void OnDestroy()
         {
@@ -162,10 +180,11 @@ namespace SP.Red
             Destroy(gameObject);
         }
 
-        void Update()
+        void Update() => Update_(Time.unscaledDeltaTime);
+
+        void Update_(float dt)
         {
             if (cerrando) return;
-            float dt = Time.unscaledDeltaTime;
             red.Paso(dt);
             if (red.Estado == EstadoDeSala.Terminada)
             {
