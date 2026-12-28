@@ -93,7 +93,8 @@ namespace SP.EditorTools
         }
 
         static int cuadros, ultimoCuadroDeJuego = -1;
-        static double empezoReal;
+        static double empezoReal, proximoLatido;
+        static int cuadroDelLatido;
         static float inicio = -1f, faseDesde, segundoDesde, ultimaOrden, trabadoDesde;
         static string fase = "";
         static DirectorDeNivelBase nivel;
@@ -133,7 +134,8 @@ namespace SP.EditorTools
 
             var driver = PlayerInputDriver.Activo;
             var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
-            if (nivel == null) nivel = UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
+            if (nivel == null)   // el de Dominio sigue en la escena, apagado, cuando corre una mision de la libreta
+                nivel = Pendientes().Count > 0 ? UnityEngine.Object.FindAnyObjectByType<SP.Campana.DirectorDeMision>() : UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
             if (mision == null) mision = MisionDirector.Instancia;
             // Al ganar, el Nivel 1 le saca el soldado al jugador (cinematica): el final se mira antes de exigir soldado.
             bool gano = nivel != null ? nivel.Terminado && nivel.Victoria : mision != null && mision.Fase == FaseDeMision.Victoria;
@@ -163,6 +165,11 @@ namespace SP.EditorTools
                 posDelSegundo = posDeTrabado = yo.transform.position;
             }
 
+            if (EditorApplication.timeSinceStartup > proximoLatido)
+            {
+                Debug.Log($"[Piloto] {fase} t={Time.time - inicio:0} s de juego, {Time.frameCount - cuadroDelLatido} cuadros en {EditorApplication.timeSinceStartup - proximoLatido + 20:0} s");
+                proximoLatido = EditorApplication.timeSinceStartup + 20; cuadroDelLatido = Time.frameCount;
+            }
             Proteger();
             string ahora = nivel != null ? nivel.Clave : "N1/" + mision.Fase;
             if (ahora != fase)
