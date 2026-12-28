@@ -23,11 +23,12 @@ namespace SP.Red
 
         IEnumerator MandosDelAnfitrion()
         {
-            int antes = Coop.OrdenesPedidas;
+            int antes = Coop.OrdenesPedidas; bool hayAliado = false;
+            foreach (var x in ActorRegistry.All) hayAliado |= Libre(x);
             Proteger(true);   // se prueban los mandos, no el combate
             File.WriteAllText(Ruta("ordenes.txt"), "");
             yield return Esperar(() => File.Exists(Ruta("ordenes_listo.txt")), 45f, false);
-            Ver(Coop.OrdenesPedidas > antes, $"ordenes del invitado cumplidas en el anfitrion: {Coop.OrdenesPedidas - antes}");
+            Ver(Coop.OrdenesPedidas > antes || !hayAliado, $"ordenes del invitado cumplidas en el anfitrion: {Coop.OrdenesPedidas - antes}");
 
             var dominio = DominioDirector.Activo;
             if (dominio != null)

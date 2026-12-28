@@ -20,6 +20,24 @@ Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot mane
 | Sal Negra, capítulo 1 | 2 | completo, réplicas idénticas | 189 bajas |
 | Sal Negra, capítulo 2 | 2 | completo, réplicas idénticas (una corrida anterior no llegó al final: los bots se trabaron en el armero) | 100 bajas |
 
+### Modos (segunda tanda, misma fecha)
+Cada modo usa la misma capa de red: solo agrega cómo se escribe su estado (`IModoEnRed`).
+
+| Partida | Jugadores | Resultado |
+|---|---|---|
+| 401 Puestos, Cruce de Caminos | 2 | en verde: marcador, banderas, créditos y compra del invitado |
+| 402 Puestos, Bruma | 3 | en verde (con tres personas no queda aliado libre para probar las órdenes) |
+| 403 Bandera, Paso del Río | 2 | en verde |
+| 404 Bandera, La Cantera | 2 | en verde (dos corridas anteriores fallaron porque el tanque o el aliado de la prueba murieron en combate; ahora se los protege) |
+| 405 RTS en equipo (los dos mandan el azul contra la máquina) | 2 | en verde: mover, entrenar, construir, final y revancha |
+| 407 RTS duelo (uno contra otro) | 2 | en verde |
+| 409 MOBA | 2 y 4 | en verde; una partida entera hasta el final (754 s de juego) quedó idéntica en las dos máquinas: 376 sumas de control iguales, 0 distintas |
+
+Los mapas 406 y 408 (RTS, Cantera Roja) usan el mismo código que 405 y 407 y no se corrieron.
+
+### Mandos del invitado
+Probado en 201, 202, 401 y 403: el invitado manda a un aliado a un punto y va; sube a un vehículo, lo maneja, pasa al cañón, tira y se baja. El vehículo avanzó lo mismo en las dos máquinas (20 a 79 m). En 304, el anfitrión tocó SIGUIENTE MISIÓN y el invitado lo siguió a la misión 4.
+
 En cada partida de campaña se revisó: crear sala, entrar con código, movimiento, daño del invitado contado por el anfitrión, objetivos, victoria, REINTENTAR con el invitado siguiendo al anfitrión, y salida del invitado (su soldado vuelve a la IA) o del anfitrión (los invitados vuelven al menú con el motivo). La caída del invitado, seguir jugando con otro soldado y reanimar a un caído pasaron en 203, 204, 301 y 307; en las demás no siempre quedaban aliados vivos para probarlo.
 
 **Ojo:** los objetivos que los bots no terminaron se completaron *a la fuerza* para llegar a la victoria. Prueba que la red los replica, no que cada misión se pueda ganar de a dos.
@@ -27,7 +45,7 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 ## Números
 - Otros soldados, civiles y animales: 0,01 a 0,11 m de diferencia mediana entre pantallas; 95 % por debajo de 0,9 m.
 - Retardo de lo que se ve: unos 300 ms; ida y vuelta, unos 370 ms. Es **desde este contenedor y por WebSocket**; por UDP y desde Argentina debería ser menor, sin medir.
-- Tráfico del anfitrión: 3 a 18 KB por segundo, sin contar la envoltura de Fusion.
+- Tráfico del anfitrión, sin contar la envoltura de Fusion: 3 a 18 KB por segundo en campaña, Puestos y Bandera; unos 3 en RTS y menos de 1 en MOBA.
 - Cuadro: mediana 16,7 ms (tope de 60 por segundo), **sin dibujar nada**. El costo gráfico en red no está medido.
 
 ## Qué falta o no se probó
@@ -36,15 +54,18 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - Windows, WebGL y celulares.
 - Los capítulos 3 a 7 de Sal Negra y las otras dos arenas, sobre Photon.
 - Las demás misiones de La Libreta: usan los mismos cuatro mapas y el mismo director.
-- El tramo en tanque de Operación Cuartel con un invitado: qué ve cuando la misión sube a su soldado.
+- La fuga en tanque de Operación Cuartel con un invitado. Se cambió para que maneje la IA y no la persona, pero ese tramo no se jugó en red.
+- MOBA entre sistemas distintos (por ejemplo, Windows contra WebGL). Cada máquina simula por su cuenta: si los decimales dieran distinto, el juego lo detecta y avisa, pero no lo corrige.
+- Los paneles de Puestos, Bandera, RTS y MOBA en la pantalla de un invitado: corren sin errores, nadie los miró.
 - Paneles, cargas y granadas usados por el invitado: están programados, sin prueba propia.
 
 ## Límites conocidos
-- El invitado no puede manejar vehículos ni dar órdenes a la escuadra: lo hace el anfitrión.
+- La escuadra es de todos: si dos personas mandan al mismo soldado, vale la última orden.
+- Pedir curación al médico y demoler siguen siendo solo del anfitrión.
 - Las cinemáticas de apertura se saltan.
 - Si se va el anfitrión, termina la partida.
 - El movimiento y los aciertos los decide la máquina de cada uno y el anfitrión solo revisa límites. Está pensado para jugar con amigos, no contra tramposos.
-- Dominio, Bandera, RTS y MOBA no tienen online todavía.
+- En el MOBA, el cuarto jugador va del lado rival (los equipos son de tres). Si la partida se desincroniza hay que salir y volver a entrar.
 
 ## Repetir las pruebas
 ```bash
@@ -54,4 +75,16 @@ Tools/Online/tanda.sh "203 2 invitado 30" "301 4 anfitrion 20"     # partida, ju
 ```
 Con UDP disponible: `RED_EXTRA=-redphoton Tools/Online/tanda.sh ...`. Sin Photon: `RED_EXTRA=" " Tools/Online/probar_campana.sh 203`.
 
-**Duplicar el editor:** la sesión de Arena Duel no usó ninguna librería para eso, y acá tampoco: se prueba con varios procesos del juego. Para probar a mano, armá el juego y abrilo dos veces. Multiplayer Play Mode (Unity) y ParrelSync hacen algo parecido dentro del editor, pero no los probé en Unity 6000.6.
+Agregá `-redmandos` a `RED_EXTRA` para probar órdenes, compra y vehículos; `-redapuro 10` corre un MOBA entero.
+
+Números de partida: 1 a 7 Sal Negra, 101 a 103 olas, 201 a 205 misiones clásicas, 301 en adelante La Libreta, 401 y 402 Puestos, 403 y 404 Bandera, 405 y 406 RTS en equipo, 407 y 408 RTS duelo, 409 MOBA.
+
+## Probarlo en tu PC con el editor duplicado
+Unity 6000.6 trae **Multiplayer Play Mode** (Windows y macOS) y ya quedó sumado al proyecto. No hace falta ParrelSync ni copiar la carpeta. En este contenedor (Linux) solo comprobé que el paquete se instala y el proyecto compila; el uso en Windows no está probado.
+
+1. Instalá Photon una vez (`Docs/ACTIVAR_PHOTON.md`). Sin Photon, cada editor tiene su red simulada y no se ven entre sí.
+2. Abrí `Window > Play Mode > Scenarios`, tocá **+** para crear un escenario, dejá marcado **Editor** y sumá uno en **Additional Editor Instances** con su **+** (hasta 4 editores en total). La primera vez tarda, porque arma la copia en `Library/VP`.
+3. Elegí ese escenario en el desplegable que está al lado del botón Play, abrí `SC_MainMenu` y dale Play: arrancan los dos.
+4. En la primera: MODOS > COOPERATIVO > elegí la partida con OTRO MODO y OTRA PARTIDA > CREAR SALA. En la segunda: escribí el código y ENTRAR CON CODIGO. Después, EMPEZAR en la primera.
+
+Si la PC no da para dos editores: armá el juego y abrilo dos veces.

@@ -61,7 +61,7 @@ namespace SP.Red
             // Sin pantalla no hay teclado y PlayerInputDriver no corre (camara de muerte, cambio de soldado): se pone uno que nadie aprieta.
             if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             if (UnityEngine.InputSystem.Mouse.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
-            Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
+            Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception && !(m.Contains("Instancing is not supported") && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
             limite = Time.realtimeSinceStartup + segundosDeJuego + 420f;
             if (!Hay("-redphoton")) Salas.Servicio = new SalasLocales();
             else if (Salas.Servicio.EsSimulado) { Ver(false, "Photon instalado (define SP_FUSION)"); Terminar(); yield break; }
