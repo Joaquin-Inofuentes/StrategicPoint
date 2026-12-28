@@ -67,6 +67,12 @@ namespace DaVinci.VFXFinal.Composition
         private ViewRegistry _registry;
         private Transform _poolRoot;
 
+        /// <summary>
+        /// Sale desde <c>OnDestroy</c>, antes de cerrar el ámbito: lo que alguien de afuera suscribió a sus buses se suelta
+        /// acá (Unity destruye este componente antes que a los que se agregaron después en el mismo objeto).
+        /// </summary>
+        public event Action Destroying;
+
         public Scope Scope => _scope;
 
         public bool IsBuilt => _scope != null;
@@ -204,6 +210,11 @@ namespace DaVinci.VFXFinal.Composition
 
         private void OnDestroy()
         {
+            if (_scope != null && Destroying != null)
+            {
+                Step(_scope.Log, "avisar que se destruye", Destroying);
+            }
+
             Teardown(true);
         }
 

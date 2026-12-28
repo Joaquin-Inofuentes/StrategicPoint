@@ -10,7 +10,10 @@ namespace SP.UI
     public static partial class PanelAjustesExtra
     {
         public const string BotonContenido = "Contenido", BotonClima = "ClimaEnNiveles", BotonTormenta = "TormentaDeCuenca",
-            BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales";
+            BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales",
+            BotonPlaga = "PlagaEnSalNegra", BotonFauna = "FaunaEnNiveles", BotonGalerias = "GaleriasDeCatalogos",
+            BotonEfectosMil = "EfectosDelCatalogo", BotonDecoradoMil = "DecoradoDelCatalogo",
+            BotonPoligonoMil = "PoligonoDePiezas";
 
         static void PrepararContenido(RectTransform panel)
         {
@@ -31,6 +34,13 @@ namespace SP.UI
             Interruptor(BotonBestiarioZombi, "BESTIARIO EN SAL NEGRA *", () => SP.Bestiario.BestiarioEnCampana.Activo = !SP.Bestiario.BestiarioEnCampana.Activo);
             Interruptor(BotonBestiarioSoldados, "BESTIARIO EN DOMINIO *", () => SP.Bestiario.NeutralesDeBestiario.Activo = !SP.Bestiario.NeutralesDeBestiario.Activo);
             Interruptor(BotonIa, "IA TACTICA DE OFICIALES", () => SP.Ai.Goap.InterruptorGoap.Opcion = !SP.Ai.Goap.InterruptorGoap.Opcion);
+            Interruptor(BotonPlaga, "LA PLAGA EN SAL NEGRA", () => SP.Vida.Plaga.PlagaEnJuego.Activa = !SP.Vida.Plaga.PlagaEnJuego.Activa);
+            Interruptor(BotonFauna, "FAUNA", () => SP.Vida.Fauna.FaunaDeNivel.Activo = !SP.Vida.Fauna.FaunaDeNivel.Activo);
+            Interruptor(BotonGalerias, "GALERIAS DE CATALOGOS", () => SP.Galerias.ListaDeGalerias.Activas = !SP.Galerias.ListaDeGalerias.Activas);
+            Interruptor(BotonEfectosMil, "EFECTOS DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Efectos = !SP.Mil.Juego.ContenidoMil.Efectos);
+            Interruptor(BotonDecoradoMil, "DECORADO DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Decorado = !SP.Mil.Juego.ContenidoMil.Decorado);
+            Boton(panel, font, BotonPoligonoMil, SP.Core.Loc.T("POLIGONO DE PIEZAS"), () => SP.Mil.Juego.PoligonoDePiezas.Abrir());
+            Poner(panel, BotonPoligonoMil, "ABRIR  >");
             Texto(panel, font, VistaDeContenido.Titulo, "CONTENIDO", 30, TextAnchor.MiddleCenter, EstiloDeAjustes.Dorado);
             Texto(panel, font, VistaDeContenido.Nota, SP.Core.Loc.T("* HASTA CERRAR EL JUEGO"), 15, TextAnchor.MiddleCenter, EstiloDeAjustes.Etiqueta);
             Boton(panel, font, VistaDeContenido.Volver, SP.Core.Loc.T("VOLVER"), () => vista.Mostrar(false));
@@ -65,6 +75,11 @@ namespace SP.UI
             Poner(panel, BotonBestiarioZombi, SiNo(SP.Bestiario.BestiarioEnCampana.Activo));
             Poner(panel, BotonBestiarioSoldados, SiNo(SP.Bestiario.NeutralesDeBestiario.Activo));
             Poner(panel, BotonIa, SiNo(SP.Ai.Goap.InterruptorGoap.Opcion));
+            Poner(panel, BotonPlaga, SiNo(SP.Vida.Plaga.PlagaEnJuego.Activa));
+            Poner(panel, BotonFauna, SiNo(SP.Vida.Fauna.FaunaDeNivel.Activo));
+            Poner(panel, BotonGalerias, SiNo(SP.Galerias.ListaDeGalerias.Activas));
+            Poner(panel, BotonEfectosMil, SiNo(SP.Mil.Juego.ContenidoMil.Efectos));
+            Poner(panel, BotonDecoradoMil, SiNo(SP.Mil.Juego.ContenidoMil.Decorado));
         }
     }
 
@@ -77,7 +92,8 @@ namespace SP.UI
         static readonly string[] Filas =
         {
             PanelAjustesExtra.BotonClima, PanelAjustesExtra.BotonTormenta, PanelAjustesExtra.BotonBestiarioZombi, PanelAjustesExtra.BotonBestiarioSoldados,
-            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales,
+            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonPlaga, PanelAjustesExtra.BotonFauna, PanelAjustesExtra.BotonEfectosMil, PanelAjustesExtra.BotonDecoradoMil,
+            PanelAjustesExtra.BotonPoligonoMil, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales, PanelAjustesExtra.BotonGalerias,
         };
 
         public bool Visible { get; private set; }

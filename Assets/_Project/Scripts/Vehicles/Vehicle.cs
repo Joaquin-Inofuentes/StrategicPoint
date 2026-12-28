@@ -783,7 +783,7 @@ namespace SP.Vehicles
                 }
                 // Bug #42 (14/12): "hay un soldado encima del tanque". El artillero de la metralleta quedaba de pie SOBRE el casco
                 // (feet a 1,3 m del origen). En un TANQUE el tirador va dentro de la escotilla: se oculta el cuerpo (la metralleta y el
-                // fuego siguen funcionando); en vehiculos abiertos (camioneta, jeep) se sigue viendo asomado como antes.
+                // fuego siguen funcionando); en vehiculos abiertos (camioneta, todoterreno) se sigue viendo asomado como antes.
                 if (EsTanque) soldier.SetBodyVisible(false);
                 mountAnimations.Remove(soldier);
                 mountTrueScale.Remove(soldier);

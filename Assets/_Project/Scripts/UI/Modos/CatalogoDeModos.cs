@@ -45,6 +45,7 @@ namespace SP.UI.Modos
                     SP.Ambiente.NivelAmbiente.EscenaDeVias, SP.Ambiente.NivelAmbiente.EscenaDeTemporal),
                 M("historia", "DIARIO DE HISTORIA", "Relee los capitulos y conoce a los personajes.", "DiarioButton", new Color(0.33f, 0.27f, 0.13f)),
                 M("bestiario", "BESTIARIO", "Mira los enemigos y sus trucos antes de enfrentarlos.", null, new Color(0.24f, 0.28f, 0.36f), SP.Bestiario.DesfileDeBestiario.Escena),
+                M("galerias", "GALERIAS", "Recorre y proba efectos, piezas, zombis y animales.", null, new Color(0.34f, 0.24f, 0.42f), SP.Galerias.VisorDeGaleria.Escena),
             };
         }
 

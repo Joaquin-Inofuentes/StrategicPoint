@@ -1,6 +1,6 @@
 
 ## Autor 01
-- `hesco` (grupo fortificacion, clase Prop/Modular, bioma militar): gaviones de malla rellenos, apilados
+- `gaviones` (grupo fortificacion, clase Prop/Modular, bioma militar): gaviones de malla rellenos, apilados
 - `alambre_puas` (grupo fortificacion, clase Prop/Modular, bioma militar): concertinas y alambradas con postes
 - `erizo_checo` (grupo fortificacion, clase Prop/Modular, bioma militar): obstaculos antitanque de vigas
 - `diente_dragon` (grupo fortificacion, clase Prop/Modular, bioma militar): piramides y bloques antitanque de hormigon

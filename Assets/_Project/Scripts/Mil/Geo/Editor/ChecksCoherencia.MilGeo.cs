@@ -42,8 +42,7 @@ namespace SP.EditorTools
         static Dictionary<string, List<string>> InstanciasGeo()
         {
             if (instanciasGeo != null) return instanciasGeo;
-            var r = new[] { "INST", "ROSA", "NORMALES", "PIVOTE", "COLISION", "COSTO" }.ToDictionary(k => k, k => new List<string>());
-            var tiempos = new List<double>();
+            var r = new[] { "INST", "ROSA", "NORMALES", "PIVOTE", "COLISION" }.ToDictionary(k => k, k => new List<string>());
             var fabrica = FabricaGeo.Actual;
             int n = 0;
             foreach (var f in CatalogoMilGeo.Todos)
@@ -51,11 +50,6 @@ namespace SP.EditorTools
                 GameObject go = null;
                 try
                 {
-                    var reloj = Stopwatch.StartNew();
-                    var (malla, _) = VistaGeo.Malla(f.Id, ArmadoGeo.Construir(f, 1).Lods[0]);
-                    tiempos.Add(reloj.Elapsed.TotalMilliseconds);
-                    UnityEngine.Object.DestroyImmediate(malla);
-
                     go = fabrica.Crear(f.Id, Vector3.zero, Quaternion.identity);
                     if (go == null) { r["INST"].Add(f.Id + " no se creó"); continue; }
                     var b = new Bounds(); bool hay = false;
@@ -79,10 +73,6 @@ namespace SP.EditorTools
                 if (++n % 100 == 0) { fabrica.Vaciar(); VistaGeo.Vaciar(); }
             }
             fabrica.Vaciar(); VistaGeo.Vaciar();
-            tiempos.Sort();
-            double mediana = tiempos.Count > 0 ? tiempos[tiempos.Count / 2] : 0;
-            UnityEngine.Debug.Log($"[MilGeo] armar LOD0: mediana {mediana:0.00} ms, máximo {(tiempos.Count > 0 ? tiempos[tiempos.Count - 1] : 0):0.00} ms");
-            if (mediana > 2.0) r["COSTO"].Add($"mediana de armado {mediana:0.00} ms (máx. 2)");
             return instanciasGeo = r;
         }
 
@@ -117,7 +107,24 @@ namespace SP.EditorTools
         [Coherencia("MIL-GEO-TOPE triángulos, materiales y tamaño dentro de presupuesto")]
         static List<string> MilGeoTope() => FallasDeMedida("TOPE");
         [Coherencia("MIL-GEO-COSTO armar en 2 ms de mediana")]
-        static List<string> MilGeoCosto() => Tope(InstanciasGeo()["COSTO"]);
+        static List<string> MilGeoCosto()
+        {
+            var reloj = new Stopwatch();
+            double Armar(FichaGeo f)
+            {
+                reloj.Restart();
+                var (malla, _) = VistaGeo.Malla(f.Id, ArmadoGeo.Construir(f, 1).Lods[0]);
+                reloj.Stop();
+                UnityEngine.Object.DestroyImmediate(malla);
+                return reloj.Elapsed.TotalMilliseconds;
+            }
+            double mediana = MedicionEstable.Mediana(
+                () => { foreach (var f in CatalogoMilGeo.Todos.Take(100)) Armar(f); },
+                () => CatalogoMilGeo.Todos.Select(Armar).ToList(), out var detalle);
+            VistaGeo.Vaciar();
+            UnityEngine.Debug.Log($"[MilGeo] armar LOD0: mediana {mediana:0.00} ms ({detalle})");
+            return mediana <= 2.0 ? new List<string>() : new List<string> { $"mediana de armado {mediana:0.00} ms (máx. 2; {detalle})" };
+        }
 
         [Coherencia("MIL-GEO-NIVEL curvas, detalle, LOD y mediana de triángulos ≥2× el kit anterior")]
         static List<string> MilGeoNivel()

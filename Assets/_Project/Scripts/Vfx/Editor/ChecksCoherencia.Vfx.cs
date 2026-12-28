@@ -462,10 +462,10 @@ namespace SP.EditorTools
         }
 
         // ---------- TOT-VFX-COSTO: en partida real, contra la medicion versionada ----------
-        // La medicion necesita Play: se hace con MedirEscenas (sub06), con y sin -vfxnuevosoff, y se guarda en este archivo
-        // (comandos en Docs/FASE_TOTAL/sub/sub18.md). CPU sin dibujo: no dice nada de la GPU.
+        // La medicion necesita Play: la hace MedirVfxPares (efectos si/no alternados dentro de una misma partida) y se guarda
+        // en este archivo. Pasa solo si el intervalo de 95 % queda entero en 0,5 ms o menos. CPU sin dibujo, no dice nada de GPU.
         public const string MedicionDeCosto = "Docs/FASE_TOTAL/vfx_costo.tsv";
-        static readonly string[] EscenasDeCosto = { "operacion", "dominio", "moba_tarde" };
+        static readonly string[] MedicionesDeCosto = { "operacion base", "operacion con_mil", "dominio base", "moba_tarde base" };
 
         [Coherencia("TOT-VFX-COSTO")]
         public static string TotVfx_Costo()
@@ -479,14 +479,18 @@ namespace SP.EditorTools
             foreach (var linea in lineas)
             {
                 var c = linea.Split('\t');
-                if (linea.StartsWith("#") || c.Length < 5 || c[0] == "escenario") continue;
+                if (linea.StartsWith("#") || c.Length < 13 || c[0] == "escenario") continue;
                 double N(int i) => double.Parse(c[i], System.Globalization.CultureInfo.InvariantCulture);
-                double d50 = N(3) - N(1), d95 = N(4) - N(2);
-                vistas.Add(c[0]);
-                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO {c[0]}: p50 {d50:+0.00;-0.00} ms, p95 {d95:+0.00;-0.00} ms");
-                if (d50 > 0.5 || d95 > 0.5) fallas.Add($"{c[0]}: los efectos suman p50 {d50:0.00} ms y p95 {d95:0.00} ms (tope 0,5)");
+                string id = c[0] + " " + c[1];
+                double mediana = N(3), bajo = N(4), alto = N(5);
+                vistas.Add(id);
+                UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO {id}: {mediana:F3} ms [{bajo:F3} ; {alto:F3}], {c[2]} pares");
+                // Guarda contra una medicion vacia: particulas en algun cuadro y, con el catalogo Mil, efectos suyos activos.
+                if (N(10) < 5 || (c[1] == "con_mil" && N(12) < 1)) fallas.Add($"{id}: casi sin efectos ({c[10]} % de cuadros con particulas, {c[12]} mil), no prueba nada");
+                if (bajo > 0.5) fallas.Add($"{id}: los efectos suman {mediana:F2} ms [{bajo:F2} ; {alto:F2}] (tope 0,5)");
+                else if (alto > 0.5) fallas.Add($"{id}: no se distingue del tope: {mediana:F2} ms [{bajo:F2} ; {alto:F2}]");
             }
-            foreach (var e in EscenasDeCosto) if (!vistas.Contains(e)) fallas.Add("falta medir " + e);
+            foreach (var m in MedicionesDeCosto) if (!vistas.Contains(m)) fallas.Add("falta medir " + m);
             return fallas.Count == 0 ? null : string.Join("; ", fallas);
         }
 

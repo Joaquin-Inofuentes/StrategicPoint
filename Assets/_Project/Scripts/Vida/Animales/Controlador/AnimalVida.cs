@@ -91,9 +91,22 @@ namespace SP.Vida.Fauna
         }
         public float Alcance => Mathf.Max(0.6f, Cuerpo.Largo * 0.75f) + 0.3f;
 
+        // Fauna de paisaje: lejos de la camara avanza 1 de cada 'Salto' cuadros, con el tiempo acumulado (cuesta la tercera parte).
+        public const float CercaDeLaCamara = 8f;
+        public int Salto = 1;
+        float pendiente;
+
         void Update()
         {
-            if (!Manual) Paso(Time.deltaTime);
+            if (Manual) return;
+            pendiente += Time.deltaTime;
+            if (Salto > 1 && (Time.frameCount + Vida.ActorId) % Salto != 0)
+            {
+                var cam = CamaraPrincipal.Actual;
+                if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > CercaDeLaCamara * CercaDeLaCamara) return;
+            }
+            Paso(pendiente);
+            pendiente = 0f;
         }
 
         public void Paso(float dt)

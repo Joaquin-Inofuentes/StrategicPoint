@@ -26,15 +26,15 @@ Codigo = `ZOM-nn` con nn = numero de ataque de §7. Id = `<familia>-nn` correlat
 `Tools/Linux/compilar_sombra.sh` (compila todo el proyecto sin abrir Unity). Otros autores trabajan a la vez: errores en archivos ajenos no son tuyos. NO lances Unity: lo corre el integrador. Responde corto: tipos hechos, y que no estas seguro que pase.
 
 ## Catalogo (60): numero, nombre, esqueleto sugerido
-acido: 1 Escupidor (hecho) · 2 Vomitador (cono) · 3 Sangre Viva (salpica al ser herido) · 4 Mortero de Bilis (Cuadrupedo, arco 20 m con marca) · 5 Babosa (Cadena, rastro)
+acido: 1 Alambiquero (hecho) · 2 Vomitador (cono) · 3 Sangre Viva (salpica al ser herido) · 4 Mortero de Bilis (Cuadrupedo, arco 20 m con marca) · 5 Babosa (Cadena, rastro)
 humo: 6 Fumigeno (hecho) · 7 Asfixiante · 8 Cenizo · 9 Oxidador · 10 Miasma
 explosivo: 11 Kamikaze (hecho) · 12 Lanzabubones · 13 Minador (Cuadrupedo sugerido) · 14 Racimo · 15 Detonador (sin cadaveres cerca usa los suyos: clava estacas-carnada y las detona, o estalla los ObjetoPlaga)
 fuego: 16 Lanzallamas · 17 Antorcha · 18 Brasero · 19 Zanjero (muro de fuego) · 20 Magmatico
 hielo y electricidad: 21 Gelido · 22 Escarcha · 23 Voltaico · 24 Pulso · 25 Estatico
 veneno: 26 Mordedor (Cuadrupedo sugerido) · 27 Esporas · 28 Dardero · 29 Parasitador · 30 Radiactivo
-agarre: 31 Ahorcador (hecho) · 32 Constrictor (Cadena) · 33 Resinero · 34 Desmembrado (brazos reptantes) · 35 Hipnotico
+agarre: 31 Molinete (hecho) · 32 Constrictor (Cadena) · 33 Resinero · 34 Desmembrado (brazos reptantes) · 35 Hipnotico
 sentidos: 36 Aullador · 37 Sonico · 38 Cegador (hecho) · 39 Calamar de tinta · 40 Bebedor de luz
-invocacion: 41 Enjambre · 42 Nodriza · 43 Titiritero · 44 Lanzacadaveres · 45 Marcador
-fisico: 46 Saltador · 47 Ariete (Cuadrupedo sugerido) · 48 Lanzaescombros · 49 Pisoton · 50 Latigo Oseo
-emboscada: 51 Topo (Cuadrupedo) · 52 Geiser · 53 Trampero · 54 Espinero · 55 Acechador
+invocacion: 41 Enjambre · 42 Ponedora · 43 Titiritero · 44 Lanzacadaveres · 45 Cercador
+fisico: 46 Saltador · 47 Surcador (Cuadrupedo sugerido) · 48 Lanzaescombros · 49 Pisoton · 50 Latigo Oseo
+emboscada: 51 Barrenero (Cuadrupedo) · 52 Geiser · 53 Trampero · 54 Espinero · 55 Acechador
 sabotaje: 56 Ladron · 57 Desarmador · 58 Magnetico · 59 Pozo · 60 Cronofago

@@ -41,9 +41,14 @@ namespace SP.Mil.Piezas.Vista
         }
 
         // Todos los colores del grupo en una malla (UV = celda de la paleta). Normales suavizadas por angulo (40 grados); vertices relativos al pivote.
+        // Listas de trabajo reusadas (la malla copia los datos): armar una pieza no pide memoria nueva por cada grupo.
+        static readonly List<Vector3> v = new List<Vector3>(4096);
+        static readonly List<Vector2> uv = new List<Vector2>(4096);
+        static readonly List<int> tris = new List<int>(8192);
+
         static Mesh Malla(Grupo g, string paleta, string nombre)
         {
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tris = new List<int>();
+            v.Clear(); uv.Clear(); tris.Clear();
             foreach (var kv in g.PorMaterial)
             {
                 int inicio = v.Count; var celda = Materiales.Uv(Materiales.Resolver((Mat)kv.Key, paleta));

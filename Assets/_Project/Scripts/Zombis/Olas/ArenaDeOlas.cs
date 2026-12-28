@@ -412,7 +412,7 @@ namespace SP.Zombis.Olas
                 e.Paso(dt, Supervivientes);
                 if (e.Muerto <= HordaZombi.SegundosDeCuerpoEnElPiso) continue;
                 e.Retirar(); Especiales.RemoveAt(i); contadas.Remove(e);
-                if (e is InfectadoDeBestiario usada) ReservaDeBestias.Devolver(usada); else Destruir(e.gameObject);
+                if (e is InfectadoDeBestiario usada) ReservaDeBestias.Devolver(usada); else if (!SP.Vida.Plaga.PlagaEnJuego.Enterrar(e)) Destruir(e.gameObject);
             }
             CampoDePeligros.Paso(dt, Supervivientes);
             SP.Vida.Plaga.PlagaEnJuego.Arena(this, dt);   // [vida-zombis] apagada de fabrica

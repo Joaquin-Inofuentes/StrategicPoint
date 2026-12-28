@@ -158,7 +158,7 @@ namespace SP.Vida.Plaga
                 c.Pieza(c.Pecho, CuerpoPlaga.Cono(r * 1.12f, r * 1.12f, 0.06f, 10), c.Oscuro, bidon + Vector3.right * (i * ancho * 0.3f), new Vector3(0f, 0f, 90f));
                 c.Senal(c.Pecho, CuerpoPlaga.Esfera(r * 0.45f), Naranja, bidon + Vector3.right * (i * ancho * 0.52f));
             }
-            var mango = KitDeEnemigo.Nodo(c.Brazos[1].Pie, "Pala", new Vector3(-c.Grosor * 0.8f, -c.Grosor * 0.4f, 0f), new Vector3(16f, -8f, 0f));
+            var mango = KitDeEnemigo.Nodo(c.Brazos[1].Pie, "Pala", new Vector3(-c.Grosor * 0.8f, -c.Grosor * 0.4f, 0f), new Vector3(10f, -8f, 0f));
             float largo = c.Alto * 0.72f;
             c.Pieza(mango, CuerpoPlaga.Caja(0.07f, 0.07f, largo * 1.4f), c.Oscuro, new Vector3(0f, 0f, largo * 0.25f));
             c.Pieza(mango, CuerpoPlaga.Caja(c.Alto * 0.34f, 0.05f, c.Alto * 0.2f), hierro, new Vector3(0f, 0f, largo));

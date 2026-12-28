@@ -21,7 +21,7 @@ namespace SP.EditorTools
             public float Aviso, Duracion;
         }
 
-        const float VzDt = 0.05f, VzSegundos = 16f;
+        const float VzDt = 0.05f, VzSegundos = 16f, VzReaccion = 0.4f;
         const int VzVida = 100000;
 
         static SupervivienteZombi VzMuneco(List<GameObject> basura, Vector3 p)
@@ -163,6 +163,8 @@ namespace SP.EditorTools
             {
                 CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
                 var z = VzZombi(basura, f);
+                z.Aguante = SP.Vida.Plaga.PlagaEnJuego.Aguante;   // la vida que tiene en partida
+                z.Aparecer(Vector3.zero);
                 float d = Mathf.Clamp(z.Ataque.Distancia, 1.2f, 9f);
                 var v = VzMuneco(basura, new Vector3(0f, 0f, d));
                 var objetivos = new List<SupervivienteZombi> { v };
@@ -170,6 +172,17 @@ namespace SP.EditorTools
                 float segundos = 0f;
                 var contra = f.Contra;
                 GameObject muro = null;
+                float enfriando = VzReaccion;
+                // El piloto responde como en la partida: un tiro del fusil cada Cadencia, con linea de vista y si puede usar el arma.
+                void Tirar(Infectado blanco)
+                {
+                    if (enfriando > 0f || blanco == null || !blanco.Salud.IsAlive) return;
+                    if (EstadosDeVictima.Tiene(v, EstadoV.Desarmado) || EstadosDeVictima.Tiene(v, EstadoV.Congelado) || EstadosDeVictima.Tiene(v, EstadoV.Derribado) || EstadosDeVictima.Tiene(v, EstadoV.ArmaTrabada)) return;
+                    var ojos = v.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+                    if (!Vision.Libre(ojos, blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco)) return;
+                    enfriando = SupervivienteZombi.Cadencia;
+                    blanco.Salud.TakeDamage(blanco.Mitigar(SupervivienteZombi.DanoPorTiro, ojos), v.Salud.ActorId);
+                }
                 VzEjecutar(z, objetivos, v, t =>
                 {
                     for (int e = 0; e < EstadosDeVictima.Cuantos; e++) if (EstadosDeVictima.Tiene(v, (EstadoV)e)) segundos += VzDt;
@@ -194,10 +207,15 @@ namespace SP.EditorTools
                             break;
                         case Contra.MatarLejos:
                         case Contra.MatarAntes:
-                            if (t >= z.Ataque.Aviso * 0.5f && z.Salud.IsAlive) z.Salud.TakeDamage(1000000, v.Salud.ActorId);
+                            enfriando -= VzDt;
+                            Tirar(z);
                             break;
                         case Contra.DispararObjeto:
-                            foreach (var o in ObjetoPlaga.Activos) if (o.Reloj_ >= 0.5f) o.Salud.TakeDamage(100000, v.Salud.ActorId);
+                            ObjetoPlaga cercano = null;
+                            foreach (var o in ObjetoPlaga.Activos)
+                                if (o.Salud.IsAlive && (cercano == null || (o.transform.position - v.transform.position).sqrMagnitude < (cercano.transform.position - v.transform.position).sqrMagnitude)) cercano = o;
+                            if (cercano == null) enfriando = Mathf.Max(enfriando, VzReaccion);   // cada objeto nuevo pide apuntar
+                            else { enfriando -= VzDt; Tirar(cercano); }
                             break;
                         case Contra.Cubrirse:
                             if (muro == null) { muro = GameObject.CreatePrimitive(PrimitiveType.Cube); basura.Add(muro); muro.transform.position = new Vector3(0f, 1f, d - 1.2f); muro.transform.localScale = new Vector3(4f, 4f, 0.3f); Physics.SyncTransforms(); }

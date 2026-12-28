@@ -36,7 +36,7 @@ public partial class Grabador : MonoBehaviour
     {
         if (Arg("-bot") == null || Arg("-bot").StartsWith("vida") || FindFirstObjectByType<Grabador>() != null) return;   // [vida] esos bots tienen su grabador
         var g = new GameObject("Grabador"); DontDestroyOnLoad(g); var c = g.AddComponent<Grabador>();
-        c.modo = Arg("-bot"); c.salida = Arg("-video"); if (Arg("-tope") != null) c.tope = float.Parse(Arg("-tope"));
+        c.modo = ModoMil(Arg("-bot")); c.salida = Arg("-video"); if (Arg("-tope") != null) c.tope = float.Parse(Arg("-tope"));
     }
     string T => $"{cuadros / Fps / 60:00}:{cuadros / Fps % 60:00}";
     void Log(string s) => Debug.Log($"[BOT] {s}");
@@ -135,6 +135,7 @@ public partial class Grabador : MonoBehaviour
         yield return new WaitForSecondsRealtime(1f);
         yield return Espera(3f);
         if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
+        if (modo == "galerias") { yield return Galerias(); yield return Cerrar(); yield break; }   // [sub22]
         var escena = EscenaDe(modo);
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }

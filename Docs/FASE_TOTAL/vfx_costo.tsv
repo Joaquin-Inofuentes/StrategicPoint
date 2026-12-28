@@ -1,7 +1,8 @@
-# medido sobre e47a98a5 el 2026-12-27
-# CPU del cuadro sin dibujo (MedirEscenas de sub06), Play con bots, mediana de 4 corridas alternadas. off = -vfxnuevosoff.
-# Regenerar: ver Docs/FASE_TOTAL/sub/sub18.md. Columnas en ms.
-escenario	p50_off	p95_off	p50_on	p95_on	corridas	rango_p95_off	rango_p95_on
-operacion	8.55	14.28	8.04	13.66	4	9.66-15.23	11.80-14.96
-dominio	4.12	6.37	3.88	5.95	4	5.26-7.64	3.69-7.93
-moba_tarde	1.17	1.64	1.15	1.63	4	1.40-2.71	1.34-1.72
+# medido sobre 176edb98 el 2026-12-28
+# MedirVfxPares: una partida, efectos si/no en bloques de 60 cuadros (orden ABBA, 10 descartados), media recortada 10 % por bloque.
+# mediana de las diferencias con - sin, e intervalo de 95 % (remuestreo). ms de CPU del cuadro, sin dibujo. Maquina de 4 nucleos.
+escenario	variante	pares	dif_mediana	ic95_bajo	ic95_alto	p50_sin	p50_con	p95_sin	p95_con	pct_cuadros_con_particulas	pico_particulas	pico_mil
+operacion	base	150	0.001	-0.199	0.292	6.899	6.752	11.337	11.028	21	147	0
+operacion	con_mil	150	-0.134	-0.307	0.177	6.653	6.543	11.994	11.023	7	83	14
+dominio	base	150	0.022	-0.021	0.050	3.847	3.810	5.900	5.649	52	308	0
+moba_tarde	base	150	0.028	0.018	0.037	0.764	0.786	0.983	1.032	100	318	0

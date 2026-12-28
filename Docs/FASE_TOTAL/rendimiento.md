@@ -22,6 +22,9 @@ XVFB=1 Tools/Linux/unity_cola.sh rend2 -executeMethod SP.EditorTools.MedirEscena
 
 **Por qué la medición está versionada:** una comprobación no puede depender de un archivo que no está en el repo. Las `TOT-REN-*` leen ese TSV (su primera línea dice commit y fecha) y `TOT-REN-COMPLETA` falla si una escena de la build no está. Límite: no detectan que el código cambió después de medir; hay que volver a medir al integrar.
 
+## Re-medición parcial (ambiente y secuencias)
+Las filas `ambiente_*` y `secuencia_*` del TSV se volvieron a medir después de quitar su basura por cuadro (`gc_nuevos` 0 en las cinco); el resto sigue siendo de `7f3a03f2`. La tabla de abajo es la medición anterior. Siguen pidiendo memoria `rts`, `bandera_rio` y `bandera_cantera`.
+
 ## Medición versionada (ordenada por p95)
 Sobre `claude/coord-total` `7f3a03f2`, 2026-12-28 00:36 UTC.
 

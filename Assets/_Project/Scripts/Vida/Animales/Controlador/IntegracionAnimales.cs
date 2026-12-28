@@ -17,7 +17,7 @@ namespace SP.Vida.Fauna
     // FaunaDeNivel: cuantos aparecen, huyen de un disparo real del EventBus y una bala los alcanza y los mata. Deja integracion.tsv y capturas.
     public sealed class IntegracionAnimales : MonoBehaviour
     {
-        public static readonly string[] Niveles = { "SC_Nivel3", "SC_Dominio", "SC_Zombi_N1" };
+        public static readonly string[] Niveles = { "SC_Nivel3", "SC_Dominio", "SC_Zombi_N4" };
         public Action Terminado;
         readonly StringBuilder informe = new StringBuilder("prueba\tresultado\tdetalle\n");
         string dir;
@@ -89,7 +89,7 @@ namespace SP.Vida.Fauna
             for (int i = 0; i < 90; i++) yield return null;
             var fauna = FaunaDeNivel.Actual;
             int n = fauna != null ? fauna.Animales.Count : 0;
-            Fila(escena + "_puebla", n > 0 && n <= FaunaDeNivel.MaxActivos, n + " animales");
+            Fila(escena + "_puebla", n > 0 && n <= FaunaDeNivel.Densidad[escena], n + " animales");
             if (n == 0) yield break;
 
             // un disparo real: lo publica un soldado de la escena junto a un animal que huye
@@ -137,8 +137,8 @@ namespace SP.Vida.Fauna
             var victima = fauna.Animales[fauna.Animales.Count - 1];
             var col = victima.GetComponent<CapsuleCollider>();
             Physics.SyncTransforms();
-            var centro = col.bounds.center;
-            bool pego = Physics.Raycast(centro + Vector3.up * 6f, Vector3.down, out var h, 8f, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Health>() == victima.Vida;
+            var centro = victima.transform.TransformPoint(col.center);
+            bool pego = FaunaDeNivel.Cruza(victima, centro + Vector3.up * 6f, centro + Vector3.down * 2f);   // sin colision: solo la hiere un tiro que la cruce
             if (pego) victima.Vida.TakeDamage(100000, tirador != null ? tirador.Id : -1);
             for (int i = 0; i < 60; i++) yield return null;
             Fila(escena + "_bala_mata", pego && !victima.Vida.IsAlive && victima.Estado == "muerto", $"{victima.Ficha.Nombre}: rayo {(pego ? "pega" : "no pega")}, estado {victima.Estado}");

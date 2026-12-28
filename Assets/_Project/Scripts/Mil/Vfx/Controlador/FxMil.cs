@@ -108,7 +108,7 @@ namespace SP.Mil.Fx.Controlador
                 if (seguido)
                 {
                     x.Resta -= dt;
-                    if (x.Sigue == null || x.Resta <= 0f) { Liberar(i); continue; }
+                    if (x.Sigue == null || !x.Sigue.gameObject.activeInHierarchy || x.Resta <= 0f) { Liberar(i); continue; }   // los soldados de pool se apagan
                 }
                 Emitir(x);
                 if (x.Siguiente < x.Guion.Count) continue;
