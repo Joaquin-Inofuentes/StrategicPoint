@@ -54,6 +54,15 @@ namespace SP.Secuencias
         public Action<Blanco> AlMorir;
         public Transform Marca;
         public Vector3 Posicion => T.position + T.rotation * Centro;
+
+        // Reserva: el blanco (modelo y comportamiento) se crea al cargar y se vuelve a usar; nada se crea en pleno combate.
+        public string Reserva;
+        public bool EnUso;
+        public int Numero;                // orden de aparicion en la partida
+        public float Z, X, P, Q;          // estado propio de cada tipo
+        public Vector3 V;
+        public object Dato;
+        public float VidaBase, CadenciaBase;
     }
 
     // Base de las tres misiones en vehiculo: avance por un recorrido, puntos de control, enemigos que avisan antes de tirar (se esquivan
@@ -140,6 +149,11 @@ namespace SP.Secuencias
         public int ParticulasCreadas { get; private set; }
         readonly Stack<Efecto> efectosLibres = new Stack<Efecto>();
         readonly Stack<Transform> marcasLibres = new Stack<Transform>();
+        readonly Dictionary<string, Stack<Blanco>> reservas = new Dictionary<string, Stack<Blanco>>();
+        readonly Dictionary<string, Func<Blanco>> fabricas = new Dictionary<string, Func<Blanco>>();
+        readonly List<Blanco> salientes = new List<Blanco>(64);
+        int aparecidos;
+        public int BlancosCreados { get; private set; }
         public int ParticulasPedidas { get; private set; }
         readonly List<Efecto> efectos = new List<Efecto>();
         sealed class Trazo { public LineRenderer L; public float Queda; }
@@ -178,6 +192,7 @@ namespace SP.Secuencias
             Camara.fieldOfView = 70f; Camara.nearClipPlane = 0.15f; Camara.farClipPlane = 600f;
             Camara.clearFlags = CameraClearFlags.SolidColor;
             ArmarMundo();
+            Precalentar();
             Camara.backgroundColor = RenderSettings.fogColor;
             Programar();
             apariciones.Sort((a, b) => a.Avance.CompareTo(b.Avance));
@@ -202,10 +217,74 @@ namespace SP.Secuencias
             PonerCamara(0f);
         }
 
-        static System.Collections.IEnumerator PrepararSonidos()
+        System.Collections.IEnumerator PrepararSonidos()
         {
             foreach (var _ in GenericSfx.PrecargarPorPasos()) yield return null;
+            for (int i = 0; i < 8; i++) { var a = ClipDeTiro; var b = ClipDeGolpe; var c = ClipDeExplosion; }
+            // Los avisos de la mision se sintetizan la primera vez que suenan (decenas de KB): tambien aca.
+            foreach (var s in new[] { SP.Sonido.SonidoTotal.AvisoEnemigo, SP.Sonido.SonidoTotal.AvisoCohete, SP.Sonido.SonidoTotal.PuntoDeControl,
+                SP.Sonido.SonidoTotal.Recalentado, SP.Sonido.SonidoTotal.Caida, SP.Sonido.SonidoTotal.Victoria })
+            {
+                SP.Sonido.SintesisTotal.Clip(s);
+                yield return null;
+            }
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            // Y las figuras planas de los efectos (anillos, discos), que arman su malla al primer uso.
+            foreach (SP.Vfx.Forma f in Enum.GetValues(typeof(SP.Vfx.Forma))) SP.Vfx.VfxMallas.De(f);
         }
+
+        const int BolasListas = 150, CubosListos = 60, MarcasListas = 24, TrazosListos = 24, TopeDeEfectos = 232;
+
+        void Precalentar()
+        {
+            // Materiales del combate: crearlos al primer tiro o explosion tambien era basura en plena partida.
+            Piezas.Luz("chispa", new Color(1f, 0.9f, 0.5f), 4f); Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f);
+            Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)); Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f));
+            Piezas.Mat("humo", 0.16f, 0.15f, 0.14f); Piezas.Mat("polvo", 0.55f, 0.45f, 0.3f); Piezas.Mat("estela", 0.75f, 0.74f, 0.72f);
+            var listos = new[] { Piezas.Espuma, Piezas.Acero };
+            Blancos.Capacity = 96;
+            efectos.Capacity = TopeDeEfectos;
+            for (int i = 0; i < TopeDeEfectos; i++) efectosLibres.Push(new Efecto());
+            for (int i = 0; i < BolasListas + CubosListos; i++)
+            {
+                bool cubo = i >= BolasListas;
+                var t = cubo ? Piezas.Caja(mundo, "Fx", Vector3.zero, Vector3.one, Piezas.Acero).transform : Piezas.Bola(mundo, "Fx", Vector3.zero, 0.5f, Piezas.Acero).transform;
+                t.gameObject.SetActive(false);
+                (cubo ? cubosLibres : bolasLibres).Push(t);
+                ParticulasCreadas++;
+            }
+            for (int i = 0; i < MarcasListas; i++)
+            {
+                var m = Marca();
+                m.gameObject.SetActive(false);
+                marcasLibres.Push(m);
+            }
+            for (int i = 0; i < TrazosListos; i++) trazos.Add(NuevoTrazo());
+        }
+
+        Transform Marca() => Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
+
+        Trazo NuevoTrazo()
+        {
+            var l = Piezas.Nodo(raiz, "Trazo").gameObject.AddComponent<LineRenderer>();
+            l.positionCount = 2;
+            l.enabled = false;
+            return new Trazo { L = l };
+        }
+
+        // Los clips se piden una sola vez: pedirlos en cada tiro armaba cadenas (basura).
+        readonly AudioClip[] tiros8 = new AudioClip[8], golpes8 = new AudioClip[8], explosiones8 = new AudioClip[8];
+        int turnoDeClip;
+        AudioClip Clip(AudioClip[] deReserva, bool tiro, SfxKind tipo)
+        {
+            int i = turnoDeClip++ & 7;
+            var c = deReserva[i];
+            if (c == null) deReserva[i] = c = tiro ? GenericSfx.GetWeaponShot(WeaponKind.Rifle) : GenericSfx.Get(tipo);
+            return c;
+        }
+        AudioClip ClipDeTiro => Clip(tiros8, true, default);
+        AudioClip ClipDeGolpe => Clip(golpes8, false, SfxKind.VehicleHit);
+        AudioClip ClipDeExplosion => Clip(explosiones8, false, SfxKind.Explosion);
 
         public void EmpezarConIntro()
         {
@@ -341,6 +420,7 @@ namespace SP.Secuencias
         {
             foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
+            Reciclar();
             Avance = PuntoActual > 0 ? PuntosDeControl[PuntoActual - 1] : 0f;
             proxima = 0;
             while (proxima < apariciones.Count && apariciones[proxima].Avance < Avance) proxima++;
@@ -357,6 +437,7 @@ namespace SP.Secuencias
             plano = 0; enPlano = 0f;
             foreach (var b in Blancos) Retirar(b);
             Blancos.Clear();
+            Reciclar();
             fogonazo.enabled = false;
             SP.Sonido.SonidosDeSecuencia.Ganada();
             SP.Sonido.SonidosDeSecuencia.Cine(true);
@@ -371,7 +452,7 @@ namespace SP.Secuencias
             Vida = Mathf.Max(0f, Vida - dano); DanoRecibido += dano;
             sacudida = 1f;
             Hud.Golpe();
-            Sonar(GenericSfx.Get(SfxKind.VehicleHit), 0.7f);
+            Sonar(ClipDeGolpe, 0.7f);
         }
 
         protected virtual void HerirEscoltado(float dano) { }
@@ -430,7 +511,7 @@ namespace SP.Secuencias
             Calor += CalorPorTiro;
             if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
             fogonazo.enabled = true;
-            Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.4f);
+            Sonar(ClipDeTiro, 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;
             Disparo(Boca, fin, Piezas.Luz("trazo", new Color(1f, 0.85f, 0.35f)), 0.055f);
@@ -453,7 +534,7 @@ namespace SP.Secuencias
         {
             b.Vivo = false;
             SoltarMarca(b);
-            if (b.T != null) Piezas.Borrar(b.T.gameObject);
+            Apagar(b);
         }
 
         public void Destruir(Blanco b)
@@ -463,7 +544,48 @@ namespace SP.Secuencias
             Explosion(b.Posicion, Mathf.Clamp(b.Radio * 1.6f, 1f, 6f));
             b.AlMorir?.Invoke(b);
             SoltarMarca(b);
-            Piezas.Borrar(b.T.gameObject);
+            Apagar(b);
+        }
+
+        // ------------------------------------------------------------ reserva de blancos
+        protected void Reservar(string clave, int cuantos, Func<Blanco> fabricar)
+        {
+            fabricas[clave] = fabricar;
+            var pila = reservas[clave] = new Stack<Blanco>(cuantos + 4);
+            for (int i = 0; i < cuantos; i++) pila.Push(Fabricar(clave));
+        }
+
+        Blanco Fabricar(string clave)
+        {
+            var b = fabricas[clave]();
+            b.Reserva = clave; b.VidaBase = b.Vida; b.CadenciaBase = b.Cadencia;
+            b.T.gameObject.SetActive(false);
+            BlancosCreados++;
+            return b;
+        }
+
+        // Un blanco limpio y encendido; si la reserva no alcanza se crea otro (y queda para despues).
+        protected Blanco Tomar(string clave)
+        {
+            var pila = reservas[clave];
+            var b = pila.Count > 0 ? pila.Pop() : Fabricar(clave);
+            b.EnUso = true; b.Vivo = true; b.Vida = b.VidaBase; b.Cadencia = b.CadenciaBase;
+            b.Aviso = -1f; b.Edad = 0f; b.Reloj = 0f; b.Apunte = default; b.Marca = null;
+            b.T.gameObject.SetActive(true);
+            return b;
+        }
+
+        void Apagar(Blanco b)
+        {
+            if (b.T != null) b.T.gameObject.SetActive(false);
+            if (b.EnUso) { b.EnUso = false; salientes.Add(b); }
+        }
+
+        // Vuelven a la reserva recien cuando ya no estan en la lista de blancos.
+        void Reciclar()
+        {
+            foreach (var b in salientes) reservas[b.Reserva].Push(b);
+            salientes.Clear();
         }
 
         // ------------------------------------------------------------ enemigos
@@ -471,6 +593,7 @@ namespace SP.Secuencias
         {
             b.Cadencia *= 1f - 0.25f * Mathf.Clamp01(Avance / Meta);   // hacia el final tiran mas seguido
             b.Reloj = b.Cadencia * (0.3f + 0.5f * (float)azar.NextDouble());
+            b.Numero = ++aparecidos;
             Blancos.Add(b);
             return b;
         }
@@ -495,8 +618,7 @@ namespace SP.Secuencias
                     SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
-                    b.Marca = marcasLibres.Count > 0 ? marcasLibres.Pop()
-                        : Piezas.Bola(raiz, "Aviso", Vector3.zero, 0.22f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
+                    b.Marca = marcasLibres.Count > 0 ? marcasLibres.Pop() : Marca();
                     b.Marca.gameObject.SetActive(true);
                     continue;
                 }
@@ -508,11 +630,12 @@ namespace SP.Secuencias
                 SoltarMarca(b);
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva * SP.Adaptativa.Adaptacion.Punteria;
                 Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
-                Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), Mathf.Clamp01(1f - d / 90f) * 0.3f);
+                Sonar(ClipDeTiro, Mathf.Clamp01(1f - d / 90f) * 0.3f);
                 if (b.AlEscoltado) HerirEscoltado(b.Dano * SP.Adaptativa.Adaptacion.Dano);
                 else if (pega) Herir(b.Dano * SP.Adaptativa.Adaptacion.Dano);
             }
             Blancos.RemoveAll(x => !x.Vivo);
+            Reciclar();
         }
 
         protected virtual Vector3 DestinoDelTiro(Blanco b, bool pega) =>
@@ -559,12 +682,7 @@ namespace SP.Secuencias
             SP.Vfx.VfxModos.Tiro(a, b);
             Trazo t = null;
             foreach (var x in trazos) if (x.Queda <= 0f) { t = x; break; }
-            if (t == null)
-            {
-                var l = Piezas.Nodo(raiz, "Trazo").gameObject.AddComponent<LineRenderer>();
-                l.positionCount = 2;
-                trazos.Add(t = new Trazo { L = l });
-            }
+            if (t == null) trazos.Add(t = NuevoTrazo());
             t.L.sharedMaterial = m; t.L.startWidth = ancho * 0.35f; t.L.endWidth = ancho;
             t.L.SetPosition(0, a); t.L.SetPosition(1, b); t.L.enabled = true;
             t.Queda = 0.07f;
@@ -604,7 +722,7 @@ namespace SP.Secuencias
             Particula(p, r * 0.4f, r * 1.5f, 0.3f, Vector3.zero, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
             for (int i = 0; i < 5; i++) Particula(p + AlAzar() * r * 0.4f, r * 0.4f, r * 1.1f, 0.9f, AlAzar() * 1.5f + Vector3.up * 2.5f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
             for (int i = 0; i < 9; i++) Particula(p, 0.22f, 0.08f, 0.8f, AlAzar() * 9f + Vector3.up * 6f, Piezas.Acero, 18f, true);
-            Sonar(GenericSfx.Get(SfxKind.Explosion), Mathf.Clamp01(1f - Vector3.Distance(p, Camara.transform.position) / 160f) * 0.8f);
+            Sonar(ClipDeExplosion, Mathf.Clamp01(1f - Vector3.Distance(p, Camara.transform.position) / 160f) * 0.8f);
         }
 
         void MoverEfectos(float dt)
