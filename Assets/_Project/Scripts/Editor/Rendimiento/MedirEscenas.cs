@@ -73,7 +73,7 @@ namespace SP.EditorTools
         // La medicion que leen las TOT-REN. Se versiona con "-versionar <commit>".
         public const string Versionada = "Docs/FASE_TOTAL/rendimiento_medicion.tsv";
         // Basura de los sistemas nuevos: todo pedido con algun cuadro de la pila en sus carpetas.
-        static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx" };
+        static readonly string[] Nuevos = { "Moba", "Rts", "Estandarte", "Historia", "Bestiario", "Ambiente", "Secuencias", "Vfx", "Vida", "Mil", "Galerias", "Campana", "Tropa" };
         static bool EsNuevo(string archivo) => Nuevos.Any(n => archivo.Contains("/Scripts/" + n + "/"));
 
         public static void Correr()
