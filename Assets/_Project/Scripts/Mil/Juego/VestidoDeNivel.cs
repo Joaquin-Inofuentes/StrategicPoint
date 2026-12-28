@@ -101,10 +101,19 @@ namespace SP.Mil.Juego
 
         public static GameObject Vestir(Scene escena, Receta receta)
         {
+            GameObject raiz = null;
+            foreach (var paso in PorPartes(escena, receta)) raiz = paso;
+            return raiz;
+        }
+
+        // El mismo vestido, cortado despues de cada objeto: en juego se arma de a poco para no trabar el arranque del nivel.
+        // Cada paso devuelve la raiz (null si no hay donde vestir); el resultado no depende de como se repartan los pasos.
+        public static IEnumerable<GameObject> PorPartes(Scene escena, Receta receta)
+        {
             Puestos = 0;
-            if (receta == null) return null;
+            if (receta == null) yield break;
             var malla = NavMesh.CalculateTriangulation();
-            if (malla.vertices.Length == 0) return null;
+            if (malla.vertices.Length == 0) yield break;
 
             System.Array.Clear(Descartes, 0, Descartes.Length);
             var zona = new Bounds(malla.vertices[0], Vector3.zero);
@@ -120,50 +129,61 @@ namespace SP.Mil.Juego
                     else if (r.bounds.size.y < 0.6f && r.bounds.size.x >= 30f && r.bounds.size.z >= 30f) pisos.Add(r.bounds);
                 }
 
-            var estado = Random.state;
             var raiz = new GameObject(Raiz);
             SceneManager.MoveGameObjectToScene(raiz, escena);
-            try
+            using (var pasos = Poblar(receta, zona, raiz).GetEnumerator())
+                while (raiz != null)   // si se cambio de escena o se apago la opcion, se deja
+                {
+                    // La partida no tiene que notar el vestido: se le devuelve su azar despues de cada paso.
+                    var estado = Random.state;
+                    bool sigue = pasos.MoveNext();
+                    Random.state = estado;
+                    if (!sigue) break;
+                    yield return raiz;
+                }
+            if (raiz == null) yield break;
+            if (Application.isPlaying)
             {
-                Physics.SyncTransforms();
-                var azar = new System.Random(receta.Semilla);
-                var ocupado = new List<(Vector2 centro, float radio)>();
-                var geo = receta.Biomas.SelectMany(b => CatalogoGeo.Actual.Todos.Where(f => f.Bioma == b && !CatalogoGeo.Actual.EsVariante(f.Id) && f.Alto <= AltoMaximo)).ToList();
-                var piezas = receta.Piezas.SelectMany(f => CatalogoDePiezas.Actual.Familia(f)).ToList();
-                if (geo.Count > 0)
-                    Repartir(zona, azar, receta.Geometrias, ocupado, p =>
-                    {
-                        var f = geo[azar.Next(geo.Count)];
-                        return FabricaGeo.Actual.Crear(f.Id, p, Quaternion.Euler(0f, azar.Next(360), 0f), raiz.transform);
-                    });
-                var moviles = ConMovimiento.SelectMany(f => CatalogoDePiezas.Actual.Familia(f)).ToList();
-                if (moviles.Count > 0)
-                {
-                    var grupo = new GameObject(RaizDeMecanismos);
-                    grupo.transform.SetParent(raiz.transform, false);
-                    Repartir(zona, azar, Mecanismos, ocupado, p =>
-                    {
-                        var go = Pieza(moviles[azar.Next(moviles.Count)].Id, p, azar, grupo.transform);
-                        go.AddComponent<MecanismoDeVista>();
-                        return go;
-                    });
-                }
-                if (piezas.Count > 0)
-                    Repartir(zona, azar, receta.Mobiliario, ocupado, p => Pieza(piezas[azar.Next(piezas.Count)].Id, p, azar, raiz.transform));
-                var detalle = (receta.Biomas.Contains("natural") || receta.Biomas.Contains("rural") ? DetalleVerde : DetalleDuro)
-                    .SelectMany(f => CatalogoGeo.Actual.Familia(f)).Where(f => !CatalogoGeo.Actual.EsVariante(f.Id)).ToList();
-                if (detalle.Count > 0) Sembrar(zona, azar, detalle, raiz.transform, ocupado);
-                if (Application.isPlaying)
-                {
-                    var quietos = new List<GameObject>();
-                    foreach (Transform t in raiz.transform)
-                        if (t.name != RaizDeMecanismos)
-                            foreach (var f in t.GetComponentsInChildren<MeshFilter>()) quietos.Add(f.gameObject);
-                    StaticBatchingUtility.Combine(quietos.ToArray(), raiz);
-                }
+                var quietos = new List<GameObject>();
+                foreach (Transform t in raiz.transform)
+                    if (t.name != RaizDeMecanismos)
+                        foreach (var f in t.GetComponentsInChildren<MeshFilter>()) quietos.Add(f.gameObject);
+                StaticBatchingUtility.Combine(quietos.ToArray(), raiz);
             }
-            finally { Random.state = estado; }
-            return raiz;
+            yield return raiz;
+        }
+
+        static IEnumerable<bool> Poblar(Receta receta, Bounds zona, GameObject raiz)
+        {
+            Physics.SyncTransforms();
+            var azar = new System.Random(receta.Semilla);
+            var ocupado = new List<(Vector2 centro, float radio)>();
+            var geo = receta.Biomas.SelectMany(b => CatalogoGeo.Actual.Todos.Where(f => f.Bioma == b && !CatalogoGeo.Actual.EsVariante(f.Id) && f.Alto <= AltoMaximo)).ToList();
+            var piezas = receta.Piezas.SelectMany(f => CatalogoDePiezas.Actual.Familia(f)).ToList();
+            var moviles = ConMovimiento.SelectMany(f => CatalogoDePiezas.Actual.Familia(f)).ToList();
+            var detalle = (receta.Biomas.Contains("natural") || receta.Biomas.Contains("rural") ? DetalleVerde : DetalleDuro)
+                .SelectMany(f => CatalogoGeo.Actual.Familia(f)).Where(f => !CatalogoGeo.Actual.EsVariante(f.Id)).ToList();
+            if (geo.Count > 0)
+                foreach (var x in Repartir(zona, azar, receta.Geometrias, ocupado, p =>
+                {
+                    var f = geo[azar.Next(geo.Count)];
+                    return FabricaGeo.Actual.Crear(f.Id, p, Quaternion.Euler(0f, azar.Next(360), 0f), raiz.transform);
+                })) yield return x;
+            if (moviles.Count > 0 && raiz != null)
+            {
+                var grupo = new GameObject(RaizDeMecanismos);
+                grupo.transform.SetParent(raiz.transform, false);
+                foreach (var x in Repartir(zona, azar, Mecanismos, ocupado, p =>
+                {
+                    var go = Pieza(moviles[azar.Next(moviles.Count)].Id, p, azar, grupo.transform);
+                    go.AddComponent<MecanismoDeVista>();
+                    return go;
+                })) yield return x;
+            }
+            if (piezas.Count > 0 && raiz != null)
+                foreach (var x in Repartir(zona, azar, receta.Mobiliario, ocupado, p => Pieza(piezas[azar.Next(piezas.Count)].Id, p, azar, raiz.transform))) yield return x;
+            if (detalle.Count > 0 && raiz != null)
+                foreach (var x in Sembrar(zona, azar, detalle, raiz.transform, ocupado)) yield return x;
         }
 
         static GameObject Pieza(string id, Vector3 p, System.Random azar, Transform padre)
@@ -200,7 +220,7 @@ namespace SP.Mil.Juego
             return false;
         }
 
-        static void Sembrar(Bounds zona, System.Random azar, List<FichaGeo> fichas, Transform raiz, List<(Vector2 centro, float radio)> ocupado)
+        static IEnumerable<bool> Sembrar(Bounds zona, System.Random azar, List<FichaGeo> fichas, Transform raiz, List<(Vector2 centro, float radio)> ocupado)
         {
             int puestos = 0, armados = 0;
             float x0 = zona.min.x - 4f, ancho = zona.size.x + 8f, z0 = zona.min.z - 4f, fondo = zona.size.z + 8f;
@@ -208,6 +228,7 @@ namespace SP.Mil.Juego
             {
                 float x = x0 + (float)azar.NextDouble() * ancho, z = z0 + (float)azar.NextDouble() * fondo;
                 if (!Suelo(x, z, zona, out var suelo)) continue;
+                if (raiz == null) yield break;
                 var f = fichas[azar.Next(fichas.Count)];
                 var go = FabricaGeo.Actual.Crear(f.Id, suelo, Quaternion.Euler(0f, azar.Next(360), 0f), raiz);
                 if (go == null) continue;
@@ -215,10 +236,14 @@ namespace SP.Mil.Juego
                 float escala = Mathf.Min(1f, AltoDeDetalle * 0.9f / Mathf.Max(0.05f, f.Alto), AnchoDeDetalle / Mathf.Max(0.05f, Mathf.Max(f.Ancho, f.Fondo)));
                 go.transform.localScale = Vector3.one * escala;
                 SoloVista(go);
-                if (!Caja(go, out var b) || b.size.y > AltoDeDetalle || !Libre(b, suelo.y, ocupado, out var huella)) { SP.Ambiente.KitDeAmbiente.Borrar(go); continue; }
-                ocupado.Add(huella);
-                puestos++;
-                Puestos++;
+                if (!Caja(go, out var b) || b.size.y > AltoDeDetalle || !Libre(b, suelo.y, ocupado, out var huella)) SP.Ambiente.KitDeAmbiente.Borrar(go);
+                else
+                {
+                    ocupado.Add(huella);
+                    puestos++;
+                    Puestos++;
+                }
+                yield return true;
             }
         }
 
@@ -236,7 +261,7 @@ namespace SP.Mil.Juego
 
         // Candidatos al azar sobre la zona caminable agrandada: casi todo lo de adentro se descarta barato y queda el borde,
         // los huecos entre edificios y las orillas.
-        static void Repartir(Bounds zona, System.Random azar, int cuantos, List<(Vector2 centro, float radio)> ocupado, System.Func<Vector3, GameObject> crear)
+        static IEnumerable<bool> Repartir(Bounds zona, System.Random azar, int cuantos, List<(Vector2 centro, float radio)> ocupado, System.Func<Vector3, GameObject> crear)
         {
             int puestos = 0, armados = 0;
             float x0 = zona.min.x - Lejania, ancho = zona.size.x + 2f * Lejania, z0 = zona.min.z - Lejania, fondo = zona.size.z + 2f * Lejania;
@@ -250,10 +275,14 @@ namespace SP.Mil.Juego
                 if (go == null) continue;
                 armados++;
                 SoloVista(go);
-                if (!Entra(go, ocupado, out var huella)) { Descartes[2]++; SP.Ambiente.KitDeAmbiente.Borrar(go); continue; }
-                ocupado.Add(huella);
-                puestos++;
-                Puestos++;
+                if (!Entra(go, ocupado, out var huella)) { Descartes[2]++; SP.Ambiente.KitDeAmbiente.Borrar(go); }
+                else
+                {
+                    ocupado.Add(huella);
+                    puestos++;
+                    Puestos++;
+                }
+                yield return true;
             }
         }
 
@@ -335,16 +364,36 @@ namespace SP.Mil.Juego
         }
     }
 
-    // Varios modos arman el nivel (y hornean su NavMesh) en sus Start: se viste unos cuadros despues, cuando ya hay por donde caminar.
+    // Varios modos arman el nivel (y hornean su NavMesh) en sus Start: se viste unos cuadros despues, cuando ya hay por donde
+    // caminar, y de a poco (unos milisegundos por cuadro).
     public sealed class VestidorDiferido : MonoBehaviour
     {
+        public const float MsPorCuadro = 4f;
         public Scene Escena;
         int cuadros;
+        IEnumerator<GameObject> pasos;
+        GameObject raiz;
+        readonly System.Diagnostics.Stopwatch reloj = new System.Diagnostics.Stopwatch();
 
         void Update()
         {
             if (++cuadros < 3) return;
-            if (cuadros > 600 || !Escena.isLoaded || !ContenidoMil.Decorado || VestidoDeNivel.RaizDe(Escena) != null || VestidoDeNivel.Vestir(Escena) != null) Destroy(gameObject);
+            if (!Escena.isLoaded || !ContenidoMil.Decorado) { if (raiz != null) SP.Ambiente.KitDeAmbiente.Borrar(raiz); Destroy(gameObject); return; }
+            if (pasos == null)
+            {
+                if (VestidoDeNivel.RaizDe(Escena) != null) { Destroy(gameObject); return; }
+                pasos = VestidoDeNivel.PorPartes(Escena, VestidoDeNivel.De(Escena.name)).GetEnumerator();
+            }
+            reloj.Restart();
+            do
+            {
+                if (pasos.MoveNext()) { raiz = pasos.Current; continue; }
+                // Sin NavMesh todavia: se vuelve a intentar en el cuadro siguiente.
+                pasos = null;
+                if (raiz != null || cuadros > 600) Destroy(gameObject);
+                return;
+            }
+            while (reloj.Elapsed.TotalMilliseconds < MsPorCuadro);
         }
     }
 }
