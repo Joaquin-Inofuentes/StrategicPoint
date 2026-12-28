@@ -149,3 +149,30 @@ Corrigiendo 1-3 la partida de Río con semilla 1 salió idéntica entera; las de
 - El clip del río se grabó antes de ese último cambio (ahí el cartel no salió).
 - `COH-CTF-04` repone los materiales compartidos al cerrar (quitarles la marca no alcanzaba).
 - Sigue sin atender: `TOT-REN-BANDERA-RIO/CANTERA` (pista de sub06: pool de refuerzos y materiales compartidos; toca código común).
+
+## COH-CTF-04 + 04B (decisión del coordinador)
+| | Antes (simulación, luego 10 reales) | Ahora |
+|---|---|---|
+| `04` (rápida, ~3 min) | reparto 20-80 % en victorias | 6 partidas: reparto 20-80 % en capturas |
+| `04B` (solo portón completo, ~12 min) | no existía | 20 partidas: ningún bando gana más del 80 %; capturas de los dos en cada mapa |
+
+Las dos piden además terminar, no vacías y nunca 90 s sin novedades. No es más débil: el reparto de victorias se sigue
+exigiendo, con el doble de muestra (20 en vez de 10). Con las dos pedidas se juegan 20 y la 04 juzga las 3 primeras de cada mapa.
+Ojo: `-coh COH-CTF-04` corre las dos (el filtro es por prefijo). Medido: 04 4-2; 04B 11-9, capturas 26-24.
+
+## GOAP y el aguante del rival (20 partidas reales cada fila, dt 0,1, a 2 capturas)
+| GOAP | Aguante rival | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|---|
+| apagado (`-goapoff`) | 1,0 | 20-0 | 40-8 |
+| dos bandos (sub01 `e4f94f0b`, fusionado) | 1,0 | 16-4 | 33-13 |
+| dos bandos | **1,2 (queda)** | 9-11 | 23-26 |
+
+El 1,2 no compensaba el error de GOAP solo rojo (ese GOAP ayudaba al rival). La ventaja que queda de tu tropa no está identificada.
+
+## Pendiente: partidas repetibles (dueña sub13, con sub12 para el 4)
+1. Orden de despertar de la escuadra de la escena → `Soldier.Id` y turnos de IA.
+2. `UnityEngine.Random` compartido entre IA y efectos que siguen el reloj real.
+3. `NavMeshViva` rehornea en segundo plano.
+4. `ClimaEnModos` (tren, sub12) se mueve en su `Update` sin orden fijado.
+**Sin cerrar:** con 1-3 corregidas (parches no guardados) y sin tren, las partidas seguían divergiendo entre los 20 y 120 s;
+la causa restante no la encontré (candidatas: agentes de navegación y proyectiles en sus propios `Update`).
