@@ -463,7 +463,9 @@ namespace SP.EditorTools
 
         // ---------- TOT-VFX-COSTO: en partida real, contra la medicion versionada ----------
         // La medicion necesita Play: la hace MedirVfxPares (efectos si/no alternados dentro de una misma partida) y se guarda
-        // en este archivo. Pasa solo si el intervalo de 95 % queda entero en 0,5 ms o menos. CPU sin dibujo, no dice nada de GPU.
+        // en este archivo. Pasa solo si el intervalo de 95 % de la diferencia pareada queda entero en 0,5 ms o menos Y el p95 del cuadro
+        // no sube mas de 0,5 ms. Cada linea dice su commit, y Scripts/Vfx tiene que ser igual al de ese commit: si el modulo
+        // cambia, hay que volver a medir. CPU sin dibujo, no dice nada de GPU.
         public const string MedicionDeCosto = "Docs/FASE_TOTAL/vfx_costo.tsv";
         static readonly string[] MedicionesDeCosto = { "operacion base", "operacion con_mil", "dominio base", "moba_tarde base" };
 
@@ -479,11 +481,15 @@ namespace SP.EditorTools
             foreach (var linea in lineas)
             {
                 var c = linea.Split('\t');
-                if (linea.StartsWith("#") || c.Length < 13 || c[0] == "escenario") continue;
+                if (linea.StartsWith("#") || c.Length < 14 || c[0] == "escenario") continue;
                 double N(int i) => double.Parse(c[i], System.Globalization.CultureInfo.InvariantCulture);
                 string id = c[0] + " " + c[1];
                 double mediana = N(3), bajo = N(4), alto = N(5);
                 vistas.Add(id);
+                if (!System.Text.RegularExpressions.Regex.IsMatch(c[13], "^[0-9a-f]{7,40}$") || !MedirVfxPares.VfxIgualA(c[13]))
+                    fallas.Add($"{id}: medido sobre {c[13]}, que no tiene el Scripts/Vfx actual: volver a medir");
+                double p95 = N(9) - N(8);
+                if (p95 > 0.5) fallas.Add($"{id}: el p95 del cuadro sube {p95:F2} ms (tope 0,5)");
                 UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO {id}: {mediana:F3} ms [{bajo:F3} ; {alto:F3}], {c[2]} pares");
                 // Guarda contra una medicion vacia: particulas en algun cuadro y, con el catalogo Mil, efectos suyos activos.
                 if (N(10) < 5 || (c[1] == "con_mil" && N(12) < 1)) fallas.Add($"{id}: casi sin efectos ({c[10]} % de cuadros con particulas, {c[12]} mil), no prueba nada");

@@ -159,6 +159,26 @@ namespace SP.EditorTools
             Poner(k == 0 || k == 3);   // si, no, no, si
         }
 
+        public const string Carpeta = "Assets/_Project/Scripts/Vfx";
+
+        public static int Git(string args, out string salida)
+        {
+            using (var p = Process.Start(new ProcessStartInfo("git", args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false }))
+            {
+                salida = p.StandardOutput.ReadToEnd().Trim();
+                p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                return p.ExitCode;
+            }
+        }
+
+        // Los archivos del modulo en disco son exactamente los del commit (sin cambios ni archivos nuevos sin versionar).
+        public static bool VfxIgualA(string commit) =>
+            Git($"diff --quiet {commit} -- {Carpeta}", out _) == 0 && Git($"ls-files --others --exclude-standard -- {Carpeta}", out var nuevos) == 0 && nuevos.Length == 0;
+
+        // Con cambios sin confirmar el resultado queda marcado y la prueba lo rechaza.
+        static string CommitMedido() => Git("rev-parse --short HEAD", out var h) != 0 ? "?" : VfxIgualA(h) ? h : h + "+sucio";
+
         static double Mediana(List<double> v) { var o = v.OrderBy(x => x).ToList(); return o.Count == 0 ? 0 : o[o.Count / 2]; }
         static double Percentil(List<double> v, double p) { var o = v.OrderBy(x => x).ToList(); return o.Count == 0 ? 0 : o[(int)((o.Count - 1) * p)]; }
 
@@ -181,7 +201,7 @@ namespace SP.EditorTools
             string linea = string.Join("\t", escena.Nombre, mil ? "con_mil" : "base", dif.Count.ToString(c),
                 Mediana(dif).ToString("F3", c), Percentil(muestras, 0.025).ToString("F3", c), Percentil(muestras, 0.975).ToString("F3", c),
                 Percentil(todosNo, 0.5).ToString("F3", c), Percentil(todosSi, 0.5).ToString("F3", c), Percentil(todosNo, 0.95).ToString("F3", c), Percentil(todosSi, 0.95).ToString("F3", c),
-                (cuadrosSi == 0 ? 0 : 100 * conParticulas / cuadrosSi).ToString(c), picoParticulas.ToString(c), picoMil.ToString(c));
+                (cuadrosSi == 0 ? 0 : 100 * conParticulas / cuadrosSi).ToString(c), picoParticulas.ToString(c), picoMil.ToString(c), CommitMedido());
             Directory.CreateDirectory("Logs");
             File.AppendAllText(Salida, linea + "\n");
             Debug.Log("[MedirVfxPares] " + linea);
