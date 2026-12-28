@@ -233,7 +233,7 @@ namespace SP.Historia
             var estado = string.Join("; ", Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.name.StartsWith("Terraza_") && t.gameObject.scene.IsValid()).Select(t =>
             {
                 var c = t.GetComponent<Collider>();
-                return $"{t.name} activo={t.gameObject.activeInHierarchy} collider={(c == null ? "no hay" : c.enabled.ToString())} en {t.position} escala {t.lossyScale} padre={(t.parent != null ? t.parent.name : "-")}";
+                return $"{t.name} activo={t.gameObject.activeInHierarchy} collider={(c == null ? "no hay" : c.enabled.ToString())} en {t.position} escala {t.lossyScale} padre={(t.parent != null ? t.parent.name : "-")} componentes={string.Join("+", t.GetComponents<Component>().Select(x => x is SP.Presentation.ObstacleMarker m ? "ObstacleMarker(destruible=" + m.EsDestruible + ")" : x.GetType().Name))} vigilantes={FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).Count(x => x.GetType().Name.StartsWith("Vigilante"))}";
             }).OrderBy(x => x, StringComparer.Ordinal));
             if (estado == colinaAntes) return;
             colinaAntes = estado;
