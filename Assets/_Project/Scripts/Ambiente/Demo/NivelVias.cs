@@ -25,18 +25,29 @@ namespace SP.Ambiente
         protected override Vector3 Inicio => new Vector3(0f, 0.1f, 4f);
 
         protected override void MostrarPrimerosPasos() => SP.Tutorial.Modos.ModoVias.Iniciar(this);
+        static string Cuenta(int n)
+        {
+            if (!cuentas.TryGetValue(n, out var t)) cuentas[n] = t = $"Sostené la cabina de señales: entra el último tren ({n} s)";
+            return t;
+        }
+
+        static readonly string[] Fijos = {
+            "¡Sin blindaje! Derribá el helicóptero",
+            "Desviá el tren de munición: palancas de agujas (0/2), una a cada lado",
+            "Desviá el tren de munición: palancas de agujas (1/2), falta la del otro lado",
+            "Llegá al punto de salida, al norte" };
+
         public override string TextoDelObjetivo()
         {
             if (Balizas < 4) return balizas[Balizas];
-            if (!Heli.Derribado) return "¡Sin blindaje! Derribá el helicóptero";
-            if (Palancas < 2) return Palancas == 0 ? "Desviá el tren de munición: palancas de agujas (0/2), una a cada lado" : "Desviá el tren de munición: palancas de agujas (1/2), falta la del otro lado";
+            if (!Heli.Derribado) return Fijos[0];
+            if (Palancas < 2) return Palancas == 0 ? Fijos[1] : Fijos[2];
             if (!CabinaAsegurada)
             {
                 int n = Mathf.CeilToInt(SegundosDeCabina - Aguante);
-                if (!cuentas.TryGetValue(n, out var t)) cuentas[n] = t = $"Sostené la cabina de señales: entra el último tren ({n} s)";
-                return t;
+                return Cuenta(n);
             }
-            return "Llegá al punto de salida, al norte";
+            return Fijos[3];
         }
         static readonly string[] balizas =
         {
@@ -46,6 +57,9 @@ namespace SP.Ambiente
 
         protected override void Construir()
         {
+            for (int n = 0; n <= Mathf.CeilToInt(SegundosDeCabina); n++) HudAmbiente.PrepararTexto(Cuenta(n));
+            foreach (var s in balizas) HudAmbiente.PrepararTexto(s);
+            foreach (var s in Fijos) HudAmbiente.PrepararTexto(s);
             Ambiente(new Color(0.05f, 0.07f, 0.12f), new Color(0.44f, 0.49f, 0.64f), 1.1f, new Color(0.65f, 0.72f, 1f), 38f, 0.008f);
             var suelo = KitDeAmbiente.Solido("tierra", new Color(0.19f, 0.18f, 0.16f), 0.15f);
             var muro = KitDeAmbiente.Solido("muro", new Color(0.27f, 0.25f, 0.24f));

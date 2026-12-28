@@ -32,13 +32,23 @@ namespace SP.Ambiente
         public override string TextoDelObjetivo()
         {
             if (Bidones < 5) return Guardado(0, Bidones);
-            if (!Encendido) return "Encendé el generador de la baliza, al norte";
+            if (!Encendido) return Generador;
             if (Aguante < SegundosDeEspera) return Guardado(1, Mathf.CeilToInt(SegundosDeEspera - Aguante));
-            return "¡Subí! Llegá al helicóptero";
+            return Subir;
+        }
+
+        const string Generador = "Encendé el generador de la baliza, al norte", Subir = "¡Subí! Llegá al helicóptero";
+
+        void PrepararTextos()
+        {
+            HudAmbiente.PrepararTexto(Generador); HudAmbiente.PrepararTexto(Subir);
+            for (int n = 0; n < 5; n++) HudAmbiente.PrepararTexto(Guardado(0, n));
+            for (int n = 0; n <= Mathf.CeilToInt(SegundosDeEspera); n++) HudAmbiente.PrepararTexto(Guardado(1, n));
         }
 
         protected override void Construir()
         {
+            PrepararTextos();
             Ambiente(new Color(0.27f, 0.31f, 0.36f), new Color(0.46f, 0.5f, 0.56f), 0.75f, new Color(0.8f, 0.85f, 0.95f), 50f, 0.017f);
             var suelo = KitDeAmbiente.Solido("barro", new Color(0.2f, 0.19f, 0.15f), 0.55f);
             var muro = KitDeAmbiente.Solido("pared", new Color(0.55f, 0.5f, 0.42f));

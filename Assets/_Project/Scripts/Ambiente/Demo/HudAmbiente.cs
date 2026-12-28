@@ -98,9 +98,16 @@ namespace SP.Ambiente
             if (!vientos.TryGetValue(kmh * 4 + rumbo, out var s)) vientos[kmh * 4 + rumbo] = s = "VIENTO " + kmh + " KM/H " + Rumbos[rumbo];
             return s;
         }
+        public static void PrepararTexto(string s) => Mayus(s);
+        // Avisos de los peligros y textos fijos de la pantalla final.
+        static readonly string[] Fijos = {
+            "¡TREN! SALI DE LA VIA", "¡EL TORNADO TE ARRASTRA! ALEJATE", "TORNADO CERCA", "EL OJO DEL HURACAN: AVANZA AHORA", "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED", "RAFAGA",
+            "¡CAE EL HELICOPTERO! CORRE", "¡EL HELICOPTERO TE MARCA! MOVETE", "Enter: volver al menu     R: jugar de nuevo", "R: volver a intentar     Esc: menu" };
+
         // Las tablas de municion y viento se arman al crear el HUD: la primera vez de cada valor no cae en plena partida.
         static void Precalentar()
         {
+            foreach (var s in Fijos) Mayus(s);
             for (int b = 0; b <= JugadorAmbiente.Cargador; b++) Carga(b);
             for (int k = 0; k <= 160; k++) for (int r = 0; r < Rumbos.Length; r++) Aire(k, r);
         }
@@ -110,11 +117,14 @@ namespace SP.Ambiente
             return s;
         }
 
+        bool usosListos;
+
         public void Golpe(float f) => golpe = Mathf.Min(0.5f, golpe + f);
 
         public void Refrescar(NivelAmbiente n, float dt)
         {
             var j = n.Jugador;
+            if (!usosListos) { usosListos = true; foreach (var i in n.Interacciones) Usar(i.Texto); }
             golpe = Mathf.MoveTowards(golpe, 0f, dt);
             float f = j.Salud.Current / (float)JugadorAmbiente.VidaMaxima;
             vida.rectTransform.sizeDelta = new Vector2(260f * f, 16f);

@@ -40,7 +40,7 @@ namespace SP.Ambiente
 
         sealed class Bala { public Vector3 pos, vel, origen; public float edad; public bool viva; public LineRenderer l; }
         readonly Bala[] balas = new Bala[24];
-        readonly HashSet<Hostil> contados = new HashSet<Hostil>();
+        readonly HashSet<Hostil> contados = new HashSet<Hostil>(64);   // con lugar de entrada: la primera baja no pide memoria
         int bala, creados, vidaPrevia;
         float rumbo, elevacion, retroceso, sensibilidad;
         Transform arma;
@@ -82,6 +82,10 @@ namespace SP.Ambiente
             Construir();
             SP.Sonido.SonidosDeAmbiente.Precalentar();
             foreach (var id in new[] { "disparo", "alerta", "trueno", "explosion", "bocina" }) KitDeAmbiente.Sonido(id);
+            KitDeAmbiente.PrepararFuentes();
+            SP.Sonido.AudioTotal.Preparar();
+            // La primera cura arma cosas de una sola vez en el bus (aviso sin cantidad: nadie reacciona).
+            SP.Core.EventBus.Instance.Publish(new SP.Core.HealedEvent(-1, 0, 0));
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = RenderSettings.fogColor;
             var j = new GameObject("Jugador");
             j.transform.SetParent(transform, false);
