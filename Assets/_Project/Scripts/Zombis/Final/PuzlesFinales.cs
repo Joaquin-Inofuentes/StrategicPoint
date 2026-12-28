@@ -254,19 +254,13 @@ namespace SP.Zombis
             return true;
         }
 
-        // Un solo ayudante: el primer bot en pie despues del lider. Cubre el puesto que el otro no esta atendiendo.
+        // Un solo ayudante. Cubre el puesto que el otro no esta atendiendo.
         public override bool ParaAyudante(SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, out PasoDeBot paso)
         {
             paso = default;
             if (Resuelto) return false;
-            SupervivienteZombi lider = null, ayudante = null;
-            foreach (var s in equipo)
-            {
-                if (!s.EnPie) continue;
-                if (lider == null) lider = s;
-                else { ayudante = s; break; }
-            }
-            if (quien != ayudante) return false;
+            var lider = PrimeroEnPie(equipo);
+            if (lider == null || quien != Ayudante(lider, equipo)) return false;
             bool liderEnLaBomba = Plano(lider.transform.position, bomba.position) <= Alcance && Traba < 1f;
             paso = PasoDeBot.Frente(liderEnLaBomba ? rueda : bomba, true);
             return true;

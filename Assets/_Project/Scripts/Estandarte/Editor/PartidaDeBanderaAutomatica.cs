@@ -154,13 +154,12 @@ namespace SP.EditorTools
             {
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.Brain == null) continue;
                 var p = s.transform.position;
-                antesEn.TryGetValue(s.Id, out var antes);
                 var blanco = s.Brain.CurrentTarget;
-                linea.Append($"  {s.Team} {s.Id} {d.RolDe(s)} en {p} avanzo {(antes == Vector3.zero ? -1f : Vector3.Distance(p, antes)):0.0} va a {d.DestinoDe(s)} orden {s.Brain.CurrentOrderDestination} ")
+                linea.Append($"  {s.Team} {s.Id} {d.RolDe(s)} en {p} va a {d.DestinoDe(s)} orden {s.Brain.CurrentOrderDestination} ")
                     .Append(blanco != null ? $"blanco {blanco.Team} {blanco.Id} a {Vector3.Distance(blanco.transform.position, p):0.0} m" : "sin blanco")
-                    .Append(s.Brain.MontadoEnVehiculo ? " montado" : "").Append('\n');
+                    .Append(s.Brain.MontadoEnVehiculo ? " montado" : "").Append(s.Brain.VehiculoAmenaza != null ? " TIRA A VEHICULO" : "").Append('\n');
             }
-            foreach (var v in SP.Vehicles.Vehicle.Todos) if (v != null && !v.IsDestroyed) linea.Append($"  VEHICULO {v.name} {v.Bando} en {v.transform.position} chofer {v.Driver != null}\n");
+            foreach (var v in SP.Vehicles.Vehicle.Todos) if (v != null && !v.IsDestroyed) linea.Append($"  VEHICULO {v.name} {v.Bando} en {v.transform.position} chofer {v.Driver != null} vida {v.Health.Current}/{v.Health.MaxHealth}\n");
             Debug.Log(linea.ToString());
         }
 

@@ -205,6 +205,18 @@ namespace SP.EditorTools
             if (cerca.Cuerpo.Motor.Retenido || cerca.Cuerpo.Brain.Pasivo) f.Add("al tomar su mando queda clavado");
         });
 
+        // El otro puesto de un puzle lo cubre la IA aunque el segundo del grupo sea tu amigo; si no queda IA en pie, le toca al amigo.
+        [Coherencia("SAL-AYUDANTE-01")]
+        static List<string> SalAyudante() => SalConCapitulo((n, f) =>
+        {
+            var g = n.Supervivientes;
+            System.Func<SupervivienteZombi, bool> amigo = s => s == g[1];
+            if (Puzle.Ayudante(g[0], g) != g[1]) f.Add("solo: no ayuda el segundo");
+            if (Puzle.Ayudante(g[0], g, amigo) != g[2]) f.Add("en co-op el puesto espera al amigo y los de la IA miran");
+            foreach (int i in new[] { 2, 3 }) { g[i].Salud.TakeDamage(100000, -1); g[i].Paso(0.05f); }
+            if (Puzle.Ayudante(g[0], g, amigo) != g[1]) f.Add("sin IA en pie no le toca al amigo");
+        });
+
         // En cooperativo: lo del capitulo viaja entero, los puestos los pone el anfitrion y los infectados del invitado tambien son blancos.
         [Coherencia("SAL-RED-01")]
         static List<string> SalRed() => SalConCapitulo((n, f) =>

@@ -369,6 +369,8 @@ namespace SP.Estandarte
             var c = s.Brain;
             bool caminando = c != null && c.CurrentOrderDestination.HasValue;
             if (o.Rol == RolDeBandera.Portador) return cambio > 1f || !caminando;
+            // A pasos de una bandera que nadie lleva: primero agarrarla. Si no, quedaban a 5 m tirando hasta caer.
+            if ((o.Rol == RolDeBandera.Atacante || o.Rol == RolDeBandera.Recuperador) && PuedeTocarYa(s)) return cambio > 1f || !caminando;
             if (c != null && c.CurrentTarget != null) return cambio > 400f;
             if (cambio > 16f) return true;
             var d = s.transform.position - o.Destino; d.y = 0f;
@@ -399,6 +401,18 @@ namespace SP.Estandarte
             var bandera = propia.Estado == EstadoDeEstandarte.Tirado ? propia.Posicion : ajena.Casa;
             var haciaCasa = propia.Casa - ajena.Casa; haciaCasa.y = 0f;
             return bandera + haciaCasa.normalized * ApoyoDeVehiculo;
+        }
+
+        public const float DistanciaDeManotazo = 12f;
+
+        // La bandera de este objetivo esta quieta y a la vuelta: la ajena para robarla, la propia tirada para devolverla.
+        bool PuedeTocarYa(Soldier s)
+        {
+            var rival = Partida.De(ReglasDeBandera.Rival(s.Team));
+            var propia = Partida.De(s.Team);
+            var p = s.transform.position;
+            return (rival.Estado != EstadoDeEstandarte.Llevado && PartidaDeBandera.Toca(p, rival.Posicion, DistanciaDeManotazo))
+                || (propia.Estado == EstadoDeEstandarte.Tirado && PartidaDeBandera.Toca(p, propia.Posicion, DistanciaDeManotazo));
         }
 
         // Los vehiculos no llevan bandera: apoyan persiguiendo al ladron o atacando la base ajena.

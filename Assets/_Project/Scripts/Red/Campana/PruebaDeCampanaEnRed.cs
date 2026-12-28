@@ -330,7 +330,12 @@ namespace SP.Red
             var s = Yo;
             if (s == null || quieto || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            // Lo que el puzle le pide a cada uno (subirse al montacargas): como cualquier persona, va aunque haya infectados lejos.
+            Vector3 puestoDelPuzle = default; float radioDelPuesto = 0f;
+            bool conPuesto = !anfitrion && SP.Zombis.SalNegraDirector.Activo != null && s.TryGetComponent<SP.Zombis.SupervivienteZombi>(out var yoEnElCapitulo)
+                && SP.Zombis.SalNegraDirector.Activo.Nivel.ObjetivoDeAyudante(yoEnElCapitulo, out puestoDelPuzle, out radioDelPuesto, out _);
             var blanco = ayudar == null ? Blanco(s) : null;
+            if (blanco != null && conPuesto && Vector3.Distance(blanco.transform.position, s.transform.position) > 5f) blanco = null;
             if (blanco != null)
             {
                 var hacia = blanco.transform.position - s.transform.position;
@@ -348,6 +353,11 @@ namespace SP.Red
             {
                 var guia = capitulo.Nivel.Lider();
                 if (guia != null && (capitulo.Nivel.HayQueRefugiarse || Vector3.Distance(guia.transform.position, s.transform.position) > 9f)) meta = capitulo.Nivel.HayQueRefugiarse ? capitulo.Nivel.LugarEnElRefugio(2) : guia.transform.position;
+            }
+            if (conPuesto && ayudar == null)
+            {
+                meta = puestoDelPuzle;
+                if (Vector2.Distance(new Vector2(meta.x, meta.z), new Vector2(s.transform.position.x, s.transform.position.z)) <= radioDelPuesto) return;
             }
             if (ayudar != null) { meta = ayudar.transform.position; if (Vector3.Distance(meta, s.transform.position) < 2f) return; }
             relojDeCamino -= dt;
