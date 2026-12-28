@@ -42,7 +42,7 @@ namespace SP.EditorTools
             return niveles;
         }
 
-        [Coherencia("TOT-DDA-CONVERGE")]
+        [Coherencia("TOT-DDA-MODELO-CONVERGE")]
         static string DificultadAdaptativaConverge()
         {
             var fallas = new StringBuilder();
@@ -77,7 +77,7 @@ namespace SP.EditorTools
             return fallas.ToString();
         }
 
-        [Coherencia("TOT-DDA-CAMBIO")]
+        [Coherencia("TOT-DDA-MODELO-CAMBIO")]
         static string DificultadAdaptativaSigueAlJugador()
         {
             var c = new ControladorAdaptativo();

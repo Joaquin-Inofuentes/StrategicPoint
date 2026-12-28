@@ -376,7 +376,7 @@ namespace SP.EditorTools
         }
 
         // La cantidad de enemigos solo cambia con calma de verdad: disparando sin recibir dano sigue siendo la misma pelea.
-        [Coherencia("TOT-DDA-CALMA")]
+        [Coherencia("TOT-DDA-MODELO-CALMA")]
         static string DificultadAdaptativaCalma() => ConMedidor(m =>
         {
             var p = new PartidaFalsa();
