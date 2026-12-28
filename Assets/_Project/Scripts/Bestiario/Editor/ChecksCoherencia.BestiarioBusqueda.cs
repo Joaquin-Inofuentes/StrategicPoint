@@ -23,6 +23,13 @@ namespace SP.EditorTools
             var mascaras = SiluetasEnMascara.Todas();
             var padre = new GameObject("Mascaras").transform;
 
+            // D1 y D4 entre los que estan (varios cambios juntos pueden chocar entre si).
+            foreach (var f in t)
+                foreach (var o in t.Where(o => o.Indice > f.Indice))
+                {
+                    if (Difieren(o, f) < 2) Debug.Log($"[Busqueda] CHOQUE D1 {f.Id} {o.Id}");
+                    if (SiluetasEnMascara.SeConfunden(mascaras[f.Indice], mascaras[o.Indice])) Debug.Log($"[Busqueda] CHOQUE D4 {f.Id} {o.Id}");
+                }
             foreach (var f in t)
             {
                 var ahora = EnSeleccion(f);
