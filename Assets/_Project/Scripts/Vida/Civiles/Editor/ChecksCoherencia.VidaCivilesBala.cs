@@ -13,6 +13,55 @@ namespace SP.EditorTools
     // Balas del juego (arma de un soldado -> ProjectilePool -> Projectile.Tick) contra civiles. Nada de TakeDamage a mano.
     public static partial class ChecksCoherencia
     {
+        // Bus de eventos vacio mientras dura una prueba (sin escuchas que dejo otra, p. ej. una mina ya destruida); al soltarlo
+        // vuelven exactamente las suscripciones que habia.
+        sealed class BusDevuelto : System.IDisposable
+        {
+            readonly List<(System.Collections.IDictionary dic, List<System.Collections.DictionaryEntry> previas)> copias = new List<(System.Collections.IDictionary, List<System.Collections.DictionaryEntry>)>();
+            public BusDevuelto()
+            {
+                foreach (var campo in new[] { "handlers", "subscriberCounts" })
+                {
+                    var dic = (System.Collections.IDictionary)typeof(EventBus).GetField(campo, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(EventBus.Instance);
+                    var previas = new List<System.Collections.DictionaryEntry>();
+                    var e = dic.GetEnumerator();
+                    while (e.MoveNext()) previas.Add(e.Entry);
+                    copias.Add((dic, previas));
+                }
+                EventBus.Instance.ClearAll();
+            }
+            public void Dispose()
+            {
+                foreach (var (dic, previas) in copias)
+                {
+                    dic.Clear();
+                    foreach (var e in previas) dic.Add(e.Key, e.Value);
+                }
+            }
+        }
+
+        static System.IDisposable BusAparte() => new BusDevuelto();
+
+        struct SondaDeBus { }
+
+        [Coherencia("VIDA-CIV-BUS las pruebas de bala dejan las suscripciones del EventBus como estaban")]
+        static List<string> VidaCivBus()
+        {
+            var f = new List<string>(); int sondas = 0, tiros = 0;
+            using (EventBus.Instance.Subscribe<SondaDeBus>(_ => sondas++))
+            using (EventBus.Instance.Subscribe<ShotFiredEvent>(_ => tiros++))
+            {
+                VidaCivBalaDeArma(); VidaCivBalaTipos();
+                int durante = tiros;
+                EventBus.Instance.Publish(new SondaDeBus());
+                EventBus.Instance.Publish(new ShotFiredEvent(-1));
+                if (sondas != 1) f.Add("una suscripcion previa se perdio (sonda " + sondas + ")");
+                if (durante != 0) f.Add("los tiros de la prueba llegaron a oyentes de afuera");
+                if (tiros != durante + 1) f.Add("el oyente previo de disparos recibio " + (tiros - durante) + " de 1");
+            }
+            return f;
+        }
+
         static void CivVolar(int cuadros = 8)
         {
             for (int i = 0; i < cuadros; i++)
@@ -29,12 +78,12 @@ namespace SP.EditorTools
             void Log(string m, string pila, LogType t) { if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) errores.Add(m); }
             var fabrica = new FabricaCiviles(); var padre = new GameObject("civbala").transform;
             var (pool, objetos) = MilPool();
+            var bus = BusAparte();
             Soldier tirador = null, detras = null;
             var vivosAntes = new List<CivilVida>(CivilVida.Vivos);
             Application.logMessageReceived += Log;
             try
             {
-                EventBus.Instance.ClearAll();   // sin escuchas que dejo otra comprobacion (p. ej. una mina ya destruida)
                 SentidosCiviles.Conectar();
                 tirador = MilSoldado(TeamId.Player, new Vector3(0f, 0.9f, 0f));
                 detras = MilSoldado(TeamId.Enemy, new Vector3(0f, 0.9f, 9f));
@@ -73,6 +122,7 @@ namespace SP.EditorTools
             {
                 Application.logMessageReceived -= Log;
                 SentidosCiviles.Desconectar();
+                bus.Dispose();
                 CivilVida.Vivos.Clear(); CivilVida.Vivos.AddRange(vivosAntes);
                 Projectile.ActiveInstances.Clear();
                 MilQuitar(tirador); MilQuitar(detras);
@@ -90,9 +140,9 @@ namespace SP.EditorTools
         {
             var f = new List<string>(); var fabrica = new FabricaCiviles(); var padre = new GameObject("civtipos").transform;
             var (pool, objetos) = MilPool();
+            var bus = BusAparte();
             try
             {
-                EventBus.Instance.ClearAll();   // sin escuchas que dejo otra comprobacion (p. ej. una mina ya destruida)
                 SentidosCiviles.Conectar();
                 foreach (var ficha in CargaCiviles.Catalogo.Todos)
                 {
@@ -109,6 +159,7 @@ namespace SP.EditorTools
             finally
             {
                 SentidosCiviles.Desconectar();
+                bus.Dispose();
                 Projectile.ActiveInstances.Clear();
                 DecalPool.ClearAll();
                 foreach (var o in objetos) Object.DestroyImmediate(o);

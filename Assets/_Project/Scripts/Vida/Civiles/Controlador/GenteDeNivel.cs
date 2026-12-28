@@ -26,7 +26,9 @@ namespace SP.Vida.Gente
         public static void Forzar(bool? si) => forzada = si;
         public static bool Puebla(string escena) =>
             Activa && System.Array.IndexOf(forzada == true ? Escenas : DeFabrica, escena) >= 0;
-        public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
+        // TopeComun cuenta a TODOS (ambiente + estos). Minimo: los que el ambiente les deja libres aunque haya de sobra cerca.
+        public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6, Minimo = 8;
+        public static int Reserva => Actual != null ? Mathf.Min(Minimo, Actual.gente.Count) : 0;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
         float proximo;
@@ -122,11 +124,12 @@ namespace SP.Vida.Gente
             var cam = CamaraPrincipal.Actual;
             var c = cam != null ? cam.transform.position : Vector3.zero;
             var ambiente = CivilesDeAmbiente.Actual;
+            // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
             gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
             for (int i = 0; i < gente.Count; i++)
             {
-                bool activo = i < Mathf.Max(8, libres) && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;
+                bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;
                 if (gente[i].gameObject.activeSelf != activo) gente[i].gameObject.SetActive(activo);
             }
         }
