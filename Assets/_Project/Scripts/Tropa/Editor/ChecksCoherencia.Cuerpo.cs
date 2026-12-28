@@ -25,6 +25,7 @@ namespace SP.EditorTools
             {
                 var s = FabricaDeSoldados.Crear(new PedidoDeSoldado { Prefab = prefab, Nombre = "Cuerpo_" + n, Bando = TeamId.Enemy, Vida = 100, Rumbo = Quaternion.identity });
                 aplicar(s);
+                s.GetComponent<EnemigoDeCampo>().Tick(0.02f);   // una pose de verdad (el del mortero se arrodilla)
                 l.Add((n, s.transform));
             }
             Especial("Oficial", s => EnemigoOficial.Aplicar(s)); Especial("Zapador", s => EnemigoZapador.Aplicar(s));
@@ -94,7 +95,7 @@ namespace SP.EditorTools
                     if (m == null || m.vertexCount == 0) { f.Add($"{clase}/{pose}: vacia"); continue; }
                     if (m != HornoDeSoldados.Malla(clase, pose)) f.Add($"{clase}/{pose}: se hornea dos veces");
                     var b = m.bounds;
-                    if (pose == PoseHorneada.Sentado) { if (b.size.y > 1.7f) f.Add($"{clase} sentado mide {b.size.y:0.00}"); }
+                    if (pose == PoseHorneada.Sentado) { if (b.max.y > 1.35f || b.min.y > -0.3f) f.Add($"{clase} sentado va de {b.min.y:0.00} a {b.max.y:0.00}"); }
                     else if (b.size.y < 1.5f || b.size.y > 2.2f || Mathf.Abs(b.min.y) > 0.2f) f.Add($"{clase}/{pose}: alto {b.size.y:0.00}, pies {b.min.y:0.00}");
                 }
             return f;
@@ -107,16 +108,17 @@ namespace SP.EditorTools
             ActorRegistry.Invalidate();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.6f, 0.6f, 0.62f);
             float x = 0f;
-            foreach (var (_, raiz) in UniDesfile()) { raiz.position = new Vector3(x, raiz.position.y, 0f); x += 2.2f; }
+            foreach (var (_, raiz) in UniDesfile()) { raiz.position = new Vector3(x, raiz.position.y, 0f); raiz.rotation = Quaternion.Euler(0f, 30f, 0f); x += 2.2f; }
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) l.transform.rotation = Quaternion.Euler(35f, 200f, 0f);
             foreach (var piel in Object.FindObjectsByType<PielDeSoldado>(FindObjectsSortMode.None)) piel.Seguir();
             int i = 0;
             foreach (var ficha in CatalogoDeTropa.Todas)
                 foreach (var pose in new[] { PoseHorneada.Quieto, PoseHorneada.Paso1 })
-                    KitDeEnemigo.Pieza(new GameObject("H").transform, "S", HornoDeSoldados.Malla(ficha.Clase, pose), HornoDeSoldados.Uniforme(Color.Lerp(ficha.Color, Color.white, 0.4f)), new Vector3(1.1f * i++, -3f, 0f));
+                    KitDeEnemigo.Pieza(new GameObject("H").transform, "S", HornoDeSoldados.Malla(ficha.Clase, pose), HornoDeSoldados.Uniforme(Color.Lerp(ficha.Color, Color.white, 0.4f)), new Vector3(1.1f * i++, -3f, 0f), new Vector3(0f, i % 2 == 0 ? 30f : 70f, 0f));
             var cam = Camera.main != null ? Camera.main : new GameObject("C").AddComponent<Camera>();
-            cam.orthographic = true; cam.orthographicSize = 2.9f; cam.backgroundColor = new Color(0.55f, 0.6f, 0.66f); cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.transform.SetPositionAndRotation(new Vector3(x * 0.5f - 1.1f, -0.7f, 12f), Quaternion.Euler(2f, 180f, 0f));
-            var rt = new RenderTexture(2200, 580, 24); cam.targetTexture = rt; cam.aspect = 2200f / 580f; cam.Render();
+            cam.orthographic = true; cam.orthographicSize = 3.1f; cam.backgroundColor = new Color(0.55f, 0.6f, 0.66f); cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.transform.SetPositionAndRotation(new Vector3(x * 0.5f - 1.1f, -0.1f, 12f), Quaternion.Euler(2f, 180f, 0f));
+            var rt = new RenderTexture(2200, 620, 24); cam.targetTexture = rt; cam.aspect = 2200f / 620f; cam.Render();
             RenderTexture.active = rt;
             var tx = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tx.Apply();
             Directory.CreateDirectory("Logs"); File.WriteAllBytes("Logs/cuerpos.png", tx.EncodeToPNG());

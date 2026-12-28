@@ -30,6 +30,7 @@ namespace SP.Tropa
             public Transform A, B, C;
             public Quaternion A0, B0, C0;       // pose de referencia (local)
             public PataDeDosHuesos Guia;
+            public Vector3 Punta;               // piernas: hacia donde mira el pie, visto desde su hueso (cero en los brazos)
 
             public Miembro(Transform a, Transform b, Transform c, PataDeDosHuesos guia)
             { A = a; B = b; C = c; Guia = guia; A0 = a.localRotation; B0 = b.localRotation; C0 = c.localRotation; }
@@ -51,6 +52,13 @@ namespace SP.Tropa
                 var codo = o + eje * x + lado.normalized * Mathf.Sqrt(Mathf.Max(0f, ab * ab - x * x));
                 A.rotation = Quaternion.FromToRotation(B.position - A.position, codo - A.position) * A.rotation;
                 B.rotation = Quaternion.FromToRotation(C.position - B.position, o + eje * d - B.position) * B.rotation;
+                if (Punta == Vector3.zero) return;
+                // Arrodillado la canilla va acostada: el pie se estira con ella en vez de clavarse en el piso.
+                var canilla = (C.position - B.position).normalized;
+                float acostada = Mathf.InverseLerp(-0.6f, -0.1f, canilla.y);
+                if (acostada <= 0f) return;
+                var mira = C.rotation * Punta;
+                C.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(mira, canilla), acostada) * C.rotation;
             }
         }
 
@@ -99,6 +107,7 @@ namespace SP.Tropa
                 new Miembro(H(HumanBodyBones.LeftUpperArm), H(HumanBodyBones.LeftLowerArm), H(HumanBodyBones.LeftHand), n.BrazoI),
                 new Miembro(H(HumanBodyBones.RightUpperArm), H(HumanBodyBones.RightLowerArm), H(HumanBodyBones.RightHand), n.BrazoD),
             };
+            for (int i = 0; i < 2; i++) miembros[i].Punta = Quaternion.Inverse(miembros[i].C.rotation) * transform.forward;
             Malla.sharedMesh = malla;
             if (material != null) Malla.sharedMaterial = material;
             Malla.localBounds = malla.bounds;
