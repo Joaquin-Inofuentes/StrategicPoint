@@ -222,27 +222,35 @@ namespace SP.EditorTools
         public static string MilVfx_Costo()
         {
             var c = CatalogoMil();
-            FxMil.Reiniciar();
-            MedidorUnity.Limpiar();
-            var tiempos = new List<double>();
-            var reloj = new Stopwatch();
             const float dt = 1f / 60f;
-            int sig = 0;
-            for (int cuadro = 0; cuadro < 900 && c.Todos.Count > 0; cuadro++)
+            var reloj = new Stopwatch();
+            var todos = new List<double>();
+            // Cada tanda arranca igual: sin efectos vivos y con la misma secuencia de 900 cuadros (se miden los 780 ultimos).
+            List<double> Tanda()
             {
-                reloj.Restart();
-                while (FxMil.Activos < 10) FxMil.Lanzar(c.Todos[(sig++ * 53) % c.Todos.Count].Id, Vector3.zero, Vector3.up);
-                FxMil.Tick(dt);
-                VfxNucleo.Actual.Tick(dt);
-                NucleoMil.Actual.Tick(dt);
-                foreach (var s in MedidorUnity.Sistemas()) if (s.particleCount > 0) s.Simulate(dt, false, false, false);
-                reloj.Stop();
-                if (cuadro >= 120) tiempos.Add(reloj.Elapsed.TotalMilliseconds);
+                FxMil.Reiniciar();
+                MedidorUnity.Limpiar();
+                var tiempos = new List<double>();
+                int sig = 0;
+                for (int cuadro = 0; cuadro < 900 && c.Todos.Count > 0; cuadro++)
+                {
+                    reloj.Restart();
+                    while (FxMil.Activos < 10) FxMil.Lanzar(c.Todos[(sig++ * 53) % c.Todos.Count].Id, Vector3.zero, Vector3.up);
+                    FxMil.Tick(dt);
+                    VfxNucleo.Actual.Tick(dt);
+                    NucleoMil.Actual.Tick(dt);
+                    foreach (var s in MedidorUnity.Sistemas()) if (s.particleCount > 0) s.Simulate(dt, false, false, false);
+                    reloj.Stop();
+                    if (cuadro >= 120) tiempos.Add(reloj.Elapsed.TotalMilliseconds);
+                }
+                FxMil.QuitarTodos();
+                todos.AddRange(tiempos);
+                return tiempos;
             }
-            FxMil.QuitarTodos();
-            tiempos.Sort();
-            double mediana = tiempos[tiempos.Count / 2], p95 = tiempos[tiempos.Count * 95 / 100];
-            UnityEngine.Debug.Log($"[Coherencia] MIL-VFX-COSTO mediana {mediana:F3} ms, p95 {p95:F3} ms con 10 simultaneos");
+            double mediana = MedicionEstable.Mediana(() => Tanda(), Tanda, out var detalle);
+            todos.Sort();
+            double p95 = todos[todos.Count * 95 / 100];
+            UnityEngine.Debug.Log($"[Coherencia] MIL-VFX-COSTO mediana {mediana:F3} ms, p95 {p95:F3} ms con 10 simultaneos ({detalle})");
             return mediana <= 0.5 ? null : $"mediana {mediana:F3} ms (p95 {p95:F3}) sobre 0,5 ms";
         }
 
