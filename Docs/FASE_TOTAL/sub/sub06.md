@@ -40,3 +40,8 @@ Antes de `f76349b9`, además: `WeaponBackRack` 639 / 853 y materiales de `SafeMa
 
 ### Síntesis de sonido al cargar (RTS)
 En RTS lo que más pide es sintetizar sonidos en juego (`SfxSintetico`, `SfxSinteticoDeCampo`, `GenericSfx`; las entradas mayores, de 300 a 1470 B). Sintetizarlos al cargar, como sub14 con las voces del desfile, en el servicio común de sonido. Sin dueña asignada todavía y sin hacer. Ni con esto ni con la reserva está demostrado que se llegue a 0 B.
+
+### Mediana de RTS: queda para después de la unificación
+- `rts` contra la base: p50 +30 % (2,97 → 3,85 ms, 10 pares), porque el primer ataque NORMAL (`b8576160`, 360 → 240 s) entra en la ventana medida. Unos 2/3 de la subida vienen de ese commit.
+- Igual con igual (base con el ataque a 240 s): +12 %.
+- No se rehízo la base: el RTS va a cambiar con la unificación. Re-medir `TOT-REN-MEDIANA` de `rts` después.

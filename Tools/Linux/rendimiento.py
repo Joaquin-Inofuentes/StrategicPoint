@@ -146,27 +146,17 @@ def main():
         os.makedirs(SALIDA)
         with open(marca, "w") as f:
             f.write(plan)
-    # Una escena puede tener su propio commit base ("# base_propia <escena> <sha> · motivo"), cuando cambio a proposito lo que se juega.
-    propias = dict(re.findall(r"^# base_propia (\S+) ([0-9a-f]{7,40})", texto, re.M))
-    grupos = {}
-    for e in escenas:
-        grupos.setdefault(propias.get(e, m.group(1)), []).append(e)
-    base, head, repetidas = {}, {}, 0
-    for n, (sha, grupo) in enumerate(grupos.items()):
-        preparar_base(sha)
-        b, h = comparar(grupo, CORTA, "c%d_" % n, PARES_CORTOS)
-        repetir = [e for e in grupo if e in b and e in h and (h[e][0] > b[e][0] * SOSPECHA or h[e][1] > 16)]
-        if repetir:
-            print("se repiten completas: " + ",".join(repetir), flush=True)
-            bl, hl = comparar(repetir, COMPLETA, "l%d_" % n, PARES_COMPLETOS)
-            for e in repetir:   # sin las tres completas la escena queda sin medir, no con la corta
-                b.pop(e)
-                h.pop(e)
-            b.update(bl)
-            h.update(hl)
+    preparar_base(m.group(1))
+    base, head = comparar(escenas, CORTA, "c", PARES_CORTOS)
+    repetir = [e for e in escenas if e in base and e in head and (head[e][0] > base[e][0] * SOSPECHA or head[e][1] > 16)]
+    if repetir:
+        print("se repiten completas: " + ",".join(repetir), flush=True)
+        b, h = comparar(repetir, COMPLETA, "l", PARES_COMPLETOS)
+        for e in repetir:   # sin todas las completas la escena queda sin medir, no con la corta
+            base.pop(e)
+            head.pop(e)
         base.update(b)
         head.update(h)
-        repetidas += len(repetir)
     for e in escenas:
         if e not in base or e not in head:
             fallas.append("%s sin medir en %s" % (e, "la base" if e not in base else "HEAD"))
@@ -174,7 +164,7 @@ def main():
     escribir(os.path.join(SALIDA, "resumen.tsv"), head)
     with open(os.path.join(SALIDA, "medido.txt"), "w") as f:
         f.write("%s\n%s\n%d\n" % (git(RAIZ, "rev-parse", "HEAD").strip(), m.group(1), len(head)))
-    print("escenas medidas en base y HEAD: %d de %d; repetidas completas: %d" % (len(set(base) & set(head)), len(escenas), repetidas))
+    print("escenas medidas en base y HEAD: %d de %d; repetidas completas: %d" % (len(set(base) & set(head)), len(escenas), len(repetir)))
     for f in fallas:
         print("FALLA " + f)
     sys.exit(1 if fallas else 0)
