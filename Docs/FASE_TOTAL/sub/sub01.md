@@ -129,6 +129,26 @@ Arreglado lo de GOAP y del medidor:
 
 Las tandas 1 a 4 se jugaron con las preferencias guardadas de esta máquina (adaptativa 0, dificultad global 0, Dominio NORMAL, GOAP forzado por partida). Ninguna se jugó con el medidor nuevo, salvo las de repetibilidad.
 
+## GOAP igual para los dos bandos en RTS y captura la bandera
+
+Hallazgo de sub15: en 20 espejos de RTS con GOAP ganaba azul 14–6 y sin GOAP 10–10. Causa en el código, de sub01:
+
+- **Por qué un solo bando:** el activador nació para "enemigos con cabeza" (campaña y Dominio, donde la escuadra la lleva `AiBrain`, plan §6.2) y filtraba `Team == Enemy` en todos los modos.
+- **Cómo pisaba las órdenes:** la orden sigue pendiente mientras el soldado pelea de camino; en ese rato el agente podía cubrirse o retirarse.
+
+Arreglo (`Ai/Goap/Modos/ActivadorGoap.cs`), parte de `47f30eb7` de sub15 (`Ocupado`):
+
+- En RTS y bandera planifican los dos bandos, 6 agentes cada uno.
+- Con una orden en curso, o siendo el portador del estandarte, el agente no decide nada (se mira en cada tick, no una vez por segundo).
+- Campaña, Nivel 1, Operación, Niveles 3–5 y Dominio: sin cambios.
+- En RTS los soldados del jugador sin orden ahora también se cubren y se retiran solos.
+- MOBA: el activador no interviene (sus bots son de sub11).
+- `TOT-GOAP-SIMETRIA`: en bandera y RTS, mismos elegidos por bando, ninguna orden pisada y sin orden sí planifica. `TOT-GOAP` 9 de 9.
+
+Falta, sin medir: el espejo de RTS con este arreglo (sub15) y si el `AguanteDelRival = 1.2` de la bandera compensaba este error (sub13). La diferencia de sub15 (14–6 contra 10–10) con 20 partidas tampoco es significativa por sí sola (Fisher, p ≈ 0,3).
+
+Portón en `e4f94f0b`: 0 errores, suite OK, coherencia 512 con 13 fallas y `ChecksTotal` 165 con 13 fallas, ninguna nueva (todas en la lista de rojas conocidas, de otras sesiones). Marca el repositorio sucio por 7 materiales de `Materials/Vestido` que la corrida reescribe; `TOT-GOAP` sola no los toca.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |

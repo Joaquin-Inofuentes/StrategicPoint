@@ -108,22 +108,25 @@ Para el integrador: la rápida **no** corre las 32 lentas (entre ellas la evalua
 La suite además reescribía `P_Soldier_Base.prefab` (campo nuevo `CuerpoDeGoap`): ahora lo respalda y restaura.
 
 ## A08-01 (presupuesto §13, primer renglón)
-| Pedido | Estado |
-|---|---|
-| (a) herramienta por escena versionada | la tiene sub06 (`MedirEscenas`, `claude/sub06-rendimiento`); no la copié. **Falta integrarla** |
-| (b) línea base por escena | `rendimiento_base.tsv`: copia congelada de la medición de sub06 sobre `2ec99a9e` (36 escenas). No es la de E0, que nunca se midió. Basura: columnas `gc_*` de ese archivo |
-| (c) prueba con los umbrales del plan | `TOT-REN-MEDIANA` (mediana ≤ base +15 %, p95 ≤ 16 ms). Probada: verde con la base, roja con +20 % y con p95 17,5, roja sin medición |
-| portón | la completa borra la medición vieja, corre `MedirEscenas` si está en el árbol y la prueba la lee; la rápida no mide |
+**Antes:** `TOT-REN-MEDIANA` comparaba la medición de HEAD contra `rendimiento_base.tsv`, medida por sub06 en otro contenedor. En este, 34 de 36 escenas daban más de +15 % (razón mediana 1,37, `sub08_rendimiento_rend1.tsv`), incluido el menú; y sin medir de nuevo, pasaba comparando un archivo contra su propia copia.
 
-Hoy queda **roja** en esta rama (dueña sub06): no hay medición versionada hasta integrar la suya. Sin probar de punta a punta el paso de medición del portón. Riesgo: sub06 midió p95 de Operación entre 11,65 y 16,28 ms en cinco corridas, y hay escenas con mediana de ~0,4 ms, así que el +15 % puede parpadear; no lo aflojé. La basura por cuadro la juzgan las `TOT-REN-*` de sub06, no esta.
+**Ahora:** `porton.sh <et> --rendimiento` mide la base (`2ec99a9e`) y HEAD en la misma máquina y corrida, con la misma `MedirEscenas`. 3 pares de 200 cuadros; las escenas con más de +10 % o p95 > 16 ms se repiten con 10 pares de 600, alternando quién va primero (idea y tasas de falsa roja de sub06: 3 %, 18 % y 12 % con 3 pares; 0,1 %, 6 % y 4 % con 10). Sin medición fresca del commit actual, la prueba da roja `NO VERIFICADA`.
 
-### De punta a punta (sobre `claude/coord-total` 8e066223)
-`porton.sh <et> --rendimiento`: 36 escenas, 997 s, repositorio limpio. **`TOT-REN-MEDIANA` roja: 34 escenas pasan de +15 %** (razón mediana contra la base 1,37; datos en `sub08_rendimiento_rend1.tsv`). Todas con p95 ≤ 16 ms en esta corrida.
-- Que `menu` (+35 %) y `galeria_vfx` (+43 %), sin simulación de combate, suban igual indica que la diferencia es sobre todo **de máquina** (la base la midió sub06 en otro contenedor). No lo demostré midiendo `2ec99a9e` aquí.
-- Entre dos corridas en esta misma máquina, las seis primeras escenas variaron hasta 13 % (operacion 10,19 → 9,22; gameplay 4,60 → 4,07).
-- **No re-congelé la base**: el umbral solo tiene sentido si base y medición salen de la misma máquina. Decisión pendiente de quien integra: medir la base en la máquina del portón.
-- En la coherencia normal la prueba compara la medición versionada de sub06 contra su propia copia: **pasa sin demostrar nada** hasta que se vuelva a medir.
+**Por qué no es más floja:** mismos umbrales (mediana ≤ base +15 %, p95 ≤ 16 ms); el p95 es el peor de todas las pasadas; hay más muestras; ya no puede pasar sin medir.
+
+**Resultado** (HEAD `305eb201`, `sub08_rendimiento_rendfinal.tsv`): 36 de 36 escenas, `TOT-REN-MEDIANA` verde. La que más sube es `nivel3`, +8 %. p95 más alto: `operacion`, 15,45 ms (margen de 0,55 ms). Repetidas con 10 pares: `operacion`, `zombi_n3`, `zombi_n5`, `bestiario`; quedaron entre -4 % y -1 %.
+
+**Límites:** tardó unas 2 h 20 min y el límite de 2 h de la sesión la cortó una vez; se reanudó sobre los mismos commits. Las otras 32 escenas tienen 3 pasadas cortas. La base es `2ec99a9e`, no E0 (nunca se midió). No cubre cambios posteriores a `305eb201`. En la corrida completa del portón la prueba sigue roja a propósito (borra la medición), así que **debe seguir en `linea_base.tsv`**.
 
 Otros arreglos de esta vuelta: la primera corrida cayó con SIGSEGV en Dominio y mi paso no lo marcaba (ahora dos tandas y falla si cae); la medición ensuciaba materiales y `Registros/` (ahora los devuelve); `--guardar` duplicaba cada roja como `SIN-DUEÑA`.
 
 Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas listadas con dueña.
+
+## Portón: «repositorio sucio» (sobre `coord-total` 7f3a03f2)
+- **Causa:** `COH-CTF-04` juega en Play y Unity guardaba 7 materiales de `Materials/Vestido/` (cargados con la escena; `CtfNoGuardarMateriales` corría antes de abrirla). Con esa prueba sola: 7 archivos modificados y la prueba en verde.
+- **Arreglo** (archivo de Estandarte, `ChecksCoherencia.BanderaEnPlay.cs`): respalda los `.mat` de `Assets/` antes del tramo en Play y los devuelve al cerrar; lo anota como `[Ensucia]` en el log.
+- **Quién ensucia:** `RastroDeArchivos` compara disco y materiales marcados antes y después de cada prueba; el portón lista `archivo <- responsable` (o la etapa, si fue fuera de una prueba).
+- `RunAll` restaura sus generados (incluido `P_Soldier_Base.prefab`) también si sale por excepción; esa rama no la probé provocando una.
+- **Medido:** `porton.sh rastro2`: PORTON OK, «sin cambios nuevos», suite OK, coherencia 511 (13 rojas listadas), `ChecksTotal` 164 (13).
+- **Intermitente, de sub12:** `TOT-AMB-COSTO-OLEADA` salió roja en `rastro1` (tornado, mediana de p95 0,309 ms; tope 0,3) y verde en `rastro2`. No está en la línea base ni toqué el tope.
+- sub20 habló de 60 archivos; reproduje 7 (hay 30 materiales en esa carpeta).

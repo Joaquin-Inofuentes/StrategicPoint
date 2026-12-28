@@ -42,7 +42,10 @@ namespace SP.Operacion
         readonly List<(float d, int i)> cercanos = new List<(float, int)>();
 
         void Awake() { Preparar(); }
-        void OnEnable() { Preparar(); proximoRepaso = 0f; }
+        // [integracion] acceso sin busqueda global de escena (lo consulta Vida/Civiles).
+        public static CivilesDeAmbiente Actual { get; private set; }
+        void OnEnable() { Actual = this; Preparar(); proximoRepaso = 0f; }
+        void OnDisable() { if (Actual == this) Actual = null; }
 
         void Preparar()
         {
