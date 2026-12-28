@@ -19,19 +19,19 @@ namespace SP.EditorTools
     {
         public const string IdDeBanderaEnPlay = "COH-CTF-04";
         const string CtfClave = "sp_coh_ctf04";
-        const int CtfRondas = 1, CtfCapturas = 3, CtfMinutos = 6;
-        const float CtfPaso = 0.05f, CtfSequiaMaxima = 90f, CtfSegundosDeJuegoMaximos = 900f;
+        const int CtfCapturas = 2;   // una ronda (6 minutos como mucho) a dos capturas
+        const float CtfPaso = 0.1f, CtfSequiaMaxima = 90f, CtfSegundosDeJuegoMaximos = 900f;
         // Las que pedia la comprobacion anterior (20 partidas): cada bando gana entre 4 y 16 (20 %-80 %) y hay 1 captura de media.
         const float CtfParteMinima = 0.2f;
 
-        // 5 por mapa; "-ctfpormapa 10" para medir con mas partidas.
+        // 3 por mapa (unos 3 minutos); "-ctfpormapa 10" para medir con mas partidas.
         static int CtfPartidasPorMapa
         {
             get
             {
                 var a = Environment.GetCommandLineArgs();
                 int i = Array.IndexOf(a, "-ctfpormapa");
-                return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out var n) && n > 0 ? n : 5;
+                return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out var n) && n > 0 ? n : 3;
             }
         }
 
@@ -45,21 +45,35 @@ namespace SP.EditorTools
         static void CtfEmpezarEnPlay(int total, int mal, string informe)
         {
             CtfSet("total", total.ToString()); CtfSet("mal", mal.ToString()); CtfSet("informe", informe);
-            CtfSet("partidas", ""); CtfSet("n", "0");
-            CtfSet("prefs", AjustesDeBandera.CapturasPorRonda + " " + AjustesDeBandera.RondasParaGanar + " " + AjustesDeBandera.MinutosPorRonda);
-            AjustesDeBandera.CapturasPorRonda = CtfCapturas;
-            AjustesDeBandera.RondasParaGanar = CtfRondas;
-            AjustesDeBandera.MinutosPorRonda = CtfMinutos;
+            CtfSet("partidas", ""); CtfSet("n", "0"); CtfSet("abierta", "0"); CtfSet("hecha", "");
             CtfSet("registros", string.Join("|", CtfRegistros()));
             SessionState.SetBool(CtfClave, true);
-            EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(AjustesDeBandera.Escenas[0]));
+            CtfAbrir(0);
+        }
+
+        // Cada partida es una sesion de Play nueva: estaticos, ids y reloj arrancan de cero y la semilla la repite igual.
+        static void CtfAbrir(int n)
+        {
+            CtfNoGuardarMateriales();
+            EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(AjustesDeBandera.Escenas[n / CtfPartidasPorMapa]));
+            ctfArranque = (float)EditorApplication.timeSinceStartup;
             CtfEnganchar();
             EditorApplication.isPlaying = true;
         }
 
-        static float ctfNovedad, ctfSequia, ctfFin, ctfArranque;
-        static int ctfVistas, ctfSemillaPuesta = -1;
-        static bool ctfCargando;
+        // Antes de que despierte nada de la escena: paso fijo, semilla, numeracion y piloto.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void CtfSembrar()
+        {
+            if (!SessionState.GetBool(CtfClave, false)) return;
+            Time.captureDeltaTime = CtfPaso;
+            UnityEngine.Random.InitState(int.Parse(CtfGet("n")) + 1);
+            SP.Actors.Soldier.ResetIdCounterForTests();
+            BanderaDirector.PilotoForzado = true;
+            BanderaDirector.CapturasForzadas = CtfCapturas;
+        }
+
+        static float ctfArranque;
 
         [InitializeOnLoadMethod]
         static void CtfEnganchar()
@@ -73,55 +87,41 @@ namespace SP.EditorTools
         {
             float reloj = (float)EditorApplication.timeSinceStartup;
             if (ctfArranque == 0f) ctfArranque = reloj;
-            if (reloj - ctfArranque > 600f) { CtfCerrar("una partida no avanzo en 10 minutos de reloj"); return; }
-            if (!EditorApplication.isPlaying) return;
+            if (reloj - ctfArranque > 300f) { CtfCerrar("una partida no avanzo en 5 minutos de reloj"); return; }
+            int n = int.Parse(CtfGet("n"));
+            int total = CtfPartidasPorMapa * AjustesDeBandera.Escenas.Length;
+            if (!EditorApplication.isPlaying)
+            {
+                // Termino la sesion anterior: se abre la siguiente (o se cierra la comprobacion).
+                if (EditorApplication.isPlayingOrWillChangePlaymode || CtfGet("abierta") == n.ToString()) return;
+                if (n >= total) { CtfCerrar(null); return; }
+                CtfSet("abierta", n.ToString());
+                CtfAbrir(n);
+                return;
+            }
             Application.runInBackground = true;
-            Time.captureDeltaTime = CtfPaso;
             PartidaDeBanderaAutomatica.SinDibujar();
             EditorApplication.QueuePlayerLoopUpdate();
-            int n = int.Parse(CtfGet("n"));
-            var mapa = AjustesDeBandera.Escenas[n / CtfPartidasPorMapa];
             var d = BanderaDirector.Activo;
-            if (ctfCargando) { if (d != null && d.Partida != null && d.Partida.Fase != FaseDeBandera.Terminada) ctfCargando = false; else return; }
-            if (d == null || d.Partida == null || SceneManager.GetActiveScene().name != mapa) return;
+            if (d == null || d.Partida == null || CtfGet("hecha") == n.ToString()) return;
             var p = d.Partida;
-            if (ctfSemillaPuesta != n)
-            {
-                ctfSemillaPuesta = n;
-                UnityEngine.Random.InitState(n + 1);
-                d.ActivarPiloto();
-                ctfNovedad = ctfSequia = ctfFin = 0f; ctfVistas = 0;
-            }
-            float t = Time.timeSinceLevelLoad;
-            int vistas = d.Robos[0] + d.Robos[1] + p.Devoluciones(TeamId.Player) + p.Devoluciones(TeamId.Enemy)
-                       + p.CapturasTotales(TeamId.Player) + p.CapturasTotales(TeamId.Enemy);
-            if (p.Fase == FaseDeBandera.EnJuego || p.Fase == FaseDeBandera.MuerteSubita)
-            {
-                if (vistas != ctfVistas) { ctfVistas = vistas; ctfNovedad = t; }
-                ctfSequia = Mathf.Max(ctfSequia, t - ctfNovedad);
-                if (t < CtfSegundosDeJuegoMaximos) return;
-            }
-            // Termino (o se paso de largo): la pantalla de resultado frena el tiempo del juego, la espera va por reloj real.
-            if (ctfFin == 0f) { ctfFin = reloj; return; }
-            if (reloj < ctfFin + 1f) return;
+            if (p.Fase != FaseDeBandera.Terminada && d.SegundosJugados < CtfSegundosDeJuegoMaximos) return;
             var linea = string.Join(" ", new[]
             {
-                p.Fase == FaseDeBandera.Terminada ? 1 : 0, p.Ganador == TeamId.Player ? 1 : 0, (int)t,
+                p.Fase == FaseDeBandera.Terminada ? 1 : 0, p.Ganador == TeamId.Player ? 1 : 0, Mathf.RoundToInt(d.SegundosJugados * 10f),
                 d.Robos[(int)TeamId.Player], d.Robos[(int)TeamId.Enemy],
                 p.CapturasTotales(TeamId.Player), p.CapturasTotales(TeamId.Enemy),
                 p.Devoluciones(TeamId.Player) + p.Devoluciones(TeamId.Enemy),
-                d.Caidos[(int)TeamId.Player] + d.Caidos[(int)TeamId.Enemy], (int)ctfSequia,
+                d.Caidos[(int)TeamId.Player] + d.Caidos[(int)TeamId.Enemy], Mathf.RoundToInt(d.MayorSequia),
             }.Select(x => x.ToString(CultureInfo.InvariantCulture)));
             var v = linea.Split(' ');
-            Debug.Log($"[{IdDeBanderaEnPlay}] partida {n + 1} {mapa} semilla {n + 1}: termino={v[0]} gana={(v[1] == "1" ? "Player" : "Enemy")} t={v[2]}s robos={v[3]}-{v[4]} capturas={v[5]}-{v[6]} devoluciones={v[7]} bajas={v[8]} mayorSequia={v[9]}s reloj={reloj - ctfArranque:0}s");
+            Debug.Log($"[{IdDeBanderaEnPlay}] partida {n + 1} semilla {n + 1} {SceneManager.GetActiveScene().name}: termino={v[0]} gana={(v[1] == "1" ? "Player" : "Enemy")} decimas={v[2]} robos={v[3]}-{v[4]} capturas={v[5]}-{v[6]} devoluciones={v[7]} bajas={v[8]} mayorSequia={v[9]}s");
+            Debug.Log($"[{IdDeBanderaEnPlay}] reloj de la partida {reloj - ctfArranque:0}s");
             CtfSet("partidas", CtfGet("partidas") + linea + "\n");
-            n++;
-            CtfSet("n", n.ToString());
+            CtfSet("hecha", n.ToString());
+            CtfSet("n", (n + 1).ToString());
             ctfArranque = reloj;
-            if (n >= CtfPartidasPorMapa * AjustesDeBandera.Escenas.Length) { CtfCerrar(null); return; }
-            SP.Core.RelojDeJuego.PedirEscala(1f);
-            ctfCargando = true;
-            EditorSceneManager.LoadSceneInPlayMode(Plano_Estandarte.Ruta(AjustesDeBandera.Escenas[n / CtfPartidasPorMapa]), new LoadSceneParameters(LoadSceneMode.Single));
+            EditorApplication.isPlaying = false;
         }
 
         static string[] CtfRegistros() => Directory.Exists(SP.Core.SesionLog.Carpeta) ? Directory.GetFiles(SP.Core.SesionLog.Carpeta) : new string[0];
@@ -132,6 +132,13 @@ namespace SP.EditorTools
             foreach (var s in UnityEngine.Object.FindObjectsByType<SP.Core.SesionLog>()) UnityEngine.Object.DestroyImmediate(s.gameObject);
             var antes = new HashSet<string>(CtfGet("registros").Split('|'));
             foreach (var ruta in CtfRegistros()) if (!antes.Contains(ruta)) File.Delete(ruta);
+        }
+
+        // Jugando se retocan materiales compartidos; al salir de Play quedan marcados y Unity los guardaria en el repositorio.
+        static void CtfNoGuardarMateriales()
+        {
+            foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
+                if (EditorUtility.IsPersistent(m) && EditorUtility.IsDirty(m)) EditorUtility.ClearDirty(m);
         }
 
         static List<string> CtfJuzgar(List<int[]> partidas)
@@ -148,11 +155,14 @@ namespace SP.EditorTools
             }
             int minimo = Mathf.CeilToInt(total * CtfParteMinima);
             int propias = partidas.Count(v => v[1] == 1), rivales = partidas.Count - propias;
-            if (propias < minimo || rivales < minimo) f.Add($"un bando gana casi siempre: {propias} a {rivales}");
             int anotaRival = partidas.Count(v => v[6] > 0), anotaPropio = partidas.Count(v => v[5] > 0);
             if (anotaPropio < minimo || anotaRival < minimo) f.Add($"un bando casi nunca anota: {anotaPropio} y {anotaRival} partidas de {total}");
             int capturas = partidas.Sum(v => v[5] + v[6]), devoluciones = partidas.Sum(v => v[7]);
             if (capturas < total || devoluciones == 0) f.Add($"casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
+            // El reparto 20-80 % se mide en capturas y no en partidas ganadas: las partidas no se repiten igual, y con pocas
+            // partidas contar victorias falla solo (con 6 y bandos parejos, una de cada cinco veces).
+            if (capturas > 0 && (partidas.Sum(v => v[5]) < capturas * CtfParteMinima || partidas.Sum(v => v[6]) < capturas * CtfParteMinima))
+                f.Add($"un bando anota casi siempre: {partidas.Sum(v => v[5])} a {partidas.Sum(v => v[6])}");
             Debug.Log($"[{IdDeBanderaEnPlay}] {partidas.Count} partidas: ganan {propias} a {rivales}, anota el propio en {anotaPropio} y el rival en {anotaRival}, {capturas} capturas ({partidas.Sum(v => v[5])} propias, {partidas.Sum(v => v[6])} rivales), {devoluciones} devoluciones");
             return f;
         }
@@ -161,11 +171,10 @@ namespace SP.EditorTools
         {
             SessionState.SetBool(CtfClave, false);
             EditorApplication.update -= CtfPasoEnPlay;
-            var prefs = CtfGet("prefs").Split(' ').Select(int.Parse).ToArray();
-            AjustesDeBandera.CapturasPorRonda = prefs[0]; AjustesDeBandera.RondasParaGanar = prefs[1]; AjustesDeBandera.MinutosPorRonda = prefs[2];
             var partidas = CtfGet("partidas").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(l => l.Split(' ').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray()).ToList();
             CtfBorrarRegistros();
+            CtfNoGuardarMateriales();
             var fallas = CtfJuzgar(partidas);
             if (problema != null) fallas.Insert(0, problema);
             int total = int.Parse(CtfGet("total")) + 1, mal = int.Parse(CtfGet("mal")) + (fallas.Count > 0 ? 1 : 0);

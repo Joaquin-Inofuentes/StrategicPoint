@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using SP.Zombis;
+using SP.Zombis.Olas;
+using UnityEngine;
+
+namespace SP.Vida.Plaga
+{
+    // La plaga en la partida real: olas de supervivencia y capitulos de Sal Negra. Apagada de fabrica (se prende desde el bestiario).
+    // Paso lo llama la autoridad en cada cuadro; aunque este apagada avanza lo que ya este suelto en el mundo.
+    public static class PlagaEnJuego
+    {
+        public const string Clave = "sp_plaga";
+        public const int Tope = 6, TopePorTipo = 1;
+        public const float CadaEnOlas = 9f, CadaEnCapitulo = 30f;
+        public const float Aguante = 4f, Prisa = 1.35f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
+        static bool? activa;
+        public static bool Activa
+        {
+            get => activa ?? (activa = PlayerPrefs.GetInt(Clave, 0) == 1).Value;
+            set { activa = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        static object partida;
+        static float proximo;
+        static int ola;
+        static System.Random azar;
+        static int creados;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { activa = null; partida = null; }
+
+        static void Arrancar(object quien, Transform padre, int semilla, IReadOnlyList<SupervivienteZombi> equipo, System.Func<Vector3, Infectado> cria)
+        {
+            if (partida == quien) return;
+            partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0;
+            CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
+            EstadosDeVictima.AlLevantarseInfectado = donde => cria?.Invoke(donde);
+            if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);
+        }
+
+        public static void Arena(ArenaDeOlas a, float dt)
+        {
+            Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
+            CampoDeEfectos.Paso(dt, a.Supervivientes);
+            if (!Activa || a.Estado != EstadoDeOlas.Ola) return;
+            if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
+            proximo -= dt;
+            if (proximo > 0f) return;
+            proximo = CadaEnOlas;
+            if (Vivos(a.Especiales) >= Mathf.Min(Tope, a.Ola + 1) || !a.ElegirAparicion(out var donde)) return;
+            Sumar(a.transform, donde, a.Especiales);
+        }
+
+        public static void Capitulo(NivelZombi n, float dt)
+        {
+            Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+            CampoDeEfectos.Paso(dt, n.Supervivientes);
+            if (!Activa || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
+            proximo -= dt;
+            if (proximo > 0f) return;
+            proximo = CadaEnCapitulo;
+            if (Vivos(n.Especiales) >= 2) return;
+            foreach (var t in n.Apariciones)
+            {
+                float cerca = float.MaxValue;
+                foreach (var s in n.Supervivientes) if (s.Vivo) cerca = Mathf.Min(cerca, (s.transform.position - t.position).magnitude);
+                if (cerca < 10f || cerca > 30f) continue;
+                Sumar(n.transform, t.position, n.Especiales);
+                return;
+            }
+            proximo = 3f;
+        }
+
+        public static int Vivos(IReadOnlyList<Infectado> especiales, string id = null)
+        {
+            int n = 0;
+            for (int i = 0; i < especiales.Count; i++)
+                if (especiales[i] is ZombiVida z && z.Salud.IsAlive && (id == null || z.Ficha.Id == id)) n++;
+            return n;
+        }
+
+        public static ZombiVida Sumar(Transform padre, Vector3 donde, List<Infectado> especiales)
+        {
+            var todos = FabricaZombi.Fichas.Todos;
+            for (int intento = 0; intento < 10; intento++)
+            {
+                var f = todos[azar.Next(todos.Count)];
+                if (Vivos(especiales, f.Id) >= TopePorTipo) continue;
+                var z = ZombiVida.Crear(padre, f, creados++);
+                z.Aguante = Aguante; z.Apuro = Prisa;
+                z.Aparecer(donde);
+                z.Alerta = true;
+                especiales.Add(z);
+                return z;
+            }
+            return null;
+        }
+    }
+}

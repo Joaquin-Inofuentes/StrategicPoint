@@ -1,0 +1,10 @@
+@clase=Interactuable
+puentes_y_rampas-01|801|E:tipo=levadizo;accion=bajar_puente;estados=2;efecto=ninguno|D:texto=Soltar_cadenas|C:paleta=Rojo;nombre=Puente del bastion|estructura,puente
+puentes_y_rampas-02|808|E:tipo=basculante;accion=abrir_hojas;estados=3;efecto=senal|D:texto=Alzar_hojas|C:paleta=Azul;nombre=Puente de dos hojas|estructura,puente
+puentes_y_rampas-03|815|E:tipo=rampa;accion=elevar_rampa;estados=3;efecto=trampa|D:texto=Elevar_rampa|C:paleta=Amarillo;nombre=Rampa hidraulica|estructura,rampa
+puentes_y_rampas-04|822|E:tipo=muelle;accion=bajar_labio;estados=2;efecto=ninguno|D:texto=Bajar_labio|C:paleta=Amarillo;nombre=Rampa de carga rodante|estructura,rampa
+puentes_y_rampas-05|829|E:tipo=pontones;accion=levantar_acceso;estados=2;efecto=ninguno|D:texto=Levantar_acceso|C:paleta=Oliva;nombre=Puente de pontones|estructura,puente
+puentes_y_rampas-06|836|E:tipo=elevador;accion=subir_tramo;estados=2;efecto=senal|D:texto=Subir_tramo|C:paleta=Gris;nombre=Puente ascensor|estructura,puente
+puentes_y_rampas-07|843|E:tipo=giratorio;accion=girar_tramo;estados=4;efecto=senal|D:texto=Girar_puente|C:paleta=Rojo;nombre=Puente giratorio|estructura,puente
+puentes_y_rampas-08|850|E:tipo=pasarela;accion=extender;estados=2;efecto=ninguno|D:texto=Extender_pasarela|C:paleta=Naranja;nombre=Pasarela retractil|estructura,pasarela
+puentes_y_rampas-09|857|E:tipo=colgante;accion=cortar_cuerdas;estados=2;efecto=trampa|D:texto=Cortar_cuerdas;usos=1|C:paleta=Rojo;nombre=Puente colgante|estructura,puente

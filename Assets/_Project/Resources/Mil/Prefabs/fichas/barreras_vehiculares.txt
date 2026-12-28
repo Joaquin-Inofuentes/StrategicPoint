@@ -1,0 +1,10 @@
+@clase=Interactuable
+barreras_vehiculares-01|1301|E:tipo=brazo;caseta=0;luz=baliza;faldon=reja;pinchos=0;accion=levantar;estados=2;efecto=ninguno|D:ancho=4;texto=Levantar_barrera|C:paleta=Amarillo;nombre=Aduana|estructura,control
+barreras_vehiculares-02|1308|E:tipo=brazo;caseta=1;luz=semaforo;faldon=disco;pinchos=0;accion=autorizar;estados=2;efecto=senal|D:ancho=3.6;radio=10;texto=Autorizar_paso|C:paleta=Naranja;nombre=Puesto Centinela|estructura,garita
+barreras_vehiculares-03|1315|E:tipo=doble;caseta=0;luz=semaforo;faldon=flecos;pinchos=1;accion=abrir;estados=2;efecto=ninguno|D:ancho=6;texto=Abrir_control|C:paleta=Gris;nombre=Tijera de Control|estructura,reten
+barreras_vehiculares-04|1322|E:tipo=pilonas;caseta=0;luz=semaforo;faldon=ninguno;pinchos=0;pilones=5;accion=retraer;estados=2;efecto=ninguno|D:ancho=4;texto=Bajar_pilonas|C:paleta=Acero;nombre=Colmillos|estructura,pilonas
+barreras_vehiculares-05|1329|E:tipo=cuna;caseta=0;luz=baliza;faldon=ninguno;pinchos=0;accion=elevar;estados=2;efecto=trampa|D:ancho=3.4;radio=4;cantidad=40;usos=0;texto=Elevar_cuna|C:paleta=Rojo;nombre=Quijada|estructura,trampa
+barreras_vehiculares-06|1336|E:tipo=corredizo;caseta=0;luz=baliza;faldon=ninguno;pinchos=0;accion=correr;estados=3;efecto=ninguno|D:ancho=4.5;texto=Correr_porton|C:paleta=Verde;nombre=Verja Riel|estructura,porton
+barreras_vehiculares-07|1343|E:tipo=batiente;caseta=1;luz=baliza;faldon=ninguno;pinchos=0;accion=destrabar;estados=2;efecto=ninguno|D:ancho=4.4;texto=Destrabar_tranquera|C:paleta=Azul;nombre=Tranquera Doble|estructura,tranquera
+barreras_vehiculares-08|1350|E:tipo=cadena;caseta=0;luz=ninguna;faldon=ninguno;pinchos=1;accion=soltar;estados=2;efecto=ninguno|D:ancho=3.6;texto=Soltar_cadena|C:paleta=Amarillo;nombre=Cadena de Paso|estructura,cadena
+barreras_vehiculares-09|1357|E:tipo=portico;caseta=1;luz=baliza;faldon=reja;pinchos=1;accion=inspeccionar;estados=2;efecto=senal|D:ancho=4.6;radio=14;texto=Inspeccionar_convoy|C:paleta=Blanco;nombre=Arco de Frontera|estructura,frontera

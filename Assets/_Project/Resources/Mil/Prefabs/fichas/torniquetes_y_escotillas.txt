@@ -1,0 +1,10 @@
+@clase=Interactuable
+torniquetes_y_escotillas-01|901|E:tipo=tripode;accion=pasar;estados=2;efecto=senal|D:texto=Pasar_torniquete|C:paleta=Gris;nombre=Torniquete de tres brazos|torniquete
+torniquetes_y_escotillas-02|908|E:tipo=molinete;accion=girar_molinete;estados=3;efecto=ninguno|D:texto=Empujar_molinete|C:paleta=Verde;nombre=Molinete de jaula|torniquete
+torniquetes_y_escotillas-03|915|E:tipo=aletas;accion=validar;estados=2;efecto=senal|D:texto=Validar_pase|C:paleta=Blanco;nombre=Paso de aletas|torniquete
+torniquetes_y_escotillas-04|922|E:tipo=redonda;accion=abrir_escotilla;estados=2;efecto=ninguno|D:texto=Girar_volante|C:paleta=Oliva;nombre=Escotilla de cubierta|escotilla
+torniquetes_y_escotillas-05|929|E:tipo=sotano;accion=abrir_sotano;estados=2;efecto=municion|D:texto=Abrir_sotano;cantidad=60;usos=2|C:paleta=Rojo;nombre=Boca de sotano|escotilla
+torniquetes_y_escotillas-06|936|E:tipo=alcantarilla;accion=correr_tapa;estados=2;efecto=trampa|D:texto=Correr_tapa;radio=1|C:paleta=Gris;nombre=Tapa de alcantarilla|tapa
+torniquetes_y_escotillas-07|943|E:tipo=estanca;accion=destrabar;estados=3;efecto=senal|D:texto=Destrabar_compuerta|C:paleta=Arena;nombre=Compuerta de mamparo|escotilla
+torniquetes_y_escotillas-08|950|E:tipo=rejilla;accion=soltar_rejilla;estados=2;efecto=ninguno|D:texto=Soltar_rejilla;vida=60|C:paleta=Azul;nombre=Rejilla de ventilacion|rejilla
+torniquetes_y_escotillas-09|957|E:tipo=torreon;accion=subir_al_torreon;estados=2;efecto=curar_zona|D:texto=Abrir_torreon;radio=2|C:paleta=Naranja;nombre=Torreon de inmersion|escotilla

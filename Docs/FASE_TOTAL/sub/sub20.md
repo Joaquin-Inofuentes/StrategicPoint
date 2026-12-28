@@ -22,6 +22,15 @@ Herramienta: `S/Dominio/Editor/SerieDeDominio.cs` (N partidas seguidas, IA real,
 
 **Equilibrio (Cruce de Caminos, MEDIO).** Con el arreglo de navegación y el desafío original (`VidaDelRival` 1,4) el piloto ganó **3 de 10** (antes del arreglo: 0 de 2). Se probó bajar a 1,3 y se **deshizo** (queda 1,4): la muestra era chica y la medición de sub01 con otro piloto da 50 %. Falta comparar los dos pilotos con 30 partidas. Ciudadela Bruma sin medir.
 
+**Medida sobre coord-total integrada (MEDIO, preferencias de fábrica, semillas 1000–1019, sin cámaras, GOAP encendido, adaptativa apagada).**
+
+| Mapa | Piloto gana | Cambios de equilibrio |
+|---|---|---|
+| Cruce de Caminos | **8/20 (40 %)**, IC95 aprox. 22–61 % | ninguno: ya está en la banda 35–65 % |
+| Ciudadela Bruma | **11/20 (55 %)**, IC95 aprox. 34–74 % | ninguno |
+
+No se midieron FÁCIL ni DIFÍCIL. Las partidas no se repiten con la misma semilla, así que una tanda de 20 solo distingue diferencias grandes.
+
 ## 3. Luces
 
 El aviso solo existe con tope de 32 (OpenGL y móvil; con Direct3D el tope es 256). `S/Operacion/PresupuestoDeLuces.cs` apaga las sobrantes solo mientras dibuja cada cámara y las devuelve al terminar. Con gráficos: 0 avisos en los 8 niveles (antes avisaban el Nivel 1, la Operación y el Nivel 4). No se compararon capturas antes/después.

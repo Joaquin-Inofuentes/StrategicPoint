@@ -70,6 +70,24 @@ Acelerando siempre (mismo bot): moto 279–405 s (30 caídas), lancha 309–394 
 
 Para sub07: el paso "LLEGA AL CONTROL" sugiere la tecla W, que en lancha y helicóptero ya no acelera.
 
+## Auditoría A08
+
+| Id | Estado | Cómo se comprueba |
+|---|---|---|
+| A08-06 (media) | partículas y arreglos arreglados; la basura no es 0 | `TOT-SEC-PARTICULAS`. `MedirEscenas` sobre la base actual: mediana 34 B por cuadro en las tres; `gc_nuevos` medio moto 27, lancha 127 (tiene un pico de 52 KB), helicóptero 16. Cada enemigo nuevo todavía crea y destruye sus piezas |
+
+## Video
+
+Clips en `Video/` (`moto`, `lancha`, `artillero`: .mp4, .log.txt, .player.log.txt, .tsv), grabados del ejecutable con el build `47cabed3`.
+Piloto: `Assets/ZzGrabador/GrabadorSecuencias.cs`. Dibujo por software, 960×540 a 12 cuadros por segundo, juega el piloto automático.
+Los personajes usan los nombres de la campaña (Aldana, Vega, Ríos, Kes).
+
+## Estado tras fusionar coord-total 63a41f99
+
+Basura: queda la solución de sub06 (`EscribirMarcador` + `TextoSinBasura`) más reutilización de partículas, marcas, materiales y mallas.
+`TOT-REN-SEC-MOTO` 65 B, `-LANCHA` 143 B, `-ARTILLERO` 42 B (tope 0: siguen rojas). Suite: pasa. Coherencia: 441 OK y 13 fallas
+(las 3 de basura de vehículos; el resto de otros módulos: bestiario, dificultad adaptativa, rendimiento).
+
 ## Límites
 - La dificultad está medida con bots. Falta que la juegue una persona. A fondo se cae bastante más que a velocidad normal.
 - Las oleadas comunes se repiten a lo largo del recorrido; las situaciones nuevas las cortan.

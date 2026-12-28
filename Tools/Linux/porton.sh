@@ -3,7 +3,7 @@
 # Uso: porton.sh <etiqueta> [--rapido | --guardar | --rendimiento]
 #   sin opcion  completa (integracion): todas las pruebas y ChecksTotal.
 #   --rapido    porton de cada rama: saltea las de Docs/FASE_TOTAL/coherencia_lentas.txt y ChecksTotal (ya van dentro de coherencia).
-#   --rendimiento  mide el commit base y HEAD en esta maquina (rendimiento.py, mas de 1 h) y corre TOT-REN-MEDIANA. Nada mas.
+#   --rendimiento  mide el commit base y HEAD en esta maquina (rendimiento.py, varias horas; reanudable: repetir la orden) y corre TOT-REN-MEDIANA. Nada mas.
 #   --guardar   reescribe la linea base con lo medido (solo completa, despues de revisarlo).
 # Sale con 1 si hay una roja que no esta en Docs/FASE_TOTAL/linea_base.tsv, si desaparecen pruebas o si la corrida ensucia el repositorio.
 P="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$P" || exit 2
@@ -18,7 +18,16 @@ medido=$L/$e-medido.tsv; : > "$medido"
 mal=()
 antes=$(git status --porcelain)
 
-correr() { local t=$1; shift; rm -f "$L/$e-$t.log"; XVFB= Tools/Linux/unity_cola.sh "$e-$t" -nographics "$@" >/dev/null; }
+# Quien ensucia: cada etapa anota lo que aparecio durante ella; dentro de coherencia y ChecksTotal, RastroDeArchivos nombra la prueba.
+rastro=$L/$e-ensuciados.tsv; : > "$rastro"; rm -f Logs/ensuciados.tsv
+sucios() { git -c core.quotepath=off status --porcelain --untracked-files=all | cut -c4- | tr -d '"' | sort; }
+correr() {
+  local t=$1 previos r; shift; rm -f "$L/$e-$t.log" Logs/ensuciados.tsv; previos=$(sucios)
+  XVFB= Tools/Linux/unity_cola.sh "$e-$t" -nographics "$@" >/dev/null; r=$?
+  [ -f Logs/ensuciados.tsv ] && sed "s/^/$t\t/" Logs/ensuciados.tsv >> "$rastro"
+  comm -13 <(printf '%s\n' "$previos") <(sucios) | grep . | sed "s/^/$t\t-\tetapa\t/" >> "$rastro"
+  return $r
+}
 
 echo "== compilacion"
 correr compila -quit; r=$?
@@ -86,7 +95,15 @@ fi
 
 echo "== repositorio"
 sucio=$(comm -13 <(printf '%s\n' "$antes" | sort) <(git status --porcelain | sort) | grep .)
-if [ -n "$sucio" ]; then echo "la corrida ensucio el repositorio:"; echo "$sucio"; mal+=("repositorio sucio"); else echo "sin cambios nuevos"; fi
+if [ -n "$sucio" ]; then
+  echo "la corrida ensucio el repositorio (archivo <- responsable):"
+  printf '%s\n' "$sucio" | cut -c4- | tr -d '"' | while read -r f; do
+    quien=$(awk -F'\t' -v f="$f" '$4==f && $2!="-"{print $2 " (" $3 ")"} ' "$rastro" | sort -u | tr '\n' ' ')
+    [ -n "$quien" ] || quien="sin prueba identificada, etapa $(awk -F'\t' -v f="$f" '$4==f{print $1; exit}' "$rastro")"
+    echo "  $f <- $quien"
+  done
+  mal+=("repositorio sucio")
+else echo "sin cambios nuevos"; fi
 
 # Linea base: clave<TAB>id<TAB>dueña<TAB>commit para las rojas conocidas; clave<TAB>valor para los totales.
 if [ "$opcion" = --guardar ]; then
