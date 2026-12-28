@@ -1,0 +1,93 @@
+# 402_3_invitado_photon · 2026-12-28T11:42:57Z · código f28f7ba3
+
+== anfitrion
+OK
+11:41:00.149 OK    entraron 3 de 3 (5.2 s) 
+11:41:09.941 OK    la mision arranca: SC_DominioBruma
+11:41:09.943 OK    el invitado 1 maneja a Soldado_2_Kes
+11:42:00.507 MUNDO 33 cuerpos: 3 propios, 12 enemigos, 2 vehiculos, 0 civiles, 16 animales, 7.9 KB por segundo sin contar la envoltura
+11:42:00.507 OK    el soldado del invitado se movio en el anfitrion: 173.7 m
+11:42:00.507 TIROS del invitado aceptados 29, rechazados 0, correcciones de lugar 0
+11:42:00.507 OK    dano hecho por el invitado, contado en el anfitrion: 70, bajas 0
+11:42:01.528 OK    ordenes del invitado cumplidas en el anfitrion: 0
+11:42:03.753 compra pedida: Asalto Ok
+11:42:03.755 OK    la compra del invitado llego a la tienda del anfitrion
+11:42:07.095 el invitado subio a Tanque_P_16 de Driver
+11:42:27.408 OK    el invitado subio al vehiculo
+11:42:27.408 OK    el vehiculo que manejo el invitado avanzo 77.0 m en el anfitrion
+11:42:27.408 OK    canonazos del invitado: 3
+11:42:28.424 OK    el invitado se bajo y el vehiculo quedo libre
+11:42:28.429 CAIDA de Soldado_2_Kes
+11:42:31.097 OK    tras caer, el invitado maneja a Recluta_Fusilero_23
+11:42:33.946 OK    el invitado reanimo a Soldado_2_Kes
+11:42:33.947 OBJETIVO DOMINIO/banderas1-A: TOMÁ LA BANDERA A
+11:42:36.984 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:42:46.305 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_DominioBruma
+11:42:54.553 OK    se fue el invitado y el anfitrion lo detecta
+11:42:57.565 OK    su soldado volvio a la IA
+11:42:57.565 OK    el anfitrion sigue en la mision
+11:42:57.567 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.7 ms, peor 971 ms, cuadros 5752
+11:42:57.567 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:41:00.419 OK    entra a la sala con el codigo 
+11:41:14.125 OK    la mision arranca: SC_DominioBruma
+11:41:14.128 manejo a Soldado_2_Kes (puesto 1)
+11:42:00.519 sin aliado libre para ordenar
+11:42:03.549 TABLERO 91 a 387, banderas 0 y 4, creditos 1742, estados recibidos 203
+11:42:03.549 OK    marcador y creditos llegan al invitado
+11:42:03.552 OK    el invitado compra un soldado de asalto
+11:42:06.889 pido subir a Tanque_P_16 a 7.1 m
+11:42:07.340 OK    voy al volante
+11:42:16.364 OK    manejo: 77.0 m
+11:42:21.819 OK    paso al canon
+11:42:25.441 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:42:27.399 OK    me baje y sigo a pie
+11:42:27.399 OBJETIVO recibido: TOMÁ LA BANDERA C
+11:42:28.635 veo caer a Soldado_2_Kes
+11:42:28.635 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Recluta_Fusilero_23
+11:42:30.635 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Recluta_Fusilero_23
+11:42:30.885 sigo jugando con Recluta_Fusilero_23
+11:42:31.335 OBJETIVO recibido: TOMÁ LA BANDERA A
+11:42:33.738 pido reanimar a Soldado_2_Kes
+11:42:37.234 VICTORIA recibida, pantalla visible: True
+11:42:46.678 sigo al anfitrion a SC_DominioBruma, manejo a Soldado_1_Vega
+11:42:46.691 OBJETIVO recibido: TOMÁ LA BANDERA D
+11:42:54.327 SALE el invitado
+11:42:54.327 OK    vio su caida
+11:42:54.327 OK    siguio jugando despues de caer
+11:42:54.327 OK    recibio la victoria
+11:42:54.327 OK    siguio la recarga
+11:42:54.327 OK    recibio objetivos: 3
+11:42:54.328 RED fotos 1817, mayor espera entre fotos 4994 ms, cuerpos 29, cambios de escena aplicados 66, sin par 82, tiros 5, ida y vuelta 366 ms, fotos no mandadas por atasco 14
+11:42:54.329 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.0 ms, peor 4994 ms, cuadros 5296
+11:42:54.329 OK    sin excepciones (0)
+
+== cliente2
+OK
+11:41:00.415 OK    entra a la sala con el codigo 
+11:41:11.269 OK    la mision arranca: SC_DominioBruma
+11:41:11.283 manejo a Soldado_1_Vega (puesto 2)
+11:41:11.283 OBJETIVO recibido: TOMÁ LA BANDERA D
+11:41:36.812 OBJETIVO recibido: TOMÁ LA BANDERA C
+11:41:50.525 OBJETIVO recibido: DEFENDÉ LA BANDERA A
+11:41:54.515 OBJETIVO recibido: TOMÁ LA BANDERA C
+11:41:57.030 OBJETIVO recibido: TOMÁ LA BANDERA A
+11:41:58.499 OBJETIVO recibido: DEFENDÉ LA BANDERA D
+11:42:02.521 OBJETIVO recibido: TOMÁ LA BANDERA A
+11:42:07.017 OBJETIVO recibido: TOMÁ LA BANDERA C
+11:42:31.322 OBJETIVO recibido: TOMÁ LA BANDERA A
+11:42:37.221 VICTORIA recibida, pantalla visible: True
+11:42:50.229 sigo al anfitrion a SC_DominioBruma, manejo a Soldado_2_Kes
+11:42:50.246 OBJETIVO recibido: TOMÁ LA BANDERA D
+11:42:57.896 OK    recibio la victoria
+11:42:57.896 OK    siguio la recarga
+11:42:57.896 OK    recibio objetivos: 10
+11:42:58.951 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:42:58.952 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.9 ms, peor 3604 ms, cuadros 5465
+11:42:58.952 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 11130 comparaciones, retardo ~300 ms, distancia mediana 0.12 m, p95 0.59 m, peor 67.7 m, vida distinta 0.23 % de 29523, cuerpos que faltan (mediana/max) 0/2
+OK    cliente2: 11791 comparaciones, retardo ~300 ms, distancia mediana 0.09 m, p95 0.62 m, peor 31.2 m, vida distinta 0.23 % de 30158, cuerpos que faltan (mediana/max) 0/2

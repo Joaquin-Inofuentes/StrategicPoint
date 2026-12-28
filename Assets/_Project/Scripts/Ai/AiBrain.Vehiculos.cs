@@ -43,6 +43,7 @@ namespace SP.Ai
         {
             if (v == null || self == null || !v.Hostil(self.Team)) return;
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.AtacarVehiculo, default, v)) return;
             NuevaOrden();
             vehiculoOrdenado = v;
             ordenDeVehiculoHasta = Time.time + SegundosDeOrdenDeVehiculo;

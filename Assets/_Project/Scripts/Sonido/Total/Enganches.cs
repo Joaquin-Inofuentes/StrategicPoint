@@ -59,7 +59,7 @@ namespace SP.Sonido
     {
         public static void Enganchar(Rts.RtsDirector director)
         {
-            director.Aviso += texto => AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f);
+            director.AvisoDeTexto += texto => AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f);
         }
 
         // Los avisos del director llegan como texto.

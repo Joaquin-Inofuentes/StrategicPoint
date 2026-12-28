@@ -89,7 +89,7 @@ namespace SP.Niveles
             Iniciar();
             if (Application.isPlaying && UsaGuiaDeNivel) NivelHud.Crear(this);
         }
-        protected virtual void Update() => Tick(Time.deltaTime);
+        protected virtual void Update() { if (!SP.Red.CampanaEnRed.SoyInvitado) Tick(Time.deltaTime); }
 
         public void Iniciar()
         {

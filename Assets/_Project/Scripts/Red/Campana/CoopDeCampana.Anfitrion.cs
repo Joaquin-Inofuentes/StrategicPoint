@@ -35,6 +35,11 @@ namespace SP.Red
             public byte Correccion;          // el invitado la devuelve: hasta entonces sus posiciones no valen
             public Vector3 Puesto;           // donde lo dejo el ultimo cuadro: si cambio, lo movio la mision
             public float UltimoTiro, Margen, RelojDeRevivir, SinSoldado;
+            public Vehicle Abordo, Maneja;   // donde va montado y, si maneja, a donde lo lleva su maquina
+            public Vector3 VehiculoA;
+            public Quaternion VehiculoGiro;
+            public float VehiculoRapidez, UltimoCanon, MargenDeCanon;
+            public bool AvisarLugar;
             public int Golpes;               // aciertos que puede cobrar por los tiros aceptados
         }
 
@@ -80,8 +85,9 @@ namespace SP.Red
 
         static void AlertQueue_(string texto) => SP.UI.AlertQueue.Push(texto, SP.UI.AlertPriority.Alta, 3f);
 
-        static void Soltar(Invitado i)
+        void Soltar(Invitado i)
         {
+            if (i != null) SoltarVehiculo(i);
             var s = i?.Suyo?.Soldado;
             if (s == null || s.Brain == null) return;
             s.Brain.IdDeJugador = IdsDeJugador.Local;
@@ -124,12 +130,17 @@ namespace SP.Red
                     i.Golpes--;
                     blanco.Soldado.Health.TakeDamage(Mathf.Min(dano, WeaponCatalog.Get(s.Weapon.CurrentWeaponKind).Damage * 2), s.Id, mortal);
                     break;
+                case P.Orden: CumplirOrden(s, r); break;
+                case P.OrdenDeVehiculo: CumplirOrdenDeVehiculo(r); break;
+                case P.Asiento: Sentar(i, r); break;
+                case P.Canon: TirarCanon(i, s, r); break;
+                case P.Modo: ModoEnRed.Actual?.Pedido(jugador, s, r); break;
                 case P.Cuchillo: if (s != null && s.Health.IsAlive) s.Weapon.TryMelee(); break;
                 case P.Revivir:
                     if (s != null && s.Health.IsAlive && porNumero.TryGetValue(r.ReadUInt16(), out var caido) && caido.Soldado != null
-                        && Vector3.Distance(caido.T.position, s.transform.position) < 5f && Time.unscaledTime - i.RelojDeRevivir > 1.5f)
+                        && Vector3.Distance(caido.T.position, s.transform.position) < 5f && Ahora - i.RelojDeRevivir > 1.5f)
                     {
-                        i.RelojDeRevivir = Time.unscaledTime;
+                        i.RelojDeRevivir = Ahora;
                         Reanimacion.Ejecutar(caido.Soldado);
                     }
                     break;
@@ -139,10 +150,11 @@ namespace SP.Red
         void PonerAlDia(Invitado i)
         {
             Descubrir(false);
-            if (cuerpos.Count > 0) MandarAltas(cuerpos);
-            var cambios = catalogo.Cambios(true, Time.unscaledTime);
+            MandarAltas(cuerpos);   // tambien vacia (MOBA): es la senal de que ya esta al dia
+            var cambios = catalogo.Cambios(true, Ahora);
             if (cambios != null) Avisar(E.Cambios, w => w.Write(cambios));
-            objetivoMandado = null;
+            MandarAsientos(true);
+            objetivoMandado = null; modoMandado = null; relojDeModo = 0f;
             foreach (var c in cuerpos) c.Repetir = Repeticiones;
             i.Listo = true;
         }
@@ -164,6 +176,7 @@ namespace SP.Red
                 else MandarTurno(jugador, i);
                 return;
             }
+            LeerPuesto(jugador, i, r);
             if (correccion != i.Correccion) return;
             var s = i.Suyo.Soldado;
             if (s == null || !s.Health.IsAlive) return;
@@ -179,7 +192,7 @@ namespace SP.Red
             if (!s.Health.IsAlive || dir.sqrMagnitude < 0.5f || (boca - s.transform.position).sqrMagnitude > 25f) { TirosRechazados++; return; }
             Equipar(s, arma);
             // La cadencia la lleva la maquina del invitado; aca se aceptan rafagas juntas por la red, no mas tiros de los que da el arma.
-            float ahora = Time.unscaledTime, cadencia = Mathf.Max(0.02f, WeaponCatalog.Get(arma).Cooldown);
+            float ahora = Ahora, cadencia = Mathf.Max(0.02f, WeaponCatalog.Get(arma).Cooldown);
             i.Margen = Mathf.Min(6f, i.Margen + (ahora - i.UltimoTiro) / cadencia * 1.15f);
             i.UltimoTiro = ahora;
             if (i.Margen < 1f) { TirosRechazados++; return; }
@@ -198,7 +211,7 @@ namespace SP.Red
             for (int j = 1; j < invitados.Length; j++)
             {
                 var i = invitados[j];
-                if (i == null || !i.Listo || (i.Suyo != null && i.Suyo.Soldado != null)) continue;
+                if (i == null || !i.Listo || (i.Suyo != null && i.Suyo.Soldado != null && !i.Suyo.Soldado.Health.MuerteDefinitiva)) continue;
                 var driver = PlayerInputDriver.Activo;
                 var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
                 if (yo == null) continue;
@@ -250,7 +263,10 @@ namespace SP.Red
             {
                 var i = invitados[j];
                 var s = i?.Suyo?.Soldado;
-                if (s == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (s == null) { if (i != null && i.Abordo != null) SoltarVehiculo(i); continue; }
+                if (s.Brain != null && s.Brain.MontadoEnVehiculo) { LlevarMontado(i, s, dt); continue; }
+                if (i.Abordo != null) { SoltarVehiculo(i); i.Correccion++; i.ConLugar = false; i.Puesto = s.transform.position; i.AvisarLugar = true; }
+                if (!s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
                 var t = s.transform;
                 // La mision lo teletransporto (cambio de fase, punto de control): manda el anfitrion.
                 bool loMovieron = (t.position - i.Puesto).sqrMagnitude > SaltoTolerado * SaltoTolerado;
@@ -259,7 +275,7 @@ namespace SP.Red
                 {
                     Correcciones++;
                     i.Correccion++; i.ConLugar = false; i.Puesto = t.position;
-                    Avisar(E.Corregir, w => { w.Write((byte)j); w.Write(i.Correccion); Escribir(w, t.position); w.Write(t.eulerAngles.y); });
+                    MandarLugar(j, i);
                     continue;
                 }
                 if (i.ConLugar)
@@ -272,6 +288,11 @@ namespace SP.Red
                 if (i.Usando) Usar(s, dt);
             }
         }
+
+        void MandarLugar(int jugador, Invitado i) => Avisar(E.Corregir, w =>
+        {
+            var t = i.Suyo.T; w.Write((byte)jugador); w.Write(i.Correccion); Escribir(w, t.position); w.Write(t.eulerAngles.y);
+        });
 
         // [E] mantenido por un invitado al lado de un panel o de una carga: avanza como si lo hiciera el anfitrion.
         static readonly Collider[] cerca = new Collider[48];
@@ -318,7 +339,10 @@ namespace SP.Red
             if (!alguien) { tiros.Clear(); return; }
 
             Descubrir(true);
-            var cambios = catalogo.Cambios(false, Time.unscaledTime);
+            MandarAsientos(false);
+            for (int j = 1; j < invitados.Length; j++)
+                if (invitados[j] != null && invitados[j].AvisarLugar) { invitados[j].AvisarLugar = false; if (invitados[j].Suyo?.T != null) MandarLugar(j, invitados[j]); }
+            var cambios = catalogo.Cambios(false, Ahora);
             if (cambios != null) Avisar(E.Cambios, w => w.Write(cambios));
             if (tiros.Count > 0)
             {
@@ -337,6 +361,7 @@ namespace SP.Red
             MandarFoto();
             relojDeObjetivo += TicDeFoto;
             if (relojDeObjetivo >= 0.5f) { relojDeObjetivo = 0f; MandarObjetivo(); }
+            MandarModo(TicDeFoto);
             MandarResultado();
         }
 
@@ -391,6 +416,11 @@ namespace SP.Red
                     w.Write((byte)(s.Weapon != null ? s.Weapon.CurrentWeaponKind : WeaponKind.Rifle)); w.Write(EspecialDe(s)); w.Write((byte)s.Clase);
                 }
                 else { w.Write((ushort)Mathf.Min(65535, c.Salud.MaxHealth)); w.Write(c.Clip); }
+                if (c.Vehiculo != null)
+                {
+                    var motor = c.Vehiculo.GetComponent<VehicleMotor>();
+                    w.Write((byte)c.Vehiculo.Bando); w.Write(c.Vehiculo.TorretaCanon != null); w.Write(motor != null ? motor.VelocidadBase : 0f); w.Write(motor != null ? motor.Aceleracion : 0f);
+                }
             }
         });
 
@@ -427,6 +457,9 @@ namespace SP.Red
                 var q = c.T.rotation; if (q.w < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
                 w.Write((short)(q.x * 32767f)); w.Write((short)(q.y * 32767f)); w.Write((short)(q.z * 32767f));
                 w.Write((ushort)Mathf.Clamp(c.Vehiculo.Health.Current, 0, 65535));
+                TurretWeapon canon = c.Vehiculo.IsDestroyed ? null : c.Vehiculo.TorretaCanon, metralleta = c.Vehiculo.IsDestroyed ? null : c.Vehiculo.TorretaMetralleta;
+                w.Write((byte)((canon != null ? 1 : 0) | (metralleta != null ? 2 : 0)));
+                EscribirArma(w, canon); EscribirArma(w, metralleta);
             }
             w.Flush();
             return m.ToArray();

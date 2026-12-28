@@ -74,6 +74,7 @@ namespace SP.Rts
     public sealed class RtsEdificio : RtsEntidad
     {
         public TipoDeEdificio Tipo;
+        public int Numero;                       // el mismo en todas las maquinas
         public float Avance;                     // 0..1 de la obra
         public Transform Modelo, Cabezal;
         public Vector3 Reunion;

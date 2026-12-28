@@ -16,6 +16,7 @@ namespace SP.Rts
         // ------------------------------------------------------------ ordenes
         public void Detener(RtsUnidad u)
         {
+            if (EsCopia) { Pedir(C.Detener, w => Escribir(w, new[] { u })); return; }
             u.Orden = Orden.Quieto; u.Objetivo = null; u.Obra = null; u.Veta = null; u.Destino = u.Posicion;
             if (u.Soldado != null && u.Soldado.Brain != null) { u.Soldado.Brain.Quieto = false; u.Soldado.Brain.CancelOrder(); }
             u.CerebroDeVehiculo?.Stop();
@@ -23,6 +24,7 @@ namespace SP.Rts
 
         public void Mantener(RtsUnidad u)
         {
+            if (EsCopia) { Pedir(C.Mantener, w => Escribir(w, new[] { u })); return; }
             Detener(u);
             u.Orden = Orden.Mantener;
             if (u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Quieto = true;
@@ -40,6 +42,7 @@ namespace SP.Rts
 
         public void Ordenar(RtsUnidad u, Orden orden, Vector3 p)
         {
+            if (EsCopia) { OrdenarGrupo(new[] { u }, orden, p); return; }
             p.x = Mathf.Clamp(p.x, -RtsMapa.Medio + 1f, RtsMapa.Medio - 1f); p.z = Mathf.Clamp(p.z, -RtsMapa.Medio + 1f, RtsMapa.Medio - 1f); p.y = 0f;
             u.Orden = orden; u.Objetivo = null; u.Obra = null; u.Veta = null;
             u.Origen = u.Posicion; u.Destino = p; u.PatrullasCumplidas = 0; u.RelojDeReorden = 1f;
@@ -50,6 +53,7 @@ namespace SP.Rts
         public void OrdenarGrupo(IReadOnlyList<RtsUnidad> grupo, Orden orden, Vector3 p)
         {
             if (grupo.Count == 0) return;
+            if (EsCopia) { Pedir(C.Grupo, w => { Escribir(w, grupo); w.Write((byte)orden); Punto(w, p); }); return; }
             bool hayVehiculos = false;
             foreach (var u in grupo) hayVehiculos |= u.Vehiculo != null;
             var puntos = OrderService.FormationPoints(p, Vector3.forward, grupo.Count, FormationKind.Cuadricula, hayVehiculos ? 4f : 1.8f);
@@ -59,6 +63,7 @@ namespace SP.Rts
         public void Atacar(RtsUnidad u, RtsEntidad objetivo)
         {
             if (objetivo == null || objetivo.Bando == u.Bando) return;
+            if (EsCopia) { Pedir(C.Atacar, w => { Escribir(w, new[] { u }); w.Write(objetivo is RtsEdificio); w.Write(objetivo is RtsEdificio x ? x.Numero : Numero((RtsUnidad)objetivo)); }); return; }
             Detener(u);
             u.Orden = Orden.Atacar; u.Objetivo = objetivo; u.Destino = objetivo.Posicion; u.RelojDeReorden = 0f;
         }
@@ -66,6 +71,7 @@ namespace SP.Rts
         public void Recolectar(RtsUnidad u, RtsYacimiento veta)
         {
             if (u.Tipo != TipoDeUnidad.Obrero || veta == null) return;
+            if (EsCopia) { Pedir(C.Recolectar, w => { Escribir(w, new[] { u }); w.Write((byte)Yacimientos.IndexOf(veta)); }); return; }
             u.Orden = Orden.Recolectar; u.Veta = veta; u.Obra = null; u.Objetivo = null; u.Reloj = 0f;
             Caminar(u, u.Carga > 0 ? u.Posicion : Junto(veta.Posicion, u.Posicion, 2.2f));
         }
@@ -73,6 +79,7 @@ namespace SP.Rts
         public void Levantar(RtsUnidad u, RtsEdificio obra)
         {
             if (u.Tipo != TipoDeUnidad.Obrero || obra == null || obra.Bando != u.Bando) return;
+            if (EsCopia) { Pedir(C.Levantar, w => { Escribir(w, new[] { u }); w.Write(obra.Numero); }); return; }
             u.Orden = Orden.Construir; u.Obra = obra; u.Objetivo = null;
             Caminar(u, Junto(obra.Posicion, u.Posicion, obra.Radio + 1f));
         }
@@ -184,6 +191,7 @@ namespace SP.Rts
             if (Pool != null)
             {
                 var boca = u.Posicion + Vector3.up * (u.Vehiculo != null ? 1.6f : 0.4f) + hacia.normalized * (u.Radio + 0.4f);
+                Anotar(boca, o.Posicion + Vector3.up * 0.6f - hacia.normalized * o.Radio, u.Bando, u.Vehiculo != null && !u.Ficha.Ligero);
                 Pool.Spawn(boca, (o.Posicion + Vector3.up - boca).normalized, u.Soldado != null ? u.Soldado.Id : -1, u.Bando, 0);
                 if (u.Vehiculo != null && !u.Ficha.Ligero)
                     SP.Efectos.CB24_Mortero.Impactar(o.Posicion + Vector3.up * 0.6f - hacia.normalized * o.Radio);
@@ -300,6 +308,7 @@ namespace SP.Rts
             if (e == null || !e.Viva || !e.Listo || f.Productor != e.Tipo || e.Cola.Count >= RtsCatalogo.ColaMaxima) return false;
             if (f.Requiere.HasValue && !TieneEdificio(e.Bando, f.Requiere.Value)) { Avisar(e.Bando, "Requiere " + RtsCatalogo.De(f.Requiere.Value).Nombre); return false; }
             if (CupoUsado(e.Bando) + f.Cupo > CupoTotal(e.Bando)) { Avisar(e.Bando, "Falta cupo: construye viviendas"); return false; }
+            if (EsCopia) { Pedir(C.Entrenar, w => { w.Write(e.Numero); w.Write((byte)tipo); }); return true; }
             if (!Bando(e.Bando).Cobrar(f.Costo)) { Avisar(e.Bando, "No alcanzan los recursos"); return false; }
             e.Cola.Add(new EnCola { Unidad = tipo, Resta = f.Segundos, Total = f.Segundos });
             return true;
@@ -310,6 +319,7 @@ namespace SP.Rts
             if (e == null || !e.Viva || !e.Listo || e.Tipo != TipoDeEdificio.Arsenal || e.Cola.Count >= RtsCatalogo.ColaMaxima) return false;
             var b = Bando(e.Bando);
             if (!b.PuedeInvestigar(m, t => TieneEdificio(e.Bando, t))) return false;
+            if (EsCopia) { Pedir(C.Investigar, w => { w.Write(e.Numero); w.Write((byte)m); }); return true; }
             var f = RtsCatalogo.De(m);
             b.Cobrar(f.Costo);
             b.EnCurso.Add(m);
@@ -320,6 +330,7 @@ namespace SP.Rts
         public void CancelarUltimo(RtsEdificio e)
         {
             if (e == null || e.Cola.Count == 0) return;
+            if (EsCopia) { Pedir(C.Cancelar, w => w.Write(e.Numero)); return; }
             var c = e.Cola[e.Cola.Count - 1];
             e.Cola.RemoveAt(e.Cola.Count - 1);
             Bando(e.Bando).Devolver(c.EsMejora ? RtsCatalogo.De(c.Mejora).Costo : RtsCatalogo.De(c.Unidad).Costo);
@@ -378,6 +389,7 @@ namespace SP.Rts
             var boca = e.Cabezal.position + e.Cabezal.forward * 2.1f;
             var hacia = (o.Posicion + Vector3.up * 0.2f - boca).normalized;
             SP.Sonido.SonidosDeRts.Torreta(boca);
+            Anotar(boca, o.Posicion + Vector3.up * 0.2f, e.Bando, false);
             Pool.Spawn(boca, hacia, -1, e.Bando, Mathf.RoundToInt(RtsCatalogo.DanoDeTorreta * (o.Soldado != null ? 1f : 0.6f)));
         }
 

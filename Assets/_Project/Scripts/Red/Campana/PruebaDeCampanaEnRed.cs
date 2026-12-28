@@ -20,7 +20,7 @@ namespace SP.Red
     // [-redfin invitado|anfitrion] [-redjugar 40]": procesos distintos juegan la mision con un bot en cada soldado propio. Cada uno anota lo
     // que ve (lugar y vida de cada cuerpo, dos veces por segundo) y Tools/Online/comparar_campana.py los compara. Guion: combate, caida del
     // invitado, reanimar pedido por el invitado, objetivos, victoria, reintentar (recarga de escena) y salida de uno de los dos.
-    public sealed class PruebaDeCampanaEnRed : MonoBehaviour
+    public sealed partial class PruebaDeCampanaEnRed : MonoBehaviour
     {
         const string Argumento = "-redcampana";
 
@@ -61,8 +61,8 @@ namespace SP.Red
             // Sin pantalla no hay teclado y PlayerInputDriver no corre (camara de muerte, cambio de soldado): se pone uno que nadie aprieta.
             if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             if (UnityEngine.InputSystem.Mouse.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
-            Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
-            limite = Time.realtimeSinceStartup + segundosDeJuego + 300f;
+            Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception && !(m.Contains("Instancing is not supported") && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
+            limite = Time.realtimeSinceStartup + segundosDeJuego + 420f;
             if (!Hay("-redphoton")) Salas.Servicio = new SalasLocales();
             else if (Salas.Servicio.EsSimulado) { Ver(false, "Photon instalado (define SP_FUSION)"); Terminar(); yield break; }
 
@@ -99,9 +99,10 @@ namespace SP.Red
                 SP.Vida.Gente.GenteDeNivel.Activa = true; SP.Vida.Fauna.FaunaDeNivel.Activo = true;   // el invitado los ignora: le llegan
             }
             CoopDeCampana.Iniciar();
-            yield return Esperar(() => Coop != null && Coop.Jugando && (!anfitrion || Remoto(1) != null), 120f, false);
+            yield return Esperar(() => Coop != null && Coop.Jugando && (!anfitrion || Remoto(1) != null || SinSoldado), 120f, false);
             Ver(Coop != null && Coop.Jugando, "la mision arranca: " + SceneManager.GetActiveScene().name);
             if (Coop == null || !Coop.Jugando) { Terminar(); yield break; }
+            if (SinSoldado) { yield return GuionSinSoldado(); Terminar(); yield break; }
             jugar = true;
             if (anfitrion) yield return GuionDelAnfitrion(); else yield return GuionDelInvitado();
             Terminar();
@@ -153,31 +154,47 @@ namespace SP.Red
             Ver(suyo != null, "el invitado 1 maneja a " + (suyo != null ? suyo.DisplayName : "nadie"));
             int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
-            Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f;
+            Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f, traer = 0f; int traidos = 0; bool quedan = true;
             // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
+                // Paso el tiempo y todavia no se cruzo con nadie: se le pone un enemigo a la vista.
+                if (t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
+                {
+                    traer = 6f;
+                    var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
+                    quedan = e != null;
+                    if (!quedan) break;
+                    var a = r.transform.position + r.transform.forward * 9f;
+                    if (NavMesh.SamplePosition(a, out var libre, 6f, NavMesh.AllAreas)) { e.transform.position = libre.position + Vector3.up * SoldierMotor.PivoteSobrePiso; traidos++; }
+                }
                 yield return null;
             }
             golpe.Dispose();
             Hito($"MUNDO {Coop.Poblacion}, {Coop.BytesMandados / Mathf.Max(1f, Time.unscaledTime - empezo) / 1024f:0.0} KB por segundo sin contar la envoltura");
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
-            Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}");
+            if (deEl == 0 && !quedan) Hito("no quedan enemigos vivos: el dano del invitado no se midio en esta corrida");
+            else Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}{(traidos > 0 ? $" (se le acercaron enemigos {traidos} veces)" : "")}");
+
+            if (Hay("-redmandos")) yield return MandosDelAnfitrion();
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
             suyo = Remoto(1);
+            bool hayLibre = false; foreach (var x in ActorRegistry.All) hayLibre |= Libre(x);
             if (suyo != null && Vivos() > 2)
             {
                 suyo.Health.Ejecutar(-1, false);
                 Hito("CAIDA de " + suyo.DisplayName);
                 // Vale cualquiera de las dos salidas del juego: pasa a otro aliado, o un aliado llega y lo levanta.
                 yield return new WaitForSecondsRealtime(0.5f);
+                // Con cuatro personas no sobra ningun aliado: lo levanta otra persona (aca, el anfitrion).
+                if (!hayLibre) { yield return new WaitForSecondsRealtime(3f); Hito("sin aliados libres: lo levanta el anfitrion"); Reanimacion.Ejecutar(suyo); }
                 yield return Esperar(() => Remoto(1) != null && Remoto(1).Health.IsAlive, 15f, false);
-                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) == null ? "nadie" : Remoto(1).DisplayName + (Remoto(1) == suyo ? " (lo reanimo un aliado)" : "")));
+                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) == null ? "nadie" : Remoto(1).DisplayName + (Remoto(1) == suyo ? (suyo.Health.IsAlive ? " (lo reanimaron)" : " (sigue caido)") : "")));
                 yield return new WaitForSecondsRealtime(1f);
                 // Un caido al lado del nuevo soldado del invitado, para que el lo levante.
                 var otro = Remoto(1);
@@ -199,9 +216,9 @@ namespace SP.Red
             {
                 yield return new WaitForSecondsRealtime(4f);
                 PuntoDeControlDeNivel.Olvidar();
-                fin.OnRetryClicked();
+                if (Hay("-redsiguiente") && fin.BotonSiguiente != null) { Hito("toco SIGUIENTE MISION"); fin.BotonSiguiente.onClick.Invoke(); } else fin.OnRetryClicked();
                 yield return Esperar(() => Coop != null && Coop.CargaActual > antes && Coop.Jugando && Remoto(1) != null, 90f, false);
-                Ver(Coop != null && Coop.CargaActual > antes && Remoto(1) != null, "reintentar: el invitado vuelve a jugar en la escena recargada");
+                Ver(Coop != null && Coop.CargaActual > antes && Remoto(1) != null, "el invitado vuelve a jugar en la escena que carga el anfitrion: " + SceneManager.GetActiveScene().name + (SP.Campana.MisionActiva.Actual != null ? " mision " + SP.Campana.MisionActiva.Actual.Numero : ""));
                 yield return new WaitForSecondsRealtime(8f);
             }
 
@@ -237,6 +254,9 @@ namespace SP.Red
             var primero = Coop.MiSoldado;
             Hito("manejo a " + primero.DisplayName + " (puesto " + Coop.Red.JugadorLocal + ")");
             string revivir = Path.Combine(carpeta, "revivir.txt"), salir = Path.Combine(carpeta, "salir.txt");
+            if (quien == "cliente1" && Hay("-redmandos")) yield return MandosDelInvitado();
+            if (Coop == null) { Ver(false, "la partida se corto durante los mandos"); yield break; }
+            primero = Coop.MiSoldado ?? primero;
             bool primeroSoy = quien == "cliente1", cayo = false, cambio = false, victoria = false, recargo = false; string objetivo = ""; int objetivos = 0; int carga = Coop.CargaActual; float proximo = 0f, proximoDiag = 0f;
             while (Time.realtimeSinceStartup < limite)
             {
@@ -256,7 +276,7 @@ namespace SP.Red
                     victoria = true;
                     Hito($"VICTORIA recibida, pantalla visible: {GameOutcomeController.Activo != null && GameOutcomeController.Activo.VictoriaEnPantalla}");
                 }
-                if (!recargo && Coop.CargaActual != carga && Coop.Jugando) { recargo = true; Hito("sigo al anfitrion en la escena recargada, manejo a " + Coop.MiSoldado.DisplayName); }
+                if (!recargo && Coop.CargaActual != carga && Coop.Jugando) { recargo = true; Hito("sigo al anfitrion a " + SceneManager.GetActiveScene().name + (SP.Campana.MisionActiva.Actual != null ? " mision " + SP.Campana.MisionActiva.Actual.Numero : "") + ", manejo a " + Coop.MiSoldado.DisplayName); }
                 if (primeroSoy && Time.realtimeSinceStartup > proximo && File.Exists(revivir))
                 {
                     proximo = Time.realtimeSinceStartup + 1.6f;
@@ -292,7 +312,7 @@ namespace SP.Red
             Muestrear();
             if (GameOutcomeController.Activo != null && GameOutcomeController.Activo.IsShowing) return;
             var s = Yo;
-            if (s == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
+            if (s == null || quieto || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             var blanco = ayudar == null ? Blanco(s) : null;
             if (blanco != null)

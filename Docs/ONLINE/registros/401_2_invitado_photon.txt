@@ -1,0 +1,70 @@
+# 401_2_invitado_photon · 2026-12-28T11:40:51Z · código f28f7ba3
+
+== anfitrion
+OK
+11:39:16.591 OK    entraron 2 de 2 (4.2 s) 
+11:39:27.415 OK    la mision arranca: SC_Dominio
+11:39:27.418 OK    el invitado 1 maneja a Soldado_2_Kes
+11:39:47.319 MUNDO 35 cuerpos: 3 propios, 11 enemigos, 1 vehiculos, 0 civiles, 20 animales, 8.4 KB por segundo sin contar la envoltura
+11:39:47.319 OK    el soldado del invitado se movio en el anfitrion: 43.0 m
+11:39:47.319 TIROS del invitado aceptados 5, rechazados 0, correcciones de lugar 0
+11:39:47.319 OK    dano hecho por el invitado, contado en el anfitrion: 210, bajas 1
+11:39:50.260 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:39:52.487 compra pedida: Asalto Ok
+11:39:52.488 OK    la compra del invitado llego a la tienda del anfitrion
+11:39:55.839 el invitado subio a Tanque_P_13 de Driver
+11:40:21.088 OK    el invitado subio al vehiculo
+11:40:21.088 OK    el vehiculo que manejo el invitado avanzo 29.5 m en el anfitrion
+11:40:21.088 OK    canonazos del invitado: 3
+11:40:22.093 OK    el invitado se bajo y el vehiculo quedo libre
+11:40:22.098 CAIDA de Soldado_2_Kes
+11:40:24.804 OK    tras caer, el invitado maneja a Recluta_Fusilero_14
+11:40:27.650 OK    el invitado reanimo a Soldado_2_Kes
+11:40:27.652 OBJETIVO DOMINIO/defender3-E: DEFENDÉ LA BANDERA E
+11:40:30.676 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:40:39.968 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Dominio
+11:40:48.208 OK    se fue el invitado y el anfitrion lo detecta
+11:40:51.221 OK    su soldado volvio a la IA
+11:40:51.221 OK    el anfitrion sigue en la mision
+11:40:51.222 RENDIMIENTO cuadro mediana 16.7 ms, p95 19.8 ms, peor 2898 ms, cuadros 4089
+11:40:51.222 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:39:16.880 OK    entra a la sala con el codigo 
+11:39:32.014 OK    la mision arranca: SC_Dominio
+11:39:32.016 manejo a Soldado_2_Kes (puesto 1)
+11:39:49.246 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:39:49.246 OK    el aliado obedecio la orden del invitado
+11:39:52.284 TABLERO 41 a 121, banderas 1 y 2, creditos 1398, estados recibidos 88
+11:39:52.284 OK    marcador y creditos llegan al invitado
+11:39:52.286 OK    el invitado compra un soldado de asalto
+11:39:55.628 pido subir a Tanque_P_13 a 7.0 m
+11:39:56.152 OK    voy al volante
+11:40:05.169 OK    manejo: 29.5 m
+11:40:15.536 OK    paso al canon
+11:40:19.164 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:40:21.079 OK    me baje y sigo a pie
+11:40:21.079 OBJETIVO recibido: TOMÁ LA BANDERA E
+11:40:22.323 veo caer a Soldado_2_Kes
+11:40:22.323 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Recluta_Fusilero_14
+11:40:23.842 OBJETIVO recibido: TOMÁ LA BANDERA D
+11:40:24.325 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Recluta_Fusilero_14
+11:40:24.576 sigo jugando con Recluta_Fusilero_14
+11:40:26.338 OBJETIVO recibido: DEFENDÉ LA BANDERA E
+11:40:27.429 pido reanimar a Soldado_2_Kes
+11:40:30.939 VICTORIA recibida, pantalla visible: True
+11:40:40.311 sigo al anfitrion a SC_Dominio, manejo a Soldado_1_Vega
+11:40:40.613 OBJETIVO recibido: TOMÁ LA BANDERA C
+11:40:47.993 SALE el invitado
+11:40:47.993 OK    vio su caida
+11:40:47.993 OK    siguio jugando despues de caer
+11:40:47.993 OK    recibio la victoria
+11:40:47.993 OK    siguio la recarga
+11:40:47.993 OK    recibio objetivos: 4
+11:40:47.993 RED fotos 1242, mayor espera entre fotos 9676 ms, cuerpos 33, cambios de escena aplicados 233, sin par 77, tiros 22, ida y vuelta 380 ms, fotos no mandadas por atasco 17
+11:40:47.995 RENDIMIENTO cuadro mediana 16.7 ms, p95 18.2 ms, peor 9676 ms, cuadros 3621
+11:40:47.995 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 10127 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.30 m, peor 73.0 m, vida distinta 0.55 % de 20221, cuerpos que faltan (mediana/max) 0/2

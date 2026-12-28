@@ -1,0 +1,183 @@
+# 301_4_invitado_photon · 2026-12-28T11:54:06Z · código e8f2ff56
+
+== anfitrion
+OK
+11:53:00.527 OK    entraron 4 de 4 (5.9 s) 
+11:53:08.961 OK    la mision arranca: SC_Bandera_Rio
+11:53:08.963 OK    el invitado 1 maneja a Soldado_1_Vega
+11:53:38.913 MUNDO 43 cuerpos: 8 propios, 3 enemigos, 0 vehiculos, 10 civiles, 22 animales, 5.5 KB por segundo sin contar la envoltura
+11:53:38.913 OK    el soldado del invitado se movio en el anfitrion: 124.7 m
+11:53:38.913 TIROS del invitado aceptados 13, rechazados 0, correcciones de lugar 0
+11:53:38.913 OK    dano hecho por el invitado, contado en el anfitrion: 34, bajas 0
+11:53:38.916 CAIDA de Soldado_1_Vega
+11:53:42.425 sin aliados libres: lo levanta el anfitrion
+11:53:42.441 OK    tras caer, el invitado maneja a Soldado_1_Vega (lo reanimaron)
+11:53:43.446 OBJETIVO a1c1m1/evacuar2: SACÁ A LAS FAMILIAS DE LA OTRA ORILLA · 0/4
+11:53:46.480 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:53:55.529 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Bandera_Rio mision 0
+11:54:03.746 OK    se fue el invitado y el anfitrion lo detecta
+11:54:06.763 OK    su soldado volvio a la IA
+11:54:06.764 OK    el anfitrion sigue en la mision
+11:54:06.766 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.1 ms, peor 518 ms, cuadros 3192
+11:54:06.766 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:53:00.778 OK    entra a la sala con el codigo 
+11:53:11.768 OK    la mision arranca: SC_Bandera_Rio
+11:53:11.792 manejo a Soldado_1_Vega (puesto 1)
+11:53:11.792 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:53:18.029 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:53:19.133 OBJETIVO recibido: DESPEJÁ EL PUENTE · 1%
+11:53:19.655 OBJETIVO recibido: DESPEJÁ EL PUENTE · 5%
+11:53:20.152 OBJETIVO recibido: DESPEJÁ EL PUENTE · 9%
+11:53:20.655 OBJETIVO recibido: DESPEJÁ EL PUENTE · 14%
+11:53:21.156 OBJETIVO recibido: DESPEJÁ EL PUENTE · 18%
+11:53:21.657 OBJETIVO recibido: DESPEJÁ EL PUENTE · 22%
+11:53:22.124 OBJETIVO recibido: DESPEJÁ EL PUENTE · 26%
+11:53:22.624 OBJETIVO recibido: DESPEJÁ EL PUENTE · 30%
+11:53:23.124 OBJETIVO recibido: DESPEJÁ EL PUENTE · 34%
+11:53:23.628 OBJETIVO recibido: DESPEJÁ EL PUENTE · 38%
+11:53:24.129 OBJETIVO recibido: DESPEJÁ EL PUENTE · 43%
+11:53:24.630 OBJETIVO recibido: DESPEJÁ EL PUENTE · 47%
+11:53:25.130 OBJETIVO recibido: DESPEJÁ EL PUENTE · 51%
+11:53:25.631 OBJETIVO recibido: DESPEJÁ EL PUENTE · 55%
+11:53:26.131 OBJETIVO recibido: DESPEJÁ EL PUENTE · 59%
+11:53:26.632 OBJETIVO recibido: DESPEJÁ EL PUENTE · 63%
+11:53:27.133 OBJETIVO recibido: DESPEJÁ EL PUENTE · 68%
+11:53:27.651 OBJETIVO recibido: DESPEJÁ EL PUENTE · 72%
+11:53:28.152 OBJETIVO recibido: DESPEJÁ EL PUENTE · 76%
+11:53:28.655 OBJETIVO recibido: DESPEJÁ EL PUENTE · 80%
+11:53:29.155 OBJETIVO recibido: DESPEJÁ EL PUENTE · 84%
+11:53:29.626 OBJETIVO recibido: DESPEJÁ EL PUENTE · 88%
+11:53:30.127 OBJETIVO recibido: DESPEJÁ EL PUENTE · 93%
+11:53:30.628 OBJETIVO recibido: DESPEJÁ EL PUENTE · 97%
+11:53:31.129 OBJETIVO recibido: SACÁ A LAS FAMILIAS DE LA OTRA ORILLA · 0/4
+11:53:39.150 veo caer a Soldado_1_Vega
+11:53:39.151 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_1_Vega, libre nadie
+11:53:41.159 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
+11:53:42.638 sigo jugando con Soldado_1_Vega
+11:53:46.722 VICTORIA recibida, pantalla visible: True
+11:53:56.041 sigo al anfitrion a SC_Bandera_Rio mision 0, manejo a Soldado_1_Vega
+11:53:56.202 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:54:01.630 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:54:02.636 OBJETIVO recibido: DESPEJÁ EL PUENTE · 0%
+11:54:03.122 OBJETIVO recibido: DESPEJÁ EL PUENTE · 4%
+11:54:03.538 SALE el invitado
+11:54:03.538 OK    vio su caida
+11:54:03.538 OK    siguio jugando despues de caer
+11:54:03.538 OK    recibio la victoria
+11:54:03.538 OK    siguio la recarga
+11:54:03.538 OK    recibio objetivos: 31
+11:54:03.539 RED fotos 968, mayor espera entre fotos 403 ms, cuerpos 39, cambios de escena aplicados 144, sin par 79, tiros 12, ida y vuelta 366 ms, fotos no mandadas por atasco 3
+11:54:03.541 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 1881 ms, cuadros 2813
+11:54:03.541 OK    sin excepciones (0)
+
+== cliente2
+OK
+11:53:00.780 OK    entra a la sala con el codigo 
+11:53:12.720 OK    la mision arranca: SC_Bandera_Rio
+11:53:12.722 manejo a Soldado_4_Refuerzo (puesto 2)
+11:53:12.722 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:53:18.015 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:53:19.149 OBJETIVO recibido: DESPEJÁ EL PUENTE · 1%
+11:53:19.653 OBJETIVO recibido: DESPEJÁ EL PUENTE · 5%
+11:53:20.157 OBJETIVO recibido: DESPEJÁ EL PUENTE · 9%
+11:53:20.657 OBJETIVO recibido: DESPEJÁ EL PUENTE · 14%
+11:53:21.157 OBJETIVO recibido: DESPEJÁ EL PUENTE · 18%
+11:53:21.660 OBJETIVO recibido: DESPEJÁ EL PUENTE · 22%
+11:53:22.129 OBJETIVO recibido: DESPEJÁ EL PUENTE · 26%
+11:53:22.634 OBJETIVO recibido: DESPEJÁ EL PUENTE · 30%
+11:53:23.131 OBJETIVO recibido: DESPEJÁ EL PUENTE · 34%
+11:53:23.632 OBJETIVO recibido: DESPEJÁ EL PUENTE · 38%
+11:53:24.133 OBJETIVO recibido: DESPEJÁ EL PUENTE · 43%
+11:53:24.651 OBJETIVO recibido: DESPEJÁ EL PUENTE · 47%
+11:53:25.138 OBJETIVO recibido: DESPEJÁ EL PUENTE · 51%
+11:53:25.638 OBJETIVO recibido: DESPEJÁ EL PUENTE · 55%
+11:53:26.156 OBJETIVO recibido: DESPEJÁ EL PUENTE · 59%
+11:53:26.640 OBJETIVO recibido: DESPEJÁ EL PUENTE · 63%
+11:53:27.157 OBJETIVO recibido: DESPEJÁ EL PUENTE · 68%
+11:53:27.658 OBJETIVO recibido: DESPEJÁ EL PUENTE · 72%
+11:53:28.145 OBJETIVO recibido: DESPEJÁ EL PUENTE · 76%
+11:53:28.663 OBJETIVO recibido: DESPEJÁ EL PUENTE · 80%
+11:53:29.165 OBJETIVO recibido: DESPEJÁ EL PUENTE · 84%
+11:53:29.631 OBJETIVO recibido: DESPEJÁ EL PUENTE · 88%
+11:53:30.133 OBJETIVO recibido: DESPEJÁ EL PUENTE · 93%
+11:53:30.633 OBJETIVO recibido: DESPEJÁ EL PUENTE · 97%
+11:53:31.134 OBJETIVO recibido: SACÁ A LAS FAMILIAS DE LA OTRA ORILLA · 0/4
+11:53:46.716 VICTORIA recibida, pantalla visible: True
+11:53:56.211 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:53:57.249 sigo al anfitrion a SC_Bandera_Rio mision 0, manejo a Soldado_4_Refuerzo
+11:54:01.639 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:54:02.629 OBJETIVO recibido: DESPEJÁ EL PUENTE · 0%
+11:54:03.127 OBJETIVO recibido: DESPEJÁ EL PUENTE · 4%
+11:54:03.627 OBJETIVO recibido: DESPEJÁ EL PUENTE · 9%
+11:54:04.128 OBJETIVO recibido: DESPEJÁ EL PUENTE · 13%
+11:54:04.628 OBJETIVO recibido: DESPEJÁ EL PUENTE · 17%
+11:54:05.128 OBJETIVO recibido: DESPEJÁ EL PUENTE · 21%
+11:54:05.649 OBJETIVO recibido: DESPEJÁ EL PUENTE · 25%
+11:54:06.133 OBJETIVO recibido: DESPEJÁ EL PUENTE · 29%
+11:54:06.633 OBJETIVO recibido: DESPEJÁ EL PUENTE · 34%
+11:54:07.101 OK    recibio la victoria
+11:54:07.101 OK    siguio la recarga
+11:54:07.101 OK    recibio objetivos: 38
+11:54:08.156 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:54:08.157 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 335 ms, cuadros 2943
+11:54:08.157 OK    sin excepciones (0)
+
+== cliente3
+OK
+11:53:00.787 OK    entra a la sala con el codigo 
+11:53:12.210 OK    la mision arranca: SC_Bandera_Rio
+11:53:12.213 manejo a Soldado_2_Kes (puesto 3)
+11:53:12.347 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:53:18.095 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:53:19.141 OBJETIVO recibido: DESPEJÁ EL PUENTE · 1%
+11:53:19.659 OBJETIVO recibido: DESPEJÁ EL PUENTE · 5%
+11:53:20.160 OBJETIVO recibido: DESPEJÁ EL PUENTE · 9%
+11:53:20.661 OBJETIVO recibido: DESPEJÁ EL PUENTE · 14%
+11:53:21.145 OBJETIVO recibido: DESPEJÁ EL PUENTE · 18%
+11:53:21.663 OBJETIVO recibido: DESPEJÁ EL PUENTE · 22%
+11:53:22.130 OBJETIVO recibido: DESPEJÁ EL PUENTE · 26%
+11:53:22.635 OBJETIVO recibido: DESPEJÁ EL PUENTE · 30%
+11:53:23.118 OBJETIVO recibido: DESPEJÁ EL PUENTE · 34%
+11:53:23.636 OBJETIVO recibido: DESPEJÁ EL PUENTE · 38%
+11:53:24.138 OBJETIVO recibido: DESPEJÁ EL PUENTE · 43%
+11:53:24.639 OBJETIVO recibido: DESPEJÁ EL PUENTE · 47%
+11:53:25.140 OBJETIVO recibido: DESPEJÁ EL PUENTE · 51%
+11:53:25.640 OBJETIVO recibido: DESPEJÁ EL PUENTE · 55%
+11:53:26.160 OBJETIVO recibido: DESPEJÁ EL PUENTE · 59%
+11:53:26.643 OBJETIVO recibido: DESPEJÁ EL PUENTE · 63%
+11:53:27.161 OBJETIVO recibido: DESPEJÁ EL PUENTE · 68%
+11:53:27.651 OBJETIVO recibido: DESPEJÁ EL PUENTE · 72%
+11:53:28.152 OBJETIVO recibido: DESPEJÁ EL PUENTE · 76%
+11:53:28.653 OBJETIVO recibido: DESPEJÁ EL PUENTE · 80%
+11:53:29.158 OBJETIVO recibido: DESPEJÁ EL PUENTE · 84%
+11:53:29.624 OBJETIVO recibido: DESPEJÁ EL PUENTE · 88%
+11:53:30.141 OBJETIVO recibido: DESPEJÁ EL PUENTE · 93%
+11:53:30.625 OBJETIVO recibido: DESPEJÁ EL PUENTE · 97%
+11:53:31.141 OBJETIVO recibido: SACÁ A LAS FAMILIAS DE LA OTRA ORILLA · 0/4
+11:53:46.715 VICTORIA recibida, pantalla visible: True
+11:53:56.025 sigo al anfitrion a SC_Bandera_Rio mision 0, manejo a Soldado_2_Kes
+11:53:56.236 OBJETIVO recibido: LLEGÁ AL PUENTE DEL MEDIO
+11:54:01.633 OBJETIVO recibido: DESPEJÁ EL PUENTE
+11:54:02.623 OBJETIVO recibido: DESPEJÁ EL PUENTE · 0%
+11:54:03.123 OBJETIVO recibido: DESPEJÁ EL PUENTE · 4%
+11:54:03.639 OBJETIVO recibido: DESPEJÁ EL PUENTE · 9%
+11:54:04.156 OBJETIVO recibido: DESPEJÁ EL PUENTE · 13%
+11:54:04.641 OBJETIVO recibido: DESPEJÁ EL PUENTE · 17%
+11:54:05.157 OBJETIVO recibido: DESPEJÁ EL PUENTE · 21%
+11:54:05.662 OBJETIVO recibido: DESPEJÁ EL PUENTE · 25%
+11:54:06.129 OBJETIVO recibido: DESPEJÁ EL PUENTE · 29%
+11:54:06.628 OBJETIVO recibido: DESPEJÁ EL PUENTE · 34%
+11:54:07.081 OK    recibio la victoria
+11:54:07.081 OK    siguio la recarga
+11:54:07.081 OK    recibio objetivos: 38
+11:54:08.136 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:54:08.138 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 2880 ms, cuadros 3011
+11:54:08.138 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 8407 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.36 m, peor 0.9 m, vida distinta 0.05 % de 18868, cuerpos que faltan (mediana/max) 0/1
+OK    cliente2: 8783 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.29 m, peor 0.9 m, vida distinta 0.05 % de 19777, cuerpos que faltan (mediana/max) 0/0
+OK    cliente3: 9185 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.26 m, peor 1.0 m, vida distinta 0.05 % de 20189, cuerpos que faltan (mediana/max) 0/1
