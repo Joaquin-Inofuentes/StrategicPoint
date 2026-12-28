@@ -1,6 +1,6 @@
 # sub22 · Galerías de los catálogos en el menú
 
-Qué hace: tarjeta **GALERIAS** en MODOS → pantalla con 5 catálogos → visor (una escena, `Scenes/Galerias/SC_Galeria.unity`). ESC vuelve a GALERIAS y de ahí al menú. Código en `Assets/_Project/Scripts/Galerias/`. Cubre A11-07 y la parte de galerías de A11-10 (A11-10 también pide usar los catálogos en niveles: eso es de sub23/sub24).
+Qué hace: tarjeta **GALERIAS** en MODOS → pantalla con 6 catálogos → visor (una escena, `Scenes/Galerias/SC_Galeria.unity`). ESC vuelve a GALERIAS y de ahí al menú. Código en `Assets/_Project/Scripts/Galerias/`. Cubre A11-07 y la parte de galerías de A11-10 (A11-10 también pide usar los catálogos en niveles: eso es de sub23/sub24).
 
 Cómo se prueba: `Tools/Linux/unity_cola.sh coh -nographics -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos -coh TOT-GAL` y, en Play real, `XVFB=1 Tools/Linux/unity_cola.sh galrec -executeMethod SP.EditorTools.RecorridoDeGalerias.Correr` (capturas y `recorrido.txt` en `Logs/galerias/`).
 
@@ -21,10 +21,15 @@ Se dejaron como estaban (son de Mil y Vida). El visor nuevo usa sus catálogos y
 | Efectos | 1374 | 1373 | 138 |
 | Geometría | 1342 | 1338 | 132 |
 | Piezas y prefabs | 1235 | 1235 | 134 |
-| La Plaga | 60 | 60 | 12 |
+| La Plaga | 56 (60 menos 4 en rediseño) | 56 | 12 |
 | Animales | 354 | 354 | 51 |
+| Civiles | 120 | 120 | 15 |
 
-Civiles y Soldados: no integrados al escribir esto. Sumarlos es un adaptador más en `ListaDeGalerias.Todas`.
+Soldados: no integrados. Sumarlos es un adaptador más en `ListaDeGalerias.Todas`.
+
+**Zombis ocultos:** ZOM-01, ZOM-31, ZOM-45 y ZOM-47 están en `ExhibidorDePlaga.Ocultos`. Cuando sub24 termine el rediseño, vaciar esa lista (lo cubre `TOT-GAL-OCULTOS`).
+
+**Civiles menores:** a los 19 de edad niño o adolescente no se les ofrece HERIRLO ni MATARLO (`TOT-GAL-MENORES`). Queda rutina, caminar, correr y la reacción a un tiro.
 
 ## Manejo
 Flechas: elemento y familia · Re/Av Pág: 10 familias · arrastrar o Q/E: girar · rueda o Z/X: acercar · R: centrar · ESPACIO o 1-9: probar · WASD: manejar (vehículo abordado) · ESC: volver. Mando: cruceta, stick derecho, gatillos, A/X, Y, B. Todo tiene botón en pantalla.
@@ -40,12 +45,19 @@ Flechas: elemento y familia · Re/Av Pág: 10 familias · arrastrar o Q/E: girar
 | `Presentation/LuzLegible.cs` | +1 condición | la galería pone su propia luz |
 | `ProjectSettings/EditorBuildSettings.asset` | +1 escena | `SC_Galeria` |
 | `Assets/ZzGrabador/Grabador.cs` | +1 línea | `-bot galerias` (`GrabadorGalerias.cs`) |
+| `UI/Modos/Editor/ChecksCoherencia.Modos.cs` | +1 entrada | camino de vuelta al menú de `galerias` |
+| `Editor/Rendimiento/Escenarios.cs` | +1 entrada | escenario `galerias` (`SC_Galeria`) |
+| `Docs/FASE_TOTAL/rendimiento_medicion.tsv` | +1 fila (y su comentario) | `TOT-REN-COMPLETA`; medida aparte, en otra máquina que el resto |
 
 ## Límites
+- En algún ángulo de cámara el blanco de prueba tapa una pieza muy chica (se ve con la mina antipersona).
 - El zombi de la galería muestra el cuerpo y las animaciones de la ficha; no ejecuta su ataque especial (charco, humo, agarre) contra una víctima.
 - El soldado que aborda un vehículo es un muñeco: se maneja el motor y la torreta, no la cámara de juego.
 - El mando no se probó con un dispositivo (solo el código).
 - Los tiempos de cuadro del recorrido son del Editor con dibujo por software; no sirven como medida de rendimiento de una máquina real.
 
 ## Medido
-(se completa al cerrar)
+- Escena de la galería quieta (Editor en Play, sin dibujar, `MedirEscenas -escenarios galerias`): p50 0,34 ms, p95 0,61 ms, máx 6,02 ms, basura media 77 B.
+- `TOT-GAL-*` en edición, 20 elementos por catálogo: p95 de un paso entre 0,00 y 0,05 ms; peor `Mostrar` 39 ms.
+- No medido: cuadros por segundo en un player con GPU, ni el costo de dibujar; los efectos no avanzan en la medición de edición.
+- Video: `Video/galerias.mp4` (290 s, seis galerías, build de `ab23eddb`, 0 errores y 0 excepciones en el log).

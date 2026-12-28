@@ -54,7 +54,7 @@ namespace SP.Galerias
             if (listo) return;
             listo = true;
             Actual = this;
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             Exhibidor = ListaDeGalerias.Buscar(Pedida) ?? ListaDeGalerias.Todas[0];
             raiz = new GameObject("Exhibicion").transform;
