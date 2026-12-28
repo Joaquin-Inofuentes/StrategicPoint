@@ -133,7 +133,6 @@ namespace SP.EditorTools
         static System.Random azar;
         static DirectorDeNivelBase nivel;
         static PilotoDeDominio piloto;
-        static int cuadroDePartida;
         static float inicio, tope, topeDeNivel, nivelMaximo, nivelMinimo;
         static double real;
 
@@ -276,7 +275,7 @@ namespace SP.EditorTools
                 puente.Jugador = () => escuadra.FirstOrDefault(x => Vivo(x.S))?.S;
                 puente.Usando = () => { var j = puente.Jugador(); return j != null && Plano(j.transform.position, puente.PuntoObjetivo()) <= 4f; };
             }
-            inicio = Time.time; nivelMaximo = nivelMinimo = 0f; cuadroDePartida = 0;
+            inicio = Time.time; nivelMaximo = nivelMinimo = 0f;
             EmpezarTraza();
         }
 
@@ -398,8 +397,6 @@ namespace SP.EditorTools
         static void Jugar()
         {
             float dt = Time.deltaTime, t = Time.time - inicio;
-            // Algo del juego gasta azar segun el reloj de la maquina: se vuelve a sembrar en cada cuadro para que la partida se repita.
-            UnityEngine.Random.InitState(unchecked(actual.Semilla * 100003 + ++cuadroDePartida));
             RelojDeJuego.PedirEscala(1f);
             SP.Ai.AiBrain.IAPausada = false;
             TrazarEstado(t);
