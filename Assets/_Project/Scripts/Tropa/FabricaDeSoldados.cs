@@ -56,6 +56,7 @@ namespace SP.Tropa
             Equipar(s, p.MismasArmas);
             if (s.Brain != null)
             {
+                s.Brain.SetPatrolWaypoints(null);   // el prefab del rival trae una ronda fija a (20,20)-(30,30): sin orden, se iban todos ahi
                 if (p.Vision > 0f) s.Brain.ConfigurarAlcances(p.Vision, p.Ataque);
                 if (Application.isPlaying) s.Brain.ReactivarNavegacion();
             }

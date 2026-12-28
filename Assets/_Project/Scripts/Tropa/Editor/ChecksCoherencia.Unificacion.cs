@@ -86,6 +86,7 @@ namespace SP.EditorTools
                         if (s.Role != x.Rol || s.Health.MaxHealth != 77) f.Add($"{x.Nombre}: rol {s.Role}, vida {s.Health.MaxHealth}");
                         if (!s.Weapon.Loadout.SequenceEqual(x.ArsenalPara(bando))) f.Add($"{x.Nombre} de {bando}: arsenal {string.Join(",", s.Weapon.Loadout)}");
                         if (!Mathf.Approximately(s.Motor.FactorDeClase, x.Rapidez) || s.Weapon.Granadas != x.Granadas) f.Add($"{x.Nombre}: rapidez o granadas");
+                        if (s.Brain.PatrolCount != 0) f.Add($"{x.Nombre} de {bando}: nace con una ronda ajena y se va solo");
                         var def = SoldierClasses.Para(s);
                         if (def.Malla != x.Malla || def.Enemigo != (bando == TeamId.Enemy)) f.Add($"{x.Nombre} de {bando}: viste {def.Malla}");
                         FabricaDeSoldados.Retirar(s);
