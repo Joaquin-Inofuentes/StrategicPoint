@@ -25,7 +25,8 @@ namespace SP.Horda
         public float Reloj { get; private set; } = SegundosDePreparacion;
         public float Transcurrido { get; private set; }
         public int Vivos { get; private set; }
-        public int Faltan => porSalir.Count + Vivos;
+        public int Faltan => copiada ? faltan : porSalir.Count + Vivos;
+        bool copiada; int faltan;
 
         public event Action<int> Empezo;              // ola
         public event Action<int, int> Supero;         // ola, premio
@@ -57,6 +58,18 @@ namespace SP.Horda
             for (int i = l.Count - 1; i > 0; i--) { int k = azar.Next(i + 1); (l[i], l[k]) = (l[k], l[i]); }
             if (FormulaDeOlas.HayJefe(ola)) l.Insert(Math.Min(4, l.Count), EspecieDeInfectado.Coloso);   // no abre la ola: deja verlo llegar
             return l;
+        }
+
+        // En red: lo que se muestra. El que copia no decide nada.
+        public void Escribir(System.IO.BinaryWriter w)
+        {
+            w.Write((byte)Fase); w.Write((ushort)Ola); w.Write((ushort)Superadas); w.Write((ushort)Bajas); w.Write((ushort)Math.Ceiling(Math.Max(0f, Reloj))); w.Write((ushort)Math.Min(65535f, Transcurrido)); w.Write((ushort)Vivos); w.Write((ushort)Faltan);
+        }
+
+        public void Leer(System.IO.BinaryReader r)
+        {
+            Fase = (FaseDeHorda)r.ReadByte(); Ola = r.ReadUInt16(); Superadas = r.ReadUInt16(); Bajas = r.ReadUInt16(); Reloj = r.ReadUInt16(); Transcurrido = r.ReadUInt16(); Vivos = r.ReadUInt16(); faltan = r.ReadUInt16();
+            copiada = true;
         }
 
         // No hace falta esperar: con todo comprado se llama la ola.

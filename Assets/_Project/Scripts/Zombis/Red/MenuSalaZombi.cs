@@ -114,7 +114,7 @@ namespace SP.Zombis
         }
 
         // Primera partida de cada grupo: Sal Negra, olas, campana clasica, La Libreta y los modos.
-        static readonly int[] grupos = { 1, PrimeraArena, CampanaEnRed.Primera, CampanaEnRed.PrimeraDeLibreta, CampanaEnRed.PrimerModo, CampanaEnRed.PrimerModo + 2, CampanaEnRed.PrimerRts, CampanaEnRed.PrimerDuelo, CampanaEnRed.PrimerDuelo + 2 };
+        static readonly int[] grupos = { 1, PrimeraArena, CampanaEnRed.Primera, CampanaEnRed.PrimeraDeLibreta, CampanaEnRed.PrimerModo, CampanaEnRed.PrimerModo + 2, CampanaEnRed.PrimerRts, CampanaEnRed.PrimerDuelo, CampanaEnRed.PrimerDuelo + 2, CampanaEnRed.PrimeraSupervivencia };
 
         public void CambiarModo()
         {

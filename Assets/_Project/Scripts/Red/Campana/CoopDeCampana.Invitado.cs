@@ -166,8 +166,10 @@ namespace SP.Red
                     if (deCarga == carga) return;
                     carga = deCarga; preparada = false;
                     if (!Application.isPlaying) return;   // comprobaciones: la escena la abren ellas
-                    MisionActiva.Elegir(Libreta.Por(r.ReadInt16()));
-                    SceneLoader.CargarDirecto(r.ReadString());
+                    int numeroDeMision = r.ReadInt16(); string cual = r.ReadString();
+                    SP.Horda.HordaActiva.Elegir(numeroDeMision == SupervivenciaEnElMapa ? cual : null);
+                    MisionActiva.Elegir(Libreta.Por(numeroDeMision));
+                    SceneLoader.CargarDirecto(cual);
                     return;
                 }
                 if (deCarga != carga || !preparada) return;
@@ -306,7 +308,7 @@ namespace SP.Red
                 if (!deEscena || s.DisplayName != mostrado || s.Team != bando || s.Role != rol) s.Configure(mostrado, bando, rol, vida);
                 s.Bootstrap();
                 if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
-                if (especial > 0 && especial <= Especiales.Length && Especiales[especial - 1].tiene(s) == null) { Especiales[especial - 1].poner(s); s.gameObject.name = nombre; }
+                if (especial > 0 && especial <= Especiales.Count && Especiales[especial - 1].tiene(s) == null) { Especiales[especial - 1].poner(s); s.gameObject.name = nombre; }
                 if (!deEscena) FabricaDeSoldados.Equipar(s);
                 s.Health.Initialize(s.Id, vida);
                 Equipar(s, arma);
