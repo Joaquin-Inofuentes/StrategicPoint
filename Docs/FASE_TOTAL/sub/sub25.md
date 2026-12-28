@@ -1,12 +1,27 @@
 # sub25 · Civiles en el juego
 
-## Qué quedó
+## Qué quedó (remedido sobre `29d7fddc`, base unificada)
 
 | Nivel | De fábrica | Por qué |
 |---|---|---|
-| Operación (`SC_Operacion`) | ENCENDIDO | mediana +2 %, mismo resultado de partidas |
-| Nivel 1 (`SC_Gameplay`) | ENCENDIDO | mediana +11 %, todas las partidas ganadas |
-| Nivel 3 (`SC_Nivel3`) | APAGADO | mediana +29 % (tope del plan +15 %); además mueren 69 civiles en 18 partidas |
+| Nivel 1 (`SC_Gameplay`) | ENCENDIDO | mediana +13,9 % (tope 15, poco margen), p95 hasta 9,07 ms |
+| Operación (`SC_Operacion`) | APAGADO | p95 17,4 / 17,5 / 21,1 ms con civiles (tope 16). Sin civiles también pasa: 20,4 / 16,7 / 16,8 |
+| Nivel 3 (`SC_Nivel3`) | APAGADO | mediana +29 % (medido antes de la unificación); además mueren 69 civiles en 18 partidas |
+
+### Rendimiento sobre `29d7fddc` (3 pares alternados; mediana de cada variante)
+
+| escena | p50 sin | p50 con | dif | p95 sin | p95 con |
+|---|---|---|---|---|---|
+| gameplay | 6,47 | 7,37 | +13,9 % | 8,39 | 8,91 |
+| operacion | 11,38 | 12,15 | +6,8 % | 16,77 | 17,51 |
+
+Filas por pasada en `sub25_datos/rendimiento_unificada.tsv`. En `rendimiento_medicion.tsv` quedaron las medianas del estado de
+fábrica. La de Operación (p95 16,77, sin civiles) deja `TOT-REN-OPERACION` en rojo: es de esta máquina, que es más lenta que la
+de las otras filas; conviene que la remida sub06 en la suya. Apagar los civiles no baja Operación del tope.
+
+`VIDA-CIV-EMPEORA` falla si un nivel encendido no tiene su par medido, si pasa de +15 % o de 16 ms de p95, o si una remedición
+de su fila sube más de 15 % sobre la mediana anotada acá. Al remedir en una máquina más lenta hay que rehacer los pares.
+El balance de abajo se midió antes de la unificación y no se repitió.
 
 Opción: Configuraciones > Contenido > CIVILES EN NIVELES (clave `sp_civiles_niveles`). Prendida de fábrica; solo puebla
 los niveles de la tabla `GenteDeNivel.DeFabrica`. Para medir: `-civiles` (los tres) y `-sinciviles`.
@@ -18,7 +33,7 @@ primera bala lo hiere (34 de 60), la segunda lo mata, vivo frena la bala y muert
 Pruebas `VIDA-CIV-BALA`, `VIDA-CIV-BALA-TIPOS` y `VIDA-CIV-OPCION`; las dos primeras fallan si se quita la suscripción a
 `Projectile.ImpactoEnEscenario` (comprobado).
 
-## Rendimiento (ms de simulación, 3 pasadas alternadas de 600 cuadros; mediana de las tres)
+## Rendimiento antes de la unificación (ms de simulación, 3 pasadas alternadas de 600 cuadros; mediana de las tres)
 
 | escena | p50 sin | p50 con | dif | p95 sin | p95 con |
 |---|---|---|---|---|---|
@@ -28,7 +43,10 @@ Pruebas `VIDA-CIV-BALA`, `VIDA-CIV-BALA-TIPOS` y `VIDA-CIV-OPCION`; las dos prim
 
 24 civiles (23 en Nivel 3). La medición es ruidosa (las pasadas de una misma variante se separan hasta casi un 50 %).
 Operación con civiles tuvo una pasada con p95 18,5 ms (sin civiles, una con 17,7).
-El cuadro suelto de ~180 ms de Operación aparece igual sin civiles (171 ms, mismo cuadro): no es de ellos.
+Cuadro máximo en esas pasadas (la tabla de `sub25_datos/rendimiento.tsv`): sin civiles 35 / 35 / 57 ms, con civiles
+173 / 182 / 49 ms. Una corrida aparte con `-picos`, **sin** civiles y no versionada, tuvo un cuadro de 171 ms. Antes esta nota
+decía que el pico "aparece igual sin civiles": era más de lo que muestran los datos versionados. Sobre la base unificada
+(abajo) el máximo de Operación queda entre 48 y 58 ms, con y sin civiles.
 
 ## Balance (antes y después, mismas semillas)
 
@@ -69,3 +87,9 @@ Muertos civiles: 1 en 3 partidas. Datos en `sub25_datos/`.
 | `TOT-AMB-COSTO-OLEADA` (tornado, mediana de p95) | 0,3 ms | 0,378 / 0,328 ms | 0,308 ms |
 
 No las agregué a la línea base: no son mías.
+
+## Portón tras la vuelta sobre `29d7fddc` (`porton.sh sub25c --rapido`)
+
+0 errores CS, suite OK, coherencia 556 comprobaciones con 9 fallas (35 lentas salteadas), sin archivos nuevos. Las `VIDA-CIV-*`
+pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin civiles, la fila que remedí en esta máquina),
+`MIL-PRE-COSTO` (2,32 ms, tope 2) y `TOT-AMB-COSTO-OLEADA`; las dos últimas ya fallaban acá sin mis cambios.
