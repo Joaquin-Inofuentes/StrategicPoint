@@ -87,3 +87,9 @@ Muertos civiles: 1 en 3 partidas. Datos en `sub25_datos/`.
 | `TOT-AMB-COSTO-OLEADA` (tornado, mediana de p95) | 0,3 ms | 0,378 / 0,328 ms | 0,308 ms |
 
 No las agregué a la línea base: no son mías.
+
+## Portón tras la vuelta sobre `29d7fddc` (`porton.sh sub25c --rapido`)
+
+0 errores CS, suite OK, coherencia 556 comprobaciones con 9 fallas (35 lentas salteadas), sin archivos nuevos. Las `VIDA-CIV-*`
+pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin civiles, la fila que remedí en esta máquina),
+`MIL-PRE-COSTO` (2,32 ms, tope 2) y `TOT-AMB-COSTO-OLEADA`; las dos últimas ya fallaban acá sin mis cambios.
