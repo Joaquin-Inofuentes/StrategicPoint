@@ -49,7 +49,9 @@ El bot apunta mejor que una persona y conoce los puzles: prueba que se termina, 
 cinemática, abrir con [E], cambiar de cuerpo, caer y que un compañero te levante. Se repite con `PartidaDeSalNegra` (`-salnegra 1,2,3`, `-teclado`).
 
 **En co-op** (partidas 1 a 7 de la sala) corre sobre la misma réplica que La Libreta: los soldados, los tiros y el auxilio los lleva `CoopDeCampana`; los puzles y los
-infectados, la foto del capítulo que ya existía. En red no hay cinemáticas y la munición no se agota. @@SALCOOP@@
+infectados, la foto del capítulo que ya existía. En red no hay cinemáticas y la munición no se agota. Con dos procesos reales en esta máquina (no Photon), los siete capítulos se
+jugaron **de punta a punta** sin forzar ningún objetivo. En los puzles de a dos el otro puesto lo cubre primero la IA (`SAL-AYUDANTE-01`): antes le tocaba siempre a
+tu amigo y, si estaba en otra cosa, el capítulo no avanzaba. Falta probarlo entre dos computadoras.
 
 Lo cuidan `SAL-SISTEMAS-01`, `SAL-ESCUADRA-01`, `SAL-CAIDA-01`, `SAL-MANDO-01`, `SAL-COMPANEROS-01`, `SAL-A-PIE-01`, `SAL-RED-01` y `SAL-MINIMAPA-01`.
 
@@ -74,6 +76,7 @@ más fácil, pasó 14 olas en 15 minutos en La Cantera y en El Cruce, y 25 en 40
 Desde la ola 6 entra una **marea** que cambia cada cinco olas: niebla, más campaneros, bajas que pagan la mitad o infectados más duros.
 Al que agarran no camina ni tira: lo suelta un compañero pegándole al infectado, o se cansa a los 5 segundos.
 
-**En co-op:** partidas 410 a 413 de la sala, sobre la misma réplica que La Libreta y Puestos. @@COOP@@
+**En co-op:** partidas 410 a 413 de la sala, sobre la misma réplica que La Libreta y Puestos. Las cuatro arenas se jugaron con dos procesos en esta máquina: el invitado ve
+lo mismo que el anfitrión (distancia mediana 0,01 m, como mucho faltó un cuerpo por un instante). La prueba juega unos minutos por arena, no una partida larga.
 
 **Falta:** las barricadas de las arenas clásicas (acá hay torretas en la tienda). `JuegoZombi` queda solo para las pruebas viejas de red: se puede retirar con ellas.
