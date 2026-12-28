@@ -1,8 +1,9 @@
 # commit 3d77f545 (ambiente, secuencias, zombis y olas; el resto, anterior) · 2026-12-28 05:19 UTC · CPU sin dibujar, Editor en Play (ver rendimiento.md)
+# gameplay y operacion: remedidas en 29d7fddc por sub25 en otra maquina (mediana de 3 pasadas, como salen de fabrica: gameplay con civiles, operacion sin)
 escenario	ms_p50	ms_p95	ms_max	gc_media	gc_p50	gc_max	abrir_ms	recarga_ms	cuadros	gc_nuevos	vivos	nav_pedidos	nav_rehechos
 tutorial	1.84	2.28	5.48	1009	767	21144	1997	563	600	0	4	0	0
-gameplay	3.18	3.74	10.49	1074	506	50772	1246	1804	600	0	44	0	0
-operacion	5.82	9.62	31.29	29317	13851	1251602	485	11662	600	5	87	1	1
+gameplay	7.37	8.91	19.75	1412	614	51114	967	2446	600	0	44	0	0
+operacion	11.38	16.77	50.14	30677	14092	1273588	574	16256	600	112	87	2	1
 nivel3	2.46	3.89	34.53	3842	1510	864128	655	699	600	420	12	2	1
 nivel4	2.19	2.51	4.15	2873	2404	17682	591	887	600	0	7	0	0
 nivel5	2.47	4.07	73.08	4660	996	1656688	780	768	600	270	11	0	0
