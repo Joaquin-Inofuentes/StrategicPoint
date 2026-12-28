@@ -35,7 +35,7 @@ namespace SP.Presentation
             if (!s.name.StartsWith("SC_Operacion", System.StringComparison.Ordinal)) return;
             Aplicar();
             // Los grupos de cada fase (ruta, mansion, centro) se arman o se encienden despues: se reaplica cada pocos segundos mientras dure la escena.
-            if (vigilante == null) { var go = new GameObject("VigilanteDeAjustesNov08") { hideFlags = HideFlags.DontSave }; vigilante = go.AddComponent<Vigilante>(); }
+            if (vigilante == null) { var go = new GameObject("VigilanteDeAjustesNov08"); /* muere con la escena: con DontSave sobrevivia a la Operacion */ vigilante = go.AddComponent<Vigilante>(); }
         }
 
         static Vigilante vigilante;
