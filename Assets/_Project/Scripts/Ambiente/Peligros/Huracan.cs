@@ -19,6 +19,7 @@ namespace SP.Ambiente
         public int DanoDeObjeto = 8;
         public int Objetos = 16;
         public bool Niebla = true, Lluvia = true;
+        public bool Agua;                              // en niveles con agua: sube con las rafagas y baja en el ojo (solo se ve)
         public int RafagasAntesDelOjo = 3;
         public float SegundosDeOjo = 10f;
         public bool DeVuelta { get; private set; }    // despues del ojo la pared sopla al reves
@@ -27,6 +28,10 @@ namespace SP.Ambiente
         // Lo declarado por fase: densidad de la niebla (visibilidad) y parte del alcance del oido que queda.
         public static float NieblaDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 0.006f : f == FaseDelHuracan.Rafaga ? 0.034f : f == FaseDelHuracan.Aviso ? 0.022f : 0.017f;
         public static float OidoDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 1f : f == FaseDelHuracan.Rafaga ? 0.45f : f == FaseDelHuracan.Aviso ? 0.7f : 0.8f;
+        public static float AguaDe(FaseDelHuracan f) => f == FaseDelHuracan.Rafaga ? 0.26f : f == FaseDelHuracan.Aviso ? 0.12f : f == FaseDelHuracan.Ojo ? 0.1f : 0.04f;
+        public const float MetrosPorSegundoDeAgua = 0.12f;
+        public float NivelDeAgua { get; private set; }  // altura de la lamina sobre el piso de la zona, en metros
+        Transform lamina;
         public float EmpujeDe(FaseDelHuracan f) => f == FaseDelHuracan.Ojo ? 0f : f == FaseDelHuracan.Rafaga ? EmpujeDeRafaga : f == FaseDelHuracan.Aviso ? Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, 0.25f) : EmpujeBase;
         public override float OidoEn(Vector3 p) => Expuesto(p) ? OidoDe(Fase) : 1f;
 
@@ -96,6 +101,14 @@ namespace SP.Ambiente
                 donde[i] = Sortear(true);
                 cosas[i].position = donde[i];
             }
+            if (Agua)
+            {
+                var pieza = KitDeEnemigo.Pieza(transform, "Agua", MallaProcedural.Caja(new Vector3(Tamano.x, 0.02f, Tamano.z)), KitDeAmbiente.Sombreado("Haz", new Color(0.22f, 0.4f, 0.55f, 0.11f)), Vector3.zero);
+                pieza.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lamina = pieza.transform;
+                NivelDeAgua = AguaDe(Fase);
+                lamina.position = new Vector3(Centro.x, NivelDeAgua, Centro.z);
+            }
             destello = new GameObject("Relampago").AddComponent<Light>();
             destello.transform.SetParent(transform, false);
             destello.type = LightType.Directional; destello.color = new Color(0.8f, 0.85f, 1f); destello.intensity = 0f; destello.shadows = LightShadows.None;
@@ -149,6 +162,11 @@ namespace SP.Ambiente
             Intensidad = Mathf.MoveTowards(Intensidad, Fase == FaseDelHuracan.Rafaga ? 1f : Fase == FaseDelHuracan.Aviso ? 0.25f : 0f, dt * 2.5f);
             sinOjo = Mathf.MoveTowards(sinOjo, Fase == FaseDelHuracan.Ojo ? 0f : 1f, dt * 1.5f);
             if (Niebla) RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, NieblaDe(Fase), dt * 0.02f);
+            if (lamina != null)
+            {
+                NivelDeAgua = Mathf.MoveTowards(NivelDeAgua, AguaDe(Fase), dt * MetrosPorSegundoDeAgua);
+                lamina.position = new Vector3(Centro.x, NivelDeAgua, Centro.z);
+            }
             voz.volume = (0.35f * sinOjo + 0.65f * Intensidad) * KitDeAmbiente.Volumen;
             var emision = lluvia.emission; emision.rateOverTime = Fase == FaseDelHuracan.Ojo ? 60f : 750f;
 

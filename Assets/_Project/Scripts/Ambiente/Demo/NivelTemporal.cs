@@ -96,7 +96,7 @@ namespace SP.Ambiente
 
             Huracan = Poner<Huracan>("Huracan", Vector3.zero, h =>
             {
-                h.Direccion = Vector3.right; h.Centro = new Vector3(0f, 2f, 48f); h.Tamano = new Vector3(110f, 30f, 130f);
+                h.Agua = true; h.Direccion = Vector3.right; h.Centro = new Vector3(0f, 2f, 48f); h.Tamano = new Vector3(110f, 30f, 130f);
             });
             Tornado = Poner<Tornado>("Tornado", new Vector3(-26f, 0f, 36f), t =>
             {

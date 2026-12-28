@@ -327,16 +327,23 @@ namespace SP.EditorTools
             return arrastre > 100f ? null : "casi no arrastro a nadie: " + arrastre;
         }
 
-        [Coherencia("TOT-AMB-FASES el huracan recorre sus fases en orden con la visibilidad, el oido y el empuje declarados")]
+        [Coherencia("TOT-AMB-FASES el huracan recorre sus fases en orden; visibilidad, oido, agua y empuje cambian como se declara")]
         static string TotAmbFases()
         {
             LimpiarAmbiente();
-            var h = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Centro = Vector3.zero; x.RafagasAntesDelOjo = 2; x.Direccion = Vector3.right; });
+            var h = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Centro = Vector3.zero; x.RafagasAntesDelOjo = 2; x.Direccion = Vector3.right; x.Agua = true; });
             var vistas = new List<string>();
             var antes = h.Fase;
             float enFase = 0f;
             string Nombre() => h.Fase + (h.DeVuelta ? "-vuelta" : "");
             vistas.Add(Nombre());
+            // Que las fases de verdad se distingan: si lo declarado fuera igual en todas, comparar contra ello no probaria nada.
+            const FaseDelHuracan calma = FaseDelHuracan.Calma, aviso = FaseDelHuracan.Aviso, rafaga = FaseDelHuracan.Rafaga, ojo = FaseDelHuracan.Ojo;
+            if (!(Huracan.NieblaDe(ojo) < Huracan.NieblaDe(calma) && Huracan.NieblaDe(calma) < Huracan.NieblaDe(aviso) && Huracan.NieblaDe(aviso) < Huracan.NieblaDe(rafaga))) return "la visibilidad no cambia entre fases";
+            if (!(Huracan.OidoDe(ojo) > Huracan.OidoDe(calma) && Huracan.OidoDe(calma) > Huracan.OidoDe(aviso) && Huracan.OidoDe(aviso) > Huracan.OidoDe(rafaga))) return "el oido no cambia entre fases";
+            if (!(Huracan.AguaDe(rafaga) > Huracan.AguaDe(aviso) && Huracan.AguaDe(aviso) > Huracan.AguaDe(calma) && Huracan.AguaDe(rafaga) > Huracan.AguaDe(ojo))) return "el agua no sube con las rafagas";
+            var lamina = h.transform.Find("Agua");
+            if (lamina == null) return "no hay agua a la vista";
             string falla = null;
             for (float t = 0f; t < 80f && vistas.Count < 14; t += DtDeAmbiente)
             {
@@ -345,6 +352,7 @@ namespace SP.EditorTools
                 if (enFase < 2.5f) continue;   // los cambios se funden
                 if (Mathf.Abs(RenderSettings.fogDensity - Huracan.NieblaDe(h.Fase)) > 0.0005f) falla = $"niebla en {Nombre()}: {RenderSettings.fogDensity}";
                 if (!Mathf.Approximately(Peligro.FactorDeOido(Vector3.zero), Huracan.OidoDe(h.Fase))) falla = $"oido en {Nombre()}";
+                if (Mathf.Abs(h.NivelDeAgua - Huracan.AguaDe(h.Fase)) > 0.005f || Mathf.Abs(lamina.position.y - h.NivelDeAgua) > 0.001f) falla = $"agua en {Nombre()}: {h.NivelDeAgua} a {lamina.position.y}";
                 float empuje = h.Fase == FaseDelHuracan.Ojo ? 0f : Mathf.Lerp(h.EmpujeBase, h.EmpujeDeRafaga, h.Intensidad);
                 if (Mathf.Abs(empuje - h.EmpujeDe(h.Fase)) > 0.01f) falla = $"empuje en {Nombre()}: {empuje} != {h.EmpujeDe(h.Fase)}";
                 if (h.Fase == FaseDelHuracan.Ojo && h.VientoEn(Vector3.zero).magnitude > 0.01f) falla = "hay viento en el ojo";
@@ -353,6 +361,11 @@ namespace SP.EditorTools
             }
             string orden = string.Join(" ", vistas);
             Debug.Log("[Ambiente] fases: " + orden);
+            LimpiarAmbiente();
+            // Y el nivel del caserio la tiene puesta.
+            var temporal = new GameObject("Nivel").AddComponent<NivelTemporal>();
+            temporal.Armar();
+            if (falla == null && !temporal.Huracan.Agua) falla = "el nivel del temporal no tiene agua";
             LimpiarAmbiente();
             const string esperado = "Calma Aviso Rafaga Calma Aviso Rafaga Ojo Aviso-vuelta Rafaga-vuelta Calma-vuelta Aviso-vuelta Rafaga-vuelta Ojo-vuelta Aviso";
             return falla ?? (orden == esperado ? null : "orden: " + orden);
