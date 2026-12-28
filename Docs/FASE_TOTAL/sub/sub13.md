@@ -141,3 +141,11 @@ Con la misma semilla dos corridas divergen. Encontré y probé por separado:
 Corrigiendo 1-3 la partida de Río con semilla 1 salió idéntica entera; las demás siguieron divergiendo entre los 20 y los
 120 s también sin tren. No encontré el resto. No dejé esos parches: tocaban `Soldier`, `WorldSimulationDriver` y
 `NavMeshViva` y no alcanzaban.
+
+## Video (27/12)
+- `Video/bandera.*` y `Video/cantera.*` en esta rama: 256 s cada uno, 960x540, sonido (-20 a -22 dB), 0 excepciones, vistos en hoja de cuadros.
+- En el player la cámara de `-bot bandera` quedaba clavada (`PlayerInputDriver.Activo` vacío con el control apagado). Corregido; `COH-CTF-10`.
+- Grabador: `Assets/ZzGrabador/GrabadorBandera.cs` (`-bot bandera` = río, `-bot cantera`). Marca visto el cartel de primeros pasos (sub07): con la IA al mando quedaba en el paso 1.
+- El clip del río se grabó antes de ese último cambio (ahí el cartel no salió).
+- `COH-CTF-04` repone los materiales compartidos al cerrar (quitarles la marca no alcanzaba).
+- Sigue sin atender: `TOT-REN-BANDERA-RIO/CANTERA` (pista de sub06: pool de refuerzos y materiales compartidos; toca código común).
