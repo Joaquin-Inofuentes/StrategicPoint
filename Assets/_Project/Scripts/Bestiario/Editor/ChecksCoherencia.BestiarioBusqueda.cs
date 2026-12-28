@@ -32,7 +32,8 @@ namespace SP.EditorTools
                 }
             int flojos = 0;
             int desde = int.Parse(Arg("-desde") ?? "0");   // para retomar una corrida cortada
-            foreach (var f in t.Skip(desde))
+            int hasta = int.Parse(Arg("-hasta") ?? "999");
+            foreach (var f in t.Skip(desde).Take(hasta - desde))
             {
                 var ahora = EnSeleccion(f);
                 bool pedido = pedidos != null && pedidos.Contains(f.Id);
@@ -54,7 +55,7 @@ namespace SP.EditorTools
                 foreach (var h in hallados.GroupBy(h => h.que.Split('=')[0]).SelectMany(g => g.OrderBy(h => h.peor).Take(5))) Debug.Log($"[Busqueda]   {f.Id}: {h.que} -> razon {h.peor:0.00}");
                 if (hallados.Count == 0) Debug.Log($"[Busqueda]   {f.Id}: nada con dos casillas");
             }
-            Debug.Log($"[Busqueda] TOTAL con margen en seleccion: {t.Count - desde - flojos} de {t.Count - desde} (desde {desde})");
+            Debug.Log($"[Busqueda] TOTAL con margen en seleccion: {Mathf.Min(hasta, t.Count) - desde - flojos} de {Mathf.Min(hasta, t.Count) - desde} (desde {desde})");
             UnityEngine.Object.DestroyImmediate(padre.gameObject);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
