@@ -30,9 +30,9 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 67584896
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 685582864
 Begin MonoManager ReloadAssembly
-- Finished resetting the current domain, in  0.014 seconds
+- Finished resetting the current domain, in  0.009 seconds
 [Physics::Module] Selected backend.
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 1.390327 ms
+UnloadTime: 3.033620 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -62,13 +62,13 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 [BOT] Cargando SC_Operacion
 Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 5.561989 ms
-Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11689.
-Total: 9.562270 ms (FindLiveObjects: 0.350834 ms CreateObjectMapping: 0.187439 ms MarkObjects: 8.825608 ms  DeleteObjects: 0.055911 ms)
+UnloadTime: 5.255445 ms
+Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11694.
+Total: 9.271663 ms (FindLiveObjects: 0.310409 ms CreateObjectMapping: 0.252077 ms MarkObjects: 8.508302 ms  DeleteObjects: 0.049296 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.855907 ms
+UnloadTime: 0.759557 ms
 [FLUJO] AjustesDeNivelNov08: 0 colliders, 0 apagados, 0 luces atenuadas
 [FLUJO] Geometria duplicada: 2 piezas repetidas apagadas (0 colliders) al cargar SC_Operacion
 [FLUJO] Se repararon 80 barras de la interfaz (Filled sin sprite)
@@ -93,8 +93,8 @@ UnloadTime: 0.855907 ms
 [FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 es oficial (3/12)
 [FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 es oficial (4/12)
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
-Unloading 57 unused Assets to reduce memory usage. Loaded Objects now: 38355.
-Total: 14.207078 ms (FindLiveObjects: 1.485506 ms CreateObjectMapping: 0.639013 ms MarkObjects: 10.256929 ms  DeleteObjects: 1.433748 ms)
+Unloading 57 unused Assets to reduce memory usage. Loaded Objects now: 38357.
+Total: 14.288522 ms (FindLiveObjects: 1.351314 ms CreateObjectMapping: 0.923547 ms MarkObjects: 10.147080 ms  DeleteObjects: 1.507268 ms)
 
 [FLUJO] AjustesDeNivelNov08: 0 colliders, 11 apagados, 0 luces atenuadas
 [FLUJO] Se rearmaron 46 siluetas de muros al cargar SC_Operacion_Cuarteles
@@ -113,11 +113,10 @@ The tree R13_Tree_Arbusto must use the Nature/Soft Occlusion shader. Otherwise b
 [FLUJO] R17 fachada: coberturas 13 (omitidas 1)
 [FLUJO] R19 fachada: 185 objetos, coberturas 5, solidos 7, pilastras 1 (pilares del kit 26), rejas 16, luminarias 8, luces 2, omitidas 1, obstaculos 166
 [FLUJO] R20 zona final: 141 objetos, coberturas 8, solidos 9, luces 2, cadenas 10, flotantes apagados 18, pedestales 2, remate 1, omitidas 0
-[FLUJO] civiles en SC_Operacion: 24
 [FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [Operacion] Polvo del desierto: emisor sigue a la camara (150 max), 4 remolinos
 [FLUJO] [Operacion] Ruta ambientada: 92 faroles, 0 flechas, 12 conos
-[FLUJO] Precalentado de combate: sprites=16 sonidos=80 adornos=16845 (29 ms) ms=14847 cuadros=40
+[FLUJO] Precalentado de combate: sprites=16 sonidos=80 adornos=16845 (30 ms) ms=15852 cuadros=39
 [MilJuego] decorado de SC_Operacion: 210 objetos, 320205 triangulos
 [FLUJO] [Operacion] OPERACION CUARTEL · INFILTRATE Y VOLÁ EL PORTÓN NORTE CON LA CARGA
 [BOT] Jugador listo: True
@@ -127,133 +126,138 @@ The tree R13_Tree_Arbusto must use the Nature/Soft Occlusion shader. Otherwise b
 [FLUJO] [FB] !
 [FLUJO] [FB] !
 [FLUJO] [Operacion] Reflector_R1: alerta a 3 enemigos (ilumina a Soldado_2_Kes)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
 [FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
-[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
 [FLUJO] [FB] !
 [FLUJO] [FB] !
 [BOT] marca de tiempo del video; escena=SC_Operacion fase=Infiltrar sub=0
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
-[FLUJO] [FB] ZONA · CUARTEL
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
 [FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
 [FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] !
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
-[FLUJO] [FB] !
+[FLUJO] [FB] ZONA · CUARTEL
 [FLUJO] [FB] ¡REFUERZOS!
 [FLUJO] [goap] Enemigo pide refuerzos (0 acuden)
 [FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
-[FLUJO] [FB] !
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
-[FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo 8 s
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 es oficial (3/12)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] !
 [FLUJO] [FB] !
 [FLUJO] Orden: Soldado_1_Vega va a CARGA PORTON NORTE
 [BOT] Mandar al ASALTO a CARGA PORTON NORTE: True
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_19 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_19 Sobrevivir = Retirarse (costo 2.0)
-[BOT] marca de tiempo del video; escena=SC_Operacion fase=Infiltrar sub=0
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] !
-[NavService] Grilla lista: 398x398 nodos, 22947 bloqueados, spacing 2, area (-395.00, 0.00, -400.00) .. (400.00, 0.00, 395.00)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Infiltrar sub=0
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[NavService] Grilla lista: 398x398 nodos, 23010 bloqueados, spacing 2, area (-395.00, 0.00, -400.00) .. (400.00, 0.00, 395.00)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [Operacion] CARGA PORTON NORTE colocada por Soldado_1_Vega
 [FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
-[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
 [FLUJO] [Operacion] CARGA PORTON NORTE detono: bunker - colapsado
 [FLUJO] [Operacion] MURALLA DE CONTENCIÓN · VOLÁ EL PORTÓN BLINDADO: SOLO EL ASALTO COLOCA LA CARGA
 [FLUJO] [Operacion] 9 guardias atrincherados (40 barricadas en total)
 [BOT] Objetivo nuevo: Puestos/0
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[NavService] Grilla lista: 398x398 nodos, 22921 bloqueados, spacing 2, area (-395.00, 0.00, -400.00) .. (400.00, 0.00, 395.00)
+[NavService] Grilla lista: 398x398 nodos, 22988 bloqueados, spacing 2, area (-395.00, 0.00, -400.00) .. (400.00, 0.00, 395.00)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] HEADSHOT
-Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps fit in the 4096x4096 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
-Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps fit in the 4096x4096 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [Composicion] N2Puestos: 2 enemigos especiales en el camino
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] !
 [FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [FB] !
-[FLUJO] CIVIL MUERTO calle-03
-[FLUJO] CIVIL MUERTO mineros-08
-[FLUJO] CIVIL MUERTO comerciantes-04
+[FLUJO] [GOAP] modo operacion: Enemigo_Cuartel_11 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 es oficial (2/12)
 [FLUJO] Orden: Soldado_1_Vega va a CARGA PORTON
 [BOT] Mandar al ASALTO a CARGA PORTON: True
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] ZONA · MURALLA
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] marca de tiempo del video; escena=SC_Operacion fase=Puestos sub=0
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
 [FLUJO] [FB] !
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 es oficial (2/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] !
 [FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Puestos sub=0
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 es oficial (2/12)
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
 [FLUJO] HEADSHOT
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] Soldado_3_Doc deja de dispararle a una pared: descarta a Enemigo 8 s
 [FLUJO] [Operacion] CARGA PORTON colocada por Soldado_1_Vega
 [FLUJO] [Operacion] contraataque del puesto OESTE: 2 enemigos
 [FLUJO] [Operacion] contraataque del puesto ESTE: 2 enemigos
 [FLUJO] [Operacion] camioneta de asalto del puesto OESTE
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 es oficial (2/12)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 es oficial (2/12)
 [FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
 [FLUJO] Modo dios desactivado
 [FLUJO] Modo dios ACTIVADO
 [FLUJO] [Operacion] CARGA PORTON detono: bunker Bunker_Oeste colapsado
@@ -264,318 +268,158 @@ Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps
 [FLUJO] [Escudero] Escudero_1: vida 360, escudo +-62 grados, giro x0.1
 [FLUJO] [GOAP] modo operacion: Escudero_1 es elite (3/12)
 [BOT] Objetivo nuevo: CentroDeDatos/0
-[FLUJO] [FB] !
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] DOC TE SIGUE
-[FLUJO] Se dio la orden de seguir a 1 soldado
 [FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
 [FLUJO] [Composicion] N2Patio: 1 enemigos especiales en el camino
 [FLUJO] [Composicion] N2CentroDeDatos: 1 enemigos especiales en el camino
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
+[FLUJO] [R17] sala asegurada: la PC queda libre
 [FLUJO] [FB] !
 [FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
-[FLUJO] [FB] !
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] ZONA · CENTRO DE DATOS
-[BOT] marca de tiempo del video; escena=SC_Operacion fase=CentroDeDatos sub=0
-[FLUJO] [GOAP] modo operacion: Escudero_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [FB] !
-[NavService] Grilla lista: 398x398 nodos, 22715 bloqueados, spacing 2, area (-395.00, 0.00, -400.00) .. (400.00, 0.00, 395.00)
-[FLUJO] [R17] sala asegurada: la PC queda libre
-[FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
-[FLUJO] [Operacion] Hackeo: tanda de 3/3 (vida media de la escuadra 1.00)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 es oficial (2/12)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 es oficial (2/12)
 [FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [Operacion] Hackeo: tanda de 3/3 (vida media de la escuadra 1.00)
-[FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = RecargarCubierto (costo 1.0)
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=CentroDeDatos sub=0
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] ZONA · CENTRO DE DATOS
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
+[FLUJO] [Operacion] Hackeo: tanda de 3/3 (vida media de la escuadra 1.00)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
+[FLUJO] [Operacion] Hackeo: tanda de 3/3 (vida media de la escuadra 1.00)
+[FLUJO] [FB] !
 [FLUJO] El aliado Enemigo se subió al vehículo Tanque_Fuga como conductor
 [FLUJO] El aliado Enemigo se subió al vehículo Tanque_Fuga como tripulante
 [FLUJO] [Operacion] DATOS DESCARGADOS · LA SALIDA NORTE SE ABRIO · AVANZA AL PATIO: UN BLINDADO ENEMIGO CUSTODIA LA FUGA
 [BOT] Objetivo nuevo: Huir/0
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararDeFlanco (costo 1.5)
-[FLUJO] [FB] VEGA Y DOC TE SIGUEN
-[FLUJO] Se dio la orden de seguir a 2 soldados
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_3 es oficial (3/12)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] !
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [FB] !
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 es oficial (3/12)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] !
 [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [Operacion] BLINDADO GOLIAT · DERRIBALO CON COHETES O CARGAS · RECARGA EN LAS CAJAS
 [BOT] Objetivo nuevo: Huir/1
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] ZONA · PATIO DEL TANQUE
-[FLUJO] Soldado_2_Kes fue atropellado a 3.1 m/s (94 de daño)
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] Soldado_2_Kes fue atropellado a 6.0 m/s (120 de daño)
-[FLUJO] Soldado_2_Kes fue atropellado a 6.0 m/s (120 de daño)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=1
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] Soldado_2_Kes fue atropellado a 3.1 m/s (94 de daño)
+[FLUJO] Soldado_2_Kes fue atropellado a 6.0 m/s (120 de daño)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Soldado_2_Kes fue atropellado a 6.0 m/s (120 de daño)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
 [FLUJO] Soldado_2_Kes fue atropellado a 3.7 m/s (111 de daño)
-[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Tanque_Fuga aplasto un obstaculo a 3.7 m/s
+[FLUJO] Soldado_2_Kes fue atropellado a 3.3 m/s (99 de daño)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=1
+[FLUJO] [FB] DEBES SER ASALTO PARA DEMOLER ESTO  ·  [Q] ENVIAR A VEGA
+[FLUJO] Soldado_2_Kes fue atropellado a 3.3 m/s (98 de daño)
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] Soldado_2_Kes fue atropellado a 3.1 m/s (93 de daño)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] Tanque_Fuga aplasto un obstaculo a 6.0 m/s
+[FLUJO] Soldado_2_Kes fue atropellado a 3.7 m/s (110 de daño)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [FB] !
 [FLUJO] [Operacion] EL BLINDADO ESTA FUERA DE COMBATE · KES LO REPARA: CUBRILA
 [FLUJO] Soldado_2_Kes vuelve al control de la IA
 [BOT] Objetivo nuevo: Huir/2
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo 8 s
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] HEADSHOT
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = TomarCobertura>RecargarCubierto (costo 1.5)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] HEADSHOT
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[BOT] Nivel terminado: Huir/2 terminado=False
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 es oficial (4/12)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
@@ -585,55 +429,138 @@ Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_3 es oficial (4/12)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] HEADSHOT
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=2
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
 [FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoEste_5 es oficial (4/12)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=2
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo operacion: Escudero_1 es elite (5/12)
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Escudero_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Operacion] BLINDADO REPARADO · SUBI AL TANQUE CON [E]
+[BOT] Objetivo nuevo: Huir/3
+[FLUJO] [FB] !
+[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] El aliado Soldado_2_Kes se subió al vehículo Tanque_Fuga como conductor
+[FLUJO] El aliado Soldado_3_Doc se subió al vehículo Tanque_Fuga como tripulante
+[FLUJO] Usuario ocupó el asiento metralleta del vehículo Tanque_Fuga
+[FLUJO] [FB] SUBISTE AL TANQUE
+[FLUJO] [Operacion] A BORDO · DESTRUÍ LOS AUTOS CON EL CAÑÓN
+[FLUJO] [Composicion] N2Ruta: 2 enemigos especiales en el camino
+[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
+[BOT] Objetivo nuevo: Huir/4
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] Usuario ocupó el asiento cañón del vehículo Tanque_Fuga
+[FLUJO] Se montó en el cañón
+[FLUJO] [FB] CAMBIO DE ASIENTO
+[FLUJO] Enemigo ayuda a Enemigo: ataca a Soldado_1_Vega
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = Reanimar (costo 1.0)
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=4
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] Orden rechazada: CANON RECARGANDO
+[FLUJO] Tanque_Fuga aplasto un obstaculo a 29.1 m/s
+[FLUJO] Tanque_Fuga aplasto un obstaculo a 29.1 m/s
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] Tanque_Fuga aplasto un obstaculo a 18.7 m/s
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] Orden rechazada: CANON RECARGANDO
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 es oficial (6/12)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Enemigo_Corredor_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] [GOAP] modo operacion: Escudero_1 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [GOAP] modo operacion: Reserva_PuestoEste_1 Reanimar = Reanimar (costo 1.0)
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Huir sub=4
+[FLUJO] [GOAP] modo operacion: Enemigo_PuestoOeste_5 es oficial (7/12)
+[FLUJO] Orden rechazada: CANON RECARGANDO
+[FLUJO] Orden rechazada: CANON RECARGANDO
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Orden rechazada: CANON RECARGANDO
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[BOT] Nivel terminado: Huir/5 terminado=False
+[FLUJO] [Operacion] TANQUE DESTRUIDO · LIMPIÁ LA PLAZA Y TOMÁ LA MANSION
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Perro] Perro_1: vida 90, carga a 11 m/s, salto de hasta 7.5 m
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[BOT] marca de tiempo del video; escena=SC_Operacion fase=Resistir sub=0
 [BOT] FIN
 [VFXFinal] Al soltar SpTargetedViewBinder: Object reference not set to an instance of an object.
-[VFXF_SpRoot] AudioService: liberado (131 sonidos, 3 por enfriamiento, 0 por voces).
+[VFXF_SpRoot] AudioService: liberado (178 sonidos, 8 por enfriamiento, 0 por voces).
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
