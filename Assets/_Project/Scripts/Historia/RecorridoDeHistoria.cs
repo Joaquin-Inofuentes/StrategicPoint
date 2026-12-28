@@ -76,6 +76,7 @@ namespace SP.Historia
 
         static Rect EnPantalla(Graphic g)
         {
+            if (g == null || g.canvas == null) return default;
             var e = new Vector3[4]; g.rectTransform.GetWorldCorners(e);
             var lienzo = g.canvas.rootCanvas;
             var cam = lienzo.renderMode == RenderMode.ScreenSpaceOverlay ? null : lienzo.worldCamera;
@@ -87,7 +88,7 @@ namespace SP.Historia
         string LoQueTapa()
         {
             var radio = GrupoDeRadio();
-            if (radio == null) return "sin radio";
+            if (radio == null || radio.GetComponent<Image>() == null || radio.GetComponent<Image>().canvas == null) return "sin radio";
             var tarjeta = EnPantalla(radio.GetComponent<Image>());
             var tapados = DeTodas<Graphic>()
                 .Where(g => g.enabled && g.canvas != null && g.canvas.enabled && g.canvas.renderMode != RenderMode.WorldSpace && !g.transform.IsChildOf(radio.transform.parent)
@@ -132,6 +133,8 @@ namespace SP.Historia
         // El piloto de los niveles vive en Editor: lo enchufa SP.EditorTools.JugarCampana. 'soltar' olvida el nivel anterior.
         public static Action<float> PilotoDeSuelo;
         public static Action SoltarPiloto;
+        // El piloto de la Operacion es el del grabador de video (Assets/ZzGrabador); tambien lo enchufa JugarCampana.
+        public static Func<float, Action<string>, IEnumerator> PilotoDeOperacion;
         const float TopeDeNivel = 900f;   // segundos de juego
 
         readonly System.Collections.Generic.Dictionary<string, string> resultados = new System.Collections.Generic.Dictionary<string, string>();
@@ -172,6 +175,47 @@ namespace SP.Historia
             return d != null && d.Tablero.Fase == SP.Dominio.FaseDePartida.Terminada && d.Tablero.Ganador == SP.Combat.TeamId.Player;
         }
 
+        string trabado;
+
+        IEnumerator Operacion(string n)
+        {
+            trabado = null;
+            bool vista = false, listo = false;
+            var vigia = StartCoroutine(VigilarRadio(v => vista = v));
+            yield return PilotoDeOperacion(1800f, donde => { trabado = donde; listo = true; });
+            Time.captureDeltaTime = 0f;
+            StopCoroutine(vigia);
+            SP.Core.ModoDios.Poner(false);
+            // La Operacion cierra con una toma antes de la pantalla de victoria.
+            if (trabado == null) yield return Hasta(Victoria, 120f);
+            Anotar($"{n}: piloto de la Operacion {(listo ? "termino" : "no termino")}, trabado={trabado ?? "-"}");
+            Exigir(vista, n + ": no se vio la radio");
+        }
+
+        IEnumerator VigilarRadio(Action<bool> vista)
+        {
+            while (true)
+            {
+                // Sin dispositivo grafico, dibujar estelas cierra el Editor.
+                foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
+                if (RadioVisible()) vista(true);
+                yield return null;
+            }
+        }
+
+        // Por que una fase no termina, con numeros (hoy solo interesa la antena del Nivel 5).
+        void Medir(string n, float segundos)
+        {
+            var antena = SP.Niveles.GuiaDeNivel.Actual as SP.Niveles.Nivel5_LaAntena;
+            var d = SP.Player.PlayerInputDriver.Activo;
+            var yo = d != null && d.Brain != null ? d.Brain.Current : null;
+            if (antena == null || yo == null) return;
+            int vivos = SP.Core.ActorRegistry.CountAlive(SP.Combat.TeamId.Player);
+            var meta = antena.PuntoObjetivo(); var p = yo.transform.position;
+            Anotar($"{n}: t={segundos:0}s fase={antena.Clave} transmision={antena.Transmision:0}/{SP.Niveles.Nivel5_LaAntena.SegundosDeTransmision:0} generadorCaido={antena.GeneradorCaido} " +
+                $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
+        }
+
         // Niveles de escuadra: el piloto camina, tira y usa. Nadie fuerza fases ni la victoria.
         IEnumerator Suelo(string n)
         {
@@ -179,11 +223,13 @@ namespace SP.Historia
             Time.captureDeltaTime = Dt;
             float inicio = Time.time, pared = Time.realtimeSinceStartup;
             bool vista = false;
+            float medicion = 60f;
             while (Time.time - inicio < TopeDeNivel && Time.realtimeSinceStartup - pared < 1500f)
             {
                 var r = SP.Presentation.GameOutcomeController.Activo;
                 if (r != null && r.IsShowing) break;
                 PilotoDeSuelo(Time.deltaTime);
+                if (Time.time - inicio >= medicion) { medicion += 60f; Medir(n, Time.time - inicio); }
                 if (!vista && RadioVisible()) { vista = true; Anotar($"{n}: la radio tapa: {LoQueTapa()}"); }
                 yield return null;
             }
@@ -269,6 +315,7 @@ namespace SP.Historia
                     bool gano = false;
                     if (c.Id == "tutorial") { yield return Tutorial(n); gano = tutorialEntero && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado; como = "piloto del tutorial"; }
                     else if (c.Id == "dominio") { yield return Dominio(n); gano = GanoDominio(); como = "piloto de Dominio"; }
+                    else if (c.Id == "n2" && PilotoDeOperacion != null) { yield return Operacion(n); gano = Victoria(); como = "piloto del grabador (modo dios)" + (trabado != null ? ", trabado en " + trabado : ""); }
                     else if (PilotoDeSuelo != null && c.Id != "n2") { yield return Suelo(n); gano = Victoria(); como = "piloto de niveles (escuadra invulnerable)"; }
                     else como = "sin piloto que lo juegue";
                     como += gano ? ": VICTORIA" : ": NO GANADO";

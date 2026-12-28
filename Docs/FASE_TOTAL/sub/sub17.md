@@ -111,3 +111,15 @@ escenas y diario como antes. `COH-HIST-04` salta las 24 escenas de capítulo.
 
 **Archivo ajeno:** `S/Niveles/Editor/PilotoDeNiveles.cs` (sub10): dos métodos nuevos (`PasoExterno`, `SoltarPasoExterno`); no cambia el
 piloto existente.
+
+## Segunda vuelta del registro (2026-12-28, coord-total 45aa3475: tropa creada por la fábrica)
+**9 de 12 ganados jugando** (`Docs/FASE_TOTAL/historia_campana.tsv`): n1, moto, n2, vías, n3, lancha, n4, temporal, artillero.
+- **n2 ya se juega:** con el piloto del grabador (`Grabador.PilotarSinGrabar`), modo dios, sin saltar fases (si se traba, abandona y lo anota).
+  Pasó todas las fases. Cambios en `Assets/ZzGrabador`: `Grabador.cs` (2 líneas: no grabar y no forzar) y `GrabadorHistoria.cs`.
+- **tutorial (rojo):** 9 de 10 pasos con gesto real; el paso 10 'victoria' no tiene gesto automatizado y `TutorialAutoPlayer` lo marca con
+  `SaltarPaso`. No lo doy por jugado. Se cierra cuando su dueña le dé un gesto a ese paso (`S/Tutorial` no la toqué).
+- **n5 (rojo):** esta vez no llega a "sostené la antena": queda en la fase `tomar` de t=60 a t=840 s con transmisión 0/90, a 2,1 m en
+  horizontal de `M_Antena` pero 5,6 m por DEBAJO, con 3 vivos. `PilotoDeNiveles` da por llegado al medir solo en el plano
+  (`plano.magnitude <= 2.2f`), deja de caminar y nunca sube. Es del piloto, no prueba que el nivel no se pueda terminar.
+- **Dominio (rojo):** la partida se jugó entera y el piloto perdió (Gana Enemy por Meta: 1367 a 4000). La radio tampoco se vio con el piloto puesto.
+
