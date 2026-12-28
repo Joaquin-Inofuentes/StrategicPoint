@@ -400,10 +400,18 @@ namespace SP.Estandarte
             }
         }
 
+        // Se pregunta cada dos segundos: la pregunta de cada bando se arma una vez.
+        readonly Func<TipoDeCompra, ResultadoDeCompra>[] validar = new Func<TipoDeCompra, ResultadoDeCompra>[2];
+        Func<TipoDeCompra, ResultadoDeCompra> ValidarDe(TeamId bando)
+        {
+            if (validar[(int)bando] == null) { var propio = bando; validar[(int)bando] = t => Tienda.Validar(propio, t); }
+            return validar[(int)bando];
+        }
+
         void Comprar(TeamId bando)
         {
             int lado = (int)bando;
-            if (!EstrategiaDeDominio.SiguienteCompra(ref indiceDeCompra[lado], t => Tienda.Validar(bando, t), out var tipo)) return;
+            if (!EstrategiaDeDominio.SiguienteCompra(ref indiceDeCompra[lado], ValidarDe(bando), out var tipo)) return;
             Vector3? destino = null;
             if (tipo == TipoDeCompra.ApoyoMortero) destino = Partida.De(ReglasDeBandera.Rival(bando)).Casa;
             if (Tienda.Comprar(bando, tipo, destino) != ResultadoDeCompra.Ok) return;
