@@ -328,7 +328,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ sala y control de la arena
-        [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente")]
+        [Coherencia("TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos, las 3 arenas y las misiones de campana, y el control de olas entra como cliente")]
         static string RedSimuladaSala()
         {
             var lienzo = new GameObject("Lienzo", typeof(RectTransform), typeof(Canvas));
@@ -337,14 +337,15 @@ namespace SP.EditorTools
             var enLaBuild = new HashSet<string>();
             foreach (var e in UnityEditor.EditorBuildSettings.scenes) if (e.enabled) enLaBuild.Add(System.IO.Path.GetFileNameWithoutExtension(e.path));
             var menu = MenuSalaZombi.Abrir(lienzo.transform, modelo.GetComponent<UnityEngine.UI.Button>());
-            var vistas = new HashSet<string>();
-            for (int i = 0; i < 10; i++)
+            var vistas = new HashSet<int>();
+            int ofrecidas = 10 + SP.Red.CampanaEnRed.Cantidad;
+            for (int i = 0; i < ofrecidas; i++)
             {
                 if (!enLaBuild.Contains(MenuSalaZombi.Escena(menu.Partida))) return "sin escena: " + MenuSalaZombi.Titulo(menu.Partida);
-                vistas.Add(MenuSalaZombi.Escena(menu.Partida));
+                vistas.Add(menu.Partida);
                 menu.Cambiar();
             }
-            if (vistas.Count != 10 || menu.Partida != 1) return "partidas ofrecidas: " + vistas.Count;
+            if (vistas.Count != ofrecidas || menu.Partida != 1) return $"partidas ofrecidas: {vistas.Count} de {ofrecidas}";
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             return ConArena(MenuDeOlas.Arenas[0], a =>
