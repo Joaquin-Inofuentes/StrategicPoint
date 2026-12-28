@@ -40,9 +40,33 @@ namespace SP.Bestiario
             return cache[clave] = clip;
         }
 
+        // A02-16: las voces salen de un grupo fijo de fuentes que se turnan (PlayClipAtPoint creaba y destruia un objeto por cada voz).
+        public const int Fuentes = 16;
+        static readonly AudioSource[] fuentes = new AudioSource[Fuentes];
+        static int turno;
+
         public static void Sonar(FichaDeEnemigo f, int momento, Vector3 donde, float volumen = 0.7f)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(Clip(f, momento), donde, volumen * SonidosZombi.Volumen);
+            if (!Application.isPlaying) return;
+            int elegida = turno;
+            for (int k = 0; k < Fuentes; k++)   // una libre, si hay; si no, se pisa la mas vieja
+            {
+                int i = (turno + k) % Fuentes;
+                if (fuentes[i] == null || !fuentes[i].isPlaying) { elegida = i; break; }
+            }
+            turno = (elegida + 1) % Fuentes;
+            var s = fuentes[elegida];
+            if (s == null)
+            {
+                var go = new GameObject("VozDeBestia");
+                Object.DontDestroyOnLoad(go);
+                s = fuentes[elegida] = go.AddComponent<AudioSource>();
+                s.playOnAwake = false; s.spatialBlend = 1f;
+            }
+            s.transform.position = donde;
+            s.clip = Clip(f, momento);
+            s.volume = volumen * SonidosZombi.Volumen;
+            s.Play();
         }
     }
 }
