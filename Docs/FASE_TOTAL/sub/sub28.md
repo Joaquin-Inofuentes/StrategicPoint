@@ -92,3 +92,5 @@ Queda el nombre "Dinamitero" de `volador`, que sugiere explosivos que ya no tien
 
 Comprobación de que no cambió la conducta: con los lemas nuevos, `TOT-BES-CONTEO -escribirConteo` en la arena de sub28 dio 106 y las mismas 6 fallas que `juez2.txt`
 (líneas idénticas). `juez2.txt` no se reescribió; su `catalogo_sha256` es el del archivo con los lemas viejos.
+
+Verificación de `c2e887cf`: portón rápido OK (571 comprobaciones, 7 rojas ya conocidas; `MIL-PRE-COSTO` pasó esta vez) y las 9 `TOT-BES` en verde, lentas incluidas.
