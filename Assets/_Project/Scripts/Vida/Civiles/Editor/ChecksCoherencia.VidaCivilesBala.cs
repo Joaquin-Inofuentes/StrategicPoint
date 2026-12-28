@@ -34,6 +34,7 @@ namespace SP.EditorTools
             Application.logMessageReceived += Log;
             try
             {
+                EventBus.Instance.ClearAll();   // sin escuchas que dejo otra comprobacion (p. ej. una mina ya destruida)
                 SentidosCiviles.Conectar();
                 tirador = MilSoldado(TeamId.Player, new Vector3(0f, 0.9f, 0f));
                 detras = MilSoldado(TeamId.Enemy, new Vector3(0f, 0.9f, 9f));
@@ -91,6 +92,7 @@ namespace SP.EditorTools
             var (pool, objetos) = MilPool();
             try
             {
+                EventBus.Instance.ClearAll();   // sin escuchas que dejo otra comprobacion (p. ej. una mina ya destruida)
                 SentidosCiviles.Conectar();
                 foreach (var ficha in CargaCiviles.Catalogo.Todos)
                 {
