@@ -12,7 +12,7 @@ namespace SP.Zombis
     // entrar al refugio). Todo con las ordenes de siempre: si vos les das una, manda la tuya hasta que el puzle los necesite.
     public sealed class MandoDeCompaneros : IManejoDeGrupo
     {
-        public const float AlcanceDeAuxilio = 35f, PegadoAlCaido = 1.8f, LejosDelGrupo = 30f, SegundosPerdido = 5f, SegundosTrabado = 6f, ReiterarOrden = 2f, AlcanceDeCamino = 14f;
+        public const float AlcanceDeAuxilio = 35f, PegadoAlCaido = 1.8f, LejosDelGrupo = 30f, Correa = 14f, CorreaEnLaAlarma = 9f, SegundosPerdido = 5f, SegundosTrabado = 6f, ReiterarOrden = 2f, AlcanceDeCamino = 14f;
         static readonly Vector3[] Formacion = { new Vector3(0f, 0f, -2f), new Vector3(-1.6f, 0f, -1.6f), new Vector3(1.6f, 0f, -1.6f), new Vector3(0f, 0f, -3f) };
 
         readonly NivelZombi n;
@@ -109,7 +109,7 @@ namespace SP.Zombis
             var pos = s.transform.position;
             if ((pos - marca[i]).sqrMagnitude > 0.6f) { marca[i] = pos; trabado[i] = 0f; return; }
             trabado[i] += dt;
-            if (trabado[i] < SegundosTrabado || EnemigoEncima(pos, 6f)) return;
+            if (trabado[i] < SegundosTrabado || (trabado[i] < SegundosTrabado * 2f && EnemigoEncima(pos, 6f))) return;
             trabado[i] = 0f;
             s.Teletransportar(adonde + Vector3.up * SupervivienteZombi.AlturaDelPivoteViejo);
             s.Cuerpo.Brain.ReactivarNavegacion();
@@ -132,6 +132,14 @@ namespace SP.Zombis
             else if (cerebro.TieneOrden && cerebro.FollowTarget == null) { ordenAjena[i] = true; return; }   // la dio quien juega
             else if (ordenAjena[i] && cerebro.FollowTarget == null && d < LejosDelGrupo * 0.8f) return;       // cumplio y espera donde lo dejaste
             ordenAjena[i] = false;
+            // Peleando se alejaban del lugar que hay que sostener: pasada la correa vuelven, y en el camino no se enganchan.
+            if (d > (n.Fase == FaseDelNivel.Alarma ? CorreaEnLaAlarma : Correa) && !cerebro.SiguiendoForzado)
+            {
+                desdeLaOrden[i] = 0f;
+                cerebro.IssueFollowOrder(lider.Cuerpo, Formacion[i], 2f);
+                return;
+            }
+            if (cerebro.SiguiendoForzado) { TirarDeCamino(s); return; }
             if (cerebro.FollowTarget == lider.Cuerpo || desdeLaOrden[i] < 0.5f || cerebro.State == AiState.Attack || cerebro.State == AiState.Chase) return;
             desdeLaOrden[i] = 0f;
             cerebro.IssueFollowOrder(lider.Cuerpo, Formacion[i]);
