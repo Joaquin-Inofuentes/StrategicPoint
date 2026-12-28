@@ -29,7 +29,7 @@ y la escuadra estaba apartada.
 
 ## Quinta validación (arenas 4,5, 8 y 13,5 m, semilla 251): **99 de 112. `TOT-BES-RESPUESTA` sigue en rojo (tendido, anguila, antena)**
 - Sobre 282cf6cf. La 173 pasó a selección porque `toro`, `pulpo` y `chimenea` se habían visto ahí. La nueva quedó commiteada antes de medirla (`26c179aa`); después no se tocó nada.
-- Cambios, elegidos solo con las cuatro arenas vistas: la embestida fija el rumbo a mitad del aviso; el salto, en el último cuarto; los clavados giran a 40°/s y su grito no duplica el alcance (la ficha dice «mantené distancia»).
+- Cambios, elegidos solo con las cuatro arenas vistas: la embestida fija el rumbo a mitad del aviso; el salto, en el último cuarto; los clavados giran a 40°/s; el grito de la chimenea baja de 13 a 8,25 m (la ficha dice «mantené distancia», 9 m). Este último valor se fijó después de medir, por `COH-BES-05` (tiene que llegar a 8 m); al volver a medir, el conteo no cambió.
 - Misma validación con el código anterior: 96 de 112 y 6 fallas de D3 (toro, tendido, anguila, pulpo, antena, ariete). Las 3 que quedan fallan igual con y sin el cambio.
 - D2 no se nota en 11 tipos (movimiento o defensa), idénticos con el código anterior: depende de las arenas. El 105 de la ronda 4 y este 99 no son comparables.
 - En las arenas vistas quedan sobre el 75 %: cerbero (semilla 0), chimenea (41), toro y antena (97).

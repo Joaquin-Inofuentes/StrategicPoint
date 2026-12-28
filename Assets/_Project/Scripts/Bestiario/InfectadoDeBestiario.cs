@@ -30,7 +30,7 @@ namespace SP.Bestiario
 
         // Para que la respuesta declarada se pueda cumplir: la embestida fija el rumbo a mitad del aviso y el salto en el ultimo cuarto
         // (moverse despues los esquiva) y el que esta clavado al piso gira despacio (se lo puede rodear).
-        const float AvisoDeSalto = 0.6f, AvisoDeEmbestida = 1f; const float ApuntaEmbestida = 0.5f, ApuntaSalto = 0.75f, GiroDeFijo = 40f;
+        const float AvisoDeSalto = 0.6f, AvisoDeEmbestida = 1f; const float ApuntaEmbestida = 0.5f, ApuntaSalto = 0.75f, GiroDeFijo = 40f, GritoDeFijo = 8.25f;
         float Giro(float grados) => Ficha.Locomocion == Locomocion.Fijo ? GiroDeFijo : grados;
 
         public const float KitDeAviso = SP.Enemigos.KitDeEnemigo.AvisoMinimo;   // nada pega sin avisar al menos esto
@@ -59,7 +59,8 @@ namespace SP.Bestiario
         readonly HashSet<int> levantados = new HashSet<int>();
 
         DatosDeAtaque Datos => Ataques[(int)Ficha.Ataque];
-        float Alcanza => Datos.Alcance * (Ficha.Locomocion == Locomocion.Fijo && Datos.Alcance < 10f && Datos.Alcance > 3f && Ficha.Ataque != Ataque.Grito ? 2f : 1f);   // el grito no: se le gana con distancia
+        float Alcanza => Ficha.Locomocion == Locomocion.Fijo && Ficha.Ataque == Ataque.Grito ? GritoDeFijo   // llega a 8 m; a los 9 que pide la ficha, no
+            : Datos.Alcance * (Ficha.Locomocion == Locomocion.Fijo && Datos.Alcance < 10f && Datos.Alcance > 3f ? 2f : 1f);
         Base De => Bases[(int)Ficha.Silueta];
 
         public override int VidaInicial => De.Vida;
