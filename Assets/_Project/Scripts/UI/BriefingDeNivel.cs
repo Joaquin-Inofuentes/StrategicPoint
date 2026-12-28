@@ -20,6 +20,8 @@ namespace SP.UI
             var mision = SP.Campana.MisionActiva.Actual;
             if (mision != null && mision.Mapa == escena)
                 return new[] { mision.Titulo, "ACTO " + mision.Campana.Acto.Numero + " · " + mision.Campana.Titulo, mision.Objetivos[0].Texto };
+            if (SP.Horda.HordaActiva.Mapa == escena)
+                return new[] { "SUPERVIVENCIA POR OLAS", "AGUANTÁ CON TU ESCUADRA TODO LO QUE PUEDAS.", "ENTRE OLA Y OLA, [Ñ] PARA RECLUTAR." };
             switch (escena)
             {
                 case "SC_Tutorial": return new[] { "ENTRENAMIENTO", "APRENDÉ A MOVERTE, MANDAR Y USAR EL TANQUE.", "ESTA NOCHE SALE EL PRIMER OPERATIVO." };

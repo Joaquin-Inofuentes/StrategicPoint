@@ -16,10 +16,12 @@ Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [
 
 ## Un soldado para todos los modos
 
-- **Nacer y retirarse**: `FabricaDeSoldados.Crear` y `Retirar`. Lo usan Dominio, Bandera, RTS, los niveles y la campaña.
+- **Nacer y retirarse**: `FabricaDeSoldados.Crear` y `Retirar`. Lo usan Dominio, Bandera, RTS, los niveles que heredan de `DirectorDeNivelBase` y La Libreta.
+  Operación, su helicóptero, el Nivel 1 y el tutorial copian un soldado ya armado de la escena con `FabricaDeSoldados.Clonar` (A13-02).
 - **Cuerpo**: el esqueleto y las cinco mallas del comienzo. Quienes se animan por código (oficial, zapador, fogonero, mortero,
   supervivientes, personajes) lo visten con `PielDeSoldado`; donde hay muchos y chicos (MOBA, tripulantes) va horneado (`HornoDeSoldados`).
 - **Caer**: 10 s en el piso, con la cuenta a la vista. Si alguien lo levanta, vuelve; si no, muere de verdad y no se puede revivir (`CaidasDeTropa`).
+  Rige **solo** en Dominio, Bandera y RTS, los modos donde se recluta. En La Libreta, los niveles y Operación el caído espera sin límite, como antes.
 - **Bandos iguales**: en RTS y Bandera los dos corren, sostienen el punto, tiran granadas y usan el monte con las mismas reglas (`Bandos`).
 
 ## Reclutar
@@ -45,6 +47,9 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - Dominio completo en NORMAL: gana el jugador 4000 a 3273 en 8:49. Es una sola partida.
 - La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
 
+- Resistir y la extracción de Operación (victoria en 6:57) y el Nivel 1 (victoria en 3:57), después de pasar sus enemigos a la fábrica; con el piloto protegido.
+- Olas con tu escuadra, en los cuatro mapas: resultados en [`ZOMBI.md`](ZOMBI.md).
+
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
 **RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
@@ -53,8 +58,9 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 ## Qué falta
 
+- `UNI-CAMPANA-03` avanza con teletransporte y daño forzado: quien juega de verdad las misiones es el piloto en Play, que no está en el portón.
 - Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
 - Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
-- El modo zombi: [`ZOMBI.md`](ZOMBI.md).
+- Sal Negra sobre el motor de la campaña: [`ZOMBI.md`](ZOMBI.md).

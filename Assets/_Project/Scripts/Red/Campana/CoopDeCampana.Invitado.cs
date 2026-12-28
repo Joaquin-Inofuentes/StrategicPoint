@@ -70,7 +70,7 @@ namespace SP.Red
             }
             var c = a.miCuerpo != null && a.miCuerpo.Soldado != null && a.miCuerpo.Soldado.Id == tirador ? a.DeSoldado(blanco) : null;
             if (c == null || !blanco.Health.IsAlive) return true;
-            c.MiGolpe = Time.unscaledTime;
+            c.MiGolpe = Ahora;
             a.Pedir(P.Golpe, w => { w.Write(c.Numero); w.Write((ushort)Mathf.Clamp(dano, 0, 65535)); w.Write(mortal); });
             return true;
         }
@@ -82,12 +82,13 @@ namespace SP.Red
             // Corre despues de los Awake y antes de los Start: los directores no llegan a arrancar.
             foreach (var raiz in nueva.GetRootGameObjects())
                 foreach (var m in raiz.GetComponentsInChildren<MonoBehaviour>(true))
-                    if (m is MisionDirector || m is OperacionDirector || m is DirectorDeNivelBase || m is BattleManager) m.enabled = false;
+                    if (m is IModoEnRed && MisionActiva.Actual == null) continue;   // el modo se prepara solo para mostrar lo que le mandan
+                    else if (m is MisionDirector || m is OperacionDirector || m is DirectorDeNivelBase || m is BattleManager) m.enabled = false;
             escuchas.Add(EventBus.Instance.Subscribe<MeleeAttackEvent>(e =>
             {
                 if (miCuerpo != null && miCuerpo.Soldado != null && e.AttackerId == miCuerpo.Soldado.Id) Pedir(P.Cuchillo, null);
             }));
-            ObjectiveDiamondMarker.Crear(() => puntoDelObjetivo);
+            if (Application.isPlaying) ObjectiveDiamondMarker.Crear(() => puntoDelObjetivo);
         }
 
         void PasoDeInvitado(float dt)
@@ -99,6 +100,7 @@ namespace SP.Red
                 if (relojDeListo <= 0f) { relojDeListo = 3f; Pedir(P.Listo, null); }
                 return;
             }
+            if (miAsiento == SP.Vehicles.VehicleSeatRole.Driver && MiVehiculo != null && MiVehiculo.TryGetComponent<SP.Vehicles.VehicleBrain>(out var solo)) solo.Tick(Time.deltaTime);   // conduccion automatica
             var driver = PlayerInputDriver.Activo;
             var actual = driver != null && driver.Brain != null ? driver.Brain.Current : null;
             if (miCuerpo == null || actual == null) return;
@@ -115,7 +117,8 @@ namespace SP.Red
                 Escribir(w, s.transform.position); w.Write(s.transform.eulerAngles.y); w.Write(rig != null ? rig.Pitch : 0f);
                 w.Write((byte)((s.Motor.IsCrouching ? F.Agachado : 0) | (s.Motor.Corriendo ? F.Corre : 0) | (s.Motor.IsJumping ? F.Salta : 0)));
                 w.Write((byte)(s.Weapon != null ? s.Weapon.CurrentWeaponKind : WeaponKind.Rifle));
-                w.Write(UsarForzado || KeyBindings.IsPressed(KeyBindings.Interactuar));
+                w.Write(miVehiculo == null && (UsarForzado || KeyBindings.IsPressed(KeyBindings.Interactuar)));
+                EscribirPuesto(w);
             }, false);
         }
 
@@ -135,9 +138,12 @@ namespace SP.Red
                 var c = cuerpos[k];
                 if (c.T == null) { cuerpos.RemoveAt(k); porNumero.Remove(c.Numero); continue; }
                 if (!c.ConFoto || c == miCuerpo) continue;
+                if (c == miVehiculo && miAsiento == SP.Vehicles.VehicleSeatRole.Driver) { GirarArmas(c, dt); continue; }
+                if (c.Soldado != null && c.Soldado.Brain != null && c.Soldado.Brain.MontadoEnVehiculo && !c.Soldado.gameObject.activeSelf) continue;
                 c.Avance = Mathf.Min(1f, c.Avance + dt / c.Duracion);
                 var antes = c.T.position;
                 c.T.SetPositionAndRotation(Vector3.LerpUnclamped(c.Desde, c.Hasta, c.Avance), Quaternion.Slerp(c.GiroDesde, c.GiroHasta, c.Avance));
+                if (c.Vehiculo != null) GirarArmas(c, dt);
                 if (c.Civil == null && c.Animal == null) continue;
                 bool cerca = camara == null || (camara.transform.position - c.T.position).sqrMagnitude < PobladorDeMision.RadioDeActividad * PobladorDeMision.RadioDeActividad;
                 if (c.T.gameObject.activeSelf != cerca) c.T.gameObject.SetActive(cerca);
@@ -159,8 +165,11 @@ namespace SP.Red
                 {
                     if (deCarga == carga) return;
                     carga = deCarga; preparada = false;
-                    MisionActiva.Elegir(Libreta.Por(r.ReadInt16()));
-                    SceneLoader.CargarDirecto(r.ReadString());
+                    if (!Application.isPlaying) return;   // comprobaciones: la escena la abren ellas
+                    int numeroDeMision = r.ReadInt16(); string cual = r.ReadString();
+                    SP.Horda.HordaActiva.Elegir(numeroDeMision == SupervivenciaEnElMapa ? cual : null);
+                    MisionActiva.Elegir(Libreta.Por(numeroDeMision));
+                    SceneLoader.CargarDirecto(cual);
                     return;
                 }
                 if (deCarga != carga || !preparada) return;
@@ -183,7 +192,7 @@ namespace SP.Red
                 case E.Bajas:
                     int b = r.ReadUInt16();
                     for (int k = 0; k < b; k++)
-                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { if (ido == miCuerpo) miCuerpo = null; ido.T.gameObject.SetActive(false); Destroy(ido.T.gameObject); }
+                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { if (ido == miCuerpo) miCuerpo = null; ido.T.gameObject.SetActive(false); if (Application.isPlaying) Destroy(ido.T.gameObject); else DestroyImmediate(ido.T.gameObject); }
                     break;
                 case E.Cambios: catalogo.Aplicar(r); break;
                 case E.Tiros:
@@ -219,6 +228,15 @@ namespace SP.Red
                     miCuerpo.T.SetPositionAndRotation(Leer(r), Quaternion.Euler(0f, r.ReadSingle(), 0f));
                     miCuerpo.Soldado.Motor.ResetMotionState();
                     break;
+                case E.Asientos: AplicarAsientos(r); break;
+                case E.Canon: MostrarCanon(r); break;
+                case E.CorregirVehiculo:
+                    if (r.ReadByte() != red.JugadorLocal) return;
+                    correccion = r.ReadByte();
+                    if (porNumero.TryGetValue(r.ReadUInt16(), out var auto) && auto.T != null) auto.T.SetPositionAndRotation(Leer(r), Quaternion.Euler(0f, r.ReadSingle(), 0f));
+                    break;
+                case E.Modo: EstadosDeModo++; ModoEnRed.Actual?.Leer(r); break;
+                case E.ModoAviso: ModoEnRed.Actual?.Aviso(r); break;
                 case E.Objetivo:
                     string texto = r.ReadString(); puntoDelObjetivo = Leer(r);
                     if (texto != textoDelObjetivo)
@@ -273,6 +291,8 @@ namespace SP.Red
             int vida = r.ReadUInt16();
             string clip = "";
             if (soldado) { arma = (WeaponKind)r.ReadByte(); especial = r.ReadByte(); claseDeTropa = (ClaseDeTropa)r.ReadByte(); } else clip = r.ReadString();
+            TeamId deQuien = TeamId.Player; bool conCanon = true; float velocidad = 0f, aceleracion = 0f;
+            if (clase == 1) { deQuien = (TeamId)r.ReadByte(); conCanon = r.ReadBoolean(); velocidad = r.ReadSingle(); aceleracion = r.ReadSingle(); }
             if (porNumero.ContainsKey(numero)) return;   // ya la tenia: el alta general se repite cuando entra otro
 
             var t = clave != 0 ? catalogo.Buscar(clave) : null;
@@ -288,7 +308,7 @@ namespace SP.Red
                 if (!deEscena || s.DisplayName != mostrado || s.Team != bando || s.Role != rol) s.Configure(mostrado, bando, rol, vida);
                 s.Bootstrap();
                 if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
-                if (especial > 0 && especial <= Especiales.Length && Especiales[especial - 1].tiene(s) == null) { Especiales[especial - 1].poner(s); s.gameObject.name = nombre; }
+                if (especial > 0 && especial <= Especiales.Count && Especiales[especial - 1].tiene(s) == null) { Especiales[especial - 1].poner(s); s.gameObject.name = nombre; }
                 if (!deEscena) FabricaDeSoldados.Equipar(s);
                 s.Health.Initialize(s.Id, vida);
                 Equipar(s, arma);
@@ -297,7 +317,7 @@ namespace SP.Red
             else if (clase >= 2)
             {
                 var giro = Quaternion.Euler(0f, rumbo, 0f);
-                var go = clase == 2 ? gente.Crear(nombre, lugar, giro) : fauna.Crear(nombre, lugar, giro);
+                var go = clase == 2 ? (gente ??= new FabricaCiviles()).Crear(nombre, lugar, giro) : (fauna ??= new FabricaAnimales()).Crear(nombre, lugar, giro);
                 if (go == null) return;
                 t = go.transform;
                 if (clase == 2) { c.Civil = go.GetComponent<CivilVida>(); c.Civil.AutoPaso = false; c.Civil.Salud.Initialize(c.Civil.Salud.ActorId, vida); }
@@ -309,6 +329,9 @@ namespace SP.Red
                 if (v == null) v = ClonarVehiculo(nombre, lugar, rumbo);
                 if (v == null) return;
                 v.Health.Initialize(v.Health.ActorId, vida);
+                if (!conCanon) v.QuitarCanon();
+                if (v.Bando != deQuien) { if (deQuien == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f)); else v.MarcarBando(deQuien); }
+                if (velocidad > 0f && v.TryGetComponent<SP.Vehicles.VehicleMotor>(out var motor)) motor.Configurar(velocidad, aceleracion);
                 if (v.TryGetComponent<Rigidbody>(out var cuerpoFisico)) cuerpoFisico.isKinematic = true;
                 c.Vehiculo = v; t = v.transform;
             }
@@ -316,11 +339,13 @@ namespace SP.Red
             cuerpos.Add(c); porNumero[numero] = c; porCuerpo[t] = c;
         }
 
-        readonly FabricaCiviles gente = new FabricaCiviles();
-        readonly FabricaAnimales fauna = new FabricaAnimales();
+        // Leen Resources: no pueden crearse en el constructor (en el Editor revienta y el componente queda a medias).
+        FabricaCiviles gente; FabricaAnimales fauna;
 
         static GameObject MoldeDeSoldado(TeamId bando, RoleType rol)
         {
+            var delModo = rol != RoleType.Civilian ? ModoEnRed.Actual?.Molde(bando, false) : null;
+            if (delModo != null) return delModo;
             if (rol == RoleType.Civilian && MisionDirector.Instancia != null && MisionDirector.Instancia.PrefabDeCivil != null) return MisionDirector.Instancia.PrefabDeCivil;
             if (bando == TeamId.Enemy)
             {
@@ -356,6 +381,13 @@ namespace SP.Red
 
         static SP.Vehicles.Vehicle ClonarVehiculo(string nombre, Vector3 lugar, float rumbo)
         {
+            var delModo = ModoEnRed.Actual?.Molde(TeamId.Player, true);
+            if (delModo != null)
+            {
+                var copia = Instantiate(delModo, lugar, Quaternion.Euler(0f, rumbo, 0f));
+                copia.name = nombre; copia.SetActive(true);
+                return copia.GetComponent<SP.Vehicles.Vehicle>();
+            }
             string raizDelNombre = nombre.Split('(', '_')[0];
             SP.Vehicles.Vehicle molde = null;
             foreach (var raiz in SceneManager.GetActiveScene().GetRootGameObjects())
@@ -376,7 +408,7 @@ namespace SP.Red
                 Copiando = true;
                 using var r = new BinaryReader(new MemoryStream(datos));
                 if (r.ReadByte() != carga) return;
-                float ahora = Time.unscaledTime;
+                float ahora = Ahora;
                 if (ultimaFoto > 0f && FotosRecibidas > 20) RetrasoMaximo = Mathf.Max(RetrasoMaximo, ahora - ultimaFoto);
                 ultimaFoto = ahora; FotosRecibidas++;
                 int n = r.ReadUInt16();
@@ -401,6 +433,13 @@ namespace SP.Red
                 giro = new Quaternion(x, y, z, Mathf.Sqrt(Mathf.Max(0f, 1f - x * x - y * y - z * z)));
             }
             int vida = r.ReadUInt16();
+            if (c.Vehiculo != null)
+            {
+                byte armas = r.ReadByte();
+                c.ConCanon = (armas & 1) != 0; c.ConMetralleta = (armas & 2) != 0;
+                if (c.ConCanon) c.GiroCanon = Quaternion.Euler(r.ReadByte() / 255f * 360f, Angulo(r.ReadUInt16()), 0f);
+                if (c.ConMetralleta) c.GiroMetralleta = Quaternion.Euler(r.ReadByte() / 255f * 360f, Angulo(r.ReadUInt16()), 0f);
+            }
             var arma = c.Soldado != null ? (WeaponKind)r.ReadByte() : WeaponKind.Rifle;
             byte caida = c.Soldado != null ? r.ReadByte() : (byte)0;
             if (c.T == null) return;
@@ -413,7 +452,8 @@ namespace SP.Red
 
             // Los seres se duermen lejos de la camara de cada uno, no de la del anfitrion (CierreDeInvitado).
             bool activo = (f & F.Activo) != 0;
-            if ((c.Soldado != null || c.Vehiculo != null) && c.T.gameObject.activeSelf != activo) c.T.gameObject.SetActive(activo);
+            bool montado = c.Soldado != null && c.Soldado.Brain != null && c.Soldado.Brain.MontadoEnVehiculo;   // de eso se ocupa AplicarAsientos
+            if ((c.Soldado != null || c.Vehiculo != null) && !(montado && c == miCuerpo) && c.T.gameObject.activeSelf != activo) c.T.gameObject.SetActive(activo);
             if (c.Vehiculo != null) { c.Vehiculo.ReplicarVida(vida); return; }
             if (c.Soldado == null) { c.Salud.Replicar(vida); return; }
 

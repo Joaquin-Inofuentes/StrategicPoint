@@ -1,0 +1,67 @@
+# 205_2_invitado_photon · 2026-12-28T11:33:15Z · código f28f7ba3
+
+== anfitrion
+OK
+11:31:38.355 OK    entraron 2 de 2 (4.2 s) 
+11:31:48.921 OK    la mision arranca: SC_Nivel5
+11:31:48.924 OK    el invitado 1 maneja a Soldado_2_Kes
+11:32:13.895 MUNDO 31 cuerpos: 3 propios, 11 enemigos, 1 vehiculos, 0 civiles, 16 animales, 4.7 KB por segundo sin contar la envoltura
+11:32:13.895 OK    el soldado del invitado se movio en el anfitrion: 106.8 m
+11:32:13.895 TIROS del invitado aceptados 3, rechazados 0, correcciones de lugar 0
+11:32:13.895 OK    dano hecho por el invitado, contado en el anfitrion: 91, bajas 1
+11:32:14.930 OK    ordenes del invitado cumplidas en el anfitrion: 1
+11:32:18.303 el invitado subio a Vehiculo_Blindado de Driver
+11:32:39.385 OK    el invitado subio al vehiculo
+11:32:39.386 OK    el vehiculo que manejo el invitado avanzo 62.4 m en el anfitrion
+11:32:39.386 OK    canonazos del invitado: 3
+11:32:40.388 OK    el invitado se bajo y el vehiculo quedo libre
+11:32:40.394 CAIDA de Soldado_2_Kes
+11:32:43.121 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:32:45.953 OK    el invitado reanimo a Soldado_2_Kes
+11:32:45.954 OBJETIVO N5/tomar: SUBÍ A LA CIMA Y CONECTÁ LA ANTENA CON [E]
+11:32:48.969 OBJETIVO N5/resistir: SOSTENÉ LA ANTENA MIENTRAS TRANSMITE
+11:32:51.979 OBJETIVO N5/bengalas: DATOS ENVIADOS: MIRÁ LAS BENGALAS
+11:32:55.005 OK    la mision termina en victoria (3 objetivos completados a la fuerza)
+11:33:04.062 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Nivel5
+11:33:12.297 OK    se fue el invitado y el anfitrion lo detecta
+11:33:15.305 OK    su soldado volvio a la IA
+11:33:15.305 OK    el anfitrion sigue en la mision
+11:33:15.308 RENDIMIENTO cuadro mediana 16.7 ms, p95 20.2 ms, peor 1023 ms, cuadros 4541
+11:33:15.308 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:31:38.639 OK    entra a la sala con el codigo 
+11:31:56.949 OK    la mision arranca: SC_Nivel5
+11:31:56.951 manejo a Soldado_2_Kes (puesto 1)
+11:32:13.903 ORDEN a Soldado_1_Vega: estaba a 0.0 m del punto y llego a 0.0 m (0 pedidas)
+11:32:13.903 OK    el aliado obedecio la orden del invitado
+11:32:18.068 pido subir a Vehiculo_Blindado a 6.9 m
+11:32:18.558 OK    voy al volante
+11:32:27.582 OK    manejo: 62.4 m
+11:32:33.775 OK    paso al canon
+11:32:37.417 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:32:39.373 OK    me baje y sigo a pie
+11:32:39.373 OBJETIVO recibido: SUBÍ A LA CIMA Y CONECTÁ LA ANTENA CON [E]
+11:32:40.638 veo caer a Soldado_2_Kes
+11:32:40.638 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:32:42.643 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:32:42.896 sigo jugando con Soldado_1_Vega
+11:32:45.737 pido reanimar a Soldado_2_Kes
+11:32:49.360 OBJETIVO recibido: SOSTENÉ LA ANTENA MIENTRAS TRANSMITE
+11:32:52.353 OBJETIVO recibido: DATOS ENVIADOS: MIRÁ LAS BENGALAS
+11:32:55.229 VICTORIA recibida, pantalla visible: True
+11:33:04.334 sigo al anfitrion a SC_Nivel5, manejo a Soldado_1_Vega
+11:33:04.374 OBJETIVO recibido: CRUZÁ EL VALLE BAJO LOS FRANCOTIRADORES
+11:33:12.074 SALE el invitado
+11:33:12.074 OK    vio su caida
+11:33:12.074 OK    siguio jugando despues de caer
+11:33:12.074 OK    recibio la victoria
+11:33:12.074 OK    siguio la recarga
+11:33:12.074 OK    recibio objetivos: 4
+11:33:12.075 RED fotos 1319, mayor espera entre fotos 5747 ms, cuerpos 28, cambios de escena aplicados 333, sin par 81, tiros 39, ida y vuelta 367 ms, fotos no mandadas por atasco 15
+11:33:12.076 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.1 ms, peor 7504 ms, cuadros 3850
+11:33:12.076 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 11569 comparaciones, retardo ~200 ms, distancia mediana 0.01 m, p95 0.29 m, peor 9.4 m, vida distinta 0.04 % de 19775, cuerpos que faltan (mediana/max) 0/8

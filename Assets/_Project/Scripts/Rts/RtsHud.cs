@@ -40,7 +40,7 @@ namespace SP.Rts
         {
             c = controles; d = c.Director;
             fuente = SP.Presentation.FuentesBelicas.Para(0);
-            d.Aviso += Mostrar;
+            d.AvisoDeTexto += Mostrar;
             var go = new GameObject("HudRts", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
             Lienzo = go.GetComponent<Canvas>();
@@ -115,11 +115,13 @@ namespace SP.Rts
             Refrescar();
         }
 
-        void OnDestroy() { if (d != null) d.Aviso -= Mostrar; }
+        void OnDestroy() { if (d != null) d.AvisoDeTexto -= Mostrar; }
 
         void Recargar(string escena)
         {
             c.Pausar(false);
+            if (SP.Red.CampanaEnRed.SoyInvitado && escena == RtsDirector.Escena) { d.Avisar(d.Vista, "La revancha la pide el anfitrion"); return; }
+            if (SP.Red.Sesion.EnRed) { SP.Core.SceneLoader.CargarDirecto(escena); return; }   // los invitados lo siguen
             SP.Core.SceneLoader.Cargar(escena);
         }
 

@@ -627,7 +627,6 @@ namespace SP.Vehicles
             if (soldier == null) { motivo = "NADIE PARA SUBIR"; return false; }
             if (IsDestroyed) { motivo = "VEHICULO DESTRUIDO"; return false; }
             if (Bando == TeamId.Enemy && soldier.Team != TeamId.Enemy) { motivo = MotivoEnemigo; return false; }
-            if (SP.Red.CampanaEnRed.SoyInvitado && soldier.Brain != null && soldier.Brain.IsPossessedByPlayer) { motivo = "EN COOPERATIVO MANEJA EL ANFITRION"; return false; }
             return true;
         }
         public bool PuedeAbordar(Soldier soldier) => PuedeAbordar(soldier, out _);
@@ -644,6 +643,7 @@ namespace SP.Vehicles
             if (soldier == null || IsDestroyed || soldier.Health == null || !soldier.Health.IsAlive) return false;
             if (!PuedeAbordar(soldier)) return false;   // ronda 13: un tanque enemigo no se aborda
             foreach (var kv in seats) if (kv.Value == soldier) return false; // ya está adentro
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, preferredRole, false)) return false;   // invitado: lo sienta el anfitrion
 
             VehicleSeatRole role;
             if (preferredRole.HasValue && IsSeatFree(preferredRole.Value))
@@ -880,6 +880,7 @@ namespace SP.Vehicles
             VehicleSeatRole? foundRole = null;
             foreach (var kv in seats) if (kv.Value == soldier) { foundRole = kv.Key; break; }
             if (foundRole == null) return false;
+            if (soldier != null && SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, null, true)) return true;
 
             seats.Remove(foundRole.Value); ocupantes = null;
             // Ocupante destruido mientras estaba a bordo: se libera el asiento y no se lo reposiciona (SetActive sobre un
@@ -1017,6 +1018,8 @@ namespace SP.Vehicles
             var roleB = RoleOf(b);
             if (roleA == null || roleB == null) return false;
             if (IsMountAnimating(a) || IsMountAnimating(b)) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(b)) return false;   // no se le saca el asiento a otra persona
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, a, roleB, false)) return true;
 
             Dismount(a);
             Dismount(b);
@@ -1039,6 +1042,7 @@ namespace SP.Vehicles
         {
             if (soldier == null || RoleOf(soldier) == null || !IsSeatFree(role)) return false;
             if (IsMountAnimating(soldier)) return false;
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, role, false)) return true;
             Dismount(soldier);
             soldier.gameObject.SetActive(false);
             return Mount(soldier, role);

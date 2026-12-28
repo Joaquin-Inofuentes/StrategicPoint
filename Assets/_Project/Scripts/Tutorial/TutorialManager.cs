@@ -1367,12 +1367,10 @@ namespace SP.Tutorial
             if (prefabEnemigo == null) return null;
             pos.y = 0.8f;
             var dir = miraHacia - pos; dir.y = 0f;
-            var go = Instantiate(prefabEnemigo, pos, dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity);
-            go.name = nombre;
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(prefabEnemigo, pos, dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity, nombre);
+            if (s == null) return null;
             PonerVidaDePractica(s);
-            var ai = go.GetComponent<AiBrain>();
+            var ai = s.GetComponent<AiBrain>();
             if (ai != null) { ai.SetPatrolWaypoints(null); ai.Stance = CombatStance.AltoElFuego; }
             return s;
         }
@@ -1593,12 +1591,10 @@ namespace SP.Tutorial
         Soldier NuevoEnemigo(string nombre, Vector3 pos)
         {
             if (prefabEnemigo == null) return null;
-            var go = Instantiate(prefabEnemigo, pos, Quaternion.Euler(0f, 180f, 0f));
-            go.name = nombre;
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(prefabEnemigo, pos, Quaternion.Euler(0f, 180f, 0f), nombre);
+            if (s == null) return null;
             PonerVidaDePractica(s);
-            var ai = go.GetComponent<AiBrain>();
+            var ai = s.GetComponent<AiBrain>();
             if (ai != null) ai.SetPatrolWaypoints(null);
             olaViva.Add(s);
             return s;

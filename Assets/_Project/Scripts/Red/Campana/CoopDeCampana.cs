@@ -27,8 +27,8 @@ namespace SP.Red
         const string Menu = "SC_MainMenu";
         const float PorMetro = 50f;   // 2 cm; alcanza hasta 655 m del centro
 
-        enum E : byte { Escena, Altas, Bajas, Cambios, Tiros, Explosion, Granada, Clips, Turno, Objetivo, Resultado, Corregir }
-        enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir, Golpe }
+        public enum E : byte { Escena, Altas, Bajas, Cambios, Tiros, Explosion, Granada, Clips, Turno, Objetivo, Resultado, Corregir, Asientos, Canon, CorregirVehiculo, Modo, ModoAviso }
+        public enum P : byte { Listo, Estado, Tiro, Granada, Cuchillo, Revivir, Golpe, Orden, OrdenDeVehiculo, Asiento, Canon, Modo }
         [Flags] enum F : byte { Vivo = 1, Activo = 2, Agachado = 4, Corre = 8, Salta = 16 }   // los 3 bits altos: dueno + 1
 
         sealed class Cuerpo
@@ -51,6 +51,9 @@ namespace SP.Red
             public float Avance = 1f, Duracion = TicDeFoto, UltimaFoto;
             public bool ConFoto;
             public F Banderas;
+            public ushort[] Sentados;   // vehiculos: quien va en cada asiento
+            public bool ConCanon, ConMetralleta;
+            public Quaternion GiroCanon, GiroMetralleta;
         }
 
         public static CoopDeCampana Activo { get; private set; }
@@ -77,7 +80,7 @@ namespace SP.Red
         public int TirosPedidos { get; private set; }        // invitado: mandados; anfitrion: aceptados
         public int TirosRechazados { get; private set; }
         public int Correcciones { get; private set; }
-        public bool Jugando => preparada && (red.EsAnfitrion || miCuerpo != null);
+        public bool Jugando => preparada && (red.EsAnfitrion || miCuerpo != null || (alDia && ModoEnRed.Actual != null && !ModoEnRed.Actual.ConSoldado));
         public string Poblacion
         {
             get
@@ -88,6 +91,8 @@ namespace SP.Red
             }
         }
         public int CargaActual => carga;
+        static float Ahora => Application.isPlaying ? Time.unscaledTime : relojDeEditor;   // fuera de Play el reloj de Unity no avanza
+        static float relojDeEditor = 100f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { Activo = null; UltimoMotivo = ""; }
@@ -96,25 +101,41 @@ namespace SP.Red
         public static CoopDeCampana Iniciar()
         {
             if (Activo != null) Destroy(Activo.gameObject);
-            var go = new GameObject("CoopDeCampana");
-            DontDestroyOnLoad(go);
-            var c = go.AddComponent<CoopDeCampana>();
+            var c = Armar(Sesion.Red);
+            DontDestroyOnLoad(c.gameObject);
+            SceneManager.sceneLoaded += c.AlCargar;
+            Application.runInBackground = true;
+            while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
+            if (c.red.EsAnfitrion) { CampanaEnRed.Preparar(c.red.Capitulo); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
+            return c;
+        }
+
+        // Sin cargar escenas: tambien lo usan las comprobaciones del Editor, que llaman a AbrirEscena, Cuadro y Desarmar a mano.
+        public static CoopDeCampana Armar(SesionEnRed sesion)
+        {
+            var c = new GameObject("CoopDeCampana").AddComponent<CoopDeCampana>();
             Activo = c;
-            c.red = Sesion.Red;
+            c.red = sesion;
             c.red.EsperaParaCortar = SesionEnRed.SilencioAlCargar;
             UltimoMotivo = "";
-            Application.runInBackground = true;
             c.red.AlRecibirEvento = c.AtenderEvento;
             c.red.AlRecibirEstado = c.AtenderFoto;
             c.red.AlRecibirPedido = (j, d) => { try { c.AtenderPedido(j, d); } catch (Exception e) when (EsDeLectura(e)) { Debug.LogWarning("[Red] pedido ilegible: " + e.Message); } };
             c.red.AlEntrar = c.Entro;
             c.red.AlSalir = c.Salio;
-            SceneManager.sceneLoaded += c.AlCargar;
             GameLog.Line($"[Red] empieza la campana en cooperativo, puesto {c.red.JugadorLocal}");
-            while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
-            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
             return c;
         }
+
+        public void AbrirEscena(Scene escena) => AlCargar(escena, LoadSceneMode.Single);
+        public void Cuadro(float dt)
+        {
+            relojDeEditor += dt;
+            Update_(dt);
+            if (cerrando || !preparada) return;
+            if (red.EsAnfitrion) CierreDeAnfitrion(dt); else CierreDeInvitado(dt);
+        }
+        public void Desarmar() { OnDestroy(); DestroyImmediate(gameObject); }
 
         void OnDestroy()
         {
@@ -127,7 +148,7 @@ namespace SP.Red
         {
             if (modo != LoadSceneMode.Single || cerrando) return;
             preparada = false;
-            miCuerpo = null;
+            miCuerpo = miVehiculo = null; miAsiento = null; modoMandado = null; relojDeModo = 0f;
             cuerpos.Clear(); porNumero.Clear(); porCuerpo.Clear();
             DejarDeEscuchar();
             if (nueva.name == SceneLoader.EscenaDeCarga) return;
@@ -136,6 +157,7 @@ namespace SP.Red
             catalogo = new CatalogoDeEscena(nueva);
             var bus = EventBus.Instance;
             escuchas.Add(bus.Subscribe<ShotFiredEvent>(AlDisparar));
+            SP.Vehicles.TurretWeapon.AlTirar = AlTirarCanon;
             if (red.EsAnfitrion) PrepararAnfitrion(); else PrepararInvitado(nueva);
             preparada = true;
         }
@@ -145,6 +167,7 @@ namespace SP.Red
             foreach (var e in escuchas) e.Dispose();
             escuchas.Clear();
             Projectile.AlExplotar = null;
+            SP.Vehicles.TurretWeapon.AlTirar = null;
         }
 
         void Irse(string motivo)
@@ -157,10 +180,11 @@ namespace SP.Red
             Destroy(gameObject);
         }
 
-        void Update()
+        void Update() => Update_(Time.unscaledDeltaTime);
+
+        void Update_(float dt)
         {
             if (cerrando) return;
-            float dt = Time.unscaledDeltaTime;
             red.Paso(dt);
             if (red.Estado == EstadoDeSala.Terminada)
             {
@@ -241,6 +265,12 @@ namespace SP.Red
 
         Cuerpo DeSoldado(Soldier s) => s != null && porCuerpo.TryGetValue(s.transform, out var c) ? c : null;
 
+        // El mismo soldado en todas las maquinas (0 / null: no esta en la replica). Los Id de ActorRegistry son de cada maquina.
+        public static int NumeroDe(Soldier s) => Activo?.DeSoldado(s)?.Numero ?? 0;
+        public static int NumeroDe(Vehicle v) => v != null && Activo != null && Activo.porCuerpo.TryGetValue(v.transform, out var c) ? c.Numero : 0;
+        public static Vehicle VehiculoDe(int numero) => Activo != null && Activo.porNumero.TryGetValue((ushort)numero, out var c) ? c.Vehiculo : null;
+        public static Soldier SoldadoDe(int numero) => Activo != null && Activo.porNumero.TryGetValue((ushort)numero, out var c) ? c.Soldado : null;
+
         static void Equipar(Soldier s, WeaponKind arma)
         {
             if (s.Weapon == null || s.Weapon.CurrentWeaponKind == arma) return;
@@ -249,8 +279,7 @@ namespace SP.Red
         }
 
         // Enemigos con cuerpo propio: el componente que los viste se agrega igual en el invitado.
-        static readonly (string nombre, Func<Soldier, Component> tiene, Action<Soldier> poner)[] Especiales =
-        {
+        static readonly List<(string nombre, Func<Soldier, Component> tiene, Action<Soldier> poner)> Especiales = ConInfectados(
             ("pesado", s => s.GetComponent<EnemigoPesado>(), s => EnemigoPesado.Aplicar(s)),
             ("franco", s => s.GetComponent<EnemigoFrancotirador>(), s => EnemigoFrancotirador.Aplicar(s)),
             ("escudero", s => s.GetComponent<EnemigoEscudero>(), s => EnemigoEscudero.Aplicar(s)),
@@ -260,12 +289,23 @@ namespace SP.Red
             ("mortero", s => s.GetComponent<EnemigoMortero>(), s => EnemigoMortero.Aplicar(s)),
             ("mula", s => s.GetComponent<EnemigoMula>(), s => EnemigoMula.Aplicar(s)),
             ("oficial", s => s.GetComponent<EnemigoOficial>(), s => EnemigoOficial.Aplicar(s)),
-            ("zapador", s => s.GetComponent<EnemigoZapador>(), s => EnemigoZapador.Aplicar(s)),
-        };
+            ("zapador", s => s.GetComponent<EnemigoZapador>(), s => EnemigoZapador.Aplicar(s)));
+
+        // Supervivencia: una fila por especie del catalogo.
+        static List<(string, Func<Soldier, Component>, Action<Soldier>)> ConInfectados(params (string, Func<Soldier, Component>, Action<Soldier>)[] propios)
+        {
+            var l = new List<(string, Func<Soldier, Component>, Action<Soldier>)>(propios);
+            foreach (var f in SP.Horda.CatalogoDeInfectados.Todas)
+            {
+                var especie = f.Especie;
+                l.Add(("infectado " + especie, s => s.TryGetComponent<SP.Horda.EnemigoInfectado>(out var i) && i.Especie == especie ? i : null, s => SP.Horda.EnemigoInfectado.Aplicar(s, especie)));
+            }
+            return l;
+        }
 
         static byte EspecialDe(Soldier s)
         {
-            for (int i = 0; i < Especiales.Length; i++) if (Especiales[i].tiene(s) != null) return (byte)(i + 1);
+            for (int i = 0; i < Especiales.Count; i++) if (Especiales[i].tiene(s) != null) return (byte)(i + 1);
             return 0;
         }
     }

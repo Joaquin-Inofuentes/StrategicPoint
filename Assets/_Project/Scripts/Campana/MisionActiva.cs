@@ -33,13 +33,13 @@ namespace SP.Campana
         public static (string, Action)? OfrecerSiguiente()
         {
             var sigue = Libreta.Siguiente(Actual);
-            if (sigue == null || SP.Red.Sesion.EnRed) return null;
+            if (sigue == null || SP.Red.CampanaEnRed.SoyInvitado) return null;   // en red la elige el anfitrion y los demas lo siguen
             return ("SIGUIENTE: " + sigue.Titulo, () => Jugar(sigue));
         }
 
-        public static void Elegir(MisionDeActo m) => Actual = m;
+        public static void Elegir(MisionDeActo m) { Actual = m; if (m != null) SP.Horda.HordaActiva.Elegir(null); }
         public static void Soltar() => Actual = null;
-        public static void Jugar(MisionDeActo m) { Actual = m; SceneLoader.Cargar(m.Mapa); }
+        public static void Jugar(MisionDeActo m) { Elegir(m); SceneLoader.Cargar(m.Mapa); }
 
         public static bool Hecha(MisionDeActo m) => m != null && ProgresoDeNiveles.EstaCompleto(IdDeProgresoBase + m.Numero);
         // Se abre en orden; cada acto se puede empezar por su primera mision cuando se termino la primera campana del anterior.
@@ -60,15 +60,24 @@ namespace SP.Campana
             if (Actual != null && escena.name == Actual.Mapa) Montar(escena, Actual);
         }
 
-        // Cambia el director de la partida por el de la mision sobre la misma escena: toma sus prefabs y sus lugares, y lo apaga antes de su Start.
-        public static DirectorDeMision Montar(Scene escena, MisionDeActo m)
+        // Apaga la partida que trae el mapa (puestos o bandera) y devuelve su director, de donde salen los prefabs, y sus lugares.
+        public static DominioDirector ApagarPartida(Scene escena, out LugaresDeMapa lugares)
         {
+            lugares = null;
             DominioDirector viejo = null;
             foreach (var raiz in escena.GetRootGameObjects()) if (viejo == null) viejo = raiz.GetComponentInChildren<DominioDirector>(true);
             if (viejo == null) { Debug.LogError("[Campana] " + escena.name + " no tiene de donde tomar los lugares"); return null; }
-            var lugares = LugaresDeMapa.De(viejo);
+            lugares = LugaresDeMapa.De(viejo);
             viejo.enabled = false;
             if (viejo.banderas != null) foreach (var b in viejo.banderas) if (b != null) b.gameObject.SetActive(false);
+            return viejo;
+        }
+
+        // Cambia el director de la partida por el de la mision sobre la misma escena: toma sus prefabs y sus lugares, y lo apaga antes de su Start.
+        public static DirectorDeMision Montar(Scene escena, MisionDeActo m)
+        {
+            var viejo = ApagarPartida(escena, out var lugares);
+            if (viejo == null) return null;
             var go = new GameObject("DirectorDeMision");
             SceneManager.MoveGameObjectToScene(go, escena);
             go.SetActive(false);   // OnEnable y Start corren ya configurado

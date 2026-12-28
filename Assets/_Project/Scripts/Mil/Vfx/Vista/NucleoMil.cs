@@ -82,6 +82,12 @@ namespace SP.Mil.Fx.Vista
 
         // ---------- particulas ----------
 
+        // Crea de antemano el sistema base de cada capa (con su textura), para que no se creen en el primer efecto.
+        public void Precalentar()
+        {
+            foreach (var capa in CapasFx.Nombres) Sistema(capa, 0, 0);
+        }
+
         ParticleSystem Sistema(string nombre, int g, int k)
         {
             var clave = (nombre, g, k);

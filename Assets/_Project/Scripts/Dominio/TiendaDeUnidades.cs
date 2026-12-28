@@ -101,6 +101,8 @@ namespace SP.Dominio
                 if (u.Vehiculo != null) c.Vehiculos++;
                 if (u.Tipo == tipo) c.DelTipo++;
             }
+            if (SP.Red.CampanaEnRed.SoyInvitado)   // las unidades llegaron copiadas: se cuentan en la escena
+                foreach (var v in Vehicle.Todos) if (v != null && v.Bando == bando && !v.IsDestroyed) c.Vehiculos++;
             foreach (var p in enCamino)
             {
                 if (p.Bando != bando) continue;
@@ -165,6 +167,7 @@ namespace SP.Dominio
                 if (resta - dt > 0f) { morteros[i] = (punto, resta - dt); continue; }
                 morteros.RemoveAt(i);
                 if (Application.isPlaying) CB24_Mortero.Impactar(punto);   // CB-24 ya trae explosion, sonido y crater
+                director.AvisarApoyo(null, punto);
                 KitDeEnemigo.DanarEnRadio(punto, RadioDeMortero, DanoDeMortero, -1);
             }
             RetirarLoPerdido(dt);
@@ -520,17 +523,59 @@ namespace SP.Dominio
             // Dos huecos por bandera, mirando al cuartel rival.
             float haciaRival = p.Bando == TeamId.Player ? 1f : -1f;
             float lado = TorretasCerca(sitio.Posicion) % 2 == 0 ? 1f : -1f;
-            var g = new GameObject("Torreta_" + p.Bando + "_" + (++numero));
+            var t = ArmarTorreta(p.Bando, SueloDeTerreno.Apoyado(sitio.Posicion + new Vector3(3.5f * lado * haciaRival, 0f, 2.5f * haciaRival)));
+            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t, Puesto = sitio };
+        }
+
+        TorretaFija ArmarTorreta(TeamId bando, Vector3 donde)
+        {
+            var g = new GameObject("Torreta_" + bando + "_" + (++numero));
             g.transform.SetParent(director.RaizDeUnidades, false);
-            g.transform.SetPositionAndRotation(SueloDeTerreno.Apoyado(sitio.Posicion + new Vector3(3.5f * lado * haciaRival, 0f, 2.5f * haciaRival)), Quaternion.Euler(0f, p.Bando == TeamId.Player ? 0f : 180f, 0f));
+            g.transform.SetPositionAndRotation(donde, Quaternion.Euler(0f, bando == TeamId.Player ? 0f : 180f, 0f));
             var caja = g.AddComponent<BoxCollider>();
             caja.center = new Vector3(0f, 0.55f, 0f); caja.size = new Vector3(2.2f, 1.1f, 1.6f);
-            Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), p.Bando);
-            Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), p.Bando);
+            Pieza(g.transform, "Base", new Vector3(0f, 0.55f, 0f), new Vector3(2f, 1.1f, 1.4f), bando);
+            Pieza(g.transform, "Canon", new Vector3(0f, 1.25f, 0.7f), new Vector3(0.25f, 0.25f, 1.6f), bando);
             if (Application.isPlaying) Estorbar(g);
             var t = TorretaFija.Instalar(g);
-            if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta, p.Bando);
-            return new UnidadDeDominio { Tipo = p.Tipo, Bando = p.Bando, Torreta = t, Puesto = sitio };
+            if (Application.isPlaying) CB35_Refuerzos.Entregar(g.transform.position, TipoDeRefuerzo.Torreta, bando);
+            return t;
+        }
+
+        // ---------------------------------------------------------------- en red
+        // Lo que no es soldado ni vehiculo (eso lo copia la capa comun): compras en camino y torretas.
+        public void Escribir(System.IO.BinaryWriter w)
+        {
+            w.Write((byte)Mathf.Min(255, enCamino.Count));
+            for (int i = 0; i < enCamino.Count && i < 255; i++) { w.Write((byte)enCamino[i].Tipo); w.Write((byte)enCamino[i].Bando); w.Write((byte)Mathf.CeilToInt(Mathf.Clamp(enCamino[i].Resta, 0f, 255f))); }
+            int torretas = 0;
+            foreach (var u in unidades) if (u.Torreta != null) torretas++;
+            w.Write((byte)torretas);
+            foreach (var u in unidades)
+            {
+                if (u.Torreta == null) continue;
+                var q = u.Torreta.transform.position;
+                w.Write((byte)u.Bando); w.Write(q.x); w.Write(q.y); w.Write(q.z);
+            }
+        }
+
+        public void Leer(System.IO.BinaryReader r)
+        {
+            enCamino.Clear();
+            int n = r.ReadByte();
+            for (int i = 0; i < n; i++) enCamino.Add(new PedidoEnCamino { Tipo = (TipoDeCompra)r.ReadByte(), Bando = (TeamId)r.ReadByte(), Resta = r.ReadByte() });
+            int torretas = r.ReadByte();
+            var siguen = new HashSet<UnidadDeDominio>();
+            for (int i = 0; i < torretas; i++)
+            {
+                var bando = (TeamId)r.ReadByte();
+                var donde = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                var u = unidades.Find(x => x.Torreta != null && x.Bando == bando && (x.Torreta.transform.position - donde).sqrMagnitude < 0.25f);
+                if (u == null) unidades.Add(u = new UnidadDeDominio { Tipo = TipoDeCompra.Torreta, Bando = bando, Torreta = ArmarTorreta(bando, donde) });
+                siguen.Add(u);
+            }
+            for (int i = unidades.Count - 1; i >= 0; i--)
+                if (!siguen.Contains(unidades[i])) { if (unidades[i].Torreta != null) Quitar(unidades[i].Torreta.gameObject); unidades.RemoveAt(i); }
         }
 
         int TorretasCerca(Vector3 p)
@@ -585,13 +630,19 @@ namespace SP.Dominio
             var punto = p.Destino ?? director.PosicionDe(director.BanderaObjetivo(p.Bando));
             switch (p.Tipo)
             {
-                case TipoDeCompra.ApoyoBengala: if (Application.isPlaying) CB25_Bengala.Lanzar(punto); break;
-                case TipoDeCompra.ApoyoHumo: if (Application.isPlaying) CB22_HumoTactico.Lanzar(punto, RadioDeHumo, SegundosDeHumo); break;
-                default:
-                    if (Application.isPlaying) CB24_Mortero.Anunciar(punto, SegundosDeAvisoDeMortero);
-                    morteros.Add((punto, SegundosDeAvisoDeMortero));
-                    break;
+                case TipoDeCompra.ApoyoBengala: case TipoDeCompra.ApoyoHumo: break;
+                default: morteros.Add((punto, SegundosDeAvisoDeMortero)); break;
             }
+            MostrarApoyo(p.Tipo, punto);
+            director.AvisarApoyo(p.Tipo, punto);
+        }
+
+        public static void MostrarApoyo(TipoDeCompra tipo, Vector3 punto)
+        {
+            if (!Application.isPlaying) return;
+            if (tipo == TipoDeCompra.ApoyoBengala) CB25_Bengala.Lanzar(punto);
+            else if (tipo == TipoDeCompra.ApoyoHumo) CB22_HumoTactico.Lanzar(punto, RadioDeHumo, SegundosDeHumo);
+            else CB24_Mortero.Anunciar(punto, SegundosDeAvisoDeMortero);
         }
 
         static void Quitar(UnityEngine.Object o)

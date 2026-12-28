@@ -1,0 +1,51 @@
+# 304_2_anfitrion_photon · 2026-12-28T11:37:12Z · código f28f7ba3
+
+== anfitrion
+OK
+11:36:14.024 OK    entraron 2 de 2 (4.3 s) 
+11:36:24.192 OK    la mision arranca: SC_Dominio
+11:36:24.194 OK    el invitado 1 maneja a Soldado_2_Kes
+11:36:44.096 MUNDO 46 cuerpos: 3 propios, 5 enemigos, 0 vehiculos, 10 civiles, 28 animales, 5.6 KB por segundo sin contar la envoltura
+11:36:44.096 OK    el soldado del invitado se movio en el anfitrion: 66.4 m
+11:36:44.096 TIROS del invitado aceptados 3, rechazados 0, correcciones de lugar 0
+11:36:44.096 OK    dano hecho por el invitado, contado en el anfitrion: 91, bajas 0
+11:36:47.068 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:36:47.068 sin vehiculo propio en esta mision: no se prueba manejar
+11:36:47.073 CAIDA de Soldado_2_Kes
+11:36:49.739 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:36:52.604 OK    el invitado reanimo a Soldado_2_Kes
+11:36:52.604 OBJETIVO a1c2m1/llegar2: VOLVÉ SIN CRUZAR EL CAMPO
+11:36:55.637 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:37:01.656 toco SIGUIENTE MISION
+11:37:04.846 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Dominio mision 4
+11:37:12.860 SALE el anfitrion
+11:37:12.861 RENDIMIENTO cuadro mediana 16.7 ms, p95 20.1 ms, peor 662 ms, cuadros 2393
+11:37:12.861 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:36:14.264 OK    entra a la sala con el codigo 
+11:36:28.517 OK    la mision arranca: SC_Dominio
+11:36:28.523 manejo a Soldado_2_Kes (puesto 1)
+11:36:46.041 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:36:46.041 OK    el aliado obedecio la orden del invitado
+11:36:47.078 OBJETIVO recibido: VOLVÉ SIN CRUZAR EL CAMPO
+11:36:47.282 veo caer a Soldado_2_Kes
+11:36:47.282 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:36:49.283 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:36:49.538 sigo jugando con Soldado_1_Vega
+11:36:52.367 pido reanimar a Soldado_2_Kes
+11:36:55.856 VICTORIA recibida, pantalla visible: True
+11:37:05.205 sigo al anfitrion a SC_Dominio mision 4, manejo a Soldado_2_Kes
+11:37:05.218 OBJETIVO recibido: ASEGURÁ EL POZO
+11:37:13.163 OK    vio su caida
+11:37:13.163 OK    siguio jugando despues de caer
+11:37:13.163 OK    recibio la victoria
+11:37:13.163 OK    siguio la recarga
+11:37:13.163 OK    recibio objetivos: 2
+11:37:14.227 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:37:14.228 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.8 ms, peor 3942 ms, cuadros 2208
+11:37:14.228 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 7896 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.13 m, peor 4.2 m, vida distinta 0.11 % de 16801, cuerpos que faltan (mediana/max) 0/0

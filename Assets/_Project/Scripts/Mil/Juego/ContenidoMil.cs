@@ -17,6 +17,7 @@ namespace SP.Mil.Juego
             {
                 PlayerPrefs.SetInt(ClaveEfectos, value ? 1 : 0);
                 SP.Mil.Fx.Controlador.EnganchesMil.Activar(value);
+                if (value && Application.isPlaying) PrecargaMil.Precargar();
             }
         }
 

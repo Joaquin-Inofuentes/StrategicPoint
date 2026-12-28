@@ -1,0 +1,68 @@
+# 403_2_invitado_photon · 2026-12-28T11:44:32Z · código f28f7ba3
+
+== anfitrion
+OK
+11:43:07.070 OK    entraron 2 de 2 (4.1 s) 
+11:43:14.465 OK    la mision arranca: SC_Bandera_Rio
+11:43:14.468 OK    el invitado 1 maneja a Recluta_Fusilero_1
+11:43:34.465 MUNDO 29 cuerpos: 6 propios, 9 enemigos, 0 vehiculos, 0 civiles, 14 animales, 8.3 KB por segundo sin contar la envoltura
+11:43:34.465 OK    el soldado del invitado se movio en el anfitrion: 71.1 m
+11:43:34.465 TIROS del invitado aceptados 63, rechazados 0, correcciones de lugar 0
+11:43:34.465 OK    dano hecho por el invitado, contado en el anfitrion: 650, bajas 2
+11:43:37.438 OK    ordenes del invitado cumplidas en el anfitrion: 5
+11:43:39.685 compra pedida: Asalto Ok
+11:43:39.687 OK    la compra del invitado llego a la tienda del anfitrion
+11:43:43.055 el invitado subio a Tanque_P_19 de Driver
+11:44:02.231 OK    el invitado subio al vehiculo
+11:44:02.231 OK    el vehiculo que manejo el invitado avanzo 26.1 m en el anfitrion
+11:44:02.231 OK    canonazos del invitado: 3
+11:44:03.234 OK    el invitado se bajo y el vehiculo quedo libre
+11:44:03.238 CAIDA de Recluta_Fusilero_1
+11:44:05.922 OK    tras caer, el invitado maneja a Recluta_Asalto_25
+11:44:08.749 OK    el invitado reanimo a Recluta_Fusilero_1
+11:44:08.749 OBJETIVO DOMINIO/bandera: RECUPERA TU BANDERA
+11:44:11.782 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:44:20.848 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Bandera_Rio
+11:44:29.070 OK    se fue el invitado y el anfitrion lo detecta
+11:44:32.080 OK    su soldado volvio a la IA
+11:44:32.080 OK    el anfitrion sigue en la mision
+11:44:32.084 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 303 ms, cuadros 4454
+11:44:32.084 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:43:07.337 OK    entra a la sala con el codigo 
+11:43:14.974 OK    la mision arranca: SC_Bandera_Rio
+11:43:14.976 manejo a Recluta_Fusilero_1 (puesto 1)
+11:43:36.407 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:43:36.407 OK    el aliado obedecio la orden del invitado
+11:43:39.482 TABLERO 68 a 68, banderas 2 y 2, creditos 1370, estados recibidos 99
+11:43:39.482 OK    marcador y creditos llegan al invitado
+11:43:39.485 OK    el invitado compra un soldado de asalto
+11:43:42.834 pido subir a Tanque_P_19 a 7.4 m
+11:43:43.312 OK    voy al volante
+11:43:52.343 OK    manejo: 26.1 m
+11:43:56.662 OK    paso al canon
+11:44:00.289 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:44:02.226 OK    me baje y sigo a pie
+11:44:02.227 OBJETIVO recibido: RECUPERA TU BANDERA
+11:44:03.448 veo caer a Recluta_Fusilero_1
+11:44:03.449 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Recluta_Fusilero_1, libre Recluta_Asalto_25
+11:44:05.463 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Recluta_Fusilero_1, libre Recluta_Asalto_25
+11:44:05.698 sigo jugando con Recluta_Asalto_25
+11:44:08.530 pido reanimar a Recluta_Fusilero_1
+11:44:11.982 VICTORIA recibida, pantalla visible: True
+11:44:21.133 sigo al anfitrion a SC_Bandera_Rio, manejo a Soldado_1_Vega
+11:44:21.208 OBJETIVO recibido: LLEVATE SU BANDERA
+11:44:28.863 SALE el invitado
+11:44:28.863 OK    vio su caida
+11:44:28.863 OK    siguio jugando despues de caer
+11:44:28.863 OK    recibio la victoria
+11:44:28.863 OK    siguio la recarga
+11:44:28.863 OK    recibio objetivos: 2
+11:44:28.863 RED fotos 1325, mayor espera entre fotos 3892 ms, cuerpos 28, cambios de escena aplicados 139, sin par 73, tiros 105, ida y vuelta 383 ms, fotos no mandadas por atasco 14
+11:44:28.865 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 3892 ms, cuadros 3955
+11:44:28.865 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 13365 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.29 m, peor 102.0 m, vida distinta 0.71 % de 21124, cuerpos que faltan (mediana/max) 0/3
