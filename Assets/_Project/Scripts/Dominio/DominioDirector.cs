@@ -364,7 +364,7 @@ namespace SP.Dominio
         }
 
         // Lo unico que un invitado pide de este modo es comprar: las ordenes a la tropa van por la capa comun.
-        public void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        public virtual void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
         {
             var tipo = (TipoDeCompra)r.ReadByte(); int bandera = r.ReadSByte();
             var mando = GetComponent<MandoDeDominio>();

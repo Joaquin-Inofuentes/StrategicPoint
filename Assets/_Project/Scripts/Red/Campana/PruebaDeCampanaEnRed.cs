@@ -167,6 +167,7 @@ namespace SP.Red
                     traer = 6f;
                     var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
                     quedan = e != null;
+                    if (!quedan && SP.Horda.HordaDirector.Activo != null) { SP.Horda.HordaDirector.Activo.LlamarYa(); yield return null; continue; }
                     if (!quedan) break;
                     var a = r.transform.position + r.transform.forward * 9f;
                     if (NavMesh.SamplePosition(a, out var libre, 6f, NavMesh.AllAreas)) { e.transform.position = libre.position + Vector3.up * SoldierMotor.PivoteSobrePiso; traidos++; }
@@ -181,6 +182,9 @@ namespace SP.Red
             else Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}{(traidos > 0 ? $" (se le acercaron enemigos {traidos} veces)" : "")}");
 
             if (Hay("-redmandos")) yield return MandosDelAnfitrion();
+
+            var olas = SP.Horda.HordaDirector.Activo;
+            if (olas != null) { Hito($"OLA {olas.Partida.Ola}, superadas {olas.Partida.Superadas}, bajas {olas.Partida.Bajas}, creados {olas.Creados}"); Ver(olas.Partida.Ola > 0 && olas.Creados > 0 && olas.Partida.Transcurrido < 60f + segundosDeJuego * 3f, "las olas corren"); }
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
             suyo = Remoto(1);
@@ -254,6 +258,18 @@ namespace SP.Red
             var primero = Coop.MiSoldado;
             Hito("manejo a " + primero.DisplayName + " (puesto " + Coop.Red.JugadorLocal + ")");
             string revivir = Path.Combine(carpeta, "revivir.txt"), salir = Path.Combine(carpeta, "salir.txt");
+            if (SP.Horda.HordaDirector.Activo != null)
+            {
+                var h = SP.Horda.HordaDirector.Activo;
+                yield return new WaitForSecondsRealtime(2f);
+                float faltaba = h.Partida.Reloj;
+                if (quien == "cliente1") h.LlamarYa();
+                yield return Esperar(() => h.Partida.Ola > 0, 4f, false);
+                Ver(h.Partida.Ola > 0, $"llame a la ola (faltaban {faltaba:0} s)");
+                SP.Horda.EnemigoInfectado uno = null;
+                for (float t = 0f; t < 15f && uno == null; t += Time.unscaledDeltaTime) { foreach (var s in ActorRegistry.All) if (s != null && s.Health.IsAlive && s.TryGetComponent(out uno)) break; yield return null; }
+                Ver(uno != null, "veo infectados: " + (uno != null ? uno.Especie + ", vida " + uno.Soldado.Health.Current : "ninguno") + ", " + h.TextoObjetivo);
+            }
             if (quien == "cliente1" && Hay("-redmandos")) yield return MandosDelInvitado();
             if (Coop == null) { Ver(false, "la partida se corto durante los mandos"); yield break; }
             primero = Coop.MiSoldado ?? primero;

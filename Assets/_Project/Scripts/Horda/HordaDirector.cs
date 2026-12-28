@@ -112,7 +112,7 @@ namespace SP.Horda
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
-                if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive)
+                if (!CampanaEnRed.SoyInvitado && s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive)
                     s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, 1f), 1f);
             }
             var mando = Tener<MandoDeDominio>();
@@ -203,10 +203,19 @@ namespace SP.Horda
             return otro != null ? otro.transform.position : Vector3.zero;
         }
 
+        // En red las olas buscan a cualquiera de las personas, no solo al anfitrion.
+        Vector3 Alguien()
+        {
+            personas.Clear();
+            foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && s.Brain != null && s.Brain.IsPossessedByPlayer && s.Health.IsAlive) personas.Add(s);
+            return personas.Count > 0 ? personas[azar.Next(personas.Count)].transform.position : Equipo();
+        }
+        readonly List<Soldier> personas = new List<Soldier>();
+
         // Alrededor del equipo, ni encima ni tan lejos que tarde un minuto, y con camino hasta el.
         public bool Sitio(out Vector3 punto)
         {
-            var centro = Equipo();
+            var centro = Sesion.EnRed ? Alguien() : Equipo();
             NavMesh.SamplePosition(centro, out var desde, 6f, NavMesh.AllAreas);
             for (int i = 0; i < IntentosDeAparicion; i++)
             {
@@ -240,6 +249,19 @@ namespace SP.Horda
             return true;
         }
 
+        // ---------------------------------------------------------------- en red
+        const byte PideLaOla = 255;   // no es ninguna compra
+        public void LlamarYa() { if (CampanaEnRed.SoyInvitado) ModoEnRed.Pedir(w => w.Write(PideLaOla)); else Partida.LlamarYa(); }
+
+        public override void Escribir(System.IO.BinaryWriter w) { PrepararHorda(); base.Escribir(w); Partida.Escribir(w); }
+        public override void Leer(System.IO.BinaryReader r) { PrepararHorda(); base.Leer(r); Partida.Leer(r); ActualizarTexto(); }
+        public override void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        {
+            if (r.BaseStream.ReadByte() == PideLaOla) { Partida.LlamarYa(); return; }
+            r.BaseStream.Position--;
+            base.Pedido(jugador, suyo, r);
+        }
+
         // ---------------------------------------------------------------- avisos
         void ActualizarTexto()
         {
@@ -252,7 +274,7 @@ namespace SP.Horda
         void Decir(string texto, float segundos, TeamId color)
         {
             GameLog.Line("[Horda] " + texto);
-            if (Application.isPlaying) AvisoUnico.Mostrar(texto, segundos, Bandera.ColorDe(color), AvisoUnico.PrioridadCritica);
+            if (Application.isPlaying) Cartel(texto, segundos, color, AvisoUnico.PrioridadCritica);
         }
 
         void AlEmpezar(int ola)
@@ -306,7 +328,7 @@ namespace SP.Horda
         {
             base.Update();
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && Partida != null && Time.timeScale > 0.05f && kb.backspaceKey.wasPressedThisFrame) Partida.LlamarYa();
+            if (kb != null && Partida != null && Time.timeScale > 0.05f && kb.backspaceKey.wasPressedThisFrame) LlamarYa();
         }
     }
 }

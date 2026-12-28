@@ -76,14 +76,14 @@ namespace SP.EditorTools
                 if (rts && !CampanaEnRed.Titulo(n).EndsWith(SP.Rts.RtsMapa.Nombres[CampanaEnRed.MapaDeRts(n)])) return "mapa cambiado en " + CampanaEnRed.Titulo(n);
                 if (rts != (n >= CampanaEnRed.PrimerRts && n < CampanaEnRed.PrimerDuelo + 2) || (CampanaEnRed.EsDuelo(n) && !rts)) return "numeros de RTS corridos en " + n;
             }
-            if (modos != 9) return "modos: " + modos;
+            if (modos != 13) return "modos: " + modos;
             var lienzo = new GameObject("Lienzo", typeof(RectTransform), typeof(Canvas));
             var modelo = new GameObject("Modelo", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
             modelo.transform.SetParent(lienzo.transform, false);
             try
             {
                 var menu = SP.Zombis.MenuSalaZombi.Abrir(lienzo.transform, modelo.GetComponent<UnityEngine.UI.Button>());
-                for (int i = 0; i < 9; i++) { if (!SP.Zombis.MenuSalaZombi.Valida(menu.Partida)) return "grupo sin partida: " + menu.Partida; menu.CambiarModo(); }
+                for (int i = 0; i < 10; i++) { if (!SP.Zombis.MenuSalaZombi.Valida(menu.Partida)) return "grupo sin partida: " + menu.Partida; menu.CambiarModo(); }
                 return menu.Partida == 1 ? null : "OTRO MODO no da la vuelta: queda en " + menu.Partida;
             }
             finally { Object.DestroyImmediate(lienzo); }
