@@ -31,7 +31,10 @@ namespace SP.Zombis
         public ComandoDeJugador Comandar(int puesto, BotZombi bot, float dt)
         {
             var s = n.Supervivientes[puesto];
-            if (SP.Red.CampanaEnRed.EsDeOtroJugador(s.Cuerpo)) { s.Cuerpo.Motor.Retenido = false; s.Cuerpo.Brain.Pasivo = false; return deOtro(s); }
+            bool deOtraPersona = SP.Red.CampanaEnRed.EsDeOtroJugador(s.Cuerpo);
+            // A quien maneja una persona no le queda nada de cuando era companero (quieto accionando, corriendo sin pelear).
+            if (puesto == 0 || deOtraPersona) { s.Cuerpo.Motor.Retenido = false; s.Cuerpo.Brain.Pasivo = false; conMeta[puesto] = false; }
+            if (deOtraPersona) return deOtro(s);
             if (puesto == 0)
             {
                 if (!s.Dirigido) return persona();

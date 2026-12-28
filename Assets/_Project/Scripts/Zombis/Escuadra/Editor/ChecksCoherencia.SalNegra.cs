@@ -201,6 +201,8 @@ namespace SP.EditorTools
             cerca.Teletransportar(caido.transform.position + Vector3.right * 1.2f);
             if (!m.Comandar(2, null, 0.05f).Usar) f.Add("el que esta al lado no lo levanta");
             if (!cerca.Cuerpo.Motor.Retenido) f.Add("se mueve mientras lo levanta");
+            n.TomarMando(cerca); m.Comandar(0, null, 0.05f);
+            if (cerca.Cuerpo.Motor.Retenido || cerca.Cuerpo.Brain.Pasivo) f.Add("al tomar su mando queda clavado");
         });
 
         // En cooperativo: lo del capitulo viaja entero, los puestos los pone el anfitrion y los infectados del invitado tambien son blancos.
