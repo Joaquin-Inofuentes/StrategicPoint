@@ -12,6 +12,7 @@ namespace SP.EditorTools
         {
             SP.Historia.RecorridoDeHistoria.PilotoDeSuelo = PilotoDeNiveles.PasoExterno;
             SP.Historia.RecorridoDeHistoria.SoltarPiloto = PilotoDeNiveles.SoltarPasoExterno;
+            SP.Historia.RecorridoDeHistoria.PilotoDeOperacion = global::Grabador.PilotarSinGrabar;
         }
 
         public static void Correr()

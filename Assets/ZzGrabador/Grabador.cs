@@ -51,6 +51,7 @@ public partial class Grabador : MonoBehaviour
 
     void Start()
     {
+        if (sinGrabar) return;   // solo se usa su piloto (recorrido de la historia, GrabadorHistoria.cs)
         Application.runInBackground = true;
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
@@ -114,7 +115,8 @@ public partial class Grabador : MonoBehaviour
             case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
             case "rts": return SP.Rts.RtsDirector.Escena;   // [sub15]
             case "bandera": case "cantera": return EscenaDeBandera(modo);   // [sub13]
-            default: return "SC_Operacion";
+            case "n2": case "operacion": case "vidaani": return "SC_Operacion";   // vidaani arma su propia escena
+            default: return null;   // A09-02: un modo que no existe ya no graba la Operacion sin avisar
         }
     }
 
@@ -137,6 +139,12 @@ public partial class Grabador : MonoBehaviour
         if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
         if (modo == "galerias") { yield return Galerias(); yield return Cerrar(); yield break; }   // [sub22]
         var escena = EscenaDe(modo);
+        if (escena == null)
+        {
+            Log("ERROR: modo desconocido '" + modo + "': no se graba ningun nivel");
+            UnityEngine.Debug.LogError("[BOT] modo desconocido: " + modo);
+            yield return Cerrar(); yield break;
+        }
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
         if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
@@ -370,6 +378,8 @@ public partial class Grabador : MonoBehaviour
 
     void Forzar()
     {
+        // Sin grabar (prueba de la campana) no se fuerza ninguna fase: el piloto abandona y queda anotado donde.
+        if (sinGrabar) { trabadoEn = Clave(); tope = 0; return; }
         var gn = GuiaDeNivel.Actual;
         if (gn != null) { Log($"SALTADO: no pude completar {gn.Clave}; paso a la siguiente fase"); gn.ForzarSiguiente(); return; }
         var o = OperacionDirector.Instancia;

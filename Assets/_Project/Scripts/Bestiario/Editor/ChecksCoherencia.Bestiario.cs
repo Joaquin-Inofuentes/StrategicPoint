@@ -102,6 +102,8 @@ namespace SP.EditorTools
             public readonly List<SupervivienteZombi> Objetivos = new List<SupervivienteZombi>();
             public int Dano, Crias;
             NavMeshDataInstance malla;
+            NavMeshData datos;
+            static int cerradas;
             int indice;
             public int Semilla { set => indice = value; }   // corre los id (y con ellos los desfases) de los bichos
 
@@ -116,7 +118,8 @@ namespace SP.EditorTools
                 Physics.SyncTransforms();
                 var fuentes = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(Raiz, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), fuentes);
-                malla = NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, new Bounds(Vector3.zero, new Vector3(70f, 10f, 70f)), Vector3.zero, Quaternion.identity));
+                datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, new Bounds(Vector3.zero, new Vector3(70f, 10f, 70f)), Vector3.zero, Quaternion.identity);
+                malla = NavMesh.AddNavMeshData(datos);
             }
 
             // El superviviente queda mirando para el otro lado (los que acechan avanzan).
@@ -163,6 +166,9 @@ namespace SP.EditorTools
                 CampoDePeligros.Limpiar(); Infectado.Vivos.Clear();
                 if (malla.valid) malla.Remove();
                 UnityEngine.Object.DestroyImmediate(Raiz.gameObject);
+                if (datos != null) UnityEngine.Object.DestroyImmediate(datos);
+                // Miles de arenas seguidas (BuscarVariantes) agotaban la memoria con las mallas que quedaban sueltas.
+                if (++cerradas % 500 == 0) UnityEditor.EditorUtility.UnloadUnusedAssetsImmediate();
                 Sesion.Reiniciar();
             }
         }
