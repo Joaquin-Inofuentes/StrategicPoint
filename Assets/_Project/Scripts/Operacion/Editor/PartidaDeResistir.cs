@@ -273,6 +273,13 @@ namespace SP.EditorTools
             var yo = Yo();
             if (yo == null) return;
             var de = yo.transform.position + Vector3.up * 0.5f;
+            var cs = ruta.corners;
+            var sig = cs.Length > 1 ? cs[Mathf.Min(esquina, cs.Length - 1)] : (destino ?? de);
+            var hacia = sig - yo.transform.position; hacia.y = 0f;
+            var tapan = new StringBuilder();
+            foreach (var h in Physics.SphereCastAll(yo.transform.position, 0.4f, hacia.normalized, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(yo.transform)) tapan.Append($" {h.collider.name}@{h.distance:0.00}");
+            Debug.Log($"[Resistir] atasco: yo={yo.transform.position.ToString("0.00")} destino={(destino.HasValue ? destino.Value.ToString("0.0") : "-")} ruta={ruta.status} esquina={esquina}/{cs.Length} [{string.Join(" ", Array.ConvertAll(cs, c => c.ToString("0.0")))}] delante:{tapan} poseidoIA={yo.Brain.IsPossessedByPlayer} estado={yo.Brain.State} escala={Time.timeScale}");
             foreach (var s in ActorRegistry.All)
             {
                 if (s == null || s.Team != TeamId.Enemy || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
