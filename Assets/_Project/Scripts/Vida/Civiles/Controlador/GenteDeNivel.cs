@@ -42,7 +42,7 @@ namespace SP.Vida.Gente
         {
             var malla = NavMesh.CalculateTriangulation();
             var centros = new List<Vector3>();
-            var ambiente = FindFirstObjectByType<CivilesDeAmbiente>();
+            var ambiente = CivilesDeAmbiente.Actual;
             if (ambiente != null)
                 foreach (var r in ambiente.rutas)
                     if (r?.puntos != null) centros.AddRange(r.puntos);
@@ -88,7 +88,10 @@ namespace SP.Vida.Gente
             return gente.Count;
         }
 
-        void OnDestroy() => RefugiosCiviles.Puntos.Clear();
+        // [integracion] acceso sin busqueda global de escena (lo consulta RecorridoCiviles).
+        public static GenteDeNivel Actual { get; private set; }
+        void Awake() => Actual = this;
+        void OnDestroy() { if (Actual == this) Actual = null; RefugiosCiviles.Puntos.Clear(); }
 
         void Update()
         {
@@ -96,7 +99,7 @@ namespace SP.Vida.Gente
             proximo = Time.unscaledTime + 0.4f;
             var cam = CamaraPrincipal.Actual;
             var c = cam != null ? cam.transform.position : Vector3.zero;
-            var ambiente = FindFirstObjectByType<CivilesDeAmbiente>();
+            var ambiente = CivilesDeAmbiente.Actual;
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
             gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
             for (int i = 0; i < gente.Count; i++)
