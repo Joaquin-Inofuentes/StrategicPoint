@@ -1,6 +1,6 @@
 # Enganches fuera de la carpeta propia
 
-Ningún archivo existente del juego se editó.
+Un solo archivo existente editado: `Operacion/CivilesDeAmbiente.cs`, que ahora se registra en `CivilesDeAmbiente.Actual` (para compartir el tope de activos sin búsquedas globales de escena).
 
 | Qué | Cómo se conecta |
 |---|---|

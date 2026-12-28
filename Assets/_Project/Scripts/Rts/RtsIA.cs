@@ -161,7 +161,7 @@ namespace SP.Rts
             if (o != null) d.Construir(Bando, t, p.Value, new[] { o });
         }
 
-        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto };
+        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto, TipoDeUnidad.Ametrallador, TipoDeUnidad.Fusilero, TipoDeUnidad.Granadero };
 
         void Tropas()
         {
@@ -173,7 +173,7 @@ namespace SP.Rts
                 if (e.Bando != Bando || !e.Listo || e.Cola.Count >= 2 || !e.Viva) continue;
                 if (e.Tipo == TipoDeEdificio.Fabrica)
                 {
-                    if (!d.Entrenar(e, TipoDeUnidad.Tanque) && b.Chatarra > 250) d.Entrenar(e, TipoDeUnidad.Jeep);
+                    if (!d.Entrenar(e, TipoDeUnidad.Tanque) && b.Chatarra > 250) d.Entrenar(e, TipoDeUnidad.Todoterreno);
                 }
                 else if (e.Tipo == TipoDeEdificio.Cuartel && !ahorrando)
                 {

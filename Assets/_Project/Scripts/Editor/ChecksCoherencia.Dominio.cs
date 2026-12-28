@@ -165,7 +165,7 @@ namespace SP.EditorTools
             var fallas = new List<string>();
             foreach (var item in CatalogoDeUnidades.Todos)
             {
-                if (item.Categoria == CategoriaDeCompra.Apoyo || item.Categoria == CategoriaDeCompra.Vehiculo) continue;
+                if (item.Categoria == CategoriaDeCompra.Apoyo || item.Categoria == CategoriaDeCompra.Vehiculo || item.Categoria == CategoriaDeCompra.Escuadra) continue;   // escuadras: UNI-OFERTA-03
                 var bando = item.SoloEnemigo ? TeamId.Enemy : TeamId.Player;
                 var d = DomEscenario();
                 try
@@ -191,7 +191,7 @@ namespace SP.EditorTools
         [Coherencia("COH-DOM-12")]
         static void DomVehiculosTripulados()
         {
-            foreach (var tipo in new[] { TipoDeCompra.VehiculoLigero, TipoDeCompra.Blindado })
+            foreach (var tipo in new[] { TipoDeCompra.VehiculoLigero, TipoDeCompra.Blindado, TipoDeCompra.LigeroReforzado, TipoDeCompra.BlindadoPesado })
                 foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                 {
                     var d = DomEscenario();
@@ -203,7 +203,7 @@ namespace SP.EditorTools
                         var v = d.Tienda.Unidades.Count > 0 ? d.Tienda.Unidades[0].Vehiculo : null;
                         DomExigir(v != null && v.Bando == bando, $"{tipo} de {bando}: no llego");
                         DomExigir(v.OccupantCount == 2 && v.Driver != null && v.Driver.Team == bando, $"{tipo} de {bando}: llega sin tripulacion");
-                        DomExigir((v.TorretaCanon == null) == (tipo == TipoDeCompra.VehiculoLigero), $"{tipo}: canon incorrecto");
+                        DomExigir((v.TorretaCanon == null) == (tipo == TipoDeCompra.VehiculoLigero || tipo == TipoDeCompra.LigeroReforzado), $"{tipo}: canon incorrecto");
                         DomExigir(d.Enviar(v, Vector3.zero), $"{tipo} de {bando}: no acepta ordenes");
                         d.Tablero.FijarDueno(ReglasDeDominio.BanderaC, null);
                         v.transform.position = MapaDeDominio.Bandera(ReglasDeDominio.BanderaC);

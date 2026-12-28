@@ -111,6 +111,8 @@ namespace SP.Enemigos
             granadaEnMano.gameObject.SetActive(false);
             piernaIzq = Pierna("PiernaIzq", -0.12f, acero, goma);
             piernaDer = Pierna("PiernaDer", 0.12f, acero, goma);
+            SP.Tropa.PielDeSoldado.Vestir(new SP.Tropa.NodosDePose { Raiz = operador, Torso = torso, Cabeza = cabeza, PiernaI = piernaIzq, PiernaD = piernaDer, BrazoI = brazoIzq, BrazoD = brazoDer },
+                SP.Tropa.ClaseDeTropa.Fusilero, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.80f, 0.70f, 0.50f)), "Pecho", "Chaleco", "Cadera", "Cara", "Casco");
         }
 
         static Transform ArmarGranada(Transform padre, Vector3 pos)

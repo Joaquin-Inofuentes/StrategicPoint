@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using SP.Combat;
+
+namespace SP.Tropa
+{
+    // Clases de infanteria del juego. Se agregan al final: el numero viaja por la red y se guarda en partidas.
+    public enum ClaseDeTropa : byte
+    {
+        SinDefinir, Fusilero, Asalto, Medico, Francotirador, Explorador, Ametrallador, Escopetero, Granadero, Miliciano, Obrero
+    }
+
+    // Con que paleta del trimsheet se viste. El bando rival usa siempre la suya (rojo oxido).
+    public enum PaletaDeTropa { Comun, Asalto, Medico, Francotirador, Enemigo, Pesado, Escudero, Civil }
+
+    // Una clase = una fila. Los modos (Dominio, Bandera, RTS, campana) ponen precio y cupo; lo que ES el soldado esta aca.
+    public sealed class FichaDeTropa
+    {
+        public ClaseDeTropa Clase;
+        public string Nombre;                 // HUD: mayusculas sin tilde
+        public string Malla;                  // Resources/Soldados/Mesh_<Malla>: solo los modelos originales
+        public RoleType Rol;
+        public WeaponKind[] Arsenal;          // ranuras 1, 2, 3
+        public WeaponKind[] ArsenalRival;     // null = el mismo
+        public PaletaDeTropa Paleta;
+        public Color Color;                   // marca sobre la cabeza
+        public float Aguante = 1f, Rapidez = 1f;
+        public int Granadas = WeaponHolder.GranadasMaximas;
+        public string QueHace;
+
+        public WeaponKind[] ArsenalPara(TeamId bando) => bando == TeamId.Enemy && ArsenalRival != null ? ArsenalRival : Arsenal;
+    }
+
+    // Unica fuente de las clases de soldado. Sumar una clase es sumar una fila.
+    public static class CatalogoDeTropa
+    {
+        static readonly FichaDeTropa[] fichas =
+        {
+            new FichaDeTropa { Clase = ClaseDeTropa.Fusilero, Nombre = "FUSILERO", Malla = "Fusilero", Rol = RoleType.Assault,
+                Arsenal = new[] { WeaponKind.Rifle, WeaponKind.Pistol }, Color = new Color(0.55f, 0.8f, 1f),
+                QueHace = "Soldado base: barato y polivalente." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Asalto, Nombre = "ASALTO", Malla = "Asalto", Rol = RoleType.Assault, Paleta = PaletaDeTropa.Asalto,
+                Arsenal = new[] { WeaponKind.Rifle, WeaponKind.Pistol, WeaponKind.Rocket }, ArsenalRival = new[] { WeaponKind.Heavy, WeaponKind.Pistol },
+                Color = new Color(1f, 0.55f, 0.2f), QueHace = "Fusil y lanzacohetes: frena vehiculos y toma posiciones." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Medico, Nombre = "MEDICO", Malla = "Medico", Rol = RoleType.Medic, Paleta = PaletaDeTropa.Medico,
+                Arsenal = new[] { WeaponKind.Rifle, WeaponKind.Pistol }, Color = new Color(0.45f, 1f, 0.5f),
+                QueHace = "Cura a los cercanos y levanta caidos." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Francotirador, Nombre = "FRANCOTIRADOR", Malla = "Francotirador", Rol = RoleType.Sniper, Paleta = PaletaDeTropa.Francotirador,
+                Arsenal = new[] { WeaponKind.Sniper, WeaponKind.Pistol }, Color = new Color(0.7f, 0.8f, 1f),
+                QueHace = "Tira de muy lejos; fragil de cerca." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Explorador, Nombre = "EXPLORADOR", Malla = "Flanqueador", Rol = RoleType.Assault, Paleta = PaletaDeTropa.Francotirador,
+                Arsenal = new[] { WeaponKind.Smg, WeaponKind.Pistol }, Color = new Color(0.3f, 0.9f, 0.85f), Aguante = 0.8f, Rapidez = 1.2f,
+                QueHace = "El mas veloz: llega primero, aguanta menos." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Ametrallador, Nombre = "AMETRALLADOR", Malla = "Asalto", Rol = RoleType.Assault, Paleta = PaletaDeTropa.Comun,
+                Arsenal = new[] { WeaponKind.Heavy, WeaponKind.Pistol }, Color = new Color(0.95f, 0.8f, 0.35f), Aguante = 1.25f, Rapidez = 0.88f,
+                QueHace = "Fuego sostenido: fija al enemigo, camina lento." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Escopetero, Nombre = "ESCOPETERO", Malla = "Asalto", Rol = RoleType.Assault, Paleta = PaletaDeTropa.Asalto,
+                Arsenal = new[] { WeaponKind.Shotgun, WeaponKind.Pistol }, Color = new Color(1f, 0.45f, 0.35f), Aguante = 1.15f, Rapidez = 1.05f,
+                QueHace = "Demoledor a corta distancia; inutil de lejos." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Granadero, Nombre = "GRANADERO", Malla = "Fusilero", Rol = RoleType.Assault,
+                Arsenal = new[] { WeaponKind.Rocket, WeaponKind.Pistol }, Color = new Color(0.85f, 0.6f, 1f), Rapidez = 0.94f,
+                QueHace = "Lanzacohetes de entrada: blindados y grupos." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Miliciano, Nombre = "MILICIANO", Malla = "Fusilero", Rol = RoleType.Assault,
+                Arsenal = new[] { WeaponKind.Smg }, Color = new Color(0.75f, 0.85f, 0.7f), Aguante = 0.65f, Granadas = 1,
+                QueHace = "Voluntario: el mas barato y el menos entrenado." },
+            new FichaDeTropa { Clase = ClaseDeTropa.Obrero, Nombre = "OBRERO", Malla = "Fusilero", Rol = RoleType.Assault,
+                Arsenal = new[] { WeaponKind.Pistol }, Color = new Color(1f, 0.5f, 0.05f), Granadas = 0,
+                QueHace = "Construye, repara y junta recursos." },
+        };
+
+        public static IReadOnlyList<FichaDeTropa> Todas => fichas;
+        public static bool Existe(ClaseDeTropa c) => c != ClaseDeTropa.SinDefinir && (int)c <= fichas.Length;
+        public static FichaDeTropa De(ClaseDeTropa c) =>
+            Existe(c) ? fichas[(int)c - 1] : throw new ArgumentOutOfRangeException(nameof(c), c, "clase de tropa sin ficha");
+    }
+}

@@ -54,6 +54,10 @@ namespace SP.Combat
         public event System.Action Revivido;
         bool estuvoVivo;
 
+        // Paso el tiempo de auxilio: ya no se lo puede reanimar. Solo un Initialize (soldado nuevo) lo borra.
+        public bool MuerteDefinitiva { get; private set; }
+        public void MorirDeVerdad() { if (!IsAlive) MuerteDefinitiva = true; }
+
         // Restaura la vida exacta (cargar partida / volver a un bug): 0 = muerto, >0 = vivo con esa vida (revive si estaba muerto).
         public void RestaurarVida(int actual)
         {
@@ -96,6 +100,7 @@ namespace SP.Combat
             regenAcumulada = 0f;
             IsRegenerating = false;
             estuvoVivo = max > 0;
+            MuerteDefinitiva = false;
             if (revive) Revivido?.Invoke();
         }
 

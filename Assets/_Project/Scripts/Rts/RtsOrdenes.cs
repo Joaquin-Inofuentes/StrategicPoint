@@ -11,7 +11,7 @@ namespace SP.Rts
     // Ordenes, obreros, produccion y torretas.
     public partial class RtsDirector
     {
-        const float SegundosDeCadaver = 6f, AlcanceDeObra = 1.9f;
+        const float SegundosDeRestos = 6f, AlcanceDeObra = 1.9f;
 
         // ------------------------------------------------------------ ordenes
         public void Detener(RtsUnidad u)
@@ -94,8 +94,6 @@ namespace SP.Rts
         void TickUnidad(RtsUnidad u, float dt)
         {
             if (!u.Viva) { Enterrar(u, dt); return; }
-            if (u.SegundosCaida > 0f) Levantada(u);
-            if (!u.Armada) u.Armada = Armar(u);
             u.RelojDeReorden += dt; u.RelojDeDisparo -= dt;
             switch (u.Orden)
             {
@@ -187,14 +185,26 @@ namespace SP.Rts
             {
                 var boca = u.Posicion + Vector3.up * (u.Vehiculo != null ? 1.6f : 0.4f) + hacia.normalized * (u.Radio + 0.4f);
                 Pool.Spawn(boca, (o.Posicion + Vector3.up - boca).normalized, u.Soldado != null ? u.Soldado.Id : -1, u.Bando, 0);
-                if (u.Tipo == TipoDeUnidad.Tanque)
+                if (u.Vehiculo != null && !u.Ficha.Ligero)
                     SP.Efectos.CB24_Mortero.Impactar(o.Posicion + Vector3.up * 0.6f - hacia.normalized * o.Radio);
             }
         }
 
-        // Un medico la reanimo antes de que la retiraran.
-        void Levantada(RtsUnidad u)
+        RtsUnidad UnidadDe(SP.Actors.Soldier s) => Unidades.Find(u => u.Soldado == s);
+
+        // Murio de verdad y paso la despedida.
+        void RetirarCuerpo(SP.Actors.Soldier s)
         {
+            var u = UnidadDe(s);
+            if (u != null) Unidades.Remove(u);
+            SP.Tropa.FabricaDeSoldados.Retirar(s);
+        }
+
+        // Un medico la reanimo dentro de los 10 s.
+        void AlLevantar(SP.Actors.Soldier s)
+        {
+            var u = UnidadDe(s);
+            if (u == null) return;
             u.SegundosCaida = 0f;
             Bando(u.Bando).UnidadesPerdidas--;
             Bando(Rival(u.Bando)).Bajas--;
@@ -212,9 +222,11 @@ namespace SP.Rts
                 if (u.Anillo != null) u.Anillo.SetActive(false);
                 foreach (var s in u.Tripulacion) if (s != null) RtsMundo.Quitar(s.gameObject);
                 if (u.Vehiculo != null) u.CerebroDeVehiculo?.Stop();
+                if (u.Soldado != null) Caidas.Caer(u.Soldado);
             }
             u.SegundosCaida += dt;
-            if (u.SegundosCaida < SegundosDeCadaver && u.Raiz != null) return;
+            if (u.Soldado != null) return;   // lo lleva CaidasDeTropa
+            if (u.SegundosCaida < SegundosDeRestos && u.Raiz != null) return;
             if (u.Vehiculo != null) { u.Vehiculo.LiberarMateriales(); Vehicle.Todos.Remove(u.Vehiculo); }
             if (u.Raiz != null) RtsMundo.Quitar(u.Raiz.gameObject);
             Unidades.Remove(u);

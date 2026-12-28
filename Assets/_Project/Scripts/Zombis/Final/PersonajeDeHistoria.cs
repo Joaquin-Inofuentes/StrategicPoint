@@ -21,6 +21,8 @@ namespace SP.Zombis
             SiluetaZombi.Redondear(cuerpo);
             SiluetaZombi.Persona(cuerpo, 0.38f, ropa, piel);
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Pelo", MallaProcedural.Capsula(0.135f, 0.2f, 10, 3), cabello, new Vector3(0f, 0.12f, -0.025f));
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Explorador, SP.Tropa.HornoDeSoldados.Uniforme(Color.Lerp(ropaDe, Color.white, 0.35f)),
+                "Pecho", "Pelvis", "Cuello", "Cara");
             if (saco) KitDeEnemigo.Pieza(cuerpo.Torso, "Faldon", MallaProcedural.TroncoDeCono(0.25f, 0.18f, 0.5f, 9), ropa, new Vector3(0f, -0.14f, 0f));
             else
             {

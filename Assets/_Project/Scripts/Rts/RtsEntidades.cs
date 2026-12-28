@@ -61,7 +61,6 @@ namespace SP.Rts
         public int Carga;
         public TipoDeRecurso TipoDeCarga;
         public float Reloj, RelojDeDisparo, RelojDeReorden, SegundosCaida;
-        public bool Armada;                      // ya se le puso el arsenal (despues de SoldierLook)
         public int PatrullasCumplidas;
 
         protected override bool ConRombo => Vehiculo != null;
