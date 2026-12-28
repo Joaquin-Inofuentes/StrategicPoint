@@ -26,7 +26,14 @@ namespace SP.EditorTools
     {
         const string Clave = "SP.MedirEscenas.";
         const float Dt = 1f / 60f;
-        const int Cuadros = 600;
+        // Cuadros por escena; -cuadros N acorta la pasada (porton.sh --rendimiento). Se lee una vez: leer la linea de comandos pide memoria.
+        static readonly int Cuadros = LeerCuadros();
+        static int LeerCuadros()
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-cuadros");
+            return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out var n) && n > 0 ? n : 600;
+        }
         // "Sin dibujar": el juego corre cada cuadro pero URP no arma ninguno (con -nographics el dibujo en el dispositivo
         // nulo sumaba CPU que no es simulacion y tiraba el editor con SIGSEGV al entrar en Dominio). -dibujar lo prende.
         static int SinDibujar => Environment.GetCommandLineArgs().Contains("-dibujar") ? 1 : 1000000;
@@ -193,7 +200,8 @@ namespace SP.EditorTools
         static void Preparar()
         {
             // "-hilosnav <n>": cuantos hilos usa el rehorneado (0: todos), para medir el antes y el despues.
-            if (int.TryParse(Arg("-hilosnav", ""), out var hilos)) SP.Core.NavMeshViva.HilosDeHorneado = hilos;
+            // Por reflexion: porton --rendimiento copia esta herramienta al commit base, donde ese campo no existe.
+            if (int.TryParse(Arg("-hilosnav", ""), out var hilos)) typeof(SP.Core.NavMeshViva).GetField("HilosDeHorneado")?.SetValue(null, hilos);
             if (actual.Preparar == null) return;
             pasoDelJuego = actual.Preparar();
         }

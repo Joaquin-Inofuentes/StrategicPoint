@@ -1,39 +1,68 @@
 # sub20 · Operación / Nivel 2 y Dominio
 
-Rama `claude/sub20-operacion-dominio`. Las medidas son de un contenedor Linux sin GPU (OpenGL por software), Unity 6000.6.2f1.
+Rama `claude/sub20-operacion-dominio`. Todo medido en un contenedor Linux sin GPU (OpenGL por software), Unity 6000.6.2f1, con pilotos automáticos: **ninguna medida es de una persona jugando**.
 
 ## 1. Nivel 2, fase Resistir (A01 punto 3)
 
-El piloto `-bot n2` del video no está versionado. Se armó uno propio (`S/Operacion/Editor/PartidaDeResistir.cs`): da órdenes de movimiento, "aprieta E" en la terminal y el helicóptero, usa modo dios (mide flujo, no equilibrio).
+Causas encontradas y arregladas en el juego:
 
-**Causa real encontrada.** `AiBrain` calculaba la altura del `NavMeshAgent` sobre los pies con `col.bounds`, que la física actualiza recién en su paso siguiente. Tras un rescate (teletransporte entre pisos) quedaba `baseOffset` de 7,3 a 13,8 m (31 casos en una partida): la ruta partía del piso de abajo, el aliado se trababa y se lo volvía a teletransportar (28 reapariciones en una partida; 1 después del arreglo).
+- `AiBrain` calculaba la altura del agente con `col.bounds`, viejo tras un teletransporte: el agente quedaba 7 a 14 m abajo y los aliados se trababan en bucle.
+- Los soldados que bajan por cuerda se creaban en el aire (`Failed to create agent`).
+- La carga explosiva no arrancaba si el aliado quedaba a 2,85 m sin avanzar porque el jugador ocupaba el punto (visto en el video `n2`).
+- La barra del jefe y «DEBES VOLVER A LA GUERRA» quedaban sobre Resistir al saltar de fase.
 
-**Segunda causa.** Los soldados que bajan por cuerda se creaban en el aire: `Failed to create agent` (9 a 13 por partida; 0 después).
+**Prueba: 10 de 10 completas** (mansión y extracción), semillas 1000–1009, sin avisos de navegación, 327–446 s de juego; `S/Operacion/Editor/PartidaDeResistir.cs`.
 
-**Estado de "se completa sin salto".** El piloto terminó la fase hasta `VICTORIA` en varias corridas, pero **no de forma fiable**: en otras se atasca en las escaleras (tramo sin ruta) o disparando contra un escudero. Esos atascos son en parte del piloto; no se probó con un jugador humano. No hay una serie con tasa medida tras el último cambio del piloto.
+Límites de esa prueba: el piloto juega en modo dios (mide que la fase se puede completar, no su dificultad); camina por la ruta del NavMesh; el juego teletransportó enemigos trabados 0 a 2 veces por partida (red de seguridad propia del juego). Antes de 10/10 hubo series de 9/10, 7/10 y 6/8; tras cada una se cambió el **piloto** (escaleras, enemigos que ve y no puede dañar), no el juego.
 
-**Sin corregir (hallazgo).** `AiBrain.AdvanceTo` da una orden por cumplida midiendo solo la distancia en el plano: un destino en el piso de arriba, casi encima del soldado, "llega" sin subir. No se cambió porque muchos llamadores pasan destinos con `y = 0` sobre terreno elevado.
+**Sin corregir.** `AiBrain.AdvanceTo` da una orden por cumplida midiendo solo en el plano: un destino un piso arriba, casi encima, «llega» sin subir.
 
 ## 2. Dominio (A01 punto 5)
 
-Herramienta: `S/Dominio/Editor/SerieDeDominio.cs` (N partidas seguidas, IA real, piloto `PilotoDeDominio`).
+**Trabas.** Vehículos y torretas no recortaban el NavMesh y la infantería empujaba contra ellos. Ahora lo recortan quietos; el operador de torreta (`Quieto`) ya no avisa «destino bloqueado».
 
-**Trabas.** La ruta era completa, pero había un vehículo o torreta en el medio (el NavMesh no los conocía) y la infantería empujaba hasta rendirse. Ahora recortan la malla mientras están quietos. Además, el operador de torreta está en `Quieto` a propósito y avisaba "destino bloqueado": ya no avisa.
+**Equilibrio (MEDIO, preferencias de fábrica, semillas 1000–1019, GOAP encendido, adaptativa apagada, cámaras apagadas).**
 
-**Equilibrio (Cruce de Caminos, MEDIO).** Con el arreglo de navegación y el desafío original (`VidaDelRival` 1,4) el piloto ganó **3 de 10** (antes del arreglo: 0 de 2). Se probó bajar a 1,3 y se **deshizo** (queda 1,4): la muestra era chica y la medición de sub01 con otro piloto da 50 %. Falta comparar los dos pilotos con 30 partidas. Ciudadela Bruma sin medir.
+| Mapa | Antes (base vieja) | Con coord-total integrada | Cambios de equilibrio |
+|---|---|---|---|
+| Cruce de Caminos | 3/10 | **8/20 (40 %)**, IC95 aprox. 22–61 % | ninguno |
+| Ciudadela Bruma | sin medir | **11/20 (55 %)**, IC95 aprox. 34–74 % | ninguno |
+
+No se midió qué cambio de la base movió el resultado. FÁCIL y DIFÍCIL sin medir. Las partidas no se repiten con la misma semilla. sub01 midió 34–43 % en NORMAL (240 partidas).
 
 ## 3. Luces
 
-El aviso solo existe con tope de 32 (OpenGL y móvil; con Direct3D el tope es 256). `S/Operacion/PresupuestoDeLuces.cs` apaga las sobrantes solo mientras dibuja cada cámara y las devuelve al terminar. Con gráficos: 0 avisos en los 8 niveles (antes avisaban el Nivel 1, la Operación y el Nivel 4). No se compararon capturas antes/después.
+El aviso de «más de 32» solo existe con OpenGL o móvil (con Direct3D el tope es 256). `S/Operacion/PresupuestoDeLuces.cs` apaga las sobrantes solo mientras dibuja cada cámara. 0 avisos en los 8 niveles, **medido antes de cambiar cómo se anotan las luces; la pasada no se repitió después**.
+
+## 4. Portón
+
+Sobre coord-total integrada (los commits posteriores solo tocan el piloto de Editor y esta nota): 0 errores, suite OK, coherencia 511 con 13 fallas y ChecksTotal 164 con 13, todas «rojas conocidas» de otras sesiones. Marca «repositorio sucio» porque las pruebas reescriben materiales `M_Vestido_*` (no versionados).
+
+## Hallazgos de auditoría de Operación y Dominio
+
+| Id | Estado |
+|---|---|
+| A01-03 (piloto salta Resistir) | 10/10 con el piloto de Editor. El piloto `-bot n2` del player puede seguir saltando el jefe blindado |
+| A01-05, A06-08 (Dominio se pierde) | En banda en MEDIO con `PilotoDeDominio` (40 % y 55 %). El piloto del video no se remidió |
+| A01 punto 10 (bloqueos, 33 luces) | Arreglado (secciones 2 y 3) |
+| A06-03 (sin `ADAPT` en Dominio) | A10 lo da por arreglado; no lo verifiqué |
+| A07-12 (`.meta` de `LucesPorNivel`) | Arreglado |
+| A09-07 (73 s sin avanzar en la carga) | Arreglado (carga explosiva) y visto en el player |
+| A09-08 (partida de Dominio sin ganador, escuadra caída) | No investigado |
+| A05-06 (sin enemigos ni clima nuevos en Operación y Dominio) | No abordado |
 
 ## Archivos compartidos o ajenos tocados
 
 | Archivo | Qué | Por qué |
 |---|---|---|
-| `S/Ai/AiBrain.cs` | `AlturaDelPivote` (desde el transform) | causa de las trabas en la mansión |
-| `S/Ai/AiBrain.Navegacion.cs` | una condición `!Quieto` en el aviso | aviso falso de "destino bloqueado" |
+| `S/Ai/AiBrain.cs` | `AlturaDelPivote` | agente mal colocado tras teletransporte |
+| `S/Ai/AiBrain.Navegacion.cs` | condición `!Quieto` en un aviso | aviso falso |
+| `S/Presentation/SombrasDeLuces.cs`, `MuzzleLightPool.cs` | una línea cada uno para anotar luces | tope de 32 |
+| `S/UI/CartelVolverView.cs` | `Soltar()` | cartel que quedaba tras cambiar de fase |
+| `Video/n2.*` | clip grabado | encargo de grabación |
 
 ## Pendiente
 
-- Serie de Resistir con tasa de éxito.
-- Recorte del NavMesh: medir el costo en cuadros.
+- Regrabar `n2` sin salto del jefe (opcional, v3).
+- Carga de la Operación y grilla 398×398 que se rehace entera (dato de sub06): sin abordar.
+- Repetir la pasada de luces.

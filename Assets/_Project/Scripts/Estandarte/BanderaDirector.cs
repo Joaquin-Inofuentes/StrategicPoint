@@ -31,9 +31,10 @@ namespace SP.Estandarte
             Frase = new[] { "TU BANDERA", "LA ZONA OESTE", "LA ZONA CENTRAL", "LA ZONA ESTE", "LA BANDERA ENEMIGA" },
             Mini = new[] { "B", "O", "C", "E", "B" },
         };
-        // Vida del rival en este modo, respecto de un recluta. Tu bando tiene ventajas de IA que el otro no (repliegue,
-        // reanimacion, menos dispersion); sin esto el rival cae 3 a 1 y no anota nunca. Medido en Docs/FASE_TOTAL/sub/sub13.md.
-        public const float AguanteDelRival = 1.75f;
+        // Con los bandos iguales (Projectile.BandosIguales, mismos alcances) tu tropa todavia rinde algo mas; este es el valor
+        // medido que deja parejas las partidas de IA contra IA (20 partidas: 9 a 11). Tu mano desempata. -aguanterival para medir.
+        public const float AguanteDelRival = 1.2f;
+        public const float VisionDeSoldado = 22f, AtaqueDeSoldado = 13f;
 
         public static new BanderaDirector Activo { get; private set; }
 
@@ -51,9 +52,17 @@ namespace SP.Estandarte
         bool pilotoEnVivo;                             // bot con pantalla: suelta el soldado y lleva la camara
         public readonly int[] RolesVistos = new int[5];
         public readonly int[] Caidos = new int[2];    // soldados perdidos por bando en toda la partida
+        // Para las comprobaciones: se fijan antes de cargar la escena.
+        public static bool PilotoForzado;
+        public static int CapturasForzadas;           // 0 = lo elegido en el menu
+        public float SegundosJugados { get; private set; }
+        public float MayorSequia { get; private set; }   // mayor rato en juego sin que pasara nada con las banderas
+        float ultimaNovedad;
+        int novedades;
+        public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
         readonly HashSet<int> reforzados = new HashSet<int>();
 
-        struct Caido { public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
+        struct Caido { public Soldier Quien; public TeamId Bando; public TipoDeCompra Tipo; public float Resta; }
         readonly List<Caido> porVolver = new List<Caido>();
         readonly List<Participante> gente = new List<Participante>();
         readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
@@ -74,7 +83,23 @@ namespace SP.Estandarte
         public RolDeBandera? RolDe(Soldier s) => s != null && ordenes[(int)s.Team].TryGetValue(s.Id, out var o) ? o.Rol : (RolDeBandera?)null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activo = null;
+        static void Reiniciar() { Activo = null; PilotoForzado = false; CapturasForzadas = 0; }
+
+        // La IA juega tambien tu bando (lo que hace -pilotobandera), para quien lo pide con la escena ya en marcha.
+        public void ActivarPiloto()
+        {
+            Automatico = true;
+            if (mandoPropio != null) mandoPropio.enabled = false;
+            if (!Application.isBatchMode) LlevarLaCamara();
+        }
+
+        // Bot con pantalla: se suelta el soldado manejado y la camara sigue la bandera.
+        void LlevarLaCamara()
+        {
+            if (pilotoEnVivo) return;
+            pilotoEnVivo = true;
+            gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
+        }
 
         public void ConfigurarPartida(int capturas, int rondas, float segundos)
         {
@@ -88,8 +113,16 @@ namespace SP.Estandarte
             base.OnEnable();
         }
 
+        // Fuera de Play OnDisable no corre: quien arma el director a mano lo suelta con Liberar.
+        public new void Liberar()
+        {
+            Projectile.BandosIguales = false;
+            base.Liberar();
+        }
+
         protected override void OnDisable()
         {
+            Projectile.BandosIguales = false;
             subCaida?.Dispose(); subCaida = null;
             if (Activo == this) Activo = null;
             base.OnDisable();
@@ -101,8 +134,9 @@ namespace SP.Estandarte
             var args = Environment.GetCommandLineArgs();
             int bot = Array.IndexOf(args, "-bot");
             if (Array.IndexOf(args, "-pilotobandera") >= 0 || (bot >= 0 && bot + 1 < args.Length && args[bot + 1] == "bandera")) Automatico = true;
-            pilotoEnVivo = Automatico && !Application.isBatchMode;
-            if (pilotoEnVivo) gameObject.AddComponent<CamaraDeBandera>().Configurar(this);
+            if (PilotoForzado) Automatico = true;
+            if (CapturasForzadas > 0) ConfigurarPartida(CapturasForzadas, 1, 360f);
+            if (Automatico && !Application.isBatchMode) LlevarLaCamara();
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
             int k = Array.IndexOf(args, "-aguanterival");   // para calibrar
             if (k >= 0 && k + 1 < args.Length && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) aguanteDelRival = v;
@@ -145,6 +179,7 @@ namespace SP.Estandarte
             idDeProgreso = AjustesDeBandera.IdDeProgreso;
             Configurar(int.MaxValue / 4, 1e9f);   // el marcador de puestos nunca termina la partida
             Preparar();
+            Projectile.BandosIguales = true;       // sin las ventajas de la campana para tu bando; se apaga al salir
             Tablero.FijarDueno(ReglasDeDominio.BanderaA, TeamId.Player);
             Tablero.FijarDueno(ReglasDeDominio.BanderaB, TeamId.Player);
             Tablero.FijarDueno(ReglasDeDominio.BanderaD, TeamId.Enemy);
@@ -153,6 +188,7 @@ namespace SP.Estandarte
                 capturasPedidas > 0 ? capturasPedidas : AjustesDeBandera.CapturasPorRonda,
                 rondasPedidas > 0 ? rondasPedidas : AjustesDeBandera.RondasParaGanar,
                 segundosPedidos > 0f ? segundosPedidos : AjustesDeBandera.MinutosPorRonda * 60f);
+            Partida.VentajaEnEmpate = UnityEngine.Random.value < 0.5f ? TeamId.Player : TeamId.Enemy;   // con semilla, se repite
             Partida.Tomada += AlTomar;
             Partida.Soltada += AlSoltar;
             Partida.Devuelta += AlDevolver;
@@ -164,6 +200,9 @@ namespace SP.Estandarte
             porVolver.Clear();
             reforzados.Clear();
             Caidos[0] = Caidos[1] = 0;
+            Robos[0] = Robos[1] = 0;
+            SegundosJugados = MayorSequia = ultimaNovedad = 0f;
+            novedades = 0;
             for (int i = 0; i < 2; i++) { ordenes[i].Clear(); indiceDeCompra[i] = 0; }
             ActualizarPuntos();
         }
@@ -187,6 +226,7 @@ namespace SP.Estandarte
             if (dt <= 0f || Partida.Fase == FaseDeBandera.Terminada) return;
             Juntar();
             Partida.Tick(dt, gente);
+            Medir(dt);
             ActualizarPuntos();
             if (Partida.Fase != FaseDeBandera.Terminada)
             {
@@ -207,6 +247,15 @@ namespace SP.Estandarte
             MostrarBanderas();
             ActualizarTexto();
             if (Automatico && Application.isPlaying && (Application.isBatchMode || pilotoEnVivo)) SoltarElManejado();
+        }
+
+        void Medir(float dt)
+        {
+            SegundosJugados += dt;
+            int n = Robos[0] + Robos[1] + Partida.Devoluciones(TeamId.Player) + Partida.Devoluciones(TeamId.Enemy)
+                  + Partida.CapturasTotales(TeamId.Player) + Partida.CapturasTotales(TeamId.Enemy);
+            if (n != novedades || Partida.Fase == FaseDeBandera.Intermedio) { novedades = n; ultimaNovedad = SegundosJugados; }
+            MayorSequia = Mathf.Max(MayorSequia, SegundosJugados - ultimaNovedad);
         }
 
         // ---------------------------------------------------------------- gente
@@ -237,8 +286,11 @@ namespace SP.Estandarte
                 var s = todos[i];
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null) continue;
                 porId[s.Id] = s;
-                if (s.Team == TeamId.Enemy && s.Health.IsAlive && reforzados.Add(s.Id))
-                    s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
+                if (s.Health.IsAlive && reforzados.Add(s.Id))
+                {
+                    if (s.Brain != null) s.Brain.ConfigurarAlcances(VisionDeSoldado, AtaqueDeSoldado);
+                    if (s.Team == TeamId.Enemy) s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * aguanteDelRival), aguanteDelRival);
+                }
                 gente.Add(new Participante { Id = s.Id, Bando = s.Team, Posicion = s.transform.position - Vector3.up * SoldierMotor.PivoteSobrePiso, Apto = s.Health.IsAlive && APie(s) });
             }
         }
@@ -340,7 +392,7 @@ namespace SP.Estandarte
             var tipo = TipoDeCompra.Fusilero;
             foreach (var u in Tienda.Unidades)
                 if (u.Soldado == s && u.Item.Categoria == CategoriaDeCompra.Soldado) { tipo = u.Tipo; break; }
-            porVolver.Add(new Caido { Bando = s.Team, Tipo = tipo, Resta = ReglasDeBandera.SegundosDeReaparicion });
+            porVolver.Add(new Caido { Quien = s, Bando = s.Team, Tipo = tipo, Resta = ReglasDeBandera.SegundosDeReaparicion });
         }
 
         void TickReaparicion(float dt)
@@ -348,11 +400,23 @@ namespace SP.Estandarte
             for (int i = porVolver.Count - 1; i >= 0; i--)
             {
                 var c = porVolver[i];
+                // Lo reanimaron (medico, rescate, escuadra en calma): ya volvio; sin reemplazo, o habria dos.
+                if (c.Quien != null && c.Quien.Health.IsAlive) { porVolver.RemoveAt(i); continue; }
                 c.Resta -= dt;
                 if (c.Resta > 0f) { porVolver[i] = c; continue; }
                 porVolver.RemoveAt(i);
                 Volver(c.Bando, c.Tipo);
+                Retirar(c.Quien);
             }
+        }
+
+        // El cuerpo de quien ya tiene reemplazo deja de poder reanimarse (inactivo no cuenta como caido).
+        static void Retirar(Soldier cuerpo)
+        {
+            if (cuerpo == null || cuerpo.Health.IsAlive) return;
+            var drv = PlayerInputDriver.Activo;
+            if (drv != null && drv.enabled && drv.Brain != null && drv.Brain.Current == cuerpo) return;
+            cuerpo.gameObject.SetActive(false);
         }
 
         void Volver(TeamId bando, TipoDeCompra tipo)
@@ -390,6 +454,7 @@ namespace SP.Estandarte
 
         void AlTomar(TeamId e, int id)
         {
+            Robos[(int)ReglasDeBandera.Rival(e)]++;
             Economia.Subsidiar(ReglasDeBandera.Rival(e), ReglasDeBandera.PremioTomar);
             Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e));
             SP.Sonido.SonidosDeBandera.Tomada(e == TeamId.Player);
@@ -426,7 +491,8 @@ namespace SP.Estandarte
         {
             var caidos = porVolver.ToArray();
             porVolver.Clear();
-            foreach (var c in caidos) Volver(c.Bando, c.Tipo);
+            foreach (var c in caidos)
+                if (c.Quien == null || !c.Quien.Health.IsAlive) { Volver(c.Bando, c.Tipo); Retirar(c.Quien); }
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
             {
                 ordenes[(int)bando].Clear();

@@ -1,0 +1,10 @@
+@clase=Objetivo
+celdas_y_rehenes-01|1601|E:tipo=jaula;techo=plano;rehen=sentado;extra=candado;accion=liberar;estados=2;efecto=captura|D:ancho=1.8;alto=1.9;vida=200;radio=2;texto=Liberar_rehen|C:paleta=Oliva;nombre=Jaula de Campaña|jaula
+celdas_y_rehenes-02|1602|E:tipo=redonda;techo=cupula;rehen=parado;extra=nada;accion=abrir;estados=3;efecto=captura|D:ancho=1.6;alto=1.9;vida=150;radio=2;texto=Abrir_jaulon|C:paleta=Arena;nombre=Pajarera|jaula
+celdas_y_rehenes-03|1603|E:tipo=muro;techo=puas;rehen=sentado;extra=nada;accion=forzar;estados=3;efecto=captura|D:ancho=2.0;alto=2.0;vida=600;radio=2;texto=Forzar_celda|C:paleta=Gris;nombre=Calabozo del Fortin|celda,estructura
+celdas_y_rehenes-04|1604|E:tipo=colgante;techo=punta;rehen=arrodillado;extra=nada;accion=bajar;estados=4;efecto=captura|D:ancho=1.3;alto=1.4;vida=120;radio=2;texto=Bajar_jaula|C:paleta=MetalOscuro;nombre=Horca de Hierro|jaula
+celdas_y_rehenes-05|1605|E:tipo=silla;techo=abierto;rehen=sentado;extra=bomba;accion=desarmar;estados=3;efecto=explosion|D:ancho=1.4;vida=100;radio=4;texto=Desarmar_carga|C:paleta=Gris;nombre=Silla Contrarreloj|rehen
+celdas_y_rehenes-06|1606|E:tipo=contenedor;techo=plano;rehen=arrodillado;extra=candado;accion=romper;estados=2;efecto=senal|D:ancho=1.9;alto=1.8;vida=500;radio=2;texto=Romper_candado|C:paleta=Rojo;nombre=Carga Humana|contenedor,estructura
+celdas_y_rehenes-07|1607|E:tipo=cepo;techo=abierto;rehen=arrodillado;extra=nada;accion=soltar;estados=2;efecto=captura|D:ancho=1.3;vida=150;radio=1.5;texto=Soltar_cepo|C:paleta=MaderaOscura;nombre=Cepo del Pueblo|cepo
+celdas_y_rehenes-08|1608|E:tipo=poste;techo=abierto;rehen=parado;extra=reflector;accion=desatar;estados=2;efecto=captura|D:ancho=1.6;alto=2.2;vida=100;radio=1.5;texto=Desatar|C:paleta=Negro;nombre=Poste Vigilado|rehen
+celdas_y_rehenes-09|1609|E:tipo=pozo;techo=abierto;rehen=arrodillado;extra=reflector;accion=rescatar;estados=4;efecto=captura|D:ancho=1.5;vida=300;radio=2;texto=Rescatar|C:paleta=Laton;nombre=Pozo de Arena|pozo

@@ -1,0 +1,38 @@
+// Herramienta temporal de auditoria A11 (no se versiona): cuantos prefabs Mil se confunden SOLO por forma (sin mirar el comportamiento declarado).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using SP.Mil.Piezas.Modelo;
+using SP.Mil.Piezas.Vista;
+public static class SoloFormaA11
+{
+    public static void Medir()
+    {
+        var sb = new StringBuilder("id\tse_confunde_con\tmisma_familia\tdiferencias_de_comportamiento\n");
+        var previos = new List<(FichaDePieza f, Descriptor d, string[] c)>();
+        int total = 0, confundidos = 0, otraFamilia = 0;
+        try
+        {
+            foreach (var f in CatalogoDePiezas.Actual.Todos)
+            {
+                total++;
+                var d = Descriptor.De(RegistroDeFamilias.Planear(f)); var c = Comportamiento.Vector(f);
+                foreach (var q in previos)
+                    if (Descriptor.SeConfunden(d, q.d))
+                    {
+                        confundidos++; bool misma = q.f.Familia == f.Familia; if (!misma) otraFamilia++;
+                        sb.Append(f.Id).Append('\t').Append(q.f.Id).Append('\t').Append(misma ? "si" : "no").Append('\t').Append(Comportamiento.Diferencias(c, q.c)).Append('\n');
+                        break;
+                    }
+                previos.Add((f, d, c));
+            }
+            sb.Append($"# total={total} confundidos_por_forma={confundidos} con_otra_familia={otraFamilia}\n");
+        }
+        catch (Exception e) { sb.Append("# ERROR " + e + "\n"); }
+        Directory.CreateDirectory("Logs"); File.WriteAllText("Logs/a11_solo_forma.tsv", sb.ToString());
+        UnityEngine.Debug.Log("[A11] " + sb.ToString().Substring(Math.Max(0, sb.Length - 120)));
+        EditorApplication.Exit(0);
+    }
+}

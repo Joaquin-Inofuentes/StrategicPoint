@@ -86,7 +86,7 @@ namespace SP.Zombis
                 l.sharedMaterial = mat; l.widthMultiplier = 0.018f; l.positionCount = 2; l.enabled = false;
                 trazos[i] = l;
             }
-            foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
+            foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
             Nivel.AlAvisar += Hud.Cartel;
             Nivel.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);

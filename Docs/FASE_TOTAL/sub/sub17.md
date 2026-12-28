@@ -1,46 +1,81 @@
 # sub17 · historia de la campaña militar
 
-## Hecho
-- `-conhistoria`: la historia sale aunque maneje `-bot` (para el video; lo tiene que agregar sub21 a su comando). Borra las marcas de "visto" al arrancar.
-- Una escena queda vista recién al terminarla (mirada o saltada). Si el juego se cierra a la mitad, vuelve a salir.
-- Durante la escena se apaga `PlayerInputDriver` y se libera el cursor.
-- Escenas, radio y espera tras la victoria usan segundos reales (y el paso del video si `captureFramerate > 0`): a 2x la radio pisaba el cartel de inicio de nivel.
-- Fuentes del juego desde el arranque; el cuerpo del texto va en la de lectura (antes el gestor de fuentes le ponía la de títulos a los 0,25 s).
-- Fichas del diario más grandes (16 de referencia) y sin achique.
-- Pruebas nuevas: COH-HIST-06 (nada se sale de subtítulo, radio ni diario, con control negativo), 07 (cada personaje en 3 capítulos o más),
-  08 (saltar deja el mismo estado), 09 (guardado y `-conhistoria`).
+## La campaña (12 capítulos, mismos 6 personajes)
+0 Prólogo · 1 Nivel 1 · 2 **Moto** · 3 Nivel 2 · 4 **Playa de maniobras** · 5 Nivel 3 · 6 **Lancha** · 7 Nivel 4 · 8 **Ojo del temporal** ·
+9 **Helicóptero** · 10 Nivel 5 · 11 El cruce. Cada uno con escena de entrada y de cierre, 2 avisos de radio (el prólogo 1) y página de diario.
+- El diario tiene "JUGAR ESTE CAPITULO" (mismo `SceneLoader.Cargar` que usan los menús) y "VER EL FINAL".
+- Cuatro finales, cada uno con escena propia (fondo, texto y voces distintas) tras el cierre del cruce. Dependen de las bajas de la
+  escuadra (niveles 1 a 5) y de las derrotas o caídas en toda la campaña (hasta 2 / más de 2).
+- Guardado: capítulo en curso y radio ya dicha; reintentar y CONTINUAR los retoman.
+- Una escena queda vista al terminarla. Todo corre con segundos reales.
 
-- Cuatro finales (A02-66) según dos cosas medidas: bajas propias de la escuadra en los capítulos 1 a 5 (ninguna / alguna) y derrotas en
-  los capítulos 1 a 6 (hasta 2 / más de 2). Se agregan como epílogo al cierre del cruce y el diario muestra cuál salió.
-- Guardado de la historia (A02-66): capítulo en curso y avisos de radio ya dichos; reintentar y CONTINUAR los retoman, entrar desde el
-  menú empieza de cero. El punto de control de la misión sigue siendo el del juego. El diario abre en el capítulo en curso.
+## Para sub16: unificar nombres en los textos de `S/Secuencias` (el guion ya usa este elenco)
+| Hoy en la misión | Pasa a ser |
+|---|---|
+| CENTRAL (moto) | Cmte. Aldana |
+| VERA (moto) | Sgto. Vega ("¡Es Vega!" en la línea del guardia) |
+| GUARDIA (moto) | Tadeo Ríos |
+| OCHOA (lancha) | Cmte. Aldana |
+| PIÑEIRO (lancha) | Cabo Kes (maneja la lancha) |
+| CAPITÁN LUNA (helicóptero) | Cmte. Aldana |
+| SOSA (helicóptero) | Cabo Kes (vuela) |
 
-- Rótulos en mayúsculas sin tilde (R11).
+Además, para que el relato coincida: la lancha persigue los **códigos de las repetidoras** (hoy "códigos del radar") y los tres camiones
+llevan **el equipo de Tadeo para la antena** (hoy "turbinas de repuesto").
+
+## Para sub21: la historia en el video (A07-13)
+`-conhistoria` solo funciona en el ejecutable **con ventana, sin `-batchmode`** (en batch la historia no existe):
+`StrategicPoint.x86_64 -screen-width 960 -screen-height 540 -screen-fullscreen 0 -bot <mision> -conhistoria`
+(o junto con `-secuenciaauto <dir>` / `-ambauto <dir>`). Borra las marcas de "visto" al arrancar. Las escenas avanzan solas
+(unos 9 s por línea); respetan `Time.captureDeltaTime`. El Nivel 1 espera además una tecla al final de su intro propia.
+
+## Auditoría A07 (según el resumen del coordinador; el informe no estaba en la rama)
+| id | estado | prueba o motivo |
+|---|---|---|
+| A07-01 | arreglado, salvo los nombres dentro de las misiones | Recorrido: 12/12 en orden; TOT-HIS-CAMPANA. Falta que sub16 cambie los nombres (tabla de arriba) |
+| A07-03 | arreglado | TOT-HIS-CAMPANA, GUION y SALTAR; la historia en partida: `JugarCampana` |
+| A07-04 | arreglado | Los avisos van por nombre de fase ("cargas", "asegurar", "huir", "tomar", "resistir"); TOT-HIS-GUION comprueba que existan |
+| A07-05 | arreglado | TOT-HIS-FINALES |
+| A07-13 | instrucciones dadas | Ver arriba; no probado con un ejecutable |
 
 ## Auditoría A02
 | id | estado | prueba o motivo |
 |---|---|---|
-| A02-65 | sigue | La historia son escenas sobre las misiones que ya existían; no hay campaña nueva con mecánicas propias (§11) |
-| A02-66 | arreglado en parte | Finales: TOT-HIS-FINALES. Guardado: TOT-HIS-GUARDADO. Sin hacer: TOT-HIS-CAMPANA (ningún bot juega los 7). "Civiles evacuados" no existe en estas misiones: se usan las derrotas |
-| A02-67 | en parte | La búsqueda por cuadro la quitó sub08 (suite en verde). La radio sigue saliendo casi toda por tiempo |
-| A02-82 | arreglado (sub08) | Suite exit 0 con `coord-total` integrada |
-| A02-76 | no aplica | Efectos de transición: los da el módulo de efectos (sub18); TOT-VFX-HISTORIA pasa |
+| A02-65 | en parte | Campaña de 12 capítulos que reúne vehículos y clima; usa las misiones existentes, no las 7 nuevas del plan §11 |
+| A02-66 | arreglado | TOT-HIS-FINALES, GUARDADO y CAMPANA. "Civiles evacuados" no existe en las misiones: se usan derrotas |
+| A02-67 | en parte | Sin búsqueda por cuadro; la radio sale por tiempo salvo 5 avisos por fase |
+| A02-82 | arreglado | Suite exit 0 |
+| A02-76 | no aplica | Efectos: sub18 |
 
-## Medido (2026-12-27, con `claude/coord-total` c922e2a3 integrada)
-- Coherencia completa: 354 OK, 0 fallas. Suite: exit 0.
-- Play en el Editor (batch con gráficos, sonda temporal no versionada): escena de entrada y cierre de los 7 capítulos, derrota y
-  reintento en el Nivel 3 (cuenta la derrota y no repite la radio), final "Nadie atrás" y su página del diario.
-  En una corrida anterior: Esc sin abrir la pausa, radio en las 7 misiones, botón SALTAR. Capturas en `sub17_capturas/`.
+## Cómo se prueba
+- `ChecksTotal.CorrerTodos -tot TOT-HIS`, `ChecksCoherencia.CorrerTodos -coh COH-HIST`.
+- En Play, la campaña entera (unos 7 min): `XVFB=1 Tools/Linux/unity_cola.sh campana -executeMethod SP.EditorTools.JugarCampana.Correr -historiaauto <carpeta>`.
+  Las misiones en vehículo y las de clima las juegan sus pilotos; en las de escuadra la victoria se fuerza. Capturas: `sub17_capturas/`.
+
+## Medido (2026-12-27)
+- Con `claude/coord-total` integrada (merge 3638729c): suite exit 0. Recorrido en Play: 12/12 capítulos, 0 fallas.
+- Coherencia completa: 404 OK y 4 fallas fuera de historia: TOT-BES-RESPUESTA (bestiario) y TOT-DDA-ACERCA, -BANDA y -JUSTA
+  (la tabla de calibración es de otras ganancias). No se corrieron sobre `coord-total` sola. Todas las COH-HIST y TOT-HIS pasan.
 
 ## Sin verificar
 - En un build del jugador (el build Linux no terminó en 2 h compilando shaders).
 - El sonido no se escuchó.
-- El director no existe en batch, así que la sonda lo creó por reflexión; su arranque normal (`Crear`) lo cubren COH-HIST-03 y 09.
-- Las victorias y derrotas de la sonda se forzaron (`ShowVictory`, `ShowDefeat`): no se ganó ninguna misión jugando.
-- Los otros tres finales y "CONTINUAR" desde el menú: solo por pruebas (TOT-HIS-FINALES y GUARDADO).
+- Las misiones de escuadra no se ganaron jugando. Los finales distintos de "Nadie atrás" no se vieron en Play.
+- La radio no tapa el HUD: medido en 640x480; las capturas de las misiones en vehículo y clima no muestran su HUD.
+- El recorrido con fotos tomadas desde la cámara de la misión cerró el Editor tres veces (fallo nativo); se quitó esa foto y no volvió a pasar.
 
 ## Archivos ajenos o compartidos
 - `S/Presentation/PauseController.cs`: una línea en `Update`, para que el [Esc] que salta la escena no abra además la pausa.
+- `S/Ambiente/Demo/NivelAmbiente.cs` (sub12): en `Update`, no atender teclas con una escena de historia delante ([Esc], [Enter] y [R] salían del nivel).
 
 ## Visto de paso (no es de la historia)
 - `Core/SesionLog.LineaSoldado`: `MissingReferenceException` al cambiar de escena.
+
+## A10-01 · largo de vías y temporal (decidido, implementa sub12)
+- Temporal: 5 bidones y aguantar 75 s (189 s con bot, medido por sub12).
+- Vías: 4 balizas, helicóptero con 1100 y segunda fase "desviar el tren de munición" (2 palancas de agujas cruzando las vías, sostener la
+  cabina unos 40 s, salir por el norte). Objetivo 2-3 min; sin hacer ni medir todavía.
+- Aplicado por sub12 en 306a5dcd (rama claude/sub12-clima): temporal 189 s y vías 174 s con bot (medido por sub12).
+- Historia: entrada, radio y cierre de vías cuentan las palancas y la cabina. No probado junto con 306a5dcd en esta rama.
+- El clip de historia entregado es anterior: si se regraba, vías dura unos 2 min más y el clip pasa de 240 s.
+

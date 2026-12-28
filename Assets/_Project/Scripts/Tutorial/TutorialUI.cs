@@ -41,7 +41,7 @@ namespace SP.Tutorial
         public RectTransform Panel => panel;
         // Panel translucido: lo pide un paso cuando el panel taparia lo que hay que mirar.
         public bool Compacto;
-        public const float AlfaCompacto = 0.3f;
+        public const float AlfaCompacto = 0.65f;
         CanvasGroup grupoDelPanel;
 
         public static TutorialUI Crear(Transform canvas)

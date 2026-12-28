@@ -103,3 +103,18 @@ en cada cambio. Las tablas ocupan unos MB, se arman una vez.
 - `UI/Modos/CatalogoDeModos.cs` (sub04): nombre y descripcion del modo.
 - `Tutorial/Modos/ModoMoba.cs` (sub07): titulo y teclas 1-4. Faltan pasos para tren, convoy y relevo (para sub07).
 - `Tools/Moba/` (nuevo). Usa sin modificar `Ai/Goap/Planificador.cs`.
+
+## Video
+`Video/moba.mp4` (386 s, 960x540, 12 fps, sonido -26 dB de media), `moba.log.txt` (485 lineas [GOAP], 0 errores), `moba.tsv`.
+Tramo para el montaje: 150-235 s. Build a2457f9c. El piloto es `Assets/ZzGrabador/GrabadorMoba.cs` (`-bot moba`): elige a Aguja,
+compra, deja jugar al bot, releva hacia la accion y salta el cartel de primeros pasos a los 22 s. No llega al final de la
+partida (tope 6 min): bajas 4-1, torres 0-0, convoyes 2-0.
+
+## A08-02 (basura por cuadro)
+Las causas citadas (A* que reserva por pedido, lambdas con captura, HUD rearmado, `Clone` de rutas) estan corregidas en esta
+rama. Medido con `MedirEscenas` (Editor sin dibujar, un paso por cuadro), no con la herramienta del auditor:
+| | antes (sin sub06) | con sub06 | ahora |
+|---|---|---|---|
+| sistemas nuevos, B/cuadro | 18.473 | 603 | 0 |
+| cuadro entero, p50 | (media 18.532) | 98 | 34 |
+No medi en el player ni con varios pasos por cuadro, asi que los 166 KB del auditor no los reproduje.

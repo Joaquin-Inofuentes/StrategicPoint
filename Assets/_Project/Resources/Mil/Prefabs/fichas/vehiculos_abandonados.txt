@@ -1,0 +1,10 @@
+@clase=Destructible
+vehiculos_abandonados-01|1501|E:carroceria=sedan;capo=abierto;accion=desguazar;estados=2;efecto=municion|D:texto=Saquear_guantera;usos=1;vida=180;radio=3;cantidad=20|C:paleta=Azul;nombre=Sedan averiado|auto,estructura
+vehiculos_abandonados-02|1502|E:carroceria=hatch;puerta=abierta;ruedas=sin_delanteras;accion=desarmar;estados=2;efecto=vida|D:texto=Arrancar_puerta;usos=1;vida=140;radio=3;cantidad=25|C:paleta=Verde;nombre=Compacto sobre ladrillos|auto,estructura
+vehiculos_abandonados-03|1503|E:carroceria=pickup;carga=barriles;accion=detonar;estados=2;efecto=explosion|D:texto=Perforar_tanque;usos=1;vida=220;radio=7;cantidad=120|C:paleta=Arena;nombre=Camioneta de bidones|auto,explosivo,estructura
+vehiculos_abandonados-04|1504|E:carroceria=furgon;accion=desvalijar;estados=2;efecto=municion|D:texto=Desvalijar_furgon;usos=1;vida=260;radio=3;cantidad=45|C:paleta=Blanco;nombre=Furgon saqueado|auto,estructura
+vehiculos_abandonados-05|1505|E:carroceria=camion;carga=cajas;puerta=abierta;accion=despedazar;estados=2;efecto=municion|D:texto=Romper_carga;usos=1;vida=420;radio=4;cantidad=60|C:paleta=Oliva;nombre=Camion de reparto varado|camion,estructura
+vehiculos_abandonados-06|1506|E:carroceria=bus;accion=desmantelar;estados=2;efecto=senal|D:texto=Desmantelar_colectivo;usos=1;vida=500;radio=12;cantidad=0|C:paleta=Naranja;nombre=Colectivo detenido|bus,estructura
+vehiculos_abandonados-07|1507|E:carroceria=tractor;accion=desguazar;estados=2;efecto=senal|D:texto=Desguazar_tractor;usos=1;vida=300;radio=10;cantidad=0|C:paleta=Rojo;nombre=Tractor olvidado|campo,estructura
+vehiculos_abandonados-08|1508|E:carroceria=sedan;postura=volcado;accion=incendiar;estados=2;efecto=explosion|D:texto=Encender_fuga;usos=1;vida=120;radio=6;cantidad=100|C:paleta=Amarillo;nombre=Vuelco de avenida|auto,explosivo,estructura
+vehiculos_abandonados-09|1509|E:carroceria=rural;carga=equipaje;ruedas=falta_una;postura=hundido;accion=destripar;estados=2;efecto=vida|D:texto=Forzar_valijas;usos=1;vida=200;radio=3;cantidad=30|C:paleta=Cuero;nombre=Rural de los evacuados|auto,estructura

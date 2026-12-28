@@ -1,0 +1,79 @@
+// Arnes sin Unity: carga el catalogo de disco, mide en CPU y lista variantes y fallas. Lo compila medir.py.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using SP.Mil.Fx.Modelo;
+using SP.Mil.Fx.Vista;
+
+public sealed class FuenteDeDisco : IFuenteDeFichas
+{
+    public static string Raiz;
+    public string Leer(string nombre)
+    {
+        var r = Path.Combine(Raiz, "Assets/_Project/Resources/Mil/Vfx", nombre + ".txt");
+        return nombre != "conteo" && File.Exists(r) ? File.ReadAllText(r) : null;
+    }
+}
+
+public static class Programa
+{
+    public static int Main(string[] args)
+    {
+        FuenteDeDisco.Raiz = args[0];
+        var pedidas = new HashSet<string>(args.Skip(1));
+        var cat = CatalogoFx.Cargar(new FuenteDeDisco());
+        var todos = cat.Todos;
+        var desc = new DescriptorFx[todos.Count];
+        var calidad = new List<string>[todos.Count];
+        Parallel.For(0, todos.Count, i =>
+        {
+            var f = todos[i];
+            try
+            {
+                var receta = (FamiliaFx)Activator.CreateInstance(cat.Receta(f.Familia).GetType());
+                calidad[i] = Medicion.Calidad(f);
+                desc[i] = Medicion.DescriptorEnCpu(f, receta);
+                if (desc[i].Vacio[1]) calidad[i].Add("no se ve nada en t=40 % (saldria vacio en el atlas)");
+            }
+            catch (Exception e) { calidad[i] = new List<string> { "excepcion: " + e.Message }; }
+        });
+        var buenos = new List<DescriptorFx>();
+        for (int i = 0; i < todos.Count; i++) if (calidad[i].Count == 0) buenos.Add(desc[i]);
+        var variantes = DescriptorFx.Variantes(buenos);
+        var estrictas = DescriptorFx.Variantes(buenos, true);
+        var firmas = new Dictionary<string, string>();
+        var errores = new List<string>(cat.Errores);
+        for (int i = 0; i < todos.Count; i++)
+        {
+            var f = todos[i];
+            if (firmas.TryGetValue(f.Firma, out var otro)) errores.Add(f.Id + ": misma firma E que " + otro);
+            else firmas[f.Firma] = f.Id;
+        }
+        foreach (var fam in cat.Familias) if (cat.Familia(fam).Count > 15) errores.Add(fam + ": mas de 15");
+
+        bool Mia(string fam) => pedidas.Count == 0 || pedidas.Contains(fam);
+        foreach (var e in errores) if (pedidas.Count == 0 || pedidas.Any(e.Contains)) Console.WriteLine("ERROR " + e);
+        for (int i = 0; i < todos.Count; i++)
+        {
+            var f = todos[i];
+            if (!Mia(f.Familia)) continue;
+            if (calidad[i].Count > 0) Console.WriteLine("FALLA " + f.Id + ": " + string.Join("; ", calidad[i]));
+            else if (variantes.TryGetValue(f.Id, out var con)) Console.WriteLine("VARIANTE " + f.Id + " se confunde con " + con);
+            else if (estrictas.TryGetValue(f.Id, out var parecido)) Console.WriteLine("SOLO-DENSIDAD " + f.Id + " tiene la misma forma que " + parecido);
+        }
+        foreach (var fam in pedidas)
+        {
+            var l = cat.Familia(fam);
+            if (l.Count == 0) { Console.WriteLine("ERROR la familia '" + fam + "' no cargo (falta clase, atributo o fichas)"); continue; }
+            int mal = 0, va = 0;
+            for (int i = 0; i < todos.Count; i++)
+                if (todos[i].Familia == fam) { if (calidad[i].Count > 0) mal++; else if (variantes.ContainsKey(todos[i].Id)) va++; }
+            Console.WriteLine($"{fam}: {l.Count} candidatos, {l.Count - mal - va} distintos, {va} variantes, {mal} fallan");
+        }
+        int fallan = calidad.Count(c => c.Count > 0);
+        Console.WriteLine($"TOTAL (CPU, orientativo): candidatos={todos.Count} distintos={buenos.Count - variantes.Count} variantes={variantes.Count} estrictos={buenos.Count - estrictas.Count} fallan={fallan} familias={cat.Familias.Count} errores={errores.Count}");
+        return 0;
+    }
+}

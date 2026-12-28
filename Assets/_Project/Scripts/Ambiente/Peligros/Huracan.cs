@@ -36,6 +36,8 @@ namespace SP.Ambiente
         public int Rafagas { get; private set; }
 
         float reloj, total, relampago, trueno = -1f, sinOjo = 1f, proximaBusqueda;
+        int paso;
+        readonly System.Collections.Generic.Dictionary<Health, Vector3> tramos = new System.Collections.Generic.Dictionary<Health, Vector3>();
         int enTanda;
         readonly System.Collections.Generic.List<Health> cuerpos = new System.Collections.Generic.List<Health>();
         ParticleSystem lluvia, hojas;
@@ -183,9 +185,20 @@ namespace SP.Ambiente
                 cuerpos.Clear(); cuerpos.AddRange(Afectables.EnCaja(Centro, new Vector3(Tamano.x * 0.5f, Tamano.y, Tamano.z * 0.5f), Quaternion.identity, alcanzados));
             }
             float empuje = Fase == FaseDelHuracan.Ojo ? 0f : Mathf.Lerp(EmpujeBase, EmpujeDeRafaga, Intensidad);
+            if (empuje <= 0f) tramos.Clear();
             if (empuje > 0f && SP.Red.Sesion.TengoAutoridad)   // un cliente solo ve la tormenta
+            {
+                paso++;
+                int tandas = Afectables.Tandas(cuerpos.Count);
                 foreach (var h in cuerpos)
-                    if (h != null && h.IsAlive && Expuesto(h.transform.position) && !ACubierto(h)) Afectables.Mover(h, d * (empuje * dt));
+                {
+                    if (h == null || !h.IsAlive) continue;
+                    // A cubierto se mira en el turno de cada cuerpo; el resto de los pasos sigue el tramo ya validado.
+                    bool turno = tandas <= 1 || h.TryGetComponent<CharacterController>(out _) || Afectables.LeToca(h, paso, tandas);
+                    if (turno && (!Expuesto(h.transform.position) || ACubierto(h))) { tramos.Remove(h); continue; }
+                    Afectables.Arrastrar(h, d * (empuje * dt), paso, tandas, tramos);
+                }
+            }
 
             relampago -= dt;
             if (relampago <= -7f - (float)azar.NextDouble() * 6f) { relampago = 0.35f; trueno = 0.9f; }

@@ -47,6 +47,8 @@ namespace SP.Ambiente
         AudioSource voz;
         bool armado;
         protected Transform escenario;
+        // Marcas luminosas de la zona de llegada: con el cartel de fin el jugador esta parado encima y tapan la pantalla.
+        public readonly List<GameObject> MarcasDeLlegada = new List<GameObject>();
 
         public abstract string TextoDelObjetivo();
         protected abstract void Construir();
@@ -78,6 +80,8 @@ namespace SP.Ambiente
             Camara.fieldOfView = 75f; Camara.nearClipPlane = 0.08f; Camara.farClipPlane = 400f;
             cam.AddComponent<AudioListener>();
             Construir();
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            foreach (var id in new[] { "disparo", "alerta", "trueno", "explosion", "bocina" }) KitDeAmbiente.Sonido(id);
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = RenderSettings.fogColor;
             var j = new GameObject("Jugador");
             j.transform.SetParent(transform, false);
@@ -222,6 +226,7 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
             SP.Sonido.SonidosDeAmbiente.Fin(true);
             SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
@@ -297,7 +302,7 @@ namespace SP.Ambiente
 
         void Update()
         {
-            if (Automatico) return;
+            if (Automatico || SP.Historia.EscenaDeHistoria.CapturaEsc) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {

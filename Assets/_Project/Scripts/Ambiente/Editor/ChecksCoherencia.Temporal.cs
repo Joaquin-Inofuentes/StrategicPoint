@@ -228,6 +228,9 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelVias>(out var n);
             if (f == null && n.Trenes.Sum(t => t.Pasadas) == 0) f = "no paso ningun tren";
             if (f == null && n.Heli.TirosHechos == 0) f = "el helicoptero no disparo";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
+            if (f == null && (n.Palancas < 2 || !n.CabinaAsegurada)) f = "se gano sin desviar el tren";
+            if (f == null && n.Tiempo < 120f) f = $"capitulo demasiado corto: {n.Tiempo:0} s (A10-01: 2 minutos o mas)";
             LimpiarPeligros();
             return f;
         }
@@ -238,6 +241,8 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelTemporal>(out var n);
             if (f == null && n.Huracan.Rafagas == 0) f = "no hubo rafagas";
             if (f == null && n.BalasDesviadas == 0) f = "el viento no desvio balas";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
+            if (f == null && n.Tiempo < 120f) f = $"capitulo demasiado corto: {n.Tiempo:0} s (A10-01: 2 minutos o mas)";
             LimpiarPeligros();
             return f;
         }

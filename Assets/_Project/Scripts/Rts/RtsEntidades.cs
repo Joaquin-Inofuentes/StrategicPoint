@@ -19,8 +19,10 @@ namespace SP.Rts
         static readonly System.Collections.Generic.Dictionary<Renderer, bool> rombos = new System.Collections.Generic.Dictionary<Renderer, bool>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OlvidarRombos() => rombos.Clear();
+        protected virtual bool ConRombo => false;
         bool EsRombo(Renderer r)
         {
+            if (!ConRombo) return false;   // soldados y edificios no tienen: ni se leen nombres
             if (rombos.TryGetValue(r, out var es)) return es;
             for (var t = r.transform; t != null && t != Raiz; t = t.parent) if (t.name == "RomboTanque") { es = true; break; }
             return rombos[r] = es;
@@ -62,6 +64,7 @@ namespace SP.Rts
         public bool Armada;                      // ya se le puso el arsenal (despues de SoldierLook)
         public int PatrullasCumplidas;
 
+        protected override bool ConRombo => Vehiculo != null;
         public FichaDeUnidad Ficha => RtsCatalogo.De(Tipo);
         public override string Nombre => Ficha.Nombre;
         public override bool Viva => Vehiculo != null ? !Vehiculo.IsDestroyed : base.Viva;

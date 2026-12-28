@@ -41,8 +41,9 @@ namespace SP.Operacion
         float proximoRepaso;
         readonly List<(float d, int i)> cercanos = new List<(float, int)>();
 
-        public static CivilesDeAmbiente Actual { get; private set; }   // [VIDA-CIV] para compartir el tope de gente activa
         void Awake() { Preparar(); }
+        // [integracion] acceso sin busqueda global de escena (lo consulta Vida/Civiles).
+        public static CivilesDeAmbiente Actual { get; private set; }
         void OnEnable() { Actual = this; Preparar(); proximoRepaso = 0f; }
         void OnDisable() { if (Actual == this) Actual = null; }
 

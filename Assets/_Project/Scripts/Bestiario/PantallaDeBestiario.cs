@@ -95,6 +95,7 @@ namespace SP.Bestiario
             Pintar(soldados, NeutralesDeBestiario.Activo);
             Boton("VerDesfile", "VER EL DESFILE", 0.59f, 0.03f, 0.7f, 0.11f, 16, () => SceneLoader.Cargar(DesfileDeBestiario.Escena));
             var v = Boton("Volver", "VOLVER", 0.72f, 0.03f, 0.9f, 0.11f, 16, () => { Destroy(gameObject); volver?.Invoke(); });
+            SP.Vida.Plaga.PantallaDePlaga.Boton(transform);   // [vida-zombis]
             ElegirFamilia(0);
             SP.UI.UiKit.Elegir(familias[0]);
         }

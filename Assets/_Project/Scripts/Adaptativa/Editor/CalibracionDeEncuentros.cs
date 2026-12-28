@@ -24,11 +24,13 @@ namespace SP.EditorTools
     // habilidad fija manejan a TODA la escuadra (su IA queda Anulada): cambian error de punteria, tiempo de reaccion y uso de cobertura.
     //   unity_cola.sh calibrar -nographics -executeMethod SP.EditorTools.CalibracionDeEncuentros.Correr
     //       [-encuentro nivel3|operacion|dominio] [-calbot novato|medio|experto] [-semillas 10] [-tope 150] [-topenivel 420]
+    //       [-solo apagada] [-salida Logs/otra.tsv]
     // Cada partida agrega una fila a Logs/adapt_campana.tsv; las que ya estan no se repiten (se puede retomar).
     [InitializeOnLoad]
     public static class CalibracionDeEncuentros
     {
-        const string Clave = "SP.Calibracion.activa", Archivo = "Logs/adapt_campana.tsv";
+        const string Clave = "SP.Calibracion.activa";
+        static string Archivo => Arg("-salida", "Logs/adapt_campana.tsv");
         const float Paso = 0.05f, Vista = 40f;
 
         sealed class Bot
@@ -76,11 +78,49 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
-            SessionState.SetInt(Clave + ".adaptativa", PlayerPrefs.GetInt(Adaptacion.Clave, 1));
-            SessionState.SetInt(Clave + ".dificultad", PlayerPrefs.GetInt(AjustesDePartida.ClaveDeDificultad, -1));
+            FijarDeFabrica();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             EditorApplication.update += Cuadro;
             EditorApplication.isPlaying = true;
+        }
+
+        // Las preferencias del Editor quedan guardadas entre corridas: las que cambian como se juega se borran (= valor de fabrica:
+        // dificultad de campania FACIL, de Dominio MEDIO, clima segun la tabla, bestiario apagado, tactica de oficiales prendida,
+        // danos de fabrica) y al salir vuelven a como estaban.
+        static readonly string[] EnterasQueCambianElJuego =
+        {
+            Adaptacion.Clave, "sp_dificultad_v2", AjustesDePartida.ClaveDeDificultad, AjustesDePartida.ClaveDeMeta, AjustesDePartida.ClaveDeMinutos,
+            SP.Ambiente.ClimaEnModos.Clave("SC_Nivel3"), SP.Ambiente.TormentaDeCuenca.Clave, SP.Bestiario.BestiarioEnCampana.Clave,
+            SP.Bestiario.NeutralesDeBestiario.Clave, SP.Ai.Goap.InterruptorGoap.Preferencia,
+        };
+        static readonly string[] DecimalesQueCambianElJuego = { "ajuste_dano_propio", "ajuste_dano_enemigo" };
+        const string SinGuardar = "no";
+
+        static void FijarDeFabrica()
+        {
+            foreach (var k in EnterasQueCambianElJuego)
+            {
+                SessionState.SetString(Clave + k, PlayerPrefs.HasKey(k) ? PlayerPrefs.GetInt(k).ToString(CultureInfo.InvariantCulture) : SinGuardar);
+                PlayerPrefs.DeleteKey(k);
+            }
+            foreach (var k in DecimalesQueCambianElJuego)
+            {
+                SessionState.SetString(Clave + k, PlayerPrefs.HasKey(k) ? PlayerPrefs.GetFloat(k).ToString("R", CultureInfo.InvariantCulture) : SinGuardar);
+                PlayerPrefs.DeleteKey(k);
+            }
+            PlayerPrefs.Save();
+        }
+
+        static void RestaurarPreferencias()
+        {
+            foreach (var k in EnterasQueCambianElJuego.Concat(DecimalesQueCambianElJuego))
+            {
+                string v = SessionState.GetString(Clave + k, SinGuardar);
+                if (v == SinGuardar) PlayerPrefs.DeleteKey(k);
+                else if (DecimalesQueCambianElJuego.Contains(k)) PlayerPrefs.SetFloat(k, float.Parse(v, CultureInfo.InvariantCulture));
+                else PlayerPrefs.SetInt(k, int.Parse(v, CultureInfo.InvariantCulture));
+            }
+            PlayerPrefs.Save();
         }
 
         static Queue<Corrida> cola;
@@ -116,7 +156,7 @@ namespace SP.EditorTools
             for (int s = 0; s < semillas; s++)
                 foreach (var e in Encuentros.Where(x => soloE.Length == 0 || x == soloE))
                     foreach (var b in Bots.Where(x => soloB.Length == 0 || x.Nombre == soloB))
-                        foreach (bool on in new[] { false, true })
+                        foreach (bool on in Arg("-solo", "") == "apagada" ? new[] { false } : new[] { false, true })
                         {
                             var c = new Corrida { Encuentro = e, Bot = b, Prendida = on, Semilla = 100 + s };
                             if (!hechas.Any(l => l.StartsWith(Fila(c), StringComparison.Ordinal))) cola.Enqueue(c);
@@ -174,6 +214,7 @@ namespace SP.EditorTools
             Adaptacion.Activada = actual.Prendida;
             Adaptacion.ForzadaEnBatch = actual.Prendida;
             AjustesDePartida.Dificultad = NivelDificultad.Medio;
+            Dificultad.Actual = NivelDificultad.Facil;   // la de fabrica; la propiedad la recuerda en memoria
             SP.Ai.AiBrain.IAPausada = false;
             RelojDeJuego.PedirEscala(1f);
             string escena = actual.Encuentro == "nivel3" ? "SC_Nivel3" : actual.Encuentro == "operacion" ? "SC_Operacion" : "SC_Dominio";
@@ -194,6 +235,9 @@ namespace SP.EditorTools
             azar = new System.Random(actual.Semilla);
             DificultadAdaptativa.Habilitada = actual.Prendida;
             SaltarCinematicas();
+            Debug.Log($"[Calibrar] ajustes: dificultad={Dificultad.Actual} dominio={AjustesDePartida.Dificultad} goap={SP.Ai.Goap.InterruptorGoap.Activo} " +
+                      $"bestiario={SP.Bestiario.BestiarioEnCampana.Activo}/{SP.Bestiario.NeutralesDeBestiario.Activo} dano={AjustesDeDano.Propio}/{AjustesDeDano.Enemigo} " +
+                      $"clima={string.Join(" ", SP.Ambiente.ClimaEnModos.Tabla.Where(x => x.Escena == "SC_" + "Nivel3").Select(x => SP.Ambiente.ClimaEnModos.Activado(x, Environment.GetCommandLineArgs())))}");
             if (actual.Encuentro == "operacion")
             {
                 CinematicaDeOperacion.Saltar();
@@ -399,10 +443,7 @@ namespace SP.EditorTools
         static void Salir(int codigo)
         {
             SessionState.SetBool(Clave, false);
-            PlayerPrefs.SetInt(Adaptacion.Clave, SessionState.GetInt(Clave + ".adaptativa", 1));
-            int d = SessionState.GetInt(Clave + ".dificultad", -1);
-            if (d < 0) PlayerPrefs.DeleteKey(AjustesDePartida.ClaveDeDificultad); else PlayerPrefs.SetInt(AjustesDePartida.ClaveDeDificultad, d);
-            PlayerPrefs.Save();
+            RestaurarPreferencias();
             EditorApplication.update -= Cuadro;
             EditorApplication.Exit(codigo);
         }

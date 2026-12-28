@@ -51,6 +51,7 @@ namespace SP.Rts
             Application.logMessageReceived += Registro;
             Application.runInBackground = true;
             UnityEngine.Random.InitState(semilla + mapa);
+            RtsAjustes.BasesInvertidas = invertir;
             d.Preparar(mapa);
             c = d.gameObject.AddComponent<RtsControles>();
             c.Iniciar(d);

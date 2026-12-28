@@ -50,6 +50,7 @@ namespace SP.Estandarte
         public float Restante { get; private set; }
         public int Ronda { get; private set; } = 1;
         public TeamId Ganador { get; private set; }
+        public TeamId VentajaEnEmpate { get; set; }       // quien gana un empate total en la ronda 1; se sortea al armar la partida
 
         public event Action<TeamId, int> Tomada;          // estandarte robado (dueno), id del portador
         public event Action<TeamId, Vector3> Soltada;
@@ -119,13 +120,13 @@ namespace SP.Estandarte
             else CerrarRonda(Desempate(), MotivoDeRonda.Desempate);
         }
 
-        // Sin capturas ni en muerte subita: mas robos, despues mas bajas; empate total, alterna por ronda.
+        // Sin capturas ni en muerte subita: mas robos, despues mas bajas; empate total, el sorteado y despues alterna por ronda.
         TeamId Desempate()
         {
             int a = (int)TeamId.Player, b = (int)TeamId.Enemy;
             if (tomas[a] != tomas[b]) return tomas[a] > tomas[b] ? TeamId.Player : TeamId.Enemy;
             if (bajas[a] != bajas[b]) return bajas[a] > bajas[b] ? TeamId.Player : TeamId.Enemy;
-            return Ronda % 2 == 1 ? TeamId.Player : TeamId.Enemy;
+            return Ronda % 2 == 1 ? VentajaEnEmpate : ReglasDeBandera.Rival(VentajaEnEmpate);
         }
 
         // El llevado sigue a su portador; si cayo o se monto, queda tirado donde estaba. El tirado vuelve solo.

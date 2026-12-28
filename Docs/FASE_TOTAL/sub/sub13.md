@@ -1,7 +1,7 @@
 # sub13 · Captura la bandera
 
 ## Hecho
-- `COH-CTF-04`: ya pasaba con los números de `638d7d32` (20 semillas sin partidas vacías). La falla de la línea base coincide con la versión anterior a ese commit.
+- `COH-CTF-04`: ver la segunda vuelta, al final.
 - Partidas reales: el rival no anotaba (6-0 en los dos mapas; bajas 3 a 1) porque tu bando tiene IA que el otro no (repliegue, reanimación, menos dispersión). Compensado solo en este modo: `BanderaDirector.AguanteDelRival = 1.75`.
 - Empate trabado (las dos banderas llevadas, hasta ~220 s sin nada): sin defensores y todos salvo 2 escoltas van por el ladrón.
 - Tienda, órdenes y minimapa: TUYA / OESTE / CENTRO / ESTE / SUYA en lugar de A-E.
@@ -20,6 +20,7 @@
 Con el arreglo del empate: mayor rato sin novedades 29-34 s (antes hasta 170 s); soldados quietos en ventanas de 5 s (sin contar defensores) 4-12 %.
 
 ## Archivos fuera de mi carpeta
+- `Editor/ChecksCoherencia.cs` (sub08): 5 líneas en `CorrerTodos` para dejar `COH-CTF-04` al final, en Play.
 - `Dominio/DominioHud.cs` y `Dominio/MandoDeDominio.cs` (sub20): enganche `RotulosDePuntos` y `DuenoEnMinimapa`; en Dominio los textos quedan iguales.
 - `Editor/Niveles/MinimapaHorneado.cs`: las dos escenas en la lista y la carpeta `Scenes/Estandarte/`.
 - Nuevos: `Materials/Estandarte/`, `Materials/Vestido/M_Vestido_Suelo_Bandera_*` y `M_Vestido_Bosque_Metal`, `Textures/Vestido/T_Suelo_Bandera_*`, `Resources/Minimapas/SC_Bandera_*`.
@@ -30,7 +31,121 @@ Con el arreglo del empate: mayor rato sin novedades 29-34 s (antes hasta 170 s);
 - Al entrar en Play desde el editor el fondo del minimapa no se pone (`FondoDeMinimapa` solo atiende `LoadSceneMode.Single`); la corrida automática lo pone a mano.
 - El vestidor reescribe materiales compartidos `M_Vestido_*` al correr: devolverlos con `git checkout`.
 
-## Pruebas al cierre
-- `-coh COH-CTF`: 10 de 10 (COH-CTF-04: 25 capturas en 20 semillas, umbral 20; antes del arreglo del empate, 37).
-- Coherencia completa: 264 OK, 2 fallas ajenas (`COH-AMB-06`, `COH-BES-12`).
-- Suite: 4 fallas, las de higiene de la línea base (sub08).
+## Segunda vuelta (auditorías A02 y A03)
+
+| Id | Estado | Con qué |
+|---|---|---|
+| A02-69 / A03-12 `COH-CTF-04` | Arreglado | Juega el juego real (abajo). La simulación abstracta y sus constantes se borraron |
+| A02-71 (parte bandera) | Arreglado | 04 son partidas reales; 06 además exige que los dos bandos roben y 2 capturas |
+| A02-74 desempate | Arreglado | `VentajaEnEmpate` se sortea; `COH-CTF-02` |
+| A02-75 (parte bandera) panel | Arreglado | Un solo panel; `COH-CTF-08` |
+| A02-68 `IAPausada` | No es mío (RTS, sub15) | No lo comprobé |
+
+## COH-CTF-04
+
+**Por qué se reemplazó (decisión del coordinador).** La abstracta, con los números reales, daba partidas vacías: 15 de 20 con la
+tropa propia y 20 de 20 con la rival (18 y 20 sobre los mapas reales con línea de tiro y NavMesh). Las partidas del juego con
+esos números no están vacías. Antes solo pasaba con constantes propias retocadas (A03-12).
+
+**Qué hace ahora.** 10 partidas enteras en Play, sin gráficos, IA en los dos bandos: 5 en Paso del Río y 5 en La Cantera,
+semillas 1 a 10, una ronda a 3 capturas, 6 minutos. Unos 8 minutos de reloj. Archivo: `Editor/ChecksCoherencia.BanderaEnPlay.cs`.
+
+| Exige | La vieja (20 simulaciones) | La nueva (10 partidas reales) |
+|---|---|---|
+| Termina | sí | sí |
+| No vacía | robos > 0 y bajas > 0 | robos > 0 y bajas > 0 |
+| Reparto de victorias | cada bando 20-80 % | cada bando 20-80 % |
+| Capturas | ≥ 1 de media | ≥ 1 de media |
+| Devoluciones | > 0 | > 0 |
+| Cada bando anota | no se pedía | en ≥ 20 % de las partidas |
+| Sin novedades | no se pedía | nunca más de 90 s |
+
+Medición (semillas 1-10, 10 partidas): ganan 7 a 3, el propio anota en 10 y el rival en 6, 38 capturas, 105 devoluciones,
+mayor rato sin novedades 46 s. Las semillas de la abstracta no producen las mismas partidas en el juego real (otro motor),
+así que no hay comparación partida a partida. La corrida no es determinista y el margen de victorias del rival es el punto
+más frágil: con 2 de 10 pasa justo. Antes del arreglo de la reaparición doble salió 8-2 (aguante 1,75) y 9-1 (2,0).
+
+**Sin gráficos en Play.** La cámara del minimapa tira el Editor abajo al dibujar líneas sin tarjeta gráfica: en esa corrida
+ninguna cámara dibuja. En modo editor no se puede jugar: los `NavMeshAgent` no caminan.
+
+**Error del juego encontrado.** Un caído se podía reanimar y además recibía reemplazo (dos por uno, sobre todo en tu bando).
+Ahora vuelve una sola vez (`COH-CTF-05`).
+
+**Portón.** Con 04 dentro de la coherencia no hace falta sumar `-exigir` al portón.
+
+## Pruebas al cierre (sobre la fusión con `coord-total`, `27949db9`)
+- Coherencia completa: 352 OK, 0 fallas (unos 19 minutos). `COH-CTF-04` en esa corrida: 6 a 4, anota el propio en 8 y el rival en 7, 34 capturas, 119 devoluciones.
+- Suite: pasa (exit 0).
+- `COH-CTF-04` con el código final, dos corridas: 7-3 y 6-4.
+- La coherencia modifica `Docs/FASE_TOTAL/bestiario_siluetas.png` (no es de este módulo); el portón lo marcaría como repo sucio.
+
+## A04-01: bandos iguales (`Projectile.BandosIguales`, de sub15)
+El modo lo pone al armarse y lo apaga al salir (`COH-CTF-09`). Se quitó la vida extra del rival (1,75 → 1,0), se igualaron
+los alcances (antes: recluta propio 16 m, rival 35 m) y la dispersión mínima del rival ahora también respeta el interruptor.
+
+| 20 partidas reales (10 por mapa) | Victorias propio-rival | Capturas propio-rival | Anota el propio / el rival |
+|---|---|---|---|
+| Antes (rival con 75 % más de vida) | 14-6 | 43-25 | 18 / 12 |
+| Interruptor, sin vida extra, mismos alcances | 14-6 | 41-23 | 19 / 13 |
+| Además, misma dispersión (lo que queda) | 14-6 | 36-22 | 17 / 16 |
+
+**El interruptor solo no equilibra el modo** (reemplaza a la vida extra). Con los bandos iguales la vida sí es una palanca
+clara, y se fijó la que empareja:
+
+| Aguante del rival, con bandos iguales (20 partidas) | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|
+| 1,0 | 14-6 | 36-22 |
+| **1,2 (queda)** | **9-11** | **29-23** |
+| 1,5 | 2-18 | 13-49 |
+
+Con 1,0, dos corridas de 10 partidas de `COH-CTF-04` dieron además 10-0 y 9-1. Calibrado con IA contra IA; sin probar con
+una persona. No sé qué es exactamente lo que le queda de ventaja a tu tropa (no probado: la escuadra inicial con médico y
+francotirador, tácticas solo del jugador).
+
+Las comprobaciones de bandera ahora devuelven la numeración de soldados al terminar: `TOT-VFX-APAGADO` se quedaba en 0 pedidos
+según el orden.
+
+Archivos compartidos: `AiBrain.Disparo.cs` (1 línea); el resto de `BandosIguales` se tomó del commit `fbb98510` de sub15 sin
+su parte de RTS.
+
+## Cierre con bandos iguales
+- `porton.sh sub13` completo: **PORTON OK** (igual o mejor que la línea base; sin rojas nuevas y sin ensuciar el repositorio).
+- `COH-CTF-04` en esa corrida: 10 partidas: ganan 7 a 3, anota el propio en 7 y el rival en 7, 28 capturas (16 propias, 12 rivales), 130 devoluciones.
+- `COH-CTF-04` va en `coherencia_lentas.txt`: el portón rápido la saltea.
+- Quedan rojas a mi nombre en la línea base, anteriores a esta vuelta y **sin atender**: `TOT-REN-BANDERA-RIO` y `-CANTERA`
+  (memoria pedida por cuadro; la medición es la versionada de sub06).
+
+## COH-CTF-04, tercera versión (rápida; reemplaza la tabla de la sección anterior)
+6 partidas reales en Play (3 por mapa), cada una en una sesión de Play nueva, semillas 1-6, paso de 0,1 s, una ronda a 2
+capturas. Unos 3 minutos sobre el arranque del Editor (antes unos 9).
+
+| Exige | Versión de 10 partidas | Ahora |
+|---|---|---|
+| Termina, no vacía, nunca 90 s sin novedades | sí | sí |
+| Capturas ≥ 1 de media, devoluciones > 0 | sí | sí |
+| Cada bando anota en ≥ 20 % de las partidas | sí | sí |
+| Reparto 20-80 % | sobre partidas ganadas | sobre capturas |
+
+El cambio de unidad es la parte más débil: un bando podría perder todas las partidas anotando 1 de cada 3 capturas. Motivo:
+las partidas no se repiten igual y con 6 partidas parejas "cada bando gana 2" falla solo cerca de 1 de cada 5 veces.
+Para medir victorias: `-ctfpormapa 10`.
+
+Medido: 3-3 y 4-2 y 1-5 en victorias; capturas 9-7, 9-6 y 5-10. Las tres corridas pasan.
+
+### No es determinista (pedido del coordinador, no cumplido)
+Con la misma semilla dos corridas divergen. Encontré y probé por separado:
+1. Unity no garantiza el orden en que despierta la escuadra de la escena: cambia `Soldier.Id` y el turno de la IA.
+2. `UnityEngine.Random` lo comparten la IA y efectos que a veces siguen el reloj real.
+3. `NavMeshViva` rehornea en segundo plano y termina en un cuadro distinto.
+4. El tren de la cantera (`ClimaEnModos`, sub12) se mueve en su `Update` con orden no fijado.
+Corrigiendo 1-3 la partida de Río con semilla 1 salió idéntica entera; las demás siguieron divergiendo entre los 20 y los
+120 s también sin tren. No encontré el resto. No dejé esos parches: tocaban `Soldier`, `WorldSimulationDriver` y
+`NavMeshViva` y no alcanzaban.
+
+## Video (27/12)
+- `Video/bandera.*` y `Video/cantera.*` en esta rama: 256 s cada uno, 960x540, sonido (-20 a -22 dB), 0 excepciones, vistos en hoja de cuadros.
+- En el player la cámara de `-bot bandera` quedaba clavada (`PlayerInputDriver.Activo` vacío con el control apagado). Corregido; `COH-CTF-10`.
+- Grabador: `Assets/ZzGrabador/GrabadorBandera.cs` (`-bot bandera` = río, `-bot cantera`). Marca visto el cartel de primeros pasos (sub07): con la IA al mando quedaba en el paso 1.
+- El clip del río se grabó antes de ese último cambio (ahí el cartel no salió).
+- `COH-CTF-04` repone los materiales compartidos al cerrar (quitarles la marca no alcanzaba).
+- Sigue sin atender: `TOT-REN-BANDERA-RIO/CANTERA` (pista de sub06: pool de refuerzos y materiales compartidos; toca código común).

@@ -33,6 +33,14 @@ namespace SP.Bestiario
         readonly List<Soldier> presentes = new List<Soldier>();
         NavMeshDataInstance malla;
         System.Random azar = new System.Random(1);
+        public int Semilla { set => azar = new System.Random(value); }
+        readonly List<Soldier> candidatos = new List<Soldier>();
+        // Por posicion: el orden de ActorRegistry depende de como Unity numero los objetos y cambiaba de una corrida a otra.
+        static int PorPosicion(Soldier a, Soldier b)
+        {
+            var p = a.transform.position; var q = b.transform.position;
+            return p.x != q.x ? p.x.CompareTo(q.x) : p.z != q.z ? p.z.CompareTo(q.z) : p.y.CompareTo(q.y);
+        }
         float proximo = Primero;
         int creados;
 
@@ -145,9 +153,12 @@ namespace SP.Bestiario
         {
             int vivas = 0;
             foreach (var b in Bestias) if (b.Salud.IsAlive || b.PorVolver) vivas++;
-            var todos = ActorRegistry.All;
+            candidatos.Clear();
+            foreach (var s in ActorRegistry.All) if (s != null) candidatos.Add(s);
+            candidatos.Sort(PorPosicion);
+            var todos = candidatos;
             if (vivas >= Tope || todos.Count == 0) return false;
-            for (int intento = 0; intento < 20; intento++)
+            for (int intento = 0; intento < 60; intento++)
             {
                 var s = todos[azar.Next(todos.Count)];
                 if (s == null || !s.Health.IsAlive) continue;
@@ -156,6 +167,9 @@ namespace SP.Bestiario
                 bool encima = false;
                 foreach (var o in todos) if (o != null && o.Health.IsAlive && (o.transform.position - h.position).sqrMagnitude < 144f) { encima = true; break; }
                 if (encima) continue;
+                // Tiene que verlo desde el piso: detras de una pared quedaba pegada contra ella sin llegar nunca.
+                var meta = s.transform.position;
+                if (!Vision.Libre(h.position + Vector3.up * 0.5f, new Vector3(meta.x, h.position.y + 0.5f, meta.z)) || !Vision.Libre(h.position + Vector3.up * 1.2f, meta)) continue;
                 var fichas = CatalogoDeEnemigos.Todos;
                 FichaDeEnemigo f;
                 do f = fichas[azar.Next(fichas.Count)]; while (!BestiarioEnCampana.Sirve(f));

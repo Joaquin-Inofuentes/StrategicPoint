@@ -50,6 +50,8 @@ namespace SP.Ai.Goap
         public Soldier Soldado => self;
         public int Version { get; private set; }
         internal bool EsperandoPlan;
+        public int Turno { get; internal set; }
+        public float DesfaseDePercepcion => (Turno % 7) * 0.01f;
 
         public void Configurar(PerfilGoap p) => perfil = p;
 
@@ -85,11 +87,11 @@ namespace SP.Ai.Goap
             int vida = self.Health.Current;
             if (vidaAnterior >= 0 && vida < vidaAnterior) ultimoDano = reloj;
             vidaAnterior = vida;
-            if (!brain.GoapPuedeDecidir) { AbandonarPlan(); return false; }
+            if (!brain.GoapPuedeDecidir || ActivadorGoap.EstaOcupado(self)) { AbandonarPlan(); return false; }
 
             if (reloj >= proximaPercepcion)
             {
-                proximaPercepcion = reloj + SegundosEntrePercepciones + (self.Id % 7) * 0.01f;
+                proximaPercepcion = reloj + SegundosEntrePercepciones + DesfaseDePercepcion;
                 Percibir();
                 var meta = DominioDeSoldado.ElegirMeta(hechos, situacion, perfil);
                 // Se replanifica sin plan, al cambiar la meta o un hecho, o cada SegundosEntreReplanes.

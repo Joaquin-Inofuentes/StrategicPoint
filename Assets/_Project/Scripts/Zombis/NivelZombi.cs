@@ -661,6 +661,7 @@ namespace SP.Zombis
             foreach (var e in Especiales) { e.Paso(dt, Supervivientes); if (e.Muerto > HordaZombi.SegundosDeCuerpoEnElPiso) porRetirar.Add(e); }
             foreach (var e in porRetirar) { e.Retirar(); Especiales.Remove(e); contadas.Remove(e); Destruir(e.gameObject); }
             SP.Bestiario.BestiarioEnCampana.Paso(this, dt);   // apagado de fabrica
+            SP.Vida.Plaga.PlagaEnJuego.Capitulo(this, dt);   // [vida-zombis] apagada de fabrica
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {

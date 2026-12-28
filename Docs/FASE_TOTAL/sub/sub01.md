@@ -73,6 +73,82 @@ Base `coord-total` d78a8d1a, dificultad NORMAL, `PilotoDeDominio`, semillas 1000
 
 Para sub10: en SC_Nivel3 el bot de `MedidaGoap` salta 3 de 4 fases (no usa [E] ni conduce). Es un límite del piloto, no de GOAP.
 
+## El oficial levanta solo sin amenaza (plan §6.3) y 30 + 30 repetidas
+
+Cambio (`bb478843`): la meta de reanimar exige que el oficial no tenga blanco a la vista ni enemigos cerca. `TOT-GOAP-JUEGO` suma el caso "caído con amenaza" y la comprobación de que reanimar pide que no haya enemigos. No es un ajuste de equilibrio.
+
+Mismas semillas 1000–1029, mismo piloto y dificultad. Base `coord-total` 1258985c más este cambio; la tabla de arriba se midió sobre d78a8d1a. Datos en `sub01_medidas/SC_Dominio_30_sin_amenaza.tsv`.
+
+| | antes: con / sin GOAP | después: con / sin GOAP |
+|---|---|---|
+| Gana el piloto | 15 / 15 de 30 | 8 / 12 de 30 |
+| Derrotas bruscas (menos de 500 puntos propios) | 7 de 15 / 2 de 15 | 3 de 22 / 3 de 18 |
+| Partidas perdidas antes de 300 s | 6 / 2 | 4 / 3 |
+| Duración media (s) | 371 / 418 | 408 / 409 |
+| Bajas propias (media) | 36,3 / 40,1 | 45,2 / 43,6 |
+| Daño recibido (media) | 8217 / 9228 | 9547 / 9272 |
+
+- Las derrotas bruscas con GOAP bajan de 7 a 3 en 30 partidas y quedan igual que sin GOAP. Es compatible con que las causara reanimar bajo fuego, pero **no lo demuestra**: 7 contra 3 no es significativo (Fisher, p ≈ 0,3), la base cambió entre las dos tandas y las partidas no se repiten exactamente.
+- El piloto gana menos en los dos brazos (con GOAP 27 %, sin GOAP 40 %). Sin GOAP bajó de 15 a 12, así que parte no es de este módulo. Con GOAP queda bajo la banda de 35–65 % (8 de 30; intervalo del 95 %: 14–44 %). La diferencia 8 contra 12 tampoco es significativa.
+- No pude comparar cuántas veces se planificó reanimar antes y después: el log de la tanda anterior se sobrescribió. En la nueva hay 219 líneas con `Reanimar`.
+- No se cambió ningún número.
+
+Portón en `bb478843`: compila y la suite pasa; una falla en coherencia y en `ChecksTotal`, `TOT-BES-RESPUESTA` (de sub14; en `fb35be4d` salió igual con `-goapoff`); y marca el repositorio sucio por `Operacion/Editor/LucesPorNivel.cs.meta`, que falta en la base. `TOT-GOAP` 8 de 8 y `COH-GOAP` 01–04 pasan.
+
+## Las cuatro tandas de Dominio 30 + 30 (conclusión)
+
+Semillas 1000–1029, `PilotoDeDominio`, NORMAL. Victorias del piloto de 30 partidas, con intervalo del 95 % (binomial, Wilson). Esta sección reemplaza las conclusiones de las dos anteriores.
+
+| Tanda | Código | Con GOAP | Sin GOAP |
+|---|---|---|---|
+| 1 | d78a8d1a + sub01 (`b84dce3c`) | 15 (33–67 %) | 15 (33–67 %) |
+| 2 | 1258985c + `bb478843` | 8 (14–44 %) | 12 (25–58 %) |
+| 3 | igual que la 1 (`b84dce3c`), repetida | 10 (19–51 %) | 11 (22–54 %) |
+| 4 | `c9f51f30` | 8 (14–44 %) | 13 (27–61 %) |
+
+- **Ninguna diferencia es significativa** (Fisher): 15 contra 8 entre tandas, p = 0,11; 8 contra 13 dentro de la tanda 4, p = 0,28.
+- La 1 y la 3 son el mismo código con las mismas semillas y dan 15 y 10: la caída no se puede atribuir a un commit, y no se bisecó (acordado con el coordinador).
+- Sumando las cuatro: con GOAP 41 de 120 (26–43 %), sin GOAP 51 de 120 (34–51 %); p = 0,23. El rival gana más de lo que pierde también sin GOAP.
+- Las derrotas bruscas (menos de 500 puntos), de la 1 a la 4: con GOAP 7, 3, 5, 0; sin GOAP 2, 3, 2, 1. No se sostiene que reanimar bajo fuego fuera la causa.
+- Datos: `sub01_medidas/SC_Dominio_30.tsv`, `_30_sin_amenaza.tsv`, `_30_repetida_b84dce3c.tsv`, `_30_c9f51f30.tsv`.
+
+## Pendiente (dueña: sub01): Dominio no se repite con la misma semilla
+
+Arreglado lo de GOAP y del medidor:
+- El desfase de percepción salía de `Id % 7`, y el `Id` sigue creciendo de una partida a otra. Ahora sale del orden de activación (`TOT-GOAP-DETERMINISMO` lo comprueba). El planificador ya era determinista.
+- El medidor sembraba después de que la escena despertara; ahora siembra y fija el paso antes de cargarla.
+- El medidor borra las preferencias que cambian el juego (dificultad global y de Dominio, meta, minutos, adaptativa, GOAP, bestiario, clima, daños), las imprime al empezar y las restaura al salir. Si el proceso se mata a mitad, quedan en su valor de fábrica.
+
+**Sigue sin repetirse.** Con esos cambios, semillas 1000 y 1001 jugadas dos veces (`SC_Dominio_repetibilidad.tsv`): ninguna partida coincide, tampoco sin GOAP (la 1001 sin GOAP la gana el rival una vez y el jugador la otra). Las fuentes que quedan están fuera de GOAP. Candidatas vistas en el código, **sin aislar ni probar**:
+- `UnityEngine.Random` compartido entre la IA (`AiBrain` disparo, táctica, granadas), la dispersión de las armas y los efectos (`Projectile`): cualquier cambio en el orden de consumo corre toda la secuencia.
+- `Time.time` absoluto en relojes de la IA y `Time.unscaledTime` en avisos de `AiBrain`.
+- Recorte del NavMesh (`carving`) asíncrono, y la física.
+- Presupuestos por `Time.frameCount` en `Projectile` (efectos).
+
+## Medidor y preferencias
+
+Las tandas 1 a 4 se jugaron con las preferencias guardadas de esta máquina (adaptativa 0, dificultad global 0, Dominio NORMAL, GOAP forzado por partida). Ninguna se jugó con el medidor nuevo, salvo las de repetibilidad.
+
+## GOAP igual para los dos bandos en RTS y captura la bandera
+
+Hallazgo de sub15: en 20 espejos de RTS con GOAP ganaba azul 14–6 y sin GOAP 10–10. Causa en el código, de sub01:
+
+- **Por qué un solo bando:** el activador nació para "enemigos con cabeza" (campaña y Dominio, donde la escuadra la lleva `AiBrain`, plan §6.2) y filtraba `Team == Enemy` en todos los modos.
+- **Cómo pisaba las órdenes:** la orden sigue pendiente mientras el soldado pelea de camino; en ese rato el agente podía cubrirse o retirarse.
+
+Arreglo (`Ai/Goap/Modos/ActivadorGoap.cs`), parte de `47f30eb7` de sub15 (`Ocupado`):
+
+- En RTS y bandera planifican los dos bandos, 6 agentes cada uno.
+- Con una orden en curso, o siendo el portador del estandarte, el agente no decide nada (se mira en cada tick, no una vez por segundo).
+- Campaña, Nivel 1, Operación, Niveles 3–5 y Dominio: sin cambios.
+- En RTS los soldados del jugador sin orden ahora también se cubren y se retiran solos.
+- MOBA: el activador no interviene (sus bots son de sub11).
+- `TOT-GOAP-SIMETRIA`: en bandera y RTS, mismos elegidos por bando, ninguna orden pisada y sin orden sí planifica. `TOT-GOAP` 9 de 9.
+
+Falta, sin medir: el espejo de RTS con este arreglo (sub15) y si el `AguanteDelRival = 1.2` de la bandera compensaba este error (sub13). La diferencia de sub15 (14–6 contra 10–10) con 20 partidas tampoco es significativa por sí sola (Fisher, p ≈ 0,3).
+
+Portón en `e4f94f0b`: 0 errores, suite OK, coherencia 512 con 13 fallas y `ChecksTotal` 165 con 13 fallas, ninguna nueva (todas en la lista de rojas conocidas, de otras sesiones). Marca el repositorio sucio por 7 materiales de `Materials/Vestido` que la corrida reescribe; `TOT-GOAP` sola no los toca.
+
 ## Hallazgos A02 de GOAP
 
 | Id | Estado | Prueba o motivo |

@@ -64,7 +64,9 @@ namespace SP.EditorTools
         public static string CorrerAislada(string id, MethodInfo metodo)
         {
             GuardaDeEstado.Antes();
+            var foto = RastroDeArchivos.Sacar();
             string falla = Correr(metodo);
+            RastroDeArchivos.Anotar(id, foto);
             string estado = GuardaDeEstado.Despues(out var restos);
             if (restos.Length > 0) Debug.Log($"[Estado] {id} deja:{restos}");
             if (estado == null) return falla;
@@ -80,10 +82,13 @@ namespace SP.EditorTools
             var lentas = Array.IndexOf(args, "-rapida") >= 0 ? Lentas() : new HashSet<string>();
             var tiempos = new StringBuilder("id\tms\n");
             int total = 0, mal = 0, salteadas = 0;
+            bool enPlay = false;
             foreach (var x in Todas())
             {
                 if (!x.Key.Id.StartsWith(filtro, StringComparison.OrdinalIgnoreCase)) continue;
                 if (lentas.Contains(x.Key.Id.Split(' ')[0])) { salteadas++; continue; }
+                // Necesita el juego en marcha (los NavMeshAgent no caminan fuera de Play): queda para el final y ella cierra.
+                if (Application.isBatchMode && x.Key.Id == IdDeBanderaEnPlay) { enPlay = true; continue; }
                 // Cada comprobacion arranca en una escena vacia: no hereda objetos de la anterior.
                 if (Application.isBatchMode) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var reloj = System.Diagnostics.Stopwatch.StartNew();
@@ -94,6 +99,13 @@ namespace SP.EditorTools
                 string linea = falla == null ? "OK    " + x.Key.Id : "FALLA " + x.Key.Id + ": " + falla;
                 informe.AppendLine(linea);
                 Debug.Log("[Coherencia] " + linea);
+            }
+            if (enPlay)
+            {
+                Directory.CreateDirectory("Logs");
+                File.WriteAllText(ArchivoDeTiempos, tiempos.ToString());
+                CtfEmpezarEnPlay(total, mal, informe.ToString());
+                return;
             }
             if (total == 0) { mal = 1; informe.AppendLine("FALLA no se encontro ninguna comprobacion"); }
             if (salteadas > 0) Debug.Log("[Coherencia] salteadas " + salteadas + " lentas");

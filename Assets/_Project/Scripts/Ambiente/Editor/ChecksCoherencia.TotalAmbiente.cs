@@ -386,5 +386,158 @@ namespace SP.EditorTools
             LimpiarAmbiente();
             return !topes ? "se paso de los topes: " + t2.Escombros + " escombros, " + particulas + " particulas" : costos.Values.All(c => c <= 0.3) ? null : texto;
         }
+
+        // A08-07: la oleada entera (40 livianos + 16 con anfitrion, plan §13), sobre el NavMesh y con paredes.
+        [Coherencia("TOT-AMB-COSTO-OLEADA huracan y tornado cuestan 0,3 ms o menos con 56 cuerpos sobre el NavMesh")]
+        static string TotAmbCostoOleada()
+        {
+            var fallas = new List<string>();
+            var textos = new List<string>();
+            void Medir(string nombre, System.Func<Peligro> crear)
+            {
+                LimpiarAmbiente();
+                SueloDeAmbiente(new Vector3(60f, 1f, 60f));
+                for (int i = -2; i <= 2; i++)
+                {
+                    var pared = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    pared.transform.position = new Vector3(i * 9f, 1.5f, 13f); pared.transform.localScale = new Vector3(3f, 3f, 0.5f);
+                }
+                var piso = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(60f, 1f, 60f), transform = Matrix4x4.TRS(new Vector3(0f, -0.5f, 0f), Quaternion.identity, Vector3.one), area = 0 };
+                var datos = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), new List<NavMeshBuildSource> { piso }, new Bounds(Vector3.zero, new Vector3(80f, 20f, 80f)), Vector3.zero, Quaternion.identity);
+                var malla = NavMesh.AddNavMeshData(datos);
+                try
+                {
+                    // Como en el juego: CharacterController solo tienen los supervivientes y el jugador (4); infectados y soldados no.
+                    for (int i = 0; i < 56; i++)
+                    {
+                        var pos = new Vector3((i % 8) * 2.4f - 8.4f, 0.1f, (i / 8) * 2.4f - 7.2f);
+                        if (i % 14 != 0) { MunecoDeAmbiente(pos).Initialize(4200000 + i, 1000000); continue; }
+                        var cc = new GameObject("cc").AddComponent<CharacterController>();
+                        cc.transform.position = pos;
+                        cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0f, 0.9f, 0f); Afectables.Refrescar(cc);
+                        cc.gameObject.AddComponent<Health>().Initialize(4200000 + i, 1000000);
+                    }
+                    var p = crear();
+                    // Tres tandas de 600 pasos y la mediana de sus p95: una sola tanda variaba mas de 0,15 ms entre corridas iguales.
+                    System.GC.Collect();   // la basura de las pruebas anteriores no se cobra en esta medicion
+                    var p95 = new List<double>();
+                    var todo = new List<double>();
+                    for (int tanda = 0; tanda < 3; tanda++)
+                    {
+                        var ms = MedirPasos(new[] { p }, tanda == 0 ? 60 : 0, 600, null);
+                        p95.Add(Percentil(ms, 0.95)); todo.AddRange(ms);
+                    }
+                    double mediana = Percentil(p95, 0.5);
+                    string texto1 = $"{nombre}: {Resumen(todo)}, mediana de p95 {mediana:0.000}";
+                    textos.Add(texto1);
+                    if (mediana > 0.3) fallas.Add(texto1);
+                }
+                finally { malla.Remove(); }
+            }
+            Medir("huracan", () => PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Centro = Vector3.zero; x.Tamano = new Vector3(70f, 20f, 70f); x.SegundosDeCalma = 0.2f; x.SegundosDeAviso = 0.2f; x.SegundosDeRafaga = 120f; }));
+            Medir("tornado", () => PeligroDePrueba<Tornado>(x => { x.DanoPorGolpe = 0; }));
+            LimpiarAmbiente();
+            string texto = string.Join(" | ", textos);
+            Debug.Log("[Ambiente] costo con oleada de 56: " + texto);
+            return fallas.Count == 0 ? null : string.Join(" | ", fallas);
+        }
+
+        // Con multitud las consultas van por turnos, pero el movimiento no puede ir a saltos: lo mismo por cuadro que de a pocos.
+        [Coherencia("TOT-AMB-SALTO en una multitud de 56 nadie se mueve a saltos: por cuadro, no mas que lo que da la velocidad del peligro")]
+        static string TotAmbSalto()
+        {
+            const float dt = 1f / 60f;
+            var fallas = new List<string>();
+            var textos = new List<string>();
+            void Medir(string nombre, float velocidadMaxima, System.Func<Peligro> crear)
+            {
+                LimpiarAmbiente(); SueloDeAmbiente(new Vector3(60f, 1f, 60f));
+                var piso = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(60f, 1f, 60f), transform = Matrix4x4.TRS(new Vector3(0f, -0.5f, 0f), Quaternion.identity, Vector3.one), area = 0 };
+                var malla = NavMesh.AddNavMeshData(UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), new List<NavMeshBuildSource> { piso }, new Bounds(Vector3.zero, new Vector3(80f, 20f, 80f)), Vector3.zero, Quaternion.identity));
+                try
+                {
+                    var cuerpos = new List<Health>();
+                    for (int i = 0; i < 56; i++) { var h = MunecoDeAmbiente(new Vector3((i % 8) * 2.4f - 8.4f, 0.1f, (i / 8) * 2.4f - 7.2f)); h.Initialize(4500000 + i, 1000000); cuerpos.Add(h); }
+                    var p = crear();
+                    var antes = cuerpos.Select(c => c.transform.position).ToArray();
+                    float salto = 0f, total = 0f;
+                    for (int k = 0; k < 360; k++)
+                    {
+                        Physics.SyncTransforms(); p.Paso(dt);
+                        for (int i = 0; i < cuerpos.Count; i++)
+                        {
+                            var d = cuerpos[i].transform.position - antes[i]; antes[i] = cuerpos[i].transform.position; d.y = 0f;
+                            salto = Mathf.Max(salto, d.magnitude); total += d.magnitude;
+                        }
+                    }
+                    float tope = velocidadMaxima * dt * 1.05f;
+                    textos.Add($"{nombre}: salto maximo {salto:0.000} m (tope {tope:0.000}), recorrido total {total:0} m");
+                    if (salto > tope || total < 20f) fallas.Add(textos[textos.Count - 1]);
+                }
+                finally { malla.Remove(); }
+            }
+            Medir("huracan", new GameObject("medida").AddComponent<Huracan>().EmpujeDeRafaga, () => PeligroDePrueba<Huracan>(x => { x.Niebla = false; x.Objetos = 0; x.Centro = Vector3.zero; x.Tamano = new Vector3(70f, 20f, 70f); x.SegundosDeCalma = 0.2f; x.SegundosDeAviso = 0.2f; x.SegundosDeRafaga = 120f; }));
+            Medir("tornado", 2f * 6f + 5.5f, () => PeligroDePrueba<Tornado>(x => { x.DanoPorGolpe = 0; }));
+            LimpiarAmbiente();
+            Debug.Log("[Ambiente] salto por cuadro a 60: " + string.Join(" | ", textos));
+            return fallas.Count == 0 ? null : string.Join(" | ", fallas);
+        }
+
+        // A08-04: el tope de "2 activos a la vez" existe por el presupuesto (2 x 0,3 ms). Los dos niveles que colocan mas de dos
+        // peligros se miden enteros: la suma por paso tiene que entrar en ese mismo presupuesto, y la cantidad colocada queda fija.
+        [Coherencia("TOT-AMB-COSTO-NIVEL las vias (4 peligros) y el temporal (3) entran en 0,6 ms por paso, el presupuesto de 2 activos")]
+        static string TotAmbCostoNivel()
+        {
+            var fallas = new List<string>();
+            var textos = new List<string>();
+            void Medir<T>(string nombre, int esperados, System.Action<T> preparar) where T : NivelAmbiente
+            {
+                LimpiarAmbiente();
+                var nivel = new GameObject(nombre).AddComponent<T>();
+                nivel.Armar();
+                preparar?.Invoke(nivel);
+                int maximo = 0;
+                var ms = MedirPasos(nivel.Peligros, 30, 2700, () => maximo = Mathf.Max(maximo, Amenazando(nivel.Peligros)));
+                textos.Add($"{nombre}: {nivel.Peligros.Count} colocados, hasta {maximo} amenazando, {Resumen(ms)}");
+                if (nivel.Peligros.Count != esperados) fallas.Add(nombre + " coloca " + nivel.Peligros.Count);
+                if (Percentil(ms, 0.95) > 0.6) fallas.Add(nombre + " " + Resumen(ms));
+            }
+            Medir<NivelVias>("vias", 4, null);
+            Medir<NivelTemporal>("temporal", 3, n => n.Interacciones.Last().Al());   // el generador trae el helicoptero aliado
+            LimpiarAmbiente();
+            Debug.Log("[Ambiente] costo por nivel: " + string.Join(" | ", textos));
+            return fallas.Count == 0 ? null : string.Join(" | ", fallas);
+        }
+
+        static int Amenazando(IEnumerable<Peligro> peligros) => peligros.Count(p =>
+            p is TrenPeligroso t ? t.Peligroso :
+            p is Huracan h ? h.Fase == FaseDelHuracan.Aviso || h.Fase == FaseDelHuracan.Rafaga :
+            p is HelicopteroDeAtaque a ? a.Fase == FaseDelHeli.Fijando || a.Fase == FaseDelHeli.Rafaga || a.Fase == FaseDelHeli.Cayendo :
+            p is Tornado);
+
+        // ms de cada paso sumando todos los peligros (sin contar el SyncTransforms, que el juego hace igual).
+        static List<double> MedirPasos(IEnumerable<Peligro> peligros, int calentar, int pasos, System.Action despues)
+        {
+            var ms = new List<double>(pasos);
+            var lista = peligros.ToList();
+            var reloj = new Stopwatch();
+            for (int i = -calentar; i < pasos; i++)
+            {
+                Physics.SyncTransforms();
+                reloj.Restart();
+                foreach (var p in lista) p.Paso(DtDeAmbiente);
+                reloj.Stop();
+                if (i >= 0) { ms.Add(reloj.Elapsed.TotalMilliseconds); despues?.Invoke(); }
+            }
+            return ms;
+        }
+
+        static double Percentil(List<double> v, double q)
+        {
+            var o = v.OrderBy(x => x).ToList();
+            return o[Mathf.Clamp((int)(q * o.Count), 0, o.Count - 1)];
+        }
+
+        static string Resumen(List<double> ms) => $"media {ms.Average():0.000} p95 {Percentil(ms, 0.95):0.000} max {ms.Max():0.000} ms";
     }
 }

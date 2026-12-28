@@ -48,7 +48,8 @@ namespace SP.Bestiario
             espera -= dt;
             if (espera > 0f) return true;
             espera = Regreso;
-            var donde = Vector3.MoveTowards(a.Entradas[0].position, Vector3.zero, 5f);
+            // Delante del puesto del jugador, hacia la entrada: a distancia de combate y a la vista.
+            var donde = Vector3.MoveTowards(a.Puestos[0].position, a.Entradas[0].position, 7f);
             bicho = ReservaDeBestias.Tomar(a.transform, Ficha, 900 + creados++);
             bicho.Aparecer(donde);
             bicho.Mordida = 1f;
@@ -64,11 +65,16 @@ namespace SP.Bestiario
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay; lienzo.sortingOrder = 5;
             var escala = go.GetComponent<CanvasScaler>();
             escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; escala.referenceResolution = new Vector2(960f, 540f); escala.matchWidthOrHeight = 0.5f;
+            var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            fondo.transform.SetParent(go.transform, false);
+            fondo.color = new Color(0.02f, 0.03f, 0.05f, 0.72f); fondo.raycastTarget = false;
+            var f = fondo.rectTransform;
+            f.anchorMin = new Vector2(0.665f, 0.4f); f.anchorMax = new Vector2(0.997f, 0.9f); f.offsetMin = f.offsetMax = Vector2.zero;
             var t = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
             t.transform.SetParent(go.transform, false);
             var r = t.rectTransform;
-            r.anchorMin = new Vector2(0.68f, 0.45f); r.anchorMax = new Vector2(0.99f, 0.95f); r.offsetMin = r.offsetMax = Vector2.zero;
-            t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 14; t.alignment = TextAnchor.UpperRight; t.raycastTarget = false;
+            r.anchorMin = new Vector2(0.675f, 0.41f); r.anchorMax = new Vector2(0.99f, 0.89f); r.offsetMin = r.offsetMax = Vector2.zero;
+            t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 15; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = 15; t.alignment = TextAnchor.UpperRight; t.raycastTarget = false;
             t.text = $"POLIGONO\n<color=#FFD966><b>{Ficha.Nombre.ToUpperInvariant()}</b></color>\n{Ficha.Descripcion}\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{Ficha.Counter}";
             return go;
         }
