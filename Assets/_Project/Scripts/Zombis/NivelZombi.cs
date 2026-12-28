@@ -600,7 +600,7 @@ namespace SP.Zombis
                     if (s.EnPie && s != quien && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
             switch (Fase)
             {
-                case FaseDelNivel.Refugio: destino = PuertaInicio.transform.position - Vector3.forward * 1.2f; radio = 1f; return true;   // con 1,3 podia frenar 10 cm afuera del alcance
+                case FaseDelNivel.Refugio: destino = PuertaInicio.transform.position - Vector3.forward * 1.2f; return true;
                 case FaseDelNivel.Fusibles:
                     for (int i = 0; i < CantidadDeFusibles; i++) if (!FusibleTomado[i]) { destino = Fusibles[i].position; return true; }
                     return false;

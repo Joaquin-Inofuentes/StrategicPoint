@@ -55,6 +55,8 @@ namespace SP.Zombis
                 {
                     if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener, out Vector3 mirarA))
                     {
+                        // El que hace de persona se mueve con el cuerpo de la campana: con 1,3 m frenaba 10 cm afuera del alcance de la puerta.
+                        if (SinAtajos && nivel.Fase == FaseDelNivel.Refugio) radio = Mathf.Min(radio, 1f);
                         if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f || blanco is InfectadoMojon; }
                         else if (usarlo && (cerca > 2f || blanco is InfectadoMojon || nivel.Fase == FaseDelNivel.Refugio))   // apretados contra la puerta no se la abria nunca
                             { usar = true; mantener = sostener; mira = mirarA; }
