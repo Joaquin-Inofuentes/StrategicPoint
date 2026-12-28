@@ -12,7 +12,9 @@ namespace SP.Vida.Gente
     public sealed class GenteDeNivel : MonoBehaviour
     {
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
-        public static bool Activa = true;
+        // Integracion (coordinador): apagada de fabrica hasta medir balance y rendimiento de los tres niveles con civiles
+        // (partidas automaticas antes y despues, bala real contra civil). La enciende sub24 con su opcion en CONTENIDO.
+        public static bool Activa = false;
         public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
