@@ -357,10 +357,14 @@ namespace SP.Dominio
             if (Tablero.Fase != FaseDePartida.Terminada) { TickContraofensiva(dt); TickReagrupamiento(dt); TickAvisoDeDominio(); }
             Tienda.Tick(dt);
             if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
-            TickRescate(dt);
+            if (ConRelevo) TickRescate(dt);
             Caidas.Tick(dt);
             ActualizarGuia();
         }
+
+        // Sin tropa llega un fusilero gratis. En la supervivencia no: ahi quedarse sin nadie es perder.
+        protected virtual bool ConRelevo => true;
+        protected virtual TipoDeBaja PremioPor(Soldier s) => s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
 
         void TickRescate(float dt)
         {
@@ -506,8 +510,7 @@ namespace SP.Dominio
         {
             var s = ActorRegistry.FindById(e.ActorId);
             if (s == null || s.Role == RoleType.Civilian) return;
-            var tipo = s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
-            if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), tipo);
+            if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), PremioPor(s));
             Caidas.Caer(s);
         }
 

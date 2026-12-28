@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using SP.Actors;
+using SP.Campana;
+using SP.Combat;
+using SP.Core;
+using SP.Dominio;
+using SP.Horda;
+using SP.Zombis.Olas;
+
+namespace SP.EditorTools
+{
+    // HOR-*: supervivencia por olas con los soldados y las clases de la campana.
+    public static partial class ChecksCoherencia
+    {
+        const string HorRecord = "sp_horda_prueba";
+
+        static HordaDirector HorMontar(string mapa = "SC_Bandera_Cantera")
+        {
+            var escena = EditorSceneManager.OpenScene(UnityEditor.EditorBuildSettings.scenes.First(s => s.path.EndsWith("/" + mapa + ".unity")).path, OpenSceneMode.Single);
+            ActorRegistry.Invalidate();
+            HordaActiva.Elegir(mapa);
+            var d = HordaActiva.Montar(escena, 5);
+            d.Record = HorRecord;
+            foreach (var s in ActorRegistry.All.ToArray()) if (s != null) s.Bootstrap();
+            d.PrepararHorda();
+            return d;
+        }
+
+        static void HorCerrar(HordaDirector d)
+        {
+            if (d != null) { d.Liberar(); RecordDeOlas.Borrar(d.gameObject.scene.name, HorRecord); }
+            HordaActiva.Elegir(null);
+            Dificultad.SoltarModoDeDominio();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ActorRegistry.Clear();
+        }
+
+        static List<Soldier> HorPropios() => ActorRegistry.All.Where(s => s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health.IsAlive).ToList();
+
+        // Las reglas solas: crecen, traen lo nuevo cuando corresponde, no se cuelgan y terminan cuando no queda nadie.
+        [Coherencia("HOR-REGLAS-01")]
+        static List<string> HorReglas()
+        {
+            var f = new List<string>();
+            var azar = new System.Random(3);
+            for (int ola = 1; ola <= 20; ola++)
+            {
+                var t = PartidaDeHorda.Tanda(ola, 3, azar);
+                foreach (var e in t) if (CatalogoDeInfectados.De(e).DesdeOla > ola) f.Add($"ola {ola}: sale {e} antes de tiempo");
+                if (ola > 1 && t.Count <= PartidaDeHorda.Tanda(ola - 1, 3, azar).Count - 1) f.Add($"ola {ola}: trae menos que la anterior");
+                if (t.Contains(EspecieDeInfectado.Coloso) != (ola % 5 == 0)) f.Add($"ola {ola}: coloso {t.Contains(EspecieDeInfectado.Coloso)}");
+            }
+            var p = new PartidaDeHorda(1);
+            int superadas = 0, premio = 0, salieron = 0, maximo = 0, vivos = 0; bool termino = false;
+            p.Supero += (o, x) => { superadas = o; premio += x; };
+            p.Termino += () => termino = true;
+            for (int i = 0; i < 20000 && superadas < 6; i++)
+            {
+                if (p.Tick(0.1f, vivos, 3, false).HasValue) { vivos++; salieron++; }
+                maximo = Mathf.Max(maximo, vivos);
+                if (i % 4 == 0 && vivos > 0) vivos--;
+            }
+            if (superadas != 6 || premio != Enumerable.Range(1, 6).Sum(PartidaDeHorda.Premio)) f.Add($"6 olas: superadas {superadas}, premio {premio}");
+            if (maximo > PartidaDeHorda.TopeDeVivos) f.Add($"{maximo} vivos a la vez");
+            // Rezagado: queda uno que no llega nunca.
+            p.LlamarYa();
+            int antes = superadas; vivos = 0;
+            for (int i = 0; i < 4000 && superadas == antes; i++) { if (p.Tick(0.1f, vivos, 3, false).HasValue) vivos++; if (vivos > 1) vivos--; }
+            if (superadas == antes) f.Add("un rezagado cuelga la ola");
+            for (int i = 0; i < 10; i++) p.Tick(0.1f, 0, 0, true);
+            if (termino) f.Add("termina con refuerzos en camino");
+            for (int i = 0; i < 30; i++) p.Tick(0.1f, 0, 0, false);
+            if (!termino || p.Fase != FaseDeHorda.Terminada) f.Add("sin nadie en pie, no termina");
+            return f;
+        }
+
+        // En los cuatro mapas: la escuadra es la de la campana, los infectados son soldados enemigos y encuentran por donde llegar.
+        [Coherencia("HOR-MAPAS-01")]
+        static List<string> HorMapas()
+        {
+            var f = new List<string>();
+            foreach (var mapa in HordaActiva.Mapas)
+            {
+                HordaDirector d = null;
+                try
+                {
+                    d = HorMontar(mapa);
+                    var propios = HorPropios();
+                    if (propios.Count < 3) { f.Add($"{mapa}: {propios.Count} propios"); continue; }
+                    if (Object.FindObjectsByType<DominioDirector>(FindObjectsSortMode.None).Any(x => x != d && x.enabled)) f.Add($"{mapa}: la partida de puestos sigue encendida");
+                    int bien = 0;
+                    for (int i = 0; i < 20; i++) if (d.Sitio(out var p)) { bien++; if (Vector3.Distance(p, propios[0].transform.position) < HordaDirector.SeguridadAlAparecer - 1f && propios.Any(s => Vector3.Distance(p, s.transform.position) < HordaDirector.SeguridadAlAparecer - 0.5f)) f.Add($"{mapa}: aparece encima del equipo"); }
+                    if (bien < 18) f.Add($"{mapa}: solo {bien} de 20 apariciones con camino");
+                    foreach (var e in CatalogoDeInfectados.Todas)
+                    {
+                        if (!d.Aparecer(e.Especie)) { f.Add($"{mapa}: no nace {e.Nombre}"); continue; }
+                        var i = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).Last(x => x != null && x.Especie == e.Especie);
+                        if (i.Soldado.Team != TeamId.Enemy || !i.Montado || i.Soldado.Health.MaxHealth < e.Vida) f.Add($"{mapa}/{e.Nombre}: equipo {i.Soldado.Team}, montado {i.Montado}, vida {i.Soldado.Health.MaxHealth}");
+                    }
+                }
+                finally { HorCerrar(d); }
+            }
+            return f;
+        }
+
+        // Un infectado camina hasta un soldado, avisa y le pega; el que se corre lo esquiva.
+        [Coherencia("HOR-ATAQUE-01")]
+        static List<string> HorAtaque()
+        {
+            var f = new List<string>();
+            HordaDirector d = null;
+            try
+            {
+                d = HorMontar();
+                var yo = HorPropios()[0];
+                foreach (var otro in HorPropios()) if (otro != yo) otro.gameObject.SetActive(false);
+                if (!d.Sitio(out var lejos) || !d.Aparecer(EspecieDeInfectado.Salado, lejos)) { f.Add("no nace"); return f; }
+                var z = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).First(x => x != null);
+                float antes = Vector3.Distance(z.transform.position, yo.transform.position);
+                int vida = yo.Health.Current; float t = 0f;
+                while (t < 40f && yo.Health.Current == vida) { z.Tick(0.05f); Physics.SyncTransforms(); t += 0.05f; }
+                if (yo.Health.Current == vida) { f.Add($"en 40 s no le pega: de {antes:0} a {Vector3.Distance(z.transform.position, yo.transform.position):0.0} m"); return f; }
+                if (z.AnticipacionDelUltimoAtaque < 0.79f) f.Add($"pega con {z.AnticipacionDelUltimoAtaque:0.00} s de aviso");
+                // La segunda: en cuanto levanta el brazo, se aparta.
+                vida = yo.Health.Current; t = 0f;
+                while (t < 5f && !z.Avisando) { z.Tick(0.05f); t += 0.05f; }
+                yo.transform.position += (yo.transform.position - z.transform.position).normalized * 3f; Physics.SyncTransforms();
+                for (int i = 0; i < 18; i++) z.Tick(0.05f);
+                if (yo.Health.Current != vida) f.Add("correrse no lo esquiva");
+                // Paga y cuenta como baja; el odre lastima al que tiene al lado.
+                int creditos = d.Economia.Creditos(TeamId.Player);
+                z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f);
+                if (d.Partida.Bajas != 1 || d.Economia.Creditos(TeamId.Player) - creditos != Economia.PremioInfanteria) f.Add($"bajas {d.Partida.Bajas}, pago {d.Economia.Creditos(TeamId.Player) - creditos}");
+                d.Aparecer(EspecieDeInfectado.Odre, yo.transform.position + yo.transform.forward * 2f);
+                var o = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).Last(x => x != null && x.Especie == EspecieDeInfectado.Odre);
+                vida = yo.Health.Current;
+                o.Soldado.Health.TakeDamage(9999, yo.Id); o.Tick(0.05f);
+                if (yo.Health.Current >= vida) f.Add("el odre no revienta");
+            }
+            finally { HorCerrar(d); }
+            return f;
+        }
+
+        // Se recluta entre olas, el caido espera 10 s y sin nadie en pie se pierde (no llega el relevo gratis de Dominio).
+        [Coherencia("HOR-ESCUADRA-01")]
+        static List<string> HorEscuadra()
+        {
+            var f = new List<string>();
+            HordaDirector d = null;
+            try
+            {
+                d = HorMontar();
+                d.Desplegar();
+                int antes = HorPropios().Count;
+                var r = d.Tienda.Comprar(TeamId.Player, TipoDeCompra.Fusilero);
+                for (int i = 0; i < 200 && HorPropios().Count == antes; i++) d.TickHorda(0.1f);
+                if (r != ResultadoDeCompra.Ok || HorPropios().Count != antes + 1) f.Add($"reclutar: {r}, de {antes} a {HorPropios().Count}");
+                var caido = HorPropios().Last();
+                caido.Health.TakeDamage(9999, -1);
+                for (int i = 0; i < 80; i++) d.TickHorda(0.1f);
+                if (caido == null || !SP.Player.Reanimacion.EstaCaido(caido)) f.Add("a los 8 s ya no se lo puede levantar");
+                for (int i = 0; i < 40; i++) d.TickHorda(0.1f);
+                if (caido != null && SP.Player.Reanimacion.EstaCaido(caido)) f.Add("a los 12 s sigue caido");
+                foreach (var s in HorPropios()) s.Health.TakeDamage(99999, -1);
+                for (int i = 0; i < 120 && d.Partida.Fase != FaseDeHorda.Terminada; i++) d.TickHorda(0.1f);
+                if (d.Partida.Fase != FaseDeHorda.Terminada) f.Add("sin nadie en pie, sigue");
+            }
+            finally { HorCerrar(d); }
+            return f;
+        }
+    }
+}
