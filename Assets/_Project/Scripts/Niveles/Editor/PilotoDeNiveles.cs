@@ -264,6 +264,18 @@ namespace SP.EditorTools
                 if (v != null && v.Bando == TeamId.Player && v.Health != null) v.Health.Invulnerable = true;
         }
 
+        static Soldier blancoFirme;
+        static int vidaDelBlanco, ultimoLado = -1;
+        static float sinDanoDesde;
+
+        static Soldier EnemigoEn(Vector3 punto)
+        {
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+                if (Vivo(todos[i]) && todos[i].Team == TeamId.Enemy && Plano(todos[i].transform.position, punto) < 0.3f) return todos[i];
+            return null;
+        }
+
         static Soldier EnemigoVisible(Soldier yo, float alcance)
         {
             var ojo = yo.transform.position + Vector3.up * 0.7f;
@@ -305,7 +317,24 @@ namespace SP.EditorTools
             if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
                 meta = mision.Civil.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
-            bool llego = plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
+            // En la colina de N5 hay que estar a la altura de la antena (el juego pide 2,5 m): llegar "en el plano" desde una terraza de abajo no vale.
+            bool aLaAltura = !(nivel is Nivel5_LaAntena) || Mathf.Abs(meta.y - yo.transform.position.y) <= 2.5f;
+            bool llego = aLaAltura && plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
+            // La meta es un enemigo que no recibe dano hace rato (un Fogonero tras la cobertura a 2 m, en N1): quedarse tirando desde el mismo
+            // lugar trababa la partida. Como una persona, se lo rodea: un costado distinto cada 4 s hasta que algun tiro entre.
+            var blancoDeMeta = sigilo ? null : EnemigoEn(meta);
+            bool rodear = false;
+            if (blancoDeMeta == null || plano.magnitude > 10f) blancoFirme = null;
+            else if (blancoDeMeta != blancoFirme || blancoDeMeta.Health.Current != vidaDelBlanco) { blancoFirme = blancoDeMeta; vidaDelBlanco = blancoDeMeta.Health.Current; sinDanoDesde = Time.time; }
+            else if (Time.time - sinDanoDesde > 8f)
+            {
+                rodear = true;
+                int lado = (int)((Time.time - sinDanoDesde - 8f) / 4f);
+                if (lado != ultimoLado) { ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})"); }
+                meta += Quaternion.Euler(0f, lado * 90f, 0f) * Vector3.forward * 4f;
+                plano = meta - yo.transform.position; plano.y = 0f;
+                llego = plano.magnitude <= 0.6f;
+            }
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
             OperacionTerminal.PruebaMantenerE = aTiroDeUso;
             var puente = nivel as Nivel3_PuenteCortado;
@@ -317,7 +346,7 @@ namespace SP.EditorTools
             uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("morteros") || fase.Contains("planos"));
 
             // Con un enemigo encima se frena a pelear; si no, avanza.
-            if (llego || (enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))
+            if (llego || (!rodear && enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))
             {
                 posDeTrabado = yo.transform.position; trabadoDesde = Time.time;
                 return;
