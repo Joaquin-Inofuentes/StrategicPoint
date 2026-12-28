@@ -11,6 +11,20 @@ namespace SP.Vida.Fauna
     public sealed class FaunaDeNivel : MonoBehaviour
     {
         public const int MaxActivos = 40;
+        // La Operacion son cuatro escenas que se cargan juntas: el tope es del nivel entero, no de cada una.
+        public const int TopeDeOperacion = 20;
+        static readonly List<FaunaDeNivel> pobladas = new List<FaunaDeNivel>();
+        static int QuedanEn(string escena)
+        {
+            if (!escena.StartsWith("SC_Operacion")) return MaxActivos;
+            int hay = 0;
+            for (int i = pobladas.Count - 1; i >= 0; i--)
+            {
+                if (pobladas[i] == null) pobladas.RemoveAt(i);
+                else hay += pobladas[i].Animales.Count;
+            }
+            return Mathf.Max(0, TopeDeOperacion - hay);
+        }
         public const string Clave = "sp_fauna";
         static bool? activo;
         static bool forzada, anulada;
@@ -30,10 +44,10 @@ namespace SP.Vida.Fauna
             Escena("SC_Nivel3", 20, "bosque", "montana", "pradera");
             Escena("SC_Nivel4", 16, "desierto", "sabana");
             Escena("SC_Nivel5", 16, "pradera", "montana", "cielo");
-            Escena("SC_Operacion", 14, "pradera", "desierto", "cielo");
-            Escena("SC_Operacion_Cuarteles", 10, "ciudad", "hogar");
-            Escena("SC_Operacion_Ruta", 16, "pradera", "desierto", "sabana");
-            Escena("SC_Operacion_Ciudad", 10, "ciudad", "hogar");
+            Escena("SC_Operacion", 5, "pradera", "desierto", "cielo");
+            Escena("SC_Operacion_Cuarteles", 5, "ciudad", "hogar");
+            Escena("SC_Operacion_Ruta", 5, "pradera", "desierto", "sabana");
+            Escena("SC_Operacion_Ciudad", 5, "ciudad", "hogar");
             Escena("SC_Dominio", 20, "sabana", "pradera", "desierto", "cielo");
             Escena("SC_DominioBruma", 16, "bosque", "pradera", "humedal");
             Escena("SC_Bandera_Rio", 14, "humedal", "bosque", "pradera");
@@ -46,7 +60,7 @@ namespace SP.Vida.Fauna
         readonly FabricaAnimales fabrica = new FabricaAnimales();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { activo = null; forzada = anulada = false; }
+        static void Reiniciar() { activo = null; forzada = anulada = false; pobladas.Clear(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Enganchar()
@@ -122,6 +136,8 @@ namespace SP.Vida.Fauna
             foreach (var c in escena) semilla = unchecked(semilla * 31 + c);
             var azar = new System.Random(semilla);
             int tope = Densidad.TryGetValue(escena, out var cuantos) ? Mathf.Min(cuantos, MaxActivos) : MaxActivos;
+            tope = Mathf.Min(tope, QuedanEn(escena) + Animales.Count);
+            pobladas.Remove(this); pobladas.Add(this);
             int intentos = 0;
             while (Animales.Count < tope && intentos++ < 200)
             {
