@@ -22,13 +22,13 @@ Cómo se mueve el nivel:
 - Con el jugador en apuros (una caída o 0,35 vidas de daño) evalúa a los 4 s sin esperar los 10.
 - El nivel se conserva entre escenas de la misma familia (capítulos de una campaña). `t=` de `ADAPT` es tiempo de juego.
 
-Modos: campaña, zombis, olas, Dominio, MOBA y las tres misiones en vehículo (ahí el daño, el ritmo de tiro, la puntería y la duración del aviso enemigo). Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA. **Viene APAGADA** (decisión del coordinador) mientras ACERCA, BANDA y JUSTA no pasen con datos reales; apagada o en batch todo vale x1. El mismo interruptor apaga el ajuste de daño del director (bug #240). Quien ya la había prendido la conserva.
+Modos: campaña, zombis, olas, Dominio, MOBA y las tres misiones en vehículo (ahí el daño, el ritmo de tiro, la puntería y la duración del aviso enemigo). Interruptor: Configuraciones > DIFICULTAD ADAPTATIVA. **Viene APAGADA** (decisión del coordinador) mientras BANDA no pase con datos reales; apagada o en batch todo vale x1. El mismo interruptor apaga el ajuste de daño del director (bug #240). Quien ya la había prendido la conserva.
 Registro: línea `ADAPT` en el log y `Logs/adapt_<modo>.csv` (en el juego compilado, `persistentDataPath/Logs`).
 Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campana.tsv` y fallan si cambiaron las ganancias; la tabla de olas queda en `Logs/adapt_calibracion.txt`.
 
 ## Calibración en campaña y Dominio (la que juzgan ACERCA, BANDA y JUSTA)
 
-180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), sobre `claude/coord-total` 7f3a03f2. Datos por partida en `dda_campana.tsv`. **Cada combinación (encuentro, bot, adaptativa) corre en su propio proceso de Unity** (`-encuentro`, `-calbot`, `-solo`), con `-topenivel 900` (antes 420) y las preferencias fijadas de fábrica (campaña FACIL, Dominio MEDIO). Unas 3 h. Los bots manejan toda la escuadra. "Vida" = vida media de la escuadra al terminar.
+180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), sobre `claude/coord-total` 29d7fddc. Datos por partida en `dda_campana.tsv`. Cada combinación (encuentro, bot, adaptativa) corre en su propio proceso de Unity (`-encuentro`, `-calbot`, `-solo`), con `-topenivel 900`, Dominio hasta 600 s (`-topedominio`) y las preferencias fijadas de fábrica (campaña FACIL, Dominio MEDIO). Los bots manejan toda la escuadra. "Vida" = vida media de la escuadra al terminar.
 
 | Bot | Error de puntería | Reacción | Cobertura |
 |---|---|---|---|
@@ -38,37 +38,46 @@ Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campa
 
 | Encuentro | Bot | Adaptativa | Vida (mín–máx) | Gana | En 35–75 % | Duración | Nivel final |
 |---|---|---|---|---|---|---|---|
-| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 225 s | – |
-| Nivel 3 entero | novato | prendida | 0,42 (0,22–0,49) | 9/10 | 9/10 | 794 s | -0,96 |
-| Nivel 3 entero | medio | apagada | 0,10 (0,00–0,50) | 4/10 | 1/10 | 344 s | – |
-| Nivel 3 entero | medio | prendida | 0,67 (0,45–0,88) | 10/10 | 5/10 | 369 s | -0,30 |
-| Nivel 3 entero | experto | apagada | 0,64 (0,32–0,91) | 10/10 | 6/10 | 307 s | – |
-| Nivel 3 entero | experto | prendida | 0,76 (0,47–0,97) | 10/10 | 4/10 | 312 s | -0,10 |
-| Operación, resistir (150 s) | novato | apagada | 0,20 (0,00–0,89) | 6/10 | 1/10 | 131 s | – |
-| Operación, resistir (150 s) | novato | prendida | 0,45 (0,41–0,56) | 10/10 | 10/10 | 150 s | -0,29 |
-| Operación, resistir (150 s) | medio | apagada | 0,65 (0,22–0,97) | 10/10 | 5/10 | 150 s | – |
-| Operación, resistir (150 s) | medio | prendida | 0,52 (0,20–0,93) | 10/10 | 6/10 | 150 s | -0,27 |
-| Operación, resistir (150 s) | experto | apagada | 0,79 (0,40–0,98) | 10/10 | 4/10 | 150 s | – |
-| Operación, resistir (150 s) | experto | prendida | 0,66 (0,46–0,76) | 10/10 | 6/10 | 150 s | -0,07 |
-| Dominio (150 s) | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 25 s | – |
-| Dominio (150 s) | novato | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 31 s | -0,24 |
-| Dominio (150 s) | medio | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 28 s | – |
-| Dominio (150 s) | medio | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 26 s | -0,28 |
-| Dominio (150 s) | experto | apagada | 0,10 (0,00–0,67) | 2/10 | 1/10 | 55 s | – |
-| Dominio (150 s) | experto | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 37 s | -0,27 |
+| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 216 s | – |
+| Nivel 3 entero | novato | prendida | 0,56 (0,43–0,74) | 10/10 | 10/10 | 730 s | -0,71 |
+| Nivel 3 entero | medio | apagada | 0,14 (0,00–0,66) | 6/10 | 1/10 | 348 s | – |
+| Nivel 3 entero | medio | prendida | 0,70 (0,47–1,00) | 10/10 | 6/10 | 370 s | -0,25 |
+| Nivel 3 entero | experto | apagada | 0,65 (0,29–0,91) | 10/10 | 5/10 | 314 s | – |
+| Nivel 3 entero | experto | prendida | 0,75 (0,41–0,96) | 10/10 | 5/10 | 307 s | -0,09 |
+| Operación, resistir (150 s) | novato | apagada | 0,30 (0,00–0,67) | 9/10 | 3/10 | 143 s | – |
+| Operación, resistir (150 s) | novato | prendida | 0,51 (0,28–0,84) | 10/10 | 7/10 | 150 s | -0,29 |
+| Operación, resistir (150 s) | medio | apagada | 0,54 (0,09–0,96) | 10/10 | 5/10 | 150 s | – |
+| Operación, resistir (150 s) | medio | prendida | 0,62 (0,43–1,00) | 10/10 | 8/10 | 150 s | -0,12 |
+| Operación, resistir (150 s) | experto | apagada | 0,75 (0,42–0,93) | 10/10 | 4/10 | 150 s | – |
+| Operación, resistir (150 s) | experto | prendida | 0,59 (0,25–0,93) | 10/10 | 6/10 | 150 s | -0,12 |
+| Dominio | novato | apagada | 0,63 (0,31–0,82) | 9/10 | 7/10 | 480 s | – |
+| Dominio | novato | prendida | 0,74 (0,38–1,00) | 10/10 | 5/10 | 368 s | -0,83 |
+| Dominio | medio | apagada | 0,74 (0,25–1,00) | 10/10 | 2/10 | 401 s | – |
+| Dominio | medio | prendida | 0,77 (0,42–1,00) | 10/10 | 4/10 | 336 s | -0,71 |
+| Dominio | experto | apagada | 0,70 (0,43–0,96) | 10/10 | 6/10 | 340 s | – |
+| Dominio | experto | prendida | 0,74 (0,46–1,00) | 10/10 | 4/10 | 319 s | -0,64 |
 
 | Prueba | Nivel 3 | Operación | Dominio | Resultado |
 |---|---|---|---|---|
-| ACERCA (distancia novato–experto −40 %) | 0,64 → 0,34 (−47 %) | 0,59 → 0,21 (−65 %) | 0,10 → 0,00 | pasa (en Dominio, de forma vacía) |
-| BANDA (8/10 en 35–75 %, novato/medio/experto) | 9 / 5 / 4 | 10 / 6 / 6 | 0 / 0 / 0 | **FALLA** |
-| JUSTA (el experto no pierde más de 10 puntos) | 100 → 100 % | 100 → 100 % | 20 → 0 % | **FALLA** (Dominio) |
+| ACERCA (distancia novato–experto −40 %) | 0,65 → 0,18 | 0,45 → 0,08 | 0,07 → 0,00 | pasa (en Dominio la distancia ya era chica) |
+| BANDA (8/10 en 35–75 %, novato/medio/experto) | 10 / 6 / 5 | 7 / 8 / 6 | 5 / 4 / 4 | **FALLA** |
+| JUSTA (el experto no pierde más de 10 puntos) | 100 → 100 % | 100 → 100 % | 100 → 100 % | pasa |
 
-Lo que falta para prenderla de fábrica:
-- BANDA: el medio de Nivel 3 (5/10) y el experto de Nivel 3 (4/10) terminan por encima de 75 %; el medio y el experto de Operación quedan en 6/10. Dominio queda en 0/10: la escuadra de bots cae entera en menos de 60 s y el nivel no llega a pesar.
-- JUSTA en Dominio: el experto pasa de ganar 2/10 a 0/10. Con tan pocas victorias no distingo ruido de efecto, pero el criterio no se cumple.
-- El objetivo de la vuelta (novato de Nivel 3 y Operación en la banda) sí: 9/10 y 10/10.
+Lo que falta para prenderla de fábrica es BANDA: 7 de las 9 celdas no llegan a 8/10, casi siempre porque la escuadra termina **por encima** de 75 %. La adaptativa solo endurece tras respiro y con topes chicos, así que no baja a quien va sobrado. En Dominio pasa lo mismo apagada (7 / 2 / 6), y el nivel termina entre −0,64 y −0,83 también para el experto: supongo que las caídas y relevos pesan como apuro aunque la partida se gane con holgura; no lo verifiqué.
 
-**Ruido de medición:** la misma semilla con el mismo código no da el mismo resultado (tres partidas del experto en Nivel 3 repetidas: 0,76/0,92/0,81 y 0,72/0,83/0,65), y dentro de una tanda con todo mezclado salió 0,56/0,40/0,34. No aislé la causa. Por eso cada combinación corre aparte, y las tablas anteriores (una sola tanda mezclada) no son comparables con esta. Con 10 partidas por celda, diferencias de ±2 en la banda pueden ser ruido. Las ganancias se ajustaron mirando estas mismas semillas, así que el resultado puede ser optimista.
+**Dominio antes daba 0/10 (A06-02): era el calibrador, no el modo ni la adaptativa.** La partida de prueba terminaba al caer el soldado manejado. Ahora, como en el juego, se releva a otro vivo y solo termina por las reglas de Dominio.
+
+**Ruido de medición (sin resolver del todo):** la misma semilla con el mismo código no da el mismo resultado. Una causa era que los sonidos consumían `UnityEngine.Random` con límite por reloj real; ahora tienen su propio generador (`AudioDirector.AzarDeSonido`). Queda una segunda: a los ~4,8 s de Nivel 3 la partida toma una de dos trayectorias (dos enemigos difieren en un cuadro de movimiento). Sospecho la resolución asincrónica de caminos del NavMesh; no lo confirmé, y ni `-job-worker-count 0` ni subir las iteraciones lo quitó. Con 10 partidas por celda, ±2 en la banda puede ser ruido. Las ganancias se ajustaron mirando estas semillas, así que el resultado puede ser optimista.
+
+## CONVERGE, CAMBIO y CALMA sobre olas reales
+
+| Prueba | Resultado |
+|---|---|
+| `TOT-DDA-CAMBIO` (bot experto que pasa a novato tras la ola 6) | pasa: nivel 0,51 → −0,28 sin saltos |
+| `TOT-DDA-CALMA` (la cantidad no cambia en plena ola) | pasa (antes fallaba: A06-11, corregido en `MedidorDeDesempeno`) |
+| `TOT-DDA-CONVERGE` (oscilación ≤ 0,3 en el último tercio; experto ≥ 0,5) | **FALLA**: oscilación 0,45 novato, 1,05 medio, 0,45 experto; nivel final del experto 0,37 |
+
+Las versiones sobre modelo pasan y se llaman ahora `TOT-DDA-MODELO-*`: no demostraban esto.
 
 ## Preferencias del Editor y el calibrador (revisión por la regresión de Nivel 3)
 
@@ -137,5 +146,5 @@ No cuenta como cambio de sentido de una palanca: no la decide el controlador ni 
 
 ## Qué pruebas son de juego y cuáles de modelo
 
-- **De juego:** ACERCA, BANDA, JUSTA (sobre la tabla de campaña y Dominio), ESTABLE y JUSTA-OLAS (olas reales), MODOS, APAGADA-PARTIDA, OLA, AYUDA-CAMPANA, MOBA.
-- **De modelo o unitarias** (controlador contra un jugador sintético o falso): CONVERGE, CAMBIO, APAGADA, CALMA.
+- **De juego:** ACERCA, BANDA, JUSTA (sobre la tabla de campaña y Dominio), ESTABLE, JUSTA-OLAS, CONVERGE, CAMBIO y CALMA (olas reales), MODOS, APAGADA-PARTIDA, OLA, AYUDA-CAMPANA, MOBA.
+- **De modelo o unitarias** (controlador contra un jugador sintético o falso): MODELO-CONVERGE, MODELO-CAMBIO, MODELO-CALMA, APAGADA.

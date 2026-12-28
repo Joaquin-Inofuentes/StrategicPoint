@@ -38,3 +38,56 @@ Las líneas son las del profiler y señalan el método, no la instrucción exact
 - El "antes" de las pruebas de partida es la línea base, no una corrida propia.
 - Dominio en juego: sin excepciones; 25 y 26 vivos con reserva, 23 sin ella (una corrida).
 - No lo jugó una persona, y no se probó en red (la reserva se apaga).
+
+## Segunda vuelta (pedida por el coordinador, sobre 7537cea6)
+
+### En 10 palabras
+Basura casi por el piso; 0 B todavía no se alcanza.
+
+### Bytes por cuadro de sistemas nuevos
+| Escena | Tabla versionada | Tras la primera vuelta | Ahora (2 corridas) |
+|---|---|---|---|
+| rts | 907 | 186 y 298 | 328 y 336 (80 en una corrida sin construir vehículo) |
+| bandera_rio | 1186 | 427 y 297 | 156 y 139 |
+| bandera_cantera | 1983 | 475 y 291 | 133 y 105 |
+
+### Qué se cambió
+- Las vistas del soldado (`Presentation`) conservan su suscripción mientras el cuerpo está en la reserva.
+- `GameLog` agrega al archivo en vez de reescribirlo entero cada segundo. Al pasar 400 000 caracteres el archivo empieza de nuevo (antes conservaba la última mitad).
+- Lambdas que capturaban parámetros pedían memoria al entrar al método: `RtsControles`, `RtsOrdenes`, `RtsDirector.Avisar`.
+- En la carga: avisos sonoros de la bandera y mallas de anillos y de obrero.
+
+### Lo que queda
+| Origen | Bytes aprox. |
+|---|---|
+| `Vehicles/Vehicle.cs:426` (materiales nuevos por vehículo), solo RTS y si se construye uno | 155 |
+| Efectos/Vfx (ver abajo) | RTS 43, río 21, cantera 12 |
+| `Operacion/EmplazamientoDeTorreta.cs:38` (material por torreta), bandera | 44 |
+| Rombo de la torreta comprada (`DiamondGizmo.cs:130`, `RaicesDeEscena.cs:15`), bandera | ~20 |
+| Textos del HUD (`RtsHud`), registro de GOAP, `ActorRegistry.cs:111`, `CoopDeCampana.Ordenes` | menos de 15 cada uno |
+| `ReservaDeSoldados` al sacar un cuerpo | 3 a 6 |
+
+### Efectos/Vfx, sin tocar (promedio de 4 corridas)
+| archivo:método | rts | río | cantera |
+|---|---|---|---|
+| `LienzoNucleo.cs:20` | 11 | 11 | 8 |
+| `Familia_ExplosionMortero.cs:61` | 10 | 0 | 3 |
+| `FamiliaFx.cs:273` | 12 | 0 | 0 |
+| `Vfx.cs:108` | 2 | 4 | 1 |
+| `Vfx.cs:45` | 1 | 4 | 1 |
+| `Vfx.cs:55` | 2 | 1 | 0 |
+| `NucleoMil.cs:155` | 3 | 0 | 0 |
+
+### Cómo se probó
+- Portón `--rapido` sobre 0b50e63e: compila y suite en 0. Coherencia: las rojas de la línea base más `MIL-PRE-COSTO` (tiempo), que también falla sobre 7537cea6 en esta máquina (2,18 y 2,30 ms).
+- `UNI-*` y `COH-RTS-*` en verde dentro de coherencia; `COH-CTF-*` en verde, con 04 y 04B. Las tres `TOT-REN` siguen rojas (leen la tabla versionada).
+- Que las vistas sigan funcionando en un soldado reusado no tiene prueba propia: `UNI-RESERVA-01` corre fuera de Play.
+
+### Con el criterio nuevo de sub06 (merge de 911e1210)
+La medición ahora cuenta más carpetas, incluida `Tropa`. Dos corridas sobre el merge, sin re-correr el portón:
+
+| Escena | Tabla de sub06 (22b9fd67) | Con la segunda vuelta |
+|---|---|---|
+| rts | 569 | 252 y 376 |
+| bandera_rio | 465 | 340 y 173 |
+| bandera_cantera | 361 | 141 y 99 |

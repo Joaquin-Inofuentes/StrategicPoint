@@ -169,7 +169,7 @@ namespace SP.Presentation
                 src.maxDistance = 150f;
                 src.dopplerLevel = 0.7f;
                 src.volume = 0f;
-                src.time = UnityEngine.Random.value * src.clip.length;
+                src.time = (float)AudioDirector.AzarDeSonido.NextDouble() * src.clip.length;
                 motores[v] = src;
                 // Tanques: capa de chirrido REAL de orugas (VehicleAudioFeedback, muda con el tanque quieto) en un hijo propio,
                 // asi no toma prestado ningun otro AudioSource del vehiculo.

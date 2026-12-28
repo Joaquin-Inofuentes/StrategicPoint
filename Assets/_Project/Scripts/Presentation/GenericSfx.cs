@@ -59,7 +59,7 @@ namespace SP.Presentation
                 realClipsCache[folderKey] = arr;
             }
             if (arr == null || arr.Length == 0) return null;
-            return arr[Random.Range(0, arr.Length)];
+            return arr[AudioDirector.AzarDeSonido.Next(arr.Length)];
         }
 
         // Bug #052: cada sonido se cargaba (Resources.LoadAll + datos de audio) la primera vez que sonaba, en pleno combate.
