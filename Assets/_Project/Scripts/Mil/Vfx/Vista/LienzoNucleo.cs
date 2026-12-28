@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SP.Vfx;
 using UnityEngine;
 
@@ -15,11 +16,19 @@ namespace SP.Mil.Fx.Vista
             return actual;
         }
 
+        // Enum.TryParse pide memoria en cada llamada: el resultado de cada nombre se guarda.
+        static readonly Dictionary<string, (bool, Capa)> capas = new Dictionary<string, (bool, Capa)>();
+        static readonly Dictionary<string, (bool, Forma)> figuras = new Dictionary<string, (bool, Forma)>();
+
         static bool Base(string nombre, out Capa capa)
         {
-            var c = CapasFx.De(nombre);
-            capa = default;
-            return !c.Propia && System.Enum.TryParse(nombre, out capa);
+            if (!capas.TryGetValue(nombre, out var r))
+            {
+                bool si = System.Enum.TryParse(nombre, out Capa c) && !CapasFx.De(nombre).Propia;
+                capas[nombre] = r = (si, c);
+            }
+            capa = r.Item2;
+            return r.Item1;
         }
 
         public void Particula(string capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color color, float gravedad, float arrastre)
@@ -34,7 +43,8 @@ namespace SP.Mil.Fx.Vista
 
         public void Figura(string forma, Vector3 pos, Vector3 giro, float radioIni, float radioFin, float vida, Color color, float angulo, float largo)
         {
-            if (System.Enum.TryParse(forma, out Forma f)) n.Figurar(f, pos, giro, radioIni, radioFin, vida, color, angulo, largo);
+            if (!figuras.TryGetValue(forma, out var r)) figuras[forma] = r = (System.Enum.TryParse(forma, out Forma leida), leida);
+            if (r.Item1) n.Figurar(r.Item2, pos, giro, radioIni, radioFin, vida, color, angulo, largo);
         }
 
         public void Rayo(Vector3 a, Vector3 b, Color color, float ancho, float vida, float quiebre) => n.Trazar(a, b, color, ancho, vida, quiebre);

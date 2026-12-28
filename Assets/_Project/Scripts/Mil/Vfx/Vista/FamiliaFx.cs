@@ -268,12 +268,13 @@ namespace SP.Mil.Fx.Vista
             }
         }
 
+        static readonly Vector3[] puntos = new Vector3[24];   // prestado: el lienzo que lo guarde, lo copia
+
         void Cintas(ILienzoFx l, PasoFx p, in MarcoFx m, Color color, ref AzarFx azar)
         {
             int n = Mathf.Clamp(p.Cuenta, 1, 12);
             for (int i = 0; i < n; i++)
             {
-                var puntos = new Vector3[24];
                 for (int j = 0; j < puntos.Length; j++) puntos[j] = m.Punto(Camino(p, i, j / (puntos.Length - 1f)));
                 l.Cinta(puntos, color, Mathf.Max(0.1f, p.Tamano * Legibilidad) * m.Escala, p.Vida, p.Duracion > 0f ? p.Duracion : p.Vida * 0.35f);
             }

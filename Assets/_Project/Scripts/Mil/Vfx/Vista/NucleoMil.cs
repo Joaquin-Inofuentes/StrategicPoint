@@ -43,6 +43,9 @@ namespace SP.Mil.Fx.Vista
             cintas = new PoolDeCampo<Cinta_>(MaxCintas, CrearCinta, c => c.L.enabled = true, c => c.L.enabled = false);
             formas = new PoolDeCampo<Malla_>(MaxMallas, CrearForma, m => m.Go.SetActive(true), m => m.Go.SetActive(false));
             sellos = new PoolDeCampo<Sello_>(MaxSellos, CrearSello, s => s.Go.SetActive(true), s => s.Go.SetActive(false));
+            // Las primeras mallas de cada pool se crean al armar y no en mitad del combate.
+            for (int i = 0; i < 16; i++) formas.Pedir();
+            formas.DevolverTodos();
             return this;
         }
 
@@ -185,7 +188,9 @@ namespace SP.Mil.Fx.Vista
         {
             var c = cintas.Pedir();
             if (c == null) return;
-            c.P = puntos; c.C = color; c.Ancho = Mathf.Clamp(ancho, 0.005f, 0.8f); c.Vida = Mathf.Max(0.02f, vida); c.Revelado = revelado; c.Edad = 0f;
+            if (c.P == null || c.P.Length != puntos.Length) c.P = new Vector3[puntos.Length];
+            System.Array.Copy(puntos, c.P, puntos.Length);
+            c.C = color; c.Ancho = Mathf.Clamp(ancho, 0.005f, 0.8f); c.Vida = Mathf.Max(0.02f, vida); c.Revelado = revelado; c.Edad = 0f;
             Aplicar(c);
         }
 
