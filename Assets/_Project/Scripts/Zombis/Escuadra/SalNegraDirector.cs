@@ -167,6 +167,7 @@ namespace SP.Zombis
             Nivel.AlAvisar += s => AvisoUnico.Mostrar(s, 3f, new Color(1f, 0.9f, 0.6f), AvisoUnico.PrioridadAlta);
             Nivel.AlSonar += id => { var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id); if (c != null) efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen); };
             Nivel.AlCambiarDeFase += CambioDeFase;
+            for (int i = 0; i < 4; i++) Nivel.Supervivientes[i].Teletransportar(Nivel.Salidas[i].position);   // el arranque comun los apoya sobre lo mas alto
             WeaponHolder.ReservasActivas = true;   // las balas se cuidan: hay municion en los refugios
             Nivel.Empezar();
             GuardadoZombi.AlEmpezar(Nivel);

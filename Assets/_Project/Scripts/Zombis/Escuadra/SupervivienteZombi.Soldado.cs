@@ -21,6 +21,7 @@ namespace SP.Zombis
         public int Levantados { get; private set; }   // veces que lo levanto un companero
 
         float ultimoTiro = -100f, ultimoCuchillo;
+        Vector3 dondeCayo;
 
         public void Encarnar(Soldier s)
         {
@@ -88,7 +89,7 @@ namespace SP.Zombis
         {
             if (!Salud.IsAlive)
             {
-                if (EnPie) { Caer(); if (Estado == EstadoDeSuperviviente.Muerto) Salud.MorirDeVerdad(); }
+                if (EnPie) { dondeCayo = Cuerpo.transform.position; Caer(); if (Estado == EstadoDeSuperviviente.Muerto) Salud.MorirDeVerdad(); }
                 if (Estado == EstadoDeSuperviviente.Muerto) { Cuerpo.RestoDeCaida = -1f; return; }
                 Reanimacion = Mathf.Max(0f, Reanimacion - dt);
                 // El reloj espera mientras alguien lo esta levantando, sea con [E] o un companero.
@@ -99,7 +100,7 @@ namespace SP.Zombis
                 Sujetar();
                 return;
             }
-            if (Estado == EstadoDeSuperviviente.Caido) { Estado = EstadoDeSuperviviente.EnPie; Levantados++; Cuerpo.RestoDeCaida = -1f; }
+            if (Estado == EstadoDeSuperviviente.Caido) { Estado = EstadoDeSuperviviente.EnPie; Levantados++; Cuerpo.RestoDeCaida = -1f; if (Mathf.Abs(Cuerpo.transform.position.y - dondeCayo.y) > 0.6f) UbicarSoldado(dondeCayo + Vector3.up * 0.3f); }
             Sujetar();
             if (Dirigido) Obedecer(dt);
             var w = Cuerpo.Weapon;

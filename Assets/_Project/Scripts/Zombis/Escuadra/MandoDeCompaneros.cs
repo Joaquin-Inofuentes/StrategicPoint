@@ -12,7 +12,7 @@ namespace SP.Zombis
     // entrar al refugio). Todo con las ordenes de siempre: si vos les das una, manda la tuya hasta que el puzle los necesite.
     public sealed class MandoDeCompaneros : IManejoDeGrupo
     {
-        public const float AlcanceDeAuxilio = 35f, PegadoAlCaido = 1.8f, LejosDelGrupo = 30f, SegundosPerdido = 5f, SegundosTrabado = 6f, ReiterarOrden = 2f;
+        public const float AlcanceDeAuxilio = 35f, PegadoAlCaido = 1.8f, LejosDelGrupo = 30f, SegundosPerdido = 5f, SegundosTrabado = 6f, ReiterarOrden = 2f, AlcanceDeCamino = 14f;
         static readonly Vector3[] Formacion = { new Vector3(0f, 0f, -2f), new Vector3(-1.6f, 0f, -1.6f), new Vector3(1.6f, 0f, -1.6f), new Vector3(0f, 0f, -3f) };
 
         readonly NivelZombi n;
@@ -36,7 +36,7 @@ namespace SP.Zombis
         {
             var c = new ComandoDeJugador { Rumbo = s.transform.eulerAngles.y };
             var cerebro = s.Cuerpo.Brain;
-            s.Cuerpo.Motor.Retenido = false;
+            s.Cuerpo.Motor.Retenido = false; cerebro.Pasivo = false;
             if (!s.EnPie || s.AgarradoPor != null || cerebro.IsPossessedByPlayer) { conMeta[i] = false; return c; }
             desdeLaOrden[i] += dt;
             var pos = s.transform.position;
@@ -54,7 +54,8 @@ namespace SP.Zombis
             }
             if (n.HayQueRefugiarse)
             {
-                if (!n.EnElRefugio(pos)) Ir(i, s, n.LugarEnElRefugio(i), dt); else conMeta[i] = false;
+                if (!n.EnElRefugio(pos)) Ir(i, s, n.LugarEnElRefugio(i), dt);
+                else { conMeta[i] = false; s.Cuerpo.Motor.Retenido = true; }   // adentro se queda y cubre la entrada
                 return c;
             }
             Seguir(i, s, dt);
@@ -84,10 +85,22 @@ namespace SP.Zombis
         void Ir(int i, SupervivienteZombi s, Vector3 adonde, float dt)
         {
             ordenAjena[i] = false;
+            s.Cuerpo.Brain.Pasivo = true;     // no se distrae persiguiendo: tira de camino
+            TirarDeCamino(s);
             Destrabar(i, s, adonde, dt);
             if (conMeta[i] && (adonde - meta[i]).sqrMagnitude < 0.25f && desdeLaOrden[i] < ReiterarOrden) return;
             conMeta[i] = true; meta[i] = adonde; desdeLaOrden[i] = 0f;
             s.Cuerpo.Brain.IssueMoveOrder(adonde);
+        }
+
+        static void TirarDeCamino(SupervivienteZombi s)
+        {
+            var pos = s.transform.position;
+            var e = ActorRegistry.FindNearestEnemyInRange(pos, TeamId.Player, AlcanceDeCamino);
+            if (e == null || s.Cargando) return;
+            var ojos = pos + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            var hacia = e.transform.position + Vector3.up * 0.2f - ojos;
+            if (Vision.Libre(ojos, ojos + hacia)) s.Cuerpo.Weapon.TryFire(ojos, hacia.normalized, 2f);
         }
 
         // El puzle lo necesita y una esquina no lo deja llegar: se lo acerca, como hacian los bots.

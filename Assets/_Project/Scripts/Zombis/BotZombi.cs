@@ -80,7 +80,7 @@ namespace SP.Zombis
                     }
                 }
                 // Con un bulto en las manos no se puede curar: antes se quedaba parado intentandolo y el capitulo 6 no terminaba.
-                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar && !yo.Cargando) { c.Habilidad = true; moverse = false; }
+                if (yo.Botiquines > 0 && yo.Salud.Current < yo.Salud.MaxHealth / 2 && cerca > 7f && !usar && !yo.Cargando) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
