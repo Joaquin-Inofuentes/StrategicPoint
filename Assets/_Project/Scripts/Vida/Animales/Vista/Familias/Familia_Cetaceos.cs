@@ -252,7 +252,7 @@ namespace SP.Vida.Fauna
                     p.Cabeceo = -76f + 7f * a; p.Alabeo = 16f * Marchas.Seno(t * 0.3125f + 0.25f); p.Dy += 0.3f + 0.08f * a;
                     p.Boca = 9f + 9f * Marchas.Seno(t * 1.25f); p.Aleta = 20f * a; p.AletaFase = 0.25f;
                     p.Onda = 3f; p.OndaFase = t * 0.3125f; p.Cabeza = 0f;
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 4f * Marchas.Seno(t * 0.625f - i * 0.1f));
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 4f * Marchas.Seno(t * 0.625f - i * 0.1f));
                     break;
                 }
                 case "coletazo_que_levanta_olas":   // clava la cabeza, alza la cola fuera del agua y la descarga de golpe
@@ -261,7 +261,7 @@ namespace SP.Vida.Fauna
                     float alza = Suave(0f, 0.75f, u) * (1f - Suave(0.8f, 1.05f, u));
                     float golpe = Suave(0.8f, 1.05f, u) * (1f - Suave(1.15f, 1.6f, u));
                     float k = alza - 0.45f * golpe;
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 13f * k);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 13f * k);
                     p.Girar("caudal", 26f * k);
                     p.Cabeceo = 30f * alza; p.Cabeza = -12f * alza; p.Dy += 0.3f * alza; p.Onda = 0f; p.Aleta = 14f + 24f * golpe; p.AletaFase = 0.25f;
                     p.Boca = 3f + 20f * golpe;

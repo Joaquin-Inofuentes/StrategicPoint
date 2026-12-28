@@ -133,7 +133,7 @@ namespace SP.Vida.Fauna
         // La campana se cierra k (0..1): los ocho faldones entran juntos.
         static void Campana(Postura p, float grados)
         {
-            for (int i = 0; i < 8; i++) p.Girar("faldon" + i, grados);
+            for (int i = 0; i < 8; i++) p.Girar(Nombres.De("faldon", i), grados);
         }
 
         // Onda de puas que da la vuelta al erizo.
@@ -143,7 +143,7 @@ namespace SP.Vida.Fauna
             {
                 float g = (s + 0.5f) / Sectores, a = grados * Marchas.Seno(ciclos - g * vueltas);
                 float x = Mathf.Cos(g * Mathf.PI * 2f), z = Mathf.Sin(g * Mathf.PI * 2f);
-                p.Girar("puas" + s, -z * a * 0.5f, a * 0.7f, x * a * 0.5f);
+                p.Girar(Nombres.De("puas", s), -z * a * 0.5f, a * 0.7f, x * a * 0.5f);
             }
         }
 
@@ -153,8 +153,8 @@ namespace SP.Vida.Fauna
             for (int i = 0; i < Anillos; i++)
             {
                 float fase = ciclos - i * 0.2f;
-                p.Girar("seg" + i, grados * Marchas.Seno(fase));
-                p.Desplazar("seg" + i, 0f, Mathf.Abs(empuje) * (0.5f + 0.5f * Marchas.Seno(fase + 0.25f)), empuje * Marchas.Seno(fase));
+                p.Girar(Nombres.De("seg", i), grados * Marchas.Seno(fase));
+                p.Desplazar(Nombres.De("seg", i), 0f, Mathf.Abs(empuje) * (0.5f + 0.5f * Marchas.Seno(fase + 0.25f)), empuje * Marchas.Seno(fase));
             }
         }
 
@@ -183,7 +183,7 @@ namespace SP.Vida.Fauna
                     {
                         float s = j < 2 ? 1f : -1f;
                         for (int k = 0; k < Radial.K; k++)
-                            p.Girar("br" + j + "_" + k, 0f, 0f, (k == 0 ? 22f : 13f) * Marchas.Seno(t * 0.9375f - k * 0.14f + j * 0.25f) + (k == 0 ? s * 6f : 0f));
+                            p.Girar(Nombres.De("br", j, "_", k), 0f, 0f, (k == 0 ? 22f : 13f) * Marchas.Seno(t * 0.9375f - k * 0.14f + j * 0.25f) + (k == 0 ? s * 6f : 0f));
                     }
                     p.Alabeo += 14f * Marchas.Seno(t * 0.9375f + 0.25f); p.Dx += 0.3f * Marchas.Seno(t * 0.9375f); p.Giro += 25f * Marchas.Seno(t / 3.2f);
                     break;
@@ -195,8 +195,8 @@ namespace SP.Vida.Fauna
                     {
                         float d = Mathf.Repeat(vuelta - j + 2.5f, 5f) - 2.5f;
                         float k = Mathf.Abs(d) < 1f ? 0.5f + 0.5f * Mathf.Cos(d * Mathf.PI) : 0f;
-                        p.Girar("br" + j + "_1", 18f * k); p.Girar("br" + j + "_2", 26f * k);
-                        p.Girar("br" + j + "_3", 30f * k); p.Girar("br" + j + "_4", 28f * k);
+                        p.Girar(Nombres.De("br", j, "_1"), 18f * k); p.Girar(Nombres.De("br", j, "_2"), 26f * k);
+                        p.Girar(Nombres.De("br", j, "_3"), 30f * k); p.Girar(Nombres.De("br", j, "_4"), 28f * k);
                         if (k > 0.01f) p.Apoyado[j] = false;
                     }
                     p.CabezaGiro += 12f * Marchas.Seno(t / 3.2f);
@@ -211,7 +211,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < Bocas; i++)
                     {
                         float g = (i + 0.5f) * 360f / Bocas * Mathf.Deg2Rad, k = Marchas.Seno(t * 0.9375f + (i % 2) * 0.5f + i * 0.08f);
-                        p.Girar("boca" + i, Mathf.Cos(g) * 38f * k, -Mathf.Sin(g) * 38f * k);
+                        p.Girar(Nombres.De("boca", i), Mathf.Cos(g) * 38f * k, -Mathf.Sin(g) * 38f * k);
                     }
                     p.Girar("seg4", 16f + 14f * Marchas.Seno(t * 0.625f));
                     p.Girar("seg3", 9f * Marchas.Seno(t * 0.625f - 0.2f));
@@ -226,11 +226,11 @@ namespace SP.Vida.Fauna
                     {
                         float s = l == 0 ? 1f : -1f;
                         string d = l == 0 ? "br1_" : "br4_", tr = l == 0 ? "br2_" : "br3_";
-                        p.Girar(d + "0", 14f * Mathf.Max(0f, b), s * 34f * a);
-                        p.Girar(d + "2", 0f, -s * 30f * b); p.Girar(d + "3", 0f, -s * 24f * b);
-                        p.Girar(tr + "0", 0f, s * 16f * a); p.Girar(tr + "2", 0f, s * 20f * b);
+                        p.Girar(Nombres.Mas(d, "0"), 14f * Mathf.Max(0f, b), s * 34f * a);
+                        p.Girar(Nombres.Mas(d, "2"), 0f, -s * 30f * b); p.Girar(Nombres.Mas(d, "3"), 0f, -s * 24f * b);
+                        p.Girar(Nombres.Mas(tr, "0"), 0f, s * 16f * a); p.Girar(Nombres.Mas(tr, "2"), 0f, s * 20f * b);
                     }
-                    for (int k = 1; k < Radial.K; k++) p.Girar("br0_" + k, 0f, 17f * Marchas.Seno(t * 1.25f - k * 0.2f));
+                    for (int k = 1; k < Radial.K; k++) p.Girar(Nombres.De("br0_", k), 0f, 17f * Marchas.Seno(t * 1.25f - k * 0.2f));
                     p.Dz += 0.35f * b; p.Cabeceo += -5f * Mathf.Max(0f, b);
                     break;
                 }
@@ -266,8 +266,8 @@ namespace SP.Vida.Fauna
                     }
                     else if (clip == CuerpoAnimal.Reaccion)   // se acorta y esconde la corona
                     {
-                        for (int i = 0; i < Anillos; i++) p.Desplazar("seg" + i, 0f, 0f, (2 - i) * 0.3f);
-                        for (int i = 0; i < Bocas; i++) p.Desplazar("boca" + i, 0f, 0f, -0.8f);
+                        for (int i = 0; i < Anillos; i++) p.Desplazar(Nombres.De("seg", i), 0f, 0f, (2 - i) * 0.3f);
+                        for (int i = 0; i < Bocas; i++) p.Desplazar(Nombres.De("boca", i), 0f, 0f, -0.8f);
                         float k = 1f + 0.08f * Marchas.Seno(t / 1.6f);
                         p.Girar("seg0", -16f * k); p.Girar("seg1", -8f * k); p.Girar("seg3", 8f * k); p.Girar("seg4", 16f * k);
                     }

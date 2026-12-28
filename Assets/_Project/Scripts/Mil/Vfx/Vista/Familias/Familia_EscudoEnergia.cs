@@ -101,7 +101,7 @@ namespace SP.Mil.Fx.Vista
         {
             int dos = p.Patron.IndexOf(':');
             if (dos < 0) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            string que = p.Patron.Substring(0, dos), forma = p.Patron.Substring(dos + 1);
+            string que = Recorte(p.Patron, 0, dos), forma = Recorte(p.Patron, dos + 1);
             var q = Panel(forma, i, n, out _);
             pos = q * p.Radio;
             var fuera = new Vector3(q.x, forma == "domo" || forma == "doble" ? q.y : 0.1f, q.z).normalized;

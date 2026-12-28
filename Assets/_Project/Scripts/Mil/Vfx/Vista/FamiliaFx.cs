@@ -74,6 +74,21 @@ namespace SP.Mil.Fx.Vista
             new PasoFx { Tipo = TipoDePaso.Cinta, Forma = camino, Paleta = paleta, Radio = radio, Vida = vida, Cuenta = cuantas, Tamano = 0.08f };
         protected static PasoFx Sonido(string id, float retardo = 0f) => new PasoFx { Tipo = TipoDePaso.Sonido, Forma = id, Retardo = retardo, Vida = 0.1f, Cuenta = 1 };
 
+        // Recortes del Patron o la Forma: se piden en cada particula y cada uno era una cadena nueva.
+        static readonly Dictionary<(string, int, int), string> recortes = new Dictionary<(string, int, int), string>();
+        static readonly Dictionary<(string, char), string[]> partidos = new Dictionary<(string, char), string[]>();
+        protected static string Recorte(string s, int desde, int largo = -1)
+        {
+            if (!recortes.TryGetValue((s, desde, largo), out var r)) recortes[(s, desde, largo)] = r = largo < 0 ? s.Substring(desde) : s.Substring(desde, largo);
+            return r;
+        }
+        // Las partes no se tocan: el mismo arreglo vale para todos los que preguntan.
+        protected static string[] Partes(string s, char separador)
+        {
+            if (!partidos.TryGetValue((s, separador), out var p)) partidos[(s, separador)] = p = s.Split(separador);
+            return p;
+        }
+
         // ---------- tiempo ----------
 
         public static int Tajadas(PasoFx p) => p.Duracion <= 0f ? 1 : Mathf.Max(1, p.Pulsos > 1 ? p.Pulsos : Mathf.CeilToInt(p.Duracion / DuracionDeTajada - 0.001f));
@@ -268,12 +283,15 @@ namespace SP.Mil.Fx.Vista
             }
         }
 
+        // Arreglo de trabajo de las cintas: el lienzo que quiera guardar los puntos los copia.
+        protected static readonly Vector3[] PuntosDeCinta = new Vector3[24];
+
         void Cintas(ILienzoFx l, PasoFx p, in MarcoFx m, Color color, ref AzarFx azar)
         {
             int n = Mathf.Clamp(p.Cuenta, 1, 12);
             for (int i = 0; i < n; i++)
             {
-                var puntos = new Vector3[24];
+                var puntos = PuntosDeCinta;
                 for (int j = 0; j < puntos.Length; j++) puntos[j] = m.Punto(Camino(p, i, j / (puntos.Length - 1f)));
                 l.Cinta(puntos, color, Mathf.Max(0.1f, p.Tamano * Legibilidad) * m.Escala, p.Vida, p.Duracion > 0f ? p.Duracion : p.Vida * 0.35f);
             }

@@ -97,12 +97,12 @@ namespace SP.Mil.Fx.Vista
         {
             if (!patron.StartsWith("fuente:")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
-            return Fuente(patron.Substring(7), i, n, p.Giro) / Mathf.Max(0.01f, p.Radio);
+            return Fuente(Recorte(patron, 7), i, n, p.Giro) / Mathf.Max(0.01f, p.Radio);
         }
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
-            var partes = p.Patron.Split(':');
+            var partes = Partes(p.Patron, ':');
             int fuentes = Mathf.Max(1, p.Lados), por = Mathf.Max(1, n / fuentes), j = i / por, k = i % por;
             var f = Fuente(partes[1], j, fuentes, p.Radio);
             var suelo = new Vector3(f.x, 0f, f.z);
