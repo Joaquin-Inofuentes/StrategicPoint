@@ -11,6 +11,7 @@ namespace SP.EditorTools
 {
     // Juega DOMINIO entero en modo Play (PilotoDeDominio contra el comandante) para medir la dificultad sin build:
     //   XVFB=1 ... -executeMethod SP.EditorTools.PartidaDeDominio.Correr -pilotodominio      (sin -quit)
+    // Con "-fotos carpeta" (y grafico) saca la tienda en sus cuatro secciones y al primer caido, y corta a los 180 s.
     // Deja en el log el marcador cada 30 s de juego y el resultado.
     public static class PartidaDeDominio
     {
@@ -51,9 +52,54 @@ namespace SP.EditorTools
                 var m = d.Tablero;
                 if (m.Transcurrido >= proximoInforme) { proximoInforme += 30f; Informar(d, "[Partida]"); }
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState((int)DateTime.Now.Ticks); }
+                if (Fotografiar(d, m.Transcurrido)) { Informar(d, "[Partida] FIN de las fotos"); Salir(0); return; }
                 if (m.Fase == FaseDePartida.Terminada) { Informar(d, $"[Partida] FIN gana {m.Ganador} por {m.Motivo}"); Salir(0); return; }
             }
             if (EditorApplication.timeSinceStartup > limite) { Debug.Log("[Partida] sin terminar"); Salir(2); }
+        }
+
+        static int toma;
+        static float proximaToma = 12f;
+
+        static bool Fotografiar(DominioDirector d, float t)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-fotos");
+            var cam = CamaraPrincipal.Actual;
+            if (i < 0 || cam == null || t < proximaToma) return false;
+            void Tomar(string nombre) { System.IO.Directory.CreateDirectory(args[i + 1]); Foto.Sacar(System.IO.Path.Combine(args[i + 1], "dominio_" + nombre + ".jpg"), cam, cam.cullingMask); }
+            var hud = UnityEngine.Object.FindAnyObjectByType<DominioHud>();
+            int secciones = OfertaDeReclutamiento.Secciones.Length;
+            if (hud != null && toma <= secciones)
+            {
+                if (toma == 0) { hud.AbrirTienda(true); hud.ElegirSeccion(OfertaDeReclutamiento.Secciones[0], 0); }
+                else
+                {
+                    Tomar("tienda_" + hud.Selector.Seccion);
+                    if (toma == secciones) hud.AbrirTienda(false); else hud.ElegirSeccion(OfertaDeReclutamiento.Secciones[toma], 0);
+                }
+                toma++; proximaToma = t + 1f;
+                return false;
+            }
+            // El caido mas cercano a la camara, a los pocos segundos de caer.
+            Soldier caido = null; float cerca = 45f;
+            foreach (var s in ActorRegistry.All)
+            {
+                if (!SP.Player.Reanimacion.EstaCaido(s)) continue;
+                float dist = Vector3.Distance(s.transform.position, cam.transform.position);
+                if (dist < cerca) { cerca = dist; caido = s; }
+            }
+            proximaToma = t + 1f;
+            if (caido != null && toma < secciones + 5)
+            {
+                var (p, r) = (cam.transform.position, cam.transform.rotation);
+                cam.transform.position = caido.transform.position + new Vector3(2.5f, 2.6f, -3.5f);
+                cam.transform.LookAt(caido.transform.position);
+                Tomar($"caido_{toma - secciones}_{caido.Team}_{caido.RestoDeCaida:0}s");
+                cam.transform.SetPositionAndRotation(p, r);
+                toma++; proximaToma = t + 3f;
+            }
+            return t > 180f;
         }
 
         static void Informar(DominioDirector d, string que)

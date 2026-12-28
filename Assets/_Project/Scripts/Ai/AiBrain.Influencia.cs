@@ -51,7 +51,7 @@ namespace SP.Ai
         // Un enemigo sin nada que hacer va a ver de donde vino el ruido; el sensado sigue activo mientras camina.
         void TickOido(float dt)
         {
-            bool libre = InfluenciaDeCampo.Activa && self.Team == TeamId.Enemy && target == null && !Pasivo && !Quieto && !Atrincherado
+            bool libre = InfluenciaDeCampo.Activa && Bandos.ComoRival(self.Team) && target == null && !Pasivo && !Quieto && !Atrincherado
                 && (State == AiState.Patrol || State == AiState.Idle) && visionRange >= 5f;
             if (!libre) { relojDeInvestigacion = 0f; return; }
             relojDeInvestigacion -= dt;

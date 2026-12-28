@@ -170,7 +170,7 @@ namespace SP.Core
                 float dEn = Plano(p - posObj).magnitude;
                 if (dEn > rango * 1.05f || dEn < rango * 0.2f) continue;   // fuera de alcance / pegado al blanco
                 if (dEn > maxDistAlBlanco || dEn < minDistAlBlanco) continue;
-                if (quien != null && quien.Team == SP.Combat.TeamId.Enemy && Vegetacion.Dentro(p)) continue;
+                if (quien != null && SP.Combat.Bandos.ComoRival(quien.Team) && Vegetacion.Dentro(p)) continue;
                 float nd = d / Mathf.Max(1f, radio);
                 float rf = Mathf.Clamp01(1f - Mathf.Abs(dEn - 0.7f * rango) / (0.7f * rango));
                 candidatos.Add((i, wRango * rf - wDist * nd));
