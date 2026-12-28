@@ -16,10 +16,12 @@ Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [
 
 ## Un soldado para todos los modos
 
-- **Nacer y retirarse**: `FabricaDeSoldados.Crear` y `Retirar`. Lo usan Dominio, Bandera, RTS, los niveles y la campaña.
+- **Nacer y retirarse**: `FabricaDeSoldados.Crear` y `Retirar`. Lo usan Dominio, Bandera, RTS, los niveles que heredan de `DirectorDeNivelBase` y La Libreta.
+  **No lo usan todavía** (A13-02): Operación, que clona `plantillaDeRefuerzo` en 7 archivos, su helicóptero, el Nivel 1 ni el tutorial.
 - **Cuerpo**: el esqueleto y las cinco mallas del comienzo. Quienes se animan por código (oficial, zapador, fogonero, mortero,
   supervivientes, personajes) lo visten con `PielDeSoldado`; donde hay muchos y chicos (MOBA, tripulantes) va horneado (`HornoDeSoldados`).
 - **Caer**: 10 s en el piso, con la cuenta a la vista. Si alguien lo levanta, vuelve; si no, muere de verdad y no se puede revivir (`CaidasDeTropa`).
+  Rige **solo** en Dominio, Bandera y RTS, los modos donde se recluta. En La Libreta, los niveles y Operación el caído espera sin límite, como antes.
 - **Bandos iguales**: en RTS y Bandera los dos corren, sostienen el punto, tiran granadas y usan el monte con las mismas reglas (`Bandos`).
 
 ## Reclutar
@@ -53,6 +55,9 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 ## Qué falta
 
+- Pasar Operación, Nivel 1 y tutorial a la fábrica única (A13-02).
+- Pruebas que hoy no pueden fallar en lo que anuncian (A13): `UNI-BANDO-01`, la parte de "chicos" de `UNI-CAMPANA-08` y `UNI-OFERTA-04` para el Arsenal.
+  `UNI-CAMPANA-03` avanza con teletransporte y daño forzado: quien juega de verdad las misiones es el piloto en Play, que no está en el portón.
 - Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
 - Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).

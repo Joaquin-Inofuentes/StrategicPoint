@@ -15,8 +15,8 @@ soldado sin usar `Soldier`, `WeaponHolder`, `AiBrain` ni `PlayerInputDriver`. Lo
 | Armas | arsenal por clase, cambio, cuchillo, granadas | una carabina de disparo instantáneo y un empujón | arsenal, cambio, cuchillo y granadas |
 | Órdenes | seguir, ir, atacar, cubrir, rueda | ninguna: los bots deciden solos | todas |
 | Cambiar de soldado | sí | no | sí |
-| Caídos | 10 s y muerte definitiva | 45 s, después 22; muere a la tercera | la misma regla |
-| Levantar | 0,5 s | 4 s sosteniendo | la misma regla |
+| Caídos | sin límite en campaña; 10 s y muerte definitiva en Dominio, Bandera y RTS | 45 s, después 22; muere a la tercera | la misma regla |
+| Levantar | 3,5 s sosteniendo (2 s el médico) | 4 s sosteniendo | la misma regla |
 | Reclutar | tienda por secciones | en olas, compras con chapas (sin soldados); en Sal Negra, nada | reclutar en olas y refugios |
 | HUD | escuadra, minimapa, objetivo | HUD propio, sin minimapa | el HUD común |
 | Pausa y final | comunes | propios | los comunes |
