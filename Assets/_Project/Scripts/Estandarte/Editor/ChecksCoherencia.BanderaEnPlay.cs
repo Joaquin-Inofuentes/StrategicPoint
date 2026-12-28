@@ -65,6 +65,7 @@ namespace SP.EditorTools
             CtfSet("total", total.ToString()); CtfSet("mal", mal.ToString()); CtfSet("informe", informe);
             CtfSet("partidas", ""); CtfSet("n", "0"); CtfSet("abierta", "0"); CtfSet("hecha", "");
             CtfCopiarMateriales();
+            CtfPreferenciasDeFabrica();
             CtfSet("registros", string.Join("|", CtfRegistros()));
             SessionState.SetBool(CtfClave, true);
             CtfAbrir(0);
@@ -141,6 +142,38 @@ namespace SP.EditorTools
             CtfSet("n", (n + 1).ToString());
             ctfArranque = reloj;
             EditorApplication.isPlaying = false;
+        }
+
+        // Se mide el juego de fabrica: lo que haya quedado guardado en este editor (dificultad, GOAP, clima, dano) se aparta
+        // mientras se juega y se repone al cerrar.
+        static IEnumerable<(string clave, bool real)> CtfPreferencias() => new[]
+            {
+                "sp_dificultad_v2", "sp_dificultad_adaptativa", "sp_goap", "sp_bandera_capturas", "sp_bandera_rondas",
+                "sp_bandera_minutos", "sp_bandera_mapa", "sp_amb_tormenta_cuenca",
+            }.Concat(AjustesDeBandera.Escenas.Select(e => "sp_amb_" + e)).Select(c => (c, false))
+            .Concat(new[] { ("ajuste_dano_propio", true), ("ajuste_dano_enemigo", true) });
+
+        static void CtfPreferenciasDeFabrica()
+        {
+            foreach (var (clave, real) in CtfPreferencias())
+            {
+                CtfSet("pref_" + clave, !PlayerPrefs.HasKey(clave) ? ""
+                    : real ? PlayerPrefs.GetFloat(clave).ToString("R", CultureInfo.InvariantCulture) : PlayerPrefs.GetInt(clave).ToString(CultureInfo.InvariantCulture));
+                PlayerPrefs.DeleteKey(clave);
+            }
+            PlayerPrefs.Save();
+        }
+
+        static void CtfReponerPreferencias()
+        {
+            foreach (var (clave, real) in CtfPreferencias())
+            {
+                var v = CtfGet("pref_" + clave);
+                if (v == "") PlayerPrefs.DeleteKey(clave);
+                else if (real) PlayerPrefs.SetFloat(clave, float.Parse(v, CultureInfo.InvariantCulture));
+                else PlayerPrefs.SetInt(clave, int.Parse(v, CultureInfo.InvariantCulture));
+            }
+            PlayerPrefs.Save();
         }
 
         static string[] CtfRegistros() => Directory.Exists(SP.Core.SesionLog.Carpeta) ? Directory.GetFiles(SP.Core.SesionLog.Carpeta) : new string[0];
@@ -241,6 +274,7 @@ namespace SP.EditorTools
             CtfBorrarRegistros();
             CtfNoGuardarMateriales();
             CtfReponerMateriales();
+            CtfReponerPreferencias();
             int porMapa = CtfPartidasPorMapa, total = int.Parse(CtfGet("total")), mal = int.Parse(CtfGet("mal"));
             var lineas = "";
             foreach (var id in CtfGet("ids").Split('|'))

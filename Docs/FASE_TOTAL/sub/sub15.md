@@ -31,3 +31,38 @@ Sin `BandosIguales` (todos los demás modos) esos archivos se comportan como ant
 ## Visto y no tocado
 - Menú: el botón CATÁSTROFES tapa a TRES SENDAS MOBA (sub04).
 - MOBA y bandera probablemente heredan el mismo sesgo de combate (sin verificar).
+
+## Para la unificación (sesión `claude/unificacion-opus`)
+
+Pedido del coordinador: no seguir tocando código del RTS. Lo de abajo queda abierto.
+
+### Bandos desiguales
+- El combate compartido trae ventajas para el bando del jugador; el RTS las apaga con `Projectile.BandosIguales` (tabla de arriba).
+  Al unificar soldados conviene que la paridad sea una propiedad del modo y no una bandera global.
+- GOAP actuaba solo en el bando rojo y pisaba las órdenes de `RtsIA`: 20 espejos NORMAL daban azul 14-6 (16-4 con las bases
+  invertidas, el rojo casi no atacaba) y con `-goapoff` 10-10. sub01 lo corrigió (e4f94f0b: los dos bandos, sin decidir con orden en curso).
+- El gancho del modo es `ActivadorGoap.Ocupado`, puesto y quitado por `RtsDirector`. Si la creación de unidades cambia, mantenerlo.
+
+### Espejo NORMAL contra NORMAL: A04-02 NO cierra (80 partidas, coord-total c60403a0 con GOAP de sub01)
+| Tanda | Azul / Rojo | Azul % (IC95 Wilson) | Al tope de 1800 s | Partidas en que rojo no atacó |
+|---|---|---|---|---|
+| GOAP, bases normales | 15 / 5 | 75 (53-89) | 9 | 0 |
+| GOAP, bases invertidas | 17 / 3 | 85 (64-95) | 2 | 15 |
+| `-goapoff`, normales | 14 / 6 | 70 (48-85) | 8 | 0 |
+| `-goapoff`, invertidas | 14 / 6 | 70 (48-85) | 0 | 13 |
+| **Total con GOAP (40)** | 32 / 8 | **80 (65-90)** | 11 | 15 |
+| Total sin GOAP (40) | 28 / 12 | 70 (55-82) | 8 | 13 |
+
+Queda una ventaja del azul que **no identifiqué** y que no depende de GOAP ni de la posición. Antes dije que GOAP era la causa:
+era solo parte. El 10-10 sin GOAP salió de 20 partidas sobre una base anterior y no se sostiene con 40.
+Pista sin investigar: con las bases invertidas el rojo pierde casi siempre antes de su primer ataque.
+
+### Basura por cuadro (`TOT-REN-RTS`, roja: 907 B en la última medición de sub06; 446 B en la mía anterior, con otra base)
+- No investigué la subida a 907 B. Dato de sub06: con el primer ataque NORMAL a 240 s hay más combate dentro del tramo medido
+  (mediana del RTS +30 %).
+- Orígenes medidos: lambdas de `RtsControles.Comandos` al rehacerse, órdenes, alta y baja de soldados (suscripciones de los
+  componentes compartidos; hace falta reusar unidades) y síntesis de sonido.
+
+### Otros
+- Partidas que llegan al tope de 1800 s y se deciden por puntos (frecuentes en espejos).
+- `COH-RTS-05` no juega una partida real (A02-71); `RtsOrdenes` usa `UnityEngine.Random` (A02-72); sin pool de unidades.

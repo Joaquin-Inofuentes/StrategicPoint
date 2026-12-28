@@ -138,8 +138,11 @@ namespace SP.Estandarte
             if (Array.IndexOf(args, "-banderacorta") >= 0) ConfigurarPartida(1, 2, 180f);
             int k = Array.IndexOf(args, "-aguanterival");   // para calibrar
             if (k >= 0 && k + 1 < args.Length && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) aguanteDelRival = v;
+            bool invertidos = Array.IndexOf(args, "-ladosinvertidos") >= 0;
+            if (invertidos) InvertirLados();
             Iniciar();
             Desplegar();
+            if (invertidos) Reubicar();
             SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
 
@@ -469,6 +472,14 @@ namespace SP.Estandarte
         void AlEmpezarRonda()
         {
             Caidas.RetirarTodos();
+            Reubicar();
+            Avisar("RONDA " + Partida.Ronda, TeamId.Player);
+            SP.Sonido.SonidosDeBandera.Ronda();
+        }
+
+        // Cada uno vivo y a pie vuelve a su cuartel.
+        void Reubicar()
+        {
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
             {
                 ordenes[(int)bando].Clear();
@@ -488,8 +499,15 @@ namespace SP.Estandarte
                 }
             }
             Physics.SyncTransforms();
-            Avisar("RONDA " + Partida.Ronda, TeamId.Player);
-            SP.Sonido.SonidosDeBandera.Ronda();
+        }
+
+        // Para medir (-ladosinvertidos): cada bando arranca donde arranca el otro. Separa ventaja de mapa de ventaja de bando.
+        void InvertirLados()
+        {
+            (baseAliada, baseEnemiga) = (baseEnemiga, baseAliada);
+            (cuartelAliado, cuartelEnemigo) = (cuartelEnemigo, cuartelAliado);
+            cuartelAliado.bando = TeamId.Player;
+            cuartelEnemigo.bando = TeamId.Enemy;
         }
 
         public Vector3 ObjetivoDelJugador()

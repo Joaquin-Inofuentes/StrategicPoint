@@ -30,6 +30,11 @@ namespace SP.Presentation
         const float TargetBackLength = 0.5f;
         const float SeparacionDelCuerpo = 0.015f, SeparacionEntreArmas = 0.05f, MargenLateral = 0.04f, AlturaDeEspalda = 0.45f;
 
+        // Compartidos entre soldados: cada refuerzo horneaba una malla y dos listas del cuerpo entero que se tiraban enseguida.
+        static Mesh horneada;
+        static readonly List<Vector3> bufCuerpo = new List<Vector3>(), bufVertices = new List<Vector3>();
+        static readonly List<SkinnedMeshRenderer> bufPieles = new List<SkinnedMeshRenderer>();
+
         WeaponHolder holder;
         Transform[] slots;
         bool colgado;
@@ -156,15 +161,16 @@ namespace SP.Presentation
         void SepararDelCuerpo()
         {
             var raiz = transform;
-            var cuerpo = new List<Vector3>();
-            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            var cuerpo = bufCuerpo; cuerpo.Clear();
+            GetComponentsInChildren(true, bufPieles);
+            foreach (var smr in bufPieles)
             {
                 if (smr.sharedMesh == null) continue;
-                var m = new Mesh();
-                smr.BakeMesh(m);
+                if (horneada == null) horneada = new Mesh { hideFlags = HideFlags.HideAndDontSave };
+                smr.BakeMesh(horneada);
                 var mat = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
-                foreach (var v in m.vertices) cuerpo.Add(raiz.InverseTransformPoint(mat.MultiplyPoint3x4(v)));
-                if (Application.isPlaying) Destroy(m); else DestroyImmediate(m);
+                horneada.GetVertices(bufVertices);
+                foreach (var v in bufVertices) cuerpo.Add(raiz.InverseTransformPoint(mat.MultiplyPoint3x4(v)));
             }
             if (cuerpo.Count == 0) return;
 

@@ -85,6 +85,21 @@ Método de sub08 con 10 pares: p50 2,97 → 3,85 ms (+30 %, sin solaparse), peor
 
 `b8576160` adelanta el primer ataque NORMAL de 360 s a 240 s, y la escena se mide justo desde los 240 s: antes se medía sin combate. Eso explica unos dos tercios de la subida en `d82a43af`. Queda cerca de 0,3 ms (10 %), con más unidades vivas; no lo separé. No es un sistema que se haya vuelto más lento: se mide otro momento de la partida. No cambié ni el umbral ni la base.
 
+**Decisión del coordinador (28-12):** la base de `rts` no se rehace; `TOT-REN-MEDIANA` de `rts` queda para re-medir después de la unificación. Dato para entonces: igual con igual (`2ec99a9e` con el primer ataque NORMAL forzado a 240 s contra `5cfcfb72`, 10 pares) da p50 3,43 → 3,85 ms (+12 %), con 45 → 51 unidades vivas.
+
+## Refuerzos: materiales compartidos y buffers reusados (`f76349b9`)
+Sirve a todos los modos sin que sus dueñas cambien nada: el arma y el marcador de cada soldado usan `SafeMaterial.Compartido(color)`; `WeaponBackRack` hornea el cuerpo en una malla y listas reusadas; `UnitLabelView.RegistrarTodas` no copia la lista de vivos cada vez.
+
+| B/cuadro de sistemas nuevos (dos corridas) | antes (`ccd66001`) | después |
+|---|---|---|
+| bandera_rio | 1093 / 1800 | 962 / 971 |
+| bandera_cantera | 1506 / 1202 | 879 / 1060 |
+| rts | 406 / 1009 | 577 / 443 (no concluyente: varía demasiado) |
+
+`porton.sh`: igual o mejor que la línea base (suite OK, coherencia 523 con 12 rojas conocidas, `COH-CTF-*` y `COH-RTS-*` en verde). La tabla versionada **no** se volvió a medir, así que las `TOT-REN-*` siguen mostrando las cifras anteriores; todas seguirían en rojo (tope 0).
+
+**El reciclado de soldados caídos no se hizo.** En Dominio, bandera y RTS los caídos quedan a la vista y los aliados se pueden revivir: reusar uno cambia lo que se ve y el balance. Falta decidir qué cuerpos se pueden reusar, si alguno.
+
 ## Arreglos (medidos antes de fusionar la base)
 | Arreglo | Medido antes → después |
 |---|---|
