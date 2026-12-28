@@ -93,3 +93,12 @@ No las agregué a la línea base: no son mías.
 0 errores CS, suite OK, coherencia 556 comprobaciones con 9 fallas (35 lentas salteadas), sin archivos nuevos. Las `VIDA-CIV-*`
 pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin civiles, la fila que remedí en esta máquina),
 `MIL-PRE-COSTO` (2,32 ms, tope 2) y `TOT-AMB-COSTO-OLEADA`; las dos últimas ya fallaban acá sin mis cambios.
+
+## A13-09 (`porton.sh sub25d --rapido`)
+
+- Las pruebas de bala devuelven las suscripciones del `EventBus` como estaban (`VIDA-CIV-BUS`).
+- El mínimo de 8 civiles entra en el tope de 60: con civiles de nivel presentes, el ambiente activa hasta 52 (`VIDA-CIV-TOPE`).
+  De fábrica solo cambia algo si se prenden civiles en un nivel que además tenga ambiente (Operación está apagada).
+- Las dos pruebas nuevas fallan si se quita su arreglo (comprobado).
+- Portón: 0 errores CS, suite OK, 558 comprobaciones con 7 fallas, sin archivos nuevos. La única no listada es
+  `TOT-REN-OPERACION` (la fila de Operación que el coordinador deja afuera hasta que la remida sub06).
