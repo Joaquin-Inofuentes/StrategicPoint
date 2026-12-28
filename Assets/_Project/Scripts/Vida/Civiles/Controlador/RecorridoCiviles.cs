@@ -32,7 +32,7 @@ namespace SP.Vida.Gente
             for (int i = 0; i < 90; i++) yield return null;
             var poblador = GenteDeNivel.Actual;
             var gente = poblador != null ? poblador.Gente.ToList() : new List<CivilVida>();
-            if (!sinCiviles && Time.timeScale == 0f) Time.timeScale = 1f;   // intro en pausa: se reanuda para probar
+            if (!sinCiviles && Time.timeScale == 0f) SP.Core.RelojDeJuego.PedirEscala(1f);   // intro en pausa: se reanuda para probar
             int poblados = gente.Count, antesErrores = 0;
             string resultado;
             if (sinCiviles)
