@@ -33,6 +33,9 @@ namespace SP.Ai.Goap
         static MonoBehaviour director;
         static float reloj;
 
+        // Un modo con ordenes propias (RTS) dice que soldado esta cumpliendo una: a ese GOAP no le pisa el mando.
+        public static System.Func<Soldier, bool> Ocupado;
+        static bool EstaOcupado(Soldier s) => Ocupado != null && Ocupado(s);
         public static IReadOnlyList<Elegido> Elegidos => elegidos;
         public static int PlanesRegistrados { get; private set; }
         public static string Modo { get; private set; } = "";
@@ -40,7 +43,7 @@ namespace SP.Ai.Goap
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reiniciar()
         {
-            elegidos.Clear(); candidatos.Clear(); director = null; reloj = 0f; PlanesRegistrados = 0; Modo = ""; UnOficialCada = 6;
+            Ocupado = null; elegidos.Clear(); candidatos.Clear(); director = null; reloj = 0f; PlanesRegistrados = 0; Modo = ""; UnOficialCada = 6;
         }
 
         static string NombreDeModo(MonoBehaviour d) =>
@@ -78,7 +81,7 @@ namespace SP.Ai.Goap
         {
             var s = e.Soldado;
             return s != null && e.Agente != null && s.gameObject.activeInHierarchy && s.Health != null && s.Health.IsAlive
-                && s.Team == TeamId.Enemy && !OtroCerebro(s) && (s.Brain == null || !s.Brain.MontadoEnVehiculo);
+                && s.Team == TeamId.Enemy && !EstaOcupado(s) && !OtroCerebro(s) && (s.Brain == null || !s.Brain.MontadoEnVehiculo);
         }
 
         // Enemigos que ya traen su propia maquina (un solo cerebro por cuerpo).
@@ -92,7 +95,7 @@ namespace SP.Ai.Goap
             if (s.Health == null || !s.Health.IsAlive || s.Encarcelado) return false;
             var b = s.Brain;
             if (b == null || b.Anulado || b.Pasivo || b.Quieto || b.MontadoEnVehiculo || b.IsPossessedByPlayer) return false;
-            return !OtroCerebro(s);
+            return !EstaOcupado(s) && !OtroCerebro(s);
         }
 
         static void Elegir()
