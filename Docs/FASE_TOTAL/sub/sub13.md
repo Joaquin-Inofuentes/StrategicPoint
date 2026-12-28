@@ -228,3 +228,15 @@ luego 2,0 y 1,2 al volverse iguales los bandos y sumarse GOAP a los dos. Es un p
 
 **Basura por cuadro**: ver «TOT-REN-BANDERA», más arriba. Sale sobre todo de crear soldados (`TiendaDeUnidades.CrearSoldado`,
 refuerzos y compras); además `WeaponBackRack`, `UnitLabelView` y `SafeMaterial`. Pide un depósito de soldados reutilizables.
+
+**Última medición (28/12, `96547c0d`, GOAP en los dos bandos, preferencias de fábrica, 20 partidas cada fila):**
+
+| Lados | Aguante rival | Victorias propio-rival | Capturas propio-rival | `COH-CTF-04B` |
+|---|---|---|---|---|
+| normales | 1,0 | 14-6 | 31-17 | OK |
+| invertidos | 1,0 | 13-7 | 27-14 | **falla** |
+| normales | 1,2 | 12-8 | 24-20 | OK |
+
+Sin factor, el propio gana 27 de 40 (68 %, IC95 aprox. 52-80 %): no llega a la meta de 35-65 %, así que el factor no se sacó.
+La falla: con los lados invertidos, en la cantera, 4 partidas (16 a 19) pasan más de 90 s sin novedades (125, 227, 270 y
+433 s). No la investigué. `-ladosinvertidos` es solo para medir; con los lados normales no apareció en 40 partidas.
