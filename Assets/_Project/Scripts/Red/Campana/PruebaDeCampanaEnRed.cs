@@ -154,33 +154,47 @@ namespace SP.Red
             Ver(suyo != null, "el invitado 1 maneja a " + (suyo != null ? suyo.DisplayName : "nadie"));
             int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
-            Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f;
+            Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f, traer = 0f; int traidos = 0; bool quedan = true;
             // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
+                // Paso el tiempo y todavia no se cruzo con nadie: se le pone un enemigo a la vista.
+                if (t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
+                {
+                    traer = 6f;
+                    var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
+                    quedan = e != null;
+                    if (!quedan) break;
+                    var a = r.transform.position + r.transform.forward * 9f;
+                    if (NavMesh.SamplePosition(a, out var libre, 6f, NavMesh.AllAreas)) { e.transform.position = libre.position + Vector3.up * SoldierMotor.PivoteSobrePiso; traidos++; }
+                }
                 yield return null;
             }
             golpe.Dispose();
             Hito($"MUNDO {Coop.Poblacion}, {Coop.BytesMandados / Mathf.Max(1f, Time.unscaledTime - empezo) / 1024f:0.0} KB por segundo sin contar la envoltura");
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
-            Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}");
+            if (deEl == 0 && !quedan) Hito("no quedan enemigos vivos: el dano del invitado no se midio en esta corrida");
+            else Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}{(traidos > 0 ? $" (se le acercaron enemigos {traidos} veces)" : "")}");
 
             if (Hay("-redmandos")) yield return MandosDelAnfitrion();
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
             suyo = Remoto(1);
+            bool hayLibre = false; foreach (var x in ActorRegistry.All) hayLibre |= Libre(x);
             if (suyo != null && Vivos() > 2)
             {
                 suyo.Health.Ejecutar(-1, false);
                 Hito("CAIDA de " + suyo.DisplayName);
                 // Vale cualquiera de las dos salidas del juego: pasa a otro aliado, o un aliado llega y lo levanta.
                 yield return new WaitForSecondsRealtime(0.5f);
+                // Con cuatro personas no sobra ningun aliado: lo levanta otra persona (aca, el anfitrion).
+                if (!hayLibre) { yield return new WaitForSecondsRealtime(3f); Hito("sin aliados libres: lo levanta el anfitrion"); Reanimacion.Ejecutar(suyo); }
                 yield return Esperar(() => Remoto(1) != null && Remoto(1).Health.IsAlive, 15f, false);
-                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) == null ? "nadie" : Remoto(1).DisplayName + (Remoto(1) == suyo ? " (lo reanimo un aliado)" : "")));
+                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) == null ? "nadie" : Remoto(1).DisplayName + (Remoto(1) == suyo ? (suyo.Health.IsAlive ? " (lo reanimaron)" : " (sigue caido)") : "")));
                 yield return new WaitForSecondsRealtime(1f);
                 // Un caido al lado del nuevo soldado del invitado, para que el lo levante.
                 var otro = Remoto(1);

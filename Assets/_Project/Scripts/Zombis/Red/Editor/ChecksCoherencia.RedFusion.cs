@@ -21,7 +21,9 @@ namespace SP.EditorTools
             File.Delete(recortada);
             if (falla == null || !falla.Contains("ReliableDataSendRate")) return "no detecta una firma que falta: " + falla;
             if (!Directory.Exists("Assets/Photon/Fusion/Assemblies")) return null;
-            var sdk = new List<string>(Directory.GetFiles("Assets/Photon/Fusion/Assemblies", "*.dll", SearchOption.AllDirectories));
+            var sdk = new List<string>();
+            foreach (var d in Directory.GetFiles("Assets/Photon", "*.dll", SearchOption.AllDirectories))
+                if (!d.Contains("Editor") && !d.Contains("CodeGen") && !d.Contains("Metro") && !Path.GetFileName(d).StartsWith("nanosockets")) sdk.Add(d);
             foreach (var d in Directory.GetFiles("Library/ScriptAssemblies", "Fusion*.dll")) if (!d.Contains("Editor") && !d.Contains("CodeGen")) sdk.Add(d);
             falla = CompilarFusion(new[] { fuente }, sdk);
             return falla != null ? "con el SDK instalado: " + falla : null;
