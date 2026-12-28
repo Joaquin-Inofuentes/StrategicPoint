@@ -13,6 +13,9 @@ El decorado es **solo vista**: sin colisionadores, en la capa Ignore Raycast, fu
 (0,6 m hasta 1,2 m de alto; 2 m hasta 2,5 m; 4 m más altos). Lo de hasta 0,45 m (pasto, piedras, escombro) puede ir sobre lo
 caminable. Consecuencia aceptada: una bala o un vehículo atraviesan el decorado.
 
+**Fuera del catálogo:** `impacto:Agua` (queda la receta del juego). La lluvia lo pide por cada gota y el catálogo dibujaba
+salpicaduras de 1 a 2 m que tapaban el piso en las olas (visto en el primer clip `mil_olas`).
+
 ## Rendimiento (`sub23_datos/rendimiento_on_off.tsv`)
 
 MedirEscenas, misma máquina, 3 pares alternados on/off de 600 cuadros, CPU **sin dibujo**.

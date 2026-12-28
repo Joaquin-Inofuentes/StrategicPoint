@@ -9,7 +9,12 @@ namespace SP.Mil.Juego
     public static class VarianteDeEfecto
     {
         // Claves que no usan el catalogo (queda la receta del juego): las que no aguantan el presupuesto o no se leen.
-        public static readonly HashSet<string> Fuera = new HashSet<string>();
+        public static readonly HashSet<string> Fuera = new HashSet<string>
+        {
+            // La lluvia (SP.Vfx.VfxModos) pide este impacto por cada gota: el catalogo dibujaba salpicaduras de 1 a 2 m con anillos,
+            // que tapaban el piso de las olas. Queda la gota del juego.
+            "impacto:Agua",
+        };
 
         static readonly Dictionary<(string, string), string> elegidas = new Dictionary<(string, string), string>();
 
