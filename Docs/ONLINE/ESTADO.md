@@ -2,7 +2,7 @@
 
 Medido el 28/12/2026 en la rama `claude/online-coop`. **Photon Fusion 2.0.12 conecta y se juega en cooperativo**, con procesos distintos unidos a la misma sala de Photon (región `sa`).
 
-**Registros:** la última tanda completa, hecha con un solo código, está en [`registros/`](registros/) (un archivo por partida con lo que anotó cada máquina). Se rehacen con `Tools/Online/guardar_registros.sh`.
+**Registros:** la última tanda completa, hecha con un solo código, está en [`registros/`](registros/) (un archivo por partida con lo que anotó cada máquina). Las 20 partidas quedaron en verde; 203, 301 y 316 en una segunda corrida, después de corregir la prueba: con cuatro personas esperaba que un aliado libre levantara al caído, y no había ninguno. En 316 el daño del invitado no se midió porque ya no quedaban enemigos. Se rehacen con `Tools/Online/guardar_registros.sh`.
 
 ## Qué quedó probado sobre Photon
 Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot manejando a cada soldado propio.

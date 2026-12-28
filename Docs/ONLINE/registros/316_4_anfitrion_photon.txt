@@ -1,210 +1,86 @@
-# 316_4_anfitrion_photon · 2026-12-28T11:39:06Z · código f28f7ba3
+# 316_4_anfitrion_photon · 2026-12-28T11:55:26Z · código e8f2ff56
 
 == anfitrion
-FALLA 2
-11:37:26.586 OK    entraron 4 de 4 (6.8 s) 
-11:37:40.023 OK    la mision arranca: SC_DominioBruma
-11:37:40.026 OK    el invitado 1 maneja a Soldado_1_Vega
-11:38:09.435 MUNDO 32 cuerpos: 4 propios, 2 enemigos, 0 vehiculos, 0 civiles, 26 animales, 5.4 KB por segundo sin contar la envoltura
-11:38:09.435 OK    el soldado del invitado se movio en el anfitrion: 195.9 m
-11:38:09.435 TIROS del invitado aceptados 4, rechazados 0, correcciones de lugar 0
-11:38:09.435 OK    dano hecho por el invitado, contado en el anfitrion: 34, bajas 0
-11:38:09.437 CAIDA de Soldado_1_Vega
-11:38:24.944 FALLA tras caer, el invitado maneja a Soldado_1_Vega (lo reanimo un aliado)
-11:38:45.962 FALLA el invitado reanimo a Soldado_1_Vega
-11:38:45.963 OBJETIVO a2c3m1/evacuar1: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
-11:38:49.009 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
-11:38:58.769 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_DominioBruma mision 15
-11:39:06.771 SALE el anfitrion
-11:39:06.776 RENDIMIENTO cuadro mediana 16.7 ms, p95 24.5 ms, peor 624 ms, cuadros 4492
-11:39:06.776 OK    sin excepciones (0)
+OK
+11:54:18.204 OK    entraron 4 de 4 (6.0 s) 
+11:54:27.007 OK    la mision arranca: SC_DominioBruma
+11:54:27.010 OK    el invitado 1 maneja a Soldado_1_Vega
+11:54:57.015 MUNDO 32 cuerpos: 4 propios, 2 enemigos, 0 vehiculos, 0 civiles, 26 animales, 5.9 KB por segundo sin contar la envoltura
+11:54:57.015 OK    el soldado del invitado se movio en el anfitrion: 215.8 m
+11:54:57.015 TIROS del invitado aceptados 5, rechazados 0, correcciones de lugar 0
+11:54:57.015 no quedan enemigos vivos: el dano del invitado no se midio en esta corrida
+11:54:57.019 CAIDA de Soldado_1_Vega
+11:55:00.535 sin aliados libres: lo levanta el anfitrion
+11:55:00.551 OK    tras caer, el invitado maneja a Soldado_1_Vega (lo reanimaron)
+11:55:01.555 OBJETIVO a2c3m1/sabotear0: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:04.575 OBJETIVO a2c3m1/evacuar1: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
+11:55:07.600 OK    la mision termina en victoria (2 objetivos completados a la fuerza)
+11:55:18.846 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_DominioBruma mision 15
+11:55:26.857 SALE el anfitrion
+11:55:26.859 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.9 ms, peor 289 ms, cuadros 3209
+11:55:26.859 OK    sin excepciones (0)
 
 == cliente1
 OK
-11:37:26.872 OK    entra a la sala con el codigo 
-11:37:41.142 OK    la mision arranca: SC_DominioBruma
-11:37:41.144 manejo a Soldado_1_Vega (puesto 1)
-11:37:42.098 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:38:09.672 veo caer a Soldado_1_Vega
-11:38:09.674 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_1_Vega, libre nadie
-11:38:11.689 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:13.704 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:15.704 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:17.706 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:17.959 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 1%
-11:38:18.457 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
-11:38:18.961 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 8%
-11:38:19.466 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 12%
-11:38:19.708 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:19.970 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 15%
-11:38:20.479 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 19%
-11:38:20.950 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 22%
-11:38:21.444 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 26%
-11:38:21.717 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:21.951 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 29%
-11:38:22.459 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 33%
-11:38:22.950 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 37%
-11:38:23.466 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 40%
-11:38:23.733 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:23.958 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 44%
-11:38:24.465 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 47%
-11:38:24.981 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 51%
-11:38:25.451 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 54%
-11:38:25.741 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:25.958 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 58%
-11:38:25.958 pido reanimar a Soldado_1_Vega
-11:38:26.462 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 62%
-11:38:26.967 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 65%
-11:38:27.468 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 69%
-11:38:27.569 pido reanimar a Soldado_1_Vega
-11:38:27.752 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:27.990 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 72%
-11:38:28.478 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 76%
-11:38:28.947 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 79%
-11:38:29.181 pido reanimar a Soldado_1_Vega
-11:38:29.464 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 83%
-11:38:29.768 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:29.968 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 87%
-11:38:30.470 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 90%
-11:38:30.789 pido reanimar a Soldado_1_Vega
-11:38:30.973 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 94%
-11:38:31.473 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 97%
-11:38:31.774 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:31.974 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
-11:38:32.390 pido reanimar a Soldado_1_Vega
-11:38:33.783 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:33.991 pido reanimar a Soldado_1_Vega
-11:38:35.605 pido reanimar a Soldado_1_Vega
-11:38:35.788 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:37.213 pido reanimar a Soldado_1_Vega
-11:38:37.808 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:38.823 pido reanimar a Soldado_1_Vega
-11:38:39.811 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:40.429 pido reanimar a Soldado_1_Vega
-11:38:41.826 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:42.042 pido reanimar a Soldado_1_Vega
-11:38:43.647 pido reanimar a Soldado_1_Vega
-11:38:43.832 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:45.263 pido reanimar a Soldado_1_Vega
-11:38:45.835 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:46.875 pido reanimar a Soldado_1_Vega
-11:38:47.848 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:48.483 pido reanimar a Soldado_1_Vega
-11:38:49.253 VICTORIA recibida, pantalla visible: True
-11:38:49.862 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:50.087 pido reanimar a Soldado_1_Vega
-11:38:51.689 pido reanimar a Soldado_1_Vega
-11:38:51.875 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:53.303 pido reanimar a Soldado_1_Vega
-11:38:53.886 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:54.911 pido reanimar a Soldado_1_Vega
-11:38:55.900 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
-11:38:56.519 pido reanimar a Soldado_1_Vega
-11:38:57.914 caido: manejando la muerte False, camara en transicion False, modo -, actual -, libre nadie
-11:39:05.029 caido: manejando la muerte False, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre nadie
-11:39:05.029 sigo jugando con Soldado_2_Kes
-11:39:05.029 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_2_Kes
-11:39:05.044 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:39:07.257 OK    vio su caida
-11:39:07.258 OK    siguio jugando despues de caer
-11:39:07.258 OK    recibio la victoria
-11:39:07.258 OK    siguio la recarga
-11:39:07.258 OK    recibio objetivos: 31
-11:39:08.311 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
-11:39:08.312 RENDIMIENTO cuadro mediana 16.7 ms, p95 22.4 ms, peor 5893 ms, cuadros 4057
-11:39:08.312 OK    sin excepciones (0)
+11:54:18.477 OK    entra a la sala con el codigo 
+11:54:29.625 OK    la mision arranca: SC_DominioBruma
+11:54:29.630 manejo a Soldado_1_Vega (puesto 1)
+11:54:29.630 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:54:57.246 veo caer a Soldado_1_Vega
+11:54:57.247 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_1_Vega, libre nadie
+11:54:59.251 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
+11:55:00.757 sigo jugando con Soldado_1_Vega
+11:55:04.387 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
+11:55:04.890 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
+11:55:07.835 VICTORIA recibida, pantalla visible: True
+11:55:17.362 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:19.126 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_4_Refuerzo
+11:55:27.265 OK    vio su caida
+11:55:27.265 OK    siguio jugando despues de caer
+11:55:27.265 OK    recibio la victoria
+11:55:27.265 OK    siguio la recarga
+11:55:27.265 OK    recibio objetivos: 4
+11:55:28.329 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:55:28.330 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.0 ms, peor 383 ms, cuadros 3053
+11:55:28.330 OK    sin excepciones (0)
 
 == cliente2
 OK
-11:37:26.882 OK    entra a la sala con el codigo 
-11:37:47.468 OK    la mision arranca: SC_DominioBruma
-11:37:47.470 manejo a Soldado_2_Kes (puesto 2)
-11:37:48.647 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:38:17.978 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 1%
-11:38:18.470 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
-11:38:18.959 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 8%
-11:38:19.463 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 12%
-11:38:19.965 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 15%
-11:38:20.481 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 19%
-11:38:20.949 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 22%
-11:38:21.452 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 26%
-11:38:21.952 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 29%
-11:38:22.453 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 33%
-11:38:22.955 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 37%
-11:38:23.472 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 40%
-11:38:23.976 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 44%
-11:38:24.484 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 47%
-11:38:24.990 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 51%
-11:38:25.454 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 54%
-11:38:25.959 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 58%
-11:38:26.450 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 62%
-11:38:26.969 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 65%
-11:38:27.491 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 69%
-11:38:27.978 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 72%
-11:38:28.480 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 76%
-11:38:28.949 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 79%
-11:38:29.466 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 83%
-11:38:29.972 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 87%
-11:38:30.458 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 90%
-11:38:30.959 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 94%
-11:38:31.479 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 97%
-11:38:31.979 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
-11:38:49.262 VICTORIA recibida, pantalla visible: True
-11:38:59.433 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:39:00.735 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_4_Refuerzo
-11:39:07.176 OK    recibio la victoria
-11:39:07.176 OK    siguio la recarga
-11:39:07.176 OK    recibio objetivos: 31
-11:39:08.230 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
-11:39:08.232 RENDIMIENTO cuadro mediana 16.7 ms, p95 19.0 ms, peor 6761 ms, cuadros 4049
-11:39:08.232 OK    sin excepciones (0)
+11:54:18.468 OK    entra a la sala con el codigo 
+11:54:30.713 OK    la mision arranca: SC_DominioBruma
+11:54:30.716 manejo a Soldado_4_Refuerzo (puesto 2)
+11:54:30.716 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:04.383 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
+11:55:04.885 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
+11:55:07.819 VICTORIA recibida, pantalla visible: True
+11:55:20.184 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_2_Kes
+11:55:20.197 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:27.228 OK    recibio la victoria
+11:55:27.228 OK    siguio la recarga
+11:55:27.228 OK    recibio objetivos: 4
+11:55:28.288 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:55:28.289 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 2907 ms, cuadros 2986
+11:55:28.289 OK    sin excepciones (0)
 
 == cliente3
 OK
-11:37:26.872 OK    entra a la sala con el codigo 
-11:37:48.564 OK    la mision arranca: SC_DominioBruma
-11:37:48.570 manejo a Soldado_4_Refuerzo (puesto 3)
-11:37:48.570 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:38:17.972 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 1%
-11:38:18.475 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
-11:38:18.965 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 8%
-11:38:19.479 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 12%
-11:38:19.978 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 15%
-11:38:20.490 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 19%
-11:38:20.948 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 22%
-11:38:21.450 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 26%
-11:38:21.963 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 29%
-11:38:22.462 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 33%
-11:38:22.966 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 37%
-11:38:23.470 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 40%
-11:38:23.978 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 44%
-11:38:24.475 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 47%
-11:38:24.994 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 51%
-11:38:25.445 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 54%
-11:38:25.965 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 58%
-11:38:26.457 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 62%
-11:38:26.974 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 65%
-11:38:27.477 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 69%
-11:38:27.980 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 72%
-11:38:28.484 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 76%
-11:38:28.953 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 79%
-11:38:29.453 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 83%
-11:38:29.975 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 87%
-11:38:30.475 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 90%
-11:38:30.977 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 94%
-11:38:31.478 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 97%
-11:38:31.980 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
-11:38:49.283 VICTORIA recibida, pantalla visible: True
-11:38:59.084 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_1_Vega
-11:38:59.371 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
-11:39:07.306 OK    recibio la victoria
-11:39:07.306 OK    siguio la recarga
-11:39:07.306 OK    recibio objetivos: 31
-11:39:08.366 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
-11:39:08.367 RENDIMIENTO cuadro mediana 16.7 ms, p95 21.5 ms, peor 436 ms, cuadros 4010
-11:39:08.367 OK    sin excepciones (0)
+11:54:18.479 OK    entra a la sala con el codigo 
+11:54:29.883 OK    la mision arranca: SC_DominioBruma
+11:54:29.887 manejo a Soldado_2_Kes (puesto 3)
+11:54:29.965 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:04.377 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE · 4%
+11:55:04.879 OBJETIVO recibido: GUIÁ A LOS QUE NO PUEDEN SOLOS · 0/4
+11:55:07.820 VICTORIA recibida, pantalla visible: True
+11:55:17.243 sigo al anfitrion a SC_DominioBruma mision 15, manejo a Soldado_1_Vega
+11:55:17.355 OBJETIVO recibido: DESACTIVÁ LAS MINAS DEL PASO OESTE
+11:55:27.285 OK    recibio la victoria
+11:55:27.285 OK    siguio la recarga
+11:55:27.285 OK    recibio objetivos: 4
+11:55:28.349 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:55:28.350 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.6 ms, peor 2818 ms, cuadros 3145
+11:55:28.350 OK    sin excepciones (0)
 
 == comparacion
-OK    cliente1: 7908 comparaciones, retardo ~200 ms, distancia mediana 0.01 m, p95 0.49 m, peor 1.4 m, vida distinta 0.01 % de 23792, cuerpos que faltan (mediana/max) 0/1
-OK    cliente2: 5453 comparaciones, retardo ~200 ms, distancia mediana 0.01 m, p95 0.49 m, peor 1.2 m, vida distinta 0.00 % de 23734, cuerpos que faltan (mediana/max) 0/1
-OK    cliente3: 5395 comparaciones, retardo ~200 ms, distancia mediana 0.01 m, p95 0.50 m, peor 1.1 m, vida distinta 0.00 % de 24108, cuerpos que faltan (mediana/max) 0/0
+OK    cliente1: 3379 comparaciones, retardo ~200 ms, distancia mediana 0.01 m, p95 0.50 m, peor 2.0 m, vida distinta 0.00 % de 16669, cuerpos que faltan (mediana/max) 0/1
+OK    cliente2: 3028 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.51 m, peor 2.8 m, vida distinta 0.03 % de 16282, cuerpos que faltan (mediana/max) 0/1
+OK    cliente3: 3119 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.52 m, peor 2.4 m, vida distinta 0.03 % de 16976, cuerpos que faltan (mediana/max) 0/1
