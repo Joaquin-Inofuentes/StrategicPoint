@@ -88,7 +88,7 @@ namespace SP.EditorTools
                 if (!x.Key.Id.StartsWith(filtro, StringComparison.OrdinalIgnoreCase)) continue;
                 if (lentas.Contains(x.Key.Id.Split(' ')[0])) { salteadas++; continue; }
                 // Necesita el juego en marcha (los NavMeshAgent no caminan fuera de Play): queda para el final y ella cierra.
-                if (Application.isBatchMode && x.Key.Id == IdDeBanderaEnPlay) { enPlay = true; continue; }
+                if (Application.isBatchMode && CtfDiferir(x.Key.Id)) { enPlay = true; continue; }
                 // Cada comprobacion arranca en una escena vacia: no hereda objetos de la anterior.
                 if (Application.isBatchMode) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var reloj = System.Diagnostics.Stopwatch.StartNew();
