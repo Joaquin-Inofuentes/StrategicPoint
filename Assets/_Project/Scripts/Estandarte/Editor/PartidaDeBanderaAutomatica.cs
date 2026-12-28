@@ -13,11 +13,11 @@ namespace SP.EditorTools
 {
     // Juega CAPTURA LA BANDERA entera en modo Play, con la IA en los dos bandos, y deja fotos:
     //   XVFB=1 Tools/Linux/unity_cola.sh bandera -executeMethod SP.EditorTools.PartidaDeBanderaAutomatica.Correr -pilotobandera
-    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos] [-semilla N] [-exigir]     (sin -quit)
+    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos] [-semilla N] [-paso 0.1] [-exigir]     (sin -quit)
     public static class PartidaDeBanderaAutomatica
     {
         const string Clave = "sp_partida_bandera";
-        static float informe, limite, foto;
+        static float informe, limite, foto, paso;
         static int fotos;
         static bool sembrada;
         // Medicion: cuantos soldados a pie (sin los defensores) no se movieron en la ventana, y el mayor rato sin novedades.
@@ -94,7 +94,7 @@ namespace SP.EditorTools
             {
                 var p = d.Partida;
                 Application.runInBackground = true;
-                Time.captureDeltaTime = 0.05f;
+                Time.captureDeltaTime = paso > 0f ? paso : paso = float.Parse(Arg("-paso", "0.05"), System.Globalization.CultureInfo.InvariantCulture);
                 SinDibujar();
                 EditorApplication.QueuePlayerLoopUpdate();
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
