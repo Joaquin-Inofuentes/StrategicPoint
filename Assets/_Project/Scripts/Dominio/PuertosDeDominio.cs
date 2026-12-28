@@ -68,7 +68,7 @@ namespace SP.Dominio
         // Directo al cerebro: OrderService dibuja su marca y avisa por cada soldado, y aqui las ordenes se repiten solas.
         public void MoverA(Vector3 punto)
         {
-            if (especial != null) { especial.DestinoDeMarcha = punto; return; }
+            if (especial != null) { if (!SP.Red.CoopDeCampana.OrdenEnRed(Soldado, SP.Red.CoopDeCampana.Orden.Mover, punto)) especial.DestinoDeMarcha = punto; return; }
             var c = Soldado.Brain;
             if (c == null) return;
             c.IsPossessedByPlayer = false;

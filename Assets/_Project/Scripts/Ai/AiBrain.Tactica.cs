@@ -64,6 +64,7 @@ namespace SP.Ai
         public void IssueCoverOrder(Vector3 punto, Collider dueno)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cubrirse, punto)) return;
             // Una orden de cobertura corta el combate en curso: el soldado
             // obedece (IssueMoveOrder, en combate, solo redirige el camino).
             target = null;

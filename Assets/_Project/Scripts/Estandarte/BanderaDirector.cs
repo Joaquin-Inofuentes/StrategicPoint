@@ -142,6 +142,7 @@ namespace SP.Estandarte
             if (invertidos) InvertirLados();
             Iniciar();
             Desplegar();
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;
             if (invertidos) Reubicar();
             SP.Tutorial.Modos.ModoBandera.Iniciar(this);
         }
@@ -149,10 +150,11 @@ namespace SP.Estandarte
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
         public void Desplegar()
         {
-            foreach (var s in Vivos(TeamId.Player))
+            bool copia = SP.Red.CampanaEnRed.SoyInvitado;   // al invitado la tropa le llega hecha
+            if (!copia) foreach (var s in Vivos(TeamId.Player))
                 if (s.GetComponent<EnemigoDeCampo>() == null) s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, 1f), 1f);
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
-                for (int i = Vivos(bando).Count; i < ReglasDeBandera.TropaPorBando; i++) Tienda.Regalar(bando, TipoDeCompra.Fusilero);
+                for (int i = copia ? int.MaxValue : Vivos(bando).Count; i < ReglasDeBandera.TropaPorBando; i++) Tienda.Regalar(bando, TipoDeCompra.Fusilero);
             mandoPropio = GetComponent<MandoDeDominio>();
             if (mandoPropio == null) mandoPropio = gameObject.AddComponent<MandoDeDominio>();
             mandoPropio.Rotulos = Rotulos;
@@ -247,6 +249,25 @@ namespace SP.Estandarte
             MostrarBanderas();
             ActualizarTexto();
             if (Automatico && Application.isPlaying && (Application.isBatchMode || pilotoEnVivo)) SoltarElManejado();
+        }
+
+        // ---------------------------------------------------------------- en red
+        public override void Escribir(System.IO.BinaryWriter w)
+        {
+            base.Escribir(w);
+            Partida.Escribir(w, id => SP.Red.CoopDeCampana.NumeroDe(ActorRegistry.FindById(id)));
+        }
+
+        public override void Leer(System.IO.BinaryReader r)
+        {
+            base.Leer(r);
+            Partida.Leer(r, n => { var s = SP.Red.CoopDeCampana.SoldadoDe(n); return s != null ? s.Id : 0; });
+            porId.Clear();
+            foreach (var s in ActorRegistry.All) if (s != null) porId[s.Id] = s;
+            ActualizarPuntos();
+            FrenarPortadores();
+            MostrarBanderas();
+            ActualizarTexto();
         }
 
         void Medir(float dt)
@@ -431,7 +452,7 @@ namespace SP.Estandarte
         {
             GameLog.Line("[Bandera] " + texto);
             if (!Application.isPlaying) return;
-            AvisoUnico.Mostrar(texto, 3f, Bandera.ColorDe(bueno), AvisoUnico.PrioridadCritica);
+            Cartel(texto, 3f, bueno, AvisoUnico.PrioridadCritica);
         }
 
         void AlTomar(TeamId e, int id)

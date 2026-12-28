@@ -20,7 +20,7 @@ namespace SP.Red
     // [-redfin invitado|anfitrion] [-redjugar 40]": procesos distintos juegan la mision con un bot en cada soldado propio. Cada uno anota lo
     // que ve (lugar y vida de cada cuerpo, dos veces por segundo) y Tools/Online/comparar_campana.py los compara. Guion: combate, caida del
     // invitado, reanimar pedido por el invitado, objetivos, victoria, reintentar (recarga de escena) y salida de uno de los dos.
-    public sealed class PruebaDeCampanaEnRed : MonoBehaviour
+    public sealed partial class PruebaDeCampanaEnRed : MonoBehaviour
     {
         const string Argumento = "-redcampana";
 
@@ -62,7 +62,7 @@ namespace SP.Red
             if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             if (UnityEngine.InputSystem.Mouse.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
             Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
-            limite = Time.realtimeSinceStartup + segundosDeJuego + 300f;
+            limite = Time.realtimeSinceStartup + segundosDeJuego + 420f;
             if (!Hay("-redphoton")) Salas.Servicio = new SalasLocales();
             else if (Salas.Servicio.EsSimulado) { Ver(false, "Photon instalado (define SP_FUSION)"); Terminar(); yield break; }
 
@@ -168,6 +168,8 @@ namespace SP.Red
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
             Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}");
 
+            if (Hay("-redmandos")) yield return MandosDelAnfitrion();
+
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
             suyo = Remoto(1);
             if (suyo != null && Vivos() > 2)
@@ -237,6 +239,9 @@ namespace SP.Red
             var primero = Coop.MiSoldado;
             Hito("manejo a " + primero.DisplayName + " (puesto " + Coop.Red.JugadorLocal + ")");
             string revivir = Path.Combine(carpeta, "revivir.txt"), salir = Path.Combine(carpeta, "salir.txt");
+            if (quien == "cliente1" && Hay("-redmandos")) yield return MandosDelInvitado();
+            if (Coop == null) { Ver(false, "la partida se corto durante los mandos"); yield break; }
+            primero = Coop.MiSoldado ?? primero;
             bool primeroSoy = quien == "cliente1", cayo = false, cambio = false, victoria = false, recargo = false; string objetivo = ""; int objetivos = 0; int carga = Coop.CargaActual; float proximo = 0f, proximoDiag = 0f;
             while (Time.realtimeSinceStartup < limite)
             {
@@ -292,7 +297,7 @@ namespace SP.Red
             Muestrear();
             if (GameOutcomeController.Activo != null && GameOutcomeController.Activo.IsShowing) return;
             var s = Yo;
-            if (s == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
+            if (s == null || quieto || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             var blanco = ayudar == null ? Blanco(s) : null;
             if (blanco != null)

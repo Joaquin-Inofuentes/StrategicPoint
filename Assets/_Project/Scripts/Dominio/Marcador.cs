@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using SP.Combat;
 
 namespace SP.Dominio
@@ -88,10 +89,10 @@ namespace SP.Dominio
 
         public static Marcador PartidaCorta() => new Marcador(ReglasDeDominio.MetaCorta, ReglasDeDominio.DuracionCorta);
 
-        public int Meta { get; }
+        public int Meta { get; private set; }
         // Cuanto hay que sostener las 5 banderas para ganar por dominio total.
         public float SegundosParaDominioTotal { get; set; } = ReglasDeDominio.SegundosDeDominioTotal;
-        public float Duracion { get; }
+        public float Duracion { get; private set; }
         public float Transcurrido => (float)transcurrido;
         public float Restante => (float)Math.Max(0.0, Duracion - transcurrido);
         public FaseDePartida Fase { get; private set; }
@@ -288,6 +289,46 @@ namespace SP.Dominio
             if (j != e) Terminar(j > e ? TeamId.Player : TeamId.Enemy, MotivoDeFin.Tiempo);
             else Fase = FaseDePartida.MuerteSubita;
         }
+
+        // En red: el tablero entero. El que lee avisa lo que cambio con los mismos eventos de siempre (cartel, sonido, HUD).
+        public void Escribir(BinaryWriter w)
+        {
+            w.Write(Meta); w.Write(Duracion); w.Write(SegundosParaDominioTotal); w.Write((float)transcurrido);
+            for (int i = 0; i < 2; i++) { w.Write((float)puntos[i]); w.Write((float)dominio[i]); w.Write(reagrupando[i]); }
+            foreach (var b in banderas)
+            {
+                w.Write(Codigo(b.Dueno)); w.Write(Codigo(b.Aspirante)); w.Write(Codigo(b.Tomando)); w.Write(b.Disputada);
+                w.Write((float)b.progreso); w.Write((byte)Math.Min(255, b.presencia[0])); w.Write((byte)Math.Min(255, b.presencia[1]));
+            }
+            w.Write((byte)Fase); w.Write((byte)Motivo); w.Write(Codigo(Ganador));
+        }
+
+        public void Leer(BinaryReader r)
+        {
+            Meta = r.ReadInt32(); Duracion = r.ReadSingle(); SegundosParaDominioTotal = r.ReadSingle(); transcurrido = r.ReadSingle();
+            for (int i = 0; i < 2; i++)
+            {
+                puntos[i] = r.ReadSingle(); dominio[i] = r.ReadSingle();
+                bool antes = reagrupando[i]; reagrupando[i] = r.ReadBoolean();
+                if (antes != reagrupando[i]) ReagrupamientoCambiado?.Invoke((TeamId)i, reagrupando[i]);
+            }
+            foreach (var b in banderas)
+            {
+                var antes = b.Dueno;
+                b.Dueno = Bando(r.ReadByte()); b.Aspirante = Bando(r.ReadByte()); b.Tomando = Bando(r.ReadByte()); b.Disputada = r.ReadBoolean();
+                b.progreso = r.ReadSingle(); b.presencia[0] = r.ReadByte(); b.presencia[1] = r.ReadByte();
+                if (antes == b.Dueno || !leido) continue;
+                if (b.Dueno.HasValue) Capturada?.Invoke(b, b.Dueno.Value); else Neutralizada?.Invoke(b, ReglasDeDominio.Rival(antes.Value));
+            }
+            var fase = (FaseDePartida)r.ReadByte(); Motivo = (MotivoDeFin)r.ReadByte(); Ganador = Bando(r.ReadByte());
+            bool termina = fase == FaseDePartida.Terminada && Fase != fase;
+            Fase = fase; leido = true;
+            if (termina && Ganador.HasValue) Terminada?.Invoke(Ganador.Value, Motivo);
+        }
+
+        bool leido;
+        public static byte Codigo(TeamId? b) => b.HasValue ? (byte)(1 + (int)b.Value) : (byte)0;
+        public static TeamId? Bando(byte c) => c == 0 ? (TeamId?)null : (TeamId)(c - 1);
 
         void Terminar(TeamId ganador, MotivoDeFin motivo)
         {

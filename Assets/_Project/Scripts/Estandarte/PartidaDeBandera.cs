@@ -86,6 +86,30 @@ namespace SP.Estandarte
             return null;
         }
 
+        // ------------------------------------------------------------ en red
+        // 'red' traduce el Id local de un soldado a su numero en la partida y 'local' al reves (0 = nadie).
+        public void Escribir(System.IO.BinaryWriter w, Func<int, int> red)
+        {
+            foreach (var e in estandartes)
+            {
+                w.Write((byte)e.Estado); w.Write(e.Posicion.x); w.Write(e.Posicion.y); w.Write(e.Posicion.z);
+                w.Write((ushort)(e.PortadorId != 0 ? red(e.PortadorId) : 0)); w.Write(Mathf.Ceil(e.RelojTirado * 5f) / 5f);
+            }
+            for (int i = 0; i < 2; i++) { w.Write((byte)capturas[i]); w.Write((byte)rondas[i]); w.Write((byte)tomas[i]); w.Write((ushort)bajas[i]); w.Write((byte)capturasTotales[i]); w.Write((byte)devoluciones[i]); }
+            w.Write((byte)Fase); w.Write(Mathf.Ceil(Restante * 5f) / 5f); w.Write((byte)Ronda); w.Write((byte)Ganador);
+        }
+
+        public void Leer(System.IO.BinaryReader r, Func<int, int> local)
+        {
+            foreach (var e in estandartes)
+            {
+                e.Estado = (EstadoDeEstandarte)r.ReadByte(); e.Posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                int n = r.ReadUInt16(); e.PortadorId = n != 0 ? local(n) : 0; e.RelojTirado = r.ReadSingle();
+            }
+            for (int i = 0; i < 2; i++) { capturas[i] = r.ReadByte(); rondas[i] = r.ReadByte(); tomas[i] = r.ReadByte(); bajas[i] = r.ReadUInt16(); capturasTotales[i] = r.ReadByte(); devoluciones[i] = r.ReadByte(); }
+            Fase = (FaseDeBandera)r.ReadByte(); Restante = r.ReadSingle(); Ronda = r.ReadByte(); Ganador = (TeamId)r.ReadByte();
+        }
+
         void EmpezarRonda()
         {
             foreach (var e in estandartes) ACasa(e);
