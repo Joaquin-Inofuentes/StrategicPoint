@@ -174,3 +174,13 @@ El tope no cambió (0,3 ms), ni los 56 cuerpos, ni la estadística (p95 por tand
 No es más débil: mismo tope sobre la misma estadística, con más muestras y sin contar la fase dispersa. Además se bajó el costo real: tandas de
 8 cuerpos en vez de 10 (`Afectables.CuerposPorPaso`); consultan paredes menos seguido (cada 7 pasos con 56) y se mueven igual en todos.
 Cinco corridas aisladas: tornado 0,195 a 0,219 ms, huracán 0,131 a 0,145 (antes, cuatro corridas: tornado 0,20 a 0,28; sub08 llegó a 0,309).
+
+## A02-51: agua y fases del huracán
+
+- **Agua:** `Huracan.Agua` pone una lámina que sube y baja por fase (calma 0,04 m, aviso 0,12, ráfaga 0,26, ojo 0,10; 0,12 m/s). Puesta en el
+  caserío (`NivelTemporal`). Solo se ve: no frena ni daña. Los otros huracanes (olas en la estación, cuenca) no la tienen. Mirada en una captura
+  del Editor, no en el video (los clips v3 son anteriores).
+- **`TOT-AMB-FASES`:** además de comparar cada fase con lo declarado, exige que niebla, oído y agua sean distintos entre fases, que la lámina esté
+  a esa altura y que el temporal la tenga puesta.
+- **Pendiente, de la unificación (no tocado):** los enemigos reales (`Scripts/Enemigos`) no leen `Peligro.FactorDeOido(posición)`; hoy solo lo lee
+  `Ambiente/Demo/Hostil`.
