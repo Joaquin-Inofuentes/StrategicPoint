@@ -53,7 +53,7 @@ if [ "$opcion" = --rendimiento ]; then
   printf 'RENDIMIENTO FALLA: %s\n' "${mal[@]}"; exit 1
 fi
 
-rm -f Logs/rendimiento/medido.txt   # ninguna corrida juzga el rendimiento con una medicion vieja
+rm -f Logs/rendimiento/medido.txt Logs/tut_jugar.commit   # ninguna corrida juzga con una medicion o partida vieja
 
 echo "== suite"
 correr suite -executeMethod SP.EditorTools.HeadlessTestRunner.RunAll; r=$?
@@ -65,6 +65,13 @@ elif [ -n "$fallas" ]; then
   printf '%s\n' "$fallas" | sed -E 's/ :: .*//; s/[0-9]+ de [0-9]+/N de N/; s/^/suite_falla\t/' >> "$medido"
 else
   echo "suite: NO TERMINO (exit $r), ver $L/$e-suite.log"; printf 'suite_falla\tNO TERMINO\n' >> "$medido"
+fi
+
+# TOT-TUT-02B: los tutoriales se juegan en Play (~5 min) antes de la coherencia. Los fallos los juzga esa prueba.
+if [ "$opcion" != --rapido ]; then
+  echo "== tutoriales jugados"
+  correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
+  echo "exit $r; pasos OK: $(grep -cP '\tOK\t' Logs/tut_jugar.tsv 2>/dev/null)"
 fi
 
 echo "== coherencia"
