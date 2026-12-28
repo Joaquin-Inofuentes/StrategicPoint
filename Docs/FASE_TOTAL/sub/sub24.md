@@ -18,13 +18,13 @@ No salen especies que cargan o atacan.
 | | sin Plaga | primer ajuste | valores finales (v2) |
 |---|---|---|---|
 | Capítulos terminados (de 70) | 70 | 70 | 70 |
-| Caídas en capítulos | 148 | 264 | 191 |
-| Derrotas en capítulos | 13 | 34 | 21 |
-| Arenas que llegan a 10 olas (Estación/Playa/Represa) | 8/9/9 | 4/4/7 | 8/9/10 |
+| Caídas en capítulos | 148 | 264 | 210 |
+| Derrotas en capítulos | 13 | 34 | 25 |
+| Arenas que llegan a 10 olas (Estación/Playa/Represa) | 8/9/9 | 4/4/7 | 8/9/9 |
 
-Valores finales: tope 3, cada 18 s en olas y 45 s en capítulos, aguante x2,5, prisa x1,2, 1 a la vez en el capítulo 1.
-Datos: `sub24_balance.tsv` (final) y `sub24_balance_v1.tsv` (primer ajuste). Se midió antes de los ajustes por bestiario y
-dificultad adaptativa, que no cambian la partida de fábrica (los dos vienen apagados).
+Valores finales (los del código y los de `sub24_balance.tsv`): tope 3, cada 24 s en olas y 45 s en capítulos, aguante x2,25,
+prisa x1,2, 1 a la vez en el capítulo 1. Medido con los cuatro zombis ya rediseñados (commit `39b5d6fa`).
+`sub24_balance_v1.tsv` es el primer ajuste. La medición es caótica: con 10 semillas, las caídas cambian ±20 % entre ajustes parecidos.
 
 ## Rendimiento (ms de simulación, misma máquina, 3 pasadas alternadas de 300 cuadros)
 
@@ -52,10 +52,18 @@ mediana entre -14 % y +10 %, p95 máximo 13,4 ms. Sin medir: el costo de dibujar
 - `MissingReferenceException`: el nivel destruía un zombi de la Plaga con proyectiles o charcos todavía en vuelo.
 - En red el cliente no veía los charcos ni las nubes; y la partida no era determinista (contadores de id sin reiniciar).
 - Con el bestiario puesto en la campaña competían los dos catálogos: ahora la Plaga no se suma.
-- Con dificultad adaptativa, la supervivencia del experto pasaba de 10/10 a 8/10: ahora la Plaga se espacia.
+- Con dificultad adaptativa, la Plaga volvía injustas o inestables las olas (`TOT-DDA-JUSTA-OLAS`, `TOT-DDA-ESTABLE`): en la integración
+  (`282cf6cf`) la Plaga no suma en olas cuando la adaptativa rige; en capítulos se espacia.
+
+## Originalidad (A11-12)
+
+ZOM-01 Alambiquero, ZOM-31 Molinete, ZOM-45 Cercador y ZOM-47 Surcador reemplazan las cuatro mecánicas calcadas; detalle en
+`Docs/FASE_VIDA/zombis/fuentes.md`. Las tablas de rendimiento son anteriores a este cambio.
 
 ## Límites conocidos
 
+- Sin grabar los clips `vida_plaga` y `vida_fauna` ni sus capturas. `atlas_60.jpg`, `video_60.mp4` y `play.tsv` de zombis tienen nombres viejos.
+- Sin medir: civiles en los tres niveles. Pendientes de A11: la parte de `VIDA-ZOM-CONTRA` de A11-14 y A11-15.
 - En el cliente de red se ven las áreas, pero no el velo de pantalla (ceguera, tinta) ni los proyectiles en vuelo de la Plaga.
 
 ## Archivos ajenos o compartidos tocados
