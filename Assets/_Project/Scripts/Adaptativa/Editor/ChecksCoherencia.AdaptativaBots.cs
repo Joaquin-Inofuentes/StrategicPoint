@@ -42,6 +42,9 @@ namespace SP.EditorTools
             public float VidaAlTerminar, NivelFinal, Segundos;
             public int Superadas, CambiosPorMinuto;
             public bool Gano, EnLimites = true;
+            public readonly List<Vector2> Niveles = new List<Vector2>();   // (segundos, nivel) en cada cambio
+            public int CantidadEnPlenaOla;                                 // veces que la palanca de cantidad cambio dentro de una ola
+            public float NivelAlCambiar;
         }
 
         static readonly Dictionary<string, List<ResultadoDeBot>> partidas = new Dictionary<string, List<ResultadoDeBot>>();
@@ -112,7 +115,8 @@ namespace SP.EditorTools
             public int MayorPorMinuto => giros.Count == 0 ? 0 : giros.Max(g => giros.Count(x => x >= g && x < g + 60f));
         }
 
-        static ResultadoDeBot JugarOlas(HabilidadDeBot h, bool encendida, int semilla) => ConAdaptativa(encendida, () =>
+        // 'despues': al superar 'olaDeCambio' olas los cuatro bots pasan a jugar con esa habilidad.
+        static ResultadoDeBot JugarOlas(HabilidadDeBot h, bool encendida, int semilla, HabilidadDeBot despues = null, int olaDeCambio = 0) => ConAdaptativa(encendida, () =>
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             UnityEngine.Random.InitState(semilla);
@@ -123,11 +127,17 @@ namespace SP.EditorTools
                 ConArena(ArenaDeCalibracion, a =>
                 {
                     a.Automatico = true;
-                    for (int i = 0; i < ArenaDeOlas.Jugadores; i++)
+                    void Vestir(HabilidadDeBot q)
                     {
-                        var b = a.Bot(i);
-                        b.Punteria = h.Punteria; b.Reaccion = h.Reaccion; b.Empujones = h.Empujones; b.Retroceso = h.Retroceso; b.CurarBajo = h.CurarBajo;
+                        for (int i = 0; i < ArenaDeOlas.Jugadores; i++)
+                        {
+                            var b = a.Bot(i);
+                            b.Punteria = q.Punteria; b.Reaccion = q.Reaccion; b.Empujones = q.Empujones; b.Retroceso = q.Retroceso; b.CurarBajo = q.CurarBajo;
+                        }
                     }
+                    Vestir(h);
+                    bool cambiado = false;
+                    float cantidad = 1f, nivelPrevio = 0f;
                     var vigia = new Vigia();
                     var encuentros = new List<float>();
                     while (a.Superadas < OlasPorPartida && a.Estado != EstadoDeOlas.Terminada && a.Tiempo < 2400f)
@@ -135,7 +145,15 @@ namespace SP.EditorTools
                         var estado = a.Estado;
                         float vida = VidaDeEscuadra(a.Supervivientes);
                         a.Paso(DtDeBots);
-                        if (medidor != null) { medidor.Paso(DtDeBots); vigia.Mirar(a.Tiempo); }
+                        if (medidor != null)
+                        {
+                            medidor.Paso(DtDeBots); vigia.Mirar(a.Tiempo);
+                            float n = Adaptacion.Controlador.Nivel, c = Adaptacion.Cantidad;
+                            if (n != nivelPrevio) { r.Niveles.Add(new Vector2(a.Tiempo, n)); nivelPrevio = n; }
+                            if (c != cantidad && estado == EstadoDeOlas.Ola && a.Estado == EstadoDeOlas.Ola) r.CantidadEnPlenaOla++;
+                            cantidad = c;
+                        }
+                        if (despues != null && !cambiado && a.Superadas >= olaDeCambio) { cambiado = true; r.NivelAlCambiar = Adaptacion.Controlador.Nivel; Vestir(despues); r.Niveles.Add(new Vector2(-1f, r.NivelAlCambiar)); }
                         if (estado == EstadoDeOlas.Ola && a.Estado == EstadoDeOlas.Preparacion) encuentros.Add(vida);
                     }
                     if (a.Estado == EstadoDeOlas.Terminada) encuentros.Add(0f);
