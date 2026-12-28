@@ -144,3 +144,8 @@ pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin ci
 0 errores CS, suite OK, 576 comprobaciones con 19 fallas (35 lentas salteadas), sin archivos nuevos. `VIDA-CIV-*` pasan y
 `TOT-REN-OPERACION` ya no falla. No listadas en `linea_base.tsv`: `MIL-PRE-COSTO` (2,23 ms sola, tope 2) y `VIDA-ZOM-COSTO`
 (armar 3,32 ms en el portón y 4,92 sola, tope 3). Miden tiempo de armado en catálogos que no toqué; no las corrí en la base.
+
+### Portón con 12 civiles en Operación (`porton.sh sub25h --rapido`)
+
+PORTON OK: 0 errores CS, suite OK, 579 comprobaciones con 18 fallas, todas en `linea_base.tsv` (entre ellas
+`VIDA-CIV-EMPEORA`, a la espera de la fila re-medida), sin archivos nuevos.
