@@ -66,7 +66,7 @@ namespace SP.Niveles
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
-        public string TextoObjetivo => FaseActual != null ? FaseActual.texto : "";
+        public virtual string TextoObjetivo => FaseActual != null ? FaseActual.texto : "";
         Fase FaseActual => indice >= 0 && indice < fases.Count ? fases[indice] : null;
 
         public Vector3 PuntoObjetivo()
@@ -225,6 +225,12 @@ namespace SP.Niveles
             Avanzar();
         }
 
+        // Cliente en red: pasa de fase sin completar nada (el mundo llega replicado).
+        protected void SiguienteSinEfectos() => Avanzar();
+
+        // Lo que agrega el nivel a la pantalla de resultado (null = nada).
+        protected virtual string NotaDeVictoria => null;
+
         void Avanzar()
         {
             if (Terminado) return;
@@ -253,6 +259,7 @@ namespace SP.Niveles
             PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
             // A01 (punto 12): el fondo verde liso no dejaba ver nada; queda la escena congelada detras de un velo.
+            if (NotaDeVictoria != null) GameOutcomeController.NotaDeResultado = NotaDeVictoria;
             if (GameOutcomeController.Activo != null)
             {
                 OcultarHud(RosterView.Activo, GameOutcomeController.Activo.transform);

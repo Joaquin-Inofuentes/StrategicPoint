@@ -179,6 +179,7 @@ namespace SP.UI.Modos
                 case "bandera": menu.ElegirNivel(TarjetaDeNivel("BANDERA · ")); break;
                 case "puestos": menu.ElegirNivel(TarjetaDeNivel("DOMINIO · ")); break;
                 case "cooperativo": SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo); break;
+                case "libreta": return SP.Campana.PantallaDeLibreta.Abrir().gameObject;
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;   // lo mismo que su boton, que no existe en corridas automaticas
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
                 default:

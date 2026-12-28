@@ -17,6 +17,9 @@ namespace SP.UI
         // Mayusculas sin tilde (R13). Las traducciones estan en LocTextos.
         public static string[] LineasDe(string escena)
         {
+            var mision = SP.Campana.MisionActiva.Actual;
+            if (mision != null && mision.Mapa == escena)
+                return new[] { mision.Titulo, "ACTO " + mision.Campana.Acto.Numero + " · " + mision.Campana.Titulo, mision.Objetivos[0].Texto };
             switch (escena)
             {
                 case "SC_Tutorial": return new[] { "ENTRENAMIENTO", "APRENDÉ A MOVERTE, MANDAR Y USAR EL TANQUE.", "ESTA NOCHE SALE EL PRIMER OPERATIVO." };
