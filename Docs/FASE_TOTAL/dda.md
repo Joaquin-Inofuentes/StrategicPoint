@@ -10,8 +10,13 @@ Qué hace: estima cada 10 s cómo le va al jugador (vida, caídas, puntería, da
 | Puntería | x0,65 – x1,1 | campaña, Dominio, MOBA |
 | Ayuda (nunca baja de 1) | x1 – x1,6 | avisos, precios y curas en olas; caja de munición y curación del médico en campaña; reaparición en MOBA |
 
+Además, en campaña y Dominio:
+- **Reposición de la escuadra** (`ReposicionDeCampana`): por debajo de nivel −0,12 el médico repone a los que siguen en pie, entera desde −0,4: 5 % de la vida por segundo sin recibir golpes durante 4 s y 2 % bajo fuego, nunca por encima del 65 % ni levantando caídos.
+- En los asaltos de Nivel 3 (`Niveles/Asalto.cs`) la palanca de cantidad cambia cuántos salen por oleada.
+- **Aviso en pantalla** al cambiar de postura: «te estamos ayudando», «ajuste normal», «vas sobrado, sube la presión». El interruptor está en Configuraciones > CONTENIDO.
+
 Cómo se mueve el nivel:
-- Baja hasta 0,06 por evaluación; sube hasta 0,03 (la mitad).
+- Baja hasta 0,15 por evaluación; sube hasta 0,03 (la mitad).
 - Solo sube por encima de cero tras dos evaluaciones seguidas de respiro (sin caídas, daño ≤ 0,6 vidas/min, vida ≥ 0,75).
 - Una caída o daño > 1,2 vidas/min borra la dificultad extra acumulada.
 - Con el jugador en apuros (una caída o 0,35 vidas de daño) evalúa a los 4 s sin esperar los 10.
@@ -23,7 +28,7 @@ Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campa
 
 ## Calibración en campaña y Dominio (la que juzgan ACERCA, BANDA y JUSTA)
 
-180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), dificultad Medio. Datos por partida en `dda_campana.tsv`; se repiten con `-executeMethod SP.EditorTools.CalibracionDeEncuentros.Correr` (unas 2 h). Los bots manejan toda la escuadra y sus parámetros se fijaron antes de la corrida completa. "Vida" = vida media de la escuadra al terminar.
+180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), sobre `claude/coord-total` 7f3a03f2. Datos por partida en `dda_campana.tsv`. **Cada combinación (encuentro, bot, adaptativa) corre en su propio proceso de Unity** (`-encuentro`, `-calbot`, `-solo`), con `-topenivel 900` (antes 420) y las preferencias fijadas de fábrica (campaña FACIL, Dominio MEDIO). Unas 3 h. Los bots manejan toda la escuadra. "Vida" = vida media de la escuadra al terminar.
 
 | Bot | Error de puntería | Reacción | Cobertura |
 |---|---|---|---|
@@ -33,41 +38,37 @@ Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campa
 
 | Encuentro | Bot | Adaptativa | Vida (mín–máx) | Gana | En 35–75 % | Duración | Nivel final |
 |---|---|---|---|---|---|---|---|
-| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,03) | 0/10 | 0/10 | 256 s | – |
-| Nivel 3 entero | novato | prendida | 0,00 (0,00–0,01) | 0/10 | 0/10 | 260 s | -0,61 |
-| Nivel 3 entero | medio | apagada | 0,10 (0,00–0,36) | 6/10 | 1/10 | 355 s | – |
-| Nivel 3 entero | medio | prendida | 0,15 (0,00–0,57) | 5/10 | 2/10 | 354 s | -0,40 |
-| Nivel 3 entero | experto | apagada | 0,76 (0,58–0,98) | 10/10 | 6/10 | 295 s | – |
-| Nivel 3 entero | experto | prendida | 0,75 (0,45–0,92) | 10/10 | 4/10 | 304 s | 0,03 |
-| Operación, resistir (150 s) | novato | apagada | 0,37 (0,00–0,91) | 6/10 | 4/10 | 125 s | – |
-| Operación, resistir (150 s) | novato | prendida | 0,57 (0,00–1,00) | 7/10 | 3/10 | 136 s | -0,11 |
-| Operación, resistir (150 s) | medio | apagada | 0,79 (0,63–1,00) | 10/10 | 4/10 | 150 s | – |
-| Operación, resistir (150 s) | medio | prendida | 0,80 (0,55–0,99) | 10/10 | 3/10 | 150 s | 0,04 |
-| Operación, resistir (150 s) | experto | apagada | 0,91 (0,70–1,00) | 10/10 | 1/10 | 150 s | – |
-| Operación, resistir (150 s) | experto | prendida | 0,98 (0,85–1,00) | 10/10 | 0/10 | 150 s | 0,11 |
-| Dominio (150 s) | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 28 s | – |
-| Dominio (150 s) | novato | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 32 s | -0,20 |
-| Dominio (150 s) | medio | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 41 s | – |
-| Dominio (150 s) | medio | prendida | 0,01 (0,00–0,14) | 1/10 | 0/10 | 50 s | -0,25 |
-| Dominio (150 s) | experto | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 63 s | – |
-| Dominio (150 s) | experto | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 27 s | -0,11 |
+| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 225 s | – |
+| Nivel 3 entero | novato | prendida | 0,42 (0,22–0,49) | 9/10 | 9/10 | 794 s | -0,96 |
+| Nivel 3 entero | medio | apagada | 0,10 (0,00–0,50) | 4/10 | 1/10 | 344 s | – |
+| Nivel 3 entero | medio | prendida | 0,67 (0,45–0,88) | 10/10 | 5/10 | 369 s | -0,30 |
+| Nivel 3 entero | experto | apagada | 0,64 (0,32–0,91) | 10/10 | 6/10 | 307 s | – |
+| Nivel 3 entero | experto | prendida | 0,76 (0,47–0,97) | 10/10 | 4/10 | 312 s | -0,10 |
+| Operación, resistir (150 s) | novato | apagada | 0,20 (0,00–0,89) | 6/10 | 1/10 | 131 s | – |
+| Operación, resistir (150 s) | novato | prendida | 0,45 (0,41–0,56) | 10/10 | 10/10 | 150 s | -0,29 |
+| Operación, resistir (150 s) | medio | apagada | 0,65 (0,22–0,97) | 10/10 | 5/10 | 150 s | – |
+| Operación, resistir (150 s) | medio | prendida | 0,52 (0,20–0,93) | 10/10 | 6/10 | 150 s | -0,27 |
+| Operación, resistir (150 s) | experto | apagada | 0,79 (0,40–0,98) | 10/10 | 4/10 | 150 s | – |
+| Operación, resistir (150 s) | experto | prendida | 0,66 (0,46–0,76) | 10/10 | 6/10 | 150 s | -0,07 |
+| Dominio (150 s) | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 25 s | – |
+| Dominio (150 s) | novato | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 31 s | -0,24 |
+| Dominio (150 s) | medio | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 28 s | – |
+| Dominio (150 s) | medio | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 26 s | -0,28 |
+| Dominio (150 s) | experto | apagada | 0,10 (0,00–0,67) | 2/10 | 1/10 | 55 s | – |
+| Dominio (150 s) | experto | prendida | 0,00 (0,00–0,00) | 0/10 | 0/10 | 37 s | -0,27 |
 
 | Prueba | Nivel 3 | Operación | Dominio | Resultado |
 |---|---|---|---|---|
-| ACERCA (distancia novato–experto −40 %) | 0,75 → 0,75 | 0,54 → 0,41 (−24 %) | 0,00 → 0,00 | **FALLA** |
-| BANDA (8/10 en 35–75 %, novato/medio/experto) | 0 / 2 / 4 | 3 / 3 / 0 | 0 / 0 / 0 | **FALLA** |
-| JUSTA (el experto no pierde más de 10 puntos) | 100 → 100 % | 100 → 100 % | 0 → 0 % | pasa |
+| ACERCA (distancia novato–experto −40 %) | 0,64 → 0,34 (−47 %) | 0,59 → 0,21 (−65 %) | 0,10 → 0,00 | pasa (en Dominio, de forma vacía) |
+| BANDA (8/10 en 35–75 %, novato/medio/experto) | 9 / 5 / 4 | 10 / 6 / 6 | 0 / 0 / 0 | **FALLA** |
+| JUSTA (el experto no pierde más de 10 puntos) | 100 → 100 % | 100 → 100 % | 20 → 0 % | **FALLA** (Dominio) |
 
-Qué se ve (controlador de la tercera vuelta):
-- **Operación:** es donde ayuda. El novato pasa de 0,37 a 0,57 de vida media y de ganar 6/10 a 7/10. No alcanza el 40 %.
-- **Nivel 3:** la ayuda no llega al novato: nivel final medio −0,61 y aun así muere en los mismos tramos (depósito, camino oeste), 0/10 con y sin adaptativa. El medio baja a −0,40 sin mejorar (6/10 → 5/10, dentro del ruido de 10 partidas).
-- **Experto:** casi no se le aprieta (nivel +0,03 en Nivel 3, +0,11 en Operación). Es el precio de endurecer lento y con tope menor.
-- **Dominio:** ahora sí hay evaluaciones (niveles −0,11 a −0,25), pero la escuadra de bots cae entera en 27–63 s y el nivel no llega a pesar. No sirve para juzgar.
-- JUSTA pasa en Dominio de forma vacía (el experto no gana ninguna en ningún caso).
+Lo que falta para prenderla de fábrica:
+- BANDA: el medio de Nivel 3 (5/10) y el experto de Nivel 3 (4/10) terminan por encima de 75 %; el medio y el experto de Operación quedan en 6/10. Dominio queda en 0/10: la escuadra de bots cae entera en menos de 60 s y el nivel no llega a pesar.
+- JUSTA en Dominio: el experto pasa de ganar 2/10 a 0/10. Con tan pocas victorias no distingo ruido de efecto, pero el criterio no se cumple.
+- El objetivo de la vuelta (novato de Nivel 3 y Operación en la banda) sí: 9/10 y 10/10.
 
-**No comparable con la primera corrida** (ver «Regresión de Nivel 3»). Las diferencias válidas son apagada contra prendida dentro de esta tabla. Los cambios del controlador se midieron juntos, no de a uno.
-
-Condiciones de la medición: en el Nivel 3 el blindado es invulnerable y avanza solo, y un bot trabado 6 s salta 4 m.
+**Ruido de medición:** la misma semilla con el mismo código no da el mismo resultado (tres partidas del experto en Nivel 3 repetidas: 0,76/0,92/0,81 y 0,72/0,83/0,65), y dentro de una tanda con todo mezclado salió 0,56/0,40/0,34. No aislé la causa. Por eso cada combinación corre aparte, y las tablas anteriores (una sola tanda mezclada) no son comparables con esta. Con 10 partidas por celda, diferencias de ±2 en la banda pueden ser ruido. Las ganancias se ajustaron mirando estas mismas semillas, así que el resultado puede ser optimista.
 
 ## Preferencias del Editor y el calibrador (revisión por la regresión de Nivel 3)
 

@@ -41,6 +41,12 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 
 Detalle y tabla en `dda.md`. Señales adelantadas, subida lenta y solo tras respiro, endurecer menos que ayudar, ayuda por reposición, avisos y puntería enemiga, nivel entre capítulos, `t=` en tiempo de juego, ADAPT en Dominio. `Moba/JuegoMoba.cs` sigue sin enganche.
 
+## Cuarta vuelta: ayuda que llega (A06-02, sobre claude/coord-total 7f3a03f2)
+
+Reposición de la escuadra, cantidad en los asaltos, bajada más rápida y aviso en pantalla; tabla limpia en `dda.md`. La adaptativa sigue apagada de fábrica: BANDA y JUSTA no pasan.
+
+Enganche nuevo en otro módulo: `Niveles/Asalto.cs`, en `Tick` (cantidad por oleada = `Adaptacion.Escalar`; apagada no cambia nada).
+
 ## Verificado
 
 - Coherencia completa: 390 OK y 3 fallas: `TOT-DDA-ACERCA`, `TOT-DDA-BANDA` (mías, a la vista) y `TOT-BES-RESPUESTA` (bestiario, otro módulo; no la toqué).
