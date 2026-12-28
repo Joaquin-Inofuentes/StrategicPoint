@@ -24,6 +24,7 @@ namespace SP.Red
         IEnumerator MandosDelAnfitrion()
         {
             int antes = Coop.OrdenesPedidas;
+            Proteger(true);   // se prueban los mandos, no el combate
             File.WriteAllText(Ruta("ordenes.txt"), "");
             yield return Esperar(() => File.Exists(Ruta("ordenes_listo.txt")), 45f, false);
             Ver(Coop.OrdenesPedidas > antes, $"ordenes del invitado cumplidas en el anfitrion: {Coop.OrdenesPedidas - antes}");
@@ -45,7 +46,8 @@ namespace SP.Red
             var s = Remoto(1);
             var v = VehiculoPropio();
             if (v == null && dominio != null) { var u = dominio.Tienda.Regalar(TeamId.Player, TipoDeCompra.Blindado); v = u?.Vehiculo; }
-            if (v == null || s == null) { Hito("sin vehiculo propio en esta mision: no se prueba manejar"); File.WriteAllText(Ruta("vehiculo.txt"), "no"); yield break; }
+            if (v == null || s == null) { Hito("sin vehiculo propio en esta mision: no se prueba manejar"); File.WriteAllText(Ruta("vehiculo.txt"), "no"); Proteger(false); yield break; }
+            Proteger(true);
             foreach (var o in new System.Collections.Generic.List<Soldier>(v.Occupants)) v.Dismount(o);
             for (int k = 0; k < 3; k++)
             {
@@ -71,6 +73,13 @@ namespace SP.Red
             if (v.TorretaCanon != null) Ver(Coop.CanonazosPedidos > canonazos, $"canonazos del invitado: {Coop.CanonazosPedidos - canonazos}");
             yield return new WaitForSecondsRealtime(1f);
             Ver(Remoto(1) != null && v.RoleOf(Remoto(1)) == null && !v.PlayerAboard, "el invitado se bajo y el vehiculo quedo libre");
+            Proteger(false);
+        }
+
+        static void Proteger(bool si)
+        {
+            foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player) s.Health.Invulnerable = si;
+            foreach (var v in Vehicle.Todos) if (v != null && v.Bando == TeamId.Player) v.Health.Invulnerable = si;
         }
 
         static Vehicle VehiculoPropio()

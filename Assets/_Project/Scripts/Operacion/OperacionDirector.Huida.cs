@@ -92,6 +92,7 @@ namespace SP.Operacion
             Soldier conductor = null;
             foreach (var s in otros) if (s.Role == RoleType.Flanker) { conductor = s; break; }
             if (conductor == null) foreach (var s in otros) if (s.Role == RoleType.Medic) { conductor = s; break; }
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(conductor)) conductor = otros.Find(s => !SP.Red.CampanaEnRed.EsDeOtroJugador(s));   // la ruta la maneja la maquina: en red, no al que lleva otra persona
             if (conductor == null && otros.Count > 0) conductor = otros[0];
             if (conductor != null)
             {

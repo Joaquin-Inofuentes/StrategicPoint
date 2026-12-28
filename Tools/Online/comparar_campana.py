@@ -22,6 +22,7 @@ for f in sorted(glob.glob(os.path.join(d, 'cliente*_muestras.csv'))):
                 e += [sum((p[i] - a[n][i]) ** 2 for i in range(3)) ** .5 for n, p in cuerpos.items() if n in a and p[4] == 1 and a[n][4]]   # 2 = el soldado propio: va adelantado a proposito
         return e
     pruebas = [(st.mean(e), a, e) for a in range(-2, 16) for e in [errores(a)] if e]
+    if not k and not h: print(f'OK    {nombre}: este modo no replica cuerpos (se compara con la suma de control)'); continue
     if not pruebas: print(f'FALLA {nombre}: sin muestras comunes'); mal = 1; continue
     _, atras, e = min(pruebas); e.sort()
     linea = f'{nombre}: {len(e)} comparaciones, retardo ~{atras * 100} ms, distancia mediana {st.median(e):.2f} m, p95 {e[int(len(e) * .95)]:.2f} m, peor {e[-1]:.1f} m'
