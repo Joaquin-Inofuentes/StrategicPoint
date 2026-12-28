@@ -120,7 +120,7 @@ namespace SP.EditorTools
         static void ComoPersona(SalNegraDirector d)
         {
             var n = d.Nivel;
-            var mando = PlayerInputDriver.Activo;
+            var mando = PlayerInputDriver.Activo;   // apagado (null) durante la cinematica
             float t = Time.time - pasoDesde;
             if (paso == 0) { pasoDesde = Time.time; t = 0f; paso = 1; }
             bool Paso(bool listo, string que, float limite)
@@ -158,8 +158,18 @@ namespace SP.EditorTools
             a.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
             a.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var k = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
-            UnityEngine.InputSystem.InputSystem.QueueStateEvent(k, new UnityEngine.InputSystem.LowLevel.KeyboardState(apretadas));
+            estado = new UnityEngine.InputSystem.LowLevel.KeyboardState(apretadas);
+            if (enganchado) return;
+            enganchado = true;
+            // Encolado desde el Editor se lo come su propia actualizacion: se escribe justo antes de la del juego.
+            UnityEngine.InputSystem.InputSystem.onBeforeUpdate += () =>
+            {
+                if (UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType == UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic)
+                    UnityEngine.InputSystem.LowLevel.InputState.Change(k, estado);
+            };
         }
+        static UnityEngine.InputSystem.LowLevel.KeyboardState estado;
+        static bool enganchado;
 
         static string Estado(NivelZombi n) => string.Join(" ", n.Supervivientes.Select(s =>
             $"{s.Nombre}:{(s.EnPie ? s.Salud.Current.ToString() : s.Estado.ToString())}@({s.transform.position.x:0},{s.transform.position.y:0.0},{s.transform.position.z:0}){s.Cuerpo.Brain.State}"));
