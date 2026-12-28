@@ -66,3 +66,14 @@ Sobre coord-total integrada (los commits posteriores solo tocan el piloto de Edi
 - Regrabar `n2` sin salto del jefe (opcional, v3).
 - Carga de la Operación y grilla 398×398 que se rehace entera (dato de sub06): sin abordar.
 - Repetir la pasada de luces.
+
+## 5. Encargo A12 (base 507375ac)
+
+**A01-03, `-bot n2` en el ejecutable (tope 900 s, modo dios): NO termina Resistir.** Log: `sub20_n2_a12.log.txt`.
+
+- Esta corrida pasó el jefe blindado sin salto y llegó a Resistir a los 258 s de juego.
+- No salió de la primera etapa (plaza, 16 enemigos): quedaban 12 a los 275 s, 9 a los 340 y 405 s, 3 a los 470 s y 2 a los 495 s.
+- A los 498,6 s venció su límite de 240 s por etapa: `SALTADO: no pude completar Resistir/0; paso a Extraer`, con 2 enemigos vivos. Después, victoria a los 512 s.
+- Faltaban además planta baja, dos pisos y azotea. Es el piloto (mata despacio: ~65 s sin ninguna baja entre 340 y 405 s); el piloto de Editor completa la fase 10 de 10. Ni el límite ni el juego se cambiaron.
+
+**A05-06 / A12-04, fauna en la Operación (medido en Play, `SondaDeFauna`, a los 30 s).** `SC_Operacion` 14, `_Ruta` 16, `_Ciudad` 10, `_Cuarteles` 10: **50 animales, todos activos**, sobre el tope de 40 que cita A12-04. No se cambió (`S/Vida/` es de sub24/sub25). No se midió el costo por cuadro. Operación sigue sin enemigos ni clima nuevos.
