@@ -19,7 +19,7 @@ namespace SP.Campana
                     M("a5c1m2", "MINAS EN EL TRIGO", Cantera, ClimaDeMision.Despejado,
                         "Hay trigo maduro y nadie se anima a cortarlo. Vamos con el detector.",
                         "Hoy se cosechó. La primera bolsa la mandaron al hospital.",
-                        Sabotear(Lugar.Oeste, 12f, "LIMPIÁ EL CAMPO OESTE", Mil, Exp), Sabotear(Lugar.Este, 12f, "LIMPIÁ EL CAMPO ESTE", Mil, Fus), Aguantar(Lugar.Centro, 40f, 2, "CUIDÁ LA COSECHA", Mil, Exp, Fus)),
+                        Sabotear(Lugar.Oeste, 12f, "LIMPIÁ EL CAMPO OESTE", Mil, Exp), Sabotear(Lugar.Este, 12f, "LIMPIÁ EL CAMPO ESTE", Mil, Fus), Evacuar(4, Lugar.Centro, "ACOMPAÑÁ A LOS COSECHADORES")),
                     M("a5c1m3", "LA RADIO DEL VALLE", Bruma, ClimaDeMision.Lluvia,
                         "Alguien usa la radio para decir que vuelvan a pelear. Preferimos que pase música.",
                         "Sonó una chacarera. Tadeo jura que fue un accidente.",
