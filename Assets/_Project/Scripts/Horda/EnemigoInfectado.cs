@@ -60,6 +60,12 @@ namespace SP.Horda
             var ropa = KitDeEnemigo.Material("infectado_ropa_" + f.Especie, f.Ropa, 0.1f, 0f, f.Ropa * 0.22f);
             cuerpo = Infectado.ArmarCuerpo(raiz, ropa, piel, f.Ancho, f.Panza);
             raiz.localScale = Vector3.one * f.Escala;
+            // Ojos encendidos y boca abierta: de noche es lo primero que se ve.
+            var ojo = KitDeEnemigo.Luz(new Color(1f, 0.35f, 0.12f));
+            for (int i = -1; i <= 1; i += 2)
+                KitDeEnemigo.Pieza(cuerpo.Cabeza, "Ojo" + i, MallaProcedural.Capsula(0.024f, 0.05f, 6), ojo, new Vector3(i * 0.05f, 0.08f, 0.112f), new Vector3(0f, 0f, 90f));
+            KitDeEnemigo.Pieza(cuerpo.Cabeza, "Boca", MallaProcedural.Caja(new Vector3(0.085f, 0.06f, 0.03f), 0.012f), KitDeEnemigo.Caucho, new Vector3(0f, -0.02f, 0.112f));
+            cuerpo.Torso.localRotation = Quaternion.Euler(f.Especie == EspecieDeInfectado.Corredor ? 30f : 18f, 0f, f.Especie == EspecieDeInfectado.Campanero ? 0f : 5f);
             if (f.Especie == EspecieDeInfectado.Campanero)
                 KitDeEnemigo.Pieza(cuerpo.Torso, "Campana", MallaProcedural.TroncoDeCono(0.16f, 0.07f, 0.24f, 10), KitDeEnemigo.Metal, new Vector3(0f, 0.3f, 0.2f));
             if (f.Especie == EspecieDeInfectado.Odre)

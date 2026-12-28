@@ -36,7 +36,11 @@ namespace SP.Horda
         public static int Premio(int ola) => PremioBase + PremioPorOla * ola;
 
         // Cuanto mas pegan y corren en cada ola, sobre su ficha.
-        public static float Fuerza(int ola) => FormulaDeOlas.Fuerza(Math.Max(1, ola)) / FormulaDeOlas.Fuerza(1);
+        // Desde la 8 suben de a mucho: la partida tiene que terminar aunque la tropa este completa.
+        public const int OlaDura = 8;
+        public const float SubaPorOlaDura = 1.12f;
+        public static float Dureza(int ola) => (float)Math.Pow(SubaPorOlaDura, Math.Max(0, ola - OlaDura));
+        public static float Fuerza(int ola) => Dureza(ola) * FormulaDeOlas.Fuerza(Math.Max(1, ola)) / FormulaDeOlas.Fuerza(1);
         public static float Prisa(int ola) => FormulaDeOlas.Prisa(Math.Max(1, ola)) / FormulaDeOlas.Prisa(1);
 
         // Lo que trae una ola: comunes, corredores desde la 2, odres desde la 3, campaneros desde la 4 y el coloso cada cinco.

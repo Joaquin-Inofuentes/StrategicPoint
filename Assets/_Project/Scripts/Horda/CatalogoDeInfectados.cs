@@ -38,8 +38,8 @@ namespace SP.Horda
 
         public static int VidaEnLaOla(EspecieDeInfectado e, int ola, int equipo)
         {
-            if (e == EspecieDeInfectado.Coloso) return Math.Max(De(e).Vida, FormulaDeOlas.SaludDelJefe(ola, equipo));
-            return Mathf.RoundToInt(De(e).Vida * FormulaDeOlas.Salud(ola, equipo, Marea.Ninguna) / (float)FormulaDeOlas.Salud(1, equipo, Marea.Ninguna));
+            if (e == EspecieDeInfectado.Coloso) return Mathf.RoundToInt(Math.Max(De(e).Vida, FormulaDeOlas.SaludDelJefe(ola, equipo)) * PartidaDeHorda.Dureza(ola));
+            return Mathf.RoundToInt(De(e).Vida * PartidaDeHorda.Dureza(ola) * FormulaDeOlas.Salud(ola, equipo, Marea.Ninguna) / (float)FormulaDeOlas.Salud(1, equipo, Marea.Ninguna));
         }
     }
 }
