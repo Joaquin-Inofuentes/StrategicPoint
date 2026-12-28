@@ -166,15 +166,17 @@ namespace SP.EditorTools
 
             // ------------------------------------------------ f) puertas de acceso: sur (x -4..4), oeste y este (z -62..-56)
             var gPu = Grupo(g, "PuertasDeAcceso");
+            // Hojas y jambas solidas desde el editor: AddComponent en runtime sobre malla con batching estatico avisa (COH-AVI-02).
+            void Solida(string n, Vector3 c, Vector3 s) => CajaPF(gPu, n, c, s, n[0] == 'J' ? metal : metalOsc, 0f, true).AddComponent<BoxCollider>();
             void PuertaSur()
             {
                 float z = -80f;
-                CajaPF(gPu, "Jamba_O", new Vector3(-4.2f, 2.3f, z), new Vector3(0.45f, 4.6f, 1.7f), metal, 0f, true);
-                CajaPF(gPu, "Jamba_E", new Vector3(4.2f, 2.3f, z), new Vector3(0.45f, 4.6f, 1.7f), metal, 0f, true);
+                Solida("Jamba_O", new Vector3(-4.2f, 2.3f, z), new Vector3(0.45f, 4.6f, 1.7f));
+                Solida("Jamba_E", new Vector3(4.2f, 2.3f, z), new Vector3(0.45f, 4.6f, 1.7f));
                 CajaPF(gPu, "Dintel", new Vector3(0f, 4.55f, z), new Vector3(8.85f, 0.55f, 1.7f), metal, 0f, true);
                 CajaPF(gPu, "Dintel_Luz", new Vector3(0f, 4.2f, z + 0.86f), new Vector3(7.6f, 0.08f, 0.04f), leds[2]);
-                CajaPF(gPu, "Hoja_O", new Vector3(-3.0f, 1.9f, z), new Vector3(1.6f, 3.8f, 0.16f), metalOsc, 0f, true);
-                CajaPF(gPu, "Hoja_E", new Vector3(3.0f, 1.9f, z), new Vector3(1.6f, 3.8f, 0.16f), metalOsc, 0f, true);
+                Solida("Hoja_O", new Vector3(-3.0f, 1.9f, z), new Vector3(1.6f, 3.8f, 0.16f));
+                Solida("Hoja_E", new Vector3(3.0f, 1.9f, z), new Vector3(1.6f, 3.8f, 0.16f));
                 CajaPF(gPu, "Hoja_O_Franja", new Vector3(-3.0f, 1.9f, z + 0.09f), new Vector3(1.2f, 0.12f, 0.02f), amarillo);
                 CajaPF(gPu, "Hoja_E_Franja", new Vector3(3.0f, 1.9f, z + 0.09f), new Vector3(1.2f, 0.12f, 0.02f), amarillo);
                 for (int k = 0; k < 8; k++)
@@ -194,12 +196,12 @@ namespace SP.EditorTools
             void PuertaLateral(int lado)
             {
                 float x = lado * 26f;
-                CajaPF(gPu, "Jamba_N", new Vector3(x, 2.3f, -55.8f), new Vector3(1.7f, 4.6f, 0.45f), metal, 0f, true);
-                CajaPF(gPu, "Jamba_S", new Vector3(x, 2.3f, -62.2f), new Vector3(1.7f, 4.6f, 0.45f), metal, 0f, true);
+                Solida("Jamba_N", new Vector3(x, 2.3f, -55.8f), new Vector3(1.7f, 4.6f, 0.45f));
+                Solida("Jamba_S", new Vector3(x, 2.3f, -62.2f), new Vector3(1.7f, 4.6f, 0.45f));
                 CajaPF(gPu, "Dintel", new Vector3(x, 4.55f, -59f), new Vector3(1.7f, 0.55f, 6.85f), metal, 0f, true);
                 CajaPF(gPu, "Dintel_Luz", new Vector3(x - lado * 0.86f, 4.2f, -59f), new Vector3(0.04f, 0.08f, 5.6f), leds[2]);
-                CajaPF(gPu, "Hoja_N", new Vector3(x, 1.9f, -57.1f), new Vector3(0.16f, 3.8f, 1.6f), metalOsc, 0f, true);
-                CajaPF(gPu, "Hoja_S", new Vector3(x, 1.9f, -60.9f), new Vector3(0.16f, 3.8f, 1.6f), metalOsc, 0f, true);
+                Solida("Hoja_N", new Vector3(x, 1.9f, -57.1f), new Vector3(0.16f, 3.8f, 1.6f));
+                Solida("Hoja_S", new Vector3(x, 1.9f, -60.9f), new Vector3(0.16f, 3.8f, 1.6f));
                 CajaPF(gPu, "Hoja_N_Franja", new Vector3(x - lado * 0.09f, 1.9f, -57.1f), new Vector3(0.02f, 0.12f, 1.2f), amarillo);
                 CajaPF(gPu, "Hoja_S_Franja", new Vector3(x - lado * 0.09f, 1.9f, -60.9f), new Vector3(0.02f, 0.12f, 1.2f), amarillo);
                 for (int k = 0; k < 8; k++)

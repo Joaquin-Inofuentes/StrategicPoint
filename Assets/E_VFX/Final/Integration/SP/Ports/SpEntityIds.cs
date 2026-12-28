@@ -11,13 +11,17 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
     /// Identidades del puente (anexo D SP, 4.2). Soldados: su id positivo del juego (<c>Actors/Soldier.cs:47</c>; los
     /// ids nacen en 1, <c>:19</c>). Todo lo demás (obstáculos, vehículos, cargas, granadas, torres): un negativo de
     /// <see cref="EntityIdMap{TKey}"/> (WP-12), <b>uno solo para todos los tipos</b> para que dos objetos distintos nunca
-    /// compartan número. Recuerda el <c>Transform</c> de cada negativo para <see cref="SpWorldPorts"/>
+    /// compartan número. El id es por <c>GameObject</c>: dos componentes del mismo objeto (torre y su obstáculo)
+    /// reciben el mismo (PED-W25-04). Recuerda el <c>Transform</c> de cada negativo para <see cref="SpWorldPorts"/>
     /// (<c>IEntityLocator</c>). Sin <c>GetInstanceID</c>. Se vacía al desarmar el puente.
     /// </summary>
     public sealed class SpEntityIds
     {
         private readonly EntityIdMap<Object> _map = new EntityIdMap<Object>(256);
         private readonly Dictionary<int, Transform> _transforms = new Dictionary<int, Transform>(256);
+
+        // De qué objeto era cada componente visto: Release tiene que andar con el componente ya destruido.
+        private readonly Dictionary<Component, GameObject> _owners = new Dictionary<Component, GameObject>(256);
 
         /// <summary>Objetos (no soldados) con id vivo.</summary>
         public int Count => _map.Count;
@@ -42,12 +46,14 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
                 return EntityId.None;
             }
 
-            if (_map.TryGet(component, out EntityId id))
+            GameObject owner = component.gameObject;
+            _owners[component] = owner;
+            if (_map.TryGet(owner, out EntityId id))
             {
                 return id;
             }
 
-            id = _map.GetOrAssign(component);
+            id = _map.GetOrAssign(owner);
             _transforms[id.Value] = component.transform;
             return id;
         }
@@ -55,13 +61,35 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
         /// <summary>El id si ya tenía uno (no asigna). Sirve con objetos ya destruidos.</summary>
         public bool TryGet(Component component, out EntityId id)
         {
-            return _map.TryGet(component, out id);
+            id = EntityId.None;
+            if ((object)component == null)
+            {
+                return false;
+            }
+
+            if (!_owners.TryGetValue(component, out GameObject owner))
+            {
+                if (component == null)
+                {
+                    return false;
+                }
+
+                owner = component.gameObject;
+            }
+
+            return _map.TryGet(owner, out id);
         }
 
         /// <summary>Suelta el objeto (se destruyó o se fue). Devuelve el id que tenía.</summary>
         public EntityId Release(Component component)
         {
-            EntityId id = _map.Release(component);
+            if ((object)component == null || !_owners.TryGetValue(component, out GameObject owner))
+            {
+                return EntityId.None;
+            }
+
+            _owners.Remove(component);
+            EntityId id = _map.Release(owner);
             if (!id.IsNone)
             {
                 _transforms.Remove(id.Value);
@@ -86,6 +114,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
         public void Clear()
         {
             _map.Clear();
+            _owners.Clear();
             _transforms.Clear();
         }
     }
