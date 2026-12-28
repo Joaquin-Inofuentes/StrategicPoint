@@ -39,7 +39,7 @@ Fallan D1=0, D2=6, D3=0, D4=0:
 Lectura:
 - "Más de 100" se sostiene en esta arena con margen de 5.
 - Las 6 son distintas de las 2 del juez oficial (`tumor`, `cazador`): el número y la lista dependen de la arena. Es una arena y una semilla, no un intervalo.
-- 4 de las 6 son voladores (`Flota`): con distancias desde 7 m, flotar no cambia cuándo llega el primer golpe.
+- 4 de las 6 son voladores (`Flota`) y fallan por lo mismo. Posible causa, sin comprobar: en esta disposición flotar no cambia cuándo llega el primer golpe.
 
 ## Lemas que contradicen la mecánica (no se corrigieron acá; solo textos, otra sesión)
 | Ficha | Lema | Mecánica actual |
