@@ -13,7 +13,7 @@ namespace SP.Vida.Gente
     {
         // Niveles donde la integracion existe. De fabrica solo entran los que aguantaron la medicion (DeFabrica, ver sub25.md).
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
-        public static readonly string[] DeFabrica = { "SC_Operacion", "SC_Gameplay" };   // SC_Nivel3: mediana +29 % (tope 15)
+        public static readonly string[] DeFabrica = { "SC_Gameplay" };   // Nivel 3: mediana +29 %. Operacion: p95 17,4-21,1 ms (tope 16). Ver sub25.md
         public const string Clave = "sp_civiles_niveles";
         // Opcion CIVILES EN NIVELES de Configuraciones > Contenido. -civiles / -sinciviles (medicion) mandan sin tocar la preferencia.
         static bool? activa, forzada;
@@ -26,7 +26,9 @@ namespace SP.Vida.Gente
         public static void Forzar(bool? si) => forzada = si;
         public static bool Puebla(string escena) =>
             Activa && System.Array.IndexOf(forzada == true ? Escenas : DeFabrica, escena) >= 0;
-        public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
+        // TopeComun cuenta a TODOS (ambiente + estos). Minimo: los que el ambiente les deja libres aunque haya de sobra cerca.
+        public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6, Minimo = 8;
+        public static int Reserva => Actual != null ? Mathf.Min(Minimo, Actual.gente.Count) : 0;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
         float proximo;
@@ -122,11 +124,12 @@ namespace SP.Vida.Gente
             var cam = CamaraPrincipal.Actual;
             var c = cam != null ? cam.transform.position : Vector3.zero;
             var ambiente = CivilesDeAmbiente.Actual;
+            // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
             gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
             for (int i = 0; i < gente.Count; i++)
             {
-                bool activo = i < Mathf.Max(8, libres) && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;
+                bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;
                 if (gente[i].gameObject.activeSelf != activo) gente[i].gameObject.SetActive(activo);
             }
         }

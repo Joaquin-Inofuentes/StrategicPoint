@@ -160,7 +160,7 @@ namespace SP.Moba
         // el que deja sigue solo con su planificador.
         public bool Relevar(UnidadHeroe de, UnidadHeroe a)
         {
-            if (!PuedeRelevar(de, a)) return false;
+            if (!PuedeRelevar(de, a) || !a.Bot.Activo) return false;   // en red, al otro lo puede manejar una persona
             de.ElijeSusRangos = false;
             de.Bot.Tomar();
             RepartirPuntos(de);

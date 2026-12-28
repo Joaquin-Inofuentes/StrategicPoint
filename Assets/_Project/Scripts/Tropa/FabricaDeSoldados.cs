@@ -64,6 +64,20 @@ namespace SP.Tropa
             return s;
         }
 
+        // Copia de un soldado ya armado de la escena (las tandas de Operacion, la practica del tutorial): conserva rol, vida, arsenal y ruta del
+        // original y nace exactamente donde se pide. Sin 'conPadre', cuelga de donde cuelga el original.
+        public static Soldier Clonar(GameObject plantilla, Vector3 posicion, Quaternion rumbo, string nombre, bool activo = true, Transform padre = null, bool conPadre = false)
+        {
+            if (plantilla == null) return null;
+            var go = UnityEngine.Object.Instantiate(plantilla, posicion, rumbo, conPadre ? padre : plantilla.transform.parent);
+            go.name = nombre;
+            go.SetActive(activo);
+            var s = go.GetComponent<Soldier>();
+            if (s == null) { Quitar(go); return null; }
+            Creados++;
+            return s;
+        }
+
         // Aspecto, arsenal, granadas y velocidad de la clase. Sin clase, el soldado queda como lo deje SoldierLook por su nombre.
         public static void Equipar(Soldier s, bool mismasArmas = false)
         {

@@ -867,11 +867,8 @@ namespace SP.Operacion
                         if (r != null && !r.gameObject.activeSelf && !destinoDeOleada.ContainsKey(r) && r.Health != null && r.Health.IsAlive) return r;
                 }
             if (plantillaDeRefuerzo == null) return null;
-            var go = Instantiate(plantillaDeRefuerzo, plantillaDeRefuerzo.transform.position, Quaternion.identity, plantillaDeRefuerzo.transform.parent);
-            go.name = $"Atacante_O{o.numero}_{NombresDeEntrada[Mathf.Clamp(sector, 0, NombresDeEntrada.Length - 1)][0]}{i + 1}";
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            go.SetActive(false);
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, plantillaDeRefuerzo.transform.position, Quaternion.identity, $"Atacante_O{o.numero}_{NombresDeEntrada[Mathf.Clamp(sector, 0, NombresDeEntrada.Length - 1)][0]}{i + 1}", activo: false);
+            if (s == null) return null;
             return s;
         }
 

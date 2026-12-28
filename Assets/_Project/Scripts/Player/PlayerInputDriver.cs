@@ -1035,6 +1035,17 @@ namespace SP.Player
                     float espera = 0f;
                     while (true)
                     {
+                        // Murio de verdad (10 s sin auxilio) y el cuerpo se retiro: se sigue desde quien ya manejas o desde el mas cercano.
+                        if (deadSoldier == null)
+                        {
+                            var sigue = Brain.Current != null && Brain.Current.Health.IsAlive ? Brain.Current
+                                : OrderService.FindNearestFreeAlly(deathPullBackGO.transform.position, TeamId.Player, null);
+                            if (sigue == null) { Rig.SetMode(ControlMode.Rts); Rig.SetRtsView(deathPullBackGO.transform.position); break; }
+                            if (Brain.Current != sigue) PossessionService.Swap(Brain, sigue);
+                            Rig.SetMode(ControlMode.Fps);
+                            Rig.BeginTransition(sigue.EyeAnchor != null ? sigue.EyeAnchor : sigue.transform);
+                            break;
+                        }
                         SP.UI.RespawnPromptView.Tick();
                         // A5: un aliado libre puede estar de camino a
                         // revivirte (RescateAutomatico, pedido apenas
@@ -2187,7 +2198,7 @@ namespace SP.Player
             int n = 0;
             foreach (var o in new List<Soldier>(v.Occupants))
             {
-                if (o == Brain.Current) continue;
+                if (o == Brain.Current || SP.Red.CampanaEnRed.EsDeOtroJugador(o)) continue;
                 if (v.Dismount(o)) n++;
             }
             if (panelDeTeclas != null) panelDeTeclas.Destellar("I");
@@ -2865,6 +2876,7 @@ namespace SP.Player
             // que ya pasan por "el vehiculo en el que estoy".
             if (vehicle == null) vehicle = Vehicle;
             if (vehicle == null || vehicle.Driver == null) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(vehicle.Driver)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
 
             var vb = vehicle.GetComponent<VehicleBrain>();
 

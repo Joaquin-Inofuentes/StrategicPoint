@@ -1,0 +1,65 @@
+# 409_4_invitado_photon · 2026-12-28T11:47:51Z · código f28f7ba3
+
+== anfitrion
+OK
+11:46:53.059 OK    entraron 4 de 4 (6.0 s) 
+11:46:54.189 OK    la mision arranca: SC_Moba
+11:46:56.167 OK    eligieron heroe 3 invitados
+11:46:56.777 OK    yo Lince, el invitado Vigia
+11:47:36.179 OK    el heroe del invitado recorrio 155 m con 349 comandos
+11:47:36.179 ESTADO paso 1188 (40 s), bajas 0-1, torres 0-0, unidades 64, 0.6 KB por segundo
+11:47:45.255 OK    revancha: todos eligen de nuevo
+11:47:50.846 OK    se fue el invitado y la partida sigue: SC_Moba
+11:47:51.855 OK    al irse, su heroe siguio con la maquina
+11:47:51.857 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 620 ms, cuadros 3292
+11:47:51.857 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:46:53.316 OK    entra a la sala con el codigo 
+11:46:55.965 OK    la mision arranca: SC_Moba
+11:46:57.935 OK    empezo la partida
+11:46:57.935 juego con Vigia del lado Aurora
+11:47:39.202 ESTADO paso 1261 (42 s), bajas 0-1, torres 0-0, unidades 63, atraso ahora 11 pasos, peor 44
+11:47:39.202 OK    misma partida en las dos maquinas: 21 sumas iguales, 0 distintas
+11:47:39.202 OK    relevo: manejo a Vigia
+11:47:45.023 OK    sigo al anfitrion en la revancha
+11:47:46.191 OK    segunda partida empezada
+11:47:50.638 RED fotos 1009, mayor espera entre fotos 417 ms, cuerpos 0, estados 5, ida y vuelta 366 ms, fotos no mandadas por atasco 0
+11:47:50.640 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.7 ms, peor 760 ms, cuadros 3099
+11:47:50.640 OK    sin excepciones (0)
+
+== cliente2
+OK
+11:46:53.316 OK    entra a la sala con el codigo 
+11:46:55.961 OK    la mision arranca: SC_Moba
+11:46:57.914 OK    empezo la partida
+11:46:57.914 juego con Savia del lado Aurora
+11:47:39.209 ESTADO paso 1261 (42 s), bajas 0-1, torres 0-0, unidades 63, atraso ahora 11 pasos, peor 43
+11:47:39.209 OK    misma partida en las dos maquinas: 21 sumas iguales, 0 distintas
+11:47:39.209 OK    relevo: manejo a Savia
+11:47:45.016 OK    sigo al anfitrion en la revancha
+11:47:46.209 OK    segunda partida empezada
+11:47:50.645 RED fotos 1009, mayor espera entre fotos 400 ms, cuerpos 0, estados 5, ida y vuelta 367 ms, fotos no mandadas por atasco 0
+11:47:50.648 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.7 ms, peor 743 ms, cuadros 3098
+11:47:50.648 OK    sin excepciones (0)
+
+== cliente3
+OK
+11:46:53.324 OK    entra a la sala con el codigo 
+11:46:55.960 OK    la mision arranca: SC_Moba
+11:46:57.923 OK    empezo la partida
+11:46:57.923 juego con Aguja del lado Ceniza
+11:47:39.190 ESTADO paso 1261 (42 s), bajas 0-1, torres 0-0, unidades 63, atraso ahora 10 pasos, peor 43
+11:47:39.190 OK    misma partida en las dos maquinas: 21 sumas iguales, 0 distintas
+11:47:39.190 OK    relevo: manejo a Brasa
+11:47:45.027 OK    sigo al anfitrion en la revancha
+11:47:46.228 OK    segunda partida empezada
+11:47:50.644 RED fotos 1010, mayor espera entre fotos 417 ms, cuerpos 0, estados 5, ida y vuelta 366 ms, fotos no mandadas por atasco 0
+11:47:50.646 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.7 ms, peor 752 ms, cuadros 3099
+11:47:50.646 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: este modo no replica cuerpos (se compara con la suma de control)
+OK    cliente2: este modo no replica cuerpos (se compara con la suma de control)
+OK    cliente3: este modo no replica cuerpos (se compara con la suma de control)

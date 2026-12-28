@@ -537,7 +537,7 @@ namespace SP.Player
                 {
                     if (v == null || v.OccupantCount == 0) { RejectOrder("NADIE EN EL TANQUE"); return false; }
                     foreach (var o in new List<Soldier>(v.Occupants))
-                        if (o != yo) v.Dismount(o);
+                        if (o != yo && !SP.Red.CampanaEnRed.EsDeOtroJugador(o)) v.Dismount(o);
                     Avisar("TODOS ABAJO");
                     GameLog.Line("Radial: bajar todos del tanque");
                     return true;

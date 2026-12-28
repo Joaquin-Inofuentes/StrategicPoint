@@ -1,0 +1,65 @@
+# 302_2_anfitrion_photon · 2026-12-28T11:32:43Z · código f28f7ba3
+
+== anfitrion
+OK
+11:31:38.520 OK    entraron 2 de 2 (4.5 s) 
+11:31:48.516 OK    la mision arranca: SC_Bandera_Rio
+11:31:48.518 OK    el invitado 1 maneja a Soldado_2_Kes
+11:32:13.459 MUNDO 40 cuerpos: 3 propios, 5 enemigos, 0 vehiculos, 10 civiles, 22 animales, 5.6 KB por segundo sin contar la envoltura
+11:32:13.459 OK    el soldado del invitado se movio en el anfitrion: 78.8 m
+11:32:13.459 TIROS del invitado aceptados 3, rechazados 0, correcciones de lugar 0
+11:32:13.460 OK    dano hecho por el invitado, contado en el anfitrion: 273, bajas 3
+11:32:16.855 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:32:16.856 sin vehiculo propio en esta mision: no se prueba manejar
+11:32:16.860 CAIDA de Soldado_2_Kes
+11:32:19.571 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:32:22.423 OK    el invitado reanimo a Soldado_2_Kes
+11:32:22.424 OBJETIVO a1c1m2/aguantar2: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 23%
+11:32:25.464 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:32:35.518 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Bandera_Rio mision 1
+11:32:43.527 SALE el anfitrion
+11:32:43.528 RENDIMIENTO cuadro mediana 16.7 ms, p95 32.6 ms, peor 598 ms, cuadros 2595
+11:32:43.528 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:31:38.811 OK    entra a la sala con el codigo 
+11:31:54.550 OK    la mision arranca: SC_Bandera_Rio
+11:31:54.552 manejo a Soldado_2_Kes (puesto 1)
+11:32:15.822 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:32:15.822 OK    el aliado obedecio la orden del invitado
+11:32:16.861 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 10%
+11:32:17.100 veo caer a Soldado_2_Kes
+11:32:17.100 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:32:17.278 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 11%
+11:32:17.796 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 13%
+11:32:18.801 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 14%
+11:32:19.108 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:32:19.305 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 15%
+11:32:19.356 sigo jugando con Soldado_1_Vega
+11:32:19.806 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 16%
+11:32:20.309 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 18%
+11:32:20.810 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 19%
+11:32:21.310 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 20%
+11:32:21.780 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 21%
+11:32:22.200 pido reanimar a Soldado_2_Kes
+11:32:22.293 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 22%
+11:32:22.806 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 23%
+11:32:24.303 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 24%
+11:32:24.818 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 25%
+11:32:25.310 OBJETIVO recibido: CUIDÁ EL CRUCE HASTA QUE PASE EL CAMIÓN · 26%
+11:32:25.705 VICTORIA recibida, pantalla visible: True
+11:32:35.832 sigo al anfitrion a SC_Bandera_Rio mision 1, manejo a Soldado_1_Vega
+11:32:36.144 OBJETIVO recibido: REVISÁ LOS TRES CRUCES · 0/3
+11:32:42.148 OBJETIVO recibido: REVISÁ LOS TRES CRUCES · 1/3
+11:32:43.833 OK    vio su caida
+11:32:43.833 OK    siguio jugando despues de caer
+11:32:43.833 OK    recibio la victoria
+11:32:43.833 OK    siguio la recarga
+11:32:43.833 OK    recibio objetivos: 17
+11:32:44.894 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:32:44.897 RENDIMIENTO cuadro mediana 16.7 ms, p95 25.7 ms, peor 5494 ms, cuadros 2425
+11:32:44.897 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 6840 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.23 m, peor 1.9 m, vida distinta 0.11 % de 16603, cuerpos que faltan (mediana/max) 0/0

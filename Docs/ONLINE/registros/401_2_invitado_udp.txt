@@ -1,0 +1,19 @@
+# 401_2_invitado_udp · 2026-12-28T11:52:18Z · código sin anotar
+
+== anfitrion
+FALLA 1
+11:20:51.591 FALLA entraron 1 de 2 (0.4 s) No se pudo conectar: Error
+11:20:51.598 OK    sin excepciones (0)
+
+== cliente1
+FALLA 1
+11:20:52.395 intento 1: Se cortó la sala: Error
+11:20:55.463 intento 2: Se cortó la sala: Error
+11:20:58.528 intento 3: Se cortó la sala: Error
+11:21:01.583 intento 4: Se cortó la sala: Error
+11:21:04.639 intento 5: Se cortó la sala: Error
+11:21:07.697 FALLA entra a la sala con el codigo Se cortó la sala: Error
+11:21:07.698 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: este modo no replica cuerpos (se compara con la suma de control)

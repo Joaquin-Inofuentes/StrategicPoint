@@ -96,6 +96,19 @@ namespace SP.Dominio
             gastado[(int)bando] -= costo;
         }
 
+        // En red: creditos de los dos y ayuda al jugador (entra en el ingreso que muestra el HUD).
+        public void Escribir(System.IO.BinaryWriter w)
+        {
+            for (int i = 0; i < 2; i++) { w.Write((float)creditos[i]); w.Write((float)ingresado[i]); w.Write(gastado[i]); }
+            w.Write((short)BonoJugadorPorDesventaja);
+        }
+
+        public void Leer(System.IO.BinaryReader r)
+        {
+            for (int i = 0; i < 2; i++) { creditos[i] = r.ReadSingle(); ingresado[i] = r.ReadSingle(); gastado[i] = r.ReadInt32(); }
+            BonoJugadorPorDesventaja = r.ReadInt16();
+        }
+
         void Sumar(TeamId bando, double monto)
         {
             creditos[(int)bando] += monto;

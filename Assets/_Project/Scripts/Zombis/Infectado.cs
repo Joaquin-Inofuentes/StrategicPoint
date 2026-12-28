@@ -66,15 +66,22 @@ namespace SP.Zombis
             modelo = KitDeEnemigo.Nodo(transform, "Modelo", Vector3.zero);
             var piel = KitDeEnemigo.Material("salado_piel", new Color(0.55f, 0.60f, 0.52f), 0.2f);
             var ropa = KitDeEnemigo.Material("salado_ropa", indice % 3 == 0 ? new Color(0.24f, 0.20f, 0.19f) : new Color(0.20f, 0.23f, 0.27f), 0.1f);
+            cuerpo = ArmarCuerpo(modelo, ropa, piel, 0.36f);
+            modelo.localScale = Vector3.one * (0.94f + (indice % 5) * 0.03f);
+        }
+
+        // El cuerpo de todo infectado: encorvado y con la costra de sal. Lo comparten Sal Negra y las olas con tu escuadra.
+        public static CuerpoBipedo ArmarCuerpo(Transform modelo, Material ropa, Material piel, float ancho, float panza = 0f)
+        {
             var sal = KitDeEnemigo.Material("salado_sal", new Color(0.92f, 0.90f, 0.86f), 0.75f);
-            cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
+            var cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
             SiluetaZombi.Redondear(cuerpo);
-            SiluetaZombi.Persona(cuerpo, 0.36f, ropa, piel);
+            SiluetaZombi.Persona(cuerpo, ancho, ropa, piel, panza);
             var cristal = MallaProcedural.TroncoDeCono(0.07f, 0.005f, 0.24f, 5);
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra1", cristal, sal, new Vector3(0.1f, 0.5f, -0.14f), new Vector3(-60f, 0f, -20f));
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra2", cristal, sal, new Vector3(-0.09f, 0.36f, -0.14f), new Vector3(-80f, 0f, 25f));
             cuerpo.Torso.localRotation = Quaternion.Euler(18f, 0f, 0f);
-            modelo.localScale = Vector3.one * (0.94f + (indice % 5) * 0.03f);
+            return cuerpo;
         }
 
         public virtual void Aparecer(Vector3 posicion)
