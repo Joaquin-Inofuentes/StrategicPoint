@@ -177,8 +177,8 @@ con `SALTADO` = 0 en las ganadas, y se informa puntería, revividos, cajas y sal
 
 ## Para la unificación (no se arregló nada de esto en el juego)
 - **N1, munición:** 7 cajas (salida, dos junto a la plaza, cuatro en los caminos), reponen todo cada 45 s. El jugador (Asalto) lleva 96 balas
-  de fusil, 48 de pistola y 4 cohetes. Al empezar hay 37 soldados de escena, 7 en las líneas, 11 en tres oleadas y 51 en los dos puestos y
-  el refugio. Las cajas no aparecen en ningún objetivo ni guía del piloto: conviene comprobar que un jugador nuevo las descubra.
+  de fusil, 48 de pistola y 4 cohetes. Al empezar el log ajusta la vida de 37 soldados; después salen 7 en las líneas, 11 en tres oleadas y 51 en los dos puestos y
+  el refugio. Las cajas tienen un rombo propio; no comprobé que un jugador nuevo las descubra cuando se queda sin balas.
 - **N1, ritmo:** los tres puntos de guardia se llevan la mayor parte del nivel (cerca de 6 min de juego del piloto).
 - **N1, caminos:** el log repite «no puede acercarse más: el destino está bloqueado» (oficiales del refugio y algunos aliados).
 - **N2, Kes:** es la única que repara el blindado (`ReparacionDeTanque`). Si cae, la fase espera hasta que la revivan; el cartel lo dice.
