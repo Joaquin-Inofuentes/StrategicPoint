@@ -283,7 +283,8 @@ namespace SP.Vida.Tropa
                     return true;
                 case 2:
                     Estado = "arrastrando";
-                    if (IrA(ruta[tramo], 0.4f, Arrastre, dt)) tramo++;
+                    // Al llegar a una esquina sigue en el mismo paso: un cuadro quieto cortaria la marcha y patinarian los pies.
+                    while (tramo < tramos && IrA(ruta[tramo], 0.4f, Arrastre, dt)) tramo++;
                     Remolcar(dt);
                     return true;
                 case 3:
@@ -403,7 +404,8 @@ namespace SP.Vida.Tropa
                     if (repartiendo >= Entrega) { Repartir(); siguiente = null; repartiendo = 0f; }
                     return true;
             }
-            if (Enemigos(30f) == 0) return false;
+            // Terminada la ronda se queda junto a los suyos: si soltara el control, la separacion lo correria de costado a rastras.
+            if (AliadoCercano(3.3f) == null && Enemigos(30f) == 0) return false;
             Estado = "esperando_turno"; Plantarse(); return true;
         }
 
@@ -440,6 +442,14 @@ namespace SP.Vida.Tropa
             int n = 0;
             foreach (var s in a.Aliados) if (s.Weapon.CurrentAmmo >= s.Weapon.MagazineSize) n++;
             return n;
+        }
+        bool vaciados;
+        public override void Paso(Arena a, float dt)
+        {
+            // En Play el arma del maniqui se llena sola en su Start: se vuelve a vaciar en el primer cuadro.
+            if (vaciados) return;
+            vaciados = true;
+            foreach (var s in a.Aliados) s.Weapon.RestaurarMunicion(0);
         }
         public override bool Cumplido(Arena a) => a.Aliados.Count == 3 && Llenos(a) == 3 && a.Obras("reparto") >= 3 && a.Sujeto.Health.IsAlive;
         public override string Detalle(Arena a) => $"llenos={Llenos(a)} repartos={a.Obras("reparto")}";
