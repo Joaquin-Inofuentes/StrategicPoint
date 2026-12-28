@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -134,11 +135,19 @@ namespace SP.Zombis
             if (lider == null || lider == s) return;
             float d = Vector3.Distance(lider.transform.position, s.transform.position);
             perdido[i] = d > LejosDelGrupo && !ordenAjena[i] ? perdido[i] + dt : 0f;
-            if (perdido[i] > SegundosPerdido)
+            if (perdido[i] > SegundosPerdido) { perdido[i] = 0f; Acercar(s, lider); }
+            // Tiene que venir y no se mueve: quedo fuera de la malla (contra una pared) o encajonado. Primero se lo apoya en ella; si sigue, se lo acerca.
+            if (d > Correa && !ordenAjena[i])
             {
-                perdido[i] = 0f;
-                s.Teletransportar(lider.transform.position - lider.transform.forward * 1.2f + Vector3.up * 0.25f);
-                cerebro.ReactivarNavegacion();
+                var pos = s.transform.position;
+                if ((pos - marca[i]).sqrMagnitude > 0.6f) { marca[i] = pos; trabado[i] = 0f; }
+                float antes = trabado[i]; trabado[i] += dt;
+                if (antes < 3f && trabado[i] >= 3f && NavMesh.SamplePosition(pos - Vector3.up * SoldierMotor.PivoteSobrePiso, out var malla, 1.5f, NavMesh.AllAreas))
+                {
+                    s.transform.position = malla.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
+                    cerebro.ReactivarNavegacion();
+                }
+                if (trabado[i] >= SegundosTrabado * 2f) { trabado[i] = 0f; Acercar(s, lider); }
             }
             if (conMeta[i]) { conMeta[i] = false; ordenAjena[i] = false; }
             else if (cerebro.TieneOrden && cerebro.FollowTarget == null) { ordenAjena[i] = true; return; }   // la dio quien juega
@@ -155,6 +164,12 @@ namespace SP.Zombis
             if (cerebro.FollowTarget == lider.Cuerpo || desdeLaOrden[i] < 0.5f || cerebro.State == AiState.Attack || cerebro.State == AiState.Chase) return;
             desdeLaOrden[i] = 0f;
             cerebro.IssueFollowOrder(lider.Cuerpo, Formacion[i]);
+        }
+
+        static void Acercar(SupervivienteZombi s, SupervivienteZombi lider)
+        {
+            s.Teletransportar(lider.transform.position - lider.transform.forward * 1.2f + Vector3.up * 0.25f);
+            s.Cuerpo.Brain.ReactivarNavegacion();
         }
 
         static bool EnemigoEncima(Vector3 p, float radio) => ActorRegistry.FindNearestEnemyInRange(p, TeamId.Player, radio) != null;

@@ -170,7 +170,7 @@ namespace SP.EditorTools
                     foreach (var r in rampas)
                     {
                         var eje = r.arriba - r.abajo; eje.y = 0f; float largo = eje.magnitude; eje.Normalize();
-                        foreach (var p in n.GetComponentsInChildren<PuertaZombi>(true)) { p.Poner(true); for (int i = 0; i < 80; i++) p.Paso(0.1f); }
+                        foreach (var p in n.Arena.GetComponentsInChildren<PuertaZombi>(true)) { p.Poner(true); for (int i = 0; i < 80; i++) p.Paso(0.1f); }
                         s.transform.position = r.abajo - eje * 1.2f + Vector3.up * SoldierMotor.PivoteSobrePiso;
                         Physics.SyncTransforms();
                         float t = 0f, meta = r.alturaDelFinal + SoldierMotor.PivoteSobrePiso;

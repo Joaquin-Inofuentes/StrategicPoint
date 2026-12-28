@@ -97,7 +97,7 @@ namespace SP.EditorTools
             if (EditorApplication.timeSinceStartup > latido)
             {
                 latido = EditorApplication.timeSinceStartup + 20;
-                Debug.Log($"[SalNegra] cap {n.Capitulo} {d.TextoObjetivo} t={Time.time - inicio:0} vivos={n.Horda.CuantosVivos()} bajas={n.Bajas} | " + Estado(n));
+                Debug.Log($"[SalNegra] cap {n.Capitulo} {d.TextoObjetivo} t={Time.time - inicio:0} vivos={n.Horda.CuantosVivos()} bajas={n.Bajas} | " + Estado(n) + " | cerca " + string.Join(",", Infectado.Vivos.Where(x => x.Salud.IsAlive).OrderBy(x => Vector3.Distance(x.transform.position, d.Yo.transform.position)).Take(3).Select(x => $"{x.name} a {Vector3.Distance(x.transform.position, d.Yo.transform.position):0.0} vida {x.Salud.Current}/{x.Salud.MaxHealth} alerta {x.Alerta} ignorable {x.Ignorable}")));
             }
             string ahora = d.Cine.Activa ? "cine" : n.Fase + "/" + d.TextoObjetivo.Split('(', ' ')[0] + (n is NivelDePuzles p ? p.EtapaActual.ToString() : "");
             if (ahora != fase)
