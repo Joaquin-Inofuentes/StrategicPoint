@@ -64,6 +64,7 @@ namespace SP.Tropa
                 if (acostada <= 0f)
                 {
                     // Apoyado: la suela va plana aunque la canilla se incline; al levantar el pie, vuelve a acompanarla.
+                    if (Piso == null) return;
                     float apoyo = Mathf.InverseLerp(Tobillo + 0.14f, Tobillo + 0.02f, alto);
                     var plana = Vector3.ProjectOnPlane(mira, Piso.up);
                     if (apoyo > 0f && plana.sqrMagnitude > 0.01f) C.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(mira, plana), apoyo) * C.rotation;
@@ -131,6 +132,9 @@ namespace SP.Tropa
             anim.enabled = false;   // manda la pose por codigo
             return true;
         }
+
+        // Falso si va sentado o colgado: ahi el plano de la raiz no es el piso.
+        public bool Pisa { set { for (int i = 0; i < 2; i++) miembros[i].Piso = value ? nodos.Raiz : null; } }
 
         void LateUpdate() => Seguir();
 
