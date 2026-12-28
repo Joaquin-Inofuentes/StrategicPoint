@@ -29,22 +29,16 @@ Dentro de las escenas reales, con un guion temporal (no versionado) que provoca 
 - `TOT-VFX-APAGADO`: misma semilla con y sin efectos en MOBA, RTS, Nivel3 y arena Estación.
 - `TOT-VFX-COSTO` (A05-09, A13): `MedirVfxPares` alterna efectos sí/no dentro de la misma partida; lee `Docs/FASE_TOTAL/vfx_costo.tsv`. Deben pasar dos criterios: intervalo de 95 % de la diferencia pareada en 0,5 ms o menos, y p95 del cuadro que no suba más de 0,5 ms. Además `S/Vfx` tiene que ser igual al del commit medido: si cambia, hay que volver a medir.
 
-Medido sobre `3ce895e9`:
-| Escena | Diferencia mediana (intervalo 95 %) | p95 con − sin | Cuadros con partículas |
-|---|---|---|---|
-| Operación | −0,01 ms (−0,17 a 0,22) | −0,35 ms | 7 % |
-| Operación + catálogo Mil (medido sobre `152c4f0a`) | 0,01 ms (−0,23 a 0,17) | −0,51 ms | 24 % |
-| Dominio | 0,03 ms (−0,02 a 0,07) | 0,03 ms | 21 % |
-| MOBA tardío | 0,03 ms (0,02 a 0,04) | 0,07 ms | 100 % |
+Medido sobre `2a13819c`, 300 pares, con una carga fija de efectos encima de la partida (impactos, trazadoras, explosiones y golpes de suelo alrededor de la cámara; partículas en el 100 % de los cuadros):
+| Escena | Diferencia mediana (intervalo 95 %) | p95 con − sin |
+|---|---|---|
+| Operación | 0,21 ms (−0,05 a 0,38) | −0,16 ms |
+| Operación + catálogo Mil | 0,16 ms (0,02 a 0,36) | 0,01 ms |
+| Dominio | 0,11 ms (0,09 a 0,14) | 0,36 ms |
+| MOBA tardío | 0,25 ms (0,24 a 0,27) | 0,42 ms |
 
-- Límites: CPU sin dibujo. En Operación los efectos son escasos aun con enemigos invulnerables (costo sostenido, no de ráfaga), y la actividad varía entre corridas (3 a 21 %): la prueba exige 5 % como mínimo.
-
-## Basura por cuadro (pedido de sub27 y TOT-REN-GALERIA-VFX)
-Medido con `MedirEscenas -pilas si`, B por cuadro, antes → después:
-- Las líneas listadas (`LienzoNucleo`, `Familia_ExplosionMortero`, `FamiliaFx` cintas, `NucleoMil`, `Vfx.cs` 45/55/108) → no aparecen o 1 B (nombre de un colisionador nuevo).
-- Galería de efectos: 1544 → 729 → 0 B de sistemas nuevos (con `Mil/Vfx` ya a mi cargo: subcadenas, siluetas, cruz y foco en caché). `MIL-VFX-*` 10/10 y `TOT-MILJ-PICO` en verde.
-- Quedan creaciones de una sola vez (mallas de figura, texturas y materiales de `Mil`), unos 150 B promediados en la ventana de RTS.
-
+- Con 150 pares, Operación + Mil dio 0,37 ms (0,12 a 0,57): sin decidir. Se duplicaron los pares en las cuatro; ambas tandas están en el archivo.
+- Límites: CPU sin dibujo. Los p95 de Dominio y MOBA quedan cerca del tope (0,36 y 0,42 ms).
 - Regenerar: `Tools/Linux/unity_cola.sh x -nographics -executeMethod SP.EditorTools.MedirVfxPares.Correr -escena operacion` (y `-mil`, `moba_tarde`; `dominio` con `XVFB=1` y sin `-nographics`), copiar `Logs/vfx_pares.tsv` bajo el encabezado.
 - Basura de la galería: 0 B por cuadro (antes 70).
 
