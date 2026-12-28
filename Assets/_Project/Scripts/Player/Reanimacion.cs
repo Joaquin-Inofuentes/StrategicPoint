@@ -62,7 +62,7 @@ namespace SP.Player
             if (brain != null)
             {
                 bool loManejaEnFps = AjustesDeEscuadra.Lider == caido;
-                bool soltar = brain.IsPossessedByPlayer && !loManejaEnFps && caido.gameObject.activeInHierarchy;
+                bool soltar = brain.IsPossessedByPlayer && !loManejaEnFps && !SP.Red.CampanaEnRed.EsDeOtroJugador(caido) && caido.gameObject.activeInHierarchy;
                 brain.ResetearTrasRevivir(soltar);
             }
 

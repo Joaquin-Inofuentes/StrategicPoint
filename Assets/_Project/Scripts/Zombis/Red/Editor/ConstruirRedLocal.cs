@@ -21,9 +21,21 @@ namespace SP.EditorTools
             foreach (var s in EditorBuildSettings.scenes)
                 if (s.enabled && escenas.Contains(System.IO.Path.GetFileNameWithoutExtension(s.path))) rutas.Add(s.path);
             rutas.Sort((a, b) => (b.Contains("SC_MainMenu") ? 1 : 0) - (a.Contains("SC_MainMenu") ? 1 : 0));   // el menu primero
+            SinShaders.Activo = true;
             var r = BuildPipeline.BuildPlayer(rutas.ToArray(), Destino, BuildTarget.StandaloneLinux64, BuildOptions.None);
             Debug.Log($"[RedLocal] build {r.summary.result}, {rutas.Count} escenas, {r.summary.totalErrors} errores");
             EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
+    }
+
+    // El player de prueba corre sin graficos: las variantes de shaders de la campana tardan horas en compilar y aca no se usan.
+    sealed class SinShaders : UnityEditor.Build.IPreprocessShaders, UnityEditor.Build.IPreprocessComputeShaders
+    {
+        public static bool Activo;
+        public int callbackOrder => int.MaxValue;
+        public void OnProcessShader(Shader shader, UnityEditor.Rendering.ShaderSnippetData parte, System.Collections.Generic.IList<UnityEditor.Rendering.ShaderCompilerData> variantes)
+        { if (Activo) variantes.Clear(); }
+        public void OnProcessComputeShader(ComputeShader shader, string nucleo, System.Collections.Generic.IList<UnityEditor.Rendering.ShaderCompilerData> variantes)
+        { if (Activo) variantes.Clear(); }
     }
 }

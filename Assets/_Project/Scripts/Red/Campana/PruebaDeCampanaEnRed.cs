@@ -157,11 +157,14 @@ namespace SP.Red
             {
                 suyo.Health.Ejecutar(-1, false);
                 Hito("CAIDA de " + suyo.DisplayName);
-                yield return Esperar(() => Remoto(1) != null && Remoto(1) != suyo, 15f, false);
-                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) != null ? Remoto(1).DisplayName : "nadie"));
+                // Vale cualquiera de las dos salidas del juego: pasa a otro aliado, o un aliado llega y lo levanta.
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Esperar(() => Remoto(1) != null && Remoto(1).Health.IsAlive, 15f, false);
+                Ver(Remoto(1) != null && Remoto(1).Health.IsAlive, "tras caer, el invitado maneja a " + (Remoto(1) == null ? "nadie" : Remoto(1).DisplayName + (Remoto(1) == suyo ? " (lo reanimo un aliado)" : "")));
                 yield return new WaitForSecondsRealtime(1f);
                 // Un caido al lado del nuevo soldado del invitado, para que el lo levante.
                 var otro = Remoto(1);
+                if (otro == suyo) foreach (var s in ActorRegistry.All) if (Libre(s)) { suyo = s; suyo.Health.Ejecutar(-1, false); RescateAutomatico.Cancelar(); break; }
                 if (otro != null && !suyo.Health.IsAlive)
                 {
                     suyo.transform.position = otro.transform.position + otro.transform.right * 1.5f;
@@ -195,6 +198,7 @@ namespace SP.Red
             Ver(Coop != null && SceneManager.GetActiveScene().name != "SC_MainMenu", "el anfitrion sigue en la mision");
         }
 
+        static bool Libre(Soldier s) => s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health.IsAlive && s.gameObject.activeInHierarchy && !s.Brain.IsPossessedByPlayer;
         static int Vivos() { int n = 0; foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health.IsAlive && s.gameObject.activeInHierarchy) n++; return n; }
 
         IEnumerator Victoria()
@@ -221,7 +225,7 @@ namespace SP.Red
             {
                 if (Coop == null) break;   // se corto: el anfitrion se fue
                 if (!cayo && primero != null && !primero.Health.IsAlive) { cayo = true; Hito("veo caer a " + primero.DisplayName); }
-                if (cayo && !cambio && Coop.MiSoldado != null && Coop.MiSoldado != primero) { cambio = true; Hito("ahora manejo a " + Coop.MiSoldado.DisplayName); }
+                if (cayo && !cambio && Coop.MiSoldado != null && Coop.MiSoldado.Health.IsAlive) { cambio = true; Hito("sigo jugando con " + Coop.MiSoldado.DisplayName); }
                 if (Coop.TextoDelObjetivo != objetivo && Coop.TextoDelObjetivo.Length > 0) { objetivo = Coop.TextoDelObjetivo; objetivos++; Hito("OBJETIVO recibido: " + objetivo); }
                 if (!victoria && Coop.ResultadoRecibido == "victoria")
                 {
@@ -238,7 +242,7 @@ namespace SP.Red
                 if (primeroSoy && File.Exists(salir)) { Hito("SALE el invitado"); break; }
                 yield return null;
             }
-            if (primeroSoy) { Ver(cayo, "vio su caida"); Ver(cambio, "paso a otro soldado"); }
+            if (primeroSoy) { Ver(cayo, "vio su caida"); Ver(cambio, "siguio jugando despues de caer"); }
             Ver(victoria, "recibio la victoria"); Ver(recargo, "siguio la recarga"); Ver(objetivos > 0, "recibio objetivos: " + objetivos);
             if (Coop != null)
             {
