@@ -778,17 +778,18 @@ namespace SP.Ai
         public const float DistanciaParaAlcanzarAlLider = 14f;
         void ActualizarCarrera()
         {
+            bool propio = SP.Combat.Bandos.ComoPropio(self.Team);
             bool correr = self.Team == SP.Combat.TeamId.Player && AjustesDeEscuadra.Correr && !IsPossessedByPlayer
                 && (State == AiState.MovingToOrder || State == AiState.Follow);
             // Bug #283 ("mis aliados se traban al seguirme"): con la misma velocidad que el jugador un aliado que se queda atras (tras un combate,
             // un atasco) nunca lo alcanza y quedaba a 45-80 m con regresos forzados repetidos. Si sigue al lider y esta lejos, corre hasta alcanzarlo.
-            if (!correr && self.Team == SP.Combat.TeamId.Player && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
+            if (!correr && propio && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
             {
                 var haciaLider = followTarget.transform.position - self.transform.position; haciaLider.y = 0f;
                 if (haciaLider.magnitude > DistanciaParaAlcanzarAlLider) correr = true;
             }
             self.Motor.SetRunning(correr);
-            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && self.Team == SP.Combat.TeamId.Player) ? 1.15f : 1f;
+            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && propio) ? 1.15f : 1f;
         }
 
         public bool Anulado;
@@ -1067,7 +1068,7 @@ namespace SP.Ai
 
                         EventBus.Instance.Publish(new OrderCompletedEvent(self.Id));
                         hasOrder = false;
-                        mantienePosicion = self.Team == SP.Combat.TeamId.Player && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
+                        mantienePosicion = SP.Combat.Bandos.ComoPropio(self.Team) && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
                         SetState(AiState.Patrol);
                     }
                     break;

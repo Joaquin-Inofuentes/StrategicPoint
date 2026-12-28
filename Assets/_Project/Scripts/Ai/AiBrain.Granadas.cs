@@ -119,7 +119,7 @@ namespace SP.Ai
         {
             if (Time.time < proximaGranadaIA) return;
             if (target == null || !target.Health.IsAlive || self.Weapon.Granadas <= 0) return;
-            bool aliado = self.Team == TeamId.Player;
+            bool aliado = Bandos.ComoPropio(self.Team);
             // C2: los enemigos tiran granadas en TODAS las dificultades de la partida principal (antes solo en DIFICIL): cuantas llevan y cada
             // cuanto las tiran sale del perfil (FACIL 1 granada y cada ~25 s, MEDIO 2 y ~18 s, DIFICIL 3 y ~14 s).
             if (!aliado && !Dificultad.Activa) return;

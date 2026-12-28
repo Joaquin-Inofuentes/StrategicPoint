@@ -19,6 +19,23 @@ namespace SP.EditorTools
         // Los modelos del comienzo (SoldierVariantBuilder): ninguna clase puede traer otro cuerpo.
         static readonly string[] MallasOriginales = { "Fusilero", "Asalto", "Medico", "Francotirador", "Flanqueador" };
 
+        // Con bandos iguales la IA no pregunta de que lado esta: nadie queda del lado del rival de la campana.
+        [Coherencia("UNI-BANDO-01")]
+        static List<string> UniBandosIguales()
+        {
+            var f = new List<string>();
+            bool antes = Projectile.BandosIguales;
+            try
+            {
+                Projectile.BandosIguales = false;
+                if (!Bandos.ComoPropio(TeamId.Player) || !Bandos.ComoRival(TeamId.Enemy)) f.Add("en la campana cambiaron las ventajas de cada bando");
+                Projectile.BandosIguales = true;
+                if (Bandos.ComoRival(TeamId.Player) || Bandos.ComoRival(TeamId.Enemy)) f.Add("con bandos iguales alguno sigue como rival");
+            }
+            finally { Projectile.BandosIguales = antes; }
+            return f;
+        }
+
         [Coherencia("UNI-CLASE-01")]
         static List<string> UniCatalogoDeTropa()
         {

@@ -21,7 +21,7 @@ namespace SP.Ai
         // Devuelve true si este tick lo consumio (se esta alejando o esperando fuera del radio).
         bool AlejarseDeCargaArmada(float dt)
         {
-            if (!AlejarseDeCargasActivo || self == null || self.Team != TeamId.Player) return false;
+            if (!AlejarseDeCargasActivo || self == null || Bandos.ComoRival(self.Team)) return false;
             var armadas = CargaExplosiva.Armadas;
             if (cargaEvadida != null && (cargaEvadida.Situacion != CargaExplosiva.Estado.Ardiendo || !CargaExplosiva.EstaArmada(cargaEvadida)))
                 SoltarEvasionDeCarga();
