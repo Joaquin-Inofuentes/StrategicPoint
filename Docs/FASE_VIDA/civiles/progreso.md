@@ -13,3 +13,4 @@ Solo "verificados en Play" cuenta contra la meta de 100. Tarea horaria `trig_011
 | 27/12 21:57 | 120 | 120 | 120 (base final) | 0 | 0 | — | 0 | falta porton.sh y regrabar videos (~23:30, estimación) | integración: 3 niveles con los mismos errores que sin civiles (1) y civiles que reaccionan |
 | 27/12 22:08 (control horario) | 120 | 120 | 120 | 0 | 0 | — | 0 | porton.sh y videos pendientes (~23:45, estimación) | porton: compila OK; medición de rendimiento del juego se cerró con exit 139; suite con fallas en análisis; coherencia corriendo |
 | 27/12 23:08 (control horario) | 120 | 120 | 120 (meta 100 cumplida) | 0 | 0 | — | 0 | porton.sh en curso (~23:45, estimación) | rama fusionada con coord-total; GenteDeNivel apagado de fábrica por pedido del coordinador; balas reales sin probar |
+| 27/12 23:32 (cierre) | 120 | 120 | 120 | 0 | 0 | — | 0 | cerrado | porton.sh OK sobre la rama fusionada; poblado de niveles apagado de fábrica; balas reales sin probar |
