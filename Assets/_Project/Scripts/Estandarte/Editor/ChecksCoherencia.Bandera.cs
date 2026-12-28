@@ -358,6 +358,13 @@ namespace SP.EditorTools
                 CtfPoner(ladron, CtfNorte);
                 d.TickBandera(0.25f);
                 if (camara.Elegir() != ladron) f.Add("la camara no sigue al portador");
+                // Y sin control de jugador activo (piloto) igual encuentra la camara del juego y sigue al portador.
+                var aparejo = new GameObject("Aparejo").AddComponent<SP.CameraSystem.CameraRig>();
+                var lente = new GameObject("Lente", typeof(Camera));
+                lente.transform.SetParent(aparejo.transform, false);
+                lente.tag = "MainCamera";
+                camara.Seguir();
+                if (camara.Aparejo != aparejo || camara.Seguido != ladron) f.Add("sin control activo la camara no sigue a nadie");
             }
             finally { d.Liberar(); CtfLimpiar(); }
             return f;
