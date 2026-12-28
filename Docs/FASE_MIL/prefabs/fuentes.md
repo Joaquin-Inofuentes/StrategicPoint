@@ -84,7 +84,7 @@ Las proporciones son criterio propio de estilo para este juego (no salen de una 
 - Frente inequívoco desde arriba: glacis o capó inclinado, faros al frente, escape y carga atrás.
 - Tanque: casco 55 % del alto, torreta 45 %; torreta 50-60 % del largo del casco; cañón que sobresalga 25-40 %; orugas 20-25 % del ancho cada una, perfil de 8-10 puntos.
 - Orugas: banda extruida + 4-6 ruedas + tacos a paso fijo (tacos solo en LOD0).
-- Identidad por tipo: camión = caja con lona; jeep = jaula y rueda de auxilio; blindado 6x6 = casco en cuña; artillería = tubo largo elevado y patas.
+- Identidad por tipo: camión = caja con lona; todoterreno = jaula y rueda de auxilio; blindado 6x6 = casco en cuña; artillería = tubo largo elevado y patas.
 - Color de bando en una superficie grande visible desde arriba (techo de torreta, capó).
 
 ### Interactuables y props (150-1500 triángulos)

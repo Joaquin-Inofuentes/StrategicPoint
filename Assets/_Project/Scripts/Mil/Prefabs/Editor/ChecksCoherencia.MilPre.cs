@@ -143,22 +143,26 @@ namespace SP.EditorTools
         [Coherencia("MIL-PRE-COSTO armar <= 2 ms de mediana")]
         public static string MilPre_Costo()
         {
-            var c = MilCatalogo(); var tiempos = new List<double>(); var reloj = new Stopwatch();
+            var c = MilCatalogo(); var reloj = new Stopwatch();
             var raiz = new GameObject("costo");
-            foreach (var ficha in c.Todos)
+            double Armar(FichaDePieza ficha)
             {
                 ArmadoDePieza.Vaciar();
                 var v = new VistaDePiezas();
                 reloj.Restart(); var go = v.Armar(ficha, raiz.transform); reloj.Stop();
-                tiempos.Add(reloj.Elapsed.TotalMilliseconds);
                 Limpiar(go);
+                return reloj.Elapsed.TotalMilliseconds;
             }
+            var todas = new List<double>();
+            double mediana = MedicionEstable.Mediana(
+                () => { foreach (var ficha in c.Todos.Take(100)) Armar(ficha); },
+                () => { var t = new List<double>(); foreach (var ficha in c.Todos) t.Add(Armar(ficha)); todas.AddRange(t); return t; },
+                out var detalle);
             Limpiar(raiz); ArmadoDePieza.Vaciar();
-            if (tiempos.Count == 0) return "sin piezas";
-            tiempos.Sort();
-            double mediana = tiempos[tiempos.Count / 2];
-            UnityEngine.Debug.Log($"[MIL-PRE] costo mediana={mediana:0.00} ms p95={tiempos[(int)(tiempos.Count * 0.95)]:0.00} ms");
-            return mediana <= 2.0 ? "" : $"mediana {mediana:0.00} ms > 2 ms";
+            if (todas.Count == 0) return "sin piezas";
+            todas.Sort();
+            UnityEngine.Debug.Log($"[MIL-PRE] costo mediana={mediana:0.00} ms p95={todas[(int)(todas.Count * 0.95)]:0.00} ms ({detalle})");
+            return mediana <= 2.0 ? "" : $"mediana {mediana:0.00} ms > 2 ms ({detalle})";
         }
 
         [Coherencia("MIL-PRE-MVC modelo sin motor, vista sin controlador ni juego, interfaces solo en controlador")]

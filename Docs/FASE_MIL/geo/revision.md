@@ -16,7 +16,7 @@ contenedor_maritimo crater crater_urbano cueva_boca cupula_torreon diente_dragon
 erizo_checo escalera_exterior escalera_rota escritorio_oficina esquina_edificio estalagmita estanteria fachada_balcones fachada_local fachada_ventanas fardo_heno farola
 
 ## Revisor 06
-flores_cantero fogata_campamento fuente_monumento fuselaje_derribado garage_cochera generador_transformador granero grua_portuaria grua_torre hesco kiosco laja_escalonada
+flores_cantero fogata_campamento fuente_monumento fuselaje_derribado garage_cochera generador_transformador granero grua_portuaria grua_torre gaviones kiosco laja_escalonada
 
 ## Revisor 07
 letrina_cobertizo litera_cama losa_caida marquesina menhir_ruina_natural mesa_laboratorio mesa_mapa mesa_terraza molino monticulo muelle muro_antiexplosion

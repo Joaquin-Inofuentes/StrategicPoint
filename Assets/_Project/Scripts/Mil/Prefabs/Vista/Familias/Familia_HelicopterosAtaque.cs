@@ -4,7 +4,7 @@ using SP.Mil.Piezas.Modelo;
 namespace SP.Mil.Piezas.Vista
 {
     // Helicoptero de ataque. E: cabina(tandem|facetada|lado), morro(sensor|aguja|radomo), alas(cortas|largas|dobles|ninguna),
-    // carga(cohetes|misiles|mixto|tanques|ninguna), cola(rotor|fenestron|hache|coaxial), motores(laterales|dorsal|barquillas),
+    // carga(cohetes|misiles|mixto|tanques|ninguna), cola(rotor|entubado|hache|coaxial), motores(laterales|dorsal|barquillas),
     // tren(ruedas|patines|retractil), palas(2..6), mastil(0|1), armas(canon|metralleta|ambas).
     [FamiliaMil("helicopteros_ataque", "aire")]
     public sealed class Familia_HelicopterosAtaque : IFamiliaDePieza
@@ -116,7 +116,7 @@ namespace SP.Mil.Piezas.Vista
         static void Cola(ConstructorDePieza c, string tipo, Vector3 p, Mat chapa)
         {
             float y = p.y, z = p.z;
-            if (tipo == "rotor" || tipo == "fenestron")
+            if (tipo == "rotor" || tipo == "entubado")
             {
                 c.Perfil(chapa, new[] { new Vector2(z + 0.7f, y), new Vector2(z - 0.2f, y + 1.5f), new Vector2(z - 0.65f, y + 1.5f), new Vector2(z - 0.3f, y - 0.1f), new Vector2(z - 0.35f, y - 0.55f), new Vector2(z + 0.05f, y - 0.55f) }, 0.14f, 0f, 0.93f);
                 c.Caja(chapa, new Vector3(0f, y, z + 0.8f), new Vector3(2.3f, 0.08f, 0.55f), 0.025f);

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SP.Rts
 {
-    public enum TipoDeUnidad { Obrero, Fusilero, Asalto, Francotirador, Medico, Jeep, Tanque }
+    public enum TipoDeUnidad { Obrero, Fusilero, Asalto, Francotirador, Medico, Todoterreno, Tanque }
     public enum TipoDeEdificio { Centro, Deposito, Vivienda, Cuartel, Fabrica, Arsenal, Torreta }
     public enum Mejora { Municion1, Municion2, Blindaje1, Blindaje2, Cosecha, Marcha, Optica, Asedio }
     public enum TipoDeRecurso { Chatarra, Combustible }
@@ -19,7 +19,7 @@ namespace SP.Rts
     {
         public TipoDeUnidad Tipo; public string Nombre; public Costo Costo; public int Cupo, Vida; public float Segundos, Vision, Alcance;
         public int DanoAEdificios; public float Cadencia; public TipoDeEdificio Productor; public TipoDeEdificio? Requiere;
-        public bool Vehiculo => Tipo == TipoDeUnidad.Jeep || Tipo == TipoDeUnidad.Tanque;
+        public bool Vehiculo => Tipo == TipoDeUnidad.Todoterreno || Tipo == TipoDeUnidad.Tanque;
     }
 
     public sealed class FichaDeEdificio
@@ -48,7 +48,7 @@ namespace SP.Rts
             U(TipoDeUnidad.Asalto, "Asalto", 75, 25, 2, 210, 13, 18, 12, 30, 1f, TipoDeEdificio.Cuartel),
             U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 26, 21, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
             U(TipoDeUnidad.Medico, "Medico", 60, 30, 1, 130, 11, 18, 11, 6, 0.6f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
-            U(TipoDeUnidad.Jeep, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica),
+            U(TipoDeUnidad.Todoterreno, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica),
             U(TipoDeUnidad.Tanque, "Tanque", 220, 120, 5, 650, 28, 24, 19, 90, 1.6f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal),
         };
 

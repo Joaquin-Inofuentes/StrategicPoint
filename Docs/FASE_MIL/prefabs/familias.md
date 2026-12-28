@@ -1,6 +1,6 @@
 # Familias (F2). Lista cerrada: 134 familias; no inventar otras ni repetir ideas entre familias.
 
-Hechas como piloto: pistolas, jeeps, palancas.
+Hechas como piloto: pistolas, todoterrenos, palancas.
 
 ## A_ligeras — Armas de fuego ligeras (@clase=Arma)
 - `subfusiles_compactos`: subfusiles cortos cargador en empunadura

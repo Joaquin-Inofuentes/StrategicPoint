@@ -430,15 +430,15 @@ namespace SP.Rts
         {
             if (prefabVehiculo == null) return null;
             var f = RtsCatalogo.De(tipo);
-            bool jeep = tipo == TipoDeUnidad.Jeep;
+            bool todoterreno = tipo == TipoDeUnidad.Todoterreno;
             if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) p = hit.position;
             var go = Instantiate(prefabVehiculo, p + Vector3.up * 0.6f, Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized), raiz);
             go.name = f.Nombre + "_" + b + "_" + (++numero);
             var v = go.GetComponent<Vehicle>();
             if (v == null) { RtsMundo.Quitar(go); return null; }
-            go.transform.localScale *= jeep ? 0.65f : 0.85f;
+            go.transform.localScale *= todoterreno ? 0.65f : 0.85f;
             var motor = go.GetComponent<VehicleMotor>();
-            if (jeep)
+            if (todoterreno)
             {
                 v.QuitarCanon();
                 if (motor != null) motor.Configurar(motor.VelocidadBase * 1.5f, motor.Aceleracion * 1.5f);
@@ -455,7 +455,7 @@ namespace SP.Rts
             var cerebro = go.GetComponent<VehicleBrain>();
             cerebro?.Bootstrap();
             var u = new RtsUnidad { Bando = b, Tipo = tipo, Vehiculo = v, CerebroDeVehiculo = cerebro, Salud = v.Health, Raiz = go.transform, Armada = true };
-            var roles = new[] { VehicleSeatRole.Driver, jeep ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
+            var roles = new[] { VehicleSeatRole.Driver, todoterreno ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
             for (int i = 0; i < 2; i++)
             {
                 var s = CrearSoldado(b, TipoDeUnidad.Fusilero, p + go.transform.right * (i == 0 ? -3f : 3f), 100);
@@ -463,7 +463,7 @@ namespace SP.Rts
                 v.Mount(s, roles[i], instantaneo: true);
                 u.Tripulacion.Add(s);
             }
-            if (b == TeamId.Enemy && !jeep) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
+            if (b == TeamId.Enemy && !todoterreno) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
             return u;
         }
 
