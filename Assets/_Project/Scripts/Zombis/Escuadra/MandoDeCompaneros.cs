@@ -116,7 +116,7 @@ namespace SP.Zombis
             if (e == null || s.Cargando) return;
             var ojos = pos + Vector3.up * SupervivienteZombi.AlturaDeOjos;
             var hacia = e.transform.position + Vector3.up * 0.2f - ojos;
-            if (Vision.Libre(ojos, ojos + hacia)) s.Cuerpo.Weapon.TryFire(ojos, hacia.normalized, 2f);
+            if (Vision.Libre(ojos, ojos + hacia)) s.Cuerpo.Weapon.TryFire(ojos, hacia.normalized, 2f, ojos + hacia.normalized * 0.4f);
         }
 
         // El puzle lo necesita y una esquina no lo deja llegar: se lo acerca, como hacian los bots.

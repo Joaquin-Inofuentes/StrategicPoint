@@ -144,7 +144,10 @@ namespace SP.Zombis
             var m = Vector2.ClampMagnitude(c.Mover, 1f);
             if (m.sqrMagnitude > 0.0001f) Cuerpo.Motor.Move(t.right * m.x + t.forward * m.y, dt);
             if (c.Recargar) Cuerpo.Weapon.Reload();
-            if (c.Disparar) Cuerpo.Weapon.TryFire(t.position + Vector3.up * AlturaDeOjos, Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward);
+            if (!c.Disparar) return;
+            // Desde los ojos, como la mira de una persona: detras de una barrera baja la boca del arma quedaba tapada.
+            Vector3 ojos = t.position + Vector3.up * AlturaDeOjos, dir = Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward;
+            Cuerpo.Weapon.TryFire(ojos, dir, 0f, ojos + dir * 0.4f);
         }
 
         // Cuerpo a la vista (cinematicas y epilogo), sea soldado o el modelo viejo.
