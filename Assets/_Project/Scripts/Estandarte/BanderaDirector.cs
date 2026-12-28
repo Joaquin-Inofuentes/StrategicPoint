@@ -57,6 +57,7 @@ namespace SP.Estandarte
         public static int CapturasForzadas;           // 0 = lo elegido en el menu
         public float SegundosJugados { get; private set; }
         public float MayorSequia { get; private set; }   // mayor rato en juego sin que pasara nada con las banderas
+        public float SequiaActual => SegundosJugados - ultimaNovedad;
         float ultimaNovedad;
         int novedades;
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida

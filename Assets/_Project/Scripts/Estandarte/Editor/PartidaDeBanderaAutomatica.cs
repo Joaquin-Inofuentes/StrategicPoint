@@ -147,7 +147,7 @@ namespace SP.EditorTools
         }
 
         // Partida trabada: donde esta cada uno, que orden tiene y a quien le tira.
-        static void Volcar(BanderaDirector d, float t)
+        internal static void Volcar(BanderaDirector d, float t)
         {
             var linea = new System.Text.StringBuilder($"[Trabada] {t:0}s\n");
             foreach (var s in ActorRegistry.All)
