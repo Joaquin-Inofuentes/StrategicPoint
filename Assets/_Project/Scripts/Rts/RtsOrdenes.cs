@@ -198,7 +198,11 @@ namespace SP.Rts
             }
         }
 
-        RtsUnidad UnidadDe(SP.Actors.Soldier s) => Unidades.Find(u => u.Soldado == s);
+        RtsUnidad UnidadDe(SP.Actors.Soldier s)
+        {
+            for (int i = 0; i < Unidades.Count; i++) if (Unidades[i].Soldado == s) return Unidades[i];   // sin lambda: se llama por cada retiro
+            return null;
+        }
 
         // Murio de verdad y paso la despedida.
         void RetirarCuerpo(SP.Actors.Soldier s)

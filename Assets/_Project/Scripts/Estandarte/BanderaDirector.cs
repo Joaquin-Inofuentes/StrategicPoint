@@ -398,7 +398,7 @@ namespace SP.Estandarte
             if (Tienda.Comprar(bando, tipo, destino) != ResultadoDeCompra.Ok) return;
             indiceDeCompra[lado]++;
             Compras++;
-            GameLog.Line($"[Bandera] {bando} compra {tipo}");
+            Anotar(bando, tipo);
         }
 
         // ---------------------------------------------------------------- reaparicion
@@ -448,9 +448,23 @@ namespace SP.Estandarte
         // ---------------------------------------------------------------- avisos y vista
         public static string Nombre(TeamId estandarte) => estandarte == TeamId.Player ? "TU BANDERA" : "LA BANDERA ENEMIGA";
 
+        // Las lineas del registro se repiten toda la partida: se arman una sola vez.
+        static readonly Dictionary<(TeamId, TipoDeCompra), string> lineasDeCompra = new Dictionary<(TeamId, TipoDeCompra), string>();
+        static readonly Dictionary<string, string> lineasDeAviso = new Dictionary<string, string>();
+        static void Anotar(TeamId bando, TipoDeCompra tipo)
+        {
+            if (!lineasDeCompra.TryGetValue((bando, tipo), out var l)) lineasDeCompra[(bando, tipo)] = l = $"[Bandera] {bando} compra {tipo}";
+            GameLog.Line(l);
+        }
+        static void Anotar(string texto)
+        {
+            if (!lineasDeAviso.TryGetValue(texto, out var l)) lineasDeAviso[texto] = l = "[Bandera] " + texto;
+            GameLog.Line(l);
+        }
+
         void Avisar(string texto, TeamId bueno)
         {
-            GameLog.Line("[Bandera] " + texto);
+            Anotar(texto);
             if (!Application.isPlaying) return;
             Cartel(texto, 3f, bueno, AvisoUnico.PrioridadCritica);
         }

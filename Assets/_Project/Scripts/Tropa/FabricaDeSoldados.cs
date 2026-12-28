@@ -26,7 +26,7 @@ namespace SP.Tropa
         public bool MismasArmas;              // los dos bandos con el arsenal propio (RTS, Bandera)
     }
 
-    // Unico lugar donde nace y se va un soldado reclutado. Una reserva de soldados precalentados se engancha aca y sirve a todos los modos.
+    // Unico lugar donde nace y se va un soldado reclutado. La reserva de soldados precalentados (ReservaDeSoldados) se engancha aca.
     public static class FabricaDeSoldados
     {
         public static int Creados { get; private set; }
@@ -40,9 +40,17 @@ namespace SP.Tropa
             if (p.Prefab == null) return null;
             var punto = p.Punto;
             if (NavMesh.SamplePosition(punto, out var hit, p.RadioDeMalla > 0f ? p.RadioDeMalla : 4f, NavMesh.AllAreas)) punto = hit.position;
-            var go = UnityEngine.Object.Instantiate(p.Prefab, punto + Vector3.up * SoldierMotor.PivoteSobrePiso, p.Rumbo, p.Padre);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Quitar(go); return null; }
+            var nace = punto + Vector3.up * SoldierMotor.PivoteSobrePiso;
+            var s = ReservaDeSoldados.Tomar(p.Prefab, nace, p.Rumbo, p.Padre);
+            GameObject go;
+            if (s != null) go = s.gameObject;
+            else
+            {
+                go = UnityEngine.Object.Instantiate(p.Prefab, nace, p.Rumbo, p.Padre);
+                s = go.GetComponent<Soldier>();
+                if (s == null) { Quitar(go); return null; }
+                ReservaDeSoldados.Marcar(go, p.Prefab);
+            }
             go.name = p.Nombre;
             s.Clase = p.Clase;
             var rol = p.Rol ?? (CatalogoDeTropa.Existe(p.Clase) ? CatalogoDeTropa.De(p.Clase).Rol : RoleType.Enemy);
@@ -100,7 +108,7 @@ namespace SP.Tropa
             if (s == null) return;
             ActorRegistry.Unregister(s);
             Retirados++;
-            Quitar(s.gameObject);
+            if (!ReservaDeSoldados.Devolver(s)) Quitar(s.gameObject);
         }
 
         static void Quitar(GameObject go)

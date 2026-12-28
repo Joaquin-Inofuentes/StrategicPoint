@@ -73,6 +73,17 @@ namespace SP.Dominio
             enCamino.Clear(); unidades.Clear(); morteros.Clear();
         }
 
+        // El cuerpo se retiro: con la reserva no queda destruido, y al volver contaria dos veces contra el cupo.
+        public void Olvidar(Soldier s)
+        {
+            for (int i = unidades.Count - 1; i >= 0; i--)
+            {
+                var u = unidades[i];
+                u.Tripulacion.Remove(s);
+                if (ReferenceEquals(u.Soldado, s)) unidades.RemoveAt(i);
+            }
+        }
+
         // ---------------------------------------------------------------- conteo y validacion
         public ConteoDeTropa Conteo(TeamId bando, TipoDeCompra tipo)
         {
@@ -397,9 +408,10 @@ namespace SP.Dominio
                 Ataque = 13f,
             });
             if (s == null || !Application.isPlaying) return s;
-            if (bando == TeamId.Player) s.gameObject.AddComponent<SquadStateIndicatorView>();
-            else s.gameObject.AddComponent<EnemyAlertIndicatorView>();
-            s.gameObject.AddComponent<UnitLocatorCylinder>();
+            // Uno de la reserva ya los trae puestos.
+            if (bando == TeamId.Player) { if (s.GetComponent<SquadStateIndicatorView>() == null) s.gameObject.AddComponent<SquadStateIndicatorView>(); }
+            else if (s.GetComponent<EnemyAlertIndicatorView>() == null) s.gameObject.AddComponent<EnemyAlertIndicatorView>();
+            if (s.GetComponent<UnitLocatorCylinder>() == null) s.gameObject.AddComponent<UnitLocatorCylinder>();
             return s;
         }
 

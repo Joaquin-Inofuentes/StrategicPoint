@@ -234,6 +234,7 @@ namespace SP.Rts
         }
 
         readonly StringBuilder sb = new StringBuilder(512);   // sub06: textos sin pedir memoria cada cuadro
+        static readonly System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string> nombresDeTecla = new System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string>();
         static readonly string[] nombresDeOrden = System.Enum.GetNames(typeof(Orden));
 
         void Ficha()
@@ -282,7 +283,7 @@ namespace SP.Rts
                 bool hay = i < l.Count;
                 botones[i].gameObject.SetActive(hay);
                 if (!hay) { acciones[i] = null; continue; }
-                sb.Clear().Append('[').Append(l[i].Tecla).Append("] ").Append(l[i].Texto);
+                sb.Clear().Append('[').Append(nombresDeTecla.TryGetValue(l[i].Tecla, out var t) ? t : nombresDeTecla[l[i].Tecla] = l[i].Tecla.ToString()).Append("] ").Append(l[i].Texto);
                 TextoSinBasura.Poner(textos[i], sb);
                 textos[i].color = l[i].Activo ? Color.white : new Color(0.62f, 0.62f, 0.66f);
                 botones[i].GetComponent<Image>().color = l[i].Activo ? new Color(0.16f, 0.28f, 0.4f, 0.96f) : new Color(0.12f, 0.13f, 0.16f, 0.92f);
@@ -290,8 +291,19 @@ namespace SP.Rts
             }
         }
 
+        void NuevaBarra()
+        {
+            var f = Nodo(barras, "Vida", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            f.color = new Color(0f, 0f, 0f, 0.75f); f.raycastTarget = false;
+            var ll = Nodo(f.transform, "Lleno", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            ll.rectTransform.pivot = new Vector2(0f, 0.5f); ll.raycastTarget = false;
+            f.gameObject.SetActive(false);
+            vidas.Add((f, ll));
+        }
+
         void Barras()
         {
+            while (vidas.Count < 64) NuevaBarra();   // la primera vez; despues no nacen en plena pelea
             int n = 0;
             float k = 1f / Lienzo.scaleFactor;
             void Poner(RtsEntidad e, float alto, float ancho, float fraccion)
@@ -299,14 +311,7 @@ namespace SP.Rts
                 if (e.Oculta) return;
                 var p = c.Camara.WorldToScreenPoint(e.Posicion + Vector3.up * alto);
                 if (p.z <= 0f) return;
-                if (n == vidas.Count)
-                {
-                    var f = Nodo(barras, "Vida", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    f.color = new Color(0f, 0f, 0f, 0.75f); f.raycastTarget = false;
-                    var ll = Nodo(f.transform, "Lleno", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    ll.rectTransform.pivot = new Vector2(0f, 0.5f); ll.raycastTarget = false;
-                    vidas.Add((f, ll));
-                }
+                if (n == vidas.Count) NuevaBarra();
                 var (fondo, lleno) = vidas[n++];
                 fondo.gameObject.SetActive(true);
                 // En modo camara (capturas) el lienzo mide lo mismo que la textura de destino.

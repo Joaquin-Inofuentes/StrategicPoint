@@ -111,7 +111,7 @@ namespace SP.Core
             var found = UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsInactive.Include);
             foreach (var s in found)
             {
-                if (s == null) continue;
+                if (s == null || s.EnReserva) continue;
                 s.Bootstrap();
                 Register(s);
             }
