@@ -25,7 +25,13 @@ namespace SP.Mil.Juego
         }
 
         public const string Raiz = "SP_DecoradoMil";
-        public const float AltoMaximo = 7f, Lejania = 16f;
+        public const float AltoMaximo = 7f, Lejania = 28f;
+        // Nada que parezca cobertura sin serlo: lo que pasa de AltoDeCobertura va lejos de donde se pelea (el decorado no
+        // tiene colisionadores, las balas lo atraviesan).
+        public const float AltoDeCobertura = 0.8f, MargenDeCobertura = 6f;
+        // Tope por nivel de lo que se agrega al dibujo (no se pudo medir en GPU).
+        public const int MaxObjetos = 260;
+        public const long MaxTriangulos = 450000;
         // Detalle de piso: lo bajo (pasto, piedras, escombro achicado) puede ir sobre lo caminable porque no tapa ni parece cobertura.
         public const float AltoDeDetalle = 0.45f, AnchoDeDetalle = 2.6f;
         public const int Detalles = 70;
@@ -69,7 +75,6 @@ namespace SP.Mil.Juego
         // Por que se descartaron candidatos (sin piso, sobre lo caminable, encimado) y sobre que malla se trabajo.
         public static readonly int[] Descartes = new int[4];
         public static Bounds ZonaCaminable { get; private set; }
-        public static int Espia;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => Puestos = 0;
@@ -111,6 +116,7 @@ namespace SP.Mil.Juego
         public static IEnumerable<GameObject> PorPartes(Scene escena, Receta receta)
         {
             Puestos = 0;
+            Triangulos = 0;
             if (receta == null) yield break;
             var malla = NavMesh.CalculateTriangulation();
             if (malla.vertices.Length == 0) yield break;
@@ -126,9 +132,10 @@ namespace SP.Mil.Juego
                 foreach (var r in g.GetComponentsInChildren<Renderer>())
                 {
                     if (EsAgua(r.name) || (r.sharedMaterial != null && EsAgua(r.sharedMaterial.name))) aguas.Add(r.bounds);
-                    else if (r.bounds.size.y < 0.6f && r.bounds.size.x >= 30f && r.bounds.size.z >= 30f) pisos.Add(r.bounds);
+                    else if (r.bounds.size.y < 1.5f && r.bounds.size.x >= 30f && r.bounds.size.z >= 30f) pisos.Add(r.bounds);
                 }
 
+            caminable = new CaminableMil(malla);
             var raiz = new GameObject(Raiz);
             SceneManager.MoveGameObjectToScene(raiz, escena);
             using (var pasos = Poblar(receta, zona, raiz).GetEnumerator())
@@ -150,6 +157,7 @@ namespace SP.Mil.Juego
                         foreach (var f in t.GetComponentsInChildren<MeshFilter>()) quietos.Add(f.gameObject);
                 StaticBatchingUtility.Combine(quietos.ToArray(), raiz);
             }
+            Debug.Log($"[MilJuego] decorado de {escena.name}: {Puestos} objetos, {Triangulos} triangulos");
             yield return raiz;
         }
 
@@ -236,12 +244,13 @@ namespace SP.Mil.Juego
                 float escala = Mathf.Min(1f, AltoDeDetalle * 0.9f / Mathf.Max(0.05f, f.Alto), AnchoDeDetalle / Mathf.Max(0.05f, Mathf.Max(f.Ancho, f.Fondo)));
                 go.transform.localScale = Vector3.one * escala;
                 SoloVista(go);
-                if (!Caja(go, out var b) || b.size.y > AltoDeDetalle || !Libre(b, suelo.y, ocupado, out var huella)) SP.Ambiente.KitDeAmbiente.Borrar(go);
+                if (!Caja(go, out var b) || b.size.y > AltoDeDetalle || !Libre(b, suelo.y, ocupado, out var huella) || !Cabe(go)) SP.Ambiente.KitDeAmbiente.Borrar(go);
                 else
                 {
                     ocupado.Add(huella);
                     puestos++;
                     Puestos++;
+                    Triangulos += TriangulosDe(go);
                 }
                 yield return true;
             }
@@ -275,12 +284,13 @@ namespace SP.Mil.Juego
                 if (go == null) continue;
                 armados++;
                 SoloVista(go);
-                if (!Entra(go, ocupado, out var huella)) { Descartes[2]++; SP.Ambiente.KitDeAmbiente.Borrar(go); }
+                if (!Entra(go, ocupado, out var huella) || !Cabe(go)) { Descartes[2]++; SP.Ambiente.KitDeAmbiente.Borrar(go); }
                 else
                 {
                     ocupado.Add(huella);
                     puestos++;
                     Puestos++;
+                    Triangulos += TriangulosDe(go);
                 }
                 yield return true;
             }
@@ -293,7 +303,6 @@ namespace SP.Mil.Juego
         {
             suelo = default;
             if (!Physics.Raycast(new Vector3(x, zona.max.y + 60f, z), Vector3.down, out var h, zona.size.y + 120f, ~(1 << CapaSinRayos), QueryTriggerInteraction.Ignore)) return SueloVisual(x, z, out suelo);
-            if (Espia > 0) { Espia--; Debug.Log($"[Espia] {h.collider.name} n={h.normal.y:F2} y={h.point.y:F1} malla={NavMesh.SamplePosition(h.point, out var e, 60f, NavMesh.AllAreas)} {(e.position - h.point).ToString("F1")}"); }
             if (h.normal.y < 0.85f || !NavMesh.SamplePosition(h.point, out var cerca, Lejania, NavMesh.AllAreas)) return false;
             if (Mathf.Abs(h.point.y - cerca.position.y) > 2f || EsAgua(h.collider.name) || SobreAgua(h.point)) return false;
             suelo = h.point;
@@ -320,22 +329,30 @@ namespace SP.Mil.Juego
         public static bool CercaDelNavMesh(Vector3 p, float margen) =>
             NavMesh.SamplePosition(p, out var h, margen + 1.5f, NavMesh.AllAreas) && (Plano(h.position) - Plano(p)).sqrMagnitude < margen * margen;
 
-        // Lo alto tapa la vista: cuanto mas alto, mas lejos de lo caminable.
-        public static float Margen(float alto) => alto <= 1.2f ? 0.6f : alto <= 2.5f ? 2f : 4f;
+        // Cuanto mas alto, mas lejos de lo caminable.
+        public static float Margen(float alto) => alto <= AltoDeDetalle ? 0f : alto <= AltoDeCobertura ? 1.5f : MargenDeCobertura;
+
+        static CaminableMil caminable;
+        public static long Triangulos { get; private set; }
+
+        // Triangulos del nivel de detalle cercano.
+        public static long TriangulosDe(GameObject go)
+        {
+            long n = 0;
+            foreach (var f in go.GetComponentsInChildren<MeshFilter>(true))
+                if (f.sharedMesh != null && (f.name == "LOD0" || !f.name.StartsWith("LOD")))
+                    for (int i = 0; i < f.sharedMesh.subMeshCount; i++) n += f.sharedMesh.GetIndexCount(i) / 3;
+            return n;
+        }
+
+        static bool Cabe(GameObject go) => Puestos < MaxObjetos && Triangulos + TriangulosDe(go) <= MaxTriangulos;
 
         static bool Entra(GameObject go, List<(Vector2 centro, float radio)> ocupado, out (Vector2 centro, float radio) huella)
         {
             huella = default;
             if (!Caja(go, out var b) || b.size.y > AltoMaximo) return false;
-            float margen = Margen(b.size.y), y = go.transform.position.y;
-            int nx = Mathf.Max(1, Mathf.CeilToInt(b.size.x / 0.75f)), nz = Mathf.Max(1, Mathf.CeilToInt(b.size.z / 0.75f));
-            for (int i = 0; i <= nx; i++)
-                for (int k = 0; k <= nz; k++)
-                {
-                    if (i > 0 && i < nx && k > 0 && k < nz) continue;   // con el borde alcanza
-                    if (CercaDelNavMesh(new Vector3(b.min.x + b.size.x * i / nx, y, b.min.z + b.size.z * k / nz), margen)) return false;
-                }
-            if (CercaDelNavMesh(new Vector3(b.center.x, y, b.center.z), margen)) return false;
+            float y = go.transform.position.y, margen = Margen(b.max.y - y);
+            if (margen > 0f && caminable.Cerca(Plano(b.min), Plano(b.max), margen)) return false;
             return Libre(b, y, ocupado, out huella);
         }
 

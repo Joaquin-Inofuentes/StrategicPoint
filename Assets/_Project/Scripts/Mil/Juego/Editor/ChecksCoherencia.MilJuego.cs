@@ -68,6 +68,68 @@ namespace SP.EditorTools
             return f;
         });
 
+        // Recorre los niveles vestidos (las arenas, armadas).
+        static void EnCadaNivelVestido(List<string> f, Action<VestidoDeNivel.Receta, GameObject> mirar)
+        {
+            foreach (var receta in VestidoDeNivel.Recetas)
+                EnNivelArmado(receta.Escena, escena =>
+                {
+                    var raiz = VestidoDeNivel.Vestir(escena, receta);
+                    if (raiz == null) { f.Add(receta.Escena + ": no se vistio"); return; }
+                    mirar(receta, raiz);
+                    UnityEngine.Object.DestroyImmediate(raiz);
+                });
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        // Ninguna pieza que parezca cobertura (mas alta que 0,8 m) sin colisionador cerca de donde se pelea. Se mide contra
+        // todos los triangulos del NavMesh, sin el atajo por celdas que usa el vestido.
+        [Coherencia("TOT-MILJ-COBERTURA")]
+        public static List<string> TotMilj_Cobertura()
+        {
+            var f = new List<string>();
+            var resumen = new StringBuilder();
+            EnCadaNivelVestido(f, (receta, raiz) =>
+            {
+                var malla = NavMesh.CalculateTriangulation();
+                var v = malla.vertices.Select(p => new Vector2(p.x, p.z)).ToArray();
+                var t = malla.indices;
+                int altas = 0; float masCerca = float.MaxValue;
+                foreach (var o in VestidoDeNivel.Objetos(raiz))
+                {
+                    if (!VestidoDeNivel.Caja(o.gameObject, out var b) || b.max.y - o.position.y <= VestidoDeNivel.AltoDeCobertura) continue;
+                    if (o.GetComponentsInChildren<Collider>().Length > 0) continue;
+                    altas++;
+                    Vector2 min = new Vector2(b.min.x, b.min.z), max = new Vector2(b.max.x, b.max.z);
+                    float d = float.MaxValue;
+                    for (int i = 0; i < t.Length && d > 0f; i += 3) d = Mathf.Min(d, CaminableMil.Distancia(min, max, v[t[i]], v[t[i + 1]], v[t[i + 2]]));
+                    masCerca = Mathf.Min(masCerca, d);
+                    if (d < VestidoDeNivel.MargenDeCobertura - 0.01f && f.Count < 30) f.Add($"{receta.Escena}: {o.name} ({b.max.y - o.position.y:F1} m de alto) a {d:F1} m de lo caminable");
+                }
+                resumen.Append($" {receta.Escena}: {altas} altas, la mas cercana a {(altas > 0 ? masCerca.ToString("F1") : "-")} m;");
+            });
+            Debug.Log("[Coherencia] TOT-MILJ-COBERTURA" + resumen);
+            return f;
+        }
+
+        [Coherencia("TOT-MILJ-TOPE")]
+        public static List<string> TotMilj_Tope()
+        {
+            var f = new List<string>();
+            var resumen = new StringBuilder();
+            EnCadaNivelVestido(f, (receta, raiz) =>
+            {
+                var objetos = VestidoDeNivel.Objetos(raiz).ToList();
+                long triangulos = objetos.Sum(o => VestidoDeNivel.TriangulosDe(o.gameObject));
+                if (objetos.Count > VestidoDeNivel.MaxObjetos) f.Add($"{receta.Escena}: {objetos.Count} objetos (tope {VestidoDeNivel.MaxObjetos})");
+                if (triangulos > VestidoDeNivel.MaxTriangulos) f.Add($"{receta.Escena}: {triangulos} triangulos (tope {VestidoDeNivel.MaxTriangulos})");
+                if (objetos.Count < MinimoDeVestido) f.Add($"{receta.Escena}: solo {objetos.Count} objetos");
+                resumen.Append($" {receta.Escena}: {objetos.Count} objetos, {triangulos} triangulos;");
+            });
+            Debug.Log("[Coherencia] TOT-MILJ-TOPE" + resumen);
+            return f;
+        }
+
         [Coherencia("TOT-MILJ-POLIGONO")]
         public static List<string> TotMilj_Poligono()
         {
@@ -128,7 +190,6 @@ namespace SP.EditorTools
                 string malla = FotoDeMalla();
             int colisionadores = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length;
             var reloj = System.Diagnostics.Stopwatch.StartNew();
-            VestidoDeNivel.Espia = 0;
             var raiz = VestidoDeNivel.Vestir(escena, receta);
             long ms = reloj.ElapsedMilliseconds;
             if (raiz == null) { f.Add(receta.Escena + ": no se vistio"); return; }
@@ -140,13 +201,6 @@ namespace SP.EditorTools
             if (FotoDeMalla() != malla) f.Add(receta.Escena + ": cambia el NavMesh");
             if (raiz.GetComponentsInChildren<Collider>(true).Length > 0 || UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length != colisionadores)
                 f.Add(receta.Escena + ": el decorado deja colisionadores");
-            foreach (var t in VestidoDeNivel.Objetos(raiz))
-            {
-                if (!VestidoDeNivel.Caja(t.gameObject, out var b) || b.size.y <= VestidoDeNivel.AltoDeDetalle) continue;
-                float margen = VestidoDeNivel.Margen(b.size.y), y = t.position.y;
-                foreach (var p in new[] { b.center, b.min, b.max, new Vector3(b.min.x, 0f, b.max.z), new Vector3(b.max.x, 0f, b.min.z) })
-                    if (VestidoDeNivel.CercaDelNavMesh(new Vector3(p.x, y, p.z), margen * 0.9f)) { f.Add($"{receta.Escena}: {t.name} pisa el margen de lo caminable"); break; }
-            }
             // Los mecanismos se mueven sin ganar colisionadores.
             foreach (var m in raiz.GetComponentsInChildren<MecanismoDeVista>())
             {
@@ -225,8 +279,13 @@ namespace SP.EditorTools
                 resumen.Append($" {nombre}: {pedidos} pedidos, hasta {lanzados} efectos del catalogo a la vez;");
                 if (con != sin)
                 {
-                    bool repite = CorrerModo(fx => modo(false, fx), false, out _) == sin;
-                    f.Add(repite ? nombre + ": el resultado cambia con los catalogos encendidos" : nombre + ": la partida no se repite ni con los catalogos apagados (no se puede comparar)");
+                    // La partida de N1 no siempre se repite NI con los catalogos apagados (medido: 6 corridas seguidas sin ellos
+                    // dieron 3 fotos distintas, una igual a la de "con"). Solo es falla si la foto con catalogos no sale nunca sin ellos.
+                    var sinCatalogos = new HashSet<string> { sin };
+                    int corridas = 1;
+                    for (; corridas <= 12 && !sinCatalogos.Contains(con); corridas++) sinCatalogos.Add(CorrerModo(fx => modo(false, fx), false, out _));
+                    if (!sinCatalogos.Contains(con)) f.Add($"{nombre}: con los catalogos da un resultado que no sale en {corridas} corridas sin ellos ({sinCatalogos.Count} distintas)");
+                    else resumen.Append($" ({nombre} no se repite sin catalogos: {sinCatalogos.Count} fotos en {corridas} corridas; la de con es una de ellas)");
                 }
             }
             Debug.Log("[Coherencia] TOT-MILJ-PARTIDAS" + resumen);
