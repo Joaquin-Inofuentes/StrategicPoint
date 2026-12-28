@@ -124,9 +124,9 @@ namespace SP.Zombis
             if (Reanimacion < SegundosDeReanimar) return false;
             Reanimacion = 0f;
             if (EsSoldado) { LevantarSoldado(VidaAlReanimar / (float)VidaMaxima); return true; }   // en el proximo Paso se lo ve en pie, venga de quien venga el auxilio
-            { Salud.Initialize(IdPropio, VidaMaxima); Salud.TakeDamage(VidaMaxima - VidaAlReanimar, -1); }
+            Salud.Initialize(IdPropio, VidaMaxima);
+            Salud.TakeDamage(VidaMaxima - VidaAlReanimar, -1);
             Estado = EstadoDeSuperviviente.EnPie;
-            Reanimacion = 0f;
             return true;
         }
 
