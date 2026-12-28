@@ -187,3 +187,44 @@ Fuera de la cuenta de «nuevos» pero en el cuadro entero: `WeaponBackRack` (855
 Para llegar a 0 hace falta un depósito de soldados reutilizables en la tienda (Dominio, sub20) y materiales compartidos
 (combate, con sub06). No se hizo: es código común y no alcanza con cambiar `Estandarte/`.
 Ojo: `MedirEscenas` deja modificados materiales `M_Vestido_*` y registros en `Registros/`.
+
+## Para la unificación (28/12; desde acá el código de bandera pasa a OPUS)
+
+**Asimetría.** Sin GOAP (`-goapoff`) y sin factor, con preferencias sin limpiar, 20 partidas reales cada fila:
+
+| Lados | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|
+| normales, base `820213d5` | 20-0 | 40-8 |
+| normales, base `208e5eec` | 12-8 | 30-20 |
+| invertidos (`-ladosinvertidos`), base `208e5eec` | 13-7 | 31-20 |
+
+Con los lados invertidos sigue ganando el propio: apunta al bando y no al mapa (25 de 40; la muestra es chica). No sé por qué
+el 20-0 no se repite: entre esas dos bases no cambió código de bandera. El editor tenía preferencias guardadas; la única que
+sé que dejé yo es el tren de Cantera apagado (`sp_amb_SC_Bandera_Cantera=0`), ya borrada. `COH-CTF-04/04B` ahora juegan con
+las preferencias de fábrica y después las reponen.
+
+**Qué sigue dependiendo de `TeamId` con `BandosIguales` encendido** (leído en el código, sin medir cuánto pesa cada uno):
+
+| Dónde | Ventaja o diferencia |
+|---|---|
+| `AiBrain.Herido` (`PuedeReplegarse`) | solo tu bando se repliega herido (línea 56: el otro camino sí mira `BandosIguales`) |
+| `AiBrain.Tactica` `:543` | solo tu bando vuelve con el líder de escuadra |
+| `AiBrain.Tactica` `:647` | solo tu bando copia el agacharse del jugador |
+| `AiBrain.Tactica` `:176` | solo el rival avisa la detección |
+| `AiBrain.Cargas` `:24` | solo tu bando se aparta de las cargas |
+| `AiBrain.Granadas` `:122` | cantidad y cadencia ajustadas por dificultad solo al rival |
+| `AiBrain.Disparo` `:65` | agresividad adaptativa solo al rival (de fábrica apagada) |
+| `AiBrain.Sentidos` `:94`, `:120` | la vegetación solo la usa el rival |
+| `Projectile` `:414` | el tiro a la cabeza mata al instante solo de tu bando al rival |
+| `Dominio/DominioDirector` `:152` | `ProteccionDelJugador` para el soldado manejado (en las pruebas se suelta) |
+
+La vida y el daño por dificultad no aplican (`Dificultad.SinEscala`), y los deslizadores de daño quedan parejos.
+Para las reglas de los dos bandos, el primer candidato a mirar es el tiro a la cabeza, después el repliegue.
+
+**`AguanteDelRival` = 1,2** (`-aguanterival`): vida extra solo para el rival. Existe porque sin él tu tropa gana de más. Fue 1,75,
+luego 2,0 y 1,2 al volverse iguales los bandos y sumarse GOAP a los dos. Es un parche: la unificación debería sacarlo.
+
+**No determinismo**: las 4 fuentes están en «Pendiente: partidas repetibles», más arriba.
+
+**Basura por cuadro**: ver «TOT-REN-BANDERA», más arriba. Sale sobre todo de crear soldados (`TiendaDeUnidades.CrearSoldado`,
+refuerzos y compras); además `WeaponBackRack`, `UnitLabelView` y `SafeMaterial`. Pide un depósito de soldados reutilizables.
