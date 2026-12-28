@@ -120,7 +120,7 @@ namespace SP.Vida.Fauna
                 {
                     float k = 0.5f - 0.5f * Mathf.Cos(t / ciclo * Mathf.PI * 2f), a = Marchas.Seno(t * 0.625f);
                     p.Cabeza += -38f * k; p.Cabeceo += 4f * a;
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 9f * k);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 9f * k);
                     p.Girar("trasera0", 22f * a * k, -18f * k); p.Girar("trasera1", 22f * a * k, 18f * k);
                     p.CabezaGiro += 16f * Marchas.Seno(t * 0.9375f); p.Alabeo += 7f * a;
                     break;
@@ -138,7 +138,7 @@ namespace SP.Vida.Fauna
                     float a = Marchas.Seno(t * 0.625f), tiron = Mathf.Max(0f, -a);
                     p.Cabeza += 22f * a - 8f; p.Cabeceo += 9f * a; p.Dz += 0.22f * tiron; p.Dy += 0.07f * tiron;
                     p.Aleta = 28f; p.AletaFase = t * 0.625f + 0.25f;
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, -5f * tiron);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), -5f * tiron);
                     break;
                 }
                 case "desafiar_con_la_trompa_en_alto":   // alza el pecho, ruge y sacude la trompa

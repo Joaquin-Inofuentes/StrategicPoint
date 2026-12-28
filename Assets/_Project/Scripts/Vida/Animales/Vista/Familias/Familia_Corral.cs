@@ -195,7 +195,7 @@ namespace SP.Vida.Fauna
         static void Abanico(Postura p, float k, float sube, float abre)
         {
             p.Girar("abanico", sube * k);
-            for (int i = 0; i < Plumas; i++) p.Girar("pluma" + i, 0f, 0f, (i - 4) * abre * k);
+            for (int i = 0; i < Plumas; i++) p.Girar(Nombres.De("pluma", i), 0f, 0f, (i - 4) * abre * k);
         }
 
         public override void Gesto(FichaAnimal f, string clip, float t, Postura p)
@@ -238,7 +238,7 @@ namespace SP.Vida.Fauna
                 {
                     float k = Alza(t);
                     Abanico(p, k, 92f, 18f);
-                    for (int i = 0; i < Plumas; i++) p.Girar("pluma" + i, 3f * k * Onda(t, 7, i * 0.17f));
+                    for (int i = 0; i < Plumas; i++) p.Girar(Nombres.De("pluma", i), 3f * k * Onda(t, 7, i * 0.17f));
                     p.Giro += 26f * k * Onda(t, 2); p.Cuello += -16f * k; p.Cabeza += 16f * k; p.CabezaGiro += 36f * Onda(t, 2, 0.25f);
                     p.Cabeceo += -8f * k; p.AlaPliegue = 1f - 0.3f * k; p.AlaSube = -14f * k;
                     break;

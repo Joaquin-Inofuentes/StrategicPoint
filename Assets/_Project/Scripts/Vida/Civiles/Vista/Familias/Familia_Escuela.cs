@@ -153,6 +153,10 @@ namespace SP.Vida.Gente
         }
 
         // Recorre puntos clave a lo largo de un ciclo de 'T' segundos, con arranque y frenada suaves en cada tramo.
+        static readonly Vector3[] Curva0 = { new Vector3(0.24f, 0.82f, 0.08f), new Vector3(0.28f, 0.74f, 0.06f), new Vector3(0.25f, 0.66f, 0.07f), new Vector3(0.16f, 0.58f, 0.17f) };
+        static readonly Vector3[] Curva1 = { new Vector3(0.36f, 0.93f, -0.15f), new Vector3(0.52f, 0.8f, -0.15f), new Vector3(0.38f, 0.69f, -0.15f), new Vector3(0.34f, 0.3f, 0.25f) };
+        static readonly Vector3[] Curva2 = { new Vector3(0.09f, 0.6f, 0.19f), new Vector3(0.29f, 0.88f, 0.02f), new Vector3(0.09f, 0.6f, 0.19f), new Vector3(0.27f, 0.4f, 0.05f) };
+        static readonly Vector3[] Curva3 = { new Vector3(0.08f, 0.93f, 0.28f), new Vector3(0.08f, 0.6f, 0.3f), new Vector3(0.08f, 0.77f, 0.29f), new Vector3(-0.07f, 0.77f, 0.28f), new Vector3(0.3f, 0.77f, 0.24f) };
         static Vector3 Claves(float t, float T, params Vector3[] k)
         {
             float x = Pose.Ciclo(t, T) * k.Length;
@@ -171,8 +175,8 @@ namespace SP.Vida.Gente
                         // tres renglones del pizarron (atras, a la derecha) y despues se vuelve hacia la clase
                         float u = Pose.Ciclo(t, 4f) * 4f;
                         float clase = Pose.Rampa(u, 2.4f, 3.1f) * (1f - Pose.Rampa(u, 3.4f, 4f));
-                        var mano = Claves(t, 4f, new Vector3(0.24f, 0.82f, 0.08f), new Vector3(0.28f, 0.74f, 0.06f), new Vector3(0.25f, 0.66f, 0.07f), new Vector3(0.16f, 0.58f, 0.17f));
-                        var punta = Claves(t, 4f, new Vector3(0.36f, 0.93f, -0.15f), new Vector3(0.52f, 0.8f, -0.15f), new Vector3(0.38f, 0.69f, -0.15f), new Vector3(0.34f, 0.3f, 0.25f));
+                        var mano = Claves(t, 4f, Curva0);
+                        var punta = Claves(t, 4f, Curva1);
                         p.girar = 30f * (1f - clase) - 14f * clase; p.cabezaY = 32f * (1f - clase) - 12f * clase; p.cabezaX = -8f * (1f - clase);
                         p.inclinar = 3f + 4f * Pose.Onda(t, 2f);
                         p.ManoD(mano.x, mano.y, mano.z); p.poloD = new Vector3(1f, -1f, 0f);
@@ -216,7 +220,7 @@ namespace SP.Vida.Gente
                 case "acomodar_estante":
                     {
                         // toma la pila delante, estante de arriba, vuelve, estante de abajo
-                        var m = Claves(t, 4f, new Vector3(0.09f, 0.6f, 0.19f), new Vector3(0.29f, 0.88f, 0.02f), new Vector3(0.09f, 0.6f, 0.19f), new Vector3(0.27f, 0.4f, 0.05f));
+                        var m = Claves(t, 4f, Curva2);
                         float u = Pose.Ciclo(t, 4f) * 4f;
                         float abajo = Pose.Rampa(u, 2.1f, 3f) * (1f - Pose.Rampa(u, 3.2f, 4f));
                         float arriba = Pose.Rampa(u, 0.1f, 1f) * (1f - Pose.Rampa(u, 1.2f, 2f));
@@ -244,8 +248,7 @@ namespace SP.Vida.Gente
                 case "bendecir":
                     {
                         // la cruz: frente, pecho, un hombro, el otro, y vuelve al centro
-                        var m = Claves(t, 4f, new Vector3(0.08f, 0.93f, 0.28f), new Vector3(0.08f, 0.6f, 0.3f), new Vector3(0.08f, 0.77f, 0.29f),
-                            new Vector3(-0.07f, 0.77f, 0.28f), new Vector3(0.3f, 0.77f, 0.24f));
+                        var m = Claves(t, 4f, Curva3);
                         p.ManoD(m.x, m.y, m.z); p.poloD = new Vector3(1f, -0.8f, 0f);
                         p.inclinar = 7f * Pose.Vaiven(t, 4f); p.cabezaX = 9f * Pose.Onda(t, 2f); p.cabezaY = (m.x - 0.08f) * 70f; p.girar = (m.x - 0.08f) * 40f;
                         p.Objeto(new Vector3(-0.09f, 0.62f, 0.15f), new Vector3(-20f, 90f, 0f));

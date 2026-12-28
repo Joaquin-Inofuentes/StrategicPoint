@@ -152,6 +152,13 @@ namespace SP.Vida.Gente
         }
 
         // Interpolacion suave entre claves (u, punto) de un ciclo 0..1; la primera y la ultima deben coincidir.
+        static readonly float[] En0 = { 0f, 0.25f, 0.45f, 0.62f, 0.7f, 0.78f, 0.86f, 1f };
+        static readonly float[] En1 = { 0f, 0.28f, 0.45f, 0.7f, 0.8f, 1f };
+        static readonly Vector3[] Angulos = { new Vector3(-38f, 0f, 0f), new Vector3(-48f, 4f, 0f), new Vector3(-64f, -5f, 0f), new Vector3(-96f, -68f, 0f), new Vector3(-100f, -72f, 0f), new Vector3(-38f, 0f, 0f) };
+        // Claves que cambian con la pose: se escriben sobre un arreglo fijo de cada largo (se piden en cada cuadro).
+        static readonly Vector3[] seis = new Vector3[6], ocho = new Vector3[8];
+        static Vector3[] V(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 e, Vector3 f) { seis[0] = a; seis[1] = b; seis[2] = c; seis[3] = d; seis[4] = e; seis[5] = f; return seis; }
+        static Vector3[] V(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 e, Vector3 f, Vector3 g, Vector3 h) { ocho[0] = a; ocho[1] = b; ocho[2] = c; ocho[3] = d; ocho[4] = e; ocho[5] = f; ocho[6] = g; ocho[7] = h; return ocho; }
         static Vector3 Claves(float u, float[] en, Vector3[] v)
         {
             int i = 0;
@@ -169,9 +176,9 @@ namespace SP.Vida.Gente
                     {
                         // carga mezcla del balde, la extiende sobre la hilada y golpea dos veces
                         float u = Pose.Ciclo(t, 4f);
-                        float[] en = { 0f, 0.25f, 0.45f, 0.62f, 0.7f, 0.78f, 0.86f, 1f };
+                        float[] en = En0;
                         Vector3 balde = new Vector3(0.24f, 0.32f, 0.14f), pared = new Vector3(0.1f, 0.47f, 0.27f), fin = new Vector3(-0.08f, 0.47f, 0.27f), alto = new Vector3(-0.04f, 0.56f, 0.25f);
-                        var d = Claves(u, en, new[] { balde, balde + Vector3.up * 0.03f, pared, fin, alto, fin, alto, balde });
+                        var d = Claves(u, en, V(balde, balde + Vector3.up * 0.03f, pared, fin, alto, fin, alto, balde));
                         float abajo = 1f - Pose.Rampa(u, 0.2f, 0.45f) + Pose.Rampa(u, 0.86f, 1f);
                         p.bajar = 0.04f + 0.16f * abajo; p.inclinar = 14f + 16f * abajo; p.girar = 6f + 22f * abajo - 14f * Pose.Rampa(u, 0.45f, 0.62f) * (1f - abajo);
                         p.cabezaX = 20f; p.cabezaY = 18f * abajo;
@@ -259,12 +266,12 @@ namespace SP.Vida.Gente
                     {
                         // clava al frente, levanta y revolea la palada hacia la izquierda
                         float u = Pose.Ciclo(t, 2f);
-                        float[] en = { 0f, 0.28f, 0.45f, 0.7f, 0.8f, 1f };
+                        float[] en = En1;
                         // claves: x,y,z de la empunadura y angulos (cabeceo, rumbo) de la pala
                         var clava = new Vector3(0.07f, 0.55f, 0.1f); var carga = new Vector3(0.09f, 0.52f, 0.05f);
                         var tira = new Vector3(0.02f, 0.6f, 0.15f);
-                        var pos = Claves(u, en, new[] { clava, carga, new Vector3(0.1f, 0.58f, 0.08f), tira, tira, clava });
-                        var ang = Claves(u, en, new[] { new Vector3(-38f, 0f, 0f), new Vector3(-48f, 4f, 0f), new Vector3(-64f, -5f, 0f), new Vector3(-96f, -68f, 0f), new Vector3(-100f, -72f, 0f), new Vector3(-38f, 0f, 0f) });
+                        var pos = Claves(u, en, V(clava, carga, new Vector3(0.1f, 0.58f, 0.08f), tira, tira, clava));
+                        var ang = Claves(u, en, Angulos);
                         float hundido = 1f - Pose.Rampa(u, 0.3f, 0.5f) + Pose.Rampa(u, 0.82f, 1f);
                         p.bajar = 0.07f + 0.15f * hundido; p.inclinar = 8f + 24f * hundido; p.girar = ang.y * 0.65f; p.cabezaY = ang.y * 0.25f; p.cabezaX = 14f * hundido;
                         p.pieI = new Vector3(-0.07f, 0f, 0.07f); p.pieD = new Vector3(0.06f, 0f, -0.07f);

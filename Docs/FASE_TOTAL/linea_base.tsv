@@ -30,4 +30,8 @@ coh_falla	TOT-REN-OLAS-BESTIARIO	sub29	f41ae561
 coh_falla	TOT-REN-SEC-ARTILLERO	sub29	f41ae561
 coh_falla	TOT-REN-SEC-LANCHA	sub29	f41ae561
 coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
+# INESTABLE por tiempo: VIDA-ZOM-COSTO (armar un zombi de La Plaga, tope 3 ms de mediana) roza el tope. En la maquina del coordinador paso
+# hasta i78 y despues dio 3,3 a 4,3 ms tanto en ffa0161d como en 5b1f9b74 (mismo estado de maquina, dos corridas cada uno): depende de la
+# carga, no del cambio. No se toca la prueba; sub29 (limpieza de Vida) tiene que bajar el armado con margen.
+coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
 tot_total	150

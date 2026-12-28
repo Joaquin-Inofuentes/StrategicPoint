@@ -218,7 +218,7 @@ namespace SP.Vida.Fauna
                 case "abrir_abanico_cresta":   // despliega la corona, hace reverencias y ladea las alas rayadas
                 {
                     float abre = Mathf.Clamp01(0.5f - 0.8f * Mathf.Cos(Vuelta * t / Periodo)), venia = 0.5f - 0.5f * Mathf.Cos(Vuelta * 3f * t / Periodo);
-                    for (int k = 0; k < 5; k++) p.Girar("pluma" + k, (1f - abre) * (-72f + k * 6f) + abre * (k - 2) * -5f);
+                    for (int k = 0; k < 5; k++) p.Girar(Nombres.De("pluma", k), (1f - abre) * (-72f + k * 6f) + abre * (k - 2) * -5f);
                     p.Cuello += -18f + 40f * venia * abre; p.Cabeza += 22f * venia; p.Cabeceo += 16f * venia * abre;
                     p.Giro += 22f * Onda(t, 1, 0.25f); p.AlaPliegue = 1f - 0.45f * abre; p.AlaSube = 22f * abre; p.AlaDesfase = 8f * Onda(t, 3);
                     p.Cola += 30f * abre - 8f * venia; p.Boca += 18f * venia;
