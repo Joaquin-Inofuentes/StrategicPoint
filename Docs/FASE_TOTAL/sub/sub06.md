@@ -45,3 +45,6 @@ En RTS lo que más pide es sintetizar sonidos en juego (`SfxSintetico`, `SfxSint
 - `rts` contra la base: p50 +30 % (2,97 → 3,85 ms, 10 pares), porque el primer ataque NORMAL (`b8576160`, 360 → 240 s) entra en la ventana medida. Unos 2/3 de la subida vienen de ese commit.
 - Igual con igual (base con el ataque a 240 s): +12 %.
 - No se rehízo la base: el RTS va a cambiar con la unificación. Re-medir `TOT-REN-MEDIANA` de `rts` después.
+
+## Cierre 2026-12-28
+Lo vigente está arriba de `Docs/FASE_TOTAL/rendimiento.md`. `TOT-REN-MEDIANA` figura roja en 15 escenas, no solo en `rts`.

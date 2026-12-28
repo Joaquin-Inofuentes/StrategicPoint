@@ -49,6 +49,7 @@ namespace SP.EditorTools
             l.Add(Ambiente("ambiente_vias", "Ambiente/Amb_Vias"));
             l.Add(Ambiente("ambiente_temporal", "Ambiente/Amb_Temporal"));
             l.Add(Bestiario());
+            l.Add(Horda());
             // Auditoria A02: el MOBA avanzado (mas de 300 unidades) y el bestiario en la supervivencia (sin pool).
             var tarde = Moba(); tarde.Nombre = "moba_tarde"; tarde.CuadrosDeAdelanto = 3600; l.Add(tarde);   // 6 min: mas adelante la partida ya termino
             var bestias = Olas("olas_bestiario", "Zombis/SC_ZombiOlas_Estacion");
@@ -145,6 +146,20 @@ namespace SP.EditorTools
                 ModoDios.Poner(true);
                 var d = Uno<SP.Estandarte.BanderaDirector>();
                 if (d != null) d.Automatico = true;
+                return null;
+            }
+        };
+
+        // Modo Horda sobre la Cantera. Por reflexion: porton --rendimiento copia esta herramienta al commit base, donde el modo no existe.
+        static Escenario Horda() => new Escenario
+        {
+            Nombre = "horda", Ruta = S + "Estandarte/SC_Bandera_Cantera.unity", CuadrosDeAdelanto = 600, PasoDeAdelanto = 0.1f,
+            Preparar = () =>
+            {
+                ModoDios.Poner(true);
+                var montar = Type.GetType("SP.Horda.HordaActiva, Assembly-CSharp")?.GetMethod("Montar");
+                if (montar?.Invoke(null, new object[] { UnityEngine.SceneManagement.SceneManager.GetActiveScene(), 7 }) == null)
+                    throw new InvalidOperationException("no se pudo montar la Horda en la Cantera");
                 return null;
             }
         };
