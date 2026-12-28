@@ -196,11 +196,8 @@ namespace SP.Operacion
             // El soldado nace en el suelo, al pie de la casa (en la malla, para que su agente nazca bien) y PuestoElevado.Montar lo sube en Start.
             var suelo = new Vector3(pies.x, 0f, pies.z);
             if (UnityEngine.AI.NavMesh.SamplePosition(suelo, out var h, 14f, UnityEngine.AI.NavMesh.AllAreas)) suelo = h.position;
-            var go = Instantiate(plantillaDeRefuerzo, suelo, Quaternion.Euler(0f, yaw, 0f), plantillaDeRefuerzo.transform.parent);
-            go.name = "Francotirador_Azotea_" + (i + 1);
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, suelo, Quaternion.Euler(0f, yaw, 0f), "Francotirador_Azotea_" + (i + 1));
+            if (s == null) return null;
             s.Configure("Francotirador " + (i + 1), TeamId.Enemy, RoleType.Sniper, 120);
             var raiz = new GameObject("Azotea_" + (i + 1));
             raiz.transform.position = pies;

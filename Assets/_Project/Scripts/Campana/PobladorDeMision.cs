@@ -34,6 +34,14 @@ namespace SP.Campana
             }
         }
 
+        // Los vecinos que pueden aparecer en este paisaje: es la lista que usa el poblador y la que revisan las pruebas.
+        public List<FichaCivil> Vecinos(IEnumerable<FichaCivil> todos)
+        {
+            var l = new List<FichaCivil>();
+            foreach (var f in todos) if (EsAdulto(f) && System.Array.IndexOf(Familias, f.Familia) >= 0) l.Add(f);
+            return l;
+        }
+
         public static bool EsAdulto(FichaCivil f) => f.Edad != "nino" && f.Edad != "adolescente";
     }
 
@@ -82,9 +90,7 @@ namespace SP.Campana
         {
             if (receta.Gente == 0) yield break;
             var fabrica = new FabricaCiviles();
-            var fichas = new List<FichaCivil>();
-            foreach (var f in fabrica.Catalogo.Todos)
-                if (PoblacionDePaisaje.EsAdulto(f) && System.Array.IndexOf(receta.Familias, f.Familia) >= 0) fichas.Add(f);
+            var fichas = receta.Vecinos(fabrica.Catalogo.Todos);
             if (fichas.Count == 0) yield break;
             RefugiosCiviles.Puntos.Clear();
             int salto = azar.Next(fichas.Count);

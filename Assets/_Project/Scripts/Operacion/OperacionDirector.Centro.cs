@@ -66,9 +66,7 @@ namespace SP.Operacion
                 }
                 // BUG #017 (nacian enterrados): hit.position es el PISO y el pivote del soldado va a PivoteSobrePiso (0,8 m) sobre el; con +0,2 quedaba medio cuerpo bajo la sala.
                 if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) p = hit.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
-                var clon = Instantiate(plantilla, p, Quaternion.Euler(0f, yaw, 0f), plantilla.transform.parent);
-                clon.name = "Reserva_CD_Refuerzo_" + (k + 1);
-                clon.gameObject.SetActive(false);
+                var clon = SP.Tropa.FabricaDeSoldados.Clonar(plantilla.gameObject, p, Quaternion.Euler(0f, yaw, 0f), "Reserva_CD_Refuerzo_" + (k + 1), activo: false);
                 todos.Add(clon);
             }
 
@@ -168,9 +166,7 @@ namespace SP.Operacion
             {
                 var p = PuntosDeGuarnicion[k];
                 if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas)) p = hit.position + Vector3.up * SoldierMotor.PivoteSobrePiso;   // BUG #017: ver arriba (antes +0,2 m = enterrados)
-                var clon = Instantiate(plantilla, p, Quaternion.Euler(0f, (k * 67f) % 360f, 0f), plantilla.transform.parent);
-                clon.gameObject.SetActive(false);
-                clon.name = "CD_Guarnicion_" + (k + 1);
+                var clon = SP.Tropa.FabricaDeSoldados.Clonar(plantilla.gameObject, p, Quaternion.Euler(0f, (k * 67f) % 360f, 0f), "CD_Guarnicion_" + (k + 1), activo: false);
                 if (k == 1) EnemigoEscudero.Aplicar(clon);   // en MEDIO y mas: uno con escudo (lo flanquean los aliados)
                 clon.gameObject.SetActive(true);
                 guarnicionDelCentro.Add(clon);
