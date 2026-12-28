@@ -250,6 +250,19 @@ namespace SP.Horda
             return true;
         }
 
+        // ---------------------------------------------------------------- en red
+        const byte PideLaOla = 255;   // no es ninguna compra
+        public void LlamarYa() { if (CampanaEnRed.SoyInvitado) ModoEnRed.Pedir(w => w.Write(PideLaOla)); else Partida.LlamarYa(); }
+
+        public override void Escribir(System.IO.BinaryWriter w) { PrepararHorda(); base.Escribir(w); Partida.Escribir(w); }
+        public override void Leer(System.IO.BinaryReader r) { PrepararHorda(); base.Leer(r); Partida.Leer(r); ActualizarTexto(); }
+        public override void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        {
+            if (r.BaseStream.ReadByte() == PideLaOla) { Partida.LlamarYa(); return; }
+            r.BaseStream.Position--;
+            base.Pedido(jugador, suyo, r);
+        }
+
         // ---------------------------------------------------------------- avisos
         void ActualizarTexto()
         {
@@ -262,7 +275,7 @@ namespace SP.Horda
         void Decir(string texto, float segundos, TeamId color)
         {
             GameLog.Line("[Horda] " + texto);
-            if (Application.isPlaying) AvisoUnico.Mostrar(texto, segundos, Bandera.ColorDe(color), AvisoUnico.PrioridadCritica);
+            if (Application.isPlaying) Cartel(texto, segundos, color, AvisoUnico.PrioridadCritica);
         }
 
         void AlEmpezar(int ola)
@@ -327,9 +340,6 @@ namespace SP.Horda
             if (s != null && Partida != null && s.GetComponent<EnemigoInfectado>() != null) Partida.AnotarBaja();
         }
 
-        public override void Escribir(System.IO.BinaryWriter w) { PrepararHorda(); base.Escribir(w); Partida.Escribir(w); }
-        public override void Leer(System.IO.BinaryReader r) { PrepararHorda(); base.Leer(r); Partida.Leer(r); ActualizarTexto(); }
-
         void Gemir(float dt)
         {
             if (voz == null || horda.Count == 0 || (proximoGemido -= dt) > 0f) return;
@@ -342,7 +352,7 @@ namespace SP.Horda
         {
             base.Update();
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && Partida != null && Time.timeScale > 0.05f && !CampanaEnRed.SoyInvitado && kb.backspaceKey.wasPressedThisFrame) Partida.LlamarYa();
+            if (kb != null && Partida != null && Time.timeScale > 0.05f && kb.backspaceKey.wasPressedThisFrame) LlamarYa();
         }
     }
 }

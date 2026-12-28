@@ -36,7 +36,7 @@ namespace SP.Mil.Fx.Vista
             if (!patron.StartsWith("m_")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
             float u = n <= 1 ? 0f : i / (n - 1f);
-            switch (patron.Substring(2))
+            switch (Recorte(patron, 2))
             {
                 case "direccional": return new Vector3(0.5f + 2.2f * u, 0f, (i % 2 == 0 ? 0.12f : -0.12f) * u);
                 case "rueda": return new Vector3(-0.4f - 2f * u, 0f, 0f);

@@ -1,18 +1,103 @@
 # Rendimiento (sub06)
 
 ## Resumen en 10 palabras
-Tiempos y picos cumplen; ocho escenas todavía piden memoria.
+Todo bajo 16 ms; quince medianas empeoran contra base.
 
-## Qué se midió y qué no
+## Estado al 2026-12-28 (lo vigente)
+Máquina única: 4 núcleos, arranque `0952a73d`. CPU sin dibujar, Editor en Play: **no se afirman cuadros por segundo**. Todo lo que está más abajo bajo «Historial» es de mediciones anteriores y no se mezcla con esto.
+
+### Tabla versionada (41 escenas, `claude/coord-total` `88771d13`, 14:17 UTC)
+`gc_nuevos` = B por cuadro pedidos por sistemas nuevos.
+
+| Escena | p50 ms | p95 ms | máx ms | gc_nuevos B | pico B | recarga ms |
+|---|---|---|---|---|---|---|
+| operacion | 5.17 | 8.29 | 28.66 | 48 | 1282290 | 10008 |
+| rts | 3.77 | 8.05 | 67.37 | 648 | 269330 | 497 |
+| derrumbe_nivel3 | 2.68 | 6.24 | 59.62 | 443 | 241446 | 855 |
+| derrumbe_nivel5 | 2.57 | 5.88 | 71.34 | 248 | 863378 | 812 |
+| bandera_rio | 3.17 | 4.67 | 10.68 | 536 | 95493 | 940 |
+| bandera_cantera | 3.23 | 4.06 | 13.36 | 778 | 90667 | 808 |
+| dominio | 2.66 | 3.89 | 35.04 | 454 | 241165 | 809 |
+| nivel5 | 2.19 | 3.80 | 56.45 | 246 | 426339 | 676 |
+| gameplay | 3.05 | 3.62 | 10.12 | 34 | 50962 | 1623 |
+| nivel3 | 2.31 | 3.34 | 30.32 | 420 | 241442 | 715 |
+| nivel4 | 2.29 | 3.21 | 23.27 | 2 | 16348 | 794 |
+| derrumbe_nivel4 | 2.24 | 3.13 | 24.25 | 0 | 16518 | 988 |
+| bruma | 2.30 | 2.73 | 23.03 | 380 | 997305 | 788 |
+| horda | 1.92 | 2.46 | 3.28 | 358 | 44527 | 907 |
+| prueba | 1.62 | 2.27 | 79.41 | 18 | 179980 | 639 |
+| zombi_n4 | 1.50 | 1.99 | 8.42 | 219 | 267756 | 657 |
+| tutorial | 1.69 | 1.97 | 4.61 | 0 | 14117 | 699 |
+| zombi_n5 | 1.32 | 1.82 | 8.31 | 333 | 4704 | 731 |
+| zombi_n2 | 1.23 | 1.64 | 5.98 | 200 | 3200 | 764 |
+| zombi_n6 | 1.32 | 1.55 | 10.79 | 216 | 8482 | 754 |
+| zombi_n3 | 1.22 | 1.52 | 15.27 | 216 | 55520 | 587 |
+| olas_estacion | 1.23 | 1.52 | 12.93 | 193 | 6466 | 455 |
+| galeria_vfx | 0.98 | 1.37 | 14.77 | 1542 | 51690 | 418 |
+| olas_playa | 1.08 | 1.34 | 20.21 | 176 | 6466 | 442 |
+| olas_represa | 1.03 | 1.31 | 15.12 | 176 | 6466 | 443 |
+| zombi_n1 | 1.12 | 1.30 | 3.47 | 200 | 160390 | 741 |
+| ambiente_temporal | 0.99 | 1.25 | 4.27 | 29 | 1600 | 345 |
+| zombi_n7 | 1.03 | 1.24 | 1.91 | 200 | 515016 | 644 |
+| moba | 0.92 | 1.16 | 2.75 | 86 | 30842 | 376 |
+| olas_bestiario | 0.99 | 1.12 | 1.96 | 176 | 3790 | 459 |
+| moba_tarde | 0.91 | 1.11 | 2.78 | 0 | 7720 | 379 |
+| ambiente_vias | 0.87 | 1.08 | 11.27 | 0 | 844 | 407 |
+| bestiario | 0.81 | 1.07 | 1.31 | 0 | 2675 | 597 |
+| secuencia_moto | 0.58 | 0.77 | 8.02 | 56 | 5932 | 506 |
+| operacion_ruta | 0.52 | 0.77 | 11.67 | 0 | 2426 | 1114 |
+| operacion_ciudad | 0.61 | 0.75 | 54.22 | 0 | 25303 | 2541 |
+| secuencia_lancha | 0.58 | 0.72 | 2.47 | 65 | 2254 | 465 |
+| operacion_cuarteles | 0.53 | 0.68 | 11.80 | 0 | 5298 | 3304 |
+| secuencia_artillero | 0.50 | 0.61 | 26.64 | 90 | 11258 | 483 |
+| menu | 0.47 | 0.57 | 1.14 | 0 | 2996 | 445 |
+| galerias | 0.32 | 0.39 | 0.63 | 4 | 3840 | 373 |
+
+### Contra la base `2ec99a9e` (`porton.sh sub06r --rendimiento`, HEAD `8542c4c3`)
+36 de 36 escenas medidas en los dos; 19 repetidas con 10 pares. Cifras completas en `sub/sub06_base_vs_head.tsv`. La corrida se cortó una vez por el límite de 2 h de la sesión y se retomó con las pasadas terminadas (misma máquina y arranque).
+
+**`TOT-REN-MEDIANA` roja** (p50 > base + 15 %); ningún p95 llega a 16 ms:
+
+| escena | base ms | HEAD ms | subida |
+|---|---|---|---|
+| zombi_n2 | 0,80 | 1,19 | +49 % |
+| olas_bestiario | 0,82 | 1,15 | +40 % |
+| rts | 2,71 | 3,58 | +32 % |
+| olas_playa | 0,80 | 1,03 | +29 % |
+| galeria_vfx | 0,52 | 0,67 | +29 % |
+| bestiario | 0,59 | 0,73 | +24 % |
+| zombi_n7 / olas_represa | 0,80 | 0,97 | +21 % |
+| ambiente_vias | 0,65 | 0,78 | +20 % |
+| menu / ambiente_temporal | 0,32 / 0,79 | 0,38 / 0,94 | +19 % |
+| zombi_n5 | 0,95 | 1,12 | +18 % |
+| zombi_n1 / operacion_ruta | 0,92 / 0,36 | 1,08 / 0,42 | +17 % |
+| zombi_n6 | 1,05 | 1,21 | +15 % |
+
+No separé cuánto pone cada contenido nuevo (plaga, fauna, efectos y décor de Mil, civiles): es la diferencia total entre los dos commits. Salvo `rts`, son menos de 0,4 ms. `zombi_n3`, `olas_bestiario` y `galeria_vfx` se habían visto ruidosas antes (ver historial). No cambié el umbral ni la base.
+
+### Operación
+Con civiles (como sale de fábrica) p95 8,29 ms en la tabla y 7,89 contra 9,21 de la base en la corrida del portón. En 6 pares alternados sobre `29d7fddc`: p95 8,4–12,2 ms con civiles y 8,1–10,9 sin ellos. **No pasa de 16 ms.**
+
+### Tirón de efectos Mil: arreglado
+Sobre `29d7fddc` había un cuadro de 230–280 ms (una vez) en nivel5, derrumbe 3 y 5, prueba y secuencia de artillero; sin efectos Mil daba 46–63 ms. Arreglado por sub23; sobre `88771d13` los peores cuadros son: derrumbe 3/4/5 60/24/71 ms, prueba 79, nivel5 56.
+
+### Pruebas nuevas
+- `TOT-REN-HORDA`: el modo Horda entra en las escenas medidas (p95 2,46 ms; pide 358 B/cuadro).
+- `TOT-REN-BASURA-NUEVA`: basura de sistemas nuevos en escenas sin prueba propia. `gc_nuevos` ahora cuenta también `Vida`, `Mil`, `Galerias`, `Campana`, `Tropa` y `Horda`, así que las cifras no se comparan con las anteriores.
+- `TOT-REN-MEDIANA-VERSIONADA`: falla si una medición nueva es más de 15 % y 0,5 ms peor que la tabla versionada (corrigiendo la velocidad de la máquina). **Hoy roja** en `nivel3` (2,82 contra 2,18 esperado) y `dominio` (3,21 contra 2,51). La base da 2,73 y 3,24 en esas dos, así que lo más probable es que sea la tabla, de una sola pasada, la que salió baja. **Límite de la prueba:** con una tabla de una pasada puede dar rojo sin regresión; para que sea firme la tabla debería ser la mediana de tres.
+
+## Historial (mediciones anteriores)
+
+### Qué se midió y qué no
 - CPU sin dibujar, en el Editor en Play, batchmode, 4 núcleos, sin GPU. **No se afirman cuadros por segundo ni tiempos de un player compilado.**
 - Por escena: 30 cuadros + adelanto, 300 de calentamiento, 600 de tiempo (profiler apagado) y 600 con profiler (basura y reparto).
 - Bots jugando donde el modo tiene uno (zombis, olas, secuencias, catástrofes, MOBA, RTS, Dominio, bandera). En la campaña la escuadra se planta a 18 m del enemigo en modo dios; el tutorial no recibe órdenes, así que se mide casi quieto.
 - `-nographics` en todas salvo cuatro: `dominio`, `bruma` y las dos de `bandera` con pantalla virtual (XVFB): con el dispositivo gráfico nulo Dominio tira el Editor (SIGSEGV en URP). En ambos casos `OnDemandRendering` saltea el dibujo; algo de URP sigue apareciendo en el profiler.
 - Medir Operación con XVFB daba p95 38,66 ms: son partículas de GPU emuladas por software, no simulación. No se usa.
 - No se midieron: `SC_Loading` (solo carga la siguiente) ni los modos de historia. El menú, la escena de prueba, la galería y las subescenas sueltas de Operación se miden quietos, sin nadie jugando.
-- La medición tiene 39 filas: las escenas de la build (menos `SC_Loading`) más `moba_tarde`, `olas_bestiario` y los tres `derrumbe_*`.
+- La medición tiene 41 filas: las escenas de la build (menos `SC_Loading`) más `moba_tarde`, `olas_bestiario` y los tres `derrumbe_*`.
 
-## Cómo repetirlo
+### Cómo repetirlo
 ```
 a=<lista de escenarios, sin dominio, bruma ni bandera_*>
 Tools/Linux/unity_cola.sh rend -nographics -executeMethod SP.EditorTools.MedirEscenas.Correr -escenarios $a -salida Logs/rendimiento/x     # sin -quit
@@ -22,60 +107,15 @@ XVFB=1 Tools/Linux/unity_cola.sh rend2 -executeMethod SP.EditorTools.MedirEscena
 
 **Por qué la medición está versionada:** una comprobación no puede depender de un archivo que no está en el repo. Las `TOT-REN-*` leen ese TSV (su primera línea dice commit y fecha) y `TOT-REN-COMPLETA` falla si una escena de la build no está. Límite: no detectan que el código cambió después de medir; hay que volver a medir al integrar.
 
-## Re-medición parcial (ambiente y secuencias)
+### Re-medición parcial (ambiente y secuencias)
 Las filas `ambiente_*` y `secuencia_*` del TSV se volvieron a medir después de quitar su basura por cuadro (`gc_nuevos` 0 en las cinco); el resto sigue siendo de `7f3a03f2`. La tabla de abajo es la medición anterior. Siguen pidiendo memoria `rts`, `bandera_rio` y `bandera_cantera`.
 
-## Medición versionada (ordenada por p95)
-Sobre `claude/coord-total` `7f3a03f2`, 2026-12-28 00:36 UTC.
-
-| Escena | p50 ms | p95 ms | máx ms | basura media B | sistemas nuevos B | pico B | recarga ms |
-|---|---|---|---|---|---|---|---|
-| operacion | 5.82 | 9.62 | 31.29 | 29 317 | 5 | 1 251 602 | 11662 |
-| rts | 4.14 | 8.13 | 108.60 | 9 470 | 907 | 1 466 686 | 528 |
-| dominio | 3.60 | 5.64 | 26.20 | 6 034 | 7 | 597 261 | 820 |
-| bandera_rio | 3.25 | 4.88 | 10.90 | 3 828 | 1 186 | 103 930 | 774 |
-| derrumbe_nivel3 | 2.61 | 4.38 | 61.87 | 2 108 | 410 | 235 668 | 760 |
-| bandera_cantera | 3.19 | 4.29 | 12.81 | 5 255 | 1 983 | 108 058 | 779 |
-| nivel5 | 2.47 | 4.07 | 73.08 | 4 660 | 270 | 1 656 688 | 768 |
-| nivel3 | 2.46 | 3.89 | 34.53 | 3 842 | 420 | 864 128 | 699 |
-| derrumbe_nivel5 | 2.45 | 3.76 | 70.99 | 3 481 | 361 | 863 714 | 762 |
-| gameplay | 3.18 | 3.74 | 10.49 | 1 074 | 0 | 50 772 | 1804 |
-| bruma | 2.77 | 3.52 | 10.07 | 6 207 | 3 | 853 445 | 812 |
-| prueba | 1.89 | 2.80 | 46.24 | 4 237 | 0 | 34 218 | 600 |
-| derrumbe_nivel4 | 2.15 | 2.74 | 27.53 | 2 507 | 0 | 15 592 | 1031 |
-| nivel4 | 2.19 | 2.51 | 4.15 | 2 873 | 0 | 17 682 | 887 |
-| tutorial | 1.84 | 2.28 | 5.48 | 1 009 | 0 | 21 144 | 563 |
-| zombi_n3 | 1.50 | 2.04 | 6.76 | 944 | 20 | 23 318 | 672 |
-| olas_bestiario | 1.08 | 1.98 | 7.57 | 323 | 0 | 2 728 | 483 |
-| zombi_n2 | 1.27 | 1.97 | 6.42 | 1 373 | 24 | 174 790 | 966 |
-| zombi_n4 | 1.28 | 1.97 | 9.95 | 1 726 | 24 | 9 424 | 719 |
-| zombi_n6 | 1.35 | 1.79 | 8.43 | 2 129 | 24 | 357 548 | 859 |
-| olas_estacion | 1.16 | 1.64 | 7.90 | 348 | 0 | 6 612 | 453 |
-| zombi_n5 | 1.08 | 1.56 | 9.56 | 2 129 | 24 | 55 854 | 877 |
-| zombi_n1 | 1.19 | 1.53 | 11.96 | 909 | 24 | 8 324 | 827 |
-| zombi_n7 | 0.93 | 1.45 | 4.43 | 2 860 | 24 | 523 051 | 700 |
-| moba | 1.00 | 1.40 | 3.49 | 118 | 0 | 21 844 | 340 |
-| olas_playa | 0.93 | 1.34 | 11.22 | 363 | 0 | 7 872 | 534 |
-| ambiente_temporal | 0.98 | 1.33 | 5.42 | 64 | 5 | 2 173 | 343 |
-| olas_represa | 0.98 | 1.30 | 8.76 | 705 | 0 | 212 424 | 466 |
-| ambiente_vias | 0.83 | 1.24 | 3.93 | 72 | 16 | 6 026 | 430 |
-| moba_tarde | 1.00 | 1.24 | 3.74 | 65 | 0 | 7 720 | 362 |
-| bestiario | 0.81 | 1.13 | 1.61 | 56 | 0 | 2 148 | 685 |
-| galeria_vfx | 0.61 | 0.80 | 13.28 | 900 | 0 | 11 179 | 411 |
-| secuencia_lancha | 0.58 | 0.73 | 2.47 | 80 | 31 | 3 006 | 444 |
-| secuencia_moto | 0.53 | 0.70 | 10.87 | 78 | 26 | 4 498 | 547 |
-| operacion_ciudad | 0.59 | 0.65 | 62.89 | 928 | 0 | 25 772 | 2953 |
-| secuencia_artillero | 0.50 | 0.63 | 15.94 | 287 | 234 | 55 225 | 495 |
-| operacion_ruta | 0.46 | 0.58 | 81.35 | 884 | 0 | 2 426 | 1224 |
-| operacion_cuarteles | 0.50 | 0.56 | 13.16 | 5 792 | 0 | 2 941 470 | 2836 |
-| menu | 0.41 | 0.48 | 4.03 | 53 | 0 | 2 996 | 422 |
-
-## Operación contra la base (2ec99a9e / 7f3a03f2)
+### Operación contra la base (2ec99a9e / 7f3a03f2)
 Método de sub08, 3 pasadas alternadas: `operacion` p50 5,51 → 5,42 ms, peor p95 10,32 → 9,98 ms. **Los cambios del día no la acercan al tope de 16 ms.** Las tres subescenas tampoco se mueven (p95 < 1 ms). El p95 de 15,45 ms que midió sub08 no lo reproduje; la base medida en su máquina ya daba 14,70.
 
 Lo que más pesa (milisegundos propios por cuadro, con el profiler encendido, así que no suman contra el p50): `ShTr01_VegetacionVientoView.Update` 1,80 (viento en la vegetación), `WorldSimulationDriver.Update` 1,02, `WorldUiDirector.LateUpdate` 0,67, `SpBridgeHost.Update` 0,51. En memoria por cuadro: `SpBridgeHost.Update` 10 106 B, `Vigilante.PasarPorLotes` 5 910 B y `Application.CallLogCallback` 4 997 B.
 
-## RTS: sube 30 % porque ahora pelea dentro del tramo medido
+### RTS: sube 30 % porque ahora pelea dentro del tramo medido
 Método de sub08 con 10 pares: p50 2,97 → 3,85 ms (+30 %, sin solaparse), peor p95 4,31 → 8,38 ms. `TOT-REN-MEDIANA` quedaría **roja** en `rts`. Por bisección, entra con la fusión de sub15 `d82a43af` (antes: `e1aacd7d`). Mediana de 3 pasadas alternadas; «valores viejos» es el mismo commit con los tiempos y tamaños de ataque de la IA anteriores a `b8576160`:
 
 | commit | p50 ms | p95 ms | unidades vivas |
@@ -90,7 +130,7 @@ Método de sub08 con 10 pares: p50 2,97 → 3,85 ms (+30 %, sin solaparse), peor
 
 **Decisión del coordinador (28-12):** la base de `rts` no se rehace; `TOT-REN-MEDIANA` de `rts` queda para re-medir después de la unificación. Dato para entonces: igual con igual (`2ec99a9e` con el primer ataque NORMAL forzado a 240 s contra `5cfcfb72`, 10 pares) da p50 3,43 → 3,85 ms (+12 %), con 45 → 51 unidades vivas.
 
-## Refuerzos: materiales compartidos y buffers reusados (`f76349b9`)
+### Refuerzos: materiales compartidos y buffers reusados (`f76349b9`)
 Sirve a todos los modos sin que sus dueñas cambien nada: el arma y el marcador de cada soldado usan `SafeMaterial.Compartido(color)`; `WeaponBackRack` hornea el cuerpo en una malla y listas reusadas; `UnitLabelView.RegistrarTodas` no copia la lista de vivos cada vez.
 
 | B/cuadro de sistemas nuevos (dos corridas) | antes (`ccd66001`) | después |
@@ -103,14 +143,14 @@ Sirve a todos los modos sin que sus dueñas cambien nada: el arma y el marcador 
 
 **El reciclado de soldados caídos no se hizo.** En Dominio, bandera y RTS los caídos quedan a la vista y los aliados se pueden revivir: reusar uno cambia lo que se ve y el balance. Falta decidir qué cuerpos se pueden reusar, si alguno.
 
-## Arreglos (medidos antes de fusionar la base)
+### Arreglos (medidos antes de fusionar la base)
 | Arreglo | Medido antes → después |
 |---|---|
 | Fragmentador: cortes sobre buffers fijos | Operación, cuadro con más basura 6 914 444 → 1 238 116 B |
 | Mira con punto y anillo creados al armar el HUD | Nivel 5, cuadro con más basura 4 197 076 → 864 578 B; desaparece el cuadro de 69,6 ms en `PID.AimUi` |
 | Minimapa del MOBA sin clonar y a 10 Hz | MOBA, media 119 338 → 26 929 B por cuadro |
 
-## Pendiente (medido, sin arreglar)
+### Pendiente (medido, sin arreglar)
 1. **Picos de física** en niveles 3 a 5: `PxScene.simulate` de 220–250 ms en un cuadro (máx. del cuadro 284 ms en nivel 3, 162 en nivel 4). No sé la causa.
 2. **Granada:** `Fragmentador.Romper` y el rehacer de navegación siguen dando cuadros de 50–150 ms en Operación con profiler.
 3. **855 KB una vez por nivel** en `AiBrain.Tick` (dentro de `WorldSimulationDriver`). Probé reservar el heap de A* al armar la grilla y no cambió nada; lo revertí.
@@ -119,10 +159,10 @@ Sirve a todos los modos sin que sus dueñas cambien nada: el arma y el marcador 
 6. **Carga de Operación:** en la recarga con profiler (14,3 s): `sceneLoaded` 2,4 s, `GameplaySceneBootstrap.Start` más de 2 s, `OperacionDirector.Start` 0,8 s.
 7. **Para la sesión principal:** `HudMoba.Refrescar` arma todos sus textos cada cuadro (guardar el último valor y asignar solo si cambia); `RtsDirector.Update` pide ~10 KB/cuadro (sin desglosar) y `RtsHud.LateUpdate` ~840 B.
 
-## Cómo se cuenta la basura de «sistemas nuevos»
+### Cómo se cuenta la basura de «sistemas nuevos»
 Todo pedido de memoria cuya pila de llamadas pasa por `Moba`, `Rts`, `Estandarte`, `Historia`, `Bestiario`, `Ambiente`, `Secuencias` o `Vfx`. **Hasta el commit 2492ec06 se contaba de menos** (se atribuía por el método del cuadro: se escapaban el `Update` que la bandera hereda de Dominio y todo lo que corría bajo mi bot). Las secuencias y el ambiente daban 0 B sin ser cierto; las cifras de arriba no se comparan con las anteriores.
 
-## Pruebas TOT-REN sobre 7f3a03f2
+### Pruebas TOT-REN sobre 7f3a03f2
 Rojas por basura: ocho. Tres mediciones del mismo commit; la columna «tabla» es la versionada, que es la que leen las pruebas.
 
 | Prueba (TOT-REN-) | tabla B/cuadro | otras dos | Dueña | Qué asigna (por la pila) |
@@ -143,7 +183,7 @@ El resto de las TOT-REN de escena quedó en verde, también BESTIARIO y OLAS-BES
 - Unidades, balas y efectos: pool por tipo (reactivar en vez de crear), materiales en un diccionario por color, y sin lambdas que capturen en lo que corre cada cuadro.
 - Para ver quién pide: `MedirEscenas ... -escenarios moba -pilas si` y leer «bytes por cuadro según la pila» en `Logs/rendimiento/<escena>.txt`.
 
-## Picos de física tras un derrumbe (arreglados)
+### Picos de física tras un derrumbe (arreglados)
 **Causa:** no eran los escombros. El primer derrumbe pide rehacer el NavMesh; el rehorneado ocupaba los 4 hilos y `PxScene.simulate` esperaba su turno. Con todas las colisiones apagadas el pico seguía; pausando el rehorneado desaparecía. Mi explicación anterior («trozos contra el terreno») era errónea: apagar el terreno quitaba el pico porque abarata el rehorneado y cambia el combate.
 
 **Arreglo:** `NavMeshViva.HilosDeHorneado = 1`. Los escombros no cambian (no toqué su código, por eso no hay capturas). La malla tarda algo más en estar lista (hasta 0,59 s frente a 0,37 s).
@@ -155,7 +195,7 @@ El resto de las TOT-REN de escena quedó en verde, también BESTIARIO y OLAS-BES
 
 Pruebas: `TOT-REN-PICO-N3/4/5` (peor cuadro ≤ 100 ms) y `TOT-REN-PICO-HILOS`. **Una excepción:** en una corrida completa `derrumbe_nivel4` marcó 269 ms; en tres corridas aisladas (24 ms) y en la completa siguiente (25 ms) no se repitió, y no sé qué fue. Repetido después 10 veces seguidas con la máquina libre: peor cuadro 22,7–26,7 ms; no apareció (queda como no explicado).
 
-## Los tres avisos de TOT-REN-MEDIANA: ruido, no regresión
+### Los tres avisos de TOT-REN-MEDIANA: ruido, no regresión
 Base `2ec99a9e` (en un worktree) contra HEAD, misma máquina, 10 pares alternados, mediana de `ms_p50`:
 
 | escenario | base | HEAD | diferencia | p50 mínimo–máximo (base / HEAD) | falso rojo con 3 / 10 corridas |
@@ -170,12 +210,12 @@ El p95 más alto fue 2,07 ms (tope 16). La última columna es un remuestreo de e
 
 **«Repositorio sucio» por `P_Soldier_Base.prefab`:** lo reescribe la suite (`HeadlessTestRunner.RunAll` → `BuildAndSaveSoldierPrefab()`). Desde `2dd8069a` (sub08) lo respalda y restaura; en `672916c9` suite, coherencia completa y ChecksTotal lo dejan igual. Queda un hueco: si la suite termina por una excepción, no restaura.
 
-## Operación (para sub20, solo medido)
+### Operación (para sub20, solo medido)
 - Grilla 398×398: el suelo `Mundo/Ground` mide 780×780 m. Se rehace entera en cada `NavService.Invalidate` (`OperacionDirector.cs:697,780,824`, `Infiltrar:131`, `Puestos:290`, `Atrincherar:79,137`).
 - Carga ~11 s: `sceneLoaded` 2,4 s, `GameplaySceneBootstrap.Start` más de 2 s, `OperacionDirector.Start` 0,8 s.
 Las últimas corridas dieron p95 10,5 a 14,6 ms (antes 11,6 a 16,3). La base cambió entretanto y no puedo atribuir la mejora a un cambio concreto. La basura de `SpBridgeHost` y `Vigilante` y la carga de ~11 s siguen sin tocar.
 
-## Lo que pedía la auditoría A02
+### Lo que pedía la auditoría A02
 - **MOBA con más de 300 unidades:** no aplica igual desde el MOBA nuevo (3 contra 3); máximo visto 77 unidades, p95 1,06–1,28 ms.
 - **Bestiario sin pool:** supervivencia con bestiario, p95 0,91 ms, pico de basura 193 KB. No medí olas altas.
 - **Rehorneos del NavMesh:** entre 0 y 2 por cada 10 s de juego (tabla). No medí cuánto tarda cada uno.

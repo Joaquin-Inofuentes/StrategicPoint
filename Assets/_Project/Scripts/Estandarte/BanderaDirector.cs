@@ -142,10 +142,21 @@ namespace SP.Estandarte
             bool invertidos = Array.IndexOf(args, "-ladosinvertidos") >= 0;
             if (invertidos) InvertirLados();
             Iniciar();
+            PrepararSonidos();
             Desplegar();
             if (SP.Red.CampanaEnRed.SoyInvitado) return;
             if (invertidos) Reubicar();
             SP.Tutorial.Modos.ModoBandera.Iniciar(this);
+        }
+
+        // Los avisos de las banderas se sintetizan la primera vez que suenan: en plena partida eran cientos de KB.
+        static void PrepararSonidos()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var s in new[] { SP.Sonido.SonidoTotal.BanderaRobada, SP.Sonido.SonidoTotal.BanderaTomada, SP.Sonido.SonidoTotal.BanderaCaida,
+                SP.Sonido.SonidoTotal.BanderaDevuelta, SP.Sonido.SonidoTotal.BanderaCapturada, SP.Sonido.SonidoTotal.BanderaCapturaEnemiga,
+                SP.Sonido.SonidoTotal.PuntoDeControl, SP.Sonido.SonidoTotal.Victoria, SP.Sonido.SonidoTotal.Derrota })
+                SP.Sonido.SintesisTotal.Clip(s);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
@@ -439,7 +450,7 @@ namespace SP.Estandarte
             if (Tienda.Comprar(bando, tipo, destino) != ResultadoDeCompra.Ok) return;
             indiceDeCompra[lado]++;
             Compras++;
-            GameLog.Line($"[Bandera] {bando} compra {tipo}");
+            Anotar(bando, tipo);
         }
 
         // ---------------------------------------------------------------- reaparicion
@@ -489,9 +500,23 @@ namespace SP.Estandarte
         // ---------------------------------------------------------------- avisos y vista
         public static string Nombre(TeamId estandarte) => estandarte == TeamId.Player ? "TU BANDERA" : "LA BANDERA ENEMIGA";
 
+        // Las lineas del registro se repiten toda la partida: se arman una sola vez.
+        static readonly Dictionary<(TeamId, TipoDeCompra), string> lineasDeCompra = new Dictionary<(TeamId, TipoDeCompra), string>();
+        static readonly Dictionary<string, string> lineasDeAviso = new Dictionary<string, string>();
+        static void Anotar(TeamId bando, TipoDeCompra tipo)
+        {
+            if (!lineasDeCompra.TryGetValue((bando, tipo), out var l)) lineasDeCompra[(bando, tipo)] = l = $"[Bandera] {bando} compra {tipo}";
+            GameLog.Line(l);
+        }
+        static void Anotar(string texto)
+        {
+            if (!lineasDeAviso.TryGetValue(texto, out var l)) lineasDeAviso[texto] = l = "[Bandera] " + texto;
+            GameLog.Line(l);
+        }
+
         void Avisar(string texto, TeamId bueno)
         {
-            GameLog.Line("[Bandera] " + texto);
+            Anotar(texto);
             if (!Application.isPlaying) return;
             Cartel(texto, 3f, bueno, AvisoUnico.PrioridadCritica);
         }

@@ -73,7 +73,7 @@ namespace SP.Mil.Fx.Vista
         {
             int dos = p.Patron.IndexOf(':');
             if (dos < 0) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            string que = p.Patron.Substring(0, dos), forma = p.Patron.Substring(dos + 1);
+            string que = Recorte(p.Patron, 0, dos), forma = Recorte(p.Patron, dos + 1);
             int b = i % Bocas(forma);
             if (que == "borde")
             {
@@ -95,7 +95,7 @@ namespace SP.Mil.Fx.Vista
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
             if (!p.Forma.StartsWith("boca:")) return base.Camino(p, copia, t);
-            string forma = p.Forma.Substring(5);
+            string forma = Recorte(p.Forma, 5);
             int bocas = Bocas(forma), brazos = Mathf.Max(1, p.Lados);
             float ang = (copia / bocas) * Tau / brazos + t * p.Giro * Tau;
             return Boca(forma, copia % bocas, ang, 1f - 0.92f * t) * p.Radio;

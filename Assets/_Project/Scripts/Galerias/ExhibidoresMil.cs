@@ -33,10 +33,14 @@ namespace SP.Galerias
         static readonly string[] acciones = { "DISPARAR DE NUEVO", "REPETIR SOLO SI / NO" };
         public override IReadOnlyList<string> Acciones => acciones;
 
+        string seRepite, aMano;
+
         public override void Mostrar(string id)
         {
             FxMil.QuitarTodos();
             ficha = CatalogoFx.Actual.Buscar(id);
+            // Los dos textos se arman una vez por ficha: el efecto se repite solo y cada vez pedia memoria.
+            if (ficha != null) { seRepite = ficha.Uso + "  (se repite solo)"; aMano = ficha.Uso + "  (ESPACIO para disparar)"; }
             Lanzar();
         }
 
@@ -45,7 +49,7 @@ namespace SP.Galerias
             if (ficha == null) return;
             FxMil.Lanzar(ficha.Id, Vector3.zero, Vector3.up);
             espera = Mathf.Clamp(ficha.Duracion + 0.4f, 1.2f, 5f);
-            Aviso = ficha.Uso + (repetir ? "  (se repite solo)" : "  (ESPACIO para disparar)");
+            Aviso = repetir ? seRepite : aMano;
         }
 
         public override void Hacer(int accion)

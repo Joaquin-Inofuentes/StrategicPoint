@@ -94,6 +94,7 @@ namespace SP.Horda
                 Separarse(dt);
                 return;
             }
+            if (SP.Red.CampanaEnRed.SoyInvitado) { CancelarAviso(); return; }   // copia: camina y pega el del anfitrion; aca solo se ve el brazo levantado
             // El que ya levanto el brazo termina el golpe aunque te corras: el paso al costado lo esquiva.
             if (Avisando) { if (Disparar()) Golpear(); return; }
             Avanzar(Blanco.transform.position, f.Velocidad * Prisa * (empujon > 0f ? 0.3f : 1f), dt, 540f);
@@ -122,6 +123,7 @@ namespace SP.Horda
 
         void Separarse(float dt)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;
             Vector3 empuje = Vector3.zero;
             for (int i = 0; i < activos.Count; i++)
             {

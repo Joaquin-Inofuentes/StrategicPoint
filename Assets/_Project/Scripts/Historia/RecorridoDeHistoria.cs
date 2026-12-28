@@ -76,6 +76,7 @@ namespace SP.Historia
 
         static Rect EnPantalla(Graphic g)
         {
+            if (g == null || g.canvas == null) return default;
             var e = new Vector3[4]; g.rectTransform.GetWorldCorners(e);
             var lienzo = g.canvas.rootCanvas;
             var cam = lienzo.renderMode == RenderMode.ScreenSpaceOverlay ? null : lienzo.worldCamera;
@@ -87,7 +88,7 @@ namespace SP.Historia
         string LoQueTapa()
         {
             var radio = GrupoDeRadio();
-            if (radio == null) return "sin radio";
+            if (radio == null || radio.GetComponent<Image>() == null || radio.GetComponent<Image>().canvas == null) return "sin radio";
             var tarjeta = EnPantalla(radio.GetComponent<Image>());
             var tapados = DeTodas<Graphic>()
                 .Where(g => g.enabled && g.canvas != null && g.canvas.enabled && g.canvas.renderMode != RenderMode.WorldSpace && !g.transform.IsChildOf(radio.transform.parent)
@@ -129,6 +130,147 @@ namespace SP.Historia
             return raices.SelectMany(r => r.GetComponentsInChildren<T>(false));
         }
 
+        // El piloto de los niveles vive en Editor: lo enchufa SP.EditorTools.JugarCampana. 'soltar' olvida el nivel anterior.
+        public static Action<float> PilotoDeSuelo;
+        public static Action SoltarPiloto;
+        // El piloto de la Operacion es el del grabador de video (Assets/ZzGrabador); tambien lo enchufa JugarCampana.
+        public static Func<float, Action<string>, IEnumerator> PilotoDeOperacion;
+        const float TopeDeNivel = 900f;   // segundos de juego
+
+        readonly System.Collections.Generic.Dictionary<string, string> resultados = new System.Collections.Generic.Dictionary<string, string>();
+        void Resultado(string id, string r) { resultados[id] = r; EscribirRegistro(); }
+
+        public const string Registro = "Docs/FASE_TOTAL/historia_campana.tsv";
+        static readonly string[] CarpetasDeCapitulos = { "Historia", "Niveles", "Operacion", "Mision", "Tutorial", "Secuencias", "Ambiente", "Dominio" };
+
+        // Huella del codigo de runtime de los capitulos: un resultado de otra version no vale.
+        public static string Huella()
+        {
+            var raiz = Path.Combine(Application.dataPath, "_Project/Scripts");
+            var texto = new StringBuilder();
+            foreach (var carpeta in CarpetasDeCapitulos)
+                foreach (var f in Directory.GetFiles(Path.Combine(raiz, carpeta), "*.cs", SearchOption.AllDirectories).Where(f => !f.Replace('\\', '/').Contains("/Editor/")).OrderBy(f => f, StringComparer.Ordinal))
+                    texto.Append(File.ReadAllText(f).Replace("\r", ""));
+            using (var md5 = System.Security.Cryptography.MD5.Create())
+                return BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(texto.ToString()))).Replace("-", "").ToLowerInvariant();
+        }
+
+        void EscribirRegistro()
+        {
+            if (!Application.isEditor) return;
+            var t = new StringBuilder("# huella\t" + Huella() + "\n");
+            foreach (var par in resultados) t.Append(par.Key).Append('\t').Append(par.Value).Append('\n');
+            File.WriteAllText(Path.Combine(Application.dataPath, "..", Registro), t.ToString());
+        }
+
+        static bool Victoria()
+        {
+            var r = SP.Presentation.GameOutcomeController.Activo;
+            return r != null && r.VictoriaEnPantalla;
+        }
+
+        static bool GanoDominio()
+        {
+            var d = SP.Dominio.DominioDirector.Activo;
+            return d != null && d.Tablero.Fase == SP.Dominio.FaseDePartida.Terminada && d.Tablero.Ganador == SP.Combat.TeamId.Player;
+        }
+
+        string trabado;
+
+        IEnumerator Operacion(string n)
+        {
+            trabado = null;
+            bool vista = false, listo = false;
+            var vigia = StartCoroutine(VigilarRadio(v => vista = v));
+            yield return PilotoDeOperacion(1800f, donde => { trabado = donde; listo = true; });
+            Time.captureDeltaTime = 0f;
+            StopCoroutine(vigia);
+            SP.Core.ModoDios.Poner(false);
+            // La Operacion cierra con una toma antes de la pantalla de victoria.
+            if (trabado == null) yield return Hasta(Victoria, 120f);
+            Anotar($"{n}: piloto de la Operacion {(listo ? "termino" : "no termino")}, trabado={trabado ?? "-"}");
+            Exigir(vista, n + ": no se vio la radio");
+        }
+
+        IEnumerator VigilarRadio(Action<bool> vista)
+        {
+            while (true)
+            {
+                // Sin dispositivo grafico, dibujar estelas cierra el Editor.
+                foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
+                if (RadioVisible()) vista(true);
+                yield return null;
+            }
+        }
+
+        // Por que una fase no termina, con numeros (hoy solo interesa la antena del Nivel 5).
+        void Medir(string n, float segundos)
+        {
+            var antena = SP.Niveles.GuiaDeNivel.Actual as SP.Niveles.Nivel5_LaAntena;
+            var d = SP.Player.PlayerInputDriver.Activo;
+            var yo = d != null && d.Brain != null ? d.Brain.Current : null;
+            if (antena == null || yo == null) return;
+            int vivos = SP.Core.ActorRegistry.CountAlive(SP.Combat.TeamId.Player);
+            var meta = antena.PuntoObjetivo(); var p = yo.transform.position;
+            Anotar($"{n}: t={segundos:0}s fase={antena.Clave} transmision={antena.Transmision:0}/{SP.Niveles.Nivel5_LaAntena.SegundosDeTransmision:0} generadorCaido={antena.GeneradorCaido} " +
+                $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
+        }
+
+        // Niveles de escuadra: el piloto camina, tira y usa. Nadie fuerza fases ni la victoria.
+        IEnumerator Suelo(string n)
+        {
+            SoltarPiloto?.Invoke();
+            Time.captureDeltaTime = Dt;
+            float inicio = Time.time, pared = Time.realtimeSinceStartup;
+            bool vista = false;
+            float medicion = 60f;
+            while (Time.time - inicio < TopeDeNivel && Time.realtimeSinceStartup - pared < 1500f)
+            {
+                var r = SP.Presentation.GameOutcomeController.Activo;
+                if (r != null && r.IsShowing) break;
+                PilotoDeSuelo(Time.deltaTime);
+                if (Time.time - inicio >= medicion) { medicion += 60f; Medir(n, Time.time - inicio); }
+                if (!vista && RadioVisible()) { vista = true; Anotar($"{n}: la radio tapa: {LoQueTapa()}"); }
+                yield return null;
+            }
+            Time.captureDeltaTime = 0f;
+            SoltarPiloto?.Invoke();
+            Exigir(vista, n + ": no se vio la radio");
+        }
+
+        bool tutorialEntero;
+
+        IEnumerator Tutorial(string n)
+        {
+            yield return Hasta(() => SP.Tutorial.TutorialManager.Instance != null && SP.Player.PlayerInputDriver.Activo != null, 60f);
+            var auto = SP.Tutorial.TutorialAutoPlayer.Lanzar(0, true, false);
+            bool vista = false;
+            float fin = Time.realtimeSinceStartup + 1200f;
+            while (!auto.Cerrada && Time.realtimeSinceStartup < fin) { vista |= RadioVisible(); yield return null; }
+            Anotar($"{n}: pasos ok={auto.PasosOk} reintento={auto.PasosConReintento} saltados={auto.PasosSaltados} fallidos={auto.PasosFallidos}");
+            tutorialEntero = auto.Cerrada && auto.PasosSaltados == 0 && auto.PasosFallidos == 0;   // un paso saltado no es haberlo jugado
+            Exigir(vista, n + ": no se vio la radio");
+            SP.Tutorial.EntradaVirtual.IgnorarHumano = false;
+        }
+
+        IEnumerator Dominio(string n)
+        {
+            var d = SP.Dominio.DominioDirector.Activo;
+            if (d == null) yield break;
+            if (d.GetComponent<SP.Dominio.PilotoDeDominio>() == null) d.gameObject.AddComponent<SP.Dominio.PilotoDeDominio>();
+            Time.captureDeltaTime = Dt;
+            bool vista = false;
+            float fin = Time.realtimeSinceStartup + 1800f;
+            while (d != null && d.Tablero.Fase != SP.Dominio.FaseDePartida.Terminada && Time.realtimeSinceStartup < fin)
+            {
+                // Sin dispositivo grafico, dibujar estelas cierra el Editor.
+                foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
+                vista |= RadioVisible(); yield return null;
+            }
+            Time.captureDeltaTime = 0f;
+            Exigir(vista, n + ": no se vio la radio");
+        }
+
         IEnumerator Start()
         {
             Directory.CreateDirectory(carpeta);
@@ -159,6 +301,7 @@ namespace SP.Historia
                     secuencia.Automatico = true;
                     if (secuencia.Fase == FaseDeSecuencia.Intro) secuencia.TerminarCinematica();
                     yield return Volar(secuencia, n);
+                    Exigir(secuencia.Fase == FaseDeSecuencia.Final || secuencia.Fase == FaseDeSecuencia.Completada, c.Id + ": el piloto no gano");
                     como = $"piloto de vehiculo: {secuencia.Fase}, caidas={secuencia.Caidas}, t={secuencia.Tiempo:0}s";
                 }
                 else if (nivel != null)
@@ -169,24 +312,30 @@ namespace SP.Historia
                 }
                 else
                 {
-                    SP.Core.ModoDios.Poner(true);
-                    float fin = Time.realtimeSinceStartup + 60f;
-                    while (Time.realtimeSinceStartup < fin && (SP.Player.PlayerInputDriver.Activo == null || !SP.Player.PlayerInputDriver.Activo.enabled || SP.Operacion.CinematicaDeOperacion.IntroActiva))
-                    { yield return Tecla(Key.K); yield return Segundos(1f); }
-                    yield return Hasta(RadioVisible, 40f);
-                    Exigir(RadioVisible(), c.Id + ": no se vio la radio");
-                    yield return Segundos(0.5f); Anotar($"{n}: la radio tapa: {LoQueTapa()}");
-                    Foto(n + "_2_radio");
-                    if (c.Numero == 0) { var t = SP.Tutorial.TutorialManager.Instance; Exigir(t != null, "sin tutorial"); if (t != null) typeof(SP.Tutorial.TutorialManager).GetProperty("Terminado").SetValue(t, true); }
-                    else { var r = SP.Presentation.GameOutcomeController.Activo; Exigir(r != null, c.Id + ": sin pantalla de resultado"); if (r != null) r.ShowVictory(); }
-                    como = "victoria forzada";
+                    bool gano = false;
+                    if (c.Id == "tutorial") { yield return Tutorial(n); gano = tutorialEntero && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado; como = "piloto del tutorial"; }
+                    else if (c.Id == "dominio") { yield return Dominio(n); gano = GanoDominio(); como = "piloto de Dominio"; }
+                    else if (c.Id == "n2" && PilotoDeOperacion != null) { yield return Operacion(n); gano = Victoria(); como = "piloto del grabador (modo dios)" + (trabado != null ? ", trabado en " + trabado : ""); }
+                    else if (PilotoDeSuelo != null && c.Id != "n2") { yield return Suelo(n); gano = Victoria(); como = "piloto de niveles (escuadra invulnerable)"; }
+                    else como = "sin piloto que lo juegue";
+                    como += gano ? ": VICTORIA" : ": NO GANADO";
+                    Exigir(gano, c.Id + ": " + como);
+                    if (!gano)
+                    {
+                        Resultado(c.Id, "NO_GANADO " + como); Anotar($"{n}: {como}");
+                        // Que una escena de cierre que haya llegado a abrirse no tape la entrada del capitulo siguiente.
+                        yield return Segundos(DirectorDeHistoria.SegundosDeResultado + 1f);
+                        if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
+                        continue;
+                    }
                 }
+                Resultado(c.Id, "VICTORIA " + como);
                 yield return Escena(n + "_3_cierre", c.Id, Momento.Despues);
                 Anotar($"{n}: {como}; bajas={RegistroDeCampana.Bajas} derrotas={RegistroDeCampana.Derrotas}");
                 SP.Core.ModoDios.Poner(false);
             }
             var final = GuionDeCampana.EscenaFinal(RegistroDeCampana.Final);
-            yield return Escena("99_" + final.Id, final.Id, Momento.Despues);
+            if (RegistroDeCampana.HayFinal) yield return Escena("99_" + final.Id, final.Id, Momento.Despues);
             SP.Core.SceneLoader.Cargar("SC_MainMenu");
             yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu", 60f);
             yield return Segundos(2f);

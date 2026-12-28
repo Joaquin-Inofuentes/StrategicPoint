@@ -29,10 +29,10 @@ namespace SP.Red
             ("RTS DUELO · VALLE PARTIDO", SP.Rts.RtsDirector.Escena),
             ("RTS DUELO · CANTERA ROJA", SP.Rts.RtsDirector.Escena),
             ("CRUCE DE VIAS (MOBA)", SP.Moba.JuegoMoba.Escena),
-            ("OLAS CON TU ESCUADRA · LA CANTERA", SP.Horda.HordaActiva.Mapas[0]),
-            ("OLAS CON TU ESCUADRA · EL CRUCE", SP.Horda.HordaActiva.Mapas[1]),
-            ("OLAS CON TU ESCUADRA · EL RÍO", SP.Horda.HordaActiva.Mapas[2]),
-            ("OLAS CON TU ESCUADRA · EL VALLE", SP.Horda.HordaActiva.Mapas[3]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[0], SP.Horda.HordaActiva.Mapas[0]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[1], SP.Horda.HordaActiva.Mapas[1]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[2], SP.Horda.HordaActiva.Mapas[2]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[3], SP.Horda.HordaActiva.Mapas[3]),
         };
 
         public static int Cantidad => clasicas.Length + Libreta.Misiones.Count + modos.Length;
@@ -40,11 +40,16 @@ namespace SP.Red
         public static int Siguiente(int partida) => partida == Primera + clasicas.Length - 1 ? PrimeraDeLibreta : partida == PrimeraDeLibreta + Libreta.Misiones.Count - 1 ? PrimerModo : partida == PrimerModo + modos.Length - 1 ? -1 : partida + 1;
         public static bool EsClasica(int partida) => partida >= Primera && partida < Primera + clasicas.Length;
         public const int PrimerRts = PrimerModo + 4, PrimerDuelo = PrimerRts + 2;
+        public const int PrimeraSupervivencia = PrimerDuelo + 3;
+        public static bool EsSupervivencia(int partida) => partida >= PrimeraSupervivencia && partida < PrimerModo + modos.Length;
+        // Antes de cargar: que arranca en ese mapa (la mision, las olas o la partida de siempre).
+        public static void Preparar(int partida)
+        {
+            SP.Horda.HordaActiva.Elegir(EsSupervivencia(partida) ? Escena(partida) : null);
+            MisionActiva.Elegir(Mision(partida));
+        }
         public static int MapaDeRts(int partida) => partida >= PrimerRts && partida < PrimerDuelo + 2 ? (partida - PrimerRts) % 2 : 0;
         public static bool EsDuelo(int partida) => partida >= PrimerDuelo && partida < PrimerDuelo + 2;
-        public const int PrimeraHorda = PrimerDuelo + 3;
-        // Mapa de la supervivencia con escuadra que se eligio en la sala (null: la partida es otra cosa).
-        public static string MapaDeHorda(int partida) => partida >= PrimeraHorda && partida < PrimeraHorda + SP.Horda.HordaActiva.Mapas.Length ? SP.Horda.HordaActiva.Mapas[partida - PrimeraHorda] : null;
         public static bool EsModo(int partida) => partida >= PrimerModo && partida < PrimerModo + modos.Length;
         public static MisionDeActo Mision(int partida) => Libreta.Por(partida - PrimeraDeLibreta);
         // Sal Negra con la escuadra: el numero de partida es el del capitulo.

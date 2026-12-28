@@ -453,3 +453,17 @@ Si A10 deja bloqueantes o altos abiertos, hay A11 y las que hagan falta: diez es
 3. Confirmar: que "captura la bandera" es llevar la bandera a la base; el nombre BRECHA y su regla de relevo; la historia y los nombres de Frente de Tormenta.
 4. Aprobar o no la instalación de skills, plugins o servidores MCP de `INVESTIGACION_REPOS.md` (cambian la configuración del agente).
 5. Si habrá voces grabadas o solo subtítulos.
+
+## 19. Decisiones tomadas por delegación del usuario (28/12)
+
+El usuario respondió a las preguntas abiertas con "seguí, no me preguntes". Estas decisiones las tomaron la sesión principal y el coordinador
+en su nombre; **no son palabra del usuario y son reversibles** si él indica otra cosa.
+
+| Tema | Decisión | Hallazgo |
+|---|---|---|
+| Cuál es "la campaña" | **La Libreta** (cinco actos, 45 misiones) es la campaña. Los cinco niveles originales quedan como están, con su historia de diario y radio (§11), como niveles sueltos. | A02-65 cerrado por decisión |
+| Bestiario fuera de los modos zombi | El bestiario **queda en los modos zombi** (olas, Sal Negra opcional, polígono, desfile). No se exige anfitrión soldado ni aparición en campaña, Dominio o MOBA. | A02-10 cerrado por decisión |
+| MOBA | Se acepta lo construido (§8). | A02-40 cerrado por decisión |
+| Sal Negra | Pasa al soldado común, igual que la Horda (etapa Z4 de `Docs/UNIFICACION/ZOMBI.md`). **Pendiente de hacer.** | — |
+| Caído 10 s y muerte definitiva | Rige en **todos** los modos, no solo en Dominio, bandera y RTS (el usuario ya lo había pedido). **Pendiente de hacer** en campaña, niveles, Operación y La Libreta. | — |
+

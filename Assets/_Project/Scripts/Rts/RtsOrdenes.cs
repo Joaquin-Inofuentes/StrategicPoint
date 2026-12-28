@@ -16,7 +16,7 @@ namespace SP.Rts
         // ------------------------------------------------------------ ordenes
         public void Detener(RtsUnidad u)
         {
-            if (EsCopia) { Pedir(C.Detener, w => Escribir(w, new[] { u })); return; }
+            if (EsCopia) { PedirDeUnidad(C.Detener, u); return; }
             u.Orden = Orden.Quieto; u.Objetivo = null; u.Obra = null; u.Veta = null; u.Destino = u.Posicion;
             if (u.Soldado != null && u.Soldado.Brain != null) { u.Soldado.Brain.Quieto = false; u.Soldado.Brain.CancelOrder(); }
             u.CerebroDeVehiculo?.Stop();
@@ -24,7 +24,7 @@ namespace SP.Rts
 
         public void Mantener(RtsUnidad u)
         {
-            if (EsCopia) { Pedir(C.Mantener, w => Escribir(w, new[] { u })); return; }
+            if (EsCopia) { PedirDeUnidad(C.Mantener, u); return; }
             Detener(u);
             u.Orden = Orden.Mantener;
             if (u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Quieto = true;
@@ -53,7 +53,7 @@ namespace SP.Rts
         public void OrdenarGrupo(IReadOnlyList<RtsUnidad> grupo, Orden orden, Vector3 p)
         {
             if (grupo.Count == 0) return;
-            if (EsCopia) { Pedir(C.Grupo, w => { Escribir(w, grupo); w.Write((byte)orden); Punto(w, p); }); return; }
+            if (EsCopia) { PedirGrupo(grupo, orden, p); return; }
             bool hayVehiculos = false;
             foreach (var u in grupo) hayVehiculos |= u.Vehiculo != null;
             var puntos = OrderService.FormationPoints(p, Vector3.forward, grupo.Count, FormationKind.Cuadricula, hayVehiculos ? 4f : 1.8f);
@@ -63,7 +63,7 @@ namespace SP.Rts
         public void Atacar(RtsUnidad u, RtsEntidad objetivo)
         {
             if (objetivo == null || objetivo.Bando == u.Bando) return;
-            if (EsCopia) { Pedir(C.Atacar, w => { Escribir(w, new[] { u }); w.Write(objetivo is RtsEdificio); w.Write(objetivo is RtsEdificio x ? x.Numero : Numero((RtsUnidad)objetivo)); }); return; }
+            if (EsCopia) { PedirAtaque(u, objetivo); return; }
             Detener(u);
             u.Orden = Orden.Atacar; u.Objetivo = objetivo; u.Destino = objetivo.Posicion; u.RelojDeReorden = 0f;
         }
@@ -71,7 +71,7 @@ namespace SP.Rts
         public void Recolectar(RtsUnidad u, RtsYacimiento veta)
         {
             if (u.Tipo != TipoDeUnidad.Obrero || veta == null) return;
-            if (EsCopia) { Pedir(C.Recolectar, w => { Escribir(w, new[] { u }); w.Write((byte)Yacimientos.IndexOf(veta)); }); return; }
+            if (EsCopia) { PedirRecoleccion(u, veta); return; }
             u.Orden = Orden.Recolectar; u.Veta = veta; u.Obra = null; u.Objetivo = null; u.Reloj = 0f;
             Caminar(u, u.Carga > 0 ? u.Posicion : Junto(veta.Posicion, u.Posicion, 2.2f));
         }
@@ -79,7 +79,7 @@ namespace SP.Rts
         public void Levantar(RtsUnidad u, RtsEdificio obra)
         {
             if (u.Tipo != TipoDeUnidad.Obrero || obra == null || obra.Bando != u.Bando) return;
-            if (EsCopia) { Pedir(C.Levantar, w => { Escribir(w, new[] { u }); w.Write(obra.Numero); }); return; }
+            if (EsCopia) { PedirObra(u, obra); return; }
             u.Orden = Orden.Construir; u.Obra = obra; u.Objetivo = null;
             Caminar(u, Junto(obra.Posicion, u.Posicion, obra.Radio + 1f));
         }
@@ -198,7 +198,11 @@ namespace SP.Rts
             }
         }
 
-        RtsUnidad UnidadDe(SP.Actors.Soldier s) => Unidades.Find(u => u.Soldado == s);
+        RtsUnidad UnidadDe(SP.Actors.Soldier s)
+        {
+            for (int i = 0; i < Unidades.Count; i++) if (Unidades[i].Soldado == s) return Unidades[i];   // sin lambda: se llama por cada retiro
+            return null;
+        }
 
         // Murio de verdad y paso la despedida.
         void RetirarCuerpo(SP.Actors.Soldier s)
@@ -308,18 +312,26 @@ namespace SP.Rts
             if (e == null || !e.Viva || !e.Listo || f.Productor != e.Tipo || e.Cola.Count >= RtsCatalogo.ColaMaxima) return false;
             if (f.Requiere.HasValue && !TieneEdificio(e.Bando, f.Requiere.Value)) { Avisar(e.Bando, "Requiere " + RtsCatalogo.De(f.Requiere.Value).Nombre); return false; }
             if (CupoUsado(e.Bando) + f.Cupo > CupoTotal(e.Bando)) { Avisar(e.Bando, "Falta cupo: construye viviendas"); return false; }
-            if (EsCopia) { Pedir(C.Entrenar, w => { w.Write(e.Numero); w.Write((byte)tipo); }); return true; }
+            if (EsCopia) { PedirEntrenar(e, tipo); return true; }
             if (!Bando(e.Bando).Cobrar(f.Costo)) { Avisar(e.Bando, "No alcanzan los recursos"); return false; }
             e.Cola.Add(new EnCola { Unidad = tipo, Resta = f.Segundos, Total = f.Segundos });
             return true;
+        }
+
+        // El comandante lo pregunta en cada reaccion: la pregunta "que edificios tiene este bando" se arma una vez.
+        readonly System.Func<TipoDeEdificio, bool>[] tieneDe = new System.Func<TipoDeEdificio, bool>[2];
+        System.Func<TipoDeEdificio, bool> TieneDe(TeamId b)
+        {
+            if (tieneDe[(int)b] == null) { var bando = b; tieneDe[(int)b] = t => TieneEdificio(bando, t); }
+            return tieneDe[(int)b];
         }
 
         public bool Investigar(RtsEdificio e, Mejora m)
         {
             if (e == null || !e.Viva || !e.Listo || e.Tipo != TipoDeEdificio.Arsenal || e.Cola.Count >= RtsCatalogo.ColaMaxima) return false;
             var b = Bando(e.Bando);
-            if (!b.PuedeInvestigar(m, t => TieneEdificio(e.Bando, t))) return false;
-            if (EsCopia) { Pedir(C.Investigar, w => { w.Write(e.Numero); w.Write((byte)m); }); return true; }
+            if (!b.PuedeInvestigar(m, TieneDe(e.Bando))) return false;
+            if (EsCopia) { PedirInvestigar(e, m); return true; }
             var f = RtsCatalogo.De(m);
             b.Cobrar(f.Costo);
             b.EnCurso.Add(m);
@@ -330,7 +342,7 @@ namespace SP.Rts
         public void CancelarUltimo(RtsEdificio e)
         {
             if (e == null || e.Cola.Count == 0) return;
-            if (EsCopia) { Pedir(C.Cancelar, w => w.Write(e.Numero)); return; }
+            if (EsCopia) { PedirCancelar(e); return; }
             var c = e.Cola[e.Cola.Count - 1];
             e.Cola.RemoveAt(e.Cola.Count - 1);
             Bando(e.Bando).Devolver(c.EsMejora ? RtsCatalogo.De(c.Mejora).Costo : RtsCatalogo.De(c.Unidad).Costo);
@@ -404,5 +416,15 @@ namespace SP.Rts
             if (Application.isPlaying) SP.Efectos.CB24_Mortero.Impactar(e.Posicion + Vector3.up);
             RtsMundo.Quitar(e.Raiz.gameObject);
         }
+
+        // Los pedidos de red van aparte: una lambda que captura parametros pide memoria al entrar al metodo, aunque no haya red.
+        void PedirDeUnidad(C que, RtsUnidad u) => Pedir(que, w => Escribir(w, new[] { u }));
+        void PedirGrupo(IReadOnlyList<RtsUnidad> grupo, Orden orden, Vector3 p) => Pedir(C.Grupo, w => { Escribir(w, grupo); w.Write((byte)orden); Punto(w, p); });
+        void PedirAtaque(RtsUnidad u, RtsEntidad objetivo) => Pedir(C.Atacar, w => { Escribir(w, new[] { u }); w.Write(objetivo is RtsEdificio); w.Write(objetivo is RtsEdificio x ? x.Numero : Numero((RtsUnidad)objetivo)); });
+        void PedirRecoleccion(RtsUnidad u, RtsYacimiento veta) => Pedir(C.Recolectar, w => { Escribir(w, new[] { u }); w.Write((byte)Yacimientos.IndexOf(veta)); });
+        void PedirObra(RtsUnidad u, RtsEdificio obra) => Pedir(C.Levantar, w => { Escribir(w, new[] { u }); w.Write(obra.Numero); });
+        void PedirEntrenar(RtsEdificio e, TipoDeUnidad tipo) => Pedir(C.Entrenar, w => { w.Write(e.Numero); w.Write((byte)tipo); });
+        void PedirInvestigar(RtsEdificio e, Mejora m) => Pedir(C.Investigar, w => { w.Write(e.Numero); w.Write((byte)m); });
+        static void PedirCancelar(RtsEdificio e) => Pedir(C.Cancelar, w => w.Write(e.Numero));
     }
 }

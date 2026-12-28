@@ -33,6 +33,9 @@ namespace SP.Actors
         // directos (francotirador, helicoptero) lo saltean. Lo prende PonerPrisioneros y lo apaga LiberarMilicianos.
         [System.NonSerialized] public bool Encarcelado;
 
+        // Guardado en la reserva de soldados: apagado y fuera del juego; los barridos de la escena lo saltean.
+        [System.NonSerialized] public bool EnReserva;
+
         // La clase con la que se lo recluto (CatalogoDeTropa). Sin definir: escenas viejas y especiales, que se visten por rol o por nombre.
         [System.NonSerialized] public SP.Tropa.ClaseDeTropa Clase;
 

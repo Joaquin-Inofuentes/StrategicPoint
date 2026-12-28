@@ -209,6 +209,9 @@ namespace SP.Rts
 
         public void Cancelar() => CambiarModo(ModoDeClic.Normal);
 
+        // Doble clic. Aparte: su lambda no tiene que pedir memoria en cada cuadro del raton.
+        void SeleccionarIguales(TipoDeUnidad tipo, bool sumar) => Seleccionar(Director.Unidades.FindAll(x => x.Bando == Mio && x.Tipo == tipo && OnScreen(x)), sumar);
+
         public void ElegirObra(TipoDeEdificio t)
         {
             if (!HayObreros()) return;
@@ -272,7 +275,7 @@ namespace SP.Rts
             int obras = 0;
             foreach (var x in Director.Edificios) if (x.Bando == Mio && x.Listo && x.Viva) obras |= 1 << (int)x.Tipo;
             long ahora = Mezclar(Mezclar(Mezclar(Mezclar(17, Edificio != null && Edificio.Listo ? 1 : 0), Edificio != null ? Edificio.Cola.Count : 0), Seleccion.Count), HayObreros() ? 1 : 0);
-            ahora = Mezclar(Mezclar(Mezclar(Mezclar(Mezclar(ahora, b.Chatarra), b.Combustible), b.Hechas.Count), b.EnCurso.Count), obras);
+            ahora = Mezclar(Mezclar(Mezclar(Mezclar(ahora, QueSePuedePagar(b)), b.Hechas.Count), b.EnCurso.Count), obras);
             if (ahora == firma && edificioArmado == Edificio) return comandos;
             firma = ahora; edificioArmado = Edificio;
             comandos.Clear();
@@ -280,10 +283,22 @@ namespace SP.Rts
             return comandos;
         }
 
+        System.Func<TipoDeEdificio, bool> tieneEdificio;
+        int QueSePuedePagar(RtsBando b)
+        {
+            int m = 0, k = 0;
+            foreach (var f in RtsCatalogo.Unidades) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            foreach (var f in RtsCatalogo.Edificios) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            if (tieneEdificio == null) tieneEdificio = x => Director.TieneEdificio(Mio, x);
+            for (int i = 0; i < RtsCatalogo.Mejoras.Length; i++, k++) if (b.PuedeInvestigar(RtsCatalogo.Mejoras[i].Id, tieneEdificio)) m ^= 1 << (k & 31);
+            return m;
+        }
+
         // Aparte: asi el contenedor de las acciones anonimas solo se crea cuando de verdad se rehace.
+        static void C(List<Comando> l, Key k, string texto, bool activo, System.Action a) => l.Add(new Comando { Tecla = k, Texto = texto, Activo = activo, Accion = a });
+
         List<Comando> Rehacer(List<Comando> l, RtsBando b)
         {
-            void C(Key k, string texto, bool activo, System.Action a) => l.Add(new Comando { Tecla = k, Texto = texto, Activo = activo, Accion = a });
             if (Edificio != null)
             {
                 var e = Edificio;
@@ -295,7 +310,7 @@ namespace SP.Rts
                     if (f.Productor != e.Tipo) continue;
                     var t = f.Tipo;
                     bool req = !f.Requiere.HasValue || Director.TieneEdificio(Mio, f.Requiere.Value);
-                    C(teclas[n++], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => Director.Entrenar(e, t));
+                    C(l, teclas[n++], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => Director.Entrenar(e, t));
                 }
                 if (e.Tipo == TipoDeEdificio.Arsenal)
                 {
@@ -304,18 +319,18 @@ namespace SP.Rts
                     {
                         var m = RtsCatalogo.Mejoras[i];
                         string estado = b.Tiene(m.Id) ? "lista" : b.EnCurso.Contains(m.Id) ? "en curso" : m.Previa.HasValue && !b.Tiene(m.Previa.Value) ? "pide " + RtsCatalogo.De(m.Previa.Value).Nombre : m.Costo.ToString();
-                        C(tm[i], m.Nombre + "\n" + estado, b.PuedeInvestigar(m.Id, x => Director.TieneEdificio(Mio, x)), () => Director.Investigar(e, m.Id));
+                        C(l, tm[i], m.Nombre + "\n" + estado, b.PuedeInvestigar(m.Id, tieneEdificio), () => Director.Investigar(e, m.Id));
                     }
                 }
-                if (n > 0) C(Key.R, "Reunion", true, () => CambiarModo(ModoDeClic.Reunion));
-                if (e.Cola.Count > 0) C(Key.X, "Cancelar ultimo", true, () => Director.CancelarUltimo(e));
+                if (n > 0) C(l, Key.R, "Reunion", true, () => CambiarModo(ModoDeClic.Reunion));
+                if (e.Cola.Count > 0) C(l, Key.X, "Cancelar ultimo", true, () => Director.CancelarUltimo(e));
                 return l;
             }
             if (Seleccion.Count == 0) return l;
-            C(Key.A, "Mover atacando", true, () => CambiarModo(ModoDeClic.AtacarMover));
-            C(Key.P, "Patrullar", true, () => CambiarModo(ModoDeClic.Patrullar));
-            C(Key.S, "Detener", true, () => { foreach (var u in Seleccion) Director.Detener(u); });
-            C(Key.H, "Mantener", true, () => { foreach (var u in Seleccion) Director.Mantener(u); });
+            C(l, Key.A, "Mover atacando", true, () => CambiarModo(ModoDeClic.AtacarMover));
+            C(l, Key.P, "Patrullar", true, () => CambiarModo(ModoDeClic.Patrullar));
+            C(l, Key.S, "Detener", true, () => { foreach (var u in Seleccion) Director.Detener(u); });
+            C(l, Key.H, "Mantener", true, () => { foreach (var u in Seleccion) Director.Mantener(u); });
             if (HayObreros())
             {
                 var tc = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V };
@@ -324,7 +339,7 @@ namespace SP.Rts
                     var f = RtsCatalogo.Edificios[i];
                     var t = f.Tipo;
                     bool req = Director.RequisitosDe(Mio, t);
-                    C(tc[i], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => ElegirObra(t));
+                    C(l, tc[i], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => ElegirObra(t));
                 }
             }
             return l;
@@ -431,7 +446,7 @@ namespace SP.Rts
                 ultimoClic = Time.unscaledTime;
                 if (e is RtsUnidad u && u.Bando == Mio)
                 {
-                    if (doble) Seleccionar(Director.Unidades.FindAll(x => x.Bando == Mio && x.Tipo == u.Tipo && OnScreen(x)), sumar);
+                    if (doble) SeleccionarIguales(u.Tipo, sumar);
                     else Seleccionar(new[] { u }, sumar);
                 }
                 else if (e is RtsEdificio ed && ed.Bando == Mio) SeleccionarEdificio(ed);

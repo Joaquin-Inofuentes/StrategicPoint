@@ -33,6 +33,7 @@ Cada modo usa la misma capa de red: solo agrega cómo se escribe su estado (`IMo
 | 405 RTS en equipo (los dos mandan el azul contra la máquina) | 2 | en verde: mover, entrenar, construir, final y revancha |
 | 407 RTS duelo (uno contra otro) | 2 | en verde |
 | 409 MOBA | 2 y 4 | en verde; una partida entera hasta el final (754 s de juego) quedó idéntica en las dos máquinas: 376 sumas de control iguales, 0 distintas |
+| 410 a 413 Supervivencia con la escuadra (los cuatro mapas) | 2; 3 en 413 | en verde: el invitado llama la ola, ve los mismos infectados y la cuenta, y pelea hasta la ola 2. En 410, una primera corrida falló porque un aliado no llegó a donde lo mandó el invitado; la repetición pasó. No se probó perder la partida ni las especies de las olas 3 en adelante |
 
 En el MOBA, un tercer jugador que entró 24 s tarde recibió la historia, tomó un héroe que llevaba la máquina y quedó sincronizado.
 

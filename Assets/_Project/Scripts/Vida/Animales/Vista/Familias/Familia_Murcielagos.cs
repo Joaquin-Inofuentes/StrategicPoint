@@ -136,7 +136,7 @@ namespace SP.Vida.Fauna
                     p.Dy += 1.1f - 0.45f * k; p.Dz += 0.8f * Onda(t, 1, 0.25f);
                     p.AlaPliegue = 0.05f; p.AlaSube = 14f + 26f * Onda(t, 4); p.Cabeceo += 10f + 12f * Onda(t, 1, 0.25f);
                     p.Cabeza += 14f * k; p.Cuello += 16f * k; p.Cola += 22f * k;
-                    for (int i = 0; i < 2; i++) { p.Girar("pata" + i + "_a", -50f * k + 10f); p.Girar("pata" + i + "_b", 30f * k); p.Girar("dedos" + i, -35f * k); }
+                    for (int i = 0; i < 2; i++) { p.Girar(Nombres.De("pata", i, "_a"), -50f * k + 10f); p.Girar(Nombres.De("pata", i, "_b"), 30f * k); p.Girar(Nombres.De("dedos", i), -35f * k); }
                     break;
                 }
             }

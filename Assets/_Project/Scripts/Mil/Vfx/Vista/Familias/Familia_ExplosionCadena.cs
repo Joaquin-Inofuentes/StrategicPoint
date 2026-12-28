@@ -16,15 +16,21 @@ namespace SP.Mil.Fx.Vista
             return q;
         }
 
+        // Leer el foco y copiar el paso pedian memoria en cada particula y cada tajada: se hacen una vez.
+        static readonly System.Collections.Generic.Dictionary<string, (Vector3, string)> focos = new System.Collections.Generic.Dictionary<string, (Vector3, string)>();
+        static readonly System.Collections.Generic.Dictionary<PasoFx, PasoFx> sinFoco = new System.Collections.Generic.Dictionary<PasoFx, PasoFx>();
+
         protected static bool Foco(string patron, out Vector3 foco, out string resto)
         {
             foco = Vector3.zero; resto = patron;
             if (string.IsNullOrEmpty(patron) || patron[0] != '@') return false;
+            if (focos.TryGetValue(patron, out var leido)) { foco = leido.Item1; resto = leido.Item2; return true; }
             int i = patron.IndexOf('|');
-            var n = patron.Substring(1, i - 1).Split(',');
+            var n = Recorte(patron, 1, i - 1).Split(',');
             var c = CultureInfo.InvariantCulture;
             foco = new Vector3(float.Parse(n[0], c), float.Parse(n[1], c), float.Parse(n[2], c));
-            resto = patron.Substring(i + 1);
+            resto = Recorte(patron, i + 1);
+            focos[patron] = (foco, resto);
             return true;
         }
 
@@ -33,8 +39,7 @@ namespace SP.Mil.Fx.Vista
             // Las cintas usan el foco como destino (ver Camino), no como origen.
             if (p.Tipo == TipoDePaso.Cinta || !Foco(p.Patron, out var foco, out var resto)) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
-            var copia = p.Copia();
-            copia.Patron = resto;
+            if (!sinFoco.TryGetValue(p, out var copia) || copia.Patron != resto) { sinFoco[p] = copia = p.Copia(); copia.Patron = resto; }
             var movido = new PedidoFx(m.Punto(foco), pedido.Normal, pedido.Escala, pedido.Tinte, pedido.Sigue, pedido.Variacion + IndiceDe(f, p) * 131);
             base.Pintar(l, f, copia, movido, fase);
         }

@@ -13,7 +13,14 @@ namespace SP.Mil.Fx.Vista
 
         // Cristal i: x, y, z, alto, ancho, giro (grados), inclinacion (grados), retardo.
         static int Cantidad(int f) => f == 0 ? 8 : f == 1 ? 6 : f == 2 ? 6 : f == 3 ? 2 : f == 4 ? 3 : f == 5 ? 7 : f == 6 ? 10 : f == 7 ? 5 : f == 8 ? 4 : 9;
+        static readonly Dictionary<(int, int), float[]> hechos = new Dictionary<(int, int), float[]>();
         static float[] Cristal(int f, int i)
+        {
+            if (!hechos.TryGetValue((f, i), out var h)) hechos[(f, i)] = h = Medidas(f, i);
+            return h;
+        }
+
+        static float[] Medidas(int f, int i)
         {
             float a = i * Mathf.PI * 2f / Cantidad(f), c = Mathf.Cos(a), s = Mathf.Sin(a), rumbo = Mathf.Atan2(c, s) * Mathf.Rad2Deg;
             switch (f)

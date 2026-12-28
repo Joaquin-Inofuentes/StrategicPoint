@@ -283,12 +283,21 @@ namespace SP.Dominio
         }
 
         // Idempotente: arma reglas, tienda y suscripciones.
+        const int PrecalentadosPorBando = 20;   // la tropa inicial, las compras y los relevos salen de aca: nada se instancia en plena pelea
+
         public void Preparar()
         {
             if (preparado) return;
             preparado = true;
             Liberar();
             Activo = this;
+            // Reserva de soldados: solo jugando y sin red (en red cada lado arma sus copias).
+            if (Application.isPlaying && !SP.Red.Sesion.EnRed)
+            {
+                ReservaDeSoldados.Activar(this);
+                if (cuartelAliado != null) ReservaDeSoldados.Precalentar(prefabAliado, PrecalentadosPorBando, cuartelAliado.transform.position);
+                if (cuartelEnemigo != null) ReservaDeSoldados.Precalentar(prefabEnemigo, PrecalentadosPorBando, cuartelEnemigo.transform.position);
+            }
             DeclararMapa();
             Tablero = new Marcador(meta, duracion);
             Economia = new Economia(Tablero, Economia.FactorDeIngreso(Dificultad.Actual));
@@ -327,6 +336,7 @@ namespace SP.Dominio
         public void Liberar()
         {
             MapaDeDominio.Restaurar();
+            ReservaDeSoldados.Desactivar(this);
             subMuerte?.Dispose(); subVehiculo?.Dispose();
             subMuerte = subVehiculo = null;
             if (refuerzosDelOficial != null && EnemigoOficial.Refuerzos == refuerzosDelOficial) EnemigoOficial.Refuerzos = null;
@@ -364,7 +374,7 @@ namespace SP.Dominio
         }
 
         // Lo unico que un invitado pide de este modo es comprar: las ordenes a la tropa van por la capa comun.
-        public void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        public virtual void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
         {
             var tipo = (TipoDeCompra)r.ReadByte(); int bandera = r.ReadSByte();
             var mando = GetComponent<MandoDeDominio>();
@@ -444,6 +454,7 @@ namespace SP.Dominio
         void RetirarCuerpo(Soldier s)
         {
             destinos.Remove(s);
+            if (Tienda != null) Tienda.Olvidar(s);
             FabricaDeSoldados.Retirar(s);
         }
 

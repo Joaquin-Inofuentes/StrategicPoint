@@ -66,7 +66,8 @@ namespace SP.Red
             MandarEscena();
         }
 
-        void MandarEscena() => Avisar(E.Escena, w => { w.Write((short)(MisionActiva.Actual != null ? MisionActiva.Actual.Numero : -1)); w.Write(escena); });
+        const short SupervivenciaEnElMapa = -2;
+        void MandarEscena() => Avisar(E.Escena, w => { w.Write((short)(MisionActiva.Actual != null ? MisionActiva.Actual.Numero : SP.Horda.HordaActiva.Mapa != null ? SupervivenciaEnElMapa : -1)); w.Write(escena); });
 
         void Entro(int jugador)
         {

@@ -103,6 +103,13 @@ namespace SP.Rts
                 Pool.Configure(prefabProyectil, 96);
                 if (WorldSimulationDriver.Instance == null) raiz.gameObject.AddComponent<WorldSimulationDriver>();
             }
+            if (Application.isPlaying && !SP.Red.Sesion.EnRed)
+            {
+                ReservaDeSoldados.Activar(this);
+                ReservaDeSoldados.Precalentar(prefabAliado, 32, Mapa.Bases[0]);
+                ReservaDeSoldados.Precalentar(prefabEnemigo, 32, Mapa.Bases[1]);
+            }
+            PrepararMallas();
             foreach (var y in Mapa.Yacimientos)
                 Yacimientos.Add(new RtsYacimiento { Tipo = y.Tipo, Cantidad = y.Cantidad, Posicion = y.Punto, Objeto = RtsMundo.Veta(arena, y) });
             for (int i = 0; i < 2 && !EsCopia; i++)
@@ -143,6 +150,7 @@ namespace SP.Rts
         void OnDestroy()
         {
             if (malla.valid) malla.Remove();
+            ReservaDeSoldados.Desactivar(this);
             SP.Red.ModoEnRed.Quitar(this);
             if (Activo == this)
             {
@@ -327,12 +335,30 @@ namespace SP.Rts
             return e;
         }
 
+        // Cada unidad nueva pedia sus mallas: los mismos tres o cuatro anillos y las dos piezas del obrero.
+        static readonly Dictionary<(float, float), Mesh> anillos = new Dictionary<(float, float), Mesh>();
+        static Mesh cupulaDeCasco, cajaDeMochila;
+        static Mesh MallaDeAnillo(float radio, float grosor)
+        {
+            if (!anillos.TryGetValue((radio, grosor), out var m) || m == null) anillos[(radio, grosor)] = m = MallaProcedural.Anillo(radio, grosor, 24);
+            return m;
+        }
+
+        // Los anillos de unidad y las piezas del obrero, hechos en la carga: si no, nacen con la primera unidad de cada tipo.
+        static void PrepararMallas()
+        {
+            MallaDeAnillo(RadioAPie * 0.85f, 0.09f); MallaDeAnillo(RadioAPie * 1.15f, 0.1f);
+            MallaDeAnillo(RadioDeVehiculo * 0.85f, 0.16f); MallaDeAnillo(RadioDeVehiculo * 1.15f, 0.1f);
+            if (cupulaDeCasco == null) cupulaDeCasco = MallaProcedural.Cupula(0.34f, 10, 3);
+            if (cajaDeMochila == null) cajaDeMochila = MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f);
+        }
+
         static GameObject Anillo(Transform padre, float radio, Color color, float grosor)
         {
             var go = new GameObject("Anillo");
             go.transform.SetParent(padre, false);
             go.transform.localPosition = new Vector3(0f, 0.08f, 0f);
-            go.AddComponent<MeshFilter>().sharedMesh = MallaProcedural.Anillo(radio, grosor, 24);
+            go.AddComponent<MeshFilter>().sharedMesh = MallaDeAnillo(radio, grosor);
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = KitDeEnemigo.Material("rts_anillo_" + ColorUtility.ToHtmlStringRGB(color), color, 0f, 0f, color);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -357,12 +383,14 @@ namespace SP.Rts
             return u;
         }
 
+        const float RadioDeVehiculo = 2f, RadioAPie = 0.75f;
+
         // Anillos de bando y seleccion, y alta en la lista.
         void Vestir(RtsUnidad u)
         {
             var b = u.Bando;
             var f = u.Ficha;
-            float r = f.Vehiculo ? 2f : 0.75f;
+            float r = f.Vehiculo ? RadioDeVehiculo : RadioAPie;
             u.Radio = r;
             u.Marca = Anillo(u.Raiz, r * 0.85f, RtsMundo.ColorDe(b), f.Vehiculo ? 0.16f : 0.09f);
             u.Anillo = Anillo(u.Raiz, r * 1.15f, new Color(0.3f, 1f, 0.3f), 0.1f);
@@ -416,8 +444,8 @@ namespace SP.Rts
         static void Casco(Transform s)
         {
             var naranja = KitDeEnemigo.Material("rts_obra", new Color(1f, 0.5f, 0.05f), 0.3f, 0f, new Color(0.3f, 0.12f, 0f));
-            KitDeEnemigo.Pieza(s, "CascoDeObra", MallaProcedural.Cupula(0.34f, 10, 3), naranja, new Vector3(0f, 0.82f, 0f));
-            KitDeEnemigo.Pieza(s, "Mochila", MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f), naranja, new Vector3(0f, 0.25f, -0.32f));
+            KitDeEnemigo.Pieza(s, "CascoDeObra", cupulaDeCasco != null ? cupulaDeCasco : cupulaDeCasco = MallaProcedural.Cupula(0.34f, 10, 3), naranja, new Vector3(0f, 0.82f, 0f));
+            KitDeEnemigo.Pieza(s, "Mochila", cajaDeMochila != null ? cajaDeMochila : cajaDeMochila = MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f), naranja, new Vector3(0f, 0.25f, -0.32f));
         }
 
         RtsUnidad CrearVehiculo(TeamId b, TipoDeUnidad tipo, Vector3 p)
@@ -533,7 +561,10 @@ namespace SP.Rts
         public void Avisar(TeamId b, string texto)
         {
             if (b == Vista) Aviso_(texto);
-            if (!EsCopia) SP.Red.ModoEnRed.Avisar(w => { w.Write((byte)2); w.Write((byte)b); w.Write(texto); });
+            if (!EsCopia && SP.Red.CoopDeCampana.Activo != null) AvisarEnRed(b, texto);
         }
+
+        // Aparte: su lambda no tiene que pedir memoria en cada aviso sin red.
+        static void AvisarEnRed(TeamId b, string texto) => SP.Red.ModoEnRed.Avisar(w => { w.Write((byte)2); w.Write((byte)b); w.Write(texto); });
     }
 }

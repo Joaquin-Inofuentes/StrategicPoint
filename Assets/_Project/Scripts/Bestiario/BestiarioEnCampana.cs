@@ -29,6 +29,12 @@ namespace SP.Bestiario
         public static bool Sirve(FichaDeEnemigo f) => f.Locomocion != Locomocion.Fijo && f.Silueta != Silueta.Coloso && f.Silueta != Silueta.Centauro
             && !CatalogoDeEnemigos.EsVariante(f.Id);
 
+        // Aparte: la lambda captura el nivel y pedia memoria en cada paso aunque no se volviera a cablear.
+        static void CablearCrias(NivelZombi n) => CampoDePeligros.AlPedirCrias = (donde, cuantas) =>
+        {
+            for (int k = 0; k < cuantas; k++) n.Horda.Aparecer(donde + new Vector3((k % 2 == 0 ? 0.8f : -0.8f) * (1 + k / 2), 0f, 0.4f));
+        };
+
         // Lo llama el nivel (la autoridad) en cada paso, despues de mover a los especiales.
         public static void Paso(NivelZombi n, float dt)
         {
@@ -37,10 +43,7 @@ namespace SP.Bestiario
             {
                 nivel = n; derrotas = n.Derrotas; proximo = Primero; azar = new System.Random(n.Semilla);
                 CampoDePeligros.Limpiar();
-                CampoDePeligros.AlPedirCrias = (donde, cuantas) =>
-                {
-                    for (int k = 0; k < cuantas; k++) n.Horda.Aparecer(donde + new Vector3((k % 2 == 0 ? 0.8f : -0.8f) * (1 + k / 2), 0f, 0.4f));
-                };
+                CablearCrias(n);
             }
             CampoDePeligros.Paso(dt, n.Supervivientes);
             // Ni al salir del refugio ni en el climax (alarma y huida): ahi el capitulo ya aprieta solo.

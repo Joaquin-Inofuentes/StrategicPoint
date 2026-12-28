@@ -68,11 +68,13 @@ namespace SP.Presentation
         }
 
         // N5 y Dominio ya tienen truenos propios (CB-29 y CB-30): ahi solo artilleria lejana.
+        static float Entre(float a, float b) => Mathf.Lerp(a, b, (float)AudioDirector.AzarDeSonido.NextDouble());
+
         static SfxKind SucesoDe(SfxKind cama, string escena)
         {
-            if (cama == SfxKind.AmbienteIndustria) return UnityEngine.Random.value < 0.6f ? SfxKind.VaporFuga : SfxKind.ImpactMetal;
+            if (cama == SfxKind.AmbienteIndustria) return (float)AudioDirector.AzarDeSonido.NextDouble() < 0.6f ? SfxKind.VaporFuga : SfxKind.ImpactMetal;
             bool conTruenos = escena == "SC_Nivel5" || escena.StartsWith("SC_Dominio", StringComparison.Ordinal);
-            return !conTruenos && UnityEngine.Random.value < 0.5f ? SfxKind.Trueno : SfxKind.MorteroSalida;
+            return !conTruenos && (float)AudioDirector.AzarDeSonido.NextDouble() < 0.5f ? SfxKind.Trueno : SfxKind.MorteroSalida;
         }
 
         void OnEnable()
@@ -101,12 +103,12 @@ namespace SP.Presentation
             proximoSuceso -= Time.deltaTime;   // en pausa no corre
             if (proximoSuceso <= 0f)
             {
-                proximoSuceso = UnityEngine.Random.Range(EntreSucesosMin, EntreSucesosMax);
+                proximoSuceso = Entre(EntreSucesosMin, EntreSucesosMax);
                 if (actual != null)
                 {
-                    sucesos.pitch = UnityEngine.Random.Range(0.75f, 1f);
-                    sucesos.panStereo = UnityEngine.Random.Range(-0.6f, 0.6f);
-                    sucesos.PlayOneShot(GenericSfx.Get(SucesoDe(actual.Value, escena)), Mathf.Clamp01(ganancia * UnityEngine.Random.Range(0.5f, 0.9f)));
+                    sucesos.pitch = Entre(0.75f, 1f);
+                    sucesos.panStereo = Entre(-0.6f, 0.6f);
+                    sucesos.PlayOneShot(GenericSfx.Get(SucesoDe(actual.Value, escena)), Mathf.Clamp01(ganancia * Entre(0.5f, 0.9f)));
                 }
             }
             for (int i = 0; i < voces.Length; i++)

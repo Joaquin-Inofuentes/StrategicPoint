@@ -11,7 +11,7 @@ namespace SP.Mil.Fx.Vista
     {
         public const int MaxMallas = 64, MaxCintas = 48, MaxSellos = 64, MaxSistemas = 96;
 
-        sealed class Cinta_ { public LineRenderer L; public Vector3[] P; public float Edad, Vida, Ancho, Revelado; public Color C; }
+        sealed class Cinta_ { public LineRenderer L; public Vector3[] P; public int N; public float Edad, Vida, Ancho, Revelado; public Color C; }
         sealed class Malla_ { public GameObject Go; public MeshFilter F; public MeshRenderer R; public float Edad, Vida, Subida; public Vector3 Desde, Ini, Fin; public Color C; }
         sealed class Sello_ { public GameObject Go; public MeshRenderer R; public float Edad, Vida; public Color C; }
 
@@ -82,6 +82,25 @@ namespace SP.Mil.Fx.Vista
 
         // ---------- particulas ----------
 
+        // Crea de antemano el sistema base de cada capa (con su textura), las mallas, los materiales de sello y los
+        // pools, para que nada de eso se cree en el primer efecto en plena partida.
+        public void Precalentar()
+        {
+            foreach (var capa in CapasFx.Nombres) Sistema(capa, 0, 0);
+            foreach (var forma in FormulasDeMalla.Nombres) MallaDe(forma);
+            foreach (var textura in FormulasDeTextura.Nombres) FabricaDeParticulas.Material(false, Textura(textura), (int)RenderQueue.Transparent - 50);
+            Llenar(cintas);
+            Llenar(formas);
+            Llenar(sellos);
+        }
+
+        static void Llenar<T>(PoolDeCampo<T> pool) where T : class
+        {
+            if (pool.Activos > 0) return;
+            while (pool.Creados < pool.Tope && pool.Pedir() != null) { }
+            pool.DevolverTodos();
+        }
+
         ParticleSystem Sistema(string nombre, int g, int k)
         {
             var clave = (nombre, g, k);
@@ -141,7 +160,7 @@ namespace SP.Mil.Fx.Vista
             l.shadowCastingMode = ShadowCastingMode.Off;
             l.receiveShadows = false;
             l.useWorldSpace = true;
-            return new Cinta_ { L = l };
+            return new Cinta_ { L = l, P = new Vector3[24] };   // 24: el largo de las cintas de las familias
         }
 
         Malla_ CrearForma()
@@ -179,14 +198,15 @@ namespace SP.Mil.Fx.Vista
         {
             var c = cintas.Pedir();
             if (c == null) return;
-            c.P = puntos; c.C = color; c.Ancho = Mathf.Clamp(ancho, 0.005f, 0.8f); c.Vida = Mathf.Max(0.02f, vida); c.Revelado = revelado; c.Edad = 0f;
+            if (c.P == null || c.P.Length < puntos.Length) c.P = new Vector3[puntos.Length];
+            System.Array.Copy(puntos, c.P, puntos.Length); c.N = puntos.Length; c.C = color; c.Ancho = Mathf.Clamp(ancho, 0.005f, 0.8f); c.Vida = Mathf.Max(0.02f, vida); c.Revelado = revelado; c.Edad = 0f;
             Aplicar(c);
         }
 
         void Aplicar(Cinta_ c)
         {
             float k = Mathf.Clamp01(c.Edad / c.Vida), visto = c.Revelado <= 0f ? 1f : Mathf.Clamp01(c.Edad / c.Revelado);
-            int n = Mathf.Clamp(Mathf.CeilToInt(visto * (c.P.Length - 1)) + 1, 2, c.P.Length);
+            int n = Mathf.Clamp(Mathf.CeilToInt(visto * (c.N - 1)) + 1, 2, c.N);
             c.L.positionCount = n;
             for (int i = 0; i < n; i++) c.L.SetPosition(i, c.P[i]);
             var col = c.C;

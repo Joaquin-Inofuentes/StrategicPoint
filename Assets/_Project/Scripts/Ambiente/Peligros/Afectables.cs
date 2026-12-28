@@ -14,7 +14,7 @@ namespace SP.Ambiente
     public static class Afectables
     {
         static readonly Collider[] choques = new Collider[4096];
-        static readonly HashSet<Health> vistos = new HashSet<Health>();
+        static readonly HashSet<Health> vistos = new HashSet<Health>(256);
         static readonly RaycastHit[] golpes = new RaycastHit[32];
         const float MargenDePared = 0.4f;   // el centro no se acerca mas que esto a una pared
 

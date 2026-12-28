@@ -150,7 +150,9 @@ namespace SP.Adaptativa
             ReposicionDeCampana.Anunciar();
             // Calma de verdad: estar 8 s a cubierto tirando no es "entre encuentros".
             if (tiros + aciertos > combatePrevio) { combatePrevio = tiros + aciertos; ultimoCombate = reloj; }
-            if (reloj - Mathf.Max(ultimoDano, ultimoCombate) >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
+            // En las olas el hueco entre encuentros lo marca la arena: una pausa en plena ola no cambia la cantidad (A06-11).
+            bool enPlenaOla = superviviente != null && olas != null && olas.Estado == EstadoDeOlas.Ola;
+            if (!enPlenaOla && reloj - Mathf.Max(ultimoDano, ultimoCombate) >= CalmaEntreEncuentros) Adaptacion.EntreEncuentros();
             // En apuros se evalua antes: ayudar no puede esperar el periodo entero.
             float pasado = reloj - (proxima - Periodo);
             bool apuro = caidas > 0 || caidasDeEscuadra > 0 || danoRecibido > 0.35f;

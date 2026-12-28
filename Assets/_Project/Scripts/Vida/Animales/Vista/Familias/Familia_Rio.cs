@@ -161,7 +161,7 @@ namespace SP.Vida.Fauna
                     float u = t % 3.2f;
                     float k = Suave(0.1f, 1f, u) * (1f - Suave(2.4f, 3.1f, u));
                     float descarga = Suave(1f, 1.2f, u) * (1f - Suave(2.2f, 2.4f, u));
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 0f, 27f * k + 5f * descarga * Marchas.Seno(t * 1.875f - i * 0.25f));
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 0f, 27f * k + 5f * descarga * Marchas.Seno(t * 1.875f - i * 0.25f));
                     p.CabezaGiro += -22f * k + 7f * descarga * Marchas.Seno(t * 1.875f); p.Giro += -30f * k; p.Boca += 22f * descarga;
                     p.Onda *= 1f - k; p.Dy += 0.04f * k;
                     break;
@@ -186,7 +186,7 @@ namespace SP.Vida.Fauna
                     float a = Marchas.Seno(t * 0.625f);
                     p.Cabeceo += 17f; p.Cabeza += 8f + 9f * Marchas.Seno(t * 1.25f + 0.25f); p.CabezaGiro += 15f * a; p.Dz += 0.12f * Marchas.Seno(t * 0.3125f);
                     p.Desplazar("tubo_boca", 0f, -0.045f * aspira, 0f); p.Girar("tubo_boca", 25f * aspira); p.Boca += 18f * aspira;
-                    for (int i = 4; i <= 6; i++) p.Girar("v" + i, 9f);
+                    for (int i = 4; i <= 6; i++) p.Girar(Nombres.De("v", i), 9f);
                     p.Onda = 8f; p.OndaFase = t * 0.625f; p.Aleta = 22f; p.AletaFase = t * 0.9375f;
                     break;
                 }
@@ -196,7 +196,7 @@ namespace SP.Vida.Fauna
                     float carga = Suave(0f, 0.5f, u) * (1f - Suave(0.6f, 0.85f, u));
                     float aire = Mathf.Clamp01((u - 0.7f) / 1.8f);
                     float arco = Mathf.Sin(aire * Mathf.PI);
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 0f, 10f * carga);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 0f, 10f * carga);
                     p.Dy += 1.4f * arco - 0.1f * carga; p.Dz += -0.25f * carga + 0.3f * arco;
                     p.Cabeceo += -48f * Mathf.Sin(aire * Mathf.PI * 2f); p.Alabeo += 20f * arco;
                     p.Onda = 5f + 17f * arco; p.OndaFase = t * 1.875f; p.Aleta = 14f - 30f * arco; p.AletaFase = 0.25f; p.Boca = 4f + 18f * arco;
@@ -210,7 +210,7 @@ namespace SP.Vida.Fauna
                     float coletazo = Suave(1.6f, 1.95f, u) * (1f - Suave(2.1f, 2.7f, u));
                     p.Dy += 0.5f * sube; p.Cabeceo += -30f * sube + 52f * coletazo; p.Cabeza += -15f * boqueo; p.Boca = 4f + 42f * boqueo;
                     p.Alabeo += 24f * coletazo;
-                    for (int i = 3; i <= 6; i++) p.Girar("v" + i, 16f * coletazo);
+                    for (int i = 3; i <= 6; i++) p.Girar(Nombres.De("v", i), 16f * coletazo);
                     p.Girar("caudal", 20f * coletazo);
                     p.Onda = 6f; p.OndaFase = t * 0.625f; p.Aleta = 24f; p.AletaFase = t * 0.625f;
                     break;

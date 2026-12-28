@@ -186,9 +186,11 @@ namespace SP.Vida.Fauna
             }
         }
 
+        static readonly string[] Antenas = { "antenaI", "antenaD" };
+
         static void Encoger(Postura p, float k)
         {
-            foreach (var n in new[] { "antenaI", "antenaD" }) p.Girar(n, 75f * k);
+            foreach (var n in Antenas) p.Girar(n, 75f * k);
             p.Girar("palpoI", 0f, 35f * k); p.Girar("palpoD", 0f, -35f * k);
         }
 
@@ -241,7 +243,7 @@ namespace SP.Vida.Fauna
                     p.Cabeza += -20f * k; p.Boca += 35f * k * Mathf.Abs(a);
                     p.Girar("antenaI", 15f * a, 28f * Marchas.Seno(t * 3f * Ciclo)); p.Girar("antenaD", -15f * a, -28f * Marchas.Seno(t * 3f * Ciclo + 0.3f));
                     for (int i = 0; i < 3; i++)
-                        for (int l = 0; l < 2; l++) p.Girar("pie" + i + "_" + l, 0f, 30f * k * Marchas.Seno(t * 4f * Ciclo + i * 0.25f + l * 0.5f));
+                        for (int l = 0; l < 2; l++) p.Girar(Nombres.De("pie", i, "_", l), 0f, 30f * k * Marchas.Seno(t * 4f * Ciclo + i * 0.25f + l * 0.5f));
                     break;
                 }
                 case "enroscarse_en_espiral":   // se enrolla entero con la cabeza adentro y se vuelve a estirar
@@ -253,8 +255,8 @@ namespace SP.Vida.Fauna
                     for (int i = 6; i <= N; i++)   // los tramos de adelante van levantados: la onda corre por los de atras
                     {
                         float o = Marchas.Seno(t * 3f * Ciclo - i / 6f);
-                        p.Desplazar("s" + i, 0f, 0f, -seg * 0.4f * o / u);
-                        p.Girar("s" + i, 0f, 14f * Marchas.Seno(t * 3f * Ciclo - i / 6f + 0.25f) * (i % 4 < 2 ? 1f : -1f));
+                        p.Desplazar(Nombres.De("s", i), 0f, 0f, -seg * 0.4f * o / u);
+                        p.Girar(Nombres.De("s", i), 0f, 14f * Marchas.Seno(t * 3f * Ciclo - i / 6f + 0.25f) * (i % 4 < 2 ? 1f : -1f));
                     }
                     p.Erguir = 0.05f + 0.22f * k; p.Cabeza += -22f * k; p.CabezaGiro += 30f * Marchas.Seno(t * 2f * Ciclo);
                     p.Apoyado[0] = p.Apoyado[1] = false;   // el cuerpo se levanta del piso al estirarse
@@ -275,7 +277,7 @@ namespace SP.Vida.Fauna
                     p.CabezaGiro += 40f * a; p.Girar("s1", 0f, 14f * a); p.Girar("s2", 0f, -10f * a); p.Girar("s3", 0f, -8f * a);
                     p.Girar("antenaI", 30f * b, 25f * b, 0f); p.Girar("antenaD", -30f * b, 25f * b, 0f);
                     p.Girar("palpoI", 25f * Marchas.Seno(t * 4f * Ciclo)); p.Girar("palpoD", -25f * Marchas.Seno(t * 4f * Ciclo));
-                    for (int i = 9; i <= N; i++) p.Girar("s" + i, 0f, 12f * Marchas.Seno(t * Ciclo + 0.25f));
+                    for (int i = 9; i <= N; i++) p.Girar(Nombres.De("s", i), 0f, 12f * Marchas.Seno(t * Ciclo + 0.25f));
                     break;
                 }
                 case "sacudir_filamentos":   // alza la parte delantera y sacude la cabeza de arriba abajo para espantar
@@ -292,7 +294,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < N; i++)
                     {
                         float o = 0.5f + 0.5f * Marchas.Seno(t * 2f * Ciclo - i / 8f);
-                        p.Girar("queta" + i + "_0", 0f, -18f * o, -55f * o); p.Girar("queta" + i + "_1", 0f, 18f * o, 55f * o);
+                        p.Girar(Nombres.De("queta", i, "_0"), 0f, -18f * o, -55f * o); p.Girar(Nombres.De("queta", i, "_1"), 0f, 18f * o, 55f * o);
                     }
                     p.OndaFase += Marchas.Seno(t * Ciclo) * 0.15f; p.Cabeza += -18f * k;
                     break;

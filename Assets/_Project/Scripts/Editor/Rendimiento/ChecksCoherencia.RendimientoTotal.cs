@@ -16,7 +16,7 @@ namespace SP.EditorTools
         static readonly string[] EscenasDeHoy =
             { "tutorial", "gameplay", "operacion", "nivel3", "nivel4", "nivel5", "dominio", "bruma" };
 
-        sealed class FilaDeRendimiento { public double P95, Max, GcMedia, GcNuevos, Recarga; public string Error; }
+        sealed class FilaDeRendimiento { public double P50, P95, Max, GcMedia, GcNuevos, Recarga; public string Error; }
 
         static Dictionary<string, FilaDeRendimiento> LeerMedicion()
         {
@@ -30,7 +30,7 @@ namespace SP.EditorTools
             foreach (var f in filas.Skip(1))
             {
                 if (f.Length < col.Count) { r[f[0]] = new FilaDeRendimiento { Error = f.Length > 1 ? f[1] : "fila incompleta" }; continue; }
-                r[f[0]] = new FilaDeRendimiento { P95 = N(f, "ms_p95"), Max = N(f, "ms_max"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
+                r[f[0]] = new FilaDeRendimiento { P50 = N(f, "ms_p50"), P95 = N(f, "ms_p95"), Max = N(f, "ms_max"), GcMedia = N(f, "gc_media"), GcNuevos = N(f, "gc_nuevos"), Recarga = N(f, "recarga_ms") };
             }
             return r;
         }
@@ -76,6 +76,7 @@ namespace SP.EditorTools
         [Coherencia("TOT-REN-BESTIARIO")] public static string Ren_Bestiario() => RevisarEscena("bestiario", true);
 
         [Coherencia("TOT-REN-MOBA-TARDE")] public static string Ren_MobaTarde() => RevisarEscena("moba_tarde", true);
+        [Coherencia("TOT-REN-HORDA")] public static string Ren_Horda() => RevisarEscena("horda", true);
         [Coherencia("TOT-REN-OLAS-BESTIARIO")] public static string Ren_OlasBestiario() => RevisarEscena("olas_bestiario", true);
         [Coherencia("TOT-REN-MENU")] public static string Ren_Menu() => RevisarEscena("menu", false);
         [Coherencia("TOT-REN-PRUEBA")] public static string Ren_Prueba() => RevisarEscena("prueba", false);

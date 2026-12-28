@@ -304,7 +304,9 @@ namespace SP.Presentation
         // cada frame, asi que devolverlo a 1 en la linea siguiente borra el
         // efecto antes de que suene una sola muestra. Ese bug ya existio en
         // este proyecto (ver GenericSfx.PlayOneShot2D y CubeFxReactor).
-        public static float NextPitch() => Random.Range(MinPitch, MaxPitch);
+        // Azar propio: los sonidos se espacian por reloj real y gastaban el azar del juego, que asi no se repetia con la misma semilla.
+        public static readonly System.Random AzarDeSonido = new System.Random();
+        public static float NextPitch() => Mathf.Lerp(MinPitch, MaxPitch, (float)AzarDeSonido.NextDouble());
 
         // ------------------------------------------------------------------
         // Item 189: limite de voces

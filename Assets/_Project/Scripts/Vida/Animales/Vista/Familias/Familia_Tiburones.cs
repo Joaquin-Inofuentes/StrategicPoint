@@ -270,7 +270,7 @@ namespace SP.Vida.Fauna
                     float carga = Suave(0f, 0.45f, u) * (1f - Suave(0.45f, 0.65f, u));
                     float golpe = Suave(0.45f, 0.85f, u) * (1f - Suave(0.95f, 1.6f, u));
                     float k = golpe - 0.18f * carga;
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 21f * k);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 21f * k);
                     p.Girar("caudal", 18f * k); p.Girar("latigo", 30f * (Suave(0.6f, 0.95f, u) * (1f - Suave(1f, 1.55f, u)) - carga * 0.4f));
                     p.Cabeceo += 24f * golpe - 8f * carga; p.Dy += 0.35f * Mathf.Max(golpe, carga); p.Dz += -0.15f * golpe; p.Cabeza += -8f * golpe;
                     p.Onda *= 1f - golpe; p.Aleta = 14f + 26f * golpe; p.AletaFase = 0.25f;
