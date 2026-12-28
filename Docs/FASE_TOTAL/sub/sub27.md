@@ -196,3 +196,41 @@ Las diferencias con la tabla son chicas frente a lo que cambia la partida de una
 
 ### Cómo se probó
 Portón `--rapido` sobre 32892a95: compila y suite en 0; `UNI-RESERVA-01` y `-02` y `COH-CTF-*` (con 04 y 04B) en verde. Dos rojas fuera de la línea base: `MIL-PRE-COSTO` (tiempo de esta máquina, ya conocida) y `VIDA-CIV-EMPEORA`, que compara las tablas versionadas y esta rama no las cambia.
+
+## Sexta vuelta (permisos: Red, proyectil, cadáveres, textos)
+
+### En 10 palabras
+Quedan decenas de bytes; cero pide cambiar qué se hace.
+
+### Bytes por cuadro, criterio nuevo (código 3fc099a1)
+| Escena | Tabla de `coord-total` | Ahora (3 corridas) |
+|---|---|---|
+| rts | 54 | 26, 18, 103 |
+| bandera_rio | 77 | 23, 35, 31 |
+| bandera_cantera | 88 | 38, 31, 50 |
+| dominio | 90 | 11, 37, 66 |
+| bruma | 56 | 47, 21, 17 |
+
+La primera corrida es anterior a dos cambios chicos (cuerpos y conjuntos preparados en la carga). El 103 de RTS no se perfiló.
+
+### Qué se cambió
+- `Projectile`: sus dos preguntas de blanco se arman una vez por proyectil, no en cada disparo.
+- `CoopDeCampana.Ordenes`: los pedidos de red van en métodos aparte.
+- `RetiroDeEnemigosCaidos.Disolver` reusa ficha y arreglos.
+- `TextoSinBasura`: cada contenido crea su cadena una sola vez (tope 4096).
+- En la carga, cada cuerpo de reserva se viste una vez (insignias y modelo del arma).
+
+El texto del registro no se movió fuera del cuadro medido: eso escondería la memoria en vez de ahorrarla.
+
+### Lo que queda y por qué
+| Línea | B/cuadro | ¿Se puede sin cambiar conducta? |
+|---|---|---|
+| `go.SetActive(true)` en `ReservaDeSoldados.Tomar` | 1 a 31 (bruma) | No así: `Image.OnEnable` y `Text.OnEnable` de Unity piden memoria (medido por muestra). Haría falta no apagar el cuerpo, que cambia cómo se ocultan |
+| `DominioDirector.AlMorirDeVerdad` y `ActivadorGoap.cs:161` (registro) | 2 a 5 | No: `Debug.Log` necesita una cadena nueva por cada nombre |
+| `RtsDirector.cs:365` (nombre de la unidad) y HUD (`TextoSinBasura.cs:30`) | 2 a 5 | No: el nombre y el texto son nuevos |
+| `EmplazamientoDeTorreta.cs:38` | ~6 en bandera | Sí, con reserva de torretas; no hecha |
+| `AiBrain.cs:525`, `WeaponHolder.cs:412`, `SoldierLook.cs:33`, `TiendaDeUnidades.cs:491`, `RtsOrdenes.cs:334`, `MuerteDefinitivaFx.cs:19` | 1 a 3 cada uno | Probablemente sí; no aisladas |
+| `Vfx.cs:104` | ~5 en dominio | de sub18 |
+
+### Cómo se probó
+Portón `--rapido` sobre 3fc099a1: compila y suite en 0; única roja fuera de la línea base `MIL-PRE-COSTO` (tiempo de esta máquina, ya conocida). `UNI-RESERVA-01` y `-02` y `COH-CTF-*` (con 04 y 04B) en verde. No se jugó en red.
