@@ -50,6 +50,19 @@ namespace SP.Horda
             return e;
         }
 
+        // Alta comun de las olas y de la campaña.
+        public static EnemigoInfectado Nacer(GameObject prefab, Transform padre, string nombre, EspecieDeInfectado especie, int vidaFinal, Vector3 punto, Vector3 hacia)
+        {
+            var s = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
+            {
+                Prefab = prefab, Padre = padre, Nombre = nombre, Bando = TeamId.Enemy, Rol = RoleType.Enemy, Vida = CatalogoDeInfectados.De(especie).Vida, Punto = punto,
+                Rumbo = Quaternion.LookRotation(hacia.sqrMagnitude > 0.01f ? hacia.normalized : Vector3.forward), RadioDeMalla = 4f,
+            });
+            var i = Aplicar(s, especie, vidaFinal);
+            if (i == null) SP.Tropa.FabricaDeSoldados.Retirar(s);
+            return i;
+        }
+
         void OnEnable() { if (!activos.Contains(this)) activos.Add(this); }
         void OnDisable() { activos.Remove(this); Soltar(); }
 
@@ -79,7 +92,7 @@ namespace SP.Horda
         {
             espera -= dt; empujon -= dt;
             if (Agarra && ConAgarre(dt)) return;
-            Blanco = KitDeEnemigo.BuscarBlanco(transform.position, Vista);
+            Blanco = KitDeEnemigo.BuscarBlanco(transform.position, Vista, false);
             if (Blanco == null) { CancelarAviso(); return; }
             var hacia = Blanco.transform.position - transform.position;
             float alto = Mathf.Abs(hacia.y); hacia.y = 0f;

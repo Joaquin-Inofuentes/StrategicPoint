@@ -9,6 +9,7 @@ using SP.Campana;
 using SP.Combat;
 using SP.Core;
 using SP.Dominio;
+using SP.Horda;
 using SP.Player;
 using SP.Red;
 using SP.Tropa;
@@ -141,6 +142,45 @@ namespace SP.EditorTools
                 }
             }
             finally { UniDesmontar(); }
+            return f;
+        }
+
+        // Monstruos por datos: cada campaña tiene su fila, salen donde no hay gente que cuidar, no atacan a los vecinos, y apagada no sale ninguno.
+        [Coherencia("UNI-MONSTRUOS-01")]
+        static List<string> UniMonstruos()
+        {
+            var f = new List<string>();
+            foreach (var a in Libreta.Actos)
+                for (int c = 1; c <= a.Campanas.Length; c++)
+                    if (MonstruosDeCampana.Todas.Count(x => x.Acto == a.Numero && x.Campana == c && x.Cantidad > 0 && x.Especies.Length > 0) != 1) f.Add($"acto {a.Numero}, campaña {c}: falta su fila o esta repetida");
+            if (MonstruosDeCampana.Todas.Any(x => x.Especies.Any(e => e == EspecieDeInfectado.Anzuelo || e == EspecieDeInfectado.Zancudo))) f.Add("los que agarran quedan para las olas");
+            foreach (var m in Libreta.Misiones)
+            {
+                int i = MonstruosDeCampana.ObjetivoDe(m);
+                if (i == 0 || i >= 0 && m.Objetivos.Skip(i).Any(o => o.Tipo == TipoDeObjetivo.Evacuar || o.Tipo == TipoDeObjetivo.Auxiliar)) f.Add($"{m.Id}: salen con gente que cuidar");
+            }
+            var mision = Libreta.Por("a1c1m2");
+            var fila = MonstruosDeCampana.De(mision);
+            if (fila == null) { f.Add("la primera campaña no los lleva"); return f; }
+            try
+            {
+                foreach (bool si in new[] { true, false })
+                {
+                    fila.Encendido = si;
+                    var d = UniMontar(mision);
+                    while (d.FaseCruda < MonstruosDeCampana.ObjetivoDe(mision)) d.ForzarSiguiente();
+                    UniLlevar(d.PuntoObjetivo());
+                    for (int i = 0; i < 40; i++) d.Tick(0.5f);
+                    var salidos = ActorRegistry.All.Where(s => s != null && s.GetComponent<EnemigoInfectado>() != null).ToList();
+                    int esperados = si ? Dificultad.Cantidad(fila.Cantidad) : 0;
+                    if (salidos.Count != esperados) f.Add($"encendido={si}: salieron {salidos.Count} de {esperados}");
+                    foreach (var s in salidos) if (Vector3.Distance(s.transform.position, uniEquipo[0].transform.position) < MonstruosDeMision.Seguridad - 2f) f.Add("uno salio encima del equipo");
+                    if (!si) continue;
+                    var vecino = FabricaDeSoldados.Crear(new PedidoDeSoldado { Prefab = uniEquipo[0].gameObject, Nombre = "Vecino_X", Bando = TeamId.Player, Rol = RoleType.Civilian, Vida = 90, Punto = salidos[0].transform.position + Vector3.right, Rumbo = Quaternion.identity });
+                    if (SP.Enemigos.KitDeEnemigo.BuscarBlanco(salidos[0].transform.position, 400f, false) == vecino) f.Add("le van a los vecinos");
+                }
+            }
+            finally { fila.Encendido = true; UniDesmontar(); }
             return f;
         }
 

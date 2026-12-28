@@ -237,13 +237,9 @@ namespace SP.Horda
             Vector3 p;
             if (donde.HasValue) p = donde.Value; else if (!Sitio(out p)) return false;
             var hacia = Equipo() - p; hacia.y = 0f;
-            var s = FabricaDeSoldados.Crear(new PedidoDeSoldado
-            {
-                Prefab = prefabEnemigo, Padre = RaizDeUnidades, Nombre = EnemigoInfectado.Prefijo + "_" + (++Creados), Bando = TeamId.Enemy, Rol = RoleType.Enemy,
-                Vida = CatalogoDeInfectados.De(especie).Vida, Punto = p, Rumbo = Quaternion.LookRotation(hacia.sqrMagnitude > 0.01f ? hacia.normalized : Vector3.forward), RadioDeMalla = 4f,
-            });
-            var i = EnemigoInfectado.Aplicar(s, especie, CatalogoDeInfectados.VidaEnLaOla(especie, Mathf.Max(1, Partida.Ola), Mathf.Clamp(Propios(), 1, 4), Partida.Marea));
-            if (i == null) { FabricaDeSoldados.Retirar(s); return false; }
+            var i = EnemigoInfectado.Nacer(prefabEnemigo, RaizDeUnidades, EnemigoInfectado.Prefijo + "_" + (++Creados), especie,
+                CatalogoDeInfectados.VidaEnLaOla(especie, Mathf.Max(1, Partida.Ola), Mathf.Clamp(Propios(), 1, 4), Partida.Marea), p, hacia);
+            if (i == null) return false;
             i.Fuerza = PartidaDeHorda.Fuerza(Partida.Ola); i.Prisa = PartidaDeHorda.Prisa(Partida.Ola);
             i.AlGritar = AlGritar; i.AlAgarrar = AlAgarrar;
             horda.Add(i);
