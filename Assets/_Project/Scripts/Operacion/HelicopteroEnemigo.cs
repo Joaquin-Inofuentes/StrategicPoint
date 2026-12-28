@@ -232,12 +232,9 @@ namespace SP.Operacion
             var haciaTanque = tanque != null ? tanque.transform.position - arriba : transform.forward; haciaTanque.y = 0f;
             // Se crea sobre el techo (donde va a pisar) y recien despues se lo cuelga de la soga: el agent se arma en Awake y creado en el aire
             // Unity avisaba "Failed to create agent" (A01, punto 3). Se apaga mientras baja; Aterrizar lo vuelve a encender.
-            var go = Instantiate(plantillaSoldado, PuntoDeDespliegue, Quaternion.LookRotation(haciaTanque.sqrMagnitude > 0.01f ? haciaTanque.normalized : Vector3.forward, Vector3.up), plantillaSoldado.transform.parent);
-            go.name = $"Rapelero_{Creados}_{i + 1}";
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return; }
-            go.SetActive(true);
-            var agente = go.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaSoldado, PuntoDeDespliegue, Quaternion.LookRotation(haciaTanque.sqrMagnitude > 0.01f ? haciaTanque.normalized : Vector3.forward, Vector3.up), $"Rapelero_{Creados}_{i + 1}");
+            if (s == null) return;
+            var agente = s.GetComponent<UnityEngine.AI.NavMeshAgent>();
             if (agente != null) agente.enabled = false;
             if (s.Brain != null) s.Brain.Pasivo = true;
             s.transform.position = arriba;

@@ -11,6 +11,7 @@ using UnityEngine.AI;
 using SP.Actors;
 using SP.Combat;
 using SP.Core;
+using SP.Enemigos;
 using SP.Mision;
 using SP.Niveles;
 using SP.Operacion;
@@ -25,6 +26,7 @@ namespace SP.EditorTools
     // no para medir dificultad ni el ritmo de una persona.
     //   unity_cola.sh piloto -nographics -executeMethod SP.EditorTools.PilotoDeNiveles.Correr -escena SC_Nivel3 -salida x.txt [-tope 600]
     // LA LIBRETA: "-misiones a1c1m1,a2c1m1" (o "todas") juega una atras de otra, cada una en su mapa, y suma todo en -salida.
+    // Olas: "-horda SC_Dominio" juega la supervivencia sin proteccion y reclutando; el informe dice hasta que ola llego.
     // Un segundo cuenta como MUERTO si el jugador se movio menos de 1 m, no disparo, no veia enemigos a 30 m y no estaba usando [E]
     // sobre algo a su alcance.
     [InitializeOnLoad]
@@ -47,7 +49,7 @@ namespace SP.EditorTools
 
         public static void Correr()
         {
-            string escena = Pendientes().Count > 0 ? SP.Campana.Libreta.Por(Pendientes()[0]).Mapa : Arg("-escena", "SC_Nivel3");
+            string escena = SP.Horda.HordaActiva.Argumento is var h && Arg(h, null) != null ? Arg(h, null) : Pendientes().Count > 0 ? SP.Campana.Libreta.Por(Pendientes()[0]).Mapa : Arg("-escena", "SC_Nivel3");
             EditorSceneManager.OpenScene(AssetDatabase.FindAssets(escena + " t:Scene").Select(AssetDatabase.GUIDToAssetPath)
                 .First(p => Path.GetFileNameWithoutExtension(p) == escena));
             SessionState.SetBool(Clave, true);
@@ -117,6 +119,8 @@ namespace SP.EditorTools
                 PartidaGuardada.ModoPrueba = true;
                 empezoReal = EditorApplication.timeSinceStartup;
                 if (Pendientes().Count > 0) { Cargar(Pendientes()[0]); return; }
+                // La escena con la que arranca Play no avisa que se cargo: la primera partida se carga como desde el menu.
+                if (Arg(SP.Horda.HordaActiva.Argumento, null) != null) { cuadroDeCarga = Time.frameCount; SP.Horda.HordaActiva.Jugar(Arg(SP.Horda.HordaActiva.Argumento, null)); return; }
             }
             // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada durante la corrida.
             foreach (var c in Camera.allCameras)
@@ -136,7 +140,7 @@ namespace SP.EditorTools
             var driver = PlayerInputDriver.Activo;
             var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
             if (nivel == null)   // el de Dominio sigue en la escena, apagado, cuando corre una mision de la libreta
-                nivel = Pendientes().Count > 0 ? UnityEngine.Object.FindAnyObjectByType<SP.Campana.DirectorDeMision>() : UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
+                nivel = SP.Horda.HordaActiva.Mapa != null ? SP.Horda.HordaDirector.Activo : Pendientes().Count > 0 ? UnityEngine.Object.FindAnyObjectByType<SP.Campana.DirectorDeMision>() : UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
             if (mision == null) mision = MisionDirector.Instancia;
             // Al ganar, el Nivel 1 le saca el soldado al jugador (cinematica): el final se mira antes de exigir soldado.
             bool gano = nivel != null ? nivel.Terminado && nivel.Victoria : mision != null && mision.Fase == FaseDeMision.Victoria;
@@ -171,7 +175,7 @@ namespace SP.EditorTools
                 Debug.Log($"[Piloto] {fase} t={Time.time - inicio:0} s de juego, {Time.frameCount - cuadroDelLatido} cuadros en {EditorApplication.timeSinceStartup - proximoLatido + 20:0} s");
                 proximoLatido = EditorApplication.timeSinceStartup + 20; cuadroDelLatido = Time.frameCount;
             }
-            Proteger();
+            if (nivel is SP.Horda.HordaDirector olas) Reclutar(olas); else Proteger();
             string ahora = nivel != null ? nivel.Clave : "N1/" + mision.Fase;
             if (ahora != fase)
             {
@@ -194,7 +198,7 @@ namespace SP.EditorTools
             }
 
             // Fase que no avanza en 300 s: se fuerza y queda anotado (un tope del piloto, no una duracion del nivel).
-            if (nivel != null && Time.time - faseDesde > (Pendientes().Count > 0 ? 180f : 300f))
+            if (nivel != null && !(nivel is SP.Horda.HordaDirector) && Time.time - faseDesde > (Pendientes().Count > 0 ? 180f : 300f))
             {
                 fases.AppendLine($"  FORZADA {fase}");
                 forzadas++;
@@ -205,8 +209,20 @@ namespace SP.EditorTools
 
             Jugar(yo, Time.deltaTime);
             Auxiliar(yo, Time.deltaTime);
-            if (Time.time - faseDesde > 3f) Fotografiar(fase);
+            if (nivel is SP.Horda.HordaDirector enOla) { if (enOla.Partida.Vivos > 3) Fotografiar("ola" + enOla.Partida.Ola); FotoDeCerca(enOla.Partida.Ola); }
+            else if (Time.time - faseDesde > 3f) Fotografiar(fase);
             Medir(yo);
+        }
+
+        // En las olas gasta como gastaria una persona: un soldado cada vez que alcanza, variando la clase.
+        static float proximaCompra;
+        static int compras;
+        static readonly SP.Dominio.TipoDeCompra[] Lista = { SP.Dominio.TipoDeCompra.Medico, SP.Dominio.TipoDeCompra.Asalto, SP.Dominio.TipoDeCompra.Fusilero, SP.Dominio.TipoDeCompra.Ametrallador, SP.Dominio.TipoDeCompra.Escopetero };
+        static void Reclutar(SP.Horda.HordaDirector d)
+        {
+            if (Time.time < proximaCompra) return;
+            proximaCompra = Time.time + 2f;
+            if (d.Tienda.Comprar(TeamId.Player, Lista[compras % Lista.Length]) == SP.Dominio.ResultadoDeCompra.Ok) compras++;
         }
 
         static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
@@ -321,6 +337,23 @@ namespace SP.EditorTools
             Foto.Sacar(Path.Combine(carpeta, (Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "x")) + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
         }
 
+        // Un infectado de cada especie, visto de frente.
+        static void FotoDeCerca(int ola)
+        {
+            var cam = SP.Core.CamaraPrincipal.Actual;
+            if (Arg("-fotos", null) == null || cam == null) return;
+            foreach (var e in EnemigoDeCampo.Vivos)
+            {
+                if (!(e is SP.Horda.EnemigoInfectado i) || !i.Montado || fotografiadas.Contains("cerca_" + i.Especie)) continue;
+                var (p, r) = (cam.transform.position, cam.transform.rotation);
+                cam.transform.position = i.transform.position + i.transform.forward * 3.2f * i.Ficha.Escala + Vector3.up * 0.9f;
+                cam.transform.LookAt(i.transform.position + Vector3.up * 0.2f);
+                Fotografiar("cerca_" + i.Especie);
+                cam.transform.SetPositionAndRotation(p, r);
+                return;
+            }
+        }
+
         static void Acuchillar(Soldier yo)
         {
             if (yo.Weapon == null || Time.time < proximoTajo) return;
@@ -362,6 +395,7 @@ namespace SP.EditorTools
             float total = inicio < 0f ? 0f : Time.time - inicio;
             if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
             string cual = Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "?");
+            if (nivel is SP.Horda.HordaDirector o) fases.AppendLine($"  olas superadas {o.Partida.Superadas}, en curso {o.Partida.Ola}, bajas {o.Partida.Bajas}, creados {o.Creados}, sin lugar {o.SinLugar}, reclutas {compras}");
             string informe = $"{cual} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
             if (jugadas == 0) File.WriteAllText(Arg("-salida", "piloto.txt"), informe); else File.AppendAllText(Arg("-salida", "piloto.txt"), informe);
             Debug.Log("[Piloto] " + informe);

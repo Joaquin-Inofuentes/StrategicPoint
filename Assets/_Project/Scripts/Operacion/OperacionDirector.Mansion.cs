@@ -151,11 +151,8 @@ namespace SP.Operacion
             var yo = Poseido();
             var haciaYo = yo != null ? Plano(yo.transform.position, pos) : Vector3.forward;
             if (haciaYo.sqrMagnitude < 0.01f) haciaYo = Vector3.forward;
-            var go = Instantiate(plantillaDeRefuerzo, new Vector3(pos.x, pos.y + 0.8f, pos.z), Quaternion.LookRotation(haciaYo.normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-            go.name = "Mansion_Enemigo_" + (++MansionEnemigosCreados);
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, new Vector3(pos.x, pos.y + 0.8f, pos.z), Quaternion.LookRotation(haciaYo.normalized, Vector3.up), "Mansion_Enemigo_" + (++MansionEnemigosCreados));
+            if (s == null) return null;
             if (MansionEnemigosCreados % 8 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 8.o enemigo de la mansion es un PESADO
             else if (MansionEnemigosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (MansionEnemigosCreados % PerroEnemigo.CadaCuantosEnMansion == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => { var yo = Poseido(); return yo != null ? yo.transform.position : pr.transform.position; }; }      // 2026-11-13: un PERRO cada 7.o; "en la ciudad mas perros" -> cada 3.o
