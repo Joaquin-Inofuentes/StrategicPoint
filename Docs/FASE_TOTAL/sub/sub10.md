@@ -123,3 +123,30 @@ El rótulo ZAPADOR que queda tras la placa de efectos es de `Assets/ZzGrabador`.
 ### Portón final de la tercera tanda (`f766c0dc`, con `coord-total` fusionada)
 Compila, suite OK, coherencia 367/367, ChecksTotal 84/84. El script termina en FALLA por "repositorio sucio": la corrida modifica
 `P_Soldier_Base.prefab` y `bestiario_siluetas.png`. Ninguno se versionó; no toqué el prefab en mis commits.
+
+## Cuarta tanda (pedidos para la v2 del video)
+
+- **Minimapa violeta en N1:** no es un material roto. Es la interferencia del Oficial (radio 25 m), que es intencional; se le agregó
+  el rótulo «SEÑAL INTERFERIDA» (`Enemigos/InterferenciaDeSenal.cs`).
+- **N4 en el clip:** el piloto entra en silencio (los dos vigías a cuchillo) y declara en el log `N4 entrada en silencio: SI/NO`.
+- **N4, peligro nuevo:** helicóptero solo después de la alarma (`Ambiente/Modos/ClimaEnModos.cs`, archivo de sub12).
+- **Bestiario en la campaña (A05-06):** no se agregó; sus tipos son criaturas infectadas, no soldados.
+- **Clips:** `Video/n4.mp4` y `Video/n1.mp4` nuevos.
+
+### Sin modo dios (`-sindios`, player, una corrida por nivel salvo N2)
+Son números del piloto, no de una persona. La munición infinita es del modo dios y el piloto no busca balas.
+
+| Nivel | Resultado | Hasta dónde |
+|---|---|---|
+| N1 | Derrota a los 239 s | No completa «Rescatar» (sin munición desde los 61 s); el grabador fuerza `Escapar` y ahí pierde al civil |
+| N2, corrida 1 (tope 360 s) | Sin terminar | Huir/4 con 3/3 |
+| N2, corrida 2 (tope 600 s) | Sin terminar | Trabado en Huir/2 con 1/3; a los ~499 s el grabador fuerza `Resistir`. La cortó el límite de 40 min reales |
+| N3 | Victoria a los 334 s | Completo |
+| N4 | Derrota a los 302 s | Explanada; cae toda la escuadra |
+| N5 | Victoria a los 157 s | Completo |
+
+### Portón `sub10e` (código `035c4bc9`, con `coord-total` fusionada en `e556615b`)
+Repositorio limpio. **FALLA por una roja no listada: `COH-CTF-04`** («un bando gana casi siempre: 1 a 9», 10 partidas de bandera).
+En `sub10d` pasaba. Entre ambas entró la fusión de `coord-total`, con cambios de Bandera/IA; mis commits posteriores a la fusión
+tocan el grabador, el helicóptero de N4 y el rótulo del minimapa. No la comprobé sobre `coord-total` sola. No toqué la prueba.
+El resto de las rojas está listado como conocido (`TOT-REN-MEDIANA`: sin medición fresca en esta máquina).

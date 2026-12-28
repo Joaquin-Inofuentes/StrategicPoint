@@ -193,6 +193,13 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
+            Reservar("escolta", 8, NuevaEscolta);
+            Reservar("nido+", 6, () => NuevoNido(1));
+            Reservar("nido-", 6, () => NuevoNido(-1));
+            Reservar("mina", 24, NuevaMina);
+            Reservar("urraca", 1, NuevaUrraca);
+            for (int i = 0; i < 64; i++) minasLibres.Push(new Mina { Suelta = true });
+            Minas.Capacity = 256;
             // La semilla decide cada encuentro (escoltas, tiradores o un campo de minas), el lado, la distancia y los rapidos.
             for (int i = 0; i < corrientes.Length; i++) corrientes[i] = Azar(-2.5f, 2.5f);
             for (float z = 70f; z < Meta - 420f; z += Azar(85f, 120f))
@@ -210,87 +217,127 @@ namespace SP.Secuencias
             En(Meta - 160f, () => Nido(Meta - 40f, -1));
         }
 
+        readonly Stack<Mina> minasLibres = new Stack<Mina>();
+
+        Mina MinaSuelta(float z, float x)
+        {
+            var m = minasLibres.Count > 0 ? minasLibres.Pop() : new Mina { Suelta = true };
+            m.Z = z; m.X = x; m.Tocada = false;
+            Minas.Add(m);
+            return m;
+        }
+
         // Tres minas en diagonal que bajan juntas con la corriente.
         void CampoDeMinas(float carril)
         {
             for (int k = 0; k < 3; k++)
-            {
-                var m = new Mina { Z = Avance + 75f + k * 9f, X = Mathf.Clamp(carril - Mathf.Sign(carril) * k * 4f, -MedioRio + 2f, MedioRio - 2f), Suelta = true };
-                Minas.Add(m);
-                Sembrar(m);
-            }
+                Sembrar(MinaSuelta(Avance + 75f + k * 9f, Mathf.Clamp(carril - Mathf.Sign(carril) * k * 4f, -MedioRio + 2f, MedioRio - 2f)));
         }
 
         readonly float[] corrientes = new float[16];
         public float Corriente => corrientes[Mathf.Clamp((int)(Avance / 400f), 0, corrientes.Length - 1)];
 
-        void Escolta(float carril, float distancia)
+        Blanco NuevaEscolta()
         {
             var t = Piezas.Lancha(raiz, Piezas.Negro, 4.5f);
             t.name = "Escolta";
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.7f, -0.4f)).localRotation = Quaternion.Euler(0f, 180f, 0f);
-            float z = Avance + 90f, salida = Avance, edad0 = (float)azar.NextDouble() * 6f;
-            t.position = Punto(z, carril);
             var b = new Blanco { Tipo = "escolta", T = t, Centro = new Vector3(0f, 1.3f, 0f), Radio = 1.5f, Vida = 9f, Cadencia = 2.8f, Dano = 14f, Alcance = 70f, Persistente = true };
-            b.Mover = (yo, dt) =>
-            {
-                z = Mathf.MoveTowards(z, Avance + distancia, (velocidad + 14f) * dt);
-                // Se rinde por distancia recorrida: si fuera por tiempo, a fondo se le apilaban las escoltas al jugador.
-                if (Avance - salida > 280f) distancia -= 14f * dt;
-                float x = Mathf.Clamp(carril + Mathf.Sin(yo.Edad * 0.9f + edad0) * 4f, -MedioRio + 2f, MedioRio - 2f);
-                t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 4f) * 0.08f), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 0.9f + edad0) * 9f));
-                if (z < Avance - 6f) Retirar(yo);
-                Estela(Punto(z - 2.6f, x, 0.05f));
-            };
+            b.Mover = MoverEscolta;
+            return b;
+        }
+
+        // Z: donde va; P: carril; Q: distancia que mantiene; X: donde salio; V.x: fase del zigzag.
+        void Escolta(float carril, float distancia)
+        {
+            var b = Tomar("escolta");
+            b.Z = Avance + 90f; b.X = Avance; b.P = carril; b.Q = distancia; b.V = new Vector3((float)azar.NextDouble() * 6f, 0f, 0f);
+            b.T.SetPositionAndRotation(Punto(b.Z, carril), Quaternion.identity);
             Sumar(b);
+        }
+
+        void MoverEscolta(Blanco yo, float dt)
+        {
+            yo.Z = Mathf.MoveTowards(yo.Z, Avance + yo.Q, (velocidad + 14f) * dt);
+            // Se rinde por distancia recorrida: si fuera por tiempo, a fondo se le apilaban las escoltas al jugador.
+            if (Avance - yo.X > 280f) yo.Q -= 14f * dt;
+            float x = Mathf.Clamp(yo.P + Mathf.Sin(yo.Edad * 0.9f + yo.V.x) * 4f, -MedioRio + 2f, MedioRio - 2f);
+            yo.T.SetPositionAndRotation(Punto(yo.Z, x, Mathf.Sin(yo.Edad * 4f) * 0.08f), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 0.9f + yo.V.x) * 9f));
+            if (yo.Z < Avance - 6f) Retirar(yo);
+            Estela(Punto(yo.Z - 2.6f, x, 0.05f));
+        }
+
+        Blanco NuevoNido(int lado)
+        {
+            var t = Piezas.Nodo(raiz, "Nido");
+            Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
+            Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
+            Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
+            return new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 4f, Cadencia = 2.6f, Dano = 12f, Alcance = 75f };
         }
 
         void Nido(float z, int lado)
         {
-            var t = Piezas.Nodo(raiz, "Nido", Punto(z, lado * (MedioRio + 4.5f), 0.8f));
-            Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
-            Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
-            Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
-            Sumar(new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 4f, Cadencia = 2.6f, Dano = 12f, Alcance = 75f });
+            var b = Tomar(lado > 0 ? "nido+" : "nido-");
+            b.T.position = Punto(z, lado * (MedioRio + 4.5f), 0.8f);
+            Sumar(b);
         }
 
+        Blanco NuevaUrraca()
+        {
+            var b = new Blanco { Tipo = "urraca", T = Barcaza(raiz), Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 13f, Alcance = 90f, Persistente = true, Objetivo = true };
+            b.Mover = MoverUrraca;
+            b.AlMorir = yo => { Explosion(yo.Posicion + Vector3.forward * 3f, 5f); Explosion(yo.Posicion - Vector3.forward * 3f, 4f); Hud.Cartel("LA URRACA SE HUNDE", 3f); };
+            return b;
+        }
+
+        // Z: donde va; P: cuanto falta para soltar la proxima mina.
         void Jefe()
         {
-            var t = Barcaza(raiz);
-            float z = Avance + 75f;
-            t.position = Punto(z, 0f);
-            float proximaMina = 4f;
-            jefe = new Blanco { Tipo = "urraca", T = t, Centro = new Vector3(0f, 2.2f, -3f), Radio = 2.6f, Vida = VidaDelJefe, Cadencia = 2.2f, Dano = 13f, Alcance = 90f, Persistente = true, Objetivo = true };
-            jefe.Mover = (yo, dt) =>
-            {
-                z = Mathf.MoveTowards(z, Avance + 36f, (velocidad + 8f) * dt);
-                float x = Mathf.Sin(yo.Edad * 0.45f) * 5f;
-                t.SetPositionAndRotation(Punto(z, x, Mathf.Sin(yo.Edad * 2.5f) * 0.1f), Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 8f, 0f));
-                proximaMina -= dt;
-                if (proximaMina <= 0f) { proximaMina = 4.5f; Minas.Add(new Mina { Z = z - 9f, X = x, Suelta = true }); Sembrar(Minas[Minas.Count - 1]); }
-                Estela(Punto(z - 9f, x, 0.05f));
-                if (yo.Vida < VidaDelJefe * 0.5f) { yo.Cadencia = 1.7f; if ((int)(yo.Edad * 8f) % 3 == 0) Particula(yo.Posicion, 0.6f, 2f, 1f, Vector3.up * 3f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f)); }
-            };
-            jefe.AlMorir = yo => { Explosion(yo.Posicion + Vector3.forward * 3f, 5f); Explosion(yo.Posicion - Vector3.forward * 3f, 4f); Hud.Cartel("LA URRACA SE HUNDE", 3f); };
+            jefe = Tomar("urraca");
+            jefe.Z = Avance + 75f; jefe.P = 4f;
+            jefe.T.SetPositionAndRotation(Punto(jefe.Z, 0f), Quaternion.identity);
             Sumar(jefe);
             Hud.Cartel("LA URRACA A LA VISTA: tirale al puente", 4f);
         }
 
-        // Una mina es tambien un blanco: se puede hacer explotar de lejos.
-        void Sembrar(Mina m)
+        void MoverUrraca(Blanco yo, float dt)
         {
-            var t = Piezas.Nodo(raiz, "Mina", Punto(m.Z, m.X, 0.15f));
+            yo.Z = Mathf.MoveTowards(yo.Z, Avance + 36f, (velocidad + 8f) * dt);
+            float x = Mathf.Sin(yo.Edad * 0.45f) * 5f;
+            yo.T.SetPositionAndRotation(Punto(yo.Z, x, Mathf.Sin(yo.Edad * 2.5f) * 0.1f), Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 8f, 0f));
+            yo.P -= dt;
+            if (yo.P <= 0f) { yo.P = 4.5f; Sembrar(MinaSuelta(yo.Z - 9f, x)); }
+            Estela(Punto(yo.Z - 9f, x, 0.05f));
+            if (yo.Vida < VidaDelJefe * 0.5f) { yo.Cadencia = 1.7f; if ((int)(yo.Edad * 8f) % 3 == 0) Particula(yo.Posicion, 0.6f, 2f, 1f, Vector3.up * 3f, Piezas.Mat("humo", 0.16f, 0.15f, 0.14f)); }
+        }
+
+        // Una mina es tambien un blanco: se puede hacer explotar de lejos.
+        Blanco NuevaMina()
+        {
+            var t = Piezas.Nodo(raiz, "Mina");
             Piezas.Bola(t, "Cuerpo", Vector3.zero, 0.6f, Piezas.Negro);
             for (int k = 0; k < 4; k++) Piezas.Caja(t, "Cuerno", Quaternion.Euler(0f, k * 90f, 0f) * new Vector3(0.55f, 0.3f, 0f), new Vector3(0.16f, 0.16f, 0.16f), Piezas.Acero);
             Piezas.Bola(t, "Luz", new Vector3(0f, 0.65f, 0f), 0.16f, Piezas.Luz("mina", new Color(1f, 0.2f, 0.1f), 3f));
             var b = new Blanco { Tipo = "mina", T = t, Radio = 0.8f, Vida = 2f };
-            b.Mover = (yo, dt) =>
-            {
-                t.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
-                if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
-            };
-            b.AlMorir = _ => m.Tocada = true;
+            b.Mover = MoverMina;
+            b.AlMorir = yo => ((Mina)yo.Dato).Tocada = true;
+            return b;
+        }
+
+        void Sembrar(Mina m)
+        {
+            var b = Tomar("mina");
+            b.Dato = m;
+            b.T.position = Punto(m.Z, m.X, 0.15f);
             Sumar(b);
+        }
+
+        void MoverMina(Blanco yo, float dt)
+        {
+            var m = (Mina)yo.Dato;
+            yo.T.position = Punto(m.Z, m.X, 0.15f + Mathf.Sin(yo.Edad * 3f) * 0.08f);
+            if (!m.Tocada && Avance + 2.8f >= m.Z && Avance - 2.5f <= m.Z && Mathf.Abs(Lateral - m.X) < 1.9f) { Herir(30f); Explosion(yo.Posicion, 1.6f); m.Tocada = true; Retirar(yo); }
         }
 
         int sembradas;
@@ -372,6 +419,7 @@ namespace SP.Secuencias
             QuitarHuracan();
             // Se quitan las minas que solto la barcaza y se vuelven a armar las del recorrido.
             sembradas = 0;
+            foreach (var m in Minas) if (m.Suelta) minasLibres.Push(m);
             Minas.RemoveAll(m => m.Suelta);
             foreach (var m in Minas) if (m.Z >= Avance) m.Tocada = false;
             Colocar();

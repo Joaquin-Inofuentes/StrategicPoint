@@ -121,3 +121,12 @@ La suite además reescribía `P_Soldier_Base.prefab` (campo nuevo `CuerpoDeGoap`
 Otros arreglos de esta vuelta: la primera corrida cayó con SIGSEGV en Dominio y mi paso no lo marcaba (ahora dos tandas y falla si cae); la medición ensuciaba materiales y `Registros/` (ahora los devuelve); `--guardar` duplicaba cada roja como `SIN-DUEÑA`.
 
 Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas listadas con dueña.
+
+## Portón: «repositorio sucio» (sobre `coord-total` 7f3a03f2)
+- **Causa:** `COH-CTF-04` juega en Play y Unity guardaba 7 materiales de `Materials/Vestido/` (cargados con la escena; `CtfNoGuardarMateriales` corría antes de abrirla). Con esa prueba sola: 7 archivos modificados y la prueba en verde.
+- **Arreglo** (archivo de Estandarte, `ChecksCoherencia.BanderaEnPlay.cs`): respalda los `.mat` de `Assets/` antes del tramo en Play y los devuelve al cerrar; lo anota como `[Ensucia]` en el log.
+- **Quién ensucia:** `RastroDeArchivos` compara disco y materiales marcados antes y después de cada prueba; el portón lista `archivo <- responsable` (o la etapa, si fue fuera de una prueba).
+- `RunAll` restaura sus generados (incluido `P_Soldier_Base.prefab`) también si sale por excepción; esa rama no la probé provocando una.
+- **Medido:** `porton.sh rastro2`: PORTON OK, «sin cambios nuevos», suite OK, coherencia 511 (13 rojas listadas), `ChecksTotal` 164 (13).
+- **Intermitente, de sub12:** `TOT-AMB-COSTO-OLEADA` salió roja en `rastro1` (tornado, mediana de p95 0,309 ms; tope 0,3) y verde en `rastro2`. No está en la línea base ni toqué el tope.
+- sub20 habló de 60 archivos; reproduje 7 (hay 30 materiales en esa carpeta).
