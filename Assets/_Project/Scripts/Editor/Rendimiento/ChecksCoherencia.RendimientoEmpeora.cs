@@ -11,7 +11,7 @@ namespace SP.EditorTools
         // niveles con fauna y civiles). El mismo tope de 0 B vale ahi; va aparte para que se vea cuales son.
         static readonly string[] EscenasDeSistemaNuevo =
             { "moba", "moba_tarde", "rts", "bandera_rio", "bandera_cantera", "secuencia_moto", "secuencia_lancha", "secuencia_artillero",
-              "ambiente_vias", "ambiente_temporal", "bestiario", "olas_bestiario", "galeria_vfx" };
+              "ambiente_vias", "ambiente_temporal", "bestiario", "olas_bestiario", "galeria_vfx", "horda" };
 
         [Coherencia("TOT-REN-BASURA-NUEVA")]
         public static List<string> Ren_BasuraNueva() => LeerMedicion()

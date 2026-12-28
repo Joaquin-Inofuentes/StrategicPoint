@@ -76,6 +76,7 @@ namespace SP.EditorTools
         [Coherencia("TOT-REN-BESTIARIO")] public static string Ren_Bestiario() => RevisarEscena("bestiario", true);
 
         [Coherencia("TOT-REN-MOBA-TARDE")] public static string Ren_MobaTarde() => RevisarEscena("moba_tarde", true);
+        [Coherencia("TOT-REN-HORDA")] public static string Ren_Horda() => RevisarEscena("horda", true);
         [Coherencia("TOT-REN-OLAS-BESTIARIO")] public static string Ren_OlasBestiario() => RevisarEscena("olas_bestiario", true);
         [Coherencia("TOT-REN-MENU")] public static string Ren_Menu() => RevisarEscena("menu", false);
         [Coherencia("TOT-REN-PRUEBA")] public static string Ren_Prueba() => RevisarEscena("prueba", false);
