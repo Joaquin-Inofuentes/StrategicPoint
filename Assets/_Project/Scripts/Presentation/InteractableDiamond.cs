@@ -6,7 +6,7 @@ namespace SP.Presentation
     {
         public System.Func<bool> Condicion;
         GameObject marcador;
-        Material matInterior;
+        static GameObject raizDeIconos;   // buscarla lee el nombre de cada raiz de la escena, y eso pide memoria
         bool enSuelo;   // bug #192: el rombo de la municion caida va acostado en el piso, sin girar hacia la camara
 
         public static InteractableDiamond Agregar(Transform padre, Vector3 localOffset, Color color, bool enSuelo = false, float escala = 1f)
@@ -22,18 +22,17 @@ namespace SP.Presentation
             rombo.marcador.transform.localScale = Vector3.one * escala;
             if (enSuelo) rombo.marcador.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
-            DiamondGizmo.CrearCara("Borde", rombo.marcador.transform, 0.4f, DiamondGizmo.NuevoMaterial(Color.white));
-            rombo.matInterior = DiamondGizmo.NuevoMaterial(color);
-            var interior = DiamondGizmo.CrearCara("Interior", rombo.marcador.transform, 0.28f, rombo.matInterior);
+            DiamondGizmo.CrearCara("Borde", rombo.marcador.transform, 0.4f, DiamondGizmo.NuevoMaterialCompartido(Color.white));
+            var interior = DiamondGizmo.CrearCara("Interior", rombo.marcador.transform, 0.28f, DiamondGizmo.NuevoMaterialCompartido(color));
             interior.transform.localPosition = new Vector3(0f, 0f, -0.02f);
 
             var layer = LayerMask.NameToLayer("Minimap");
             if (layer < 0) layer = 8;
             var icon = MinimapIcon.Spawn(padre, color, layer, 1.2f);
             icon.ConvertirEnRombo();
-            var root = SP.Core.RaicesDeEscena.Buscar("InteractuablesIconosRoot");
-            if (root == null) root = new GameObject("InteractuablesIconosRoot");
-            icon.transform.SetParent(root.transform, true);
+            if (raizDeIconos == null) raizDeIconos = SP.Core.RaicesDeEscena.Buscar("InteractuablesIconosRoot");
+            if (raizDeIconos == null) raizDeIconos = new GameObject("InteractuablesIconosRoot");
+            icon.transform.SetParent(raizDeIconos.transform, true);
 
             return rombo;
         }
@@ -46,15 +45,6 @@ namespace SP.Presentation
 
             var cam = SP.Core.CamaraPrincipal.Actual;
             if (cam != null && !enSuelo) marcador.transform.rotation = cam.transform.rotation;
-        }
-
-        void OnDestroy()
-        {
-            if (matInterior != null)
-            {
-                if (Application.isPlaying) Destroy(matInterior);
-                else DestroyImmediate(matInterior);
-            }
         }
     }
 }

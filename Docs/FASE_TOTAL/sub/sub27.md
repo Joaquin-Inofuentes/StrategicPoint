@@ -91,3 +91,40 @@ La medición ahora cuenta más carpetas, incluida `Tropa`. Dos corridas sobre el
 | rts | 569 | 252 y 376 |
 | bandera_rio | 465 | 340 y 173 |
 | bandera_cantera | 361 | 141 y 99 |
+
+## Tercera vuelta (permiso del coordinador para Vehicle, torreta y rombo)
+
+### En 10 palabras
+Bajó más; las tres `TOT-REN` no pueden quedar en 0.
+
+### Bytes por cuadro, criterio nuevo (código b585f066)
+| Escena | Tabla de `coord-total` | Segunda vuelta (2 corridas) | Ahora (3 corridas) |
+|---|---|---|---|
+| rts | 569 | 252 y 376 | 242, 404 y 396 |
+| bandera_rio | 465 | 340 y 173 | 202, 81 y 173 |
+| bandera_cantera | 361 | 141 y 99 | 117, 98 y 90 |
+
+La partida cambia de una corrida a otra (cuántas explosiones, si se construye un vehículo).
+
+### Qué se cambió
+- `Vehicle`: una copia de material por material de origen y por vehículo, no una por pieza.
+- Torreta: sacos y rombo con materiales compartidos; el rombo ya no busca la raíz leyendo nombres en cada alta.
+- `CaidasDeTropa` reusa sus fichas; `BanderaDirector.Comprar` reusa la pregunta; la reserva ya no pasa `false` suelto por reflexión.
+
+### Por qué no llega a 0
+La prueba pide menos de ~300 B en **toda** la ventana de 600 cuadros. Cada muerte, compra, explosión o texto nuevo pide memoria. Las líneas son las que da el profiler: señalan el método, no la instrucción.
+
+| Método | B/cuadro | Por qué queda |
+|---|---|---|
+| `LienzoNucleo.cs:20` (vía `FxMil.cs:102/131`) | hasta ~200 en río | Vfx/Mil, fuera de mi alcance |
+| `Familia_ExplosionMortero.cs:61`, `NucleoMil.cs:65`, `CatalogoDeVista.cs:149`, `KitDeAmbiente`, `ParticleMaterialFactory.cs:77` | 10 a 40 cada uno | Vfx/Mil |
+| `Familia_Aracnidos.cs:198` | 31 en río | animales (`Vida`), sin permiso |
+| `Vehicle.cs:429` y `:231`, más suscripciones al montar la tripulación (`Vehicle.cs:651`) | ~90 en RTS si se construye | construir un vehículo crea objetos; haría falta una reserva de vehículos |
+| `ActorRegistry.cs:111` desde `UnitLabelView.cs:227` y `RevivePromptView.cs:130` | 10 a 25 en bandera | barren toda la escena en cada compra (`Core`/`UI`); convendría registrar solo al nuevo |
+| `ReservaDeSoldados.cs:113`, `:200`, `:296` | 5 a 18 | al volver a encender un cuerpo; sin código del juego debajo, causa no aislada |
+| `RtsHud.cs:342`, `TextoSinBasura.cs:15` | ~13 en RTS | cadena nueva cuando cambia el texto |
+| `SoldierClasses.cs:81`, `WeaponHolder.cs:410` | 3 a 14 | equipar al soldado (`Actors`, `Combat`) |
+| Registro de `DominioDirector` y GOAP, órdenes de `CoopDeCampana`, `RetiroDeEnemigosCaidos`, `EmplazamientoDeTorreta.cs:38` | menos de 10 cada uno | textos y objetos propios de cada evento |
+
+### Cómo se probó
+Portón `--rapido` sobre b585f066: compila, suite en 0, `UNI-*` y `COH-RTS-*` en verde (30), y `COH-CTF-*` aparte en verde con 04 y 04B. Única roja fuera de la línea base: `MIL-PRE-COSTO` (tiempo; ya fallaba sin mis cambios en esta máquina).

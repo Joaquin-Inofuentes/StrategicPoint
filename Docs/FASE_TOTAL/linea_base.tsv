@@ -30,4 +30,8 @@ coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
 # hasta i78 y despues dio 3,3 a 4,3 ms tanto en ffa0161d como en 5b1f9b74 (mismo estado de maquina, dos corridas cada uno): depende de la
 # carga, no del cambio. No se toca la prueba; sub29 (limpieza de Vida) tiene que bajar el armado con margen.
 coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
+# VIDA-CIV-EMPEORA: con la tabla re-medida en a3c2f72d (30e66a9a) la Operacion con civiles de fabrica da 5,87 ms de mediana contra 5,09 de
+# referencia sin ellos: +15,3 %, apenas sobre el +15 % del plan. La prueba funciona como debe. sub25 tiene que bajar la cantidad de civiles
+# de la Operacion hasta entrar con margen, o volver a apagarlos ahi.
+coh_falla	VIDA-CIV-EMPEORA	sub25	b3fdc0e2
 tot_total	150

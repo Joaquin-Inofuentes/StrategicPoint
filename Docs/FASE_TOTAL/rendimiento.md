@@ -6,54 +6,54 @@ Todo bajo 16 ms; quince medianas empeoran contra base.
 ## Estado al 2026-12-28 (lo vigente)
 Máquina única: 4 núcleos, arranque `0952a73d`. CPU sin dibujar, Editor en Play: **no se afirman cuadros por segundo**. Todo lo que está más abajo bajo «Historial» es de mediciones anteriores y no se mezcla con esto.
 
-### Tabla versionada (41 escenas, `claude/coord-total` `88771d13`, 14:17 UTC)
-`gc_nuevos` = B por cuadro pedidos por sistemas nuevos.
+### Tabla versionada (41 escenas, `0554c5c6` = coord-total `a3c2f72d`, 2026-12-28 21:22 UTC)
+`gc_nuevos` = B por cuadro pedidos por sistemas nuevos. **De fábrica: Operación CON civiles.** Mediana de p50 0.99 veces la de la tabla de las 17:40 UTC (`f41ae561`), mismo arranque (mezcla de máquina y código). Todavía no incluye sub18 (efectos Mil/Vfx) ni la cuarta vuelta de sub27.
 
 | Escena | p50 ms | p95 ms | máx ms | gc_nuevos B | pico B | recarga ms |
 |---|---|---|---|---|---|---|
-| operacion | 5.17 | 8.29 | 28.66 | 48 | 1282290 | 10008 |
-| rts | 3.77 | 8.05 | 67.37 | 648 | 269330 | 497 |
-| derrumbe_nivel3 | 2.68 | 6.24 | 59.62 | 443 | 241446 | 855 |
-| derrumbe_nivel5 | 2.57 | 5.88 | 71.34 | 248 | 863378 | 812 |
-| bandera_rio | 3.17 | 4.67 | 10.68 | 536 | 95493 | 940 |
-| bandera_cantera | 3.23 | 4.06 | 13.36 | 778 | 90667 | 808 |
-| dominio | 2.66 | 3.89 | 35.04 | 454 | 241165 | 809 |
-| nivel5 | 2.19 | 3.80 | 56.45 | 246 | 426339 | 676 |
-| gameplay | 3.05 | 3.62 | 10.12 | 34 | 50962 | 1623 |
-| nivel3 | 2.31 | 3.34 | 30.32 | 420 | 241442 | 715 |
-| nivel4 | 2.29 | 3.21 | 23.27 | 2 | 16348 | 794 |
-| derrumbe_nivel4 | 2.24 | 3.13 | 24.25 | 0 | 16518 | 988 |
-| bruma | 2.30 | 2.73 | 23.03 | 380 | 997305 | 788 |
-| horda | 1.92 | 2.46 | 3.28 | 358 | 44527 | 907 |
-| prueba | 1.62 | 2.27 | 79.41 | 18 | 179980 | 639 |
-| zombi_n4 | 1.50 | 1.99 | 8.42 | 219 | 267756 | 657 |
-| tutorial | 1.69 | 1.97 | 4.61 | 0 | 14117 | 699 |
-| zombi_n5 | 1.32 | 1.82 | 8.31 | 333 | 4704 | 731 |
-| zombi_n2 | 1.23 | 1.64 | 5.98 | 200 | 3200 | 764 |
-| zombi_n6 | 1.32 | 1.55 | 10.79 | 216 | 8482 | 754 |
-| zombi_n3 | 1.22 | 1.52 | 15.27 | 216 | 55520 | 587 |
-| olas_estacion | 1.23 | 1.52 | 12.93 | 193 | 6466 | 455 |
-| galeria_vfx | 0.98 | 1.37 | 14.77 | 1542 | 51690 | 418 |
-| olas_playa | 1.08 | 1.34 | 20.21 | 176 | 6466 | 442 |
-| olas_represa | 1.03 | 1.31 | 15.12 | 176 | 6466 | 443 |
-| zombi_n1 | 1.12 | 1.30 | 3.47 | 200 | 160390 | 741 |
-| ambiente_temporal | 0.99 | 1.25 | 4.27 | 29 | 1600 | 345 |
-| zombi_n7 | 1.03 | 1.24 | 1.91 | 200 | 515016 | 644 |
-| moba | 0.92 | 1.16 | 2.75 | 86 | 30842 | 376 |
-| olas_bestiario | 0.99 | 1.12 | 1.96 | 176 | 3790 | 459 |
-| moba_tarde | 0.91 | 1.11 | 2.78 | 0 | 7720 | 379 |
-| ambiente_vias | 0.87 | 1.08 | 11.27 | 0 | 844 | 407 |
-| bestiario | 0.81 | 1.07 | 1.31 | 0 | 2675 | 597 |
-| secuencia_moto | 0.58 | 0.77 | 8.02 | 56 | 5932 | 506 |
-| operacion_ruta | 0.52 | 0.77 | 11.67 | 0 | 2426 | 1114 |
-| operacion_ciudad | 0.61 | 0.75 | 54.22 | 0 | 25303 | 2541 |
-| secuencia_lancha | 0.58 | 0.72 | 2.47 | 65 | 2254 | 465 |
-| operacion_cuarteles | 0.53 | 0.68 | 11.80 | 0 | 5298 | 3304 |
-| secuencia_artillero | 0.50 | 0.61 | 26.64 | 90 | 11258 | 483 |
-| menu | 0.47 | 0.57 | 1.14 | 0 | 2996 | 445 |
-| galerias | 0.32 | 0.39 | 0.63 | 4 | 3840 | 373 |
+| operacion | 5.87 | 8.93 | 111.24 | 30 | 1290562 | 10205 |
+| derrumbe_nivel3 | 2.56 | 5.64 | 51.02 | 36 | 863521 | 776 |
+| rts | 3.58 | 5.38 | 110.33 | 54 | 697782 | 661 |
+| dominio | 3.60 | 4.63 | 9.58 | 90 | 350865 | 867 |
+| derrumbe_nivel5 | 2.43 | 4.39 | 72.91 | 35 | 863968 | 776 |
+| nivel5 | 2.27 | 3.94 | 49.50 | 10 | 415784 | 677 |
+| bandera_cantera | 2.91 | 3.78 | 10.78 | 88 | 23804 | 860 |
+| gameplay | 3.10 | 3.63 | 10.24 | 1 | 50958 | 1621 |
+| bandera_rio | 2.84 | 3.63 | 8.53 | 77 | 23091 | 869 |
+| nivel3 | 2.37 | 3.62 | 23.93 | 2 | 15134 | 714 |
+| nivel4 | 2.37 | 3.30 | 25.90 | 3 | 16520 | 824 |
+| bruma | 2.41 | 3.20 | 29.59 | 56 | 227352 | 999 |
+| derrumbe_nivel4 | 2.11 | 2.58 | 21.89 | 0 | 15782 | 924 |
+| horda | 2.09 | 2.47 | 3.95 | 112 | 24772 | 1008 |
+| tutorial | 1.75 | 2.38 | 4.67 | 0 | 14505 | 548 |
+| prueba | 1.70 | 2.32 | 43.24 | 0 | 146552 | 570 |
+| zombi_n3 | 1.47 | 1.84 | 11.07 | 0 | 22627 | 608 |
+| olas_playa | 1.09 | 1.73 | 16.52 | 0 | 201028 | 454 |
+| olas_bestiario | 1.35 | 1.68 | 9.01 | 6 | 28162 | 452 |
+| zombi_n6 | 1.24 | 1.49 | 6.79 | 0 | 358815 | 707 |
+| zombi_n4 | 1.24 | 1.46 | 7.61 | 0 | 267534 | 599 |
+| olas_estacion | 1.26 | 1.46 | 12.89 | 22 | 6273 | 440 |
+| ambiente_temporal | 1.09 | 1.41 | 5.01 | 29 | 2087 | 354 |
+| zombi_n2 | 1.06 | 1.37 | 8.87 | 0 | 75538 | 751 |
+| zombi_n1 | 1.09 | 1.35 | 8.44 | 0 | 2908 | 731 |
+| zombi_n7 | 1.10 | 1.29 | 9.64 | 0 | 514894 | 640 |
+| olas_represa | 1.00 | 1.23 | 12.55 | 0 | 45246 | 475 |
+| zombi_n5 | 1.03 | 1.22 | 8.41 | 0 | 56418 | 703 |
+| bestiario | 0.89 | 1.16 | 1.71 | 0 | 2148 | 585 |
+| galeria_vfx | 0.74 | 1.16 | 53.99 | 20 | 11804 | 372 |
+| moba | 0.91 | 1.15 | 9.81 | 1 | 22162 | 334 |
+| moba_tarde | 0.92 | 1.15 | 2.81 | 0 | 7720 | 430 |
+| ambiente_vias | 0.83 | 1.05 | 4.31 | 0 | 1583 | 503 |
+| secuencia_lancha | 0.62 | 0.86 | 2.65 | 6 | 1600 | 457 |
+| operacion_ciudad | 0.64 | 0.83 | 54.81 | 0 | 25772 | 2795 |
+| secuencia_moto | 0.55 | 0.75 | 5.02 | 5 | 1640 | 504 |
+| secuencia_artillero | 0.47 | 0.57 | 2.09 | 6 | 1753 | 508 |
+| operacion_cuarteles | 0.50 | 0.57 | 11.56 | 0 | 5298 | 2467 |
+| operacion_ruta | 0.47 | 0.53 | 11.56 | 0 | 2426 | 1116 |
+| menu | 0.44 | 0.50 | 14.97 | 0 | 2996 | 421 |
+| galerias | 0.32 | 0.45 | 9.93 | 0 | 3823 | 359 |
 
-### Contra la base `2ec99a9e` (`porton.sh sub06r --rendimiento`, HEAD `8542c4c3`)
+### Contra la base `2ec99a9e` (`porton.sh sub06r --rendimiento`, HEAD `8542c4c3`, anterior a la reserva de soldados)
 36 de 36 escenas medidas en los dos; 19 repetidas con 10 pares. Cifras completas en `sub/sub06_base_vs_head.tsv`. La corrida se cortó una vez por el límite de 2 h de la sesión y se retomó con las pasadas terminadas (misma máquina y arranque).
 
 **`TOT-REN-MEDIANA` roja** (p50 > base + 15 %); ningún p95 llega a 16 ms:
@@ -75,8 +75,17 @@ Máquina única: 4 núcleos, arranque `0952a73d`. CPU sin dibujar, Editor en Pla
 
 No separé cuánto pone cada contenido nuevo (plaga, fauna, efectos y décor de Mil, civiles): es la diferencia total entre los dos commits. Salvo `rts`, son menos de 0,4 ms. `zombi_n3`, `olas_bestiario` y `galeria_vfx` se habían visto ruidosas antes (ver historial). No cambié el umbral ni la base.
 
-### Operación
-Con civiles (como sale de fábrica) p95 8,29 ms en la tabla y 7,89 contra 9,21 de la base en la corrida del portón. En 6 pares alternados sobre `29d7fddc`: p95 8,4–12,2 ms con civiles y 8,1–10,9 sin ellos. **No pasa de 16 ms.**
+### Operación, con y sin civiles (`0554c5c6`, forzados con `-civiles` / `-sinciviles`, pares alternados)
+| pasada | civiles | p50 ms | p95 ms | máx ms |
+|---|---|---|---|---|
+| 1 | con (24) | 5.62 | 9.09 | 31.48 |
+| 1 | sin | 5.55 | 8.93 | 30.50 |
+| 2 | con (24) | 6.00 | 9.67 | 110.61 |
+| 2 | sin | 4.89 | 7.27 | 106.30 |
+| 3 | con (24) | 6.42 | 10.82 | 114.72 |
+| 3 | sin | 5.34 | 8.64 | 30.40 |
+
+Peor p95 de las seis: 10.82 ms (tope 16). sub25 midió 17,4–21,1 ms en otra máquina, antes de la limpieza. **Corrección:** una versión anterior daba 8,29 ms como «con civiles»; eran sin ellos.
 
 ### Tirón de efectos Mil: arreglado
 Sobre `29d7fddc` había un cuadro de 230–280 ms (una vez) en nivel5, derrumbe 3 y 5, prueba y secuencia de artillero; sin efectos Mil daba 46–63 ms. Arreglado por sub23; sobre `88771d13` los peores cuadros son: derrumbe 3/4/5 60/24/71 ms, prueba 79, nivel5 56.

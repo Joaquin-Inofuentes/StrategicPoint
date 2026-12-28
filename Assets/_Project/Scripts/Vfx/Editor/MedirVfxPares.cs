@@ -70,7 +70,13 @@ namespace SP.EditorTools
                 if (!midiendo && cuadro >= 30 + escena.CuadrosDeAdelanto + Calentamiento) { midiendo = true; bloque = 0; enBloque = 0; Poner(true); }
                 // Campaña: la pelea se agota sola; se vuelve a plantar la escuadra junto al enemigo mas cercano cada 4 s (cae
                 // igual en bloques con y sin efectos).
-                if (midiendo && cuadro % 240 == 0 && escena.Nombre == "operacion") escena.Preparar?.Invoke();
+                if (midiendo && cuadro % 240 == 0 && escena.Nombre == "operacion")
+                {
+                    // Y los enemigos no mueren: sin esto el tiroteo se acaba y casi no quedan efectos que medir.
+                    foreach (var soldado in SP.Core.ActorRegistry.All)
+                        if (soldado != null && soldado.Team == SP.Combat.TeamId.Enemy) soldado.Health.Invulnerable = true;
+                    escena.Preparar?.Invoke();
+                }
                 if (bloque >= pares * 2) Terminar();
             }
             catch (Exception ex) { Debug.LogException(ex); SessionState.SetBool(Clave + "activo", false); EditorApplication.Exit(1); }
@@ -108,10 +114,27 @@ namespace SP.EditorTools
                 if (bucle.subSystemList[f].type == typeof(UnityEngine.PlayerLoop.Update))
                 {
                     var hijos = bucle.subSystemList[f].subSystemList.ToList();
-                    hijos.Add(new PlayerLoopSystem { type = typeof(Juego), updateDelegate = () => { if (Application.isPlaying) bot?.Invoke(); } });
+                    hijos.Add(new PlayerLoopSystem { type = typeof(Juego), updateDelegate = () => { if (!Application.isPlaying) return; bot?.Invoke(); if (midiendo) Carga(); } });
                     bucle.subSystemList[f].subSystemList = hijos.ToArray();
                 }
             PlayerLoop.SetPlayerLoop(bucle);
+        }
+
+        // Carga fija encima de la partida, igual en todos los bloques (apagados, la fachada no hace nada): la pelea sola a
+        // veces casi no produce efectos y no habia que medir. Es mas exigente que la partida pelada.
+        static int cargados;
+        static void Carga()
+        {
+            var cam = SP.Core.CamaraPrincipal.Actual;
+            if (cam == null) return;
+            int k = cargados++;
+            var t = cam.transform;
+            var centro = Physics.Raycast(t.position, t.forward, out var h, 90f, ~0, QueryTriggerInteraction.Ignore) ? h.point : t.position + t.forward * 14f;
+            var p = centro + new Vector3((k * 37 % 17) - 8f, 0.3f, (k * 53 % 13) - 6f) * 0.6f;
+            if (k % 3 == 0) SP.Vfx.Vfx.Impacto((SuperficieVfx)(k / 3 % 8), p, Vector3.up);
+            if (k % 4 == 0) SP.Vfx.Vfx.Trazador(p + Vector3.up, p + new Vector3(6f, 1f, 2f));
+            if (k % 30 == 0) SP.Vfx.Vfx.Explosion(ExplosionVfx.Media, p);
+            if (k % 90 == 45) SP.Vfx.Vfx.Habilidad(HabilidadVfx.GolpeSuelo, p, 3f);
         }
 
         // Apagado de verdad: la fachada no pide nada, no hay enganches y el nucleo no avanza ni simula particulas. Se pausa
