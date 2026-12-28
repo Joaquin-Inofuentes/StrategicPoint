@@ -139,7 +139,7 @@ namespace SP.Vida.Fauna
                 {
                     float k = 0.5f - 0.5f * Mathf.Cos(t * Mathf.PI * 2f * 0.625f);
                     p.Cuello += 8f - 36f * k; p.Cabeza += -24f * k; p.CabezaAlabeo += 15f * Marchas.Seno(t * 0.9375f); p.CabezaGiro += 26f * Marchas.Seno(t * 0.3125f + 0.25f);
-                    for (int i = 0; i < 4; i++) p.Girar("trompa" + (i + 1), -4f - 36f * k + 12f * Marchas.Seno(t * 1.25f - i * 0.18f), 14f * Marchas.Seno(t * 0.9375f - i * 0.12f));
+                    for (int i = 0; i < 4; i++) p.Girar(Nombres.De("trompa", i + 1), -4f - 36f * k + 12f * Marchas.Seno(t * 1.25f - i * 0.18f), 14f * Marchas.Seno(t * 0.9375f - i * 0.12f));
                     p.Boca += 16f * k; p.Orejas += 24f * Marchas.Seno(t * 1.25f); p.Dz += 0.08f * k;
                     p.AlzarPie(0, 0f, 0.22f * k, 0.12f * k); break;
                 }

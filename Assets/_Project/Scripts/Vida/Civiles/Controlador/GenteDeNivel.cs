@@ -117,6 +117,14 @@ namespace SP.Vida.Gente
         void Awake() => Actual = this;
         void OnDestroy() { if (Actual == this) Actual = null; RefugiosCiviles.Puntos.Clear(); }
 
+        // Objeto fijo en vez de una lambda que capture la camara: esa pedia memoria en cada repaso.
+        sealed class PorCercania : IComparer<CivilVida>
+        {
+            public Vector3 Ojo;
+            public int Compare(CivilVida a, CivilVida b) => (a.transform.position - Ojo).sqrMagnitude.CompareTo((b.transform.position - Ojo).sqrMagnitude);
+        }
+        readonly PorCercania porCercania = new PorCercania();
+
         void Update()
         {
             if (Time.unscaledTime < proximo) return;
@@ -126,7 +134,8 @@ namespace SP.Vida.Gente
             var ambiente = CivilesDeAmbiente.Actual;
             // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
-            gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
+            porCercania.Ojo = c;
+            gente.Sort(porCercania);
             for (int i = 0; i < gente.Count; i++)
             {
                 bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;

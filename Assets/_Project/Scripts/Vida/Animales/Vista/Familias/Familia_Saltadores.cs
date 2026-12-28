@@ -145,9 +145,9 @@ namespace SP.Vida.Fauna
             for (int i = 0; i < 2; i++)
             {
                 float s = i == 0 ? -1f : 1f;
-                p.Girar("cerco" + i, -abre * 0.3f, s * (5f * onda + abre * 0.4f));
-                p.Girar("tenaza" + i, 0f, -s * (6f * onda + abre));
-                p.Girar("tegmina" + i, 0f, s * (2f * onda + abre * 0.3f));
+                p.Girar(Nombres.De("cerco", i), -abre * 0.3f, s * (5f * onda + abre * 0.4f));
+                p.Girar(Nombres.De("tenaza", i), 0f, -s * (6f * onda + abre));
+                p.Girar(Nombres.De("tegmina", i), 0f, s * (2f * onda + abre * 0.3f));
             }
             p.Girar("cola", 5f * onda + abre * 0.4f);
             p.Girar("hoja", 4f * onda, 0f, 6f * onda);
@@ -170,7 +170,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 2; i++)
                     {
                         float s = i == 0 ? -1f : 1f;
-                        p.Girar("ala" + i, 0f, s * 16f * frote, s * (38f + 6f * frote));
+                        p.Girar(Nombres.De("ala", i), 0f, s * 16f * frote, s * (38f + 6f * frote));
                     }
                     p.Girar("abdomen", 6f * Seno(t * 1.875f + 0.25f));
                     p.Girar("cola", 10f * frote);
@@ -185,7 +185,7 @@ namespace SP.Vida.Fauna
                         float fase = t * 1.25f + i * 0.5f;
                         p.AlzarPie(i, 0f, 0.3f * Pulso(fase), 0.28f * Seno(fase + 0.25f));
                         p.AlzarPie(4 + i, 0f, 0.35f * Pulso(t * 0.625f + i * 0.5f), -0.3f * Pulso(t * 0.625f + i * 0.5f));
-                        p.Girar("cerco" + i, 12f * Seno(t * 1.25f), (i == 0 ? -1f : 1f) * 10f * Seno(t * 0.625f));
+                        p.Girar(Nombres.De("cerco", i), 12f * Seno(t * 1.25f), (i == 0 ? -1f : 1f) * 10f * Seno(t * 0.625f));
                     }
                     break;
                 }
@@ -197,8 +197,8 @@ namespace SP.Vida.Fauna
                     p.PinzaAlza = 42f * zarpa - 6f; p.Pinza = 8f * Seno(t * 1.25f) + 28f * zarpa;
                     for (int i = 0; i < 2; i++)
                     {
-                        p.Girar("brazo" + i + "_b", -28f * zarpa);
-                        p.Girar("ala" + i, 0f, 0f, (i == 0 ? -1f : 1f) * 18f * zarpa);
+                        p.Girar(Nombres.De("brazo", i, "_b"), -28f * zarpa);
+                        p.Girar(Nombres.De("ala", i), 0f, 0f, (i == 0 ? -1f : 1f) * 18f * zarpa);
                     }
                     p.Girar("abdomen", -8f * mecer);
                     break;
@@ -239,7 +239,7 @@ namespace SP.Vida.Fauna
                     p.AlzarPie(1, -0.28f * der, (0.4f + 0.12f * tiron) * der, (0.25f + 0.18f * tiron) * der);
                     p.Girar("antenaI", (30f + 10f * tiron) * izq, 24f * izq);
                     p.Girar("antenaD", (30f + 10f * tiron) * der, -24f * der);
-                    for (int i = 0; i < 2; i++) p.Girar("cerco" + i, 9f * Seno(t * 0.9375f + i * 0.5f));
+                    for (int i = 0; i < 2; i++) p.Girar(Nombres.De("cerco", i), 9f * Seno(t * 0.9375f + i * 0.5f));
                     break;
                 }
                 case "abrir_pinzas_caudales":   // arquea el abdomen sobre el lomo y abre y cierra las pinzas
@@ -251,7 +251,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 2; i++)
                     {
                         float s = i == 0 ? -1f : 1f;
-                        p.Girar("tenaza" + i, 10f * sube, -s * (10f + 18f * chasca));
+                        p.Girar(Nombres.De("tenaza", i), 10f * sube, -s * (10f + 18f * chasca));
                     }
                     break;
                 }

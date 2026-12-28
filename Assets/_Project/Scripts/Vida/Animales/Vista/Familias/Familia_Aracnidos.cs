@@ -196,13 +196,13 @@ namespace SP.Vida.Fauna
         static void Palpo(Postura p, int i, float alza, float abre, float codo = 0f)
         {
             float s = i == 0 ? -1f : 1f;
-            p.Girar("brazo" + i + "_a", -alza, s * abre);
-            p.Girar("brazo" + i + "_b", -codo);
+            p.Girar(Nombres.De("brazo", i, "_a"), -alza, s * abre);
+            p.Girar(Nombres.De("brazo", i, "_b"), -codo);
         }
 
         static void Metasoma(Postura p, float curva, float lado)
         {
-            for (int i = 1; i <= 5; i++) p.Girar("aguijon" + i, curva, lado);
+            for (int i = 1; i <= 5; i++) p.Girar(Nombres.De("aguijon", i), curva, lado);
         }
 
         // Lleva el pie k a un punto dado desde su cadera: elevacion y azimut (0 = al costado, + adelante) en grados, y cuanto se estira la pata.
@@ -248,7 +248,7 @@ namespace SP.Vida.Fauna
                 float s = i == 0 ? -1f : 1f;
                 Palpo(p, i, alza + 8f * onda * s, abre + 5f * onda, -6f * onda * s);
                 if (f.Id == Amblipigio) Latigo(p, i, (marcha ? 18f : 8f) * onda * s + abre * 0.6f, 7f * onda + alza * 0.4f, 6f * onda * s);
-                if (f.Id == Solifugo) p.Girar("quelicero" + i, -alza * 0.35f + 5f * onda * s, s * abre * 0.4f);
+                if (f.Id == Solifugo) p.Girar(Nombres.De("quelicero", i), -alza * 0.35f + 5f * onda * s, s * abre * 0.4f);
             }
             if (clip != SP.Vida.Clips.Morir) p.Girar("abdomen", 4f * onda);
             if (f.Id == Escorpion) Metasoma(p, p.Cola * 0.25f, p.ColaGiro * 0.2f + 2f * onda);
@@ -258,9 +258,9 @@ namespace SP.Vida.Fauna
         static void Latigo(Postura p, int i, float barre, float sube, float punta)
         {
             float s = i == 0 ? -1f : 1f;
-            p.Girar("latigo" + i + "_1", 0f, -s * barre, s * sube);
-            p.Girar("latigo" + i + "_2", 0f, -s * barre * 0.5f, s * punta);
-            p.Girar("latigo" + i + "_3", 0f, -s * barre * 0.4f, s * punta);
+            p.Girar(Nombres.De("latigo", i, "_1"), 0f, -s * barre, s * sube);
+            p.Girar(Nombres.De("latigo", i, "_2"), 0f, -s * barre * 0.5f, s * punta);
+            p.Girar(Nombres.De("latigo", i, "_3"), 0f, -s * barre * 0.4f, s * punta);
         }
 
         public override void Gesto(FichaAnimal f, string clip, float t, Postura p)
@@ -335,8 +335,8 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 2; i++)
                     {
                         float s = i == 0 ? -1f : 1f, a = Seno(t * 1.5625f + i * 0.5f);
-                        p.Girar("quelicero" + i, 16f * a, s * 7f * a);
-                        p.Girar("unia" + i, 22f - 22f * a);
+                        p.Girar(Nombres.De("quelicero", i), 16f * a, s * 7f * a);
+                        p.Girar(Nombres.De("unia", i), 22f - 22f * a);
                         Palpo(p, i, 32f + 14f * Seno(t * 0.9375f + i * 0.5f), 8f, 12f * a);
                         p.AlzarPie(i, 0f, 0.26f + 0.08f * Seno(t * 0.9375f + i * 0.5f), 0.12f);
                     }
