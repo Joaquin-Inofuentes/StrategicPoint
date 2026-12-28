@@ -118,6 +118,8 @@ namespace SP.EditorTools
                 PartidaGuardada.ModoPrueba = true;
                 empezoReal = EditorApplication.timeSinceStartup;
                 if (Pendientes().Count > 0) { Cargar(Pendientes()[0]); return; }
+                // La escena con la que arranca Play no avisa que se cargo: la primera partida se carga como desde el menu.
+                if (Arg(SP.Horda.HordaActiva.Argumento, null) != null) { cuadroDeCarga = Time.frameCount; SP.Horda.HordaActiva.Jugar(Arg(SP.Horda.HordaActiva.Argumento, null)); return; }
             }
             // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada durante la corrida.
             foreach (var c in Camera.allCameras)
