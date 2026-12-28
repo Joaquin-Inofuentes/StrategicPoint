@@ -84,7 +84,7 @@ namespace SP.Mil.Fx.Vista
             var centro = new Vector3(0f, p.Alto, 0f);
             if (p.Patron == "nucleo") { pos = centro; vel = Vector3.zero; return; }
             if (!p.Patron.StartsWith("piel:")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            string modo = p.Patron.Substring(5);
+            string modo = Desde(p.Patron, 5);
             float fase = n <= 1 ? 0f : i / (n - 1f);
             Vector3 q;
             switch (modo)
@@ -110,7 +110,7 @@ namespace SP.Mil.Fx.Vista
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
             var t = new List<(Vector3 a, Vector3 b)>();
-            for (int j = 0; j < p.Cuenta; j++) Filamento(p.Patron.Substring(7), j, p.Cuenta, fase, t);
+            for (int j = 0; j < p.Cuenta; j++) Filamento(Desde(p.Patron, 7), j, p.Cuenta, fase, t);
             var c = new Vector3(0f, p.Alto, 0f);
             foreach (var (a, b) in t)
                 l.Rayo(m.Punto(c + a * p.Radio), m.Punto(c + b * p.Radio), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);

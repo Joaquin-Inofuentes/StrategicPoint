@@ -28,13 +28,25 @@ namespace SP.Mil.Fx.Vista
             return true;
         }
 
+        // Leer el foco y copiar el paso se hace una vez: hacerlo en cada pulso era basura.
+        static readonly System.Collections.Generic.Dictionary<PasoFx, (Vector3, PasoFx)> focos = new System.Collections.Generic.Dictionary<PasoFx, (Vector3, PasoFx)>();
+        static bool SinFoco(PasoFx p, out Vector3 foco, out PasoFx copia)
+        {
+            if (!focos.TryGetValue(p, out var x))
+            {
+                copia = null;
+                if (Foco(p.Patron, out var leido, out var resto)) { copia = p.Copia(); copia.Patron = resto; }
+                focos[p] = x = (leido, copia);
+            }
+            foco = x.Item1; copia = x.Item2;
+            return copia != null;
+        }
+
         public override void Pintar(ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase)
         {
             // Las cintas usan el foco como destino (ver Camino), no como origen.
-            if (p.Tipo == TipoDePaso.Cinta || !Foco(p.Patron, out var foco, out var resto)) { base.Pintar(l, f, p, pedido, fase); return; }
+            if (p.Tipo == TipoDePaso.Cinta || !SinFoco(p, out var foco, out var copia)) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
-            var copia = p.Copia();
-            copia.Patron = resto;
             var movido = new PedidoFx(m.Punto(foco), pedido.Normal, pedido.Escala, pedido.Tinte, pedido.Sigue, pedido.Variacion + IndiceDe(f, p) * 131);
             base.Pintar(l, f, copia, movido, fase);
         }
@@ -42,7 +54,7 @@ namespace SP.Mil.Fx.Vista
         // "tiro": parabola desde (0, Alto, 0) hasta el foco, con flecha Subida.
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
-            if (p.Forma != "tiro" || !Foco(p.Patron, out var fin, out _)) return base.Camino(p, copia, t);
+            if (p.Forma != "tiro" || !SinFoco(p, out var fin, out _)) return base.Camino(p, copia, t);
             var r = Vector3.Lerp(new Vector3(0f, p.Alto, 0f), fin, t);
             r.y += 4f * p.Subida * t * (1f - t);
             return r;

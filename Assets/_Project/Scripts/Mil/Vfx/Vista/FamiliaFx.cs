@@ -268,6 +268,15 @@ namespace SP.Mil.Fx.Vista
             }
         }
 
+        // Subcadenas de patrones y formas, guardadas: se pedian por cada particula y Substring crea una cadena nueva.
+        static readonly System.Collections.Generic.Dictionary<(string, int, int), string> trozos = new System.Collections.Generic.Dictionary<(string, int, int), string>();
+        protected static string Desde(string s, int inicio) => Desde(s, inicio, s.Length - inicio);
+        protected static string Desde(string s, int inicio, int largo)
+        {
+            if (!trozos.TryGetValue((s, inicio, largo), out var t)) trozos[(s, inicio, largo)] = t = s.Substring(inicio, largo);
+            return t;
+        }
+
         static readonly Vector3[] puntos = new Vector3[24];   // prestado: el lienzo que lo guarde, lo copia
 
         void Cintas(ILienzoFx l, PasoFx p, in MarcoFx m, Color color, ref AzarFx azar)

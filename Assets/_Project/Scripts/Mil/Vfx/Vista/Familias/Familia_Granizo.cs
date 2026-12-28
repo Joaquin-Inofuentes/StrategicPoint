@@ -65,7 +65,7 @@ namespace SP.Mil.Fx.Vista
             if (!patron.StartsWith("g_")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
             float u = (i + 0.5f) / n;
-            var d = Donde(patron.Substring(2), u, i, ref azar);
+            var d = Donde(Desde(patron, 2), u, i, ref azar);
             return d;
         }
 

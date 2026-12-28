@@ -60,7 +60,7 @@ namespace SP.Mil.Fx.Vista
             var patron = p.Patron;
             if (patron == "boca") { vel = (new Vector3(0.3f, 1f, 0f) + ruido).normalized * v; return; }
             bool rebote = patron.StartsWith("rebote_");
-            if (rebote) patron = patron.Substring(7);
+            if (rebote) patron = Desde(patron, 7);
             Vector3 d;
             switch (patron)
             {

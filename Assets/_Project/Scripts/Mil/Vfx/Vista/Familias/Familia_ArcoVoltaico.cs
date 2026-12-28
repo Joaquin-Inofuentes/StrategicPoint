@@ -103,7 +103,7 @@ namespace SP.Mil.Fx.Vista
             bool postes = p.Patron.StartsWith("postes:"), puntas = p.Patron.StartsWith("puntas:");
             if (!postes && !puntas) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
             var pies = new List<Vector3>(); var h = new List<float>();
-            Postes(p.Patron.Substring(7), pies, h);
+            Postes(Desde(p.Patron, 7), pies, h);
             if (postes)
             {
                 int j = i % pies.Count, k = i / pies.Count;
@@ -125,7 +125,7 @@ namespace SP.Mil.Fx.Vista
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
             var t = new List<(Vector3 a, Vector3 b)>();
-            Tramos(p.Patron.Substring(6), fase, t);
+            Tramos(Desde(p.Patron, 6), fase, t);
             foreach (var (a, b) in t)
                 l.Rayo(m.Punto(a * p.Radio), m.Punto(b * p.Radio), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
         }

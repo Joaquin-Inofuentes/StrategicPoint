@@ -97,7 +97,7 @@ namespace SP.Mil.Fx.Vista
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
             if (!p.Forma.StartsWith("pua_")) return base.Camino(p, copia, t);
-            var modo = p.Forma.Substring(4);
+            var modo = Desde(p.Forma, 4);
             var d = Brazo(modo, copia, Mathf.Max(3, p.Lados), out float largo);
             if (modo == "torcida") d = Plano(copia * Tau / p.Cuenta + t * 1.8f) + new Vector3(0f, t * 0.9f, 0f);
             return d * (p.Radio * largo * (0.15f + 0.85f * t));

@@ -80,7 +80,7 @@ namespace SP.Mil.Fx.Vista
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             if (!p.Patron.StartsWith("anillo:")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            string modo = p.Patron.Substring(7);
+            string modo = Desde(p.Patron, 7);
             float momento = i / (float)n;
             int elegido = 0; float mejor = 9f;
             for (int k = 0; k < p.Lados; k++)

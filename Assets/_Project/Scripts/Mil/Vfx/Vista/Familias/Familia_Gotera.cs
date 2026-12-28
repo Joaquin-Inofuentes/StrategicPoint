@@ -97,7 +97,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (!patron.StartsWith("fuente:")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
-            return Fuente(patron.Substring(7), i, n, p.Giro) / Mathf.Max(0.01f, p.Radio);
+            return Fuente(Desde(patron, 7), i, n, p.Giro) / Mathf.Max(0.01f, p.Radio);
         }
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)

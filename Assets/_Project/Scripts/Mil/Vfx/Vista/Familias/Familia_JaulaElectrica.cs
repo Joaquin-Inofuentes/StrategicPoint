@@ -81,7 +81,7 @@ namespace SP.Mil.Fx.Vista
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             if (!p.Patron.StartsWith("nodos:")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            var t = Aristas(p.Patron.Substring(6), n <= 1 ? 0f : i / (n - 1f));
+            var t = Aristas(Desde(p.Patron, 6), n <= 1 ? 0f : i / (n - 1f));
             var arista = t[i % t.Count];
             pos = ((i / t.Count) % 2 == 0 ? arista.a : arista.b) * p.Radio;
             vel = azar.EnEsfera() * p.Velocidad;
@@ -92,7 +92,7 @@ namespace SP.Mil.Fx.Vista
             if (p.Tipo != TipoDePaso.Rayo) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
-            foreach (var (a, b) in Aristas(p.Patron.Substring(6), fase))
+            foreach (var (a, b) in Aristas(Desde(p.Patron, 6), fase))
                 l.Rayo(m.Punto(a * p.Radio), m.Punto(b * p.Radio), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
         }
     }

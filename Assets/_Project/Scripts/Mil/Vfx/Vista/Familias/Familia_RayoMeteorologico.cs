@@ -138,7 +138,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (!patron.StartsWith("r_")) return base.EnPatron(p, patron, i, n, ref azar, out fuera);
             fuera = new Vector3(1f, 0f, 0f);
-            var modo = patron.Substring(2);
+            var modo = Desde(patron, 2);
             if (modo == "arana") return Plano(i * Tau / n) * 1.3f;
             return Impacto(modo, i % Mathf.Max(1, n), out _);
         }
