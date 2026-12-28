@@ -491,8 +491,8 @@ namespace SP.EditorTools
                 double p95 = N(9) - N(8);
                 if (p95 > 0.5) fallas.Add($"{id}: el p95 del cuadro sube {p95:F2} ms (tope 0,5)");
                 UnityEngine.Debug.Log($"[Coherencia] TOT-VFX-COSTO {id}: {mediana:F3} ms [{bajo:F3} ; {alto:F3}], {c[2]} pares");
-                // Guarda contra una medicion vacia: particulas en algun cuadro y, con el catalogo Mil, efectos suyos activos.
-                if (N(10) < 5 || (c[1] == "con_mil" && N(12) < 1)) fallas.Add($"{id}: casi sin efectos ({c[10]} % de cuadros con particulas, {c[12]} mil), no prueba nada");
+                // Guarda contra una medicion vacia: particulas casi siempre (la herramienta pone carga fija) y, con Mil, efectos suyos.
+                if (N(10) < 90 || (c[1] == "con_mil" && N(12) < 1)) fallas.Add($"{id}: casi sin efectos ({c[10]} % de cuadros con particulas, {c[12]} mil), no prueba nada");
                 if (bajo > 0.5) fallas.Add($"{id}: los efectos suman {mediana:F2} ms [{bajo:F2} ; {alto:F2}] (tope 0,5)");
                 else if (alto > 0.5) fallas.Add($"{id}: no se distingue del tope: {mediana:F2} ms [{bajo:F2} ; {alto:F2}]");
             }
