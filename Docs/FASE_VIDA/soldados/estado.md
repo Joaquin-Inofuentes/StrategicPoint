@@ -36,3 +36,7 @@ La unificación la coordina `session_017qTinJPYCNwHM1SZSHo6Gm`.
 
 ### Sin verificar
 - `RepartoEnNivel` (integración, apagada de fábrica) nunca se probó en una partida.
+
+### Regresión de edición (60 tipos, `reg-edicion`)
+- En verde: ARENA 60/60, DISTINTOS 60/60, ANIM, CATALOGO, CLASES, CONTROL, MVC, POOL, CONTEO.
+- **Fallan:** ARENA-CRUZ, 1 de 3540 (el hecho de `apoyo-06` también lo cumple `mando-06`); COSTO, 64 materiales compartidos (tope 32).
