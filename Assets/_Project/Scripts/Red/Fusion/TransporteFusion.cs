@@ -1,9 +1,10 @@
 #if SP_FUSION
-// Adaptador de Photon Fusion 2 (Docs/ACTIVAR_PHOTON.md). Apagado hasta que exista el SDK: se escribio contra la API 2.x sin poder
-// compilarlo. Fusion se usa solo como transporte (datos fiables): la sesion, los comandos y la replicacion son los de SesionEnRed.
+// Adaptador de Photon Fusion 2 (Docs/ACTIVAR_PHOTON.md): solo compila con el SDK instalado (Tools/Online/instalar_photon.sh).
+// Fusion se usa solo como transporte (datos fiables): la sesion, los comandos y la replicacion son los de SesionEnRed.
 using System;
 using System.Collections.Generic;
 using Fusion;
+using Fusion.Photon.Realtime;
 using Fusion.Sockets;
 using UnityEngine;
 
@@ -18,6 +19,8 @@ namespace SP.Red
 
     public sealed class TransporteFusion : MonoBehaviour, INetworkRunnerCallbacks, ITransporte
     {
+        // Redes que bloquean UDP: "-redwss" manda todo por el relay de Photon con WebSocket seguro (y el proxy de HTTPS_PROXY, si hay).
+        static bool PorWebSocket => Array.IndexOf(Environment.GetCommandLineArgs(), "-redwss") >= 0;
         static readonly ReliableKey Clave = ReliableKey.FromInts(0x53, 0x50, 0, 0);
         readonly Queue<Paquete> entrada = new Queue<Paquete>();
         readonly Dictionary<int, PlayerRef> pares = new Dictionary<int, PlayerRef>();
@@ -45,7 +48,17 @@ namespace SP.Red
             runner.AddCallbacks(this);
             try
             {
-                var r = await runner.StartGame(new StartGameArgs { GameMode = modo, SessionName = Codigo, PlayerCount = IdsDeJugador.Maximo, EnableClientSessionCreation = false });
+                var args = new StartGameArgs { GameMode = modo, SessionName = Codigo, PlayerCount = IdsDeJugador.Maximo, EnableClientSessionCreation = false, IsVisible = false };
+                if (PorWebSocket)
+                {
+                    var a = PhotonAppSettings.Global.AppSettings.GetCopy();
+                    a.Protocol = ExitGames.Client.Photon.ConnectionProtocol.WebSocketSecure;
+                    string proxy = Environment.GetEnvironmentVariable("HTTPS_PROXY");
+                    if (!string.IsNullOrEmpty(proxy)) a.ProxyServer = new Uri(proxy).Authority;
+                    args.CustomPhotonAppSettings = a;
+                    args.DisableNATPunchthrough = true;
+                }
+                var r = await runner.StartGame(args);
                 if (!r.Ok) Fallar("No se pudo conectar: " + r.ShutdownReason);
             }
             catch (Exception e) { Fallar("No se pudo conectar: " + e.Message); }
