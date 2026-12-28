@@ -18,9 +18,9 @@ namespace SP.EditorTools
     public static partial class ChecksCoherencia
     {
         const float PasoDeArena = 0.1f, DisparoCada = 0.3f, SegundosDeArena = 75f;
-        // Juegos de arenas. Con SELECCION y SELECCION2 se eligen respuestas y mecanicas. VALIDACION no se usa para elegir nada y de ella sale el
-        // conteo oficial (D2 y D3): otras distancias, barricada y columna en otro lugar, y otra semilla. SELECCION2 fue la validacion hasta el
-        // 2026-12-28: desde que se vieron sus resultados ya no vale para validar; la nueva quedo fijada en un commit anterior a medirla.
+        // Juegos de arenas. Con SELECCION, SELECCION2 y SELECCION3 se eligen respuestas y mecanicas. VALIDACION no se usa para elegir nada y de ella
+        // sale el conteo oficial (D2 y D3): otras distancias, barricada y columna en otro lugar, y otra semilla. Una validacion ya vista pasa a
+        // seleccion (2 fue validacion y dio 100 de 112; 3 dio 88 de 112); la siguiente queda fijada en un commit anterior a medirla.
         sealed class Juego
         {
             public float[] Distancias; public float Lado; public int Semilla;
@@ -28,7 +28,8 @@ namespace SP.EditorTools
         }
         static readonly Juego Seleccion = new Juego { Distancias = new[] { 3f, 9f, 16f }, Lado = 1f, Semilla = 0 };
         static readonly Juego Seleccion2 = new Juego { Distancias = new[] { 6f, 11f, 17f }, Lado = -1f, Semilla = 41 };
-        static readonly Juego Validacion = new Juego { Distancias = new[] { 5f, 12f, 15f }, Lado = -1f, Semilla = 97, Pilar = new Vector2(3f, 2.5f), Barrera = new Vector2(-0.5f, 7f) };
+        static readonly Juego Seleccion3 = new Juego { Distancias = new[] { 5f, 12f, 15f }, Lado = -1f, Semilla = 97, Pilar = new Vector2(3f, 2.5f), Barrera = new Vector2(-0.5f, 7f) };
+        static readonly Juego Validacion = new Juego { Distancias = new[] { 4f, 10f, 18f }, Lado = 1f, Semilla = 173, Pilar = new Vector2(2f, 4.5f), Barrera = new Vector2(-2f, 6f) };
         static Juego juego = Seleccion;
         static Vector3 Columna => new Vector3(juego.Pilar.x * juego.Lado, 0f, juego.Pilar.y);   // el reparo de la arena, igual para los dos bots
 
