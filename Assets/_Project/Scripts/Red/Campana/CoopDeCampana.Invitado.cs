@@ -3,6 +3,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using SP.Actors;
+using SP.Campana;
+using SP.Dominio;
+using SP.Tropa;
 using SP.Combat;
 using SP.Core;
 using SP.Mision;
@@ -108,6 +111,7 @@ namespace SP.Red
         // Los demas se mueven entre la foto anterior y la ultima.
         void CierreDeInvitado(float dt)
         {
+            var camara = CamaraPrincipal.Actual;
             for (int k = cuerpos.Count - 1; k >= 0; k--)
             {
                 var c = cuerpos[k];
@@ -116,7 +120,10 @@ namespace SP.Red
                 c.Avance = Mathf.Min(1f, c.Avance + dt / c.Duracion);
                 var antes = c.T.position;
                 c.T.SetPositionAndRotation(Vector3.LerpUnclamped(c.Desde, c.Hasta, c.Avance), Quaternion.Slerp(c.GiroDesde, c.GiroHasta, c.Avance));
-                if (!c.T.gameObject.activeSelf) continue;
+                if (c.Civil == null && c.Animal == null) continue;
+                bool cerca = camara == null || (camara.transform.position - c.T.position).sqrMagnitude < PobladorDeMision.RadioDeActividad * PobladorDeMision.RadioDeActividad;
+                if (c.T.gameObject.activeSelf != cerca) c.T.gameObject.SetActive(cerca);
+                if (!cerca) continue;
                 if (c.Civil != null) c.Civil.MostrarReplica(c.Clip, Vector3.Distance(antes, c.T.position), dt);
                 else if (c.Animal != null) c.Animal.MostrarReplica(c.Clip, Vector3.Distance(antes, c.T.position), dt);
             }
@@ -134,6 +141,7 @@ namespace SP.Red
                 {
                     if (deCarga == carga) return;
                     carga = deCarga; preparada = false;
+                    MisionActiva.Elegir(Libreta.Por(r.ReadInt16()));
                     SceneLoader.CargarDirecto(r.ReadString());
                     return;
                 }
@@ -157,7 +165,7 @@ namespace SP.Red
                 case E.Bajas:
                     int b = r.ReadUInt16();
                     for (int k = 0; k < b; k++)
-                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { ido.T.gameObject.SetActive(false); Destroy(ido.T.gameObject); }
+                        if (porNumero.TryGetValue(r.ReadUInt16(), out var ido) && ido.T != null) { if (ido == miCuerpo) miCuerpo = null; ido.T.gameObject.SetActive(false); Destroy(ido.T.gameObject); }
                     break;
                 case E.Cambios: catalogo.Aplicar(r); break;
                 case E.Tiros:
@@ -241,12 +249,12 @@ namespace SP.Red
         {
             ushort numero = r.ReadUInt16(); int clave = r.ReadInt32(); byte clase = r.ReadByte(); bool soldado = clase == 0;
             string nombre = r.ReadString(); Vector3 lugar = Leer(r); float rumbo = r.ReadSingle();
-            string mostrado = ""; TeamId bando = TeamId.Enemy; RoleType rol = RoleType.Enemy; WeaponKind arma = WeaponKind.Rifle; byte especial = 0;
+            string mostrado = ""; TeamId bando = TeamId.Enemy; RoleType rol = RoleType.Enemy; WeaponKind arma = WeaponKind.Rifle; byte especial = 0; var claseDeTropa = ClaseDeTropa.SinDefinir;
             if (soldado) mostrado = r.ReadString();
             if (soldado) { bando = (TeamId)r.ReadByte(); rol = (RoleType)r.ReadByte(); }
             int vida = r.ReadUInt16();
             string clip = "";
-            if (soldado) { arma = (WeaponKind)r.ReadByte(); especial = r.ReadByte(); } else clip = r.ReadString();
+            if (soldado) { arma = (WeaponKind)r.ReadByte(); especial = r.ReadByte(); claseDeTropa = (ClaseDeTropa)r.ReadByte(); } else clip = r.ReadString();
             if (porNumero.ContainsKey(numero)) return;   // ya la tenia: el alta general se repite cuando entra otro
 
             var t = clave != 0 ? catalogo.Buscar(clave) : null;
@@ -258,10 +266,12 @@ namespace SP.Red
                 if (s == null) { Debug.LogWarning($"[Red] sin molde para {nombre} ({bando}, {rol})"); return; }
                 bool deEscena = t != null;
                 s.gameObject.name = nombre;
+                s.Clase = claseDeTropa;
                 if (!deEscena || s.DisplayName != mostrado || s.Team != bando || s.Role != rol) s.Configure(mostrado, bando, rol, vida);
                 s.Bootstrap();
                 if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
                 if (especial > 0 && especial <= Especiales.Length && Especiales[especial - 1].tiene(s) == null) { Especiales[especial - 1].poner(s); s.gameObject.name = nombre; }
+                if (!deEscena) FabricaDeSoldados.Equipar(s);
                 s.Health.Initialize(s.Id, vida);
                 Equipar(s, arma);
                 c.Soldado = s; t = s.transform;
@@ -302,6 +312,11 @@ namespace SP.Red
                     var d = raiz.GetComponentInChildren<DirectorDeNivelBase>(true);
                     if (d != null && d.prefabEnemigo != null) return d.prefabEnemigo;
                 }
+            }
+            foreach (var raiz in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                var d = bando == TeamId.Player ? raiz.GetComponentInChildren<DominioDirector>(true) : null;
+                if (d != null && d.prefabAliado != null) return d.prefabAliado;
             }
             Soldier respaldo = null;
             foreach (var s in ActorRegistry.All)
@@ -369,6 +384,7 @@ namespace SP.Red
             }
             int vida = r.ReadUInt16();
             var arma = c.Soldado != null ? (WeaponKind)r.ReadByte() : WeaponKind.Rifle;
+            byte caida = c.Soldado != null ? r.ReadByte() : (byte)0;
             if (c.T == null) return;
 
             bool primera = !c.ConFoto || (lugar - c.T.position).sqrMagnitude > 64f;
@@ -377,13 +393,16 @@ namespace SP.Red
             c.Duracion = Mathf.Clamp(ahora - c.UltimaFoto, TicDeFoto, 0.15f);
             c.UltimaFoto = ahora; c.Avance = 0f; c.ConFoto = true; c.Banderas = f;
 
+            // Los seres se duermen lejos de la camara de cada uno, no de la del anfitrion (CierreDeInvitado).
             bool activo = (f & F.Activo) != 0;
-            if (c.T.gameObject.activeSelf != activo) c.T.gameObject.SetActive(activo);
+            if ((c.Soldado != null || c.Vehiculo != null) && c.T.gameObject.activeSelf != activo) c.T.gameObject.SetActive(activo);
             if (c.Vehiculo != null) { c.Vehiculo.ReplicarVida(vida); return; }
             if (c.Soldado == null) { c.Salud.Replicar(vida); return; }
 
             var s = c.Soldado;
             CopiarVida(s, vida);
+            s.RestoDeCaida = caida == 0 || caida == MurioDeVerdad ? -1f : (caida - 1) / 10f;
+            if (caida == MurioDeVerdad && !s.Health.MuerteDefinitiva) s.Health.MorirDeVerdad();
             if (c == miCuerpo) return;
             s.Motor.SetCrouching((f & F.Agachado) != 0);
             s.Motor.SetRunning((f & F.Corre) != 0);

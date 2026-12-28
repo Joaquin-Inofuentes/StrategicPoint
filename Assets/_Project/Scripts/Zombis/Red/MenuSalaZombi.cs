@@ -29,7 +29,7 @@ namespace SP.Zombis
 
         public SesionEnRed Sesion_ => Sesion.Red;
 
-        public static MenuSalaZombi Abrir(Transform raiz, Button modelo)
+        public static MenuSalaZombi Abrir(Transform raiz, Button modelo, int partida = 1)
         {
             var fondo = new GameObject(Nombre, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
@@ -38,6 +38,7 @@ namespace SP.Zombis
             fondo.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
             var m = fondo.AddComponent<MenuSalaZombi>();
             m.modelo = modelo;
+            m.Partida = partida;
             m.Armar();
             return m;
         }
@@ -106,7 +107,7 @@ namespace SP.Zombis
         public void Cambiar()
         {
             Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? CampanaEnRed.Primera
-                : Partida == CampanaEnRed.Primera + CampanaEnRed.Cantidad - 1 ? 1 : Partida + 1;
+                : CampanaEnRed.Valida(Partida) ? (CampanaEnRed.Siguiente(Partida) > 0 ? CampanaEnRed.Siguiente(Partida) : 1) : Partida + 1;
             Sesion.Red?.Elegir(Partida);
             Refrescar();
         }

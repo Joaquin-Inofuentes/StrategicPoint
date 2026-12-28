@@ -4,6 +4,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using SP.Actors;
+using SP.Campana;
 using SP.Combat;
 using SP.Core;
 using SP.Enemigos;
@@ -97,7 +98,7 @@ namespace SP.Red
             SceneManager.sceneLoaded += c.AlCargar;
             GameLog.Line($"[Red] empieza la campana en cooperativo, puesto {c.red.JugadorLocal}");
             while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
-            if (c.red.EsAnfitrion) SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo));
+            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
             return c;
         }
 

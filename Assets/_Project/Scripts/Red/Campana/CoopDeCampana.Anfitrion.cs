@@ -4,6 +4,7 @@ using System.IO;
 using UnityEngine;
 using SP.Actors;
 using SP.Ai;
+using SP.Campana;
 using SP.Combat;
 using SP.Core;
 using SP.Mision;
@@ -21,6 +22,7 @@ namespace SP.Red
     public sealed partial class CoopDeCampana
     {
         const float VelocidadMaxima = 16f, SaltoTolerado = 3f, RadioDeUso = 4f;
+        const byte MurioDeVerdad = 255;
         const int Repeticiones = 4, RefrescoPorFoto = 4;
 
         sealed class Invitado
@@ -43,19 +45,22 @@ namespace SP.Red
         int refresco;
         bool resultadoAvisado;
         string objetivoMandado;
+        PobladorDeMision poblador;
 
         void PrepararAnfitrion()
         {
             carga++;
             siguienteNumero = 0; relojDeFoto = relojDeCarga = 0f; resultadoAvisado = false; objetivoMandado = null;
             tiros.Clear();
+            poblador = null;
+            foreach (var raiz in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (poblador == null) poblador = raiz.GetComponentInChildren<PobladorDeMision>(true);
             for (int i = 1; i < invitados.Length; i++) invitados[i] = red.Ocupado[i] ? new Invitado() : null;
             Projectile.AlExplotar = (punto, radio, tipo) => Avisar(E.Explosion, w => { Escribir(w, punto); w.Write(radio); w.Write((byte)tipo); });
             escuchas.Add(EventBus.Instance.Subscribe<EntityDiedEvent>(AlMorirAlguien));
             MandarEscena();
         }
 
-        void MandarEscena() => Avisar(E.Escena, w => w.Write(escena));
+        void MandarEscena() => Avisar(E.Escena, w => { w.Write((short)(MisionActiva.Actual != null ? MisionActiva.Actual.Numero : -1)); w.Write(escena); });
 
         void Entro(int jugador)
         {
@@ -328,10 +333,14 @@ namespace SP.Red
             var vehiculos = WorldSystemsRegistry.Vehicles;
             for (int k = 0; k < vehiculos.Count; k++)
                 if (vehiculos[k] != null && !porCuerpo.ContainsKey(vehiculos[k].transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = vehiculos[k].transform, Vehiculo = vehiculos[k] }));
-            if (GenteDeNivel.Actual != null)
-                foreach (var g in GenteDeNivel.Actual.Gente) if (g != null && !porCuerpo.ContainsKey(g.transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = g.transform, Civil = g }));
-            if (FaunaDeNivel.Actual != null)
-                foreach (var a in FaunaDeNivel.Actual.Animales) if (a != null && !porCuerpo.ContainsKey(a.transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = a.transform, Animal = a }));
+            void Seres(IReadOnlyList<CivilVida> gente, IReadOnlyList<AnimalVida> fauna)
+            {
+                foreach (var g in gente) if (g != null && !porCuerpo.ContainsKey(g.transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = g.transform, Civil = g }));
+                foreach (var a in fauna) if (a != null && !porCuerpo.ContainsKey(a.transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = a.transform, Animal = a }));
+            }
+            if (poblador != null) Seres(poblador.Gente, poblador.Fauna);
+            if (GenteDeNivel.Actual != null) Seres(GenteDeNivel.Actual.Gente, Array.Empty<AnimalVida>());
+            if (FaunaDeNivel.Actual != null) Seres(Array.Empty<CivilVida>(), FaunaDeNivel.Actual.Animales);
             if (!avisar) return;
             if (nuevos != null) MandarAltas(nuevos);
             if (idos != null) Avisar(E.Bajas, w => { w.Write((ushort)idos.Count); foreach (var n in idos) w.Write(n); });
@@ -356,7 +365,7 @@ namespace SP.Red
                 {
                     var s = c.Soldado;
                     w.Write(s.DisplayName ?? ""); w.Write((byte)s.Team); w.Write((byte)s.Role); w.Write((ushort)Mathf.Min(65535, s.Health.MaxHealth));
-                    w.Write((byte)(s.Weapon != null ? s.Weapon.CurrentWeaponKind : WeaponKind.Rifle)); w.Write(EspecialDe(s));
+                    w.Write((byte)(s.Weapon != null ? s.Weapon.CurrentWeaponKind : WeaponKind.Rifle)); w.Write(EspecialDe(s)); w.Write((byte)s.Clase);
                 }
                 else { w.Write((ushort)Mathf.Min(65535, c.Salud.MaxHealth)); w.Write(c.Clip); }
             }
@@ -379,6 +388,7 @@ namespace SP.Red
                 w.Write(Angulo(c.T.eulerAngles.y));
                 w.Write((ushort)Mathf.Clamp(s.Health.Current, 0, 65535));
                 w.Write((byte)(s.Weapon != null ? s.Weapon.CurrentWeaponKind : WeaponKind.Rifle));
+                w.Write(s.Health.MuerteDefinitiva ? MurioDeVerdad : s.RestoDeCaida < 0f ? (byte)0 : (byte)(1 + Mathf.Min(200, Mathf.CeilToInt(s.RestoDeCaida * 10f))));   // cuanto le queda para que lo levanten
             }
             else if (c.Vehiculo == null)
             {

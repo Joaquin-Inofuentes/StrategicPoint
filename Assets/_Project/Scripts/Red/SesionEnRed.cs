@@ -13,7 +13,7 @@ namespace SP.Red
     {
         public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f;
         const int Redundancia = 8, ColaMaxima = 4;
-        public const byte Protocolo = 3;                        // subirlo cuando cambie un mensaje o la foto
+        public const byte Protocolo = 4;                        // subirlo cuando cambie un mensaje o la foto
         public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
         public const string OtraVersion = "La sala usa otra version del juego";
         enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido, Pedido }
@@ -120,7 +120,7 @@ namespace SP.Red
         {
             if (!EsAnfitrion || Estado != EstadoDeSala.EnSala) return;
             Capitulo = capitulo; Semilla = semilla; Estado = EstadoDeSala.Jugando;
-            ATodos(Mensaje(M.Empezar, w => { w.Write((byte)capitulo); w.Write(semilla); }), true);
+            ATodos(Mensaje(M.Empezar, w => { w.Write((ushort)capitulo); w.Write(semilla); }), true);
         }
 
         public void EnviarEstado(byte[] estado)
@@ -283,16 +283,16 @@ namespace SP.Red
                     JugadorLocal = puestoDado;
                     bool jugando = r.ReadBoolean();
                     EntroEnPartida = jugando;
-                    Capitulo = r.ReadByte(); Semilla = r.ReadInt32();
+                    Capitulo = r.ReadUInt16(); Semilla = r.ReadInt32();
                     Estado = jugando ? EstadoDeSala.Jugando : EstadoDeSala.EnSala;
                     break;
                 case M.Sala:
                     int bits = r.ReadByte();
                     for (int i = 0; i < Ocupado.Length; i++) Ocupado[i] = (bits & (1 << i)) != 0;
-                    Capitulo = r.ReadByte();
+                    Capitulo = r.ReadUInt16();
                     break;
                 case M.Empezar:
-                    Capitulo = r.ReadByte(); Semilla = r.ReadInt32(); Estado = EstadoDeSala.Jugando;
+                    Capitulo = r.ReadUInt16(); Semilla = r.ReadInt32(); Estado = EstadoDeSala.Jugando;
                     break;
                 case M.Estado:
                     uint n = r.ReadUInt32();
@@ -318,7 +318,7 @@ namespace SP.Red
             if (i == puestos.Length) { red.Expulsar(par); return; }
             puestos[i] = new Puesto { Par = par, SinNada = 0f };
             Ocupado[i] = true;
-            red.Enviar(par, Mensaje(M.Bienvenida, w => { w.Write(Protocolo); w.Write(HuellaDeContenido()); w.Write((byte)i); w.Write(Estado == EstadoDeSala.Jugando); w.Write((byte)Capitulo); w.Write(Semilla); }), true);
+            red.Enviar(par, Mensaje(M.Bienvenida, w => { w.Write(Protocolo); w.Write(HuellaDeContenido()); w.Write((byte)i); w.Write(Estado == EstadoDeSala.Jugando); w.Write((ushort)Capitulo); w.Write(Semilla); }), true);
             AvisarSala();
             AlEntrar?.Invoke(i);
         }
@@ -335,7 +335,7 @@ namespace SP.Red
         {
             int bits = 0;
             for (int i = 0; i < Ocupado.Length; i++) if (Ocupado[i]) bits |= 1 << i;
-            ATodos(Mensaje(M.Sala, w => { w.Write((byte)bits); w.Write((byte)Capitulo); }), true);
+            ATodos(Mensaje(M.Sala, w => { w.Write((byte)bits); w.Write((ushort)Capitulo); }), true);
         }
 
         void ATodos(byte[] datos, bool fiable)

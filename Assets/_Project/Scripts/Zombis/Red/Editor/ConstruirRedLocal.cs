@@ -14,7 +14,7 @@ namespace SP.EditorTools
         public static void Construir()
         {
             var escenas = new System.Collections.Generic.List<string> { "SC_MainMenu", "SC_Loading" };
-            for (int i = 0; i < SP.Red.CampanaEnRed.Cantidad; i++) escenas.Add(SP.Red.CampanaEnRed.Escena(SP.Red.CampanaEnRed.Primera + i));
+            for (int i = 0; i < SP.Red.CampanaEnRed.Cantidad; i++) escenas.Add(SP.Red.CampanaEnRed.Escena(SP.Red.CampanaEnRed.Partida(i)));
             for (int i = 1; i <= ModoZombi.CantidadDeCapitulos; i++) escenas.Add(ModoZombi.Escena(i));
             foreach (var a in MenuDeOlas.Arenas) escenas.Add(MenuDeOlas.Escena(a));
             var rutas = new System.Collections.Generic.List<string>();
