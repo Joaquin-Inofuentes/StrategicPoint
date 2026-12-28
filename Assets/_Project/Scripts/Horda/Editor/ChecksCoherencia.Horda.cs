@@ -133,7 +133,7 @@ namespace SP.EditorTools
                 // Paga y cuenta como baja; el odre lastima al que tiene al lado.
                 int creditos = d.Economia.Creditos(TeamId.Player);
                 z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f);
-                if (d.Partida.Bajas != 1 || d.Economia.Creditos(TeamId.Player) - creditos != Economia.PremioInfanteria) f.Add($"bajas {d.Partida.Bajas}, pago {d.Economia.Creditos(TeamId.Player) - creditos}");
+                if (d.Partida.Bajas != 1 || d.Economia.Creditos(TeamId.Player) - creditos != z.Ficha.Paga) f.Add($"bajas {d.Partida.Bajas}, pago {d.Economia.Creditos(TeamId.Player) - creditos}");
                 d.Aparecer(EspecieDeInfectado.Odre, yo.transform.position + yo.transform.forward * 2f);
                 var o = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).Last(x => x != null && x.Especie == EspecieDeInfectado.Odre);
                 vida = yo.Health.Current;

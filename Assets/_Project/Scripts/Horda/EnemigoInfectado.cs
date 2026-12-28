@@ -21,6 +21,7 @@ namespace SP.Horda
         public EspecieDeInfectado Especie { get; private set; }
         public FichaDeInfectado Ficha => CatalogoDeInfectados.De(Especie);
         public int Gritos { get; private set; }
+        public float Fuerza = 1f, Prisa = 1f;     // lo que sube con las olas
         public Action<EnemigoInfectado> AlGritar;
 
         static readonly List<EnemigoInfectado> activos = new List<EnemigoInfectado>();
@@ -55,8 +56,8 @@ namespace SP.Horda
         protected override void ConstruirModelo(Transform raiz)
         {
             var f = Ficha;
-            var piel = KitDeEnemigo.Material("infectado_piel_" + f.Especie, f.Piel, 0.2f);
-            var ropa = KitDeEnemigo.Material("infectado_ropa_" + f.Especie, f.Ropa, 0.1f);
+            var piel = KitDeEnemigo.Material("infectado_piel_" + f.Especie, f.Piel, 0.2f, 0f, f.Piel * 0.28f);   // un brillo leve: de noche se tienen que ver
+            var ropa = KitDeEnemigo.Material("infectado_ropa_" + f.Especie, f.Ropa, 0.1f, 0f, f.Ropa * 0.22f);
             cuerpo = Infectado.ArmarCuerpo(raiz, ropa, piel, f.Ancho, f.Panza);
             raiz.localScale = Vector3.one * f.Escala;
             if (f.Especie == EspecieDeInfectado.Campanero)
@@ -87,7 +88,7 @@ namespace SP.Horda
             }
             // El que ya levanto el brazo termina el golpe aunque te corras: el paso al costado lo esquiva.
             if (Avisando) { if (Disparar()) Golpear(); return; }
-            Avanzar(Blanco.transform.position, f.Velocidad * (empujon > 0f ? 0.3f : 1f), dt, 540f);
+            Avanzar(Blanco.transform.position, f.Velocidad * Prisa * (empujon > 0f ? 0.3f : 1f), dt, 540f);
             Separarse(dt);
         }
 
@@ -96,7 +97,7 @@ namespace SP.Horda
             espera = 0.5f;
             var d = Blanco.transform.position - transform.position; d.y = 0f;
             if (d.magnitude > Ficha.Alcance * 1.25f) return;
-            Blanco.Health.TakeDamage(Ficha.Dano, Soldado.Id);
+            Blanco.Health.TakeDamage(Mathf.RoundToInt(Ficha.Dano * Fuerza), Soldado.Id);
         }
 
         // Se planta lejos y llama. Con alguien encima pelea como los demas.

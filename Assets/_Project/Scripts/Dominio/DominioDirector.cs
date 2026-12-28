@@ -364,7 +364,7 @@ namespace SP.Dominio
 
         // Sin tropa llega un fusilero gratis. En la supervivencia no: ahi quedarse sin nadie es perder.
         protected virtual bool ConRelevo => true;
-        protected virtual TipoDeBaja PremioPor(Soldier s) => s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
+        protected virtual void PagarBaja(Soldier s) => Economia.PremiarBaja(Rival(s.Team), s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria);
 
         void TickRescate(float dt)
         {
@@ -510,7 +510,7 @@ namespace SP.Dominio
         {
             var s = ActorRegistry.FindById(e.ActorId);
             if (s == null || s.Role == RoleType.Civilian) return;
-            if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), PremioPor(s));
+            if (LaEliminoElRival(s)) PagarBaja(s);
             Caidas.Caer(s);
         }
 

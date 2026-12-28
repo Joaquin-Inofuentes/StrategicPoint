@@ -25,6 +25,8 @@ namespace SP.Horda
     {
         public const float CercaDelEquipo = 26f, LejosDelEquipo = 42f, SeguridadAlAparecer = 18f;
         public const int IntentosDeAparicion = 12, IdDeProgresoDeHorda = 2000;
+        public const int OlasPorPuesto = 4;
+        static readonly int[] PuestosQueSeSuman = { ReglasDeDominio.BanderaB, ReglasDeDominio.BanderaD };
         public const string ClaveDeRecord = "sp_horda";
         public static readonly RotulosDePuntos Rotulos = new RotulosDePuntos
         {
@@ -55,11 +57,10 @@ namespace SP.Horda
 
         protected override string ClaveDeNivel => "HORDA";
         protected override bool ConRelevo => false;
-        // Los comunes son muchos y pagan como infanteria; el odre, el campanero y el coloso, como especiales.
-        protected override TipoDeBaja PremioPor(Soldier s)
+        protected override void PagarBaja(Soldier s)
         {
             var i = s.GetComponent<EnemigoInfectado>();
-            return i != null && i.Ficha.Comun ? TipoDeBaja.Infanteria : base.PremioPor(s);
+            if (i != null) Economia.Subsidiar(TeamId.Player, i.Ficha.Paga); else base.PagarBaja(s);
         }
 
         public void Configurar(DominioDirector mapa, LugaresDeMapa dondeEsta, int semillaDeLaPartida)
@@ -233,6 +234,7 @@ namespace SP.Horda
             });
             var i = EnemigoInfectado.Aplicar(s, especie, CatalogoDeInfectados.VidaEnLaOla(especie, Mathf.Max(1, Partida.Ola), Mathf.Clamp(Propios(), 1, 4)));
             if (i == null) { FabricaDeSoldados.Retirar(s); return false; }
+            i.Fuerza = PartidaDeHorda.Fuerza(Partida.Ola); i.Prisa = PartidaDeHorda.Prisa(Partida.Ola);
             i.AlGritar = AlGritar;
             horda.Add(i);
             return true;
@@ -264,6 +266,13 @@ namespace SP.Horda
         {
             Economia.Subsidiar(TeamId.Player, premio);
             Decir($"OLA {ola} SUPERADA · +{premio} CRÉDITOS", 4f, TeamId.Player);
+            // Cada tantas olas se suma un puesto: mas cupo e ingreso, para que reclutar siga teniendo sentido.
+            int puesto = ola / OlasPorPuesto;
+            if (ola % OlasPorPuesto == 0 && puesto < PuestosQueSeSuman.Length + 1)
+            {
+                Tablero.FijarDueno(PuestosQueSeSuman[puesto - 1], TeamId.Player);
+                Decir("PUESTO NUEVO: PODÉS LLEVAR MÁS TROPA", 4f, TeamId.Player);
+            }
             RecordNuevo |= RecordDeOlas.Anotar(gameObject.scene.name, ola, Partida.Transcurrido, Record);
         }
 

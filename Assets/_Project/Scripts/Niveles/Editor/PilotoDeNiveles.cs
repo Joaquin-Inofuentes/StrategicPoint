@@ -11,6 +11,7 @@ using UnityEngine.AI;
 using SP.Actors;
 using SP.Combat;
 using SP.Core;
+using SP.Enemigos;
 using SP.Mision;
 using SP.Niveles;
 using SP.Operacion;
@@ -208,7 +209,7 @@ namespace SP.EditorTools
 
             Jugar(yo, Time.deltaTime);
             Auxiliar(yo, Time.deltaTime);
-            if (nivel is SP.Horda.HordaDirector enOla) { if (enOla.Partida.Vivos > 3) Fotografiar("ola" + enOla.Partida.Ola); }
+            if (nivel is SP.Horda.HordaDirector enOla) { if (enOla.Partida.Vivos > 3) Fotografiar("ola" + enOla.Partida.Ola); FotoDeCerca(enOla.Partida.Ola); }
             else if (Time.time - faseDesde > 3f) Fotografiar(fase);
             Medir(yo);
         }
@@ -334,6 +335,23 @@ namespace SP.EditorTools
             if (carpeta == null || cam == null || !fotografiadas.Add(nombre)) return;
             Directory.CreateDirectory(carpeta);
             Foto.Sacar(Path.Combine(carpeta, (Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "x")) + "_" + nombre.Replace('/', '_') + ".jpg"), cam, mascaras.TryGetValue(cam, out var m) ? m : ~0);
+        }
+
+        // Un infectado de cada especie, visto de frente.
+        static void FotoDeCerca(int ola)
+        {
+            var cam = SP.Core.CamaraPrincipal.Actual;
+            if (Arg("-fotos", null) == null || cam == null) return;
+            foreach (var e in EnemigoDeCampo.Vivos)
+            {
+                if (!(e is SP.Horda.EnemigoInfectado i) || !i.Montado || fotografiadas.Contains("cerca_" + i.Especie)) continue;
+                var (p, r) = (cam.transform.position, cam.transform.rotation);
+                cam.transform.position = i.transform.position + i.transform.forward * 3.2f * i.Ficha.Escala + Vector3.up * 0.9f;
+                cam.transform.LookAt(i.transform.position + Vector3.up * 0.2f);
+                Fotografiar("cerca_" + i.Especie);
+                cam.transform.SetPositionAndRotation(p, r);
+                return;
+            }
         }
 
         static void Acuchillar(Soldier yo)

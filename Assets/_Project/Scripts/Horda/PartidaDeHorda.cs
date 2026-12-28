@@ -35,6 +35,10 @@ namespace SP.Horda
 
         public static int Premio(int ola) => PremioBase + PremioPorOla * ola;
 
+        // Cuanto mas pegan y corren en cada ola, sobre su ficha.
+        public static float Fuerza(int ola) => FormulaDeOlas.Fuerza(Math.Max(1, ola)) / FormulaDeOlas.Fuerza(1);
+        public static float Prisa(int ola) => FormulaDeOlas.Prisa(Math.Max(1, ola)) / FormulaDeOlas.Prisa(1);
+
         // Lo que trae una ola: comunes, corredores desde la 2, odres desde la 3, campaneros desde la 4 y el coloso cada cinco.
         public static List<EspecieDeInfectado> Tanda(int ola, int equipo, System.Random azar)
         {
