@@ -91,7 +91,7 @@ Con UDP disponible: `RED_EXTRA=-redphoton Tools/Online/tanda.sh ...`. Sin Photon
 
 Agregá `-redmandos` a `RED_EXTRA` para probar órdenes, compra y vehículos; `-redapuro 10` corre un MOBA entero.
 
-Números de partida: 1 a 7 Sal Negra, 101 a 103 olas, 201 a 205 misiones clásicas, 301 en adelante La Libreta, 401 y 402 Puestos, 403 y 404 Bandera, 405 y 406 RTS en equipo, 407 y 408 RTS duelo, 409 MOBA.
+Números de partida: 1 a 7 Sal Negra, 101 a 103 olas, 201 a 205 misiones clásicas, 301 en adelante La Libreta, 401 y 402 Puestos, 403 y 404 Bandera, 405 y 406 RTS en equipo, 407 y 408 RTS duelo, 409 MOBA, 410 a 413 supervivencia con la escuadra.
 
 ## Probarlo en tu PC con el editor duplicado
 Unity 6000.6 trae **Multiplayer Play Mode** (Windows y macOS) y ya quedó sumado al proyecto. No hace falta ParrelSync ni copiar la carpeta. En este contenedor (Linux) solo comprobé que el paquete se instala y el proyecto compila; el uso en Windows no está probado.

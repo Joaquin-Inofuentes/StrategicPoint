@@ -167,6 +167,7 @@ namespace SP.Red
                     traer = 6f;
                     var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
                     quedan = e != null;
+                    if (!quedan && SP.Horda.HordaDirector.Activo != null) { SP.Horda.HordaDirector.Activo.LlamarYa(); yield return null; continue; }
                     if (!quedan) break;
                     var a = r.transform.position + r.transform.forward * 9f;
                     if (NavMesh.SamplePosition(a, out var libre, 6f, NavMesh.AllAreas)) { e.transform.position = libre.position + Vector3.up * SoldierMotor.PivoteSobrePiso; traidos++; }
