@@ -12,13 +12,13 @@ Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot mane
 | 203 Puente Cortado, poblada | 2 | en verde | 9 enemigos, 23 civiles, 40 animales, tornado |
 | 204 Refinería en Llamas | 2 | en verde | 8 enemigos |
 | 205 La Antena | 2 | en verde | 11 enemigos |
-| 301 La Libreta (mapa Río) | 4 | un invitado quedó sin soldado al reintentar; se corrigió con un refuerzo, probado en la 316 | 10 civiles, 8 animales |
+| 301 La Libreta (mapa Río) | 4 | en verde (hubo que sumar un soldado de refuerzo: la escuadra es de 3) | 3 enemigos, 10 civiles, 8 animales |
 | 304 La Libreta (mapa Cruce) | 2 | en verde | 5 enemigos, 10 civiles, 8 animales |
-| 307 La Libreta (mapa Cantera) | 2 | sincroniza bien, pero el invitado no acertó un tiro; se corrigió después y **no se repitió en este mapa** | 10 civiles, 8 animales |
+| 307 La Libreta (mapa Cantera) | 2 | en verde | 3 enemigos, 10 civiles, 8 animales |
 | 316 La Libreta (mapa Bruma) | 4 | sincroniza bien; en una corrida el invitado hizo daño y en la otra no | 10 animales |
 | Olas de zombis, arena 101 | 2 | en verde, réplicas idénticas | 2 olas, 32 bajas |
 
-En cada partida de campaña se revisó: crear sala, entrar con código, movimiento, daño del invitado contado por el anfitrión, caída y seguir jugando, reanimar, objetivos, victoria, REINTENTAR con el invitado siguiendo al anfitrión, y salida del invitado (su soldado vuelve a la IA) o del anfitrión (los invitados vuelven al menú con el motivo).
+En cada partida de campaña se revisó: crear sala, entrar con código, movimiento, daño del invitado contado por el anfitrión, objetivos, victoria, REINTENTAR con el invitado siguiendo al anfitrión, y salida del invitado (su soldado vuelve a la IA) o del anfitrión (los invitados vuelven al menú con el motivo). La caída del invitado, seguir jugando con otro soldado y reanimar a un caído pasaron en 203, 204, 301 y 307; en las demás no siempre quedaban aliados vivos para probarlo.
 
 **Ojo:** los objetivos que los bots no terminaron se completaron *a la fuerza* para llegar a la victoria. Prueba que la red los replica, no que cada misión se pueda ganar de a dos.
 
