@@ -28,9 +28,9 @@ namespace SP.Vida.Gente
             GenteDeNivel.Activa = !sinCiviles;
             SceneManager.LoadScene(escena);
             float limite = Time.realtimeSinceStartup + 240f;
-            while ((SceneManager.GetActiveScene().name != escena || (!sinCiviles && (FindFirstObjectByType<GenteDeNivel>() == null || FindFirstObjectByType<GenteDeNivel>().Gente.Count == 0))) && Time.realtimeSinceStartup < limite) yield return null;
+            while ((SceneManager.GetActiveScene().name != escena || (!sinCiviles && (GenteDeNivel.Actual == null || GenteDeNivel.Actual.Gente.Count == 0))) && Time.realtimeSinceStartup < limite) yield return null;
             for (int i = 0; i < 90; i++) yield return null;
-            var poblador = FindFirstObjectByType<GenteDeNivel>();
+            var poblador = GenteDeNivel.Actual;
             var gente = poblador != null ? poblador.Gente.ToList() : new List<CivilVida>();
             if (!sinCiviles && Time.timeScale == 0f) Time.timeScale = 1f;   // intro en pausa: se reanuda para probar
             int poblados = gente.Count, antesErrores = 0;

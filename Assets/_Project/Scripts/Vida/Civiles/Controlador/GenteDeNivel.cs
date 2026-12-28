@@ -16,6 +16,7 @@ namespace SP.Vida.Gente
         public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
+        public static GenteDeNivel Actual { get; private set; }
         float proximo;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -40,7 +41,7 @@ namespace SP.Vida.Gente
         {
             var malla = NavMesh.CalculateTriangulation();
             var centros = new List<Vector3>();
-            var ambiente = FindFirstObjectByType<CivilesDeAmbiente>();
+            var ambiente = CivilesDeAmbiente.Actual;
             if (ambiente != null)
                 foreach (var r in ambiente.rutas)
                     if (r?.puntos != null) centros.AddRange(r.puntos);
@@ -86,7 +87,8 @@ namespace SP.Vida.Gente
             return gente.Count;
         }
 
-        void OnDestroy() => RefugiosCiviles.Puntos.Clear();
+        void Awake() => Actual = this;
+        void OnDestroy() { RefugiosCiviles.Puntos.Clear(); if (Actual == this) Actual = null; }
 
         void Update()
         {
@@ -94,7 +96,7 @@ namespace SP.Vida.Gente
             proximo = Time.unscaledTime + 0.4f;
             var cam = CamaraPrincipal.Actual;
             var c = cam != null ? cam.transform.position : Vector3.zero;
-            var ambiente = FindFirstObjectByType<CivilesDeAmbiente>();
+            var ambiente = CivilesDeAmbiente.Actual;
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
             gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
             for (int i = 0; i < gente.Count; i++)
