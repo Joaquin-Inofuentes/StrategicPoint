@@ -482,13 +482,13 @@ namespace SP.EditorTools
         // Que aparecio y donde, en los primeros 1200 m.
         static string Guion<T>(int semilla) where T : Secuencia
         {
-            var vistos = new HashSet<Blanco>();
+            var vistos = new HashSet<int>();
             var h = new System.Text.StringBuilder();
             ConMision<T>(s =>
             {
                 Volar(s, () =>
                 {
-                    foreach (var b in s.Blancos) if (vistos.Add(b)) h.Append(b.Tipo).Append('@').Append(Mathf.RoundToInt(s.Avance / 25f)).Append(' ');
+                    foreach (var b in s.Blancos) if (vistos.Add(b.Numero)) h.Append(b.Tipo).Append('@').Append(Mathf.RoundToInt(s.Avance / 25f)).Append(' ');
                     return s.Avance >= 1200f || s.Caidas > 0;
                 }, true);
                 return null;
@@ -664,6 +664,17 @@ if (deriva < 3f) fallas.Add($"las rafagas casi no empujan ({deriva:0.0} m)");
 
         [Coherencia("TOT-SEC-COMPANERO en la lancha y el helicoptero maneja el companero y el jugador solo pide esquivar")]
         static List<string> SecuenciasCompanero() => new[] { Lleva<MisionLancha>(15f), Lleva<MisionArtillero>(9f) }.Where(x => x != null).ToList();
+
+        static string SinCrear<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            int alCargar = s.BlancosCreados;
+            Volar(s, () => s.Fase == FaseDeSecuencia.Final || s.Caidas >= 3, true);
+            return s.BlancosCreados == alCargar ? null : $"{s.Id}: {s.BlancosCreados - alCargar} blancos creados en plena partida (reserva chica)";
+        });
+
+        [Coherencia("TOT-SEC-RESERVA los enemigos se crean al cargar y se reutilizan durante la partida")]
+        static List<string> SecuenciasReserva() =>
+            new[] { SinCrear<MisionMoto>(), SinCrear<MisionLancha>(), SinCrear<MisionArtillero>() }.Where(x => x != null).ToList();
 
         [Coherencia("COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara")]
         static string SecuenciasComodidad() => ConMision<MisionMoto>(s =>

@@ -1,5 +1,6 @@
 using UnityEngine;
 using SP.Actors;
+using SP.CameraSystem;
 using SP.Combat;
 using SP.Core;
 using SP.Player;
@@ -13,20 +14,31 @@ namespace SP.Estandarte
         const float SegundosMinimos = 6f;
         BanderaDirector director;
         Soldier seguido;
+        CameraRig aparejo;
         float reloj;
 
         public Soldier Seguido => seguido;
+        public CameraRig Aparejo => aparejo;
         public void Configurar(BanderaDirector d) => director = d;
 
-        void LateUpdate()
+        void LateUpdate() => Seguir();
+
+        public void Seguir()
         {
             if (director == null || director.Partida == null) return;
+            // Con el control apagado PlayerInputDriver.Activo queda vacio: el aparejo se toma de la camara principal.
             var drv = PlayerInputDriver.Activo;
-            if (drv == null || drv.enabled || drv.Rig == null) return;
+            if (drv != null && drv.enabled) return;
+            if (aparejo == null)
+            {
+                var principal = CamaraPrincipal.Actual;
+                if (principal != null) aparejo = principal.GetComponentInParent<CameraRig>();
+                if (aparejo == null) return;
+            }
             reloj -= Time.deltaTime;
             var elegido = Elegir();
             if (elegido != null) seguido = elegido;
-            if (seguido != null) drv.Rig.FollowOverShoulder(seguido.transform, distance: 7f, height: 2.6f);
+            if (seguido != null) aparejo.FollowOverShoulder(seguido.transform, distance: 7f, height: 2.6f);
         }
 
         // Un portador manda enseguida; sin portador se queda un rato con el mismo para no marear.

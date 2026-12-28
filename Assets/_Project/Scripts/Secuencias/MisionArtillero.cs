@@ -156,6 +156,12 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
+            Reservar("camioneta", 8, NuevaCamioneta);
+            Reservar("puesto", 6, NuevoPuesto);
+            Reservar("cohete", 12, NuevoCohete);
+            Reservar("dron", 12, NuevoDron);
+            for (int i = 0; i < 5; i++) { int n = i; Reservar("tren" + n, 1, () => NuevoVagon(n)); }
+            Reservar("rival", 1, NuevoRival);
             for (int i = 0; i < vientos.Length; i++) vientos[i] = Azar(-1.2f, 1.2f);   // viento de cola o de frente por tramo
             En(SalidaDelTren, Tren);
             En(SalidaDelRival, HelicopteroRival);
@@ -185,43 +191,49 @@ namespace SP.Secuencias
             vagones.Clear();
             for (int i = 0; i < 5; i++)
             {
-                int n = i;
-                var t = Piezas.Nodo(raiz, i == 0 ? "Locomotora" : "Vagon", Punto(Avance + ventajaDelTren - i * 10f, Via));
-                Piezas.Caja(t, "Chasis", new Vector3(0f, 0.8f, 0f), new Vector3(2.6f, 0.4f, 8.6f), Piezas.Negro);
-                if (i == 0)
-                {
-                    Piezas.Caja(t, "Caldera", new Vector3(0f, 1.9f, 1.4f), new Vector3(2.3f, 1.8f, 5.2f), Piezas.Rojo);
-                    Piezas.Caja(t, "Cabina", new Vector3(0f, 2.6f, -2.6f), new Vector3(2.7f, 3f, 2.8f), Piezas.Rojo);
-                    Piezas.Cono(t, "Chimenea", new Vector3(0f, 3.4f, 2.8f), 0.35f, 0.55f, 1.3f, Piezas.Negro);
-                }
-                else
-                {
-                    Piezas.Caja(t, "Caja", new Vector3(0f, 2f, 0f), new Vector3(2.7f, 2f, 8f), Piezas.Mat("blindaje", 0.25f, 0.23f, 0.22f, 0.3f));
-                    Piezas.Caja(t, "Franja", new Vector3(0f, 2.6f, 0f), new Vector3(2.76f, 0.3f, 8.05f), Piezas.Rojo);
-                    if (i % 2 == 1) Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 3f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
-                }
-                bool armado = i == 2;
-                var b = new Blanco
-                {
-                    Tipo = i == 0 ? "locomotora" : "vagon", T = t, Centro = new Vector3(0f, 2.2f, 0f), Radio = i == 0 ? 2.6f : 2.2f,
-                    Vida = i == 0 ? 45f : 14f, Cadencia = i == 0 ? 5f : armado ? 5.5f : 0f, Dano = 6f, Alcance = 140f, Persistente = true
-                };
-                b.Mover = (yo, dt) =>
-                {
-                    if (n == 0) ventajaDelTren = Mathf.MoveTowards(ventajaDelTren, -25f, 2.5f * dt);
-                    t.position = Punto(Avance + ventajaDelTren - n * 10f, Via);
-                    if (n == 0 && (int)(yo.Edad * 10f) % 3 == 0) Particula(t.position + Vector3.up * 4.4f, 0.8f, 3f, 1.2f, new Vector3(0f, 2.5f, -5f), Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
-                };
+                var b = Tomar(clavesDelTren[i]);
+                b.T.position = Punto(Avance + ventajaDelTren - i * 10f, Via);
                 Sumar(b);
                 vagones.Add(b);
                 if (i == 0) Locomotora = b;
             }
-            Locomotora.AlMorir = _ =>
-            {
-                TrenDetenido = true;
-                Hud.Cartel("TREN DETENIDO", 2.5f);
-            };
             Hud.Cartel("¡TREN BLINDADO! Para la locomotora antes de que llegue al paso", 4f);
+        }
+
+        static readonly string[] clavesDelTren = { "tren0", "tren1", "tren2", "tren3", "tren4" };
+
+        // Z guarda el lugar en la formacion (0 = locomotora).
+        Blanco NuevoVagon(int i)
+        {
+            var t = Piezas.Nodo(raiz, i == 0 ? "Locomotora" : "Vagon");
+            Piezas.Caja(t, "Chasis", new Vector3(0f, 0.8f, 0f), new Vector3(2.6f, 0.4f, 8.6f), Piezas.Negro);
+            if (i == 0)
+            {
+                Piezas.Caja(t, "Caldera", new Vector3(0f, 1.9f, 1.4f), new Vector3(2.3f, 1.8f, 5.2f), Piezas.Rojo);
+                Piezas.Caja(t, "Cabina", new Vector3(0f, 2.6f, -2.6f), new Vector3(2.7f, 3f, 2.8f), Piezas.Rojo);
+                Piezas.Cono(t, "Chimenea", new Vector3(0f, 3.4f, 2.8f), 0.35f, 0.55f, 1.3f, Piezas.Negro);
+            }
+            else
+            {
+                Piezas.Caja(t, "Caja", new Vector3(0f, 2f, 0f), new Vector3(2.7f, 2f, 8f), Piezas.Mat("blindaje", 0.25f, 0.23f, 0.22f, 0.3f));
+                Piezas.Caja(t, "Franja", new Vector3(0f, 2.6f, 0f), new Vector3(2.76f, 0.3f, 8.05f), Piezas.Rojo);
+                if (i % 2 == 1) Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 3f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
+            }
+            var b = new Blanco
+            {
+                Tipo = i == 0 ? "locomotora" : "vagon", T = t, Centro = new Vector3(0f, 2.2f, 0f), Radio = i == 0 ? 2.6f : 2.2f,
+                Vida = i == 0 ? 45f : 14f, Cadencia = i == 0 ? 5f : i == 2 ? 5.5f : 0f, Dano = 6f, Alcance = 140f, Persistente = true, Z = i
+            };
+            b.Mover = MoverVagon;
+            if (i == 0) b.AlMorir = _ => { TrenDetenido = true; Hud.Cartel("TREN DETENIDO", 2.5f); };
+            return b;
+        }
+
+        void MoverVagon(Blanco yo, float dt)
+        {
+            if (yo.Z == 0f) ventajaDelTren = Mathf.MoveTowards(ventajaDelTren, -25f, 2.5f * dt);
+            yo.T.position = Punto(Avance + ventajaDelTren - yo.Z * 10f, Via);
+            if (yo.Z == 0f && (int)(yo.Edad * 10f) % 3 == 0) Particula(yo.T.position + Vector3.up * 4.4f, 0.8f, 3f, 1.2f, new Vector3(0f, 2.5f, -5f), Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
         }
 
         // Sin locomotora los vagones quedan atras; si la locomotora llega al paso, corta el camino del convoy.
@@ -239,9 +251,9 @@ namespace SP.Secuencias
             vagones.Clear();
         }
 
-        void HelicopteroRival()
+        Blanco NuevoRival()
         {
-            var t = Piezas.Nodo(raiz, "HeliRival", PosicionDelArtillero(Vector2.zero) + new Vector3(-60f, 4f, 60f));
+            var t = Piezas.Nodo(raiz, "HeliRival");
             Piezas.Caja(t, "Casco", Vector3.zero, new Vector3(1.8f, 1.7f, 4.6f), Piezas.Mat("rival", 0.13f, 0.12f, 0.14f, 0.4f));
             Piezas.Caja(t, "Cola", new Vector3(0f, 0.3f, -4f), new Vector3(0.4f, 0.5f, 3.8f), Piezas.Rojo);
             Piezas.Caja(t, "Vidrio", new Vector3(0f, 0.3f, 2.35f), new Vector3(1.4f, 0.7f, 0.2f), Piezas.Azul);
@@ -249,89 +261,128 @@ namespace SP.Secuencias
             var aspas = Piezas.Nodo(t, "Aspas", new Vector3(0f, 1.2f, 0f));
             Piezas.Caja(aspas, "Pala1", Vector3.zero, new Vector3(8f, 0.06f, 0.3f), Piezas.Negro);
             Piezas.Caja(aspas, "Pala2", Vector3.zero, new Vector3(0.3f, 0.06f, 8f), Piezas.Negro);
-            var rel = new Vector3(-60f, 4f, 60f);
-            float cohete = 5f;
-            var b = new Blanco { Tipo = "rival", T = t, Radio = 2.6f, Vida = 40f, Cadencia = 2.4f, Dano = 10f, Alcance = 90f, Persistente = true };
-            b.Mover = (yo, dt) =>
-            {
-                rel = Vector3.MoveTowards(rel, new Vector3(-34f, -2f + Mathf.Sin(yo.Edad * 0.7f) * 4f, Mathf.Sin(yo.Edad * 0.45f) * 26f), 16f * dt);
-                t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel;
-                t.rotation = Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 25f, Mathf.Cos(yo.Edad * 0.7f) * 8f);
-                aspas.Rotate(0f, 900f * dt, 0f, Space.Self);
-                cohete -= dt;
-                if (cohete <= 0f) { cohete = 7f; Cohete(yo.Posicion); }
-                if (yo.Edad > 35f) { Hud.Cartel("EL RIVAL SE RETIRA", 2f); Retirar(yo); }
-            };
+            var b = new Blanco { Tipo = "rival", T = t, Radio = 2.6f, Vida = 40f, Cadencia = 2.4f, Dano = 10f, Alcance = 90f, Persistente = true, Dato = aspas };
+            b.Mover = MoverRival;
+            return b;
+        }
+
+        // V: posicion respecto del artillero; Q: cuanto falta para el proximo cohete.
+        void HelicopteroRival()
+        {
+            var b = Tomar("rival");
+            b.V = new Vector3(-60f, 4f, 60f); b.Q = 5f;
+            b.T.position = PosicionDelArtillero(Vector2.zero) + b.V;
             Rival = Sumar(b);
         }
 
-        void Camioneta(float lat, float desfase)
+        void MoverRival(Blanco yo, float dt)
+        {
+            yo.V = Vector3.MoveTowards(yo.V, new Vector3(-34f, -2f + Mathf.Sin(yo.Edad * 0.7f) * 4f, Mathf.Sin(yo.Edad * 0.45f) * 26f), 16f * dt);
+            yo.T.position = PosicionDelArtillero(Esquiva * 0.3f) + yo.V;
+            yo.T.rotation = Quaternion.Euler(0f, Mathf.Cos(yo.Edad * 0.45f) * 25f, Mathf.Cos(yo.Edad * 0.7f) * 8f);
+            ((Transform)yo.Dato).Rotate(0f, 900f * dt, 0f, Space.Self);
+            yo.Q -= dt;
+            if (yo.Q <= 0f) { yo.Q = 7f; Cohete(yo.Posicion); }
+            if (yo.Edad > 35f) { Hud.Cartel("EL RIVAL SE RETIRA", 2f); Retirar(yo); }
+        }
+
+        Blanco NuevaCamioneta()
         {
             var t = Piezas.Camion(raiz, Piezas.Rojo, false);
             t.name = "Camioneta";
-            float z = Avance + desfase, x = lat;
-            t.position = Punto(z, x);
-            var b = new Blanco { Tipo = "camioneta", T = t, Centro = new Vector3(0f, 1.6f, 0f), Radio = 2.4f, Vida = 16f, Cadencia = 3f, Dano = 10f, Alcance = 120f, AlEscoltado = true, Persistente = true };
-            if (++camionetas % 3 == 0) b.AlEscoltado = false;   // una de cada tres lleva el arma apuntada al helicoptero
-            b.Mover = (yo, dt) =>
-            {
-                z = Mathf.MoveTowards(z, Avance + Mathf.Sin(yo.Edad * 0.5f) * 14f, (Velocidad + 9f) * dt);
-                x = Mathf.MoveTowards(x, lat + 4f, 1f * dt);
-                t.position = Punto(z, x);
-                if ((int)(yo.Edad * 12f) % 2 == 0) Particula(Punto(z - 3.2f, x, 0.4f), 0.4f, 1.6f, 0.5f, Vector3.up, Piezas.Mat("polvo", 0.55f, 0.45f, 0.3f));
-            };
+            var b = new Blanco { Tipo = "camioneta", T = t, Centro = new Vector3(0f, 1.6f, 0f), Radio = 2.4f, Vida = 16f, Cadencia = 3f, Dano = 10f, Alcance = 120f, Persistente = true };
+            b.Mover = MoverCamioneta;
+            return b;
+        }
+
+        // Z y X: donde va; P: su banquina.
+        void Camioneta(float lat, float desfase)
+        {
+            var b = Tomar("camioneta");
+            b.Z = Avance + desfase; b.X = b.P = lat;
+            b.AlEscoltado = ++camionetas % 3 != 0;   // una de cada tres lleva el arma apuntada al helicoptero
+            b.T.position = Punto(b.Z, b.X);
             Sumar(b);
         }
 
-        void Puesto(float z, float lat)
+        void MoverCamioneta(Blanco yo, float dt)
         {
-            var t = Piezas.Nodo(raiz, "Puesto", Punto(z, lat));
+            yo.Z = Mathf.MoveTowards(yo.Z, Avance + Mathf.Sin(yo.Edad * 0.5f) * 14f, (Velocidad + 9f) * dt);
+            yo.X = Mathf.MoveTowards(yo.X, yo.P + 4f, 1f * dt);
+            yo.T.position = Punto(yo.Z, yo.X);
+            if ((int)(yo.Edad * 12f) % 2 == 0) Particula(Punto(yo.Z - 3.2f, yo.X, 0.4f), 0.4f, 1.6f, 0.5f, Vector3.up, Piezas.Mat("polvo", 0.55f, 0.45f, 0.3f));
+        }
+
+        Blanco NuevoPuesto()
+        {
+            var t = Piezas.Nodo(raiz, "Puesto");
             Piezas.Caja(t, "Parapeto", new Vector3(0f, 0.5f, 0f), new Vector3(3.6f, 1f, 3.6f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 1f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
             Piezas.Cono(t, "Lanzador", new Vector3(0.9f, 2f, 0f), 0.22f, 0.22f, 1.8f, Piezas.Negro, new Vector3(0f, 0f, -60f));
-            float reloj = 0.8f;
             var b = new Blanco { Tipo = "puesto", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 2.2f, Vida = 8f };
-            b.Mover = (yo, dt) =>
-            {
-                reloj -= dt;
-                if (reloj > 0f || Mathf.Abs(t.position.z - Avance) > 110f) return;
-                reloj = 3.6f;
-                Cohete(yo.Posicion + Vector3.up);
-            };
+            b.Mover = MoverPuesto;
+            return b;
+        }
+
+        // P: cuanto falta para el proximo cohete.
+        void Puesto(float z, float lat)
+        {
+            var b = Tomar("puesto");
+            b.P = 0.8f;
+            b.T.position = Punto(z, lat);
             Sumar(b);
         }
 
-        // Cohete al helicoptero: apunta a donde estaba al salir; hay que moverse o reventarlo.
-        void Cohete(Vector3 desde)
+        void MoverPuesto(Blanco yo, float dt)
         {
-            var t = Piezas.Nodo(raiz, "Cohete", desde);
+            yo.P -= dt;
+            if (yo.P > 0f || Mathf.Abs(yo.T.position.z - Avance) > 110f) return;
+            yo.P = 3.6f;
+            Cohete(yo.Posicion + Vector3.up);
+        }
+
+        const float VueloDelCohete = 3f;
+
+        Blanco NuevoCohete()
+        {
+            var t = Piezas.Nodo(raiz, "Cohete");
             Piezas.Cono(t, "Cuerpo", Vector3.zero, 0.2f, 0.12f, 1.4f, Piezas.Acero, new Vector3(90f, 0f, 0f));
             Piezas.Bola(t, "Llama", new Vector3(0f, 0f, -0.9f), 0.32f, Piezas.Luz("fuego", new Color(1f, 0.55f, 0.1f), 3f));
-            Vector2 apuntado = Esquiva;
-            float edad = 0f, humo = 0f, duracion = 3f;
             var b = new Blanco { Tipo = "cohete", T = t, Radio = 1f, Vida = 3f, Persistente = true, Proyectil = true };
-            b.Mover = (yo, dt) =>
-            {
-                edad += dt; humo -= dt;
-                // Relativo al helicoptero, que avanza mientras el cohete viaja.
-                Vector3 destino = PosicionDelArtillero(apuntado);
-                t.position = Vector3.MoveTowards(t.position, destino, Vector3.Distance(t.position, destino) * dt / Mathf.Max(0.05f, duracion - edad));
-                if ((destino - t.position).sqrMagnitude > 0.1f) t.rotation = Quaternion.LookRotation(destino - t.position);
-                if (humo <= 0f) { humo = 0.07f; Particula(t.position, 0.3f, 1.2f, 0.7f, Vector3.up * 0.5f, Piezas.Mat("estela", 0.75f, 0.74f, 0.72f)); }
-                if (edad < duracion - 0.15f) return;
-                if (Vector2.Distance(Esquiva, apuntado) < UmbralDeEsquiva) Herir(34f);
-                else Hud.Cartel("¡ESQUIVADO!", 0.8f);
-                yo.Vivo = false;
-                Explosion(t.position + Vector3.left * 3f, 1.6f);
-                Piezas.Borrar(t.gameObject);
-            };
+            b.Mover = MoverCohete;
+            return b;
+        }
+
+        // Cohete al helicoptero: apunta a donde estaba al salir (V); hay que moverse o reventarlo. P: edad de vuelo; Q: humo.
+        void Cohete(Vector3 desde)
+        {
+            var b = Tomar("cohete");
+            b.P = b.Q = 0f; b.V = Esquiva;
+            b.T.SetPositionAndRotation(desde, Quaternion.identity);
             Sumar(b);
             Hud.Cartel("¡COHETE!", 1.2f);
         }
 
-        void Dron(int k)
+        void MoverCohete(Blanco yo, float dt)
         {
-            var t = Piezas.Nodo(raiz, "Dron", Punto(Avance + 70f + k * 14f, -48f - k * 8f, 20f + k * 4f));
+            var t = yo.T;
+            Vector2 apuntado = yo.V;
+            yo.P += dt; yo.Q -= dt;
+            // Relativo al helicoptero, que avanza mientras el cohete viaja.
+            Vector3 destino = PosicionDelArtillero(apuntado);
+            t.position = Vector3.MoveTowards(t.position, destino, Vector3.Distance(t.position, destino) * dt / Mathf.Max(0.05f, VueloDelCohete - yo.P));
+            if ((destino - t.position).sqrMagnitude > 0.1f) t.rotation = Quaternion.LookRotation(destino - t.position);
+            if (yo.Q <= 0f) { yo.Q = 0.07f; Particula(t.position, 0.3f, 1.2f, 0.7f, Vector3.up * 0.5f, Piezas.Mat("estela", 0.75f, 0.74f, 0.72f)); }
+            if (yo.P < VueloDelCohete - 0.15f) return;
+            if (Vector2.Distance(Esquiva, apuntado) < UmbralDeEsquiva) Herir(34f);
+            else Hud.Cartel("¡ESQUIVADO!", 0.8f);
+            Explosion(t.position + Vector3.left * 3f, 1.6f);
+            Retirar(yo);
+        }
+
+        Blanco NuevoDron()
+        {
+            var t = Piezas.Nodo(raiz, "Dron");
             Piezas.Caja(t, "Cuerpo", Vector3.zero, new Vector3(1.1f, 0.4f, 1.1f), Piezas.Negro);
             Piezas.Bola(t, "Ojo", new Vector3(0.55f, 0f, 0f), 0.2f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f));
             for (int i = 0; i < 4; i++)
@@ -339,15 +390,27 @@ namespace SP.Secuencias
                 var o = Quaternion.Euler(0f, 45f + i * 90f, 0f) * new Vector3(0f, 0.2f, 1.2f);
                 Piezas.Cono(t, "Helice", o, 0.55f, 0.55f, 0.05f, Piezas.Acero);
             }
-            var rel = new Vector3(-48f - k * 8f, -6f + k * 3f, 30f + k * 14f);
             var b = new Blanco { Tipo = "dron", T = t, Radio = 1.2f, Vida = 4f, Cadencia = 2.8f, Dano = 16f, Alcance = 55f, Persistente = true };
-            b.Mover = (yo, dt) =>
-            {
-                rel = Vector3.MoveTowards(rel, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
-                t.position = PosicionDelArtillero(Esquiva * 0.3f) + rel + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
-                if (yo.Edad > 18f) { Explosion(yo.Posicion, 1.2f); Retirar(yo); }
-            };
+            b.Mover = MoverDron;
+            return b;
+        }
+
+        // P: puesto en la tanda; V: posicion respecto del artillero.
+        void Dron(int k)
+        {
+            var b = Tomar("dron");
+            b.P = k;
+            b.V = new Vector3(-48f - k * 8f, -6f + k * 3f, 30f + k * 14f);
+            b.T.position = Punto(Avance + 70f + k * 14f, -48f - k * 8f, 20f + k * 4f);
             Sumar(b);
+        }
+
+        void MoverDron(Blanco yo, float dt)
+        {
+            float k = yo.P;
+            yo.V = Vector3.MoveTowards(yo.V, new Vector3(-22f - k * 5f, -4f + k * 2.5f, -8f + k * 9f), 7f * dt);
+            yo.T.position = PosicionDelArtillero(Esquiva * 0.3f) + yo.V + new Vector3(0f, Mathf.Sin(yo.Edad * 3f + k) * 1.2f, 0f);
+            if (yo.Edad > 18f) { Explosion(yo.Posicion, 1.2f); Retirar(yo); }
         }
 
         readonly float[] vientos = new float[8];

@@ -112,6 +112,7 @@ public partial class Grabador : MonoBehaviour
             case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
             case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
             case "rts": return SP.Rts.RtsDirector.Escena;   // [sub15]
+            case "bandera": case "cantera": return EscenaDeBandera(modo);   // [sub13]
             default: return "SC_Operacion";
         }
     }
@@ -142,6 +143,7 @@ public partial class Grabador : MonoBehaviour
         if (modo == "rts") { yield return Rts(); yield return Cerrar(); yield break; }   // [sub15]
         if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
         if (modo == "moto" || modo == "lancha" || modo == "artillero") { yield return Vehiculo(escena); yield return Cerrar(); yield break; }   // [sub16]
+        if (modo == "bandera" || modo == "cantera") { yield return Bandera(escena); yield return Cerrar(); yield break; }   // [sub13]
         if (modo == "historia") { yield return Historia(); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;

@@ -76,6 +76,7 @@ namespace SP.Rts
         {
             preparado = true;
             Activo = this;
+            SP.Ai.Goap.ActivadorGoap.Ocupado = TieneOrden;
             Dificultad.SinEscala = true;           // sin el perfil de vida y dano de la campana: los dos bandos son iguales
             Dificultad.Forzada = NivelDificultad.Medio;
             Dificultad.Activa = false;           // puede quedar encendida de la campana: punteria y reaccion distintas por bando
@@ -114,6 +115,13 @@ namespace SP.Rts
             ActualizarNiebla();
         }
 
+        // GOAP solo toma a la guarnicion en reposo: pisando las ordenes, el rival casi nunca atacaba y perdia 16 de 20 espejos.
+        bool TieneOrden(Soldier s)
+        {
+            for (int i = 0; i < Unidades.Count; i++) if (Unidades[i].Soldado == s) return Unidades[i].Orden != Orden.Quieto;
+            return false;
+        }
+
         void Ambiente()
         {
             RenderSettings.skybox = null;
@@ -134,6 +142,7 @@ namespace SP.Rts
                 Activo = null;
                 Dificultad.SoltarModoDeDominio();
                 Projectile.BandosIguales = false;
+                SP.Ai.Goap.ActivadorGoap.Ocupado = null;
                 AiBrain.IAPausada = false;       // Terminar() la pausa: sin esto los otros modos quedan quietos (A02-68)
             }
         }
