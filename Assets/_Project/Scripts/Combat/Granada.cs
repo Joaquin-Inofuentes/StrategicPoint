@@ -147,6 +147,7 @@ namespace SP.Combat
             Lanzadas++;
             AudioDirector.PlayAt(SfxKind.GrenadeThrow, origen, 0.8f, 0.8f);
             EventBus.Instance.Publish(new GrenadeThrownEvent(g.duenoId));
+            if (SP.Red.Sesion.EnRed) SP.Red.CoopDeCampana.PedirGranada(origen, v, dueno);
             return g;
         }
 

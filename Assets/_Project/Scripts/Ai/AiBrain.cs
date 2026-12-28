@@ -797,6 +797,7 @@ namespace SP.Ai
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
+            if (!SP.Red.Sesion.TengoAutoridad) return;   // invitado: la IA corre en el anfitrion
             if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;

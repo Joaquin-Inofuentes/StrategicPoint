@@ -123,7 +123,7 @@ namespace SP.Core
         // maximo y el factor aplicados (Health.MaxEscalado/KEscalado) y solo actua si alguien reinicio la vida con otro valor.
         public static bool EscalarVida(Health h, float k)
         {
-            if (h == null) return false;
+            if (h == null || SP.Red.CampanaEnRed.SoyInvitado) return false;   // en red la vida es la que manda el anfitrion
             bool marcado = h.MaxEscalado > 0 && h.MaxEscalado == h.MaxHealth;   // el maximo actual es el que dejo la dificultad
             if (marcado && Mathf.Approximately(h.KEscalado, k)) return false;     // ya escalado con este factor
             if (!marcado && Mathf.Approximately(k, 1f)) return false;              // nada que escalar

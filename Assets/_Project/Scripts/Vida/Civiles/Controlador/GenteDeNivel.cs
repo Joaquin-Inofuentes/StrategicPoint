@@ -28,6 +28,7 @@ namespace SP.Vida.Gente
 
         static void AlCargar(Scene escena, LoadSceneMode modo)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;   // en red la gente llega del anfitrion
             if (!Activa || System.Array.IndexOf(Escenas, escena.name) < 0) return;
             new GameObject("GenteDeNivel").AddComponent<GenteDeNivel>();
         }

@@ -2662,6 +2662,7 @@ namespace SP.Player
                 return false;
             }
             if (Brain.Current == target) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(target)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
             if (SP.Operacion.MandoTactico.BloqueaLaPosesion()) { RejectOrder("EN LA RADIO NO SE CAMBIA DE SOLDADO"); return false; }   // WP10 (#101) + feedback
             if (torretaActual != null) SalirDeTorreta();
 

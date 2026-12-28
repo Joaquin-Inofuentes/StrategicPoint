@@ -130,6 +130,15 @@ namespace SP.Vehicles
             if (wasAlive && !Health.IsAlive) OnDestroyed();
         }
 
+        // Invitado de un cooperativo: copia la vida que mando el anfitrion; al llegar a cero revienta igual que alla.
+        public void ReplicarVida(int vida)
+        {
+            if (Health.Current == vida) return;
+            bool vivia = Health.IsAlive;
+            Health.Replicar(vida);
+            if (vivia && !Health.IsAlive && !IsDestroyed) OnDestroyed();
+        }
+
         // WP9b: deja la vida en esa fraccion (0..1) de la maxima, sin pasar por el dano (reparacion, reinicios).
         public void PonerVida01(float f) => Health.RestaurarVida(Mathf.Clamp(Mathf.RoundToInt(Health.MaxHealth * Mathf.Clamp01(f)), 1, Health.MaxHealth));
 
@@ -618,6 +627,7 @@ namespace SP.Vehicles
             if (soldier == null) { motivo = "NADIE PARA SUBIR"; return false; }
             if (IsDestroyed) { motivo = "VEHICULO DESTRUIDO"; return false; }
             if (Bando == TeamId.Enemy && soldier.Team != TeamId.Enemy) { motivo = MotivoEnemigo; return false; }
+            if (SP.Red.CampanaEnRed.SoyInvitado && soldier.Brain != null && soldier.Brain.IsPossessedByPlayer) { motivo = "EN COOPERATIVO MANEJA EL ANFITRION"; return false; }
             return true;
         }
         public bool PuedeAbordar(Soldier soldier) => PuedeAbordar(soldier, out _);

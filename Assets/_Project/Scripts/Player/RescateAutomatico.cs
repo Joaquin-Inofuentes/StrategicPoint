@@ -50,6 +50,7 @@ namespace SP.Player
         public static bool Solicitar(Soldier caido)
         {
             Cancelar();
+            if (!SP.Red.Sesion.TengoAutoridad) return false;   // el rescatista lo manda el anfitrion; aca quedaria "en camino" para siempre
             if (caido == null || caido.Health == null || caido.Health.IsAlive) return false;
 
             var rescatista = BuscarRescatistaLibre(caido);

@@ -23,6 +23,7 @@ namespace SP.Campana
         public MisionDeActo Mision { get; private set; }
         public int Acto { get; private set; }
         public Button Empezar { get; private set; }
+        public Button EnLinea { get; private set; }
         public System.Action<MisionDeActo> AlEmpezar = MisionActiva.Jugar;   // la sala en red pone el suyo
         RectTransform hoja;
 
@@ -108,7 +109,10 @@ namespace SP.Campana
             bool puede = MisionActiva.Abierta(m);
             Empezar = UiDeHistoria.Boton(papel.transform, "Empezar", puede ? "EMPEZAR" : "TERMINÁ LA ANTERIOR", 22, puede ? UiKit.Primario : UiKit.Neutro, () => { if (MisionActiva.Abierta(Mision)) { ultima = Mision; AlEmpezar(Mision); } });
             Empezar.interactable = puede;
-            UiDeHistoria.Anclar((RectTransform)Empezar.transform, 0.25f, 0.04f, 0.75f, 0.15f);
+            UiDeHistoria.Anclar((RectTransform)Empezar.transform, 0.05f, 0.04f, 0.53f, 0.15f);
+            // La misma mision con otros: la sala de siempre, ya con esta elegida. El invitado no necesita tenerla abierta.
+            EnLinea = UiDeHistoria.Boton(papel.transform, "EnLinea", "CO-OP EN LÍNEA", 20, UiKit.Neutro, () => SP.Zombis.MenuSalaZombi.Abrir(transform, EnLinea, SP.Red.CampanaEnRed.PrimeraDeLibreta + (puede ? Mision.Numero : 0)));
+            UiDeHistoria.Anclar((RectTransform)EnLinea.transform, 0.56f, 0.04f, 0.95f, 0.15f);
             UiKit.Elegir(puede ? Empezar : volver);
         }
 

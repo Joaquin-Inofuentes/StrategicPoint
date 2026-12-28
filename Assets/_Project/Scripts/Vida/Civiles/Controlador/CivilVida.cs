@@ -269,6 +269,15 @@ namespace SP.Vida.Gente
             Animar(dt);
         }
 
+        // Invitado de un cooperativo: el lugar, la vida y el clip vienen del anfitrion; aca solo se anima (con AutoPaso apagado).
+        public void MostrarReplica(string nuevoClip, float avance, float dt)
+        {
+            Poner(nuevoClip == Clips.Morir ? "muerto" : "replica", nuevoClip);
+            if (Estado == "muerto") capsula.enabled = false;
+            tClip += dt; tEstado += dt; metros += avance;
+            Animar(dt);
+        }
+
         void Mirar(Vector3 p, float dt)
         {
             var d = p - transform.position; d.y = 0f;

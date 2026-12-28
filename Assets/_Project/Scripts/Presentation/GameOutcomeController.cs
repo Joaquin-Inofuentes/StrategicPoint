@@ -258,10 +258,12 @@ namespace SP.Presentation
         // pedido explicito: "cuando muere el civil me dice que perdi pero no me dice por que". El
         // toast se perdia porque Time.timeScale pasa a 0 casi en el mismo instante; ahora el motivo
         // queda fijo en la propia pantalla de derrota, no solo en un aviso que dura 3 s.
+        public string MotivoMostrado { get; private set; }
         public void ShowDefeat(string motivo = null)
         {
             if (defeatPanel == null || shown) return;
             shown = true;
+            MotivoMostrado = motivo;
             SP.Core.RelojDeJuego.PedirEscala(0f);
             ReleaseCursor();
             if (defeatReason != null) defeatReason.text = string.IsNullOrEmpty(motivo) ? "" : SP.Core.Loc.T(motivo);
@@ -342,7 +344,7 @@ namespace SP.Presentation
 
         public void OnCargarGuardadoClicked()
         {
-            if (actionTaken) return;
+            if (actionTaken || SP.Red.CampanaEnRed.SoyInvitado) return;
             if (!SP.Core.PartidaGuardada.HayPartida()) return;
             actionTaken = true;
             GameLog.Line("Se selecciono cargar el ultimo guardado");
@@ -353,6 +355,7 @@ namespace SP.Presentation
         public void OnRetryClicked()
         {
             if (actionTaken) return;
+            if (SP.Red.CampanaEnRed.SoyInvitado) { SP.UI.AlertQueue.Push("REINTENTA EL ANFITRION: ESPERALO ACA O SALI", SP.UI.AlertPriority.Alta, 4f); return; }
             actionTaken = true;
             SP.Core.RelojDeJuego.PedirEscala(1f);
             // En la operacion, REINTENTAR vuelve al ultimo punto de control (el de subir al tanque, el de inicio de cada objetivo...):

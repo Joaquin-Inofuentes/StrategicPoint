@@ -52,6 +52,8 @@ namespace SP.Mision
         [SerializeField] Vector3 helipuertoPorDefecto = new Vector3(-26f, 0f, -8f);
         [SerializeField] Vector3 refugioDelCivilPorDefecto = new Vector3(4f, 0f, 283f);
 
+        public GameObject PrefabDeEnemigo => enemigoPrefab;
+        public GameObject PrefabDeCivil => civilPrefab;
         public Vector3 Plaza => marcadorPlaza != null ? marcadorPlaza.position : plazaPorDefecto;
         public Vector3 Helipuerto => marcadorHelipuerto != null ? marcadorHelipuerto.position : helipuertoPorDefecto;
         public Vector3 RefugioDelCivil => marcadorRefugioCivil != null ? marcadorRefugioCivil.position : refugioDelCivilPorDefecto;

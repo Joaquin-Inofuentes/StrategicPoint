@@ -109,6 +109,15 @@ namespace SP.Vida.Fauna
             pendiente = 0f;
         }
 
+        // Invitado de un cooperativo: el lugar, la vida y el clip vienen del anfitrion; aca solo se anima (con Manual prendido).
+        public void MostrarReplica(string clip, float avance, float dt)
+        {
+            if (clip != Clip) { Clip = clip; SegundosEnClip = 0f; metrosClip = 0f; } else SegundosEnClip += dt;
+            if (clip == SP.Vida.Clips.Morir) capsula.enabled = false;
+            metrosClip += avance; MetrosTotales += avance;
+            Cuerpo.Posar(Clip, SegundosEnClip, metrosClip);
+        }
+
         public void Paso(float dt)
         {
             if (Ficha == null || dt <= 0f) return;
