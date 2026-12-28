@@ -47,6 +47,9 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - Dominio completo en NORMAL: gana el jugador 4000 a 3273 en 8:49. Es una sola partida.
 - La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
 
+- Resistir y la extracción de Operación (victoria en 6:57) y el Nivel 1 (victoria en 3:57), después de pasar sus enemigos a la fábrica; con el piloto protegido.
+- Olas con tu escuadra, en los cuatro mapas: resultados en [`ZOMBI.md`](ZOMBI.md).
+
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
 **RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
