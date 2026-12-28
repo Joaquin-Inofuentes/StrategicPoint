@@ -57,9 +57,9 @@ namespace SP.Vida.Tropa
         public static bool TryDef(Soldier s, out SoldierClasses.Def def)
         {
             def = default;
-            var f = FichaDe(s);
+            var vivo = s != null ? s.GetComponent<SoldadoVivo>() : null;
+            var f = vivo != null && vivo.Ficha != null ? vivo.Ficha : FichaDe(s);
             if (f == null) return false;
-            var vivo = s.GetComponent<SoldadoVivo>();
             var clase = vivo != null && vivo.Conducta != null ? vivo.Conducta : CrearClase(f.Id);
             uint c = f.Color;
             def = new SoldierClasses.Def

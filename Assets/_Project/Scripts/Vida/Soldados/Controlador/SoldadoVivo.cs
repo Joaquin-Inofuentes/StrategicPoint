@@ -30,6 +30,7 @@ namespace SP.Vida.Tropa
         public float Metros => metros;
         Vector3 anterior;
         TextMesh rotulo;
+        Transform rotuloDeMinimapa;
         IDisposable suscripcion;
         public static readonly System.Diagnostics.Stopwatch Costo = new System.Diagnostics.Stopwatch();
 
@@ -142,6 +143,7 @@ namespace SP.Vida.Tropa
             if (Cuerpo == null) return;
             Cuerpo.OcultarArmaDelJuego();
             var cam = CamaraPrincipal.Actual;
+            if (rotuloDeMinimapa != null) rotuloDeMinimapa.rotation = Quaternion.Euler(90f, 0f, 0f);
             if (cam != null)
             {
                 float d2 = (cam.transform.position - transform.position).sqrMagnitude;
@@ -191,6 +193,15 @@ namespace SP.Vida.Tropa
             uint c = Ficha.Color;
             rotulo.color = new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
             rotulo.text = Ficha.Codigo;
+            // El mismo codigo en el minimapa: texto acostado en la capa que solo ve la camara del minimapa.
+            int capa = LayerMask.NameToLayer("Minimap");
+            if (capa < 0) return;
+            var plano = Instantiate(go, transform);
+            plano.name = "Minimapa_" + Ficha.Codigo; plano.layer = capa;
+            plano.transform.localPosition = new Vector3(0f, 56f, 1.6f);
+            plano.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            plano.GetComponent<TextMesh>().characterSize = 0.16f;
+            rotuloDeMinimapa = plano.transform;
         }
     }
 }
