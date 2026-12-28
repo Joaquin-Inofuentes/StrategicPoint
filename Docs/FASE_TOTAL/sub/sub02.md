@@ -53,3 +53,23 @@ Enganche nuevo en otro módulo: `Niveles/Asalto.cs`, en `Tick` (cantidad por ole
 - Suite `HeadlessTestRunner.RunAll`: pasa. `verificar_estatico.py`: pasa.
 - ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas, cada combinación en su proceso).
 - El aviso en pantalla y la reposición se probaron en batch (`TOT-DDA-REPOSICION` y el calibrador), no mirando una partida con ventana. No medí el costo por cuadro con la adaptativa prendida.
+
+## Quinta vuelta (sobre claude/coord-total 29d7fddc)
+
+Dominio 0/10 era el calibrador (la partida terminaba al caer el manejado). CONVERGE, CAMBIO y CALMA juegan olas reales; la cantidad ya no cambia en plena ola (A06-11). Tabla nueva en `dda.md`.
+
+Enganches nuevos en otros módulos (generador propio para los sonidos, que consumían el azar de la partida):
+
+| Archivo (bajo S/) | Qué |
+|---|---|
+| `Presentation/AudioDirector.cs` | `AzarDeSonido`; `NextPitch` lo usa |
+| `Presentation/GenericSfx.cs` | variante del clip |
+| `Presentation/AmbienteDeBioma.cs` | `Entre()` con `AzarDeSonido` |
+| `Presentation/SonidosDeOperacion.cs` | `src.time` |
+
+### Verificado (quinta vuelta)
+
+- Coherencia completa: 585 OK y 8 fallas. Mías: `TOT-DDA-BANDA` y `TOT-DDA-CONVERGE`. Ajenas: `TOT-BES-RESPUESTA`, `TOT-TUT-02B` y 4 `TOT-REN-*`; no las toqué.
+- Suite `HeadlessTestRunner.RunAll`: pasa.
+- `verificar_estatico.py`: **falla** por 1 meta huérfano, `Scripts/Vida/Civiles/Vista/Esqueletos.meta`. Viene así en coord-total (carpeta sin archivos en git); no es mío y no lo toqué.
+- Sin verificar: partida con ventana y costo por cuadro con la adaptativa prendida.
