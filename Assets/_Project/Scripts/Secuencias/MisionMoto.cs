@@ -246,6 +246,8 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
+            Reservar("tirador", 8, NuevoTirador);
+            Reservar("motoquero", 4, NuevoMotoquero);
             for (float z = 90f; z < Meta - 110f; z += 62f)
             {
                 float donde = z;
@@ -256,32 +258,47 @@ namespace SP.Secuencias
             }
         }
 
-        void Tirador(float z, int lado)
+        Blanco NuevoTirador()
         {
-            var t = Piezas.Nodo(raiz, "Tirador", Punto(z, lado * (MedioCamino + 1.1f)));
+            var t = Piezas.Nodo(raiz, "Tirador");
             Piezas.Persona(t, Piezas.Rojo, false, Vector3.zero);
             Piezas.Caja(t, "Bolsas", new Vector3(0f, 0.3f, 0.6f), new Vector3(1.4f, 0.6f, 0.4f), Piezas.Arena);
             t.rotation = Quaternion.Euler(0f, 180f, 0f);
-            Sumar(new Blanco { Tipo = "tirador", T = t, Centro = new Vector3(0f, 1.15f, 0f), Radio = 0.9f, Vida = 3f, Cadencia = 2.6f, Dano = 11f, Alcance = 65f });
+            return new Blanco { Tipo = "tirador", T = t, Centro = new Vector3(0f, 1.15f, 0f), Radio = 0.9f, Vida = 3f, Cadencia = 2.6f, Dano = 11f, Alcance = 65f };
         }
 
-        void Motoquero(float carril)
+        void Tirador(float z, int lado)
+        {
+            var b = Tomar("tirador");
+            b.T.position = Punto(z, lado * (MedioCamino + 1.1f));
+            Sumar(b);
+        }
+
+        Blanco NuevoMotoquero()
         {
             var t = Piezas.Moto(raiz, Piezas.Rojo, Piezas.Negro, out _, out _);
             t.name = "Motoquero";
-            float z = Avance - 14f, x = carril;
-            t.position = Punto(z, x);
             var b = new Blanco { Tipo = "motoquero", T = t, Centro = new Vector3(0f, 1.1f, 0f), Radio = 1.1f, Vida = 7f, Cadencia = 2.8f, Dano = 8f, Alcance = 60f, Persistente = true };
-            b.Mover = (yo, dt) =>
-            {
-                // Se adelanta y queda delante del jugador, zigzagueando.
-                float objetivo = Avance + 17f;
-                z = Mathf.MoveTowards(z, objetivo, (velocidad + 12f) * dt);
-                x = Mathf.MoveTowards(x, carril + Mathf.Sin(yo.Edad * 1.4f) * 2f, 3f * dt);
-                t.SetPositionAndRotation(Punto(z, x), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 1.4f) * 14f));
-                if (yo.Edad > 14f || Avance > Meta - 40f) { x = Mathf.MoveTowards(x, carril * 9f, 9f * dt); if (Mathf.Abs(x) > 8f) Retirar(yo); }
-            };
+            b.Mover = MoverMotoquero;
+            return b;
+        }
+
+        // Z y X: donde va; P: su carril.
+        void Motoquero(float carril)
+        {
+            var b = Tomar("motoquero");
+            b.Z = Avance - 14f; b.X = b.P = carril;
+            b.T.SetPositionAndRotation(Punto(b.Z, b.X), Quaternion.identity);
             Sumar(b);
+        }
+
+        // Se adelanta y queda delante del jugador, zigzagueando.
+        void MoverMotoquero(Blanco yo, float dt)
+        {
+            yo.Z = Mathf.MoveTowards(yo.Z, Avance + 17f, (velocidad + 12f) * dt);
+            yo.X = Mathf.MoveTowards(yo.X, yo.P + Mathf.Sin(yo.Edad * 1.4f) * 2f, 3f * dt);
+            yo.T.SetPositionAndRotation(Punto(yo.Z, yo.X), Quaternion.Euler(0f, 0f, -Mathf.Cos(yo.Edad * 1.4f) * 14f));
+            if (yo.Edad > 14f || Avance > Meta - 40f) { yo.X = Mathf.MoveTowards(yo.X, yo.P * 9f, 9f * dt); if (Mathf.Abs(yo.X) > 8f) Retirar(yo); }
         }
 
         protected override void Conducir(float dt)
