@@ -213,10 +213,18 @@ namespace SP.Presentation
         static void AlCargarOtraEscena(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode modo)
         {
             if (!Application.isPlaying || !EscenaConPasadaPropia(s.name)) return;
-            var go = new GameObject("VigilanteDeDestruccionTotal") { hideFlags = HideFlags.DontSave };
+            CrearVigilante(s);
+        }
+
+        // Sin HideFlags.DontSave: con esa bandera sobrevivia al cambio de escena y volvia rompible todo lo siguiente (la colina de N5).
+        public static void CrearVigilante(UnityEngine.SceneManagement.Scene s)
+        {
+            var go = new GameObject("VigilanteDeDestruccionTotal");
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
             go.AddComponent<VigilanteDeDestruccion>();
         }
+
+        public static int VigilantesVivos() => Resources.FindObjectsOfTypeAll<VigilanteDeDestruccion>().Length;
 
         sealed class VigilanteDeDestruccion : MonoBehaviour
         {
