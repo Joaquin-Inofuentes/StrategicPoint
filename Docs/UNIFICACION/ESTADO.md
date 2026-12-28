@@ -50,7 +50,7 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
 
 - Resistir y la extracción de Operación (victoria en 6:57) y el Nivel 1 (victoria en 3:57), después de pasar sus enemigos a la fábrica; con el piloto protegido.
-- Olas con tu escuadra, en los cuatro mapas: resultados en [`ZOMBI.md`](ZOMBI.md).
+- Olas con tu escuadra, en los cuatro mapas, y los siete capítulos de Sal Negra: resultados en [`ZOMBI.md`](ZOMBI.md).
 
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
@@ -65,4 +65,4 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
-- El co-op de Sal Negra sigue en el motor viejo: [`ZOMBI.md`](ZOMBI.md).
+- Las tres arenas clásicas de olas siguen en el motor viejo: [`ZOMBI.md`](ZOMBI.md).

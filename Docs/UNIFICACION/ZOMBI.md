@@ -4,10 +4,9 @@ Pedido: que el modo zombi tenga y funcione como la campaña, con los mismos sold
 
 | Modo | Motor | Soldados |
 |---|---|---|
-| **Sal Negra** (7 capítulos), de a uno | el de la campaña (`SalNegraDirector`) | los de la fábrica común |
+| **Sal Negra** (7 capítulos), de a uno y en co-op | el de la campaña (`SalNegraDirector`) | los de la fábrica común |
 | **Olas con tu escuadra** (4 mapas), de a uno y en co-op | el de la campaña (`HordaDirector`) | los de la fábrica común |
-| Sal Negra en co-op | el viejo (`JuegoZombi`, `JuegoEnRed`) | `SupervivienteZombi`, vestido con los modelos originales |
-| Arenas clásicas de olas (3) | el viejo (`JuegoDeOlas`) | ídem |
+| Arenas clásicas de olas (3) | el viejo (`JuegoDeOlas`) | `SupervivienteZombi`, vestido con los modelos originales |
 | La Plaga y el bestiario | piezas que usan los dos | no traen soldados |
 
 ## Sal Negra con tu escuadra
@@ -33,13 +32,26 @@ acá no hay a quién reclutar. Si cae todo el grupo, se vuelve al último punto 
 
 **Jugado en Play.** Un bot maneja a quien manejaría la persona y los otros tres van solos, sin protección:
 
-@@TABLA@@
+| Capítulo | Tiempo | Infectados abatidos | Caídas | Derrotas |
+|---|---|---|---|---|
+| 1. Turno de noche | 151 s | 207 | 0 | 0 |
+| 2. Cordón | 116 s | 159 | 0 | 0 |
+| 3. El archivo | 142 s | 174 | 0 | 0 |
+| 4. Vía muerta | 134 s | 182 | 0 | 0 |
+| 5. Galería 9 | 76 s | 91 | 0 | 0 |
+| 6. La cuenca | 181 s | 121 | 1 | 0 |
+| 7. Compuertas | 162 s | 203 | 0 | 0 |
+
+Es la última corrida de cada uno; en las anteriores hubo derrotas y trabas, que son las que llevaron a corregirlo. El bot ya no se teletransporta cuando se traba:
+así se encontró que las rampas de los capítulos 3 y 7 no se podían subir a pie (`SAL-A-PIE-01`).
 
 El bot apunta mejor que una persona y conoce los puzles: prueba que se termina, no que la dificultad esté bien. Además, con teclado simulado: saltar la
 cinemática, abrir con [E], cambiar de cuerpo, caer y que un compañero te levante. Se repite con `PartidaDeSalNegra` (`-salnegra 1,2,3`, `-teclado`).
 
-**Falta:** el co-op de Sal Negra sobre este motor. Hoy sigue el viejo, que está probado en red; se reemplaza cuando el nuevo pase las mismas pruebas.
-Lo cuidan `SAL-SISTEMAS-01`, `SAL-ESCUADRA-01`, `SAL-CAIDA-01`, `SAL-MANDO-01`, `SAL-COMPANEROS-01` y `SAL-MINIMAPA-01`.
+**En co-op** (partidas 1 a 7 de la sala) corre sobre la misma réplica que La Libreta: los soldados, los tiros y el auxilio los lleva `CoopDeCampana`; los puzles y los
+infectados, la foto del capítulo que ya existía. En red no hay cinemáticas y la munición no se agota. @@SALCOOP@@
+
+Lo cuidan `SAL-SISTEMAS-01`, `SAL-ESCUADRA-01`, `SAL-CAIDA-01`, `SAL-MANDO-01`, `SAL-COMPANEROS-01`, `SAL-A-PIE-01`, `SAL-RED-01` y `SAL-MINIMAPA-01`.
 
 ## Olas con tu escuadra
 
@@ -64,4 +76,4 @@ Al que agarran no camina ni tira: lo suelta un compañero pegándole al infectad
 
 **En co-op:** partidas 410 a 413 de la sala, sobre la misma réplica que La Libreta y Puestos. @@COOP@@
 
-**Falta:** las barricadas de las arenas clásicas (acá hay torretas en la tienda).
+**Falta:** las barricadas de las arenas clásicas (acá hay torretas en la tienda). `JuegoZombi` queda solo para las pruebas viejas de red: se puede retirar con ellas.
