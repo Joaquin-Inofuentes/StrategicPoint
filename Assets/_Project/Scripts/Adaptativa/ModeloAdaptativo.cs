@@ -53,10 +53,10 @@ namespace SP.Adaptativa
 
         // Las ganancias con las que se midio una tabla de calibracion: si cambian, las pruebas que la leen fallan.
         public static string Huella => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}/{12}/{13}/{14}/{15}/{16}/{17}/{18}/{19}/{20}/{21}/{22}/{23}/{24}/{25}",
+            "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}/{10}/{11}/{12}/{13}/{14}/{15}/{16}/{17}/{18}/{19}/{20}/{21}/{22}/{23}/{24}/{25}/{26}",
             Suavizado, BandaMuerta, Proporcional, Integral, MemoriaDeCaidas, Histeresis, PasoMaximo, PasoDeSubida, BuenosParaSubir, DanoQueAguanta, VidaDeRespiro,
             VidaBuscada, PunteriaEsperada, SubeDano, SubeCantidad, SubeRitmo, BajaDano, BajaCantidad, BajaRitmo, BajaPunteria, SumaAyuda,
-            ReposicionDeCampana.EnCalma, ReposicionDeCampana.BajoFuego, ReposicionDeCampana.Calma, ReposicionDeCampana.Tope, ReposicionDeCampana.NivelDeAyudaCompleta);
+            ReposicionDeCampana.EnCalma, ReposicionDeCampana.BajoFuego, ReposicionDeCampana.Calma, ReposicionDeCampana.Tope, ReposicionDeCampana.NivelDeAyudaCompleta, ReposicionDeCampana.ZonaMuerta);
 
         public float Nivel { get; private set; }
         public float PuntajeSuavizado { get; private set; }

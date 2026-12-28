@@ -11,13 +11,13 @@ namespace SP.Adaptativa
     // reponiendo a los que siguen en pie, rapido si no les estan pegando y apenas si les estan pegando, nunca por encima del tope.
     public static class ReposicionDeCampana
     {
-        public const float EnCalma = 0.05f, BajoFuego = 0.012f;   // fraccion de la vida maxima por segundo, con la ayuda completa
+        public const float EnCalma = 0.05f, BajoFuego = 0.02f;   // fraccion de la vida maxima por segundo, con la ayuda completa
         public const float Calma = 4f, Tope = 0.65f;
-        public const float NivelDeAyudaCompleta = 0.5f;           // desde -0,5 la reposicion va entera
+        public const float ZonaMuerta = 0.12f, NivelDeAyudaCompleta = 0.4f;   // hasta -0,12 no repone (al que va bien no se lo toca); desde -0,4 va entera
         public const float AvisarAyuda = -0.15f, AvisarNormal = -0.05f, AvisarPresion = 0.15f;
 
         // 0 sin ayuda, 1 con la ayuda completa. Apagada la adaptativa vale siempre 0.
-        public static float Fuerza => Adaptacion.Rige ? Mathf.Clamp01(-Adaptacion.Controlador.Nivel / NivelDeAyudaCompleta) : 0f;
+        public static float Fuerza => Adaptacion.Rige ? Mathf.Clamp01((-Adaptacion.Controlador.Nivel - ZonaMuerta) / (NivelDeAyudaCompleta - ZonaMuerta)) : 0f;
 
         public static float PorSegundo(float segundosSinDano) => Fuerza * (segundosSinDano >= Calma ? EnCalma : BajoFuego);
 
