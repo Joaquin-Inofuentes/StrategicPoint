@@ -264,6 +264,14 @@ namespace SP.EditorTools
                 if (v != null && v.Bando == TeamId.Player && v.Health != null) v.Health.Invulnerable = true;
         }
 
+        static bool EnemigoEn(Vector3 punto)
+        {
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+                if (Vivo(todos[i]) && todos[i].Team == TeamId.Enemy && Plano(todos[i].transform.position, punto) < 0.3f) return true;
+            return false;
+        }
+
         static Soldier EnemigoVisible(Soldier yo, float alcance)
         {
             var ojo = yo.transform.position + Vector3.up * 0.7f;
@@ -308,6 +316,8 @@ namespace SP.EditorTools
             // En la colina de N5 hay que estar a la altura de la antena (el juego pide 2,5 m): llegar "en el plano" desde una terraza de abajo no vale.
             bool aLaAltura = !(nivel is Nivel5_LaAntena) || Mathf.Abs(meta.y - yo.transform.position.y) <= 2.5f;
             bool llego = aLaAltura && plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
+            // La meta es un enemigo que no se ve (un Fogonero detras de la cobertura a 2 m, en N1): quedarse ahi trababa la partida, hay que rodearlo.
+            if (llego && enemigo == null && !sigilo && EnemigoEn(meta)) llego = plano.magnitude <= 0.6f;
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
             OperacionTerminal.PruebaMantenerE = aTiroDeUso;
             var puente = nivel as Nivel3_PuenteCortado;
