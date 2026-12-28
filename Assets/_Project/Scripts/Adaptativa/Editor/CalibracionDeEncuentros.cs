@@ -292,7 +292,7 @@ namespace SP.EditorTools
         static Vector3 Meta()
         {
             if (nivel != null) return nivel.PuntoObjetivo();
-            if (piloto != null) return MapaDeDominio.Bandera(ReglasDeDominio.BanderaC);
+            if (piloto != null) return DominioDirector.Activo.PosicionDe(DominioDirector.Activo.BanderaObjetivo(TeamId.Player));
             var d = OperacionDirector.Instancia;
             return d != null && d.plaza != null ? d.plaza.position : escuadra[0].S.transform.position;
         }
@@ -403,6 +403,7 @@ namespace SP.EditorTools
             RelojDeJuego.PedirEscala(1f);
             SP.Ai.AiBrain.IAPausada = false;
             TrazarEstado(t);
+            if (piloto != null) Relevar();
             for (int i = 0; i < escuadra.Count; i++) Manejar(escuadra[i], i, dt);
             if (nivel is Nivel3_PuenteCortado puente) EmpujarBlindado(puente, dt);
             var jefe = escuadra.FirstOrDefault(x => Vivo(x.S));
@@ -411,7 +412,8 @@ namespace SP.EditorTools
             nivelMaximo = Mathf.Max(nivelMaximo, n); nivelMinimo = Mathf.Min(nivelMinimo, n);
 
             float vida = escuadra.Average(x => x.S != null && x.S.Health.IsAlive ? (float)x.S.Health.Current / Mathf.Max(1, x.S.Health.MaxHealth) : 0f);
-            bool caidos = jefe == null;
+            // En Dominio la partida sigue con los refuerzos y la tropa comprada: termina por puntos o por tiempo, no al caer los tres primeros.
+            bool caidos = jefe == null && piloto == null;
             if (nivel != null)
             {
                 if (nivel.Terminado) { Anotar(vida, nivel.Victoria, nivel.Victoria ? "completo" : nivel.MotivoDeDerrota); return; }
@@ -419,9 +421,9 @@ namespace SP.EditorTools
             else if (piloto != null)
             {
                 var m = DominioDirector.Activo != null ? DominioDirector.Activo.Tablero : null;
-                if (t >= tope || m == null || m.Fase == FaseDePartida.Terminada)
+                if (t >= TopeDeDominio || m == null || m.Fase == FaseDePartida.Terminada)
                 {
-                    Anotar(vida, m != null && m.Puntos(TeamId.Player) >= m.Puntos(TeamId.Enemy), m == null ? "sin tablero" : $"puntos {m.Puntos(TeamId.Player)}-{m.Puntos(TeamId.Enemy)}");
+                    Anotar(vida, m != null && (m.Ganador.HasValue ? m.Ganador.Value == TeamId.Player : m.Puntos(TeamId.Player) >= m.Puntos(TeamId.Enemy)), m == null ? "sin tablero" : $"puntos {m.Puntos(TeamId.Player)}-{m.Puntos(TeamId.Enemy)}");
                     return;
                 }
             }
@@ -435,6 +437,19 @@ namespace SP.EditorTools
         }
 
         static float Tope => actual.Encuentro == "nivel3" ? topeDeNivel : tope;
+        static float TopeDeDominio => float.Parse(Arg("-topedominio", "600"), CultureInfo.InvariantCulture);
+
+        // Cuando cae un soldado manejado, el jugador pasa a otro de su bando que siga en pie (refuerzo o comprado).
+        static void Relevar()
+        {
+            for (int i = 0; i < escuadra.Count; i++)
+            {
+                if (Vivo(escuadra[i].S)) continue;
+                foreach (var s in ActorRegistry.All)
+                    if (Vivo(s) && s.Team == TeamId.Player && s.Role != RoleType.Civilian && !escuadra.Any(x => x.S == s))
+                    { escuadra[i] = new Soldado { S = s, Vida = s.Health.Current }; break; }
+            }
+        }
 
         static void Anotar(float vida, bool gano, string motivo)
         {
