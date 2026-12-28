@@ -119,6 +119,13 @@ namespace SP.Zombis
 
         public void CurarDelTodo() { Salud.Heal(Salud.MaxHealth); Caidas = 0; Curaciones++; }
 
+        // Invitado: lo que decidio el anfitrion sobre el capitulo. Vida, lugar y armas le llegan por la replica de la campana.
+        public void ReplicarCapitulo(EstadoDeSuperviviente estado, float desangre, float reanimacion, Infectado presa, bool cargando, bool linterna)
+        {
+            Estado = estado; Desangre = desangre; Reanimacion = reanimacion; AgarradoPor = presa; Cargando = cargando; Linterna = linterna;
+            Sujetar();
+        }
+
         // Agarrado no camina ni tira; con un bulto en las manos va despacio y no tira.
         void Sujetar()
         {

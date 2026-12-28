@@ -45,6 +45,17 @@ namespace SP.Zombis
             foreach (int k in new[] { a, b }) { Supervivientes[k].Jugador = k; usando[k] = null; atendiendo[k] = null; sostenido[k] = 0f; apretaba[k] = false; }
         }
 
+        // Invitado: los puestos del anfitrion, por nombre (0-3 en el orden de siempre).
+        public void EscribirElenco(System.IO.BinaryWriter w) { foreach (var s in Supervivientes) w.Write((byte)Array.IndexOf(Nombres, s.Nombre)); }
+        public void LeerElenco(System.IO.BinaryReader r)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                string n = Nombres[Math.Min(3, (int)r.ReadByte())];
+                for (int j = i; j < 4; j++) if (Supervivientes[j].Nombre == n) { Intercambiar(i, j); break; }
+            }
+        }
+
         // Cada uno a su lugar de siempre: las cinematicas nombran a los cuatro por su orden.
         public void OrdenarElenco()
         {

@@ -32,6 +32,7 @@ namespace SP.Zombis
         public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
         public int Id { get => Anfitrion != null ? Anfitrion.Id : id; private set => id = value; }
         int id;
+        public int Numero => id - PrimerId;   // el mismo en todas las maquinas
         public float Muerto { get; private set; }   // segundos desde que murio
         public void Renumerar(int indice) => Id = PrimerId + indice;   // al reusar uno retirado
 

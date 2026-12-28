@@ -17,15 +17,20 @@ namespace SP.Zombis
 
         readonly NivelZombi n;
         readonly System.Func<ComandoDeJugador> persona;     // teclado o mando de quien juega
+        readonly System.Func<SupervivienteZombi, ComandoDeJugador> deOtro;   // lo que pide otra persona en red
         readonly Vector3[] meta = new Vector3[4], marca = new Vector3[4];
         readonly bool[] conMeta = new bool[4], ordenAjena = new bool[4];
         readonly float[] desdeLaOrden = new float[4], perdido = new float[4], trabado = new float[4];
 
-        public MandoDeCompaneros(NivelZombi nivel, System.Func<ComandoDeJugador> persona) { n = nivel; this.persona = persona; }
+        public MandoDeCompaneros(NivelZombi nivel, System.Func<ComandoDeJugador> persona, System.Func<SupervivienteZombi, ComandoDeJugador> deOtro = null)
+        {
+            n = nivel; this.persona = persona; this.deOtro = deOtro ?? (_ => default);
+        }
 
         public ComandoDeJugador Comandar(int puesto, BotZombi bot, float dt)
         {
             var s = n.Supervivientes[puesto];
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(s.Cuerpo)) { s.Cuerpo.Motor.Retenido = false; s.Cuerpo.Brain.Pasivo = false; return deOtro(s); }
             if (puesto == 0) return s.Dirigido ? bot.Comando(dt, true) : persona();
             return Companero(puesto, s, dt);
         }

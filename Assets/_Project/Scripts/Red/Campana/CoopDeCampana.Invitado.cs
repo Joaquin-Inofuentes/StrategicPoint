@@ -69,6 +69,9 @@ namespace SP.Red
                 return false;
             }
             var c = a.miCuerpo != null && a.miCuerpo.Soldado != null && a.miCuerpo.Soldado.Id == tirador ? a.DeSoldado(blanco) : null;
+            // Un infectado de Sal Negra no esta en la replica comun: el golpe se lo pide el capitulo.
+            if (c == null && a.miCuerpo?.Soldado != null && a.miCuerpo.Soldado.Id == tirador && SP.Zombis.Infectado.De(blanco) is var bicho && bicho != null)
+                SP.Zombis.SalNegraDirector.Activo?.PedirGolpe(bicho, dano, mortal);
             if (c == null || !blanco.Health.IsAlive) return true;
             c.MiGolpe = Ahora;
             a.Pedir(P.Golpe, w => { w.Write(c.Numero); w.Write((ushort)Mathf.Clamp(dano, 0, 65535)); w.Write(mortal); });

@@ -36,6 +36,9 @@ namespace SP.Zombis
             ActorRegistry.Unregister(Anfitrion);   // nace guardado: entra al registro cuando aparece
         }
 
+        // El infectado de Sal Negra que lleva a este soldado (null: es un enemigo comun).
+        public static Infectado De(Soldier s) => s != null && s.Weapon == null && s.transform.parent != null && s.transform.parent.TryGetComponent<Infectado>(out var i) ? i : null;
+
         protected void Solido(bool si)
         {
             if (Anfitrion != null) Anfitrion.GetComponent<Collider>().enabled = si;

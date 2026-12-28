@@ -16,7 +16,7 @@ namespace SP.Zombis
 
         public int Partida { get; private set; } = 1;
         public static bool Valida(int p) => (p >= 1 && p <= ModoZombi.CantidadDeCapitulos) || (p >= PrimeraArena && p < PrimeraArena + Olas.MenuDeOlas.Arenas.Length) || CampanaEnRed.Valida(p);
-        public static string Titulo(int p) => CampanaEnRed.EsModo(p) ? CampanaEnRed.Titulo(p) : CampanaEnRed.Valida(p) ? "CAMPAÑA · " + CampanaEnRed.Titulo(p) : !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
+        public static string Titulo(int p) => CampanaEnRed.EsModo(p) || CampanaEnRed.EsSalNegra(p) ? CampanaEnRed.Titulo(p) : CampanaEnRed.Valida(p) ? "CAMPAÑA · " + CampanaEnRed.Titulo(p) : !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
         public static string Escena(int p) => CampanaEnRed.Valida(p) ? CampanaEnRed.Escena(p) : p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
 
         Button modelo;

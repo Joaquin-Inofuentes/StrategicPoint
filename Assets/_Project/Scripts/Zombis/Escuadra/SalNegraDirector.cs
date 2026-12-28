@@ -20,7 +20,7 @@ namespace SP.Zombis
 {
     // SAL NEGRA con tu escuadra: el capitulo (puzles, refugios, director de hordas, cinematicas) sigue en NivelZombi; esto le pone la campana
     // alrededor: soldados, camara, armas, ordenes, cambio de cuerpo, HUD, pausa y resultado. Hereda del mismo director que los demas niveles.
-    public sealed class SalNegraDirector : DirectorDeNivelBase
+    public sealed partial class SalNegraDirector : DirectorDeNivelBase
     {
         public const int IdDeProgresoDeSalNegra = 3000;
         public static readonly ClaseDeTropa[] Clases = { ClaseDeTropa.Medico, ClaseDeTropa.Fusilero, ClaseDeTropa.Explorador, ClaseDeTropa.Asalto };
@@ -43,7 +43,17 @@ namespace SP.Zombis
         public NivelZombi Nivel { get; private set; }
         public CineZombi Cine { get; private set; }
         public HudZombi Hud { get; private set; }
-        public SupervivienteZombi Yo => Nivel.Supervivientes[0];
+        // Quien maneja la persona de esta maquina: el puesto 0, salvo en el invitado (los puestos los ordena el anfitrion).
+        public SupervivienteZombi Yo
+        {
+            get
+            {
+                if (!CampanaEnRed.SoyInvitado) return Nivel.Supervivientes[0];
+                var s = sistemas.Mando.Brain != null ? sistemas.Mando.Brain.Current : null;
+                foreach (var x in Nivel.Supervivientes) if (x.Cuerpo == s) return x;
+                return Nivel.Supervivientes[0];
+            }
+        }
         public MandoDeCompaneros Companeros { get; private set; }
 
         SistemasDeCampana sistemas;
@@ -73,7 +83,7 @@ namespace SP.Zombis
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, escena);
             go.SetActive(false);
             var d = go.AddComponent<SalNegraDirector>();
-            d.Preparar(viejo.Nivel, viejo.Camara, sistemas, Automatica ? 7 : Environment.TickCount & 0x7fffffff);
+            d.Preparar(viejo.Nivel, viejo.Camara, sistemas, Automatica ? 7 : Sesion.Red != null ? Sesion.Red.Semilla : Environment.TickCount & 0x7fffffff);
             go.SetActive(true);
             return d;
         }
@@ -86,7 +96,7 @@ namespace SP.Zombis
             Infectado.ComoSoldados = true;
             Nivel.Reparto = Alistar;
             Nivel.Preparar(semilla);
-            Companeros = new MandoDeCompaneros(Nivel, OrdenDeLaPersona);
+            Companeros = new MandoDeCompaneros(Nivel, OrdenDeLaPersona, OrdenDeOtro);
             Nivel.Manejo = Companeros;
             var escuadra = new List<Soldier>();
             foreach (var x in Nivel.Supervivientes) escuadra.Add(x.Cuerpo);
@@ -134,12 +144,14 @@ namespace SP.Zombis
             Activo = this;
             ofertaPrevia = GameOutcomeController.OfrecerSiguiente;
             GameOutcomeController.OfrecerSiguiente = Siguiente;
+            ModoEnRed.Registrar(this);
             base.OnEnable();
         }
 
         protected override void OnDisable()
         {
             GameOutcomeController.OfrecerSiguiente = ofertaPrevia;
+            ModoEnRed.Quitar(this);
             base.OnDisable();
         }
 
@@ -153,7 +165,7 @@ namespace SP.Zombis
         (string, Action)? Siguiente()
         {
             int sigue = Nivel.Capitulo + 1;
-            if (sigue > ModoZombi.CantidadDeCapitulos) return null;
+            if (sigue > ModoZombi.CantidadDeCapitulos || Sesion.EnRed) return null;   // en red el que sigue se elige en la sala
             return ("SIGUIENTE: " + MenuZombi.Titulos[sigue - 1], () => { GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(sigue)); });
         }
 
@@ -168,15 +180,22 @@ namespace SP.Zombis
             Cine = new CineZombi(Nivel, camaraDeCine, Hud, voz);
             Cine.Termino += AlTerminarCine;
             Nivel.AlAvisar += s => AvisoUnico.Mostrar(s, 3f, new Color(1f, 0.9f, 0.6f), AvisoUnico.PrioridadAlta);
-            Nivel.AlSonar += id => { var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id); if (c != null) efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen); };
+            Nivel.AlSonar += Sonar;
+            Nivel.AlAvisar += s => Mandar(AvisoDeTexto, s);
+            Nivel.AlSonar += id => Mandar(AvisoDeSonido, id);
             Nivel.AlCambiarDeFase += CambioDeFase;
             for (int i = 0; i < 4; i++) Nivel.Supervivientes[i].Teletransportar(Nivel.Salidas[i].position);   // el arranque comun los apoya sobre lo mas alto
-            WeaponHolder.ReservasActivas = true;   // las balas se cuidan: hay municion en los refugios
-            Nivel.Empezar();
-            GuardadoZombi.AlEmpezar(Nivel);
+            WeaponHolder.ReservasActivas = !Sesion.EnRed;   // en red cada maquina lleva su arma: sin limite. Solo: las balas se cuidan: hay municion en los refugios
+            if (Sesion.TengoAutoridad) { Nivel.Empezar(); GuardadoZombi.AlEmpezar(Nivel); }
             GameLog.Line("[Sal Negra] capitulo " + Nivel.Capitulo + " con la escuadra, semilla " + Nivel.Semilla);
             base.Start();
-            if (!SinCine) Filmar(Nivel.Intro, false);
+            if (!SinCine && !Sesion.EnRed) Filmar(Nivel.Intro, false);
+        }
+
+        void Sonar(string id)
+        {
+            var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id);
+            if (c != null) efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
         }
 
         AudioSource Fuente(string enBucle)
@@ -190,7 +209,7 @@ namespace SP.Zombis
         protected override void DefinirFases() => AgregarFase("capitulo", Nivel.TextoDelObjetivo(), Guia, dt =>
         {
             if (Nivel.Fase != FaseDelNivel.Completado) return false;
-            if (finalVisto || SinCine) return true;
+            if (finalVisto || SinCine || Sesion.EnRed) return true;   // en red no se frena a todos por una cinematica
             finalVisto = true;
             Filmar(Nivel.Final, true);
             return false;
@@ -226,6 +245,7 @@ namespace SP.Zombis
         {
             var cerebro = sistemas.Mando.Brain;
             if (cerebro == null) return;
+            if (CampanaEnRed.SoyInvitado) return;
             if (!empezo && cerebro.Current != null)
             {
                 empezo = true;   // la historia la abre Ines
@@ -299,7 +319,7 @@ namespace SP.Zombis
             if (dt > 0f && !Terminado)
             {
                 SeguirAlPoseido();
-                Nivel.Paso(dt);
+                if (CampanaEnRed.SoyInvitado) PasoDeInvitado(dt); else Nivel.Paso(dt);
             }
             Presentar(dt);
             base.Update();
@@ -310,8 +330,8 @@ namespace SP.Zombis
             bool fps = EnPrimeraPersona && !Terminado;
             var teclado = Keyboard.current;
             if (fps && teclado != null && teclado.nKey.wasPressedThisFrame) { linternaPrendida = !linternaPrendida; AvisoUnico.Mostrar(linternaPrendida ? "LINTERNA PRENDIDA" : "LINTERNA APAGADA", 1.2f); }
-            if (!Automatica) Yo.Linterna = linternaPrendida;
-            linterna.enabled = fps && Yo.Vivo && Yo.Linterna;
+            if (!Automatica && !CampanaEnRed.SoyInvitado) Yo.Linterna = linternaPrendida;
+            linterna.enabled = fps && Yo.Vivo && (CampanaEnRed.SoyInvitado ? linternaPrendida : Yo.Linterna);
             if (linterna.enabled) linterna.intensity = ModoZombi.IntensidadDeLinterna(sistemas.Camara.transform, 2.6f);
             VestuarioZombi.AjustarCarteles(sistemas.Camara.transform.position);
             if (Terminado) { Hud.gameObject.SetActive(false); alarma.Stop(); return; }

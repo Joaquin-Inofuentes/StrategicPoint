@@ -47,9 +47,11 @@ namespace SP.Red
         public static string MapaDeHorda(int partida) => partida >= PrimeraHorda && partida < PrimeraHorda + SP.Horda.HordaActiva.Mapas.Length ? SP.Horda.HordaActiva.Mapas[partida - PrimeraHorda] : null;
         public static bool EsModo(int partida) => partida >= PrimerModo && partida < PrimerModo + modos.Length;
         public static MisionDeActo Mision(int partida) => Libreta.Por(partida - PrimeraDeLibreta);
-        public static bool Valida(int partida) => EsClasica(partida) || EsModo(partida) || Mision(partida) != null;
-        public static string Titulo(int partida) => EsClasica(partida) ? clasicas[partida - Primera].titulo : EsModo(partida) ? modos[partida - PrimerModo].titulo : Mision(partida).Titulo;
-        public static string Escena(int partida) => EsClasica(partida) ? clasicas[partida - Primera].escena : EsModo(partida) ? modos[partida - PrimerModo].escena : Mision(partida).Mapa;
+        // Sal Negra con la escuadra: el numero de partida es el del capitulo.
+        public static bool EsSalNegra(int partida) => partida >= 1 && partida <= SP.Zombis.ModoZombi.CantidadDeCapitulos;
+        public static bool Valida(int partida) => EsSalNegra(partida) || EsClasica(partida) || EsModo(partida) || Mision(partida) != null;
+        public static string Titulo(int partida) => EsSalNegra(partida) ? "SAL NEGRA · " + SP.Zombis.MenuZombi.Titulos[partida - 1] : EsClasica(partida) ? clasicas[partida - Primera].titulo : EsModo(partida) ? modos[partida - PrimerModo].titulo : Mision(partida).Titulo;
+        public static string Escena(int partida) => EsSalNegra(partida) ? SP.Zombis.ModoZombi.Escena(partida) : EsClasica(partida) ? clasicas[partida - Primera].escena : EsModo(partida) ? modos[partida - PrimerModo].escena : Mision(partida).Mapa;
 
         public static bool EnCurso => Sesion.Red != null && Valida(Sesion.Red.Capitulo);
         public static bool SoyInvitado => Sesion.EnRed && !Sesion.TengoAutoridad;

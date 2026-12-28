@@ -48,7 +48,7 @@ namespace SP.Zombis
         {
             var b = new EstadoDeRed.Bicho
             {
-            Indice = (ushort)(i.Id - Infectado.PrimerId), Tipo = (byte)TipoDe(i), Ficha = FichaDe(i),
+            Indice = (ushort)i.Numero, Tipo = (byte)TipoDe(i), Ficha = FichaDe(i),
             Vida = (ushort)Mathf.Clamp(i.Salud.Current, 0, ushort.MaxValue), Rumbo = (byte)(EstadoDeRed.Vuelta(i.transform.eulerAngles.y) >> 8),
             Muerto = Byte(i.Muerto * 100f), Dato = i.DatoDeRed, Alerta = i.Alerta, Pos = new EstadoDeRed.Punto(i.transform.position)
             };
@@ -139,7 +139,7 @@ namespace SP.Zombis
         public static EstadoDeRed.Persona Persona(SupervivienteZombi s, float progreso, float cegado) => new EstadoDeRed.Persona
         {
             Pos = new EstadoDeRed.Punto(s.transform.position), Rumbo = EstadoDeRed.Vuelta(s.transform.eulerAngles.y),
-            Reserva = (ushort)s.Reserva, Presa = s.AgarradoPor != null ? (ushort)(s.AgarradoPor.Id - Infectado.PrimerId + 1) : (ushort)0,
+            Reserva = (ushort)s.Reserva, Presa = s.AgarradoPor != null ? (ushort)(s.AgarradoPor.Numero + 1) : (ushort)0,
             Estado = (byte)s.Estado, Vida = Byte(s.Salud.Current), Balas = Byte(s.Balas), Botiquines = Byte(s.Botiquines),
             Desangre = Byte(Mathf.Ceil(s.Desangre * 4f)), Recargando = Byte(s.Recargando * 100f), Curando = Byte(s.Curando * 50f), Reanimacion = Byte(s.Reanimacion * 50f),
             Progreso = Byte(progreso * 255f), Cegado = Byte(Mathf.Ceil(cegado * 40f)), Cargando = s.Cargando, Linterna = s.Linterna
@@ -147,10 +147,12 @@ namespace SP.Zombis
 
         public void Aplicar(in EstadoDeRed.Persona p, SupervivienteZombi s)
         {
-            s.Teletransportar(p.Pos.Valor);
-            s.transform.rotation = Quaternion.Euler(0f, EstadoDeRed.Grados(p.Rumbo), 0f);
             Infectado presa = null;
             if (p.Presa > 0) Replicas.TryGetValue(p.Presa - 1, out presa);
+            // Al soldado de campana lo mueve la replica comun: de aca sale solo lo que es del capitulo.
+            if (s.EsSoldado) { s.ReplicarCapitulo((EstadoDeSuperviviente)p.Estado, p.Desangre / 4f, p.Reanimacion / 50f, presa, p.Cargando, p.Linterna); return; }
+            s.Teletransportar(p.Pos.Valor);
+            s.transform.rotation = Quaternion.Euler(0f, EstadoDeRed.Grados(p.Rumbo), 0f);
             s.Replicar((EstadoDeSuperviviente)p.Estado, p.Vida, p.Balas, p.Reserva, p.Botiquines, p.Desangre / 4f, p.Recargando / 100f, p.Curando / 50f, p.Reanimacion / 50f, presa);
             s.Cargando = p.Cargando; s.Linterna = p.Linterna;
         }

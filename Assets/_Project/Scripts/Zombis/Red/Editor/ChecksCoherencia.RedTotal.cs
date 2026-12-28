@@ -345,7 +345,7 @@ namespace SP.EditorTools
             {
                 if (!enLaBuild.Contains(MenuSalaZombi.Escena(menu.Partida))) return "sin escena: " + MenuSalaZombi.Titulo(menu.Partida);
                 vistas.Add(menu.Partida); titulos.Add(MenuSalaZombi.Titulo(menu.Partida));
-                if (!SP.Red.CampanaEnRed.Valida(menu.Partida)) deZombis.Add(MenuSalaZombi.Escena(menu.Partida));
+                if (!SP.Red.CampanaEnRed.Valida(menu.Partida) || SP.Red.CampanaEnRed.EsSalNegra(menu.Partida)) deZombis.Add(MenuSalaZombi.Escena(menu.Partida));
                 menu.Cambiar();
             }
             if (vistas.Count != ofrecidas || menu.Partida != 1) return $"partidas ofrecidas: {vistas.Count} de {ofrecidas}";

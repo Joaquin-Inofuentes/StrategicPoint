@@ -12,9 +12,9 @@ namespace SP.Zombis
         public const int CantidadDeCapitulos = 7;
         public static string Escena(int capitulo) => "SC_Zombi_N" + capitulo;
 
-        // Sin red, Sal Negra la juega tu escuadra con el motor de la campana. Las pruebas del driver en red lo apagan.
+        // Sal Negra la juega tu escuadra con el motor de la campana, de a uno o en cooperativo (CoopDeCampana). El driver viejo queda para sus pruebas.
         public static bool Clasico;
-        public static bool ConEscuadra => Application.isPlaying && !Clasico && !SP.Red.Sesion.EnRed
+        public static bool ConEscuadra => Application.isPlaying && !Clasico && (!SP.Red.Sesion.EnRed || SP.Red.CoopDeCampana.Activo != null)
             && Array.IndexOf(Environment.GetCommandLineArgs(), AutoPartidaZombi.Argumento) < 0;
 
         public static bool EsEscena(string escena) => escena != null && escena.StartsWith(Prefijo, StringComparison.Ordinal);
