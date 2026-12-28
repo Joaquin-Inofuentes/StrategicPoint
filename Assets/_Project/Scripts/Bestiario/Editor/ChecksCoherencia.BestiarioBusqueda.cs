@@ -30,15 +30,18 @@ namespace SP.EditorTools
                     if (Difieren(o, f) < 2) Debug.Log($"[Busqueda] CHOQUE D1 {f.Id} {o.Id}");
                     if (SiluetasEnMascara.SeConfunden(mascaras[f.Indice], mascaras[o.Indice])) Debug.Log($"[Busqueda] CHOQUE D4 {f.Id} {o.Id}");
                 }
+            int flojos = 0;
             foreach (var f in t)
             {
                 var ahora = EnSeleccion(f);
                 bool pedido = pedidos != null && pedidos.Contains(f.Id);
+                if (ahora.mal != null) flojos++;
                 if (ahora.mal == null && !pedido) continue;
                 Debug.Log($"[Busqueda] {f.Id} ({f.Mecanica}) en seleccion: {ahora.mal ?? "pasa"} razon {ahora.peor:0.00}");
                 if (pedidos != null && !pedido) continue;
                 var hallados = new List<(float peor, int cambios, string que)>();
-                foreach (var c in Cambios(f, casillas))
+                for (int n = 1; n <= 2 && hallados.Count == 0; n++)
+                foreach (var c in Cambios(f, n).Where(x => x.cambios == n))
                 {
                     if (t.Any(o => o.Id != f.Id && Difieren(o, c.ficha) < 2)) continue;
                     var m = EnSeleccion(c.ficha);
@@ -48,8 +51,9 @@ namespace SP.EditorTools
                     hallados.Add((m.peor, c.cambios, c.que));
                 }
                 foreach (var h in hallados.GroupBy(h => h.que.Split('=')[0]).SelectMany(g => g.OrderBy(h => h.peor).Take(5))) Debug.Log($"[Busqueda]   {f.Id}: {h.que} -> razon {h.peor:0.00}");
-                if (hallados.Count == 0) Debug.Log($"[Busqueda]   {f.Id}: nada con {casillas} casilla(s)");
+                if (hallados.Count == 0) Debug.Log($"[Busqueda]   {f.Id}: nada con dos casillas");
             }
+            Debug.Log($"[Busqueda] TOTAL con margen en seleccion: {t.Count - flojos} de {t.Count}");
             UnityEngine.Object.DestroyImmediate(padre.gameObject);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
@@ -57,24 +61,68 @@ namespace SP.EditorTools
         static int Difieren(FichaDeEnemigo a, FichaDeEnemigo b) => (a.Locomocion != b.Locomocion ? 1 : 0) + (a.Ataque != b.Ataque ? 1 : 0)
             + (a.Defensa != b.Defensa ? 1 : 0) + (a.Habilidad != b.Habilidad ? 1 : 0) + (a.Muerte != b.Muerte ? 1 : 0);
 
-        // Pasa en seleccion: cada rasgo se nota en LOS CUATRO juegos y la respuesta deja 70 % del daño o menos en CADA uno (margen).
+        // Seleccion CON MARGEN (A13-01): la prueba oficial mira 3 distancias; aqui se miran las 12 de los cuatro juegos vistos, una por una.
+        //  D2: cada rasgo se nota en 8 de las 12 distancias o mas (y por lo menos una en cada juego).
+        //  D3: la respuesta deja 70 % del daño o menos en cada juego, 60 % o menos sumando los cuatro, y en ninguna distancia empeora.
+        const int DistanciasConRasgo = 8;
+        static Juego[] Vistos => new[] { Seleccion, Seleccion2, Seleccion3, Seleccion4 };
+
         static (string mal, float peor) EnSeleccion(FichaDeEnemigo f)
         {
             float peor = 0f;
-            if (!f.FuegoDirecto)
-                foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3, Seleccion4 })
-                {
-                    var r = Responder(f, j);
-                    peor = Mathf.Max(peor, r.razon < 0f ? 9f : r.razon);
-                    if (peor > 0.7f) return ($"D3 {r.con} contra {r.sin}", peor);
-                }
-            foreach (var j in new[] { Seleccion, Seleccion2, Seleccion3, Seleccion4 })
+            try
             {
-                var mudas = RasgoEn(f, j);
-                if (mudas != null) return ("D2 " + mudas, peor);
+                if (!f.FuegoDirecto)
+                {
+                    int con = 0, sin = 0, empeora = 0;
+                    foreach (var j in Vistos)
+                    {
+                        juego = j;
+                        int c = 0, n = 0;
+                        foreach (var d in j.Distancias)
+                        {
+                            int a = Combate(f, d, false, deFrenteYAndando: true).Dano, r = Combate(f, d, true, deFrenteYAndando: true).Dano;
+                            c += r; n += a; if (r > a) empeora++;
+                        }
+                        float razon = n == 0 ? 9f : (float)c / n;
+                        peor = Mathf.Max(peor, razon); con += c; sin += n;
+                        if (razon > 0.7f) return ($"D3 {c} contra {n}", peor);
+                    }
+                    if (sin == 0 || con > 0.6f * sin) return ($"D3 sin margen: {con} contra {sin}", peor);
+                    if (empeora > 0) return ($"D3 empeora en {empeora} distancias", peor);
+                }
+                var usa = new[] { f.Locomocion != Locomocion.Camina, f.Ataque != Ataque.Zarpa, f.Defensa != Defensa.Nada, f.Habilidad != Habilidad.Ninguna, f.Muerte != Muerte.Cae };
+                if (!usa.Any(x => x)) return ("D2 sin rasgo propio", peor);
+                var veces = new int[5]; var juegos = new int[5];
+                int vistas = 0;
+                foreach (var j in Vistos)
+                {
+                    juego = j;
+                    var antes = (int[])veces.Clone();
+                    foreach (var d in j.Distancias)
+                    {
+                        var arenas = new[] { (false, false), (true, false), (true, true) };
+                        var con = arenas.Select(a => Combate(f, d, false, a.Item1, a.Item2)).ToArray();
+                        vistas++;
+                        for (int c = 0; c < 5; c++)
+                        {
+                            if (!usa[c]) continue;
+                            var medida = MedidaDe(f, c);
+                            for (int k = 0; k < arenas.Length; k++)
+                                if (Combate(Sin(f, c), d, false, arenas[k].Item1, arenas[k].Item2).DifiereEn(medida, con[k])) { veces[c]++; break; }
+                            if (vistas - veces[c] > 12 - DistanciasConRasgo) return ($"D2 {Casillas[c]} ({medida}) casi no se nota", peor);
+                        }
+                    }
+                    for (int c = 0; c < 5; c++)
+                        if (usa[c] && veces[c] == antes[c]) return ($"D2 {Casillas[c]} ({MedidaDe(f, c)}) no se nota en un juego", peor);
+                }
+                return (null, peor);
             }
-            return (null, peor);
+            finally { juego = Seleccion; }
         }
+
+        static Medida MedidaDe(FichaDeEnemigo f, int c) => c == 0 ? MedidasDeRasgo.Locomocion[(int)f.Locomocion] : c == 1 ? MedidasDeRasgo.Ataque[(int)f.Ataque]
+            : c == 2 ? MedidasDeRasgo.Defensa[(int)f.Defensa] : c == 3 ? MedidasDeRasgo.Habilidad[(int)f.Habilidad] : MedidasDeRasgo.Muerte[(int)f.Muerte];
 
         static IEnumerable<(FichaDeEnemigo ficha, int cambios, string que)> Cambios(FichaDeEnemigo f, int casillas)
         {
