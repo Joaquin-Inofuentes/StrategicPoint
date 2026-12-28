@@ -74,9 +74,11 @@ namespace SP.EditorTools
                     // De pie mide como una persona y no flota ni se entierra (el del mortero esta arrodillado).
                     var malla = new Mesh(); piel.Malla.BakeMesh(malla, true);
                     var t = piel.Malla.transform.localToWorldMatrix; float min = float.MaxValue, max = float.MinValue;
-                    foreach (var v in malla.vertices) { float y = t.MultiplyPoint3x4(v).y; min = Mathf.Min(min, y); max = Mathf.Max(max, y); }
+                    var vs = malla.vertices; int bajo = 0;
+                    for (int i = 0; i < vs.Length; i++) { float y = t.MultiplyPoint3x4(vs[i]).y; if (y < min) { min = y; bajo = i; } max = Mathf.Max(max, y); }
+                    var hueso = piel.Malla.bones[piel.Malla.sharedMesh.boneWeights[bajo].boneIndex0];
                     Object.DestroyImmediate(malla);
-                    if (min < pies - 0.15f || min > pies + 0.2f) f.Add($"{nombre}: los pies a {min - pies:0.00} m del piso");
+                    if (min < pies - 0.15f || min > pies + 0.2f) f.Add($"{nombre}: {hueso.name} a {min - pies:0.00} m del piso (hueso en {hueso.position.y - pies:0.00})");
                     if (max - pies < (nombre == "Mortero" ? 0.9f : 1.5f) || max - pies > 2.2f) f.Add($"{nombre}: mide {max - pies:0.00} m");
                 }
             }
