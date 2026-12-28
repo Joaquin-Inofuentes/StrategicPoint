@@ -428,7 +428,7 @@ namespace SP.Presentation
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = nombre;
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
             go.transform.SetParent(padre, false);
             go.transform.localScale = escala;
             go.transform.localPosition = posLocal;

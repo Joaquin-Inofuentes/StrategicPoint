@@ -26,7 +26,7 @@ namespace SP.Operacion
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = n;
-                var col = go.GetComponent<Collider>(); if (col != null) Object.Destroy(col);
+                var col = go.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
                 go.transform.SetParent(padre, false);
                 go.transform.position = pies + rot * local + Vector3.up * (tam.y * 0.5f);
                 go.transform.rotation = rot;

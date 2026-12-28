@@ -113,7 +113,7 @@ namespace SP.Actors
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = nombre;
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
             go.layer = 2;
             var t = go.transform;
             t.SetParent(hueso, false);

@@ -1437,21 +1437,21 @@ namespace SP.Tutorial
             var negro = SP.Presentation.SafeMaterial.Create(new Color(0.08f, 0.09f, 0.1f));
 
             var baseGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            baseGO.name = "Base"; Destroy(baseGO.GetComponent<Collider>());
+            baseGO.name = "Base"; SP.Core.Decorado.SinColision(baseGO.GetComponent<Collider>());
             baseGO.transform.SetParent(raiz.transform, false);
             baseGO.transform.localPosition = new Vector3(0f, -0.25f, 0f);
             baseGO.transform.localScale = new Vector3(2.6f, 0.5f, 2.6f);
             baseGO.GetComponent<MeshRenderer>().sharedMaterial = gris;
 
             var tripode = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            tripode.name = "Tripode"; Destroy(tripode.GetComponent<Collider>());
+            tripode.name = "Tripode"; SP.Core.Decorado.SinColision(tripode.GetComponent<Collider>());
             tripode.transform.SetParent(raiz.transform, false);
             tripode.transform.localPosition = new Vector3(0f, 0.35f, 0f);
             tripode.transform.localScale = new Vector3(0.18f, 0.35f, 0.18f);
             tripode.GetComponent<MeshRenderer>().sharedMaterial = negro;
 
             var canon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            canon.name = "Canon"; Destroy(canon.GetComponent<Collider>());
+            canon.name = "Canon"; SP.Core.Decorado.SinColision(canon.GetComponent<Collider>());
             canon.transform.SetParent(raiz.transform, false);
             canon.transform.localPosition = new Vector3(0f, 0.75f, 0.55f);
             canon.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);

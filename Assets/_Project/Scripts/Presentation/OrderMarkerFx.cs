@@ -516,7 +516,7 @@ namespace SP.Presentation
                 q.name = "Quad";
                 q.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
                 var col = q.GetComponent<Collider>();
-                if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+                if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
                 q.transform.SetParent(customShape.transform, false);
                 quad = q.transform;
                 quadRend = q.GetComponent<MeshRenderer>();
@@ -718,7 +718,7 @@ namespace SP.Presentation
             var col = pip.GetComponent<Collider>();
             if (col != null)
             {
-                if (Application.isPlaying) Destroy(col);
+                if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                 else DestroyImmediate(col);
             }
             pip.transform.SetParent(transform, false);

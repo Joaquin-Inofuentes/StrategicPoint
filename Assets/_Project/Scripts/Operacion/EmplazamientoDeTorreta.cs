@@ -51,7 +51,7 @@ namespace SP.Operacion
                     var pos = new Vector3(Mathf.Sin(rad) * radio, 0.18f + capa * 0.34f, Mathf.Cos(rad) * radio);
                     var saco = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     saco.name = "Saco";
-                    var col = saco.GetComponent<Collider>(); if (col != null) Destroy(col);
+                    var col = saco.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
                     saco.transform.SetParent(sacos, false);
                     saco.transform.localPosition = pos;
                     saco.transform.localRotation = Quaternion.Euler(0f, grados + (capa == 1 ? 6f : -4f), 0f);

@@ -615,7 +615,7 @@ namespace SP.Player
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 go.name = "FormationGhost";
                 var col = go.GetComponent<Collider>();
-                if (col != null) Destroy(col);
+                if (col != null) SP.Core.Decorado.SinColision(col);
                 go.transform.localScale = new Vector3(0.9f, 0.03f, 0.9f);
                 var rendGhost = go.GetComponent<MeshRenderer>();
                 rendGhost.sharedMaterial = SP.Presentation.SafeMaterial.Create(new Color(0.35f, 0.85f, 0.35f));
