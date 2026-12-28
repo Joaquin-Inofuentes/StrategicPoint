@@ -343,6 +343,12 @@ namespace SP.Red
             Vector3 meta = anfitrion ? (CoopDeCampana.ObjetivoActual(out _, out var p) ? p : s.transform.position) : Coop.PuntoDelObjetivo;
             var enemigo = ActorRegistry.FindNearest(s.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
             if (enemigo != null && Vector3.Distance(enemigo.transform.position, s.transform.position) < 90f) meta = enemigo.transform.position;
+            // En un capitulo el grupo se espera: el invitado no se va solo atras de los infectados.
+            if (!anfitrion && SP.Zombis.SalNegraDirector.Activo is var capitulo && capitulo != null)
+            {
+                var guia = capitulo.Nivel.Lider();
+                if (guia != null && (capitulo.Nivel.HayQueRefugiarse || Vector3.Distance(guia.transform.position, s.transform.position) > 9f)) meta = capitulo.Nivel.HayQueRefugiarse ? capitulo.Nivel.LugarEnElRefugio(2) : guia.transform.position;
+            }
             if (ayudar != null) { meta = ayudar.transform.position; if (Vector3.Distance(meta, s.transform.position) < 2f) return; }
             relojDeCamino -= dt;
             if (relojDeCamino <= 0f)

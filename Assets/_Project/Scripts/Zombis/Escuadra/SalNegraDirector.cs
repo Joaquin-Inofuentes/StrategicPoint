@@ -94,6 +94,7 @@ namespace SP.Zombis
             Nivel = nivel; sistemas = s; camaraDeCine = deCine;
             prefabEnemigo = s.prefabEnemigo;
             Infectado.ComoSoldados = true;
+            if (Sesion.Red != null) Sesion.Red.OrdenesDelModo = true;
             Nivel.Reparto = Alistar;
             Nivel.Preparar(semilla);
             Companeros = new MandoDeCompaneros(Nivel, OrdenDeLaPersona, OrdenDeOtro);
@@ -158,6 +159,7 @@ namespace SP.Zombis
         void OnDestroy()
         {
             Infectado.ComoSoldados = false;
+            if (Sesion.Red != null) Sesion.Red.OrdenesDelModo = false;
             if (Activo == this) Activo = null;
             if (!Victoria) GuardadoZombi.Continuando = true;   // REINICIAR vuelve con lo que se traia del refugio (el menu decide lo suyo)
         }

@@ -56,7 +56,8 @@ namespace SP.Zombis
                     if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener, out Vector3 mirarA))
                     {
                         if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f || blanco is InfectadoMojon; }
-                        else if (usarlo && (cerca > 2f || blanco is InfectadoMojon)) { usar = true; mantener = sostener; mira = mirarA; }
+                        else if (usarlo && (cerca > 2f || blanco is InfectadoMojon || nivel.Fase == FaseDelNivel.Refugio))   // apretados contra la puerta no se la abria nunca
+                            { usar = true; mantener = sostener; mira = mirarA; }
                     }
                 }
                 else if (nivel.ObjetivoDeAyudante(yo, out var puesto, out float cercaDe, out Vector3 haciaDonde))
