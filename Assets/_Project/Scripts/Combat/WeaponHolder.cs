@@ -749,9 +749,10 @@ namespace SP.Combat
         void ApplyWeaponVisualColor(Color color)
         {
             if (WeaponVisualRenderer == null) return;
-            if (WeaponVisualRenderer.sharedMaterial == null)
-                WeaponVisualRenderer.sharedMaterial = SP.Presentation.SafeMaterial.Create(Color.white);
-            WeaponVisualRenderer.sharedMaterial.color = color;
+            var actual = WeaponVisualRenderer.sharedMaterial;
+            if (actual == null || SP.Presentation.SafeMaterial.EsCompartido(actual))
+                WeaponVisualRenderer.sharedMaterial = SP.Presentation.SafeMaterial.Compartido(color);
+            else actual.color = color;   // material propio de la escena o del prefab: se pinta como siempre
         }
 
         public void Tick(float dt)
