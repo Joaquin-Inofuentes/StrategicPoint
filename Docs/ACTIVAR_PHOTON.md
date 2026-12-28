@@ -24,7 +24,7 @@ git update-index --skip-worktree Packages/manifest.json ProjectSettings/ProjectS
 Borrá `Assets/Photon`, `Assets/Photon.meta` y `Assets/csc.rsp`.
 
 ## Redes que bloquean UDP
-Photon usa UDP. Si la red lo bloquea (contenedores, algunas oficinas), instalá con `--wss443` y abrí el juego con `-redwss`: todo va por WebSocket seguro en el puerto 443, con más retardo.
+Photon usa UDP. Si la red lo bloquea (contenedores, algunas oficinas), abrí el juego con `-redwss`: todo va por WebSocket seguro en el puerto 443, con más retardo.
 
 ## Cómo está armado
 - `SesionEnRed` (`Scripts/Red/`): sala, puestos, comandos, fotos, eventos y pedidos. No sabe nada del juego.
