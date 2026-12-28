@@ -21,9 +21,6 @@ namespace SP.Presentation
         // ya estaba. Con cincuenta soldados eso son cincuenta cubos y
         // cincuenta materiales de mas por cada recarga.
         [SerializeField] Renderer markerRenderer;
-        // El material lo creamos nosotros en runtime: hay que guardarlo
-        // para poder liberarlo en OnDestroy (ver abajo).
-        [SerializeField] Material ownedMaterial;
         IDisposable sub;
 
         const string MarkerName = "SquadStateIndicator";
@@ -71,10 +68,6 @@ namespace SP.Presentation
                 if (existing != null)
                 {
                     markerRenderer = existing.GetComponent<Renderer>();
-                    // Ese hijo lo creo BuildMarker, asi que su sharedMaterial
-                    // tambien es nuestro: readoptarlo evita que quede huerfano.
-                    if (markerRenderer != null && ownedMaterial == null)
-                        ownedMaterial = markerRenderer.sharedMaterial;
                 }
             }
             if (markerRenderer == null) BuildMarker();
@@ -85,19 +78,6 @@ namespace SP.Presentation
         }
 
         void OnDisable() => sub?.Dispose();
-
-        // Destruir el GameObject NO libera el Material creado en runtime:
-        // queda huerfano hasta cambiar de escena. Mismo criterio que ya
-        // aplica KillFeedbackDirector.SilhouetteFlash con su silueta.
-        void OnDestroy()
-        {
-            if (ownedMaterial == null) return;
-            // El constructor de escena agrega este componente en Edit mode,
-            // donde Destroy no esta permitido (mismo patron que SelectionRingFx).
-            if (Application.isPlaying) Destroy(ownedMaterial);
-            else DestroyImmediate(ownedMaterial);
-            ownedMaterial = null;
-        }
 
         void BuildMarker()
         {
@@ -116,8 +96,7 @@ namespace SP.Presentation
             go.transform.localScale = Vector3.one * 0.16f;
 
             markerRenderer = go.GetComponent<MeshRenderer>();
-            ownedMaterial = SafeMaterial.Create(IdleColor);
-            markerRenderer.sharedMaterial = ownedMaterial;
+            markerRenderer.sharedMaterial = SafeMaterial.Compartido(IdleColor);
             markerRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             markerRenderer.enabled = false;
         }
@@ -139,15 +118,13 @@ namespace SP.Presentation
         void OnStateChanged(AiStateChangedEvent evt)
         {
             if (soldier == null || evt.ActorId != soldier.Id || markerRenderer == null) return;
-            var matMarca = markerRenderer.sharedMaterial;
-            if (matMarca == null) { if (ownedMaterial == null) return; markerRenderer.sharedMaterial = matMarca = ownedMaterial; }   // material perdido: NRE al pintar (mismo caso que EnemyAlertIndicatorView)
-            matMarca.color = evt.NewState switch
+            markerRenderer.sharedMaterial = SafeMaterial.Compartido(evt.NewState switch
             {
                 "Chase" or "Attack" or "MovingToAttackOrder" => CombatColor,
                 "MovingToOrder" => OrderColor,
                 "Dead" => DeadColor,
                 _ => IdleColor,
-            };
+            });
         }
     }
 }

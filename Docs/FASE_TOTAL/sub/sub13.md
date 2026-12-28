@@ -149,3 +149,82 @@ Corrigiendo 1-3 la partida de Río con semilla 1 salió idéntica entera; las de
 - El clip del río se grabó antes de ese último cambio (ahí el cartel no salió).
 - `COH-CTF-04` repone los materiales compartidos al cerrar (quitarles la marca no alcanzaba).
 - Sigue sin atender: `TOT-REN-BANDERA-RIO/CANTERA` (pista de sub06: pool de refuerzos y materiales compartidos; toca código común).
+
+## COH-CTF-04 + 04B (decisión del coordinador)
+| | Antes (simulación, luego 10 reales) | Ahora |
+|---|---|---|
+| `04` (rápida, ~3 min) | reparto 20-80 % en victorias | 6 partidas: reparto 20-80 % en capturas |
+| `04B` (solo portón completo, ~12 min) | no existía | 20 partidas: ningún bando gana más del 80 %; capturas de los dos en cada mapa |
+
+Las dos piden además terminar, no vacías y nunca 90 s sin novedades. No es más débil: el reparto de victorias se sigue
+exigiendo, con el doble de muestra (20 en vez de 10). Con las dos pedidas se juegan 20 y la 04 juzga las 3 primeras de cada mapa.
+Ojo: `-coh COH-CTF-04` corre las dos (el filtro es por prefijo). Medido: 04 4-2; 04B 11-9, capturas 26-24.
+
+## GOAP y el aguante del rival (20 partidas reales cada fila, dt 0,1, a 2 capturas)
+| GOAP | Aguante rival | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|---|
+| apagado (`-goapoff`) | 1,0 | 20-0 | 40-8 |
+| dos bandos (sub01 `e4f94f0b`, fusionado) | 1,0 | 16-4 | 33-13 |
+| dos bandos | **1,2 (queda)** | 9-11 | 23-26 |
+
+El 1,2 no compensaba el error de GOAP solo rojo (ese GOAP ayudaba al rival). La ventaja que queda de tu tropa no está identificada.
+
+## Pendiente: partidas repetibles (dueña sub13, con sub12 para el 4)
+1. Orden de despertar de la escuadra de la escena → `Soldier.Id` y turnos de IA.
+2. `UnityEngine.Random` compartido entre IA y efectos que siguen el reloj real.
+3. `NavMeshViva` rehornea en segundo plano.
+4. `ClimaEnModos` (tren, sub12) se mueve en su `Update` sin orden fijado.
+**Sin cerrar:** con 1-3 corregidas (parches no guardados) y sin tren, las partidas seguían divergiendo entre los 20 y 120 s;
+la causa restante no la encontré (candidatas: agentes de navegación y proyectiles en sus propios `Update`).
+
+## TOT-REN-BANDERA-RIO / CANTERA (sigue en rojo: medido y sin arreglar)
+`MedirEscenas -escenarios bandera_rio,bandera_cantera -pilas si` (28/12): sistemas nuevos 1799 B (río) y 1433 B (cantera)
+por cuadro; tope 0. De eso, ~100-155 B son pedidos cuya pila corta ya muestra archivos del modo (suscripciones de los
+componentes de cada refuerzo y líneas de `GameLog`); el resto sale de crear soldados (refuerzos y compras):
+`TiendaDeUnidades.CrearSoldado` (Instantiate + componentes + suscripciones).
+Fuera de la cuenta de «nuevos» pero en el cuadro entero: `WeaponBackRack` (855-1068 B), `UnitLabelView` (388-485 B),
+`SafeMaterial` en `WeaponHolder` y `EnemyAlertIndicatorView` (175-219 B cada uno).
+Para llegar a 0 hace falta un depósito de soldados reutilizables en la tienda (Dominio, sub20) y materiales compartidos
+(combate, con sub06). No se hizo: es código común y no alcanza con cambiar `Estandarte/`.
+Ojo: `MedirEscenas` deja modificados materiales `M_Vestido_*` y registros en `Registros/`.
+
+## Para la unificación (28/12; desde acá el código de bandera pasa a OPUS)
+
+**Asimetría.** Sin GOAP (`-goapoff`) y sin factor, con preferencias sin limpiar, 20 partidas reales cada fila:
+
+| Lados | Victorias propio-rival | Capturas propio-rival |
+|---|---|---|
+| normales, base `820213d5` | 20-0 | 40-8 |
+| normales, base `208e5eec` | 12-8 | 30-20 |
+| invertidos (`-ladosinvertidos`), base `208e5eec` | 13-7 | 31-20 |
+
+Con los lados invertidos sigue ganando el propio: apunta al bando y no al mapa (25 de 40; la muestra es chica). No sé por qué
+el 20-0 no se repite: entre esas dos bases no cambió código de bandera. El editor tenía preferencias guardadas; la única que
+sé que dejé yo es el tren de Cantera apagado (`sp_amb_SC_Bandera_Cantera=0`), ya borrada. `COH-CTF-04/04B` ahora juegan con
+las preferencias de fábrica y después las reponen.
+
+**Qué sigue dependiendo de `TeamId` con `BandosIguales` encendido** (leído en el código, sin medir cuánto pesa cada uno):
+
+| Dónde | Ventaja o diferencia |
+|---|---|
+| `AiBrain.Herido` (`PuedeReplegarse`) | solo tu bando se repliega herido (línea 56: el otro camino sí mira `BandosIguales`) |
+| `AiBrain.Tactica` `:543` | solo tu bando vuelve con el líder de escuadra |
+| `AiBrain.Tactica` `:647` | solo tu bando copia el agacharse del jugador |
+| `AiBrain.Tactica` `:176` | solo el rival avisa la detección |
+| `AiBrain.Cargas` `:24` | solo tu bando se aparta de las cargas |
+| `AiBrain.Granadas` `:122` | cantidad y cadencia ajustadas por dificultad solo al rival |
+| `AiBrain.Disparo` `:65` | agresividad adaptativa solo al rival (de fábrica apagada) |
+| `AiBrain.Sentidos` `:94`, `:120` | la vegetación solo la usa el rival |
+| `Projectile` `:414` | el tiro a la cabeza mata al instante solo de tu bando al rival |
+| `Dominio/DominioDirector` `:152` | `ProteccionDelJugador` para el soldado manejado (en las pruebas se suelta) |
+
+La vida y el daño por dificultad no aplican (`Dificultad.SinEscala`), y los deslizadores de daño quedan parejos.
+Para las reglas de los dos bandos, el primer candidato a mirar es el tiro a la cabeza, después el repliegue.
+
+**`AguanteDelRival` = 1,2** (`-aguanterival`): vida extra solo para el rival. Existe porque sin él tu tropa gana de más. Fue 1,75,
+luego 2,0 y 1,2 al volverse iguales los bandos y sumarse GOAP a los dos. Es un parche: la unificación debería sacarlo.
+
+**No determinismo**: las 4 fuentes están en «Pendiente: partidas repetibles», más arriba.
+
+**Basura por cuadro**: ver «TOT-REN-BANDERA», más arriba. Sale sobre todo de crear soldados (`TiendaDeUnidades.CrearSoldado`,
+refuerzos y compras); además `WeaponBackRack`, `UnitLabelView` y `SafeMaterial`. Pide un depósito de soldados reutilizables.
