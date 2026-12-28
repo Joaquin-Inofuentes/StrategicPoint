@@ -61,6 +61,8 @@ public partial class Grabador
                 }
                 giros[i] = q;
             }
+            // Caminata pareja = sin girar: en el cuadro en que el cuerpo ya esta dando la vuelta, los pies rotan con el.
+            bool girando = Mathf.Abs(Mathf.DeltaAngle(guinada, guinadaAhora)) > 2f;
             guinada = guinadaAhora;
             for (int i = 0; i < 2; i++)
             {
@@ -68,7 +70,7 @@ public partial class Grabador
                 float alto = pie.y - rig.Piso - rig.AlturaDeTobillo;
                 if (vivo && v.Clip != Clips.Correr) pieMin = Mathf.Min(pieMin, alto);
                 bool toca = alto < 0.035f;
-                if (hay && v.MarchaEstable && toca && apoyado[i] && cambio > 0.35f)
+                if (hay && v.MarchaEstable && !girando && toca && apoyado[i] && cambio > 0.35f)
                 {
                     var d = pie - pies[i]; d.y = 0f;
                     deslizaSuma += d.magnitude; deslizaMetros += paso;
@@ -80,6 +82,15 @@ public partial class Grabador
     }
 
     Camera camaraBanco; RotuloDeBanco rotuloBanco;
+    LecturaTardia lectura;
+
+    // La medicion se hace al final de LateUpdate, sobre la pose que se dibuja: antes de eso el juego puede haber escalado el cuerpo
+    // (el golpe al recibir dano) sin que la correccion de cada cuadro haya corrido todavia.
+    void Leer(Medidor m, SoldadoVivo v, float dt, int disparos)
+    {
+        if (lectura == null) lectura = camaraBanco.gameObject.AddComponent<LecturaTardia>();
+        lectura.pendiente = () => m.Cuadro(v, dt, disparos);
+    }
 
     void Encuadrar(Arena a, float dt)
     {
@@ -146,7 +157,7 @@ public partial class Grabador
             motor.LookTowards(s.transform.position + d.normalized * 3f, Time.deltaTime);
             motor.Move(d.normalized, Time.deltaTime);
             yield return null;
-            t += Time.deltaTime; a.Avanzar(Time.deltaTime); m.Cuadro(a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
+            t += Time.deltaTime; a.Avanzar(Time.deltaTime); Leer(m, a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
         }
         motor.SpeedMultiplier = 1f;
     }
@@ -158,7 +169,7 @@ public partial class Grabador
         {
             yield return null;
             t += Time.deltaTime; a.Avanzar(Time.deltaTime);
-            m.Cuadro(a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
+            Leer(m, a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
         }
     }
 
@@ -205,7 +216,7 @@ public partial class Grabador
         {
             a.Vivo.Pedir(f.ClipPropio);
             yield return null;
-            a.Avanzar(Time.deltaTime); m.Cuadro(a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
+            a.Avanzar(Time.deltaTime); Leer(m, a.Vivo, Time.deltaTime, 0); Encuadrar(a, Time.deltaTime);
         }
 
         // Su hecho: el mismo escenario de la prueba de edicion, ahora en Play.
@@ -217,7 +228,7 @@ public partial class Grabador
         {
             yield return null;
             th += Time.deltaTime; a.Avanzar(Time.deltaTime); hecho.Paso(a, Time.deltaTime);
-            m.Cuadro(a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
+            Leer(m, a.Vivo, Time.deltaTime, a.Vivo.Conducta.Arma.Disparos); Encuadrar(a, Time.deltaTime);
             if (Arg("-traza") != null && cuadros % Fps == 0) Log($"TRAZA {f.Id} t={th:0} pos={a.Sujeto.transform.position} estado={a.Vivo.Conducta.Estado} clip={a.Vivo.Clip} decide={a.Sujeto.Brain.GoapPuedeDecidir} cerebro={a.Sujeto.Brain.State} {hecho.Detalle(a)}");
             if (!cumplido && hecho.Cumplido(a)) { cumplido = true; Cartel(titulo + "\n> CUMPLIDO: " + hecho.Texto); th = Mathf.Max(th, hecho.Segundos - 1.5f); }
         }
@@ -337,4 +348,11 @@ public sealed class RotuloDeBanco : MonoBehaviour
         float ancho = Screen.width - 24f;
         GUI.Box(new Rect(12f, 10f, ancho, estilo.CalcHeight(new GUIContent(texto), ancho)), texto, estilo);
     }
+}
+
+[DefaultExecutionOrder(1000)]
+public sealed class LecturaTardia : MonoBehaviour
+{
+    public Action pendiente;
+    void LateUpdate() { var p = pendiente; pendiente = null; p?.Invoke(); }
 }

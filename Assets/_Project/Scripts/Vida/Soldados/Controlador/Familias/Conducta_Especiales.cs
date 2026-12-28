@@ -363,6 +363,7 @@ namespace SP.Vida.Tropa
             Acto("acompaniar", 3f).Requiere(H.Observado, false).Requiere(H.MuyCerca, false).Produce(H.Hecho),
         };
         float rociando, cegando;
+        bool siguiendo;
         readonly Ancla ancla = new Ancla();
 
         public override EspecDeArma Especificacion => new EspecDeArma { Dano = 1, Rafaga = 1, Perdigones = 1, Cargador = 1, Cadencia = 2f, Velocidad = 0.05f, Recarga = 2f, Alcance = 5f };
@@ -430,8 +431,12 @@ namespace SP.Vida.Tropa
                 default:
                     var guia = Adelantado(lejos.transform.position);
                     cegando = 0f;
-                    if (guia != null && Distancia(guia.transform.position) > 3f) { Estado = "acompaniando"; Ir(guia.transform.position, 2.8f, dt); }
-                    else { Estado = "atento"; Frenar(); Mirar(lejos.transform.position, dt); }
+                    // Arranca de lejos y para antes de los 3,2 m en que la IA empuja a los del mismo bando: si no, camina y lo
+                    // corren a la vez, y los pies patinan.
+                    float sep = guia != null ? Distancia(guia.transform.position) : 0f;
+                    siguiendo = siguiendo ? sep > 3.7f : sep > 5f;
+                    if (siguiendo) { Estado = "acompaniando"; Ir(guia.transform.position, 3.6f, dt); }
+                    else { Estado = "atento"; Frenar(); Mirar(lejos.transform.position, dt); ancla.Plantar(Yo); }
                     break;
             }
             return true;

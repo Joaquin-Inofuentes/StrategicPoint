@@ -6,6 +6,8 @@
 
 ## Límites de lo verificado (dicho de frente)
 - El patinaje (≤10 %) se mide en la **caminata a velocidad pareja**; las transiciones caminar/correr y la carrera no se miden, y ahí puede haber un resbalón breve.
+- El patinaje y los pies se leen al final de `LateUpdate` (la pose dibujada). No cuentan los cuadros en que el cuerpo gira más de 2°: al medir así
+  apoyo-01 daba 14 % y el 82 % de ese valor salía de 2 cuadros con el cuerpo girando 11°; sin ellos, 2,5 % (traza `p-desl3`).
 - El giro máximo (≤20°/cuadro) se cumple porque un limitador frena las articulaciones; en cambios bruscos la pose llega con 1–3 cuadros de retraso.
 - Las arenas de prueba son escenarios chicos con maniquíes que no responden.
 - Todavía **sin hacer**: atlas, revisión ciega, rendimiento con 100, integración en campaña/Dominio, escena cuartel.
