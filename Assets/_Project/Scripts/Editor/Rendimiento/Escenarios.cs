@@ -9,7 +9,8 @@ using UnityEngine;
 namespace SP.EditorTools
 {
     // Que escenas se miden y como se ponen a jugar solas.
-    public sealed class Escenario
+    // Este archivo se copia al commit base para medirlo (rendimiento.py): solo puede nombrar lo que ya existia ahi. Lo posterior, en Escenarios.Nuevos.cs.
+    public sealed partial class Escenario
     {
         public string Nombre;
         public string Ruta;
@@ -63,8 +64,11 @@ namespace SP.EditorTools
             foreach (var (nombre, escena) in new[] { ("menu", "SC_MainMenu"), ("prueba", "SC_TestLevel"), ("galeria_vfx", "Vfx/SC_GaleriaVfx"), ("galerias", "Galerias/SC_Galeria"),
                 ("operacion_cuarteles", "Operacion/SC_Operacion_Cuarteles"), ("operacion_ruta", "Operacion/SC_Operacion_Ruta"), ("operacion_ciudad", "Operacion/SC_Operacion_Ciudad") })
                 l.Add(new Escenario { Nombre = nombre, Ruta = S + escena + ".unity" });
+            Sumar(l);
             return l;
         }
+
+        static partial void Sumar(List<Escenario> l);
 
         static T Uno<T>() where T : UnityEngine.Object => UnityEngine.Object.FindAnyObjectByType<T>();
 
@@ -152,11 +156,12 @@ namespace SP.EditorTools
         static Escenario Zombi(string nombre, string escena) => new Escenario
         {
             Nombre = nombre, Ruta = S + escena + ".unity", CuadrosDeAdelanto = 300, PasoDeAdelanto = 0.05f,
-            Vivos = () => SP.Zombis.SalNegraDirector.Activo.Nivel.Horda.CuantosVivos(),
+            Vivos = () => Uno<SP.Zombis.JuegoZombi>().Nivel.Horda.CuantosVivos(),
             Preparar = () =>
             {
-                SP.Zombis.SalNegraDirector.Automatica = true;
-                if (SP.Zombis.SalNegraDirector.Activo.Cine.Activa) SP.Zombis.SalNegraDirector.Activo.Cine.Cerrar();
+                var j = Uno<SP.Zombis.JuegoZombi>();
+                j.TerminarCinematica();
+                j.Nivel.Automatico = true;
                 return null;
             }
         };
