@@ -126,3 +126,24 @@ si la foto con catálogos no sale en ninguna de 13 corridas sin ellos. La causa 
 
 `sub23_capturas/` (antes/después por nivel y `clips_finales.jpg`). Desde el suelo el decorado se ve discreto en los niveles rodeados de muros o rocas altas (bandera, Dominio),
 porque queda detrás; donde más se nota es en N3, N4 y N5. En las olas solo se ve el detalle de piso.
+
+## Tirón del primer efecto del catálogo (encargo del coordinador tras la medición de sub06)
+
+**Causa:** el catálogo de efectos se leía en el primer disparo (138 familias buscadas por reflexión y 1374 fichas: 261 ms en
+`prueba`), más unos 35 ms de crear las partículas. **Arreglo:** `Mil/Juego/PrecargaMil.cs` lo hace al arrancar el juego (en el
+editor, 325 a 516 ms en total, antes del primer cuadro) y prepara los sistemas de partículas en cada carga de nivel; con el
+decorado encendido también lee ahí sus catálogos.
+
+Peor cuadro con `MedirEscenas` (ms), esta máquina, 300 cuadros, una pasada:
+
+| Escena | sub06, antes | con catálogo, ahora | con `-vfxmil no` |
+|---|---|---|---|
+| prueba | 283 | 70 | 48 |
+| nivel5 | 254 | 59 | 55 |
+| derrumbe nivel 3 | 262 | 42 | 43 |
+| derrumbe nivel 5 | 250 | 58 | 69 |
+| secuencia artillero | 246 | 34 | 9 |
+
+`TOT-MILJ-PICO`: el primer efecto de cada clave enganchada no puede costar 80 ms más que sin catálogo (medido 27 contra 13; sin
+la precarga, 352 contra 15, y la prueba falla). `TOT-REN-PICO-*` leen la medición versionada de sub06: cambian cuando sub06
+vuelva a medir. No se tocó `Scripts/Vfx`.
