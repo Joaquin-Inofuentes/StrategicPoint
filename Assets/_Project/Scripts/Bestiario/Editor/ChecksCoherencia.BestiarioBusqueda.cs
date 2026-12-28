@@ -31,7 +31,8 @@ namespace SP.EditorTools
                     if (SiluetasEnMascara.SeConfunden(mascaras[f.Indice], mascaras[o.Indice])) Debug.Log($"[Busqueda] CHOQUE D4 {f.Id} {o.Id}");
                 }
             int flojos = 0;
-            foreach (var f in t)
+            int desde = int.Parse(Arg("-desde") ?? "0");   // para retomar una corrida cortada
+            foreach (var f in t.Skip(desde))
             {
                 var ahora = EnSeleccion(f);
                 bool pedido = pedidos != null && pedidos.Contains(f.Id);
@@ -53,7 +54,7 @@ namespace SP.EditorTools
                 foreach (var h in hallados.GroupBy(h => h.que.Split('=')[0]).SelectMany(g => g.OrderBy(h => h.peor).Take(5))) Debug.Log($"[Busqueda]   {f.Id}: {h.que} -> razon {h.peor:0.00}");
                 if (hallados.Count == 0) Debug.Log($"[Busqueda]   {f.Id}: nada con dos casillas");
             }
-            Debug.Log($"[Busqueda] TOTAL con margen en seleccion: {t.Count - flojos} de {t.Count}");
+            Debug.Log($"[Busqueda] TOTAL con margen en seleccion: {t.Count - desde - flojos} de {t.Count - desde} (desde {desde})");
             UnityEngine.Object.DestroyImmediate(padre.gameObject);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
