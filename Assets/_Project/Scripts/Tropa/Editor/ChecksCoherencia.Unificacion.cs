@@ -31,6 +31,27 @@ namespace SP.EditorTools
                 if (!Bandos.ComoPropio(TeamId.Player) || !Bandos.ComoRival(TeamId.Enemy)) f.Add("en la campana cambiaron las ventajas de cada bando");
                 Projectile.BandosIguales = true;
                 if (Bandos.ComoRival(TeamId.Player) || Bandos.ComoRival(TeamId.Enemy)) f.Add("con bandos iguales alguno sigue como rival");
+                // La conducta, no solo la pregunta: los dos cumplen la misma orden y despues sostienen el punto o no, segun el modo.
+                var d = DomEscenario();
+                try
+                {
+                    foreach (bool iguales in new[] { false, true })
+                    {
+                        Projectile.BandosIguales = iguales;
+                        foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+                        {
+                            var s = FabricaDeSoldados.Crear(new PedidoDeSoldado { Prefab = bando == TeamId.Player ? d.prefabAliado : d.prefabEnemigo, Nombre = "Parejo", Bando = bando,
+                                Clase = ClaseDeTropa.Fusilero, Vida = 100, Rumbo = Quaternion.identity, Punto = new Vector3(60f, 0f, 60f) });
+                            s.Brain.IssueMoveOrder(s.transform.position);
+                            for (int i = 0; i < 40 && s.Brain.State == SP.Ai.AiState.MovingToOrder; i++) s.Brain.Tick(0.1f);
+                            bool espera = iguales || bando == TeamId.Player;
+                            if (s.Brain.State == SP.Ai.AiState.MovingToOrder) f.Add($"{bando}: no cumple la orden, no se midio");
+                            else if (s.Brain.MantienePosicion != espera) f.Add($"{bando} con bandos {(iguales ? "iguales" : "de campana")}: sostiene el punto = {s.Brain.MantienePosicion}");
+                            FabricaDeSoldados.Retirar(s);
+                        }
+                    }
+                }
+                finally { d.Liberar(); }
             }
             finally { Projectile.BandosIguales = antes; }
             return f;
@@ -297,7 +318,7 @@ namespace SP.EditorTools
                     var e = d.Buscar(TeamId.Player, tipo) ?? d.CrearEdificio(TeamId.Player, tipo, new RtsIA(d, TeamId.Player, 1).Sitio(tipo, 0f) ?? Vector3.zero, true);
                     c.SeleccionarEdificio(e);
                     var l = c.Comandos();
-                    int n = tipo == TipoDeEdificio.Arsenal ? l.Count : RtsCatalogo.Unidades.Count(u => u.Productor == tipo);
+                    int n = tipo == TipoDeEdificio.Arsenal ? RtsCatalogo.Mejoras.Length : RtsCatalogo.Unidades.Count(u => u.Productor == tipo);
                     if (n < 4 || l.Count < n) f.Add($"{tipo}: {n} opciones, {l.Count} botones");
                     if (l.Select(x => x.Tecla).Distinct().Count() != l.Count) f.Add($"{tipo}: teclas repetidas");
                     if (!textos.Add(string.Join("|", l.Select(x => x.Texto)))) f.Add($"{tipo}: ofrece lo mismo que otro edificio");

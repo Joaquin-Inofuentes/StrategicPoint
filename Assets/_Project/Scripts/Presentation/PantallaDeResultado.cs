@@ -100,7 +100,8 @@ namespace SP.Presentation
             if (statsViejo != null)
             {
                 // El renglon del nivel ("SIGILO PERFECTO", la frase de la libreta) va entre el titulo y la tabla.
-                statsViejo.text = GameOutcomeController.NotaDeResultado ?? "";
+                var motivo = razon != null ? razon.GetComponentInChildren<Text>(true) : null;   // en la derrota ese lugar es del motivo
+                statsViejo.text = motivo != null && motivo.text.Length > 0 ? "" : GameOutcomeController.NotaDeResultado ?? "";
                 if (statsViejo.text.Length > 0)
                 {
                     var rn = (RectTransform)statsViejo.transform;

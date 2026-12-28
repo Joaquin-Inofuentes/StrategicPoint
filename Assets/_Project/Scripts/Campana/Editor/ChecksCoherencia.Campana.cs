@@ -283,10 +283,10 @@ namespace SP.EditorTools
                 }
                 foreach (var fam in r.Familias)
                     if (!gente.Todos.Any(c => c.Familia == fam && PoblacionDePaisaje.EsAdulto(c))) f.Add($"{p}: sin adultos en {fam}");
+                foreach (var v in r.Vecinos(gente.Todos)) if (v.Edad != "joven" && v.Edad != "adulto" && v.Edad != "mayor" && v.Edad != "anciano") f.Add($"{p}: {v.Nombre} es {v.Edad}");
                 if (r.Gente > 0 != r.Familias.Length > 0) f.Add($"{p}: {r.Gente} personas de {r.Familias.Length} familias");
                 if (r.Gente + r.Fauna > 24) f.Add($"{p}: {r.Gente + r.Fauna} seres, el tope es 24");
             }
-            if (gente.Todos.Any(c => PoblacionDePaisaje.EsAdulto(c) && (c.Edad == "nino" || c.Edad == "adolescente"))) f.Add("hay chicos en la guerra");
             return f;
         }
 

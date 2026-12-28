@@ -84,7 +84,7 @@ namespace SP.Efectos
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
-                if (s == null || s.Team != TeamId.Enemy || !s.gameObject.activeInHierarchy || s.Health == null || !s.Health.IsAlive) continue;
+                if (s == null || s.Team != TeamId.Enemy || !s.gameObject.activeInHierarchy || s.Health == null || !s.Health.IsAlive || s.TryGetComponent<SP.Horda.EnemigoInfectado>(out _)) continue;   // los infectados no llevan linterna
                 if (s.Weapon != null && s.Weapon.CurrentWeaponKind == WeaponKind.Sniper) Sumar(s.transform, Clase.Laser, 0f, PaletaDeCampo.Enemigo);
                 else if (s.Id % 3 == 0) Sumar(s.transform, Clase.Linterna, 0f, PaletaDeCampo.Enemigo);
             }

@@ -285,11 +285,10 @@ namespace SP.Mision
         {
             if (enemigoPrefab == null) return null;
             pos = EmpujarFueraDeCasas(pos);
-            var go = Instantiate(enemigoPrefab, new Vector3(pos.x, 0f, pos.z), Quaternion.Euler(0f, yaw, 0f), raizEnemigos);
-            go.name = nombre;
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            SP.Core.ApoyoEnElPiso.Apoyar(go.transform);
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(enemigoPrefab, new Vector3(pos.x, 0f, pos.z), Quaternion.Euler(0f, yaw, 0f), nombre, padre: raizEnemigos, conPadre: true);
+            if (s == null) return null;
+            if (s.Brain != null) s.Brain.SetPatrolWaypoints(null);   // sin la ronda fija del prefab: quien no patrulla cuida su lugar
+            SP.Core.ApoyoEnElPiso.Apoyar(s.transform);
             // Mismos numeros que los enemigos del nivel: 180 de vida, ven a 22 m y disparan a 13 m.
             s.Configure(nombre, TeamId.Enemy, RoleType.Enemy, 180);
             if (s.Brain != null) s.Brain.ConfigurarAlcances(22f, 13f);

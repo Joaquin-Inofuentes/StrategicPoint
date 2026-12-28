@@ -123,11 +123,8 @@ namespace SP.Operacion
             var pos = aparicion[indiceEntrada] + new Vector3(UnityEngine.Random.Range(-2f, 2f), 0f, UnityEngine.Random.Range(-2f, 2f));
             if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = h.position;
 
-            var go = Instantiate(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(plaza.position, pos).normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-            go.name = "Refuerzo_Ciudad_" + (++RefuerzosCreados);
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(plaza.position, pos).normalized, Vector3.up), "Refuerzo_Ciudad_" + (++RefuerzosCreados));
+            if (s == null) return;
             if (RefuerzosCreados % 6 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 6.o refuerzo es un PESADO
             else if (RefuerzosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (RefuerzosCreados % PerroEnemigo.CadaCuantosEnLaCiudad == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => plaza != null ? plaza.position : pr.transform.position; }      // 2026-11-13: cada 4.o un PERRO; "en la ciudad mas perros" -> cada 2.o
