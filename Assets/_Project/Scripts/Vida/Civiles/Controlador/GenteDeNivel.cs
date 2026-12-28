@@ -11,32 +11,53 @@ namespace SP.Vida.Gente
     // Puebla niveles existentes con civiles. No reemplaza CivilesDeAmbiente: convive y comparte el tope de activos.
     public sealed class GenteDeNivel : MonoBehaviour
     {
+        // Niveles donde la integracion existe. De fabrica solo entran los que aguantaron la medicion (DeFabrica, ver sub25.md).
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
-        // Integracion (coordinador): apagada de fabrica hasta medir balance y rendimiento de los tres niveles con civiles
-        // (partidas automaticas antes y despues, bala real contra civil). La enciende sub24 con su opcion en CONTENIDO.
-        public static bool Activa = false;
+        public static readonly string[] DeFabrica = { "SC_Operacion", "SC_Gameplay" };   // SC_Nivel3: mediana +29 % (tope 15)
+        public const string Clave = "sp_civiles_niveles";
+        // Opcion CIVILES EN NIVELES de Configuraciones > Contenido. -civiles / -sinciviles (medicion) mandan sin tocar la preferencia.
+        static bool? activa, forzada;
+        public static bool Activa
+        {
+            get => forzada ?? (activa ?? (activa = PlayerPrefs.GetInt(Clave, 1) == 1).Value);
+            set { activa = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        // Pruebas y recorridos: pone o quita los civiles en TODOS los niveles de Escenas solo en esta corrida.
+        public static void Forzar(bool? si) => forzada = si;
+        public static bool Puebla(string escena) =>
+            Activa && System.Array.IndexOf(forzada == true ? Escenas : DeFabrica, escena) >= 0;
         public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
         float proximo;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { activa = null; forzada = null; }
+
+        // BeforeSceneLoad: asi tambien llega el aviso de la escena con la que arranca el juego o el Play del Editor.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Escuchar()
         {
+            var args = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(args, "-civiles") >= 0) forzada = true;
+            if (System.Array.IndexOf(args, "-sinciviles") >= 0) forzada = false;
             SceneManager.sceneLoaded -= AlCargar; SceneManager.sceneLoaded += AlCargar;
         }
 
         static void AlCargar(Scene escena, LoadSceneMode modo)
         {
             if (SP.Red.CampanaEnRed.SoyInvitado) return;   // en red la gente llega del anfitrion
-            if (!Activa || System.Array.IndexOf(Escenas, escena.name) < 0) return;
-            new GameObject("GenteDeNivel").AddComponent<GenteDeNivel>();
+            if (!Puebla(escena.name)) return;
+            var go = new GameObject("GenteDeNivel");
+            SceneManager.MoveGameObjectToScene(go, escena);
+            go.AddComponent<GenteDeNivel>();
         }
 
         System.Collections.IEnumerator Start()
         {
             yield return null; yield return null;
-            Poblar(Cuantos, new System.Random(SceneManager.GetActiveScene().name.Length * 7919));
+            int n = Poblar(Cuantos, new System.Random(gameObject.scene.name.Length * 7919));
+            GameLog.Line("civiles en " + gameObject.scene.name + ": " + n);
         }
 
         public int Poblar(int cuantos, System.Random azar)

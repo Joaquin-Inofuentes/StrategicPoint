@@ -13,7 +13,7 @@ namespace SP.UI
             BotonBestiarioZombi = "BestiarioEnSalNegra", BotonBestiarioSoldados = "BestiarioEnSoldados", BotonIa = "IaDeOficiales",
             BotonPlaga = "PlagaEnSalNegra", BotonFauna = "FaunaEnNiveles", BotonGalerias = "GaleriasDeCatalogos",
             BotonEfectosMil = "EfectosDelCatalogo", BotonDecoradoMil = "DecoradoDelCatalogo",
-            BotonPoligonoMil = "PoligonoDePiezas";
+            BotonPoligonoMil = "PoligonoDePiezas", BotonCiviles = "CivilesEnNiveles";
 
         static void PrepararContenido(RectTransform panel)
         {
@@ -36,6 +36,7 @@ namespace SP.UI
             Interruptor(BotonIa, "IA TACTICA DE OFICIALES", () => SP.Ai.Goap.InterruptorGoap.Opcion = !SP.Ai.Goap.InterruptorGoap.Opcion);
             Interruptor(BotonPlaga, "LA PLAGA EN SAL NEGRA", () => SP.Vida.Plaga.PlagaEnJuego.Activa = !SP.Vida.Plaga.PlagaEnJuego.Activa);
             Interruptor(BotonFauna, "FAUNA", () => SP.Vida.Fauna.FaunaDeNivel.Activo = !SP.Vida.Fauna.FaunaDeNivel.Activo);
+            Interruptor(BotonCiviles, "CIVILES EN NIVELES", () => SP.Vida.Gente.GenteDeNivel.Activa = !SP.Vida.Gente.GenteDeNivel.Activa);
             Interruptor(BotonGalerias, "GALERIAS DE CATALOGOS", () => SP.Galerias.ListaDeGalerias.Activas = !SP.Galerias.ListaDeGalerias.Activas);
             Interruptor(BotonEfectosMil, "EFECTOS DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Efectos = !SP.Mil.Juego.ContenidoMil.Efectos);
             Interruptor(BotonDecoradoMil, "DECORADO DEL CATALOGO", () => SP.Mil.Juego.ContenidoMil.Decorado = !SP.Mil.Juego.ContenidoMil.Decorado);
@@ -77,6 +78,7 @@ namespace SP.UI
             Poner(panel, BotonIa, SiNo(SP.Ai.Goap.InterruptorGoap.Opcion));
             Poner(panel, BotonPlaga, SiNo(SP.Vida.Plaga.PlagaEnJuego.Activa));
             Poner(panel, BotonFauna, SiNo(SP.Vida.Fauna.FaunaDeNivel.Activo));
+            Poner(panel, BotonCiviles, SiNo(SP.Vida.Gente.GenteDeNivel.Activa));
             Poner(panel, BotonGalerias, SiNo(SP.Galerias.ListaDeGalerias.Activas));
             Poner(panel, BotonEfectosMil, SiNo(SP.Mil.Juego.ContenidoMil.Efectos));
             Poner(panel, BotonDecoradoMil, SiNo(SP.Mil.Juego.ContenidoMil.Decorado));
@@ -92,7 +94,7 @@ namespace SP.UI
         static readonly string[] Filas =
         {
             PanelAjustesExtra.BotonClima, PanelAjustesExtra.BotonTormenta, PanelAjustesExtra.BotonBestiarioZombi, PanelAjustesExtra.BotonBestiarioSoldados,
-            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonPlaga, PanelAjustesExtra.BotonFauna, PanelAjustesExtra.BotonEfectosMil, PanelAjustesExtra.BotonDecoradoMil,
+            PanelAjustesExtra.BotonIa, PanelAjustesExtra.BotonPlaga, PanelAjustesExtra.BotonFauna, PanelAjustesExtra.BotonCiviles, PanelAjustesExtra.BotonEfectosMil, PanelAjustesExtra.BotonDecoradoMil,
             PanelAjustesExtra.BotonPoligonoMil, PanelAjustesExtra.BotonAdaptativa, SP.UI.PanelAjustesExtra.BotonTutoriales, PanelAjustesExtra.BotonGalerias,
         };
 
