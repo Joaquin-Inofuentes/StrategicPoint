@@ -381,6 +381,7 @@ namespace SP.Vehicles
 
             t.SetParent(null, true);
             var flier = t.gameObject.AddComponent<DetachedTurretFlight>();
+            flier.Conservar = TryGetComponent<SP.Tropa.FotoDeSoldado>(out _);
             flier.Launch();
         }
 

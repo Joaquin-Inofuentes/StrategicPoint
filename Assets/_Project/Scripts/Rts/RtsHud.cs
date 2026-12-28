@@ -337,6 +337,10 @@ namespace SP.Rts
                     if (i >= 0 && j >= 0 && i < PixelesDeMinimapa && j < PixelesDeMinimapa) pixeles[j * PixelesDeMinimapa + i] = color;
         }
 
+        // El marco de la camara en el minimapa: las mismas cuatro esquinas cada vez.
+        readonly Vector3[] esquinas = new Vector3[4];
+        static readonly Vector2[] pantalla = { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+
         void Minimapa()
         {
             var niebl = d.Niebla(d.Vista);
@@ -356,8 +360,6 @@ namespace SP.Rts
             foreach (var e in d.Edificios) if (!e.Oculta) Punto(e.Posicion, (int)e.Radio, (Color32)RtsMundo.ColorDe(e.Bando));
             foreach (var u in d.Unidades) if (u.Viva && !u.Oculta) Punto(u.Posicion, u.Vehiculo != null ? 1 : 0, u.Bando == TeamId.Player ? new Color32(150, 215, 255, 255) : new Color32(255, 130, 110, 255));
             // Marco de lo que ve la camara.
-            var esquinas = new Vector3[4];
-            var pantalla = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
             for (int i = 0; i < 4; i++)
             {
                 var rayo = c.Camara.ViewportPointToRay(pantalla[i]);

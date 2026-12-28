@@ -92,7 +92,7 @@ namespace SP.Presentation
         {
             WorldUiDirector.Unregister(this);
             // Guardado en la reserva: la suscripcion queda puesta (volver a suscribirse pide memoria).
-            if (owner == null || !owner.EnReserva) Soltar();
+            if (owner == null || !owner.ConservaSuscripciones) Soltar();
         }
 
         void OnDestroy() => Soltar();
