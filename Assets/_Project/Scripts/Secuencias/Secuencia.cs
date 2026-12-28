@@ -229,6 +229,7 @@ namespace SP.Secuencias
                 yield return null;
             }
             SP.Sonido.SonidosDeAmbiente.Precalentar();
+            SP.Sonido.AudioTotal.Preparar();
             // Y las figuras planas de los efectos (anillos, discos), que arman su malla al primer uso.
             foreach (SP.Vfx.Forma f in Enum.GetValues(typeof(SP.Vfx.Forma))) SP.Vfx.VfxMallas.De(f);
         }

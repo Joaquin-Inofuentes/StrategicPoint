@@ -154,6 +154,14 @@ namespace SP.Ambiente
         static readonly AudioSource[] fuentes = new AudioSource[TopeDeSonidos];
         static int proximaFuente;
 
+        // El grupo de fuentes entero se arma con el nivel, no al primer sonido de cada una.
+        public static void PrepararFuentes()
+        {
+            if (!Application.isPlaying) return;
+            for (int i = 0; i < TopeDeSonidos; i++)
+                if (fuentes[i] == null) fuentes[i] = Fuente(new GameObject("son_ambiente").transform, "disparo", false, 140f);
+        }
+
         public static void SonarEn(string id, Vector3 donde, float volumen = 1f)
         {
             if (!Application.isPlaying) return;
@@ -168,6 +176,12 @@ namespace SP.Ambiente
         public static AudioClip Sonido(string id)
         {
             if (sonidos.TryGetValue(id, out var c) && c != null) return c;
+            return Sintetizar(id);
+        }
+
+        // Aparte: las variables capturadas por las ondas pedian memoria en cada llamada, aun con el clip ya hecho.
+        static AudioClip Sintetizar(string id)
+        {
             const int hz = 22050;
             var azar = new System.Random(id.Length * 7919 + id[0]);
             float R() => (float)azar.NextDouble() * 2f - 1f;
@@ -193,7 +207,7 @@ namespace SP.Ambiente
             float pico = 0.85f;   // nunca mas de -1,4 dBFS: se escala, no se recorta (rotor y tornado saturaban)
             for (int i = 0; i < datos.Length; i++) { datos[i] = fn(i / (float)hz); pico = Mathf.Max(pico, Mathf.Abs(datos[i])); }
             for (int i = 0; i < datos.Length; i++) datos[i] *= 0.85f / pico;
-            c = AudioClip.Create("amb_" + id, datos.Length, 1, hz, false);
+            var c = AudioClip.Create("amb_" + id, datos.Length, 1, hz, false);
             c.SetData(datos, 0);
             sonidos[id] = c;
             return c;

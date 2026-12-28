@@ -11,6 +11,12 @@ namespace SP.Sonido
         readonly Voz[] voces = new Voz[Tope];
         readonly System.Collections.Generic.Dictionary<SonidoTotal, float> ultimo = new System.Collections.Generic.Dictionary<SonidoTotal, float>();
 
+        // La tabla de intervalos ya trae todos los sonidos: no crece en plena partida.
+        public RepartoDeVoces()
+        {
+            foreach (SonidoTotal s in System.Enum.GetValues(typeof(SonidoTotal))) ultimo[s] = float.MinValue;
+        }
+
         public int Activas(float ahora)
         {
             int n = 0;
@@ -72,6 +78,15 @@ namespace SP.Sonido
                 actual.Limitar();
                 return actual;
             }
+        }
+
+        // Al armar un modo: el reproductor, el limitador y las voces fijas, para no crearlos en plena partida.
+        public static void Preparar()
+        {
+            if (!Application.isPlaying) return;
+            var host = Actual;
+            for (int i = 0; i < host.fuentes.Length; i++)
+                if (host.fuentes[i] == null) host.fuentes[i] = host.Nueva("Voz" + i);
         }
 
         void Limitar()
