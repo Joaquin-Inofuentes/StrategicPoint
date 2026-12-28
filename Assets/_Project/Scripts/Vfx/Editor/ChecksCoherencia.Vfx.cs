@@ -252,6 +252,22 @@ namespace SP.EditorTools
             }
         }
 
+        [Coherencia("TOT-VFX-PRECALENTADO")]
+        public static string TotVfx_Precalentado()
+        {
+            VfxMallas.Precalentar();
+            var antes = VfxMallas.De(Forma.Sector, 80f);
+            if (antes == null || VfxMallas.De(Forma.Sector, 80f) != antes) return "la malla de un cono no queda guardada";
+            var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var muro = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            muro.name = "MuroNorte";
+            int n = V.Precalentar(escena);
+            if (n != 1) return "el nivel trae 1 colisionador y se clasificaron " + n;
+            var c = muro.GetComponent<Collider>();
+            muro.name = "Agua";   // si ya estaba clasificado, el nombre nuevo no se vuelve a leer
+            return V.SuperficieDe(c) == SuperficieVfx.Concreto ? null : "el precalentado no dejo clasificado el colisionador";
+        }
+
         // ---------- TOT-VFX-APAGADO: misma semilla con y sin efectos, mismo resultado, en cuatro modos ----------
 
         static int PedidosDeEfectos() => VfxModos.Pedidos + VfxAuto.Impactos + VfxAuto.Caidas + VfxAuto.Curaciones;

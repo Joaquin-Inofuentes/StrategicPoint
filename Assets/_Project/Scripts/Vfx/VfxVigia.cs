@@ -23,8 +23,17 @@ namespace SP.Vfx
             go.AddComponent<VfxHistoria>();
         }
 
+        UnityEngine.SceneManagement.Scene vista;
+        int cuadrosDeEscena;
+
         void Update()
         {
+            // Dos pasadas por nivel: al cargar y un segundo despues (los mapas que se arman por codigo).
+            var activa = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (activa != vista) { vista = activa; cuadrosDeEscena = 0; }
+            if (cuadrosDeEscena <= 60 && (cuadrosDeEscena == 2 || cuadrosDeEscena == 60)) Vfx.Precalentar(activa);
+            if (cuadrosDeEscena <= 60) cuadrosDeEscena++;
+
             resto += Time.deltaTime;
             if (resto < Cada) return;
             resto = 0f;
