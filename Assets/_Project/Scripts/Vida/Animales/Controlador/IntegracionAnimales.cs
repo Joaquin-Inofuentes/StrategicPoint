@@ -17,7 +17,7 @@ namespace SP.Vida.Fauna
     // FaunaDeNivel: cuantos aparecen, huyen de un disparo real del EventBus y una bala los alcanza y los mata. Deja integracion.tsv y capturas.
     public sealed class IntegracionAnimales : MonoBehaviour
     {
-        public static readonly string[] Niveles = { "SC_Nivel3", "SC_Dominio", "SC_Zombi_N1" };
+        public static readonly string[] Niveles = { "SC_Nivel3", "SC_Dominio", "SC_Zombi_N4" };
         public Action Terminado;
         readonly StringBuilder informe = new StringBuilder("prueba\tresultado\tdetalle\n");
         string dir;

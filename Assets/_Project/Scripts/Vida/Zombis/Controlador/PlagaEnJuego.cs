@@ -17,7 +17,7 @@ namespace SP.Vida.Plaga
         static bool? activa;
         public static bool Activa
         {
-            get => activa ?? (activa = PlayerPrefs.GetInt(Clave, 1) == 1).Value;
+            get => activa ?? (activa = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sinplaga") < 0 && PlayerPrefs.GetInt(Clave, 1) == 1).Value;
             set { activa = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 

@@ -139,8 +139,8 @@ namespace SP.EditorTools
             try
             {
                 var fauna = go.AddComponent<FaunaDeNivel>();
-                int n = fauna.Poblar("SC_Zombi_N1");
-                if (n <= 0 || n > FaunaDeNivel.Densidad["SC_Zombi_N1"]) f.Add("N1 poblo " + n + " (tope " + FaunaDeNivel.Densidad["SC_Zombi_N1"] + ")");
+                int n = fauna.Poblar("SC_Zombi_N4");
+                if (n <= 0 || n > FaunaDeNivel.Densidad["SC_Zombi_N4"]) f.Add("N4 poblo " + n + " (tope " + FaunaDeNivel.Densidad["SC_Zombi_N4"] + ")");
                 foreach (var a in fauna.Animales)
                 {
                     if (!a.GetComponent<CapsuleCollider>().isTrigger) { f.Add(a.Ficha.Id + ": capsula solida"); break; }

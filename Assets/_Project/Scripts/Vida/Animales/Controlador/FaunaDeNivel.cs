@@ -12,10 +12,10 @@ namespace SP.Vida.Fauna
         public const int MaxActivos = 40;
         public const string Clave = "sp_fauna";
         static bool? activo;
-        static bool forzada;
+        static bool forzada, anulada;
         public static bool Activo
         {
-            get => forzada || (activo ?? (activo = PlayerPrefs.GetInt(Clave, 1) == 1).Value);
+            get => !anulada && (forzada || (activo ?? (activo = PlayerPrefs.GetInt(Clave, 1) == 1).Value));
             set { activo = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
         }
         public static readonly Dictionary<string, string[]> Biomas = new Dictionary<string, string[]>();
@@ -37,19 +37,21 @@ namespace SP.Vida.Fauna
             Escena("SC_DominioBruma", 16, "bosque", "pradera", "humedal");
             Escena("SC_Bandera_Rio", 14, "humedal", "bosque", "pradera");
             Escena("SC_Bandera_Cantera", 14, "desierto", "montana", "cielo");
-            for (int n = 1; n <= 7; n++) Escena("SC_Zombi_N" + n, 10, "ciudad", "hogar", "cueva");
-            foreach (var a in new[] { "Estacion", "Playa", "Represa" }) Escena("SC_ZombiOlas_" + a, 8, "ciudad", "hogar");
+            // Zombis: sin fauna en los capitulos 1-3 ni en la Estacion y la Represa (la mediana subia 17-27 % o mas, tope 15; ver sub24.md).
+            for (int n = 4; n <= 7; n++) Escena("SC_Zombi_N" + n, 4, "ciudad", "hogar", "cueva");
+            Escena("SC_ZombiOlas_Playa", 3, "ciudad", "hogar");
         }
         public readonly List<AnimalVida> Animales = new List<AnimalVida>();
         readonly FabricaAnimales fabrica = new FabricaAnimales();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { activo = null; forzada = false; }
+        static void Reiniciar() { activo = null; forzada = anulada = false; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Enganchar()
         {
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fauna") >= 0) forzada = true;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sinfauna") >= 0) anulada = true;
             SceneManager.sceneLoaded -= AlCargar; SceneManager.sceneLoaded += AlCargar;
         }
 
@@ -126,6 +128,7 @@ namespace SP.Vida.Fauna
                     if (go == null) break;
                     var a = go.GetComponent<AnimalVida>();
                     go.GetComponent<CapsuleCollider>().isTrigger = true;
+                    a.Salto = 4;
                     if (lider == null) lider = a; else { a.Lider = lider; a.Puesto = new Vector3((i % 2 == 0 ? 1f : -1f) * i * 0.8f, 0f, -i * 0.9f); }
                     Animales.Add(a);
                 }
