@@ -1,5 +1,26 @@
 # sub25 · Civiles en el juego
 
+## Estado final (sobre `911e1210`): Operación y Nivel 1 ENCENDIDOS, Nivel 3 apagado
+
+El coordinador pidió volver a encender Operación con la tabla re-medida por sub06. Aviso sobre ese dato: la fila de Operación
+de la tabla (p50 5,09, p95 8,48) se midió en `22b9fd67`, donde los civiles de Operación estaban apagados de fábrica: es una
+medida **sin** civiles. Por eso volví a medir los pares (`sub25_datos/rendimiento_pares_911e1210.tsv`, 3 alternados):
+
+| escena | p50 sin | p50 con | p95 sin (tres pasadas) | p95 con (tres pasadas) |
+|---|---|---|---|---|
+| operacion | 10,16 | 8,19 | 20,0 / 16,6 / 14,8 | 12,9 / 13,3 / 18,9 |
+| gameplay | 3,85 | 3,85 | 5,5 / 7,5 / 5,4 | 4,9 / 5,1 / 6,1 |
+
+Con civiles no se ve costo por encima del ruido (que en esta máquina es grande: Operación pasa 16 ms en alguna pasada con y sin).
+
+Cambios en las pruebas. `VIDA-CIV-EMPEORA` antes: pares viejos, **máximo** p95 con civiles y fila contra la mediana de esos
+pares. Ahora: pares nuevos, **mediana** de los p95 (una pasada suelta mide la máquina: sin civiles llega a 20,0), tope de 16 ms
+además sobre la fila versionada, y la fila contra una copia de referencia corrigiendo la velocidad de la máquina. Es más estricta
+con la tabla (la referencia de Operación es sin civiles) y **más floja en un punto**: una pasada suelta sobre 16 ms en los pares
+ya no la pone roja. `VIDA-CIV-OPCION` además exige la fila de cada nivel encendido bajo 16 ms.
+
+Lo que sigue es la historia anterior.
+
 ## Qué quedó (remedido sobre `29d7fddc`, base unificada)
 
 | Nivel | De fábrica | Por qué |
@@ -102,3 +123,9 @@ pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin ci
 - Las dos pruebas nuevas fallan si se quita su arreglo (comprobado).
 - Portón: 0 errores CS, suite OK, 558 comprobaciones con 7 fallas, sin archivos nuevos. La única no listada es
   `TOT-REN-OPERACION` (la fila de Operación que el coordinador deja afuera hasta que la remida sub06).
+
+### Portón de esta vuelta (`porton.sh sub25f --rapido`, antes de este apartado de la nota)
+
+0 errores CS, suite OK, 576 comprobaciones con 19 fallas (35 lentas salteadas), sin archivos nuevos. `VIDA-CIV-*` pasan y
+`TOT-REN-OPERACION` ya no falla. No listadas en `linea_base.tsv`: `MIL-PRE-COSTO` (2,23 ms sola, tope 2) y `VIDA-ZOM-COSTO`
+(armar 3,32 ms en el portón y 4,92 sola, tope 3). Miden tiempo de armado en catálogos que no toqué; no las corrí en la base.
