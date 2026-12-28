@@ -11,5 +11,5 @@ for q in $quienes; do
   sleep 1
 done
 wait
-for q in $quienes; do echo "== $p $q: $(cat "$D/$q.txt" 2>/dev/null || echo 'FALLA sin resultado')" | { [ -n "$TODO" ] && cat || grep -E "^==|FALLA|EXCEPCION|RENDIMIENTO|RED |TIROS|dano hecho|anfitrion vuelve|victoria"; }; done
+for q in $quienes; do echo "== $p $q: $(cat "$D/$q.txt" 2>/dev/null || echo 'FALLA sin resultado')" | { [ -n "$TODO" ] && cat || grep -E "^==|FALLA|EXCEPCION|RENDIMIENTO|RED |MUNDO|TIROS|dano hecho|anfitrion vuelve|victoria"; }; done
 python3 "$P/Tools/Online/comparar_campana.py" "$D" 2>&1 | tail -4

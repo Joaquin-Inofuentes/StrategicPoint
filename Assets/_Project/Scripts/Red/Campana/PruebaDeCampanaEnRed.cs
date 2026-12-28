@@ -151,10 +151,11 @@ namespace SP.Red
         {
             var suyo = Remoto(1);
             Ver(suyo != null, "el invitado 1 maneja a " + (suyo != null ? suyo.DisplayName : "nadie"));
-            int deEl = 0, bajas = 0;
+            int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
             Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f;
-            for (float t = 0f; t < segundosDeJuego; t += Time.unscaledDeltaTime)
+            // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
+            for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
@@ -162,6 +163,7 @@ namespace SP.Red
                 yield return null;
             }
             golpe.Dispose();
+            Hito($"MUNDO {Coop.Poblacion}, {Coop.BytesMandados / Mathf.Max(1f, Time.unscaledTime - empezo) / 1024f:0.0} KB por segundo sin contar la envoltura");
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
             Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}");

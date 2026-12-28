@@ -77,6 +77,15 @@ namespace SP.Red
         public int TirosRechazados { get; private set; }
         public int Correcciones { get; private set; }
         public bool Jugando => preparada && (red.EsAnfitrion || miCuerpo != null);
+        public string Poblacion
+        {
+            get
+            {
+                int s = 0, e = 0, v = 0, c = 0, a = 0;
+                foreach (var x in cuerpos) if (x.Civil != null) c++; else if (x.Animal != null) a++; else if (x.Vehiculo != null) v++; else if (x.Soldado != null && x.Soldado.Team == TeamId.Enemy) e++; else s++;
+                return $"{cuerpos.Count} cuerpos: {s} propios, {e} enemigos, {v} vehiculos, {c} civiles, {a} animales";
+            }
+        }
         public int CargaActual => carga;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -172,7 +181,7 @@ namespace SP.Red
                 var p = c.T.position;
                 int vida = c.Salud.Current;
                 a.Append(ms).Append(';').Append(carga).Append(';').Append(c.Numero).Append(';').Append(p.x.ToString("0.00", ci)).Append(';').Append(p.y.ToString("0.00", ci)).Append(';').Append(p.z.ToString("0.00", ci))
-                    .Append(';').Append(vida).Append(';').Append(c.T.gameObject.activeInHierarchy ? 1 : 0).Append('\n');
+                    .Append(';').Append(vida).Append(';').Append(!c.T.gameObject.activeInHierarchy ? 0 : c == miCuerpo ? 2 : 1).Append('\n');
             }
         }
 

@@ -16,7 +16,7 @@ for f in sorted(glob.glob(os.path.join(d, 'cliente*_muestras.csv'))):
         for (c, t), cuerpos in k.items():
             a = h.get((c, t - atras))
             if a:
-                e += [sum((p[i] - a[n][i]) ** 2 for i in range(3)) ** .5 for n, p in cuerpos.items() if n in a and p[4] and a[n][4]]
+                e += [sum((p[i] - a[n][i]) ** 2 for i in range(3)) ** .5 for n, p in cuerpos.items() if n in a and p[4] == 1 and a[n][4]]   # 2 = el soldado propio: va adelantado a proposito
         return e
     pruebas = [(st.mean(e), a, e) for a in range(-2, 16) for e in [errores(a)] if e]
     if not pruebas: print(f'FALLA {nombre}: sin muestras comunes'); mal = 1; continue
