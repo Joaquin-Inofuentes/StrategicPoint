@@ -80,10 +80,12 @@ namespace SP.Campana
             zona.Reiniciar();
             gente.Clear(); reconocer.Clear();
             oleadas = null; asalto = null; Cuenta = 0; vistos = 0; abandono = 0f; espera = 0f;
-            Monstruos = null;
             if (!Sesion.TengoAutoridad) return;
+            // Desde su objetivo hasta el final de la mision: uno corto no los deja sin salir.
             var manada = MonstruosDeCampana.De(Mision);
-            if (manada != null && Array.IndexOf(Mision.Objetivos, o) == MonstruosDeCampana.ObjetivoDe(Mision))
+            int cual = Array.IndexOf(Mision.Objetivos, o), desde = MonstruosDeCampana.ObjetivoDe(Mision);
+            if (manada == null || desde < 0 || cual < desde) Monstruos = null;
+            else if (cual == desde)
                 Monstruos = new MonstruosDeMision(manada, Dificultad.Cantidad(manada.Cantidad), Mision.Numero + 1);
             switch (o.Tipo)
             {

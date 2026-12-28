@@ -83,6 +83,7 @@ namespace SP.Campana
             var especie = datos.Especies[Salieron % datos.Especies.Length];
             Salieron++;
             var hacia = equipo - p; hacia.y = 0f;
+            if (Salieron == cuantos) GameLog.Line($"[Campana] manada completa: {cuantos} infectados");
             EnemigoInfectado.Nacer(prefab, raiz, EnemigoInfectado.Prefijo + "_" + Salieron, especie, CatalogoDeInfectados.De(especie).Vida, p, hacia);
         }
 
