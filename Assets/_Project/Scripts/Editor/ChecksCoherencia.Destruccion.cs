@@ -23,7 +23,7 @@ namespace SP.EditorTools
                 DestructibilidadDelNivel.AplicarEnEditor();   // lo que haria su proximo Update
                 foreach (var t in n5.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Where(t => t.name.StartsWith("Terraza_")))
                     if (t.GetComponent<ObstacleMarker>() != null) fallas.Add($"en N5 {t.name} quedo rompible");
-                foreach (var v in Resources.FindObjectsOfTypeAll<GameObject>().Where(g => g.name == "VigilanteDeDestruccionTotal").ToList()) Object.DestroyImmediate(v);
+                DestructibilidadDelNivel.DestruirVigilantes();
             }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             return fallas;
