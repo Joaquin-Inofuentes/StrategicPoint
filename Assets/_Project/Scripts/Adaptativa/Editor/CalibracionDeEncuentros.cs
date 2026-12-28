@@ -436,7 +436,7 @@ namespace SP.EditorTools
             if (t >= Tope) Anotar(vida, nivel == null, "tope");
         }
 
-        static float Tope => actual.Encuentro == "nivel3" ? topeDeNivel : tope;
+        static float Tope => actual.Encuentro == "nivel3" ? topeDeNivel : actual.Encuentro == "dominio" ? TopeDeDominio : tope;
         static float TopeDeDominio => float.Parse(Arg("-topedominio", "600"), CultureInfo.InvariantCulture);
 
         // Cuando cae un soldado manejado, el jugador pasa a otro de su bando que siga en pie (refuerzo o comprado).

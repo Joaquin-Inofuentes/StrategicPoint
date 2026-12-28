@@ -45,8 +45,8 @@ namespace SP.Adaptativa
         // Endurecer va a la mitad de velocidad que ayudar, y solo tras un respiro (dos periodos buenos seguidos).
         public const float PasoMaximo = 0.15f, PasoDeSubida = 0.03f;
         public const int BuenosParaSubir = 2;
-        public const float DanoQueAguanta = 0.6f, VidaDeRespiro = 0.75f;   // vidas por minuto; fraccion
-        public const float VidaBuscada = 0.8f, PunteriaEsperada = 0.25f;
+        public const float DanoQueAguanta = 0.6f, VidaDeRespiro = 0.6f;   // vidas por minuto; fraccion
+        public const float VidaBuscada = 0.6f, PunteriaEsperada = 0.25f;
         // Cuanto mueve cada palanca en +1 y en -1. Endurecer nunca mueve mas que ayudar.
         public const float SubeDano = 0.25f, SubeCantidad = 0.1f, SubeRitmo = 0.1f;
         public const float BajaDano = 0.4f, BajaCantidad = 0.25f, BajaRitmo = 0.3f, BajaPunteria = 0.35f, SumaAyuda = 0.6f;
