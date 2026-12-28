@@ -31,9 +31,9 @@ namespace SP.Estandarte
             Frase = new[] { "TU BANDERA", "LA ZONA OESTE", "LA ZONA CENTRAL", "LA ZONA ESTE", "LA BANDERA ENEMIGA" },
             Mini = new[] { "B", "O", "C", "E", "B" },
         };
-        // Con los bandos iguales (Projectile.BandosIguales, mismos alcances) tu tropa todavia rinde algo mas; este es el valor
-        // medido que deja parejas las partidas de IA contra IA (20 partidas: 9 a 11). Tu mano desempata. -aguanterival para medir.
-        public const float AguanteDelRival = 1.2f;
+        // Los dos bandos con la misma vida. Hubo una ayuda de 1,2 para el rival, calibrada cuando la tropa se quedaba clavada (COH-CTF-04B); sin
+        // las trabas sobraba: con 1,0 y los dos lados del mapa, 40 partidas dan 23 a 17 y 55 a 45 capturas. -aguanterival para medir.
+        public const float AguanteDelRival = 1f;
         public const float VisionDeSoldado = 22f, AtaqueDeSoldado = 13f;
 
         public static new BanderaDirector Activo { get; private set; }

@@ -36,7 +36,9 @@ Cinco actos, quince campañas, 45 misiones. Ficción inspirada en conflictos rea
 reales, sin gentilicios como enemigo, sin chicos en el combate (`UNI-CAMPANA-02`). Usa cuatro mapas que ya existían; cambian la luz, el clima,
 la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
 
-Los monstruos no entran en estas misiones a propósito: son guerras inspiradas en hechos reales. Tienen sus propios modos (Sal Negra, olas, La Plaga).
+**Monstruos** (pedido del usuario): una manada corta de infectados de las olas por misión, a mitad de camino. Un cartel avisa y salen de a uno, lejos del equipo.
+Nunca salen con vecinos o heridos por cuidar, no atacan a los civiles y no cuentan para el objetivo. **Se prenden y se apagan por campaña** en
+`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en las 15 campañas. Lo cuida `UNI-MONSTRUOS-01`.
 
 Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
 
@@ -54,7 +56,8 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
-**RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
+**RTS, espejo NORMAL**: después de emparejar los bandos, azul 17 y rojo 8 en 25 partidas (11 más 14; antes, 32 a 8 en 40). Mejoró, pero sigue inclinado
+al azul: con bandos parejos, un reparto así o más inclinado al azul saldría una vez cada 19. Pendiente.
 
 **Rendimiento** (`MedirEscenas`, solo CPU, sin GPU; 600 cuadros por escena; en esta máquina Dominio da 5,0 ms de mediana y 8,0 de p95):
 
@@ -69,6 +72,7 @@ El límite es 16 ms. No hay comparación con el commit base en la misma máquina
 nadie tocara una bandera. Eran tres causas juntas: un vehículo estacionado encima la volvía intocable; la tropa se quedaba clavada tirándole en vano a ese
 vehículo (con orden de avanzar, ahora lo deja a los 4 s si no le baja la vida: vale para todos los modos); y el atacante a 5 m de la bandera se paraba a pelear.
 Después: 20 partidas con los lados invertidos, la peor espera 41 s, 9 a 11 en victorias y 24 a 24 en capturas.
+Sin las trabas sobraba la ayuda de vida del rival (×1,2) y se sacó: con los dos bandos iguales, 40 partidas dan 23 a 17 y 55 a 45 capturas.
 
 **Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
 
