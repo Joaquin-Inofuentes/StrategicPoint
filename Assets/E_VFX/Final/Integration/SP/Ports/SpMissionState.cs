@@ -47,7 +47,9 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
             }
         }
 
-        /// <summary>Lugar del objetivo (Operación, objetivos 0..5; campaña, el objetivo en curso de la guía).</summary>
+        /// <summary>
+        /// Lugar del objetivo (Operación, objetivos 0..5; aldea y campaña, el objetivo en curso del director o la guía).
+        /// </summary>
         public static bool TryObjectivePosition(MissionTrack track, int objectiveIndex, out Vector3 position)
         {
             position = Vector3.zero;
@@ -60,6 +62,18 @@ namespace DaVinci.VFXFinal.Integration.SP.Ports
                 }
 
                 position = guide.PuntoObjetivo();
+                return true;
+            }
+
+            if (track == MissionTrack.Village)
+            {
+                MisionDirector village = MisionDirector.Instancia;
+                if (village == null || objectiveIndex < 0 || objectiveIndex != (int)village.Fase)
+                {
+                    return false;
+                }
+
+                position = village.PuntoObjetivoActual();
                 return true;
             }
 
