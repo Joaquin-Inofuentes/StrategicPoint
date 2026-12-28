@@ -225,6 +225,31 @@ namespace SP.EditorTools
             if (d.Tienda.Comprar(TeamId.Player, Lista[compras % Lista.Length]) == SP.Dominio.ResultadoDeCompra.Ok) compras++;
         }
 
+        // Para el recorrido de la historia (sub17): un cuadro de juego del mismo piloto, sin forzar fases ni cerrar el Editor.
+        public static void PasoExterno(float dt)
+        {
+            // Sin dispositivo grafico, dibujar estelas tira el Editor (signo 11): las camaras no dibujan nada.
+            foreach (var c in Camera.allCameras) c.cullingMask = 0;
+            var intro = UnityEngine.Object.FindAnyObjectByType<CinematicaDeIntro>();
+            if (intro != null && SP.Ai.AiBrain.IAPausada) { intro.Saltar(); return; }
+            var driver = PlayerInputDriver.Activo;
+            var yo = driver != null && driver.Brain != null ? driver.Brain.Current : null;
+            if (nivel == null) nivel = UnityEngine.Object.FindAnyObjectByType<DirectorDeNivelBase>();
+            if (mision == null) mision = MisionDirector.Instancia;
+            if (yo == null || (nivel == null && mision == null)) return;
+            Proteger();
+            fase = nivel != null ? nivel.Clave : "N1/" + mision.Fase;
+            if (Time.time >= ultimaOrden && fase != "N4/infiltrar" && fase != "N4/vigias")
+            {
+                ultimaOrden = Time.time + 8f;
+                if (driver.Squad != null) OrderService.IssueFollowOrderForSelection(driver.Squad, yo);
+            }
+            Jugar(yo, dt);
+            Auxiliar(yo, dt);
+        }
+
+        public static void SoltarPasoExterno() { nivel = null; mision = null; fase = ""; ultimaOrden = 0f; OperacionTerminal.PruebaMantenerE = false; }
+
         static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;

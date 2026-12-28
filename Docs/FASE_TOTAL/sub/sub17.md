@@ -79,3 +79,35 @@ llevan **el equipo de Tadeo para la antena** (hoy "turbinas de repuesto").
 - Historia: entrada, radio y cierre de vías cuentan las palancas y la cabina. No probado junto con 306a5dcd en esta rama.
 - El clip de historia entregado es anterior: si se regraba, vías dura unos 2 min más y el clip pasa de 240 s.
 
+
+## A13 (A02-66): la campaña se juega, no se marca (2026-12-28, base coord-total 29d7fddc)
+
+**Antes:** `TOT-HIS-CAMPANA` llamaba a `RegistroDeCampana.Victoria` en cada capítulo sin jugarlo, y salía verde.
+`COH-HIST-04` probaba saltar en 1 escena.
+
+**Ahora:** `JugarCampana` juega los 12 capítulos en Play, cada uno con un piloto, sin llamar a `ShowVictory` ni forzar fases, y escribe
+`Docs/FASE_TOTAL/historia_campana.tsv` con una huella (MD5) del código de runtime de Historia, Niveles, Operacion, Mision, Tutorial,
+Secuencias, Ambiente y Dominio. `TOT-HIS-CAMPANA` exige VICTORIA en los 12 y que la huella coincida; después comprueba el recorrido de
+escenas y diario como antes. `COH-HIST-04` salta las 24 escenas de capítulo.
+
+**Por qué no es más débil:** mantiene todo lo que comprobaba y agrega una condición que antes no existía.
+
+**Resultado: ROJA, 10 de 12.**
+| capítulo | resultado |
+|---|---|
+| tutorial, n1, moto, vías, n3, lancha, n4, temporal, artillero, Dominio | ganado jugando |
+| n2 (Operación) | sin piloto: el único que la juega está en el grabador de video, y `S/Operacion` no la toqué |
+| n5 | `PilotoDeNiveles` llega a "sostené la antena" y no la completa en el tope de 900 s |
+
+**Límites:**
+- En n1 a n5 el piloto lleva la escuadra invulnerable (igual que para medir duraciones): prueba que se puede terminar, no la dificultad.
+- Los pilotos varían entre corridas: hoy el tutorial saltó un paso en una corrida de cuatro, y Dominio se perdió una vez (2847 a 4000)
+  y se ganó otra.
+- En la última corrida la radio de Dominio no llegó a verse en el recorrido (en las anteriores de la A07 sí).
+- Cualquier cambio en esas carpetas deja la huella vieja y la prueba roja hasta volver a correr:
+  `Tools/Linux/unity_cola.sh campana -nographics -executeMethod SP.EditorTools.JugarCampana.Correr -historiaauto <carpeta>` (15-20 min).
+- Punto de control: lo guarda el juego (`PuntoDeControlDeNivel`, `PartidaGuardada`); la historia guarda capítulo y radio
+  (`TOT-HIS-GUARDADO`). No agregué un guardado de punto de control propio.
+
+**Archivo ajeno:** `S/Niveles/Editor/PilotoDeNiveles.cs` (sub10): dos métodos nuevos (`PasoExterno`, `SoltarPasoExterno`); no cambia el
+piloto existente.
