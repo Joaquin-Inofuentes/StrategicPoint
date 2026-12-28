@@ -21,6 +21,7 @@ namespace SP.Enemigos
         public const float EsperaDeRadio = 20f, RadioDeMando = 15f, FactorDePunteria = 0.6f, RadioDeInterferencia = 25f,
             RangoDeVision = 55f, AlcanceDePistola = 40f, DistanciaMinima = 20f, DistanciaMaxima = 38f;
         public static Color Acento => KitDeEnemigo.AcentoMagenta;
+        static readonly Color UniformeDeOficial = new Color(0.62f, 0.62f, 0.74f);
         public override int VidaBase => Vida;
         public override SP.Presentation.IconoDeEnemigo Icono => SP.Presentation.IconoDeEnemigo.Antena;
         public static EnemigoOficial Aplicar(Soldier s) => KitDeEnemigo.Convertir<EnemigoOficial>(s, Prefijo, TopeSimultaneo);
@@ -121,6 +122,7 @@ namespace SP.Enemigos
             KitDeEnemigo.Pieza(pistola, "Corredera", MallaProcedural.Caja(new Vector3(0.05f, 0.22f, 0.06f), 0.01f), KitDeEnemigo.Acero, new Vector3(0f, -0.06f, 0f));
             fogonazo = KitDeEnemigo.Pieza(pistola, "Fogonazo", MallaProcedural.TroncoDeCono(0.09f, 0.01f, 0.2f, 6), KitDeEnemigo.Luz(KitDeEnemigo.AcentoAmbar), new Vector3(0f, -0.28f, 0f), new Vector3(180f, 0f, 0f));
             fogonazo.enabled = false;
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Francotirador, SP.Tropa.HornoDeSoldados.Uniforme(UniformeDeOficial), "Capote", "Rostro", "Cinto");
             InterferenciaDeSenal.Asegurar();
         }
 

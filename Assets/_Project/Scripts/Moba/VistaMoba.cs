@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Enemigos;
+using SP.Tropa;
 
 namespace SP.Moba
 {
@@ -13,6 +14,7 @@ namespace SP.Moba
             public Vector3 Anterior;
             public float Golpe, Paso;
             public bool Usado;
+            public MeshFilter Soldado; public ClaseDeTropa Clase; public PoseHorneada Pose;
             public (TipoDeUnidad, int, Bando, int) Forma;
         }
 
@@ -313,15 +315,27 @@ namespace SP.Moba
         static Mesh Caja(float x, float y, float z) => Cacheada((2, x, y, z), () => MallaProcedural.Caja(new Vector3(x, y, z), Mathf.Min(x, Mathf.Min(y, z)) * 0.2f));
         static Mesh Palo(float r, float alto) => Cacheada((3, r, alto, 0f), () => MallaProcedural.Cilindro(r, alto, 7));
 
-        void ArmarHeroe(Transform t, UnidadHeroe h)
+        static readonly ClaseDeTropa[] ClaseDeHeroe = { ClaseDeTropa.Explorador, ClaseDeTropa.Asalto, ClaseDeTropa.Explorador, ClaseDeTropa.Francotirador, ClaseDeTropa.Medico,
+            ClaseDeTropa.Fusilero, ClaseDeTropa.Asalto, ClaseDeTropa.Asalto };
+
+        // Cuerpo comun de tropa y heroes: las mallas horneadas del soldado original, cambiadas por cuadro segun lo caminado.
+        static void Vestir(Cuerpo c, ClaseDeTropa clase, Color color, float ancho = 1f)
         {
+            var quieto = HornoDeSoldados.Malla(clase, PoseHorneada.Quieto);
+            if (quieto == null) return;
+            c.Clase = clase;
+            c.Soldado = KitDeEnemigo.Pieza(c.Modelo, "Soldado", quieto, HornoDeSoldados.Uniforme(Color.Lerp(color, Color.white, 0.35f)), Vector3.zero, null, new Vector3(ancho, 1f, ancho)).GetComponent<MeshFilter>();
+            for (int i = 0; i < HornoDeSoldados.Pasos; i++) HornoDeSoldados.Malla(clase, PoseHorneada.Paso0 + i);   // se hornea al armar, no en combate
+            HornoDeSoldados.Malla(clase, PoseHorneada.Golpe);
+        }
+
+        void ArmarHeroe(Cuerpo cuerpo, UnidadHeroe h)
+        {
+            var t = cuerpo.Modelo;
             var c = Mat(h.Datos.Color); var luz = Mat(h.Datos.Color, 2.2f);
-            var piel = Mat(new Color(0.78f, 0.58f, 0.42f)); var hierro = Mat(new Color(0.4f, 0.43f, 0.48f)); var cuero = Mat(new Color(0.22f, 0.15f, 0.11f));
+            var hierro = Mat(new Color(0.4f, 0.43f, 0.48f)); var cuero = Mat(new Color(0.22f, 0.15f, 0.11f));
             float ancho = h.Indice == 1 || h.Indice == 6 ? 0.95f : h.Indice == 2 ? 0.55f : 0.68f;
-            P(t, Caja(0.24f, 0.7f, 0.28f), cuero, -0.2f, 0.35f, 0f); P(t, Caja(0.24f, 0.7f, 0.28f), cuero, 0.2f, 0.35f, 0f);
-            P(t, Caja(ancho, 0.8f, 0.45f), c, 0f, 1.1f, 0f);
-            P(t, Bola(0.27f), piel, 0f, 1.76f, 0f);
-            P(t, Caja(0.18f, 0.66f, 0.2f), c, -ancho * 0.5f - 0.11f, 1.12f, 0f); P(t, Caja(0.18f, 0.66f, 0.2f), c, ancho * 0.5f + 0.11f, 1.12f, 0f);
+            Vestir(cuerpo, ClaseDeHeroe[h.Indice % ClaseDeHeroe.Length], h.Datos.Color, ancho > 0.9f ? 1.25f : 1f);
             switch (h.Indice)
             {
                 case 0: // Brasa: tunica, sombrero y brasa en la mano
@@ -371,7 +385,7 @@ namespace SP.Moba
             switch (u.Tipo)
             {
                 case TipoDeUnidad.Heroe:
-                    ArmarHeroe(t, (UnidadHeroe)u);
+                    ArmarHeroe(c, (UnidadHeroe)u);
                     break;
                 case TipoDeUnidad.Tropa:
                     if (u.Clase == 2)
@@ -382,10 +396,10 @@ namespace SP.Moba
                     }
                     else
                     {
-                        P(t, MallaProcedural.TroncoDeCono(0.42f, 0.24f, 0.75f, 7), cb, 0f, 0.38f, 0f);
-                        P(t, Bola(0.22f), oscuro, 0f, 0.95f, 0f); P(t, Caja(0.24f, 0.07f, 0.06f), luz, 0f, 0.97f, 0.2f);
-                        if (u.Clase == 0) { P(t, Caja(0.5f, 0.55f, 0.08f), piedra, -0.3f, 0.55f, 0.3f); P(t, Caja(0.07f, 0.07f, 0.75f), piedra, 0.38f, 0.55f, 0.35f); }
-                        else { P(t, Palo(0.04f, 1.3f), oscuro, 0.34f, 0.65f, 0f); P(t, Bola(0.13f), luz, 0.34f, 1.35f, 0f); }
+                        // El soldado de siempre: de choque con escudo, o tirador con fusil.
+                        Vestir(c, u.Clase == 0 ? ClaseDeTropa.Asalto : ClaseDeTropa.Fusilero, bando);
+                        if (u.Clase == 0) { P(t, Caja(0.62f, 0.95f, 0.07f), cb, -0.12f, 1.05f, 0.48f); P(t, Caja(0.3f, 0.08f, 0.05f), luz, -0.12f, 1.3f, 0.52f); }
+                        else P(t, Caja(0.07f, 0.1f, 0.8f), oscuro, 0.08f, 1.28f, 0.5f);
                     }
                     break;
                 case TipoDeUnidad.Torre:
@@ -463,7 +477,12 @@ namespace SP.Moba
                 if (u.Mira.sqrMagnitude > 0.01f) c.Modelo.rotation = Quaternion.Slerp(c.Modelo.rotation, Quaternion.LookRotation(V(u.Mira)), Mathf.Clamp01(dt * 12f));
                 c.Paso += movido * 3.2f;
                 c.Golpe = Mathf.Max(0f, c.Golpe - dt * 5f);
-                c.Modelo.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(c.Paso)) * (movido > 0.001f ? 0.14f : 0f), 0f) + c.Raiz.InverseTransformDirection(c.Modelo.forward) * (c.Golpe * 0.35f);
+                if (c.Soldado != null)
+                {
+                    var pose = c.Golpe > 0.25f ? PoseHorneada.Golpe : movido > 0.001f ? PoseHorneada.Paso0 + (int)Mathf.Repeat(c.Paso, HornoDeSoldados.Pasos) : PoseHorneada.Quieto;
+                    if (pose != c.Pose) { c.Pose = pose; c.Soldado.sharedMesh = HornoDeSoldados.Malla(c.Clase, pose); }
+                }
+                c.Modelo.localPosition = new Vector3(0f, c.Soldado == null && movido > 0.001f ? Mathf.Abs(Mathf.Sin(c.Paso)) * 0.14f : 0f, 0f) + c.Raiz.InverseTransformDirection(c.Modelo.forward) * (c.Golpe * 0.35f);
             }
             sobran.Clear();
             foreach (var par in Cuerpos) if (!par.Value.Usado) sobran.Add(par.Key);

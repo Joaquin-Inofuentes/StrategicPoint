@@ -83,6 +83,13 @@ namespace SP.Secuencias
         public static Transform Persona(Transform padre, Material ropa, bool sentado, Vector3 pos)
         {
             var t = Nodo(padre, "Persona", pos);
+            var malla = SP.Tropa.HornoDeSoldados.Malla(SP.Tropa.ClaseDeTropa.Fusilero, sentado ? SP.Tropa.PoseHorneada.Sentado : SP.Tropa.PoseHorneada.Apuntando);
+            if (malla != null)
+            {
+                KitDeEnemigo.Pieza(t, "Soldado", malla, SP.Tropa.HornoDeSoldados.Uniforme(Color.Lerp(ropa.color, Color.white, 0.4f)), Vector3.zero);
+                Caja(t, "Arma", new Vector3(0.05f, sentado ? 0.45f : 1.3f, 0.45f), new Vector3(0.06f, 0.09f, 0.62f), Negro);
+                return t;
+            }
             float cadera = sentado ? 0.1f : 0.85f;
             for (int s = -1; s <= 1; s += 2)
             {
