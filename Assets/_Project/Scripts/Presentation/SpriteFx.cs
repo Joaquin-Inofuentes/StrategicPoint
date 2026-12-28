@@ -75,7 +75,7 @@ namespace SP.Presentation
             if (root == null)
             {
                 pool.Clear();
-                var g = new GameObject("SpriteFxPool") { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild };
+                var g = new GameObject("SpriteFxPool");   // muere con la escena (Tomar lo rehace)
                 root = g.transform;
             }
             pool.RemoveAll(x => x == null);

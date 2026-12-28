@@ -21,11 +21,25 @@ namespace SP.EditorTools
         static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Nivel3", "SC_Operacion", "SC_Nivel5", "SC_MainMenu" };
 
         // Persisten a proposito. Nombre del objeto -> motivo.
-        static readonly Dictionary<string, string> Permanentes = new Dictionary<string, string>
-        {
-        };
+        static readonly Dictionary<string, string> Permanentes = Armar(
+            ("servicio de sesion: se crea una sola vez (con guarda) y se marca DontDestroyOnLoad",
+                "AccionesEnCursoView AmbienteDeBioma AvisoUnico AyudaDebugger AyudasContextuales EngranajesDeAccion EstadisticasDeMision FuentesBelicas " +
+                "InteractHintView LuminariasEnRts MarcaDeImpacto MenuDeTrampas PuenteDeSonido RachaDeBajas SP_VfxVigia SalaDespejadaEnRts SombrasDeLuces " +
+                "SonidosDeOperacion SubtitulosView TeclasEnPantalla VFXF_PanelEfectosVfx"),
+            ("servicio de todas las escenas creado una vez al arrancar (RuntimeInitializeOnLoad): atiende cada escena desde su Update o sus eventos",
+                "AjustesDeNivelCoherencia AjustesDeNivelOpus AjustesDeNivelR17 BriefingDeNivel CaidaDeCuerpos ImpactoEnVehiculoView SenaleticaDeNivel " +
+                "TextoSoloMision TransparenciaDeOclusores"),
+            ("herramientas y ajustes que duran toda la sesion: idioma, grabador, registro de la sesion, reporte de bugs y velocidad del modo dios",
+                "LocTraductor GrabadorDePartida SesionLog ContextoDeBug VigilanteDeVelocidadDios"),
+            ("menu de opciones de efectos: lo reutiliza su panel", "VFXF_OptionsCanvas"),
+            ("caja de dialogo de la Operacion: DontDestroyOnLoad a proposito, se reutiliza y queda oculta", "DialogoDeCinematica"),
+            ("del motor (paquete App UI de Unity)", "AppUIUpdater"));
 
-        static readonly HashSet<GameObject> previos = new HashSet<GameObject>();
+        static Dictionary<string, string> Armar(params (string motivo, string nombres)[] grupos)
+            => grupos.SelectMany(g => g.nombres.Split(' ').Select(n => (n, g.motivo))).ToDictionary(x => x.n, x => x.motivo);
+
+        const string ClavePrevios = Clave + ".previos";
+        static HashSet<string> previos;
         static List<GameObject> deLaEscena;
         static readonly SortedDictionary<string, string> fugas = new SortedDictionary<string, string>(StringComparer.Ordinal);
         static readonly SortedDictionary<string, string> permitidos = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -36,6 +50,8 @@ namespace SP.EditorTools
         public static void Correr()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Lo que ya estaba antes de entrar en Play es del editor, no del juego.
+            SessionState.SetString(ClavePrevios, string.Join("\n", Raices().Select(g => g.name)));
             SessionState.SetBool(Clave, true);
             EditorApplication.update += Cuadro;
             EditorApplication.isPlaying = true;
@@ -51,12 +67,12 @@ namespace SP.EditorTools
             {
                 if (++cuadros < 10) return;
                 PartidaGuardada.ModoPrueba = true;
-                foreach (var g in Raices()) previos.Add(g);
+                previos = new HashSet<string>(SessionState.GetString(ClavePrevios, "").Split('\n'));
                 Siguiente();
                 return;
             }
             if (++cuadros < CuadrosPorEscena) return;
-            deLaEscena = Raices().Where(g => !previos.Contains(g)).ToList();
+            deLaEscena = Raices().Where(g => !previos.Contains(g.name)).ToList();
             if (escena + 1 < Escenas.Length) { Siguiente(); return; }
             Cerrar();
         }
@@ -76,6 +92,9 @@ namespace SP.EditorTools
             {
                 if (Time.frameCount < desde + 30) return;
                 EditorApplication.update -= mirar;
+                // Un permitido repetido es una fuga que se acumula escena tras escena.
+                foreach (var r in Raices().Where(x => Permanentes.ContainsKey(x.name)).GroupBy(x => x.name).Where(x => x.Count() > 1))
+                    fugas[$"{r.Key} repetido ({r.Count()} vivos)"] = de + " -> " + Escenas[escena];
                 foreach (var g in viejos)
                 {
                     if (g == null) continue;
