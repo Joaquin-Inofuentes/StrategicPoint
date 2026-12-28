@@ -88,3 +88,10 @@ Con tope 0, las escenas con estos restos siguen en rojo aunque la cifra sea much
 - `TOT-BES-CONTEO` en verde con `distintos=106`.
 - «Antes» de las pruebas: la línea base (las rojas son las mismas); no corrí una pasada aparte previa.
 - Último commit de código (`9359e897`: orden de civiles y arreglo de cintas) entró antes del portón.
+
+## Segunda tanda (encargos del coordinador, sobre coord-total)
+- **Informe de clima** (`ClimaEnModos`): ahora sale una vez, al irse el nivel, no cada 20 s. `nivel3` 18 → 0 B. El resto de `olas_estacion` (60 B en esa corrida) es `Vfx` (29 B) y armado de especiales en `Enemigos`.
+- **`Familia_Aracnidos.cs:198`** (31 B en bandera Río): ya lo arreglaba `c88e900d`; en la medición de `bandera_rio` no aparece.
+- **`Mil/Vfx`**: pasa a sub18.
+- **`MallaProcedural` / `KitDeEnemigo`** (olas_bestiario): no es código del bestiario, son los ayudantes compartidos de `Scripts/Enemigos`; `Bestiario/Siluetas.cs` los llama al armar una bestia nueva y crean malla o material una sola vez por medida. No se tocó.
+- **`VIDA-ZOM-COSTO`: sin arreglar.** Mediana en frío 2,8–3,4 ms según la corrida (tope 3); en caliente 0,7–1,2 ms. En una corrida desglosada (288 ms las 60 fichas): 94 en pedir mallas (1308 nuevas), 53 en crear piezas, 19 en materiales, 16 en `Cerrar`; el resto no se midió aparte (se presume compilación JIT de cada armador, porque en caliente desaparece). Se probó redondear medidas a 5 y 10 mm (cambia geometría) y crear las piezas con sus componentes de una vez: ninguna diferencia mayor que el ruido entre corridas. No se dejó nada. Opción, que decide quien sea dueño de la prueba: una vuelta de calentamiento antes de cronometrar.
