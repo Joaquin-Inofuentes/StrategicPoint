@@ -12,7 +12,7 @@ namespace SP.Vida.Plaga
         public override CuerpoPlaga Armar(FichaZombi f, Transform padre) => VistaFisico.Armar(f, padre);
         public override AtaqueZombi CrearAtaque(FichaZombi f) => f.Ataque switch
         {
-            47 => new EmbestidaDeAriete(),
+            47 => new SurcoDeAstillas(),
             48 => new LanzamientoDeEscombro(),
             49 => new PisadaSismica(),
             50 => new Latigazo(),
@@ -80,95 +80,32 @@ namespace SP.Vida.Plaga
         public override void Reiniciar() => Cortar();
     }
 
-    // 47: baja el frontal y carga en linea recta llevandose puesto lo que encuentre; al frenar lo aplasta.
-    // Si choca una pared queda aturdido. De frente el hueso frena casi todas las balas.
-    public sealed class EmbestidaDeAriete : AtaqueZombi
+    // 47: hunde el frontal y levanta una grieta de astillas que avanza hasta el blanco y queda 4 s como barrera. Se esquiva de costado.
+    public sealed class SurcoDeAstillas : AtaqueZombi
     {
-        const float Rapidez = 9f, Ancho = 2f;
-        static readonly RaycastHit[] golpes = new RaycastHit[16];
-        readonly List<SupervivienteZombi> llevados = new List<SupervivienteZombi>();
-        Vector3 dir;
-        float resta, proximoPolvo;
-        bool cargando;
+        const float Paso_ = 1.4f, Radio = 0.9f, Barrera = 4f;
+        static readonly Color Hueso = new Color(0.86f, 0.8f, 0.62f);
 
         public override float Alcance => 11f;
         public override float Distancia => 8f;
         public override float Aviso => 1.1f;
-        public override float Enfriamiento => 7f;
+        public override float Enfriamiento => 8f;
 
         public override void AlAvisar(Vector3 blanco)
         {
             var d = Plano(blanco - Pos);
-            SP.Vfx.Vfx.AvisoLinea(Pos, d, Mathf.Min(d.magnitude + 3f, 13f), Ancho, Aviso, new Color(1f, 0.25f, 0.05f));
+            SP.Vfx.Vfx.AvisoLinea(Pos, d, Mathf.Min(d.magnitude + 2f, 12f), Radio * 2f, Aviso, Hueso);
         }
 
         public override void Iniciar(Vector3 blanco)
         {
             var d = Plano(blanco - Pos);
-            dir = d.sqrMagnitude > 0.01f ? d.normalized : Frente;
-            resta = Mathf.Min(d.magnitude + 3f, 13f); proximoPolvo = 0f; cargando = true; llevados.Clear();
-            T.rotation = Quaternion.LookRotation(dir);
+            var dir = d.sqrMagnitude > 0.01f ? d.normalized : Frente;
+            float largo = Mathf.Min(d.magnitude + 2f, 12f);
+            int n = 0;
+            for (float x = 1.4f; x <= largo; x += Paso_, n++)
+                Zona(new Zona { Pos = Pos + dir * x, Radio = Radio, Demora = n * 0.07f, Vida = Barrera, Dano = Dano, DanoPorSegundo = 1f, Estado = EstadoV.Lento, EstadoMag = 0.45f, EstadoSegundos = 1.5f, Aspecto = Aspecto.Bloques, Color = Hueso });
         }
-
-        public override bool Mover(float dt, SupervivienteZombi blanco)
-        {
-            if (!cargando) return false;
-            if (Yo.Fase != 2) { Reiniciar(); return false; }
-            float paso = Mathf.Min(Rapidez * dt, resta);
-            if (Pared(paso + 0.9f)) { Frenar(); Yo.Aturdido = 2.5f; return false; }
-            var nueva = Pos + dir * paso;
-            if (NavMesh.SamplePosition(nueva, out var h, 0.6f, NavMesh.AllAreas)) nueva = h.position;
-            T.position = nueva;
-            resta -= paso; proximoPolvo -= paso;
-            if (proximoPolvo <= 0f)
-            {
-                proximoPolvo = 1.6f;
-                Zona(new Zona { Pos = Pos - dir * 0.8f, Radio = 0.8f, Vida = 0.6f, Aspecto = Aspecto.Nube, Color = new Color(0.4f, 0.37f, 0.35f) });
-            }
-            for (int i = 0; i < Objetivos.Count; i++)
-            {
-                var v = Objetivos[i];
-                if (v == null || !v.Salud.IsAlive) continue;
-                var d = Plano(v.transform.position - Pos);
-                if (d.magnitude > 1.5f || Vector3.Dot(d, dir) < -0.2f) continue;
-                if (!llevados.Contains(v))
-                {
-                    llevados.Add(v);
-                    Danar(v, Dano);
-                    Poner(v, EstadoV.Derribado, 1.2f);
-                }
-                v.Arrastrar(dir * paso);
-            }
-            if (resta <= 0.001f) Frenar();
-            return true;
-        }
-
-        // Al detenerse aplasta a los que todavia lleva en el frontal.
-        void Frenar()
-        {
-            cargando = false;
-            foreach (var v in llevados)
-                if (v != null && v.Salud.IsAlive && DistPlana(v.transform.position, Pos) <= 2.2f) Danar(v, Dano / 2);
-            llevados.Clear();
-        }
-
-        bool Pared(float largo)
-        {
-            int n = Physics.RaycastNonAlloc(Pos + Vector3.up * 0.7f, dir, golpes, largo, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
-            {
-                var c = golpes[i].collider;
-                if (c is CharacterController || c.TryGetComponent<Infectado>(out _) || c.GetComponentInParent<SP.Actors.Soldier>() != null) continue;
-                return true;
-            }
-            return false;
-        }
-
-        public override int Mitigar(int dano, Vector3 desde) =>
-            Vector3.Dot(Plano(desde - Pos).normalized, Frente) > 0.7f ? Mathf.Max(1, dano / 4) : dano;
-
-        public override void AlMorir() => Reiniciar();
-        public override void Reiniciar() { cargando = false; llevados.Clear(); }
     }
 
     // 48: revolea un cascote recto y pesado. Revienta donde pega y deja escombros que frenan; una pared lo para.

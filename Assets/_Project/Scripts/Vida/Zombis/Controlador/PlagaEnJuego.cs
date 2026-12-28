@@ -12,8 +12,8 @@ namespace SP.Vida.Plaga
     {
         public const string Clave = "sp_plaga";
         public const int Tope = 3, TopePorTipo = 1;
-        public const float CadaEnOlas = 18f, CadaEnCapitulo = 45f;
-        public const float Aguante = 2.5f, Prisa = 1.2f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
+        public const float CadaEnOlas = 24f, CadaEnCapitulo = 45f;
+        public const float Aguante = 2.25f, Prisa = 1.2f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
         static bool? activa;
         public static bool Activa
         {

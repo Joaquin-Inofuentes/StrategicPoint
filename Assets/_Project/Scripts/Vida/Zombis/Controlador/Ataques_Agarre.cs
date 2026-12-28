@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SP.Enemigos;
 using SP.Zombis;
 using UnityEngine;
@@ -15,61 +16,57 @@ namespace SP.Vida.Plaga
             33 => new GargajoDeResina(),
             34 => new BrazosReptantes(),
             35 => new LlamadoHipnotico(),
-            _ => new LenguaEstranguladora()
+            _ => new Molinete()
         };
     }
 
-    // 31: la lengua atrapa a 10 m: inmoviliza, desarma y ahorca. La punta es un blanco: a tiros se corta.
-    public sealed class LenguaEstranguladora : AtaqueZombi
+    // 31: clava las patas y hace girar el cuello como el aspa de un molino. Cerca del eje no llega: hay que meterse.
+    public sealed class Molinete : AtaqueZombi
     {
-        ObjetoPlaga punta;
-        SupervivienteZombi presa;
-        LineRenderer linea;
-        float resto;
+        const float Eje = 3f, Largo = 8f, Ancho = 1.2f, Giro = 150f, Dura = 4f, Respiro = 1.5f;
+        static readonly Color Rosa = new Color(0.9f, 0.2f, 0.4f);
+        readonly Dictionary<SupervivienteZombi, float> golpeados = new Dictionary<SupervivienteZombi, float>();
+        Zona aspa;
 
         public override float Alcance => 10f;
         public override float Enfriamiento => 8f;
         public override float Distancia => 8f;
+        public override float Aviso => 1.2f;
+
+        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Eje + Largo, Aviso, Rosa);
 
         public override void Iniciar(Vector3 blanco)
         {
-            var v = MasCercano(blanco, 1.2f);
-            if (v == null || !Vision.Libre(Pos + Vector3.up, v.transform.position)) return;
-            presa = v; resto = 0f; v.Agarrado(Yo);
-            punta = ObjetoPlaga.Crear(Suelo(v.transform.position + Plano(Pos - v.transform.position).normalized * 0.8f), 60, 0.3f, CuerpoPlaga.Esfera(0.22f), new Color(0.9f, 0.2f, 0.4f), 6f, Autor);
-            punta.AlTerminar = (o, roto) => Soltar();
-            if (Application.isPlaying)
+            golpeados.Clear();
+            var eje = Pos;
+            var inicio = Quaternion.Euler(0f, -110f, 0f) * Plano(blanco - Pos).normalized;
+            aspa = Zona(new Zona { Forma = Forma.Linea, Pos = eje + inicio * Eje, Dir = inicio, Radio = Largo, Ancho = Ancho, Vida = Dura, Color = Rosa });
+            aspa.AlPasar = (z, dt, objetivos) =>
             {
-                if (linea == null)
+                var d = Quaternion.Euler(0f, Giro * (z.Reloj - z.Demora), 0f) * inicio;
+                z.Dir = d; z.Pos = eje + d * Eje;
+                for (int i = 0; i < objetivos.Count; i++)
                 {
-                    linea = new GameObject("Lengua").AddComponent<LineRenderer>();
-                    linea.sharedMaterial = SP.Enemigos.KitDeEnemigo.Luz(new Color(0.9f, 0.2f, 0.4f)); linea.widthMultiplier = 0.12f; linea.positionCount = 2;
+                    var o = objetivos[i];
+                    if (o == null || !o.Salud.IsAlive || !z.Contiene(o.transform.position)) continue;
+                    if (golpeados.TryGetValue(o, out var cuando) && z.Reloj - cuando < Respiro) continue;
+                    golpeados[o] = z.Reloj;
+                    Danar(o, Dano);
+                    Poner(o, EstadoV.Lento, 1.2f, 0.5f);
                 }
-                linea.enabled = true;
-            }
+            };
         }
 
-        public override void Paso(float dt)
+        public override bool Mover(float dt, SupervivienteZombi blanco)
         {
-            if (presa == null) return;
-            if (!Yo.Salud.IsAlive || !presa.Salud.IsAlive || punta == null) { Soltar(); return; }
-            Poner(presa, EstadoV.Pegado, 0.2f);
-            Poner(presa, EstadoV.Desarmado, 0.2f);
-            resto += Dano * dt; int d = (int)resto; if (d > 0) { resto -= d; Danar(presa, d); }
-            if (linea != null) { linea.SetPosition(0, Boca); linea.SetPosition(1, presa.transform.position); }
+            if (aspa == null) return false;
+            if (Yo.Fase != 2 || aspa.Terminada) { Soltar(); return false; }
+            return true;
         }
 
-        void Soltar()
-        {
-            if (presa != null) presa.Soltado(Yo);
-            presa = null;
-            if (punta != null) punta.Terminar();
-            punta = null;
-            if (linea != null) linea.enabled = false;
-        }
-
+        void Soltar() { if (aspa != null) aspa.Terminada = true; aspa = null; }
         public override void AlMorir() => Soltar();
-        public override void Reiniciar() => Soltar();
+        public override void Reiniciar() { Soltar(); golpeados.Clear(); }
     }
 
     // 32: se abalanza sobre donde estabas y, si te alcanza, se enrosca: sin moverte ni disparar. Solo un companero te libera

@@ -14,27 +14,33 @@ namespace SP.Vida.Plaga
             3 => new SangreAPresion(),
             4 => new MorteroDeBilis(),
             5 => new RastroDeBabosa(),
-            _ => new EscupirAcido()
+            _ => new FrascoFermentado()
         };
     }
 
-    // 1: bola en arco que deja un charco de 3 m por 6 s y deja la proteccion rota.
-    public sealed class EscupirAcido : AtaqueZombi
+    // 1: arroja un frasco que queda fermentando en el piso y a los 2,5 s revienta (rompe la proteccion). A tiros se vacia sin reventar.
+    public sealed class FrascoFermentado : AtaqueZombi
     {
+        const float Fermento = 2.5f, Radio = 3.5f;
+        static readonly Color Lima = new Color(0.55f, 1f, 0.1f);
+
         public override float Alcance => 11f;
         public override float Enfriamiento => 7f;
         public override float Distancia => 8f;
 
+        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso + Fermento, Lima);
+
         public override void Iniciar(Vector3 blanco)
         {
-            const float Vuelo = 0.8f, G = 12f;
-            var desde = Boca;
             var meta = new Vector3(blanco.x, CampoDeEfectos.Piso, blanco.z);
-            CampoDeEfectos.Lanzar(new Tiro
+            var frasco = ObjetoPlaga.Crear(meta, 10, 0.3f, CuerpoPlaga.Esfera(0.26f), Lima, Fermento, Autor);
+            var yo = this;
+            frasco.AlPasarObjeto = (o, objetivos) => o.transform.localScale = Vector3.one * (1f + 0.6f * o.Reloj_ / Fermento);
+            frasco.AlTerminar = (o, roto) =>
             {
-                Pos = desde, Vel = CampoDeEfectos.Arco(desde, meta, Vuelo, G), Gravedad = G, Autor = Autor, Radio = 0.7f,
-                AlChocar = (t, v) => Zona(new Zona { Pos = new Vector3(t.Pos.x, CampoDeEfectos.Piso, t.Pos.z), Radio = 3f, Vida = 6f, DanoPorSegundo = Dano, Estado = EstadoV.Vulnerable, EstadoMag = 0.5f, EstadoSegundos = 3f, Color = new Color(0.55f, 1f, 0.1f) })
-            }, CuerpoPlaga.Esfera(0.22f), new Color(0.55f, 1f, 0.1f));
+                if (roto) return;
+                Zona(new Zona { Pos = meta, Radio = Radio, Vida = 0.5f, Dano = Dano, Estado = EstadoV.Vulnerable, EstadoMag = 0.5f, EstadoSegundos = 5f, Color = Lima });
+            };
         }
     }
 
