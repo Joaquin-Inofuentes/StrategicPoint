@@ -312,6 +312,35 @@ namespace SP.EditorTools
             });
         }
 
+        // La reposicion de la escuadra solo actua ayudando, nunca pasa el tope ni levanta caidos, y el jugador se entera.
+        [Coherencia("TOT-DDA-REPOSICION")]
+        static string DificultadAdaptativaReposicion()
+        {
+            return ConAdaptativa(true, () =>
+            {
+                using (var e = new Escaramuza(3))
+                {
+                    ReposicionDeCampana.Olvidar();
+                    var s = e.Escuadra[0];
+                    int max = s.Health.MaxHealth, tope = Mathf.RoundToInt(max * ReposicionDeCampana.Tope);
+                    if (ReposicionDeCampana.PorSegundo(99f) != 0f || ReposicionDeCampana.Anunciar() != null) return "sin ayuda repone o anuncia";
+                    var muestra = new Muestra { Vida = 0.05f, Caidas = 2, SegundosSinDano = 0f, Recursos = 0f };
+                    for (int i = 0; i < 40; i++) Adaptacion.Evaluar("prueba", muestra);
+                    float calma = ReposicionDeCampana.PorSegundo(99f), fuego = ReposicionDeCampana.PorSegundo(0f);
+                    if (!(calma == ReposicionDeCampana.EnCalma && fuego == ReposicionDeCampana.BajoFuego)) return $"reposicion con ayuda completa: {calma} y {fuego}";
+                    string aviso = ReposicionDeCampana.Anunciar();
+                    if (aviso == null || ReposicionDeCampana.Anunciar() != null) return "el aviso de que ayuda no sale una sola vez";
+                    s.Health.AplicarDanoDeGuion(s.Health.Current - max / 10);
+                    for (int i = 0; i < 200; i++) ReposicionDeCampana.Reponer(s, calma);
+                    if (s.Health.Current != tope) return $"repone hasta {s.Health.Current}, el tope es {tope}";
+                    s.Health.AplicarDanoDeGuion(s.Health.Current);
+                    if (ReposicionDeCampana.Reponer(s, calma) != 0 || s.Health.IsAlive) return "levanta a un caido";
+                    Adaptacion.Activada = false;
+                    return ReposicionDeCampana.PorSegundo(99f) == 0f ? null : "apagada sigue reponiendo";
+                }
+            });
+        }
+
         // Una partida entera (dos olas) con la adaptativa apagada y su medidor puesto es la misma que sin el modulo.
         static string HuellaDeOlas(bool conMedidor) => ConAdaptativa(false, () =>
         {

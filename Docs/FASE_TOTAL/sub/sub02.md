@@ -41,11 +41,15 @@ Detalle y mediciones: `Docs/FASE_TOTAL/dda.md`. Propio: `S/Adaptativa/`.
 
 Detalle y tabla en `dda.md`. Señales adelantadas, subida lenta y solo tras respiro, endurecer menos que ayudar, ayuda por reposición, avisos y puntería enemiga, nivel entre capítulos, `t=` en tiempo de juego, ADAPT en Dominio. `Moba/JuegoMoba.cs` sigue sin enganche.
 
-## Verificado
+## Cuarta vuelta: ayuda que llega (A06-02, sobre claude/coord-total 7f3a03f2)
 
-- Coherencia completa: 390 OK y 3 fallas: `TOT-DDA-ACERCA`, `TOT-DDA-BANDA` (mías, a la vista) y `TOT-BES-RESPUESTA` (bestiario, otro módulo; no la toqué).
-- Suite `HeadlessTestRunner.RunAll`: pasa.
-- `verificar_estatico.py`: 1 problema, `falta-meta Operacion/Editor/LucesPorNivel.cs` (otro módulo).
-- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas con este controlador); ESTABLE y JUSTA-OLAS juegan olas reales.
-- El enganche del MOBA se probó en el Editor (`TOT-DDA-MOBA`), no en una partida en Play.
-- Aparte: `COH-NIV-N3-05` deja `AiBrain.IAPausada`, coberturas y zonas puestas para las pruebas siguientes.
+Reposición de la escuadra, cantidad en los asaltos, bajada más rápida y aviso en pantalla; tabla limpia en `dda.md`. La adaptativa sigue apagada de fábrica: BANDA y JUSTA no pasan.
+
+Enganche nuevo en otro módulo: `Niveles/Asalto.cs`, en `Tick` (cantidad por oleada = `Adaptacion.Escalar`; apagada no cambia nada).
+
+## Verificado (cuarta vuelta, sobre claude/coord-total 7f3a03f2)
+
+- Coherencia completa: 499 OK y 13 fallas. Mías: `TOT-DDA-BANDA` y `TOT-DDA-JUSTA` (Dominio). Ajenas: `TOT-BES-RESPUESTA` y 10 `TOT-REN-*` (leen una medición guardada; no las toqué ni volví a medir rendimiento).
+- Suite `HeadlessTestRunner.RunAll`: pasa. `verificar_estatico.py`: pasa.
+- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas, cada combinación en su proceso).
+- El aviso en pantalla y la reposición se probaron en batch (`TOT-DDA-REPOSICION` y el calibrador), no mirando una partida con ventana. No medí el costo por cuadro con la adaptativa prendida.
