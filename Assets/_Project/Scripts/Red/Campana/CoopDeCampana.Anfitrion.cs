@@ -169,14 +169,15 @@ namespace SP.Red
 
         void Tirar(Invitado i, Soldier s, WeaponKind arma, Vector3 boca, Vector3 dir)
         {
-            if (!s.Health.IsAlive || dir.sqrMagnitude < 0.5f || (boca - s.transform.position).sqrMagnitude > 25f) return;
+            if (!s.Health.IsAlive || dir.sqrMagnitude < 0.5f || (boca - s.transform.position).sqrMagnitude > 25f) { TirosRechazados++; return; }
             Equipar(s, arma);
             // La cadencia la lleva la maquina del invitado; aca se aceptan rafagas juntas por la red, no mas tiros de los que da el arma.
             float ahora = Time.unscaledTime, cadencia = Mathf.Max(0.02f, WeaponCatalog.Get(arma).Cooldown);
             i.Margen = Mathf.Min(6f, i.Margen + (ahora - i.UltimoTiro) / cadencia * 1.15f);
             i.UltimoTiro = ahora;
-            if (i.Margen < 1f) return;
+            if (i.Margen < 1f) { TirosRechazados++; return; }
             i.Margen -= 1f;
+            TirosPedidos++;
             s.Weapon.DispararReplicado(boca, dir.normalized);
         }
 
@@ -235,6 +236,7 @@ namespace SP.Red
                 bool imposible = i.ConLugar && (i.Lugar - t.position).sqrMagnitude > 144f;
                 if (loMovieron || imposible)
                 {
+                    Correcciones++;
                     i.Correccion++; i.ConLugar = false; i.Puesto = t.position;
                     Avisar(E.Corregir, w => { w.Write((byte)j); w.Write(i.Correccion); Escribir(w, t.position); w.Write(t.eulerAngles.y); });
                     continue;

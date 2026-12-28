@@ -49,6 +49,10 @@ namespace SP.Red
             try
             {
                 var args = new StartGameArgs { GameMode = modo, SessionName = Codigo, PlayerCount = IdsDeJugador.Maximo, EnableClientSessionCreation = false, IsVisible = false };
+                // El paso de fabrica (16 por segundo) no alcanza para comandos y fotos.
+                var config = NetworkProjectConfig.Deserialize(NetworkProjectConfig.Serialize(NetworkProjectConfig.Global));
+                config.Simulation.TickRateSelection = new TickRate.Selection { Client = 64, ServerIndex = 0, ClientSendIndex = 0, ServerSendIndex = 0 };
+                args.Config = config;
                 if (PorWebSocket)
                 {
                     var a = PhotonAppSettings.Global.AppSettings.GetCopy();
@@ -60,20 +64,125 @@ namespace SP.Red
                 }
                 var r = await runner.StartGame(args);
                 if (!r.Ok) Fallar("No se pudo conectar: " + r.ShutdownReason);
+                else if (!cerrado)
+                {
+                    if (Medir) Debug.Log("[RedMedida] mensajes fiables por segundo, de fabrica: " + runner.ReliableDataSendRate);
+                    runner.ReliableDataSendRate = 60;   // con el valor de fabrica pasan unos 10 mensajes por segundo, del tamano que sean
+                }
             }
             catch (Exception e) { Fallar("No se pudo conectar: " + e.Message); }
         }
 
         void Fallar(string motivo) => entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Fallo, Motivo = motivo });
 
-        public void Paso(float dt) { }   // Fusion entrega por sus propios callbacks
+        // ------------------------------------------------------------ canal
+        // Fusion entrega los datos fiables en orden, a ReliableDataSendRate por segundo y sin limite de cola: si se manda mas de lo que la red
+        // saca, el retardo crece para siempre.
+        // Por eso los mensajes se juntan en un paquete por paso, el otro lado confirma, y mientras lo viejo no llega lo no fiable (fotos) se tira.
+        const float CadaPaquete = 1f / 40f, MargenDeEspera = 1.7f;
+        const int SinConfirmarSiempre = 3, NoFiablesEnCola = 3;
 
-        // Todo va fiable: Fusion no expone mensajes de bytes sin garantia fuera de sus NetworkBehaviour.
+        sealed class Canal
+        {
+            public readonly List<(byte[] datos, bool fiable)> Salida = new List<(byte[], bool)>();
+            public readonly Queue<(ushort numero, float cuando)> EnViaje = new Queue<(ushort, float)>();
+            public ushort Enviado, Recibido;
+            public bool DeboConfirmar;
+            // Ida y vuelta sin cola: la menor de los ultimos dos periodos de 10 s.
+            public float Menor = 0.4f, MenorPrevia = 0.4f, CambioDePeriodo;
+            public float SinCola => Mathf.Min(Menor, MenorPrevia);
+        }
+
+        readonly Dictionary<int, Canal> canales = new Dictionary<int, Canal>();
+        float reloj, relojDeMedida;
+        long bytesMedidos; int confMedidos;
+        static readonly bool Medir = Array.IndexOf(Environment.GetCommandLineArgs(), "-redmedir") >= 0;
+        public int Tirados { get; private set; }
+        public int Confirmados { get; private set; }
+        public long Bytes { get; private set; }
+        public float Demora { get; private set; }      // ida y vuelta del ultimo paquete confirmado
+
+        Canal De(int par)
+        {
+            if (!canales.TryGetValue(par, out var c)) canales[par] = c = new Canal();
+            return c;
+        }
+
         public void Enviar(int par, byte[] datos, bool fiable)
         {
             if (cerrado || runner == null || !runner.IsRunning) return;
-            if (!EsAnfitrion) { if (runner.IsConnectedToServer) runner.SendReliableDataToServer(Clave, datos); }   // antes de conectar Fusion revienta
-            else if (pares.TryGetValue(par, out var p)) runner.SendReliableDataToPlayer(p, Clave, datos);
+            if (EsAnfitrion ? !pares.ContainsKey(par) : !runner.IsConnectedToServer) return;   // antes de conectar Fusion revienta
+            var c = De(EsAnfitrion ? par : 0);
+            c.Salida.Add((datos, fiable));
+            if (fiable) return;
+            int sueltos = 0;
+            for (int i = c.Salida.Count - 1; i >= 0; i--)
+                if (!c.Salida[i].fiable && ++sueltos > NoFiablesEnCola) { c.Salida.RemoveAt(i); Tirados++; }
+        }
+
+        public void Paso(float dt)
+        {
+            reloj += dt;
+            if (Medir && (relojDeMedida += dt) >= 2f)
+            {
+                relojDeMedida = 0f;
+                int cola = 0; foreach (var c in canales.Values) cola = Mathf.Max(cola, c.EnViaje.Count);
+                Debug.Log($"[RedMedida] {(EsAnfitrion ? "anfitrion" : "invitado")} t={Time.realtimeSinceStartup:0} bytes/s={(Bytes - bytesMedidos) / 2} confirmados/s={(Confirmados - confMedidos) / 2} demora={Demora * 1000f:0} enviaje={cola} tirados={Tirados}");
+                bytesMedidos = Bytes; confMedidos = Confirmados;
+            }
+            if (reloj < CadaPaquete) return;
+            reloj = 0f;
+            Vaciar(false);
+        }
+
+        void Vaciar(bool todo)
+        {
+            if (runner == null || !runner.IsRunning) return;
+            foreach (var par in canales)
+            {
+                var c = par.Value;
+                float ahora = Time.realtimeSinceStartup;
+                bool atascado = c.EnViaje.Count > SinConfirmarSiempre && ahora - c.EnViaje.Peek().cuando > Mathf.Max(0.12f, c.SinCola) * MargenDeEspera;
+                bool datos = c.Salida.Count > 0 && (todo || !atascado);
+                if (!datos && !c.DeboConfirmar) continue;
+                var m = new System.IO.MemoryStream();
+                using var w = new System.IO.BinaryWriter(m);
+                // numero 0 = solo confirma
+                if (datos) { if (++c.Enviado == 0) c.Enviado = 1; c.EnViaje.Enqueue((c.Enviado, ahora)); }
+                w.Write(datos ? c.Enviado : (ushort)0); w.Write(c.Recibido);
+                if (datos) { foreach (var s in c.Salida) { w.Write(s.datos.Length); w.Write(s.datos); } c.Salida.Clear(); }
+                c.DeboConfirmar = false;
+                w.Flush();
+                Bytes += m.Length;
+                if (!EsAnfitrion) runner.SendReliableDataToServer(Clave, m.ToArray());
+                else if (pares.TryGetValue(par.Key, out var p)) runner.SendReliableDataToPlayer(p, Clave, m.ToArray());
+            }
+        }
+
+        void Llego(int de, byte[] paquete)
+        {
+            var c = De(de);
+            using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(paquete));
+            try
+            {
+                ushort numero = r.ReadUInt16(), confirmado = r.ReadUInt16();
+                while (c.EnViaje.Count > 0 && (short)(confirmado - c.EnViaje.Peek().numero) >= 0)
+                {
+                    Demora = Time.realtimeSinceStartup - c.EnViaje.Dequeue().cuando;
+                    float t = Time.realtimeSinceStartup;
+                    if (t > c.CambioDePeriodo) { c.CambioDePeriodo = t + 10f; c.MenorPrevia = c.Menor; c.Menor = Demora; }
+                    c.Menor = Mathf.Min(c.Menor, Demora); Confirmados++;
+                }
+                if (numero == 0) return;
+                c.Recibido = numero; c.DeboConfirmar = true;
+                while (r.BaseStream.Position < paquete.Length)
+                {
+                    int n = r.ReadInt32();
+                    if (n < 0 || n > paquete.Length) return;
+                    entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Datos, De = de, Datos = r.ReadBytes(n) });
+                }
+            }
+            catch (System.IO.EndOfStreamException) { }   // paquete cortado: se descarta
         }
 
         public bool TryRecibir(out Paquete p)
@@ -88,9 +197,10 @@ namespace SP.Red
         public void Cerrar()
         {
             if (cerrado) return;
+            Vaciar(true);
             cerrado = true;
             if (runner != null) runner.Shutdown();
-            else Destroy(gameObject);
+            else if (this != null) Destroy(gameObject);   // Fusion ya se pudo llevar el objeto
         }
 
         public void OnPlayerJoined(NetworkRunner r, PlayerRef player)
@@ -103,6 +213,7 @@ namespace SP.Red
         public void OnPlayerLeft(NetworkRunner r, PlayerRef player)
         {
             if (!EsAnfitrion || !pares.Remove(player.PlayerId)) return;
+            canales.Remove(player.PlayerId);
             entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Salio, De = player.PlayerId });
         }
 
@@ -110,12 +221,12 @@ namespace SP.Red
         {
             var copia = new byte[data.Count];
             Array.Copy(data.Array, data.Offset, copia, 0, data.Count);
-            entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Datos, De = EsAnfitrion ? player.PlayerId : 0, Datos = copia });
+            Llego(EsAnfitrion ? player.PlayerId : 0, copia);
         }
 
         public void OnShutdown(NetworkRunner r, ShutdownReason reason)
         {
-            if (!cerrado) entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Salio, De = 0, Motivo = "Se corto la sala: " + reason });
+            if (!cerrado) entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Salio, De = 0, Motivo = !EsAnfitrion && reason == ShutdownReason.DisconnectedByPluginLogic ? "El anfitrión cerró la partida" : "Se cortó la sala: " + reason });
             Destroy(gameObject);
         }
 

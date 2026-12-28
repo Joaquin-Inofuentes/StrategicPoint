@@ -105,6 +105,7 @@ namespace SP.Red
         void DispareYo(Soldier s)
         {
             if (Copiando || miCuerpo == null || s != miCuerpo.Soldado) return;
+            TirosPedidos++;
             Pedir(P.Tiro, w => { w.Write((byte)s.Weapon.CurrentWeaponKind); Escribir(w, s.Weapon.UltimaBoca); Escribir(w, s.Weapon.UltimaDireccion); });
         }
 

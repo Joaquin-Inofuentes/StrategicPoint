@@ -58,6 +58,9 @@ namespace SP.Red
             segundosDeJuego = float.Parse(Arg("-redjugar", "40"), CultureInfo.InvariantCulture);
             Directory.CreateDirectory(carpeta);
             Application.targetFrameRate = 60;
+            // Sin pantalla no hay teclado y PlayerInputDriver no corre (camara de muerte, cambio de soldado): se pone uno que nadie aprieta.
+            if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            if (UnityEngine.InputSystem.Mouse.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
             Application.logMessageReceived += (m, pila, tipo) => { if (tipo == LogType.Exception) { excepciones++; if (excepciones <= 5) Hito("EXCEPCION " + m + " @ " + pila.Split('\n')[0]); } };
             limite = Time.realtimeSinceStartup + segundosDeJuego + 300f;
             if (!Hay("-redphoton")) Salas.Servicio = new SalasLocales();
@@ -104,6 +107,17 @@ namespace SP.Red
             Terminar();
         }
 
+        static string Red
+        {
+            get
+            {
+#if SP_FUSION
+                var t = UnityEngine.Object.FindAnyObjectByType<TransporteFusion>();
+                if (t != null) return $", ida y vuelta {t.Demora * 1000f:0} ms, fotos no mandadas por atasco {t.Tirados}";
+#endif
+                return "";
+            }
+        }
         static CoopDeCampana Coop => CoopDeCampana.Activo;
         static Soldier Yo { get { var d = PlayerInputDriver.Activo; return d != null && d.Brain != null ? d.Brain.Current : null; } }
         static Soldier Remoto(int jugador)
@@ -149,6 +163,7 @@ namespace SP.Red
             }
             golpe.Dispose();
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
+            Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
             Ver(deEl > 0, $"dano hecho por el invitado, contado en el anfitrion: {deEl}, bajas {bajas}");
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
@@ -169,7 +184,7 @@ namespace SP.Red
                 {
                     suyo.transform.position = otro.transform.position + otro.transform.right * 1.5f;
                     File.WriteAllText(Path.Combine(carpeta, "revivir.txt"), suyo.DisplayName);
-                    yield return Esperar(() => suyo.Health.IsAlive, 12f, false);
+                    yield return Esperar(() => suyo.Health.IsAlive, 20f, false);
                     Ver(suyo.Health.IsAlive, "el invitado reanimo a " + suyo.DisplayName);
                 }
             }
@@ -220,11 +235,18 @@ namespace SP.Red
             var primero = Coop.MiSoldado;
             Hito("manejo a " + primero.DisplayName + " (puesto " + Coop.Red.JugadorLocal + ")");
             string revivir = Path.Combine(carpeta, "revivir.txt"), salir = Path.Combine(carpeta, "salir.txt");
-            bool primeroSoy = quien == "cliente1", cayo = false, cambio = false, victoria = false, recargo = false; string objetivo = ""; int objetivos = 0; int carga = Coop.CargaActual; float proximo = 0f;
+            bool primeroSoy = quien == "cliente1", cayo = false, cambio = false, victoria = false, recargo = false; string objetivo = ""; int objetivos = 0; int carga = Coop.CargaActual; float proximo = 0f, proximoDiag = 0f;
             while (Time.realtimeSinceStartup < limite)
             {
                 if (Coop == null) break;   // se corto: el anfitrion se fue
                 if (!cayo && primero != null && !primero.Health.IsAlive) { cayo = true; Hito("veo caer a " + primero.DisplayName); }
+                if (cayo && !cambio && Time.realtimeSinceStartup > proximoDiag)
+                {
+                    proximoDiag = Time.realtimeSinceStartup + 2f;
+                    var d = PlayerInputDriver.Activo; var act = d != null && d.Brain != null ? d.Brain.Current : null;
+                    var libre = act != null ? OrderService.FindNearestFreeAlly(act.transform.position, TeamId.Player, act) : null;
+                    Hito($"caido: manejando la muerte {d != null && d.IsHandlingDeath}, camara en transicion {d != null && d.Rig != null && d.Rig.IsTransitioning}, modo {(d != null && d.Rig != null ? d.Rig.Mode.ToString() : "-")}, actual {(act != null ? act.DisplayName : "-")}, libre {(libre != null ? libre.DisplayName : "nadie")}");
+                }
                 if (cayo && !cambio && Coop.MiSoldado != null && Coop.MiSoldado.Health.IsAlive) { cambio = true; Hito("sigo jugando con " + Coop.MiSoldado.DisplayName); }
                 if (Coop.TextoDelObjetivo != objetivo && Coop.TextoDelObjetivo.Length > 0) { objetivo = Coop.TextoDelObjetivo; objetivos++; Hito("OBJETIVO recibido: " + objetivo); }
                 if (!victoria && Coop.ResultadoRecibido == "victoria")
@@ -237,7 +259,9 @@ namespace SP.Red
                 {
                     proximo = Time.realtimeSinceStartup + 1.6f;
                     string nombre = File.ReadAllText(revivir);
-                    foreach (var s in ActorRegistry.All) if (s != null && s.DisplayName == nombre && !s.Health.IsAlive) { Hito("pido reanimar a " + nombre); Reanimacion.Ejecutar(s); break; }
+                    ayudar = null;
+                    foreach (var s in ActorRegistry.All) if (s != null && s.DisplayName == nombre && !s.Health.IsAlive) ayudar = s;
+                    if (ayudar != null && Coop.MiSoldado != null && Vector3.Distance(ayudar.transform.position, Coop.MiSoldado.transform.position) < 3f) { Hito("pido reanimar a " + nombre); Reanimacion.Ejecutar(ayudar); }
                 }
                 if (primeroSoy && File.Exists(salir)) { Hito("SALE el invitado"); break; }
                 yield return null;
@@ -246,7 +270,7 @@ namespace SP.Red
             Ver(victoria, "recibio la victoria"); Ver(recargo, "siguio la recarga"); Ver(objetivos > 0, "recibio objetivos: " + objetivos);
             if (Coop != null)
             {
-                Hito($"RED fotos {Coop.FotosRecibidas}, mayor espera entre fotos {Coop.RetrasoMaximo * 1000f:0} ms, cuerpos {Coop.CuerposReplicados}, cambios de escena aplicados {Coop.Catalogo.Aplicados}, sin par {Coop.Catalogo.SinPar}");
+                Hito($"RED fotos {Coop.FotosRecibidas}, mayor espera entre fotos {Coop.RetrasoMaximo * 1000f:0} ms, cuerpos {Coop.CuerposReplicados}, cambios de escena aplicados {Coop.Catalogo.Aplicados}, sin par {Coop.Catalogo.SinPar}, tiros {Coop.TirosPedidos}{Red}");
                 yield break;
             }
             yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu", 30f, false);
@@ -255,6 +279,7 @@ namespace SP.Red
 
         // ------------------------------------------------------------ bot y muestras
         readonly NavMeshPath camino = new NavMeshPath();
+        Soldier ayudar;       // un caido al que hay que ir antes que a pelear
         float relojDeCamino, girando;
         int esquina;
 
@@ -267,7 +292,7 @@ namespace SP.Red
             var s = Yo;
             if (s == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
-            var blanco = Blanco(s);
+            var blanco = ayudar == null ? Blanco(s) : null;
             if (blanco != null)
             {
                 var hacia = blanco.transform.position - s.transform.position;
@@ -280,6 +305,7 @@ namespace SP.Red
             Vector3 meta = anfitrion ? (CoopDeCampana.ObjetivoActual(out _, out var p) ? p : s.transform.position) : Coop.PuntoDelObjetivo;
             var enemigo = ActorRegistry.FindNearest(s.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
             if (enemigo != null && Vector3.Distance(enemigo.transform.position, s.transform.position) < 90f) meta = enemigo.transform.position;
+            if (ayudar != null) { meta = ayudar.transform.position; if (Vector3.Distance(meta, s.transform.position) < 2f) return; }
             relojDeCamino -= dt;
             if (relojDeCamino <= 0f)
             {

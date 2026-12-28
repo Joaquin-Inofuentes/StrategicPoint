@@ -73,6 +73,9 @@ namespace SP.Red
         public int FotosMandadas { get; private set; }
         public int FotosRecibidas { get; private set; }
         public float RetrasoMaximo { get; private set; }     // invitado: mayor espera entre fotos
+        public int TirosPedidos { get; private set; }        // invitado: mandados; anfitrion: aceptados
+        public int TirosRechazados { get; private set; }
+        public int Correcciones { get; private set; }
         public bool Jugando => preparada && (red.EsAnfitrion || miCuerpo != null);
         public int CargaActual => carga;
 
