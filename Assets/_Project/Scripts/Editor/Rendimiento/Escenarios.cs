@@ -60,7 +60,7 @@ namespace SP.EditorTools
             foreach (var n in new[] { 3, 4, 5 })
                 l.Add(new Escenario { Nombre = "derrumbe_nivel" + n, Ruta = S + "SC_Nivel" + n + ".unity", Preparar = Derrumbe });
             // El resto de las escenas de la build, sin nadie que las juegue.
-            foreach (var (nombre, escena) in new[] { ("menu", "SC_MainMenu"), ("prueba", "SC_TestLevel"), ("galeria_vfx", "Vfx/SC_GaleriaVfx"),
+            foreach (var (nombre, escena) in new[] { ("menu", "SC_MainMenu"), ("prueba", "SC_TestLevel"), ("galeria_vfx", "Vfx/SC_GaleriaVfx"), ("galerias", "Galerias/SC_Galeria"),
                 ("operacion_cuarteles", "Operacion/SC_Operacion_Cuarteles"), ("operacion_ruta", "Operacion/SC_Operacion_Ruta"), ("operacion_ciudad", "Operacion/SC_Operacion_Ciudad") })
                 l.Add(new Escenario { Nombre = nombre, Ruta = S + escena + ".unity" });
             return l;

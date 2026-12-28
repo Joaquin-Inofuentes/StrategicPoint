@@ -40,7 +40,7 @@ namespace SP.Presentation
         }
 
         public static bool EsDeJuego(string escena)
-            => escena != "SC_MainMenu" && escena != "SC_Loading" && escena != "SC_TestLevel" && escena.StartsWith("SC_") && !SP.Zombis.ModoZombi.EsEscena(escena) && !SP.Moba.JuegoMoba.EsEscena(escena);
+            => escena != "SC_MainMenu" && escena != "SC_Loading" && escena != "SC_TestLevel" && escena.StartsWith("SC_") && !SP.Zombis.ModoZombi.EsEscena(escena) && !SP.Moba.JuegoMoba.EsEscena(escena) && escena != SP.Galerias.VisorDeGaleria.Escena;
 
         // Ambiente y niebla de la escena activa, y las luces direccionales de la escena recien cargada.
         public static void Aplicar(Scene escena)
