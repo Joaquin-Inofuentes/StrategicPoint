@@ -212,11 +212,6 @@ namespace SP.Historia
         // Por que una fase no termina, con numeros (hoy solo interesa la antena del Nivel 5).
         void Medir(string n, float segundos)
         {
-            var m1 = SP.Mision.MisionDirector.Instancia;
-            if (m1 != null && m1.Civil != null) { var c = m1.Civil; var b = c.Brain; var y = SP.Player.PlayerInputDriver.Activo?.Brain?.Current;
-                var cam = new UnityEngine.AI.NavMeshPath(); bool hay = y != null && UnityEngine.AI.NavMesh.SamplePosition(c.transform.position, out var h1, 3f, -1) && UnityEngine.AI.NavMesh.SamplePosition(y.transform.position, out var h2, 3f, -1) && UnityEngine.AI.NavMesh.CalculatePath(h1.position, h2.position, -1, cam);
-                Anotar($"{n}: CIVIL t={segundos:0} pos={c.transform.position} estado={(b != null ? b.State.ToString() : "-")} activo={c.gameObject.activeInHierarchy} vivo={c.Health.IsAlive} navmesh={(hay ? cam.status.ToString() : "sin")} esquinas={cam.corners.Length} a_yo={(y != null ? Vector3.Distance(c.transform.position, y.transform.position) : -1f):0.0}"); }
-            if (m1 != null) Anotar($"{n}: DIAG t={segundos:0} fase={m1.Fase} yo={(SP.Player.PlayerInputDriver.Activo?.Brain?.Current?.transform.position)} meta={m1.PuntoObjetivoActual()} enemigos=" + string.Join(" ", SP.Core.ActorRegistry.All.Where(e => e != null && e.Team == SP.Combat.TeamId.Enemy && e.Health != null && e.Health.IsAlive && Vector3.Distance(e.transform.position, m1.PuntoObjetivoActual()) < 30f).Select(e => e.name + "@" + e.transform.position + (e.gameObject.activeInHierarchy ? "" : "(inactivo)") + " hp=" + e.Health.Current + " comp=" + string.Join("+", e.GetComponents<MonoBehaviour>().Select(c => c.GetType().Name).Where(x => x.StartsWith("Enemigo"))))));
             var antena = SP.Niveles.GuiaDeNivel.Actual as SP.Niveles.Nivel5_LaAntena;
             var d = SP.Player.PlayerInputDriver.Activo;
             var yo = d != null && d.Brain != null ? d.Brain.Current : null;
@@ -234,13 +229,13 @@ namespace SP.Historia
             Time.captureDeltaTime = Dt;
             float inicio = Time.time, pared = Time.realtimeSinceStartup;
             bool vista = false;
-            float medicion = 30f;
+            float medicion = 60f;
             while (Time.time - inicio < TopeDeNivel && Time.realtimeSinceStartup - pared < 1500f)
             {
                 var r = SP.Presentation.GameOutcomeController.Activo;
                 if (r != null && r.IsShowing) break;
                 PilotoDeSuelo(Time.deltaTime);
-                if (Time.time - inicio >= medicion) { medicion += 30f; Medir(n, Time.time - inicio); }
+                if (Time.time - inicio >= medicion) { medicion += 60f; Medir(n, Time.time - inicio); }
                 if (!vista && RadioVisible()) { vista = true; Anotar($"{n}: la radio tapa: {LoQueTapa()}"); }
                 yield return null;
             }
