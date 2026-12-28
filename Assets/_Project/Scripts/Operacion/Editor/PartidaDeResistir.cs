@@ -168,9 +168,11 @@ namespace SP.EditorTools
         // solo cuando tiene un enemigo a la vista; la IA apunta y dispara.
         static Vector3? destino;
         static readonly UnityEngine.AI.NavMeshPath ruta = new UnityEngine.AI.NavMeshPath();
-        static float proximaRuta, peleandoDesde, quietoDesde, saliendoHasta;
-        static int torreDeSalida;
-        static Vector3 ancla;
+        static float proximaRuta, quietoDesde, saliendoHasta;
+        static float sinDanoDesde, ignoradoHasta;
+        static int vidaDelBlanco;
+        static Soldier blanco, ignorado;
+        static Vector3 ancla, puerta;
         static int esquina;
 
         static bool ALaVista(Soldier yo, Soldier otro)
@@ -184,18 +186,30 @@ namespace SP.EditorTools
         {
             var yo = Yo();
             if (!destino.HasValue || yo == null || yo.Motor == null) return;
+            // Pelea mientras le este sacando vida; a un enemigo que ve pero no puede danar lo deja 20 s y sigue (la IA, atacando,
+            // deshacia cada paso: camina en Pasivo).
             var enemigo = EnemigoMasCercano(yo, true);
-            if (!ALaVista(yo, enemigo)) peleandoDesde = Time.time;
-            else if (Time.time - peleandoDesde < 12f) return;   // pelea; si en 12 s no lo bajo, se acerca
-            else if (Time.time - peleandoDesde > 20f) peleandoDesde = Time.time;
-            // Dentro de una torre puede quedar empujando una pared bajo el tramo de subida: tras 8 s sin moverse sale a la puerta y reintenta.
+            bool pelea = ALaVista(yo, enemigo) && !(enemigo == ignorado && Time.time < ignoradoHasta);
+            if (pelea)
+            {
+                if (enemigo != blanco || enemigo.Health.Current < vidaDelBlanco) { blanco = enemigo; vidaDelBlanco = enemigo.Health.Current; sinDanoDesde = Time.time; }
+                else if (Time.time - sinDanoDesde > 6f) { ignorado = enemigo; ignoradoHasta = Time.time + 20f; blanco = null; pelea = false; }
+            }
+            yo.Brain.Pasivo = !pelea;
+            if (pelea) { quietoDesde = Time.time; return; }
+            // Bajo el tramo de una torre puede quedar sin ruta: tras 8 s sin moverse sale derecho por la puerta de su carril.
             if ((yo.transform.position - ancla).sqrMagnitude > 0.25f) { ancla = yo.transform.position; quietoDesde = Time.time; }
             if (Time.time - quietoDesde > 8f && G.EnTorre(yo.transform.position, out int torre, 0.6f))
             {
-                saliendoHasta = Time.time + 4f; torreDeSalida = torre; quietoDesde = Time.time; proximaRuta = 0f;
-                Debug.Log($"[Resistir] piloto trabado en la torre {G.Torres[torre].nombre}: sale a la puerta");
+                var t = G.Torres[torre];
+                float cu = Vector2.Dot(new Vector2(yo.transform.position.x, yo.transform.position.z) - t.origen, t.u);
+                var p = t.Mundo(cu < (G.DivisoriaU0 + G.DivisoriaU1) * 0.5f ? G.CarrilA : G.CarrilB, -2f);
+                puerta = new Vector3(p.x, yo.transform.position.y, p.y);
+                saliendoHasta = Time.time + 3f; quietoDesde = Time.time; proximaRuta = 0f;
+                Debug.Log($"[Resistir] piloto sin ruta en la torre {t.nombre}: sale por la puerta");
             }
-            var meta = Time.time < saliendoHasta ? G.EntradaDeTorre(torreDeSalida) : destino.Value;
+            if (Time.time < saliendoHasta) { yo.Motor.LookTowards(puerta, Time.deltaTime); yo.Motor.MoveTowards(puerta, 0.3f, Time.deltaTime); return; }
+            var meta = destino.Value;
             if (Time.time >= proximaRuta)
             {
                 proximaRuta = Time.time + 1f; esquina = 1;
