@@ -51,6 +51,7 @@ public partial class Grabador : MonoBehaviour
 
     void Start()
     {
+        if (sinGrabar) return;   // solo se usa su piloto (recorrido de la historia, GrabadorHistoria.cs)
         Application.runInBackground = true;
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
@@ -370,6 +371,8 @@ public partial class Grabador : MonoBehaviour
 
     void Forzar()
     {
+        // Sin grabar (prueba de la campana) no se fuerza ninguna fase: el piloto abandona y queda anotado donde.
+        if (sinGrabar) { trabadoEn = Clave(); tope = 0; return; }
         var gn = GuiaDeNivel.Actual;
         if (gn != null) { Log($"SALTADO: no pude completar {gn.Clave}; paso a la siguiente fase"); gn.ForzarSiguiente(); return; }
         var o = OperacionDirector.Instancia;
