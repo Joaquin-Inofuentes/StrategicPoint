@@ -72,7 +72,7 @@ namespace SP.Red
         public void Enviar(int par, byte[] datos, bool fiable)
         {
             if (cerrado || runner == null || !runner.IsRunning) return;
-            if (!EsAnfitrion) runner.SendReliableDataToServer(Clave, datos);
+            if (!EsAnfitrion) { if (runner.IsConnectedToServer) runner.SendReliableDataToServer(Clave, datos); }   // antes de conectar Fusion revienta
             else if (pares.TryGetValue(par, out var p)) runner.SendReliableDataToPlayer(p, Clave, datos);
         }
 
