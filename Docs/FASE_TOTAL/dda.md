@@ -136,6 +136,26 @@ La vida al terminar una ola es alta por diseño: cura entre olas, los caídos vu
 
 No cuenta como cambio de sentido de una palanca: no la decide el controlador ni depende del jugador (pedido del bug #240). Medido (`TOT-DDA-OLA`): va de x0,88 a x1,12, promedia x1,0000 y cambia de sentido 5,45 veces por minuto; si contara, ESTABLE fallaría siempre. En escaramuzas de campaña de 420 s (3 semillas, con y sin ola) el controlador hizo como mucho 1 cambio de sentido por minuto. Solo afecta al daño en la campaña; en batch la ola queda en x1 para que las pruebas no dependan del reloj del Editor.
 
+## Sexta vuelta: intentos sobre BANDA y CONVERGE (ninguno adoptado)
+
+Código de la quinta vuelta sin cambios. BANDA y CONVERGE siguen rojas y la adaptativa queda apagada.
+
+### Cuánta fuerza tienen las palancas
+
+Nivel fijado en +1, 10 semillas, vida media (entre paréntesis, con la adaptativa normal): Nivel 3 medio 0,00 (0,70) y experto 0,17 (0,75); Operación medio 0,23 (0,62) y experto 0,60 (0,59); Dominio medio 0,64 (0,77) y experto 0,67 (0,74). En Nivel 3 y en Operación medio sobra fuerza para bajar la vida; en Operación experto y en Dominio, mucho menos.
+
+### BANDA: mover el objetivo
+
+`VidaBuscada` y `VidaDeRespiro` en 0,60 (centro de la banda), 90 partidas prendidas: las partidas en banda bajan de 55 a 38 de 90. Nivel 3 medio pasa de vida 0,70 a 0,31. Solo mejora Dominio experto (4 → 9 de 10).
+
+Si cada celda pudiera centrar su media donde quisiera sin cambiar su dispersión (ventana de 0,40 deslizante sobre la tabla oficial), el máximo sería 10/9/9 en Nivel 3, 8/9/7 en Operación y 8/7/9 en Dominio (novato/medio/experto): 7 de 9 celdas llegan a 8. Es un análisis de los datos medidos, no una demostración: la dispersión puede cambiar con los parámetros.
+
+En Dominio, ignorar las caídas de los compañeros no cambió nada (4/4/4 en banda).
+
+### CONVERGE: once variantes del controlador
+
+El vaivén del último tercio (novato / medio / experto) en el código actual es 0,45 / 1,05 / 0,45; el límite es 0,3. Las trazas muestran subida de +0,03 por evaluación y caída en pasos de 0,15 con las primeras caídas. Se probó: quitar el recorte del acumulado ante una caída, subir más rápido, más integral, recortar solo con la caída propia, recortes parciales, paso máximo menor y condicionar la subida al acierto. Ninguna deja las tres por debajo de 0,3 sin romper CAMBIO, JUSTA-OLAS, ESTABLE o MODELO-CONVERGE. Las olas no son estacionarias (se endurecen y terminan en derrota) y el criterio cuenta como vaivén también una bajada sostenida; no se aflojó. No está demostrado que sea imposible.
+
 ## Límites
 
 - La calibración es con bots, no con personas, y cubre Nivel 3, una fase de Operación, Dominio y olas. Zombis por capítulos, MOBA y el resto de la campaña solo comprueban que se registra y que las palancas actúan, no que el equilibrio sea el buscado. Puntería no tiene efecto en infectados.
