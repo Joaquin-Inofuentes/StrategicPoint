@@ -33,6 +33,7 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - **Una persona jugando** con teclado, cámara y pantalla. Tampoco se tocaron con el mouse los botones de la sala ni CO-OP EN LÍNEA de La Libreta.
 - Windows, WebGL y celulares.
 - Las demás misiones de La Libreta: usan los mismos cuatro mapas y el mismo director.
+- El tramo en tanque de Operación Cuartel con un invitado: qué ve cuando la misión sube a su soldado.
 - Paneles, cargas y granadas usados por el invitado: están programados, sin prueba propia.
 
 ## Límites conocidos

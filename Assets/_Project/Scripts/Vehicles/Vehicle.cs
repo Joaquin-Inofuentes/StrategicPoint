@@ -627,6 +627,7 @@ namespace SP.Vehicles
             if (soldier == null) { motivo = "NADIE PARA SUBIR"; return false; }
             if (IsDestroyed) { motivo = "VEHICULO DESTRUIDO"; return false; }
             if (Bando == TeamId.Enemy && soldier.Team != TeamId.Enemy) { motivo = MotivoEnemigo; return false; }
+            if (SP.Red.CampanaEnRed.SoyInvitado && soldier.Brain != null && soldier.Brain.IsPossessedByPlayer) { motivo = "EN COOPERATIVO MANEJA EL ANFITRION"; return false; }
             return true;
         }
         public bool PuedeAbordar(Soldier soldier) => PuedeAbordar(soldier, out _);
