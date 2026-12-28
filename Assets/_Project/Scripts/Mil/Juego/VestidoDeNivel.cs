@@ -29,6 +29,10 @@ namespace SP.Mil.Juego
         // Detalle de piso: lo bajo (pasto, piedras, escombro achicado) puede ir sobre lo caminable porque no tapa ni parece cobertura.
         public const float AltoDeDetalle = 0.45f, AnchoDeDetalle = 2.6f;
         public const int Detalles = 70;
+        // Mecanismos que se mueven cuando alguien se acerca (van aparte: no se unen en el lote estatico).
+        public const int Mecanismos = 10;
+        public const string RaizDeMecanismos = "Mecanismos";
+        static readonly string[] ConMovimiento = { "puertas_corredizas", "puertas_blindadas", "generadores", "radares_objetivo", "camiones_cisterna_y_grua", "bombas_y_compresores" };
         static readonly string[] DetalleVerde = { "pasto_alto", "flores_cantero", "arbusto", "roca_suelta" };
         static readonly string[] DetalleDuro = { "pila_escombros", "losa_caida", "roca_suelta" };
         public const int CapaSinRayos = 2;   // Ignore Raycast
@@ -132,22 +136,52 @@ namespace SP.Mil.Juego
                         var f = geo[azar.Next(geo.Count)];
                         return FabricaGeo.Actual.Crear(f.Id, p, Quaternion.Euler(0f, azar.Next(360), 0f), raiz.transform);
                     });
-                if (piezas.Count > 0)
-                    Repartir(zona, azar, receta.Mobiliario, ocupado, p =>
+                var moviles = ConMovimiento.SelectMany(f => CatalogoDePiezas.Actual.Familia(f)).ToList();
+                if (moviles.Count > 0)
+                {
+                    var grupo = new GameObject(RaizDeMecanismos);
+                    grupo.transform.SetParent(raiz.transform, false);
+                    Repartir(zona, azar, Mecanismos, ocupado, p =>
                     {
-                        var go = new GameObject(piezas[azar.Next(piezas.Count)].Id);
-                        go.transform.SetParent(raiz.transform, false);
-                        go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, azar.Next(360), 0f));
-                        go.AddComponent<VistaPiezaMil>().Configurar(go.name);
+                        var go = Pieza(moviles[azar.Next(moviles.Count)].Id, p, azar, grupo.transform);
+                        go.AddComponent<MecanismoDeVista>();
                         return go;
                     });
+                }
+                if (piezas.Count > 0)
+                    Repartir(zona, azar, receta.Mobiliario, ocupado, p => Pieza(piezas[azar.Next(piezas.Count)].Id, p, azar, raiz.transform));
                 var detalle = (receta.Biomas.Contains("natural") || receta.Biomas.Contains("rural") ? DetalleVerde : DetalleDuro)
                     .SelectMany(f => CatalogoGeo.Actual.Familia(f)).Where(f => !CatalogoGeo.Actual.EsVariante(f.Id)).ToList();
                 if (detalle.Count > 0) Sembrar(zona, azar, detalle, raiz.transform, ocupado);
-                if (Application.isPlaying) StaticBatchingUtility.Combine(raiz);
+                if (Application.isPlaying)
+                {
+                    var quietos = new List<GameObject>();
+                    foreach (Transform t in raiz.transform)
+                        if (t.name != RaizDeMecanismos)
+                            foreach (var f in t.GetComponentsInChildren<MeshFilter>()) quietos.Add(f.gameObject);
+                    StaticBatchingUtility.Combine(quietos.ToArray(), raiz);
+                }
             }
             finally { Random.state = estado; }
             return raiz;
+        }
+
+        static GameObject Pieza(string id, Vector3 p, System.Random azar, Transform padre)
+        {
+            var go = new GameObject(id);
+            go.transform.SetParent(padre, false);
+            go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, azar.Next(360), 0f));
+            go.AddComponent<VistaPiezaMil>().Configurar(id);
+            return go;
+        }
+
+        // Lo puesto, una entrada por objeto (los mecanismos cuelgan de su propio grupo).
+        public static IEnumerable<Transform> Objetos(GameObject raiz)
+        {
+            foreach (Transform t in raiz.transform)
+                if (t.name != RaizDeMecanismos) yield return t;
+                else
+                    foreach (Transform m in t) yield return m;
         }
 
         // Varios pisos de afuera de las arenas son solo una malla grande y plana, sin colisionador.

@@ -68,6 +68,21 @@ namespace SP.EditorTools
             return f;
         });
 
+        [Coherencia("TOT-MILJ-POLIGONO")]
+        public static List<string> TotMilj_Poligono()
+        {
+            var f = new List<string>();
+            var escena = EditorSceneManager.OpenScene(EscenasMil + PoligonoDePiezas.Escena + ".unity", OpenSceneMode.Single);
+            var raiz = PoligonoDePiezas.Armar(escena, Vector3.zero);
+            int pedidas = PoligonoDePiezas.Estaciones.Sum(e => e.cuantas);
+            if (raiz.transform.childCount != pedidas) f.Add($"hay {raiz.transform.childCount} piezas de {pedidas}");
+            foreach (Transform t in raiz.transform)
+                if (t.GetComponent<SP.Interaction.IInteractable>() == null && t.GetComponent<SP.Mil.Piezas.Controlador.VehiculoMil>() == null) f.Add(t.name + " no tiene comportamiento");
+            foreach (var v in raiz.GetComponentsInChildren<SP.Mil.Piezas.Controlador.VehiculoMil>()) SP.Vehicles.Vehicle.Todos.Remove(v.Vehiculo);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return f;
+        }
+
         [Coherencia("TOT-MILJ-VARIANTE")]
         public static List<string> TotMilj_Variante()
         {
@@ -98,7 +113,7 @@ namespace SP.EditorTools
         }
 
         static string FotoDeVestido(GameObject raiz) => string.Join(";", raiz.GetComponentsInChildren<Transform>(true)
-            .Where(t => t.parent == raiz.transform).Select(t => t.name + "@" + t.position.ToString("F2")));
+            .Where(t => t.parent == raiz.transform || (t.parent != null && t.parent.name == VestidoDeNivel.RaizDeMecanismos)).Select(t => t.name + "@" + t.position.ToString("F2")));
 
         // Las arenas de olas se arman y hornean al empezar: se miran armadas, como en juego.
         public static void EnNivelArmado(string nombre, Action<UnityEngine.SceneManagement.Scene> usar)
@@ -125,12 +140,18 @@ namespace SP.EditorTools
             if (FotoDeMalla() != malla) f.Add(receta.Escena + ": cambia el NavMesh");
             if (raiz.GetComponentsInChildren<Collider>(true).Length > 0 || UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length != colisionadores)
                 f.Add(receta.Escena + ": el decorado deja colisionadores");
-            foreach (Transform t in raiz.transform)
+            foreach (var t in VestidoDeNivel.Objetos(raiz))
             {
                 if (!VestidoDeNivel.Caja(t.gameObject, out var b) || b.size.y <= VestidoDeNivel.AltoDeDetalle) continue;
                 float margen = VestidoDeNivel.Margen(b.size.y), y = t.position.y;
                 foreach (var p in new[] { b.center, b.min, b.max, new Vector3(b.min.x, 0f, b.max.z), new Vector3(b.max.x, 0f, b.min.z) })
                     if (VestidoDeNivel.CercaDelNavMesh(new Vector3(p.x, y, p.z), margen * 0.9f)) { f.Add($"{receta.Escena}: {t.name} pisa el margen de lo caminable"); break; }
+            }
+            // Los mecanismos se mueven sin ganar colisionadores.
+            foreach (var m in raiz.GetComponentsInChildren<MecanismoDeVista>())
+            {
+                for (int i = 0; i < 40; i++) m.Paso(0.1f);
+                if (m.GetComponentsInChildren<Collider>().Length > 0) f.Add(receta.Escena + ": " + m.name + " gana un colisionador al moverse");
             }
             string antes = FotoDeVestido(raiz);
             UnityEngine.Object.DestroyImmediate(raiz);

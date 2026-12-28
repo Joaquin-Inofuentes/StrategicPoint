@@ -13,7 +13,16 @@ namespace SP.Mil.Juego
 
         static readonly Dictionary<(string, string), string> elegidas = new Dictionary<(string, string), string>();
 
-        public static string Elegir(string clave, string fichaBase) => Elegir(SceneManager.GetActiveScene().name, clave, fichaBase);
+        static Scene escenaLeida;
+        static string nombreLeido;
+
+        // Scene.name arma una cadena nueva en cada lectura: se guarda (esto corre en cada impacto).
+        public static string Elegir(string clave, string fichaBase)
+        {
+            var escena = SceneManager.GetActiveScene();
+            if (nombreLeido == null || escena != escenaLeida) { escenaLeida = escena; nombreLeido = escena.name; }
+            return Elegir(nombreLeido, clave, fichaBase);
+        }
 
         public static string Elegir(string escena, string clave, string fichaBase)
         {
