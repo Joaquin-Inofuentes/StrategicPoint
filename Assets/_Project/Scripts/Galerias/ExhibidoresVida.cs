@@ -15,11 +15,17 @@ namespace SP.Galerias
         public override string Titulo => "LA PLAGA";
         public override string Unidad => "ZOMBIS";
         public override Color Color => new Color(0.46f, 0.2f, 0.17f);
-        public override int CuentaDelCatalogo => FabricaZombi.Fichas.Todos.Count;
+        // En rediseno (sub24): no se muestran. Cuando esten listos, dejar esta lista vacia.
+        public static readonly HashSet<string> Ocultos = new HashSet<string> { "ZOM-31", "ZOM-47", "ZOM-45", "ZOM-01" };
+        public override int CuentaDelCatalogo => FabricaZombi.Fichas.Todos.Count(f => !Ocultos.Contains(f.Codigo));
+        public override string Nota
+        {
+            get { int n = FabricaZombi.Fichas.Todos.Count - CuentaDelCatalogo; return n > 0 ? n + " EN REDISENO" : ""; }
+        }
         protected override bool EsVariante(string id) => FabricaZombi.Fichas.EsVariante(id);
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
-            => FabricaZombi.Fichas.Familias.SelectMany(fam => FabricaZombi.Fichas.Familia(fam)
+            => FabricaZombi.Fichas.Familias.SelectMany(fam => FabricaZombi.Fichas.Familia(fam).Where(f => !Ocultos.Contains(f.Codigo))
                 .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, SinTildes(f.Nombre)))));
 
         static readonly string[] acciones = { "SU ANIMACION", "CAMINAR", "CORRER", "ATACAR", "RECIBIR UN TIRO", "MORIR", "QUIETO" };

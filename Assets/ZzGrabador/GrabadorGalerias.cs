@@ -59,6 +59,7 @@ public partial class Grabador
                     else if (clave == "piezas") v.Hacer(0);
                     else if (clave == "plaga") v.Hacer(new[] { 1, 3, 4, 5 }[cual % 4]);
                     else if (clave == "animales") v.Hacer(new[] { 1, 3, 4, 6 }[cual % 4]);
+                    else if (clave == "civiles") v.Hacer(new[] { 1, 2, 3, 5 }[cual % 4]);
                     else v.Hacer(0);
                     cual++;
                 }

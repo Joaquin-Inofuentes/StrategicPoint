@@ -47,7 +47,7 @@ namespace SP.Galerias
         public static string TextoDeConteo(Exhibidor e) 
         {
             int distintos = e.Distintos;
-            return $"{e.Cuenta} {e.Unidad}\n{e.Familias.Count} FAMILIAS" + (distintos < e.Cuenta ? $" · {distintos} DISTINTOS" : "");
+            return $"{e.Cuenta} {e.Unidad}\n{e.Familias.Count} FAMILIAS" + (distintos < e.Cuenta ? $" · {distintos} DISTINTOS" : "") + (e.Nota.Length > 0 ? "\n" + e.Nota : "");
         }
 
         void Armar()

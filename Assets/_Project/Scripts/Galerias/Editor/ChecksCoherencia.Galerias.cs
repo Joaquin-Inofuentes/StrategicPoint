@@ -30,7 +30,7 @@ namespace SP.EditorTools
             var lienzo = new GameObject("LienzoGal", typeof(RectTransform), typeof(Canvas));
             var panel = PantallaDeGalerias.Abrir(lienzo.transform);
             var lista = ListaDeGalerias.Todas;
-            if (lista.Count < 5 || panel.Tarjetas.Count != lista.Count) f.Add($"tarjetas: {panel.Tarjetas.Count} de {lista.Count}");
+            if (lista.Count < 6 || panel.Tarjetas.Count != lista.Count) f.Add($"tarjetas: {panel.Tarjetas.Count} de {lista.Count}");
             for (int i = 0; i < lista.Count; i++)
             {
                 var e = lista[i];
@@ -42,6 +42,28 @@ namespace SP.EditorTools
                 UnityEngine.Debug.Log($"[Galerias] {e.Clave}: {e.Cuenta} elementos, {e.Distintos} distintos, {e.Familias.Count} familias");
             }
             Object.DestroyImmediate(lienzo);
+            return f;
+        }
+
+        [Coherencia("TOT-GAL-OCULTOS los zombis en rediseno no se muestran y vaciar la lista los devuelve")]
+        static List<string> GalOcultos()
+        {
+            var f = new List<string>();
+            var antes = ExhibidorDePlaga.Ocultos.ToList();
+            var todos = SP.Vida.Plaga.FabricaZombi.Fichas.Todos;
+            var con = new ExhibidorDePlaga();
+            var vistos = con.Familias.SelectMany(x => con.De(x)).Select(x => todos.First(z => z.Id == x.Id).Codigo).ToList();
+            foreach (var c in antes)
+            {
+                if (!todos.Any(z => z.Codigo == c)) f.Add("codigo oculto que no existe: " + c);
+                if (vistos.Contains(c)) f.Add("se muestra " + c);
+            }
+            try
+            {
+                ExhibidorDePlaga.Ocultos.Clear();
+                if (new ExhibidorDePlaga().Cuenta != todos.Count) f.Add("con la lista vacia no vuelven todos");
+            }
+            finally { foreach (var c in antes) ExhibidorDePlaga.Ocultos.Add(c); }
             return f;
         }
 
@@ -145,6 +167,35 @@ namespace SP.EditorTools
         [Coherencia("TOT-GAL-PIEZAS recorre 20 piezas de 5 familias y las prueba")] static List<string> GalPiezas() => GalRecorrer("piezas");
         [Coherencia("TOT-GAL-PLAGA recorre 20 zombis de 5 familias")] static List<string> GalPlaga() => GalRecorrer("plaga");
         [Coherencia("TOT-GAL-ANIMALES recorre 20 animales de 5 familias")] static List<string> GalAnimales() => GalRecorrer("animales");
+
+        [Coherencia("TOT-GAL-CIVILES recorre 20 civiles de 5 familias")] static List<string> GalCiviles() => GalRecorrer("civiles");
+
+        [Coherencia("TOT-GAL-MENORES la galeria de civiles no ofrece herir ni matar a ningun menor")]
+        static List<string> GalMenores()
+        {
+            var f = new List<string>();
+            var raiz = new GameObject("GaleriaDePrueba");
+            try
+            {
+                var e = new ExhibidorDeCiviles();
+                e.Entrar(raiz.transform);
+                int menores = 0;
+                foreach (var ficha in SP.Vida.Gente.CargaCiviles.Catalogo.Todos.Where(ExhibidorDeCiviles.EsMenor))
+                {
+                    menores++;
+                    e.Mostrar(ficha.Id);
+                    if (e.Acciones.Any(a => a == "HERIRLO" || a == "MATARLO")) f.Add(ficha.Codigo + ": ofrece herir o matar");
+                    for (int a = 0; a < 9; a++) e.Hacer(a);
+                    e.Paso(1f / 30f);
+                    if (e.Civil.Salud.Current < e.Civil.Salud.MaxHealth) f.Add(ficha.Codigo + ": quedo herido");
+                }
+                if (menores == 0) f.Add("no se encontro ningun menor en el catalogo");
+                UnityEngine.Debug.Log($"[Galerias] civiles menores revisados: {menores}");
+                e.Limpiar();
+            }
+            finally { Object.DestroyImmediate(raiz); }
+            return f;
+        }
 
         [Coherencia("TOT-GAL-PROBAR un arma dana el blanco, un vehiculo se aborda y anda, un mecanismo se acciona")]
         static List<string> GalProbar()

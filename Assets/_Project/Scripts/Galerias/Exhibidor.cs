@@ -46,6 +46,8 @@ namespace SP.Galerias
         public int Distintos { get { Indexar(); return familias.Sum(f => porFamilia[f].Count(e => !EsVariante(e.Id))); } }
         protected abstract bool EsVariante(string id);
         public virtual float? RumboInicial => null;
+        // Renglon extra de la tarjeta (por ejemplo, lo que todavia no se muestra).
+        public virtual string Nota => "";
 
         // ---- escena ----
         protected Transform Raiz { get; private set; }
@@ -96,7 +98,7 @@ namespace SP.Galerias
         }
     }
 
-    // Lista de galerias: el menu y las pruebas salen de aqui. Para sumar Civiles o Soldados basta un adaptador mas.
+    // Lista de galerias: el menu y las pruebas salen de aqui. Para sumar Soldados basta un adaptador mas.
     public static class ListaDeGalerias
     {
         // Encendidas de fabrica; se apagan en CONFIGURACIONES > CONTENIDO.
@@ -110,7 +112,7 @@ namespace SP.Galerias
         static Exhibidor[] todas;
         public static IReadOnlyList<Exhibidor> Todas => todas ?? (todas = new Exhibidor[]
         {
-            new ExhibidorDeEfectos(), new ExhibidorDeGeometria(), new ExhibidorDePiezas(), new ExhibidorDePlaga(), new ExhibidorDeAnimales(),
+            new ExhibidorDeEfectos(), new ExhibidorDeGeometria(), new ExhibidorDePiezas(), new ExhibidorDePlaga(), new ExhibidorDeAnimales(), new ExhibidorDeCiviles(),
         });
         public static Exhibidor Buscar(string clave) => Todas.FirstOrDefault(e => e.Clave == clave);
 
