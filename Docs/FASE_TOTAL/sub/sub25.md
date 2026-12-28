@@ -123,3 +123,9 @@ pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin ci
 - Las dos pruebas nuevas fallan si se quita su arreglo (comprobado).
 - Portón: 0 errores CS, suite OK, 558 comprobaciones con 7 fallas, sin archivos nuevos. La única no listada es
   `TOT-REN-OPERACION` (la fila de Operación que el coordinador deja afuera hasta que la remida sub06).
+
+### Portón de esta vuelta (`porton.sh sub25f --rapido`, antes de este apartado de la nota)
+
+0 errores CS, suite OK, 576 comprobaciones con 19 fallas (35 lentas salteadas), sin archivos nuevos. `VIDA-CIV-*` pasan y
+`TOT-REN-OPERACION` ya no falla. No listadas en `linea_base.tsv`: `MIL-PRE-COSTO` (2,23 ms sola, tope 2) y `VIDA-ZOM-COSTO`
+(armar 3,32 ms en el portón y 4,92 sola, tope 3). Miden tiempo de armado en catálogos que no toqué; no las corrí en la base.
