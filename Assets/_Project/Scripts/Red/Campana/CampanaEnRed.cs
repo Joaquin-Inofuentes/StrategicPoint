@@ -24,12 +24,20 @@ namespace SP.Red
             ("PUESTOS · BRUMA", "SC_DominioBruma"),
             ("BANDERA · PASO DEL RIO", "SC_Bandera_Rio"),
             ("BANDERA · LA CANTERA", "SC_Bandera_Cantera"),
+            ("RTS EN EQUIPO · VALLE PARTIDO", SP.Rts.RtsDirector.Escena),
+            ("RTS EN EQUIPO · CANTERA ROJA", SP.Rts.RtsDirector.Escena),
+            ("RTS DUELO · VALLE PARTIDO", SP.Rts.RtsDirector.Escena),
+            ("RTS DUELO · CANTERA ROJA", SP.Rts.RtsDirector.Escena),
+            ("CRUCE DE VIAS (MOBA)", SP.Moba.JuegoMoba.Escena),
         };
 
         public static int Cantidad => clasicas.Length + Libreta.Misiones.Count + modos.Length;
         public static int Partida(int i) => i < clasicas.Length ? Primera + i : i < clasicas.Length + Libreta.Misiones.Count ? PrimeraDeLibreta + i - clasicas.Length : PrimerModo + i - clasicas.Length - Libreta.Misiones.Count;
         public static int Siguiente(int partida) => partida == Primera + clasicas.Length - 1 ? PrimeraDeLibreta : partida == PrimeraDeLibreta + Libreta.Misiones.Count - 1 ? PrimerModo : partida == PrimerModo + modos.Length - 1 ? -1 : partida + 1;
         public static bool EsClasica(int partida) => partida >= Primera && partida < Primera + clasicas.Length;
+        public const int PrimerRts = PrimerModo + 4, PrimerDuelo = PrimerRts + 2;
+        public static int MapaDeRts(int partida) => partida >= PrimerRts && partida < PrimerDuelo + 2 ? (partida - PrimerRts) % 2 : 0;
+        public static bool EsDuelo(int partida) => partida >= PrimerDuelo && partida < PrimerDuelo + 2;
         public static bool EsModo(int partida) => partida >= PrimerModo && partida < PrimerModo + modos.Length;
         public static MisionDeActo Mision(int partida) => Libreta.Por(partida - PrimeraDeLibreta);
         public static bool Valida(int partida) => EsClasica(partida) || EsModo(partida) || Mision(partida) != null;

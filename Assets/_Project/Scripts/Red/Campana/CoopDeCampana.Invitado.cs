@@ -341,6 +341,8 @@ namespace SP.Red
 
         static GameObject MoldeDeSoldado(TeamId bando, RoleType rol)
         {
+            var delModo = rol != RoleType.Civilian ? ModoEnRed.Actual?.Molde(bando, false) : null;
+            if (delModo != null) return delModo;
             if (rol == RoleType.Civilian && MisionDirector.Instancia != null && MisionDirector.Instancia.PrefabDeCivil != null) return MisionDirector.Instancia.PrefabDeCivil;
             if (bando == TeamId.Enemy)
             {
@@ -376,11 +378,10 @@ namespace SP.Red
 
         static SP.Vehicles.Vehicle ClonarVehiculo(string nombre, Vector3 lugar, float rumbo)
         {
-            foreach (var raiz in SceneManager.GetActiveScene().GetRootGameObjects())
+            var delModo = ModoEnRed.Actual?.Molde(TeamId.Player, true);
+            if (delModo != null)
             {
-                var d = raiz.GetComponentInChildren<DominioDirector>(true);
-                if (d == null || d.prefabVehiculo == null) continue;
-                var copia = Instantiate(d.prefabVehiculo, lugar, Quaternion.Euler(0f, rumbo, 0f));
+                var copia = Instantiate(delModo, lugar, Quaternion.Euler(0f, rumbo, 0f));
                 copia.name = nombre; copia.SetActive(true);
                 return copia.GetComponent<SP.Vehicles.Vehicle>();
             }

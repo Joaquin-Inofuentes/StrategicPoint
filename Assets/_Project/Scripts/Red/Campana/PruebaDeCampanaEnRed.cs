@@ -99,9 +99,10 @@ namespace SP.Red
                 SP.Vida.Gente.GenteDeNivel.Activa = true; SP.Vida.Fauna.FaunaDeNivel.Activo = true;   // el invitado los ignora: le llegan
             }
             CoopDeCampana.Iniciar();
-            yield return Esperar(() => Coop != null && Coop.Jugando && (!anfitrion || Remoto(1) != null), 120f, false);
+            yield return Esperar(() => Coop != null && Coop.Jugando && (!anfitrion || Remoto(1) != null || SinSoldado), 120f, false);
             Ver(Coop != null && Coop.Jugando, "la mision arranca: " + SceneManager.GetActiveScene().name);
             if (Coop == null || !Coop.Jugando) { Terminar(); yield break; }
+            if (SinSoldado) { yield return GuionSinSoldado(); Terminar(); yield break; }
             jugar = true;
             if (anfitrion) yield return GuionDelAnfitrion(); else yield return GuionDelInvitado();
             Terminar();

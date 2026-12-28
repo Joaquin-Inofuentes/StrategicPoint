@@ -9,6 +9,7 @@ namespace SP.Red
     public interface IModoEnRed
     {
         bool ConSoldado { get; }                                 // cada persona maneja un soldado (false: RTS y MOBA)
+        UnityEngine.GameObject Molde(SP.Combat.TeamId bando, bool vehiculo);   // con que se arma en el invitado algo que no estaba en la escena (null: lo busca la capa)
         float Cada { get; }                                      // segundos entre envios del estado
         void Escribir(BinaryWriter w);                           // anfitrion: estado completo (solo viaja si cambio)
         void Leer(BinaryReader r);                               // invitado

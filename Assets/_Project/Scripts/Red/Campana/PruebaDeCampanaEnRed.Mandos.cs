@@ -151,7 +151,7 @@ namespace SP.Red
                     Ver(drv.CurrentSeat == VehicleSeatRole.Gunner, "paso al canon");
                     int tiros = 0;
                     for (int k = 0; k < 3; k++) { v.TorretaCanon.AddDesiredYaw(25f); yield return new WaitForSecondsRealtime(1.2f); if (v.TorretaCanon.TryFire()) tiros++; }
-                    Ver(tiros > 0 && Coop.CanonazosPedidos > 0, $"tiro con el canon: {tiros}");
+                    Ver(tiros > 0 && Coop.CanonazosPedidos > 0, $"tiro con el canon: {tiros} (recarga {v.TorretaCanon.CooldownFraction01:0.00} de {v.TorretaCanon.EffectiveCooldown:0.0} s, balas {(ProjectilePool.Activo != null ? "si" : "no")}, destruido {v.IsDestroyed}, asiento {Coop.MiAsiento})");
                     yield return new WaitForSecondsRealtime(1f);
                 }
                 drv.ExitVehicle();

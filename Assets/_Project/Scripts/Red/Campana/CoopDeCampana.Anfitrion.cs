@@ -150,7 +150,7 @@ namespace SP.Red
         void PonerAlDia(Invitado i)
         {
             Descubrir(false);
-            if (cuerpos.Count > 0) MandarAltas(cuerpos);
+            MandarAltas(cuerpos);   // tambien vacia (MOBA): es la senal de que ya esta al dia
             var cambios = catalogo.Cambios(true, Time.unscaledTime);
             if (cambios != null) Avisar(E.Cambios, w => w.Write(cambios));
             MandarAsientos(true);

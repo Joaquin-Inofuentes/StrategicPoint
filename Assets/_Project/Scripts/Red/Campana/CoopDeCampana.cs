@@ -248,6 +248,8 @@ namespace SP.Red
 
         // El mismo soldado en todas las maquinas (0 / null: no esta en la replica). Los Id de ActorRegistry son de cada maquina.
         public static int NumeroDe(Soldier s) => Activo?.DeSoldado(s)?.Numero ?? 0;
+        public static int NumeroDe(Vehicle v) => v != null && Activo != null && Activo.porCuerpo.TryGetValue(v.transform, out var c) ? c.Numero : 0;
+        public static Vehicle VehiculoDe(int numero) => Activo != null && Activo.porNumero.TryGetValue((ushort)numero, out var c) ? c.Vehiculo : null;
         public static Soldier SoldadoDe(int numero) => Activo != null && Activo.porNumero.TryGetValue((ushort)numero, out var c) ? c.Soldado : null;
 
         static void Equipar(Soldier s, WeaponKind arma)

@@ -237,7 +237,7 @@ namespace SP.Rts
         // Clic izquierdo con un modo armado, o clic derecho (orden segun lo que haya debajo).
         public void OrdenEn(Vector3 punto, RtsEntidad debajo, RtsYacimiento veta)
         {
-            if (Edificio != null && Edificio.Bando == Mio) { Edificio.Reunion = punto; Director.Avisar(Mio, "Punto de reunion"); return; }
+            if (Edificio != null && Edificio.Bando == Mio) { Director.FijarReunion(Edificio, punto); Director.Avisar(Mio, "Punto de reunion"); return; }
             if (Seleccion.Count == 0) return;
             SP.Vfx.VfxModos.OrdenRts(punto, Modo == ModoDeClic.AtacarMover || (debajo != null && debajo.Bando != Mio));
             if (Modo == ModoDeClic.AtacarMover) { Director.OrdenarGrupo(Seleccion, Orden.AtacarMover, punto); Cancelar(); return; }

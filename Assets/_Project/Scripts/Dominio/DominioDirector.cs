@@ -349,6 +349,7 @@ namespace SP.Dominio
 
         // ---------------------------------------------------------------- en red (ver SP.Red.IModoEnRed)
         public bool ConSoldado => true;
+        public GameObject Molde(TeamId bando, bool vehiculo) => vehiculo ? prefabVehiculo : bando == TeamId.Player ? prefabAliado : prefabEnemigo;
         public float Cada => 0.2f;
         const byte AvisoDeApoyo = 1, AvisoDeCartel = 2, AvisoDeImpacto = 3;
 
