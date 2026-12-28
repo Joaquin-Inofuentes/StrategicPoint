@@ -38,6 +38,7 @@ namespace SP.Player
         public static bool Ejecutar(Soldier caido, float fraccionDeVida = 1f)
         {
             if (caido == null || caido.Health == null || caido.Health.IsAlive) return false;
+            if (SP.Red.Sesion.EnRed && SP.Red.CoopDeCampana.PedirRevivir(caido)) return false;   // invitado: lo hace el anfitrion
 
             // WP11: antes era Initialize(id, vida): con fraccion < 1 (la escuadra revive "a mitad de vida") el MAXIMO quedaba partido a la mitad
             // para siempre (50 de 50 en lugar de 50 de 100). Se reinicia con el maximo y recien despues se baja la vida actual.

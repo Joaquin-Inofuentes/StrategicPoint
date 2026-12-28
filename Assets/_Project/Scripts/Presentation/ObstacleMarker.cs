@@ -157,6 +157,7 @@ namespace SP.Presentation
 
         public void TakeDamage(int amount, Vector3? desde = null)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;   // lo que se rompe lo decide el anfitrion (CatalogoDeEscena)
             CacheIfNeeded();
             if (IsCollapsed) return;
             if (soloExplosiones && !SP.Combat.Projectile.DanoDeExplosionEnCurso) return;
@@ -182,6 +183,7 @@ namespace SP.Presentation
         // con una nube grande de escombros. Sirve tambien para muros "indestructibles".
         public void Demoler(Vector3? desde = null, float fuerza = 9f)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;
             CacheIfNeeded();
             if (IsCollapsed) return;
             currentHealth = 0;

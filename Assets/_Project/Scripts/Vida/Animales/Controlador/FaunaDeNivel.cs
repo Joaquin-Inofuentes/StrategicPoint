@@ -33,6 +33,7 @@ namespace SP.Vida.Fauna
 
         static void AlCargar(Scene s, LoadSceneMode modo)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;   // en red los animales llegan del anfitrion
             if (!Activo || !Biomas.ContainsKey(s.name)) return;
             var go = new GameObject("FaunaDeNivel");
             SceneManager.MoveGameObjectToScene(go, s);

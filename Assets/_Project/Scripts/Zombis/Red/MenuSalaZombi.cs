@@ -15,9 +15,9 @@ namespace SP.Zombis
         public const int PrimeraArena = 101;   // en Empezar: 1-7 capitulos, 101-103 arenas de olas
 
         public int Partida { get; private set; } = 1;
-        public static bool Valida(int p) => (p >= 1 && p <= ModoZombi.CantidadDeCapitulos) || (p >= PrimeraArena && p < PrimeraArena + Olas.MenuDeOlas.Arenas.Length);
-        public static string Titulo(int p) => !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
-        public static string Escena(int p) => p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
+        public static bool Valida(int p) => (p >= 1 && p <= ModoZombi.CantidadDeCapitulos) || (p >= PrimeraArena && p < PrimeraArena + Olas.MenuDeOlas.Arenas.Length) || CampanaEnRed.Valida(p);
+        public static string Titulo(int p) => CampanaEnRed.Valida(p) ? "CAMPAÑA · " + CampanaEnRed.Titulo(p) : !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
+        public static string Escena(int p) => CampanaEnRed.Valida(p) ? CampanaEnRed.Escena(p) : p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
 
         Button modelo;
         Text estado, lista;
@@ -102,10 +102,11 @@ namespace SP.Zombis
             return b;
         }
 
-        // Capitulos 1 a 7 y despues las tres arenas.
+        // Campana, capitulos 1 a 7 y despues las tres arenas.
         public void Cambiar()
         {
-            Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? 1 : Partida + 1;
+            Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? CampanaEnRed.Primera
+                : Partida == CampanaEnRed.Primera + CampanaEnRed.Cantidad - 1 ? 1 : Partida + 1;
             Sesion.Red?.Elegir(Partida);
             Refrescar();
         }
@@ -167,7 +168,7 @@ namespace SP.Zombis
                     Application.runInBackground = true;
                     GuardadoZombi.Continuando = false;
                     GameLog.Line("[Red] empieza el cooperativo, puesto " + s.JugadorLocal);
-                    SceneLoader.Cargar(Escena(s.Capitulo));
+                    if (CampanaEnRed.Valida(s.Capitulo)) CoopDeCampana.Iniciar(); else SceneLoader.Cargar(Escena(s.Capitulo));
                     return;
                 }
             }

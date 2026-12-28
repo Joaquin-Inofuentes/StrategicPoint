@@ -13,10 +13,10 @@ namespace SP.Red
     {
         public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f;
         const int Redundancia = 8, ColaMaxima = 4;
-        public const byte Protocolo = 2;                        // subirlo cuando cambie un mensaje o la foto
+        public const byte Protocolo = 3;                        // subirlo cuando cambie un mensaje o la foto
         public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
         public const string OtraVersion = "La sala usa otra version del juego";
-        enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido }
+        enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido, Pedido }
 
         sealed class Puesto
         {
@@ -52,6 +52,8 @@ namespace SP.Red
         public readonly Queue<byte[]> Eventos = new Queue<byte[]>();
         public Action<int> AlEntrar, AlSalir;
         public Action<byte[], uint> AlRecibirEstado;
+        public Action<byte[]> AlRecibirEvento;          // cliente: si esta puesto, los eventos no pasan por la cola
+        public Action<int, byte[]> AlRecibirPedido;     // anfitrion: (jugador, bytes) de EnviarPedido
 
         public bool EnRed => true;
         public bool TengoAutoridad => EsAnfitrion;
@@ -136,6 +138,12 @@ namespace SP.Red
         public void EnviarEvento(byte[] evento, bool fiable = true)
         {
             if (EsAnfitrion) ATodos(Mensaje(M.Evento, w => w.Write(evento)), fiable);
+        }
+
+        // Cliente: bytes del juego para el anfitrion (la campana en cooperativo no usa ComandoDeJugador).
+        public void EnviarPedido(byte[] pedido, bool fiable)
+        {
+            if (!EsAnfitrion && Estado == EstadoDeSala.Jugando) red.Enviar(0, Mensaje(M.Pedido, w => w.Write(pedido)), fiable);
         }
 
         public void Cerrar(string motivo = "Saliste de la sala")
@@ -248,6 +256,7 @@ namespace SP.Red
                 if (i == puestos.Length) return;
                 var puesto = puestos[i];
                 puesto.SinNada = 0f;
+                if (tipo == M.Pedido) { puesto.Silencio = 0f; AlRecibirPedido?.Invoke(i, r.ReadBytes(p.Datos.Length - 1)); return; }
                 if (tipo != M.Comandos) return;
                 uint hasta = r.ReadUInt32();
                 int cuantos = r.ReadByte();
@@ -294,7 +303,9 @@ namespace SP.Red
                     AlRecibirEstado?.Invoke(UltimoEstado, n);
                     break;
                 case M.Evento:
-                    Eventos.Enqueue(r.ReadBytes(p.Datos.Length - 1));
+                    var evento = r.ReadBytes(p.Datos.Length - 1);
+                    if (AlRecibirEvento != null) { AlRecibirEvento(evento); break; }
+                    Eventos.Enqueue(evento);
                     while (Eventos.Count > 256) Eventos.Dequeue();
                     break;
             }

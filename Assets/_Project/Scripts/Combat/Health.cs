@@ -104,7 +104,7 @@ namespace SP.Combat
         // por igual el juego real y la suite headless (SimStep).
         public void Tick(float dt)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || !SP.Red.Sesion.TengoAutoridad) return;
 
             segundosSinDano += dt;
 

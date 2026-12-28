@@ -996,8 +996,12 @@ namespace SP.Combat
             finally { DanoDeExplosionEnCurso = false; }
         }
 
+        public static System.Action<Vector3, float, TipoDeExplosion> AlExplotar;   // lo escucha el anfitrion de un cooperativo
         public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false, TipoDeExplosion tipo = TipoDeExplosion.Canon)
         {
+            // En red las explosiones las decide el anfitrion: el invitado muestra las que le avisan.
+            if (SP.Red.CampanaEnRed.SoyInvitado && !SP.Red.CoopDeCampana.Copiando && SP.Red.CoopDeCampana.Activo != null) return;
+            AlExplotar?.Invoke(point, radius, tipo);
             long pTot = SP.Core.PerfSec.T(), pT = pTot;
             SP.Efectos.InfluenciaDeCampo.Explosion(point, radius);   // D6: prende aceite, levanta polvo y hace ruido
             SP.Enemigos.MinaDeZapador.Explosion(point, radius);   // una explosion cercana hace estallar las minas del zapador

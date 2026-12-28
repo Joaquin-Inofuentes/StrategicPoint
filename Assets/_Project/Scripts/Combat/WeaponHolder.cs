@@ -838,10 +838,28 @@ namespace SP.Combat
 
             var spawnPos = bocaForzada ?? (Muzzle != null ? Muzzle.position : origin);
             var espec = WeaponCatalog.Get(CurrentWeaponKind);
+            UltimaBoca = spawnPos; UltimaDireccion = spreadDir;
             LanzarSegunEspec(espec, spawnPos, spreadDir);
             cooldownTimer = fireCooldown / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
+            TiempoDelUltimoDisparo = Time.time;
+            EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
+            return true;
+        }
+
+        // Por donde salio el ultimo tiro: lo que viaja por la red.
+        public Vector3 UltimaBoca { get; private set; }
+        public Vector3 UltimaDireccion { get; private set; } = Vector3.forward;
+
+        // En red: un tiro que ya decidio otra maquina. Sale por la misma ruta que el propio, sin mirar enfriamiento, municion ni dispersion.
+        public bool DispararReplicado(Vector3? boca, Vector3 direccion)
+        {
+            if (owner == null) Bootstrap();
+            if (pool == null) pool = ProjectilePool.Activo;
+            if (owner == null || pool == null) return false;
+            UltimaBoca = boca ?? (Muzzle != null ? Muzzle.position : transform.position); UltimaDireccion = direccion;
+            LanzarSegunEspec(WeaponCatalog.Get(CurrentWeaponKind), UltimaBoca, direccion);
             TiempoDelUltimoDisparo = Time.time;
             EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
             return true;
