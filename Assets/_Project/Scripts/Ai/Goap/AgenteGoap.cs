@@ -87,7 +87,7 @@ namespace SP.Ai.Goap
             int vida = self.Health.Current;
             if (vidaAnterior >= 0 && vida < vidaAnterior) ultimoDano = reloj;
             vidaAnterior = vida;
-            if (!brain.GoapPuedeDecidir) { AbandonarPlan(); return false; }
+            if (!brain.GoapPuedeDecidir || ActivadorGoap.EstaOcupado(self)) { AbandonarPlan(); return false; }
 
             if (reloj >= proximaPercepcion)
             {
