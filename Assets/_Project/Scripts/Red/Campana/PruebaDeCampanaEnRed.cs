@@ -202,9 +202,9 @@ namespace SP.Red
             {
                 yield return new WaitForSecondsRealtime(4f);
                 PuntoDeControlDeNivel.Olvidar();
-                fin.OnRetryClicked();
+                if (Hay("-redsiguiente") && fin.BotonSiguiente != null) { Hito("toco SIGUIENTE MISION"); fin.BotonSiguiente.onClick.Invoke(); } else fin.OnRetryClicked();
                 yield return Esperar(() => Coop != null && Coop.CargaActual > antes && Coop.Jugando && Remoto(1) != null, 90f, false);
-                Ver(Coop != null && Coop.CargaActual > antes && Remoto(1) != null, "reintentar: el invitado vuelve a jugar en la escena recargada");
+                Ver(Coop != null && Coop.CargaActual > antes && Remoto(1) != null, "el invitado vuelve a jugar en la escena que carga el anfitrion: " + SceneManager.GetActiveScene().name + (SP.Campana.MisionActiva.Actual != null ? " mision " + SP.Campana.MisionActiva.Actual.Numero : ""));
                 yield return new WaitForSecondsRealtime(8f);
             }
 
@@ -262,7 +262,7 @@ namespace SP.Red
                     victoria = true;
                     Hito($"VICTORIA recibida, pantalla visible: {GameOutcomeController.Activo != null && GameOutcomeController.Activo.VictoriaEnPantalla}");
                 }
-                if (!recargo && Coop.CargaActual != carga && Coop.Jugando) { recargo = true; Hito("sigo al anfitrion en la escena recargada, manejo a " + Coop.MiSoldado.DisplayName); }
+                if (!recargo && Coop.CargaActual != carga && Coop.Jugando) { recargo = true; Hito("sigo al anfitrion a " + SceneManager.GetActiveScene().name + (SP.Campana.MisionActiva.Actual != null ? " mision " + SP.Campana.MisionActiva.Actual.Numero : "") + ", manejo a " + Coop.MiSoldado.DisplayName); }
                 if (primeroSoy && Time.realtimeSinceStartup > proximo && File.Exists(revivir))
                 {
                     proximo = Time.realtimeSinceStartup + 1.6f;
