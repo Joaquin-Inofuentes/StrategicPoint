@@ -184,6 +184,7 @@ namespace SP.EditorTools
                 foreach (var e in GenteDeNivel.Escenas)
                     if (GenteDeNivel.Puebla(e) != (System.Array.IndexOf(GenteDeNivel.DeFabrica, e) >= 0)) f.Add(e + ": no respeta la tabla de fabrica");
                 if (GenteDeNivel.Puebla("SC_Dominio")) f.Add("puebla un nivel sin integracion");
+                CivTopeDeTabla(TablaConNombres(MedirEscenas.Versionada), f);
                 b.onClick.Invoke();
                 if (PlayerPrefs.GetInt(GenteDeNivel.Clave, 1) != 0) f.Add("el boton no apaga");
                 foreach (var e in GenteDeNivel.Escenas) if (GenteDeNivel.Puebla(e)) f.Add(e + ": poblaria apagado");
