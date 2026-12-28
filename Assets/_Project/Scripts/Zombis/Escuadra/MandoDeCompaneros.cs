@@ -31,7 +31,12 @@ namespace SP.Zombis
         {
             var s = n.Supervivientes[puesto];
             if (SP.Red.CampanaEnRed.EsDeOtroJugador(s.Cuerpo)) { s.Cuerpo.Motor.Retenido = false; s.Cuerpo.Brain.Pasivo = false; return deOtro(s); }
-            if (puesto == 0) return s.Dirigido ? bot.Comando(dt, true) : persona();
+            if (puesto == 0)
+            {
+                if (!s.Dirigido) return persona();
+                bot.SinAtajos = true;   // hace de persona: si se traba, se traba (asi se ve por donde no se puede pasar)
+                return bot.Comando(dt, true);
+            }
             return Companero(puesto, s, dt);
         }
 
