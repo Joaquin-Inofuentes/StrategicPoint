@@ -70,7 +70,13 @@ namespace SP.EditorTools
                 if (!midiendo && cuadro >= 30 + escena.CuadrosDeAdelanto + Calentamiento) { midiendo = true; bloque = 0; enBloque = 0; Poner(true); }
                 // Campaña: la pelea se agota sola; se vuelve a plantar la escuadra junto al enemigo mas cercano cada 4 s (cae
                 // igual en bloques con y sin efectos).
-                if (midiendo && cuadro % 240 == 0 && escena.Nombre == "operacion") escena.Preparar?.Invoke();
+                if (midiendo && cuadro % 240 == 0 && escena.Nombre == "operacion")
+                {
+                    // Y los enemigos no mueren: sin esto el tiroteo se acaba y casi no quedan efectos que medir.
+                    foreach (var soldado in SP.Core.ActorRegistry.All)
+                        if (soldado != null && soldado.Team == SP.Combat.TeamId.Enemy) soldado.Health.Invulnerable = true;
+                    escena.Preparar?.Invoke();
+                }
                 if (bloque >= pares * 2) Terminar();
             }
             catch (Exception ex) { Debug.LogException(ex); SessionState.SetBool(Clave + "activo", false); EditorApplication.Exit(1); }
