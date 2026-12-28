@@ -117,6 +117,8 @@ namespace SP.Zombis
             if (empujon <= 0f && AgarradoPor == null && !Cargando && Sesion.Actual.TryComando(Jugador, out var orden) && orden.Empujar) Empujon();
         }
 
+        public void CurarDelTodo() { Salud.Heal(Salud.MaxHealth); Caidas = 0; Curaciones++; }
+
         // Agarrado no camina ni tira; con un bulto en las manos va despacio y no tira.
         void Sujetar()
         {

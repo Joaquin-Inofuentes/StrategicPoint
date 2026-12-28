@@ -114,6 +114,8 @@ namespace SP.Zombis
             camaraDeCine.gameObject.tag = "Untagged";
             if (camaraDeCine.TryGetComponent<AudioListener>(out var oido)) oido.enabled = false;
             camaraDeCine.enabled = false;
+            int mapa = LayerMask.NameToLayer("Minimap");
+            if (mapa >= 0) camaraDeCine.cullingMask &= ~(1 << mapa);
             CopiarAmbiente();
             linterna = new GameObject("Linterna").AddComponent<Light>();
             linterna.transform.SetParent(sistemas.Camara.transform, false);
@@ -157,6 +159,7 @@ namespace SP.Zombis
 
         protected override void Start()
         {
+            AvisoUnico.Limpiar();   // lo que quedo dicho en el capitulo anterior
             Hud = HudZombi.Crear(camaraDeCine);
             Hud.DejarSoloHistoria();
             voz = Fuente(null); efectos = Fuente(null);
@@ -193,7 +196,7 @@ namespace SP.Zombis
             return false;
         });
 
-        public override string TextoObjetivo => Nivel.TextoDelObjetivo();
+        public override string TextoObjetivo => Nivel.TextoDelObjetivo().Replace("F apaga la linterna", "N apaga la linterna");   // en la campana [F] es el cuchillo
 
         // El rombo va adonde iria el guia del grupo; si el puzle no pide moverse, queda en el ultimo lugar.
         Vector3 Guia()

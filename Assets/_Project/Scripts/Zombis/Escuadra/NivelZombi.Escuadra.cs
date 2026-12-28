@@ -18,6 +18,21 @@ namespace SP.Zombis
             Horda.Supervivientes.Add(s);
         }
 
+        // El botiquin de la campana no se guarda en el bolsillo: se abre ahi y cura a los que esten al lado.
+        public const float RadioDeBotiquin = 8f;
+        bool AlLado(SupervivienteZombi s, SupervivienteZombi o) => o.EnPie && (o.transform.position - s.transform.position).sqrMagnitude <= RadioDeBotiquin * RadioDeBotiquin;
+        bool HayHeridosCerca(SupervivienteZombi s)
+        {
+            foreach (var o in Supervivientes) if (AlLado(s, o) && o.Salud.Current < o.Salud.MaxHealth) return true;
+            return false;
+        }
+        bool CurarCerca(SupervivienteZombi s)
+        {
+            if (!HayHeridosCerca(s)) return false;
+            foreach (var o in Supervivientes) if (AlLado(s, o)) o.CurarDelTodo();
+            return true;
+        }
+
         // El puesto 0 es el de quien maneja la persona: los puzles y la guia lo buscan ahi. Al cambiar de cuerpo se intercambian los puestos.
         public void TomarMando(SupervivienteZombi s) => Intercambiar(0, Supervivientes.IndexOf(s));
 

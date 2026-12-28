@@ -282,9 +282,9 @@ namespace SP.Zombis
                 Usables.Add(new Usable
                 {
                     Donde = () => Botiquines[k].position,
-                    Disponible = s => !botiquinUsado[k] && s.Botiquines == 0,
-                    Texto = s => "[E] Botiquin ([Q] para curarte)",
-                    Accion = s => { if (s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
+                    Disponible = s => !botiquinUsado[k] && (s.EsSoldado ? HayHeridosCerca(s) : s.Botiquines == 0),
+                    Texto = s => s.EsSoldado ? "[E] Botiquín: cura a los que están cerca" : "[E] Botiquin ([Q] para curarte)",
+                    Accion = s => { if (s.EsSoldado ? CurarCerca(s) : s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
                 });
             }
             Usables.Add(new Usable
