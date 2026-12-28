@@ -241,6 +241,30 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Al ganar se ofrece la mision que sigue; en la ultima y en red, no.
+        [Coherencia("UNI-CAMPANA-09")]
+        static List<string> UniSiguienteMision()
+        {
+            var f = new List<string>();
+            try
+            {
+                MisionActiva.Soltar();
+                if (MisionActiva.OfrecerSiguiente() != null) f.Add("sin mision activa ofrece otra");
+                foreach (var m in Libreta.Misiones)
+                {
+                    MisionActiva.Elegir(m);
+                    var o = MisionActiva.OfrecerSiguiente();
+                    var sigue = Libreta.Por(m.Numero + 1);
+                    if (sigue == null != (o == null) || o != null && !o.Value.Item1.EndsWith(sigue.Titulo)) f.Add($"{m.Id}: ofrece {o?.Item1}");
+                }
+                MisionActiva.Elegir(Libreta.Por(0));
+                Sesion.Abrir(new UniCliente());
+                if (MisionActiva.OfrecerSiguiente() != null) f.Add("en red cada uno cambiaria por su lado");
+            }
+            finally { Sesion.Reiniciar(); MisionActiva.Soltar(); }
+            return f;
+        }
+
         // Lo que puebla cada paisaje existe, no ataca y no incluye chicos.
         [Coherencia("UNI-CAMPANA-08")]
         static List<string> UniPoblacion()

@@ -26,6 +26,15 @@ namespace SP.Campana
             if (i >= 0 && i + 1 < args.Length) Actual = Libreta.Por(args[i + 1]);
             SceneManager.sceneLoaded -= AlCargar;
             SceneManager.sceneLoaded += AlCargar;
+            SP.Presentation.GameOutcomeController.OfrecerSiguiente = OfrecerSiguiente;
+        }
+
+        // En red la que sigue la elige el anfitrion desde la sala: todos tienen que cambiar juntos.
+        public static (string, Action)? OfrecerSiguiente()
+        {
+            var sigue = Libreta.Siguiente(Actual);
+            if (sigue == null || SP.Red.Sesion.EnRed) return null;
+            return ("SIGUIENTE: " + sigue.Titulo, () => Jugar(sigue));
         }
 
         public static void Elegir(MisionDeActo m) => Actual = m;

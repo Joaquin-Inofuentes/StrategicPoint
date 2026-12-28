@@ -232,6 +232,7 @@ namespace SP.Presentation
             ReleaseCursor();
             if (victoryStats == null) victoryStats = victoryPanel.transform.Find("Stats")?.GetComponent<Text>();
             if (victoryStats != null) victoryStats.text = BuildStatsText();
+            PrepararBotonSiguiente();
             victoryPanel.SetActive(true);
             Animar(victoryPanel, victoryStats, true, AlfaFondoDeVictoria);
             GameLog.Line("Pantalla de ganar activa");
@@ -309,6 +310,35 @@ namespace SP.Presentation
                 SP.UI.ButtonSfx.Attach(botonCargar);
             }
             botonCargar.gameObject.SetActive(SP.Core.PartidaGuardada.HayPartida());
+        }
+
+        // Quien encadena partidas (la campana de la libreta) ofrece aca la que sigue. Sin nadie, la victoria queda como siempre.
+        public static System.Func<(string texto, System.Action ir)?> OfrecerSiguiente;
+        public Button BotonSiguiente { get; private set; }
+
+        void PrepararBotonSiguiente()
+        {
+            var oferta = OfrecerSiguiente?.Invoke();
+            if (oferta == null || BotonSiguiente != null) return;
+            var salir = victoryPanel.transform.Find("ExitButton") as RectTransform;
+            if (salir == null) return;
+            var go = Instantiate(salir.gameObject, salir.parent);
+            go.name = "NextButton";
+            go.GetComponent<Image>().color = new Color(0.86f, 0.62f, 0.12f);
+            var t = go.GetComponentInChildren<Text>(true);
+            if (t != null) { t.text = oferta.Value.texto; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = t.fontSize; }
+            ((RectTransform)go.transform).anchoredPosition = salir.anchoredPosition + new Vector2(0f, -(salir.sizeDelta.y + 12f));
+            BotonSiguiente = go.GetComponent<Button>();
+            BotonSiguiente.onClick = new Button.ButtonClickedEvent();   // sin el SALIR grabado en la escena
+            BotonSiguiente.onClick.AddListener(() =>
+            {
+                if (actionTaken) return;
+                actionTaken = true;
+                GameLog.Line("Se selecciono seguir: " + oferta.Value.texto);
+                SP.Core.RelojDeJuego.PedirEscala(1f);
+                oferta.Value.ir();
+            });
+            SP.UI.ButtonSfx.Attach(BotonSiguiente);
         }
 
         public void OnCargarGuardadoClicked()

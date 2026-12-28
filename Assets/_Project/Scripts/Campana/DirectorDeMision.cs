@@ -17,7 +17,7 @@ namespace SP.Campana
     // Interpreta una mision de la libreta sobre cualquier mapa. No conoce ninguna mision en particular: solo los ocho tipos de objetivo.
     public sealed class DirectorDeMision : DirectorDeNivelBase
     {
-        public const float RadioDeZona = 8f, RadioDeAyuda = 6f, DistanciaDeSalida = 34f, SegundosParaPerderElLugar = 20f;
+        public const float RadioDeZona = 8f, RadioDeAyuda = 6f, DistanciaDeSalida = 34f, SegundosParaPerderElLugar = 20f, EsperaDeRezagados = 25f;
         public const float SeguridadAlAparecer = 16f, FraccionAlLevantarse = 0.5f;
         public const int TopeDeRivales = 14, VidaDeRival = 150, VidaDeVecino = 90;
 
@@ -38,7 +38,7 @@ namespace SP.Campana
         readonly List<Soldier> gente = new List<Soldier>();       // vecinos o heridos del objetivo en curso
         readonly List<Vector3> reconocer = new List<Vector3>();
         ushort vistos;
-        float abandono;
+        float abandono, espera;
         int creados;
 
         protected override string ClaveDeNivel => Mision != null ? Mision.Id : "MISION";
@@ -78,7 +78,7 @@ namespace SP.Campana
             zona.transform.position = centro;
             zona.Reiniciar();
             gente.Clear(); reconocer.Clear();
-            oleadas = null; asalto = null; Cuenta = 0; vistos = 0; abandono = 0f;
+            oleadas = null; asalto = null; Cuenta = 0; vistos = 0; abandono = 0f; espera = 0f;
             if (!Sesion.TengoAutoridad) return;
             switch (o.Tipo)
             {
@@ -119,7 +119,10 @@ namespace SP.Campana
             abandono = solo ? abandono + dt : 0f;
             if (abandono >= SegundosParaPerderElLugar) { Perder("SE PERDIO EL LUGAR", CausaDeDerrota.ObjetivoFallido); return false; }
             zona.Tomada(zona.HayAliado ? dt : 0f, o.Segundos);
-            return zona.Progreso >= o.Segundos && oleadas.TodasLanzadas && oleadas.Vivos <= 1;
+            if (zona.Progreso < o.Segundos || !oleadas.TodasLanzadas) return false;
+            // Un rezagado que no encuentra el camino no deja la mision colgada: aguantado el tiempo, se lo espera un rato y se sigue.
+            espera += dt;
+            return oleadas.Vivos <= 1 || espera >= EsperaDeRezagados;
         }
 
         bool Acompanar(ObjetivoDeMision o)
