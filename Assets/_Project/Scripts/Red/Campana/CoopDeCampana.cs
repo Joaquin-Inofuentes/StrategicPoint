@@ -106,7 +106,7 @@ namespace SP.Red
             SceneManager.sceneLoaded += c.AlCargar;
             Application.runInBackground = true;
             while (c.red.Eventos.Count > 0) c.AtenderEvento(c.red.Eventos.Dequeue());   // lo que llego junto con el comienzo
-            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
+            if (c.red.EsAnfitrion) { MisionActiva.Elegir(CampanaEnRed.Mision(c.red.Capitulo)); SP.Horda.HordaActiva.Elegir(CampanaEnRed.MapaDeHorda(c.red.Capitulo)); SceneLoader.CargarDirecto(CampanaEnRed.Escena(c.red.Capitulo)); }
             return c;
         }
 
@@ -291,7 +291,12 @@ namespace SP.Red
             ("mula", s => s.GetComponent<EnemigoMula>(), s => EnemigoMula.Aplicar(s)),
             ("oficial", s => s.GetComponent<EnemigoOficial>(), s => EnemigoOficial.Aplicar(s)),
             ("zapador", s => s.GetComponent<EnemigoZapador>(), s => EnemigoZapador.Aplicar(s)),
+            Infectado(SP.Horda.EspecieDeInfectado.Salado), Infectado(SP.Horda.EspecieDeInfectado.Corredor), Infectado(SP.Horda.EspecieDeInfectado.Odre),
+            Infectado(SP.Horda.EspecieDeInfectado.Campanero), Infectado(SP.Horda.EspecieDeInfectado.Coloso),
         };
+
+        static (string, Func<Soldier, Component>, Action<Soldier>) Infectado(SP.Horda.EspecieDeInfectado especie) =>
+            ("infectado " + especie, s => s.TryGetComponent<SP.Horda.EnemigoInfectado>(out var i) && i.Especie == especie ? i : null, s => SP.Horda.EnemigoInfectado.Aplicar(s, especie, s.Health.MaxHealth));
 
         static byte EspecialDe(Soldier s)
         {

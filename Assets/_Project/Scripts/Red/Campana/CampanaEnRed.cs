@@ -4,7 +4,7 @@ using SP.Campana;
 namespace SP.Red
 {
     // Misiones que se pueden jugar en cooperativo sobre la misma SesionEnRed que usan los modos de zombis. En Empezar: 1-7 capitulos de
-    // Sal Negra, 101-103 olas, 201-205 misiones clasicas, 301 en adelante las de La Libreta y 401 en adelante los modos. Sumar una mision es sumar un dato: la
+    // Sal Negra, 101-103 olas, 201-205 misiones clasicas, 301 en adelante las de La Libreta y 401 en adelante los modos (410 a 413: olas con tu escuadra). Sumar una mision es sumar un dato: la
     // replica (CoopDeCampana) no sabe de niveles.
     public static class CampanaEnRed
     {
@@ -29,6 +29,10 @@ namespace SP.Red
             ("RTS DUELO · VALLE PARTIDO", SP.Rts.RtsDirector.Escena),
             ("RTS DUELO · CANTERA ROJA", SP.Rts.RtsDirector.Escena),
             ("CRUCE DE VIAS (MOBA)", SP.Moba.JuegoMoba.Escena),
+            ("OLAS CON TU ESCUADRA · LA CANTERA", SP.Horda.HordaActiva.Mapas[0]),
+            ("OLAS CON TU ESCUADRA · EL CRUCE", SP.Horda.HordaActiva.Mapas[1]),
+            ("OLAS CON TU ESCUADRA · EL RÍO", SP.Horda.HordaActiva.Mapas[2]),
+            ("OLAS CON TU ESCUADRA · EL VALLE", SP.Horda.HordaActiva.Mapas[3]),
         };
 
         public static int Cantidad => clasicas.Length + Libreta.Misiones.Count + modos.Length;
@@ -38,6 +42,9 @@ namespace SP.Red
         public const int PrimerRts = PrimerModo + 4, PrimerDuelo = PrimerRts + 2;
         public static int MapaDeRts(int partida) => partida >= PrimerRts && partida < PrimerDuelo + 2 ? (partida - PrimerRts) % 2 : 0;
         public static bool EsDuelo(int partida) => partida >= PrimerDuelo && partida < PrimerDuelo + 2;
+        public const int PrimeraHorda = PrimerDuelo + 3;
+        // Mapa de la supervivencia con escuadra que se eligio en la sala (null: la partida es otra cosa).
+        public static string MapaDeHorda(int partida) => partida >= PrimeraHorda && partida < PrimeraHorda + SP.Horda.HordaActiva.Mapas.Length ? SP.Horda.HordaActiva.Mapas[partida - PrimeraHorda] : null;
         public static bool EsModo(int partida) => partida >= PrimerModo && partida < PrimerModo + modos.Length;
         public static MisionDeActo Mision(int partida) => Libreta.Por(partida - PrimeraDeLibreta);
         public static bool Valida(int partida) => EsClasica(partida) || EsModo(partida) || Mision(partida) != null;

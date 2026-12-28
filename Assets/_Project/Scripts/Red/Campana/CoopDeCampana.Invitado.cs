@@ -167,7 +167,9 @@ namespace SP.Red
                     carga = deCarga; preparada = false;
                     if (!Application.isPlaying) return;   // comprobaciones: la escena la abren ellas
                     MisionActiva.Elegir(Libreta.Por(r.ReadInt16()));
-                    SceneLoader.CargarDirecto(r.ReadString());
+                    string adonde = r.ReadString(), olas = MisionActiva.Actual == null ? CampanaEnRed.MapaDeHorda(red.Capitulo) : null;
+                    SP.Horda.HordaActiva.Elegir(olas == adonde ? olas : null);
+                    SceneLoader.CargarDirecto(adonde);
                     return;
                 }
                 if (deCarga != carga || !preparada) return;

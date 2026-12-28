@@ -19,7 +19,7 @@ namespace SP.Campana
         // Van sueltos en la raiz de la escena, como en cualquier nivel. Null si el prefab no esta.
         public static SistemasDeCampana Poner(Scene escena)
         {
-            var modelo = Resources.Load<GameObject>(Ruta);
+            var modelo = SP.Core.RecursosCache.Cargar<GameObject>(Ruta);
             if (modelo == null) { Debug.LogError("[Campana] falta Resources/" + Ruta); return null; }
             var raiz = Instantiate(modelo);
             raiz.name = "SistemasDeCampana";

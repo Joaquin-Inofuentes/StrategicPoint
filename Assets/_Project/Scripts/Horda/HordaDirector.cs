@@ -109,7 +109,7 @@ namespace SP.Horda
         public void Desplegar()
         {
             var todos = ActorRegistry.All;
-            for (int i = 0; i < todos.Count; i++)
+            for (int i = 0; i < todos.Count && !CampanaEnRed.SoyInvitado; i++)   // al invitado la tropa le llega hecha
             {
                 var s = todos[i];
                 if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health != null && s.Health.IsAlive)
@@ -203,10 +203,20 @@ namespace SP.Horda
             return otro != null ? otro.transform.position : Vector3.zero;
         }
 
+        // En cooperativo la horda no va siempre por el anfitrion: cada infectado sale cerca de una de las personas.
+        static readonly List<Vector3> personas = new List<Vector3>();
+        Vector3 AlguienDelEquipo()
+        {
+            personas.Clear();
+            foreach (var s in ActorRegistry.All)
+                if (s != null && s.Team == TeamId.Player && s.Brain != null && s.Brain.IsPossessedByPlayer && s.Health.IsAlive) personas.Add(s.transform.position);
+            return personas.Count > 1 ? personas[azar.Next(personas.Count)] : Equipo();
+        }
+
         // Alrededor del equipo, ni encima ni tan lejos que tarde un minuto, y con camino hasta el.
         public bool Sitio(out Vector3 punto)
         {
-            var centro = Equipo();
+            var centro = AlguienDelEquipo();
             NavMesh.SamplePosition(centro, out var desde, 6f, NavMesh.AllAreas);
             for (int i = 0; i < IntentosDeAparicion; i++)
             {
@@ -264,13 +274,14 @@ namespace SP.Horda
 
         void AlSuperar(int ola, int premio)
         {
-            Economia.Subsidiar(TeamId.Player, premio);
+            bool copia = CampanaEnRed.SoyInvitado;     // creditos y puestos los trae la foto del anfitrion
+            if (!copia) Economia.Subsidiar(TeamId.Player, premio);
             Decir($"OLA {ola} SUPERADA · +{premio} CRÉDITOS", 4f, TeamId.Player);
             // Cada tantas olas se suma un puesto: mas cupo e ingreso, para que reclutar siga teniendo sentido.
             int puesto = ola / OlasPorPuesto;
             if (ola % OlasPorPuesto == 0 && puesto < PuestosQueSeSuman.Length + 1)
             {
-                Tablero.FijarDueno(PuestosQueSeSuman[puesto - 1], TeamId.Player);
+                if (!copia) Tablero.FijarDueno(PuestosQueSeSuman[puesto - 1], TeamId.Player);
                 Decir("PUESTO NUEVO: PODÉS LLEVAR MÁS TROPA", 4f, TeamId.Player);
             }
             RecordNuevo |= RecordDeOlas.Anotar(gameObject.scene.name, ola, Partida.Transcurrido, Record);
@@ -285,7 +296,8 @@ namespace SP.Horda
         void AlGritar(EnemigoInfectado quien)
         {
             Partida.Sumar(EnemigoInfectado.LlamaElCampanero);
-            Decir("¡EL CAMPANERO LLAMÓ A MÁS!", 3f, TeamId.Enemy);
+            GameLog.Line("[Horda] el campanero llamo a mas");
+            Cartel("¡EL CAMPANERO LLAMÓ A MÁS!", 3f, TeamId.Enemy, AvisoUnico.PrioridadCritica);
         }
 
         void AlCaer(EntityDiedEvent e)
@@ -293,6 +305,9 @@ namespace SP.Horda
             var s = ActorRegistry.FindById(e.ActorId);
             if (s != null && Partida != null && s.GetComponent<EnemigoInfectado>() != null) Partida.AnotarBaja();
         }
+
+        public override void Escribir(System.IO.BinaryWriter w) { PrepararHorda(); base.Escribir(w); Partida.Escribir(w); }
+        public override void Leer(System.IO.BinaryReader r) { PrepararHorda(); base.Leer(r); Partida.Leer(r); ActualizarTexto(); }
 
         void Gemir(float dt)
         {
@@ -306,7 +321,7 @@ namespace SP.Horda
         {
             base.Update();
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && Partida != null && Time.timeScale > 0.05f && kb.backspaceKey.wasPressedThisFrame) Partida.LlamarYa();
+            if (kb != null && Partida != null && Time.timeScale > 0.05f && !CampanaEnRed.SoyInvitado && kb.backspaceKey.wasPressedThisFrame) Partida.LlamarYa();
         }
     }
 }

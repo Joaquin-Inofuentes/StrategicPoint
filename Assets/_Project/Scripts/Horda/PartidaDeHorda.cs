@@ -25,7 +25,7 @@ namespace SP.Horda
         public float Reloj { get; private set; } = SegundosDePreparacion;
         public float Transcurrido { get; private set; }
         public int Vivos { get; private set; }
-        public int Faltan => porSalir.Count + Vivos;
+        public int Faltan => faltanAfuera > 0 ? faltanAfuera : porSalir.Count + Vivos;
 
         public event Action<int> Empezo;              // ola
         public event Action<int, int> Supero;         // ola, premio
@@ -95,6 +95,25 @@ namespace SP.Horda
             proximo = FormulaDeOlas.Intervalo(Ola);
             var sale = porSalir[0]; porSalir.RemoveAt(0);
             return sale;
+        }
+
+        // ------------------------------------------------------------ en red: el invitado copia y se entera de lo que cambio
+        int faltanAfuera;
+        public void Escribir(System.IO.BinaryWriter w)
+        {
+            w.Write((byte)Fase); w.Write((ushort)Ola); w.Write((ushort)Superadas); w.Write((ushort)Math.Min(ushort.MaxValue, Bajas));
+            w.Write((byte)Math.Max(0, Math.Min(255, (int)Math.Ceiling(Reloj)))); w.Write((ushort)Math.Max(0, Faltan)); w.Write((ushort)Transcurrido);
+        }
+
+        public void Leer(System.IO.BinaryReader r)
+        {
+            var fase = (FaseDeHorda)r.ReadByte(); int ola = r.ReadUInt16(), superadas = r.ReadUInt16();
+            Bajas = r.ReadUInt16(); Reloj = r.ReadByte(); faltanAfuera = r.ReadUInt16(); Transcurrido = r.ReadUInt16();
+            bool empezo = ola > Ola, supero = superadas > Superadas, termino = fase == FaseDeHorda.Terminada && Fase != fase;
+            Fase = fase; Ola = ola; Superadas = superadas; Vivos = 0; porSalir.Clear();
+            if (supero) Supero?.Invoke(superadas, Premio(superadas));
+            if (empezo) Empezo?.Invoke(ola);
+            if (termino) Termino?.Invoke();
         }
 
         // Un infectado que no pudo nacer vuelve a la cola.

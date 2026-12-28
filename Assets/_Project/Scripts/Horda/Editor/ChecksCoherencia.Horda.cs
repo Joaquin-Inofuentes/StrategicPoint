@@ -40,6 +40,35 @@ namespace SP.EditorTools
 
         static List<Soldier> HorPropios() => ActorRegistry.All.Where(s => s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health.IsAlive).ToList();
 
+        // En cooperativo el invitado copia la partida: mismas olas, mismos avisos, y ve cuantos faltan sin tener la cola.
+        [Coherencia("HOR-RED-01")]
+        static List<string> HorRed()
+        {
+            var f = new List<string>();
+            var a = new PartidaDeHorda(4); var b = new PartidaDeHorda(4);
+            int empezadas = 0, superadas = 0, terminadas = 0;
+            b.Empezo += o => empezadas = o; b.Supero += (o, p) => superadas = o; b.Termino += () => terminadas++;
+            void Copiar()
+            {
+                var datos = Volcar(a.Escribir);
+                using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(datos));
+                b.Leer(r);
+                if (r.BaseStream.Position != datos.Length) f.Add("sobran bytes");
+                if (b.Ola != a.Ola || b.Fase != a.Fase || b.Faltan != a.Faltan || b.Bajas != a.Bajas) f.Add($"copia distinta: ola {b.Ola} de {a.Ola}, faltan {b.Faltan} de {a.Faltan}");
+            }
+            a.LlamarYa(); int vivos = 0;
+            for (int i = 0; i < 40; i++) if (a.Tick(0.2f, vivos, 3, false).HasValue) vivos++;
+            Copiar();
+            if (empezadas != 1 || b.Faltan == 0) f.Add($"no se entero de la ola: {empezadas}, faltan {b.Faltan}");
+            for (int i = 0; i < 4000 && a.Superadas == 0; i++) { if (a.Tick(0.2f, vivos, 3, false).HasValue) vivos++; else if (vivos > 0) { vivos--; a.AnotarBaja(); } }
+            Copiar(); Copiar();
+            if (superadas != 1) f.Add("no se entero de que se supero");
+            for (int i = 0; i < 30; i++) a.Tick(0.2f, 0, 0, false);
+            Copiar(); Copiar();
+            if (terminadas != 1) f.Add($"el final le llego {terminadas} veces");
+            return f;
+        }
+
         // Las reglas solas: crecen, traen lo nuevo cuando corresponde, no se cuelgan y terminan cuando no queda nadie.
         [Coherencia("HOR-REGLAS-01")]
         static List<string> HorReglas()
