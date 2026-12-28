@@ -194,6 +194,12 @@ namespace SP.Tropa
             return si;
         }
 
+        bool DeNacimiento(Transform t)
+        {
+            for (int i = 0; i < partes.Count; i++) if (partes[i].T == t) return true;
+            return false;
+        }
+
         static bool EsDelJuego(Type t) => t.Namespace != null && t.Namespace.StartsWith("SP.", StringComparison.Ordinal);
 
         public static FieldInfo[] CamposDe(Type tipo)
@@ -247,8 +253,12 @@ namespace SP.Tropa
             GetComponents(puestos);
             foreach (var m in puestos)
                 if (m != null && EsAjeno(m.GetType())) DestroyImmediate(m);
-            foreach (var nombre in HijosAjenos)
-                for (var h = transform.Find(nombre); h != null; h = transform.Find(nombre)) DestroyImmediate(h.gameObject);
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var h = transform.GetChild(i);
+                // Solo se le mira el nombre (pide memoria) a lo que no estaba al nacer.
+                if (!DeNacimiento(h) && Array.IndexOf(HijosAjenos, h.name) >= 0) DestroyImmediate(h.gameObject);
+            }
             foreach (var p in partes)
             {
                 if (p.T == null) continue;
