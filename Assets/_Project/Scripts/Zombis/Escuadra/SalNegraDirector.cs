@@ -97,12 +97,27 @@ namespace SP.Zombis
             if (Sesion.Red != null) Sesion.Red.OrdenesDelModo = true;
             Nivel.Reparto = Alistar;
             Nivel.Preparar(semilla);
+            MarcarRampas(Nivel);
             Companeros = new MandoDeCompaneros(Nivel, OrdenDeLaPersona, OrdenDeOtro);
             Nivel.Manejo = Companeros;
             var escuadra = new List<Soldier>();
             foreach (var x in Nivel.Supervivientes) escuadra.Add(x.Cuerpo);
             s.Dar(escuadra);
             PrepararCamara();
+        }
+
+        // El motor de campana camina en plano: sin la marca, una cuesta es una pared (el techo del archivo, la caja del camion).
+        public const float InclinacionMinima = 4f, InclinacionMaxima = 45f;
+        public static List<RampaCaminable> MarcarRampas(NivelZombi nivel)
+        {
+            var l = new List<RampaCaminable>();
+            foreach (var c in nivel.Arena.GetComponentsInChildren<BoxCollider>(true))
+            {
+                if (c.isTrigger || c.name != "Rampa") continue;
+                float grados = Vector3.Angle(c.transform.up, Vector3.up);
+                if (grados >= InclinacionMinima && grados <= InclinacionMaxima) l.Add(RampaCaminable.Marcar(c));
+            }
+            return l;
         }
 
         SupervivienteZombi Alistar(NivelZombi nivel, int i)

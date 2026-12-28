@@ -19,11 +19,11 @@ namespace SP.EditorTools
     // SAL-*: Sal Negra con la escuadra y el motor de la campana. La partida entera de cada capitulo se juega en Play con PartidaDeSalNegra.
     public static partial class ChecksCoherencia
     {
-        static List<string> SalConCapitulo(System.Action<NivelZombi, List<string>> prueba)
+        static List<string> SalConCapitulo(System.Action<NivelZombi, List<string>> prueba, int capitulo = 1)
         {
             var f = new List<string>();
             Sesion.Reiniciar(); ActorRegistry.Clear();
-            var nivel = BuilderZombiNivel1.Armar().Nivel;
+            var nivel = (capitulo == 1 ? BuilderZombiNivel1.Armar() : capitulo <= 3 ? BuilderZombiCampana.Armar(capitulo) : capitulo <= 5 ? BuilderZombiLinea.Armar(capitulo) : BuilderZombiFinal.Armar(capitulo)).Nivel;
             var aliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
             bool reservas = WeaponHolder.ReservasActivas;
             try
@@ -153,6 +153,34 @@ namespace SP.EditorTools
             n.OrdenarElenco();
             for (int i = 0; i < 4; i++) if (n.Supervivientes[i].Nombre != NivelZombi.Nombres[i] || n.Supervivientes[i].Jugador != i) f.Add("el elenco no vuelve a su orden: " + n.Supervivientes[i].Nombre);
         });
+
+        // A pie, como una persona: el recorrido entero de cada capitulo, sin teletransportes. Una cuesta sin marcar es una pared para el motor de campana.
+        [Coherencia("SAL-A-PIE-01")]
+        static List<string> SalAPie()
+        {
+            var f = new List<string>();
+            for (int cap = 1; cap <= ModoZombi.CantidadDeCapitulos; cap++)
+            {
+                int capitulo = cap;
+                f.AddRange(SalConCapitulo((n, g) =>
+                {
+                    var rampas = SalNegraDirector.MarcarRampas(n);
+                    if ((capitulo == 3 || capitulo == 7) && rampas.Count == 0) g.Add($"capitulo {capitulo}: su rampa no quedo marcada");
+                    var s = n.Supervivientes[0].Cuerpo;
+                    foreach (var r in rampas)
+                    {
+                        var eje = r.arriba - r.abajo; eje.y = 0f; float largo = eje.magnitude; eje.Normalize();
+                        foreach (var p in n.GetComponentsInChildren<PuertaZombi>(true)) { p.Poner(true); for (int i = 0; i < 80; i++) p.Paso(0.1f); }
+                        s.transform.position = r.abajo - eje * 1.2f + Vector3.up * SoldierMotor.PivoteSobrePiso;
+                        Physics.SyncTransforms();
+                        float t = 0f, meta = r.alturaDelFinal + SoldierMotor.PivoteSobrePiso;
+                        while (t < 8f && Vector3.Dot(s.transform.position - r.abajo, eje) < largo + 0.8f) { s.Motor.Move(eje, 0.033f); s.Motor.TickVertical(0.033f); Physics.SyncTransforms(); t += 0.033f; }
+                        if (Mathf.Abs(s.transform.position.y - meta) > 0.4f || t >= 8f) g.Add($"capitulo {capitulo}: caminando no se sube la rampa (queda en y {s.transform.position.y:0.0}, tiene que llegar a {meta:0.0}, a {Vector3.Dot(s.transform.position - r.abajo, eje):0.0} de {largo:0.0} m)");
+                    }
+                }, cap));
+            }
+            return f;
+        }
 
         // Los companeros van adonde los necesita el puzle, auxilian y entran al refugio con las ordenes de siempre.
         [Coherencia("SAL-COMPANEROS-01")]
