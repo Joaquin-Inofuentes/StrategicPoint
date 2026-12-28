@@ -1,4 +1,3 @@
-using SP.UI;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -18,6 +17,7 @@ namespace SP.Ambiente
 
         public static HudAmbiente Crear(Transform padre, Camera camara)
         {
+            Precalentar();
             var go = new GameObject("HudAmbiente", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             go.transform.SetParent(padre, false);
             var h = go.AddComponent<HudAmbiente>();
@@ -82,7 +82,33 @@ namespace SP.Ambiente
             if (!mayusculas.TryGetValue(s, out var m)) mayusculas[s] = m = s.ToUpperInvariant().Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U');
             return m;
         }
-        readonly System.Text.StringBuilder texto = new System.Text.StringBuilder(128);
+        // A08: cada texto con numero o nombre se crea una vez y se reusa (presupuesto: 0 bytes por cuadro).
+        static readonly System.Collections.Generic.Dictionary<int, string> cargas = new System.Collections.Generic.Dictionary<int, string>();
+        static readonly System.Collections.Generic.Dictionary<int, string> vientos = new System.Collections.Generic.Dictionary<int, string>();
+        static readonly System.Collections.Generic.Dictionary<string, string> usos = new System.Collections.Generic.Dictionary<string, string>();
+        static readonly string[] Rumbos = { "DE ESPALDA", "DE FRENTE", "HACIA LA DERECHA >>>", "<<< HACIA LA IZQUIERDA" };
+
+        static string Carga(int balas)
+        {
+            if (!cargas.TryGetValue(balas, out var s)) cargas[balas] = s = balas + " / " + JugadorAmbiente.Cargador;
+            return s;
+        }
+        static string Aire(int kmh, int rumbo)
+        {
+            if (!vientos.TryGetValue(kmh * 4 + rumbo, out var s)) vientos[kmh * 4 + rumbo] = s = "VIENTO " + kmh + " KM/H " + Rumbos[rumbo];
+            return s;
+        }
+        // Las tablas de municion y viento se arman al crear el HUD: la primera vez de cada valor no cae en plena partida.
+        static void Precalentar()
+        {
+            for (int b = 0; b <= JugadorAmbiente.Cargador; b++) Carga(b);
+            for (int k = 0; k <= 160; k++) for (int r = 0; r < Rumbos.Length; r++) Aire(k, r);
+        }
+        static string Usar(string cosa)
+        {
+            if (!usos.TryGetValue(cosa, out var s)) usos[cosa] = s = Mayus("Mantener E: " + cosa);
+            return s;
+        }
 
         public void Golpe(float f) => golpe = Mathf.Min(0.5f, golpe + f);
 
@@ -94,8 +120,7 @@ namespace SP.Ambiente
             vida.rectTransform.sizeDelta = new Vector2(260f * f, 16f);
             vida.color = f > 0.4f ? new Color(0.35f, 0.9f, 0.4f) : new Color(1f, 0.3f, 0.2f);
             dano.color = new Color(0.7f, 0f, 0f, golpe * 0.6f + (f < 0.3f ? 0.12f : 0f));
-            texto.Clear(); if (j.Recargando > 0f) texto.Append("RECARGANDO..."); else texto.Num(j.Balas).Append(" / ").Num(JugadorAmbiente.Cargador);
-            TextoSinBasura.Poner(estado, texto);
+            estado.text = j.Recargando > 0f ? "RECARGANDO..." : Carga(j.Balas);
             bool jugando = n.Estado == EstadoAmbiente.Jugando;
             objetivo.text = jugando ? Mayus(n.TextoDelObjetivo()) : "";
             fondoObjetivo.enabled = jugando;
@@ -105,8 +130,8 @@ namespace SP.Ambiente
             if (w.magnitude > 1f)
             {
                 float ang = Vector3.SignedAngle(Quaternion.Euler(0f, j.Rumbo, 0f) * Vector3.forward, w, Vector3.up);
-                string hacia = Mathf.Abs(ang) < 45f ? "de espalda" : Mathf.Abs(ang) > 135f ? "de frente" : ang > 0f ? "hacia la derecha >>>" : "<<< hacia la izquierda";
-                texto.Clear().Append("VIENTO ").Num(Mathf.RoundToInt(w.magnitude * 3.6f)).Append(" KM/H ").Append(Mayus(hacia)); TextoSinBasura.Poner(viento, texto);
+                int hacia = Mathf.Abs(ang) < 45f ? 0 : Mathf.Abs(ang) > 135f ? 1 : ang > 0f ? 2 : 3;
+                viento.text = Aire(Mathf.RoundToInt(w.magnitude * 3.6f), hacia);
             }
             else viento.text = "";
             if (!jugando) viento.text = "";
@@ -117,9 +142,8 @@ namespace SP.Ambiente
             mira.enabled = jugando;
             velo.color = new Color(0f, 0f, 0f, jugando ? 0f : 0.45f);
             grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? "MISION CUMPLIDA" : "CAISTE";
-            sub.text = !jugando ? (n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
-                : u != null ? "Mantener E: " + u.Texto : "";
-            sub.text = Mayus(sub.text);
+            sub.text = !jugando ? Mayus(n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
+                : u != null ? Usar(u.Texto) : "";
         }
     }
 }

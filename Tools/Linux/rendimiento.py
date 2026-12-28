@@ -2,7 +2,9 @@
 """Plan §13: mide el commit base y HEAD en la misma maquina y en la misma corrida, para que la maquina no cuente.
 
 La base es el commit anotado en Docs/FASE_TOTAL/rendimiento_base.tsv ("# commit <sha>"), en un worktree aparte (Logs/rend_base), medido
-con la misma herramienta que HEAD. Por escena: mediana de 3 pasadas cortas; las que superen +10 % se repiten completas (3 de 600 cuadros).
+con la misma herramienta que HEAD. Por escena: mediana de 3 pasadas cortas; las que superen +10 % se repiten completas, 10 pares de 600
+cuadros (con 3, una escena sin cambios salia roja entre 3 % y 18 % de las veces; medido por rendimiento). Se alterna quien va primero.
+Reanudable: repetir la orden sobre los mismos commits conserva las pasadas terminadas.
 Deja Logs/rendimiento/{base.tsv,resumen.tsv,medido.txt}; el umbral (+15 % de mediana, p95 16 ms) lo juzga TOT-REN-MEDIANA.
 Uso: rendimiento.py [--escenas a,b]   (--escenas acota para probar)
 """
@@ -19,6 +21,7 @@ ARBOL_BASE = os.path.join(RAIZ, "Logs", "rend_base")
 SALIDA = os.path.join(RAIZ, "Logs", "rendimiento")
 CON_PANTALLA = ["dominio", "bruma", "bandera_rio", "bandera_cantera"]   # con -nographics el editor cae con SIGSEGV
 CORTA, COMPLETA, SOSPECHA = 200, 600, 1.10
+PARES_CORTOS, PARES_COMPLETOS = 3, 10
 fallas = []
 
 
@@ -70,6 +73,9 @@ def leer(ruta):
 def pasada(arbol, escenas, nombre, cuadros):
     """Una pasada de MedirEscenas sobre 'arbol'; devuelve {escena: (p50, p95)}."""
     salida = os.path.join(SALIDA, nombre)
+    hecha = leer(os.path.join(salida, "resumen.tsv"))
+    if all(e in hecha for e in escenas):
+        return hecha
     shutil.rmtree(salida, ignore_errors=True)
     tandas = [("", [e for e in escenas if e not in CON_PANTALLA], ["-nographics"], {}),
               ("x", [e for e in escenas if e in CON_PANTALLA], [], {"XVFB": "1"})]
@@ -97,18 +103,20 @@ def preparar_herramienta():
         shutil.copyfile(rel, os.path.join(ARBOL_BASE, rel))
 
 
-def comparar(escenas, cuadros, etiqueta):
-    """3 pasadas alternando base y HEAD (asi la deriva de la maquina les pega a los dos)."""
+def comparar(escenas, cuadros, etiqueta, pares):
+    """Pares base/HEAD seguidos (la deriva de la maquina les pega a los dos), alternando quien va primero."""
     base, head = [], []
-    for n in (1, 2, 3):
-        base.append(pasada(ARBOL_BASE, escenas, "base_%s%d" % (etiqueta, n), cuadros))
-        head.append(pasada(RAIZ, escenas, "head_%s%d" % (etiqueta, n), cuadros))
+    for n in range(1, pares + 1):
+        orden = [(ARBOL_BASE, "base", base), (RAIZ, "head", head)]
+        for arbol, quien, lista in (orden if n % 2 else orden[::-1]):
+            lista.append(pasada(arbol, escenas, "%s_%s%d" % (quien, etiqueta, n), cuadros))
+        print("par %s%d de %d listo" % (etiqueta, n, pares), flush=True)
 
     def juntar(pasadas):
         r = {}
         for e in escenas:
             v = [p[e] for p in pasadas if e in p]
-            if len(v) == 3:   # mediana de los p50 (el +15 %); el peor p95, para que repetir no afloje los 16 ms
+            if len(v) == pares:   # mediana de los p50 (el +15 %); el peor p95, para que repetir no afloje los 16 ms
                 r[e] = (statistics.median(x[0] for x in v), max(x[1] for x in v), "/".join("%.2f" % x[0] for x in v), cuadros)
         return r
     return juntar(base), juntar(head)
@@ -130,15 +138,21 @@ def main():
     escenas = [l.split("\t")[0] for l in filas]
     if "--escenas" in sys.argv:
         escenas = sys.argv[sys.argv.index("--escenas") + 1].split(",")
-    shutil.rmtree(SALIDA, ignore_errors=True)
-    os.makedirs(SALIDA)
+    # Las pasadas sirven solo para el mismo par de commits y las mismas escenas.
+    plan = "%s %s %s" % (git(RAIZ, "rev-parse", "HEAD").strip(), m.group(1), ",".join(escenas))
+    marca = os.path.join(SALIDA, "plan.txt")
+    if not os.path.exists(marca) or open(marca).read() != plan:
+        shutil.rmtree(SALIDA, ignore_errors=True)
+        os.makedirs(SALIDA)
+        with open(marca, "w") as f:
+            f.write(plan)
     preparar_base(m.group(1))
-    base, head = comparar(escenas, CORTA, "c")
+    base, head = comparar(escenas, CORTA, "c", PARES_CORTOS)
     repetir = [e for e in escenas if e in base and e in head and (head[e][0] > base[e][0] * SOSPECHA or head[e][1] > 16)]
     if repetir:
         print("se repiten completas: " + ",".join(repetir), flush=True)
-        b, h = comparar(repetir, COMPLETA, "l")
-        for e in repetir:   # sin las tres completas la escena queda sin medir, no con la corta
+        b, h = comparar(repetir, COMPLETA, "l", PARES_COMPLETOS)
+        for e in repetir:   # sin todas las completas la escena queda sin medir, no con la corta
             base.pop(e)
             head.pop(e)
         base.update(b)

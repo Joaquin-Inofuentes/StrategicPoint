@@ -90,3 +90,13 @@ La hoja de siluetas de las pruebas va a `Logs/`; la versionada se regenera con `
 ## Ajustes guardados (pedido de sub04)
 `BestiarioEnCampana.Activo` y `NeutralesDeBestiario.Activo` se guardan en `PlayerPrefs` (`sp_bestiario_en_sal_negra`,
 `sp_bestiario_en_soldados`), apagados de fábrica; la copia en memoria se relee al entrar a jugar (R4).
+
+## COH-BES-19 inestable (aviso del coordinador)
+Causa: las bestias neutrales podían aparecer detrás de una pared (camino de navegación parcial) y quedarse contra ella; y **qué** bicho salía y
+**dónde** dependía del orden de `ActorRegistry`, que depende de cómo Unity numeró los objetos en esa corrida. Según el orden, tardaba más de
+los 60 s de la prueba. No era un interruptor heredado (la prueba ya corre aislada).
+Arreglo: aparecen solo donde ven al soldado, y se sortea sobre los soldados ordenados por posición. La prueba limpia navegación, enemigos,
+peligros, reserva, adaptativa, sesión, modo dios y ajustes de daño, usa pasos fijos y exige 10 sorteos por escena (antes 1).
+Margen: el más lento tarda 48 s de 60 (`atado` en `SC_Blockout_01`, sorteo 1).
+`porton.sh --rapido`: COH-BES-18/19 en verde; falla solo por `TOT-AMB-COSTO-OLEADA` (de sub12, medida de tiempo, no listada). `-coh COH-`:
+296 OK, 0 fallas. No llegué a reproducir la falla en una corrida completa: reproduje el mecanismo variando el sorteo (2 de 16 a 48–52 s).

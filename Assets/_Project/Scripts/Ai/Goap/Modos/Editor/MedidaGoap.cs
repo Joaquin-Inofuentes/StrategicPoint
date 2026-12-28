@@ -55,6 +55,7 @@ namespace SP.EditorTools
             SessionState.SetBool(Clave, true);
             // -goapdesde N: retoma desde la partida N (cada par de partidas comparte semilla) si el Editor se cayo.
             SessionState.SetInt(Clave + "_partida", int.Parse(Arg("-goapdesde", "0")));
+            FijarPreferencias();
             DominioDesafioMedio();
             EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{Escena}.unity");
             EditorApplication.isPlaying = true;
@@ -62,6 +63,59 @@ namespace SP.EditorTools
 
         // El "piloto medio" de la banda de equilibrio.
         static void DominioDesafioMedio() => AjustesDePartida.Dificultad = NivelDificultad.Medio;
+
+        // Las preferencias del Editor quedan guardadas entre corridas: las que cambian como se juega se borran (= valor de
+        // fabrica) antes de medir, se imprimen y al salir vuelven a como estaban.
+        static string[] Enteras => new[]
+        {
+            SP.Adaptativa.Adaptacion.Clave, "sp_dificultad_v2", AjustesDePartida.ClaveDeDificultad, AjustesDePartida.ClaveDeMeta,
+            AjustesDePartida.ClaveDeMinutos, SP.Bestiario.BestiarioEnCampana.Clave, SP.Bestiario.NeutralesDeBestiario.Clave,
+            InterruptorGoap.Preferencia, SP.Ambiente.ClimaEnModos.Clave("SC_Nivel3"), SP.Ambiente.TormentaDeCuenca.Clave,
+        };
+        static readonly string[] Decimales = { "ajuste_dano_propio", "ajuste_dano_enemigo" };
+
+        static void FijarPreferencias()
+        {
+            foreach (var k in Enteras) Guardar(k, PlayerPrefs.HasKey(k) ? PlayerPrefs.GetInt(k).ToString(CultureInfo.InvariantCulture) : "");
+            foreach (var k in Decimales) Guardar(k, PlayerPrefs.HasKey(k) ? PlayerPrefs.GetFloat(k).ToString("R", CultureInfo.InvariantCulture) : "");
+            PlayerPrefs.Save();
+        }
+
+        static void Guardar(string k, string v)
+        {
+            SessionState.SetString(Clave + k, v);
+            Debug.Log($"[Medida] preferencia {k}: habia '{v}', se mide de fabrica");
+            PlayerPrefs.DeleteKey(k);
+        }
+
+        static void RestaurarPreferencias()
+        {
+            foreach (var k in Enteras)
+            {
+                var v = SessionState.GetString(Clave + k, "");
+                if (v.Length == 0) PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetInt(k, int.Parse(v, CultureInfo.InvariantCulture));
+            }
+            foreach (var k in Decimales)
+            {
+                var v = SessionState.GetString(Clave + k, "");
+                if (v.Length == 0) PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetFloat(k, float.Parse(v, CultureInfo.InvariantCulture));
+            }
+            PlayerPrefs.Save();
+        }
+
+        // La semilla y el paso fijo se ponen antes de que la escena despierte, no despues del primer cuadro.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void SembrarAlArrancar()
+        {
+            if (SessionState.GetBool(Clave, false)) Sembrar(SessionState.GetInt(Clave + "_partida", 0));
+        }
+
+        static void Sembrar(int cual)
+        {
+            UnityEngine.Random.InitState(1000 + cual / 2);
+            Time.captureDeltaTime = 0.05f;
+            InterruptorGoap.Forzado = ConFotos || cual % 2 == 0;
+        }
 
         [InitializeOnLoadMethod]
         static void Enganchar()
@@ -115,7 +169,6 @@ namespace SP.EditorTools
             planes = ActivadorGoap.PlanesRegistrados;
             fase = -1; forzadas = 0;
             limiteReal = EditorApplication.timeSinceStartup + 900;
-            UnityEngine.Random.InitState(Semilla);
             oidos.Add(EventBus.Instance.Subscribe<DamageTakenEvent>(e =>
             {
                 var s = Por(e.TargetId);
@@ -187,13 +240,14 @@ namespace SP.EditorTools
             RelojDeJuego.PedirEscala(1f);
             ServicioGoap.Reiniciar();
             ActivadorGoap.Reiniciar();
-            InterruptorGoap.Forzado = GoapEnEsta;
+            Sembrar(partida);
             SceneManager.LoadScene(Escena);
         }
 
         static void Salir(int codigo)
         {
             SessionState.SetBool(Clave, false);
+            RestaurarPreferencias();
             EditorApplication.update -= Paso;
             EditorApplication.Exit(codigo);
         }

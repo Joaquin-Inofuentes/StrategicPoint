@@ -102,6 +102,13 @@ namespace SP.Sonido
 
     public static class SonidosDeAmbiente
     {
+        // La primera vez que suena, cada sonido se sintetiza (decenas de KB): se hace al armar el nivel y no en plena partida.
+        public static void Precalentar()
+        {
+            foreach (var s in new[] { SonidoTotal.AvisoHuracan, SonidoTotal.AvisoHelicoptero, SonidoTotal.AvisoTornado, SonidoTotal.Interaccion, SonidoTotal.Victoria, SonidoTotal.Derrota })
+                SintesisTotal.Clip(s);
+        }
+
         public static void Huracan() => AudioTotal.Tocar(SonidoTotal.AvisoHuracan, 0.9f);
         public static void Helicoptero(Vector3 marcado) => AudioTotal.TocarEn(SonidoTotal.AvisoHelicoptero, marcado, 0.8f, 110f);
         public static void Interaccion(Vector3 donde) => AudioTotal.TocarEn(SonidoTotal.Interaccion, donde, 0.7f, 40f);

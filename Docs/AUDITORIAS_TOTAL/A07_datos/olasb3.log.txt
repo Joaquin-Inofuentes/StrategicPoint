@@ -1,0 +1,37 @@
+[video 00:00.000] [juego 0.00s] [Log] [BOT] Audio offline=True 48000 Hz 2 canales
+[video 00:00.000] [juego 0.00s] [Log] [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[video 00:00.000] [juego 0.00s] [Log] Couldn't find a readme
+[video 00:00.000] [juego 0.00s] [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <fe1d7a670f4f4d078f963f4439913bcb>:0)
+UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:351)
+System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <ada5ca24c2414cbb9aa0f67c3255a013>:0)
+System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <ada5ca24c2414cbb9aa0f67c3255a013>:0)
+UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:325)
+UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:428)
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:50)
+
+[video 00:00.000] [juego 3.17s] [Log] [BOT] Cargando SC_ZombiOlas_Represa
+[video 00:00.000] [juego 3.25s] [Log] [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[video 00:00.000] [juego 13.83s] [Log] [Zombis] vestuario olas_represa: 5216 piezas en 45 mallas
+[video 00:00.000] [juego 13.83s] [Log] [FLUJO] [Zombis] supervivencia en Represa, semilla 18427005
+[video 00:00.000] [juego 13.83s] [Log] [BOT] Supervivencia en Represa
+[video 00:00.000] [juego 13.83s] [Log] [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[video 00:00.000] [juego 25.33s] [Log] [BOT] Ola ola 1 (chapas 15, bajas 0, reanimados 0, compras 1)
+[video 00:00.000] [juego 35.58s] [Log] [BOT] Preparacion ola 1 (chapas 48, bajas 11, reanimados 0, compras 1)
+[video 00:00.000] [juego 46.08s] [Log] [BOT] Ola ola 2 (chapas 3, bajas 11, reanimados 0, compras 2)
+[video 00:00.000] [juego 71.67s] [Log] [BOT] Preparacion ola 2 (chapas 53, bajas 27, reanimados 0, compras 2)
+[video 00:00.000] [juego 79.67s] [Log] [BOT] Ola ola 3 (chapas 8, bajas 27, reanimados 0, compras 3)
+[video 00:00.000] [juego 99.67s] [Log] [BOT] Preparacion ola 3 (chapas 81, bajas 49, reanimados 0, compras 3)
+[video 00:00.000] [juego 108.58s] [Log] [BOT] Ola ola 4 (chapas 36, bajas 49, reanimados 0, compras 4)
+[video 00:00.000] [juego 135.17s] [Log] [BOT] Preparacion ola 4 (chapas 126, bajas 76, reanimados 0, compras 4)
+[video 00:00.000] [juego 143.67s] [Log] [BOT] Ola ola 5 (chapas 96, bajas 76, reanimados 0, compras 5)
+[video 00:00.000] [juego 173.58s] [Log] [BOT] Preparacion ola 5 (chapas 243, bajas 109, reanimados 0, compras 5)
+[video 00:00.000] [juego 202.67s] [Log] [BOT] Ola ola 6 (chapas 163, bajas 109, reanimados 0, compras 9)
+[video 00:00.000] [juego 244.08s] [Log] [BOT] Preparacion ola 6 (chapas 293, bajas 147, reanimados 0, compras 9)
+[video 00:00.000] [juego 252.67s] [Log] [BOT] Ola ola 7 (chapas 13, bajas 147, reanimados 0, compras 11)
+[video 00:00.000] [juego 312.50s] [Log] [BOT] Preparacion ola 7 (chapas 172, bajas 192, reanimados 0, compras 11)
+[video 00:00.000] [juego 320.17s] [Log] [BOT] Ola ola 8 (chapas 152, bajas 192, reanimados 0, compras 12)
+[video 00:00.000] [juego 387.83s] [Log] [BOT] Preparacion ola 8 (chapas 328, bajas 242, reanimados 0, compras 12)
+[video 00:00.000] [juego 413.83s] [Log] [BOT] Ola ola 9 (chapas 238, bajas 242, reanimados 0, compras 16)
