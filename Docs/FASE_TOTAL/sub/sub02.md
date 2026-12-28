@@ -47,11 +47,9 @@ Reposición de la escuadra, cantidad en los asaltos, bajada más rápida y aviso
 
 Enganche nuevo en otro módulo: `Niveles/Asalto.cs`, en `Tick` (cantidad por oleada = `Adaptacion.Escalar`; apagada no cambia nada).
 
-## Verificado
+## Verificado (cuarta vuelta, sobre claude/coord-total 7f3a03f2)
 
-- Coherencia completa: 390 OK y 3 fallas: `TOT-DDA-ACERCA`, `TOT-DDA-BANDA` (mías, a la vista) y `TOT-BES-RESPUESTA` (bestiario, otro módulo; no la toqué).
-- Suite `HeadlessTestRunner.RunAll`: pasa.
-- `verificar_estatico.py`: 1 problema, `falta-meta Operacion/Editor/LucesPorNivel.cs` (otro módulo).
-- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas con este controlador); ESTABLE y JUSTA-OLAS juegan olas reales.
-- El enganche del MOBA se probó en el Editor (`TOT-DDA-MOBA`), no en una partida en Play.
-- Aparte: `COH-NIV-N3-05` deja `AiBrain.IAPausada`, coberturas y zonas puestas para las pruebas siguientes.
+- Coherencia completa: 499 OK y 13 fallas. Mías: `TOT-DDA-BANDA` y `TOT-DDA-JUSTA` (Dominio). Ajenas: `TOT-BES-RESPUESTA` y 10 `TOT-REN-*` (leen una medición guardada; no las toqué ni volví a medir rendimiento).
+- Suite `HeadlessTestRunner.RunAll`: pasa. `verificar_estatico.py`: pasa.
+- ACERCA, BANDA y JUSTA leen `dda_campana.tsv` (180 partidas, cada combinación en su proceso).
+- El aviso en pantalla y la reposición se probaron en batch (`TOT-DDA-REPOSICION` y el calibrador), no mirando una partida con ventana. No medí el costo por cuadro con la adaptativa prendida.
