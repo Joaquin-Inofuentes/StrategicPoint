@@ -305,7 +305,9 @@ namespace SP.EditorTools
             if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
                 meta = mision.Civil.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
-            bool llego = plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
+            // En la colina de N5 hay que estar a la altura de la antena (el juego pide 2,5 m): llegar "en el plano" desde una terraza de abajo no vale.
+            bool aLaAltura = !(nivel is Nivel5_LaAntena) || Mathf.Abs(meta.y - yo.transform.position.y) <= 2.5f;
+            bool llego = aLaAltura && plano.magnitude <= (fase == "N4/vigias" ? 1.6f : 2.2f);
             bool aTiroDeUso = plano.magnitude <= AlcanceDeUso;
             OperacionTerminal.PruebaMantenerE = aTiroDeUso;
             var puente = nivel as Nivel3_PuenteCortado;

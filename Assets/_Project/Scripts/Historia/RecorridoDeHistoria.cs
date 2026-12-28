@@ -157,10 +157,16 @@ namespace SP.Historia
 
         void EscribirRegistro()
         {
-            if (!Application.isEditor) return;
+            if (!Application.isEditor || Soloestos != null) return;   // una corrida parcial no pisa el registro de la campana
             var t = new StringBuilder("# huella\t" + Huella() + "\n");
             foreach (var par in resultados) t.Append(par.Key).Append('\t').Append(par.Value).Append('\n');
             File.WriteAllText(Path.Combine(Application.dataPath, "..", Registro), t.ToString());
+        }
+
+        // "-capitulos n5,tutorial": juega solo esos, para reproducir una falla sin recorrer la campana entera.
+        static string[] Soloestos
+        {
+            get { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-capitulos"); return i >= 0 && i + 1 < a.Length ? a[i + 1].Split(',') : null; }
         }
 
         static bool Victoria()
@@ -212,6 +218,7 @@ namespace SP.Historia
             if (antena == null || yo == null) return;
             int vivos = SP.Core.ActorRegistry.CountAlive(SP.Combat.TeamId.Player);
             var meta = antena.PuntoObjetivo(); var p = yo.transform.position;
+            Anotar($"{n}: en {p} meta {meta}");
             Anotar($"{n}: t={segundos:0}s fase={antena.Clave} transmision={antena.Transmision:0}/{SP.Niveles.Nivel5_LaAntena.SegundosDeTransmision:0} generadorCaido={antena.GeneradorCaido} " +
                 $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
         }
@@ -287,6 +294,7 @@ namespace SP.Historia
 
             foreach (var c in GuionDeCampana.Capitulos)
             {
+                if (Soloestos != null && Array.IndexOf(Soloestos, c.Id) < 0) continue;
                 string n = c.Numero.ToString("00") + "_" + c.Id, destino = c.Escenas[0];
                 SP.Core.SceneLoader.Cargar(destino);
                 yield return Escena(n + "_1_entrada", c.Id, Momento.Antes);
