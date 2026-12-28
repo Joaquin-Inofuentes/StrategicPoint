@@ -37,7 +37,7 @@ namespace SP.Campana
         public static bool EsAdulto(FichaCivil f) => f.Edad != "nino" && f.Edad != "adolescente";
     }
 
-    // Puebla el mapa de la mision con lo que ya existe (civiles, fauna y efectos). Es escenografia: no cuenta para ningun objetivo ni viaja por la red.
+    // Puebla el mapa de la mision con lo que ya existe (civiles, fauna y efectos). Es escenografia: no cuenta para ningun objetivo.
     // La gente espera detras de la base propia, del lado opuesto al frente; la fauna, a los costados.
     public sealed class PobladorDeMision : MonoBehaviour
     {
@@ -62,7 +62,8 @@ namespace SP.Campana
         {
             yield return null; yield return null;   // la escuadra ya esta parada
             var azar = new System.Random(mision.Numero * 7919 + 17);
-            foreach (var paso in Poblar(azar)) yield return paso;   // de a uno por cuadro: sin tiron al arrancar
+            // En co-op los seres los crea y los mueve el anfitrion; el humo y el aire son de cada maquina.
+            if (SP.Red.Sesion.TengoAutoridad) foreach (var paso in Poblar(azar)) yield return paso;   // de a uno por cuadro: sin tiron al arrancar
             Humear(azar);
             Ambientar();
         }
