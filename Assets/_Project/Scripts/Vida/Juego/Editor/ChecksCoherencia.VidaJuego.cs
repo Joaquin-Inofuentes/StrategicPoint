@@ -143,16 +143,19 @@ namespace SP.EditorTools
                 if (n <= 0 || n > FaunaDeNivel.Densidad["SC_Zombi_N4"]) f.Add("N4 poblo " + n + " (tope " + FaunaDeNivel.Densidad["SC_Zombi_N4"] + ")");
                 foreach (var a in fauna.Animales)
                 {
-                    if (!a.GetComponent<CapsuleCollider>().isTrigger) { f.Add(a.Ficha.Id + ": capsula solida"); break; }
+                    // Sin colision activa no la ve ninguna consulta del juego, tampoco las que miran triggers: no puede mover el balance.
+                    if (a.GetComponentsInChildren<Collider>().Any(x => x.enabled)) { f.Add(a.Ficha.Id + ": colision encendida"); break; }
+                    if (SP.Core.ActorRegistry.All.Any(x => x != null && x.gameObject == a.gameObject)) { f.Add(a.Ficha.Id + ": esta en el registro de actores"); break; }
                     if (a.Ficha.Reaccion == "embiste" || a.Ficha.Reaccion == "ataca") { f.Add(a.Ficha.Id + ": especie que carga o ataca"); break; }
                 }
                 if (n > 0)
                 {
                     var victima = fauna.Animales[0];
                     Physics.SyncTransforms();
-                    var c = victima.GetComponent<CapsuleCollider>().bounds.center;
+                    var c = victima.transform.TransformPoint(victima.GetComponent<CapsuleCollider>().center);
                     if (!Vision.Libre(c + Vector3.left * 3f, c + Vector3.right * 3f) && previa.vertices.Length == 0) f.Add("un animal tapa la vista");
-                    if (Physics.Raycast(c + Vector3.up * 5f, Vector3.down, out var h, 6f, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<AnimalVida>() != null) f.Add("un animal frena las balas");
+                    if (Physics.Raycast(c + Vector3.up * 5f, Vector3.down, out var h, 6f, ~0, QueryTriggerInteraction.Collide) && h.collider.GetComponentInParent<AnimalVida>() != null) f.Add("el apuntado ve un animal");
+                    if (Physics.OverlapSphere(c, 1f, ~0, QueryTriggerInteraction.Collide).Any(x => x.GetComponentInParent<AnimalVida>() != null)) f.Add("una consulta de area ve un animal");
                     int antes = victima.Vida.Current;
                     fauna.Tiro(null, c + Vector3.left * 3f, c + Vector3.right * 3f);
                     if (victima.Vida.Current >= antes) f.Add("el tiro que lo cruza no lo hiere");
@@ -161,6 +164,36 @@ namespace SP.EditorTools
                     if (escena.Value > FaunaDeNivel.MaxActivos) f.Add(escena.Key + " pasa el tope");
             }
             finally { Object.DestroyImmediate(go); malla.Remove(); }
+            return f;
+        }
+
+        // Banda jugable de La Plaga (10 semillas por lugar): todos los capitulos terminan, como mucho 4 caidas y 0,5 derrotas
+        // por partida, y cada arena llega a las 10 olas en 7 de 10 o mas. El primer ajuste (arenas 4/4/7) no la cumplia.
+        [Coherencia("TOT-VIDAJ-PLAGA-BANDA con La Plaga capitulos y arenas quedan en una banda jugable")]
+        static List<string> VidajBanda()
+        {
+            var f = new List<string>();
+            ConPreferencias(() =>
+            {
+                PlagaEnJuego.Activa = true;
+                int caidas = 0, derrotas = 0, partidas = 0;
+                for (int c = 1; c <= ModoZombi.CantidadDeCapitulos; c++)
+                    for (int s = 1; s <= 10; s++)
+                    {
+                        var r = PartidaConPlaga(c, s);
+                        partidas++; caidas += r.caidas; derrotas += r.derrotas;
+                        if (!r.termino) f.Add($"capitulo {c} semilla {s}: no termino");
+                    }
+                if (caidas > 4f * partidas) f.Add($"caidas {caidas} en {partidas} partidas (banda: 4 por partida)");
+                if (derrotas > 0.5f * partidas) f.Add($"derrotas {derrotas} en {partidas} partidas (banda: 0,5 por partida)");
+                foreach (var id in new[] { "Estacion", "Playa", "Represa" })
+                {
+                    int ganadas = 0;
+                    for (int s = 1; s <= 10; s++) if (OlasConPlaga(id, s, AutoPartidaOlas.Olas).termino) ganadas++;
+                    if (ganadas < 7) f.Add($"{id}: {ganadas}/10 llegan a {AutoPartidaOlas.Olas} olas (banda: 7)");
+                }
+                Debug.Log($"[VidaJuego] banda: caidas {caidas} derrotas {derrotas} en {partidas} partidas");
+            }, PlagaEnJuego.Clave);
             return f;
         }
 

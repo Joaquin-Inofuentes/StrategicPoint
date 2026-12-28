@@ -68,7 +68,9 @@ namespace SP.Vida.Plaga
             Pagina(0);
         }
 
-        void Rotular() => interruptor.text = "EN OLAS Y EN SAL NEGRA: " + (PlagaEnJuego.Activa ? "SI" : "NO");
+        // Con la dificultad adaptativa la Plaga no suma en olas (se vuelve injusto): el rotulo lo dice.
+        void Rotular() => interruptor.text = !PlagaEnJuego.Activa ? "EN OLAS Y EN SAL NEGRA: NO"
+            : SP.Adaptativa.Adaptacion.Activada ? "EN SAL NEGRA: SI · EN OLAS: NO (DIFICULTAD ADAPTATIVA)" : "EN OLAS Y EN SAL NEGRA: SI";
 
         void Pagina(int p)
         {

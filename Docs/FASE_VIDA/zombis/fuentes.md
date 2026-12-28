@@ -8,7 +8,7 @@ Rediseñados por A11-12 (copiaban la mecanica y la respuesta de enemigos de un j
 ZOM-31 (lengua que inmoviliza), ZOM-45 (bilis que manda la horda) y ZOM-47 (carga que se lleva a la victima).
 
 Pendiente de una mirada mas: ZOM-11, 44, 49, 57 y 58 son ideas muy extendidas en el genero; se dejaron porque no se identificaron
-con un enemigo concreto de un solo juego. `atlas_60.jpg`, `video_60.mp4` y `play.tsv` son anteriores al rediseño (nombres viejos).
+con un enemigo concreto de un solo juego. `atlas_60.jpg`, `video_60.mp4` y `play.tsv` estan regenerados despues del rediseño.
 
 | codigo | nombre | idea de partida | rasgo propio |
 |---|---|---|---|

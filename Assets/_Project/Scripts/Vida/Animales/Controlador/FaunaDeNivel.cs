@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 namespace SP.Vida.Fauna
 {
     // Puebla un nivel con fauna de su bioma. Encendida de fabrica (Configuraciones > CONTENIDO > FAUNA; -fauna la fuerza).
-    // Es paisaje: sus capsulas son triggers, asi no frenan balas, pasos ni la vista de la IA; en zombis el tiro del superviviente las hiere igual.
+    // Es paisaje: sus capsulas quedan apagadas, asi ninguna consulta de fisica la ve (ni balas, ni apuntado, ni ordenes, ni la IA);
+    // en zombis el tiro del superviviente la hiere igual porque Tiro() calcula el cruce por su cuenta.
     public sealed class FaunaDeNivel : MonoBehaviour
     {
         public const int MaxActivos = 40;
@@ -80,15 +81,23 @@ namespace SP.Vida.Fauna
         void OnDisable() { if (Actual == this) Actual = null; }
         public static void TiroDeZombis(SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta) { if (Actual != null) Actual.Tiro(quien, desde, hasta); }
 
+        // El tiro pasa a menos de un radio del medio del animal: la bala no se frena, pero lo hiere.
+        public static bool Cruza(AnimalVida a, Vector3 desde, Vector3 hasta)
+        {
+            var c = a.GetComponent<CapsuleCollider>();
+            var centro = a.transform.TransformPoint(c.center);
+            var tramo = hasta - desde;
+            float k = tramo.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector3.Dot(centro - desde, tramo) / tramo.sqrMagnitude) : 0f;
+            return (desde + tramo * k - centro).magnitude <= Mathf.Max(c.radius, c.height * 0.35f);
+        }
+
         public void Tiro(SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta)
         {
             foreach (var a in Animales)
             {
                 if (a == null || !a.Vida.IsAlive) continue;
                 if ((a.transform.position - desde).sqrMagnitude <= AnimalVida.OidoDeDisparo * AnimalVida.OidoDeDisparo) a.Estimular(Estimulo.Disparo, desde, 1f);
-                var col = a.GetComponent<CapsuleCollider>();   // trigger: la bala no se frena, pero si lo cruza lo hiere
-                var tiro = hasta - desde;
-                if (col.enabled && col.Raycast(new Ray(desde, tiro.normalized), out _, tiro.magnitude)) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
+                if (Cruza(a, desde, hasta)) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
             }
         }
 
@@ -127,7 +136,7 @@ namespace SP.Vida.Fauna
                     var go = fabrica.Crear(f.Id, h.position, Quaternion.Euler(0f, azar.Next(360), 0f), transform);
                     if (go == null) break;
                     var a = go.GetComponent<AnimalVida>();
-                    go.GetComponent<CapsuleCollider>().isTrigger = true;
+                    go.GetComponent<CapsuleCollider>().enabled = false;
                     a.Salto = 4;
                     if (lider == null) lider = a; else { a.Lider = lider; a.Puesto = new Vector3((i % 2 == 0 ? 1f : -1f) * i * 0.8f, 0f, -i * 0.9f); }
                     Animales.Add(a);
