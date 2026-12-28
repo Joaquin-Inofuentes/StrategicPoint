@@ -18,16 +18,20 @@ namespace SP.EditorTools
     public static partial class ChecksCoherencia
     {
         const float PasoDeArena = 0.1f, DisparoCada = 0.3f, SegundosDeArena = 75f;
-        // Dos juegos de arenas. SELECCION es la que se uso para elegir las respuestas y las mecanicas; VALIDACION no se uso para elegir nada y de
-        // ella sale el conteo oficial (D2 y D3): otras distancias, barricada, columna y ronda en espejo, y otra semilla.
+        // Juegos de arenas. Con SELECCION, SELECCION2 y SELECCION3 se eligen respuestas y mecanicas. VALIDACION no se usa para elegir nada y de ella
+        // sale el conteo oficial (D2 y D3): otras distancias, barricada y columna en otro lugar, y otra semilla. Una validacion ya vista pasa a
+        // seleccion (2 fue validacion y dio 100 de 112; 3 dio 88 de 112); la siguiente queda fijada en un commit anterior a medirla.
         sealed class Juego
         {
             public float[] Distancias; public float Lado; public int Semilla;
+            public Vector2 Pilar = new Vector2(2.5f, 3.5f), Barrera = new Vector2(-1f, 5.5f);   // (x, z); x se espeja con Lado
         }
         static readonly Juego Seleccion = new Juego { Distancias = new[] { 3f, 9f, 16f }, Lado = 1f, Semilla = 0 };
-        static readonly Juego Validacion = new Juego { Distancias = new[] { 6f, 11f, 17f }, Lado = -1f, Semilla = 41 };
+        static readonly Juego Seleccion2 = new Juego { Distancias = new[] { 6f, 11f, 17f }, Lado = -1f, Semilla = 41 };
+        static readonly Juego Seleccion3 = new Juego { Distancias = new[] { 5f, 12f, 15f }, Lado = -1f, Semilla = 97, Pilar = new Vector2(3f, 2.5f), Barrera = new Vector2(-0.5f, 7f) };
+        static readonly Juego Validacion = new Juego { Distancias = new[] { 4f, 10f, 18f }, Lado = 1f, Semilla = 173, Pilar = new Vector2(2f, 4.5f), Barrera = new Vector2(-2f, 6f) };
         static Juego juego = Seleccion;
-        static Vector3 Columna => new Vector3(2.5f * juego.Lado, 0f, 3.5f);   // el reparo de la arena, igual para los dos bots
+        static Vector3 Columna => new Vector3(juego.Pilar.x * juego.Lado, 0f, juego.Pilar.y);   // el reparo de la arena, igual para los dos bots
 
         struct Resultado
         {
@@ -65,7 +69,7 @@ namespace SP.EditorTools
             using (var s = new Sala(raiz =>
             {
                 Obstaculo(raiz, Columna + Vector3.up * 1.5f, new Vector3(1.2f, 3f, 1.2f));
-                Obstaculo(raiz, new Vector3(-1f * juego.Lado, 0.55f, 5.5f), new Vector3(5f, 1.1f, 0.4f));
+                Obstaculo(raiz, new Vector3(juego.Barrera.x * juego.Lado, 0.55f, juego.Barrera.y), new Vector3(5f, 1.1f, 0.4f));
             }))
             {
                 s.Semilla = juego.Semilla;
