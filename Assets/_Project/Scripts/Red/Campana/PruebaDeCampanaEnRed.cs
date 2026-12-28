@@ -155,12 +155,14 @@ namespace SP.Red
             int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
             // Sal Negra no se abre a los tiros: el anfitrion juega el capitulo con el bot del modo (fusibles, puertas, refugio) y el invitado pelea al lado.
+            if (Hay("-redprotegidos")) foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player) s.Health.Invulnerable = true;
             bool capitulo = SP.Zombis.SalNegraDirector.Activo != null;
             if (capitulo) { SP.Zombis.SalNegraDirector.Automatica = true; quieto = true; }
             Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f, traer = 0f; int traidos = 0; bool quedan = true;
             // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
+                if (capitulo && SP.Zombis.SalNegraDirector.Activo.Terminado) break;
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
@@ -193,7 +195,9 @@ namespace SP.Red
             if (Hay("-redmandos")) yield return MandosDelAnfitrion();
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
-            suyo = Remoto(1);
+            bool entero = capitulo && SP.Zombis.SalNegraDirector.Activo.Terminado;
+            if (entero) { Hito("CAPITULO ENTERO jugado en cooperativo"); File.WriteAllText(Path.Combine(carpeta, "entero.txt"), ""); }
+            suyo = entero ? null : Remoto(1);
             bool hayLibre = false; foreach (var x in ActorRegistry.All) hayLibre |= Libre(x);
             if (suyo != null && Vivos() > 2)
             {
@@ -299,7 +303,7 @@ namespace SP.Red
                 if (primeroSoy && File.Exists(salir)) { Hito("SALE el invitado"); break; }
                 yield return null;
             }
-            if (primeroSoy) { Ver(cayo, "vio su caida"); Ver(cambio, "siguio jugando despues de caer"); }
+            if (primeroSoy && !File.Exists(Path.Combine(carpeta, "entero.txt"))) { Ver(cayo, "vio su caida"); Ver(cambio, "siguio jugando despues de caer"); }
             Ver(victoria, "recibio la victoria"); Ver(recargo, "siguio la recarga"); Ver(objetivos > 0, "recibio objetivos: " + objetivos);
             if (Coop != null)
             {
