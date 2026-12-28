@@ -56,6 +56,15 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 **RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
 
+**Rendimiento** (`MedirEscenas`, solo CPU, sin GPU; 600 cuadros por escena; en esta máquina Dominio da 5,0 ms de mediana y 8,0 de p95):
+
+| Escena | Mediana (ms) | p95 (ms) |
+|---|---|---|
+| La Libreta, la misión que arranca con más rivales en cada mapa | 3,3 a 3,6 | 4,7 a 7,4 |
+| Sal Negra, capítulos 1, 3 y 6 | 2,4 a 4,0 | 3,1 a 6,8 |
+
+El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
+
 **Bandera, partidas trabadas** (`COH-CTF-04B`, sale de la línea base). En la cantera, con los lados invertidos, 4 de 10 partidas pasaban hasta 427 s sin que
 nadie tocara una bandera. Eran tres causas juntas: un vehículo estacionado encima la volvía intocable; la tropa se quedaba clavada tirándole en vano a ese
 vehículo (con orden de avanzar, ahora lo deja a los 4 s si no le baja la vida: vale para todos los modos); y el atacante a 5 m de la bandera se paraba a pelear.
@@ -67,7 +76,6 @@ Después: 20 partidas con los lados invertidos, la peor espera 41 s, 9 a 11 en v
 
 - `UNI-CAMPANA-03` avanza con teletransporte y daño forzado: quien juega de verdad las misiones es el piloto en Play, que no está en el portón.
 - Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
-- Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
 - Las tres arenas clásicas de olas siguen en el motor viejo: [`ZOMBI.md`](ZOMBI.md).
