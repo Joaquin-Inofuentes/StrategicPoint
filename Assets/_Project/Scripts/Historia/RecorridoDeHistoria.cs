@@ -225,6 +225,21 @@ namespace SP.Historia
                 $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
         }
 
+        // La falla de N5 en la campana: las terrazas dejan de estar. Anota el primer cuadro en que cambian y en que estado quedaron.
+        string colinaAntes;
+        void VigilarColina(string n, float segundos)
+        {
+            if (!n.EndsWith("n5")) return;
+            var estado = string.Join("; ", Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.name.StartsWith("Terraza_") && t.gameObject.scene.IsValid()).Select(t =>
+            {
+                var c = t.GetComponent<Collider>();
+                return $"{t.name} activo={t.gameObject.activeInHierarchy} collider={(c == null ? "no hay" : c.enabled.ToString())} en {t.position} escala {t.lossyScale} padre={(t.parent != null ? t.parent.name : "-")}";
+            }).OrderBy(x => x, StringComparer.Ordinal));
+            if (estado == colinaAntes) return;
+            colinaAntes = estado;
+            Anotar($"{n}: COLINA t={segundos:0.0}s {estado}");
+        }
+
         // Niveles de escuadra: el piloto camina, tira y usa. Nadie fuerza fases ni la victoria.
         IEnumerator Suelo(string n)
         {
@@ -238,6 +253,7 @@ namespace SP.Historia
                 var r = SP.Presentation.GameOutcomeController.Activo;
                 if (r != null && r.IsShowing) break;
                 PilotoDeSuelo(Time.deltaTime);
+                VigilarColina(n, Time.time - inicio);
                 if (Time.time - inicio >= medicion) { medicion += 60f; Medir(n, Time.time - inicio); }
                 if (!vista && RadioVisible()) { vista = true; Anotar($"{n}: la radio tapa: {LoQueTapa()}"); }
                 yield return null;
