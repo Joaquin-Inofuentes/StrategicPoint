@@ -133,7 +133,7 @@ Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas
 
 ## A12: tutoriales jugados (A05-08) y pruebas del plan que faltaban (A02-01)
 **Tutoriales.** `TOT-TUT-02` (estado puesto a mano) **no cambió**. Se suma `TOT-TUT-02B`: exige que `JugarTutoriales` haya cumplido jugando cada paso de 8 modos sobre el commit actual; sin eso da `NO VERIFICADA`. El portón completo juega antes de la coherencia (~5 min). La rápida no juega y saltea la prueba (`coherencia_lentas.txt`). `COH-TUT-JUGADO` prueba la comparación.
-- Medido antes de cablearlo: 47 de 47 pasos en 275 s; `vias` cumple los 7.
+- Medido antes de cablearlo: 51 de 51 pasos en 275 s; `vias` cumple los 7.
 - **Unificación:** RTS y bandera quedan fuera de `TOT-TUT-02B` (Dominio no tiene tutorial). Sus filas en `sub07_jugado.tsv` son las anteriores, sin volver a jugar.
 
 **De las 7 que faltaban:**
@@ -143,3 +143,4 @@ Totales medidos en `porton8`: coherencia 445, `ChecksTotal` 150, 16 rojas, todas
 | `TOT-MOBA-ORIGINAL` | escrita: nombres y carriles iguales a `originalidad_moba.txt` (revisados en A03/A10). No juzga originalidad: hace que un nombre nuevo quede rojo hasta que una auditoría lo revise |
 | `TOT-INT-VIA` | escrita: 6 héroes sobre las vías, 3 semillas; sin piloto arrolla 6, con piloto NORMAL y DIFICIL arrolla 0. No cubre FACIL (no cuida la vía a propósito) |
 | `TOT-INT-CABEZA`, `-VIENTO`, `-MODOS`, `-AVISOS` | **unificación**: dependen de `Enemigos/` (y `-MODOS` además de Dominio). Sin escribir |
+- Medido sobre `21f71f9a`: portón completo OK (2289 s; 51 pasos jugados, `TOT-TUT-02B` verde) y `--rapido` OK (654 s), los dos sin ensuciar el repositorio.
