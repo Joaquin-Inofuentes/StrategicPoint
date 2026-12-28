@@ -40,3 +40,5 @@ La unificación la coordina `session_017qTinJPYCNwHM1SZSHo6Gm`.
 ### Regresión de edición (60 tipos, `reg-edicion`)
 - En verde: ARENA 60/60, DISTINTOS 60/60, ANIM, CATALOGO, CLASES, CONTROL, MVC, POOL, CONTEO.
 - **Fallan:** ARENA-CRUZ, 1 de 3540 (el hecho de `apoyo-06` también lo cumple `mando-06`); COSTO, 64 materiales compartidos (tope 32).
+- **Regresión de Play (60 tipos, mismo código):** 59 OK en `play.tsv`; falla SOL-02 (un pie −9,3 cm). `conteo.txt`: distintos=60, verificados=59.
+  El video de esa corrida no se revisó a ojo. La meta del plan no está cerrada: faltan integración probada, rendimiento, atlas/video finales y portón.
