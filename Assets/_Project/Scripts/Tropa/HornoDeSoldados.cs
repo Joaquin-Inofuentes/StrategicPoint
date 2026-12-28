@@ -41,6 +41,7 @@ namespace SP.Tropa
                 Posar(c, pose);
                 var piel = PielDeSoldado.Vestir(NodosDePose.De(c), clase, null);
                 if (piel == null) return null;
+                piel.Pisa = pose != PoseHorneada.Sentado;
                 piel.Seguir();
                 var m = new Mesh { name = "Horneada_" + clase + "_" + pose, hideFlags = HideFlags.HideAndDontSave };
                 piel.Malla.BakeMesh(m, true);
