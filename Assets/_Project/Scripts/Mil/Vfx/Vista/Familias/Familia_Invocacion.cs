@@ -11,14 +11,14 @@ namespace SP.Mil.Fx.Vista
 
 
         // Silueta: segmentos (x0,y0,z0, x1,y1,z1, grosor) de cada criatura.
-        static readonly float[][][] siluetas = new float[10][][];
+        static readonly float[][][] hechas = new float[10][][];
         static float[][] Silueta(int cual)
         {
             int k = cual >= 0 && cual < 9 ? cual : 9;
-            return siluetas[k] ?? (siluetas[k] = Armada(k));
+            return hechas[k] ?? (hechas[k] = Armar(k));
         }
 
-        static float[][] Armada(int cual)
+        static float[][] Armar(int cual)
         {
             switch (cual)
             {

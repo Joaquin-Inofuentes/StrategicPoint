@@ -59,7 +59,7 @@ namespace SP.Mil.Fx.Vista
             var ru = azar.EnEsfera();
             pos = Plano(a) * (r * 0.2f);
             vel = (Plano(a) + new Vector3(0f, sube + ru.y * 0.15f, 0f)) * v;
-            switch (Desde(p.Patron, 2))
+            switch (Recorte(p.Patron, 2))
             {
                 case "estrella":
                 {

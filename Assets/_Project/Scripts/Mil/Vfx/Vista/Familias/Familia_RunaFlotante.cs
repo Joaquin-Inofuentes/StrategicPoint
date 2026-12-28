@@ -73,7 +73,7 @@ namespace SP.Mil.Fx.Vista
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
             if (!p.Forma.StartsWith("orbita:")) return base.Camino(p, copia, t);
-            return Orbita(Desde(p.Forma, 7), copia, p.Lados, t * 0.6f) * p.Radio;
+            return Orbita(Recorte(p.Forma, 7), copia, p.Lados, t * 0.6f) * p.Radio;
         }
 
         public override void Pintar(ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase)
@@ -81,7 +81,7 @@ namespace SP.Mil.Fx.Vista
             if (p.Tipo != TipoDePaso.Chorro || !p.Patron.StartsWith("orbita:")) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
-            string orbita = Desde(p.Patron, 7);
+            string orbita = Recorte(p.Patron, 7);
             for (int j = 0; j < p.Lados; j++)
             {
                 var a = Orbita(orbita, j, p.Lados, fase) * p.Radio;

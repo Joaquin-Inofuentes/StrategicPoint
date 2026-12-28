@@ -141,10 +141,21 @@ namespace SP.Estandarte
             bool invertidos = Array.IndexOf(args, "-ladosinvertidos") >= 0;
             if (invertidos) InvertirLados();
             Iniciar();
+            PrepararSonidos();
             Desplegar();
             if (SP.Red.CampanaEnRed.SoyInvitado) return;
             if (invertidos) Reubicar();
             SP.Tutorial.Modos.ModoBandera.Iniciar(this);
+        }
+
+        // Los avisos de las banderas se sintetizan la primera vez que suenan: en plena partida eran cientos de KB.
+        static void PrepararSonidos()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var s in new[] { SP.Sonido.SonidoTotal.BanderaRobada, SP.Sonido.SonidoTotal.BanderaTomada, SP.Sonido.SonidoTotal.BanderaCaida,
+                SP.Sonido.SonidoTotal.BanderaDevuelta, SP.Sonido.SonidoTotal.BanderaCapturada, SP.Sonido.SonidoTotal.BanderaCapturaEnemiga,
+                SP.Sonido.SonidoTotal.PuntoDeControl, SP.Sonido.SonidoTotal.Victoria, SP.Sonido.SonidoTotal.Derrota })
+                SP.Sonido.SintesisTotal.Clip(s);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.

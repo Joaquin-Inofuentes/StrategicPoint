@@ -43,7 +43,7 @@ namespace SP.Mil.Fx.Vista
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
-            var partes = p.Patron.Split(':');
+            var partes = Partes(p.Patron, ':');
             float r = p.Radio, h = p.Alto, u = azar.U(), a = azar.U() * Tau;
             switch (partes[0])
             {

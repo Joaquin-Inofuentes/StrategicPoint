@@ -189,7 +189,7 @@ namespace SP.Vida.Fauna
                     for (int i = 0; i < 3; i++)
                     {
                         float g = 30f * Marchas.Seno(t * 1.25f - i * 0.12f);
-                        p.Girar("branquiaI" + i, 0f, g, g * 0.6f); p.Girar("branquiaD" + i, 0f, -g, -g * 0.6f);
+                        p.Girar(Nombres.De("branquiaI", i), 0f, g, g * 0.6f); p.Girar(Nombres.De("branquiaD", i), 0f, -g, -g * 0.6f);
                     }
                     p.Boca += 36f * m; p.Cabeza += -14f * m; p.Dz += 0.12f * m; p.CabezaAlabeo += 7f * a; p.ColaOnda += 12f; p.ColaFase = t * 0.625f; break;
                 }

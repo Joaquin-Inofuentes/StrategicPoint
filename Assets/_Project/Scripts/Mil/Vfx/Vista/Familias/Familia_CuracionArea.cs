@@ -49,8 +49,11 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(Luz(color, r * 2f, 0.8f));
         }
 
-        static readonly Vector2[] Cruz = { new Vector2(-1, 3), new Vector2(1, 3), new Vector2(1, 1), new Vector2(3, 1), new Vector2(3, -1), new Vector2(1, -1),
-            new Vector2(1, -3), new Vector2(-1, -3), new Vector2(-1, -1), new Vector2(-3, -1), new Vector2(-3, 1), new Vector2(-1, 1) };
+        static readonly Vector2[] Cruz =
+        {
+            new Vector2(-1, 3), new Vector2(1, 3), new Vector2(1, 1), new Vector2(3, 1), new Vector2(3, -1), new Vector2(1, -1),
+            new Vector2(1, -3), new Vector2(-1, -3), new Vector2(-1, -1), new Vector2(-3, -1), new Vector2(-3, 1), new Vector2(-1, 1),
+        };
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {

@@ -12,10 +12,13 @@ namespace SP.Mil.Fx.Vista
 
         static Vector3 V(int i, int n, float r, float y, float giro = 0f) => Plano((i + giro) * Tau / n) * r + new Vector3(0f, y, 0f);
 
+        // Lista de trabajo: cada llamada la vacia y se gasta antes de la siguiente.
+        static readonly List<(Vector3 a, Vector3 b)> aristas = new List<(Vector3 a, Vector3 b)>();
+
         // Aristas de la jaula (unidades de radio). fase 0..1 para las que crecen o se cierran.
         static List<(Vector3 a, Vector3 b)> Aristas(string forma, float fase)
         {
-            var t = new List<(Vector3, Vector3)>();
+            var t = aristas; t.Clear();
             void U(Vector3 a, Vector3 b) => t.Add((a, b));
             void Aro(int n, float r, float y, float giro = 0f) { for (int i = 0; i < n; i++) U(V(i, n, r, y, giro), V(i + 1, n, r, y, giro)); }
             switch (forma)
@@ -81,7 +84,7 @@ namespace SP.Mil.Fx.Vista
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             if (!p.Patron.StartsWith("nodos:")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            var t = Aristas(Desde(p.Patron, 6), n <= 1 ? 0f : i / (n - 1f));
+            var t = Aristas(Recorte(p.Patron, 6), n <= 1 ? 0f : i / (n - 1f));
             var arista = t[i % t.Count];
             pos = ((i / t.Count) % 2 == 0 ? arista.a : arista.b) * p.Radio;
             vel = azar.EnEsfera() * p.Velocidad;
@@ -92,7 +95,7 @@ namespace SP.Mil.Fx.Vista
             if (p.Tipo != TipoDePaso.Rayo) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
-            foreach (var (a, b) in Aristas(Desde(p.Patron, 6), fase))
+            foreach (var (a, b) in Aristas(Recorte(p.Patron, 6), fase))
                 l.Rayo(m.Punto(a * p.Radio), m.Punto(b * p.Radio), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
         }
     }

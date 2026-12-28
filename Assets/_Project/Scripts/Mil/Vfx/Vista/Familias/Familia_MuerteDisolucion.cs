@@ -89,7 +89,7 @@ namespace SP.Mil.Fx.Vista
         {
             if (p.Patron == null || !p.Patron.StartsWith("s:")) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
             int corte = p.Patron.IndexOf(':', 2);
-            string silueta = Desde(p.Patron, 2, corte - 2), orden = Desde(p.Patron, corte + 1);
+            string silueta = Recorte(p.Patron, 2, corte - 2), orden = Recorte(p.Patron, corte + 1);
             float u = (i + 0.5f) / n;
             float h = orden == "pies" ? u : orden == "cabeza" ? 1f - u : (i * 0.618034f) % 1f;
             pos = Cuerpo(silueta, h, ref azar);

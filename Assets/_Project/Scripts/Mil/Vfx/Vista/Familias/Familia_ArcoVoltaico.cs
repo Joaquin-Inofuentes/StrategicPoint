@@ -29,10 +29,16 @@ namespace SP.Mil.Fx.Vista
             }
         }
 
+        // Listas de trabajo: se llenan y se gastan en la misma llamada.
+        static readonly List<Vector3> piesDeTramo = new List<Vector3>();
+        static readonly List<float> altosDeTramo = new List<float>();
+        static readonly List<(Vector3 a, Vector3 b)> tramos = new List<(Vector3 a, Vector3 b)>();
+
         // Tramos encendidos en la fase dada (0..1).
         static void Tramos(string modo, float fase, List<(Vector3 a, Vector3 b)> t)
         {
-            var pies = new List<Vector3>(); var h = new List<float>();
+            var pies = piesDeTramo; var h = altosDeTramo;
+            pies.Clear(); h.Clear();
             Postes(modo, pies, h);
             Vector3 Punta(int i) => pies[i] + new Vector3(0f, h[i], 0f);
             void U(Vector3 a, Vector3 b) => t.Add((a, b));
@@ -102,8 +108,9 @@ namespace SP.Mil.Fx.Vista
         {
             bool postes = p.Patron.StartsWith("postes:"), puntas = p.Patron.StartsWith("puntas:");
             if (!postes && !puntas) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            var pies = new List<Vector3>(); var h = new List<float>();
-            Postes(Desde(p.Patron, 7), pies, h);
+            var pies = piesDeTramo; var h = altosDeTramo;
+            pies.Clear(); h.Clear();
+            Postes(Recorte(p.Patron, 7), pies, h);
             if (postes)
             {
                 int j = i % pies.Count, k = i / pies.Count;
@@ -124,8 +131,8 @@ namespace SP.Mil.Fx.Vista
             if (p.Tipo != TipoDePaso.Rayo) { base.Pintar(l, f, p, pedido, fase); return; }
             var m = new MarcoFx(pedido.Punto, pedido.Normal, pedido.Escala);
             var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
-            var t = new List<(Vector3 a, Vector3 b)>();
-            Tramos(Desde(p.Patron, 6), fase, t);
+            var t = tramos; t.Clear();
+            Tramos(Recorte(p.Patron, 6), fase, t);
             foreach (var (a, b) in t)
                 l.Rayo(m.Punto(a * p.Radio), m.Punto(b * p.Radio), color, p.Tamano * 0.3f * m.Escala, p.Vida, p.Abanico * p.Radio * 0.25f * m.Escala);
         }

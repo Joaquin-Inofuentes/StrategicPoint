@@ -109,6 +109,7 @@ namespace SP.Rts
                 ReservaDeSoldados.Precalentar(prefabAliado, 32, Mapa.Bases[0]);
                 ReservaDeSoldados.Precalentar(prefabEnemigo, 32, Mapa.Bases[1]);
             }
+            PrepararMallas();
             foreach (var y in Mapa.Yacimientos)
                 Yacimientos.Add(new RtsYacimiento { Tipo = y.Tipo, Cantidad = y.Cantidad, Posicion = y.Punto, Objeto = RtsMundo.Veta(arena, y) });
             for (int i = 0; i < 2 && !EsCopia; i++)
@@ -343,6 +344,15 @@ namespace SP.Rts
             return m;
         }
 
+        // Los anillos de unidad y las piezas del obrero, hechos en la carga: si no, nacen con la primera unidad de cada tipo.
+        static void PrepararMallas()
+        {
+            MallaDeAnillo(RadioAPie * 0.85f, 0.09f); MallaDeAnillo(RadioAPie * 1.15f, 0.1f);
+            MallaDeAnillo(RadioDeVehiculo * 0.85f, 0.16f); MallaDeAnillo(RadioDeVehiculo * 1.15f, 0.1f);
+            if (cupulaDeCasco == null) cupulaDeCasco = MallaProcedural.Cupula(0.34f, 10, 3);
+            if (cajaDeMochila == null) cajaDeMochila = MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f);
+        }
+
         static GameObject Anillo(Transform padre, float radio, Color color, float grosor)
         {
             var go = new GameObject("Anillo");
@@ -373,12 +383,14 @@ namespace SP.Rts
             return u;
         }
 
+        const float RadioDeVehiculo = 2f, RadioAPie = 0.75f;
+
         // Anillos de bando y seleccion, y alta en la lista.
         void Vestir(RtsUnidad u)
         {
             var b = u.Bando;
             var f = u.Ficha;
-            float r = f.Vehiculo ? 2f : 0.75f;
+            float r = f.Vehiculo ? RadioDeVehiculo : RadioAPie;
             u.Radio = r;
             u.Marca = Anillo(u.Raiz, r * 0.85f, RtsMundo.ColorDe(b), f.Vehiculo ? 0.16f : 0.09f);
             u.Anillo = Anillo(u.Raiz, r * 1.15f, new Color(0.3f, 1f, 0.3f), 0.1f);
@@ -549,7 +561,10 @@ namespace SP.Rts
         public void Avisar(TeamId b, string texto)
         {
             if (b == Vista) Aviso_(texto);
-            if (!EsCopia) SP.Red.ModoEnRed.Avisar(w => { w.Write((byte)2); w.Write((byte)b); w.Write(texto); });
+            if (!EsCopia && SP.Red.CoopDeCampana.Activo != null) AvisarEnRed(b, texto);
         }
+
+        // Aparte: su lambda no tiene que pedir memoria en cada aviso sin red.
+        static void AvisarEnRed(TeamId b, string texto) => SP.Red.ModoEnRed.Avisar(w => { w.Write((byte)2); w.Write((byte)b); w.Write(texto); });
     }
 }

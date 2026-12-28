@@ -81,6 +81,14 @@ namespace SP.Ambiente
         static readonly ParticleSystem[] estallidos = new ParticleSystem[TopeDeEstallidos];
         static int proximoEstallido;
 
+        // El grupo entero se arma con el nivel y no en la primera explosion de cada uno.
+        public static void PrepararEstallidos()
+        {
+            if (!Application.isPlaying) return;
+            for (int i = 0; i < TopeDeEstallidos; i++)
+                if (estallidos[i] == null) estallidos[i] = Particulas(null, "Estallido", Color.white, 128, 0f, 1f, 1f);
+        }
+
         public static void Estallido(Vector3 donde, Color color, int cuantas, float velocidad, float tamano, float vida)
         {
             if (!Application.isPlaying) return;
