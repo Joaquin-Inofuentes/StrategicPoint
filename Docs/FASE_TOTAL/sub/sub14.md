@@ -1,14 +1,23 @@
 # sub14 · bestiario (rama `claude/sub14-bestiario`)
 
 ## Conteo oficial (PLAN_FASE_TOTAL §5.2, R13)
-**100 de 112 tipos pasan D1–D4 en validación; 12 variantes. El pedido dice «más de cien»: NO se cumple.**
-Lo escribe `TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú. `TOT-BES-RESPUESTA` queda en rojo (4 tipos).
+**105 de 112 tipos pasan D1–D4 en la cuarta validación; 7 variantes. Son más de cien. `TOT-BES-RESPUESTA` sigue en rojo (3 tipos).**
+Lo escribe `TOT-BES-CONTEO` en `Resources/Bestiario/conteo.txt`, que lee el menú.
 
-- **Selección**: distancias 3, 9 y 16 m; con ella se buscó por programa la jugada de cada mecánica y se ajustaron mecánicas.
-- **Validación**: 6, 11 y 17 m, barricada, columna y ronda en espejo, otros id (semilla). No eligió nada y después de medirla no se tocó ningún
-  dato. D2 y D3 oficiales salen de acá. D1 y D4 no dependen de la arena.
-- D3 en selección pasa 112; en validación 108. D2 en validación deja 8 fuera (con D2 en selección y D3 en validación serían 107).
-- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas de la ficha. «Fuego directo» 0 de 112.
+| Ronda | Arenas de validación | Resultado | Qué pasó después |
+|---|---|---|---|
+| 2 | 6, 11, 17 m, semilla 41 | 100 | pasó a selección |
+| 3 | 5, 12, 15 m, semilla 97 | **88** | 12 cambios elegidos con 3–9–16 y 6–11–17; no generalizaron. Pasó a selección |
+| 4 | 4, 10, 18 m, semilla 173 | **105** | oficial; después de medirla no se tocó ningún dato |
+
+- Cada validación quedó commiteada antes de medirla (`df16abae`, `24a9ebc7`) y los cambios de la ronda 4, antes de la medición.
+- Selección final: los tres juegos vistos; cada tipo cambiado pasa D2 en los tres y deja 70 % del daño o menos en cada uno (`BuscarVariantes`,
+  en `ChecksCoherencia.BestiarioBusqueda.cs`). Cambios: 12 en la ronda 3 y 24 en la 4, casi todos de una casilla. D1 y D4 sin choques.
+- **Límite de la cifra:** depende de las arenas. Entre la ronda 3 y la 4 los diseños cambiaron y el juego de arenas también; 88 y 105 no
+  son comparables, y otra validación podría dar otro número. `antena` queda con 71 % del daño en selección (pasa la prueba, sin margen).
+- D3 no pasan: `toro` (628 contra 570), `pulpo` (168 contra 208), `chimenea` (1600 contra 1660). D2 no se nota: `compas`, `anguila`,
+  `libelula` (movimiento) y `babosa` (defensa). «Fuego directo» 0 de 112.
+- D3: dos bots caminan la misma ronda a 5 m/s y disparan de frente; el que responde suma solo las jugadas de la ficha.
 - Tabla por tipo: `sub14_respuestas.md`.
 
 **Consejos:** sin recetas numéricas; cuando una ficha pide a quién tirar primero, ya no dice además «dejalo para el final». Quedan frases
@@ -16,7 +25,7 @@ repetidas en algunas fichas. Prueba en el Polígono real con entrada de jugador 
 30 s): 9 con menos daño siguiendo el consejo y 1 sin daño en ninguno (`sub14_capturas/consejos10.jpg`). Es un jugador simulado, no una persona,
 y la escuadra estaba apartada.
 
-**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 → 95 → 111 → 82 → 83 → 111 (selección) → 100 (validación).
+**Historia de la cifra:** 55 → 84 → 107 → 112 → 90 → 95 → 111 → 82 → 83 → 111 (selección) → 100 (validación 2) → 88 (validación 3) → 105 (validación 4).
 
 ## Qué cambió en el juego
 - Señas grandes por movimiento, ataque, defensa y habilidad (`Senas.cs`). No hay chasis nuevos: siguen 14 cuerpos base.
@@ -100,3 +109,7 @@ peligros, reserva, adaptativa, sesión, modo dios y ajustes de daño, usa pasos 
 Margen: el más lento tarda 48 s de 60 (`atado` en `SC_Blockout_01`, sorteo 1).
 `porton.sh --rapido`: COH-BES-18/19 en verde; falla solo por `TOT-AMB-COSTO-OLEADA` (de sub12, medida de tiempo, no listada). `-coh COH-`:
 296 OK, 0 fallas. No llegué a reproducir la falla en una corrida completa: reproduje el mecanismo variando el sorteo (2 de 16 a 48–52 s).
+
+## Sonido del desfile (verificado en el ejecutable, commit b3dd3270)
+Grabado de nuevo con `piloto.sh desfile 150`: -23,4 LUFS integrados, pico -12,6 dB, silencios solo entre filas (las voces suenan), 0 excepciones.
+El mudo (-91 dB) que midió sub21 no se reprodujo en este ejecutable; no sé la causa en el suyo (se grabó acá con PulseAudio y salida nula).
