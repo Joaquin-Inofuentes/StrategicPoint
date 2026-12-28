@@ -17,6 +17,8 @@ Cada prueba son 2 a 4 procesos del juego (Linux, sin gráficos), con un bot mane
 | 307 La Libreta (mapa Cantera) | 2 | en verde | 3 enemigos, 10 civiles, 8 animales |
 | 316 La Libreta (mapa Bruma) | 4 | sincroniza bien; en una corrida el invitado hizo daño y en la otra no | 10 animales |
 | Olas de zombis, arena 101 | 2 | en verde, réplicas idénticas | 2 olas, 32 bajas |
+| Sal Negra, capítulo 1 | 2 | completo, réplicas idénticas | 189 bajas |
+| Sal Negra, capítulo 2 | 2 | completo, réplicas idénticas (una corrida anterior no llegó al final: los bots se trabaron en el armero) | 100 bajas |
 
 En cada partida de campaña se revisó: crear sala, entrar con código, movimiento, daño del invitado contado por el anfitrión, objetivos, victoria, REINTENTAR con el invitado siguiendo al anfitrión, y salida del invitado (su soldado vuelve a la IA) o del anfitrión (los invitados vuelven al menú con el motivo). La caída del invitado, seguir jugando con otro soldado y reanimar a un caído pasaron en 203, 204, 301 y 307; en las demás no siempre quedaban aliados vivos para probarlo.
 
@@ -32,6 +34,7 @@ En cada partida de campaña se revisó: crear sala, entrar con código, movimien
 - **UDP**, que es lo normal en una PC: este contenedor lo bloquea.
 - **Una persona jugando** con teclado, cámara y pantalla. Tampoco se tocaron con el mouse los botones de la sala ni CO-OP EN LÍNEA de La Libreta.
 - Windows, WebGL y celulares.
+- Los capítulos 3 a 7 de Sal Negra y las otras dos arenas, sobre Photon.
 - Las demás misiones de La Libreta: usan los mismos cuatro mapas y el mismo director.
 - El tramo en tanque de Operación Cuartel con un invitado: qué ve cuando la misión sube a su soldado.
 - Paneles, cargas y granadas usados por el invitado: están programados, sin prueba propia.
