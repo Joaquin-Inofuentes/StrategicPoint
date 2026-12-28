@@ -161,7 +161,7 @@ namespace SP.Rts
             if (o != null) d.Construir(Bando, t, p.Value, new[] { o });
         }
 
-        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto };
+        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto, TipoDeUnidad.Ametrallador, TipoDeUnidad.Fusilero, TipoDeUnidad.Granadero };
 
         void Tropas()
         {

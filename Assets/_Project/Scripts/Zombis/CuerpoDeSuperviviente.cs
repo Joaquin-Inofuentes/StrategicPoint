@@ -14,6 +14,8 @@ namespace SP.Zombis
             new Color(0.25f, 0.32f, 0.55f),   // Elias: uniforme azul
         };
 
+        static readonly SP.Tropa.ClaseDeTropa[] Clases = { SP.Tropa.ClaseDeTropa.Medico, SP.Tropa.ClaseDeTropa.Fusilero, SP.Tropa.ClaseDeTropa.Explorador, SP.Tropa.ClaseDeTropa.Asalto };
+
         SupervivienteZombi s;
         CuerpoBipedo cuerpo;
         Transform modelo;
@@ -39,6 +41,9 @@ namespace SP.Zombis
             float alto = indice == 2 ? 0.5f : 0.34f;
             KitDeEnemigo.Pieza(cuerpo.Torso, "Mochila", MallaProcedural.Caja(new Vector3(0.3f, alto, 0.16f), 0.05f),
                 indice == 0 ? KitDeEnemigo.Material("mochila_medica", new Color(0.9f, 0.9f, 0.88f), 0.2f) : oscuro, new Vector3(0f, 0.34f, -0.2f));
+            // Los cuatro son el soldado de siempre con su color; cada uno conserva gorro y mochila.
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), Clases[indice], SP.Tropa.HornoDeSoldados.Uniforme(Color.Lerp(Colores[indice], Color.white, 0.35f)),
+                "Pecho", "Pelvis", "Cuello", "Cara");
             KitDeEnemigo.Pieza(cuerpo.Torso, "Arma", MallaProcedural.Caja(new Vector3(0.07f, 0.1f, 0.7f), 0.01f), KitDeEnemigo.Acero, new Vector3(0.14f, 0.34f, 0.4f));
         }
 

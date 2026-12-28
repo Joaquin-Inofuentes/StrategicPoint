@@ -206,7 +206,7 @@ namespace SP.EditorTools
             // Quien carga SC_MainMenu desde cada modo (campana, bandera y puestos usan la pausa comun).
             var quien = new Dictionary<string, string>
             {
-                { "campana", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
+                { "campana", "Presentation/PauseController.cs" }, { "libreta", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
                 { "zombis", "Zombis/JuegoZombi.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
                 { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" }, { "galerias", "Galerias/VisorDeGaleria.cs" },
             };

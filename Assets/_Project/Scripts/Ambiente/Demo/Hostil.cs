@@ -50,6 +50,7 @@ namespace SP.Ambiente
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Cara", MallaProcedural.Caja(new Vector3(0.24f, 0.26f, 0.24f), 0.07f), piel, Vector3.zero);
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Panuelo", MallaProcedural.Caja(new Vector3(0.27f, 0.11f, 0.27f), 0.03f), naranja, new Vector3(0f, -0.07f, 0f));
             KitDeEnemigo.Pieza(cuerpo.Torso, "Fusil", MallaProcedural.Caja(new Vector3(0.07f, 0.1f, 0.85f), 0.02f), negro, new Vector3(0.18f, 0.32f, 0.38f));
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Fusilero, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.85f, 0.45f, 0.32f)), "Pecho", "Cara");
             var t = new GameObject("Trazo"); t.transform.SetParent(transform, false);
             trazo = t.AddComponent<LineRenderer>();
             trazo.sharedMaterial = KitDeAmbiente.Solido("trazo_saq", Color.black, 0f, 0f, new Color(3.5f, 0.5f, 0.1f));

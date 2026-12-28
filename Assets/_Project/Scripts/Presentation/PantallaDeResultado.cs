@@ -27,6 +27,7 @@ namespace SP.Presentation
         // translucido y se agrega un degrade oscuro en el centro para que la tabla se lea sobre la escena.
         public static float AlfaDeFondoUltimo { get; private set; } = 1f;
         public static string TituloMostrado { get; private set; } = "";
+        static readonly string[] OrdenDeBotones = { "NextButton", "RetryButton", "LoadSaveButton", "ExitButton" };   // de izquierda a derecha
 
         public static IEnumerator Animar(GameObject panel, List<EstadisticasDeMision.Fila> filas, Text statsViejo, float yInicio, float alfaFondo = 1f)
         {
@@ -59,19 +60,18 @@ namespace SP.Presentation
             }
             { var tt = titulo != null ? titulo.GetComponent<Text>() : null; if (tt != null) TituloMostrado = tt.text; }
             var grupoTitulo = Grupo(titulo);
-            var reintentar = panel.transform.Find("RetryButton") as RectTransform;
-            var salir = panel.transform.Find("ExitButton") as RectTransform;
             var razon = panel.transform.Find("Reason") as RectTransform;
             var grupoRazon = Grupo(razon);
 
             // Botones en una fila anclada ABAJO del panel (no a un pixel fijo desde el centro): su ancho se calcula con el ancho real del lienzo,
             // asi con 3 botones, otra relacion de aspecto o una escala de HUD mayor nunca se pisan entre si ni con la tabla de estadisticas.
             var botones = new List<CanvasGroup>();
-            var cargar = panel.transform.Find("LoadSaveButton") as RectTransform;
             var fila_botones = new List<RectTransform>();
-            if (reintentar != null) { fila_botones.Add(reintentar); botones.Add(Grupo(reintentar)); }
-            if (cargar != null && cargar.gameObject.activeSelf) { fila_botones.Add(cargar); botones.Add(Grupo(cargar)); }
-            if (salir != null) { fila_botones.Add(salir); botones.Add(Grupo(salir)); }
+            foreach (var nombre in OrdenDeBotones)
+            {
+                var b = panel.transform.Find(nombre) as RectTransform;
+                if (b != null && b.gameObject.activeSelf) { fila_botones.Add(b); botones.Add(Grupo(b)); }
+            }
             // El ancho que cuenta es el del LIENZO real (el panel puede ser mas ancho que la pantalla visible en relaciones 4:3).
             var cvPanel = panel.GetComponentInParent<Canvas>();
             var rectPanel = cvPanel != null ? cvPanel.rootCanvas.GetComponent<RectTransform>() : panel.GetComponent<RectTransform>();
@@ -97,7 +97,18 @@ namespace SP.Presentation
             // Tabla de estadisticas (reemplaza la linea suelta "Stats").
             var viejo = panel.transform.Find("Resumen");
             if (viejo != null) Object.Destroy(viejo.gameObject);
-            if (statsViejo != null) statsViejo.text = "";
+            if (statsViejo != null)
+            {
+                // El renglon del nivel ("SIGILO PERFECTO", la frase de la libreta) va entre el titulo y la tabla.
+                statsViejo.text = GameOutcomeController.NotaDeResultado ?? "";
+                if (statsViejo.text.Length > 0)
+                {
+                    var rn = (RectTransform)statsViejo.transform;
+                    rn.anchorMin = new Vector2(0.06f, 0.78f); rn.anchorMax = new Vector2(0.94f, 0.85f); rn.offsetMin = rn.offsetMax = Vector2.zero;
+                    statsViejo.alignment = TextAnchor.MiddleCenter; statsViejo.color = new Color(0.93f, 0.90f, 0.80f);
+                    statsViejo.resizeTextForBestFit = true; statsViejo.resizeTextMinSize = 10; statsViejo.resizeTextMaxSize = 20;
+                }
+            }
             var tabla = new GameObject("Resumen", typeof(RectTransform)).GetComponent<RectTransform>();
             tabla.SetParent(panel.transform, false);
             tabla.anchorMin = tabla.anchorMax = new Vector2(0.5f, 0.6f);

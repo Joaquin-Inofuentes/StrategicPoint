@@ -100,6 +100,7 @@ public partial class Grabador : MonoBehaviour
         switch (modo)
         {
             case "tutorial": return "SC_Tutorial";
+            case "mision": return SP.Campana.MisionActiva.Actual != null ? SP.Campana.MisionActiva.Actual.Mapa : SP.Campana.Libreta.Por(0).Mapa;   // con "-mision a1c1m1"
             case "moba": return SP.Moba.JuegoMoba.Escena;
             case "historia": return "SC_Gameplay";   // el primer capitulo que muestra; el recorrido lo hace Historia()
             case "n1": return "SC_Gameplay";

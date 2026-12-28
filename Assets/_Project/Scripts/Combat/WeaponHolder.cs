@@ -809,7 +809,7 @@ namespace SP.Combat
             if (owner == null) Bootstrap();
             if (IsReloading || cooldownTimer > 0f || owner == null) return false;
             // Regla dura: un soldado ENEMIGO dentro de un arbusto o del bosque no dispara nunca (ver Vegetacion).
-            if (owner.Team == SP.Combat.TeamId.Enemy && Vegetacion.Dentro(owner.transform.position)) return false;
+            if (Bandos.ComoRival(owner.Team) && Vegetacion.Dentro(owner.transform.position)) return false;
             // Ronda 13 (punto 11): 20 soldados de mision (tripulaciones de tanque enemigo, fortines, patrullas) quedaban con el pool
             // sin cablear en la escena y NUNCA disparaban. Se autocura igual que TurretWeapon: un unico ProjectilePool por escena.
             if (pool == null) pool = ProjectilePool.Activo;
@@ -839,10 +839,28 @@ namespace SP.Combat
 
             var spawnPos = bocaForzada ?? (Muzzle != null ? Muzzle.position : origin);
             var espec = WeaponCatalog.Get(CurrentWeaponKind);
+            UltimaBoca = spawnPos; UltimaDireccion = spreadDir;
             LanzarSegunEspec(espec, spawnPos, spreadDir);
             cooldownTimer = fireCooldown / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
+            TiempoDelUltimoDisparo = Time.time;
+            EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
+            return true;
+        }
+
+        // Por donde salio el ultimo tiro: lo que viaja por la red.
+        public Vector3 UltimaBoca { get; private set; }
+        public Vector3 UltimaDireccion { get; private set; } = Vector3.forward;
+
+        // En red: un tiro que ya decidio otra maquina. Sale por la misma ruta que el propio, sin mirar enfriamiento, municion ni dispersion.
+        public bool DispararReplicado(Vector3? boca, Vector3 direccion)
+        {
+            if (owner == null) Bootstrap();
+            if (pool == null) pool = ProjectilePool.Activo;
+            if (owner == null || pool == null) return false;
+            UltimaBoca = boca ?? (Muzzle != null ? Muzzle.position : transform.position); UltimaDireccion = direccion;
+            LanzarSegunEspec(WeaponCatalog.Get(CurrentWeaponKind), UltimaBoca, direccion);
             TiempoDelUltimoDisparo = Time.time;
             EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
             return true;

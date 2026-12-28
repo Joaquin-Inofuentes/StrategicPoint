@@ -283,11 +283,12 @@ namespace SP.Dominio
             }
             Leer();
             SumarNuevas();   // lo que ya estaba no consume el pedido
-            bool esTropa = item.Categoria == CategoriaDeCompra.Soldado || item.Categoria == CategoriaDeCompra.Vehiculo;
-            if (esTropa)   // antes de comprar: la entrega puede ser inmediata
+            int llegan = item.Categoria == CategoriaDeCompra.Escuadra ? item.Integrantes.Count
+                : item.Categoria == CategoriaDeCompra.Soldado || item.Categoria == CategoriaDeCompra.Vehiculo ? 1 : 0;
+            for (int i = 0; i < llegan; i++)   // antes de comprar: la entrega puede ser inmediata
                 pedidos.Add(new Pedido { Vehiculo = item.Categoria == CategoriaDeCompra.Vehiculo, Bandera = bandera });
             var r = tienda.Comprar(Bando, tipo, punto);
-            if (r != ResultadoDeCompra.Ok && esTropa && pedidos.Count > 0) pedidos.RemoveAt(pedidos.Count - 1);
+            if (r != ResultadoDeCompra.Ok) pedidos.RemoveRange(Math.Max(0, pedidos.Count - llegan), Math.Min(llegan, pedidos.Count));
             Comprado?.Invoke(tipo, r);
             return r;
         }

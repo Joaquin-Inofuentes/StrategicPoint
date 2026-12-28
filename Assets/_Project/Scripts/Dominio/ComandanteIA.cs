@@ -198,7 +198,7 @@ namespace SP.Dominio
             int valor = -1;
             foreach (var item in CatalogoDeUnidades.Todos)
             {
-                if (Validar(item.Tipo) != ResultadoDeCompra.Ok) continue;
+                if (!item.ElijeLaIA || Validar(item.Tipo) != ResultadoDeCompra.Ok) continue;
                 // Las tropas antes que los apoyos, que son el sumidero cuando los topes estan llenos.
                 int v = item.Costo + (item.Categoria == CategoriaDeCompra.Apoyo ? 0 : 1000);
                 if (v > valor) { valor = v; mejor = item.Tipo; }

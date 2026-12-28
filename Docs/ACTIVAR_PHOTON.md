@@ -1,37 +1,35 @@
 # Activar Photon Fusion 2
 
-El cooperativo del capítulo 1 ya funciona sobre una red **simulada dentro de una sola máquina**. Para jugarlo entre PC distintas hay que hacer estos pasos. El adaptador (`Assets/_Project/Scripts/Red/Fusion/TransporteFusion.cs`) **nunca se compiló ni se probó**, porque no había SDK.
+El juego compila sin Photon (usa una red simulada). Con el SDK instalado, la misma sala pasa a ser **por internet**. El SDK y el App ID **no están en el repositorio** (es público): cada máquina los instala una vez.
 
-## Antes
-Fusion 2.1.4 declara soporte para Unity 2021.3, 2022.3, 6.0 y 6.3; el proyecto usa **6000.6**. Probá primero en una **copia** del proyecto (`Docs/PLAN_FASE_ZOMBIS.md` §4 y §13).
+## Instalar en una máquina
+1. Conseguí el SDK de una de estas formas:
+   - Clon de `DV_C5_Juego` (rama `webgl-tablet`), con `git lfs pull -I "Assets/Photon/**"`. Es Fusion **2.0.12**, la versión con la que se compiló acá (Unity 6000.6).
+   - https://doc.photonengine.com/fusion/current/getting-started/sdk-download (pide cuenta), importado en un proyecto vacío.
+2. Con el proyecto cerrado, en la raíz:
+   ```bash
+   SP_PHOTON_APPID=<App ID> Tools/Online/instalar_photon.sh <carpeta que contiene Assets/Photon>
+   ```
+   En Windows se corre desde Git Bash. Región por defecto `sa`; se cambia con `SP_PHOTON_REGION`.
+3. Abrí Unity y esperá la compilación.
 
-## Pasos
-1. Entrá a https://www.photonengine.com/ y creá una cuenta gratuita.
-2. En el panel (Dashboard) → **Create a new app** → Photon SDK **Fusion**, versión **2** → Create. Copiá el **App ID**.
-3. Descargá el SDK: https://downloads.photonengine.com/download/fusion/photon-fusion-2.1.4-stable-2500.unitypackage
-4. Abrí el proyecto en Unity → **Assets → Import Package → Custom Package...** → elegí el archivo → **Import** (todo). Esperá a que compile sin errores.
-5. **Tools → Fusion → Fusion Hub** → pegá el App ID en "Fusion App Id". Queda en `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset`.
-6. **Edit → Project Settings → Player → Other Settings → Scripting Define Symbols** → agregá `SP_FUSION` → **Apply** (repetilo para cada plataforma que vayas a compilar).
-7. Esperá la compilación. Si `TransporteFusion.cs` da errores, mandá el texto completo de la consola: es cambiar nombres de la API en ese único archivo.
-8. **File → Build Profiles → Build** y copiá la carpeta del build a la segunda PC.
-9. En las dos: **SAL NEGRA ZOMBIS → COOPERATIVO (SALA)**. Una hace **CREAR SALA** y pasa el código; la otra lo escribe y hace **ENTRAR CON CÓDIGO**. El anfitrión toca **EMPEZAR**.
+Qué escribe (todo ignorado por git): `Assets/Photon/`, el App ID en `PhotonAppSettings.asset` y `Assets/csc.rsp` con el define `SP_FUSION`.
 
-## No subir al repositorio
-El `.gitignore` ya excluye `PhotonAppSettings.asset` (ahí está el App ID), `Assets/Photon/` (SDK) y `*.unitypackage`. No subas tampoco `ProjectSettings` con `SP_FUSION` puesto: en una máquina sin el SDK no compilaría.
+**Ojo:** al compilar, el editor de Fusion agrega `mono-cecil` a `Packages/manifest.json` y defines `FUSION_*` a `ProjectSettings.asset`. No hace falta subirlos. Para que git no los muestre:
+```bash
+git update-index --skip-worktree Packages/manifest.json ProjectSettings/ProjectSettings.asset
+```
 
-## Qué devolver después de probar
-- Si el menú de sala dice "Por internet con Photon".
-- `Player.log` de las dos PC (Windows: `%USERPROFILE%\AppData\LocalLow\<compañía>\<producto>\Player.log`). Antes de compartirlo, revisá que no tenga datos que no quieras pasar.
-- Qué se vio distinto entre una pantalla y la otra (puertas, fusibles, infectados, caídas).
+## Desinstalar
+Borrá `Assets/Photon`, `Assets/Photon.meta` y `Assets/csc.rsp`.
+
+## Redes que bloquean UDP
+Photon usa UDP. Si la red lo bloquea (contenedores, algunas oficinas), abrí el juego con `-redwss`: todo va por WebSocket seguro en el puerto 443, con más retardo.
 
 ## Cómo está armado
-- `SesionEnRed` (`Scripts/Red/`): anfitrión que simula; clientes que mandan comandos a 30 Hz y reciben fotos a 20 Hz y eventos.
-- `ITransporte` / `IServicioDeSalas`: lo único que cambia entre la red simulada (`RedSimulada`) y Photon (`TransporteFusion`).
-- `EstadoDeRed`, `NivelZombi.Red.cs`, `JuegoEnRed` (`Scripts/Zombis/Red/`): qué se replica.
-- Comprobaciones: `COH-RED-01` a `09`.
+- `SesionEnRed` (`Scripts/Red/`): sala, puestos, comandos, fotos, eventos y pedidos. No sabe nada del juego.
+- `ITransporte` / `IServicioDeSalas`: lo único que cambia entre red simulada, loopback y Photon (`Fusion/TransporteFusion.cs`).
+- `JuegoEnRed` (`Scripts/Zombis/Red/`): Sal Negra y olas.
+- `CoopDeCampana` (`Scripts/Red/Campana/`): campaña. Agregar una misión es agregar una línea en `CampanaEnRed`.
 
-## Límites actuales
-- Solo el capítulo 1; hasta 4 jugadores; los puestos libres los cubren bots; si se va el anfitrión termina la partida.
-- Sobre Photon todo viaja por el canal fiable: con pérdida puede haber tirones. La mejora es pasar comandos y fotos a `INetworkInput` / `[Networked]`.
-- El cliente no predice su propio movimiento (lo ve con el retardo de ida y vuelta) y las demás figuras se mueven a 20 pasos por segundo, sin interpolar.
-- El plan gratuito de Photon tiene límite de jugadores simultáneos y ancho de banda; revisá sus condiciones antes de publicar el juego.
+Qué quedó probado y qué falta: `Docs/ONLINE/ESTADO.md`.

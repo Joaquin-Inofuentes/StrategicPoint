@@ -1,0 +1,60 @@
+# Estado de la unificación
+
+Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [`AUDITORIA.md`](AUDITORIA.md).
+
+## Cómo sumar cosas
+
+| Quiero sumar | Se toca | Lo cuida |
+|---|---|---|
+| Una clase de soldado | una fila en `S/Tropa/CatalogoDeTropa.cs` (con una malla original) | `UNI-CLASE-*`, `UNI-FABRICA-01` |
+| Una unidad que se compra | una fila en `CatalogoDeUnidades` o `RtsCatalogo` | `UNI-OFERTA-*`, `COH-RTS-*` |
+| Una misión | una entrada en `S/Campana/Libreta.Acto<n>.cs` | `UNI-CAMPANA-01` a `06` |
+| Un clima o un paisaje | `AmbienteDeMision` (luz y bruma) y `PoblacionDePaisaje` (gente, fauna, aire) | `UNI-CAMPANA-07`, `08` |
+| Una ventaja solo para tu bando en la campaña | preguntar `Bandos.ComoPropio(equipo)`, nunca `Team == Player` | `UNI-BANDO-01` |
+
+(`S/` es `Assets/_Project/Scripts/`.)
+
+## Un soldado para todos los modos
+
+- **Nacer y retirarse**: `FabricaDeSoldados.Crear` y `Retirar`. Lo usan Dominio, Bandera, RTS, los niveles y la campaña.
+- **Cuerpo**: el esqueleto y las cinco mallas del comienzo. Quienes se animan por código (oficial, zapador, fogonero, mortero,
+  supervivientes, personajes) lo visten con `PielDeSoldado`; donde hay muchos y chicos (MOBA, tripulantes) va horneado (`HornoDeSoldados`).
+- **Caer**: 10 s en el piso, con la cuenta a la vista. Si alguien lo levanta, vuelve; si no, muere de verdad y no se puede revivir (`CaidasDeTropa`).
+- **Bandos iguales**: en RTS y Bandera los dos corren, sostienen el punto, tiran granadas y usan el monte con las mismas reglas (`Bandos`).
+
+## Reclutar
+
+Cuatro secciones (tropa, escuadras, vehículos, apoyo). Lo que se ofrece y lo recomendado cambian según lo seleccionado.
+
+## LA LIBRETA
+
+Cinco actos, quince campañas, 45 misiones. Ficción inspirada en conflictos reales, contada por quienes atienden heridos: sin personas ni unidades
+reales, sin gentilicios como enemigo, sin chicos en el combate (`UNI-CAMPANA-02`). Usa cuatro mapas que ya existían; cambian la luz, el clima,
+la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
+
+Los monstruos no entran en estas misiones a propósito: son guerras inspiradas en hechos reales. Tienen sus propios modos (Sal Negra, olas, La Plaga).
+
+Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
+
+## Qué se probó y cómo
+
+**Jugado en Play por un piloto automático** (escuadra invulnerable: prueba que se puede terminar, no que la dificultad esté bien):
+
+- Las 45 misiones, una atrás de otra: todas terminan. En la primera pasada dos se trabaron (`a2c2m3` y `a3c3m3`, un rival rezagado); corregidas y repetidas sin ayuda.
+- Con gráficos, ocho misiones de los cinco actos y los cuatro mapas: se miraron las capturas de luz, clima, cartel y pantalla final.
+- Dominio completo en NORMAL: gana el jugador 4000 a 3273 en 8:49. Es una sola partida.
+- La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
+
+**En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
+
+**RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
+
+**Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
+
+## Qué falta
+
+- Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
+- Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
+- La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
+- El suelo del desierto conserva manchas de pasto: es del mapa.
+- El modo zombi: [`ZOMBI.md`](ZOMBI.md).

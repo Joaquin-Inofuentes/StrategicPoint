@@ -16,7 +16,7 @@ namespace SP.Player
 
         // Fase zombis: caida y reanimacion se consultan aca, sin PlayerInputDriver (sirve para cualquier jugador o bot).
         public static bool EstaCaido(Soldier s) =>
-            s != null && s.Role != SP.Combat.RoleType.Civilian && s.Health != null && !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+            s != null && s.Role != SP.Combat.RoleType.Civilian && s.Health != null && !s.Health.IsAlive && !s.Health.MuerteDefinitiva && s.gameObject.activeInHierarchy;
 
         // El caido del mismo bando mas cercano a 'yo' dentro de 'radio' metros (null si no hay). 'filtro' opcional.
         public static Soldier CaidoMasCercano(Soldier yo, float radio, Predicate<Soldier> filtro = null)
@@ -37,7 +37,8 @@ namespace SP.Player
         // fraccionDeVida 1 = vida completa (lo normal). Devuelve false si no habia nadie caido que revivir.
         public static bool Ejecutar(Soldier caido, float fraccionDeVida = 1f)
         {
-            if (caido == null || caido.Health == null || caido.Health.IsAlive) return false;
+            if (caido == null || caido.Health == null || caido.Health.IsAlive || caido.Health.MuerteDefinitiva) return false;
+            if (SP.Red.Sesion.EnRed && SP.Red.CoopDeCampana.PedirRevivir(caido)) return false;   // invitado: lo hace el anfitrion
 
             // WP11: antes era Initialize(id, vida): con fraccion < 1 (la escuadra revive "a mitad de vida") el MAXIMO quedaba partido a la mitad
             // para siempre (50 de 50 en lugar de 50 de 100). Se reinicia con el maximo y recien despues se baja la vida actual.
@@ -61,7 +62,7 @@ namespace SP.Player
             if (brain != null)
             {
                 bool loManejaEnFps = AjustesDeEscuadra.Lider == caido;
-                bool soltar = brain.IsPossessedByPlayer && !loManejaEnFps && caido.gameObject.activeInHierarchy;
+                bool soltar = brain.IsPossessedByPlayer && !loManejaEnFps && !SP.Red.CampanaEnRed.EsDeOtroJugador(caido) && caido.gameObject.activeInHierarchy;
                 brain.ResetearTrasRevivir(soltar);
             }
 

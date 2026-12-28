@@ -33,6 +33,14 @@ namespace SP.Actors
         // directos (francotirador, helicoptero) lo saltean. Lo prende PonerPrisioneros y lo apaga LiberarMilicianos.
         [System.NonSerialized] public bool Encarcelado;
 
+        // La clase con la que se lo recluto (CatalogoDeTropa). Sin definir: escenas viejas y especiales, que se visten por rol o por nombre.
+        [System.NonSerialized] public SP.Tropa.ClaseDeTropa Clase;
+
+        // Caido en un modo con reclutas: segundos que le quedan para que lo levanten (-1 = sin reloj) y lo que falta para que el reloj
+        // siga despues del ultimo auxilio. Los lleva CaidasDeTropa.
+        [System.NonSerialized] public float RestoDeCaida = -1f;
+        [System.NonSerialized] public float Auxilio;
+
         bool bootstrapped;
 
         int id;

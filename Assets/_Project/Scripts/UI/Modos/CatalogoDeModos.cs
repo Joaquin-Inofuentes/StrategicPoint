@@ -33,6 +33,7 @@ namespace SP.UI.Modos
             {
                 M("campana", "CAMPANA", "Cumpli las misiones de tu escuadra, nivel por nivel.", null, new Color(0.25f, 0.45f, 0.28f),
                     "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5"),
+                M("libreta", "LA LIBRETA", "Cinco actos y 45 misiones inspiradas en guerras reales.", null, new Color(0.40f, 0.31f, 0.17f), SP.Campana.Libreta.Mapas),
                 M("zombis", "ZOMBIS", "Sobrevivi la noche capitulo a capitulo o aguanta las olas.", "ZombiButton", new Color(0.46f, 0.2f, 0.17f), zombis.Concat(olas).ToArray()),
                 M("cooperativo", "COOPERATIVO", "Arma una sala y juga la campana zombi con otros.", null, new Color(0.45f, 0.28f, 0.2f), zombis[0]),
                 M("bandera", "CAPTURA LA BANDERA", "Roba su bandera y traela a tu base.", null, new Color(0.5f, 0.38f, 0.14f), SP.Estandarte.AjustesDeBandera.Escenas),
@@ -58,6 +59,7 @@ namespace SP.UI.Modos
             switch (id)
             {
                 case "campana": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdNivel5);
+                case "libreta": return SP.Campana.MisionActiva.Hecha(SP.Campana.Libreta.Por(SP.Campana.Libreta.Misiones.Count - 1));
                 case "zombis": return SP.Zombis.ModoZombi.CapituloCompletado(SP.Zombis.ModoZombi.CantidadDeCapitulos);
                 case "bandera": return ProgresoDeNiveles.EstaCompleto(SP.Estandarte.AjustesDeBandera.IdDeProgreso);
                 case "puestos": return ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdDominio) || ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdBruma);

@@ -9,6 +9,7 @@ using SP.Efectos;
 using SP.Enemigos;
 using SP.Player;
 using SP.Presentation;
+using SP.Tropa;
 using SP.Vehicles;
 
 namespace SP.Dominio
@@ -49,13 +50,12 @@ namespace SP.Dominio
         public const float SegundosDeAvisoDeMortero = 1.8f, RadioDeMortero = 4.5f;
         public const int DanoDeMortero = 55;
         public const float RadioDeHumo = 6f, SegundosDeHumo = 25f;
-        public const int VidaDeSoldado = 150, VidaDeBlindado = 260, VidaDeLigero = 160;
+        public const int VidaDeSoldado = 150, VidaDeBlindado = 260, VidaDeLigero = 160, VidaDeLigeroReforzado = 240, VidaDeBlindadoPesado = 420;
         public const float VelocidadDeLigero = 1.5f;   // sobre la del blindado
         public const float SegundosDeRestos = 45f;     // despues se retira el vehiculo destruido
 
         readonly List<PedidoEnCamino> enCamino = new List<PedidoEnCamino>();
         readonly List<UnidadDeDominio> unidades = new List<UnidadDeDominio>();
-        readonly List<(Soldier soldado, TipoDeCompra tipo)> porArmar = new List<(Soldier, TipoDeCompra)>();
         readonly List<(Vector3 punto, float resta)> morteros = new List<(Vector3, float)>();
         DominioDirector director;
         int numero;
@@ -70,7 +70,7 @@ namespace SP.Dominio
         public void Enlazar(DominioDirector d)
         {
             director = d;
-            enCamino.Clear(); unidades.Clear(); porArmar.Clear(); morteros.Clear();
+            enCamino.Clear(); unidades.Clear(); morteros.Clear();
         }
 
         // ---------------------------------------------------------------- conteo y validacion
@@ -131,7 +131,7 @@ namespace SP.Dominio
 
             var item = CatalogoDeUnidades.Item(tipo);
             var pedido = new PedidoEnCamino { Tipo = tipo, Bando = bando, Destino = destino, Resta = item.SegundosDeEntrega };
-            if (tipo == TipoDeCompra.Blindado)
+            if (tipo == TipoDeCompra.Blindado || tipo == TipoDeCompra.BlindadoPesado)
             {
                 pedido.Resta = SegundosDeParacaidas;
                 if (Application.isPlaying) CB35_Refuerzos.Entregar(director.CuartelDe(bando).transform.position, TipoDeRefuerzo.Blindado, bando);
@@ -159,8 +159,6 @@ namespace SP.Dominio
                 enCamino.RemoveAt(i);
                 Entregar(p);
             }
-            for (int i = porArmar.Count - 1; i >= 0; i--)
-                if (Armar(porArmar[i].soldado, porArmar[i].tipo)) porArmar.RemoveAt(i);
             for (int i = morteros.Count - 1; i >= 0; i--)
             {
                 var (punto, resta) = morteros[i];
@@ -217,6 +215,7 @@ namespace SP.Dominio
                 case CategoriaDeCompra.Vehiculo: u = EntregarVehiculo(p); break;
                 case CategoriaDeCompra.Torreta: u = EntregarTorreta(p); break;
                 case CategoriaDeCompra.Apoyo: LanzarApoyo(p); return;
+                case CategoriaDeCompra.Escuadra: EntregarEscuadra(p, item); return;
             }
             if (u == null)
             {
@@ -230,7 +229,7 @@ namespace SP.Dominio
                 if (u.Soldado != null) { UnitLabelView.RegistrarTodas(); RevivePromptView.RegistrarTodas(); }
                 // CB-35 pone el humo y el sonido; torreta y blindado ya lo pidieron por su cuenta.
                 if (u.Soldado != null) CB35_Refuerzos.Entregar(u.Soldado.transform.position, TipoDeRefuerzo.Soldados, p.Bando);
-                else if (p.Tipo == TipoDeCompra.VehiculoLigero) CB35_Refuerzos.Entregar(u.Vehiculo.transform.position, TipoDeRefuerzo.VehiculoLigero, p.Bando);
+                else if (p.Tipo == TipoDeCompra.VehiculoLigero || p.Tipo == TipoDeCompra.LigeroReforzado) CB35_Refuerzos.Entregar(u.Vehiculo.transform.position, TipoDeRefuerzo.VehiculoLigero, p.Bando);
             }
             Entregada?.Invoke(u);
         }
@@ -249,6 +248,15 @@ namespace SP.Dominio
             var drv = PlayerInputDriver.Activo;
             var lider = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             if (lider != null && lider != u.Soldado && lider.Health.IsAlive) OrderService.IssueFollowOrder(u.Soldado, lider, default, 0f, true);
+        }
+
+        // Cada integrante es una unidad mas: ocupa su cupo, cae y se cura por su cuenta. Si no llega ninguno se devuelve lo pagado.
+        void EntregarEscuadra(PedidoEnCamino p, ItemDeCompra item)
+        {
+            int antes = unidades.Count;
+            foreach (var t in item.Integrantes)
+                Entregar(new PedidoEnCamino { Tipo = t, Bando = p.Bando, Destino = p.Destino, Gratis = true, Aparecer = p.Aparecer });
+            if (unidades.Count == antes && !p.Gratis) director.Economia.Reembolsar(p.Bando, p.Tipo);
         }
 
         UnidadDeDominio EntregarSoldado(PedidoEnCamino p)
@@ -370,97 +378,57 @@ namespace SP.Dominio
 
         public Soldier CrearSoldado(TeamId bando, TipoDeCompra tipo, Vector3 pos)
         {
-            var prefab = bando == TeamId.Player ? director.prefabAliado : director.prefabEnemigo;
-            if (prefab == null) return null;
-            if (NavMesh.SamplePosition(pos, out var hit, 4f, NavMesh.AllAreas)) pos = hit.position;
-            var go = Instantiate(prefab, pos + Vector3.up * 0.8f, director.CuartelDe(bando).Frente, director.RaizDeUnidades);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Quitar(go); return null; }
-            string nombre = NombreDe(bando, tipo);
-            go.name = nombre;
-            float aguante = director.AguanteDe(bando);
-            s.Configure(nombre, bando, RolDe(tipo), Mathf.RoundToInt(VidaDeSoldado * aguante));
-            s.Bootstrap();
-            s.Weapon?.Bootstrap();
-            s.Brain?.Bootstrap();
-            ApoyoEnElPiso.Apoyar(go.transform);
-            if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
-            if (s.Brain != null)
+            var clase = CatalogoDeUnidades.Item(tipo).Clase;
+            var s = FabricaDeSoldados.Crear(new PedidoDeSoldado
             {
-                if (bando == TeamId.Enemy) s.Brain.ConfigurarAlcances(22f, 13f);
-                if (Application.isPlaying) s.Brain.ReactivarNavegacion();
-            }
-            if (Application.isPlaying)
-            {
-                if (bando == TeamId.Player) go.AddComponent<SquadStateIndicatorView>();
-                else go.AddComponent<EnemyAlertIndicatorView>();
-                go.AddComponent<UnitLocatorCylinder>();
-                porArmar.Add((s, tipo));
-            }
-            else Armar(s, tipo);
+                Prefab = bando == TeamId.Player ? director.prefabAliado : director.prefabEnemigo,
+                Padre = director.RaizDeUnidades,
+                Nombre = (bando == TeamId.Player ? "Recluta_" : "Rival_") + tipo + "_" + (++numero),
+                Bando = bando,
+                Clase = clase,
+                Vida = VidaDe(clase, director.AguanteDe(bando)),
+                Punto = pos,
+                Rumbo = director.CuartelDe(bando).Frente,
+                RadioDeMalla = 4f,
+                Vision = bando == TeamId.Enemy ? 22f : 0f,
+                Ataque = 13f,
+            });
+            if (s == null || !Application.isPlaying) return s;
+            if (bando == TeamId.Player) s.gameObject.AddComponent<SquadStateIndicatorView>();
+            else s.gameObject.AddComponent<EnemyAlertIndicatorView>();
+            s.gameObject.AddComponent<UnitLocatorCylinder>();
             return s;
         }
 
-        static RoleType RolDe(TipoDeCompra tipo)
-        {
-            switch (tipo)
-            {
-                case TipoDeCompra.Medico: return RoleType.Medic;
-                case TipoDeCompra.Francotirador: return RoleType.Sniper;
-                case TipoDeCompra.Fusilero:
-                case TipoDeCompra.Asalto: return RoleType.Assault;
-                default: return RoleType.Enemy;
-            }
-        }
+        // Vida de un recluta: la base del modo, el aguante de su bando y el de su clase.
+        public static int VidaDe(ClaseDeTropa clase, float aguanteDelBando)
+            => Mathf.RoundToInt(VidaDeSoldado * aguanteDelBando * (CatalogoDeTropa.Existe(clase) ? CatalogoDeTropa.De(clase).Aguante : 1f));
 
         public static WeaponKind[] ArsenalDe(TeamId bando, TipoDeCompra tipo)
         {
+            var clase = CatalogoDeUnidades.Item(tipo).Clase;
+            return CatalogoDeTropa.Existe(clase) ? CatalogoDeTropa.De(clase).ArsenalPara(bando) : null;   // especiales: sin armas de infanteria
+        }
+
+        // Los modelos de vehiculo comparten el prefab: cambian canon, vida y velocidad.
+        struct ModeloDeVehiculo { public bool Ligero; public int Vida; public float Velocidad; }
+
+        static ModeloDeVehiculo ModeloDe(TipoDeCompra tipo)
+        {
             switch (tipo)
             {
-                case TipoDeCompra.Asalto:
-                    return bando == TeamId.Player ? new[] { WeaponKind.Rifle, WeaponKind.Pistol, WeaponKind.Rocket } : new[] { WeaponKind.Heavy, WeaponKind.Pistol };
-                case TipoDeCompra.Francotirador: return new[] { WeaponKind.Sniper, WeaponKind.Pistol };
-                case TipoDeCompra.Fusilero:
-                case TipoDeCompra.Medico: return new[] { WeaponKind.Rifle, WeaponKind.Pistol };
-                default: return null;   // especiales: sin armas de infanteria
-            }
-        }
-
-        // SoldierLook reparte el arsenal de la clase en su Start: el del recluta se pone despues.
-        static bool Armar(Soldier s, TipoDeCompra tipo)
-        {
-            if (s == null) return true;
-            var look = s.GetComponent<SoldierLook>();
-            if (Application.isPlaying && look != null && !look.Aplicado) return false;
-            var arsenal = ArsenalDe(s.Team, tipo);
-            var w = s.Weapon;
-            if (arsenal == null || w == null) return true;
-            w.Loadout.Clear();
-            w.Loadout.AddRange(arsenal);
-            w.EquipFromLoadout(0);
-            return true;
-        }
-
-        // El nombre decide la clase visible de los rivales (SoldierClasses reparte por hash): se busca uno que caiga en la pedida.
-        string NombreDe(TeamId bando, TipoDeCompra tipo)
-        {
-            string base_ = "Recluta_" + tipo;
-            if (bando == TeamId.Player) return base_ + "_" + (++numero);
-            if (CatalogoDeUnidades.Item(tipo).SoloEnemigo) return "Rival_" + tipo + "_" + (++numero);
-            int resto = tipo == TipoDeCompra.Asalto ? 1 : tipo == TipoDeCompra.Francotirador ? 4 : 0;
-            while (true)
-            {
-                string nombre = "Rival_" + tipo + "_" + (++numero);
-                int h = 0;
-                foreach (char c in nombre) h = h * 31 + c;
-                if ((h == int.MinValue ? 0 : Mathf.Abs(h)) % 6 == resto) return nombre;
+                case TipoDeCompra.VehiculoLigero: return new ModeloDeVehiculo { Ligero = true, Vida = VidaDeLigero, Velocidad = VelocidadDeLigero };
+                case TipoDeCompra.LigeroReforzado: return new ModeloDeVehiculo { Ligero = true, Vida = VidaDeLigeroReforzado, Velocidad = 1.25f };
+                case TipoDeCompra.BlindadoPesado: return new ModeloDeVehiculo { Vida = VidaDeBlindadoPesado, Velocidad = 0.75f };
+                default: return new ModeloDeVehiculo { Vida = VidaDeBlindado, Velocidad = 1f };
             }
         }
 
         UnidadDeDominio EntregarVehiculo(PedidoEnCamino p)
         {
             if (director.prefabVehiculo == null) return null;
-            bool ligero = p.Tipo == TipoDeCompra.VehiculoLigero;
+            var modelo = ModeloDe(p.Tipo);
+            bool ligero = modelo.Ligero;
             var cuartel = director.CuartelDe(p.Bando);
             var pos = LugarLibre(cuartel);
             var go = Instantiate(director.prefabVehiculo, pos + Vector3.up * 0.6f, cuartel.Frente, director.RaizDeUnidades);
@@ -472,7 +440,6 @@ namespace SP.Dominio
             {
                 // Sin canon: se quita el montaje entero.
                 v.QuitarCanon();
-                if (motor != null) motor.Configurar(motor.VelocidadBase * VelocidadDeLigero, motor.Aceleracion * VelocidadDeLigero);
                 var metralleta = v.TorretaMetralleta;
                 if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
                 {
@@ -480,8 +447,9 @@ namespace SP.Dominio
                     ai.ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
                 }
             }
+            if (motor != null && !Mathf.Approximately(modelo.Velocidad, 1f)) motor.Configurar(motor.VelocidadBase * modelo.Velocidad, motor.Aceleracion * modelo.Velocidad);
             if (Application.isPlaying) Estorbar(go);
-            v.Health.Initialize(-1, ligero ? VidaDeLigero : VidaDeBlindado);
+            v.Health.Initialize(-1, modelo.Vida);
             if (p.Bando == TeamId.Enemy) v.AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
             else v.MarcarBando(TeamId.Player);
             var cerebro = go.GetComponent<VehicleBrain>();

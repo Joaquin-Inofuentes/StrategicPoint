@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Tropa;
 
 namespace SP.Rts
 {
-    public enum TipoDeUnidad { Obrero, Fusilero, Asalto, Francotirador, Medico, Todoterreno, Tanque }
+    public enum TipoDeUnidad { Obrero, Fusilero, Asalto, Francotirador, Medico, Todoterreno, Tanque,
+        Explorador, Miliciano, Escopetero, Ametrallador, Granadero, TodoterrenoBlindado, TanquePesado }   // al final: el numero es el indice
     public enum TipoDeEdificio { Centro, Deposito, Vivienda, Cuartel, Fabrica, Arsenal, Torreta }
     public enum Mejora { Municion1, Municion2, Blindaje1, Blindaje2, Cosecha, Marcha, Optica, Asedio }
     public enum TipoDeRecurso { Chatarra, Combustible }
@@ -19,7 +21,10 @@ namespace SP.Rts
     {
         public TipoDeUnidad Tipo; public string Nombre; public Costo Costo; public int Cupo, Vida; public float Segundos, Vision, Alcance;
         public int DanoAEdificios; public float Cadencia; public TipoDeEdificio Productor; public TipoDeEdificio? Requiere;
-        public bool Vehiculo => Tipo == TipoDeUnidad.Todoterreno || Tipo == TipoDeUnidad.Tanque;
+        public ClaseDeTropa Clase;            // infanteria: que soldado es (CatalogoDeTropa)
+        public bool Vehiculo => Clase == ClaseDeTropa.SinDefinir;
+        public bool Ligero;                   // vehiculo sin canon
+        public float Escala = 1f, Rapidez = 1f;
     }
 
     public sealed class FichaDeEdificio
@@ -43,13 +48,20 @@ namespace SP.Rts
 
         public static readonly FichaDeUnidad[] Unidades =
         {
-            U(TipoDeUnidad.Obrero, "Obrero", 50, 0, 1, 80, 8, 12, 0, 0, 1f, TipoDeEdificio.Centro),
-            U(TipoDeUnidad.Fusilero, "Fusilero", 60, 0, 1, 150, 9, 18, 13, 10, 0.5f, TipoDeEdificio.Cuartel),
-            U(TipoDeUnidad.Asalto, "Asalto", 75, 25, 2, 210, 13, 18, 12, 30, 1f, TipoDeEdificio.Cuartel),
-            U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 26, 21, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
-            U(TipoDeUnidad.Medico, "Medico", 60, 30, 1, 130, 11, 18, 11, 6, 0.6f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal),
-            U(TipoDeUnidad.Todoterreno, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica),
-            U(TipoDeUnidad.Tanque, "Tanque", 220, 120, 5, 650, 28, 24, 19, 90, 1.6f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal),
+            U(TipoDeUnidad.Obrero, "Obrero", 50, 0, 1, 80, 8, 12, 0, 0, 1f, TipoDeEdificio.Centro, clase: ClaseDeTropa.Obrero),
+            U(TipoDeUnidad.Fusilero, "Fusilero", 60, 0, 1, 150, 9, 18, 13, 10, 0.5f, TipoDeEdificio.Cuartel, clase: ClaseDeTropa.Fusilero),
+            U(TipoDeUnidad.Asalto, "Asalto", 75, 25, 2, 210, 13, 18, 12, 30, 1f, TipoDeEdificio.Cuartel, clase: ClaseDeTropa.Asalto),
+            U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 26, 21, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Francotirador),
+            U(TipoDeUnidad.Medico, "Medico", 60, 30, 1, 130, 11, 18, 11, 6, 0.6f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Medico),
+            U(TipoDeUnidad.Todoterreno, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica, ligero: true, escala: 0.65f, rapidez: 1.5f),
+            U(TipoDeUnidad.Tanque, "Tanque", 220, 120, 5, 650, 28, 24, 19, 90, 1.6f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal, escala: 0.85f),
+            U(TipoDeUnidad.Explorador, "Explorador", 45, 0, 1, 110, 8, 24, 12, 6, 0.4f, TipoDeEdificio.Centro, clase: ClaseDeTropa.Explorador),
+            U(TipoDeUnidad.Miliciano, "Miliciano", 35, 0, 1, 95, 6, 16, 11, 6, 0.5f, TipoDeEdificio.Centro, clase: ClaseDeTropa.Miliciano),
+            U(TipoDeUnidad.Escopetero, "Escopetero", 65, 10, 1, 170, 10, 16, 8, 14, 0.9f, TipoDeEdificio.Centro, TipoDeEdificio.Cuartel, ClaseDeTropa.Escopetero),
+            U(TipoDeUnidad.Ametrallador, "Ametrallador", 90, 30, 2, 190, 13, 18, 15, 16, 0.35f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Ametrallador),
+            U(TipoDeUnidad.Granadero, "Granadero", 90, 45, 2, 140, 14, 18, 17, 55, 2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Granadero),
+            U(TipoDeUnidad.TodoterrenoBlindado, "Todoterreno blindado", 190, 80, 3, 480, 22, 22, 16, 30, 0.5f, TipoDeEdificio.Fabrica, ligero: true, escala: 0.72f, rapidez: 1.25f),
+            U(TipoDeUnidad.TanquePesado, "Tanque pesado", 340, 200, 7, 1000, 40, 22, 19, 120, 1.9f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal, escala: 0.95f, rapidez: 0.75f),
         };
 
         public static readonly FichaDeEdificio[] Edificios =
@@ -79,8 +91,10 @@ namespace SP.Rts
         public static FichaDeEdificio De(TipoDeEdificio t) => Edificios[(int)t];
         public static FichaDeMejora De(Mejora m) => Mejoras[(int)m];
 
-        static FichaDeUnidad U(TipoDeUnidad t, string n, int ch, int co, int cupo, int vida, float seg, float vision, float alcance, int danoEdif, float cadencia, TipoDeEdificio productor, TipoDeEdificio? requiere = null)
-            => new FichaDeUnidad { Tipo = t, Nombre = n, Costo = new Costo(ch, co), Cupo = cupo, Vida = vida, Segundos = seg, Vision = vision, Alcance = alcance, DanoAEdificios = danoEdif, Cadencia = cadencia, Productor = productor, Requiere = requiere };
+        static FichaDeUnidad U(TipoDeUnidad t, string n, int ch, int co, int cupo, int vida, float seg, float vision, float alcance, int danoEdif, float cadencia, TipoDeEdificio productor, TipoDeEdificio? requiere = null,
+            ClaseDeTropa clase = ClaseDeTropa.SinDefinir, bool ligero = false, float escala = 1f, float rapidez = 1f)
+            => new FichaDeUnidad { Tipo = t, Nombre = n, Costo = new Costo(ch, co), Cupo = cupo, Vida = vida, Segundos = seg, Vision = vision, Alcance = alcance, DanoAEdificios = danoEdif, Cadencia = cadencia, Productor = productor, Requiere = requiere,
+                Clase = clase, Ligero = ligero, Escala = escala, Rapidez = rapidez };
         static FichaDeEdificio E(TipoDeEdificio t, string n, string ayuda, int ch, int co, int vida, int cupo, float seg, float vision, float lado, float alto, TipoDeEdificio? requiere = null)
             => new FichaDeEdificio { Tipo = t, Nombre = n, Ayuda = ayuda, Costo = new Costo(ch, co), Vida = vida, Cupo = cupo, Segundos = seg, Vision = vision, Lado = lado, Alto = alto, Requiere = requiere };
         static FichaDeMejora M(Mejora id, string n, string efecto, int ch, int co, float seg, Mejora? previa = null, TipoDeEdificio? requiere = null)

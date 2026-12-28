@@ -288,7 +288,7 @@ namespace SP.Rts
             {
                 var e = Edificio;
                 if (!e.Listo) return l;
-                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F };
+                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V, Key.C };
                 int n = 0;
                 foreach (var f in RtsCatalogo.Unidades)
                 {

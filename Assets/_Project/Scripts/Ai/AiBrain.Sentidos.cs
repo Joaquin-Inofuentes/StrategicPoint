@@ -91,7 +91,7 @@ namespace SP.Ai
         }
 
         // Enemigo parado dentro de un arbusto o del bosque (solo en la partida principal).
-        public bool EnVegetacion => self != null && self.Team == TeamId.Enemy && SP.Core.Vegetacion.Dentro(self.transform.position);
+        public bool EnVegetacion => self != null && Bandos.ComoRival(self.Team) && SP.Core.Vegetacion.Dentro(self.transform.position);
 
         Vector3 salidaDelMonte;
         bool tieneSalidaDelMonte;
@@ -117,7 +117,7 @@ namespace SP.Ai
         // En el borde del monte: si el proximo paso hacia el punto lo metia adentro, se queda afuera encarando al blanco.
         bool EnemigoNoEntraAlMonte(Vector3 haciaPunto, float dt)
         {
-            if (self.Team != TeamId.Enemy || !SP.Core.Vegetacion.Rige) return false;
+            if (Bandos.ComoPropio(self.Team) || !SP.Core.Vegetacion.Rige) return false;
             var d = haciaPunto - self.transform.position; d.y = 0f;
             if (d.sqrMagnitude < 0.01f) return false;
             var paso = self.transform.position + d.normalized * 1.8f;

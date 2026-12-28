@@ -7,6 +7,7 @@ using SP.Ai;
 using SP.Combat;
 using SP.Core;
 using SP.Enemigos;
+using SP.Tropa;
 using SP.Vehicles;
 
 namespace SP.Rts
@@ -53,6 +54,7 @@ namespace SP.Rts
         bool preparado;
         float proximoAvisoDeAtaque;
         public ProjectilePool Pool { get; private set; }
+        public CaidasDeTropa Caidas { get; private set; }   // 10 s para levantar al caido; despues muere de verdad
 
         public RtsBando Bando(TeamId b) => Bandos[(int)b];
         public static TeamId Rival(TeamId b) => b == TeamId.Player ? TeamId.Enemy : TeamId.Player;
@@ -76,6 +78,8 @@ namespace SP.Rts
         {
             preparado = true;
             Activo = this;
+            Caidas = new CaidasDeTropa(null, RetirarCuerpo);
+            Caidas.Levantado += AlLevantar;
             SP.Ai.Goap.ActivadorGoap.Ocupado = TieneOrden;
             Dificultad.SinEscala = true;           // sin el perfil de vida y dano de la campana: los dos bandos son iguales
             Dificultad.Forzada = NivelDificultad.Medio;
@@ -166,6 +170,7 @@ namespace SP.Rts
                 relojDeOrdenes += paso;
                 for (int i = Unidades.Count - 1; i >= 0; i--) TickUnidad(Unidades[i], paso);
             }
+            Caidas.Tick(dt);
             relojDeNiebla -= dt;
             if (relojDeNiebla <= 0f) { relojDeNiebla = IntervaloDeNiebla; ActualizarNiebla(); ActualizarFactores(); }
             foreach (var c in Comandantes) c.Tick(dt);
@@ -332,7 +337,7 @@ namespace SP.Rts
                 var s = CrearSoldado(b, tipo, p, f.Vida);
                 if (s == null) return null;
                 u = new RtsUnidad { Bando = b, Tipo = tipo, Soldado = s, Salud = s.Health, Raiz = s.transform, Radio = 0.7f };
-                if (tipo == TipoDeUnidad.Obrero && s.Brain != null) s.Brain.Pasivo = true;
+                if (tipo == TipoDeUnidad.Obrero) { VestirDeObrero(s); if (s.Brain != null) s.Brain.Pasivo = true; }
             }
             if (u == null) return null;
             float r = f.Vehiculo ? 2f : 0.75f;
@@ -359,68 +364,37 @@ namespace SP.Rts
             return u;
         }
 
-        // El nombre decide la clase visible del bando rojo (SoldierClasses reparte por hash).
-        string NombreDeSoldado(TeamId b, TipoDeUnidad tipo)
-        {
-            if (b == TeamId.Player) return "Rts_" + tipo + "_" + (++numero);
-            int resto = tipo == TipoDeUnidad.Asalto ? 1 : tipo == TipoDeUnidad.Francotirador ? 4 : tipo == TipoDeUnidad.Medico ? 3 : 0;
-            while (true)
-            {
-                string nombre = "RtsR_" + tipo + "_" + (++numero);
-                int h = 0;
-                foreach (char c in nombre) h = h * 31 + c;
-                if ((h == int.MinValue ? 0 : Mathf.Abs(h)) % 6 == resto) return nombre;
-            }
-        }
-
-        static RoleType RolDe(TipoDeUnidad t) => t == TipoDeUnidad.Medico ? RoleType.Medic : t == TipoDeUnidad.Francotirador ? RoleType.Sniper : RoleType.Assault;
-
         Soldier CrearSoldado(TeamId b, TipoDeUnidad tipo, Vector3 p, int vida)
         {
-            var prefab = b == TeamId.Player ? prefabAliado : prefabEnemigo;
-            if (prefab == null) return null;
-            if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas)) p = hit.position;
-            var go = Instantiate(prefab, p + Vector3.up * 0.8f, Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized), raiz);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { RtsMundo.Quitar(go); return null; }
-            go.name = NombreDeSoldado(b, tipo);
-            s.Configure(go.name, b, RolDe(tipo), vida);
-            s.Bootstrap();
-            s.Weapon?.Bootstrap();
-            s.Brain?.Bootstrap();
-            ApoyoEnElPiso.Apoyar(go.transform);
-            if (s.Weapon != null && Pool != null) s.Weapon.SetPool(Pool);
-            if (s.Brain != null)
+            var f = RtsCatalogo.De(tipo);
+            return FabricaDeSoldados.Crear(new PedidoDeSoldado
             {
-                var f = RtsCatalogo.De(tipo);
-                float v = f.Vision * Bando(b).FactorDeVision;
-                s.Brain.ConfigurarAlcances(v, Mathf.Max(8f, f.Alcance * 0.75f));
-                if (Application.isPlaying) s.Brain.ReactivarNavegacion();
-            }
-            return s;
+                Prefab = b == TeamId.Player ? prefabAliado : prefabEnemigo,
+                Padre = raiz,
+                Nombre = (b == TeamId.Player ? "Rts_" : "RtsR_") + tipo + "_" + (++numero),
+                Bando = b,
+                Clase = f.Clase,
+                Vida = vida,
+                Punto = p,
+                Rumbo = Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized),
+                RadioDeMalla = 6f,
+                Balas = Pool,
+                Vision = f.Vision * Bando(b).FactorDeVision,
+                Ataque = Mathf.Max(8f, f.Alcance * 0.75f),
+                MismasArmas = true,   // los dos bandos son iguales
+            });
         }
 
-        // SoldierLook reparte el arsenal de la clase en su Start: el de la unidad se pone despues.
-        static bool Armar(RtsUnidad u)
+        // El obrero no lleva el arma a la vista y se reconoce por el casco.
+        static void VestirDeObrero(Soldier s)
         {
-            var s = u.Soldado;
-            var look = s.GetComponent<SoldierLook>();
-            if (Application.isPlaying && look != null && !look.Aplicado) return false;
-            var w = s.Weapon;
-            if (w == null) return true;
-            var armas = u.Tipo == TipoDeUnidad.Asalto ? new[] { WeaponKind.Heavy, WeaponKind.Pistol, WeaponKind.Rocket }
-                : u.Tipo == TipoDeUnidad.Francotirador ? new[] { WeaponKind.Sniper, WeaponKind.Pistol }
-                : u.Tipo == TipoDeUnidad.Obrero ? new[] { WeaponKind.Pistol } : new[] { WeaponKind.Rifle, WeaponKind.Pistol };
-            w.Loadout.Clear();
-            w.Loadout.AddRange(armas);
-            w.EquipFromLoadout(0);
-            if (u.Tipo == TipoDeUnidad.Obrero && w.WeaponVisualRenderer != null) w.WeaponVisualRenderer.enabled = false;
-            if (u.Tipo == TipoDeUnidad.Obrero) Casco(s.transform);
-            return true;
+            if (s == null) return;
+            if (s.Weapon != null && s.Weapon.WeaponVisualRenderer != null) s.Weapon.WeaponVisualRenderer.enabled = false;
+            Casco(s.transform);
         }
 
         static void Casco(Transform s)
-{
+        {
             var naranja = KitDeEnemigo.Material("rts_obra", new Color(1f, 0.5f, 0.05f), 0.3f, 0f, new Color(0.3f, 0.12f, 0f));
             KitDeEnemigo.Pieza(s, "CascoDeObra", MallaProcedural.Cupula(0.34f, 10, 3), naranja, new Vector3(0f, 0.82f, 0f));
             KitDeEnemigo.Pieza(s, "Mochila", MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f), naranja, new Vector3(0f, 0.25f, -0.32f));
@@ -430,18 +404,18 @@ namespace SP.Rts
         {
             if (prefabVehiculo == null) return null;
             var f = RtsCatalogo.De(tipo);
-            bool todoterreno = tipo == TipoDeUnidad.Todoterreno;
+            bool ligero = f.Ligero;
             if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) p = hit.position;
             var go = Instantiate(prefabVehiculo, p + Vector3.up * 0.6f, Quaternion.LookRotation((-p + Vector3.forward * 0.01f).normalized), raiz);
             go.name = f.Nombre + "_" + b + "_" + (++numero);
             var v = go.GetComponent<Vehicle>();
             if (v == null) { RtsMundo.Quitar(go); return null; }
-            go.transform.localScale *= todoterreno ? 0.65f : 0.85f;
+            go.transform.localScale *= f.Escala;
             var motor = go.GetComponent<VehicleMotor>();
-            if (todoterreno)
+            if (motor != null && !Mathf.Approximately(f.Rapidez, 1f)) motor.Configurar(motor.VelocidadBase * f.Rapidez, motor.Aceleracion * f.Rapidez);
+            if (ligero)
             {
                 v.QuitarCanon();
-                if (motor != null) motor.Configurar(motor.VelocidadBase * 1.5f, motor.Aceleracion * 1.5f);
                 var metralleta = v.TorretaMetralleta;
                 if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
                     metralleta.gameObject.AddComponent<TurretAI>().ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
@@ -454,8 +428,8 @@ namespace SP.Rts
             else v.MarcarBando(TeamId.Player);
             var cerebro = go.GetComponent<VehicleBrain>();
             cerebro?.Bootstrap();
-            var u = new RtsUnidad { Bando = b, Tipo = tipo, Vehiculo = v, CerebroDeVehiculo = cerebro, Salud = v.Health, Raiz = go.transform, Armada = true };
-            var roles = new[] { VehicleSeatRole.Driver, todoterreno ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
+            var u = new RtsUnidad { Bando = b, Tipo = tipo, Vehiculo = v, CerebroDeVehiculo = cerebro, Salud = v.Health, Raiz = go.transform };
+            var roles = new[] { VehicleSeatRole.Driver, ligero ? VehicleSeatRole.Passenger1 : VehicleSeatRole.Gunner };
             for (int i = 0; i < 2; i++)
             {
                 var s = CrearSoldado(b, TipoDeUnidad.Fusilero, p + go.transform.right * (i == 0 ? -3f : 3f), 100);
@@ -463,7 +437,7 @@ namespace SP.Rts
                 v.Mount(s, roles[i], instantaneo: true);
                 u.Tripulacion.Add(s);
             }
-            if (b == TeamId.Enemy && !todoterreno) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
+            if (b == TeamId.Enemy && !ligero) v.ConfigurarTripulacion(u.Tripulacion.ToArray(), roles, true);
             return u;
         }
 

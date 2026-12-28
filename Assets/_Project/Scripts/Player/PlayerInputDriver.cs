@@ -1741,7 +1741,7 @@ namespace SP.Player
         public bool TryRevivir(Soldier caido, bool sostenidoLoSuficiente)
         {
             if (caido == null || caido.Health == null || caido.Health.IsAlive || !sostenidoLoSuficiente) return false;
-            Reanimacion.Ejecutar(caido);   // ronda 13: camino unico (vida + cerebro + seleccion)
+            if (!Reanimacion.Ejecutar(caido)) return false;   // ronda 13: camino unico (vida + cerebro + seleccion)
             GameLog.Line($"{caido.DisplayName} fue revivido");
             return true;
         }
@@ -2662,6 +2662,7 @@ namespace SP.Player
                 return false;
             }
             if (Brain.Current == target) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(target)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
             if (SP.Operacion.MandoTactico.BloqueaLaPosesion()) { RejectOrder("EN LA RADIO NO SE CAMBIA DE SOLDADO"); return false; }   // WP10 (#101) + feedback
             if (torretaActual != null) SalirDeTorreta();
 

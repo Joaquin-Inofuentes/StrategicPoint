@@ -30,7 +30,7 @@ namespace SP.EditorTools
         }
 
         static byte[] Bienvenida(byte version, int contenido, byte puesto) =>
-            Crudo(w => { w.Write((byte)0); w.Write(version); w.Write(contenido); w.Write(puesto); w.Write(false); w.Write((byte)1); w.Write(0); });
+            Crudo(w => { w.Write((byte)0); w.Write(version); w.Write(contenido); w.Write(puesto); w.Write(false); w.Write((ushort)1); w.Write(0); });
 
         [Coherencia("TOT-RED-ROBUSTEZ paquetes malos o de otra version no rompen la partida (A08-12)")]
         static string RedRobustez()

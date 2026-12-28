@@ -90,18 +90,19 @@ namespace SP.UI.Modos
             Texto(contenido, "Ayuda", "Mouse o flechas y ENTER  -  ESC para volver", 14, new Vector2(0f, 198f), new Vector2(700f, 20f), UiKit.TextoSuave);
 
             var modos = CatalogoDeModos.Todos;
-            const float Ancho = 222f, Alto = 118f, Aire = 8f;
+            const float Ancho = 222f, Aire = 8f, Arriba = 181f, Lugar = 388f;   // entre la ayuda y VOLVER
             int filas = (modos.Length + Columnas - 1) / Columnas;
+            float Alto = Mathf.Min(118f, (Lugar - Aire * (filas - 1)) / filas), k = Alto / 118f;   // un modo mas achica las filas, no se sale
             for (int i = 0; i < modos.Length; i++)
             {
                 var modo = modos[i];
                 int fila = i / Columnas, col = i % Columnas;
                 int enFila = fila == filas - 1 ? modos.Length - fila * Columnas : Columnas;
-                var pos = new Vector2((col - (enFila - 1) * 0.5f) * (Ancho + Aire), 122f - fila * (Alto + Aire));
+                var pos = new Vector2((col - (enFila - 1) * 0.5f) * (Ancho + Aire), Arriba - Alto * 0.5f - fila * (Alto + Aire));
                 var b = Boton(contenido, "Modo_" + modo.Id, pos, new Vector2(Ancho, Alto), modo.Color);
-                Texto(b.transform, "Nombre", modo.Nombre, 17, new Vector2(0f, 33f), new Vector2(Ancho - 18f, 24f), Color.white);
-                Texto(b.transform, "Descripcion", modo.Descripcion, 13, new Vector2(0f, -2f), new Vector2(Ancho - 22f, 42f), new Color(1f, 1f, 1f, 0.95f)).fontStyle = FontStyle.Normal;
-                marcas.Add(Texto(b.transform, "Marca", "", 13, new Vector2(0f, -41f), new Vector2(Ancho - 18f, 18f), UiKit.Dorado));
+                Texto(b.transform, "Nombre", modo.Nombre, 17, new Vector2(0f, 33f * k), new Vector2(Ancho - 18f, 24f * k), Color.white);
+                Texto(b.transform, "Descripcion", modo.Descripcion, 13, new Vector2(0f, -2f), new Vector2(Ancho - 22f, 42f * k), new Color(1f, 1f, 1f, 0.95f)).fontStyle = FontStyle.Normal;
+                marcas.Add(Texto(b.transform, "Marca", "", 13, new Vector2(0f, -41f * k), new Vector2(Ancho - 18f, 18f * k), UiKit.Dorado));
                 b.onClick.AddListener(() => Elegir(modo, b));
                 tarjetas.Add(b);
             }
@@ -181,6 +182,7 @@ namespace SP.UI.Modos
                 case "bandera": menu.ElegirNivel(TarjetaDeNivel("BANDERA · ")); break;
                 case "puestos": menu.ElegirNivel(TarjetaDeNivel("DOMINIO · ")); break;
                 case "cooperativo": SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo); break;
+                case "libreta": return SP.Campana.PantallaDeLibreta.Abrir().gameObject;
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;   // lo mismo que su boton, que no existe en corridas automaticas
                 case "galerias": return SP.Galerias.PantallaDeGalerias.Abrir(raiz).gameObject;
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;

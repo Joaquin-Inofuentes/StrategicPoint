@@ -467,6 +467,9 @@ namespace SP.Historia
 
         public static CapituloDeCampana DeEscena(string escena)
         {
+            // El mismo mapa jugado como mision de la libreta no es un capitulo de esta campana.
+            var mision = SP.Campana.MisionActiva.Actual;
+            if (mision != null && mision.Mapa == escena) return null;
             foreach (var c in Capitulos) foreach (var e in c.Escenas) if (e == escena) return c;
             return null;
         }

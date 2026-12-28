@@ -10,7 +10,7 @@ namespace SP.Estandarte
     public static class ReglasDeBandera
     {
         public const float RadioDeToque = 2.2f, RadioDeBase = 4f, AlturaDeToque = 3f;
-        public const float SegundosDeRetorno = 20f, SegundosDeReaparicion = 7f, SegundosDeIntermedio = 6f, SegundosDeMuerteSubita = 120f;
+        public const float SegundosDeRetorno = 20f, SegundosDeIntermedio = 6f, SegundosDeMuerteSubita = 120f;
         public const float FactorDePortador = 0.85f;
         public const int PremioTomar = 10, PremioDevolver = 20, PremioCapturar = 80, PremioRonda = 100;
         public const int TropaPorBando = 6;

@@ -141,10 +141,11 @@ namespace SP.Ai
             // Va aca y no en un Update propio porque este es el unico
             // camino de simulacion que corren por igual el juego y la
             // suite: un Update aparte quedaria sin cobertura.
-            SP.Player.PedidoDeCuracion.Tick(dt);
+            bool manda = SP.Red.Sesion.TengoAutoridad;   // en red estas decisiones son del anfitrion
+            if (manda) SP.Player.PedidoDeCuracion.Tick(dt);
             // A5: rescate automatico cuando muere el jugador. Mismo camino
             // de simulacion por el mismo motivo.
-            SP.Player.RescateAutomatico.Tick(dt);
+            if (manda) SP.Player.RescateAutomatico.Tick(dt);
             // Ronda 11: derrota / recuperacion en calma de la escuadra completa (siempre evaluada, no una sola vez).
             SP.Mision.EstadoDePartida.Tick(dt);
             // G1: cuenta regresiva de los barriles encendidos hasta que
@@ -160,7 +161,7 @@ namespace SP.Ai
 
             profileWatch.Restart();
             var vehicleBrains = WorldSystemsRegistry.VehicleBrains;
-            for (int i = 0; i < vehicleBrains.Count; i++)
+            for (int i = 0; manda && i < vehicleBrains.Count; i++)
                 if (vehicleBrains[i] != null) vehicleBrains[i].Tick(dt);
 
             var turrets = WorldSystemsRegistry.TurretWeapons;
@@ -168,7 +169,7 @@ namespace SP.Ai
                 if (turrets[i] != null) turrets[i].Tick(dt);
 
             var turretAis = WorldSystemsRegistry.TurretAis;
-            for (int i = 0; i < turretAis.Count; i++)
+            for (int i = 0; manda && i < turretAis.Count; i++)
                 if (turretAis[i] != null) turretAis[i].Tick(dt);
             LastVehicleMs = profileWatch.Elapsed.TotalMilliseconds;
         }
