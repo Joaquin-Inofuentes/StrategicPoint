@@ -42,6 +42,7 @@ namespace SP.Player
         public static bool LoManejaElJugador(Soldier s)
         {
             if (s != null && SP.Operacion.MandoTactico.EsOperadorDeRadio(s)) return true;   // WP10 (#101): el de la radio no recibe ordenes
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(s)) return true;   // en red: lo maneja otra persona
             return s != null && ManejadoAMano != null && ReferenceEquals(s, ManejadoAMano);
         }
 
@@ -103,7 +104,7 @@ namespace SP.Player
         // que espera cualquiera que juegue un RTS -- mandar a alguien a una
         // posicion implica que se baje -- y de paso es la orden de bajarse
         // que pedia el plan, sin inventar una tecla nueva.
-        static void BajarSiVaMontado(Soldier soldier)
+        public static void BajarSiVaMontado(Soldier soldier)
         {
             if (soldier == null) return;
             // Filtro barato PRIMERO. Esto corre una vez por soldado y por

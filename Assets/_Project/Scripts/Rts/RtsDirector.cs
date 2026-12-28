@@ -45,7 +45,7 @@ namespace SP.Rts
         public string MotivoDeFin { get; private set; } = "";
         public bool RevelarTodo;                      // IA contra IA: se ve el mapa entero
         public TeamId Vista = TeamId.Player;
-        public event Action<string> Aviso;
+        public event Action<string> AvisoDeTexto;
 
         Transform raiz;
         NavMeshDataInstance malla;
@@ -68,8 +68,9 @@ namespace SP.Rts
             if (auto) gameObject.AddComponent<RtsAuto>().Configurar(this, args);
             else
             {
+                if (SP.Red.Sesion.EnRed) { RtsAjustes.Mapa = SP.Red.CampanaEnRed.MapaDeRts(SP.Red.Sesion.Red.Capitulo); Vista = LadoDe(SP.Red.Sesion.JugadorLocal); }
                 Preparar(RtsAjustes.Mapa);
-                Comandantes.Add(new RtsIA(this, TeamId.Enemy, RtsAjustes.Dificultad));
+                if (!EsCopia && !Duelo) Comandantes.Add(new RtsIA(this, TeamId.Enemy, RtsAjustes.Dificultad));
                 gameObject.AddComponent<RtsControles>().Iniciar(this);
             }
         }
@@ -78,6 +79,7 @@ namespace SP.Rts
         {
             preparado = true;
             Activo = this;
+            SP.Red.ModoEnRed.Registrar(this);
             Caidas = new CaidasDeTropa(null, RetirarCuerpo);
             Caidas.Levantado += AlLevantar;
             SP.Ai.Goap.ActivadorGoap.Ocupado = TieneOrden;
@@ -103,7 +105,7 @@ namespace SP.Rts
             }
             foreach (var y in Mapa.Yacimientos)
                 Yacimientos.Add(new RtsYacimiento { Tipo = y.Tipo, Cantidad = y.Cantidad, Posicion = y.Punto, Objeto = RtsMundo.Veta(arena, y) });
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 2 && !EsCopia; i++)
             {
                 var bando = (TeamId)i;
                 var centro = CrearEdificio(bando, TipoDeEdificio.Centro, Mapa.Bases[i], true);
@@ -141,6 +143,7 @@ namespace SP.Rts
         void OnDestroy()
         {
             if (malla.valid) malla.Remove();
+            SP.Red.ModoEnRed.Quitar(this);
             if (Activo == this)
             {
                 Activo = null;
@@ -160,6 +163,7 @@ namespace SP.Rts
         {
             if (Terminada || dt <= 0f) return;
             Tiempo += dt;
+            if (EsCopia) { AvanzarCopia(dt); return; }
             TickEdificios(dt);
             // A08-10: lo que sobra del intervalo se guarda (antes se descartaba y todo iba mas lento segun los cuadros por segundo).
             relojDeOrdenes -= dt;
@@ -169,6 +173,7 @@ namespace SP.Rts
                 float paso = -relojDeOrdenes < IntervaloDeOrdenes ? IntervaloDeOrdenes : IntervaloDeOrdenes - relojDeOrdenes;
                 relojDeOrdenes += paso;
                 for (int i = Unidades.Count - 1; i >= 0; i--) TickUnidad(Unidades[i], paso);
+                MandarGolpes();
             }
             Caidas.Tick(dt);
             relojDeNiebla -= dt;
@@ -286,6 +291,13 @@ namespace SP.Rts
         public RtsEdificio Construir(TeamId b, TipoDeEdificio tipo, Vector3 p, IEnumerable<RtsUnidad> obreros)
         {
             p.y = 0f;
+            if (EsCopia)
+            {
+                if (!RequisitosDe(b, tipo) || !PuedeUbicar(tipo, p) || !Bando(b).Alcanza(RtsCatalogo.De(tipo).Costo)) return null;
+                var grupo = new List<RtsUnidad>(obreros);
+                Pedir(C.Construir, w => { Escribir(w, grupo); w.Write((byte)tipo); Punto(w, p); });
+                return new RtsEdificio { Bando = b, Tipo = tipo };   // la obra de verdad llega con el estado
+            }
             if (!RequisitosDe(b, tipo) || !PuedeUbicar(tipo, p) || !Bando(b).Cobrar(RtsCatalogo.De(tipo).Costo)) return null;
             var e = CrearEdificio(b, tipo, p, false);
             if (obreros != null)
@@ -300,7 +312,7 @@ namespace SP.Rts
             var g = new GameObject(f.Nombre + "_" + b + "_" + (++numero));
             g.transform.SetParent(raiz, false);
             g.transform.position = p;
-            var e = new RtsEdificio { Bando = b, Tipo = tipo, Raiz = g.transform, Radio = f.Lado * 0.5f, Avance = listo ? 1f : 0.02f };
+            var e = new RtsEdificio { Bando = b, Tipo = tipo, Raiz = g.transform, Radio = f.Lado * 0.5f, Numero = numero, Avance = listo ? 1f : 0.02f };
             e.Modelo = RtsMundo.Edificio(g, tipo, b, out e.Cabezal);
             e.Salud = g.AddComponent<Health>();
             e.Salud.Initialize(-1, f.Vida);
@@ -340,6 +352,16 @@ namespace SP.Rts
                 if (tipo == TipoDeUnidad.Obrero) { VestirDeObrero(s); if (s.Brain != null) s.Brain.Pasivo = true; }
             }
             if (u == null) return null;
+            Vestir(u);
+            Bando(b).UnidadesCreadas++;
+            return u;
+        }
+
+        // Anillos de bando y seleccion, y alta en la lista.
+        void Vestir(RtsUnidad u)
+        {
+            var b = u.Bando;
+            var f = u.Ficha;
             float r = f.Vehiculo ? 2f : 0.75f;
             u.Radio = r;
             u.Marca = Anillo(u.Raiz, r * 0.85f, RtsMundo.ColorDe(b), f.Vehiculo ? 0.16f : 0.09f);
@@ -360,8 +382,6 @@ namespace SP.Rts
             u.Destino = u.Posicion;
             u.Ocultar(false);
             Unidades.Add(u);
-            Bando(b).UnidadesCreadas++;
-            return u;
         }
 
         Soldier CrearSoldado(TeamId b, TipoDeUnidad tipo, Vector3 p, int vida)
@@ -508,9 +528,12 @@ namespace SP.Rts
             GameLog.Line($"[RTS] fin: gana {(ganador == TeamId.Player ? "AZUL" : "ROJO")} ({motivo}) a los {Tiempo:0} s");
         }
 
+        void Aviso_(string texto) => AvisoDeTexto?.Invoke(texto);
+
         public void Avisar(TeamId b, string texto)
         {
-            if (b == Vista) Aviso?.Invoke(texto);
+            if (b == Vista) Aviso_(texto);
+            if (!EsCopia) SP.Red.ModoEnRed.Avisar(w => { w.Write((byte)2); w.Write((byte)b); w.Write(texto); });
         }
     }
 }

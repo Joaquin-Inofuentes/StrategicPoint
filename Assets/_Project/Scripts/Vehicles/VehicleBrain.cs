@@ -66,6 +66,7 @@ namespace SP.Vehicles
 
         public void IssueMoveOrder(Vector3 point)
         {
+            if (SP.Red.CoopDeCampana.OrdenEnRed(vehicle != null ? vehicle : GetComponent<Vehicle>(), point)) return;
             destination = point;
             ReiniciarAtasco();
             BuildRoute(point);

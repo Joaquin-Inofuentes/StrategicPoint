@@ -18,7 +18,7 @@ namespace SP.Dominio
 {
     // DOMINIO (7.H): director de la partida. Une banderas, Marcador, Economia y Tienda, y es la API que usan el mando,
     // el comandante enemigo, el HUD y el piloto. Como director de nivel expone GuiaDeNivel (una sola fase: ganar).
-    public class DominioDirector : DirectorDeNivelBase
+    public class DominioDirector : DirectorDeNivelBase, SP.Red.IModoEnRed
     {
         public const string ClaveDeMejorPuntaje = "sp_dominio_mejor";
         public const int TropaInicialDelRival = 3;
@@ -86,6 +86,7 @@ namespace SP.Dominio
         protected override void OnEnable()
         {
             Activo = this;
+            SP.Red.ModoEnRed.Registrar(this);
             base.OnEnable();
             // Antes de cualquier Start: el arranque comun de escena no tiene que escalar la escuadra con el perfil de la campana.
             Dificultad.SinEscala = true;
@@ -95,6 +96,7 @@ namespace SP.Dominio
         protected override void OnDisable()
         {
             base.OnDisable();
+            SP.Red.ModoEnRed.Quitar(this);
             Liberar();
             if (Activo != this) return;
             Activo = null;
@@ -107,6 +109,11 @@ namespace SP.Dominio
             if (!configurada) { meta = AjustesDePartida.Meta; duracion = AjustesDePartida.Segundos; }
             if (Array.IndexOf(args, "-dominiocorto") >= 0) { meta = ReglasDeDominio.MetaCorta; duracion = ReglasDeDominio.DuracionCorta; }
             Iniciar();
+            if (SP.Red.CampanaEnRed.SoyInvitado)   // el invitado no reparte tropa ni manda al rival: muestra lo que le llega
+            {
+                Conectar(Asegurar<MandoDeDominio>(), null, Asegurar<DominioHud>());
+                return;
+            }
             for (int i = 0; i < TropaInicialDelRival; i++) Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
             Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
@@ -129,7 +136,7 @@ namespace SP.Dominio
             var posiciones = new Vector3[ReglasDeDominio.CantidadDeBanderas];
             for (int i = 0; i < posiciones.Length; i++) posiciones[i] = PosicionDe(i);
             mando.Configurar(TeamId.Player, posiciones, Tienda);
-            comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
+            if (comandante != null) comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
             hud.Configurar(TeamId.Player, Tablero, Economia, posiciones, Tienda, mando);
         }
 
@@ -218,7 +225,7 @@ namespace SP.Dominio
             if (acorralado && Regalar(TipoDeCompra.VehiculoLigero)) llegan++;
             if (llegan == 0) return;
             Contraofensivas++;
-            if (Application.isPlaying) AvisoUnico.Mostrar("CONTRAOFENSIVA ENEMIGA", 3f, Bandera.ColorDe(TeamId.Enemy));
+            if (Application.isPlaying) Cartel("CONTRAOFENSIVA ENEMIGA", 3f, TeamId.Enemy, AvisoUnico.PrioridadMedia);
         }
 
         public const string AvisoDeReagrupamiento = "REAGRUPAMIENTO: LLEGAN REFUERZOS";
@@ -241,7 +248,7 @@ namespace SP.Dominio
                 Reagrupamientos++;
                 GameLog.Line($"[Dominio] {bando} se reagrupa: llegan {llegan} fusileros");
                 if (Application.isPlaying)
-                    AvisoUnico.Mostrar(bando == TeamId.Player ? AvisoDeReagrupamiento : AvisoDeReagrupamientoRival, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadAlta);
+                    Cartel(bando == TeamId.Player ? AvisoDeReagrupamiento : AvisoDeReagrupamientoRival, 3.5f, bando, AvisoUnico.PrioridadAlta);
             }
         }
 
@@ -270,7 +277,7 @@ namespace SP.Dominio
                 if (!Application.isPlaying || (etapa == 0 && antes == 0)) continue;
                 string texto = etapa == 0 ? "DOMINIO TOTAL CORTADO"
                     : (bando == TeamId.Player ? "TENÉS LAS 5: AGUANTALAS " : "EL ENEMIGO TIENE LAS 5: SACALE UNA EN ") + Mathf.CeilToInt(faltan) + " S";
-                AvisoUnico.Mostrar(texto, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadCritica);
+                Cartel(texto, 3.5f, bando, AvisoUnico.PrioridadCritica);
                 GameLog.Line("[Dominio] " + texto);
             }
         }
@@ -338,6 +345,56 @@ namespace SP.Dominio
                     Perder($"GANA EL ENEMIGO {Tablero.Puntos(TeamId.Enemy)} A {Tablero.Puntos(TeamId.Player)}", CausaDeDerrota.PuntosDelRival);
                     return false;
                 });
+        }
+
+        // ---------------------------------------------------------------- en red (ver SP.Red.IModoEnRed)
+        public bool ConSoldado => true;
+        public GameObject Molde(TeamId bando, bool vehiculo) => vehiculo ? prefabVehiculo : bando == TeamId.Player ? prefabAliado : prefabEnemigo;
+        public float Cada => 0.2f;
+        const byte AvisoDeApoyo = 1, AvisoDeCartel = 2, AvisoDeImpacto = 3;
+
+        public virtual void Escribir(System.IO.BinaryWriter w) { Preparar(); Tablero.Escribir(w); Economia.Escribir(w); Tienda.Escribir(w); }
+
+        public virtual void Leer(System.IO.BinaryReader r)
+        {
+            Preparar();
+            Tablero.Leer(r); Economia.Leer(r); Tienda.Leer(r);
+            if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
+            ActualizarGuia();
+        }
+
+        // Lo unico que un invitado pide de este modo es comprar: las ordenes a la tropa van por la capa comun.
+        public void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        {
+            var tipo = (TipoDeCompra)r.ReadByte(); int bandera = r.ReadSByte();
+            var mando = GetComponent<MandoDeDominio>();
+            if (mando != null && Enum.IsDefined(typeof(TipoDeCompra), tipo) && bandera < ReglasDeDominio.CantidadDeBanderas) mando.ComprarYEnviar(tipo, bandera, suyo);
+        }
+
+        public static void PedirCompra(TipoDeCompra tipo, int bandera) => SP.Red.ModoEnRed.Pedir(w => { w.Write((byte)tipo); w.Write((sbyte)bandera); });
+
+        public void Aviso(System.IO.BinaryReader r)
+        {
+            switch (r.ReadByte())
+            {
+                case AvisoDeApoyo: TiendaDeUnidades.MostrarApoyo((TipoDeCompra)r.ReadByte(), LeerPunto(r)); break;
+                case AvisoDeImpacto: CB24_Mortero.Impactar(LeerPunto(r)); break;
+                case AvisoDeCartel: AvisoUnico.Mostrar(r.ReadString(), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
+            }
+        }
+        static Vector3 LeerPunto(System.IO.BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+
+        // tipo null: el mortero ya cae.
+        public void AvisarApoyo(TipoDeCompra? tipo, Vector3 punto) => SP.Red.ModoEnRed.Avisar(w =>
+        {
+            if (tipo.HasValue) { w.Write(AvisoDeApoyo); w.Write((byte)tipo.Value); } else w.Write(AvisoDeImpacto);
+            w.Write(punto.x); w.Write(punto.y); w.Write(punto.z);
+        });
+
+        protected static void Cartel(string texto, float segundos, TeamId deQuien, int prioridad)
+        {
+            AvisoUnico.Mostrar(texto, segundos, Bandera.ColorDe(deQuien), prioridad);
+            SP.Red.ModoEnRed.Avisar(w => { w.Write(AvisoDeCartel); w.Write(texto); w.Write(segundos); w.Write((byte)deQuien); w.Write(prioridad); });
         }
 
         // ---------------------------------------------------------------- simulacion

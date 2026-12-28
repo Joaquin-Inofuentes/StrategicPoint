@@ -656,6 +656,7 @@ namespace SP.Ai
         public void IssueMoveOrder(Vector3 point, bool queued = false)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, queued ? SP.Red.CoopDeCampana.Orden.Encolar : SP.Red.CoopDeCampana.Orden.Mover, point)) return;
             NuevaOrden();
 
             if (queued && hasOrder && State == AiState.MovingToOrder && mountTarget == null)
@@ -693,6 +694,7 @@ namespace SP.Ai
             if (vehicle == null) return;
             if (!vehicle.PuedeAbordar(self)) return;   // ronda 13 (punto 12): tanque enemigo / destruido: no se ordena subir
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Subir, default, vehicle)) return;
             NuevaOrden();
             target = null;
             hasOrder = true;
@@ -720,6 +722,7 @@ namespace SP.Ai
         {
             if (leader == null || leader == self) return;
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Seguir, default, leader, formationOffsetLocal, forzarSegundos)) return;
             NuevaOrden();
             seguirForzadoHasta = forzarSegundos > 0f ? Time.time + forzarSegundos : 0f;
             if (forzarSegundos > 0f && self != null && self.Motor != null) self.Motor.SetCrouching(false);
@@ -738,6 +741,7 @@ namespace SP.Ai
         public void IssueAttackOrder(Soldier enemy)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Atacar, default, enemy)) return;
             NuevaOrden();
             target = enemy;
             hasOrder = true;
@@ -758,6 +762,7 @@ namespace SP.Ai
         public void CancelOrder()
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cancelar)) return;
             NuevaOrden();
             hasOrder = false;
             orderIsAttack = false;

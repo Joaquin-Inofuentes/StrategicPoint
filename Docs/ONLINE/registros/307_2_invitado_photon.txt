@@ -1,0 +1,71 @@
+# 307_2_invitado_photon · 2026-12-28T11:37:16Z · código f28f7ba3
+
+== anfitrion
+OK
+11:36:14.079 OK    entraron 2 de 2 (4.3 s) 
+11:36:24.147 OK    la mision arranca: SC_Bandera_Cantera
+11:36:24.149 OK    el invitado 1 maneja a Soldado_2_Kes
+11:36:44.191 MUNDO 38 cuerpos: 3 propios, 3 enemigos, 0 vehiculos, 10 civiles, 22 animales, 5.0 KB por segundo sin contar la envoltura
+11:36:44.191 OK    el soldado del invitado se movio en el anfitrion: 74.2 m
+11:36:44.191 TIROS del invitado aceptados 1, rechazados 0, correcciones de lugar 0
+11:36:44.191 OK    dano hecho por el invitado, contado en el anfitrion: 91, bajas 1
+11:36:47.377 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:36:47.377 sin vehiculo propio en esta mision: no se prueba manejar
+11:36:47.380 CAIDA de Soldado_2_Kes
+11:36:50.064 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:36:52.891 OK    el invitado reanimo a Soldado_2_Kes
+11:36:52.891 OBJETIVO a1c3m1/tomar1: DESPEJÁ EL CLARO · 38%
+11:36:55.920 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+11:37:01.940 toco SIGUIENTE MISION
+11:37:05.003 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Bandera_Cantera mision 7
+11:37:13.232 OK    se fue el invitado y el anfitrion lo detecta
+11:37:16.243 OK    su soldado volvio a la IA
+11:37:16.243 OK    el anfitrion sigue en la mision
+11:37:16.245 RENDIMIENTO cuadro mediana 16.7 ms, p95 20.6 ms, peor 313 ms, cuadros 2653
+11:37:16.245 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:36:14.383 OK    entra a la sala con el codigo 
+11:36:32.699 OK    la mision arranca: SC_Bandera_Cantera
+11:36:32.702 manejo a Soldado_2_Kes (puesto 1)
+11:36:46.350 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.3 m (1 pedidas)
+11:36:46.350 OK    el aliado obedecio la orden del invitado
+11:36:47.385 OBJETIVO recibido: DESPEJÁ EL CLARO
+11:36:47.576 veo caer a Soldado_2_Kes
+11:36:47.576 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:36:47.687 OBJETIVO recibido: DESPEJÁ EL CLARO · 2%
+11:36:48.193 OBJETIVO recibido: DESPEJÁ EL CLARO · 5%
+11:36:48.696 OBJETIVO recibido: DESPEJÁ EL CLARO · 8%
+11:36:49.216 OBJETIVO recibido: DESPEJÁ EL CLARO · 12%
+11:36:49.583 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:36:49.717 OBJETIVO recibido: DESPEJÁ EL CLARO · 15%
+11:36:49.852 sigo jugando con Soldado_1_Vega
+11:36:50.218 OBJETIVO recibido: DESPEJÁ EL CLARO · 18%
+11:36:50.719 OBJETIVO recibido: DESPEJÁ EL CLARO · 22%
+11:36:51.186 OBJETIVO recibido: DESPEJÁ EL CLARO · 25%
+11:36:51.695 OBJETIVO recibido: DESPEJÁ EL CLARO · 28%
+11:36:52.195 OBJETIVO recibido: DESPEJÁ EL CLARO · 32%
+11:36:52.679 pido reanimar a Soldado_2_Kes
+11:36:52.695 OBJETIVO recibido: DESPEJÁ EL CLARO · 35%
+11:36:53.196 OBJETIVO recibido: DESPEJÁ EL CLARO · 38%
+11:36:53.697 OBJETIVO recibido: DESPEJÁ EL CLARO · 42%
+11:36:54.198 OBJETIVO recibido: DESPEJÁ EL CLARO · 45%
+11:36:54.698 OBJETIVO recibido: DESPEJÁ EL CLARO · 48%
+11:36:55.199 OBJETIVO recibido: DESPEJÁ EL CLARO · 52%
+11:36:55.701 OBJETIVO recibido: DESPEJÁ EL CLARO · 55%
+11:36:56.132 VICTORIA recibida, pantalla visible: True
+11:37:05.377 OBJETIVO recibido: ATENDÉ A LOS HERIDOS DEL FRENTE ESTE · 0/5
+11:37:05.377 sigo al anfitrion a SC_Bandera_Cantera mision 7, manejo a Soldado_1_Vega
+11:37:13.014 SALE el invitado
+11:37:13.014 OK    vio su caida
+11:37:13.014 OK    siguio jugando despues de caer
+11:37:13.014 OK    recibio la victoria
+11:37:13.015 OK    siguio la recarga
+11:37:13.015 OK    recibio objetivos: 19
+11:37:13.015 RED fotos 736, mayor espera entre fotos 389 ms, cuerpos 40, cambios de escena aplicados 61, sin par 69, tiros 2, ida y vuelta 367 ms, fotos no mandadas por atasco 0
+11:37:13.017 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.0 ms, peor 8183 ms, cuadros 2144
+11:37:13.017 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 5031 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.06 m, peor 1.2 m, vida distinta 0.06 % de 13738, cuerpos que faltan (mediana/max) 0/0

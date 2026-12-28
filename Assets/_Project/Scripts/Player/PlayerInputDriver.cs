@@ -2198,7 +2198,7 @@ namespace SP.Player
             int n = 0;
             foreach (var o in new List<Soldier>(v.Occupants))
             {
-                if (o == Brain.Current) continue;
+                if (o == Brain.Current || SP.Red.CampanaEnRed.EsDeOtroJugador(o)) continue;
                 if (v.Dismount(o)) n++;
             }
             if (panelDeTeclas != null) panelDeTeclas.Destellar("I");
@@ -2876,6 +2876,7 @@ namespace SP.Player
             // que ya pasan por "el vehiculo en el que estoy".
             if (vehicle == null) vehicle = Vehicle;
             if (vehicle == null || vehicle.Driver == null) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(vehicle.Driver)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
 
             var vb = vehicle.GetComponent<VehicleBrain>();
 

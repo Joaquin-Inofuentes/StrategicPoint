@@ -452,6 +452,7 @@ namespace SP.Moba
             marca.localPosition = new Vector3(0f, 0.09f, 0f);
         }
 
+        public bool Suave;   // en red la simulacion va a pasos fijos: el dibujo persigue la posicion
         public void Sincronizar(float dt)
         {
             foreach (var par in Cuerpos) par.Value.Usado = false;
@@ -471,6 +472,7 @@ namespace SP.Moba
                 if (c.Raiz.gameObject.activeSelf != visible) c.Raiz.gameObject.SetActive(visible);
                 if (!visible) continue;
                 var p = V(u.Pos);
+                if (Suave && (p - c.Raiz.position).sqrMagnitude < 16f) p = Vector3.Lerp(c.Raiz.position, p, 1f - Mathf.Exp(-22f * dt));
                 float movido = (p - c.Raiz.position).magnitude;
                 c.Raiz.position = p;
                 if (u.EsEstructura) continue;

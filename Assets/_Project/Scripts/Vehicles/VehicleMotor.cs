@@ -70,6 +70,17 @@ namespace SP.Vehicles
             AtropellarSoldados();
         }
 
+        // En red: lo maneja otra persona. La postura llega hecha; lo que se lleva puesto se resuelve igual.
+        public void LlevarA(Vector3 donde, Quaternion giro, float rapidez)
+        {
+            EnsureCuerpo();
+            CurrentSpeed = Mathf.Clamp(rapidez, -MaxSpeed * 1.6f, MaxSpeed * 1.6f);
+            transform.SetPositionAndRotation(donde, giro);
+            Atropello.AplastarObstaculos(transform, CurrentSpeed, radio);
+            KnockNearbyProps();
+            AtropellarSoldados();
+        }
+
         Collider cuerpo;
         float radio = -1f;
 

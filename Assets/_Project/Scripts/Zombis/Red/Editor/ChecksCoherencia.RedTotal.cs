@@ -337,15 +337,21 @@ namespace SP.EditorTools
             var enLaBuild = new HashSet<string>();
             foreach (var e in UnityEditor.EditorBuildSettings.scenes) if (e.enabled) enLaBuild.Add(System.IO.Path.GetFileNameWithoutExtension(e.path));
             var menu = MenuSalaZombi.Abrir(lienzo.transform, modelo.GetComponent<UnityEngine.UI.Button>());
-            var vistas = new HashSet<int>();
+            // Los 7 capitulos y las 3 arenas siguen teniendo que ser 10 escenas distintas (A13-05). La campana y los modos comparten mapas a
+            // proposito: ahi lo que no se puede repetir es el titulo, ni faltar ninguna partida del catalogo.
+            var vistas = new HashSet<int>(); var deZombis = new HashSet<string>(); var titulos = new HashSet<string>();
             int ofrecidas = 10 + SP.Red.CampanaEnRed.Cantidad;
             for (int i = 0; i < ofrecidas; i++)
             {
                 if (!enLaBuild.Contains(MenuSalaZombi.Escena(menu.Partida))) return "sin escena: " + MenuSalaZombi.Titulo(menu.Partida);
-                vistas.Add(menu.Partida);
+                vistas.Add(menu.Partida); titulos.Add(MenuSalaZombi.Titulo(menu.Partida));
+                if (!SP.Red.CampanaEnRed.Valida(menu.Partida)) deZombis.Add(MenuSalaZombi.Escena(menu.Partida));
                 menu.Cambiar();
             }
             if (vistas.Count != ofrecidas || menu.Partida != 1) return $"partidas ofrecidas: {vistas.Count} de {ofrecidas}";
+            if (deZombis.Count != 10) return "escenas distintas entre los 7 capitulos y las 3 arenas: " + deZombis.Count;
+            if (titulos.Count != ofrecidas) return $"titulos repetidos: {titulos.Count} de {ofrecidas}";
+            for (int i = 0; i < SP.Red.CampanaEnRed.Cantidad; i++) if (!vistas.Contains(SP.Red.CampanaEnRed.Partida(i))) return "la sala no ofrece " + SP.Red.CampanaEnRed.Titulo(SP.Red.CampanaEnRed.Partida(i));
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             return ConArena(MenuDeOlas.Arenas[0], a =>

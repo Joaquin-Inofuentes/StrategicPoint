@@ -33,7 +33,7 @@ namespace SP.Campana
         public static (string, Action)? OfrecerSiguiente()
         {
             var sigue = Libreta.Siguiente(Actual);
-            if (sigue == null || SP.Red.Sesion.EnRed) return null;
+            if (sigue == null || SP.Red.CampanaEnRed.SoyInvitado) return null;   // en red la elige el anfitrion y los demas lo siguen
             return ("SIGUIENTE: " + sigue.Titulo, () => Jugar(sigue));
         }
 

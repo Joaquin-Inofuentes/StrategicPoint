@@ -13,7 +13,7 @@ namespace SP.Red
     {
         public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f, SilencioAlCargar = 40f;
         const int Redundancia = 8, ColaMaxima = 4;
-        public const byte Protocolo = 4;                        // subirlo cuando cambie un mensaje o la foto
+        public const byte Protocolo = 5;                        // subirlo cuando cambie un mensaje o la foto
         public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
         public const string OtraVersion = "La sala usa otra version del juego";
         enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido, Pedido }
