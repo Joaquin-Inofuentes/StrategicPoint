@@ -112,7 +112,7 @@ namespace SP.Red
             get
             {
 #if SP_FUSION
-                var t = UnityEngine.Object.FindAnyObjectByType<TransporteFusion>();
+                var t = TransporteFusion.Ultimo;
                 if (t != null) return $", ida y vuelta {t.Demora * 1000f:0} ms, fotos no mandadas por atasco {t.Tirados}";
 #endif
                 return "";

@@ -29,6 +29,7 @@ namespace SP.Red
 
         public bool EsAnfitrion { get; private set; }
         public string Codigo { get; private set; }
+        public static TransporteFusion Ultimo { get; private set; }   // medicion
 
         public static TransporteFusion Abrir(GameMode modo, string codigo)
         {
@@ -38,6 +39,7 @@ namespace SP.Red
             t.EsAnfitrion = modo == GameMode.Host;
             t.Codigo = codigo;
             t.Conectar(modo);
+            Ultimo = t;
             return t;
         }
 
@@ -52,6 +54,7 @@ namespace SP.Red
                 // El paso de fabrica (16 por segundo) no alcanza para comandos y fotos.
                 var config = NetworkProjectConfig.Deserialize(NetworkProjectConfig.Serialize(NetworkProjectConfig.Global));
                 config.Simulation.TickRateSelection = new TickRate.Selection { Client = 64, ServerIndex = 0, ClientSendIndex = 0, ServerSendIndex = 0 };
+                config.Network.ConnectionTimeout = SesionEnRed.SilencioAlCargar;   // una PC lenta se queda muda mientras carga la escena
                 args.Config = config;
                 if (PorWebSocket)
                 {
@@ -137,7 +140,7 @@ namespace SP.Red
 
         void Vaciar(bool todo)
         {
-            if (runner == null || !runner.IsRunning) return;
+            if (runner == null || !runner.IsRunning || (!EsAnfitrion && !runner.IsConnectedToServer)) return;
             foreach (var par in canales)
             {
                 var c = par.Value;

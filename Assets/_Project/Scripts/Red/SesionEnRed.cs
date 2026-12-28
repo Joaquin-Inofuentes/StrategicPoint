@@ -11,7 +11,7 @@ namespace SP.Red
     // estado y los eventos son bytes. Se mueve con Paso(dt).
     public sealed class SesionEnRed : ISesion
     {
-        public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f;
+        public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f, SilencioAlCargar = 40f;
         const int Redundancia = 8, ColaMaxima = 4;
         public const byte Protocolo = 4;                        // subirlo cuando cambie un mensaje o la foto
         public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
@@ -55,6 +55,7 @@ namespace SP.Red
         public Action<byte[]> AlRecibirEvento;          // cliente: si esta puesto, los eventos no pasan por la cola
         public Action<int, byte[]> AlRecibirPedido;     // anfitrion: (jugador, bytes) de EnviarPedido
 
+        public float EsperaParaCortar = SilencioParaCortar;   // la campana la sube: sus escenas tardan mas en cargar
         public bool EnRed => true;
         public bool TengoAutoridad => EsAnfitrion;
 
@@ -178,7 +179,7 @@ namespace SP.Red
             if (EsAnfitrion) PasoDelAnfitrion(dt);
             else
             {
-                if (silencioDelAnfitrion > SilencioParaCortar) { Terminar("Se perdio la conexion con el anfitrion"); return; }
+                if (silencioDelAnfitrion > EsperaParaCortar) { Terminar("Se perdio la conexion con el anfitrion"); return; }
                 relojDeComandos += dt;
                 if (relojDeComandos >= TicDeComandos) { relojDeComandos = Math.Min(relojDeComandos - TicDeComandos, TicDeComandos); MandarComandos(); }
             }
@@ -187,7 +188,7 @@ namespace SP.Red
         void PasoDelAnfitrion(float dt)
         {
             for (int i = 1; i < puestos.Length; i++)
-                if (puestos[i].Par >= 0 && puestos[i].SinNada > SilencioParaCortar) { red.Expulsar(puestos[i].Par); Liberar(i); }
+                if (puestos[i].Par >= 0 && puestos[i].SinNada > EsperaParaCortar) { red.Expulsar(puestos[i].Par); Liberar(i); }
             relojDeConsumo += dt;
             while (relojDeConsumo >= TicDeComandos)
             {

@@ -101,6 +101,7 @@ namespace SP.Red
             var c = go.AddComponent<CoopDeCampana>();
             Activo = c;
             c.red = Sesion.Red;
+            c.red.EsperaParaCortar = SesionEnRed.SilencioAlCargar;
             UltimoMotivo = "";
             Application.runInBackground = true;
             c.red.AlRecibirEvento = c.AtenderEvento;
