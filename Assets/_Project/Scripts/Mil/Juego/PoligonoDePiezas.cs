@@ -35,7 +35,7 @@ namespace SP.Mil.Juego
         public static void Abrir()
         {
             pendiente = true;
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             SceneManager.LoadScene(Escena);
         }
 
