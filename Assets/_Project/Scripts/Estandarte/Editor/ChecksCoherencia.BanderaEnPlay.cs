@@ -47,6 +47,7 @@ namespace SP.EditorTools
             CtfSet("total", total.ToString()); CtfSet("mal", mal.ToString()); CtfSet("informe", informe);
             CtfSet("partidas", ""); CtfSet("n", "0"); CtfSet("abierta", "0"); CtfSet("hecha", "");
             CtfSet("registros", string.Join("|", CtfRegistros()));
+            CtfRespaldarMateriales();
             SessionState.SetBool(CtfClave, true);
             CtfAbrir(0);
         }
@@ -141,6 +142,38 @@ namespace SP.EditorTools
                 if (EditorUtility.IsPersistent(m) && EditorUtility.IsDirty(m)) EditorUtility.ClearDirty(m);
         }
 
+        // ClearDirty no alcanza: los materiales que llegan con la escena se marcan al cargarla y Unity los guarda al entrar en Play. Se copian a
+        // Logs/ (la memoria no sobrevive a la recarga de dominio) y al cerrar se devuelven, igual que hace RunAll con sus generados.
+        const string CtfRespaldo = "Logs/ctf_materiales";
+
+        static void CtfRespaldarMateriales()
+        {
+            if (Directory.Exists(CtfRespaldo)) Directory.Delete(CtfRespaldo, true);
+            foreach (var ruta in Directory.GetFiles("Assets", "*.mat", SearchOption.AllDirectories))
+            {
+                var copia = Path.Combine(CtfRespaldo, ruta);
+                Directory.CreateDirectory(Path.GetDirectoryName(copia));
+                File.Copy(ruta, copia);
+            }
+        }
+
+        static void CtfRestaurarMateriales()
+        {
+            var devueltos = new List<string>();
+            foreach (var copia in Directory.GetFiles(CtfRespaldo, "*.mat", SearchOption.AllDirectories))
+            {
+                var ruta = copia.Substring(CtfRespaldo.Length + 1);
+                var bytes = File.ReadAllBytes(copia);
+                if (File.Exists(ruta) && File.ReadAllBytes(ruta).SequenceEqual(bytes)) continue;
+                File.WriteAllBytes(ruta, bytes);
+                devueltos.Add(ruta);
+            }
+            Directory.Delete(CtfRespaldo, true);
+            if (devueltos.Count == 0) return;
+            AssetDatabase.Refresh();
+            Debug.Log($"[Ensucia] {IdDeBanderaEnPlay}: jugando reescribio y se devolvieron {devueltos.Count}: {string.Join("; ", devueltos)}");
+        }
+
         static List<string> CtfJuzgar(List<int[]> partidas)
         {
             var f = new List<string>();
@@ -175,6 +208,7 @@ namespace SP.EditorTools
                 .Select(l => l.Split(' ').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray()).ToList();
             CtfBorrarRegistros();
             CtfNoGuardarMateriales();
+            CtfRestaurarMateriales();
             var fallas = CtfJuzgar(partidas);
             if (problema != null) fallas.Insert(0, problema);
             int total = int.Parse(CtfGet("total")) + 1, mal = int.Parse(CtfGet("mal")) + (fallas.Count > 0 ? 1 : 0);
