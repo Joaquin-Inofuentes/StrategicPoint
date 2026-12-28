@@ -171,5 +171,24 @@ namespace SP.EditorTools
             finally { HorCerrar(d); }
             return f;
         }
+
+        // El menu de olas entra en pantalla, sin botones encimados, y los cuatro mapas nuevos estan en el ejecutable.
+        [Coherencia("HOR-MENU-01")]
+        static List<string> HorMenu()
+        {
+            var f = new List<string>();
+            var (_, lienzo, _) = MenuArmado();
+            var panel = MenuDeOlas.Abrir(lienzo, lienzo.Find("PlayButton").GetComponent<UnityEngine.UI.Button>());
+            var cajas = panel.GetComponentsInChildren<UnityEngine.UI.Button>(true).Select(b => { var r = (RectTransform)b.transform; return (b.name, r: new Rect(r.anchoredPosition - r.sizeDelta * 0.5f, r.sizeDelta)); }).ToList();
+            if (cajas.Count != HordaActiva.Mapas.Length + MenuDeOlas.Arenas.Length + 1) f.Add($"{cajas.Count} botones");
+            for (int i = 0; i < cajas.Count; i++)
+            {
+                var r = cajas[i].r;
+                if (r.xMin < -480f || r.xMax > 480f || r.yMin < -270f || r.yMax > 270f) f.Add(cajas[i].name + " se sale de 960x540");
+                for (int j = i + 1; j < cajas.Count; j++) if (r.Overlaps(cajas[j].r)) f.Add($"{cajas[i].name} se superpone con {cajas[j].name}");
+            }
+            foreach (var m in HordaActiva.Mapas) if (!UnityEditor.EditorBuildSettings.scenes.Any(s => s.enabled && s.path.EndsWith("/" + m + ".unity"))) f.Add(m + " no esta en el ejecutable");
+            return f;
+        }
     }
 }

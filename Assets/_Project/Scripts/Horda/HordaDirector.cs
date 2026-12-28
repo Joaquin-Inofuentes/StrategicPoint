@@ -138,7 +138,7 @@ namespace SP.Horda
             fase = AgregarFase("ola", "PREPARATE", () => PuntoDeInteres(), dt =>
             {
                 TickHorda(dt);
-                if (Partida.Fase == FaseDeHorda.Terminada) Perder(Partida.Superadas > 0 ? $"LA HORDA PASÓ · AGUANTASTE {Partida.Superadas} OLAS" : "LA HORDA PASÓ", CausaDeDerrota.ObjetivoFallido);
+                if (Partida.Fase == FaseDeHorda.Terminada) Perder(Balance, CausaDeDerrota.ObjetivoFallido);
                 return false;   // no se gana: se aguanta
             });
         }
@@ -276,12 +276,11 @@ namespace SP.Horda
             RecordNuevo |= RecordDeOlas.Anotar(gameObject.scene.name, ola, Partida.Transcurrido, Record);
         }
 
-        void AlTerminar()
-        {
-            string marca = RecordNuevo ? "¡NUEVO RÉCORD!" : RecordDeOlas.Texto(gameObject.scene.name, Record);
-            GameOutcomeController.NotaDeResultado = $"Olas superadas: {Partida.Superadas}   ·   Infectados: {Partida.Bajas}\n{marca}";
-            GameLog.Line($"[Horda] fin en la ola {Partida.Ola}: superadas {Partida.Superadas}, bajas {Partida.Bajas}, {Partida.Transcurrido:0} s");
-        }
+        // Lo que se lee al caer: cuantas olas y el record.
+        public string Balance => (Partida.Superadas == 0 ? "LA HORDA PASÓ" : Partida.Superadas == 1 ? "AGUANTASTE 1 OLA" : $"AGUANTASTE {Partida.Superadas} OLAS")
+            + " · " + (RecordNuevo ? "¡NUEVO RÉCORD!" : RecordDeOlas.Texto(gameObject.scene.name, Record).ToUpperInvariant());
+
+        void AlTerminar() => GameLog.Line($"[Horda] fin en la ola {Partida.Ola}: superadas {Partida.Superadas}, bajas {Partida.Bajas}, {Partida.Transcurrido:0} s");
 
         void AlGritar(EnemigoInfectado quien)
         {
