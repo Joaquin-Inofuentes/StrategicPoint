@@ -16,6 +16,9 @@ namespace SP.Bestiario
 
         public static float Altura(FichaDeEnemigo f) => Tono[(int)f.Silueta] * (1f + 0.085f * (f.Indice % 8));
 
+        // Un arreglo de trabajo por momento (cada uno dura lo suyo): SetData copia, y sintetizar en plena ola pedia decenas de KB.
+        static readonly float[][] muestras = new float[3][];
+
         public static AudioClip Clip(FichaDeEnemigo f, int momento)
         {
             int clave = f.Indice * 3 + momento;
@@ -23,7 +26,7 @@ namespace SP.Bestiario
             int s = (int)f.Silueta;
             float base_ = Altura(f), seg = momento == 0 ? 0.7f : momento == 1 ? 0.55f : 0.9f;
             var azar = new System.Random(clave * 31 + 5);
-            var datos = new float[(int)(seg * Hz)];
+            var datos = muestras[momento] ?? (muestras[momento] = new float[(int)(seg * Hz)]);
             float fase = 0f, ruido = 0f;
             for (int i = 0; i < datos.Length; i++)
             {
