@@ -218,7 +218,9 @@ namespace SP.Historia
             if (antena == null || yo == null) return;
             int vivos = SP.Core.ActorRegistry.CountAlive(SP.Combat.TeamId.Player);
             var meta = antena.PuntoObjetivo(); var p = yo.transform.position;
-            Anotar($"{n}: en {p} meta {meta}");
+            var debajo = string.Join(", ", Physics.RaycastAll(new Vector3(p.x, 30f, p.z), Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore)
+                .Where(h => h.collider.GetComponentInParent<SP.Actors.Soldier>() == null).OrderByDescending(h => h.point.y).Select(h => h.collider.name + "@" + h.point.y.ToString("0.0") + (h.collider.enabled ? "" : " apagado")));
+            Anotar($"{n}: en {p} meta {meta}; columna: {debajo}");
             Anotar($"{n}: t={segundos:0}s fase={antena.Clave} transmision={antena.Transmision:0}/{SP.Niveles.Nivel5_LaAntena.SegundosDeTransmision:0} generadorCaido={antena.GeneradorCaido} " +
                 $"distancia={Vector2.Distance(new Vector2(p.x, p.z), new Vector2(meta.x, meta.z)):0.0}m altura={p.y - meta.y:0.0}m vivos={vivos}");
         }
