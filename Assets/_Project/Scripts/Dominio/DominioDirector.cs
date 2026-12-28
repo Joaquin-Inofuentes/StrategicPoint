@@ -301,8 +301,8 @@ namespace SP.Dominio
                 foreach (var cuartel in new[] { cuartelAliado, cuartelEnemigo })
                     if (cuartel != null)
                     {
-                        ReservaDeVehiculos.Precalentar(prefabVehiculo, false, 1, cuartel.transform.position);
-                        ReservaDeVehiculos.Precalentar(prefabVehiculo, true, 1, cuartel.transform.position);
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, false, 3, cuartel.transform.position);
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, true, 3, cuartel.transform.position);
                     }
                 if (cuartelAliado != null) ReservaDeSoldados.Precalentar(prefabAliado, PrecalentadosPorBando, cuartelAliado.transform.position, PonerCarteles);
                 if (cuartelEnemigo != null) ReservaDeSoldados.Precalentar(prefabEnemigo, PrecalentadosPorBando, cuartelEnemigo.transform.position, PonerCarteles);

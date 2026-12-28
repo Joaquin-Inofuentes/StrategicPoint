@@ -168,3 +168,31 @@ La prueba pide menos de ~300 B en 600 cuadros (0,5 B por cuadro): con textos de 
 - `UNI-RESERVA-01` y `-02` en verde; `COH-CTF-*` en verde, con 04 y 04B.
 - Partida larga de RTS y bandera: vehículos reusados 4 veces, sin referencias nulas.
 - No lo jugó una persona; en red las reservas quedan apagadas.
+
+## Quinta vuelta (dominio y bruma, sobre b3fdc0e2)
+
+### En 10 palabras
+Dominio y bruma bajan; el resto es Vfx y Unity.
+
+### Bytes por cuadro, criterio nuevo (código 32892a95)
+| Escena | Tabla de `coord-total` | Ahora (2 corridas) |
+|---|---|---|
+| dominio | 90 | 53 y 72 |
+| bruma | 56 | 52 y 28 |
+| rts | 54 | 44 y 58 |
+| bandera_rio | 77 | 42 y 68 |
+| bandera_cantera | 88 | 48 y 39 |
+
+Las diferencias con la tabla son chicas frente a lo que cambia la partida de una corrida a otra.
+
+### Qué se cambió
+- 3 vehículos precalentados por modelo y cuartel en Dominio y Bandera (antes 1): `bruma` armaba vehículos en plena partida.
+- `Vehicle.OnEnable` lee los nombres de las piezas una sola vez; `SoldierLook` arma la ruta de cada malla una sola vez.
+
+### Lo que impide el 0
+- **`go.SetActive(true)` en `ReservaDeSoldados.Tomar`:** al volver a encender un cuerpo, `Image.OnEnable` y `Text.OnEnable` de Unity piden memoria (~19 B en `bruma`, medido). Sacarlo pide no apagar el cuerpo entero.
+- **Vfx** (`Vfx.cs:45`, `:99`, `:108`): ~17 B en `dominio`, de sub18.
+- Registro al morir en `DominioDirector`, `SoldierLook.cs:118` (insignias), `RetiroDeEnemigosCaidos.cs:249`: 1 a 4 B cada uno.
+
+### Cómo se probó
+Portón `--rapido` sobre 32892a95: compila y suite en 0; `UNI-RESERVA-01` y `-02` y `COH-CTF-*` (con 04 y 04B) en verde. Dos rojas fuera de la línea base: `MIL-PRE-COSTO` (tiempo de esta máquina, ya conocida) y `VIDA-CIV-EMPEORA`, que compara las tablas versionadas y esta rama no las cambia.
