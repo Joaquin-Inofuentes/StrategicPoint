@@ -400,7 +400,7 @@ namespace SP.EditorTools
                     Poner(tablero, "Ganador", SP.Combat.TeamId.Player); Poner(tablero, "Fase", SP.Dominio.FaseDePartida.Terminada);
                     break;
             }
-            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "campana")
+            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "zombis" || modo.Id == "campana")
             {
                 if (modo.Id == "campana") GameOutcomeController.Activo.ShowVictory();
                 yield return Esperar(() => BotonLlamado("ExitButton") != null, 40f);

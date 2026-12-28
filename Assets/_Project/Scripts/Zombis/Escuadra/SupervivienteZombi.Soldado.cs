@@ -100,7 +100,7 @@ namespace SP.Zombis
                 Sujetar();
                 return;
             }
-            if (Estado == EstadoDeSuperviviente.Caido) { Estado = EstadoDeSuperviviente.EnPie; Levantados++; Cuerpo.RestoDeCaida = -1f; if (Mathf.Abs(Cuerpo.transform.position.y - dondeCayo.y) > 0.6f) UbicarSoldado(dondeCayo + Vector3.up * 0.3f); }
+            if (Estado == EstadoDeSuperviviente.Caido) { Estado = EstadoDeSuperviviente.EnPie; Levantados++; Cuerpo.RestoDeCaida = -1f; Cuerpo.Auxilio = 0f; if (Mathf.Abs(Cuerpo.transform.position.y - dondeCayo.y) > 0.6f) UbicarSoldado(dondeCayo + Vector3.up * 0.3f); }
             Sujetar();
             if (Dirigido) Obedecer(dt);
             var w = Cuerpo.Weapon;
