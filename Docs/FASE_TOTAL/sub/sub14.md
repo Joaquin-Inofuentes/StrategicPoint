@@ -109,3 +109,7 @@ peligros, reserva, adaptativa, sesión, modo dios y ajustes de daño, usa pasos 
 Margen: el más lento tarda 48 s de 60 (`atado` en `SC_Blockout_01`, sorteo 1).
 `porton.sh --rapido`: COH-BES-18/19 en verde; falla solo por `TOT-AMB-COSTO-OLEADA` (de sub12, medida de tiempo, no listada). `-coh COH-`:
 296 OK, 0 fallas. No llegué a reproducir la falla en una corrida completa: reproduje el mecanismo variando el sorteo (2 de 16 a 48–52 s).
+
+## Sonido del desfile (verificado en el ejecutable, commit b3dd3270)
+Grabado de nuevo con `piloto.sh desfile 150`: -23,4 LUFS integrados, pico -12,6 dB, silencios solo entre filas (las voces suenan), 0 excepciones.
+El mudo (-91 dB) que midió sub21 no se reprodujo en este ejecutable; no sé la causa en el suyo (se grabó acá con PulseAudio y salida nula).
