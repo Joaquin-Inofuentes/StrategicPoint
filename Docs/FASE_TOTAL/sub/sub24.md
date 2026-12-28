@@ -10,7 +10,9 @@
 | Civiles y soldados | no integrados | sus ramas no entraron en `claude/coord-total` | - |
 
 Sin fauna: niveles de vehículos, MOBA, RTS, tutorial y ambiente.
-La fauna es paisaje: cápsulas trigger (no frenan balas, pasos ni visión). En campaña no se puede herir; en zombis el tiro del superviviente la hiere.
+La fauna es paisaje: sus cápsulas van apagadas, así ninguna consulta de física la ve (tampoco las que miran triggers, como el
+apuntado o las órdenes), no está en `ActorRegistry` y no gasta azar del juego: no puede mover el balance (`TOT-VIDAJ-FAUNA-PAISAJE`;
+es una garantía por construcción, no una serie de partidas en Play). En zombis el tiro del superviviente la hiere (cálculo propio).
 No salen especies que cargan o atacan.
 
 ## Balance de La Plaga (10 semillas por lugar, mismas semillas)
@@ -25,6 +27,9 @@ No salen especies que cargan o atacan.
 Valores finales (los del código y los de `sub24_balance.tsv`): tope 3, cada 24 s en olas y 45 s en capítulos, aguante x2,25,
 prisa x1,2, 1 a la vez en el capítulo 1. Medido con los cuatro zombis ya rediseñados (commit `39b5d6fa`).
 `sub24_balance_v1.tsv` es el primer ajuste. La medición es caótica: con 10 semillas, las caídas cambian ±20 % entre ajustes parecidos.
+
+Banda jugable, exigida por `TOT-VIDAJ-PLAGA-BANDA`: los 70 capítulos terminan, ≤ 4 caídas y ≤ 0,5 derrotas por partida, y cada
+arena llega a las 10 olas en 7 de 10 o más. El primer ajuste (4/4/7) no la cumplía. La banda es criterio de sub24.
 
 ## Rendimiento (ms de simulación, misma máquina, 3 pasadas alternadas de 300 cuadros)
 
@@ -62,8 +67,11 @@ ZOM-01 Alambiquero, ZOM-31 Molinete, ZOM-45 Cercador y ZOM-47 Surcador reemplaza
 
 ## Límites conocidos
 
-- Sin grabar los clips `vida_plaga` y `vida_fauna` ni sus capturas. `atlas_60.jpg`, `video_60.mp4` y `play.tsv` de zombis tienen nombres viejos.
-- Sin medir: civiles en los tres niveles. Pendientes de A11: la parte de `VIDA-ZOM-CONTRA` de A11-14 y A11-15.
+- Sin grabar los clips `vida_plaga` y `vida_fauna` ni sus capturas. `atlas_60.jpg`, `video_60.mp4` y `play.tsv` de zombis ya tienen los nombres nuevos.
+- Sin medir: civiles en los tres niveles. A11-14: `VIDA-ZOM-CONTRA` responde con el fusil real (34 cada 0,12 s, 0,4 s de reacción, aguante de partida); para pasar se bajó
+  la vida de ZOM-37 y ZOM-24 a 110 y ZOM-25 pasó a `Alejarse`.
+- A11-15, sin cumplir: el plan pide ≤ 3 materiales por tipo y los 60 usan más; 4 de 60 salen de 1200-3500 triángulos
+  (`Docs/FASE_VIDA/zombis/plan_medido.tsv`). Los saltos de pose ≤ 20° y el efecto ±20 % tampoco se exigen.
 - En el cliente de red se ven las áreas, pero no el velo de pantalla (ceguera, tinta) ni los proyectiles en vuelo de la Plaga.
 
 ## Archivos ajenos o compartidos tocados

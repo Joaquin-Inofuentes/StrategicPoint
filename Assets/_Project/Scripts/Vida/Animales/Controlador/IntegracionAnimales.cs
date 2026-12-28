@@ -137,8 +137,8 @@ namespace SP.Vida.Fauna
             var victima = fauna.Animales[fauna.Animales.Count - 1];
             var col = victima.GetComponent<CapsuleCollider>();
             Physics.SyncTransforms();
-            var centro = col.bounds.center;
-            bool pego = col.Raycast(new Ray(centro + Vector3.up * 6f, Vector3.down), out _, 8f);   // trigger: solo la hiere un rayo dirigido a ella
+            var centro = victima.transform.TransformPoint(col.center);
+            bool pego = FaunaDeNivel.Cruza(victima, centro + Vector3.up * 6f, centro + Vector3.down * 2f);   // sin colision: solo la hiere un tiro que la cruce
             if (pego) victima.Vida.TakeDamage(100000, tirador != null ? tirador.Id : -1);
             for (int i = 0; i < 60; i++) yield return null;
             Fila(escena + "_bala_mata", pego && !victima.Vida.IsAlive && victima.Estado == "muerto", $"{victima.Ficha.Nombre}: rayo {(pego ? "pega" : "no pega")}, estado {victima.Estado}");
