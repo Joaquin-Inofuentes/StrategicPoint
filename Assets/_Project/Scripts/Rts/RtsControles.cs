@@ -272,12 +272,23 @@ namespace SP.Rts
             int obras = 0;
             foreach (var x in Director.Edificios) if (x.Bando == Mio && x.Listo && x.Viva) obras |= 1 << (int)x.Tipo;
             long ahora = Mezclar(Mezclar(Mezclar(Mezclar(17, Edificio != null && Edificio.Listo ? 1 : 0), Edificio != null ? Edificio.Cola.Count : 0), Seleccion.Count), HayObreros() ? 1 : 0);
-            ahora = Mezclar(Mezclar(Mezclar(Mezclar(Mezclar(ahora, b.Chatarra), b.Combustible), b.Hechas.Count), b.EnCurso.Count), obras);
+            ahora = Mezclar(Mezclar(Mezclar(Mezclar(ahora, QueSePuedePagar(b)), b.Hechas.Count), b.EnCurso.Count), obras);
             if (ahora == firma && edificioArmado == Edificio) return comandos;
             firma = ahora; edificioArmado = Edificio;
             comandos.Clear();
             Rehacer(comandos, b);
             return comandos;
+        }
+
+        System.Func<TipoDeEdificio, bool> tieneEdificio;
+        int QueSePuedePagar(RtsBando b)
+        {
+            int m = 0, k = 0;
+            foreach (var f in RtsCatalogo.Unidades) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            foreach (var f in RtsCatalogo.Edificios) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            if (tieneEdificio == null) tieneEdificio = x => Director.TieneEdificio(Mio, x);
+            for (int i = 0; i < RtsCatalogo.Mejoras.Length; i++, k++) if (b.PuedeInvestigar(RtsCatalogo.Mejoras[i].Id, tieneEdificio)) m ^= 1 << (k & 31);
+            return m;
         }
 
         // Aparte: asi el contenedor de las acciones anonimas solo se crea cuando de verdad se rehace.
