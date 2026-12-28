@@ -5,18 +5,19 @@ using UnityEngine;
 
 namespace SP.Vida.Plaga
 {
-    // La plaga en la partida real: olas de supervivencia y capitulos de Sal Negra. Apagada de fabrica (se prende desde el bestiario).
+    // La plaga en la partida real: olas de supervivencia y capitulos de Sal Negra. Encendida de fabrica; se apaga en
+    // Configuraciones > CONTENIDO o desde el bestiario. Cada capitulo y arena sortea solo sus familias (RepartoDePlaga).
     // Paso lo llama la autoridad en cada cuadro; aunque este apagada avanza lo que ya este suelto en el mundo.
     public static class PlagaEnJuego
     {
         public const string Clave = "sp_plaga";
-        public const int Tope = 6, TopePorTipo = 1;
-        public const float CadaEnOlas = 9f, CadaEnCapitulo = 30f;
-        public const float Aguante = 4f, Prisa = 1.35f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
+        public const int Tope = 3, TopePorTipo = 1;
+        public const float CadaEnOlas = 24f, CadaEnCapitulo = 45f;
+        public const float Aguante = 2.25f, Prisa = 1.2f;   // especiales: tienen que llegar a atacar contra cuatro armas y la torreta
         static bool? activa;
         public static bool Activa
         {
-            get => activa ?? (activa = PlayerPrefs.GetInt(Clave, 0) == 1).Value;
+            get => activa ?? (activa = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sinplaga") < 0 && PlayerPrefs.GetInt(Clave, 1) == 1).Value;
             set { activa = value; PlayerPrefs.SetInt(Clave, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
@@ -25,14 +26,38 @@ namespace SP.Vida.Plaga
         static int ola;
         static System.Random azar;
         static int creados;
+        static readonly List<FichaZombi> elegibles = new List<FichaZombi>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { activa = null; partida = null; }
+        static void Reiniciar() { activa = null; partida = null; enterrados.Clear(); }
+
+        // Sus proyectiles y charcos lo siguen usando: un zombi retirado queda apagado hasta que todos vencieron.
+        public const float SegundosEnterrado = 45f;
+        static readonly List<(ZombiVida z, float desde)> enterrados = new List<(ZombiVida, float)>();
+        static float reloj;
+        static int derrotas;
+
+        public static bool Enterrar(Infectado e)
+        {
+            if (!(e is ZombiVida z)) return false;
+            enterrados.Add((z, reloj));
+            return true;
+        }
+
+        static void Barrer(float dt)
+        {
+            reloj += dt;
+            while (enterrados.Count > 0 && reloj - enterrados[0].desde > SegundosEnterrado)
+            {
+                if (enterrados[0].z != null) CampoDeEfectos.Destruir(enterrados[0].z.gameObject);
+                enterrados.RemoveAt(0);
+            }
+        }
 
         static void Arrancar(object quien, Transform padre, int semilla, IReadOnlyList<SupervivienteZombi> equipo, System.Func<Vector3, Infectado> cria)
         {
             if (partida == quien) return;
-            partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0;
+            partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0; derrotas = 0; enterrados.Clear();
             CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
             EstadosDeVictima.AlLevantarseInfectado = donde => cria?.Invoke(donde);
             if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);
@@ -42,34 +67,41 @@ namespace SP.Vida.Plaga
         {
             Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
             CampoDeEfectos.Paso(dt, a.Supervivientes);
+            Barrer(dt);
             if (!Activa || a.Estado != EstadoDeOlas.Ola) return;
             if (ola != a.Ola) { ola = a.Ola; proximo = 4f; }
             proximo -= dt;
             if (proximo > 0f) return;
-            proximo = CadaEnOlas;
+            proximo = CadaEnOlas * Holgura();
             if (Vivos(a.Especiales) >= Mathf.Min(Tope, a.Ola + 1) || !a.ElegirAparicion(out var donde)) return;
-            Sumar(a.transform, donde, a.Especiales);
+            Sumar(a.transform, donde, a.Especiales, RepartoDePlaga.DeArena(a.Id));
         }
 
         public static void Capitulo(NivelZombi n, float dt)
         {
             Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+            if (derrotas != n.Derrotas) { derrotas = n.Derrotas; CampoDeEfectos.Limpiar(); }   // vuelta al punto de control: sin charcos viejos
             CampoDeEfectos.Paso(dt, n.Supervivientes);
-            if (!Activa || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
+            Barrer(dt);
+            // Con el bestiario puesto en la campaña los especiales ya son los suyos: no se suman dos catalogos.
+            if (!Activa || SP.Bestiario.BestiarioEnCampana.Activo || n.Fase == FaseDelNivel.Refugio || n.Fase == FaseDelNivel.Alarma || n.Fase == FaseDelNivel.Refugiarse) return;
             proximo -= dt;
             if (proximo > 0f) return;
-            proximo = CadaEnCapitulo;
-            if (Vivos(n.Especiales) >= 2) return;
+            proximo = CadaEnCapitulo * Holgura();
+            if (Vivos(n.Especiales) >= (n.Capitulo == 1 ? 1 : 2)) return;
             foreach (var t in n.Apariciones)
             {
                 float cerca = float.MaxValue;
                 foreach (var s in n.Supervivientes) if (s.Vivo) cerca = Mathf.Min(cerca, (s.transform.position - t.position).magnitude);
                 if (cerca < 10f || cerca > 30f) continue;
-                Sumar(n.transform, t.position, n.Especiales);
+                Sumar(n.transform, t.position, n.Especiales, RepartoDePlaga.DeCapitulo(n.Capitulo));
                 return;
             }
             proximo = 3f;
         }
+
+        // Con la dificultad adaptativa apretando, la plaga se espacia: los dos refuerzos juntos volvian injusta la supervivencia.
+        static float Holgura() { float c = Mathf.Max(1f, SP.Adaptativa.Adaptacion.Cantidad); return c * c * c; }
 
         public static int Vivos(IReadOnlyList<Infectado> especiales, string id = null)
         {
@@ -79,9 +111,15 @@ namespace SP.Vida.Plaga
             return n;
         }
 
-        public static ZombiVida Sumar(Transform padre, Vector3 donde, List<Infectado> especiales)
+        public static ZombiVida Sumar(Transform padre, Vector3 donde, List<Infectado> especiales, string[] familias = null)
         {
             var todos = FabricaZombi.Fichas.Todos;
+            if (familias != null)
+            {
+                elegibles.Clear();
+                foreach (var f in todos) if (System.Array.IndexOf(familias, f.Familia) >= 0) elegibles.Add(f);
+                todos = elegibles;
+            }
             for (int intento = 0; intento < 10; intento++)
             {
                 var f = todos[azar.Next(todos.Count)];

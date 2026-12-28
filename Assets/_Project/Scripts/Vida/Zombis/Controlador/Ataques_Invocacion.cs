@@ -14,7 +14,7 @@ namespace SP.Vida.Plaga
             42 => new PuestaDeHuevos(),
             43 => new Marionetas(),
             44 => new CriaArrojada(),
-            45 => new BilisMarcadora(),
+            45 => new CercoDeSal(),
             _ => new EnjambreSuelto()
         };
     }
@@ -383,54 +383,41 @@ namespace SP.Vida.Plaga
         }
     }
 
-    // 45: escupe bilis que marca 8 s: la horda entera se despierta, va por el marcado y le pega mas fuerte. Una pared para el escupitajo.
-    public sealed class BilisMarcadora : AtaqueDeInvocacion
+    // 45: clava un estandarte y un cerco de sal se cierra sobre el durante 3 s: al que alcanza le clava los pies. Romper el estandarte lo deshace.
+    public sealed class CercoDeSal : AtaqueZombi
     {
-        public const float SegundosDeMarca = 8f;
-        const float Rapidez = 15f;
+        const float Radio = 5f, Cierre = 3f;
+        static readonly Color Sal = new Color(0.92f, 0.95f, 1f);
 
         public override float Alcance => 12f;
         public override float Distancia => 9f;
         public override float Aviso => 1f;
         public override float Enfriamiento => 11f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1f, Aviso, Bilis);
+        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso, Sal);
 
         public override void Iniciar(Vector3 blanco)
         {
-            var desde = Boca;
-            var tiro = CampoDeEfectos.Lanzar(new Tiro
+            var centro = Suelo(blanco);
+            var estandarte = ObjetoPlaga.Crear(centro + Plano(blanco - Pos).normalized * 0.8f, 60, 0.3f, CuerpoPlaga.Cono(0.14f, 0.02f, 1.6f, 6), Sal, Cierre + 0.3f, Autor);
+            var cerco = Zona(new Zona { Pos = centro, Radio = Radio, Vida = Cierre + 0.2f, Color = Sal });
+            var alcanzados = new HashSet<SupervivienteZombi>();
+            cerco.AlPasar = (z, dt, objetivos) =>
             {
-                Pos = desde, Vel = (blanco - desde).normalized * Rapidez, Autor = Autor, Radio = 0.85f, Vida = Alcance * 1.15f / Rapidez,
-                AlChocar = (t, v) => Salpicar(Suelo(t.Pos))
-            }, CuerpoPlaga.Esfera(0.2f), Bilis);
-            for (int i = 1; i <= 3; i++) Parte(tiro.Dibujo.transform, CuerpoPlaga.Esfera(0.16f - 0.035f * i), Luz(Bilis), new Vector3(0f, 0.04f * (i % 2), -0.27f * i));
-        }
-
-        void Salpicar(Vector3 donde)
-        {
-            var z = Zona(new Zona { Pos = donde, Radio = 1.4f, Vida = 0.3f, Dano = Dano, Color = Bilis });
-            z.AlAlcanzar = (zona, v) => Marcar(v);
-        }
-
-        void Marcar(SupervivienteZombi v)
-        {
-            Poner(v, EstadoV.Marcado, SegundosDeMarca);
-            var vivos = Infectado.Vivos;
-            for (int i = 0; i < vivos.Count; i++)
-                if (vivos[i] != null && !(vivos[i] is ObjetoPlaga) && DistPlana(vivos[i].transform.position, v.transform.position) < 35f) vivos[i].Alerta = true;
-            // La baliza sobre la cabeza sigue al marcado mientras dure.
-            var baliza = Zona(new Zona { Pos = v.transform.position, Radio = 0.9f, Vida = SegundosDeMarca, Sigue = v.transform, Aspecto = Aspecto.Onda, Color = Bilis });
-            if (baliza.Dibujo == null) return;
-            var flecha = KitDeEnemigo.Nodo(baliza.Dibujo.transform, "Flecha", new Vector3(0f, 2.1f, 0f));
-            Parte(flecha, MallaProcedural.TroncoDeCono(0.01f, 0.22f, 0.36f, 4), Luz(Bilis), Vector3.zero);
-            Parte(flecha, MallaProcedural.Anillo(0.34f, 0.04f, 16), Luz(Bilis), new Vector3(0f, 0.3f, 0f));
-            baliza.AlPasar = (zona, dt, objetivos) =>
-            {
-                flecha.localPosition = new Vector3(0f, 2.1f + 0.12f * Mathf.Sin(zona.Reloj * 5f), 0f);
-                flecha.localRotation = Quaternion.Euler(0f, zona.Reloj * 140f, 0f);
-                if (v == null || !v.Salud.IsAlive) zona.Terminada = true;
+                float k = Mathf.Clamp01((z.Reloj - z.Demora) / Cierre), borde = Mathf.Lerp(Radio, 0.4f, k);
+                if (z.Dibujo != null) z.Dibujo.transform.localScale = new Vector3(borde / Radio, 1f, borde / Radio);
+                for (int i = 0; i < objetivos.Count; i++)
+                {
+                    var o = objetivos[i];
+                    if (o == null || !o.Salud.IsAlive || alcanzados.Contains(o)) continue;
+                    float m = DistPlana(o.transform.position, centro);
+                    if (m > Radio || (m < borde && k < 1f)) continue;
+                    alcanzados.Add(o);
+                    Danar(o, Dano);
+                    Poner(o, EstadoV.Pegado, 1.5f);
+                }
             };
+            estandarte.AlTerminar = (o, roto) => { if (roto) cerco.Terminada = true; };
         }
     }
 }

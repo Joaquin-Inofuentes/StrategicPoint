@@ -41,7 +41,9 @@ namespace SP.Vida.Plaga
         public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Invisible;
         public override int Mitigar(int d, Vector3 desde) => base.Mitigar(Ataque.Mitigar(d, desde), desde);
-        public override byte DatoDeRed => (byte)(Fase | (Ataque.Dato << 2));
+        // En el cliente el ataque no avanza: se devuelve el dato que llego.
+        int datoReplicado = -1;
+        public override byte DatoDeRed => datoReplicado >= 0 ? (byte)datoReplicado : (byte)(Fase | (Ataque.Dato << 2));
 
         public static ZombiVida Crear(Transform padre, FichaZombi ficha, int indice)
         {
@@ -67,6 +69,7 @@ namespace SP.Vida.Plaga
         public override void Aparecer(Vector3 posicion)
         {
             base.Aparecer(posicion);
+            datoReplicado = -1;
             Fase = 0; tFase = tClip = dano = reloj = 0f; Recarga = 1f; Ataques = 0; Metros = metrosDeClip = 0f; Invisible = false; Aturdido = 0f; AlturaExtra = 0f;
             Destino = Vector3.zero; Corriendo = false; murio = false; vidaVista = Salud.Current; posPrevia = posicion; clip = Estado = Vida.Clips.Quieto;
             modelo.gameObject.SetActive(true);
@@ -174,6 +177,7 @@ namespace SP.Vida.Plaga
         public override void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {
             base.Replicar(vida, alerta, muerto, dato, equipo);
+            datoReplicado = dato;
             int fase = dato & 3;
             if (fase == 1 && Fase != 1) { tFase = 0f; Sonar("zumbido", 0.6f); }
             Fase = fase;

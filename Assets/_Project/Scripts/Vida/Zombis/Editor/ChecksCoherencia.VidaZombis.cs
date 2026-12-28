@@ -26,6 +26,24 @@ namespace SP.EditorTools
         }
 
         // ---------------------------------------------------------------- catalogo y cuerpos
+        // El numero sale de las fichas leidas y queda escrito: con un catalogo vacio o a medias, falla.
+        [Coherencia("VIDA-ZOM-CONTEO")]
+        static List<string> VzConteo()
+        {
+            var mal = new List<string>();
+            int total = VzFichas.Count, distintos = VzFichas.Select(f => f.Entrega + "+" + f.Efecto).Distinct().Count();
+            if (total < 60) mal.Add($"{total} fichas (van 60)");
+            if (distintos < 50) mal.Add($"{distintos} ataques distintos (el pedido son 50)");
+            foreach (var g in VzFichas.GroupBy(f => f.Nombre).Where(g => g.Count() > 1)) mal.Add("nombre repetido " + g.Key);
+            var delBestiario = new HashSet<string>(SP.Bestiario.CatalogoDeEnemigos.Todos.Select(e => e.Nombre), StringComparer.OrdinalIgnoreCase);
+            foreach (var f in VzFichas) if (delBestiario.Contains(f.Nombre)) mal.Add($"{f.Codigo}: '{f.Nombre}' ya es un enemigo del bestiario");
+            Directory.CreateDirectory("Assets/_Project/Resources/Vida/Zombis");
+            var texto = $"fichas {total}\nataques_distintos {distintos}\n";
+            const string ruta = "Assets/_Project/Resources/Vida/Zombis/conteo.txt";
+            if (!File.Exists(ruta) || File.ReadAllText(ruta) != texto) File.WriteAllText(ruta, texto);
+            return mal;
+        }
+
         [Coherencia("VIDA-ZOM-FICHAS")]
         static List<string> VzCatalogo()
         {
@@ -258,12 +276,24 @@ namespace SP.EditorTools
                 if (!VzSeConfunden(original, VzSilueta(raiz, c))) mal.Add(f.Id + ": un recolor pasa como distinto");
                 raiz.transform.localScale = Vector3.one * 1.2f;
                 if (!VzSeConfunden(original, VzSilueta(raiz, c))) mal.Add(f.Id + ": una escala pasa como distinta");
-                var p = f.Proporciones.ToArray(); p[0] *= 1.3f;
-                if (VzProporcionesDistintas(f.Proporciones, p) >= 2) mal.Add(f.Id + ": un solo numero cambiado pasa");
                 UnityEngine.Object.DestroyImmediate(raiz);
+                // Duplicado plantado con geometria de verdad (todas las proporciones 3 % mas grandes): el detector tiene que cazarlo.
+                var copia = VzFicha(f, f.Proporciones.Select(x => x * 1.03f));
+                var cc = VzArmar(copia, out var otra);
+                if (!VzSeConfunden(original, VzSilueta(otra, cc))) mal.Add(f.Id + ": un casi duplicado pasa como distinto (umbral flojo)");
+                UnityEngine.Object.DestroyImmediate(otra);
+                // Y al reves: uno de otro esqueleto no puede confundirse.
+                var distinto = VzFichas.First(x => x.Esqueleto != f.Esqueleto);
+                var cd = VzArmar(distinto, out var ajena);
+                if (VzSeConfunden(original, VzSilueta(ajena, cd))) mal.Add($"{f.Id} ~ {distinto.Id}: el detector confunde esqueletos distintos");
+                UnityEngine.Object.DestroyImmediate(ajena);
             }
             return mal;
         }
+
+        static FichaZombi VzFicha(FichaZombi f, IEnumerable<float> proporciones) => FichaZombi.Leer(string.Join("|", f.Id, f.Codigo, f.Nombre,
+            f.Ataque.ToString(VzInv), f.Esqueleto.ToString(), f.Alto.ToString(VzInv), string.Join(";", proporciones.Select(x => x.ToString(VzInv))), f.Firma, f.ClipPropio,
+            f.Vida.ToString(VzInv), f.Velocidad.ToString(VzInv), f.Dano.ToString(VzInv), f.Contra.ToString(), f.Rasgo, f.ComoGanarle), f.Familia);
 
         [Coherencia("VIDA-ZOM-MVC")]
         static List<string> VzMvc()
