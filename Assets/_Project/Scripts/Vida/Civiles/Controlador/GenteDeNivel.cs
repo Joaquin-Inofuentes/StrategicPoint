@@ -13,7 +13,7 @@ namespace SP.Vida.Gente
     {
         // Niveles donde la integracion existe. De fabrica solo entran los que aguantaron la medicion (DeFabrica, ver sub25.md).
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
-        public static readonly string[] DeFabrica = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
+        public static readonly string[] DeFabrica = { "SC_Operacion", "SC_Gameplay" };   // SC_Nivel3: mediana +29 % (tope 15)
         public const string Clave = "sp_civiles_niveles";
         // Opcion CIVILES EN NIVELES de Configuraciones > Contenido. -civiles / -sinciviles (medicion) mandan sin tocar la preferencia.
         static bool? activa, forzada;

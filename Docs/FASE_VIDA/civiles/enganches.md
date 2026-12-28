@@ -12,3 +12,5 @@ Un solo archivo existente editado: `Operacion/CivilesDeAmbiente.cs`, que ahora s
 | Play | `HerramientasCiviles.Play` / `PlayNivel` (no se tocó `Assets/ZzGrabador`) |
 
 Consecuencias a saber: la cápsula de un civil cuenta como obstáculo para `NavService.BlocksMovement` (los soldados lo rodean y no disparan a través).
+
+sub25: encendidos de fábrica en Operación y Nivel 1, con opción en Contenido. Ver `Docs/FASE_TOTAL/sub/sub25.md`.
