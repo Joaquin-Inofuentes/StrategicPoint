@@ -20,7 +20,7 @@ namespace SP.Galerias
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => FabricaZombi.Fichas.Familias.SelectMany(fam => FabricaZombi.Fichas.Familia(fam)
-                .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, f.Nombre.ToUpperInvariant()))));
+                .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, SinTildes(f.Nombre)))));
 
         static readonly string[] acciones = { "SU ANIMACION", "CAMINAR", "CORRER", "ATACAR", "RECIBIR UN TIRO", "MORIR", "QUIETO" };
         public override IReadOnlyList<string> Acciones => acciones;
@@ -29,6 +29,7 @@ namespace SP.Galerias
         CuerpoPlaga cuerpo;
         string clip = Clips.Quieto;
         float t, reloj;
+        Bounds medida;
 
         public string Clip => clip;
 
@@ -42,6 +43,8 @@ namespace SP.Galerias
             cuerpo = (CuerpoPlaga)FabricaZombi.Actual.Armar(ficha, Objeto.transform);
             reloj = 0f;
             Hacer(0);
+            Paso(0f);
+            medida = Medir(Objeto, new Bounds(Vector3.up, Vector3.one));
         }
 
         public override void Hacer(int accion)
@@ -71,7 +74,9 @@ namespace SP.Galerias
         {
             float alto = cuerpo != null ? Mathf.Max(1f, cuerpo.Alto) : 2f;
             float ancho = cuerpo != null ? Mathf.Max(0.8f, cuerpo.Radio * 2f) : 1f;
-            return new Bounds(new Vector3(0f, alto * 0.5f, 0f), new Vector3(ancho, alto, ancho));
+            var b = new Bounds(new Vector3(0f, alto * 0.5f, 0f), new Vector3(ancho, alto, ancho));
+            if (cuerpo != null) b.Encapsulate(medida);
+            return b;
         }
 
         public override void Limpiar() { Borrar(Objeto); Objeto = null; cuerpo = null; ficha = null; }
@@ -90,7 +95,7 @@ namespace SP.Galerias
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
         {
             var c = FabricaAnimales.Cargar();
-            return c.Familias.SelectMany(fam => c.Familia(fam).Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, f.Nombre.ToUpperInvariant()))));
+            return c.Familias.SelectMany(fam => c.Familia(fam).Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, SinTildes(f.Nombre)))));
         }
 
         static readonly string[] acciones = { "SU ANIMACION", "CAMINAR", "CORRER", "OIR UN TIRO", "ATACAR AL MANIQUI", "HERIRLO", "MATARLO", "REVIVIRLO" };
@@ -123,6 +128,7 @@ namespace SP.Galerias
             if (accion != 7 && !animal.Vida.IsAlive) { Aviso = "ESTA MUERTO: REVIVIRLO"; return; }
             modo = accion; vuelta = 0;
             animal.Calmar();
+            if (accion != 4) { Borrar(maniqui); maniqui = null; }
             var f = animal.Ficha;
             string nota = "";
             switch (accion)
@@ -132,8 +138,9 @@ namespace SP.Galerias
                     Borrar(maniqui);
                     maniqui = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                     maniqui.name = "Maniqui"; maniqui.transform.SetParent(Raiz, false);
-                    maniqui.transform.localScale = new Vector3(0.4f, 0.5f, 0.4f);
-                    maniqui.transform.position = animal.transform.position + animal.transform.forward * (animal.Alcance * 0.8f) + Vector3.up * 0.5f;
+                    float talla = Mathf.Clamp(animal.Cuerpo.Alto, 0.2f, 1.2f);
+                    maniqui.transform.localScale = new Vector3(0.4f, 0.5f, 0.4f) * talla;
+                    maniqui.transform.position = animal.transform.position + animal.transform.forward * (animal.Alcance * 0.8f) + Vector3.up * (0.5f * talla);
                     maniqui.GetComponent<Renderer>().sharedMaterial = SP.Enemigos.KitDeEnemigo.Material("galeria_blanco", new Color(0.8f, 0.28f, 0.2f), 0.1f);
                     var h = maniqui.AddComponent<Health>(); h.Initialize(810000, 1000);
                     animal.Atacar(h);
@@ -173,7 +180,10 @@ namespace SP.Galerias
         {
             if (animal == null) return base.Encuadre();
             float alto = Mathf.Max(0.3f, animal.Cuerpo.Alto), largo = Mathf.Max(0.3f, animal.Cuerpo.Largo);
-            return new Bounds(animal.transform.position + Vector3.up * alto * 0.5f, new Vector3(largo, alto, largo));
+            var b = new Bounds(animal.transform.position + Vector3.up * alto * 0.5f, new Vector3(largo, alto, largo));
+            if (maniqui != null && Vector3.Distance(maniqui.transform.position, animal.transform.position) < animal.Alcance + largo + 1f)
+                b.Encapsulate(Medir(maniqui, b));
+            return b;
         }
 
         public override void Limpiar()

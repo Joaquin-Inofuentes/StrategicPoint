@@ -110,7 +110,7 @@ namespace SP.Galerias
 
         protected override IEnumerable<KeyValuePair<string, Entrada>> Leer()
             => CatalogoDePiezas.Actual.Familias.SelectMany(fam => CatalogoDePiezas.Actual.Familia(fam)
-                .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, f.Texto("nombre", Legible(f.Id)).Replace('_', ' ').ToUpperInvariant()))));
+                .Select(f => new KeyValuePair<string, Entrada>(fam, new Entrada(f.Id, Legible(f.Texto("nombre", f.Id))))));
 
         const float Distancia = 3.5f;
         FichaDePieza ficha;
@@ -306,7 +306,7 @@ namespace SP.Galerias
         public override Bounds Encuadre()
         {
             var b = base.Encuadre();
-            if (blanco != null) { b.Encapsulate(blanco.transform.position + Vector3.up * 0.9f); }
+            if (blanco != null) b.Encapsulate(Medir(blanco.gameObject, new Bounds(blanco.transform.position + Vector3.up * 0.9f, Vector3.one)));
             return b;
         }
 

@@ -137,6 +137,15 @@ namespace SP.Galerias
             if (Actual == this) Actual = null;
         }
 
+        string avisoCrudo;
+
+        void PonerAviso()
+        {
+            if (ReferenceEquals(avisoCrudo, Exhibidor.Aviso) && avisoCrudo != null) return;
+            avisoCrudo = Exhibidor.Aviso;
+            aviso.text = SP.Galerias.Exhibidor.SinTildes(avisoCrudo);
+        }
+
         void Encuadrar(bool ya)
         {
             var b = Exhibidor.Encuadre();
@@ -221,7 +230,7 @@ namespace SP.Galerias
             if (Exhibidor.Conducible) Exhibidor.Conducir(acelerador, giro, Time.deltaTime);
             Exhibidor.Paso(Time.deltaTime);
             Encuadrar(false);
-            if (aviso.text != Exhibidor.Aviso) aviso.text = Exhibidor.Aviso;
+            PonerAviso();
         }
 
         // ---- pantalla ----
@@ -294,7 +303,7 @@ namespace SP.Galerias
             }
             nombre.text = EntradaActual.Nombre;
             detalle.text = $"FAMILIA {Familia + 1} DE {familias.Count}: {SP.Galerias.Exhibidor.Legible(FamiliaActual)}   ·   ELEMENTO {Elemento + 1} DE {Exhibidor.De(FamiliaActual).Count}";
-            aviso.text = Exhibidor.Aviso;
+            PonerAviso();
             EscribirAcciones();
             ayuda.text = "FLECHAS: ELEGIR · RE/AV PAG: SALTAR 10 FAMILIAS · ARRASTRAR o Q/E: GIRAR · RUEDA o Z/X: ACERCAR · R: CENTRAR"
                 + (Exhibidor.Acciones.Count > 0 ? " · ESPACIO o 1-9: PROBAR" : "") + (Exhibidor.Conducible ? " · WASD: MANEJAR" : "") + " · ESC: VOLVER";
