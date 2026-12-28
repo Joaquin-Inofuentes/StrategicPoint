@@ -226,13 +226,17 @@ namespace SP.Vehicles
         GameObject diamondMarker;
         Material diamondMaterial;
 
+        bool esferasApagadas;
+
         void OnEnable() 
         { 
             SP.Core.WorldSystemsRegistry.Register(this); 
             if (!Todos.Contains(this)) Todos.Add(this); 
-            foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+            if (!esferasApagadas)   // una vez: leer el nombre de cada pieza pide memoria, y el vehiculo de reserva se enciende muchas veces
             {
-                if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
+                esferasApagadas = true;
+                foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
             }
             if (diamondMarker == null)
             {
