@@ -46,6 +46,7 @@ namespace SP.EditorTools
         {
             CtfSet("total", total.ToString()); CtfSet("mal", mal.ToString()); CtfSet("informe", informe);
             CtfSet("partidas", ""); CtfSet("n", "0"); CtfSet("abierta", "0"); CtfSet("hecha", "");
+            CtfCopiarMateriales();
             CtfSet("registros", string.Join("|", CtfRegistros()));
             SessionState.SetBool(CtfClave, true);
             CtfAbrir(0);
@@ -141,6 +142,32 @@ namespace SP.EditorTools
                 if (EditorUtility.IsPersistent(m) && EditorUtility.IsDirty(m)) EditorUtility.ClearDirty(m);
         }
 
+        const string CtfMateriales = "Assets/_Project/Materials", CtfCopia = "Logs/coh_ctf04_materiales";
+
+        // Quitar la marca no siempre alcanza (algo los escribe igual): se guardan como estaban y se reponen al cerrar.
+        static void CtfCopiarMateriales()
+        {
+            if (Directory.Exists(CtfCopia)) Directory.Delete(CtfCopia, true);
+            foreach (var ruta in Directory.GetFiles(CtfMateriales, "*.mat", SearchOption.AllDirectories))
+            {
+                var destino = Path.Combine(CtfCopia, ruta.Substring(CtfMateriales.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(destino));
+                File.Copy(ruta, destino);
+            }
+        }
+
+        static void CtfReponerMateriales()
+        {
+            if (!Directory.Exists(CtfCopia)) return;
+            foreach (var copia in Directory.GetFiles(CtfCopia, "*.mat", SearchOption.AllDirectories))
+            {
+                var ruta = Path.Combine(CtfMateriales, copia.Substring(CtfCopia.Length + 1));
+                var antes = File.ReadAllBytes(copia);
+                if (!File.Exists(ruta) || !File.ReadAllBytes(ruta).SequenceEqual(antes)) File.WriteAllBytes(ruta, antes);
+            }
+            Directory.Delete(CtfCopia, true);
+        }
+
         static List<string> CtfJuzgar(List<int[]> partidas)
         {
             var f = new List<string>();
@@ -175,6 +202,7 @@ namespace SP.EditorTools
                 .Select(l => l.Split(' ').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray()).ToList();
             CtfBorrarRegistros();
             CtfNoGuardarMateriales();
+            CtfReponerMateriales();
             var fallas = CtfJuzgar(partidas);
             if (problema != null) fallas.Insert(0, problema);
             int total = int.Parse(CtfGet("total")) + 1, mal = int.Parse(CtfGet("mal")) + (fallas.Count > 0 ? 1 : 0);

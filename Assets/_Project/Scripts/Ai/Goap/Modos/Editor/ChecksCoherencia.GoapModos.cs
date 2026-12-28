@@ -191,6 +191,97 @@ namespace SP.EditorTools
             }
         });
 
+        // Modos de bandos iguales: los dos reciben planificador en la misma cantidad y con una orden del modo el agente no
+        // decide nada (la orden queda como estaba). Sin la orden, el mismo soldado si planifica.
+        [Coherencia("TOT-GOAP-SIMETRIA")]
+        public static List<string> Goap_Simetria()
+        {
+            var fallas = new List<string>();
+            var f = GoapSimetriaBandera(); if (f != null) fallas.Add("bandera: " + f);
+            f = GoapSimetriaRts(); if (f != null) fallas.Add("rts: " + f);
+            return fallas;
+        }
+
+        static string GoapSimetriaBandera() => GoapConModos(() =>
+        {
+            var d = GoapAbrirModo<BanderaDirector>(Plano_Estandarte.Ruta(AjustesDeBandera.EscenaDeRio));
+            d.Iniciar();
+            d.PrepararBandera();
+            foreach (var s in UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsSortMode.InstanceID))
+            { ActorRegistry.Unregister(s); s.gameObject.SetActive(false); }
+            var rojos = new List<Soldier>(); var azules = new List<Soldier>();
+            for (int i = 0; i < 12; i++)
+            {
+                rojos.Add(d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero).Soldado);
+                azules.Add(d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero).Soldado);
+            }
+            GoapDespertar();
+            foreach (var s in rojos) s.Brain.CancelOrder();
+            foreach (var s in azules) s.Brain.CancelOrder();
+            ActivadorGoap.Revisar(d, ActivadorGoap.Intervalo);
+            return GoapComprobarSimetria(p => null, s => s.Brain.CancelOrder());
+        });
+
+        static string GoapSimetriaRts() => GoapConModos(() =>
+        {
+            var go = new GameObject("RtsDirector");
+            var d = go.AddComponent<RtsDirector>();
+            BuilderRts.Asignar(d);
+            try
+            {
+                d.Preparar(0);
+                foreach (var u in d.Unidades) if (u.Soldado != null) { ActorRegistry.Unregister(u.Soldado); u.Soldado.gameObject.SetActive(false); }
+                for (int i = 0; i < 12; i++)
+                {
+                    d.CrearUnidad(TeamId.Enemy, SP.Rts.TipoDeUnidad.Fusilero, new Vector3(i * 2f, 0f, 10f));
+                    d.CrearUnidad(TeamId.Player, SP.Rts.TipoDeUnidad.Fusilero, new Vector3(i * 2f, 0f, -10f));
+                }
+                GoapDespertar();
+                ActivadorGoap.Revisar(d, ActivadorGoap.Intervalo);
+                SP.Rts.RtsUnidad De(Soldier s) { foreach (var u in d.Unidades) if (u.Soldado == s) return u; return null; }
+                return GoapComprobarSimetria(punto => { var s = punto; d.Ordenar(De(s), SP.Rts.Orden.Mover, s.transform.position + Vector3.right * 30f); return null; },
+                    s => d.Detener(De(s)));
+            }
+            finally
+            {
+                foreach (var u in d.Unidades) if (u.Vehiculo != null) u.Vehiculo.LiberarMateriales();
+                var raiz = GameObject.Find("RTS");
+                if (raiz != null) UnityEngine.Object.DestroyImmediate(raiz);
+            }
+        });
+
+        // ordenar(s): la orden del modo (null = una orden de marcha directa al cerebro, como la que da la bandera).
+        static string GoapComprobarSimetria(Func<Soldier, string> ordenar, Action<Soldier> soltar)
+        {
+            Soldier rojo = null, azul = null;
+            int rojos = 0, azules = 0;
+            foreach (var e in ActivadorGoap.Elegidos)
+                if (e.Soldado.Team == TeamId.Enemy) { rojos++; rojo = e.Soldado; } else { azules++; azul = e.Soldado; }
+            if (rojos == 0 || rojos != azules) return $"elegidos rojo {rojos}, azul {azules}";
+            foreach (var par in new[] { (yo: rojo, rival: azul), (yo: azul, rival: rojo) })
+            {
+                var s = par.yo;
+                var agente = s.GetComponent<AgenteGoap>();
+                GoapEnfrentar(s, par.rival, 10f);
+                s.Brain.ConfigurarAlcances(30f, 15f);
+                Vector3 meta = s.transform.position + Vector3.right * 30f;
+                if (ordenar(s) == null && !s.Brain.CurrentOrderDestination.HasValue) s.Brain.IssueMoveOrder(meta);
+                var antes = s.Brain.CurrentOrderDestination;
+                if (!antes.HasValue) return s.name + ": no quedo con orden";
+                for (int i = 0; i < 20; i++)
+                {
+                    GoapSimular(s, 0.1f, () => false);
+                    if (agente.TienePlan) return $"{s.Team}: GOAP decidio ({agente.Meta}) con una orden en curso";
+                    if (s.Brain.CurrentOrderDestination.HasValue && (s.Brain.CurrentOrderDestination.Value - antes.Value).sqrMagnitude > 0.01f)
+                        return $"{s.Team}: la orden cambio de destino";
+                }
+                soltar(s);
+                GoapEnfrentar(s, par.rival, 10f);
+                if (!GoapSimular(s, 3f, () => agente.TienePlan)) return $"{s.Team}: sin orden tampoco planifico (la prueba no prueba nada)";
+            }
+            return null;
+        }
+
         static string GoapModoOperacion() => GoapConModos(() =>
         {
             var d = GoapAbrirModo<SP.Operacion.OperacionDirector>(GoapEscenas + "SC_Operacion.unity");
