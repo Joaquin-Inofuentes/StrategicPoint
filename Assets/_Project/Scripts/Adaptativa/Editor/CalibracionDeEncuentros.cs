@@ -24,7 +24,8 @@ namespace SP.EditorTools
     // habilidad fija manejan a TODA la escuadra (su IA queda Anulada): cambian error de punteria, tiempo de reaccion y uso de cobertura.
     //   unity_cola.sh calibrar -nographics -executeMethod SP.EditorTools.CalibracionDeEncuentros.Correr
     //       [-encuentro nivel3|operacion|dominio] [-calbot novato|medio|experto] [-semillas 10] [-tope 150] [-topenivel 420]
-    //       [-solo apagada] [-salida Logs/otra.tsv]
+    //       [-solo apagada|prendida] [-salida Logs/otra.tsv]
+    //       [-traza Logs/traza.tsv]  (cada golpe a la escuadra y, cada 5 s, el estado)
     // Cada partida agrega una fila a Logs/adapt_campana.tsv; las que ya estan no se repiten (se puede retomar).
     [InitializeOnLoad]
     public static class CalibracionDeEncuentros
@@ -156,7 +157,7 @@ namespace SP.EditorTools
             for (int s = 0; s < semillas; s++)
                 foreach (var e in Encuentros.Where(x => soloE.Length == 0 || x == soloE))
                     foreach (var b in Bots.Where(x => soloB.Length == 0 || x.Nombre == soloB))
-                        foreach (bool on in Arg("-solo", "") == "apagada" ? new[] { false } : new[] { false, true })
+                        foreach (bool on in Arg("-solo", "") == "apagada" ? new[] { false } : Arg("-solo", "") == "prendida" ? new[] { true } : new[] { false, true })
                         {
                             var c = new Corrida { Encuentro = e, Bot = b, Prendida = on, Semilla = 100 + s };
                             if (!hechas.Any(l => l.StartsWith(Fila(c), StringComparison.Ordinal))) cola.Enqueue(c);
@@ -274,6 +275,7 @@ namespace SP.EditorTools
                 puente.Usando = () => { var j = puente.Jugador(); return j != null && Plano(j.transform.position, puente.PuntoObjetivo()) <= 4f; };
             }
             inicio = Time.time; nivelMaximo = nivelMinimo = 0f;
+            EmpezarTraza();
         }
 
         static void Poner(Soldier s, Vector3 p)
@@ -396,6 +398,7 @@ namespace SP.EditorTools
             float dt = Time.deltaTime, t = Time.time - inicio;
             RelojDeJuego.PedirEscala(1f);
             SP.Ai.AiBrain.IAPausada = false;
+            TrazarEstado(t);
             for (int i = 0; i < escuadra.Count; i++) Manejar(escuadra[i], i, dt);
             if (nivel is Nivel3_PuenteCortado puente) EmpujarBlindado(puente, dt);
             var jefe = escuadra.FirstOrDefault(x => Vivo(x.S));
@@ -435,9 +438,47 @@ namespace SP.EditorTools
             string fila = Fila(actual) + string.Format(CultureInfo.InvariantCulture, "{0:0.000}\t{1}\t{2:0}\t{3:0.00}\t{4:0.00}\t{5:0.00}\t{6}\t{7}",
                 vida, gano ? 1 : 0, inicio > 0f ? Time.time - inicio : 0f, Adaptacion.Controlador.Nivel, nivelMinimo, nivelMaximo, escuadra.Count, motivo);
             File.AppendAllText(Archivo, fila + "\n");
+            golpes?.Dispose(); golpes = null;
             Debug.Log($"[Calibrar] {fila} ({EditorApplication.timeSinceStartup - real:0} s reales, quedan {cola.Count})");
             if (medidor != null) { medidor.Cerrar(); medidor = null; }
             actual = null; inicio = 0f;
+        }
+
+        // Traza para saber por que cae un bot: quien pega, cuanto y en que fase, y como esta la escuadra.
+        static IDisposable golpes;
+        static float proximoEstado;
+
+        static void Trazar(string linea)
+        {
+            string ruta = Arg("-traza", "");
+            if (ruta.Length > 0) File.AppendAllText(ruta, $"{actual.Semilla}\t{Time.time - inicio:0.0}\t{(nivel != null ? nivel.Clave : actual.Encuentro)}\t{linea}\n");
+        }
+
+        static void EmpezarTraza()
+        {
+            golpes?.Dispose(); golpes = null; proximoEstado = 0f;
+            if (Arg("-traza", "").Length == 0) return;
+            golpes = EventBus.Instance.Subscribe<DamageTakenEvent>(e =>
+            {
+                var v = ActorRegistry.FindById(e.TargetId);
+                if (actual == null || v == null || v.Team != TeamId.Player) return;
+                var a = e.AttackerId >= 0 ? ActorRegistry.FindById(e.AttackerId) : null;
+                string quien = a == null ? "sin duenio" : a.name;
+                float lejos = a != null ? Vector3.Distance(a.transform.position, v.transform.position) : -1f;
+                Trazar($"golpe\t{quien}\t{e.Amount}\t{v.name}\t{e.RemainingHealth}\t{lejos:0}");
+            });
+        }
+
+        static void TrazarEstado(float t)
+        {
+            if (golpes == null || t < proximoEstado) return;
+            proximoEstado = t + 5f;
+            int vivos = 0, cerca = 0;
+            var lider = escuadra.FirstOrDefault(x => Vivo(x.S));
+            foreach (var s in ActorRegistry.All)
+                if (Vivo(s) && s.Team == TeamId.Enemy) { vivos++; if (lider != null && Vector3.Distance(s.transform.position, lider.S.transform.position) < 30f) cerca++; }
+            var soldados = string.Join(" ", escuadra.Select(x => x.S == null ? "-" : $"{x.S.Health.Current}/{x.S.Health.MaxHealth}:{(x.S.Weapon != null && x.S.Weapon.SinMunicionTotal ? "sinbalas" : "ok")}"));
+            Trazar($"estado\t{soldados}\t{vivos}\t{cerca}\t{Adaptacion.Controlador.Nivel:0.00}\t{Adaptacion.Actual}");
         }
 
         static void Salir(int codigo)
