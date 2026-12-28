@@ -292,7 +292,7 @@ namespace SP.Red
             ("oficial", s => s.GetComponent<EnemigoOficial>(), s => EnemigoOficial.Aplicar(s)),
             ("zapador", s => s.GetComponent<EnemigoZapador>(), s => EnemigoZapador.Aplicar(s)),
             Infectado(SP.Horda.EspecieDeInfectado.Salado), Infectado(SP.Horda.EspecieDeInfectado.Corredor), Infectado(SP.Horda.EspecieDeInfectado.Odre),
-            Infectado(SP.Horda.EspecieDeInfectado.Campanero), Infectado(SP.Horda.EspecieDeInfectado.Coloso),
+            Infectado(SP.Horda.EspecieDeInfectado.Campanero), Infectado(SP.Horda.EspecieDeInfectado.Coloso), Infectado(SP.Horda.EspecieDeInfectado.Anzuelo), Infectado(SP.Horda.EspecieDeInfectado.Zancudo),
         };
 
         static (string, Func<Soldier, Component>, Action<Soldier>) Infectado(SP.Horda.EspecieDeInfectado especie) =>

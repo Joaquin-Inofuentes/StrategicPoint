@@ -69,6 +69,56 @@ namespace SP.EditorTools
             return f;
         }
 
+        // El Anzuelo arrastra y el Zancudo salta: la presa no camina ni tira, un companero la suelta pegandoles, y solo tambien se termina.
+        [Coherencia("HOR-AGARRE-01")]
+        static List<string> HorAgarre()
+        {
+            var f = new List<string>();
+            HordaDirector d = null;
+            try
+            {
+                d = HorMontar();
+                var yo = HorPropios()[0];
+                foreach (var otro in HorPropios()) if (otro != yo) otro.gameObject.SetActive(false);
+                foreach (var especie in new[] { EspecieDeInfectado.Anzuelo, EspecieDeInfectado.Zancudo })
+                {
+                    yo.Health.Initialize(yo.Id, 5000);
+                    float lejos = especie == EspecieDeInfectado.Anzuelo ? 9f : 7f;
+                    Vector3? sitio = null;
+                    for (int a = 0; a < 360 && sitio == null; a += 15)
+                    {
+                        var p = yo.transform.position + Quaternion.Euler(0f, a, 0f) * Vector3.forward * lejos;
+                        if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 1f, UnityEngine.AI.NavMesh.AllAreas) && SP.Enemigos.KitDeEnemigo.LineaLibre(h.position + Vector3.up * 1.4f, yo.transform.position)) sitio = h.position;
+                    }
+                    if (sitio == null || !d.Aparecer(especie, sitio.Value)) { f.Add(especie + ": no nace"); continue; }
+                    var z = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).Last(x => x != null && x.Especie == especie);
+                    EnemigoInfectado aviso = null; z.AlAgarrar = (q, p) => aviso = q;
+                    void Correr(float s, System.Func<bool> hasta) { for (float t = 0f; t < s && !hasta(); t += 0.05f) { z.Tick(0.05f); Physics.SyncTransforms(); } }
+                    Correr(8f, () => z.Presa != null);
+                    if (z.Presa != yo || aviso != z) { f.Add($"{especie}: en 8 s no agarra (a {Vector3.Distance(z.transform.position, yo.transform.position):0.0} m)"); z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f); continue; }
+                    if (yo.Motor.MoveSpeed != 0f || yo.Weapon.TryFire(yo.transform.position + Vector3.up, Vector3.forward)) f.Add(especie + ": la presa camina o tira");
+                    float antes = Vector3.Distance(z.transform.position, yo.transform.position); int vida = yo.Health.Current;
+                    Correr(1.5f, () => false);
+                    if (especie == EspecieDeInfectado.Anzuelo && Vector3.Distance(z.transform.position, yo.transform.position) > antes - 1.5f) f.Add("el Anzuelo no arrastra");
+                    if (yo.Health.Current >= vida) f.Add(especie + ": no lastima");
+                    z.Soldado.Health.TakeDamage(EnemigoInfectado.DanoParaSoltar + 5, -1); z.Tick(0.05f);
+                    if (z.Presa != null || yo.Motor.MoveSpeed <= 0f || yo.Weapon.Trabada) f.Add(especie + ": pegandole no la suelta");
+                    z.Agarrar(yo); Correr(EnemigoInfectado.SegundosDeAgarre + 1f, () => z.Presa == null);
+                    if (z.Presa != null) f.Add(especie + ": estando solo no te suelta nunca");
+                    z.Agarrar(yo); z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f);
+                    if (yo.Motor.MoveSpeed <= 0f || yo.Weapon.Trabada) f.Add(especie + ": muerto, sigue agarrando");
+                }
+                // Mareas: cada cinco olas cambia lo que trae.
+                var azar = new System.Random(2);
+                int Campaneros(Marea m) => PartidaDeHorda.Tanda(12, 3, azar, m).Count(e => e == EspecieDeInfectado.Campanero);
+                if (Campaneros(Marea.Campaneros) <= Campaneros(Marea.Ninguna)) f.Add("la marea de campaneros trae los mismos");
+                if (CatalogoDeInfectados.VidaEnLaOla(EspecieDeInfectado.Salado, 12, 3, Marea.Salmuera) <= CatalogoDeInfectados.VidaEnLaOla(EspecieDeInfectado.Salado, 12, 3)) f.Add("la salmuera no los endurece");
+                for (int ola = 6; ola <= 25; ola++) if (HordaDirector.NombreDe(d.Partida.MareaDe(ola)).Length == 0) f.Add("ola " + ola + " sin marea");
+            }
+            finally { HorCerrar(d); }
+            return f;
+        }
+
         // Las reglas solas: crecen, traen lo nuevo cuando corresponde, no se cuelgan y terminan cuando no queda nadie.
         [Coherencia("HOR-REGLAS-01")]
         static List<string> HorReglas()
