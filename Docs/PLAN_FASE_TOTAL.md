@@ -208,6 +208,13 @@ Los umbrales 40 %, 35–75 % y 10 puntos son objetivos de partida; si la primera
 
 Diseño propio; del género solo se toma la estructura general (dos bases, carriles, tropas que salen solas, héroes que suben de nivel).
 
+> **Lo construido (28/12, hallazgo A02-40 cerrado; el usuario delegó la decisión: "hacé lo que veas mejor").** El modo se llama en el juego *Cruce de Vías* y cumple
+> este diseño en mapa (2 carriles y vía de tren), equipos (3 contra 3 con GOAP), relevo entre héroes, tropas, torres, Núcleo,
+> campamentos neutrales, Convoy y tren (`TOT-MOBA-*` en `S/Moba/Editor/ChecksCoherencia.Moba.cs`). Se aparta en tres puntos, que
+> se **aceptan tal como están**: hay **8 héroes** (no 6), cada uno con **4 habilidades** (no 2 más una definitiva) y el
+> nivel llega a **15** (no a 10). La **vista táctica** para ordenar "empujar carril" o "defender" **no se hizo y queda descartada
+> por ahora**. Sigue pendiente `TOT-MOBA-ORIGINAL` (revisión de nombres de héroes, habilidades y mapa contra R8).
+
 - **Mapa**: dos carriles y, entre ambos, una vía de tren en uso. El tren cruza con horario (§9) y parte el mapa en dos durante unos segundos: es la pieza que lo distingue.
 - **Equipos**: 3 contra 3. Un humano y dos compañeros con GOAP contra tres rivales con GOAP.
 - **Relevo**: el jugador puede pasar de un héroe de su equipo a otro (la posesión que ya es la identidad del juego) con enfriamiento; el héroe que deja sigue con GOAP. También puede abrir la vista táctica para ordenar "empujar carril" o "defender".
