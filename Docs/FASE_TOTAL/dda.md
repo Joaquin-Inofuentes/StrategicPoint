@@ -28,7 +28,7 @@ Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campa
 
 ## Calibración en campaña y Dominio (la que juzgan ACERCA, BANDA y JUSTA)
 
-180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), sobre `claude/coord-total` 29d7fddc. Datos por partida en `dda_campana.tsv`. Cada combinación (encuentro, bot, adaptativa) corre en su propio proceso de Unity (`-encuentro`, `-calbot`, `-solo`), con `-topenivel 900`, Dominio hasta 600 s (`-topedominio`) y las preferencias fijadas de fábrica (campaña FACIL, Dominio MEDIO). Los bots manejan toda la escuadra. "Vida" = vida media de la escuadra al terminar.
+180 partidas en Play con paso fijo: 3 encuentros × 3 bots × apagada/prendida × 10 semillas (100–109), sobre `claude/coord-total` 75ece57f. Datos por partida en `dda_campana.tsv`. Cada combinación (encuentro, bot, adaptativa) corre en su propio proceso de Unity (`-encuentro`, `-calbot`, `-solo`), con `-topenivel 900`, Dominio hasta 600 s (`-topedominio`) y las preferencias fijadas de fábrica (campaña FACIL, Dominio MEDIO). Los bots manejan toda la escuadra. "Vida" = vida media de la escuadra al terminar.
 
 | Bot | Error de puntería | Reacción | Cobertura |
 |---|---|---|---|
@@ -38,32 +38,34 @@ Pruebas: `-coh TOT-DDA-` (unos 3–4 min). ACERCA, BANDA y JUSTA leen `dda_campa
 
 | Encuentro | Bot | Adaptativa | Vida (mín–máx) | Gana | En 35–75 % | Duración | Nivel final |
 |---|---|---|---|---|---|---|---|
-| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 216 s | – |
-| Nivel 3 entero | novato | prendida | 0,56 (0,43–0,74) | 10/10 | 10/10 | 730 s | -0,71 |
-| Nivel 3 entero | medio | apagada | 0,14 (0,00–0,66) | 6/10 | 1/10 | 348 s | – |
-| Nivel 3 entero | medio | prendida | 0,70 (0,47–1,00) | 10/10 | 6/10 | 370 s | -0,25 |
-| Nivel 3 entero | experto | apagada | 0,65 (0,29–0,91) | 10/10 | 5/10 | 314 s | – |
-| Nivel 3 entero | experto | prendida | 0,75 (0,41–0,96) | 10/10 | 5/10 | 307 s | -0,09 |
-| Operación, resistir (150 s) | novato | apagada | 0,30 (0,00–0,67) | 9/10 | 3/10 | 143 s | – |
-| Operación, resistir (150 s) | novato | prendida | 0,51 (0,28–0,84) | 10/10 | 7/10 | 150 s | -0,29 |
-| Operación, resistir (150 s) | medio | apagada | 0,54 (0,09–0,96) | 10/10 | 5/10 | 150 s | – |
-| Operación, resistir (150 s) | medio | prendida | 0,62 (0,43–1,00) | 10/10 | 8/10 | 150 s | -0,12 |
-| Operación, resistir (150 s) | experto | apagada | 0,75 (0,42–0,93) | 10/10 | 4/10 | 150 s | – |
-| Operación, resistir (150 s) | experto | prendida | 0,59 (0,25–0,93) | 10/10 | 6/10 | 150 s | -0,12 |
-| Dominio | novato | apagada | 0,63 (0,31–0,82) | 9/10 | 7/10 | 480 s | – |
-| Dominio | novato | prendida | 0,74 (0,38–1,00) | 10/10 | 5/10 | 368 s | -0,83 |
-| Dominio | medio | apagada | 0,74 (0,25–1,00) | 10/10 | 2/10 | 401 s | – |
-| Dominio | medio | prendida | 0,77 (0,42–1,00) | 10/10 | 4/10 | 336 s | -0,71 |
-| Dominio | experto | apagada | 0,70 (0,43–0,96) | 10/10 | 6/10 | 340 s | – |
-| Dominio | experto | prendida | 0,74 (0,46–1,00) | 10/10 | 4/10 | 319 s | -0,64 |
+| Nivel 3 entero | novato | apagada | 0,00 (0,00–0,00) | 0/10 | 0/10 | 215 s | – |
+| Nivel 3 entero | novato | prendida | 0,45 (0,20–0,76) | 7/10 | 6/10 | 784 s | -0,83 |
+| Nivel 3 entero | medio | apagada | 0,08 (0,00–0,58) | 2/10 | 1/10 | 327 s | – |
+| Nivel 3 entero | medio | prendida | 0,73 (0,46–0,89) | 10/10 | 7/10 | 376 s | -0,28 |
+| Nivel 3 entero | experto | apagada | 0,62 (0,15–1,00) | 10/10 | 5/10 | 311 s | – |
+| Nivel 3 entero | experto | prendida | 0,79 (0,51–0,97) | 10/10 | 3/10 | 302 s | -0,10 |
+| Operación, resistir (150 s) | novato | apagada | 0,18 (0,00–0,48) | 8/10 | 2/10 | 147 s | – |
+| Operación, resistir (150 s) | novato | prendida | 0,44 (0,12–0,79) | 10/10 | 7/10 | 150 s | -0,30 |
+| Operación, resistir (150 s) | medio | apagada | 0,41 (0,07–0,67) | 10/10 | 6/10 | 150 s | – |
+| Operación, resistir (150 s) | medio | prendida | 0,52 (0,20–0,83) | 10/10 | 8/10 | 150 s | -0,29 |
+| Operación, resistir (150 s) | experto | apagada | 0,77 (0,51–1,00) | 10/10 | 4/10 | 150 s | – |
+| Operación, resistir (150 s) | experto | prendida | 0,72 (0,51–0,98) | 10/10 | 6/10 | 150 s | -0,02 |
+| Dominio | novato | apagada | 0,67 (0,44–0,97) | 10/10 | 8/10 | 437 s | – |
+| Dominio | novato | prendida | 0,79 (0,49–1,00) | 10/10 | 4/10 | 356 s | -0,88 |
+| Dominio | medio | apagada | 0,70 (0,32–1,00) | 10/10 | 4/10 | 377 s | – |
+| Dominio | medio | prendida | 0,85 (0,53–1,00) | 10/10 | 3/10 | 341 s | -0,78 |
+| Dominio | experto | apagada | 0,72 (0,44–1,00) | 10/10 | 6/10 | 345 s | – |
+| Dominio | experto | prendida | 0,73 (0,25–0,97) | 10/10 | 4/10 | 324 s | -0,69 |
 
 | Prueba | Nivel 3 | Operación | Dominio | Resultado |
 |---|---|---|---|---|
-| ACERCA (distancia novato–experto −40 %) | 0,65 → 0,18 | 0,45 → 0,08 | 0,07 → 0,00 | pasa (en Dominio la distancia ya era chica) |
-| BANDA (8/10 en 35–75 %, novato/medio/experto) | 10 / 6 / 5 | 7 / 8 / 6 | 5 / 4 / 4 | **FALLA** |
+| ACERCA (distancia novato–experto −40 %) | 0,62 → 0,34 | 0,59 → 0,28 | 0,05 → −0,06 | **FALLA** en Dominio (la distancia ya era chica y con la adaptativa el novato termina con más vida que el experto) |
+| BANDA (8/10 en 35–75 %, novato/medio/experto) | 6 / 7 / 3 | 7 / 8 / 6 | 4 / 3 / 4 | **FALLA** |
 | JUSTA (el experto no pierde más de 10 puntos) | 100 → 100 % | 100 → 100 % | 100 → 100 % | pasa |
 
-Lo que falta para prenderla de fábrica es BANDA: 7 de las 9 celdas no llegan a 8/10, casi siempre porque la escuadra termina **por encima** de 75 %. La adaptativa solo endurece tras respiro y con topes chicos, así que no baja a quien va sobrado. En Dominio pasa lo mismo apagada (7 / 2 / 6), y el nivel termina entre −0,64 y −0,83 también para el experto: supongo que las caídas y relevos pesan como apuro aunque la partida se gane con holgura; no lo verifiqué.
+BANDA: 8 de las 9 celdas no llegan a 8/10, por encima de 75 % o por debajo de 35 %. En Dominio el nivel termina entre −0,69 y −0,88 también para el experto: supongo que las caídas y relevos pesan como apuro aunque la partida se gane con holgura; no lo verifiqué.
+
+Con la base anterior (29d7fddc, mismo controlador) ACERCA pasaba y BANDA daba 10/6/5, 7/8/6 y 5/4/4 (55 de 90 partidas en banda; ahora 48). Entre una base y otra cambiaron cosas del juego (por ejemplo, Operación pasó de 24 a 12 civiles): la calibración no se sostiene sola ante cambios del juego.
 
 **Dominio antes daba 0/10 (A06-02): era el calibrador, no el modo ni la adaptativa.** La partida de prueba terminaba al caer el soldado manejado. Ahora, como en el juego, se releva a otro vivo y solo termina por las reglas de Dominio.
 
@@ -135,6 +137,26 @@ La vida al terminar una ola es alta por diseño: cura entre olas, los caídos vu
 ## Ola de ±12 % del daño
 
 No cuenta como cambio de sentido de una palanca: no la decide el controlador ni depende del jugador (pedido del bug #240). Medido (`TOT-DDA-OLA`): va de x0,88 a x1,12, promedia x1,0000 y cambia de sentido 5,45 veces por minuto; si contara, ESTABLE fallaría siempre. En escaramuzas de campaña de 420 s (3 semillas, con y sin ola) el controlador hizo como mucho 1 cambio de sentido por minuto. Solo afecta al daño en la campaña; en batch la ola queda en x1 para que las pruebas no dependan del reloj del Editor.
+
+## Sexta vuelta: intentos sobre BANDA y CONVERGE (ninguno adoptado)
+
+Código de la quinta vuelta sin cambios, medido contra la base 29d7fddc. BANDA y CONVERGE siguen rojas y la adaptativa queda apagada.
+
+### Cuánta fuerza tienen las palancas
+
+Nivel fijado en +1, 10 semillas, vida media (entre paréntesis, con la adaptativa normal): Nivel 3 medio 0,00 (0,70) y experto 0,17 (0,75); Operación medio 0,23 (0,62) y experto 0,60 (0,59); Dominio medio 0,64 (0,77) y experto 0,67 (0,74). En Nivel 3 y en Operación medio sobra fuerza para bajar la vida; en Operación experto y en Dominio, mucho menos.
+
+### BANDA: mover el objetivo
+
+`VidaBuscada` y `VidaDeRespiro` en 0,60 (centro de la banda), 90 partidas prendidas: las partidas en banda bajan de 55 a 38 de 90. Nivel 3 medio pasa de vida 0,70 a 0,31. Solo mejora Dominio experto (4 → 9 de 10). Con 0,70 bajan a 46 de 90: ayuda a Nivel 3 medio (6 → 7) y a Dominio experto (4 → 5) y empeora Operación novato (7 → 4) y Nivel 3 experto (5 → 3). Con estos tres objetivos (0,80, 0,70 y 0,60) el mejor es el actual.
+
+Si cada celda pudiera centrar su media donde quisiera sin cambiar su dispersión (ventana de 0,40 deslizante sobre la tabla oficial), el máximo sería 10/9/9 en Nivel 3, 8/9/7 en Operación y 8/7/9 en Dominio (novato/medio/experto): 7 de 9 celdas llegan a 8. Es un análisis de los datos medidos, no una demostración: la dispersión puede cambiar con los parámetros.
+
+En Dominio, ignorar las caídas de los compañeros no cambió nada (4/4/4 en banda).
+
+### CONVERGE: once variantes del controlador
+
+El vaivén del último tercio (novato / medio / experto) en el código actual es 0,45 / 1,05 / 0,45; el límite es 0,3. Las trazas muestran subida de +0,03 por evaluación y caída en pasos de 0,15 con las primeras caídas. Se probó: quitar el recorte del acumulado ante una caída, subir más rápido, más integral, recortar solo con la caída propia, recortes parciales, paso máximo menor y condicionar la subida al acierto. Ninguna deja las tres por debajo de 0,3 sin romper CAMBIO, JUSTA-OLAS, ESTABLE o MODELO-CONVERGE. Las olas no son estacionarias (se endurecen y terminan en derrota) y el criterio cuenta como vaivén también una bajada sostenida; no se aflojó. No está demostrado que sea imposible.
 
 ## Límites
 

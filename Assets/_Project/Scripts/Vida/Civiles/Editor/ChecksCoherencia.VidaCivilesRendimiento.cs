@@ -6,14 +6,19 @@ using SP.Vida.Gente;
 
 namespace SP.EditorTools
 {
-    // Cada nivel con civiles de fabrica: (1) +15 % de mediana como mucho contra el mismo nivel sin ellos y p95 16 ms, en pares de una
-    // misma maquina; (2) su fila de la tabla versionada no pasa 16 ms de p95 ni sube 15 % contra la referencia, descontando cuanto mas
-    // lenta o rapida es la maquina que midio (mediana de las razones de las demas escenas).
+    // Cada nivel con civiles de fabrica: en pares alternados con/sin, medidos en un mismo arranque, la mediana sube 15 % como mucho y
+    // el p95 (mediana de las pasadas) entra en 16 ms; ademas su fila de la tabla versionada no pasa 16 ms de p95.
+    // Correccion autorizada por el coordinador (antes: estaba mal planteada):
+    //   antes media ademas UNA pasada de la tabla contra una referencia tomada en otro arranque (la de Operacion, sin civiles);
+    //   el ruido entre arranques (1,03-1,3x) la ponia roja donde nada habia cambiado (Gameplay). Ahora compara solo pares del mismo
+    //   arranque. La deriva de la tabla la cubre TOT-REN-MEDIANA-VERSIONADA. Para que los pares no queden viejos, falla si
+    //   Scripts/Vida/Civiles cambio despues del commit que midieron o si hay menos de 6 pares por nivel. Umbrales sin cambios.
     public static partial class ChecksCoherencia
     {
-        const string ParesDeCiviles = "Docs/FASE_TOTAL/sub/sub25_datos/rendimiento_pares_911e1210.tsv";
-        const string ReferenciaDeCiviles = "Docs/FASE_TOTAL/sub/sub25_datos/referencia_tabla_911e1210.tsv";
+        const string ParesDeCiviles = "Docs/FASE_TOTAL/sub/sub25_datos/rendimiento_pares.tsv";
+        const string CarpetaDeCiviles = "Assets/_Project/Scripts/Vida/Civiles";
         const double EmpeoraMaximo = 1.15, P95DeCiviles = 16.0;
+        const int ParesMinimos = 6;
 
         static List<Dictionary<string, string>> TablaConNombres(string ruta)
         {
@@ -37,32 +42,43 @@ namespace SP.EditorTools
             }
         }
 
-        [Coherencia("VIDA-CIV-EMPEORA los niveles con civiles de fabrica cuestan 15 % o menos que sin ellos, p95 16 ms, y no empeoran")]
+        static (int salida, string texto) CivGit(string argumentos)
+        {
+            var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", argumentos) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true });
+            string texto = p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit();
+            return (p.ExitCode, texto.Trim());
+        }
+
+        // La linea "# commit <sha>" del archivo de pares: el codigo de civiles sigue siendo el que se midio.
+        static void CivParesAlDia(List<string> f)
+        {
+            string commit = File.Exists(ParesDeCiviles) ? File.ReadAllLines(ParesDeCiviles).Where(l => l.StartsWith("# commit ")).Select(l => l.Split(' ')[2]).FirstOrDefault() : null;
+            if (commit == null) { f.Add(ParesDeCiviles + " no anota el commit medido"); return; }
+            var cambiados = CivGit("diff --name-only " + commit + " -- " + CarpetaDeCiviles);
+            if (cambiados.salida != 0) { f.Add("no se puede comparar con el commit medido " + commit); return; }
+            var nuevos = CivGit("ls-files --others --exclude-standard -- " + CarpetaDeCiviles);
+            var todos = (cambiados.texto + "\n" + nuevos.texto).Split('\n').Where(l => l.Length > 0).ToList();
+            if (todos.Count > 0) f.Add("los civiles cambiaron despues de medir (" + commit + "), volver a medir: " + string.Join(" ", todos.Take(5).Select(Path.GetFileName)));
+        }
+
+        [Coherencia("VIDA-CIV-EMPEORA los niveles con civiles de fabrica cuestan 15 % o menos que sin ellos (pares al dia) y p95 16 ms")]
         static List<string> VidaCivEmpeora()
         {
             var f = new List<string>(); var inv = CultureInfo.InvariantCulture;
             var pares = TablaConNombres(ParesDeCiviles);
-            var tabla = TablaConNombres(MedirEscenas.Versionada);
-            var referencia = TablaConNombres(ReferenciaDeCiviles).ToDictionary(d => d["escenario"], d => CivNumero(d, "ms_p50"));
-            CivTopeDeTabla(tabla, f);
-            var conCiviles = GenteDeNivel.DeFabrica.Select(CivEscenario).ToList();
-            var razones = tabla.Where(d => !conCiviles.Contains(d["escenario"]) && referencia.ContainsKey(d["escenario"]))
-                .Select(d => CivNumero(d, "ms_p50") / referencia[d["escenario"]]).ToList();
-            if (razones.Count < 10) { f.Add("menos de 10 escenas en comun con " + ReferenciaDeCiviles); return f; }
-            double maquina = CivMediana(razones);
+            CivTopeDeTabla(TablaConNombres(MedirEscenas.Versionada), f);
+            CivParesAlDia(f);
             foreach (var escena in GenteDeNivel.DeFabrica)
             {
                 string nombre = CivEscenario(escena);
                 var con = pares.Where(d => d["escenario"] == nombre && d["civiles"] == "con").ToList();
                 var sin = pares.Where(d => d["escenario"] == nombre && d["civiles"] == "sin").ToList();
-                if (con.Count < 3 || sin.Count < 3) { f.Add(escena + ": encendido sin 3 pares medidos en " + ParesDeCiviles); continue; }
+                int completos = con.Select(d => d["pasada"]).Intersect(sin.Select(d => d["pasada"])).Count();
+                if (completos < ParesMinimos) { f.Add($"{escena}: {completos} pares en {ParesDeCiviles}, hacen falta {ParesMinimos}"); continue; }
                 double c = CivMediana(con.Select(d => CivNumero(d, "ms_p50"))), s = CivMediana(sin.Select(d => CivNumero(d, "ms_p50")));
                 if (c > s * EmpeoraMaximo) f.Add(string.Format(inv, "{0}: mediana {1:0.00} ms con civiles contra {2:0.00} sin", escena, c, s));
                 double p95 = CivMediana(con.Select(d => CivNumero(d, "ms_p95")));
                 if (p95 > P95DeCiviles) f.Add(string.Format(inv, "{0}: p95 {1:0.00} ms con civiles en los pares", escena, p95));
-                var fila = tabla.FirstOrDefault(d => d["escenario"] == nombre);
-                if (fila != null && referencia.TryGetValue(nombre, out var antes) && CivNumero(fila, "ms_p50") > antes * maquina * EmpeoraMaximo)
-                    f.Add(string.Format(inv, "{0}: empeoro, {1:0.00} ms en la tabla contra {2:0.00} de referencia x maquina {3:0.00}", escena, CivNumero(fila, "ms_p50"), antes, maquina));
             }
             return f;
         }
