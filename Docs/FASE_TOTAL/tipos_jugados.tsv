@@ -1,4 +1,4 @@
-# huella	2446c2f9e77f1c8ce3fbd626a2101287
+# huella	c3c7ca2a0dff20880b19dd46eff57eda
 # lugar	tipo	resultado	medido
 arena	AmetralladorPesado	OK	4.2s tripode=1 corrido=0.0 dano=45 malla=Mesh_Asalto
 arena	Morterista	OK	7.6s danoLejos=67 arco=17.3 separado=8.4 ultimaBala=(0.28, 7.73, 1.02) malla=Mesh_Fusilero
@@ -41,7 +41,7 @@ arena	CazadorDeTanques	OK	5.8s pesado=0 golpes=1 a=1.5 movidoAntes=0.0 ligeros=0
 arena	GuardiaDeElite	OK	7.8s golpes=6 testigo=30 protegido=12 guardia=12 dispersion=1.0 dano=162 malla=Mesh_Fusilero
 arena	Interrogador	OK	5.8s danoAislado=0 dispersion=3.5 a=1.4 marcados=2 malla=Mesh_Fusilero
 arena	Tanquista	OK	13.0s tramos=1 razon=0.60 dano=53/65 malla=Mesh_Asalto
-arena	PilotoDerribado	OK	6.7s bengala=1 aliados=4.8/4.8 marcado=True malla=Mesh_Francotirador
+arena	PilotoDerribado	OK	6.1s bengala=1 aliados=4.8/4.8 marcado=True malla=Mesh_Francotirador
 arena	ArtilleroDeAfuste	OK	9.2s clavado=True corrido=0.0 razon=0.50/0.50/0.50 dano=80/40/16 malla=Mesh_Asalto
 arena	LanzadorDeCarga	OK	3.7s entregas=1 minima=22.0 altura=9.4 vida=95 balas=24 malla=Mesh_Asalto
 arena	VecinoArmado	OK	1.2s danoSolo=0 juntos=0.4 caido=1.2 dano=200 malla=Mesh_Fusilero
@@ -50,154 +50,159 @@ arena	Mercenario	OK	3.2s primeros=0.60/0.60 baja=2.40 despues=104 dano=130/234 m
 arena	Saboteador	OK	12.8s trabado=10.8 a=1.9 danoSujeto=0 danoAliado=26 separado=1.9 malla=Mesh_Flanqueador
 arena	Centinela	OK	2.6s alarma=True antesDeTirar=True avisados=True corrido=0.0 dano=300 malla=Mesh_Fusilero
 arena	Recluta	OK	9.5s dispersion=4.0/4.0/2.0 antes=132 despues=40 alOtro=0 malla=Mesh_Fusilero
-dominio	AmetralladorPesado	OK	Player tanda 1 mando 46 cuadros, lo suyo=SI: montando,barriendo
+dominio	AmetralladorPesado	OK	Player tanda 1 mando 81 cuadros, lo suyo=SI: montando,avanzando,barriendo
 dominio	Morterista	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: bombardeando
-dominio	Antitanque	OK	Player tanda 1 mando 159 cuadros, lo suyo=SI: acechando,apuntando,reubicandose
-dominio	GranaderoRotativo	OK	Enemy tanda 1 mando 78 cuadros, lo suyo=SI: cerrando,despegandose,descargando
+dominio	Antitanque	OK	Player tanda 1 mando 22 cuadros, lo suyo=SI: apuntando,reubicandose
+dominio	GranaderoRotativo	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: descargando
 dominio	ObservadorDeArtilleria	OK	Player tanda 1 mando 1 cuadros, lo suyo=SI: pidiendo_fuego
-dominio	FusileroDeSalto	OK	Enemy tanda 1 mando 16 cuadros, lo suyo=SI: apuntando,cubriendo
-dominio	GranaderoDeMano	OK	Player tanda 1 mando 26 cuadros, lo suyo=SI: acercandose,cocinando
-dominio	Brechero	OK	Enemy tanda 1 mando 77 cuadros, lo suyo=SI: entrando,escopetazo
-dominio	TiradorDesignado	OK	Player tanda 1 mando 238 cuadros, lo suyo=SI: esperando herido,rematando
+dominio	FusileroDeSalto	OK	Enemy tanda 1 mando 23 cuadros, lo suyo=SI: apuntando,cubriendo
+dominio	GranaderoDeMano	OK	Player tanda 1 mando 110 cuadros, lo suyo=SI: acercandose,pistola,cocinando
+dominio	Brechero	OK	Enemy tanda 1 mando 80 cuadros, lo suyo=SI: entrando,escopetazo
+dominio	TiradorDesignado	OK	Player tanda 1 mando 16 cuadros, lo suyo=SI: esperando herido,rematando
 dominio	AmetralladorLigero	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: barriendo en marcha
+dominio	LanzacohetesMultiple	OK	Player tanda 1 mando 27 cuadros, lo suyo=SI: apuntando,andanada
 dominio	Rastreador	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: senalando
-dominio	TiradorDeNido	OK	Player tanda 1 mando 40 cuadros, lo suyo=SI: al_acecho,apuntando,reptando_a_otro_nido
-dominio	Telemetrista	OK	Enemy tanda 1 mando 93 cuadros, lo suyo=SI: a_la_defensiva,retrasandose,midiendo
-dominio	ComandoNocturno	OK	Player tanda 1 mando 189 cuadros, lo suyo=SI: rodeando,acercandose_por_la_espalda
+dominio	TiradorDeNido	OK	Player tanda 1 mando 33 cuadros, lo suyo=SI: apuntando,reptando_a_otro_nido
+dominio	Telemetrista	OK	Enemy tanda 1 mando 82 cuadros, lo suyo=SI: a_la_defensiva,retrasandose,midiendo
+dominio	ComandoNocturno	OK	Player tanda 1 mando 35 cuadros, lo suyo=SI: rodeando,acercandose_por_la_espalda
 dominio	Paracaidista	OK	Enemy tanda 1 mando 10 cuadros, lo suyo=SI: esperando,saltando,cayendo
-dominio	Machetero	OK	Player tanda 1 mando 287 cuadros, lo suyo=SI: acechando,tajando
-dominio	Minador	OK	Enemy tanda 1 mando 12 cuadros, lo suyo=SI: replegandose,llevando_mina,sembrando
-dominio	Desminador	OK	Player tanda 1 mando 60 cuadros, lo suyo=SI: barriendo,desactivando
-dominio	Demoledor	OK	Enemy tanda 1 mando 75 cuadros, lo suyo=SI: acercandose,colocando
-dominio	Fortificador	OK	Player tanda 1 mando 37 cuadros, lo suyo=SI: interponiendose,apilando
-dominio	Lanzallamas	OK	Player tanda 1 mando 103 cuadros, lo suyo=SI: avanzando,apuntando_lanza,rociando
-dominio	Paramedico	OK	Enemy tanda 1 mando 21 cuadros, lo suyo=SI: acudiendo,transfundiendo
-dominio	Camillero	OK	Player tanda 1 mando 266 cuadros, lo suyo=SI: atento,yendo_al_herido,enganchando,arrastrando
-dominio	Municionero	OK	Enemy tanda 1 mando 25 cuadros, lo suyo=SI: esperando_turno,en_ronda,repartiendo
+dominio	Desminador	OK	Player tanda 1 mando 349 cuadros, lo suyo=SI: barriendo,desactivando
+dominio	Machetero	OK	Enemy tanda 1 mando 25 cuadros, lo suyo=SI: acechando,tajando
+dominio	Minador	OK	Player tanda 1 mando 182 cuadros, lo suyo=SI: detras_del_campo,llevando_mina,sembrando
+dominio	Demoledor	OK	Enemy tanda 1 mando 71 cuadros, lo suyo=SI: acercandose,colocando
+dominio	Fortificador	OK	Player tanda 1 mando 107 cuadros, lo suyo=SI: interponiendose,apilando
+dominio	Mecanico	OK	Enemy tanda 1 mando 118 cuadros, lo suyo=SI: yendo,ajustando
+dominio	Lanzallamas	OK	Player tanda 1 mando 80 cuadros, lo suyo=SI: avanzando,apuntando_lanza,rociando
+dominio	Paramedico	OK	Enemy tanda 1 mando 68 cuadros, lo suyo=SI: acudiendo,transfundiendo
+dominio	Camillero	OK	Player tanda 1 mando 288 cuadros, lo suyo=SI: atento,yendo_al_herido,enganchando,arrastrando
+dominio	Municionero	OK	Enemy tanda 1 mando 426 cuadros, lo suyo=SI: en_ronda,esperando_turno,repartiendo
 dominio	Radiooperador	OK	Player tanda 1 mando 1 cuadros, lo suyo=SI: transmitiendo
-dominio	Abastecedor	OK	Enemy tanda 1 mando 51 cuadros, lo suyo=SI: cargando_fardo,descargando
-dominio	Teniente	OK	Player tanda 1 mando 125 cuadros, lo suyo=SI: estudiando,adelantandose,senalando,abriendose,foco_ordenado
+dominio	Abastecedor	OK	Enemy tanda 1 mando 55 cuadros, lo suyo=SI: cargando_fardo,descargando
+dominio	Teniente	OK	Player tanda 1 mando 84 cuadros, lo suyo=SI: estudiando,senalando,adelantandose,abriendose,foco_ordenado
 dominio	Sargento	OK	Enemy tanda 1 mando 2 cuadros, lo suyo=SI: midiendo,arengando
-dominio	Abanderado	OK	Player tanda 1 mando 24 cuadros, lo suyo=SI: avanzando_bandera,ondeando
-dominio	PoliciaMilitar	OK	Enemy tanda 1 mando 36 cuadros, lo suyo=SI: controlando,cortando_el_paso,alto
-dominio	Mensajero	OK	Player tanda 1 mando 57 cuadros, lo suyo=SI: tomando_parte,llevando_parte,entregando
-dominio	EscuderoDePaves	OK	Player tanda 1 mando 938 cuadros, lo suyo=SI: interponiendose,mazazo,cubriendo
+dominio	Abanderado	OK	Player tanda 1 mando 88 cuadros, lo suyo=SI: avanzando_bandera,ondeando
+dominio	PoliciaMilitar	OK	Enemy tanda 1 mando 35 cuadros, lo suyo=SI: controlando,alto
+dominio	Mensajero	OK	Player tanda 1 mando 159 cuadros, lo suyo=SI: tomando_parte,llevando_parte,entregando
+dominio	OperadorDeDron	OK	Enemy tanda 1 mando 115 cuadros, lo suyo=SI: replegandose,escondiendose,despegando,volando_dron,marcando
+dominio	EscuderoDePaves	OK	Player tanda 1 mando 60 cuadros, lo suyo=SI: interponiendose,cubriendo
 dominio	GuiaDePerro	OK	Enemy tanda 1 mando 13 cuadros, lo suyo=SI: soltando_perro,cubriendo_al_perro
-dominio	Descontaminador	OK	Player tanda 1 mando 140 cuadros, lo suyo=SI: acompaniando,atento,cegando
-dominio	GuardiaDeElite	OK	Player tanda 1 mando 4 cuadros, lo suyo=SI: al_puesto,defendiendo
-dominio	Interrogador	OK	Enemy tanda 1 mando 31 cuadros, lo suyo=SI: rondando,deslumbrando
-dominio	Tanquista	OK	Player tanda 1 mando 56 cuadros, lo suyo=SI: espiando,llevando_eslabones,barriendo,colgando
-dominio	PilotoDerribado	OK	Enemy tanda 1 mando 36 cuadros, lo suyo=SI: evadiendo,lanzando_bengala
+dominio	Descontaminador	OK	Player tanda 1 mando 80 cuadros, lo suyo=SI: acompaniando,atento,cegando
+dominio	CazadorDeTanques	OK	Enemy tanda 1 mando 28 cuadros, lo suyo=SI: emboscado,buscando_el_paso,estocada
+dominio	GuardiaDeElite	OK	Player tanda 1 mando 147 cuadros, lo suyo=SI: al_puesto,defendiendo
+dominio	Interrogador	OK	Enemy tanda 1 mando 199 cuadros, lo suyo=SI: rondando,deslumbrando
+dominio	Tanquista	OK	Player tanda 1 mando 58 cuadros, lo suyo=SI: espiando,llevando_eslabones,colgando
+dominio	PilotoDerribado	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: lanzando_bengala
 dominio	ArtilleroDeAfuste	OK	Player tanda 1 mando 32 cuadros, lo suyo=SI: clavando,barriendo_sector
-dominio	VecinoArmado	OK	Player tanda 1 mando 25 cuadros, lo suyo=SI: cargando,en_turba
+dominio	LanzadorDeCarga	OK	Enemy tanda 1 mando 52 cuadros, lo suyo=SI: despegandose,catapultando
+dominio	VecinoArmado	OK	Player tanda 1 mando 31 cuadros, lo suyo=SI: cargando,en_turba
 dominio	Guerrillero	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: tendiendo
-dominio	Mercenario	OK	Player tanda 1 mando 1 cuadros, lo suyo=SI: cobrando
+dominio	Mercenario	OK	Player tanda 1 mando 23 cuadros, lo suyo=SI: yendo_al_premio,cobrando
 dominio	Saboteador	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: quieto_como_barril
 dominio	Centinela	OK	Player tanda 1 mando 1 cuadros, lo suyo=SI: tocando_alarma
-dominio	Recluta	OK	Enemy tanda 1 mando 28 cuadros, lo suyo=SI: siguiendo,imitando
-dominio	LanzacohetesMultiple	OK	Enemy tanda 2 mando 256 cuadros, lo suyo=SI: alineandose,apuntando,andanada
-dominio	Mecanico	OK	Player tanda 2 mando 192 cuadros, lo suyo=SI: defendiendose,yendo,ajustando
-dominio	OperadorDeDron	OK	Enemy tanda 2 mando 171 cuadros, lo suyo=SI: replegandose,escondiendose,despegando,volando_dron,marcando
-dominio	CazadorDeTanques	OK	Player tanda 2 mando 176 cuadros, lo suyo=SI: emboscado,buscando_el_paso,estocada
-dominio	LanzadorDeCarga	OK	Enemy tanda 2 mando 115 cuadros, lo suyo=SI: despegandose,buscando_angulo,catapultando
-horda	AmetralladorPesado	OK	mando 21 cuadros
-horda	Morterista	OK	mando 21 cuadros
-horda	Antitanque	OK	mando 21 cuadros
-horda	GranaderoRotativo	OK	mando 21 cuadros
-horda	ObservadorDeArtilleria	OK	mando 21 cuadros
+dominio	Recluta	OK	Enemy tanda 1 mando 1 cuadros, lo suyo=SI: imitando
+horda	AmetralladorPesado	OK	mando 28 cuadros
+horda	Morterista	OK	mando 30 cuadros
+horda	Antitanque	OK	mando 33 cuadros
+horda	GranaderoRotativo	OK	mando 26 cuadros
+horda	ObservadorDeArtilleria	OK	mando 31 cuadros
 horda	FusileroDeSalto	OK	mando 21 cuadros
-horda	GranaderoDeMano	OK	mando 37 cuadros
-horda	Brechero	OK	mando 223 cuadros
-horda	TiradorDesignado	OK	mando 219 cuadros
-horda	AmetralladorLigero	OK	mando 21 cuadros
-horda	LanzacohetesMultiple	OK	mando 234 cuadros
-horda	Rastreador	OK	mando 194 cuadros
-horda	TiradorDeNido	OK	mando 21 cuadros
-horda	Telemetrista	OK	mando 21 cuadros
-horda	ComandoNocturno	OK	mando 21 cuadros
-horda	Paracaidista	OK	mando 21 cuadros
-horda	Machetero	OK	mando 21 cuadros
+horda	GranaderoDeMano	OK	mando 21 cuadros
+horda	Brechero	OK	mando 219 cuadros
+horda	TiradorDesignado	OK	mando 230 cuadros
+horda	AmetralladorLigero	OK	mando 210 cuadros
+horda	LanzacohetesMultiple	OK	mando 236 cuadros
+horda	Rastreador	OK	mando 218 cuadros
+horda	TiradorDeNido	OK	mando 41 cuadros
+horda	Telemetrista	OK	mando 50 cuadros
+horda	ComandoNocturno	OK	mando 49 cuadros
+horda	Paracaidista	OK	mando 47 cuadros
+horda	Machetero	OK	mando 30 cuadros
 horda	Minador	OK	mando 21 cuadros
-horda	Desminador	OK	mando 23 cuadros
-horda	Demoledor	OK	mando 36 cuadros
-horda	Fortificador	OK	mando 36 cuadros
-horda	Mecanico	OK	mando 21 cuadros
-horda	Lanzallamas	OK	mando 36 cuadros
-horda	Paramedico	OK	mando 36 cuadros
-horda	Camillero	OK	mando 21 cuadros
-horda	Municionero	OK	mando 21 cuadros
-horda	Radiooperador	OK	mando 21 cuadros
-horda	Abastecedor	OK	mando 21 cuadros
+horda	Desminador	OK	mando 21 cuadros
+horda	Demoledor	OK	mando 107 cuadros
+horda	Fortificador	OK	mando 109 cuadros
+horda	Mecanico	OK	mando 91 cuadros
+horda	Lanzallamas	OK	mando 103 cuadros
+horda	Paramedico	OK	mando 90 cuadros
+horda	Camillero	OK	mando 31 cuadros
+horda	Municionero	OK	mando 31 cuadros
+horda	Radiooperador	OK	mando 36 cuadros
+horda	Abastecedor	OK	mando 38 cuadros
 horda	Teniente	OK	mando 21 cuadros
-horda	Sargento	OK	mando 21 cuadros
-horda	Abanderado	OK	mando 21 cuadros
-horda	PoliciaMilitar	OK	mando 21 cuadros
-horda	Mensajero	OK	mando 21 cuadros
-horda	OperadorDeDron	OK	mando 21 cuadros
+horda	Sargento	OK	mando 22 cuadros
+horda	Abanderado	OK	mando 40 cuadros
+horda	PoliciaMilitar	OK	mando 43 cuadros
+horda	Mensajero	OK	mando 63 cuadros
+horda	OperadorDeDron	OK	mando 46 cuadros
 horda	EscuderoDePaves	OK	mando 21 cuadros
-horda	GuiaDePerro	OK	mando 21 cuadros
-horda	Descontaminador	OK	mando 162 cuadros
+horda	GuiaDePerro	OK	mando 47 cuadros
+horda	Descontaminador	OK	mando 72 cuadros
 horda	CazadorDeTanques	OK	mando 21 cuadros
-horda	GuardiaDeElite	OK	mando 167 cuadros
-horda	Interrogador	OK	mando 135 cuadros
-horda	Tanquista	OK	mando 167 cuadros
-horda	PilotoDerribado	OK	mando 164 cuadros
-horda	ArtilleroDeAfuste	OK	mando 307 cuadros
+horda	GuardiaDeElite	OK	mando 52 cuadros
+horda	Interrogador	OK	mando 71 cuadros
+horda	Tanquista	OK	mando 70 cuadros
+horda	PilotoDerribado	OK	mando 99 cuadros
+horda	ArtilleroDeAfuste	OK	mando 54 cuadros
 horda	LanzadorDeCarga	OK	mando 21 cuadros
-horda	VecinoArmado	OK	mando 348 cuadros
-horda	Guerrillero	OK	mando 351 cuadros
-horda	Mercenario	OK	mando 312 cuadros
-horda	Saboteador	OK	mando 332 cuadros
+horda	VecinoArmado	OK	mando 79 cuadros
+horda	Guerrillero	OK	mando 86 cuadros
+horda	Mercenario	OK	mando 79 cuadros
+horda	Saboteador	OK	mando 74 cuadros
 horda	Centinela	OK	mando 21 cuadros
 horda	Recluta	OK	mando 21 cuadros
-rts	AmetralladorPesado	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Morterista	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Antitanque	OK	entrenado en Cuartel, mando 41 cuadros
-rts	GranaderoRotativo	OK	entrenado en Cuartel, mando 41 cuadros
-rts	ObservadorDeArtilleria	OK	entrenado en Cuartel, mando 41 cuadros
-rts	FusileroDeSalto	OK	entrenado en Cuartel, mando 41 cuadros
-rts	GranaderoDeMano	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Brechero	OK	entrenado en Cuartel, mando 41 cuadros
-rts	TiradorDesignado	OK	entrenado en Cuartel, mando 22 cuadros
-rts	AmetralladorLigero	OK	entrenado en Cuartel, mando 41 cuadros
-rts	LanzacohetesMultiple	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Rastreador	OK	entrenado en Centro, mando 41 cuadros
-rts	TiradorDeNido	OK	entrenado en Centro, mando 41 cuadros
-rts	Telemetrista	OK	entrenado en Centro, mando 41 cuadros
-rts	ComandoNocturno	OK	entrenado en Centro, mando 41 cuadros
-rts	Paracaidista	OK	entrenado en Centro, mando 41 cuadros
-rts	Machetero	OK	entrenado en Centro, mando 41 cuadros
-rts	Minador	OK	entrenado en Fabrica, mando 41 cuadros
-rts	Desminador	OK	entrenado en Fabrica, mando 27 cuadros
-rts	Demoledor	OK	entrenado en Fabrica, mando 41 cuadros
-rts	Fortificador	OK	entrenado en Fabrica, mando 41 cuadros
-rts	Mecanico	OK	entrenado en Fabrica, mando 41 cuadros
-rts	Lanzallamas	OK	entrenado en Fabrica, mando 41 cuadros
-rts	Paramedico	OK	entrenado en Centro, mando 41 cuadros
-rts	Camillero	OK	entrenado en Centro, mando 41 cuadros
-rts	Municionero	OK	entrenado en Centro, mando 41 cuadros
-rts	Radiooperador	OK	entrenado en Centro, mando 41 cuadros
-rts	Abastecedor	OK	entrenado en Centro, mando 41 cuadros
-rts	Teniente	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Sargento	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Abanderado	OK	entrenado en Cuartel, mando 41 cuadros
-rts	PoliciaMilitar	OK	entrenado en Cuartel, mando 26 cuadros
-rts	Mensajero	OK	entrenado en Cuartel, mando 28 cuadros
-rts	OperadorDeDron	OK	entrenado en Cuartel, mando 41 cuadros
-rts	EscuderoDePaves	OK	entrenado en Cuartel, mando 41 cuadros
-rts	GuiaDePerro	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Descontaminador	OK	entrenado en Cuartel, mando 39 cuadros
-rts	CazadorDeTanques	OK	entrenado en Cuartel, mando 41 cuadros
-rts	GuardiaDeElite	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Interrogador	OK	entrenado en Cuartel, mando 41 cuadros
-rts	Tanquista	OK	entrenado en Fabrica, mando 41 cuadros
-rts	PilotoDerribado	OK	entrenado en Fabrica, mando 41 cuadros
-rts	ArtilleroDeAfuste	OK	entrenado en Fabrica, mando 41 cuadros
-rts	LanzadorDeCarga	OK	entrenado en Fabrica, mando 41 cuadros
-rts	VecinoArmado	OK	entrenado en Centro, mando 41 cuadros
-rts	Guerrillero	OK	entrenado en Centro, mando 41 cuadros
-rts	Mercenario	OK	entrenado en Centro, mando 41 cuadros
-rts	Saboteador	OK	entrenado en Centro, mando 41 cuadros
-rts	Centinela	OK	entrenado en Centro, mando 41 cuadros
-rts	Recluta	OK	entrenado en Centro, mando 41 cuadros
+rts	AmetralladorPesado	OK	entrenado en Cuartel, salida 1, mando 37 cuadros
+rts	Morterista	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Antitanque	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	GranaderoRotativo	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	ObservadorDeArtilleria	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	FusileroDeSalto	OK	entrenado en Cuartel, salida 1, mando 38 cuadros
+rts	GranaderoDeMano	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Brechero	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	TiradorDesignado	OK	entrenado en Cuartel, salida 1, mando 34 cuadros
+rts	AmetralladorLigero	OK	entrenado en Cuartel, salida 1, mando 13 cuadros
+rts	LanzacohetesMultiple	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Rastreador	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	TiradorDeNido	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Telemetrista	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	ComandoNocturno	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Paracaidista	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Machetero	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Minador	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Desminador	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Demoledor	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Fortificador	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Mecanico	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Lanzallamas	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	Paramedico	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Camillero	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Municionero	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Radiooperador	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Abastecedor	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Teniente	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Sargento	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Abanderado	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	PoliciaMilitar	OK	entrenado en Cuartel, salida 1, mando 33 cuadros
+rts	Mensajero	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	OperadorDeDron	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	EscuderoDePaves	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	GuiaDePerro	OK	entrenado en Cuartel, salida 1, mando 27 cuadros
+rts	Descontaminador	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	CazadorDeTanques	OK	entrenado en Cuartel, salida 1, mando 28 cuadros
+rts	GuardiaDeElite	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Interrogador	OK	entrenado en Cuartel, salida 1, mando 41 cuadros
+rts	Tanquista	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	PilotoDerribado	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	ArtilleroDeAfuste	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	LanzadorDeCarga	OK	entrenado en Fabrica, salida 1, mando 41 cuadros
+rts	VecinoArmado	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Guerrillero	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Mercenario	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Saboteador	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Centinela	OK	entrenado en Centro, salida 1, mando 41 cuadros
+rts	Recluta	OK	entrenado en Centro, salida 1, mando 41 cuadros
+# termino	arena
+# termino	dominio
+# termino	horda
+# termino	rts
+# arranques	1
 # excepciones	0
