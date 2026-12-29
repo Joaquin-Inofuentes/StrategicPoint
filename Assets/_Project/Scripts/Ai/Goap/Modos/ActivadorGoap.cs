@@ -101,7 +101,7 @@ namespace SP.Ai.Goap
         // Enemigos que ya traen su propia maquina (un solo cerebro por cuerpo).
         static bool OtroCerebro(Soldier s) =>
             s.GetComponent<EnemigoDeCampo>() != null || s.GetComponent<PerroEnemigo>() != null
-            || s.GetComponent<EnemigoPesado>() != null || s.GetComponent<EnemigoFrancotirador>() != null;
+            || s.GetComponent<EnemigoPesado>() != null || s.GetComponent<EnemigoFrancotirador>() != null || SP.Tropa.Tipos.SoldadoDeTipo.De(s) != null;
 
         public static bool PuedeTenerCabeza(Soldier s)
         {

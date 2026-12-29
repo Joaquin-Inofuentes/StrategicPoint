@@ -2,14 +2,30 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Combat;
+using SP.Tropa.Tipos;
 
 namespace SP.Tropa
 {
     // Clases de infanteria del juego. Se agregan al final: el numero viaja por la red y se guarda en partidas.
     public enum ClaseDeTropa : byte
     {
-        SinDefinir, Fusilero, Asalto, Medico, Francotirador, Explorador, Ametrallador, Escopetero, Granadero, Miliciano, Obrero
+        SinDefinir, Fusilero, Asalto, Medico, Francotirador, Explorador, Ametrallador, Escopetero, Granadero, Miliciano, Obrero,
+        // Tipos especializados (CatalogoDeTropa.Tipos), por familia.
+        AmetralladorPesado, Morterista, Antitanque, GranaderoRotativo, ObservadorDeArtilleria, FusileroDeSalto, GranaderoDeMano,
+        Brechero, TiradorDesignado, AmetralladorLigero, LanzacohetesMultiple, Rastreador, TiradorDeNido, Telemetrista,
+        ComandoNocturno, Paracaidista, Machetero, Minador, Desminador, Demoledor, Fortificador,
+        Mecanico, Lanzallamas, Paramedico, Camillero, Municionero, Radiooperador, Abastecedor,
+        Teniente, Sargento, Abanderado, PoliciaMilitar, Mensajero, OperadorDeDron, EscuderoDePaves,
+        GuiaDePerro, Descontaminador, CazadorDeTanques, GuardiaDeElite, Interrogador, Tanquista, PilotoDerribado,
+        ArtilleroDeAfuste, LanzadorDeCarga, VecinoArmado, Guerrillero, Mercenario, Saboteador, Centinela,
+        Recluta
     }
+
+    // Linea: las clases de siempre. Las demas agrupan a los tipos especializados en la tienda y en los edificios del RTS.
+    public enum FamiliaDeTropa { Linea, Apoyo, Asalto, Reconocimiento, Ingenieros, Sanidad, Mando, Especiales, Tripulaciones, Irregulares }
+
+    // Animaciones del soldado original que un tipo usa para lo suyo.
+    public enum GestoDeTropa { Ninguno, Apuntar, Arrodillarse, Tajar }
 
     // Con que paleta del trimsheet se viste. El bando rival usa siempre la suya (rojo oxido).
     public enum PaletaDeTropa { Comun, Asalto, Medico, Francotirador, Enemigo, Pesado, Escudero, Civil }
@@ -28,14 +44,26 @@ namespace SP.Tropa
         public float Aguante = 1f, Rapidez = 1f;
         public int Granadas = WeaponHolder.GranadasMaximas;
         public string QueHace;
+        public FamiliaDeTropa Familia;        // Linea por omision
+        public int Valor;                     // tipos especializados: cuanto vale uno (Dominio lo cobra tal cual, el RTS lo reparte)
+        public FichaDeTipo Tipo;              // null = clase comun, sin conducta propia
 
         public WeaponKind[] ArsenalPara(TeamId bando) => bando == TeamId.Enemy && ArsenalRival != null ? ArsenalRival : Arsenal;
     }
 
-    // Unica fuente de las clases de soldado. Sumar una clase es sumar una fila.
-    public static class CatalogoDeTropa
+    // Lo que solo tienen los tipos especializados.
+    public sealed class FichaDeTipo
     {
-        static readonly FichaDeTropa[] fichas =
+        public float Alcance;                 // m a los que hace lo suyo
+        public float Aviso;                   // s de anticipacion antes del golpe
+        public GestoDeTropa Gesto;            // animacion de su habilidad
+        public EspecDeArma Arma;              // como tira cuando manda su conducta
+    }
+
+    // Unica fuente de las clases de soldado. Sumar una clase es sumar una fila.
+    public static partial class CatalogoDeTropa
+    {
+        static readonly FichaDeTropa[] comunes =
         {
             new FichaDeTropa { Clase = ClaseDeTropa.Fusilero, Nombre = "FUSILERO", Malla = "Fusilero", Rol = RoleType.Assault,
                 Arsenal = new[] { WeaponKind.Rifle, WeaponKind.Pistol }, Color = new Color(0.55f, 0.8f, 1f),
@@ -69,7 +97,21 @@ namespace SP.Tropa
                 QueHace = "Construye, repara y junta recursos." },
         };
 
+        static FichaDeTropa[] todas;
+        static FichaDeTropa[] fichas
+        {
+            get
+            {
+                if (todas != null) return todas;
+                var l = new FichaDeTropa[comunes.Length + tipos.Length];
+                comunes.CopyTo(l, 0); tipos.CopyTo(l, comunes.Length);
+                return todas = l;
+            }
+        }
+
+        public const int Comunes = (int)ClaseDeTropa.Obrero;   // las que habia antes de los tipos
         public static IReadOnlyList<FichaDeTropa> Todas => fichas;
+        public static IReadOnlyList<FichaDeTropa> Tipos => tipos;
         public static bool Existe(ClaseDeTropa c) => c != ClaseDeTropa.SinDefinir && (int)c <= fichas.Length;
         public static FichaDeTropa De(ClaseDeTropa c) =>
             Existe(c) ? fichas[(int)c - 1] : throw new ArgumentOutOfRangeException(nameof(c), c, "clase de tropa sin ficha");

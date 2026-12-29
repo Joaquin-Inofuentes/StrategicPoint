@@ -5,7 +5,16 @@ using SP.Tropa;
 namespace SP.Rts
 {
     public enum TipoDeUnidad { Obrero, Fusilero, Asalto, Francotirador, Medico, Todoterreno, Tanque,
-        Explorador, Miliciano, Escopetero, Ametrallador, Granadero, TodoterrenoBlindado, TanquePesado }   // al final: el numero es el indice
+        Explorador, Miliciano, Escopetero, Ametrallador, Granadero, TodoterrenoBlindado, TanquePesado,
+        // Tipos especializados, en el orden de ClaseDeTropa (RtsCatalogo.De).
+        AmetralladorPesado, Morterista, Antitanque, GranaderoRotativo, ObservadorDeArtilleria, FusileroDeSalto, GranaderoDeMano,
+        Brechero, TiradorDesignado, AmetralladorLigero, LanzacohetesMultiple, Rastreador, TiradorDeNido, Telemetrista,
+        ComandoNocturno, Paracaidista, Machetero, Minador, Desminador, Demoledor, Fortificador,
+        Mecanico, Lanzallamas, Paramedico, Camillero, Municionero, Radiooperador, Abastecedor,
+        Teniente, Sargento, Abanderado, PoliciaMilitar, Mensajero, OperadorDeDron, EscuderoDePaves,
+        GuiaDePerro, Descontaminador, CazadorDeTanques, GuardiaDeElite, Interrogador, Tanquista, PilotoDerribado,
+        ArtilleroDeAfuste, LanzadorDeCarga, VecinoArmado, Guerrillero, Mercenario, Saboteador, Centinela,
+        Recluta }   // al final: el numero es el indice
     public enum TipoDeEdificio { Centro, Deposito, Vivienda, Cuartel, Fabrica, Arsenal, Torreta }
     public enum Mejora { Municion1, Municion2, Blindaje1, Blindaje2, Cosecha, Marcha, Optica, Asedio }
     public enum TipoDeRecurso { Chatarra, Combustible }
@@ -46,7 +55,7 @@ namespace SP.Rts
             BonoDeMarcha = 0.2f, BonoDeOptica = 0.25f, BonoDeAsedio = 0.6f;
         public const float AlcanceDeTorreta = 18f, CadenciaDeTorreta = 0.45f; public const int DanoDeTorreta = 14;
 
-        public static readonly FichaDeUnidad[] Unidades =
+        static readonly FichaDeUnidad[] deSiempre =
         {
             U(TipoDeUnidad.Obrero, "Obrero", 50, 0, 1, 80, 8, 12, 0, 0, 1f, TipoDeEdificio.Centro, clase: ClaseDeTropa.Obrero),
             U(TipoDeUnidad.Fusilero, "Fusilero", 60, 0, 1, 150, 9, 18, 13, 10, 0.5f, TipoDeEdificio.Cuartel, clase: ClaseDeTropa.Fusilero),
@@ -63,6 +72,40 @@ namespace SP.Rts
             U(TipoDeUnidad.TodoterrenoBlindado, "Todoterreno blindado", 190, 80, 3, 480, 22, 22, 16, 30, 0.5f, TipoDeEdificio.Fabrica, ligero: true, escala: 0.72f, rapidez: 1.25f),
             U(TipoDeUnidad.TanquePesado, "Tanque pesado", 340, 200, 7, 1000, 40, 22, 19, 120, 1.9f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal, escala: 0.95f, rapidez: 0.75f),
         };
+
+        // Que edificio entrena a cada familia. El Centro saca gente de los alrededores; el Cuartel, soldados de carrera; la Fabrica, a los de oficio.
+        public static TipoDeEdificio ProductorDe(FamiliaDeTropa f)
+        {
+            switch (f)
+            {
+                case FamiliaDeTropa.Irregulares: case FamiliaDeTropa.Sanidad: case FamiliaDeTropa.Reconocimiento: return TipoDeEdificio.Centro;
+                case FamiliaDeTropa.Ingenieros: case FamiliaDeTropa.Tripulaciones: return TipoDeEdificio.Fabrica;
+                default: return TipoDeEdificio.Cuartel;
+            }
+        }
+
+        public static readonly FichaDeUnidad[] Unidades = Juntar();
+        static FichaDeUnidad[] Juntar()
+        {
+            var l = new List<FichaDeUnidad>(deSiempre);
+            foreach (var f in CatalogoDeTropa.Tipos)
+            {
+                // El valor de la ficha se reparte: hasta 60 en chatarra pelada y de ahi para arriba, dos tercios y un tercio.
+                int extra = Mathf.Max(0, f.Valor - 60), co = Mathf.RoundToInt(extra / 3f / 5f) * 5;
+                var productor = ProductorDe(f.Familia);
+                // Los caros piden el Arsenal; en el Centro alcanza con el Cuartel.
+                TipoDeEdificio? pide = f.Valor < 90 ? (TipoDeEdificio?)null : productor == TipoDeEdificio.Centro ? TipoDeEdificio.Cuartel : TipoDeEdificio.Arsenal;
+                float alcance = Mathf.Clamp(f.Tipo.Alcance, 6f, 21f);
+                l.Add(U(De(f.Clase), char.ToUpperInvariant(f.Nombre[0]) + f.Nombre.Substring(1).ToLowerInvariant(), 60 + extra - co - (f.Valor < 60 ? 60 - f.Valor : 0), co, f.Valor >= 110 ? 2 : 1,
+                    Mathf.RoundToInt(VidaBase * f.Aguante), 6 + f.Valor / 12, Mathf.Clamp(f.Tipo.Alcance, 16f, 26f), alcance, Mathf.Clamp(f.Tipo.Arma.Dano * Mathf.Max(1, f.Tipo.Arma.Perdigones) / 2, 6, 55),
+                    Mathf.Clamp(f.Tipo.Arma.Cadencia, 0.4f, 2f), productor, pide, f.Clase));
+            }
+            return l.ToArray();
+        }
+        const int VidaBase = 150;
+        public static TipoDeUnidad De(ClaseDeTropa tipo) => (TipoDeUnidad)((int)TipoDeUnidad.TanquePesado + (int)tipo - CatalogoDeTropa.Comunes);
+        // Familia con la que aparece en el panel del edificio.
+        public static FamiliaDeTropa FamiliaDe(FichaDeUnidad f) => f.Vehiculo ? FamiliaDeTropa.Linea : CatalogoDeTropa.De(f.Clase).Familia;
 
         public static readonly FichaDeEdificio[] Edificios =
         {

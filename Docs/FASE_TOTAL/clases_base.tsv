@@ -1,0 +1,63 @@
+clase	bando	soldado	arma
+Fusilero	Player	FUSILERO rol=Assault vida=150 rapidez=1 paso=5 granadas=3 alcance=6 vision=10 malla=Fusilero	Rifle:tiros=25,balas=23,desvio=110.6568/475.9445 Pistol:tiros=24,balas=0,desvio=189.8076/477.9218
+Asalto	Player	ASALTO rol=Assault vida=150 rapidez=1 paso=5 granadas=3 alcance=6 vision=10 malla=Asalto	Rifle:tiros=25,balas=23,desvio=110.6568/475.9445 Pistol:tiros=24,balas=0,desvio=189.8076/477.9218 Rocket:tiros=3,balas=0,desvio=9.7835/22.3934
+Medico	Player	MEDICO rol=Medic vida=150 rapidez=1 paso=5 granadas=3 alcance=6 vision=10 malla=Medico	Rifle:tiros=25,balas=23,desvio=110.6568/475.9445 Pistol:tiros=24,balas=0,desvio=189.8076/477.9218
+Francotirador	Player	FRANCOTIRADOR rol=Sniper vida=150 rapidez=1 paso=5 granadas=3 alcance=9.6 vision=10 malla=Francotirador	Sniper:tiros=5,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=68.5714/160.514
+Explorador	Player	EXPLORADOR rol=Assault vida=120 rapidez=1.2 paso=6 granadas=3 alcance=4.2 vision=10 malla=Flanqueador	Smg:tiros=32,balas=16,desvio=2.2335/238.0755 Pistol:tiros=24,balas=0,desvio=207.9126/483.0271
+Ametrallador	Player	AMETRALLADOR rol=Assault vida=188 rapidez=0.88 paso=4.4 granadas=3 alcance=6 vision=10 malla=Asalto	Heavy:tiros=7,balas=1,desvio=0/0 Pistol:tiros=24,balas=0,desvio=188.5815/464.9285
+Escopetero	Player	ESCOPETERO rol=Assault vida=172 rapidez=1.05 paso=5.25 granadas=3 alcance=4.2 vision=10 malla=Asalto	Shotgun:tiros=6,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+Granadero	Player	GRANADERO rol=Assault vida=150 rapidez=0.94 paso=4.7 granadas=3 alcance=6 vision=10 malla=Fusilero	Rocket:tiros=3,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+Miliciano	Player	MILICIANO rol=Assault vida=98 rapidez=1 paso=5 granadas=1 alcance=4.2 vision=10 malla=Fusilero	Smg:tiros=32,balas=16,desvio=2.2335/238.0755
+Obrero	Player	OBRERO rol=Assault vida=150 rapidez=1 paso=5 granadas=0 alcance=6 vision=10 malla=Fusilero	Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+Fusilero	Enemy	FUSILERO rol=Assault vida=150 rapidez=1 paso=5 granadas=3 alcance=13 vision=22 malla=Fusilero	Rifle:tiros=25,balas=23,desvio=110.6568/475.9445 Pistol:tiros=24,balas=0,desvio=189.8076/477.9218
+Asalto	Enemy	ASALTO rol=Assault vida=150 rapidez=1 paso=5 granadas=3 alcance=13 vision=22 malla=Asalto	Heavy:tiros=7,balas=1,desvio=0/0 Pistol:tiros=24,balas=0,desvio=188.5815/464.9285
+Medico	Enemy	MEDICO rol=Medic vida=150 rapidez=1 paso=5 granadas=3 alcance=13 vision=22 malla=Medico	Rifle:tiros=25,balas=23,desvio=110.6568/475.9445 Pistol:tiros=24,balas=0,desvio=189.8076/477.9218
+Francotirador	Enemy	FRANCOTIRADOR rol=Sniper vida=150 rapidez=1 paso=5 granadas=3 alcance=20.8 vision=22 malla=Francotirador	Sniper:tiros=5,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=68.5714/160.514
+Explorador	Enemy	EXPLORADOR rol=Assault vida=120 rapidez=1.2 paso=6 granadas=3 alcance=9.1 vision=22 malla=Flanqueador	Smg:tiros=32,balas=16,desvio=2.2335/238.0755 Pistol:tiros=24,balas=0,desvio=207.9126/483.0271
+Ametrallador	Enemy	AMETRALLADOR rol=Assault vida=188 rapidez=0.88 paso=4.4 granadas=3 alcance=13 vision=22 malla=Asalto	Heavy:tiros=7,balas=1,desvio=0/0 Pistol:tiros=24,balas=0,desvio=188.5815/464.9285
+Escopetero	Enemy	ESCOPETERO rol=Assault vida=172 rapidez=1.05 paso=5.25 granadas=3 alcance=9.1 vision=22 malla=Asalto	Shotgun:tiros=6,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+Granadero	Enemy	GRANADERO rol=Assault vida=150 rapidez=0.94 paso=4.7 granadas=3 alcance=13 vision=22 malla=Fusilero	Rocket:tiros=3,balas=0,desvio=0/0 Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+Miliciano	Enemy	MILICIANO rol=Assault vida=98 rapidez=1 paso=5 granadas=1 alcance=9.1 vision=22 malla=Fusilero	Smg:tiros=32,balas=16,desvio=2.2335/238.0755
+Obrero	Enemy	OBRERO rol=Assault vida=150 rapidez=1 paso=5 granadas=0 alcance=13 vision=22 malla=Fusilero	Pistol:tiros=24,balas=0,desvio=91.6811/445.1141
+# Dominio
+Fusilero	Soldado	FUSILERO	40	0	4	Fusilero		True
+Asalto	Soldado	ASALTO	60	0	4	Asalto		True
+Medico	Soldado	MEDICO	80	0	4	Medico		True
+Francotirador	Soldado	FRANCOTIRADOR	100	0	4	Francotirador		True
+Torreta	Torreta	TORRETA FIJA	150	2	0	SinDefinir		True
+VehiculoLigero	Vehiculo	VEHICULO LIGERO	220	0	0	SinDefinir		True
+Blindado	Vehiculo	BLINDADO	400	0	0	SinDefinir		True
+ApoyoBengala	Apoyo	BENGALA	40	0	0	SinDefinir		True
+ApoyoHumo	Apoyo	HUMO	60	0	0	SinDefinir		True
+ApoyoMortero	Apoyo	FUEGO DE MORTERO	120	0	0	SinDefinir		True
+Dron	Especial	DRON	70	6	0	SinDefinir		True
+Zapador	Especial	ZAPADOR	110	3	0	SinDefinir		True
+Mortero	Especial	MORTERO	160	2	0	SinDefinir		True
+Fogonero	Especial	FOGONERO	180	2	0	SinDefinir		True
+Oficial	Especial	OFICIAL	200	1	0	SinDefinir		True
+Mula	Especial	MULA	260	2	0	SinDefinir		True
+Explorador	Soldado	EXPLORADOR	55	0	4	Explorador		True
+Ametrallador	Soldado	AMETRALLADOR	90	0	4	Ametrallador		True
+Escopetero	Soldado	ESCOPETERO	65	0	4	Escopetero		True
+Granadero	Soldado	GRANADERO	110	0	4	Granadero		True
+EscuadraPatrulla	Escuadra	PATRULLA	120	0	4	SinDefinir	Fusilero,Fusilero,Explorador	False
+EscuadraAsalto	Escuadra	ESCUADRA DE ASALTO	185	0	4	SinDefinir	Asalto,Escopetero,Medico	False
+EscuadraApoyo	Escuadra	ESCUADRA DE APOYO	190	0	4	SinDefinir	Ametrallador,Fusilero,Medico	False
+EscuadraCaza	Escuadra	ESCUADRA DE CAZA	235	0	4	SinDefinir	Francotirador,Granadero,Explorador	False
+LigeroReforzado	Vehiculo	LIGERO REFORZADO	300	0	0	SinDefinir		False
+BlindadoPesado	Vehiculo	BLINDADO PESADO	560	1	0	SinDefinir		False
+# RTS
+Obrero	Obrero	50 CH	1	80	8	12	0	0	1	Centro		Obrero	1
+Fusilero	Fusilero	60 CH	1	150	9	18	13	10	0.5	Cuartel		Fusilero	1
+Asalto	Asalto	75 CH 25 CO	2	210	13	18	12	30	1	Cuartel		Asalto	1
+Francotirador	Francotirador	75 CH 40 CO	2	120	14	26	21	12	1.2	Cuartel	Arsenal	Francotirador	1
+Medico	Medico	60 CH 30 CO	1	130	11	18	11	6	0.6	Cuartel	Arsenal	Medico	1
+Todoterreno	Todoterreno	130 CH 50 CO	3	320	18	24	16	26	0.5	Fabrica		SinDefinir	1.5
+Tanque	Tanque	220 CH 120 CO	5	650	28	24	19	90	1.6	Fabrica	Arsenal	SinDefinir	1
+Explorador	Explorador	45 CH	1	110	8	24	12	6	0.4	Centro		Explorador	1
+Miliciano	Miliciano	35 CH	1	95	6	16	11	6	0.5	Centro		Miliciano	1
+Escopetero	Escopetero	65 CH 10 CO	1	170	10	16	8	14	0.9	Centro	Cuartel	Escopetero	1
+Ametrallador	Ametrallador	90 CH 30 CO	2	190	13	18	15	16	0.35	Cuartel	Arsenal	Ametrallador	1
+Granadero	Granadero	90 CH 45 CO	2	140	14	18	17	55	2	Cuartel	Arsenal	Granadero	1
+TodoterrenoBlindado	Todoterreno blindado	190 CH 80 CO	3	480	22	22	16	30	0.5	Fabrica		SinDefinir	1.25
+TanquePesado	Tanque pesado	340 CH 200 CO	7	1000	40	22	19	120	1.9	Fabrica	Arsenal	SinDefinir	0.75
