@@ -128,7 +128,7 @@ namespace SP.Operacion
         public static int AliadosCaidos()
         {
             int n = 0;
-            foreach (var s in AliadosAEvacuar(false)) if (s != null && s.Health != null && !s.Health.IsAlive) n++;
+            foreach (var s in AliadosAEvacuar(false)) if (s != null && s.Health != null && !s.Health.IsAlive && !s.Health.MuerteDefinitiva) n++;   // al que murio de verdad no se lo espera
             return n;
         }
 

@@ -25,6 +25,7 @@ namespace SP.EditorTools
     //   unity_cola.sh calibrar -nographics -executeMethod SP.EditorTools.CalibracionDeEncuentros.Correr
     //       [-encuentro nivel3|operacion|dominio] [-calbot novato|medio|experto] [-semillas 10] [-tope 150] [-topenivel 420]
     //       [-solo apagada|prendida] [-salida Logs/otra.tsv]
+    //       [-levantan]  (el companero mas cercano va y levanta al caido, como haria una persona; sin esto nadie levanta a nadie)
     //       [-traza Logs/traza.tsv]  (cada golpe a la escuadra y, cada 5 s, el estado)
     // Cada partida agrega una fila a Logs/adapt_campana.tsv; las que ya estan no se repiten (se puede retomar).
     [InitializeOnLoad]
@@ -60,7 +61,7 @@ namespace SP.EditorTools
             public Vector3 Cobertura;
             public bool HayCobertura;
             public Vector3 Marca;
-            public float TrabadoDesde;
+            public float TrabadoDesde, Auxilio;
             public readonly NavMeshPath Camino = new NavMeshPath();
         }
 
@@ -333,6 +334,29 @@ namespace SP.EditorTools
 
         static float Error(float grados) => ((float)azar.NextDouble() * 2f - 1f) * grados;
 
+        static readonly bool Levantan = Array.IndexOf(Environment.GetCommandLineArgs(), "-levantan") >= 0;
+        static int caidas, levantados;
+        static readonly HashSet<Soldier> enElPiso = new HashSet<Soldier>();
+
+        static void ContarCaidos()
+        {
+            foreach (var x in escuadra)
+                if (x.S == null) continue;
+                else if (Vivo(x.S)) { if (enElPiso.Remove(x.S)) levantados++; }
+                else if (enElPiso.Add(x.S)) caidas++;
+        }
+
+        // El caido que le toca a este: es el companero en pie mas cercano y no hay un rival encima.
+        static Soldier PorLevantar(Soldier s)
+        {
+            if (!Levantan) return null;
+            var c = Reanimacion.CaidoMasCercano(s, 25f, k => escuadra.Any(e => e.S == k));
+            if (c == null || ActorRegistry.FindNearestEnemyInRange(c.transform.position, TeamId.Player, 6f) != null) return null;
+            float d = Vector3.Distance(s.transform.position, c.transform.position);
+            foreach (var e in escuadra) if (e.S != s && Vivo(e.S) && Vector3.Distance(e.S.transform.position, c.transform.position) < d) return null;
+            return c;
+        }
+
         static void Manejar(Soldado x, int indice, float dt)
         {
             var s = x.S;
@@ -372,7 +396,16 @@ namespace SP.EditorTools
             if (!bajoFuego) x.HayCobertura = false;
 
             Vector3 meta; float basta;
-            if (x.HayCobertura) { meta = x.Cobertura; basta = 0.6f; }
+            var caido = PorLevantar(s);
+            if (caido == null || Vector3.Distance(caido.transform.position, s.transform.position) > 2.2f) x.Auxilio = 0f;
+            else
+            {
+                x.Auxilio += dt;
+                AccionesEnCurso.Reportar(s, AccionesEnCurso.VerboDeRevivir, caido.transform.position, x.Auxilio / PlayerInputDriver.TiempoDeRevivir, PlayerInputDriver.TiempoDeRevivir - x.Auxilio, caido.transform);
+                if (x.Auxilio >= PlayerInputDriver.TiempoDeRevivir) { x.Auxilio = 0f; AccionesEnCurso.Terminar(s); Reanimacion.Ejecutar(caido); }
+            }
+            if (caido != null) { meta = caido.transform.position; basta = 1.6f; }
+            else if (x.HayCobertura) { meta = x.Cobertura; basta = 0.6f; }
             else if (indice == 0 || !Vivo(escuadra[0].S)) { meta = Meta(); basta = x.Blanco != null && Vector3.Distance(x.Blanco.transform.position, s.transform.position) < 18f ? 60f : 1.5f; }
             else { meta = escuadra[0].S.transform.position + new Vector3(indice % 2 == 0 ? 2f : -2f, 0f, -1.5f); basta = 1.5f; }
             var plano = meta - s.transform.position; plano.y = 0f;
@@ -401,6 +434,7 @@ namespace SP.EditorTools
             SP.Ai.AiBrain.IAPausada = false;
             TrazarEstado(t);
             if (piloto != null) Relevar();
+            ContarCaidos();
             for (int i = 0; i < escuadra.Count; i++) Manejar(escuadra[i], i, dt);
             if (nivel is Nivel3_PuenteCortado puente) EmpujarBlindado(puente, dt);
             var jefe = escuadra.FirstOrDefault(x => Vivo(x.S));
@@ -451,6 +485,8 @@ namespace SP.EditorTools
         static void Anotar(float vida, bool gano, string motivo)
         {
             if (nivel != null) motivo += " en " + nivel.Clave;
+            if (Levantan) motivo += $" caidas={caidas} levantados={levantados}";
+            caidas = levantados = 0; enElPiso.Clear();
             string fila = Fila(actual) + string.Format(CultureInfo.InvariantCulture, "{0:0.000}\t{1}\t{2:0}\t{3:0.00}\t{4:0.00}\t{5:0.00}\t{6}\t{7}",
                 vida, gano ? 1 : 0, inicio > 0f ? Time.time - inicio : 0f, Adaptacion.Controlador.Nivel, nivelMinimo, nivelMaximo, escuadra.Count, motivo);
             File.AppendAllText(Archivo, fila + "\n");

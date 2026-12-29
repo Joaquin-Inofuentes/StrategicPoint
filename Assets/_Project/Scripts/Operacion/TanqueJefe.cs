@@ -324,7 +324,7 @@ namespace SP.Operacion
                 return;
             }
             var yo = Poseido();
-            if (yo == null || yo.Health == null || !yo.Health.IsAlive || yo.Role != RoleType.Assault) { ProgresoDeCarga01 = 0f; return; }
+            if (yo == null || yo.Health == null || !yo.Health.IsAlive || !SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault)) { ProgresoDeCarga01 = 0f; return; }
             float d = Plano(yo.transform.position, transform.position).magnitude;
             bool quieto = VelocidadActual < 1.2f;
             bool cerca = quieto ? d <= RadioParaAdosar + 1.5f : d <= DistanciaSiSeMueve;

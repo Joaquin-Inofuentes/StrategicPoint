@@ -18,7 +18,7 @@ namespace SP.Presentation
         float fase;
 
         public static bool DebePedirAyuda(Soldier s) =>
-            s != null && s.Health != null && !s.Health.IsAlive && s.Team == TeamId.Player;
+            s != null && s.Health != null && !s.Health.IsAlive && !s.Health.MuerteDefinitiva && s.Team == TeamId.Player;
 
         public static AyudaDeCaido Activar(Soldier s)
         {

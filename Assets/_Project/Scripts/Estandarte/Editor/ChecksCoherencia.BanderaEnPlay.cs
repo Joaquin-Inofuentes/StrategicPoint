@@ -290,6 +290,7 @@ namespace SP.EditorTools
                 Debug.Log("[Coherencia] " + linea);
                 lineas += linea + "\n";
             }
+            if (CaidaFaltan) { CaidaEmpezarEnPlay(total, mal, CtfGet("informe") + lineas); return; }
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoDeResultado));
             File.WriteAllText(ArchivoDeResultado, (mal == 0 ? "OK" : "FALLO") + $" {total} comprobaciones, {mal} fallas\n" + CtfGet("informe") + lineas);
             EditorApplication.Exit(mal == 0 ? 0 : 1);

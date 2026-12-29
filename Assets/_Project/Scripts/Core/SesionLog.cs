@@ -31,6 +31,7 @@ namespace SP.Core
         // P10: lo que hace falta para continuar una partida (armas de la ranura, reservas por arma y granadas).
         public string armas;
         public int granadas = -1;
+        public float caida;   // 0: no aplica o partida vieja; > 0: segundos que le quedan al caido; < 0: murio de verdad
         public bool activo, vivo, poseido, agachado, enCobertura, quieto, pasivo;
         public int vida, vidaMax, municion;
         public Vector3 pos;
@@ -512,6 +513,7 @@ namespace SP.Core
                     activo = s.gameObject.activeSelf,
                     vivo = s.Health.IsAlive,
                     vida = s.Health.Current,
+                    caida = s.Health.IsAlive ? 0f : s.Health.MuerteDefinitiva ? -1f : Mathf.Max(0f, s.RestoDeCaida),
                     vidaMax = s.Health.MaxHealth,
                     pos = s.transform.position,
                     yaw = s.transform.eulerAngles.y,
@@ -905,6 +907,7 @@ namespace SP.Core
                     s.transform.rotation = Quaternion.Euler(0f, ss.yaw, 0f);
                 }
                 s.Health.RestaurarVida(ss.vivo ? ss.vida : 0);
+                if (!ss.vivo) SP.Tropa.CaidasDeCampana.Restaurar(s, ss.caida);
                 if (s.Weapon != null)
                 {
                     if (!string.IsNullOrEmpty(ss.armas)) s.Weapon.RestaurarEstadoDeArmas(ss.armas);   // P10: ranura, reservas por arma
