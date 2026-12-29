@@ -58,8 +58,28 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
-**RTS, espejo NORMAL**: después de emparejar los bandos, azul 17 y rojo 8 en 25 partidas (11 más 14; antes, 32 a 8 en 40). Mejoró, pero sigue inclinado
-al azul: con bandos parejos, un reparto así o más inclinado al azul saldría una vez cada 19. Pendiente.
+**RTS, bandos parejos** (A02-70, A04-02). 64 partidas de IA NORMAL contra IA NORMAL, mitad con las bases cambiadas: azul 31, rojo 33 (48 %, intervalo 37 a 60). Los dos
+atacan en todas, a los 241 s, y una sola llega al tope de tiempo. Antes, azul 32 de 40. Datos en `Docs/FASE_TOTAL/rts_espejos.tsv`; los cuidan `TOT-RTS-PARIDAD`,
+`TOT-RTS-RIVAL` y `COH-RTS-07`. Eran tres causas:
+- **Quien nace primero piensa primero.** Los soldados se recorren en orden de nacimiento y siempre nacía antes el azul: en duelos de tropas idénticas, 11 de 12 si
+  nacía antes el azul y 2 de 12 si nacía antes el rojo. En RTS y bandera el sentido del recorrido ahora se sortea en cada paso.
+- **Ventajas de la campaña que nadie apagaba**: el cañón del tanque azul tiraba al doble de ritmo, tres veces más rápido, sin dispersión ni demora, y con el doble de
+  daño a vehículos. Las decide `Bandos.ConVentaja`.
+- **Vehículos inmortales**: un tiro directo dejaba al vehículo en 0 de vida sin destruirlo; seguía contando como vivo y todos le tiraban para siempre. Por eso
+  tantas partidas se cortaban por tiempo.
+
+Para repetirlo (unos 15 min, sin ocupar el Editor): `Tools/Linux/espejos_rts.py`, que explica cómo armar el ejecutable. Con `--duelo n`, ocho contra ocho de una tropa.
+
+**Dominio se puede ganar** (A01-05). El piloto solo, sin nadie jugando, contra el comandante rival: FÁCIL 16 de 16, NORMAL 13 de 32. DIFÍCIL no se midió. Datos en
+`Docs/FASE_TOTAL/dominio_partidas.tsv`; lo cuida `TOT-DOM-GANABLE`. Entre FÁCIL y NORMAL hay un escalón grande.
+
+**Oído y temporal** (A02-51). Soldados, infectados, civiles y animales preguntan lo mismo, `Oido.Llega`: con la ráfaga encima, un enemigo no oye el tiro a 30 m que
+en calma lo pone a perseguir (`TOT-AMB-OIDO`). Antes solo lo respetaba el enemigo de la demostración.
+
+**Tutoriales de RTS y bandera, jugados** (A05-08, A02-71). Entran en `TOT-TUT-02B`, y la partida de RTS sigue hasta voltear el centro rival (`TOT-RTS-PARTIDA`).
+
+**El piloto termina la Operación sin saltos** (A01-03). Se trababa en el primer piso de la mansión: buscaba el camino desde el piso de abajo y se quedaba tirándole de
+frente a uno con escudo.
 
 **Rendimiento** (`MedirEscenas`, solo CPU, sin GPU; 600 cuadros por escena; en esta máquina Dominio da 5,0 ms de mediana y 8,0 de p95):
 
@@ -99,10 +119,30 @@ es solo dibujo pasa por `Decorado.SinColision`, y el motor no mueve a nadie más
 
 **Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
 
+## Hallazgos altos de la auditoría A15 (29/12)
+
+De 21 que seguían abiertos o parciales, **cerrados 8** (falta que los re-audite otra sesión): A01-03, A01-05, A02-51, A02-70, A02-71, A04-02 y A05-08 en esta rama, y
+A15-01 por sub30. **Quedan 13**:
+
+| Hallazgo | Qué le falta | Quién |
+|---|---|---|
+| A15-02 | 50 tipos de soldados dentro del juego | sub31 |
+| A01-11 | Online por UDP y con personas | usuario, online |
+| A02-01 | `TOT-INT-CABEZA`, `-VIENTO`, `-MODOS`, `-AVISOS` | sub18 |
+| A02-02 | Un solo paso de simulación para MOBA, RTS, peligros y medidor | coordinador |
+| A02-12 | Vida, velocidad, daño, costo y sonido en la ficha de cada bestia | sub14 |
+| A02-16, A12-01 | Memoria por cuadro a cero; tabla de la base al día | sub06, sub29 |
+| A02-66 | Punto de control dentro de la misión | sub17 |
+| A05-06 | Enemigos y clima nuevos en niveles 3 a 5 y Dominio | sub20 |
+| A05-09 | Costo de dibujo de los efectos | sub18 |
+| A06-02, A06-04 | Dificultad adaptativa: tres pruebas rojas y encenderla | sub02 |
+| A09-03 | Nivel 1 y Operación sin modo dios en el video | sub10, sub21 |
+
 ## Qué falta
 
 - `UNI-CAMPANA-03` avanza con teletransporte y daño forzado: quien juega de verdad las misiones es el piloto en Play, que no está en el portón.
 - Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
+- El reparto de victorias en bandera no se volvió a medir después de sortear el orden (sí corren sus pruebas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
 - Las tres arenas clásicas de olas siguen en el motor viejo: [`ZOMBI.md`](ZOMBI.md).
