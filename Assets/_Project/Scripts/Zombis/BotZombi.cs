@@ -28,8 +28,22 @@ namespace SP.Zombis
         // El que hace de persona lleva la camara: gira a velocidad humana, no suelta lo que esta usando para mirar otra cosa ni al blanco porque
         // un pilar lo tape un instante. Sin esto la camara saltaba entre dos rumbos cuadro por medio (video v8, capitulo 3).
         public const float GiroDePersona = 420f, DeFrente = 12f, EnLaMira = 8f, SegundosDePelea = 0.6f, SegundosSinVerlo = 0.5f;
-        float pelea, sinVerlo;
+        public const float SegundosSinDarle = 5f, SegundosIgnorado = 6f;
+        float pelea, sinVerlo, sinDarle, ignorarHasta, reloj, hastaLaEsquina;
+        int vidaDelBlanco, esquina;
+        Infectado ignorado, medido;
         bool usando;
+
+        // Al que ve detras de una reja y no le entra ningun tiro lo deja un rato y sigue camino: se quedaba clavado tirandole.
+        void DejarAlInalcanzable(float dt)
+        {
+            reloj += dt;
+            if (blanco == null || blanco != medido || blanco.Salud.Current < vidaDelBlanco) { medido = blanco; sinDarle = 0f; }
+            if (blanco == null) return;
+            vidaDelBlanco = blanco.Salud.Current;
+            if ((sinDarle += dt) < SegundosSinDarle) return;
+            ignorado = blanco; ignorarHasta = reloj + SegundosIgnorado; blanco = medido = null; sinDarle = 0f; proximaMirada = 0f;
+        }
         bool Persona => SinAtajos;
         Vector3 marca;
 
@@ -46,6 +60,7 @@ namespace SP.Zombis
             Vector3 pos = yo.transform.position;
             proximaMirada -= dt;
             if (proximaMirada <= 0f || (blanco != null && !blanco.Salud.IsAlive)) { Mirar(); proximaMirada = CadaMirada; }
+            if (Persona && yo.EnPie && !yo.Cargando && !usando) DejarAlInalcanzable(dt);
             float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
             pelea = cerca <= 2f ? SegundosDePelea : pelea - dt;   // a 2 m justos no duda entre pelear y usar
             bool encima = cerca <= 2f || (Persona && pelea > 0f);
@@ -134,6 +149,8 @@ namespace SP.Zombis
             c.Rumbo = rumbo;
             var local = Quaternion.Euler(0f, -rumbo, 0f) * paso;
             c.Mover = new Vector2(local.x, local.z);
+            // Un paso no pasa de largo la esquina: si no, al cuadro siguiente volvia, y asi sin parar.
+            if (Persona && moverse && yo.EsSoldado) c.Mover *= Mathf.Clamp01(hastaLaEsquina / Mathf.Max(0.001f, yo.Cuerpo.Motor.MoveSpeed * dt));
             if (Demora > 0f && moverse) c.Mover *= Mathf.Clamp(Vector3.Distance(Plano(meta), Plano(pos)) / (SupervivienteZombi.Velocidad * Demora), 0.2f, 1f);
 
             if (usar)
@@ -158,7 +175,7 @@ namespace SP.Zombis
         bool Puntuar(Infectado inf, Vector3 ojos, out float puntaje)
         {
             puntaje = 0f;
-            if (inf == null || !inf.Salud.IsAlive || inf.Ignorable) return false;
+            if (inf == null || !inf.Salud.IsAlive || inf.Ignorable || (inf == ignorado && reloj < ignorarHasta)) return false;
             float d = Vector3.Distance(inf.transform.position, ojos);
             if (d > Vista || (!inf.Alerta && d > 14f)) return false;
             puntaje = d;
@@ -195,15 +212,17 @@ namespace SP.Zombis
             Vector3 pos = yo.transform.position;
             if (proximoCamino <= 0f || cuantas == 0)
             {
-                proximoCamino = 0.4f; cuantas = 0;
+                proximoCamino = 0.4f; cuantas = 0; esquina = 1;
                 if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
                     && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
             }
-            for (int i = 1; i < cuantas; i++)
+            // La esquina ya pasada no vuelve a contar.
+            for (int i = Persona ? esquina : 1; i < cuantas; i++)
             {
                 Vector3 d = Plano(esquinas[i] - pos);
-                if (d.sqrMagnitude > 0.16f) return d.normalized;
+                if (d.sqrMagnitude > 0.16f) { esquina = i; hastaLaEsquina = d.magnitude; return d.normalized; }
             }
+            hastaLaEsquina = Plano(meta - pos).magnitude;
             return Plano(meta - pos).normalized;
         }
     }
