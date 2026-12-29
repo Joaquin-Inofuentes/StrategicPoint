@@ -97,6 +97,8 @@ namespace SP.Combat
 
         public float Gravity => gravity;
         public Vector3 Velocity => velocity;
+        float vidaExtra;
+        public void Durar(float segundosExtra) => vidaExtra = segundosExtra;   // tiros en arco alto
         public float RadioDeExplosion => explosionRadius;
         public int InstanciaId => instanceId;
         public TeamId BandoDelDueno => ownerTeam;
@@ -307,6 +309,7 @@ namespace SP.Combat
         public void OnSpawn()
         {
             age = 0f;
+            vidaExtra = 0f;
             active = true;
             instanceId = nextInstanceId++;
             if (!ActiveInstances.Contains(this)) ActiveInstances.Add(this);
@@ -489,7 +492,7 @@ namespace SP.Combat
             TryPlayNearMissWhizz();
             SuprimirCercanos();
 
-            if (age >= lifetime) Expire();
+            if (age >= lifetime + vidaExtra) Expire();
         }
 
         // Buffer compartido: un barrido por bala por frame no puede estar

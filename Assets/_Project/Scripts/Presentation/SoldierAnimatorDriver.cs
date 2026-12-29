@@ -255,6 +255,9 @@ namespace SP.Presentation
             restanteDeDisparo = sostenidoDeDisparo;
         }
 
+        // Un tipo especializado que encara antes de tirar: la misma pose de disparo, sostenida mientras se la pidan.
+        public void SostenerApunte() => restanteDeDisparo = Mathf.Max(restanteDeDisparo, 0.2f);
+
         void OnMelee(MeleeAttackEvent evt)
         {
             if (soldier == null || evt.AttackerId != soldier.Id || animator == null) return;

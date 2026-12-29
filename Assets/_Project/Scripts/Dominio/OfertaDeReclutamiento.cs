@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SP.Combat;
+using SP.Tropa;
 
 namespace SP.Dominio
 {
@@ -33,10 +34,14 @@ namespace SP.Dominio
 
         public static bool Recomendado(TipoDeCompra tipo, DestinoDeCompra destino) => Array.IndexOf(preferencias[(int)destino], tipo) >= 0;
 
-        public static void Llenar(List<TipoDeCompra> salida, SeccionDeTienda seccion, DestinoDeCompra destino, TeamId bando)
+        // La tropa se ofrece por familias (una pagina cada una); las demas secciones entran enteras.
+        public static readonly FamiliaDeTropa[] Familias = (FamiliaDeTropa[])Enum.GetValues(typeof(FamiliaDeTropa));
+        public static readonly string[] NombresDeFamilia = { "DE LINEA", "APOYO", "ASALTO", "RECONOCIMIENTO", "INGENIEROS", "SANIDAD", "MANDO", "ESPECIALES", "TRIPULACIONES", "IRREGULARES" };
+
+        public static void Llenar(List<TipoDeCompra> salida, SeccionDeTienda seccion, DestinoDeCompra destino, TeamId bando, FamiliaDeTropa familia = FamiliaDeTropa.Linea)
         {
             salida.Clear();
-            bool Va(TipoDeCompra t) => SeccionDe(CatalogoDeUnidades.Item(t).Categoria) == seccion && CatalogoDeUnidades.DisponiblePara(t, bando);
+            bool Va(TipoDeCompra t) => (seccion != SeccionDeTienda.Tropa || CatalogoDeUnidades.FamiliaDe(t) == familia) && SeccionDe(CatalogoDeUnidades.Item(t).Categoria) == seccion && CatalogoDeUnidades.DisponiblePara(t, bando);
             foreach (var t in preferencias[(int)destino]) if (Va(t)) salida.Add(t);
             foreach (var item in CatalogoDeUnidades.Todos)
                 if (Va(item.Tipo) && !item.SoloEnemigo && !salida.Contains(item.Tipo)) salida.Add(item.Tipo);
@@ -52,6 +57,7 @@ namespace SP.Dominio
         DestinoDeCompra clase;
 
         public SeccionDeTienda Seccion { get; private set; }
+        public FamiliaDeTropa Familia { get; private set; }   // solo cuenta en la seccion de tropa
         public int Destino { get; private set; } = -1;   // -1: siguen al jugador
         public int Cursor { get; private set; }
         public IReadOnlyList<TipoDeCompra> Lista => lista;
@@ -60,7 +66,14 @@ namespace SP.Dominio
 
         public SelectorDeTienda(TeamId bando, Func<int, bool> esPropia) { this.bando = bando; this.esPropia = esPropia; Rehacer(false); }
 
-        public void ElegirSeccion(SeccionDeTienda s) { Seccion = s; Cursor = 0; Rehacer(false); }
+        public void ElegirSeccion(SeccionDeTienda s) { Seccion = s; Familia = FamiliaDeTropa.Linea; Cursor = 0; Rehacer(false); }
+        public void PasarFamilia(int paso)
+        {
+            int n = OfertaDeReclutamiento.Familias.Length;
+            Seccion = SeccionDeTienda.Tropa;
+            Familia = (FamiliaDeTropa)(((int)Familia + paso + n) % n);
+            Cursor = 0; Rehacer(false);
+        }
         public void PasarSeccion(int paso)
         {
             int n = OfertaDeReclutamiento.Secciones.Length;
@@ -78,7 +91,7 @@ namespace SP.Dominio
             if (soloSiCambia && ahora == clase) return false;
             clase = ahora;
             var elegido = lista.Count > 0 && Cursor < lista.Count ? lista[Cursor] : (TipoDeCompra?)null;
-            OfertaDeReclutamiento.Llenar(lista, Seccion, clase, bando);
+            OfertaDeReclutamiento.Llenar(lista, Seccion, clase, bando, Familia);
             if (soloSiCambia && elegido.HasValue) Cursor = Math.Max(0, lista.IndexOf(elegido.Value));
             return true;
         }

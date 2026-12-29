@@ -142,6 +142,15 @@ namespace SP.Rts
                     return false;
                 }
                 var cerebro = u.Soldado.Brain;
+                // Un especialista pelea a su modo: se lo suelta de la marcha en vez de darle la orden de ataque, que lo dejaria peleando como un fusilero.
+                var tipo = sinMoverse ? null : SP.Tropa.Tipos.SoldadoDeTipo.De(u.Soldado);
+                if (tipo != null)
+                {
+                    if (cerebro.State == AiState.MovingToOrder && u.RelojDeReorden > 0.5f) { u.RelojDeReorden = 0f; cerebro.CancelOrder(); return true; }
+                    // Mientras no hace nada propio pelea como todos, pero sin orden: con ella su conducta quedaba afuera hasta que muriera el blanco.
+                    if (!tipo.Conducta.PeleaASuModo && cerebro.GoapAmenaza() == null) cerebro.GoapAtacar(enemigo.Soldado);
+                    return true;
+                }
                 if (cerebro != null && !sinMoverse && (cerebro.State == AiState.MovingToOrder || cerebro.State == AiState.Patrol || cerebro.State == AiState.Idle))
                     cerebro.IssueAttackOrder(enemigo.Soldado);
                 return true;

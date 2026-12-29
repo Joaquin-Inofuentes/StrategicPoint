@@ -181,6 +181,10 @@ namespace SP.Ai
 
             if (!ordenado && hasOrder && TirarEnVano(vehiculoAmenaza, dt)) { vehiculoAmenaza = null; RestaurarArmaTrasCohete(); return false; }
 
+            // Un especialista primero hace lo suyo (clavarle una carga, reparar el propio); si no tiene nada que hacer, le tira como cualquiera.
+            // Sin esto, con un vehiculo rival cerca y ningun soldado a la vista, su conducta no se consultaba nunca.
+            if (!ordenado && Conducta is SP.Tropa.Tipos.ConductaDeTipo && TickConducta(dt)) { RestaurarArmaTrasCohete(); TickSeparacion(dt); return true; }
+
             if (!deJugador) self.Motor.SetCrouching(true);
             self.Motor.LookTowards(vehiculoAmenaza.transform.position, dt);
             self.Weapon.Tick(dt);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SP.Combat;
+using SP.Tropa;
 using SP.Core;
 using UnityEngine;
 
@@ -177,6 +178,7 @@ namespace SP.Dominio
                     if (alternativa == null) return;
                     tipo = alternativa.Value;
                 }
+                tipo = ConEspecialistas(tipo);
                 var hecha = tienda.Comprar(Bando, tipo, PuntoDeCompra(tipo));
                 // La tienda puede rechazar lo que las reglas permiten (mortero sin sitio): se saltea y se sigue comprando.
                 if (hecha == ResultadoDeCompra.NoDisponibleParaElBando && rechazados.Add(tipo)) continue;
@@ -185,6 +187,25 @@ namespace SP.Dominio
                 Compras++;
             }
         }
+
+        // Con la opcion prendida, uno de cada tres reclutas de linea es un tipo especializado: los va recorriendo todos, empezando por el que toca.
+        public const int UnEspecialistaCada = 3;
+        int reclutas, especialista;
+
+        TipoDeCompra ConEspecialistas(TipoDeCompra pedido)
+        {
+            if (!SP.Tropa.EspecialistasDelRival.Activos || CatalogoDeUnidades.Item(pedido).Categoria != CategoriaDeCompra.Soldado || ++reclutas % UnEspecialistaCada != 0) return pedido;
+            var tipos = CatalogoDeTropa.Tipos;
+            for (int i = 0; i < 6; i++)   // el que le toca puede ser mas caro que lo que hay: mira los siguientes
+            {
+                var cual = CatalogoDeUnidades.De(tipos[(especialista + i) * PasoDeEspecialista % tipos.Count].Clase);
+                if (Validar(cual) != ResultadoDeCompra.Ok) continue;
+                especialista += i + 1;
+                return cual;
+            }
+            return pedido;
+        }
+        const int PasoDeEspecialista = 7;   // sin divisores comunes con 50: salta de familia en familia y pasa por todos
 
         readonly HashSet<TipoDeCompra> rechazados = new HashSet<TipoDeCompra>();
 

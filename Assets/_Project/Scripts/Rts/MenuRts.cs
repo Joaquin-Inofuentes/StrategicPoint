@@ -93,6 +93,8 @@ namespace SP.Rts
                 dificultades[i] = Boton("Dificultad" + i, RtsAjustes.Dificultades[i], -210f + i * 210f, -65f, 196f);
                 dificultades[i].onClick.AddListener(() => { RtsAjustes.Dificultad = k; Pintar(); });
             }
+            var especialistas = Boton("Especialistas", SP.Tropa.EspecialistasDelRival.Texto, 330f, -150f, 280f);
+            especialistas.onClick.AddListener(() => { SP.Tropa.EspecialistasDelRival.Activos = !SP.Tropa.EspecialistasDelRival.Activos; especialistas.GetComponentInChildren<Text>(true).text = SP.Tropa.EspecialistasDelRival.Texto; });
             Boton("Comenzar", "COMENZAR", 0f, -150f, 320f).onClick.AddListener(() => SP.Core.SceneLoader.Cargar(RtsDirector.Escena));
             Boton("Volver", "VOLVER", 0f, -220f, 220f).onClick.AddListener(() => Object.Destroy(fondo));
             Pintar();

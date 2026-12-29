@@ -134,6 +134,7 @@ namespace SP.Ai
                 s.Health?.Tick(dtSoldado);
             }
             SP.Simulacion.SimulacionTotal.Tick(dt);
+            SP.Tropa.Tipos.ObrasDeTropa.Tick(dt);   // tipos especializados y lo que dejan en el campo
             LastSoldadosSaltadosPorLod = saltados;
             LastAiWeaponMs = profileWatch.Elapsed.TotalMilliseconds;
 
