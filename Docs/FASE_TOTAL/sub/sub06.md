@@ -48,3 +48,6 @@ En RTS lo que más pide es sintetizar sonidos en juego (`SfxSintetico`, `SfxSint
 
 ## Cierre 2026-12-28
 Lo vigente está arriba de `Docs/FASE_TOTAL/rendimiento.md`. `TOT-REN-MEDIANA` figura roja en 15 escenas, no solo en `rts`.
+
+## Cierre 2026-12-29 (unión final `2d25c99b`)
+36/36 escenas contra la base, todas p95 < 16 ms. `TOT-REN-MEDIANA` roja en 16 (7 de ellas `zombi_n*`, no comparables: escena distinta en la base); `-VERSIONADA` roja en `nivel3`. El Editor cae (SIGSEGV) al encadenar capítulos de Sal Negra: sin causa conocida.
