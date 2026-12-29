@@ -99,8 +99,11 @@ Cada prueba se corrió con el defecto puesto a mano y falló; sin el defecto pas
   nuevo, 3 de 3 y 3 de 3. Pasan el tope por poco también sin estos cambios: no las trae esta rama, y siguen rojas en esta máquina.
 - La coherencia **completa** se corrió sobre `7154a3be` (20 rojas, 6 de ellas de caídos, corregidas después), **no** sobre el código final.
 
+- Sobre la fusión con `claude/coord-total` (`b9ee7aab`): `UNI-CAIDA*` 22, `SAL-*` 9 y `COH-ZOM-*` 36, todas en verde. Las mediciones de Sal Negra son de antes de esa fusión,
+  que cambia la puntería de los bots.
+
 **Letra de respaldo de TextMesh Pro.** Jugar en el Editor la reescribía y dejaba sucio el repositorio: estaba en un formato viejo que TMP actualiza al cargarla. Se guardó en el
-formato actual, sin letras nuevas (lo mismo que hizo sub08 con la fuente principal).
+formato actual, sin letras nuevas (lo mismo que hizo sub08 con la fuente principal). Tres corridas en Play seguidas dejaron `git status` limpio.
 
 ## Lo que NO quedó
 
