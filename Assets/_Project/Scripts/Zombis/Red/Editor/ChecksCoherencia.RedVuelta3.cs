@@ -210,7 +210,7 @@ namespace SP.EditorTools
                     GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_red.json";
                     BotZombi piloto = null;
                     corrida = CorrerEnRed(n, 2, Mala, 7,
-                        s => (piloto ??= new BotZombi(n, s, 500) { SinAtajos = true, Demora = Mala.Latencia * 2f + 0.07f }).Comando(DtTotal, false),
+                        s => (piloto ??= new BotZombi(n, s, 500) { SinAtajos = true, Demora = Mala.Latencia * 2f + 0.07f }).Comando(DtTotal, n.Lider() == s),
                         () => { n.Automatico = true; n.Empezar(); },
                         () =>
                         {
