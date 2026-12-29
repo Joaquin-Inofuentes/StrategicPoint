@@ -184,6 +184,8 @@ namespace SP.EditorTools
             var t = new StringBuilder(linea + "\n");
             for (int i = 0; i < l.Count; i++)
                 t.AppendFormat(CultureInfo.InvariantCulture, "  semilla {0}: vida {1:0.00} olas {2} nivel {3:0.00} {4:0} s\n", 100 + i, l[i].VidaAlTerminar, l[i].Superadas, l[i].NivelFinal, l[i].Segundos);
+            foreach (var p in l)
+                t.Append("  niveles " + string.Format(CultureInfo.InvariantCulture, "{0:0} s:", p.Segundos) + string.Concat(p.Niveles.Select(x => string.Format(CultureInfo.InvariantCulture, " {0:0}:{1:0.00}", x.x, x.y))) + "\n");
             File.AppendAllText("Logs/adapt_calibracion.txt", t.ToString());
             return l;
         }
