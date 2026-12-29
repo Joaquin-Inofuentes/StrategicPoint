@@ -27,6 +27,9 @@ namespace SP.EditorTools
     //   unity_cola.sh piloto -nographics -executeMethod SP.EditorTools.PilotoDeNiveles.Correr -escena SC_Nivel3 -salida x.txt [-tope 600]
     // LA LIBRETA: "-misiones a1c1m1,a2c1m1" (o "todas") juega una atras de otra, cada una en su mapa, y suma todo en -salida.
     // Olas: "-horda SC_Dominio" juega la supervivencia sin proteccion y reclutando; el informe dice hasta que ola llego.
+    // "-sinproteccion": la escuadra recibe dano (los vehiculos no: el piloto no sabe manejarlos y el blindado de N3 perdia la mision solo). El piloto hace lo que haria una persona con un caido: le pide al medico que lo levante y, si puede,
+    // va y mantiene [E]. Si cae el, sigue con el cuerpo que le de el juego. El informe suma caidas, levantados y muertes. "-repetir 3": la misma
+    // escena varias veces en la corrida, con otra semilla.
     // Un segundo cuenta como MUERTO si el jugador se movio menos de 1 m, no disparo, no veia enemigos a 30 m y no estaba usando [E]
     // sobre algo a su alcance.
     [InitializeOnLoad]
@@ -71,12 +74,29 @@ namespace SP.EditorTools
             return pendientes = l == "todas" ? SP.Campana.Libreta.Misiones.Select(m => m.Id).ToList() : l.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
         }
 
+        static void DeCero()
+        {
+            muertosSeguidos = muertosTotal = peorRacha = forzadas = disparos = caidas = levantados = 0; peorRachaFase = faseDeLaRacha = "";
+            fases.Clear(); fotografiadas.Clear(); mascaras.Clear(); enElPiso.Clear(); escuadraVista.Clear();
+            UnityEngine.Random.InitState(100 + jugadas);
+        }
+
+        static void Repetir()
+        {
+            nivel = null; mision = null; fase = ""; inicio = -1f; ultimaOrden = 0f; finDesde = -1;
+            DeCero();
+            cuadroDeCarga = Time.frameCount;
+            empezoReal = EditorApplication.timeSinceStartup;
+            Time.timeScale = 1f;
+            PuntoDeControlDeNivel.Olvidar();
+            SceneLoader.CargarDirecto(Arg("-escena", "SC_Nivel3"));
+        }
+
         static void Cargar(string id)
         {
             var m = SP.Campana.Libreta.Por(id);
             nivel = null; mision = null; fase = ""; inicio = -1f; ultimaOrden = 0f; finDesde = -1;
-            muertosSeguidos = muertosTotal = peorRacha = forzadas = disparos = 0; peorRachaFase = faseDeLaRacha = "";
-            fases.Clear(); fotografiadas.Clear(); mascaras.Clear();
+            DeCero();
             SP.Campana.MisionActiva.Elegir(m);
             cuadroDeCarga = Time.frameCount;
             empezoReal = EditorApplication.timeSinceStartup;
@@ -84,15 +104,46 @@ namespace SP.EditorTools
             SceneLoader.CargarDirecto(m.Mapa);
         }
 
-        // El herido de la mision se levanta con el mismo auxilio del juego: pegado a el, el tiempo de siempre.
+        // ------------------------------------------------------------ sin proteccion
+        static bool SinProteccion => Array.IndexOf(Environment.GetCommandLineArgs(), "-sinproteccion") >= 0;
+        const float VaPorElCaido = 22f, EnemigoEncima = 7f;
+        static int caidas, levantados;
+        static readonly HashSet<Soldier> enElPiso = new HashSet<Soldier>();
+        static readonly HashSet<Soldier> escuadraVista = new HashSet<Soldier>();
+        static float proximoPedido;
+
+        // Cuenta caidas y vueltas, y le pide al medico por el caido mas cercano (es una orden de quien juega: solo no va).
+        static void MirarCaidos(Soldier yo)
+        {
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Team != TeamId.Player || s.Role == RoleType.Civilian || !s.gameObject.activeInHierarchy) continue;
+                if (Vivo(s)) { escuadraVista.Add(s); if (enElPiso.Remove(s)) levantados++; }
+                else if (escuadraVista.Contains(s) && enElPiso.Add(s)) caidas++;
+            }
+            if (!Vivo(yo) || Time.time < proximoPedido || PedidoDeCuracion.Reanimando) return;
+            var caido = Reanimacion.CaidoMasCercano(yo, 45f);
+            if (caido != null) { proximoPedido = Time.time + 1.5f; PedidoDeCuracion.SolicitarReanimar(caido); }
+        }
+
+        static Soldier PorLevantar(Soldier yo)
+        {
+            if (!SinProteccion) return null;
+            var c = Reanimacion.CaidoMasCercano(yo, VaPorElCaido);
+            return c != null && ActorRegistry.FindNearestEnemyInRange(c.transform.position, TeamId.Player, EnemigoEncima) == null ? c : null;
+        }
+
+        // El herido de la mision (y, sin proteccion, el companero) se levanta con el mismo auxilio del juego: pegado a el, el tiempo de siempre.
         static void Auxiliar(Soldier yo, float dt)
         {
-            if (!(nivel is SP.Campana.DirectorDeMision)) return;
+            if (!(nivel is SP.Campana.DirectorDeMision) && !SinProteccion) return;
             var caido = Reanimacion.CaidoMasCercano(yo, 2.4f);
             if (caido == null) { auxilio = 0f; return; }
             uso = true; auxilio += dt;
-            if (auxilio < 3f) return;
-            auxilio = 0f; Reanimacion.Ejecutar(caido, 0.5f);
+            float cuanto = SinProteccion ? PlayerInputDriver.TiempoDeRevivir : 3f;
+            AccionesEnCurso.Reportar(yo, AccionesEnCurso.VerboDeRevivir, caido.transform.position, auxilio / cuanto, cuanto - auxilio, caido.transform);
+            if (auxilio < cuanto) return;
+            auxilio = 0f; AccionesEnCurso.Terminar(yo); Reanimacion.Ejecutar(caido, SinProteccion ? 1f : 0.5f);
         }
 
         static int cuadros, ultimoCuadroDeJuego = -1;
@@ -207,6 +258,12 @@ namespace SP.EditorTools
                 return;
             }
 
+            if (SinProteccion)
+            {
+                Teclado();
+                MirarCaidos(yo);
+                if (!Vivo(yo)) { Medir(yo); return; }   // camara de muerte: el juego le da otro cuerpo
+            }
             Jugar(yo, Time.deltaTime);
             Auxiliar(yo, Time.deltaTime);
             if (nivel is SP.Horda.HordaDirector enOla) { if (enOla.Partida.Vivos > 3) Fotografiar("ola" + enOla.Partida.Ola); FotoDeCerca(enOla.Partida.Ola); }
@@ -250,6 +307,13 @@ namespace SP.EditorTools
 
         public static void SoltarPasoExterno() { nivel = null; mision = null; fase = ""; ultimaOrden = 0f; OperacionTerminal.PruebaMantenerE = false; }
 
+        // Sin teclado PlayerInputDriver no corre (camara de muerte, cambio de cuerpo): se pone uno que nadie aprieta.
+        static void Teclado()
+        {
+            if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            if (UnityEngine.InputSystem.Mouse.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+        }
+
         static float Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
         static bool Vivo(Soldier s) => s != null && s.Health != null && s.Health.IsAlive;
@@ -258,7 +322,7 @@ namespace SP.EditorTools
         {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
-                if (Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
+                if (!SinProteccion && Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
             var vehiculos = WorldSystemsRegistry.Vehicles;
             foreach (var v in vehiculos)
                 if (v != null && v.Bando == TeamId.Player && v.Health != null) v.Health.Invulnerable = true;
@@ -316,6 +380,8 @@ namespace SP.EditorTools
             // Con el civil detras no se lo deja atras: si quedo lejos, se vuelve a buscarlo (mas de 25 s atras pierde la mision).
             if (mision != null && mision.Fase == FaseDeMision.Escapar && mision.Civil != null && Plano(mision.Civil.transform.position, yo.transform.position) > 9f)
                 meta = mision.Civil.transform.position;
+            var porLevantar = PorLevantar(yo);
+            if (porLevantar != null) meta = porLevantar.transform.position;
             var plano = meta - yo.transform.position; plano.y = 0f;
             // En la colina de N5 hay que estar a la altura de la antena (el juego pide 2,5 m): llegar "en el plano" desde una terraza de abajo no vale.
             bool aLaAltura = !(nivel is Nivel5_LaAntena) || Mathf.Abs(meta.y - yo.transform.position.y) <= 2.5f;
@@ -450,11 +516,13 @@ namespace SP.EditorTools
             if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
             string cual = Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "?");
             if (nivel is SP.Horda.HordaDirector o) fases.AppendLine($"  olas superadas {o.Partida.Superadas}, en curso {o.Partida.Ola}, bajas {o.Partida.Bajas}, creados {o.Creados}, sin lugar {o.SinLugar}, reclutas {compras}");
+            if (SinProteccion) fases.AppendLine($"  sin proteccion ({(nivel != null ? nivel.MotivoDeDerrota : EstadoDePartida.Causa.ToString())}): caidas {caidas}, levantados {levantados}, quedaron en el piso {enElPiso.Count(x => x != null && !Vivo(x))}, en pie {ActorRegistry.All.Count(x => x != null && x.Team == TeamId.Player && x.Role != RoleType.Civilian && Vivo(x) && x.gameObject.activeInHierarchy)}");
             string informe = $"{cual} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
             if (jugadas == 0) File.WriteAllText(Arg("-salida", "piloto.txt"), informe); else File.AppendAllText(Arg("-salida", "piloto.txt"), informe);
             Debug.Log("[Piloto] " + informe);
             OperacionTerminal.PruebaMantenerE = false;
             if (++jugadas < Pendientes().Count) { Cargar(Pendientes()[jugadas]); return; }
+            if (Pendientes().Count == 0 && jugadas < int.Parse(Arg("-repetir", "1"), CultureInfo.InvariantCulture)) { Repetir(); return; }
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Cuadro;
             EditorApplication.Exit(0);

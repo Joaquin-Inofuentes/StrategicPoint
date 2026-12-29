@@ -531,7 +531,7 @@ namespace SP.Presentation
                     && soldierDetectado.gameObject.activeInHierarchy)
                 {
                     EnsureRenderer();
-                    bool prendido = Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f;
+                    bool prendido = !soldierDetectado.Health.MuerteDefinitiva && Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f;   // muerto de verdad: ya no pide ayuda
                     if (selfRenderer != null) selfRenderer.enabled = prendido;
                     if (conoDeVision != null && conoDeVision.gameObject.activeSelf) conoDeVision.gameObject.SetActive(false);
                     if (directionMarker != null && directionMarker.gameObject.activeSelf) directionMarker.gameObject.SetActive(false);

@@ -158,15 +158,18 @@ namespace SP.Campana
         // Los heridos estan caidos: los levanta el medico o cualquiera con [E], el mismo auxilio de todo el juego.
         bool Levantar(ObjetivoDeMision o)
         {
-            int de_pie = 0;
+            int de_pie = 0, murieron = 0;
             foreach (var s in gente)
             {
-                if (s == null || s.Health == null || !s.Health.IsAlive) continue;
+                if (s == null || s.Health == null || s.Health.MuerteDefinitiva) { murieron++; continue; }
+                if (!s.Health.IsAlive) continue;
                 de_pie++;
                 if (s.Brain != null && s.Brain.State == SP.Ai.AiState.Patrol) s.Brain.IssueMoveOrder(En(Lugar.Base));
             }
             Cuenta = de_pie;
-            if (de_pie < gente.Count) return false;
+            // Esperan estabilizados a que lleguen; el que se levanta y vuelve a caer tiene los 10 s de cualquiera.
+            if (murieron * 2 > gente.Count) { Perder("NO LLEGARON: ERAN LOS QUE HABIA QUE CUIDAR", CausaDeDerrota.CivilMuerto); return false; }
+            if (de_pie == 0 || de_pie + murieron < gente.Count) return false;
             Anotar(de_pie);
             return true;
         }
@@ -241,7 +244,7 @@ namespace SP.Campana
                 });
                 if (s == null) continue;
                 if (s.Brain != null && !heridos) s.Brain.Pasivo = true;
-                if (heridos) s.Health.AplicarDanoDeGuion(s.Health.Current);
+                if (heridos) { s.Health.AplicarDanoDeGuion(s.Health.Current); s.Estabilizado = true; }   // lo tiene que ir a buscar el equipo
                 gente.Add(s);
             }
         }

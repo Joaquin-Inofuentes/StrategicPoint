@@ -110,31 +110,38 @@ namespace SP.EditorTools
             if (!c.Salud.IsAlive) f.Add("un tiro en la cabeza mata de una a un especial");
         });
 
-        // Caer, desangrarse, levantarse por el camino de la campana y morir a la tercera; el que vuelve en el refugio vuelve entero.
+        // Caer, desangrarse, levantarse por el camino de la campana y morir a los 10 s; el que vuelve en el refugio vuelve entero.
+        // Antes media la regla propia (45 s, la segunda vez la mitad, a la tercera muere en el acto) y solo pedia que el reloj bajara. Ahora mide el
+        // tiempo: en la primera, la segunda y la tercera caida, a los 9,5 s se lo puede levantar y a los 10,5 s no. El reloj es el comun.
         [Coherencia("SAL-CAIDA-01")]
         static List<string> SalCaida() => SalConCapitulo((n, f) =>
         {
             var s = n.Supervivientes[1];
-            void Tumbar() { s.Salud.TakeDamage(100000, -1); s.Paso(0.05f); }
-            for (int vez = 1; vez <= 2; vez++)
+            void Avanzar(SupervivienteZombi x, float segundos) { for (float t = 0f; t < segundos - 0.001f; t += 0.05f) { CaidasDeCampana.Tick(0.05f); x.Paso(0.05f); } }
+            void Tumbar() { s.Salud.TakeDamage(100000, -1); Avanzar(s, 0.05f); }
+            CaidasDeCampana.Reiniciar();
+            for (int vez = 1; vez <= 3; vez++)
             {
                 Tumbar();
                 if (s.Estado != EstadoDeSuperviviente.Caido || s.Cuerpo.RestoDeCaida <= 0f) f.Add($"caida {vez}: {s.Estado}, reloj {s.Cuerpo.RestoDeCaida:0.0}");
-                float antes = s.Desangre; s.Paso(1f);
+                float antes = s.Desangre; Avanzar(s, 1f);
                 if (s.Desangre >= antes) f.Add("no se desangra");
-                antes = s.Desangre; s.Cuerpo.Auxilio = 0.5f; s.Paso(0.1f);
+                antes = s.Desangre; s.Cuerpo.Auxilio = 0.5f; Avanzar(s, 0.1f);
                 if (s.Desangre < antes) f.Add("se desangra mientras lo levantan");
+                s.Cuerpo.Auxilio = 0f; Avanzar(s, 8.4f);
+                if (s.Estado != EstadoDeSuperviviente.Caido) f.Add($"caida {vez}: a los 9,5 s ya esta {s.Estado}");
                 if (!Reanimacion.Ejecutar(s.Cuerpo, 0.5f)) f.Add("el auxilio de la campana no lo levanta");
                 s.Paso(0.05f);
                 if (!s.EnPie || s.Cuerpo.RestoDeCaida >= 0f) f.Add($"levantado {vez}: {s.Estado}");
             }
-            Tumbar();
-            if (s.Estado != EstadoDeSuperviviente.Muerto || Reanimacion.Ejecutar(s.Cuerpo)) f.Add("a la tercera caida todavia se lo puede levantar");
+            Tumbar(); Avanzar(s, 10.5f);
+            if (s.Estado != EstadoDeSuperviviente.Muerto || !s.Salud.MuerteDefinitiva || Reanimacion.Ejecutar(s.Cuerpo)) f.Add("a los 10,5 s sin auxilio todavia se lo puede levantar");
             s.Reponer(n.Salidas[1].position, SupervivienteZombi.VidaMaxima);
             if (!s.EnPie || !s.Salud.IsAlive || s.Caidas != 0) f.Add("el rescatado no vuelve entero");
             var otro = n.Supervivientes[2];
             otro.Salud.TakeDamage(100000, -1); otro.Paso(0.05f);
-            for (int i = 0; i < 100 && !otro.Salud.IsAlive; i++) otro.Reanimar(0.05f);
+            Avanzar(otro, 8f);   // un companero tarda 4 s: empieza a los 8 y el reloj lo espera
+            for (int i = 0; i < 100 && !otro.Salud.IsAlive; i++) { otro.Reanimar(0.05f); Avanzar(otro, 0.05f); }
             otro.Paso(0.05f);
             if (!otro.EnPie) f.Add("un companero no lo levanta");
         });

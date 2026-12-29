@@ -136,7 +136,7 @@ namespace SP.Operacion
         public Transform Raiz => transform;
         bool IOrdenableAAliados.Completo => EstaPlantada;
 
-        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && s.Role == rol;
+        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && RolRequerido.Cumple(s, rol);
 
         public Soldier ElegirOperador(IList<Soldier> candidatos)
         {
@@ -279,7 +279,7 @@ namespace SP.Operacion
             // R14 (#23): cerca y con [E], pero no es el Asalto: la carga solo la coloca el Asalto.
             if (d <= radio)
             {
-                if (yo.Role != RoleType.Assault && Situacion == Estado.Intacta)
+                if (!PuedeOperar(yo) && Situacion == Estado.Intacta)
                 {
                     string m2 = "DEBE SER EL ASALTO: SOLO EL ASALTO COLOCA LA CARGA";
                     if (hud != null) hud.Aviso(m2, 1.8f); else AlertQueue.Push(m2, AlertPriority.Media, 1.8f);

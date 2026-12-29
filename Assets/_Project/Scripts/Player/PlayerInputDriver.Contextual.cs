@@ -79,7 +79,7 @@ namespace SP.Player
             if (marcador == null || !Demolicion.EsDemolible(marcador, out string motivo)) return false;
             Soldier asalto = null;
             foreach (var s in Selection.Selected)
-                if (s != null && s.Role == RoleType.Assault && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy) { asalto = s; break; }
+                if (s != null && SP.Interaction.RolRequerido.Cumple(s, RoleType.Assault) && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy) { asalto = s; break; }
             if (asalto == null)
             {
                 if (puerta) { RejectOrder("SOLO EL ASALTO PUEDE ABRIR ESTA PUERTA"); return true; }
@@ -184,9 +184,9 @@ namespace SP.Player
                     var m = Demolicion.MarcadorDeLaMira(aim);
                     if (m != null && Demolicion.EsDemolible(m, out _))
                     {
-                        bool aliadoAsalto = DestinatariosDeOrden().Exists(d => d.Role == RoleType.Assault);
+                        bool aliadoAsalto = DestinatariosDeOrden().Exists(d => SP.Interaction.RolRequerido.Cumple(d, RoleType.Assault));
                         if (aliadoAsalto && EjecutarOrdenRadial(MenuDeOrdenes.Demoler, 0)) return "DEMOLER";
-                        if (yo.Role == RoleType.Assault)
+                        if (SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault))
                         {
                             // Bug #306: sobre el generador, Q arranca la carga sola si estas a tiro; si no, cartel vibrante con la distancia.
                             if (Demolicion.SegundosPara(m) < Demolicion.Segundos)

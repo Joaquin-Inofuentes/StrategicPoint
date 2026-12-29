@@ -802,6 +802,7 @@ namespace SP.Tutorial
                     {
                         if (herido.Brain != null) herido.Brain.CancelOrder();
                         herido.Health.AplicarDanoDeGuion(herido.Health.MaxHealth * 3);
+                        herido.Estabilizado = true;   // el paso espera a que quien aprende lo levante, tarde lo que tarde
                         balizasAliados.Add(TutorialBeacon.Crear(herido.DisplayName.ToUpperInvariant() + " · CAIDO", new Color(1f, 0.4f, 0.4f), herido.transform.position, herido.transform, 1f, 10f));
                     }
                 },

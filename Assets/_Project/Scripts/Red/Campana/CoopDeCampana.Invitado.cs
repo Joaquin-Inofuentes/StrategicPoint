@@ -463,7 +463,7 @@ namespace SP.Red
             var s = c.Soldado;
             CopiarVida(s, vida, ahora - c.MiGolpe < 1.5f && miCuerpo != null && miCuerpo.Soldado != null ? miCuerpo.Soldado.Id : -1);
             s.RestoDeCaida = caida == 0 || caida == MurioDeVerdad ? -1f : (caida - 1) / 10f;
-            if (caida == MurioDeVerdad && !s.Health.MuerteDefinitiva) s.Health.MorirDeVerdad();
+            if (caida == MurioDeVerdad && !s.Health.MuerteDefinitiva && !s.Health.IsAlive) { s.Health.MorirDeVerdad(); CaidasDeTropa.Anunciar(s); }
             if (c == miCuerpo) return;
             s.Motor.SetCrouching((f & F.Agachado) != 0);
             s.Motor.SetRunning((f & F.Corre) != 0);
