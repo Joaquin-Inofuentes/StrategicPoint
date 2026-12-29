@@ -23,7 +23,9 @@ Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [
 - **Cuerpo**: el esqueleto y las cinco mallas del comienzo. Quienes se animan por código (oficial, zapador, fogonero, mortero,
   supervivientes, personajes) lo visten con `PielDeSoldado`; donde hay muchos y chicos (MOBA, tripulantes) va horneado (`HornoDeSoldados`).
 - **Caer**: 10 s en el piso, con la cuenta a la vista. Si alguien lo levanta, vuelve; si no, muere de verdad y no se puede revivir (`CaidasDeTropa`).
-  Rige **solo** en Dominio, Bandera y RTS, los modos donde se recluta. En La Libreta, los niveles y Operación el caído espera sin límite, como antes.
+  Rige en **todos** los modos. Dominio (con Bandera y Horda) y RTS la crean y retiran el cuerpo; en La Libreta, los niveles, Operación y Sal Negra la avanza
+  `CaidasDeCampana` desde el paso de simulación común, así que un modo nuevo la tiene sin hacer nada. Lo cuidan `UNI-CAIDA-01` a `10`, `UNI-CAIDA-RED-01` y
+  `UNI-CAIDA-PLAY-*`, que lo juegan en cada modo. Detalle y decisiones: `Docs/FASE_TOTAL/sub/sub30.md`.
 - **Bandos iguales**: en RTS y Bandera los dos corren, sostienen el punto, tiran granadas y usan el monte con las mismas reglas (`Bandos`).
 
 ## Reclutar

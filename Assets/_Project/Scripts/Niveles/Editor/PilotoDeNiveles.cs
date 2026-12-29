@@ -27,7 +27,7 @@ namespace SP.EditorTools
     //   unity_cola.sh piloto -nographics -executeMethod SP.EditorTools.PilotoDeNiveles.Correr -escena SC_Nivel3 -salida x.txt [-tope 600]
     // LA LIBRETA: "-misiones a1c1m1,a2c1m1" (o "todas") juega una atras de otra, cada una en su mapa, y suma todo en -salida.
     // Olas: "-horda SC_Dominio" juega la supervivencia sin proteccion y reclutando; el informe dice hasta que ola llego.
-    // "-sinproteccion": la escuadra recibe dano. El piloto hace lo que haria una persona con un caido: le pide al medico que lo levante y, si puede,
+    // "-sinproteccion": la escuadra recibe dano (los vehiculos no: el piloto no sabe manejarlos y el blindado de N3 perdia la mision solo). El piloto hace lo que haria una persona con un caido: le pide al medico que lo levante y, si puede,
     // va y mantiene [E]. Si cae el, sigue con el cuerpo que le de el juego. El informe suma caidas, levantados y muertes. "-repetir 3": la misma
     // escena varias veces en la corrida, con otra semilla.
     // Un segundo cuenta como MUERTO si el jugador se movio menos de 1 m, no disparo, no veia enemigos a 30 m y no estaba usando [E]
@@ -226,7 +226,7 @@ namespace SP.EditorTools
                 Debug.Log($"[Piloto] {fase} t={Time.time - inicio:0} s de juego, {Time.frameCount - cuadroDelLatido} cuadros en {EditorApplication.timeSinceStartup - proximoLatido + 20:0} s");
                 proximoLatido = EditorApplication.timeSinceStartup + 20; cuadroDelLatido = Time.frameCount;
             }
-            if (nivel is SP.Horda.HordaDirector olas) Reclutar(olas); else if (!SinProteccion) Proteger();
+            if (nivel is SP.Horda.HordaDirector olas) Reclutar(olas); else Proteger();
             string ahora = nivel != null ? nivel.Clave : "N1/" + mision.Fase;
             if (ahora != fase)
             {
@@ -322,7 +322,7 @@ namespace SP.EditorTools
         {
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
-                if (Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
+                if (!SinProteccion && Vivo(todos[i]) && todos[i].Team == TeamId.Player) todos[i].Health.Invulnerable = true;
             var vehiculos = WorldSystemsRegistry.Vehicles;
             foreach (var v in vehiculos)
                 if (v != null && v.Bando == TeamId.Player && v.Health != null) v.Health.Invulnerable = true;
@@ -516,7 +516,7 @@ namespace SP.EditorTools
             if (fase.Length > 0) fases.AppendLine($"  {fase}: {Time.time - faseDesde:0.0} s");
             string cual = Pendientes().Count > 0 ? Pendientes()[jugadas] : Arg("-escena", "?");
             if (nivel is SP.Horda.HordaDirector o) fases.AppendLine($"  olas superadas {o.Partida.Superadas}, en curso {o.Partida.Ola}, bajas {o.Partida.Bajas}, creados {o.Creados}, sin lugar {o.SinLugar}, reclutas {compras}");
-            if (SinProteccion) fases.AppendLine($"  sin proteccion: caidas {caidas}, levantados {levantados}, quedaron en el piso {enElPiso.Count(x => x != null && !Vivo(x))}, en pie {ActorRegistry.All.Count(x => x != null && x.Team == TeamId.Player && x.Role != RoleType.Civilian && Vivo(x) && x.gameObject.activeInHierarchy)}");
+            if (SinProteccion) fases.AppendLine($"  sin proteccion ({(nivel != null ? nivel.MotivoDeDerrota : EstadoDePartida.Causa.ToString())}): caidas {caidas}, levantados {levantados}, quedaron en el piso {enElPiso.Count(x => x != null && !Vivo(x))}, en pie {ActorRegistry.All.Count(x => x != null && x.Team == TeamId.Player && x.Role != RoleType.Civilian && Vivo(x) && x.gameObject.activeInHierarchy)}");
             string informe = $"{cual} {resultado} duracion={total:0.0} s muertos_total={muertosTotal} s peor_racha={peorRacha} s ({peorRachaFase}) forzadas={forzadas} disparos={disparos}\n{fases}";
             if (jugadas == 0) File.WriteAllText(Arg("-salida", "piloto.txt"), informe); else File.AppendAllText(Arg("-salida", "piloto.txt"), informe);
             Debug.Log("[Piloto] " + informe);
