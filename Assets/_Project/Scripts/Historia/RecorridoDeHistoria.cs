@@ -337,10 +337,14 @@ namespace SP.Historia
                             if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
                             SP.Core.RelojDeJuego.PedirEscala(1f);
                             SP.Core.SceneLoader.Cargar(destino);
-                            yield return Segundos(3f);
-                            if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
-                            yield return Hasta(() => SceneManager.GetActiveScene().name == destino && SP.Dominio.DominioDirector.Activo != null, 90f);
-                            yield return Segundos(2f);
+                            // Sin dibujar desde el primer cuadro: con -nographics, las estelas de la partida nueva cierran el Editor.
+                            float listoEn = Time.realtimeSinceStartup + 6f, hasta = listoEn + 90f;
+                            while (Time.realtimeSinceStartup < listoEn || (Time.realtimeSinceStartup < hasta && (SceneManager.GetActiveScene().name != destino || SP.Dominio.DominioDirector.Activo == null)))
+                            {
+                                foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
+                                if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
+                                yield return null;
+                            }
                             intento++;
                             yield return Dominio(n); gano = GanoDominio();
                         }
