@@ -74,6 +74,12 @@ vehículo (con orden de avanzar, ahora lo deja a los 4 s si no le baja la vida: 
 Después: 20 partidas con los lados invertidos, la peor espera 41 s, 9 a 11 en victorias y 24 a 24 en capturas.
 Sin las trabas sobraba la ayuda de vida del rival (×1,2) y se sacó: con los dos bandos iguales, 40 partidas dan 23 a 17 y 55 a 45 capturas.
 
+**Soldados fuera del mapa al cargar** (todos los modos). Cerca de 1 de cada 4 arranques de una misión dejaba a dos soldados del otro lado del muro. Un ícono del
+minimapa se armaba con un cilindro de 156 m cuyo colisionador vivía hasta el fin del cuadro, y el motor sacaba de adentro a quien diera un paso. Ahora todo lo que
+es solo dibujo pasa por `Decorado.SinColision`, y el motor no mueve a nadie más de 3 m para despegarlo. Después: 19 arranques, 19 bien (`UNI-SIN-SALTOS-01`).
+
+**Unión con el online y con `coord-total`**: hecha. El co-op de las olas, que estaba escrito dos veces, quedó en uno solo.
+
 **Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
 
 ## Qué falta
