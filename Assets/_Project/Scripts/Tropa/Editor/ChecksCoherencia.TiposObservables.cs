@@ -38,13 +38,14 @@ namespace SP.EditorTools
             },
         };
 
-        static float[] Observar(ClaseDeTropa clase, Action<Arena> montar, int semilla)
+        static float[] Observar(ClaseDeTropa clase, Action<Arena> montar, int semilla, bool conConducta)
         {
             UnityEngine.Random.InitState(semilla * 7919);
             using (var s = new BancoDeTipos.Sesion())
             {
                 var a = s.Arena; var yo = a.PonerSujeto(clase);
                 yo.Health.EscalarMaximo(400, 1f);   // que ninguno se caiga a mitad: la vida de cada uno ya la mide su ficha
+                if (!conConducta) yo.Brain.Conducta = null;   // la misma ficha, arma y equipo, pero pensando como cualquiera
                 montar(a);
                 int tiros = 0; float agachado = 0f, camino = 0f, minima = 999f, altura = yo.transform.position.y, primero = 12f;
                 var desde = yo.transform.position; var antes = desde;
@@ -85,12 +86,12 @@ namespace SP.EditorTools
             const int Semillas = 3, MinimoVisible = 3;
             var quienes = CatalogoDeTropa.Tipos.Select(t => t.Clase).Concat(new[] { ClaseDeTropa.Fusilero, ClaseDeTropa.Medico }).ToList();
             // [quien][situacion*medida] = (minimo, maximo) entre semillas: dos tipos se distinguen si sus rangos no se tocan y los separa mas que el umbral.
-            (float min, float max)[] Rango(ClaseDeTropa clase, int desde)
+            (float min, float max)[] Rango(ClaseDeTropa clase, int desde, bool conConducta = true)
             {
                 var l = new (float, float)[Situaciones.Length * Medidas.Length];
                 for (int s = 0; s < Situaciones.Length; s++)
                 {
-                    var veces = Enumerable.Range(desde, Semillas).Select(k => Observar(clase, Situaciones[s], k)).ToList();
+                    var veces = Enumerable.Range(desde, Semillas).Select(k => Observar(clase, Situaciones[s], k, conConducta)).ToList();
                     for (int m = 0; m < Medidas.Length; m++) l[s * Medidas.Length + m] = (veces.Min(v => v[m]), veces.Max(v => v[m]));
                 }
                 return l;
@@ -108,6 +109,14 @@ namespace SP.EditorTools
                 var en = Diferencias(rango[quienes.IndexOf(igual)], Rango(igual, 1 + Semillas));
                 Debug.Log($"[Tipos] CONTROL {igual} contra si mismo: {en.Count} ({string.Join(", ", en)})");
                 if (en.Count >= MinimoVisible) f.Add($"{igual} se distingue de si mismo en {en.Count} medidas: la prueba cuenta azar");
+            }
+            // Que la diferencia la haga la conducta y no solo la ficha (velocidad, alcance, arma): cada tipo contra si mismo pensando como un comun.
+            for (int i = 0; i < quienes.Count; i++)
+            {
+                if (CatalogoDeTropa.De(quienes[i]).Tipo == null) continue;
+                var en = Diferencias(rango[i], Rango(quienes[i], 1, false));
+                Debug.Log($"[Tipos] SIN CONDUCTA {quienes[i]}: {en.Count} ({string.Join(", ", en)})");
+                if (en.Count < MinimoVisible) f.Add($"{quienes[i]}: con y sin su conducta se ve casi igual ({en.Count} diferencias)");
             }
             var pares = new List<(int cuantas, string texto)>();
             for (int i = 0; i < quienes.Count; i++)
