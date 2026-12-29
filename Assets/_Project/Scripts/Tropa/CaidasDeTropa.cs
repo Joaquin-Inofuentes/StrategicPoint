@@ -18,7 +18,7 @@ namespace SP.Tropa
     // No sabe de pantalla: avisa por eventos. Decide quien tiene la autoridad.
     public sealed class CaidasDeTropa
     {
-        sealed class Caido { public Soldier Quien; public float Resta; public bool Muerto; }
+        sealed class Caido { public Soldier Quien; public float Resta; public bool Muerto; public int Vuelta; }
 
         readonly List<Caido> caidos = new List<Caido>(32);
         readonly Stack<Caido> sueltos = new Stack<Caido>(32);   // cada caida pedia una ficha nueva
@@ -46,7 +46,7 @@ namespace SP.Tropa
             for (int i = 0; i < caidos.Count; i++)
             {
                 if (caidos[i].Quien != s) continue;
-                if (!caidos[i].Muerto && s.RestoDeCaida >= 0f) return;
+                if (!caidos[i].Muerto && caidos[i].Vuelta == s.Health.Vueltas) return;
                 // Lo levantaron (o volvio en un punto de control) y cayo de nuevo antes del paso siguiente: es otra caida, con sus 10 s.
                 sueltos.Push(caidos[i]); caidos.RemoveAt(i);
                 break;
@@ -54,7 +54,7 @@ namespace SP.Tropa
             resta = Mathf.Clamp(resta, 0f, ReglasDeCaida.SegundosCaido);
             s.RestoDeCaida = resta;
             var ficha = sueltos.Count > 0 ? sueltos.Pop() : new Caido();
-            ficha.Quien = s; ficha.Resta = resta; ficha.Muerto = false;
+            ficha.Quien = s; ficha.Resta = resta; ficha.Muerto = false; ficha.Vuelta = s.Health.Vueltas;
             caidos.Add(ficha);
         }
 

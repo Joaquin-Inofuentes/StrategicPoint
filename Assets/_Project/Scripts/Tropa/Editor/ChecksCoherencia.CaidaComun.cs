@@ -65,7 +65,7 @@ namespace SP.EditorTools
                 ["MorirDeVerdad()"] = new[] { "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs" /* partida cargada */, "Red/Campana/CoopDeCampana.Invitado.cs" /* lo dice el anfitrion */, "Combat/Health.cs" },
                 ["PermitirAuxilio()"] = new[] { "Tropa/CaidasDeCampana.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" /* rescate y punto de control */, "Combat/Health.cs" },
                 ["Estabilizado = true"] = new[] { "Campana/DirectorDeMision.cs" /* heridos a los que hay que ir a buscar */, "Tutorial/TutorialManager.cs" /* paso de reanimar */ },
-                ["RestoDeCaida ="] = new[] { "Player/Reanimacion.cs", "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs", "Actors/Soldier.cs", "Red/Campana/CoopDeCampana.Invitado.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" },
+                ["RestoDeCaida ="] = new[] { "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs", "Actors/Soldier.cs", "Red/Campana/CoopDeCampana.Invitado.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" },
                 ["SegundosCaido ="] = new[] { "Tropa/CaidasDeTropa.cs", "Zombis/SupervivienteZombi.cs" /* prototipo: se levanta solo */ },
             };
             var usados = new HashSet<string>();
@@ -137,6 +137,16 @@ namespace SP.EditorTools
             ajeno.Health.TakeDamage(100000, -1); new CaidasDeTropa().Caer(ajeno);
             CaiCorrer(60f);
             if (!ajeno.Health.MuerteDefinitiva) f.Add("con un reloj ajeno puesto no muere nunca");
+            // Y con la cuenta ajena escuchando las muertes (un director sin dar de baja): levantado y caido en el mismo instante, son otros 10 s.
+            var otra = CaiSoldado(TeamId.Player, Vector3.right * 120f); var intrusa = new CaidasDeTropa();
+            using (EventBus.Instance.Subscribe<EntityDiedEvent>(e => intrusa.Caer(ActorRegistry.FindById(e.ActorId))))
+            {
+                otra.Health.TakeDamage(100000, -1); CaiCorrer(9f);
+                Reanimacion.Ejecutar(otra); otra.Health.TakeDamage(100000, -1); CaiCorrer(9.5f);
+                if (!Reanimacion.EstaCaido(otra)) f.Add("la segunda caida hereda el reloj de la primera");
+                CaiCorrer(0.8f);
+                if (!otra.Health.MuerteDefinitiva) f.Add("la segunda caida no termina a los 10 s");
+            }
             if (!Reanimacion.EstaCaido(herido)) f.Add("el herido de la mision se murio esperando al equipo");
             Reanimacion.Ejecutar(herido); CaiCorrer(0.2f);
             herido.Health.TakeDamage(100000, -1); CaiCorrer(10.3f);
