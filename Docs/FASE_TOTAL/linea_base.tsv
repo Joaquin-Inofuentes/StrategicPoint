@@ -5,6 +5,8 @@ coh_total	631
 # TOT-DDA-JUSTA sale (quinta vuelta de sub02: el 0/10 de Dominio era su calibrador, que cortaba la partida al caer el soldado manejado).
 # TOT-DDA-CONVERGE entra: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio. La adaptativa sigue APAGADA de fabrica.
 coh_falla	TOT-DDA-CONVERGE	sub02	6533b43f
+# TOT-DDA-ACERCA vuelve a roja con las 180 partidas del cierre de sub02 (f109a835): en Dominio la distancia novato-experto no se reduce.
+coh_falla	TOT-DDA-ACERCA	sub02	f109a835
 coh_falla	TOT-DDA-BANDA	sub02	e1a0a967
 # TOT-HIS-CAMPANA (sub17, A02-66): antes daba la campana por ganada sin jugarla; ahora exige el registro de pilotos que la juegan sin forzar
 # fases, con huella del codigo. Roja: 9 de 12 capitulos ganados en el registro de e129c00c (sin ganar: tutorial, n5 y dominio); el registro hay que rehacerlo tras cada fusion.
@@ -16,22 +18,13 @@ coh_falla	TOT-REN-MEDIANA	sub06	c86f4214
 # Desde f41ae561 (sub06, hallazgo A13-07) la basura por cuadro de "sistemas nuevos" cuenta tambien Vida, Mil, Galerias, Campana y Tropa,
 # y la tabla se re-midio entera en una sola maquina. No cambio el tope (0 B). Las diez que siguen pasaban porque esas carpetas no se contaban:
 # es basura que ya estaba. Duena provisoria sub29 (limpieza de basura de lo nuevo); Horda y Tropa son de la unificacion.
-coh_falla	TOT-REN-AMB-TEMPORAL	sub29	f41ae561
 coh_falla	TOT-REN-BASURA-NUEVA	sub29	f41ae561
-coh_falla	TOT-REN-GALERIA-VFX	sub29	f41ae561
 coh_falla	TOT-REN-HORDA	unificacion-opus	f41ae561
 coh_falla	TOT-REN-MEDIANA-VERSIONADA	sub06	f41ae561
-coh_falla	TOT-REN-MOBA	sub29	f41ae561
 coh_falla	TOT-REN-OLAS-BESTIARIO	sub29	f41ae561
-coh_falla	TOT-REN-SEC-ARTILLERO	sub29	f41ae561
-coh_falla	TOT-REN-SEC-LANCHA	sub29	f41ae561
 coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
 # INESTABLE por tiempo: VIDA-ZOM-COSTO (armar un zombi de La Plaga, tope 3 ms de mediana) roza el tope. En la maquina del coordinador paso
 # hasta i78 y despues dio 3,3 a 4,3 ms tanto en ffa0161d como en 5b1f9b74 (mismo estado de maquina, dos corridas cada uno): depende de la
 # carga, no del cambio. No se toca la prueba; sub29 (limpieza de Vida) tiene que bajar el armado con margen.
 coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
-# VIDA-CIV-EMPEORA: con la tabla re-medida en a3c2f72d (30e66a9a) la Operacion con civiles de fabrica da 5,87 ms de mediana contra 5,09 de
-# referencia sin ellos: +15,3 %, apenas sobre el +15 % del plan. La prueba funciona como debe. sub25 tiene que bajar la cantidad de civiles
-# de la Operacion hasta entrar con margen, o volver a apagarlos ahi.
-coh_falla	VIDA-CIV-EMPEORA	sub25	b3fdc0e2
 tot_total	150
