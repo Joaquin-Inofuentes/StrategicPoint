@@ -87,6 +87,13 @@ namespace SP.Secuencias
         public float Tiempo { get; private set; }
         public int Bajas { get; private set; }
         public int Caidas { get; private set; }
+        // Racha de caidas en un mismo tramo (sin pasar un punto de control). Una semilla puede juntar de mas en un tramo y dejar a un
+        // jugador medio volviendo al mismo punto sin fin (artillero, semilla 876495681: 8 caidas seguidas). Las dos primeras no cambian
+        // nada; desde la tercera, los tiros del enemigo pegan 15 % menos por caida, hasta la mitad. Al pasar el punto vuelve a lo normal.
+        public int CaidasSeguidas { get; private set; }
+        public const int CaidasSinAlivio = 2;
+        public static float AlivioPorCaidas(int seguidas) => Mathf.Max(0.5f, Mathf.Pow(0.85f, Mathf.Max(0, seguidas - CaidasSinAlivio)));
+        public float Alivio => AlivioPorCaidas(CaidasSeguidas);
         public int PuntoActual { get; private set; }
         public float Lateral { get; protected set; }
         public bool Automatico;
@@ -94,7 +101,16 @@ namespace SP.Secuencias
         // Las pruebas y el piloto automatico usan la fija; al jugar, cada partida sortea la suya (ver Start).
         public const int SemillaDePrueba = 1234;
         public int Semilla = SemillaDePrueba;
-        public static int ElegirSemilla(bool automatico) => automatico ? SemillaDePrueba : Guid.NewGuid().GetHashCode() & 0x7fffffff;
+        // "-secsemilla N" repite una partida: la semilla de cada mision queda escrita en el registro ("mision <id> semilla N").
+        public const string ArgumentoDeSemilla = "-secsemilla";
+        public static int ElegirSemilla(bool automatico)
+        {
+            if (automatico) return SemillaDePrueba;
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, ArgumentoDeSemilla);
+            if (i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int fija)) return fija;
+            return Guid.NewGuid().GetHashCode() & 0x7fffffff;
+        }
         public Habilidad Piloto = Habilidad.Experto;
 
         // Comodidad: sin sacudidas, sin cambios de zoom y sin subidas y bajadas de la camara.
@@ -392,6 +408,7 @@ namespace SP.Secuencias
             {
                 PuntoActual++;
                 Vida = Mathf.Min(100f, Vida + 40f);
+                CaidasSeguidas = 0;
                 AlPasarPunto();
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
                 SP.Sonido.SonidosDeSecuencia.PuntoDeControl();
@@ -411,7 +428,7 @@ namespace SP.Secuencias
         void Caer(string motivo)
         {
             Fase = FaseDeSecuencia.Caido;
-            caido = 2.5f; Caidas++;
+            caido = 2.5f; Caidas++; CaidasSeguidas++;
             SP.Sonido.SonidosDeSecuencia.Caida();
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control...", 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
@@ -632,8 +649,8 @@ namespace SP.Secuencias
                 bool pega = b.AlEscoltado || Vector2.Distance(Esquiva, b.Apunte) < UmbralDeEsquiva * SP.Adaptativa.Adaptacion.Punteria;
                 Disparo(b.Posicion, DestinoDelTiro(b, pega), Piezas.Luz("enemigo", new Color(1f, 0.3f, 0.15f)), 0.12f);
                 Sonar(ClipDeTiro, Mathf.Clamp01(1f - d / 90f) * 0.3f);
-                if (b.AlEscoltado) HerirEscoltado(b.Dano * SP.Adaptativa.Adaptacion.Dano);
-                else if (pega) Herir(b.Dano * SP.Adaptativa.Adaptacion.Dano);
+                if (b.AlEscoltado) HerirEscoltado(b.Dano * SP.Adaptativa.Adaptacion.Dano * Alivio);
+                else if (pega) Herir(b.Dano * SP.Adaptativa.Adaptacion.Dano * Alivio);
             }
             Blancos.RemoveAll(x => !x.Vivo);
             Reciclar();

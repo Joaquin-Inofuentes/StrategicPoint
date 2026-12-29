@@ -172,7 +172,9 @@ namespace SP.EditorTools
                 GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_red.json";
                 BotZombi piloto = null;
                 corrida = CorrerEnRed(n, capitulo, red, 7,
-                    s => (piloto ??= new BotZombi(n, s, 500) { SinAtajos = true, Demora = red.Latencia * 2f + 0.07f }).Comando(DtTotal, false),
+                    // Si el lider cae, la persona que queda primera toma su lugar (va al punto de rescate, abre, cierra): con 'false' fijo
+                    // nadie mandaba y la partida quedaba parada hasta el tope.
+                    s => (piloto ??= new BotZombi(n, s, 500) { SinAtajos = true, Demora = red.Latencia * 2f + 0.07f }).Comando(DtTotal, n.Lider() == s),
                     () => { n.Automatico = true; n.Empezar(); },
                     () => n.Paso(DtTotal),
                     () => n.Fase == FaseDelNivel.Completado || n.Tiempo >= 1500f || n.Derrotas >= 6,

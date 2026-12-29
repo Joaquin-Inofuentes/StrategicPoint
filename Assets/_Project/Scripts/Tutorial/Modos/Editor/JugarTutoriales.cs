@@ -23,6 +23,7 @@ namespace SP.EditorTools
     public static class JugarTutoriales
     {
         const float Dt = 0.1f, TopePorPaso = 900f;
+        public const int PasosDeVehiculo = 3;   // 0,1 s en pasos de 1/30 s, una decision del piloto por paso
         public const string Informe = "Logs/tut_jugar.tsv", Sello = "Logs/tut_jugar.commit";   // el sello se escribe solo si se llego al final
         static Stack<IEnumerator> pila;
         static int ultimoCuadro = -1, fallas;
@@ -265,13 +266,19 @@ namespace SP.EditorTools
             s.Automatico = true;      // que Update no sume un segundo mando vacio
             yield return Seguir(id, i =>
             {
-                var c = new SP.Secuencias.Control();
-                if (s.Fase == SP.Secuencias.FaseDeSecuencia.Jugando) s.Pilotar(ref c);
+                // El piloto decide en cada paso de 1/30 s, como en el juego y en las demas pruebas: su mira gira lo de 1/30 s por decision,
+                // y decidiendo una sola vez cada 0,1 s apuntaba a un tercio de su velocidad (con la semilla 876495681 del artillero no
+                // llegaba a parar las camionetas y perdia el convoy 23 veces seguidas en el mismo tramo).
                 var t = CartelDeModo.Actual.Tutorial;
-                if (i == 0) { c.Lado = Mathf.Sin(s.Tiempo * 0.8f) >= 0f ? 1f : -1f; if (s is SP.Secuencias.MisionArtillero) c.Marcha = c.Lado; }
-                if (i == 1) c.Disparar = true;
-                if (i < t.Pasos.Count && (t.Pasos[i].Titulo.Contains("LUZ") || t.Pasos[i].Titulo.Contains("COHETES"))) c.Disparar = false;
-                s.Paso(c, Dt * 0.5f); s.Paso(c, Dt * 0.5f);
+                for (int k = 0; k < PasosDeVehiculo; k++)
+                {
+                    var c = new SP.Secuencias.Control();
+                    if (s.Fase == SP.Secuencias.FaseDeSecuencia.Jugando) s.Pilotar(ref c);
+                    if (i == 0) { c.Lado = Mathf.Sin(s.Tiempo * 0.8f) >= 0f ? 1f : -1f; if (s is SP.Secuencias.MisionArtillero) c.Marcha = c.Lado; }
+                    if (i == 1) c.Disparar = true;
+                    if (i < t.Pasos.Count && (t.Pasos[i].Titulo.Contains("LUZ") || t.Pasos[i].Titulo.Contains("COHETES"))) c.Disparar = false;
+                    s.Paso(c, Dt / PasosDeVehiculo);
+                }
             });
         }
 
