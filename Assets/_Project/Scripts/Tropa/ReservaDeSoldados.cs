@@ -80,6 +80,9 @@ namespace SP.Tropa
                 var f = Marcar(go, prefab);
                 ActorRegistry.Unregister(s);   // nadie lo ve ni lo cuenta
                 vestir?.Invoke(s);             // lo que el modo le cuelga a cada uno (carteles): tambien de antemano
+                // Vestirlo una vez crea las insignias y el modelo del arma; los datos vuelven a la foto cuando sale.
+                if (go.TryGetComponent<SoldierLook>(out var look)) look.Aplicar();
+                f.MirarHijos();   // los nombres de lo que ya cuelga se leen ahora, no la primera vez que sale
                 Guardar(f);
                 f.GuardadoEn = float.NegativeInfinity;   // nunca estuvo en juego: sin cuarentena
             }
@@ -204,6 +207,11 @@ namespace SP.Tropa
         {
             if (!hijos.TryGetValue(t, out var si)) hijos[t] = si = Array.IndexOf(HijosAjenos, t.name) >= 0;
             return si;
+        }
+
+        internal void MirarHijos()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--) { var h = transform.GetChild(i); if (!DeNacimiento(h)) EsHijoAjeno(h); }
         }
 
         bool DeNacimiento(Transform t)

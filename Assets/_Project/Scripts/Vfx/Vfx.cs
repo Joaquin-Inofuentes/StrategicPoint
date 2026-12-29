@@ -53,7 +53,10 @@ namespace SP.Vfx
             VfxRecetas.Impacto(N, superficie, punto, VfxNucleo.Valido(normal) && normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.up, E(escala));
         }
 
-        public static void ImpactoEn(Collider col, Vector3 punto, Vector3 normal, float escala = 1f) => Impacto(SuperficieDe(col), punto, normal, escala);
+        public static void ImpactoEn(Collider col, Vector3 punto, Vector3 normal, float escala = 1f)
+        {
+            if (!Apagado && N.EnRango(punto)) Impacto(SuperficieDe(col), punto, normal, escala);   // lejos no se clasifica
+        }
 
         public static void Explosion(ExplosionVfx tipo, Vector3 punto, float escala = 1f)
         {
@@ -95,8 +98,24 @@ namespace SP.Vfx
         {
             if (col == null || col is TerrainCollider) return SuperficieVfx.Tierra;
             if (superficies.TryGetValue(col, out var sabida)) return sabida;
-            if (superficies.Count >= 2048) superficies.Clear();
+            if (superficies.Count >= 8192) superficies.Clear();
             return superficies[col] = Clasificar(col);
+        }
+
+        // Clasificar lee nombres (cadenas nuevas): se hace con todo lo que trae el nivel al cargar, no en el primer impacto.
+        static readonly System.Collections.Generic.List<Collider> delNivel = new System.Collections.Generic.List<Collider>(1024);
+        public static int Precalentar(UnityEngine.SceneManagement.Scene escena)
+        {
+            if (Apagado || !escena.IsValid() || !escena.isLoaded) return 0;
+            int n = 0;
+            foreach (var raiz in escena.GetRootGameObjects())
+            {
+                raiz.GetComponentsInChildren(true, delNivel);
+                foreach (var c in delNivel) SuperficieDe(c);
+                n += delNivel.Count;
+            }
+            delNivel.Clear();
+            return n;
         }
 
         static SuperficieVfx Clasificar(Collider col)

@@ -61,10 +61,10 @@ namespace SP.Estandarte
         float ultimaNovedad;
         int novedades;
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
-        readonly HashSet<int> reforzados = new HashSet<int>();
+        readonly HashSet<int> reforzados = new HashSet<int>(2048);   // crece con cada cuerpo que entra: se reserva de una vez
 
         readonly List<Participante> gente = new List<Participante>();
-        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
+        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>(128);
         readonly Dictionary<int, OrdenDeRol>[] ordenes = { new Dictionary<int, OrdenDeRol>(), new Dictionary<int, OrdenDeRol>() };
         readonly List<UnidadDeRol> tropa = new List<UnidadDeRol>();
         readonly Vector3[] puntos = new Vector3[5];   // A = mi bandera, B C D = campo, E = la enemiga (las usan mando, HUD y tienda)

@@ -8,6 +8,16 @@ namespace SP.Vfx
     {
         static readonly Dictionary<(Forma, int), Mesh> hechas = new Dictionary<(Forma, int), Mesh>();
 
+        // Las 16 mallas posibles (cuatro formas y doce angulos de cono) se arman al arrancar: crearlas la primera vez que
+        // se piden era basura en mitad del combate.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        public static void Precalentar()
+        {
+            foreach (Forma f in System.Enum.GetValues(typeof(Forma)))
+                if (f != Forma.Sector) De(f);
+            for (int a = 15; a <= 180; a += 15) De(Forma.Sector, a);
+        }
+
         public static Mesh De(Forma forma, float angulo = 60f)
         {
             int a = forma == Forma.Sector ? Mathf.Clamp(Mathf.RoundToInt(angulo / 15f) * 15, 15, 180) : 0;
