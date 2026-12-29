@@ -318,7 +318,7 @@ namespace SP.EditorTools
                 Vehiculos(d, centro, calma);
                 var cuerpos = new Dictionary<ClaseDeTropa, Soldier>();
                 var vistos = new HashSet<int>();
-                float recompra = 10f;
+                float recompra = 10f, proximoVehiculo = 0f;
                 for (float s = 0f; s < (calma ? 40f : 75f); s += Time.deltaTime)
                 {
                     int n = 0;
@@ -328,7 +328,8 @@ namespace SP.EditorTools
                         if (u.Tipo == TipoDeCompra.Fusilero && u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Pasivo = calma;
                         if (u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                         var c = u.Soldado.Clase; n++;
-                        if (vistos.Add(u.Soldado.Id))
+                        // El cuerpo se reusa: tambien es nuevo el que vuelve con otro tipo o tras una recompra.
+                        if (u.Soldado.Health.IsAlive && (vistos.Add(u.Soldado.Id) || !cuerpos.TryGetValue(c, out var antes) || antes != u.Soldado))
                         {
                             cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
                             bool atras = Array.IndexOf(DeRetaguardia, c) >= 0;
@@ -342,7 +343,7 @@ namespace SP.EditorTools
                             u.Soldado.Health.CapasDeCabeza = 999;
                         }
                         var v = SoldadoDeTipo.De(u.Soldado);
-                        if (v == null || cuerpos[c] != u.Soldado) continue;
+                        if (v == null || !cuerpos.TryGetValue(c, out var actual) || actual != u.Soldado) continue;
                         Seguir(u.Soldado, v, u.Bando);
                         medido.TryGetValue(c, out var m);
                         // Curado por la bandera ya no es un derribado: sigue malherido hasta que tire la bengala.
@@ -351,13 +352,31 @@ namespace SP.EditorTools
                         if (!HizoLoSuyo(c, m.estados)) medido[c] = (Mathf.Max(m.decisiones, v.Conducta.Decisiones), string.Join(",", (m.estados ?? "").Split(',').Union(v.Conducta.Vistos).Where(e => e != "")));
                     }
                     if (comprados.All(c => medido.TryGetValue(c.t.Clase, out var m) && HizoLoSuyo(c.t.Clase, m.estados))) break;
+                    // A estos dos hay que ponerles el vehiculo a mano: el propio y roto al Mecanico, el rival que pasa cerca al Cazador.
+                    if (s > proximoVehiculo)
+                    {
+                        proximoVehiculo = s + 4f;
+                        foreach (var (t, bando) in comprados)
+                        {
+                            bool mecanico = t.Clase == ClaseDeTropa.Mecanico;
+                            if (!mecanico && t.Clase != ClaseDeTropa.CazadorDeTanques) continue;
+                            if (!cuerpos.TryGetValue(t.Clase, out var el) || el == null || !el.Health.IsAlive || HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null)) continue;
+                            Vehiculos(d, centro, calma);
+                            var suBando = mecanico ? bando : bando == TeamId.Player ? TeamId.Enemy : TeamId.Player;
+                            var v = SP.Vehicles.Vehicle.Todos.Where(x => x != null && x.Bando == suBando && !x.IsDestroyed && x.Driver != null).OrderBy(x => (x.transform.position - el.transform.position).sqrMagnitude).FirstOrDefault();
+                            if (v == null || (v.transform.position - el.transform.position).sqrMagnitude < 100f) continue;
+                            var a = el.transform.position + (el.transform.position - centro).normalized * 7f;
+                            v.transform.position = (UnityEngine.AI.NavMesh.SamplePosition(a, out var h, 8f, UnityEngine.AI.NavMesh.AllAreas) ? h.position : a) + Vector3.up * 0.6f;
+                            Physics.SyncTransforms();
+                        }
+                    }
                     // Al que cayo sin llegar a hacer lo suyo se lo vuelve a comprar, como haria cualquiera; y no falta linea comun.
                     if (s > recompra)
                     {
                         recompra = s + 8f;
                         foreach (var (t, bando) in comprados)
-                            if (cuerpos.TryGetValue(t.Clase, out var c) && (c == null || c.Clase != t.Clase || !c.Health.IsAlive) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
-                                d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f));
+                            if ((cuerpos.TryGetValue(t.Clase, out var c) ? c == null || c.Clase != t.Clase || !c.Health.IsAlive : s > 20f) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
+                                if (d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f)) != null) cuerpos.Remove(t.Clase);
                         Vehiculos(d, centro, calma);
                         if (calma)   // sin tiros no habria a quien curar, cargar ni rematar
                             foreach (var u in d.Tienda.Unidades)
@@ -472,7 +491,8 @@ namespace SP.EditorTools
                         if (u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                         k++;
                         var c = u.Soldado.Clase; var v = SoldadoDeTipo.De(u.Soldado);
-                        if (vistos.Add(u.Soldado.Id))
+                        // El cuerpo se reusa: tambien es nuevo el que vuelve con otro tipo o tras una recompra.
+                        if (u.Soldado.Health.IsAlive && (vistos.Add(u.Soldado.Id) || !cuerpos.TryGetValue(c, out var antes) || antes != u.Soldado))
                         {
                             u.Soldado.transform.position = Lugar(centro, TeamId.Player, k, 6f) + Vector3.up * SoldierMotor.PivoteSobrePiso;
                             u.Soldado.Brain.ReactivarNavegacion();
@@ -487,8 +507,8 @@ namespace SP.EditorTools
                         // Al que todavia no hizo nada se le acerca un infectado (los demas los matan antes de que lleguen); si ya cayo, se compra otro.
                         foreach (var t in comprados)
                         {
-                            if (s < 6f || !cuerpos.TryGetValue(t.Clase, out var el) || medido.TryGetValue(t.Clase, out var hizo) && hizo > 0) continue;
-                            if (el != null && el.Clase == t.Clase && el.Health.IsAlive) d.Aparecer(SP.Horda.EspecieDeInfectado.Salado, el.transform.position + (el.transform.position - centro).normalized * 10f);
+                            if (s < 6f || !cuerpos.TryGetValue(t.Clase, out var el) && s < 20f || medido.TryGetValue(t.Clase, out var hizo) && hizo > 0) continue;
+                            if (el != null && el.Clase == t.Clase && el.Health.IsAlive) d.Aparecer(t.Clase == ClaseDeTropa.CazadorDeTanques ? SP.Horda.EspecieDeInfectado.Coloso : SP.Horda.EspecieDeInfectado.Salado, el.transform.position + (el.transform.position - centro).normalized * 10f);
                             else if (d.Tienda.Regalar(TeamId.Player, CatalogoDeUnidades.De(t.Clase), centro) != null) cuerpos.Remove(t.Clase);
                         }
                         // Siempre hay dos comunes heridos (la base los cura): a quien atender, cubrir o mandarle una carga.

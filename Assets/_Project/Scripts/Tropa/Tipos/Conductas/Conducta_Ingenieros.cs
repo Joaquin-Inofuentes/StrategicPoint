@@ -597,7 +597,7 @@ namespace SP.Tropa.Tipos
     [ConductaDe(ClaseDeTropa.Mecanico)]
     public sealed class Conducta_Mecanico : ConductaDeTipo
     {
-        const float AlAlcance = 1.7f, Ajuste = 2.2f, Prorroga = 30f;
+        const float AlAlcance = 1.7f, Ajuste = 2.2f, Prorroga = 30f, Encima = 6f;
         static readonly AccionGoap[] acciones =
         {
             Acto("defenderse con la pistola", 1f).Requiere(H.MuyCerca).Produce(H.MuyCerca, false),
@@ -653,7 +653,8 @@ namespace SP.Tropa.Tipos
                 roto = null; ajustando = 0f; trabajo = Pendiente();
                 if (trabajo == null && Reloj >= proximaAveria) { proximaAveria = Reloj + 0.5f; trabajo = Averia(); }
             }
-            var cerca = Enemigo(Ficha.Alcance + 2f);
+            // Con algo que reparar solo lo interrumpe quien se le viene encima: si no, en plena pelea no reparaba nunca.
+            var cerca = Enemigo(trabajo != null ? Encima : Ficha.Alcance + 2f);
             if (trabajo == null && cerca == null) return false;
             ulong h = 0;
             if (cerca != null) h |= H.MuyCerca;
