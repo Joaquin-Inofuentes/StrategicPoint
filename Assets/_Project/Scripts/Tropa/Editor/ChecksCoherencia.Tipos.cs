@@ -272,11 +272,13 @@ namespace SP.EditorTools
                     var yo = d.CrearUnidad(TeamId.Player, tipo, aca); var comun = d.CrearUnidad(TeamId.Player, TipoDeUnidad.Fusilero, aca + Vector3.right * 3f);
                     var rival = d.CrearUnidad(TeamId.Enemy, TipoDeUnidad.Fusilero, aca + hacia * 15f);
                     rival.Salud.Initialize(-1, 100000); yo.Salud.Initialize(-1, 100000); comun.Salud.Initialize(-1, 100000);
+                    rival.Salud.CapasDeCabeza = 9999;   // un tiro en la cabeza lo mataria al toque y no quedaria con quien pelear
                     d.Ordenar(yo, Orden.AtacarMover, aca + hacia * 20f); d.Ordenar(comun, Orden.AtacarMover, aca + hacia * 20f);
                     Correr(8f);
                     int hechas = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
                     if (hechas < 60) f.Add($"{tipo}: con un rival a 15 m decidio {hechas} de 160 cuadros");
-                    if (comun.Soldado.Brain.GoapAmenaza() == null) f.Add("el fusilero comun ya no se engancha solo");
+                    if (!rival.Viva) f.Add($"{tipo}: el rival de la prueba murio, no se midio nada");
+                    else if (comun.Soldado.Brain.GoapAmenaza() == null) f.Add("el fusilero comun ya no se engancha solo");
                     d.Atacar(yo, rival);
                     Correr(1f);
                     int antes = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
