@@ -306,18 +306,29 @@ public partial class Grabador : MonoBehaviour
     EntradaVirtual In => EntradaVirtual.Asegurar(gameObject);
     void Teclas(bool on, params Key[] k) { if (on) In.Apretar(k); else In.Soltar(k); }
 
-    Soldier Enemigo(Vector3 ojo, Transform yo, float alcance, out Vector3 punto)
+    // Con "firme" el blanco se elige con PunteriaDelPiloto (se sostiene el que ya se tiene); sin el, el mas cercano de este cuadro.
+    readonly System.Collections.Generic.List<PunteriaDelPiloto.Candidato> candidatos = new System.Collections.Generic.List<PunteriaDelPiloto.Candidato>(32);
+    Soldier Enemigo(Vector3 ojo, Transform yo, float alcance, out Vector3 punto, PunteriaDelPiloto firme = null, float maxDesdeYo = float.MaxValue)
     {
         Soldier mejor = null; punto = default; float md = alcance;
+        candidatos.Clear();
+        float tope = firme != null ? alcance * PunteriaDelPiloto.MargenDeAlcance : alcance;
         foreach (var a in ActorRegistry.All)
         {
             if (a == null || a.Team != TeamId.Enemy || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy) continue;
-            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(ojo, p); if (d > md) continue;
+            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(ojo, p); if (d > (firme != null ? tope : md)) continue;
+            if (Vector3.Distance(p, yo.position) > maxDesdeYo) continue;
             var desde = yo.position + Vector3.up * 0.7f;
-            if (Physics.Linecast(desde, p, out var h, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Soldier>() == null && h.collider.GetComponentInParent<Vehicle>() == null) continue;
+            bool tapado = Physics.Linecast(desde, p, out var h, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Soldier>() == null && h.collider.GetComponentInParent<Vehicle>() == null;
+            if (firme != null) { candidatos.Add(new PunteriaDelPiloto.Candidato(a.Id, d, !tapado)); continue; }
+            if (tapado) continue;
             md = d; mejor = a; punto = p;
         }
-        return mejor;
+        if (firme == null) return mejor;
+        int id = firme.Elegir(candidatos, alcance, Time.deltaTime);
+        if (id == PunteriaDelPiloto.Nadie) return null;
+        foreach (var a in ActorRegistry.All) if (a != null && a.Id == id) { punto = a.transform.position + Vector3.up * 0.3f; return a; }
+        firme.Soltar(); return null;
     }
 
     bool Objetivo(out Vector3 g)
@@ -407,9 +418,14 @@ public partial class Grabador : MonoBehaviour
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
         int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
+        // Punteria firme (PunteriaDelPiloto) y su medida: un "vaiven" es la camara girando mas de 8 grados para un lado y, al cuadro
+        // siguiente, mas de 8 para el otro. Queda en el log del clip.
+        var punteria = new PunteriaDelPiloto(); int vaivenes = 0; float rumboAntes = float.NaN, giroAntes = 0f;
         while (!Terminado() && Time.time - inicio < tope && (cuadros - cuadroInicio) / Fps < tope)
         {
             yield return null;
+            { var camV = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Rig != null ? PlayerInputDriver.Activo.Rig.Cam : null;
+              if (camV != null) { float rumbo = camV.transform.eulerAngles.y; if (!float.IsNaN(rumboAntes)) { float giro = Mathf.DeltaAngle(rumboAntes, rumbo); if (PunteriaDelPiloto.EsVaiven(giroAntes, giro)) vaivenes++; giroAntes = giro; } rumboAntes = rumbo; } }
             if (Time.time > tSkip) { tSkip = Time.time + 2.5f; In.Apretar(Key.Enter); yield return null; In.Soltar(Key.Enter); }
             var drv = PlayerInputDriver.Activo; if (drv == null || drv.Brain == null || drv.Brain.Current == null || drv.Rig == null) continue;
             var yo = drv.Brain.Current; var cam = drv.Rig.Cam.transform;
@@ -420,7 +436,10 @@ public partial class Grabador : MonoBehaviour
             if (Time.time - tClave > limite) { Teclas(false, Key.W, Key.LeftShift, Key.E); Forzar(); tClave = Time.time; clave = Clave(); continue; }
 
             bool enVehiculo = drv.Vehicle != null && drv.CurrentSeat.HasValue;
-            var enemigo = Enemigo(cam.position, enVehiculo ? drv.Vehicle.transform : yo.transform, enVehiculo ? 90f : 45f, out var blanco);
+            // -sindios raciona las balas: no se elige a nadie a mas de 30 m (antes se elegia y despues se descartaba, y con el
+            // blanco sostenido eso dejaba al piloto mirando a uno lejano sin tirarle).
+            bool raciona = sinDios && !enVehiculo && yo.Weapon != null && yo.Weapon.UsaReservas && yo.Weapon.Loadout.Count > 0;
+            var enemigo = Enemigo(cam.position, enVehiculo ? drv.Vehicle.transform : yo.transform, enVehiculo ? 90f : 45f, out var blanco, punteria, raciona ? 30f : float.MaxValue);
             if (enVehiculo && enemigo == null)
             {
                 float md = 120f;
@@ -490,7 +509,9 @@ public partial class Grabador : MonoBehaviour
             }
             var mm = MisionDirector.Instancia;
             bool esperarCivil = mm != null && mm.Fase == FaseDeMision.Escapar && mm.Civil != null && Vector3.Distance(mm.Civil.transform.position, yo.transform.position) > 18f;
-            if (!enVehiculo && hayGol && dist > (aLaCaja ? 1.2f : sigilo ? 1.3f : 2.5f) && (aLaCaja || !esperarCivil) && (aLaCaja || enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
+            // Pelear o caminar se decide con margen (entra a 22 m, sale a 28): en la raya de los 22 m alternaba cuadro por medio.
+            bool pelea = enemigo != null && punteria.EnCombate(Vector3.Distance(blanco, yo.transform.position));
+            if (!enVehiculo && hayGol && dist > (aLaCaja ? 1.2f : sigilo ? 1.3f : 2.5f) && (aLaCaja || !esperarCivil) && (aLaCaja || !pelea))
             {
                 if (Time.time > tPath)
                 {
@@ -510,7 +531,8 @@ public partial class Grabador : MonoBehaviour
                 if (enVehiculo) In.Mover(new Vector2(Mathf.Clamp(yaw * 4f, -60, 60), Mathf.Clamp(dp * 4f, -40, 40)));
                 // Caminando se gira el cuerpo hacia la esquina desde los pies (no desde la camara, que va corrida al hombro) y sin tope.
                 else { yo.Motor.RotateYaw(caminar ? Vector3.SignedAngle(Vector3.ProjectOnPlane(yo.transform.forward, Vector3.up), Vector3.ProjectOnPlane(mirar - yo.transform.position, Vector3.up), Vector3.up) : Mathf.Clamp(yaw, -18, 18)); drv.Rig.AddPitch(Mathf.Clamp(dp, -8, 8) * 0.5f); }
-                disparar = enemigo != null && Mathf.Abs(yaw) < 6f;
+                // Solo se tira apuntando al blanco: caminando "yaw" es hacia la esquina del camino, y antes se tiraba a la nada.
+                disparar = enemigo != null && !caminar && Mathf.Abs(yaw) < 6f;
             }
             In.BotonIzquierdo(disparar && Time.time % 2.5f < 1.9f);
             if (!enVehiculo && yo.Weapon != null && yo.Weapon.CurrentAmmo <= 0 && !yo.Weapon.IsReloading) { In.Apretar(Key.R); yield return null; In.Soltar(Key.R); }
@@ -545,6 +567,7 @@ public partial class Grabador : MonoBehaviour
             }
         }
         In.SoltarTodo(); EntradaVirtual.IgnorarHumano = false;
+        Log($"Punteria: {punteria.Tomas} blancos tomados, {punteria.Cambios} cambios entre blancos vivos y {vaivenes} vaivenes de camara en {cuadros - cuadroInicio} cuadros");
         Log($"Nivel terminado: {Clave()} terminado={Terminado()}");
         if (sinDios)
         {
