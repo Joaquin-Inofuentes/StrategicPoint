@@ -30,7 +30,7 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 842524080
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 688838576
 Begin MonoManager ReloadAssembly
 - Finished resetting the current domain, in  0.010 seconds
 [Physics::Module] Selected backend.
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 1.044397 ms
+UnloadTime: 0.729711 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -62,13 +62,13 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 [BOT] Cargando SC_Zombi_N7
 Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 6.728031 ms
+UnloadTime: 8.549295 ms
 Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12911.
-Total: 19.166105 ms (FindLiveObjects: 0.397011 ms CreateObjectMapping: 0.579263 ms MarkObjects: 17.830867 ms  DeleteObjects: 0.148911 ms)
+Total: 23.123823 ms (FindLiveObjects: 0.346404 ms CreateObjectMapping: 0.513254 ms MarkObjects: 21.792620 ms  DeleteObjects: 0.223746 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.756778 ms
+UnloadTime: 0.697285 ms
 [NavService] Grilla lista: 60x59 nodos, 828 bloqueados, spacing 2, area (-59.00, 0.00, -14.00) .. (59.00, 0.00, 102.00)
 [FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
 [FLUJO] Menu de ordenes listo ([Q] sostenido)
@@ -83,45 +83,41 @@ UnloadTime: 0.756778 ms
 [FLUJO] [Nivel] Fase SAL7/capitulo: Abrí la puerta del refugio
 [Zombis] vestuario represa: 4643 piezas en 91 mallas
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
-Unloading 13 unused Assets to reduce memory usage. Loaded Objects now: 25986.
-Total: 20.593323 ms (FindLiveObjects: 0.888917 ms CreateObjectMapping: 0.514110 ms MarkObjects: 18.262603 ms  DeleteObjects: 0.455604 ms)
+Unloading 13 unused Assets to reduce memory usage. Loaded Objects now: 25988.
+Total: 23.014951 ms (FindLiveObjects: 1.247261 ms CreateObjectMapping: 0.625690 ms MarkObjects: 20.284864 ms  DeleteObjects: 0.463711 ms)
 
-[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1117 (3 ms) ms=8527 cuadros=43
-[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_3_Malena ayuda a Soldado_2_Tano: ataca a Infectado_Plaga_voltio-02_0
-[FLUJO] Soldado_3_Malena ayuda a Soldado_2_Tano: ataca a Infectado_Plaga_voltio-02_0
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1117 (5 ms) ms=10543 cuadros=44
 [BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Soldado_3_Malena ayuda a Soldado_1_Ines: ataca a Infectado_Salado_10
 [BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_0
+[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Plaga_voltio-02_0
+[FLUJO] Soldado_3_Malena ayuda a Soldado_1_Ines: ataca a Infectado_Plaga_voltio-02_0
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_12
-[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_5
-[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_4_Elias deja de dispararle a una pared: descarta a Infectado_Salado_12 8 s
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_4_Elias deja de dispararle a una pared: descarta a Infectado_Salado_3 8 s
-[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_4_Elias deja de dispararle a una pared: descarta a Infectado_Salado_16 8 s
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_4_Elias deja de dispararle a una pared: descarta a Infectado_Salado_1 8 s
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡A CUBIERTO!
 [BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
-[FLUJO] Soldado_2_Tano deja de dispararle a una pared: descarta a Infectado_Salado_16 8 s
-[FLUJO] Soldado_3_Malena deja de dispararle a una pared: descarta a Infectado_Salado_19 8 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_23
+[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_16
+[FLUJO] Soldado_2_Tano ayuda a Soldado_1_Ines: ataca a Infectado_Salado_18
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡A CUBIERTO!
 [BOT] ERROR: no aparecio el juego zombi
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] marca de tiempo del video; escena=SC_Zombi_N7 fase=SAL7/capitulo
 [BOT] FIN
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
