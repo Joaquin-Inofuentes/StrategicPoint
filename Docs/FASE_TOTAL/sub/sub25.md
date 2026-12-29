@@ -11,7 +11,14 @@
   contra 3,70), por ruido entre arranques de 1,03 a 1,3x. La deriva de la tabla la cubre `TOT-REN-MEDIANA-VERSIONADA`, y los
   pares ya no pueden quedar viejos sin que se note.
 
-Pares vigentes (`sub25_datos/rendimiento_pares.tsv`, commit `b62b699b`, arranque `2eba3b19`, 6 por nivel):
+Pares vigentes (`sub25_datos/rendimiento_pares.tsv`, commit `e3cce92a`, 6 por nivel; vueltos a medir por la unificación porque el oído de los civiles pasó a `Oido.Llega`):
+
+| escena | p50 sin | p50 con | p95 sin | p95 con |
+|---|---|---|---|---|
+| gameplay (24) | 3,59 | 3,67 | 4,60 | 4,95 |
+| operacion (12) | 8,14 | 6,93 | 13,23 | 11,18 |
+
+Pares anteriores (commit `b62b699b`, arranque `2eba3b19`):
 
 | escena | p50 sin | p50 con | p95 sin | p95 con |
 |---|---|---|---|---|
