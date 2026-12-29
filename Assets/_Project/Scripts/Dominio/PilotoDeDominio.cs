@@ -60,7 +60,7 @@ namespace SP.Dominio
         void Comprar()
         {
             var tienda = director.Tienda;
-            if (!EstrategiaDeDominio.SiguienteCompra(ref indice, t => tienda.Validar(TeamId.Player, t), out var tipo)) return;
+            if (!EstrategiaDeDominio.SiguienteCompra(ref indice, t => tienda.Validar(TeamId.Player, t), out var tipo, EstrategiaDeDominio.ListaDelPiloto)) return;
             Vector3? destino = null;
             if (tipo == TipoDeCompra.ApoyoMortero) destino = director.PosicionDe(director.BanderaObjetivo(TeamId.Player));
             if (tienda.Comprar(TeamId.Player, tipo, destino) != ResultadoDeCompra.Ok) return;
@@ -75,6 +75,7 @@ namespace SP.Dominio
         {
             var estados = director.Tablero.Banderas;
             EstrategiaDeDominio.Objetivos(TeamId.Player, estados, MapaDeDominio.Cuartel(TeamId.Player), objetivos);
+            Concentrar(estados);
             destinosDeEstaTanda.Clear();
             int n = 0;
             var vehiculos = Vehicle.Todos;
@@ -96,6 +97,22 @@ namespace SP.Dominio
                 if (Cambia(director.DestinoDe(s), punto, s.transform.position) && director.Enviar(s, punto)) destinosDeEstaTanda.Add(b);
             }
             Ordenes += destinosDeEstaTanda.Count;
+        }
+
+        // El rival a un paso de tenerlo todo: nadie se reparte, todos contra la mas floja de las suyas (la misma regla que usa ComandanteIA).
+        void Concentrar(IReadOnlyList<EstadoDeBandera> estados)
+        {
+            if (director.Tablero.BanderasDe(TeamId.Enemy) < ReglasDeDominio.CantidadDeBanderas - 1) return;
+            int blanco = -1;
+            float menor = float.MaxValue;
+            foreach (var b in estados)
+            {
+                if (b.Dueno != TeamId.Enemy) continue;
+                float p = 100f * b.Presencia(TeamId.Enemy) + Vector3.Distance(director.PosicionDe(b.Id), MapaDeDominio.Cuartel(TeamId.Player));
+                if (p < menor) { menor = p; blanco = b.Id; }
+            }
+            if (blanco < 0) return;
+            objetivos.Clear(); objetivos.Add(blanco);
         }
 
         // Cada soldado conserva su bandera mientras siga teniendo sentido: un guardia por bandera propia (tres si la atacan)

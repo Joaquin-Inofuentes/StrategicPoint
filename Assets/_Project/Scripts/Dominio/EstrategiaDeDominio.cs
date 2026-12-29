@@ -13,12 +13,20 @@ namespace SP.Dominio
             TipoDeCompra.Torreta, TipoDeCompra.Francotirador, TipoDeCompra.Blindado, TipoDeCompra.ApoyoMortero, TipoDeCompra.Asalto
         };
 
-        // Ante un tope o sin bandera propia se pasa al siguiente; sin creditos se ahorra. true si hay que comprar "tipo".
-        public static bool SiguienteCompra(ref int indice, System.Func<TipoDeCompra, ResultadoDeCompra> validar, out TipoDeCompra tipo)
+        // La del piloto que juega la campana de verdad: abre con vehiculo, como el comandante rival (el que llega antes en vehiculo toma el centro).
+        public static readonly TipoDeCompra[] ListaDelPiloto =
         {
-            for (int i = 0; i < Lista.Length; i++)
+            TipoDeCompra.VehiculoLigero, TipoDeCompra.Asalto, TipoDeCompra.Fusilero, TipoDeCompra.Asalto, TipoDeCompra.Medico,
+            TipoDeCompra.Blindado, TipoDeCompra.Francotirador, TipoDeCompra.Asalto, TipoDeCompra.Torreta, TipoDeCompra.VehiculoLigero, TipoDeCompra.ApoyoMortero
+        };
+
+        // Ante un tope o sin bandera propia se pasa al siguiente; sin creditos se ahorra. true si hay que comprar "tipo".
+        public static bool SiguienteCompra(ref int indice, System.Func<TipoDeCompra, ResultadoDeCompra> validar, out TipoDeCompra tipo, TipoDeCompra[] lista = null)
+        {
+            lista ??= Lista;
+            for (int i = 0; i < lista.Length; i++)
             {
-                tipo = Lista[indice % Lista.Length];
+                tipo = lista[indice % lista.Length];
                 var r = validar(tipo);
                 if (r == ResultadoDeCompra.Ok) return true;
                 if (r == ResultadoDeCompra.SinCreditos) return false;
