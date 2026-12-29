@@ -107,6 +107,18 @@ namespace SP.Zombis
         }
 
         // Adonde va un bot que no es el lider cuando el puzle lo necesita en otro puesto.
+        // El bot que guia espera al que quedo lejos. A otra persona, un rato: puede estar en otra cosa.
+        public const float LejosDelQueGuia = 14f, EsperaPorPersona = 20f;
+        readonly float[] esperandoDesde = { -1f, -1f, -1f, -1f };
+        protected bool HayQueEsperarA(SupervivienteZombi s, SupervivienteZombi quien)
+        {
+            if (!s.EnPie || s == quien) return false;
+            if (Vector3.Distance(s.transform.position, quien.transform.position) <= LejosDelQueGuia) { esperandoDesde[s.Jugador] = -1f; return false; }
+            if (!Puzle.EsDeOtraPersona(s)) return true;
+            if (esperandoDesde[s.Jugador] < 0f || esperandoDesde[s.Jugador] > Tiempo) esperandoDesde[s.Jugador] = Tiempo;
+            return Tiempo - esperandoDesde[s.Jugador] < EsperaPorPersona;
+        }
+
         public virtual bool ObjetivoDeAyudante(SupervivienteZombi quien, out Vector3 destino, out float radio, out Vector3 mira)
         {
             destino = mira = default; radio = 0f;
@@ -597,7 +609,7 @@ namespace SP.Zombis
             // Esperar al grupo en el camino.
             if (Fase != FaseDelNivel.Refugiarse)
                 foreach (var s in Supervivientes)
-                    if (s.EnPie && s != quien && !Puzle.EsDeOtraPersona(s) && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
+                    if (HayQueEsperarA(s, quien)) return false;
             switch (Fase)
             {
                 case FaseDelNivel.Refugio: destino = PuertaInicio.transform.position - Vector3.forward * 1.2f; return true;
