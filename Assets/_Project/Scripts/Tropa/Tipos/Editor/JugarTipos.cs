@@ -324,8 +324,8 @@ namespace SP.EditorTools
                     int n = 0;
                     foreach (var u in d.Tienda.Unidades)
                     {
-                        // Tres tandas son a pelea abierta. En la otra la linea comun no tira, para el que en dos no llego vivo a hacer lo suyo: se mide si lo hace, no si sobrevive.
-                        if (u.Tipo == TipoDeCompra.Fusilero && u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Pasivo = calma;
+                        // Tres tandas son a pelea abierta. En la otra la linea comun del rival no tira, para el que en dos no llego vivo a hacer lo suyo: se mide si lo hace, no si sobrevive.
+                        if (u.Tipo == TipoDeCompra.Fusilero && u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Pasivo = calma && comprados.Any(x => x.bando != u.Bando);
                         if (u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                         var c = u.Soldado.Clase; n++;
                         // El cuerpo se reusa: tambien es nuevo el que vuelve con otro tipo o tras una recompra.
@@ -333,7 +333,7 @@ namespace SP.EditorTools
                         {
                             cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
                             bool atras = Array.IndexOf(DeRetaguardia, c) >= 0;
-                            u.Soldado.transform.position = (c == ClaseDeTropa.Desminador ? Lugar(d.PosicionDe(ReglasDeDominio.BanderaA), u.Bando, n, 6f) : atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
+                            u.Soldado.transform.position = (c == ClaseDeTropa.Desminador ? Lugar(d.PosicionDe(ReglasDeDominio.BanderaA), u.Bando, n, 6f) : atras ? Lugar(centro, u.Bando, 20 + n % 5, c == ClaseDeTropa.TiradorDeNido ? 50f : 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
                             if (calma) u.Soldado.Brain.CancelOrder();   // ya en su puesto: con una orden de marcha o de seguir pendiente manda la orden, y sin tiros nadie la interrumpe
                             // El campo minado esta en la base propia: desactiva sin el rival encima, que es cuando lo hace.
@@ -378,6 +378,9 @@ namespace SP.EditorTools
                             if ((cuerpos.TryGetValue(t.Clase, out var c) ? c == null || c.Clase != t.Clase || !c.Health.IsAlive : s > 20f) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
                                 if (d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f)) != null) cuerpos.Remove(t.Clase);
                         Vehiculos(d, centro, calma);
+                        if (calma)   // los suyos si tiran y andan cortos de balas: es lo que miran el Telemetrista y el Municionero
+                            foreach (var u in d.Tienda.Unidades)
+                                if (u.Tipo == TipoDeCompra.Fusilero && u.Viva && u.Soldado != null && u.Soldado.Weapon != null && comprados.Any(x => x.bando == u.Bando)) u.Soldado.Weapon.RestaurarMunicion(3);
                         if (calma)   // sin tiros no habria a quien curar, cargar ni rematar
                             foreach (var u in d.Tienda.Unidades)
                                 if (u.Tipo == TipoDeCompra.Fusilero && u.Viva && u.Soldado != null && u.Soldado.Health.Current > u.Soldado.Health.MaxHealth * 0.55f) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 3 / 5, -1);
@@ -404,7 +407,7 @@ namespace SP.EditorTools
 
         // Los que trabajan detras de la linea: en primera fila los matan antes de empezar y lo suyo quedaria a la suerte.
         static readonly ClaseDeTropa[] DeRetaguardia = { ClaseDeTropa.Desminador, ClaseDeTropa.PilotoDerribado, ClaseDeTropa.LanzacohetesMultiple, ClaseDeTropa.LanzadorDeCarga, ClaseDeTropa.Municionero, ClaseDeTropa.Abastecedor,
-            ClaseDeTropa.Mecanico, ClaseDeTropa.OperadorDeDron, ClaseDeTropa.TiradorDeNido, ClaseDeTropa.Morterista, ClaseDeTropa.ObservadorDeArtilleria };
+            ClaseDeTropa.Mecanico, ClaseDeTropa.OperadorDeDron, ClaseDeTropa.TiradorDeNido, ClaseDeTropa.Morterista, ClaseDeTropa.ObservadorDeArtilleria, ClaseDeTropa.Telemetrista };
 
         // El campo minado del Zapador rival, a 5 m del Desminador: que haya algo que desactivar no puede depender de la suerte.
         static void Minas(Vector3 el)

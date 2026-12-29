@@ -512,13 +512,43 @@ namespace SP.Tropa.Tipos
 
         void Soltar() { Yo.Motor.FactorDeClase = Tropa.Rapidez; emisor = null; destino = null; }
 
+        // Lo mismo que pregunta Encargo, sin comprometerse.
+        bool HayAislado()
+        {
+            var de = AliadoCercano(8f); var todos = ActorRegistry.All;
+            if (de == null) return false;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (!Vivo_(s) || s == Yo || s == de || s.Team != Yo.Team || s.Id == ultimo) continue;
+                float d = Vector3.Distance(s.transform.position, de.transform.position);
+                if (d > 15f && d < 80f) return true;
+            }
+            return false;
+        }
+
+        // Sin nada que llevar no pelea: esquiva al que se le acerca y va con los suyos a esperar el proximo parte. Acorralado, tira.
+        const float Esquiva = 14f, Acorralado = 4f;
+        bool SinParte(Soldier enemigo, float dt)
+        {
+            var de = enemigo.transform.position; float d = Distancia(de);
+            if (d < Acorralado) { Estado = "acorralado"; Frenar(); Disparar(enemigo, dt); return true; }
+            Agacharse(false);
+            if (d < Esquiva) { Estado = "esquivando"; Yo.Motor.FactorDeClase = Tropa.Rapidez * 1.4f; Ir(Lejos(de, 8f), 0.5f, dt, true); return true; }
+            Yo.Motor.FactorDeClase = Tropa.Rapidez;
+            var suyo = AliadoCercano(60f);
+            if (suyo != null && Distancia(suyo.transform.position) > 5f) { Estado = "buscando_parte"; Ir(suyo.transform.position, 3.5f, dt, true); return true; }
+            Estado = "esperando_parte"; Frenar(); Agacharse(true); Mirar(de, dt); return true;
+        }
+
         protected override bool Decidir(float dt)
         {
             if (Reloj >= olvidar) ultimo = -1;
             var enemigo = Enemigo(60f, 0f, false);
             bool enViaje = destino != null && (entregado || Vivo_(destino));
             if (!enViaje && destino != null) Soltar();
-            if (!enViaje && (enemigo == null || atendido && Reloj < olvidar || AliadoCercano(8f) == null)) return false;
+            if (!enViaje && enemigo == null) return false;
+            if (!enViaje && (atendido && Reloj < olvidar || AliadoCercano(8f) == null || !HayAislado())) return SinParte(enemigo, dt);
             ulong h = 0;
             if (enViaje) h |= H.ConCarga;
             if (entregado) h |= H.Desplegado | H.JuntoAlAliado;
