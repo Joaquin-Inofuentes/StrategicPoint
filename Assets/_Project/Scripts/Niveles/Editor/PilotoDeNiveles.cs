@@ -424,7 +424,11 @@ namespace SP.EditorTools
                     ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})");
                     if (lado % 8 == 2) Debug.Log("[PilotoDiag] rodeo: " + Entorno(yo, blancoDeMeta) + $" le tira a={(enemigo != null ? enemigo.name : "-")}");
                 }
-                meta += Quaternion.Euler(0f, lado * 90f, 0f) * Vector3.forward * 4f;
+                // La primera vuelta es la de siempre (4 m, cuatro costados). Si ninguno sirvio (el Fogonero pegado a un arbol entre otros
+                // dos: 492 s de vueltas sin un tiro limpio en una partida de n1), cada vuelta siguiente se abre 2 m, hasta 10, y arranca
+                // corrida 45 grados: otros angulos y mas lejos del chorro.
+                int vuelta = lado / 4;
+                meta += Quaternion.Euler(0f, lado * 90f + vuelta * 45f, 0f) * Vector3.forward * (4f + 2f * Mathf.Min(3, vuelta));
                 plano = meta - yo.transform.position; plano.y = 0f;
                 llego = plano.magnitude <= 0.6f;
             }
