@@ -88,7 +88,7 @@ namespace SP.Vehicles
             }
             if (AjusteDeDano != null && amount > 0) amount = Mathf.Max(1, AjusteDeDano(amount));
             // Bug #359: cada EXPLOSION enemiga (cohete, obus del blindado) le saca al tanque del jugador al menos el 15 % de su vida maxima.
-            if (Bando == SP.Combat.TeamId.Player && DanoDeExplosionEnCurso && amount > 0 && attackerId >= 0 && !IsDestroyed)
+            if (Bando == SP.Combat.TeamId.Player && !SP.Combat.Projectile.BandosIguales && DanoDeExplosionEnCurso && amount > 0 && attackerId >= 0 && !IsDestroyed)
             {
                 var atacante = SP.Core.ActorRegistry.FindById(attackerId);
                 if (atacante == null || atacante.Team != SP.Combat.TeamId.Player) amount = Mathf.Max(amount, Mathf.CeilToInt(Health.MaxHealth * DanoMinimoDeExplosion01));

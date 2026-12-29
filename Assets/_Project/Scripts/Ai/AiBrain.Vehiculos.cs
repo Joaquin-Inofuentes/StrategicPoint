@@ -181,7 +181,7 @@ namespace SP.Ai
 
             if (!ordenado && hasOrder && TirarEnVano(vehiculoAmenaza, dt)) { vehiculoAmenaza = null; RestaurarArmaTrasCohete(); return false; }
 
-            if (!deJugador) self.Motor.SetCrouching(true);
+            if (Bandos.ComoRival(self.Team)) self.Motor.SetCrouching(true);
             self.Motor.LookTowards(vehiculoAmenaza.transform.position, dt);
             self.Weapon.Tick(dt);
 
