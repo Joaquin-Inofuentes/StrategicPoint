@@ -68,6 +68,10 @@ al azul: con bandos parejos, un reparto así o más inclinado al azul saldría u
 
 El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
 
+**Minimapa de Sal Negra, verificado en el ejecutable** (`470dffd8`; el título de ese commit dice que falta verlo, y ya se vio). Se dibuja sin niebla en todos los modos.
+Capturas de los capítulos 2 a 7 con el arreglo: mapa con sus colores. Portón rápido en verde. Si sale un gris liso, revisar que las imágenes de
+`Resources/Minimapas` no sean punteros de Git LFS (unos 130 bytes): `git lfs pull` y armar de nuevo.
+
 **Caída del Editor al medir varias escenas seguidas** (SIGSEGV, intermitente: 2 de 5 corridas de Sal Negra). Es del Editor de Unity y no del juego: el volcado muestra
 que se cae en `PosixBacktrace::Backtrace`, al guardar la traza de `ConstructPlayableGraphWithLabel` cuando nace un `Animator`. Se evita con un proceso por escena.
 
