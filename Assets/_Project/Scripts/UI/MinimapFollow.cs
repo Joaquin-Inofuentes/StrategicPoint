@@ -88,7 +88,17 @@ namespace SP.UI
         public float GroundY { get => groundY; set => groundY = value; }
         public float MapHalfExtent { get => mapHalfExtent; set => mapHalfExtent = value; }
 
-        void OnDisable() { if (Activo == this) Activo = null; if (Application.isPlaying && minimapCamera != null) minimapCamera.enabled = true; }
+        // La camara mira desde 60 m de alto: con niebla cerrada (Sal Negra, la marea de niebla) el plano salia de un gris liso. El mapa no lleva niebla.
+        bool habiaNiebla;
+        void AntesDeDibujar(ScriptableRenderContext c, Camera cam) { if (cam != minimapCamera) return; habiaNiebla = RenderSettings.fog; if (habiaNiebla) RenderSettings.fog = false; }
+        void DespuesDeDibujar(ScriptableRenderContext c, Camera cam) { if (cam == minimapCamera && habiaNiebla) { RenderSettings.fog = true; habiaNiebla = false; } }
+        void SinNiebla(bool si)
+        {
+            RenderPipelineManager.beginCameraRendering -= AntesDeDibujar; RenderPipelineManager.endCameraRendering -= DespuesDeDibujar;
+            if (si) { RenderPipelineManager.beginCameraRendering += AntesDeDibujar; RenderPipelineManager.endCameraRendering += DespuesDeDibujar; }
+        }
+
+        void OnDisable() { SinNiebla(false); if (Activo == this) Activo = null; if (Application.isPlaying && minimapCamera != null) minimapCamera.enabled = true; }
         void OnEnable()
         {
             RegistrarActivo();
@@ -97,7 +107,7 @@ namespace SP.UI
             // llega a buscar.
             rectSearchDone = minimapRect != null;
             ResolveCamera();
-            if (Application.isPlaying) AbaratarCamara();
+            if (Application.isPlaying) { AbaratarCamara(); SinNiebla(true); }
         }
 
         // MDA (rendimiento): el minimapa es una segunda camara. No necesita sombras, postproceso ni las copias de color y
