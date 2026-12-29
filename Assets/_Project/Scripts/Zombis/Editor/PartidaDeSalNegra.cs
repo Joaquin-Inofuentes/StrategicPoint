@@ -73,7 +73,7 @@ namespace SP.EditorTools
             {
                 capitulos = Arg(SalNegraDirector.Argumento, "1").Split(',').Select(int.Parse).ToList();
                 Application.logMessageReceived += Registro;
-                Time.captureDeltaTime = Paso; Application.runInBackground = true;
+                Time.captureDeltaTime = float.Parse(Arg("-paso", (Paso).ToString("R", System.Globalization.CultureInfo.InvariantCulture)), System.Globalization.CultureInfo.InvariantCulture); Application.runInBackground = true;
                 PartidaGuardada.ModoPrueba = true;
                 GuardadoZombi.RutaDePrueba = "Temp/partida_salnegra.json";
                 if (Teclado) SalNegraDirector.Automatica = SalNegraDirector.SinCine = false;
@@ -92,6 +92,7 @@ namespace SP.EditorTools
             float tope = float.Parse(Arg("-tope", "900"));
             if (d == null || d.Nivel == null) { if (EditorApplication.timeSinceStartup - empezoReal > 90) Cerrar(null, "SIN DIRECTOR"); return; }
             if (inicio < 0f) { inicio = faseDesde = Time.time; }
+            Rastrear(d);
             if (Teclado) { ComoPersona(d); return; }
             var n = d.Nivel;
             if (EditorApplication.timeSinceStartup > latido)
@@ -169,6 +170,18 @@ namespace SP.EditorTools
             };
         }
         static UnityEngine.InputSystem.LowLevel.KeyboardState estado;
+        // -rastro <archivo>: por cuadro, donde esta y mira quien lleva la camara, y donde esta y mira la camara (Tools/Linux/vaiven_rastro.py lo mide).
+        static StreamWriter rastro;
+        static void Rastrear(SalNegraDirector d)
+        {
+            string ruta = Arg("-rastro", null);
+            var cam = CamaraPrincipal.Actual;
+            if (ruta == null || cam == null || d.Yo == null) return;
+            if (rastro == null) rastro = new StreamWriter(ruta) { AutoFlush = true };
+            Vector3 p = d.Yo.transform.position, c = cam.transform.position;
+            rastro.WriteLine(FormattableString.Invariant($"{Time.time:0.000};{capitulos[jugados]};{d.Nivel.Fase};{p.x:0.000};{p.z:0.000};{d.Yo.transform.eulerAngles.y:0.0};{c.x:0.000};{c.y:0.000};{c.z:0.000};{cam.transform.eulerAngles.y:0.0}"));
+        }
+
         static bool enganchado;
 
         static string Estado(NivelZombi n) => string.Join(" ", n.Supervivientes.Select(s =>
