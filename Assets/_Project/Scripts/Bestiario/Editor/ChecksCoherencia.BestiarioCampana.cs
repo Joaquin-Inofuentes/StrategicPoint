@@ -22,6 +22,9 @@ namespace SP.EditorTools
                     int maximo = 0;
                     while (n.Fase != FaseDelNivel.Completado && n.Tiempo < 900f && n.Derrotas < 3)
                     {
+                        // La alarma corta las apariciones: el que guia espera a la segunda bestia antes de seguir (el bot, segun lo rapido que juegue, llegaba antes).
+                        // Con 100 s sin que aparezca sigue igual, y la prueba falla abajo.
+                        n.Automatico = n.Fase == FaseDelNivel.Refugio || vistos.Count >= 2 || n.Tiempo > 100f;
                         n.Paso(0.05f);
                         int vivos = 0;
                         foreach (var e in n.Especiales) if (e is InfectadoDeBestiario b) { vistos.Add(b); if (b.Salud.IsAlive) vivos++; }
