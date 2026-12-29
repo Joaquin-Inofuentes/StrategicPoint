@@ -8,7 +8,7 @@ namespace SP.Zombis
     // agarrado. Como 'lider' (partida automatica) ademas va al objetivo del nivel y lo usa.
     public sealed class BotZombi
     {
-        public const float Vista = 28f, Reaccion = 0.3f;
+        public const float Vista = 28f, Reaccion = 0.3f, CadaMirada = 0.25f;
         public float Error = 2f, TiempoDeReaccion = Reaccion, Rafaga = 0.55f, Empujones = 4f;
 
         // Para un bot que juega desde otra maquina: frena al llegar segun la demora de ida y vuelta, y no puede teletransportarse.
@@ -24,6 +24,13 @@ namespace SP.Zombis
         float proximoCamino, proximaMirada, apuntado, rafaga, pulso, trabado, rumbo;
         Infectado blanco;
         PunteriaDeBot.Error errorDePunteria;
+
+        // El que hace de persona lleva la camara: gira a velocidad humana, no suelta lo que esta usando para mirar otra cosa ni al blanco porque
+        // un pilar lo tape un instante. Sin esto la camara saltaba entre dos rumbos cuadro por medio (video v8, capitulo 3).
+        public const float GiroDePersona = 420f, DeFrente = 12f, EnLaMira = 8f, SegundosDePelea = 0.6f, SegundosSinVerlo = 0.5f;
+        float pelea, sinVerlo;
+        bool usando;
+        bool Persona => SinAtajos;
         Vector3 marca;
 
         public BotZombi(NivelZombi nivel, SupervivienteZombi yo, int semilla)
@@ -38,8 +45,11 @@ namespace SP.Zombis
             if (!yo.Vivo) return c;
             Vector3 pos = yo.transform.position;
             proximaMirada -= dt;
-            if (proximaMirada <= 0f || (blanco != null && !blanco.Salud.IsAlive)) { Mirar(); proximaMirada = 0.25f; }
+            if (proximaMirada <= 0f || (blanco != null && !blanco.Salud.IsAlive)) { Mirar(); proximaMirada = CadaMirada; }
             float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
+            pelea = cerca <= 2f ? SegundosDePelea : pelea - dt;   // a 2 m justos no duda entre pelear y usar
+            bool encima = cerca <= 2f || (Persona && pelea > 0f);
+            float holgura = Persona && usando ? 0.3f : 0f;        // ya lo esta usando: un paso no lo saca de lugar
 
             Vector3 meta = pos;
             bool moverse = false, usar = false, mantener = false;
@@ -58,8 +68,8 @@ namespace SP.Zombis
                     {
                         // El que hace de persona se mueve con el cuerpo de la campana: con 1,3 m frenaba 10 cm afuera del alcance de la puerta.
                         if (SinAtajos && nivel.Fase == FaseDelNivel.Refugio) radio = Mathf.Min(radio, 1f);
-                        if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f || blanco is InfectadoMojon; }
-                        else if (usarlo && (cerca > 2f || blanco is InfectadoMojon || nivel.Fase == FaseDelNivel.Refugio))   // apretados contra la puerta no se la abria nunca
+                        if (Vector3.Distance(Plano(destino), Plano(pos)) > radio + holgura) { meta = destino; moverse = cerca > 5f || blanco is InfectadoMojon; }
+                        else if (usarlo && (!encima || blanco is InfectadoMojon || nivel.Fase == FaseDelNivel.Refugio))   // apretados contra la puerta no se la abria nunca
                             { usar = true; mantener = sostener; mira = mirarA; }
                     }
                 }
@@ -98,22 +108,29 @@ namespace SP.Zombis
             }
             else trabado = 0f;
 
+            float quiere = rumbo;
             if (blanco != null)
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
                 Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
-                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + errorDePunteria.Dar(azar.NextDouble(), Error, dt);
+                quiere = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + errorDePunteria.Dar(azar.NextDouble(), Error, dt);
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > TiempoDeReaccion && rafaga % 0.9f < Rafaga && (!mantener || cerca < 6f) && nivel.Cegado(yo.Jugador) <= 0f
-                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido);
+                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && sinVerlo <= 0f;
             }
             else
             {
                 apuntado = 0f;
-                if (paso.sqrMagnitude > 0.01f) rumbo = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
+                if (paso.sqrMagnitude > 0.01f) quiere = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
                 c.Recargar = yo.Balas < SupervivienteZombi.Cargador / 2;
             }
+            bool miraLoQueUsa = usar && mira != default;
+            if (Persona && miraLoQueUsa) { Vector3 v = mira - pos; quiere = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; c.Disparar = false; }
+            rumbo = Persona ? Mathf.MoveTowardsAngle(rumbo, quiere, GiroDePersona * dt) : quiere;
+            float falta = Mathf.Abs(Mathf.DeltaAngle(rumbo, quiere));
+            if (Persona && falta > EnLaMira) c.Disparar = false;
+            usando = miraLoQueUsa;
             c.Rumbo = rumbo;
             var local = Quaternion.Euler(0f, -rumbo, 0f) * paso;
             c.Mover = new Vector2(local.x, local.z);
@@ -122,9 +139,10 @@ namespace SP.Zombis
             if (usar)
             {
                 if (mantener) c.Usar = true;
-                else { pulso += dt; c.Usar = pulso > 0.45f; if (c.Usar) pulso = 0f; }
+                else { pulso += dt; c.Usar = pulso > 0.45f && !(Persona && miraLoQueUsa && falta > DeFrente); if (c.Usar) pulso = 0f; }
                 // Al usar algo se lo mira: entre dos cosas pegadas gana la que se tiene enfrente.
-                if (mira != default && c.Usar)
+                if (Persona && miraLoQueUsa) { c.Usar &= falta <= DeFrente; c.Mover = Vector2.zero; }   // primero de frente, despues la mano
+                else if (mira != default && c.Usar)
                 {
                     Vector3 v = mira - pos;
                     c.Rumbo = rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
@@ -158,14 +176,16 @@ namespace SP.Zombis
             Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
             // El blanco que ya se tiene sigue, salvo que otro sea claramente mejor (PunteriaDeBot).
             if (Puntuar(anterior, ojos, out float actual) && Vision.Libre(ojos, anterior.transform.position + Vector3.up * anterior.AlturaDeBlanco))
-            { blanco = anterior; mejor = PunteriaDeBot.Umbral(actual); }
+            { blanco = anterior; mejor = PunteriaDeBot.Umbral(actual); sinVerlo = 0f; }
+            else if (Persona && anterior != null && Puntuar(anterior, ojos, out actual) && (sinVerlo += CadaMirada) <= SegundosSinVerlo) { blanco = anterior; mejor = PunteriaDeBot.Umbral(actual); }
+            else sinVerlo = 0f;
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
                 if (inf == anterior || !Puntuar(inf, ojos, out float puntaje)) continue;
                 if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * inf.AlturaDeBlanco)) continue;
-                mejor = puntaje; blanco = inf;
+                mejor = puntaje; blanco = inf; sinVerlo = 0f;
             }
         }
 
