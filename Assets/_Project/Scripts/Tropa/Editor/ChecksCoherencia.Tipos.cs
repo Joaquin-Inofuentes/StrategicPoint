@@ -443,6 +443,39 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Con la regla comun de caidos: 10 s tirado sin decidir nada, levantado vuelve a lo suyo con su conducta, y si nadie va muere como cualquiera.
+        [Coherencia("UNI-TIPO-CAIDA")]
+        static List<string> TipoCaido() => CaiSinDirector(f =>
+        {
+            var tipos = CatalogoDeTropa.Tipos;
+            var a = new Soldier[tipos.Count]; var b = new Soldier[tipos.Count];
+            for (int i = 0; i < tipos.Count; i++)
+            {
+                var bando = i % 2 == 0 ? TeamId.Player : TeamId.Enemy;
+                a[i] = CaiSoldado(bando, new Vector3(i * 80f, 0f, 0f), tipos[i].Clase); b[i] = CaiSoldado(bando, new Vector3(i * 80f, 0f, 80f), tipos[i].Clase);
+            }
+            void Correr(float s) { for (float t = 0f; t < s - 0.001f; t += 0.1f) SP.Ai.WorldSimulationDriver.Step(0.1f); }
+            // Un testigo por bando: sin nadie en pie la partida se da por perdida.
+            CaiSoldado(TeamId.Player, new Vector3(-400f, 0f, 0f)); CaiSoldado(TeamId.Enemy, new Vector3(-800f, 0f, 0f));
+            Correr(1f);
+            var antes = new int[tipos.Count];
+            for (int i = 0; i < tipos.Count; i++) { a[i].Health.TakeDamage(100000, -1); b[i].Health.TakeDamage(100000, -1); antes[i] = SoldadoDeTipo.De(a[i]).Conducta.Decisiones; }
+            Correr(9.5f);
+            for (int i = 0; i < tipos.Count; i++)
+            {
+                if (!SP.Player.Reanimacion.EstaCaido(a[i]) || !SP.Player.Reanimacion.EstaCaido(b[i])) { f.Add($"{tipos[i].Nombre}: a los 9,5 s ya no se lo puede levantar"); continue; }
+                if (SoldadoDeTipo.De(a[i]).Conducta.Decisiones != antes[i]) f.Add($"{tipos[i].Nombre}: decide tirado en el piso");
+                if (!SP.Player.Reanimacion.Ejecutar(a[i])) f.Add($"{tipos[i].Nombre}: no se levanta");
+            }
+            Correr(1f);
+            for (int i = 0; i < tipos.Count; i++)
+            {
+                if (!a[i].Health.IsAlive) f.Add($"{tipos[i].Nombre}: levantado y vuelve a caer solo");
+                else if (SoldadoDeTipo.De(a[i]) == null || !ReferenceEquals(a[i].Brain.Conducta, SoldadoDeTipo.De(a[i]).Conducta)) f.Add($"{tipos[i].Nombre}: levantado sin su conducta");
+                if (!b[i].Health.MuerteDefinitiva) f.Add($"{tipos[i].Nombre}: a los 10,5 s sigue auxiliable");
+            }
+        });
+
         // Los 50 jugados en Play por JugarTipos: en su arena, comprados en una partida de Dominio y entrenados en una de RTS, sin excepciones.
         [Coherencia("UNI-TIPO-JUGADO")]
         static List<string> TipoJugado() => JuzgarTiposJugados(File.Exists(JugarTipos.Registro) ? File.ReadAllLines(JugarTipos.Registro) : new string[0], JugarTipos.Huella());
@@ -461,7 +494,8 @@ namespace SP.EditorTools
                     else if (fila[2] != "OK") f.Add($"{t.Nombre} en {donde}: {fila[2]} ({fila[3]})");
                 }
             foreach (var l in filas.Where(l => l.StartsWith("# excepciones\t") && l != "# excepciones\t0")) f.Add(l.Substring(2));
-            if (!filas.Any(l => l.StartsWith("# excepciones\t"))) f.Add("la partida no llego al final");
+            foreach (var donde in JugarTipos.Lugares) if (!filas.Contains("# termino\t" + donde)) f.Add("la partida no llego al final en " + donde);
+            if (!filas.Any(l => l.StartsWith("# excepciones\t"))) f.Add("el registro no dice si hubo excepciones");
             return f;
         }
 
@@ -471,12 +505,14 @@ namespace SP.EditorTools
             var f = new List<string>();
             var bien = new List<string> { "# huella\tx" };
             foreach (var donde in JugarTipos.Lugares) foreach (var t in CatalogoDeTropa.Tipos) bien.Add($"{donde}\t{t.Clase}\tOK\t-");
+            foreach (var donde in JugarTipos.Lugares) bien.Add("# termino\t" + donde);
             bien.Add("# excepciones\t0");
             if (JuzgarTiposJugados(bien.ToArray(), "x").Count != 0) f.Add("todo jugado y falla");
             if (JuzgarTiposJugados(bien.ToArray(), "y").Count == 0) f.Add("acepta una partida de otra version");
             if (JuzgarTiposJugados(bien.Where((_, i) => i != 60).ToArray(), "x").Count != 1) f.Add("no nota que falta un tipo en un lugar");
             if (JuzgarTiposJugados(bien.Select((l, i) => i == 9 ? l.Replace("OK", "FALLA") : l).ToArray(), "x").Count != 1) f.Add("no nota un tipo que no hizo lo suyo");
             if (JuzgarTiposJugados(bien.Select(l => l.Replace("excepciones\t0", "excepciones\t2")).ToArray(), "x").Count != 1) f.Add("no nota las excepciones");
+            if (JuzgarTiposJugados(bien.Where(l => l != "# termino\trts").ToArray(), "x").Count != 1) f.Add("no nota un lugar sin terminar");
             if (JuzgarTiposJugados(bien.Take(bien.Count - 1).ToArray(), "x").Count == 0) f.Add("no nota que se corto antes de terminar");
             return f;
         }

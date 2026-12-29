@@ -24,8 +24,11 @@ namespace SP.EditorTools
     //   arena    cada uno en su escenario, con lo que solo su conducta logra
     //   dominio  comprados en la tienda por los dos bandos en una partida de Dominio en marcha, peleando por las banderas
     //   rts      entrenados en los edificios de una partida de RTS
-    //   Tools/Linux/unity_cola.sh tipos -nographics -executeMethod SP.EditorTools.JugarTipos.Jugar -tiposjugar [-solo arena,dominio,rts]
-    // El reloj corre a pasos fijos (mas rapido que el real). Una corrida parcial (-solo) no pisa el registro.
+    //   horda    comprados en la misma tienda contra infectados
+    //   XVFB=1 Tools/Linux/unity_cola.sh tipos -executeMethod SP.EditorTools.JugarTipos.Jugar -tiposjugar [-solo arena,dominio,horda,rts] [-desdecero]
+    // Con pantalla virtual: con -nographics el Editor cae (SIGSEGV) en SC_Dominio. El reloj corre a pasos fijos (mas rapido que el real).
+    // El registro se escribe a cada paso: si el Editor cae, la misma orden sigue con los que no tienen fila. Una FALLA queda anotada y no se
+    // reintenta (reintentar hasta que salga seria esconder el azar): para volver a jugar todo, -desdecero u otra version de Tropa.
     public static class JugarTipos
     {
         public const string Registro = "Docs/FASE_TOTAL/tipos_jugados.tsv";
@@ -91,11 +94,40 @@ namespace SP.EditorTools
             if (tipo != LogType.Exception && tipo != LogType.Assert) return;
             if (traza.Contains("UnityEditor.Search.")) return;   // el buscador del Editor, no el juego
             if (excepciones++ == 0) primeraExcepcion = (texto + " @ " + traza).Replace('\n', ' ').Replace('\t', ' ');
+            if (excepciones == 1) Guardar();
+        }
+
+        // Lo que ya tiene fila de esta misma version no se repite.
+        static readonly HashSet<string> jugados = new HashSet<string>(), terminados = new HashSet<string>();
+        static int arranques = 1;
+        static List<FichaDeTropa> Pendientes(string donde) => CatalogoDeTropa.Tipos.Where(t => !jugados.Contains(donde + "\t" + t.Clase)).ToList();
+
+        static void Retomar()
+        {
+            if (Environment.GetCommandLineArgs().Contains("-desdecero") || !File.Exists(Registro)) return;
+            var l = File.ReadAllLines(Registro);
+            if (l.Length == 0 || l[0] != "# huella\t" + Huella()) return;
+            foreach (var x in l.Skip(1))
+            {
+                var c = x.Split('\t');
+                if (c[0] == "# excepciones") { excepciones = int.Parse(c[1]); if (c.Length > 2) primeraExcepcion = c[2]; }
+                else if (c[0] == "# arranques") arranques = int.Parse(c[1]) + 1;
+                else if (c[0] == "# termino") terminados.Add(c[1]);
+                else if (!x.StartsWith("#") && c.Length > 3) { jugados.Add(c[0] + "\t" + c[1]); filas.Append(x + "\n"); }
+            }
+        }
+
+        static void Guardar()
+        {
+            File.WriteAllText(Registro, "# huella\t" + Huella() + "\n# lugar\ttipo\tresultado\tmedido\n" + filas + string.Concat(Lugares.Where(terminados.Contains).Select(x => "# termino\t" + x + "\n"))
+                + "# arranques\t" + arranques + "\n# excepciones\t" + excepciones + (excepciones > 0 ? "\t" + primeraExcepcion : "") + "\n");
         }
 
         static void Anotar(string donde, FichaDeTropa t, bool ok, string detalle)
         {
+            jugados.Add(donde + "\t" + t.Clase);
             filas.Append($"{donde}\t{t.Clase}\t{(ok ? "OK" : "FALLA")}\t{detalle.Replace('\t', ' ')}\n");
+            Guardar();
             Debug.Log($"[JugarTipos] {donde} {t.Clase} {(ok ? "OK" : "FALLA")} {detalle}");
         }
 
@@ -103,13 +135,16 @@ namespace SP.EditorTools
         {
             Time.captureDeltaTime = Dt;
             Application.runInBackground = true;
-            if (Toca("arena")) yield return Arenas();
-            if (Toca("dominio")) yield return Dominio();
-            if (Toca("horda")) yield return Horda();
-            if (Toca("rts")) yield return Rts();
+            Retomar();
+            Guardar();
+            foreach (var (lugar, jugar) in new (string, Func<IEnumerator>)[] { ("arena", Arenas), ("dominio", Dominio), ("horda", Horda), ("rts", Rts) })
+            {
+                if (!Toca(lugar)) continue;
+                if (Pendientes(lugar).Count > 0) yield return jugar();
+                if (Pendientes(lugar).Count == 0) terminados.Add(lugar);
+                Guardar();
+            }
             Debug.Log($"[JugarTipos] fin, excepciones {excepciones} {primeraExcepcion}\n{filas}");
-            if (Argumento("-solo") == null)
-                File.WriteAllText(Registro, "# huella\t" + Huella() + "\n# lugar\ttipo\tresultado\tmedido\n" + filas + "# excepciones\t" + excepciones + (excepciones > 0 ? "\t" + primeraExcepcion : "") + "\n");
             EditorApplication.update -= Avanzar;
             EditorApplication.Exit(excepciones == 0 && !filas.ToString().Contains("\tFALLA\t") ? 0 : 1);
         }
@@ -117,7 +152,7 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ arena
         static IEnumerator Arenas()
         {
-            foreach (var t in CatalogoDeTropa.Tipos)
+            foreach (var t in Pendientes("arena"))
             {
                 var escena = SceneManager.CreateScene("Arena_" + t.Clase);
                 var previa = SceneManager.GetActiveScene();
@@ -201,7 +236,7 @@ namespace SP.EditorTools
             const int Rondas = 4;
             var medido = new Dictionary<ClaseDeTropa, (int decisiones, string estados)>();
             var original = new Dictionary<ClaseDeTropa, bool>();
-            IReadOnlyList<FichaDeTropa> tipos = CatalogoDeTropa.Tipos;
+            IReadOnlyList<FichaDeTropa> tipos = Pendientes("dominio");
             for (int ronda = 1; ronda <= Rondas && tipos.Count > 0; ronda++)
             {
             bool ultima = ronda == Rondas;
@@ -216,10 +251,11 @@ namespace SP.EditorTools
                 var comprados = new List<(FichaDeTropa t, TeamId bando)>();
                 for (int i = 0; i < PorBando * 2 && desde + i < tipos.Count; i++)
                 {
-                    var t = tipos[desde + i]; var bando = (i + ronda) % 2 == 1 ? TeamId.Player : TeamId.Enemy;
+                    var t = tipos[desde + i]; // Las minas del Zapador son siempre del rival: el Desminador juega del lado propio.
+                    var bando = (i + ronda) % 2 == 1 || t.Clase == ClaseDeTropa.Desminador ? TeamId.Player : TeamId.Enemy;
                     for (int k = 0; k < 4000 && d.Economia.Creditos(bando) < t.Valor; k++) d.Economia.PremiarBaja(bando, TipoDeBaja.Vehiculo);
                     var r = d.Tienda.Comprar(bando, CatalogoDeUnidades.De(t.Clase), centro);
-                    if (r == ResultadoDeCompra.TopeDeSoldados)   // el cupo depende de las banderas: si a un bando no le entra, lo compra el otro
+                    if (r == ResultadoDeCompra.TopeDeSoldados && t.Clase != ClaseDeTropa.Desminador)   // el cupo depende de las banderas: si a un bando no le entra, lo compra el otro
                     {
                         bando = bando == TeamId.Player ? TeamId.Enemy : TeamId.Player;
                         for (int k = 0; k < 4000 && d.Economia.Creditos(bando) < t.Valor; k++) d.Economia.PremiarBaja(bando, TipoDeBaja.Vehiculo);
@@ -228,7 +264,6 @@ namespace SP.EditorTools
                     if (r == ResultadoDeCompra.Ok) comprados.Add((t, bando)); else if (ultima) Anotar("dominio", t, false, "compra: " + r); else faltan.Add(t);
                 }
                 Vehiculos(d, centro);
-                if (comprados.Any(c => c.t.Clase == ClaseDeTropa.Desminador)) Minas(centro);
                 var cuerpos = new Dictionary<ClaseDeTropa, Soldier>();
                 var vistos = new HashSet<int>();
                 float recompra = 10f;
@@ -242,8 +277,12 @@ namespace SP.EditorTools
                         if (vistos.Add(u.Soldado.Id))
                         {
                             cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
-                            u.Soldado.transform.position = Lugar(centro, u.Bando, 3 + n, 18f) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
+                            // Estos dos trabajan en la retaguardia; los demas, en la linea.
+                            bool atras = c == ClaseDeTropa.Desminador || c == ClaseDeTropa.PilotoDerribado;
+                            u.Soldado.transform.position = (atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
+                            if (c == ClaseDeTropa.Desminador) Minas(u.Soldado.transform.position);
+                            if (c == ClaseDeTropa.PilotoDerribado) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 2 / 5, -1);   // cayo con su aparato: llega herido
                         }
                         var v = SoldadoDeTipo.De(u.Soldado);
                         if (v == null || cuerpos[c] != u.Soldado) continue;
@@ -260,7 +299,6 @@ namespace SP.EditorTools
                             if (cuerpos.TryGetValue(t.Clase, out var c) && (c == null || c.Clase != t.Clase || !c.Health.IsAlive) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
                                 d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f));
                         Vehiculos(d, centro);
-                        if (comprados.Any(c => c.t.Clase == ClaseDeTropa.Desminador)) Minas(centro);
                         foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                             if (d.Tienda.Unidades.Count(u => u.Bando == bando && u.Tipo == TipoDeCompra.Fusilero && u.Viva) < 3)
                             {
@@ -282,10 +320,10 @@ namespace SP.EditorTools
             }
         }
 
-        // Dos minas del Zapador rival detras de la linea propia: el trabajo del Desminador.
-        static void Minas(Vector3 centro)
+        // El campo minado del Zapador rival, a 5 m del Desminador: que haya algo que desactivar no puede depender de la suerte.
+        static void Minas(Vector3 el)
         {
-            for (int i = SP.Enemigos.MinaDeZapador.Vigentes; i < 2; i++) SP.Enemigos.MinaDeZapador.Crear(Lugar(centro, TeamId.Player, 10 + i * 4, 22f), -1);
+            for (int i = SP.Enemigos.MinaDeZapador.Vigentes; i < 2; i++) SP.Enemigos.MinaDeZapador.Crear(UnityEngine.AI.NavMesh.SamplePosition(el + new Vector3(i * 10f - 5f, -SoldierMotor.PivoteSobrePiso, 0f), out var h, 4f, UnityEngine.AI.NavMesh.AllAreas) ? h.position : el, -1);
         }
 
         // Un ligero danado y con tripulacion por bando, cerca de la bandera: a quien romper o reparar.
@@ -332,8 +370,8 @@ namespace SP.EditorTools
             SP.Horda.HordaActiva.Elegir("SC_Dominio");
             yield return Cargar("SC_Dominio");
             var d = SP.Horda.HordaDirector.Activo;
-            if (d == null) { foreach (var t in CatalogoDeTropa.Tipos) Anotar("horda", t, false, "no arranco la horda"); yield break; }
-            var tipos = CatalogoDeTropa.Tipos;
+            if (d == null) { foreach (var t in Pendientes("horda")) Anotar("horda", t, false, "no arranco la horda"); yield break; }
+            var tipos = Pendientes("horda");
             const int Tanda = 6;   // con un solo puesto el cupo de la Horda es menor
             var centro = d.PosicionDe(ReglasDeDominio.BanderaA);
             for (int desde = 0; desde < tipos.Count; desde += Tanda)
@@ -394,12 +432,12 @@ namespace SP.EditorTools
             var ayuda = new RtsIA(d, yo, 1);
             foreach (var e in new[] { TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, TipoDeEdificio.Fabrica })
                 if (d.Buscar(yo, e) == null) d.CrearEdificio(yo, e, ayuda.Sitio(e, 6f) ?? Vector3.zero, true);
-            var faltan = CatalogoDeTropa.Tipos.ToList();
+            var faltan = Pendientes("rts"); int pedidosEnTotal = faltan.Count; var esperados = faltan.ToList();
             var pedidos = new Dictionary<ClaseDeTropa, float>();
             var mirando = new Dictionary<ClaseDeTropa, RtsUnidad>();
             float rival = 0f;
             var medido = new Dictionary<ClaseDeTropa, int>();
-            for (float s = 0f; s < 600f && medido.Values.Count(n => n > 40) < CatalogoDeTropa.Tipos.Count; s += Time.deltaTime)
+            for (float s = 0f; s < 600f && medido.Values.Count(n => n > 40) < pedidosEnTotal; s += Time.deltaTime)
             {
                 b.Chatarra = b.Combustible = 9999;
                 foreach (var t in faltan.ToArray())
@@ -438,7 +476,7 @@ namespace SP.EditorTools
                 }
                 yield return null;
             }
-            foreach (var t in CatalogoDeTropa.Tipos)
+            foreach (var t in esperados)
             {
                 bool salio = mirando.ContainsKey(t.Clase); medido.TryGetValue(t.Clase, out var n);
                 Anotar("rts", t, salio && n > 0, d.Terminada ? "la partida termino antes: " + d.MotivoDeFin : salio ? $"entrenado en {RtsCatalogo.ProductorDe(t.Familia)}, mando {n} cuadros" : "no salio del edificio");
