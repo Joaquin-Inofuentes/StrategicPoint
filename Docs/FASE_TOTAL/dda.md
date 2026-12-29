@@ -146,7 +146,7 @@ Nivel fijado en +1, 10 semillas, vida media (entre paréntesis, con la adaptativ
 
 ### BANDA: mover el objetivo
 
-`VidaBuscada` y `VidaDeRespiro` en 0,60 (centro de la banda), 90 partidas prendidas: las partidas en banda bajan de 55 a 38 de 90. Nivel 3 medio pasa de vida 0,70 a 0,31. Solo mejora Dominio experto (4 → 9 de 10).
+`VidaBuscada` y `VidaDeRespiro` en 0,60 (centro de la banda), 90 partidas prendidas: las partidas en banda bajan de 55 a 38 de 90. Nivel 3 medio pasa de vida 0,70 a 0,31. Solo mejora Dominio experto (4 → 9 de 10). Con 0,70 bajan a 46 de 90: ayuda a Nivel 3 medio (6 → 7) y a Dominio experto (4 → 5) y empeora Operación novato (7 → 4) y Nivel 3 experto (5 → 3). Con estos tres objetivos (0,80, 0,70 y 0,60) el mejor es el actual.
 
 Si cada celda pudiera centrar su media donde quisiera sin cambiar su dispersión (ventana de 0,40 deslizante sobre la tabla oficial), el máximo sería 10/9/9 en Nivel 3, 8/9/7 en Operación y 8/7/9 en Dominio (novato/medio/experto): 7 de 9 celdas llegan a 8. Es un análisis de los datos medidos, no una demostración: la dispersión puede cambiar con los parámetros.
 
