@@ -13,7 +13,8 @@ namespace SP.Tropa
         public const float SegundosDeDespedida = 1.2f;   // entre la muerte y retirar el cuerpo
     }
 
-    // Caidos de una partida con reclutas (Dominio, Bandera y RTS): 10 s auxiliables y despues muerte definitiva. La misma regla para los dos bandos.
+    // Caidos de una partida: 10 s auxiliables y despues muerte definitiva. La misma regla para los dos bandos y en todos los modos. La crean Dominio
+    // (con Bandera y Horda), RTS y CaidasDeCampana (todo lo demas).
     // No sabe de pantalla: avisa por eventos. Decide quien tiene la autoridad.
     public sealed class CaidasDeTropa
     {
@@ -38,13 +39,21 @@ namespace SP.Tropa
             this.retirar = retirar ?? FabricaDeSoldados.Retirar;
         }
 
-        public void Caer(Soldier s)
+        // 'resta': lo que le quedaba al guardar la partida.
+        public void Caer(Soldier s, float resta = ReglasDeCaida.SegundosCaido)
         {
             if (s == null || s.Health == null || s.Health.IsAlive || s.Health.MuerteDefinitiva) return;
-            foreach (var c in caidos) if (c.Quien == s) return;
-            s.RestoDeCaida = ReglasDeCaida.SegundosCaido;
+            for (int i = 0; i < caidos.Count; i++)
+            {
+                if (caidos[i].Quien != s) continue;
+                if (!caidos[i].Muerto) return;
+                sueltos.Push(caidos[i]); caidos.RemoveAt(i);   // murio, volvio en un punto de control y cayo de nuevo
+                break;
+            }
+            resta = Mathf.Clamp(resta, 0f, ReglasDeCaida.SegundosCaido);
+            s.RestoDeCaida = resta;
             var ficha = sueltos.Count > 0 ? sueltos.Pop() : new Caido();
-            ficha.Quien = s; ficha.Resta = ReglasDeCaida.SegundosCaido; ficha.Muerto = false;
+            ficha.Quien = s; ficha.Resta = resta; ficha.Muerto = false;
             caidos.Add(ficha);
         }
 
@@ -57,10 +66,11 @@ namespace SP.Tropa
                 var c = caidos[i];
                 var s = c.Quien;
                 if (s == null || s.Health == null) { caidos.RemoveAt(i); continue; }
-                if (!c.Muerto && s.Health.IsAlive)
+                if (s.Health.IsAlive)
                 {
                     caidos.RemoveAt(i);
                     sueltos.Push(c);
+                    if (c.Muerto) continue;   // lo repuso un punto de control
                     s.RestoDeCaida = -1f;
                     Levantado?.Invoke(s);
                     continue;
@@ -85,8 +95,11 @@ namespace SP.Tropa
             c.Quien.Health.MorirDeVerdad();
             Muertos++;
             MurioDeVerdad?.Invoke(c.Quien);
-            AlguienMurioDeVerdad?.Invoke(c.Quien);
+            Anunciar(c.Quien);
         }
+
+        // El invitado no lleva relojes: cuando el anfitrion le dice que alguien murio, avisa igual.
+        public static void Anunciar(Soldier s) => AlguienMurioDeVerdad?.Invoke(s);
 
         // Ronda nueva: los que seguian tirados se van ya.
         public void RetirarTodos()
@@ -104,5 +117,10 @@ namespace SP.Tropa
         }
 
         public void Olvidar() => caidos.Clear();
+
+        public void Soltar(Soldier s)
+        {
+            for (int i = caidos.Count - 1; i >= 0; i--) if (caidos[i].Quien == s) { sueltos.Push(caidos[i]); caidos.RemoveAt(i); }
+        }
     }
 }

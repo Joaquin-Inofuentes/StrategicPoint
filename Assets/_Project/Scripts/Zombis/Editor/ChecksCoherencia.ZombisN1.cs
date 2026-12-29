@@ -91,12 +91,19 @@ namespace SP.EditorTools
             for (int i = 0; i < 200 && !a.EnPie; i++) n.Paso(0.05f);
             if (!a.EnPie || n.Reanimados != 1) return "los bots no reanimaron";
             if (a.Salud.Current != SupervivienteZombi.VidaAlReanimar) return "vida al reanimar " + a.Salud.Current;
-            for (int caida = 0; caida < 2; caida++)
+            // Antes media "a la tercera caida muere en el acto" (45 s de desangre, la mitad la segunda vez). Hoy rige la regla de todos los modos:
+            // cada caida, sea la que sea, da 10 s de auxilio y despues muere.
+            for (int caida = 2; caida <= 4; caida++)
             {
                 a.Salud.TakeDamage(500, -1); a.Paso(0.05f);
-                if (caida == 0) a.Reanimar(99f);
+                if (a.Estado != EstadoDeSuperviviente.Caido) return $"caida {caida}: {a.Estado}";
+                for (int i = 0; i < 190; i++) a.Paso(0.05f);   // 9,5 s
+                if (a.Estado != EstadoDeSuperviviente.Caido) return $"caida {caida}: a los 9,5 s ya no se lo puede levantar";
+                if (caida < 4) { a.Reanimar(99f); a.Paso(0.05f); if (!a.EnPie) return $"caida {caida}: no se levanta a los 9,5 s"; }
             }
-            if (a.Estado != EstadoDeSuperviviente.Muerto) return "la tercera caida no mato: " + a.Estado;
+            for (int i = 0; i < 14; i++) a.Paso(0.05f);   // 10,2 s
+            if (a.Estado != EstadoDeSuperviviente.Muerto) return "a los 10 s sin auxilio no murio: " + a.Estado;
+            if (a.Reanimar(99f)) return "muerto y lo reanimaron";
             foreach (var s in n.Supervivientes) { if (s.Vivo) { s.Salud.TakeDamage(500, -1); } }
             Comandar(0, default, n, 0.1f);
             if (n.Fase != FaseDelNivel.Derrota) return "todos caidos y no es derrota: " + n.Fase;

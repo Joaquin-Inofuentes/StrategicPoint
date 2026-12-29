@@ -8,7 +8,8 @@ namespace SP.Zombis
     public enum EstadoDeSuperviviente { EnPie, Caido, Muerto }
 
     // Superviviente: obedece el ComandoDeJugador de la sesion (nunca lee teclas), venga de una persona o de un bot. Disparo instantaneo,
-    // recarga, empujon, botiquin y caida: caido se puede reanimar; la tercera caida seguida mata. En el prototipo se levanta solo.
+    // recarga, empujon, botiquin y caida: caido se puede reanimar durante 10 s, y despues muere hasta el rescate (la regla de todos los modos,
+    // ReglasDeCaida). En el prototipo se levanta solo.
     // Con la escuadra de campana el cuerpo lo pone un Soldier (ver SupervivienteZombi.Soldado): aca quedan solo las reglas del capitulo.
     [RequireComponent(typeof(Health))]
     public sealed partial class SupervivienteZombi : MonoBehaviour
@@ -16,8 +17,8 @@ namespace SP.Zombis
         public const int PrimerId = 2000000;
         public const float Velocidad = 5f, AlturaDeOjos = 0.6f, Cadencia = 0.12f, CadenciaCaido = 0.45f, SegundosCaido = 5f;
         public const int DanoPorTiro = 34, VidaMaxima = 100, Cargador = 30, ReservaMaxima = 240;
-        public const float SegundosDeRecarga = 1.8f, SegundosDeDesangre = 45f, SegundosDeReanimar = 4f, SegundosDeBotiquin = 2.5f, SegundosEntreEmpujones = 0.8f;
-        public const int VidaAlReanimar = 40, CaidasAntesDeMorir = 2, CuraDeBotiquin = 70;
+        public const float SegundosDeRecarga = 1.8f, SegundosDeDesangre = SP.Tropa.ReglasDeCaida.SegundosCaido, SegundosDeReanimar = 4f, SegundosDeBotiquin = 2.5f, SegundosEntreEmpujones = 0.8f;
+        public const int VidaAlReanimar = 40, CuraDeBotiquin = 70;
 
         public int Jugador = IdsDeJugador.Local;
         public string Nombre = "Ines";
@@ -121,6 +122,7 @@ namespace SP.Zombis
         {
             if (Estado != EstadoDeSuperviviente.Caido) return false;
             Reanimacion += dt * 2f;   // el doble porque sin ayuda baja a la misma velocidad
+            if (EsSoldado) Cuerpo.Auxilio = SP.Tropa.ReglasDeCaida.SegundosDeAuxilio;   // el reloj comun lo espera
             if (Reanimacion < SegundosDeReanimar) return false;
             Reanimacion = 0f;
             if (EsSoldado) { LevantarSoldado(VidaAlReanimar / (float)VidaMaxima); return true; }   // en el proximo Paso se lo ve en pie, venga de quien venga el auxilio
@@ -186,10 +188,9 @@ namespace SP.Zombis
         void Caer()
         {
             AgarradoPor = null; Curando = 0f; Recargando = 0f;
-            if (Caidas >= CaidasAntesDeMorir) { Estado = EstadoDeSuperviviente.Muerto; return; }
             Caidas++;
             Estado = EstadoDeSuperviviente.Caido;
-            Desangre = SegundosDeDesangre / Caidas;
+            Desangre = SegundosDeDesangre;   // cada caida cuenta entera, como en los demas modos
             Reanimacion = 0f;
         }
 

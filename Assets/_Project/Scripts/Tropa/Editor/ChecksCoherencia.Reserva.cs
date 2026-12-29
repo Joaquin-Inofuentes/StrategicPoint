@@ -37,7 +37,7 @@ namespace SP.EditorTools
                     usado.Weapon.ReponerGranadas(0);
                     usado.Weapon.Loadout.Clear();
                     usado.Motor.FactorDeBuff = 0.5f;
-                    usado.Encarcelado = true; usado.Auxilio = 3f; usado.RestoDeCaida = 4f; usado.DtLodPendiente = 1f;
+                    usado.Encarcelado = true; usado.Estabilizado = true; usado.Auxilio = 3f; usado.RestoDeCaida = 4f; usado.DtLodPendiente = 1f;
                     usado.Weapon.enabled = false;
                     var colisionador = usado.GetComponentInChildren<Collider>();
                     if (colisionador != null) colisionador.enabled = false;
@@ -64,7 +64,7 @@ namespace SP.EditorTools
                     if (!ActorRegistry.All.Contains(reusado) || ActorRegistry.FindById(reusado.Id) != reusado) f.Add($"{bando}: no esta registrado");
                     if (!reusado.Health.IsAlive || reusado.Health.MuerteDefinitiva || reusado.Health.Current != 90) f.Add($"{bando}: vida {reusado.Health.Current}, muerto {reusado.Health.MuerteDefinitiva}");
                     if (reusado.Brain.IsPossessedByPlayer || reusado.Brain.Pasivo || reusado.Brain.CurrentOrderDestination.HasValue) f.Add($"{bando}: la IA recuerda posesion, orden o pasividad");
-                    if (reusado.Encarcelado || reusado.Auxilio != 0f || reusado.RestoDeCaida != -1f) f.Add($"{bando}: recuerda la caida");
+                    if (reusado.Encarcelado || reusado.Estabilizado || reusado.Auxilio != 0f || reusado.RestoDeCaida != -1f) f.Add($"{bando}: recuerda la caida");
                     if (reusado.transform.Find("CascoDeObra") != null) f.Add($"{bando}: trae el casco del anterior");
                     if (Quaternion.Angle(reusado.transform.GetChild(0).localRotation, giro) > 1f) f.Add($"{bando}: el cuerpo quedo en la pose del muerto");
                     if (reusado.Health.ActorId != reusado.Id) f.Add($"{bando}: la vida quedo con el numero del anterior");

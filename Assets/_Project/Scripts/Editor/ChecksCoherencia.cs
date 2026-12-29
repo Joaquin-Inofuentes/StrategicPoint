@@ -83,12 +83,13 @@ namespace SP.EditorTools
             var tiempos = new StringBuilder("id\tms\n");
             int total = 0, mal = 0, salteadas = 0;
             bool enPlay = false;
+            SessionState.EraseString(CaidaClave + "ids");
             foreach (var x in Todas())
             {
                 if (!x.Key.Id.StartsWith(filtro, StringComparison.OrdinalIgnoreCase)) continue;
                 if (lentas.Contains(x.Key.Id.Split(' ')[0])) { salteadas++; continue; }
                 // Necesita el juego en marcha (los NavMeshAgent no caminan fuera de Play): queda para el final y ella cierra.
-                if (Application.isBatchMode && CtfDiferir(x.Key.Id)) { enPlay = true; continue; }
+                if (Application.isBatchMode && (CtfDiferir(x.Key.Id) || CaidaDiferir(x.Key.Id))) { enPlay = true; continue; }
                 // Cada comprobacion arranca en una escena vacia: no hereda objetos de la anterior.
                 if (Application.isBatchMode) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var reloj = System.Diagnostics.Stopwatch.StartNew();
@@ -104,7 +105,8 @@ namespace SP.EditorTools
             {
                 Directory.CreateDirectory("Logs");
                 File.WriteAllText(ArchivoDeTiempos, tiempos.ToString());
-                CtfEmpezarEnPlay(total, mal, informe.ToString());
+                if (salteadas > 0) Debug.Log("[Coherencia] salteadas " + salteadas + " lentas");
+                if (ctfPendientes.Count > 0) CtfEmpezarEnPlay(total, mal, informe.ToString()); else CaidaEmpezarEnPlay(total, mal, informe.ToString());
                 return;
             }
             if (total == 0) { mal = 1; informe.AppendLine("FALLA no se encontro ninguna comprobacion"); }

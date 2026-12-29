@@ -728,7 +728,7 @@ namespace SP.Player
 
             if (sub == 1) // YO DEMUELO
             {
-                if (yo == null || yo.Role != RoleType.Assault) { RejectOrder("SOLO EL ASALTO DEMUELE"); return false; }
+                if (!SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault)) { RejectOrder("SOLO EL ASALTO DEMUELE"); return false; }
                 if (!yo.TryGetComponent<DemoledorAsalto>(out var d)) d = yo.gameObject.AddComponent<DemoledorAsalto>();
                 if (!d.IniciarComoJugador(marcador, out motivo)) { RejectOrder(motivo); return false; }
                 Avisar("QUEDATE QUIETO Y AGACHADO");
@@ -738,7 +738,7 @@ namespace SP.Player
             // ASALTO DEMUELE: el soldado de asalto libre va, se agacha 4 s y lo vuela.
             Soldier asalto = null;
             foreach (var s in DestinatariosDeOrden())
-                if (s.Role == RoleType.Assault) { asalto = s; break; }
+                if (SP.Interaction.RolRequerido.Cumple(s, RoleType.Assault)) { asalto = s; break; }
             if (asalto == null) { RejectOrder(yo != null && yo.Role == RoleType.Assault ? "VOS SOS EL ASALTO: USÁ YO DEMUELO" : "NO HAY UN ASALTO LIBRE"); return false; }
             if (!asalto.TryGetComponent<DemoledorAsalto>(out var dem)) dem = asalto.gameObject.AddComponent<DemoledorAsalto>();
             if (!dem.IniciarComoAliado(marcador, out motivo)) { RejectOrder(motivo); return false; }

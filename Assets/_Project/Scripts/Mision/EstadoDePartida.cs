@@ -12,6 +12,7 @@ namespace SP.Mision
     // Este evaluador corre siempre (WorldSimulationDriver.Step, el camino que comparten el juego y la suite) y mira la escuadra entera:
     //   - con algun aliado vivo no hace nada;
     //   - con TODOS caidos y enemigos cerca (accion): derrota a los 2 s;
+    //   - con TODOS muertos de verdad (10 s sin auxilio, CaidasDeCampana): derrota a los 2 s, haya o no enemigos;
     //   - con TODOS caidos y calma (ningun enemigo vivo a menos de RadioDeAccion de un caido): cuenta de 4 s y reviven a mitad de vida.
     // Si la accion vuelve durante la cuenta, la cuenta se reinicia y rige la regla de derrota.
     public enum CausaDeDerrota
@@ -53,19 +54,19 @@ namespace SP.Mision
             if (SP.Dominio.DominioDirector.Activo != null) return;   // Dominio: hay refuerzos y relevo gratis, caer no termina la partida
             if (SP.Zombis.SalNegraDirector.Activo != null) return;       // Sal Negra: el grupo caido vuelve al ultimo refugio (NivelZombi)
             if (MisionDirector.Activo && (MisionDirector.Instancia.Fase == FaseDeMision.Victoria || MisionDirector.Instancia.Fase == FaseDeMision.Derrota)) return;
-            int vivos = 0, caidos = 0;
+            int vivos = 0, caidos = 0, auxiliables = 0;
             var todos = ActorRegistry.All;
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
                 if (!CuentaComoEscuadra(s)) continue;
-                if (s.Health.IsAlive) vivos++; else caidos++;
+                if (s.Health.IsAlive) vivos++; else { caidos++; if (!s.Health.MuerteDefinitiva) auxiliables++; }
             }
             if (vivos > 0 || caidos == 0) { SinVivos = 0f; CalmaAcumulada = 0f; avisoDeCuenta = false; Perdio = false; return; }   // al reintentar hay vivos otra vez: se rearma
             if (Perdio) return;
 
             SinVivos += dt;
-            if (HayAccion(todos))
+            if (auxiliables == 0 || HayAccion(todos))   // muertos de verdad: no hay calma que los levante
             {
                 CalmaAcumulada = 0f;
                 avisoDeCuenta = false;
@@ -101,7 +102,7 @@ namespace SP.Mision
             {
                 var s = todos[i];
                 if (!CuentaComoEscuadra(s) || s.Health.IsAlive) continue;
-                SP.Player.Reanimacion.Ejecutar(s, FraccionAlRevivir);   // ronda 13: camino unico
+                if (!SP.Player.Reanimacion.Ejecutar(s, FraccionAlRevivir)) continue;   // ronda 13: camino unico; el que murio de verdad no vuelve
                 EventBus.Instance.Publish(new HealedEvent(s.Id, s.Health.Current, s.Health.Current));
                 n++;
             }
