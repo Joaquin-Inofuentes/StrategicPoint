@@ -22,6 +22,7 @@ namespace SP.Zombis.Olas
         float proximoCamino, proximaMirada, apuntado, rafaga, pulso, rumbo, trabado;
         Vector3 marca;
         Infectado blanco;
+        PunteriaDeBot.Error errorDePunteria;
 
         public BotDeOlas(ArenaDeOlas arena, SupervivienteZombi yo, int semilla)
         {
@@ -95,7 +96,7 @@ namespace SP.Zombis.Olas
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
                 Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
-                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + errorDePunteria.Dar(azar.NextDouble(), Punteria, dt);
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
@@ -120,25 +121,36 @@ namespace SP.Zombis.Olas
 
         static Vector3 Plano(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
+        // Lo que vale un infectado como blanco (menor = mejor); false si no se le tira. No mira la linea de tiro.
+        bool Puntuar(Infectado inf, Vector3 ojos, out float puntaje)
+        {
+            puntaje = 0f;
+            if (inf == null || !inf.Salud.IsAlive || inf.Ignorable && !SP.Bestiario.BestiarioEnOlas.SombraTirable(inf)) return false;
+            float d = Vector3.Distance(inf.transform.position, ojos);
+            if (d > Vista) return false;
+            puntaje = d;
+            if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
+            else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
+            else if (inf is JefeDeOlas) puntaje = d * 0.8f;
+            else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
+            else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
+            if (inf.Ignorable) puntaje += 100f;   // primero lo que se ve bien
+            return true;
+        }
+
         void Mirar()
         {
-            blanco = null;
+            var anterior = blanco; blanco = null;
             float mejor = float.MaxValue;
             Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            // El blanco que ya se tiene sigue, salvo que otro sea claramente mejor (PunteriaDeBot).
+            if (Puntuar(anterior, ojos, out float actual) && Vision.Libre(ojos, anterior.transform.position + Vector3.up * anterior.AlturaDeBlanco))
+            { blanco = anterior; mejor = PunteriaDeBot.Umbral(actual); }
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
-                if (!inf.Salud.IsAlive || inf.Ignorable && !SP.Bestiario.BestiarioEnOlas.SombraTirable(inf)) continue;
-                float d = Vector3.Distance(inf.transform.position, ojos);
-                if (d > Vista) continue;
-                float puntaje = d;
-                if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
-                else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
-                else if (inf is JefeDeOlas) puntaje = d * 0.8f;
-                else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
-                else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
-                if (inf.Ignorable) puntaje += 100f;   // primero lo que se ve bien
+                if (inf == anterior || !Puntuar(inf, ojos, out float puntaje)) continue;
                 if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * inf.AlturaDeBlanco)) continue;
                 mejor = puntaje; blanco = inf;
             }
