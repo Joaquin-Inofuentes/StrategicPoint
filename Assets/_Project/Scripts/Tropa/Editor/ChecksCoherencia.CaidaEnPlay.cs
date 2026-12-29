@@ -76,11 +76,8 @@ namespace SP.EditorTools
         }
 
         // Operacion guarda su punto de control de prueba en Registros/Partidas, que esta versionado: queda como estaba.
-        // La letra de respaldo de TextMesh Pro se guarda sola al jugar: tambien.
         static void CaidaPartidas(bool reponer)
         {
-            const string letra = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset", suCopia = "Logs/coh_caida_letra.asset";
-            if (File.Exists(reponer ? suCopia : letra)) File.Copy(reponer ? suCopia : letra, reponer ? letra : suCopia, true);
             string donde = Path.Combine(SesionLog.Carpeta, "Partidas"), copia = "Logs/coh_caida_partidas";
             var (de, a) = reponer ? (copia, donde) : (donde, copia);
             if (!Directory.Exists(de)) return;

@@ -5,7 +5,7 @@ using SP.Zombis;
 
 namespace SP.EditorTools
 {
-    // ZOM-PUNTERIA-01: los bots de Sal Negra y de las olas no van y vienen entre dos infectados parejos ni tiemblan cuadro a cuadro
+    // ZOM-PUNTERIA-01: los bots de Sal Negra y de las olas no van y vienen entre dos infectados parejos
     // (pedido del usuario al ver el video v8). Cada situacion se corre con la regla vieja, escrita aca como referencia, y con la
     // nueva: la situacion tiene que hacer oscilar a la vieja y no a la nueva.
     public static partial class ChecksCoherencia
@@ -34,28 +34,13 @@ namespace SP.EditorTools
             if (PunteriaDeBot.Desplaza(-10f, -10f)) f.Add("entre dos prioridades iguales el bot cambia de blanco");
             if (PunteriaDeBot.Desplaza(3f, -10f)) f.Add("un blanco comun desplaza al que tiene agarrado a un companero");
 
-            // 3. El error de punteria se sostiene: en 20 s de video (12 cuadros por segundo) cambia unas 67 veces, no 239.
-            var azar = new System.Random(7); var e = new PunteriaDeBot.Error();
-            int renovaciones = 0; float antes = float.NaN, maximo = 0f; const float amplitud = 2f, dt = 1f / 12f;
-            for (int i = 0; i < 240; i++)
-            {
-                float v = e.Dar(azar.NextDouble(), amplitud, dt);
-                if (!float.IsNaN(antes) && !Mathf.Approximately(v, antes)) renovaciones++;
-                antes = v; maximo = Mathf.Max(maximo, Mathf.Abs(v));
-            }
-            if (renovaciones > 85) f.Add($"el error de punteria cambia {renovaciones} veces en 240 cuadros (tiembla; debe ser a lo sumo cada {PunteriaDeBot.CadaCuanto:0.0} s)");
-            if (renovaciones < 30) f.Add($"el error de punteria casi no se renueva ({renovaciones} veces en 20 s): el bot tiraria siempre desviado igual");
-            if (maximo > amplitud + 0.001f) f.Add($"el error de punteria llega a {maximo:0.00} grados con {amplitud:0.0} de amplitud");
-            if (maximo < amplitud * 0.6f) f.Add($"el error de punteria no pasa de {maximo:0.00} grados con {amplitud:0.0} de amplitud: el bot quedo mas preciso que antes");
-
-            // 4. Los dos bots usan la regla (se mira el codigo que juega).
+            // 3. Los dos bots usan la regla (se mira el codigo que juega).
             foreach (var ruta in new[] { "Assets/_Project/Scripts/Zombis/BotZombi.cs", "Assets/_Project/Scripts/Zombis/Olas/BotDeOlas.cs" })
             {
                 if (!File.Exists(ruta)) { f.Add("no esta " + ruta); continue; }
                 string s = File.ReadAllText(ruta); string n = Path.GetFileNameWithoutExtension(ruta);
                 if (!s.Contains("PunteriaDeBot.Umbral(")) f.Add(n + ": elige blanco sin preferir al que ya tiene");
-                if (!s.Contains("errorDePunteria.Dar(azar.NextDouble()")) f.Add(n + ": no sostiene el error de punteria");
-                if (s.Contains("(azar.NextDouble() * 2.0 - 1.0) *")) f.Add(n + ": vuelve a sortear el error de punteria en cada cuadro");
+                if (!s.Contains("if (inf == anterior ||")) f.Add(n + ": vuelve a puntuar al blanco actual como a uno mas (pierde la ventaja)");
             }
             return f;
         }

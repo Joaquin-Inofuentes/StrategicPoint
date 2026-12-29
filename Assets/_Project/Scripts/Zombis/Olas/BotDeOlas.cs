@@ -22,7 +22,6 @@ namespace SP.Zombis.Olas
         float proximoCamino, proximaMirada, apuntado, rafaga, pulso, rumbo, trabado;
         Vector3 marca;
         Infectado blanco;
-        PunteriaDeBot.Error errorDePunteria;
 
         public BotDeOlas(ArenaDeOlas arena, SupervivienteZombi yo, int semilla)
         {
@@ -96,7 +95,7 @@ namespace SP.Zombis.Olas
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
                 Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
-                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + errorDePunteria.Dar(azar.NextDouble(), Punteria, dt);
+                rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f

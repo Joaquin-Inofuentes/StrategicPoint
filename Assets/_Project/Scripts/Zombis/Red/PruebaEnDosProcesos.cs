@@ -128,7 +128,8 @@ namespace SP.Zombis
                 if (!anfitrion && t >= horneo) { horneo = t + 2f; n.RehornearNavegacion(); }   // las puertas que abrio la autoridad
                 var comando = new ComandoDeJugador();
                 if (!anfitrion && n.Fase != FaseDelNivel.Completado)
-                    comando = (piloto ??= new BotZombi(n, n.Supervivientes[Sesion.JugadorLocal], 500) { SinAtajos = true, Demora = 0.1f }).Comando(dt, false);
+                    comando = (piloto ??= new BotZombi(n, n.Supervivientes[Sesion.JugadorLocal], 500) { SinAtajos = true, Demora = 0.1f })
+                        .Comando(dt, n.Lider() == n.Supervivientes[Sesion.JugadorLocal]);   // si el lider cae, manda el que queda primero
                 if (!juego.EnCinematica) juego.Avanzar(comando, dt); else juego.Red.Paso(dt);
                 if (n.Fase == FaseDelNivel.Completado) despues += dt;
                 if (t > TopeDeSegundos) { Terminar($"FALLA no termino: {n.Fase} {n.TextoDelObjetivo()}", 1); yield break; }

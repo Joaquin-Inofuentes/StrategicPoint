@@ -1,9 +1,9 @@
 # Rendimiento (sub06)
 
 ## Resumen en 10 palabras
-Todo bajo 16 ms; quince medianas empeoran contra base.
+Todo bajo 16 ms; dieciséis medianas empeoran contra base.
 
-## Estado al 2026-12-28 (lo vigente)
+## Estado al 2026-12-29 (lo vigente)
 Máquina única: 4 núcleos, arranque `0952a73d`. CPU sin dibujar, Editor en Play: **no se afirman cuadros por segundo**. Todo lo que está más abajo bajo «Historial» es de mediciones anteriores y no se mezcla con esto.
 
 ### Tabla versionada (45 escenas, `258080e4` = coord-total `57d5ef12` congelada, 2026-12-29 02:18 UTC)
@@ -57,27 +57,33 @@ Máquina única: 4 núcleos, arranque `0952a73d`. CPU sin dibujar, Editor en Pla
 | secuencia_artillero | 0.54 | 0.73 | 25.28 | 0 | 1600 | 389 |
 | operacion_ruta | 0.53 | 0.63 | 12.27 | 0 | 2426 | 1019 |
 
-### Contra la base `2ec99a9e` (`porton.sh sub06r --rendimiento`, HEAD `8542c4c3`, anterior a la reserva de soldados)
-36 de 36 escenas medidas en los dos; 19 repetidas con 10 pares. Cifras completas en `sub/sub06_base_vs_head.tsv`. La corrida se cortó una vez por el límite de 2 h de la sesión y se retomó con las pasadas terminadas (misma máquina y arranque).
+### Contra la base `2ec99a9e` (`porton.sh sub06r4 --rendimiento`, HEAD `2d25c99b` = unión final, 2026-12-29)
+36 de 36 escenas medidas en base y HEAD, 22 repetidas completas (10 pares de 600 cuadros). Todas con p95 < 16 ms (peor: `rts`, 10,94). Números en `sub/sub06_base_vs_head.tsv`.
 
-**`TOT-REN-MEDIANA` roja** (p50 > base + 15 %); ningún p95 llega a 16 ms:
+`TOT-REN-MEDIANA` **roja en 16 escenas** (tope +15 % de p50):
 
-| escena | base ms | HEAD ms | subida |
-|---|---|---|---|
-| zombi_n2 | 0,80 | 1,19 | +49 % |
-| olas_bestiario | 0,82 | 1,15 | +40 % |
-| rts | 2,71 | 3,58 | +32 % |
-| olas_playa | 0,80 | 1,03 | +29 % |
-| galeria_vfx | 0,52 | 0,67 | +29 % |
-| bestiario | 0,59 | 0,73 | +24 % |
-| zombi_n7 / olas_represa | 0,80 | 0,97 | +21 % |
-| ambiente_vias | 0,65 | 0,78 | +20 % |
-| menu / ambiente_temporal | 0,32 / 0,79 | 0,38 / 0,94 | +19 % |
-| zombi_n5 | 0,95 | 1,12 | +18 % |
-| zombi_n1 / operacion_ruta | 0,92 / 0,36 | 1,08 / 0,42 | +17 % |
-| zombi_n6 | 1,05 | 1,21 | +15 % |
+| escena | base p50 | HEAD p50 | cambio | HEAD p95 |
+|---|---|---|---|---|
+| zombi_n1 | 1.23 | 2.57 | +109 % | 4.36 |
+| zombi_n2 | 1.21 | 2.96 | +145 % | 4.98 |
+| zombi_n3 | 1.32 | 3.33 | +152 % | 4.67 |
+| zombi_n4 | 1.50 | 2.67 | +78 % | 4.93 |
+| zombi_n5 | 1.23 | 2.76 | +124 % | 4.65 |
+| zombi_n6 | 1.40 | 2.85 | +104 % | 4.07 |
+| zombi_n7 | 1.08 | 2.63 | +144 % | 5.20 |
+| olas_playa | 1.02 | 1.32 | +29 % | 2.56 |
+| olas_represa | 1.04 | 1.25 | +20 % | 2.43 |
+| rts | 3.83 | 4.85 | +27 % | 10.94 |
+| ambiente_vias | 0.92 | 1.09 | +18 % | 1.63 |
+| ambiente_temporal | 1.09 | 1.28 | +17 % | 1.88 |
+| bestiario | 0.94 | 1.19 | +27 % | 1.89 |
+| olas_bestiario | 1.02 | 1.27 | +25 % | 2.46 |
+| menu | 0.45 | 0.54 | +20 % | 0.85 |
+| galeria_vfx | 0.76 | 0.95 | +25 % | 1.81 |
 
-No separé cuánto pone cada contenido nuevo (plaga, fauna, efectos y décor de Mil, civiles): es la diferencia total entre los dos commits. Salvo `rts`, son menos de 0,4 ms. `zombi_n3`, `olas_bestiario` y `galeria_vfx` se habían visto ruidosas antes (ver historial). No cambié el umbral ni la base.
+- `zombi_n1..n7` **no son comparables igual con igual**: en HEAD son los capítulos de Sal Negra con escuadra (`Escenarios.Nuevos.cs`, que no se copia a la base); la base mide la escena zombi anterior. La subida es contenido nuevo más lo que haya de costo, y esta medición no separa las dos cosas.
+- En las otras 9 la causa no está investigada.
+- `TOT-REN-MEDIANA-VERSIONADA` roja en una: `nivel3`, p50 3,88 ms contra 2,69 esperado (la tabla versionada es de una sola pasada, `258080e4`). Contra la base en la misma corrida `nivel3` da +7 %.
 
 ### Operación, con y sin civiles (`258080e4`, pares alternados)
 | par | civiles | p50 ms | p95 ms | máx ms |
@@ -93,6 +99,8 @@ Ninguna pasa de 16 ms de p95. Las dos variantes se solapan: el costo de los 12 c
 
 ### El Editor se cae tras tres capítulos de Sal Negra seguidos
 Dos de dos veces, `SIGSEGV` al abrir el cuarto capítulo en el mismo proceso (`zombi_n4` después de 1–3, y `zombi_n7` después de 4–6). No sé la causa ni si pasa en un player. `rendimiento.py` ahora retoma las escenas que faltan y anota cada caída como FALLA.
+
+Sobre `2d25c99b` (unión final) **sigue pasando y más seguido**: 12 pasadas HEAD terminaron con exit 139 (signo 11) entre las rondas largas 3 y 10, algunas al abrir el 2.º capítulo seguido; ninguna pasada base cayó. La salida final del portón no las lista (solo cuenta las de su última ejecución). `rendimiento.py` abre ahora un Editor por capítulo de Sal Negra (`93c734d0`); con eso se completó la ronda 10 sin caídas. Las rondas 1 a 9 se midieron antes de ese cambio. Es un rodeo de la medición, no un arreglo: la caída sigue sin causa conocida y solo se vio en el Editor.
 
 ### Tirón de efectos Mil: arreglado
 Sobre `29d7fddc` había un cuadro de 230–280 ms (una vez) en nivel5, derrumbe 3 y 5, prueba y secuencia de artillero; sin efectos Mil daba 46–63 ms. Arreglado por sub23; sobre `88771d13` los peores cuadros son: derrumbe 3/4/5 60/24/71 ms, prueba 79, nivel5 56.
