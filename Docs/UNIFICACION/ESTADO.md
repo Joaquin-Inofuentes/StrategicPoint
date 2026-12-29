@@ -38,7 +38,7 @@ la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
 
 **Monstruos** (pedido del usuario): una manada corta de infectados de las olas por misión, a mitad de camino. Un cartel avisa y salen de a uno, lejos del equipo.
 Nunca salen con vecinos o heridos por cuidar, no atacan a los civiles y no cuentan para el objetivo. **Se prenden y se apagan por campaña** en
-`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en las 15 campañas. Lo cuida `UNI-MONSTRUOS-01`.
+`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en 12 de las 15 campañas: las tres del acto inspirado en Malvinas van apagadas, y la prueba lo cuida. Lo cuida `UNI-MONSTRUOS-01`.
 
 Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
 
@@ -67,6 +67,12 @@ al azul: con bandos parejos, un reparto así o más inclinado al azul saldría u
 | Sal Negra, capítulos 1, 3 y 6 | 2,4 a 4,0 | 3,1 a 6,8 |
 
 El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
+
+**Caída del Editor al medir varias escenas seguidas** (SIGSEGV, intermitente: 2 de 5 corridas de Sal Negra). Es del Editor de Unity y no del juego: el volcado muestra
+que se cae en `PosixBacktrace::Backtrace`, al guardar la traza de `ConstructPlayableGraphWithLabel` cuando nace un `Animator`. Se evita con un proceso por escena.
+
+**Memoria por cuadro en olas con bestiario y Dominio**: el promedio salta entre corridas (Dominio, 33 y 303 B) porque lo infla un solo cuadro. Al nacer una bestia se
+arma su malla de golpe (292 KB). En olas con bestiario la mediana de todo el cuadro es 178 B. Precalentar esas mallas queda pendiente.
 
 **Bandera, partidas trabadas** (`COH-CTF-04B`, sale de la línea base). En la cantera, con los lados invertidos, 4 de 10 partidas pasaban hasta 427 s sin que
 nadie tocara una bandera. Eran tres causas juntas: un vehículo estacionado encima la volvía intocable; la tropa se quedaba clavada tirándole en vano a ese

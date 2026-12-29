@@ -32,6 +32,8 @@ namespace SP.UI
         void OnEnable()
         {
             if (image == null) image = GetComponent<Image>();
+            // El sprite se arma en memoria: un prefab no lo guarda, y sin el la viñeta tapa la pantalla entera en vez de los bordes.
+            if (image != null && image.sprite == null) image.sprite = Sprite.Create(GetOrBuildTexture(), new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
             
             if (redImage == null)
             {

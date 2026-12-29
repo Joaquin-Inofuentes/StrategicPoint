@@ -334,7 +334,8 @@ namespace SP.Red
         // ------------------------------------------------------------ bot y muestras
         readonly NavMeshPath camino = new NavMeshPath();
         Soldier ayudar;       // un caido al que hay que ir antes que a pelear
-        float relojDeCamino, girando;
+        float relojDeCamino, girando, sinDar, sinTirarHasta;
+        Soldier tirandoA; int vidaDelBlanco;
         int esquina;
 
         void Update()
@@ -351,6 +352,10 @@ namespace SP.Red
             bool conPuesto = !anfitrion && SP.Zombis.SalNegraDirector.Activo != null && s.TryGetComponent<SP.Zombis.SupervivienteZombi>(out var yoEnElCapitulo)
                 && SP.Zombis.SalNegraDirector.Activo.Nivel.ObjetivoDeAyudante(yoEnElCapitulo, out puestoDelPuzle, out radioDelPuesto, out _);
             var blanco = ayudar == null ? Blanco(s) : null;
+            // A lo que no le entra ningun tiro en 8 s se lo deja un rato: se quedaba tirandole a uno del otro lado de una reja y el grupo se iba.
+            if (blanco != null && blanco == tirandoA) { if (blanco.Health.Current < vidaDelBlanco) sinDar = 0f; vidaDelBlanco = blanco.Health.Current; if ((sinDar += dt) > 8f) { sinTirarHasta = Time.time + 8f; sinDar = 0f; } }
+            else if (blanco != null) { tirandoA = blanco; vidaDelBlanco = blanco.Health.Current; sinDar = 0f; }
+            if (!anfitrion && Time.time < sinTirarHasta) blanco = null;
             if (blanco != null && conPuesto && Vector3.Distance(blanco.transform.position, s.transform.position) > 5f) blanco = null;
             if (blanco != null)
             {

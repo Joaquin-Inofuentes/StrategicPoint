@@ -457,6 +457,23 @@ namespace SP.EditorTools
 
         // Los sistemas de SC_Gameplay sin nivel, escuadra ni armas, en un prefab: los usa Sal Negra (ver SistemasDeCampana). No guarda ninguna escena.
         [MenuItem("SP/Campana/Hornear sistemas")]
+        // Lo que el prefab no puede guardar (objetos que solo viven en la escena): sale en el registro para reponerlo en SistemasDeCampana.Poner.
+        static void AvisarPerdidas(GameObject raiz)
+        {
+            foreach (var c in raiz.GetComponentsInChildren<Component>(true))
+            {
+                if (c == null) continue;
+                var p = new SerializedObject(c).GetIterator();
+                while (p.NextVisible(true))
+                {
+                    if (p.propertyType != SerializedPropertyType.ObjectReference || p.objectReferenceValue == null || EditorUtility.IsPersistent(p.objectReferenceValue)) continue;
+                    var t = p.objectReferenceValue is Component k ? k.transform : p.objectReferenceValue is GameObject g ? g.transform : null;
+                    if (t != null && t.IsChildOf(raiz.transform)) continue;
+                    Debug.LogWarning($"[Campana] el prefab pierde {c.name}/{c.GetType().Name}.{p.propertyPath} = {p.objectReferenceValue.name} ({p.objectReferenceValue.GetType().Name})");
+                }
+            }
+        }
+
         public static void HornearSistemas()
         {
             Base("Sistemas", 60f, 60f, Vector3.zero);
@@ -477,6 +494,7 @@ namespace SP.EditorTools
             foreach (var i in raizNueva.GetComponentsInChildren<MinimapIcon>(true)) Object.DestroyImmediate(i.gameObject);
             foreach (var d in raizNueva.GetComponentsInChildren<PlayerInputDriver>(true)) d.Squad = new List<Soldier>();
             PersistirMateriales();
+            AvisarPerdidas(raizNueva);
             const string ruta = "Assets/_Project/Resources/Campana/SistemasDeCampana.prefab";
             PrefabUtility.SaveAsPrefabAsset(raizNueva, ruta, out bool ok);
             Debug.Log($"[Campana] sistemas {(ok ? "horneados" : "SIN GUARDAR")}: {raizNueva.GetComponentsInChildren<Transform>(true).Length} objetos en {ruta}");
