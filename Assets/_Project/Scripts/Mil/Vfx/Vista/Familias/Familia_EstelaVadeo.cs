@@ -107,7 +107,7 @@ namespace SP.Mil.Fx.Vista
                 var color = pedido.Tinte ?? PaletaFx.De(p.Paleta);
                 for (int i = 0; i < Mathf.Clamp(p.Cuenta, 1, 12); i++)
                 {
-                    var puntos = new Vector3[24];
+                    var puntos = PuntosDeCinta;
                     for (int j = 0; j < puntos.Length; j++) puntos[j] = mc.Punto(Camino(p, i, j / 23f));
                     l.Cinta(puntos, color, p.Tamano * mc.Escala, p.Vida, p.Duracion);
                 }

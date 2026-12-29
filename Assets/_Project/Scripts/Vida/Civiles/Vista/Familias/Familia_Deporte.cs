@@ -129,6 +129,13 @@ namespace SP.Vida.Gente
         }
 
         // Interpola entre claves (tiempo, valor) con rampa suave; la primera y la ultima deben coincidir para que sea ciclica.
+        static readonly (float, Vector3)[] Curva0 = { (0f, new Vector3(0f, 0.125f, 0.21f)), (0.35f, new Vector3(0f, 0.125f, 0.21f)), (1.08f, new Vector3(0f, 0.47f, 0.247f)), (2.0f, new Vector3(0f, 0.655f, 0.25f)), (2.22f, new Vector3(0f, 0.87f, 0.234f)), (2.55f, new Vector3(0f, 1.03f, 0.02f)), (2.8f, new Vector3(0f, 1.03f, 0.02f)), (3.12f, new Vector3(0f, 0.87f, 0.234f)), (3.37f, new Vector3(0f, 0.655f, 0.25f)), (3.6f, new Vector3(0f, 0.4f, 0.223f)), (4f, new Vector3(0f, 0.125f, 0.21f)) };
+        static readonly (float, Vector3)[] Curva1 = { (0f, new Vector3(0.015f, 0.70f, 0.13f)), (0.5f, new Vector3(0.015f, 0.70f, 0.13f)), (1.4f, new Vector3(0.03f, 1.05f, 0.04f)), (2.1f, new Vector3(0.03f, 1.05f, 0.04f)), (2.9f, new Vector3(0.42f, 0.76f, 0.02f)), (3.4f, new Vector3(0.42f, 0.76f, 0.02f)), (4f, new Vector3(0.015f, 0.70f, 0.13f)) };
+        static readonly (float, Vector3)[] Curva2 = { (0f, new Vector3(0.14f, 0.55f, 0.2f)), (0.5f, new Vector3(0.14f, 0.55f, 0.2f)), (0.85f, new Vector3(0.33f, 0.58f, 0.07f)), (1.25f, new Vector3(0.32f, 0.7f, -0.08f)), (1.8f, new Vector3(0.17f, 0.95f, -0.08f)), (2.25f, new Vector3(0.08f, 1.08f, 0.17f)), (2.65f, new Vector3(0.07f, 0.8f, 0.38f)), (3.05f, new Vector3(-0.1f, 0.52f, 0.26f)), (3.4f, new Vector3(-0.12f, 0.5f, 0.24f)), (4f, new Vector3(0.14f, 0.55f, 0.2f)) };
+        static readonly (float, Vector3)[] Curva3 = { (0f, new Vector3(-10f, -20f, 0f)), (0.5f, new Vector3(-10f, -20f, 0f)), (1.25f, new Vector3(-165f, -10f, 0f)), (1.8f, new Vector3(-225f, 0f, 0f)), (2.25f, new Vector3(-80f, 0f, 0f)), (2.65f, new Vector3(0f, -10f, 0f)), (3.05f, new Vector3(40f, -40f, 0f)), (3.4f, new Vector3(40f, -40f, 0f)), (4f, new Vector3(-10f, -20f, 0f)) };
+        static readonly (float, Vector3)[] Curva4 = { (0f, new Vector3(-0.03f, 0.62f, 0.25f)), (0.6f, new Vector3(-0.04f, 0.55f, 0.22f)), (1.6f, new Vector3(-0.08f, 1.08f, 0.16f)), (2.1f, new Vector3(-0.1f, 0.95f, 0.18f)), (2.75f, new Vector3(-0.2f, 0.6f, 0.08f)), (4f, new Vector3(-0.03f, 0.62f, 0.25f)) };
+        static readonly (float, Vector3)[] Curva5 = { (0f, new Vector3(25f, 14f, 100f)), (0.7f, new Vector3(25f, 14f, 100f)), (1.45f, new Vector3(-65f, 16f, 8f)), (2.0f, new Vector3(20f, 12f, 6f)), (2.6f, new Vector3(95f, 10f, 18f)), (3.1f, new Vector3(95f, 10f, 18f)), (4f, new Vector3(25f, 14f, 100f)) };
+        static readonly (float, Vector3)[] Curva6 = { (0f, new Vector3(0.02f, 0.66f, 0.2f)), (0.7f, new Vector3(0.02f, 0.66f, 0.2f)), (1.4f, new Vector3(-0.2f, 0.58f, 0.2f)), (2.0f, new Vector3(-0.3f, 0.4f, 0.18f)), (3.0f, new Vector3(-0.22f, 0.52f, 0.02f)), (4f, new Vector3(0.02f, 0.66f, 0.2f)) };
         static Vector3 Claves(float t, params (float t, Vector3 v)[] k)
         {
             for (int i = 1; i < k.Length; i++)
@@ -165,9 +172,7 @@ namespace SP.Vida.Gente
                 case "levantar_pesas":
                     {
                         float tb = Mathf.Repeat(t + 2.6f, 4f);                   // en t=0 la barra ya esta arriba
-                        var barra = Claves(tb, (0f, new Vector3(0f, 0.125f, 0.21f)), (0.35f, new Vector3(0f, 0.125f, 0.21f)), (1.08f, new Vector3(0f, 0.47f, 0.247f)),
-                            (2.0f, new Vector3(0f, 0.655f, 0.25f)), (2.22f, new Vector3(0f, 0.87f, 0.234f)), (2.55f, new Vector3(0f, 1.03f, 0.02f)), (2.8f, new Vector3(0f, 1.03f, 0.02f)),
-                            (3.12f, new Vector3(0f, 0.87f, 0.234f)), (3.37f, new Vector3(0f, 0.655f, 0.25f)), (3.6f, new Vector3(0f, 0.4f, 0.223f)), (4f, new Vector3(0f, 0.125f, 0.21f)));
+                        var barra = Claves(tb, Curva0);
                         float abajo = tb < 2f ? 1f - Pose.Rampa(tb, 0.41f, 1.11f) : Pose.Rampa(tb, 3.34f, 3.97f);
                         p.bajar = Mathf.Lerp(0.04f, 0.58f, abajo); p.inclinar = 48f * abajo - 5f * Golpe(tb, 2.3f, 0.8f);
                         p.cabezaX = -22f * abajo - 8f * Golpe(tb, 2.2f, 1.0f);
@@ -181,8 +186,7 @@ namespace SP.Vida.Gente
                     }
                 case "hacer_yoga":
                     {
-                        var m = Claves(tc, (0f, new Vector3(0.015f, 0.70f, 0.13f)), (0.5f, new Vector3(0.015f, 0.70f, 0.13f)), (1.4f, new Vector3(0.03f, 1.05f, 0.04f)),
-                            (2.1f, new Vector3(0.03f, 1.05f, 0.04f)), (2.9f, new Vector3(0.42f, 0.76f, 0.02f)), (3.4f, new Vector3(0.42f, 0.76f, 0.02f)), (4f, new Vector3(0.015f, 0.70f, 0.13f)));
+                        var m = Claves(tc, Curva1);
                         p.ManoI(-m.x, m.y, m.z); p.ManoD(m.x, m.y, m.z);
                         p.poloI = new Vector3(-1f, -0.3f, 0f); p.poloD = new Vector3(1f, -0.3f, 0f);
                         p.pieD = new Vector3(-0.075f, 0.2f, 0.03f); p.pieI = new Vector3(0.02f, 0f, 0f);
@@ -193,12 +197,9 @@ namespace SP.Vida.Gente
                 case "sacar_tenis":
                     {
                         // raqueta: preparar, armar detras de la cabeza, pegar arriba y terminar cruzada
-                        var md = Claves(tc, (0f, new Vector3(0.14f, 0.55f, 0.2f)), (0.5f, new Vector3(0.14f, 0.55f, 0.2f)), (0.85f, new Vector3(0.33f, 0.58f, 0.07f)), (1.25f, new Vector3(0.32f, 0.7f, -0.08f)),
-                            (1.8f, new Vector3(0.17f, 0.95f, -0.08f)), (2.25f, new Vector3(0.08f, 1.08f, 0.17f)), (2.65f, new Vector3(0.07f, 0.8f, 0.38f)), (3.05f, new Vector3(-0.1f, 0.52f, 0.26f)), (3.4f, new Vector3(-0.12f, 0.5f, 0.24f)), (4f, new Vector3(0.14f, 0.55f, 0.2f)));
-                        var giro = Claves(tc, (0f, new Vector3(-10f, -20f, 0f)), (0.5f, new Vector3(-10f, -20f, 0f)), (1.25f, new Vector3(-165f, -10f, 0f)),
-                            (1.8f, new Vector3(-225f, 0f, 0f)), (2.25f, new Vector3(-80f, 0f, 0f)), (2.65f, new Vector3(0f, -10f, 0f)), (3.05f, new Vector3(40f, -40f, 0f)), (3.4f, new Vector3(40f, -40f, 0f)), (4f, new Vector3(-10f, -20f, 0f)));
-                        var mi = Claves(tc, (0f, new Vector3(-0.03f, 0.62f, 0.25f)), (0.6f, new Vector3(-0.04f, 0.55f, 0.22f)), (1.6f, new Vector3(-0.08f, 1.08f, 0.16f)),
-                            (2.1f, new Vector3(-0.1f, 0.95f, 0.18f)), (2.75f, new Vector3(-0.2f, 0.6f, 0.08f)), (4f, new Vector3(-0.03f, 0.62f, 0.25f)));
+                        var md = Claves(tc, Curva2);
+                        var giro = Claves(tc, Curva3);
+                        var mi = Claves(tc, Curva4);
                         p.ManoD(md.x, md.y, md.z); p.ManoI(mi.x, mi.y, mi.z);
                         p.poloD = new Vector3(0.7f, -1f, 0.15f); p.poloI = new Vector3(-1f, -0.5f, 0f);
                         float carga = Golpe(tc, 0.8f, 1.3f), pega = Golpe(tc, 1.9f, 1.1f);
@@ -260,11 +261,9 @@ namespace SP.Vida.Gente
                         p.bajar = 0.05f + 0.34f * agacha; p.inclinar = 6f + 34f * agacha; p.cabezaX = -12f * agacha; p.cabezaY = 9f * Golpe(tc, 2.8f, 1.1f);
                         p.pieI = new Vector3(-0.02f, 0f, 0.13f * agacha); p.pieD = new Vector3(0.02f, 0f, -0.08f * agacha);
                         // brazo que tira: pendulo por angulos (adelante, abrir, codo)
-                        var tiro = Claves(tc, (0f, new Vector3(25f, 14f, 100f)), (0.7f, new Vector3(25f, 14f, 100f)), (1.45f, new Vector3(-65f, 16f, 8f)),
-                            (2.0f, new Vector3(20f, 12f, 6f)), (2.6f, new Vector3(95f, 10f, 18f)), (3.1f, new Vector3(95f, 10f, 18f)), (4f, new Vector3(25f, 14f, 100f)));
+                        var tiro = Claves(tc, Curva5);
                         p.adelanteD = tiro.x; p.abrirD = tiro.y; p.codoD = tiro.z;
-                        var mi = Claves(tc, (0f, new Vector3(0.02f, 0.66f, 0.2f)), (0.7f, new Vector3(0.02f, 0.66f, 0.2f)), (1.4f, new Vector3(-0.2f, 0.58f, 0.2f)),
-                            (2.0f, new Vector3(-0.3f, 0.4f, 0.18f)), (3.0f, new Vector3(-0.22f, 0.52f, 0.02f)), (4f, new Vector3(0.02f, 0.66f, 0.2f)));
+                        var mi = Claves(tc, Curva6);
                         p.ManoI(mi.x, mi.y, mi.z);
                         p.poloI = new Vector3(-1f, -0.4f, -0.1f);
                         if (tc >= 2.0f && tc < 3.4f)

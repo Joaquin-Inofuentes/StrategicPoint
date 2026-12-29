@@ -78,6 +78,54 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("UNI-RESERVA-02")]
+        static List<string> UniReservaDeVehiculosLimpia()
+        {
+            var f = new List<string>();
+            var d = DomEscenario();
+            var dueno = new object();
+            try
+            {
+                if (d.prefabVehiculo == null) d.prefabVehiculo = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Tank.prefab");
+                if (d.prefabVehiculo == null) { f.Add("sin prefab de vehiculo para medir"); return f; }
+                foreach (bool ligero in new[] { false, true })
+                {
+                    ReservaDeVehiculos.Activar(dueno);
+                    var go = ReservaDeVehiculos.Sacar(d.prefabVehiculo, ligero, new Vector3(60f, 0.6f, 60f), Quaternion.identity, null);
+                    var v = go.GetComponent<SP.Vehicles.Vehicle>();
+                    int hijos = go.GetComponentsInChildren<Transform>(true).Length;
+                    var pivote = go.transform.Find(ligero ? "MetralletaMount/MetralletaPivot" : "TurretMount/TurretPivot");
+                    var padreDelPivote = pivote != null ? pivote.parent : null;
+                    // Se usa: otro bando, escala y motor de otro modelo, casco de obra colgado, reventado (el canon sale volando).
+                    v.AsignarBando(TeamId.Enemy, Color.red);
+                    go.transform.localScale *= 1.4f;
+                    var motor = go.GetComponent<SP.Vehicles.VehicleMotor>();
+                    if (motor != null) { motor.Configurar(motor.VelocidadBase * 2f, motor.Aceleracion * 2f); motor.enabled = false; }
+                    v.TakeDamage(100000, -1);
+                    if (!v.IsDestroyed) f.Add("no se pudo reventar: no se midio");
+                    if (!ReservaDeVehiculos.Devolver(v)) { f.Add($"ligero={ligero}: los restos no vuelven a la reserva"); continue; }
+                    if (go.activeSelf || SP.Vehicles.Vehicle.Todos.Contains(v) || WorldSystemsRegistry.Vehicles.Contains(v)) f.Add($"ligero={ligero}: guardado pero a la vista");
+
+                    var otra = ReservaDeVehiculos.Sacar(d.prefabVehiculo, ligero, new Vector3(60f, 0.6f, 60f), Quaternion.identity, null);
+                    if (otra != go) { f.Add($"ligero={ligero}: no se reuso"); continue; }
+                    ReservaDeVehiculos.Desactivar(dueno);
+                    ReservaDeVehiculos.Activar(new object());
+                    var testigo = ReservaDeVehiculos.Sacar(d.prefabVehiculo, ligero, new Vector3(70f, 0.6f, 60f), Quaternion.identity, null);
+                    var w = testigo.GetComponent<SP.Vehicles.Vehicle>();
+                    if (v.IsDestroyed || v.FinalExplosionDone || v.Health.Current != w.Health.Current) f.Add($"ligero={ligero}: vuelve roto");
+                    if (v.Bando != w.Bando || v.OccupantCount != 0) f.Add($"ligero={ligero}: recuerda bando u ocupantes");
+                    if ((go.transform.localScale - testigo.transform.localScale).sqrMagnitude > 1e-4f) f.Add($"ligero={ligero}: recuerda la escala");
+                    if (go.GetComponentsInChildren<Transform>(true).Length != hijos) f.Add($"ligero={ligero}: {go.GetComponentsInChildren<Transform>(true).Length} piezas, nacio con {hijos}");
+                    if (pivote != null && pivote.parent != padreDelPivote) f.Add($"ligero={ligero}: el canon no volvio a su lugar");
+                    var mw = testigo.GetComponent<SP.Vehicles.VehicleMotor>();
+                    if (motor != null && (!motor.enabled || !Mathf.Approximately(motor.VelocidadBase, mw.VelocidadBase))) f.Add($"ligero={ligero}: recuerda el motor");
+                    Object.DestroyImmediate(testigo); Object.DestroyImmediate(go);
+                }
+            }
+            finally { d.Liberar(); ReservaDeVehiculos.Activar(dueno); ReservaDeVehiculos.Desactivar(dueno); }
+            return f;
+        }
+
         // Campo por campo de cada componente del juego: numeros, textos, marcas y largo de las colecciones.
         static void ReservaCompararCampos(TeamId bando, Soldier a, Soldier b, List<string> f)
         {

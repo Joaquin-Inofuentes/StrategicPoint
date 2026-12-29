@@ -57,7 +57,7 @@ namespace SP.Mil.Fx.Vista
 
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
-            var f = p.Forma.Split(',');
+            var f = Partes(p.Forma, ',');
             vel = Vector3.zero;
             if (f.Length < 3) { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
             string eje = f[0], perfil = f[1], plano = f[2];

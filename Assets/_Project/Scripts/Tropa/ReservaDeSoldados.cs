@@ -68,7 +68,7 @@ namespace SP.Tropa
         }
 
         // Carga del modo: cuerpos armados de antemano, apagados en el deposito. Sus Start corren la primera vez que salen.
-        public static void Precalentar(GameObject prefab, int cuantos, Vector3 enElPiso)
+        public static void Precalentar(GameObject prefab, int cuantos, Vector3 enElPiso, Action<Soldier> vestir = null)
         {
             if (!Activa || prefab == null) return;
             for (int i = 0; i < cuantos; i++)
@@ -79,6 +79,10 @@ namespace SP.Tropa
                 if (s == null) { Quitar(go); return; }
                 var f = Marcar(go, prefab);
                 ActorRegistry.Unregister(s);   // nadie lo ve ni lo cuenta
+                vestir?.Invoke(s);             // lo que el modo le cuelga a cada uno (carteles): tambien de antemano
+                // Vestirlo una vez crea las insignias y el modelo del arma; los datos vuelven a la foto cuando sale.
+                if (go.TryGetComponent<SoldierLook>(out var look)) look.Aplicar();
+                f.MirarHijos();   // los nombres de lo que ya cuelga se leen ahora, no la primera vez que sale
                 Guardar(f);
                 f.GuardadoEn = float.NegativeInfinity;   // nunca estuvo en juego: sin cuarentena
             }
@@ -121,8 +125,7 @@ namespace SP.Tropa
                 f.Restaurar();
                 go.transform.SetParent(padre, false);
                 go.transform.SetPositionAndRotation(punto, rumbo);
-                go.SetActive(true);
-                f.DespuesDeEncender();
+                go.SetActive(true);   // el Animator arranca de cero solo al volver a encenderse
                 Reusados++;
                 return go.GetComponent<Soldier>();
             }
@@ -152,19 +155,24 @@ namespace SP.Tropa
         }
     }
 
-    // La foto de un soldado recien nacido y como volver a ella.
+    // Campo que no vuelve a la foto: va junto con algo que el cuerpo conserva entre una vida y la otra.
+    [AttributeUsage(AttributeTargets.Field)]
+    public sealed class SeConservaAttribute : Attribute { }
+
+    // La foto de un cuerpo recien nacido (soldado o vehiculo) y como volver a ella.
     public sealed class FotoDeSoldado : MonoBehaviour
     {
         internal GameObject Prefab;
         internal float GuardadoEn;
 
-        struct Parte { public Transform T; public Vector3 P, S; public Quaternion R; public bool Activa; public int Capa; }
+        struct Parte { public Transform T, Padre; public Vector3 P, S; public Quaternion R; public bool Activa; public int Capa; }
         struct Encendido { public Component C; public bool Si; }
         struct Valor { public object Donde; public FieldInfo Campo; public object Que; public object[] Elementos; public DictionaryEntry[] Pares; }
 
         readonly List<Parte> partes = new List<Parte>(64);
         readonly List<Encendido> encendidos = new List<Encendido>(64);
         readonly List<Valor> valores = new List<Valor>(256);
+        static readonly object SinArrancar = false;
         static readonly FieldInfo arrancado = typeof(Soldier).GetField("bootstrapped", BindingFlags.NonPublic | BindingFlags.Instance);
         static readonly Dictionary<Type, FieldInfo[]> camposPorTipo = new Dictionary<Type, FieldInfo[]>();
         // Lo que un modo le cuelga a un soldado despues de nacer y no debe sobrevivirle.
@@ -175,7 +183,7 @@ namespace SP.Tropa
         {
             partes.Clear(); encendidos.Clear(); valores.Clear();
             foreach (var t in GetComponentsInChildren<Transform>(true))
-                partes.Add(new Parte { T = t, P = t.localPosition, R = t.localRotation, S = t.localScale, Activa = t.gameObject.activeSelf, Capa = t.gameObject.layer });
+                partes.Add(new Parte { T = t, Padre = t.parent, P = t.localPosition, R = t.localRotation, S = t.localScale, Activa = t.gameObject.activeSelf, Capa = t.gameObject.layer });
             foreach (var c in GetComponentsInChildren<Component>(true))
             {
                 if (c == null || c == this) continue;
@@ -194,6 +202,18 @@ namespace SP.Tropa
             return si;
         }
 
+        readonly Dictionary<Transform, bool> hijos = new Dictionary<Transform, bool>();
+        bool EsHijoAjeno(Transform t)
+        {
+            if (!hijos.TryGetValue(t, out var si)) hijos[t] = si = Array.IndexOf(HijosAjenos, t.name) >= 0;
+            return si;
+        }
+
+        internal void MirarHijos()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--) { var h = transform.GetChild(i); if (!DeNacimiento(h)) EsHijoAjeno(h); }
+        }
+
         bool DeNacimiento(Transform t)
         {
             for (int i = 0; i < partes.Count; i++) if (partes[i].T == t) return true;
@@ -208,7 +228,7 @@ namespace SP.Tropa
             var lista = new List<FieldInfo>();
             for (var t = tipo; t != null && t != typeof(MonoBehaviour); t = t.BaseType)
                 foreach (var f in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-                    if (!typeof(IDisposable).IsAssignableFrom(f.FieldType)) lista.Add(f);   // las suscripciones las manejan OnEnable y OnDestroy
+                    if (!typeof(IDisposable).IsAssignableFrom(f.FieldType) && !f.IsDefined(typeof(SeConservaAttribute), false)) lista.Add(f);   // las suscripciones las manejan OnEnable y OnDestroy
             return camposPorTipo[tipo] = lista.ToArray();
         }
 
@@ -256,14 +276,20 @@ namespace SP.Tropa
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 var h = transform.GetChild(i);
-                // Solo se le mira el nombre (pide memoria) a lo que no estaba al nacer.
-                if (!DeNacimiento(h) && Array.IndexOf(HijosAjenos, h.name) >= 0) DestroyImmediate(h.gameObject);
+                // Solo se le mira el nombre (pide memoria) a lo que no estaba al nacer, y una sola vez por hijo.
+                if (!DeNacimiento(h) && EsHijoAjeno(h)) DestroyImmediate(h.gameObject);
             }
             foreach (var p in partes)
             {
                 if (p.T == null) continue;
                 if (p.T != transform)
                 {
+                    // Lo que salio volando (el canon de un vehiculo reventado) vuelve a colgar de donde colgaba.
+                    if (p.T.parent != p.Padre && p.Padre != null)
+                    {
+                        if (p.T.TryGetComponent<DetachedTurretFlight>(out var vuelo)) DestroyImmediate(vuelo);
+                        p.T.SetParent(p.Padre, false);
+                    }
                     p.T.localPosition = p.P; p.T.localRotation = p.R;
                     if (p.T.gameObject.activeSelf != p.Activa) p.T.gameObject.SetActive(p.Activa);
                 }
@@ -279,9 +305,17 @@ namespace SP.Tropa
             }
             foreach (var v in valores) Poner(v);
             // Vuelve a presentarse: identidad nueva, vida entera y alta en el registro.
-            var s = GetComponent<Soldier>();
-            arrancado.SetValue(s, false);   // bool ya encajado: no pide memoria
+            if (!TryGetComponent<Soldier>(out var s)) return;
+            arrancado.SetValue(s, SinArrancar);   // ya encajado: pasar 'false' suelto pediria memoria en cada vuelta
             s.Bootstrap();
+        }
+
+        static readonly Dictionary<Type, (MethodInfo vaciar, MethodInfo sumar)> metodos = new Dictionary<Type, (MethodInfo, MethodInfo)>();
+        static (MethodInfo vaciar, MethodInfo sumar) MetodosDe(Type t)
+        {
+            if (!metodos.TryGetValue(t, out var m))
+                metodos[t] = m = (t.GetMethod("Clear", Type.EmptyTypes), t.GetMethod("Add") ?? t.GetMethod("Enqueue") ?? t.GetMethod("Push"));
+            return m;
         }
 
         void Poner(in Valor v)
@@ -295,6 +329,10 @@ namespace SP.Tropa
                 // Lo que se arma recien cuando hace falta (una barra, una marca) se conserva: es del propio cuerpo.
                 else if (v.Que == null && actual != null && EsPropio(actual)) return;
             }
+            // Un opcional vacio que sigue vacio tampoco: escribirlo pide memoria (leerlo vacio, no).
+            if (v.Que == null && Nullable.GetUnderlyingType(v.Campo.FieldType) != null && v.Campo.GetValue(v.Donde) == null) return;
+            // Una cola vacia que sigue vacia no se toca (llamar a sus metodos por reflexion pide memoria).
+            if (v.Elementos != null && v.Elementos.Length == 0 && v.Que is ICollection vacia && vacia.Count == 0) return;
             if (v.Pares != null)
             {
                 var d = (IDictionary)v.Que;
@@ -307,10 +345,10 @@ namespace SP.Tropa
                 else if (v.Que is IList l) { l.Clear(); foreach (var x in v.Elementos) l.Add(x); }
                 else
                 {
-                    var t = v.Que.GetType();
-                    t.GetMethod("Clear", Type.EmptyTypes)?.Invoke(v.Que, null);
-                    var sumar = t.GetMethod("Add") ?? t.GetMethod("Enqueue") ?? t.GetMethod("Push");
-                    foreach (var x in v.Elementos) sumar?.Invoke(v.Que, new[] { x });
+                    // Conjuntos, colas y pilas: sus metodos se buscan una vez (buscarlos pide memoria).
+                    var m = MetodosDe(v.Que.GetType());
+                    m.vaciar?.Invoke(v.Que, null);
+                    foreach (var x in v.Elementos) m.sumar?.Invoke(v.Que, new[] { x });
                 }
             }
             v.Campo.SetValue(v.Donde, v.Que);
@@ -320,12 +358,6 @@ namespace SP.Tropa
         {
             var t = o is Component c ? c.transform : o is GameObject g ? g.transform : null;
             return t != null && t.IsChildOf(transform);
-        }
-
-        public void DespuesDeEncender()
-        {
-            var animador = GetComponentInChildren<Animator>();
-            if (animador != null && animador.isActiveAndEnabled) animador.Rebind();
         }
     }
 }

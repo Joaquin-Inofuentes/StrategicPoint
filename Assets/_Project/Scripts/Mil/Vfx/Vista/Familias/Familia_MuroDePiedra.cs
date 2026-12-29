@@ -12,7 +12,14 @@ namespace SP.Mil.Fx.Vista
 
         // Bloque i de la disposicion: x, z, alto, ancho, retardo, giro (grados), inclinacion (grados).
         static int Cantidad(int f) => f == 0 ? 7 : f == 1 ? 9 : f == 2 ? 12 : f == 3 ? 9 : f == 4 ? 12 : f == 5 ? 9 : f == 6 ? 7 : f == 7 ? 8 : f == 8 ? 11 : 6;
+        static readonly Dictionary<(int, int), float[]> hechos = new Dictionary<(int, int), float[]>();
         static float[] Bloque(int f, int i)
+        {
+            if (!hechos.TryGetValue((f, i), out var h)) hechos[(f, i)] = h = Medidas(f, i);
+            return h;
+        }
+
+        static float[] Medidas(int f, int i)
         {
             int n = Cantidad(f);
             float u = i / (n - 1f), s = u * 2f - 1f;

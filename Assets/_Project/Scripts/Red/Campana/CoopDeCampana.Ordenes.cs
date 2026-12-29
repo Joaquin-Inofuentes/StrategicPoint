@@ -39,9 +39,15 @@ namespace SP.Red
             a.ultimoOrdenado = s; a.ultimaOrden = que; a.ultimoPunto = punto; a.relojDeOrden = ahora;
             ushort objetivo = blanco != null && a.porCuerpo.TryGetValue(blanco.transform, out var b) ? b.Numero : (ushort)0;
             a.OrdenesPedidas++;
-            a.Pedir(P.Orden, w => { w.Write((byte)que); w.Write(c.Numero); Escribir(w, punto); w.Write(objetivo); EscribirCorto(w, lado); w.Write(segundos); });
+            PedirOrden(a, que, c.Numero, punto, objetivo, lado, segundos);
             return true;
         }
+
+        // Aparte: una lambda que captura parametros pide memoria al entrar al metodo, aunque no haya red.
+        static void PedirOrden(CoopDeCampana a, Orden que, ushort quien, Vector3 punto, ushort objetivo, Vector3 lado, float segundos) =>
+            a.Pedir(P.Orden, w => { w.Write((byte)que); w.Write(quien); Escribir(w, punto); w.Write(objetivo); EscribirCorto(w, lado); w.Write(segundos); });
+        static void PedirOrdenDeVehiculo(CoopDeCampana a, ushort quien, Vector3 punto) =>
+            a.Pedir(P.OrdenDeVehiculo, w => { w.Write(quien); Escribir(w, punto); });
 
         // Vehiculo con un aliado al volante. El que manejo yo lo lleva mi maquina (conduccion automatica incluida).
         public static bool OrdenEnRed(Vehicle v, Vector3? punto)
@@ -52,7 +58,7 @@ namespace SP.Red
             if (!Copiando && a.alDia && a.preparada && v != null && punto.HasValue && a.porCuerpo.TryGetValue(v.transform, out var c))
             {
                 a.OrdenesPedidas++;
-                a.Pedir(P.OrdenDeVehiculo, w => { w.Write(c.Numero); Escribir(w, punto.Value); });
+                PedirOrdenDeVehiculo(a, c.Numero, punto.Value);
             }
             return true;
         }

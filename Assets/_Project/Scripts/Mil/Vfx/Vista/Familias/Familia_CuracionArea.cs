@@ -49,6 +49,12 @@ namespace SP.Mil.Fx.Vista
             pasos.Add(Luz(color, r * 2f, 0.8f));
         }
 
+        static readonly Vector2[] Cruz =
+        {
+            new Vector2(-1, 3), new Vector2(1, 3), new Vector2(1, 1), new Vector2(3, 1), new Vector2(3, -1), new Vector2(1, -1),
+            new Vector2(1, -3), new Vector2(-1, -3), new Vector2(-1, -1), new Vector2(-3, -1), new Vector2(-3, 1), new Vector2(-1, 1),
+        };
+
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             float u = (i + 0.5f) / n, a = u * Tau, r = p.Radio, h = p.Alto;
@@ -60,8 +66,7 @@ namespace SP.Mil.Fx.Vista
                 case "cruzgrande":
                 {
                     // contorno de una cruz griega vertical, de frente
-                    var v = new[] { new Vector2(-1, 3), new Vector2(1, 3), new Vector2(1, 1), new Vector2(3, 1), new Vector2(3, -1), new Vector2(1, -1),
-                        new Vector2(1, -3), new Vector2(-1, -3), new Vector2(-1, -1), new Vector2(-3, -1), new Vector2(-3, 1), new Vector2(-1, 1) };
+                    var v = Cruz;
                     float t = u * 12f; int s = (int)t; t -= s;
                     var q = Vector2.Lerp(v[s % 12], v[(s + 1) % 12], t) / 3f;
                     pos = new Vector3(q.x * r, h * 0.6f + q.y * r, 0f);

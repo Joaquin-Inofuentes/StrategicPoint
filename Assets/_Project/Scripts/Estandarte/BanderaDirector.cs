@@ -60,10 +60,10 @@ namespace SP.Estandarte
         float ultimaNovedad;
         int novedades;
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
-        readonly HashSet<int> reforzados = new HashSet<int>();
+        readonly HashSet<int> reforzados = new HashSet<int>(2048);   // crece con cada cuerpo que entra: se reserva de una vez
 
         readonly List<Participante> gente = new List<Participante>();
-        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
+        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>(128);
         readonly Dictionary<int, OrdenDeRol>[] ordenes = { new Dictionary<int, OrdenDeRol>(), new Dictionary<int, OrdenDeRol>() };
         readonly List<UnidadDeRol> tropa = new List<UnidadDeRol>();
         readonly Vector3[] puntos = new Vector3[5];   // A = mi bandera, B C D = campo, E = la enemiga (las usan mando, HUD y tienda)
@@ -141,10 +141,21 @@ namespace SP.Estandarte
             bool invertidos = Array.IndexOf(args, "-ladosinvertidos") >= 0;
             if (invertidos) InvertirLados();
             Iniciar();
+            PrepararSonidos();
             Desplegar();
             if (SP.Red.CampanaEnRed.SoyInvitado) return;
             if (invertidos) Reubicar();
             SP.Tutorial.Modos.ModoBandera.Iniciar(this);
+        }
+
+        // Los avisos de las banderas se sintetizan la primera vez que suenan: en plena partida eran cientos de KB.
+        static void PrepararSonidos()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var s in new[] { SP.Sonido.SonidoTotal.BanderaRobada, SP.Sonido.SonidoTotal.BanderaTomada, SP.Sonido.SonidoTotal.BanderaCaida,
+                SP.Sonido.SonidoTotal.BanderaDevuelta, SP.Sonido.SonidoTotal.BanderaCapturada, SP.Sonido.SonidoTotal.BanderaCapturaEnemiga,
+                SP.Sonido.SonidoTotal.PuntoDeControl, SP.Sonido.SonidoTotal.Victoria, SP.Sonido.SonidoTotal.Derrota })
+                SP.Sonido.SintesisTotal.Clip(s);
         }
 
         // Tropa inicial pareja, mando, tienda (la de Dominio) y marcador propio.
@@ -389,10 +400,18 @@ namespace SP.Estandarte
             }
         }
 
+        // Se pregunta cada dos segundos: la pregunta de cada bando se arma una vez.
+        readonly Func<TipoDeCompra, ResultadoDeCompra>[] validar = new Func<TipoDeCompra, ResultadoDeCompra>[2];
+        Func<TipoDeCompra, ResultadoDeCompra> ValidarDe(TeamId bando)
+        {
+            if (validar[(int)bando] == null) { var propio = bando; validar[(int)bando] = t => Tienda.Validar(propio, t); }
+            return validar[(int)bando];
+        }
+
         void Comprar(TeamId bando)
         {
             int lado = (int)bando;
-            if (!EstrategiaDeDominio.SiguienteCompra(ref indiceDeCompra[lado], t => Tienda.Validar(bando, t), out var tipo)) return;
+            if (!EstrategiaDeDominio.SiguienteCompra(ref indiceDeCompra[lado], ValidarDe(bando), out var tipo)) return;
             Vector3? destino = null;
             if (tipo == TipoDeCompra.ApoyoMortero) destino = Partida.De(ReglasDeBandera.Rival(bando)).Casa;
             if (Tienda.Comprar(bando, tipo, destino) != ResultadoDeCompra.Ok) return;

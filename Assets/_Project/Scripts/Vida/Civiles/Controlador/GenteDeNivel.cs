@@ -13,7 +13,7 @@ namespace SP.Vida.Gente
     {
         // Niveles donde la integracion existe. De fabrica solo entran los que aguantaron la medicion (DeFabrica, ver sub25.md).
         public static readonly string[] Escenas = { "SC_Operacion", "SC_Gameplay", "SC_Nivel3" };
-        public static readonly string[] DeFabrica = { "SC_Gameplay" };   // Nivel 3: mediana +29 %. Operacion: p95 17,4-21,1 ms (tope 16). Ver sub25.md
+        public static readonly string[] DeFabrica = { "SC_Operacion", "SC_Gameplay" };   // SC_Nivel3: mediana +29 % (tope 15)
         public const string Clave = "sp_civiles_niveles";
         // Opcion CIVILES EN NIVELES de Configuraciones > Contenido. -civiles / -sinciviles (medicion) mandan sin tocar la preferencia.
         static bool? activa, forzada;
@@ -28,6 +28,8 @@ namespace SP.Vida.Gente
             Activa && System.Array.IndexOf(forzada == true ? Escenas : DeFabrica, escena) >= 0;
         // TopeComun cuenta a TODOS (ambiente + estos). Minimo: los que el ambiente les deja libres aunque haya de sobra cerca.
         public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6, Minimo = 8;
+        // Operacion ya tiene la gente de ambiente: con 24 la mediana subia mas del 15 %, con la mitad no (ver sub25.md).
+        public static int CuantosEn(string escena) => escena == "SC_Operacion" ? 12 : Cuantos;
         public static int Reserva => Actual != null ? Mathf.Min(Minimo, Actual.gente.Count) : 0;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
@@ -58,7 +60,7 @@ namespace SP.Vida.Gente
         System.Collections.IEnumerator Start()
         {
             yield return null; yield return null;
-            int n = Poblar(Cuantos, new System.Random(gameObject.scene.name.Length * 7919));
+            int n = Poblar(CuantosEn(gameObject.scene.name), new System.Random(gameObject.scene.name.Length * 7919));
             GameLog.Line("civiles en " + gameObject.scene.name + ": " + n);
         }
 
@@ -117,6 +119,19 @@ namespace SP.Vida.Gente
         void Awake() => Actual = this;
         void OnDestroy() { if (Actual == this) Actual = null; RefugiosCiviles.Puntos.Clear(); }
 
+        // Orden por insercion: List.Sort pide un delegado en cada llamada, y de un repaso al otro la lista casi no cambia.
+        void OrdenarPorCercania(Vector3 ojo)
+        {
+            for (int i = 1; i < gente.Count; i++)
+            {
+                var g = gente[i];
+                float d = (g.transform.position - ojo).sqrMagnitude;
+                int j = i - 1;
+                while (j >= 0 && (gente[j].transform.position - ojo).sqrMagnitude > d) { gente[j + 1] = gente[j]; j--; }
+                gente[j + 1] = g;
+            }
+        }
+
         void Update()
         {
             if (Time.unscaledTime < proximo) return;
@@ -126,7 +141,7 @@ namespace SP.Vida.Gente
             var ambiente = CivilesDeAmbiente.Actual;
             // El ambiente ya deja Reserva libre; hasta que repase, los civiles esperan: nunca se pasa el tope.
             int libres = TopeComun - (ambiente != null ? ambiente.ActivosAhora : 0);
-            gente.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude));
+            OrdenarPorCercania(c);
             for (int i = 0; i < gente.Count; i++)
             {
                 bool activo = i < libres && (gente[i].transform.position - c).sqrMagnitude < 150f * 150f;

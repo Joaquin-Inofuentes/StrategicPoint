@@ -227,14 +227,21 @@ namespace SP.Presentation
 
         void OnEnable()
         {
-            shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShot);
-            meleeSub = EventBus.Instance.Subscribe<MeleeAttackEvent>(OnMelee);
+            if (shotSub == null) shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShot);
+            if (meleeSub == null) meleeSub = EventBus.Instance.Subscribe<MeleeAttackEvent>(OnMelee);
             posicionPrevia = transform.position;
             ultimaDireccion = transform.forward;
             arrancado = false;
         }
 
         void OnDisable()
+        {
+            if (soldier == null || !soldier.ConservaSuscripciones) Soltar();   // guardado en la reserva: queda suscripto
+        }
+
+        void OnDestroy() => Soltar();
+
+        void Soltar()
         {
             shotSub?.Dispose();
             shotSub = null;

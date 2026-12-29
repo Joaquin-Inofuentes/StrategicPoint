@@ -128,13 +128,13 @@ namespace SP.Vida.Fauna
         static void Brazo(Postura p, int i, float alza, float abre, float codo = 0f)
         {
             float s = i == 0 ? -1f : 1f;
-            p.Girar("brazo" + i + "_a", -alza, s * abre);
-            p.Girar("brazo" + i + "_b", -codo);
+            p.Girar(Nombres.De("brazo", i, "_a"), -alza, s * abre);
+            p.Girar(Nombres.De("brazo", i, "_b"), -codo);
         }
 
         static void Bolita(Postura p, float k)
         {
-            for (int i = 1; i <= 3; i++) p.Girar("placa" + i, -34f * k);
+            for (int i = 1; i <= 3; i++) p.Girar(Nombres.De("placa", i), -34f * k);
             p.Girar("abdomen", -18f * k);
             p.Cabeza += 45f * k; p.Antena += -50f * k;
         }
@@ -192,7 +192,7 @@ namespace SP.Vida.Fauna
                     {
                         float golpe = Mathf.Max(0f, Seno(t * 0.9375f + i * 0.5f)); golpe *= golpe * golpe;
                         Brazo(p, i, -14f + 36f * golpe, 8f, -35f + 80f * golpe);
-                        p.Desplazar("brazo" + i + "_a", 0f, 0f, 0.3f * golpe);
+                        p.Desplazar(Nombres.De("brazo", i, "_a"), 0f, 0f, 0.3f * golpe);
                     }
                     p.Dz += 0.14f * Suave(t * 1.875f);
                     p.Girar("abanico", 18f * Seno(t * 0.625f)); p.Girar("abdomen", 7f * Seno(t * 0.625f + 0.3f));
@@ -220,7 +220,7 @@ namespace SP.Vida.Fauna
                     {
                         float k = Suave(t * 0.625f + i * 0.5f), s = i == 0 ? -1f : 1f;
                         Brazo(p, i, -6f + 20f * k, -34f * k, 52f * k);
-                        p.Girar("dedo" + i, 0f, -s * 18f * Seno(t * 1.25f + i * 0.5f));
+                        p.Girar(Nombres.De("dedo", i), 0f, -s * 18f * Seno(t * 1.25f + i * 0.5f));
                     }
                     p.Boca += 16f + 16f * Seno(t * 1.5625f); p.Cabeza += 8f * Seno(t * 0.625f);
                     p.Dx += 0.05f * Seno(t * 0.3125f); p.Dy += 0.025f * Seno(t * 0.625f); p.Alabeo += 4f * Seno(t * 0.3125f);

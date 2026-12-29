@@ -244,7 +244,7 @@ namespace SP.Presentation
             if (soldier == null) soldier = GetComponent<Soldier>();
             if (soldier == null) { enabled = false; return; }
             if (marcador == null) Construir();
-            shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShotFired);
+            if (shotSub == null) shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShotFired);
         }
 
         void OnShotFired(ShotFiredEvent evt)
@@ -258,12 +258,11 @@ namespace SP.Presentation
         void OnDisable()
         {
             if (marcador != null) marcador.SetActive(false);
-            shotSub?.Dispose();
-            shotSub = null;
+            if (soldier == null || !soldier.ConservaSuscripciones) { shotSub?.Dispose(); shotSub = null; }   // en la reserva queda suscripto
         }
 
         // Los materiales son compartidos (ver MaterialDeColor): no se destruyen con el soldado.
-        void OnDestroy() { materialInterior = null; materialIcono = null; }
+        void OnDestroy() { materialInterior = null; materialIcono = null; shotSub?.Dispose(); shotSub = null; }
 
         void Construir()
         {

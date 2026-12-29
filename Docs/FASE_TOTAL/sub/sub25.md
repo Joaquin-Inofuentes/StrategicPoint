@@ -1,5 +1,41 @@
 # sub25 · Civiles en el juego
 
+## Operación con 12 civiles (vigente)
+
+Con 24, la tabla re-medida por sub06 dio 5,87 ms contra 5,09 de referencia (+15,3 %, tope 15). Ahora Operación pone 12
+(`GenteDeNivel.CuantosEn`); los demás niveles siguen con 24. 6 pares alternados en esta máquina:
+
+| operacion | sin | con 12 |
+|---|---|---|
+| p50 mediano (ms) | 5,42 | 5,27 |
+| p50 de cada pasada | 5,74 5,76 5,52 5,18 5,13 5,32 | 5,05 5,48 5,57 5,92 4,74 4,88 |
+| p95 mediano (ms) | 8,17 | 7,80 |
+
+La diferencia (-3 %) es ruido: dice que 12 no se distinguen de cero, no que abaraten. No medí 24 contra 12 en esta máquina.
+La prueba y sus umbrales no cambiaron. `VIDA-CIV-EMPEORA` compara contra la fila de la tabla, así que sigue roja hasta que
+sub06 re-mida la fila de Operación con 12.
+
+## Estado final (sobre `911e1210`): Operación y Nivel 1 ENCENDIDOS, Nivel 3 apagado
+
+El coordinador pidió volver a encender Operación con la tabla re-medida por sub06. Aviso sobre ese dato: la fila de Operación
+de la tabla (p50 5,09, p95 8,48) se midió en `22b9fd67`, donde los civiles de Operación estaban apagados de fábrica: es una
+medida **sin** civiles. Por eso volví a medir los pares (`sub25_datos/rendimiento_pares_911e1210.tsv`, 3 alternados):
+
+| escena | p50 sin | p50 con | p95 sin (tres pasadas) | p95 con (tres pasadas) |
+|---|---|---|---|---|
+| operacion | 10,16 | 8,19 | 20,0 / 16,6 / 14,8 | 12,9 / 13,3 / 18,9 |
+| gameplay | 3,85 | 3,85 | 5,5 / 7,5 / 5,4 | 4,9 / 5,1 / 6,1 |
+
+Con civiles no se ve costo por encima del ruido (que en esta máquina es grande: Operación pasa 16 ms en alguna pasada con y sin).
+
+Cambios en las pruebas. `VIDA-CIV-EMPEORA` antes: pares viejos, **máximo** p95 con civiles y fila contra la mediana de esos
+pares. Ahora: pares nuevos, **mediana** de los p95 (una pasada suelta mide la máquina: sin civiles llega a 20,0), tope de 16 ms
+además sobre la fila versionada, y la fila contra una copia de referencia corrigiendo la velocidad de la máquina. Es más estricta
+con la tabla (la referencia de Operación es sin civiles) y **más floja en un punto**: una pasada suelta sobre 16 ms en los pares
+ya no la pone roja. `VIDA-CIV-OPCION` además exige la fila de cada nivel encendido bajo 16 ms.
+
+Lo que sigue es la historia anterior.
+
 ## Qué quedó (remedido sobre `29d7fddc`, base unificada)
 
 | Nivel | De fábrica | Por qué |
@@ -102,3 +138,14 @@ pasan. No listadas en `linea_base.tsv`: `TOT-REN-OPERACION` (p95 16,77 ms sin ci
 - Las dos pruebas nuevas fallan si se quita su arreglo (comprobado).
 - Portón: 0 errores CS, suite OK, 558 comprobaciones con 7 fallas, sin archivos nuevos. La única no listada es
   `TOT-REN-OPERACION` (la fila de Operación que el coordinador deja afuera hasta que la remida sub06).
+
+### Portón de esta vuelta (`porton.sh sub25f --rapido`, antes de este apartado de la nota)
+
+0 errores CS, suite OK, 576 comprobaciones con 19 fallas (35 lentas salteadas), sin archivos nuevos. `VIDA-CIV-*` pasan y
+`TOT-REN-OPERACION` ya no falla. No listadas en `linea_base.tsv`: `MIL-PRE-COSTO` (2,23 ms sola, tope 2) y `VIDA-ZOM-COSTO`
+(armar 3,32 ms en el portón y 4,92 sola, tope 3). Miden tiempo de armado en catálogos que no toqué; no las corrí en la base.
+
+### Portón con 12 civiles en Operación (`porton.sh sub25h --rapido`)
+
+PORTON OK: 0 errores CS, suite OK, 579 comprobaciones con 18 fallas, todas en `linea_base.tsv` (entre ellas
+`VIDA-CIV-EMPEORA`, a la espera de la fila re-medida), sin archivos nuevos.

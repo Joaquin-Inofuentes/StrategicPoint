@@ -56,7 +56,7 @@ namespace SP.Mil.Fx.Vista
         protected override Vector3 Camino(PasoFx p, int copia, float t)
         {
             bool radio = p.Forma.StartsWith("#radio_");
-            string red = p.Forma.Substring(p.Forma.IndexOf('_') + 1);
+            string red = Recorte(p.Forma, p.Forma.IndexOf('_') + 1);
             float u = copia / (float)Mathf.Max(1, p.Cuenta);
             if (radio)
             {

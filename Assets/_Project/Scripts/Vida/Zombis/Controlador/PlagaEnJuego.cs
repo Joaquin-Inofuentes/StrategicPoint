@@ -63,9 +63,13 @@ namespace SP.Vida.Plaga
             if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);
         }
 
+        // Aparte: las lambdas que capturan piden memoria al entrar al metodo, y Arena y Capitulo corren en cada cuadro.
+        static void Arrancar(ArenaDeOlas a) => Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
+        static void Arrancar(NivelZombi n) => Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+
         public static void Arena(ArenaDeOlas a, float dt)
         {
-            Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
+            if (partida != (object)a) Arrancar(a);
             CampoDeEfectos.Paso(dt, a.Supervivientes);
             Barrer(dt);
             // [integracion] Con la dificultad adaptativa rigiendo, la Plaga no suma en olas: juntas hacian oscilar el nivel (TOT-DDA-ESTABLE, novato 3 giros por minuto).
@@ -80,7 +84,7 @@ namespace SP.Vida.Plaga
 
         public static void Capitulo(NivelZombi n, float dt)
         {
-            Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+            if (partida != (object)n) Arrancar(n);
             if (derrotas != n.Derrotas) { derrotas = n.Derrotas; CampoDeEfectos.Limpiar(); }   // vuelta al punto de control: sin charcos viejos
             CampoDeEfectos.Paso(dt, n.Supervivientes);
             Barrer(dt);

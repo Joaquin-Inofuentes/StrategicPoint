@@ -7,6 +7,23 @@ namespace SP.Vida.Fauna
 {
     // Parametros de una pose. El esqueleto los llena segun el clip, la familia los modifica (Gesto) y el esqueleto los aplica.
     // Angulos en grados. Desplazamientos del cuerpo y de los pies: fraccion del largo de pata (Cuerpo.U).
+    // Nombres de hueso armados una sola vez: se piden en cada cuadro de animacion y concatenar pedia memoria.
+    public static class Nombres
+    {
+        static readonly Dictionary<(string, int, string, int), string> hechos = new Dictionary<(string, int, string, int), string>();
+        static readonly Dictionary<(string, string), string> juntos = new Dictionary<(string, string), string>();
+        public static string De(string antes, int i, string medio = "", int k = -1)
+        {
+            if (!hechos.TryGetValue((antes, i, medio, k), out var n)) hechos[(antes, i, medio, k)] = n = antes + i + medio + (k < 0 ? "" : k.ToString());
+            return n;
+        }
+        public static string Mas(string a, string b)
+        {
+            if (!juntos.TryGetValue((a, b), out var n)) juntos[(a, b)] = n = a + b;
+            return n;
+        }
+    }
+
     public sealed class Postura
     {
         public float Dx, Dy, Dz;                 // cuerpo: costado, altura, avance

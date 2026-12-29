@@ -83,18 +83,24 @@ namespace SP.Presentation
         {
             Bootstrap();
             CacheChildren();
-            damageSub?.Dispose();
-            damageSub = SP.Core.EventBus.Instance.Subscribe<SP.Core.DamageTakenEvent>(OnAnyDamage);
-            healSub?.Dispose();
-            healSub = SP.Core.EventBus.Instance.Subscribe<SP.Core.HealedEvent>(OnAnyHeal);
+            if (damageSub == null) damageSub = SP.Core.EventBus.Instance.Subscribe<SP.Core.DamageTakenEvent>(OnAnyDamage);
+            if (healSub == null) healSub = SP.Core.EventBus.Instance.Subscribe<SP.Core.HealedEvent>(OnAnyHeal);
             WorldUiDirector.Register(this);
         }
 
         void OnDisable()
         {
-            damageSub?.Dispose();
-            healSub?.Dispose();
             WorldUiDirector.Unregister(this);
+            // Guardado en la reserva: la suscripcion queda puesta (volver a suscribirse pide memoria).
+            if (owner == null || !owner.ConservaSuscripciones) Soltar();
+        }
+
+        void OnDestroy() => Soltar();
+
+        void Soltar()
+        {
+            damageSub?.Dispose(); damageSub = null;
+            healSub?.Dispose(); healSub = null;
         }
 
         // La guarda de Application.isPlaying es la misma que tiene

@@ -209,9 +209,12 @@ namespace SP.Dominio
                 }
                 else if (u.Vehiculo != null && u.Vehiculo.IsDestroyed && (u.SegundosComoResto += dt) >= SegundosDeRestos)
                 {
-                    u.Vehiculo.LiberarMateriales();
-                    Vehicle.Todos.Remove(u.Vehiculo);
-                    Quitar(u.Vehiculo.gameObject);
+                    if (!ReservaDeVehiculos.Devolver(u.Vehiculo))
+                    {
+                        u.Vehiculo.LiberarMateriales();
+                        Vehicle.Todos.Remove(u.Vehiculo);
+                        Quitar(u.Vehiculo.gameObject);
+                    }
                     unidades.RemoveAt(i);
                 }
             }
@@ -240,7 +243,7 @@ namespace SP.Dominio
             if (p.Tipo != TipoDeCompra.Mortero) Despachar(u, p.Destino);   // es fijo: nace donde se va a quedar
             if (Application.isPlaying)
             {
-                if (u.Soldado != null) { UnitLabelView.RegistrarTodas(); RevivePromptView.RegistrarTodas(); }
+                if (u.Soldado != null) { UnitLabelView.Registrar(u.Soldado.transform); RevivePromptView.Registrar(u.Soldado); }
                 // CB-35 pone el humo y el sonido; torreta y blindado ya lo pidieron por su cuenta.
                 if (u.Soldado != null) CB35_Refuerzos.Entregar(u.Soldado.transform.position, TipoDeRefuerzo.Soldados, p.Bando);
                 else if (p.Tipo == TipoDeCompra.VehiculoLigero || p.Tipo == TipoDeCompra.LigeroReforzado) CB35_Refuerzos.Entregar(u.Vehiculo.transform.position, TipoDeRefuerzo.VehiculoLigero, p.Bando);
@@ -446,21 +449,13 @@ namespace SP.Dominio
             bool ligero = modelo.Ligero;
             var cuartel = director.CuartelDe(p.Bando);
             var pos = LugarLibre(cuartel);
-            var go = Instantiate(director.prefabVehiculo, pos + Vector3.up * 0.6f, cuartel.Frente, director.RaizDeUnidades);
+            var go = ReservaDeVehiculos.Sacar(director.prefabVehiculo, ligero, pos + Vector3.up * 0.6f, cuartel.Frente, director.RaizDeUnidades);
             go.name = (ligero ? "Ligero_" : "Tanque_") + (p.Bando == TeamId.Player ? "P_" : "E_") + (++numero);
             var v = go.GetComponent<Vehicle>();
             if (v == null) { Quitar(go); return null; }
             var motor = go.GetComponent<VehicleMotor>();
             if (ligero)
             {
-                // Sin canon: se quita el montaje entero.
-                v.QuitarCanon();
-                var metralleta = v.TorretaMetralleta;
-                if (metralleta != null && metralleta.GetComponent<TurretAI>() == null)
-                {
-                    var ai = metralleta.gameObject.AddComponent<TurretAI>();
-                    ai.ConfigurarAsiento(VehicleSeatRole.Passenger1, 30f);
-                }
             }
             if (motor != null && !Mathf.Approximately(modelo.Velocidad, 1f)) motor.Configurar(motor.VelocidadBase * modelo.Velocidad, motor.Aceleracion * modelo.Velocidad);
             if (Application.isPlaying) Estorbar(go);

@@ -73,11 +73,14 @@ namespace SP.Presentation
             if (markerRenderer == null) BuildMarker();
             else markerRenderer.enabled = false;
 
-            sub?.Dispose();
-            sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
+            if (sub == null) sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
         }
 
-        void OnDisable() => sub?.Dispose();
+        void OnDisable() { if (soldier == null || !soldier.ConservaSuscripciones) Soltar(); }   // en la reserva queda suscripto
+
+        void Soltar() { sub?.Dispose(); sub = null; }
+
+        void OnDestroy() => Soltar();
 
         void BuildMarker()
         {

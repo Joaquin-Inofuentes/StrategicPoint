@@ -73,8 +73,20 @@ namespace SP.Ambiente
             c.Peligro.gameObject.SetActive(false);
             c.aviso = Cartel(go.transform);
             c.lienzo = c.aviso.GetComponentInParent<Canvas>();
+            Precalentar();
             GameLog.Line($"[Ambiente] {e.Peligro} en {e.Escena}");
             return c;
+        }
+
+        // Sonidos, voces y particulas del peligro se arman con el nivel: al primer uso caian en plena partida.
+        static void Precalentar()
+        {
+            if (!Application.isPlaying) return;
+            foreach (var id in new[] { "alerta", "disparo", "explosion", "rotor", "tornado", "tren", "bocina", "campana", "viento", "trueno" }) KitDeAmbiente.Sonido(id);
+            KitDeAmbiente.PrepararFuentes();
+            KitDeAmbiente.PrepararEstallidos();
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            SP.Sonido.AudioTotal.Preparar();
         }
 
         // Las medidas de cada peligro en su nivel. Se arman aparte para que las pruebas midan lo mismo que el juego.
@@ -149,7 +161,6 @@ namespace SP.Ambiente
                 if (Peligro.gameObject.activeSelf) Peligro.Paso(dt);
             }
 
-            if (jugando && Time.time >= proximoInforme) { proximoInforme = Time.time + 20f; GameLog.Line("[Ambiente] " + Datos.Peligro + " " + Resumen()); }
             var camara = Ojo;
             if (camara != null && lienzo.worldCamera != camara) { lienzo.worldCamera = camara; lienzo.planeDistance = camara.nearClipPlane + 0.03f; }
             string texto = camara != null && Peligro.gameObject.activeSelf ? Peligro.Aviso(camara.transform.position) : null;
@@ -164,7 +175,8 @@ namespace SP.Ambiente
              : Peligro is Huracan u ? $"rafagas={u.Rafagas} golpes={u.Impactos}"
              : Peligro is HelicopteroDeAtaque h ? $"pasadas={Pasadas} tiros={h.TirosHechos} aciertos={h.Aciertos}" : "";
 
-        float proximoInforme;
+        // El informe va una vez, al irse el nivel: cada 20 s pedia memoria en plena partida.
+        void OnDestroy() { if (desde >= 0f && Peligro != null) GameLog.Line("[Ambiente] " + Datos.Peligro + " " + Resumen()); }
 
         public const float CadaCruce = 60f, DuraCruce = 15f;   // 60 m a 4 m/s: cruza una vez y se disipa
 

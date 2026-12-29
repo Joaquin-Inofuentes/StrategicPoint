@@ -82,7 +82,7 @@ namespace SP.Mil.Fx.Vista
         protected override void Repartir(PasoFx p, int i, int n, ref AzarFx azar, out Vector3 pos, out Vector3 vel)
         {
             if (p.Patron == null || p.Patron.Length < 2 || p.Patron[1] != ':') { base.Repartir(p, i, n, ref azar, out pos, out vel); return; }
-            string c = p.Patron.Substring(2);
+            string c = Recorte(p.Patron, 2);
             int pares = c == "doble" ? 2 : c == "puestos" ? 3 : 1;
             float u = (i + 0.5f) / n;
             pos = Cordon(c, u, i % pares, p.Radio, p.Alto);

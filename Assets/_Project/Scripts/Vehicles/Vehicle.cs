@@ -226,13 +226,17 @@ namespace SP.Vehicles
         GameObject diamondMarker;
         Material diamondMaterial;
 
+        bool esferasApagadas;
+
         void OnEnable() 
         { 
             SP.Core.WorldSystemsRegistry.Register(this); 
             if (!Todos.Contains(this)) Todos.Add(this); 
-            foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+            if (!esferasApagadas)   // una vez: leer el nombre de cada pieza pide memoria, y el vehiculo de reserva se enciende muchas veces
             {
-                if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
+                esferasApagadas = true;
+                foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
             }
             if (diamondMarker == null)
             {
@@ -381,6 +385,7 @@ namespace SP.Vehicles
 
             t.SetParent(null, true);
             var flier = t.gameObject.AddComponent<DetachedTurretFlight>();
+            flier.Conservar = TryGetComponent<SP.Tropa.FotoDeSoldado>(out _);
             flier.Launch();
         }
 
@@ -421,13 +426,16 @@ namespace SP.Vehicles
 
         static void Soltar(Material m) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
 
+        static readonly List<Renderer> todosLosDibujos = new List<Renderer>(256), lista = new List<Renderer>(256);
+        static readonly Dictionary<Material, Material> copias = new Dictionary<Material, Material>();
+
         void CacheColorIfNeeded()
         {
             if (colorCached) return;
             colorCached = true;
-            var todos = GetComponentsInChildren<Renderer>();
-            var lista = new List<Renderer>(todos.Length);
-            foreach (var r in todos)
+            GetComponentsInChildren(todosLosDibujos);
+            lista.Clear();
+            foreach (var r in todosLosDibujos)
             {
                 if (r == null || r.sharedMaterial == null) continue;
                 if (EsDelRombo(r.transform)) continue;
@@ -435,12 +443,17 @@ namespace SP.Vehicles
             }
             chassisRenderers = lista.ToArray();
             baseColors = new Color[chassisRenderers.Length];
+            // Una copia por material de origen y por vehiculo (antes, una por pieza): el tinte sigue siendo de cada vehiculo.
+            copias.Clear();
             for (int i = 0; i < chassisRenderers.Length; i++)
             {
                 var r = chassisRenderers[i];
-                r.sharedMaterial = new Material(r.sharedMaterial);
-                baseColors[i] = SP.Presentation.SafeMaterial.LeerColor(r.sharedMaterial, Color.white);
+                var origen = r.sharedMaterial;
+                if (!copias.TryGetValue(origen, out var copia)) copias[origen] = copia = new Material(origen);
+                r.sharedMaterial = copia;
+                baseColors[i] = SP.Presentation.SafeMaterial.LeerColor(copia, Color.white);
             }
+            copias.Clear(); todosLosDibujos.Clear(); lista.Clear();
             if (chassisRenderers.Length > 0 && chassisRenderers[0].sharedMaterial != null) baseColor = SP.Presentation.SafeMaterial.LeerColor(chassisRenderers[0].sharedMaterial, Color.white);
         }
 

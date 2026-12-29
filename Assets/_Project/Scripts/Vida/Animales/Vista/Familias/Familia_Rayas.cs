@@ -140,7 +140,7 @@ namespace SP.Vida.Fauna
                 case "arquear_aguijon_sobre_lomo":   // levanta la cola por encima del lomo y clava dos veces
                 {
                     float u = t % 1.6f, k = Suave(0.1f, 0.55f, u) * (1f - Suave(0.95f, 1.5f, u));
-                    for (int i = 1; i <= 6; i++) p.Girar("v" + i, 22f * k);
+                    for (int i = 1; i <= 6; i++) p.Girar(Nombres.De("v", i), 22f * k);
                     p.Girar("caudal", 18f * Suave(0.5f, 0.75f, u) * (1f - Suave(0.8f, 1.2f, u)));
                     p.Cabeceo += 9f * k; p.Dy += 0.12f * k;
                     p.Aleta = 16f; p.AletaFase = t * 1.25f; p.AlaDesfase = 10f * Marchas.Seno(t * 0.625f); p.Onda *= 1f - k;

@@ -66,7 +66,7 @@ namespace SP.Mil.Fx.Vista
             var ru = azar.EnEsfera();
             pos = ru * 0.15f; pos.y = Mathf.Abs(pos.y);
             vel = (Plano(a + ru.x * 0.08f) * 0.4f + new Vector3(0f, 1f + ru.y * 0.06f, 0f)) * v;
-            switch (p.Patron.Substring(2))
+            switch (Recorte(p.Patron, 2))
             {
                 case "embudo": vel = (Plano(i * Aureo) * 0.6f + new Vector3(0f, 1f, 0f)) * v; break;
                 case "desigual":
