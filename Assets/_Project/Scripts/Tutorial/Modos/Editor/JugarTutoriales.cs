@@ -220,6 +220,11 @@ namespace SP.EditorTools
                         break;
                 }
             });
+            // Y sigue hasta el final: nadie le regala recursos, obras ni bajas (el rival juega con sus reglas).
+            float desde = d.Tiempo;
+            while (d != null && !d.Terminada) { ayuda.Tick(Time.deltaTime); yield return null; }
+            bool gano = d != null && d.Ganador == yo && d.Buscar(rival, SP.Rts.TipoDeEdificio.Centro, false) == null;
+            Anotar("rts", 8, "GANA LA PARTIDA", gano ? "OK" : "PERDIDA", d != null ? d.Tiempo - desde : 0f);
         }
 
         // ------------------------------------------------------------ bandera: caminar, comprar, ordenar; la tropa roba y anota

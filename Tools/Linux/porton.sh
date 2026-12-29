@@ -70,7 +70,7 @@ fi
 # TOT-TUT-02B: los tutoriales se juegan en Play (~5 min) antes de la coherencia. Los fallos los juzga esa prueba.
 if [ "$opcion" != --rapido ]; then
   echo "== tutoriales jugados"
-  correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
+  correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,rts,bandera,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
   echo "exit $r; pasos OK: $(grep -cP '\tOK\t' Logs/tut_jugar.tsv 2>/dev/null)"
 fi
 

@@ -371,6 +371,39 @@ namespace SP.EditorTools
             return falla ?? (orden == esperado ? null : "orden: " + orden);
         }
 
+        // A02-51: lo declarado por fase tiene que llegar a los enemigos de verdad, no solo a los de la demo.
+        [Coherencia("TOT-AMB-OIDO con la rafaga encima, un soldado enemigo no oye el tiro que en calma lo pone a perseguir")]
+        static string TotAmbOido()
+        {
+            LimpiarAmbiente();
+            return ConInfluencia(creados =>
+            {
+                const float distancia = 30f;   // oye a 48 m; con rafaga, a 21,6
+                string Probar(FaseDelHuracan? fase)
+                {
+                    Huracan h = null;
+                    if (fase.HasValue)
+                    {
+                        h = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Centro = Vector3.zero; x.Direccion = Vector3.right; });
+                        for (float t = 0f; t < 60f && h.Fase != fase.Value; t += DtDeAmbiente) h.Paso(DtDeAmbiente);
+                        if (h.Fase != fase.Value) return "el huracan no llego a " + fase.Value;
+                        creados.Add(h.gameObject);
+                    }
+                    var enemigo = SoldadoDeInfluencia(creados, TeamId.Enemy, new Vector3(0f, 0.8f, 0f), true);
+                    var tirador = SoldadoDeInfluencia(creados, TeamId.Player, new Vector3(0f, 0.8f, distancia), false);
+                    enemigo.Brain.Bootstrap();
+                    SP.Core.EventBus.Instance.Publish(new SP.Core.ShotFiredEvent(tirador.Id));
+                    bool oyo = enemigo.Brain.State == SP.Ai.AiState.Chase;
+                    Object.DestroyImmediate(enemigo.gameObject); Object.DestroyImmediate(tirador.gameObject);
+                    if (h != null) Object.DestroyImmediate(h.gameObject);
+                    creados.Clear();
+                    bool debia = fase != FaseDelHuracan.Rafaga;
+                    return oyo == debia ? null : $"{(fase.HasValue ? fase.Value.ToString() : "sin huracan")}: {(oyo ? "oyo" : "no oyo")} el tiro a {distancia} m";
+                }
+                return Probar(null) ?? Probar(FaseDelHuracan.Calma) ?? Probar(FaseDelHuracan.Rafaga);
+            });
+        }
+
         [Coherencia("TOT-AMB-COSTO cada peligro cuesta 0,3 ms por paso o menos y respeta sus topes")]
         static string TotAmbCosto()
         {
