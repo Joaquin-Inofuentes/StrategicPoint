@@ -65,7 +65,7 @@ namespace SP.EditorTools
                 ["MorirDeVerdad()"] = new[] { "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs" /* partida cargada */, "Red/Campana/CoopDeCampana.Invitado.cs" /* lo dice el anfitrion */, "Combat/Health.cs" },
                 ["PermitirAuxilio()"] = new[] { "Tropa/CaidasDeCampana.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" /* rescate y punto de control */, "Combat/Health.cs" },
                 ["Estabilizado = true"] = new[] { "Campana/DirectorDeMision.cs" /* heridos a los que hay que ir a buscar */, "Tutorial/TutorialManager.cs" /* paso de reanimar */ },
-                ["RestoDeCaida ="] = new[] { "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs", "Actors/Soldier.cs", "Red/Campana/CoopDeCampana.Invitado.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" },
+                ["RestoDeCaida ="] = new[] { "Player/Reanimacion.cs", "Tropa/CaidasDeTropa.cs", "Tropa/CaidasDeCampana.cs", "Actors/Soldier.cs", "Red/Campana/CoopDeCampana.Invitado.cs", "Zombis/Escuadra/SupervivienteZombi.Soldado.cs" },
                 ["SegundosCaido ="] = new[] { "Tropa/CaidasDeTropa.cs", "Zombis/SupervivienteZombi.cs" /* prototipo: se levanta solo */ },
             };
             var usados = new HashSet<string>();

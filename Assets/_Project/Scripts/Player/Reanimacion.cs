@@ -45,6 +45,7 @@ namespace SP.Player
             int max = caido.Health.MaxHealth;
             int vida = Mathf.Max(1, Mathf.RoundToInt(max * Mathf.Clamp01(fraccionDeVida)));
             caido.Health.Initialize(caido.Id, max);
+            caido.RestoDeCaida = -1f;
             if (vida < max) caido.Health.RestaurarVida(vida);
             caido.Motor.ResetMotionState();
             caido.SetBodyVisible(true);

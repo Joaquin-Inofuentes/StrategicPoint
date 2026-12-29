@@ -46,8 +46,9 @@ namespace SP.Tropa
             for (int i = 0; i < caidos.Count; i++)
             {
                 if (caidos[i].Quien != s) continue;
-                if (!caidos[i].Muerto) return;
-                sueltos.Push(caidos[i]); caidos.RemoveAt(i);   // murio, volvio en un punto de control y cayo de nuevo
+                if (!caidos[i].Muerto && s.RestoDeCaida >= 0f) return;
+                // Lo levantaron (o volvio en un punto de control) y cayo de nuevo antes del paso siguiente: es otra caida, con sus 10 s.
+                sueltos.Push(caidos[i]); caidos.RemoveAt(i);
                 break;
             }
             resta = Mathf.Clamp(resta, 0f, ReglasDeCaida.SegundosCaido);
