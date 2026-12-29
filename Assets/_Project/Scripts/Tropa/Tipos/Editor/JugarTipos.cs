@@ -285,7 +285,7 @@ namespace SP.EditorTools
             IReadOnlyList<FichaDeTropa> tipos = Pendientes("dominio");
             for (int ronda = Environment.GetCommandLineArgs().Contains("-encalma") ? RondaEnCalma : 1; ronda <= Rondas && tipos.Count > 0; ronda++)
             {
-            bool ultima = ronda == Rondas, calma = ronda >= RondaEnCalma;
+            bool ultima = ronda == Rondas, calma = ronda == RondaEnCalma;
             int lote = calma ? 1 : PorBando * 2;   // en calma, de a uno: el otro tipo tambien tira
             var faltan = new List<FichaDeTropa>();
             for (int desde = 0; desde < tipos.Count; desde += lote)
@@ -324,7 +324,7 @@ namespace SP.EditorTools
                     int n = 0;
                     foreach (var u in d.Tienda.Unidades)
                     {
-                        // Las dos primeras tandas son a pelea abierta. Al que en ninguna llego vivo a hacer lo suyo, la linea comun no le tira: se mide si lo hace, no si sobrevive.
+                        // Tres tandas son a pelea abierta. En la otra la linea comun no tira, para el que en dos no llego vivo a hacer lo suyo: se mide si lo hace, no si sobrevive.
                         if (u.Tipo == TipoDeCompra.Fusilero && u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Pasivo = calma;
                         if (u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                         var c = u.Soldado.Clase; n++;
@@ -359,6 +359,9 @@ namespace SP.EditorTools
                             if (cuerpos.TryGetValue(t.Clase, out var c) && (c == null || c.Clase != t.Clase || !c.Health.IsAlive) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
                                 d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f));
                         Vehiculos(d, centro, calma);
+                        if (calma)   // sin tiros no habria a quien curar, cargar ni rematar
+                            foreach (var u in d.Tienda.Unidades)
+                                if (u.Tipo == TipoDeCompra.Fusilero && u.Viva && u.Soldado != null && u.Soldado.Health.Current > u.Soldado.Health.MaxHealth * 0.55f) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 3 / 5, -1);
                         foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                             if (d.Tienda.Unidades.Count(u => u.Bando == bando && u.Tipo == TipoDeCompra.Fusilero && u.Viva) < 3)
                             {
