@@ -183,8 +183,10 @@ namespace SP.Rts
             for (int i = 0; i < N; i++)
             {
                 var corrimiento = new Vector3((i % 4) * 1.8f - 2.7f, 0f, (i / 4) * -1.8f);
-                azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
+                // La semilla decide quien nace primero: el que nace antes piensa antes en cada paso, y eso no es ventaja de bando.
+                if ((semilla & 4) == 0) azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
                 rojos.Add(d.CrearUnidad(TeamId.Enemy, tipo, -(punto + corrimiento)));
+                if ((semilla & 4) != 0) azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
             }
             yield return Esperar(1f);
             foreach (var l in new[] { azules, rojos })

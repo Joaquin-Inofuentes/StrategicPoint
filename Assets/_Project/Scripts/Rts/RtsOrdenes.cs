@@ -187,7 +187,10 @@ namespace SP.Rts
             var hacia = o.Posicion - u.Posicion; hacia.y = 0f;
             if (u.Soldado != null && hacia.sqrMagnitude > 0.1f) u.Soldado.transform.rotation = Quaternion.LookRotation(hacia);
             if (o is RtsEdificio) dano *= b.FactorDeDano;   // en las unidades ya va en su FactorDeDano
-            o.Salud.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(dano)), u.Soldado != null ? u.Soldado.Id : -1);
+            int quien = u.Soldado != null ? u.Soldado.Id : -1, cuanto = Mathf.Max(1, Mathf.RoundToInt(dano));
+            // Al vehiculo por su propia puerta: por la vida sola llegaba a 0 sin explotar, seguia "vivo" y todos le tiraban para siempre.
+            if (o is RtsUnidad blanco && blanco.Vehiculo != null) blanco.Vehiculo.TakeDamage(cuanto, quien);
+            else o.Salud.TakeDamage(cuanto, quien);
             if (Pool != null)
             {
                 var boca = u.Posicion + Vector3.up * (u.Vehiculo != null ? 1.6f : 0.4f) + hacia.normalized * (u.Radio + 0.4f);
