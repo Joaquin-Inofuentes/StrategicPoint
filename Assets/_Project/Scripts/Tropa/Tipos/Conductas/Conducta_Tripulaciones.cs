@@ -117,7 +117,7 @@ namespace SP.Tropa.Tipos
     [ConductaDe(ClaseDeTropa.PilotoDerribado)]
     public sealed class Conducta_PilotoDerribado : ConductaDeTipo
     {
-        const float Seguro = 14f, Marca = 18f;
+        const float Seguro = 14f, SeguroHerido = 8f, Marca = 18f;   // malherido se conforma con menos aire: si espera a estar lejos de todos, no la tira nunca
         static readonly AccionGoap[] acciones =
         {
             Acto("evadir", 1f).Requiere(H.MuyCerca).Requiere(H.Desplegado, false).Produce(H.MuyCerca, false),
@@ -136,7 +136,7 @@ namespace SP.Tropa.Tipos
             bool caido = Yo.Health.Current < Yo.Health.MaxHealth * 0.7f;
             if (enemigo == null && !encendida) { lanzando = 0f; return false; }
             ulong h = 0;
-            if (enemigo != null && Distancia(enemigo.transform.position) < Seguro) h |= H.MuyCerca;
+            if (enemigo != null && Distancia(enemigo.transform.position) < (caido ? SeguroHerido : Seguro)) h |= H.MuyCerca;
             // Una vez que empezo a alzar la pistola la termina: el que se le viene encima ya no la frena.
             if (lanzando > 0f) h &= ~H.MuyCerca;
             if (caido || lanzando > 0f) h |= H.AliadoHerido;

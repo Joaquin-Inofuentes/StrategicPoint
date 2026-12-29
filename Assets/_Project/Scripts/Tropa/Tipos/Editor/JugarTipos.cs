@@ -74,6 +74,7 @@ namespace SP.EditorTools
             EditorApplication.QueuePlayerLoopUpdate();
             if (Time.frameCount == ultimoCuadro) return;
             ultimoCuadro = Time.frameCount;
+            if (SeColgo()) return;
             foreach (var camara in Camera.allCameras) camara.enabled = false;   // sin dibujar: ninguna regla depende de eso
             if (pila == null)
             {
@@ -140,7 +141,9 @@ namespace SP.EditorTools
             foreach (var (lugar, jugar) in new (string, Func<IEnumerator>)[] { ("arena", Arenas), ("dominio", Dominio), ("horda", Horda), ("rts", Rts) })
             {
                 if (!Toca(lugar)) continue;
+                lugarActual = lugar; desdeLugar = ultimoMovimiento = EditorApplication.timeSinceStartup;
                 if (Pendientes(lugar).Count > 0) yield return jugar();
+                lugarActual = null;
                 if (Pendientes(lugar).Count == 0) terminados.Add(lugar);
                 Guardar();
             }
@@ -189,6 +192,36 @@ namespace SP.EditorTools
             }
         }
 
+        // La escuadra que ya estaba en la escena no se mide: si cae entera, la partida se pierde y se pausa.
+        static void Aguantar()
+        {
+            // Y no pelea: invulnerable y tirando inclinaria la pelea hacia un bando.
+            foreach (var s in ActorRegistry.All)
+                if (s != null && s.Team == TeamId.Player && s.Health != null && SoldadoDeTipo.De(s) == null)
+                {
+                    s.Health.FiltroDeDano = (cantidad, atacante, cabeza) => 0;
+                    if (s.Brain != null) { s.Brain.Pasivo = true; s.Brain.Quieto = true; }
+                }
+        }
+
+        // Nadie espera para siempre: si el juego queda en pausa o un lugar pasa de su tope, los que faltan quedan en FALLA con el motivo y se sale.
+        const double TopePorLugar = 600, TopeEnPausa = 20;
+        static string lugarActual;
+        static double desdeLugar, ultimoMovimiento; static float ultimoTiempo = -1f;
+        static bool SeColgo()
+        {
+            double ahora = EditorApplication.timeSinceStartup;
+            if (Time.time != ultimoTiempo) { ultimoTiempo = Time.time; ultimoMovimiento = ahora; }
+            if (lugarActual == null) return false;
+            string por = ahora - ultimoMovimiento > TopeEnPausa ? "el juego quedo en pausa (termino la partida)" : ahora - desdeLugar > TopePorLugar ? $"paso el tope de {TopePorLugar:0} s" : null;
+            if (por == null) return false;
+            foreach (var t in Pendientes(lugarActual)) Anotar(lugarActual, t, false, por);
+            Debug.LogError($"[JugarTipos] {lugarActual}: {por}");
+            EditorApplication.update -= Avanzar;
+            EditorApplication.Exit(1);
+            return true;
+        }
+
         static IEnumerator Cargar(string escena)
         {
             SceneManager.LoadScene(escena);
@@ -226,10 +259,17 @@ namespace SP.EditorTools
         // Tandas: cuatro tipos por bando que se compran en la tienda y van a la misma bandera; al terminar la tanda caen y dejan el cupo.
         static IEnumerator Dominio()
         {
+            // Antes del Start del director: despues de arrancar habria que rehacer la partida.
+            UnityEngine.Events.UnityAction<Scene, LoadSceneMode> sinFinal = (_, __) => UnityObject.FindAnyObjectByType<DominioDirector>().Configurar(int.MaxValue / 4, 1e9f);
+            SceneManager.sceneLoaded += sinFinal;
             yield return Cargar("SC_Dominio");
+            SceneManager.sceneLoaded -= sinFinal;
             var d = UnityObject.FindAnyObjectByType<DominioDirector>();
             var rival = d.GetComponent<ComandanteIA>();
             if (rival != null) rival.enabled = false;   // compra el recorrido, no el comandante
+            // La partida no puede terminar por puntos ni por reloj mientras se juegan los 50: al terminar, el juego se pausa. Las banderas siguen.
+            if (d.Tablero.Meta < int.MaxValue / 4) throw new InvalidOperationException("la partida de prueba quedo con meta de puntos");
+            Aguantar();
             const int PorBando = 4;
             var centro = d.PosicionDe(ReglasDeDominio.BanderaC);
             // Lo que hace cada uno depende de como se de la pelea: al que no le toco, se lo vuelve a comprar en otra tanda (hasta cuatro).
@@ -245,13 +285,18 @@ namespace SP.EditorTools
             {
                 Vaciar(d);
                 yield return null;
+                // Las banderas de atras, repartidas: el cupo de tropa sale de ellas y tiene que alcanzar en los dos bandos.
+                foreach (var (bandera, dueno) in new[] { (ReglasDeDominio.BanderaA, TeamId.Player), (ReglasDeDominio.BanderaB, TeamId.Player), (ReglasDeDominio.BanderaD, TeamId.Enemy), (ReglasDeDominio.BanderaE, TeamId.Enemy) })
+                    d.Tablero.FijarDueno(bandera, dueno);
                 // Siempre hay linea comun de los dos lados: a quien curar, cubrir, marcar o atacar.
                 foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                     for (int i = 0; i < 3; i++) d.Tienda.Regalar(bando, TipoDeCompra.Fusilero, centro, Lugar(centro, bando, i, 16f));
                 var comprados = new List<(FichaDeTropa t, TeamId bando)>();
-                for (int i = 0; i < PorBando * 2 && desde + i < tipos.Count; i++)
+                // El Desminador primero: es el unico que no puede pasarse al otro bando si no queda cupo.
+                var tanda = tipos.Skip(desde).Take(PorBando * 2).OrderBy(t => t.Clase == ClaseDeTropa.Desminador ? 0 : 1).ToList();
+                for (int i = 0; i < tanda.Count; i++)
                 {
-                    var t = tipos[desde + i]; // Las minas del Zapador son siempre del rival: el Desminador juega del lado propio.
+                    var t = tanda[i]; // Las minas del Zapador son siempre del rival: el Desminador juega del lado propio.
                     var bando = (i + ronda) % 2 == 1 || t.Clase == ClaseDeTropa.Desminador ? TeamId.Player : TeamId.Enemy;
                     for (int k = 0; k < 4000 && d.Economia.Creditos(bando) < t.Valor; k++) d.Economia.PremiarBaja(bando, TipoDeBaja.Vehiculo);
                     var r = d.Tienda.Comprar(bando, CatalogoDeUnidades.De(t.Clase), centro);
@@ -277,16 +322,19 @@ namespace SP.EditorTools
                         if (vistos.Add(u.Soldado.Id))
                         {
                             cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
-                            // Estos dos trabajan en la retaguardia; los demas, en la linea.
-                            bool atras = c == ClaseDeTropa.Desminador || c == ClaseDeTropa.PilotoDerribado;
+                            bool atras = Array.IndexOf(DeRetaguardia, c) >= 0;
                             u.Soldado.transform.position = (atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
                             if (c == ClaseDeTropa.Desminador) Minas(u.Soldado.transform.position);
-                            if (c == ClaseDeTropa.PilotoDerribado) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 2 / 5, -1);   // cayo con su aparato: llega herido
+                            if (c == ClaseDeTropa.PilotoDerribado) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 13 / 20, -1);   // cayo con su aparato: llega malherido (cerca de una bandera propia se cura solo)
+                            // Un tiro en la cabeza del bando propio mata al rival de una: con eso lo que se mide es la suerte. Pega doble, pero no mata.
+                            u.Soldado.Health.CapasDeCabeza = 999;
                         }
                         var v = SoldadoDeTipo.De(u.Soldado);
                         if (v == null || cuerpos[c] != u.Soldado) continue;
                         medido.TryGetValue(c, out var m);
+                        // Curado por la bandera ya no es un derribado: sigue malherido hasta que tire la bengala.
+                        if (c == ClaseDeTropa.PilotoDerribado && u.Soldado.Health.IsAlive && u.Soldado.Health.Current > u.Soldado.Health.MaxHealth * 0.6f && !HizoLoSuyo(c, m.estados)) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 3 / 10, -1);
                         // Se junta lo de todas sus vidas: el que cayo y se volvio a comprar sigue sumando.
                         if (!HizoLoSuyo(c, m.estados)) medido[c] = (Mathf.Max(m.decisiones, v.Conducta.Decisiones), string.Join(",", (m.estados ?? "").Split(',').Union(v.Conducta.Vistos).Where(e => e != "")));
                     }
@@ -319,6 +367,10 @@ namespace SP.EditorTools
             tipos = faltan;
             }
         }
+
+        // Los que trabajan detras de la linea: en primera fila los matan antes de empezar y lo suyo quedaria a la suerte.
+        static readonly ClaseDeTropa[] DeRetaguardia = { ClaseDeTropa.Desminador, ClaseDeTropa.PilotoDerribado, ClaseDeTropa.LanzacohetesMultiple, ClaseDeTropa.LanzadorDeCarga, ClaseDeTropa.Municionero, ClaseDeTropa.Abastecedor,
+            ClaseDeTropa.Mecanico, ClaseDeTropa.OperadorDeDron, ClaseDeTropa.TiradorDeNido, ClaseDeTropa.Morterista, ClaseDeTropa.ObservadorDeArtilleria };
 
         // El campo minado del Zapador rival, a 5 m del Desminador: que haya algo que desactivar no puede depender de la suerte.
         static void Minas(Vector3 el)
@@ -371,6 +423,7 @@ namespace SP.EditorTools
             yield return Cargar("SC_Dominio");
             var d = SP.Horda.HordaDirector.Activo;
             if (d == null) { foreach (var t in Pendientes("horda")) Anotar("horda", t, false, "no arranco la horda"); yield break; }
+            Aguantar();
             var tipos = Pendientes("horda");
             const int Tanda = 6;   // con un solo puesto el cupo de la Horda es menor
             var centro = d.PosicionDe(ReglasDeDominio.BanderaA);
