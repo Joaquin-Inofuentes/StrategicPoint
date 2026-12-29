@@ -68,6 +68,12 @@ al azul: con bandos parejos, un reparto así o más inclinado al azul saldría u
 
 El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
 
+**Caída del Editor al medir varias escenas seguidas** (SIGSEGV, intermitente: 2 de 5 corridas de Sal Negra). Es del Editor de Unity y no del juego: el volcado muestra
+que se cae en `PosixBacktrace::Backtrace`, al guardar la traza de `ConstructPlayableGraphWithLabel` cuando nace un `Animator`. Se evita con un proceso por escena.
+
+**Memoria por cuadro en olas con bestiario y Dominio**: el promedio salta entre corridas (Dominio, 33 y 303 B) porque lo infla un solo cuadro. Al nacer una bestia se
+arma su malla de golpe (292 KB). En olas con bestiario la mediana de todo el cuadro es 178 B. Precalentar esas mallas queda pendiente.
+
 **Bandera, partidas trabadas** (`COH-CTF-04B`, sale de la línea base). En la cantera, con los lados invertidos, 4 de 10 partidas pasaban hasta 427 s sin que
 nadie tocara una bandera. Eran tres causas juntas: un vehículo estacionado encima la volvía intocable; la tropa se quedaba clavada tirándole en vano a ese
 vehículo (con orden de avanzar, ahora lo deja a los 4 s si no le baja la vida: vale para todos los modos); y el atacante a 5 m de la bandera se paraba a pelear.
