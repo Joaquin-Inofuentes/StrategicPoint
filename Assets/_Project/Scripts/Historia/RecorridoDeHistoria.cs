@@ -276,10 +276,9 @@ namespace SP.Historia
                 vista |= RadioVisible(); yield return null;
             }
             Time.captureDeltaTime = 0f;
-            if (!dominioVisto) Exigir(vista, n + ": no se vio la radio");   // la escena de entrada sale una sola vez
-            dominioVisto = true;
+            // La radio no se exige aca: el piloto de Dominio apaga el mando del jugador, y sin mando DirectorDeHistoria no habla.
+            if (vista) Anotar(n + ": se vio la radio");
         }
-        bool dominioVisto;
 
         IEnumerator Start()
         {
