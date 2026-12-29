@@ -33,6 +33,8 @@ namespace SP.Zombis
         int vidaDelBlanco, esquina;
         Infectado ignorado, medido;
         bool usando;
+        float usoReciente;
+        Vector3 loQueUsaba, metaDelCamino;
 
         // Al que ve detras de una reja y no le entra ningun tiro lo deja un rato y sigue camino: se quedaba clavado tirandole.
         void DejarAlInalcanzable(float dt)
@@ -142,7 +144,10 @@ namespace SP.Zombis
                 c.Recargar = yo.Balas < SupervivienteZombi.Cargador / 2;
             }
             bool miraLoQueUsa = usar && mira != default;
-            if (Persona && miraLoQueUsa) { Vector3 v = mira - pos; quiere = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; c.Disparar = false; }
+            // Entre toque y toque el puesto se apaga un instante: sigue mirandolo.
+            usoReciente = miraLoQueUsa ? EsperaParaGirar : usoReciente - dt;
+            if (miraLoQueUsa) loQueUsaba = mira;
+            if (Persona && (miraLoQueUsa || (usoReciente > 0f && !moverse && !encima))) { Vector3 v = loQueUsaba - pos; quiere = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; c.Disparar = false; }
             rumbo = Persona ? Mathf.MoveTowardsAngle(rumbo, quiere, GiroDePersona * dt) : quiere;
             float falta = Mathf.Abs(Mathf.DeltaAngle(rumbo, quiere));
             if (Persona && falta > EnLaMira) c.Disparar = false;
@@ -211,8 +216,9 @@ namespace SP.Zombis
         {
             proximoCamino -= dt;
             Vector3 pos = yo.transform.position;
-            if (proximoCamino <= 0f || cuantas == 0)
+            if (proximoCamino <= 0f || cuantas == 0 || (Persona && (meta - metaDelCamino).sqrMagnitude > 0.25f))   // otro destino: no sigue por el camino viejo
             {
+                metaDelCamino = meta;
                 proximoCamino = 0.4f; cuantas = 0; esquina = 1;
                 if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
                     && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
