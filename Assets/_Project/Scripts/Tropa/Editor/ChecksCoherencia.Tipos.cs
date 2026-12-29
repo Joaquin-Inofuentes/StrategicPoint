@@ -447,6 +447,33 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Con un vehiculo rival cerca y ningun soldado a la vista, el cerebro comun le tira al vehiculo sin preguntarle nada a la conducta.
+        [Coherencia("UNI-TIPO-VEHICULO")]
+        static List<string> TipoFrenteAUnVehiculo()
+        {
+            var f = new List<string>();
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+                foreach (var clase in new[] { ClaseDeTropa.CazadorDeTanques, ClaseDeTropa.Mecanico })
+                {
+                    var d = DomEscenario();
+                    try
+                    {
+                        var otro = bando == TeamId.Player ? TeamId.Enemy : TeamId.Player;
+                        var ajeno = d.Tienda.Regalar(otro, TipoDeCompra.VehiculoLigero); var suyo = d.Tienda.Regalar(bando, TipoDeCompra.VehiculoLigero);
+                        var aca = d.CuartelDe(bando).transform.position + Vector3.up * 0.6f;
+                        ajeno.Vehiculo.transform.position = aca + new Vector3(0f, 0f, 12f); suyo.Vehiculo.transform.position = aca + new Vector3(8f, 0f, 0f);
+                        suyo.Vehiculo.Health.TakeDamage(suyo.Vehiculo.Health.MaxHealth / 2, -1);
+                        var u = d.Tienda.Regalar(bando, CatalogoDeUnidades.De(clase), null, aca);
+                        u.Soldado.Brain.CancelOrder(); u.Soldado.Health.Initialize(-1, 100000);
+                        for (int i = 0; i < 80; i++) { Physics.SyncTransforms(); SP.Ai.WorldSimulationDriver.Step(0.05f); }
+                        int n = SoldadoDeTipo.De(u.Soldado).Conducta.Decisiones;
+                        if (n < 40) f.Add($"{clase} {bando}: con un vehiculo rival a 12 m decidio {n} de 80 cuadros");
+                    }
+                    finally { d.Liberar(); }
+                }
+            return f;
+        }
+
         // Con la regla comun de caidos: 10 s tirado sin decidir nada, levantado vuelve a lo suyo con su conducta, y si nadie va muere como cualquiera.
         [Coherencia("UNI-TIPO-CAIDA")]
         static List<string> TipoCaido() => CaiSinDirector(f =>

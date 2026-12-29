@@ -25,7 +25,7 @@ namespace SP.EditorTools
     //   dominio  comprados en la tienda por los dos bandos en una partida de Dominio en marcha, peleando por las banderas
     //   rts      entrenados en los edificios de una partida de RTS
     //   horda    comprados en la misma tienda contra infectados
-    //   XVFB=1 Tools/Linux/unity_cola.sh tipos -executeMethod SP.EditorTools.JugarTipos.Jugar -tiposjugar [-solo arena,dominio,horda,rts] [-desdecero]
+    //   XVFB=1 Tools/Linux/unity_cola.sh tipos -executeMethod SP.EditorTools.JugarTipos.Jugar -tiposjugar [-solo arena,dominio,horda,rts] [-desdecero] [-encalma: Dominio solo con las tandas en calma]
     // Con pantalla virtual: con -nographics el Editor cae (SIGSEGV) en SC_Dominio. El reloj corre a pasos fijos (mas rapido que el real).
     // El registro se escribe a cada paso: si el Editor cae, la misma orden sigue con los que no tienen fila. Una FALLA queda anotada y no se
     // reintenta (reintentar hasta que salga seria esconder el azar): para volver a jugar todo, -desdecero u otra version de Tropa.
@@ -194,8 +194,9 @@ namespace SP.EditorTools
 
         // La escuadra que ya estaba en la escena no se mide: si cae entera, la partida se pierde y se pausa.
         static readonly HashSet<Soldier> deLaEscena = new HashSet<Soldier>();
-        static void Aguantar()
+        static void Aguantar(Vector3? cerca = null)
         {
+            int puesto = 0;
             deLaEscena.Clear();
             foreach (var s in ActorRegistry.All) if (s != null && s.Health != null && s.Health.IsAlive && SoldadoDeTipo.De(s) == null) deLaEscena.Add(s);
             // Y no pelea: invulnerable y tirando inclinaria la pelea hacia un bando.
@@ -204,6 +205,8 @@ namespace SP.EditorTools
                 {
                     s.Health.FiltroDeDano = (cantidad, atacante, cabeza) => 0;
                     if (s.Brain != null) { s.Brain.Pasivo = true; s.Brain.Quieto = true; }
+                    // Quien juega esta con su tropa: los reclutas propios vuelven a su lider, y en la base los sacaba de la pelea.
+                    if (cerca.HasValue) { s.transform.position = Lugar(cerca.Value, TeamId.Player, puesto++, 26f) + Vector3.up * SoldierMotor.PivoteSobrePiso; if (s.Brain != null) s.Brain.ReactivarNavegacion(); }
                 }
         }
 
@@ -272,19 +275,20 @@ namespace SP.EditorTools
             if (rival != null) rival.enabled = false;   // compra el recorrido, no el comandante
             // La partida no puede terminar por puntos ni por reloj mientras se juegan los 50: al terminar, el juego se pausa. Las banderas siguen.
             if (d.Tablero.Meta < int.MaxValue / 4) throw new InvalidOperationException("la partida de prueba quedo con meta de puntos");
-            Aguantar();
             const int PorBando = 4;
             var centro = d.PosicionDe(ReglasDeDominio.BanderaC);
+            Aguantar(centro);
             // Lo que hace cada uno depende de como se de la pelea: al que no le toco, se lo vuelve a comprar en otra tanda (hasta cuatro).
-            const int Rondas = 4;
+            const int Rondas = 4, RondaEnCalma = 3;
             var medido = new Dictionary<ClaseDeTropa, (int decisiones, string estados)>();
             var original = new Dictionary<ClaseDeTropa, bool>();
             IReadOnlyList<FichaDeTropa> tipos = Pendientes("dominio");
-            for (int ronda = 1; ronda <= Rondas && tipos.Count > 0; ronda++)
+            for (int ronda = Environment.GetCommandLineArgs().Contains("-encalma") ? RondaEnCalma : 1; ronda <= Rondas && tipos.Count > 0; ronda++)
             {
-            bool ultima = ronda == Rondas;
+            bool ultima = ronda == Rondas, calma = ronda >= RondaEnCalma;
+            int lote = calma ? 1 : PorBando * 2;   // en calma, de a uno: el otro tipo tambien tira
             var faltan = new List<FichaDeTropa>();
-            for (int desde = 0; desde < tipos.Count; desde += PorBando * 2)
+            for (int desde = 0; desde < tipos.Count; desde += lote)
             {
                 Vaciar(d);
                 yield return null;
@@ -296,7 +300,7 @@ namespace SP.EditorTools
                     for (int i = 0; i < 3; i++) d.Tienda.Regalar(bando, TipoDeCompra.Fusilero, centro, Lugar(centro, bando, i, 16f));
                 var comprados = new List<(FichaDeTropa t, TeamId bando)>();
                 // El Desminador primero: es el unico que no puede pasarse al otro bando si no queda cupo.
-                var tanda = tipos.Skip(desde).Take(PorBando * 2).OrderBy(t => t.Clase == ClaseDeTropa.Desminador ? 0 : 1).ToList();
+                var tanda = tipos.Skip(desde).Take(lote).OrderBy(t => t.Clase == ClaseDeTropa.Desminador ? 0 : 1).ToList();
                 for (int i = 0; i < tanda.Count; i++)
                 {
                     var t = tanda[i]; // Las minas del Zapador son siempre del rival: el Desminador juega del lado propio.
@@ -311,15 +315,17 @@ namespace SP.EditorTools
                     }
                     if (r == ResultadoDeCompra.Ok) comprados.Add((t, bando)); else if (ultima) Anotar("dominio", t, false, "compra: " + r); else faltan.Add(t);
                 }
-                Vehiculos(d, centro);
+                Vehiculos(d, centro, calma);
                 var cuerpos = new Dictionary<ClaseDeTropa, Soldier>();
                 var vistos = new HashSet<int>();
                 float recompra = 10f;
-                for (float s = 0f; s < 75f; s += Time.deltaTime)
+                for (float s = 0f; s < (calma ? 40f : 75f); s += Time.deltaTime)
                 {
                     int n = 0;
                     foreach (var u in d.Tienda.Unidades)
                     {
+                        // Las dos primeras tandas son a pelea abierta. Al que en ninguna llego vivo a hacer lo suyo, la linea comun no le tira: se mide si lo hace, no si sobrevive.
+                        if (u.Tipo == TipoDeCompra.Fusilero && u.Soldado != null && u.Soldado.Brain != null) u.Soldado.Brain.Pasivo = calma;
                         if (u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                         var c = u.Soldado.Clase; n++;
                         if (vistos.Add(u.Soldado.Id))
@@ -328,6 +334,7 @@ namespace SP.EditorTools
                             bool atras = Array.IndexOf(DeRetaguardia, c) >= 0;
                             u.Soldado.transform.position = (c == ClaseDeTropa.Desminador ? Lugar(d.PosicionDe(ReglasDeDominio.BanderaA), u.Bando, n, 6f) : atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
+                            if (calma) u.Soldado.Brain.CancelOrder();   // ya en su puesto: con una orden de marcha o de seguir pendiente manda la orden, y sin tiros nadie la interrumpe
                             // El campo minado esta en la base propia: desactiva sin el rival encima, que es cuando lo hace.
                             if (c == ClaseDeTropa.Desminador) Minas(u.Soldado.transform.position);
                             if (c == ClaseDeTropa.PilotoDerribado) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 13 / 20, -1);   // cayo con su aparato: llega malherido (cerca de una bandera propia se cura solo)
@@ -336,6 +343,7 @@ namespace SP.EditorTools
                         }
                         var v = SoldadoDeTipo.De(u.Soldado);
                         if (v == null || cuerpos[c] != u.Soldado) continue;
+                        Seguir(u.Soldado, v, u.Bando);
                         medido.TryGetValue(c, out var m);
                         // Curado por la bandera ya no es un derribado: sigue malherido hasta que tire la bengala.
                         if (c == ClaseDeTropa.PilotoDerribado && u.Soldado.Health.IsAlive && u.Soldado.Health.Current > u.Soldado.Health.MaxHealth * 0.6f && !HizoLoSuyo(c, m.estados)) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 3 / 10, -1);
@@ -350,7 +358,7 @@ namespace SP.EditorTools
                         foreach (var (t, bando) in comprados)
                             if (cuerpos.TryGetValue(t.Clase, out var c) && (c == null || c.Clase != t.Clase || !c.Health.IsAlive) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
                                 d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f));
-                        Vehiculos(d, centro);
+                        Vehiculos(d, centro, calma);
                         foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
                             if (d.Tienda.Unidades.Count(u => u.Bando == bando && u.Tipo == TipoDeCompra.Fusilero && u.Viva) < 3)
                             {
@@ -363,9 +371,9 @@ namespace SP.EditorTools
                 foreach (var (t, bando) in comprados)
                 {
                     medido.TryGetValue(t.Clase, out var m);
-                    if (!ultima && !HizoLoSuyo(t.Clase, m.estados)) { faltan.Add(t); continue; }
+                    if (!ultima && !HizoLoSuyo(t.Clase, m.estados)) { Debug.Log($"[JugarTipos] sigue pendiente {t.Clase} {bando} tanda {ronda} mando {m.decisiones}: {m.estados}; {Mirado(t.Clase)}"); mirados.Remove(t.Clase); faltan.Add(t); continue; }
                     if (!original.TryGetValue(t.Clase, out var o)) { Anotar("dominio", t, false, "no llego"); continue; }
-                    Anotar("dominio", t, m.decisiones > 0 && o && HizoLoSuyo(t.Clase, m.estados), $"{bando} tanda {ronda} mando {m.decisiones} cuadros, lo suyo={(HizoLoSuyo(t.Clase, m.estados) ? "SI" : "NO")}: {m.estados}");
+                    Anotar("dominio", t, m.decisiones > 0 && o && HizoLoSuyo(t.Clase, m.estados), $"{bando} tanda {ronda} mando {m.decisiones} cuadros, lo suyo={(HizoLoSuyo(t.Clase, m.estados) ? "SI" : "NO")}: {m.estados}{(HizoLoSuyo(t.Clase, m.estados) ? "" : "; " + Mirado(t.Clase))}");
                 }
             }
             tipos = faltan;
@@ -383,7 +391,7 @@ namespace SP.EditorTools
         }
 
         // Un ligero danado y con tripulacion por bando, cerca de la bandera: a quien romper o reparar.
-        static void Vehiculos(DominioDirector d, Vector3 centro)
+        static void Vehiculos(DominioDirector d, Vector3 centro, bool soloConductor)
         {
             foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
             {
@@ -392,6 +400,8 @@ namespace SP.EditorTools
                 if (u == null || u.Vehiculo == null) { Debug.Log("[JugarTipos] sin vehiculo para " + bando); continue; }
                 u.Vehiculo.transform.position = Lugar(centro, bando, 9, 20f) + Vector3.up * 0.6f;
                 Physics.SyncTransforms();
+                if (soloConductor)
+                    foreach (var s in u.Tripulacion.ToList()) if (s != null && s != u.Vehiculo.Driver) { u.Vehiculo.Dismount(s); u.Tripulacion.Remove(s); FabricaDeSoldados.Retirar(s); }
                 u.Vehiculo.Health.TakeDamage(u.Vehiculo.Health.MaxHealth / 3, -1);
             }
         }
@@ -414,6 +424,7 @@ namespace SP.EditorTools
             foreach (var s in d.Tienda.Unidades.Select(u => u.Soldado).ToList())
             {
                 if (s == null) continue;
+                if (s.Brain != null) s.Brain.Pasivo = false;
                 d.Tienda.Olvidar(s);
                 FabricaDeSoldados.Retirar(s);
             }
@@ -496,7 +507,19 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ rts
-        sealed class Seguimiento { public float vio, reloj, cerca = 999f; public readonly HashSet<string> estados = new HashSet<string>(); }
+        // Para entender una falla: cuanto estuvo vivo, a que distancia tuvo un rival y en que andaba su cerebro.
+        sealed class Seguimiento
+        {
+            public float vio, reloj, cerca = 999f; public readonly HashSet<string> estados = new HashSet<string>();
+            public override string ToString() => $"vivo {vio:0.0} s, su reloj {reloj:0.0} s, rival a {cerca:0} m, {string.Join(",", estados)}";
+        }
+        static void Seguir(Soldier s, SoldadoDeTipo v, TeamId bando)
+        {
+            var m = Mirado(s.Clase); var b = s.Brain;
+            if (s.Health.IsAlive) { m.vio += Time.deltaTime; if (v != null) m.reloj = v.Conducta.Reloj; }
+            m.estados.Add(b.State + (b.GoapPuedeDecidir ? "+" : "-") + (s.Health.IsAlive ? "" : "x") + (b.Pasivo ? "P" : "") + (b.Quieto ? "Q" : "") + (b.Stance.ToString() == "Libre" ? "" : b.Stance.ToString()));
+            foreach (var x in ActorRegistry.All) if (x != null && x.Team != bando && x.Health.IsAlive) m.cerca = Mathf.Min(m.cerca, (x.transform.position - s.transform.position).magnitude);
+        }
         static readonly Dictionary<ClaseDeTropa, Seguimiento> mirados = new Dictionary<ClaseDeTropa, Seguimiento>();
         static Seguimiento Mirado(ClaseDeTropa c) => mirados.TryGetValue(c, out var m) ? m : mirados[c] = new Seguimiento();
 
@@ -551,11 +574,7 @@ namespace SP.EditorTools
                     }
                     if (!mirando.ContainsKey(c)) { salidas[c] = salidas.TryGetValue(c, out var ya) ? ya + 1 : 1; mirando[c] = u; pedidos[c] = s; }   // el plazo corre desde que sale
                     if (v != null) medido[c] = Mathf.Max(medido.TryGetValue(c, out var n) ? n : 0, v.Conducta.Decisiones);
-                    {
-                        var m = Mirado(c); if (u.Viva) { m.vio += Time.deltaTime; if (v != null) m.reloj = v.Conducta.Reloj; } var b0 = u.Soldado.Brain;
-                        m.estados.Add(b0.State + (b0.GoapPuedeDecidir ? "+" : "-") + (u.Viva ? "" : "x") + "/" + u.Orden + (b0.Quieto ? "Q" : "") + b0.Stance);
-                        foreach (var x in ActorRegistry.All) if (x != null && x.Team != yo && x.Health.IsAlive) m.cerca = Mathf.Min(m.cerca, (x.transform.position - u.Posicion).magnitude);
-                    }
+                    Seguir(u.Soldado, v, yo);
                     // Ya se lo vio trabajar (o se le dio tiempo): deja el cupo para los que faltan.
                     if (medido.TryGetValue(c, out var hechas) && hechas > 40 || s - pedidos[c] > 45f)
                     {
