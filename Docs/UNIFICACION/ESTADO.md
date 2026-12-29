@@ -38,7 +38,7 @@ la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
 
 **Monstruos** (pedido del usuario): una manada corta de infectados de las olas por misión, a mitad de camino. Un cartel avisa y salen de a uno, lejos del equipo.
 Nunca salen con vecinos o heridos por cuidar, no atacan a los civiles y no cuentan para el objetivo. **Se prenden y se apagan por campaña** en
-`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en las 15 campañas. Lo cuida `UNI-MONSTRUOS-01`.
+`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en 12 de las 15 campañas: las tres del acto inspirado en Malvinas van apagadas, y la prueba lo cuida. Lo cuida `UNI-MONSTRUOS-01`.
 
 Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
 

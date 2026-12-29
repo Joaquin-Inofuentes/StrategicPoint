@@ -159,6 +159,7 @@ namespace SP.EditorTools
                 int i = MonstruosDeCampana.ObjetivoDe(m);
                 if (i == 0 || i >= 0 && m.Objetivos.Skip(i).Any(o => o.Tipo == TipoDeObjetivo.Evacuar || o.Tipo == TipoDeObjetivo.Auxiliar)) f.Add($"{m.Id}: salen con gente que cuidar");
             }
+            foreach (var m in Libreta.Actos[1].Campanas.SelectMany(c => c.Misiones)) if (MonstruosDeCampana.De(m) != null) f.Add($"{m.Id}: el acto de Malvinas va sin monstruos");
             var mision = Libreta.Por("a1c1m2");
             var fila = MonstruosDeCampana.De(mision);
             if (fila == null) { f.Add("la primera campaña no los lleva"); return f; }
