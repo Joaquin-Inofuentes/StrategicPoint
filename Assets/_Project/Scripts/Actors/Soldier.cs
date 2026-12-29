@@ -36,6 +36,9 @@ namespace SP.Actors
         // Guardado en la reserva de soldados: apagado y fuera del juego; los barridos de la escena lo saltean.
         [System.NonSerialized] public bool EnReserva;
 
+        // Apagado por un rato (en la reserva o arriba de un vehiculo): sus vistas dejan puestas las suscripciones.
+        public bool ConservaSuscripciones => EnReserva || (aiBrain != null && aiBrain.MontadoEnVehiculo);
+
         // La clase con la que se lo recluto (CatalogoDeTropa). Sin definir: escenas viejas y especiales, que se visten por rol o por nombre.
         [System.NonSerialized] public SP.Tropa.ClaseDeTropa Clase;
 

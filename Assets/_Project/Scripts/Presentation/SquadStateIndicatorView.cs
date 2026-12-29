@@ -76,7 +76,7 @@ namespace SP.Presentation
             if (sub == null) sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
         }
 
-        void OnDisable() { if (soldier == null || !soldier.EnReserva) Soltar(); }   // en la reserva queda suscripto
+        void OnDisable() { if (soldier == null || !soldier.ConservaSuscripciones) Soltar(); }   // en la reserva queda suscripto
 
         void Soltar() { sub?.Dispose(); sub = null; }
 

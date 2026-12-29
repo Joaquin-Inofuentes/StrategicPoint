@@ -128,3 +128,71 @@ La prueba pide menos de ~300 B en **toda** la ventana de 600 cuadros. Cada muert
 
 ### Cómo se probó
 Portón `--rapido` sobre b585f066: compila, suite en 0, `UNI-*` y `COH-RTS-*` en verde (30), y `COH-CTF-*` aparte en verde con 04 y 04B. Única roja fuera de la línea base: `MIL-PRE-COSTO` (tiempo; ya fallaba sin mis cambios en esta máquina).
+
+## Cuarta vuelta (permisos del coordinador: vehículos, Core/UI, reserva, HUD, equipar)
+
+### En 10 palabras
+De cientos de bytes a decenas; en cero todavía no.
+
+### Bytes por cuadro, criterio nuevo (código ac595ef0)
+| Escena | Tabla de `coord-total` | Tercera vuelta (3 corridas) | Ahora (3 corridas) | Partida larga (24 000 cuadros) |
+|---|---|---|---|---|
+| rts | 569 | 242, 404, 396 | 35, 45, 78 | 25 |
+| bandera_rio | 465 | 202, 81, 173 | 59, 43, 42 | 16 |
+| bandera_cantera | 361 | 117, 98, 90 | 44, 47, 57 | sin medir |
+
+### Qué se cambió
+- `Tropa/ReservaDeVehiculos.cs`: vehículos armados en la carga; los restos vuelven y salen limpios (el cañón que voló vuelve a su lugar). `UNI-RESERVA-02` falla si no se restaura (probado). La tripulación caída en RTS vuelve a la reserva de soldados.
+- Carteles: se arman en la carga y por soldado, sin barrer la escena en cada compra.
+- Vistas: también conservan la suscripción arriba de un vehículo.
+- `WeaponHolder` no rehace el modelo si ya es el mismo; `SoldierClasses` no lee el nombre del objeto del recluta; `RtsHud` reusa las esquinas del minimapa.
+- Reserva de soldados: los campos opcionales y colas vacías ya no se reescriben por reflexión.
+
+### Qué queda (método, B/cuadro de una corrida)
+| Método | B | Por qué |
+|---|---|---|
+| `VfxMallas.cs:13` y `:71` (RTS) | ~68, no sale en todas | Vfx, de sub18 |
+| `Vfx.cs:108` | 3 a 6 | Vfx, de sub18 |
+| `ReservaDeSoldados.cs:114` al sacar un cuerpo | ~7 en bandera | quedan escrituras por reflexión; en la corrida anterior eran opcionales, ya quitadas en parte |
+| `CoopDeCampana.Ordenes` desde `AiBrain.cs:658` y `:743` | 5 a 9 | una lambda pide memoria al entrar aunque no haya red: mismo arreglo que en `RtsOrdenes`, en `Red` (sin permiso) |
+| Registro de `DominioDirector` al morir | ~9 en bandera | arma el texto con el nombre |
+| `Projectile.cs` vía `ProjectilePool.cs:105` | ~9 en RTS | `Combat` |
+| `RetiroDeEnemigosCaidos.cs:249` y `:209` | 3 a 6 | `Presentation` |
+| `TextoSinBasura.cs:15` | ~6 en RTS | una cadena nueva cuando cambia el HUD |
+| `EmplazamientoDeTorreta.cs:38`, GOAP, `SoldierLook`, `TiendaDeUnidades` | menos de 6 cada uno | objetos o textos de cada evento |
+
+La prueba pide menos de ~300 B en 600 cuadros (0,5 B por cuadro): con textos de registro y de HUD que cambian, no se llega sin dejar de escribirlos.
+
+### Cómo se probó
+- `porton.sh --rapido` sobre ac595ef0: **PORTON OK** (igual o mejor que la línea base).
+- `UNI-RESERVA-01` y `-02` en verde; `COH-CTF-*` en verde, con 04 y 04B.
+- Partida larga de RTS y bandera: vehículos reusados 4 veces, sin referencias nulas.
+- No lo jugó una persona; en red las reservas quedan apagadas.
+
+## Quinta vuelta (dominio y bruma, sobre b3fdc0e2)
+
+### En 10 palabras
+Dominio y bruma bajan; el resto es Vfx y Unity.
+
+### Bytes por cuadro, criterio nuevo (código 32892a95)
+| Escena | Tabla de `coord-total` | Ahora (2 corridas) |
+|---|---|---|
+| dominio | 90 | 53 y 72 |
+| bruma | 56 | 52 y 28 |
+| rts | 54 | 44 y 58 |
+| bandera_rio | 77 | 42 y 68 |
+| bandera_cantera | 88 | 48 y 39 |
+
+Las diferencias con la tabla son chicas frente a lo que cambia la partida de una corrida a otra.
+
+### Qué se cambió
+- 3 vehículos precalentados por modelo y cuartel en Dominio y Bandera (antes 1): `bruma` armaba vehículos en plena partida.
+- `Vehicle.OnEnable` lee los nombres de las piezas una sola vez; `SoldierLook` arma la ruta de cada malla una sola vez.
+
+### Lo que impide el 0
+- **`go.SetActive(true)` en `ReservaDeSoldados.Tomar`:** al volver a encender un cuerpo, `Image.OnEnable` y `Text.OnEnable` de Unity piden memoria (~19 B en `bruma`, medido). Sacarlo pide no apagar el cuerpo entero.
+- **Vfx** (`Vfx.cs:45`, `:99`, `:108`): ~17 B en `dominio`, de sub18.
+- Registro al morir en `DominioDirector`, `SoldierLook.cs:118` (insignias), `RetiroDeEnemigosCaidos.cs:249`: 1 a 4 B cada uno.
+
+### Cómo se probó
+Portón `--rapido` sobre 32892a95: compila y suite en 0; `UNI-RESERVA-01` y `-02` y `COH-CTF-*` (con 04 y 04B) en verde. Dos rojas fuera de la línea base: `MIL-PRE-COSTO` (tiempo de esta máquina, ya conocida) y `VIDA-CIV-EMPEORA`, que compara las tablas versionadas y esta rama no las cambia.

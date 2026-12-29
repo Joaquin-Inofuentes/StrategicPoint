@@ -46,7 +46,9 @@ namespace SP.Combat
         // geometrias". El cubo NO desaparece: sigue siendo el pivote que
         // ArmaEnLaMano cuelga de la mano y del que Muzzle saca su posicion
         // (ver ApplyWeaponVisualModel) -- solo se apaga su Renderer.
-        GameObject visualModelInstance;
+        // La reserva de soldados no los vuelve a la foto: el modelo colgado y de que molde salio van juntos.
+        [SP.Tropa.SeConserva] GameObject visualModelInstance;
+        [SP.Tropa.SeConserva] GameObject moldeDelModelo;
 
         Soldier owner;
         float cooldownTimer;
@@ -433,6 +435,10 @@ namespace SP.Combat
             // (HeadlessTestRunner prueba equipar las 3 armas una tras otra
             // sobre el mismo soldado), asi que cada cambio de arma dejaba
             // un "RealModel" viejo acumulado en vez de reemplazarlo.
+            // El mismo modelo ya colgado: rehacerlo en cada equipo pedia memoria.
+            if (visualModelInstance != null && ReferenceEquals(moldeDelModelo, prefab)) return;
+            moldeDelModelo = prefab;
+
             if (visualModelInstance != null)
             {
                 if (Application.isPlaying) Destroy(visualModelInstance);

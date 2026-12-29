@@ -142,7 +142,7 @@ namespace SP.Presentation
 
         void OnDisable()
         {
-            if (soldado == null || !soldado.EnReserva) { suscripcion?.Dispose(); suscripcion = null; }   // en la reserva queda suscripto
+            if (soldado == null || !soldado.ConservaSuscripciones) { suscripcion?.Dispose(); suscripcion = null; }   // en la reserva queda suscripto
             if (t >= 0f) Terminar();
         }
     }

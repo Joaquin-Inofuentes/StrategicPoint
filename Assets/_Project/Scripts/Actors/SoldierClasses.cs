@@ -78,6 +78,10 @@ namespace SP.Actors
 
         public static Def Para(Soldier s)
         {
+            // El recluta del catalogo no necesita el nombre del objeto (leerlo pide memoria cada vez que se lo viste).
+            if (SP.Tropa.CatalogoDeTropa.Existe(s.Clase) && s.DisplayName != null && (s.DisplayName.StartsWith("Recluta_", System.StringComparison.Ordinal)
+                || s.DisplayName.StartsWith("Rival_", System.StringComparison.Ordinal) || s.DisplayName.StartsWith("Rts", System.StringComparison.Ordinal)))
+                return DeCatalogo(s.Clase, s.Team);
             if (s.Team == TeamId.Enemy)
             {
                 if (s.name.StartsWith("Pesado", System.StringComparison.Ordinal)) return Pesado;

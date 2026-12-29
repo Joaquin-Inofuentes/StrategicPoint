@@ -283,6 +283,8 @@ namespace SP.Dominio
         }
 
         // Idempotente: arma reglas, tienda y suscripciones.
+        static void PonerCarteles(Soldier s) { UnitLabelView.Registrar(s.transform); RevivePromptView.Registrar(s); }
+
         const int PrecalentadosPorBando = 20;   // la tropa inicial, las compras y los relevos salen de aca: nada se instancia en plena pelea
 
         public void Preparar()
@@ -295,8 +297,15 @@ namespace SP.Dominio
             if (Application.isPlaying && !SP.Red.Sesion.EnRed)
             {
                 ReservaDeSoldados.Activar(this);
-                if (cuartelAliado != null) ReservaDeSoldados.Precalentar(prefabAliado, PrecalentadosPorBando, cuartelAliado.transform.position);
-                if (cuartelEnemigo != null) ReservaDeSoldados.Precalentar(prefabEnemigo, PrecalentadosPorBando, cuartelEnemigo.transform.position);
+                ReservaDeVehiculos.Activar(this);
+                foreach (var cuartel in new[] { cuartelAliado, cuartelEnemigo })
+                    if (cuartel != null)
+                    {
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, false, 3, cuartel.transform.position);
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, true, 3, cuartel.transform.position);
+                    }
+                if (cuartelAliado != null) ReservaDeSoldados.Precalentar(prefabAliado, PrecalentadosPorBando, cuartelAliado.transform.position, PonerCarteles);
+                if (cuartelEnemigo != null) ReservaDeSoldados.Precalentar(prefabEnemigo, PrecalentadosPorBando, cuartelEnemigo.transform.position, PonerCarteles);
             }
             DeclararMapa();
             Tablero = new Marcador(meta, duracion);
@@ -337,6 +346,7 @@ namespace SP.Dominio
         {
             MapaDeDominio.Restaurar();
             ReservaDeSoldados.Desactivar(this);
+            ReservaDeVehiculos.Desactivar(this);
             subMuerte?.Dispose(); subVehiculo?.Dispose();
             subMuerte = subVehiculo = null;
             if (refuerzosDelOficial != null && EnemigoOficial.Refuerzos == refuerzosDelOficial) EnemigoOficial.Refuerzos = null;

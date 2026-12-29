@@ -597,7 +597,7 @@ namespace SP.Zombis
             // Esperar al grupo en el camino.
             if (Fase != FaseDelNivel.Refugiarse)
                 foreach (var s in Supervivientes)
-                    if (s.EnPie && s != quien && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
+                    if (s.EnPie && s != quien && !Puzle.EsDeOtraPersona(s) && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
             switch (Fase)
             {
                 case FaseDelNivel.Refugio: destino = PuertaInicio.transform.position - Vector3.forward * 1.2f; return true;

@@ -236,7 +236,7 @@ namespace SP.Presentation
 
         void OnDisable()
         {
-            if (soldier == null || !soldier.EnReserva) Soltar();   // guardado en la reserva: queda suscripto
+            if (soldier == null || !soldier.ConservaSuscripciones) Soltar();   // guardado en la reserva: queda suscripto
         }
 
         void OnDestroy() => Soltar();

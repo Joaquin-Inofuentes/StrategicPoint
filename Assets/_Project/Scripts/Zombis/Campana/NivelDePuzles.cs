@@ -114,9 +114,9 @@ namespace SP.Zombis
             mira = quien.transform.position + quien.transform.forward;
             destino = quien.transform.position; usar = false; radio = 1.3f; sostener = false;
             if (HayMuertos() && Vector3.Distance(quien.transform.position, Rescate.position) < 25f) { destino = Rescate.position; usar = sostener = true; return true; }
-            // Esperar al grupo en el camino (no al que fue a otro puesto).
+            // Esperar al grupo en el camino (no al que fue a otro puesto, ni a otra persona: esa va por donde quiere).
             foreach (var s in Supervivientes)
-                if (s.EnPie && s != quien && !ObjetivoDeAyudante(s, out _, out _, out _) && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
+                if (s.EnPie && s != quien && !Puzle.EsDeOtraPersona(s) && !ObjetivoDeAyudante(s, out _, out _, out _) && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
             if (!e.Puzle.ParaElLider(quien, out var p)) return false;
             destino = p.Destino; usar = p.Usar; radio = p.Radio; sostener = p.Sostener; mira = p.Mira;
             return true;

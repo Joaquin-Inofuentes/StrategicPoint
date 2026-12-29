@@ -232,15 +232,18 @@ namespace SP.Rts
                 Bando(Rival(u.Bando)).Bajas++;
                 if (u.Marca != null) u.Marca.SetActive(false);
                 if (u.Anillo != null) u.Anillo.SetActive(false);
-                foreach (var s in u.Tripulacion) if (s != null) RtsMundo.Quitar(s.gameObject);
+                foreach (var s in u.Tripulacion) if (s != null) SP.Tropa.FabricaDeSoldados.Retirar(s);   // vuelven a la reserva
                 if (u.Vehiculo != null) u.CerebroDeVehiculo?.Stop();
                 if (u.Soldado != null) Caidas.Caer(u.Soldado);
             }
             u.SegundosCaida += dt;
             if (u.Soldado != null) return;   // lo lleva CaidasDeTropa
             if (u.SegundosCaida < SegundosDeRestos && u.Raiz != null) return;
-            if (u.Vehiculo != null) { u.Vehiculo.LiberarMateriales(); Vehicle.Todos.Remove(u.Vehiculo); }
-            if (u.Raiz != null) RtsMundo.Quitar(u.Raiz.gameObject);
+            if (u.Vehiculo == null || !SP.Tropa.ReservaDeVehiculos.Devolver(u.Vehiculo))
+            {
+                if (u.Vehiculo != null) { u.Vehiculo.LiberarMateriales(); Vehicle.Todos.Remove(u.Vehiculo); }
+                if (u.Raiz != null) RtsMundo.Quitar(u.Raiz.gameObject);
+            }
             Unidades.Remove(u);
         }
 

@@ -205,6 +205,8 @@ namespace SP.Tutorial
                 case "mira_tanque": yield return GestoMiraTanqueReal(); break;
                 case "avanzar_disparar": yield return GestoAvanzarYDispararReal(driver); break;
                 case "final": yield return GestoFinalReal(driver); break;
+                // El ultimo paso lo cierra el propio juego (VictoriaTutorial llama a Finalizar): el gesto es mirar. Antes se saltaba.
+                case "victoria": { float hasta = Time.time + 10f; while (!tm.Terminado && Time.time < hasta) yield return null; break; }
                 case "formaciones": yield return GestoFormaciones(driver); break;
                 case "curarme": yield return GestoCurarme(driver); break;
                 case "modo_dios": yield return GestoModoDios(); break;

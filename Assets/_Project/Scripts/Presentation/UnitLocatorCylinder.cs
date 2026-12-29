@@ -258,7 +258,7 @@ namespace SP.Presentation
         void OnDisable()
         {
             if (marcador != null) marcador.SetActive(false);
-            if (soldier == null || !soldier.EnReserva) { shotSub?.Dispose(); shotSub = null; }   // en la reserva queda suscripto
+            if (soldier == null || !soldier.ConservaSuscripciones) { shotSub?.Dispose(); shotSub = null; }   // en la reserva queda suscripto
         }
 
         // Los materiales son compartidos (ver MaterialDeColor): no se destruyen con el soldado.
