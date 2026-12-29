@@ -66,6 +66,7 @@ namespace SP.Tropa.Tipos
             if (Conducta == null) return;
             var c = Conducta;
             c.AlSoltar();
+            ObrasDeTropa.Cerrar(c);
             Conducta = null;
             if (Yo.Brain != null && ReferenceEquals(Yo.Brain.Conducta, c)) Yo.Brain.Conducta = null;
             ObrasDeTropa.Olvidar(Yo);
@@ -74,7 +75,7 @@ namespace SP.Tropa.Tipos
 
         void OnEnable() { if (Conducta != null && !Activos.Contains(this)) Activos.Add(this); }
         void OnDisable() => Activos.Remove(this);
-        void OnDestroy() { suscripcion?.Dispose(); suscripcion = null; Activos.Remove(this); }
+        void OnDestroy() { if (Conducta != null) ObrasDeTropa.Cerrar(Conducta); suscripcion?.Dispose(); suscripcion = null; Activos.Remove(this); }
 
         void AlDano(DamageTakenEvent e)
         {

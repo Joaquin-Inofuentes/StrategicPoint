@@ -16,7 +16,7 @@ namespace SP.Tropa.Tipos
         Soldier a1, a2, enemigo;
         int previo, danoSolo;
         float t, juntos = -1f, caido = -1f;
-        public override string Texto => "Solo no hace dano: corre hasta dos aliados lejanos y en menos de 6 s derriba con ellos a un enemigo de 200";
+        public override string Texto => "Solo no hace dano: corre hasta dos aliados lejanos y en menos de 4 s derriba con ellos a un enemigo de 200";
         public override void Montar(Arena a)
         {
             // Los suyos quedan atras y el enemigo adelante: uno comun lo enfrenta solo.
@@ -33,7 +33,7 @@ namespace SP.Tropa.Tipos
             previo = dano;
             if (caido < 0f && !enemigo.Health.IsAlive) caido = t;
         }
-        public override bool Cumplido(Arena a) => danoSolo == 0 && juntos >= 0f && caido >= 0f && caido - juntos < 6f && a.DanoDelSujeto() >= 150 && a.BajasDelSujeto() >= 1;
+        public override bool Cumplido(Arena a) => danoSolo == 0 && juntos >= 0f && caido >= 0f && caido - juntos < 4f && a.DanoDelSujeto() >= 150 && a.BajasDelSujeto() >= 1;
         public override string Detalle(Arena a) => $"danoSolo={danoSolo} juntos={juntos:0.0} caido={caido:0.0} dano={a.DanoDelSujeto()}";
     }
 
@@ -178,6 +178,7 @@ namespace SP.Tropa.Tipos
         {
             mentor = a.Aliado(-3.8f, 0.5f, 100);
             cercano = a.Enemigo(-2f, 9f, 900); marcado = a.Enemigo(4f, 13f, 4000);   // que no se muera a mitad de la prueba
+            marcado.Health.CapasDeCabeza = 999;   // en partida un tiro en la cabeza mata al toque: aca se mide a quien le tira
             a.Disparale(mentor, marcado, 4, 0.5f);
             inicial = a.Conducta.Arma.Espec.Dispersion;
         }

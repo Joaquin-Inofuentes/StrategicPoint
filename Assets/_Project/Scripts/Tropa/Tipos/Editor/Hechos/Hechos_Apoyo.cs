@@ -81,11 +81,12 @@ namespace SP.Tropa.Tipos
     [HechoDe(ClaseDeTropa.ObservadorDeArtilleria)]
     public sealed class HechoTrueno : HechoDeArena
     {
-        Soldier e1, e2;
-        public override string Texto => "Sin disparar ni acercarse a menos de 20 m, le saca 60+ a un grupo tapado a 36 m con una salva diferida";
+        Soldier e1, e2; int anunciados;
+        public override string Texto => "Sin disparar ni acercarse a menos de 20 m, anuncia tres impactos y con ellos le saca 60+ a un grupo tapado a 36 m";
+        public override void Paso(Arena a, float dt) { if (a.DanoA(e1) + a.DanoA(e2) == 0) anunciados = Mathf.Max(anunciados, a.Obras("salva_artilleria")); }
         public override float Segundos => 16f;
         public override void Montar(Arena a) { e1 = a.Enemigo(0f, 36f, 900); e2 = a.Enemigo(1.5f, 37f, 900); a.Muro(0f, 30f, 10f, 3f, 0.5f); }
-        public override bool Cumplido(Arena a) => a.DanoA(e1) + a.DanoA(e2) >= 60 && a.Conducta.Arma.Disparos == 0 && a.DistanciaDelSujeto(e1.transform.position) >= 20f;
-        public override string Detalle(Arena a) => $"dano={a.DanoA(e1) + a.DanoA(e2)} disparos={a.Conducta.Arma.Disparos}";
+        public override bool Cumplido(Arena a) => anunciados == 3 && a.DanoA(e1) + a.DanoA(e2) >= 60 && a.Conducta.Arma.Disparos == 0 && a.DistanciaDelSujeto(e1.transform.position) >= 20f;
+        public override string Detalle(Arena a) => $"anunciados={anunciados} dano={a.DanoA(e1) + a.DanoA(e2)} disparos={a.Conducta.Arma.Disparos}";
     }
 }

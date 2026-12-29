@@ -29,7 +29,7 @@ namespace SP.EditorTools
     public static class JugarTipos
     {
         public const string Registro = "Docs/FASE_TOTAL/tipos_jugados.tsv";
-        public static readonly string[] Lugares = { "arena", "dominio", "rts" };
+        public static readonly string[] Lugares = { "arena", "dominio", "horda", "rts" };
         const float Dt = 0.05f;
         static Stack<IEnumerator> pila;
         static int ultimoCuadro = -1, excepciones;
@@ -195,9 +195,17 @@ namespace SP.EditorTools
             var d = UnityObject.FindAnyObjectByType<DominioDirector>();
             var rival = d.GetComponent<ComandanteIA>();
             if (rival != null) rival.enabled = false;   // compra el recorrido, no el comandante
-            var tipos = CatalogoDeTropa.Tipos;
             const int PorBando = 4;
             var centro = d.PosicionDe(ReglasDeDominio.BanderaC);
+            // Lo que hace cada uno depende de como se de la pelea: al que no le toco, se lo vuelve a comprar en otra tanda (hasta cuatro).
+            const int Rondas = 4;
+            var medido = new Dictionary<ClaseDeTropa, (int decisiones, string estados)>();
+            var original = new Dictionary<ClaseDeTropa, bool>();
+            IReadOnlyList<FichaDeTropa> tipos = CatalogoDeTropa.Tipos;
+            for (int ronda = 1; ronda <= Rondas && tipos.Count > 0; ronda++)
+            {
+            bool ultima = ronda == Rondas;
+            var faltan = new List<FichaDeTropa>();
             for (int desde = 0; desde < tipos.Count; desde += PorBando * 2)
             {
                 Vaciar(d);
@@ -208,19 +216,20 @@ namespace SP.EditorTools
                 var comprados = new List<(FichaDeTropa t, TeamId bando)>();
                 for (int i = 0; i < PorBando * 2 && desde + i < tipos.Count; i++)
                 {
-                    var t = tipos[desde + i]; var bando = i % 2 == 0 ? TeamId.Player : TeamId.Enemy;
+                    var t = tipos[desde + i]; var bando = (i + ronda) % 2 == 1 ? TeamId.Player : TeamId.Enemy;
                     for (int k = 0; k < 4000 && d.Economia.Creditos(bando) < t.Valor; k++) d.Economia.PremiarBaja(bando, TipoDeBaja.Vehiculo);
                     var r = d.Tienda.Comprar(bando, CatalogoDeUnidades.De(t.Clase), centro);
-                    if (r == ResultadoDeCompra.Ok) comprados.Add((t, bando)); else Anotar("dominio", t, false, "compra: " + r);
+                    if (r == ResultadoDeCompra.TopeDeSoldados)   // el cupo depende de las banderas: si a un bando no le entra, lo compra el otro
+                    {
+                        bando = bando == TeamId.Player ? TeamId.Enemy : TeamId.Player;
+                        for (int k = 0; k < 4000 && d.Economia.Creditos(bando) < t.Valor; k++) d.Economia.PremiarBaja(bando, TipoDeBaja.Vehiculo);
+                        r = d.Tienda.Comprar(bando, CatalogoDeUnidades.De(t.Clase), centro);
+                    }
+                    if (r == ResultadoDeCompra.Ok) comprados.Add((t, bando)); else if (ultima) Anotar("dominio", t, false, "compra: " + r); else faltan.Add(t);
                 }
-                // Un vehiculo por bando: a quien romper, reparar o blindar.
-                foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
-                {
-                    var v = d.Tienda.Regalar(bando, TipoDeCompra.VehiculoLigero, centro);
-                    if (v != null) v.Vehiculo.transform.position = Lugar(centro, bando, 9, 20f) + Vector3.up * 0.6f;
-                }
+                Vehiculos(d, centro);
+                if (comprados.Any(c => c.t.Clase == ClaseDeTropa.Desminador)) Minas(centro);
                 var cuerpos = new Dictionary<ClaseDeTropa, Soldier>();
-                var medido = new Dictionary<ClaseDeTropa, (int decisiones, string estados)>();
                 var vistos = new HashSet<int>();
                 float recompra = 10f;
                 for (float s = 0f; s < 75f; s += Time.deltaTime)
@@ -232,16 +241,17 @@ namespace SP.EditorTools
                         var c = u.Soldado.Clase; n++;
                         if (vistos.Add(u.Soldado.Id))
                         {
-                            cuerpos[c] = u.Soldado;
+                            cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
                             u.Soldado.transform.position = Lugar(centro, u.Bando, 3 + n, 18f) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
                         }
                         var v = SoldadoDeTipo.De(u.Soldado);
                         if (v == null || cuerpos[c] != u.Soldado) continue;
                         medido.TryGetValue(c, out var m);
-                        if (!HizoLoSuyo(c, m.estados)) medido[c] = (Mathf.Max(m.decisiones, v.Conducta.Decisiones), string.Join(",", v.Conducta.Vistos));
+                        // Se junta lo de todas sus vidas: el que cayo y se volvio a comprar sigue sumando.
+                        if (!HizoLoSuyo(c, m.estados)) medido[c] = (Mathf.Max(m.decisiones, v.Conducta.Decisiones), string.Join(",", (m.estados ?? "").Split(',').Union(v.Conducta.Vistos).Where(e => e != "")));
                     }
-                    if (medido.Count == comprados.Count && medido.All(m => HizoLoSuyo(m.Key, m.Value.estados))) break;
+                    if (comprados.All(c => medido.TryGetValue(c.t.Clase, out var m) && HizoLoSuyo(c.t.Clase, m.estados))) break;
                     // Al que cayo sin llegar a hacer lo suyo se lo vuelve a comprar, como haria cualquiera; y no falta linea comun.
                     if (s > recompra)
                     {
@@ -249,17 +259,46 @@ namespace SP.EditorTools
                         foreach (var (t, bando) in comprados)
                             if (cuerpos.TryGetValue(t.Clase, out var c) && (c == null || c.Clase != t.Clase || !c.Health.IsAlive) && !HizoLoSuyo(t.Clase, medido.TryGetValue(t.Clase, out var m) ? m.estados : null))
                                 d.Tienda.Regalar(bando, CatalogoDeUnidades.De(t.Clase), centro, Lugar(centro, bando, 4, 18f));
+                        Vehiculos(d, centro);
+                        if (comprados.Any(c => c.t.Clase == ClaseDeTropa.Desminador)) Minas(centro);
                         foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
-                            if (d.Tienda.Unidades.Count(u => u.Bando == bando && u.Tipo == TipoDeCompra.Fusilero && u.Viva) < 3) d.Tienda.Regalar(bando, TipoDeCompra.Fusilero, centro, Lugar(centro, bando, 1, 16f));
+                            if (d.Tienda.Unidades.Count(u => u.Bando == bando && u.Tipo == TipoDeCompra.Fusilero && u.Viva) < 3)
+                            {
+                                var linea = d.Tienda.Regalar(bando, TipoDeCompra.Fusilero, centro, Lugar(centro, bando, 1, 16f));
+                                if (linea?.Soldado != null) linea.Soldado.Health.TakeDamage(linea.Soldado.Health.MaxHealth / 2, -1);   // llega tocado: a quien curar o rematar
+                            }
                     }
                     yield return null;
                 }
                 foreach (var (t, bando) in comprados)
                 {
-                    if (!cuerpos.TryGetValue(t.Clase, out var s)) { Anotar("dominio", t, false, "no llego"); continue; }
                     medido.TryGetValue(t.Clase, out var m);
-                    Anotar("dominio", t, m.decisiones > 0 && ModeloOriginal(s, t), $"{bando} mando {m.decisiones} cuadros, lo suyo={(HizoLoSuyo(t.Clase, m.estados) ? "SI" : "NO")}: {m.estados}");
+                    if (!ultima && !HizoLoSuyo(t.Clase, m.estados)) { faltan.Add(t); continue; }
+                    if (!original.TryGetValue(t.Clase, out var o)) { Anotar("dominio", t, false, "no llego"); continue; }
+                    Anotar("dominio", t, m.decisiones > 0 && o && HizoLoSuyo(t.Clase, m.estados), $"{bando} tanda {ronda} mando {m.decisiones} cuadros, lo suyo={(HizoLoSuyo(t.Clase, m.estados) ? "SI" : "NO")}: {m.estados}");
                 }
+            }
+            tipos = faltan;
+            }
+        }
+
+        // Dos minas del Zapador rival detras de la linea propia: el trabajo del Desminador.
+        static void Minas(Vector3 centro)
+        {
+            for (int i = SP.Enemigos.MinaDeZapador.Vigentes; i < 2; i++) SP.Enemigos.MinaDeZapador.Crear(Lugar(centro, TeamId.Player, 10 + i * 4, 22f), -1);
+        }
+
+        // Un ligero danado y con tripulacion por bando, cerca de la bandera: a quien romper o reparar.
+        static void Vehiculos(DominioDirector d, Vector3 centro)
+        {
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                if (SP.Vehicles.Vehicle.Todos.Any(v => v != null && v.Bando == bando && !v.IsDestroyed && v.Driver != null && (v.transform.position - centro).sqrMagnitude < 900f)) continue;
+                var u = d.Tienda.Regalar(bando, TipoDeCompra.VehiculoLigero);
+                if (u == null || u.Vehiculo == null) { Debug.Log("[JugarTipos] sin vehiculo para " + bando); continue; }
+                u.Vehiculo.transform.position = Lugar(centro, bando, 9, 20f) + Vector3.up * 0.6f;
+                Physics.SyncTransforms();
+                u.Vehiculo.Health.TakeDamage(u.Vehiculo.Health.MaxHealth / 3, -1);
             }
         }
 
@@ -272,7 +311,13 @@ namespace SP.EditorTools
 
         static void Vaciar(DominioDirector d)
         {
-            foreach (var s in d.Tienda.Unidades.Select(u => u.Soldado).ToList())   // copia: retirar a uno puede sacar a otros de la lista
+            foreach (var u in d.Tienda.Unidades.ToList())   // copia: retirar a uno puede sacar a otros de la lista
+                if (u.Vehiculo != null)
+                {
+                    foreach (var s in u.Tripulacion.ToList()) if (s != null && s.Health.IsAlive) { u.Vehiculo.Dismount(s); s.Health.TakeDamage(100000, -1); s.Health.MorirDeVerdad(); }
+                    if (!u.Vehiculo.IsDestroyed) u.Vehiculo.TakeDamage(100000, -1, u.Vehiculo.transform.position);
+                }
+            foreach (var s in d.Tienda.Unidades.Select(u => u.Soldado).ToList())
             {
                 if (s == null) continue;
                 d.Tienda.Olvidar(s);
@@ -289,7 +334,7 @@ namespace SP.EditorTools
             var d = SP.Horda.HordaDirector.Activo;
             if (d == null) { foreach (var t in CatalogoDeTropa.Tipos) Anotar("horda", t, false, "no arranco la horda"); yield break; }
             var tipos = CatalogoDeTropa.Tipos;
-            const int Tanda = 8;
+            const int Tanda = 6;   // con un solo puesto el cupo de la Horda es menor
             var centro = d.PosicionDe(ReglasDeDominio.BanderaA);
             for (int desde = 0; desde < tipos.Count; desde += Tanda)
             {
@@ -305,7 +350,7 @@ namespace SP.EditorTools
                 var medido = new Dictionary<ClaseDeTropa, int>();
                 var original = new Dictionary<ClaseDeTropa, bool>();
                 var vistos = new HashSet<int>();
-                float infectado = 0f;
+                float infectado = 0f; int salidos = 0;
                 for (float s = 0f; s < 60f && !(medido.Count == comprados.Count && medido.Values.All(n => n > 20)); s += Time.deltaTime)
                 {
                     int k = 0;
@@ -325,7 +370,7 @@ namespace SP.EditorTools
                     if ((infectado -= Time.deltaTime) <= 0f && vistos.Count > 0)
                     {
                         infectado = 3f;
-                        if (UnityObject.FindObjectsByType<SP.Horda.EnemigoInfectado>(FindObjectsInactive.Exclude).Count(e => !e.Muerto) < 5) d.Aparecer(SP.Horda.EspecieDeInfectado.Salado, Lugar(centro, TeamId.Enemy, vistos.Count % 5, 34f));
+                        if (UnityObject.FindObjectsByType<SP.Horda.EnemigoInfectado>(FindObjectsInactive.Exclude).Count(e => !e.Muerto) < 5) d.Aparecer(++salidos % 4 == 0 ? SP.Horda.EspecieDeInfectado.Coloso : SP.Horda.EspecieDeInfectado.Salado, Lugar(centro, TeamId.Enemy, vistos.Count % 5, 34f));
                     }
                     yield return null;
                 }
@@ -369,7 +414,12 @@ namespace SP.EditorTools
                     rival = 4f;
                     foreach (var tipo in new[] { TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, TipoDeEdificio.Fabrica })
                         if (d.Buscar(yo, tipo) == null) d.CrearEdificio(yo, tipo, ayuda.Sitio(tipo, 6f) ?? d.Mapa.Bases[(int)yo], true);
+                    foreach (var e in d.Edificios) if (e.Bando == yo && e.Viva) e.Salud.Heal(99999);   // si cae la base se termina la partida
                     var cuartel = d.Mapa.Bases[(int)yo];
+                    // Y linea comun propia: a quien arengar, abastecer o llevar un mensaje.
+                    if (d.Unidades.Count(u => u.Bando == yo && u.Viva && u.Tipo == TipoDeUnidad.Fusilero) < 3) d.CrearUnidad(yo, TipoDeUnidad.Fusilero, cuartel + (-cuartel).normalized * 9f);
+                    if (!d.Unidades.Any(u => u.Bando != yo && u.Viva && u.Vehiculo != null && (u.Posicion - cuartel).sqrMagnitude < 900f))
+                        d.CrearUnidad(RtsDirector.Rival(yo), TipoDeUnidad.Todoterreno, cuartel + (-cuartel).normalized * 24f);
                     if (d.Unidades.Count(u => u.Bando != yo && u.Viva && (u.Posicion - cuartel).sqrMagnitude < 900f) < 2)
                         d.CrearUnidad(RtsDirector.Rival(yo), TipoDeUnidad.Fusilero, cuartel + (-cuartel).normalized * 20f);
                 }
@@ -377,10 +427,10 @@ namespace SP.EditorTools
                 {
                     if (u.Bando != yo || u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                     var c = u.Soldado.Clase; var v = SoldadoDeTipo.De(u.Soldado);
-                    if (!mirando.ContainsKey(c)) mirando[c] = u;
+                    if (!mirando.ContainsKey(c)) { mirando[c] = u; pedidos[c] = s; }   // el plazo corre desde que sale
                     if (v != null) medido[c] = Mathf.Max(medido.TryGetValue(c, out var n) ? n : 0, v.Conducta.Decisiones);
                     // Ya se lo vio trabajar (o se le dio tiempo): deja el cupo para los que faltan.
-                    if (medido.TryGetValue(c, out var hechas) && hechas > 40 || s - pedidos[c] > 60f)
+                    if (medido.TryGetValue(c, out var hechas) && hechas > 40 || s - pedidos[c] > 45f)
                     {
                         if (!ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c))) medido[c] = -99999;
                         u.Soldado.Health.TakeDamage(100000, -1); u.Soldado.Health.MorirDeVerdad();
@@ -391,7 +441,7 @@ namespace SP.EditorTools
             foreach (var t in CatalogoDeTropa.Tipos)
             {
                 bool salio = mirando.ContainsKey(t.Clase); medido.TryGetValue(t.Clase, out var n);
-                Anotar("rts", t, salio && n > 0, salio ? $"entrenado en {RtsCatalogo.ProductorDe(t.Familia)}, mando {n} cuadros" : "no salio del edificio");
+                Anotar("rts", t, salio && n > 0, d.Terminada ? "la partida termino antes: " + d.MotivoDeFin : salio ? $"entrenado en {RtsCatalogo.ProductorDe(t.Familia)}, mando {n} cuadros" : "no salio del edificio");
             }
         }
     }

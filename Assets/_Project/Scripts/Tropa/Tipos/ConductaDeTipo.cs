@@ -66,6 +66,7 @@ namespace SP.Tropa.Tipos
             Alerta = default; AlertaHasta = -1f; UltimoDano = -99f; DistanciaDelPrimerDisparo = -1f;
             apuntandoDesde = -1f; ultimoApunte = -9f; proximoCalculo = 0f; largoDeCamino = 0; hastaMirarCombate = 0f; hayCombate = false; trabajando = 0f; descansoHasta = 0f; ultimaVez = ultimaDecision = -99f; libreDesde = -1f;
             for (int i = 0; i < memoria.Length; i++) memoria[i].Hasta = -1f;
+            miradas.Clear();
             Iniciar();
         }
 
@@ -143,6 +144,17 @@ namespace SP.Tropa.Tipos
         }
         static readonly RaycastHit[] golpes = new RaycastHit[12];
 
+        // A un soldado se lo mira varias veces por instante (buscarlo, elegirlo, tirarle): el rayo se tira una vez y vale un ratito.
+        readonly Dictionary<int, (float hasta, bool ve)> miradas = new Dictionary<int, (float, bool)>(32);
+        public bool Ve(Soldier s)
+        {
+            if (miradas.TryGetValue(s.Id, out var m) && m.hasta >= Reloj) return m.ve;
+            bool ve = Ve(Centro(s));
+            if (miradas.Count >= 32) miradas.Clear();
+            miradas[s.Id] = (Reloj + VigenciaDeLoVisto, ve);
+            return ve;
+        }
+
         // La misma pregunta (radio y vista) se contesta con lo mirado hace un instante: los rayos son lo caro.
         struct Recuerdo { public float Maximo, Minimo, Hasta; public bool ConVista; public Soldier Quien; }
         readonly Recuerdo[] memoria = new Recuerdo[4];
@@ -164,7 +176,7 @@ namespace SP.Tropa.Tipos
                 if (!Vivo_(s) || s.Team == Yo.Team) continue;
                 float d = Distancia(s.transform.position);
                 if (d > d0 || d < minimo) continue;
-                if (conVista && !Ve(s.transform.position + Vector3.up * 0.3f)) continue;
+                if (conVista && !Ve(s)) continue;
                 mejor = s; d0 = d;
             }
             memoria[siguienteRecuerdo] = new Recuerdo { Maximo = maximo, Minimo = minimo, ConVista = conVista, Hasta = Reloj + VigenciaDeLoVisto, Quien = mejor };

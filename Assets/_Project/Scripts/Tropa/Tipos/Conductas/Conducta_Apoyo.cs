@@ -178,11 +178,28 @@ namespace SP.Tropa.Tipos
             Acto("salir del cuerpo a cuerpo", 1f).Requiere(H.MuyCerca).Produce(H.MuyCerca, false),
             Acto("descarga", 1f).Requiere(H.EnRango).Requiere(H.MuyCerca, false).Produce(H.Hecho),
         };
+        const float Reparto = 6f;
+        bool alOtro;
+
+        // Una descarga a cada uno: el que este pegado al blanco recibe la siguiente.
+        Soldier Vecino(Soldier de)
+        {
+            var todos = ActorRegistry.All; Soldier mejor = de; float d0 = Reparto * Reparto;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == de || !Vivo_(s) || s.Team != de.Team) continue;
+                float d = (s.transform.position - de.transform.position).sqrMagnitude;
+                if (d < d0) { d0 = d; mejor = s; }
+            }
+            return mejor;
+        }
 
         protected override bool Decidir(float dt)
         {
             var blanco = Enemigo(Ficha.Alcance + 15f, 0f, false);   // no necesita verlo: tira por encima
             if (blanco == null) return false;
+            if (alOtro) blanco = Vecino(blanco);
             float d = Distancia(blanco.transform.position);
             ulong h = 0;
             if (d <= Ficha.Alcance) h |= H.EnRango;
@@ -194,7 +211,7 @@ namespace SP.Tropa.Tipos
                 case 2:
                     Estado = "descargando"; Frenar();
                     if (Arma.Recargando) { Gesticular(); return true; }
-                    if (Disparar(blanco.transform.position + Vector3.down * 0.5f, dt)) ObrasDeTropa.Crear("rafaga40", Yo, blanco.transform.position, 2.4f, 10f);
+                    if (Disparar(blanco.transform.position + Vector3.down * 0.5f, dt)) { alOtro = !alOtro; ObrasDeTropa.Crear("rafaga40", Yo, blanco.transform.position, 2.4f, 10f); }
                     return true;
             }
             return false;
@@ -243,7 +260,7 @@ namespace SP.Tropa.Tipos
                 var o = ObrasDeTropa.Crear("salva_artilleria", quien, donde, 3.5f, 3f + i * 0.5f, marca);
                 o.AlTerminar = obra =>
                 {
-                    ObrasDeTropa.Explotar(quien, obra.Pos, obra.Radio, 40);
+                    ObrasDeTropa.Explotar(obra, obra.Pos, obra.Radio, 40);
                     if (Application.isPlaying) SP.Vfx.Vfx.Explosion(obra.Pos, 1.4f);
                 };
             }

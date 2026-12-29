@@ -70,7 +70,7 @@ namespace SP.Tropa.Tipos
             if (elegido >= 0) h |= H.AliadoHerido;
             if (elegido >= 0 && Distancia(quien[elegido].transform.position) <= Cerca) h |= H.JuntoAlAliado;
             if (cerca != null) h |= H.Enemigo;
-            if (cerca != null && Distancia(cerca.transform.position) <= Ficha.Alcance && Ve(Centro(cerca))) h |= H.EnRango;
+            if (cerca != null && Distancia(cerca.transform.position) <= Ficha.Alcance && Ve(cerca)) h |= H.EnRango;
             switch (Planear(acciones, h, H.Hecho, H.Hecho))
             {
                 case 0:
@@ -210,7 +210,7 @@ namespace SP.Tropa.Tipos
             return d.magnitude <= Ficha.Alcance && Vector3.Angle(rumbo, d) <= MedioAngulo;
         }
 
-        bool Apuntable(Soldier s) => Vivo_(s) && s.Team != Yo.Team && Dentro(s.transform.position) && Ve(Centro(s));
+        bool Apuntable(Soldier s) => Vivo_(s) && s.Team != Yo.Team && Dentro(s.transform.position) && Ve(s);
 
         // Rutas: el sector que mas puntos del recorrido previsto de cada enemigo cubre.
         Vector3 ElegirSector()
@@ -240,8 +240,8 @@ namespace SP.Tropa.Tipos
         {
             var cerca = Enemigo(45f, 0f, false);
             sinEnemigos = cerca == null ? sinEnemigos + dt : 0f;
-            if (cerca == null && (sector == null || sinEnemigos > 3f)) { Levantar(); return false; }
             bool clavado = sector != null && !sector.Terminada;
+            if (cerca == null && (!clavado || sinEnemigos > 3f)) { Levantar(); return false; }
             Soldier blanco = null;
             if (clavado)
             {
@@ -287,6 +287,7 @@ namespace SP.Tropa.Tipos
                 linea.transform.SetParent(marca.transform, true);
             }
             sector = ObrasDeTropa.Crear("sector", Yo, Yo.transform.position, Ficha.Alcance, 0.5f, marca);
+            sector.Autor = this;
             sector.AlAvanzar = Frenar_;
             sector.AlTerminar = o => SoltarFrenados();
         }
@@ -334,7 +335,6 @@ namespace SP.Tropa.Tipos
         };
         Soldier destino;
         float lanzando, cargadoDesde;
-        bool derribado;
 
         static bool Vacio(Soldier s) => s.Weapon != null && s.Weapon.CurrentAmmo <= 0;
 
@@ -390,7 +390,7 @@ namespace SP.Tropa.Tipos
             var tela = ObrasDeTropa.Bloque("Paracaidas", desde + Vector3.up * 1.5f, new Vector3(1.9f, 0.25f, 1.9f), Tinta.Naranja);
             tela.transform.SetParent(bulto.transform, true);
             var o = ObrasDeTropa.Crear("contenedor_vuelo", quien, desde, 1.2f, Vuelo, bulto);
-            derribado = false;
+            bool derribado = false;
             o.AlAvanzar = (ob, paso) =>
             {
                 var fin = s != null ? s.transform.position : ob.Pos;
@@ -402,17 +402,17 @@ namespace SP.Tropa.Tipos
                     if (balas[i] != null && balas[i].BandoDelDueno != ob.Bando && (balas[i].transform.position - p).sqrMagnitude < ob.Radio * ob.Radio) derribado = true;
                 if (derribado) ob.Restante = 0f;
             };
-            o.AlTerminar = ob => { if (!derribado) Entregar(quien, s); };
+            o.AlTerminar = ob => { if (!derribado) Entregar(ob, s); };
         }
 
-        static void Entregar(Soldier quien, Soldier s)
+        static void Entregar(Obra vuelo, Soldier s)
         {
             if (!Vivo_(s)) return;
             s.Health.Heal(50);
             if (s.Weapon != null) s.Weapon.RestaurarMunicion(s.Weapon.MagazineSize);
             var lado = s.transform.position + Vector3.right * 1.1f + Vector3.down * (SoldierMotor.PivoteSobrePiso - 0.4f);
             var parapeto = ObrasDeTropa.Bloque("Parapeto", lado, new Vector3(0.5f, 0.8f, 0.8f), Tinta.Caqui, true);
-            ObrasDeTropa.Crear("entrega_bulto", quien, s.transform.position, 1.5f, 30f, parapeto);
+            var bulto = ObrasDeTropa.Crear("entrega_bulto", null, s.transform.position, 1.5f, 30f, parapeto); bulto.Duenio = vuelo.Duenio; bulto.Bando = vuelo.Bando;
         }
     }
 }

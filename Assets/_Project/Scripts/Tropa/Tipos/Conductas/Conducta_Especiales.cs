@@ -177,7 +177,7 @@ namespace SP.Tropa.Tipos
                 var s = todos[i];
                 if (!Vivo_(s) || s == menos || s.Team == Yo.Team) continue;
                 float d = Distancia(s.transform.position);
-                if (d < d0 && Ve(Centro(s))) { d0 = d; mejor = s; }
+                if (d < d0 && Ve(s)) { d0 = d; mejor = s; }
             }
             return mejor;
         }
@@ -220,6 +220,7 @@ namespace SP.Tropa.Tipos
             var pie = Yo.transform.position + Yo.transform.right * 0.55f + Yo.transform.forward * 0.6f;
             pie.y = Yo.transform.position.y - SoldierMotor.PivoteSobrePiso;
             perro = ObrasDeTropa.Crear("perro", Yo, pie, 0.5f, 1.5f, FiguraDePerro(pie));
+            perro.Autor = this;
             perro.AlTerminar = o => { Liberar(); };
             volviendo = false;
         }
@@ -405,7 +406,8 @@ namespace SP.Tropa.Tipos
             Acto("esperar agazapado", 1f).Requiere(H.Listo).Requiere(H.Observado).Requiere(H.EnRango, false).Produce(H.Hecho),
             Acto("estocada", 1f).Requiere(H.Listo).Requiere(H.Observado).Requiere(H.EnRango).Produce(H.Hecho),
         };
-        float listo, carga;
+        const float Paciencia = 5f;   // si lo grande no se le viene, va el
+        float listo, carga, esperando;
         bool lanzado;
 
         // Solo le interesa lo grande: la infanteria comun la deja pasar.
@@ -426,11 +428,13 @@ namespace SP.Tropa.Tipos
         {
             var carro = VehiculoRival(35f);
             var presa = carro == null ? Presa() : null;
-            if (carro == null && presa == null) { lanzado = false; carga = 0f; if (Estado == "emboscado") Agacharse(false); Estado = "guardia"; return false; }
+            if (carro == null && presa == null) { lanzado = false; carga = esperando = 0f; if (Estado == "emboscado") Agacharse(false); Estado = "guardia"; return false; }
             var donde = carro != null ? carro.transform.position : presa.transform.position;
             float d = Distancia(donde) - (carro != null ? MedioCasco : 0f);
-            if (d > 7f) { lanzado = false; carga = 0f; }
-            if (d <= Salto && Reloj >= listo) lanzado = true;
+            bool harto = esperando >= Paciencia;
+            if (d > 20f) esperando = 0f;
+            if (d > (harto ? 20f : 7f)) { lanzado = false; carga = 0f; }
+            if ((d <= Salto || harto) && Reloj >= listo) lanzado = true;
             ulong h = 0;
             if (Reloj >= listo) h |= H.Listo;
             if (d <= 18f) h |= H.Observado;
@@ -442,7 +446,7 @@ namespace SP.Tropa.Tipos
                     if (d < 14f) Ir(Lejos(donde, 5f), 0.5f, dt, true); else { Frenar(); Mirar(donde, dt); }
                     return true;
                 case 1: Estado = "buscando_el_paso"; Agacharse(false); Ir(donde, 16f, dt); return true;
-                case 2: Estado = "emboscado"; Frenar(); Agacharse(true); Mirar(donde, dt); return true;
+                case 2: Estado = "emboscado"; esperando += dt; Frenar(); Agacharse(true); Mirar(donde, dt); return true;
                 case 3:
                     Estado = "estocada"; Agacharse(false); Golpear();
                     carga += dt;
@@ -453,7 +457,7 @@ namespace SP.Tropa.Tipos
                         if (carro != null) carro.TakeDamage(EstocadaAlCasco, Yo.Id, Yo.transform.position); else presa.Health.TakeDamage(Estocada, Yo.Id);
                         ObrasDeTropa.Crear("estocada", Yo, donde, 1f, 20f);
                         if (Application.isPlaying) SP.Vfx.Vfx.Explosion(donde, 1f);
-                        listo = Reloj + 20f; lanzado = false; carga = 0f;
+                        listo = Reloj + 20f; lanzado = false; carga = esperando = 0f;
                     }
                     return true;
             }
@@ -529,7 +533,7 @@ namespace SP.Tropa.Tipos
             ulong h = 0;
             if (Distancia(puesto) <= 0.35f) h |= H.EnPuesto;
             if (amenaza != null) h |= H.Enemigo;
-            if (amenaza != null && Distancia(amenaza.transform.position) <= Ficha.Alcance && Ve(Centro(amenaza))) h |= H.EnRango;
+            if (amenaza != null && Distancia(amenaza.transform.position) <= Ficha.Alcance && Ve(amenaza)) h |= H.EnRango;
             switch (Planear(acciones, h, H.Hecho, H.Hecho))
             {
                 case 0: Estado = "al_puesto"; Ir(puesto, 0.25f, dt, Distancia(puesto) > 2f); break;
@@ -598,7 +602,7 @@ namespace SP.Tropa.Tipos
             if (preso == null) return false;
             float d = Distancia(preso.transform.position);
             ulong h = 0;
-            if (d <= Ficha.Alcance && Ve(Centro(preso))) h |= H.EnRango;
+            if (d <= Ficha.Alcance && Ve(preso)) h |= H.EnRango;
             if (ObrasDeTropa.FactorDeDispersion(preso) >= 3f) h |= H.Observado;
             if (d <= 1.7f) h |= H.JuntoAlAliado;
             switch (Planear(acciones, h, H.Hecho, H.Hecho))

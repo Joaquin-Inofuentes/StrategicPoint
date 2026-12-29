@@ -135,7 +135,7 @@ namespace SP.Tropa.Tipos
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
-                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > 40f || Ve(s.transform.position + Vector3.up * 0.3f)) continue;
+                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > 40f || Ve(s)) continue;
                 float n = 100f - Distancia(s.transform.position);
                 for (int j = 0; j < todos.Count; j++)
                     if (Vivo_(todos[j]) && todos[j].Team != Yo.Team && (todos[j].transform.position - s.transform.position).sqrMagnitude < 9f) n += 200f;
@@ -213,7 +213,7 @@ namespace SP.Tropa.Tipos
             };
             o.AlTerminar = obra =>
             {
-                ObrasDeTropa.Explotar(yo, obra.Pos + Vector3.up * 0.2f, obra.Radio, 70);
+                ObrasDeTropa.Explotar(obra, obra.Pos + Vector3.up * 0.2f, obra.Radio, 70);
                 if (Application.isPlaying) SP.Vfx.Vfx.Explosion(obra.Pos, 1.2f);
             };
         }
@@ -326,7 +326,7 @@ namespace SP.Tropa.Tipos
                 var s = todos[i];
                 if (!Vivo_(s) || s.Team == Yo.Team || s.Health.Current > DanoContra(s) || s.Health.Current >= vida) continue;
                 float d = Distancia(s.transform.position);
-                if (d < Cerca || d > Ficha.Alcance + 3f || !Ve(Centro(s))) continue;
+                if (d < Cerca || d > Ficha.Alcance + 3f || !Ve(s)) continue;
                 mejor = s; vida = s.Health.Current;
             }
             return mejor;
@@ -379,7 +379,7 @@ namespace SP.Tropa.Tipos
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
-                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > Ficha.Alcance + 12f || !Ve(Centro(s))) continue;
+                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > Ficha.Alcance + 12f || !Ve(s)) continue;
                 centro += s.transform.position; n++;
             }
             if (n == 0) return 0;
@@ -391,7 +391,7 @@ namespace SP.Tropa.Tipos
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
-                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > Ficha.Alcance + 12f || !Ve(Centro(s))) continue;
+                if (!Vivo_(s) || s.Team == Yo.Team || Distancia(s.transform.position) > Ficha.Alcance + 12f || !Ve(s)) continue;
                 if (cual-- == 0) { apuntado = s; break; }
             }
             return n;
@@ -439,7 +439,9 @@ namespace SP.Tropa.Tipos
         int largo, tiro = -1;
         float apunta, escalon, corrido;
         bool puesto;
-        Vector3 sitio;
+        Vector3 sitio, desdeFila, rumboDeFila;
+        float mirarFila;
+        bool hayFila, libre;
 
         // La linea (por dos enemigos) sobre la que caen mas; 'u' apunta alejandose del que tira.
         bool Fila(out Vector3 origen, out Vector3 u)
@@ -504,7 +506,10 @@ namespace SP.Tropa.Tipos
         protected override bool Decidir(float dt)
         {
             if (tiro >= 0) { Andanada(dt); return true; }
-            if (!Fila(out var origen, out var u)) { puesto = false; return false; }
+            // Mirar todas las filas es caro: se hace cada medio segundo.
+            if (Reloj >= mirarFila) { mirarFila = Reloj + 0.5f; hayFila = Fila(out desdeFila, out rumboDeFila); libre = hayFila && EspaldaLibre(-rumboDeFila); }
+            if (!hayFila) { puesto = false; return false; }
+            Vector3 origen = desdeFila, u = rumboDeFila;
             // Su puesto es el punto del eje de la fila mas cercano a donde esta, a no menos de 10 m del primero.
             if (!puesto)
             {
@@ -515,7 +520,7 @@ namespace SP.Tropa.Tipos
             ulong h = 0;
             if (Arma.Balas > 0 && !Arma.Recargando) h |= H.ConCarga;
             if (Distancia(actual) < 0.4f) h |= H.EnPuesto;
-            if (EspaldaLibre(-u)) h |= H.Listo;
+            if (libre) h |= H.Listo;
             switch (Planear(acciones, h, H.Hecho | H.ConCarga, H.Hecho | H.ConCarga))
             {
                 case 0:
@@ -546,6 +551,7 @@ namespace SP.Tropa.Tipos
             escalon += dt;
             if (escalon < Escalon || largo == 0) return;
             var s = fila[Mathf.Min(tiro, largo - 1)];
+            if (s == null) { if (++tiro >= Arma.Espec.Cargador) tiro = -1; return; }   // ya no esta: el tubo siguiente
             var donde = s.transform.position;
             donde.y = Yo.transform.position.y - SoldierMotor.PivoteSobrePiso + 0.1f;
             var boca = Boca;

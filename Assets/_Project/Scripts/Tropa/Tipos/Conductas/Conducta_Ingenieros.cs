@@ -531,7 +531,7 @@ namespace SP.Tropa.Tipos
             if (enemigo == null) { levantando = 0f; enCamino = false; conOrigen = false; return false; }
             if (!conOrigen) { conOrigen = true; origen = Yo.transform.position; }
 
-            bool hay = protegido != null && Vivo_(protegido) && ObrasDeTropa.Contar("parapeto_muralla", Yo.Id) < 3;
+            bool hay = Vivo_(protegido) && Vivo_(tirador) && ObrasDeTropa.Contar("parapeto_muralla", Yo.Id) < 3;
             Vector3 frente = default, parada = default;
             ulong h = 0;
             if (hay)

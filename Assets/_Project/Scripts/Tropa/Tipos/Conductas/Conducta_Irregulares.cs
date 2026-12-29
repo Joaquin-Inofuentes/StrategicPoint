@@ -227,7 +227,7 @@ namespace SP.Tropa.Tipos
                 var s = todos[i];
                 if (!Vivo_(s) || s.Team == Yo.Team || s == descartado) continue;
                 float d = Distancia(s.transform.position);
-                if (d > Ficha.Alcance + 15f || !Ve(Centro(s))) continue;
+                if (d > Ficha.Alcance + 15f || !Ve(s)) continue;
                 float n = s.Health.Current + d * 4f;
                 if (lejosDe != null && Vector3.Angle(s.transform.position - Yo.transform.position, lejosDe.transform.position - Yo.transform.position) < 60f) n += 10000f;
                 if (n < precio) { precio = n; mejor = s; }
@@ -325,7 +325,7 @@ namespace SP.Tropa.Tipos
                 var s = todos[i];
                 if (!Vivo_(s) || s.Team == Yo.Team || Trabado(s)) continue;
                 var hacia = Yo.transform.position - s.transform.position; hacia.y = 0f;
-                if (hacia.sqrMagnitude < 900f && Vector3.Angle(s.transform.forward, hacia) < Mirada && Ve(Centro(s))) return true;
+                if (hacia.sqrMagnitude < 900f && Vector3.Angle(s.transform.forward, hacia) < Mirada && Ve(s)) return true;
             }
             return false;
         }

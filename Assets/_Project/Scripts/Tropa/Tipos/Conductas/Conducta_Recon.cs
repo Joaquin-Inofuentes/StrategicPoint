@@ -194,7 +194,7 @@ namespace SP.Tropa.Tipos
                 var s = todos[i];
                 if (!Vivo_(s) || s.Team == Yo.Team) continue;
                 float d = Distancia(s.transform.position);
-                if (d < Minima || d > Ficha.Alcance + 5f || !Ve(Centro(s))) continue;
+                if (d < Minima || d > Ficha.Alcance + 5f || !Ve(s)) continue;
                 float n = d;
                 for (int j = 0; j < todos.Count; j++)
                 {
@@ -476,7 +476,7 @@ namespace SP.Tropa.Tipos
                     Estado = "apuntando"; Frenar(); Mirar(presa.transform.position, dt); Apuntar();
                     apuntando += dt;
                     var plano = presa.transform.position - Yo.transform.position; plano.y = 0f;
-                    if (apuntando >= Ficha.Aviso + 0.1f && Vector3.Angle(Yo.transform.forward, plano) < 10f && Ve(Centro(presa)))
+                    if (apuntando >= Ficha.Aviso + 0.1f && Vector3.Angle(Yo.transform.forward, plano) < 10f && Ve(presa))
                     {
                         Soltar(presa);
                         apuntando = 0f; tensando = 0f;
@@ -494,7 +494,7 @@ namespace SP.Tropa.Tipos
             var objeto = ObrasDeTropa.Bloque("Virote", desde, new Vector3(0.05f, 0.05f, 0.6f), Tinta.Negro);
             objeto.transform.rotation = Quaternion.LookRotation(Centro(blanco) - desde);
             var o = ObrasDeTropa.Crear("virote", Yo, desde, 0.3f, 3f, objeto);
-            int quien = Yo.Id;
+            int quien = Yo.Id, dano = Ficha.Arma.Dano;
             o.AlAvanzar = (obra, d) =>
             {
                 if (obra.Usos > 0 || blanco == null || !blanco.Health.IsAlive) return;
@@ -504,7 +504,7 @@ namespace SP.Tropa.Tipos
                 {
                     obra.Usos = 1; obra.Restante = Mathf.Min(obra.Restante, 1f);
                     obra.Pos = Centro(blanco);
-                    blanco.Health.TakeDamage(Ficha.Arma.Dano, quien);
+                    blanco.Health.TakeDamage(dano, quien);
                 }
                 else obra.Pos += falta.normalized * paso;
                 if (obra.Objeto != null) obra.Objeto.transform.position = obra.Pos;
@@ -554,6 +554,7 @@ namespace SP.Tropa.Tipos
             float piso = sitio.y;
             Yo.transform.SetPositionAndRotation(new Vector3(sitio.x, piso + Altura, sitio.z), Quaternion.LookRotation(mira));
             var o = ObrasDeTropa.Crear("salto", Yo, sitio, 1f, Bajada);
+            o.Autor = this;   // el cuerpo retirado en el aire no puede bajar con otro soldado puesto
             var yo = Yo;
             o.AlAvanzar = (obra, d) =>
             {
@@ -576,7 +577,7 @@ namespace SP.Tropa.Tipos
             ulong h = 0;
             if (salto) h |= H.Desplegado;
             if (esperando >= 0.4f) h |= H.Listo;
-            if (Distancia(blanco.transform.position) <= Ficha.Alcance && Ve(Centro(blanco))) h |= H.EnRango;
+            if (Distancia(blanco.transform.position) <= Ficha.Alcance && Ve(blanco)) h |= H.EnRango;
             if (Arma.Balas > 0) h |= H.ConCarga;
             switch (Planear(acciones, h, H.Hecho, H.Hecho))
             {

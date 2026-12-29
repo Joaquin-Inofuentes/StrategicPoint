@@ -24,6 +24,7 @@ namespace SP.Tropa.Tipos
         public Action<Obra> AlTerminar;
         public int Usos;                 // contador libre (detonaciones, cargas usadas...)
         public bool Terminada;
+        public ConductaDeTipo Autor;     // la conducta que la mueve: sin ella no sigue (una mina, en cambio, no lo pone y se queda)
     }
 
     public static class ObrasDeTropa
@@ -39,6 +40,15 @@ namespace SP.Tropa.Tipos
         public static float Reloj => reloj;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar()
+        {
+            Limpiar();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
+        }
+        // Una mina del mapa anterior no puede estallar, invisible, en el siguiente.
+        static void AlCargar(UnityEngine.SceneManagement.Scene _, UnityEngine.SceneManagement.LoadSceneMode modo) { if (modo == UnityEngine.SceneManagement.LoadSceneMode.Single) Limpiar(); }
+
         public static void Limpiar()
         {
             for (int i = Todas.Count - 1; i >= 0; i--) Guardar(Todas[i].Objeto);
@@ -116,6 +126,12 @@ namespace SP.Tropa.Tipos
                 marcas.TryGetValue(h, out var m) && m.hasta > reloj ? Mathf.RoundToInt(cantidad * m.factor) : cantidad;
         }
         public static bool Marcado(Soldier s) => s != null && s.Health != null && marcas.TryGetValue(s.Health, out var m) && m.hasta > reloj;
+
+        // La conducta se suelta (el cuerpo se retira, cambia de tipo o lo destruye la escena) y se reusa para otro: lo que movia se cierra ahora.
+        public static void Cerrar(ConductaDeTipo autor)
+        {
+            for (int i = Todas.Count - 1; i >= 0; i--) if (i < Todas.Count && ReferenceEquals(Todas[i].Autor, autor)) Retirar(Todas[i]);
+        }
 
         // El cuerpo vuelve a la reserva: nada de lo que le pusieron a el lo sigue.
         public static void Olvidar(Soldier s)

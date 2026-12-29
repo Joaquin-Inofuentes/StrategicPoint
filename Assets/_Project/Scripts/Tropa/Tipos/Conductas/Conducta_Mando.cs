@@ -169,7 +169,7 @@ namespace SP.Tropa.Tipos
                     if (repetir >= 1f) { repetir = 0f; Transmitir(); }
                     senalando += dt;
                     if (senalando < 2.8f) { Frenar(); Mirar(marcado.transform.position, dt); Gesticular(); return true; }
-                    if (Ve(Centro(marcado))) Disparar(marcado, dt); else Ir(marcado.transform.position, Ficha.Alcance * 0.6f, dt);
+                    if (Ve(marcado)) Disparar(marcado, dt); else Ir(marcado.transform.position, Ficha.Alcance * 0.6f, dt);
                     return true;
             }
             return false;
@@ -548,7 +548,7 @@ namespace SP.Tropa.Tipos
                             ObrasDeTropa.Marcar(enemigo, 1.2f, 15f);
                             if (MandoUtil.Obedece(destino)) destino.Brain.GoapAtacar(enemigo);
                         }
-                        punto = 0; puntos = MandoUtil.Rodeo(Yo.transform.position, emisor.transform.position, peligro, desvio);
+                        punto = 0; puntos = emisor != null ? MandoUtil.Rodeo(Yo.transform.position, emisor.transform.position, peligro, desvio) : 0;
                     }
                     return true;
                 case 3:
@@ -588,7 +588,7 @@ namespace SP.Tropa.Tipos
                 if (!Vivo_(s) || s.Team == Yo.Team || s.Encarcelado) continue;
                 float d = Distancia(s.transform.position);
                 if (d > Ficha.Alcance) continue;
-                float n = d + (Ve(Centro(s)) ? 100f : 0f);
+                float n = d + (Ve(s) ? 100f : 0f);
                 if (n < nota) { nota = n; mejor = s; }
             }
             return mejor;
@@ -628,7 +628,7 @@ namespace SP.Tropa.Tipos
             o.AlAvanzar = (obra, paso) => { if (obra.Objeto != null) obra.Objeto.transform.position = Vector3.MoveTowards(obra.Objeto.transform.position, obra.Pos, 11f * paso); };
             o.AlTerminar = obra =>
             {
-                ObrasDeTropa.Explotar(quien, obra.Pos, obra.Radio, 60);
+                ObrasDeTropa.Explotar(obra, obra.Pos, obra.Radio, 60);
                 if (Application.isPlaying) SP.Vfx.Vfx.Explosion(obra.Pos, 1.2f);
             };
             proximoVuelo = Reloj + 12f;

@@ -257,6 +257,37 @@ namespace SP.EditorTools
             return f;
         }
 
+        // En el RTS todo el que ve un rival recibia una orden de ataque, y con ella la conducta propia no decide: el especialista tiene que
+        // pelear a su modo, el fusilero como siempre, y la orden de quien juega sigue mandando.
+        [Coherencia("UNI-TIPO-RTS-PELEA")]
+        static List<string> TipoPeleaEnElRts()
+        {
+            var f = new List<string>();
+            UniRts(d =>
+            {
+                var aca = d.Mapa.Bases[0] + (-d.Mapa.Bases[0]).normalized * 14f; var hacia = (-d.Mapa.Bases[0]).normalized;
+                void Correr(float s) { for (float t = 0f; t < s; t += 0.05f) { Physics.SyncTransforms(); d.Avanzar(0.05f); SP.Ai.WorldSimulationDriver.Step(0.05f); } }
+                foreach (var tipo in new[] { TipoDeUnidad.AmetralladorPesado, TipoDeUnidad.ObservadorDeArtilleria, TipoDeUnidad.Morterista })
+                {
+                    var yo = d.CrearUnidad(TeamId.Player, tipo, aca); var comun = d.CrearUnidad(TeamId.Player, TipoDeUnidad.Fusilero, aca + Vector3.right * 3f);
+                    var rival = d.CrearUnidad(TeamId.Enemy, TipoDeUnidad.Fusilero, aca + hacia * 15f);
+                    rival.Salud.Initialize(-1, 100000); yo.Salud.Initialize(-1, 100000); comun.Salud.Initialize(-1, 100000);
+                    d.Ordenar(yo, Orden.AtacarMover, aca + hacia * 20f); d.Ordenar(comun, Orden.AtacarMover, aca + hacia * 20f);
+                    Correr(8f);
+                    int hechas = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
+                    if (hechas < 60) f.Add($"{tipo}: con un rival a 15 m decidio {hechas} de 160 cuadros");
+                    if (comun.Soldado.Brain.GoapAmenaza() == null) f.Add("el fusilero comun ya no se engancha solo");
+                    d.Atacar(yo, rival);
+                    Correr(1f);
+                    int antes = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
+                    Correr(1f);
+                    if (SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones != antes) f.Add($"{tipo}: con la orden de atacar de quien juega sigue por la suya");
+                    foreach (var u in new[] { yo, comun, rival }) { d.Unidades.Remove(u); FabricaDeSoldados.Retirar(u.Soldado); }
+                }
+            });
+            return f;
+        }
+
         // Los rivales que maneja la maquina tambien los usan: el comandante de Dominio y la IA del RTS los van recorriendo.
         [Coherencia("UNI-TIPO-RIVALES")]
         static List<string> TipoEnLosRivales()
@@ -335,6 +366,80 @@ namespace SP.EditorTools
                 }
             }
             finally { ReservaDeSoldados.Desactivar(dueno); d.Liberar(); }
+            return f;
+        }
+
+        // El cuerpo se retira en plena faena (con sus obras puestas) y el mundo sigue: nada de lo que dejo puede llamar a una conducta ya devuelta.
+        [Coherencia("UNI-TIPO-HUERFANAS")]
+        static List<string> TipoObrasHuerfanas()
+        {
+            var f = new List<string>();
+            int conObras = 0;
+            foreach (var t in CatalogoDeTropa.Tipos)
+                foreach (float corte in new[] { 0.5f, 1f })
+                {
+                    var hecho = BancoDeTipos.HechoDe(t.Clase);
+                    UnityEngine.Random.InitState(12345);
+                    using (var s = new BancoDeTipos.Sesion())
+                    {
+                        s.Arena.PonerSujeto(t.Clase);
+                        hecho.Montar(s.Arena);
+                        const float dt = 0.05f;
+                        // Corte a mitad de camino (se mira cuando hay algo puesto) y al cumplir.
+                        for (float r = 0f; r < hecho.Segundos; r += dt)
+                        {
+                            s.Paso(hecho, dt);
+                            if (corte < 1f ? ObrasDeTropa.Todas.Count > 0 : hecho.Cumplido(s.Arena)) break;
+                        }
+                        var conducta = s.Arena.Conducta;
+                        if (ObrasDeTropa.Todas.Count > 0) conObras++;
+                        SoldadoDeTipo.Quitar(s.Arena.Sujeto);
+                        if (ObrasDeTropa.Todas.Any(o => ReferenceEquals(o.Autor, conducta))) f.Add($"{t.Nombre}: su obra sigue despues de soltarla");
+                        // La misma conducta, ya puesta en otro: tampoco puede confundirlo.
+                        try { for (int i = 0; i < 80; i++) s.Paso(null, dt); }
+                        catch (Exception e) { f.Add($"{t.Nombre}: {e.GetType().Name} con el cuerpo retirado @ {e.StackTrace.Split('\n')[0].Trim()}"); }
+                    }
+                }
+            if (conObras < 40) f.Add($"solo {conObras} de 100 cortes tenian algo puesto: la prueba no mira nada");
+            return f;
+        }
+
+        // Los 50 contra los 50, cayendo, retirandose y cambiando de clase en cualquier momento: ninguna conducta puede romperse con lo que se le muere.
+        static int SemillasDeBatalla => int.TryParse(System.Environment.GetEnvironmentVariable("SP_SEMILLAS"), out var n) ? Mathf.Max(6, n) : 6;
+        [Coherencia("UNI-TIPO-BATALLA")]
+        static List<string> TipoBatalla()
+        {
+            var f = new List<string>();
+            var fallas = new Dictionary<string, int>();
+            int decisiones = 0;
+            for (int semilla = 1; semilla <= SemillasDeBatalla; semilla++)
+                using (var s = new BancoDeTipos.Sesion())
+                {
+                    UnityEngine.Random.InitState(semilla);
+                    var azar = new System.Random(semilla);
+                    var tipos = CatalogoDeTropa.Tipos;
+                    var gente = new Soldier[tipos.Count * 2];
+                    void Poner(int i)
+                    {
+                        bool propio = i % 2 == 0;
+                        if (gente[i] != null) { FabricaDeSoldados.Retirar(gente[i]); if (gente[i] != null) Object.DestroyImmediate(gente[i].gameObject); }
+                        gente[i] = FabricaDeSoldados.Crear(new PedidoDeSoldado { Prefab = BancoDeTipos.Prefab(propio ? BancoDeTipos.Aliado : BancoDeTipos.Enemigo), Nombre = "Batalla", Bando = propio ? TeamId.Player : TeamId.Enemy, Clase = tipos[azar.Next(tipos.Count)].Clase, Vida = 100,
+                            Punto = new Vector3(azar.Next(-20, 20), 0f, (propio ? -1 : 1) * azar.Next(3, 25)), Rumbo = Quaternion.Euler(0f, propio ? 0f : 180f, 0f) });
+                    }
+                    for (int i = 0; i < 24; i++) Poner(i);
+                    for (int paso = 0; paso < 900; paso++)
+                    {
+                        try { s.Paso(null, 0.05f); }
+                        catch (Exception e) { var donde = e.GetType().Name + " @ " + e.StackTrace.Split('\n').FirstOrDefault(l => l.Contains("SP.")); fallas[donde] = fallas.TryGetValue(donde, out var n) ? n + 1 : 1; }
+                        // Cada segundo uno cae de golpe o se retira y entra otro tipo en su lugar.
+                        if (paso % 20 == 0) Poner(azar.Next(24));
+                        if (paso % 33 == 0) { var x = gente[azar.Next(24)]; if (x != null && x.Health.IsAlive) x.Health.TakeDamage(100000, -1); }
+                    }
+                    foreach (var v in SoldadoDeTipo.Activos) if (v != null && v.Conducta != null) decisiones += v.Conducta.Decisiones;
+                    foreach (var g in gente) if (g != null) { FabricaDeSoldados.Retirar(g); if (g != null) Object.DestroyImmediate(g.gameObject); }
+                }
+            foreach (var x in fallas) f.Add($"{x.Value} veces {x.Key.Trim()}");
+            if (decisiones < 1000) f.Add($"apenas {decisiones} decisiones: no hubo batalla");
             return f;
         }
 
