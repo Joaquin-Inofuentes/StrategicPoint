@@ -111,9 +111,9 @@ namespace SP.Ai
             var camPos = cam != null ? cam.transform.position : Vector3.zero;
             float lod2 = DistanciaLod * DistanciaLod;
             int saltados = 0;
-            // Bandos iguales (RTS, bandera): un paso se recorre de atras para adelante y otro al reves. En un solo sentido piensa y tira primero
+            // Bandos iguales (RTS, bandera): cada paso sortea el sentido del recorrido (alternarlo dejaba siempre al mismo en el paso del primer tiro). En un solo sentido piensa y tira primero
             // siempre el que nacio antes, y ganaba 11 de 12 duelos entre tropas identicas.
-            bool alReves = SP.Combat.Projectile.BandosIguales && (tickNumero & 1) != 0;
+            bool alReves = SP.Combat.Projectile.BandosIguales && Random.value < 0.5f;
             var todos = ActorRegistry.All;
             for (int k = 0, total = todos.Count; k < total; k++)
             {

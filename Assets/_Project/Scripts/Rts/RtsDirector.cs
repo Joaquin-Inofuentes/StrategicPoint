@@ -189,9 +189,9 @@ namespace SP.Rts
                 // Un cuadro mas largo que dos intervalos se cobra entero de una vez.
                 float paso = -relojDeOrdenes < IntervaloDeOrdenes ? IntervaloDeOrdenes : IntervaloDeOrdenes - relojDeOrdenes;
                 relojDeOrdenes += paso;
-                // Un paso en cada sentido, por lo mismo que WorldSimulationDriver: el orden de la lista no puede ser una ventaja.
+                // Sentido sorteado, por lo mismo que WorldSimulationDriver: el orden de la lista no puede ser una ventaja.
                 turno.Clear(); turno.AddRange(Unidades);
-                alReves = !alReves;
+                alReves = UnityEngine.Random.value < 0.5f;
                 for (int i = 0; i < turno.Count; i++) TickUnidad(turno[alReves ? turno.Count - 1 - i : i], paso);
                 MandarGolpes();
             }
