@@ -32,7 +32,7 @@ namespace SP.Bestiario
             for (int intento = 0; ; intento++)
             {
                 var f = todos[azar.Next(todos.Count)];
-                if (intento > 40 || ola >= 3 || (f.Silueta != Silueta.Coloso && f.Silueta != Silueta.Centauro && f.Silueta != Silueta.Jorobado)) return f;
+                if (intento > 40 || ola >= 3 || f.CostoDeDirector <= 1) return f;
             }
         }
 

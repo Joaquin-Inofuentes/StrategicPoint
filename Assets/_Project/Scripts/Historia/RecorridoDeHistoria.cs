@@ -333,8 +333,12 @@ namespace SP.Historia
                         while (!gano && intento < IntentosDeDominio)
                         {
                             Anotar($"{n}: intento {intento} perdido, se reintenta");
+                            // La pantalla de derrota deja el juego en pausa; REINTENTAR la suelta, y esto hace lo mismo.
+                            if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
+                            SP.Core.RelojDeJuego.PedirEscala(1f);
                             SP.Core.SceneLoader.Cargar(destino);
                             yield return Segundos(3f);
+                            if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
                             yield return Hasta(() => SceneManager.GetActiveScene().name == destino && SP.Dominio.DominioDirector.Activo != null, 90f);
                             yield return Segundos(2f);
                             intento++;
