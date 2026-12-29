@@ -111,8 +111,15 @@ namespace SP.Ai
             var camPos = cam != null ? cam.transform.position : Vector3.zero;
             float lod2 = DistanciaLod * DistanciaLod;
             int saltados = 0;
-            foreach (var s in ActorRegistry.All)
+            // Bandos iguales (RTS, bandera): un paso se recorre de atras para adelante y otro al reves. En un solo sentido piensa y tira primero
+            // siempre el que nacio antes, y ganaba 11 de 12 duelos entre tropas identicas.
+            bool alReves = SP.Combat.Projectile.BandosIguales && (tickNumero & 1) != 0;
+            var todos = ActorRegistry.All;
+            for (int k = 0, total = todos.Count; k < total; k++)
             {
+                int cual = alReves ? total - 1 - k : k;
+                if (cual >= todos.Count) continue;
+                var s = todos[cual];
                 if (s == null || !s.gameObject.activeInHierarchy) continue;
                 float dtSoldado = dt;
                 if (cam != null)
@@ -164,7 +171,10 @@ namespace SP.Ai
             profileWatch.Restart();
             var vehicleBrains = WorldSystemsRegistry.VehicleBrains;
             for (int i = 0; manda && i < vehicleBrains.Count; i++)
-                if (vehicleBrains[i] != null) vehicleBrains[i].Tick(dt);
+            {
+                var cerebro = vehicleBrains[alReves ? vehicleBrains.Count - 1 - i : i];
+                if (cerebro != null) cerebro.Tick(dt);
+            }
 
             var turrets = WorldSystemsRegistry.TurretWeapons;
             for (int i = 0; i < turrets.Count; i++)
@@ -172,7 +182,10 @@ namespace SP.Ai
 
             var turretAis = WorldSystemsRegistry.TurretAis;
             for (int i = 0; manda && i < turretAis.Count; i++)
-                if (turretAis[i] != null) turretAis[i].Tick(dt);
+            {
+                var torreta = turretAis[alReves ? turretAis.Count - 1 - i : i];
+                if (torreta != null) torreta.Tick(dt);
+            }
             LastVehicleMs = profileWatch.Elapsed.TotalMilliseconds;
         }
     }
