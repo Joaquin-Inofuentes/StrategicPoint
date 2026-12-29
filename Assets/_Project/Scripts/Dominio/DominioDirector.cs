@@ -119,7 +119,8 @@ namespace SP.Dominio
             Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
             Endurecer(Dificultad.Actual);
             int i_ = Array.IndexOf(args, "-bot");
-            if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && (args[i_ + 1] == "dominio" || args[i_ + 1] == "bruma")))
+            if (DominioAuto.Pedido(args)) { Asegurar<PilotoDeDominio>(); Asegurar<DominioAuto>(); }
+            else if (Array.IndexOf(args, "-pilotodominio") >= 0 || (i_ >= 0 && i_ + 1 < args.Length && (args[i_ + 1] == "dominio" || args[i_ + 1] == "bruma")))
                 Asegurar<PilotoDeDominio>();
         }
 
