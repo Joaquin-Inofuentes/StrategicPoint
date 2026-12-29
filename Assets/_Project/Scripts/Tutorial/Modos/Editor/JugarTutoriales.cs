@@ -129,10 +129,9 @@ namespace SP.EditorTools
             }
         }
 
-        // Sin dispositivo grafico, dibujar las estelas de las balas cierra el Editor (bandera): las camaras no miran nada.
+        // Aca no se mira nada: se ahorra el dibujo. (Bandera, ademas, necesita pantalla: con -nographics el Editor se cierra. Ver porton.sh.)
         static void NoDibujar()
         {
-            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
         }
 
