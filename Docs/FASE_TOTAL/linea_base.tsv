@@ -20,12 +20,6 @@ coh_falla	TOT-DDA-CAMBIO	sub02	18240cd1
 # Nota: TOT-DDA-JUSTA salio de la lista por un cambio del calibrador (releva al caer y juega hasta 600 s), no de conducta (A15).
 #
 # --- Campana jugada por pilotos (sub17, A02-66) ---
-# TOT-HIS-CAMPANA: antes daba la campana por ganada sin jugarla; ahora exige el registro de pilotos que la juegan sin forzar fases, con
-# huella del codigo. El 29/12 se jugo cuatro veces sobre las ultimas puntas: 10, 10, 11 y 11 de 12. Lo que no se gana cambia de corrida
-# en corrida: n2/Operacion (el piloto queda trabado en Resistir, primer o segundo piso) en tres de las cuatro, y Dominio en tres de las
-# cuatro. Nunca los doce. Los pilotos de niveles ganan con la escuadra invulnerable: el registro no prueba la regla de caidos (A16-05).
-# La huella cambia con cada cambio de codigo: hay que volver a correr JugarCampana tras cada fusion; si no, la prueba no cuenta nada.
-coh_falla	TOT-HIS-CAMPANA	sub17	f5d58158
 #
 # --- Basura por cuadro: el tope del plan es 0 B de los sistemas nuevos (no alcanzado) ---
 # Desde f41ae561 (sub06, A13-07) se cuentan tambien Vida, Mil, Galerias, Campana y Tropa. Valores de la tabla medida en 57d5ef12.

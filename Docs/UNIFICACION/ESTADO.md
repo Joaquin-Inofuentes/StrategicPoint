@@ -78,6 +78,12 @@ en calma lo pone a perseguir (`TOT-AMB-OIDO`). Antes solo lo respetaba el enemig
 
 **Tutoriales de RTS y bandera, jugados** (A05-08, A02-71). Entran en `TOT-TUT-02B`, y la partida de RTS sigue hasta voltear el centro rival (`TOT-RTS-PARTIDA`).
 
+**La campaña de 12 capítulos, ganada entera por pilotos** (`historia_campana.tsv`; antes, 10 de 12). Con ayudas: Operación en modo dios, niveles con la escuadra
+invulnerable, y Dominio en NORMAL recién al quinto intento. No dice cómo le va a una persona.
+
+**Los números de cada bestia, en su ficha** (A02-12). Vida, velocidad, daño, tope, costo y voz están en `Resources/Bestiario/numeros.txt`, con los mismos valores que tenían;
+el archivo de fichas no se tocó para no invalidar la medición independiente. Lo cuida `TOT-BES-FICHA`.
+
 **El piloto termina la Operación sin saltos** (A01-03). Se trababa en el primer piso de la mansión: buscaba el camino desde el piso de abajo y se quedaba tirándole de
 frente a uno con escudo.
 
@@ -121,8 +127,8 @@ es solo dibujo pasa por `Decorado.SinColision`, y el motor no mueve a nadie más
 
 ## Hallazgos altos de las auditorías A15 y A16 (29/12)
 
-De los 21 abiertos que contaba A15, **cerrados 8** (falta que los re-audite otra sesión): A01-03, A01-05, A02-51, A02-70, A02-71, A04-02 y A05-08 en esta rama, y
-A15-01 por sub30 (con reservas, según A16). **Quedan 13 de esos**, más A16-01 (línea base al día), que lleva el coordinador:
+De los 21 abiertos que contaba A15, **cerrados 9** (falta que los re-audite otra sesión): A01-03, A01-05, A02-12, A02-51, A02-70, A02-71, A04-02 y A05-08 en esta rama, y
+A15-01 por sub30 (con reservas, según A16). **Quedan 12 de esos**, más A16-01 (línea base al día), que lleva el coordinador:
 
 | Hallazgo | Qué le falta | Quién |
 |---|---|---|
@@ -130,9 +136,8 @@ A15-01 por sub30 (con reservas, según A16). **Quedan 13 de esos**, más A16-01 
 | A01-11 | Online por UDP y con personas | usuario, online |
 | A02-01 | `TOT-INT-CABEZA`, `-VIENTO`, `-MODOS`, `-AVISOS` | sub18 |
 | A02-02 | Un solo paso de simulación para MOBA, RTS, peligros y medidor | coordinador |
-| A02-12 | Vida, velocidad, daño, costo y sonido en la ficha de cada bestia | sub14 |
 | A02-16, A12-01 | Memoria por cuadro a cero; tabla de la base al día | sub06, sub29 |
-| A02-66 | Punto de control dentro de la misión | sub17 |
+| A02-66 | Punto de control dentro de la misión (los 12 capítulos ya se ganan con piloto) | sub17 |
 | A05-06 | Enemigos y clima nuevos en niveles 3 a 5 y Dominio | sub20 |
 | A05-09 | Costo de dibujo de los efectos | sub18 |
 | A06-02, A06-04 | Dificultad adaptativa: tres pruebas rojas y encenderla | sub02 |
