@@ -72,7 +72,10 @@ fi
 # TOT-TUT-02B: los tutoriales se juegan en Play (~6 min) antes de la coherencia; con pantalla, porque bandera cierra el Editor sin ella. Los fallos los juzga esa prueba.
 if [ "$opcion" != --rapido ]; then
   echo "== tutoriales jugados"
+  seguidos=$(git ls-files --others --exclude-standard Registros | sort)
   pantalla=1 correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,rts,bandera,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
+  # Las partidas de RTS y bandera dejan su registro de sesion: se saca el que escribio esta etapa.
+  comm -13 <(printf '%s\n' "$seguidos") <(git ls-files --others --exclude-standard Registros | sort) | while read -r f; do [ -n "$f" ] && rm -f "$f"; done
   echo "exit $r; pasos OK: $(grep -cP '\tOK\t' Logs/tut_jugar.tsv 2>/dev/null)"
 fi
 
