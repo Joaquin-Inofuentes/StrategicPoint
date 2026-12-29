@@ -193,8 +193,11 @@ namespace SP.EditorTools
         }
 
         // La escuadra que ya estaba en la escena no se mide: si cae entera, la partida se pierde y se pausa.
+        static readonly HashSet<Soldier> deLaEscena = new HashSet<Soldier>();
         static void Aguantar()
         {
+            deLaEscena.Clear();
+            foreach (var s in ActorRegistry.All) if (s != null && s.Health != null && s.Health.IsAlive && SoldadoDeTipo.De(s) == null) deLaEscena.Add(s);
             // Y no pelea: invulnerable y tirando inclinaria la pelea hacia un bando.
             foreach (var s in ActorRegistry.All)
                 if (s != null && s.Team == TeamId.Player && s.Health != null && SoldadoDeTipo.De(s) == null)
@@ -413,6 +416,9 @@ namespace SP.EditorTools
                 d.Tienda.Olvidar(s);
                 FabricaDeSoldados.Retirar(s);
             }
+            // Los que bajaron de un vehiculo roto ya no figuran en la tienda, pero siguen vivos y ocupan cupo: tanda a tanda no dejaban comprar.
+            foreach (var s in ActorRegistry.All.ToList())
+                if (s != null && s.Health != null && s.Health.IsAlive && s.Role != RoleType.Civilian && !deLaEscena.Contains(s)) FabricaDeSoldados.Retirar(s);
         }
 
         // ------------------------------------------------------------ horda

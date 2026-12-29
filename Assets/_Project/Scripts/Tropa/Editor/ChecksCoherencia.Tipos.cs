@@ -274,11 +274,13 @@ namespace SP.EditorTools
                     rival.Salud.Initialize(-1, 100000); yo.Salud.Initialize(-1, 100000); comun.Salud.Initialize(-1, 100000);
                     rival.Salud.CapasDeCabeza = 9999;   // un tiro en la cabeza lo mataria al toque y no quedaria con quien pelear
                     d.Ordenar(yo, Orden.AtacarMover, aca + hacia * 20f); d.Ordenar(comun, Orden.AtacarMover, aca + hacia * 20f);
-                    Correr(8f);
+                    d.Mantener(rival);   // caminando se iba de la vista y la prueba dependia del instante en que miraba
+                    int enganchado = 0;
+                    for (int i = 0; i < 160; i++) { Correr(0.05f); if (comun.Soldado.Brain.GoapAmenaza() == rival.Soldado) enganchado++; }
                     int hechas = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
                     if (hechas < 60) f.Add($"{tipo}: con un rival a 15 m decidio {hechas} de 160 cuadros");
                     if (!rival.Viva) f.Add($"{tipo}: el rival de la prueba murio, no se midio nada");
-                    else if (comun.Soldado.Brain.GoapAmenaza() == null) f.Add("el fusilero comun ya no se engancha solo");
+                    else if (enganchado < 120) f.Add($"el fusilero comun ya no se engancha solo: {enganchado} de 160 cuadros");
                     d.Atacar(yo, rival);
                     Correr(1f);
                     int antes = SoldadoDeTipo.De(yo.Soldado).Conducta.Decisiones;
