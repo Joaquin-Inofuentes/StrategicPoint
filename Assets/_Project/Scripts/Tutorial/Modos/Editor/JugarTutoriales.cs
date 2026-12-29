@@ -118,6 +118,7 @@ namespace SP.EditorTools
             {
                 if (cartel == null) yield break;   // cambio de escena: lo sigue el que llamo
                 persona(t.Indice);
+                NoDibujar();
                 yield return null;
                 if (t.Indice != paso || t.Terminado)
                 {
@@ -126,6 +127,13 @@ namespace SP.EditorTools
                 }
                 else if (Time.time - desde > TopePorPaso) { Anotar(id, paso + 1, t.Pasos[paso].Titulo, "FALLA", Time.time - desde); yield break; }
             }
+        }
+
+        // Sin dispositivo grafico, dibujar las estelas de las balas cierra el Editor (bandera): las camaras no miran nada.
+        static void NoDibujar()
+        {
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
         }
 
         static void Anotar(string id, int paso, string titulo, string resultado, float s)
