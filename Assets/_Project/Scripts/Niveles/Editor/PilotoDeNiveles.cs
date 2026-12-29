@@ -457,6 +457,17 @@ namespace SP.EditorTools
                 Physics.SyncTransforms();
                 fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
                 Debug.Log($"[Piloto] trabado 6 s en {fase} en {yo.transform.position} hacia {meta}: se lo corre 3 m");
+                {
+                    var sb = new StringBuilder("[PilotoDiag] ");
+                    bool a = NavMesh.SamplePosition(yo.transform.position, out var d1, 3f, NavMesh.AllAreas);
+                    bool b = NavMesh.SamplePosition(meta, out var d2, 8f, NavMesh.AllAreas);
+                    sb.Append($"desde={a} {(a ? d1.position.ToString() : "-")} hasta={b} {(b ? d2.position.ToString() : "-")} estado={camino.status} esquinas={camino.corners.Length}");
+                    if (camino.corners.Length > 0) sb.Append($" ultima={camino.corners[camino.corners.Length - 1]} paso={paso}");
+                    sb.Append($" salto={salto} civil={(mision != null && mision.Civil != null ? mision.Civil.transform.position.ToString() : "-")} cerca=");
+                    foreach (var c in Physics.OverlapSphere(yo.transform.position, 3f, ~0, QueryTriggerInteraction.Ignore))
+                        if (c.GetComponentInParent<Soldier>() == null && !(c is TerrainCollider)) sb.Append(c.transform.root.name + "/" + c.name + (c.GetComponentInParent<ObstacleMarker>() != null ? "(marcador)" : "") + " ");
+                    Debug.Log(sb.ToString());
+                }
                 trabadoDesde = Time.time;
             }
         }
