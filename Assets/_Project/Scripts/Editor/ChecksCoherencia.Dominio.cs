@@ -265,6 +265,26 @@ namespace SP.EditorTools
             DomExigir(fallas.Count == 0, string.Join("; ", fallas));
         }
 
+        // A01-05. Partidas enteras del piloto (sin nadie jugando) contra el comandante rival: Tools/Linux/espejos_rts.py --dominio <n> --guardar.
+        [Coherencia("TOT-DOM-GANABLE Dominio se puede ganar: en FACIL casi siempre, y en NORMAL ni regalado ni imposible")]
+        static List<string> DomGanable()
+        {
+            const string tabla = "Docs/FASE_TOTAL/dominio_partidas.tsv";
+            var f = new List<string>();
+            if (!System.IO.File.Exists(tabla)) { f.Add("falta " + tabla); return f; }
+            var filas = new List<string[]>();
+            var lineas = System.IO.File.ReadAllLines(tabla);
+            for (int i = 2; i < lineas.Length; i++) if (lineas[i].Length > 0) filas.Add(lineas[i].Split('\t'));
+            foreach (var (dificultad, nombre, minimo, maximo) in new[] { ("0", "FACIL", 0.8f, 1f), ("1", "NORMAL", 0.15f, 0.7f) })
+            {
+                var suyas = filas.FindAll(x => x[2] == dificultad);
+                if (suyas.Count < 12) { f.Add($"{nombre}: {suyas.Count} partidas de 12"); continue; }
+                float gana = suyas.FindAll(x => x[3] == "azul").Count / (float)suyas.Count;
+                if (gana < minimo || gana > maximo) f.Add($"{nombre}: gana {gana:0%} de {suyas.Count} (se espera de {minimo:0%} a {maximo:0%})");
+            }
+            return f;
+        }
+
         // Piloto sobre el director real: sin NavMesh, las unidades ordenadas se trasladan en linea recta.
         [Coherencia("COH-DOM-20")]
         static void DomPilotoJuegaUnaPartida()

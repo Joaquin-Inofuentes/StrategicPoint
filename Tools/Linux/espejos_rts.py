@@ -9,6 +9,8 @@ import argparse, hashlib, math, os, re, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLA = "Docs/FASE_TOTAL/rts_espejos.tsv"
+TABLA_DOMINIO = "Docs/FASE_TOTAL/dominio_partidas.tsv"
+COLUMNAS_DOMINIO = "escena semilla dificultad ganador segundos puntos_jugador puntos_rival compras banderas_tomadas contraofensivas".split()
 COLUMNAS = "mapa invertidas semilla nivel_azul nivel_rojo ganador segundos por ataques_azul ataques_rojo primer_ataque_azul primer_ataque_rojo bajas_azul bajas_rojo errores".split()
 
 # Lo que decide una partida: la misma lista que ChecksCoherencia.Rts.cs (HuellaDelRts).
@@ -55,6 +57,13 @@ def main():
     if a.dominio is not None:
         n = len(filas); az = sum(f[3] == "azul" for f in filas); lo, hi = wilson(az, n)
         print(f"dominio, dificultad {a.dominio}: gana el piloto {az} de {n} ({100*lo:.0f}-{100*hi:.0f} %); puntos medios {sum(int(f[5]) for f in filas)/max(1,n):.0f} a {sum(int(f[6]) for f in filas)/max(1,n):.0f}")
+        if a.guardar:   # conserva las filas de las otras dificultades
+            ruta = os.path.join(RAIZ, TABLA_DOMINIO); viejas = []
+            if os.path.exists(ruta): viejas = [l for l in open(ruta).read().splitlines()[2:] if l and l.split("\t")[2] != str(a.dominio)]
+            commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
+            todas = sorted(viejas + ["\t".join(f) for f in filas], key=lambda l: (l.split("\t")[2], int(l.split("\t")[1])))
+            open(ruta, "w").write(f"# commit {commit}; espejos_rts.py --dominio; el piloto sin nadie jugando contra el comandante rival\n" + "\t".join(COLUMNAS_DOMINIO) + "\n" + "\n".join(todas) + "\n")
+            print("guardado", TABLA_DOMINIO)
         return
     n = len(filas); az = sum(f[5] == "azul" for f in filas); lo, hi = wilson(az, n)
     print(f"azul {az} de {n} ({100*az/n:.0f} %, intervalo {100*lo:.0f}-{100*hi:.0f}); por puntos {sum(f[7]=='puntos' for f in filas)}; "

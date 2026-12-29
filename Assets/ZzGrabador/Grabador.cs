@@ -349,6 +349,8 @@ public partial class Grabador : MonoBehaviour
         }
         return false;
     }
+    const float SegundosBuscando = 35f;
+    int vivosEnLaMansion = -1; float tBaja; OperacionDirector.EtapaDeLaMansion etapaAntes;
     // Objetivo 5: la mansion no tiene guia (GuiaPermitida da false) y el piloto se quedaba en la planta baja. Primero los enemigos; si no quedan, la escalera o la terminal.
     Vector3 MetaEnLaMansion(OperacionDirector o)
     {
@@ -361,7 +363,13 @@ public partial class Grabador : MonoBehaviour
             var d = a.transform.position - yo; d.y *= 4f;
             if (d.sqrMagnitude < md) { md = d.sqrMagnitude; mejor = a; }
         }
-        if (mejor != null) return mejor.transform.position;
+        // Adentro alcanza con llegar al piso siguiente. Uno que se escondio donde no se lo ve dejaba al piloto buscandolo hasta agotar el tiempo:
+        // sin bajas en SegundosBuscando, sigue por la escalera, como haria una persona con el cartel que se la marca. La plaza si hay que limpiarla.
+        int vivos = 0;
+        foreach (var a in ActorRegistry.All) if (a != null && a.name.StartsWith("Mansion_Enemigo_") && a.Health != null && a.Health.IsAlive && a.gameObject.activeInHierarchy) vivos++;
+        if (vivos != vivosEnLaMansion || o.EtapaMansion != etapaAntes) { vivosEnLaMansion = vivos; etapaAntes = o.EtapaMansion; tBaja = Time.time; }
+        bool buscaDeMas = o.EtapaMansion != OperacionDirector.EtapaDeLaMansion.Plaza && o.EtapaMansion != OperacionDirector.EtapaDeLaMansion.Azotea && Time.time - tBaja > SegundosBuscando;
+        if (mejor != null && !buscaDeMas) return mejor.transform.position;
         switch (o.EtapaMansion)
         {
             case OperacionDirector.EtapaDeLaMansion.PlantaBaja: return MansionGeometria.SalidaDeTorre(0);

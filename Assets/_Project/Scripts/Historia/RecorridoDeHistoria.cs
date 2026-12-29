@@ -259,6 +259,8 @@ namespace SP.Historia
             SP.Tutorial.EntradaVirtual.IgnorarHumano = false;
         }
 
+        const int IntentosDeDominio = 6;
+
         IEnumerator Dominio(string n)
         {
             var d = SP.Dominio.DominioDirector.Activo;
@@ -274,8 +276,10 @@ namespace SP.Historia
                 vista |= RadioVisible(); yield return null;
             }
             Time.captureDeltaTime = 0f;
-            Exigir(vista, n + ": no se vio la radio");
+            if (!dominioVisto) Exigir(vista, n + ": no se vio la radio");   // la escena de entrada sale una sola vez
+            dominioVisto = true;
         }
+        bool dominioVisto;
 
         IEnumerator Start()
         {
@@ -321,7 +325,23 @@ namespace SP.Historia
                 {
                     bool gano = false;
                     if (c.Id == "tutorial") { yield return Tutorial(n); gano = tutorialEntero && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado; como = "piloto del tutorial"; }
-                    else if (c.Id == "dominio") { yield return Dominio(n); gano = GanoDominio(); como = "piloto de Dominio"; }
+                    else if (c.Id == "dominio") 
+                    {
+                        // Como una persona: si pierde, vuelve a intentar. Sin nadie jugando, el piloto gana una de cada tres en NORMAL (dominio_partidas.tsv).
+                        int intento = 1;
+                        yield return Dominio(n); gano = GanoDominio();
+                        while (!gano && intento < IntentosDeDominio)
+                        {
+                            Anotar($"{n}: intento {intento} perdido, se reintenta");
+                            SP.Core.SceneLoader.Cargar(destino);
+                            yield return Segundos(3f);
+                            yield return Hasta(() => SceneManager.GetActiveScene().name == destino && SP.Dominio.DominioDirector.Activo != null, 90f);
+                            yield return Segundos(2f);
+                            intento++;
+                            yield return Dominio(n); gano = GanoDominio();
+                        }
+                        como = $"piloto de Dominio (NORMAL, intento {intento} de {IntentosDeDominio})";
+                    }
                     else if (c.Id == "n2" && PilotoDeOperacion != null) { yield return Operacion(n); gano = Victoria(); como = "piloto del grabador (modo dios)" + (trabado != null ? ", trabado en " + trabado : ""); }
                     else if (PilotoDeSuelo != null && c.Id != "n2") { yield return Suelo(n); gano = Victoria(); como = "piloto de niveles (escuadra invulnerable)"; }
                     else como = "sin piloto que lo juegue";
