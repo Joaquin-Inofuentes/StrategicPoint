@@ -188,13 +188,13 @@ namespace SP.Dominio
             }
         }
 
-        // Uno de cada tres reclutas de linea es un tipo especializado: los va recorriendo todos, empezando por el que toca.
+        // Con la opcion prendida, uno de cada tres reclutas de linea es un tipo especializado: los va recorriendo todos, empezando por el que toca.
         public const int UnEspecialistaCada = 3;
         int reclutas, especialista;
 
         TipoDeCompra ConEspecialistas(TipoDeCompra pedido)
         {
-            if (CatalogoDeUnidades.Item(pedido).Categoria != CategoriaDeCompra.Soldado || ++reclutas % UnEspecialistaCada != 0) return pedido;
+            if (!SP.Tropa.EspecialistasDelRival.Activos || CatalogoDeUnidades.Item(pedido).Categoria != CategoriaDeCompra.Soldado || ++reclutas % UnEspecialistaCada != 0) return pedido;
             var tipos = CatalogoDeTropa.Tipos;
             for (int i = 0; i < 6; i++)   // el que le toca puede ser mas caro que lo que hay: mira los siguientes
             {

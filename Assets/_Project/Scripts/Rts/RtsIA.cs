@@ -163,7 +163,7 @@ namespace SP.Rts
 
         static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto, TipoDeUnidad.Ametrallador, TipoDeUnidad.Fusilero, TipoDeUnidad.Granadero };
 
-        // Uno de cada cuatro reclutas es un tipo especializado del Cuartel; los dos bandos usan la misma regla.
+        // Con la opcion prendida, uno de cada cuatro reclutas es un tipo especializado del Cuartel; los dos bandos usan la misma regla.
         const int UnEspecialistaCada = 4;
         static TipoDeUnidad[] delCuartel;
         TipoDeUnidad Especialista()
@@ -191,7 +191,7 @@ namespace SP.Rts
                 }
                 else if (e.Tipo == TipoDeEdificio.Cuartel && !ahorrando)
                 {
-                    var t = producidas % UnEspecialistaCada == UnEspecialistaCada - 1 ? Especialista() : Infanteria[producidas % Infanteria.Length];
+                    var t = SP.Tropa.EspecialistasDelRival.Activos && producidas % UnEspecialistaCada == UnEspecialistaCada - 1 ? Especialista() : Infanteria[producidas % Infanteria.Length];
                     var f = RtsCatalogo.De(t);
                     if ((f.Requiere.HasValue && !d.TieneEdificio(Bando, f.Requiere.Value)) || b.Combustible < f.Costo.Combustible) t = TipoDeUnidad.Fusilero;
                     if (d.Entrenar(e, t)) producidas++;

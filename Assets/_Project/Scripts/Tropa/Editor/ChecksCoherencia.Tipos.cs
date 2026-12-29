@@ -299,9 +299,15 @@ namespace SP.EditorTools
             var f = new List<string>();
             var vistos = new HashSet<ClaseDeTropa>();
             int reclutas = 0, especialistas = 0;
+            // De fabrica (sin haber elegido nada) el rival es el de siempre: la dificultad esta calibrada con el.
+            if (EspecialistasDelRival.Activos != (PlayerPrefs.GetInt(EspecialistasDelRival.Clave, 0) == 1) || !PlayerPrefs.HasKey(EspecialistasDelRival.Clave) && EspecialistasDelRival.Activos) f.Add("de fabrica el rival trae especialistas");
+            foreach (bool con in new[] { false, true })
+            {
+            reclutas = especialistas = 0;
             var d = DomEscenario();
             try
             {
+                EspecialistasDelRival.Forzado = con;
                 d.Tienda.Intento += (bando, tipo, r) =>
                 {
                     if (bando != TeamId.Enemy || r != ResultadoDeCompra.Ok || CatalogoDeUnidades.Item(tipo).Categoria != CategoriaDeCompra.Soldado) return;
@@ -310,7 +316,7 @@ namespace SP.EditorTools
                 };
                 var comandante = d.gameObject.AddComponent<ComandanteIA>();
                 comandante.Configurar(TeamId.Enemy, d.Tablero, d.Economia, Enumerable.Range(0, ReglasDeDominio.CantidadDeBanderas).Select(d.PosicionDe).ToArray(), d.Tienda, Dificultad.Actual);
-                for (int vuelta = 0; vuelta < 900 && vistos.Count < 50; vuelta++)
+                for (int vuelta = 0; vuelta < (con ? 900 : 60) && vistos.Count < 50; vuelta++)
                 {
                     DomAhorrar(d, TeamId.Enemy, 400);
                     comandante.Tick(ComandanteIA.SegundosEntreDecisiones);
@@ -322,7 +328,10 @@ namespace SP.EditorTools
                     }
                 }
             }
-            finally { d.Liberar(); }
+            finally { EspecialistasDelRival.Forzado = null; d.Liberar(); }
+            if (reclutas < 10) f.Add($"el comandante compro {reclutas} reclutas: no se midio nada");
+            if (!con && especialistas > 0) f.Add($"apagado, el comandante compro {especialistas} especialistas");
+            }
             if (vistos.Count < 50) f.Add($"el comandante de Dominio usa {vistos.Count} de 50 tipos; faltan {string.Join(", ", CatalogoDeTropa.Tipos.Where(t => !vistos.Contains(t.Clase)).Select(t => t.Clase))}");
             if (especialistas * 2 > reclutas) f.Add($"{especialistas} de {reclutas} reclutas son especialistas: tapan a las clases de siempre");
             Debug.Log($"[Tipos] comandante: {especialistas} especialistas de {reclutas} reclutas, {vistos.Count} tipos");

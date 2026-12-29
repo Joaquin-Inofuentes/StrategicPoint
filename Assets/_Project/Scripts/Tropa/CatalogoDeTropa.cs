@@ -6,6 +6,20 @@ using SP.Tropa.Tipos;
 
 namespace SP.Tropa
 {
+    // Los 50 tipos en manos del rival (Dominio y RTS). De fabrica no: la dificultad de esos modos esta calibrada con las clases de siempre
+    // y no se volvio a medir con especialistas. Quien quiera los prende en el menu del modo.
+    public static class EspecialistasDelRival
+    {
+        public const string Clave = "sp_rival_especialistas";
+        public static bool? Forzado;   // pruebas y recorridos: no tocan lo que eligio quien juega
+        public static bool Activos
+        {
+            get => Forzado ?? UnityEngine.PlayerPrefs.GetInt(Clave, 0) == 1;
+            set { UnityEngine.PlayerPrefs.SetInt(Clave, value ? 1 : 0); UnityEngine.PlayerPrefs.Save(); }
+        }
+        public static string Texto => "RIVAL CON ESPECIALISTAS: " + (Activos ? "SI" : "NO");
+    }
+
     // Clases de infanteria del juego. Se agregan al final: el numero viaja por la red y se guarda en partidas.
     public enum ClaseDeTropa : byte
     {
