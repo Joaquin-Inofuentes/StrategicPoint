@@ -28,9 +28,28 @@ namespace SP.Campana
             s.Mando = raiz.GetComponentInChildren<PlayerInputDriver>(true);
             var rig = raiz.GetComponentInChildren<SP.CameraSystem.CameraRig>(true);
             s.Camara = rig != null ? rig.GetComponent<Camera>() : null;
+            s.PonerMinimapa();
             for (int i = raiz.transform.childCount - 1; i >= 0; i--) raiz.transform.GetChild(i).SetParent(null, true);
             return s;
         }
+
+        // La textura del minimapa vive adentro de cada escena y un prefab no la puede guardar: sin esto el minimapa sale blanco.
+        public const int LadoDelMinimapa = 384;
+        public RenderTexture Minimapa { get; private set; }
+
+        void PonerMinimapa()
+        {
+            var sigue = GetComponentInChildren<SP.UI.MinimapFollow>(true);
+            var cam = sigue != null ? sigue.MinimapCamera : null;
+            var marco = sigue != null ? sigue.MinimapRect : null;
+            var imagen = marco != null ? marco.GetComponent<UnityEngine.UI.RawImage>() : null;
+            if (cam == null || imagen == null) { Debug.LogError("[Campana] los sistemas no traen el minimapa entero"); return; }
+            Minimapa = new RenderTexture(LadoDelMinimapa, LadoDelMinimapa, 16) { name = "RT_Minimap" };
+            cam.targetTexture = Minimapa;
+            imagen.texture = Minimapa;
+        }
+
+        void OnDestroy() { if (Minimapa != null) Minimapa.Release(); }
 
         public void Dar(List<Soldier> escuadra) => Mando.Squad = escuadra;
     }

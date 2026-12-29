@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using SP.Actors;
 using SP.Ai;
@@ -70,6 +71,13 @@ namespace SP.EditorTools
             if (p.GetComponentsInChildren<Component>(true).Any(c => c == null)) f.Add("tiene componentes perdidos");
             var s2 = p.GetComponent<SistemasDeCampana>();
             if (s2.prefabAliado == null || s2.prefabEnemigo == null) f.Add("sin los prefabs de soldado");
+            // Puesto en una escena, el minimapa dibuja: la camara y el marco comparten textura.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var puestos = SistemasDeCampana.Poner(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            var mini = Object.FindAnyObjectByType<SP.UI.MinimapFollow>(FindObjectsInactive.Include);
+            var marco = mini != null && mini.MinimapRect != null ? mini.MinimapRect.GetComponent<UnityEngine.UI.RawImage>() : null;
+            if (puestos.Minimapa == null || marco == null || marco.texture != puestos.Minimapa || mini.MinimapCamera.targetTexture != puestos.Minimapa) f.Add("el minimapa sale blanco: sin textura");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             return f;
         }
 
