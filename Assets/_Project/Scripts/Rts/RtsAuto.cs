@@ -203,7 +203,7 @@ namespace SP.Rts
             var golpes = new Dictionary<string, int>();
             var escucha2 = SP.Core.EventBus.Instance.Subscribe<SP.Core.DamageTakenEvent>(e =>
             {
-                string k = (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.TargetId) ? "a-azul " : "a-rojo ") + e.Amount;
+                string k = (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.TargetId) ? "a-azul " : "a-rojo ") + e.Amount + (e.AttackerId < 0 ? " sin-autor" : "");
                 golpes.TryGetValue(k, out int n); golpes[k] = n + 1;
             });
             while (azules.Exists(u => u.Viva) && rojos.Exists(u => u.Viva) && d.Tiempo < limite)
@@ -219,7 +219,15 @@ namespace SP.Rts
             foreach (var g in golpes) Anotar("  golpes " + g.Key + " x" + g.Value);
             foreach (var l in new[] { azules, rojos })
                 if (l[0].Soldado != null) Anotar($"  fin {l[0].Bando}: " + string.Join(" ", l.ConvertAll(u => u.Viva ? u.Soldado.Weapon.CurrentWeaponKind + ":" + u.Soldado.Brain.State : "x")));
+            foreach (var u in azules) if (u.CerebroDeVehiculo != null && u.Viva) Anotar("  " + EstadoDeVehiculo(u));
+            foreach (var u in rojos) if (u.CerebroDeVehiculo != null && u.Viva) Anotar("  " + EstadoDeVehiculo(u));
             Anotar($"duelo {tipo}: quedan AZUL {azules.FindAll(u => u.Viva).Count} ({Vida(azules)} hp) ROJO {rojos.FindAll(u => u.Viva).Count} ({Vida(rojos)} hp)");
+        }
+
+        string EstadoDeVehiculo(RtsUnidad u)
+        {
+            var o = d.UnidadEnemiga(u.Bando, u.Posicion, u.Ficha.Vision);
+            return $"{u.Bando} {u.Tipo} orden={u.Orden} manejando={u.CerebroDeVehiculo.HasOrder} pos={u.Posicion} destino={u.Destino} hp={u.Salud.Current} ve={(o == null ? "nadie" : Vector3.Distance(o.Posicion, u.Posicion).ToString("0.0") + " m")} alcance={u.Ficha.Alcance}";
         }
 
         static string SoldierClassNombre(SP.Actors.Soldier s) => SP.Actors.SoldierClasses.NombreDe(s);
