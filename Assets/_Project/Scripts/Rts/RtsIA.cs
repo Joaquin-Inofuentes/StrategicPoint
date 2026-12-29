@@ -39,6 +39,7 @@ namespace SP.Rts
         public readonly TeamId Bando;
         public readonly PerfilDeIA Perfil;
         public int Ataques { get; private set; }
+        public float MomentoDelPrimerAtaque { get; private set; } = -1f;   // -1: todavia no ataco
         readonly RtsDirector d;
         float reloj, proximoAtaque;
         int producidas;
@@ -215,7 +216,7 @@ namespace SP.Rts
             if (!atacando && d.Tiempo >= proximoAtaque && (cupo >= umbral || tarde || d.CupoTotal(Bando) - d.CupoUsado(Bando) < 2 && d.CupoTotal(Bando) >= RtsCatalogo.CupoMaximo))
             {
                 atacando = true;
-                Ataques++;
+                if (Ataques++ == 0) MomentoDelPrimerAtaque = d.Tiempo;
             }
             if (!atacando) return;
             if (cupo < 5) { atacando = false; proximoAtaque = d.Tiempo + 60f; return; }

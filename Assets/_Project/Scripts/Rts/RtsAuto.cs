@@ -150,8 +150,18 @@ namespace SP.Rts
             yield return Foto("8_final", d.Mapa.Bases[1 - (int)d.Ganador] * 0.8f, 55f);
             bool ok = d.Terminada && errores == 0;
             Anotar((ok ? "OK" : "FALLO") + $" ganador={(d.Ganador == TeamId.Player ? "AZUL" : "ROJO")} motivo=\"{d.MotivoDeFin}\" tiempo={d.Tiempo:0}s errores={errores} capturas={capturas} panelFinal={c.Hud.FinalVisible}");
+            // Una linea por partida, para la tabla de espejos (Tools/Linux/espejos_rts.py).
+            IaDe(TeamId.Player, out int a0, out float t0); IaDe(TeamId.Enemy, out int a1, out float t1);
+            Anotar($"FILA\t{mapa}\t{(invertir ? 1 : 0)}\t{semilla}\t{azul}\t{rojo}\t{(d.Ganador == TeamId.Player ? "azul" : "rojo")}\t{d.Tiempo:0}\t{(d.Tiempo >= RtsDirector.TopeDePartida ? "puntos" : "centro")}"
+                + $"\t{a0}\t{a1}\t{t0:0}\t{t1:0}\t{d.Bando(TeamId.Player).Bajas}\t{d.Bando(TeamId.Enemy).Bajas}\t{errores}");
             if (conMenu && dibuja) yield return Menu();
             Cerrar(ok && errores == 0, "auto_rts_m" + mapa + (balance ? "_" + azul + "v" + rojo + "_s" + semilla : ""));
+        }
+
+        void IaDe(TeamId b, out int ataques, out float primero)
+        {
+            ataques = 0; primero = -1f;
+            foreach (var i in d.Comandantes) if (i.Bando == b) { ataques = i.Ataques; primero = i.MomentoDelPrimerAtaque; }
         }
 
         void Cerrar(bool ok, string archivo)
