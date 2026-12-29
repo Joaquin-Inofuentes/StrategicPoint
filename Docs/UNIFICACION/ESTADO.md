@@ -119,10 +119,10 @@ es solo dibujo pasa por `Decorado.SinColision`, y el motor no mueve a nadie más
 
 **Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
 
-## Hallazgos altos de la auditoría A15 (29/12)
+## Hallazgos altos de las auditorías A15 y A16 (29/12)
 
-De 21 que seguían abiertos o parciales, **cerrados 8** (falta que los re-audite otra sesión): A01-03, A01-05, A02-51, A02-70, A02-71, A04-02 y A05-08 en esta rama, y
-A15-01 por sub30. **Quedan 13**:
+De los 21 abiertos que contaba A15, **cerrados 8** (falta que los re-audite otra sesión): A01-03, A01-05, A02-51, A02-70, A02-71, A04-02 y A05-08 en esta rama, y
+A15-01 por sub30 (con reservas, según A16). **Quedan 13 de esos**, más A16-01 (línea base al día), que lleva el coordinador:
 
 | Hallazgo | Qué le falta | Quién |
 |---|---|---|

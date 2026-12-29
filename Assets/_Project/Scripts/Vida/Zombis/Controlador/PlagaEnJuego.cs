@@ -58,6 +58,7 @@ namespace SP.Vida.Plaga
         {
             if (partida == quien) return;
             partida = quien; proximo = 6f; ola = 0; azar = new System.Random(semilla + 977); creados = 0; derrotas = 0; enterrados.Clear();
+            reloj = 0f;   // cada partida cuenta desde cero: con el reloj de la anterior, los 45 s de un enterrado redondeaban distinto
             CampoDeEfectos.Limpiar(); EstadosDeVictima.Limpiar();
             EstadosDeVictima.AlLevantarseInfectado = donde => cria?.Invoke(donde);
             if (Application.isPlaying) PantallaDeEfectos.Crear(padre, equipo);

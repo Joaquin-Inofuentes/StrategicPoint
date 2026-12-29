@@ -93,7 +93,9 @@ namespace SP.Secuencias
         public int CaidasSeguidas { get; private set; }
         public const int CaidasSinAlivio = 2;
         public static float AlivioPorCaidas(int seguidas) => Mathf.Max(0.5f, Mathf.Pow(0.85f, Mathf.Max(0, seguidas - CaidasSinAlivio)));
-        public float Alivio => AlivioPorCaidas(CaidasSeguidas);
+        // Cuando rige la dificultad adaptativa no se suma: ella ya ajusta el dano (Adaptacion.Dano) y serian dos ayudas a la vez.
+        public float Alivio => SP.Adaptativa.Adaptacion.Rige ? 1f : AlivioPorCaidas(CaidasSeguidas);
+        public const string AvisoDeAlivio = "El enemigo llega con menos fuerza a este tramo";
         public int PuntoActual { get; private set; }
         public float Lateral { get; protected set; }
         public bool Automatico;
@@ -430,7 +432,8 @@ namespace SP.Secuencias
             Fase = FaseDeSecuencia.Caido;
             caido = 2.5f; Caidas++; CaidasSeguidas++;
             SP.Sonido.SonidosDeSecuencia.Caida();
-            Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control...", 2.5f);
+            // El jugador se entera de que el tramo afloja: no es una ayuda escondida.
+            Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control..." + (Alivio < 1f ? "\n" + AvisoDeAlivio : ""), Alivio < 1f ? 3.5f : 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
         }
 

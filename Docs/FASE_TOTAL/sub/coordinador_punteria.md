@@ -45,14 +45,43 @@ y no el blanco firme. Se quitó en 23e00762.
      primeras no cambian nada, desde la tercera los tiros enemigos pegan 15 % menos por caída (piso: la mitad) y al pasar el punto
      de control vuelve a lo normal. Con eso el piloto medio termina esa semilla con 4 caídas. Las semillas de las pruebas de
      siempre no cambian (nadie cae tres veces seguidas). Prueba: `TOT-SEC-RACHA`.
+     Límites del alivio, tras la auditoría A16-04: es una ayuda que está siempre (no tiene interruptor); se avisa en el cartel de
+     la caída ("El enemigo llega con menos fuerza a este tramo"); cuenta caídas por cualquier causa y solo afloja los tiros
+     enemigos (no los choques ni la embestida del tren); cuando rige la dificultad adaptativa no actúa, para no sumar dos
+     ayudas. Quien se deja caer a propósito abarata los tiros de ese tramo hasta la mitad: se acepta, porque le cuesta tres
+     vueltas al punto de control.
 2. **`TOT-RED-SIMULADA-ENTRADA` (capítulo 2)**. Con la puntería nueva la pelea sale distinta y muere el líder. El mando pasa a la
    persona remota, que en las pruebas la maneja un bot fijo en "no soy líder": nadie iba al punto de rescate y la partida quedaba
    parada 1350 s. No era la puntería: era la prueba, que nunca había pasado por esa situación. Ahora el bot que hace de persona
    recibe si es el líder (`n.Lider() == s`) en las tres pruebas de red. Qué medía antes: que una persona que solo sigue termina el
-   capítulo. Qué mide ahora: lo mismo, y además que si el líder cae la persona toma su lugar. No es más débil: agrega un caso.
-   Guarda: `TOT-RED-LIDER`.
+   capítulo. Qué mide ahora: lo mismo, y además que si el líder cae la persona toma su lugar. En un punto sí es más floja, y
+   se declara (A16-07): antes un líder muerto dejaba la prueba roja siempre; ahora solo si la persona tampoco lo resuelve.
+   Guardas: `TOT-RED-LIDER` (que ninguna prueba vuelva al mando fijo) y `TOT-RED-LIDER-JUGADO` (se mata al líder a los 15 s:
+   con la persona al mando vuelve o el capítulo termina; con el mando fijo en "no", a los 400 s sigue muerto).
 3. **`TOT-DDA-CAMBIO` (dificultad adaptativa, opcional y apagada de fábrica)**. Pide que, al cambiar un jugador fuerte por uno flojo
    en la ola 6, el nivel baje de 0,4 a −0,2. Pasaba con la única semilla que usa (100). Con 20 semillas (100 a 119) pasa en 8 de 20
    con los bots viejos y en 8 de 20 con los nuevos; nivel final medio 0,00 y −0,02; olas superadas 7,8 y 7,8. La puntería nueva no
    cambia el resultado: la adaptativa sigue el cambio en 4 de cada 10 partidas y la prueba estaba verde por la semilla. Queda roja en
-   la línea base junto a las otras tres de la adaptativa. No se tocó la prueba.
+   la línea base junto a las otras tres de la adaptativa. No se tocó la prueba. La tabla está en
+   `Docs/FASE_TOTAL/dda_cambio_semillas.tsv` y la columna de los bots actuales se repite con
+   `-executeMethod SP.EditorTools.ChecksCoherencia.MedirCambioDeJugador` (A16-02). Ojo (A16-03): `dda_campana.tsv` y `dda.md`
+   son de los bots viejos; el blanco firme cambia todas las partidas automáticas y esos datos no se rehicieron.
+
+## Hallazgo abierto: capítulo 2 en red, corrida repetida distinta
+
+En afd81699 `TOT-RED-SIMULADA-N2` dio "no es determinista": misma semilla, dos corridas en el mismo proceso, huellas
+8b4fda74bf95b2ca (994 s) y 2132edf7683eed3d (1210 s), las dos con 2 derrotas. Apareció al darle el mando a la persona simulada.
+Con la unión de la unificación (dcd9cbbb) la prueba pasa porque esa partida no tiene derrotas. En la máquina de la auditoría la
+misma prueba sobre afd81699 pasó: tampoco es estable entre máquinas. La causa NO está demostrada. La auditoría (A16 §10) descartó
+el archivo de guardado, la navegación y la lista de infectados, y dejó dos candidatos que se corrigieron porque eran defectos
+de todos modos:
+- `Vision.Libre` y el disparo guardaban como mucho 24 golpes del rayo; con más cuerpos en la línea el motor devuelve 24
+  cualesquiera, y cuáles depende de la historia del proceso. Ahora, si el arreglo se llena, se piden todos. Prueba: `ZOM-VISION-LLENA`.
+- El reloj de La Plaga (`PlagaEnJuego`) seguía contando de una partida a la siguiente; ahora arranca en cero.
+Queda sin hacer: repetir la partida con derrotas que divergía y comprobar que ya no diverge. Y un defecto aparte que no se tocó:
+los estados de víctima (veneno, infectado, marcado) sobreviven a la derrota y al rescate (`EstadosDeVictima`, A16 §10 punto 4).
+
+## Corregido tras la auditoría A16
+
+- A16-01: la línea base no listaba `TOT-DDA-CAMBIO` ni tenía la cuenta al día: corregida.
+- A16-08: `TOT-TUT-VEHICULO-RITMO` toleraba una caída y la nota decía "sin caer": ahora exige cero.

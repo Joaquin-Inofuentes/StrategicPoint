@@ -22,14 +22,20 @@ namespace SP.EditorTools
             {
                 if (medio) s.Piloto = Habilidad.Media;
                 s.EmpezarConIntro(); s.TerminarCinematica();
+                int punto = s.PuntoActual;
                 for (float t = 0f; t < 900f && s.Fase != FaseDeSecuencia.Final && s.Fase != FaseDeSecuencia.Completada && s.Caidas < 14; t += dt * pasos)
                 {
                     var c = new Control();
                     if (s.Fase == FaseDeSecuencia.Jugando) s.Pilotar(ref c);
-                    for (int k = 0; k < pasos; k++) s.Paso(c, dt);
+                    for (int k = 0; k < pasos; k++)
+                    {
+                        s.Paso(c, dt);
+                        // Lo que queda de racha justo al pasar cada punto de control (debe ser cero).
+                        if (s.PuntoActual > punto) { punto = s.PuntoActual; seguidas = Mathf.Max(seguidas, s.CaidasSeguidas); }
+                    }
                 }
                 termina = s.Fase == FaseDeSecuencia.Final || s.Fase == FaseDeSecuencia.Completada;
-                caidas = s.Caidas; seguidas = s.CaidasSeguidas;
+                caidas = s.Caidas;
                 return null;
             }, semilla);
             return (termina, caidas, seguidas);
@@ -53,7 +59,27 @@ namespace SP.EditorTools
             Debug.Log($"[Secuencias] racha: artillero semilla {SemillaDura}, piloto medio: termina={medio.termina} caidas={medio.caidas}");
             if (!medio.termina) f.Add($"el piloto medio no termina la semilla {SemillaDura} (caidas {medio.caidas})");
             if (medio.caidas < 2) f.Add($"la semilla {SemillaDura} dejo de costarle al piloto medio (caidas {medio.caidas}): el alivio no debe actuar antes de la tercera caida seguida");
-            if (medio.termina && medio.seguidas != 0) f.Add($"al pasar el punto de control la racha no vuelve a cero ({medio.seguidas})");
+            if (medio.seguidas != 0) f.Add($"al pasar un punto de control la racha no vuelve a cero ({medio.seguidas})");
+            if (medio.caidas > 6) f.Add($"el alivio no esta actuando: el piloto medio cae {medio.caidas} veces con la semilla {SemillaDura} (con alivio, 4)");
+            // Con la adaptativa encendida el alivio no actua (no se suman dos ayudas); apagada, a la tercera caida seguida si.
+            foreach (bool adaptativa in new[] { false, true })
+            {
+                float alivio = ConAdaptativa(adaptativa, () =>
+                {
+                    float a = -1f;
+                    ConMision<MisionArtillero>(s =>
+                    {
+                        s.EmpezarConIntro(); s.TerminarCinematica();
+                        for (float t = 0f; t < 900f && s.CaidasSeguidas <= Secuencia.CaidasSinAlivio; t += DtSec) s.Paso(new Control(), DtSec);   // sin tocar nada
+                        a = s.CaidasSeguidas > Secuencia.CaidasSinAlivio ? s.Alivio : -1f;
+                        return null;
+                    }, SemillaDura);
+                    return a;
+                });
+                if (alivio < 0f) f.Add("sin tocar nada no se llega a tres caidas seguidas: no se pudo medir el alivio");
+                else if (adaptativa && alivio != 1f) f.Add($"con la adaptativa encendida el alivio por racha tambien actua ({alivio:0.00}): son dos ayudas a la vez");
+                else if (!adaptativa && alivio >= 1f) f.Add("a la tercera caida seguida el enemigo sigue pegando igual");
+            }
             // Las semillas de siempre no cambian: ahi nadie cae tres veces seguidas.
             var normal = VolarArtillero(100, true, 1, DtSec);
             if (!normal.termina || normal.caidas > 2) f.Add($"la semilla 100 cambio para el piloto medio: termina={normal.termina} caidas={normal.caidas}");
@@ -73,7 +99,7 @@ namespace SP.EditorTools
             {
                 var bien = VolarArtillero(semilla, false, 1, dt);
                 Debug.Log($"[Secuencias] tutorial a ritmo: artillero semilla {semilla}: termina={bien.termina} caidas={bien.caidas}");
-                if (!bien.termina || bien.caidas > 1) f.Add($"semilla {semilla}: el piloto del tutorial, a su ritmo, no la pasa limpio (termina={bien.termina}, caidas={bien.caidas})");
+                if (!bien.termina || bien.caidas > 0) f.Add($"semilla {semilla}: el piloto del tutorial, a su ritmo, no la pasa limpio (termina={bien.termina}, caidas={bien.caidas})");
             }
             // Referencia: la forma vieja (una decision cada dos pasos de 0,05 s) con la semilla dura caia tres veces o mas.
             var vieja = VolarArtillero(SemillaDura, false, 2, 0.05f);
