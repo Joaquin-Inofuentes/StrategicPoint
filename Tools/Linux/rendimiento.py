@@ -22,6 +22,7 @@ SALIDA = os.path.join(RAIZ, "Logs", "rendimiento")
 CON_PANTALLA = ["dominio", "bruma", "bandera_rio", "bandera_cantera"]   # con -nographics el editor cae con SIGSEGV
 CORTA, COMPLETA, SOSPECHA = 200, 600, 1.10
 PARES_CORTOS, PARES_COMPLETOS = 3, 10
+INTENTOS = 4
 fallas = []
 
 
@@ -77,19 +78,28 @@ def pasada(arbol, escenas, nombre, cuadros):
     if all(e in hecha for e in escenas):
         return hecha
     shutil.rmtree(salida, ignore_errors=True)
-    tandas = [("", [e for e in escenas if e not in CON_PANTALLA], ["-nographics"], {}),
-              ("x", [e for e in escenas if e in CON_PANTALLA], [], {"XVFB": "1"})]
-    for sufijo, lista, extra, entorno in tandas:
-        if not lista:
-            continue
-        r = correr(os.path.join(arbol, "Tools", "Linux", "unity_cola.sh"), "rend_" + nombre + sufijo, *extra, "-executeMethod",
-                   "SP.EditorTools.MedirEscenas.Correr", "-escenarios", ",".join(lista), "-salida", salida, "-cuadros", str(cuadros),
-                   env=dict(os.environ, XVFB=entorno.get("XVFB", "")))
-        if r.returncode != 0:
-            detalle = "la pasada %s%s termino con exit %d (ver %s/Logs/cola)" % (nombre, sufijo, r.returncode, arbol)
-            if not leer(os.path.join(salida, "resumen.tsv")):   # no midio nada (no compila, no abre): seguir una hora no sirve
-                sys.exit("FALLA " + detalle)
-            fallas.append(detalle)
+    # El Editor puede caerse a mitad de una pasada (visto: SIGSEGV al abrir el cuarto capitulo de Sal Negra seguido). Se retoma con las
+    # escenas que faltan para no perder el resto; cada caida queda como FALLA, no se esconde.
+    for intento in range(1, INTENTOS + 1):
+        falta = [e for e in escenas if e not in leer(os.path.join(salida, "resumen.tsv"))]
+        tandas = [("", [e for e in falta if e not in CON_PANTALLA], ["-nographics"], {}),
+                  ("x", [e for e in falta if e in CON_PANTALLA], [], {"XVFB": "1"})]
+        cayo = False
+        for sufijo, lista, extra, entorno in tandas:
+            if not lista:
+                continue
+            etiqueta = nombre + sufijo + ("" if intento == 1 else "_i%d" % intento)
+            r = correr(os.path.join(arbol, "Tools", "Linux", "unity_cola.sh"), "rend_" + etiqueta, *extra, "-executeMethod",
+                       "SP.EditorTools.MedirEscenas.Correr", "-escenarios", ",".join(lista), "-salida", salida, "-cuadros", str(cuadros),
+                       env=dict(os.environ, XVFB=entorno.get("XVFB", "")))
+            if r.returncode != 0:
+                cayo = True
+                detalle = "la pasada %s termino con exit %d (ver %s/Logs/cola)" % (etiqueta, r.returncode, arbol)
+                if not leer(os.path.join(salida, "resumen.tsv")):   # no midio nada (no compila, no abre): seguir una hora no sirve
+                    sys.exit("FALLA " + detalle)
+                fallas.append(detalle)
+        if not cayo:
+            break
     if arbol == ARBOL_BASE:   # jugar reescribe materiales y registros; en HEAD los devuelve porton.sh
         git(ARBOL_BASE, "checkout", "-q", "--", "Assets", "Registros")
         git(ARBOL_BASE, "clean", "-qfd", "Registros")
