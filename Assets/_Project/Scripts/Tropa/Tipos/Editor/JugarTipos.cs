@@ -449,6 +449,7 @@ namespace SP.EditorTools
                 var original = new Dictionary<ClaseDeTropa, bool>();
                 var vistos = new HashSet<int>();
                 float infectado = 0f; int salidos = 0;
+                var cuerpos = new Dictionary<ClaseDeTropa, Soldier>();
                 for (float s = 0f; s < 60f && !(medido.Count == comprados.Count && medido.Values.All(n => n > 20)); s += Time.deltaTime)
                 {
                     int k = 0;
@@ -461,6 +462,7 @@ namespace SP.EditorTools
                         {
                             u.Soldado.transform.position = Lugar(centro, TeamId.Player, k, 6f) + Vector3.up * SoldierMotor.PivoteSobrePiso;
                             u.Soldado.Brain.ReactivarNavegacion();
+                            cuerpos[c] = u.Soldado;
                             original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
                         }
                         if (v != null) medido[c] = Mathf.Max(medido.TryGetValue(c, out var n) ? n : 0, v.Conducta.Decisiones);
@@ -468,6 +470,13 @@ namespace SP.EditorTools
                     if ((infectado -= Time.deltaTime) <= 0f && vistos.Count > 0)
                     {
                         infectado = 3f;
+                        // Al que todavia no hizo nada se le acerca un infectado (los demas los matan antes de que lleguen); si ya cayo, se compra otro.
+                        foreach (var t in comprados)
+                        {
+                            if (s < 6f || !cuerpos.TryGetValue(t.Clase, out var el) || medido.TryGetValue(t.Clase, out var hizo) && hizo > 0) continue;
+                            if (el != null && el.Clase == t.Clase && el.Health.IsAlive) d.Aparecer(SP.Horda.EspecieDeInfectado.Salado, el.transform.position + (el.transform.position - centro).normalized * 10f);
+                            else if (d.Tienda.Regalar(TeamId.Player, CatalogoDeUnidades.De(t.Clase), centro) != null) cuerpos.Remove(t.Clase);
+                        }
                         // Siempre hay dos comunes heridos (la base los cura): a quien atender, cubrir o mandarle una carga.
                         for (int falta = d.Tienda.Unidades.Count(u => u.Tipo == TipoDeCompra.Fusilero && u.Viva); falta < 2; falta++)
                             d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, centro, Lugar(centro, TeamId.Enemy, 1 + falta * 2, 16f));
