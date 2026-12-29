@@ -1,5 +1,31 @@
 # sub25 · Civiles en el juego
 
+## `VIDA-CIV-EMPEORA` corregida (autorizado por el coordinador)
+
+- **Antes medía:** pares con/sin y, además, UNA pasada de la tabla versionada contra una referencia tomada en otro arranque
+  (la de Operación, encima, medida sin civiles).
+- **Ahora mide:** pares alternados con/sin de un mismo arranque (mediana +15 % como mucho; p95, mediana de las pasadas, 16 ms) y
+  p95 16 ms en la fila de la tabla. Además falla si `Scripts/Vida/Civiles` cambió después del commit que midieron los pares, o si
+  hay menos de 6 pares por nivel encendido. Umbrales sin cambios.
+- **Por qué no es más débil en lo que importa:** la condición quitada se ponía roja donde nada había cambiado (Gameplay, 3,78
+  contra 3,70), por ruido entre arranques de 1,03 a 1,3x. La deriva de la tabla la cubre `TOT-REN-MEDIANA-VERSIONADA`, y los
+  pares ya no pueden quedar viejos sin que se note.
+
+Pares vigentes (`sub25_datos/rendimiento_pares.tsv`, commit `b62b699b`, arranque `2eba3b19`, 6 por nivel):
+
+| escena | p50 sin | p50 con | p95 sin | p95 con |
+|---|---|---|---|---|
+| gameplay (24) | 3,22 | 3,15 | 3,94 | 3,82 |
+| operacion (12) | 8,39 | 7,56 | 12,61 | 11,45 |
+
+**Puede fallar (comprobado):** con 0,15 ms de espera plantada por civil y cuadro, medido igual
+(`sub25_datos/pares_plantado.tsv`), da roja en Gameplay (7,25 contra 3,22 ms). También da roja si cambia un archivo de civiles
+o si hay 5 pares.
+
+**Límite importante:** ese mismo costo plantado NO se ve en Operación (8,04 contra 8,39 ms). Lo más probable es que durante la
+medición haya pocos civiles activos ahí (solo se activan a menos de 150 m de la cámara; no los conté), así que ni esta prueba ni
+las cifras de Operación dicen cuánto cuestan cuando el jugador los tiene delante.
+
 ## Operación con 12 civiles (vigente)
 
 Con 24, la tabla re-medida por sub06 dio 5,87 ms contra 5,09 de referencia (+15,3 %, tope 15). Ahora Operación pone 12
