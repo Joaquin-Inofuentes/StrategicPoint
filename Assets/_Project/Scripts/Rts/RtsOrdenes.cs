@@ -147,7 +147,9 @@ namespace SP.Rts
                 if (tipo != null)
                 {
                     if (cerebro.State == AiState.MovingToOrder && u.RelojDeReorden > 0.5f) { u.RelojDeReorden = 0f; cerebro.CancelOrder(); return true; }
-                    if (tipo.Conducta.PeleaASuModo) return true;
+                    // Mientras no hace nada propio pelea como todos, pero sin orden: con ella su conducta quedaba afuera hasta que muriera el blanco.
+                    if (!tipo.Conducta.PeleaASuModo && cerebro.GoapAmenaza() == null) cerebro.GoapAtacar(enemigo.Soldado);
+                    return true;
                 }
                 if (cerebro != null && !sinMoverse && (cerebro.State == AiState.MovingToOrder || cerebro.State == AiState.Patrol || cerebro.State == AiState.Idle))
                     cerebro.IssueAttackOrder(enemigo.Soldado);

@@ -326,8 +326,9 @@ namespace SP.EditorTools
                         {
                             cuerpos[c] = u.Soldado; original[c] = ModeloOriginal(u.Soldado, CatalogoDeTropa.De(c));
                             bool atras = Array.IndexOf(DeRetaguardia, c) >= 0;
-                            u.Soldado.transform.position = (atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
+                            u.Soldado.transform.position = (c == ClaseDeTropa.Desminador ? Lugar(d.PosicionDe(ReglasDeDominio.BanderaA), u.Bando, n, 6f) : atras ? Lugar(centro, u.Bando, 20 + n % 5, 22f) : Lugar(centro, u.Bando, 3 + n, 18f)) + Vector3.up * SoldierMotor.PivoteSobrePiso;   // el viaje desde el cuartel no se mide
                             u.Soldado.Brain.ReactivarNavegacion();
+                            // El campo minado esta en la base propia: desactiva sin el rival encima, que es cuando lo hace.
                             if (c == ClaseDeTropa.Desminador) Minas(u.Soldado.transform.position);
                             if (c == ClaseDeTropa.PilotoDerribado) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth * 13 / 20, -1);   // cayo con su aparato: llega malherido (cerca de una bandera propia se cura solo)
                             // Un tiro en la cabeza del bando propio mata al rival de una: con eso lo que se mide es la suerte. Pega doble, pero no mata.
@@ -467,6 +468,11 @@ namespace SP.EditorTools
                     if ((infectado -= Time.deltaTime) <= 0f && vistos.Count > 0)
                     {
                         infectado = 3f;
+                        // Siempre hay dos comunes heridos (la base los cura): a quien atender, cubrir o mandarle una carga.
+                        for (int falta = d.Tienda.Unidades.Count(u => u.Tipo == TipoDeCompra.Fusilero && u.Viva); falta < 2; falta++)
+                            d.Tienda.Regalar(TeamId.Player, TipoDeCompra.Fusilero, centro, Lugar(centro, TeamId.Enemy, 1 + falta * 2, 16f));
+                        foreach (var u in d.Tienda.Unidades)
+                            if (u.Tipo == TipoDeCompra.Fusilero && u.Viva && u.Soldado != null && u.Soldado.Health.Current > u.Soldado.Health.MaxHealth * 0.55f) u.Soldado.Health.TakeDamage(u.Soldado.Health.MaxHealth / 2, -1);
                         if (UnityObject.FindObjectsByType<SP.Horda.EnemigoInfectado>(FindObjectsInactive.Exclude).Count(e => !e.Muerto) < 5) d.Aparecer(++salidos % 4 == 0 ? SP.Horda.EspecieDeInfectado.Coloso : SP.Horda.EspecieDeInfectado.Salado, Lugar(centro, TeamId.Enemy, vistos.Count % 5, 34f));
                     }
                     yield return null;
@@ -481,6 +487,10 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ rts
+        sealed class Seguimiento { public float vio, reloj, cerca = 999f; public readonly HashSet<string> estados = new HashSet<string>(); }
+        static readonly Dictionary<ClaseDeTropa, Seguimiento> mirados = new Dictionary<ClaseDeTropa, Seguimiento>();
+        static Seguimiento Mirado(ClaseDeTropa c) => mirados.TryGetValue(c, out var m) ? m : mirados[c] = new Seguimiento();
+
         static IEnumerator Rts()
         {
             RtsAjustes.Mapa = 0; RtsAjustes.Dificultad = 0;
@@ -494,7 +504,7 @@ namespace SP.EditorTools
             var faltan = Pendientes("rts"); int pedidosEnTotal = faltan.Count; var esperados = faltan.ToList();
             var pedidos = new Dictionary<ClaseDeTropa, float>();
             var mirando = new Dictionary<ClaseDeTropa, RtsUnidad>();
-            float rival = 0f;
+            float rival = 0f; var muertos = new HashSet<int>(); var salidas = new Dictionary<ClaseDeTropa, int>();
             var medido = new Dictionary<ClaseDeTropa, int>();
             for (float s = 0f; s < 600f && medido.Values.Count(n => n > 40) < pedidosEnTotal; s += Time.deltaTime)
             {
@@ -524,8 +534,19 @@ namespace SP.EditorTools
                 {
                     if (u.Bando != yo || u.Soldado == null || CatalogoDeTropa.De(u.Soldado.Clase).Tipo == null) continue;
                     var c = u.Soldado.Clase; var v = SoldadoDeTipo.De(u.Soldado);
-                    if (!mirando.ContainsKey(c)) { mirando[c] = u; pedidos[c] = s; }   // el plazo corre desde que sale
+                    if (!u.Viva)
+                    {
+                        // Lo mataron al salir, antes de poder hacer nada: se entrena otro, como haria cualquiera (hasta tres). Queda anotado en que salida lo hizo.
+                        if (muertos.Add(u.Soldado.Id) && !(medido.TryGetValue(c, out var hizo) && hizo > 0) && salidas.TryGetValue(c, out var van) && van < 3) { mirando.Remove(c); faltan.Add(CatalogoDeTropa.De(c)); }
+                        continue;
+                    }
+                    if (!mirando.ContainsKey(c)) { salidas[c] = salidas.TryGetValue(c, out var ya) ? ya + 1 : 1; mirando[c] = u; pedidos[c] = s; }   // el plazo corre desde que sale
                     if (v != null) medido[c] = Mathf.Max(medido.TryGetValue(c, out var n) ? n : 0, v.Conducta.Decisiones);
+                    {
+                        var m = Mirado(c); if (u.Viva) { m.vio += Time.deltaTime; if (v != null) m.reloj = v.Conducta.Reloj; } var b0 = u.Soldado.Brain;
+                        m.estados.Add(b0.State + (b0.GoapPuedeDecidir ? "+" : "-") + (u.Viva ? "" : "x") + "/" + u.Orden + (b0.Quieto ? "Q" : "") + b0.Stance);
+                        foreach (var x in ActorRegistry.All) if (x != null && x.Team != yo && x.Health.IsAlive) m.cerca = Mathf.Min(m.cerca, (x.transform.position - u.Posicion).magnitude);
+                    }
                     // Ya se lo vio trabajar (o se le dio tiempo): deja el cupo para los que faltan.
                     if (medido.TryGetValue(c, out var hechas) && hechas > 40 || s - pedidos[c] > 45f)
                     {
@@ -537,8 +558,8 @@ namespace SP.EditorTools
             }
             foreach (var t in esperados)
             {
-                bool salio = mirando.ContainsKey(t.Clase); medido.TryGetValue(t.Clase, out var n);
-                Anotar("rts", t, salio && n > 0, d.Terminada ? "la partida termino antes: " + d.MotivoDeFin : salio ? $"entrenado en {RtsCatalogo.ProductorDe(t.Familia)}, mando {n} cuadros" : "no salio del edificio");
+                bool salio = salidas.ContainsKey(t.Clase); medido.TryGetValue(t.Clase, out var n);
+                Anotar("rts", t, salio && n > 0, d.Terminada ? "la partida termino antes: " + d.MotivoDeFin : salio ? $"entrenado en {RtsCatalogo.ProductorDe(t.Familia)}, salida {salidas[t.Clase]}, mando {n} cuadros" + (n > 0 ? "" : $"; vivo {Mirado(t.Clase).vio:0.0} s, su reloj {Mirado(t.Clase).reloj:0.0} s, rival a {Mirado(t.Clase).cerca:0} m, {string.Join(",", Mirado(t.Clase).estados)}") : "no salio del edificio");
             }
         }
     }
