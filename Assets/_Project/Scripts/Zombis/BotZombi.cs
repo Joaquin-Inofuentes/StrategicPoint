@@ -28,8 +28,8 @@ namespace SP.Zombis
         // El que hace de persona lleva la camara: gira a velocidad humana, no suelta lo que esta usando para mirar otra cosa ni al blanco porque
         // un pilar lo tape un instante. Sin esto la camara saltaba entre dos rumbos cuadro por medio (video v8, capitulo 3).
         public const float GiroDePersona = 420f, DeFrente = 12f, EnLaMira = 8f, SegundosDePelea = 0.6f, SegundosSinVerlo = 0.5f;
-        public const float SegundosSinDarle = 5f, SegundosIgnorado = 6f;
-        float pelea, sinVerlo, sinDarle, ignorarHasta, reloj, hastaLaEsquina;
+        public const float SegundosSinDarle = 5f, SegundosIgnorado = 6f, EsperaParaGirar = 0.45f;
+        float pelea, sinVerlo, sinBlanco, sinDarle, ignorarHasta, reloj, hastaLaEsquina;
         int vidaDelBlanco, esquina;
         Infectado ignorado, medido;
         bool usando;
@@ -130,14 +130,15 @@ namespace SP.Zombis
                 Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
                 quiere = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + errorDePunteria.Dar(azar.NextDouble(), Error, dt);
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
-                apuntado += dt; rafaga += dt;
+                apuntado += dt; rafaga += dt; sinBlanco = 0f;
                 c.Disparar = apuntado > TiempoDeReaccion && rafaga % 0.9f < Rafaga && (!mantener || cerca < 6f) && nivel.Cegado(yo.Jugador) <= 0f
                     && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && sinVerlo <= 0f;
             }
             else
             {
                 apuntado = 0f;
-                if (paso.sqrMagnitude > 0.01f) quiere = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
+                sinBlanco += dt;   // recien lo perdio de vista: camina de costado un momento antes de darse vuelta
+                if (paso.sqrMagnitude > 0.01f && (!Persona || sinBlanco > EsperaParaGirar)) quiere = Mathf.Atan2(paso.x, paso.z) * Mathf.Rad2Deg;
                 c.Recargar = yo.Balas < SupervivienteZombi.Cargador / 2;
             }
             bool miraLoQueUsa = usar && mira != default;
