@@ -4,11 +4,15 @@
   Espejos:    espejos_rts.py <exe> --partidas 48 [--nivel 1] [--guardar]      (mitad con las bases cambiadas, mitad en cada mapa)
   Duelos:     espejos_rts.py <exe> --duelo 6 --partidas 16                    (8 contra 8 de esa tropa: TipoDeUnidad)
 --guardar escribe Docs/FASE_TOTAL/rts_espejos.tsv, que juzgan TOT-RTS-PARIDAD y TOT-RTS-RIVAL."""
-import argparse, math, os, re, subprocess, tempfile
+import argparse, hashlib, math, os, re, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLA = "Docs/FASE_TOTAL/rts_espejos.tsv"
 COLUMNAS = "mapa invertidas semilla nivel_azul nivel_rojo ganador segundos por ataques_azul ataques_rojo primer_ataque_azul primer_ataque_rojo bajas_azul bajas_rojo errores".split()
+
+# Lo que decide una partida: la misma lista que ChecksCoherencia.Rts.cs (HuellaDelRts).
+CODIGO = ["Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs"]
+def huella(): return hashlib.md5(b"".join(open(os.path.join(RAIZ, "Assets/_Project/Scripts", f), "rb").read() for f in CODIGO)).hexdigest()[:12]
 
 def wilson(k, n, z=1.96):
     if n == 0: return 0, 1
@@ -51,7 +55,7 @@ def main():
     if a.guardar:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
         with open(os.path.join(RAIZ, TABLA), "w") as s:
-            s.write(f"# commit {commit}; espejos_rts.py, {n} partidas, primera semilla {a.semilla}\n" + "\t".join(COLUMNAS) + "\n")
+            s.write(f"# commit {commit}; huella {huella()}; espejos_rts.py, {n} partidas, primera semilla {a.semilla}\n" + "\t".join(COLUMNAS) + "\n")
             for f in filas: s.write("\t".join(f) + "\n")
         print("guardado", TABLA)
 main()

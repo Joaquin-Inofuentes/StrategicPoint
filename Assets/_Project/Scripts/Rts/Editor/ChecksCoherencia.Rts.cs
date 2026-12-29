@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -103,6 +104,100 @@ namespace SP.EditorTools
                 SP.Core.Dificultad.SoltarModoDeDominio();
                 Projectile.BandosIguales = false;
             }
+        }
+
+        // A02-70. El canon azul tiraba al doble de ritmo, tres veces mas rapido y con el doble de dano a vehiculos tambien en el RTS; y a los
+        // vehiculos sin vida nadie los daba por muertos: dos grupos de tanques se tiraban para siempre.
+        [Coherencia("COH-RTS-07 los tanques de los dos bandos tiran igual y el que se queda sin vida deja de estar")]
+        static string RtsTanques()
+        {
+            var go = new GameObject("RtsDirector");
+            var d = go.AddComponent<RtsDirector>();
+            BuilderRts.Asignar(d);
+            try
+            {
+                d.Preparar(0);
+                var azul = d.CrearUnidad(TeamId.Player, TipoDeUnidad.Tanque, new Vector3(-30f, 0f, -36f));
+                var rojo = d.CrearUnidad(TeamId.Enemy, TipoDeUnidad.Tanque, new Vector3(-30f, 0f, -24f));
+                var a = azul.Vehiculo.TorretaCanon; var r = rojo.Vehiculo.TorretaCanon;
+                if (a == null || r == null) return "tanque sin canon";
+                if (!Mathf.Approximately(a.FactorDeCadencia, r.FactorDeCadencia)) return $"cadencia del canon: azul {a.FactorDeCadencia}, rojo {r.FactorDeCadencia}";
+                if (!Mathf.Approximately(a.MultiplicadorDeVelocidad, r.MultiplicadorDeVelocidad)) return $"velocidad del obus: azul {a.MultiplicadorDeVelocidad}, rojo {r.MultiplicadorDeVelocidad}";
+                foreach (var (tira, recibe) in new[] { (azul, rojo), (rojo, azul) })
+                {
+                    if (!tira.Viva || !recibe.Viva) break;   // el primero ya volteo al segundo: el orden inverso se prueba con uno nuevo
+                    recibe.Salud.RestaurarVida(1);
+                    d.Atacar(tira, recibe);
+                    for (int i = 0; i < 40 && recibe.Viva; i++) d.Avanzar(0.1f);
+                    if (recibe.Viva) return $"el tanque {recibe.Bando} quedo con {recibe.Salud.Current} de vida y sigue contando como vivo";
+                }
+                return null;
+            }
+            finally
+            {
+                foreach (var u in d.Unidades) if (u.Vehiculo != null) u.Vehiculo.LiberarMateriales();
+                Object.DestroyImmediate(go);
+                var raiz = GameObject.Find("RTS");
+                if (raiz != null) Object.DestroyImmediate(raiz);
+                SP.Ai.AiBrain.IAPausada = false;
+                SP.Core.Dificultad.SoltarModoDeDominio();
+                Projectile.BandosIguales = false;
+            }
+        }
+
+        // ------------------------------------------------------------ la tabla de partidas enteras (Tools/Linux/espejos_rts.py)
+        const string TablaDeEspejos = "Docs/FASE_TOTAL/rts_espejos.tsv";
+        const int MinimoDeEspejos = 48;
+
+        // Huella de lo que decide una partida: si cambia, la tabla es de otro juego y hay que volver a correrla. Igual en espejos_rts.py.
+        static readonly string[] CodigoDelRts = { "Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs" };
+        static string HuellaDelRts()
+        {
+            using var md5 = System.Security.Cryptography.MD5.Create();
+            var todo = new List<byte>();
+            foreach (var f in CodigoDelRts) todo.AddRange(File.ReadAllBytes("Assets/_Project/Scripts/" + f));
+            return System.BitConverter.ToString(md5.ComputeHash(todo.ToArray())).Replace("-", "").ToLowerInvariant().Substring(0, 12);
+        }
+
+        static List<string[]> Espejos(out string falla)
+        {
+            falla = null;
+            var filas = new List<string[]>();
+            if (!File.Exists(TablaDeEspejos)) { falla = "falta " + TablaDeEspejos + " (Tools/Linux/espejos_rts.py --guardar)"; return filas; }
+            var lineas = File.ReadAllLines(TablaDeEspejos);
+            if (!lineas[0].Contains("huella " + HuellaDelRts())) { falla = "NO VERIFICADA: la tabla es de otra version del RTS (Tools/Linux/espejos_rts.py --guardar)"; return filas; }
+            for (int i = 2; i < lineas.Length; i++) if (lineas[i].Length > 0) filas.Add(lineas[i].Split('\t'));
+            if (filas.Count < MinimoDeEspejos) falla = $"{filas.Count} partidas de {MinimoDeEspejos}";
+            return filas;
+        }
+
+        [Coherencia("TOT-RTS-PARIDAD IA NORMAL contra IA NORMAL: ningun bando gana mas de lo que da el azar")]
+        static string RtsParidad()
+        {
+            var filas = Espejos(out var falla);
+            if (falla != null) return falla;
+            int n = filas.Count, azul = filas.FindAll(f => f[5] == "azul").Count;
+            // Intervalo de Wilson del 95 %: tiene que contener la mitad, y ademas el resultado no puede pasar de dos tercios.
+            double p = azul / (double)n, z = 1.96, den = 1 + z * z / n, centro = p + z * z / (2 * n), ancho = z * System.Math.Sqrt(p * (1 - p) / n + z * z / (4.0 * n * n));
+            double bajo = (centro - ancho) / den, alto = (centro + ancho) / den;
+            Debug.Log($"[RTS] espejos: azul {azul} de {n} ({p:0%}, {bajo:0%} a {alto:0%})");
+            return bajo <= 0.5 && alto >= 0.5 && p >= 1 / 3.0 && p <= 2 / 3.0 ? null : $"azul gana {azul} de {n} ({bajo:0%} a {alto:0%})";
+        }
+
+        // A04-02: el rival NORMAL perdia o empataba sin haber atacado nunca, y una de cada cinco partidas se cortaba por tiempo.
+        [Coherencia("TOT-RTS-RIVAL el rival NORMAL ataca en todas las partidas, a tiempo, y las partidas se definen en la base")]
+        static List<string> RtsRival()
+        {
+            var filas = Espejos(out var falla);
+            if (falla != null) return new List<string> { falla };
+            var f = new List<string>();
+            float tope = PerfilDeIA.Todos[1].PrimerAtaque + RtsIA.EsperaMaximaDeOla + 5f;
+            int tarde = filas.FindAll(x => x[9] == "0" || float.Parse(x[11], System.Globalization.CultureInfo.InvariantCulture) > tope).Count;
+            int porPuntos = filas.FindAll(x => x[7] == "puntos").Count, conErrores = filas.FindAll(x => x[14] != "0").Count;
+            if (tarde > 0) f.Add($"en {tarde} de {filas.Count} el rojo no ataco antes de los {tope:0} s");
+            if (porPuntos * 10 > filas.Count) f.Add($"{porPuntos} de {filas.Count} partidas llegan al tope de tiempo");
+            if (conErrores > 0) f.Add($"{conErrores} partidas con errores");
+            return f;
         }
 
         // Partida en edicion (sin fisica ni IA de soldados): economia, obra, produccion, niebla, torreta del arbol y final.
