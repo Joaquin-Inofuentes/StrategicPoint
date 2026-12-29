@@ -19,7 +19,8 @@ coh_falla	TOT-DDA-CAMBIO	sub02	18240cd1
 # Ojo (A16-03): dda_campana.tsv y dda.md se midieron con los bots anteriores a 18240cd1 y no se rehicieron.
 # Nota: TOT-DDA-JUSTA salio de la lista por un cambio del calibrador (releva al caer y juega hasta 600 s), no de conducta (A15).
 #
-# --- Campana jugada por pilotos (sub17, A02-66) ---
+# TOT-HIS-CAMPANA salio de la lista el 29/12: 12 de 12 capitulos ganados. Su registro lleva la huella del codigo de los capitulos: si ese
+# codigo cambia, hay que volver a correr JugarCampana (unos 25 min) o la prueba vuelve a rojo.
 #
 # --- Basura por cuadro: el tope del plan es 0 B de los sistemas nuevos (no alcanzado) ---
 # Desde f41ae561 (sub06, A13-07) se cuentan tambien Vida, Mil, Galerias, Campana y Tropa. Valores de la tabla medida en 57d5ef12.
