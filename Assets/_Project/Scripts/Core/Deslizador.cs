@@ -23,6 +23,8 @@ namespace SP.Core
         // se traba en vez de deslizar.
         public const float Piel = 0.03f;
 
+        public const float SolapeMaximo = 3f;
+
         // Cuantas veces se reproyecta el movimiento restante al chocar.
         // 1 alcanza para una pared, 2 para una esquina; la tercera es el
         // caso raro de quedar encajado entre tres caras.
@@ -142,6 +144,8 @@ namespace SP.Core
                                                 out var dir, out float dist))
                     continue;
 
+                // Salir de tan adentro no es despegarse de una pared, es teletransportarse (y puede dejar del otro lado del muro del mapa).
+                if (dist > SolapeMaximo) continue;
                 dir.y = 0f;
                 if (dir.sqrMagnitude < 0.000001f) continue;
                 empuje += dir.normalized * (dist + Piel);

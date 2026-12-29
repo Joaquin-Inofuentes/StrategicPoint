@@ -243,7 +243,7 @@ namespace SP.Dominio
             if (p.Tipo != TipoDeCompra.Mortero) Despachar(u, p.Destino);   // es fijo: nace donde se va a quedar
             if (Application.isPlaying)
             {
-                if (u.Soldado != null) { UnitLabelView.Registrar(u.Soldado.transform); RevivePromptView.Registrar(u.Soldado); }
+                UnitLabelView.Registrar(u.Soldado); UnitLabelView.Registrar(u.Vehiculo); RevivePromptView.Registrar(u.Soldado);
                 // CB-35 pone el humo y el sonido; torreta y blindado ya lo pidieron por su cuenta.
                 if (u.Soldado != null) CB35_Refuerzos.Entregar(u.Soldado.transform.position, TipoDeRefuerzo.Soldados, p.Bando);
                 else if (p.Tipo == TipoDeCompra.VehiculoLigero || p.Tipo == TipoDeCompra.LigeroReforzado) CB35_Refuerzos.Entregar(u.Vehiculo.transform.position, TipoDeRefuerzo.VehiculoLigero, p.Bando);

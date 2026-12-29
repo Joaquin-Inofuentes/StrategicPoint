@@ -81,7 +81,7 @@ namespace SP.Operacion
         static GameObject Pieza(Transform padre, PrimitiveType tipo, string nombre, Vector3 pos, Vector3 escala, Quaternion rot, Material m)
         {
             var g = GameObject.CreatePrimitive(tipo); g.name = nombre;
-            var col = g.GetComponent<Collider>(); if (col != null) Object.Destroy(col);
+            var col = g.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
             g.transform.SetParent(padre, false); g.transform.SetPositionAndRotation(pos, rot); g.transform.localScale = escala;
             var r = g.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             g.isStatic = true;

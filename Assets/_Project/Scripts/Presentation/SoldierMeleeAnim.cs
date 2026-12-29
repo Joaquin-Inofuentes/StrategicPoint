@@ -73,7 +73,7 @@ namespace SP.Presentation
             if (prefab != null)
             {
                 go = Instantiate(prefab, mano);
-                foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+                foreach (var col in go.GetComponentsInChildren<Collider>()) SP.Core.Decorado.SinColision(col);
                 var rs = go.GetComponentsInChildren<Renderer>();
                 if (rs.Length > 0)
                 {
@@ -86,7 +86,7 @@ namespace SP.Presentation
             else
             {
                 go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(go.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(go.GetComponent<Collider>());
                 go.transform.SetParent(mano, false);
                 go.transform.localScale = new Vector3(0.03f, 0.03f, LargoCuchillo);
                 matCuchillo = SafeMaterial.Create(new Color(0.85f, 0.88f, 0.92f));

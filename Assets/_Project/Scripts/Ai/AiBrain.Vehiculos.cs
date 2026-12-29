@@ -134,6 +134,21 @@ namespace SP.Ai
             return p;
         }
 
+        // Tirarle a un vehiculo corta el tick: el soldado no camina. Si en unos segundos no le baja la vida (blindado, tapado, muy lejos) lo
+        // deja un rato y sigue con su orden. Sin esto un solo vehiculo dejaba clavada a toda la tropa de una base (COH-CTF-04B).
+        public const float SegundosTirandoEnVano = 4f, SegundosSinMirarlo = 12f;
+        Vehicle vehiculoTirado; int vidaDelTirado; float tirandoEnVano;
+
+        bool TirarEnVano(Vehicle v, float dt)
+        {
+            if (v != vehiculoTirado || v.Health.Current < vidaDelTirado) { vehiculoTirado = v; vidaDelTirado = v.Health.Current; tirandoEnVano = 0f; return false; }
+            vidaDelTirado = v.Health.Current;
+            if ((tirandoEnVano += dt) < SegundosTirandoEnVano) return false;
+            tirandoEnVano = 0f; vehiculoTirado = null;
+            vehiculosDescartados[v] = Time.time + SegundosSinMirarlo;
+            return true;
+        }
+
         // Devuelve true si este tick lo uso en reaccionar/apuntar/disparar contra un vehiculo -- el
         // llamador corta el resto del tick de combate, mismo patron que TickGranadas.
         bool TickAtaqueAVehiculo(float dt)
@@ -163,6 +178,8 @@ namespace SP.Ai
             float alcanceDeTiro = self.Weapon != null && self.Weapon.CurrentWeaponKind == WeaponKind.Rocket ? CoheteMaximo : EffectiveAttackRange;
             if (dist > alcanceDeTiro) { RestaurarArmaTrasCohete(); return false; }
             if (!NavService.HayLineaDeTiro(self.transform.position, CentroDe(vehiculoAmenaza), self.transform, vehiculoAmenaza.transform)) return false;
+
+            if (!ordenado && hasOrder && TirarEnVano(vehiculoAmenaza, dt)) { vehiculoAmenaza = null; RestaurarArmaTrasCohete(); return false; }
 
             if (!deJugador) self.Motor.SetCrouching(true);
             self.Motor.LookTowards(vehiculoAmenaza.transform.position, dt);

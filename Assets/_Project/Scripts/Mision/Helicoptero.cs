@@ -221,7 +221,7 @@ namespace SP.Mision
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = nombre;
-            Destroy(go.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(go.GetComponent<Collider>());
             go.transform.SetParent(transform, false);
             go.transform.localPosition = posLocal;
             go.transform.localScale = Vector3.one * diametro;
@@ -245,7 +245,7 @@ namespace SP.Mision
             if (rotorPrincipal == null) return;
             disco = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             disco.name = "DiscoDelRotor";
-            Destroy(disco.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(disco.GetComponent<Collider>());
             disco.transform.SetParent(rotorPrincipal, false);
             disco.transform.localPosition = Vector3.zero;
             // Cilindro de 1 m de diametro por 2 de alto, aplastado: disco de 8,6 m.

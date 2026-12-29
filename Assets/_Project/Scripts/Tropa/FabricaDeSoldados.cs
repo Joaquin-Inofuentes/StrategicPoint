@@ -86,6 +86,23 @@ namespace SP.Tropa
             return s;
         }
 
+        // Solo el blanco: vida, bando y volumen, sin cuerpo humano, arma ni cerebro. Lo lleva adentro lo que tiene cuerpo y conducta propios (los
+        // infectados de Sal Negra) para que balas, mira, minimapa y conteos lo traten como a cualquier rival. 'pies' son los pies de quien lo lleva.
+        public static Soldier Anfitrion(Transform pies, string nombre, TeamId bando, int vida, CapsuleCollider forma)
+        {
+            var go = new GameObject(nombre);
+            go.transform.SetParent(pies, false);
+            go.transform.localPosition = Vector3.up * SoldierMotor.PivoteSobrePiso;
+            var c = go.AddComponent<CapsuleCollider>();
+            c.center = forma.center - Vector3.up * SoldierMotor.PivoteSobrePiso; c.height = forma.height; c.radius = forma.radius;
+            go.AddComponent<Health>();
+            var s = go.AddComponent<Soldier>();
+            s.Configure(nombre, bando, RoleType.Enemy, vida);
+            s.Bootstrap();
+            Creados++;
+            return s;
+        }
+
         // Aspecto, arsenal, granadas y velocidad de la clase. Sin clase, el soldado queda como lo deje SoldierLook por su nombre.
         public static void Equipar(Soldier s, bool mismasArmas = false)
         {

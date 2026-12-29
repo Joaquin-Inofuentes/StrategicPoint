@@ -4,7 +4,7 @@ using SP.Campana;
 namespace SP.Red
 {
     // Misiones que se pueden jugar en cooperativo sobre la misma SesionEnRed que usan los modos de zombis. En Empezar: 1-7 capitulos de
-    // Sal Negra, 101-103 olas, 201-205 misiones clasicas, 301 en adelante las de La Libreta y 401 en adelante los modos. Sumar una mision es sumar un dato: la
+    // Sal Negra, 101-103 olas, 201-205 misiones clasicas, 301 en adelante las de La Libreta y 401 en adelante los modos (410 a 413: olas con tu escuadra). Sumar una mision es sumar un dato: la
     // replica (CoopDeCampana) no sabe de niveles.
     public static class CampanaEnRed
     {
@@ -29,10 +29,10 @@ namespace SP.Red
             ("RTS DUELO · VALLE PARTIDO", SP.Rts.RtsDirector.Escena),
             ("RTS DUELO · CANTERA ROJA", SP.Rts.RtsDirector.Escena),
             ("CRUCE DE VIAS (MOBA)", SP.Moba.JuegoMoba.Escena),
-            ("SUPERVIVENCIA · " + SP.Horda.HordaActiva.Titulos[0], SP.Horda.HordaActiva.Mapas[0]),
-            ("SUPERVIVENCIA · " + SP.Horda.HordaActiva.Titulos[1], SP.Horda.HordaActiva.Mapas[1]),
-            ("SUPERVIVENCIA · " + SP.Horda.HordaActiva.Titulos[2], SP.Horda.HordaActiva.Mapas[2]),
-            ("SUPERVIVENCIA · " + SP.Horda.HordaActiva.Titulos[3], SP.Horda.HordaActiva.Mapas[3]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[0], SP.Horda.HordaActiva.Mapas[0]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[1], SP.Horda.HordaActiva.Mapas[1]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[2], SP.Horda.HordaActiva.Mapas[2]),
+            ("OLAS CON TU ESCUADRA · " + SP.Horda.HordaActiva.Titulos[3], SP.Horda.HordaActiva.Mapas[3]),
         };
 
         public static int Cantidad => clasicas.Length + Libreta.Misiones.Count + modos.Length;
@@ -52,9 +52,11 @@ namespace SP.Red
         public static bool EsDuelo(int partida) => partida >= PrimerDuelo && partida < PrimerDuelo + 2;
         public static bool EsModo(int partida) => partida >= PrimerModo && partida < PrimerModo + modos.Length;
         public static MisionDeActo Mision(int partida) => Libreta.Por(partida - PrimeraDeLibreta);
-        public static bool Valida(int partida) => EsClasica(partida) || EsModo(partida) || Mision(partida) != null;
-        public static string Titulo(int partida) => EsClasica(partida) ? clasicas[partida - Primera].titulo : EsModo(partida) ? modos[partida - PrimerModo].titulo : Mision(partida).Titulo;
-        public static string Escena(int partida) => EsClasica(partida) ? clasicas[partida - Primera].escena : EsModo(partida) ? modos[partida - PrimerModo].escena : Mision(partida).Mapa;
+        // Sal Negra con la escuadra: el numero de partida es el del capitulo.
+        public static bool EsSalNegra(int partida) => partida >= 1 && partida <= SP.Zombis.ModoZombi.CantidadDeCapitulos;
+        public static bool Valida(int partida) => EsSalNegra(partida) || EsClasica(partida) || EsModo(partida) || Mision(partida) != null;
+        public static string Titulo(int partida) => EsSalNegra(partida) ? "SAL NEGRA · " + SP.Zombis.MenuZombi.Titulos[partida - 1] : EsClasica(partida) ? clasicas[partida - Primera].titulo : EsModo(partida) ? modos[partida - PrimerModo].titulo : Mision(partida).Titulo;
+        public static string Escena(int partida) => EsSalNegra(partida) ? SP.Zombis.ModoZombi.Escena(partida) : EsClasica(partida) ? clasicas[partida - Primera].escena : EsModo(partida) ? modos[partida - PrimerModo].escena : Mision(partida).Mapa;
 
         public static bool EnCurso => Sesion.Red != null && Valida(Sesion.Red.Capitulo);
         public static bool SoyInvitado => Sesion.EnRed && !Sesion.TengoAutoridad;

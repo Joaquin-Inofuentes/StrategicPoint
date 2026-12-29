@@ -26,6 +26,20 @@ namespace SP.Operacion
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { todas.Clear(); SoldadosEnRampa = 0; frameDeLaLista = frameDelConteo = -1; vivos.Clear(); }
 
+        // Marca como cuesta una caja inclinada: toma de su cara de arriba donde empieza, donde termina y el ancho.
+        public static RampaCaminable Marcar(BoxCollider caja)
+        {
+            var t = caja.transform;
+            Vector3 P(float z) => t.TransformPoint(caja.center + new Vector3(0f, caja.size.y * 0.5f, caja.size.z * z));
+            Vector3 a = P(-0.5f), b = P(0.5f);
+            if (a.y > b.y) (a, b) = (b, a);
+            if (!caja.TryGetComponent<RampaCaminable>(out var r)) r = caja.gameObject.AddComponent<RampaCaminable>();
+            r.abajo = a; r.arriba = b; r.alturaInicial = a.y; r.alturaDelFinal = b.y;
+            r.anchoMedio = caja.size.x * t.lossyScale.x * 0.5f;
+            if (!todas.Contains(r)) todas.Add(r);
+            return r;
+        }
+
         void OnEnable() { if (!todas.Contains(this)) todas.Add(this); }
         void OnDisable() { todas.Remove(this); }
 

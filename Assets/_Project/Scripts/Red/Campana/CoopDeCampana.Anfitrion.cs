@@ -34,7 +34,7 @@ namespace SP.Red
             public bool ConLugar, Usando;
             public byte Correccion;          // el invitado la devuelve: hasta entonces sus posiciones no valen
             public Vector3 Puesto;           // donde lo dejo el ultimo cuadro: si cambio, lo movio la mision
-            public float UltimoTiro, Margen, RelojDeRevivir, SinSoldado;
+            public float UltimoTiro, Margen, RelojDeRevivir, SinSoldado, Arrastre;
             public Vehicle Abordo, Maneja;   // donde va montado y, si maneja, a donde lo lleva su maquina
             public Vector3 VehiculoA;
             public Quaternion VehiculoGiro;
@@ -269,6 +269,13 @@ namespace SP.Red
                 if (i.Abordo != null) { SoltarVehiculo(i); i.Correccion++; i.ConLugar = false; i.Puesto = s.transform.position; i.AvisarLugar = true; }
                 if (!s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
                 var t = s.transform;
+                // Atado (lo arrastra un infectado): su maquina no decide donde esta.
+                if (s.Motor.Atado)
+                {
+                    i.ConLugar = false; i.Puesto = t.position; i.Arrastre += dt;
+                    if (i.Arrastre >= 0.15f) { i.Arrastre = 0f; i.Correccion++; MandarLugar(j, i); }
+                    continue;
+                }
                 // La mision lo teletransporto (cambio de fase, punto de control): manda el anfitrion.
                 bool loMovieron = (t.position - i.Puesto).sqrMagnitude > SaltoTolerado * SaltoTolerado;
                 bool imposible = i.ConLugar && (i.Lugar - t.position).sqrMagnitude > 144f;
@@ -299,6 +306,7 @@ namespace SP.Red
         static readonly Collider[] cerca = new Collider[48];
         void Usar(Soldier s, float dt)
         {
+            if (SP.Zombis.SalNegraDirector.Activo != null) { SP.Zombis.SalNegraDirector.Activo.UsaOtro(s); return; }
             int n = Physics.OverlapSphereNonAlloc(s.transform.position, RadioDeUso, cerca, ~0, QueryTriggerInteraction.Collide);
             for (int k = 0; k < n; k++)
             {
@@ -378,7 +386,7 @@ namespace SP.Red
             }
             var todos = ActorRegistry.All;
             for (int k = 0; k < todos.Count; k++)
-                if (todos[k] != null && !porCuerpo.ContainsKey(todos[k].transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = todos[k].transform, Soldado = todos[k] }));
+                if (todos[k] != null && !porCuerpo.ContainsKey(todos[k].transform) && SP.Zombis.Infectado.De(todos[k]) == null /* los del capitulo van en su foto */) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = todos[k].transform, Soldado = todos[k] }));
             var vehiculos = WorldSystemsRegistry.Vehicles;
             for (int k = 0; k < vehiculos.Count; k++)
                 if (vehiculos[k] != null && !porCuerpo.ContainsKey(vehiculos[k].transform)) (nuevos ??= new List<Cuerpo>()).Add(Alta(new Cuerpo { T = vehiculos[k].transform, Vehiculo = vehiculos[k] }));

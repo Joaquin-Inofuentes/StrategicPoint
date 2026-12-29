@@ -55,8 +55,11 @@ namespace SP.Zombis
                 {
                     if (nivel.Objetivo(yo, out var destino, out bool usarlo, out float radio, out bool sostener, out Vector3 mirarA))
                     {
+                        // El que hace de persona se mueve con el cuerpo de la campana: con 1,3 m frenaba 10 cm afuera del alcance de la puerta.
+                        if (SinAtajos && nivel.Fase == FaseDelNivel.Refugio) radio = Mathf.Min(radio, 1f);
                         if (Vector3.Distance(Plano(destino), Plano(pos)) > radio) { meta = destino; moverse = cerca > 5f || blanco is InfectadoMojon; }
-                        else if (usarlo && (cerca > 2f || blanco is InfectadoMojon)) { usar = true; mantener = sostener; mira = mirarA; }
+                        else if (usarlo && (cerca > 2f || blanco is InfectadoMojon || nivel.Fase == FaseDelNivel.Refugio))   // apretados contra la puerta no se la abria nunca
+                            { usar = true; mantener = sostener; mira = mirarA; }
                     }
                 }
                 else if (nivel.ObjetivoDeAyudante(yo, out var puesto, out float cercaDe, out Vector3 haciaDonde))
@@ -80,7 +83,7 @@ namespace SP.Zombis
                     }
                 }
                 // Con un bulto en las manos no se puede curar: antes se quedaba parado intentandolo y el capitulo 6 no terminaba.
-                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 7f && !usar && !yo.Cargando) { c.Habilidad = true; moverse = false; }
+                if (yo.Botiquines > 0 && yo.Salud.Current < yo.Salud.MaxHealth / 2 && cerca > 7f && !usar && !yo.Cargando) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 

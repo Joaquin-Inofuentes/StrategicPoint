@@ -411,7 +411,7 @@ namespace SP.Core
                 var col = marca.GetComponent<Collider>();
                 if (col != null)
                 {
-                    if (Application.isPlaying) Object.Destroy(col);
+                    if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                     else Object.DestroyImmediate(col);
                 }
                 marca.transform.SetParent(root, false);

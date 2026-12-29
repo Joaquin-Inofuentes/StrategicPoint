@@ -40,6 +40,85 @@ namespace SP.EditorTools
 
         static List<Soldier> HorPropios() => ActorRegistry.All.Where(s => s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.Health.IsAlive).ToList();
 
+        // En cooperativo el invitado copia la partida: mismas olas, mismos avisos, y ve cuantos faltan sin tener la cola.
+        [Coherencia("HOR-RED-01")]
+        static List<string> HorRed()
+        {
+            var f = new List<string>();
+            var a = new PartidaDeHorda(4); var b = new PartidaDeHorda(4);
+            int empezadas = 0, superadas = 0, terminadas = 0;
+            b.Empezo += o => empezadas = o; b.Supero += (o, p) => superadas = o; b.Termino += () => terminadas++;
+            void Copiar()
+            {
+                var datos = Volcar(a.Escribir);
+                using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(datos));
+                b.Leer(r);
+                if (r.BaseStream.Position != datos.Length) f.Add("sobran bytes");
+                if (b.Ola != a.Ola || b.Fase != a.Fase || b.Faltan != a.Faltan || b.Bajas != a.Bajas) f.Add($"copia distinta: ola {b.Ola} de {a.Ola}, faltan {b.Faltan} de {a.Faltan}");
+            }
+            a.LlamarYa(); int vivos = 0;
+            for (int i = 0; i < 40; i++) if (a.Tick(0.2f, vivos, 3, false).HasValue) vivos++;
+            Copiar();
+            if (empezadas != 1 || b.Faltan == 0) f.Add($"no se entero de la ola: {empezadas}, faltan {b.Faltan}");
+            for (int i = 0; i < 4000 && a.Superadas == 0; i++) { if (a.Tick(0.2f, vivos, 3, false).HasValue) vivos++; else if (vivos > 0) { vivos--; a.AnotarBaja(); } }
+            Copiar(); Copiar();
+            if (superadas != 1) f.Add("no se entero de que se supero");
+            for (int i = 0; i < 30; i++) a.Tick(0.2f, 0, 0, false);
+            Copiar(); Copiar();
+            if (terminadas != 1) f.Add($"el final le llego {terminadas} veces");
+            return f;
+        }
+
+        // El Anzuelo arrastra y el Zancudo salta: la presa no camina ni tira, un companero la suelta pegandoles, y solo tambien se termina.
+        [Coherencia("HOR-AGARRE-01")]
+        static List<string> HorAgarre()
+        {
+            var f = new List<string>();
+            HordaDirector d = null;
+            try
+            {
+                d = HorMontar();
+                var yo = HorPropios()[0];
+                foreach (var otro in HorPropios()) if (otro != yo) otro.gameObject.SetActive(false);
+                foreach (var especie in new[] { EspecieDeInfectado.Anzuelo, EspecieDeInfectado.Zancudo })
+                {
+                    yo.Health.Initialize(yo.Id, 5000);
+                    float lejos = especie == EspecieDeInfectado.Anzuelo ? 9f : 7f;
+                    Vector3? sitio = null;
+                    for (int a = 0; a < 360 && sitio == null; a += 15)
+                    {
+                        var p = yo.transform.position + Quaternion.Euler(0f, a, 0f) * Vector3.forward * lejos;
+                        if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 1f, UnityEngine.AI.NavMesh.AllAreas) && SP.Enemigos.KitDeEnemigo.LineaLibre(h.position + Vector3.up * 1.4f, yo.transform.position)) sitio = h.position;
+                    }
+                    if (sitio == null || !d.Aparecer(especie, sitio.Value)) { f.Add(especie + ": no nace"); continue; }
+                    var z = ActorRegistry.All.Select(s => s != null ? s.GetComponent<EnemigoInfectado>() : null).Last(x => x != null && x.Especie == especie);
+                    EnemigoInfectado aviso = null; z.AlAgarrar = (q, p) => aviso = q;
+                    void Correr(float s, System.Func<bool> hasta) { for (float t = 0f; t < s && !hasta(); t += 0.05f) { z.Tick(0.05f); Physics.SyncTransforms(); } }
+                    Correr(8f, () => z.Presa != null);
+                    if (z.Presa != yo || aviso != z) { f.Add($"{especie}: en 8 s no agarra (a {Vector3.Distance(z.transform.position, yo.transform.position):0.0} m)"); z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f); continue; }
+                    if (yo.Motor.MoveSpeed != 0f || yo.Weapon.TryFire(yo.transform.position + Vector3.up, Vector3.forward)) f.Add(especie + ": la presa camina o tira");
+                    float antes = Vector3.Distance(z.transform.position, yo.transform.position); int vida = yo.Health.Current;
+                    Correr(1.5f, () => false);
+                    if (especie == EspecieDeInfectado.Anzuelo && Vector3.Distance(z.transform.position, yo.transform.position) > antes - 1.5f) f.Add("el Anzuelo no arrastra");
+                    if (yo.Health.Current >= vida) f.Add(especie + ": no lastima");
+                    z.Soldado.Health.TakeDamage(EnemigoInfectado.DanoParaSoltar + 5, -1); z.Tick(0.05f);
+                    if (z.Presa != null || yo.Motor.MoveSpeed <= 0f || yo.Weapon.Trabada) f.Add(especie + ": pegandole no la suelta");
+                    z.Agarrar(yo); Correr(EnemigoInfectado.SegundosDeAgarre + 1f, () => z.Presa == null);
+                    if (z.Presa != null) f.Add(especie + ": estando solo no te suelta nunca");
+                    z.Agarrar(yo); z.Soldado.Health.TakeDamage(9999, yo.Id); z.Tick(0.05f);
+                    if (yo.Motor.MoveSpeed <= 0f || yo.Weapon.Trabada) f.Add(especie + ": muerto, sigue agarrando");
+                }
+                // Mareas: cada cinco olas cambia lo que trae.
+                var azar = new System.Random(2);
+                int Campaneros(Marea m) => PartidaDeHorda.Tanda(12, 3, azar, m).Count(e => e == EspecieDeInfectado.Campanero);
+                if (Campaneros(Marea.Campaneros) <= Campaneros(Marea.Ninguna)) f.Add("la marea de campaneros trae los mismos");
+                if (CatalogoDeInfectados.VidaEnLaOla(EspecieDeInfectado.Salado, 12, 3, Marea.Salmuera) <= CatalogoDeInfectados.VidaEnLaOla(EspecieDeInfectado.Salado, 12, 3)) f.Add("la salmuera no los endurece");
+                for (int ola = 6; ola <= 25; ola++) if (HordaDirector.NombreDe(d.Partida.MareaDe(ola)).Length == 0) f.Add("ola " + ola + " sin marea");
+            }
+            finally { HorCerrar(d); }
+            return f;
+        }
+
         // Las reglas solas: crecen, traen lo nuevo cuando corresponde, no se cuelgan y terminan cuando no queda nadie.
         [Coherencia("HOR-REGLAS-01")]
         static List<string> HorReglas()

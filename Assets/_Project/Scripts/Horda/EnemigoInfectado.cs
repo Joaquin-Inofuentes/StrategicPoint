@@ -12,7 +12,7 @@ namespace SP.Horda
 {
     // Un infectado es un soldado enemigo con otro cuerpo y otra cabeza, como el Fogonero o el Dron: las balas, las granadas, el cuchillo, la
     // mira de tus aliados, el minimapa y los conteos de la campana lo tratan igual que a cualquier rival.
-    public sealed class EnemigoInfectado : EnemigoDeCampo
+    public sealed partial class EnemigoInfectado : EnemigoDeCampo
     {
         public const string Prefijo = "Infectado";
         public const float Vista = 400f, RadioDelEstallido = 4.2f, Separacion = 0.95f, SegundosEntreGritos = 14f, DistanciaDeGrito = 24f, SegundosDeGrito = 1.6f;
@@ -50,8 +50,21 @@ namespace SP.Horda
             return e;
         }
 
+        // Alta comun de las olas y de la campaña.
+        public static EnemigoInfectado Nacer(GameObject prefab, Transform padre, string nombre, EspecieDeInfectado especie, int vidaFinal, Vector3 punto, Vector3 hacia)
+        {
+            var s = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
+            {
+                Prefab = prefab, Padre = padre, Nombre = nombre, Bando = TeamId.Enemy, Rol = RoleType.Enemy, Vida = CatalogoDeInfectados.De(especie).Vida, Punto = punto,
+                Rumbo = Quaternion.LookRotation(hacia.sqrMagnitude > 0.01f ? hacia.normalized : Vector3.forward), RadioDeMalla = 4f,
+            });
+            var i = Aplicar(s, especie, vidaFinal);
+            if (i == null) SP.Tropa.FabricaDeSoldados.Retirar(s);
+            return i;
+        }
+
         void OnEnable() { if (!activos.Contains(this)) activos.Add(this); }
-        void OnDisable() => activos.Remove(this);
+        void OnDisable() { activos.Remove(this); Soltar(); }
 
         protected override void ConstruirModelo(Transform raiz)
         {
@@ -70,6 +83,7 @@ namespace SP.Horda
                 KitDeEnemigo.Pieza(cuerpo.Torso, "Campana", MallaProcedural.TroncoDeCono(0.16f, 0.07f, 0.24f, 10), KitDeEnemigo.Metal, new Vector3(0f, 0.3f, 0.2f));
             if (f.Especie == EspecieDeInfectado.Odre)
                 KitDeEnemigo.Pieza(cuerpo.Torso, "Bolsa", MallaProcedural.Capsula(0.24f, 0.55f, 10), KitDeEnemigo.Luz(new Color(0.65f, 0.8f, 0.2f)), new Vector3(0f, 0.3f, 0.14f));
+            if (f.Especie == EspecieDeInfectado.Anzuelo) ArmarCable();
             if (f.Especie == EspecieDeInfectado.Coloso) Soldado.Health.CapasDeCabeza = CapasDelColoso;
         }
 
@@ -77,7 +91,8 @@ namespace SP.Horda
         protected override void Pensar(float dt)
         {
             espera -= dt; empujon -= dt;
-            Blanco = KitDeEnemigo.BuscarBlanco(transform.position, Vista);
+            if (Agarra && ConAgarre(dt)) return;
+            Blanco = KitDeEnemigo.BuscarBlanco(transform.position, Vista, false);
             if (Blanco == null) { CancelarAviso(); return; }
             var hacia = Blanco.transform.position - transform.position;
             float alto = Mathf.Abs(hacia.y); hacia.y = 0f;
@@ -143,6 +158,7 @@ namespace SP.Horda
         // El odre revienta: castiga a quien este cerca, propio o infectado.
         protected override void AlMorir()
         {
+            Soltar();
             if (Especie != EspecieDeInfectado.Odre) return;
             var centro = transform.position;
             var todos = ActorRegistry.All;
@@ -162,6 +178,7 @@ namespace SP.Horda
         protected override void Animar(float dt)
         {
             if (cuerpo == null) return;
+            AnimarAgarre();
             cuerpo.Caminar(transform.position, 0.15f, Reloj, dt);
             float golpe = Avisando ? Mathf.Clamp01((Reloj - InicioDelAviso) / KitDeEnemigo.AvisoMinimo) : 0f;
             for (int i = 0; i < 2; i++)

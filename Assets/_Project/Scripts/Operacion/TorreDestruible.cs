@@ -70,7 +70,7 @@ namespace SP.Operacion
             int capa = LayerMask.NameToLayer("Minimap"); if (capa < 0) capa = 8;
             silueta = GameObject.CreatePrimitive(PrimitiveType.Quad);
             silueta.name = "SiluetaDeTorre";
-            var col = silueta.GetComponent<Collider>(); if (col != null) Destroy(col);
+            var col = silueta.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
             silueta.layer = capa;
             silueta.transform.SetParent(transform, false);
             silueta.transform.position = new Vector3(transform.position.x, 41f, transform.position.z);

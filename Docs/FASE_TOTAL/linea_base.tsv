@@ -13,10 +13,6 @@ coh_falla	TOT-REN-BANDERA-CANTERA	sub13	f80c050b
 coh_falla	TOT-REN-BANDERA-RIO	sub13	f80c050b
 coh_falla	TOT-REN-RTS	sub15	f80c050b
 coh_falla	TOT-REN-MEDIANA	sub06	c86f4214
-# INESTABLE (no es un umbral sin alcanzar): COH-CTF-04B falla en algunas corridas porque una partida real de bandera se estanca
-# mas de 90 s sin novedades (visto en cantera; 1 de 2 corridas del coordinador en i53, y en las de sub13 con lados invertidos).
-# Es un defecto intermitente del modo; pasa a la unificacion (sesion OPUS). No se toca la prueba.
-coh_falla	COH-CTF-04B	unificacion-opus	e7ecb3fe
 # Desde f41ae561 (sub06, hallazgo A13-07) la basura por cuadro de "sistemas nuevos" cuenta tambien Vida, Mil, Galerias, Campana y Tropa,
 # y la tabla se re-midio entera en una sola maquina. No cambio el tope (0 B). Las diez que siguen pasaban porque esas carpetas no se contaban:
 # es basura que ya estaba. Duena provisoria sub29 (limpieza de basura de lo nuevo); Horda y Tropa son de la unificacion.

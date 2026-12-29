@@ -42,7 +42,7 @@ namespace SP.Presentation
             anillo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             anillo.name = "Anillo";
             var col = anillo.GetComponent<Collider>();
-            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
             anillo.transform.SetParent(transform, false);
             anillo.transform.localScale = new Vector3(radio, 0.02f, radio);
 

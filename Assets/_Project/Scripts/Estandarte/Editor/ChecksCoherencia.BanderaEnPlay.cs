@@ -93,7 +93,7 @@ namespace SP.EditorTools
             BanderaDirector.CapturasForzadas = CtfCapturas;
         }
 
-        static float ctfArranque;
+        static float ctfArranque, ctfVolcado = 60f;   // a los 60 s sin novedades deja escrito donde esta cada uno
 
         [InitializeOnLoadMethod]
         static void CtfEnganchar()
@@ -125,6 +125,8 @@ namespace SP.EditorTools
             var d = BanderaDirector.Activo;
             if (d == null || d.Partida == null || CtfGet("hecha") == n.ToString()) return;
             var p = d.Partida;
+            if (d.SequiaActual < 1f) ctfVolcado = 60f;
+            else if (d.SequiaActual > ctfVolcado) { ctfVolcado += 30f; PartidaDeBanderaAutomatica.Volcar(d, d.SegundosJugados); }
             if (p.Fase != FaseDeBandera.Terminada && d.SegundosJugados < CtfSegundosDeJuegoMaximos) return;
             var linea = string.Join(" ", new[]
             {

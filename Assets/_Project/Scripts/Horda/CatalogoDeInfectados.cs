@@ -5,7 +5,7 @@ using SP.Zombis.Olas;
 
 namespace SP.Horda
 {
-    public enum EspecieDeInfectado { Salado, Corredor, Odre, Campanero, Coloso }
+    public enum EspecieDeInfectado { Salado, Corredor, Odre, Campanero, Coloso, Anzuelo, Zancudo }
 
     // Una fila por infectado. Sumar uno es sumar una fila (y su conducta en EnemigoInfectado solo si hace algo nuevo).
     public sealed class FichaDeInfectado
@@ -31,15 +31,19 @@ namespace SP.Horda
                 Velocidad = 3f, Alcance = 1.6f, Escala = 1.08f, Ancho = 0.32f, Piel = new Color(0.58f, 0.62f, 0.72f), Ropa = new Color(0.20f, 0.17f, 0.32f) },
             new FichaDeInfectado { Especie = EspecieDeInfectado.Coloso, Nombre = "Coloso", Truco = "Cada cinco olas. Aguanta tres tiros a la cabeza.", Vida = 1200, Dano = 48, Paga = 80, DesdeOla = FormulaDeOlas.CadaCuantoJefe,
                 Velocidad = 2.3f, Alcance = 2.6f, Escala = 1.65f, Ancho = 0.52f, Panza = 0.25f, Piel = new Color(0.50f, 0.44f, 0.40f), Ropa = new Color(0.16f, 0.18f, 0.16f) },
+            new FichaDeInfectado { Especie = EspecieDeInfectado.Anzuelo, Nombre = "Anzuelo", Truco = "Tira un cable y te arrastra: que un companero le pegue.", Vida = 130, Dano = 7, Paga = 10, DesdeOla = 6,
+                Velocidad = 2.8f, Alcance = 1.6f, Escala = 1.06f, Ancho = 0.44f, Piel = new Color(0.50f, 0.52f, 0.58f), Ropa = new Color(0.16f, 0.24f, 0.20f) },
+            new FichaDeInfectado { Especie = EspecieDeInfectado.Zancudo, Nombre = "Zancudo", Truco = "Salta encima y no te deja mover: que un companero le pegue.", Vida = 95, Dano = 9, Paga = 10, DesdeOla = 7,
+                Velocidad = 4.4f, Alcance = 1.5f, Escala = 1.02f, Ancho = 0.30f, Piel = new Color(0.64f, 0.58f, 0.44f), Ropa = new Color(0.24f, 0.20f, 0.10f) },
         };
 
         public static IReadOnlyList<FichaDeInfectado> Todas => fichas;
         public static FichaDeInfectado De(EspecieDeInfectado e) => fichas[(int)e];
 
-        public static int VidaEnLaOla(EspecieDeInfectado e, int ola, int equipo)
+        public static int VidaEnLaOla(EspecieDeInfectado e, int ola, int equipo, Marea marea = Marea.Ninguna)
         {
             if (e == EspecieDeInfectado.Coloso) return Mathf.RoundToInt(Math.Max(De(e).Vida, FormulaDeOlas.SaludDelJefe(ola, equipo)) * PartidaDeHorda.Dureza(ola));
-            return Mathf.RoundToInt(De(e).Vida * PartidaDeHorda.Dureza(ola) * FormulaDeOlas.Salud(ola, equipo, Marea.Ninguna) / (float)FormulaDeOlas.Salud(1, equipo, Marea.Ninguna));
+            return Mathf.RoundToInt(De(e).Vida * PartidaDeHorda.Dureza(ola) * FormulaDeOlas.Salud(ola, equipo, marea) / (float)FormulaDeOlas.Salud(1, equipo, Marea.Ninguna));
         }
     }
 }

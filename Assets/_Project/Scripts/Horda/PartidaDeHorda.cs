@@ -25,14 +25,18 @@ namespace SP.Horda
         public float Reloj { get; private set; } = SegundosDePreparacion;
         public float Transcurrido { get; private set; }
         public int Vivos { get; private set; }
-        public int Faltan => copiada ? faltan : porSalir.Count + Vivos;
-        bool copiada; int faltan;
+        public int Faltan => faltanAfuera > 0 ? faltanAfuera : porSalir.Count + Vivos;
 
         public event Action<int> Empezo;              // ola
         public event Action<int, int> Supero;         // ola, premio
         public event Action Termino;
 
-        public PartidaDeHorda(int semilla) { azar = new System.Random(semilla); }
+        readonly int semilla;
+        public PartidaDeHorda(int semilla) { this.semilla = semilla; azar = new System.Random(semilla); }
+
+        // Lo que cambia en la ola en curso (o en la que viene): niebla, mas campaneros, bajas que pagan la mitad o infectados mas duros.
+        public Marea Marea { get; private set; }
+        public Marea MareaDe(int ola) => FormulaDeOlas.MareaDe(ola, semilla);
 
         public static int Premio(int ola) => PremioBase + PremioPorOla * ola;
 
@@ -45,31 +49,21 @@ namespace SP.Horda
         public static float Prisa(int ola) => FormulaDeOlas.Prisa(Math.Max(1, ola)) / FormulaDeOlas.Prisa(1);
 
         // Lo que trae una ola: comunes, corredores desde la 2, odres desde la 3, campaneros desde la 4 y el coloso cada cinco.
-        public static List<EspecieDeInfectado> Tanda(int ola, int equipo, System.Random azar)
+        public static List<EspecieDeInfectado> Tanda(int ola, int equipo, System.Random azar, Marea marea = Marea.Ninguna)
         {
             var l = new List<EspecieDeInfectado>();
             int total = Math.Max(4, FormulaDeOlas.Cantidad(ola, equipo));
-            int odres = FormulaDeOlas.Odres(ola), campaneros = ola < CatalogoDeInfectados.De(EspecieDeInfectado.Campanero).DesdeOla ? 0 : 1 + (ola - 4) / 4;
+            int odres = FormulaDeOlas.Odres(ola), campaneros = ola < CatalogoDeInfectados.De(EspecieDeInfectado.Campanero).DesdeOla ? 0 : 1 + (ola - 4) / 4 + (marea == Marea.Campaneros ? 2 : 0);
             int corredores = ola < 2 ? 0 : Math.Min(total / 2, total * (15 + 3 * ola) / 100);
             for (int i = 0; i < odres; i++) l.Add(EspecieDeInfectado.Odre);
             for (int i = 0; i < campaneros; i++) l.Add(EspecieDeInfectado.Campanero);
+            foreach (var e in new[] { EspecieDeInfectado.Anzuelo, EspecieDeInfectado.Zancudo })
+                for (int i = CatalogoDeInfectados.De(e).DesdeOla; i <= ola; i += 4) l.Add(e);
             for (int i = 0; i < corredores; i++) l.Add(EspecieDeInfectado.Corredor);
             while (l.Count < total) l.Add(EspecieDeInfectado.Salado);
             for (int i = l.Count - 1; i > 0; i--) { int k = azar.Next(i + 1); (l[i], l[k]) = (l[k], l[i]); }
             if (FormulaDeOlas.HayJefe(ola)) l.Insert(Math.Min(4, l.Count), EspecieDeInfectado.Coloso);   // no abre la ola: deja verlo llegar
             return l;
-        }
-
-        // En red: lo que se muestra. El que copia no decide nada.
-        public void Escribir(System.IO.BinaryWriter w)
-        {
-            w.Write((byte)Fase); w.Write((ushort)Ola); w.Write((ushort)Superadas); w.Write((ushort)Bajas); w.Write((ushort)Math.Ceiling(Math.Max(0f, Reloj))); w.Write((ushort)Math.Min(65535f, Transcurrido)); w.Write((ushort)Vivos); w.Write((ushort)Faltan);
-        }
-
-        public void Leer(System.IO.BinaryReader r)
-        {
-            Fase = (FaseDeHorda)r.ReadByte(); Ola = r.ReadUInt16(); Superadas = r.ReadUInt16(); Bajas = r.ReadUInt16(); Reloj = r.ReadUInt16(); Transcurrido = r.ReadUInt16(); Vivos = r.ReadUInt16(); faltan = r.ReadUInt16();
-            copiada = true;
         }
 
         // No hace falta esperar: con todo comprado se llama la ola.
@@ -92,9 +86,9 @@ namespace SP.Horda
             {
                 Reloj -= dt;
                 if (Reloj > 0f) return null;
-                Ola++;
+                Ola++; Marea = MareaDe(Ola);
                 porSalir.Clear();
-                porSalir.AddRange(Tanda(Ola, Math.Max(1, Math.Min(4, propiosVivos)), azar));
+                porSalir.AddRange(Tanda(Ola, Math.Max(1, Math.Min(4, propiosVivos)), azar, Marea));
                 proximo = 0f; sinNovedad = 0f; vivosAntes = 0;
                 Fase = FaseDeHorda.Ola;
                 Empezo?.Invoke(Ola);
@@ -108,6 +102,25 @@ namespace SP.Horda
             proximo = FormulaDeOlas.Intervalo(Ola);
             var sale = porSalir[0]; porSalir.RemoveAt(0);
             return sale;
+        }
+
+        // ------------------------------------------------------------ en red: el invitado copia y se entera de lo que cambio
+        int faltanAfuera;
+        public void Escribir(System.IO.BinaryWriter w)
+        {
+            w.Write((byte)Fase); w.Write((byte)Marea); w.Write((ushort)Ola); w.Write((ushort)Superadas); w.Write((ushort)Math.Min(ushort.MaxValue, Bajas));
+            w.Write((byte)Math.Max(0, Math.Min(255, (int)Math.Ceiling(Reloj)))); w.Write((ushort)Math.Max(0, Faltan)); w.Write((ushort)Transcurrido);
+        }
+
+        public void Leer(System.IO.BinaryReader r)
+        {
+            var fase = (FaseDeHorda)r.ReadByte(); Marea = (Marea)r.ReadByte(); int ola = r.ReadUInt16(), superadas = r.ReadUInt16();
+            Bajas = r.ReadUInt16(); Reloj = r.ReadByte(); faltanAfuera = r.ReadUInt16(); Transcurrido = r.ReadUInt16();
+            bool empezo = ola > Ola, supero = superadas > Superadas, termino = fase == FaseDeHorda.Terminada && Fase != fase;
+            Fase = fase; Ola = ola; Superadas = superadas; Vivos = 0; porSalir.Clear();
+            if (supero) Supero?.Invoke(superadas, Premio(superadas));
+            if (empezo) Empezo?.Invoke(ola);
+            if (termino) Termino?.Invoke();
         }
 
         // Un infectado que no pudo nacer vuelve a la cola.

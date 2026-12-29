@@ -189,7 +189,7 @@ namespace SP.Zombis
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
-                s.GetComponent<CuerpoDeSuperviviente>().Mostrar(s.Vivo);
+                s.Mostrar(s.Vivo);
                 Actor(i, new Vector3(-3.6f + 1.9f * i + (i > 1 ? 1.2f : 0f), 17.55f, 89.2f), toma >= 3 ? 0f : 180f + (i - 1.5f) * 18f);
             }
             Vera.Poner(new Vector3(0.2f, 16.5f, 88.6f), toma >= 3 ? 0f : 180f, toma == 0 ? 1f : 0f, Paso);

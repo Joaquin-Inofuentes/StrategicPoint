@@ -150,7 +150,7 @@ namespace SP.Operacion
         {
             var g = GameObject.CreatePrimitive(tipo);
             g.name = nombre;
-            var col = g.GetComponent<Collider>(); if (col != null) Destroy(col);
+            var col = g.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
             g.transform.SetParent(padre, false);
             g.transform.localPosition = pos; g.transform.localScale = escala;
             var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = mat;

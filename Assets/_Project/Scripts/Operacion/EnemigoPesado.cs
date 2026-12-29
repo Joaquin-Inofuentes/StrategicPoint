@@ -436,7 +436,7 @@ namespace SP.Operacion
         void Pieza(Transform padre, string n, Vector3 posMundo, Quaternion rotMundo, Vector3 tamMundo, Material m)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n;
-            Destroy(g.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(g.GetComponent<Collider>());
             g.layer = 2;   // Ignore Raycast: no estorba a las balas ni a la mira
             g.transform.SetPositionAndRotation(posMundo, rotMundo);
             g.transform.localScale = tamMundo;

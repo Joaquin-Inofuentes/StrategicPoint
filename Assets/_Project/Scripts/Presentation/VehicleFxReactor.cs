@@ -184,7 +184,7 @@ namespace SP.Presentation
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "VehicleSmoke";
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
 
             Vector3 origin = transform.position + Vector3.up * 1.6f + UnityEngine.Random.insideUnitSphere * 0.3f;
             go.transform.position = origin;

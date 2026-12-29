@@ -13,11 +13,11 @@ namespace SP.EditorTools
 {
     // Juega CAPTURA LA BANDERA entera en modo Play, con la IA en los dos bandos, y deja fotos:
     //   XVFB=1 Tools/Linux/unity_cola.sh bandera -executeMethod SP.EditorTools.PartidaDeBanderaAutomatica.Correr -pilotobandera
-    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos] [-semilla N] [-exigir]     (sin -quit)
+    //       [-escena SC_Bandera_Cantera] [-salida carpeta] [-fotos] [-semilla N] [-paso 0.1] [-exigir]     (sin -quit)
     public static class PartidaDeBanderaAutomatica
     {
         const string Clave = "sp_partida_bandera";
-        static float informe, limite, foto;
+        static float informe, limite, foto, paso;
         static int fotos;
         static bool sembrada;
         // Medicion: cuantos soldados a pie (sin los defensores) no se movieron en la ventana, y el mayor rato sin novedades.
@@ -94,13 +94,13 @@ namespace SP.EditorTools
             {
                 var p = d.Partida;
                 Application.runInBackground = true;
-                Time.captureDeltaTime = 0.05f;
+                Time.captureDeltaTime = paso > 0f ? paso : paso = float.Parse(Arg("-paso", "0.05"), System.Globalization.CultureInfo.InvariantCulture);
                 SinDibujar();
                 EditorApplication.QueuePlayerLoopUpdate();
                 if (!sembrada) { sembrada = true; UnityEngine.Random.InitState(int.TryParse(Arg("-semilla"), out var sm) ? sm : 1234); PonerFondoDeMinimapa(); }
                 float t = Time.timeSinceLevelLoad;
                 Medir(d, t);
-                if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); }
+                if (t >= informe) { informe = t + 20f; Informar(d, "[Partida]"); if (t - ultimaNovedad > 45f) Volcar(d, t); }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fotos") >= 0) Fotos(d, t);
                 // La pantalla de victoria detiene el tiempo del juego: la espera va por reloj real.
                 float real = (float)EditorApplication.timeSinceStartup;
@@ -144,6 +144,23 @@ namespace SP.EditorTools
             foreach (var c in Resources.FindObjectsOfTypeAll<Camera>()) { c.cullingMask = 0; c.enabled = false; }
             foreach (var l in UnityEngine.Object.FindObjectsByType<LineRenderer>()) l.forceRenderingOff = true;
             foreach (var l in UnityEngine.Object.FindObjectsByType<TrailRenderer>()) l.forceRenderingOff = true;
+        }
+
+        // Partida trabada: donde esta cada uno, que orden tiene y a quien le tira.
+        internal static void Volcar(BanderaDirector d, float t)
+        {
+            var linea = new System.Text.StringBuilder($"[Trabada] {t:0}s\n");
+            foreach (var s in ActorRegistry.All)
+            {
+                if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.Brain == null) continue;
+                var p = s.transform.position;
+                var blanco = s.Brain.CurrentTarget;
+                linea.Append($"  {s.Team} {s.Id} {d.RolDe(s)} en {p} va a {d.DestinoDe(s)} orden {s.Brain.CurrentOrderDestination} ")
+                    .Append(blanco != null ? $"blanco {blanco.Team} {blanco.Id} a {Vector3.Distance(blanco.transform.position, p):0.0} m" : "sin blanco")
+                    .Append(s.Brain.MontadoEnVehiculo ? " montado" : "").Append(s.Brain.VehiculoAmenaza != null ? " TIRA A VEHICULO" : "").Append('\n');
+            }
+            foreach (var v in SP.Vehicles.Vehicle.Todos) if (v != null && !v.IsDestroyed) linea.Append($"  VEHICULO {v.name} {v.Bando} en {v.transform.position} chofer {v.Driver != null} vida {v.Health.Current}/{v.Health.MaxHealth}\n");
+            Debug.Log(linea.ToString());
         }
 
         static void Informar(BanderaDirector d, string que)

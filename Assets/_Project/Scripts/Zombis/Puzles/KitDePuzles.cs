@@ -42,6 +42,28 @@ namespace SP.Zombis
         }
 
         protected static float Plano(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        public static bool EsDeOtraPersona(SupervivienteZombi s) => CampanaEnRed.EsDeOtroJugador(s.Cuerpo);
+
+        // Quien cubre el otro puesto: el primero en pie que no guia, y antes un companero de la IA que otra persona. Si le tocaba a tu
+        // amigo y el amigo estaba en otra cosa, nadie lo hacia. El puesto sigue abierto para el que lo quiera tomar.
+        public static SupervivienteZombi Ayudante(SupervivienteZombi lider, IReadOnlyList<SupervivienteZombi> equipo, Func<SupervivienteZombi, bool> esPersona = null)
+        {
+            SupervivienteZombi persona = null;
+            foreach (var s in equipo)
+            {
+                if (s == lider || !s.EnPie) continue;
+                if (!(esPersona ?? EsDeOtraPersona)(s)) return s;
+                if (persona == null) persona = s;
+            }
+            return persona;
+        }
+
+        protected static SupervivienteZombi PrimeroEnPie(IReadOnlyList<SupervivienteZombi> equipo)
+        {
+            foreach (var s in equipo) if (s.EnPie) return s;
+            return null;
+        }
     }
 
     // Palanca: se baja manteniendo [Usar]. 'Puede' decide si al bajarla resuelve o falla.
@@ -255,19 +277,13 @@ namespace SP.Zombis
 
         public override bool ParaElLider(SupervivienteZombi lider, out PasoDeBot paso) { paso = PasoDeBot.Frente(puestos[0], true); return !Resuelto; }
 
-        // El ayudante es un solo bot: el primero en pie que no es el lider. Va al puesto mas lejos del lider.
+        // El ayudante es uno solo. Va al puesto mas lejos del lider.
         public override bool ParaAyudante(SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, out PasoDeBot paso)
         {
             paso = default;
             if (Resuelto) return false;
-            SupervivienteZombi lider = null, ayudante = null;
-            foreach (var s in equipo)
-            {
-                if (!s.EnPie) continue;
-                if (lider == null) lider = s;
-                else if (ayudante == null) { ayudante = s; break; }
-            }
-            if (quien != ayudante) return false;
+            var lider = PrimeroEnPie(equipo);
+            if (lider == null || quien != Ayudante(lider, equipo)) return false;
             int k = Plano(lider.transform.position, puestos[0].position) > Plano(lider.transform.position, puestos[1].position) ? 0 : 1;
             paso = PasoDeBot.Frente(puestos[k], true);
             return true;

@@ -162,6 +162,7 @@ namespace SP.Zombis
             Horda.Objetivo = 0;
             for (int i = 0; i < 4; i++)
             {
+                if (Reparto != null) { Sumar(Reparto(this, i)); continue; }
                 var go = new GameObject("Superviviente_" + Nombres[i]);
                 go.transform.SetParent(transform, false);
                 go.transform.position = Salidas[i].position;
@@ -172,12 +173,10 @@ namespace SP.Zombis
                 s.Preparar();
                 s.Teletransportar(Salidas[i].position);
                 s.DarBotiquin();
-                s.AlDisparar += Ruido;
-                Supervivientes.Add(s);
-                Horda.Supervivientes.Add(s);
+                Sumar(s);
                 go.AddComponent<CuerpoDeSuperviviente>().Armar(s, i);
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 4 && Reparto == null; i++)
                 for (int j = i + 1; j < 4; j++)
                     Physics.IgnoreCollision(Supervivientes[i].GetComponent<CharacterController>(), Supervivientes[j].GetComponent<CharacterController>());
             bots = new BotZombi[4];
@@ -208,6 +207,7 @@ namespace SP.Zombis
             var datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, ZonaDeNavegacion, Vector3.zero, Quaternion.identity);
             if (malla.valid) malla.Remove();
             malla = NavMesh.AddNavMeshData(datos);
+            foreach (var s in Supervivientes) if (s.EsSoldado) s.Cuerpo.Brain.ReactivarNavegacion();   // el camino viejo se fue con la malla
         }
 
         public void Desarmar()
@@ -282,9 +282,9 @@ namespace SP.Zombis
                 Usables.Add(new Usable
                 {
                     Donde = () => Botiquines[k].position,
-                    Disponible = s => !botiquinUsado[k] && s.Botiquines == 0,
-                    Texto = s => "[E] Botiquin ([Q] para curarte)",
-                    Accion = s => { if (s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
+                    Disponible = s => !botiquinUsado[k] && (s.EsSoldado ? HayHeridosCerca(s) : s.Botiquines == 0),
+                    Texto = s => s.EsSoldado ? "[E] Botiquín: cura a los que están cerca" : "[E] Botiquin ([Q] para curarte)",
+                    Accion = s => { if (s.EsSoldado ? CurarCerca(s) : s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
                 });
             }
             Usables.Add(new Usable
@@ -642,16 +642,18 @@ namespace SP.Zombis
             for (int i = 0; i < 4; i++)
             {
                 cegado[i] = Salmuera.Secar(cegado[i], dt, i);
-                if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
+                if (Manejo != null) Sesion.Actual.EnviarComando(i, Manejo.Comandar(i, bots[i], dt));
+                else if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
             }
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
-                if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
+                if (i > 0 && s.Reserva < 60 && !s.EsSoldado && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
                 // La linterna de una persona remota viaja en su comando.
                 if (Sesion.Actual.EsRemoto(i) && Sesion.Actual.TryComando(i, out var remoto)) s.Linterna = !remoto.SinLuz;
                 var antes = s.Estado;
                 s.Paso(dt);
+                if (s.EsSoldado && antes == EstadoDeSuperviviente.Caido && s.EnPie) { Reanimados++; Avisar(s.Nombre + " volvio a ponerse en pie"); Sonar("reanimar"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Muerto) Avisar(s.Nombre + " murio");
             }
@@ -769,7 +771,7 @@ namespace SP.Zombis
             if (caido != null)
             {
                 atendiendo[k] = caido; usando[k] = null;
-                if (caido.Reanimar(dt)) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
+                if (caido.Reanimar(dt) && !caido.EsSoldado) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
                 return;
             }
             atendiendo[k] = null;

@@ -79,19 +79,6 @@ namespace SP.Zombis
             Resolver();
         }
 
-        // Primer companero en pie que no es el lider (el que toma la otra punta).
-        static SupervivienteZombi Companero(SupervivienteZombi lider, IReadOnlyList<SupervivienteZombi> equipo)
-        {
-            foreach (var s in equipo) if (s != lider && s.EnPie) return s;
-            return null;
-        }
-
-        static SupervivienteZombi Primero(IReadOnlyList<SupervivienteZombi> equipo)
-        {
-            foreach (var s in equipo) if (s.EnPie) return s;
-            return null;
-        }
-
         public override bool ParaElLider(SupervivienteZombi lider, out PasoDeBot paso)
         {
             paso = default;
@@ -110,9 +97,9 @@ namespace SP.Zombis
         public override bool ParaAyudante(SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, out PasoDeBot paso)
         {
             paso = default;
-            var lider = Primero(equipo);
+            var lider = PrimeroEnPie(equipo);
             if (Resuelto || lider == null) return false;
-            var otro = Lleva(quien) ? quien : puntas.Count == 0 || (puntas.Count == 1 && puntas[0] == lider) ? Companero(lider, equipo) : null;
+            var otro = Lleva(quien) ? quien : puntas.Count == 0 || (puntas.Count == 1 && (puntas[0] == lider || EsDeOtraPersona(puntas[0]))) ? Ayudante(lider, equipo) : null;
             if (quien != otro) return false;
             if (!Lleva(quien)) { paso = new PasoDeBot { Destino = Bulto.position + new Vector3(0f, 0f, 1f), Mira = Bulto.position, Radio = 0.8f, Usar = true, Sostener = true }; return true; }
             if (puntas.Count < 2) { paso = new PasoDeBot { Destino = quien.transform.position, Mira = Bulto.position, Radio = 0.5f }; return true; }
@@ -231,14 +218,8 @@ namespace SP.Zombis
         {
             paso = default;
             if (Resuelto) return false;
-            SupervivienteZombi lider = null, ayudante = null;
-            foreach (var s in equipo)
-            {
-                if (!s.EnPie) continue;
-                if (lider == null) lider = s;
-                else if (ayudante == null) { ayudante = s; break; }
-            }
-            if (quien != ayudante) return false;
+            var lider = PrimeroEnPie(equipo);
+            if (lider == null || quien != Ayudante(lider, equipo)) return false;
             bool liderEnCabina = Plano(lider.transform.position, Palancas[1].position) <= RadioDeCabina;
             int sinVer = SinVer(), mal = Mal();
             if (liderEnCabina)

@@ -70,8 +70,10 @@ namespace SP.Red
 
         public int Personas { get { int n = 0; foreach (var o in Ocupado) if (o) n++; return n; } }
 
+        // Con la replica de campana los pedidos de los invitados llegan aparte y el modo arma todas las ordenes aca: ningun puesto es remoto.
+        public bool OrdenesDelModo;
         public bool EsRemoto(int jugador) =>
-            EsAnfitrion && jugador > 0 && jugador < puestos.Length && puestos[jugador].Par >= 0 && puestos[jugador].Silencio < SilencioParaBot;
+            !OrdenesDelModo && EsAnfitrion && jugador > 0 && jugador < puestos.Length && puestos[jugador].Par >= 0 && puestos[jugador].Silencio < SilencioParaBot;
 
         public void EnviarComando(int jugador, in ComandoDeJugador comando)
         {

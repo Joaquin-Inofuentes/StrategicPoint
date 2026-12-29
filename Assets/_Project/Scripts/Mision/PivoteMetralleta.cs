@@ -126,7 +126,7 @@ namespace SP.Mision
             {
                 var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 p.name = "Casquillo";
-                Destroy(p.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(p.GetComponent<Collider>());
                 p.transform.SetParent(transform, false);
                 p.transform.localScale = Tamano;
                 var r = p.GetComponent<MeshRenderer>();

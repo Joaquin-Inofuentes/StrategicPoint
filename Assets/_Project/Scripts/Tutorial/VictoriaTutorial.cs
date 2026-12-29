@@ -97,7 +97,7 @@ namespace SP.Tutorial
             for (int i = 0; i < n; i++)
             {
                 var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(c.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(c.GetComponent<Collider>());
                 c.transform.position = p;
                 float s = Random.Range(0.25f, 0.6f);
                 c.transform.localScale = Vector3.one * s;
