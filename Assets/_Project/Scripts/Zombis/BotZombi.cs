@@ -224,11 +224,13 @@ namespace SP.Zombis
                 if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
                     && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
             }
-            // La esquina ya pasada no vuelve a contar.
+            // La esquina ya pasada no vuelve a contar. El que frena justo en ella llega hasta 15 cm: doblando a 40 se quedaba contra el marco de una
+            // puerta. Si asi no avanza, prueba un rato de la otra manera.
+            float llego = Persona && trabado % 3f < 1.5f ? 0.15f : 0.4f;
             for (int i = Persona ? esquina : 1; i < cuantas; i++)
             {
                 Vector3 d = Plano(esquinas[i] - pos);
-                if (d.sqrMagnitude > 0.16f) { esquina = i; hastaLaEsquina = d.magnitude; return d.normalized; }
+                if (d.sqrMagnitude > llego * llego) { esquina = i; hastaLaEsquina = d.magnitude; return d.normalized; }
             }
             hastaLaEsquina = Plano(meta - pos).magnitude;
             return Plano(meta - pos).normalized;
