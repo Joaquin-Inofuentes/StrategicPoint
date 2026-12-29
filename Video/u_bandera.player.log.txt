@@ -30,7 +30,7 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 198433536
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 31473488
 Begin MonoManager ReloadAssembly
 - Finished resetting the current domain, in  0.009 seconds
 [Physics::Module] Selected backend.
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 0.770826 ms
+UnloadTime: 0.716466 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -61,14 +61,14 @@ Desktop is 960 x 540 @ 0 Hz
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 [BOT] Cargando SC_Bandera_Rio
-Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 5.462291 ms
-Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11689.
-Total: 10.871885 ms (FindLiveObjects: 0.367860 ms CreateObjectMapping: 0.268226 ms MarkObjects: 10.055379 ms  DeleteObjects: 0.046918 ms)
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 8.114169 ms
+Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12911.
+Total: 17.588715 ms (FindLiveObjects: 0.351489 ms CreateObjectMapping: 0.472721 ms MarkObjects: 16.478711 ms  DeleteObjects: 0.118059 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 9 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.342333 ms
+UnloadTime: 0.697915 ms
 [FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
 [FLUJO] Menu de ordenes listo ([Q] sostenido)
 [FLUJO] Dificultad MEDIO: vida ajustada en 0 soldados
@@ -79,562 +79,471 @@ UnloadTime: 0.342333 ms
 [FLUJO] Se armaron 3 carteles de revivir
 [FLUJO] Inicio partida
 [FLUJO] Cargo la escena
-[NavService] Grilla lista: 65x85 nodos, 1497 bloqueados, spacing 2, area (-64.00, 0.00, -84.00) .. (64.00, 0.00, 84.00)
+[NavService] Grilla lista: 65x85 nodos, 1488 bloqueados, spacing 2, area (-64.00, 0.00, -84.00) .. (64.00, 0.00, 84.00)
 [FLUJO] [Nivel] Fase DOMINIO/bandera: LLEVATE SU BANDERA
 [FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 es oficial (1/12)
 [FLUJO] [GOAP] modo bandera: Soldado_1_Vega es oficial (2/12)
 [FLUJO] [Bandera] Enemy compra Fusilero
 [FLUJO] [Bandera] Player compra Fusilero
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
-Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 31159.
-Total: 12.216809 ms (FindLiveObjects: 1.150932 ms CreateObjectMapping: 0.654431 ms MarkObjects: 9.770285 ms  DeleteObjects: 0.327331 ms)
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 38840.
+Total: 19.773688 ms (FindLiveObjects: 1.490624 ms CreateObjectMapping: 0.585780 ms MarkObjects: 16.625395 ms  DeleteObjects: 0.451453 ms)
 
 [BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
 [FLUJO] [Bandera] Enemy compra Asalto
 [FLUJO] [Bandera] Player compra Asalto
-[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1165 (3 ms) ms=10041 cuadros=40
+[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1213 (3 ms) ms=9420 cuadros=40
 [FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 es oficial (3/12)
 [FLUJO] [GOAP] modo bandera: Soldado_2_Kes es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Soldado_2_Kes EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
 [FLUJO] [FB] !
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
-[FLUJO] [GOAP] modo bandera: Soldado_1_Vega PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [MilJuego] decorado de SC_Bandera_Rio: 84 objetos, 120104 triangulos
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo bandera: Soldado_1_Vega Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] Recluta_Fusilero_3 deja de dispararle a una pared: descarta a Rival_Fusilero_7 8 s
+[FLUJO] Recluta_Fusilero_1 deja de dispararle a una pared: descarta a Rival_Fusilero_6 8 s
 [BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
 [BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Recluta_Fusilero_2 deja de dispararle a una pared: descarta a Rival_Fusilero_7 8 s
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
 [FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Recluta_Fusilero_1 deja de dispararle a una pared: descarta a Rival_Fusilero_7 8 s
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Rival_Fusilero_11 deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] El aliado Rival_Fusilero_15 se subió al vehículo Ligero_E_14 como conductor
 [FLUJO] El aliado Rival_Fusilero_16 se subió al vehículo Ligero_E_14 como metralleta
 [FLUJO] [Bandera] Enemy compra VehiculoLigero
 [FLUJO] El aliado Recluta_Fusilero_18 se subió al vehículo Ligero_P_17 como conductor
 [FLUJO] El aliado Recluta_Fusilero_19 se subió al vehículo Ligero_P_17 como metralleta
 [FLUJO] [Bandera] Player compra VehiculoLigero
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Ligero_E_14 aplasto un obstaculo a 3.6 m/s
+[FLUJO] Ligero_E_14 aplasto un obstaculo a 4.1 m/s
 [FLUJO] Ligero_P_17 aplasto un obstaculo a 4.3 m/s
-[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega Sobrevivir = Retirarse (costo 2.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Ligero_E_14 aplasto un obstaculo a 25.4 m/s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Rival_Fusilero_11 fue atropellado a 27.0 m/s (120 de daño)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] Ligero_E_14 aplasto un obstaculo a 27.0 m/s
+[FLUJO] Ligero_P_17 aplasto un obstaculo a 27.0 m/s
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [Bandera] Enemy compra Fusilero
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo bandera: Soldado_3_Doc es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[FLUJO] [Tropa] Recluta_Fusilero_10 murio: nadie lo levanto en 10 s
-[BOT] Robo de bandera (0-1)
 [FLUJO] [Bandera] Player compra Fusilero
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Recluta_Fusilero_18 fue atropellado a 18.0 m/s (120 de daño)
+[FLUJO] Recluta_Fusilero_19 fue atropellado a 15.7 m/s (120 de daño)
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Tropa] Recluta_Fusilero_3 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_6 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
 [FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[BOT] Robo de bandera (1-0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_11 es oficial (4/12)
+[FLUJO] [Bandera] TE ROBARON LA BANDERA
 [BOT] Robo de bandera (1-1)
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [Bandera] Enemy compra Medico
-[FLUJO] [Tropa] Recluta_Fusilero_1 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Soldado_3_Doc EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [Tropa] Soldado_1_Vega murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Soldado_3_Doc EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] Rival_Fusilero_6 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [Bandera] Player compra Medico
-[FLUJO] [FB] !
-[BOT] ronda 1 rondas 0-0 banderas Llevado/Llevado
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_19 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Rival_Fusilero_7 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 es oficial (4/12)
 [FLUJO] [Bandera] TU BANDERA CAYO AL PISO
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 es oficial (4/12)
-[FLUJO] [Bandera] LA BANDERA ENEMIGA CAYO AL PISO
-[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
-[FLUJO] [Bandera] LA BANDERA ENEMIGA VOLVIO A LA BASE
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] [Tropa] Recluta_Fusilero_2 murio: nadie lo levanto en 10 s
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
 [FLUJO] [Tropa] Rival_Fusilero_8 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
 [FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Soldado_3_Doc PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 es oficial (4/12)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [Bandera] Enemy compra Torreta
-[FLUJO] [Tropa] Recluta_Asalto_12 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Fusilero_20 murio: nadie lo levanto en 10 s
-[FLUJO] Rival_Fusilero_9 ocupa la ametralladora fija
-[FLUJO] [Tropa] Rival_Fusilero_15 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Fusilero_6 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Soldado_2_Kes murio: nadie lo levanto en 10 s
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [Bandera] Player compra Torreta
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [Tropa] Soldado_3_Doc murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] Rival_Fusilero_9 deja la ametralladora fija
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [FB] !
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] Recluta_Fusilero_37 ayuda a Recluta_Fusilero_27: ataca a Rival_Fusilero_4
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
 [FLUJO] [Bandera] TE ROBARON LA BANDERA
 [BOT] Robo de bandera (1-2)
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Fusilero_16 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
-[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Tropa] Recluta_Fusilero_2 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_22 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_11 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[BOT] ronda 1 rondas 0-0 banderas Llevado/Llevado
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [Bandera] LA BANDERA ENEMIGA CAYO AL PISO
 [FLUJO] [Tropa] Rival_Fusilero_9 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 EliminarAmenaza = DispararDeFlanco (costo 1.5)
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Recluta_Fusilero_3 pide refuerzos (0 acuden)
-[FLUJO] [Bandera] Enemy compra ApoyoMortero
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Rival_Fusilero_5 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_15 es oficial (4/12)
+[FLUJO] [Tropa] Rival_Fusilero_4 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_27 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_15 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[BOT] Robo de bandera (2-2)
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_15 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_15 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_15 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [Bandera] TU BANDERA CAYO AL PISO
+[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [Tropa] Rival_Fusilero_5 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [Bandera] Player compra ApoyoMortero
-[FLUJO] [Tropa] Rival_Fusilero_7 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Asalto_13 pide refuerzos (0 acuden)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 es oficial (4/12)
+[FLUJO] [Tropa] Soldado_3_Doc murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_11 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] ronda 1 rondas 0-0 banderas Tirado/EnBase
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.1)
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Bandera] Player compra Torreta
+[FLUJO] [Tropa] Rival_Fusilero_16 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Fusilero_1 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_13 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_23 es oficial (4/12)
 [FLUJO] [FB] !
-[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_3 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_26 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_26 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [Tropa] Recluta_Fusilero_18 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_4 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_26 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [Bandera] Enemy compra Asalto
-[FLUJO] [Bandera] Player compra Asalto
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_26 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_26 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega Recargar = RecargarCubierto (costo 1.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_28 es oficial (4/12)
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-3)
+[FLUJO] [Bandera] Enemy compra Torreta
+[FLUJO] [Tropa] Rival_Fusilero_15 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Soldado_1_Vega Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Bandera] CAPTURA PROPIA 1 - 0
+[BOT] CAPTURA (1-0)
+[FLUJO] [Bandera] Player compra ApoyoMortero
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_23 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [Tropa] Rival_Asalto_13 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Asalto_31 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Fusilero_11 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_10 es oficial (4/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_23 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_23 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_23 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] Rival_Fusilero_31 ocupa la ametralladora fija
 [FLUJO] [FB] !
+[FLUJO] [Tropa] Rival_Fusilero_24 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_24 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Soldado_2_Kes EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] [Tropa] Rival_Fusilero_25 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 es oficial (4/12)
-[FLUJO] [Tropa] Rival_Fusilero_34 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Medico_27 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Medico_27 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [GOAP] modo bandera: Rival_Medico_27 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Medico_27 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Soldado_2_Kes Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[BOT] Robo de bandera (3-2)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [Tropa] Soldado_1_Vega murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] Recluta_Fusilero_32 ayuda a Recluta_Fusilero_42: ataca a Rival_Fusilero_29
-[FLUJO] [Tropa] Recluta_Fusilero_23 murio: nadie lo levanto en 10 s
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_10 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Recluta_Fusilero_10 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_10 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Bandera] Enemy compra Francotirador
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_10 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Soldado_2_Kes Sobrevivir = Retirarse (costo 2.0)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_22 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Rival_Fusilero_23 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Bandera] Player compra Torreta
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_10 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_29 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_33 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_33 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_33 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Rival_Medico_27 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_33 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.7)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [Tropa] Recluta_Fusilero_3 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_22 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_32 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_32 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Tropa] Recluta_Medico_26 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡REFUERZOS!
 [FLUJO] [goap] Rival_Fusilero_21 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
-[FLUJO] [Bandera] Player compra Fusilero
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 Recargar = TomarCobertura>RecargarCubierto (costo 1.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [Tropa] Recluta_Medico_26 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [Tropa] Rival_Fusilero_4 murio: nadie lo levanto en 10 s
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_35 es oficial (4/12)
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_28 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [Tropa] Recluta_Fusilero_42 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Tropa] Soldado_2_Kes murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Fusilero_36 murio: nadie lo levanto en 10 s
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Rival_Fusilero_40 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_22 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_35 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [Bandera] Enemy compra Torreta
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_32 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_33 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Rival_Fusilero_30 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Rival_Fusilero_5 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [goap] Recluta_Asalto_12 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_38 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [Tropa] Rival_Fusilero_29 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_38 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_35 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.6)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_32 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_39 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_39 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Recluta_Fusilero_10 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_37 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_35 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_40 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_46 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_46 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_38 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Recluta_Fusilero_35 pide refuerzos (0 acuden)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.9)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_46 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_46 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 es oficial (4/12)
-[FLUJO] [Tropa] Recluta_Fusilero_28 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Bandera] CAPTURA ENEMIGA 0 - 1
-[BOT] CAPTURA (0-1)
+[FLUJO] [goap] Rival_Asalto_39 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Rival_Asalto_39 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [Bandera] Player compra Francotirador
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_43 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Tropa] Recluta_Fusilero_22 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Recluta_Asalto_12 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [Bandera] Enemy compra ApoyoMortero
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 es oficial (4/12)
-[FLUJO] [Tropa] Rival_Fusilero_5 murio: nadie lo levanto en 10 s
-[FLUJO] [Bandera] Enemy compra Asalto
-[FLUJO] [Bandera] Player compra Torreta
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] Rival_Asalto_43 ocupa la ametralladora fija
-[FLUJO] [Tropa] Recluta_Fusilero_32 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Asalto_44 murio: nadie lo levanto en 10 s
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_37 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Fusilero_35 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Fusilero_53 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.1)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [Tropa] Recluta_Asalto_46 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_21 Sobrevivir = Retirarse (costo 2.0)
 [FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Recluta_Fusilero_50 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_38 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [Tropa] Rival_Fusilero_33 murio: nadie lo levanto en 10 s
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-4)
-[FLUJO] [FB] !
-[FLUJO] Rival_Asalto_43 deja de dispararle a una pared: descarta a Recluta_Fusilero_48 8 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 es oficial (4/12)
-[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
-[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] Rival_Asalto_43 deja la ametralladora fija
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-5)
-[FLUJO] [FB] !
-[FLUJO] [Bandera] Enemy compra ApoyoMortero
-[FLUJO] [Bandera] Player compra ApoyoMortero
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] !
+[FLUJO] [goap] Recluta_Fusilero_19 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Recluta_Fusilero_42 deja de dispararle a una pared: descarta a Rival_Fusilero_31 8 s
 [FLUJO] [Tropa] Rival_Fusilero_21 murio: nadie lo levanto en 10 s
-[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
-[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
-[FLUJO] [Tropa] Rival_Fusilero_38 murio: nadie lo levanto en 10 s
-[FLUJO] [Bandera] Player compra Asalto
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] [Tropa] Rival_Asalto_43 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 Recargar = RecargarCubierto (costo 1.0)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Rival_Fusilero_33 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Bandera] CAPTURA PROPIA 2 - 0
+[BOT] CAPTURA (2-0)
+[FLUJO] [Bandera] Player compra ApoyoMortero
+[FLUJO] [Tropa] Rival_Fusilero_35 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-6)
-[FLUJO] [Tropa] Recluta_Fusilero_55 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Fusilero_49 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [Tropa] Recluta_Fusilero_58 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Recluta_Fusilero_48 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-7)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_51 es oficial (4/12)
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Asalto_47 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] Recluta_Fusilero_64 ayuda a Recluta_Fusilero_63: ataca a Rival_Fusilero_59
-[FLUJO] Recluta_Fusilero_57 ayuda a Recluta_Fusilero_63: ataca a Rival_Fusilero_59
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Rival_Medico_25 pide refuerzos (0 acuden)
 [FLUJO] [Tropa] Rival_Fusilero_41 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Bandera] Enemy compra ApoyoMortero
 [FLUJO] [FB] !
+[FLUJO] [Tropa] Recluta_Fusilero_32 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Asalto_39 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Recluta_Asalto_12 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [Tropa] Rival_Fusilero_54 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Medico_25 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_45 es oficial (4/12)
-[FLUJO] [FB] !
-[FLUJO] [Bandera] Player compra ApoyoMortero
-[FLUJO] [Tropa] Recluta_Fusilero_48 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] !
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_51 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_52 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_52 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_52 Recargar = TomarCobertura>RecargarCubierto (costo 1.8)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Medico_52 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 es oficial (3/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Tropa] Rival_Medico_25 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 Recargar = TomarCobertura>RecargarCubierto (costo 1.6)
-[FLUJO] [Bandera] TE ROBARON LA BANDERA
-[BOT] Robo de bandera (1-8)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_50 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Bandera] Enemy compra ApoyoMortero
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_19 Sobrevivir = Retirarse (costo 2.0)
 [BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Recluta_Fusilero_57 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_20 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_20 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_43 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_20 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_43 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_18 Recargar = TomarCobertura>RecargarCubierto (costo 1.5)
+[FLUJO] [GOAP] modo bandera: Rival_Francotirador_45 es oficial (3/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_28 es oficial (4/12)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [Tropa] Recluta_Fusilero_76 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Rival_Fusilero_59 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_42 es oficial (4/12)
 [FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_51 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_63 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_42 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_39 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Tropa] Recluta_Fusilero_61 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [Tropa] Rival_Fusilero_45 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Medico_52 murio: nadie lo levanto en 10 s
-[FLUJO] [Bandera] Player compra ApoyoMortero
+[FLUJO] [GOAP] modo bandera: Rival_Francotirador_45 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] Recluta_Fusilero_54 deja de dispararle a una pared: descarta a Rival_Fusilero_31 8 s
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_42 Sobrevivir = Retirarse (costo 2.0)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 Recargar = TomarCobertura>RecargarCubierto (costo 1.9)
+[FLUJO] [GOAP] modo bandera: Recluta_Medico_47 es oficial (4/12)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_63 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Tropa] Recluta_Fusilero_66 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [Bandera] Enemy compra Torreta
+[FLUJO] [GOAP] modo bandera: Rival_Francotirador_45 EliminarAmenaza = DispararCubierto (costo 2.5)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] [Tropa] Recluta_Fusilero_19 murio: nadie lo levanto en 10 s
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Rival_Francotirador_45 Recargar = RecargarCubierto (costo 1.0)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [Bandera] Enemy compra Asalto
-[FLUJO] [Tropa] Recluta_Fusilero_50 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Rival_Asalto_65 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_65 EliminarAmenaza = DispararCubierto (costo 2.5)
-[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_57 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [Tropa] Recluta_Asalto_62 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Francotirador_45 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[FLUJO] [Tropa] Rival_Fusilero_43 murio: nadie lo levanto en 10 s
+[BOT] Robo de bandera (4-2)
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 es oficial (3/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_71 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_63 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Tropa] Recluta_Fusilero_18 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Fusilero_28 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Medico_46 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Rival_Medico_46 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Bandera] Player compra ApoyoMortero
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo bandera: Rival_Medico_46 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [Tropa] Rival_Fusilero_51 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Recluta_Fusilero_64 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 es oficial (4/12)
-[FLUJO] [Bandera] CAPTURA ENEMIGA 0 - 2
-[BOT] CAPTURA (0-2)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_71 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_71 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [Bandera] Enemy compra ApoyoMortero
-[FLUJO] [Tropa] Rival_Fusilero_39 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_78 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] Rival_Fusilero_67 deja de dispararle a una pared: descarta a Recluta_Asalto_72 8 s
+[FLUJO] [GOAP] modo bandera: Rival_Medico_46 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Tropa] Recluta_Fusilero_42 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [Tropa] Recluta_Fusilero_54 murio: nadie lo levanto en 10 s
+[FLUJO] Rival_Fusilero_31 deja la ametralladora fija
 [FLUJO] [Bandera] Player compra Asalto
 [FLUJO] [FB] ¡A CUBIERTO!
-[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 Recargar = TomarCobertura>RecargarCubierto (costo 1.6)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.1)
-[FLUJO] Rival_Fusilero_69 ocupa la ametralladora fija
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [Tropa] Recluta_Fusilero_57 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Rival_Asalto_65 murio: nadie lo levanto en 10 s
-[FLUJO] [Tropa] Recluta_Fusilero_63 murio: nadie lo levanto en 10 s
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [Tropa] Recluta_Fusilero_71 murio: nadie lo levanto en 10 s
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[BOT] Resultado: EnJuego rondas 0-0, capturas 2, robos 9
+[FLUJO] [GOAP] modo bandera: Rival_Medico_46 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/Llevado
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = DispararCubierto (costo 2.5)
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
-[FLUJO] [GOAP] modo bandera: Recluta_Asalto_72 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Bandera] TE ROBARON LA BANDERA
+[BOT] Robo de bandera (4-3)
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Recluta_Fusilero_53 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Francotirador_56 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Francotirador_45 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
+[FLUJO] [Bandera] LA BANDERA ENEMIGA CAYO AL PISO
+[FLUJO] [Bandera] LA BANDERA ENEMIGA VOLVIO A LA BASE
+[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
+[FLUJO] [Bandera] Enemy compra Francotirador
+[FLUJO] [Bandera] Player compra Fusilero
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 es oficial (4/12)
+[FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[BOT] Robo de bandera (5-3)
+[FLUJO] [Bandera] TE ROBARON LA BANDERA
+[BOT] Robo de bandera (5-4)
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_67 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] Rival_Fusilero_69 deja la ametralladora fija
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_70 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_70 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo bandera: Rival_Asalto_70 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_78 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
+[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Rival_Fusilero_31 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
+[FLUJO] [Bandera] TE ROBARON LA BANDERA
+[BOT] Robo de bandera (5-5)
+[BOT] ronda 1 rondas 0-0 banderas Llevado/Llevado
+[FLUJO] [Tropa] Recluta_Fusilero_60 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Rival_Fusilero_52 murio: nadie lo levanto en 10 s
+[FLUJO] [Bandera] LA BANDERA ENEMIGA CAYO AL PISO
+[FLUJO] [Tropa] Recluta_Medico_47 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_49 es oficial (4/12)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_49 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
+[FLUJO] [Bandera] LA BANDERA ENEMIGA VOLVIO A LA BASE
+[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_49 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_50 es oficial (4/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
 [FLUJO] [Bandera] Enemy compra ApoyoMortero
 [FLUJO] [Bandera] Player compra ApoyoMortero
 [FLUJO] [FB] !
-[FLUJO] [Tropa] Rival_Fusilero_73 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_55 murio: nadie lo levanto en 10 s
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_80 es oficial (4/12)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo bandera: Rival_Fusilero_68 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.9)
+[FLUJO] [Tropa] Rival_Fusilero_58 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_50 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_57 es oficial (4/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_49 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Recluta_Fusilero_20 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Recluta_Fusilero_49 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_49 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.1)
+[FLUJO] [Tropa] Rival_Medico_46 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_64 es oficial (4/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Rival_Fusilero_50 murio: nadie lo levanto en 10 s
+[BOT] ronda 1 rondas 0-0 banderas EnBase/EnBase
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
+[FLUJO] Rival_Fusilero_76 deja de dispararle a una pared: descarta a Recluta_Fusilero_48 8 s
+[FLUJO] [Bandera] Enemy compra ApoyoMortero
+[FLUJO] [Bandera] Player compra ApoyoMortero
+[FLUJO] [Tropa] Rival_Fusilero_66 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Recluta_Fusilero_62 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Fusilero_49 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_38 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [Tropa] Recluta_Fusilero_69 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Francotirador_72 murio: nadie lo levanto en 10 s
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=DOMINIO/bandera
+[FLUJO] Rival_Fusilero_38 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Rival_Medico_80 ocupa la ametralladora fija
+[FLUJO] [FB] !
+[FLUJO] [Bandera] TE ROBARON LA BANDERA
+[BOT] Robo de bandera (5-6)
+[BOT] ronda 1 rondas 0-0 banderas Llevado/EnBase
+[FLUJO] [GOAP] modo bandera: Recluta_Fusilero_48 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [Bandera] Player compra Asalto
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Rival_Fusilero_81 deja de dispararle a una pared: descarta a Recluta_Fusilero_74 8 s
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Recluta_Francotirador_71 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo bandera: Rival_Fusilero_57 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[BOT] Resultado: EnJuego rondas 0-0, capturas 2, robos 11
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Bandera] TU BANDERA CAYO AL PISO
+[FLUJO] [Bandera] TU BANDERA VOLVIO A LA BASE
+[FLUJO] [Bandera] Player compra Fusilero
+[FLUJO] [Bandera] TENEMOS SU BANDERA: A LA BASE
+[FLUJO] [Bandera] LA BANDERA ENEMIGA CAYO AL PISO
+[FLUJO] [FB] !
+[FLUJO] [Bandera] Enemy compra ApoyoMortero
+[FLUJO] [Tropa] Recluta_Fusilero_83 murio: nadie lo levanto en 10 s
+[FLUJO] [Bandera] LA BANDERA ENEMIGA VOLVIO A LA BASE
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
 [BOT] FIN
+[FLUJO] Rival_Medico_80 deja la ametralladora fija
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
