@@ -39,7 +39,8 @@ namespace SP.Tropa
                 var s = todos[i];
                 if (s == null || s.Health == null) continue;
                 if (s.Health.IsAlive) { s.Estabilizado = false; continue; }
-                if (s.RestoDeCaida < 0f && !s.Estabilizado && SP.Player.Reanimacion.EstaCaido(s)) Regla.Caer(s);
+                // Caer no repite al que ya lleva. No alcanza con mirar si tiene reloj: se lo pudo poner la cuenta de otra partida que nadie avanza.
+                if (!s.Estabilizado && SP.Player.Reanimacion.EstaCaido(s)) Regla.Caer(s);
             }
             Regla.Tick(dt);
         }

@@ -241,6 +241,8 @@ namespace SP.EditorTools
         {
             SessionState.SetBool(CaidaClave, false);
             EditorApplication.update -= CaidaCuadro;
+            // Jugar marca como cambiados el prefab de sistemas y la letra de respaldo: que Unity no los guarde al cerrar.
+            foreach (var o in Resources.FindObjectsOfTypeAll<UnityEngine.Object>()) if (EditorUtility.IsPersistent(o) && EditorUtility.IsDirty(o)) EditorUtility.ClearDirty(o);
             CaidaPartidas(true); CtfBorrarRegistros(); CtfNoGuardarMateriales(); CtfReponerMateriales(); CtfReponerPreferencias();
             int total = int.Parse(CaidaGet("total")), mal = int.Parse(CaidaGet("mal"));
             var fallas = CaidaGet("fallas").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t')).ToList();

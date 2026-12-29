@@ -132,7 +132,11 @@ namespace SP.EditorTools
             AccionesEnCurso.Terminar(medico); CaiCorrer(2f);
             if (!a.Health.MuerteDefinitiva) f.Add("dejaron de auxiliarlo y el reloj no siguio");
             herido.Health.AplicarDanoDeGuion(1000); herido.Estabilizado = true;
+            // Una cuenta de otra partida, que nadie avanza, le puso su reloj primero: igual tiene que correr el de aca.
+            var ajeno = CaiSoldado(TeamId.Player, Vector3.right * 80f);
+            ajeno.Health.TakeDamage(100000, -1); new CaidasDeTropa().Caer(ajeno);
             CaiCorrer(60f);
+            if (!ajeno.Health.MuerteDefinitiva) f.Add("con un reloj ajeno puesto no muere nunca");
             if (!Reanimacion.EstaCaido(herido)) f.Add("el herido de la mision se murio esperando al equipo");
             Reanimacion.Ejecutar(herido); CaiCorrer(0.2f);
             herido.Health.TakeDamage(100000, -1); CaiCorrer(10.3f);
