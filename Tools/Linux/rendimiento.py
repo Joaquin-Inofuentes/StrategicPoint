@@ -77,13 +77,15 @@ def pasada(arbol, escenas, nombre, cuadros):
     hecha = leer(os.path.join(salida, "resumen.tsv"))
     if all(e in hecha for e in escenas):
         return hecha
-    shutil.rmtree(salida, ignore_errors=True)
-    # El Editor puede caerse a mitad de una pasada (visto: SIGSEGV al abrir el cuarto capitulo de Sal Negra seguido). Se retoma con las
-    # escenas que faltan para no perder el resto; cada caida queda como FALLA, no se esconde.
+    # El Editor puede caerse al abrir un capitulo de Sal Negra despues de otro (SIGSEGV visto en el 2o, 3o y 4o seguidos). Cada capitulo
+    # va en un Editor propio, se conservan las filas ya medidas (plan.txt asegura que son de los mismos commits) y se retoma lo que falte;
+    # cada caida queda como FALLA, no se esconde.
     for intento in range(1, INTENTOS + 1):
         falta = [e for e in escenas if e not in leer(os.path.join(salida, "resumen.tsv"))]
-        tandas = [("", [e for e in falta if e not in CON_PANTALLA], ["-nographics"], {}),
-                  ("x", [e for e in falta if e in CON_PANTALLA], [], {"XVFB": "1"})]
+        solas = [e for e in falta if e.startswith("zombi_")]
+        tandas = [("", [e for e in falta if e not in CON_PANTALLA and e not in solas], ["-nographics"], {})]
+        tandas += [("_" + e, [e], ["-nographics"], {}) for e in solas]
+        tandas.append(("x", [e for e in falta if e in CON_PANTALLA], [], {"XVFB": "1"}))
         cayo = False
         for sufijo, lista, extra, entorno in tandas:
             if not lista:
