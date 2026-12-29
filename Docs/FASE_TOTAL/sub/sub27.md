@@ -234,3 +234,33 @@ El texto del registro no se movió fuera del cuadro medido: eso escondería la m
 
 ### Cómo se probó
 Portón `--rapido` sobre 3fc099a1: compila y suite en 0; única roja fuera de la línea base `MIL-PRE-COSTO` (tiempo de esta máquina, ya conocida). `UNI-RESERVA-01` y `-02` y `COH-CTF-*` (con 04 y 04B) en verde. No se jugó en red.
+
+## Último intento y lista final
+
+### En 10 palabras
+Apartar los Canvas no sirvió; revertido. Cero no alcanzable.
+
+### El intento
+Los Canvas del soldado guardado pasaban a un contenedor activo, sin dibujarse, y volvían al sacarlo. `Image.OnEnable` dejó de aparecer, pero moverlos dispara `Image.OnCanvasHierarchyChanged` (25 B) y `MaskableGraphic.OnTransformParentChanged` (19 B) en `bruma`. La corrida dio bruma 61 B (antes 47, 21, 17), río 27, cantera 26, rts 21, dominio 467 (ese número es de armar cuerpos en plena partida y no lo comparé). Una sola corrida. Se revirtió; no quedó código.
+
+La reserva de torretas no se hizo: no es directa (modelo, sacos, rombo, ocupante y liberación al perder el puesto).
+
+### Lista final (líneas del código 3fc099a1; B por cuadro)
+| Línea | B | Por qué sigue |
+|---|---|---|
+| `go.SetActive(true)` en `ReservaDeSoldados.Tomar` | 1 a 31 | La interfaz de Unity pide memoria al reencenderse. Probadas dos formas: apagar el cuerpo (lo de hoy) y apartar los Canvas (más cara). Dejarlo encendido cambiaría cómo se oculta y quién lo ve |
+| `DominioDirector.AlMorirDeVerdad` | 2 a 5 | `Debug.Log` con el nombre: cadena nueva en cada muerte |
+| `ActivadorGoap.cs:161` | ~2 | igual, registro con nombre |
+| `RtsDirector.cs:365` | ~2 | el nombre de cada unidad nueva es único |
+| `TextoSinBasura.cs:30` (HUD de RTS) | ~5 | un texto que no se había mostrado antes es una cadena nueva |
+
+### Se podría, pero no está hecho
+| Línea | B | Qué haría falta |
+|---|---|---|
+| `EmplazamientoDeTorreta.cs:38` | ~6 (bandera) | reserva de torretas |
+| `AiBrain.cs:525`, `WeaponHolder.cs:412`, `SoldierLook.cs:33`, `TiendaDeUnidades.cs:491`, `RtsOrdenes.cs:334`, `MuerteDefinitivaFx.cs:19` | 1 a 3 cada una | no aislé la causa: no afirmo que sea imposible |
+| `Vfx.cs:104` | ~5 (dominio) | es de sub18 |
+
+Las `TOT-REN` piden menos de 0,5 B por cuadro: con solo las líneas de registro y HUD ya no se llega.
+
+**No probado en red** (las reservas se apagan en red, pero `CoopDeCampana.Ordenes`, `Projectile` y `GameLog` sí corren). **No lo jugó una persona.**
