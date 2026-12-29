@@ -356,7 +356,7 @@ namespace SP.Bestiario
         void Enterrar(bool si)
         {
             BajoTierra = si;
-            GetComponent<Collider>().enabled = !si;
+            Solido(!si);
             modelo.localPosition = si ? new Vector3(0f, -Forma.Alto * 0.82f, 0f) : Vector3.zero;
         }
 

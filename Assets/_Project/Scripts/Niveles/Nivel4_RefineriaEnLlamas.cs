@@ -219,7 +219,7 @@ namespace SP.Niveles
             {
                 var caja = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 caja.name = "Generador_N4";
-                Destroy(caja.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(caja.GetComponent<Collider>());
                 caja.transform.SetParent(transform, false);
                 caja.transform.SetPositionAndRotation(PosicionDelGenerador + Vector3.up * 0.6f, Quaternion.identity);
                 caja.transform.localScale = new Vector3(1.6f, 1.2f, 1f);

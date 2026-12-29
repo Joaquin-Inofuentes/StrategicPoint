@@ -171,7 +171,7 @@ namespace SP.Operacion
             punto.name = "DestelloDeMira_Punto";
             punto.transform.SetParent(go.transform, false);
             punto.transform.localScale = Vector3.one * 0.16f;
-            Destroy(punto.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(punto.GetComponent<Collider>());
             var rd = punto.GetComponent<MeshRenderer>();
             matPunto = new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 0.15f, 0.08f, 1f) };
             var mat = matPunto;

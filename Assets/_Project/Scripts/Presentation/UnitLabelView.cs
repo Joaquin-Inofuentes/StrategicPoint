@@ -219,9 +219,15 @@ namespace SP.Presentation
             creadas++;
         }
 
+        // El que acaba de llegar: sin volver a barrer la escena ni repasar a todos.
+        public static void Registrar(Component unidad) { int n = 0; if (unidad != null) ConstruirSiFalta(unidad.transform, ref n); }
+
         // Una etiqueta por Soldier, Vehicle y ObstacleMarker de la escena.
         // La real (SC_Gameplay) no la construye ningun test: se arma sola
         // al arrancar, igual que MinimapIcon.RegistrarObstaculos.
+        // Un refuerzo solo: sin volver a barrer la escena entera (lo que hace RegistrarTodas al arrancar).
+        public static void Registrar(Transform unidad) { int n = 0; if (unidad != null) ConstruirSiFalta(unidad, ref n); }
+
         public static int RegistrarTodas()
         {
             int creadas = 0;

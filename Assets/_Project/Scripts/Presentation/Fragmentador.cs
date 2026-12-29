@@ -192,7 +192,7 @@ namespace SP.Presentation
             if (root == null)
             {
                 pool.Clear();
-                root = new GameObject("FragmentosPool") { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild }.transform;
+                root = new GameObject("FragmentosPool").transform;   // muere con la escena (Tomar lo rehace)
             }
             int total = pool.Count;
             // Busqueda circular desde el ultimo libre usado (antes: RemoveAll con closure + barrido desde 0 por CADA pieza = basura y O(n^2) por rotura).

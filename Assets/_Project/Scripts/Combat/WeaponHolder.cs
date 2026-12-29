@@ -46,7 +46,9 @@ namespace SP.Combat
         // geometrias". El cubo NO desaparece: sigue siendo el pivote que
         // ArmaEnLaMano cuelga de la mano y del que Muzzle saca su posicion
         // (ver ApplyWeaponVisualModel) -- solo se apaga su Renderer.
-        GameObject visualModelInstance;
+        // La reserva de soldados no los vuelve a la foto: el modelo colgado y de que molde salio van juntos.
+        [SP.Tropa.SeConserva] GameObject visualModelInstance;
+        [SP.Tropa.SeConserva] GameObject moldeDelModelo;
 
         Soldier owner;
         float cooldownTimer;
@@ -433,6 +435,10 @@ namespace SP.Combat
             // (HeadlessTestRunner prueba equipar las 3 armas una tras otra
             // sobre el mismo soldado), asi que cada cambio de arma dejaba
             // un "RealModel" viejo acumulado en vez de reemplazarlo.
+            // El mismo modelo ya colgado: rehacerlo en cada equipo pedia memoria.
+            if (visualModelInstance != null && ReferenceEquals(moldeDelModelo, prefab)) return;
+            moldeDelModelo = prefab;
+
             if (visualModelInstance != null)
             {
                 if (Application.isPlaying) Destroy(visualModelInstance);
@@ -604,7 +610,7 @@ namespace SP.Combat
         public bool TryMelee()
         {
             if (owner == null) Bootstrap();
-            if (owner == null || knifeCooldownTimer > 0f) return false;
+            if (owner == null || knifeCooldownTimer > 0f || Trabada) return false;
             knifeCooldownTimer = KnifeCooldown;
 
             var best = BuscarObjetivoDeCuchillo();
@@ -807,7 +813,7 @@ namespace SP.Combat
         public bool TryFire(Vector3 origin, Vector3 direction, float dispersionMinima, Vector3? bocaForzada)
         {
             if (owner == null) Bootstrap();
-            if (IsReloading || cooldownTimer > 0f || owner == null) return false;
+            if (IsReloading || cooldownTimer > 0f || owner == null || Trabada) return false;
             // Regla dura: un soldado ENEMIGO dentro de un arbusto o del bosque no dispara nunca (ver Vegetacion).
             if (Bandos.ComoRival(owner.Team) && Vegetacion.Dentro(owner.transform.position)) return false;
             // Ronda 13 (punto 11): 20 soldados de mision (tripulaciones de tanque enemigo, fortines, patrullas) quedaban con el pool
@@ -850,6 +856,7 @@ namespace SP.Combat
         }
 
         // Por donde salio el ultimo tiro: lo que viaja por la red.
+        [System.NonSerialized] public bool Trabada;   // manos ocupadas o inmovilizado: ni dispara ni acuchilla
         public Vector3 UltimaBoca { get; private set; }
         public Vector3 UltimaDireccion { get; private set; } = Vector3.forward;
 

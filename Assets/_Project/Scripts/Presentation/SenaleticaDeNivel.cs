@@ -74,7 +74,7 @@ namespace SP.Presentation
             }
             var poste = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             var col = poste.GetComponent<Collider>(); col.enabled = false;
-            if (Application.isPlaying) Destroy(col); else DestroyImmediate(col);
+            if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col);
             poste.transform.SetParent(raiz.transform, false);
             poste.transform.localPosition = new Vector3(0f, 0.9f, 0f);
             poste.transform.localScale = new Vector3(0.12f, 0.9f, 0.12f);

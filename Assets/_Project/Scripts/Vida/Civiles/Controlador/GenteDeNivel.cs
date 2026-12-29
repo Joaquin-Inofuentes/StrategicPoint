@@ -28,6 +28,8 @@ namespace SP.Vida.Gente
             Activa && System.Array.IndexOf(forzada == true ? Escenas : DeFabrica, escena) >= 0;
         // TopeComun cuenta a TODOS (ambiente + estos). Minimo: los que el ambiente les deja libres aunque haya de sobra cerca.
         public const int TopeComun = 60, Cuantos = 24, PorCorrillo = 6, Minimo = 8;
+        // Operacion ya tiene la gente de ambiente: con 24 la mediana subia mas del 15 %, con la mitad no (ver sub25.md).
+        public static int CuantosEn(string escena) => escena == "SC_Operacion" ? 12 : Cuantos;
         public static int Reserva => Actual != null ? Mathf.Min(Minimo, Actual.gente.Count) : 0;
         readonly List<CivilVida> gente = new List<CivilVida>();
         public IReadOnlyList<CivilVida> Gente => gente;   // todos, activos o no
@@ -58,7 +60,7 @@ namespace SP.Vida.Gente
         System.Collections.IEnumerator Start()
         {
             yield return null; yield return null;
-            int n = Poblar(Cuantos, new System.Random(gameObject.scene.name.Length * 7919));
+            int n = Poblar(CuantosEn(gameObject.scene.name), new System.Random(gameObject.scene.name.Length * 7919));
             GameLog.Line("civiles en " + gameObject.scene.name + ": " + n);
         }
 

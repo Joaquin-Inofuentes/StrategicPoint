@@ -20,6 +20,14 @@ namespace SP.Actors
 
         void Start() { if (!Aplicado) Aplicar(); }   // el reclutado ya viene vestido y armado por FabricaDeSoldados
 
+        // La ruta se arma una vez por malla: se lo viste en cada reclutamiento.
+        static readonly System.Collections.Generic.Dictionary<string, string> rutas = new System.Collections.Generic.Dictionary<string, string>();
+        static string RutaDeMalla(string malla)
+        {
+            if (!rutas.TryGetValue(malla, out var r)) rutas[malla] = r = "Soldados/Mesh_" + malla;
+            return r;
+        }
+
         public void Aplicar()
         {
             var s = GetComponent<Soldier>();
@@ -28,7 +36,7 @@ namespace SP.Actors
             Clase = def.Nombre;
 
             var smr = GetComponentInChildren<SkinnedMeshRenderer>(true);
-            var malla = SP.Core.RecursosCache.Cargar<Mesh>("Soldados/Mesh_" + def.Malla);
+            var malla = SP.Core.RecursosCache.Cargar<Mesh>(RutaDeMalla(def.Malla));
             if (smr != null && malla != null)
             {
                 if (matAliado == null) matAliado = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Aliado");
@@ -113,7 +121,7 @@ namespace SP.Actors
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = nombre;
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
             go.layer = 2;
             var t = go.transform;
             t.SetParent(hueso, false);

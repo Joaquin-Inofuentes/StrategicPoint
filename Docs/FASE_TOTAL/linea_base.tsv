@@ -1,7 +1,7 @@
 # Linea base del porton. Rojas conocidas: clave<TAB>id<TAB>dueña<TAB>roja desde el commit. Solo entran pruebas NUEVAS que miden
 # un umbral del plan todavia no alcanzado, con dueña asignada. Se regenera con porton.sh <etiqueta> --guardar (respeta dueña y commit).
 errores_cs	0
-coh_total	614
+coh_total	631
 # TOT-DDA-JUSTA sale (quinta vuelta de sub02: el 0/10 de Dominio era su calibrador, que cortaba la partida al caer el soldado manejado).
 # TOT-DDA-CONVERGE entra: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio. La adaptativa sigue APAGADA de fabrica.
 coh_falla	TOT-DDA-CONVERGE	sub02	6533b43f
@@ -13,10 +13,6 @@ coh_falla	TOT-REN-BANDERA-CANTERA	sub13	f80c050b
 coh_falla	TOT-REN-BANDERA-RIO	sub13	f80c050b
 coh_falla	TOT-REN-RTS	sub15	f80c050b
 coh_falla	TOT-REN-MEDIANA	sub06	c86f4214
-# INESTABLE (no es un umbral sin alcanzar): COH-CTF-04B falla en algunas corridas porque una partida real de bandera se estanca
-# mas de 90 s sin novedades (visto en cantera; 1 de 2 corridas del coordinador en i53, y en las de sub13 con lados invertidos).
-# Es un defecto intermitente del modo; pasa a la unificacion (sesion OPUS). No se toca la prueba.
-coh_falla	COH-CTF-04B	unificacion-opus	e7ecb3fe
 # Desde f41ae561 (sub06, hallazgo A13-07) la basura por cuadro de "sistemas nuevos" cuenta tambien Vida, Mil, Galerias, Campana y Tropa,
 # y la tabla se re-midio entera en una sola maquina. No cambio el tope (0 B). Las diez que siguen pasaban porque esas carpetas no se contaban:
 # es basura que ya estaba. Duena provisoria sub29 (limpieza de basura de lo nuevo); Horda y Tropa son de la unificacion.
@@ -34,4 +30,8 @@ coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
 # hasta i78 y despues dio 3,3 a 4,3 ms tanto en ffa0161d como en 5b1f9b74 (mismo estado de maquina, dos corridas cada uno): depende de la
 # carga, no del cambio. No se toca la prueba; sub29 (limpieza de Vida) tiene que bajar el armado con margen.
 coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
+# VIDA-CIV-EMPEORA: con la tabla re-medida en a3c2f72d (30e66a9a) la Operacion con civiles de fabrica da 5,87 ms de mediana contra 5,09 de
+# referencia sin ellos: +15,3 %, apenas sobre el +15 % del plan. La prueba funciona como debe. sub25 tiene que bajar la cantidad de civiles
+# de la Operacion hasta entrar con margen, o volver a apagarlos ahi.
+coh_falla	VIDA-CIV-EMPEORA	sub25	b3fdc0e2
 tot_total	150

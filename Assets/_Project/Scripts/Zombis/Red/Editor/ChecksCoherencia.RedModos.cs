@@ -74,6 +74,7 @@ namespace SP.EditorTools
                 if (CampanaEnRed.Mision(n) != null) return "el modo " + n + " pisa una mision";
                 bool rts = CampanaEnRed.Escena(n) == SP.Rts.RtsDirector.Escena;
                 if (rts && !CampanaEnRed.Titulo(n).EndsWith(SP.Rts.RtsMapa.Nombres[CampanaEnRed.MapaDeRts(n)])) return "mapa cambiado en " + CampanaEnRed.Titulo(n);
+                if (CampanaEnRed.EsSupervivencia(n) != n >= CampanaEnRed.PrimeraSupervivencia) return "olas sin su mapa en " + n;
                 if (rts != (n >= CampanaEnRed.PrimerRts && n < CampanaEnRed.PrimerDuelo + 2) || (CampanaEnRed.EsDuelo(n) && !rts)) return "numeros de RTS corridos en " + n;
             }
             if (modos != 13) return "modos: " + modos;

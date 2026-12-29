@@ -76,7 +76,7 @@ namespace SP.Presentation
             if (sub == null) sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
         }
 
-        void OnDisable() { if (soldier == null || !soldier.EnReserva) Soltar(); }   // en la reserva queda suscripto
+        void OnDisable() { if (soldier == null || !soldier.ConservaSuscripciones) Soltar(); }   // en la reserva queda suscripto
 
         void Soltar() { sub?.Dispose(); sub = null; }
 
@@ -89,7 +89,7 @@ namespace SP.Presentation
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                if (Application.isPlaying) Destroy(col);
+                if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                 else DestroyImmediate(col);
             }
             go.transform.SetParent(transform, false);

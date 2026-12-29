@@ -100,7 +100,7 @@ namespace SP.Presentation
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Chapa";
             go.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
-            Destroy(go.GetComponent<BoxCollider>());
+            SP.Core.Decorado.SinColision(go.GetComponent<BoxCollider>());
             go.transform.SetParent(raiz, false);
             var mr = go.GetComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

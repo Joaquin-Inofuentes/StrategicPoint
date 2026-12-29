@@ -10,6 +10,8 @@ Qué quedó hecho, dónde está y cómo se probó. La auditoría de partida es [
 | Una unidad que se compra | una fila en `CatalogoDeUnidades` o `RtsCatalogo` | `UNI-OFERTA-*`, `COH-RTS-*` |
 | Una misión | una entrada en `S/Campana/Libreta.Acto<n>.cs` | `UNI-CAMPANA-01` a `06` |
 | Un clima o un paisaje | `AmbienteDeMision` (luz y bruma) y `PoblacionDePaisaje` (gente, fauna, aire) | `UNI-CAMPANA-07`, `08` |
+| Un infectado de las olas | una fila en `S/Horda/CatalogoDeInfectados.cs` | `HOR-MAPAS-01`, `HOR-REGLAS-01` |
+| Un modo que se juegue con la campaña en una escena ajena | `SistemasDeCampana.Poner(escena)` y un director que herede de `DirectorDeNivelBase` | `SAL-SISTEMAS-01` |
 | Una ventaja solo para tu bando en la campaña | preguntar `Bandos.ComoPropio(equipo)`, nunca `Team == Player` | `UNI-BANDO-01` |
 
 (`S/` es `Assets/_Project/Scripts/`.)
@@ -34,7 +36,9 @@ Cinco actos, quince campañas, 45 misiones. Ficción inspirada en conflictos rea
 reales, sin gentilicios como enemigo, sin chicos en el combate (`UNI-CAMPANA-02`). Usa cuatro mapas que ya existían; cambian la luz, el clima,
 la gente, la fauna y los objetivos. Para abrir una directo: `-mision a1c1m1`.
 
-Los monstruos no entran en estas misiones a propósito: son guerras inspiradas en hechos reales. Tienen sus propios modos (Sal Negra, olas, La Plaga).
+**Monstruos** (pedido del usuario): una manada corta de infectados de las olas por misión, a mitad de camino. Un cartel avisa y salen de a uno, lejos del equipo.
+Nunca salen con vecinos o heridos por cuidar, no atacan a los civiles y no cuentan para el objetivo. **Se prenden y se apagan por campaña** en
+`Assets/_Project/Resources/Campana/Monstruos.txt` (columna `encendido`: 1 o 0), sin tocar código. Vienen prendidos en las 15 campañas. Lo cuida `UNI-MONSTRUOS-01`.
 
 Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que quedó anotada en la libreta.
 
@@ -48,11 +52,33 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 - La tienda en Play: tropa, vehículos y apoyo; y un caído con la cuenta regresiva a los 10, 7 y 4 segundos.
 
 - Resistir y la extracción de Operación (victoria en 6:57) y el Nivel 1 (victoria en 3:57), después de pasar sus enemigos a la fábrica; con el piloto protegido.
-- Olas con tu escuadra, en los cuatro mapas: resultados en [`ZOMBI.md`](ZOMBI.md).
+- Olas con tu escuadra, en los cuatro mapas, y los siete capítulos de Sal Negra: resultados en [`ZOMBI.md`](ZOMBI.md).
 
 **En co-op sobre Photon, con bots** (lo hizo la sesión del online): los cuatro mapas de La Libreta. Detalle en `Docs/ONLINE/ESTADO.md`.
 
-**RTS, espejo NORMAL**: 11 partidas después de emparejar los bandos, azul 7 y rojo 4 (antes, 32 a 8 en 40). Son pocas: no demuestra que quedó parejo.
+**RTS, espejo NORMAL**: después de emparejar los bandos, azul 17 y rojo 8 en 25 partidas (11 más 14; antes, 32 a 8 en 40). Mejoró, pero sigue inclinado
+al azul: con bandos parejos, un reparto así o más inclinado al azul saldría una vez cada 19. Pendiente.
+
+**Rendimiento** (`MedirEscenas`, solo CPU, sin GPU; 600 cuadros por escena; en esta máquina Dominio da 5,0 ms de mediana y 8,0 de p95):
+
+| Escena | Mediana (ms) | p95 (ms) |
+|---|---|---|
+| La Libreta, la misión que arranca con más rivales en cada mapa | 3,3 a 3,6 | 4,7 a 7,4 |
+| Sal Negra, capítulos 1, 3 y 6 | 2,4 a 4,0 | 3,1 a 6,8 |
+
+El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
+
+**Bandera, partidas trabadas** (`COH-CTF-04B`, sale de la línea base). En la cantera, con los lados invertidos, 4 de 10 partidas pasaban hasta 427 s sin que
+nadie tocara una bandera. Eran tres causas juntas: un vehículo estacionado encima la volvía intocable; la tropa se quedaba clavada tirándole en vano a ese
+vehículo (con orden de avanzar, ahora lo deja a los 4 s si no le baja la vida: vale para todos los modos); y el atacante a 5 m de la bandera se paraba a pelear.
+Después: 20 partidas con los lados invertidos, la peor espera 41 s, 9 a 11 en victorias y 24 a 24 en capturas.
+Sin las trabas sobraba la ayuda de vida del rival (×1,2) y se sacó: con los dos bandos iguales, 40 partidas dan 23 a 17 y 55 a 45 capturas.
+
+**Soldados fuera del mapa al cargar** (todos los modos). Cerca de 1 de cada 4 arranques de una misión dejaba a dos soldados del otro lado del muro. Un ícono del
+minimapa se armaba con un cilindro de 156 m cuyo colisionador vivía hasta el fin del cuadro, y el motor sacaba de adentro a quien diera un paso. Ahora todo lo que
+es solo dibujo pasa por `Decorado.SinColision`, y el motor no mueve a nadie más de 3 m para despegarlo. Después: 19 arranques, 19 bien (`UNI-SIN-SALTOS-01`).
+
+**Unión con el online y con `coord-total`**: hecha. El co-op de las olas, que estaba escrito dos veces, quedó en uno solo.
 
 **Solo en pruebas automáticas**: caída y muerte definitiva en RTS y Bandera, cuerpos de oficial, zapador, fogonero y mortero, tripulantes y tropa del MOBA.
 
@@ -60,7 +86,6 @@ Al ganar se pasa a la siguiente con un botón (o Enter), y aparece la frase que 
 
 - `UNI-CAMPANA-03` avanza con teletransporte y daño forzado: quien juega de verdad las misiones es el piloto en Play, que no está en el portón.
 - Que lo juegue una persona: dificultad, ritmo y si se entiende la tienda.
-- Rendimiento de las misiones pobladas: sin medir con `MedirEscenas`.
 - La reserva de soldados precalentados: hay un solo lugar donde engancharla, pero no está escrita (`TOT-REN-RTS` y `TOT-REN-BANDERA-*` siguen rojas).
 - El suelo del desierto conserva manchas de pasto: es del mapa.
-- Sal Negra sobre el motor de la campaña: [`ZOMBI.md`](ZOMBI.md).
+- Las tres arenas clásicas de olas siguen en el motor viejo: [`ZOMBI.md`](ZOMBI.md).

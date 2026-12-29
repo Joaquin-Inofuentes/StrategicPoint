@@ -185,7 +185,7 @@ namespace SP.Player
                 weaponViewmodel = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 weaponViewmodel.name = "WeaponViewmodel";
                 var col = weaponViewmodel.GetComponent<Collider>();
-                if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+                if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
                 weaponViewmodel.transform.SetParent(Rig.Cam.transform, false);
                 // Un poco más lejos y más grande que el cubo del cuerpo: tan
                 // cerca de la cámara y tan fino, casi no se veía (se perdía

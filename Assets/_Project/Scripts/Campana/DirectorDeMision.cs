@@ -40,6 +40,7 @@ namespace SP.Campana
         ushort vistos;
         float abandono, espera;
         int creados;
+        public MonstruosDeMision Monstruos { get; private set; }   // null: esta mision o este objetivo no los lleva
 
         protected override string ClaveDeNivel => Mision != null ? Mision.Id : "MISION";
         protected override int IdDeProgreso => MisionActiva.IdDeProgresoBase + (Mision != null ? Mision.Numero : 0);
@@ -80,6 +81,12 @@ namespace SP.Campana
             gente.Clear(); reconocer.Clear();
             oleadas = null; asalto = null; Cuenta = 0; vistos = 0; abandono = 0f; espera = 0f;
             if (!Sesion.TengoAutoridad) return;
+            // Desde su objetivo hasta el final de la mision: uno corto no los deja sin salir.
+            var manada = MonstruosDeCampana.De(Mision);
+            int cual = Array.IndexOf(Mision.Objetivos, o), desde = MonstruosDeCampana.ObjetivoDe(Mision);
+            if (manada == null || desde < 0 || cual < desde) Monstruos = null;
+            else if (cual == desde)
+                Monstruos = new MonstruosDeMision(manada, Dificultad.Cantidad(manada.Cantidad), Mision.Numero + 1);
             switch (o.Tipo)
             {
                 case TipoDeObjetivo.Tomar:
@@ -95,6 +102,7 @@ namespace SP.Campana
         bool Cumplir(ObjetivoDeMision o, float dt)
         {
             if (!Sesion.TengoAutoridad) return false;   // la fase la dicta el anfitrion (Replicar)
+            if (Monstruos != null && PosicionDelEquipo() is Vector3 equipo) Monstruos.Tick(dt, equipo, prefabEnemigo, raizEnemigos, (t, s) => Avisar(t, s));
             switch (o.Tipo)
             {
                 case TipoDeObjetivo.Llegar: return zona.HayAliado;

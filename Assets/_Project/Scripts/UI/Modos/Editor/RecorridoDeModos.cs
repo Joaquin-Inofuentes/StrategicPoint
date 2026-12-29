@@ -384,8 +384,8 @@ namespace SP.EditorTools
                     Poner(rts, "Ganador", rts.Vista); Poner(rts, "Terminada", true);
                     break;
                 case "zombis":
-                    UnityEngine.Object.FindFirstObjectByType<SP.Zombis.JuegoZombi>().Hud.Final("CAPITULO 1 COMPLETADO", "Tiempo 04:10  -  Infectados abatidos 57", () => { }, () => { },
-                        () => { Time.timeScale = 1f; SceneManager.LoadScene("SC_MainMenu"); });
+                    if (SP.Zombis.SalNegraDirector.Activo.Cine.Activa) SP.Zombis.SalNegraDirector.Activo.Cine.Cerrar();
+                    SP.Zombis.SalNegraDirector.Activo.Ganar();   // la pantalla de resultado comun
                     break;
                 case "vehiculos":
                     UnityEngine.Object.FindFirstObjectByType<SP.Secuencias.Secuencia>().Hud.Final();
@@ -400,7 +400,7 @@ namespace SP.EditorTools
                     Poner(tablero, "Ganador", SP.Combat.TeamId.Player); Poner(tablero, "Fase", SP.Dominio.FaseDePartida.Terminada);
                     break;
             }
-            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "campana")
+            if (modo.Id == "bandera" || modo.Id == "puestos" || modo.Id == "zombis" || modo.Id == "campana")
             {
                 if (modo.Id == "campana") GameOutcomeController.Activo.ShowVictory();
                 yield return Esperar(() => BotonLlamado("ExitButton") != null, 40f);

@@ -99,7 +99,7 @@ namespace SP.Presentation
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                if (Application.isPlaying) Object.Destroy(col);
+                if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                 else Object.DestroyImmediate(col);
             }
             go.transform.SetParent(root, false);

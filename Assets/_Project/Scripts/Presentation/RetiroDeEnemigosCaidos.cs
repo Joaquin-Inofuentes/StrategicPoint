@@ -235,7 +235,9 @@ namespace SP.Presentation
             }
             CubosLanzados += lanzados; UltimosCubos = lanzados; Desintegrados++;
 
-            foreach (var r in s.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            s.GetComponentsInChildren(true, dibujos);
+            foreach (var r in dibujos) r.enabled = false;
+            dibujos.Clear();
             if (c.arma != null) { Object.Destroy(c.arma); c.arma = null; }
 
             var cam = CamaraPrincipal.Actual;
@@ -247,11 +249,22 @@ namespace SP.Presentation
         public static void Disolver(Soldier s)
         {
             if (s == null) return;
-            var smrs = s.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            var c = new Cadaver { s = s, cuerpo = smrs, tintes = new Color[smrs.Length], colorCubos = s.Team == TeamId.Enemy ? ColorCubosComun : ColorCubosAliado };
-            for (int i = 0; i < smrs.Length; i++) c.tintes[i] = CubeFxReactor.ReadTint(smrs[i]);
+            // Se disuelve en el acto y no queda en ninguna lista: la ficha y sus arreglos se reusan.
+            s.GetComponentsInChildren(true, mallas);
+            if (!arreglos.TryGetValue(mallas.Count, out var a)) arreglos[mallas.Count] = a = (new Renderer[mallas.Count], new Color[mallas.Count]);
+            for (int i = 0; i < mallas.Count; i++) { a.cuerpo[i] = mallas[i]; a.tintes[i] = CubeFxReactor.ReadTint(mallas[i]); }
+            mallas.Clear();
+            var c = alInstante;
+            c.s = s; c.cuerpo = a.cuerpo; c.tintes = a.tintes; c.colorCubos = s.Team == TeamId.Enemy ? ColorCubosComun : ColorCubosAliado;
+            c.arma = null; c.grande = false;
             Desintegrar(c);
+            c.s = null;
         }
+
+        static readonly Cadaver alInstante = new Cadaver();
+        static readonly List<SkinnedMeshRenderer> mallas = new List<SkinnedMeshRenderer>(8);
+        static readonly List<Renderer> dibujos = new List<Renderer>(64);
+        static readonly Dictionary<int, (Renderer[] cuerpo, Color[] tintes)> arreglos = new Dictionary<int, (Renderer[], Color[])>();
 
         // 12 huesos (los primeros) y 8 mas para la variante grande del pesado.
         static readonly HumanBodyBones[] Huesos =

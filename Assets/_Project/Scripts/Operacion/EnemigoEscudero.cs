@@ -113,7 +113,7 @@ namespace SP.Operacion
         static Transform Pieza(Transform padre, string n, Vector3 pos, Vector3 esc, Material m, float giroZ = 0f)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n;
-            Destroy(g.GetComponent<Collider>());   // la proteccion es un filtro de dano, no una pared fisica: no estorba al caminar ni a las balas del resto
+            SP.Core.Decorado.SinColision(g.GetComponent<Collider>());   // la proteccion es un filtro de dano, no una pared fisica: no estorba al caminar ni a las balas del resto
             g.transform.SetParent(padre, false); g.transform.localPosition = pos; g.transform.localScale = esc;
             if (giroZ != 0f) g.transform.localRotation = Quaternion.Euler(0f, 0f, giroZ);
             g.GetComponent<MeshRenderer>().sharedMaterial = m;

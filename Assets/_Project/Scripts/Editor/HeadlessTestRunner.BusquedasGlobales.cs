@@ -43,9 +43,7 @@ namespace SP.EditorTools
             // MenuDeTrampas/SombrasDeLuces.Crear (instancia estatica) y el muro del jefe (WorldSystemsRegistry.Obstacles).
             { "Core/SesionLog.cs", 4 },                // guardables cada 30 s (IEstadoGuardable no tiene registro); vehiculos con inactivos en Capturar (bug/guardado) y 2 en Restaurar: a pedido
             { "Core/PruebaEnPlayer.cs", 1 },           // prueba de build por CLI: una vez al final, junta los carteles a fotografiar
-            { "Operacion/CineDeHuida.cs", 1 },         // Bloquear(): una vez al empezar la cinematica, apaga los canvas del HUD (no hay registro de Canvas)
-            { "Operacion/CinematicaDeOperacion.cs", 1 }, // idem
-            { "Operacion/CinematicaDeRapel.cs", 1 },   // idem
+            { "UI/HudGuardado.cs", 1 },                // Guardar(): una vez al empezar una cinematica, apaga los canvas del HUD (no hay registro de Canvas). Antes, uno en cada una de las tres
             { "Operacion/OperacionDirector.TomaFinal.cs", 1 }, // OcultarHudDeLaToma: una vez al entrar a la toma final, mismo barrido de canvas
             { "Operacion/OperacionDirector.cs", 1 },   // Start: una vez, corrige el rol de los enemigos incluidos los inactivos (ActorRegistry.Rebarrer los bootstrapea y les daria Id antes de tiempo)
             { "Operacion/GuiaDeObjetivo.cs", 1 },      // Asegurar(): al crear la instancia, borra rombos huerfanos de una sesion anterior (mismo patron que ImpactFx)

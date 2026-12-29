@@ -31,9 +31,9 @@ namespace SP.Estandarte
             Frase = new[] { "TU BANDERA", "LA ZONA OESTE", "LA ZONA CENTRAL", "LA ZONA ESTE", "LA BANDERA ENEMIGA" },
             Mini = new[] { "B", "O", "C", "E", "B" },
         };
-        // Con los bandos iguales (Projectile.BandosIguales, mismos alcances) tu tropa todavia rinde algo mas; este es el valor
-        // medido que deja parejas las partidas de IA contra IA (20 partidas: 9 a 11). Tu mano desempata. -aguanterival para medir.
-        public const float AguanteDelRival = 1.2f;
+        // Los dos bandos con la misma vida. Hubo una ayuda de 1,2 para el rival, calibrada cuando la tropa se quedaba clavada (COH-CTF-04B); sin
+        // las trabas sobraba: con 1,0 y los dos lados del mapa, 40 partidas dan 23 a 17 y 55 a 45 capturas. -aguanterival para medir.
+        public const float AguanteDelRival = 1f;
         public const float VisionDeSoldado = 22f, AtaqueDeSoldado = 13f;
 
         public static new BanderaDirector Activo { get; private set; }
@@ -57,13 +57,14 @@ namespace SP.Estandarte
         public static int CapturasForzadas;           // 0 = lo elegido en el menu
         public float SegundosJugados { get; private set; }
         public float MayorSequia { get; private set; }   // mayor rato en juego sin que pasara nada con las banderas
+        public float SequiaActual => SegundosJugados - ultimaNovedad;
         float ultimaNovedad;
         int novedades;
         public readonly int[] Robos = new int[2];     // veces que cada bando se llevo la bandera ajena en toda la partida
-        readonly HashSet<int> reforzados = new HashSet<int>();
+        readonly HashSet<int> reforzados = new HashSet<int>(2048);   // crece con cada cuerpo que entra: se reserva de una vez
 
         readonly List<Participante> gente = new List<Participante>();
-        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>();
+        readonly Dictionary<int, Soldier> porId = new Dictionary<int, Soldier>(128);
         readonly Dictionary<int, OrdenDeRol>[] ordenes = { new Dictionary<int, OrdenDeRol>(), new Dictionary<int, OrdenDeRol>() };
         readonly List<UnidadDeRol> tropa = new List<UnidadDeRol>();
         readonly Vector3[] puntos = new Vector3[5];   // A = mi bandera, B C D = campo, E = la enemiga (las usan mando, HUD y tienda)
@@ -239,6 +240,7 @@ namespace SP.Estandarte
             PrepararBandera();
             if (dt <= 0f || Partida.Fase == FaseDeBandera.Terminada) return;
             Juntar();
+            MarcarTapadas();
             Partida.Tick(dt, gente);
             Medir(dt);
             ActualizarPuntos();
@@ -378,17 +380,56 @@ namespace SP.Estandarte
             var c = s.Brain;
             bool caminando = c != null && c.CurrentOrderDestination.HasValue;
             if (o.Rol == RolDeBandera.Portador) return cambio > 1f || !caminando;
+            // A pasos de una bandera que nadie lleva: primero agarrarla. Si no, quedaban a 5 m tirando hasta caer.
+            if ((o.Rol == RolDeBandera.Atacante || o.Rol == RolDeBandera.Recuperador) && PuedeTocarYa(s)) return cambio > 1f || !caminando;
             if (c != null && c.CurrentTarget != null) return cambio > 400f;
             if (cambio > 16f) return true;
             var d = s.transform.position - o.Destino; d.y = 0f;
             return !caminando && d.sqrMagnitude > 36f;
         }
 
+        // Un vehiculo estacionado arriba tapaba la bandera: ni robarla ni devolverla (partidas trabadas de hasta 7 minutos).
+        const float DistanciaQueTapa = 5f, ApoyoDeVehiculo = 16f;
+
+        void MarcarTapadas()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var e = Partida.De((TeamId)i);
+                e.Tapado = false;
+                if (e.Estado == EstadoDeEstandarte.Llevado) continue;
+                for (int k = 0; k < Vehicle.Todos.Count && !e.Tapado; k++)
+                    e.Tapado = Vehicle.Todos[k] != null && PartidaDeBandera.Toca(Vehicle.Todos[k].transform.position, e.Posicion, DistanciaQueTapa);
+            }
+        }
+
+        // Donde apoya un vehiculo: al ladron lo persigue; a una bandera quieta la cubre desde el lado propio, sin pisarla.
+        public static Vector3 PuntoDeVehiculo(PartidaDeBandera p, TeamId bando)
+        {
+            var propia = p.De(bando);
+            var ajena = p.De(ReglasDeBandera.Rival(bando));
+            if (propia.Estado == EstadoDeEstandarte.Llevado) return propia.Posicion;
+            var bandera = propia.Estado == EstadoDeEstandarte.Tirado ? propia.Posicion : ajena.Casa;
+            var haciaCasa = propia.Casa - ajena.Casa; haciaCasa.y = 0f;
+            return bandera + haciaCasa.normalized * ApoyoDeVehiculo;
+        }
+
+        public const float DistanciaDeManotazo = 12f;
+
+        // La bandera de este objetivo esta quieta y a la vuelta: la ajena para robarla, la propia tirada para devolverla.
+        bool PuedeTocarYa(Soldier s)
+        {
+            var rival = Partida.De(ReglasDeBandera.Rival(s.Team));
+            var propia = Partida.De(s.Team);
+            var p = s.transform.position;
+            return (rival.Estado != EstadoDeEstandarte.Llevado && PartidaDeBandera.Toca(p, rival.Posicion, DistanciaDeManotazo))
+                || (propia.Estado == EstadoDeEstandarte.Tirado && PartidaDeBandera.Toca(p, propia.Posicion, DistanciaDeManotazo));
+        }
+
         // Los vehiculos no llevan bandera: apoyan persiguiendo al ladron o atacando la base ajena.
         void MandarVehiculos(TeamId bando)
         {
-            var propia = Partida.De(bando);
-            var punto = propia.Estado != EstadoDeEstandarte.EnBase ? propia.Posicion : Partida.De(ReglasDeBandera.Rival(bando)).Casa;
+            var punto = PuntoDeVehiculo(Partida, bando);
             for (int i = 0; i < Vehicle.Todos.Count; i++)
             {
                 var v = Vehicle.Todos[i];

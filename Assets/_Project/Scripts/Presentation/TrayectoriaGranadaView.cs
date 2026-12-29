@@ -72,7 +72,7 @@ namespace SP.Presentation
             anilloInterior.positionCount = SegmentosAnillo;
 
             var m = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(m.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(m.GetComponent<Collider>());
             m.name = "MarcaDeCaida";
             m.transform.SetParent(transform, false);
             m.transform.localScale = Vector3.one * 0.32f;
@@ -83,7 +83,7 @@ namespace SP.Presentation
             for (int i = 0; i < Cuentas; i++)
             {
                 var c = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Destroy(c.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(c.GetComponent<Collider>());
                 c.name = "Cuenta" + i;
                 c.transform.SetParent(transform, false);
                 c.transform.localScale = Vector3.one * 0.17f;

@@ -38,23 +38,31 @@ namespace SP.Vfx
             superficies.Clear();
             Apagado = ApagadoPor(System.Environment.GetCommandLineArgs());
         }
+        // Las claves del sustituto se arman una vez: concatenar en cada efecto era basura.
+        static readonly string[] ClavesDeImpacto = Claves<SuperficieVfx>("impacto:"), ClavesDeExplosion = Claves<ExplosionVfx>("explosion:"),
+            ClavesDeHabilidad = Claves<HabilidadVfx>("habilidad:"), ClavesDeEstado = Claves<EstadoVfx>("estado:");
+        static string[] Claves<T>(string prefijo) => System.Array.ConvertAll(System.Enum.GetNames(typeof(T)), n => prefijo + n);
+
         static float E(float escala) => VfxNucleo.Valido(escala) ? Mathf.Clamp(escala, 0.1f, 5f) : 1f;
 
         public static void Impacto(SuperficieVfx superficie, Vector3 punto, Vector3 normal, float escala = 1f)
         {
             if (Apagado) return;
             if (!N.EnRango(punto)) return;
-            if (Sustituto != null && Sustituto("impacto:" + superficie, punto, normal, E(escala), null, 0f) != 0) return;
+            if (Sustituto != null && Sustituto(ClavesDeImpacto[(int)superficie], punto, normal, E(escala), null, 0f) != 0) return;
             VfxRecetas.Impacto(N, superficie, punto, VfxNucleo.Valido(normal) && normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.up, E(escala));
         }
 
-        public static void ImpactoEn(Collider col, Vector3 punto, Vector3 normal, float escala = 1f) => Impacto(SuperficieDe(col), punto, normal, escala);
+        public static void ImpactoEn(Collider col, Vector3 punto, Vector3 normal, float escala = 1f)
+        {
+            if (!Apagado && N.EnRango(punto)) Impacto(SuperficieDe(col), punto, normal, escala);   // lejos no se clasifica
+        }
 
         public static void Explosion(ExplosionVfx tipo, Vector3 punto, float escala = 1f)
         {
             if (Apagado) return;
             if (!N.EnRango(punto)) return;
-            if (Sustituto != null && Sustituto("explosion:" + tipo, punto, Vector3.up, E(escala), null, 0f) != 0) return;
+            if (Sustituto != null && Sustituto(ClavesDeExplosion[(int)tipo], punto, Vector3.up, E(escala), null, 0f) != 0) return;
             VfxRecetas.Explosion(N, tipo, punto, E(escala));
         }
 
@@ -90,8 +98,24 @@ namespace SP.Vfx
         {
             if (col == null || col is TerrainCollider) return SuperficieVfx.Tierra;
             if (superficies.TryGetValue(col, out var sabida)) return sabida;
-            if (superficies.Count >= 2048) superficies.Clear();
+            if (superficies.Count >= 8192) superficies.Clear();
             return superficies[col] = Clasificar(col);
+        }
+
+        // Clasificar lee nombres (cadenas nuevas): se hace con todo lo que trae el nivel al cargar, no en el primer impacto.
+        static readonly System.Collections.Generic.List<Collider> delNivel = new System.Collections.Generic.List<Collider>(1024);
+        public static int Precalentar(UnityEngine.SceneManagement.Scene escena)
+        {
+            if (Apagado || !escena.IsValid() || !escena.isLoaded) return 0;
+            int n = 0;
+            foreach (var raiz in escena.GetRootGameObjects())
+            {
+                raiz.GetComponentsInChildren(true, delNivel);
+                foreach (var c in delNivel) SuperficieDe(c);
+                n += delNivel.Count;
+            }
+            delNivel.Clear();
+            return n;
         }
 
         static SuperficieVfx Clasificar(Collider col)
@@ -99,31 +123,41 @@ namespace SP.Vfx
             if (col.GetComponentInParent<Soldier>() != null) return SuperficieVfx.Carne;
             if (col.GetComponentInParent<Vehicle>() != null) return SuperficieVfx.Metal;
             var r = col.GetComponent<Renderer>();
-            return SuperficiePorNombre(col.name + " " + (r != null && r.sharedMaterial != null ? r.sharedMaterial.name : ""));
+            var m = r != null ? r.sharedMaterial : null;
+            return Buscar(col.name, m != null ? m.name : "");
         }
 
         // Por inicio de palabra ("M_Arena_01", "MuroNorte"): "inferior" no es un rio.
-        public static SuperficieVfx SuperficiePorNombre(string nombre)
+        public static SuperficieVfx SuperficiePorNombre(string nombre) => Buscar(nombre, "");
+
+        // Sin armar cadenas intermedias: recorre los dos nombres tal cual. Gana la primera palabra de la tabla.
+        static SuperficieVfx Buscar(string a, string b)
         {
-            var sb = new System.Text.StringBuilder(" ");
-            char previo = ' ';
-            foreach (var ch in nombre)
-            {
-                if (!char.IsLetter(ch) || (char.IsUpper(ch) && char.IsLower(previo))) sb.Append(' ');
-                if (char.IsLetter(ch)) sb.Append(char.ToLowerInvariant(ch));
-                previo = ch;
-            }
-            var s = sb.ToString();
             foreach (var (palabra, sup) in Palabras)
-                if (s.Contains(" " + palabra)) return sup;
+                if (Empieza(a, palabra) || Empieza(b, palabra)) return sup;
             return SuperficieVfx.Tierra;
+        }
+
+        // Una palabra empieza tras algo que no es letra o en el cambio minuscula -> mayuscula, y no puede cortarse ahi.
+        static bool Corte(string s, int i) => i == 0 || !char.IsLetter(s[i - 1]) || (char.IsUpper(s[i]) && char.IsLower(s[i - 1]));
+
+        static bool Empieza(string s, string palabra)
+        {
+            for (int i = 0; i + palabra.Length <= s.Length; i++)
+            {
+                if (!Corte(s, i)) continue;
+                int k = 0;
+                while (k < palabra.Length && char.ToLowerInvariant(s[i + k]) == palabra[k] && (k == 0 || !Corte(s, i + k))) k++;
+                if (k == palabra.Length) return true;
+            }
+            return false;
         }
 
         public static void Habilidad(HabilidadVfx habilidad, Vector3 punto, float radio = 3f, Color? color = null)
         {
             if (Apagado) return;
             // La escala del sustituto sale del radio pedido (las recetas "mil" rondan 2,5 m de radio).
-            if (Sustituto != null && VfxNucleo.Valido(punto) && VfxNucleo.Valido(radio) && Sustituto("habilidad:" + habilidad, punto, Vector3.up, Mathf.Clamp(radio / 2.5f, 0.1f, 5f), null, 0f) != 0) return;
+            if (Sustituto != null && VfxNucleo.Valido(punto) && VfxNucleo.Valido(radio) && Sustituto(ClavesDeHabilidad[(int)habilidad], punto, Vector3.up, Mathf.Clamp(radio / 2.5f, 0.1f, 5f), null, 0f) != 0) return;
             if (N.EnRango(punto) && VfxNucleo.Valido(radio)) VfxRecetas.Habilidad(N, habilidad, punto, Mathf.Clamp(radio, 0.2f, 30f), color ?? new Color(0.4f, 0.8f, 1f));
         }
 
@@ -211,7 +245,7 @@ namespace SP.Vfx
         public static int Estado(Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = 1.8f, float escala = 1f)
         {
             if (Apagado) return 0;
-            int otro = Sustituto != null && unidad != null ? Sustituto("estado:" + estado, unidad.position, Vector3.up, escala, unidad, segundos) : 0;
+            int otro = Sustituto != null && unidad != null ? Sustituto(ClavesDeEstado[(int)estado], unidad.position, Vector3.up, escala, unidad, segundos) : 0;
             return otro != 0 ? otro : N.Seguidos.Estado(unidad, estado, segundos, alto, escala);
         }
         public static void QuitarEstado(Transform unidad, EstadoVfx estado) { QuitarEstadoSustituto?.Invoke(unidad, estado); if (VfxNucleo.Existe) N.Seguidos.QuitarEstado(unidad, estado); }

@@ -154,15 +154,21 @@ namespace SP.Red
             Ver(suyo != null, "el invitado 1 maneja a " + (suyo != null ? suyo.DisplayName : "nadie"));
             int deEl = 0, bajas = 0; float empezo = Time.unscaledTime;
             var golpe = EventBus.Instance.Subscribe<DamageTakenEvent>(e => { var r = Remoto(1); if (r != null && e.AttackerId == r.Id && e.TargetId != r.Id) { deEl += e.Amount; if (e.RemainingHealth <= 0) bajas++; } });
+            // Sal Negra no se abre a los tiros: el anfitrion juega el capitulo con el bot del modo (fusibles, puertas, refugio) y el invitado pelea al lado.
+            if (Hay("-redprotegidos")) foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player) s.Health.Invulnerable = true;
+            bool capitulo = SP.Zombis.SalNegraDirector.Activo != null;
+            if (capitulo) { SP.Zombis.SalNegraDirector.Automatica = true; quieto = true; }
             Vector3 desde = suyo != null ? suyo.transform.position : default; float recorrido = 0f, traer = 0f; int traidos = 0; bool quedan = true;
             // Hasta el triple si el invitado todavia no le acerto a nadie: el combate lo encuentra cada bot por su cuenta.
             for (float t = 0f; t < segundosDeJuego || (deEl == 0 && t < segundosDeJuego * 3f); t += Time.unscaledDeltaTime)
             {
+                if (capitulo && SP.Zombis.SalNegraDirector.Activo.Terminado) break;
+                if (capitulo && (latido -= Time.unscaledDeltaTime) <= 0f) { latido = 15f; Latir(); }
                 var r = Remoto(1);
                 if (r != null) { recorrido = Mathf.Max(recorrido, Vector3.Distance(desde, r.transform.position)); if (r.Health.IsAlive && r.Health.Current < r.Health.MaxHealth / 3) r.Health.Heal(200); }
                 if (Yo != null && Yo.Health.IsAlive && Yo.Health.Current < Yo.Health.MaxHealth / 3) Yo.Health.Heal(200);
                 // Paso el tiempo y todavia no se cruzo con nadie: se le pone un enemigo a la vista.
-                if (t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
+                if (!capitulo && t >= segundosDeJuego && r != null && (traer -= Time.unscaledDeltaTime) <= 0f)
                 {
                     traer = 6f;
                     var e = ActorRegistry.FindNearest(r.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
@@ -175,6 +181,13 @@ namespace SP.Red
                 yield return null;
             }
             golpe.Dispose();
+            if (capitulo)
+            {
+                var d = SP.Zombis.SalNegraDirector.Activo;
+                Hito($"CAPITULO {d.Nivel.Fase}: {d.TextoObjetivo} · bajas {d.Nivel.Bajas} · golpes del invitado {d.GolpesDeOtros}");
+                Ver(d.Nivel.Fase != SP.Zombis.FaseDelNivel.Refugio, "el capitulo avanza en red");
+                SP.Zombis.SalNegraDirector.Automatica = false; quieto = false;
+            }
             Hito($"MUNDO {Coop.Poblacion}, {Coop.BytesMandados / Mathf.Max(1f, Time.unscaledTime - empezo) / 1024f:0.0} KB por segundo sin contar la envoltura");
             Ver(recorrido > 3f, $"el soldado del invitado se movio en el anfitrion: {recorrido:0.0} m");
             Hito($"TIROS del invitado aceptados {Coop.TirosPedidos}, rechazados {Coop.TirosRechazados}, correcciones de lugar {Coop.Correcciones}");
@@ -187,7 +200,9 @@ namespace SP.Red
             if (olas != null) { Hito($"OLA {olas.Partida.Ola}, superadas {olas.Partida.Superadas}, bajas {olas.Partida.Bajas}, creados {olas.Creados}"); Ver(olas.Partida.Ola > 0 && olas.Creados > 0 && olas.Partida.Transcurrido < 60f + segundosDeJuego * 3f, "las olas corren"); }
 
             // Caida del invitado: el anfitrion la decide, el invitado la ve y pasa a otro aliado.
-            suyo = Remoto(1);
+            bool entero = capitulo && SP.Zombis.SalNegraDirector.Activo.Terminado;
+            if (entero) { Hito("CAPITULO ENTERO jugado en cooperativo"); File.WriteAllText(Path.Combine(carpeta, "entero.txt"), ""); }
+            suyo = entero ? null : Remoto(1);
             bool hayLibre = false; foreach (var x in ActorRegistry.All) hayLibre |= Libre(x);
             if (suyo != null && Vivos() > 2)
             {
@@ -277,6 +292,7 @@ namespace SP.Red
             while (Time.realtimeSinceStartup < limite)
             {
                 if (Coop == null) break;   // se corto: el anfitrion se fue
+                RehornearSiCambio();
                 if (!cayo && primero != null && !primero.Health.IsAlive) { cayo = true; Hito("veo caer a " + primero.DisplayName); }
                 if (cayo && !cambio && Time.realtimeSinceStartup > proximoDiag)
                 {
@@ -304,7 +320,7 @@ namespace SP.Red
                 if (primeroSoy && File.Exists(salir)) { Hito("SALE el invitado"); break; }
                 yield return null;
             }
-            if (primeroSoy) { Ver(cayo, "vio su caida"); Ver(cambio, "siguio jugando despues de caer"); }
+            if (primeroSoy && !File.Exists(Path.Combine(carpeta, "entero.txt"))) { Ver(cayo, "vio su caida"); Ver(cambio, "siguio jugando despues de caer"); }
             Ver(victoria, "recibio la victoria"); Ver(recargo, "siguio la recarga"); Ver(objetivos > 0, "recibio objetivos: " + objetivos);
             if (Coop != null)
             {
@@ -330,7 +346,12 @@ namespace SP.Red
             var s = Yo;
             if (s == null || quieto || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || (!anfitrion && Coop.MiSoldado != s)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            // Lo que el puzle le pide a cada uno (subirse al montacargas): como cualquier persona, va aunque haya infectados lejos.
+            Vector3 puestoDelPuzle = default; float radioDelPuesto = 0f;
+            bool conPuesto = !anfitrion && SP.Zombis.SalNegraDirector.Activo != null && s.TryGetComponent<SP.Zombis.SupervivienteZombi>(out var yoEnElCapitulo)
+                && SP.Zombis.SalNegraDirector.Activo.Nivel.ObjetivoDeAyudante(yoEnElCapitulo, out puestoDelPuzle, out radioDelPuesto, out _);
             var blanco = ayudar == null ? Blanco(s) : null;
+            if (blanco != null && conPuesto && Vector3.Distance(blanco.transform.position, s.transform.position) > 5f) blanco = null;
             if (blanco != null)
             {
                 var hacia = blanco.transform.position - s.transform.position;
@@ -343,6 +364,17 @@ namespace SP.Red
             Vector3 meta = anfitrion ? (CoopDeCampana.ObjetivoActual(out _, out var p) ? p : s.transform.position) : Coop.PuntoDelObjetivo;
             var enemigo = ActorRegistry.FindNearest(s.transform.position, x => x.Health.IsAlive && x.Team == TeamId.Enemy && x.gameObject.activeInHierarchy);
             if (enemigo != null && Vector3.Distance(enemigo.transform.position, s.transform.position) < 90f) meta = enemigo.transform.position;
+            // En un capitulo el grupo se espera: el invitado no se va solo atras de los infectados.
+            if (!anfitrion && SP.Zombis.SalNegraDirector.Activo is var capitulo && capitulo != null)
+            {
+                var guia = capitulo.Nivel.Lider();
+                if (guia != null && (capitulo.Nivel.HayQueRefugiarse || Vector3.Distance(guia.transform.position, s.transform.position) > 9f)) meta = capitulo.Nivel.HayQueRefugiarse ? capitulo.Nivel.LugarEnElRefugio(2) : guia.transform.position;
+            }
+            if (conPuesto && ayudar == null)
+            {
+                meta = puestoDelPuzle;
+                if (Vector2.Distance(new Vector2(meta.x, meta.z), new Vector2(s.transform.position.x, s.transform.position.z)) <= radioDelPuesto) return;
+            }
             if (ayudar != null) { meta = ayudar.transform.position; if (Vector3.Distance(meta, s.transform.position) < 2f) return; }
             relojDeCamino -= dt;
             if (relojDeCamino <= 0f)
@@ -356,6 +388,25 @@ namespace SP.Red
             s.Motor.LookTowards(s.transform.position + paso, dt * 2f);
             s.Motor.SetRunning(true);
             s.Motor.Move(paso.normalized, dt);
+        }
+
+        float latido = 5f;
+        void Latir()
+        {
+            var n = SP.Zombis.SalNegraDirector.Activo.Nivel; var a = new System.Text.StringBuilder();
+            foreach (var s in n.Supervivientes)
+                a.Append($" {s.Nombre}:{(s.EnPie ? s.Salud.Current.ToString() : s.Estado.ToString())}@({s.transform.position.x:0},{s.transform.position.z:0}){s.Cuerpo.Brain.State}{(s.Dirigido ? "*" : "")}{(s.Cuerpo.Brain.IsPossessedByPlayer ? "P" + s.Cuerpo.Brain.IdDeJugador : "")}");
+            Hito($"LATIDO {n.Fase} t {n.Tiempo:0} vivos {n.Horda.CuantosVivos()} bajas {n.Bajas} |{a}");
+        }
+
+        // El invitado no rehornea al abrirse una puerta (una persona no lo necesita): este bot, si.
+        SP.Zombis.FaseDelNivel faseVista;
+        void RehornearSiCambio()
+        {
+            var d = SP.Zombis.SalNegraDirector.Activo;
+            if (d == null || d.Nivel.Fase == faseVista) return;
+            faseVista = d.Nivel.Fase; d.Nivel.RehornearNavegacion();
+            Hito($"capitulo en {faseVista}, infectados a la vista {SP.Zombis.Infectado.Vivos.Count}, fotos {d.FotosDelCapitulo}");
         }
 
         static Soldier Blanco(Soldier s)

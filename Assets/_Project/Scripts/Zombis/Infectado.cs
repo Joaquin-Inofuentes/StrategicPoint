@@ -8,8 +8,7 @@ namespace SP.Zombis
 {
     // Infectado comun ("Salado"), liviano: sin Soldier, sin cobertura ni tactica. Persigue al superviviente vivo mas cercano por el NavMesh y
     // lo golpea con un aviso previo. La logica (Paso) la corre solo quien tiene la autoridad; la animacion (Update) es de cada maquina.
-    [RequireComponent(typeof(Health))]
-    public class Infectado : MonoBehaviour
+    public partial class Infectado : MonoBehaviour
     {
         public const int PrimerId = 1000000;   // fuera del rango de Soldier.Id
         public const int VidaMaxima = 60, Dano = 8;
@@ -31,7 +30,9 @@ namespace SP.Zombis
         public bool Alerta = true;
         public float DistanciaDeDespertar = 12f;
         public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
-        public int Id { get; private set; }
+        public int Id { get => Anfitrion != null ? Anfitrion.Id : id; private set => id = value; }
+        int id;
+        public int Numero => id - PrimerId;   // el mismo en todas las maquinas
         public float Muerto { get; private set; }   // segundos desde que murio
         public void Renumerar(int indice) => Id = PrimerId + indice;   // al reusar uno retirado
 
@@ -51,11 +52,13 @@ namespace SP.Zombis
             go.transform.SetParent(padre, false);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 0.9f, 0f); col.height = 1.8f; col.radius = 0.3f;
+            if (!ComoSoldados) go.AddComponent<Health>();
             var i = go.AddComponent<T>();
             i.Salud = go.GetComponent<Health>();
             i.Id = PrimerId + indice;
             i.camino = new NavMeshPath();
             i.ArmarModelo(indice);
+            if (ComoSoldados) i.Encarnar(nombre);
             go.SetActive(false);
             return i;
         }
@@ -92,7 +95,7 @@ namespace SP.Zombis
             if (Salud == null) Salud = GetComponent<Health>();
             Salud.Initialize(Id, VidaInicial);
             Alerta = true;
-            GetComponent<Collider>().enabled = true;
+            Solido(true); Alistar(true);
             Muerto = 0f; cuantas = 0; aviso = 0f; espera = 0f;
             Aceleron = Resguardo = Velado = 0f;
             proximoCalculo = (Id % 8) * CadaCuantoRecalcula / 8f;   // escalonado: no todos piden camino en el mismo cuadro
@@ -104,7 +107,7 @@ namespace SP.Zombis
         {
             Salud.Initialize(Id, vida);
             Muerto = 0f; aviso = 0f; espera = 1f; Alerta = true;
-            GetComponent<Collider>().enabled = true;
+            Solido(true);
             modelo.localRotation = Quaternion.identity; modelo.localPosition = Vector3.zero;
         }
 
@@ -124,12 +127,13 @@ namespace SP.Zombis
         public virtual void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {
             Salud.Replicar(vida); Alerta = alerta; Muerto = muerto;
-            GetComponent<Collider>().enabled = Salud.IsAlive;
+            Solido(Salud.IsAlive);
         }
 
         public virtual void Retirar()
         {
             Vivos.Remove(this);
+            Alistar(false);
             gameObject.SetActive(false);
         }
 
@@ -137,7 +141,7 @@ namespace SP.Zombis
         {
             if (!Salud.IsAlive)
             {
-                if (Muerto == 0f) GetComponent<Collider>().enabled = false;
+                if (Muerto == 0f) Solido(false);
                 Muerto += dt;
                 return;
             }

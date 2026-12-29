@@ -159,7 +159,7 @@ namespace SP.Operacion
                 for (int k = 0; k < cuantas; k++)
                 {
                     var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    Object.Destroy(b.GetComponent<Collider>());
+                    SP.Core.Decorado.SinColision(b.GetComponent<Collider>());
                     b.name = "Bolsa";
                     b.transform.SetParent(raiz.transform, false);
                     float x = (k - (cuantas - 1) * 0.5f) * 0.74f + (fila == 1 ? 0.18f : 0f);

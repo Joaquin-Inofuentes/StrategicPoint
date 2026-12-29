@@ -91,7 +91,7 @@ namespace SP.Core
             // choca consigo mismo en el primer metro y el "piso" le sale
             // siendo su propia cabeza.
             int n = Physics.RaycastNonAlloc(desde, Vector3.down, Buffer, AlcanceDeSondeo + AlturaDeSondeo, ~0, QueryTriggerInteraction.Ignore);
-            float piso = float.NegativeInfinity;
+            float piso = float.NegativeInfinity, techo = float.NegativeInfinity;
             bool hay = false;
             for (int i = 0; i < n; i++)
             {
@@ -112,9 +112,13 @@ namespace SP.Core
                 // El piso es el punto MAS ALTO por debajo suyo: si hay una
                 // caja abajo, se apoya sobre la caja y no la atraviesa
                 // hasta el terreno.
+                // Lo que esta por encima de la cabeza es un techo, no el piso (un caido adentro de una casa terminaba en la azotea);
+                // solo vale si debajo no hay nada: el cuerpo quedo enterrado del todo.
                 float y = Buffer[i].point.y;
+                if (y > medida.max.y) { if (y > techo) techo = y; continue; }
                 if (y > piso) { piso = y; hay = true; }
             }
+            if (!hay && techo > float.NegativeInfinity) { piso = techo; hay = true; }
             if (!hay) return false;
 
             float desfase = medida.min.y - piso;

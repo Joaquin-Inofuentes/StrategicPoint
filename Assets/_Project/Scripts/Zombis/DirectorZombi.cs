@@ -63,7 +63,7 @@ namespace SP.Zombis
             for (int i = 0; i < s.Count; i++)
             {
                 int ahora = s[i].Salud.Current;
-                if (ahora < vida[i]) Intensidad[i] = Mathf.Min(1f, Intensidad[i] + (vida[i] - ahora) / 100f + (ahora == 0 ? 0.5f : 0f));
+                if (ahora < vida[i]) Intensidad[i] = Mathf.Min(1f, Intensidad[i] + (vida[i] - ahora) / (float)Mathf.Max(1, s[i].Salud.MaxHealth) + (ahora == 0 ? 0.5f : 0f));
                 else Intensidad[i] = Mathf.Max(0f, Intensidad[i] - 0.05f * dt);
                 vida[i] = ahora;
             }

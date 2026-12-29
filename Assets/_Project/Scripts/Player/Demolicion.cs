@@ -462,7 +462,7 @@ namespace SP.Player
             {
                 carga = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 carga.name = "CargaDeDemolicion";
-                Destroy(carga.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(carga.GetComponent<Collider>());
                 carga.transform.localScale = new Vector3(0.45f, 0.3f, 0.3f);
                 carga.GetComponent<MeshRenderer>().sharedMaterial = SafeMaterial.Create(new Color(0.9f, 0.1f, 0.05f));
             }

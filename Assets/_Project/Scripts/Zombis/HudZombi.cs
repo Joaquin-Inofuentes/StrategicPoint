@@ -6,7 +6,7 @@ using SP.Presentation;
 namespace SP.Zombis
 {
     // HUD propio del modo (uGUI por codigo): equipo, municion, objetivo, aviso de [Usar], mira, subtitulos, barras de cine, pausa y final.
-    public sealed class HudZombi : MonoBehaviour
+    public sealed partial class HudZombi : MonoBehaviour
     {
         Canvas lienzo;
         RectTransform juego, cine, raiz;

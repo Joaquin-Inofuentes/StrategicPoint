@@ -298,7 +298,7 @@ namespace SP.Red
             foreach (var f in SP.Horda.CatalogoDeInfectados.Todas)
             {
                 var especie = f.Especie;
-                l.Add(("infectado " + especie, s => s.TryGetComponent<SP.Horda.EnemigoInfectado>(out var i) && i.Especie == especie ? i : null, s => SP.Horda.EnemigoInfectado.Aplicar(s, especie)));
+                l.Add(("infectado " + especie, s => s.TryGetComponent<SP.Horda.EnemigoInfectado>(out var i) && i.Especie == especie ? i : null, s => SP.Horda.EnemigoInfectado.Aplicar(s, especie, s.Health.MaxHealth)));
             }
             return l;
         }
