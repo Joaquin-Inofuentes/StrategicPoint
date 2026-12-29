@@ -56,6 +56,7 @@ namespace SP.Combat
 
         // Paso el tiempo de auxilio: ya no se lo puede reanimar. Solo un Initialize (soldado nuevo) lo borra.
         public bool MuerteDefinitiva { get; private set; }
+        public int Vueltas { get; private set; }   // veces que volvio a la vida: distingue una caida de la siguiente
         public void MorirDeVerdad() { if (!IsAlive) MuerteDefinitiva = true; }
         public void PermitirAuxilio() => MuerteDefinitiva = false;   // vuelve en el punto de control o en el rescate
 
@@ -102,7 +103,7 @@ namespace SP.Combat
             IsRegenerating = false;
             estuvoVivo = max > 0;
             MuerteDefinitiva = false;
-            if (revive) Revivido?.Invoke();
+            if (revive) { Vueltas++; Revivido?.Invoke(); }
         }
 
         // Llamado una vez por frame desde WorldSimulationDriver.Step, igual

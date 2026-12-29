@@ -10,7 +10,7 @@ using SP.Tropa;
 namespace SP.Zombis
 {
     // El superviviente que es un soldado de la escuadra: camina, tira, recarga, se cura y se levanta con el codigo de la campana. Aca queda lo que
-    // es del capitulo: cuanto aguanta caido, el rescate, lo que lleva en las manos y quien lo tiene agarrado.
+    // es del capitulo: el rescate, lo que lleva en las manos y quien lo tiene agarrado. Cuanto aguanta caido lo cuenta CaidasDeCampana.
     public sealed partial class SupervivienteZombi
     {
         public const float PasoConCarga = 0.65f, AlturaDelPivoteViejo = 1.05f;
@@ -89,14 +89,11 @@ namespace SP.Zombis
         {
             if (!Salud.IsAlive)
             {
-                if (EnPie) { dondeCayo = Cuerpo.transform.position; Caer(); if (Estado == EstadoDeSuperviviente.Muerto) Salud.MorirDeVerdad(); }
-                if (Estado == EstadoDeSuperviviente.Muerto) { Cuerpo.RestoDeCaida = -1f; return; }
+                if (EnPie) { dondeCayo = Cuerpo.transform.position; Caer(); }
+                if (Salud.MuerteDefinitiva) Estado = EstadoDeSuperviviente.Muerto;
+                if (Estado == EstadoDeSuperviviente.Muerto) return;
                 Reanimacion = Mathf.Max(0f, Reanimacion - dt);
-                // El reloj espera mientras alguien lo esta levantando, sea con [E] o un companero.
-                if (Cuerpo.Auxilio > 0f) Cuerpo.Auxilio -= dt;
-                else if (Reanimacion <= 0f) Desangre -= dt;
-                Cuerpo.RestoDeCaida = Mathf.Max(0f, Desangre);
-                if (Desangre <= 0f) { Estado = EstadoDeSuperviviente.Muerto; Salud.MorirDeVerdad(); Cuerpo.RestoDeCaida = -1f; }
+                if (Cuerpo.RestoDeCaida >= 0f) Desangre = Cuerpo.RestoDeCaida;   // el reloj es el de todos; aca se copia para el HUD y la red
                 Sujetar();
                 return;
             }

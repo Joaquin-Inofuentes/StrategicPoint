@@ -147,6 +147,8 @@ namespace SP.Ai
             // A5: rescate automatico cuando muere el jugador. Mismo camino
             // de simulacion por el mismo motivo.
             if (manda) SP.Player.RescateAutomatico.Tick(dt);
+            // Caido 10 s y despues muerte definitiva, en todo modo que no lleve su propia cuenta. Antes de EstadoDePartida: decide con los muertos al dia.
+            SP.Tropa.CaidasDeCampana.Tick(dt);
             // Ronda 11: derrota / recuperacion en calma de la escuadra completa (siempre evaluada, no una sola vez).
             SP.Mision.EstadoDePartida.Tick(dt);
             // G1: cuenta regresiva de los barriles encendidos hasta que

@@ -1193,7 +1193,7 @@ namespace SP.Operacion
             for (int i = 0; i < todos.Count; i++)
             {
                 var a = todos[i];
-                if (a == null || a.Team != TeamId.Player || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive || !a.gameObject.activeInHierarchy) continue;
+                if (a == null || a.Team != TeamId.Player || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive || a.Health.MuerteDefinitiva || !a.gameObject.activeInHierarchy) continue;
                 if (MandoTactico.EsOperadorDeRadio(a)) continue;
                 string med = MedicoDeApoyo != null && MedicoDeApoyo.Health.IsAlive && MedicoDeApoyo != a ? Nombre(MedicoDeApoyo) : "UN MÉDICO";
                 return $"{Nombre(a)} CAYÓ: seleccioná a {med} y clic derecho sobre el caído";

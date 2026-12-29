@@ -224,12 +224,13 @@ namespace SP.Red
                     if (d < cerca) { cerca = d; mejor = c; }
                 }
                 if (mejor != null) { i.SinSoldado = 0f; Entregar(j, i, mejor, true); continue; }
-                // Mas personas que soldados: entra un refuerzo. Si los hay pero estan caidos, espera a que lo levanten.
+                // Mas personas que soldados: entra un refuerzo. Si los hay pero estan caidos, espera a que lo levanten. En la campana el que murio de
+                // verdad tambien cuenta: ahi no hay relevo (si no, el invitado seria inmortal y quien juega solo no) y mira hasta que haya un cuerpo libre.
                 i.SinSoldado += Time.unscaledDeltaTime;
                 if (i.SinSoldado < 1.5f) continue;
                 i.SinSoldado = 0f;
                 int propios = 0;
-                foreach (var c in cuerpos) if (c.Soldado != null && c.Soldado.Team == TeamId.Player && c.Soldado.Role != RoleType.Civilian && c.Soldado.gameObject.activeInHierarchy && !c.Soldado.Health.MuerteDefinitiva) propios++;
+                foreach (var c in cuerpos) if (c.Soldado != null && c.Soldado.Team == TeamId.Player && c.Soldado.Role != RoleType.Civilian && c.Soldado.gameObject.activeInHierarchy && (SP.Tropa.CaidasDeCampana.Rige || !c.Soldado.Health.MuerteDefinitiva)) propios++;
                 if (propios >= red.Personas) continue;
                 var nuevo = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
                 {

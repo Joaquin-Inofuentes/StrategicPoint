@@ -42,10 +42,12 @@ namespace SP.Actors
         // La clase con la que se lo recluto (CatalogoDeTropa). Sin definir: escenas viejas y especiales, que se visten por rol o por nombre.
         [System.NonSerialized] public SP.Tropa.ClaseDeTropa Clase;
 
-        // Caido en un modo con reclutas: segundos que le quedan para que lo levanten (-1 = sin reloj) y lo que falta para que el reloj
+        // Caido: segundos que le quedan para que lo levanten (-1 = sin reloj) y lo que falta para que el reloj
         // siga despues del ultimo auxilio. Los lleva CaidasDeTropa.
         [System.NonSerialized] public float RestoDeCaida = -1f;
         [System.NonSerialized] public float Auxilio;
+        // Herido que puso la mision o el tutorial para que lo vayan a buscar: no se desangra hasta que lo levanten. Si vuelve a caer, es uno mas.
+        [System.NonSerialized] public bool Estabilizado;
 
         bool bootstrapped;
 

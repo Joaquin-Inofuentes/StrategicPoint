@@ -200,7 +200,7 @@ namespace SP.Player
                 }
 
                 // Un aliado CAIDO (muerto) se apunta aparte: se lo puede reanimar.
-                if (soldier != null && soldier != excludeSelf && !soldier.Health.IsAlive && soldier.Team == TeamId.Player)
+                if (soldier != null && soldier != excludeSelf && !soldier.Health.IsAlive && !soldier.Health.MuerteDefinitiva && soldier.Team == TeamId.Player)
                     return new AimResult { Type = AimTargetType.Caido, Soldier = soldier, Point = hit.point, HitTransform = soldier.transform };
 
                 ClearHighlight();
@@ -280,7 +280,7 @@ namespace SP.Player
             Soldier mejor = null; float mejorT = float.MaxValue;
             foreach (var s in ActorRegistry.All)
             {
-                if (s == null || s == excluir || s.Team != TeamId.Player || s.Health == null || s.Health.IsAlive || !s.gameObject.activeInHierarchy) continue;
+                if (s == null || s == excluir || s.Team != TeamId.Player || s.Health == null || s.Health.IsAlive || s.Health.MuerteDefinitiva || !s.gameObject.activeInHierarchy) continue;
                 if (s.Role == RoleType.Civilian) continue;
                 var centro = s.transform.position + Vector3.up * 0.2f;
                 var v = centro - ray.origin;

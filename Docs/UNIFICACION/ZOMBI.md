@@ -18,7 +18,7 @@ cambia todo lo que está alrededor.
 |---|---|
 | `SistemasDeCampana` | un prefab con las cámaras, el HUD, el mando, la pausa, el resultado y la simulación del Nivel 1. Se pone al cargar el capítulo. Se rehace con *SP → Campaña → Hornear sistemas* |
 | `SalNegraDirector` | hereda de `DirectorDeNivelBase`, como los niveles 3 a 5: arma la escuadra, muestra el objetivo del puzle, pasa las cinemáticas y cierra con la pantalla de resultado |
-| `SupervivienteZombi.Soldado` | el superviviente **es** un soldado: camina, tira, recarga y se levanta con el código de la campaña. Queda lo del capítulo: cuánto aguanta caído, el rescate, lo que lleva en las manos y quién lo agarra |
+| `SupervivienteZombi.Soldado` | el superviviente **es** un soldado: camina, tira, recarga y se levanta con el código de la campaña. Queda lo del capítulo: el rescate, lo que lleva en las manos y quién lo agarra |
 | `Infectado.Soldado` | cada infectado lleva adentro un soldado rival que solo presta el blanco. Balas, granadas, cuchillo, compañeros y minimapa lo tratan como a cualquier enemigo |
 | `MandoDeCompaneros` | tus tres compañeros pelean con la IA de la campaña y, cuando el puzle lo pide, ocupan el otro puesto, levantan caídos y entran al refugio con las órdenes de siempre |
 | `CineZombi` | las cinemáticas, compartidas con el co-op viejo |
@@ -27,8 +27,10 @@ cambia todo lo que está alrededor.
 cambio de cuerpo; minimapa de cada capítulo. Inés es médica, Tano fusilero, Malena exploradora y Elías asalto.
 La linterna pasa a [N] (en la campaña [F] es el cuchillo), [V] empuja o suelta lo que cargás, y el botiquín se abre donde está y cura a los que tenés al lado.
 
-**Los caídos** tienen el tiempo del capítulo (45 s, la segunda vez la mitad, y a la tercera se mueren hasta el rescate), no los 10 s de los modos donde se recluta:
-acá no hay a quién reclutar. Si cae todo el grupo, se vuelve al último punto de control.
+**Los caídos** siguen la regla de todos los modos (pedido del usuario): 10 s para levantarlos, con la cuenta a la vista, y después mueren de verdad. Cada caída
+cuenta entera, sea la primera o la quinta, y el reloj espera mientras alguien los levanta. El que murió vuelve en el rescate del refugio o en el punto de control.
+Si no queda nadie en pie, se vuelve al último punto de control. Antes el capítulo tenía su propia regla (45 s, la segunda vez la mitad, a la tercera muerte en el acto).
+Las arenas clásicas de olas usan el mismo tiempo; ahí el que murió vuelve al terminar la ola, como siempre.
 
 **Jugado en Play.** Un bot maneja a quien manejaría la persona y los otros tres van solos, sin protección:
 
