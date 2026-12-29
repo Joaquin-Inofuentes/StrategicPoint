@@ -15,8 +15,9 @@ coh_falla	TOT-DDA-BANDA	sub02	e1a0a967
 #
 # --- Campana jugada por pilotos (sub17, A02-66) ---
 # TOT-HIS-CAMPANA: antes daba la campana por ganada sin jugarla; ahora exige el registro de pilotos que la juegan sin forzar fases, con
-# huella del codigo. El ultimo registro (bb318b3c) dio 10 de 12 (sin ganar: n2/Operacion y Dominio). La huella cambia con cada fusion:
-# para la cabeza actual hay que volver a correr JugarCampana; hasta entonces la prueba no cuenta ningun capitulo.
+# huella del codigo. Registro rehecho el 29/12 sobre la rama final (1ecaa21f): 10 de 12 capitulos ganados. No se ganan n2/Operacion
+# (el piloto queda trabado en Resistir, primer piso) ni Dominio. La huella cambia con cada cambio de codigo: hay que volver a correr
+# JugarCampana tras cada fusion; si no, la prueba no cuenta ningun capitulo.
 coh_falla	TOT-HIS-CAMPANA	sub17	f5d58158
 #
 # --- Basura por cuadro: el tope del plan es 0 B de los sistemas nuevos (no alcanzado) ---
