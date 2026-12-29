@@ -220,6 +220,70 @@ namespace SP.EditorTools
             if (cerca.Cuerpo.Motor.Retenido || cerca.Cuerpo.Brain.Pasivo) f.Add("al tomar su mando queda clavado");
         });
 
+        // Idas y vueltas de rumbo en cuadros seguidos (A-B-A): lo que se ve como un salto de camara.
+        static int SalVaivenes(List<float> rumbos)
+        {
+            int n = 0;
+            for (int i = 2; i < rumbos.Count; i++)
+            {
+                float ida = Mathf.DeltaAngle(rumbos[i - 2], rumbos[i - 1]), vuelta = Mathf.DeltaAngle(rumbos[i - 1], rumbos[i]);
+                if (Mathf.Abs(ida) > 8f && Mathf.Abs(vuelta) > 8f && ida * vuelta < 0f) n++;
+            }
+            return n;
+        }
+
+        // El bot que lleva la camara mira lo que usa sin saltar al infectado entre toque y toque, y no suelta al que un pilar tapa un instante.
+        [Coherencia("SAL-RUMBO-01")]
+        static List<string> SalRumbo() => SalConCapitulo((n, f) =>
+        {
+            const float dt = 1f / 12f;
+            var yo = n.Supervivientes[0];
+            typeof(NivelZombi).GetProperty("Fase").SetValue(n, FaseDelNivel.Tablero);
+            for (int i = 1; i < 4; i++) { n.Supervivientes[i].Salud.TakeDamage(100000, -1); n.Supervivientes[i].Paso(0.05f); n.Supervivientes[i].Teletransportar(yo.transform.position + Vector3.back * 60f); }
+            if (!n.Objetivo(yo, out var puesto, out bool usa, out _, out bool sostener, out _) || !usa || sostener) { f.Add("el tablero ya no se usa a toques: elegir otro puesto para esta prueba"); return; }
+            yo.Teletransportar(puesto + Vector3.up * SupervivienteZombi.AlturaDelPivoteViejo);
+            var ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            n.Objetivo(yo, out _, out _, out _, out _, out var mira);
+            var atras = yo.transform.position - mira; atras.y = 0f;
+            Infectado a = null;
+            for (int g = 0; g <= 70 && a == null; g += 10)
+                foreach (int lado in new[] { 1, -1 })
+                {
+                    var p = yo.transform.position + Quaternion.Euler(0f, g * lado, 0f) * atras.normalized * 7f;
+                    if (!Vision.Libre(ojos, p)) continue;
+                    a = n.Horda.Aparecer(p); a.Alerta = true; break;
+                }
+            if (a == null || !Vision.Libre(ojos, a.transform.position + Vector3.up * a.AlturaDeBlanco)) { f.Add("no hay de donde mirar al bot: elegir otro puesto para esta prueba"); return; }
+            List<float> Jugar(bool persona, out int toques)
+            {
+                var bot = new BotZombi(n, yo, 7) { SinAtajos = persona };
+                var r = new List<float>(); toques = 0;
+                for (int i = 0; i < 48; i++) { var c = bot.Comando(dt, true); r.Add(c.Rumbo); if (c.Usar) toques++; }
+                return r;
+            }
+            if (SalVaivenes(Jugar(false, out _)) == 0) f.Add("la prueba no ve el defecto en el bot que salta");
+            int van = SalVaivenes(Jugar(true, out int usados));
+            if (van > 0) f.Add($"usando algo, el rumbo va y viene {van} veces en 4 s");
+            if (usados < 3) f.Add($"en 4 s lo uso {usados} veces: por mirar no acciona");
+
+            // Lejos de todo puesto, con el blanco tapado 0,4 s.
+            typeof(NivelZombi).GetProperty("Fase").SetValue(n, FaseDelNivel.Completado);
+            var otro = new BotZombi(n, yo, 7) { SinAtajos = true };
+            ComandoDeJugador k = default;
+            for (int i = 0; i < 24; i++) k = otro.Comando(dt, true);
+            float firme = k.Rumbo; bool tiraba = false;
+            for (int i = 0; i < 12; i++) tiraba |= otro.Comando(dt, true).Disparar;
+            if (!tiraba) f.Add("con el blanco a la vista no tira");
+            var pilar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pilar.transform.position = Vector3.Lerp(ojos, a.transform.position, 0.5f); pilar.transform.localScale = new Vector3(3f, 6f, 3f);
+            Physics.SyncTransforms();
+            float peor = 0f; bool aCiegas = false;
+            for (int i = 0; i < 5; i++) { k = otro.Comando(dt, true); peor = Mathf.Max(peor, Mathf.Abs(Mathf.DeltaAngle(firme, k.Rumbo))); if (i >= 3) aCiegas |= k.Disparar; }
+            if (peor > 10f) f.Add($"tapado un instante, gira {peor:0} grados");
+            if (aCiegas) f.Add("le tira al pilar");
+            Object.DestroyImmediate(pilar);
+        });
+
         // El otro puesto de un puzle lo cubre la IA aunque el segundo del grupo sea tu amigo; si no queda IA en pie, le toca al amigo.
         [Coherencia("SAL-AYUDANTE-01")]
         static List<string> SalAyudante() => SalConCapitulo((n, f) =>
