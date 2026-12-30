@@ -19,6 +19,8 @@ Hay soporte de mando (stick izquierdo mueve, derecho mira, gatillos disparan).
 
 ## Correr las pruebas
 
+No hay CI en GitHub. Antes de subir cambios: `py -3 Tools/Ci/ci_local.py` (comprobaciones estaticas e indice); con `--suite` compila y corre la suite en Unity (cerrar el Editor antes).
+
 La suite (mas de 460 verificaciones escritas, varias dentro de bucles, en 19 fases) corre dentro del Editor:
 
 * Menu **Strategic Point > Run All Tests Headless**. El resultado queda en `Temp/suite_result.txt` (`OK` o `FALLO`).

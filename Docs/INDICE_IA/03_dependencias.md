@@ -27,6 +27,8 @@ flowchart LR
     Core --> Combat
     Core --> Mision
     Core --> Player
+    Core --> Presentation
+    Core --> Tutorial
     Core --> Vehicles
     Demo --> Actors
     Demo --> Ai
@@ -128,14 +130,14 @@ flowchart LR
 | Ai | 7 | 11 | Actors, Combat, Core, Player, Presentation, UI, Vehicles |
 | Camera | 2 | 8 | Actors, Presentation |
 | Combat | 4 | 14 | Actors, Core, Presentation, Vehicles |
-| Core | 7 | 14 | Actors, Ai, Camera, Combat, Mision, Player, Vehicles |
+| Core | 9 | 14 | Actors, Ai, Camera, Combat, Mision, Player, Presentation, Tutorial, Vehicles |
 | Demo | 7 | 0 | Actors, Ai, Camera, Combat, Core, Player, Vehicles |
 | Editor | 12 | 0 | Actors, Ai, Camera, Combat, Core, Interaction, Mision, Player, Presentation, Tutorial, UI, Vehicles |
 | Interaction | 5 | 3 | Actors, Combat, Core, Player, Presentation |
 | Mision | 9 | 5 | Actors, Ai, Combat, Core, Player, Presentation, Tutorial, UI, Vehicles |
 | Player | 9 | 10 | Actors, Ai, Camera, Combat, Core, Interaction, Presentation, UI, Vehicles |
-| Presentation | 9 | 11 | Actors, Ai, Camera, Combat, Core, Mision, Player, UI, Vehicles |
-| Tutorial | 9 | 4 | Actors, Ai, Camera, Combat, Core, Player, Presentation, UI, Vehicles |
+| Presentation | 9 | 12 | Actors, Ai, Camera, Combat, Core, Mision, Player, UI, Vehicles |
+| Tutorial | 9 | 5 | Actors, Ai, Camera, Combat, Core, Player, Presentation, UI, Vehicles |
 | UI | 10 | 7 | Actors, Ai, Camera, Combat, Core, Mision, Player, Presentation, Tutorial, Vehicles |
 | Vehicles | 5 | 11 | Actors, Ai, Combat, Core, Presentation |
 

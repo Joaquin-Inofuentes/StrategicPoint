@@ -33,7 +33,7 @@
 | `MinimapCiclarTamano` | `minimap_ciclar_tamano` |
 | `FocalizarRts` | `focalizar_rts` |
 | `RotarCamaraRts` | `rotar_camara_rts` |
-| `RadialEspacio` | `radial_espacio` |
+| `Saltar` | `saltar` |
 | `MarcarBug` | `marcar_bug` |
 | `PlegarPasos` | `plegar_pasos` |
 | `CambiarAliado` | `cambiar_aliado` |
@@ -46,9 +46,21 @@
 
 | Archivo | Teclas que nombra |
 |---|---|
+| `Geometry2D.cs` | `CompareTo` |
+| `Geometry3D.cs` | `CompareTo` |
+| `VfxEvaluacion.cs` | `Codigo`, `Minimo`, `Numero` |
+| `ChecksBugs065.VfxGuion.cs` | `G`, `None` |
+| `InputSystemInputSource.cs` | `A`, `C`, `D`, `Digit1`, `Digit2`, `Digit3`, `Digit4`, `Digit5`, `Digit6`, `Digit7`, `Digit8`, `Digit9`, `E`, `F`, `H`, `LeftArrow`, `LeftShift`, `None` |
+| `ShowcaseInputSelfTest.cs` | `A`, `C`, `D`, `Digit1`, `Digit3`, `Digit8`, `Digit9`, `H`, `LeftArrow`, `LeftShift`, `Numpad1`, `Numpad3`, `Numpad8`, `Numpad9`, `RightArrow`, `Space`, `Tab`, `W` |
+| `ArchitectureTests.cs` | `CompareTo` |
+| `ForjasPurasTests.cs` | `Split` |
+| `CapturasDeBuild.Lista.cs` | `E` |
 | `SesionLog.cs` | `StartsWith`, `Substring` |
+| `ChecksBugs065.AyudasC3.cs` | `J` |
 | `ChecksBugs065.Hoy.cs` | `Q` |
 | `ChecksBugs065.Nov08b.cs` | `Replace` |
+| `ChecksBugs065.Nov13.cs` | `Health`, `transform` |
+| `ChecksBugs065.R13_T8.cs` | `name` |
 | `ChecksBugs065.Wp5a.cs` | `W` |
 | `ChecksBugs065.Wp9a.cs` | `D`, `Digit2`, `E`, `F`, `LeftShift`, `Q`, `R`, `Tab`, `W` |
 | `ChecksBugs104.Resistir.cs` | `C` |
@@ -56,8 +68,11 @@
 | `HeadlessTestRunner.Fase18.cs` | `F` |
 | `HeadlessTestRunner.Fase19.cs` | `Replace` |
 | `HeadlessTestRunner.Fase21.cs` | `name`, `text`, `transform` |
+| `HeadlessTestRunner.FaseG1.cs` | `F`, `None` |
+| `HeadlessTestRunner.FasePM2.cs` | `B`, `E`, `J`, `R`, `V`, `X`, `Z` |
 | `HeadlessTestRunner.Fases13a17.cs` | `C`, `F`, `G`, `I`, `None`, `T` |
 | `HeadlessTestRunner.cs` | `U` |
+| `LimpiezaDePlazaD2.cs` | `Contains` |
 | `OperacionBuilder.Fusion.cs` | `capa`, `cx`, `cz`, `mat`, `sombra` |
 | `OperacionBuilder.Retoque.cs` | `bounds` |
 | `PerfFrames.cs` | `CompareTo`, `Contains` |
@@ -65,11 +80,13 @@
 | `ValidadorJugabilidad.cs` | `LeftShift` |
 | `EstadisticasDeMision.cs` | `Replace` |
 | `MenuDeTrampas.cs` | `Digit1`, `Digit2`, `Digit3`, `Digit4`, `Digit5`, `Digit6`, `Digit7`, `Digit8` |
-| `KeyBindings.cs` | `B`, `Backquote`, `C`, `E`, `F`, `G`, `H`, `I`, `J`, `K`, `L`, `M`, `N`, `None`, `O`, `Q`, `R`, `Space` |
+| `KeyBindings.cs` | `B`, `Backquote`, `Backslash`, `C`, `Comma`, `DownArrow`, `E`, `Enter`, `Equals`, `Escape`, `F`, `G`, `H`, `I`, `J`, `K`, `L`, `LeftAlt` |
 | `PlayerInputDriver.cs` | `None` |
-| `TutorialAutoPlayer.Entrada.cs` | `A`, `D`, `Digit2`, `F`, `G`, `LeftCtrl`, `LeftShift`, `R`, `S`, `Tab`, `W` |
-| `TutorialAutoPlayer.Radial.cs` | `Digit2`, `Digit3`, `LeftCtrl`, `LeftShift` |
+| `TutorialAutoPlayer.Entrada.cs` | `A`, `D`, `Digit2`, `F`, `G`, `LeftCtrl`, `LeftShift`, `R`, `S`, `T`, `W` |
+| `TutorialAutoPlayer.Radial.cs` | `Digit2`, `Digit3`, `E`, `LeftCtrl`, `LeftShift` |
 | `AliadosSinEstorbo.cs` | `shadowCastingMode` |
+| `PanelDeReasignacion.cs` | `None` |
+| `TeclasEnPantalla.cs` | `text` |
 
 ## Los tres modos de entrada
 

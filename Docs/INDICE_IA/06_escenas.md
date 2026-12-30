@@ -2,15 +2,16 @@
 
 | Tipo | Cantidad |
 |---|---|
-| Escenas | 17 |
-| Prefabs | 916 |
-| Materiales | 493 |
-| Assets (`.asset`) | 401 |
-| Shaders | 4 |
+| Escenas | 18 |
+| Prefabs | 1049 |
+| Materiales | 723 |
+| Assets (`.asset`) | 774 |
+| Shaders | 25 |
 | Input Actions | 1 |
 
 ## Escenas
 
+- `Assets/E_VFX/Final/Scenes/VFX_Showcase.unity`
 - `Assets/Scenes/SampleScene.unity`
 - `Assets/_Project/Scenes/Operacion/SC_Operacion_Ciudad.unity`
 - `Assets/_Project/Scenes/Operacion/SC_Operacion_Cuarteles.unity`
@@ -31,6 +32,27 @@
 
 ## Shaders
 
+- `Assets/E_VFX/Cursada/Resources/VFXF_CursadaContorno.shader`
+- `Assets/E_VFX/Cursada/Resources/VFXF_CursadaHalo.shader`
+- `Assets/E_VFX/Cursada/Resources/VFXF_CursadaHuellas.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF Overlay.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF SSD SpaceWarp.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF SSD.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF SpaceWarp.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD SpaceWarp.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SpaceWarp.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_SDF.shader`
+- `Assets/TextMesh Pro/Shaders/TMP_Sprite.shader`
 - `Assets/_Project/Resources/Shaders/AguaDeFuente.shader`
 - `Assets/_Project/Shaders/ArmaEnPrimeraPersona.shader`
 - `Assets/_Project/Shaders/MiraOptica.shader`
@@ -42,87 +64,87 @@
 
 ## Prefabs
 
-- `Assets/_Project/Prefabs/Arte/P_Arte_Arbol1.prefab`
-- `Assets/_Project/Prefabs/Arte/P_Arte_Arbol2.prefab`
-- `Assets/_Project/Prefabs/Arte/P_Arte_Arbol3.prefab`
-- `Assets/_Project/Prefabs/Arte/P_Arte_Barricada.prefab`
-- `Assets/_Project/Prefabs/Arte/P_Arte_Barril.prefab`
-- `Assets/_Project/Prefabs/Arte/P_Arte_Soldado.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Equipo_Boina.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Equipo_Casco.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Equipo_GorraMedico.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Equipo_Medico.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Soldado_Comando.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Soldado_Explorador.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Soldado_Francotirador.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Soldado_Fusilero.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Chr_Soldado_Medico.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_ArbolA.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_ArbolB.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Arbusto_Chico.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Arbusto_Grande.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Arbusto_Medio.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Auto_Quemado.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Barricada_Concreto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Barricada_Erizo.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Barricada_Sacos.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Barricada_Tablones.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Barril.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Caja_Madera.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Cartel.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Crater.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Emplazamiento_Cajon.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Emplazamiento_MG.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Emplazamiento_Tripode.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Escombro_Pila_A.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Escombro_Pila_B.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Farol.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Muro_Caido.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Neumaticos.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Palet.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Env_Poste_Caido.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Escalera.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Escombros.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Losa.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_Medio.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_Pilar.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_Puerta.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_Recto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_RotoAlto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_RotoBajo.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Muro_Ventana.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Adoquin.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Arena.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Arena_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Arena_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Arena_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Asfalto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Baldosa.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_CespedSeco.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_CespedSeco_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_CespedSeco_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_CespedSeco_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Concreto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_ConcretoRoto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_ConcretoRoto_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_ConcretoRoto_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_ConcretoRoto_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Escombro.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Escombro_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Escombro_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Escombro_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Grava.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Grava_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Grava_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Grava_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Madera.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Metal.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Pasto.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Pasto_Var180.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Pasto_Var270.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Pasto_Var90.prefab`
-- `Assets/_Project/Prefabs/ArteMundo/P_Mod_Piso_Tierra.prefab`
-- …y 836 mas
+- `Assets/E_VFX/Cursada/Parcial 2/F_Sangre/V2/VFX_Sangre.prefab`
+- `Assets/E_VFX/Cursada/Postprocesos/PixelFilter/Canvas.prefab`
+- `Assets/E_VFX/Cursada/Shaders/Transparentes/Cristal/Cube.prefab`
+- `Assets/E_VFX/Cursada/Shaders/particulas/Neblina/P_Niebla.prefab`
+- `Assets/E_VFX/Final/Integration/SP/Resources/VFXFinal/SpRoot.prefab`
+- `Assets/E_VFX/Final/Prefabs/Showcase/Ficha.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EC-01_Ec01_BombardeoAereo_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EC-02_Ec02_GranadaIncendiaria_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EC-03_Ec03_DestruccionEtapas_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EC-04_Ec04_MuerteSoldado_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-01_Ex01_HumoBengala_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-02_Ex02_PropagacionFuego_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-03_Ex03_ImpactosBala_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-04_Ex04_Trazadoras_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-05_Ex05_Crateres_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/EX-06_Ex06_Clima_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-01_Lg01_MarcadorImpacto_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-02_Lg02_DestelloCabeza_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-03_Lg03_BajaConfirmada_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-04_Lg04_RachaBajas_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-05_Lg05_Multibaja_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-06_Lg06_ObjetivoCumplido_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-07_Lg07_RecogerItem_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-08_Lg08_MisionCumplida_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-09_Lg09_MedallaLogro_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/LG-10_Lg10_Victoria_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PP-01_Pp01_ShockExplosion_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PP-02_Pp02_AtmosferaGuerra_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PP-03_Pp03_VinetaDano_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PS-01_Ps01_ExplosionBombardeo_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PS-02_Ps02_Escombros_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PS-03_Ps03_FuegoChispas_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/PS-04_Ps04_SalpicaduraSangre_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-EL-01_ShEl01_Outline_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-EL-02_ShEl02_Brasas_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-EL-03_ShEl03_Disolucion_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-EL-04_ShEl04_DistorsionCalor_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-OP-01_ShOp01_Degradacion_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-OP-02_ShOp02_TerrenoBosque_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-OP-03_ShOp03_Carbonizacion_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-OP-04_ShOp04_SangreEscurrida_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-TR-01_ShTr01_VegetacionViento_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-TR-02_ShTr02_VidrioRoto_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-TR-03_ShTr03_Llamas_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Stations/SH-TR-04_ShTr04_CharcoSangre_Station.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec01_BombardeoAereoView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec01_BombardeoAereo_Marcador.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec01_BombardeoAereo_Proyectil.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec02_GranadaIncendiariaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec02_GranadaIncendiaria_Charco.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec02_GranadaIncendiaria_Granada.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec03_DestruccionEtapasView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ec04_MuerteSoldadoView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex01_HumoBengalaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex01_HumoBengala_Emisor.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex02_PropagacionFuegoView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex02_PropagacionFuego_Arco.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex03_ImpactosBalaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex03_ImpactosBala_Agujero.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex03_ImpactosBala_Emisor.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex04_TrazadorasView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex04_Trazadoras_Trazo.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex05_CrateresView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex05_Crateres_Crater.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ex06_ClimaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg03_BajaConfirmadaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg03_BajaConfirmada_Instancia.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg04_RachaBajasView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg05_MultibajaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg05_Multibaja_Emisor.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg06_ObjetivoCumplidoView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg07_HologramaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg07_RecogerItemView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg08_MisionCumplidaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg09_MedallaLogroView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Lg10_VictoriaView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Pp01_ShockExplosionView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Pp02_AtmosferaGuerraView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Pp03_VinetaDanoView.prefab`
+- `Assets/E_VFX/Final/Prefabs/Views/Ps01_ExplosionBombardeoView.prefab`
+- …y 969 mas
 
 ## Como se construyen las escenas
 
