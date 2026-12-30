@@ -700,7 +700,7 @@ namespace SP.Mision
                 hayCamino = UnityEngine.AI.NavMesh.SamplePosition(destino + Vector3.up * 0.3f, out var piso, 2f, Todas);
                 if (hayCamino) destino = piso.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
             }
-            var camara = Camera.main;
+            var camara = CamaraPrincipal.Actual;
             bool aLaVista = VigiaDeRezago.LoVe(camara, desde) || (hayCamino && VigiaDeRezago.LoVe(camara, destino));
             bool conMotivo = Civil.Brain.MontadoEnVehiculo || Civil.RestoDeCaida > 0f;
             var remedio = VigiaDeRezago.Decidir(aLaVista, hayCamino, conMotivo);
