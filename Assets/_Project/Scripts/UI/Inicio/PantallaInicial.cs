@@ -31,9 +31,17 @@ namespace SP.UI.Inicio
             if (p == null) p = raiz.gameObject.AddComponent<PantallaInicial>();
             p.menu = menu; p.raiz = (RectTransform)raiz;
             p.continuar = continuar; p.jugar = jugar; p.tutorial = tutorial; p.completo = completo; p.ajustes = ajustes; p.salir = salir; p.modos = modos;
-            p.titulo = raiz.Find("Title") as RectTransform; p.linea = raiz.Find("LineaTitulo") as RectTransform;
-            p.subtitulo = raiz.Find("Subtitulo") as RectTransform; p.panel = raiz.Find("PanelBotones") as RectTransform;
-            p.consejo = raiz.Find("Consejo") as RectTransform; p.version = raiz.Find("Version") as RectTransform;
+            // Un solo recorrido de los hijos del lienzo (la suite no deja crecer las busquedas por nombre).
+            foreach (Transform hijo in raiz)
+                switch (hijo.name)
+                {
+                    case "Title": p.titulo = hijo as RectTransform; break;
+                    case "LineaTitulo": p.linea = hijo as RectTransform; break;
+                    case "Subtitulo": p.subtitulo = hijo as RectTransform; break;
+                    case "PanelBotones": p.panel = hijo as RectTransform; break;
+                    case "Consejo": p.consejo = hijo as RectTransform; break;
+                    case "Version": p.version = hijo as RectTransform; break;
+                }
             if (p.consejo != null) { var t = p.consejo.GetComponent<Text>(); if (t != null) t.text = Consejo; }
             p.ArmarAccesos();
             p.Disponer(p.LienzoActual());
