@@ -3,15 +3,23 @@
 ## Resumen en 10 palabras
 Cincuenta tipos jugables, distintos y verificados; animaciones propias, no; red, parcial.
 
+## Lo primero: qué no es
+- **No hay 50 animaciones.** El pedido decía "con sus animaciones y códigos". Los códigos están; las animaciones no. Los 50 usan las del soldado original (moverse, disparar, morir) y cuatro gestos que ya existían: ninguno, apuntar, arrodillarse y tajar. No se hizo ningún clip nuevo.
+- **El arma en la mano** es la primera de su arsenal original. La ballesta, el lanzallamas, el dron o el mortero se ven como equipo o como objeto en el suelo.
+- **Los rivales no los traen de fábrica.** Es una opción apagada en los menús de Dominio y del RTS ("RIVAL CON ESPECIALISTAS"). La dificultad de esos modos está calibrada sin ellos y no la volví a medir con la opción prendida.
+- **En red** el tipo lleva su ficha, arma y equipo, pero no su conducta.
+- **Nadie los jugó contra una persona**: precios y equilibrio están sin revisar.
+
 ## Número real
-- **50 tipos jugables**, cada uno con ficha, arma, equipo colgado y conducta propia, sobre los modelos originales (`Mesh_Fusilero`, `Mesh_Asalto`, `Mesh_Francotirador`, `Mesh_Flanqueador`, `Mesh_Medico`).
-- **50 distintos medidos**: cada uno tiene una arena donde se mide lo que dice hacer. No la cumple un soldado común, ni ninguno de los otros 49 (2450 cruces).
-- **50 jugados en Play** en la arena, Dominio, Horda y RTS: 200 de 200, 0 excepciones (`Docs/FASE_TOTAL/tipos_jugados.tsv`).
-- **Animaciones: no hay 50.** Todos usan las del soldado original (locomoción, disparo, muerte) más cuatro gestos que ya existían: ninguno, apuntar, arrodillarse y tajar. Lo que cambia es cuándo y para qué los usan. No se hicieron clips nuevos.
-- **El arma en la mano** es la primera de su arsenal original. La ballesta, el lanzallamas, el dron o el mortero se ven como equipo o como obra en el suelo, no como arma nueva en la mano.
+- **50 tipos jugables**, cada uno con ficha, arma, equipo colgado y conducta propia, sobre los cinco modelos originales.
+- **50 distintos a la vista** (`UNI-TIPO-OBSERVABLE`): puestos en las mismas cinco situaciones y mirados solo desde afuera (distancias, daño, tiros, vida y balas de los suyos, cuánto duele un golpe), los dos más parecidos difieren en 5 medidas y la mediana es 25. Contra sí mismos con otras semillas, 0. Con y sin su conducta, el que menos cambia es el Desminador, con 4 (el límite de la prueba es 3): sin una mina cerca pelea casi como cualquiera. Después, Mecánico y Mercenario con 9.
+- **50 jugados en Play** en arena, Dominio, Horda y RTS (`Docs/FASE_TOTAL/tipos_jugados.tsv`).
 
 ## Los 50
-"Dominio sí" = se compró en la tienda, llegó y **hizo lo suyo** (el estado propio de `JugarTipos.LoSuyo`). "Horda / RTS sí" = se compró o entrenó, apareció con el modelo original y mandó su conducta; ahí no se exige lo suyo. En Dominio 45 lo hicieron en la primera tanda y 5 necesitaron una segunda (la prueba admite hasta cuatro).
+Qué exige cada "sí":
+- **Arena:** un resultado medido (daño, curación, distancia, tiempo) en una situación armada para ese tipo.
+- **Dominio:** se compró en la tienda, llegó y **pasó por su estado propio** (`JugarTipos.LoSuyo`). Es un estado, no un resultado: que "tire la bengala" no prueba que le haya servido a alguien.
+- **Horda y RTS:** se compró o entrenó, apareció con el modelo original y su conducta mandó al menos un cuadro. Es lo mínimo.
 
 | # | Tipo | Familia | En qué se diferencia | Vida · paso | Edificio en RTS | Arena | Dominio | Horda | RTS |
 |---|---|---|---|---|---|---|---|---|---|
@@ -72,8 +80,8 @@ Cincuenta tipos jugables, distintos y verificados; animaciones propias, no; red,
 | Tienda de Dominio y de Horda | Las 9 familias, 50 tipos | Una página por familia: teclas `,` y `.` o botones `<` `>`. Horda usa la misma tienda. |
 | Escuadras de la tienda | ZAPADORES, EVACUACIÓN, COMANDO, PLANA MAYOR | Cuatro escuadras nuevas armadas con tipos. |
 | RTS | Centro: Irregulares, Sanidad, Reconocimiento. Fábrica: Ingenieros, Tripulaciones. Cuartel: Apoyo, Asalto, Mando, Especiales | Tab pasa la página de familia del edificio. |
-| Rival de Dominio | Los 50, uno de cada 3 reclutas de línea | `ComandanteIA`, recorre el catálogo salteando de familia. |
-| Rival del RTS | Los del Cuartel (23), uno de cada 4 reclutas | `RtsIA`, igual para los dos bandos si los maneja la máquina. |
+| Rival de Dominio | Los 50, uno de cada 3 reclutas de línea, **solo con la opción prendida** | `ComandanteIA`. Apagada, compra igual que antes. |
+| Rival del RTS | Los del Cuartel (23), uno de cada 4 reclutas, **solo con la opción prendida** | `RtsIA`, igual para los dos bandos si los maneja la máquina. |
 
 **Dónde no entran:** Bandera (su IA compra con `EstrategiaDeDominio.Lista`, que no toqué), la campaña y Sal Negra (enemigos puestos a mano por misión). **En red**, el tipo conserva vida, paso, arma y equipo, pero su conducta queda apagada: las decisiones viajan por el arma común y no hay mensaje para las obras (minas, parapetos, humo).
 
@@ -82,16 +90,48 @@ Cincuenta tipos jugables, distintos y verificados; animaciones propias, no; red,
 - **Dejado:** `Vista/Esqueletos`, las proporciones, las poses propias, los modelos de arma en mano y todo lo que dependía de ellos.
 - **Diez tipos que no entraron:** antiaéreo (casi nada vuela), buzo, carretilla sanitaria, esquiador, escalador, camello, anfibio, jinete, moto y botero. Piden agua, paredes o montura.
 
-## Lo que la prueba encontró y se corrigió
-- **RTS:** todo soldado que veía un rival recibía orden de ataque, y con ella la conducta propia no decidía: ahí un tipo peleaba como un fusilero con otro nombre. En la primera corrida solo 13 de 50 llegaron a decidir (parte de los 37 restantes fue porque la partida terminaba antes; no separé cuántos). Ahora `RtsOrdenes.Pelear` los suelta a su modo; si en 2,5 s no hacen nada, pelean como todos. La orden de quien juega sigue mandando.
-- **Obras sin dueño:** un afuste, un perro o un salto seguían vivos cuando el cuerpo volvía a la reserva, y movían la conducta de otro soldado (12 120 excepciones en una corrida). Ahora se cierran al soltar la conducta. También se limpian al cambiar de mapa.
-- **Cuatro nulos** cuando desaparecía un compañero o un rival en mitad de la acción: Artillero, Fortificador, Mensajero y Lanzacohetes. Uno salió jugando y tres los encontró `UNI-TIPO-BATALLA`.
-- **Cazador de tanques:** esperaba para siempre si el vehículo estaba quieto. A los 5 s va él.
-- **Granadero rotativo:** ahora reparte sus descargas entre el blanco y el que tiene al lado.
-- **Costo:** los rayos de visión se tiran una vez y valen 0,15 s; la búsqueda de filas del Lanzacohetes, cada 0,5 s.
+## Defectos del juego encontrados jugándolos, y corregidos
+- **RTS, orden de ataque:** al ver un rival, toda unidad recibía orden de ataque, y con ella la conducta propia no decide. El especialista ahora pelea sin esa orden. La de quien juega sigue mandando (`UNI-TIPO-RTS-PELEA`).
+- **Vehículos:** con un vehículo rival cerca y ningún soldado a la vista, el cerebro le tiraba sin consultar la conducta. El Cazador de tanques decidía 0 de 80 cuadros (`UNI-TIPO-VEHICULO`). El cambio en `AiBrain.Vehiculos.cs` solo vale para soldados con conducta de tipo.
+- **Obras sin dueño:** un afuste, un perro o un salto seguían vivos al volver el cuerpo a la reserva (12 120 excepciones en una corrida). Se cierran al soltar la conducta y se limpian al cambiar de mapa (`UNI-TIPO-HUERFANAS`).
+- **Cuatro nulos** cuando desaparecía un compañero o un rival en mitad de la acción (`UNI-TIPO-BATALLA`).
+
+## Cambios de juego en los tipos
+| Tipo | Antes | Ahora | Por qué |
+|---|---|---|---|
+| Piloto derribado | Tiraba la bengala con el rival a más de 14 m | Malherido le alcanzan 8 m | En una pelea siempre hay alguien a menos de 14 m: huía y no la tiraba nunca |
+| Mecánico | Cualquier rival a la vista lo hacía dejar la reparación | Solo lo interrumpe quien está a menos de 6 m | En una pelea no reparaba |
+| Cazador de tanques | Esperaba para siempre al vehículo quieto | A los 5 s va él | Se quedaba emboscado sin hacer nada |
+| Mensajero | Sin parte que llevar peleaba como un fusilero | Esquiva a quien lo ve y busca a los suyos; solo tira acorralado | Sin un encargo no se distinguía de cualquiera |
+| Granadero rotativo | Todo a un mismo blanco | Reparte las descargas con el de al lado | "Limpia lo que hay tras un muro" |
+
+## Cómo llegué al verde (el arnés se ajustó)
+La auditoría A16 lo señaló y es cierto: **ajusté el recorrido de Play después de ver quién fallaba.** Primer "200 de 200": una sola corrida, sin repetir. El coordinador la repitió y salió 1 de 3. Series completas de cinco que corrí después, todas:
+
+| Serie | Verdes | Qué falló | Qué cambié |
+|---|---|---|---|
+| 0 | 1 de 1, cortada | Ninguna; la corté al saber que la partida podía terminar y colgar el recorrido | Arnés: la partida de prueba no termina; tope de tiempo que anota FALLA; registro reanudable |
+| 1 | 0 de 1, cortada | Desminador sin cupo | Se retiran los tripulantes que quedaban de la tanda anterior |
+| 2 | 1 de 5 | RTS (6), Desminador, Lanzador en Horda | **Juego:** la orden de ataque del RTS. Arnés: base propia para el Desminador, heridos en Horda, se vuelve a entrenar al que muere al salir |
+| 3 | 3 de 5 | Escudero y Desminador en Horda | Arnés: se le acerca un infectado al que no hizo nada |
+| 4 | 5 de 5 | Ninguna, pero el Demoledor lo logró en la última tanda posible | Investigué igual: **juego**, el caso de los vehículos |
+| 5 | 4 de 5 | Cazador en Horda | **Juego:** Mecánico. Arnés: vehículo cerca del Mecánico y del Cazador, Coloso para el Cazador |
+| 6 | 5 de 5 | Ninguna | Nada: me fusioné con `be3c3a3f` y volví a empezar sobre la punta nueva |
+| 7 | 4 de 5 | Mensajero en el RTS | **Juego:** el Mensajero sin parte que llevar. Arnés: en la tanda tranquila los nuestros tiran y les faltan balas; Telemetrista y Tirador de nido, atrás |
+| 8 (final) | **5 de 5** | Ninguna | Nada: es la que queda, sobre `186e20ac`. 1000 de 1000, sin excepciones. En Dominio 235 de 250 en la primera tanda, 13 en la segunda, 2 en la tercera y ninguno en la cuarta |
+
+Lo que el arnés le da hoy a cada uno en Dominio, y que una partida real no garantiza:
+- La partida no termina por puntos, las banderas se reparten parejo y la escuadra de quien juega está cerca, invulnerable y sin pelear.
+- Los tipos no mueren de un tiro en la cabeza (reciben doble daño).
+- Once tipos arrancan detrás de la línea. El Desminador tiene minas del Zapador cerca, en su base. El Piloto llega con el 35 % de la vida y no se cura hasta tirar la bengala.
+- Hasta cuatro tandas. En la tercera la línea común no tira y está herida.
+
+Por eso el resultado dice "**puede** hacerlo en ese modo", no "lo hace en cualquier partida".
 
 ## Pruebas nuevas
-Defectos plantados en `HEAD` y revertidos; la columna dice lo que respondió cada prueba.
+Defectos plantados y revertidos; la columna dice lo que respondió cada prueba.
+
+**`UNI-TIPO-CRUZ` es en buena parte una prueba de cableado:** 38 de sus 50 arenas piden un objeto con nombre propio que solo crea ese tipo, así que otro no puede cumplirlas por construcción. Además, dos de esas arenas (Observador y Vecino armado) las endurecí porque otro tipo las cumplía. La que mide conducta es `UNI-TIPO-OBSERVABLE`. Su primera versión tampoco alcanzaba: con la conducta de dos tipos apagada seguía en verde, porque los distinguía la ficha. Por eso compara también cada tipo con y sin su conducta.
 
 | Prueba | Qué mide | Defecto plantado | Respuesta |
 |---|---|---|---|
@@ -99,14 +139,17 @@ Defectos plantados en `HEAD` y revertidos; la columna dice lo que respondió cad
 | `UNI-TIPO-DISTINTOS` | Que no haya dos con la misma ficha efectiva ni que decidan igual | Paramédico y Camillero con la misma decisión | falla: deciden igual |
 | `UNI-TIPO-CONDUCTA` | Que cada uno haga lo suyo en su arena, medido | Morterista sin daño; Paramédico y Camillero que no deciden | falla: los tres no cumplen |
 | `UNI-TIPO-NO-ES-COMUN` | Que un Fusilero o un Médico no cumplan esas arenas | Arena del Recluta que se cumple sola | falla: lo hacen el Fusilero y el Médico |
-| `UNI-TIPO-CRUZ (lenta)` | Que ningún otro tipo cumpla la arena ajena (2450) | La misma arena floja | falla: la cumplen otros tipos |
+| `UNI-TIPO-OBSERVABLE (lenta)` | Que en las mismas 5 situaciones cada par difiera en 3 o más medidas visibles, y cada tipo también contra sí mismo sin conducta | Telemetrista y Teniente sin conducta | falla: 0 diferencias con y sin conducta |
+| `UNI-TIPO-CRUZ (lenta)` | Que ningún otro tipo cumpla la arena ajena (2450; en parte cableado) | La misma arena floja | falla: la cumplen otros tipos |
 | `UNI-TIPO-CLASES-DE-SIEMPRE` | Que las 10 clases y los números de Dominio y RTS sean los de `e5c7a317` (`clases_base.tsv`) | Explorador a ×1,25 de paso | falla: antes 1.2, ahora 1.25 |
 | `UNI-TIPO-TIENDA` | Que cada tipo se ofrezca, se pague, llegue y piense, en los dos bandos | Antitanque fuera de la oferta | falla: no se ofrece |
 | `UNI-TIPO-RTS` | Que cada tipo tenga botón, se entrene y salga | El Centinela sale como Recluta | falla: la unidad es otra |
 | `UNI-TIPO-RTS-PELEA` | Que en el RTS pelee a su modo y obedezca la orden de atacar | Se quita el arreglo de `RtsOrdenes` | falla: decidió 0 de 160 cuadros |
-| `UNI-TIPO-RIVALES` | Que el comandante de Dominio y la IA del RTS los usen | El comandante no compra especialistas | falla: usa 0 de 50 |
+| `UNI-TIPO-RIVALES` | Que de fábrica el rival no traiga especialistas y, con la opción, el comandante use los 50 | (1) no compra ninguno; (2) opción prendida de fábrica | falla: (1) usa 0 de 50; (2) el rival los trae de fábrica |
 | `UNI-TIPO-RESERVA` | Que el cuerpo se reuse y no arrastre nada del tipo anterior | No se suelta el tipo al retirar | falla: retirado y sigue pensando |
 | `UNI-TIPO-HUERFANAS` | Que ninguna obra llame a una conducta ya devuelta | No se cierran las obras | falla: Paracaidista, Guía de perro y Artillero |
+| `UNI-TIPO-VEHICULO` | Que con un vehículo rival cerca la conducta decida | Sin el arreglo de `AiBrain.Vehiculos.cs` | falla: decidió 0 de 80 cuadros |
+| `UNI-TIPO-CAIDA` | Que los 50 caigan 10 s, se levanten con su conducta y mueran como cualquiera | Se pierde la conducta al caer | falla: levantado sin su conducta |
 | `UNI-TIPO-BATALLA` | 50 tipos cayendo, retirándose y cambiando sin errores | Se quita un control de nulo del Fortificador | falla: 7 excepciones |
 | `UNI-TIPO-JUGADO` | Que el registro de Play tenga 50 × 4 lugares, sin excepciones, de este código | Cualquier cambio en `Tropa` | falla: la partida es de otra versión |
 | `UNI-TIPO-JUGADO-JUEZ` | Que el juez del registro note faltas, fallas, excepciones y cortes | El juez no mira excepciones | falla: no nota las excepciones |
@@ -125,35 +168,60 @@ Defectos plantados en `HEAD` y revertidos; la columna dice lo que respondió cad
 Ninguna prueba se salteó ni se aflojó. `UNI-TIPO-CRUZ` quedó en `coherencia_lentas.txt` (unos 10 min): corre siempre en el portón completo.
 
 ## Rendimiento
-Medido en esta máquina (4 núcleos, 15 GB, sin GPU), `MedirEscenas`, 600 cuadros, tres pares alternados entre `e5c7a317` (antes) y esta rama (después). Entre paréntesis, las tres pasadas. **No se agregó a `rendimiento_medicion.tsv`** porque esa tabla es de otra máquina.
+Medido en esta máquina (4 núcleos, 15 GB, sin GPU) con `MedirEscenas`, en pares alternados entre `be3c3a3f` (antes) y esta rama (después). Las filas crudas están en `sub31_rendimiento.tsv`. **No se agregó a `rendimiento_medicion.tsv`** porque esa tabla es de otra máquina.
 
-| Escena | p50 ms antes → después | p95 ms antes → después | Basura mediana B/cuadro | Basura de sistemas nuevos B/cuadro |
+Serie c, 5 pares de 600 cuadros, medianas:
+
+| Escena | p50 ms | p95 ms | Basura mediana B/cuadro | Basura de sistemas nuevos B/cuadro |
 |---|---|---|---|---|
-| Dominio | 4,31 → 4,24 | 6,61 (6,61 / 5,80 / 6,72) → 7,13 (7,15 / 5,53 / 7,13) | 1148 → 1184 | 175 → 27 |
-| Horda | 2,23 → 2,28 | 3,01 (2,35 / 3,74 / 3,01) → 2,65 (2,65 / 3,07 / 2,65) | 878 → 878 | 87 → 88 |
-| RTS | 5,08 → 4,85 | 10,93 (10,93 / 13,27 / 10,37) → 8,92 (10,20 / 8,01 / 8,92) | 435 → 304 | 35 → 24 |
+| Dominio | 4,41 → 5,10 | 6,60 → 7,65 | 1076 → 1128 | 26 → 11 |
+| Horda | 3,17 → 2,61 | 4,18 → 3,50 | 1002 → 878 | 167 → 158 |
+| RTS | 6,69 → 5,93 | 11,49 → 9,83 | 370 → 340 | 43 → 27 |
 
-- El p95 de Dominio sube 0,5 ms en la mediana, pero las pasadas se pisan: la mejor de las seis es de esta rama. Con tres pares no puedo afirmar ni descartar una suba chica.
-- Las partidas no son iguales (las decide la IA), así que RTS "mejor" tampoco es una mejora que haya buscado.
+Dominio subió, así que lo medí más, con 1800 cuadros por corrida:
+
+| Serie | Pares | p50 ms | Diferencia media p50 | p95 ms | Diferencia media p95 |
+|---|---|---|---|---|---|
+| d: antes → después | 12 | 4,33 → 4,63 | +0,27 (peor en 10; p 0,11) | 6,43 → 6,70 | +0,36 (peor en 6; p 0,17) |
+| e: control, mismo código en las dos carpetas | 12 | 4,64 → 4,49 | -0,01 (peor en 6; p 0,97) | 6,74 → 6,61 | +0,09 (peor en 6; p 0,75) |
+| f: antes → después | 3 de 12 | 4,26 → 3,96 | -0,35 (peor en 0) | 5,53 → 5,34 | -0,38 (peor en 1) |
+| d + f | 15 | 4,26 → 4,57 | +0,15 (peor en 10; p 0,33) | 6,37 → 6,61 | +0,22 (peor en 7; p 0,35) |
+
+- **Veredicto: abierto.** Hay una posible suba de Dominio de 0,1 a 0,3 ms, no confirmada ni descartada. No hay corrección porque no encontré la causa: ningún sistema de esta rama aparece en el desglose y la suba se reparte entre los de siempre.
+- La serie f iba a tener 12 pares. Se cortó en el tercero porque la coordinadora cerró la fase, no por lo que daba.
+- En el control no aparece diferencia entre carpetas, así que no la explican. También muestra el ruido: con el mismo código hay pares que difieren 1,2 ms.
+- La serie f corrió con los cambios del grabador (`Assets/ZzGrabador`), que no actúan en la medición.
+- Las partidas no son iguales, las decide la IA. Que Horda y RTS den mejor no es una mejora buscada.
 
 ## Resultados
-Portón completo sobre `4c9c21c8` (`Tools/Linux/porton.sh p1`, 4516 s): **PORTON OK**.
+Portón completo sobre `b4dfa1d2` (código de `186e20ac`, con `be3c3a3f` adentro; `Tools/Linux/porton.sh p2`, 6379 s): **PORTON FALLA por una sola roja que no está en la línea base, `MIL-PRE-COSTO`.**
 
-- Compilación: 0 errores.
-- Suite: 0 fallas.
-- Coherencia: 647 pruebas (631 + 16 nuevas), 13 rojas, **todas de la línea base**; ninguna nueva.
-- ChecksTotal: 211 pruebas, las mismas 13 rojas.
-- Antes de empezar, en `e5c7a317` en esta máquina: suite 0 fallas, 596 pruebas en modo rápido, las mismas 13 rojas.
-- `VIDA-ZOM-COSTO` ya no falla acá, pero no la toqué: es un umbral de tiempo y depende de la máquina. No la saqué de la línea base.
+- Después del portón solo cambiaron el grabador (`GrabadorTipos.cs`), el clip y estos documentos: compiló en el build del player, pero no repetí el portón.
+- Compilación: 0 errores. Suite: 0 fallas. Tutoriales jugados: 51 pasos.
+- Coherencia: 677 pruebas, 15 rojas: 14 de la línea base y `MIL-PRE-COSTO`.
+- ChecksTotal: 215 pruebas, 14 rojas, todas de la línea base.
+- **`MIL-PRE-COSTO`** exige armar una pieza militar en 2 ms y dio 2,0023. Esta rama no toca nada de `Scripts/Mil`. La repetí sola, alternando `be3c3a3f` sin mi código y esta rama, cinco veces cada una: **falla las diez**, 2,11 a 2,40 ms sin mi código (mediana 2,19) y 2,22 a 2,41 con él (mediana 2,28). Es un tope de tiempo que esta máquina no alcanza. No lo aflojé ni lo anoté en la línea base: hay que correrla en la máquina de referencia.
+- Portón anterior, sobre `4c9c21c8` y antes de fusionar: OK, con esa prueba en 1,92 ms, igual de justa.
+- `VIDA-ZOM-COSTO` figura en la línea base y acá pasa. No la saqué: también depende de la máquina.
 - Las `TOT-REN-*` leen la tabla de otra máquina: no juzgan esta rama. Para eso está la medición de arriba.
 
 ## Video
-PENDIENTE
+`Video/tipos.mp4` (3:55, `-bot tipos` sobre `585a1672`, player Linux con OpenGL): por cada familia, la página de la tienda, la escuadra desde arriba y un plano cercano de cada tipo con su nombre y lo que hace. Revisé un cuadro de cada uno de los 50: en 48 se ve al soldado de su bando con su equipo; en ese cuadro el Paramédico queda tapado por un contenedor y el Cazador de tanques, por humo.
+
+- **Está armado para mostrarlos:** se los cura durante la toma, el que cae se repone, se agregan fusileros rivales y un blindado para el Cazador de tanques.
+- En esta partida decidieron 49 de 50: el Mecánico no llegó a reparar nada. En la toma anterior lo hicieron los 50. La prueba jugada (`tipos_jugados.tsv`) los cubre a todos.
+- Con el recorrido `-bot menu`, en un build anterior con el mismo código de juego, miré los paneles de Dominio y RTS: «RIVAL CON ESPECIALISTAS» se lee y no se encima con nada.
+- El tramo del video final de la fase lo grabó la coordinadora aparte.
+
+## Hallazgo fuera de esta parte: builds de horas
+`SilhouetteOutlineFeature.cs` compila, pero Unity no lo asocia a su script (`MonoScript.GetClass()` da null, también tras reimportar). La entrada «SH-EL-01 Outline» de `VFXFinal_Renderer.asset` queda nula, URP cae con `NullReferenceException` en `RenderingLayerUtils.RequireRenderingLayers` y se pierde el recorte de sombreadores: 6.144 variantes por material en lugar de 128 o 256. Con todo, el build no terminaba en 2 h; sin esa entrada tardó unos 35 min, y 3 min los siguientes (solo OpenGL, con sombreadores ya compilados). **No está arreglado**: para el clip saqué la entrada de forma temporal, sin subirla. Es probable que el contorno de siluetas no se dibuje en el juego; no lo comprobé en pantalla.
 
 ## Qué no se hizo
 - Animaciones ni modelos de arma nuevos por tipo.
 - La conducta de los tipos en partidas en red.
 - Los tipos en Bandera (rival), en la campaña y en Sal Negra.
+- Medir la dificultad de Dominio y RTS con la opción "rival con especialistas".
+- Medir en Dominio, Horda y RTS el resultado de cada tipo, no solo su estado.
 - Revisar el equilibrio jugando: precios y números salen del catálogo original y de las arenas. Nadie jugó 50 tipos contra una persona.
 - La prueba jugada (`UNI-TIPO-JUGADO`) lleva huella de `Scripts/Tropa`: **si otra rama toca esa carpeta, hay que rejugar** con
   `XVFB=1 Tools/Linux/unity_cola.sh jugar -executeMethod SP.EditorTools.JugarTipos.Jugar -tiposjugar` (unos 5 min).
