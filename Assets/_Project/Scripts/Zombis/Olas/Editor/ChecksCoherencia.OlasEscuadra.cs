@@ -44,6 +44,7 @@ namespace SP.EditorTools
                     z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
                     z.CargadoresDeMas = WeaponHolder.CargadoresDeReserva;   // como OlasDirector
                     z.Encarnar(s);
+                    OlasDirector.AjustarArma(s);
                     z.Teletransportar(arena.Salidas[i].position);
                     return z;
                 };
@@ -64,6 +65,33 @@ namespace SP.EditorTools
             }
             return f;
         }
+
+        // El arma de las arenas rinde como el fusil de las olas de siempre (34 de dano cada 0,12 s) y el ajuste es del soldado de la
+        // arena: uno recien salido de la fabrica, como los de la campana y Sal Negra, queda sin tocar.
+        [Coherencia("OLA-ESC-FUSIL")]
+        static List<string> OlaEscFusil() => OlasConEscuadra((a, m, f) =>
+        {
+            var fusil = WeaponCatalog.Get(WeaponKind.Rifle);
+            if (Mathf.RoundToInt(fusil.Damage * OlasDirector.DanoDeArena) != SupervivienteZombi.DanoPorTiro)
+                f.Add($"el fusil de la arena da {fusil.Damage * OlasDirector.DanoDeArena:0.0} de dano y el de las olas daba {SupervivienteZombi.DanoPorTiro}");
+            if (Mathf.Abs(fusil.Cooldown * OlasDirector.CadenciaDeArena - SupervivienteZombi.Cadencia) > 0.001f)
+                f.Add($"el fusil de la arena tira cada {fusil.Cooldown * OlasDirector.CadenciaDeArena:0.000} s y el de las olas cada {SupervivienteZombi.Cadencia:0.000} s");
+            for (int i = 0; i < a.Supervivientes.Count; i++)
+            {
+                var w = a.Supervivientes[i].Cuerpo != null ? a.Supervivientes[i].Cuerpo.Weapon : null;
+                if (w == null) { f.Add($"el puesto {i} no tiene arma"); continue; }
+                if (w.MultiplicadorDeDano != OlasDirector.DanoDeArena || w.MultiplicadorDeCadencia != OlasDirector.CadenciaDeArena || w.MultiplicadorDeModo != OlasDirector.ConoDeArena)
+                    f.Add($"el puesto {i} no lleva el arma de la arena (dano x{w.MultiplicadorDeDano:0.00}, cadencia x{w.MultiplicadorDeCadencia:0.00}, cono x{w.MultiplicadorDeModo:0.00})");
+            }
+            var aliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
+            var otro = FabricaDeSoldados.Crear(new PedidoDeSoldado
+            {
+                Prefab = aliado, Padre = a.transform, Nombre = "Soldado_de_campana", Bando = TeamId.Player, Clase = ClaseDeTropa.Fusilero,
+                Vida = 100, Punto = a.Salidas[0].position + Vector3.right * 3f, Rumbo = Quaternion.identity, RadioDeMalla = 1f,
+            });
+            if (otro.Weapon.MultiplicadorDeDano != 1f || otro.Weapon.MultiplicadorDeCadencia != 1f || otro.Weapon.MultiplicadorDeModo != 1f)
+                f.Add("un soldado de la fabrica sale con el arma ya ajustada: el ajuste de la arena se filtro a los demas modos");
+        });
 
         // Los cuatro son soldados de la fabrica (los mismos de la campana y de Sal Negra) y los infectados son rivales para sus armas.
         [Coherencia("OLA-ESC-SOLDADOS")]
