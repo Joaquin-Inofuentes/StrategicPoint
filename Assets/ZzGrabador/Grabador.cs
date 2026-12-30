@@ -243,13 +243,15 @@ public partial class Grabador : MonoBehaviour
             yield return null;
             VigilarSalto(juegoO.Yo);
             if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras})"); }
-            // Cola de la ola: cuando quedan pocos y la ola no cierra, se anota donde esta cada uno y si se lo ve.
-            if (a.Estado == EstadoDeOlas.Ola && a.Pendientes == 0 && a.VivosDeLaOla <= 4 && Time.time > proximaCola)
+            // Ola larga: pasados 45 s se anota cada 15 s cuantos faltan y donde esta cada especial (los comunes, solo si quedan pocos).
+            if (a.Estado == EstadoDeOlas.Ola && a.TiempoDeLaOla > 45f && Time.time > proximaCola)
             {
-                proximaCola = Time.time + 10f;
+                proximaCola = Time.time + 15f;
                 var ojos = juegoO.Yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+                Log($"OLA LARGA {a.TiempoDeLaOla:0}s: por salir {a.Pendientes}, vivos {a.VivosDeLaOla}, especiales {a.Especiales.Count}, bajas {a.Bajas}, balas {juegoO.Yo.Balas}/{juegoO.Yo.Reserva}");
                 foreach (var v in Infectado.Vivos)
-                    if (v.Salud.IsAlive) Log($"QUEDA {v.name} en {v.transform.position} vida {v.Salud.Current} a {Vector3.Distance(v.transform.position, ojos):0} m, a la vista={Vision.Libre(ojos, v.transform.position + Vector3.up * v.AlturaDeBlanco)}, alerta={v.Alerta}");
+                    if (v.Salud.IsAlive && (a.Especiales.Contains(v) || a.VivosDeLaOla <= 4))
+                        Log($"QUEDA {v.name} ({v.GetType().Name}) en {v.transform.position} vida {v.Salud.Current} a {Vector3.Distance(v.transform.position, ojos):0} m, a la vista={Vision.Libre(ojos, v.transform.position + Vector3.up * v.AlturaDeBlanco)}, alerta={v.Alerta}");
             }
         }
         Log($"Olas superadas={a.Superadas} tiempo={a.Tiempo:0}s bajas={a.Bajas} estado={a.Estado}");
