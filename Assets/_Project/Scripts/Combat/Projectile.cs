@@ -1289,7 +1289,26 @@ namespace SP.Combat
                     if (cabeza.Cruza(previa, fin, HitboxCabeza.MargenDeBala, out var pc)) { ultimoImpactoFueCabeza = true; punto = pc; return true; }
                 }
             }
-            return LeDioAlCuerpo(victima, muestra);
+            if (LeDioAlCuerpo(victima, muestra)) return true;
+            // El tramo entre las dos muestras, no solo la muestra. Las muestras van cada 1 m (hitRadius) y la bala "toca" a 12 cm:
+            // un cuerpo de 0,98 m de ancho (el soldado) siempre queda a tiro de alguna, pero uno angosto no. El infectado mide 0,6 m:
+            // entre dos muestras le quedaba un hueco de 16 cm y, con el tirador y el blanco quietos, las muestras caian siempre en el
+            // mismo lugar (medido en las arenas: un infectado a 2 m, a la vista, y 250 balas seguidas al piso de atras).
+            var cuerpo = victima.GetComponent<Collider>();
+            if (cuerpo != null && CruzaElCuerpo(cuerpo, previa, muestra, out var cruce)) { punto = cruce; return true; }
+            return false;
+        }
+
+        // Donde el tramo previa->muestra entra al cuerpo (false si no lo cruza). Publico para las pruebas.
+        public static bool CruzaElCuerpo(Collider cuerpo, Vector3 previa, Vector3 muestra, out Vector3 punto)
+        {
+            punto = muestra;
+            var d = muestra - previa;
+            float largo = d.magnitude;
+            if (cuerpo == null || !cuerpo.enabled || largo < 0.0001f) return false;
+            if (!cuerpo.Raycast(new Ray(previa, d / largo), out var h, largo)) return false;
+            punto = h.point;
+            return true;
         }
 
         bool LeDioAlCuerpo(SP.Actors.Soldier victima, Vector3 punto)
