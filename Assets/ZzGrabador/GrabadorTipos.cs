@@ -49,6 +49,7 @@ public partial class Grabador
             }
             var tanque = familia == FamiliaDeTropa.Especiales ? d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Blindado, centro, EnElSuelo(centro + new Vector3(0f, 0f, 24f))) : null;   // blanco del cazador de tanques
             Log($"Familia {familia}: {string.Join(", ", suyos.Select(t => t.Nombre))}" + (tanque != null ? " (con un blindado rival)" : ""));
+            var fichas = cuerpos.Select(c => CatalogoDeTropa.De(c.Clase)).ToList();
             var hizo = new Dictionary<Soldier, (int n, string estados)>();
             void Anotar() { foreach (var c in cuerpos) { var v = SoldadoDeTipo.De(c); if (v != null) hizo[c] = (v.Conducta.Decisiones, string.Join(",", v.Conducta.Vistos)); } }
             // La escuadra entera desde arriba y despues un plano cercano de cada uno. Durante la toma se los cura, para que los seis lleguen a verse.
@@ -60,7 +61,7 @@ public partial class Grabador
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += SinRombos;
             for (int i = 0; i < cuerpos.Count; i++)
             {
-                var c = cuerpos[i]; var ficha = CatalogoDeTropa.De(c.Clase);
+                var ficha = fichas[i]; var c = Vigente(d, cuerpos, i, ficha, centro);
                 Cartel(ficha.Nombre, ficha.QueHace);
                 int vivos = d.Tienda.Unidades.Count(u => u.Soldado != null && u.Soldado.Team == TeamId.Enemy && u.Soldado.Health.IsAlive);
                 for (int k = vivos; k < 4; k++) d.Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero, centro, EnElSuelo(centro + new Vector3((k - 1.5f) * 3f, 0f, 13f)));
@@ -68,6 +69,7 @@ public partial class Grabador
                 var foco = c.transform.position;
                 for (float s = 0f; s < 3.4f; s += Time.deltaTime)
                 {
+                    c = Vigente(d, cuerpos, i, ficha, centro);
                     Proteger(); Anotar();
                     foreach (var l in lienzos) if (l != null) l.enabled = false;   // el HUD se vuelve a prender solo
                     foco = Vector3.Lerp(foco, c.transform.position, s == 0f ? 1f : 8f * Time.deltaTime);
@@ -80,10 +82,22 @@ public partial class Grabador
             foreach (var c in lienzos) if (c != null) c.enabled = true;
             if (drv != null && drv.Rig != null) { drv.Rig.enabled = true; drv.Rig.CentrarRtsEn(centro, 11f); }
             if (tanque != null && tanque.Vehiculo != null) Destroy(tanque.Vehiculo.gameObject);
-            foreach (var c in cuerpos) if (hizo.TryGetValue(c, out var h)) { if (h.n > 0) trabajaron++; Log($"  {CatalogoDeTropa.De(c.Clase).Nombre}: mando {h.n} cuadros ({h.estados})"); }
+            for (int i = 0; i < cuerpos.Count; i++) if (hizo.TryGetValue(cuerpos[i], out var h)) { if (h.n > 0) trabajaron++; Log($"  {fichas[i].Nombre}: mando {h.n} cuadros ({h.estados})"); }
         }
         EntradaVirtual.IgnorarHumano = false;
         Log($"Tipos: {trabajaron} de {CatalogoDeTropa.Tipos.Count} hicieron lo suyo en la partida");
+    }
+
+    // Los cuerpos se reciclan: el de uno que cayo puede volver con el rival. Si ya no es el de la ficha, llega otro igual.
+    Soldier Vigente(DominioDirector d, List<Soldier> cuerpos, int i, FichaDeTropa ficha, Vector3 centro)
+    {
+        var c = cuerpos[i];
+        if (c != null && c.gameObject.activeInHierarchy && c.Team == TeamId.Player && c.Clase == ficha.Clase && c.Health.IsAlive) return c;
+        var u = d.Tienda.Regalar(TeamId.Player, CatalogoDeUnidades.De(ficha.Clase), centro, EnElSuelo(centro + new Vector3(0f, 0f, -8f)));
+        if (u == null || u.Soldado == null) return c;
+        Log($"{ficha.Nombre} habia caido: llega otro");
+        protegidos.Remove(c); protegidos.Add(u.Soldado);
+        return cuerpos[i] = u.Soldado;
     }
 
     // De tres cuartos por delante; si una pared tapa, el siguiente angulo.
