@@ -163,6 +163,28 @@ namespace SP.Presentation
             return m;
         }
 
+        // Lo que no es cuerpo (rombo e iconos de minimapa): quien oculta el modelo humano tiene que saltearlo.
+        public static bool EsMarcador(Renderer r, Transform duenio)
+        {
+            if (r == null) return false;
+            if (r.gameObject.layer == LayerMask.NameToLayer("Minimap")) return true;
+            for (var t = r.transform; t != null && t != duenio; t = t.parent)
+                if (t.name == MarkerName) return true;
+            return false;
+        }
+
+        // Los enemigos especiales cambian el icono por el de su tipo (por defecto sale del arma que llevan).
+        public void PonerIcono(Texture textura)
+        {
+            if (soldier == null) soldier = GetComponent<Soldier>();   // en modo edicion (comprobaciones) OnEnable no corrio
+            if (soldier == null) return;
+            if (marcador == null) Construir();
+            texturaIcono = textura;
+            RefrescarMaterialesDeEquipo();
+        }
+
+        public Texture IconoActual => texturaIcono;
+
         void PintarInterior(Color c)
         {
             materialInterior = SiempreEncima ? SiempreVisible(c) : MaterialDeColor(c);
@@ -222,7 +244,7 @@ namespace SP.Presentation
             if (soldier == null) soldier = GetComponent<Soldier>();
             if (soldier == null) { enabled = false; return; }
             if (marcador == null) Construir();
-            shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShotFired);
+            if (shotSub == null) shotSub = EventBus.Instance.Subscribe<ShotFiredEvent>(OnShotFired);
         }
 
         void OnShotFired(ShotFiredEvent evt)
@@ -236,12 +258,11 @@ namespace SP.Presentation
         void OnDisable()
         {
             if (marcador != null) marcador.SetActive(false);
-            shotSub?.Dispose();
-            shotSub = null;
+            if (soldier == null || !soldier.ConservaSuscripciones) { shotSub?.Dispose(); shotSub = null; }   // en la reserva queda suscripto
         }
 
         // Los materiales son compartidos (ver MaterialDeColor): no se destruyen con el soldado.
-        void OnDestroy() { materialInterior = null; materialIcono = null; }
+        void OnDestroy() { materialInterior = null; materialIcono = null; shotSub?.Dispose(); shotSub = null; }
 
         void Construir()
         {

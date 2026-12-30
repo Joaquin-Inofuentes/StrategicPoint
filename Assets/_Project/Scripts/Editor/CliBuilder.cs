@@ -39,6 +39,24 @@ namespace SP.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        // Build Linux x64: -executeMethod SP.EditorTools.CliBuilder.BuildLinux64 [-salida ruta/StrategicPoint.x86_64]
+        public static void BuildLinux64()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-salida");
+            var salida = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Builds/Linux64/StrategicPoint.x86_64";
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
+                locationPathName = salida,
+                target = BuildTarget.StandaloneLinux64,
+                options = BuildOptions.None
+            });
+            var s = report.summary;
+            Debug.Log($"[CliBuilder] Linux Resultado: {s.result} | Errores: {s.totalErrors} | Tamano: {s.totalSize} bytes | Salida: {s.outputPath}");
+            if (Application.isBatchMode) EditorApplication.Exit(s.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
         // Build WebGL ajustada para fluidez y tamano (invocable por eval o -executeMethod).
         public static void BuildWebGL()
         {

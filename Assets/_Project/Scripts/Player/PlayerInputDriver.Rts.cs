@@ -266,7 +266,7 @@ namespace SP.Player
                     var dir = SP.Operacion.OperacionDirector.Instancia;
                     string motivoRadio = "NO SE PUEDE OPERAR LA RADIO AHORA";
                     if (Selection.SelectedVehicle != null) RejectOrder("SELECCIONA UN SOLDADO PARA LA RADIO");
-                    else if (Selection.Selected.Count == 0) RejectOrder("NADIE SELECCIONADO: ELEGI QUIEN OPERA LA RADIO");
+                    else if (Selection.Selected.Count == 0) RejectOrder("NADIE SELECCIONADO: ELEGÍ QUIÉN OPERA LA RADIO");
                     else if (dir == null || !dir.OrdenarOperarLaRadio(Selection.Selected, out motivoRadio)) RejectOrder(motivoRadio);
                 }
                 else if (result.Type == AimTargetType.Torreta)
@@ -615,7 +615,7 @@ namespace SP.Player
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 go.name = "FormationGhost";
                 var col = go.GetComponent<Collider>();
-                if (col != null) Destroy(col);
+                if (col != null) SP.Core.Decorado.SinColision(col);
                 go.transform.localScale = new Vector3(0.9f, 0.03f, 0.9f);
                 var rendGhost = go.GetComponent<MeshRenderer>();
                 rendGhost.sharedMaterial = SP.Presentation.SafeMaterial.Create(new Color(0.35f, 0.85f, 0.35f));
@@ -640,7 +640,7 @@ namespace SP.Player
 
         void RejectOrder(string reason)
         {
-            if (ModeToast != null) ModeToast.Show(reason, 1.2f);
+            if (ModeToast != null && reason != null) ModeToast.Show(reason, 1.2f);   // null: rechazo sin texto (solo sonido)
             OrderService.PlayRejectSound();
             GameLog.Line($"Orden rechazada: {reason}");
         }

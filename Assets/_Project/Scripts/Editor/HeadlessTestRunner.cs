@@ -172,7 +172,7 @@ namespace SP.EditorTools
         // Una sesion de Play sin recarga de dominio deja vivos los estaticos de los registros (ActorRegistry, WorldSystemsRegistry, etc.): la suite
         // armaba su escena con ellos a medias y fallaba en checks que no tienen nada que ver (apuntado, recorrido de Kes) hasta recargar el dominio.
         // Unity corre los metodos [RuntimeInitializeOnLoadMethod(SubsystemRegistration)] al entrar a Play justamente para esto: se corren aca tambien.
-        static int ReiniciarEstaticosDeRuntime()
+        internal static int ReiniciarEstaticosDeRuntime()
         {
             int n = 0;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -235,20 +235,22 @@ namespace SP.EditorTools
                 EscribirResultado(ok, null);
                 if (!Application.isBatchMode && !string.IsNullOrEmpty(escenaPrevia) && !escenaPrevia.EndsWith("SC_TestLevel.unity"))
                     UnityEditor.SceneManagement.EditorSceneManager.OpenScene(escenaPrevia);
-                RestaurarArchivosGenerados(respaldo);
             }
             catch (Exception ex)
             {
                 EscribirResultado(false, ex.ToString());
+                RestaurarArchivosGenerados(respaldo);   // antes del Exit: la excepcion tampoco deja el repositorio sucio
                 if (Application.isBatchMode) EditorApplication.Exit(1);
                 throw;
             }
+            RestaurarArchivosGenerados(respaldo);
 
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
         static readonly string[] ArchivosGenerados = {
-            "Assets/_Project/Scenes/SC_TestLevel.unity", "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab" };
+            "Assets/_Project/Scenes/SC_TestLevel.unity", "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab",
+            "Assets/_Project/Prefabs/P_Soldier_Base.prefab" };   // la suite los regraba: un campo nuevo en un componente los ensuciaba
 
         static Dictionary<string, byte[]> RespaldarArchivosGenerados()
         {
@@ -1931,8 +1933,8 @@ namespace SP.EditorTools
             // ahi mismo, sin llegar a correr ninguna fase despues de la 7.
             var durField = GetRequiredField(typeof(PlayerInputDriver), "PossessBlendSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             float duracion = (float)durField.GetRawConstantValue();
-            Check($"La duracion de transicion de posesion es de 2 segundos (pedido explicito, valor={duracion:0.00}s)",
-                Mathf.Approximately(duracion, 2f));
+            Check($"La duracion de transicion de posesion es de 0,6 s (pedido MDA: fluido y rapido, antes 2 s; valor={duracion:0.00}s)",
+                Mathf.Approximately(duracion, 0.6f));
 
             // --- Ciclar con [Q] ahora SI incluye a los montados ---
             vehicle.Mount(kes, VehicleSeatRole.Passenger1);

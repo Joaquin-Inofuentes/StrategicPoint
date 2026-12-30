@@ -250,7 +250,7 @@ namespace SP.Operacion
             }
             else
             {
-                AlertQueue.Push("DEFENDE LA PLAZA · PROTEGE AL CIVIL DEL CENTRO", AlertPriority.Alta, 3.5f);
+                AlertQueue.Push("DEFENDÉ LA PLAZA · PROTEGÉ AL CIVIL DEL CENTRO", AlertPriority.Alta, 3.5f);
                 if (!PartidaGuardada.Restaurando) VistaTacticaInicialDeResistir();
             }
             SesionLog.Evento($"MANDO: radio tomada por {yo.DisplayName}; unidades A={(UnidadA != null ? UnidadA.DisplayName : "-")} C={(UnidadC != null ? UnidadC.DisplayName : "-")} milicianos={milicianosActivos.Count}");
@@ -867,11 +867,8 @@ namespace SP.Operacion
                         if (r != null && !r.gameObject.activeSelf && !destinoDeOleada.ContainsKey(r) && r.Health != null && r.Health.IsAlive) return r;
                 }
             if (plantillaDeRefuerzo == null) return null;
-            var go = Instantiate(plantillaDeRefuerzo, plantillaDeRefuerzo.transform.position, Quaternion.identity, plantillaDeRefuerzo.transform.parent);
-            go.name = $"Atacante_O{o.numero}_{NombresDeEntrada[Mathf.Clamp(sector, 0, NombresDeEntrada.Length - 1)][0]}{i + 1}";
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            go.SetActive(false);
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, plantillaDeRefuerzo.transform.position, Quaternion.identity, $"Atacante_O{o.numero}_{NombresDeEntrada[Mathf.Clamp(sector, 0, NombresDeEntrada.Length - 1)][0]}{i + 1}", activo: false);
+            if (s == null) return null;
             return s;
         }
 
@@ -1196,7 +1193,7 @@ namespace SP.Operacion
             for (int i = 0; i < todos.Count; i++)
             {
                 var a = todos[i];
-                if (a == null || a.Team != TeamId.Player || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive || !a.gameObject.activeInHierarchy) continue;
+                if (a == null || a.Team != TeamId.Player || a.Role == RoleType.Civilian || a.Health == null || a.Health.IsAlive || a.Health.MuerteDefinitiva || !a.gameObject.activeInHierarchy) continue;
                 if (MandoTactico.EsOperadorDeRadio(a)) continue;
                 string med = MedicoDeApoyo != null && MedicoDeApoyo.Health.IsAlive && MedicoDeApoyo != a ? Nombre(MedicoDeApoyo) : "UN MÉDICO";
                 return $"{Nombre(a)} CAYÓ: seleccioná a {med} y clic derecho sobre el caído";

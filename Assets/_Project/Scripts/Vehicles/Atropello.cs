@@ -26,6 +26,15 @@ namespace SP.Vehicles
         // juego (180): a velocidad de marcha el atropello mata. A 3 m/s
         // son 90, duele y no mata.
         public const int DanioPorMetroPorSegundo = 30;
+        // Tope por golpe y pausa por victima: a 24 m/s eran mas de 700 de daño contra 180 de vida, y ademas en cada paso.
+        public const int DanioMaximo = 120;
+        public const float SegundosEntreGolpes = 1f;
+
+        public static System.Func<float> Reloj = () => Time.time;
+        static readonly System.Collections.Generic.Dictionary<Soldier, float> ultimoGolpe = new System.Collections.Generic.Dictionary<Soldier, float>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { ultimoGolpe.Clear(); Reloj = () => Time.time; }
         // Margen sobre el propio casco. El soldado mide 0,90 de ancho, asi
         // que medio cuerpo mas un poco de holgura.
         public const float MargenSobreElCasco = 0.7f;
@@ -47,7 +56,7 @@ namespace SP.Vehicles
             }
 
             Vector3 direccion = vehiculo.forward * Mathf.Sign(velocidad);
-            int danio = Mathf.RoundToInt(DanioPorMetroPorSegundo * Mathf.Abs(velocidad));
+            int danio = Mathf.Min(DanioMaximo, Mathf.RoundToInt(DanioPorMetroPorSegundo * Mathf.Abs(velocidad)));
             var tripulacion = EquipoDeLaTripulacion(datos);
             int atropellados = 0;
 
@@ -65,6 +74,10 @@ namespace SP.Vehicles
                 if (Mathf.Abs(d.y) > 2f) continue;   // en una azotea o torre justo encima de la ruta no se lo atropella
                 d.y = 0f;
                 if (d.sqrMagnitude > alcance * alcance) continue;
+
+                float ahora = Reloj();
+                if (ultimoGolpe.TryGetValue(s, out float antes) && ahora >= antes && ahora - antes < SegundosEntreGolpes) continue;
+                ultimoGolpe[s] = ahora;
 
                 int quien = datos != null && datos.Driver != null ? datos.Driver.Id : -1;
                 s.Health.TakeDamage(danio, quien);

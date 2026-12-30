@@ -18,7 +18,15 @@ namespace SP.Actors
 
         static Material matAliado, matEnemigo;
 
-        void Start() => Aplicar();
+        void Start() { if (!Aplicado) Aplicar(); }   // el reclutado ya viene vestido y armado por FabricaDeSoldados
+
+        // La ruta se arma una vez por malla: se lo viste en cada reclutamiento.
+        static readonly System.Collections.Generic.Dictionary<string, string> rutas = new System.Collections.Generic.Dictionary<string, string>();
+        static string RutaDeMalla(string malla)
+        {
+            if (!rutas.TryGetValue(malla, out var r)) rutas[malla] = r = "Soldados/Mesh_" + malla;
+            return r;
+        }
 
         public void Aplicar()
         {
@@ -28,13 +36,12 @@ namespace SP.Actors
             Clase = def.Nombre;
 
             var smr = GetComponentInChildren<SkinnedMeshRenderer>(true);
-            var malla = SP.Core.RecursosCache.Cargar<Mesh>("Soldados/Mesh_" + def.Malla);
+            var malla = SP.Core.RecursosCache.Cargar<Mesh>(RutaDeMalla(def.Malla));
             if (smr != null && malla != null)
             {
                 if (matAliado == null) matAliado = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Aliado");
                 if (matEnemigo == null) matEnemigo = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Enemigo");
-                var mat = def.Nombre == "PESADO" ? MaterialPesado() : def.Nombre == "ESCUDERO" ? MaterialEscudero() : def.Enemigo ? MaterialEnemigoVisible() : (def.Nombre == "MEDICO" ? MaterialMedico() : def.Nombre == "ASALTO" ? MaterialAsalto() : def.Nombre == "FRANCOTIRADOR" ? MaterialFrancotirador() : MaterialAliado());
-                if (s.Role == RoleType.Civilian) mat = MaterialCivil();
+                var mat = MaterialDe(s.Role == RoleType.Civilian ? SP.Tropa.PaletaDeTropa.Civil : def.Paleta);
                 smr.sharedMesh = malla;
                 if (mat != null) smr.sharedMaterial = mat;
                 smr.localBounds = malla.bounds;
@@ -51,6 +58,21 @@ namespace SP.Actors
             if (def.Nombre == "PERRO" && smr != null) smr.enabled = false;   // el perro lleva su propio modelo (PerroEnemigo)
             if (def.Enemigo && def.Nombre != "PERRO" && s.Role != RoleType.Civilian) PonerInsignias();
             Aplicado = true;
+        }
+
+        static Material MaterialDe(SP.Tropa.PaletaDeTropa paleta)
+        {
+            switch (paleta)
+            {
+                case SP.Tropa.PaletaDeTropa.Asalto: return MaterialAsalto();
+                case SP.Tropa.PaletaDeTropa.Medico: return MaterialMedico();
+                case SP.Tropa.PaletaDeTropa.Francotirador: return MaterialFrancotirador();
+                case SP.Tropa.PaletaDeTropa.Enemigo: return MaterialEnemigoVisible();
+                case SP.Tropa.PaletaDeTropa.Pesado: return MaterialPesado();
+                case SP.Tropa.PaletaDeTropa.Escudero: return MaterialEscudero();
+                case SP.Tropa.PaletaDeTropa.Civil: return MaterialCivil();
+                default: return MaterialAliado();
+            }
         }
 
         // R17 2.4: insignia del bando. Dos cubos emisivos rojos (brazal en LeftUpperArm, franja sobre el casco en Head), independientes del UV del
@@ -99,7 +121,7 @@ namespace SP.Actors
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = nombre;
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
             go.layer = 2;
             var t = go.transform;
             t.SetParent(hueso, false);

@@ -47,7 +47,7 @@ namespace SP.Presentation
             chassisRenderers = GetComponentsInChildren<Renderer>();
             baseColors = new Color[chassisRenderers.Length];
             for (int i = 0; i < chassisRenderers.Length; i++)
-                baseColors[i] = HasMaterial(chassisRenderers[i]) ? chassisRenderers[i].sharedMaterial.color : Color.white;
+                baseColors[i] = HasMaterial(chassisRenderers[i]) ? SafeMaterial.LeerColor(chassisRenderers[i].sharedMaterial, Color.white) : Color.white;
 
             // AudioSource propio, en un hijo dedicado. El del vehiculo lo
             // maneja VehicleAudioFeedback, que le reescribe pitch y volumen
@@ -115,7 +115,7 @@ namespace SP.Presentation
         IEnumerator SparkFlash()
         {
             for (int i = 0; i < chassisRenderers.Length; i++)
-                if (HasMaterial(chassisRenderers[i])) chassisRenderers[i].sharedMaterial.color = SparkColor;
+                if (HasMaterial(chassisRenderers[i])) SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, SparkColor);
 
             yield return new WaitForSeconds(0.22f);
 
@@ -141,7 +141,7 @@ namespace SP.Presentation
             if (vehicle != null) { vehicle.RefreshOccupancyColor(); return; }
 
             for (int i = 0; i < chassisRenderers.Length; i++)
-                if (HasMaterial(chassisRenderers[i])) chassisRenderers[i].sharedMaterial.color = baseColors[i];
+                if (HasMaterial(chassisRenderers[i])) SafeMaterial.PonerColor(chassisRenderers[i].sharedMaterial, baseColors[i]);
         }
 
         // Humo progresivo: por debajo del 60% de vida empieza a soltar
@@ -163,6 +163,8 @@ namespace SP.Presentation
             bool shouldSmoke;
             if (vehicle.IsDestroyed)
             {
+                // La carcasa al rojo (CB-15) ya pone su columna: las bocanadas viejas quedan de respaldo con el efecto apagado.
+                if (SP.Efectos.DirectorDeEfectos.Efecto<SP.Efectos.CB15_CarcasaAlRojo>() != null) return;
                 wreckSmokeRemaining -= Time.deltaTime;
                 shouldSmoke = wreckSmokeRemaining > 0f;
             }
@@ -182,7 +184,7 @@ namespace SP.Presentation
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "VehicleSmoke";
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) SP.Core.Decorado.SinColision(col);
 
             Vector3 origin = transform.position + Vector3.up * 1.6f + UnityEngine.Random.insideUnitSphere * 0.3f;
             go.transform.position = origin;

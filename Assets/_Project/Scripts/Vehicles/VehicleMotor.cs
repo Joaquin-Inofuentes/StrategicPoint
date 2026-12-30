@@ -70,6 +70,17 @@ namespace SP.Vehicles
             AtropellarSoldados();
         }
 
+        // En red: lo maneja otra persona. La postura llega hecha; lo que se lleva puesto se resuelve igual.
+        public void LlevarA(Vector3 donde, Quaternion giro, float rapidez)
+        {
+            EnsureCuerpo();
+            CurrentSpeed = Mathf.Clamp(rapidez, -MaxSpeed * 1.6f, MaxSpeed * 1.6f);
+            transform.SetPositionAndRotation(donde, giro);
+            Atropello.AplastarObstaculos(transform, CurrentSpeed, radio);
+            KnockNearbyProps();
+            AtropellarSoldados();
+        }
+
         Collider cuerpo;
         float radio = -1f;
 
@@ -109,9 +120,11 @@ namespace SP.Vehicles
             int aplastados = Atropello.AplastarObstaculos(transform, CurrentSpeed, radio);
             if (aplastados > 0) CurrentSpeed *= Mathf.Pow(0.88f, aplastados);
 
+            distancia *= SP.Efectos.InfluenciaDeCampo.FactorDeVelocidadDeVehiculo(transform.position);   // D6: barro
             var pedido = transform.forward * distancia;
             var real = Deslizador.Resolver(transform, cuerpo, pedido, radio);
             transform.position += real;
+            SeguirTerreno();
 
             // Si el choque se comio casi todo el avance, la velocidad se
             // corta. Sin esto el tanque queda apoyado contra la pared con
@@ -171,6 +184,19 @@ namespace SP.Vehicles
             EnsureCuerpo();
             var real = Deslizador.Resolver(transform, cuerpo, worldDelta, radio);
             transform.position += real;
+            SeguirTerreno();
+        }
+
+        // Niveles sobre terreno: el chasis conserva su altura de pivote sobre el piso que tiene debajo.
+        float sobreElPiso = -1f;
+        void SeguirTerreno()
+        {
+            var suelo = SueloDeTerreno.Activo;
+            if (suelo == null) return;
+            var p = transform.position;
+            if (sobreElPiso < 0f) sobreElPiso = Mathf.Clamp(p.y - suelo.Altura(p), 0f, 1.2f);
+            p.y = suelo.Altura(p) + sobreElPiso;
+            transform.position = p;
         }
     }
 }

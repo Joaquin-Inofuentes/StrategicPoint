@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -77,7 +78,7 @@ namespace SP.Operacion
             foreach (var h in hojasDelPorton) if (h != null) h.Cerrar();
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             PonerBaliza("MANSION", new Color(1f, 0.55f, 0.25f), new Vector3(G.PortonX, 1f, G.Z0 - 6f), null, 3.2f);
-            Aviso("TANQUE DESTRUIDO\nLIMPIA LA PLAZA Y TOMA LA MANSION");
+            Aviso("TANQUE DESTRUIDO\nLIMPIÁ LA PLAZA Y TOMÁ LA MANSION");
             SesionLog.Evento("MANSION: arranca el asalto (plaza)");
         }
 
@@ -150,14 +151,12 @@ namespace SP.Operacion
             var yo = Poseido();
             var haciaYo = yo != null ? Plano(yo.transform.position, pos) : Vector3.forward;
             if (haciaYo.sqrMagnitude < 0.01f) haciaYo = Vector3.forward;
-            var go = Instantiate(plantillaDeRefuerzo, new Vector3(pos.x, pos.y + 0.8f, pos.z), Quaternion.LookRotation(haciaYo.normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-            go.name = "Mansion_Enemigo_" + (++MansionEnemigosCreados);
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, new Vector3(pos.x, pos.y + 0.8f, pos.z), Quaternion.LookRotation(haciaYo.normalized, Vector3.up), "Mansion_Enemigo_" + (++MansionEnemigosCreados));
+            if (s == null) return null;
             if (MansionEnemigosCreados % 8 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 8.o enemigo de la mansion es un PESADO
             else if (MansionEnemigosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (MansionEnemigosCreados % PerroEnemigo.CadaCuantosEnMansion == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => { var yo = Poseido(); return yo != null ? yo.transform.position : pr.transform.position; }; }      // 2026-11-13: un PERRO cada 7.o; "en la ciudad mas perros" -> cada 3.o
+            else ComposicionDeEnemigos.Convertir(G.Dentro(pos, 1f) || pos.y > 1f ? ZonaDeComposicion.N2Mansion : ZonaDeComposicion.N2PlazaDeLaMansion, s);
             if (G.Dentro(pos, 1f) || pos.y > 1f) ColocarEnElPiso(s.transform, pos); else ApoyoEnElPiso.Apoyar(s.transform);
             if (s.Brain != null)
             {
@@ -301,7 +300,7 @@ namespace SP.Operacion
                     float dCeldas = Plano(yo.transform.position, puertaCeldas).magnitude;
                     if (!MilicianosLiberados)
                     {
-                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: elimina a la guardia · {faltan} enemigos" : "Llega a la terminal junto a las celdas del norte y libera a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
+                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: elimina a la guardia · {faltan} enemigos" : "Llegá a la terminal junto a las celdas del norte y liberá a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
                         // Bug #333 ("no puedo interactuar, deberia apretarlo y abrir las carceles"): se abren desde 9 m aunque queden guardias.
                         var posTerminal = PosDeUsoDeLaTerminal;   // #420: la terminal real (contra la pared), no el punto de diseno
                         float dTerminal = Plano(yo.transform.position, posTerminal).magnitude;
@@ -394,7 +393,7 @@ namespace SP.Operacion
             foreach (var h in hojasDelPorton) if (h != null) h.Abrir();
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             PonerBaliza("PORTON", new Color(0.35f, 0.8f, 1f), new Vector3(G.PortonX, 1f, G.Z0), null, 3f);
-            Aviso("PLAZA LIMPIA\nSE ABRE EL PORTON DE LA MANSION");
+            Aviso("PLAZA LIMPIA\nSE ABRE EL PORTÓN DE LA MANSIÓN");
             ProgramarSpawns(G.EnemigosPB, 0, 15f, 22f);
             SesionLog.Evento("MANSION: porton abierto");
         }

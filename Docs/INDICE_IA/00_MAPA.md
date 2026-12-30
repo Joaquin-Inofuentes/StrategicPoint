@@ -1,9 +1,9 @@
 # Mapa del proyecto — indice para IA
 
-> Generado por `Tools/Indice/indexar_ia.py` el 2026-12-30 15:37 UTC.
+> Generado por `Tools/Indice/indexar_ia.py` el 2026-12-30 15:36 UTC.
 > No editar a mano: se regenera. Si algo esta mal, esta mal el generador.
 
-**2090 scripts · 381,912 lineas · 18 escenas · 1049 prefabs**
+**3402 scripts · 621,444 lineas · 55 escenas · 2303 prefabs**
 
 ## Como leer este indice
 
@@ -39,45 +39,67 @@ que la IA y que las pruebas.
 
 | Subsistema | Scripts | Lineas | Que hace |
 |---|---|---|---|
-| **Otros** | 1147 | 159015 |  |
-| **Editor** | 458 | 112289 | Herramientas de Editor: suite headless, constructores de escena, pipelines de arte. |
-| **Presentation** | 143 | 28787 | Todo lo que se ve y se oye en el mundo: VFX, audio, marcadores, pools visuales. |
-| **Operacion** | 77 | 20427 |  |
-| **UI** | 70 | 14023 | HUD y pantallas: mira, roster, minimapa, radial, menus, ajustes. |
-| **Core** | 61 | 11077 | Servicios sin escena: bus de eventos, registros, grilla espacial, navegacion, pools, idioma, dificultad. |
-| **Player** | 28 | 10815 | Traduccion de intencion a ordenes: input, posesion, seleccion, ordenes. |
-| **Ai** | 17 | 4404 | Cerebro de una unidad no poseida y el driver que avanza la simulacion. |
-| **Combat** | 15 | 3683 | Vida, dano, armas, proyectiles y catalogo. |
-| **Tutorial** | 15 | 5172 | Modulo de ensenanza y su reproductor automatico. |
-| **Mision** | 13 | 3505 | La partida: objetivos, oleadas, rehen, helicoptero, cinematica final. |
-| **View** | 12 | 1503 |  |
-| **Vehicles** | 11 | 3098 | Tanque, asientos, torretas y ametralladoras fijas. |
-| **Model** | 5 | 395 |  |
-| **Actors** | 4 | 1120 | El soldado: identidad, piezas, motor de movimiento y aspecto. |
+| **Otros** | 1174 | 163106 |  |
+| **Editor** | 540 | 126197 | Herramientas de Editor: suite headless, constructores de escena, pipelines de arte. |
+| **Mil** | 477 | 78244 |  |
+| **Vida** | 163 | 33084 |  |
+| **Presentation** | 153 | 31674 | Todo lo que se ve y se oye en el mundo: VFX, audio, marcadores, pools visuales. |
+| **Zombis** | 117 | 21013 |  |
+| **Operacion** | 85 | 21421 |  |
+| **UI** | 82 | 15884 | HUD y pantallas: mira, roster, minimapa, radial, menus, ajustes. |
+| **Core** | 66 | 11372 | Servicios sin escena: bus de eventos, registros, grilla espacial, navegacion, pools, idioma, dificultad. |
+| **Efectos** | 54 | 9217 |  |
+| **Tropa** | 50 | 12821 |  |
+| **Ai** | 31 | 7086 | Cerebro de una unidad no poseida y el driver que avanza la simulacion. |
+| **Bestiario** | 29 | 5116 |  |
+| **Tutorial** | 29 | 7099 | Modulo de ensenanza y su reproductor automatico. |
+| **Player** | 28 | 10912 | Traduccion de intencion a ordenes: input, posesion, seleccion, ordenes. |
+| **Ambiente** | 26 | 4209 |  |
+| **Dominio** | 22 | 4536 |  |
+| **Moba** | 20 | 5188 |  |
+| **Red** | 20 | 4024 |  |
+| **Niveles** | 18 | 3509 |  |
+| **Adaptativa** | 16 | 2226 |  |
+| **Combat** | 16 | 3820 | Vida, dano, armas, proyectiles y catalogo. |
+| **Historia** | 16 | 3099 |  |
+| **Rts** | 16 | 4132 |  |
+| **Vfx** | 16 | 3241 |  |
+| **Campana** | 15 | 1916 |  |
+| **Mision** | 15 | 3780 | La partida: objetivos, oleadas, rehen, helicoptero, cinematica final. |
+| **Secuencias** | 14 | 4258 |  |
+| **View** | 12 | 1897 |  |
+| **Enemigos** | 12 | 3201 |  |
+| **Estandarte** | 12 | 2643 |  |
+| **Vehicles** | 11 | 3228 | Tanque, asientos, torretas y ametralladoras fijas. |
+| **Galerias** | 9 | 1832 |  |
+| **Horda** | 7 | 1189 |  |
+| **Sonido** | 7 | 1014 |  |
+| **Model** | 5 | 392 |  |
+| **Actors** | 4 | 1222 | El soldado: identidad, piezas, motor de movimiento y aspecto. |
 | **Catalog** | 3 | 182 |  |
-| **Controller** | 3 | 258 |  |
-| **Interaction** | 3 | 145 | Contrato de lo interactuable. |
-| **Camera** | 2 | 1163 | Rig de camara: hombro, RTS, transiciones, sacudidas, zoom. |
+| **Controller** | 3 | 267 |  |
+| **Interaction** | 3 | 163 | Contrato de lo interactuable. |
+| **Camera** | 2 | 1164 | Rig de camara: hombro, RTS, transiciones, sacudidas, zoom. |
+| **Simulacion** | 2 | 136 |  |
 | **Composition** | 1 | 59 |  |
 | **Demo** | 1 | 671 | Corredor de demo automatica. |
-| **Simulacion** | 1 | 121 |  |
 
 ## Los 12 archivos mas grandes
 
 | Archivo | Lineas | Subsistema | Que hace |
 |---|---|---|---|
-| `Assets/_Project/Scripts/Editor/HeadlessTestRunner.cs` | 4390 | Editor | Construye el entorno de prueba (suelo, obstáculos, prefabs, 3 soldados, cámara, UI, pool d… |
-| `Assets/_Project/Scripts/Player/PlayerInputDriver.cs` | 3286 | Player | Traduce teclado/ratón reales a los mismos métodos que usa el test automático. No decide na… |
+| `Assets/_Project/Scripts/Editor/HeadlessTestRunner.cs` | 4392 | Editor | Construye el entorno de prueba (suelo, obstáculos, prefabs, 3 soldados, cámara, UI, pool d… |
+| `Assets/_Project/Scripts/Player/PlayerInputDriver.cs` | 3314 | Player | Traduce teclado/ratón reales a los mismos métodos que usa el test automático. No decide na… |
 | `Assets/E_VFX/Final/Tests/EditMode/Architecture/ArchitectureTests.cs` | 2389 | Otros | VFXFinal · WP-11 · contrato v1 · Fase 2 SP (assemblies del juego, Integration/SP, catálogo… |
-| `Assets/_Project/Scripts/Tutorial/TutorialManager.cs` | 1975 | Tutorial | Modulo de tutorial. Recorre 35 pasos en orden; cada paso tiene sub-pasos y cada sub-paso u… |
-| `Assets/_Project/Scripts/Editor/HeadlessTestRunner.Fases8a12.cs` | 1616 | Editor | HeadlessTestRunner (parte): fases 8 a 12 de la suite. |
-| `Assets/_Project/Scripts/Operacion/OperacionDirector.Mando.cs` | 1495 | Operacion | Fase 5 (RESISTIR), WP10 (#101): "DIRIGIR LA DEFENSA DESDE LA RADIO". El objetivo solo se g… |
+| `Assets/_Project/Scripts/Tutorial/TutorialManager.cs` | 1995 | Tutorial | Modulo de tutorial. Recorre 35 pasos en orden; cada paso tiene sub-pasos y cada sub-paso u… |
+| `Assets/_Project/Scripts/Editor/HeadlessTestRunner.Fases8a12.cs` | 1617 | Editor | HeadlessTestRunner (parte): fases 8 a 12 de la suite. |
+| `Assets/_Project/Scripts/Operacion/OperacionDirector.Mando.cs` | 1492 | Operacion | Fase 5 (RESISTIR), WP10 (#101): "DIRIGIR LA DEFENSA DESDE LA RADIO". El objetivo solo se g… |
+| `Assets/_Project/Scripts/Ai/AiBrain.cs` | 1401 | Ai | Postura de combate de una unidad. Libre es el comportamiento historico y por defecto: las … |
 | `Assets/E_VFX/Final/Tests/EditMode/Architecture/ArchitectureTests.Integracion.cs` | 1375 | Otros | VFXFinal · WP-10 · contrato v2-SP |
 | `Assets/E_VFX/Final/Tests/PlayMode/Effects/ShEl01_OutlineAcceptanceTests.cs` | 1372 | Otros | VFXFinal · WP-P2 · contrato v2-SP · origen INT-4 (contrato v1) |
-| `Assets/_Project/Scripts/Ai/AiBrain.cs` | 1369 | Ai | Postura de combate de una unidad. Libre es el comportamiento historico y por defecto: las … |
+| `Assets/_Project/Scripts/Combat/Projectile.cs` | 1321 | Combat | Viaja, comprueba su propio impacto por distancia (sin física) y se devuelve solo al pool. … |
 | `Assets/_Project/Scripts/Editor/BlockoutArtDresser.cs` | 1320 | Editor | "Implementa arte en todo": viste el BLOCKOUT (cubos grises) con los prefabs de arte de Ass… |
 | `Assets/_Project/Scripts/Editor/ChecksBugs065.Hoy.cs` | 1314 | Editor | Tanda del 2026-11-06 (bugs #345-#353 + "distinguir asalto y francotirador"). Cada check de… |
-| `Assets/E_VFX/Final/Tests/EditMode/Shared/ForjasPurasTests.cs` | 1280 | Otros | VFXFinal · WP-16c · contrato v1 Tests de la matemática pura de las forjas (geometría 2D y … |
 
 ## Documentos de contexto que NO genera este indice
 

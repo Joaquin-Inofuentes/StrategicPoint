@@ -43,6 +43,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Adapters
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _vehicles = vehicles ?? throw new ArgumentNullException(nameof(vehicles));
             _subs.Add(EventBus.Instance.Subscribe<ShotFiredEvent>(OnShotFired));
+            global::DaVinci.VFXFinal.View.Effects.Ex04_TrazadorasView.ColorPorOrigen = ColorOfBulletAt;
             _subs.Add(EventBus.Instance.Subscribe<EnvironmentHitEvent>(OnEnvironmentHit));
         }
 
@@ -64,6 +65,22 @@ namespace DaVinci.VFXFinal.Integration.SP.Adapters
         {
             _subs.Dispose();
             _vehicleHits.Clear();
+            global::DaVinci.VFXFinal.View.Effects.Ex04_TrazadorasView.ColorPorOrigen = null;
+        }
+
+        /// <summary>La trazadora del efecto sale del mismo color que la bala que nació en ese punto.</summary>
+        private static Color? ColorOfBulletAt(Vector3 origin)
+        {
+            List<Projectile> live = Projectile.ActiveInstances;
+            for (int i = live.Count - 1; i >= 0; i--)
+            {
+                if (live[i] != null && (live[i].OrigenDeVuelo - origin).sqrMagnitude < 0.25f)
+                {
+                    return live[i].ColorVisible;
+                }
+            }
+
+            return null;
         }
 
         private void OnShotFired(ShotFiredEvent evt)

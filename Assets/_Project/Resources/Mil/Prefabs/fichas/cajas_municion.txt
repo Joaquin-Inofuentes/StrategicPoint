@@ -1,0 +1,10 @@
+@clase=Interactuable
+cajas_municion-01|1101|E:forma=lata;contenido=balas;accion=recargar;estados=2;efecto=municion|D:texto=Tomar_municion;usos=3;cantidad=30|C:paleta=Oliva;nombre=Lata de campaña|lata
+cajas_municion-02|1108|E:forma=pila;base=pallet;contenido=balas;accion=recargar;estados=2;efecto=municion|D:texto=Tomar_municion;usos=8;cantidad=45|C:paleta=Arena;nombre=Torre de latas|pila
+cajas_municion-03|1115|E:forma=cajon;contenido=balas;tapa=bisagra;accion=abrir;estados=2;efecto=municion|D:texto=Abrir_cajon;usos=5;cantidad=60|C:paleta=Madera;nombre=Cajon del frente|madera
+cajas_municion-04|1122|E:forma=cajon;contenido=cartuchos;tapa=apoyada;accion=recoger;estados=2;efecto=municion|D:texto=Recoger_cartuchos;usos=4;cantidad=24|C:paleta=Oliva;nombre=Caja de trinchera|cartuchos
+cajas_municion-05|1129|E:forma=tambor;base=patines;contenido=cinta;accion=alimentar;estados=2;efecto=municion|D:texto=Tomar_cinta;usos=2;cantidad=100;rol=Assault|C:paleta=Gris;nombre=Tambor de cinta|tambor
+cajas_municion-06|1136|E:forma=cofre;contenido=cohetes;tapa=apoyada;accion=armar;estados=2;efecto=municion|D:texto=Tomar_cohete;usos=3;cantidad=3|C:paleta=Arena;nombre=Cofre de cohetes|cohetes
+cajas_municion-07|1143|E:forma=carrito;contenido=balas;accion=repartir;estados=2;efecto=municion|D:texto=Repartir_municion;usos=10;cantidad=30|C:paleta=Oliva;nombre=Carretilla del artillero|movil
+cajas_municion-08|1150|E:forma=caballete;contenido=cinta;accion=recargar;estados=2;efecto=municion|D:texto=Cargar_cinta;usos=4;cantidad=80|C:paleta=Verde;nombre=Caballete alimentador|cinta
+cajas_municion-09|1157|E:forma=escalonada;base=pallet;contenido=balas;accion=abastecer;estados=2;efecto=municion;apilado=3|D:texto=Abastecer;usos=12;cantidad=60|C:paleta=Oliva;nombre=Deposito de avanzada|deposito

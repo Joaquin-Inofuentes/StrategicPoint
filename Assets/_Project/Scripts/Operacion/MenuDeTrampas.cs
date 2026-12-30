@@ -59,7 +59,7 @@ namespace SP.Operacion
         void Abrir()
         {
             abierto = true; Abierto = true;
-            escalaPrevia = Time.timeScale > 0f ? Time.timeScale : 1f; Time.timeScale = 0f;   // el juego queda quieto mientras se elige
+            escalaPrevia = Time.timeScale > 0f ? Time.timeScale : 1f; SP.Core.RelojDeJuego.PedirEscala(0f);   // el juego queda quieto mientras se elige
             lockPrevio = Cursor.lockState; cursorVisiblePrevio = Cursor.visible;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
@@ -67,7 +67,7 @@ namespace SP.Operacion
         void Cerrar()
         {
             abierto = false; Abierto = false;
-            if (Time.timeScale == 0f) Time.timeScale = escalaPrevia;
+            if (Time.timeScale == 0f) SP.Core.RelojDeJuego.PedirEscala(escalaPrevia);
             Cursor.lockState = lockPrevio; Cursor.visible = cursorVisiblePrevio;
         }
 

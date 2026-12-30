@@ -23,7 +23,9 @@ namespace SP.Combat
 
         ObjectPool<Projectile> pool;
 
-        void Awake() { Registrar(); Bootstrap(); }
+        // Con AddComponent, Awake corre ANTES de que Configure entregue el prefab (RTS, DemoGoap): sin prefab no se avisa aca.
+        // Si nadie lo asigna, avisa el primer Spawn().
+        void Awake() { Registrar(); if (prefab != null) Bootstrap(); }
         void OnDestroy() => QuitarRegistro();
 
         int generation;

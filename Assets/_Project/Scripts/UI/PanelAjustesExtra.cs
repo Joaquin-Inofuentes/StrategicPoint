@@ -31,6 +31,9 @@ namespace SP.UI
             else if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Dano") == null) ConstruirDano(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de R13 (T3)
             if (SP.Core.BuscarHijo.Ruta(rt, "Sec_Graficos") == null) ConstruirGraficos(rt, SP.Presentation.FuentesBelicas.Para(0));   // paneles armados antes de la seccion GRAFICOS
             PrepararPM2(rt);   // PM2: musica, subtitulos, controles y rotulos de canal (idempotente)
+            PrepararAdaptativa(rt);
+            PrepararTutorialesDeModos(rt);
+            PrepararContenido(rt);   // sub04: vista CONTENIDO (interruptores de clima, bestiario, IA...)
             EstiloDeAjustes.Vestir(rt);
             Refrescar(rt);
             var layout = LayoutDeAjustes.Asegurar(settingsPanel);
@@ -48,12 +51,12 @@ namespace SP.UI
             Separador(panel, "TituloSep", 0.3f);
 
             Boton(panel, font, "Pantalla", "MODO", () => { AjustesDeJuego.AlternarPantallaCompleta(); Refrescar(panel); });
-            Texto(panel, font, "ResolucionLabel", "RESOLUCION", 14, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
+            Texto(panel, font, "ResolucionLabel", "RESOLUCION", 17, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
             CrearDropdown(panel, font, "Resolucion");
             Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f); SP.Core.Loc.Alternar(); Refrescar(panel); });
             ConstruirGraficos(panel, font);
             ConstruirDano(panel, font);
-            Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 12, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
+            Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 16, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
         }
 
         // Requisito de entrega: calidad grafica e iluminacion modificables en partida (ademas de resolucion y sensibilidad). Cada boton cicla su valor,
@@ -212,6 +215,9 @@ namespace SP.UI
             Poner(panel, "Pantalla", SP.Core.Loc.T(AjustesDeJuego.PantallaCompleta ? "COMPLETA" : "VENTANA"));
             Poner(panel, "Idioma", TextoDeIdioma());
             RefrescarPM2(panel);
+            RefrescarAdaptativa(panel);
+            RefrescarTutorialesDeModos(panel);
+            RefrescarContenido(panel);
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());

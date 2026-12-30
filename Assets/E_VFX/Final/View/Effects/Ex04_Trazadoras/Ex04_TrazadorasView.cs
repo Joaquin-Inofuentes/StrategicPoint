@@ -61,6 +61,9 @@ namespace DaVinci.VFXFinal.View.Effects
             }
         }
 
+        /// <summary>Color del trazo según su origen (lo pone la integración con el juego); null = el del material.</summary>
+        public static System.Func<Vector3, Color?> ColorPorOrigen;
+
         protected override void OnBind()
         {
             LaunchedCount = 0;
@@ -115,6 +118,7 @@ namespace DaVinci.VFXFinal.View.Effects
             }
 
             float seed = Context.Random != null ? Context.Random.Value01() * config.SeedRange : 0f;
+            streak.Tint(ColorPorOrigen?.Invoke(cue.Origin));
             streak.Launch(cue.Origin, cue.End, cue.Speed, seed, config);
             _active.Add(streak);
             LaunchedCount++;

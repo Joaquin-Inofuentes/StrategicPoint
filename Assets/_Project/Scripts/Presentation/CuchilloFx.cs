@@ -88,12 +88,12 @@ namespace SP.Presentation
                         float mayor = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
                         if (mayor > 0.0001f) cuchillo.transform.localScale *= 0.42f / mayor;
                     }
-                    foreach (var col in cuchillo.GetComponentsInChildren<Collider>()) Destroy(col);
+                    foreach (var col in cuchillo.GetComponentsInChildren<Collider>()) SP.Core.Decorado.SinColision(col);
                 }
                 else
                 {
                     cuchillo = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    Destroy(cuchillo.GetComponent<Collider>());
+                    SP.Core.Decorado.SinColision(cuchillo.GetComponent<Collider>());
                     cuchillo.transform.SetParent(transform, false);
                     cuchillo.transform.localScale = new Vector3(0.04f, 0.04f, 0.4f);
                     matCuchillo = SafeMaterial.Create(new Color(0.85f, 0.88f, 0.92f));

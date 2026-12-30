@@ -328,7 +328,7 @@ namespace SP.Core
         }
 
         static bool EnemigoEnElMonte(Soldier quien, Vector3 punto) =>
-            quien != null && quien.Team == SP.Combat.TeamId.Enemy && Vegetacion.Dentro(punto);
+            quien != null && SP.Combat.Bandos.ComoRival(quien.Team) && Vegetacion.Dentro(punto);
 
         // F2: se puede disparar al objetivo parado en ese punto. 'quien'
         // se ignora en el rayo porque su cuerpo todavia esta en otro lado
@@ -411,7 +411,7 @@ namespace SP.Core
                 var col = marca.GetComponent<Collider>();
                 if (col != null)
                 {
-                    if (Application.isPlaying) Object.Destroy(col);
+                    if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                     else Object.DestroyImmediate(col);
                 }
                 marca.transform.SetParent(root, false);

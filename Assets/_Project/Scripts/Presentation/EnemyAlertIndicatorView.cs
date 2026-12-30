@@ -114,26 +114,24 @@ namespace SP.Presentation
                 if (existing != null)
                 {
                     markerRenderer = existing.GetComponent<Renderer>();
-                    // Ese hijo lo creo BuildMarker, asi que su sharedMaterial
-                    // tambien es nuestro: readoptarlo evita que quede huerfano.
-                    if (markerRenderer != null && ownedMaterial == null)
-                        ownedMaterial = markerRenderer.sharedMaterial;
                 }
             }
             if (markerRenderer == null) BuildMarker(); else if (!Permitida) markerRenderer.enabled = false;
             else if (latido < 0f) escalaBase = markerRenderer.transform.localScale;   // R19: el latido vuelve a la escala que tenia
 
-            sub?.Dispose();
-            sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
+            if (sub == null) sub = EventBus.Instance.Subscribe<AiStateChangedEvent>(OnStateChanged);
         }
 
-        void OnDisable() => sub?.Dispose();
+        void OnDisable() { if (soldier == null || !soldier.ConservaSuscripciones) Soltar(); }   // en la reserva queda suscripto
+
+        void Soltar() { sub?.Dispose(); sub = null; }
 
         // Destruir el GameObject NO libera el Material creado en runtime:
         // queda huerfano hasta cambiar de escena. Mismo criterio que ya
         // aplica KillFeedbackDirector.SilhouetteFlash con su silueta.
         void OnDestroy()
         {
+            Soltar();
             if (ownedMaterial == null) return;
             // El constructor de escena agrega este componente en Edit mode,
             // donde Destroy no esta permitido (mismo patron que SelectionRingFx).
@@ -149,7 +147,7 @@ namespace SP.Presentation
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                if (Application.isPlaying) Destroy(col);
+                if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                 else DestroyImmediate(col);
             }
             go.transform.SetParent(transform, false);
@@ -157,8 +155,7 @@ namespace SP.Presentation
             go.transform.localScale = Vector3.one * 0.18f;
 
             markerRenderer = go.GetComponent<MeshRenderer>();
-            ownedMaterial = SafeMaterial.Create(UnawareColor);
-            markerRenderer.sharedMaterial = ownedMaterial;
+            markerRenderer.sharedMaterial = SafeMaterial.Compartido(UnawareColor);
             markerRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (!Permitida) markerRenderer.enabled = false;
         }
@@ -168,9 +165,16 @@ namespace SP.Presentation
         void PintarMarcador(Color c)
         {
             if (markerRenderer == null) return;
-            var m = markerRenderer.sharedMaterial;
-            if (m == null) { if (ownedMaterial != null) { markerRenderer.sharedMaterial = ownedMaterial; m = ownedMaterial; } else return; }
-            m.color = c;
+            markerRenderer.sharedMaterial = SafeMaterial.Compartido(c);
+        }
+
+        // El parpadeo de vida baja pasa por infinitos colores: ese si usa un material propio, creado recien la primera vez.
+        void PintarDegradado(Color c)
+        {
+            if (markerRenderer == null) return;
+            if (ownedMaterial == null) ownedMaterial = SafeMaterial.Create(c);
+            ownedMaterial.color = c;
+            markerRenderer.sharedMaterial = ownedMaterial;
         }
 
         bool alerted;
@@ -247,7 +251,7 @@ namespace SP.Presentation
             if (!IsBlinkingLowHealth || !markerRenderer.enabled) return;
 
             float k = (Mathf.Sin(Time.time * 12f) + 1f) * 0.5f;
-            PintarMarcador(Color.Lerp(alerted ? AlertColor : UnawareColor, DyingColor, k));
+            PintarDegradado(Color.Lerp(alerted ? AlertColor : UnawareColor, DyingColor, k));
         }
     }
 }

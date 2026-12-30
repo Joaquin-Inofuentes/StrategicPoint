@@ -144,7 +144,7 @@ namespace SP.Operacion
                 var c = GameObject.CreatePrimitive(PrimitiveType.Cube); c.name = nombre;
                 c.transform.SetParent(raiz, false); c.transform.localPosition = local; c.transform.localScale = escala;
                 c.GetComponent<Renderer>().sharedMaterial = mat;
-                if (!collider) Destroy(c.GetComponent<Collider>());
+                if (!collider) SP.Core.Decorado.SinColision(c.GetComponent<Collider>());
                 return c.transform;
             }
             // 2026-11-13 ("la pantalla para ver el monitor de la gente en celdas no la veo, falta el monitor, falta su mesa y teclado"): un puesto de trabajo de verdad

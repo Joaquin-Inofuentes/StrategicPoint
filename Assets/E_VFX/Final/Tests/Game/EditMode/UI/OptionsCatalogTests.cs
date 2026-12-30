@@ -92,9 +92,10 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
             {
                 if (rows[i].Kind == OptionRowKind.Header)
                 {
-                    // Los 39 son filas de efecto; los 10 de cursada, interruptores "cu.CU-xx".
+                    // Los 39 son filas de efecto; los 10 de cursada, "cu.CU-xx"; los 6 grupos de campo, "campo.gN".
                     Assert.That(i + 1 < rows.Count && (rows[i + 1].Kind == OptionRowKind.Effect
-                        || OptionRowIds.TryCursada(rows[i + 1].Id, out _)), rows[i].Label);
+                        || OptionRowIds.TryCursada(rows[i + 1].Id, out _)
+                        || OptionRowIds.TryCampo(rows[i + 1].Id, out _)), rows[i].Label);
                 }
             }
         }

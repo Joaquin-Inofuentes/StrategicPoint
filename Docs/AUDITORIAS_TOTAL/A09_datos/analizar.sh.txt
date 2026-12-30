@@ -1,0 +1,11 @@
+#!/bin/bash
+# analizar.sh <modo>: hojas de 20 cuadros (uno cada 2 s, tiempo impreso), sonoridad, silencios y espectrograma. Metodo §16.2.
+m=$1; O=${2:-/opt/spbuild2/out}; P=${3:-}; H=/opt/a09/hojas$P/$m; S=/opt/a09/sonido$P; mkdir -p $H $S
+f=$O/$m.mp4; [ -f "$f" ] || { echo "SIN VIDEO $m"; exit 1; }
+dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+fuente=$(fc-match -f '%{file}' 'DejaVu Sans' 2>/dev/null)
+ffmpeg -loglevel error -y -i "$f" -vf "fps=1/2,scale=384:-1,drawtext=fontfile=$fuente:text='%{pts\:hms}':x=6:y=6:fontsize=17:fontcolor=white:box=1:boxcolor=black@0.7,tile=5x4" -q:v 4 $H/hoja_%02d.jpg
+ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | awk '/Summary/{s=1} s' | grep -E "I:|LRA:|Peak:" | tr -s ' ' | tr '\n' ' ' > $S/$m.ebur.txt
+ffmpeg -nostats -i "$f" -af silencedetect=noise=-50dB:d=5 -f null - 2>&1 | grep -E "silence_(start|end)" | sed 's/.*silence_/silence_/' > $S/$m.silencios.txt
+ffmpeg -loglevel error -y -i "$f" -lavfi showspectrumpic=s=1000x300:legend=0 $S/$m.espectro.png
+echo "$m dur=${dur}s hojas=$(ls $H | wc -l) $(cat $S/$m.ebur.txt) silencios=$(grep -c silence_start $S/$m.silencios.txt)"

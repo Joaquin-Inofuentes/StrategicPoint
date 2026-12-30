@@ -87,6 +87,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Niveles
             }
 
             apply?.Invoke(copy);
+            // CopyPropertiesFromMaterial no lleva la cola: sin esto un transparente queda como opaco y la atmósfera lo recorta.
+            copy.renderQueue = source.renderQueue;
             EditorUtility.SetDirty(copy);
             _remap[source] = copy;
             _report.Line("copia de juego " + path);

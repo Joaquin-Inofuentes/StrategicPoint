@@ -1,0 +1,8 @@
+# medido sobre 669d748d el 2026-12-28
+# MedirVfxPares -pares 300: una partida, efectos si/no en bloques de 60 cuadros (orden ABBA, 10 descartados), media recortada 10 % por bloque, mas una carga fija de efectos.
+# mediana de las diferencias con - sin, e intervalo de 95 % (remuestreo). ms de CPU del cuadro, sin dibujo. Maquina de 4 nucleos.
+escenario	variante	pares	dif_mediana	ic95_bajo	ic95_alto	p50_sin	p50_con	p95_sin	p95_con	pct_cuadros_con_particulas	pico_particulas	pico_mil	commit
+operacion	base	300	0.138	-0.057	0.225	6.910	7.044	10.680	10.304	100	557	40	669d748d
+operacion	con_mil	300	0.260	0.116	0.406	7.780	8.029	12.134	12.027	100	594	47	669d748d
+dominio	base	300	0.089	0.080	0.097	2.123	2.210	4.848	5.039	100	2049	64	669d748d
+moba_tarde	base	300	0.225	0.216	0.234	1.044	1.279	1.371	1.674	100	899	37	669d748d

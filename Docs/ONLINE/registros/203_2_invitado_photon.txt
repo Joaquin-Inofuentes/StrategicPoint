@@ -1,0 +1,87 @@
+# 203_2_invitado_photon · 2026-12-28T11:52:50Z · código e8f2ff56
+
+== anfitrion
+OK
+11:50:41.326 OK    entraron 2 de 2 (4.2 s) 
+11:50:49.912 OK    la mision arranca: SC_Nivel3
+11:50:49.915 OK    el invitado 1 maneja a Soldado_2_Kes
+11:51:14.890 MUNDO 34 cuerpos: 3 propios, 9 enemigos, 2 vehiculos, 0 civiles, 20 animales, 5.7 KB por segundo sin contar la envoltura
+11:51:14.890 OK    el soldado del invitado se movio en el anfitrion: 56.4 m
+11:51:14.890 TIROS del invitado aceptados 4, rechazados 0, correcciones de lugar 0
+11:51:14.890 OK    dano hecho por el invitado, contado en el anfitrion: 182, bajas 2
+11:51:18.126 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:51:21.488 el invitado subio a Vehiculo_Blindado de Driver
+11:51:44.096 OK    el invitado subio al vehiculo
+11:51:44.096 OK    el vehiculo que manejo el invitado avanzo 33.5 m en el anfitrion
+11:51:44.096 OK    canonazos del invitado: 3
+11:51:45.102 OK    el invitado se bajo y el vehiculo quedo libre
+11:51:45.107 CAIDA de Soldado_2_Kes
+11:51:47.805 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:51:50.691 OK    el invitado reanimo a Soldado_2_Kes
+11:51:50.692 OBJETIVO N3/avanzar: ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN
+11:51:53.707 OBJETIVO N3/flanco: LIMPIÁ LA BATERÍA DEL FLANCO ESTE ANTES DE ROMPER LA BARRICADA
+11:51:56.715 OBJETIVO N3/camino_oeste: LIMPIÁ LA GRANJA DEL OESTE: CUBRE EL CAMINO DEL BLINDADO
+11:51:59.739 OBJETIVO N3/barricada: ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]
+11:52:02.768 OBJETIVO N3/puesto: BAJÁ AL OFICIAL Y CORTÁ EL CABLE DEL DETONADOR CON [E]
+11:52:05.777 OBJETIVO N3/deposito: TOMÁ EL DEPÓSITO DE EXPLOSIVOS DEL ESTE: AHÍ GUARDAN EL DETONADOR DE REPUESTO
+11:52:08.795 OBJETIVO N3/cargas: TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]
+11:52:11.814 OBJETIVO N3/morteros: CALLÁ LOS 2 MORTEROS DE LA OTRA ORILLA: BAJÁ AL OPERADOR O USÁ [E]
+11:52:14.827 OBJETIVO N3/casa_oeste: LIMPIÁ EL PUESTO DEL OESTE: DESDE AHÍ GUÍAN AL TANQUE
+11:52:17.833 OBJETIVO N3/casa_este: LIMPIÁ EL PUESTO DEL ESTE Y DEJÁ EL CAMINO LIBRE PARA LA COLUMNA
+11:52:20.835 OBJETIVO N3/orilla: BARRÉ LAS TRINCHERAS DEL CENTRO DE LA ORILLA
+11:52:23.850 OBJETIVO N3/tanque: ROMPÉ LA ESCOLTA DEL TANQUE EN EL CAMINO NORTE
+11:52:26.863 OBJETIVO N3/asegurar: ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA
+11:52:29.888 OK    la mision termina en victoria (13 objetivos completados a la fuerza)
+11:52:39.008 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Nivel3
+11:52:47.222 OK    se fue el invitado y el anfitrion lo detecta
+11:52:50.231 OK    su soldado volvio a la IA
+11:52:50.231 OK    el anfitrion sigue en la mision
+11:52:50.235 RENDIMIENTO cuadro mediana 16.7 ms, p95 20.7 ms, peor 1869 ms, cuadros 6537
+11:52:50.235 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:50:41.582 OK    entra a la sala con el codigo 
+11:50:55.092 OK    la mision arranca: SC_Nivel3
+11:50:55.094 manejo a Soldado_2_Kes (puesto 1)
+11:51:17.112 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:51:17.112 OK    el aliado obedecio la orden del invitado
+11:51:21.271 pido subir a Vehiculo_Blindado a 7.0 m
+11:51:21.754 OK    voy al volante
+11:51:30.776 OK    manejo: 33.5 m
+11:51:38.474 OK    paso al canon
+11:51:42.108 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+11:51:44.085 OK    me baje y sigo a pie
+11:51:44.085 OBJETIVO recibido: ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN
+11:51:45.336 veo caer a Soldado_2_Kes
+11:51:45.337 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:51:47.341 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:51:47.593 sigo jugando con Soldado_1_Vega
+11:51:50.435 pido reanimar a Soldado_2_Kes
+11:51:53.980 OBJETIVO recibido: LIMPIÁ LA BATERÍA DEL FLANCO ESTE ANTES DE ROMPER LA BARRICADA
+11:51:56.991 OBJETIVO recibido: LIMPIÁ LA GRANJA DEL OESTE: CUBRE EL CAMINO DEL BLINDADO
+11:51:59.989 OBJETIVO recibido: ROMPÉ LA BARRICADA: EMBESTILA CON EL BLINDADO O MANTENÉ [E]
+11:52:03.018 OBJETIVO recibido: BAJÁ AL OFICIAL Y CORTÁ EL CABLE DEL DETONADOR CON [E]
+11:52:05.992 OBJETIVO recibido: TOMÁ EL DEPÓSITO DE EXPLOSIVOS DEL ESTE: AHÍ GUARDAN EL DETONADOR DE REPUESTO
+11:52:09.021 OBJETIVO recibido: TOMÁ EL PUENTE: DESACTIVÁ LAS 3 CARGAS CON [E]
+11:52:12.502 OBJETIVO recibido: CALLÁ LOS 2 MORTEROS DE LA OTRA ORILLA: BAJÁ AL OPERADOR O USÁ [E]
+11:52:15.515 OBJETIVO recibido: LIMPIÁ EL PUESTO DEL OESTE: DESDE AHÍ GUÍAN AL TANQUE
+11:52:18.486 OBJETIVO recibido: LIMPIÁ EL PUESTO DEL ESTE Y DEJÁ EL CAMINO LIBRE PARA LA COLUMNA
+11:52:21.502 OBJETIVO recibido: BARRÉ LAS TRINCHERAS DEL CENTRO DE LA ORILLA
+11:52:24.488 OBJETIVO recibido: ROMPÉ LA ESCOLTA DEL TANQUE EN EL CAMINO NORTE
+11:52:27.497 OBJETIVO recibido: ASEGURÁ LA OTRA ORILLA HASTA QUE LLEGUE LA COLUMNA
+11:52:30.141 VICTORIA recibida, pantalla visible: True
+11:52:39.275 sigo al anfitrion a SC_Nivel3, manejo a Soldado_1_Vega
+11:52:39.608 OBJETIVO recibido: ESCOLTÁ EL BLINDADO: SI LO PERDÉS, PERDÉS LA MISIÓN
+11:52:47.012 SALE el invitado
+11:52:47.013 OK    vio su caida
+11:52:47.013 OK    siguio jugando despues de caer
+11:52:47.013 OK    recibio la victoria
+11:52:47.013 OK    siguio la recarga
+11:52:47.013 OK    recibio objetivos: 14
+11:52:47.013 RED fotos 2010, mayor espera entre fotos 7268 ms, cuerpos 34, cambios de escena aplicados 439, sin par 81, tiros 161, ida y vuelta 384 ms, fotos no mandadas por atasco 3
+11:52:47.015 RENDIMIENTO cuadro mediana 16.7 ms, p95 18.1 ms, peor 7268 ms, cuadros 5813
+11:52:47.015 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 32930 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.19 m, peor 30.2 m, vida distinta 0.27 % de 47269, cuerpos que faltan (mediana/max) 0/7

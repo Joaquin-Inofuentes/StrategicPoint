@@ -1,0 +1,62 @@
+// Herramienta temporal de auditoria A06 (no se versiona). "-audadapt on|off -audbot novato|medio|experto -audsalida <archivo>":
+// en batch arma el medidor de la adaptativa como lo arma el juego en ventana, fija la habilidad de los bots del capitulo de zombis
+// y anota la vida media del grupo cada 0,5 s de juego.
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+using SP.Zombis;
+using SP.Zombis.Olas;
+
+public sealed class MedidorDeAuditoria : MonoBehaviour
+{
+    string salida, bot = "medio"; bool adapt; StreamWriter w; float proxima; JuegoZombi jz; JuegoDeOlas jo;
+    static string Arg(string k) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Arrancar()
+    {
+        if (Arg("-audadapt") == null || FindFirstObjectByType<MedidorDeAuditoria>() != null) return;
+        var g = new GameObject("MedidorDeAuditoria"); DontDestroyOnLoad(g);
+        var c = g.AddComponent<MedidorDeAuditoria>();
+        c.adapt = Arg("-audadapt") == "on"; c.bot = Arg("-audbot") ?? "medio"; c.salida = Arg("-audsalida") ?? "Logs/aud_adapt.tsv";
+        SP.Adaptativa.Adaptacion.Activada = c.adapt;
+        SP.Adaptativa.Adaptacion.ForzadaEnBatch = true;
+        SP.Core.DificultadAdaptativa.Habilitada = c.adapt;
+        if (FindFirstObjectByType<SP.Adaptativa.MedidorDeDesempeno>() == null)
+        { var m = new GameObject("MedidorDeDesempeno(aud)"); DontDestroyOnLoad(m); m.AddComponent<SP.Adaptativa.MedidorDeDesempeno>(); }
+    }
+
+    void Start()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(salida));
+        w = new StreamWriter(salida) { AutoFlush = true };
+        w.WriteLine("juego_s\tfase_u_ola\tvida_media\tvivos\tcaidas\tderrotas\tbajas\tnivel_adapt\tdesempeno\tdano\tcantidad\tritmo\tpunteria\tayuda");
+    }
+
+    void Update()
+    {
+        SP.Adaptativa.Adaptacion.ForzadaEnBatch = true;
+        if (jz == null) jz = FindFirstObjectByType<JuegoZombi>();
+        if (jo == null) jo = FindFirstObjectByType<JuegoDeOlas>();
+        System.Collections.Generic.IReadOnlyList<SupervivienteZombi> eq = null; string fase = ""; float t = 0f; int caidas = 0, derrotas = 0, bajas = 0;
+        if (jz != null && jz.Nivel != null)
+        {
+            var n = jz.Nivel; eq = n.Supervivientes; fase = n.Fase.ToString(); t = n.Tiempo; caidas = n.Caidas; derrotas = n.Derrotas; bajas = n.Bajas;
+            if (bot != "medio")
+            {
+                var f = typeof(NivelZombi).GetField("bots", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (f?.GetValue(n) is BotZombi[] bots)
+                    foreach (var b in bots) if (b != null) { b.Error = bot == "novato" ? 16f : 3f; b.TiempoDeReaccion = bot == "novato" ? 1.3f : 0.25f; }
+            }
+        }
+        else if (jo != null && jo.Arena != null) { var a = jo.Arena; eq = a.Supervivientes; fase = a.Estado + " " + a.Ola; t = a.Tiempo; bajas = a.Bajas; }
+        if (eq == null || eq.Count == 0 || t < proxima) return;
+        proxima = t + 0.5f;
+        float suma = 0f; int vivos = 0;
+        foreach (var s in eq) { if (s == null || s.Salud == null) continue; suma += Mathf.Clamp01((float)s.Salud.Current / SupervivienteZombi.VidaMaxima); if (s.Salud.IsAlive) vivos++; }
+        var x = SP.Adaptativa.Adaptacion.Actual; var ci = System.Globalization.CultureInfo.InvariantCulture;
+        w.WriteLine(string.Format(ci, "{0:0.0}\t{1}\t{2:0.000}\t{3}\t{4}\t{5}\t{6}\t{7:0.000}\t{8:0.000}\t{9:0.00}\t{10:0.00}\t{11:0.00}\t{12:0.00}\t{13:0.00}",
+            t, fase, suma / eq.Count, vivos, caidas, derrotas, bajas, SP.Adaptativa.Adaptacion.Controlador.Nivel, SP.Adaptativa.Adaptacion.Desempeno, x.Dano, x.Cantidad, x.Agresividad, x.Punteria, x.Ayuda));
+    }
+}

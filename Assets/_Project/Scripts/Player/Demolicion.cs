@@ -68,6 +68,7 @@ namespace SP.Player
             // Bug #083: en la Operacion lo indestructible (edificios, rocas) no se vuela con una carga. En SC_Gameplay y el tutorial
             // los muros del blockout tambien tienen vida 999999 y SI se demuelen (es la habilidad del Asalto): ahi no se filtra.
             if (m.MaxHealth >= VidaIndestructible && SP.Operacion.OperacionDirector.Instancia != null) { motivo = MotivoIndestructible; return false; }
+            if (m.SinDemolicion) { motivo = "ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN"; return false; }
             var col = m.GetComponent<Collider>();
             if (col == null) { motivo = "NO SE PUEDE DEMOLER"; return false; }
             var b = col.bounds;
@@ -79,7 +80,7 @@ namespace SP.Player
         {
             var col = m.GetComponent<Collider>();
             if (col == null) return float.MaxValue;
-            var p = col.ClosestPoint(s.transform.position);
+            var p = col.PuntoMasCercano(s.transform.position);
             var d = p - s.transform.position; d.y = 0f;
             return d.magnitude;
         }
@@ -91,14 +92,14 @@ namespace SP.Player
         // Devuelve el texto mostrado (para las pruebas) o null.
         public static string AvisarSiNoSePuede(Soldier yo, AimResult aim, Ray rayoDeMira, bool apretoE)
         {
-            if (yo == null || !apretoE || Time.unscaledTime < proximoAvisoE) return null;
+            if (yo == null || !apretoE || Time.unscaledTime < proximoAvisoE || UiDeInteraccion.ObjetivoCercano) return null;
             string texto = null;
             var m = MarcadorDeLaMira(aim);
             if (m != null)
             {
                 if (DistanciaA(yo, m) > AlcanceMaximo * 2f) return null;
                 if (!EsDemolible(m, out string motivo)) texto = motivo;
-                else if (yo.Role != RoleType.Assault)
+                else if (!RolRequerido.Cumple(yo, RoleType.Assault))
                 {
                     // El cartel de rol lleva su propio enfriamiento.
                     RolRequerido.Avisar(yo, RoleType.Assault, "DEMOLER ESTO");
@@ -106,7 +107,7 @@ namespace SP.Player
                     return RolRequerido.UltimoTexto;
                 }
             }
-            else if (yo.Role == RoleType.Assault && ApuntaAUnMuroSinMarcador(rayoDeMira, AlcanceMaximo * 2f)) texto = MotivoIndestructible;
+            else if (RolRequerido.Cumple(yo, RoleType.Assault) && ApuntaAUnMuroSinMarcador(rayoDeMira, AlcanceMaximo * 2f)) texto = MotivoIndestructible;
             if (texto == null) return null;
             proximoAvisoE = Time.unscaledTime + 1.2f;
             Feedback.Accion(SfxKind.EmptyClick, texto, null, Feedback.Warn, aviso: true, pulso: false, volumen: 0.4f);
@@ -137,7 +138,7 @@ namespace SP.Player
             var centro = col != null ? col.bounds.center : m.transform.position;
             ImpactFx.SpawnExplosion(centro, RadioDeLaCarga);
             ImpactFx.SpawnShockwaveRing(centro, RadioDeLaCarga);
-            Projectile.ExplodeAt(centro, RadioDeLaCarga, DanoDeLaCarga, quien != null ? quien.Id : -1, TeamId.Player);
+            Projectile.ExplodeAt(centro, RadioDeLaCarga, DanoDeLaCarga, quien != null ? quien.Id : -1, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
             AudioDirector.PlayAt(SfxKind.CannonBody, centro, 1f, 2f);
             Feedback.Accion(SfxKind.CannonCrack, "¡MURO DEMOLIDO!", centro, Feedback.Ok, aviso: true, pulso: true, volumen: 0.9f);
             GameLog.Line($"{(quien != null ? quien.DisplayName : "?")} demolio {m.name}");
@@ -208,7 +209,7 @@ namespace SP.Player
         public bool IniciarComoJugador(ObstacleMarker m, out string motivo)
         {
             motivo = null;
-            if (yo == null || yo.Role != RoleType.Assault) { motivo = "SOLO EL ASALTO DEMUELE"; return false; }
+            if (!RolRequerido.Cumple(yo, RoleType.Assault)) { motivo = "SOLO EL ASALTO DEMUELE"; return false; }
             if (Demolicion.DistanciaA(yo, m) > Demolicion.AlcanceMaximo) { motivo = "ACERCATE MAS AL MURO (MAX " + Demolicion.AlcanceMaximo.ToString("0.#") + " m)"; return false; }
             objetivo = m;
             return true;
@@ -227,7 +228,7 @@ namespace SP.Player
             motivo = null;
             if (yo == null || yo.Health == null || !yo.Health.IsAlive) { motivo = "NO DISPONIBLE"; return false; }
             var col = m.GetComponent<Collider>();
-            var cerca = col != null ? col.ClosestPoint(yo.transform.position) : m.transform.position;
+            var cerca = col != null ? col.PuntoMasCercano(yo.transform.position) : m.transform.position;
             var dir = yo.transform.position - cerca; dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) dir = -yo.transform.forward;
             puntoDeCarga = cerca + dir.normalized * 2.4f;
@@ -284,6 +285,15 @@ namespace SP.Player
                 return;
             }
 
+            // Junto a un objetivo de [E] la carga de demolicion no arranca ni avisa (salvo la pedida con [Q]).
+            if (!auto && UiDeInteraccion.ObjetivoCercano)
+            {
+                cargando = false; Progreso = 0f; objetivo = null;
+                driver.DemolicionEnCurso = false;
+                driver.OcultarProgresoDemolicion();
+                return;
+            }
+
             var aim = driver.UltimaMira;
             ObstacleMarker m = Demolicion.MarcadorDeLaMira(aim);
             bool apuntaAlMuro = m != null;
@@ -330,7 +340,7 @@ namespace SP.Player
             if (valido && Time.time >= proximoAviso && apuntaAlMuro)
             {
                 proximoAviso = Time.time + 7f;
-                Feedback.Accion(SfxKind.TutSub, "MANTEN [E] QUIETO 4 s PARA DEMOLER", null, Feedback.Info, aviso: true, pulso: false, volumen: 0.3f);
+                Feedback.Accion(SfxKind.TutSub, "MANTENÉ [E] QUIETO 4 s PARA DEMOLER", null, Feedback.Info, aviso: true, pulso: false, volumen: 0.3f);
             }
             // BUG REAL reportado jugando: "apreto Ctrl y no detona". Con la camara detras del soldado el muro parece mas cerca de lo
             // que esta, y fuera de los 4,5 m (o si es de los muros enormes) no aparecia NINGUN aviso: la carga simplemente no arrancaba.
@@ -377,7 +387,7 @@ namespace SP.Player
         {
             if (objetivo == null) return;
             var col = objetivo.GetComponent<Collider>();
-            var punto = col != null ? col.ClosestPoint(yo.transform.position) : objetivo.transform.position;
+            var punto = col != null ? col.PuntoMasCercano(yo.transform.position) : objetivo.transform.position;
             AccionesEnCurso.Reportar(yo, "DETONANDO", punto, Progreso, (1f - Progreso) * Demolicion.SegundosPara(objetivo), objetivo.transform);
         }
 
@@ -452,13 +462,13 @@ namespace SP.Player
             {
                 carga = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 carga.name = "CargaDeDemolicion";
-                Destroy(carga.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(carga.GetComponent<Collider>());
                 carga.transform.localScale = new Vector3(0.45f, 0.3f, 0.3f);
                 carga.GetComponent<MeshRenderer>().sharedMaterial = SafeMaterial.Create(new Color(0.9f, 0.1f, 0.05f));
             }
             if (carga != null && col != null)
             {
-                var p = col.ClosestPoint(transform.position);
+                var p = col.PuntoMasCercano(transform.position);
                 carga.transform.position = p + Vector3.up * 0.25f;
                 float k = 0.5f + 0.5f * Mathf.Sin(Time.time * (6f + Progreso * 20f));
                 carga.GetComponent<MeshRenderer>().enabled = k > 0.35f;

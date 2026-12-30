@@ -166,7 +166,7 @@ namespace SP.Operacion
         {
             if (hud == null) return;
             hud.Objetivo(TituloObjetivo(6, "CUBRIR LA EXTRACCION"),
-                HeliBajando ? "El helicoptero baja a posarse · mantene la posicion" : $"Lleva a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
+                HeliBajando ? "El helicoptero baja a posarse · mantene la posicion" : $"Llevá a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
                 Mathf.Clamp01(AliadosAEvacuarTotal > 0 ? AliadosEnLaZona / (float)AliadosAEvacuarTotal : 0f), new Color(0.35f, 1f, 0.5f));
         }
 
@@ -238,11 +238,8 @@ namespace SP.Operacion
                 if (!CoberturaActiva || HeliBajando) yield break;
                 var pos = origen + new Vector3(Random.Range(-2.5f, 2.5f), 0f, Random.Range(-2.5f, 2.5f));
                 if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = h.position;
-                var go = Instantiate(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(heliAterrizaje.position, pos).normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-                go.name = $"Extraer_Ola{numero}_{i + 1}";
-                go.SetActive(true);
-                var s = go.GetComponent<Soldier>();
-                if (s == null) { Destroy(go); continue; }
+                var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(heliAterrizaje.position, pos).normalized, Vector3.up), $"Extraer_Ola{numero}_{i + 1}");
+                if (s == null) continue;
                 enemigosExtraer.Add(s);
                 ApoyoEnElPiso.Apoyar(s.transform);
                 if (s.Brain != null)
@@ -261,7 +258,7 @@ namespace SP.Operacion
         {
             if (HeliBajando) return;
             HeliBajando = true;
-            Aviso("¡EL HELI ATERRIZA!\nTODOS EN LA ZONA · SUBE CON [E]");
+            Aviso("¡EL HELI ATERRIZA!\nTODOS EN LA ZONA · SUBÍ CON [E]");
             rutinaAterrizaje = StartCoroutine(RutinaDeAterrizaje());
         }
 
@@ -286,7 +283,7 @@ namespace SP.Operacion
             if (ScriptHeli != null) ScriptHeli.Volando = false;
             HeliAterrizo = true; HeliBajando = false; CoberturaActiva = false;
             MusicDirector.CombateForzado = false;
-            Aviso("EL HELICOPTERO ATERRIZO\nSUBE CON [E]");
+            Aviso("EL HELICOPTERO ATERRIZO\nSUBÍ CON [E]");
         }
 
         // Atajo para los checks (y para SubirAlHeli llamado en el aire): posa el helicoptero ya.

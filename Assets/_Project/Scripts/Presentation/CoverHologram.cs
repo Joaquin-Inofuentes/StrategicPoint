@@ -73,7 +73,7 @@ namespace SP.Presentation
             ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
             var col = ring.GetComponent<Collider>();
-            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
             ring.GetComponent<MeshRenderer>().sharedMaterial = ringMat;
             ring.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             ring.transform.SetParent(transform, false);

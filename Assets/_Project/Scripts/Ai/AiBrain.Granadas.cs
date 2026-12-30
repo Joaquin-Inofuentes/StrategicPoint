@@ -20,7 +20,7 @@ namespace SP.Ai
 
         float proximaGranadaIA;
         bool granadasEnemigasAjustadas;
-        public static float RitmoDeGranadasDe(bool aliado) => aliado || !Dificultad.Activa ? 1f : Dificultad.PerfilActual.RitmoDeGranadas;
+        public static float RitmoDeGranadasDe(bool aliado) => aliado || !Dificultad.Activa ? 1f : Dificultad.PerfilActual.RitmoDeGranadas / SP.Adaptativa.Adaptacion.Agresividad;
         float huyendoHasta;
         float suprimidoHasta;
         bool estabaSuprimido;
@@ -119,7 +119,7 @@ namespace SP.Ai
         {
             if (Time.time < proximaGranadaIA) return;
             if (target == null || !target.Health.IsAlive || self.Weapon.Granadas <= 0) return;
-            bool aliado = self.Team == TeamId.Player;
+            bool aliado = Bandos.ComoPropio(self.Team);
             // C2: los enemigos tiran granadas en TODAS las dificultades de la partida principal (antes solo en DIFICIL): cuantas llevan y cada
             // cuanto las tiran sale del perfil (FACIL 1 granada y cada ~25 s, MEDIO 2 y ~18 s, DIFICIL 3 y ~14 s).
             if (!aliado && !Dificultad.Activa) return;
@@ -176,6 +176,7 @@ namespace SP.Ai
         // Voces de radio de los aliados: texto en el aviso (no hay locuciones grabadas); una a la vez, con enfriamiento.
         static void AvisoDeRadio(string texto)
         {
+            if (SP.Presentation.Subtitulos.AvisoDeCombate(texto) == null) return;   // el usuario pidio quitar este texto; vuelve activando Subtitulos
             if (Time.time < proximoAvisoRadio) return;
             proximoAvisoRadio = Time.time + 3.5f;
             AlertQueue.Push(texto, AlertPriority.Media, 2f);

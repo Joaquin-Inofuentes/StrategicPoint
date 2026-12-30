@@ -64,6 +64,7 @@ namespace SP.Ai
         public void IssueCoverOrder(Vector3 punto, Collider dueno)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cubrirse, punto)) return;
             // Una orden de cobertura corta el combate en curso: el soldado
             // obedece (IssueMoveOrder, en combate, solo redirige el camino).
             target = null;
@@ -125,7 +126,7 @@ namespace SP.Ai
         public void ReaccionarAGolpe(Soldier atacante)
         {
             if (self == null || Pasivo || self.Health == null || !self.Health.IsAlive) return;
-            if (atacante == null || atacante.Health == null || !atacante.Health.IsAlive || atacante == self) return;
+            if (atacante == null || atacante.Health == null || !atacante.Health.IsAlive || atacante == self || atacante.Team == self.Team) return;
             ultimoAtacanteId = atacante.Id;
             tiempoUltimoAtaque = Time.time;
             if (SiguiendoForzado) return;
@@ -145,6 +146,8 @@ namespace SP.Ai
         // -- ni sensado, ni movimiento, ni disparo -- para TODOS los AiBrain a la vez. Lo
         // prende/apaga CinematicaDeIntro.
         public static bool IAPausada;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarPausaDeIA() => IAPausada = false;   // R4: sin recarga de dominio sobreviviria entre partidas
 
         void NuevaOrden()
         {
@@ -486,9 +489,17 @@ namespace SP.Ai
             coberturaPorOrden = false;
             yendoACobertura = true;
             PlanPathTo(punto);
-            Feedback.Accion(SfxKind.EnemySpotted, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.3f);
+            // Un solo grito por escuadra cada 6 s (sonaba 37 veces en 2 min), y con su sonido, no el de "enemigo a la vista".
+            if (Time.time >= proximoGrito || proximoGrito - Time.time > SegundosEntreGritos + 0.1f)   // lo segundo: partida nueva (con margen: el redondeo lo gritaba dos veces)
+            {
+                proximoGrito = Time.time + SegundosEntreGritos;
+                Feedback.Accion(SfxKind.CoverTake, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.45f);
+            }
             return true;
         }
+
+        const float SegundosEntreGritos = 6f;
+        static float proximoGrito;
 
         void EntrarEnCoberturaTactica()
         {
@@ -531,6 +542,7 @@ namespace SP.Ai
             // (MisionDirector.SeguirAlJugador -> OrderService.IssueFollowOrder)
             // no pasa por aca, asi que este guard no la afecta.
             if (self.Team != TeamId.Player || Quieto || Pasivo) return;
+            if (mantienePosicion && SP.Dominio.DominioDirector.Activo != null) return;   // Dominio: quien sostiene una bandera no vuelve solo
             var lider = AjustesDeEscuadra.Lider;
             if (lider == null || lider == self || lider.Health == null || !lider.Health.IsAlive || !lider.gameObject.activeInHierarchy)
             {
@@ -755,7 +767,9 @@ namespace SP.Ai
 
         Soldier MejorObjetivoVisible()
         {
-            float vision = EffectiveVisionRange;
+            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.VisionEfectiva;
+            // D6: a quien esta bajo una bengala o un reflector se lo ve un 40% mas lejos.
+            float extraPorLuz = SP.Efectos.InfluenciaDeCampo.Hay(SP.Efectos.TipoDeInfluencia.Luz) ? SP.Efectos.InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
             var equipo = self.Team;
             // BUG REAL ("perdes porque murio el rehen sin haber hecho nada raro"): el civil (Role ==
             // Civilian) es un no-combatiente Pasivo -- no ve enemigos ni devuelve fuego (ver
@@ -766,7 +780,7 @@ namespace SP.Ai
             // Resistir para matarlo sin que el jugador pudiera hacer nada -- y TickRescatar/
             // TickEscapar pierden la mision apenas Civil.Health.IsAlive da false. Un rehen indefenso
             // no deberia ser un objetivo militar prioritario: se lo excluye del sensado de enemigos.
-            SpatialGrid.QueryInRange(self.transform.position, vision * AlcanceExtendido, candidatos,
+            SpatialGrid.QueryInRange(self.transform.position, vision * AlcanceExtendido * extraPorLuz, candidatos,
                 s => s.Health != null && s.Health.IsAlive && s.Team != equipo && s.Role != RoleType.Civilian);
 
             Soldier mejor = null;
@@ -780,8 +794,14 @@ namespace SP.Ai
                 if (!s.gameObject.activeInHierarchy) continue;   // el soldado montado esta inactivo: al tanque lo ataca TickAtaqueAVehiculo, no se lo "ve" en el punto donde subio
                 float dist = Vector3.Distance(self.transform.position, s.transform.position);
                 // De noche un enemigo ve a distancia completa solo a quien esta iluminado (ver IluminacionTactica).
-                if (equipo == TeamId.Enemy && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
-                if (dist > vision)
+                bool alumbrado = extraPorLuz > 1f && SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Luz, s.transform.position);
+                if (extraPorLuz > 1f && !alumbrado && dist > vision * AlcanceExtendido) continue;
+                // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
+                if (Bandos.ComoRival(equipo) && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
+                    && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
+                // Vegetacion alta y crater: agachado adentro cuesta mas verlo (salvo que acabe de disparar o este encima).
+                if (!alumbrado && dist > 2.5f) { float oculto = OcultacionDe(s); if (oculto < 1f && dist > vision * oculto) continue; }
+                if (dist > (alumbrado ? vision * extraPorLuz : vision))
                 {
                     // Vision extendida: cono + linea de tiro.
                     if (!EnElCono(s) || !TieneLineaDeTiro(s)) continue;

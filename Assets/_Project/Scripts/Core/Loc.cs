@@ -23,13 +23,17 @@ namespace SP.Core
             // menu principal
             { "JUGAR", "PLAY" }, { "TUTORIAL", "TUTORIAL" }, { "SALIR", "QUIT" },
             { "COMANDO TACTICO EN PRIMERA PERSONA", "FIRST-PERSON TACTICAL COMMAND" },
-            { "Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
+            { "¿Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
             // dificultad
             { "ELEGI LA DIFICULTAD", "CHOOSE THE DIFFICULTY" },
             { "Cambia la vida y el dano de los enemigos, de tu escuadra y el tuyo.", "Changes the health and damage of enemies, your squad and yourself." },
             { "FACIL", "EASY" }, { "MEDIO", "MEDIUM" }, { "DIFICIL", "HARD" },
             { "Para aprender: enemigos debiles y tu escuadra aguanta mucho mas.", "For learning: weak enemies and a very tough squad." },
             // pausa y configuraciones
+            { "¿Salir del juego?", "Quit the game?" }, { "SALIR DEL JUEGO", "QUIT GAME" }, { "SEGUIR JUGANDO", "KEEP PLAYING" },
+            { "¿Volver al menu?\nSe pierde el progreso sin guardar.", "Back to menu?\nUnsaved progress will be lost." },
+            { "ENTENDIDO", "GOT IT" }, { "PAGINA", "PAGE" }, { "DE", "OF" },
+            { "Toca una opcion para cambiarla. La dificultad cambia cuanto gana el enemigo.", "Tap an option to change it. Difficulty changes how much the enemy earns." },
             { "PAUSA", "PAUSED" }, { "CONTINUAR", "CONTINUE" }, { "CONFIGURACIONES", "SETTINGS" }, { "CONTROLES", "CONTROLS" },
             { "VOLVER AL MENU", "BACK TO MENU" }, { "VOLVER", "BACK" }, { "RESTAURAR", "RESET" },
             { "REMAPEAR", "REBIND" }, { "CANCELAR", "CANCEL" }, { "REINTENTAR", "RETRY" },
@@ -88,12 +92,22 @@ namespace SP.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Iniciar()
         {
-            Actual = PlayerPrefs.GetInt(Pref, 0) == 1 ? Idioma.En : Idioma.Es;
+            Actual = IdiomaDeArranque(System.Environment.GetCommandLineArgs(), PlayerPrefs.GetInt(Pref, 0));
             var viejo = UnityEngine.Object.FindFirstObjectByType<LocTraductor>();   // HideAndDontSave sobrevive al Play: un traductor por corrida se acumulaba (F12 alternaba N veces)
             if (viejo != null) UnityEngine.Object.DestroyImmediate(viejo.gameObject);
             var go = new GameObject("LocTraductor") { hideFlags = HideFlags.HideAndDontSave };
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<LocTraductor>();
+        }
+
+        // "-idioma es|en" manda sobre la preferencia; el piloto que graba (-bot) usa espanol aunque la maquina de grabacion
+        // tenga guardado ingles de una corrida anterior (las capturas salian mezcladas). Ninguno de los dos pisa la preferencia.
+        public static Idioma IdiomaDeArranque(string[] args, int guardado)
+        {
+            int i = Array.IndexOf(args, "-idioma");
+            if (i >= 0 && i + 1 < args.Length) return args[i + 1] == "en" ? Idioma.En : Idioma.Es;
+            if (Array.IndexOf(args, "-bot") >= 0) return Idioma.Es;
+            return guardado == 1 ? Idioma.En : Idioma.Es;
         }
 
         public static void Poner(Idioma i)

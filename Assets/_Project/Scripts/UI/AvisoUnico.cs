@@ -19,6 +19,7 @@ namespace SP.UI
         // Item #001 de la hoja (inicio): el cartel "OPERACION CUARTEL" caia encima de la caja del dialogo del comandante (abajo, hasta ~260 px). Mientras habla, el cartel sube por encima.
         static float AlturaActual => AlturaBase + (SP.Operacion.VozDeCinematica.Hablando ? 140f : 0f);
         const int MaximoEnCola = 6;
+        const float AnchoMaximo = 900f;   // lienzo de 1920: queda entre los paneles de las esquinas
 
         struct Aviso { public string texto; public Color color; public float segundos, encolado; public int prioridad; public bool vibra; }
         struct Fijado { public string texto; public Color color; public float vence; public int orden; public bool vibra; }
@@ -232,7 +233,8 @@ namespace SP.UI
             }
             float objetivo = t.Length > 0 ? 1f : 0f;
             alfa = Mathf.MoveTowards(alfa, objetivo, Time.unscaledDeltaTime * (objetivo > alfa ? 8f : 2.5f));
-            grupo.alpha = Dibujar ? alfa : 0f;   // pedido de pulido: sin cartel en pantalla; la cola y TextoActual siguen funcionando
+            bool tienda = SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;   // tapaba lo que se esta por comprar
+            grupo.alpha = Dibujar && !tienda ? alfa : 0f;   // pedido de pulido: sin cartel en pantalla; la cola y TextoActual siguen funcionando
             if (vibrando && t.Length > 0)
             {
                 caja.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(ahora * 13f));
@@ -241,8 +243,8 @@ namespace SP.UI
             }
             else { caja.localScale = Vector3.one; caja.anchoredPosition = new Vector2(0f, AlturaActual); }
             if (alfa <= 0.001f && mostrado.Length > 0 && t.Length == 0) mostrado = "";
-            // El cuadro se ajusta al largo del texto (hasta 1500 px), no queda una barra enorme para tres palabras.
-            if (t.Length > 0) caja.sizeDelta = new Vector2(Mathf.Clamp(texto.preferredWidth + 80f, 320f, 1500f), t.Length > 62 ? 92f : 64f);
+            // El cuadro se ajusta al largo del texto (hasta AnchoMaximo, para no pisar los paneles de los costados), no queda una barra enorme para tres palabras.
+            if (t.Length > 0) caja.sizeDelta = new Vector2(Mathf.Clamp(texto.preferredWidth + 80f, 320f, AnchoMaximo), texto.preferredWidth + 80f > AnchoMaximo || t.Length > 62 ? 92f : 64f);
         }
     }
 }

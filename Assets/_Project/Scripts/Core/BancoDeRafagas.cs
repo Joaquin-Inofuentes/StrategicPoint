@@ -128,7 +128,7 @@ namespace SP.Core
             CinematicaDeOperacion.Saltar();
             d.SaltarA(OperacionDirector.Orden[Mathf.Clamp(objetivo, 1, OperacionDirector.Orden.Length) - 1], true, 0);
             yield return Espera(4f);
-            if (!escalaDeModoDios) Time.timeScale = 1f;
+            if (!escalaDeModoDios) SP.Core.RelojDeJuego.PedirEscala(1f);
             var drv = SP.Player.PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             if (yo == null || yo.Weapon == null) { Estado = "ERROR: sin soldado jugador"; yield break; }

@@ -880,10 +880,11 @@ namespace SP.EditorTools
             // orden de seguir -- mismo criterio que el enfermero de
             // PedidoDeCuracion unas fases atras).
             kes.transform.position = vega.transform.position + Vector3.right * 1f;
-            for (int i = 0; i < 80; i++) SimStep(0.05f); // 4 s de canal
-            Check($"A los 4 s de canal (de {SP.Player.RescateAutomatico.TiempoDeCanal} s) sigue muerto", !vega.Health.IsAlive);
+            float antes = SP.Player.RescateAutomatico.TiempoDeCanal - 1f;
+            for (int i = 0; i < Mathf.RoundToInt(antes / 0.05f); i++) SimStep(0.05f);
+            Check($"A los {antes:0.0} s de canal (de {SP.Player.RescateAutomatico.TiempoDeCanal} s) sigue muerto", !vega.Health.IsAlive);
 
-            for (int i = 0; i < 30; i++) SimStep(0.05f); // +1.5 s: pasa los 5 s
+            for (int i = 0; i < 30; i++) SimStep(0.05f); // +1.5 s: pasa el canal
             Check($"Y a los ~{SP.Player.RescateAutomatico.TiempoDeCanal} s, Health.IsAlive pasa a true ({vega.Health.Current}/{vega.Health.MaxHealth})",
                 vega.Health.IsAlive && vega.Health.Current == vega.Health.MaxHealth);
             Check("El rescate se cierra solo tras revivir", !SP.Player.RescateAutomatico.Activo);

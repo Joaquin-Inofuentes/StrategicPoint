@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace SP.Presentation
@@ -10,25 +11,49 @@ namespace SP.Presentation
     {
         public static bool Hecho { get; private set; }
         public static string Resumen { get; private set; } = "";
+        // Trabajo por cuadro: antes eran 2,3 s en un solo cuadro.
+        const long MsPorCuadro = 25;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { Hecho = false; Resumen = ""; }
 
+        class Anfitrion : MonoBehaviour { }
+
+        // Arranca el precalentado (repartido en cuadros). 'Hecho' queda en true al pedirlo; 'Resumen' se completa al terminar.
         public static void Ejecutar()
         {
             if (Hecho || !Application.isPlaying) return;
             Hecho = true;
-            var reloj = System.Diagnostics.Stopwatch.StartNew();
-            int sprites = SpritesReales.Precargar();
-            SpriteFx.Precalentar();
-            Fragmentador.Precalentar();
-            DebrisPool.Prewarm();
-            DecalPool.Prewarm();
-            ImpactFx.Prewarm();
-            IndiceDeAdornos.Construir();   // pedido "picos de ms con cohetes": el indice de adornos se arma ahora, no en el primer derrumbe
-            int sonidos = GenericSfx.Precargar();
-            Resumen = $"sprites={sprites} sonidos={sonidos} adornos={IndiceDeAdornos.Cantidad} ({IndiceDeAdornos.MsDeConstruccion:0} ms) ms={reloj.ElapsedMilliseconds}";
+            var go = new GameObject("PrecalentadoDeCombate") { hideFlags = HideFlags.HideAndDontSave };
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<Anfitrion>().StartCoroutine(PorPasos(go));
+        }
+
+        static IEnumerator PorPasos(GameObject anfitrion)
+        {
+            var total = System.Diagnostics.Stopwatch.StartNew();
+            var cuadro = System.Diagnostics.Stopwatch.StartNew();
+            int sprites = 0, sonidos = 0, cuadros = 1;
+            foreach (var ok in SpritesReales.PrecargarPorPasos())
+            {
+                if (ok) sprites++;
+                if (cuadro.ElapsedMilliseconds >= MsPorCuadro) { yield return null; cuadros++; cuadro.Restart(); }
+            }
+            System.Action[] pools = { SpriteFx.Precalentar, Fragmentador.Precalentar, DebrisPool.Prewarm, DecalPool.Prewarm, ImpactFx.Prewarm,
+                IndiceDeAdornos.Construir };   // pedido "picos de ms con cohetes": el indice de adornos se arma ahora, no en el primer derrumbe
+            foreach (var paso in pools)
+            {
+                paso();
+                yield return null; cuadros++; cuadro.Restart();
+            }
+            foreach (var cargo in GenericSfx.PrecargarPorPasos())
+            {
+                if (cargo) sonidos++;
+                if (cuadro.ElapsedMilliseconds >= MsPorCuadro) { yield return null; cuadros++; cuadro.Restart(); }
+            }
+            Resumen = $"sprites={sprites} sonidos={sonidos} adornos={IndiceDeAdornos.Cantidad} ({IndiceDeAdornos.MsDeConstruccion:0} ms) ms={total.ElapsedMilliseconds} cuadros={cuadros}";
             SP.Core.GameLog.Line("Precalentado de combate: " + Resumen);
+            Object.Destroy(anfitrion);
         }
     }
 }

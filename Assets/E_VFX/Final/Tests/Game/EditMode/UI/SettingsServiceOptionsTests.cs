@@ -58,7 +58,7 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
                 count++;
             }
 
-            Assert.That(count, Is.EqualTo(39 + 4 + 6 + 10), "39 efectos, integración/outline/paredes/destellos, 6 visibilidades, 10 de cursada");
+            Assert.That(count, Is.EqualTo(39 + 4 + 6 + 10 + 6), "39 efectos, integración/outline/paredes/destellos, 6 visibilidades, 10 de cursada, 6 de campo");
         }
 
         [Test]
@@ -81,7 +81,7 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
                 count++;
             }
 
-            Assert.That(count, Is.EqualTo(39 + 9));
+            Assert.That(count, Is.EqualTo(39 + 10));
         }
 
         [Test]

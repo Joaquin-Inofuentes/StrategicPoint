@@ -68,7 +68,7 @@ namespace SP.Actors
         // Bug #079: multiplicador de velocidad de la FURIA (RachaDeBajas). Aparte de SpeedMultiplier porque la IA lo pisa en cada tick.
         public float FactorDeBuff = 1f;
         public bool Atado { get; set; }
-        public float MoveSpeed => Atado ? 0f : moveSpeed * SpeedMultiplier * FactorDeClase * FactorDeBuff * (Corriendo ? FactorDeCarrera * FactorDeCarreraDios : (IsCrouching ? FactorDeVelocidadAgachado : 1f));
+        public float MoveSpeed => Atado ? 0f : moveSpeed * SpeedMultiplier * FactorDeClase * FactorDeBuff * (Corriendo ? FactorDeCarrera * FactorDeCarreraDios : (IsCrouching ? FactorDeVelocidadAgachado : 1f)) * SP.Efectos.InfluenciaDeCampo.FactorDeVelocidadAPie(transform.position);
         // Bug #354: con el modo dios el soldado que maneja el jugador corre x2 (y la escena va a x2 aparte).
         Soldier yoSoldado;
         float FactorDeCarreraDios
@@ -108,7 +108,7 @@ namespace SP.Actors
         }
 
         // ---- Trepar obstaculos bajos (item 53): cajones, muretes, cobertura baja de 0,5 a 1,3 m de alto.
-        public const float AlturaMinimaTrepable = 0.5f, AlturaMaximaTrepable = 1.3f, AlcanceDeTrepa = 1.1f, SegundosDeTrepa = 0.5f;
+        public const float AlturaMinimaTrepable = 0.5f, AlturaMaximaTrepable = 1.3f, AlcanceDeTrepa = 1.1f, SegundosDeTrepa = 0.35f;   // MDA: antes 0,5
         public bool Vaulting { get; private set; }
         public string UltimoMotivoDeTrepa { get; private set; } = "";
         Vector3 vaultDesde, vaultHasta;
@@ -246,6 +246,8 @@ namespace SP.Actors
             if (IsJumping || Vaulting) return;
             if (!BuscarPiso(transform.position, out float piso, 40f)) return;
             float hueco = transform.position.y - piso - PivoteSobrePiso;
+            // Terreno: cuesta arriba el motor tambien sube (en los niveles planos el piso nunca queda por encima de los pies).
+            if (hueco < 0f && SueloDeTerreno.Activo != null) { transform.position += Vector3.down * hueco; return; }
             if (DescensoDeEscalonActivo && hueco > HuecoMinimoDeDescenso && hueco <= HuecoParaCaer)
             {
                 float baja = Mathf.Min(hueco, VelocidadDeDescensoDeEscalon * Mathf.Max(dt, 0.02f));
@@ -273,6 +275,8 @@ namespace SP.Actors
             float suelo = groundY;
             if (alturaDePivote >= 0f && verticalVelocity <= 0f && BuscarPiso(pos, out float pisoActual))
                 suelo = pisoActual + alturaDePivote;
+            // Terreno: saltando cuesta arriba el rayo puede quedar ya debajo del suelo.
+            if (verticalVelocity <= 0f && SueloDeTerreno.Activo != null) suelo = Mathf.Max(suelo, SueloDeTerreno.Activo.Altura(pos) + PivoteSobrePiso);
             if (pos.y <= suelo && verticalVelocity <= 0f)
             {
                 pos.y = suelo;
@@ -387,8 +391,26 @@ namespace SP.Actors
         {
             if (Vaulting || Retenido) return;
             if (worldDirection.sqrMagnitude > 1f) worldDirection.Normalize();
+            if (SP.Efectos.InfluenciaDeCampo.Total > 0) worldDirection = AplicarInfluencia(worldDirection, dt);
             transform.position += Resolve(worldDirection * MoveSpeed * dt);
             if (!SP.Operacion.RampaCaminable.AjustarAlMoverse(transform, this)) RevisarBorde(dt);   // #418: sobre una rampa la altura la fija la rampa
+        }
+
+        float relojDeChapoteo;
+        float relojDeCrujido;
+
+        // D6: la IA bordea el fuego y el peligro (el jugador pisa donde quiere); los aliados del jugador que cruzan un charco de pie hacen ruido.
+        Vector3 AplicarInfluencia(Vector3 rumbo, float dt)
+        {
+            if (soldierCacheado == null) soldierCacheado = GetComponent<Soldier>();
+            if (soldierCacheado == null) return rumbo;
+            if (soldierCacheado.Team == SP.Combat.TeamId.Player)
+            {
+                if (!IsCrouching) SP.Efectos.InfluenciaDeCampo.Chapotear(transform.position, dt, ref relojDeChapoteo);
+                SP.Efectos.InfluenciaDeCampo.PisarVidrio(transform.position, IsCrouching, dt, ref relojDeCrujido);
+            }
+            var cerebro = soldierCacheado.Brain;
+            return cerebro != null && !cerebro.IsPossessedByPlayer ? SP.Efectos.InfluenciaDeCampo.Rodear(transform.position, rumbo) : rumbo;
         }
 
         // Para los checks: corre solo la revision de borde/escalon.

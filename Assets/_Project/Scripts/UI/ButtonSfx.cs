@@ -20,11 +20,14 @@ namespace SP.UI
     // agrandado leve (escala, no color) porque funciona igual sin importar
     // el skin de cada boton, y no pisa el Selected/Highlighted del propio
     // Button si ese componente ya trae uno.
-    public class ButtonSfx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public class ButtonSfx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, ISelectHandler, IDeselectHandler
     {
-        const float EscalaHover = 1.08f;
+        const float EscalaHover = 1.04f, EscalaApretado = 0.97f;
         const float SegundosDeTransicion = 0.08f;
 
+        // Serializado para que un boton CLONADO sepa cual es su marco: si no, la copia de un boton elegido quedaba enmarcada para siempre.
+        [SerializeField, HideInInspector] Outline marco;
+        bool encima, elegido;
         Vector3 escalaBase;
         Coroutine animacionEnCurso;
         bool escalaBaseCapturada;
@@ -40,24 +43,48 @@ namespace SP.UI
         // hover: sin esto quedaria con la escala agrandada la proxima vez
         // que el panel se reactiva, porque OnPointerExit nunca llega a
         // dispararse para un objeto ya inactivo.
+        void OnEnable() { if (marco != null && !elegido && !encima) marco.enabled = false; }
+
         void OnDisable()
         {
             if (!escalaBaseCapturada) return;
             if (animacionEnCurso != null) StopCoroutine(animacionEnCurso);
             animacionEnCurso = null;
             transform.localScale = escalaBase;
+            encima = elegido = false;
+            if (marco != null) marco.enabled = false;
         }
+
+        // Marco dorado = "este es el boton que se va a activar", con mouse, teclado o mando. No depende del color del boton.
+        void Marcar()
+        {
+            if (marco == null)
+            {
+                if (!(encima || elegido)) return;
+                marco = gameObject.AddComponent<Outline>();
+                marco.effectColor = UiKit.Dorado;
+                marco.effectDistance = new Vector2(2.5f, 2.5f);
+            }
+            marco.enabled = encima || elegido;
+        }
+
+        public void OnSelect(BaseEventData eventData) { elegido = true; Marcar(); }
+        public void OnDeselect(BaseEventData eventData) { elegido = false; Marcar(); }
+        public void OnPointerDown(PointerEventData eventData) { CapturarEscalaBase(); AnimarA(escalaBase * EscalaApretado); }
+        public void OnPointerUp(PointerEventData eventData) { CapturarEscalaBase(); AnimarA(escalaBase * (encima ? EscalaHover : 1f)); }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             AudioDirector.PlayUi2D(SfxKind.UiHover, 0.4f, 0.4f);
             CapturarEscalaBase();
+            encima = true; Marcar();
             AnimarA(escalaBase * EscalaHover);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             CapturarEscalaBase();
+            encima = false; Marcar();
             AnimarA(escalaBase);
         }
 

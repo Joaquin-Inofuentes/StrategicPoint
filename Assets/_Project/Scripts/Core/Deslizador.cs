@@ -23,6 +23,8 @@ namespace SP.Core
         // se traba en vez de deslizar.
         public const float Piel = 0.03f;
 
+        public const float SolapeMaximo = 3f;
+
         // Cuantas veces se reproyecta el movimiento restante al chocar.
         // 1 alcanza para una pared, 2 para una esquina; la tercera es el
         // caso raro de quedar encajado entre tres caras.
@@ -38,7 +40,8 @@ namespace SP.Core
         // juego sobre un piso unico, sin salto ni gravedad que resolver.
         // Quien se esta moviendo es un enemigo: las BarreraSoloEnemigos (entradas de reservas) no lo frenan. Se fija durante Resolver.
         static bool moverEsEnemigo;
-        static bool Bloquea(Collider c) => NavService.BlocksMovement(c) && !(moverEsEnemigo && BarreraSoloEnemigos.Contiene(c));
+        // El terreno nunca es una pared para el barrido: la altura la sigue el motor y el agua la limita SueloDeTerreno.
+        static bool Bloquea(Collider c) => !(c is TerrainCollider) && NavService.BlocksMovement(c) && !(moverEsEnemigo && BarreraSoloEnemigos.Contiene(c));
 
         public static Vector3 Resolver(Transform cuerpo, Collider propio, Vector3 delta, float radio, bool esEnemigo = false)
         {
@@ -87,6 +90,7 @@ namespace SP.Core
 
             var resultado = pos - inicio;
             resultado.y = vertical;
+            if (SueloDeTerreno.Activo != null) resultado = SueloDeTerreno.Activo.Limitar(inicio, resultado);
             return resultado;
         }
 
@@ -140,6 +144,8 @@ namespace SP.Core
                                                 out var dir, out float dist))
                     continue;
 
+                // Salir de tan adentro no es despegarse de una pared, es teletransportarse (y puede dejar del otro lado del muro del mapa).
+                if (dist > SolapeMaximo) continue;
                 dir.y = 0f;
                 if (dir.sqrMagnitude < 0.000001f) continue;
                 empuje += dir.normalized * (dist + Piel);

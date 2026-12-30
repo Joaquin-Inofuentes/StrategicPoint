@@ -1,172 +1,140 @@
-// VFXFinal · WP-28 · efectos de cursada (U-03) · interactivo 2: huellas en la nieve (camino.vfx + cámara de pisadas)
+// VFXFinal · efectos de cursada · CU-06: huellas en el barro (máscara acumulada)
 using UnityEngine;
-using UnityEngine.VFX;
+using UnityEngine.Rendering;
 
 namespace DaVinci.VFXFinal.Cursada.View
 {
     /// <summary>
-    /// Armado por código de las huellas: una cámara ortográfica cenital sobre el terreno nevado que ve sólo la capa de
-    /// las huellas y dibuja a una textura; un <c>VisualEffect</c> (<c>camino.vfx</c>) que sigue al objetivo y emite
-    /// mientras se mueve; y el material de nieve recibe la textura como <c>_Mask</c> (sobre una copia: el asset no se toca).
+    /// Máscara acumulada de un parche de barro: cada pisada (de soldado o de vehículo) se sella como un quad suave en una
+    /// textura propia, y el material del parche la recibe como <c>_Mask</c> (la misma propiedad que hunde la superficie).
+    /// Sin VFX Graph, cámaras auxiliares ni capas. Desactivarlo (interruptor CU-06) deja el barro liso.
     /// </summary>
     public sealed class CursadaTracksRig : MonoBehaviour
     {
         public const string MaskProperty = "_Mask";
-        public const string RateProperty = "Rate";
-        public const float MovingSpeed = 0.25f;
-        public const string SizeProperty = "size";
-        public const float FootprintSize = 0.9f;
-        public const string AccumulateShaderName = "VFXF_CursadaHuellas";
+        public const int Resolution = 256;
 
-        private Transform _focus;
-        private Camera _main;
-        private int _mainMask;
-        private VisualEffect _effect;
-        private Camera _camera;
-        private RenderTexture _mask;
+        private static Texture2D _brush;
         private RenderTexture _trail;
-        private Material _accumulate;
-        private Vector3 _lastFocus;
-        private float _baseRate;
-        private bool _hasRate;
+        private Material _mud;
+        private float _halfSize;
 
-        public RenderTexture Mask => _mask;
+        public RenderTexture Trail => _trail;
 
-        /// <summary>Máscara acumulada que lee la nieve (la misma del cuadro si falta el shader de suma).</summary>
-        public RenderTexture Trail => _trail != null ? _trail : _mask;
+        /// <summary>Pisadas selladas desde que se creó (también sin dispositivo gráfico).</summary>
+        public int Stamps { get; private set; }
 
-        public static CursadaTracksRig Create(
-            Camera main, Transform focus, VisualEffectAsset asset, Material snowCopy, Vector3 center, float halfSize, int layer)
+        /// <param name="mud">Material propio del parche (copia). <paramref name="halfSize"/> = medio lado que cubre la máscara.</param>
+        public static CursadaTracksRig Create(Material mud, Vector3 center, float halfSize)
         {
-            var go = new GameObject("VFXF_Cursada_TracksRig");
+            var go = new GameObject("VFXF_Cursada_HuellasBarro");
             go.transform.position = center;
             var rig = go.AddComponent<CursadaTracksRig>();
-            rig._main = main;
-            rig._mainMask = CursadaLayers.Hide(main, layer);
-            rig.Setup(focus, asset, snowCopy, center, halfSize, layer);
+            rig._mud = mud;
+            rig._halfSize = Mathf.Max(0.5f, halfSize);
+            rig._trail = new RenderTexture(Resolution, Resolution, 0, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_HuellasRT" };
+            if (HasDevice())
+            {
+                rig._trail.Create();
+                rig.Wipe();
+            }
+
+            if (mud != null && mud.HasProperty(MaskProperty))
+            {
+                mud.SetTexture(MaskProperty, rig._trail);
+            }
+
             return rig;
         }
 
-        private void Setup(Transform focus, VisualEffectAsset asset, Material snow, Vector3 center, float halfSize, int layer)
+        /// <summary>UV de un punto del mundo dentro del parche (la misma que usa la malla del barro).</summary>
+        public static Vector2 UvOf(Vector3 local, float halfSize)
         {
-            _focus = focus;
-            _mask = new RenderTexture(512, 512, 0, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_HuellasRT" };
-
-            var camObject = new GameObject("VFXF_Cursada_HuellasCam");
-            camObject.transform.SetParent(transform, false);
-            camObject.transform.position = center + Vector3.up * 20f;
-            // El Plane de Unity tiene las UV invertidas en X y Z: con la cámara girada 180 la huella cae donde se pisó.
-            camObject.transform.rotation = Quaternion.Euler(90f, 180f, 0f);
-            _camera = camObject.AddComponent<Camera>();
-            _camera.orthographic = true;
-            _camera.orthographicSize = Mathf.Max(0.5f, halfSize);
-            _camera.nearClipPlane = 0.1f;
-            _camera.farClipPlane = 60f;
-            _camera.cullingMask = 1 << layer;
-            _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = Color.black;
-            _camera.allowHDR = false;
-            _camera.allowMSAA = false;
-            _camera.targetTexture = _mask;
-
-            if (asset != null)
-            {
-                var fx = new GameObject("VFXF_Cursada_HuellasVFX");
-                fx.layer = layer;
-                fx.transform.SetParent(transform, false);
-                _effect = fx.AddComponent<VisualEffect>();
-                _effect.visualEffectAsset = asset;
-                if (_effect.HasFloat(SizeProperty))
-                {
-                    _effect.SetFloat(SizeProperty, FootprintSize);   // el asset trae 8 m: tapaba la placa de una vez
-                }
-                _hasRate = _effect.HasFloat(RateProperty);
-                _baseRate = _hasRate ? _effect.GetFloat(RateProperty) : 0f;
-            }
-
-            Shader accumulate = Resources.Load<Shader>(AccumulateShaderName);
-            if (accumulate != null)
-            {
-                _accumulate = new Material(accumulate);
-                _trail = new RenderTexture(512, 512, 0, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_HuellasAcumuladasRT" };
-                _trail.Create();
-                Clear(_trail);
-            }
-
-            if (snow != null && snow.HasProperty(MaskProperty))
-            {
-                snow.SetTexture(MaskProperty, Trail);
-            }
-
-            if (focus != null)
-            {
-                _lastFocus = focus.position;
-            }
+            return new Vector2(0.5f - local.x / (2f * halfSize), 0.5f - local.z / (2f * halfSize));
         }
 
-        private void LateUpdate()
+        /// <summary>Sella una pisada de <paramref name="radius"/> metros. false si cae fuera o el efecto está apagado.</summary>
+        public bool Stamp(Vector3 world, float radius)
         {
-            if (_focus == null || _effect == null)
+            Vector3 local = world - transform.position;
+            if (!gameObject.activeSelf || Mathf.Abs(local.x) > _halfSize || Mathf.Abs(local.z) > _halfSize || Mathf.Abs(local.y) > 2.5f)
             {
-                return;
+                return false;
             }
 
-            if (_trail != null && _mask.IsCreated())
+            Stamps++;
+            if (!HasDevice())
             {
-                RenderTexture active = RenderTexture.active;
-                Graphics.Blit(_mask, _trail, _accumulate);
-                RenderTexture.active = active;
+                return true;
             }
 
-            Vector3 p = _focus.position;
-            _effect.transform.position = new Vector3(p.x, transform.position.y + 0.1f, p.z);
-            float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            float speed = (p - _lastFocus).magnitude / dt;
-            _lastFocus = p;
-            if (_hasRate)
+            Vector2 uv = UvOf(local, _halfSize);
+            float x = uv.x * Resolution;
+            float y = (1f - uv.y) * Resolution;
+            float r = radius / (2f * _halfSize) * Resolution;
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = _trail;
+            GL.PushMatrix();
+            GL.LoadPixelMatrix(0f, Resolution, Resolution, 0f);
+            Graphics.DrawTexture(new Rect(x - r, y - r, 2f * r, 2f * r), Brush());
+            GL.PopMatrix();
+            RenderTexture.active = previous;
+            return true;
+        }
+
+        private static bool HasDevice()
+        {
+            return SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+        }
+
+        private static Texture2D Brush()
+        {
+            if (_brush != null)
             {
-                _effect.SetFloat(RateProperty, speed > MovingSpeed ? _baseRate : 0f);
+                return _brush;
             }
+
+            const int size = 32;
+            _brush = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "VFXF_Cursada_Pisada", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f).magnitude / (size * 0.5f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * 2.5f));
+                }
+            }
+
+            _brush.SetPixels(pixels);
+            _brush.Apply();
+            return _brush;
         }
 
         private void OnDisable()
         {
-            // Apagado desde el panel: la nieve queda lisa, no con las huellas ya pintadas.
-            Clear(_mask);
-            Clear(_trail);
+            Wipe();
         }
 
-        private static void Clear(RenderTexture texture)
+        private void Wipe()
         {
-            if (texture == null || !texture.IsCreated())
+            if (_trail == null || !_trail.IsCreated())
             {
                 return;
             }
 
             RenderTexture previous = RenderTexture.active;
-            RenderTexture.active = texture;
+            RenderTexture.active = _trail;
             GL.Clear(false, true, Color.black);
             RenderTexture.active = previous;
         }
 
         private void OnDestroy()
         {
-            CursadaLayers.Restore(_main, _mainMask);
-            if (_mask != null)
-            {
-                _mask.Release();
-                Destroy(_mask);
-            }
-
             if (_trail != null)
             {
                 _trail.Release();
                 Destroy(_trail);
-            }
-
-            if (_accumulate != null)
-            {
-                Destroy(_accumulate);
             }
         }
     }

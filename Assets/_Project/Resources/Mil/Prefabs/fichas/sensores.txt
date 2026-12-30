@@ -1,0 +1,11 @@
+@clase=Desplegable
+sensores-01|1401|E:soporte=tripode;cabeza=camara;antenas=1;accion=vigilar;estados=2;efecto=senal|D:texto=Activar_camara;vida=60;radio=12;alto=1.2|C:paleta=Oliva;nombre=Ojo de guardia|camara
+sensores-02|1402|E:soporte=mastil;cabeza=domo;energia=solar;accion=vigilar;estados=2;efecto=senal|D:texto=Activar_domo;vida=90;radio=18;alto=2.0|C:paleta=Blanco;nombre=Vigia solar|camara,solar
+sensores-03|1403|E:soporte=base;cabeza=radar;energia=bateria;accion=escanear;estados=3;efecto=senal|D:texto=Barrer_zona;vida=120;radio=25;alto=0.7|C:paleta=Arena;nombre=Barredor de horizonte|radar
+sensores-04|1404|E:soporte=estaca;cabeza=sismico;antenas=2;accion=escuchar;estados=2;efecto=senal|D:texto=Clavar_sensor;vida=40;radio=8;alto=0.55|C:paleta=Verde;nombre=Topo delator|sismico
+sensores-05|1405|E:soporte=tripode;cabeza=oido;energia=bateria;accion=escuchar;estados=2;efecto=senal|D:texto=Afinar_oido;vida=70;radio=20;alto=1.0|C:paleta=Gris;nombre=Oreja de campo|acustico
+sensores-06|1406|E:soporte=base;cabeza=baliza;antenas=3;accion=marcar;estados=2;efecto=luz|D:texto=Encender_baliza;vida=80;radio=10;alto=0.5|C:paleta=Naranja;nombre=Faro de rescate|baliza
+sensores-07|1407|E:soporte=estaca;cabeza=laser;accion=armar;estados=2;efecto=trampa|D:texto=Armar_barrera;vida=50;radio=2;alto=1.0|C:paleta=MetalOscuro;nombre=Cerca de luz|laser
+sensores-08|1408|E:soporte=pilar;cabeza=periscopio;accion=alzar;estados=3;efecto=senal|D:texto=Alzar_visor;vida=130;radio=22;alto=1.0|C:paleta=Azul;nombre=Cuello de garza|optico
+sensores-09|1409|E:soporte=mastil;cabeza=meteo;energia=generador;accion=medir;estados=2;efecto=senal|D:texto=Medir_viento;vida=90;radio=6;alto=1.8|C:paleta=Amarillo;nombre=Veleta de tiro|meteo
+sensores-10|1410|E:soporte=tripode;cabeza=parabola;energia=generador;antenas=1;accion=interceptar;estados=3;efecto=senal|D:texto=Interceptar_senal;vida=80;radio=30;alto=1.15|C:paleta=Blanco;nombre=Plato fisgon|parabola

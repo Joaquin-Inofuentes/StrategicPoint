@@ -75,8 +75,7 @@ namespace SP.Presentation
             var cs = go.GetComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = BaseReferenceResolution;
-            cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            cs.matchWidthOrHeight = 0.5f;
+            SP.UI.UiKit.EscaladoSeguro(cs);
             // En la misma escena que el controlador (no en la activa, por si hay escenas aditivas).
             if (gameObject.scene.IsValid() && gameObject.scene != go.scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
             transform.SetParent(go.transform, false);
@@ -84,9 +83,14 @@ namespace SP.Presentation
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
+        // El menu principal lo pide al tocar CONFIGURACIONES: ya no puede buscarlo como hijo porque se muda a su propio canvas.
+        public static PauseController Activo { get; private set; }
+
         void OnEnable()
         {
+            Activo = this;
             SubirALaCapaDePausa();
+            SP.UI.UiKit.EscaladoSeguro(HudScaler);
             if (pausePanel == null)
             {
                 var t = transform.Find("PausePanel");
@@ -334,10 +338,20 @@ namespace SP.Presentation
             SP.UI.ButtonSfx.Attach(btn);
         }
 
+        Image velo;
+        // Velo detras de la pausa y sus dialogos: el HUD y el mundo quedan en segundo plano y no reciben clics.
+        void LateUpdate()
+        {
+            bool ver = IsPaused || (settingsPanel != null && settingsPanel.activeSelf) || (controlsPanel != null && controlsPanel.activeSelf);
+            if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", 0.72f); velo.transform.SetAsFirstSibling(); }
+            if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
+        }
+
         void Update()
         {
             if (Keyboard.current == null || !Application.isPlaying) return;
             if (SP.Core.SesionLog.DialogoAbierto) return;   // [Esc] cancela el reporte de bug, no abre la pausa
+            if (SP.Historia.EscenaDeHistoria.CapturaEsc) return;   // [Esc] salta la escena de historia
             if (!Keyboard.current.escapeKey.wasPressedThisFrame && !SP.Player.MandoFps.Pausa) return;
             // La partida ya terminó (ganaste/perdiste): [ESC] no debe
             // abrir un menú de pausa encima de esa pantalla.
@@ -379,7 +393,7 @@ namespace SP.Presentation
             // lenta de la victoria -- el momento mas cuidado del juego se
             // perdia por abrir el menu.
             escalaPrevia = Time.timeScale;
-            Time.timeScale = 0f;
+            SP.Core.RelojDeJuego.PedirEscala(0f);
             pausePanel.SetActive(true);
             PrepararBotonesDeGuardado();
             // El panel tiene que dibujarse ENCIMA de todo el HUD (la mision, el roster, el radial...), que
@@ -491,7 +505,7 @@ namespace SP.Presentation
             AudioListener.pause = false;
             // Una camara lenta (<1) que ya vencio mientras estaba pausado no se vuelve a aplicar; el modo dios (>1) sigue.
             bool lentoVigente = (KillFeedbackDirector.Instance != null && KillFeedbackDirector.Instance.SlowMotionActive) || CuchilladaLenta.Activa;
-            Time.timeScale = escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f;
+            SP.Core.RelojDeJuego.PedirEscala(escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f);
             escalaPrevia = 1f;
             AplicarHudPendiente();
             if (settingsPanel != null) settingsPanel.SetActive(false);
@@ -616,6 +630,7 @@ namespace SP.Presentation
             // transparentaban GUARDAR / CARGAR y la leyenda de abajo: mientras se confirma, el menu de pausa se oculta.
             if (pausePanel != null) pausePanel.SetActive(false);
             confirmExitPanel.SetActive(true);
+            SP.UI.UiKit.Confirmar(confirmExitPanel, "¿Volver al menu?\nSe pierde el progreso sin guardar.", "SEGUIR JUGANDO", "VOLVER AL MENU");
         }
 
         public void OnConfirmExitNo()
@@ -631,7 +646,7 @@ namespace SP.Presentation
             if (exitConfirmed) return;
             exitConfirmed = true;
             GameLog.Line("Se selecciono volver al menu desde pausa");
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             AudioListener.pause = false;
             SceneLoader.Cargar("SC_MainMenu");
         }

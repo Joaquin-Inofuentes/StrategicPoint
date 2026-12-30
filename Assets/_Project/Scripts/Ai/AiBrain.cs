@@ -233,6 +233,9 @@ namespace SP.Ai
         // Tick() lo respeta de entrada, para cualquier asiento.
         public bool MontadoEnVehiculo { get; set; }
 
+        // Fase zombis (cooperativo): que jugador es el dueno cuando esta poseido. Por defecto el local.
+        public int IdDeJugador { get; set; } = SP.Red.IdsDeJugador.Local;
+
         bool isPossessedByPlayer;
         public bool IsPossessedByPlayer
         {
@@ -272,7 +275,15 @@ namespace SP.Ai
             // cuerpo (BoxCollider centrado) el agent tiene que saber que su
             // "suelo" queda por debajo del transform.
             var col = GetComponent<Collider>();
-            if (col != null) agent.baseOffset = Mathf.Max(0f, transform.position.y - col.bounds.min.y);
+            if (col != null) agent.baseOffset = AlturaDelPivote(transform, col);
+        }
+
+        // Distancia del pivote a la base del collider. Para la caja se calcula desde el transform: col.bounds lo actualiza la fisica recien en
+        // su proximo paso, y justo despues de un teletransporte daba la altura del piso anterior (A01: aliados con el agent 7 a 14 m abajo).
+        public static float AlturaDelPivote(Transform t, Collider col)
+        {
+            float abajo = col is BoxCollider b ? t.TransformPoint(b.center - Vector3.up * (b.size.y * 0.5f)).y : col.bounds.min.y;
+            return Mathf.Max(0f, t.position.y - abajo);
         }
 
         bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
@@ -554,6 +565,9 @@ namespace SP.Ai
 
             var attacker = ActorRegistry.FindById(evt.AttackerId);
             if (attacker == null || !attacker.Health.IsAlive) return;
+            // Auditoria A01: el dano de caida llega con el propio soldado como atacante y sus companeros lo tomaban de blanco.
+            // El equipo propio nunca es blanco (tampoco una explosion propia).
+            if (attacker == self || attacker.Team == self.Team) return;
 
             // Me dispararon a mí: reacciono aunque esté fuera de mi rango de visión normal.
             if (evt.TargetId == self.Id)
@@ -627,9 +641,8 @@ namespace SP.Ai
 
             // Bug #235 ("si un enemigo escucha disparos en su zona que vaya de donde escucho el disparo"): los enemigos libres OYEN mas lejos
             // (RadioDeOido) y van hacia donde sono el tiro aunque no vean a nadie; al llegar, la vista (Chase) hace el resto.
-            float d = Vector3.Distance(self.transform.position, shooter.transform.position);
-            float oido = self.Team == SP.Combat.TeamId.Enemy ? RadioDeOidoEnemigo : alertRadius;
-            if (d > oido) return;
+            float oido = self.Team == SP.Combat.TeamId.Enemy || SP.Combat.Projectile.BandosIguales ? RadioDeOidoEnemigo : alertRadius;
+            if (!SP.Ambiente.Oido.Llega(self.transform.position, shooter.transform.position, oido)) return;
 
             target = shooter;
             hasOrder = false;
@@ -642,6 +655,7 @@ namespace SP.Ai
         public void IssueMoveOrder(Vector3 point, bool queued = false)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, queued ? SP.Red.CoopDeCampana.Orden.Encolar : SP.Red.CoopDeCampana.Orden.Mover, point)) return;
             NuevaOrden();
 
             if (queued && hasOrder && State == AiState.MovingToOrder && mountTarget == null)
@@ -679,6 +693,7 @@ namespace SP.Ai
             if (vehicle == null) return;
             if (!vehicle.PuedeAbordar(self)) return;   // ronda 13 (punto 12): tanque enemigo / destruido: no se ordena subir
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Subir, default, vehicle)) return;
             NuevaOrden();
             target = null;
             hasOrder = true;
@@ -706,6 +721,7 @@ namespace SP.Ai
         {
             if (leader == null || leader == self) return;
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Seguir, default, leader, formationOffsetLocal, forzarSegundos)) return;
             NuevaOrden();
             seguirForzadoHasta = forzarSegundos > 0f ? Time.time + forzarSegundos : 0f;
             if (forzarSegundos > 0f && self != null && self.Motor != null) self.Motor.SetCrouching(false);
@@ -724,6 +740,7 @@ namespace SP.Ai
         public void IssueAttackOrder(Soldier enemy)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Atacar, default, enemy)) return;
             NuevaOrden();
             target = enemy;
             hasOrder = true;
@@ -744,6 +761,7 @@ namespace SP.Ai
         public void CancelOrder()
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cancelar)) return;
             NuevaOrden();
             hasOrder = false;
             orderIsAttack = false;
@@ -764,24 +782,27 @@ namespace SP.Ai
         public const float DistanciaParaAlcanzarAlLider = 14f;
         void ActualizarCarrera()
         {
+            bool propio = SP.Combat.Bandos.ComoPropio(self.Team);
             bool correr = self.Team == SP.Combat.TeamId.Player && AjustesDeEscuadra.Correr && !IsPossessedByPlayer
                 && (State == AiState.MovingToOrder || State == AiState.Follow);
             // Bug #283 ("mis aliados se traban al seguirme"): con la misma velocidad que el jugador un aliado que se queda atras (tras un combate,
             // un atasco) nunca lo alcanza y quedaba a 45-80 m con regresos forzados repetidos. Si sigue al lider y esta lejos, corre hasta alcanzarlo.
-            if (!correr && self.Team == SP.Combat.TeamId.Player && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
+            if (!correr && propio && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
             {
                 var haciaLider = followTarget.transform.position - self.transform.position; haciaLider.y = 0f;
                 if (haciaLider.magnitude > DistanciaParaAlcanzarAlLider) correr = true;
             }
             self.Motor.SetRunning(correr);
-            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && self.Team == SP.Combat.TeamId.Player) ? 1.15f : 1f;
+            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && propio) ? 1.15f : 1f;
         }
 
         public bool Anulado;
+        [System.NonSerialized] public bool CuerpoDeGoap;   // estado de ejecucion (no va al prefab): Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
-            if (IsPossessedByPlayer || self == null || Anulado) return;   // Anulado: lo maneja otro componente (el perro enemigo)
+            if (!SP.Red.Sesion.TengoAutoridad) return;   // invitado: la IA corre en el anfitrion
+            if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;
             if (!self.gameObject.activeInHierarchy) return;
@@ -831,6 +852,8 @@ namespace SP.Ai
             // antes y no avanza, asi que el intervalo de sensado se mide en
             // ticks de IA reales y no en frames de reloj de pared.
             tickCount++;
+
+            if (TickPeligro(dt)) return;   // fuego o municion estallando: primero salir
 
             // Tactica: vigilar la cobertura, seguir al jugador si se aleja,
             // revisar si hay un blanco mejor.
@@ -943,6 +966,11 @@ namespace SP.Ai
             if (Atrincherado && target == null && (State == AiState.Patrol || State == AiState.Idle) && self.Motor != null && !self.Motor.IsCrouching)
                 self.Motor.SetCrouching(true);
 
+            TickOido(dt);
+
+            // Conducta GOAP opcional (ver AiBrain.Goap.cs).
+            if (TickConducta(dt)) { TickSeparacion(dt); return; }
+
             // WP4 (#087): el aliado herido en combate se repliega (cobertura / medico) disparando; mientras lo hace no persigue ni ataca.
             if (TickHerido(dt)) { TickSeparacion(dt); return; }
 
@@ -975,6 +1003,7 @@ namespace SP.Ai
                         ClearPath();
                         break;
                     }
+                    if (Investigar(dt)) break;
                     if (patrolCount > 0 && !enCobertura)
                     {
                         if (AvanzarConRodeo(PatrolPointAt(patrolIndex), 1f, dt, ref destinoPatrulla, ref tienePatrulla, ref relojDePatrulla))
@@ -983,6 +1012,7 @@ namespace SP.Ai
                     break;
 
                 case AiState.Idle:
+                    Investigar(dt);
                     break;
 
                 case AiState.MovingToOrder:
@@ -1043,7 +1073,7 @@ namespace SP.Ai
 
                         EventBus.Instance.Publish(new OrderCompletedEvent(self.Id));
                         hasOrder = false;
-                        mantienePosicion = self.Team == SP.Combat.TeamId.Player && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
+                        mantienePosicion = SP.Combat.Bandos.ComoPropio(self.Team) && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
                         SetState(AiState.Patrol);
                     }
                     break;
@@ -1202,6 +1232,8 @@ namespace SP.Ai
                     // disparando (ver AiBrain.Tactica). Corriendo hacia ella no
                     // dispara este tick.
                     if (TickCoberturaTactica(dt)) break;
+                    // Sin cobertura, un crater cercano sirve de parapeto (cuerpo a tierra adentro).
+                    if (!enCobertura && BuscaCoberturaSolo && TickCrater(dt)) break;
 
                     // Pedido explicito ("se agachan y disparan?"): mismo
                     // SetCrouching de G2 que ya usa el jugador con Ctrl --
@@ -1216,7 +1248,7 @@ namespace SP.Ai
                     else if (enCobertura)
                         self.Motor.SetCrouching(true);
                     else
-                        self.Motor.SetCrouching(AgachadoTactico(dt) || PuedeDispararAgachado(dt));   // WP4 (#080): a cielo abierto agachado solo si desde agachado se ve al blanco; #227: ademas al recargar y al azar entre rafagas
+                        self.Motor.SetCrouching(EnCrater || AgachadoTactico(dt) || PuedeDispararAgachado(dt));   // WP4 (#080): a cielo abierto agachado solo si desde agachado se ve al blanco; #227: ademas al recargar y al azar entre rafagas
 
                     self.Motor.LookTowards(target.transform.position, dt);
                     self.Weapon.Tick(dt);

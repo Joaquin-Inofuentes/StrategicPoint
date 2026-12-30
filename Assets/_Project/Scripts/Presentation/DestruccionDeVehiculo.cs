@@ -100,7 +100,7 @@ namespace SP.Presentation
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Chapa";
             go.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
-            Destroy(go.GetComponent<BoxCollider>());
+            SP.Core.Decorado.SinColision(go.GetComponent<BoxCollider>());
             go.transform.SetParent(raiz, false);
             var mr = go.GetComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -284,6 +284,7 @@ namespace SP.Presentation
             c.Escala = c.transform.localScale;
             c.gameObject.SetActive(true);
             Lanzados++;
+            SP.Efectos.InfluenciaDeCampo.CraterNuevo(c.transform.position, Mathf.Max(s, SP.Efectos.InfluenciaDeCampo.RadioMinimoDeCrater), Vida);
             return c;
         }
     }

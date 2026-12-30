@@ -14,6 +14,7 @@ namespace SP.Presentation
     // colapso, que libera escombros del pool compartido.
     public class ObstacleMarker : MonoBehaviour
     {
+        [System.NonSerialized] public bool SinDemolicion;   // lo marcan los niveles: se rompe de otra forma (objetivo propio)
         [SerializeField] int maxHealth = 150;
         [SerializeField] int currentHealth = -1;
 
@@ -118,7 +119,7 @@ namespace SP.Presentation
             if (cached) return;
             cached = true;
             rend = GetComponent<MeshRenderer>();
-            if (rend != null && rend.sharedMaterial != null) baseColor = rend.sharedMaterial.color;
+            if (rend != null && rend.sharedMaterial != null) baseColor = SafeMaterial.LeerColor(rend.sharedMaterial, Color.white);
             foreach (Transform hijo in transform)     // recorrido directo: la suite cuenta las busquedas de hijos por nombre
                 if (hijo.name == "ArteOp") { arte = hijo.GetComponentsInChildren<Renderer>(true); break; }
             // Bug #23 (14/12): "una placa levita encima de lo que apunto". Los racks (y otros) llevan LEDs/tapa/cables en un hijo "Adjuntos" que el build fusiona
@@ -156,6 +157,7 @@ namespace SP.Presentation
 
         public void TakeDamage(int amount, Vector3? desde = null)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;   // lo que se rompe lo decide el anfitrion (CatalogoDeEscena)
             CacheIfNeeded();
             if (IsCollapsed) return;
             if (soloExplosiones && !SP.Combat.Projectile.DanoDeExplosionEnCurso) return;
@@ -181,6 +183,7 @@ namespace SP.Presentation
         // con una nube grande de escombros. Sirve tambien para muros "indestructibles".
         public void Demoler(Vector3? desde = null, float fuerza = 9f)
         {
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;
             CacheIfNeeded();
             if (IsCollapsed) return;
             currentHealth = 0;
@@ -256,9 +259,10 @@ namespace SP.Presentation
             // seguirian rodeando un escombro que ya no existe.
             if (!sinNavMesh)
             {
-                SP.Core.NavService.Invalidate();
+                SP.Core.NavService.Despejar(limitesAntes);
                 // El NavMesh del agent tambien se horneo con este muro en pie: se rehace en juego (si no, todos lo siguen rodeando).
-                SP.Core.NavMeshViva.Solicitar();
+                // Lo que nunca estuvo en la malla (capsulas de arbol, triggers) no la cambia al caer.
+                if (EstabaEnLaMalla(colAntes)) SP.Core.NavMeshViva.Solicitar();
             }
             // Y por el mismo motivo, las coberturas que daba este obstaculo
             // ya no cubren de nada: sin reregistrar, la IA seguiria yendo a
@@ -267,6 +271,14 @@ namespace SP.Presentation
             SP.Core.PerfSec.F(S_CoNav, tC); SP.Core.PerfSec.F(S_CoTotal, tC0);
         }
         static readonly int S_CoAudio = SP.Core.PerfSec.Id("Collapse.Audio"), S_CoArbol = SP.Core.PerfSec.Id("Collapse.Arbol"), S_CoRomper = SP.Core.PerfSec.Id("Collapse.Romper+Debris"), S_CoHuerfanos = SP.Core.PerfSec.Id("Collapse.AdornosHuerfanos"), S_CoCascada = SP.Core.PerfSec.Id("Collapse.CascadaApoyos"), S_CoNav = SP.Core.PerfSec.Id("Collapse.Nav+Coberturas"), S_CoTotal = SP.Core.PerfSec.Id("Collapse.TOTAL");
+
+        public static bool EstabaEnLaMalla(Collider c)
+        {
+            if (c == null) return true;   // sin collider propio (puede tenerlo un hijo): ante la duda se rehace
+            if (c.isTrigger) return false;
+            var padre = c.transform.parent;
+            return padre == null || padre.name != "ArbolesColliders";   // NavMeshViva.IgnorarArboles
+        }
 
         // #62: "deberian explotar tambien los arboles de al lado". Una explosion que tira un arbol o un arbusto del terreno arrastra a los de su
         // alrededor (hasta RadioDeContagio); el contagio es de UN solo nivel (no encadena de arbol en arbol por todo el bosque).
@@ -390,7 +402,7 @@ namespace SP.Presentation
             EstaEncendido = false;
             if (IsCollapsed) return;
             var punto = transform.position + Vector3.up * baseScale.y * 0.5f;
-            SP.Combat.Projectile.ExplodeAt(punto, radioExplosion, danoExplosion, ownerId: -1, spareTeam: null);
+            SP.Combat.Projectile.ExplodeAt(punto, radioExplosion, danoExplosion, ownerId: -1, spareTeam: null, tipo: TipoDeExplosion.Barril);
             // La onda ya pudo derrumbar este mismo barril (las explosiones
             // ahora rompen obstaculos): no se derrumba dos veces.
             if (!IsCollapsed) Collapse();

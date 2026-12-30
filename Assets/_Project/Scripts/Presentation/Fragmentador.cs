@@ -192,7 +192,7 @@ namespace SP.Presentation
             if (root == null)
             {
                 pool.Clear();
-                root = new GameObject("FragmentosPool") { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild }.transform;
+                root = new GameObject("FragmentosPool").transform;   // muere con la escena (Tomar lo rehace)
             }
             int total = pool.Count;
             // Busqueda circular desde el ultimo libre usado (antes: RemoveAll con closure + barrido desde 0 por CADA pieza = basura y O(n^2) por rotura).
@@ -337,9 +337,16 @@ namespace SP.Presentation
             {
                 var l = pendientes.Peek();
                 LanzarDelLote(l);
-                if (l.Siguiente >= l.Cajas.Count) pendientes.Dequeue(); else break;
+                if (l.Siguiente >= l.Cajas.Count) { pendientes.Dequeue(); libres.Push(l.Cajas); } else break;
             }
         }
+
+        // Una granada en el bosque rompe cientos de objetos en un cuadro: cada uno armaba su lista de hasta 400 cajas y pedia 7 MB
+        // (medido en Operacion). Se corta sobre buffers fijos y la lista del lote (hasta 64) vuelve al monton cuando se lanzo entero.
+        const int MaxCortes = 400;
+        static readonly List<(Vector3 c, Vector3 s)> bufferCorte = new List<(Vector3 c, Vector3 s)>(MaxCortes);
+        static readonly float[] ladosDeCorte = new float[MaxCortes];
+        static readonly Stack<List<(Vector3 c, Vector3 s)>> libres = new Stack<List<(Vector3 c, Vector3 s)>>();
 
         static void LanzarDelLote(Lote L)
         {
@@ -414,14 +421,15 @@ namespace SP.Presentation
             int maxPiezas = piezas > 0 ? Mathf.Clamp(piezas * 2, 12, MaxPiezasPorRotura) : MaxPiezasPorRotura;
 
             // Corte recursivo en espacio local de la caja: siempre se parte el trozo mas grande por su eje mas largo, hasta que ninguno pase de MaxLadoDePieza.
-            var cajas = new List<(Vector3 c, Vector3 s)> { (Vector3.zero, tam) };
+            var corte = bufferCorte; var lados = ladosDeCorte;
+            corte.Clear(); corte.Add((Vector3.zero, tam)); lados[0] = Mathf.Max(tam.x, tam.y, tam.z);
             int guardia = 0;
-            while (cajas.Count < 400 && guardia++ < 800)
+            while (corte.Count < MaxCortes && guardia++ < 800)
             {
                 int mayor = 0; float lado = -1f;
-                for (int i = 0; i < cajas.Count; i++) { float m = Mathf.Max(cajas[i].s.x, cajas[i].s.y, cajas[i].s.z); if (m > lado) { lado = m; mayor = i; } }
+                for (int i = 0, total = corte.Count; i < total; i++) if (lados[i] > lado) { lado = lados[i]; mayor = i; }
                 if (lado <= MaxLadoDePieza) break;
-                var (c, s) = cajas[mayor];
+                var (c, s) = corte[mayor];
                 int eje = s.x >= s.y && s.x >= s.z ? 0 : (s.y >= s.z ? 1 : 2);
                 float t = Random.Range(0.38f, 0.62f);
                 float largo = s[eje];
@@ -429,13 +437,14 @@ namespace SP.Presentation
                 var s2 = s; s2[eje] = largo * (1f - t);
                 var c1 = c; c1[eje] = c[eje] - largo * 0.5f + s1[eje] * 0.5f;
                 var c2 = c; c2[eje] = c[eje] + largo * 0.5f - s2[eje] * 0.5f;
-                cajas[mayor] = (c1, s1); cajas.Add((c2, s2));
+                lados[mayor] = Mathf.Max(s1.x, s1.y, s1.z); lados[corte.Count] = Mathf.Max(s2.x, s2.y, s2.z);
+                corte[mayor] = (c1, s1); corte.Add((c2, s2));
             }
-            if (cajas.Count > maxPiezas)
-            {
-                for (int i = 0; i < maxPiezas; i++) { int j = Random.Range(i, cajas.Count); var tmp = cajas[i]; cajas[i] = cajas[j]; cajas[j] = tmp; }
-                cajas.RemoveRange(maxPiezas, cajas.Count - maxPiezas);
-            }
+            if (corte.Count > maxPiezas)
+                for (int i = 0; i < maxPiezas; i++) { int j = Random.Range(i, corte.Count); var tmp = corte[i]; corte[i] = corte[j]; corte[j] = tmp; }
+            var cajas = libres.Count > 0 ? libres.Pop() : new List<(Vector3 c, Vector3 s)>(MaxPiezasPorRotura);
+            cajas.Clear();
+            for (int i = 0, total = Mathf.Min(corte.Count, maxPiezas); i < total; i++) cajas.Add(corte[i]);
 
             float diametro = Mathf.Max(tam.x, Mathf.Max(tam.y, tam.z));
             var lote = new Lote
@@ -453,7 +462,7 @@ namespace SP.Presentation
                 pendientes.Enqueue(lote);   // el resto sale en los proximos frames (Bombear)
                 // Si lo pendiente ya supera el cupo, las piezas mas viejas de la cola se reciclarian apenas se lancen: se descartan (ya son polvo).
                 while (pendientes.Count > 1 && PendientesDeLanzar > Cupo)
-                { var viejo = pendientes.Dequeue(); PiezasDescartadasPorCupo += viejo.Cajas.Count - viejo.Siguiente; }
+                { var viejo = pendientes.Dequeue(); PiezasDescartadasPorCupo += viejo.Cajas.Count - viejo.Siguiente; libres.Push(viejo.Cajas); }
             }
 
             // Polvo del derrumbe: una nube en el centro y dos voluta en la base.
@@ -462,6 +471,7 @@ namespace SP.Presentation
             SpriteFx.Lanzar("smoke_04", centro, polvo, pol * 0.5f, pol * 1.7f, 1.4f, Random.Range(-25f, 25f), Vector3.up * 0.6f, 0.5f, 1);
             SpriteFx.Lanzar("smoke_02", centro + Vector3.down * tam.y * 0.4f, polvo, pol * 0.4f, pol * 1.4f, 1.1f, Random.Range(-25f, 25f), Vector3.up * 0.3f, 0.5f, 1);
             SP.Core.PerfSec.F(S_FragPolvo, tpo);
+            if (lote.Siguiente >= cajas.Count) libres.Push(cajas);
             return n;
         }
     }

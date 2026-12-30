@@ -361,15 +361,15 @@ namespace SP.Player
                         if (sub == MenuDeOrdenes.SubSuprimir)
                         {
                             foreach (var s in todos) if (s.Brain != null) s.Brain.OrdenSuprimir(puntoTactico);
-                            Avisar("FUEGO DE SUPRESION");
+                            AvisarDeCombate("FUEGO DE SUPRESION");
                             GameLog.Line($"Radial: {todos.Count} aliados suprimen {puntoTactico}");
                             return true;
                         }
                         // GRANADA: la lanza el aliado mas cercano al punto que tenga y alcance
                         todos.Sort((a, b) => (a.transform.position - puntoTactico).sqrMagnitude.CompareTo((b.transform.position - puntoTactico).sqrMagnitude));
                         foreach (var s in todos)
-                            if (s.Brain != null && s.Brain.OrdenLanzarGranada(puntoTactico)) { Avisar(s.DisplayName.ToUpperInvariant() + ": GRANADA!"); return true; }
-                        RejectOrder("NADIE TIENE GRANADAS O NO ALCANZA");
+                            if (s.Brain != null && s.Brain.OrdenLanzarGranada(puntoTactico)) { AvisarDeCombate(s.DisplayName.ToUpperInvariant() + ": GRANADA!"); return true; }
+                        RejectOrder(SP.Presentation.Subtitulos.AvisoDeCombate("NADIE TIENE GRANADAS O NO ALCANZA"));
                         return false;
                     }
                     if (objetivo == null || dest.Count == 0) { RejectOrder(dest.Count == 0 ? (sub <= 0 ? "NADIE A QUIEN ORDENAR" : quien) : "NO HAY A QUIEN ATACAR"); return false; }
@@ -537,7 +537,7 @@ namespace SP.Player
                 {
                     if (v == null || v.OccupantCount == 0) { RejectOrder("NADIE EN EL TANQUE"); return false; }
                     foreach (var o in new List<Soldier>(v.Occupants))
-                        if (o != yo) v.Dismount(o);
+                        if (o != yo && !SP.Red.CampanaEnRed.EsDeOtroJugador(o)) v.Dismount(o);
                     Avisar("TODOS ABAJO");
                     GameLog.Line("Radial: bajar todos del tanque");
                     return true;
@@ -728,7 +728,7 @@ namespace SP.Player
 
             if (sub == 1) // YO DEMUELO
             {
-                if (yo == null || yo.Role != RoleType.Assault) { RejectOrder("SOLO EL ASALTO DEMUELE"); return false; }
+                if (!SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault)) { RejectOrder("SOLO EL ASALTO DEMUELE"); return false; }
                 if (!yo.TryGetComponent<DemoledorAsalto>(out var d)) d = yo.gameObject.AddComponent<DemoledorAsalto>();
                 if (!d.IniciarComoJugador(marcador, out motivo)) { RejectOrder(motivo); return false; }
                 Avisar("QUEDATE QUIETO Y AGACHADO");
@@ -738,12 +738,18 @@ namespace SP.Player
             // ASALTO DEMUELE: el soldado de asalto libre va, se agacha 4 s y lo vuela.
             Soldier asalto = null;
             foreach (var s in DestinatariosDeOrden())
-                if (s.Role == RoleType.Assault) { asalto = s; break; }
-            if (asalto == null) { RejectOrder(yo != null && yo.Role == RoleType.Assault ? "VOS SOS EL ASALTO: USA YO DEMUELO" : "NO HAY UN ASALTO LIBRE"); return false; }
+                if (SP.Interaction.RolRequerido.Cumple(s, RoleType.Assault)) { asalto = s; break; }
+            if (asalto == null) { RejectOrder(yo != null && yo.Role == RoleType.Assault ? "VOS SOS EL ASALTO: USÁ YO DEMUELO" : "NO HAY UN ASALTO LIBRE"); return false; }
             if (!asalto.TryGetComponent<DemoledorAsalto>(out var dem)) dem = asalto.gameObject.AddComponent<DemoledorAsalto>();
             if (!dem.IniciarComoAliado(marcador, out motivo)) { RejectOrder(motivo); return false; }
             Avisar(asalto.DisplayName.ToUpperInvariant() + " VA A DEMOLER");
             return true;
+        }
+
+        void AvisarDeCombate(string texto)
+        {
+            var visible = SP.Presentation.Subtitulos.AvisoDeCombate(texto);
+            if (visible != null) Avisar(visible);
         }
 
         void Avisar(string texto)

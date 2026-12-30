@@ -304,13 +304,61 @@ namespace SP.Presentation
         // cada frame, asi que devolverlo a 1 en la linea siguiente borra el
         // efecto antes de que suene una sola muestra. Ese bug ya existio en
         // este proyecto (ver GenericSfx.PlayOneShot2D y CubeFxReactor).
-        public static float NextPitch() => Random.Range(MinPitch, MaxPitch);
+        // Azar propio: los sonidos se espacian por reloj real y gastaban el azar del juego, que asi no se repetia con la misma semilla.
+        public static readonly System.Random AzarDeSonido = new System.Random();
+        public static float NextPitch() => Mathf.Lerp(MinPitch, MaxPitch, (float)AzarDeSonido.NextDouble());
 
         // ------------------------------------------------------------------
         // Item 189: limite de voces
         // ------------------------------------------------------------------
 
         public const int Voice3DBudget = 24;
+
+        // A1 (auditoria): margen fijo de -3 dB en el canal Sfx (la suma de 24 voces recortaba) y tope de voces por tipo.
+        public const float MargenDeSfx = 0.708f;
+        public const int TopeDeExplosiones = 3, TopeDeCanones = 2, TopeDeDisparos = 6, TopeDeImpactos = 4;
+        enum GrupoDeVoz { Libre, Explosion, Canon, Disparo, Impacto }
+        readonly GrupoDeVoz[] grupos = new GrupoDeVoz[Voice3DBudget];
+        GrupoDeVoz grupoPedido;
+
+        static GrupoDeVoz GrupoDe(SfxKind kind)
+        {
+            switch (kind)
+            {
+                case SfxKind.Explosion:
+                case SfxKind.ImpactoPesado:
+                case SfxKind.DestruccionVehiculo: return GrupoDeVoz.Explosion;
+                case SfxKind.CannonBody:
+                case SfxKind.TankFire: return GrupoDeVoz.Canon;
+                case SfxKind.ImpactMetal:
+                case SfxKind.ImpactDirt:
+                case SfxKind.ImpactStone:
+                case SfxKind.BalaImpacto:
+                case SfxKind.Hit: return GrupoDeVoz.Impacto;
+                case SfxKind.Shoot:
+                case SfxKind.CannonCrack: return GrupoDeVoz.Disparo;
+                default: return GrupoDeVoz.Libre;
+            }
+        }
+
+        static int TopeDe(GrupoDeVoz g)
+            => g == GrupoDeVoz.Explosion ? TopeDeExplosiones : g == GrupoDeVoz.Canon ? TopeDeCanones : g == GrupoDeVoz.Disparo ? TopeDeDisparos
+             : g == GrupoDeVoz.Impacto ? TopeDeImpactos : Voice3DBudget;
+
+        // Con el tipo lleno se pisa la menos audible DE ESE TIPO; si la nueva se oye menos, no suena (-1). -2: hay lugar en el tipo.
+        int VictimaDelGrupo(GrupoDeVoz g, float audibility, float now)
+        {
+            if (g == GrupoDeVoz.Libre) return -2;
+            int n = 0, peor = -1;
+            for (int i = 0; i < Voice3DBudget; i++)
+            {
+                if (grupos[i] != g || IsIdle(voices3D[i], now)) continue;
+                n++;
+                if (peor < 0 || voices3D[i].Audibility < voices3D[peor].Audibility) peor = i;
+            }
+            if (n < TopeDe(g)) return -2;
+            return audibility > voices3D[peor].Audibility ? peor : -1;
+        }
         public const int Voice2DBudget = 6;
 
         // Una voz esta disponible si nunca se uso o si su clip ya termino.
@@ -509,12 +557,23 @@ namespace SP.Presentation
         // Reloj
         // ------------------------------------------------------------------
 
-        // unscaledTime y NO Time.time: la pausa pone Time.timeScale en 0 y
-        // la camara lenta de la ultima baja (KillFeedbackDirector) lo pone
-        // en 0.25, pero el audio NO sigue al timeScale -- un clip de 0.2 s
-        // sigue durando 0.2 s reales. Con Time.time una voz lanzada antes de
-        // pausar no vencia NUNCA y el pool se quedaba sin voces para siempre.
-        static float Now => Time.unscaledTime;
+        // NO es Time.time (la pausa y la camara lenta paran o estiran timeScale y el audio no lo sigue) ni unscaledTime a secas:
+        // en la grabacion cuadro a cuadro el juego corre mas lento que el reloj real y el audio avanza captureDeltaTime por cuadro.
+        // Las voces 3D se frenan con AudioListener.pause; las 2D (ignoreListenerPause) siguen.
+        static float relojDeMundo, relojDeInterfaz;
+        static int cuadroDelReloj = -1;
+
+        static void AvanzarReloj()
+        {
+            if (cuadroDelReloj == Time.frameCount) return;
+            cuadroDelReloj = Time.frameCount;
+            float dt = Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+            relojDeInterfaz += dt;
+            if (!AudioListener.pause) relojDeMundo += dt;
+        }
+
+        static float Now { get { AvanzarReloj(); return relojDeMundo; } }
+        static float NowUi { get { AvanzarReloj(); return relojDeInterfaz; } }
 
         // ------------------------------------------------------------------
         // Reproduccion
@@ -522,11 +581,13 @@ namespace SP.Presentation
 
         public void Play(SfxKind kind, Vector3 position, float volume, float priority)
         {
+            grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
         public void Play(SfxKind kind, Vector3 position, float volume)
         {
+            grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, 1f, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
@@ -553,7 +614,10 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
+            var grupo = grupoPedido != GrupoDeVoz.Libre ? grupoPedido
+                      : perfil.max == PerfilEspacial.Disparo.max && perfil.min == PerfilEspacial.Disparo.min ? GrupoDeVoz.Disparo : GrupoDeVoz.Libre;
+            grupoPedido = GrupoDeVoz.Libre;
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
             // Canal en silencio: se sale ANTES de tocar el pool. Ocupar una
             // voz con algo que nadie va a oir seria robarsela a un sonido
             // audible. No cuenta como descarte por falta de voz.
@@ -564,7 +628,8 @@ namespace SP.Presentation
             if (audibility <= 0f) return false;   // ya esta fuera de rango
 
             float now = Now;
-            int slot = SelectVictim(voices3D, audibility, now);
+            int delGrupo = VictimaDelGrupo(grupo, audibility, now);
+            int slot = delGrupo == -2 ? SelectVictim(voices3D, audibility, now) : delGrupo;
             if (slot < 0)
             {
                 DroppedCount++;
@@ -580,11 +645,13 @@ namespace SP.Presentation
             if (lp != null) lp.cutoffFrequency = tapado ? Mathf.Min(corte, OclusionCorte) : corte;
 
             src.transform.position = position;
+            grupos[slot] = grupo;
             src.clip = clip;
             src.volume = tapado ? finalVolume * OclusionVolumen : finalVolume;
             UltimoSonidoTapado = tapado;
             // Perfil espacial: se reescribe en cada reproduccion (la voz es del pool y la usa cualquiera).
             src.spatialBlend = 1f;
+            src.ignoreListenerVolume = !LeAfectaLaSordera(channel) || (perfil.max == PerfilEspacial.Voz.max && perfil.min == PerfilEspacial.Voz.min);
             src.rolloffMode = perfil.rolloff;
             src.minDistance = perfil.min;
             src.maxDistance = perfil.max;
@@ -606,6 +673,9 @@ namespace SP.Presentation
             return true;
         }
 
+        // La sordera baja AudioListener.volume: la interfaz y las voces no la sufren (ignoreListenerVolume).
+        public static bool LeAfectaLaSordera(SfxChannel c) => c != SfxChannel.Ui && c != SfxChannel.Voice;
+
         // Voz 2D: interfaz y ambiente. Sin posicion, sin filtro y sin
         // atenuacion, asi que la audibilidad es solo volumen por prioridad.
         public bool PlayFlat(AudioClip clip, SfxChannel channel, float volume, float priority, float pitch = 0f)
@@ -615,13 +685,13 @@ namespace SP.Presentation
 
             EnsureVoices();
 
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip));
+            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
             if (finalVolume <= 0f) return false;
 
             float audibility = volume * Mathf.Max(0f, priority);
             if (audibility <= 0f) return false;
 
-            float now = Now;
+            float now = NowUi;
             int slot = SelectVictim(voices2D, audibility, now);
             if (slot < 0)
             {
@@ -634,6 +704,7 @@ namespace SP.Presentation
 
             src.clip = clip;
             src.volume = finalVolume;
+            src.ignoreListenerVolume = !LeAfectaLaSordera(channel);
             src.priority = Mathf.Clamp(255 - Mathf.RoundToInt(Mathf.Clamp01(priority) * 255f), 0, 255);
 
             float tono = pitch > 0f ? pitch : NextPitch();
@@ -663,10 +734,18 @@ namespace SP.Presentation
         // Sin perfil explicito, cada SfxKind hereda el suyo (PerfilEspacial.Para): voces 3-60 log, disparos 5-120 log,
         // explosiones 8-220 log, el resto el lineal 5-90 de siempre.
         public static bool PlayAt(SfxKind kind, Vector3 position, float volume, float priority = 1f)
-            => Instance != null && Instance.PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, PerfilEspacial.Para(kind));
+            => Instance != null && Instance.PlayDeTipo(kind, position, volume, priority, PerfilEspacial.Para(kind), 0f);
 
         public static bool PlayAt(SfxKind kind, Vector3 position, float volume, float priority, PerfilEspacial perfil, float pitch = 0f)
-            => Instance != null && Instance.PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, perfil, pitch);
+            => Instance != null && Instance.PlayDeTipo(kind, position, volume, priority, perfil, pitch);
+
+        bool PlayDeTipo(SfxKind kind, Vector3 position, float volume, float priority, PerfilEspacial perfil, float pitch)
+        {
+            grupoPedido = GrupoDe(kind);
+            bool sono = PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, perfil, pitch);
+            grupoPedido = GrupoDeVoz.Libre;
+            return sono;
+        }
 
         public static bool PlayClipAt(AudioClip clip, Vector3 position, float volume, float priority = 1f)
             => Instance != null && Instance.PlayClip(clip, position, volume, priority);
@@ -714,7 +793,12 @@ namespace SP.Presentation
             // El AudioListener vive en la camara principal (CamaraPrincipal.Actual, con cache). Sin camara no se barre
             // la escena buscando un listener: seria un barrido por disparo con cincuenta soldados.
             var cam = SP.Core.CamaraPrincipal.Actual;
-            if (cam != null) { listenerTf = cam.transform; return listenerTf; }
+            if (cam != null)
+            {
+                listenerTf = cam.transform;
+                LimitadorDeMezcla.PonerEn(cam.gameObject);
+                return listenerTf;
+            }
             return listenerTf;
         }
 
@@ -730,7 +814,7 @@ namespace SP.Presentation
         {
             float now = Now;
             ReapExpired(voices3D, now);
-            ReapExpired(voices2D, now);
+            ReapExpired(voices2D, NowUi);
         }
 
         static void ReapExpired(VoiceState[] voices, float now)
@@ -773,11 +857,11 @@ namespace SP.Presentation
         // ActiveVoiceCount es siempre VoiceCount.
         public int VoiceCount => Voice3DBudget + Voice2DBudget;
 
-        public int FreeVoiceCount => CountIdle(voices3D, Voice3DBudget, Now) + CountIdle(voices2D, Voice2DBudget, Now);
+        public int FreeVoiceCount => CountIdle(voices3D, Voice3DBudget, Now) + CountIdle(voices2D, Voice2DBudget, NowUi);
         public int ActiveVoiceCount => VoiceCount - FreeVoiceCount;
 
         public int Active3DVoiceCount => Voice3DBudget - CountIdle(voices3D, Voice3DBudget, Now);
-        public int Active2DVoiceCount => Voice2DBudget - CountIdle(voices2D, Voice2DBudget, Now);
+        public int Active2DVoiceCount => Voice2DBudget - CountIdle(voices2D, Voice2DBudget, NowUi);
 
         static int CountIdle(VoiceState[] voices, int budget, float now)
         {

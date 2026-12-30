@@ -46,7 +46,9 @@ namespace SP.Combat
         // geometrias". El cubo NO desaparece: sigue siendo el pivote que
         // ArmaEnLaMano cuelga de la mano y del que Muzzle saca su posicion
         // (ver ApplyWeaponVisualModel) -- solo se apaga su Renderer.
-        GameObject visualModelInstance;
+        // La reserva de soldados no los vuelve a la foto: el modelo colgado y de que molde salio van juntos.
+        [SP.Tropa.SeConserva] GameObject visualModelInstance;
+        [SP.Tropa.SeConserva] GameObject moldeDelModelo;
 
         Soldier owner;
         float cooldownTimer;
@@ -433,6 +435,10 @@ namespace SP.Combat
             // (HeadlessTestRunner prueba equipar las 3 armas una tras otra
             // sobre el mismo soldado), asi que cada cambio de arma dejaba
             // un "RealModel" viejo acumulado en vez de reemplazarlo.
+            // El mismo modelo ya colgado: rehacerlo en cada equipo pedia memoria.
+            if (visualModelInstance != null && ReferenceEquals(moldeDelModelo, prefab)) return;
+            moldeDelModelo = prefab;
+
             if (visualModelInstance != null)
             {
                 if (Application.isPlaying) Destroy(visualModelInstance);
@@ -604,7 +610,7 @@ namespace SP.Combat
         public bool TryMelee()
         {
             if (owner == null) Bootstrap();
-            if (owner == null || knifeCooldownTimer > 0f) return false;
+            if (owner == null || knifeCooldownTimer > 0f || Trabada) return false;
             knifeCooldownTimer = KnifeCooldown;
 
             var best = BuscarObjetivoDeCuchillo();
@@ -734,7 +740,7 @@ namespace SP.Combat
                 var m = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                 if (m == null || m.IsCollapsed || m.SoloExplosiones) continue;
                 if (SP.Presentation.DestructibilidadDelNivel.PorDiseno(c) != null) continue;
-                var to = c.ClosestPoint(owner.transform.position + Vector3.up) - owner.transform.position; to.y = 0f;
+                var to = c.PuntoMasCercano(owner.transform.position + Vector3.up) - owner.transform.position; to.y = 0f;
                 float d = to.magnitude;
                 if (d > KnifeRange) continue;
                 if (d > 0.3f && Vector3.Angle(owner.transform.forward, to) > KnifeArcDeg) continue;
@@ -749,9 +755,10 @@ namespace SP.Combat
         void ApplyWeaponVisualColor(Color color)
         {
             if (WeaponVisualRenderer == null) return;
-            if (WeaponVisualRenderer.sharedMaterial == null)
-                WeaponVisualRenderer.sharedMaterial = SP.Presentation.SafeMaterial.Create(Color.white);
-            WeaponVisualRenderer.sharedMaterial.color = color;
+            var actual = WeaponVisualRenderer.sharedMaterial;
+            if (actual == null || SP.Presentation.SafeMaterial.EsCompartido(actual))
+                WeaponVisualRenderer.sharedMaterial = SP.Presentation.SafeMaterial.Compartido(color);
+            else actual.color = color;   // material propio de la escena o del prefab: se pinta como siempre
         }
 
         public void Tick(float dt)
@@ -794,6 +801,9 @@ namespace SP.Combat
             }
         }
 
+        // Para la ocultacion: el que acaba de tirar se delata.
+        public float TiempoDelUltimoDisparo { get; private set; } = -100f;
+
         // dispersionMinima (grados): piso de dispersion para la IA (Ronda 11); 0 = solo la del arma. Se atenua igual por el rol (francotirador).
         public bool TryFire(Vector3 origin, Vector3 direction) => TryFire(origin, direction, 0f);
 
@@ -803,9 +813,9 @@ namespace SP.Combat
         public bool TryFire(Vector3 origin, Vector3 direction, float dispersionMinima, Vector3? bocaForzada)
         {
             if (owner == null) Bootstrap();
-            if (IsReloading || cooldownTimer > 0f || owner == null) return false;
+            if (IsReloading || cooldownTimer > 0f || owner == null || Trabada) return false;
             // Regla dura: un soldado ENEMIGO dentro de un arbusto o del bosque no dispara nunca (ver Vegetacion).
-            if (owner.Team == SP.Combat.TeamId.Enemy && Vegetacion.Dentro(owner.transform.position)) return false;
+            if (Bandos.ComoRival(owner.Team) && Vegetacion.Dentro(owner.transform.position)) return false;
             // Ronda 13 (punto 11): 20 soldados de mision (tripulaciones de tanque enemigo, fortines, patrullas) quedaban con el pool
             // sin cablear en la escena y NUNCA disparaban. Se autocura igual que TurretWeapon: un unico ProjectilePool por escena.
             if (pool == null) pool = ProjectilePool.Activo;
@@ -825,15 +835,41 @@ namespace SP.Combat
             float dispersionTiro = Mathf.Max(SpreadDegEfectivo, dispersionMinima * MultiplicadorRol);
             // WP8 (#078): el enemigo que le tira a alguien que un reflector esta alumbrando apunta mejor (x0,75 de dispersion).
             if (owner.Team == SP.Combat.TeamId.Enemy) dispersionTiro *= SP.Operacion.ReflectorVigia.FactorDeDispersionContraIluminado(owner.transform.position, direction);
+            // Oficial Inhibidor vivo a menos de 15 m: los suyos apuntan mejor.
+            if (owner.Team == SP.Combat.TeamId.Enemy) dispersionTiro *= SP.Enemigos.EnemigoOficial.FactorDeDispersion(owner.transform.position);
+            // D6: bajo supresion (o el lavado de un rotor) se apunta peor y se dispara mas lento.
+            float supresion = SP.Efectos.InfluenciaDeCampo.FactorDeCombate(owner.transform.position);
+            if (supresion < 1f) dispersionTiro = Mathf.Max(dispersionTiro, 1f) / supresion;
+            dispersionTiro *= SP.Tropa.Tipos.ObrasDeTropa.FactorDeDispersion(owner);   // abanderado, telemetro, supresion: 1 si nadie lo afecta
             var spreadDir = ApplySpread(direction, dispersionTiro);
             spreadDeg = Mathf.Min(MaxSpreadDeg, spreadDeg + SpreadGrowthPerShot * Mathf.Lerp(1f, CrecimientoApuntando, Apuntado01));
 
             var spawnPos = bocaForzada ?? (Muzzle != null ? Muzzle.position : origin);
             var espec = WeaponCatalog.Get(CurrentWeaponKind);
+            UltimaBoca = spawnPos; UltimaDireccion = spreadDir;
             LanzarSegunEspec(espec, spawnPos, spreadDir);
-            cooldownTimer = fireCooldown;
+            cooldownTimer = fireCooldown / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
+            TiempoDelUltimoDisparo = Time.time;
+            EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
+            return true;
+        }
+
+        // Por donde salio el ultimo tiro: lo que viaja por la red.
+        [System.NonSerialized] public bool Trabada;   // manos ocupadas o inmovilizado: ni dispara ni acuchilla
+        public Vector3 UltimaBoca { get; private set; }
+        public Vector3 UltimaDireccion { get; private set; } = Vector3.forward;
+
+        // En red: un tiro que ya decidio otra maquina. Sale por la misma ruta que el propio, sin mirar enfriamiento, municion ni dispersion.
+        public bool DispararReplicado(Vector3? boca, Vector3 direccion)
+        {
+            if (owner == null) Bootstrap();
+            if (pool == null) pool = ProjectilePool.Activo;
+            if (owner == null || pool == null) return false;
+            UltimaBoca = boca ?? (Muzzle != null ? Muzzle.position : transform.position); UltimaDireccion = direccion;
+            LanzarSegunEspec(WeaponCatalog.Get(CurrentWeaponKind), UltimaBoca, direccion);
+            TiempoDelUltimoDisparo = Time.time;
             EventBus.Instance.Publish(new ShotFiredEvent(owner.Id));
             return true;
         }
@@ -845,17 +881,17 @@ namespace SP.Combat
             {
                 // Escopeta: un cono de perdigones por disparo.
                 for (int p = 0; p < espec.Pellets; p++)
-                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, damage, projectileColor);
+                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
             }
             else if (espec.ExplosionRadius > 0f)
             {
                 // Lanzacohetes: proyectil lento con explosion de area. El multiplicador contra vehiculos (2,5) solo lo aplica el bando del jugador:
                 // asi los cohetes del pesado enemigo no pegan de golpe 2,5 veces mas fuerte al tanque propio.
-                float mVeh = owner.Team == TeamId.Player ? espec.MultiplicadorVsVehiculo : 1f;
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh);
+                float mVeh = owner.Team == TeamId.Player && !Projectile.BandosIguales ? espec.MultiplicadorVsVehiculo : 1f;
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh)?.PonerEstilo(WeaponKind.Rocket);
             }
             else
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor);
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
         }
 
         // Ronda 13 (T2): ayudante de PRUEBAS. Dispara 'espec' por la misma ruta que el arma real (LanzarSegunEspec), sin gastar municion ni

@@ -132,7 +132,7 @@ namespace SP.Presentation
         // que aparezca la pantalla final: dejar el tiempo alterado ahi
         // rompe la UI de victoria (que corre en timeScale 0).
         public const float SlowMotionScale = 0.25f;
-        public const float SlowMotionSeconds = 0.9f;
+        public const float SlowMotionSeconds = 0.55f;   // MDA: antes 0,9
         public bool SlowMotionActive { get; private set; }
 
         void TrySlowMotionOnLastKill()
@@ -146,7 +146,7 @@ namespace SP.Presentation
         IEnumerator SlowMotionRoutine()
         {
             SlowMotionActive = true;
-            Time.timeScale = SlowMotionScale;
+            SP.Core.RelojDeJuego.PedirEscala(SlowMotionScale);
 
             // Item 197: "silencio tactico". La camara lenta sola cambia la
             // imagen pero no el oido, y el climax se seguia escuchando
@@ -180,7 +180,7 @@ namespace SP.Presentation
             if (!SlowMotionActive) return;
             SlowMotionActive = false;
             if (Outcome != null && Outcome.IsShowing) return;
-            if (Mathf.Approximately(Time.timeScale, SlowMotionScale)) Time.timeScale = 1f;
+            if (Mathf.Approximately(Time.timeScale, SlowMotionScale)) SP.Core.RelojDeJuego.PedirEscala(1f);
         }
 
         // Texto ya agrupado para el feed, en vez de una linea por baja.

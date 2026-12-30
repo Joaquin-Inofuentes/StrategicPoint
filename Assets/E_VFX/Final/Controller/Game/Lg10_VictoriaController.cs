@@ -20,9 +20,6 @@ namespace DaVinci.VFXFinal.Controller.Game
     /// </summary>
     public sealed class Lg10_VictoriaController : ControllerBase
     {
-        /// <summary>Misión del tramo Bosque de la Operación (<c>MissionIds.OperationForest</c>): su cierre también festeja.</summary>
-        private const int ForestMissionId = 1;
-
         private readonly IScheduler _scheduler;
         private readonly Lg10_VictoriaControllerSettings _settings;
         private readonly List<IScheduledCall> _pending = new List<IScheduledCall>();
@@ -39,7 +36,6 @@ namespace DaVinci.VFXFinal.Controller.Game
             On<ObjectiveActivated>(OnObjectiveActivated);
             On<ObjectiveCompleted>(OnObjectiveCompleted);
             On<GameWon>(OnGameWon);
-            On<MissionCompleted>(OnMissionCompleted);
         }
 
         /// <summary>Ajustes efectivos (ya saneados).</summary>
@@ -108,14 +104,6 @@ namespace DaVinci.VFXFinal.Controller.Game
             }
 
             Finale(position, fact.TotalScore);
-        }
-
-        private void OnMissionCompleted(in MissionCompleted fact)
-        {
-            if (fact.MissionId == ForestMissionId && _hasObjective)
-            {
-                Finale(_lastObjective, fact.Score);
-            }
         }
 
         private void Finale(Vector3 position, int score)

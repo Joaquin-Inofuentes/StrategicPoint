@@ -12,13 +12,13 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `ResetIdCounterForTests` | static | `void` | — | 26 |
-| `SetRole` |  | `void` | `RoleType r` | 55 |
-| `SetBodyVisible` |  | `void` | `bool visible` | 85 |
-| `SetBodyVisible` |  | `void` | `bool visible, bool conservarArma` | 93 |
-| `Configure` |  | `void` | `string name, TeamId t, RoleType r, int max` | 119 |
-| `Bootstrap` |  | `void` | — | 132 |
+| `SetRole` |  | `void` | `RoleType r` | 71 |
+| `SetBodyVisible` |  | `void` | `bool visible` | 101 |
+| `SetBodyVisible` |  | `void` | `bool visible, bool conservarArma` | 109 |
+| `Configure` |  | `void` | `string name, TeamId t, RoleType r, int max` | 135 |
+| `Bootstrap` |  | `void` | — | 148 |
 
-**Propiedades:** `Id`, `DisplayName`, `Team`, `Role`, `ClassName`, `ClassNameTitulo`, `Health`, `Motor`, `Weapon`, `Brain`
+**Propiedades:** `ConservaSuscripciones`, `Id`, `DisplayName`, `Team`, `Role`, `ClassName`, `ClassNameTitulo`, `Health`, `Motor`, `Weapon`, `Brain`
 
 ## `Assets/_Project/Scripts/Actors/SoldierClasses.cs`
 
@@ -28,8 +28,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Para` | static | `Def` | `Soldier s` | 51 |
-| `NombreDe` | static | `string` | `Soldier s` | 72 |
+| `Para` | static | `Def` | `Soldier s` | 79 |
+| `NombreDe` | static | `string` | `Soldier s` | 113 |
 
 ## `Assets/_Project/Scripts/Actors/SoldierLook.cs`
 
@@ -39,7 +39,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Aplicar` |  | `void` | — | 23 |
+| `Aplicar` |  | `void` | — | 31 |
 
 **Propiedades:** `Aplicado`, `Clase`, `MaterialInsignia`, `PaletaDeEscudero`, `ColorDeCubosEscudero`, `ColorDePlacaEscudero`, `EmisionDePlacaEscudero`, `ColorDeChevronEscudero`, `MaterialDelEscuderoActual`
 
@@ -57,15 +57,212 @@
 | `IniciarTrepaVertical` |  | `bool` | `Vector3 hasta, float segundos` | 144 |
 | `ResetMotionState` |  | `void` | — | 207 |
 | `DanioDeCaida` | static | `int` | `float metros` | 236 |
-| `TickVertical` |  | `void` | `float dt` | 265 |
-| `SetCrouching` |  | `void` | `bool agachado` | 364 |
-| `Move` |  | `void` | `Vector3 worldDirection, float dt` | 386 |
-| `RevisarBordeParaPrueba` |  | `void` | `float dt` | 395 |
-| `RotateYaw` |  | `void` | `float yawDeltaDegrees` | 397 |
-| `LookTowards` |  | `void` | `Vector3 worldPoint, float dt` | 402 |
-| `MoveTowards` |  | `bool` | `Vector3 worldPoint, float arriveThreshold, float dt` | 412 |
+| `TickVertical` |  | `void` | `float dt` | 267 |
+| `SetCrouching` |  | `void` | `bool agachado` | 368 |
+| `Move` |  | `void` | `Vector3 worldDirection, float dt` | 390 |
+| `RevisarBordeParaPrueba` |  | `void` | `float dt` | 417 |
+| `RotateYaw` |  | `void` | `float yawDeltaDegrees` | 419 |
+| `LookTowards` |  | `void` | `Vector3 worldPoint, float dt` | 424 |
+| `MoveTowards` |  | `bool` | `Vector3 worldPoint, float arriveThreshold, float dt` | 434 |
 
 **Propiedades:** `IsJumping`, `Atado`, `MoveSpeed`, `Corriendo`, `Vaulting`, `UltimoMotivoDeTrepa`, `UltimaCaidaMetros`, `UltimoDanioDeCaida`, `IsCrouching`, `EyeHeightDrop`, `EyeHeightDropSuave`
+
+## `Assets/_Project/Scripts/Adaptativa/Adaptacion.cs`
+
+**Tipos:** `class Adaptacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `OlvidarAjuste` | static | `void` | — | 18 |
+| `EntreEncuentros` | static | `void` | — | 34 |
+| `Reiniciar` | static | `void` | — | 35 |
+| `Escalar` | static | `int` | `int cantidad` | 57 |
+| `Evaluar` | static | `bool` | `string modo, in Muestra m` | 60 |
+
+**Propiedades:** `Activada`, `Rige`, `Actual`, `Desempeno`, `Dano`, `Cantidad`, `Agresividad`, `Punteria`, `Ayuda`, `Carpeta`
+
+## `Assets/_Project/Scripts/Adaptativa/Editor/CalibracionDeEncuentros.cs`
+
+**Tipos:** `class CalibracionDeEncuentros`, `class Bot`, `class Corrida`, `class Soldado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 80 |
+
+## `Assets/_Project/Scripts/Adaptativa/Editor/ChecksCoherencia.Adaptativa.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class JugadorSimulado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Jugar` |  | `Muestra` | `Factores f` | 20 |
+
+## `Assets/_Project/Scripts/Adaptativa/Editor/ChecksCoherencia.AdaptativaBots.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class HabilidadDeBot`, `class ResultadoDeBot`, `class Vigia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mirar` |  | `void` | `float tiempo` | 100 |
+
+**Propiedades:** `MayorPorMinuto`
+
+## `Assets/_Project/Scripts/Adaptativa/Editor/ChecksCoherencia.AdaptativaModos.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class Escaramuza`, `class PartidaFalsa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Paso` |  | `void` | `MedidorDeDesempeno m, float dt` | 123 |
+| `Dispose` |  | `void` | — | 136 |
+| `Leer` |  | `bool` | `out Lectura lectura` | 375 |
+
+**Propiedades:** `Modo`
+
+## `Assets/_Project/Scripts/Adaptativa/Editor/ChecksCoherencia.AdaptativaSemillas.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirCambioDeJugador` | static | `void` | — | 14 |
+
+## `Assets/_Project/Scripts/Adaptativa/EngancheMoba.cs`
+
+**Tipos:** `class EngancheMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Revisar` | static | `SimMoba` | `JuegoMoba j, SimMoba anterior` | 30 |
+
+## `Assets/_Project/Scripts/Adaptativa/Interfaces.cs`
+
+**Tipos:** `struct Lectura`, `interface IPartidaMedible`, `interface IPalancasDeRival`, `class PalancasAdaptativas`
+
+**Propiedades:** `Dano`, `Agresividad`, `Punteria`, `Ayuda`
+
+## `Assets/_Project/Scripts/Adaptativa/MedibleMoba.cs`
+
+**Tipos:** `class MedibleMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enganchar` | static | `MedibleMoba` | `SimMoba sim, System.Func<UnidadHeroe> quien` | 18 |
+| `Leer` |  | `bool` | `out Lectura l` | 38 |
+
+**Propiedades:** `Modo`
+
+## `Assets/_Project/Scripts/Adaptativa/MedibleSecuencia.cs`
+
+**Tipos:** `class MedibleSecuencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enganchar` | static | `void` | `Secuencia mision` | 11 |
+| `Leer` |  | `bool` | `out Lectura l` | 15 |
+
+**Propiedades:** `Modo`
+
+## `Assets/_Project/Scripts/Adaptativa/MedidorDeDesempeno.cs`
+
+**Tipos:** `class MedidorDeDesempeno`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Anotar` | static | `void` | `SupervivienteZombi s` | 26 |
+| `Anotar` | static | `void` | `ArenaDeOlas a` | 27 |
+| `Anotar` | static | `void` | `NivelZombi n` | 28 |
+| `Anotar` | static | `void` | `IPartidaMedible m` | 30 |
+| `ParaPrueba` | static | `MedidorDeDesempeno` | — | 62 |
+| `Cerrar` |  | `void` | — | 71 |
+| `Familia` | static | `string` | `string escena` | 117 |
+| `Paso` |  | `void` | `float dt` | 142 |
+
+## `Assets/_Project/Scripts/Adaptativa/ModeloAdaptativo.cs`
+
+**Tipos:** `struct Muestra`, `struct Factores`, `class ControladorAdaptativo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `HayCombate` |  | `bool` | `float periodo` | 19 |
+| `ToString` |  | `string` | — | 30 |
+| `Reiniciar` |  | `void` | — | 66 |
+| `Puntaje` | static | `float` | `in Muestra m` | 69 |
+| `Evaluar` |  | `float` | `in Muestra m` | 83 |
+| `De` | static | `Factores` | `float nivel` | 106 |
+
+**Propiedades:** `Neutros`, `Huella`, `Nivel`, `PuntajeSuavizado`
+
+## `Assets/_Project/Scripts/Adaptativa/ReposicionDeCampana.cs`
+
+**Tipos:** `class ReposicionDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PorSegundo` | static | `float` | `float segundosSinDano` | 22 |
+| `Reponer` | static | `int` | `Soldier s, float fraccion` | 25 |
+| `Olvidar` | static | `void` | — | 36 |
+| `Anunciar` | static | `string` | — | 39 |
+
+**Propiedades:** `Fuerza`, `Postura`
+
+## `Assets/_Project/Scripts/Ai/Goap/Modos/ActivadorGoap.cs`
+
+**Tipos:** `class ActivadorGoap`, `struct Elegido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EstaOcupado` | static | `bool` | `Soldier s` | 45 |
+| `Reiniciar` | static | `void` | — | 57 |
+| `Revisar` | static | `void` | `MonoBehaviour quien, float dt` | 66 |
+| `SoltarTodos` | static | `void` | — | 88 |
+| `PuedeTenerCabeza` | static | `bool` | `Soldier s` | 106 |
+| `RegistrarPlanes` | static | `void` | — | 185 |
+
+**Propiedades:** `Elegidos`, `PlanesRegistrados`, `Modo`
+
+## `Assets/_Project/Scripts/Ai/Goap/AgenteGoap.cs`
+
+**Tipos:** `class AgenteGoap`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ActoDelPlan` |  | `Acto` | `int i` | 46 |
+| `Configurar` |  | `void` | `PerfilGoap p` | 56 |
+| `Enganchar` |  | `void` | — | 58 |
+| `Soltar` |  | `void` | — | 67 |
+| `Tick` |  | `bool` | `float dt` | 84 |
+| `AbandonarPlan` |  | `void` | — | 208 |
+
+**Propiedades:** `CostoDelPlan`, `Meta`, `HechosActuales`, `LargoDelPlan`, `PasoActual`, `TienePlan`, `TieneDestino`, `Destino`, `Soldado`, `Version`, `Turno`, `DesfaseDePercepcion`
 
 ## `Assets/_Project/Scripts/Ai/AiBrain.Cargas.cs`
 
@@ -78,6 +275,23 @@
 **Tipos:** `class AiBrain`
 
 **Propiedades:** `Herido`
+
+## `Assets/_Project/Scripts/Ai/AiBrain.Goap.cs`
+
+**Tipos:** `interface IConductaDeIA`, `class AiBrain`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `GoapAmenaza` |  | `Soldier` | — | 38 |
+| `GoapAtacar` |  | `void` | `Soldier enemigo` | 40 |
+| `GoapAcudirA` |  | `bool` | `Vector3 punto` | 49 |
+| `GoapElegirCobertura` |  | `bool` | `Soldier amenaza, out Vector3 punto, out Collider dueno` | 58 |
+| `GoapOcuparCobertura` |  | `void` | `Vector3 punto, Collider dueno, Soldier amenaza` | 68 |
+| `GoapMover` |  | `bool` | `Vector3 destino, Soldier mira, float umbral, float dt` | 76 |
+
+**Propiedades:** `Conducta`, `GoapPuedeDecidir`, `GoapEnCobertura`
 
 ## `Assets/_Project/Scripts/Ai/AiBrain.Granadas.cs`
 
@@ -107,6 +321,19 @@
 
 **Propiedades:** `DescartesPorDispararAParedes`
 
+## `Assets/_Project/Scripts/Ai/AiBrain.Influencia.cs`
+
+**Tipos:** `class AiBrain`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `OcultacionDe` | static | `float` | `SP.Actors.Soldier s` | 17 |
+| `TickCrater` |  | `bool` | `float dt` | 26 |
+
+**Propiedades:** `InvestigandoRuido`, `EnCrater`
+
 ## `Assets/_Project/Scripts/Ai/AiBrain.Navegacion.cs`
 
 **Tipos:** `class AiBrain`
@@ -115,7 +342,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Ignorando` |  | `bool` | `Soldier s` | 121 |
+| `AnotarDestinoBloqueado` |  | `bool` | `Vector3 destino, float ahora` | 50 |
+| `Ignorando` |  | `bool` | `Soldier s` | 131 |
 
 **Propiedades:** `RemainingPathPoints`, `VaHaciaUnaCobertura`, `CoberturaElegida`, `ObjetivosDescartados`
 
@@ -157,9 +385,9 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `IssueCoverOrder` |  | `void` | `Vector3 punto, Collider dueno` | 64 |
-| `TomarCoberturaInicial` |  | `void` | `Vector3 punto, Collider dueno` | 80 |
-| `ReaccionarAGolpe` |  | `void` | `Soldier atacante` | 125 |
-| `PuntajeDeObjetivo` |  | `float` | `Soldier s` | 734 |
+| `TomarCoberturaInicial` |  | `void` | `Vector3 punto, Collider dueno` | 81 |
+| `ReaccionarAGolpe` |  | `void` | `Soldier atacante` | 126 |
+| `PuntajeDeObjetivo` |  | `float` | `Soldier s` | 746 |
 
 **Propiedades:** `MountTargetVehicle`, `EnCobertura`, `YendoACobertura`, `CoberturaPorOrden`, `CoberturaPunto`, `VersionDeCobertura`, `UltimaPresion`, `CoberturasElegidas`, `CambiosDeCobertura`, `Quieto`, `Pasivo`, `SegundosSinVerParaSoltar`, `MantienePosicion`, `RegresosForzados`, `SiguiendoAlJugador`
 
@@ -185,18 +413,19 @@
 |---|---|---|---|---|
 | `SetPatrolRoute` |  | `void` | `Vector3[] points` | 204 |
 | `SetPatrolWaypoints` |  | `void` | `Transform[] waypoints` | 213 |
-| `ReactivarNavegacion` |  | `void` | — | 322 |
-| `DescribirOrden` |  | `string` | — | 356 |
-| `ConfigurarAlcances` |  | `void` | `float vision, float ataque` | 396 |
-| `Bootstrap` |  | `void` | — | 489 |
-| `IssueMoveOrder` |  | `void` | `Vector3 point, bool queued = false` | 642 |
-| `IssueMountOrder` |  | `void` | `Vehicle vehicle` | 677 |
-| `IssueFollowOrder` |  | `void` | `Soldier leader, Vector3 formationOffsetLocal = default, float forzarSe` | 705 |
-| `IssueAttackOrder` |  | `void` | `Soldier enemy` | 724 |
-| `CancelOrder` |  | `void` | — | 744 |
-| `Tick` |  | `void` | `float dt` | 781 |
+| `AlturaDelPivote` | static | `float` | `Transform t, Collider col` | 283 |
+| `ReactivarNavegacion` |  | `void` | — | 333 |
+| `DescribirOrden` |  | `string` | — | 367 |
+| `ConfigurarAlcances` |  | `void` | `float vision, float ataque` | 407 |
+| `Bootstrap` |  | `void` | — | 500 |
+| `IssueMoveOrder` |  | `void` | `Vector3 point, bool queued = false` | 655 |
+| `IssueMountOrder` |  | `void` | `Vehicle vehicle` | 691 |
+| `IssueFollowOrder` |  | `void` | `Soldier leader, Vector3 formationOffsetLocal = default, float forzarSe` | 720 |
+| `IssueAttackOrder` |  | `void` | `Soldier enemy` | 740 |
+| `CancelOrder` |  | `void` | — | 761 |
+| `Tick` |  | `void` | `float dt` | 801 |
 
-**Propiedades:** `PatrolCount`, `QueuedOrderCount`, `QueuedDestinations`, `State`, `MontadoEnVehiculo`, `IsPossessedByPlayer`, `CurrentTarget`, `TieneOrden`, `Stance`, `HomePosition`, `EffectiveVisionRange`, `BonusDeAlcance`, `EffectiveAttackRange`, `SenseIntervalTicks`, `TicksSinceLastSense`, `LastSensedTarget`, `CurrentOrderDestination`, `PendingMoveDestination`, `FollowTarget`, `LibreParaAyudar`, `SiguiendoForzado`
+**Propiedades:** `PatrolCount`, `QueuedOrderCount`, `QueuedDestinations`, `State`, `MontadoEnVehiculo`, `IdDeJugador`, `IsPossessedByPlayer`, `CurrentTarget`, `TieneOrden`, `Stance`, `HomePosition`, `EffectiveVisionRange`, `BonusDeAlcance`, `EffectiveAttackRange`, `SenseIntervalTicks`, `TicksSinceLastSense`, `LastSensedTarget`, `CurrentOrderDestination`, `PendingMoveDestination`, `FollowTarget`, `LibreParaAyudar`, `SiguiendoForzado`
 
 ## `Assets/_Project/Scripts/Ai/AjustesDeEscuadra.cs`
 
@@ -213,6 +442,78 @@
 
 **Propiedades:** `Activo`
 
+## `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/ChecksCoherencia.GoapAceptacion.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Goap_Plan` | static | `List<string>` | — | 31 |
+| `Goap_Determinismo` | static | `string` | — | 72 |
+| `Goap_Juego` | static | `List<string>` | — | 162 |
+
+## `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/ChecksCoherencia.GoapModos.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Goap_Simetria` | static | `List<string>` | — | 197 |
+| `Goap_Modos` | static | `List<string>` | — | 312 |
+| `Goap_Unico` | static | `string` | — | 343 |
+| `Goap_Apagado` | static | `List<string>` | — | 368 |
+| `Goap_Costo` | static | `string` | — | 456 |
+| `Goap_Basura` | static | `string` | — | 503 |
+
+## `Assets/_Project/Scripts/Ai/Goap/DemoGoap.cs`
+
+**Tipos:** `class DemoGoap`
+
+**Propiedades:** `Rondas`
+
+## `Assets/_Project/Scripts/Ai/Goap/DominioDeSoldado.cs`
+
+**Tipos:** `class Hechos`, `enum Acto`, `enum Meta`, `struct Situacion`, `class PerfilGoap`, `class DominioDeSoldado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Describir` | static | `string` | `ulong e` | 28 |
+| `Fusilero` | static | `PerfilGoap` | — | 64 |
+| `Medico` | static | `PerfilGoap` | — | 65 |
+| `Flanqueador` | static | `PerfilGoap` | — | 66 |
+| `CrearAcciones` | static | `AccionGoap[]` | — | 72 |
+| `ElegirMeta` | static | `Meta` | `ulong e, in Situacion s, PerfilGoap p` | 102 |
+| `Costos` | static | `void` | `AccionGoap[] acciones, in Situacion s, PerfilGoap p, float[] costos` | 116 |
+
+## `Assets/_Project/Scripts/Ai/Goap/Modos/InterruptorGoap.cs`
+
+**Tipos:** `class InterruptorGoap`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ApagadoPorArgumento` | static | `bool` | `string[] args` | 19 |
+| `ConectarOpcion` | static | `Toggle` | `GameObject panel` | 38 |
+
+**Propiedades:** `Activo`, `Opcion`
+
+## `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/MedidaGoap.cs`
+
+**Tipos:** `class MedidaGoap`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 52 |
+
 ## `Assets/_Project/Scripts/Ai/PathPreview.cs`
 
 **Tipos:** `class PathPreview`
@@ -226,6 +527,46 @@
 | `Hide` |  | `void` | — | 115 |
 
 **Propiedades:** `Instance`, `IsShowing`, `PointCount`
+
+## `Assets/_Project/Scripts/Ai/Goap/Planificador.cs`
+
+**Tipos:** `class AccionGoap`, `struct MetaGoap`, `enum Busqueda`, `class Planificador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Requiere` |  | `AccionGoap` | `ulong hecho, bool valor = true` | 16 |
+| `Produce` |  | `AccionGoap` | `ulong hecho, bool valor = true` | 21 |
+| `Aplicable` |  | `bool` | `ulong estado` | 26 |
+| `Aplicar` |  | `ulong` | `ulong estado` | 27 |
+| `Cumplida` |  | `bool` | `ulong estado` | 35 |
+| `AccionDelPlan` |  | `int` | `int i` | 61 |
+| `Empezar` |  | `void` | `ulong inicio, in MetaGoap objetivo, AccionGoap[] disponibles, float[] ` | 81 |
+| `Avanzar` |  | `Busqueda` | `int maxNodos` | 105 |
+| `Cancelar` |  | `void` | — | 132 |
+
+**Propiedades:** `Estado`, `LargoDelPlan`, `CostoDelPlan`, `NodosExpandidos`
+
+## `Assets/_Project/Scripts/Ai/Goap/ServicioGoap.cs`
+
+**Tipos:** `class ServicioGoap`, `struct PlanAnotado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ReiniciarTurnos` | static | `void` | — | 17 |
+| `SacarPlanAnotado` | static | `bool` | `out PlanAnotado p` | 37 |
+| `Reiniciar` | static | `void` | — | 51 |
+| `Pedir` | static | `void` | `AgenteGoap a` | 58 |
+| `Bombear` | static | `void` | `int presupuesto` | 65 |
+| `Activar` | static | `AgenteGoap` | `Soldier s, PerfilGoap perfil = null` | 90 |
+| `Desactivar` | static | `void` | `Soldier s` | 102 |
+| `ActivarEnEquipo` | static | `int` | `TeamId bando` | 108 |
+| `PerfilPorRol` | static | `PerfilGoap` | `RoleType r` | 121 |
+
+**Propiedades:** `NodosEnElCuadro`, `Acciones`, `EnCola`
 
 ## `Assets/_Project/Scripts/Ai/VigilanteDeAtascos.cs`
 
@@ -251,6 +592,628 @@
 | `Step` | static | `void` | `float dt` | 65 |
 
 **Propiedades:** `Instance`, `LastSoldadosSaltadosPorLod`, `LastRebuildMs`, `LastAiWeaponMs`, `LastVehicleMs`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Afectables.cs`
+
+**Tipos:** `enum Bando`, `interface IConBando`, `class Afectables`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EnRadio` | static | `List<Health>` | `Vector3 centro, float radio, List<Health> salida` | 21 |
+| `EnCaja` | static | `List<Health>` | `Vector3 centro, Vector3 medio, Quaternion giro, List<Health> salida` | 27 |
+| `BandoDe` | static | `Bando` | `Health h` | 44 |
+| `Despejado` | static | `bool` | `Vector3 desde, Vector3 hasta, Transform propio = null` | 55 |
+| `Refrescar` | static | `void` | `CharacterController c` | 71 |
+| `CentroDe` | static | `Vector3` | `Health h` | 73 |
+| `SobreLaMalla` | static | `bool` | `Vector3 p` | 80 |
+| `Tandas` | static | `int` | `int cuerpos` | 90 |
+| `LeToca` | static | `bool` | `Health h, int paso, int tandas` | 92 |
+| `Arrastrar` | static | `float` | `Health h, Vector3 porPaso, int paso, int tandas, Dictionary<Health, Ve` | 95 |
+| `Mover` | static | `bool` | `Health h, Vector3 delta` | 110 |
+
+## `Assets/_Project/Scripts/Ambiente/Demo/AutoPartidaAmbiente.cs`
+
+**Tipos:** `class AutoPartidaAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `NivelAmbiente n, string[] args` | 28 |
+
+## `Assets/_Project/Scripts/Ambiente/Demo/BotAmbiente.cs`
+
+**Tipos:** `class BotAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mandar` |  | `MandoAmbiente` | `float dt` | 17 |
+
+**Propiedades:** `Objetivo`
+
+## `Assets/_Project/Scripts/Ambiente/Editor/BuilderAmbiente.cs`
+
+**Tipos:** `class BuilderAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ruta` | static | `string` | `string escena` | 13 |
+| `Construir` | static | `void` | — | 16 |
+| `JugarVias` | static | `void` | — | 36 |
+| `JugarTemporal` | static | `void` | — | 37 |
+
+## `Assets/_Project/Scripts/Ambiente/Modos/ClimaEnModos.cs`
+
+**Tipos:** `enum PeligroDeModo`, `class ClimaEnModos`, `class Entrada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Clave` | static | `string` | `string escena` | 33 |
+| `Activado` | static | `bool` | `Entrada e, string[] args` | 35 |
+| `Colocar` | static | `ClimaEnModos` | `Entrada e, Scene escena` | 64 |
+| `Crear` | static | `Peligro` | `PeligroDeModo tipo, Transform padre` | 93 |
+| `Resumen` |  | `string` | — | 172 |
+| `Cartel` | static | `Text` | `Transform padre` | 226 |
+
+**Propiedades:** `Datos`, `Peligro`, `Pasadas`, `Ojo`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/HelicopteroDeAtaque.cs`
+
+**Tipos:** `enum FaseDelHeli`, `class HelicopteroDeAtaque`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aviso` |  | `string` | `Vector3 p` | 113 |
+| `VientoEn` |  | `Vector3` | `Vector3 p` | 121 |
+| `BuscarBlanco` |  | `Health` | — | 134 |
+
+**Propiedades:** `Bando`, `Fase`, `Salud`, `Blanco`, `Marca`, `TirosHechos`, `Aciertos`, `Derribado`
+
+## `Assets/_Project/Scripts/Ambiente/Demo/Hostil.cs`
+
+**Tipos:** `class Hostil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `Hostil` | `Transform padre, int indice, Vector3 donde` | 24 |
+| `Paso` |  | `void` | `JugadorAmbiente jugador, float dt` | 60 |
+
+**Propiedades:** `Bando`, `Salud`
+
+## `Assets/_Project/Scripts/Ambiente/Demo/HudAmbiente.cs`
+
+**Tipos:** `class HudAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `HudAmbiente` | `Transform padre, Camera camara` | 18 |
+| `PrepararTexto` | static | `void` | `string s` | 101 |
+| `Golpe` |  | `void` | `float f` | 122 |
+| `Refrescar` |  | `void` | `NivelAmbiente n, float dt` | 124 |
+
+**Propiedades:** `Objetivo`, `Aviso`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Huracan.cs`
+
+**Tipos:** `enum FaseDelHuracan`, `class Huracan`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `NieblaDe` | static | `float` | `FaseDelHuracan f` | 29 |
+| `OidoDe` | static | `float` | `FaseDelHuracan f` | 30 |
+| `AguaDe` | static | `float` | `FaseDelHuracan f` | 31 |
+| `EmpujeDe` |  | `float` | `FaseDelHuracan f` | 35 |
+| `OidoEn` |  | `float` | `Vector3 p` | 36 |
+| `Contiene` |  | `bool` | `Vector3 p` | 56 |
+| `Expuesto` |  | `bool` | `Vector3 p` | 63 |
+| `VientoEn` |  | `Vector3` | `Vector3 p` | 64 |
+| `ACubierto` |  | `bool` | `Health h` | 66 |
+| `Aviso` |  | `string` | `Vector3 p` | 72 |
+
+**Propiedades:** `DeVuelta`, `Soplo`, `NivelDeAgua`, `Fase`, `Intensidad`, `Impactos`, `Rafagas`, `Fuerza`
+
+## `Assets/_Project/Scripts/Ambiente/Demo/JugadorAmbiente.cs`
+
+**Tipos:** `struct MandoAmbiente`, `class JugadorAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | — | 37 |
+| `Paso` |  | `bool` | `in MandoAmbiente m, float dt` | 47 |
+
+**Propiedades:** `mover`, `rumbo`, `elevacion`, `disparar`, `usar`, `recargar`, `Bando`, `Salud`, `Balas`, `Recargando`, `Ojos`, `Mirada`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/KitDeAmbiente.cs`
+
+**Tipos:** `class KitDeAmbiente`, `class Sacudida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Solido` | static | `Material` | `string clave, Color color, float suavidad = 0.25f, float metalico = 0f` | 17 |
+| `Particula` | static | `Material` | `Color c` | 39 |
+| `Sombreado` | static | `Material` | `string nombre, Color color` | 48 |
+| `Particulas` | static | `ParticleSystem` | `Transform padre, string nombre, Color color, int tope, float porSegund` | 56 |
+| `PrepararEstallidos` | static | `void` | — | 85 |
+| `Estallido` | static | `void` | `Vector3 donde, Color color, int cuantas, float velocidad, float tamano` | 92 |
+| `Caja` | static | `GameObject` | `Transform padre, string nombre, Vector3 pos, Vector3 tam, Material m, ` | 111 |
+| `Combinar` | static | `void` | `Transform raiz` | 119 |
+| `Borrar` | static | `void` | `UnityEngine.Object o` | 140 |
+| `Fuente` | static | `AudioSource` | `Transform t, string id, bool bucle, float alcance, float volumen = 1f` | 149 |
+| `PrepararFuentes` | static | `void` | — | 166 |
+| `SonarEn` | static | `void` | `string id, Vector3 donde, float volumen = 1f` | 173 |
+| `Sonido` | static | `AudioClip` | `string id` | 184 |
+| `Sumar` | static | `void` | `Vector3 donde, float cuanta, float radio` | 231 |
+| `Tomar` | static | `float` | `float dt` | 240 |
+
+**Propiedades:** `Punto`, `Volumen`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/MallasDeAmbiente.cs`
+
+**Tipos:** `class MallasDeAmbiente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Embudo` | static | `Mesh` | `float alto, System.Func<float, float> radio, int lados = 28, int anill` | 8 |
+
+## `Assets/_Project/Scripts/Ambiente/Editor/MedirClima.cs`
+
+**Tipos:** `class MedirClima`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 29 |
+
+## `Assets/_Project/Scripts/Ambiente/Demo/MenuDeTemporal.cs`
+
+**Tipos:** `class MenuDeTemporal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Colocar` | static | `Button` | `Transform raiz, Button jugar` | 10 |
+| `Abrir` | static | `GameObject` | `Transform raiz, Button molde` | 25 |
+
+## `Assets/_Project/Scripts/Ambiente/Demo/NivelAmbiente.cs`
+
+**Tipos:** `enum EstadoAmbiente`, `class Interaccion`, `class NivelAmbiente`, `class Bala`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TextoDelObjetivo` |  | `abstract string` | — | 53 |
+| `Destino` |  | `abstract Vector3` | `out bool esperar, out bool usar` | 57 |
+| `Armar` |  | `void` | — | 70 |
+| `AvisoActual` |  | `string` | — | 181 |
+| `Paso` |  | `void` | `in MandoAmbiente m, float dt` | 194 |
+
+**Propiedades:** `Jugador`, `Camara`, `Hud`, `Estado`, `Tiempo`, `Bajas`, `BalasDesviadas`, `InteraccionCerca`
+
+## `Assets/_Project/Scripts/Ambiente/Demo/NivelTemporal.cs`
+
+**Tipos:** `class NivelTemporal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TextoDelObjetivo` |  | `string` | — | 32 |
+| `Destino` |  | `Vector3` | `out bool esperar, out bool usar` | 151 |
+
+**Propiedades:** `Huracan`, `Tornado`, `Aliado`, `Bidones`, `Encendido`, `Aguante`
+
+## `Assets/_Project/Scripts/Ambiente/Demo/NivelVias.cs`
+
+**Tipos:** `class NivelVias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TextoDelObjetivo` |  | `string` | — | 40 |
+| `Destino` |  | `Vector3` | `out bool esperar, out bool usar` | 144 |
+
+**Propiedades:** `Trenes`, `Heli`, `Balizas`, `Palancas`, `Aguante`, `Sosteniendo`, `CabinaAsegurada`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Oido.cs`
+
+**Tipos:** `class Oido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Factor` | static | `float` | `Vector3 oyente` | 10 |
+| `Llega` | static | `bool` | `Vector3 oyente, Vector3 origen, float radio` | 12 |
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Peligro.cs`
+
+**Tipos:** `class Peligro`, `class Viento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asegurar` |  | `void` | — | 26 |
+| `Paso` |  | `void` | `float dt` | 34 |
+| `VientoEn` |  | `Vector3` | `Vector3 posicion` | 38 |
+| `Aviso` |  | `string` | `Vector3 posicion` | 39 |
+| `OidoEn` |  | `float` | `Vector3 posicion` | 40 |
+| `FactorDeOido` | static | `float` | `Vector3 posicion` | 42 |
+| `En` | static | `Vector3` | `Vector3 posicion` | 60 |
+| `DerivaDeGranada` | static | `Vector3` | `Vector3 posicion` | 68 |
+| `DesviarTiro` | static | `Vector3` | `Vector3 origen, Vector3 direccion` | 74 |
+| `DerivaDeBala` | static | `Vector3` | `Vector3 posicion` | 83 |
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Resguardo.cs`
+
+**Tipos:** `class Resguardo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `Resguardo` | `Transform padre, Vector3 centro, Vector3 tamano` | 16 |
+| `Dentro` | static | `bool` | `Vector3 p` | 31 |
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/TormentaDeCuenca.cs`
+
+**Tipos:** `class TormentaDeCuenca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Colocar` | static | `TormentaDeCuenca` | `JuegoZombi juego` | 42 |
+| `Crear` | static | `Huracan` | `NivelZombi nivel, Transform padre` | 57 |
+| `Acompanar` | static | `void` | `Huracan h, NivelZombi nivel` | 89 |
+| `Arenar` | static | `void` | `Huracan h, NivelZombi nivel, float dt, ref float reloj` | 101 |
+| `Sopla` | static | `bool` | `FaseDelNivel fase` | 112 |
+
+**Propiedades:** `Activada`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/Tornado.cs`
+
+**Tipos:** `class Tornado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DistanciaA` |  | `float` | `Vector3 p` | 70 |
+| `Aviso` |  | `string` | `Vector3 p` | 72 |
+| `VientoEn` |  | `Vector3` | `Vector3 p` | 75 |
+
+**Propiedades:** `Golpes`, `ArrastreAcumulado`
+
+## `Assets/_Project/Scripts/Ambiente/Peligros/TrenPeligroso.cs`
+
+**Tipos:** `enum FaseDelTren`, `class TrenPeligroso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SobreLaVia` |  | `bool` | `Vector3 p, float margen = 0.4f` | 139 |
+| `Aviso` |  | `string` | `Vector3 p` | 147 |
+
+**Propiedades:** `Fase`, `Avance`, `Arrollados`, `Pasadas`, `Peligroso`, `Largo`, `SegundosHastaElPaso`, `LargoDelTren`
+
+## `Assets/_Project/Scripts/Bestiario/AntiTrabas.cs`
+
+**Tipos:** `class AntiTrabas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 23 |
+| `Paso` | static | `void` | `ArenaDeOlas a, float dt` | 26 |
+
+**Propiedades:** `Rescates`, `Retiros`
+
+## `Assets/_Project/Scripts/Bestiario/BestiarioEnCampana.cs`
+
+**Tipos:** `class BestiarioEnCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sirve` | static | `bool` | `FichaDeEnemigo f` | 29 |
+| `Paso` | static | `void` | `NivelZombi n, float dt` | 39 |
+
+**Propiedades:** `Activo`
+
+## `Assets/_Project/Scripts/Bestiario/BestiarioEnOlas.cs`
+
+**Tipos:** `class BestiarioEnOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cuantos` | static | `int` | `int ola` | 18 |
+| `Vivas` | static | `int` | `IReadOnlyList<Infectado> especiales, string id = null` | 20 |
+| `Elegir` | static | `FichaDeEnemigo` | `int ola, System.Random azar` | 29 |
+| `PasaPorArriba` | static | `bool` | `Infectado i` | 41 |
+| `SombraTirable` | static | `bool` | `Infectado i` | 44 |
+
+## `Assets/_Project/Scripts/Bestiario/BestiarioPoligono.cs`
+
+**Tipos:** `class BestiarioPoligono`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cambiar` | static | `void` | `FichaDeEnemigo f` | 28 |
+| `PuedeTirar` | static | `bool` | `Infectado blanco` | 38 |
+| `Paso` | static | `bool` | `ArenaDeOlas a, float dt` | 41 |
+| `Cartel` | static | `GameObject` | `Transform padre` | 60 |
+
+**Propiedades:** `Activo`
+
+## `Assets/_Project/Scripts/Bestiario/Editor/BuilderBestiario.cs`
+
+**Tipos:** `class BuilderBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 17 |
+| `Hoja` | static | `void` | — | 43 |
+| `Todo` | static | `void` | — | 45 |
+| `Capturar` | static | `void` | — | 52 |
+
+## `Assets/_Project/Scripts/Bestiario/Catalogo.cs`
+
+**Tipos:** `enum Silueta`, `enum Adorno`, `class FichaDeEnemigo`, `class CatalogoDeEnemigos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsVariante` | static | `bool` | `string id` | 100 |
+| `ConNumeros` | static | `List<FichaDeEnemigo>` | `List<FichaDeEnemigo> fichas, string texto` | 117 |
+| `Leer` | static | `List<FichaDeEnemigo>` | `string texto` | 138 |
+| `Por` | static | `FichaDeEnemigo` | `string id` | 156 |
+
+**Propiedades:** `Vida`, `Velocidad`, `Dano`, `Grande`, `TopeSimultaneo`, `CostoDeDirector`, `Tono`, `Maniobras`, `FuegoDirecto`, `Mecanica`, `Descripcion`, `Counter`, `Todos`, `Distintos`
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.Bestiario.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class Sala`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Superviviente` |  | `SupervivienteZombi` | `Vector3 pos` | 126 |
+| `Bicho` |  | `InfectadoDeBestiario` | `FichaDeEnemigo f, Vector3 pos` | 138 |
+| `Paso` |  | `void` | `float dt = 0.1f` | 148 |
+| `Correr` |  | `void` | `float segundos` | 162 |
+| `Dispose` |  | `void` | — | 164 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.BestiarioBusqueda.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `BuscarVariantes` | static | `void` | — | 16 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.BestiarioConsejos.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PruebaDeConsejos` | static | `void` | — | 20 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.BestiarioJuez.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirJuez` | static | `void` | — | 28 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.BestiarioJuez2.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `HumoSegundoJuez` | static | `void` | — | 68 |
+| `MedirSegundoJuez` | static | `void` | — | 80 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ChecksCoherencia.BestiarioTotal.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class Juego`, `struct Resultado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DifiereEn` |  | `bool` | `Medida m, Resultado o` | 41 |
+
+## `Assets/_Project/Scripts/Bestiario/Editor/ConteoDeSiluetas.cs`
+
+**Tipos:** `class SiluetasEnMascara`, `class Mascara`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Mascara` | `FichaDeEnemigo f, Transform padre` | 21 |
+| `SeConfunden` | static | `bool` | `Mascara a, Mascara b` | 69 |
+| `Hoja` | static | `void` | `List<Mascara> mascaras, string ruta` | 74 |
+| `Todas` | static | `List<Mascara>` | — | 96 |
+
+## `Assets/_Project/Scripts/Bestiario/DesfileDeBestiario.cs`
+
+**Tipos:** `class DesfileDeBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | — | 24 |
+| `Lugar` | static | `Vector3` | `int i` | 83 |
+| `Encuadrar` |  | `void` | `float fila` | 100 |
+
+## `Assets/_Project/Scripts/Bestiario/InfectadoDeBestiario.cs`
+
+**Tipos:** `class InfectadoDeBestiario`, `struct Base`, `struct DatosDeAtaque`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VidaDeFamilia` | static | `int` | `Silueta s` | 18 |
+| `VelocidadDeFamilia` | static | `float` | `Silueta s` | 19 |
+| `Crear` | static | `InfectadoDeBestiario` | `Transform padre, FichaDeEnemigo ficha, int indice` | 95 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 119 |
+| `Retirar` |  | `void` | — | 135 |
+| `Empujar` |  | `void` | `Vector3 desde` | 137 |
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 148 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 174 |
+| `Destrabar` |  | `void` | `Vector3 punto` | 604 |
+| `Levantar` |  | `void` | `int vida` | 613 |
+
+**Propiedades:** `Ficha`, `Forma`, `PorVolver`, `BajoTierra`, `Oculto`, `Aturdido`, `Escudo`, `Amague`, `Preparando`, `Golpes`, `Usos`, `Presa`, `DanoDeAtaque`, `Furor`, `Dormido`
+
+## `Assets/_Project/Scripts/Bestiario/NeutralesDeBestiario.cs`
+
+**Tipos:** `class NeutralesDeBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsEscenaDeSoldados` | static | `bool` | `string nombre` | 47 |
+| `Crear` | static | `NeutralesDeBestiario` | `Bounds zona` | 60 |
+| `Desarmar` |  | `void` | — | 78 |
+| `Paso` |  | `void` | `float dt` | 108 |
+| `Bala` | static | `bool` | `Vector3 desde, Vector3 hasta, int dano, int tirador, Vector3? pared` | 186 |
+
+**Propiedades:** `Activo`
+
+## `Assets/_Project/Scripts/Bestiario/NeutralesDelMoba.cs`
+
+**Tipos:** `class NeutralesDelMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | — | 12 |
+| `Elegir` | static | `NeutralMoba` | `int puesto, int aparicion` | 19 |
+
+## `Assets/_Project/Scripts/Bestiario/PantallaDeBestiario.cs`
+
+**Tipos:** `class PantallaDeBestiario`, `class VistaDeBestia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `PantallaDeBestiario` | `Transform raiz, Button molde, Action volver` | 27 |
+| `ElegirFamilia` |  | `void` | `int i` | 106 |
+| `Mostrar` |  | `void` | `FichaDeEnemigo f` | 114 |
+| `Mostrar` |  | `void` | `FichaDeEnemigo f` | 197 |
+| `Encuadrar` | static | `void` | `Camera c, CuerpoDeBestiario cuerpo, Vector3 pies, float aspecto` | 210 |
+
+**Propiedades:** `Elegida`, `Familia`, `Camara`, `Cuerpo`
+
+## `Assets/_Project/Scripts/Bestiario/Peligros.cs`
+
+**Tipos:** `enum TipoDePeligro`, `class Peligro`, `class CampoDePeligros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Limpiar` | static | `void` | — | 32 |
+| `Crear` | static | `Peligro` | `TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, in` | 65 |
+| `Replicar` | static | `void` | `IReadOnlyList<(int id, TipoDePeligro tipo, Vector3 pos, float radio, C` | 100 |
+| `Plana` | static | `float` | `Vector3 a, Vector3 b` | 115 |
+| `Paso` | static | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 123 |
+
+## `Assets/_Project/Scripts/Bestiario/ReservaDeBestias.cs`
+
+**Tipos:** `class ReservaDeBestias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vaciar` | static | `void` | — | 13 |
+| `Tomar` | static | `InfectadoDeBestiario` | `Transform padre, FichaDeEnemigo f, int indice` | 15 |
+| `Devolver` | static | `void` | `InfectadoDeBestiario b` | 30 |
+
+## `Assets/_Project/Scripts/Bestiario/Siluetas.cs`
+
+**Tipos:** `class CuerpoDeBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoDeBestiario` | `FichaDeEnemigo f, Transform padre` | 56 |
+| `Impacto` |  | `void` | — | 489 |
+| `Animar` |  | `void` | `Vector3 posicion, float reloj, float dt, float aviso` | 492 |
+| `Caminar` |  | `void` | `float metros, float reloj, float dt, float aviso` | 500 |
+| `Caer` |  | `void` | `float k` | 544 |
+| `Levantar` |  | `void` | `float escala` | 567 |
+
+## `Assets/_Project/Scripts/Bestiario/Voces.cs`
+
+**Tipos:** `class Voces`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Altura` | static | `float` | `FichaDeEnemigo f` | 17 |
+| `TonoDeFamilia` | static | `float` | `FichaDeEnemigo f` | 18 |
+| `Clip` | static | `AudioClip` | `FichaDeEnemigo f, int momento` | 23 |
+| `Sonar` | static | `void` | `FichaDeEnemigo f, int momento, Vector3 donde, float volumen = 0.7f` | 52 |
 
 ## `Assets/_Project/Scripts/Camera/CameraFxSettings.cs`
 
@@ -282,32 +1245,177 @@
 | `FactorDeReboteDeZoom` |  | `float` | — | 208 |
 | `SetZoomFactor` |  | `void` | `float factor` | 244 |
 | `PisoRtsBajoElFoco` |  | `float` | — | 323 |
-| `AddPitch` |  | `void` | `float delta` | 342 |
-| `ResetPitch` |  | `void` | — | 343 |
-| `KickRecoil` |  | `void` | `float degrees` | 359 |
-| `KickDirectional` |  | `void` | `Vector3 worldDirection, float magnitude` | 381 |
-| `AddFrameOffset` |  | `void` | `Vector3 offset` | 395 |
-| `SetWalking` |  | `void` | `bool value` | 417 |
-| `SetMode` |  | `void` | `ControlMode mode, Vector3? rtsFallbackCenter = null` | 469 |
-| `RestoreOrSetRtsView` |  | `void` | `Vector3 fallbackCenter` | 518 |
-| `ToggleMode` |  | `void` | `Vector3? rtsFallbackCenter = null` | 582 |
-| `CentrarRtsEn` |  | `void` | `Vector3 foco, float radio` | 587 |
-| `BeginTransition` |  | `void` | `Transform target, float duration = 0.35f` | 623 |
-| `FollowFps` |  | `void` | `Soldier soldier` | 661 |
-| `BeginFollowBlend` |  | `void` | `float seconds` | 701 |
-| `FollowOverShoulder` |  | `void` | `Transform target, float distance = 4f, float height = 1.53f, float hei` | 806 |
-| `FollowAnchor` |  | `void` | `Transform anchor` | 842 |
-| `FollowThirdPerson` |  | `void` | `Transform target, float distance = 7f, float height = 3f` | 866 |
-| `FollowThirdPersonAimed` |  | `void` | `Vector3 pivotPos, Vector3 aimForward, float distance = 7f, float heigh` | 908 |
-| `SetRtsView` |  | `void` | `Vector3 center` | 937 |
-| `GetForwardRay` |  | `Ray` | — | 948 |
-| `MoverAlturaRts` |  | `float` | `float eje, float dt` | 982 |
-| `Pan` |  | `void` | `Vector3 worldDelta` | 1016 |
-| `RecenterOn` |  | `void` | `Vector3 point` | 1028 |
-| `Zoom` |  | `void` | `float delta` | 1045 |
-| `ZoomHaciaCursor` |  | `void` | `float delta, Vector2 pantalla` | 1072 |
+| `AddPitch` |  | `void` | `float delta` | 343 |
+| `ResetPitch` |  | `void` | — | 344 |
+| `KickRecoil` |  | `void` | `float degrees` | 360 |
+| `KickDirectional` |  | `void` | `Vector3 worldDirection, float magnitude` | 382 |
+| `AddFrameOffset` |  | `void` | `Vector3 offset` | 396 |
+| `SetWalking` |  | `void` | `bool value` | 418 |
+| `SetMode` |  | `void` | `ControlMode mode, Vector3? rtsFallbackCenter = null` | 470 |
+| `RestoreOrSetRtsView` |  | `void` | `Vector3 fallbackCenter` | 519 |
+| `ToggleMode` |  | `void` | `Vector3? rtsFallbackCenter = null` | 583 |
+| `CentrarRtsEn` |  | `void` | `Vector3 foco, float radio` | 588 |
+| `BeginTransition` |  | `void` | `Transform target, float duration = 0.35f` | 624 |
+| `FollowFps` |  | `void` | `Soldier soldier` | 662 |
+| `BeginFollowBlend` |  | `void` | `float seconds` | 702 |
+| `FollowOverShoulder` |  | `void` | `Transform target, float distance = 4f, float height = 1.53f, float hei` | 807 |
+| `FollowAnchor` |  | `void` | `Transform anchor` | 843 |
+| `FollowThirdPerson` |  | `void` | `Transform target, float distance = 7f, float height = 3f` | 867 |
+| `FollowThirdPersonAimed` |  | `void` | `Vector3 pivotPos, Vector3 aimForward, float distance = 7f, float heigh` | 909 |
+| `SetRtsView` |  | `void` | `Vector3 center` | 938 |
+| `GetForwardRay` |  | `Ray` | — | 949 |
+| `MoverAlturaRts` |  | `float` | `float eje, float dt` | 983 |
+| `Pan` |  | `void` | `Vector3 worldDelta` | 1017 |
+| `RecenterOn` |  | `void` | `Vector3 point` | 1029 |
+| `Zoom` |  | `void` | `float delta` | 1046 |
+| `ZoomHaciaCursor` |  | `void` | `float delta, Vector2 pantalla` | 1073 |
 
 **Propiedades:** `Instance`, `AlturaMinimaRts`, `Mode`, `RutasVisibles`, `ReboteDeZoomActivo`, `AdsBlend`, `AdsBlendSuave`, `Respiracion`, `ZoomFactor`, `EstaConZoom`, `FovDeZoom`, `FovObjetivo`, `Pitch`, `RecoilPitch`, `ShakeOffset`, `MaxShakeMagnitude`, `BobOffset`, `RtsForzado`, `RtsFoco`, `IsTransitioning`, `Cam`, `PanTargetActual`, `TieneVistaRtsGuardada`, `ZoomAtLimit`, `RtsTargetHeight`, `RtsHeight`, `RtsFocus`
+
+## `Assets/_Project/Scripts/Campana/AmbienteDeMision.cs`
+
+**Tipos:** `class AmbienteDeMision`, `struct Aspecto`, `struct Caida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `Paisaje p, ClimaDeMision c` | 25 |
+| `De` | static | `Aspecto` | `Paisaje p, ClimaDeMision c` | 28 |
+
+## `Assets/_Project/Scripts/Campana/Editor/ChecksCoherencia.Campana.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class UniCliente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsRemoto` |  | `bool` | `int jugador` | 222 |
+| `EnviarComando` |  | `void` | `int jugador, in ComandoDeJugador comando` | 223 |
+| `TryComando` |  | `bool` | `int jugador, out ComandoDeJugador comando` | 224 |
+
+**Propiedades:** `EnRed`
+
+## `Assets/_Project/Scripts/Campana/DirectorDeMision.cs`
+
+**Tipos:** `class DirectorDeMision`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `MisionDeActo mision, LugaresDeMapa dondeEsta, GameObject aliado, GameO` | 48 |
+| `En` |  | `Vector3` | `Lugar l` | 54 |
+| `Capturar` |  | `EstadoDeMision` | — | 328 |
+| `Replicar` |  | `void` | `in EstadoDeMision e` | 335 |
+
+**Propiedades:** `Mision`, `Cuenta`, `Salvados`, `Perdidos`, `Avance`, `Objetivo`, `Gente`, `PorReconocer`, `Monstruos`
+
+## `Assets/_Project/Scripts/Campana/EstadoDeMision.cs`
+
+**Tipos:** `struct EstadoDeMision`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escribir` |  | `void` | `BinaryWriter w` | 13 |
+| `Leer` | static | `EstadoDeMision` | `BinaryReader r` | 19 |
+
+## `Assets/_Project/Scripts/Campana/MisionActiva.cs`
+
+**Tipos:** `class MisionActiva`, `class LugaresDeMapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Elegir` | static | `void` | `MisionDeActo m` | 40 |
+| `Soltar` | static | `void` | — | 41 |
+| `Jugar` | static | `void` | `MisionDeActo m` | 42 |
+| `Hecha` | static | `bool` | `MisionDeActo m` | 44 |
+| `Abierta` | static | `bool` | `MisionDeActo m` | 46 |
+| `ApagarPartida` | static | `DominioDirector` | `Scene escena, out LugaresDeMapa lugares` | 64 |
+| `Montar` | static | `DirectorDeMision` | `Scene escena, MisionDeActo m` | 77 |
+| `En` |  | `Vector3` | `Lugar l` | 98 |
+| `De` | static | `LugaresDeMapa` | `DominioDirector d` | 105 |
+
+**Propiedades:** `Actual`
+
+## `Assets/_Project/Scripts/Campana/ModeloDeMision.cs`
+
+**Tipos:** `enum TipoDeObjetivo`, `enum Lugar`, `enum ClimaDeMision`, `enum Paisaje`, `class ObjetivoDeMision`, `class MisionDeActo`, `class CampanaDeActo`, `class ActoDeLibreta`, `class Libreta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `En` |  | `ObjetivoDeMision` | `float limite` | 29 |
+| `Con` |  | `ObjetivoDeMision` | `Especial e` | 30 |
+| `Por` | static | `MisionDeActo` | `int numero` | 74 |
+| `Por` | static | `MisionDeActo` | `string id` | 75 |
+| `Siguiente` | static | `MisionDeActo` | `MisionDeActo m` | 76 |
+
+**Propiedades:** `Paisaje`, `Actos`, `Misiones`
+
+## `Assets/_Project/Scripts/Campana/MonstruosDeMision.cs`
+
+**Tipos:** `class MonstruosDeCampana`, `class MonstruosDeMision`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Leer` | static | `List<MonstruosDeCampana>` | `string texto` | 28 |
+| `De` | static | `MonstruosDeCampana` | `MisionDeActo m` | 46 |
+| `ObjetivoDe` | static | `int` | `MisionDeActo m` | 56 |
+| `Tick` |  | `void` | `float dt, Vector3 equipo, GameObject prefab, Transform raiz, Action<st` | 77 |
+
+**Propiedades:** `Todas`, `Salieron`
+
+## `Assets/_Project/Scripts/Campana/PantallaDeLibreta.cs`
+
+**Tipos:** `class PantallaDeLibreta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `PantallaDeLibreta` | — | 48 |
+| `Mostrar` |  | `void` | `MisionDeActo m` | 61 |
+| `Cerrar` |  | `void` | — | 149 |
+
+**Propiedades:** `Activa`, `Mision`, `Acto`, `Empezar`, `EnLinea`
+
+## `Assets/_Project/Scripts/Campana/PobladorDeMision.cs`
+
+**Tipos:** `class PoblacionDePaisaje`, `class PobladorDeMision`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `PoblacionDePaisaje` | `Paisaje p` | 19 |
+| `Vecinos` |  | `List<FichaCivil>` | `IEnumerable<FichaCivil> todos` | 38 |
+| `EsAdulto` | static | `bool` | `FichaCivil f` | 45 |
+| `Configurar` |  | `void` | `MisionDeActo m, LugaresDeMapa l` | 67 |
+| `Poblar` |  | `IEnumerable<object>` | `System.Random azar` | 81 |
+
+**Propiedades:** `Gente`, `Fauna`
+
+## `Assets/_Project/Scripts/Campana/SistemasDeCampana.cs`
+
+**Tipos:** `class SistemasDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` | static | `SistemasDeCampana` | `Scene escena` | 20 |
+| `Dar` |  | `void` | `List<Soldier> escuadra` | 54 |
+
+**Propiedades:** `Mando`, `Camara`, `Minimapa`
 
 ## `Assets/E_VFX/Cursada/Scripts/Catalog/CursadaCatalog.cs`
 
@@ -329,6 +1437,18 @@
 
 **Propiedades:** `Id`, `Name`, `Kind`, `Primary`, `AssetPaths`, `Where`
 
+## `Assets/_Project/Scripts/Combat/Bandos.cs`
+
+**Tipos:** `class Bandos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ComoPropio` | static | `bool` | `TeamId t` | 7 |
+| `ComoRival` | static | `bool` | `TeamId t` | 8 |
+| `ConVentaja` | static | `bool` | `TeamId t` | 10 |
+
 ## `Assets/_Project/Scripts/Combat/Granada.cs`
 
 **Tipos:** `class Granada`
@@ -339,10 +1459,10 @@
 |---|---|---|---|---|
 | `VelocidadHacia` | static | `Vector3` | `Vector3 origen, Vector3 objetivo, float rapidez = VelocidadDeLanzamien` | 55 |
 | `Simular` | static | `int` | `Vector3 origen, Vector3 v, Transform ignorar, List<Vector3> puntos, ou` | 70 |
-| `Sujetar` |  | `void` | — | 120 |
-| `Soltar` |  | `void` | — | 127 |
-| `Lanzar` | static | `Granada` | `Vector3 origen, Vector3 v, Soldier dueno` | 134 |
-| `ResetearContadores` | static | `void` | — | 152 |
+| `Sujetar` |  | `void` | — | 121 |
+| `Soltar` |  | `void` | — | 128 |
+| `Lanzar` | static | `Granada` | `Vector3 origen, Vector3 v, Soldier dueno` | 135 |
+| `ResetearContadores` | static | `void` | — | 154 |
 
 **Propiedades:** `Lanzadas`, `Explotadas`, `DuenoId`, `Sujeta`
 
@@ -354,18 +1474,21 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `RestaurarVida` |  | `void` | `int actual` | 58 |
-| `EscalarMaximo` |  | `void` | `int nuevoMax, float k` | 70 |
-| `Initialize` |  | `void` | `int actorId, int max` | 79 |
-| `Tick` |  | `void` | `float dt` | 102 |
-| `TakeDamage` |  | `void` | `int amount, int attackerId` | 153 |
-| `TakeDamage` |  | `void` | `int amount, int attackerId, bool headshot` | 168 |
-| `Ejecutar` |  | `bool` | `int attackerId, bool respetarEscudo` | 248 |
-| `AplicarDanoDeGuion` |  | `bool` | `int amount, int attackerId = -1` | 260 |
-| `RecortarVidaA` |  | `bool` | `int tope, int attackerId, bool respetarEscudo` | 269 |
-| `Heal` |  | `void` | `int amount` | 279 |
+| `MorirDeVerdad` |  | `void` | — | 60 |
+| `PermitirAuxilio` |  | `void` | — | 61 |
+| `RestaurarVida` |  | `void` | `int actual` | 64 |
+| `Replicar` |  | `void` | `int actual` | 72 |
+| `EscalarMaximo` |  | `void` | `int nuevoMax, float k` | 79 |
+| `Initialize` |  | `void` | `int actorId, int max` | 88 |
+| `Tick` |  | `void` | `float dt` | 112 |
+| `TakeDamage` |  | `void` | `int amount, int attackerId` | 163 |
+| `TakeDamage` |  | `void` | `int amount, int attackerId, bool headshot` | 178 |
+| `Ejecutar` |  | `bool` | `int attackerId, bool respetarEscudo` | 264 |
+| `AplicarDanoDeGuion` |  | `bool` | `int amount, int attackerId = -1` | 276 |
+| `RecortarVidaA` |  | `bool` | `int tope, int attackerId, bool respetarEscudo` | 285 |
+| `Heal` |  | `void` | `int amount` | 295 |
 
-**Propiedades:** `MaxHealth`, `Current`, `IsAlive`, `ActorId`, `IsRegenerating`, `LastAttackerId`, `MaxEscalado`, `KEscalado`, `VidaBase`, `Invulnerable`, `FactorDeDano`, `CapasDeCabeza`, `MurioPorLaCabeza`
+**Propiedades:** `MaxHealth`, `Current`, `IsAlive`, `ActorId`, `IsRegenerating`, `LastAttackerId`, `MuerteDefinitiva`, `Vueltas`, `MaxEscalado`, `KEscalado`, `VidaBase`, `Invulnerable`, `FactorDeDano`, `CapasDeCabeza`, `MurioPorLaCabeza`
 
 ## `Assets/_Project/Scripts/Combat/HitboxCabeza.cs`
 
@@ -405,15 +1528,18 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Configure` |  | `void` | `ProjectilePool owningPool, Vector3 position, Vector3 direction, int sh` | 123 |
-| `OnSpawn` |  | `void` | — | 271 |
-| `OnDespawn` |  | `void` | — | 279 |
-| `Tick` |  | `void` | `float dt` | 300 |
-| `DestruirObstaculosEnRadio` | static | `void` | `Vector3 point, float radius, int ownerId = -1` | 920 |
-| `ExplodeAt` | static | `void` | `Vector3 point, float radius, int damage, int ownerId, TeamId? spareTea` | 948 |
-| `BombearEfectosDeExplosion` | static | `void` | — | 1071 |
+| `Durar` |  | `void` | `float segundosExtra` | 101 |
+| `AvisarImpacto` | static | `void` | `Vector3 punto, Vector3 normal, Vector3 direccion, Collider collider, T` | 110 |
+| `Configure` |  | `void` | `ProjectilePool owningPool, Vector3 position, Vector3 direction, int sh` | 138 |
+| `PonerEstilo` |  | `void` | `WeaponKind arma` | 201 |
+| `OnSpawn` |  | `void` | — | 309 |
+| `OnDespawn` |  | `void` | — | 318 |
+| `Tick` |  | `void` | `float dt` | 340 |
+| `DestruirObstaculosEnRadio` | static | `void` | `Vector3 point, float radius, int ownerId = -1` | 978 |
+| `ExplodeAt` | static | `void` | `Vector3 point, float radius, int damage, int ownerId, TeamId? spareTea` | 1007 |
+| `BombearEfectosDeExplosion` | static | `void` | — | 1135 |
 
-**Propiedades:** `Gravity`, `Velocity`, `PoolGeneration`, `EsDeVehiculoEnemigo`, `SerieDeImpactosDelMundo`, `UltimoColliderDelMundo`, `UltimoPuntoDelMundo`, `UltimoDecal`, `InvisiblesAtravesados`, `UltimoSoldadoImpactado`, `SerieDeImpactosEnSoldado`, `DanoDeExplosionEnCurso`, `DestruidosPorGranada`, `ExplosionesConEfectoInmediato`, `ExplosionesDiferidas`, `ExplosionesSinEfectoPorCola`, `EfectosEnCola`, `HeadshotsDelJugador`, `UltimoImpactoEnSoldado`, `UltimoImpactoFueCabeza`
+**Propiedades:** `Gravity`, `Velocity`, `RadioDeExplosion`, `InstanciaId`, `BandoDelDueno`, `PoolGeneration`, `Estilo`, `Arma`, `ColorVisible`, `OrigenDeVuelo`, `EsDeVehiculoEnemigo`, `SerieDeImpactosDelMundo`, `UltimoColliderDelMundo`, `UltimoPuntoDelMundo`, `UltimoDecal`, `InvisiblesAtravesados`, `UltimoSoldadoImpactado`, `SerieDeImpactosEnSoldado`, `DanoDeExplosionEnCurso`, `DestruidosPorGranada`, `ExplosionesConEfectoInmediato`, `ExplosionesDiferidas`, `ExplosionesSinEfectoPorCola`, `EfectosEnCola`, `HeadshotsDelJugador`, `UltimoImpactoEnSoldado`, `UltimoImpactoFueCabeza`
 
 ## `Assets/_Project/Scripts/Combat/ProjectilePool.cs`
 
@@ -425,11 +1551,11 @@
 |---|---|---|---|---|
 | `ReiniciarActivo` | static | `void` | — | 15 |
 | `Registrar` |  | `void` | — | 16 |
-| `Bootstrap` |  | `void` | — | 31 |
-| `Configure` |  | `void` | `Projectile projectilePrefab, int prewarmCount` | 42 |
-| `RecommendedPrewarm` | static | `int` | `int unitCount, float fireRatePerSecond, float projectileLifetime` | 84 |
-| `Spawn` |  | `Projectile` | `Vector3 position, Vector3 direction, int shooterId, TeamId shooterTeam` | 101 |
-| `Release` |  | `void` | `Projectile p` | 116 |
+| `Bootstrap` |  | `void` | — | 33 |
+| `Configure` |  | `void` | `Projectile projectilePrefab, int prewarmCount` | 44 |
+| `RecommendedPrewarm` | static | `int` | `int unitCount, float fireRatePerSecond, float projectileLifetime` | 86 |
+| `Spawn` |  | `Projectile` | `Vector3 position, Vector3 direction, int shooterId, TeamId shooterTeam` | 103 |
+| `Release` |  | `void` | `Projectile p` | 118 |
 
 **Propiedades:** `Activo`, `ExhaustedCount`, `FreeCount`
 
@@ -464,43 +1590,44 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `SetEnfoque` |  | `void` | `float progreso01` | 110 |
-| `SetApuntado` |  | `void` | `float a01` | 128 |
-| `RestaurarMunicion` |  | `void` | `int cargador` | 162 |
-| `CapturarEstadoDeArmas` |  | `string` | — | 166 |
-| `RestaurarEstadoDeArmas` |  | `void` | `string s` | 181 |
-| `RestaurarGranadas` |  | `void` | `int n` | 204 |
-| `FijarReservaParaPrueba` |  | `void` | `WeaponKind k, int balas` | 207 |
-| `ReservaDe` |  | `int` | `WeaponKind k` | 208 |
-| `ReponerMunicion` |  | `void` | — | 240 |
-| `AgregarMunicion` |  | `void` | `int cargadores = 1` | 258 |
-| `MunicionCompleta` |  | `bool` | — | 275 |
-| `Bootstrap` |  | `void` | — | 288 |
-| `SetPool` |  | `void` | `ProjectilePool projectilePool` | 318 |
-| `SetTuning` |  | `void` | `int weaponDamage, float cooldown` | 320 |
-| `EquipWeapon` |  | `void` | `WeaponKind kind, int weaponDamage, float cooldown, Color color` | 328 |
-| `EquipFromLoadout` |  | `void` | `int index` | 508 |
-| `ConfigurarCargador` |  | `void` | `int tamano, float segundosDeRecarga` | 519 |
-| `CambiarArmaPrincipal` |  | `bool` | `int direccion` | 533 |
-| `CycleNext` |  | `void` | — | 552 |
-| `CyclePrevious` |  | `void` | — | 553 |
-| `CambiarASiguienteConMunicion` |  | `bool` | — | 574 |
-| `TryMelee` |  | `bool` | — | 604 |
-| `HayObjetivoDeCuchilloCerca` |  | `bool` | — | 715 |
-| `Tick` |  | `void` | `float dt` | 757 |
-| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction` | 798 |
-| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction, float dispersionMinima` | 800 |
-| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction, float dispersionMinima, Vector3? bo` | 803 |
-| `DispararEspecPrueba` |  | `bool` | `WeaponCatalog.Spec espec, Vector3 boca, Vector3 dir` | 863 |
-| `DireccionBalistica` | static | `Vector3` | `Vector3 desde, Vector3 objetivo, float velocidad, float gravedad, Vect` | 875 |
-| `ApplySpread` | static | `Vector3` | `Vector3 direction, float maxDeg` | 890 |
-| `SonarDesenfunde` |  | `void` | — | 957 |
-| `SonarGatilloVacio` |  | `void` | — | 964 |
-| `ConsumirGranada` |  | `bool` | — | 973 |
-| `ReponerGranadas` |  | `void` | `int cantidad = GranadasMaximas` | 979 |
-| `Reload` |  | `bool` | — | 984 |
+| `SetEnfoque` |  | `void` | `float progreso01` | 112 |
+| `SetApuntado` |  | `void` | `float a01` | 130 |
+| `RestaurarMunicion` |  | `void` | `int cargador` | 164 |
+| `CapturarEstadoDeArmas` |  | `string` | — | 168 |
+| `RestaurarEstadoDeArmas` |  | `void` | `string s` | 183 |
+| `RestaurarGranadas` |  | `void` | `int n` | 206 |
+| `FijarReservaParaPrueba` |  | `void` | `WeaponKind k, int balas` | 209 |
+| `ReservaDe` |  | `int` | `WeaponKind k` | 210 |
+| `ReponerMunicion` |  | `void` | — | 242 |
+| `AgregarMunicion` |  | `void` | `int cargadores = 1` | 260 |
+| `MunicionCompleta` |  | `bool` | — | 277 |
+| `Bootstrap` |  | `void` | — | 290 |
+| `SetPool` |  | `void` | `ProjectilePool projectilePool` | 320 |
+| `SetTuning` |  | `void` | `int weaponDamage, float cooldown` | 322 |
+| `EquipWeapon` |  | `void` | `WeaponKind kind, int weaponDamage, float cooldown, Color color` | 330 |
+| `EquipFromLoadout` |  | `void` | `int index` | 514 |
+| `ConfigurarCargador` |  | `void` | `int tamano, float segundosDeRecarga` | 525 |
+| `CambiarArmaPrincipal` |  | `bool` | `int direccion` | 539 |
+| `CycleNext` |  | `void` | — | 558 |
+| `CyclePrevious` |  | `void` | — | 559 |
+| `CambiarASiguienteConMunicion` |  | `bool` | — | 580 |
+| `TryMelee` |  | `bool` | — | 610 |
+| `HayObjetivoDeCuchilloCerca` |  | `bool` | — | 721 |
+| `Tick` |  | `void` | `float dt` | 764 |
+| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction` | 808 |
+| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction, float dispersionMinima` | 810 |
+| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction, float dispersionMinima, Vector3? bo` | 813 |
+| `DispararReplicado` |  | `bool` | `Vector3? boca, Vector3 direccion` | 865 |
+| `DispararEspecPrueba` |  | `bool` | `WeaponCatalog.Spec espec, Vector3 boca, Vector3 dir` | 899 |
+| `DireccionBalistica` | static | `Vector3` | `Vector3 desde, Vector3 objetivo, float velocidad, float gravedad, Vect` | 911 |
+| `ApplySpread` | static | `Vector3` | `Vector3 direction, float maxDeg` | 926 |
+| `SonarDesenfunde` |  | `void` | — | 993 |
+| `SonarGatilloVacio` |  | `void` | — | 1000 |
+| `ConsumirGranada` |  | `bool` | — | 1009 |
+| `ReponerGranadas` |  | `void` | `int cantidad = GranadasMaximas` | 1015 |
+| `Reload` |  | `bool` | — | 1020 |
 
-**Propiedades:** `Enfoque01`, `Apuntado01`, `FactorApuntandoDelArma`, `SpreadDegEfectivo`, `SpreadFraction01`, `CooldownRemaining`, `CurrentWeaponKind`, `CurrentLoadoutIndex`, `ReadinessFraction01`, `CurrentAmmo`, `MagazineSize`, `IsReloading`, `ReloadRemaining`, `UsaReservas`, `ReservaActual`, `MunicionInfinitaPorModoDios`, `SinMunicionTotal`, `MunicionTotal`, `KnifeCooldownRemaining`, `UltimoClipDeRecarga`, `UltimaRecargaFue2D`, `Granadas`
+**Propiedades:** `Enfoque01`, `Apuntado01`, `FactorApuntandoDelArma`, `SpreadDegEfectivo`, `SpreadFraction01`, `CooldownRemaining`, `CurrentWeaponKind`, `CurrentLoadoutIndex`, `ReadinessFraction01`, `CurrentAmmo`, `MagazineSize`, `IsReloading`, `ReloadRemaining`, `UsaReservas`, `ReservaActual`, `MunicionInfinitaPorModoDios`, `SinMunicionTotal`, `MunicionTotal`, `KnifeCooldownRemaining`, `TiempoDelUltimoDisparo`, `UltimaBoca`, `UltimaDireccion`, `UltimoClipDeRecarga`, `UltimaRecargaFue2D`, `Granadas`
 
 ## `Assets/_Project/Scripts/Combat/WeaponModels.cs`
 
@@ -562,8 +1689,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Tick` |  | `void` | `float deltaTime` | 48 |
-| `Dispose` |  | `void` | — | 83 |
+| `Tick` |  | `void` | `float deltaTime` | 49 |
+| `Dispose` |  | `void` | — | 86 |
 
 **Propiedades:** `PulseActive`
 
@@ -753,15 +1880,25 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Desplazamiento10s` | static | `float` | — | 89 |
-| `BugId` | static | `string` | `int n` | 126 |
-| `SiguienteOrdenEnSesion` | static | `int` | — | 127 |
-| `Clasificar` | static | `string` | `string nota, float desplazamiento10s = -1f, int erroresLog = 0` | 198 |
-| `Columnas` | static | `List<KeyValuePair<string, string>>` | `EstadoDeSesion e, int ordenEnSesion` | 221 |
-| `FilaLocal` | static | `List<KeyValuePair<string, string>>` | `EstadoDeSesion e, string nota, string rutaJson, string rutaPng, List<K` | 249 |
-| `AgregarFilaCsv` | static | `void` | `string carpeta, List<KeyValuePair<string, string>> columnas` | 285 |
+| `Desplazamiento10s` | static | `float` | — | 91 |
+| `BugId` | static | `string` | `int n` | 128 |
+| `SiguienteOrdenEnSesion` | static | `int` | — | 129 |
+| `Clasificar` | static | `string` | `string nota, float desplazamiento10s = -1f, int erroresLog = 0` | 200 |
+| `Columnas` | static | `List<KeyValuePair<string, string>>` | `EstadoDeSesion e, int ordenEnSesion` | 223 |
+| `FilaLocal` | static | `List<KeyValuePair<string, string>>` | `EstadoDeSesion e, string nota, string rutaJson, string rutaPng, List<K` | 251 |
+| `AgregarFilaCsv` | static | `void` | `string carpeta, List<KeyValuePair<string, string>> columnas` | 287 |
 
 **Propiedades:** `Fps5s`, `FrameMsMax5s`, `Errores`, `Build`
+
+## `Assets/_Project/Scripts/Core/Decorado.cs`
+
+**Tipos:** `class Decorado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SinColision` | static | `void` | `Collider c` | 9 |
 
 ## `Assets/_Project/Scripts/Core/Deslizador.cs`
 
@@ -771,8 +1908,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Resolver` | static | `Vector3` | `Transform cuerpo, Collider propio, Vector3 delta, float radio, bool es` | 43 |
-| `RadioDe` | static | `float` | `Collider col, Transform cuerpo, float porDefecto = 0.4f, bool usarMayo` | 167 |
+| `Resolver` | static | `Vector3` | `Transform cuerpo, Collider propio, Vector3 delta, float radio, bool es` | 46 |
+| `RadioDe` | static | `float` | `Collider col, Transform cuerpo, float porDefecto = 0.4f, bool usarMayo` | 173 |
 
 ## `Assets/_Project/Scripts/Core/Dificultad.cs`
 
@@ -782,35 +1919,36 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Datos` | static | `Perfil` | `NivelDificultad n` | 64 |
-| `Resumen` | static | `string` | `NivelDificultad n` | 94 |
-| `AplicarVida` | static | `int` | — | 104 |
-| `EscalarVida` | static | `bool` | `Health h, float k` | 114 |
-| `FactorDeVidaDe` | static | `float` | `Soldier s` | 124 |
-| `FactorDeVidaDe` | static | `float` | `SP.Vehicles.Vehicle v` | 132 |
-| `AjustarVida` | static | `bool` | `Soldier s` | 134 |
-| `Cantidad` | static | `int` | `int baseN, int minimo = 1` | 142 |
-| `AjustarTodo` | static | `int` | — | 149 |
-| `MultiplicadorDeDano` | static | `float` | `int atacanteId, Health victima` | 164 |
-| `FactorPorVidaDelJugador` | static | `float` | `float fraccion` | 205 |
+| `SoltarModoDeDominio` | static | `void` | — | 50 |
+| `Datos` | static | `Perfil` | `NivelDificultad n` | 73 |
+| `Resumen` | static | `string` | `NivelDificultad n` | 103 |
+| `AplicarVida` | static | `int` | — | 113 |
+| `EscalarVida` | static | `bool` | `Health h, float k` | 124 |
+| `FactorDeVidaDe` | static | `float` | `Soldier s` | 134 |
+| `FactorDeVidaDe` | static | `float` | `SP.Vehicles.Vehicle v` | 142 |
+| `AjustarVida` | static | `bool` | `Soldier s` | 144 |
+| `Cantidad` | static | `int` | `int baseN, int minimo = 1` | 152 |
+| `AjustarTodo` | static | `int` | — | 159 |
+| `MultiplicadorDeDano` | static | `float` | `int atacanteId, Health victima` | 175 |
+| `ProteccionDe` | static | `float` | `Health victima` | 217 |
+| `FactorPorVidaDelJugador` | static | `float` | `float fraccion` | 231 |
 
-**Propiedades:** `Activa`, `FuegoAmigoExplosivo`, `Actual`, `PerfilActual`, `FactorDeCantidad`
+**Propiedades:** `Activa`, `SinEscala`, `ProteccionDelJugador`, `Forzada`, `FuegoAmigoExplosivo`, `Actual`, `PerfilActual`, `FactorDeCantidad`
 
 ## `Assets/_Project/Scripts/Core/DificultadAdaptativa.cs`
 
-**Tipos:** `class DificultadAdaptativa`, `class DificultadAdaptativaTicker`
+**Tipos:** `class DificultadAdaptativa`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Resetear` | static | `void` | — | 45 |
-| `MultiplicadorEnemigo` | static | `float` | `int atacanteId` | 67 |
-| `RasgoDelEnemigo` | static | `float` | `int id` | 76 |
-| `Tick` | static | `void` | `float ahora` | 86 |
-| `Evaluar` | static | `void` | `float ahora` | 95 |
+| `Resetear` | static | `void` | — | 39 |
+| `MultiplicadorEnemigo` | static | `float` | `int atacanteId` | 60 |
+| `RasgoDelEnemigo` | static | `float` | `int id` | 69 |
+| `Evaluar` | static | `void` | `float ahora` | 79 |
 
-**Propiedades:** `Factor`, `Objetivo`, `VidaPromedioDeLaEscuadra`, `CaidosRecientes`, `Evaluaciones`
+**Propiedades:** `Factor`, `VidaPromedioDeLaEscuadra`, `CaidosRecientes`
 
 ## `Assets/_Project/Scripts/Core/DificultadVigilante.cs`
 
@@ -832,8 +1970,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ClearAll` |  | `void` | — | 110 |
-| `Dispose` |  | `void` | — | 120 |
+| `ClearAll` |  | `void` | — | 115 |
+| `Dispose` |  | `void` | — | 125 |
 
 ## `Assets/_Project/Scripts/Core/FlowField.cs`
 
@@ -860,7 +1998,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Line` | static | `void` | `string message` | 23 |
-| `Clear` | static | `void` | — | 33 |
+| `Clear` | static | `void` | — | 38 |
 
 ## `Assets/_Project/Scripts/Core/GrabadorDePartida.cs`
 
@@ -910,12 +2048,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Poner` | static | `void` | `Idioma i` | 99 |
-| `Alternar` | static | `void` | — | 107 |
-| `T` | static | `string` | `string textoEs` | 139 |
-| `TieneEntrada` | static | `bool` | `string textoEs` | 140 |
-| `Ingles` | static | `string` | `string textoEs` | 141 |
-| `Recorrer` | static | `void` | — | 171 |
+| `IdiomaDeArranque` | static | `Idioma` | `string[] args, int guardado` | 105 |
+| `Poner` | static | `void` | `Idioma i` | 113 |
+| `Alternar` | static | `void` | — | 121 |
+| `T` | static | `string` | `string textoEs` | 153 |
+| `TieneEntrada` | static | `bool` | `string textoEs` | 154 |
+| `Ingles` | static | `string` | `string textoEs` | 155 |
+| `Recorrer` | static | `void` | — | 185 |
 
 **Propiedades:** `Actual`, `NombreDelIdioma`, `UltimasTraducciones`
 
@@ -954,8 +2093,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Solicitar` | static | `void` | — | 67 |
-| `Tick` | static | `void` | `float dt` | 75 |
+| `Solicitar` | static | `void` | — | 70 |
+| `Tick` | static | `void` | `float dt` | 78 |
 
 **Propiedades:** `Version`, `Pedidos`, `UltimaDuracion`, `Rehaciendo`
 
@@ -969,13 +2108,14 @@
 |---|---|---|---|---|
 | `TryArea` | static | `bool` | `out Bounds limites` | 73 |
 | `Invalidate` | static | `void` | — | 90 |
-| `Reset` | static | `void` | — | 117 |
-| `EnsureBuilt` | static | `void` | — | 132 |
-| `HayLineaDeTiro` | static | `bool` | `Vector3 desde, Vector3 hasta, Transform ignorarA, Transform ignorarB` | 168 |
-| `BlocksMovement` | static | `bool` | `Collider c` | 188 |
-| `TryFindDetour` | static | `bool` | `Vector3 from, Vector3 to, List<Vector3> result` | 206 |
+| `Despejar` | static | `void` | `Bounds zona` | 103 |
+| `Reset` | static | `void` | — | 132 |
+| `EnsureBuilt` | static | `void` | — | 147 |
+| `HayLineaDeTiro` | static | `bool` | `Vector3 desde, Vector3 hasta, Transform ignorarA, Transform ignorarB` | 183 |
+| `BlocksMovement` | static | `bool` | `Collider c` | 203 |
+| `TryFindDetour` | static | `bool` | `Vector3 from, Vector3 to, List<Vector3> result` | 221 |
 
-**Propiedades:** `Graph`, `IsReady`, `Version`
+**Propiedades:** `Graph`, `IsReady`, `Version`, `Construcciones`
 
 ## `Assets/_Project/Scripts/Core/ObjectPool.cs`
 
@@ -1051,13 +2191,24 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ClaveCompleto` | static | `string` | `int nivel` | 15 |
-| `ClaveMejorTiempo` | static | `string` | `int nivel` | 16 |
-| `Completar` | static | `void` | `int nivel, float segundos` | 18 |
-| `EstaCompleto` | static | `bool` | `int nivel` | 30 |
-| `MejorTiempo` | static | `float` | `int nivel` | 33 |
-| `Borrar` | static | `void` | `int nivel` | 35 |
-| `Formato` | static | `string` | `float segundos` | 43 |
+| `NombreDe` | static | `string` | `int nivel` | 20 |
+| `ClaveCompleto` | static | `string` | `int nivel` | 28 |
+| `ClaveMejorTiempo` | static | `string` | `int nivel` | 29 |
+| `Completar` | static | `void` | `int nivel, float segundos` | 31 |
+| `EstaCompleto` | static | `bool` | `int nivel` | 43 |
+| `MejorTiempo` | static | `float` | `int nivel` | 46 |
+| `Borrar` | static | `void` | `int nivel` | 48 |
+| `Formato` | static | `string` | `float segundos` | 56 |
+
+## `Assets/_Project/Scripts/Core/PuntoMasCercanoDeCollider.cs`
+
+**Tipos:** `class PuntoMasCercanoDeCollider`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PuntoMasCercano` | static | `Vector3` | `this Collider c, Vector3 punto` | 9 |
 
 ## `Assets/_Project/Scripts/Core/RaicesDeEscena.cs`
 
@@ -1092,6 +2243,16 @@
 |---|---|---|---|---|
 | `Restablecer` | static | `void` | — | 13 |
 
+## `Assets/_Project/Scripts/Core/RelojDeJuego.cs`
+
+**Tipos:** `class RelojDeJuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PedirEscala` | static | `bool` | `float escala` | 9 |
+
 ## `Assets/_Project/Scripts/Core/ReporteDeBug.cs`
 
 **Tipos:** `class ReporteDeBug`
@@ -1116,7 +2277,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Cargar` | static | `void` | `string escenaDestino` | 17 |
+| `Cargar` | static | `void` | `string escenaDestino` | 20 |
+| `CargarDirecto` | static | `void` | `string escenaDestino` | 26 |
 
 **Propiedades:** `Destino`
 
@@ -1128,19 +2290,19 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Dispose` |  | `void` | — | 143 |
-| `Evento` | static | `void` | `string texto` | 146 |
-| `Orden` | static | `void` | `string que, IEnumerable<Soldier> destinatarios, string detalle = null` | 152 |
-| `Orden` | static | `void` | `string que, Soldier destinatario, string detalle = null` | 165 |
-| `RegistrarGuardable` | static | `void` | `IEstadoGuardable g` | 450 |
-| `QuitarGuardable` | static | `void` | `IEstadoGuardable g` | 451 |
-| `Capturar` |  | `EstadoDeSesion` | `string nota = ""` | 470 |
-| `MarcarBug` | static | `int` | `string nota = ""` | 684 |
-| `MarcarBugConCaptura` | static | `int` | `string nota, Texture2D captura, EstadoDeSesion estado` | 691 |
-| `ArchivoDeBug` | static | `string` | `int n` | 825 |
-| `RestaurarBug` | static | `string` | `int n` | 833 |
-| `RestaurarArchivo` | static | `string` | `string ruta` | 840 |
-| `Restaurar` | static | `string` | `EstadoDeSesion e` | 864 |
+| `Dispose` |  | `void` | — | 144 |
+| `Evento` | static | `void` | `string texto` | 147 |
+| `Orden` | static | `void` | `string que, IEnumerable<Soldier> destinatarios, string detalle = null` | 153 |
+| `Orden` | static | `void` | `string que, Soldier destinatario, string detalle = null` | 166 |
+| `RegistrarGuardable` | static | `void` | `IEstadoGuardable g` | 455 |
+| `QuitarGuardable` | static | `void` | `IEstadoGuardable g` | 456 |
+| `Capturar` |  | `EstadoDeSesion` | `string nota = ""` | 475 |
+| `MarcarBug` | static | `int` | `string nota = ""` | 690 |
+| `MarcarBugConCaptura` | static | `int` | `string nota, Texture2D captura, EstadoDeSesion estado` | 697 |
+| `ArchivoDeBug` | static | `string` | `int n` | 831 |
+| `RestaurarBug` | static | `string` | `int n` | 839 |
+| `RestaurarArchivo` | static | `string` | `string ruta` | 846 |
+| `Restaurar` | static | `string` | `EstadoDeSesion e` | 870 |
 
 **Propiedades:** `Instancia`, `DialogoAbierto`, `ProximoNumeroDeBug`, `UltimoBug`, `UltimoArchivoBug`, `Carpeta`, `TextoIndicadorDeBug`
 
@@ -1178,6 +2340,24 @@
 | `ToString` |  | `string` | — | 260 |
 
 **Propiedades:** `Enviando`, `UltimoResultado`, `UltimaFila`, `UltimoBugSubido`, `SubeAlSheet`, `Disponible`
+
+## `Assets/_Project/Scripts/Core/SueloDeTerreno.cs`
+
+**Tipos:** `class SueloDeTerreno`, `struct Puente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cubre` |  | `bool` | `float x, float z` | 19 |
+| `AlturaDelTerreno` |  | `float` | `Vector3 p` | 41 |
+| `SobrePuente` |  | `bool` | `Vector3 p, out float altura` | 43 |
+| `Altura` |  | `float` | `Vector3 p` | 52 |
+| `Transitable` |  | `bool` | `Vector3 p` | 58 |
+| `Limitar` |  | `Vector3` | `Vector3 desde, Vector3 paso` | 65 |
+| `Apoyado` | static | `Vector3` | `Vector3 p, float sobre = 0f` | 75 |
+
+**Propiedades:** `Activo`
 
 ## `Assets/_Project/Scripts/Core/TestLog.cs`
 
@@ -1219,21 +2399,22 @@
 |---|---|---|---|---|
 | `NeighborDirection` | static | `Vector3` | `int dir` | 162 |
 | `Build` |  | `void` | `Vector3 min, Vector3 max, float spacing, System.Func<Vector3, bool> is` | 182 |
-| `NodeIndex` |  | `int` | `int x, int z` | 274 |
-| `NodeToXZ` |  | `void` | `int node, out int x, out int z` | 280 |
-| `NodeAt` |  | `int` | `Vector3 worldPos` | 289 |
-| `NodeToWorld` |  | `Vector3` | `int node` | 297 |
-| `IsBlockedNode` |  | `bool` | `int node` | 304 |
-| `IsBlockedAt` |  | `bool` | `Vector3 worldPos` | 310 |
-| `TryGetNeighbor` |  | `bool` | `int node, int dir, out int neighbor, out float stepCost` | 317 |
-| `FindFreeNodeNear` |  | `int` | `Vector3 worldPos` | 356 |
-| `TryFindPath` |  | `bool` | `Vector3 from, Vector3 to, List<Vector3> result` | 402 |
-| `HasLineOfSight` |  | `bool` | `Vector3 a, Vector3 b` | 555 |
-| `PathLength` | static | `float` | `IReadOnlyList<Vector3> path` | 587 |
-| `PathIsClear` |  | `bool` | `IReadOnlyList<Vector3> path` | 604 |
-| `Clear` |  | `void` | — | 631 |
-| `Push` |  | `void` | `int node, float key` | 650 |
-| `Pop` |  | `int` | — | 672 |
+| `Reevaluar` |  | `int` | `Vector3 min, Vector3 max, System.Func<Vector3, bool> isBlocked` | 255 |
+| `NodeIndex` |  | `int` | `int x, int z` | 302 |
+| `NodeToXZ` |  | `void` | `int node, out int x, out int z` | 308 |
+| `NodeAt` |  | `int` | `Vector3 worldPos` | 317 |
+| `NodeToWorld` |  | `Vector3` | `int node` | 325 |
+| `IsBlockedNode` |  | `bool` | `int node` | 332 |
+| `IsBlockedAt` |  | `bool` | `Vector3 worldPos` | 338 |
+| `TryGetNeighbor` |  | `bool` | `int node, int dir, out int neighbor, out float stepCost` | 345 |
+| `FindFreeNodeNear` |  | `int` | `Vector3 worldPos` | 384 |
+| `TryFindPath` |  | `bool` | `Vector3 from, Vector3 to, List<Vector3> result` | 430 |
+| `HasLineOfSight` |  | `bool` | `Vector3 a, Vector3 b` | 583 |
+| `PathLength` | static | `float` | `IReadOnlyList<Vector3> path` | 615 |
+| `PathIsClear` |  | `bool` | `IReadOnlyList<Vector3> path` | 632 |
+| `Clear` |  | `void` | — | 659 |
+| `Push` |  | `void` | `int node, float key` | 678 |
+| `Pop` |  | `int` | — | 700 |
 
 **Propiedades:** `IsBuilt`, `Columns`, `Rows`, `NodeCount`, `BlockedCount`, `EdgeCount`, `Spacing`, `Origin`, `LastExpandedNodes`, `LastRawPathPoints`, `MaxSnapRings`, `SmoothPaths`, `Count`
 
@@ -1272,6 +2453,388 @@
 | `StopDemo` |  | `void` | — | 73 |
 
 **Propiedades:** `IsRunning`
+
+## `Assets/_Project/Scripts/Dominio/AjustesDePartida.cs`
+
+**Tipos:** `class AjustesDePartida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Siguiente` | static | `int` | `int[] opciones, int actual` | 38 |
+
+**Propiedades:** `Meta`, `Minutos`, `Segundos`, `Dificultad`
+
+## `Assets/_Project/Scripts/Dominio/Bandera.cs`
+
+**Tipos:** `class Bandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enlazar` |  | `void` | `EstadoDeBandera estado` | 30 |
+| `Contiene` |  | `bool` | `Vector3 p` | 37 |
+| `Medir` |  | `void` | `out int jugador, out int enemigo` | 44 |
+| `Mostrar` |  | `void` | — | 80 |
+| `ColorDe` | static | `Color` | `TeamId? bando` | 92 |
+
+**Propiedades:** `Estado`, `Letra`, `Posicion`, `Dueno`, `Progreso01`
+
+## `Assets/_Project/Scripts/Dominio/CatalogoDeUnidades.cs`
+
+**Tipos:** `enum TipoDeCompra`, `enum CategoriaDeCompra`, `enum TipoDeBaja`, `enum ResultadoDeCompra`, `struct ConteoDeTropa`, `class ItemDeCompra`, `class CatalogoDeUnidades`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TopeDeSoldadosCon` | static | `int` | `int banderas` | 90 |
+| `TopeDeVehiculosCon` | static | `int` | `int banderas` | 91 |
+| `De` | static | `TipoDeCompra` | `ClaseDeTropa tipo` | 146 |
+| `EsEspecialista` | static | `bool` | `TipoDeCompra t` | 147 |
+| `FamiliaDe` | static | `FamiliaDeTropa` | `TipoDeCompra t` | 149 |
+| `QueHace` | static | `string` | `TipoDeCompra tipo` | 155 |
+| `Item` | static | `ItemDeCompra` | `TipoDeCompra tipo` | 168 |
+| `DisponiblePara` | static | `bool` | `TipoDeCompra tipo, TeamId bando` | 169 |
+| `Validar` | static | `ResultadoDeCompra` | `TipoDeCompra tipo, TeamId bando, int creditos, ConteoDeTropa tropa, in` | 171 |
+
+**Propiedades:** `Clase`, `Integrantes`, `ElijeLaIA`, `QueHace`, `Tipo`, `Categoria`, `Nombre`, `Costo`, `MaximoSimultaneo`, `SegundosDeEntrega`, `SoloEnemigo`, `Tripulantes`, `CupoDeSoldados`, `CupoDeVehiculos`, `RequiereBanderaPropia`, `Baja`, `Todos`
+
+## `Assets/_Project/Scripts/Dominio/Editor/ChecksCoherencia.DominioNavegacion.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DomObst_VehiculosYTorretasEstorban` | static | `List<string>` | — | 12 |
+
+## `Assets/_Project/Scripts/Dominio/ComandanteIA.cs`
+
+**Tipos:** `class ComandanteIA`, `class Escuadra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CalcularVecinas` | static | `int[][]` | `IReadOnlyList<Vector3> posiciones` | 42 |
+| `Configurar` |  | `void` | `TeamId bando, Marcador marcador, Economia economia, Vector3[] posicion` | 95 |
+| `Guarnecer` |  | `void` | `int id, int bandera` | 122 |
+| `Tick` |  | `void` | `float dt` | 141 |
+
+**Propiedades:** `Bando`, `Escuadras`, `Compras`
+
+## `Assets/_Project/Scripts/Dominio/Cuartel.cs`
+
+**Tipos:** `class Cuartel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SiguienteEntrega` |  | `Vector3` | — | 15 |
+| `SiguienteEntregaDeVehiculo` |  | `Vector3` | — | 16 |
+
+**Propiedades:** `Frente`
+
+## `Assets/_Project/Scripts/Dominio/DesafioDeDominio.cs`
+
+**Tipos:** `class DesafioDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `DesafioDeDominio` | `NivelDificultad d` | 25 |
+
+## `Assets/_Project/Scripts/Dominio/DominioAuto.cs`
+
+**Tipos:** `class DominioAuto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pedido` | static | `bool` | `string[] args` | 18 |
+
+## `Assets/_Project/Scripts/Dominio/DominioDirector.cs`
+
+**Tipos:** `class DominioDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ClaveDeMejorPuntajeDe` | static | `string` | `int id` | 52 |
+| `MejorPuntajeDe` | static | `int` | `int id` | 53 |
+| `Rival` | static | `TeamId` | `TeamId bando` | 70 |
+| `Configurar` |  | `void` | `int metaDePuntos, float segundos` | 73 |
+| `CuartelDe` |  | `Cuartel` | `TeamId bando` | 81 |
+| `BanderaDe` |  | `Bandera` | `int id` | 82 |
+| `PosicionDe` |  | `Vector3` | `int id` | 83 |
+| `Conectar` |  | `void` | `MandoDeDominio mando, ComandanteIA comandante, DominioHud hud` | 134 |
+| `Endurecer` |  | `void` | `NivelDificultad dificultad` | 151 |
+| `AguanteDe` |  | `float` | `TeamId bando` | 192 |
+| `Preparar` |  | `void` | — | 291 |
+| `Liberar` |  | `void` | — | 347 |
+| `Molde` |  | `GameObject` | `TeamId bando, bool vehiculo` | 374 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 378 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 380 |
+| `Pedido` |  | `void` | `int jugador, Soldier suyo, System.IO.BinaryReader r` | 389 |
+| `PedirCompra` | static | `void` | `TipoDeCompra tipo, int bandera` | 396 |
+| `Aviso` |  | `void` | `System.IO.BinaryReader r` | 398 |
+| `AvisarApoyo` |  | `void` | `TipoDeCompra? tipo, Vector3 punto` | 410 |
+| `TickPartida` |  | `void` | `float dt` | 423 |
+| `BanderaObjetivo` |  | `int` | `TeamId bando` | 485 |
+| `BanderaBajoAtaque` |  | `int` | `TeamId bando, Vector3 desde` | 513 |
+| `BajoAtaque` | static | `bool` | `EstadoDeBandera b, TeamId bando` | 527 |
+| `DestinoDe` |  | `Vector3?` | `Soldier s` | 542 |
+| `DestinoDe` |  | `Vector3?` | `Vehicle v` | 543 |
+| `Enviar` |  | `bool` | `Soldier s, Vector3 punto` | 546 |
+| `Enviar` |  | `bool` | `Vehicle v, Vector3 punto` | 562 |
+
+**Propiedades:** `Activo`, `Tablero`, `Economia`, `Tienda`, `Banderas`, `RaizDeUnidades`, `MejorPuntaje`, `Caidas`, `Desafio`, `Contraofensivas`, `EsMapaGrande`, `Reagrupamientos`, `ConSoldado`, `Cada`
+
+## `Assets/_Project/Scripts/Dominio/DominioHud.cs`
+
+**Tipos:** `class RotulosDePuntos`, `class DominioHud`, `class Ficha`, `class Articulo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TextoPuntos` |  | `string` | `TeamId bando` | 72 |
+| `ColorDeBandera` |  | `Color` | `int i` | 73 |
+| `Configurar` |  | `void` | `TeamId bando, Marcador marcador, Economia economia, Vector3[] posicion` | 96 |
+| `Avisar` |  | `void` | `string texto` | 166 |
+| `Motivo` | static | `string` | `ResultadoDeCompra r` | 200 |
+| `QueHace` | static | `string` | `TipoDeCompra tipo` | 213 |
+| `PorQueNo` | static | `string` | `ResultadoDeCompra r, ItemDeCompra item, int creditosDisponibles, int b` | 216 |
+| `MoverCursor` |  | `void` | `int paso` | 257 |
+| `ElegirSeccion` |  | `void` | `SeccionDeTienda seccion, int paso = 0` | 259 |
+| `PasarFamilia` |  | `void` | `int paso` | 266 |
+| `PasarDestino` |  | `void` | `int paso` | 268 |
+| `AbrirTienda` |  | `void` | `bool abrir` | 274 |
+| `FijarDestino` |  | `void` | `int bandera` | 281 |
+| `TocarBandera` |  | `void` | `int bandera` | 287 |
+| `Comprar` |  | `void` | `TipoDeCompra tipo` | 293 |
+| `Tick` |  | `void` | `float dt` | 304 |
+| `Refrescar` |  | `void` | — | 322 |
+
+**Propiedades:** `Activo`, `TiendaAbierta`, `Selector`, `Destino`, `Jugando`, `Raiz`, `BarraDelMarcador`, `UltimoSonido`, `TextoCreditos`, `TextoAviso`, `TextoObjetivo`, `ResultadoVisible`
+
+## `Assets/_Project/Scripts/Dominio/Economia.cs`
+
+**Tipos:** `class Economia`, `class RescateDeFusilero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `FactorDeIngreso` | static | `float` | `NivelDificultad d` | 34 |
+| `Subsidiar` |  | `void` | `TeamId bando, int monto` | 42 |
+| `Creditos` |  | `int` | `TeamId bando` | 46 |
+| `TotalIngresado` |  | `int` | `TeamId bando` | 47 |
+| `TotalGastado` |  | `int` | `TeamId bando` | 48 |
+| `IngresoPorCiclo` |  | `float` | `TeamId bando` | 50 |
+| `Tick` |  | `void` | `float dt` | 59 |
+| `PremiarBaja` |  | `void` | `TeamId quienElimino, TipoDeBaja tipo` | 77 |
+| `Comprar` |  | `ResultadoDeCompra` | `TeamId bando, TipoDeCompra tipo, ConteoDeTropa tropa` | 81 |
+| `Reembolsar` |  | `void` | `TeamId bando, TipoDeCompra tipo` | 92 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 100 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 106 |
+| `Tick` |  | `bool` | `float dt, int unidadesVivas` | 128 |
+
+**Propiedades:** `ApoyoEnemigo`, `BonoEnemigoPorDesventaja`, `BonoJugadorPorDesventaja`, `Restante`
+
+## `Assets/_Project/Scripts/Dominio/EstrategiaDeDominio.cs`
+
+**Tipos:** `class EstrategiaDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SiguienteCompra` | static | `bool` | `ref int indice, System.Func<TipoDeCompra, ResultadoDeCompra> validar, ` | 17 |
+| `Objetivos` | static | `void` | `TeamId bando, IReadOnlyList<EstadoDeBandera> banderas, Vector3 desde, ` | 32 |
+| `Destino` | static | `int` | `TeamId bando, int n, List<int> objetivos, IReadOnlyList<EstadoDeBander` | 44 |
+
+## `Assets/_Project/Scripts/Dominio/MandoDeDominio.cs`
+
+**Tipos:** `class MandoDeDominio`, `struct Orden`, `struct Pedido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `TeamId bando, Vector3[] posicionesDeBanderas, ITiendaDeDominio tienda,` | 49 |
+| `Grupo` |  | `IReadOnlyList<int>` | `int grupo` | 90 |
+| `TieneOrden` |  | `bool` | `int id` | 91 |
+| `Tick` |  | `void` | `float dt` | 116 |
+| `TodosABandera` |  | `int` | `int bandera` | 213 |
+| `GrupoABandera` |  | `int` | `int grupo, int bandera` | 220 |
+| `DefenderAqui` |  | `int` | — | 237 |
+| `DefenderAqui` |  | `int` | `Vector3 punto` | 245 |
+| `TodosConmigo` |  | `int` | — | 255 |
+| `AsignarGrupo` |  | `void` | `int grupo, int id` | 267 |
+| `GuardarSeleccion` |  | `void` | `int grupo` | 273 |
+| `SeleccionarGrupo` |  | `void` | `int grupo` | 282 |
+| `ComprarYEnviar` |  | `ResultadoDeCompra` | `TipoDeCompra tipo, int bandera, Soldier deQuien = null` | 298 |
+
+**Propiedades:** `Bando`, `UltimaOrden`
+
+## `Assets/_Project/Scripts/Dominio/MapaDeDominio.cs`
+
+**Tipos:** `class MapaDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Usar` | static | `void` | `Vector3[] posiciones, Vector3 aliado, Vector3 enemigo` | 22 |
+| `Restaurar` | static | `void` | — | 23 |
+| `Bandera` | static | `Vector3` | `int id` | 25 |
+| `Cuartel` | static | `Vector3` | `SP.Combat.TeamId bando` | 26 |
+| `Espejo` | static | `Vector3` | `Vector3 p` | 28 |
+
+## `Assets/_Project/Scripts/Dominio/Marcador.cs`
+
+**Tipos:** `class ReglasDeDominio`, `enum FaseDePartida`, `enum MotivoDeFin`, `class EstadoDeBandera`, `class Marcador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Letra` | static | `char` | `int bandera` | 40 |
+| `Multiplicador` | static | `float` | `int banderasPropias` | 43 |
+| `Rival` | static | `TeamId` | `TeamId bando` | 46 |
+| `Presencia` |  | `int` | `TeamId bando` | 68 |
+| `PartidaCorta` | static | `Marcador` | — | 90 |
+| `Puntos` |  | `int` | `TeamId bando` | 107 |
+| `PuntosExactos` |  | `double` | `TeamId bando` | 108 |
+| `SegundosDeDominio` |  | `float` | `TeamId bando` | 109 |
+| `BanderasDe` |  | `int` | `TeamId bando` | 111 |
+| `HabilitarReagrupamiento` |  | `void` | `TeamId bando, bool si` | 124 |
+| `Reagrupando` |  | `bool` | `TeamId bando` | 130 |
+| `BanderasDeCupo` |  | `int` | `TeamId bando` | 133 |
+| `PuntosPorSegundo` |  | `float` | `TeamId bando` | 158 |
+| `FijarPresencia` |  | `void` | `int bandera, int jugador, int enemigo` | 172 |
+| `FijarDueno` |  | `void` | `int bandera, TeamId? dueno` | 180 |
+| `Tick` |  | `void` | `float dt` | 190 |
+| `Escribir` |  | `void` | `BinaryWriter w` | 294 |
+| `Leer` |  | `void` | `BinaryReader r` | 306 |
+| `Codigo` | static | `byte` | `TeamId? b` | 330 |
+| `Bando` | static | `TeamId?` | `byte c` | 331 |
+
+**Propiedades:** `Id`, `Valor`, `Dueno`, `Progreso`, `Aspirante`, `Tomando`, `Disputada`, `Meta`, `SegundosParaDominioTotal`, `Duracion`, `Transcurrido`, `Restante`, `Fase`, `Motivo`, `Ganador`, `Banderas`
+
+## `Assets/_Project/Scripts/Dominio/OfertaDeReclutamiento.cs`
+
+**Tipos:** `enum SeccionDeTienda`, `enum DestinoDeCompra`, `class OfertaDeReclutamiento`, `class SelectorDeTienda`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SeccionDe` | static | `SeccionDeTienda` | `CategoriaDeCompra c` | 20 |
+| `Recomendado` | static | `bool` | `TipoDeCompra tipo, DestinoDeCompra destino` | 35 |
+| `Llenar` | static | `void` | `List<TipoDeCompra> salida, SeccionDeTienda seccion, DestinoDeCompra de` | 41 |
+| `ElegirSeccion` |  | `void` | `SeccionDeTienda s` | 69 |
+| `PasarFamilia` |  | `void` | `int paso` | 70 |
+| `PasarSeccion` |  | `void` | `int paso` | 77 |
+| `ElegirDestino` |  | `void` | `int punto` | 82 |
+| `Mover` |  | `void` | `int paso` | 83 |
+| `Actualizar` |  | `bool` | — | 86 |
+
+**Propiedades:** `Seccion`, `Familia`, `Destino`, `Cursor`, `Lista`, `Clase`, `Elegido`
+
+## `Assets/_Project/Scripts/Dominio/PilotoDeDominio.cs`
+
+**Tipos:** `class PilotoDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enlazar` |  | `void` | `DominioDirector d` | 32 |
+| `Tick` |  | `void` | `float dt` | 50 |
+
+**Propiedades:** `Compras`, `VehiculosComprados`, `Ordenes`, `BanderasTomadas`
+
+## `Assets/_Project/Scripts/Dominio/PuertosDeDominio.cs`
+
+**Tipos:** `interface ITropaDeDominio`, `interface ITiendaDeDominio`, `class TropaSoldado`, `class TropaVehiculo`, `class TropaDeEscena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MoverA` |  | `void` | `Vector3 punto` | 69 |
+| `Seguir` |  | `void` | `Soldier lider, Vector3 punto` | 78 |
+| `MoverA` |  | `void` | `Vector3 punto` | 109 |
+| `Seguir` |  | `void` | `Soldier lider, Vector3 punto` | 110 |
+| `Listar` |  | `IReadOnlyList<ITropaDeDominio>` | `TeamId bando` | 122 |
+
+**Propiedades:** `Id`, `Bando`, `Posicion`, `Viva`, `EsVehiculo`, `Libre`, `Ociosa`, `Id`, `Bando`, `Posicion`, `Viva`, `EsVehiculo`, `Libre`, `Ociosa`
+
+## `Assets/_Project/Scripts/Dominio/Editor/SerieDeDominio.cs`
+
+**Tipos:** `class SerieDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 32 |
+
+## `Assets/_Project/Scripts/Dominio/SimulacionDeDominio.cs`
+
+**Tipos:** `struct ResultadoDeSimulacion`, `class SimulacionDeDominio`, `class Tropa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `ResultadoDeSimulacion` | `int semilla, int meta = ReglasDeDominio.MetaNormal, float duracion = R` | 33 |
+
+## `Assets/_Project/Scripts/Dominio/TiendaDeUnidades.cs`
+
+**Tipos:** `class UnidadDeDominio`, `class PedidoEnCamino`, `class TiendaDeUnidades`, `struct ModeloDeVehiculo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enlazar` |  | `void` | `DominioDirector d` | 70 |
+| `Olvidar` |  | `void` | `Soldier s` | 77 |
+| `Conteo` |  | `ConteoDeTropa` | `TeamId bando, TipoDeCompra tipo` | 88 |
+| `Validar` |  | `ResultadoDeCompra` | `TeamId bando, TipoDeCompra tipo` | 131 |
+| `Comprar` |  | `ResultadoDeCompra` | `TeamId bando, TipoDeCompra tipo, Vector3? destino = null` | 135 |
+| `Regalar` |  | `UnidadDeDominio` | `TeamId bando, TipoDeCompra tipo, Vector3? destino = null, Vector3? apa` | 158 |
+| `Tick` |  | `void` | `float dt` | 165 |
+| `SitioDeMortero` |  | `Vector3?` | `TeamId bando, Vector3? objetivo` | 357 |
+| `CrearSoldado` |  | `Soldier` | `TeamId bando, TipoDeCompra tipo, Vector3 pos` | 397 |
+| `VidaDe` | static | `int` | `ClaseDeTropa clase, float aguanteDelBando` | 423 |
+| `ArsenalDe` | static | `WeaponKind[]` | `TeamId bando, TipoDeCompra tipo` | 426 |
+| `Estorbar` | static | `NavMeshObstacle` | `GameObject go` | 490 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 555 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 570 |
+| `MostrarApoyo` | static | `void` | `TipoDeCompra tipo, Vector3 punto` | 648 |
+
+**Propiedades:** `Item`, `Viva`, `EnCamino`, `Unidades`
+
+## `Assets/_Project/Scripts/Editor/Niveles/AjusteDeRendimiento.cs`
+
+**Tipos:** `class AjusteDeRendimiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `void` | — | 16 |
 
 ## `Assets/_Project/Scripts/Editor/AjustesDeLuzNov08.cs`
 
@@ -1625,6 +3188,16 @@
 |---|---|---|---|---|
 | `Run` | static | `void` | — | 11 |
 
+## `Assets/ZzGrabador/Editor/BuildGrabador.cs`
+
+**Tipos:** `class BuildGrabador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Linux` | static | `void` | — | 13 |
+
 ## `Assets/E_VFX/Final/Editor/Pipeline/BuildReport.cs`
 
 **Tipos:** `class BuildReport`, `class StepEntry`, `class BuilderEntry`, `class AssetLedger`, `class PipelineLog`, `class ReportWriter`
@@ -1647,6 +3220,16 @@
 | `WriteText` | static | `string` | `string directory, string fileName, string text` | 193 |
 
 **Propiedades:** `Created`, `Updated`, `Assets`, `Warnings`, `Errors`
+
+## `Assets/_Project/Scripts/Editor/BuildWeb.cs`
+
+**Tipos:** `class BuildWeb`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 12 |
 
 ## `Assets/E_VFX/Final/Editor/Pipeline/BuilderDiscovery.cs`
 
@@ -1675,6 +3258,26 @@
 |---|---|---|---|---|
 | `CallesR13EscenaAbierta` | static | `string` | `bool soloInforme = false, bool coberturaSolida = false` | 33 |
 
+## `Assets/_Project/Scripts/Editor/CapturasDeLuz.cs`
+
+**Tipos:** `class CapturasDeLuz`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 20 |
+
+## `Assets/_Project/Scripts/Editor/CapturasDeMenus.cs`
+
+**Tipos:** `class CapturasDeMenus`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 22 |
+
 ## `Assets/_Project/Scripts/Editor/CapturasDeUi.cs`
 
 **Tipos:** `class CapturasDeUi`
@@ -1684,6 +3287,16 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `FotoPanelDeDano` | static | `string` | `string ruta` | 12 |
+
+## `Assets/_Project/Scripts/Editor/CapturasDeUiCompletas.cs`
+
+**Tipos:** `class CapturasDeUiCompletas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 38 |
 
 ## `Assets/E_VFX/Final/Editor/Catalog/CatalogBuilder.cs`
 
@@ -1811,6 +3424,589 @@
 | `Medir104` | static | `string` | `string nombre = "Enemigo_Artillero_TV2"` | 39 |
 | `Medir104Anillo` | static | `string` | `string nombre = "Enemigo_Artillero_TV2", float radio = 35f` | 76 |
 
+## `Assets/_Project/Scripts/Editor/Auditoria/ChecksCoherencia.A01.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `A01_ElEquipoPropioNuncaEsBlanco` | static | `List<string>` | — | 16 |
+| `A01_ProgresoDelNivel1` | static | `List<string>` | — | 40 |
+| `A01_AvisoDeBloqueoSinRepetir` | static | `List<string>` | — | 52 |
+| `A01_UnDerrumbeNoRehaceLaGrilla` | static | `List<string>` | — | 67 |
+| `A01_FarolesDentroDelTope` | static | `List<string>` | — | 90 |
+| `A01_MaterialSinShaderDeError` | static | `List<string>` | — | 116 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.AudioA.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AudioLoteA` | static | `List<string>` | — | 12 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.AudioB.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AudioLoteB` | static | `List<string>` | — | 14 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.AudioD.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AudioLoteD` | static | `List<string>` | — | 12 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Avisos.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Avi01_PoolPorCodigoSinAviso` | static | `List<string>` | — | 14 |
+| `Avi02_PuertasDeAccesoConCollider` | static | `List<string>` | — | 41 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.AvispaFogonero.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ene01_Dron` | static | `List<string>` | — | 99 |
+| `Ene02_Fogonero` | static | `List<string>` | — | 140 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Bruma.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Bruma_Menu` | static | `List<string>` | — | 32 |
+| `Bruma_Rutas` | static | `List<string>` | — | 58 |
+| `Bruma_SinCollidersInvisibles` | static | `List<string>` | — | 92 |
+| `Bruma_AguaYApoyo` | static | `List<string>` | — | 135 |
+| `Bruma_Motores` | static | `List<string>` | — | 171 |
+| `Bruma_Cercos` | static | `List<string>` | — | 248 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Carga.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Car01_AliadoFrenado` | static | `List<string>` | — | 16 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Composicion.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lim06_Composicion` | static | `List<string>` | — | 16 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Destruccion.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ElVigilanteDeDestruccionNoCambiaDeEscena` | static | `List<string>` | — | 13 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.DominioMando.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class UnidadFalsa`, `class TiendaFalsa`, `class Objetos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MoverA` |  | `void` | `Vector3 punto` | 26 |
+| `Seguir` |  | `void` | `Soldier lider, Vector3 punto` | 27 |
+| `Avanzar` |  | `void` | `float dt` | 30 |
+| `Sumar` |  | `UnidadFalsa` | `TeamId bando, Vector3 en, bool vehiculo = false` | 47 |
+| `Contar` |  | `ConteoDeTropa` | `TeamId bando, TipoDeCompra tipo` | 54 |
+| `Comprar` |  | `ResultadoDeCompra` | `TeamId bando, TipoDeCompra tipo, Vector3 punto` | 63 |
+| `Tropa` |  | `IReadOnlyList<ITropaDeDominio>` | `TeamId bando` | 78 |
+| `Dispose` |  | `void` | — | 94 |
+| `Dom14_TodosALaBandera` | static | `string` | — | 98 |
+| `Dom15_Grupos` | static | `string` | — | 123 |
+| `Dom16_ComandanteGasta` | static | `List<string>` | — | 149 |
+| `Dom17_NadieSinOrden` | static | `string` | — | 173 |
+| `Dom18_Hud` | static | `List<string>` | — | 209 |
+| `Efx33_Marcadores` | static | `string` | — | 254 |
+| `Efx34_Bandera` | static | `string` | — | 268 |
+| `Efx35_Refuerzos` | static | `string` | — | 286 |
+
+**Propiedades:** `Id`, `Bando`, `Posicion`, `Viva`, `Libre`, `EsVehiculo`, `Ociosa`
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.DominioNucleo.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Dom01_BanderaSola` | static | `void` | — | 15 |
+| `Dom02_MultiplicadorYCentral` | static | `void` | — | 31 |
+| `Dom03_Captura` | static | `void` | — | 53 |
+| `Dom04_IngresosYPremios` | static | `void` | — | 105 |
+| `Dom05_ComprasRechazadas` | static | `void` | — | 143 |
+| `Dom06_FinDePartida` | static | `void` | — | 168 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.EfectosAmbiente.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Efx26_Reflectores` | static | `string` | — | 11 |
+| `Efx27_Insectos` | static | `string` | — | 41 |
+| `Efx28_Viento` | static | `string` | — | 67 |
+| `Efx29_Frente` | static | `string` | — | 93 |
+| `Efx30_Tormenta` | static | `string` | — | 115 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.EfectosDeCombate.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Efx17_Estela` | static | `string` | — | 24 |
+| `Efx18_Rebotes` | static | `string` | — | 38 |
+| `Efx19_Supresion` | static | `string` | — | 59 |
+| `Efx20_Sacos` | static | `string` | — | 81 |
+| `Efx21_Metralla` | static | `string` | — | 108 |
+| `Efx22_Humo` | static | `string` | — | 133 |
+| `Efx23_Lanzallamas` | static | `string` | — | 149 |
+| `Efx24_Mortero` | static | `string` | — | 165 |
+| `Efx25_Bengala` | static | `string` | — | 181 |
+| `Efx37_BengalaSinNaN` | static | `string` | — | 195 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.EfectosVehiculos.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class Banco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vehiculo` |  | `Vehicle` | `Vector3 punto` | 31 |
+| `Objeto` |  | `GameObject` | `Vector3 punto` | 45 |
+| `Correr` |  | `void` | `float segundos, float paso = 0.1f` | 53 |
+| `Apagado` |  | `string` | `string codigo` | 59 |
+| `Dispose` |  | `void` | — | 68 |
+| `Efx07_Aceite` | static | `string` | — | 88 |
+| `Efx08_Charcos` | static | `string` | — | 112 |
+| `Efx13_Dano` | static | `string` | — | 133 |
+| `Efx14_Municion` | static | `string` | — | 156 |
+| `Efx15_Carcasa` | static | `string` | — | 172 |
+| `Efx16_Rotor` | static | `string` | — | 190 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Enemigos.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EnemigosAplicarNoTocaNada` | static | `void` | — | 13 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.EnemigosMorteroMula.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ene03_Mortero` | static | `string` | — | 71 |
+| `Ene04_Mula` | static | `string` | — | 112 |
+| `Ene04b_MulaDejaHuellas` | static | `string` | — | 153 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.EnemigosZapadorOficial.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ene05_Zapador` | static | `List<string>` | — | 45 |
+| `Ene06_Oficial` | static | `List<string>` | — | 101 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Escenas.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TotIntEscenas_LasDeLaBuildCargan` | static | `List<string>` | — | 12 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Estilos.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VarD_EstilosDeCombate` | static | `List<string>` | — | 26 |
+| `Txt01_SinAvisosDeDisparoNiGranada` | static | `List<string>` | — | 67 |
+| `Inf05_Crater` | static | `string` | — | 101 |
+| `Inf06_VegetacionOculta` | static | `string` | — | 126 |
+| `Inf07_VidrioRoto` | static | `string` | — | 144 |
+| `Inf08_DecoradoRegistrado` | static | `string` | — | 164 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Goap.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Goap01_Planes` | static | `List<string>` | — | 30 |
+| `Goap02_SinAsignaciones` | static | `string` | — | 58 |
+| `Goap03_Reanimar` | static | `string` | — | 126 |
+| `Goap04_Refuerzos` | static | `string` | — | 144 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Guarda.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Guarda01_NombraYRestablece` | static | `string` | — | 10 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Huellas.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ctx01_BiomaYSuperficie` | static | `List<string>` | — | 14 |
+| `Ctx02_Paleta` | static | `List<string>` | — | 42 |
+| `Ves01_Vestido` | static | `List<string>` | — | 55 |
+| `Efx01a_DosCintas` | static | `string` | — | 81 |
+| `Efx01b_SigueLaRampa` | static | `string` | — | 97 |
+| `Efx01c_Caducan` | static | `string` | — | 128 |
+| `Efx01d_Tope` | static | `string` | — | 138 |
+| `Efx01e_Quieto` | static | `string` | — | 161 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Influencia.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Inf01_HumoTapaLaVision` | static | `string` | — | 67 |
+| `Inf02_Fuego` | static | `string` | — | 78 |
+| `Inf03_Barro` | static | `string` | — | 110 |
+| `Inf04_Apagada` | static | `string` | — | 142 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Limpieza.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lim01_Solapes` | static | `List<string>` | — | 29 |
+| `Lim02_Ruta` | static | `List<string>` | — | 47 |
+| `Lim03_Flotantes` | static | `List<string>` | — | 62 |
+| `Lim04_Paleta` | static | `List<string>` | — | 80 |
+| `Lim05_Alcance` | static | `List<string>` | — | 92 |
+| `Lim07_LuzYBriefing` | static | `List<string>` | — | 103 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Materiales.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mat01_ShadersSinColor` | static | `List<string>` | — | 12 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Menu.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TotIntMenu_SinBotonesEncimados` | static | `List<string>` | — | 14 |
+
+## `Assets/E_VFX/Final/Integration/SP/Editor/ChecksCoherencia.Nieve.cs`
+
+**Tipos:** `class CoherenciaNieve`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Nie01_SinPuestoNevado` | static | `List<string>` | — | 79 |
+| `Nie02_InterruptoresEnContexto` | static | `List<string>` | — | 94 |
+| `Nie03_TextosSinNieve` | static | `List<string>` | — | 130 |
+| `Nie04_SinAlbedoBlanco` | static | `List<string>` | — | 152 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Nivel3.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Camino_N3` | static | `List<string>` | — | 30 |
+| `Apariciones_N3` | static | `List<string>` | — | 50 |
+| `Solapes_N3` | static | `List<string>` | — | 70 |
+| `Cobertura_N3` | static | `List<string>` | — | 84 |
+| `Fases_N3` | static | `List<string>` | — | 108 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.NivelN4.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PlanoN4` | static | `List<string>` | — | 27 |
+| `DirectorN4` | static | `List<string>` | — | 82 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.NivelN5.Recorrido.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Niv5_Recorrido` | static | `List<string>` | — | 20 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.NivelN5.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Niv5_Reglas` | static | `List<string>` | — | 19 |
+| `Niv5_Mapa` | static | `List<string>` | — | 46 |
+| `Niv5_Fases` | static | `List<string>` | — | 96 |
+
+## `Assets/E_VFX/Final/Integration/SP/Editor/ChecksCoherencia.Outline.cs`
+
+**Tipos:** `class CoherenciaOutline`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Avi03_UnIdPorObjeto` | static | `List<string>` | — | 14 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Rendimiento.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Rend_Limitador` | static | `List<string>` | — | 11 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.RendimientoBase.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CompararRendimiento` | static | `List<string>` | `string carpeta, string commit` | 36 |
+| `Ren_Mediana` | static | `List<string>` | — | 59 |
+| `Ren_Compara` | static | `List<string>` | — | 62 |
+
+## `Assets/_Project/Scripts/Editor/Rendimiento/ChecksCoherencia.RendimientoEmpeora.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ren_BasuraNueva` | static | `List<string>` | — | 17 |
+| `CompararConVersionada` | static | `List<string>` | `IReadOnlyDictionary<string, double> versionada, IReadOnlyDictionary<st` | 27 |
+| `Ren_MedianaVersionada` | static | `List<string>` | — | 45 |
+| `Ren_VersionadaPrueba` | static | `List<string>` | — | 55 |
+
+## `Assets/_Project/Scripts/Editor/Rendimiento/ChecksCoherencia.RendimientoTotal.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class FilaDeRendimiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ren_PicoHilos` | static | `string` | — | 105 |
+| `Ren_Completa` | static | `List<string>` | — | 109 |
+| `Ren_Carga` | static | `List<string>` | — | 124 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.SesionLog.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Log01_SoldadosDestruidos` | static | `string` | — | 34 |
+| `Log02_CambioDeEscena` | static | `string` | — | 49 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.SueloYVehiculos.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class BancoDeEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tanque` |  | `Vehicle` | `Vector3 posicion` | 37 |
+| `Soldado` |  | `Soldier` | `TeamId equipo, Vector3 posicion, int vida = 100` | 49 |
+| `Avanzar` |  | `void` | `Transform t, Vector3 porSegundo, float segundos` | 64 |
+| `Esperar` |  | `void` | `float segundos, float paso = 0.5f` | 74 |
+| `Dispose` |  | `void` | — | 79 |
+| `Efx03_Rodadura` | static | `string` | — | 113 |
+| `Efx04_Vegetacion` | static | `string` | — | 144 |
+| `Efx05_Pisadas` | static | `string` | — | 166 |
+| `Efx06_Casquillos` | static | `string` | — | 198 |
+| `Efx09_Sangre` | static | `string` | — | 220 |
+| `Efx10_Escape` | static | `string` | — | 243 |
+| `Efx11_OndaDeCanon` | static | `string` | — | 265 |
+| `Efx12_Chispas` | static | `string` | — | 285 |
+
+## `Assets/E_VFX/Final/Integration/SP/Editor/ChecksCoherencia.Variantes.cs`
+
+**Tipos:** `class CoherenciaVariantes`, `class VarBus`, `class VarAjuste`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `IsEnabled` |  | `bool` | `string effectCode` | 30 |
+| `Intensity` |  | `float` | `string effectCode` | 31 |
+| `VarA_Impactos` | static | `List<string>` | — | 84 |
+| `VarB_Fuego` | static | `List<string>` | — | 99 |
+| `VarC_Mundo` | static | `List<string>` | — | 132 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.VestidorYAmbiente.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Efx31_Vapor` | static | `string` | — | 14 |
+| `Efx32_LucesTacticas` | static | `string` | — | 46 |
+| `Efx36_LenteSucia` | static | `string` | — | 68 |
+| `AudioLoteC` | static | `List<string>` | — | 91 |
+| `Niv_Vestido` | static | `List<string>` | — | 122 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.Visual.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MaterialesTransparentesEnSuCola` | static | `List<string>` | — | 13 |
+| `ElClimaYaInfluye` | static | `List<string>` | — | 29 |
+| `NivelesClasicosSinCajasNiVacio` | static | `List<string>` | — | 45 |
+| `CadaNivelTieneFondoDeMinimapa` | static | `List<string>` | — | 58 |
+| `ElSueloNoSeAchaflana` | static | `List<string>` | — | 67 |
+
+## `Assets/_Project/Scripts/Editor/ChecksCoherencia.cs`
+
+**Tipos:** `class CoherenciaAttribute`, `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lentas` | static | `HashSet<string>` | — | 32 |
+| `Todas` | static | `List<KeyValuePair<CoherenciaAttribute, MethodInfo>>` | — | 35 |
+| `Correr` | static | `string` | `MethodInfo metodo` | 44 |
+| `CorrerAislada` | static | `string` | `string id, MethodInfo metodo` | 64 |
+| `CorrerTodos` | static | `void` | — | 76 |
+| `NivVis01_SinParedesInvisibles` | static | `List<string>` | — | 152 |
+| `Niv00_EscenasNuevas` | static | `List<string>` | — | 169 |
+
+## `Assets/_Project/Scripts/Editor/ChecksDeKit.cs`
+
+**Tipos:** `class ChecksDeKit`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Kit01_Catalogo` | static | `string` | — | 16 |
+| `Kit02_Director` | static | `string` | — | 35 |
+| `Kit03_Pools` | static | `string` | — | 74 |
+
+## `Assets/_Project/Scripts/Editor/ChecksTotal.cs`
+
+**Tipos:** `class ChecksTotal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CorrerTodos` | static | `void` | — | 19 |
+
 ## `Assets/_Project/Scripts/Editor/CinematicaIntroBuilder.cs`
 
 **Tipos:** `class CinematicaIntroBuilder`
@@ -1843,7 +4039,8 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `BuildWindows64` | static | `void` | — | 13 |
-| `BuildWebGL` | static | `void` | — | 43 |
+| `BuildLinux64` | static | `void` | — | 43 |
+| `BuildWebGL` | static | `void` | — | 61 |
 
 ## `Assets/_Project/Scripts/Editor/CoberturaBench.cs`
 
@@ -1868,6 +4065,16 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `CorregirEscenaAbierta` | static | `string` | `bool aplicar = false` | 66 |
+
+## `Assets/_Project/Scripts/Editor/Rendimiento/CronometroDeCoherencia.cs`
+
+**Tipos:** `class CronometroDeCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 17 |
 
 ## `Assets/E_VFX/Final/Integration/SP/Editor/Checks/CueRecorder.cs`
 
@@ -2229,6 +4436,12 @@
 | `ColliderDeMalla` | static | `string` | `bool aplicar` | 78 |
 | `TestBalasPorHuecos` | static | `string` | — | 102 |
 | `QuitarFlechasDelPiso` | static | `string` | `bool aplicar, float zMin, float zMax` | 127 |
+
+## `Assets/_Project/Scripts/Editor/Rendimiento/Escenarios.cs`
+
+**Tipos:** `class Escenario`
+
+**Propiedades:** `Todos`
 
 ## `Assets/_Project/Scripts/Editor/EstrategiaDelNivel.cs`
 
@@ -2669,6 +4882,17 @@
 
 **Propiedades:** `SqrLength`, `Length`, `IsFinite`, `SubmeshCount`, `TriangleCount`, `Size`, `BoundsCenter`
 
+## `Assets/_Project/Scripts/Editor/Goap/GoapDemo.cs`
+
+**Tipos:** `class GoapDemo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `void` | — | 24 |
+| `ArmarYProbar` | static | `void` | — | 38 |
+
 ## `Assets/E_VFX/Final/Editor/Pipeline/GraphBuildContext.cs`
 
 **Tipos:** `class GraphBuildContext`
@@ -2724,6 +4948,17 @@
 
 **Propiedades:** `Errors`, `Faults`, `CompileErrors`, `ReportPath`, `Passed`
 
+## `Assets/_Project/Scripts/Editor/GuardaDeEstado.cs`
+
+**Tipos:** `class GuardaDeEstado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Antes` | static | `void` | — | 11 |
+| `Despues` | static | `string` | `out string restos` | 18 |
+
 ## `Assets/Editor/HeadlessBuilder.cs`
 
 **Tipos:** `class HeadlessBuilder`
@@ -2776,12 +5011,12 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `RunAll` | static | `void` | — | 211 |
-| `RunManyHeadless` | static | `void` | — | 323 |
-| `RunMany` | static | `void` | `int iterations` | 325 |
-| `RunPerformanceBenchmarks` | static | `void` | — | 393 |
-| `RunEquivalenceCheck` | static | `void` | — | 536 |
-| `RunStressScenarios` | static | `void` | — | 662 |
-| `BuildDemoScene` | static | `void` | — | 749 |
+| `RunManyHeadless` | static | `void` | — | 325 |
+| `RunMany` | static | `void` | `int iterations` | 327 |
+| `RunPerformanceBenchmarks` | static | `void` | — | 395 |
+| `RunEquivalenceCheck` | static | `void` | — | 538 |
+| `RunStressScenarios` | static | `void` | — | 664 |
+| `BuildDemoScene` | static | `void` | — | 751 |
 
 **Propiedades:** `LastBenchmarkCsv`, `LastEquivalenceMismatches`, `LastProjectileMs`, `FailedCheckCount`, `FailedCheckMessages`
 
@@ -2794,6 +5029,83 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Fix` | static | `void` | — | 4 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/KitDePlano.cs`
+
+**Tipos:** `class KitDePlano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mat` | static | `Material` | `string clave, Color c` | 45 |
+| `MatDe` | static | `Material` | `string tipo` | 61 |
+| `Cubo` | static | `GameObject` | `string nombre, string tipo, float x, float z, float w, float h, float ` | 85 |
+| `Cob` | static | `void` | `float x, float z, bool horizontal = true` | 105 |
+| `Muro` | static | `void` | `string n, float x0, float x1, float z, float alto = 4f, float grosor =` | 106 |
+| `MuroZ` | static | `void` | `string n, float z0, float z1, float x, float alto = 4f, float grosor =` | 107 |
+| `Plataforma` | static | `void` | `string n, float x, float z, float w, float d, float alto` | 110 |
+| `Macizo` | static | `void` | `GameObject cubo` | 114 |
+| `Rampa` | static | `void` | `string n, float x, float z, float ancho, float largo, float alto, floa` | 124 |
+| `Zona` | static | `void` | `string nombre, string tipo, float x, float z, float w, float d, float ` | 149 |
+| `Letrero` | static | `void` | `string texto, float x, float z, float y = 6f, float tam = 0.6f` | 160 |
+| `Erizo` | static | `void` | `float x, float z` | 170 |
+| `Enemigo` | static | `Soldier` | `string nombre, RoleType rol, float x, float z, float y = 0f, Vector2[]` | 173 |
+| `Rect` | static | `Vector2[]` | `float cx, float cz, float hx, float hz` | 207 |
+| `Hijo` | static | `Transform` | `string nombre` | 209 |
+| `Torreta` | static | `GameObject` | `string nombre, float x, float z, float rotY, float y = 0f` | 216 |
+| `TanqueEnemigo` | static | `Vehicle` | `string nombre, float x, float z, float rot, Vector2[] ruta` | 236 |
+| `Base` | static | `void` | `string nombre, float anchoX, float largoZ, Vector3 spawnEscuadra` | 271 |
+| `Cerrar` | static | `string` | `string nombre, string resumen` | 353 |
+| `Marcador` | static | `Transform` | `string nombre, float x, float z, float y = 0f, float rotY = 0f` | 423 |
+| `ZonaObjetivo` | static | `ZonaDeObjetivo` | `string nombre, float x, float z, float radio, float y = 0f` | 433 |
+| `HornearSistemas` | static | `void` | — | 477 |
+
+**Propiedades:** `Raiz`, `Enemigos`, `Escuadra`, `Blindado`
+
+## `Assets/_Project/Scripts/Editor/Niveles/KitDeTerreno.cs`
+
+**Tipos:** `class KitDeTerreno`, `class Curva`, `class Campo`, `enum Tinta`, `class Malla`, `class Mosaico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `En` |  | `Vector2` | `float s` | 71 |
+| `Tangente` |  | `Vector2` | `float s` | 82 |
+| `Distancia` |  | `float` | `Vector2 p, out float s, float tope = 60f` | 85 |
+| `Distancia` |  | `float` | `Vector2 p, float tope = 60f` | 99 |
+| `Suave` | static | `float` | `float t` | 102 |
+| `Coordenada` |  | `float` | `int i` | 112 |
+| `En` |  | `float` | `float x, float z` | 114 |
+| `Modificar` |  | `void` | `Func<Vector2, float, float> f` | 122 |
+| `Suavizar` |  | `void` | `float radio, int pasadas` | 130 |
+| `Aplanar` |  | `void` | `Vector2 centro, float radio, float mezcla, float alto` | 151 |
+| `Perfil` |  | `float[]` | `Curva c, float ventana, float pendienteMaxima, Func<Vector2, float?> f` | 155 |
+| `Nivelar` |  | `void` | `Curva c, float[] perfil, float medioAncho, float mezcla` | 177 |
+| `Carpeta` | static | `void` | `string ruta` | 195 |
+| `Capa` | static | `TerrainLayer` | `string carpeta, string nombre, Color a, Color b, float baldosa, int se` | 204 |
+| `CapaLisa` | static | `TerrainLayer` | `string carpeta, string nombre, Color a, Color b, float baldosa, int se` | 226 |
+| `CrearTerreno` | static | `Terrain` | `string carpeta, string nombre, Campo campo, float baseY, float altoTot` | 256 |
+| `UvDe` | static | `Vector2` | `Tinta t` | 319 |
+| `MaterialDePaleta` | static | `Material` | `string carpeta` | 321 |
+| `Triangulo` |  | `void` | `Vector3 a, Vector3 b, Vector3 c, Tinta t` | 343 |
+| `Cara` |  | `void` | `Vector3 a, Vector3 b, Vector3 c, Vector3 d, Tinta t` | 351 |
+| `Caja` |  | `void` | `Vector3 centro, Vector3 tam, Quaternion giro, Tinta t` | 353 |
+| `Techo` |  | `void` | `Vector3 centroBase, float w, float d, float alto, Quaternion giro, Tin` | 366 |
+| `Prisma` |  | `void` | `Vector3 pie, float radioAbajo, float radioArriba, float alto, int lado` | 377 |
+| `Bulto` |  | `void` | `Vector3 centro, Vector3 radios, System.Random azar, float ruido, Tinta` | 397 |
+| `Construir` |  | `Mesh` | `string nombre` | 405 |
+| `En` |  | `Malla` | `float x, float z` | 421 |
+| `Instalar` |  | `void` | `Transform padre, string nombre, Material mat, string rutaAsset` | 429 |
+| `SepararDetalle` | static | `int` | `MeshFilter mf` | 456 |
+| `Solido` | static | `GameObject` | `Transform padre, string nombre, Vector3 centro, Vector3 tam, Quaternio` | 529 |
+| `Cerco` | static | `int` | `Curva c, IList<Vector2> huecos, Func<float, float, float> alto, Mosaic` | 541 |
+| `Puente` | static | `SueloDeTerreno.Puente` | `Vector2 centro, Vector2 eje, float largo, float ancho, float altura, M` | 577 |
+| `VolumenNoCaminable` | static | `void` | `Transform padre, string nombre, Vector3 centro, Vector3 tam` | 611 |
+| `Foto` | static | `void` | `string ruta, Vector3 desde, Vector3 hacia, float fov = 55f, int ancho ` | 620 |
+
+**Propiedades:** `Largo`
 
 ## `Assets/_Project/Scripts/Editor/LevelBlockoutBuilder.cs`
 
@@ -3071,6 +5383,16 @@
 | `LimpiarTodas` | static | `string` | — | 28 |
 | `Limpiar` | static | `string` | `string nombre` | 38 |
 
+## `Assets/_Project/Scripts/Editor/Niveles/LimpiezaCoherencia.cs`
+
+**Tipos:** `class LimpiezaCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirDesdeCli` | static | `void` | — | 29 |
+
 ## `Assets/_Project/Scripts/Editor/LimpiezaDeNivel.cs`
 
 **Tipos:** `class LimpiezaDeNivel`
@@ -3165,6 +5487,23 @@
 | `GenerarOperacionMenu` | static | `void` | — | 29 |
 | `Generar` | static | `string` | `string escena` | 32 |
 
+## `Assets/_Project/Scripts/Editor/MedidasDeDominio.cs`
+
+**Tipos:** `class MedidasDeDominio`, `class Mapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `Mapa` | `string escena` | 28 |
+| `Recorrido` | static | `float` | `Vector3 a, Vector3 b` | 41 |
+| `Lineas` | static | `float[]` | `Vector3 p` | 52 |
+| `SeVen` | static | `bool` | `Vector3 a, Vector3 b` | 63 |
+| `Coberturas` | static | `int` | `Vector3 p, float radio` | 66 |
+| `Informe` | static | `string` | `string escena` | 72 |
+| `Planta` | static | `void` | `string escena, string ruta` | 99 |
+| `MedirDesdeCli` | static | `void` | — | 156 |
+
 ## `Assets/_Project/Scripts/Editor/MedidorDeFases.cs`
 
 **Tipos:** `class MedidorDeFases`
@@ -3179,6 +5518,16 @@
 | `Iniciar` | static | `string` | `string nombre` | 68 |
 | `Cerrar` | static | `string` | — | 114 |
 | `Entorno` | static | `string` | — | 133 |
+
+## `Assets/_Project/Scripts/Editor/Rendimiento/MedirEscenas.cs`
+
+**Tipos:** `class MedirEscenas`, `enum Etapa`, `struct Reloj`, `struct Bot`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 79 |
 
 ## `Assets/_Project/Scripts/Editor/MemoriaDelEditor.cs`
 
@@ -3275,6 +5624,17 @@
 |---|---|---|---|---|
 | `Hornear` | static | `void` | — | 28 |
 
+## `Assets/_Project/Scripts/Editor/Niveles/MinimapaHorneado.cs`
+
+**Tipos:** `class MinimapaHorneado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 22 |
+| `CorrerSalNegra` | static | `void` | — | 30 |
+
 ## `Assets/_Project/Scripts/Editor/MisionBuilder.cs`
 
 **Tipos:** `class MisionBuilder`
@@ -3341,6 +5701,20 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `PonerDeNoche` | static | `void` | — | 28 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/NivelesNuevosBuilder.cs`
+
+**Tipos:** `class NivelesNuevosBuilder`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `GenerarTodos` | static | `void` | — | 21 |
+| `Generar` | static | `string` | `string escena` | 35 |
+| `GenerarDesdeCli` | static | `void` | — | 57 |
+| `ComprobarRampas` | static | `void` | `UnityEngine.SceneManagement.Scene escena, List<string> fallas` | 80 |
+| `Comprobar` | static | `List<string>` | `string escena` | 89 |
 
 ## `Assets/_Project/Scripts/Editor/OperacionBuilder.Ambiente.cs`
 
@@ -3756,6 +6130,16 @@
 
 **Propiedades:** `Corriendo`, `Informe`, `Progreso`
 
+## `Assets/_Project/Scripts/Editor/PartidaDeDominio.cs`
+
+**Tipos:** `class PartidaDeDominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 22 |
+
 ## `Assets/_Project/Scripts/Editor/PerfExplosiones.cs`
 
 **Tipos:** `class PerfExplosiones`
@@ -3794,6 +6178,16 @@
 | `Detener` | static | `string` | — | 96 |
 
 **Propiedades:** `Corriendo`
+
+## `Assets/_Project/Scripts/Editor/PerfilDeNivel.cs`
+
+**Tipos:** `class PerfilDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 48 |
 
 ## `Assets/_Project/Scripts/Editor/PesadoAnimacion.cs`
 
@@ -3835,6 +6229,61 @@
 | `Sanear` | static | `int` | `Mesh m, string[] n` | 105 |
 | `Diagnostico` | static | `string` | `string nombreMalla` | 226 |
 | `Islas` | static | `List<List<int>>` | `Mesh m` | 250 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/Plano_Bruma.cs`
+
+**Tipos:** `class Plano_Bruma`, `class Objeto`, `class Mapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DistanciaAlAgua` | static | `float` | `Vector2 p, out bool isla` | 85 |
+| `GenerarMenu` | static | `void` | — | 583 |
+| `GenerarDesdeCli` | static | `void` | — | 585 |
+| `Generar` | static | `string` | — | 593 |
+| `CapturarDesdeCli` | static | `void` | — | 846 |
+| `Capturar` | static | `void` | `string salida` | 857 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/Plano_Dominio.cs`
+
+**Tipos:** `class Plano_Dominio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `string` | — | 17 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/Plano_Nivel3.cs`
+
+**Tipos:** `class Plano_Nivel3`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `string` | — | 19 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/Plano_Nivel4.cs`
+
+**Tipos:** `class Plano_Nivel4`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `string` | — | 25 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/Plano_Nivel5.cs`
+
+**Tipos:** `class Plano_Nivel5`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `string` | — | 13 |
 
 ## `Assets/_Project/Scripts/Editor/PlaymodeCleanup.cs`
 
@@ -3929,6 +6378,16 @@
 |---|---|---|---|---|
 | `Aplicar` | static | `void` | — | 29 |
 | `InicializarUiInferior` | static | `void` | — | 115 |
+
+## `Assets/_Project/Scripts/Editor/PruebaDeSupervivientes.cs`
+
+**Tipos:** `class PruebaDeSupervivientes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 50 |
 
 ## `Assets/E_VFX/Final/Editor/AssetBuilders/Effects/Ps01_ExplosionBombardeoAssets.cs`
 
@@ -4049,6 +6508,17 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `EscenaAbierta` | static | `string` | `bool soloInforme = true, bool corregirColliders = false, bool corregir` | 35 |
+
+## `Assets/_Project/Scripts/Editor/RastroDeArchivos.cs`
+
+**Tipos:** `class RastroDeArchivos`, `struct Foto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sacar` | static | `Foto` | — | 18 |
+| `Anotar` | static | `void` | `string id, Foto antes` | 20 |
 
 ## `Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs`
 
@@ -4792,6 +7262,16 @@
 | `GenerarTodas` | static | `void` | — | 64 |
 | `GenerarSoloPesado` | static | `void` | — | 81 |
 
+## `Assets/_Project/Scripts/Editor/Auditoria/SondaA01.cs`
+
+**Tipos:** `class SondaA01`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 32 |
+
 ## `Assets/_Project/Scripts/Editor/SondaDeRendimiento.cs`
 
 **Tipos:** `class SondaDeRendimiento`
@@ -4826,7 +7306,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Material` |  | `Material` | `string sourcePath, string folder, Action<Material> apply` | 64 |
-| `Prefab` |  | `GameObject` | `string sourcePath, string folder, Action<GameObject> extra = null` | 100 |
+| `Prefab` |  | `GameObject` | `string sourcePath, string folder, Action<GameObject> extra = null` | 102 |
 
 ## `Assets/E_VFX/Final/Editor/GraphBuilders/SP/SpGameSurface.cs`
 
@@ -5001,6 +7481,30 @@
 
 **Propiedades:** `EffectCode`, `Root`, `Props`, `Views`, `Anchors`, `FloorHeight`, `MonitorCamera`, `Diorama`, `Definition`, `Slug`, `Kind`, `Span`, `Column`, `StageTop`, `ContentOrigin`, `Station`, `World`, `Composition`, `PrefabPath`
 
+## `Assets/_Project/Scripts/Editor/Niveles/SuavizadoDeClasicos.cs`
+
+**Tipos:** `class SuavizadoDeClasicos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 29 |
+| `EsLosa` | static | `bool` | `Vector3 t` | 71 |
+
+## `Assets/_Project/Scripts/Editor/Niveles/SuavizadoDeNivel.cs`
+
+**Tipos:** `class SuavizadoDeNivel`, `class Tema`, `struct Llano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Curvar` | static | `void` | `string escena` | 132 |
+| `Distancia` |  | `float` | `Vector2 p` | 369 |
+| `CapturarDesdeCli` | static | `void` | — | 588 |
+| `Modelar` | static | `string` | `string escena` | 607 |
+
 ## `Assets/_Project/Scripts/Editor/SubirBacklogBugs.cs`
 
 **Tipos:** `class SubirBacklogBugs`
@@ -5164,6 +7668,18 @@
 | `Detener` | static | `void` | — | 90 |
 
 **Propiedades:** `Corriendo`, `Estado`, `Resultado`
+
+## `Assets/_Project/Scripts/Editor/Niveles/VestidorDeNivel.cs`
+
+**Tipos:** `class VestidorDeNivel`, `class Estilo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VestirAbierta` | static | `void` | — | 87 |
+| `Vestir` | static | `string` | `string escena` | 89 |
+| `Comprobar` | static | `List<string>` | `string escena` | 811 |
 
 ## `Assets/E_VFX/Final/Editor/GraphAuthoring/Vfx/Vfx.cs`
 
@@ -5592,6 +8108,1479 @@
 | `AplicarVisualesVehiculo` | static | `void` | `GameObject veh` | 553 |
 | `RepintarPisoEnEscena` | static | `void` | — | 641 |
 
+## `Assets/_Project/Scripts/Efectos/AjustesDeCampo.cs`
+
+**Tipos:** `class AjustesDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `GrupoEncendido` | static | `bool` | `GrupoDeCampo grupo` | 22 |
+| `Encendido` | static | `bool` | `string codigo` | 24 |
+| `FijarPanel` | static | `void` | `int mascaraDeGruposApagados, float intensidad` | 31 |
+| `Fijar` | static | `void` | `string codigo, bool encendido` | 40 |
+| `LeerLinea` | static | `void` | `string[] args` | 45 |
+| `TieneVfxOff` | static | `bool` | `string[] args` | 59 |
+| `Reiniciar` | static | `void` | — | 67 |
+
+**Propiedades:** `Version`, `MascaraDeGruposApagados`, `Intensidad`
+
+## `Assets/_Project/Scripts/Efectos/CB03_BarroDeRodadura.cs`
+
+**Tipos:** `class CB03_BarroDeRodadura`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Delata` |  | `bool` | `SP.Vehicles.Vehicle vehiculo` | 26 |
+| `OrugaSobre` | static | `SfxKind` | `SuperficieDeCampo s` | 113 |
+
+**Propiedades:** `UltimaSuperficie`
+
+## `Assets/_Project/Scripts/Efectos/CB05_Pisadas.cs`
+
+**Tipos:** `class CB05_Pisadas`, `class Caminante`, `struct Huella`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RastroEnemigo` |  | `bool` | `Vector3 punto, float radio, out Vector3 huella, out Vector3 rumbo` | 48 |
+
+**Propiedades:** `UltimoColor`
+
+## `Assets/_Project/Scripts/Efectos/CB06_Casquillos.cs`
+
+**Tipos:** `class CB06_Casquillos`, `class Casquillo`, `struct Puesto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DisparoDeTorreta` | static | `bool` | `float antes, float ahora` | 181 |
+
+**Propiedades:** `Montones`
+
+## `Assets/_Project/Scripts/Efectos/CB07_Aceite.cs`
+
+**Tipos:** `class CB07_Aceite`, `class Charco`, `struct Goteo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Encender` | static | `void` | `Vector3 punto, float radio, Vehicle origen = null` | 50 |
+
+**Propiedades:** `Charcos`, `Encendidos`
+
+## `Assets/_Project/Scripts/Efectos/CB08_Charcos.cs`
+
+**Tipos:** `class CB08_Charcos`, `struct Pedido`, `class Sitio`, `class Charco`, `struct Paso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AgregarSitio` | static | `void` | `Vector3 centro, float radio` | 69 |
+| `QuitarSitios` | static | `void` | — | 78 |
+| `Destellar` |  | `void` | `Vector3 punto` | 238 |
+
+**Propiedades:** `Cruces`, `Sitios`
+
+## `Assets/_Project/Scripts/Efectos/CB09_RastroDeSangre.cs`
+
+**Tipos:** `class CB09_RastroDeSangre`, `class Herido`, `struct Gota`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `HaySangre` |  | `bool` | `Vector3 punto, float radio = 0.45f` | 50 |
+| `RastroDe` |  | `bool` | `int actor, out Vector3 punto` | 62 |
+
+## `Assets/_Project/Scripts/Efectos/CB10_EscapeDiesel.cs`
+
+**Tipos:** `class CB10_EscapeDiesel`, `enum Regimen`
+
+**Propiedades:** `UltimoRegimen`
+
+## `Assets/_Project/Scripts/Efectos/CB11_OndaDeCanon.cs`
+
+**Tipos:** `class CB11_OndaDeCanon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Disparar` |  | `void` | `Vector3 punta, Vector3 direccion` | 57 |
+
+## `Assets/_Project/Scripts/Efectos/CB12_ChispasDeRoce.cs`
+
+**Tipos:** `class CB12_ChispasDeRoce`
+
+**Propiedades:** `Roces`
+
+## `Assets/_Project/Scripts/Efectos/CB13_DanoDeVehiculo.cs`
+
+**Tipos:** `class CB13_DanoDeVehiculo`, `class Estado`, `class EmisorDeVehiculo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EtapaDe` | static | `int` | `float fraccion` | 40 |
+| `EtapaActual` |  | `int` | `Vehicle v` | 42 |
+| `Emitir` |  | `void` | `Vector3 punto, Vector3 velocidad, int cantidad, Color? color = null` | 233 |
+
+**Propiedades:** `Vivas`, `Disco`
+
+## `Assets/_Project/Scripts/Efectos/CB14_MunicionEnCadena.cs`
+
+**Tipos:** `class CB14_MunicionEnCadena`, `class Cadena`
+
+**Propiedades:** `Estallidos`
+
+## `Assets/_Project/Scripts/Efectos/CB15_CarcasaAlRojo.cs`
+
+**Tipos:** `class CB15_CarcasaAlRojo`, `class Carcasa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `BrilloA` | static | `float` | `float edad` | 35 |
+
+## `Assets/_Project/Scripts/Efectos/CB16_LavadoDeRotor.cs`
+
+**Tipos:** `class CB16_LavadoDeRotor`, `class Anillo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `Transform helicoptero` | 40 |
+| `Olvidar` | static | `void` | `Transform helicoptero` | 45 |
+| `Empuje` | static | `Vector3` | `Vector3 punto` | 48 |
+
+## `Assets/_Project/Scripts/Efectos/CB17_EstelaDeCohete.cs`
+
+**Tipos:** `class CB17_EstelaDeCohete`, `struct Vuelo`, `class Marca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lanzamiento` |  | `void` | `Vector3 boca, Vector3 direccion, TeamId bando` | 107 |
+
+## `Assets/_Project/Scripts/Efectos/CB18_Rebotes.cs`
+
+**Tipos:** `class CB18_GanchoDeImpacto`, `class CB18_Rebotes`, `class Trazo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Dispose` |  | `void` | — | 19 |
+| `EsRasante` | static | `bool` | `Vector3 direccion, Vector3 normal` | 46 |
+| `RebotaEn` | static | `bool` | `SuperficieDeCampo s` | 49 |
+| `Impacto` |  | `void` | `Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId` | 75 |
+
+**Propiedades:** `UltimaDireccion`
+
+## `Assets/_Project/Scripts/Efectos/CB19_Supresion.cs`
+
+**Tipos:** `class CB19_Supresion`, `class Medidor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Castigar` | static | `void` | `Vector3 punto, TeamId? tirador, float cantidad = PorBala` | 38 |
+| `NivelDe` |  | `float` | `Soldier s` | 41 |
+| `Impacto` |  | `void` | `Vector3 punto, Vector3 normal, TeamId tirador` | 63 |
+| `PasoDeBala` |  | `void` | `Vector3 desde, Vector3 hasta, int bala, TeamId tirador` | 172 |
+
+## `Assets/_Project/Scripts/Efectos/CB20_Astillado.cs`
+
+**Tipos:** `class CB20_Astillado`, `enum Material`, `struct Fuga`, `struct Saco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `FugasDe` |  | `int` | `Transform saco` | 41 |
+| `MaterialDe` | static | `Material` | `Collider col, SuperficieDeCampo superficie` | 43 |
+| `Impacto` |  | `void` | `Vector3 punto, Vector3 normal, Vector3 direccion, Collider col, TeamId` | 74 |
+
+**Propiedades:** `Fugas`
+
+## `Assets/_Project/Scripts/Efectos/CB21_Metralla.cs`
+
+**Tipos:** `class CB21_Metralla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Estallar` |  | `void` | `Vector3 punto` | 41 |
+
+**Propiedades:** `Alcances`
+
+## `Assets/_Project/Scripts/Efectos/CB22_HumoTactico.cs`
+
+**Tipos:** `class CB22_HumoTactico`, `class Nube`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lanzar` | static | `void` | `Vector3 punto, float radio, float segundos` | 31 |
+| `CentroDe` |  | `Vector3` | `int i` | 34 |
+
+## `Assets/_Project/Scripts/Efectos/CB23_Lanzallamas.cs`
+
+**Tipos:** `class CB23_Lanzallamas`, `class Parche`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Emitir` | static | `void` | `Vector3 origen, Vector3 direccion, float dt` | 35 |
+| `Derrame` |  | `void` | `Vector3 punto` | 59 |
+
+## `Assets/_Project/Scripts/Efectos/CB24_Mortero.cs`
+
+**Tipos:** `class CB24_Anillo`, `class CB24_Mortero`, `class Caida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `CB24_Anillo` | `Transform padre` | 13 |
+| `Mostrar` |  | `void` | `bool si` | 28 |
+| `Poner` |  | `void` | `Vector3 centro, float radio, Color color, float ancho` | 33 |
+| `Anunciar` | static | `void` | `Vector3 punto, float segundos` | 72 |
+| `Impactar` | static | `void` | `Vector3 punto` | 73 |
+
+**Propiedades:** `Avisos`
+
+## `Assets/_Project/Scripts/Efectos/CB25_Bengala.cs`
+
+**Tipos:** `class CB25_Bengala`, `class Bengala`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lanzar` | static | `void` | `Vector3 punto` | 33 |
+| `Tela` | static | `Mesh` | — | 151 |
+
+## `Assets/_Project/Scripts/Efectos/CB26_Reflectores.cs`
+
+**Tipos:** `class CB2630Ojo`, `class CB2630Lamparas`, `class CB26_Reflectores`, `class CB26Haz`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `En` | static | `bool` | `out Vector3 posicion` | 15 |
+| `Registrar` | static | `void` | `Light foco` | 81 |
+| `Olvidar` | static | `void` | `Light foco` | 86 |
+
+**Propiedades:** `Motas`, `Destellos`
+
+## `Assets/_Project/Scripts/Efectos/CB27_Insectos.cs`
+
+**Tipos:** `class CB27_Insectos`, `class CB27Grupo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RegistrarLampara` | static | `void` | `Transform lampara` | 43 |
+| `RegistrarClaro` | static | `void` | `Vector3 punto` | 48 |
+| `QuitarAnotados` | static | `void` | — | 50 |
+| `Asustar` |  | `void` | `Vector3 punto` | 76 |
+
+**Propiedades:** `Insectos`, `LuciernagasEncendidas`
+
+## `Assets/_Project/Scripts/Efectos/CB28_Viento.cs`
+
+**Tipos:** `class CB28_Viento`, `struct CB28Impulso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Impulso` | static | `void` | `Vector3 centro, float fuerza, float radio` | 38 |
+| `VientoEn` | static | `Vector3` | `Vector3 punto` | 41 |
+
+**Propiedades:** `Arrastrados`, `Rafagas`
+
+## `Assets/_Project/Scripts/Efectos/CB29_FrenteLejano.cs`
+
+**Tipos:** `class CB29_FrenteLejano`, `class CB29Elemento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Fogonear` |  | `void` | — | 97 |
+| `Disparar` |  | `void` | — | 109 |
+
+**Propiedades:** `Automatica`, `Fogonazos`, `RafagasAntiaereas`, `TruenosSonados`, `Trazadoras`
+
+## `Assets/_Project/Scripts/Efectos/CB30_Tormenta.cs`
+
+**Tipos:** `class CB30_Tormenta`, `class CB30Rayo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RegistrarAlero` | static | `void` | `Vector3 punto` | 45 |
+| `Relampaguear` |  | `void` | `int variante = -1` | 79 |
+| `Brillo` | static | `float` | `int variante, float t` | 95 |
+
+**Propiedades:** `Automatica`, `Clima`, `Lloviendo`, `Relampagos`, `Truenos`, `BrilloActual`, `Gotas`
+
+## `Assets/_Project/Scripts/Efectos/CB31_Vapor.cs`
+
+**Tipos:** `class CB31_Vapor`, `class Fuente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `PuntoDeVapor p` | 39 |
+| `Olvidar` | static | `void` | `PuntoDeVapor p` | 44 |
+| `Reventar` |  | `void` | `Vector3 donde, float radio` | 66 |
+
+**Propiedades:** `Particulas`, `Chorros`
+
+## `Assets/_Project/Scripts/Efectos/CB32_LucesTacticas.cs`
+
+**Tipos:** `class CB32_LucesTacticas`, `enum Clase`, `struct Haz`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RegistrarPortador` | static | `void` | `Transform t, bool francotirador` | 46 |
+| `QuitarAnotados` | static | `void` | — | 51 |
+
+**Propiedades:** `Linternas`, `Laseres`, `Faros`
+
+## `Assets/_Project/Scripts/Efectos/CB33_Marcadores.cs`
+
+**Tipos:** `enum TipoDeOrden`, `class CB33_Marcadores`, `class Marca`, `class MallasDeMando`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Orden` | static | `void` | `TipoDeOrden tipo, Vector3 punto` | 33 |
+| `Ruta` | static | `void` | `Vector3 desde, Vector3 hasta, TipoDeOrden tipo` | 36 |
+| `ColorDe` | static | `Color` | `TipoDeOrden tipo` | 38 |
+| `CrearAnillo` | static | `Mesh` | `float interior` | 157 |
+| `Pieza` | static | `Transform` | `Transform padre, string nombre, Mesh malla, Material material, out Mes` | 179 |
+| `Pintar` | static | `void` | `Renderer r, Color color` | 191 |
+
+**Propiedades:** `UltimoColor`, `Anillo`, `Flecha`
+
+## `Assets/_Project/Scripts/Efectos/CB34_Bandera.cs`
+
+**Tipos:** `class CB34_Bandera`, `class Bandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `void` | `Transform mastil, int id` | 38 |
+| `Estado` | static | `void` | `int id, TeamId? dueno, float progreso` | 46 |
+| `ColorDe` | static | `Color` | `TeamId? dueno` | 48 |
+| `ColorDeBandera` |  | `Color` | `int id` | 51 |
+| `AvanceDeBandera` |  | `float` | `int id` | 52 |
+| `Olvidar` | static | `void` | — | 200 |
+
+## `Assets/_Project/Scripts/Efectos/CB35_Refuerzos.cs`
+
+**Tipos:** `enum TipoDeRefuerzo`, `class CB35_Refuerzos`, `class Envio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Entregar` | static | `void` | `Vector3 punto, TipoDeRefuerzo tipo` | 37 |
+| `Entregar` | static | `void` | `Vector3 punto, TipoDeRefuerzo tipo, TeamId bando` | 39 |
+
+**Propiedades:** `Aterrizajes`
+
+## `Assets/_Project/Scripts/Efectos/CB36_LenteSucia.cs`
+
+**Tipos:** `enum TipoDeMancha`, `class CB36_LenteSucia`, `struct Mancha`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ensuciar` |  | `void` | `TipoDeMancha tipo, int cantidad` | 74 |
+
+## `Assets/_Project/Scripts/Efectos/CatalogoDeCampo.cs`
+
+**Tipos:** `enum GrupoDeCampo`, `class FichaDeEfecto`, `class CatalogoDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Buscar` | static | `FichaDeEfecto` | `string codigo` | 78 |
+
+## `Assets/_Project/Scripts/Efectos/CintaDeSuelo.cs`
+
+**Tipos:** `class CintaDeSuelo`, `struct Cuerpo`, `class EfectoDeCinta`, `class Banda`, `class Rastreo`, `class MallaDeHuellas`, `class Trozo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `Vehicle vehiculo` | 34 |
+| `Registrar` | static | `void` | `Transform cuerpo, float trocha, float ancho, bool enemigo` | 40 |
+| `Mojar` | static | `void` | `Transform cuerpo, float metros = MetrosMojados` | 48 |
+| `CopiarVertices` |  | `void` | `List<Vector3> destino` | 111 |
+| `Envejecer` |  | `void` | `float hora, float intensidad` | 456 |
+| `Agregar` |  | `void` | `Vector3 izq0, Vector3 der0, Vector3 izq1, Vector3 der1, Vector3 n0, Ve` | 468 |
+| `Subir` |  | `void` | — | 506 |
+| `CopiarVertices` |  | `void` | `List<Vector3> destino` | 522 |
+| `Dispose` |  | `void` | — | 532 |
+
+**Propiedades:** `Vivos`
+
+## `Assets/_Project/Scripts/Efectos/ContextoDeNivel.cs`
+
+**Tipos:** `enum BiomaDeCampo`, `class ContextoDeNivel`, `struct Franja`, `struct Ficha`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Contiene` |  | `bool` | `Vector3 p, float margen` | 21 |
+| `BiomaEn` |  | `BiomaDeCampo` | `Vector3 punto` | 73 |
+| `SuperficieEn` |  | `SuperficieDeCampo` | `Vector3 punto` | 79 |
+| `SuperficieDe` |  | `SuperficieDeCampo` | `Collider collider, Vector3 punto, out float tope` | 85 |
+| `SuperficieSinCollider` |  | `SuperficieDeCampo` | `Vector3 punto` | 101 |
+| `BiomaPorCoordenada` | static | `bool` | `string escena, Vector3 p, out BiomaDeCampo bioma` | 111 |
+| `Pintado` | static | `bool` | `string escena, Vector3 p, out SuperficieDeCampo superficie, out float ` | 121 |
+| `EnRutaDeVehiculos` | static | `bool` | `string escena, Vector3 p, float margen` | 140 |
+| `DistanciaALaAutopista` | static | `float` | `Vector3 p` | 148 |
+| `Piso` |  | `bool` | `Vector3 desde, float largo, out RaycastHit mejor` | 162 |
+| `BiomaDeNombre` | static | `BiomaDeCampo` | `string nombre, BiomaDeCampo porDefecto` | 214 |
+
+**Propiedades:** `Escena`, `BiomaBase`, `Vestido`, `Viento`
+
+## `Assets/_Project/Scripts/Efectos/DirectorDeEfectos.cs`
+
+**Tipos:** `class DirectorDeEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DebeExistir` | static | `bool` | `string escena, string[] args` | 30 |
+| `Crear` | static | `DirectorDeEfectos` | `string escena` | 40 |
+| `Tick` |  | `void` | `float dt` | 80 |
+| `Desarmar` |  | `void` | — | 111 |
+
+**Propiedades:** `Actual`, `Contexto`, `Raiz`, `Efectos`
+
+## `Assets/_Project/Scripts/Efectos/EfectoDeCampo.cs`
+
+**Tipos:** `class EfectoDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `DirectorDeEfectos director` | 31 |
+| `Tick` |  | `void` | `float dt` | 41 |
+| `Apagar` |  | `void` | — | 46 |
+
+**Propiedades:** `Ficha`, `Tope`, `Intensidad`, `Activo`, `Director`, `Contexto`, `Raiz`, `Disparos`
+
+## `Assets/_Project/Scripts/Efectos/FabricaDeParticulas.cs`
+
+**Tipos:** `enum FormaDeEmision`, `class RecetaDeParticulas`, `class FabricaDeParticulas`, `class PoolDeEmisores`, `class Emisor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Material` | static | `Material` | `bool aditivo = false, Texture2D textura = null, int cola = (int` | 42 |
+| `Crear` | static | `ParticleSystem` | `Transform padre, RecetaDeParticulas r` | 58 |
+| `Emitir` | static | `int` | `ParticleSystem ps, int cantidad` | 128 |
+| `Lanzar` |  | `ParticleSystem` | `Vector3 posicion, Quaternion giro, float segundos = 0f` | 168 |
+| `Tick` |  | `void` | `float dt` | 183 |
+| `DevolverTodos` |  | `void` | — | 195 |
+| `Dispose` |  | `void` | — | 197 |
+
+**Propiedades:** `Activos`
+
+## `Assets/_Project/Scripts/Efectos/InfluenciaDeCampo.cs`
+
+**Tipos:** `enum TipoDeInfluencia`, `class InfluenciaDeCampo`, `struct Zona`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Agregar` | static | `int` | `TipoDeInfluencia tipo, Vector3 centro, float radio, float segundos` | 64 |
+| `Mover` | static | `bool` | `int id, Vector3 centro, float radio` | 71 |
+| `Quitar` | static | `bool` | `int id` | 80 |
+| `Consultar` | static | `bool` | `TipoDeInfluencia tipo, Vector3 punto` | 88 |
+| `Hay` | static | `bool` | `TipoDeInfluencia tipo` | 97 |
+| `TapaLaVision` | static | `bool` | `Vector3 desde, Vector3 hasta` | 106 |
+| `FactorDeVelocidadAPie` | static | `float` | `Vector3 punto` | 110 |
+| `FactorDeVelocidadDeVehiculo` | static | `float` | `Vector3 punto` | 114 |
+| `FactorDeDanoRecibido` | static | `float` | `Vector3 punto, bool agachado` | 119 |
+| `EnVegetacionAlta` | static | `bool` | `Vector3 punto` | 122 |
+| `FactorDeOcultacion` | static | `float` | `Vector3 punto, bool agachado, float segundosDesdeSuDisparo` | 126 |
+| `CraterNuevo` | static | `void` | `Vector3 punto, float radio, float segundos` | 134 |
+| `CraterCercano` | static | `bool` | `Vector3 desde, float alcance, out Vector3 centro` | 140 |
+| `VidrioRoto` | static | `void` | `Vector3 punto, Vector3 alPiso` | 157 |
+| `PisarVidrio` | static | `void` | `Vector3 punto, bool agachado, float dt, ref float reloj` | 165 |
+| `RegistrarVegetacionYCrateres` | static | `int` | `Transform[] objetos` | 174 |
+| `FactorDeCombate` | static | `float` | `Vector3 punto` | 192 |
+| `HaciaAfuera` | static | `bool` | `Vector3 punto, out Vector3 salida` | 198 |
+| `Rodear` | static | `Vector3` | `Vector3 punto, Vector3 rumbo` | 214 |
+| `RuidoNuevo` | static | `bool` | `Vector3 oyente, int desdeId, out Vector3 centro, out int id` | 239 |
+| `Chapotear` | static | `void` | `Vector3 punto, float dt, ref float reloj` | 255 |
+| `Encender` | static | `void` | `Vector3 punto, float radio` | 264 |
+| `Explosion` | static | `void` | `Vector3 punto, float radio` | 272 |
+| `Cruza` | static | `bool` | `TipoDeInfluencia tipo, Vector3 desde, Vector3 hasta` | 282 |
+| `Tick` | static | `void` | `float dt` | 296 |
+| `Limpiar` | static | `void` | — | 311 |
+
+**Propiedades:** `Activa`, `Total`, `FactorDeVision`, `FactorDeOido`, `Lluvia`, `OidoEfectivo`, `VisionEfectiva`
+
+## `Assets/_Project/Scripts/Efectos/PaletaDeCampo.cs`
+
+**Tipos:** `class PaletaDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `HuellaDe` | static | `Color` | `SuperficieDeCampo superficie` | 23 |
+| `HumedadDe` | static | `float` | `SuperficieDeCampo superficie` | 42 |
+| `DeSuperficie` | static | `Color` | `SuperficieDeCampo superficie` | 67 |
+
+## `Assets/_Project/Scripts/Efectos/PoolDeCampo.cs`
+
+**Tipos:** `class PoolDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pedir` |  | `T` | — | 37 |
+| `Devolver` |  | `bool` | `T item` | 61 |
+| `EstaActivo` |  | `bool` | `T item` | 70 |
+| `Primero` |  | `T` | — | 73 |
+| `Siguiente` |  | `T` | `T item` | 74 |
+| `DevolverTodos` |  | `void` | — | 76 |
+| `Vaciar` |  | `void` | `Action<T> destruir = null` | 82 |
+
+**Propiedades:** `Tope`, `Creados`, `Activos`
+
+## `Assets/_Project/Scripts/Efectos/PresupuestoDeEfectos.cs`
+
+**Tipos:** `enum CalidadDeCampo`, `struct TopeDeEfecto`, `class PresupuestoDeEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escalado` |  | `TopeDeEfecto` | `float factor` | 21 |
+| `Conceder` | static | `int` | `int pedidas` | 47 |
+| `AbrirEmisor` | static | `bool` | — | 54 |
+| `CerrarEmisor` | static | `void` | — | 61 |
+| `Registrar` | static | `void` | `ParticleSystem ps` | 67 |
+| `Olvidar` | static | `void` | `ParticleSystem ps` | 72 |
+| `Contar` | static | `void` | — | 74 |
+| `EnRango` | static | `bool` | `Vector3 punto, float distancia` | 86 |
+| `Reiniciar` | static | `void` | — | 93 |
+
+**Propiedades:** `Calidad`, `Factor`, `TopeGlobalDeParticulas`, `TopeGlobalDeEmisores`, `ParticulasVivas`, `EmisoresActivos`, `MsDelUltimoCuadro`
+
+## `Assets/_Project/Scripts/Efectos/RodaduraComun.cs`
+
+**Tipos:** `class VehiculoSeguido`, `class RastreoDeVehiculos`, `class EmisorCompartido`, `class RelojDeRafagas`, `class AzarDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PuntoBase` |  | `Vector3` | `float lateral, float adelante` | 33 |
+| `Limpiar` |  | `void` | — | 48 |
+| `Actualizar` |  | `void` | `float dt` | 51 |
+| `Emitir` |  | `bool` | `Vector3 posicion, Vector3 velocidad, Color color, float tamano, float ` | 126 |
+| `Limpiar` |  | `void` | — | 141 |
+| `Agregar` |  | `void` | `float vida` | 157 |
+| `Tick` |  | `void` | `float dt` | 166 |
+| `Entre` | static | `float` | `this System.Random azar, float a, float b` | 179 |
+| `Disco` | static | `Vector3` | `this System.Random azar, float radio` | 181 |
+| `Matiz` | static | `Color` | `this System.Random azar, Color c, float variacion, float alfa` | 187 |
+| `Cantidad` | static | `int` | `int pedida, float intensidad` | 194 |
+
+**Propiedades:** `Rapidez`, `MitadAncho`, `MitadLargo`, `MitadAlto`, `Centro`, `Cantidad`, `Vivas`, `Activas`
+
+## `Assets/_Project/Scripts/Efectos/SelloDeSuelo.cs`
+
+**Tipos:** `class SelloDeSuelo`, `class Sello`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` |  | `bool` | `Vector3 punto, Vector3 normal, float ancho, float largo, float giro, C` | 52 |
+| `PonerEnElPiso` |  | `bool` | `Vector3 punto, float ancho, float largo, float giro, Color color, floa` | 68 |
+| `Tick` |  | `void` | `float dt` | 74 |
+| `Limpiar` |  | `void` | — | 88 |
+| `Dispose` |  | `void` | — | 90 |
+
+**Propiedades:** `Activos`, `Tope`
+
+## `Assets/_Project/Scripts/Efectos/SonidoDeCampo.cs`
+
+**Tipos:** `class VocesDeCampo`, `class SonidoDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Limpiar` |  | `void` | — | 18 |
+| `Ocupadas` |  | `int` | `float ahora` | 24 |
+| `Libre` |  | `int` | `SfxKind kind, bool lazo, float ahora` | 33 |
+| `Ocupar` |  | `void` | `int voz, SfxKind kind, bool lazo, float ahora, float duracion` | 45 |
+| `Separacion` | static | `float` | `SfxKind kind` | 55 |
+| `Golpe` | static | `bool` | `SfxKind kind, Vector3 punto, float volumen` | 79 |
+| `Lazo` | static | `bool` | `SfxKind kind, Vector3 punto, float volumen` | 81 |
+
+## `Assets/_Project/Scripts/Efectos/TexturasDeRastro.cs`
+
+**Tipos:** `class TexturasDeRastro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Bota` | static | `Texture2D` | `int variante` | 13 |
+| `Sangre` | static | `Texture2D` | `int variante` | 22 |
+| `Hierba` | static | `Texture2D` | `int variante` | 39 |
+| `Monton` | static | `Texture2D` | — | 50 |
+
+## `Assets/_Project/Scripts/Efectos/VestidoDeContexto.cs`
+
+**Tipos:** `enum TipoDeSitio`, `struct SitioDeContexto`, `class VestidoDeContexto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SemillaDe` | static | `int` | `string escena` | 46 |
+| `Generar` | static | `VestidoDeContexto` | `string escena, int semilla` | 56 |
+| `SitioEn` |  | `bool` | `Vector3 p, TipoDeSitio tipo` | 94 |
+| `RegistrarInfluencias` |  | `void` | — | 107 |
+| `LejosDeObjetivos` | static | `bool` | `string escena, Vector3 p, float radio` | 118 |
+
+**Propiedades:** `Sitios`
+
+## `Assets/_Project/Scripts/Enemigos/AnimacionProcedural.cs`
+
+**Tipos:** `struct Oscilador`, `struct Resorte`, `class PataDeDosHuesos`, `class AnimacionProcedural`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Avanzar` |  | `float` | `float ciclos` | 9 |
+| `Seno` |  | `float` | `float desfase = 0f` | 10 |
+| `Impulso` |  | `void` | `float v` | 17 |
+| `Tick` |  | `float` | `float dt, float rigidez = 120f, float amortiguacion = 12f` | 18 |
+| `Pose` |  | `void` | `float cadera, float rodilla` | 48 |
+| `Apoyar` |  | `void` | `float z, float y, bool rodillaAdelante = true` | 55 |
+| `Resolver` | static | `void` | `float z, float y, float muslo, float pierna, bool rodillaAdelante, out` | 61 |
+| `Paso` | static | `Vector2` | `float fase, float zancada, float altura` | 75 |
+| `AvanceDeZancada` | static | `float` | `float metros, float zancada` | 84 |
+| `Girar` | static | `void` | `Transform t, Vector3 eje, float gradosPorSegundo, float dt` | 86 |
+| `GirarConInercia` | static | `float` | `float actual, float objetivo, ref float velocidad, float suavizado, fl` | 92 |
+| `Desplome` | static | `void` | `Transform modelo, float t, float duracion, float grados, Vector3 eje, ` | 96 |
+| `CaidaEnEspiral` | static | `bool` | `Transform cuerpo, ref float velocidadVertical, float t, float pisoY, f` | 106 |
+
+**Propiedades:** `Cadera`, `Rodilla`, `Pie`, `Muslo`, `Pierna`
+
+## `Assets/_Project/Scripts/Enemigos/CuerpoBipedo.cs`
+
+**Tipos:** `class CuerpoBipedo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Caminar` |  | `void` | `Vector3 posicion, float agachado, float reloj, float dt` | 41 |
+| `BalancearBrazos` |  | `void` | `float reloj` | 61 |
+
+**Propiedades:** `Fase`, `Marcha`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoDron.cs`
+
+**Tipos:** `class EnemigoDron`, `enum Fase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoDron` | `Soldier s` | 36 |
+
+**Propiedades:** `Acento`, `Estado`, `Explosiones`, `PuntoDeEstallido`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoFogonero.cs`
+
+**Tipos:** `class EnemigoFogonero`, `enum Fase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoFogonero` | `Soldier s` | 43 |
+
+**Propiedades:** `Acento`, `Estado`, `TanquesPerforados`, `TanquesReventados`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoMortero.cs`
+
+**Tipos:** `class EnemigoMortero`, `enum Fase`, `struct Granada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoMortero` | `Soldier s` | 33 |
+
+**Propiedades:** `Acento`, `Estado`, `Emplazamiento`, `Abandonado`, `Impactos`, `Danados`, `GranadasEnVuelo`, `UltimaPosicionConocida`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoMula.cs`
+
+**Tipos:** `class EnemigoMula`, `enum Fase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoMula` | `Soldier s` | 35 |
+| `FactorPorOrigen` |  | `float` | `Vector3 origen` | 165 |
+
+**Propiedades:** `Acento`, `Estado`, `Balas`, `Frenados`, `MetrosRodados`, `YawDeTorreta`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoOficial.cs`
+
+**Tipos:** `class EnemigoOficial`, `enum Estado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoOficial` | `Soldier s` | 27 |
+| `FactorDeDispersion` | static | `float` | `Vector3 punto` | 43 |
+| `InterferenciaEn` | static | `float` | `Vector3 punto` | 53 |
+
+**Propiedades:** `Acento`, `EstadoActual`, `Llamadas`
+
+## `Assets/_Project/Scripts/Enemigos/EnemigoZapador.cs`
+
+**Tipos:** `class EnemigoZapador`, `enum Estado`, `class Carga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoZapador` | `Soldier s` | 23 |
+
+**Propiedades:** `Acento`, `EstadoActual`, `MinasPuestas`, `CargasLanzadas`, `CargasEnVuelo`
+
+## `Assets/_Project/Scripts/Enemigos/InterferenciaDeSenal.cs`
+
+**Tipos:** `class InterferenciaDeSenal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DelJugador` | static | `float` | — | 19 |
+| `Asegurar` | static | `void` | — | 28 |
+
+## `Assets/_Project/Scripts/Enemigos/KitDeEnemigo.cs`
+
+**Tipos:** `class KitDeEnemigo`, `class EnemigoDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PuedeConvertir` | static | `bool` | `Soldier s` | 43 |
+| `AnularCerebro` | static | `void` | `Soldier s` | 64 |
+| `OcultarCuerpoHumano` | static | `void` | `Soldier s, List<Renderer> rebeldes = null` | 72 |
+| `AjustarColision` | static | `void` | `Soldier s, Vector3 tam, float altoDelPiso = 0f` | 86 |
+| `UsarCabeza` | static | `void` | `Soldier s, Transform cabeza, float lado = HitboxCabeza.Lado * HitboxCa` | 98 |
+| `Material` | static | `Material` | `string clave, Color color, float suavidad = 0.3f, float metalico = 0f,` | 112 |
+| `Luz` | static | `Material` | `Color acento` | 127 |
+| `Iluminar` | static | `void` | `Renderer r, Color acento, float intensidad` | 130 |
+| `Nodo` | static | `Transform` | `Transform padre, string nombre, Vector3 pos, Vector3? rot = null` | 139 |
+| `Pieza` | static | `MeshRenderer` | `Transform padre, string nombre, Mesh malla, Material mat, Vector3 pos,` | 148 |
+| `BuscarBlanco` | static | `Soldier` | `Vector3 desde, float rango, bool civiles = true` | 161 |
+| `LineaLibre` | static | `bool` | `Vector3 desde, Vector3 hasta, Transform propio = null` | 176 |
+| `DanarEnRadio` | static | `int` | `Vector3 centro, float radio, int dano, int atacanteId, bool vehiculos ` | 194 |
+| `Montar` |  | `void` | — | 314 |
+| `Tick` |  | `void` | `float dt` | 338 |
+
+**Propiedades:** `Acero`, `Metal`, `Oliva`, `Caucho`, `Vivos`, `Soldado`, `Blanco`, `Modelo`, `Montado`, `Muerto`, `Reloj`, `TiempoMuerto`, `InicioDelAviso`, `AnticipacionDelUltimoAtaque`, `Avisos`, `Ataques`, `Avisando`, `DestinoDeMarcha`
+
+## `Assets/_Project/Scripts/Enemigos/MallaProcedural.cs`
+
+**Tipos:** `class MallaProcedural`, `class Armado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cara` |  | `void` | `Vector3 dentro, params Vector3[] p` | 25 |
+| `Cerrar` |  | `Mesh` | `string nombre` | 36 |
+| `Caja` | static | `Mesh` | `Vector3 tam, float bisel = 0f` | 48 |
+| `Revolucion` | static | `Mesh` | `int lados, params Vector2[] perfil` | 87 |
+| `Cilindro` | static | `Mesh` | `float radio, float alto, int lados = 10` | 116 |
+| `TroncoDeCono` | static | `Mesh` | `float radioBase, float radioTope, float alto, int lados = 10` | 118 |
+| `Cupula` | static | `Mesh` | `float radio, int lados = 10, int anillos = 3` | 125 |
+| `Capsula` | static | `Mesh` | `float radio, float alto, int lados = 10, int anillos = 2` | 133 |
+| `Anillo` | static | `Mesh` | `float radio, float grosor, int lados = 14` | 155 |
+| `Cuna` | static | `Mesh` | `Vector3 tam` | 174 |
+
+**Propiedades:** `EnCache`
+
+## `Assets/_Project/Scripts/Enemigos/MinaDeZapador.cs`
+
+**Tipos:** `class MinaDeZapador`, `class Explosiones`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `MinaDeZapador` | `Vector3 suelo, int duenoId` | 41 |
+| `Tick` |  | `void` | `float dt` | 66 |
+| `Explosion` | static | `void` | `Vector3 punto, float radio` | 117 |
+| `Desarmar` |  | `void` | — | 140 |
+| `Estallar` | static | `void` | `Vector3 punto, float radio, int dano, int danoAVehiculo, int atacanteI` | 161 |
+
+**Propiedades:** `Activas`, `Detonada`, `Disparada`, `Aviso`, `Vigentes`
+
+## `Assets/_Project/Scripts/Estandarte/AjustesDeBandera.cs`
+
+**Tipos:** `class AjustesDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Siguiente` | static | `int` | `int[] opciones, int actual` | 21 |
+
+**Propiedades:** `CapturasPorRonda`, `RondasParaGanar`, `MinutosPorRonda`, `Mapa`
+
+## `Assets/_Project/Scripts/Estandarte/BanderaDirector.cs`
+
+**Tipos:** `class BanderaDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RolDe` |  | `RolDeBandera?` | `Soldier s` | 82 |
+| `ActivarPiloto` |  | `void` | — | 88 |
+| `ConfigurarPartida` |  | `void` | `int capturas, int rondas, float segundos` | 103 |
+| `Liberar` |  | `void` | — | 116 |
+| `Desplegar` |  | `void` | — | 163 |
+| `PrepararBandera` |  | `void` | — | 190 |
+| `TickBandera` |  | `void` | `float dt` | 238 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 268 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 274 |
+| `Portador` |  | `Soldier` | `TeamId estandarte` | 332 |
+| `PuntoDeVehiculo` | static | `Vector3` | `PartidaDeBandera p, TeamId bando` | 407 |
+| `Nombre` | static | `string` | `TeamId estandarte` | 509 |
+| `ObjetivoDelJugador` |  | `Vector3` | — | 608 |
+
+**Propiedades:** `Partida`, `Reapariciones`, `Ordenes`, `Compras`, `SegundosJugados`, `MayorSequia`, `SequiaActual`, `Puntos`
+
+## `Assets/_Project/Scripts/Estandarte/CamaraDeBandera.cs`
+
+**Tipos:** `class CamaraDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `BanderaDirector d` | 22 |
+| `Seguir` |  | `void` | — | 26 |
+| `Elegir` |  | `Soldier` | — | 45 |
+
+**Propiedades:** `Seguido`, `Aparejo`
+
+## `Assets/_Project/Scripts/Estandarte/EstandarteVisual.cs`
+
+**Tipos:** `class EstandarteVisual`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `EstandarteVisual` | `Transform padre, Estandarte e, Material material` | 15 |
+| `Mostrar` |  | `void` | `Estandarte e, Soldier portador` | 48 |
+
+## `Assets/_Project/Scripts/Estandarte/HudDeBandera.cs`
+
+**Tipos:** `class HudDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `BanderaDirector d` | 25 |
+| `Refrescar` |  | `void` | — | 63 |
+
+**Propiedades:** `TextoMarcador`, `TextoEstado`, `ResultadoVisible`
+
+## `Assets/_Project/Scripts/Estandarte/PanelDeBandera.cs`
+
+**Tipos:** `class PanelDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mostrar` | static | `GameObject` | `Transform raiz` | 19 |
+
+## `Assets/_Project/Scripts/Estandarte/PartidaDeBandera.cs`
+
+**Tipos:** `class ReglasDeBandera`, `enum EstadoDeEstandarte`, `enum FaseDeBandera`, `enum MotivoDeRonda`, `class Estandarte`, `struct Participante`, `class PartidaDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Rival` | static | `TeamId` | `TeamId b` | 19 |
+| `De` |  | `Estandarte` | `TeamId bando` | 78 |
+| `Capturas` |  | `int` | `TeamId b` | 79 |
+| `CapturasTotales` |  | `int` | `TeamId b` | 80 |
+| `Rondas` |  | `int` | `TeamId b` | 81 |
+| `Tomas` |  | `int` | `TeamId b` | 82 |
+| `Devoluciones` |  | `int` | `TeamId b` | 83 |
+| `RegistrarBaja` |  | `void` | `TeamId autor` | 84 |
+| `Llevado` |  | `Estandarte` | `int id` | 87 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w, Func<int, int> red` | 96 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r, Func<int, int> local` | 107 |
+| `Tick` |  | `void` | `float dt, IReadOnlyList<Participante> gente` | 128 |
+| `Toca` | static | `bool` | `Vector3 quien, Vector3 punto, float radio` | 191 |
+
+**Propiedades:** `RadioDeToque`, `RadioDeEntrega`, `Fase`, `Restante`, `Ronda`, `Ganador`, `VentajaEnEmpate`
+
+## `Assets/_Project/Scripts/Estandarte/Editor/PartidaDeBanderaAutomatica.cs`
+
+**Tipos:** `class PartidaDeBanderaAutomatica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 74 |
+
+## `Assets/_Project/Scripts/Estandarte/Editor/Plano_Estandarte.cs`
+
+**Tipos:** `class Plano_Estandarte`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ruta` | static | `string` | `string escena` | 24 |
+| `GenerarTodos` | static | `void` | — | 27 |
+| `RegistrarEnElBuild` | static | `void` | — | 35 |
+
+## `Assets/_Project/Scripts/Estandarte/RolesDeBandera.cs`
+
+**Tipos:** `enum RolDeBandera`, `struct UnidadDeRol`, `struct OrdenDeRol`, `class RolesDeBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asignar` | static | `void` | `TeamId bando, PartidaDeBandera p, IReadOnlyList<UnidadDeRol> tropa, fl` | 30 |
+
+## `Assets/_Project/Scripts/Galerias/Editor/ConstructorDeGalerias.cs`
+
+**Tipos:** `class ConstructorDeGalerias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 15 |
+
+## `Assets/_Project/Scripts/Galerias/Exhibidor.cs`
+
+**Tipos:** `struct Entrada`, `class Exhibidor`, `class ListaDeGalerias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` |  | `IReadOnlyList<Entrada>` | `string familia` | 43 |
+| `Entrar` |  | `void` | `Transform raiz` | 55 |
+| `Mostrar` |  | `abstract void` | `string id` | 56 |
+| `Paso` |  | `void` | `float dt` | 57 |
+| `Limpiar` |  | `abstract void` | — | 58 |
+| `Hacer` |  | `void` | `int accion` | 62 |
+| `Conducir` |  | `void` | `float acelerador, float giro, float dt` | 65 |
+| `Encuadre` |  | `Bounds` | — | 68 |
+| `Medir` | static | `Bounds` | `GameObject go, Bounds siNo` | 71 |
+| `Legible` | static | `string` | `string id` | 81 |
+| `SinTildes` | static | `string` | `string s` | 87 |
+| `Buscar` | static | `Exhibidor` | `string clave` | 121 |
+
+**Propiedades:** `Familias`, `Cuenta`, `Distintos`, `Aviso`, `Objeto`, `Activas`, `Todas`
+
+## `Assets/_Project/Scripts/Galerias/ExhibidorDeCiviles.cs`
+
+**Tipos:** `class ExhibidorDeCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsMenor` | static | `bool` | `FichaCivil f` | 28 |
+| `Mostrar` |  | `void` | `string id` | 39 |
+| `Hacer` |  | `void` | `int accion` | 49 |
+| `Paso` |  | `void` | `float dt` | 80 |
+| `Encuadre` |  | `Bounds` | — | 91 |
+| `Limpiar` |  | `void` | — | 98 |
+
+**Propiedades:** `Civil`
+
+## `Assets/_Project/Scripts/Galerias/ExhibidoresMil.cs`
+
+**Tipos:** `class ExhibidorDeEfectos`, `class ExhibidorDeGeometria`, `class ExhibidorDePiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mostrar` |  | `void` | `string id` | 38 |
+| `Hacer` |  | `void` | `int accion` | 55 |
+| `Paso` |  | `void` | `float dt` | 62 |
+| `Encuadre` |  | `Bounds` | — | 69 |
+| `Limpiar` |  | `void` | — | 72 |
+| `Mostrar` |  | `void` | `string id` | 94 |
+| `Limpiar` |  | `void` | — | 102 |
+| `Entrar` |  | `void` | `Transform raiz` | 136 |
+| `Mostrar` |  | `void` | `string id` | 150 |
+| `Hacer` |  | `void` | `int accion` | 224 |
+| `Conducir` |  | `void` | `float acelerador, float giro, float dt` | 280 |
+| `Paso` |  | `void` | `float dt` | 287 |
+| `Encuadre` |  | `Bounds` | — | 310 |
+| `Limpiar` |  | `void` | — | 331 |
+
+**Propiedades:** `VidaDelBlanco`, `Disparos`, `Clase`
+
+## `Assets/_Project/Scripts/Galerias/ExhibidoresVida.cs`
+
+**Tipos:** `class ExhibidorDePlaga`, `class ExhibidorDeAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mostrar` |  | `void` | `string id` | 42 |
+| `Hacer` |  | `void` | `int accion` | 56 |
+| `Paso` |  | `void` | `float dt` | 65 |
+| `Encuadre` |  | `Bounds` | — | 79 |
+| `Limpiar` |  | `void` | — | 88 |
+| `Mostrar` |  | `void` | `string id` | 119 |
+| `Hacer` |  | `void` | `int accion` | 131 |
+| `Paso` |  | `void` | `float dt` | 165 |
+| `Encuadre` |  | `Bounds` | — | 185 |
+| `Limpiar` |  | `void` | — | 195 |
+
+**Propiedades:** `Clip`, `Animal`
+
+## `Assets/_Project/Scripts/Galerias/PantallaDeGalerias.cs`
+
+**Tipos:** `class PantallaDeGalerias`, `class RegresoAGalerias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `PantallaDeGalerias` | `Transform raiz, Button abridor = null` | 27 |
+| `TextoDeConteo` | static | `string` | `Exhibidor e` | 47 |
+| `Cerrar` |  | `void` | — | 104 |
+| `Pedir` | static | `void` | — | 153 |
+
+**Propiedades:** `Actual`, `Tarjetas`
+
+## `Assets/_Project/Scripts/Galerias/Editor/RecorridoDeGalerias.cs`
+
+**Tipos:** `class RecorridoDeGalerias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 31 |
+
+## `Assets/_Project/Scripts/Galerias/VisorDeGaleria.cs`
+
+**Tipos:** `class VisorDeGaleria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | — | 52 |
+| `Ir` |  | `void` | `int familia, int elemento` | 96 |
+| `SiguienteElemento` |  | `void` | `int paso` | 110 |
+| `SiguienteFamilia` |  | `void` | `int paso` | 111 |
+| `Hacer` |  | `void` | `int cual` | 113 |
+| `Orbitar` |  | `void` | `float dRumbo, float dCabeceo` | 121 |
+| `Acercar` |  | `void` | `float factor` | 122 |
+| `Recentrar` |  | `void` | — | 123 |
+| `Volver` |  | `void` | — | 125 |
+
+**Propiedades:** `Actual`, `Exhibidor`, `Familia`, `Elemento`, `Camara`, `FamiliaActual`, `EntradaActual`, `TextoDeTitulo`, `Distancia`
+
+## `Assets/_Project/Scripts/Historia/Editor/CapturasDeHistoria.cs`
+
+**Tipos:** `class CapturasDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 26 |
+
+## `Assets/_Project/Scripts/Historia/DiarioDeHistoria.cs`
+
+**Tipos:** `class DiarioDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PonerBoton` | static | `Button` | `Transform lienzoDelMenu` | 32 |
+| `Abrir` | static | `DiarioDeHistoria` | `Component origen = null` | 44 |
+| `Ver` |  | `void` | `int capitulo` | 84 |
+| `Cerrar` |  | `void` | — | 171 |
+
+**Propiedades:** `Activo`, `BotonDelMenu`, `Capitulo`
+
+## `Assets/_Project/Scripts/Historia/DirectorDeHistoria.cs`
+
+**Tipos:** `class DirectorDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Encender` | static | `DirectorDeHistoria` | — | 34 |
+| `Retoma` | static | `bool` | `string actual, string destino, bool cargaPartida` | 56 |
+| `Reproducir` | static | `void` | `List<(CapituloDeCampana capitulo, Momento momento` | 93 |
+| `Toca` | static | `bool` | `Aviso a, float segundos, int fase, int suFase` | 215 |
+
+**Propiedades:** `Instancia`, `Radio`
+
+## `Assets/_Project/Scripts/Historia/EscenaDeHistoria.cs`
+
+**Tipos:** `class EscenaDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `EscenaDeHistoria` | `CapituloDeCampana capitulo, Momento momento, Action alTerminar = null` | 48 |
+| `Tick` |  | `void` | `float dt, bool avanzar, bool saltar` | 166 |
+| `IrA` |  | `void` | `int i` | 190 |
+| `Saltar` |  | `void` | — | 225 |
+| `Cerrar` |  | `void` | `bool avisar` | 227 |
+
+**Propiedades:** `Activa`, `CapturaEsc`, `Capitulo`, `Momento`, `Indice`, `Total`, `Cerrada`, `Saltada`, `LineaActual`
+
+## `Assets/_Project/Scripts/Historia/Fondos.cs`
+
+**Tipos:** `class Fondos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Texture2D` | `Fondo f` | 15 |
+| `Pintar` | static | `Lienzo` | `Fondo f` | 41 |
+
+## `Assets/_Project/Scripts/Historia/GuionDeCampana.cs`
+
+**Tipos:** `enum Quien`, `enum Fondo`, `enum Momento`, `class Personaje`, `struct Linea`, `struct Aviso`, `class CapituloDeCampana`, `class GuionDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` |  | `Linea[]` | `Momento m` | 41 |
+| `De` | static | `Personaje` | `Quien q` | 64 |
+| `EscenaFinal` | static | `CapituloDeCampana` | `FinalDeCampana f` | 465 |
+| `DeId` | static | `CapituloDeCampana` | `string id` | 466 |
+| `DeEscena` | static | `CapituloDeCampana` | `string escena` | 468 |
+| `TodasLasLineas` | static | `IEnumerable<Linea>` | — | 477 |
+
+## `Assets/_Project/Scripts/Historia/Editor/JugarCampana.cs`
+
+**Tipos:** `class JugarCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 18 |
+
+## `Assets/_Project/Scripts/Historia/Lienzo.cs`
+
+**Tipos:** `class Lienzo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `C` | static | `Color32` | `int rgb, byte a = 255` | 12 |
+| `Degrade` |  | `void` | `Color32 abajo, Color32 arriba` | 24 |
+| `Rect` |  | `void` | `float x, float y, float w, float h, Color32 c` | 33 |
+| `Elipse` |  | `void` | `float cx, float cy, float rx, float ry, Color32 c` | 39 |
+| `Poli` |  | `void` | `Color32 c, params float[] p` | 50 |
+| `Trazo` |  | `void` | `float x0, float y0, float x1, float y1, float grosor, Color32 c` | 72 |
+| `Textura` |  | `Texture2D` | `int reducir = 1` | 80 |
+
+## `Assets/_Project/Scripts/Historia/ProgresoDeHistoria.cs`
+
+**Tipos:** `class ProgresoDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Clave` | static | `string` | `CapituloDeCampana c, Momento m` | 12 |
+| `Visto` | static | `bool` | `CapituloDeCampana c, Momento m` | 13 |
+| `MarcarVisto` | static | `void` | `CapituloDeCampana c, Momento m` | 14 |
+| `Abierto` | static | `bool` | `CapituloDeCampana c` | 23 |
+| `Disponible` | static | `bool` | `CapituloDeCampana c, Momento m` | 24 |
+| `Jugable` | static | `bool` | `CapituloDeCampana c` | 42 |
+| `EsForzada` | static | `bool` | `string[] args` | 52 |
+| `OlvidarVistas` | static | `void` | — | 54 |
+| `EsAutomatico` | static | `bool` | `string[] args, bool batch` | 60 |
+
+**Propiedades:** `RadioActiva`
+
+## `Assets/_Project/Scripts/Historia/RadioDeCampo.cs`
+
+**Tipos:** `class RadioDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `RadioDeCampo` | — | 28 |
+| `Colocar` |  | `void` | `bool izquierda` | 57 |
+| `Decir` |  | `void` | `Linea l` | 63 |
+| `Callar` |  | `void` | — | 65 |
+| `Tick` |  | `void` | `float dt` | 67 |
+| `Fijar` |  | `void` | `Linea l` | 94 |
+
+**Propiedades:** `Ocupada`, `Dichas`
+
+## `Assets/_Project/Scripts/Historia/RecorridoDeHistoria.cs`
+
+**Tipos:** `class RecorridoDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Huella` | static | `string` | — | 147 |
+
+## `Assets/_Project/Scripts/Historia/RegistroDeCampana.cs`
+
+**Tipos:** `enum FinalDeCampana`, `class RegistroDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Claves` | static | `IEnumerable<string>` | — | 20 |
+| `Olvidar` | static | `void` | — | 27 |
+| `Entrar` | static | `void` | `CapituloDeCampana c, bool retoma` | 33 |
+| `RadioDicha` | static | `bool` | `CapituloDeCampana c, int aviso` | 42 |
+| `MarcarRadio` | static | `void` | `CapituloDeCampana c, int aviso` | 43 |
+| `Derrota` | static | `void` | `CapituloDeCampana c` | 49 |
+| `Victoria` | static | `void` | `CapituloDeCampana c, int bajasPropias` | 55 |
+| `Calcular` | static | `FinalDeCampana` | — | 74 |
+| `Calcular` | static | `FinalDeCampana` | `int bajas, int derrotas` | 75 |
+
+**Propiedades:** `CapituloEnCurso`, `Bajas`, `Derrotas`, `HayFinal`, `Final`
+
+## `Assets/_Project/Scripts/Historia/Retratos.cs`
+
+**Tipos:** `enum Gesto`, `class Retratos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Texture2D` | `Quien q, Gesto g = Gesto.Quieto` | 16 |
+| `Acento` | static | `Color` | `Quien q` | 23 |
+| `Pintar` | static | `Lienzo` | `Quien q, Gesto g` | 38 |
+
+## `Assets/_Project/Scripts/Historia/SonidoDeRadio.cs`
+
+**Tipos:** `class SonidoDeRadio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Chasquido` | static | `AudioClip` | — | 33 |
+| `Letra` | static | `AudioClip` | `Quien q` | 36 |
+
+**Propiedades:** `Volumen`
+
+## `Assets/_Project/Scripts/Historia/UiDeHistoria.cs`
+
+**Tipos:** `class UiDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lienzo` | static | `Canvas` | `string nombre, int orden, Vector2 referencia` | 10 |
+| `Anclar` | static | `RectTransform` | `RectTransform r, float x0, float y0, float x1, float y1, float margen ` | 27 |
+| `Caja` | static | `Image` | `Transform padre, string nombre, Color color, bool toca = false` | 34 |
+| `Figura` | static | `RawImage` | `Transform padre, string nombre, Texture textura` | 41 |
+| `Texto` | static | `Text` | `Transform padre, string nombre, string texto, int tam, Color color, Te` | 48 |
+| `Boton` | static | `Button` | `Transform padre, string nombre, string texto, int tam, Color color, Sy` | 60 |
+| `Quitar` | static | `void` | `Object o` | 75 |
+
+**Propiedades:** `Paso`
+
+## `Assets/_Project/Scripts/Horda/CatalogoDeInfectados.cs`
+
+**Tipos:** `enum EspecieDeInfectado`, `class FichaDeInfectado`, `class CatalogoDeInfectados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `FichaDeInfectado` | `EspecieDeInfectado e` | 41 |
+| `VidaEnLaOla` | static | `int` | `EspecieDeInfectado e, int ola, int equipo, Marea marea = Marea.Ninguna` | 43 |
+
+**Propiedades:** `Todas`
+
+## `Assets/_Project/Scripts/Horda/EnemigoInfectado.Agarre.cs`
+
+**Tipos:** `class EnemigoInfectado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Agarrar` |  | `void` | `Soldier s` | 74 |
+| `Soltar` |  | `void` | — | 84 |
+
+**Propiedades:** `Presa`
+
+## `Assets/_Project/Scripts/Horda/EnemigoInfectado.cs`
+
+**Tipos:** `class EnemigoInfectado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aplicar` | static | `EnemigoInfectado` | `Soldier s, EspecieDeInfectado especie, int vidaDeLaOla = 0` | 42 |
+| `Nacer` | static | `EnemigoInfectado` | `GameObject prefab, Transform padre, string nombre, EspecieDeInfectado ` | 54 |
+
+**Propiedades:** `Especie`, `Ficha`, `Gritos`
+
+## `Assets/_Project/Scripts/Horda/HordaActiva.cs`
+
+**Tipos:** `class HordaActiva`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Elegir` | static | `void` | `string mapa` | 29 |
+| `Jugar` | static | `void` | `string mapa` | 30 |
+| `Montar` | static | `HordaDirector` | `Scene escena, int semilla` | 39 |
+
+**Propiedades:** `Mapa`
+
+## `Assets/_Project/Scripts/Horda/HordaDirector.cs`
+
+**Tipos:** `class HordaDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `DominioDirector mapa, LugaresDeMapa dondeEsta, int semillaDeLaPartida` | 66 |
+| `PrepararHorda` |  | `void` | — | 90 |
+| `Desplegar` |  | `void` | — | 109 |
+| `TickHorda` |  | `void` | `float dt` | 162 |
+| `Sitio` |  | `bool` | `out Vector3 punto` | 217 |
+| `Aparecer` |  | `bool` | `EspecieDeInfectado especie, Vector3? donde = null` | 235 |
+| `LlamarYa` |  | `void` | — | 251 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 253 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 254 |
+| `Pedido` |  | `void` | `int jugador, Soldier suyo, System.IO.BinaryReader r` | 255 |
+| `NombreDe` | static | `string` | `Marea m` | 305 |
+
+**Propiedades:** `Partida`, `Creados`, `SinLugar`, `RecordNuevo`, `Puntos`, `Balance`
+
+## `Assets/_Project/Scripts/Horda/PartidaDeHorda.cs`
+
+**Tipos:** `enum FaseDeHorda`, `class PartidaDeHorda`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MareaDe` |  | `Marea` | `int ola` | 39 |
+| `Premio` | static | `int` | `int ola` | 41 |
+| `Dureza` | static | `float` | `int ola` | 47 |
+| `Fuerza` | static | `float` | `int ola` | 48 |
+| `Prisa` | static | `float` | `int ola` | 49 |
+| `Tanda` | static | `List<EspecieDeInfectado>` | `int ola, int equipo, System.Random azar, Marea marea = Marea.Ninguna` | 52 |
+| `LlamarYa` |  | `void` | — | 70 |
+| `Sumar` |  | `void` | `int comunes` | 73 |
+| `AnotarBaja` |  | `void` | — | 75 |
+| `Tick` |  | `EspecieDeInfectado?` | `float dt, int infectadosVivos, int propiosVivos, bool vienenRefuerzos` | 78 |
+| `Escribir` |  | `void` | `System.IO.BinaryWriter w` | 109 |
+| `Leer` |  | `void` | `System.IO.BinaryReader r` | 115 |
+| `Devolver` |  | `void` | `EspecieDeInfectado e` | 127 |
+
+**Propiedades:** `Fase`, `Ola`, `Superadas`, `Bajas`, `Reloj`, `Transcurrido`, `Vivos`, `Faltan`, `Marea`
+
 ## `Assets/_Project/Scripts/Interaction/RolRequerido.cs`
 
 **Tipos:** `class RolRequerido`
@@ -5603,11 +9592,5092 @@
 | `Reiniciar` | static | `void` | — | 23 |
 | `Nombre` | static | `string` | `RoleType rol` | 25 |
 | `AliadoCon` | static | `Soldier` | `RoleType rol, Soldier excluir = null` | 39 |
-| `NombreCorto` | static | `string` | `Soldier s` | 53 |
-| `Texto` | static | `string` | `RoleType rol, string accion, Soldier yo` | 62 |
-| `Avisar` | static | `bool` | `Soldier yo, RoleType rol, string accion = "INTERACTUAR CON ESTO"` | 71 |
+| `Cumple` | static | `bool` | `Soldier s, RoleType rol` | 54 |
+| `Vacante` | static | `bool` | `RoleType rol` | 56 |
+| `NombreCorto` | static | `string` | `Soldier s` | 71 |
+| `Texto` | static | `string` | `RoleType rol, string accion, Soldier yo` | 80 |
+| `Avisar` | static | `bool` | `Soldier yo, RoleType rol, string accion = "INTERACTUAR CON ESTO"` | 89 |
 
 **Propiedades:** `UltimoTexto`, `Cantidad`
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Controlador/ArmaMil.cs`
+
+**Tipos:** `class ArmaMil`, `struct Vuelo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asegurar` |  | `bool` | — | 36 |
+| `OnSpawn` |  | `void` | — | 46 |
+| `OnDespawn` |  | `void` | — | 52 |
+| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction` | 54 |
+| `Recargar` |  | `void` | — | 66 |
+| `Tick` |  | `void` | `float dt` | 120 |
+| `GetPrompt` |  | `string` | `PlayerInputDriver player` | 150 |
+| `CanInteract` |  | `bool` | `PlayerInputDriver player` | 151 |
+| `Interact` |  | `void` | `PlayerInputDriver player` | 152 |
+
+**Propiedades:** `Datos`, `Vista`, `Municion`, `RecargaRestante`, `CooldownRemaining`, `MinaArmada`, `Disparos`
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/ArmadoDePieza.cs`
+
+**Tipos:** `class ArmadoDePieza`, `class Hecho`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vaciar` | static | `void` | — | 16 |
+| `Armar` | static | `PlanoDePieza` | `FichaDePieza f, Transform raiz, int lod, Dictionary<Grupo, Transform> ` | 92 |
+| `Nodo` | static | `Transform` | `Transform padre, string nombre, Vector3 pos` | 149 |
+
+**Propiedades:** `EnCache`
+
+## `Assets/_Project/Scripts/Mil/Geo/Editor/AtlasMilGeo.cs`
+
+**Tipos:** `class AtlasMilGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `void` | — | 19 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Calidad.cs`
+
+**Tipos:** `class Calidad`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Fallas` | static | `List<string>` | `FichaDePieza f, PlanoDePieza p` | 23 |
+
+## `Assets/_Project/Scripts/Mil/Juego/CaminableMil.cs`
+
+**Tipos:** `class CaminableMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cerca` |  | `bool` | `Vector2 min, Vector2 max, float margen` | 37 |
+| `Distancia` | static | `float` | `Vector2 min, Vector2 max, Vector2 a, Vector2 b, Vector2 c` | 47 |
+
+## `Assets/_Project/Scripts/Mil/Juego/Editor/CapturasMilJuego.cs`
+
+**Tipos:** `class CapturasMilJuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 18 |
+| `Foto` | static | `void` | `string nombre, Vector3 desde, Vector3 hacia, int ancho = 1280, int alt` | 49 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Modelo/CatalogoDePiezas.cs`
+
+**Tipos:** `class CatalogoDePiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Recargar` | static | `void` | — | 21 |
+| `Buscar` |  | `FichaDePieza` | `string id` | 32 |
+| `Familia` |  | `IReadOnlyList<FichaDePieza>` | `string nombre` | 33 |
+| `EsVariante` |  | `bool` | `string id` | 34 |
+
+**Propiedades:** `FuenteDeConteo`, `Actual`, `Todos`, `Familias`, `Distintos`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/CatalogoDeVista.cs`
+
+**Tipos:** `struct CapaFx`, `class CapasFx`, `class FormulasDeTextura`, `class DatosDeMalla`, `class FormulasDeMalla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Existe` | static | `bool` | `string nombre` | 41 |
+| `De` | static | `CapaFx` | `string nombre` | 42 |
+| `Existe` | static | `bool` | `string nombre` | 97 |
+| `Alfa` | static | `float` | `string nombre, float u, float v` | 98 |
+| `De` | static | `DatosDeMalla` | `string nombre` | 115 |
+
+**Propiedades:** `Nombres`, `Nombres`
+
+## `Assets/_Project/Scripts/Mil/Geo/Modelo/CatalogoGeo.cs`
+
+**Tipos:** `class CatalogoGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Olvidar` | static | `void` | — | 16 |
+| `Buscar` |  | `FichaGeo` | `string id` | 29 |
+| `Familia` |  | `IReadOnlyList<FichaGeo>` | `string nombre` | 30 |
+| `EsVariante` |  | `bool` | `string id` | 31 |
+| `Leer` | static | `CatalogoGeo` | `IEnumerable<string> archivos, string conteo = null` | 33 |
+
+**Propiedades:** `Actual`, `Todos`, `Familias`, `Errores`, `Distintos`
+
+## `Assets/_Project/Scripts/Mil/Juego/Editor/ChecksCoherencia.MilJuego.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TotMilj_Opcion` | static | `List<string>` | — | 45 |
+| `TotMilj_Cobertura` | static | `List<string>` | — | 88 |
+| `TotMilj_Tope` | static | `List<string>` | — | 116 |
+| `TotMilj_Poligono` | static | `List<string>` | — | 134 |
+| `TotMilj_Variante` | static | `List<string>` | — | 149 |
+| `EnNivelArmado` | static | `void` | `string nombre, Action<UnityEngine.SceneManagement.Scene> usar` | 181 |
+| `TotMilj_Vestido` | static | `List<string>` | — | 218 |
+| `TotMilj_Partidas` | static | `List<string>` | — | 261 |
+
+## `Assets/_Project/Scripts/Mil/Juego/Editor/ChecksCoherencia.MilPico.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TotMilj_Pico` | static | `List<string>` | — | 49 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Editor/ChecksCoherencia.MilPre.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MilPre_Fichas` | static | `List<string>` | — | 38 |
+| `MilPre_Conteo` | static | `List<string>` | — | 53 |
+| `MilPre_Calidad` | static | `List<string>` | — | 71 |
+| `MilPre_Inst` | static | `List<string>` | — | 76 |
+| `MilPre_Pool` | static | `List<string>` | — | 126 |
+| `MilPre_Costo` | static | `string` | — | 144 |
+| `MilPre_Mvc` | static | `List<string>` | — | 169 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Editor/ChecksCoherencia.MilPreUso.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MilPre_Arma` | static | `List<string>` | — | 49 |
+| `MilPre_Vehiculo` | static | `List<string>` | — | 111 |
+| `MilPre_Interaccion` | static | `List<string>` | — | 159 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Editor/ChecksCoherencia.MilVfx.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MilVfx_Fichas` | static | `List<string>` | — | 42 |
+| `MilVfx_Conteo` | static | `string` | — | 58 |
+| `MilVfx_Instancias` | static | `List<string>` | — | 116 |
+| `MilVfx_SinRosa` | static | `List<string>` | — | 141 |
+| `MilVfx_Mallas` | static | `List<string>` | — | 164 |
+| `MilVfx_Topes` | static | `List<string>` | — | 178 |
+| `MilVfx_Pool` | static | `string` | — | 201 |
+| `MilVfx_Costo` | static | `string` | — | 222 |
+| `MilVfx_Enganche` | static | `List<string>` | — | 258 |
+| `MilVfx_Mvc` | static | `List<string>` | — | 291 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Modelo/Comportamiento.cs`
+
+**Tipos:** `class Comportamiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vector` | static | `string[]` | `FichaDePieza f` | 9 |
+| `Diferencias` | static | `int` | `string[] a, string[] b` | 35 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/ConstructorDePieza.cs`
+
+**Tipos:** `interface IFamiliaDePieza`, `class ConstructorDePieza`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Rango` |  | `float` | `float a, float b` | 26 |
+| `Lados` |  | `int` | `int n` | 27 |
+| `NuevoGrupo` |  | `Grupo` | `string nombre, Vector3 pivote, Mov mov = Mov.Ninguno, Vector3 eje = de` | 30 |
+| `En` |  | `void` | `Grupo g, Action dibujar` | 37 |
+| `Simetrico` |  | `void` | `Action<float> dibujar` | 40 |
+| `Repetir` |  | `void` | `int n, Action<int> dibujar` | 41 |
+| `Boca` |  | `void` | `Vector3 p` | 44 |
+| `Asiento` |  | `void` | `Vector3 p` | 45 |
+| `Colision` |  | `void` | `Vector3 centro, Vector3 tam` | 46 |
+| `Caja` |  | `void` | `Mat mat, Vector3 centro, Vector3 tam, float bisel = 0f, Vector3 giro =` | 53 |
+| `Revolucion` |  | `void` | `Mat mat, Vector3 centro, Eje eje, int lados, params Vector2[] perfil` | 82 |
+| `Revolucion` |  | `void` | `Mat mat, Vector3 centro, Vector3 direccion, int lados, params Vector2[` | 84 |
+| `Cilindro` |  | `void` | `Mat m, Vector3 centro, float radio, float largo, Eje eje = Eje.Y, int ` | 125 |
+| `Cono` |  | `void` | `Mat m, Vector3 centro, float radioInicio, float radioFin, float largo,` | 129 |
+| `Tubo` |  | `void` | `Mat m, Vector3 centro, float radioExt, float radioInt, float largo, Ej` | 133 |
+| `Esfera` |  | `void` | `Mat m, Vector3 centro, float radio, int lados = 12, int anillos = 6` | 139 |
+| `Cupula` |  | `void` | `Mat m, Vector3 centro, float radio, float alto, int lados = 12, int an` | 147 |
+| `Barra` |  | `void` | `Mat m, Vector3 a, Vector3 b, float radio, int lados = 8` | 155 |
+| `Cable` |  | `void` | `Mat m, float radio, int lados, params Vector3[] puntos` | 162 |
+| `Anillo` |  | `void` | `Mat m, Vector3 centro, float radio, float grosor, Eje eje = Eje.Y, int` | 172 |
+| `Perfil` |  | `void` | `Mat m, Vector2[] zy, float ancho, float x = 0f, float estrecho = 1f` | 181 |
+| `Planta` |  | `void` | `Mat m, Vector2[] xz, float alto, float y, float estrecho = 1f` | 184 |
+| `Frente` |  | `void` | `Mat m, Vector2[] xy, float fondo, float z = 0f, float estrecho = 1f` | 187 |
+| `Casco` |  | `void` | `Mat mat, float x, params (float z, float ancho, float yBajo, float yAl` | 252 |
+| `Cuna` |  | `void` | `Mat mat, Vector3 centro, Vector3 tam, Vector3 giro = default` | 284 |
+| `Rueda` |  | `void` | `string nombre, Vector3 centro, float radio, float ancho, Mat goma = Ma` | 298 |
+| `Cerrar` |  | `PlanoDePieza` | — | 320 |
+
+**Propiedades:** `Raiz`, `Actual`, `Azar`
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Nucleo/ConstructorGeo.cs`
+
+**Tipos:** `interface IFamiliaGeo`, `enum TipoDeColision`, `struct ColisionGeo`, `class PiezaArmada`, `class ConstructorGeo`, `struct Marco`, `class Cierre`, `class FamiliasGeo`, `class ArmadoGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lados` |  | `int` | `int n` | 37 |
+| `Pasos` |  | `int` | `int n` | 38 |
+| `Azar` |  | `System.Random` | `int clave = 0` | 40 |
+| `Mat` |  | `string` | `string clave, string porDefecto` | 41 |
+| `Grupo` |  | `IDisposable` | `Vector3 pos, Vector3 giro = default, Vector3? escala = null` | 46 |
+| `Deformar` |  | `IDisposable` | `Func<Vector3, Vector3> fn` | 53 |
+| `Torcer` |  | `IDisposable` | `float gradosPorMetro` | 58 |
+| `Afinar` |  | `IDisposable` | `float factorArriba, float alto` | 59 |
+| `Doblar` |  | `IDisposable` | `float metrosEnLaPunta, float alto` | 60 |
+| `Detalle` |  | `IDisposable` | — | 63 |
+| `Fino` |  | `IDisposable` | — | 65 |
+| `Pieza` |  | `void` | `Forma forma, string material, Vector3 pos = default, Vector3 giro = de` | 68 |
+| `Caja` |  | `void` | `string mat, Vector3 pos, Vector3 tam, float bisel = 0.03f, Vector3 gir` | 97 |
+| `CajaRedonda` |  | `void` | `string mat, Vector3 pos, Vector3 tam, float radio, Vector3 giro = defa` | 104 |
+| `Bolsa` |  | `void` | `string mat, Vector3 pos, Vector3 tam, Vector3 giro = default` | 108 |
+| `Cilindro` |  | `void` | `string mat, Vector3 pos, float radio, float alto, Vector3 giro = defau` | 128 |
+| `Tronco` |  | `void` | `string mat, Vector3 pos, float radioBase, float radioTope, float alto,` | 131 |
+| `Revolucion` |  | `void` | `string mat, Vector3 pos, Vector2[] perfil, Vector3 giro = default, int` | 161 |
+| `Esfera` |  | `void` | `string mat, Vector3 pos, Vector3 radios, Vector3 giro = default, int l` | 164 |
+| `Cupula` |  | `void` | `string mat, Vector3 pos, float radio, float alto, Vector3 giro = defau` | 173 |
+| `Toro` |  | `void` | `string mat, Vector3 pos, float radio, float radioTubo, Vector3 giro = ` | 182 |
+| `Tubo` |  | `void` | `string mat, Vector3[] camino, float radio, int lados = 10, float radio` | 186 |
+| `Barrido` |  | `void` | `string mat, Vector2[] perfil, Vector3[] camino, bool cerrado = false, ` | 201 |
+| `Loft` |  | `void` | `string mat, Vector3[][] secciones, Vector3 pos = default, Vector3 giro` | 208 |
+| `Extrusion` |  | `void` | `string mat, Vector3 pos, Vector2[] contorno, float fondo, Vector3 giro` | 220 |
+| `Arco` |  | `void` | `string mat, Vector3 pos, float luz, float flecha, float espesor, float` | 224 |
+| `Roca` |  | `void` | `string mat, Vector3 pos, Vector3 radios, int clave = 0, float ruido = ` | 235 |
+| `Lamina` |  | `void` | `string mat, Vector3[,] grilla, Vector3 pos = default, Vector3 giro = d` | 243 |
+| `Hoja` |  | `void` | `string mat, Vector3 pos, float largo, float ancho, float caida, Vector` | 258 |
+| `Escalera` |  | `void` | `string mat, Vector3 pos, float ancho, float alto, float fondo, int esc` | 272 |
+| `ColisionCaja` |  | `void` | `Vector3 centro, Vector3 tam, Vector3 giro = default` | 305 |
+| `ColisionCapsula` |  | `void` | `Vector3 centro, float radio, float alto` | 306 |
+| `ColisionEsfera` |  | `void` | `Vector3 centro, float radio` | 307 |
+| `Construir` | static | `ArmadoGeo` | `FichaGeo f, int niveles = 3` | 343 |
+
+**Propiedades:** `Volumen`
+
+## `Assets/_Project/Scripts/Mil/Juego/ContenidoMil.cs`
+
+**Tipos:** `class ContenidoMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DeArgumento` | static | `bool?` | `string[] args, string argumento` | 38 |
+
+**Propiedades:** `Efectos`, `Decorado`
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Conteo.cs`
+
+**Tipos:** `class Conteo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Medir` | static | `Conteo` | `IReadOnlyList<FichaDePieza> fichas, Func<string, bool> familiaConsider` | 17 |
+| `Texto` |  | `string` | — | 47 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Modelo/Datos.cs`
+
+**Tipos:** `class DatosDeArma`, `class DatosDeVehiculo`, `class DatosDeInteraccion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Desde` | static | `DatosDeArma` | `FichaDePieza f` | 10 |
+| `Desde` | static | `DatosDeVehiculo` | `FichaDePieza f` | 25 |
+| `Desde` | static | `DatosDeInteraccion` | `FichaDePieza f` | 39 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Controlador/DecoradorMil.cs`
+
+**Tipos:** `class DecoradorMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` | static | `int` | `Transform raiz, Bounds zona, string bioma, int semilla, float densidad` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Descriptor.cs`
+
+**Tipos:** `class Descriptor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Descriptor` | `PlanoDePieza p` | 14 |
+| `SeConfunden` | static | `bool` | `Descriptor a, Descriptor b` | 76 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Modelo/DescriptorFx.cs`
+
+**Tipos:** `struct MuestraFx`, `class InstanteFx`, `class DescriptorFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `DescriptorFx` | `string id, string firmaDePasos, IReadOnlyList<InstanteFx[]> porSemilla` | 32 |
+| `Parecido` |  | `float` | `DescriptorFx o, int i` | 100 |
+| `SeConfundeCon` |  | `bool` | `DescriptorFx o, bool porForma = false` | 111 |
+| `Variantes` | static | `Dictionary<string, string>` | `IReadOnlyList<DescriptorFx> en, bool porForma = false` | 127 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Controlador/EnganchesMil.cs`
+
+**Tipos:** `class EnganchesMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Activar` | static | `void` | `bool si` | 40 |
+
+**Propiedades:** `Activo`
+
+## `Assets/_Project/Scripts/Mil/Geo/Editor/EscenasMilGeo.cs`
+
+**Tipos:** `class EscenasMilGeo`, `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Copia` | static | `string` | `string nivel` | 20 |
+| `Construir` | static | `void` | — | 22 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Editor/EvidenciaMil.cs`
+
+**Tipos:** `class EvidenciaMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Atlas` | static | `void` | — | 77 |
+| `Video` | static | `void` | — | 137 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Controlador/FabricaDePiezas.cs`
+
+**Tipos:** `class FabricaDePiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` |  | `GameObject` | `string id, Vector3 posicion, Quaternion giro, Transform padre = null` | 18 |
+| `Conectar` | static | `void` | `GameObject go, FichaDePieza f` | 45 |
+| `Devolver` |  | `void` | `GameObject instancia` | 58 |
+| `Vaciar` |  | `void` | — | 71 |
+
+**Propiedades:** `Actual`, `Catalogo`, `Creadas`
+
+## `Assets/_Project/Scripts/Mil/Geo/Controlador/FabricaGeo.cs`
+
+**Tipos:** `class PiezaGeo`, `class FabricaGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `OnSpawn` |  | `void` | — | 12 |
+| `OnDespawn` |  | `void` | — | 13 |
+| `Crear` |  | `GameObject` | `string id, Vector3 posicion, Quaternion giro, Transform padre = null` | 30 |
+| `Devolver` |  | `void` | `GameObject instancia` | 50 |
+| `Vaciar` |  | `void` | — | 60 |
+
+**Propiedades:** `Actual`, `Catalogo`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/FamiliaFx.Juego.cs`
+
+**Tipos:** `interface IReproductorFx`, `class FamiliaFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Paso` |  | `void` | `VfxNucleo n, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/FamiliaFx.cs`
+
+**Tipos:** `struct AzarFx`, `struct MarcoFx`, `class FamiliaFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `U` |  | `float` | — | 18 |
+| `Entre` |  | `float` | `float a, float b` | 19 |
+| `EnEsfera` |  | `Vector3` | — | 20 |
+| `Dir` |  | `Vector3` | `Vector3 l` | 45 |
+| `Punto` |  | `Vector3` | `Vector3 l` | 46 |
+| `Construir` |  | `abstract void` | `ParamsFx p, List<PasoFx> pasos` | 60 |
+| `Tajadas` | static | `int` | `PasoFx p` | 94 |
+| `MomentoDeTajada` | static | `float` | `PasoFx p, int k` | 95 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 99 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AbrirCofre.cs`
+
+**Tipos:** `class Familia_AbrirCofre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Acantilado.cs`
+
+**Tipos:** `class Familia_Acantilado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ActivarMecanismo.cs`
+
+**Tipos:** `class Familia_ActivarMecanismo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Aerodeslizadores.cs`
+
+**Tipos:** `class Familia_Aerodeslizadores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Alambradas.cs`
+
+**Tipos:** `class Familia_Alambradas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 51 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_AlambrePuas.cs`
+
+**Tipos:** `class Familia_AlambrePuas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo constructor, int nivel` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Alcantarilla.cs`
+
+**Tipos:** `class Familia_Alcantarilla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AmetralladorasLigeras.cs`
+
+**Tipos:** `class Familia_AmetralladorasLigeras`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AmetralladorasMedias.cs`
+
+**Tipos:** `class Familia_AmetralladorasMedias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AntenasYRadios.cs`
+
+**Tipos:** `class Familia_AntenasYRadios`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Antiaereos.cs`
+
+**Tipos:** `class Familia_Antiaereos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Antorcha.cs`
+
+**Tipos:** `class Familia_Antorcha`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AparicionRefuerzo.cs`
+
+**Tipos:** `class Familia_AparicionRefuerzo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 21 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AparicionSuelo.cs`
+
+**Tipos:** `class Familia_AparicionSuelo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 21 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ArbolFrondoso.cs`
+
+**Tipos:** `class Familia_ArbolFrondoso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 36 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ArbolSeco.cs`
+
+**Tipos:** `class Familia_ArbolSeco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 47 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Arbusto.cs`
+
+**Tipos:** `class Familia_Arbusto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ArcoRuinoso.cs`
+
+**Tipos:** `class Familia_ArcoRuinoso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo con, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ArcoVoltaico.cs`
+
+**Tipos:** `class Familia_ArcoVoltaico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 85 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 129 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Arcos.cs`
+
+**Tipos:** `class Familia_Arcos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_ArtilleriaAutopropulsada.cs`
+
+**Tipos:** `class Familia_ArtilleriaAutopropulsada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Ascensores.cs`
+
+**Tipos:** `class Familia_Ascensores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AsientosYCamas.cs`
+
+**Tipos:** `class Familia_AsientosYCamas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AutosCiviles.cs`
+
+**Tipos:** `class Familia_AutosCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_AvionesLigeros.cs`
+
+**Tipos:** `class Familia_AvionesLigeros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AvisoCircular.cs`
+
+**Tipos:** `class Familia_AvisoCircular`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AvisoCono.cs`
+
+**Tipos:** `class Familia_AvisoCono`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 97 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AvisoImpacto.cs`
+
+**Tipos:** `class Familia_AvisoImpacto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 132 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_AvisoLinea.cs`
+
+**Tipos:** `class Familia_AvisoLinea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 141 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Ballestas.cs`
+
+**Tipos:** `class Familia_Ballestas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BambuCanaveral.cs`
+
+**Tipos:** `class Familia_BambuCanaveral`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BancoPlaza.cs`
+
+**Tipos:** `class Familia_BancoPlaza`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Banderas.cs`
+
+**Tipos:** `class Familia_Banderas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BarreraJersey.cs`
+
+**Tipos:** `class Familia_BarreraJersey`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 30 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_BarrerasVehiculares.cs`
+
+**Tipos:** `class Familia_BarrerasVehiculares`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Barricada.cs`
+
+**Tipos:** `class Familia_Barricada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BarricadaZombi.cs`
+
+**Tipos:** `class Familia_BarricadaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Barricadas.cs`
+
+**Tipos:** `class Familia_Barricadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Barriles.cs`
+
+**Tipos:** `class Familia_Barriles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Bengala.cs`
+
+**Tipos:** `class Familia_Bengala`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BitaAmarre.cs`
+
+**Tipos:** `class Familia_BitaAmarre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 36 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_BlindadosRuedas.cs`
+
+**Tipos:** `class Familia_BlindadosRuedas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaAmetralladora.cs`
+
+**Tipos:** `class Familia_BocaAmetralladora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaCanon.cs`
+
+**Tipos:** `class Familia_BocaCanon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 72 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaEnergia.cs`
+
+**Tipos:** `class Familia_BocaEnergia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaEscopeta.cs`
+
+**Tipos:** `class Familia_BocaEscopeta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaFusil.cs`
+
+**Tipos:** `class Familia_BocaFusil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaLanzacohetes.cs`
+
+**Tipos:** `class Familia_BocaLanzacohetes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BocaPistola.cs`
+
+**Tipos:** `class Familia_BocaPistola`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BolardoReja.cs`
+
+**Tipos:** `class Familia_BolardoReja`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_BombasYCompresores.cs`
+
+**Tipos:** `class Familia_BombasYCompresores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BoteAmarrado.cs`
+
+**Tipos:** `class Familia_BoteAmarrado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 60 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Botes.cs`
+
+**Tipos:** `class Familia_Botes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Botiquines.cs`
+
+**Tipos:** `class Familia_Botiquines`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BoyaFaro.cs`
+
+**Tipos:** `class Familia_BoyaFaro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 45 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BrasasViento.cs`
+
+**Tipos:** `class Familia_BrasasViento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_BroteInfeccion.cs`
+
+**Tipos:** `class Familia_BroteInfeccion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Buggies.cs`
+
+**Tipos:** `class Familia_Buggies`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_BunkerHormigon.cs`
+
+**Tipos:** `class Familia_BunkerHormigon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 62 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CabinaBuzon.cs`
+
+**Tipos:** `class Familia_CabinaBuzon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CabriaRedes.cs`
+
+**Tipos:** `class Familia_CabriaRedes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 72 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Cactus.cs`
+
+**Tipos:** `class Familia_Cactus`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CajasArmas.cs`
+
+**Tipos:** `class Familia_CajasArmas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CajasDeParacaidas.cs`
+
+**Tipos:** `class Familia_CajasDeParacaidas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CajasMunicion.cs`
+
+**Tipos:** `class Familia_CajasMunicion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CajasSuministro.cs`
+
+**Tipos:** `class Familia_CajasSuministro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CajonesFragiles.cs`
+
+**Tipos:** `class Familia_CajonesFragiles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CalzadaTramo.cs`
+
+**Tipos:** `class Familia_CalzadaTramo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CamionesCarga.cs`
+
+**Tipos:** `class Familia_CamionesCarga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 134 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CamionesCisternaYGrua.cs`
+
+**Tipos:** `class Familia_CamionesCisternaYGrua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 134 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Camionetas.cs`
+
+**Tipos:** `class Familia_Camionetas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CampamentoNeutral.cs`
+
+**Tipos:** `class Familia_CampamentoNeutral`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_CampoGravitatorio.cs`
+
+**Tipos:** `class Familia_CampoGravitatorio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 60 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CanonesDeMano.cs`
+
+**Tipos:** `class Familia_CanonesDeMano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CargasExplosivas.cs`
+
+**Tipos:** `class Familia_CargasExplosivas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CarpaMilitar.cs`
+
+**Tipos:** `class Familia_CarpaMilitar`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CarpasYRefugios.cs`
+
+**Tipos:** `class Familia_CarpasYRefugios`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Carreta.cs`
+
+**Tipos:** `class Familia_Carreta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CarrosYRemolques.cs`
+
+**Tipos:** `class Familia_CarrosYRemolques`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 26 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CartelVial.cs`
+
+**Tipos:** `class Familia_CartelVial`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Cascada.cs`
+
+**Tipos:** `class Familia_Cascada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 115 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CasilleroArmero.cs`
+
+**Tipos:** `class Familia_CasilleroArmero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 39 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Casilleros.cs`
+
+**Tipos:** `class Familia_Casilleros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Casquillos.cs`
+
+**Tipos:** `class Familia_Casquillos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_CeldasYRehenes.cs`
+
+**Tipos:** `class Familia_CeldasYRehenes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CercaMadera.cs`
+
+**Tipos:** `class Familia_CercaMadera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CestoContenedor.cs`
+
+**Tipos:** `class Familia_CestoContenedor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_CharcoAcido.cs`
+
+**Tipos:** `class Familia_CharcoAcido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_CharcoOndas.cs`
+
+**Tipos:** `class Familia_CharcoOndas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 84 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_ChatarraYPiezas.cs`
+
+**Tipos:** `class Familia_ChatarraYPiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Chimenea.cs`
+
+**Tipos:** `class Familia_Chimenea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Chimenea.cs`
+
+**Tipos:** `class Familia_Chimenea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CintaTransportadora.cs`
+
+**Tipos:** `class Familia_CintaTransportadora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 85 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Cofres.cs`
+
+**Tipos:** `class Familia_Cofres`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ColumnaRota.cs`
+
+**Tipos:** `class Familia_ColumnaRota`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo con, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ColumnasBasalto.cs`
+
+**Tipos:** `class Familia_ColumnasBasalto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Columnata.cs`
+
+**Tipos:** `class Familia_Columnata`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Combustible.cs`
+
+**Tipos:** `class Familia_Combustible`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_CombustionResidual.cs`
+
+**Tipos:** `class Familia_CombustionResidual`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CompresorBomba.cs`
+
+**Tipos:** `class Familia_CompresorBomba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 72 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ConsolaControl.cs`
+
+**Tipos:** `class Familia_ConsolaControl`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ContenedorMaritimo.cs`
+
+**Tipos:** `class Familia_ContenedorMaritimo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Cortocircuito.cs`
+
+**Tipos:** `class Familia_Cortocircuito`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 77 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Crater.cs`
+
+**Tipos:** `class Familia_Crater`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CraterUrbano.cs`
+
+**Tipos:** `class Familia_CraterUrbano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Cristalizacion.cs`
+
+**Tipos:** `class Familia_Cristalizacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 103 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Cuatriciclos.cs`
+
+**Tipos:** `class Familia_Cuatriciclos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Cuchillos.cs`
+
+**Tipos:** `class Familia_Cuchillos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CuevaBoca.cs`
+
+**Tipos:** `class Familia_CuevaBoca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_CupulaTorreon.cs`
+
+**Tipos:** `class Familia_CupulaTorreon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_CuracionArea.cs`
+
+**Tipos:** `class Familia_CuracionArea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_DanoVehiculo.cs`
+
+**Tipos:** `class Familia_DanoVehiculo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_DepositosDeMunicion.cs`
+
+**Tipos:** `class Familia_DepositosDeMunicion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Derrape.cs`
+
+**Tipos:** `class Familia_Derrape`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_DerriboVehiculo.cs`
+
+**Tipos:** `class Familia_DerriboVehiculo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 21 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_DienteDragon.cs`
+
+**Tipos:** `class Familia_DienteDragon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_DiqueEspigon.cs`
+
+**Tipos:** `class Familia_DiqueEspigon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 22 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_DomoProtector.cs`
+
+**Tipos:** `class Familia_DomoProtector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_DronesAlaFija.cs`
+
+**Tipos:** `class Familia_DronesAlaFija`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 17 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_DronesMultirrotor.cs`
+
+**Tipos:** `class Familia_DronesMultirrotor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_DuctoVentilacion.cs`
+
+**Tipos:** `class Familia_DuctoVentilacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 42 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EdificioBajo.cs`
+
+**Tipos:** `class Familia_EdificioBajo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EdificioDerrumbado.cs`
+
+**Tipos:** `class Familia_EdificioDerrumbado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo con, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EdificioRts.cs`
+
+**Tipos:** `class Familia_EdificioRts`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EnergiaPulso.cs`
+
+**Tipos:** `class Familia_EnergiaPulso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EnergiaRayo.cs`
+
+**Tipos:** `class Familia_EnergiaRayo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Enjambre.cs`
+
+**Tipos:** `class Familia_Enjambre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Enredadera.cs`
+
+**Tipos:** `class Familia_Enredadera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ErizoCheco.cs`
+
+**Tipos:** `class Familia_ErizoCheco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EscaleraExterior.cs`
+
+**Tipos:** `class Familia_EscaleraExterior`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EscaleraRota.cs`
+
+**Tipos:** `class Familia_EscaleraRota`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EscapeMotor.cs`
+
+**Tipos:** `class Familia_EscapeMotor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EscopetasBasculantes.cs`
+
+**Tipos:** `class Familia_EscopetasBasculantes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EscopetasCorredera.cs`
+
+**Tipos:** `class Familia_EscopetasCorredera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EscopetasTambor.cs`
+
+**Tipos:** `class Familia_EscopetasTambor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EscritorioOficina.cs`
+
+**Tipos:** `class Familia_EscritorioOficina`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EscudoEnergia.cs`
+
+**Tipos:** `class Familia_EscudoEnergia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 62 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EscudosDeAsalto.cs`
+
+**Tipos:** `class Familia_EscudosDeAsalto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EscudosFijos.cs`
+
+**Tipos:** `class Familia_EscudosFijos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EsferaDePlasma.cs`
+
+**Tipos:** `class Familia_EsferaDePlasma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 59 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 109 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EspadasYMachetes.cs`
+
+**Tipos:** `class Familia_EspadasYMachetes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_EsquinaEdificio.cs`
+
+**Tipos:** `class Familia_EsquinaEdificio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_EstacionesDeReparacion.cs`
+
+**Tipos:** `class Familia_EstacionesDeReparacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoAturdido.cs`
+
+**Tipos:** `class Familia_EstadoAturdido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoCongelado.cs`
+
+**Tipos:** `class Familia_EstadoCongelado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 41 |
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 59 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoCurando.cs`
+
+**Tipos:** `class Familia_EstadoCurando`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoDebilitado.cs`
+
+**Tipos:** `class Familia_EstadoDebilitado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoElectrificado.cs`
+
+**Tipos:** `class Familia_EstadoElectrificado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 73 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoEnvenenado.cs`
+
+**Tipos:** `class Familia_EstadoEnvenenado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 35 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoEscudo.cs`
+
+**Tipos:** `class Familia_EstadoEscudo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoMarcado.cs`
+
+**Tipos:** `class Familia_EstadoMarcado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoPotenciado.cs`
+
+**Tipos:** `class Familia_EstadoPotenciado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstadoQuemado.cs`
+
+**Tipos:** `class Familia_EstadoQuemado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 35 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Estalagmita.cs`
+
+**Tipos:** `class Familia_Estalagmita`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 41 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Estanteria.cs`
+
+**Tipos:** `class Familia_Estanteria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstelaCohete.cs`
+
+**Tipos:** `class Familia_EstelaCohete`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstelaFlecha.cs`
+
+**Tipos:** `class Familia_EstelaFlecha`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstelaGranada.cs`
+
+**Tipos:** `class Familia_EstelaGranada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstelaMisilGuiado.cs`
+
+**Tipos:** `class Familia_EstelaMisilGuiado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_EstelaVadeo.cs`
+
+**Tipos:** `class Familia_EstelaVadeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 101 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionAerea.cs`
+
+**Tipos:** `class Familia_ExplosionAerea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 24 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionCadena.cs`
+
+**Tipos:** `class FamiliaExplosiva`, `class Familia_ExplosionCadena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 37 |
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 92 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionCombustible.cs`
+
+**Tipos:** `class Familia_ExplosionCombustible`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 46 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionDireccional.cs`
+
+**Tipos:** `class Familia_ExplosionDireccional`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 53 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionEmp.cs`
+
+**Tipos:** `class Familia_ExplosionEmp`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionFragmentacion.cs`
+
+**Tipos:** `class Familia_ExplosionFragmentacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionGranada.cs`
+
+**Tipos:** `class Familia_ExplosionGranada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionImplosion.cs`
+
+**Tipos:** `class Familia_ExplosionImplosion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 45 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionMortero.cs`
+
+**Tipos:** `class Familia_ExplosionMortero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionRacimo.cs`
+
+**Tipos:** `class Familia_ExplosionRacimo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ExplosionTermobarica.cs`
+
+**Tipos:** `class Familia_ExplosionTermobarica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 38 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FachadaBalcones.cs`
+
+**Tipos:** `class Familia_FachadaBalcones`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FachadaLocal.cs`
+
+**Tipos:** `class Familia_FachadaLocal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FachadaVentanas.cs`
+
+**Tipos:** `class Familia_FachadaVentanas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FardoHeno.cs`
+
+**Tipos:** `class Familia_FardoHeno`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Farola.cs`
+
+**Tipos:** `class Familia_Farola`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FarolesYBengalas.cs`
+
+**Tipos:** `class Familia_FarolesYBengalas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FloresCantero.cs`
+
+**Tipos:** `class Familia_FloresCantero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Fogata.cs`
+
+**Tipos:** `class Familia_Fogata`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FogataCampamento.cs`
+
+**Tipos:** `class Familia_FogataCampamento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FogatasYEstufas.cs`
+
+**Tipos:** `class Familia_FogatasYEstufas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FuenteMonumento.cs`
+
+**Tipos:** `class Familia_FuenteMonumento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FurgonesYBuses.cs`
+
+**Tipos:** `class Familia_FurgonesYBuses`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_FuselajeDerribado.cs`
+
+**Tipos:** `class Familia_FuselajeDerribado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FusilesAsalto.cs`
+
+**Tipos:** `class Familia_FusilesAsalto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FusilesBatalla.cs`
+
+**Tipos:** `class Familia_FusilesBatalla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FusilesBullpup.cs`
+
+**Tipos:** `class Familia_FusilesBullpup`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FusilesMadera.cs`
+
+**Tipos:** `class Familia_FusilesMadera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_FusilesModulares.cs`
+
+**Tipos:** `class Familia_FusilesModulares`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 24 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_GarageCochera.cs`
+
+**Tipos:** `class Familia_GarageCochera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Gaviones.cs`
+
+**Tipos:** `class Familia_Gaviones`, `struct Tramo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Geiser.cs`
+
+**Tipos:** `class Familia_Geiser`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_GeneradorTransformador.cs`
+
+**Tipos:** `class Familia_GeneradorTransformador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 38 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Generadores.cs`
+
+**Tipos:** `class Familia_Generadores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_GolpeDeSuelo.cs`
+
+**Tipos:** `class Familia_GolpeDeSuelo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Gotera.cs`
+
+**Tipos:** `class Familia_Gotera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_GranadaHumo.cs`
+
+**Tipos:** `class Familia_GranadaHumo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Granadas.cs`
+
+**Tipos:** `class Familia_Granadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Granero.cs`
+
+**Tipos:** `class Familia_Granero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Granizo.cs`
+
+**Tipos:** `class Familia_Granizo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 55 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_GritoDeGuerra.cs`
+
+**Tipos:** `class Familia_GritoDeGuerra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 39 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_GruaPortuaria.cs`
+
+**Tipos:** `class Familia_GruaPortuaria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cc, int lod` | 63 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_GruaTorre.cs`
+
+**Tipos:** `class Familia_GruaTorre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 63 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Hachas.cs`
+
+**Tipos:** `class Familia_Hachas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_HazLaser.cs`
+
+**Tipos:** `class Familia_HazLaser`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_HazOrbital.cs`
+
+**Tipos:** `class Familia_HazOrbital`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 69 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_HelicopterosAtaque.cs`
+
+**Tipos:** `class Familia_HelicopterosAtaque`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_HelicopterosLigeros.cs`
+
+**Tipos:** `class Familia_HelicopterosLigeros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_HelicopterosTransporte.cs`
+
+**Tipos:** `class Familia_HelicopterosTransporte`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Herramientas.cs`
+
+**Tipos:** `class Familia_Herramientas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_HojasCayendo.cs`
+
+**Tipos:** `class Familia_HojasCayendo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Hongo.cs`
+
+**Tipos:** `class Familia_Hongo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_HumoColumna.cs`
+
+**Tipos:** `class Familia_HumoColumna`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_HumoTactico.cs`
+
+**Tipos:** `class Familia_HumoTactico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoArena.cs`
+
+**Tipos:** `class Familia_ImpactoArena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoBlindaje.cs`
+
+**Tipos:** `class Familia_ImpactoBlindaje`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoCarne.cs`
+
+**Tipos:** `class Familia_ImpactoCarne`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoConcreto.cs`
+
+**Tipos:** `class Familia_ImpactoConcreto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoEnergia.cs`
+
+**Tipos:** `class Familia_ImpactoEnergia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoMadera.cs`
+
+**Tipos:** `class Familia_ImpactoMadera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoMetal.cs`
+
+**Tipos:** `class Familia_ImpactoMetal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoPerforante.cs`
+
+**Tipos:** `class Familia_ImpactoPerforante`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoPesado.cs`
+
+**Tipos:** `class Familia_ImpactoPesado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoTierra.cs`
+
+**Tipos:** `class Familia_ImpactoTierra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoVegetacion.cs`
+
+**Tipos:** `class Familia_ImpactoVegetacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ImpactoVidrio.cs`
+
+**Tipos:** `class Familia_ImpactoVidrio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Improvisadas.cs`
+
+**Tipos:** `class Familia_Improvisadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_IncendioLinea.cs`
+
+**Tipos:** `class Familia_IncendioLinea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 16 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Invocacion.cs`
+
+**Tipos:** `class Familia_Invocacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 50 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_JaulaElectrica.cs`
+
+**Tipos:** `class Familia_JaulaElectrica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 67 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 93 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Kiosco.cs`
+
+**Tipos:** `class Familia_Kiosco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_LajaEscalonada.cs`
+
+**Tipos:** `class Familia_LajaEscalonada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 44 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Lanchas.cs`
+
+**Tipos:** `class Familia_Lanchas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_LanzacohetesMultiples.cs`
+
+**Tipos:** `class Familia_LanzacohetesMultiples`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_LanzacohetesTubo.cs`
+
+**Tipos:** `class Familia_LanzacohetesTubo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_LanzadoresFijos.cs`
+
+**Tipos:** `class Familia_LanzadoresFijos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Lanzagranadas.cs`
+
+**Tipos:** `class Familia_Lanzagranadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Lanzallamas.cs`
+
+**Tipos:** `class Familia_Lanzallamas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Lanzallamas.cs`
+
+**Tipos:** `class Familia_Lanzallamas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Lanzamisiles.cs`
+
+**Tipos:** `class Familia_Lanzamisiles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_LanzaredesYArpones.cs`
+
+**Tipos:** `class Familia_LanzaredesYArpones`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_LanzasYPicos.cs`
+
+**Tipos:** `class Familia_LanzasYPicos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_LetrinaCobertizo.cs`
+
+**Tipos:** `class Familia_LetrinaCobertizo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_LiteraCama.cs`
+
+**Tipos:** `class Familia_LiteraCama`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_LluviaDeFlechas.cs`
+
+**Tipos:** `class Familia_LluviaDeFlechas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_LluviaLocal.cs`
+
+**Tipos:** `class Familia_LluviaLocal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_LosaCaida.cs`
+
+**Tipos:** `class Familia_LosaCaida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo con, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Luciernagas.cs`
+
+**Tipos:** `class Familia_Luciernagas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MaquinariaOruga.cs`
+
+**Tipos:** `class Familia_MaquinariaOruga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MaquinasExpendedoras.cs`
+
+**Tipos:** `class Familia_MaquinasExpendedoras`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MarcadorCaptura.cs`
+
+**Tipos:** `class Familia_MarcadorCaptura`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 141 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MarcadorObjetivo.cs`
+
+**Tipos:** `class Familia_MarcadorObjetivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 106 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MarcadorOrden.cs`
+
+**Tipos:** `class Familia_MarcadorOrden`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 105 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MarcadorPeligro.cs`
+
+**Tipos:** `class Familia_MarcadorPeligro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Marquesina.cs`
+
+**Tipos:** `class Familia_Marquesina`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MazasYMartillos.cs`
+
+**Tipos:** `class Familia_MazasYMartillos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MenhirRuinaNatural.cs`
+
+**Tipos:** `class Familia_MenhirRuinaNatural`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 32 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MesaLaboratorio.cs`
+
+**Tipos:** `class Familia_MesaLaboratorio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MesaMapa.cs`
+
+**Tipos:** `class Familia_MesaMapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 49 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MesaTerraza.cs`
+
+**Tipos:** `class Familia_MesaTerraza`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 57 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MesasYMapas.cs`
+
+**Tipos:** `class Familia_MesasYMapas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Meteorito.cs`
+
+**Tipos:** `class Familia_Meteorito`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MinasAntipersona.cs`
+
+**Tipos:** `class Familia_MinasAntipersona`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MinasAntitanqueYTrampas.cs`
+
+**Tipos:** `class Familia_MinasAntitanqueYTrampas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MochilasYBolsos.cs`
+
+**Tipos:** `class Familia_MochilasYBolsos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Molino.cs`
+
+**Tipos:** `class Familia_Molino`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MolotovYQuimicas.cs`
+
+**Tipos:** `class Familia_MolotovYQuimicas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Monticulo.cs`
+
+**Tipos:** `class Familia_Monticulo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 38 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MonumentosDeBase.cs`
+
+**Tipos:** `class Familia_MonumentosDeBase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MorterazoSalida.cs`
+
+**Tipos:** `class Familia_MorterazoSalida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_MorterosFijos.cs`
+
+**Tipos:** `class Familia_MorterosFijos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Motos.cs`
+
+**Tipos:** `class Familia_Motos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Muelle.cs`
+
+**Tipos:** `class Familia_Muelle`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MuerteColapso.cs`
+
+**Tipos:** `class Familia_MuerteColapso`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MuerteDisolucion.cs`
+
+**Tipos:** `class Familia_MuerteDisolucion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MuerteSombra.cs`
+
+**Tipos:** `class Familia_MuerteSombra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MuroAntiexplosion.cs`
+
+**Tipos:** `class Familia_MuroAntiexplosion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 56 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_MuroDePiedra.cs`
+
+**Tipos:** `class Familia_MuroDePiedra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 41 |
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 59 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MuroMedianera.cs`
+
+**Tipos:** `class Familia_MuroMedianera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_MuroRoto.cs`
+
+**Tipos:** `class Familia_MuroRoto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 63 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_NaveIndustrial.cs`
+
+**Tipos:** `class Familia_NaveIndustrial`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 65 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_NidoAmetralladora.cs`
+
+**Tipos:** `class Familia_NidoAmetralladora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_NidosAmetralladora.cs`
+
+**Tipos:** `class Familia_NidosAmetralladora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_NidosInfectados.cs`
+
+**Tipos:** `class Familia_NidosInfectados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_NieblaRastrera.cs`
+
+**Tipos:** `class Familia_NieblaRastrera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_NovaDeHielo.cs`
+
+**Tipos:** `class Familia_NovaDeHielo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_NubeToxica.cs`
+
+**Tipos:** `class Familia_NubeToxica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_NucleoMoba.cs`
+
+**Tipos:** `class Familia_NucleoMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 18 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_NucleosYReactores.cs`
+
+**Tipos:** `class Familia_NucleosYReactores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_OndaDeChoqueArea.cs`
+
+**Tipos:** `class Familia_OndaDeChoqueArea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_OndaPsionica.cs`
+
+**Tipos:** `class Familia_OndaPsionica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Palancas.cs`
+
+**Tipos:** `class Familia_Palancas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Palmera.cs`
+
+**Tipos:** `class Familia_Palmera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 61 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PanelesElectricos.cs`
+
+**Tipos:** `class Familia_PanelesElectricos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ParadaColectivo.cs`
+
+**Tipos:** `class Familia_ParadaColectivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ParedDeFuego.cs`
+
+**Tipos:** `class Familia_ParedDeFuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 17 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PasarelaPeatonal.cs`
+
+**Tipos:** `class Familia_PasarelaPeatonal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PastoAlto.cs`
+
+**Tipos:** `class Familia_PastoAlto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PeajeControl.cs`
+
+**Tipos:** `class Familia_PeajeControl`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 69 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PedestalBandera.cs`
+
+**Tipos:** `class Familia_PedestalBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PilaEscombros.cs`
+
+**Tipos:** `class Familia_PilaEscombros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo con, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Pino.cs`
+
+**Tipos:** `class Familia_Pino`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 47 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Pirotecnia.cs`
+
+**Tipos:** `class Familia_Pirotecnia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Pistolas.cs`
+
+**Tipos:** `class Familia_Pistolas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_PolvoDeRuedas.cs`
+
+**Tipos:** `class Familia_PolvoDeRuedas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Portal.cs`
+
+**Tipos:** `class Familia_Portal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 45 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PortalAparicion.cs`
+
+**Tipos:** `class Familia_PortalAparicion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PortalEntrada.cs`
+
+**Tipos:** `class Familia_PortalEntrada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PortonBase.cs`
+
+**Tipos:** `class Familia_PortonBase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 44 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PostesYCarteles.cs`
+
+**Tipos:** `class Familia_PostesYCarteles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PozoAgua.cs`
+
+**Tipos:** `class Familia_PozoAgua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_PozoToxico.cs`
+
+**Tipos:** `class Familia_PozoToxico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Propulsor.cs`
+
+**Tipos:** `class Familia_Propulsor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ProyectilMagico.cs`
+
+**Tipos:** `class Familia_ProyectilMagico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_ProyectilPlasma.cs`
+
+**Tipos:** `class Familia_ProyectilPlasma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PuenteArco.cs`
+
+**Tipos:** `class Familia_PuenteArco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 110 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PuenteGrua.cs`
+
+**Tipos:** `class Familia_PuenteGrua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 48 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PuenteVigas.cs`
+
+**Tipos:** `class Familia_PuenteVigas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 62 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PuentesYRampas.cs`
+
+**Tipos:** `class Familia_PuentesYRampas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_PuertaBlindada.cs`
+
+**Tipos:** `class Familia_PuertaBlindada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 45 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PuertasBlindadas.cs`
+
+**Tipos:** `class Familia_PuertasBlindadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PuertasCorredizas.cs`
+
+**Tipos:** `class Familia_PuertasCorredizas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_PuntosDeControl.cs`
+
+**Tipos:** `class Familia_PuntosDeControl`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_RacionesYAgua.cs`
+
+**Tipos:** `class Familia_RacionesYAgua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_RadaresObjetivo.cs`
+
+**Tipos:** `class Familia_RadaresObjetivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RafagaNieve.cs`
+
+**Tipos:** `class Familia_RafagaNieve`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_RampaElevada.cs`
+
+**Tipos:** `class Familia_RampaElevada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 74 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RayoMeteorologico.cs`
+
+**Tipos:** `class Familia_RayoMeteorologico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 58 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RecogerBotin.cs`
+
+**Tipos:** `class Familia_RecogerBotin`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_RecursoRts.cs`
+
+**Tipos:** `class Familia_RecursoRts`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Reflectores.cs`
+
+**Tipos:** `class Familia_Reflectores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_ReliquiasYMaletines.cs`
+
+**Tipos:** `class Familia_ReliquiasYMaletines`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RemolinoDeHojas.cs`
+
+**Tipos:** `class Familia_RemolinoDeHojas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RespawnColumna.cs`
+
+**Tipos:** `class Familia_RespawnColumna`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_RiflesAntimaterial.cs`
+
+**Tipos:** `class Familia_RiflesAntimaterial`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_RiflesCerrojo.cs`
+
+**Tipos:** `class Familia_RiflesCerrojo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_RiflesTirador.cs`
+
+**Tipos:** `class Familia_RiflesTirador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_RocaMusgosaTronco.cs`
+
+**Tipos:** `class Familia_RocaMusgosaTronco`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 55 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_RocaSuelta.cs`
+
+**Tipos:** `class Familia_RocaSuelta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RomperObjeto.cs`
+
+**Tipos:** `class Familia_RomperObjeto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Rotativas.cs`
+
+**Tipos:** `class Familia_Rotativas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RotorDownwash.cs`
+
+**Tipos:** `class Familia_RotorDownwash`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RunaDeArea.cs`
+
+**Tipos:** `class Familia_RunaDeArea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_RunaFlotante.cs`
+
+**Tipos:** `class Familia_RunaFlotante`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 46 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 79 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_SacosTerreros.cs`
+
+**Tipos:** `class Familia_SacosTerreros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_SacosYParapetos.cs`
+
+**Tipos:** `class Familia_SacosYParapetos`, `struct Tramo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 48 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_SalpicaduraAgua.cs`
+
+**Tipos:** `class Familia_SalpicaduraAgua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 63 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_SalpicaduraBarro.cs`
+
+**Tipos:** `class Familia_SalpicaduraBarro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_SauceLloron.cs`
+
+**Tipos:** `class Familia_SauceLloron`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Semaforo.cs`
+
+**Tipos:** `class Familia_Semaforo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Semiorugas.cs`
+
+**Tipos:** `class Familia_Semiorugas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_SenalFerroviaria.cs`
+
+**Tipos:** `class Familia_SenalFerroviaria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Sensores.cs`
+
+**Tipos:** `class Familia_Sensores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Senuelos.cs`
+
+**Tipos:** `class Familia_Senuelos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 42 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_ServidoresYDatos.cs`
+
+**Tipos:** `class Familia_ServidoresYDatos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Silenciador.cs`
+
+**Tipos:** `class Familia_Silenciador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_Silo.cs`
+
+**Tipos:** `class Familia_Silo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_SoldaduraTaller.cs`
+
+**Tipos:** `class Familia_SoldaduraTaller`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_SubfusilesBullpup.cs`
+
+**Tipos:** `class Familia_SubfusilesBullpup`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_SubfusilesCompactos.cs`
+
+**Tipos:** `class Familia_SubfusilesCompactos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_SubfusilesTubulares.cs`
+
+**Tipos:** `class Familia_SubfusilesTubulares`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_SubmarinosYMotosDeAgua.cs`
+
+**Tipos:** `class Familia_SubmarinosYMotosDeAgua`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TanqueEspecimen.cs`
+
+**Tipos:** `class Familia_TanqueEspecimen`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TanqueHorizontal.cs`
+
+**Tipos:** `class Familia_TanqueHorizontal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TanqueVertical.cs`
+
+**Tipos:** `class Familia_TanqueVertical`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TanquesDeGas.cs`
+
+**Tipos:** `class Familia_TanquesDeGas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TanquesLigeros.cs`
+
+**Tipos:** `class Familia_TanquesLigeros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TanquesPrincipales.cs`
+
+**Tipos:** `class Familia_TanquesPrincipales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TanquesSuperpesados.cs`
+
+**Tipos:** `class Familia_TanquesSuperpesados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TanquetasYDronesTierra.cs`
+
+**Tipos:** `class Familia_TanquetasYDronesTierra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TechoDosAguas.cs`
+
+**Tipos:** `class Familia_TechoDosAguas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TechoPlanoEquipos.cs`
+
+**Tipos:** `class Familia_TechoPlanoEquipos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TecladosYLectores.cs`
+
+**Tipos:** `class Familia_TecladosYLectores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Teletransporte.cs`
+
+**Tipos:** `class Familia_Teletransporte`, `struct Anillo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 36 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Terminales.cs`
+
+**Tipos:** `class Familia_Terminales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Todoterrenos.cs`
+
+**Tipos:** `class Familia_Todoterrenos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_TormentaArena.cs`
+
+**Tipos:** `class Familia_TormentaArena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_TornadoDeFuego.cs`
+
+**Tipos:** `class Familia_TornadoDeFuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TorniquetesYEscotillas.cs`
+
+**Tipos:** `class Familia_TorniquetesYEscotillas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorreAltaTension.cs`
+
+**Tipos:** `class Familia_TorreAltaTension`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 71 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorreCaida.cs`
+
+**Tipos:** `class Familia_TorreCaida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorreDestilacion.cs`
+
+**Tipos:** `class Familia_TorreDestilacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 73 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorreEnfriamiento.cs`
+
+**Tipos:** `class Familia_TorreEnfriamiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo cons, int lod` | 80 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorreVigilancia.cs`
+
+**Tipos:** `class Familia_TorreVigilancia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TorresDefensivas.cs`
+
+**Tipos:** `class Familia_TorresDefensivas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TorretaMoba.cs`
+
+**Tipos:** `class Familia_TorretaMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 15 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TorretasCentinela.cs`
+
+**Tipos:** `class Familia_TorretasCentinela`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TorretasEnergia.cs`
+
+**Tipos:** `class Familia_TorretasEnergia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TorretasPesadas.cs`
+
+**Tipos:** `class Familia_TorretasPesadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TractoresYMaquinas.cs`
+
+**Tipos:** `class Familia_TractoresYMaquinas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 77 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_Transformadores.cs`
+
+**Tipos:** `class Familia_Transformadores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_TransportesOruga.cs`
+
+**Tipos:** `class Familia_TransportesOruga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_Trazadora.cs`
+
+**Tipos:** `class Familia_Trazadora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 55 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TrincheraTramo.cs`
+
+**Tipos:** `class Familia_TrincheraTramo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TroncoCaido.cs`
+
+**Tipos:** `class Familia_TroncoCaido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TuberiaRack.cs`
+
+**Tipos:** `class Familia_TuberiaRack`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 74 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_TunelBoca.cs`
+
+**Tipos:** `class Familia_TunelBoca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 12 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_VacioArcano.cs`
+
+**Tipos:** `class Familia_VacioArcano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 14 |
+| `Pintar` |  | `void` | `ILienzoFx l, FichaFx f, PasoFx p, in PedidoFx pedido, float fase` | 96 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_VallaPublicitaria.cs`
+
+**Tipos:** `class Familia_VallaPublicitaria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 56 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Familias/Familia_VaporTuberia.cs`
+
+**Tipos:** `class Familia_VaporTuberia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `ParamsFx p, List<PasoFx> pasos` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_VehiculoQuemado.cs`
+
+**Tipos:** `class Familia_VehiculoQuemado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_VehiculosAbandonados.cs`
+
+**Tipos:** `class Familia_VehiculosAbandonados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 14 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Familias/Familia_ViaFerrea.cs`
+
+**Tipos:** `class Familia_ViaFerrea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaGeo f, ConstructorGeo c, int lod` | 11 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Familias/Familia_VitrinasYMamparas.cs`
+
+**Tipos:** `class Familia_VitrinasYMamparas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `FichaDePieza f, ConstructorDePieza con, int lod` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Modelo/FichaDePieza.cs`
+
+**Tipos:** `enum ClaseDePieza`, `class FichaDePieza`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Texto` |  | `string` | `string clave, string def = ""` | 33 |
+| `Tiene` |  | `bool` | `string clave` | 39 |
+| `Num` |  | `float` | `string clave, float def` | 40 |
+| `Entero` |  | `int` | `string clave, int def` | 45 |
+| `Si` |  | `bool` | `string clave` | 46 |
+
+**Propiedades:** `Id`, `Familia`, `Semilla`, `Firma`, `Etiquetas`, `Clase`, `Paleta`
+
+## `Assets/_Project/Scripts/Mil/Geo/Modelo/FichaGeo.cs`
+
+**Tipos:** `enum ClaseGeo`, `class FichaGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `S` |  | `string` | `string clave, string porDefecto = ""` | 43 |
+| `I` |  | `int` | `string clave, int porDefecto = 0` | 44 |
+| `F` |  | `float` | `string clave, float porDefecto = 0f` | 45 |
+| `B` |  | `bool` | `string clave, bool porDefecto = false` | 46 |
+
+**Propiedades:** `Id`, `Familia`, `Semilla`, `Firma`, `Etiquetas`, `Clase`, `Grupo`, `Bioma`, `Paleta`, `Ancho`, `Alto`, `Fondo`, `Solida`, `Cobertura`
+
+## `Assets/_Project/Scripts/Mil/Geo/Controlador/FuenteDeFichas.cs`
+
+**Tipos:** `class FuenteDeFichas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Conectar` | static | `void` | — | 16 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/FuenteDeFichas.cs`
+
+**Tipos:** `class FuenteDeFichas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | — | 16 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Controlador/FuenteDeRecursos.cs`
+
+**Tipos:** `class FuenteDeRecursos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Leer` |  | `string` | `string nombre` | 10 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Controlador/FxMil.cs`
+
+**Tipos:** `class FxMil`, `class Instancia`, `class FxMilReloj`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 37 |
+| `Lanzar` | static | `int` | `string id, Vector3 punto, Vector3 normal, float escala = 1f, Color? ti` | 45 |
+| `Seguir` | static | `int` | `string id, Transform a, float segundos` | 47 |
+| `Quitar` | static | `void` | `int manejador` | 50 |
+| `QuitarTodos` | static | `void` | — | 56 |
+| `Tick` | static | `void` | `float dt` | 100 |
+| `Asegurar` | static | `void` | — | 130 |
+
+**Propiedades:** `Activos`, `Creadas`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Modelo/FxModelo.cs`
+
+**Tipos:** `enum TipoDePaso`, `class PasoFx`, `class FichaFx`, `class ParamsFx`, `interface IFamiliaFx`, `interface IFuenteDeFichas`, `class LectorDeFichas`, `class CatalogoFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Copia` |  | `PasoFx` | — | 28 |
+| `FirmaDePasos` |  | `string` | — | 46 |
+| `Tiene` |  | `bool` | `string k` | 63 |
+| `S` |  | `string` | `string k, string def = ""` | 64 |
+| `F` |  | `float` | `string k, float def = 0f` | 65 |
+| `N` |  | `int` | `string k, int def = 0` | 72 |
+| `B` |  | `bool` | `string k, bool def = false` | 73 |
+| `Fila` | static | `FichaFx` | `string linea, string familia, string grupo, IFamiliaFx receta` | 104 |
+| `Olvidar` | static | `void` | — | 132 |
+| `Buscar` |  | `FichaFx` | `string id` | 145 |
+| `Familia` |  | `IReadOnlyList<FichaFx>` | `string nombre` | 146 |
+| `EsVariante` |  | `bool` | `string id` | 147 |
+| `Receta` |  | `object` | `string familia` | 149 |
+| `Cargar` | static | `CatalogoFx` | `IFuenteDeFichas fuente, Predicate<string> soloFamilia = null` | 171 |
+
+**Propiedades:** `Id`, `Familia`, `Grupo`, `Semilla`, `Firma`, `Etiquetas`, `Pasos`, `Parametros`, `Actual`, `Distintos`, `Todos`, `Familias`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Editor/GaleriaMilFx.cs`
+
+**Tipos:** `class GaleriaMilFx`, `class EscenaGaleriaMilFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Atlas` | static | `void` | — | 123 |
+| `Cuadros` | static | `void` | — | 154 |
+| `Armar` | static | `void` | — | 201 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Editor/GaleriaMilPiezas.cs`
+
+**Tipos:** `class GaleriaMilPiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `void` | — | 26 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Nucleo/Geometria.cs`
+
+**Tipos:** `class G`, `class Forma`, `class Submalla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Eje` | static | `Quaternion` | `Vector3 eje, float grados` | 10 |
+| `Euler` | static | `Quaternion` | `Vector3 g` | 17 |
+| `Hacia` | static | `Quaternion` | `Vector3 desde, Vector3 hasta` | 20 |
+| `Matriz` | static | `Matrix4x4` | `Vector3 pos, Quaternion q, Vector3 e` | 30 |
+| `Determinante` | static | `float` | `in Matrix4x4 m` | 36 |
+| `Ruido` | static | `float` | `Vector3 p, int semilla` | 50 |
+| `Azar` | static | `float` | `this System.Random r, float min, float max` | 60 |
+| `P` |  | `int` | `Vector3 p` | 71 |
+| `Tri` |  | `void` | `int a, int b, int c` | 72 |
+| `Cuad` |  | `void` | `int a, int b, int c, int d` | 73 |
+| `Volumen` |  | `float` | — | 76 |
+| `Invertir` |  | `void` | — | 84 |
+| `Orientar` |  | `Forma` | — | 87 |
+| `Sumar` |  | `Forma` | `Forma o` | 89 |
+| `Agregar` |  | `void` | `Forma f, float angulo = 40f` | 117 |
+
+**Propiedades:** `Triangulos`
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Editor/HornoDePiezas.cs`
+
+**Tipos:** `class HornoDePiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Hornear` | static | `void` | — | 17 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Controlador/InteractuableMil.cs`
+
+**Tipos:** `class InteractuableMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asegurar` |  | `bool` | — | 30 |
+| `OnSpawn` |  | `void` | — | 55 |
+| `OnDespawn` |  | `void` | — | 56 |
+| `Danar` |  | `void` | `int dano` | 58 |
+| `GetPrompt` |  | `string` | `PlayerInputDriver player` | 75 |
+| `CanInteract` |  | `bool` | `PlayerInputDriver player` | 77 |
+| `Interact` |  | `void` | `PlayerInputDriver player` | 79 |
+| `Usar` |  | `bool` | `Soldier actor` | 85 |
+| `CapturarEstado` |  | `void` | `Dictionary<string, string> kv` | 123 |
+| `RestaurarEstado` |  | `void` | `Dictionary<string, string> kv` | 128 |
+
+**Propiedades:** `Datos`, `Vista`, `Estado`, `UsosHechos`, `Bando`, `Vida`, `Destruido`, `ClaveEstado`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/LienzoCpu.cs`
+
+**Tipos:** `class LienzoCpu`, `struct Part`, `struct Elemento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Limpiar` |  | `void` | — | 24 |
+| `Particula` |  | `void` | `string capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color` | 32 |
+| `Figura` |  | `void` | `string forma, Vector3 pos, Vector3 giro, float radioIni, float radioFi` | 43 |
+| `Rayo` |  | `void` | `Vector3 a, Vector3 b, Color color, float ancho, float vida, float quie` | 70 |
+| `Luz` |  | `void` | `Vector3 pos, Color color, float intensidad, float rango, float vida` | 84 |
+| `Cinta` |  | `void` | `Vector3[] puntos, Color color, float ancho, float vida, float revelado` | 86 |
+| `Malla` |  | `void` | `string forma, Vector3 pos, float giro, float inclinacion, Vector3 esca` | 99 |
+| `Sello` |  | `void` | `string textura, Vector3 pos, Vector3 normal, float tamano, float giro,` | 120 |
+| `Sonido` |  | `void` | `string id, Vector3 pos` | 139 |
+| `Muestrear` |  | `void` | `float t, InstanteFx ins, bool conParticulas` | 142 |
+
+**Propiedades:** `ParticulasPedidas`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/LienzoNucleo.cs`
+
+**Tipos:** `class LienzoNucleo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `LienzoNucleo` | `VfxNucleo nucleo` | 12 |
+| `Particula` |  | `void` | `string capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color` | 35 |
+| `Figura` |  | `void` | `string forma, Vector3 pos, Vector3 giro, float radioIni, float radioFi` | 45 |
+| `Rayo` |  | `void` | `Vector3 a, Vector3 b, Color color, float ancho, float vida, float quie` | 51 |
+| `Luz` |  | `void` | `Vector3 pos, Color color, float intensidad, float rango, float vida` | 52 |
+| `Cinta` |  | `void` | `Vector3[] puntos, Color color, float ancho, float vida, float revelado` | 53 |
+| `Malla` |  | `void` | `string forma, Vector3 pos, float giro, float inclinacion, Vector3 esca` | 54 |
+| `Sello` |  | `void` | `string textura, Vector3 pos, Vector3 normal, float tamano, float giro,` | 56 |
+| `Sonido` |  | `void` | `string id, Vector3 pos` | 58 |
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/Nucleo/MallasMil.cs`
+
+**Tipos:** `class MallasMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `BiselRedondo` | static | `Forma` | `Vector3 tam, float bisel, int pasos` | 11 |
+| `Revolucion` | static | `Forma` | `Vector2[] perfil, int lados, float arco = 360f` | 57 |
+| `Toro` | static | `Forma` | `float radio, float radioTubo, int lados, int ladosTubo, float arco = 3` | 95 |
+| `Circulo` | static | `Vector2[]` | `float radio, int lados` | 108 |
+| `Barrido` | static | `Forma` | `Vector2[] perfil, IReadOnlyList<Vector3> camino, float[] escalas = nul` | 116 |
+| `Loft` | static | `Forma` | `IReadOnlyList<Vector3[]> secciones, bool tapas = true` | 160 |
+| `Area` | static | `float` | `Vector2[] p` | 181 |
+| `Triangular` | static | `List<int>` | `Vector2[] p` | 189 |
+| `Extrusion` | static | `Forma` | `Vector2[] contorno, float fondo, float bisel` | 222 |
+| `Roca` | static | `Forma` | `Vector3 radios, int semilla, float ruido, int subdiv, float frecuencia` | 266 |
+| `Lamina` | static | `Forma` | `Vector3[,] grilla, float grosor = 0.006f` | 302 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Materiales.cs`
+
+**Tipos:** `class Materiales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Resolver` | static | `Mat` | `Mat m, string paleta` | 14 |
+| `Uv` | static | `Vector2` | `Mat m` | 17 |
+
+**Propiedades:** `Celdas`, `Paleta`
+
+## `Assets/_Project/Scripts/Mil/Juego/MecanismoDeVista.cs`
+
+**Tipos:** `class MecanismoDeVista`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Paso` |  | `void` | `float dt` | 28 |
+
+**Propiedades:** `Progreso`
+
+## `Assets/_Project/Scripts/Mil/Geo/Editor/Medicion.cs`
+
+**Tipos:** `class Descriptor`, `class Medida`, `class MedicionGeo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Descriptor` | `ArmadoGeo a` | 20 |
+| `SeConfunden` | static | `bool` | `Descriptor a, Descriptor b` | 69 |
+| `Medir` | static | `Medida` | `FichaGeo f` | 114 |
+| `MedirTodo` | static | `List<Medida>` | `IReadOnlyList<FichaGeo> fichas, Action<int> avance = null` | 144 |
+| `TextoDeConteo` | static | `string` | `IReadOnlyList<Medida> m` | 170 |
+
+**Propiedades:** `Cuenta`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/Medicion.cs`
+
+**Tipos:** `class Medicion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EnCpu` | static | `InstanteFx[]` | `FichaFx f, FamiliaFx receta, int variacion, LienzoCpu l` | 25 |
+| `DescriptorEnCpu` | static | `DescriptorFx` | `FichaFx f, FamiliaFx receta` | 44 |
+| `Calidad` | static | `List<string>` | `FichaFx f` | 53 |
+
+## `Assets/_Project/Scripts/Mil/Juego/Editor/MedicionEstable.cs`
+
+**Tipos:** `class MedicionEstable`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mediana` | static | `double` | `Action calentar, Func<List<double>> tanda, out string detalle` | 13 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Editor/MedidorUnity.cs`
+
+**Tipos:** `class MedidorUnity`, `class LienzoDoble`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Particula` |  | `void` | `string capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color` | 19 |
+| `Figura` |  | `void` | `string f, Vector3 p, Vector3 giro, float a, float b, float vida, Color` | 20 |
+| `Rayo` |  | `void` | `Vector3 a, Vector3 b, Color c, float ancho, float vida, float q` | 21 |
+| `Luz` |  | `void` | `Vector3 p, Color c, float i, float r, float vida` | 22 |
+| `Cinta` |  | `void` | `Vector3[] p, Color c, float ancho, float vida, float rev` | 23 |
+| `Malla` |  | `void` | `string f, Vector3 p, float g, float i, Vector3 a, Vector3 b, float vid` | 24 |
+| `Sello` |  | `void` | `string t, Vector3 p, Vector3 n, float tam, float g, float vida, Color ` | 25 |
+| `Sonido` |  | `void` | `string id, Vector3 p` | 26 |
+| `Sistemas` | static | `IEnumerable<ParticleSystem>` | — | 31 |
+| `Limpiar` | static | `void` | — | 37 |
+| `Descriptor` | static | `DescriptorFx` | `FichaFx f, FamiliaFx receta` | 104 |
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/NucleoMil.cs`
+
+**Tipos:** `class NucleoMil`, `class Cinta_`, `class Malla_`, `class Sello_`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Textura` | static | `Texture2D` | `string nombre` | 49 |
+| `Precalentar` |  | `void` | — | 87 |
+| `Emitir` |  | `void` | `string capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color` | 139 |
+| `Cinta` |  | `void` | `Vector3[] puntos, Color color, float ancho, float vida, float revelado` | 197 |
+| `Malla` |  | `void` | `string forma, Vector3 pos, float giro, float inclinacion, Vector3 esca` | 219 |
+| `Sello` |  | `void` | `string textura, Vector3 pos, Vector3 normal, float tamano, float giro,` | 249 |
+| `Tick` |  | `void` | `float dt` | 264 |
+| `Simular` |  | `void` | `float segundos, float paso = 0.02f` | 302 |
+| `Limpiar` |  | `void` | — | 311 |
+
+**Propiedades:** `Actual`, `Existe`, `Sistemas`, `CintasActivas`, `MallasActivas`, `SellosActivos`, `ParticulasVivas`
+
+## `Assets/_Project/Scripts/Mil/Vfx/Vista/PaletaFx.cs`
+
+**Tipos:** `class PaletaFx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Existe` | static | `bool` | `string clave` | 29 |
+| `De` | static | `Color` | `string clave` | 30 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/Plano.cs`
+
+**Tipos:** `enum Mat`, `enum Eje`, `enum Mov`, `class Malla`, `class Grupo`, `struct Caja3`, `class PlanoDePieza`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tri` |  | `void` | `Vector3 a, Vector3 b, Vector3 c, Vector3 afuera` | 25 |
+| `Cara` |  | `void` | `Vector3 dentro, params Vector3[] p` | 35 |
+| `De` |  | `Malla` | `Mat m` | 57 |
+| `Materiales` |  | `List<int>` | — | 77 |
+| `Buscar` |  | `Grupo` | `string nombre` | 83 |
+| `Limites` |  | `void` | `out Vector3 min, out Vector3 max, bool conOcultos = false` | 85 |
+
+**Propiedades:** `OcultoEnReposo`, `Triangulos`
+
+## `Assets/_Project/Scripts/Mil/Juego/PoligonoDePiezas.cs`
+
+**Tipos:** `class PoligonoDePiezas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `readonly` |  | `static` | `string familia, float radio, float alto, int cuantas` | 18 |
+| `Abrir` | static | `void` | — | 35 |
+| `Armar` | static | `GameObject` | `Scene escena, Vector3 centro` | 51 |
+
+## `Assets/_Project/Scripts/Mil/Juego/PrecargaMil.cs`
+
+**Tipos:** `class PrecargaMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Precargar` | static | `void` | — | 43 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/RegistroDeFamilias.cs`
+
+**Tipos:** `class RegistroDeFamilias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Planear` | static | `PlanoDePieza` | `FichaDePieza f, int lod = 0` | 29 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Herramientas~/Stub.cs`
+
+**Tipos:** `struct Vector2`, `struct Vector3`, `struct Quaternion`, `class Mathf`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lerp` | static | `Vector2` | `Vector2 a, Vector2 b, float t` | 22 |
+| `Equals` |  | `bool` | `Vector3 o` | 50 |
+| `Equals` |  | `bool` | `object o` | 51 |
+| `GetHashCode` |  | `int` | — | 52 |
+| `Dot` | static | `float` | `Vector3 a, Vector3 b` | 53 |
+| `Cross` | static | `Vector3` | `Vector3 a, Vector3 b` | 54 |
+| `Distance` | static | `float` | `Vector3 a, Vector3 b` | 55 |
+| `Lerp` | static | `Vector3` | `Vector3 a, Vector3 b, float t` | 56 |
+| `Scale` | static | `Vector3` | `Vector3 a, Vector3 b` | 57 |
+| `Min` | static | `Vector3` | `Vector3 a, Vector3 b` | 58 |
+| `Max` | static | `Vector3` | `Vector3 a, Vector3 b` | 59 |
+| `Euler` | static | `Quaternion` | `Vector3 e` | 71 |
+| `Euler` | static | `Quaternion` | `float x, float y, float z` | 72 |
+| `AngleAxis` | static | `Quaternion` | `float grados, Vector3 eje` | 73 |
+| `Sin` | static | `float` | `float a` | 89 |
+| `Cos` | static | `float` | `float a` | 90 |
+| `Tan` | static | `float` | `float a` | 91 |
+| `Asin` | static | `float` | `float a` | 92 |
+| `Acos` | static | `float` | `float a` | 93 |
+| `Atan` | static | `float` | `float a` | 94 |
+| `Atan2` | static | `float` | `float y, float x` | 95 |
+| `Sqrt` | static | `float` | `float a` | 96 |
+| `Pow` | static | `float` | `float a, float b` | 97 |
+| `Abs` | static | `float` | `float a` | 98 |
+| `Abs` | static | `int` | `int a` | 99 |
+| `Sign` | static | `float` | `float a` | 100 |
+| `Min` | static | `float` | `float a, float b` | 101 |
+| `Max` | static | `float` | `float a, float b` | 102 |
+| `Min` | static | `int` | `int a, int b` | 103 |
+| `Max` | static | `int` | `int a, int b` | 104 |
+| `Clamp` | static | `float` | `float v, float a, float b` | 105 |
+| `Clamp` | static | `int` | `int v, int a, int b` | 106 |
+| `Clamp01` | static | `float` | `float v` | 107 |
+| `Lerp` | static | `float` | `float a, float b, float t` | 108 |
+| `Floor` | static | `float` | `float a` | 109 |
+| `Ceil` | static | `float` | `float a` | 110 |
+| `Round` | static | `float` | `float a` | 111 |
+| `FloorToInt` | static | `int` | `float a` | 112 |
+| `CeilToInt` | static | `int` | `float a` | 113 |
+| `RoundToInt` | static | `int` | `float a` | 114 |
+| `Repeat` | static | `float` | `float t, float l` | 115 |
+| `InverseLerp` | static | `float` | `float a, float b, float v` | 116 |
+| `SmoothStep` | static | `float` | `float a, float b, float t` | 117 |
+
+**Propiedades:** `zero`, `one`, `up`, `right`, `magnitude`, `sqrMagnitude`, `normalized`, `zero`, `one`, `up`, `down`, `right`, `left`, `forward`, `back`, `magnitude`, `sqrMagnitude`, `normalized`, `identity`
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Controlador/TorretaMil.cs`
+
+**Tipos:** `class TorretaMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asegurar` |  | `bool` | — | 12 |
+| `Tick` |  | `void` | `float dt` | 22 |
+
+## `Assets/_Project/Scripts/Mil/Juego/VarianteDeEfecto.cs`
+
+**Tipos:** `class VarianteDeEfecto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Elegir` | static | `string` | `string clave, string fichaBase` | 25 |
+| `Elegir` | static | `string` | `string escena, string clave, string fichaBase` | 32 |
+| `Huella` | static | `uint` | `string s` | 43 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Controlador/VehiculoMil.cs`
+
+**Tipos:** `class VehiculoMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Asegurar` |  | `bool` | — | 21 |
+
+**Propiedades:** `Datos`, `Vista`, `Vehiculo`, `Motor`, `Altitud`
+
+## `Assets/_Project/Scripts/Mil/Juego/VestidoDeNivel.cs`
+
+**Tipos:** `class VestidoDeNivel`, `class Receta`, `class VestidorDiferido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Receta` | `string escena` | 71 |
+| `Aplicar` | static | `void` | `bool si` | 95 |
+| `RaizDe` | static | `GameObject` | `Scene escena` | 103 |
+| `Vestir` | static | `GameObject` | `Scene escena` | 105 |
+| `Vestir` | static | `GameObject` | `Scene escena, Receta receta` | 107 |
+| `PorPartes` | static | `IEnumerable<GameObject>` | `Scene escena, Receta receta` | 116 |
+| `Objetos` | static | `IEnumerable<Transform>` | `GameObject raiz` | 207 |
+| `CercaDelNavMesh` | static | `bool` | `Vector3 p, float margen` | 329 |
+| `Margen` | static | `float` | `float alto` | 333 |
+| `TriangulosDe` | static | `long` | `GameObject go` | 339 |
+| `Caja` | static | `bool` | `GameObject go, out Bounds b` | 359 |
+
+**Propiedades:** `Puestos`, `ZonaCaminable`, `Triangulos`
+
+## `Assets/_Project/Scripts/Mil/Geo/Controlador/VestidorDeZona.cs`
+
+**Tipos:** `class VestidorDeZona`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `int` | — | 16 |
+
+**Propiedades:** `Puestos`
+
+## `Assets/_Project/Scripts/Mil/Geo/Vista/VistaGeo.cs`
+
+**Tipos:** `class VistaGeo`, `class Hecho`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vaciar` | static | `void` | — | 16 |
+| `MaterialDe` | static | `Material` | `string clave` | 23 |
+| `Armar` |  | `GameObject` | `FichaGeo ficha, Transform padre, int lod = 0` | 59 |
+
+## `Assets/_Project/Scripts/Mil/Prefabs/Vista/VistaPiezaMil.cs`
+
+**Tipos:** `interface IVistaDePieza`, `class VistaDePiezas`, `class VistaPiezaMil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `GameObject` | `FichaDePieza ficha, Transform padre, int lod = 0` | 17 |
+| `Configurar` |  | `void` | `string idDeFicha, int nivel = 0` | 46 |
+| `Asegurar` |  | `bool` | — | 54 |
+| `Nodo` |  | `Transform` | `string nombre` | 80 |
+| `Estado` |  | `void` | `int estado, float progreso` | 87 |
+| `Disparo` |  | `void` | — | 106 |
+| `Dano` |  | `void` | `float vida01` | 108 |
+| `Tick` |  | `void` | `float dt, float velocidad = 0f` | 116 |
+| `Reiniciar` |  | `void` | — | 135 |
+
+**Propiedades:** `Id`, `Ficha`, `Plano`, `Boca`, `EstadoActual`, `Vida01`
 
 ## `Assets/_Project/Scripts/Mision/AntenaDeRadio.cs`
 
@@ -5624,7 +14694,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Iniciar` |  | `void` | `PlayerInputDriver driver, CinematicaIntroPath ruta, System.Action alTe` | 77 |
-| `Saltar` |  | `void` | — | 96 |
+| `Saltar` |  | `void` | — | 106 |
 
 **Propiedades:** `EnCurso`, `Terminada`, `WaypointActual`
 
@@ -5674,9 +14744,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Reiniciar` | static | `void` | — | 41 |
-| `Tick` | static | `void` | `float dt` | 48 |
-| `RegistrarDerrotaExterna` | static | `void` | `CausaDeDerrota causa` | 109 |
+| `Reiniciar` | static | `void` | — | 44 |
+| `Tick` | static | `void` | `float dt` | 51 |
+| `RegistrarDerrotaExterna` | static | `void` | `CausaDeDerrota causa` | 115 |
 
 **Propiedades:** `SinVivos`, `CalmaAcumulada`, `Revivio`, `Perdio`, `Causa`
 
@@ -5705,16 +14775,16 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `PosicionDelJugador` |  | `Vector3` | — | 177 |
-| `PuntoObjetivoActual` |  | `Vector3` | — | 197 |
-| `DistanciaAlObjetivo` |  | `float` | — | 208 |
-| `CrearEnemigo` |  | `Soldier` | `string nombre, Vector3 pos, float yaw = 180f` | 278 |
-| `CarrilDe` | static | `Carril` | `Vector3 p` | 460 |
-| `LanzarEmboscada` |  | `void` | — | 842 |
-| `Perder` |  | `void` | `string motivo` | 893 |
-| `SaltarAFase` |  | `void` | `FaseDeMision f` | 911 |
+| `PosicionDelJugador` |  | `Vector3` | — | 182 |
+| `PuntoObjetivoActual` |  | `Vector3` | — | 202 |
+| `DistanciaAlObjetivo` |  | `float` | — | 214 |
+| `CrearEnemigo` |  | `Soldier` | `string nombre, Vector3 pos, float yaw = 180f` | 284 |
+| `CarrilDe` | static | `Carril` | `Vector3 p` | 466 |
+| `LanzarEmboscada` |  | `void` | — | 979 |
+| `Perder` |  | `void` | `string motivo` | 1031 |
+| `SaltarAFase` |  | `void` | `FaseDeMision f` | 1049 |
 
-**Propiedades:** `Instancia`, `Activo`, `Plaza`, `Helipuerto`, `RefugioDelCivil`, `Fase`, `Restante`, `Civil`, `CivilRescatado`, `Heli`, `OleadasLanzadas`, `SoldadosGenerados`, `TensionSonando`, `CarrilDeIda`, `CarrilCerrado`, `OleadasDelBosqueLanzadas`, `EmboscadaLanzada`, `MusicaDeEmboscada`, `Emboscada`
+**Propiedades:** `Instancia`, `Activo`, `PrefabDeEnemigo`, `PrefabDeCivil`, `Plaza`, `Helipuerto`, `RefugioDelCivil`, `Fase`, `Restante`, `Civil`, `CivilRescatado`, `Heli`, `OleadasLanzadas`, `SoldadosGenerados`, `TensionSonando`, `CarrilDeIda`, `CarrilCerrado`, `OleadasDelBosqueLanzadas`, `CivilDestrabado`, `PuestoEnCurso`, `CustodiaEnPie`, `EmboscadaLanzada`, `MusicaDeEmboscada`, `Emboscada`
 
 ## `Assets/_Project/Scripts/Mision/MisionHud.cs`
 
@@ -5725,7 +14795,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Crear` | static | `MisionHud` | `MisionDirector d` | 32 |
-| `Refrescar` |  | `void` | — | 185 |
+| `Refrescar` |  | `void` | — | 186 |
 
 **Propiedades:** `TextoTitulo`, `TextoDetalle`, `TextoDificultad`
 
@@ -5758,6 +14828,322 @@
 
 **Propiedades:** `Artilleros`, `Sentados`, `SentadosBase`, `CopiasDeEscuadra`, `Armada`, `ListaDeArtilleros`, `ListaDeSentados`
 
+## `Assets/_Project/Scripts/Mision/VigiaDeRezago.cs`
+
+**Tipos:** `class VigiaDeRezago`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` |  | `void` | — | 21 |
+| `Tick` |  | `bool` | `Vector3 seguidor, Vector3 lider, float dt` | 24 |
+| `PuntoEnLaRuta` | static | `Vector3` | `IReadOnlyList<Vector3> esquinas, float metros` | 38 |
+
+## `Assets/_Project/Scripts/Moba/AutoPartidaMoba.cs`
+
+**Tipos:** `class AutoPartidaMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `JuegoMoba j, string[] args` | 24 |
+
+## `Assets/_Project/Scripts/Moba/BotMoba.cs`
+
+**Tipos:** `class BotMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tomar` |  | `void` | — | 52 |
+| `Muerto` |  | `void` | `SimMoba s` | 54 |
+| `Paso` |  | `void` | `SimMoba s, float dt` | 62 |
+| `TextoDePlan` | static | `string` | `Bando bando, string heroe, ulong meta, ulong pasos, float costo, float` | 153 |
+
+**Propiedades:** `Planes`, `UltimoPlan`
+
+## `Assets/_Project/Scripts/Moba/Editor/BuilderMoba.cs`
+
+**Tipos:** `class BuilderMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 16 |
+| `Jugar` | static | `void` | — | 38 |
+
+## `Assets/_Project/Scripts/Moba/Editor/ChecksCoherencia.Moba.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PartidasMoba` | static | `SimMoba[]` | `int cuantas, System.Func<int, SimMoba> jugar` | 19 |
+| `PartidaDeMuestra` | static | `SimMoba` | `int semilla, Dificultad a, Dificultad c, float tope = 2700f` | 58 |
+
+## `Assets/_Project/Scripts/Moba/DatosMoba.cs`
+
+**Tipos:** `enum Bando`, `enum TipoDeUnidad`, `enum Dificultad`, `enum FormaDeHabilidad`, `class Habilidad`, `class Heroe`, `class Objeto`, `class DatosMoba`
+
+**Propiedades:** `Distancia`
+
+## `Assets/_Project/Scripts/Moba/EntradaSimuladaMoba.cs`
+
+**Tipos:** `class EntradaSimuladaMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `JuegoMoba j, string[] args` | 31 |
+
+## `Assets/_Project/Scripts/Moba/HudMoba.cs`
+
+**Tipos:** `class HudMoba`, `class Barra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `HudMoba` | `Camera camara` | 54 |
+| `Seleccion` |  | `void` | `int elegido, Dificultad dif, System.Action<int> elegir, System.Action<` | 116 |
+| `Armar` |  | `void` | `SimMoba sim, UnidadHeroe yo, Texture2D plano, System.Action<int> compr` | 156 |
+| `CambiarHeroe` |  | `void` | `UnidadHeroe yo` | 256 |
+| `AbrirTienda` |  | `void` | `bool si` | 325 |
+| `Anuncio` |  | `void` | `string s, Color c` | 327 |
+| `Refrescar` |  | `void` | `SimMoba sim, UnidadHeroe yo, Vector2 foco` | 422 |
+| `Pausa` |  | `void` | `bool si, System.Action seguir, System.Action reiniciar, System.Action ` | 473 |
+| `Final` |  | `void` | `SimMoba sim, UnidadHeroe yo, System.Action otra, System.Action menu` | 490 |
+| `SobreLaInterfaz` | static | `bool` | — | 523 |
+
+**Propiedades:** `TiendaAbierta`, `Minimapa`, `FinalVisible`
+
+## `Assets/_Project/Scripts/Moba/JuegoMoba.Red.cs`
+
+**Tipos:** `class JuegoMoba`, `enum Op`, `enum M`, `enum Q`, `struct Cmd`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `HeroeDe` |  | `UnidadHeroe` | `int jugador` | 40 |
+| `Pedir` |  | `bool` | `int que, Vector2 punto, int x = 0, int y = 0` | 41 |
+| `Molde` |  | `GameObject` | `TeamId bando, bool vehiculo` | 50 |
+| `EmpezarEnRed` |  | `void` | `int semilla` | 116 |
+| `Escribir` |  | `void` | `BinaryWriter w` | 162 |
+| `Leer` |  | `void` | `BinaryReader r` | 164 |
+| `Pedido` |  | `void` | `int jugador, Soldier suyo, BinaryReader r` | 172 |
+| `Aviso` |  | `void` | `BinaryReader r` | 195 |
+
+**Propiedades:** `EnRed`, `Eligieron`, `PasoActual`, `Atraso`, `SumasIguales`, `SumasDistintas`, `ComandosDeOtros`, `ConSoldado`, `Cada`
+
+## `Assets/_Project/Scripts/Moba/JuegoMoba.cs`
+
+**Tipos:** `class JuegoMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsEscena` | static | `bool` | `string escena` | 17 |
+| `MostrarSeleccion` |  | `void` | — | 51 |
+| `Jugar` |  | `void` | — | 58 |
+| `Elegir` |  | `void` | `int heroe` | 59 |
+| `Empezar` |  | `void` | `int semilla` | 81 |
+| `Avanzar` |  | `void` | `float dt` | 135 |
+| `Terminar` |  | `void` | — | 142 |
+| `Presentar` |  | `void` | `float dt` | 150 |
+| `Colocar` |  | `void` | — | 199 |
+| `Enfocar` |  | `void` | `Vector2 p, float z = 1f` | 205 |
+| `ApuntadoAutomatico` |  | `Vector2` | `int i` | 216 |
+| `Relevar` |  | `bool` | `UnidadHeroe a` | 225 |
+| `Lanzar` |  | `bool` | `int i, Vector2 punto` | 244 |
+| `ClicDerecho` |  | `void` | `Vector2 p` | 252 |
+| `Pausar` |  | `void` | `bool si` | 329 |
+| `AlMenu` |  | `void` | — | 345 |
+
+**Propiedades:** `Sim`, `Yo`, `Vista`, `Hud`, `Elegido`, `DificultadElegida`, `Pausado`
+
+## `Assets/_Project/Scripts/Moba/MapaMoba.cs`
+
+**Tipos:** `class MapaMoba`, `struct Circulo`, `class Trabajo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DistanciaAVia` | static | `float` | `Vector2 p` | 33 |
+| `EnLaVia` | static | `float` | `Vector2 p` | 34 |
+| `PuntoDeVia` | static | `Vector2` | `float s` | 35 |
+| `FueraDeLaVia` | static | `Vector2` | `Vector2 p` | 36 |
+| `Cruce` | static | `Vector2` | `int carril` | 39 |
+| `Ruta` | static | `Vector2[]` | `int carril, Bando bando` | 61 |
+| `Largo` | static | `float` | `int carril` | 64 |
+| `PuntoDeCarril` | static | `Vector2` | `int carril, Bando bando, float distancia` | 71 |
+| `Avance` | static | `float` | `int carril, Bando bando, Vector2 p` | 84 |
+| `PosicionDeTorre` | static | `Vector2` | `int carril, int nivel, Bando bando` | 99 |
+| `Libre` | static | `bool` | `Vector2 p, float margen = 0f` | 119 |
+| `Sacar` | static | `Vector2` | `Vector2 p, float radio` | 127 |
+| `LineaLibre` | static | `bool` | `Vector2 a, Vector2 b` | 138 |
+| `Camino` | static | `List<Vector2>` | `Vector2 desde, Vector2 hasta` | 154 |
+| `Camino` | static | `List<Vector2>` | `Vector2 desde, Vector2 hasta, List<Vector2> salida` | 169 |
+
+**Propiedades:** `LargoDeVia`
+
+## `Assets/_Project/Scripts/Moba/MenuMoba.cs`
+
+**Tipos:** `class MenuMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Agregar` | static | `Button` | `Transform raiz, Button jugar` | 13 |
+
+## `Assets/_Project/Scripts/Moba/Editor/MuestraMoba.cs`
+
+**Tipos:** `class MuestraMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 17 |
+
+## `Assets/_Project/Scripts/Moba/NeutralesMoba.cs`
+
+**Tipos:** `class NeutralMoba`, `class NeutralesMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ProveedorDeNeutrales` |  | `delegate NeutralMoba` | `int puesto, int aparicion` | 25 |
+| `Para` | static | `NeutralMoba` | `int puesto, int aparicion` | 33 |
+
+## `Assets/_Project/Scripts/Moba/RotulosMoba.cs`
+
+**Tipos:** `class RotulosMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `string` | `string[] tabla, int i` | 16 |
+| `DeCompanero` | static | `string` | `int ranura, int heroe, int nivel` | 46 |
+| `DeBarra` | static | `string` | `bool vos, int heroe, int nivel, bool aturdido` | 47 |
+
+## `Assets/_Project/Scripts/Moba/SimMoba.Cruce.cs`
+
+**Tipos:** `enum FaseDeTren`, `class SimMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AdelantarTren` |  | `bool` | — | 40 |
+| `PuedeRelevar` |  | `bool` | `UnidadHeroe de, UnidadHeroe a` | 156 |
+| `Relevar` |  | `bool` | `UnidadHeroe de, UnidadHeroe a` | 161 |
+
+**Propiedades:** `Tren`, `TrenCabeza`, `TrenSentido`, `ProximoTren`, `Arrollados`, `Pasadas`, `AvisadoEn`, `TrenCerca`, `ConvoyActivo`, `ConvoyAvance`, `ProximoConvoy`, `ConvoyPos`, `ProximoRelevo`
+
+## `Assets/_Project/Scripts/Moba/SimMoba.Habilidades.cs`
+
+**Tipos:** `class SimMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lista` |  | `bool` | `UnidadHeroe h, int i` | 10 |
+| `Lanzar` |  | `bool` | `UnidadHeroe h, int i, Vector2 punto, Unidad objetivo = null` | 20 |
+| `AlcanceDe` |  | `float` | `UnidadHeroe h` | 155 |
+
+## `Assets/_Project/Scripts/Moba/SimMoba.cs`
+
+**Tipos:** `class SimMoba`, `struct Anotacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VolcarPlanes` |  | `void` | — | 40 |
+| `NuevoHeroe` |  | `UnidadHeroe` | `Bando bando, int indice, int puesto, Dificultad dif` | 84 |
+| `Recalcular` |  | `void` | `UnidadHeroe h` | 111 |
+| `Emitir` |  | `void` | `TipoDeEvento tipo, Vector2 a, Color color = default, float radio = 0f,` | 129 |
+| `Anunciar` |  | `void` | `string texto, Bando b` | 134 |
+| `Paso` |  | `void` | `float dt` | 137 |
+| `Tropas` |  | `int` | `Bando b` | 201 |
+| `PuestoDeCampo` | static | `int` | `int campo` | 221 |
+| `HayMonstruo` |  | `bool` | `int i` | 245 |
+| `Monstruo` |  | `Unidad` | `int i` | 246 |
+| `VentajaDe` |  | `NeutralMoba` | `UnidadHeroe h` | 265 |
+| `HayTorre` |  | `bool` | `Bando b, int carril, int nivel` | 268 |
+| `Vulnerable` |  | `bool` | `Unidad u` | 274 |
+| `Enemigos` | static | `bool` | `Unidad a, Unidad b` | 281 |
+| `MasCercano` |  | `Unidad` | `Vector2 p, float radio, System.Predicate<Unidad> vale` | 283 |
+| `Distancia` | static | `float` | `Unidad a, Unidad b` | 313 |
+| `Danar` |  | `void` | `Unidad origen, Unidad o, float dano, bool basico` | 404 |
+| `NivelQueDesbloquea` | static | `int` | `int habilidad` | 526 |
+| `PuntosLibres` | static | `int` | `UnidadHeroe h` | 535 |
+| `PuedeSubir` | static | `bool` | `UnidadHeroe h, int i` | 538 |
+| `SubirRango` |  | `bool` | `UnidadHeroe h, int i` | 546 |
+| `RangoSugerido` |  | `int` | `UnidadHeroe h` | 555 |
+| `RepartirPuntos` |  | `void` | `UnidadHeroe h` | 566 |
+| `Vision` | static | `float` | `Unidad u` | 572 |
+| `Visible` |  | `bool` | `Vector2 p, Bando b` | 575 |
+| `Visible` |  | `bool` | `Unidad u, Bando b` | 583 |
+| `Experiencia` |  | `void` | `UnidadHeroe h, int xp` | 585 |
+| `EnLaFuente` |  | `bool` | `Unidad u, Bando b` | 736 |
+| `OrdenMover` |  | `void` | `UnidadHeroe h, Vector2 p` | 752 |
+| `OrdenAvanzar` |  | `void` | `UnidadHeroe h, Vector2 p` | 753 |
+| `OrdenAtacar` |  | `void` | `UnidadHeroe h, Unidad o` | 754 |
+| `OrdenRegresar` |  | `void` | `UnidadHeroe h` | 755 |
+| `PuedeComprar` |  | `bool` | `UnidadHeroe h` | 757 |
+| `Comprar` |  | `bool` | `UnidadHeroe h, int objeto` | 759 |
+
+**Propiedades:** `Relevos`
+
+## `Assets/_Project/Scripts/Moba/UnidadMoba.cs`
+
+**Tipos:** `enum Orden`, `class Unidad`, `class Mejoras`, `class UnidadHeroe`, `class Proyectil`, `class Zona`, `class Obstaculo`, `enum TipoDeEvento`, `struct Evento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` |  | `void` | — | 24 |
+| `Reiniciar` |  | `void` | — | 88 |
+| `Reiniciar` |  | `void` | — | 105 |
+
+**Propiedades:** `Fraccion`, `EsEstructura`, `Datos`, `Nombre`, `ParaSubir`
+
+## `Assets/_Project/Scripts/Moba/VistaMoba.cs`
+
+**Tipos:** `class VistaMoba`, `class Cuerpo`, `class Fx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `V` | static | `Vector3` | `Vector2 p, float y = 0f` | 41 |
+| `Armar` |  | `void` | `SimMoba s` | 103 |
+| `Marcar` |  | `void` | `Unidad u` | 447 |
+| `Sincronizar` |  | `void` | `float dt` | 456 |
+| `Oculto` |  | `bool` | `Bando b, Vector2 p` | 506 |
+| `Onda` |  | `void` | `Vector2 centro, float radio, Color color, float dura = 0.45f` | 574 |
+| `Rayo` |  | `void` | `Vector2 a, Vector2 b, Color color` | 583 |
+| `Chispas` |  | `void` | `Vector2 p, Color color, int cuantas, float fuerza, float alto = 1f` | 598 |
+| `Golpeo` |  | `void` | `Unidad u` | 613 |
+
+**Propiedades:** `Marca`
+
 ## `Assets/E_VFX/Cursada/Scripts/Model/CursadaOutpostRules.cs`
 
 **Tipos:** `struct CursadaSpot`, `class CursadaPlacement`, `class CursadaPatrolBlink`, `class CursadaAim`
@@ -5778,8 +15164,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `IsOn` |  | `bool` | `string id` | 53 |
-| `LoadOrDefault` | static | `CursadaOutpostSettings` | — | 59 |
+| `IsOn` |  | `bool` | `string id` | 41 |
+| `LoadOrDefault` | static | `CursadaOutpostSettings` | — | 47 |
 
 ## `Assets/E_VFX/Cursada/Scripts/Model/CursadaPassMapping.cs`
 
@@ -5817,7 +15203,229 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `CreateDefault` | static | `CursadaPassSettings` | — | 51 |
+| `CreateDefault` | static | `CursadaPassSettings` | — | 60 |
+
+## `Assets/_Project/Scripts/Niveles/Asalto.cs`
+
+**Tipos:** `class Asalto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | — | 61 |
+
+**Propiedades:** `Lanzadas`, `Creados`, `EnPie`, `Punto`, `Completo`
+
+## `Assets/_Project/Scripts/Niveles/Editor/CapturasDeSub10.cs`
+
+**Tipos:** `class Foto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sacar` | static | `void` | `string ruta, Camera cam, int mascara` | 16 |
+
+## `Assets/_Project/Scripts/Niveles/Editor/ChecksCoherencia.N4Sigilo.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SigiloN4` | static | `List<string>` | — | 14 |
+
+## `Assets/_Project/Scripts/Niveles/ComposicionDeEnemigos.cs`
+
+**Tipos:** `enum Especial`, `enum ZonaDeComposicion`, `class ComposicionDeEnemigos`, `struct Fila`, `struct Fijo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 74 |
+| `Tope` | static | `int` | `Especial q` | 78 |
+| `Elegir` | static | `Especial` | `ZonaDeComposicion zona, int n, NivelDificultad dificultad` | 93 |
+| `CantidadFija` | static | `int` | `Fijo f, NivelDificultad dificultad` | 107 |
+| `Aplicar` | static | `bool` | `Especial quien, Soldier s` | 110 |
+| `Convertir` | static | `Especial` | `ZonaDeComposicion zona, Soldier s` | 125 |
+| `Colocar` | static | `int` | `ZonaDeComposicion zona, Func<Especial, int, Soldier> crear` | 135 |
+| `PuntoEnElCamino` | static | `Vector3` | `Vector3 desde, Vector3 hasta, float fraccion, float lateral = 0f, floa` | 154 |
+
+**Propiedades:** `Habilitada`, `DificultadActual`
+
+## `Assets/_Project/Scripts/Niveles/DirectorDeNivelBase.cs`
+
+**Tipos:** `class DirectorDeNivelBase`, `class Fase`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `IndiceDeFase` |  | `int` | `string clave` | 56 |
+| `PuntoObjetivo` |  | `Vector3` | — | 73 |
+| `Iniciar` |  | `void` | — | 94 |
+| `Reanudar` |  | `void` | `PuntoDeControlDeNivel.Punto punto` | 115 |
+| `TomarPunto` |  | `PuntoDeControlDeNivel.Punto` | `Vector3 posicion` | 155 |
+| `Tick` |  | `void` | `float dt` | 200 |
+| `ForzarSiguiente` |  | `void` | — | 221 |
+| `Ganar` |  | `void` | — | 255 |
+| `Perder` |  | `void` | `string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido` | 281 |
+| `Marcador` |  | `Transform` | `string nombre` | 309 |
+| `CrearEnemigo` |  | `Soldier` | `string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3?` | 316 |
+
+**Propiedades:** `Terminado`, `Victoria`, `Reloj`, `TiempoRestante`, `EnemigosCreados`, `MotivoDeDerrota`, `CantidadDeFases`, `GuiaVisible`, `Clave`, `FaseCruda`
+
+## `Assets/_Project/Scripts/Niveles/Editor/FotoDeResultadoN2.cs`
+
+**Tipos:** `class FotoDeResultadoN2`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 26 |
+
+## `Assets/_Project/Scripts/Niveles/GuiaDeNivel.cs`
+
+**Tipos:** `interface IGuiaDeNivel`, `class GuiaDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `IGuiaDeNivel guia` | 23 |
+| `Quitar` | static | `void` | `IGuiaDeNivel guia` | 24 |
+| `Reiniciar` | static | `void` | — | 27 |
+
+**Propiedades:** `Actual`
+
+## `Assets/_Project/Scripts/Niveles/Nivel3_PuenteCortado.cs`
+
+**Tipos:** `class Nivel3_PuenteCortado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | `float dt` | 129 |
+| `ColumnaEn` | static | `float` | `float sostenido, int bajas` | 458 |
+| `Expuesto` | static | `bool` | `Vector3 aparicion, Vector3 jugador` | 491 |
+| `Serie` |  | `List<Transform>` | `string prefijo` | 496 |
+
+**Propiedades:** `CargasDesactivadas`, `TiempoDeColumna`, `PuenteVolado`, `CableCortado`, `OficialDelPuesto`, `MorterosSilenciados`
+
+## `Assets/_Project/Scripts/Niveles/Nivel4_RefineriaEnLlamas.cs`
+
+**Tipos:** `class Nivel4_RefineriaEnLlamas`, `class Reflector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | `float dt` | 299 |
+| `Sonar` |  | `void` | `string motivo = "pedida"` | 515 |
+
+**Propiedades:** `Sigilo`, `Alarma`, `Huyendo`, `CargasColocadas`, `CorrienteCortada`, `PlanosCopiados`, `LucesEncendidas`, `Cerrados`
+
+## `Assets/_Project/Scripts/Niveles/Nivel5_LaAntena.cs`
+
+**Tipos:** `class Nivel5_LaAntena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Avance` | static | `float` | `float dt, bool hayAliado, bool oficialVivo` | 52 |
+| `Ocupacion` | static | `float` | `float acumulado, float dt, bool hayEnemigo, bool hayAliado` | 55 |
+
+**Propiedades:** `GeneradorCaido`, `Transmision`, `TiempoSinAliado`, `Silenciados`, `Oficial`, `PuntoDelGenerador`
+
+## `Assets/_Project/Scripts/Niveles/NivelHud.cs`
+
+**Tipos:** `class NivelHud`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `NivelHud` | `DirectorDeNivelBase director` | 18 |
+
+## `Assets/_Project/Scripts/Niveles/Oleadas.cs`
+
+**Tipos:** `class Oleada`, `class Oleadas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | `float dt` | 59 |
+| `Cancelar` |  | `void` | — | 81 |
+
+**Propiedades:** `OleadaActual`, `Creados`, `TodasLanzadas`, `ProximaEn`, `Limpias`, `Vivos`
+
+## `Assets/_Project/Scripts/Niveles/Editor/PilotoDeNiveles.cs`
+
+**Tipos:** `class PilotoDeNiveles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 53 |
+| `PasoExterno` | static | `void` | `float dt` | 286 |
+| `SoltarPasoExterno` | static | `void` | — | 308 |
+
+## `Assets/_Project/Scripts/Niveles/Editor/PruebaDeSigiloN4.cs`
+
+**Tipos:** `class PruebaDeSigiloN4`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 26 |
+
+## `Assets/_Project/Scripts/Niveles/PuntoDeControlDeNivel.cs`
+
+**Tipos:** `class PuntoDeControlDeNivel`, `class Punto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Olvidar` | static | `void` | — | 22 |
+| `Guardar` | static | `void` | `string nombreDeEscena, Punto p` | 24 |
+| `Hay` | static | `bool` | `string nombreDeEscena` | 25 |
+| `PedirReanudar` | static | `void` | `string nombreDeEscena` | 26 |
+| `Consumir` | static | `bool` | `string nombreDeEscena, out Punto p` | 28 |
+
+## `Assets/_Project/Scripts/Niveles/Editor/SondaDelCuchillo.cs`
+
+**Tipos:** `class SondaDelCuchillo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 27 |
+
+## `Assets/_Project/Scripts/Niveles/ZonaDeObjetivo.cs`
+
+**Tipos:** `class ZonaDeObjetivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Contiene` |  | `bool` | `Vector3 p` | 16 |
+| `Contar` |  | `int` | `TeamId bando` | 25 |
+| `Tomada` |  | `bool` | `float dt, float segundos` | 39 |
+| `Reiniciar` |  | `void` | — | 47 |
+
+**Propiedades:** `Progreso`, `HayAliado`
 
 ## `Assets/_Project/Scripts/Operacion/AmbientacionDeRuta.cs`
 
@@ -5914,18 +15522,18 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `EstaArmada` | static | `bool` | `CargaExplosiva c` | 65 |
-| `Reloj` | static | `string` | `float segundos` | 103 |
-| `GetPrompt` |  | `string` | `PlayerInputDriver player` | 123 |
-| `CanInteract` |  | `bool` | `PlayerInputDriver player` | 124 |
-| `Interact` |  | `void` | `PlayerInputDriver player` | 125 |
-| `PuedeOperar` |  | `bool` | `Soldier s` | 134 |
-| `ElegirOperador` |  | `Soldier` | `IList<Soldier> candidatos` | 136 |
-| `EnviarA` |  | `bool` | `Soldier s, out string motivo` | 159 |
-| `Avanzar` |  | `void` | `float dt, Soldier quien = null` | 285 |
-| `PlantarPorPrueba` |  | `bool` | `Soldier s` | 293 |
-| `VolarYa` |  | `void` | — | 442 |
-| `AcortarMecha` |  | `void` | `float restante` | 457 |
-| `RestaurarMecha` |  | `void` | `float restante` | 463 |
+| `Reloj` | static | `string` | `float segundos` | 108 |
+| `GetPrompt` |  | `string` | `PlayerInputDriver player` | 128 |
+| `CanInteract` |  | `bool` | `PlayerInputDriver player` | 129 |
+| `Interact` |  | `void` | `PlayerInputDriver player` | 130 |
+| `PuedeOperar` |  | `bool` | `Soldier s` | 139 |
+| `ElegirOperador` |  | `Soldier` | `IList<Soldier> candidatos` | 141 |
+| `EnviarA` |  | `bool` | `Soldier s, out string motivo` | 164 |
+| `Avanzar` |  | `void` | `float dt, Soldier quien = null` | 294 |
+| `PlantarPorPrueba` |  | `bool` | `Soldier s` | 302 |
+| `VolarYa` |  | `void` | — | 451 |
+| `AcortarMecha` |  | `void` | `float restante` | 466 |
+| `RestaurarMecha` |  | `void` | `float restante` | 472 |
 
 **Propiedades:** `Situacion`, `Progreso01`, `MechaRestante`, `Habilitado`, `Plantador`, `Asignado`, `EstaPlantada`, `EstaVolada`, `UltimoMensaje`, `Bips`, `Armadas`, `Posicion`, `RadioDePeligro`, `Titulo`, `TextoDeEstado`, `NombreParaOrden`, `QuienDebe`, `VerboDeUso`, `Raiz`
 
@@ -5944,6 +15552,26 @@
 
 **Propiedades:** `Cazadores`, `RumbosDados`
 
+## `Assets/_Project/Scripts/Operacion/Editor/ChecksCoherencia.OperacionLuces.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `NivOp02_PresupuestoDeLuces` | static | `List<string>` | — | 11 |
+
+## `Assets/_Project/Scripts/Operacion/Editor/ChecksCoherencia.OperacionNavegacion.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `NivOp01_AlturaDelAgentTrasTeletransporte` | static | `List<string>` | — | 12 |
+
 ## `Assets/_Project/Scripts/Operacion/CineDeHuida.cs`
 
 **Tipos:** `class CineDeHuida`
@@ -5955,14 +15583,14 @@
 | `Abrir` | static | `CineDeHuida` | `bool bloquear = true` | 38 |
 | `Cancelar` | static | `void` | — | 50 |
 | `Cerrar` |  | `void` | — | 55 |
-| `Lento` |  | `void` | `float escala` | 106 |
-| `TiempoNormal` |  | `void` | — | 113 |
-| `Barras` |  | `void` | `float k` | 221 |
-| `TarjetaDeJefe` |  | `void` | `string nombre, string linea, float alfa` | 229 |
-| `Subtitulo` |  | `void` | `string texto, float alfa` | 236 |
-| `Cartel` |  | `void` | `string texto, float alfa, Color? color = null` | 243 |
-| `Fundido` |  | `void` | `float alfa` | 253 |
-| `PonerCamara` |  | `void` | `Vector3 pos, Quaternion rot, float fov = -1f` | 258 |
+| `Lento` |  | `void` | `float escala` | 98 |
+| `TiempoNormal` |  | `void` | — | 105 |
+| `Barras` |  | `void` | `float k` | 212 |
+| `TarjetaDeJefe` |  | `void` | `string nombre, string linea, float alfa` | 220 |
+| `Subtitulo` |  | `void` | `string texto, float alfa` | 227 |
+| `Cartel` |  | `void` | `string texto, float alfa, Color? color = null` | 234 |
+| `Fundido` |  | `void` | `float alfa` | 244 |
+| `PonerCamara` |  | `void` | `Vector3 pos, Quaternion rot, float fov = -1f` | 249 |
 
 **Propiedades:** `Activa`, `Instancia`, `Camara`, `CampoDeVisionOriginal`, `TextoDelSubtitulo`, `TextoDelCartel`, `TextoDeLaTarjeta`, `AlturaDeBarras`, `EscalaDeTiempoPropia`
 
@@ -6003,9 +15631,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ColocarInicial` |  | `void` | — | 67 |
+| `ColocarInicial` |  | `void` | — | 70 |
 
-**Propiedades:** `ActivosAhora`, `MaximoActivosVisto`
+**Propiedades:** `ActivosAhora`, `MaximoActivosVisto`, `Actual`
 
 ## `Assets/_Project/Scripts/Operacion/DefensaDelCentro.cs`
 
@@ -6189,11 +15817,21 @@
 | `IniciarSobre` | static | `HelicopteroEnemigo` | `Transform plantilla, Transform punto, float anguloGrados, float distan` | 105 |
 | `IniciarDespliegue` | static | `HelicopteroEnemigo` | `Transform plantillaHeli, Vehicle tanque, GameObject plantillaDeSoldado` | 138 |
 | `IniciarDespliegueEnAncla` | static | `HelicopteroEnemigo` | `Transform plantillaHeli, Transform ancla, GameObject plantillaDeSoldad` | 161 |
-| `LiberarDeLaCinematica` |  | `void` | — | 362 |
-| `FijarParaLaCinematica` |  | `void` | `Vector3 pos, Quaternion rot` | 370 |
-| `ExplotarEnElAire` |  | `void` | — | 680 |
+| `LiberarDeLaCinematica` |  | `void` | — | 363 |
+| `FijarParaLaCinematica` |  | `void` | `Vector3 pos, Quaternion rot` | 371 |
+| `ExplotarEnElAire` |  | `void` | — | 681 |
 
 **Propiedades:** `FaseActual`, `CambiosDeFase`, `CanonazosDisparados`, `FinDeFase`, `SegundosDeLaFase`, `PuntosDebilesActivos`, `Suspendido`, `Suspensiones`, `Instancia`, `Creados`, `Vehiculo`, `Situacion`, `Pasadas`, `CohetesSoltados`, `BalasDeMetralla`, `Fraccion01`, `Derribado`, `Altura`, `VelocidadActual`, `InstantesDeAviso`, `DeAsalto`, `EsDeDespliegue`, `SoldadosBajados`, `SoldadosPedidos`, `SogasColgadas`, `PuntoDeDespliegue`, `SoldadosDelDespliegue`, `ImpactoConElEscenario`, `Explosiones`
+
+## `Assets/_Project/Scripts/Operacion/Editor/LucesPorNivel.cs`
+
+**Tipos:** `class LucesPorNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 21 |
 
 ## `Assets/_Project/Scripts/Operacion/MandoTactico.cs`
 
@@ -6297,13 +15935,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `VidaPromedioDeLaEscuadra` |  | `float` | — | 101 |
-| `AbrirSalidaNortePorPrueba` |  | `void` | `bool conExplosion` | 233 |
-| `ExplotarLaTerminalPorPrueba` |  | `void` | — | 235 |
-| `DejarTerminalVoladaYa` |  | `void` | — | 316 |
-| `LugarLibreParaCamioneta` | static | `bool` | `Vector3 centro, Quaternion rot, Transform ignorar = null` | 367 |
-| `BuscarLugarParaCamioneta` | static | `Vector3` | `Vector3 deseado, Quaternion rot, float soloLado = 0f, Transform ignora` | 385 |
-| `RetirarCamionetasDelCentro` |  | `int` | — | 405 |
+| `VidaPromedioDeLaEscuadra` |  | `float` | — | 99 |
+| `AbrirSalidaNortePorPrueba` |  | `void` | `bool conExplosion` | 229 |
+| `ExplotarLaTerminalPorPrueba` |  | `void` | — | 231 |
+| `DejarTerminalVoladaYa` |  | `void` | — | 312 |
+| `LugarLibreParaCamioneta` | static | `bool` | `Vector3 centro, Quaternion rot, Transform ignorar = null` | 363 |
+| `BuscarLugarParaCamioneta` | static | `Vector3` | `Vector3 deseado, Quaternion rot, float soloLado = 0f, Transform ignora` | 381 |
+| `RetirarCamionetasDelCentro` |  | `int` | — | 401 |
 
 **Propiedades:** `UltimaTandaAjustada`, `GuarnicionDelCentro`, `SalidaNorteAbierta`, `SalidaNorteAbiertaT`, `MuroDeSalidaCaidoPorPrueba`, `TerminalDestruida`, `DefensaDelCentroActual`, `CamionetasDelCentroCreadas`, `CamionetasDelCentroVivas`, `ParadasCorridas`
 
@@ -6346,9 +15984,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `TodosEnLaZonaDelHeli` |  | `bool` | — | 114 |
-| `AliadosCaidos` | static | `int` | — | 129 |
-| `SubirAlHeli` |  | `void` | — | 136 |
+| `TodosEnLaZonaDelHeli` |  | `bool` | — | 113 |
+| `AliadosCaidos` | static | `int` | — | 128 |
+| `SubirAlHeli` |  | `void` | — | 135 |
 
 **Propiedades:** `EnemigosDeExtraccionCreados`, `TandasDeExtraccion`, `EnemigosDeExtraccionVivos`, `HeridosRescatados`, `SubidosAlHeli`, `FundidoActivo`
 
@@ -6383,10 +16021,10 @@
 |---|---|---|---|---|
 | `PistaDeLanzacohetes` |  | `string` | `Soldier yo` | 45 |
 | `Embarcar` |  | `void` | — | 71 |
-| `CandidatosContraElTanque` |  | `List<Soldier>` | — | 152 |
-| `DespejarRutaDelTanque` |  | `int` | — | 248 |
-| `InstalarMetralletaConIA` |  | `TurretAI` | — | 338 |
-| `DistanciaARuta` |  | `float` | — | 519 |
+| `CandidatosContraElTanque` |  | `List<Soldier>` | — | 153 |
+| `DespejarRutaDelTanque` |  | `int` | — | 249 |
+| `InstalarMetralletaConIA` |  | `TurretAI` | — | 339 |
+| `DistanciaARuta` |  | `float` | — | 520 |
 
 **Propiedades:** `OrdenesContraElTanque`, `PropsDespejadosDeLaRuta`, `RutaDespejadaPorLotes`, `AutosSimultaneosEfectivos`, `AutosVivosAhora`, `MaximoDeAutosVivos`, `RutaTerminadaAntesDeTiempo`, `DestrabadasDelTanque`, `RescatesDelTanque`, `HeridasAbordo`, `SoldadosPerdidosAbordo`, `SegundosSinBajas`, `FactorDePresion`, `SegundosFueraDeRuta`, `EnLlegada`, `BajaronDelTanque`, `AutosPorDelante`, `TanquesEnemigosCreados`
 
@@ -6398,8 +16036,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `TorresCaidas` |  | `int` | `TorreDestruible.Tipo tipo` | 81 |
-| `LineaDeSubobjetivos` |  | `string` | `int vivos` | 93 |
+| `TorresCaidas` |  | `int` | `TorreDestruible.Tipo tipo` | 88 |
+| `LineaDeSubobjetivos` |  | `string` | `int vivos` | 100 |
 
 **Propiedades:** `ReflectoresRotos`
 
@@ -6431,8 +16069,8 @@
 | `TomarLaRadioPorPrueba` |  | `void` | `bool ubicarSolos = false` | 209 |
 | `OrdenarOperarLaRadio` |  | `bool` | `IReadOnlyList<Soldier> seleccion, out string motivo` | 509 |
 | `RelevarOperador` |  | `void` | `Soldier nuevo` | 540 |
-| `PuntosDeCoberturaDelSector` |  | `List<SectorDeDefensa.PuntoDeCobertura>` | `int i` | 939 |
-| `GuiaDelPaso` |  | `bool` | `out GuiaDePaso g` | 1161 |
+| `PuntosDeCoberturaDelSector` |  | `List<SectorDeDefensa.PuntoDeCobertura>` | `int i` | 936 |
+| `GuiaDelPaso` |  | `bool` | `out GuiaDePaso g` | 1158 |
 
 **Propiedades:** `MandoActivo`, `RelojEfectivo`, `RelojDelMandoCorre`, `MotivoDeLaPausa`, `SaltoDePrueba`, `UnidadA`, `UnidadC`, `MedicoDeApoyo`, `Milicianos`, `PasoHecho`, `PasoActualDelMando`, `CampanarioOcupado`, `SectoresCaidosTotales`, `CoberturasAutomaticas`, `OleadasDelMandoLanzadas`, `OleadasDelMandoAnunciadas`, `OleadasDelMando`, `ForzarHud`, `Vivos`, `VehiculosVivos`, `OperadorPendiente`, `ESostenidaParaSoltar`, `PendientesDelMando`, `AnillosDeGuia`
 
@@ -6444,7 +16082,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `SaltarAlSegundoPisoPorPrueba` |  | `void` | — | 426 |
+| `SaltarAlSegundoPisoPorPrueba` |  | `void` | — | 425 |
 
 **Propiedades:** `MansionActiva`, `EtapaMansion`, `CineDeMansionEnCurso`, `MansionEnemigosCreados`, `MilicianosLiberados`, `HeliDeLaAzotea`, `MansionNivelDelJugador`, `PropsQuitadosDelInterior`, `EnemigosBajadosPorEscalera`, `EnemigosRescatadosDeUnAtasco`, `RejaAbierta`, `LiberandoMilicianos`
 
@@ -6520,17 +16158,17 @@
 | `Indice` | static | `int` | `FaseOperacion f` | 131 |
 | `CargadoresPorDificultad` | static | `int` | `NivelDificultad n` | 174 |
 | `CargadoresPorDificultad` | static | `int` | — | 183 |
-| `EscuadraDeLaOperacion` | static | `List<Soldier>` | — | 273 |
-| `AliadosAEvacuar` | static | `List<Soldier>` | `bool soloVivos = true` | 277 |
-| `EntrarFase` |  | `void` | `FaseOperacion f` | 302 |
-| `GuiaPermitida` |  | `bool` | `out Vector3 objetivo` | 493 |
-| `ObjetivoDelAnillo` |  | `bool` | `out Transform objetivo, out float radioDeUso, out string cartel` | 526 |
-| `Perder` |  | `void` | `string motivo` | 596 |
-| `CapturarEstado` |  | `void` | `Dictionary<string, string> kv` | 620 |
-| `RestaurarEstado` |  | `void` | `Dictionary<string, string> kv` | 672 |
-| `SaltarA` |  | `void` | `FaseOperacion destino, bool teletransportar = true, int subfase = 0` | 757 |
-| `SaltarAPuesto` |  | `void` | `int indice` | 815 |
-| `TeletransportarEscuadra` |  | `void` | `Vector3 punto, Quaternion rot` | 844 |
+| `EscuadraDeLaOperacion` | static | `List<Soldier>` | — | 275 |
+| `AliadosAEvacuar` | static | `List<Soldier>` | `bool soloVivos = true` | 279 |
+| `EntrarFase` |  | `void` | `FaseOperacion f` | 304 |
+| `GuiaPermitida` |  | `bool` | `out Vector3 objetivo` | 499 |
+| `ObjetivoDelAnillo` |  | `bool` | `out Transform objetivo, out float radioDeUso, out string cartel` | 532 |
+| `Perder` |  | `void` | `string motivo` | 602 |
+| `CapturarEstado` |  | `void` | `Dictionary<string, string> kv` | 626 |
+| `RestaurarEstado` |  | `void` | `Dictionary<string, string> kv` | 678 |
+| `SaltarA` |  | `void` | `FaseOperacion destino, bool teletransportar = true, int subfase = 0` | 763 |
+| `SaltarAPuesto` |  | `void` | `int indice` | 821 |
+| `TeletransportarEscuadra` |  | `void` | `Vector3 punto, Quaternion rot` | 850 |
 
 **Propiedades:** `Instancia`, `Activo`, `Fase`, `PuestoActual`, `Reloj`, `EnTanque`, `AutosDestruidos`, `AutosCreados`, `TrayectoRestante`, `ResistenciaRestante`, `HeliAterrizo`, `HeliEnLaZona`, `SubiendoAlHeli`, `ScriptHeli`, `Motivo`, `Subfase`, `OcultadosConOnda`, `SeguimientosAutomaticos`, `ClaveEstado`
 
@@ -6543,17 +16181,17 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Crear` | static | `OperacionHud` | — | 29 |
-| `Objetivo` |  | `void` | `string tit, string det, float progreso01, Color color` | 183 |
-| `Subobjetivos` |  | `void` | `string linea` | 226 |
-| `AlternarPasos` |  | `void` | — | 250 |
-| `Pasos` |  | `void` | `string[] pasos, int actual` | 252 |
-| `BarraDeJefe` |  | `void` | `string nombre, float frac` | 308 |
-| `OcultarBarraDeJefe` |  | `void` | — | 350 |
-| `Iluminado` |  | `void` | `bool si` | 367 |
-| `Timer` |  | `void` | `string etiqueta, int segundos, Color color` | 406 |
-| `OcultarTimer` |  | `void` | — | 412 |
-| `Prompt` |  | `void` | `string texto, float progreso01 = -1f` | 418 |
-| `Aviso` |  | `void` | `string texto, float segundos = 3.5f` | 428 |
+| `Objetivo` |  | `void` | `string tit, string det, float progreso01, Color color` | 184 |
+| `Subobjetivos` |  | `void` | `string linea` | 227 |
+| `AlternarPasos` |  | `void` | — | 251 |
+| `Pasos` |  | `void` | `string[] pasos, int actual` | 253 |
+| `BarraDeJefe` |  | `void` | `string nombre, float frac` | 309 |
+| `OcultarBarraDeJefe` |  | `void` | — | 351 |
+| `Iluminado` |  | `void` | `bool si` | 368 |
+| `Timer` |  | `void` | `string etiqueta, int segundos, Color color` | 407 |
+| `OcultarTimer` |  | `void` | — | 413 |
+| `Prompt` |  | `void` | `string texto, float progreso01 = -1f` | 419 |
+| `Aviso` |  | `void` | `string texto, float segundos = 3.5f` | 429 |
 
 **Propiedades:** `Instancia`, `TextoTitulo`, `TextoDetalle`, `TextoPrompt`, `TextoTimer`, `TextoSubobjetivo`, `TextoPasos`, `PasosPlegados`, `BarraDeJefeVisible`, `TextoJefe`, `FraccionDeJefe`, `IluminadoVisible`, `TextoIluminado`, `AlfaDeIluminacion`
 
@@ -6575,9 +16213,9 @@
 | `Interact` |  | `void` | `PlayerInputDriver player` | 133 |
 | `ElegirOperador` |  | `Soldier` | `IList<Soldier> candidatos` | 135 |
 | `EnviarA` |  | `bool` | `Soldier s, out string motivo` | 163 |
-| `Enganchar` |  | `void` | `Soldier s` | 327 |
-| `Avanzar` |  | `void` | `float dt, Soldier quien = null` | 347 |
-| `ResetearProgreso` |  | `void` | — | 367 |
+| `Enganchar` |  | `void` | `Soldier s` | 328 |
+| `Avanzar` |  | `void` | `float dt, Soldier quien = null` | 348 |
+| `ResetearProgreso` |  | `void` | — | 368 |
 
 **Propiedades:** `DuracionEfectiva`, `Progreso01`, `Completo`, `Habilitado`, `Operador`, `Asignado`, `UltimoMensaje`, `Restantes`, `Bloqueada`, `SaltoLaSalvaguarda`, `NombreParaOrden`, `QuienDebe`, `Raiz`, `VerboDeUso`, `FrecuenciaDePulso`
 
@@ -6589,9 +16227,19 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `AsignarATodos` |  | `void` | — | 63 |
+| `AsignarATodos` |  | `void` | — | 67 |
 
 **Propiedades:** `TextosCorregidos`
+
+## `Assets/_Project/Scripts/Operacion/Editor/PartidaDeResistir.cs`
+
+**Tipos:** `class PartidaDeResistir`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 41 |
 
 ## `Assets/_Project/Scripts/Operacion/PerroEnemigo.cs`
 
@@ -6656,6 +16304,17 @@
 
 **Propiedades:** `Abierto`, `Avance`, `Creados`
 
+## `Assets/_Project/Scripts/Operacion/PresupuestoDeLuces.cs`
+
+**Tipos:** `class PresupuestoDeLuces`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Anotar` | static | `void` | `Light luz` | 21 |
+| `Limitar` | static | `void` | `List<Light> lista, Vector3 puntoMirado, int tope, List<Light> fuera` | 62 |
+
 ## `Assets/_Project/Scripts/Operacion/PuntoDebilDelHalcon.cs`
 
 **Tipos:** `class PuntoDebilDelHalcon`
@@ -6670,10 +16329,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Superficie` |  | `bool` | `Vector3 p, out float y` | 33 |
-| `NormalDeLaSuperficie` |  | `Vector3` | — | 50 |
-| `SosteniendoA` | static | `bool` | `Vector3 p, float pivoteSobrePiso, out RampaCaminable rampa, out float ` | 64 |
-| `AjustarAlMoverse` | static | `bool` | `Transform t, SoldierMotor m` | 111 |
+| `Marcar` | static | `RampaCaminable` | `BoxCollider caja` | 30 |
+| `Superficie` |  | `bool` | `Vector3 p, out float y` | 47 |
+| `NormalDeLaSuperficie` |  | `Vector3` | — | 64 |
+| `SosteniendoA` | static | `bool` | `Vector3 p, float pivoteSobrePiso, out RampaCaminable rampa, out float ` | 78 |
+| `AjustarAlMoverse` | static | `bool` | `Transform t, SoldierMotor m` | 125 |
 
 **Propiedades:** `Todas`, `SoldadosEnRampa`
 
@@ -6717,10 +16377,10 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Iniciar` | static | `ReparacionDeTanque` | `Vehicle tanque` | 48 |
-| `BuscarFlanqueador` | static | `Soldier` | — | 73 |
-| `EnemigosCerca` | static | `int` | `Vector3 punto, float radio` | 87 |
-| `CompletarYa` |  | `void` | — | 209 |
-| `FijarProgreso` |  | `void` | `float p` | 217 |
+| `BuscarFlanqueador` | static | `Soldier` | — | 74 |
+| `EnemigosCerca` | static | `int` | `Vector3 punto, float radio` | 90 |
+| `CompletarYa` |  | `void` | — | 212 |
+| `FijarProgreso` |  | `void` | `float p` | 220 |
 
 **Propiedades:** `Activa`, `Tanque`, `Reparador`, `Progreso01`, `Pausada`, `MotivoDePausa`, `Completa`, `ElJugadorRepara`, `SegundosPausados`, `AvisosBajoFuego`, `Intervalos`, `TextoDeBarra`, `Bloqueado`, `Reposiciones`
 
@@ -6738,6 +16398,26 @@
 
 **Propiedades:** `Amenazado`, `Caido`, `AliadosDentro`, `SegundosVacio`, `SegundosRecuperando`, `Indice`, `Centro`, `PuntoCaminable`, `Situacion`, `ColorActual`, `Dibujado`, `AlfaActual`, `AlfaMaximoPintado`
 
+## `Assets/_Project/Scripts/Operacion/Editor/SondaDeCarga.cs`
+
+**Tipos:** `class SondaDeCarga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 57 |
+
+## `Assets/_Project/Scripts/Operacion/Editor/SondaDeFauna.cs`
+
+**Tipos:** `class SondaDeFauna`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 16 |
+
 ## `Assets/_Project/Scripts/Operacion/TanqueJefe.cs`
 
 **Tipos:** `class TanqueJefe`, `enum Estado`
@@ -6746,14 +16426,14 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Preparar` | static | `TanqueJefe` | `Vehicle v` | 118 |
-| `AplicarVidaMaxima` | static | `void` | `Vehicle v` | 136 |
-| `Reposo` |  | `void` | — | 145 |
-| `Despertar` |  | `void` | `Vector3[] puntosDePatrulla` | 159 |
-| `Soltar` |  | `void` | — | 178 |
-| `AdosarCarga` |  | `void` | — | 342 |
-| `BajarTripulacion` |  | `void` | — | 392 |
-| `RendirYa` |  | `void` | — | 405 |
+| `Preparar` | static | `TanqueJefe` | `Vehicle v` | 119 |
+| `AplicarVidaMaxima` | static | `void` | `Vehicle v` | 137 |
+| `Reposo` |  | `void` | — | 146 |
+| `Despertar` |  | `void` | `Vector3[] puntosDePatrulla` | 160 |
+| `Soltar` |  | `void` | — | 179 |
+| `AdosarCarga` |  | `void` | — | 344 |
+| `BajarTripulacion` |  | `void` | — | 394 |
+| `RendirYa` |  | `void` | — | 407 |
 
 **Propiedades:** `ReparadoEnLaCarrera`, `Instancia`, `Situacion`, `Vehiculo`, `Canonazos`, `BalasDeMetralla`, `BalasAbsorbidas`, `CartelesDeBalas`, `CargasAdosadas`, `VelocidadActual`, `TripulacionBajo`, `AnilloActual`, `PuntoDeImpacto`, `ProgresoDeCarga01`, `Fraccion01`, `FuegoHabilitado`
 
@@ -6780,8 +16460,9 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Marcar` | static | `void` | — | 12 |
+| `MarcarObjetivo` | static | `void` | — | 16 |
 
-**Propiedades:** `Activa`
+**Propiedades:** `Activa`, `ObjetivoCercano`
 
 ## `Assets/_Project/Scripts/Operacion/UmbralDelBlindado.cs`
 
@@ -7371,6 +17052,27 @@
 
 **Propiedades:** `RequestedShakes`
 
+## `Assets/E_VFX/Final/Integration/SP/Campo/CampoInstallers.cs`
+
+**Tipos:** `class CampoInstallers`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AddTo` | static | `void` | `List<InstallerAsset> into, List<Object> created` | 17 |
+| `AplicarPanel` | static | `void` | `int campoOffMask, float campoIntensity` | 31 |
+
+## `Assets/E_VFX/Final/Settings/CampoSwitches.cs`
+
+**Tipos:** `class CampoSwitches`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Name` | static | `string` | `int index` | 14 |
+
 ## `Assets/E_VFX/Final/Tests/PlayMode/Support/CaptureRig.cs`
 
 **Tipos:** `class CaptureRig`
@@ -7588,14 +17290,14 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Counts_MatchTheContract` |  | `void` | — | 236 |
-| `Messages_ImplementTheirInterface_InTheirNamespace` |  | `void` | — | 245 |
-| `Messages_AreReadonlyStructs_WithOneConstructorInFieldOrder` |  | `void` | — | 255 |
-| `Messages_KeepEveryArgumentInItsField` |  | `void` | — | 311 |
-| `Enums_KeepTheirValues` |  | `void` | — | 343 |
-| `Enums_HaveNoRepeatedValues` |  | `void` | — | 368 |
-| `Ports_HaveTheirMembers` |  | `void` | — | 384 |
-| `AchievementIds_AreBitsOfAnInt` |  | `void` | — | 401 |
+| `Counts_MatchTheContract` |  | `void` | — | 237 |
+| `Messages_ImplementTheirInterface_InTheirNamespace` |  | `void` | — | 246 |
+| `Messages_AreReadonlyStructs_WithOneConstructorInFieldOrder` |  | `void` | — | 256 |
+| `Messages_KeepEveryArgumentInItsField` |  | `void` | — | 312 |
+| `Enums_KeepTheirValues` |  | `void` | — | 344 |
+| `Enums_HaveNoRepeatedValues` |  | `void` | — | 369 |
+| `Ports_HaveTheirMembers` |  | `void` | — | 385 |
+| `AchievementIds_AreBitsOfAnInt` |  | `void` | — | 402 |
 
 ## `Assets/E_VFX/Final/Controller/Base/ControllerBase.cs`
 
@@ -7799,9 +17501,11 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `AddTo` | static | `bool` | `List<InstallerAsset> into, List<Object> created, ILog log` | 25 |
-| `Apply` |  | `void` | `CursadaPass pass, bool visible, float amount01` | 50 |
-| `Dispose` |  | `void` | — | 56 |
-| `BuildShowcase` | static | `CursadaWorld` | `Camera main, Transform player, Vector3 origin, Quaternion facing, ILog` | 66 |
+| `GameSettings` | static | `CursadaPassSettings` | — | 44 |
+| `Apply` |  | `void` | `CursadaPass pass, bool visible, float amount01` | 66 |
+| `Dispose` |  | `void` | — | 73 |
+| `PasadaEncendida` | static | `bool` | `SettingsService settings, CursadaPass pass` | 80 |
+| `BuildContext` | static | `CursadaWorld` | `Camera main, Transform focus, ILog log, CursadaOutpostSettings setting` | 89 |
 
 ## `Assets/E_VFX/Cursada/Tests/EditMode/CursadaOutpostTests.cs`
 
@@ -9552,9 +19256,9 @@
 | `Configure` |  | `void` | `Ex06_ClimaViewConfig viewConfig, ParticleSystem rainSystem, ParticleSy` | 83 |
 | `AddTarget` |  | `void` | `GameObject target` | 94 |
 | `ClearTargets` |  | `void` | — | 102 |
-| `Advance` |  | `void` | `float dt` | 200 |
+| `Advance` |  | `void` | `float dt` | 205 |
 
-**Propiedades:** `Config`, `Rain`, `Splash`, `Mist`, `Ash`, `Embers`, `TargetCount`, `RainTarget`, `AshTarget`, `RainLevel`, `AshLevel`, `Wind`, `Wetness`, `AshCover`, `RainParticles`, `SplashParticles`, `AshParticles`, `TotalParticles`
+**Propiedades:** `Config`, `Rain`, `Splash`, `Mist`, `Ash`, `Embers`, `TargetCount`, `RainTarget`, `AshTarget`, `RainLevel`, `AshLevel`, `Wind`, `Wetness`, `AshCover`, `RainParticles`, `SplashParticles`, `AshParticles`, `TotalParticles`, `AnyRaining`, `AnyAsh`
 
 ## `Assets/E_VFX/Final/Config/View/Effects/Ex06_ClimaViewConfig.cs`
 
@@ -9564,13 +19268,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ShaderIntensity` |  | `float` | `float level01` | 66 |
-| `SurfaceColor` |  | `Color` | `float wetness01, float ashCover01` | 72 |
-| `SurfaceSmoothness` |  | `float` | `float wetness01, float ashCover01` | 78 |
-| `Slew` | static | `float` | `float current, float target, float dt, float seconds` | 88 |
-| `Smooth` | static | `float` | `float current, float target, float dt, float seconds` | 95 |
-| `SurfaceColorAt` | static | `Color` | `Color dry, Color wet, Color ash, float ashCoverMax, float wetness01, f` | 112 |
-| `SurfaceSmoothnessAt` | static | `float` | `float dry, float wet, float ashCoverMax, float wetness01, float ashCov` | 119 |
+| `ShaderIntensity` |  | `float` | `float level01` | 69 |
+| `SurfaceColor` |  | `Color` | `float wetness01, float ashCover01` | 75 |
+| `SurfaceSmoothness` |  | `float` | `float wetness01, float ashCover01` | 81 |
+| `Slew` | static | `float` | `float current, float target, float dt, float seconds` | 91 |
+| `Smooth` | static | `float` | `float current, float target, float dt, float seconds` | 98 |
+| `SurfaceColorAt` | static | `Color` | `Color dry, Color wet, Color ash, float ashCoverMax, float wetness01, f` | 115 |
+| `SurfaceSmoothnessAt` | static | `float` | `float dry, float wet, float ashCoverMax, float wetness01, float ashCov` | 122 |
 
 ## `Assets/E_VFX/Final/Bridge/Explosions/ExplosionDedupSettings.cs`
 
@@ -10306,6 +20010,16 @@
 
 **Propiedades:** `Domain`, `Cues`, `Clock`, `Scheduler`, `Random`, `Log`
 
+## `Assets/ZzGrabador/GrabadorHistoria.cs`
+
+**Tipos:** `class Grabador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PilotarSinGrabar` | static | `IEnumerator` | `float topeDeSegundos, Action<string> fin` | 17 |
+
 ## `Assets/E_VFX/Final/Composition/Installers/Game/GrenadeMirrorInstaller.cs`
 
 **Tipos:** `class GrenadeMirrorInstaller`
@@ -10668,6 +20382,19 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Install` |  | `abstract void` | `IInstallContext context` | 19 |
+
+## `Assets/E_VFX/Final/Integration/SP/Cursada/InterferenciaDelOficial.cs`
+
+**Tipos:** `class InterferenciaDelOficial`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Install` |  | `void` | `IInstallContext context` | 27 |
+| `Tick` |  | `void` | `float deltaTime` | 39 |
+
+**Propiedades:** `Key`, `Order`
 
 ## `Assets/E_VFX/Final/Showcase/Director/LegacyInputSource.cs`
 
@@ -11504,8 +21231,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Configure` |  | `void` | `Lg04_RachaBajasViewConfig viewConfig` | 84 |
-| `ApplyNow` |  | `void` | — | 94 |
+| `Configure` |  | `void` | `Lg04_RachaBajasViewConfig viewConfig` | 85 |
+| `ApplyNow` |  | `void` | — | 95 |
 
 **Propiedades:** `Config`, `ShownIntensity`, `ShownPulse`, `ShownFury`, `TuningEnabled`, `TuningIntensity`, `HasContent`
 
@@ -11637,7 +21364,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ResetToDefaults` |  | `void` | — | 89 |
+| `ResetToDefaults` |  | `void` | — | 92 |
 
 ## `Assets/E_VFX/Final/View/Game/Lg06_ObjetivoCumplido/Lg06_BeaconMath.cs`
 
@@ -12460,8 +22187,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Configure` |  | `void` | `Lg09_MedallaLogroViewConfig viewConfig, Transform root, Renderer rende` | 80 |
-| `SetTextProvider` |  | `void` | `ITextProvider provider` | 89 |
+| `Configure` |  | `void` | `Lg09_MedallaLogroViewConfig viewConfig, Transform root, Renderer rende` | 86 |
+| `SetTextProvider` |  | `void` | `ITextProvider provider` | 95 |
 
 **Propiedades:** `Config`, `IsShowing`, `CurrentId`, `CurrentTier`, `CurrentLabel`, `Appear`, `Spin`, `Sweep`, `Emblem`, `Level`, `ShownCount`
 
@@ -13248,20 +22975,22 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Cursada` | static | `string` | `string code` | 42 |
-| `TryCursada` | static | `bool` | `string id, out string code` | 48 |
-| `Effect` | static | `string` | `string code` | 60 |
-| `EffectTest` | static | `string` | `string code` | 65 |
-| `EffectReset` | static | `string` | `string code` | 70 |
-| `OutlineVisible` | static | `string` | `OutlineCategory category` | 75 |
-| `OutlineColor` | static | `string` | `OutlineCategory category` | 80 |
-| `Achievement` | static | `string` | `AchievementId id` | 85 |
-| `TryEffect` | static | `bool` | `string id, out string code` | 91 |
-| `TryEffectTest` | static | `bool` | `string id, out string code` | 111 |
-| `TryEffectReset` | static | `bool` | `string id, out string code` | 117 |
-| `TryOutlineVisible` | static | `bool` | `string id, out OutlineCategory category` | 123 |
-| `TryOutlineColor` | static | `bool` | `string id, out OutlineCategory category` | 129 |
-| `TryAchievement` | static | `bool` | `string id, out AchievementId achievement` | 135 |
+| `Campo` | static | `string` | `int group` | 45 |
+| `TryCampo` | static | `bool` | `string id, out int group` | 51 |
+| `Cursada` | static | `string` | `string code` | 59 |
+| `TryCursada` | static | `bool` | `string id, out string code` | 65 |
+| `Effect` | static | `string` | `string code` | 77 |
+| `EffectTest` | static | `string` | `string code` | 82 |
+| `EffectReset` | static | `string` | `string code` | 87 |
+| `OutlineVisible` | static | `string` | `OutlineCategory category` | 92 |
+| `OutlineColor` | static | `string` | `OutlineCategory category` | 97 |
+| `Achievement` | static | `string` | `AchievementId id` | 102 |
+| `TryEffect` | static | `bool` | `string id, out string code` | 108 |
+| `TryEffectTest` | static | `bool` | `string id, out string code` | 128 |
+| `TryEffectReset` | static | `bool` | `string id, out string code` | 134 |
+| `TryOutlineVisible` | static | `bool` | `string id, out OutlineCategory category` | 140 |
+| `TryOutlineColor` | static | `bool` | `string id, out OutlineCategory category` | 146 |
+| `TryAchievement` | static | `bool` | `string id, out AchievementId achievement` | 152 |
 
 ## `Assets/E_VFX/Final/Game/UI/Model/OptionsCatalog.cs`
 
@@ -13273,7 +23002,7 @@
 |---|---|---|---|---|
 | `Build` | static | `OptionsPage[]` | — | 27 |
 | `CategoryName` | static | `string` | `OutlineCategory category` | 41 |
-| `AchievementNames` | static | `string[]` | — | 168 |
+| `AchievementNames` | static | `string[]` | — | 176 |
 
 ## `Assets/E_VFX/Final/Tests/Game/EditMode/UI/OptionsCatalogTests.cs`
 
@@ -13288,24 +23017,24 @@
 | `EffectsPage_HasThe39Effects_InRosterOrder` |  | `void` | — | 52 |
 | `EffectRows_CarryTheWarningFlagOfTheRoster` |  | `void` | — | 72 |
 | `EveryEffectsHeader_IsFollowedByAtLeastOneEffect` |  | `void` | — | 88 |
-| `Sliders_HaveAValidRange_AndTheStepFitsExactly` |  | `void` | — | 103 |
-| `SliderRanges_MatchTheLimitsOfTheSettingsService` |  | `void` | — | 121 |
-| `Choices_HaveTheRightOptions` |  | `void` | — | 151 |
-| `OutlinePage_HasVisibilityAndColorForEveryCategory` |  | `void` | — | 174 |
-| `AchievementsPage_ListsTheTwelve_AndOneDangerousReset` |  | `void` | — | 191 |
-| `SpanishTexts_AreNotEmpty_AndTrimmed` |  | `void` | — | 216 |
-| `ColorPresets_AreDistinct_AndIndexRoundTrips` |  | `void` | — | 235 |
-| `EffectIds_RoundTrip_ForAll39` |  | `void` | — | 255 |
-| `EffectIds_RejectGarbage` |  | `void` | `string id` | 278 |
-| `CategoryAndAchievementIds_RoundTrip_AndRejectGarbage` |  | `void` | — | 286 |
-| `SliderFormatter_WritesEachFormat` |  | `void` | — | 314 |
-| `SliderFormatter_IgnoresTheWindowsCulture` |  | `void` | — | 328 |
-| `OptionRow_RejectsBrokenDefinitions` |  | `void` | — | 344 |
-| `Model_OpenClose_AreIdempotent_AndCloseDropsTheConfirmation` |  | `void` | — | 355 |
-| `Model_Pages_WrapAndIgnoreOutOfRange` |  | `void` | — | 370 |
-| `Layout_FitsInTheSevenQaResolutions` |  | `void` | `int width, int height` | 397 |
-| `Layout_SupersampledFourKHasTheSameCanvasAsFullHd` |  | `void` | — | 409 |
-| `Layout_ReferenceScreenGivesTheReferenceCanvas` |  | `void` | — | 418 |
+| `Sliders_HaveAValidRange_AndTheStepFitsExactly` |  | `void` | — | 104 |
+| `SliderRanges_MatchTheLimitsOfTheSettingsService` |  | `void` | — | 122 |
+| `Choices_HaveTheRightOptions` |  | `void` | — | 152 |
+| `OutlinePage_HasVisibilityAndColorForEveryCategory` |  | `void` | — | 175 |
+| `AchievementsPage_ListsTheTwelve_AndOneDangerousReset` |  | `void` | — | 192 |
+| `SpanishTexts_AreNotEmpty_AndTrimmed` |  | `void` | — | 217 |
+| `ColorPresets_AreDistinct_AndIndexRoundTrips` |  | `void` | — | 236 |
+| `EffectIds_RoundTrip_ForAll39` |  | `void` | — | 256 |
+| `EffectIds_RejectGarbage` |  | `void` | `string id` | 279 |
+| `CategoryAndAchievementIds_RoundTrip_AndRejectGarbage` |  | `void` | — | 287 |
+| `SliderFormatter_WritesEachFormat` |  | `void` | — | 315 |
+| `SliderFormatter_IgnoresTheWindowsCulture` |  | `void` | — | 329 |
+| `OptionRow_RejectsBrokenDefinitions` |  | `void` | — | 345 |
+| `Model_OpenClose_AreIdempotent_AndCloseDropsTheConfirmation` |  | `void` | — | 356 |
+| `Model_Pages_WrapAndIgnoreOutOfRange` |  | `void` | — | 371 |
+| `Layout_FitsInTheSevenQaResolutions` |  | `void` | `int width, int height` | 398 |
+| `Layout_SupersampledFourKHasTheSameCanvasAsFullHd` |  | `void` | — | 410 |
+| `Layout_ReferenceScreenGivesTheReferenceCanvas` |  | `void` | — | 419 |
 
 ## `Assets/E_VFX/Final/Game/UI/View/OptionsControlHook.cs`
 
@@ -13566,10 +23295,10 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `LayerMaskOf` | static | `uint` | `int categoryIndex` | 35 |
-| `Report` |  | `void` | `int frame, int activeTargets, in OutlineFrameData data` | 53 |
-| `ReportNow` |  | `void` | `int activeTargets, in OutlineFrameData data` | 78 |
-| `ActiveTargetsFor` |  | `int` | `int frame` | 87 |
-| `ClearReport` |  | `void` | — | 103 |
+| `Report` |  | `void` | `int frame, int activeTargets, in OutlineFrameData data` | 59 |
+| `ReportNow` |  | `void` | `int activeTargets, in OutlineFrameData data` | 84 |
+| `ActiveTargetsFor` |  | `int` | `int frame` | 93 |
+| `ClearReport` |  | `void` | — | 109 |
 
 **Propiedades:** `LastReportFrame`, `AllCategoriesMask`, `CurrentFrame`
 
@@ -13979,7 +23708,8 @@
 | `Operation` | static | `PhaseMap` | — | 66 |
 | `Village` | static | `PhaseMap` | — | 83 |
 | `Tutorial` | static | `PhaseMap` | — | 95 |
-| `For` | static | `PhaseMap` | `MissionTrack track` | 101 |
+| `Campaign` | static | `PhaseMap` | `LevelTheme segment` | 107 |
+| `For` | static | `PhaseMap` | `MissionTrack track` | 115 |
 
 **Propiedades:** `Track`, `FallbackSegment`, `FallbackMissionId`, `FallbackKind`, `UnknownPhaseIsObjective`, `Count`
 
@@ -15097,6 +24827,21 @@
 |---|---|---|---|---|
 | `ResetToDefaults` |  | `void` | — | 82 |
 
+## `Assets/ZzGrabador/PunteriaDelPiloto.cs`
+
+**Tipos:** `class PunteriaDelPiloto`, `struct Candidato`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Elegir` |  | `int` | `IReadOnlyList<Candidato> candidatos, float alcance, float dt` | 49 |
+| `EnCombate` |  | `bool` | `float distanciaAlBlanco` | 81 |
+| `EsVaiven` | static | `bool` | `float giroAnterior, float giro` | 91 |
+| `Soltar` |  | `void` | — | 94 |
+
+**Propiedades:** `Actual`, `Cambios`, `Tomas`, `Peleando`
+
 ## `Assets/E_VFX/Final/View/Effects/ShTr01_VegetacionViento/PusherMover.cs`
 
 **Tipos:** `class PusherMover`
@@ -15360,12 +25105,12 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Configure` |  | `void` | `InstallerAsset[] installers, ViewScope viewScope, PortsProviderBehavio` | 107 |
-| `Build` |  | `void` | — | 120 |
-| `Teardown` |  | `void` | — | 155 |
-| `Rebuild` |  | `void` | — | 160 |
-| `Tick` |  | `void` | `float deltaTime` | 166 |
-| `SetCameras` |  | `void` | `IReadOnlyList<Camera> cameras` | 178 |
+| `Configure` |  | `void` | `InstallerAsset[] installers, ViewScope viewScope, PortsProviderBehavio` | 113 |
+| `Build` |  | `void` | — | 126 |
+| `Teardown` |  | `void` | — | 161 |
+| `Rebuild` |  | `void` | — | 166 |
+| `Tick` |  | `void` | `float deltaTime` | 172 |
+| `SetCameras` |  | `void` | `IReadOnlyList<Camera> cameras` | 184 |
 
 **Propiedades:** `Scope`, `IsBuilt`, `Cameras`, `Pools`, `Registry`, `ViewScope`, `Seed`, `AutoBuild`, `AutoTick`
 
@@ -15635,9 +25380,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `TryFromScene` | static | `bool` | `string sceneName, out LevelTheme theme` | 18 |
-| `TryTrackForScene` | static | `bool` | `string sceneName, out MissionTrack track` | 48 |
-| `FromOperationPhase` | static | `LevelTheme` | `int rawPhase` | 78 |
+| `TryFromScene` | static | `bool` | `string sceneName, out LevelTheme theme` | 20 |
+| `TryTrackForScene` | static | `bool` | `string sceneName, out MissionTrack track` | 50 |
+| `FromOperationPhase` | static | `LevelTheme` | `int rawPhase` | 89 |
 
 ## `Assets/E_VFX/Final/Tests/Game/EditMode/Bridge/SegmentMapperTests.cs`
 
@@ -15647,10 +25392,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `SectorScenes_MapToTheirSegment` |  | `void` | `string scene, LevelTheme expected` | 17 |
-| `OtherScenes_HaveNoSegment` |  | `void` | `string scene` | 27 |
-| `PlayableScenes_MapToTheirTrack_SectorsDoNot` |  | `void` | — | 33 |
-| `OperationPhases_FollowAnnexB` |  | `void` | — | 46 |
+| `SectorScenes_MapToTheirSegment` |  | `void` | `string scene, LevelTheme expected` | 21 |
+| `OtherScenes_HaveNoSegment` |  | `void` | `string scene` | 31 |
+| `PlayableScenes_MapToTheirTrack_SectorsDoNot` |  | `void` | — | 37 |
+| `CampaignScenes_MapToTheCampaignTrack` |  | `void` | `string scene` | 53 |
+| `OperationPhases_FollowAnnexB` |  | `void` | — | 60 |
 
 ## `Assets/E_VFX/Final/Bridge/Levels/SegmentMasks.cs`
 
@@ -15719,18 +25465,19 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Defaults_Have39EffectsEnabledAt100Percent_InRosterOrder` |  | `void` | — | 15 |
-| `Defaults_AreAlreadyValid` |  | `void` | — | 31 |
-| `Defaults_HaveSixOutlineCategories_NoneExcluded_WithDistinctColors` |  | `void` | — | 37 |
-| `Palettes_GiveSixDistinctColorsEach` |  | `void` | — | 52 |
-| `QualityPresets_AreMonotonic_LowToHigh` |  | `void` | — | 69 |
-| `Sanitize_ClampsEveryRange` |  | `void` | — | 87 |
-| `Sanitize_ReplacesNaNAndInfinityWithDefaults` |  | `void` | — | 119 |
-| `Sanitize_DropsUnknownAndDuplicateEffects_AddsMissing_RestoresOrder` |  | `void` | — | 138 |
-| `Sanitize_FixesNullBranchesAndUndefinedEnums` |  | `void` | — | 161 |
-| `Sanitize_OutlineCategories_DropNoneUnknownAndDuplicates` |  | `void` | — | 182 |
-| `Sanitize_LimitsAchievementMaskToExistingAchievements` |  | `void` | — | 199 |
-| `Sanitize_Null_Throws` |  | `void` | — | 211 |
-| `Sanitize_IsIdempotent` |  | `void` | — | 217 |
+| `Sanitize_ClampsTheBattlefieldBlock` |  | `void` | — | 31 |
+| `Defaults_AreAlreadyValid` |  | `void` | — | 47 |
+| `Defaults_HaveSixOutlineCategories_NoneExcluded_WithDistinctColors` |  | `void` | — | 53 |
+| `Palettes_GiveSixDistinctColorsEach` |  | `void` | — | 68 |
+| `QualityPresets_AreMonotonic_LowToHigh` |  | `void` | — | 85 |
+| `Sanitize_ClampsEveryRange` |  | `void` | — | 103 |
+| `Sanitize_ReplacesNaNAndInfinityWithDefaults` |  | `void` | — | 135 |
+| `Sanitize_DropsUnknownAndDuplicateEffects_AddsMissing_RestoresOrder` |  | `void` | — | 154 |
+| `Sanitize_FixesNullBranchesAndUndefinedEnums` |  | `void` | — | 177 |
+| `Sanitize_OutlineCategories_DropNoneUnknownAndDuplicates` |  | `void` | — | 198 |
+| `Sanitize_LimitsAchievementMaskToExistingAchievements` |  | `void` | — | 215 |
+| `Sanitize_Null_Throws` |  | `void` | — | 227 |
+| `Sanitize_IsIdempotent` |  | `void` | — | 233 |
 
 ## `Assets/E_VFX/Final/Settings/SettingsDefaults.cs`
 
@@ -15756,7 +25503,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Write` | static | `string` | `SettingsData d` | 19 |
-| `TryRead` | static | `bool` | `string text, out SettingsData data, out int ignoredFields, out string ` | 91 |
+| `TryRead` | static | `bool` | `string text, out SettingsData data, out int ignoredFields, out string ` | 93 |
 
 ## `Assets/E_VFX/Final/Tests/Game/EditMode/Settings/SettingsJsonTests.cs`
 
@@ -15875,36 +25622,39 @@
 | `ResetEffect` |  | `bool` | `string effectCode` | 151 |
 | `CursadaEnabled` |  | `bool` | `string code` | 170 |
 | `SetCursadaEnabled` |  | `void` | `string code, bool enabled` | 176 |
-| `ResetAllEffects` |  | `void` | — | 193 |
-| `MarkUnlocked` |  | `bool` | `AchievementId id` | 225 |
-| `ResetAll` |  | `void` | — | 239 |
-| `SetQuality` |  | `void` | `QualityProfile profile` | 273 |
-| `SetAutomaticLevel` |  | `void` | `QualityProfile level` | 289 |
-| `SetRenderScale` |  | `void` | `float value` | 306 |
-| `SetMasterVolume` |  | `void` | `float value` | 314 |
-| `SetParticleBudget` |  | `void` | `float value` | 321 |
-| `SetMaxDecals` |  | `void` | `int value` | 328 |
-| `SetPrecipitationDensity` |  | `void` | `float value` | 340 |
-| `SetOutlineBudget` |  | `void` | `int value` | 347 |
-| `SetReduceFlashes` |  | `void` | `bool value` | 360 |
-| `SetShakeScale` |  | `void` | `float value` | 382 |
-| `SetOutlineEnabled` |  | `void` | `bool value` | 391 |
-| `SetOutlineWidth` |  | `void` | `float value` | 402 |
-| `SetOutlineThroughWalls` |  | `void` | `bool value` | 412 |
-| `SetOutlineMaxDistance` |  | `void` | `float value` | 423 |
-| `SetPalette` |  | `void` | `OutlinePalette palette` | 433 |
-| `OutlineVisible` |  | `bool` | `OutlineCategory category` | 442 |
-| `SetOutlineVisible` |  | `bool` | `OutlineCategory category, bool visible` | 447 |
-| `OutlineColor` |  | `Color` | `OutlineCategory category` | 464 |
-| `SetOutlineColor` |  | `bool` | `OutlineCategory category, Color color` | 474 |
-| `ResetOutlineColor` |  | `bool` | `OutlineCategory category` | 493 |
-| `OutlineStyle` |  | `OutlineStyleCue` | `OutlineCategory category` | 510 |
-| `PublishAll` |  | `void` | — | 524 |
-| `ResetToDefaults` |  | `void` | — | 535 |
-| `Tick` |  | `void` | `float unscaledDeltaSeconds` | 554 |
-| `Flush` |  | `bool` | — | 569 |
+| `SetCampoIntensity` |  | `void` | `float value` | 198 |
+| `CampoGroupEnabled` |  | `bool` | `int group` | 204 |
+| `SetCampoGroupEnabled` |  | `void` | `int group, bool enabled` | 209 |
+| `ResetAllEffects` |  | `void` | — | 225 |
+| `MarkUnlocked` |  | `bool` | `AchievementId id` | 263 |
+| `ResetAll` |  | `void` | — | 277 |
+| `SetQuality` |  | `void` | `QualityProfile profile` | 311 |
+| `SetAutomaticLevel` |  | `void` | `QualityProfile level` | 327 |
+| `SetRenderScale` |  | `void` | `float value` | 344 |
+| `SetMasterVolume` |  | `void` | `float value` | 352 |
+| `SetParticleBudget` |  | `void` | `float value` | 359 |
+| `SetMaxDecals` |  | `void` | `int value` | 366 |
+| `SetPrecipitationDensity` |  | `void` | `float value` | 378 |
+| `SetOutlineBudget` |  | `void` | `int value` | 385 |
+| `SetReduceFlashes` |  | `void` | `bool value` | 398 |
+| `SetShakeScale` |  | `void` | `float value` | 420 |
+| `SetOutlineEnabled` |  | `void` | `bool value` | 429 |
+| `SetOutlineWidth` |  | `void` | `float value` | 440 |
+| `SetOutlineThroughWalls` |  | `void` | `bool value` | 450 |
+| `SetOutlineMaxDistance` |  | `void` | `float value` | 461 |
+| `SetPalette` |  | `void` | `OutlinePalette palette` | 471 |
+| `OutlineVisible` |  | `bool` | `OutlineCategory category` | 480 |
+| `SetOutlineVisible` |  | `bool` | `OutlineCategory category, bool visible` | 485 |
+| `OutlineColor` |  | `Color` | `OutlineCategory category` | 502 |
+| `SetOutlineColor` |  | `bool` | `OutlineCategory category, Color color` | 512 |
+| `ResetOutlineColor` |  | `bool` | `OutlineCategory category` | 531 |
+| `OutlineStyle` |  | `OutlineStyleCue` | `OutlineCategory category` | 548 |
+| `PublishAll` |  | `void` | — | 562 |
+| `ResetToDefaults` |  | `void` | — | 573 |
+| `Tick` |  | `void` | `float unscaledDeltaSeconds` | 594 |
+| `Flush` |  | `bool` | — | 609 |
 
-**Propiedades:** `LoadStatus`, `IsDirty`, `Scalers`, `UnlockedMask`, `IntegrationEnabled`, `Quality`, `EffectiveQuality`, `RenderScale`, `MasterVolume`, `ParticleBudget`, `MaxDecals`, `PrecipitationDensity`, `OutlineBudget`, `ReduceFlashes`, `ShakeScale`, `OutlineEnabled`, `OutlineWidth`, `OutlineThroughWalls`, `OutlineMaxDistance`, `Palette`
+**Propiedades:** `LoadStatus`, `IsDirty`, `CampoOffMask`, `CampoIntensity`, `Scalers`, `UnlockedMask`, `IntegrationEnabled`, `Quality`, `EffectiveQuality`, `RenderScale`, `MasterVolume`, `ParticleBudget`, `MaxDecals`, `PrecipitationDensity`, `OutlineBudget`, `ReduceFlashes`, `ShakeScale`, `OutlineEnabled`, `OutlineWidth`, `OutlineThroughWalls`, `OutlineMaxDistance`, `Palette`
 
 ## `Assets/E_VFX/Final/Game/UI/Controller/SettingsServiceOptions.cs`
 
@@ -15915,14 +25665,14 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `GetBool` |  | `bool` | `string id` | 28 |
-| `SetBool` |  | `void` | `string id, bool value` | 60 |
-| `GetFloat` |  | `float` | `string id` | 89 |
-| `SetFloat` |  | `void` | `string id, float value` | 111 |
-| `GetChoice` |  | `int` | `string id` | 133 |
-| `SetChoice` |  | `void` | `string id, int index` | 155 |
-| `GetSwatch` |  | `Color` | `string id` | 190 |
-| `IsCapped` |  | `bool` | `string effectCode` | 195 |
-| `Invoke` |  | `void` | `string id` | 201 |
+| `SetBool` |  | `void` | `string id, bool value` | 65 |
+| `GetFloat` |  | `float` | `string id` | 100 |
+| `SetFloat` |  | `void` | `string id, float value` | 123 |
+| `GetChoice` |  | `int` | `string id` | 146 |
+| `SetChoice` |  | `void` | `string id, int index` | 168 |
+| `GetSwatch` |  | `Color` | `string id` | 203 |
+| `IsCapped` |  | `bool` | `string effectCode` | 208 |
+| `Invoke` |  | `void` | `string id` | 214 |
 
 ## `Assets/E_VFX/Final/Tests/Game/EditMode/UI/SettingsServiceOptionsTests.cs`
 
@@ -18039,9 +27789,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Flush` |  | `void` | `float now` | 49 |
-| `Dispose` |  | `void` | — | 63 |
-| `ClassOf` | static | `EnvironmentHitClass` | `EnvironmentHitKind kind` | 129 |
+| `Flush` |  | `void` | `float now` | 50 |
+| `Dispose` |  | `void` | — | 64 |
+| `ClassOf` | static | `EnvironmentHitClass` | `EnvironmentHitKind kind` | 146 |
 
 ## `Assets/E_VFX/Final/Integration/SP/Adapters/SpBossTankHook.cs`
 
@@ -18105,8 +27855,8 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Run` |  | `void` | `SpHostSetup setup` | 53 |
-| `OnSectorLoaded` |  | `void` | `Scene scene` | 67 |
-| `Shutdown` |  | `void` | — | 80 |
+| `OnSectorLoaded` |  | `void` | `Scene scene` | 68 |
+| `Shutdown` |  | `void` | — | 81 |
 
 **Propiedades:** `SceneName`, `IsRunning`, `Root`, `Context`, `Parts`, `CameraBinder`, `Materials`
 
@@ -18139,6 +27889,19 @@
 | `ToString` |  | `string` | — | 86 |
 
 **Propiedades:** `IsValid`
+
+## `Assets/E_VFX/Final/Tests/Game/EditMode/SP/SpBridgeTests.cs`
+
+**Tipos:** `class SpBridgeTests`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SetUp` |  | `void` | — | 26 |
+| `TearDown` |  | `void` | — | 33 |
+| `AlDescargarLaEscena_ElRootCaePrimero_YNoQuedanSuscripciones` |  | `void` | — | 48 |
+| `EnLaAldea_ElObjetivoEnCursoTieneLugar` |  | `void` | — | 98 |
 
 ## `Assets/E_VFX/Final/Integration/SP/Bootstrap/SpCameraBinder.cs`
 
@@ -18238,19 +28001,30 @@
 
 **Propiedades:** `Target`
 
-## `Assets/E_VFX/Final/Integration/SP/Cursada/SpCursadaShowcase.cs`
+## `Assets/E_VFX/Final/Integration/SP/Cursada/SpCursadaEnContexto.cs`
 
-**Tipos:** `class SpCursadaShowcase`
+**Tipos:** `class SpCursadaEnContexto`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `IsRequested` | static | `bool` | `string sceneName` | 44 |
-| `Sample` |  | `void` | `float now` | 61 |
-| `Dispose` |  | `void` | — | 117 |
+| `IsRequested` | static | `bool` | `string sceneName` | 67 |
+| `Sample` |  | `void` | `float now` | 84 |
+| `Dispose` |  | `void` | — | 120 |
 
-**Propiedades:** `Worlds`
+**Propiedades:** `World`
+
+## `Assets/E_VFX/Final/Integration/SP/Bootstrap/SpDayTuning.cs`
+
+**Tipos:** `class SpDayTuning`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `IsEnabled` |  | `bool` | `string effectCode` | 13 |
+| `Intensity` |  | `float` | `string effectCode` | 15 |
 
 ## `Assets/E_VFX/Final/Integration/SP/Adapters/SpDestructibleAdapter.cs`
 
@@ -18336,13 +28110,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ForSoldier` | static | `EntityId` | `int soldierId` | 26 |
-| `ForSoldier` | static | `EntityId` | `global::SP.Actors.Soldier soldier` | 32 |
-| `For` |  | `EntityId` | `Component component` | 38 |
-| `TryGet` |  | `bool` | `Component component, out EntityId id` | 56 |
-| `Release` |  | `EntityId` | `Component component` | 62 |
-| `TryGetTransform` |  | `bool` | `EntityId id, out Transform transform` | 74 |
-| `Clear` |  | `void` | — | 86 |
+| `ForSoldier` | static | `EntityId` | `int soldierId` | 30 |
+| `ForSoldier` | static | `EntityId` | `global::SP.Actors.Soldier soldier` | 36 |
+| `For` |  | `EntityId` | `Component component` | 42 |
+| `TryGet` |  | `bool` | `Component component, out EntityId id` | 62 |
+| `Release` |  | `EntityId` | `Component component` | 84 |
+| `TryGetTransform` |  | `bool` | `EntityId id, out Transform transform` | 102 |
+| `Clear` |  | `void` | — | 114 |
 
 **Propiedades:** `Count`
 
@@ -18659,11 +28433,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `RawPhase` | static | `int` | `MissionTrack track` | 25 |
-| `TryObjectivePosition` | static | `bool` | `MissionTrack track, int objectiveIndex, out Vector3 position` | 42 |
-| `Kills` | static | `int` | — | 61 |
-| `Headshots` | static | `int` | — | 67 |
-| `MissionSeconds` | static | `float` | — | 73 |
+| `RawPhase` | static | `int` | `MissionTrack track` | 26 |
+| `TryObjectivePosition` | static | `bool` | `MissionTrack track, int objectiveIndex, out Vector3 position` | 53 |
+| `Kills` | static | `int` | — | 96 |
+| `Headshots` | static | `int` | — | 102 |
+| `MissionSeconds` | static | `float` | — | 108 |
 
 ## `Assets/E_VFX/Final/Integration/SP/Adapters/SpObjectiveAdapter.cs`
 
@@ -18687,6 +28461,7 @@
 | `OnSegmentChanged` |  | `void` | `SegmentMask segment, in TramoProfile profile` | 76 |
 | `Sample` |  | `void` | `float now` | 83 |
 | `Dispose` |  | `void` | — | 88 |
+| `ReleaseLink` | static | `void` | `EntityLink link, bool added` | 211 |
 
 **Propiedades:** `KnownCount`, `LinkedCount`
 
@@ -18708,8 +28483,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Sample` |  | `void` | `float now` | 47 |
-| `Dispose` |  | `void` | — | 85 |
+| `Sample` |  | `void` | `float now` | 50 |
+| `Dispose` |  | `void` | — | 91 |
 
 **Propiedades:** `RegisteredCount`
 
@@ -18794,8 +28569,8 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `RequestResync` |  | `void` | — | 45 |
-| `Sample` |  | `void` | `float now` | 50 |
+| `RequestResync` |  | `void` | — | 56 |
+| `Sample` |  | `void` | `float now` | 61 |
 
 **Propiedades:** `HasTracker`, `CurrentPhase`
 
@@ -18981,12 +28756,12 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `MainAt` | static | `string` | `int index` | 28 |
-| `SectorAt` | static | `string` | `int index` | 34 |
-| `IsMain` | static | `bool` | `string sceneName` | 37 |
-| `IsSector` | static | `bool` | `string sceneName` | 40 |
-| `TryTrack` | static | `bool` | `string sceneName, out MissionTrack track` | 43 |
-| `TryTheme` | static | `bool` | `string sceneName, out LevelTheme theme` | 49 |
+| `MainAt` | static | `string` | `int index` | 32 |
+| `SectorAt` | static | `string` | `int index` | 38 |
+| `IsMain` | static | `bool` | `string sceneName` | 41 |
+| `IsSector` | static | `bool` | `string sceneName` | 44 |
+| `TryTrack` | static | `bool` | `string sceneName, out MissionTrack track` | 47 |
+| `TryTheme` | static | `bool` | `string sceneName, out LevelTheme theme` | 53 |
 
 **Propiedades:** `MainCount`, `SectorCount`
 
@@ -19566,12 +29341,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Configure` |  | `void` | `Renderer renderer` | 42 |
-| `OnRent` |  | `void` | — | 94 |
-| `OnReturn` |  | `void` | — | 104 |
-| `Launch` |  | `void` | `Vector3 origin, Vector3 end, float speed, float seed, Ex04_TrazadorasV` | 114 |
-| `Refresh` |  | `void` | — | 137 |
-| `Evaluate` | static | `bool` | `float distance, float speed, float maxLength, float retractSeconds, fl` | 174 |
+| `Tint` |  | `void` | `Color? color` | 45 |
+| `Configure` |  | `void` | `Renderer renderer` | 56 |
+| `OnRent` |  | `void` | — | 108 |
+| `OnReturn` |  | `void` | — | 118 |
+| `Launch` |  | `void` | `Vector3 origin, Vector3 end, float speed, float seed, Ex04_TrazadorasV` | 128 |
+| `Refresh` |  | `void` | — | 151 |
+| `Evaluate` | static | `bool` | `float distance, float speed, float maxLength, float retractSeconds, fl` | 193 |
 
 **Propiedades:** `StreakRenderer`, `IsRunning`, `CurrentLength`, `CurrentHead`, `CurrentIntensity`, `IsFinished`
 
@@ -19654,6 +29430,57 @@
 |---|---|---|---|---|
 | `UsoEnJuego_IsTheTable` |  | `void` | — | 18 |
 | `Coexistence_IsTheTable` |  | `void` | — | 36 |
+
+## `Assets/E_VFX/Final/Integration/SP/Variantes/VariantesFuego.cs`
+
+**Tipos:** `class VariantesFuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `V v` | 17 |
+
+## `Assets/E_VFX/Final/Integration/SP/Variantes/VariantesImpacto.cs`
+
+**Tipos:** `class VariantesImpacto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `V v` | 11 |
+
+## `Assets/E_VFX/Final/Integration/SP/Variantes/VariantesInstallers.cs`
+
+**Tipos:** `class VariantesInstallers`, `class VariantesInstaller`, `class VarianteEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AddTo` | static | `void` | `List<InstallerAsset> into, List<Object> created` | 20 |
+| `Install` |  | `void` | `IInstallContext context` | 46 |
+| `Crear` | static | `VarianteEfectos` | — | 78 |
+| `TieneRegla` |  | `bool` | `Type tipo` | 92 |
+| `Semilla` | static | `uint` | `int tipo, int a, int b = 0, int c = 0` | 115 |
+| `Semilla` | static | `uint` | `int tipo, Vector3 p` | 128 |
+| `Semilla` | static | `uint` | `int tipo, EntityId id` | 133 |
+| `Elegir` | static | `float` | `uint semilla, int sal, params float[] valores` | 136 |
+| `Indice` | static | `int` | `uint semilla, int sal, int n` | 138 |
+| `Desviar` | static | `Vector3` | `Vector3 dir, float giro, float elevar = 0f` | 147 |
+
+**Propiedades:** `Variator`
+
+## `Assets/E_VFX/Final/Integration/SP/Variantes/VariantesMundo.cs`
+
+**Tipos:** `class VariantesMundo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `V v` | 11 |
 
 ## `Assets/E_VFX/Final/View/Base/VfxClockStep.cs`
 
@@ -20146,11 +29973,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Reportar` | static | `void` | `Soldier actor, string verboEs, Vector3 puntoObjetivo, float progreso01` | 35 |
-| `Terminar` | static | `void` | `Soldier actor` | 54 |
-| `Limpiar` | static | `void` | — | 61 |
-| `De` | static | `bool` | `Soldier actor, out Accion accion` | 67 |
-| `Vigentes` | static | `int` | `List<Accion> destino` | 77 |
+| `Reportar` | static | `void` | `Soldier actor, string verboEs, Vector3 puntoObjetivo, float progreso01` | 36 |
+| `Terminar` | static | `void` | `Soldier actor` | 57 |
+| `Limpiar` | static | `void` | — | 64 |
+| `De` | static | `bool` | `Soldier actor, out Accion accion` | 70 |
+| `Vigentes` | static | `int` | `List<Accion> destino` | 80 |
 
 **Propiedades:** `Punto`, `Cantidad`
 
@@ -20212,15 +30039,15 @@
 | `MarcadorApuntado` | static | `ObstacleMarker` | `Transform golpeado, Vector3 punto` | 41 |
 | `MarcadorDeLaMira` | static | `ObstacleMarker` | `AimResult aim` | 54 |
 | `EsDemolible` | static | `bool` | `ObstacleMarker m, out string motivo` | 64 |
-| `DistanciaA` | static | `float` | `Soldier s, ObstacleMarker m` | 78 |
-| `AvisarSiNoSePuede` | static | `string` | `Soldier yo, AimResult aim, Ray rayoDeMira, bool apretoE` | 92 |
-| `Ejecutar` | static | `void` | `ObstacleMarker m, Soldier quien` | 133 |
-| `AsegurarEnAsaltos` | static | `int` | — | 183 |
-| `CancelarTodos` | static | `bool` | — | 197 |
-| `IniciarComoJugador` |  | `bool` | `ObstacleMarker m, out string motivo` | 208 |
-| `IniciarAutomatico` |  | `bool` | `ObstacleMarker m` | 218 |
-| `IniciarComoAliado` |  | `bool` | `ObstacleMarker m, out string motivo` | 225 |
-| `Cancelar` |  | `void` | `string aviso` | 245 |
+| `DistanciaA` | static | `float` | `Soldier s, ObstacleMarker m` | 79 |
+| `AvisarSiNoSePuede` | static | `string` | `Soldier yo, AimResult aim, Ray rayoDeMira, bool apretoE` | 93 |
+| `Ejecutar` | static | `void` | `ObstacleMarker m, Soldier quien` | 134 |
+| `AsegurarEnAsaltos` | static | `int` | — | 184 |
+| `CancelarTodos` | static | `bool` | — | 198 |
+| `IniciarComoJugador` |  | `bool` | `ObstacleMarker m, out string motivo` | 209 |
+| `IniciarAutomatico` |  | `bool` | `ObstacleMarker m` | 219 |
+| `IniciarComoAliado` |  | `bool` | `ObstacleMarker m, out string motivo` | 226 |
+| `Cancelar` |  | `void` | `string aviso` | 246 |
 
 **Propiedades:** `Progreso`, `Objetivo`, `EstaCargando`, `Todos`, `HayEnCurso`
 
@@ -20275,7 +30102,7 @@
 | `CrearGranada` | static | `MunicionPickup` | `Vector3 pos` | 32 |
 | `Crear` | static | `MunicionPickup` | `Vector3 pos, Color? colorRombo = null` | 42 |
 
-**Propiedades:** `EsGranada`, `GranadasSoltadas`, `AlturaApoyada`
+**Propiedades:** `EsGranada`, `GranadasSoltadas`, `AlturaApoyada`, `ProbabilidadDeSoltarAhora`
 
 ## `Assets/_Project/Scripts/Player/OrdenesDeEscuadra.cs`
 
@@ -20314,30 +30141,31 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `LoManejaElJugador` | static | `bool` | `Soldier s` | 42 |
-| `FindNearestFreeAlly` | static | `Soldier` | `Vector3 point, TeamId team, Soldier exclude` | 86 |
-| `PuntoAlcanzable` | static | `bool` | `Vector3 desde, Vector3 punto, out Vector3 ajustado` | 134 |
-| `IssueMoveOrder` | static | `bool` | `Soldier soldier, Vector3 point, bool queued = false` | 145 |
-| `IssueCoverOrder` | static | `bool` | `Soldier soldier, Vector3 point, Collider owner` | 174 |
-| `FormationPoints` | static | `Vector3[]` | `Vector3 center, int count` | 200 |
-| `FormationPoints` | static | `Vector3[]` | `Vector3 center, Vector3 forward, int count, FormationKind kind` | 209 |
-| `FormationPoints` | static | `Vector3[]` | `Vector3 center, Vector3 forward, int count, FormationKind kind, float ` | 218 |
-| `SpreadOf` | static | `float` | `IReadOnlyList<Vector3> positions` | 311 |
-| `TryResolveDestination` | static | `bool` | `Vector3 point, out Vector3 resuelto` | 361 |
-| `IsValidDestination` | static | `bool` | `Vector3 point` | 378 |
-| `IssueAttackOrder` | static | `void` | `Soldier soldier, Soldier enemy` | 404 |
-| `IssueAttackOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Soldier enemy` | 425 |
-| `IssueAttackVehicleOrderForSelection` | static | `int` | `IEnumerable<Soldier> selection, Vehicle vehiculo` | 439 |
-| `IssueMoveOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vector3 point, bool queued = false` | 460 |
-| `IssueFormationOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vector3 center, Vector3 forward, Forma` | 473 |
-| `PlayRejectSound` | static | `void` | — | 555 |
-| `IssueFollowOrder` | static | `void` | `Soldier soldier, Soldier leader, Vector3 formationOffsetLocal = defaul` | 564 |
-| `NombreCorto` | static | `string` | `Soldier s` | 579 |
-| `TextoDeSeguimiento` | static | `string` | `IList<Soldier> soldados` | 586 |
-| `IssueFollowOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Soldier leader, float forzarSegundos =` | 634 |
-| `IssueMountOrder` | static | `void` | `Soldier soldier, Vehicle vehicle` | 658 |
-| `IssueMountOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vehicle vehicle` | 666 |
-| `RegroupSelection` | static | `Vector3[]` | `IEnumerable<Soldier> selection, FormationKind kind = FormationKind.Cua` | 684 |
-| `IssueRetreatOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, float distance = RetreatDistance, floa` | 763 |
+| `FindNearestFreeAlly` | static | `Soldier` | `Vector3 point, TeamId team, Soldier exclude` | 87 |
+| `BajarSiVaMontado` | static | `void` | `Soldier soldier` | 107 |
+| `PuntoAlcanzable` | static | `bool` | `Vector3 desde, Vector3 punto, out Vector3 ajustado` | 135 |
+| `IssueMoveOrder` | static | `bool` | `Soldier soldier, Vector3 point, bool queued = false` | 146 |
+| `IssueCoverOrder` | static | `bool` | `Soldier soldier, Vector3 point, Collider owner` | 175 |
+| `FormationPoints` | static | `Vector3[]` | `Vector3 center, int count` | 201 |
+| `FormationPoints` | static | `Vector3[]` | `Vector3 center, Vector3 forward, int count, FormationKind kind` | 210 |
+| `FormationPoints` | static | `Vector3[]` | `Vector3 center, Vector3 forward, int count, FormationKind kind, float ` | 219 |
+| `SpreadOf` | static | `float` | `IReadOnlyList<Vector3> positions` | 312 |
+| `TryResolveDestination` | static | `bool` | `Vector3 point, out Vector3 resuelto` | 362 |
+| `IsValidDestination` | static | `bool` | `Vector3 point` | 379 |
+| `IssueAttackOrder` | static | `void` | `Soldier soldier, Soldier enemy` | 405 |
+| `IssueAttackOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Soldier enemy` | 426 |
+| `IssueAttackVehicleOrderForSelection` | static | `int` | `IEnumerable<Soldier> selection, Vehicle vehiculo` | 440 |
+| `IssueMoveOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vector3 point, bool queued = false` | 461 |
+| `IssueFormationOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vector3 center, Vector3 forward, Forma` | 474 |
+| `PlayRejectSound` | static | `void` | — | 556 |
+| `IssueFollowOrder` | static | `void` | `Soldier soldier, Soldier leader, Vector3 formationOffsetLocal = defaul` | 565 |
+| `NombreCorto` | static | `string` | `Soldier s` | 580 |
+| `TextoDeSeguimiento` | static | `string` | `IList<Soldier> soldados` | 587 |
+| `IssueFollowOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Soldier leader, float forzarSegundos =` | 635 |
+| `IssueMountOrder` | static | `void` | `Soldier soldier, Vehicle vehicle` | 659 |
+| `IssueMountOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, Vehicle vehicle` | 667 |
+| `RegroupSelection` | static | `Vector3[]` | `IEnumerable<Soldier> selection, FormationKind kind = FormationKind.Cua` | 685 |
+| `IssueRetreatOrderForSelection` | static | `void` | `IEnumerable<Soldier> selection, float distance = RetreatDistance, floa` | 764 |
 
 **Propiedades:** `RechazosPorOcupado`, `UltimoRechazoPorOcupado`
 
@@ -20350,21 +30178,21 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `CuracionPorSegundoDe` | static | `int` | `Soldier herido` | 31 |
-| `RespetandoOrden` | static | `bool` | `Soldier s` | 43 |
-| `SoltarSiEsElEnfermero` | static | `void` | `Soldier s` | 45 |
-| `CurandoAlJugador` | static | `bool` | `Soldier poseido` | 79 |
-| `MedicoDisponible` | static | `Soldier` | `Soldier excluir = null` | 95 |
-| `RescatistaCercano` | static | `Soldier` | `Soldier caido` | 109 |
-| `SolicitarReanimar` | static | `bool` | `Soldier caido, Soldier medicoManual = null` | 113 |
-| `LimpiarCola` | static | `void` | — | 165 |
-| `Solicitar` | static | `bool` | `Soldier herido, Soldier medicoManual = null` | 192 |
-| `Botiquin` | static | `bool` | `Soldier medico` | 236 |
-| `BuscarEnfermero` | static | `Soldier` | `Soldier herido` | 272 |
-| `RechazoActivo` | static | `bool` | `Soldier s` | 289 |
-| `CancelarPorElJugador` | static | `void` | — | 291 |
-| `Cancelar` | static | `void` | — | 330 |
-| `HayCalma` | static | `bool` | `Vector3 punto` | 371 |
-| `Tick` | static | `void` | `float dt` | 459 |
+| `RespetandoOrden` | static | `bool` | `Soldier s` | 44 |
+| `SoltarSiEsElEnfermero` | static | `void` | `Soldier s` | 46 |
+| `CurandoAlJugador` | static | `bool` | `Soldier poseido` | 80 |
+| `MedicoDisponible` | static | `Soldier` | `Soldier excluir = null` | 96 |
+| `RescatistaCercano` | static | `Soldier` | `Soldier caido` | 110 |
+| `SolicitarReanimar` | static | `bool` | `Soldier caido, Soldier medicoManual = null` | 114 |
+| `LimpiarCola` | static | `void` | — | 166 |
+| `Solicitar` | static | `bool` | `Soldier herido, Soldier medicoManual = null` | 193 |
+| `Botiquin` | static | `bool` | `Soldier medico` | 237 |
+| `BuscarEnfermero` | static | `Soldier` | `Soldier herido` | 273 |
+| `RechazoActivo` | static | `bool` | `Soldier s` | 290 |
+| `CancelarPorElJugador` | static | `void` | — | 292 |
+| `Cancelar` | static | `void` | — | 331 |
+| `HayCalma` | static | `bool` | `Vector3 punto` | 372 |
+| `Tick` | static | `void` | `float dt` | 460 |
 
 **Propiedades:** `Herido`, `Enfermero`, `Activo`, `Reanimando`, `ProgresoDeReanimar`, `Atendiendo`, `EnCola`, `BotiquinDe`, `BotiquinListoEn`, `BotiquinActivo`, `Retenido`, `ReanimacionEsAutomatica`
 
@@ -20428,10 +30256,10 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ObjetivoInteractuable` |  | `IInteractable` | — | 34 |
-| `PromptDeInteraccion` |  | `string` | — | 61 |
-| `RecordarEnemigoApuntadoHace` |  | `void` | `Soldier s, float haceSegundos` | 107 |
-| `TryInteractuarConMira` |  | `bool` | — | 144 |
+| `ObjetivoInteractuable` |  | `IInteractable` | — | 36 |
+| `PromptDeInteraccion` |  | `string` | — | 64 |
+| `RecordarEnemigoApuntadoHace` |  | `void` | `Soldier s, float haceSegundos` | 110 |
+| `TryInteractuarConMira` |  | `bool` | — | 147 |
 
 **Propiedades:** `UltimaAccionRapida`, `UltimoEnemigoApuntado`
 
@@ -20490,9 +30318,10 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `EnterVehicle` |  | `void` | `Vehicle vehicle` | 29 |
-| `ExitVehicle` |  | `void` | — | 139 |
-| `SwitchSeat` |  | `void` | `VehicleSeatRole newRole` | 443 |
-| `PuntoBajoLaMira` |  | `bool` | `out Vector3 punto` | 667 |
+| `AsientoDeRed` |  | `void` | `Vehicle v, VehicleSeatRole? rol` | 140 |
+| `ExitVehicle` |  | `void` | — | 159 |
+| `SwitchSeat` |  | `void` | `VehicleSeatRole newRole` | 464 |
+| `PuntoBajoLaMira` |  | `bool` | `out Vector3 punto` | 688 |
 
 **Propiedades:** `CurrentSeat`, `MiraDelCanonFijada`, `InclinacionArtillero`
 
@@ -20504,33 +30333,33 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `MostrarProgresoDemolicion` |  | `void` | `float f01` | 332 |
-| `OcultarProgresoDemolicion` |  | `void` | — | 333 |
-| `SetDestination` |  | `void` | `Vector3 punto` | 500 |
-| `CancelDestination` |  | `void` | — | 522 |
-| `ToggleVehicleCameraView` |  | `void` | — | 524 |
-| `ShowTutorialMessage` |  | `void` | `string text, float holdSeconds = 1.4f` | 533 |
-| `ReclamarControl` |  | `void` | `Soldier s` | 847 |
-| `FindNearestDownedAlly` |  | `Soldier` | — | 1713 |
-| `TryRevivir` |  | `bool` | `Soldier caido, bool sostenidoLoSuficiente` | 1736 |
-| `TryResolverCobertura` |  | `bool` | `AimResult r, out Vector3 punto, out Collider dueno` | 2068 |
-| `IssueCoverOrderT` |  | `bool` | `Vector3 punto, Collider dueno` | 2105 |
-| `IssueCoverOrderForSelection` |  | `int` | `IReadOnlyList<Soldier> seleccion, Vector3 puntoApuntado, Transform obs` | 2129 |
-| `SubirATodos` |  | `int` | `Vehicle v` | 2158 |
-| `BajarATodos` |  | `int` | `Vehicle v` | 2179 |
-| `IssueGroundOrderT` |  | `void` | `Vector3 punto, bool shiftHeld` | 2227 |
-| `GOrderOnVehicle` |  | `void` | `Vehicle vehicle` | 2361 |
-| `AlternarVista` |  | `void` | — | 2490 |
-| `PanearRts` |  | `void` | `Vector3 direccion, bool rapido, float dt` | 2574 |
-| `CentrarRtsEnElPoseido` |  | `void` | `Vector3 foco` | 2584 |
-| `CentrarRtsEnLaEscuadra` |  | `void` | — | 2589 |
-| `SoldadoUnicoSeleccionado` |  | `Soldier` | — | 2616 |
-| `SoldadoElegidoParaTab` |  | `Soldier` | — | 2627 |
-| `TryPossess` |  | `bool` | `Soldier target` | 2649 |
-| `EquipSlot` |  | `void` | `int slot` | 2798 |
-| `EquipWeaponHotkey` |  | `void` | `WeaponKind kind` | 2826 |
-| `TryIssueVehicleMoveOrder` |  | `bool` | `Vector3 point, Vehicle vehicle = null` | 2852 |
-| `ConstruirContextoRadial` |  | `ContextoRadial` | `AimResult aim` | 2982 |
+| `MostrarProgresoDemolicion` |  | `void` | `float f01` | 335 |
+| `OcultarProgresoDemolicion` |  | `void` | — | 336 |
+| `SetDestination` |  | `void` | `Vector3 punto` | 503 |
+| `CancelDestination` |  | `void` | — | 525 |
+| `ToggleVehicleCameraView` |  | `void` | — | 527 |
+| `ShowTutorialMessage` |  | `void` | `string text, float holdSeconds = 1.4f` | 536 |
+| `ReclamarControl` |  | `void` | `Soldier s` | 850 |
+| `FindNearestDownedAlly` |  | `Soldier` | — | 1751 |
+| `TryRevivir` |  | `bool` | `Soldier caido, bool sostenidoLoSuficiente` | 1762 |
+| `TryResolverCobertura` |  | `bool` | `AimResult r, out Vector3 punto, out Collider dueno` | 2094 |
+| `IssueCoverOrderT` |  | `bool` | `Vector3 punto, Collider dueno` | 2131 |
+| `IssueCoverOrderForSelection` |  | `int` | `IReadOnlyList<Soldier> seleccion, Vector3 puntoApuntado, Transform obs` | 2155 |
+| `SubirATodos` |  | `int` | `Vehicle v` | 2184 |
+| `BajarATodos` |  | `int` | `Vehicle v` | 2205 |
+| `IssueGroundOrderT` |  | `void` | `Vector3 punto, bool shiftHeld` | 2253 |
+| `GOrderOnVehicle` |  | `void` | `Vehicle vehicle` | 2387 |
+| `AlternarVista` |  | `void` | — | 2516 |
+| `PanearRts` |  | `void` | `Vector3 direccion, bool rapido, float dt` | 2600 |
+| `CentrarRtsEnElPoseido` |  | `void` | `Vector3 foco` | 2610 |
+| `CentrarRtsEnLaEscuadra` |  | `void` | — | 2615 |
+| `SoldadoUnicoSeleccionado` |  | `Soldier` | — | 2642 |
+| `SoldadoElegidoParaTab` |  | `Soldier` | — | 2653 |
+| `TryPossess` |  | `bool` | `Soldier target` | 2675 |
+| `EquipSlot` |  | `void` | `int slot` | 2825 |
+| `EquipWeaponHotkey` |  | `void` | `WeaponKind kind` | 2853 |
+| `TryIssueVehicleMoveOrder` |  | `bool` | `Vector3 point, Vehicle vehicle = null` | 2879 |
+| `ConstruirContextoRadial` |  | `ContextoRadial` | `AimResult aim` | 3010 |
 
 **Propiedades:** `LookSensitivity`, `TurretSensitivity`, `InvertLookY`, `EspecialSostenido`, `RadioDeInteraccion`, `UltimaMira`, `DemolicionEnCurso`, `GranadaApuntando`, `GranadasLanzadasPorElJugador`, `MiraInteractivaActual`, `Mira`, `ApuntadoVisual`, `TieneDestino`, `DestinoActual`, `IsHandlingDeath`, `EsperandoRescate`, `ReviviendoActivo`, `MovimientoTrabadoPorRevivir`, `AnimandoRevivir`, `EnTorretaFija`, `TorretaActual`
 
@@ -20552,7 +30381,9 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Ejecutar` | static | `bool` | `Soldier caido, float fraccionDeVida = 1f` | 18 |
+| `EstaCaido` | static | `bool` | `Soldier s` | 18 |
+| `CaidoMasCercano` | static | `Soldier` | `Soldier yo, float radio, Predicate<Soldier> filtro = null` | 22 |
+| `Ejecutar` | static | `bool` | `Soldier caido, float fraccionDeVida = 1f` | 38 |
 
 ## `Assets/_Project/Scripts/Player/Rehen.cs`
 
@@ -20573,8 +30404,8 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Solicitar` | static | `bool` | `Soldier caido` | 50 |
-| `Cancelar` | static | `void` | — | 82 |
-| `Tick` | static | `void` | `float dt` | 90 |
+| `Cancelar` | static | `void` | — | 83 |
+| `Tick` | static | `void` | `float dt` | 91 |
 
 **Propiedades:** `Caido`, `Rescatista`, `Activo`
 
@@ -20625,6 +30456,26 @@
 | `Linea` | static | `string` | `in AccionesEnCurso.Accion a, bool propia` | 307 |
 
 **Propiedades:** `Instancia`, `BarrasVisibles`, `TextoDeEstado`, `TextoDeEstadoCompleto`, `HudVisible`, `RaizDelHud`, `PosicionesDeBarras`, `RellenoDeLaPrimeraBarra`, `TiempoDeLaPrimeraBarra`
+
+## `Assets/_Project/Scripts/Presentation/AjustesDeNivelCoherencia.cs`
+
+**Tipos:** `class AjustesDeNivelCoherencia`, `class Informe`, `class Prop`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ToString` |  | `string` | — | 29 |
+| `EsEscenaDeLimpieza` | static | `bool` | `string nombre` | 32 |
+| `Aplicar` | static | `Informe` | `IList<GameObject> raices` | 94 |
+| `RaizDeProp` | static | `Transform` | `Transform t` | 113 |
+| `SobreLaRuta` | static | `bool` | `Bounds b, IList<Vector3> ruta` | 234 |
+| `DespejarRuta` | static | `int` | `IList<GameObject> raices, IList<Vector3> ruta` | 249 |
+| `FueraDePaleta` | static | `bool` | `Color c` | 261 |
+| `Corregido` | static | `Color` | `Color c` | 268 |
+| `PropiedadDeColor` | static | `string` | `Material m` | 276 |
+
+**Propiedades:** `Total`
 
 ## `Assets/_Project/Scripts/Presentation/AjustesDeNivelNov08.cs`
 
@@ -20711,6 +30562,16 @@
 
 **Propiedades:** `Y`, `Listo`, `GrupoActual`, `Mansion`, `Construcciones`, `ObjetosCreados`, `CoberturasCreadas`, `SolidosCreados`, `PiezasOmitidas`, `LucesReales`, `CadenasRecortadas`, `FlotantesApagados`, `Pedestales`, `RemateApagado`, `Aplicado`, `Llegada`
 
+## `Assets/_Project/Scripts/Presentation/AmbienteDeBioma.cs`
+
+**Tipos:** `class AmbienteDeBioma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CamaDe` | static | `SfxKind?` | `string escena, BiomaDeCampo bioma` | 30 |
+
 ## `Assets/_Project/Scripts/Presentation/AnimacionDeAccion.cs`
 
 **Tipos:** `enum TipoAccion`, `class AnimacionDeAccion`, `class AnimacionDeAccionSoldado`
@@ -20748,7 +30609,7 @@
 |---|---|---|---|---|
 | `ReiniciarActivo` | static | `void` | — | 15 |
 | `RegistrarActivo` |  | `void` | — | 16 |
-| `Asegurar` | static | `AnuncioDeZonas` | — | 54 |
+| `Asegurar` | static | `AnuncioDeZonas` | — | 56 |
 
 **Propiedades:** `Activo`, `ZonaActual`, `NombreActual`
 
@@ -20792,7 +30653,7 @@
 
 ## `Assets/_Project/Scripts/Presentation/AudioDirector.cs`
 
-**Tipos:** `enum SfxChannel`, `struct PerfilEspacial`, `struct VoiceState`, `class AudioDirector`
+**Tipos:** `enum SfxChannel`, `struct PerfilEspacial`, `struct VoiceState`, `class AudioDirector`, `enum GrupoDeVoz`
 
 **Metodos publicos**
 
@@ -20811,27 +30672,28 @@
 | `Attenuation` | static | `float` | `float distance, PerfilEspacial p` | 264 |
 | `CutoffFor` | static | `float` | `float distance, float max` | 273 |
 | `CutoffFor` | static | `float` | `float distance` | 287 |
-| `NextPitch` | static | `float` | — | 307 |
-| `SelectVictim` | static | `int` | `VoiceState[] voices, float newAudibility, float now` | 333 |
-| `SonoRecien` | static | `bool` | `string nombreDeClip, int ultimos = 12` | 388 |
-| `EnsureVoices` |  | `void` | — | 415 |
-| `Play` |  | `void` | `SfxKind kind, Vector3 position, float volume, float priority` | 523 |
-| `Play` |  | `void` | `SfxKind kind, Vector3 position, float volume` | 528 |
-| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority` | 535 |
-| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, SfxCha` | 541 |
-| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, SfxCha` | 545 |
-| `PlayFlat` |  | `bool` | `AudioClip clip, SfxChannel channel, float volume, float priority, floa` | 611 |
-| `PlayUi` |  | `bool` | `SfxKind kind, float volume, float priority` | 650 |
-| `PlayVoice` |  | `bool` | `SfxKind kind, float volume, float priority` | 656 |
-| `PlayAt` | static | `bool` | `SfxKind kind, Vector3 position, float volume, float priority = 1f` | 665 |
-| `PlayAt` | static | `bool` | `SfxKind kind, Vector3 position, float volume, float priority, PerfilEs` | 668 |
-| `PlayClipAt` | static | `bool` | `AudioClip clip, Vector3 position, float volume, float priority = 1f` | 671 |
-| `PlayClipAt` | static | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, Perfil` | 674 |
-| `PlayUi2D` | static | `bool` | `SfxKind kind, float volume, float priority = 1f` | 677 |
-| `PlayVoice2D` | static | `bool` | `SfxKind kind, float volume, float priority = 1f` | 680 |
-| `DistanceOrUnknown` | static | `float` | `Transform listener, Vector3 position` | 683 |
-| `Ocluido` |  | `bool` | `Vector3 position` | 691 |
-| `ResetStats` |  | `void` | — | 797 |
+| `NextPitch` | static | `float` | — | 309 |
+| `SelectVictim` | static | `int` | `VoiceState[] voices, float newAudibility, float now` | 381 |
+| `SonoRecien` | static | `bool` | `string nombreDeClip, int ultimos = 12` | 436 |
+| `EnsureVoices` |  | `void` | — | 463 |
+| `Play` |  | `void` | `SfxKind kind, Vector3 position, float volume, float priority` | 582 |
+| `Play` |  | `void` | `SfxKind kind, Vector3 position, float volume` | 588 |
+| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority` | 596 |
+| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, SfxCha` | 602 |
+| `PlayClip` |  | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, SfxCha` | 606 |
+| `LeAfectaLaSordera` | static | `bool` | `SfxChannel c` | 677 |
+| `PlayFlat` |  | `bool` | `AudioClip clip, SfxChannel channel, float volume, float priority, floa` | 681 |
+| `PlayUi` |  | `bool` | `SfxKind kind, float volume, float priority` | 721 |
+| `PlayVoice` |  | `bool` | `SfxKind kind, float volume, float priority` | 727 |
+| `PlayAt` | static | `bool` | `SfxKind kind, Vector3 position, float volume, float priority = 1f` | 736 |
+| `PlayAt` | static | `bool` | `SfxKind kind, Vector3 position, float volume, float priority, PerfilEs` | 739 |
+| `PlayClipAt` | static | `bool` | `AudioClip clip, Vector3 position, float volume, float priority = 1f` | 750 |
+| `PlayClipAt` | static | `bool` | `AudioClip clip, Vector3 position, float volume, float priority, Perfil` | 753 |
+| `PlayUi2D` | static | `bool` | `SfxKind kind, float volume, float priority = 1f` | 756 |
+| `PlayVoice2D` | static | `bool` | `SfxKind kind, float volume, float priority = 1f` | 759 |
+| `DistanceOrUnknown` | static | `float` | `Transform listener, Vector3 position` | 762 |
+| `Ocluido` |  | `bool` | `Vector3 position` | 770 |
+| `ResetStats` |  | `void` | — | 881 |
 
 **Propiedades:** `Instance`, `DroppedCount`, `TotalReproducidos`, `UltimoSonidoTapado`, `VoiceCount`, `FreeVoiceCount`, `ActiveVoiceCount`, `Active3DVoiceCount`, `Active2DVoiceCount`
 
@@ -20877,7 +30739,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Asegurar` | static | `BarraDeVidaVehiculo` | `Vehicle v` | 35 |
-| `Refrescar` |  | `void` | — | 116 |
+| `Refrescar` |  | `void` | — | 118 |
 
 **Propiedades:** `Relleno01`, `Visible`, `ColorDelRelleno`
 
@@ -20979,10 +30841,10 @@
 |---|---|---|---|---|
 | `Bootstrap` |  | `void` | — | 54 |
 | `ReiniciarActivo` | static | `void` | — | 93 |
-| `ElegirMuerte` | static | `int` | `Soldier victima` | 262 |
-| `ElegirMuertePorAngulo` | static | `int` | `float anguloGrados, bool headshot, bool agachado` | 282 |
-| `WriteTint` | static | `void` | `Renderer r, Color c` | 298 |
-| `ReadTint` | static | `Color` | `Renderer r` | 310 |
+| `ElegirMuerte` | static | `int` | `Soldier victima` | 261 |
+| `ElegirMuertePorAngulo` | static | `int` | `float anguloGrados, bool headshot, bool agachado` | 281 |
+| `WriteTint` | static | `void` | `Renderer r, Color c` | 297 |
+| `ReadTint` | static | `Color` | `Renderer r` | 309 |
 
 **Propiedades:** `EscalaBase`
 
@@ -21122,6 +30984,9 @@
 | `YaEsDestructible` | static | `bool` | `Collider c` | 171 |
 | `AplicarEnEditor` | static | `int` | — | 176 |
 | `Aplicar` | static | `void` | — | 178 |
+| `CrearVigilante` | static | `void` | `UnityEngine.SceneManagement.Scene s` | 220 |
+| `VigilantesVivos` | static | `int` | — | 228 |
+| `DestruirVigilantes` | static | `void` | — | 229 |
 
 **Propiedades:** `Convertidos`, `Indestructibilizados`
 
@@ -21188,6 +31053,23 @@
 
 **Propiedades:** `Visible`
 
+## `Assets/_Project/Scripts/Presentation/EstiloDeFuego.cs`
+
+**Tipos:** `enum FormaDeTrazadora`, `enum FormaDeFogonazo`, `enum FormaDeImpacto`, `enum TipoDeExplosion`, `struct EstiloDeTrazadora`, `struct EstiloDeFogonazo`, `struct EstiloDeImpacto`, `struct EstiloDeExplosion`, `class EstiloDeFuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Trazadora` | static | `EstiloDeTrazadora` | `WeaponKind arma, TeamId bando` | 54 |
+| `Fogonazo` | static | `EstiloDeFogonazo` | `WeaponKind arma, TeamId bando` | 73 |
+| `Calibre` | static | `float` | `WeaponKind arma` | 92 |
+| `Impacto` | static | `EstiloDeImpacto` | `SuperficieDeCampo superficie, WeaponKind arma = WeaponKind.Rifle` | 96 |
+| `Explosion` | static | `EstiloDeExplosion` | `TipoDeExplosion tipo, SuperficieDeCampo superficie, TeamId? bando` | 119 |
+| `SuperficieEn` | static | `SuperficieDeCampo` | `Vector3 punto, Collider collider` | 159 |
+| `DibujarImpacto` | static | `void` | `Vector3 punto, Vector3 normal, SuperficieDeCampo superficie, WeaponKin` | 169 |
+| `DibujarFogonazo` | static | `void` | `Vector3 pos, Vector3 dir, in EstiloDeFogonazo e` | 186 |
+
 ## `Assets/_Project/Scripts/Presentation/Feedback.cs`
 
 **Tipos:** `class Feedback`, `class WorldTag`
@@ -21253,7 +31135,7 @@
 | `LimpiarTodo` | static | `void` | — | 122 |
 | `Precalentar` | static | `void` | — | 183 |
 | `Bombear` | static | `void` | — | 329 |
-| `Romper` | static | `int` | `Transform objeto, Vector3 origen, float fuerza, int piezas = 0` | 404 |
+| `Romper` | static | `int` | `Transform objeto, Vector3 origen, float fuerza, int piezas = 0` | 411 |
 
 **Propiedades:** `PendientesDeLanzar`, `MaxLanzadasEnUnFrame`, `PiezasDescartadasPorCupo`, `Lanzados`, `Activos`, `Piezas`
 
@@ -21298,14 +31180,14 @@
 |---|---|---|---|---|
 | `ReiniciarActivo` | static | `void` | — | 19 |
 | `Registrar` |  | `void` | — | 20 |
-| `Bind` |  | `void` | `GameObject victory, GameObject defeat` | 66 |
-| `ShowVictory` |  | `void` | `bool congelar = true, float alfaFondo = 1f` | 212 |
-| `ShowDefeat` |  | `void` | `string motivo = null` | 248 |
-| `OnCargarGuardadoClicked` |  | `void` | — | 295 |
-| `OnRetryClicked` |  | `void` | — | 305 |
-| `OnExitClicked` |  | `void` | — | 322 |
+| `Bind` |  | `void` | `GameObject victory, GameObject defeat` | 64 |
+| `ShowVictory` |  | `void` | `bool congelar = true, float alfaFondo = 1f` | 224 |
+| `ShowDefeat` |  | `void` | `string motivo = null` | 262 |
+| `OnCargarGuardadoClicked` |  | `void` | — | 345 |
+| `OnRetryClicked` |  | `void` | — | 355 |
+| `OnExitClicked` |  | `void` | — | 374 |
 
-**Propiedades:** `Activo`, `IsShowing`, `AlfaFondoDeVictoria`, `VictoriaCongelada`, `BotonCargar`
+**Propiedades:** `Activo`, `IsShowing`, `VictoriaEnPantalla`, `AlfaFondoDeVictoria`, `VictoriaCongelada`, `MotivoMostrado`, `BotonCargar`, `BotonSiguiente`
 
 ## `Assets/_Project/Scripts/Presentation/GameplaySceneBootstrap.cs`
 
@@ -21328,13 +31210,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Precargar` | static | `int` | — | 56 |
-| `Get` | static | `AudioClip` | `SfxKind kind` | 73 |
-| `GetWeaponShot` | static | `AudioClip` | `WeaponKind kind` | 212 |
-| `GetWeaponReload` | static | `AudioClip` | `WeaponKind kind` | 253 |
-| `GetWeaponDraw` | static | `AudioClip` | `WeaponKind kind` | 264 |
-| `GetWeaponDry` | static | `AudioClip` | `WeaponKind kind` | 275 |
-| `PlayOneShot2D` | static | `void` | `AudioClip clip, float volume, float pitch, string name = "OneShotTone"` | 298 |
+| `PrecargarPorPasos` | static | `IEnumerable<bool>` | — | 68 |
+| `Get` | static | `AudioClip` | `SfxKind kind` | 94 |
+| `GetWeaponShot` | static | `AudioClip` | `WeaponKind kind` | 233 |
+| `GetWeaponReload` | static | `AudioClip` | `WeaponKind kind` | 274 |
+| `GetWeaponDraw` | static | `AudioClip` | `WeaponKind kind` | 285 |
+| `GetWeaponDry` | static | `AudioClip` | `WeaponKind kind` | 296 |
+| `PlayOneShot2D` | static | `void` | `AudioClip clip, float volume, float pitch, string name = "OneShotTone"` | 319 |
 
 ## `Assets/_Project/Scripts/Presentation/HealthBarView.cs`
 
@@ -21345,9 +31227,9 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `SetLodAllowed` |  | `void` | `bool value` | 73 |
-| `Bootstrap` |  | `void` | — | 120 |
-| `Tick` |  | `bool` | — | 158 |
-| `ApplyBillboard` |  | `void` | `Quaternion cameraRotation` | 199 |
+| `Bootstrap` |  | `void` | — | 126 |
+| `Tick` |  | `bool` | — | 164 |
+| `ApplyBillboard` |  | `void` | `Quaternion cameraRotation` | 205 |
 
 **Propiedades:** `LodAllowed`
 
@@ -21395,17 +31277,18 @@
 | `SpawnExplosion` | static | `void` | `Vector3 position, float radius` | 288 |
 | `SpawnMuzzleBlast` | static | `void` | `Vector3 pos, Vector3 dir, float size, Color? tinte = null` | 296 |
 | `SpawnExplosion` | static | `void` | `Vector3 position, float radius, bool conCrater` | 319 |
-| `MarcarBando` | static | `void` | `Vector3 position, float radius, SP.Combat.TeamId? bando` | 352 |
-| `SpawnMuzzleBlastLite` | static | `void` | `Vector3 pos, Vector3 dir, float size, Color? tinte = null` | 364 |
-| `SpawnShockwaveRing` | static | `void` | `Vector3 center, float radius` | 379 |
-| `SpawnShockwaveRing` | static | `void` | `Vector3 center, Color color, float radioFinal, float duracion, float d` | 388 |
-| `Recycle` |  | `void` | — | 639 |
-| `Contains` |  | `bool` | `ImpactFx fx` | 676 |
-| `ResetIfStale` |  | `void` | — | 681 |
-| `Take` |  | `ImpactFx` | — | 712 |
-| `Release` |  | `void` | `ImpactFx fx` | 745 |
-| `LimpiarTodo` |  | `void` | — | 755 |
-| `RecycleAll` |  | `void` | — | 775 |
+| `SpawnExplosion` | static | `void` | `Vector3 position, float radius, bool conCrater, in EstiloDeExplosion e` | 322 |
+| `MarcarBando` | static | `void` | `Vector3 position, float radius, SP.Combat.TeamId? bando` | 355 |
+| `SpawnMuzzleBlastLite` | static | `void` | `Vector3 pos, Vector3 dir, float size, Color? tinte = null` | 367 |
+| `SpawnShockwaveRing` | static | `void` | `Vector3 center, float radius` | 382 |
+| `SpawnShockwaveRing` | static | `void` | `Vector3 center, Color color, float radioFinal, float duracion, float d` | 391 |
+| `Recycle` |  | `void` | — | 642 |
+| `Contains` |  | `bool` | `ImpactFx fx` | 679 |
+| `ResetIfStale` |  | `void` | — | 684 |
+| `Take` |  | `ImpactFx` | — | 715 |
+| `Release` |  | `void` | `ImpactFx fx` | 748 |
+| `LimpiarTodo` |  | `void` | — | 758 |
+| `RecycleAll` |  | `void` | — | 778 |
 
 **Propiedades:** `Budget`, `ActiveCount`, `ReviveRingsActive`, `Budget`, `ActiveCount`, `TotalCount`
 
@@ -21500,6 +31383,17 @@
 
 **Propiedades:** `Instance`, `GroupedKills`, `Streak`, `LastKillWasPlayer`, `LastKiller`, `SlowMotionActive`
 
+## `Assets/_Project/Scripts/Presentation/LazoDeSonido.cs`
+
+**Tipos:** `class LazoDeSonido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sonando` | static | `int` | `SfxKind tipo` | 25 |
+| `Mantener` | static | `void` | `Transform dueno, SfxKind tipo, float volumen` | 28 |
+
 ## `Assets/_Project/Scripts/Presentation/LightProp.cs`
 
 **Tipos:** `class LightProp`
@@ -21511,6 +31405,19 @@
 | `Knock` |  | `void` | `Vector3 fromDirection` | 26 |
 
 **Propiedades:** `IsKnocked`, `KnockRadius`
+
+## `Assets/_Project/Scripts/Presentation/LimitadorDeMezcla.cs`
+
+**Tipos:** `class LimitadorDeMezcla`, `class Nucleo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PonerEn` | static | `void` | `GameObject oyente` | 15 |
+| `Procesar` |  | `void` | `float[] datos, int canales` | 43 |
+
+**Propiedades:** `Anticipo`
 
 ## `Assets/_Project/Scripts/Presentation/LimpiezaDeDuplicados.cs`
 
@@ -21571,6 +31478,20 @@
 
 **Propiedades:** `Oculto`, `UltimaCantidad`
 
+## `Assets/_Project/Scripts/Presentation/LuzLegible.cs`
+
+**Tipos:** `class LuzLegible`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SacarSondas` | static | `void` | `GameObject unidad` | 37 |
+| `EsDeJuego` | static | `bool` | `string escena` | 42 |
+| `Aplicar` | static | `void` | `Scene escena` | 46 |
+
+**Propiedades:** `SinSondas`
+
 ## `Assets/_Project/Scripts/Presentation/LuzTitilante.cs`
 
 **Tipos:** `class LuzTitilante`
@@ -21583,32 +31504,36 @@
 
 ## `Assets/_Project/Scripts/Presentation/MainMenuController.cs`
 
-**Tipos:** `class MainMenuController`
+**Tipos:** `class MainMenuController`, `class Tarjeta`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `OnConfiguracionesClicked` |  | `void` | — | 101 |
-| `OnContinuarClicked` |  | `void` | — | 159 |
-| `OnPlayClicked` |  | `void` | — | 176 |
-| `TextoDeTarjeta` | static | `string` | `int n` | 201 |
-| `TarjetaJugable` | static | `bool` | `int n` | 202 |
-| `MostrarNiveles` |  | `void` | — | 213 |
-| `TextoDeEstadoDelNivel` |  | `string` | `int n` | 294 |
-| `NivelResaltado` |  | `bool` | `int n` | 295 |
-| `RefrescarProgresoDeNiveles` |  | `void` | — | 297 |
-| `ElegirNivel` |  | `void` | `int n` | 327 |
-| `MostrarEnDesarrollo` |  | `void` | `int n` | 341 |
-| `MostrarDificultad` |  | `void` | — | 391 |
-| `IniciarPartida` |  | `void` | `NivelDificultad nivel` | 469 |
-| `OnTutorialClicked` |  | `void` | — | 478 |
-| `OnTutorialCompletoClicked` |  | `void` | — | 487 |
-| `OnExitClicked` |  | `void` | — | 499 |
-| `OnConfirmExitNo` |  | `void` | — | 524 |
-| `OnConfirmExitYes` |  | `void` | — | 531 |
+| `OnConfiguracionesClicked` |  | `void` | — | 130 |
+| `OnZombiClicked` |  | `void` | — | 228 |
+| `OnContinuarClicked` |  | `void` | — | 248 |
+| `OnPlayClicked` |  | `void` | — | 265 |
+| `TextoDeTarjeta` | static | `string` | `int n` | 328 |
+| `TarjetaJugable` | static | `bool` | `int n` | 333 |
+| `MostrarPaginaDeNiveles` |  | `void` | `int pagina` | 340 |
+| `MostrarNiveles` |  | `void` | — | 366 |
+| `TextoDeEstadoDelNivel` |  | `string` | `int n` | 464 |
+| `NivelResaltado` |  | `bool` | `int n` | 465 |
+| `RefrescarProgresoDeNiveles` |  | `void` | — | 467 |
+| `ElegirNivel` |  | `void` | `int n` | 501 |
+| `MostrarEnDesarrollo` |  | `void` | `int n` | 519 |
+| `MostrarAjustesDeDominio` |  | `void` | — | 576 |
+| `IniciarDominio` |  | `void` | — | 629 |
+| `MostrarDificultad` |  | `void` | — | 642 |
+| `IniciarPartida` |  | `void` | `NivelDificultad nivel` | 723 |
+| `OnTutorialClicked` |  | `void` | — | 732 |
+| `OnTutorialCompletoClicked` |  | `void` | — | 741 |
+| `OnExitClicked` |  | `void` | — | 753 |
+| `OnConfirmExitNo` |  | `void` | — | 779 |
+| `OnConfirmExitYes` |  | `void` | — | 787 |
 
-**Propiedades:** `BotonContinuar`, `BotonConfiguraciones`, `BotonTutorialCompleto`, `PanelNiveles`, `PopupEnDesarrollo`, `UltimoNivelPedido`
+**Propiedades:** `Activo`, `BotonContinuar`, `BotonConfiguraciones`, `BotonTutorialCompleto`, `BotonZombi`, `BotonJugar`, `PanelNiveles`, `PopupEnDesarrollo`, `UltimoNivelPedido`, `CantidadDeTarjetas`, `PaginaDeNiveles`, `PanelDeDominio`
 
 ## `Assets/_Project/Scripts/Presentation/MatorralDeTerreno.cs`
 
@@ -21666,22 +31591,23 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `EnableFogOfWar` |  | `void` | — | 70 |
-| `RepintarPorEquipo` |  | `void` | `bool forzar = false` | 191 |
-| `TickFollow` |  | `bool` | — | 493 |
-| `ApplyFog` |  | `void` | `bool spotted` | 587 |
-| `EnableDirectionMarker` |  | `void` | `int layer, float iconRadius` | 653 |
-| `ConvertirEnTriangulo` |  | `bool` | — | 658 |
-| `ConvertirEnTrianguloAnidado` |  | `bool` | `Color colorInterior` | 708 |
-| `ConvertirEnCirculo` |  | `bool` | — | 777 |
-| `ConvertirEnRombo` |  | `bool` | — | 813 |
-| `ConvertirEnCuadrado` |  | `bool` | — | 859 |
-| `RegistrarVehiculosLibres` | static | `int` | — | 887 |
-| `RegistrarObstaculos` | static | `int` | `Color color, float radius = 2.8f` | 913 |
-| `Spawn` | static | `MinimapIcon` | `Transform target, Color color, int layer, float radius = 1.6f` | 951 |
-| `AsegurarParaVehiculo` | static | `MinimapIcon` | `SP.Vehicles.Vehicle v` | 982 |
-| `ExisteIconoPara` | static | `bool` | `Transform target` | 1003 |
-| `BuscarPorTarget` | static | `MinimapIcon` | `Transform target` | 1024 |
+| `PonerIconoDeTipo` | static | `void` | `Transform unidad, Texture textura` | 74 |
+| `EnableFogOfWar` |  | `void` | — | 90 |
+| `RepintarPorEquipo` |  | `void` | `bool forzar = false` | 211 |
+| `TickFollow` |  | `bool` | — | 513 |
+| `ApplyFog` |  | `void` | `bool spotted` | 607 |
+| `EnableDirectionMarker` |  | `void` | `int layer, float iconRadius` | 674 |
+| `ConvertirEnTriangulo` |  | `bool` | — | 679 |
+| `ConvertirEnTrianguloAnidado` |  | `bool` | `Color colorInterior` | 729 |
+| `ConvertirEnCirculo` |  | `bool` | — | 798 |
+| `ConvertirEnRombo` |  | `bool` | — | 834 |
+| `ConvertirEnCuadrado` |  | `bool` | — | 880 |
+| `RegistrarVehiculosLibres` | static | `int` | — | 908 |
+| `RegistrarObstaculos` | static | `int` | `Color color, float radius = 2.8f` | 934 |
+| `Spawn` | static | `MinimapIcon` | `Transform target, Color color, int layer, float radius = 1.6f` | 972 |
+| `AsegurarParaVehiculo` | static | `MinimapIcon` | `SP.Vehicles.Vehicle v` | 1003 |
+| `ExisteIconoPara` | static | `bool` | `Transform target` | 1024 |
+| `BuscarPorTarget` | static | `MinimapIcon` | `Transform target` | 1045 |
 
 **Propiedades:** `Target`, `FogEnabled`, `SoldadoId`, `CaidoParpadeando`, `IsRendered`, `TargetPosition`, `EsEstatico`, `UltimoRenderizado`, `EsCuadrado`
 
@@ -21708,10 +31634,10 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `PrecargarVictoria` | static | `void` | — | 88 |
-| `TocarVictoria` | static | `void` | `float fadeIn = 6f, float fadeOtros = 4f` | 98 |
-| `DetenerVictoria` | static | `void` | — | 115 |
-| `Tick` | static | `void` | `float dt` | 191 |
+| `PrecargarVictoria` | static | `void` | — | 91 |
+| `TocarVictoria` | static | `void` | `float fadeIn = 6f, float fadeOtros = 4f` | 101 |
+| `DetenerVictoria` | static | `void` | — | 118 |
+| `Tick` | static | `void` | `float dt` | 194 |
 
 **Propiedades:** `GananciaLucha`, `Atenuacion`, `VictoriaSonando`, `VictoriaLista`, `VictoriaGenerando`, `VolumenVictoria`, `VictoriaReproduciendo`, `VolumenDeLoops`, `FactorOtros`
 
@@ -21724,8 +31650,8 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Flash` | static | `void` | `Vector3 position, Color color, float intensity = 9f, float range = 14f` | 43 |
-| `Flash` |  | `void` | `Vector3 position, Color color, float intensity, float range, float sec` | 94 |
-| `ForceOff` |  | `void` | — | 113 |
+| `Flash` |  | `void` | `Vector3 position, Color color, float intensity, float range, float sec` | 95 |
+| `ForceOff` |  | `void` | — | 114 |
 
 **Propiedades:** `TotalCount`, `ActiveCount`, `IsOn`, `OffAt`
 
@@ -21739,7 +31665,7 @@
 |---|---|---|---|---|
 | `Crear` | static | `ObjectiveArrowIndicator` | — | 15 |
 | `Actualizar` |  | `void` | `Vector3 origenJugador, Vector3 objetivo` | 37 |
-| `Ocultar` |  | `void` | — | 68 |
+| `Ocultar` |  | `void` | — | 71 |
 
 ## `Assets/_Project/Scripts/Presentation/ObjectiveDiamondMarker.cs`
 
@@ -21759,16 +31685,17 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Tick` | static | `void` | `float dt` | 49 |
-| `ConfigurarVida` |  | `void` | `int vida` | 65 |
-| `ConfigurarIndestructible` |  | `void` | — | 67 |
-| `ConfigurarExplosivo` |  | `void` | `float radio, int dano, float demora = 2.5f` | 70 |
-| `ConfigurarSinNavMesh` |  | `void` | — | 78 |
-| `ConfigurarSinRegistro` |  | `void` | — | 84 |
-| `ConfigurarSoloExplosiones` |  | `void` | — | 155 |
-| `TakeDamage` |  | `void` | `int amount, Vector3? desde = null` | 157 |
-| `Demoler` |  | `void` | `Vector3? desde = null, float fuerza = 9f` | 182 |
-| `AdornosQueOcultaria` |  | `int` | `Bounds tapa, bool legacy, List<Renderer> salida` | 308 |
+| `Tick` | static | `void` | `float dt` | 50 |
+| `ConfigurarVida` |  | `void` | `int vida` | 66 |
+| `ConfigurarIndestructible` |  | `void` | — | 68 |
+| `ConfigurarExplosivo` |  | `void` | `float radio, int dano, float demora = 2.5f` | 71 |
+| `ConfigurarSinNavMesh` |  | `void` | — | 79 |
+| `ConfigurarSinRegistro` |  | `void` | — | 85 |
+| `ConfigurarSoloExplosiones` |  | `void` | — | 156 |
+| `TakeDamage` |  | `void` | `int amount, Vector3? desde = null` | 158 |
+| `Demoler` |  | `void` | `Vector3? desde = null, float fuerza = 9f` | 184 |
+| `EstabaEnLaMalla` | static | `bool` | `Collider c` | 275 |
+| `AdornosQueOcultaria` |  | `int` | `Bounds tapa, bool legacy, List<Renderer> salida` | 320 |
 
 **Propiedades:** `EsExplosivo`, `EstaEncendido`, `SinNavMesh`, `SinRegistro`, `MaxHealth`, `EsDestruible`, `CurrentHealth`, `IsCollapsed`, `Stage`, `SoloExplosiones`, `ContagiosVegetales`
 
@@ -21843,7 +31770,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Animar` | static | `IEnumerator` | `GameObject panel, List<EstadisticasDeMision.Fila> filas, Text statsVie` | 31 |
+| `Animar` | static | `IEnumerator` | `GameObject panel, List<EstadisticasDeMision.Fila> filas, Text statsVie` | 32 |
 
 **Propiedades:** `Animando`, `FilasMostradas`, `AlfaDeFondoUltimo`, `TituloMostrado`
 
@@ -21881,24 +31808,24 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Bind` |  | `void` | `GameObject pause, GameObject settings` | 49 |
-| `ShowPause` |  | `void` | — | 368 |
-| `RefrescarBotonesDeGuardado` |  | `void` | — | 446 |
-| `OnGuardarClicked` |  | `void` | — | 463 |
-| `OnCargarClicked` |  | `void` | — | 472 |
-| `OnContinueClicked` |  | `void` | — | 483 |
-| `OnSettingsClicked` |  | `void` | — | 505 |
-| `OnSettingsBackClicked` |  | `void` | — | 519 |
-| `ToggleControlsOverlay` |  | `void` | — | 551 |
-| `OnControlsClicked` |  | `void` | — | 561 |
-| `OnControlsBackClicked` |  | `void` | — | 570 |
-| `OnRebindClicked` |  | `void` | — | 579 |
-| `OnRebindBackClicked` |  | `void` | — | 591 |
-| `OnRebindResetClicked` |  | `void` | — | 599 |
-| `OnMenuClicked` |  | `void` | — | 612 |
-| `OnConfirmExitNo` |  | `void` | — | 621 |
-| `OnConfirmExitYes` |  | `void` | — | 629 |
+| `ShowPause` |  | `void` | — | 382 |
+| `RefrescarBotonesDeGuardado` |  | `void` | — | 460 |
+| `OnGuardarClicked` |  | `void` | — | 477 |
+| `OnCargarClicked` |  | `void` | — | 486 |
+| `OnContinueClicked` |  | `void` | — | 497 |
+| `OnSettingsClicked` |  | `void` | — | 519 |
+| `OnSettingsBackClicked` |  | `void` | — | 533 |
+| `ToggleControlsOverlay` |  | `void` | — | 565 |
+| `OnControlsClicked` |  | `void` | — | 575 |
+| `OnControlsBackClicked` |  | `void` | — | 584 |
+| `OnRebindClicked` |  | `void` | — | 593 |
+| `OnRebindBackClicked` |  | `void` | — | 605 |
+| `OnRebindResetClicked` |  | `void` | — | 613 |
+| `OnMenuClicked` |  | `void` | — | 626 |
+| `OnConfirmExitNo` |  | `void` | — | 636 |
+| `OnConfirmExitYes` |  | `void` | — | 644 |
 
-**Propiedades:** `IsPaused`, `BotonGuardar`, `BotonCargar`, `TextoDeLaNota`, `IsControlsOverlayOpen`
+**Propiedades:** `IsPaused`, `Activo`, `BotonGuardar`, `BotonCargar`, `TextoDeLaNota`, `IsControlsOverlayOpen`
 
 ## `Assets/_Project/Scripts/Presentation/PisoInteractableHighlight.cs`
 
@@ -21947,13 +31874,13 @@
 
 ## `Assets/_Project/Scripts/Presentation/PrecalentadoDeCombate.cs`
 
-**Tipos:** `class PrecalentadoDeCombate`
+**Tipos:** `class PrecalentadoDeCombate`, `class Anfitrion`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Ejecutar` | static | `void` | — | 17 |
+| `Ejecutar` | static | `void` | — | 23 |
 
 **Propiedades:** `Hecho`, `Resumen`
 
@@ -22007,11 +31934,12 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `FaseDe` | static | `Fase?` | `Soldier s` | 48 |
-| `FaseEn` | static | `Fase` | `float t, float espera` | 51 |
-| `AplicaEn` | static | `bool` | `string escena` | 98 |
-| `Registrar` | static | `void` | `Soldier s, GameObject arma = null` | 127 |
-| `Tick` | static | `void` | `float dt` | 145 |
+| `FaseDe` | static | `Fase?` | `Soldier s` | 49 |
+| `FaseEn` | static | `Fase` | `float t, float espera` | 52 |
+| `AplicaEn` | static | `bool` | `string escena` | 99 |
+| `Registrar` | static | `void` | `Soldier s, GameObject arma = null` | 128 |
+| `Tick` | static | `void` | `float dt` | 146 |
+| `Disolver` | static | `void` | `Soldier s` | 249 |
 
 **Propiedades:** `Retirados`, `Desintegrados`, `CubosLanzados`, `UltimosCubos`, `Cancelados`, `EnCurso`, `Pendientes`, `PolvosAlCaer`, `ArmasSoltadas`
 
@@ -22027,21 +31955,23 @@
 | `Tick` |  | `bool` | — | 49 |
 | `ApplyBillboard` |  | `void` | `Quaternion cameraRotation` | 61 |
 | `Construir` | static | `RevivePromptView` | `Transform unidad` | 70 |
-| `RegistrarTodas` | static | `int` | — | 128 |
+| `Registrar` | static | `void` | `Soldier s` | 128 |
+| `RegistrarTodas` | static | `int` | — | 130 |
 
 **Propiedades:** `IsVisible`
 
 ## `Assets/_Project/Scripts/Presentation/RoleIconFactory.cs`
 
-**Tipos:** `class RoleIconFactory`
+**Tipos:** `enum IconoDeEnemigo`, `class RoleIconFactory`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `For` | static | `Sprite` | `RoleType role` | 21 |
-| `WorldIconTexture` | static | `Texture2D` | `RoleType role` | 50 |
-| `WorldIconTextureForWeapon` | static | `Texture2D` | `WeaponKind kind` | 76 |
+| `For` | static | `Sprite` | `RoleType role` | 23 |
+| `WorldIconTexture` | static | `Texture2D` | `RoleType role` | 52 |
+| `WorldIconTextureForWeapon` | static | `Texture2D` | `WeaponKind kind` | 78 |
+| `WorldIconTextureForEnemy` | static | `Texture2D` | `IconoDeEnemigo tipo` | 96 |
 
 ## `Assets/_Project/Scripts/Presentation/RomboVisibilidad.cs`
 
@@ -22068,10 +31998,14 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `RegistrarOrigen` | static | `void` | `int saltar = 2` | 26 |
-| `Create` | static | `Material` | `Color color` | 91 |
-| `CreateLinea` | static | `Material` | `Color color` | 125 |
-| `CreateShared` | static | `Material` | — | 140 |
-| `LiberarDe` | static | `void` | `Component raiz` | 144 |
+| `LeerColor` | static | `Color` | `Material m, Color porDefecto` | 99 |
+| `PonerColor` | static | `void` | `Material m, Color color` | 106 |
+| `Compartido` | static | `Material` | `Color color` | 119 |
+| `EsCompartido` | static | `bool` | `Material m` | 128 |
+| `Create` | static | `Material` | `Color color` | 130 |
+| `CreateLinea` | static | `Material` | `Color color` | 164 |
+| `CreateShared` | static | `Material` | — | 179 |
+| `LiberarDe` | static | `void` | `Component raiz` | 183 |
 
 ## `Assets/_Project/Scripts/Presentation/SafeMaterialTint.cs`
 
@@ -22117,6 +32051,18 @@
 | `FlashAcknowledge` |  | `void` | — | 95 |
 
 **Propiedades:** `SpawnCount`
+
+## `Assets/_Project/Scripts/Presentation/SenaleticaDeNivel.cs`
+
+**Tipos:** `class SenaleticaDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Objetivo` | static | `bool` | `out Vector3 punto` | 40 |
+| `PosicionDeBaliza` | static | `Vector3` | `Vector3 objetivo` | 65 |
+| `CrearBaliza` | static | `GameObject` | — | 67 |
 
 ## `Assets/_Project/Scripts/Presentation/SfxSintetico.Faro.cs`
 
@@ -22262,6 +32208,16 @@
 | `Desenfundar` | static | `AudioClip` | `WeaponKind arma` | 432 |
 | `GatilloVacio` | static | `AudioClip` | `WeaponKind arma` | 450 |
 
+## `Assets/_Project/Scripts/Presentation/SfxSinteticoDeCampo.cs`
+
+**Tipos:** `class SfxSinteticoDeCampo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Generar` | static | `AudioClip` | `SfxKind kind` | 12 |
+
 ## `Assets/_Project/Scripts/Presentation/ShapeMarkerFx.cs`
 
 **Tipos:** `class ShapeMarkerFx`, `class LiberarMaterialClonado`
@@ -22290,6 +32246,12 @@
 
 **Tipos:** `class SoldierAnimatorDriver`
 
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `SostenerApunte` |  | `void` | — | 259 |
+
 **Propiedades:** `PesoCapaDisparoActual`, `AlturaMinimaDeApoyo`, `DesfaseDelModelo`
 
 ## `Assets/_Project/Scripts/Presentation/SoldierGrenadeAnim.cs`
@@ -22313,6 +32275,15 @@
 ## `Assets/_Project/Scripts/Presentation/SombrasDeLuces.cs`
 
 **Tipos:** `class SombrasDeLuces`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Atenuar` | static | `void` | `Light l` | 44 |
+| `EsFarol` | static | `bool` | `Light l` | 94 |
+| `LimitarFaroles` | static | `void` | `List<Light> lista, Vector3 foco, int tope` | 97 |
+| `FocoDe` | static | `Vector3` | `Transform cam` | 107 |
 
 **Propiedades:** `LucesAtenuadas`, `SolesGestionados`
 
@@ -22352,12 +32323,13 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Obtener` | static | `Sprite` | `string nombre` | 17 |
-| `Precargar` | static | `int` | — | 32 |
-| `LimpiarTodo` | static | `void` | — | 59 |
-| `Precalentar` | static | `void` | — | 67 |
-| `Lanzar` | static | `SpriteFx` | `string sprite, Vector3 pos, Color color, float tam0, float tam1, float` | 102 |
-| `Explosion` | static | `int` | `Vector3 pos, float radio` | 166 |
-| `Golpe` | static | `void` | `Vector3 pos, Color color, float tam` | 197 |
+| `PrecargarPorPasos` | static | `IEnumerable<bool>` | — | 32 |
+| `LimpiarTodo` | static | `void` | — | 57 |
+| `Precalentar` | static | `void` | — | 65 |
+| `Lanzar` | static | `SpriteFx` | `string sprite, Vector3 pos, Color color, float tam0, float tam1, float` | 100 |
+| `Explosion` | static | `int` | `Vector3 pos, float radio` | 163 |
+| `Explosion` | static | `int` | `Vector3 pos, float radio, in EstiloDeExplosion e` | 166 |
+| `Golpe` | static | `void` | `Vector3 pos, Color color, float tam` | 201 |
 
 **Propiedades:** `Activos`, `Lanzados`
 
@@ -22369,7 +32341,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Apuntar` | static | `void` | `Soldier aliado` | 52 |
+| `Apuntar` | static | `void` | `Soldier aliado` | 49 |
 
 ## `Assets/_Project/Scripts/Presentation/Subtitulos.cs`
 
@@ -22383,10 +32355,11 @@
 | `PonerTamano` | static | `void` | `Tam t` | 35 |
 | `SiguienteTamano` | static | `void` | — | 41 |
 | `TextoDeTamano` | static | `string` | — | 42 |
-| `Etiqueta` | static | `string` | `string nombreDeClip` | 51 |
-| `Lado` | static | `string` | `Vector3 oyente, float yawGrados, Vector3 fuente` | 66 |
-| `Describir` | static | `string` | `string nombreDeClip, Vector3 oyente, float yawGrados, Vector3 fuente` | 75 |
-| `Anunciar` | static | `void` | `AudioClip clip, Vector3 posicion` | 85 |
+| `AvisoDeCombate` | static | `string` | `string texto` | 46 |
+| `Etiqueta` | static | `string` | `string nombreDeClip` | 54 |
+| `Lado` | static | `string` | `Vector3 oyente, float yawGrados, Vector3 fuente` | 69 |
+| `Describir` | static | `string` | `string nombreDeClip, Vector3 oyente, float yawGrados, Vector3 fuente` | 78 |
+| `Anunciar` | static | `void` | `AudioClip clip, Vector3 posicion` | 88 |
 
 **Propiedades:** `Activos`, `Tamano`, `Escala`, `Emitidos`
 
@@ -22475,7 +32448,8 @@
 | `Tick` |  | `bool` | `bool enRts` | 83 |
 | `ApplyBillboard` |  | `void` | `Quaternion cameraRotation` | 137 |
 | `Construir` | static | `UnitLabelView` | `Transform unidad` | 158 |
-| `RegistrarTodas` | static | `int` | — | 224 |
+| `Registrar` | static | `void` | `Transform unidad` | 226 |
+| `RegistrarTodas` | static | `int` | — | 228 |
 
 **Propiedades:** `CurrentText`, `IsVisible`
 
@@ -22490,8 +32464,10 @@
 | `ReiniciarActivo` | static | `void` | — | 97 |
 | `EnRts` | static | `bool` | — | 115 |
 | `AlturaRomboAliado` | static | `float` | — | 120 |
+| `EsMarcador` | static | `bool` | `Renderer r, Transform duenio` | 167 |
+| `PonerIcono` |  | `void` | `Texture textura` | 177 |
 
-**Propiedades:** `EscalaActual`, `MarcadorVisible`, `SiempreEncima`
+**Propiedades:** `EscalaActual`, `MarcadorVisible`, `SiempreEncima`, `IconoActual`
 
 ## `Assets/_Project/Scripts/Presentation/VehicleFxReactor.cs`
 
@@ -22502,7 +32478,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Bootstrap` |  | `void` | — | 33 |
-| `Begin` |  | `void` | `Vector3 origin` | 204 |
+| `Begin` |  | `void` | `Vector3 origin` | 206 |
 
 ## `Assets/_Project/Scripts/Presentation/VehicleMountIndicator.cs`
 
@@ -22536,13 +32512,1585 @@
 | `Unregister` | static | `void` | `UnitLabelView v` | 56 |
 | `Register` | static | `void` | `RevivePromptView v` | 58 |
 | `Unregister` | static | `void` | `RevivePromptView v` | 59 |
-| `Tick` |  | `void` | — | 148 |
-| `Revelar` | static | `void` | `Soldier s, float segundos` | 331 |
-| `EstaReveladoTemporal` | static | `bool` | `int id` | 336 |
-| `EnsurePopulated` | static | `void` | — | 361 |
-| `Clear` | static | `void` | — | 378 |
+| `Tick` |  | `void` | — | 154 |
+| `Revelar` | static | `void` | `Soldier s, float segundos` | 347 |
+| `EstaReveladoTemporal` | static | `bool` | `int id` | 352 |
+| `EnsurePopulated` | static | `void` | — | 377 |
+| `Clear` | static | `void` | — | 394 |
 
 **Propiedades:** `MinimapIcons`, `RegisteredCount`, `VisibleCount`, `CulledCount`, `IsDrivingUpdates`
+
+## `Assets/_Project/Scripts/Red/Campana/CampanaEnRed.cs`
+
+**Tipos:** `class CampanaEnRed`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Partida` | static | `int` | `int i` | 39 |
+| `Siguiente` | static | `int` | `int partida` | 40 |
+| `EsClasica` | static | `bool` | `int partida` | 41 |
+| `EsSupervivencia` | static | `bool` | `int partida` | 44 |
+| `Preparar` | static | `void` | `int partida` | 46 |
+| `MapaDeRts` | static | `int` | `int partida` | 51 |
+| `EsDuelo` | static | `bool` | `int partida` | 52 |
+| `EsModo` | static | `bool` | `int partida` | 53 |
+| `Mision` | static | `MisionDeActo` | `int partida` | 54 |
+| `EsSalNegra` | static | `bool` | `int partida` | 56 |
+| `Valida` | static | `bool` | `int partida` | 57 |
+| `Titulo` | static | `string` | `int partida` | 58 |
+| `Escena` | static | `string` | `int partida` | 59 |
+| `EsDeOtroJugador` | static | `bool` | `Soldier s` | 65 |
+
+**Propiedades:** `Cantidad`, `EnCurso`, `SoyInvitado`
+
+## `Assets/_Project/Scripts/Red/Campana/CatalogoDeEscena.cs`
+
+**Tipos:** `class CatalogoDeEscena`, `class Objeto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ClaveDe` |  | `int` | `Transform t` | 81 |
+| `Buscar` |  | `Transform` | `int clave` | 82 |
+| `Cambios` |  | `byte[]` | `bool todo, float ahora` | 85 |
+| `Aplicar` |  | `void` | `BinaryReader r` | 123 |
+| `Huella` |  | `ulong` | — | 146 |
+| `Escribir` | static | `void` | `BinaryWriter w, Vector3 v` | 158 |
+| `LeerVector` | static | `Vector3` | `BinaryReader r` | 159 |
+
+**Propiedades:** `Cantidad`, `Aplicados`, `SinPar`
+
+## `Assets/_Project/Scripts/Red/Campana/CoopDeCampana.Anfitrion.cs`
+
+**Tipos:** `class CoopDeCampana`, `class Invitado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ObjetivoActual` | static | `bool` | `out string texto, out Vector3 punto` | 533 |
+
+## `Assets/_Project/Scripts/Red/Campana/CoopDeCampana.Invitado.cs`
+
+**Tipos:** `class CoopDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PedirGranada` | static | `void` | `Vector3 origen, Vector3 v, Soldier dueno` | 42 |
+| `PedirRevivir` | static | `bool` | `Soldier caido` | 53 |
+| `GolpeEnRed` | static | `bool` | `int tirador, Soldier blanco, int dano, bool mortal` | 62 |
+
+**Propiedades:** `MiSoldado`, `TextoDelObjetivo`, `PuntoDelObjetivo`, `Copiando`, `ResultadoRecibido`
+
+## `Assets/_Project/Scripts/Red/Campana/CoopDeCampana.Ordenes.cs`
+
+**Tipos:** `class CoopDeCampana`, `enum Orden`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `OrdenEnRed` | static | `bool` | `Soldier s, Orden que, Vector3 punto = default, Component blanco = null` | 30 |
+| `OrdenEnRed` | static | `bool` | `Vehicle v, Vector3? punto` | 53 |
+
+**Propiedades:** `OrdenesPedidas`, `EstadosDeModo`
+
+## `Assets/_Project/Scripts/Red/Campana/CoopDeCampana.Vehiculos.cs`
+
+**Tipos:** `class CoopDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AsientoEnRed` | static | `bool` | `Vehicle v, Soldier s, VehicleSeatRole? rol, bool bajar` | 28 |
+
+**Propiedades:** `MiVehiculo`, `MiAsiento`, `CanonazosPedidos`
+
+## `Assets/_Project/Scripts/Red/Campana/CoopDeCampana.cs`
+
+**Tipos:** `class CoopDeCampana`, `enum E`, `enum P`, `enum F`, `class Cuerpo`, `class Tarde`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `CoopDeCampana` | — | 101 |
+| `Armar` | static | `CoopDeCampana` | `SesionEnRed sesion` | 114 |
+| `AbrirEscena` |  | `void` | `Scene escena` | 130 |
+| `Cuadro` |  | `void` | `float dt` | 131 |
+| `Desarmar` |  | `void` | — | 138 |
+| `Muestra` |  | `void` | `System.Text.StringBuilder a, long ms` | 201 |
+| `NumeroDe` | static | `int` | `Soldier s` | 269 |
+| `NumeroDe` | static | `int` | `Vehicle v` | 270 |
+| `VehiculoDe` | static | `Vehicle` | `int numero` | 271 |
+| `SoldadoDe` | static | `Soldier` | `int numero` | 272 |
+
+**Propiedades:** `Salud`, `ClipActual`, `Activo`, `UltimoMotivo`, `Red`, `Catalogo`, `CuerposReplicados`, `BytesMandados`, `FotosMandadas`, `FotosRecibidas`, `RetrasoMaximo`, `TirosPedidos`, `TirosRechazados`, `Correcciones`, `Jugando`, `Poblacion`, `CargaActual`
+
+## `Assets/_Project/Scripts/Red/ITransporte.cs`
+
+**Tipos:** `enum TipoDePaquete`, `struct Paquete`, `interface ITransporte`, `interface IServicioDeSalas`, `class CodigoDeSala`, `class Salas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Nuevo` | static | `string` | `System.Random azar` | 39 |
+| `Normalizar` | static | `string` | `string s` | 46 |
+
+**Propiedades:** `Servicio`
+
+## `Assets/_Project/Scripts/Red/Campana/ModoEnRed.cs`
+
+**Tipos:** `interface IModoEnRed`, `class ModoEnRed`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Registrar` | static | `void` | `IModoEnRed m` | 23 |
+| `Quitar` | static | `void` | `IModoEnRed m` | 24 |
+| `Pedir` | static | `void` | `Action<BinaryWriter> que` | 30 |
+| `Avisar` | static | `void` | `Action<BinaryWriter> que` | 31 |
+
+**Propiedades:** `Actual`
+
+## `Assets/_Project/Scripts/Red/RedSimulada.cs`
+
+**Tipos:** `class RedSimulada`, `class Sala`, `class EnViaje`, `class Extremo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` |  | `ITransporte` | — | 37 |
+| `Unirse` |  | `ITransporte` | `string codigo` | 46 |
+| `Avanzar` |  | `void` | `float dt` | 60 |
+| `Paso` |  | `void` | `float dt` | 102 |
+| `Enviar` |  | `void` | `int par, byte[] datos, bool fiable` | 104 |
+| `TryRecibir` |  | `bool` | `out Paquete p` | 113 |
+| `Expulsar` |  | `void` | `int par` | 120 |
+| `Cerrar` |  | `void` | — | 127 |
+
+**Propiedades:** `Ahora`, `Perdidos`, `BytesDelAnfitrion`, `BytesDeClientes`, `EsSimulado`, `EsAnfitrion`, `Codigo`
+
+## `Assets/_Project/Scripts/Red/Sesion.cs`
+
+**Tipos:** `class Sesion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Abrir` | static | `void` | `ISesion sesion` | 13 |
+| `Cerrar` | static | `void` | — | 20 |
+| `Reiniciar` | static | `void` | — | 28 |
+
+**Propiedades:** `Actual`, `EnRed`, `TengoAutoridad`, `JugadorLocal`, `Red`
+
+## `Assets/_Project/Scripts/Red/SesionEnRed.cs`
+
+**Tipos:** `enum EstadoDeSala`, `class SesionEnRed`, `enum M`, `class Puesto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsRemoto` |  | `bool` | `int jugador` | 75 |
+| `EnviarComando` |  | `void` | `int jugador, in ComandoDeJugador comando` | 78 |
+| `TryComando` |  | `bool` | `int jugador, out ComandoDeJugador comando` | 89 |
+| `Aplicado` |  | `uint` | `int jugador` | 105 |
+| `TryEnviado` |  | `bool` | `uint n, out ComandoDeJugador comando` | 108 |
+| `Elegir` |  | `void` | `int capitulo` | 115 |
+| `Empezar` |  | `void` | `int capitulo, int semilla` | 122 |
+| `EnviarEstado` |  | `void` | `byte[] estado` | 129 |
+| `EnviarEvento` |  | `void` | `byte[] evento, bool fiable = true` | 141 |
+| `EnviarPedido` |  | `void` | `byte[] pedido, bool fiable` | 147 |
+| `Cerrar` |  | `void` | `string motivo = "Saliste de la sala"` | 152 |
+| `Paso` |  | `void` | `float dt` | 164 |
+| `Escribir` | static | `void` | `BinaryWriter w, in ComandoDeJugador c` | 360 |
+| `LeerComando` | static | `ComandoDeJugador` | `BinaryReader r` | 369 |
+
+**Propiedades:** `Estado`, `EsAnfitrion`, `Codigo`, `Motivo`, `JugadorLocal`, `Capitulo`, `Semilla`, `EntroEnPartida`, `UltimoEstado`, `NumeroDelUltimoEstado`, `EnRed`, `TengoAutoridad`, `Personas`, `UltimoEnviado`, `UltimaFotoEnviada`, `Confirmado`
+
+## `Assets/_Project/Scripts/Red/SesionLocal.cs`
+
+**Tipos:** `class SesionLocal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsRemoto` |  | `bool` | `int jugador` | 12 |
+| `EnviarComando` |  | `void` | `int jugador, in ComandoDeJugador comando` | 14 |
+| `TryComando` |  | `bool` | `int jugador, out ComandoDeJugador comando` | 20 |
+
+**Propiedades:** `EnRed`, `TengoAutoridad`, `JugadorLocal`
+
+## `Assets/_Project/Scripts/Red/Fusion/TransporteFusion.cs`
+
+**Tipos:** `class SalasFusion`, `class TransporteFusion`, `class Canal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` |  | `ITransporte` | — | 16 |
+| `Unirse` |  | `ITransporte` | `string codigo` | 17 |
+| `Abrir` | static | `TransporteFusion` | `GameMode modo, string codigo` | 34 |
+| `Enviar` |  | `void` | `int par, byte[] datos, bool fiable` | 114 |
+| `Paso` |  | `void` | `float dt` | 126 |
+| `TryRecibir` |  | `bool` | `out Paquete p` | 191 |
+| `Expulsar` |  | `void` | `int par` | 198 |
+| `Cerrar` |  | `void` | — | 200 |
+| `OnPlayerJoined` |  | `void` | `NetworkRunner r, PlayerRef player` | 209 |
+| `OnPlayerLeft` |  | `void` | `NetworkRunner r, PlayerRef player` | 216 |
+| `OnReliableDataReceived` |  | `void` | `NetworkRunner r, PlayerRef player, ReliableKey key, ArraySegment<byte>` | 223 |
+| `OnShutdown` |  | `void` | `NetworkRunner r, ShutdownReason reason` | 230 |
+| `OnDisconnectedFromServer` |  | `void` | `NetworkRunner r, NetDisconnectReason reason` | 236 |
+| `OnConnectFailed` |  | `void` | `NetworkRunner r, NetAddress remoteAddress, NetConnectFailedReason reas` | 237 |
+| `OnConnectedToServer` |  | `void` | `NetworkRunner r` | 238 |
+| `OnConnectRequest` |  | `void` | `NetworkRunner r, NetworkRunnerCallbackArgs.ConnectRequest request, byt` | 239 |
+| `OnCustomAuthenticationResponse` |  | `void` | `NetworkRunner r, Dictionary<string, object> data` | 240 |
+| `OnHostMigration` |  | `void` | `NetworkRunner r, HostMigrationToken token` | 241 |
+| `OnInput` |  | `void` | `NetworkRunner r, NetworkInput input` | 242 |
+| `OnInputMissing` |  | `void` | `NetworkRunner r, PlayerRef player, NetworkInput input` | 243 |
+| `OnObjectEnterAOI` |  | `void` | `NetworkRunner r, NetworkObject obj, PlayerRef player` | 244 |
+| `OnObjectExitAOI` |  | `void` | `NetworkRunner r, NetworkObject obj, PlayerRef player` | 245 |
+| `OnReliableDataProgress` |  | `void` | `NetworkRunner r, PlayerRef player, ReliableKey key, float progress` | 246 |
+| `OnSceneLoadDone` |  | `void` | `NetworkRunner r` | 247 |
+| `OnSceneLoadStart` |  | `void` | `NetworkRunner r` | 248 |
+| `OnSessionListUpdated` |  | `void` | `NetworkRunner r, List<SessionInfo> sessionList` | 249 |
+| `OnUserSimulationMessage` |  | `void` | `NetworkRunner r, SimulationMessagePtr message` | 250 |
+
+**Propiedades:** `EsSimulado`, `EsAnfitrion`, `Codigo`, `Ultimo`, `SinCola`, `Tirados`, `Confirmados`, `Bytes`, `Demora`
+
+## `Assets/_Project/Scripts/Red/TransporteLocal.cs`
+
+**Tipos:** `class SalasLocales`, `class TransporteLocal`, `enum T`, `class Enlace`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` |  | `ITransporte` | — | 18 |
+| `Unirse` |  | `ITransporte` | `string codigo` | 19 |
+| `Anfitrion` | static | `TransporteLocal` | `int puerto, string codigo` | 44 |
+| `Cliente` | static | `TransporteLocal` | `int puerto, string codigo` | 52 |
+| `Paso` |  | `void` | `float dt` | 69 |
+| `Enviar` |  | `void` | `int par, byte[] datos, bool fiable` | 154 |
+| `TryRecibir` |  | `bool` | `out Paquete paquete` | 161 |
+| `Expulsar` |  | `void` | `int par` | 168 |
+| `Cerrar` |  | `void` | — | 174 |
+
+**Propiedades:** `EsSimulado`, `EsAnfitrion`, `Codigo`
+
+## `Assets/_Project/Scripts/Rts/Editor/BuilderRts.cs`
+
+**Tipos:** `class BuilderRts`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 18 |
+| `Asignar` | static | `void` | `RtsDirector d` | 30 |
+| `Jugar` | static | `void` | — | 38 |
+
+## `Assets/_Project/Scripts/Rts/MenuRts.cs`
+
+**Tipos:** `class MenuRts`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Agregar` | static | `Button` | `Transform raiz, Button jugar` | 12 |
+| `Abrir` | static | `GameObject` | `Transform raiz, Button modelo` | 43 |
+
+## `Assets/_Project/Scripts/Rts/RtsAuto.cs`
+
+**Tipos:** `class RtsAuto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Configurar` |  | `void` | `RtsDirector director, string[] args` | 37 |
+
+## `Assets/_Project/Scripts/Rts/RtsCatalogo.cs`
+
+**Tipos:** `enum TipoDeUnidad`, `enum TipoDeEdificio`, `enum Mejora`, `enum TipoDeRecurso`, `struct Costo`, `class FichaDeUnidad`, `class FichaDeEdificio`, `class FichaDeMejora`, `class RtsCatalogo`, `class RtsBando`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ToString` |  | `string` | — | 26 |
+| `ProductorDe` | static | `TipoDeEdificio` | `FamiliaDeTropa f` | 77 |
+| `De` | static | `TipoDeUnidad` | `ClaseDeTropa tipo` | 106 |
+| `FamiliaDe` | static | `FamiliaDeTropa` | `FichaDeUnidad f` | 108 |
+| `De` | static | `FichaDeUnidad` | `TipoDeUnidad t` | 133 |
+| `De` | static | `FichaDeEdificio` | `TipoDeEdificio t` | 134 |
+| `De` | static | `FichaDeMejora` | `Mejora m` | 135 |
+| `Alcanza` |  | `bool` | `Costo c` | 157 |
+| `Cobrar` |  | `bool` | `Costo c` | 158 |
+| `Devolver` |  | `void` | `Costo c` | 164 |
+| `Ingresar` |  | `void` | `TipoDeRecurso tipo, int cantidad` | 165 |
+| `Tiene` |  | `bool` | `Mejora m` | 176 |
+| `PuedeInvestigar` |  | `bool` | `Mejora m, System.Func<TipoDeEdificio, bool> tiene` | 177 |
+
+**Propiedades:** `Vehiculo`, `FactorDeDano`, `FactorDeBlindaje`, `FactorDeVision`, `Carga`
+
+## `Assets/_Project/Scripts/Rts/RtsControles.cs`
+
+**Tipos:** `enum ModoDeClic`, `struct Comando`, `class RtsControles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `RtsDirector director` | 42 |
+| `Encuadrar` |  | `void` | — | 67 |
+| `Seleccionar` |  | `void` | `IEnumerable<RtsUnidad> unidades, bool sumar = false` | 119 |
+| `SeleccionarEdificio` |  | `void` | `RtsEdificio e` | 128 |
+| `EnPantalla` |  | `Vector2` | `Vector3 mundo` | 136 |
+| `SeleccionarRecuadro` |  | `int` | `Vector2 a, Vector2 b, bool sumar = false` | 143 |
+| `EntidadEn` |  | `RtsEntidad` | `Vector2 pantalla` | 158 |
+| `Suelo` |  | `bool` | `Vector2 pantalla, out Vector3 punto` | 175 |
+| `GuardarGrupo` |  | `void` | `int n` | 184 |
+| `SeleccionarGrupo` |  | `void` | `int n, bool sumar = false` | 186 |
+| `SeleccionarEjercito` |  | `void` | — | 194 |
+| `SeleccionarObreroLibre` |  | `void` | — | 196 |
+| `CambiarModo` |  | `void` | `ModoDeClic m` | 205 |
+| `Cancelar` |  | `void` | — | 211 |
+| `ElegirObra` |  | `void` | `TipoDeEdificio t` | 216 |
+| `Colocar` |  | `bool` | `Vector3 p, bool seguir = false` | 231 |
+| `OrdenEn` |  | `void` | `Vector3 punto, RtsEntidad debajo, RtsYacimiento veta` | 242 |
+| `VetaEn` |  | `RtsYacimiento` | `Vector3 p` | 264 |
+| `Comandos` |  | `List<Comando>` | — | 273 |
+| `PaginaDe` |  | `FamiliaDeTropa` | `TipoDeEdificio t` | 291 |
+| `Entrena` | static | `bool` | `TipoDeEdificio t, FamiliaDeTropa f` | 292 |
+| `Paginas` | static | `int` | `TipoDeEdificio t` | 297 |
+| `PasarPagina` |  | `void` | `TipoDeEdificio t` | 313 |
+| `Pausar` |  | `void` | `bool si` | 378 |
+| `AlternarArbol` |  | `void` | — | 384 |
+
+**Propiedades:** `Director`, `Camara`, `Hud`, `Edificio`, `Modo`, `Obra`, `Pausado`, `Arbol`
+
+## `Assets/_Project/Scripts/Rts/RtsDirector.Red.cs`
+
+**Tipos:** `class RtsDirector`, `enum C`, `struct Golpe`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `LadoDe` | static | `TeamId` | `int jugador` | 20 |
+| `Molde` |  | `GameObject` | `TeamId bando, bool vehiculo` | 25 |
+| `Pedido` |  | `void` | `int jugador, Soldier suyo, BinaryReader r` | 59 |
+| `FijarReunion` |  | `void` | `RtsEdificio e, Vector3 p` | 98 |
+| `Aviso` |  | `void` | `BinaryReader r` | 121 |
+| `Escribir` |  | `void` | `BinaryWriter w` | 136 |
+| `Leer` |  | `void` | `BinaryReader r` | 163 |
+
+**Propiedades:** `ConSoldado`, `Cada`, `EsCopia`, `ComandosDeOtros`
+
+## `Assets/_Project/Scripts/Rts/RtsDirector.cs`
+
+**Tipos:** `class RtsAjustes`, `class RtsDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Bando` |  | `RtsBando` | `TeamId b` | 61 |
+| `Rival` | static | `TeamId` | `TeamId b` | 62 |
+| `Niebla` |  | `RtsNiebla` | `TeamId b` | 63 |
+| `Preparar` |  | `void` | `int mapa` | 80 |
+| `Avanzar` |  | `void` | `float dt` | 180 |
+| `CupoUsado` |  | `int` | `TeamId b` | 208 |
+| `CupoTotal` |  | `int` | `TeamId b` | 217 |
+| `TieneEdificio` |  | `bool` | `TeamId b, TipoDeEdificio t` | 224 |
+| `Buscar` |  | `RtsEdificio` | `TeamId b, TipoDeEdificio t, bool listo = true` | 230 |
+| `VetaCercana` |  | `RtsYacimiento` | `Vector3 p, TipoDeRecurso? tipo, float radio = 999f` | 238 |
+| `UnidadEnemiga` |  | `RtsUnidad` | `TeamId b, Vector3 p, float radio, bool visto = true` | 265 |
+| `EdificioEnemigo` |  | `RtsEdificio` | `TeamId b, Vector3 p, float radio` | 278 |
+| `PuedeUbicar` |  | `bool` | `TipoDeEdificio tipo, Vector3 p` | 292 |
+| `RequisitosDe` |  | `bool` | `TeamId b, TipoDeEdificio tipo` | 305 |
+| `Construir` |  | `RtsEdificio` | `TeamId b, TipoDeEdificio tipo, Vector3 p, IEnumerable<RtsUnidad> obrer` | 312 |
+| `CrearEdificio` |  | `RtsEdificio` | `TeamId b, TipoDeEdificio tipo, Vector3 p, bool listo` | 330 |
+| `CrearUnidad` |  | `RtsUnidad` | `TeamId b, TipoDeUnidad tipo, Vector3 p` | 381 |
+| `ActualizarNiebla` |  | `void` | — | 501 |
+| `Puntaje` |  | `int` | `TeamId b` | 535 |
+| `Terminar` |  | `void` | `TeamId ganador, string motivo` | 552 |
+| `Avisar` |  | `void` | `TeamId b, string texto` | 567 |
+
+**Propiedades:** `Activo`, `Mapa`, `Tiempo`, `Terminada`, `Ganador`, `MotivoDeFin`, `Pool`, `Caidas`
+
+## `Assets/_Project/Scripts/Rts/RtsEntidades.cs`
+
+**Tipos:** `class RtsEntidad`, `enum Orden`, `class RtsUnidad`, `struct EnCola`, `class RtsEdificio`, `class RtsYacimiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ocultar` |  | `void` | `bool oculta` | 37 |
+
+**Propiedades:** `Posicion`, `Ficha`, `Listo`, `Ficha`, `Agotado`
+
+## `Assets/_Project/Scripts/Rts/RtsHud.cs`
+
+**Tipos:** `class RtsHud`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PanelDeComando` |  | `RectTransform` | `int i` | 26 |
+| `Iniciar` |  | `void` | `RtsControles controles` | 39 |
+| `Mostrar` |  | `void` | `string s` | 181 |
+| `Recuadro` |  | `void` | `Vector2? a, Vector2? b` | 183 |
+| `EnMinimapa` |  | `bool` | `Vector2 pantalla, out Vector3 mundo` | 192 |
+| `Refrescar` |  | `void` | `bool todo = false` | 211 |
+
+**Propiedades:** `Lienzo`, `PanelDelMinimapa`, `TextoDeRecursos`, `FinalVisible`
+
+## `Assets/_Project/Scripts/Rts/RtsIA.cs`
+
+**Tipos:** `class PerfilDeIA`, `class RtsIA`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | `float dt` | 59 |
+| `Sitio` |  | `Vector3?` | `TipoDeEdificio t, float avance` | 143 |
+
+**Propiedades:** `Resumen`, `Ataques`, `MomentoDelPrimerAtaque`
+
+## `Assets/_Project/Scripts/Rts/RtsMapas.cs`
+
+**Tipos:** `struct Roca`, `struct Yacimiento`, `class RtsMapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `RtsMapa` | `int indice` | 35 |
+| `Bloqueado` |  | `bool` | `float x, float z, float margen` | 75 |
+| `Conectados` |  | `bool` | `Vector3 a, Vector3 b` | 84 |
+
+## `Assets/_Project/Scripts/Rts/RtsMundo.cs`
+
+**Tipos:** `class RtsMundo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ColorDe` | static | `Color` | `TeamId b` | 12 |
+| `Escenario` | static | `NavMeshDataInstance` | `RtsMapa mapa, Transform raiz` | 16 |
+| `Cubo` | static | `GameObject` | `Transform padre, string nombre, Vector3 centro, Vector3 tam, Material ` | 58 |
+| `Quitar` | static | `void` | `Object o` | 70 |
+| `Veta` | static | `GameObject` | `Transform padre, Yacimiento y` | 76 |
+| `Edificio` | static | `Transform` | `GameObject g, TipoDeEdificio tipo, TeamId bando, out Transform cabezal` | 117 |
+
+## `Assets/_Project/Scripts/Rts/RtsNiebla.cs`
+
+**Tipos:** `class RtsNiebla`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `En` |  | `byte` | `int x, int z` | 12 |
+| `Visible` |  | `bool` | `Vector3 p` | 14 |
+| `Explorado` |  | `bool` | `Vector3 p` | 15 |
+| `Apagar` |  | `void` | — | 17 |
+| `Revelar` |  | `void` | `Vector3 centro, float radio` | 22 |
+| `Explorado01` |  | `float` | — | 34 |
+
+## `Assets/_Project/Scripts/Rts/RtsOrdenes.cs`
+
+**Tipos:** `class RtsDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Detener` |  | `void` | `RtsUnidad u` | 17 |
+| `Mantener` |  | `void` | `RtsUnidad u` | 25 |
+| `Ordenar` |  | `void` | `RtsUnidad u, Orden orden, Vector3 p` | 43 |
+| `OrdenarGrupo` |  | `void` | `IReadOnlyList<RtsUnidad> grupo, Orden orden, Vector3 p` | 53 |
+| `Atacar` |  | `void` | `RtsUnidad u, RtsEntidad objetivo` | 63 |
+| `Recolectar` |  | `void` | `RtsUnidad u, RtsYacimiento veta` | 71 |
+| `Levantar` |  | `void` | `RtsUnidad u, RtsEdificio obra` | 79 |
+| `Entrenar` |  | `bool` | `RtsEdificio e, TipoDeUnidad tipo` | 324 |
+| `Investigar` |  | `bool` | `RtsEdificio e, Mejora m` | 344 |
+| `CancelarUltimo` |  | `void` | `RtsEdificio e` | 357 |
+
+## `Assets/_Project/Scripts/Secuencias/AutoSecuencia.cs`
+
+**Tipos:** `class AutoSecuencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `Secuencia secuencia` | 30 |
+| `DesdeElMenu` | static | `void` | `UnityEngine.UI.Button boton` | 121 |
+
+**Propiedades:** `Activa`
+
+## `Assets/_Project/Scripts/Secuencias/Editor/BuilderSecuencias.cs`
+
+**Tipos:** `class BuilderSecuencias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ruta` | static | `string` | `int i` | 13 |
+| `Construir` | static | `void` | — | 16 |
+| `ConstruirPlayerDePrueba` | static | `void` | — | 33 |
+| `JugarTodas` | static | `void` | — | 45 |
+
+## `Assets/_Project/Scripts/Secuencias/Catalogo.cs`
+
+**Tipos:** `class Catalogo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Completada` | static | `bool` | `int i` | 13 |
+
+## `Assets/_Project/Scripts/Secuencias/MenuDeSecuencias.cs`
+
+**Tipos:** `class MenuDeSecuencias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Agregar` | static | `Button` | `Transform raiz, Button modelo, Button botonJugar = null` | 45 |
+| `Abrir` | static | `GameObject` | `Transform raiz, Button modelo` | 81 |
+
+**Propiedades:** `BotonDelMenu`
+
+## `Assets/_Project/Scripts/Secuencias/MisionArtillero.cs`
+
+**Tipos:** `class MisionArtillero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Centro` | static | `float` | `float z` | 55 |
+| `Pilotar` |  | `void` | `ref Control c` | 496 |
+
+**Propiedades:** `Locomotora`, `Rival`, `TrenDetenido`, `TrenLlego`
+
+## `Assets/_Project/Scripts/Secuencias/MisionDeCampana.cs`
+
+**Tipos:** `class MisionDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Es` | static | `bool` | `string id` | 19 |
+| `Indice` | static | `int` | `string id` | 21 |
+| `Lanzar` | static | `void` | `string id, Action<bool> terminar` | 23 |
+| `Preparar` | static | `int` | `string id, Action<bool> terminar` | 31 |
+| `Cancelar` | static | `void` | — | 40 |
+| `Terminar` | static | `void` | `bool gano` | 42 |
+
+## `Assets/_Project/Scripts/Secuencias/MisionLancha.cs`
+
+**Tipos:** `class MisionLancha`, `class Mina`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EscribirMarcador` |  | `void` | `System.Text.StringBuilder sb` | 26 |
+| `Centro` | static | `float` | `float z` | 96 |
+| `Pilotar` |  | `void` | `ref Control c` | 453 |
+
+**Propiedades:** `Huracan`, `Corriente`
+
+## `Assets/_Project/Scripts/Secuencias/MisionMoto.cs`
+
+**Tipos:** `class MisionMoto`, `class Obstaculo`, `class Rampa`, `class Vado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EscribirMarcador` |  | `void` | `System.Text.StringBuilder sb` | 32 |
+| `Centro` | static | `float` | `float z` | 59 |
+| `Pilotar` |  | `void` | `ref Control c` | 378 |
+
+**Propiedades:** `Tornado`, `EnElVado`
+
+## `Assets/_Project/Scripts/Secuencias/PiezasDeSecuencia.cs`
+
+**Tipos:** `class Piezas`, `class Sembrador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mat` | static | `Material` | `string clave, float r, float g, float b, float suavidad = 0.12f` | 17 |
+| `Luz` | static | `Material` | `string clave, Color c, float fuerza = 2.5f` | 23 |
+| `Borrar` | static | `void` | `UnityEngine.Object o` | 48 |
+| `Nodo` | static | `Transform` | `Transform padre, string nombre, Vector3 pos = default` | 55 |
+| `Caja` | static | `MeshRenderer` | `Transform p, string n, Vector3 pos, Vector3 tam, Material m, Vector3? ` | 62 |
+| `Cono` | static | `MeshRenderer` | `Transform p, string n, Vector3 pos, float r0, float r1, float alto, Ma` | 69 |
+| `Bola` | static | `MeshRenderer` | `Transform p, string n, Vector3 pos, float radio, Material m` | 76 |
+| `Persona` | static | `Transform` | `Transform padre, Material ropa, bool sentado, Vector3 pos` | 83 |
+| `Moto` | static | `Transform` | `Transform padre, Material pintura, Material ropa, out Transform delant` | 107 |
+| `Lancha` | static | `Transform` | `Transform padre, Material casco, float largo = 6f` | 133 |
+| `Camion` | static | `Transform` | `Transform padre, Material pintura, bool conToldo` | 144 |
+| `Cinta` | static | `void` | `Transform padre, string nombre, Func<float, float> centro, float z0, f` | 164 |
+| `Poner` |  | `void` | `Mesh malla, Material m, Vector3 pos, Quaternion giro, Vector3 escala` | 186 |
+| `Pino` |  | `void` | `Vector3 pie, float alto, System.Random azar` | 193 |
+| `Piedra` |  | `void` | `Vector3 pos, float r, System.Random azar` | 203 |
+| `Cerrar` |  | `void` | `Transform padre` | 206 |
+| `Motor` | static | `AudioClip` | `string id` | 221 |
+
+**Propiedades:** `Tierra`, `Pasto`, `Tronco`, `Hoja`, `Hoja2`, `Roca`, `Agua`, `Espuma`, `Arena`, `Acero`, `Negro`, `Oliva`, `Rojo`, `Naranja`, `Azul`, `Piel`, `Blanco`, `Madera`
+
+## `Assets/_Project/Scripts/Secuencias/RecorridoSecuencia.cs`
+
+**Tipos:** `class RecorridoSecuencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Empezar` | static | `void` | — | 37 |
+
+**Propiedades:** `Activo`
+
+## `Assets/_Project/Scripts/Secuencias/Secuencia.cs`
+
+**Tipos:** `enum FaseDeSecuencia`, `struct Control`, `struct Plano`, `struct Habilidad`, `class Blanco`, `class Secuencia`, `struct Aparicion`, `class Efecto`, `class Trazo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AlivioPorCaidas` | static | `float` | `int seguidas` | 95 |
+| `ElegirSemilla` | static | `int` | `bool automatico` | 108 |
+| `PonerComodidad` |  | `void` | `bool si` | 121 |
+| `EscribirMarcador` |  | `void` | `System.Text.StringBuilder sb` | 151 |
+| `Pilotar` |  | `abstract void` | `ref Control c` | 187 |
+| `Armar` |  | `void` | — | 196 |
+| `EmpezarConIntro` |  | `void` | — | 308 |
+| `IrAPlano` |  | `void` | `int indice, float k` | 320 |
+| `TerminarCinematica` |  | `void` | — | 339 |
+| `AComando` |  | `ComandoDeJugador` | `in Control c` | 356 |
+| `Paso` |  | `void` | `in ComandoDeJugador comando, float dt` | 367 |
+| `Paso` |  | `void` | `in Control c, float dt` | 370 |
+| `QuedanObjetivos` |  | `bool` | — | 424 |
+| `Herir` |  | `void` | `float dano` | 470 |
+| `EnLaMira` |  | `Blanco` | `out float distancia` | 506 |
+| `Destruir` |  | `void` | `Blanco b` | 561 |
+| `Pausar` |  | `void` | `bool si` | 828 |
+| `VolverALaHistoria` |  | `void` | `bool gano` | 839 |
+| `Salir` |  | `void` | `string escena` | 853 |
+| `Liberar` |  | `void` | — | 862 |
+
+**Propiedades:** `Experto`, `Media`, `Posicion`, `Fase`, `Avance`, `Vida`, `Calor`, `Recalentado`, `Tiempo`, `Bajas`, `Caidas`, `CaidasSeguidas`, `Alivio`, `PuntoActual`, `Lateral`, `DanoRecibido`, `Comodidad`, `Hud`, `Intro`, `Final`, `ParticulasCreadas`, `BlancosCreados`, `ParticulasPedidas`, `PlanoActual`, `BocaDelArma`, `Pausado`
+
+## `Assets/_Project/Scripts/Secuencias/SecuenciaHud.cs`
+
+**Tipos:** `class SecuenciaHud`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `SecuenciaHud` | `Secuencia s, Transform padre` | 20 |
+| `Cine` |  | `void` | `bool si` | 82 |
+| `Subtitulo` |  | `void` | `string q, string texto, string tit` | 89 |
+| `Cartel` |  | `void` | `string texto, float segundos` | 90 |
+| `Golpe` |  | `void` | — | 91 |
+| `Mira` |  | `void` | `bool sobre` | 92 |
+| `Actualizar` |  | `void` | `float dt` | 98 |
+| `Pausa` |  | `void` | `bool si` | 119 |
+| `Final` |  | `void` | — | 129 |
+
+## `Assets/_Project/Scripts/Simulacion/SimulacionTotal.cs`
+
+**Tipos:** `class SimulacionTotal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` | static | `void` | `float dt` | 7 |
+
+## `Assets/_Project/Scripts/Sonido/Total/AudioTotal.cs`
+
+**Tipos:** `class RepartoDeVoces`, `struct Voz`, `class AudioTotal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Activas` |  | `int` | `float ahora` | 20 |
+| `Activas` |  | `int` | `SonidoTotal s, float ahora` | 27 |
+| `Pedir` |  | `int` | `SonidoTotal s, float ahora, float dura` | 35 |
+| `Preparar` | static | `void` | — | 84 |
+| `Tocar` | static | `void` | `SonidoTotal s, float volumen = 0.8f` | 109 |
+| `TocarEn` | static | `void` | `SonidoTotal s, Vector3 donde, float volumen = 0.8f, float alcance = 12` | 112 |
+| `Lecho` | static | `void` | `SonidoTotal s, float volumen = 1f` | 135 |
+| `Musica` | static | `void` | `SonidoTotal? s, float volumen = 0.9f` | 148 |
+| `Radio` | static | `void` | `AudioSource voz, float segundos` | 165 |
+
+**Propiedades:** `Pedidos`, `Ultimo`
+
+## `Assets/_Project/Scripts/Sonido/Total/CatalogoTotal.cs`
+
+**Tipos:** `enum SonidoTotal`, `struct FichaDeSonido`, `class CatalogoTotal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `FichaDeSonido` | `SonidoTotal s` | 44 |
+
+**Propiedades:** `EsAviso`, `Todos`
+
+## `Assets/_Project/Scripts/Sonido/Total/Editor/ChecksCoherencia.AudioTotal.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AudioTotalClips` | static | `List<string>` | — | 42 |
+| `AudioTotalAvisos` | static | `List<string>` | — | 91 |
+| `AudioTotalVoces` | static | `List<string>` | — | 120 |
+| `AudioTotalEventos` | static | `List<string>` | — | 143 |
+| `AudioTotalMezcla` | static | `List<string>` | — | 221 |
+
+## `Assets/_Project/Scripts/Sonido/Total/Enganches.cs`
+
+**Tipos:** `class SonidosDeMoba`, `class SonidosDeRts`, `class SonidosDeBandera`, `class SonidosDeSecuencia`, `class SonidosDeAmbiente`, `class SonidosDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Empezar` | static | `void` | — | 9 |
+| `De` | static | `SonidoTotal` | `Moba.FormaDeHabilidad f` | 11 |
+| `Habilidad` | static | `void` | `Moba.Habilidad a, int casilla` | 33 |
+| `Compra` | static | `void` | — | 39 |
+| `Fin` | static | `void` | `bool gane` | 40 |
+| `Evento` | static | `void` | `in Moba.Evento e, Moba.Unidad yo, float cerca` | 43 |
+| `Enganchar` | static | `void` | `Rts.RtsDirector director` | 60 |
+| `De` | static | `SonidoTotal` | `string aviso` | 66 |
+| `Seleccion` | static | `void` | `int cuantos` | 76 |
+| `Orden` | static | `void` | — | 77 |
+| `UnidadLista` | static | `void` | — | 78 |
+| `Torreta` | static | `void` | `Vector3 boca` | 79 |
+| `Fin` | static | `void` | `bool gane` | 80 |
+| `Tomada` | static | `void` | `bool robada` | 85 |
+| `Caida` | static | `void` | — | 86 |
+| `Ronda` | static | `void` | — | 87 |
+| `RondaGanada` | static | `void` | `bool propia` | 88 |
+| `Devuelta` | static | `void` | — | 89 |
+| `Capturada` | static | `void` | `bool propia` | 90 |
+| `Cine` | static | `void` | `bool si` | 95 |
+| `AvisoEnemigo` | static | `void` | `bool cohete, Vector3 donde` | 96 |
+| `PuntoDeControl` | static | `void` | — | 97 |
+| `Recalentado` | static | `void` | — | 98 |
+| `Caida` | static | `void` | — | 99 |
+| `Ganada` | static | `void` | — | 100 |
+| `Precalentar` | static | `void` | — | 106 |
+| `Huracan` | static | `void` | — | 112 |
+| `Helicoptero` | static | `void` | `Vector3 marcado` | 113 |
+| `Interaccion` | static | `void` | `Vector3 donde` | 114 |
+| `Fin` | static | `void` | `bool gane` | 115 |
+| `Tornado` | static | `void` | `Vector3 centro, float radio` | 119 |
+| `Empezar` | static | `void` | — | 130 |
+| `Radio` | static | `void` | `AudioSource voz, float segundos` | 131 |
+
+## `Assets/_Project/Scripts/Sonido/Total/GrabadorDeAudio.cs`
+
+**Tipos:** `class GrabadorDeAudio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Empezar` |  | `void` | `string ruta` | 18 |
+
+## `Assets/_Project/Scripts/Sonido/Total/SintesisTotal.cs`
+
+**Tipos:** `class SintesisTotal`, `class Ruido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Clip` | static | `AudioClip` | `SonidoTotal s` | 19 |
+| `Blanco` |  | `float` | — | 38 |
+| `Grave` |  | `float` | `float k` | 39 |
+| `Muestras` | static | `float[]` | `SonidoTotal s` | 91 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Arena.cs`
+
+**Tipos:** `class HechoDeAttribute`, `class HechoDeArena`, `class Arena`, `class SinConducta`, `class Marcha`, `class Tirador`, `class SueloDeArena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `abstract void` | `Arena a` | 24 |
+| `Paso` |  | `void` | `Arena a, float dt` | 25 |
+| `Cumplido` |  | `abstract bool` | `Arena a` | 26 |
+| `Detalle` |  | `string` | `Arena a` | 27 |
+| `De` | static | `SinConducta` | `Soldier s` | 45 |
+| `ReiniciarReloj` |  | `void` | — | 71 |
+| `P` |  | `Vector3` | `float x, float z, float y = -1f` | 72 |
+| `PonerSujeto` |  | `Soldier` | `ClaseDeTropa clase, float x = 0f, float z = 0f, TeamId bando = TeamId.` | 75 |
+| `Aliado` |  | `Soldier` | `float x, float z, int vida = 100, float herido01 = 1f` | 97 |
+| `Enemigo` |  | `Soldier` | `float x, float z, int vida = 200` | 105 |
+| `Caminar` |  | `void` | `Soldier s, float x, float z, float velocidad = 2f` | 113 |
+| `Disparale` |  | `void` | `Soldier tirador, Soldier blanco, int dano = 6, float cada = 1f` | 116 |
+| `Muro` |  | `GameObject` | `float x, float z, float ancho, float alto, float fondo` | 118 |
+| `DanoA` |  | `int` | `Soldier s` | 133 |
+| `DanoDelSujeto` |  | `int` | — | 134 |
+| `DanoDe` |  | `int` | `Soldier s` | 135 |
+| `BajasDelSujeto` |  | `int` | — | 136 |
+| `Obras` |  | `int` | `string tipo` | 137 |
+| `DistanciaDelSujeto` |  | `float` | `Vector3 p` | 138 |
+| `Avanzar` |  | `void` | `float dt` | 141 |
+| `Desmontar` |  | `void` | — | 163 |
+| `Quitar` |  | `void` | — | 197 |
+
+**Propiedades:** `Sujeto`, `Vivo`, `Conducta`, `T`, `Pivote`, `Raiz`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/ArmaDeTropa.cs`
+
+**Tipos:** `struct EspecDeArma`, `class ArmaDeTropa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Empezar` |  | `void` | `Soldier quien, EspecDeArma espec` | 33 |
+| `Para` | static | `ArmaDeTropa` | `Soldier quien, EspecDeArma espec` | 39 |
+| `Reponer` |  | `void` | — | 44 |
+| `Vaciar` |  | `void` | — | 45 |
+| `TryFire` |  | `bool` | `Vector3 origin, Vector3 direction` | 47 |
+| `Tick` |  | `void` | `float dt` | 86 |
+| `Apuntar` |  | `Vector3` | `Vector3 desde, Vector3 objetivo` | 94 |
+
+**Propiedades:** `Fusil`, `Balas`, `Disparos`, `Proyectiles`, `CooldownRemaining`, `Recargando`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/BancoDeTipos.cs`
+
+**Tipos:** `class BancoDeTipos`, `class Sesion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Prefab` | static | `GameObject` | `string ruta` | 22 |
+| `Paso` |  | `void` | `HechoDeArena hecho, float dt` | 45 |
+| `Dispose` |  | `void` | — | 55 |
+| `HechoDe` | static | `HechoDeArena` | `ClaseDeTropa clase` | 66 |
+| `Correr` | static | `bool` | `ClaseDeTropa deQuien, ClaseDeTropa sujeto, out string detalle, out flo` | 78 |
+
+## `Assets/_Project/Scripts/Tropa/CaidasDeCampana.cs`
+
+**Tipos:** `class CaidasDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 20 |
+| `Restaurar` | static | `void` | `Soldier s, float caida` | 23 |
+| `Tick` | static | `void` | `float dt` | 32 |
+
+**Propiedades:** `Regla`, `Rige`
+
+## `Assets/_Project/Scripts/Tropa/CaidasDeTropa.cs`
+
+**Tipos:** `class ReglasDeCaida`, `class CaidasDeTropa`, `class Caido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Caer` |  | `void` | `Soldier s, float resta = ReglasDeCaida.SegundosCaido` | 43 |
+| `Tick` |  | `void` | `float dt` | 61 |
+| `Anunciar` | static | `void` | `Soldier s` | 103 |
+| `RetirarTodos` |  | `void` | — | 106 |
+| `Olvidar` |  | `void` | — | 120 |
+| `Soltar` |  | `void` | `Soldier s` | 122 |
+
+**Propiedades:** `Auxiliables`, `Muertos`
+
+## `Assets/_Project/Scripts/Tropa/CatalogoDeTropa.cs`
+
+**Tipos:** `class EspecialistasDelRival`, `enum ClaseDeTropa`, `enum FamiliaDeTropa`, `enum GestoDeTropa`, `enum PaletaDeTropa`, `class FichaDeTropa`, `class FichaDeTipo`, `class CatalogoDeTropa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ArsenalPara` |  | `WeaponKind[]` | `TeamId bando` | 65 |
+| `Existe` | static | `bool` | `ClaseDeTropa c` | 129 |
+| `De` | static | `FichaDeTropa` | `ClaseDeTropa c` | 130 |
+
+**Propiedades:** `Activos`, `Texto`, `Todas`, `Tipos`
+
+## `Assets/_Project/Scripts/Tropa/Editor/ChecksCoherencia.Cuerpo.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `LaminaDeCuerpos` | static | `void` | — | 107 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/ConductaDeTipo.cs`
+
+**Tipos:** `class ConductaDeAttribute`, `class HechosTropa`, `class ConductaDeTipo`, `struct Recuerdo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enganchar` |  | `void` | `SoldadoDeTipo vivo, Soldier yo, FichaDeTropa tropa` | 60 |
+| `Tick` |  | `bool` | `float dt` | 86 |
+| `Estimular` |  | `void` | `Estimulo que, Vector3 origen, float intensidad` | 116 |
+| `AlRecibirDano` |  | `void` | `int cantidad, int atacante` | 122 |
+| `AlMorir` |  | `void` | — | 123 |
+| `AlSoltar` |  | `void` | — | 125 |
+| `Vivo_` | static | `bool` | `Soldier s` | 131 |
+| `Distancia` |  | `float` | `Vector3 p` | 133 |
+| `Ve` |  | `bool` | `Vector3 punto, Transform salvo = null` | 135 |
+| `Ve` |  | `bool` | `Soldier s` | 149 |
+| `Enemigo` |  | `Soldier` | `float maximo = 60f, float minimo = 0f, bool conVista = true` | 164 |
+| `Enemigos` |  | `int` | `float radio` | 187 |
+| `VehiculoRival` |  | `Vehicle` | `float radio` | 195 |
+| `AliadoCercano` |  | `Soldier` | `float radio` | 208 |
+| `Ir` |  | `bool` | `Vector3 destino, float umbral, float dt, bool correr = false` | 222 |
+| `Frenar` |  | `void` | — | 256 |
+| `Mirar` |  | `void` | `Vector3 p, float dt` | 257 |
+| `Agacharse` |  | `void` | `bool si` | 258 |
+| `Apuntar` |  | `void` | — | 260 |
+| `Golpear` |  | `void` | — | 261 |
+| `Gesticular` |  | `void` | — | 262 |
+| `SinGesto` |  | `void` | — | 263 |
+| `Centro` | static | `Vector3` | `Soldier s` | 266 |
+| `Disparar` |  | `bool` | `Vector3 objetivo, float dt` | 270 |
+| `Disparar` |  | `bool` | `Soldier blanco, float dt` | 284 |
+| `Lejos` |  | `Vector3` | `Vector3 de, float metros` | 287 |
+
+**Propiedades:** `Vivo`, `Yo`, `Cerebro`, `Tropa`, `Ficha`, `Arma`, `Reloj`, `Estado`, `Decisiones`, `PeleaASuModo`, `Alerta`, `AlertaHasta`, `Alertado`, `UltimoDano`, `BajoFuego`, `DistanciaDelPrimerDisparo`, `Boca`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Especiales.cs`
+
+**Tipos:** `class AyudaEspeciales`, `class Ancla`, `class Conducta_EscuderoDePaves`, `class Conducta_GuiaDePerro`, `class Conducta_Descontaminador`, `class Conducta_CazadorDeTanques`, `class Conducta_GuardiaDeElite`, `class Conducta_Interrogador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Plano` | static | `Vector3` | `Vector3 v` | 14 |
+| `Separacion` | static | `float` | `Vector3 a, Vector3 b` | 15 |
+| `Soltar` |  | `void` | — | 24 |
+| `Plantar` |  | `void` | `Soldier yo` | 25 |
+| `AlMorir` |  | `void` | — | 135 |
+| `AlMorir` |  | `void` | — | 278 |
+| `AlMorir` |  | `void` | — | 656 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Ingenieros.cs`
+
+**Tipos:** `class Obraje`, `class Conducta_Minador`, `class Conducta_Desminador`, `class Conducta_Demoledor`, `class Conducta_Fortificador`, `class Conducta_Mecanico`, `class Conducta_Lanzallamas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Plano` | static | `Vector3` | `Vector3 v` | 16 |
+| `Lejania` | static | `float` | `Vector3 a, Vector3 b` | 17 |
+| `Piso` | static | `Vector3` | `Vector3 p, Soldier referencia` | 18 |
+| `AlTramo` | static | `float` | `Vector3 p, Vector3 a, Vector3 b` | 21 |
+| `Solido` | static | `float` | `Vector3 desde, Vector3 dir, float maximo, float radio = 0f` | 31 |
+| `Plantarse` | static | `void` | `Soldier yo` | 47 |
+| `Grupo` | static | `GameObject` | `string nombre, Vector3 pos` | 63 |
+| `Pieza` | static | `GameObject` | `GameObject grupo, Vector3 local, Vector3 tam, Tinta tinta, float giro ` | 68 |
+| `AlMorir` |  | `void` | — | 706 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Irregulares.cs`
+
+**Tipos:** `class SoldadoIrregular`, `class Conducta_VecinoArmado`, `class Conducta_Guerrillero`, `class Conducta_Mercenario`, `class Conducta_Saboteador`, `class Conducta_Centinela`, `class Conducta_Recluta`
+
+**Propiedades:** `Cobradas`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Mando.cs`
+
+**Tipos:** `class MandoUtil`, `class Conducta_Teniente`, `class Conducta_Sargento`, `class Conducta_Abanderado`, `class Conducta_PoliciaMilitar`, `class Conducta_Mensajero`, `class Conducta_OperadorDeDron`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Obedece` | static | `bool` | `Soldier s` | 20 |
+| `MuroCercano` | static | `bool` | `Vector3 centro, float radio, out Bounds muro` | 25 |
+| `Rodeo` | static | `int` | `Vector3 desde, Vector3 hasta, Vector3 peligro, Vector3[] puntos` | 40 |
+| `AlMorir` |  | `void` | — | 110 |
+| `AlMorir` |  | `void` | — | 724 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Recon.cs`
+
+**Tipos:** `class Terreno_Recon`, `class Conducta_Rastreador`, `class Conducta_TiradorDeNido`, `class Conducta_Telemetrista`, `class Conducta_ComandoNocturno`, `class Conducta_Paracaidista`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Estorbo` | static | `Collider` | `Vector3 a, Vector3 b, float radio` | 22 |
+| `Libre` | static | `bool` | `Vector3 a, Vector3 b, float radio = 0f` | 39 |
+| `Rodeo` | static | `Vector3` | `Vector3 desde, Vector3 destino` | 42 |
+| `AlMorir` |  | `void` | — | 300 |
+
+**Propiedades:** `Camuflado`, `EnElAire`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Sanidad.cs`
+
+**Tipos:** `class SoldadoDeSanidad`, `class MontajeDeSanidad`, `class Conducta_Paramedico`, `class Conducta_Camillero`, `class Conducta_Municionero`, `class Conducta_Radiooperador`, `class Conducta_Abastecedor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tapado` | static | `bool` | `Vector3 desde, Vector3 hasta` | 50 |
+| `ParedCercana` | static | `Collider` | `Vector3 punto, float radio` | 63 |
+| `Herir` | static | `void` | `Soldier s, int vida` | 83 |
+| `AlMorir` |  | `void` | — | 284 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Tripulaciones.cs`
+
+**Tipos:** `class Conducta_Tanquista`, `class Conducta_PilotoDerribado`, `class Conducta_ArtilleroDeAfuste`, `class Conducta_LanzadorDeCarga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `AlMorir` |  | `void` | — | 58 |
+| `AlMorir` |  | `void` | — | 321 |
+
+## `Assets/_Project/Scripts/Tropa/Editor/ConstruirCuerpoDeTropa.cs`
+
+**Tipos:** `class ConstruirCuerpoDeTropa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 13 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/EquipoDeTropa.cs`
+
+**Tipos:** `enum Hueso`, `enum Tinta`, `class ConstructorDeEquipo`, `class Lote`, `class EquipoDeTropa`, `class PoseDeReferencia`, `class Paleta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Caja` |  | `void` | `Hueso h, float x, float y, float z, Vector3 pos, Tinta c, Vector3 giro` | 27 |
+| `Cilindro` |  | `void` | `Hueso h, float radio, float largo, Vector3 pos, Tinta c, Vector3 giro ` | 31 |
+| `Cono` |  | `void` | `Hueso h, float radioBase, float radioTope, float alto, Vector3 pos, Ti` | 34 |
+| `Esfera` |  | `void` | `Hueso h, float radio, Vector3 pos, Tinta c` | 37 |
+| `Barra` |  | `void` | `Hueso h, Vector3 a, Vector3 b, float grosor, Tinta c, int lados = 6` | 44 |
+| `HuesoDe` | static | `Transform` | `Animator anim, Hueso h` | 95 |
+| `MallasDe` | static | `Mesh[]` | `ClaseDeTropa clase` | 105 |
+| `Precalentar` | static | `void` | — | 113 |
+| `Vestir` |  | `void` | `ClaseDeTropa clase` | 115 |
+| `DeCuerpoAHueso` | static | `Matrix4x4` | `Hueso h` | 145 |
+| `Interpretar` | static | `void` | `string texto, out float alto, out Matrix4x4[] matrices` | 155 |
+| `Uv` | static | `Vector2` | `Tinta t` | 190 |
+
+**Propiedades:** `Vestido`, `Alto`, `Mate`, `Emisivo`
+
+## `Assets/_Project/Scripts/Tropa/FabricaDeSoldados.cs`
+
+**Tipos:** `struct PedidoDeSoldado`, `class FabricaDeSoldados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `Soldier` | `in PedidoDeSoldado p` | 38 |
+| `Clonar` | static | `Soldier` | `GameObject plantilla, Vector3 posicion, Quaternion rumbo, string nombr` | 78 |
+| `Anfitrion` | static | `Soldier` | `Transform pies, string nombre, TeamId bando, int vida, CapsuleCollider` | 92 |
+| `Equipar` | static | `void` | `Soldier s, bool mismasArmas = false` | 108 |
+| `Retirar` | static | `void` | `Soldier s` | 133 |
+
+**Propiedades:** `Creados`, `Retirados`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Apoyo.cs`
+
+**Tipos:** `class HechoYunque`, `class HechoParabola`, `class HechoPuas`, `class HechoRepique`, `class HechoTrueno`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 16 |
+| `Paso` |  | `void` | `Arena a, float dt` | 18 |
+| `Cumplido` |  | `bool` | `Arena a` | 24 |
+| `Detalle` |  | `string` | `Arena a` | 30 |
+| `Montar` |  | `void` | `Arena a` | 41 |
+| `Paso` |  | `void` | `Arena a, float dt` | 46 |
+| `Cumplido` |  | `bool` | `Arena a` | 52 |
+| `Detalle` |  | `string` | `Arena a` | 53 |
+| `Montar` |  | `void` | `Arena a` | 61 |
+| `Paso` |  | `void` | `Arena a, float dt` | 65 |
+| `Cumplido` |  | `bool` | `Arena a` | 66 |
+| `Detalle` |  | `string` | `Arena a` | 67 |
+| `Montar` |  | `void` | `Arena a` | 76 |
+| `Cumplido` |  | `bool` | `Arena a` | 77 |
+| `Detalle` |  | `string` | `Arena a` | 78 |
+| `Paso` |  | `void` | `Arena a, float dt` | 86 |
+| `Montar` |  | `void` | `Arena a` | 88 |
+| `Cumplido` |  | `bool` | `Arena a` | 89 |
+| `Detalle` |  | `string` | `Arena a` | 90 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Asalto.cs`
+
+**Tipos:** `class HechoBayoneta`, `class HechoCascote`, `class HechoAriete`, `class HechoHorquilla`, `class HechoCadena`, `class HechoGranizo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 20 |
+| `Paso` |  | `void` | `Arena a, float dt` | 25 |
+| `Cumplido` |  | `bool` | `Arena a` | 42 |
+| `Detalle` |  | `string` | `Arena a` | 43 |
+| `Montar` |  | `void` | `Arena a` | 56 |
+| `Paso` |  | `void` | `Arena a, float dt` | 61 |
+| `Cumplido` |  | `bool` | `Arena a` | 72 |
+| `Detalle` |  | `string` | `Arena a` | 73 |
+| `Montar` |  | `void` | `Arena a` | 83 |
+| `Paso` |  | `void` | `Arena a, float dt` | 94 |
+| `Cumplido` |  | `bool` | `Arena a` | 99 |
+| `Detalle` |  | `string` | `Arena a` | 100 |
+| `Montar` |  | `void` | `Arena a` | 108 |
+| `Cumplido` |  | `bool` | `Arena a` | 114 |
+| `Detalle` |  | `string` | `Arena a` | 116 |
+| `Montar` |  | `void` | `Arena a` | 128 |
+| `Paso` |  | `void` | `Arena a, float dt` | 129 |
+| `Cumplido` |  | `bool` | `Arena a` | 144 |
+| `Detalle` |  | `string` | `Arena a` | 145 |
+| `Montar` |  | `void` | `Arena a` | 156 |
+| `Paso` |  | `void` | `Arena a, float dt` | 161 |
+| `Cumplido` |  | `bool` | `Arena a` | 165 |
+| `Detalle` |  | `string` | `Arena a` | 170 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Especiales.cs`
+
+**Tipos:** `class HechoPaves`, `class HechoSabueso`, `class HechoFiltro`, `class HechoGarrocha`, `class HechoGranadera`, `class HechoFarol`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 20 |
+| `Paso` |  | `void` | `Arena a, float dt` | 29 |
+| `Cumplido` |  | `bool` | `Arena a` | 38 |
+| `Detalle` |  | `string` | `Arena a` | 39 |
+| `Montar` |  | `void` | `Arena a` | 50 |
+| `Paso` |  | `void` | `Arena a, float dt` | 56 |
+| `Cumplido` |  | `bool` | `Arena a` | 72 |
+| `Detalle` |  | `string` | `Arena a` | 73 |
+| `Montar` |  | `void` | `Arena a` | 85 |
+| `Paso` |  | `void` | `Arena a, float dt` | 107 |
+| `Cumplido` |  | `bool` | `Arena a` | 113 |
+| `Detalle` |  | `string` | `Arena a` | 114 |
+| `Montar` |  | `void` | `Arena a` | 125 |
+| `Paso` |  | `void` | `Arena a, float dt` | 134 |
+| `Cumplido` |  | `bool` | `Arena a` | 141 |
+| `Detalle` |  | `string` | `Arena a` | 143 |
+| `Montar` |  | `void` | `Arena a` | 153 |
+| `Paso` |  | `void` | `Arena a, float dt` | 160 |
+| `Cumplido` |  | `bool` | `Arena a` | 173 |
+| `Detalle` |  | `string` | `Arena a` | 175 |
+| `Montar` |  | `void` | `Arena a` | 183 |
+| `Cumplido` |  | `bool` | `Arena a` | 189 |
+| `Detalle` |  | `string` | `Arena a` | 191 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Ingenieros.cs`
+
+**Tipos:** `class HechoSiembra`, `class HechoEscoba`, `class HechoMecha`, `class HechoMurallaDeSacos`, `class HechoTuerca`, `class HechoBrasa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 18 |
+| `Cumplido` |  | `bool` | `Arena a` | 23 |
+| `Detalle` |  | `string` | `Arena a` | 24 |
+| `Montar` |  | `void` | `Arena a` | 38 |
+| `Cumplido` |  | `bool` | `Arena a` | 69 |
+| `Detalle` |  | `string` | `Arena a` | 72 |
+| `Montar` |  | `void` | `Arena a` | 86 |
+| `Paso` |  | `void` | `Arena a, float dt` | 93 |
+| `Cumplido` |  | `bool` | `Arena a` | 98 |
+| `Detalle` |  | `string` | `Arena a` | 99 |
+| `Montar` |  | `void` | `Arena a` | 114 |
+| `Paso` |  | `void` | `Arena a, float dt` | 122 |
+| `Cumplido` |  | `bool` | `Arena a` | 134 |
+| `Detalle` |  | `string` | `Arena a` | 137 |
+| `Montar` |  | `void` | `Arena a` | 151 |
+| `Paso` |  | `void` | `Arena a, float dt` | 166 |
+| `Cumplido` |  | `bool` | `Arena a` | 175 |
+| `Detalle` |  | `string` | `Arena a` | 176 |
+| `Montar` |  | `void` | `Arena a` | 189 |
+| `Paso` |  | `void` | `Arena a, float dt` | 200 |
+| `Cumplido` |  | `bool` | `Arena a` | 212 |
+| `Detalle` |  | `string` | `Arena a` | 213 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Irregulares.cs`
+
+**Tipos:** `class HechoHorca`, `class HechoPoncho`, `class HechoBotin`, `class HechoTonel`, `class HechoVigia`, `class HechoNovato`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 20 |
+| `Paso` |  | `void` | `Arena a, float dt` | 26 |
+| `Cumplido` |  | `bool` | `Arena a` | 36 |
+| `Detalle` |  | `string` | `Arena a` | 37 |
+| `Montar` |  | `void` | `Arena a` | 49 |
+| `Paso` |  | `void` | `Arena a, float dt` | 50 |
+| `Cumplido` |  | `bool` | `Arena a` | 73 |
+| `Detalle` |  | `string` | `Arena a` | 74 |
+| `Montar` |  | `void` | `Arena a` | 85 |
+| `Paso` |  | `void` | `Arena a, float dt` | 86 |
+| `Cumplido` |  | `bool` | `Arena a` | 93 |
+| `Detalle` |  | `string` | `Arena a` | 94 |
+| `Montar` |  | `void` | `Arena a` | 107 |
+| `Paso` |  | `void` | `Arena a, float dt` | 113 |
+| `Cumplido` |  | `bool` | `Arena a` | 132 |
+| `Detalle` |  | `string` | `Arena a` | 134 |
+| `Montar` |  | `void` | `Arena a` | 145 |
+| `Paso` |  | `void` | `Arena a, float dt` | 158 |
+| `Cumplido` |  | `bool` | `Arena a` | 164 |
+| `Detalle` |  | `string` | `Arena a` | 165 |
+| `Montar` |  | `void` | `Arena a` | 177 |
+| `Paso` |  | `void` | `Arena a, float dt` | 185 |
+| `Cumplido` |  | `bool` | `Arena a` | 195 |
+| `Detalle` |  | `string` | `Arena a` | 197 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Mando.cs`
+
+**Tipos:** `class HechoSable`, `class HechoMegafono`, `class HechoEstandarte`, `class HechoSilbato`, `class HechoPaloma`, `class HechoZangano`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 21 |
+| `Paso` |  | `void` | `Arena a, float dt` | 26 |
+| `Cumplido` |  | `bool` | `Arena a` | 49 |
+| `Detalle` |  | `string` | `Arena a` | 55 |
+| `Montar` |  | `void` | `Arena a` | 68 |
+| `Paso` |  | `void` | `Arena a, float dt` | 75 |
+| `Cumplido` |  | `bool` | `Arena a` | 104 |
+| `Detalle` |  | `string` | `Arena a` | 111 |
+| `Montar` |  | `void` | `Arena a` | 121 |
+| `Cumplido` |  | `bool` | `Arena a` | 127 |
+| `Detalle` |  | `string` | `Arena a` | 134 |
+| `Montar` |  | `void` | `Arena a` | 144 |
+| `Paso` |  | `void` | `Arena a, float dt` | 154 |
+| `Cumplido` |  | `bool` | `Arena a` | 166 |
+| `Detalle` |  | `string` | `Arena a` | 171 |
+| `Montar` |  | `void` | `Arena a` | 183 |
+| `Paso` |  | `void` | `Arena a, float dt` | 191 |
+| `Cumplido` |  | `bool` | `Arena a` | 201 |
+| `Detalle` |  | `string` | `Arena a` | 206 |
+| `Montar` |  | `void` | `Arena a` | 216 |
+| `Paso` |  | `void` | `Arena a, float dt` | 221 |
+| `Cumplido` |  | `bool` | `Arena a` | 235 |
+| `Detalle` |  | `string` | `Arena a` | 241 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Recon.cs`
+
+**Tipos:** `class HechoRastro`, `class HechoSigilo`, `class HechoParalaje`, `class HechoLechuza`, `class HechoCaida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 22 |
+| `Paso` |  | `void` | `Arena a, float dt` | 29 |
+| `Cumplido` |  | `bool` | `Arena a` | 34 |
+| `Detalle` |  | `string` | `Arena a` | 36 |
+| `Montar` |  | `void` | `Arena a` | 48 |
+| `Paso` |  | `void` | `Arena a, float dt` | 56 |
+| `Cumplido` |  | `bool` | `Arena a` | 67 |
+| `Detalle` |  | `string` | `Arena a` | 69 |
+| `Montar` |  | `void` | `Arena a` | 79 |
+| `Paso` |  | `void` | `Arena a, float dt` | 87 |
+| `Cumplido` |  | `bool` | `Arena a` | 92 |
+| `Detalle` |  | `string` | `Arena a` | 93 |
+| `Montar` |  | `void` | `Arena a` | 105 |
+| `Paso` |  | `void` | `Arena a, float dt` | 114 |
+| `Cumplido` |  | `bool` | `Arena a` | 129 |
+| `Detalle` |  | `string` | `Arena a` | 130 |
+| `Montar` |  | `void` | `Arena a` | 141 |
+| `Paso` |  | `void` | `Arena a, float dt` | 142 |
+| `Cumplido` |  | `bool` | `Arena a` | 150 |
+| `Detalle` |  | `string` | `Arena a` | 151 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Sanidad.cs`
+
+**Tipos:** `class HechoPlasma`, `class HechoTrineo`, `class HechoCartucho`, `class HechoEstatica`, `class HechoCantimplora`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 19 |
+| `Paso` |  | `void` | `Arena a, float dt` | 24 |
+| `Cumplido` |  | `bool` | `Arena a` | 35 |
+| `Detalle` |  | `string` | `Arena a` | 36 |
+| `Montar` |  | `void` | `Arena a` | 50 |
+| `Cumplido` |  | `bool` | `Arena a` | 59 |
+| `Detalle` |  | `string` | `Arena a` | 60 |
+| `Montar` |  | `void` | `Arena a` | 68 |
+| `Paso` |  | `void` | `Arena a, float dt` | 80 |
+| `Cumplido` |  | `bool` | `Arena a` | 87 |
+| `Detalle` |  | `string` | `Arena a` | 88 |
+| `Montar` |  | `void` | `Arena a` | 99 |
+| `Paso` |  | `void` | `Arena a, float dt` | 110 |
+| `Cumplido` |  | `bool` | `Arena a` | 116 |
+| `Detalle` |  | `string` | `Arena a` | 117 |
+| `Montar` |  | `void` | `Arena a` | 129 |
+| `Paso` |  | `void` | `Arena a, float dt` | 135 |
+| `Cumplido` |  | `bool` | `Arena a` | 147 |
+| `Detalle` |  | `string` | `Arena a` | 148 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Terreno.cs`
+
+**Tipos:** `class HechoLiana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 23 |
+| `Paso` |  | `void` | `Arena a, float dt` | 36 |
+| `Cumplido` |  | `bool` | `Arena a` | 51 |
+| `Detalle` |  | `string` | `Arena a` | 52 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/Hechos/Hechos_Tripulaciones.cs`
+
+**Tipos:** `class HechoOruga`, `class HechoBengala`, `class HechoAfuste`, `class HechoBulto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `Arena a` | 21 |
+| `Paso` |  | `void` | `Arena a, float dt` | 27 |
+| `Cumplido` |  | `bool` | `Arena a` | 40 |
+| `Detalle` |  | `string` | `Arena a` | 41 |
+| `Montar` |  | `void` | `Arena a` | 51 |
+| `Paso` |  | `void` | `Arena a, float dt` | 58 |
+| `Cumplido` |  | `bool` | `Arena a` | 68 |
+| `Detalle` |  | `string` | `Arena a` | 69 |
+| `Montar` |  | `void` | `Arena a` | 80 |
+| `Paso` |  | `void` | `Arena a, float dt` | 84 |
+| `Cumplido` |  | `bool` | `Arena a` | 117 |
+| `Detalle` |  | `string` | `Arena a` | 123 |
+| `Montar` |  | `void` | `Arena a` | 134 |
+| `Paso` |  | `void` | `Arena a, float dt` | 143 |
+| `Cumplido` |  | `bool` | `Arena a` | 149 |
+| `Detalle` |  | `string` | `Arena a` | 150 |
+
+## `Assets/_Project/Scripts/Tropa/HornoDeSoldados.cs`
+
+**Tipos:** `enum PoseHorneada`, `class HornoDeSoldados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Uniforme` | static | `Material` | `Color tinte` | 22 |
+| `Malla` | static | `Mesh` | `ClaseDeTropa clase, PoseHorneada pose` | 34 |
+
+## `Assets/_Project/Scripts/Tropa/Editor/HuellaDeClases.cs`
+
+**Tipos:** `class HuellaDeClases`, `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escribir` | static | `void` | — | 23 |
+| `Texto` | static | `string` | — | 31 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/JugarTipos.cs`
+
+**Tipos:** `class JugarTipos`, `class Seguimiento`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Huella` | static | `string` | — | 43 |
+| `Jugar` | static | `void` | — | 52 |
+| `ToString` |  | `string` | — | 540 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/ObrasDeTropa.cs`
+
+**Tipos:** `class Obra`, `class ObrasDeTropa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Limpiar` | static | `void` | — | 52 |
+| `Crear` | static | `Obra` | `string tipo, Soldier duenio, Vector3 pos, float radio, float segundos,` | 62 |
+| `Retirar` | static | `void` | `Obra o` | 70 |
+| `SeRompe` | static | `bool` | `Obra o, TeamId para` | 80 |
+| `Contar` | static | `int` | `string tipo, int duenio = -1` | 82 |
+| `Buscar` | static | `Obra` | `string tipo, int duenio = -1` | 89 |
+| `Tick` | static | `void` | `float dt` | 95 |
+| `PonerDispersion` | static | `void` | `Soldier s, float factor, float segundos` | 113 |
+| `FactorDeDispersion` | static | `float` | `Soldier s` | 117 |
+| `Marcar` | static | `void` | `Soldier s, float factor, float segundos` | 120 |
+| `Marcado` | static | `bool` | `Soldier s` | 128 |
+| `Cerrar` | static | `void` | `ConductaDeTipo autor` | 131 |
+| `Olvidar` | static | `void` | `Soldier s` | 137 |
+| `Explotar` | static | `int` | `Soldier duenio, Vector3 centro, float radio, int dano` | 145 |
+| `Explotar` | static | `int` | `Obra obra, Vector3 centro, float radio, int dano` | 147 |
+| `Grupo` | static | `GameObject` | `string nombre, Vector3 pos` | 209 |
+| `Bloque` | static | `GameObject` | `string nombre, Vector3 pos, Vector3 tam, Tinta tinta, bool solido = fa` | 211 |
+
+**Propiedades:** `Reloj`
+
+## `Assets/_Project/Scripts/Tropa/PielDeSoldado.cs`
+
+**Tipos:** `struct NodosDePose`, `class PielDeSoldado`, `class Miembro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `NodosDePose` | `CuerpoBipedo c` | 15 |
+| `Seguir` |  | `void` | — | 41 |
+| `Vestir` | static | `PielDeSoldado` | `NodosDePose nodos, ClaseDeTropa clase, Material material, params strin` | 84 |
+| `Seguir` |  | `void` | — | 141 |
+
+**Propiedades:** `Malla`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/PiezasDeEquipo.cs`
+
+**Tipos:** `class PiezasDeEquipo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `void` | `ClaseDeTropa clase, ConstructorDeEquipo e` | 13 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/Editor/PoseDeReferenciaHorno.cs`
+
+**Tipos:** `class PoseDeReferenciaHorno`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escribir` | static | `void` | — | 16 |
+| `Medir` | static | `string` | `string prefab` | 25 |
+
+## `Assets/_Project/Scripts/Tropa/Tipos/RepartoDeTipos.cs`
+
+**Tipos:** `class RepartoDeTipos`, `interface IReusable`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sacar` | static | `ConductaDeTipo` | `ClaseDeTropa clase` | 35 |
+| `Guardar` | static | `void` | `ConductaDeTipo c` | 44 |
+
+## `Assets/_Project/Scripts/Tropa/ReservaDeSoldados.cs`
+
+**Tipos:** `class ReservaDeSoldados`, `class SeConservaAttribute`, `class FotoDeSoldado`, `struct Parte`, `struct Encendido`, `struct Valor`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Activar` | static | `void` | `object quien` | 31 |
+| `Desactivar` | static | `void` | `object quien` | 38 |
+| `Precalentar` | static | `void` | `GameObject prefab, int cuantos, Vector3 enElPiso, Action<Soldier> vest` | 71 |
+| `Tomar` |  | `void` | — | 182 |
+| `CamposDe` | static | `FieldInfo[]` | `Type tipo` | 225 |
+| `Restaurar` |  | `void` | — | 270 |
+
+**Propiedades:** `Activa`, `Reusados`, `Guardados`
+
+## `Assets/_Project/Scripts/Tropa/ReservaDeVehiculos.cs`
+
+**Tipos:** `class ReservaDeVehiculos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Activar` | static | `void` | `object quien` | 28 |
+| `Desactivar` | static | `void` | `object quien` | 35 |
+| `Precalentar` | static | `void` | `GameObject prefab, bool ligero, int cuantos, Vector3 enElPiso` | 50 |
+| `Sacar` | static | `GameObject` | `GameObject prefab, bool ligero, Vector3 punto, Quaternion rumbo, Trans` | 63 |
+| `Devolver` | static | `bool` | `Vehicle v` | 108 |
+
+**Propiedades:** `Activa`, `Reusados`
+
+## `Assets/_Project/Scripts/Tropa/Tipos/SoldadoDeTipo.cs`
+
+**Tipos:** `class SoldadoDeTipo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `SoldadoDeTipo` | `Soldier s` | 31 |
+| `Poner` | static | `void` | `Soldier s, FichaDeTropa ficha` | 34 |
+| `Quitar` | static | `void` | `Soldier s` | 43 |
+| `Soltar` |  | `void` | — | 62 |
+| `Pedir` |  | `void` | `GestoDeTropa g` | 86 |
+
+**Propiedades:** `Yo`, `Conducta`, `Equipo`, `Gesto`
 
 ## `Assets/_Project/Scripts/Tutorial/AutoplayRegistro.cs`
 
@@ -22565,6 +34113,33 @@
 
 **Propiedades:** `Actual`, `RunId`, `Carpeta`, `Corrida`
 
+## `Assets/_Project/Scripts/Tutorial/Modos/Editor/CapturarTutoriales.cs`
+
+**Tipos:** `class CapturarTutoriales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Jugar` | static | `void` | — | 25 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/CartelDeModo.cs`
+
+**Tipos:** `enum Esquina`, `class CartelDeModo`, `class Enganche`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `CartelDeModo` | `Transform padre, PrimerosPasos tutorial, Esquina esquina, float despla` | 37 |
+| `Atar` |  | `void` | `Component c` | 53 |
+| `Mostrar` |  | `void` | — | 124 |
+| `Saltar` |  | `void` | — | 179 |
+| `Corresponde` | static | `bool` | `string id` | 228 |
+| `Mostrar` | static | `void` | `Component modo, PrimerosPasos tutorial, Esquina esquina, float desplaz` | 231 |
+
+**Propiedades:** `Actual`, `Tutorial`, `Panel`
+
 ## `Assets/_Project/Scripts/Tutorial/CatalogoDelTutorial.cs`
 
 **Tipos:** `class CatalogoDelTutorial`
@@ -22579,6 +34154,16 @@
 
 **Propiedades:** `Activo`
 
+## `Assets/_Project/Scripts/Tutorial/Modos/Editor/ChecksCoherencia.TutorialesJugados.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CompararJugado` | static | `List<string>` | `string informe, string sello, string commit, Dictionary<string, int> p` | 16 |
+
 ## `Assets/_Project/Scripts/Tutorial/EntradaVirtual.cs`
 
 **Tipos:** `class EntradaVirtual`
@@ -22589,15 +34174,25 @@
 |---|---|---|---|---|
 | `RestaurarHumano` | static | `void` | — | 56 |
 | `Asegurar` | static | `EntradaVirtual` | `GameObject donde` | 67 |
-| `Apretar` |  | `void` | `params Key[] teclas` | 91 |
-| `Soltar` |  | `void` | `params Key[] teclas` | 92 |
-| `BotonIzquierdo` |  | `void` | `bool abajo` | 93 |
-| `BotonDerecho` |  | `void` | `bool abajo` | 94 |
-| `Mover` |  | `void` | `Vector2 delta` | 96 |
-| `SoltarTodo` |  | `void` | — | 97 |
-| `EstaApretada` |  | `bool` | `Key k` | 98 |
+| `Apretar` |  | `void` | `params Key[] teclas` | 94 |
+| `Soltar` |  | `void` | `params Key[] teclas` | 95 |
+| `BotonIzquierdo` |  | `void` | `bool abajo` | 96 |
+| `BotonDerecho` |  | `void` | `bool abajo` | 97 |
+| `Mover` |  | `void` | `Vector2 delta` | 99 |
+| `SoltarTodo` |  | `void` | — | 100 |
+| `EstaApretada` |  | `bool` | `Key k` | 101 |
 
 **Propiedades:** `Actual`, `IgnorarHumano`
+
+## `Assets/_Project/Scripts/Tutorial/Modos/Editor/JugarTutoriales.cs`
+
+**Tipos:** `class JugarTutoriales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Jugar` | static | `void` | — | 32 |
 
 ## `Assets/_Project/Scripts/Tutorial/KeyCapView.cs`
 
@@ -22626,6 +34221,117 @@
 | `PosicionDe` |  | `Vector3` | `int i` | 49 |
 
 **Propiedades:** `Instancia`, `Visibles`, `EnElBorde`
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoAmbiente.cs`
+
+**Tipos:** `class PasosDeAmbiente`, `class ModoVias`, `class ModoTemporal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mostrar` | static | `void` | `NivelAmbiente n, PrimerosPasos t` | 9 |
+| `Caminar` | static | `Paso` | `NivelAmbiente n` | 15 |
+| `Disparar` | static | `Paso` | `NivelAmbiente n` | 21 |
+| `Iniciar` | static | `void` | `NivelVias n` | 28 |
+| `Crear` | static | `PrimerosPasos` | `NivelVias n` | 30 |
+| `Iniciar` | static | `void` | `NivelTemporal n` | 50 |
+| `Crear` | static | `PrimerosPasos` | `NivelTemporal n` | 52 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoBandera.cs`
+
+**Tipos:** `class ModoBandera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `void` | `BanderaDirector b` | 12 |
+| `Crear` | static | `PrimerosPasos` | `BanderaDirector b` | 18 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoBestiario.cs`
+
+**Tipos:** `class ModoBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `void` | `PantallaDeBestiario p` | 9 |
+| `Iniciar` | static | `void` | `ArenaDeOlas a` | 11 |
+| `Crear` | static | `PrimerosPasos` | `PantallaDeBestiario p, ArenaDeOlas a` | 19 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoMoba.cs`
+
+**Tipos:** `class ModoMoba`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `void` | `JuegoMoba j` | 10 |
+| `Crear` | static | `PrimerosPasos` | `SimMoba sim, Func<UnidadHeroe> yo` | 17 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoPoligono.cs`
+
+**Tipos:** `class ModoPoligono`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `void` | `ArenaDeOlas a` | 10 |
+| `Crear` | static | `PrimerosPasos` | `ArenaDeOlas a` | 13 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoRts.cs`
+
+**Tipos:** `class ModoRts`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` | static | `void` | `RtsControles c` | 10 |
+| `Crear` | static | `PrimerosPasos` | `RtsDirector d, RtsControles c` | 16 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/ModoSecuencias.cs`
+
+**Tipos:** `class PasosDeSecuencia`, `class ModoMoto`, `class ModoLancha`, `class ModoArtillero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mostrar` | static | `void` | `Secuencia s, PrimerosPasos t` | 9 |
+| `Disparar` | static | `Paso` | `Secuencia s` | 15 |
+| `Destruir` | static | `Paso` | `Secuencia s, string titulo, string texto` | 18 |
+| `PuntoDeControl` | static | `Paso` | `Secuencia s, string texto = "CADA PUNTO DE CONTROL REPARA Y GUARDA EL ` | 25 |
+| `Esquivar` | static | `Paso` | `Secuencia s, string titulo, string texto, string teclas` | 31 |
+| `Iniciar` | static | `void` | `MisionMoto m` | 52 |
+| `Crear` | static | `PrimerosPasos` | `MisionMoto m` | 54 |
+| `Iniciar` | static | `void` | `MisionLancha m` | 98 |
+| `Crear` | static | `PrimerosPasos` | `MisionLancha m` | 100 |
+| `Iniciar` | static | `void` | `MisionArtillero m` | 123 |
+| `Crear` | static | `PrimerosPasos` | `MisionArtillero m` | 125 |
+
+## `Assets/_Project/Scripts/Tutorial/Modos/PrimerosPasos.cs`
+
+**Tipos:** `class Paso`, `class PrimerosPasos`, `class GuardadoDeModos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Revisar` |  | `bool` | — | 39 |
+| `Saltar` |  | `void` | — | 51 |
+| `Clave` | static | `string` | `string id` | 64 |
+| `Visto` | static | `bool` | `string id` | 67 |
+| `PasoGuardado` | static | `int` | `string id` | 68 |
+| `GuardarPaso` | static | `void` | `string id, int paso` | 69 |
+| `Marcar` | static | `void` | `string id` | 70 |
+| `Reactivar` | static | `void` | — | 72 |
+
+**Propiedades:** `Indice`, `Terminado`, `Saltado`, `Actual`, `HayVistos`
 
 ## `Assets/_Project/Scripts/Tutorial/TutorialAutoPlayer.cs`
 
@@ -22702,17 +34408,17 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `CoberturaDePractica` |  | `GameObject` | `int numero` | 252 |
-| `PonerVidaDePractica` | static | `void` | `Soldier s` | 1353 |
-| `SaltarPaso` |  | `void` | — | 1820 |
-| `BorrarProgreso` | static | `void` | — | 1850 |
-| `SaltarPasoDelJugador` |  | `void` | — | 1870 |
-| `Retomar` |  | `bool` | — | 1879 |
-| `RegruparAliados` |  | `void` | `float distanciaMaxima = 14f` | 1889 |
-| `DireccionHacia` | static | `string` | `Vector3 desde, float yawGrados, Vector3 objetivo` | 1928 |
-| `Finalizar` |  | `void` | — | 1940 |
-| `IrAlNivel1` |  | `void` | — | 1951 |
-| `Reintentar` |  | `void` | — | 1962 |
-| `VolverAlMenu` |  | `void` | — | 1968 |
+| `PonerVidaDePractica` | static | `void` | `Soldier s` | 1359 |
+| `SaltarPaso` |  | `void` | — | 1840 |
+| `BorrarProgreso` | static | `void` | — | 1870 |
+| `SaltarPasoDelJugador` |  | `void` | — | 1890 |
+| `Retomar` |  | `bool` | — | 1899 |
+| `RegruparAliados` |  | `void` | `float distanciaMaxima = 14f` | 1909 |
+| `DireccionHacia` | static | `string` | `Vector3 desde, float yawGrados, Vector3 objetivo` | 1948 |
+| `Finalizar` |  | `void` | — | 1960 |
+| `IrAlNivel1` |  | `void` | — | 1971 |
+| `Reintentar` |  | `void` | — | 1982 |
+| `VolverAlMenu` |  | `void` | — | 1988 |
 
 **Propiedades:** `Instance`, `Indice`, `Total`, `Terminado`, `EnPausa`, `Ui`, `TiempoTotal`, `PasoActual`, `DuracionPorPaso`, `Bajas`, `TextoActual`, `Dummy`, `Pared`, `Destruible`, `ZonaA`, `ZonaB`, `Meta`, `EnemigoCuchillo`, `EnemigoGranada`, `EnemigoAtaque`, `MuroDePractica`, `TorretaDePractica`, `ClaveProgreso`, `SegundosDeAyudaActual`, `PasoGuardado`, `Retomando`
 
@@ -22724,14 +34430,14 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Crear` | static | `TutorialUI` | `Transform canvas` | 43 |
-| `MostrarPaso` |  | `void` | `int indice, int total, string tituloPaso, string[] textosSub, string l` | 195 |
-| `Refrescar` |  | `void` | `string textoInstruccion, bool[] hechas, string[] textosSub, string tex` | 242 |
-| `TeclaEncendida` |  | `bool` | `string token` | 311 |
-| `TeclaHecha` |  | `bool` | `string token` | 317 |
-| `OcultarPanel` |  | `void` | — | 323 |
-| `DestelloDePaso` |  | `void` | `string texto, Color color` | 325 |
-| `Mensaje` |  | `void` | `string texto, Color color` | 332 |
+| `Crear` | static | `TutorialUI` | `Transform canvas` | 47 |
+| `MostrarPaso` |  | `void` | `int indice, int total, string tituloPaso, string[] textosSub, string l` | 200 |
+| `Refrescar` |  | `void` | `string textoInstruccion, bool[] hechas, string[] textosSub, string tex` | 247 |
+| `TeclaEncendida` |  | `bool` | `string token` | 316 |
+| `TeclaHecha` |  | `bool` | `string token` | 322 |
+| `OcultarPanel` |  | `void` | — | 328 |
+| `DestelloDePaso` |  | `void` | `string texto, Color color` | 330 |
+| `Mensaje` |  | `void` | `string texto, Color color` | 337 |
 
 **Propiedades:** `TextoInstruccion`, `TextoTitulo`, `TextoCabecera`, `TextoPista`, `TextoBanner`, `Teclas`, `SubsVisibles`, `Panel`
 
@@ -22760,19 +34466,32 @@
 | `SetSpread01` |  | `void` | `float fraction` | 55 |
 | `SetCrosshairStyle` |  | `void` | `Sprite sprite, float lado` | 64 |
 | `SetBaseCrosshairHidden` |  | `void` | `bool hidden` | 80 |
-| `SetCrosshairColor` |  | `void` | `Color color` | 165 |
-| `BindAmmoWarning` |  | `void` | `Text text` | 178 |
-| `UpdateReloadCircle` |  | `void` | `SP.Combat.WeaponHolder weapon` | 225 |
-| `UpdateAmmoWarning` |  | `void` | `SP.Combat.WeaponHolder weapon` | 259 |
-| `SetVisible` |  | `void` | `bool visible` | 274 |
-| `Bind` |  | `void` | `Text prompt, Image cross` | 289 |
-| `BindSoldierInfo` |  | `void` | `GameObject panel, Text info` | 305 |
-| `BindVehicleInfo` |  | `void` | `GameObject panel, Image[] squares` | 320 |
-| `Initialize` |  | `void` | — | 328 |
-| `SetWatchedShooter` |  | `void` | `int soldierId` | 422 |
-| `UpdateFromAimResult` |  | `void` | `AimResult result` | 590 |
+| `SetCrosshairColor` |  | `void` | `Color color` | 173 |
+| `BindAmmoWarning` |  | `void` | `Text text` | 186 |
+| `UpdateReloadCircle` |  | `void` | `SP.Combat.WeaponHolder weapon` | 233 |
+| `UpdateAmmoWarning` |  | `void` | `SP.Combat.WeaponHolder weapon` | 267 |
+| `SetVisible` |  | `void` | `bool visible` | 282 |
+| `Bind` |  | `void` | `Text prompt, Image cross` | 297 |
+| `BindSoldierInfo` |  | `void` | `GameObject panel, Text info` | 314 |
+| `BindVehicleInfo` |  | `void` | `GameObject panel, Image[] squares` | 329 |
+| `Initialize` |  | `void` | — | 337 |
+| `SetWatchedShooter` |  | `void` | `int soldierId` | 432 |
+| `UpdateFromAimResult` |  | `void` | `AimResult result` | 600 |
 
 **Propiedades:** `CurrentAimTintColor`, `FormaInteractuable`, `CurrentPrompt`, `IsVisible`, `CurrentPulseFrequency`
+
+## `Assets/_Project/Scripts/UI/Modos/AjustesDeContenido.cs`
+
+**Tipos:** `class PanelAjustesExtra`, `class VistaDeContenido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | — | 106 |
+| `Mostrar` |  | `void` | `bool si` | 113 |
+
+**Propiedades:** `Visible`
 
 ## `Assets/_Project/Scripts/UI/AjustesDeJuego.Graficos.cs`
 
@@ -22786,12 +34505,12 @@
 | `TextoCalidad` | static | `string` | — | 42 |
 | `PonerCalidad` | static | `void` | `int nivel` | 45 |
 | `SiguienteCalidad` | static | `void` | — | 52 |
-| `TextoIluminacion` | static | `string` | — | 87 |
-| `PonerIluminacion` | static | `void` | `NivelDeIluminacion n` | 88 |
-| `SiguienteIluminacion` | static | `void` | — | 94 |
-| `TextoBrillo` | static | `string` | — | 97 |
-| `PonerBrillo` | static | `void` | `float b` | 98 |
-| `SiguienteBrillo` | static | `void` | — | 104 |
+| `TextoIluminacion` | static | `string` | — | 103 |
+| `PonerIluminacion` | static | `void` | `NivelDeIluminacion n` | 104 |
+| `SiguienteIluminacion` | static | `void` | — | 110 |
+| `TextoBrillo` | static | `string` | — | 113 |
+| `PonerBrillo` | static | `void` | `float b` | 114 |
+| `SiguienteBrillo` | static | `void` | — | 120 |
 
 **Propiedades:** `Iluminacion`, `Brillo`, `VersionGrafica`, `CalidadActual`, `CantidadDeCalidades`, `EscalaDeRenderActual`
 
@@ -22858,14 +34577,14 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Normalizar` | static | `string` | `string t` | 60 |
-| `MostrarVibrante` | static | `void` | `string mensaje, float segundos = 2.5f, Color? color = null, int priori` | 72 |
-| `Mostrar` | static | `void` | `string mensaje, float segundos = 3f, Color? color = null, int priorida` | 75 |
-| `Fijo` | static | `void` | `string clave, string mensaje, Color? color = null` | 97 |
-| `FijoPermanente` | static | `void` | `string clave, string mensaje, Color? color = null` | 108 |
-| `FijoVibrante` | static | `void` | `string clave, string mensaje, Color? color = null` | 115 |
-| `QuitarFijo` | static | `void` | `string clave` | 121 |
-| `Limpiar` | static | `void` | — | 122 |
+| `Normalizar` | static | `string` | `string t` | 61 |
+| `MostrarVibrante` | static | `void` | `string mensaje, float segundos = 2.5f, Color? color = null, int priori` | 73 |
+| `Mostrar` | static | `void` | `string mensaje, float segundos = 3f, Color? color = null, int priorida` | 76 |
+| `Fijo` | static | `void` | `string clave, string mensaje, Color? color = null` | 98 |
+| `FijoPermanente` | static | `void` | `string clave, string mensaje, Color? color = null` | 109 |
+| `FijoVibrante` | static | `void` | `string clave, string mensaje, Color? color = null` | 116 |
+| `QuitarFijo` | static | `void` | `string clave` | 122 |
+| `Limpiar` | static | `void` | — | 123 |
 
 **Propiedades:** `TextoActual`, `Visible`, `Historial`, `HayTemporal`
 
@@ -22886,6 +34605,27 @@
 
 **Propiedades:** `IdActual`, `Visible`, `Mostradas`, `TextoDeTeclas`, `SoloTeclasComoTexto`, `PanelRect`, `Activas`
 
+## `Assets/_Project/Scripts/UI/Modos/BotonRecogido.cs`
+
+**Tipos:** `class BotonRecogido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Recoger` | static | `void` | `GameObject boton` | 12 |
+
+## `Assets/_Project/Scripts/UI/BriefingDeNivel.cs`
+
+**Tipos:** `class BriefingDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `LineasDe` | static | `string[]` | `string escena` | 18 |
+| `Armar` | static | `GameObject` | `string[] lineas, out CanvasGroup grupo` | 86 |
+
 ## `Assets/_Project/Scripts/UI/ButtonSfx.cs`
 
 **Tipos:** `class ButtonSfx`
@@ -22894,9 +34634,13 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `OnPointerEnter` |  | `void` | `PointerEventData eventData` | 51 |
-| `OnPointerExit` |  | `void` | `PointerEventData eventData` | 58 |
-| `Attach` | static | `void` | `Button button` | 88 |
+| `OnSelect` |  | `void` | `BaseEventData eventData` | 71 |
+| `OnDeselect` |  | `void` | `BaseEventData eventData` | 72 |
+| `OnPointerDown` |  | `void` | `PointerEventData eventData` | 73 |
+| `OnPointerUp` |  | `void` | `PointerEventData eventData` | 74 |
+| `OnPointerEnter` |  | `void` | `PointerEventData eventData` | 76 |
+| `OnPointerExit` |  | `void` | `PointerEventData eventData` | 84 |
+| `Attach` | static | `void` | `Button button` | 115 |
 
 ## `Assets/_Project/Scripts/UI/CapasDeHud.cs`
 
@@ -22934,12 +34678,28 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Forzar` | static | `void` | `float segundos` | 28 |
-| `Distancia` |  | `float` | — | 54 |
-| `Umbral` |  | `float` | — | 55 |
-| `Punto` |  | `Vector3` | — | 67 |
-| `Crear` | static | `CartelVolverView` | `IObjetivoParaVolver fuente = null, Transform padre = null` | 71 |
+| `Soltar` | static | `void` | — | 29 |
+| `Distancia` |  | `float` | — | 59 |
+| `Umbral` |  | `float` | — | 60 |
+| `Punto` |  | `Vector3` | — | 72 |
+| `Crear` | static | `CartelVolverView` | `IObjetivoParaVolver fuente = null, Transform padre = null` | 76 |
 
 **Propiedades:** `Actual`, `Forzado`, `Alfa`, `SegundosAlejandose`, `Visible`, `TextoActual`, `TieneCollider`, `Activa`
+
+## `Assets/_Project/Scripts/UI/Modos/CatalogoDeModos.cs`
+
+**Tipos:** `class Modo`, `class CatalogoDeModos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Nuevo` | static | `bool` | `string id` | 52 |
+| `MarcarAbierto` | static | `void` | `string id` | 53 |
+| `MarcarGanado` | static | `void` | `string id` | 54 |
+| `Completado` | static | `bool` | `string id` | 57 |
+
+**Propiedades:** `Todos`
 
 ## `Assets/_Project/Scripts/UI/CirculoDeProgreso.cs`
 
@@ -22949,9 +34709,10 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Construir` | static | `CirculoDeProgreso` | `Transform padre, float diametro, Color colorFondo, Color colorRelleno` | 75 |
-| `SetProgreso` |  | `void` | `float valor01` | 107 |
-| `SetVisible` |  | `void` | `bool visible` | 112 |
+| `Precalentar` | static | `void` | — | 36 |
+| `Construir` | static | `CirculoDeProgreso` | `Transform padre, float diametro, Color colorFondo, Color colorRelleno` | 77 |
+| `SetProgreso` |  | `void` | `float valor01` | 109 |
+| `SetVisible` |  | `void` | `bool visible` | 114 |
 
 **Propiedades:** `Relleno`, `Fondo`
 
@@ -22992,7 +34753,7 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Bind` |  | `void` | `Image img, PlayerBrain playerBrain` | 23 |
-| `SetSpeedFraction` |  | `void` | `float frac01` | 125 |
+| `SetSpeedFraction` |  | `void` | `float frac01` | 127 |
 
 **Propiedades:** `CurrentAlpha`, `CurrentRedAlpha`
 
@@ -23069,6 +34830,17 @@
 
 **Propiedades:** `Apretado`
 
+## `Assets/_Project/Scripts/UI/Modos/EstiloDeModo.cs`
+
+**Tipos:** `class EstiloDeModo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ApartarHud` | static | `void` | `Canvas hud` | 15 |
+| `Vestir` | static | `void` | `GameObject panel, bool pausa` | 22 |
+
 ## `Assets/_Project/Scripts/UI/FlechaDeObjetivo.cs`
 
 **Tipos:** `class FlechaDeObjetivo`
@@ -23136,6 +34908,17 @@
 
 **Propiedades:** `Instancia`, `Visible`, `FraccionDeVida`, `FraccionDeRecarga`, `InsigniaDeDiosVisible`, `AnchoDeLaBarraDeVida`, `RectDeVida`, `RectDeRecarga`, `RectDeInsignia`, `AnchoRellenoDeVida`, `ColorDeMarca`, `AngulosActivos`, `CantidadDeMarcas`, `RectDelAnillo`, `AnilloActivo`
 
+## `Assets/_Project/Scripts/UI/HudGuardado.cs`
+
+**Tipos:** `class HudGuardado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Guardar` |  | `void` | `GameObject salvo` | 12 |
+| `Devolver` |  | `void` | — | 24 |
+
 ## `Assets/_Project/Scripts/UI/ImpactoEnVehiculoView.cs`
 
 **Tipos:** `class ImpactoEnVehiculoView`
@@ -23199,11 +34982,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Asegurar` | static | `LayoutDeAjustes` | `GameObject settingsPanel` | 49 |
-| `AreaDelCanvas` |  | `Vector2` | — | 90 |
-| `Aplicar` |  | `void` | — | 98 |
-| `Aplicar` |  | `void` | `Vector2 area` | 100 |
-| `Diagnosticar` | static | `List<string>` | `GameObject settingsPanel, Vector2 area` | 252 |
+| `Asegurar` | static | `LayoutDeAjustes` | `GameObject settingsPanel` | 52 |
+| `AreaDelCanvas` |  | `Vector2` | — | 93 |
+| `Aplicar` |  | `void` | — | 101 |
+| `Aplicar` |  | `void` | `Vector2 area` | 103 |
+| `Diagnosticar` | static | `List<string>` | `GameObject settingsPanel, Vector2 area` | 279 |
 
 **Propiedades:** `Ultimo`, `Aplicaciones`
 
@@ -23278,15 +35061,15 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `ReiniciarActivo` | static | `void` | — | 25 |
-| `RegistrarActivo` |  | `void` | — | 26 |
-| `TryMinimapPointToWorld` |  | `bool` | `Vector2 localPoint, out Vector3 world` | 221 |
-| `TryWorldToMinimapPoint` |  | `bool` | `Vector3 world, out Vector2 localPoint` | 261 |
-| `AplicarTamanoInicial` |  | `void` | — | 415 |
-| `AplicarTamanoGuardado` |  | `void` | — | 436 |
-| `AlternarTamano` |  | `bool` | — | 441 |
-| `TamanoFijo` |  | `Vector2` | `int indice` | 455 |
-| `CiclarTamanoFijo` |  | `int` | — | 461 |
+| `ReiniciarActivo` | static | `void` | — | 27 |
+| `RegistrarActivo` |  | `void` | — | 28 |
+| `TryMinimapPointToWorld` |  | `bool` | `Vector2 localPoint, out Vector3 world` | 270 |
+| `TryWorldToMinimapPoint` |  | `bool` | `Vector3 world, out Vector2 localPoint` | 310 |
+| `AplicarTamanoInicial` |  | `void` | — | 464 |
+| `AplicarTamanoGuardado` |  | `void` | — | 491 |
+| `AlternarTamano` |  | `bool` | — | 496 |
+| `TamanoFijo` |  | `Vector2` | `int indice` | 510 |
+| `CiclarTamanoFijo` |  | `int` | — | 516 |
 
 **Propiedades:** `Activo`, `MinimapRect`, `MinimapCamera`, `GroundY`, `MapHalfExtent`, `Giro`, `Agrandado`, `Marco`, `IndiceTamanoFijo`
 
@@ -23389,10 +35172,10 @@
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
 | `Preparar` | static | `void` | `GameObject settingsPanel` | 18 |
-| `Refrescar` | static | `void` | `Transform panel` | 209 |
-| `AplicarHudMinimo` | static | `void` | `Transform canvas` | 232 |
-| `OnPointerEnter` |  | `void` | `UnityEngine.EventSystems.PointerEventData e` | 248 |
-| `OnPointerClick` |  | `void` | `UnityEngine.EventSystems.PointerEventData e` | 249 |
+| `Refrescar` | static | `void` | `Transform panel` | 212 |
+| `AplicarHudMinimo` | static | `void` | `Transform canvas` | 238 |
+| `OnPointerEnter` |  | `void` | `UnityEngine.EventSystems.PointerEventData e` | 254 |
+| `OnPointerClick` |  | `void` | `UnityEngine.EventSystems.PointerEventData e` | 255 |
 
 ## `Assets/_Project/Scripts/UI/PanelDeDano.cs`
 
@@ -23434,6 +35217,26 @@
 |---|---|---|---|---|
 | `Acomodar` | static | `void` | `RectTransform panel` | 15 |
 | `EsReasignable` | static | `bool` | `string accion` | 77 |
+
+## `Assets/_Project/Scripts/UI/Modos/PantallaDeModos.cs`
+
+**Tipos:** `class PantallaDeModos`, `class BordeDeElegido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MarcaDe` |  | `string` | `int i` | 29 |
+| `Instalar` | static | `Button` | `MainMenuController menu, Transform raiz, Button jugar, Button moba, Bu` | 32 |
+| `Abrir` | static | `PantallaDeModos` | `MainMenuController menu, Transform raiz, Button abridor` | 57 |
+| `Refrescar` |  | `void` | — | 133 |
+| `Cerrar` |  | `void` | — | 145 |
+| `Iniciar` |  | `void` | — | 271 |
+| `OnSelect` |  | `void` | `BaseEventData e` | 278 |
+| `OnDeselect` |  | `void` | `BaseEventData e` | 279 |
+| `OnPointerEnter` |  | `void` | `PointerEventData e` | 280 |
+
+**Propiedades:** `Tarjetas`
 
 ## `Assets/_Project/Scripts/UI/PerfHudView.cs`
 
@@ -23481,6 +35284,27 @@
 | `Calavera` | static | `Sprite` | — | 26 |
 | `ForCategoria` | static | `Sprite` | `int categoria` | 29 |
 | `ForOpcion` | static | `Sprite` | `int categoria, int sub` | 49 |
+
+## `Assets/_Project/Scripts/UI/Modos/RecogedorDeBotones.cs`
+
+**Tipos:** `class RecogedorDeBotones`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `BotonDe` |  | `Button` | `string nombre` | 16 |
+| `Recoger` |  | `void` | — | 28 |
+
+## `Assets/_Project/Scripts/UI/Modos/Editor/RecorridoDeModos.cs`
+
+**Tipos:** `class RecorridoDeModos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 42 |
 
 ## `Assets/_Project/Scripts/UI/RespawnPromptView.cs`
 
@@ -23623,6 +35447,19 @@
 | `Titulo` | static | `string` | `string t` | 35 |
 | `Detalle` | static | `string` | `string d` | 54 |
 
+## `Assets/_Project/Scripts/UI/TextoSinBasura.cs`
+
+**Tipos:** `class TextoSinBasura`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` | static | `void` | `Text texto, StringBuilder sb` | 13 |
+| `Cadena` | static | `string` | `StringBuilder sb` | 28 |
+| `Num` | static | `StringBuilder` | `this StringBuilder sb, int valor, int cifras = 1` | 43 |
+| `Mayus` | static | `string` | `string s` | 54 |
+
 ## `Assets/_Project/Scripts/UI/TextoSoloMision.cs`
 
 **Tipos:** `class TextoSoloMision`
@@ -23655,6 +35492,21 @@
 | `ClasificarCollider` | static | `TipoDeImpacto` | `Collider c` | 326 |
 
 **Propiedades:** `UltimoTipo`, `UltimoPunto`, `UltimaNormal`, `UltimoRadioDibujado`, `UltimoAnchoDibujado`, `UltimoColor`, `UltimoCentroDibujado`, `UltimaEscalaDeFeedback`
+
+## `Assets/_Project/Scripts/UI/UiKit.cs`
+
+**Tipos:** `class UiKit`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EscaladoSeguro` | static | `void` | `CanvasScaler escala` | 23 |
+| `Redondear` | static | `void` | `Image img` | 29 |
+| `Velo` | static | `Image` | `Transform padre, string nombre, float alfa` | 37 |
+| `Candado` | static | `Sprite` | — | 51 |
+| `Confirmar` | static | `void` | `GameObject panel, string pregunta, string seguir, string salir` | 73 |
+| `Elegir` | static | `void` | `Component boton` | 96 |
 
 ## `Assets/_Project/Scripts/UI/VehicleKeysPanel.cs`
 
@@ -23713,10 +35565,10 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Barrer` | static | `int` | `Transform vehiculo, Collider casco, float velocidad, Vehicle datos` | 37 |
-| `AplastarObstaculos` | static | `int` | `Transform vehiculo, float velocidad, float radioDelCasco` | 90 |
-| `EquipoDeLaTripulacion` | static | `TeamId?` | `Vehicle datos` | 118 |
-| `Derribar` | static | `void` | `Soldier victima, Vector3 direccion` | 131 |
+| `Barrer` | static | `int` | `Transform vehiculo, Collider casco, float velocidad, Vehicle datos` | 46 |
+| `AplastarObstaculos` | static | `int` | `Transform vehiculo, float velocidad, float radioDelCasco` | 103 |
+| `EquipoDeLaTripulacion` | static | `TeamId?` | `Vehicle datos` | 131 |
+| `Derribar` | static | `void` | `Soldier victima, Vector3 direccion` | 144 |
 
 ## `Assets/_Project/Scripts/Vehicles/DetachedTurretFlight.cs`
 
@@ -23726,7 +35578,7 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Launch` |  | `void` | — | 19 |
+| `Launch` |  | `void` | — | 22 |
 
 ## `Assets/_Project/Scripts/Vehicles/TorretaFija.cs`
 
@@ -23782,10 +35634,12 @@
 | `AimAt` |  | `void` | `Vector3 worldPoint, float dt` | 297 |
 | `IsAimedAt` |  | `bool` | `Vector3 worldPoint, float toleranceDeg = 4f` | 331 |
 | `Tick` |  | `void` | `float dt` | 340 |
-| `ResolverTirador` |  | `void` | `out int shooterId, out TeamId team` | 375 |
-| `TryFire` |  | `bool` | — | 389 |
+| `PonerMunicion` |  | `void` | `AmmoType tipo` | 377 |
+| `DispararReplicado` |  | `void` | `Vector3? boca, Vector3 direccion` | 378 |
+| `ResolverTirador` |  | `void` | `out int shooterId, out TeamId team` | 386 |
+| `TryFire` |  | `bool` | — | 400 |
 
-**Propiedades:** `PitchActual`, `MinPitch`, `MaxPitch`, `Ammo`, `ExplosionRadius`, `CurrentDamage`, `CurrentProjectileColor`, `ProjectileGravity`, `Heat`, `MultiplicadorDeVelocidad`, `FactorDeCadencia`, `EffectiveCooldown`, `CooldownFraction01`, `DesiredYaw`, `DesiredPitch`, `YawMundo`, `YawGapDeg`, `CuerpoNivelado`, `MuzzleIsNearGround`
+**Propiedades:** `PitchActual`, `MinPitch`, `MaxPitch`, `Ammo`, `ExplosionRadius`, `CurrentDamage`, `CurrentProjectileColor`, `ProjectileGravity`, `Heat`, `MultiplicadorDeVelocidad`, `FactorDeCadencia`, `EffectiveCooldown`, `CooldownFraction01`, `DesiredYaw`, `DesiredPitch`, `YawMundo`, `YawGapDeg`, `CuerpoNivelado`, `Vehiculo`, `MuzzleIsNearGround`
 
 ## `Assets/_Project/Scripts/Vehicles/Vehicle.cs`
 
@@ -23797,27 +35651,31 @@
 |---|---|---|---|---|
 | `TakeDamage` |  | `void` | `int amount, int attackerId, Vector3 origen` | 62 |
 | `TakeDamage` |  | `void` | `int amount, int attackerId` | 80 |
-| `PonerVida01` |  | `void` | `float f` | 133 |
-| `DestruirPorGuion` |  | `void` | — | 137 |
-| `QuitarMetralleta` |  | `void` | `bool quitar` | 193 |
-| `AsignarBando` |  | `void` | `SP.Combat.TeamId bando, Color tinte` | 240 |
-| `MarcarBando` |  | `void` | `SP.Combat.TeamId bando` | 259 |
-| `FinalExplosion` |  | `void` | — | 301 |
-| `IsMountAnimating` |  | `bool` | `Soldier soldier` | 380 |
-| `RefreshOccupancyColor` |  | `void` | — | 416 |
-| `Hostil` |  | `bool` | `SP.Combat.TeamId para` | 481 |
-| `ClosestBoardingPoint` |  | `Vector3` | `Vector3 desde` | 518 |
-| `IsSeatFree` |  | `bool` | `VehicleSeatRole role` | 538 |
-| `FirstFreeSeat` |  | `VehicleSeatRole?` | — | 540 |
-| `ConfigurarTripulacion` |  | `void` | `Soldier[] tripulantes, VehicleSeatRole[] roles, bool enemigo` | 555 |
-| `PuedeAbordar` |  | `bool` | `Soldier soldier, out string motivo` | 581 |
-| `PuedeAbordar` |  | `bool` | `Soldier soldier` | 589 |
-| `Mount` |  | `bool` | `Soldier soldier, VehicleSeatRole? preferredRole = null, bool instantan` | 591 |
-| `Dismount` |  | `bool` | `Soldier soldier` | 834 |
-| `SwapSeats` |  | `bool` | `Soldier a, Soldier b` | 969 |
-| `MoveToSeat` |  | `bool` | `Soldier soldier, VehicleSeatRole role` | 994 |
-| `RoleOf` |  | `VehicleSeatRole?` | `Soldier soldier` | 1036 |
-| `SoldierInSeat` |  | `Soldier` | `VehicleSeatRole role` | 1061 |
+| `ReplicarVida` |  | `void` | `int vida` | 134 |
+| `PonerVida01` |  | `void` | `float f` | 143 |
+| `DestruirPorGuion` |  | `void` | — | 147 |
+| `QuitarCanon` |  | `void` | — | 201 |
+| `QuitarMetralleta` |  | `void` | `bool quitar` | 213 |
+| `AsignarBando` |  | `void` | `SP.Combat.TeamId bando, Color tinte` | 264 |
+| `RepintarRombo` |  | `void` | — | 283 |
+| `MarcarBando` |  | `void` | `SP.Combat.TeamId bando` | 284 |
+| `FinalExplosion` |  | `void` | — | 326 |
+| `IsMountAnimating` |  | `bool` | `Soldier soldier` | 406 |
+| `LiberarMateriales` |  | `void` | — | 420 |
+| `RefreshOccupancyColor` |  | `void` | — | 460 |
+| `Hostil` |  | `bool` | `SP.Combat.TeamId para` | 531 |
+| `ClosestBoardingPoint` |  | `Vector3` | `Vector3 desde` | 574 |
+| `IsSeatFree` |  | `bool` | `VehicleSeatRole role` | 594 |
+| `FirstFreeSeat` |  | `VehicleSeatRole?` | — | 596 |
+| `ConfigurarTripulacion` |  | `void` | `Soldier[] tripulantes, VehicleSeatRole[] roles, bool enemigo` | 611 |
+| `PuedeAbordar` |  | `bool` | `Soldier soldier, out string motivo` | 637 |
+| `PuedeAbordar` |  | `bool` | `Soldier soldier` | 645 |
+| `Mount` |  | `bool` | `Soldier soldier, VehicleSeatRole? preferredRole = null, bool instantan` | 647 |
+| `Dismount` |  | `bool` | `Soldier soldier` | 891 |
+| `SwapSeats` |  | `bool` | `Soldier a, Soldier b` | 1027 |
+| `MoveToSeat` |  | `bool` | `Soldier soldier, VehicleSeatRole role` | 1054 |
+| `RoleOf` |  | `VehicleSeatRole?` | `Soldier soldier` | 1097 |
+| `SoldierInSeat` |  | `Soldier` | `VehicleSeatRole role` | 1122 |
 
 **Propiedades:** `Health`, `IsDestroyed`, `PisoDeVida01`, `PisoDeVida`, `DanoDeExplosionEnCurso`, `IsInAgony`, `TorretaCanon`, `TorretaMetralleta`, `FinalExplosionDone`, `SinMetralleta`, `Bando`, `PlayerAboard`, `Capacity`, `OccupantCount`, `EsAutonomo`, `HasAnyRoom`, `Driver`, `EsTanque`, `Gunner`, `Occupants`, `EsTanqueEnemigo`, `AllSeatRoles`
 
@@ -23837,9 +35695,9 @@
 |---|---|---|---|---|
 | `Bootstrap` |  | `void` | — | 38 |
 | `IssueMoveOrder` |  | `void` | `Vector3 point` | 67 |
-| `ConfigurarPatrulla` |  | `void` | `Vector3[] puntos, bool frenarSiCombate, float gasTope` | 86 |
-| `Stop` |  | `void` | — | 120 |
-| `Tick` |  | `void` | `float dt` | 214 |
+| `ConfigurarPatrulla` |  | `void` | `Vector3[] puntos, bool frenarSiCombate, float gasTope` | 87 |
+| `Stop` |  | `void` | — | 131 |
+| `Tick` |  | `void` | `float dt` | 225 |
 
 **Propiedades:** `HasOrder`, `CurrentDestination`, `IsPlayerDriving`, `Route`, `RouteIndex`, `TienePatrulla`, `IndiceDePatrulla`
 
@@ -23854,9 +35712,2370 @@
 | `Configurar` |  | `void` | `float velocidadMaxima, float aceleracionNueva = -1f` | 35 |
 | `Drive` |  | `void` | `float throttle, float steer, float dt` | 42 |
 | `Brake` |  | `void` | `float dt` | 65 |
-| `Nudge` |  | `void` | `Vector3 worldDelta` | 169 |
+| `LlevarA` |  | `void` | `Vector3 donde, Quaternion giro, float rapidez` | 74 |
+| `Nudge` |  | `void` | `Vector3 worldDelta` | 182 |
 
 **Propiedades:** `CurrentSpeed`, `MaxSpeed`, `VelocidadBase`, `VariarRitmo`, `FactorDeRitmo`, `Aceleracion`, `IsStopped`
+
+## `Assets/_Project/Scripts/Vfx/Editor/ChecksCoherencia.Vfx.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vfx01_TodoSeEmiteYSeApaga` | static | `string` | — | 26 |
+| `Vfx02_Presupuesto` | static | `string` | — | 45 |
+| `Vfx03_DatosInvalidos` | static | `string` | — | 64 |
+| `Vfx04_NoCiega` | static | `string` | — | 90 |
+| `Vfx05_EstadosEstelasYContexto` | static | `string` | — | 117 |
+| `TotVfx_Tope` | static | `string` | — | 185 |
+| `TotVfx_Avisos` | static | `string` | — | 215 |
+| `TotVfx_Historia` | static | `string` | — | 229 |
+| `TotVfx_Precalentado` | static | `string` | — | 256 |
+| `TotVfx_Apagado` | static | `string` | — | 459 |
+| `TotVfx_Costo` | static | `string` | — | 489 |
+| `TotVfx_Carga` | static | `string` | — | 521 |
+
+## `Assets/_Project/Scripts/Vfx/Editor/MedirVfxPares.cs`
+
+**Tipos:** `class MedirVfxPares`, `struct Fin`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 49 |
+| `Git` | static | `int` | `string args, out string salida` | 187 |
+| `VfxIgualA` | static | `bool` | `string commit` | 199 |
+
+## `Assets/_Project/Scripts/Vfx/Vfx.cs`
+
+**Tipos:** `class Vfx`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ApagadoPor` | static | `bool` | `string[] args` | 27 |
+| `Impacto` | static | `void` | `SuperficieVfx superficie, Vector3 punto, Vector3 normal, float escala ` | 48 |
+| `ImpactoEn` | static | `void` | `Collider col, Vector3 punto, Vector3 normal, float escala = 1f` | 56 |
+| `Explosion` | static | `void` | `ExplosionVfx tipo, Vector3 punto, float escala = 1f` | 61 |
+| `Explosion` | static | `void` | `Vector3 punto, float escala = 1f` | 70 |
+| `SuperficieDe` | static | `SuperficieVfx` | `Collider col` | 97 |
+| `Precalentar` | static | `int` | `UnityEngine.SceneManagement.Scene escena` | 107 |
+| `SuperficiePorNombre` | static | `SuperficieVfx` | `string nombre` | 131 |
+| `Habilidad` | static | `void` | `HabilidadVfx habilidad, Vector3 punto, float radio = 3f, Color? color ` | 156 |
+| `AvisoCircular` | static | `void` | `Vector3 centro, float radio, float segundos, Color? color = null` | 167 |
+| `AvisoCono` | static | `void` | `Vector3 origen, Vector3 direccion, float radio, float angulo, float se` | 176 |
+| `AvisoLinea` | static | `void` | `Vector3 origen, Vector3 direccion, float largo, float ancho, float seg` | 181 |
+| `Orden` | static | `void` | `Vector3 punto, bool ataque = false, float escala = 1f` | 187 |
+| `Rayo` | static | `void` | `Vector3 a, Vector3 b, Color? color = null, float ancho = 0.12f, float ` | 195 |
+| `Trazador` | static | `void` | `Vector3 a, Vector3 b, Color? color = null, float ancho = 0.05f` | 206 |
+| `Numero` | static | `void` | `Vector3 punto, int valor, bool critico = false, bool curacion = false` | 211 |
+| `Humareda` | static | `void` | `Vector3 punto, bool fuego` | 228 |
+| `Caida` | static | `void` | `Vector3 pies, float escala = 1f` | 234 |
+| `Texto` | static | `void` | `Vector3 punto, string texto, Color color, float tamano = 1f, float seg` | 239 |
+| `Estado` | static | `int` | `Transform unidad, EstadoVfx estado, float segundos = 3f, float alto = ` | 245 |
+| `QuitarEstado` | static | `void` | `Transform unidad, EstadoVfx estado` | 251 |
+| `Estela` | static | `int` | `Transform objeto, EstelaVfx estela, float segundos = 0f, float escala ` | 254 |
+| `Ambiente` | static | `int` | `AmbienteVfx tipo, Vector3 centro, Vector3 tamano, Transform sigue = nu` | 257 |
+| `Quitar` | static | `void` | `int id` | 260 |
+| `QuitarDe` | static | `void` | `Transform objeto` | 261 |
+
+## `Assets/_Project/Scripts/Vfx/VfxAuto.cs`
+
+**Tipos:** `class VfxAuto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enganchar` | static | `void` | — | 28 |
+| `Soltar` | static | `void` | — | 61 |
+
+**Propiedades:** `Enganchado`, `Impactos`, `Caidas`, `Curaciones`
+
+## `Assets/_Project/Scripts/Vfx/Editor/VfxGaleria.cs`
+
+**Tipos:** `class VfxGaleria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ArmarYCapturar` | static | `void` | — | 17 |
+| `Armar` | static | `void` | — | 30 |
+| `Capturar` | static | `void` | `string salida` | 101 |
+
+## `Assets/_Project/Scripts/Vfx/VfxGaleriaDemo.cs`
+
+**Tipos:** `class VfxGaleriaDemo`, `class Puesto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lugar` | static | `Vector3` | `int pagina, int i` | 50 |
+
+## `Assets/_Project/Scripts/Vfx/VfxHistoria.cs`
+
+**Tipos:** `class VfxHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Tick` |  | `void` | `float dt, EscenaDeHistoria escena` | 29 |
+
+**Propiedades:** `Lienzo`, `Piezas`
+
+## `Assets/_Project/Scripts/Vfx/VfxMallas.cs`
+
+**Tipos:** `class VfxMallas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Precalentar` | static | `void` | — | 14 |
+| `De` | static | `Mesh` | `Forma forma, float angulo = 60f` | 21 |
+
+## `Assets/_Project/Scripts/Vfx/VfxModos.cs`
+
+**Tipos:** `class VfxModos`, `struct Firma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Moba` | static | `void` | `in Evento e` | 33 |
+| `OrdenRts` | static | `void` | `Vector3 punto, bool ataque` | 67 |
+| `ObraLista` | static | `void` | `Vector3 pos, float radio` | 68 |
+| `Derrumbe` | static | `void` | `Vector3 pos, float radio` | 69 |
+| `Tornado` | static | `void` | `Transform embudo, float radio` | 72 |
+| `Lluvia` | static | `void` | `Vector3 camara, float piso, float total` | 80 |
+| `Tren` | static | `void` | `Transform locomotora` | 90 |
+| `Seguir` | static | `void` | `Transform vehiculo, EstelaVfx tipo, float escala` | 101 |
+| `Barro` | static | `void` | `Vector3 pos` | 110 |
+| `ExplosionDeSecuencia` | static | `void` | `Vector3 pos, float radio` | 120 |
+| `EstructurasMoba` | static | `void` | `SimMoba sim` | 126 |
+| `LavadoDeRotor` | static | `void` | `Vector3 heli` | 143 |
+| `Tiro` | static | `void` | `Vector3 boca, Vector3 destino` | 152 |
+| `FirmaDeAviso` | static | `Firma` | `Ataque a` | 171 |
+| `AvisoDeAtaque` | static | `void` | `Ataque ataque, Vector3 desde, Vector3 blanco, float segundos, float al` | 190 |
+| `Muerte` | static | `void` | `Vector3 pies` | 214 |
+
+**Propiedades:** `Pedidos`
+
+## `Assets/_Project/Scripts/Vfx/VfxNucleo.cs`
+
+**Tipos:** `enum Capa`, `enum Forma`, `class VfxNucleo`, `struct DatosDeCapa`, `class Figura`, `class Rayo`, `class Luz`, `class Texto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TopeDe` | static | `TopeDeEfecto` | `Capa capa` | 51 |
+| `Valido` | static | `bool` | `float f` | 148 |
+| `Valido` | static | `bool` | `Vector3 v` | 149 |
+| `Entre` |  | `float` | `float a, float b` | 151 |
+| `EnEsfera` |  | `Vector3` | — | 152 |
+| `EnRango` |  | `bool` | `Vector3 p` | 158 |
+| `Emitir` |  | `bool` | `Capa capa, Vector3 pos, Vector3 vel, float tamano, float vida, Color c` | 161 |
+| `Figurar` |  | `void` | `Forma forma, Vector3 pos, Vector3 giro, float radioIni, float radioFin` | 196 |
+| `Trazar` |  | `void` | `Vector3 a, Vector3 b, Color color, float ancho, float vida, float quie` | 235 |
+| `Alumbrar` |  | `void` | `Vector3 pos, Color color, float intensidad, float rango, float vida` | 276 |
+| `Escribir` |  | `void` | `Vector3 pos, string texto, Color color, float tamano = 1f, float vida ` | 304 |
+| `Tick` |  | `void` | `float dt` | 338 |
+| `Simular` |  | `void` | `float segundos, float paso = 0.02f` | 388 |
+| `Limpiar` |  | `void` | — | 397 |
+
+**Propiedades:** `Actual`, `Existe`, `FigurasActivas`, `RayosActivos`, `LucesActivas`, `TextosActivos`, `TopeDeParticulas`, `ParticulasVivas`
+
+## `Assets/_Project/Scripts/Vfx/VfxRecetas.cs`
+
+**Tipos:** `class VfxRecetas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Impacto` | static | `void` | `VfxNucleo n, SuperficieVfx s, Vector3 p, Vector3 normal, float e` | 18 |
+| `Caida` | static | `void` | `VfxNucleo n, Vector3 p, float e` | 80 |
+| `Humareda` | static | `void` | `VfxNucleo n, Vector3 p, bool fuego` | 86 |
+| `Explosion` | static | `void` | `VfxNucleo n, ExplosionVfx tipo, Vector3 p, float e` | 94 |
+| `Habilidad` | static | `void` | `VfxNucleo n, HabilidadVfx h, Vector3 p, float radio, Color color` | 179 |
+| `RitmoDe` | static | `float` | `EstadoVfx e` | 270 |
+| `Estado` | static | `void` | `VfxNucleo n, EstadoVfx estado, Vector3 p, float alto, float e, float f` | 291 |
+| `Estela` | static | `void` | `VfxNucleo n, EstelaVfx t, Vector3 p, Vector3 vel, float e` | 340 |
+| `RitmoDe` | static | `float` | `AmbienteVfx t, Vector3 tamano` | 377 |
+| `Ambiente` | static | `void` | `VfxNucleo n, AmbienteVfx t, Vector3 c, Vector3 tam` | 392 |
+
+## `Assets/_Project/Scripts/Vfx/VfxSeguidos.cs`
+
+**Tipos:** `class VfxSeguidos`, `enum Clase`, `class Seguido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vivo` |  | `bool` | `int id` | 46 |
+| `Quitar` |  | `void` | `int id` | 51 |
+| `QuitarDe` |  | `void` | `Transform objetivo` | 52 |
+| `QuitarEstado` |  | `void` | `Transform objetivo, EstadoVfx e` | 53 |
+| `Limpiar` |  | `void` | — | 54 |
+| `Estado` |  | `int` | `Transform objetivo, EstadoVfx estado, float segundos, float alto, floa` | 56 |
+| `Estela` |  | `int` | `Transform objetivo, EstelaVfx estela, float segundos, float escala` | 69 |
+| `Ambiente` |  | `int` | `AmbienteVfx tipo, Vector3 centro, Vector3 tamano, Transform sigue, flo` | 78 |
+| `Tick` |  | `void` | `float dt` | 107 |
+
+**Propiedades:** `Activos`
+
+## `Assets/_Project/Scripts/Vfx/VfxTexturas.cs`
+
+**Tipos:** `class VfxTexturas`
+
+**Propiedades:** `Disco`, `Nube`, `Esquirla`, `Estrella`, `Cruz`, `Copo`, `Hoja`, `Burbuja`
+
+## `Assets/_Project/Scripts/Vfx/VfxUi.cs`
+
+**Tipos:** `class VfxUi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Golpe` | static | `void` | `bool baja = false` | 92 |
+| `DanoDesde` | static | `void` | `float angulo, float cantidad = 0.6f` | 102 |
+| `Borde` | static | `void` | `Color color, float cantidad = 0.6f` | 113 |
+| `Cartel` | static | `void` | `string titulo, string detalle = "", Color? color = null` | 123 |
+| `Tick` |  | `void` | `float dt` | 135 |
+
+**Propiedades:** `Actual`, `Lienzo`, `AlfaDeBorde`
+
+## `Assets/_Project/Scripts/Vfx/VfxVigia.cs`
+
+**Tipos:** `class VfxVigia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `void` | — | 18 |
+| `Revisar` | static | `int` | `int pasada` | 44 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Adornos.cs`
+
+**Tipos:** `class Adornos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cabeza` | static | `void` | `CuerpoAnimal c, FichaAnimal f, Transform cabeza, float d` | 9 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Editor/AnalisisCivil.cs`
+
+**Tipos:** `class AnalisisCivil`, `class Huella`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoCivil` | `FichaCivil f, Transform padre` | 24 |
+| `Triangulos` | static | `List<Vector3[]>` | `CuerpoCivil c` | 31 |
+| `Comun` | static | `float` | `bool[] a, bool[] b` | 78 |
+| `Movimiento` | static | `float[]` | `CuerpoCivil c, out float varianza` | 97 |
+| `Corr` | static | `float` | `float[] a, float[] b` | 116 |
+| `Medir` | static | `Huella` | `FichaCivil f, Transform padre` | 123 |
+| `DifierenProporciones` | static | `int` | `FichaCivil a, FichaCivil b` | 138 |
+| `Conflicto` | static | `string` | `Huella a, Huella b` | 150 |
+| `MedirTodas` | static | `Dictionary<string, Huella>` | `IEnumerable<FichaCivil> fichas` | 174 |
+| `Variantes` | static | `Dictionary<string, string>` | `IReadOnlyList<FichaCivil> fichas, Dictionary<string, Huella> huellas` | 184 |
+| `Animacion` | static | `List<string>` | `FichaCivil f, Transform padre` | 203 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Controlador/AnimalVida.cs`
+
+**Tipos:** `class AnimalVida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` |  | `void` | `FichaAnimal f, CuerpoAnimal cuerpo` | 39 |
+| `Reiniciar_` |  | `void` | `int id` | 52 |
+| `Estimular` |  | `void` | `Estimulo que, Vector3 origen, float intensidad` | 75 |
+| `IrA` |  | `void` | `Vector3 punto, bool corre` | 84 |
+| `Parar` |  | `void` | — | 85 |
+| `Calmar` |  | `void` | — | 86 |
+| `Atacar` |  | `void` | `Health objetivo` | 87 |
+| `MostrarReplica` |  | `void` | `string clip, float avance, float dt` | 113 |
+| `Paso` |  | `void` | `float dt` | 121 |
+| `Medir` |  | `void` | `IDictionary<string, float> salida` | 280 |
+| `EstadoDeReaccion` | static | `string` | `string reaccion` | 286 |
+
+**Propiedades:** `Ficha`, `Cuerpo`, `Vida`, `Bando`, `Estado`, `Clip`, `SegundosEnClip`, `MetrosTotales`, `AlturaDeVuelo`, `DanoHecho`, `Alcance`
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Artropodo.cs`
+
+**Tipos:** `class Artropodo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 17 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 151 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 227 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/AtaqueZombi.cs`
+
+**Tipos:** `enum Disparador`, `interface IAtaqueVida`, `class AtaqueZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Puede` |  | `bool` | `float distancia, bool linea` | 45 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 46 |
+| `Iniciar` |  | `abstract void` | `Vector3 blanco` | 47 |
+| `Paso` |  | `void` | `float dt` | 48 |
+| `AlHerido` |  | `void` | `int dano` | 49 |
+| `AlMorir` |  | `void` | — | 50 |
+| `Reiniciar` |  | `void` | — | 51 |
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 52 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 54 |
+
+**Propiedades:** `Yo`, `Ficha`, `Entrega`, `Efecto`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Acido.cs`
+
+**Tipos:** `class FamiliaAcido`, `class FrascoFermentado`, `class Salpicadura`, `class VomitoCorrosivo`, `class SangreAPresion`, `class MorteroDeBilis`, `class RastroDeBabosa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 11 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 31 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 33 |
+| `Gota` | static | `void` | `Vector3 desde, Vector3 velocidad, Color color, float tamano` | 52 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 68 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 74 |
+| `Paso` |  | `void` | `float dt` | 76 |
+| `AlMorir` |  | `void` | — | 94 |
+| `Reiniciar` |  | `void` | — | 95 |
+| `Puede` |  | `bool` | `float distancia, bool linea` | 110 |
+| `AlHerido` |  | `void` | `int dano` | 112 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 117 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 119 |
+| `Reiniciar` |  | `void` | — | 131 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 145 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 147 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 180 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 188 |
+| `Paso` |  | `void` | `float dt` | 199 |
+| `AlMorir` |  | `void` | — | 205 |
+| `Reiniciar` |  | `void` | — | 206 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Agarre.cs`
+
+**Tipos:** `class FamiliaAgarre`, `class Molinete`, `class AbrazoConstrictor`, `class GargajoDeResina`, `class BrazosReptantes`, `class LlamadoHipnotico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 13 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 36 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 38 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 60 |
+| `AlMorir` |  | `void` | — | 68 |
+| `Reiniciar` |  | `void` | — | 69 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 91 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 93 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 101 |
+| `Paso` |  | `void` | `float dt` | 126 |
+| `AlHerido` |  | `void` | `int dano` | 144 |
+| `AlMorir` |  | `void` | — | 152 |
+| `Reiniciar` |  | `void` | — | 153 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 167 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 169 |
+| `Puede` |  | `bool` | `float distancia, bool linea` | 210 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 214 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 216 |
+| `Reiniciar` |  | `void` | — | 274 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 299 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 301 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 316 |
+| `Paso` |  | `void` | `float dt` | 323 |
+| `AlMorir` |  | `void` | — | 351 |
+| `Reiniciar` |  | `void` | — | 352 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Emboscada.cs`
+
+**Tipos:** `class FamiliaEmboscada`, `class Excavacion`, `class Surtidor`, `class Cepos`, `class EspinaLarga`, `class Acecho`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 13 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 40 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 69 |
+| `AlMorir` |  | `void` | — | 126 |
+| `Reiniciar` |  | `void` | — | 133 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 148 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 197 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 199 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 273 |
+| `Paso` |  | `void` | `float dt` | 287 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 297 |
+| `AlMorir` |  | `void` | — | 320 |
+| `Reiniciar` |  | `void` | — | 321 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 340 |
+| `Paso` |  | `void` | `float dt` | 342 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 360 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 375 |
+| `AlHerido` |  | `void` | `int dano` | 411 |
+| `AlMorir` |  | `void` | — | 413 |
+| `Reiniciar` |  | `void` | — | 414 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Explosivo.cs`
+
+**Tipos:** `class FamiliaExplosivo`, `class Kamikaze`, `class AtaqueDeCargas`, `class Lanzabubones`, `class Minador`, `class Racimo`, `class Detonador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 11 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 12 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 30 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 87 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 113 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 171 |
+| `AlMorir` |  | `void` | — | 194 |
+| `Reiniciar` |  | `void` | — | 200 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 214 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Fisico.cs`
+
+**Tipos:** `class FamiliaFisico`, `class SaltoAplastante`, `class SurcoDeAstillas`, `class LanzamientoDeEscombro`, `class PisadaSismica`, `class Latigazo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 13 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 38 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 40 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 56 |
+| `AlMorir` |  | `void` | — | 79 |
+| `Reiniciar` |  | `void` | — | 80 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 94 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 100 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 122 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 124 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 166 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 168 |
+| `Puede` |  | `bool` | `float distancia, bool linea` | 188 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 190 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 193 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Fuego.cs`
+
+**Tipos:** `class FamiliaFuego`, `class Fuego`, `class ChorroDeLanzallamas`, `class AbrazoEnLlamas`, `class LluviaDeBrasas`, `class MuroDeFuego`, `class BolaDeMagma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 11 |
+| `Lengua` | static | `void` | `Zona z, Vector3 local, float radio, float alto, Color color` | 28 |
+| `Chispa` | static | `void` | `Vector3 desde, Vector3 velocidad, float segundos, float tam, Color col` | 35 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 52 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 54 |
+| `Paso` |  | `void` | `float dt` | 64 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 81 |
+| `AlMorir` |  | `void` | — | 90 |
+| `Reiniciar` |  | `void` | — | 91 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 108 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 110 |
+| `Paso` |  | `void` | `float dt` | 116 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 123 |
+| `AlMorir` |  | `void` | — | 142 |
+| `Reiniciar` |  | `void` | — | 149 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 166 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 168 |
+| `Reiniciar` |  | `void` | — | 190 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 203 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 205 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 241 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 243 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Humo.cs`
+
+**Tipos:** `class FamiliaHumo`, `class NubeFumigena`, `class AlientoAsfixiante`, `class EstelaDeCeniza`, `class RociadaDeOxido`, `class OndaDeMiasma`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 13 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 30 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 48 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 50 |
+| `Reiniciar` |  | `void` | — | 88 |
+| `AlMorir` |  | `void` | — | 89 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 91 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 97 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 136 |
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 183 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 197 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 199 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 218 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 220 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Invocacion.cs`
+
+**Tipos:** `class FamiliaInvocacion`, `class AtaqueDeInvocacion`, `class EnjambreSuelto`, `class PuestaDeHuevos`, `class Marionetas`, `class CriaArrojada`, `class CercoDeSal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 11 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 12 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 102 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 104 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 157 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 236 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 238 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 295 |
+| `AlHerido` |  | `void` | `int dano` | 307 |
+| `AlMorir` |  | `void` | — | 326 |
+| `Reiniciar` |  | `void` | — | 327 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 340 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 342 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 397 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 399 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Sabotaje.cs`
+
+**Tipos:** `class SupervivienteZombi`, `class FamiliaSabotaje`, `class TironLadron`, `class LatigazoDesarmador`, `class CampoMagnetico`, `class PozoDeGravedad`, `class BurbujaTemporal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RobarMunicion` |  | `void` | `int maxCargador, int maxReserva, out int delCargador, out int deReserv` | 12 |
+| `DevolverMunicion` |  | `void` | `int alCargador, int aReserva` | 19 |
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 33 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 34 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 59 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 61 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 67 |
+| `AlMorir` |  | `void` | — | 104 |
+| `Reiniciar` |  | `void` | — | 117 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 131 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 133 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 197 |
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 199 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 201 |
+| `Paso` |  | `void` | `float dt` | 228 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 247 |
+| `AlMorir` |  | `void` | — | 255 |
+| `Reiniciar` |  | `void` | — | 256 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 274 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 281 |
+| `AlMorir` |  | `void` | — | 338 |
+| `Reiniciar` |  | `void` | — | 339 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 355 |
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 358 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 361 |
+| `AlMorir` |  | `void` | — | 409 |
+| `Reiniciar` |  | `void` | — | 410 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Sentidos.cs`
+
+**Tipos:** `class FamiliaSentidos`, `class AullidoEnCono`, `class OndaSorda`, `class GloboDeTinta`, `class SorboDeLuz`, `class DestelloCegador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 11 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 31 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 33 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 61 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 63 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 81 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 83 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 123 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 125 |
+| `Paso` |  | `void` | `float dt` | 137 |
+| `AlMorir` |  | `void` | — | 166 |
+| `Reiniciar` |  | `void` | — | 167 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 177 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 179 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Veneno.cs`
+
+**Tipos:** `class FamiliaVeneno`, `class MordidaVenenosa`, `class Esporada`, `class PuasSangrantes`, `class Camada`, `class AuraRadiactiva`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 13 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 37 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 39 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 47 |
+| `AlMorir` |  | `void` | — | 64 |
+| `Reiniciar` |  | `void` | — | 65 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 78 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 80 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 132 |
+| `Paso` |  | `void` | `float dt` | 134 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 144 |
+| `Reiniciar` |  | `void` | — | 160 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 173 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 175 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 223 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 225 |
+| `AlMorir` |  | `void` | — | 262 |
+| `Reiniciar` |  | `void` | — | 263 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Voltio.cs`
+
+**Tipos:** `class FamiliaVoltio`, `class AlientoGelido`, `class PistaDeEscarcha`, `class ArcoVoltaico`, `class PulsoElectrico`, `class DescargaEstatica`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+| `CrearAtaque` |  | `AtaqueZombi` | `FichaZombi f` | 11 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 36 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 38 |
+| `Paso` |  | `void` | `float dt` | 44 |
+| `Mover` |  | `bool` | `float dt, SupervivienteZombi blanco` | 66 |
+| `AlMorir` |  | `void` | — | 80 |
+| `Reiniciar` |  | `void` | — | 81 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 97 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 99 |
+| `Reiniciar` |  | `void` | — | 127 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 143 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 145 |
+| `Reiniciar` |  | `void` | — | 176 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 190 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 192 |
+| `Paso` |  | `void` | `float dt` | 219 |
+| `AlHerido` |  | `void` | `int dano` | 226 |
+| `AlAvisar` |  | `void` | `Vector3 blanco` | 228 |
+| `Iniciar` |  | `void` | `Vector3 blanco` | 230 |
+| `Reiniciar` |  | `void` | — | 243 |
+
+**Propiedades:** `Carga`
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Ave.cs`
+
+**Tipos:** `class Ave`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 18 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 165 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 242 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Bipedo.cs`
+
+**Tipos:** `class Bipedo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 18 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 84 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 146 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Cadena.cs`
+
+**Tipos:** `class Cadena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 17 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 94 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 144 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/CampoDeEfectos.cs`
+
+**Tipos:** `enum Forma`, `enum Aspecto`, `class Zona`, `class Tiro`, `class CampoDeEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Contiene` |  | `bool` | `Vector3 p` | 45 |
+| `Limpiar` | static | `void` | — | 80 |
+| `Destruir` | static | `void` | `GameObject go` | 89 |
+| `Agregar` | static | `Zona` | `Zona z` | 95 |
+| `Lanzar` | static | `Tiro` | `Tiro t, Mesh malla, Color color, float escala = 1f` | 105 |
+| `Arco` | static | `Vector3` | `Vector3 desde, Vector3 hasta, float segundos, float gravedad` | 115 |
+| `Despejado` | static | `bool` | `Vector3 a, Vector3 b` | 119 |
+| `Paso` | static | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 134 |
+
+**Propiedades:** `Reloj`, `Activa`, `RadioDeOnda`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Controlador/CargaCiviles.cs`
+
+**Tipos:** `class CargaCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vaciar` | static | `void` | — | 11 |
+
+**Propiedades:** `Catalogo`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Modelo/CatalogoCiviles.cs`
+
+**Tipos:** `class CatalogoCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Buscar` |  | `FichaCivil` | `string id` | 17 |
+| `Familia` |  | `IReadOnlyList<FichaCivil>` | `string nombre` | 18 |
+| `EsVariante` |  | `bool` | `string id` | 24 |
+| `AgregarFamilia` |  | `void` | `string familia, string texto` | 26 |
+| `MarcarVariantes` |  | `void` | `string conteo` | 41 |
+| `MarcarVerificados` |  | `void` | `string tsv` | 48 |
+
+**Propiedades:** `Todos`, `Familias`, `Distintos`, `Verificados`
+
+## `Assets/_Project/Scripts/Vida/Animales/Editor/ChecksCoherencia.VidaAnimales.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VidaAni_Inst` | static | `List<string>` | — | 32 |
+| `VidaAni_Mvc` | static | `List<string>` | — | 52 |
+| `VidaAni_Control` | static | `List<string>` | — | 68 |
+| `VidaAni_Conteo` | static | `List<string>` | — | 96 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Editor/ChecksCoherencia.VidaCivilesBala.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class BusDevuelto`, `struct SondaDeBus`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Dispose` |  | `void` | — | 33 |
+
+## `Assets/_Project/Scripts/Vida/Juego/Editor/ChecksCoherencia.VidaJuego.cs`
+
+**Tipos:** `class ChecksCoherencia`, `struct ResultadoVida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirVidaJuego` | static | `void` | — | 243 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Editor/ChecksCoherencia.VidaZombisHuella.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class VzHuellaDe`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `VzHuella` | static | `VzHuellaDe` | `FichaZombi f` | 71 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Editor/ChecksCoherencia.VidaZombisPlan.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirPlanDeZombis` | static | `void` | — | 96 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Controlador/CivilVida.cs`
+
+**Tipos:** `class RefugiosCiviles`, `class RegistroCivil`, `class CivilVida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MasCercano` | static | `bool` | `Vector3 desde, float maximo, out Vector3 p` | 16 |
+| `Anotar` | static | `void` | `string id` | 31 |
+| `Montar` | static | `CivilVida` | `GameObject raiz, CuerpoCivil cuerpo` | 69 |
+| `Reiniciar` |  | `void` | `Vector3 pos, Quaternion giro` | 80 |
+| `Ordenar` |  | `void` | `string estado, string nuevoClip` | 107 |
+| `Estimular` |  | `void` | `Estimulo que, Vector3 origen, float intensidad` | 109 |
+| `Ir` |  | `void` | `Vector3 p, float vel` | 182 |
+| `Paso` |  | `void` | `float dt` | 210 |
+| `MostrarReplica` |  | `void` | `string nuevoClip, float avance, float dt` | 273 |
+| `Medir` |  | `void` | `IDictionary<string, float> salida` | 299 |
+
+**Propiedades:** `Muertes`, `DuracionDeMezcla`, `Ficha`, `Cuerpo`, `Salud`, `Bando`, `Estado`, `ClipActual`, `TiempoDeClip`, `Metros`, `UltimoEstimulo`, `AvisosDados`
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Cuadrupedo.cs`
+
+**Tipos:** `class Cuadrupedo`, `class AdornoExtensiones`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 17 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 177 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 267 |
+| `NSeguro` | static | `float` | `this Adorno a, int i, float porDefecto` | 300 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/CuerpoAnimal.cs`
+
+**Tipos:** `class Nombres`, `class Postura`, `class EsqueletoAnimal`, `class CuerpoAnimal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `string` | `string antes, int i, string medio = "", int k = -1` | 15 |
+| `Mas` | static | `string` | `string a, string b` | 20 |
+| `Limpiar` |  | `void` | `CuerpoAnimal c` | 48 |
+| `Girar` |  | `void` | `string hueso, float x, float y = 0f, float z = 0f` | 61 |
+| `Desplazar` |  | `void` | `string hueso, float x, float y, float z` | 62 |
+| `AlzarPie` |  | `void` | `int i, float x, float y, float z` | 64 |
+| `Construir` |  | `abstract void` | `CuerpoAnimal c, FichaAnimal f` | 69 |
+| `Base` |  | `abstract void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 71 |
+| `Aplicar` |  | `abstract void` | `CuerpoAnimal c, Postura p` | 72 |
+| `VaciarCache` | static | `void` | — | 115 |
+| `Hueso` |  | `Transform` | `string nombre, Transform padre, Vector3 pos, Vector3? euler = null` | 131 |
+| `Hueso` |  | `Transform` | `string nombre` | 137 |
+| `Indice` |  | `int` | `string nombre` | 138 |
+| `Pieza` |  | `void` | `Transform hueso, int color, Mesh malla, Vector3 pos = default, Vector3` | 141 |
+| `Elip` |  | `void` | `Transform h, int color, Vector3 radios, Vector3 pos = default, Vector3` | 148 |
+| `Tubo` |  | `void` | `Transform h, int color, Vector3 desde, Vector3 hasta, float r0, float ` | 150 |
+| `Lamina` |  | `void` | `Transform h, int color, float grosor, params Vector3[] puntos` | 151 |
+| `Caja` |  | `void` | `Transform h, int color, Vector3 tam, Vector3 pos, Vector3? euler = nul` | 152 |
+| `Apoyo` |  | `Transform` | `Transform hueso, Vector3 pos` | 154 |
+| `Punta` |  | `Transform` | `Transform hueso, Vector3 pos` | 159 |
+| `Caja_` |  | `Bounds` | — | 213 |
+| `Duracion` |  | `float` | `string clip` | 230 |
+| `Posar` |  | `void` | `string clip, float t, float metros` | 239 |
+| `Mezclar` |  | `void` | `string clip, float t, float metros, float peso` | 277 |
+
+**Propiedades:** `Raiz`, `Modelo`, `Huesos`, `Apoyos`, `Alto`, `Radio`, `Largo`, `Armazon`, `Familia`, `Clips`, `Renderers`, `Triangulos`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/CuerpoCivil.Clips.cs`
+
+**Tipos:** `class CuerpoCivil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Duracion` |  | `float` | `string clip` | 28 |
+| `Zancada` |  | `float` | `string clip` | 31 |
+| `Apoyo` |  | `float` | `string clip` | 41 |
+| `Fase` |  | `float` | `string clip, float metros` | 66 |
+| `Posar` |  | `void` | `string clip, float t, float metros` | 68 |
+
+**Propiedades:** `Clips`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/CuerpoCivil.cs`
+
+**Tipos:** `enum Hueso`, `class CuerpoCivil`, `struct Trozo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Nodo` |  | `Transform` | `Hueso h` | 18 |
+| `Pieza` |  | `void` | `Hueso h, Mesh malla, Color color, Vector3 pos, Vector3 rot = default, ` | 42 |
+| `Caja` |  | `void` | `Hueso h, Color c, Vector3 pos, Vector3 tam, Vector3 rot = default, flo` | 48 |
+| `Cilindro` |  | `void` | `Hueso h, Color c, Vector3 pos, float radio, float alto, Vector3 rot = ` | 49 |
+| `Cono` |  | `void` | `Hueso h, Color c, Vector3 pos, float radioBase, float radioTope, float` | 50 |
+| `Capsula` |  | `void` | `Hueso h, Color c, Vector3 pos, float radio, float alto, Vector3 rot = ` | 51 |
+| `Esfera` |  | `void` | `Hueso h, Color c, Vector3 pos, float radio, Vector3? escala = null, in` | 52 |
+| `Aro` |  | `void` | `Hueso h, Color c, Vector3 pos, float radio, float grosor, Vector3 rot ` | 53 |
+| `Barra` |  | `void` | `Hueso h, Color c, Vector3 a, Vector3 b, float radio, int lados = 6` | 54 |
+| `Armar` | static | `CuerpoCivil` | `FichaCivil f, FamiliaCivil familia, Transform padre` | 111 |
+| `Mezclar` |  | `void` | `string clip, float t, float metros, float peso` | 241 |
+| `Guardar` |  | `void` | — | 265 |
+| `Restaurar` |  | `void` | — | 269 |
+| `OlvidarGiro` |  | `void` | — | 276 |
+| `LimitarGiro` |  | `void` | `float maximo` | 277 |
+| `Aplicar` |  | `void` | `Pose p` | 293 |
+| `PuntoEnCuerpo` |  | `Vector3` | `Hueso h, Vector3 local` | 352 |
+| `Portar` |  | `void` | `Pose p` | 400 |
+| `Soltar` |  | `void` | `Pose p, float k` | 424 |
+
+**Propiedades:** `Ficha`, `Familia`, `Raiz`, `Modelo`, `Huesos`, `Apoyos`, `Alto`, `Radio`, `AltoCadera`, `AltoHombro`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Esqueletos/CuerpoPlaga.cs`
+
+**Tipos:** `enum EstiloDeGolpe`, `class CuerpoPlaga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Hueso` |  | `Transform` | `Transform padre, string nombre, Vector3 pos, Vector3? rot = null` | 52 |
+| `Color_` |  | `Material` | `string clave, Color c, float suavidad = 0.25f` | 59 |
+| `Brillo` |  | `Material` | `Color c` | 60 |
+| `Pieza` |  | `MeshRenderer` | `Transform hueso, Mesh malla, Material mat, Vector3 pos, Vector3? rot =` | 62 |
+| `Senal` |  | `MeshRenderer` | `Transform hueso, Mesh malla, Color color, Vector3 pos, Vector3? rot = ` | 66 |
+| `Esfera` | static | `Mesh` | `float r` | 73 |
+| `Cono` | static | `Mesh` | `float rBase, float rTope, float alto, int lados = 6` | 74 |
+| `Caja` | static | `Mesh` | `float x, float y, float z` | 75 |
+| `Aro` | static | `Mesh` | `float radio, float grosor` | 76 |
+| `Cerrar` |  | `void` | — | 79 |
+| `Duracion` |  | `float` | `string clip` | 94 |
+| `Posar` |  | `void` | `string clip, float t, float metros` | 98 |
+| `Mezclar` |  | `void` | `string clip, float t, float metros, float peso` | 120 |
+| `Suave` | static | `float` | `float k` | 132 |
+| `Girar` | static | `void` | `Transform t, float x, float y = 0f, float z = 0f` | 133 |
+
+**Propiedades:** `Ficha`, `Raiz`, `Alto`, `Radio`, `Zancada`, `AltoDePie`, `Huesos`, `Apoyos`, `Clips`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Esqueletos/CuerpoPlagaBipedo.cs`
+
+**Tipos:** `class CuerpoPlagaBipedo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlagaBipedo` | `FichaZombi f, Transform padre, Color piel, Color ropa, float grosor = ` | 16 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Esqueletos/CuerpoPlagaCadena.cs`
+
+**Tipos:** `class CuerpoPlagaCadena`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RadioDe` |  | `float` | `int i` | 13 |
+| `Armar` | static | `CuerpoPlagaCadena` | `FichaZombi f, Transform padre, Color piel, Color lomo` | 15 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Esqueletos/CuerpoPlagaCuadrupedo.cs`
+
+**Tipos:** `class CuerpoPlagaCuadrupedo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlagaCuadrupedo` | `FichaZombi f, Transform padre, Color piel, Color lomoColor, float gros` | 15 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/DibujoDeZona.cs`
+
+**Tipos:** `class DibujoDeZona`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `GameObject` | `Zona z` | 12 |
+| `Animar` | static | `void` | `Zona z` | 59 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/EstadosDeVictima.cs`
+
+**Tipos:** `enum EstadoV`, `class EstadosDeVictima`, `class Ficha`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Limpiar` | static | `void` | — | 38 |
+| `Tiene` | static | `bool` | `SupervivienteZombi v, EstadoV e` | 46 |
+| `Magnitud` | static | `float` | `SupervivienteZombi v, EstadoV e` | 47 |
+| `Queda` | static | `float` | `SupervivienteZombi v, EstadoV e` | 48 |
+| `Quitar` | static | `void` | `SupervivienteZombi v, EstadoV e` | 50 |
+| `Olvidar` | static | `void` | `SupervivienteZombi v` | 51 |
+| `Aplicar` | static | `void` | `SupervivienteZombi v, EstadoV e, float segundos, float mag, int autor,` | 54 |
+| `Danar` | static | `void` | `SupervivienteZombi v, int dano, int autor` | 68 |
+| `Paso` | static | `void` | `float dt` | 81 |
+| `Filtrar` | static | `void` | `SupervivienteZombi v, ref ComandoDeJugador c` | 114 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Editor/EvaluadorAnimales.cs`
+
+**Tipos:** `class EvaluadorAnimales`, `class Medida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mal` |  | `void` | `string cat, string det` | 28 |
+| `Medir` | static | `Medida` | `FichaAnimal f, bool conAnimacion = true` | 33 |
+| `Parecido` | static | `float` | `float[] a, float[] b` | 185 |
+| `SinGesto` | static | `bool` | `float[] a` | 192 |
+| `MismaSilueta` | static | `bool` | `Medida a, Medida b` | 246 |
+| `ProporcionesDistintas` | static | `int` | `FichaAnimal a, FichaAnimal b` | 257 |
+| `CasillasDistintas` | static | `int` | `FichaAnimal a, FichaAnimal b` | 268 |
+| `Distinguir` | static | `void` | `List<Medida> medidas` | 278 |
+| `EsVariante` | static | `bool` | `Medida m` | 305 |
+| `Todas` | static | `List<Medida>` | — | 308 |
+| `Informe` | static | `void` | — | 319 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Controlador/FabricaAnimales.cs`
+
+**Tipos:** `class FabricaAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cargar` | static | `CatalogoAnimales` | — | 20 |
+| `Recargar` | static | `void` | — | 21 |
+| `Crear` |  | `GameObject` | `string id, Vector3 posicion, Quaternion giro, Transform padre = null` | 24 |
+| `Devolver` |  | `void` | `GameObject instancia` | 45 |
+
+**Propiedades:** `Catalogo`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Controlador/FabricaCiviles.cs`
+
+**Tipos:** `class FabricaCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` |  | `GameObject` | `string id, Vector3 posicion, Quaternion giro, Transform padre = null` | 13 |
+| `Devolver` |  | `void` | `GameObject instancia` | 35 |
+
+**Propiedades:** `Catalogo`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/FabricaZombi.cs`
+
+**Tipos:** `class FabricaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `IndiceDe` | static | `int` | `FichaZombi f` | 35 |
+| `Armar` |  | `ICuerpoVida` | `FichaZombi ficha, Transform padre, int lod = 0` | 42 |
+| `Nuevo` |  | `ZombiVida` | `FichaZombi f, Vector3 posicion, Transform padre = null` | 49 |
+| `Crear` |  | `GameObject` | `string id, Vector3 posicion, Quaternion giro, Transform padre = null` | 67 |
+| `Devolver` |  | `void` | `GameObject instancia` | 76 |
+
+**Propiedades:** `Actual`, `Fichas`, `Catalogo`
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/FamiliaAnimal.cs`
+
+**Tipos:** `class FamiliaAnimal`, `class VistaAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 11 |
+| `Gesto` |  | `abstract void` | `FichaAnimal f, string clip, float t, Postura p` | 13 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 15 |
+| `De` | static | `FamiliaAnimal` | `string familia` | 22 |
+| `Armazon` | static | `EsqueletoAnimal` | `Esqueleto e` | 40 |
+| `Armar` |  | `ICuerpoVida` | `FichaAnimal ficha, Transform padre, int lod = 0` | 54 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/FamiliaCivil.cs`
+
+**Tipos:** `class FamiliaCivil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `abstract void` | `CuerpoCivil c` | 8 |
+| `Rutina` |  | `abstract void` | `CuerpoCivil c, Pose p, float t` | 9 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/FamiliaZombi.cs`
+
+**Tipos:** `class FamiliaZombi`, `class Familias`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `abstract CuerpoPlaga` | `FichaZombi f, Transform padre` | 11 |
+| `CrearAtaque` |  | `abstract AtaqueZombi` | `FichaZombi f` | 12 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Abisales.cs`
+
+**Tipos:** `class FamiliaAbisales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 10 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 116 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Acido.cs`
+
+**Tipos:** `class VistaAcido`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Acuaticas.cs`
+
+**Tipos:** `class FamiliaAcuaticas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 16 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 156 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 164 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Agarre.cs`
+
+**Tipos:** `class VistaAgarre`, `class PoseViva`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Viva` | static | `PoseViva` | `CuerpoPlaga c` | 15 |
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 17 |
+| `LargoDelAbrazo` | static | `float` | `FichaZombi f` | 59 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Ancianos.cs`
+
+**Tipos:** `class Familia_Ancianos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 13 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 163 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Anfibios.cs`
+
+**Tipos:** `class FamiliaAnfibios`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 138 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 145 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Antilopes.cs`
+
+**Tipos:** `class FamiliaAntilopes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 73 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Aracnidos.cs`
+
+**Tipos:** `class FamiliaAracnidos`, `struct Medidas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 26 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 221 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 266 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Arrecife.cs`
+
+**Tipos:** `class FamiliaArrecife`, `struct M`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `K` |  | `float` | `float i` | 19 |
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 24 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 167 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 235 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Bovidos.cs`
+
+**Tipos:** `class FamiliaBovidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 85 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 90 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Calle.cs`
+
+**Tipos:** `class Familia_Calle`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 16 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 159 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Camelidos.cs`
+
+**Tipos:** `class FamiliaCamelidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 93 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Campo.cs`
+
+**Tipos:** `class Familia_Campo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 37 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 207 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Canidos.cs`
+
+**Tipos:** `class FamiliaCanidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 75 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Caprinos.cs`
+
+**Tipos:** `class FamiliaCaprinos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 10 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 122 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 127 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Cefalopodos.cs`
+
+**Tipos:** `class FamiliaCefalopodos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 11 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 235 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 314 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Cerdos.cs`
+
+**Tipos:** `class FamiliaCerdos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 88 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 95 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Cervidos.cs`
+
+**Tipos:** `class FamiliaCervidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 20 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 117 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 124 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Cetaceos.cs`
+
+**Tipos:** `class FamiliaCetaceos`, `struct M`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 21 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 223 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Cocodrilos.cs`
+
+**Tipos:** `class FamiliaCocodrilos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 87 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Comerciantes.cs`
+
+**Tipos:** `class Familia_Comerciantes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 13 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 173 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Corral.cs`
+
+**Tipos:** `class FamiliaCorral`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 22 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 179 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 201 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Corredoras.cs`
+
+**Tipos:** `class FamiliaCorredoras`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 142 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 152 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Corvidos.cs`
+
+**Tipos:** `class FamiliaCorvidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 170 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 182 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Crustaceos.cs`
+
+**Tipos:** `class FamiliaCrustaceos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 13 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 142 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 156 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Deporte.cs`
+
+**Tipos:** `class Familia_Deporte`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 15 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 149 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Desdentados.cs`
+
+**Tipos:** `class FamiliaDesdentados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 112 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Emboscada.cs`
+
+**Tipos:** `class VistaEmboscada`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 14 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Equidos.cs`
+
+**Tipos:** `class FamiliaEquidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 103 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 108 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Escarabajos.cs`
+
+**Tipos:** `class FamiliaEscarabajos`, `struct Medidas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 27 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 179 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 196 |
+
+**Propiedades:** `RadioBola`, `CentroBola`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Escuela.cs`
+
+**Tipos:** `class Familia_Escuela`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 13 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 167 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Explosivo.cs`
+
+**Tipos:** `class VistaExplosivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 10 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Felinos.cs`
+
+**Tipos:** `class FamiliaFelinos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 90 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 99 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Fisico.cs`
+
+**Tipos:** `class VistaFisico`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 9 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Focas.cs`
+
+**Tipos:** `class FamiliaFocas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 114 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Fuego.cs`
+
+**Tipos:** `class VistaFuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Gatos.cs`
+
+**Tipos:** `class FamiliaGatos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 97 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Gigantes.cs`
+
+**Tipos:** `class FamiliaGigantes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 125 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 131 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Gusanos.cs`
+
+**Tipos:** `class FamiliaGusanos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 18 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 197 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 230 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Humo.cs`
+
+**Tipos:** `class VistaHumo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 9 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Invocacion.cs`
+
+**Tipos:** `class VistaInvocacion`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 17 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Lagartos.cs`
+
+**Tipos:** `class FamiliaLagartos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 92 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 97 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Liebres.cs`
+
+**Tipos:** `class FamiliaLiebres`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 106 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 163 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Loros.cs`
+
+**Tipos:** `class FamiliaLoros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 145 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 161 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Marinas.cs`
+
+**Tipos:** `class FamiliaMarinas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 16 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 153 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 178 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Marsupiales.cs`
+
+**Tipos:** `class FamiliaMarsupiales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 64 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 77 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Medusas.cs`
+
+**Tipos:** `class FamiliaMedusas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 12 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 167 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 240 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Mineros.cs`
+
+**Tipos:** `class Familia_Mineros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 13 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 146 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Monos.cs`
+
+**Tipos:** `class FamiliaMonos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 11 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 93 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Murcielagos.cs`
+
+**Tipos:** `class FamiliaMurcielagos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 93 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 98 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Mustelidos.cs`
+
+**Tipos:** `class FamiliaMustelidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 72 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 81 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Ninos.cs`
+
+**Tipos:** `class Familia_Ninos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 16 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 157 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Nocturnas.cs`
+
+**Tipos:** `class FamiliaNocturnas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 16 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 150 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 159 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Obreros.cs`
+
+**Tipos:** `class Familia_Obreros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 14 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 169 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Oficina.cs`
+
+**Tipos:** `class Familia_Oficina`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 20 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 153 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Osos.cs`
+
+**Tipos:** `class FamiliaOsos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 148 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 153 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Pajaros.cs`
+
+**Tipos:** `class FamiliaPajaros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 143 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 168 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Perros.cs`
+
+**Tipos:** `class FamiliaPerros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 31 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 36 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Pescadores.cs`
+
+**Tipos:** `class Familia_Pescadores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 16 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 151 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Rapaces.cs`
+
+**Tipos:** `class FamiliaRapaces`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 14 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 179 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 195 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Rayas.cs`
+
+**Tipos:** `class FamiliaRayas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 10 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 128 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 181 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Refugiados.cs`
+
+**Tipos:** `class Familia_Refugiados`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 13 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 151 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Rio.cs`
+
+**Tipos:** `class FamiliaRio`, `struct M`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 20 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 146 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Roedores.cs`
+
+**Tipos:** `class FamiliaRoedores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 92 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 119 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Sabotaje.cs`
+
+**Tipos:** `class VistaSabotaje`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 13 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Saltadores.cs`
+
+**Tipos:** `class FamiliaSaltadores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 13 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 138 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 161 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Salud.cs`
+
+**Tipos:** `class Familia_Salud`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 12 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 90 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Sentidos.cs`
+
+**Tipos:** `class VistaSentidos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 13 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Serpientes.cs`
+
+**Tipos:** `class FamiliaSerpientes`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 17 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 207 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 255 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Simios.cs`
+
+**Tipos:** `class FamiliaSimios`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 10 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 99 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 114 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Tiburones.cs`
+
+**Tipos:** `class FamiliaTiburones`, `struct M`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 21 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 240 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 311 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Tortugas.cs`
+
+**Tipos:** `class FamiliaTortugas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 9 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 93 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 99 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Transporte.cs`
+
+**Tipos:** `class Familia_Transporte`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 25 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 180 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Familias/Familia_Vecinos.cs`
+
+**Tipos:** `class Familia_Vecinos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` |  | `void` | `CuerpoCivil c` | 15 |
+| `Rutina` |  | `void` | `CuerpoCivil c, Pose p, float t` | 134 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Veneno.cs`
+
+**Tipos:** `class VistaVeneno`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 12 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Voladores.cs`
+
+**Tipos:** `class FamiliaVoladores`, `struct Medidas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 25 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 212 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 234 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Vista/Familias/Familia_Voltio.cs`
+
+**Tipos:** `class VistaVoltio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` | static | `CuerpoPlaga` | `FichaZombi f, Transform padre` | 11 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Familias/Familia_Zancudas.cs`
+
+**Tipos:** `class FamiliaZancudas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal f` | 16 |
+| `Matiz` |  | `void` | `FichaAnimal f, string clip, float t, float metros, Postura p` | 130 |
+| `Gesto` |  | `void` | `FichaAnimal f, string clip, float t, Postura p` | 136 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Controlador/FaunaDeNivel.cs`
+
+**Tipos:** `class FaunaDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TiroDeZombis` | static | `void` | `SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta` | 97 |
+| `Cruza` | static | `bool` | `AnimalVida a, Vector3 desde, Vector3 hasta` | 100 |
+| `Tiro` |  | `void` | `SP.Zombis.SupervivienteZombi quien, Vector3 desde, Vector3 hasta` | 109 |
+| `Poblar` |  | `int` | `string escena` | 126 |
+
+**Propiedades:** `Activo`, `Actual`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Modelo/FichaCivil.cs`
+
+**Tipos:** `class FichaCivil`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Leer` | static | `FichaCivil` | `string familia, string fila` | 56 |
+| `Clonar` |  | `FichaCivil` | `string id, float? alto = null, string[] colores = null, int proporcion` | 87 |
+
+**Propiedades:** `Id`, `Codigo`, `Nombre`, `Familia`, `Esqueleto`, `Semilla`, `Firma`, `Proporciones`, `ClipPropio`, `Etiquetas`, `Alto`, `Complexion`, `Edad`, `Prendas`, `Objeto`, `Porte`, `Rutina`, `Reaccion`, `Colores`, `Rasgo`, `Pierna`, `Torso`, `Brazo`, `Cuello`, `Cabeza`, `Hombros`, `Cadera`, `Encorvado`, `VelocidadCaminar`, `VelocidadCorrer`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Modelo/FichaZombi.cs`
+
+**Tipos:** `enum Contra`, `class FichaZombi`, `class CatalogoZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Leer` | static | `FichaZombi` | `string linea, string familia` | 37 |
+| `Agregar` |  | `void` | `string familia, string texto` | 70 |
+| `MarcarVariante` |  | `void` | `string id` | 83 |
+| `Buscar` |  | `FichaZombi` | `string id` | 84 |
+| `Familia` |  | `IReadOnlyList<FichaZombi>` | `string nombre` | 85 |
+| `EsVariante` |  | `bool` | `string id` | 86 |
+
+**Propiedades:** `Id`, `Codigo`, `Nombre`, `Familia`, `Esqueleto`, `Semilla`, `Firma`, `Proporciones`, `ClipPropio`, `Etiquetas`, `Ataque`, `Alto`, `Vida`, `Velocidad`, `Dano`, `Contra`, `Rasgo`, `ComoGanarle`, `Entrega`, `Efecto`, `Todos`, `Familias`, `Distintos`, `Verificados`
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Formas.cs`
+
+**Tipos:** `class Formas`, `class Armado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cara` |  | `void` | `Vector3 dentro, params Vector3[] p` | 21 |
+| `Cerrar` |  | `Mesh` | `string nombre` | 35 |
+| `Elipsoide` | static | `Mesh` | `Vector3 r, int lados = 7, int anillos = 4` | 47 |
+| `Tubo` | static | `Mesh` | `Vector3 desde, Vector3 hasta, float r0, float r1, int lados = 6` | 69 |
+| `Lamina` | static | `Mesh` | `float grosor, params Vector3[] p` | 93 |
+| `Tronco` | static | `Mesh` | `float z0, float z1, Vector2 r0, Vector2 r1, int lados = 8` | 113 |
+| `Caja` | static | `Mesh` | `Vector3 tam` | 132 |
+| `EsColor` | static | `bool` | `string nombre` | 146 |
+| `ColorDe` | static | `Color` | `string nombre` | 147 |
+| `Material` | static | `Material` | `string nombre` | 148 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Controlador/GenteDeNivel.cs`
+
+**Tipos:** `class GenteDeNivel`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Forzar` | static | `void` | `bool? si` | 26 |
+| `Puebla` | static | `bool` | `string escena` | 27 |
+| `CuantosEn` | static | `int` | `string escena` | 32 |
+| `Poblar` |  | `int` | `int cuantos, System.Random azar` | 67 |
+
+**Propiedades:** `Activa`, `Reserva`, `Gente`, `Actual`
+
+## `Assets/_Project/Scripts/Vida/Animales/Editor/HerramientasAnimales.cs`
+
+**Tipos:** `class HerramientasAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Play` | static | `void` | — | 19 |
+| `Zoologico` | static | `void` | — | 34 |
+| `Atlas` | static | `void` | — | 44 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Editor/HerramientasCiviles.cs`
+
+**Tipos:** `class HerramientasCiviles`, `class Estudio`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Play` | static | `void` | — | 32 |
+| `PlayNivel` | static | `void` | — | 43 |
+| `CrearPlaza` | static | `void` | — | 53 |
+| `Foto` |  | `Color[]` | `float yaw, float alto` | 85 |
+| `Dispose` |  | `void` | — | 96 |
+| `Previa` | static | `void` | — | 106 |
+| `Atlas` | static | `void` | — | 156 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Controlador/IntegracionAnimales.cs`
+
+**Tipos:** `class IntegracionAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` |  | `void` | `string carpeta` | 26 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Marchas.cs`
+
+**Tipos:** `class Marchas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ciclo` | static | `void` | `float largoPata, float velocidad, float apoyoBase, float pasoBase, out` | 11 |
+| `Pie` | static | `bool` | `float fase, float recorrido, float apoyo, float altura, out float z, o` | 20 |
+| `Resolver` | static | `void` | `Transform uno, Transform dos, float a, float b, Vector3 destino, Vecto` | 30 |
+| `Apuntar` | static | `void` | `Transform hueso, Vector3 hacia, Quaternion cuerpo` | 63 |
+| `Eslabon` | static | `void` | `Transform hueso, Vector3 hacia, Vector3 arriba` | 70 |
+| `Ataque` | static | `void` | `float t, out float prep, out float golpe` | 77 |
+| `Sacudida` | static | `float` | `float t` | 86 |
+| `Seno` | static | `float` | `float ciclos` | 88 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Modelo/ModeloAnimal.cs`
+
+**Tipos:** `class DatosDeFamilia`, `class FamiliasAnimales`, `class FichaAnimal`, `class Adorno`, `class LectorDeFichas`, `class CatalogoAnimales`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Por` | static | `DatosDeFamilia` | `string nombre` | 67 |
+| `P` |  | `float` | `int i, float porDefecto = 0f` | 102 |
+| `Buscar` |  | `Adorno` | `string nombre` | 103 |
+| `N` |  | `float` | `int i, float porDefecto` | 113 |
+| `S` |  | `string` | `int i, string porDefecto` | 118 |
+| `Leer` | static | `List<FichaAnimal>` | `DatosDeFamilia familia, string texto, List<string> errores` | 136 |
+| `Buscar` |  | `FichaAnimal` | `string id` | 223 |
+| `Familia` |  | `IReadOnlyList<FichaAnimal>` | `string nombre` | 224 |
+| `EsVariante` |  | `bool` | `string id` | 227 |
+
+**Propiedades:** `Id`, `Codigo`, `Nombre`, `Familia`, `Esqueleto`, `Semilla`, `Firma`, `FirmaBase`, `Proporciones`, `ClipPropio`, `Etiquetas`, `Volador`, `Acuatico`, `Todos`, `Familias`, `Distintos`, `Verificados`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/ObjetoPlaga.cs`
+
+**Tipos:** `class ObjetoPlaga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `ObjetoPlaga` | `Vector3 pos, int vida, float radio, Mesh malla, Color color, float seg` | 29 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 48 |
+| `Empujar` |  | `void` | `Vector3 desde` | 49 |
+| `PasoTodos` | static | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 52 |
+| `Terminar` |  | `void` | — | 82 |
+| `LimpiarTodos` | static | `void` | — | 84 |
+
+**Propiedades:** `Activos`, `Modelo_`
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Paleta.cs`
+
+**Tipos:** `class Paleta`, `class Comparador`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Equals` |  | `bool` | `Color32 a, Color32 b` | 16 |
+| `GetHashCode` |  | `int` | `Color32 c` | 17 |
+| `Uv` | static | `Vector2` | `Color color` | 51 |
+| `Hex` | static | `Color` | `string h` | 65 |
+
+**Propiedades:** `Material`, `Luz`
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/PantallaDeEfectos.cs`
+
+**Tipos:** `class PantallaDeEfectos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `void` | `Transform padre, System.Collections.Generic.IReadOnlyList<Supervivient` | 15 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/PantallaDePlaga.cs`
+
+**Tipos:** `class PantallaDePlaga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Boton` | static | `void` | `Transform padre` | 22 |
+| `Abrir` | static | `PantallaDePlaga` | `Transform padre` | 28 |
+| `Mostrar` |  | `void` | `int indice` | 90 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Pez.cs`
+
+**Tipos:** `class Pez`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 16 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 150 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 199 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/PlagaEnJuego.cs`
+
+**Tipos:** `class PlagaEnJuego`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Enterrar` | static | `bool` | `Infectado e` | 40 |
+| `Arena` | static | `void` | `ArenaDeOlas a, float dt` | 71 |
+| `Capitulo` | static | `void` | `NivelZombi n, float dt` | 86 |
+| `Vivos` | static | `int` | `IReadOnlyList<Infectado> especiales, string id = null` | 112 |
+| `Sumar` | static | `ZombiVida` | `Transform padre, Vector3 donde, List<Infectado> especiales, string[] f` | 120 |
+
+**Propiedades:** `Activa`
+
+## `Assets/_Project/Scripts/Vida/Juego/PlagaEnRed.cs`
+
+**Tipos:** `class PlagaEnRed`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escribir` | static | `void` | `BinaryWriter w` | 15 |
+| `Leer` | static | `void` | `BinaryReader r` | 36 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Pose.cs`
+
+**Tipos:** `class Pose`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` |  | `void` | — | 42 |
+| `Vaiven` | static | `float` | `float t, float T, float fase = 0f` | 54 |
+| `Onda` | static | `float` | `float t, float T, float fase = 0f` | 56 |
+| `Rampa` | static | `float` | `float x, float a, float b` | 58 |
+| `Ciclo` | static | `float` | `float t, float T` | 60 |
+| `ManoI` |  | `void` | `float x, float y, float z` | 62 |
+| `ManoD` |  | `void` | `float x, float y, float z` | 63 |
+| `Objeto` |  | `void` | `Vector3 pos, Vector3 giro` | 64 |
+| `Sentado` |  | `void` | `float bajada = 0.45f, float piesAdelante = 0.18f` | 66 |
+| `Arrodillado` |  | `void` | — | 68 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/Prendas.cs`
+
+**Tipos:** `class Prendas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vestir` | static | `void` | `CuerpoCivil c` | 18 |
+
+## `Assets/_Project/Scripts/Vida/Animales/Vista/Esqueletos/Radial.cs`
+
+**Tipos:** `class Radial`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` |  | `void` | `CuerpoAnimal c, FichaAnimal ficha` | 19 |
+| `Base` |  | `void` | `CuerpoAnimal c, string clip, float t, float metros, Postura p` | 106 |
+| `Aplicar` |  | `void` | `CuerpoAnimal c, Postura p` | 155 |
+
+## `Assets/_Project/Scripts/Vida/Juego/RepartoDePlaga.cs`
+
+**Tipos:** `class RepartoDePlaga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DeCapitulo` | static | `string[]` | `int capitulo` | 23 |
+| `DeArena` | static | `string[]` | `string id` | 24 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Controlador/SentidosCiviles.cs`
+
+**Tipos:** `class SentidosCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Conectar` | static | `void` | — | 14 |
+| `Desconectar` | static | `void` | — | 24 |
+| `Ruido` | static | `void` | `Vector3 origen, Estimulo que, float radio` | 38 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Editor/VidaZombisPlay.cs`
+
+**Tipos:** `class VidaZombisPlay`, `class EscenaDePlaga`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 9 |
+| `Crear` | static | `void` | — | 24 |
+
+## `Assets/_Project/Scripts/Vida/Civiles/Vista/VistaCiviles.cs`
+
+**Tipos:** `class VistaCiviles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Familia` | static | `FamiliaCivil` | `string nombre` | 11 |
+| `Armar` |  | `ICuerpoVida` | `FichaCivil ficha, Transform padre, int lod = 0` | 25 |
+
+## `Assets/_Project/Scripts/Vida/Zombis/Controlador/ZombiVida.cs`
+
+**Tipos:** `class ZombiVida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mitigar` |  | `int` | `int d, Vector3 desde` | 43 |
+| `Crear` | static | `ZombiVida` | `Transform padre, FichaZombi ficha, int indice` | 48 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 69 |
+| `Levantar` |  | `void` | `int vida` | 80 |
+| `Empujar` |  | `void` | `Vector3 desde` | 82 |
+| `Estimular` |  | `void` | `Estimulo que, Vector3 origen, float intensidad` | 88 |
+| `Paso` |  | `void` | `float dt` | 94 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 96 |
+| `Caminar` |  | `void` | `Vector3 meta, float dt` | 157 |
+| `Mirar` |  | `void` | `Vector3 hacia, float dt` | 165 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 177 |
+| `Animar` |  | `void` | `float dt` | 193 |
+| `Medir` |  | `void` | `IDictionary<string, float> salida` | 243 |
+
+**Propiedades:** `Ficha`, `Cuerpo`, `Ataque`, `Objetivos`, `Estado`, `Ataques`, `Metros`, `Fase`
 
 ## `Assets/E_VFX/Cursada/Scripts/View/CursadaBindingAsset.cs`
 
@@ -23943,9 +38162,11 @@
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `Create` | static | `CursadaTracksRig` | `Camera main, Transform focus, VisualEffectAsset asset, Material snowCo` | 38 |
+| `Create` | static | `CursadaTracksRig` | `Material mud, Vector3 center, float halfSize` | 28 |
+| `UvOf` | static | `Vector2` | `Vector3 local, float halfSize` | 51 |
+| `Stamp` |  | `bool` | `Vector3 world, float radius` | 57 |
 
-**Propiedades:** `Mask`, `Trail`
+**Propiedades:** `Trail`, `Stamps`
 
 ## `Assets/E_VFX/Cursada/Scripts/View/CursadaWindshieldRig.cs`
 
@@ -23959,18 +38180,29 @@
 
 ## `Assets/E_VFX/Cursada/Scripts/View/CursadaWorld.cs`
 
-**Tipos:** `class CursadaWorld`
+**Tipos:** `enum CursadaAmbiente`, `class CursadaWorld`, `class Item`
 
 **Metodos publicos**
 
 | Metodo |  | Devuelve | Argumentos | Linea |
 |---|---|---|---|---|
-| `TryGetStation` |  | `bool` | `string id, out Vector3 position` | 39 |
-| `SetStationVisible` |  | `void` | `string id, bool visible` | 45 |
-| `Build` | static | `CursadaWorld` | `CursadaBindingAsset binding, Camera main, Transform focus, Vector3 ori` | 77 |
-| `Dispose` |  | `void` | — | 94 |
+| `ObjectsOf` |  | `void` | `string id, List<GameObject> into` | 88 |
+| `SetStationVisible` |  | `void` | `string id, bool visible` | 101 |
+| `Build` | static | `CursadaWorld` | `CursadaBindingAsset binding, Camera main, Transform focus, ILog log, C` | 119 |
+| `Dispose` |  | `void` | — | 144 |
+| `Tick` |  | `void` | `Vector3 focus, Vector3 eye, bool alert, CursadaAmbiente ambiente` | 160 |
+| `AddBarro` |  | `void` | `Vector3 position, float radius` | 232 |
+| `Stamp` |  | `bool` | `object who, Vector3 position, float radius` | 258 |
+| `AddAcumulado` |  | `bool` | `Transform target, CursadaAmbiente ambiente, Predicate<Renderer> skip =` | 281 |
+| `AddParabrisas` |  | `bool` | `Transform target` | 355 |
+| `AddBaliza` |  | `bool` | `Transform target` | 379 |
+| `AddContorno` |  | `bool` | `Renderer target` | 430 |
+| `AddClima` |  | `void` | — | 462 |
+| `AddNiebla` |  | `void` | `Vector3 position` | 554 |
+| `AddHumo` |  | `bool` | `Transform wreck` | 583 |
+| `AddCharco` |  | `void` | `Vector3 position, float radius` | 598 |
 
-**Propiedades:** `Root`, `StationCount`
+**Propiedades:** `Root`, `Alert`, `MudPatches`, `StationCount`
 
 ## `Assets/E_VFX/Cursada/Scripts/View/UrpFullScreenPassOutput.cs`
 
@@ -23994,3 +38226,1552 @@
 |---|---|---|---|---|
 | `Clean01` | static | `float` | `float age` | 26 |
 | `Configure` |  | `void` | `Transform arm, Material material, float radius` | 31 |
+
+## `Assets/_Project/Scripts/Zombis/Red/ArenaDeOlas.Red.cs`
+
+**Tipos:** `class Barricada`, `class Torreta`, `class ArenaDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` |  | `void` | `float vida` | 10 |
+| `Poner` |  | `void` | `bool puesta, int municion` | 15 |
+| `PasoDeCliente` |  | `void` | `float dt` | 32 |
+| `Capturar` |  | `EstadoDeRed` | — | 34 |
+| `Replicar` |  | `void` | `EstadoDeRed e` | 57 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/ArenaDeOlas.cs`
+
+**Tipos:** `enum EstadoDeOlas`, `class ArenaDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Bot` |  | `BotDeOlas` | `int i` | 46 |
+| `Cegado` |  | `float` | `int jugador` | 72 |
+| `Preparar` |  | `void` | `int semilla` | 85 |
+| `Desarmar` |  | `void` | — | 151 |
+| `Precio` |  | `int` | `int baseDePrecio` | 162 |
+| `ComprarMunicion` |  | `bool` | `SupervivienteZombi s` | 173 |
+| `ComprarBotiquin` |  | `bool` | `SupervivienteZombi s` | 174 |
+| `HayHeridosCerca` |  | `bool` | `SupervivienteZombi s` | 180 |
+| `ComprarBarricada` |  | `bool` | `int k` | 191 |
+| `ComprarTorreta` |  | `bool` | — | 200 |
+| `EmpezarOla` |  | `void` | — | 255 |
+| `ElegirAparicion` |  | `bool` | `out Vector3 punto` | 281 |
+| `Paso` |  | `void` | `float dt` | 414 |
+| `UsableCercano` |  | `Usable` | `SupervivienteZombi s` | 488 |
+| `CaidoMasCercano` |  | `SupervivienteZombi` | `SupervivienteZombi quien` | 503 |
+| `LoAtiendeOtro` |  | `bool` | `SupervivienteZombi caido, SupervivienteZombi yo` | 516 |
+| `ParaReanimar` |  | `SupervivienteZombi` | `SupervivienteZombi s` | 522 |
+| `Progreso` |  | `float` | `int jugador` | 528 |
+
+**Propiedades:** `Torreta`, `Horda`, `Jefe`, `Estado`, `Marea`, `Ola`, `Superadas`, `Chapas`, `Bajas`, `Reanimados`, `Reloj`, `Tiempo`, `TiempoDeLaOla`, `Pendientes`, `RecordNuevo`, `Compras`, `Preparado`, `Semilla`, `VivosDeLaOla`, `OlaLimpia`
+
+## `Assets/_Project/Scripts/Zombis/Final/Editor/ArquitecturaZombi.cs`
+
+**Tipos:** `class ArquitecturaZombi`, `class Armado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 15 |
+| `Pieza` | static | `MeshRenderer` | `string nombre, Mesh m, Material mat, Vector3 pos, Vector3? giro = null` | 21 |
+| `Choque` | static | `GameObject` | `string nombre, Vector3 centro, Vector3 tam, Vector3? giro = null` | 25 |
+| `Cara` |  | `void` | `Vector3 dentro, params Vector3[] p` | 38 |
+| `Cerrar` |  | `Mesh` | `string nombre` | 48 |
+| `Extruido` | static | `Mesh` | `float largo, params Vector2[] perfil` | 72 |
+| `Arco` | static | `Mesh` | `float ancho, float flecha, float grosor, float largo, int tramos = 10` | 83 |
+| `Timpano` | static | `Mesh` | `float ancho, float flecha, float grosor, int tramos = 10` | 98 |
+| `Piedra` | static | `Mesh` | `int variante` | 106 |
+| `Roca` | static | `void` | `Vector3 pos, Vector3 tam, Material m` | 135 |
+| `Farallon` | static | `void` | `float x0, float z0, float x1, float z1, float alto, Material m` | 139 |
+| `LateralConNichos` | static | `void` | `float x, float z0, float z1, Material m, List<Vector3> apariciones, pa` | 158 |
+| `Ventana` | static | `void` | `Vector3 pos, float giro, float ancho, float alto, Material vidrio, Mat` | 175 |
+| `Nave` | static | `void` | `float x, float z, float ancho, float largo, float alto, Material muro,` | 187 |
+| `Torre` | static | `void` | `Vector3 p, float radio, float alto, int lados, Material muro, Material` | 207 |
+| `Silo` | static | `void` | `Vector3 p, float radio, float alto, Material m` | 225 |
+| `Mastil` | static | `void` | `Vector3 p, float alto, float baseAncho, Material m` | 239 |
+| `Caneria` | static | `void` | `float radio, Material m, params Vector3[] codos` | 260 |
+| `Bandera` | static | `void` | `Vector3 p, float alto, Material tela` | 273 |
+
+## `Assets/_Project/Scripts/Zombis/Atrezzo/Atrezzo.cs`
+
+**Tipos:** `class Atrezzo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Caja` |  | `void` | `Vector3 p, Vector3 tam, Color c, Vector3 giro = default, S s = S.Mate,` | 36 |
+| `Cono` |  | `void` | `Vector3 p, float abajo, float arriba, float alto, Color c, int lados =` | 43 |
+| `Vara` |  | `void` | `Vector3 a, Vector3 b, float radio, Color c, int lados = 5, S s = S.Mat` | 49 |
+| `Cable` |  | `void` | `Vector3 a, Vector3 b, float caida, float radio = 0.015f` | 59 |
+| `Reservar` |  | `void` | `Vector3 p, float radio` | 71 |
+| `Libre` |  | `bool` | `Vector3 p, float margen = 0f` | 73 |
+| `Mata` |  | `void` | `Vector3 p, float alto, Color c` | 81 |
+| `Arbusto` |  | `void` | `Vector3 p, float radio, Color c` | 91 |
+| `Arbol` |  | `void` | `Vector3 p, float alto` | 100 |
+| `Pino` |  | `void` | `Vector3 p, float alto` | 114 |
+| `Cactus` |  | `void` | `Vector3 p, float alto` | 122 |
+| `Junco` |  | `void` | `Vector3 p` | 135 |
+| `Hiedra` |  | `void` | `Vector3 pie, Vector3 normal, float alto` | 146 |
+| `Piedra` |  | `void` | `Vector3 p, float t, Color c, bool sombra = false` | 163 |
+| `Escombros` |  | `void` | `Vector3 p, float radio, Color c` | 166 |
+| `Tablas` |  | `void` | `Vector3 p` | 178 |
+| `Hojarasca` |  | `void` | `Vector3 p, Color c` | 183 |
+| `Bolsas` |  | `void` | `Vector3 p, int n = 4` | 187 |
+| `Tambor` |  | `void` | `Vector3 p, Color c, bool tumbado = false` | 198 |
+| `Neumaticos` |  | `void` | `Vector3 p, int n` | 207 |
+| `Pallet` |  | `void` | `Vector3 p, float giro, int pisos = 1` | 212 |
+| `Caja3` |  | `void` | `Vector3 p, float lado, float giro, Color c` | 222 |
+| `Pila` |  | `void` | `Vector3 p, float giro, Color c` | 229 |
+| `Sacos` |  | `void` | `Vector3 p, float giro, int largo, Color c` | 236 |
+| `Vehiculo` |  | `void` | `Vector3 p, float giro, Color color, int tipo = 0, bool roto = false` | 251 |
+| `Bicicleta` |  | `void` | `Vector3 p, float giro, Color c` | 294 |
+| `Carretilla` |  | `void` | `Vector3 p, float giro, Color c` | 306 |
+| `CarroDeCompras` |  | `void` | `Vector3 p, float giro` | 313 |
+| `Banco` |  | `void` | `Vector3 p, float giro` | 327 |
+| `Silla` |  | `void` | `Vector3 p, float giro, Color c, bool caida = false` | 334 |
+| `Escritorio` |  | `void` | `Vector3 p, float giro` | 349 |
+| `Matafuego` |  | `void` | `Vector3 p` | 360 |
+| `Valija` |  | `void` | `Vector3 p, float giro, Color c` | 366 |
+| `Bidon` |  | `void` | `Vector3 p, float giro, Color c` | 373 |
+| `Cono_` |  | `void` | `Vector3 p` | 379 |
+| `Valla` |  | `void` | `Vector3 p, float giro` | 386 |
+| `Jersey` |  | `void` | `Vector3 p, float giro` | 394 |
+| `Senal` |  | `void` | `Vector3 p, float giro, Color fondo, int forma = 0` | 402 |
+| `Afiche` |  | `void` | `Vector3 p, Vector3 normal` | 412 |
+| `Grafiti` |  | `void` | `Vector3 p, Vector3 normal, Color c` | 422 |
+| `Antena` |  | `void` | `Vector3 p, float alto` | 435 |
+| `Parabolica` |  | `void` | `Vector3 p, float giro, float radio = 0.55f` | 445 |
+| `Aire` |  | `void` | `Vector3 p, Vector3 normal` | 452 |
+| `TanqueDeTecho` |  | `void` | `Vector3 p, float radio` | 462 |
+| `Ventilacion` |  | `void` | `Vector3 p` | 470 |
+| `Chimenea` |  | `void` | `Vector3 p` | 477 |
+| `Concertina` |  | `void` | `Vector3 a, Vector3 b` | 484 |
+| `Alambrado` |  | `void` | `Vector3 a, Vector3 b, float alto, Color c` | 492 |
+| `CercaDeMadera` |  | `void` | `Vector3 a, Vector3 b` | 499 |
+| `Caneria` |  | `void` | `float radio, Color c, params Vector3[] codos` | 507 |
+| `Valvula` |  | `void` | `Vector3 p, Vector3 normal, Color c` | 516 |
+| `Tablero` |  | `void` | `Vector3 p, Vector3 normal` | 526 |
+| `Escalera` |  | `void` | `Vector3 pie, float alto, Vector3 normal, Color c` | 535 |
+| `Guirnalda` |  | `void` | `Vector3 a, Vector3 b, float caida, bool luces` | 545 |
+| `Toldo` |  | `void` | `Vector3 p, Vector3 normal, float ancho, Color c` | 559 |
+| `Colgante` |  | `void` | `Vector3 techo, float largo, Color luz` | 574 |
+| `Cristales` |  | `void` | `Vector3 p, float radio, Color c, bool brillan = true` | 583 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/AutoPartidaOlas.cs`
+
+**Tipos:** `class AutoPartidaOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `JuegoDeOlas j, string[] args` | 29 |
+
+## `Assets/_Project/Scripts/Zombis/AutoPartidaZombi.cs`
+
+**Tipos:** `class AutoPartidaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Iniciar` |  | `void` | `JuegoZombi j, string[] args` | 25 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/BotDeOlas.cs`
+
+**Tipos:** `class BotDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Compra` |  | `bool` | `out Vector3 donde, out bool sostener` | 34 |
+| `Comando` |  | `ComandoDeJugador` | `float dt, bool comprador` | 61 |
+| `EsquinaSiguiente` | static | `int` | `Vector3[] esquinas, int cuantas, Vector3 pos, int siguiente, float rad` | 173 |
+| `EsquinaSinMemoria` | static | `int` | `Vector3[] esquinas, int cuantas, Vector3 pos` | 181 |
+
+## `Assets/_Project/Scripts/Zombis/BotZombi.cs`
+
+**Tipos:** `class BotZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Comando` |  | `ComandoDeJugador` | `float dt, bool lider` | 56 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/BuilderZombiCampana.cs`
+
+**Tipos:** `class BuilderZombiCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ruta` | static | `string` | `int capitulo` | 17 |
+| `Construir` | static | `void` | — | 23 |
+| `ConstruirTodo` | static | `void` | — | 42 |
+| `JugarSolo2` | static | `void` | — | 44 |
+| `JugarSolo3` | static | `void` | — | 45 |
+| `Armar` | static | `JuegoZombi` | `int capitulo` | 48 |
+
+## `Assets/_Project/Scripts/Zombis/Final/Editor/BuilderZombiFinal.cs`
+
+**Tipos:** `class BuilderZombiFinal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 22 |
+| `JugarSolo6` | static | `void` | — | 41 |
+| `JugarSolo7` | static | `void` | — | 42 |
+| `Armar` | static | `JuegoZombi` | `int capitulo` | 45 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/BuilderZombiLinea.cs`
+
+**Tipos:** `class BuilderZombiLinea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 23 |
+| `JugarSolo4` | static | `void` | — | 41 |
+| `JugarSolo5` | static | `void` | — | 42 |
+| `Armar` | static | `JuegoZombi` | `int capitulo` | 45 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/BuilderZombiNivel1.cs`
+
+**Tipos:** `class BuilderZombiNivel1`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 25 |
+| `Armar` | static | `JuegoZombi` | — | 41 |
+| `JugarSolo` | static | `void` | — | 654 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/Editor/BuilderZombiOlas.cs`
+
+**Tipos:** `class BuilderZombiOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ruta` | static | `string` | `string id` | 22 |
+| `Construir` | static | `void` | — | 25 |
+| `JugarEstacion` | static | `void` | — | 41 |
+| `JugarPlaya` | static | `void` | — | 42 |
+| `JugarRepresa` | static | `void` | — | 43 |
+| `Armar` | static | `JuegoDeOlas` | `string id` | 52 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/BuilderZombiPrototipo.cs`
+
+**Tipos:** `class BuilderZombiPrototipo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Construir` | static | `void` | — | 16 |
+| `Armar` | static | `PrototipoZombi` | — | 25 |
+| `Medir` | static | `void` | — | 92 |
+
+## `Assets/_Project/Scripts/Zombis/Red/Capitulos.Red.cs`
+
+**Tipos:** `class NivelDePuzles`, `class NivelCordon`, `class NivelArchivo`, `class NivelViaMuerta`, `class NivelGaleria`, `class NivelCuenca`, `class NivelCompuertas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `PasoDeCliente` |  | `void` | `float dt` | 29 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/CapturasZombi.cs`
+
+**Tipos:** `class CapturasZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `JugarCapitulo` | static | `void` | — | 10 |
+
+## `Assets/_Project/Scripts/Zombis/Red/Editor/ChecksCoherencia.Prediccion.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class MundoFantasma`, `class Errores`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Capturar` |  | `EstadoDeRed` | — | 17 |
+| `Replicar` |  | `void` | `EstadoDeRed e` | 18 |
+| `PasoDeCliente` |  | `void` | `float dt` | 19 |
+| `ToString` |  | `string` | — | 28 |
+
+**Propiedades:** `Equipo`
+
+## `Assets/_Project/Scripts/Zombis/Red/Editor/ChecksCoherencia.RedCampana.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class MesaDeCampana`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` |  | `void` | `float segundos` | 38 |
+| `Pedir` |  | `void` | `CoopDeCampana.P que, Action<BinaryWriter> resto = null, bool esperar =` | 43 |
+| `Estado` |  | `void` | `Vector3 donde, Action<BinaryWriter> puesto = null` | 49 |
+
+## `Assets/_Project/Scripts/Zombis/Red/Editor/ChecksCoherencia.RedTotal.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class Condicion`, `class CorridaEnRed`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `ToString` |  | `string` | — | 22 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/ChecksCoherencia.Zombis.cs`
+
+**Tipos:** `class ChecksCoherencia`, `class SesionDeCliente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EsRemoto` |  | `bool` | `int jugador` | 20 |
+| `EnviarComando` |  | `void` | `int jugador, in ComandoDeJugador comando` | 22 |
+| `TryComando` |  | `bool` | `int jugador, out ComandoDeJugador comando` | 23 |
+
+**Propiedades:** `EnRed`, `TengoAutoridad`, `JugadorLocal`
+
+## `Assets/_Project/Scripts/Zombis/Editor/ChecksCoherencia.ZombisE4.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CorridasDeLaLinea` | static | `void` | — | 159 |
+
+## `Assets/_Project/Scripts/Zombis/CineZombi.cs`
+
+**Tipos:** `class CineZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Empezar` |  | `void` | `Toma[] guion, bool final` | 30 |
+| `Siguiente` |  | `void` | — | 37 |
+| `IrA` |  | `void` | `int indice, float k` | 48 |
+| `Paso` |  | `void` | `float dt, bool salta` | 55 |
+| `NombreConTilde` | static | `string` | `int i` | 79 |
+| `Cerrar` |  | `void` | — | 81 |
+
+**Propiedades:** `Activa`, `EsFinal`
+
+## `Assets/_Project/Scripts/Zombis/Red/Editor/ConstruirRedLocal.cs`
+
+**Tipos:** `class ConstruirRedLocal`, `class SinShaders`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `UnaEscena` | static | `void` | — | 16 |
+| `Construir` | static | `void` | — | 28 |
+| `OnProcessShader` |  | `void` | `Shader shader, UnityEditor.Rendering.ShaderSnippetData parte, System.C` | 50 |
+| `OnProcessComputeShader` |  | `void` | `ComputeShader shader, string nucleo, System.Collections.Generic.IList<` | 52 |
+
+**Propiedades:** `callbackOrder`
+
+## `Assets/_Project/Scripts/Zombis/Editor/CorridasPorSemilla.cs`
+
+**Tipos:** `class ChecksCoherencia`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `MedirTormenta` | static | `void` | — | 15 |
+| `CorridasPorSemilla` | static | `void` | — | 52 |
+
+## `Assets/_Project/Scripts/Zombis/CuerpoDeSuperviviente.cs`
+
+**Tipos:** `class CuerpoDeSuperviviente`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `SupervivienteZombi quien, int indice` | 26 |
+| `Mostrar` |  | `void` | `bool si` | 51 |
+| `DejarVer` |  | `void` | `Vector3 ojos` | 61 |
+| `Animar` |  | `void` | `float dt` | 71 |
+
+**Propiedades:** `Visible`
+
+## `Assets/_Project/Scripts/Zombis/Editor/DecoradoDeLaLinea.cs`
+
+**Tipos:** `class DecoradoDeLaLinea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vara` | static | `void` | `Vector3 a, Vector3 b, float radio, Material m` | 18 |
+| `Via` | static | `void` | `float x, float z0, float z1, float trocha = 0.75f` | 29 |
+| `Marca` | static | `void` | `Vector3 centro, float radio` | 37 |
+| `Rueda` | static | `void` | `Vector3 p, float radio` | 40 |
+| `TechoCurvo` | static | `void` | `Vector3 baseDelTecho, float ancho, float largo, float alto, Material m` | 47 |
+| `DosAguas` | static | `void` | `Vector3 baseDelTecho, float ancho, float largo, float alto` | 59 |
+| `Galpon` | static | `void` | `Vector3 centro, float ancho, float largo, Color color` | 69 |
+| `Cerco` | static | `void` | `float x0, float z0, float x1, float z1, float alto` | 84 |
+| `Vagon` | static | `void` | `Vector3 p, float giro, int tipo, Color color` | 99 |
+| `Locomotora` | static | `Light` | `Vector3 p` | 138 |
+| `MontonDeSal` | static | `void` | `Vector3 p, float radio` | 165 |
+| `Bloque` | static | `void` | `Transform padre, Vector3 pos, float radio` | 175 |
+| `Roca` | static | `void` | `float x0, float z0, float x1, float z1, float piso, float alto = 5.2f` | 182 |
+| `Frente` | static | `void` | `float x0, float x1, float z, float alto` | 197 |
+| `Arco` | static | `void` | `float z, float medio, float piso, float alto` | 206 |
+| `Estalactita` | static | `void` | `Vector3 p, float largo` | 219 |
+| `Lampara` | static | `void` | `Vector3 p` | 222 |
+| `Vagoneta` | static | `void` | `Vector3 p, float giro` | 230 |
+| `Torno` | static | `Transform` | `Vector3 p` | 243 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/DecoradoZombi.cs`
+
+**Tipos:** `class DecoradoZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Vara` | static | `void` | `Vector3 a, Vector3 b, float radio, Material m, float puntaFina = 1f` | 24 |
+| `ArbolSeco` | static | `void` | `Vector3 p, float alto` | 31 |
+| `Matorral` | static | `void` | `Vector3 p, float radio` | 45 |
+| `Tendido` | static | `void` | `params Vector3[] pies` | 55 |
+| `Sacos` | static | `void` | `Vector3 centro, float giro, int largo, int pisos = 2` | 72 |
+| `Carpa` | static | `void` | `Vector3 p, float giro, float ancho = 4f, float largo = 5f` | 83 |
+| `Tanque` | static | `void` | `Vector3 p, float radio` | 94 |
+| `Montanas` | static | `void` | `float z, float x0, float x1` | 101 |
+| `TechosADosAguas` | static | `void` | — | 112 |
+| `Pueblo` | static | `void` | — | 127 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/Defensas.cs`
+
+**Tipos:** `class Barricada`, `class Torreta`, `class JefeDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Levantar` |  | `void` | — | 31 |
+| `Frenar` |  | `bool` | `Infectado inf, float dano` | 34 |
+| `Cargar` |  | `void` | — | 78 |
+| `Paso` |  | `void` | `float dt` | 80 |
+| `Empujar` |  | `void` | `Vector3 desde` | 127 |
+| `Paso` |  | `void` | `float dt, System.Collections.Generic.IReadOnlyList<SupervivienteZombi>` | 129 |
+
+**Propiedades:** `Vida`, `EnPie`, `Puesta`, `Municion`
+
+## `Assets/_Project/Scripts/Zombis/DirectorZombi.cs`
+
+**Tipos:** `enum RitmoDelDirector`, `class DirectorZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` |  | `void` | — | 37 |
+| `SumarBaja` |  | `void` | `Vector3 posicion` | 43 |
+| `Horda` |  | `void` | `int cuantos` | 51 |
+| `IntensidadMaxima` |  | `float` | — | 53 |
+| `Paso` |  | `void` | `float dt` | 60 |
+| `ElegirAparicion` |  | `bool` | `bool detras, out Vector3 punto` | 111 |
+
+**Propiedades:** `Ritmo`, `Tandas`, `Semilla`
+
+## `Assets/_Project/Scripts/Zombis/Especiales.cs`
+
+**Tipos:** `class InfectadoCampanero`, `class InfectadoAnzuelo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 25 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 47 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 53 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 103 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 127 |
+| `Retirar` |  | `void` | — | 133 |
+| `Empujar` |  | `void` | `Vector3 desde` | 135 |
+| `Soltar` |  | `void` | — | 137 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 143 |
+
+**Propiedades:** `TomandoAire`, `Gritos`, `Presa`, `Capturas`
+
+## `Assets/_Project/Scripts/Zombis/Campana/EspecialesDeCampana.cs`
+
+**Tipos:** `class InfectadoZancudo`, `class InfectadoOdre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aparecer` |  | `void` | `Vector3 posicion` | 50 |
+| `Retirar` |  | `void` | — | 56 |
+| `Empujar` |  | `void` | `Vector3 quien` | 58 |
+| `Soltar` |  | `void` | — | 64 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 69 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 169 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 176 |
+| `Empujar` |  | `void` | `Vector3 desde` | 202 |
+
+**Propiedades:** `Presa`, `Saltos`, `Saltando`, `Reventado`
+
+## `Assets/_Project/Scripts/Zombis/Campana/EspecialesDeLaMina.cs`
+
+**Tipos:** `class InfectadoCostra`, `class InfectadoFarolero`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 31 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 63 |
+| `Empujar` |  | `void` | `Vector3 desde` | 69 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 71 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 176 |
+| `Alumbrado` |  | `bool` | `SupervivienteZombi s` | 182 |
+| `Enfurecer` |  | `void` | — | 190 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 197 |
+
+**Propiedades:** `Embestidas`, `Embistiendo`, `Aturdido`, `Enfurecido`, `Excitacion`
+
+## `Assets/_Project/Scripts/Zombis/Red/EstadoDeRed.cs`
+
+**Tipos:** `class EstadoDeRed`, `struct Punto`, `struct Persona`, `struct Bicho`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Equals` |  | `bool` | `Punto o` | 18 |
+| `Vuelta` | static | `ushort` | `float grados` | 50 |
+| `Grados` | static | `float` | `ushort v` | 51 |
+| `Escribir` |  | `byte[]` | — | 53 |
+| `Leer` | static | `EstadoDeRed` | `byte[] datos` | 81 |
+| `Huella` | static | `ulong` | `byte[] datos` | 111 |
+
+**Propiedades:** `Valor`
+
+## `Assets/_Project/Scripts/Zombis/Olas/FormulaDeOlas.cs`
+
+**Tipos:** `enum Marea`, `class FormulaDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cantidad` | static | `int` | `int ola, int jugadores` | 16 |
+| `Salud` | static | `int` | `int ola, int jugadores, Marea marea` | 17 |
+| `Intervalo` | static | `float` | `int ola` | 19 |
+| `Anzuelos` | static | `int` | `int ola` | 20 |
+| `Campaneros` | static | `int` | `int ola, Marea marea` | 21 |
+| `Zancudos` | static | `int` | `int ola` | 22 |
+| `Odres` | static | `int` | `int ola` | 23 |
+| `Fuerza` | static | `float` | `int ola` | 25 |
+| `Prisa` | static | `float` | `int ola` | 26 |
+| `HayJefe` | static | `bool` | `int ola` | 27 |
+| `SaludDelJefe` | static | `int` | `int ola, int jugadores` | 28 |
+| `Premio` | static | `int` | `int ola` | 29 |
+| `Precio` | static | `int` | `int baseDePrecio, Marea marea` | 30 |
+| `MareaDe` | static | `Marea` | `int ola, int semilla` | 33 |
+| `Nombre` | static | `string` | `Marea m` | 39 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/FotosDeCarteles.cs`
+
+**Tipos:** `class FotosDeCarteles`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sacar` | static | `void` | — | 15 |
+
+## `Assets/_Project/Scripts/Zombis/Editor/FotosDeHud.cs`
+
+**Tipos:** `class FotosDeHud`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sacar` | static | `void` | — | 16 |
+
+## `Assets/_Project/Scripts/Zombis/Campana/GuardadoZombi.cs`
+
+**Tipos:** `class GuardadoZombi`, `class Partida`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Leer` | static | `Partida` | — | 30 |
+| `AlEmpezar` | static | `void` | `NivelZombi n` | 61 |
+| `GuardarFin` | static | `void` | `NivelZombi n` | 70 |
+
+**Propiedades:** `Ruta`
+
+## `Assets/_Project/Scripts/Zombis/Final/HistoriaDelFinal.cs`
+
+**Tipos:** `class HistoriaDelFinal`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Epilogo` | static | `Toma[]` | `int vivos, IReadOnlyList<bool> vivo` | 76 |
+
+## `Assets/_Project/Scripts/Zombis/HordaZombi.cs`
+
+**Tipos:** `class HordaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CuantosVivos` |  | `int` | — | 26 |
+| `Paso` |  | `void` | `float dt` | 33 |
+| `RetirarTodos` |  | `void` | — | 56 |
+| `Aparecer` |  | `Infectado` | `Vector3 posicion` | 63 |
+
+**Propiedades:** `EnUso`, `Creados`, `Bajas`
+
+## `Assets/_Project/Scripts/Zombis/Olas/HudDeOlas.cs`
+
+**Tipos:** `class HudDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `HudDeOlas` | `Camera camara` | 25 |
+| `Cartel` |  | `void` | `string s` | 97 |
+| `Golpe` |  | `void` | `float fuerza` | 98 |
+| `Ceguera` |  | `void` | `float segundos` | 100 |
+| `Refrescar` |  | `void` | `ArenaDeOlas a, SupervivienteZombi yo, float dt` | 104 |
+| `DejarSoloArena` |  | `void` | — | 151 |
+| `RefrescarArena` |  | `bool` | `ArenaDeOlas a, SupervivienteZombi yo, bool enPrimeraPersona, float dt` | 164 |
+| `Pausa` |  | `void` | `bool si, Action continuar, Action reiniciar, Action menu` | 181 |
+| `Final` |  | `void` | `string resumen, Action repetir, Action menu` | 187 |
+
+**Propiedades:** `SoloArena`
+
+## `Assets/_Project/Scripts/Zombis/HudPulido.cs`
+
+**Tipos:** `class Salmuera`, `class TextoDeHud`, `class MarcadoresZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Secar` | static | `float` | `float queda, float dt, int jugador` | 21 |
+| `Alfa` | static | `float` | `float v` | 28 |
+| `Poner` |  | `void` | `float segundos` | 44 |
+| `Crear` | static | `Text` | `Transform padre, int cuerpo, Vector2 caja, Color color` | 77 |
+| `TextoDe` |  | `string` | `int i` | 106 |
+| `Proyectar` | static | `Vector2` | `Transform camara, float fovVertical, float aspecto, Vector3 mundo, out` | 109 |
+| `Rumbo` | static | `string` | `Transform camara, Vector3 mundo` | 119 |
+| `Refrescar` |  | `void` | `Camera camara, IReadOnlyList<SupervivienteZombi> equipo, Superviviente` | 127 |
+| `Ocultar` |  | `void` | — | 156 |
+
+**Propiedades:** `Visibles`
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/HudZombi.Historia.cs`
+
+**Tipos:** `class HudZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `DejarSoloHistoria` |  | `void` | — | 8 |
+| `RefrescarHistoria` |  | `bool` | `NivelZombi n, SupervivienteZombi yo, bool enPrimeraPersona` | 18 |
+
+## `Assets/_Project/Scripts/Zombis/HudZombi.cs`
+
+**Tipos:** `class HudZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Crear` | static | `HudZombi` | `Camera camara` | 24 |
+| `Cartel` |  | `void` | `string s` | 118 |
+| `Golpe` |  | `void` | `float fuerza` | 119 |
+| `Ceguera` |  | `void` | `float segundos` | 122 |
+| `PonerObjetivo` |  | `void` | `string texto, string deLaPista` | 124 |
+| `Negro` |  | `void` | `float a` | 131 |
+| `Grande` |  | `void` | `string s` | 133 |
+| `Cine` |  | `void` | `bool si` | 135 |
+| `Subtitulo` |  | `void` | `string nombreDeQuien, string texto, string encabezado, string ayuda` | 143 |
+| `Refrescar` |  | `void` | `NivelZombi n, SupervivienteZombi yo, float dt` | 148 |
+| `Pausa` |  | `void` | `bool si, Action continuar, Action reiniciar, Action menu` | 177 |
+| `Final` |  | `void` | `string encabezado, string resumen, Action siguiente, Action repetir, A` | 183 |
+
+**Propiedades:** `Marcadores`
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/Infectado.Soldado.cs`
+
+**Tipos:** `class Infectado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `De` | static | `Infectado` | `Soldier s` | 40 |
+
+**Propiedades:** `Anfitrion`
+
+## `Assets/_Project/Scripts/Zombis/Infectado.cs`
+
+**Tipos:** `class Infectado`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Mitigar` |  | `int` | `int dano, Vector3 desde` | 26 |
+| `Renumerar` |  | `void` | `int indice` | 37 |
+| `Crear` | static | `Infectado` | `Transform padre, int indice` | 47 |
+| `ArmarCuerpo` | static | `CuerpoBipedo` | `Transform modelo, Material ropa, Material piel, float ancho, float pan` | 77 |
+| `Aparecer` |  | `void` | `Vector3 posicion` | 90 |
+| `Levantar` |  | `void` | `int vida` | 106 |
+| `Empujar` |  | `void` | `Vector3 desde` | 115 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 127 |
+| `Retirar` |  | `void` | — | 133 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 140 |
+
+**Propiedades:** `Salud`, `Id`, `Numero`, `Muerto`
+
+## `Assets/_Project/Scripts/Zombis/Final/InfectadoMojon.cs`
+
+**Tipos:** `class InfectadoMojon`, `enum Gesto`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Aparecer` |  | `void` | `Vector3 posicion` | 82 |
+| `Mojar` |  | `void` | `float segundos` | 90 |
+| `Empujar` |  | `void` | `Vector3 desde` | 105 |
+| `Paso` |  | `void` | `float dt, IReadOnlyList<SupervivienteZombi> objetivos` | 107 |
+| `Animar` |  | `void` | `float dt` | 167 |
+
+**Propiedades:** `Accion`, `Mojado`, `Embestidas`, `Pisotones`
+
+## `Assets/_Project/Scripts/Zombis/Red/Infectados.Red.cs`
+
+**Tipos:** `class InfectadoZancudo`, `class InfectadoOdre`, `class InfectadoCostra`, `class InfectadoFarolero`, `class InfectadoMojon`, `class InfectadoDeBestiario`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 11 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 26 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 39 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 52 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<Superviv` | 65 |
+| `MargenDeRed` | static | `float` | — | 83 |
+| `EscribirAviso` |  | `void` | `ref SP.Zombis.EstadoDeRed.Bicho b` | 97 |
+| `LeerAviso` |  | `void` | `in SP.Zombis.EstadoDeRed.Bicho b, IReadOnlyList<SP.Zombis.Supervivient` | 104 |
+| `Replicar` |  | `void` | `int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SP.Zombi` | 127 |
+
+**Propiedades:** `AvisosVistos`
+
+## `Assets/_Project/Scripts/Zombis/Olas/JuegoDeOlas.cs`
+
+**Tipos:** `class JuegoDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `int semilla` | 53 |
+| `Reiniciar` |  | `void` | — | 151 |
+| `AlMenu` |  | `void` | — | 152 |
+| `Pausar` |  | `void` | `bool si` | 154 |
+| `Avanzar` |  | `void` | `in ComandoDeJugador comando, float dt` | 177 |
+| `Terminar` |  | `void` | — | 203 |
+| `Presentar` |  | `void` | `float dt` | 247 |
+
+**Propiedades:** `Director`, `Hud`, `Yo`, `Red`, `Pausado`, `Terminado`, `Rumbo`, `Elevacion`
+
+## `Assets/_Project/Scripts/Zombis/Red/JuegoEnRed.cs`
+
+**Tipos:** `class JuegoEnRed`, `enum E`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Paso` |  | `void` | `float dt` | 54 |
+
+**Propiedades:** `Descartados`, `Replica`
+
+## `Assets/_Project/Scripts/Zombis/JuegoZombi.cs`
+
+**Tipos:** `class JuegoZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Armar` |  | `void` | `int semilla` | 59 |
+| `MostrarCinematica` |  | `void` | `Toma[] guion, bool final` | 161 |
+| `IrAToma` |  | `void` | `int indice, float k` | 183 |
+| `TerminarCinematica` |  | `void` | — | 184 |
+| `Reiniciar` |  | `void` | — | 205 |
+| `Siguiente` |  | `void` | — | 206 |
+| `AlMenu` |  | `void` | — | 207 |
+| `Pausar` |  | `void` | `bool si` | 209 |
+| `Avanzar` |  | `void` | `in ComandoDeJugador comando, float dt` | 255 |
+| `Linterna` |  | `void` | `bool si` | 302 |
+| `Presentar` |  | `void` | `float dt` | 304 |
+
+**Propiedades:** `Hud`, `Yo`, `Red`, `EnCinematica`, `Pausado`, `Rumbo`, `Elevacion`
+
+## `Assets/_Project/Scripts/Zombis/Puzles/KitDePuzles.cs`
+
+**Tipos:** `struct PasoDeBot`, `class Puzle`, `class PuzlePalanca`, `class PuzleRecoger`, `class PuzleCodigo`, `class PuzleDosALaVez`, `class PuzleValvulas`, `class PuzleZona`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Frente` | static | `PasoDeBot` | `Transform cosa, bool sostener = false, float separacion = 0.9f` | 16 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 29 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 30 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 31 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, ou` | 32 |
+| `Progreso` |  | `float` | `int jugador` | 33 |
+| `Reiniciar` |  | `void` | — | 34 |
+| `Forzar` |  | `void` | — | 35 |
+| `EsDeOtraPersona` | static | `bool` | `SupervivienteZombi s` | 46 |
+| `Ayudante` | static | `SupervivienteZombi` | `SupervivienteZombi lider, IReadOnlyList<SupervivienteZombi> equipo, Fu` | 50 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 79 |
+| `Bajar` |  | `bool` | — | 87 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 94 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 110 |
+| `Tomar` |  | `void` | `int k` | 125 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 133 |
+| `Reiniciar` |  | `void` | — | 141 |
+| `Forzar` |  | `void` | — | 147 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 177 |
+| `Leer` |  | `void` | `int k` | 199 |
+| `Girar` |  | `void` | `int k` | 201 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 209 |
+| `Reiniciar` |  | `void` | — | 219 |
+| `Forzar` |  | `void` | — | 225 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 244 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 259 |
+| `Progreso` |  | `float` | `int jugador` | 276 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 278 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, ou` | 281 |
+| `Reiniciar` |  | `void` | — | 292 |
+| `Correctas` |  | `bool` | — | 313 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 329 |
+| `Girar` |  | `void` | `int k` | 345 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 347 |
+| `Reiniciar` |  | `void` | — | 354 |
+| `Forzar` |  | `void` | — | 360 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 376 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 387 |
+| `Reiniciar` |  | `void` | — | 393 |
+| `Forzar` |  | `void` | — | 394 |
+
+**Propiedades:** `Resuelto`, `Juntadas`, `Anotado`, `Giro`, `Avance`, `Defendida`
+
+## `Assets/_Project/Scripts/Zombis/Atrezzo/Lienzo.cs`
+
+**Tipos:** `class Lienzo`, `enum Superficie`, `class Tanda`, `class Datos`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sumar` |  | `void` | `Mesh malla, Matrix4x4 m, Color color, Superficie s = Superficie.Mate, ` | 42 |
+| `Emitir` |  | `void` | `Transform padre` | 68 |
+
+**Propiedades:** `Piezas`, `Dibujos`
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/MandoDeCompaneros.cs`
+
+**Tipos:** `class MandoDeCompaneros`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Comandar` |  | `ComandoDeJugador` | `int puesto, BotZombi bot, float dt` | 31 |
+| `Olvidar` |  | `void` | — | 47 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/Escuadra/MandoDeOlas.cs`
+
+**Tipos:** `class MandoDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Soltar` |  | `void` | `int i, SupervivienteZombi s` | 27 |
+| `Companero` |  | `ComandoDeJugador` | `int i, SupervivienteZombi s, float dt` | 32 |
+
+**Propiedades:** `Vueltas`, `Auxilios`
+
+## `Assets/_Project/Scripts/Zombis/MedidorZombi.cs`
+
+**Tipos:** `class MedidorZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Pedido` | static | `bool` | `out string salida` | 18 |
+| `Iniciar` |  | `void` | `PrototipoZombi p, string salida` | 31 |
+
+## `Assets/_Project/Scripts/Zombis/Olas/MenuDeOlas.cs`
+
+**Tipos:** `class MenuDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escena` | static | `string` | `string arena` | 13 |
+| `Abrir` | static | `GameObject` | `Transform raiz, Button molde` | 15 |
+
+## `Assets/_Project/Scripts/Zombis/Red/MenuSalaZombi.cs`
+
+**Tipos:** `class MenuSalaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Valida` | static | `bool` | `int p` | 18 |
+| `Titulo` | static | `string` | `int p` | 19 |
+| `Escena` | static | `string` | `int p` | 20 |
+| `Abrir` | static | `MenuSalaZombi` | `Transform raiz, Button modelo, int partida = 1` | 32 |
+| `Cambiar` |  | `void` | — | 108 |
+| `CambiarModo` |  | `void` | — | 119 |
+| `Crear` |  | `void` | — | 126 |
+| `Unirse` |  | `void` | `string c` | 134 |
+| `SumarPrueba` |  | `void` | — | 142 |
+| `Empezar` |  | `void` | — | 149 |
+| `Paso` |  | `void` | `float dt` | 167 |
+
+**Propiedades:** `Partida`, `Sesion_`
+
+## `Assets/_Project/Scripts/Zombis/Campana/MenuZombi.cs`
+
+**Tipos:** `class MenuZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Desbloqueado` | static | `bool` | `int capitulo` | 13 |
+| `Abrir` | static | `GameObject` | `Transform raiz, Button modelo, System.Action<int, bool> elegir, System` | 16 |
+
+## `Assets/_Project/Scripts/Zombis/ModoZombi.cs`
+
+**Tipos:** `class ModoZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Escena` | static | `string` | `int capitulo` | 13 |
+| `EsEscena` | static | `bool` | `string escena` | 20 |
+| `IntensidadDeLinterna` | static | `float` | `Transform camara, float plena` | 23 |
+| `ClaveDeCapitulo` | static | `string` | `int n` | 27 |
+| `CapituloCompletado` | static | `bool` | `int n` | 28 |
+| `CompletarCapitulo` | static | `void` | `int n` | 29 |
+
+**Propiedades:** `ConEscuadra`
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelArchivo.cs`
+
+**Tipos:** `class NivelArchivo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 75 |
+| `LugarEnElRefugio` |  | `Vector3` | `int k` | 82 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 84 |
+
+**Propiedades:** `Valvuleo`, `Caja`, `Sirena`
+
+## `Assets/_Project/Scripts/Zombis/Final/NivelCompuertas.cs`
+
+**Tipos:** `class NivelCompuertas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `LugarEnElRefugio` |  | `Vector3` | `int k` | 42 |
+| `Progreso` |  | `float` | `int jugador` | 107 |
+| `FotoSugerida` |  | `string` | `JuegoZombi juego, float enFase` | 109 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 139 |
+
+**Propiedades:** `Herramientas`, `Relevo`, `Asedio`
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelCordon.cs`
+
+**Tipos:** `class NivelCordon`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 59 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 65 |
+
+**Propiedades:** `Codigo`, `Armero`, `Garita`, `Defensa`
+
+## `Assets/_Project/Scripts/Zombis/Final/NivelCuenca.cs`
+
+**Tipos:** `class NivelCuenca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `FotoSugerida` |  | `string` | `JuegoZombi juego, float enFase` | 134 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 151 |
+
+**Propiedades:** `Antenas`, `Carga`, `Jefatura`, `Mojon`
+
+## `Assets/_Project/Scripts/Zombis/Final/NivelDeCierre.cs`
+
+**Tipos:** `class NivelDeCierre`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `FinDeCinematica` |  | `void` | `bool final` | 63 |
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 70 |
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelDeLaLinea.cs`
+
+**Tipos:** `class NivelDeLaLinea`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CrearCostra` |  | `InfectadoCostra` | `Vector3 p` | 13 |
+| `CrearFarolero` |  | `InfectadoFarolero` | `Vector3 p, float rumbo = 180f` | 21 |
+| `FotoSugerida` |  | `string` | `JuegoZombi juego, float enFase` | 44 |
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelDePuzles.cs`
+
+**Tipos:** `class NivelDePuzles`, `class Etapa`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Progreso` |  | `float` | `int jugador` | 95 |
+| `TextoDelObjetivo` |  | `string` | — | 102 |
+| `Objetivo` |  | `bool` | `SupervivienteZombi quien, out Vector3 destino, out bool usar, out floa` | 110 |
+| `ObjetivoDeAyudante` |  | `bool` | `SupervivienteZombi quien, out Vector3 destino, out float radio, out Ve` | 125 |
+| `ForzarPuzle` |  | `void` | — | 135 |
+| `VolverAlPuntoDeControl` |  | `void` | — | 144 |
+| `FinDeCinematica` |  | `void` | `bool final` | 176 |
+| `FotoSugerida` |  | `string` | `JuegoZombi juego, float enFase` | 185 |
+
+**Propiedades:** `EtapaActual`, `TiempoEnLaEtapa`, `PuntoDeControl`, `Actual`
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelGaleria.cs`
+
+**Tipos:** `class NivelGaleria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 88 |
+| `LugarEnElRefugio` |  | `Vector3` | `int k` | 94 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 96 |
+
+**Propiedades:** `Ventilacion`, `Registro`, `Montacargas`, `Carrera`
+
+## `Assets/_Project/Scripts/Zombis/Campana/NivelViaMuerta.cs`
+
+**Tipos:** `class NivelViaMuerta`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 72 |
+| `LugarEnElRefugio` |  | `Vector3` | `int k` | 78 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 80 |
+| `FinDeCinematica` |  | `void` | `bool final` | 101 |
+
+**Propiedades:** `Carga`, `Vias`, `Arranque`
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/NivelZombi.Escuadra.cs`
+
+**Tipos:** `interface IManejoDeGrupo`, `class NivelZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `TomarMando` |  | `void` | `SupervivienteZombi s` | 37 |
+| `EscribirElenco` |  | `void` | `System.IO.BinaryWriter w` | 49 |
+| `LeerElenco` |  | `void` | `System.IO.BinaryReader r` | 50 |
+| `OrdenarElenco` |  | `void` | — | 60 |
+
+## `Assets/_Project/Scripts/Zombis/Red/NivelZombi.Red.cs`
+
+**Tipos:** `class NivelZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `RehornearNavegacion` |  | `void` | — | 31 |
+| `PasoDeCliente` |  | `void` | `float dt` | 33 |
+| `Capturar` |  | `EstadoDeRed` | — | 35 |
+| `Replicar` |  | `void` | `EstadoDeRed e` | 56 |
+
+## `Assets/_Project/Scripts/Zombis/NivelZombi.cs`
+
+**Tipos:** `enum FaseDelNivel`, `class Usable`, `class NivelZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Cegado` |  | `float` | `int jugador` | 94 |
+| `CrearEspecialAlAzar` |  | `void` | `System.Random azar, Vector3 donde` | 104 |
+| `ObjetivoDeAyudante` |  | `bool` | `SupervivienteZombi quien, out Vector3 destino, out float radio, out Ve` | 122 |
+| `TextoDelObjetivo` |  | `string` | — | 128 |
+| `AnimarCinematica` |  | `void` | `bool final, int toma, float k` | 142 |
+| `FinDeCinematica` |  | `void` | `bool final` | 152 |
+| `Preparar` |  | `void` | `int semilla` | 164 |
+| `Desarmar` |  | `void` | — | 225 |
+| `TomarFusible` |  | `void` | `int k` | 320 |
+| `Rotar` |  | `void` | `int zocalo` | 332 |
+| `ZocaloDe` |  | `int` | `int fusible` | 342 |
+| `TableroCorrecto` |  | `bool` | — | 348 |
+| `BajarPalanca` |  | `bool` | — | 354 |
+| `ForzarPuzle` |  | `void` | — | 374 |
+| `DibujarSimbolo` | static | `void` | `Transform padre, int simbolo, float lado` | 383 |
+| `Abrir` |  | `void` | `PuertaZombi puerta, bool abrir` | 430 |
+| `Avisar` |  | `void` | `string s` | 445 |
+| `Sonar` |  | `void` | `string id` | 446 |
+| `CrearCampanero` |  | `InfectadoCampanero` | `Vector3 p` | 449 |
+| `CrearAnzuelo` |  | `InfectadoAnzuelo` | `Vector3 p` | 457 |
+| `CrearZancudo` |  | `InfectadoZancudo` | `Vector3 p` | 465 |
+| `CrearOdre` |  | `InfectadoOdre` | `Vector3 p` | 473 |
+| `EspecialesVivos` |  | `int` | — | 502 |
+| `Flujo` |  | `float` | `Vector3 p` | 533 |
+| `FlujoDelEquipo` |  | `float` | — | 548 |
+| `EnElRefugio` |  | `bool` | `Vector3 p` | 554 |
+| `LugarEnElRefugio` |  | `Vector3` | `int k` | 559 |
+| `Lider` |  | `SupervivienteZombi` | — | 562 |
+| `CaidoMasCercano` |  | `SupervivienteZombi` | `SupervivienteZombi quien` | 568 |
+| `LoAtiendeOtro` |  | `bool` | `SupervivienteZombi caido, SupervivienteZombi yo` | 581 |
+| `TodosAdentro` |  | `bool` | — | 593 |
+| `Objetivo` |  | `bool` | `SupervivienteZombi quien, out Vector3 destino, out bool usar, out floa` | 605 |
+| `Paso` |  | `void` | `float dt` | 640 |
+| `Empezar` |  | `void` | — | 714 |
+| `VolverAlPuntoDeControl` |  | `void` | — | 720 |
+| `UsableCercano` |  | `Usable` | `SupervivienteZombi s` | 737 |
+| `ParaReanimar` |  | `SupervivienteZombi` | `SupervivienteZombi s` | 763 |
+| `Progreso` |  | `float` | `int jugador` | 769 |
+
+**Propiedades:** `Horda`, `Director`, `Fase`, `Preparado`, `Semilla`, `Tiempo`, `TiempoEnElTablero`, `Alarma`, `Derrotas`, `Reanimados`, `Bajas`, `Caidas`, `PuntoDeControlDeEnergia`, `FusiblesJuntados`, `HayQueRefugiarse`
+
+## `Assets/_Project/Scripts/Zombis/Olas/Escuadra/OlasDirector.cs`
+
+**Tipos:** `class OlasDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` | static | `OlasDirector` | `JuegoDeOlas viejo` | 79 |
+| `TextoDeLaOla` | static | `string` | `ArenaDeOlas a` | 208 |
+| `ComandoDeFuera` |  | `void` | `in ComandoDeJugador c` | 247 |
+
+**Propiedades:** `Activo`, `Corresponde`, `Arena`, `Hud`, `Companeros`, `Yo`, `Balance`
+
+## `Assets/_Project/Scripts/Zombis/Editor/PartidaDeSalNegra.cs`
+
+**Tipos:** `class PartidaDeSalNegra`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Correr` | static | `void` | — | 45 |
+
+## `Assets/_Project/Scripts/Zombis/Final/PersonajeDeHistoria.cs`
+
+**Tipos:** `class PersonajeDeHistoria`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` |  | `void` | `Vector3 pos, float rumbo, float gesto, float dt` | 35 |
+
+## `Assets/_Project/Scripts/Zombis/PrototipoZombi.cs`
+
+**Tipos:** `class PrototipoZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Preparar` |  | `void` | — | 36 |
+| `Desarmar` |  | `void` | — | 47 |
+| `Paso` |  | `void` | `float dt` | 62 |
+
+**Propiedades:** `UltimoPasoMs`
+
+## `Assets/_Project/Scripts/Zombis/PuertaZombi.cs`
+
+**Tipos:** `class PuertaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Poner` |  | `void` | `bool abierta` | 13 |
+| `Paso` |  | `void` | `float dt` | 20 |
+
+**Propiedades:** `Abierta`
+
+## `Assets/_Project/Scripts/Zombis/PunteriaDeBot.cs`
+
+**Tipos:** `class PunteriaDeBot`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Umbral` | static | `float` | `float puntajeDelActual` | 19 |
+| `Desplaza` | static | `bool` | `float puntajeDelCandidato, float puntajeDelActual` | 22 |
+
+## `Assets/_Project/Scripts/Zombis/Red/Puzles.Red.cs`
+
+**Tipos:** `class Puzle`, `class PuzleRecoger`, `class PuzleCodigo`, `class PuzleDosALaVez`, `class PuzleValvulas`, `class PuzleZona`, `class PuzleCargarDeADos`, `class PuzleCambioDeVia`, `class PuzleMontacargas`, `class PuzleCarrera`, `class PuzleAntenas`, `class PuzleJefe`, `class PuzleRelevo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 10 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 11 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 21 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 22 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 31 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 32 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 37 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 38 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 46 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 47 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 52 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 53 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 62 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 71 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 83 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 84 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 89 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> grupo` | 90 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 101 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 102 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 111 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 112 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 117 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 123 |
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 136 |
+| `LeerRed` |  | `void` | `BinaryReader r, IReadOnlyList<SupervivienteZombi> equipo` | 142 |
+
+## `Assets/_Project/Scripts/Zombis/Campana/PuzlesDeViaYMina.cs`
+
+**Tipos:** `class PuzleCargarDeADos`, `class PuzleCambioDeVia`, `class PuzleMontacargas`, `class PuzleCarrera`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Lleva` |  | `bool` | `SupervivienteZombi s` | 29 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 33 |
+| `Tomar` |  | `void` | `SupervivienteZombi s` | 41 |
+| `Soltar` |  | `void` | `string porQue = null` | 48 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 56 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 82 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, ou` | 97 |
+| `Reiniciar` |  | `void` | — | 114 |
+| `Forzar` |  | `void` | — | 120 |
+| `Nombre` | static | `string` | `bool desvio` | 145 |
+| `Correctas` |  | `bool` | — | 147 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 166 |
+| `Cambiar` |  | `void` | `int k` | 182 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 184 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 205 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, ou` | 217 |
+| `Reiniciar` |  | `void` | — | 238 |
+| `Forzar` |  | `void` | — | 244 |
+| `Arriba` | static | `bool` | `SupervivienteZombi s` | 271 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 301 |
+| `Subir` |  | `void` | `SupervivienteZombi operador` | 316 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> grupo, float dt` | 329 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 380 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> grupo, out` | 388 |
+| `Reiniciar` |  | `void` | — | 397 |
+| `Forzar` |  | `void` | — | 403 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 430 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 444 |
+| `Reiniciar` |  | `void` | — | 450 |
+
+**Propiedades:** `Portadores`, `Anotado`, `Viajes`, `Transcurrido`
+
+## `Assets/_Project/Scripts/Zombis/Final/PuzlesFinales.cs`
+
+**Tipos:** `class PuzleAntenas`, `class PuzleJefe`, `class PuzleRelevo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Sector` | static | `int` | `Vector3 d` | 30 |
+| `Senal` |  | `int` | `int k` | 33 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 43 |
+| `Girar` |  | `void` | `int k` | 58 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 65 |
+| `Reiniciar` |  | `void` | — | 73 |
+| `Forzar` |  | `void` | — | 79 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 110 |
+| `Abrir` |  | `void` | `int k` | 125 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 132 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 147 |
+| `Reiniciar` |  | `void` | — | 165 |
+| `Forzar` |  | `void` | — | 171 |
+| `Usables` |  | `void` | `List<Usable> lista, Func<bool> activo` | 206 |
+| `Paso` |  | `void` | `IReadOnlyList<SupervivienteZombi> equipo, float dt` | 225 |
+| `Progreso` |  | `float` | `int jugador` | 245 |
+| `ParaElLider` |  | `bool` | `SupervivienteZombi lider, out PasoDeBot paso` | 247 |
+| `ParaAyudante` |  | `bool` | `SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, ou` | 258 |
+| `Reiniciar` |  | `void` | — | 269 |
+| `Forzar` |  | `void` | — | 270 |
+
+**Propiedades:** `Alineadas`, `Presion`, `Traba`, `Bombeando`, `Girando`
+
+## `Assets/_Project/Scripts/Zombis/Olas/RecordDeOlas.cs`
+
+**Tipos:** `class RecordDeOlas`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Ola` | static | `int` | `string arena, string clave = Clave` | 20 |
+| `Tiempo` | static | `float` | `string arena, string clave = Clave` | 21 |
+| `Anotar` | static | `bool` | `string arena, int ola, float tiempo, string clave = Clave` | 23 |
+| `Borrar` | static | `void` | `string arena, string clave` | 33 |
+| `Texto` | static | `string` | `string arena, string clave = Clave` | 40 |
+
+## `Assets/_Project/Scripts/Zombis/Red/ReplicaDeMundo.cs`
+
+**Tipos:** `class ReplicaDeMundo`, `enum Tipo`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Byte` | static | `byte` | `float v` | 31 |
+| `EscribirPeligros` | static | `void` | `BinaryWriter w` | 62 |
+| `LeerPeligros` | static | `void` | `BinaryReader r` | 77 |
+| `Capturar` |  | `void` | `EstadoDeRed e, HordaZombi horda, List<Infectado> especiales` | 87 |
+| `Replicar` |  | `void` | `EstadoDeRed e, List<Infectado> especiales, IReadOnlyList<Superviviente` | 115 |
+| `Persona` | static | `EstadoDeRed.Persona` | `SupervivienteZombi s, float progreso, float cegado` | 139 |
+| `Aplicar` |  | `void` | `in EstadoDeRed.Persona p, SupervivienteZombi s` | 148 |
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/SalNegraDirector.Red.cs`
+
+**Tipos:** `class SalNegraDirector`, `class DeOtro`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Molde` |  | `GameObject` | `TeamId bando, bool vehiculo` | 28 |
+| `Escribir` |  | `void` | `BinaryWriter w` | 31 |
+| `Leer` |  | `void` | `BinaryReader r` | 38 |
+| `Aviso` |  | `void` | `BinaryReader r` | 47 |
+| `UsaOtro` |  | `void` | `Soldier s` | 62 |
+| `Pedido` |  | `void` | `int jugador, Soldier suyo, BinaryReader r` | 74 |
+| `PedirGolpe` |  | `void` | `Infectado a, int dano, bool mortal` | 90 |
+
+**Propiedades:** `FotosDelCapitulo`, `GolpesDeOtros`, `ConSoldado`, `Cada`
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/SalNegraDirector.cs`
+
+**Tipos:** `class SalNegraDirector`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Montar` | static | `SalNegraDirector` | `JuegoZombi viejo` | 76 |
+| `MarcarRampas` | static | `List<RampaCaminable>` | `NivelZombi nivel` | 111 |
+| `MarcarRampas` | static | `List<RampaCaminable>` | `Transform arena` | 112 |
+
+**Propiedades:** `Activo`, `Nivel`, `Cine`, `Hud`, `Yo`, `Companeros`
+
+## `Assets/_Project/Scripts/Zombis/SiluetaZombi.cs`
+
+**Tipos:** `class SiluetaZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Redondear` | static | `void` | `CuerpoBipedo cuerpo` | 10 |
+| `Persona` | static | `void` | `CuerpoBipedo cuerpo, float ancho, Material ropa, Material piel, float ` | 23 |
+
+## `Assets/_Project/Scripts/Zombis/SonidosZombi.cs`
+
+**Tipos:** `class SonidosZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Clip` | static | `AudioClip` | `string id` | 17 |
+
+**Propiedades:** `Volumen`
+
+## `Assets/_Project/Scripts/Zombis/Red/SupervivienteZombi.Red.cs`
+
+**Tipos:** `class SupervivienteZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Predecir` |  | `void` | `in ComandoDeJugador c, float dt` | 9 |
+
+## `Assets/_Project/Scripts/Zombis/Escuadra/SupervivienteZombi.Soldado.cs`
+
+**Tipos:** `class SupervivienteZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Encarnar` |  | `void` | `Soldier s` | 26 |
+| `Abastecer` |  | `void` | — | 51 |
+| `CurarDelTodo` |  | `void` | — | 127 |
+| `ReplicarCapitulo` |  | `void` | `EstadoDeSuperviviente estado, float desangre, float reanimacion, Infec` | 130 |
+| `Mostrar` |  | `void` | `bool si` | 161 |
+
+**Propiedades:** `Cuerpo`, `EsSoldado`, `Levantados`
+
+## `Assets/_Project/Scripts/Zombis/SupervivienteZombi.cs`
+
+**Tipos:** `enum EstadoDeSuperviviente`, `class SupervivienteZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Preparar` |  | `void` | — | 52 |
+| `Reponer` |  | `void` | `Vector3 posicion, int vida` | 64 |
+| `Teletransportar` |  | `void` | `Vector3 posicion` | 76 |
+| `Replicar` |  | `void` | `EstadoDeSuperviviente estado, int vida, int balas, int reserva, int bo` | 86 |
+| `Agarrado` |  | `void` | `Infectado quien` | 93 |
+| `Soltado` |  | `void` | `Infectado quien` | 94 |
+| `Arrastrar` |  | `void` | `Vector3 delta` | 95 |
+| `Restaurar` |  | `void` | `bool botiquin, int reserva` | 98 |
+| `DarMunicion` |  | `bool` | — | 105 |
+| `DarBotiquin` |  | `bool` | — | 113 |
+| `Reanimar` |  | `bool` | `float dt` | 121 |
+| `Paso` |  | `void` | `float dt` | 135 |
+
+**Propiedades:** `Salud`, `Estado`, `Tiros`, `Balas`, `Reserva`, `Botiquines`, `Caidas`, `Recargando`, `Curando`, `Desangre`, `Reanimacion`, `AgarradoPor`, `Curaciones`, `EnPie`, `Vivo`
+
+## `Assets/_Project/Scripts/Zombis/Red/Tormenta.Red.cs`
+
+**Tipos:** `class Huracan`, `class TormentaDeCuenca`, `class NivelCuenca`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `EscribirRed` |  | `void` | `BinaryWriter w` | 9 |
+| `LeerRed` |  | `void` | `BinaryReader r` | 14 |
+| `PonerTormenta` |  | `void` | `TormentaDeCuenca t` | 36 |
+
+**Propiedades:** `Huracan`, `Tormenta`
+
+## `Assets/_Project/Scripts/Zombis/Atrezzo/VestuarioZombi.cs`
+
+**Tipos:** `struct ParedVestida`, `class VestuarioZombi`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Reiniciar` | static | `void` | — | 24 |
+| `Anotar` | static | `void` | `Vector3 desde, Vector3 hasta, Vector3 dentro, float alto, Color color,` | 25 |
+| `AnotarTecho` | static | `void` | `float x0, float z0, float x1, float z1, float alto` | 27 |
+| `AnotarRoca` | static | `void` | `Vector3 desde, Vector3 hasta` | 28 |
+| `Guardar` | static | `void` | `Transform arena, string tema` | 31 |
+| `Vestir` | static | `void` | `VestuarioDeEscena v` | 48 |
+| `EscalaDeCartel` | static | `float` | `float distancia` | 107 |
+| `AlturaDeCartel` | static | `float` | `float alto, float ojos, float distancia` | 110 |
+| `AjustarCarteles` | static | `void` | `Vector3 ojos` | 116 |
+
+## `Assets/_Project/Scripts/Zombis/Vision.cs`
+
+**Tipos:** `class Vision`
+
+**Metodos publicos**
+
+| Metodo |  | Devuelve | Argumentos | Linea |
+|---|---|---|---|---|
+| `Golpes` | static | `int` | `Vector3 desde, Vector3 direccion, float largo, RaycastHit[] fijo, out ` | 13 |
+| `Libre` | static | `bool` | `Vector3 desde, Vector3 hasta` | 22 |

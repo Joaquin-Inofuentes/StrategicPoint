@@ -31,6 +31,7 @@ namespace SP.Core
         // P10: lo que hace falta para continuar una partida (armas de la ranura, reservas por arma y granadas).
         public string armas;
         public int granadas = -1;
+        public float caida;   // 0: no aplica o partida vieja; > 0: segundos que le quedan al caido; < 0: murio de verdad
         public bool activo, vivo, poseido, agachado, enCobertura, quieto, pasivo;
         public int vida, vidaMax, municion;
         public Vector3 pos;
@@ -381,6 +382,7 @@ namespace SP.Core
         IEnumerable<bool> ConstruirBloque(StringBuilder sb)
         {
             bloques++;
+            var escena = SceneManager.GetActiveScene();   // el bloque se arma en varios cuadros: si cambia, lo juntado ya no vale
             var drv = PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             sb.AppendLine($"=== BLOQUE {bloques} [{Reloj} | escena {SceneManager.GetActiveScene().name}] ===");
@@ -415,13 +417,16 @@ namespace SP.Core
                 if (s.Team == TeamId.Player) aliados.Add(s); else if (s.Health.IsAlive) enemigos.Add(s);
             }
             sb.AppendLine($"ALIADOS ({aliados.Count}):");
-            foreach (var s in aliados) sb.AppendLine(LineaSoldado(s) + (s.Health.IsAlive ? "" : " MUERTO"));
+            foreach (var s in aliados) if (s != null) sb.AppendLine(LineaSoldado(s) + (s.Health.IsAlive ? "" : " MUERTO"));
             yield return true;
+            if (SceneManager.GetActiveScene() != escena) { sb.AppendLine("(bloque cortado: cambio de escena)"); yield break; }
             sb.AppendLine($"ENEMIGOS ({enemigos.Count} vivos, {reservas} en reserva):");
             for (int i = 0; i < enemigos.Count; i++)
             {
-                sb.AppendLine(LineaSoldado(enemigos[i]));
-                if ((i & 7) == 7) yield return true;
+                if (enemigos[i] != null) sb.AppendLine(LineaSoldado(enemigos[i]));   // puede destruirse entre cuadros (RTS)
+                if ((i & 7) != 7) continue;
+                yield return true;
+                if (SceneManager.GetActiveScene() != escena) { sb.AppendLine("(bloque cortado: cambio de escena)"); yield break; }
             }
 
             // VEHICULOS
@@ -508,6 +513,7 @@ namespace SP.Core
                     activo = s.gameObject.activeSelf,
                     vivo = s.Health.IsAlive,
                     vida = s.Health.Current,
+                    caida = s.Health.IsAlive ? 0f : s.Health.MuerteDefinitiva ? -1f : Mathf.Max(0f, s.RestoDeCaida),
                     vidaMax = s.Health.MaxHealth,
                     pos = s.transform.position,
                     yaw = s.transform.eulerAngles.y,
@@ -901,6 +907,7 @@ namespace SP.Core
                     s.transform.rotation = Quaternion.Euler(0f, ss.yaw, 0f);
                 }
                 s.Health.RestaurarVida(ss.vivo ? ss.vida : 0);
+                if (!ss.vivo) SP.Tropa.CaidasDeCampana.Restaurar(s, ss.caida);
                 if (s.Weapon != null)
                 {
                     if (!string.IsNullOrEmpty(ss.armas)) s.Weapon.RestaurarEstadoDeArmas(ss.armas);   // P10: ranura, reservas por arma

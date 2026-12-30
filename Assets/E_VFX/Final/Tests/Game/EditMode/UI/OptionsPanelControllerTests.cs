@@ -556,7 +556,7 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
             Assert.That(_view.BuildCount, Is.EqualTo(builds + 1));
             Assert.That(_view.Open, Is.True);
             Assert.That(_view.Page, Is.EqualTo(1));
-            Assert.That(_view.Rows.Count, Is.EqualTo(49), "tras reconstruir vuelve a pintar la pestaña actual");
+            Assert.That(_view.Rows.Count, Is.EqualTo(56), "tras reconstruir vuelve a pintar la pestaña actual");
         }
 
         [Test]

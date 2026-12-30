@@ -44,14 +44,15 @@ namespace SP.Mision
             // 1/3 de tamano y mas sutil" -- menos opaco (0.62 -> 0.4) y todo
             // el panel escalado a un tercio del area (factor de LINEA
             // 1/raiz(3) =~ 0.58, para que el AREA visible sea un tercio).
-            h.panel.color = new Color(0.04f, 0.06f, 0.09f, 0.62f);
+            h.panel.color = SP.UI.UiKit.Placa;
+            SP.UI.UiKit.Redondear(h.panel);
             h.panel.raycastTarget = false;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(20f, -20f);
-            rt.sizeDelta = new Vector2(320f, 112f);
-            rt.localScale = Vector3.one * 0.72f;
+            rt.sizeDelta = new Vector2(320f, 104f);
+            rt.localScale = Vector3.one * 0.90f;
 
             // Pulido de UI: filete dorado a la izquierda, para que el cartel se lea como panel y no como texto suelto.
             var filete = new GameObject("Filete", typeof(RectTransform), typeof(Image));
@@ -64,8 +65,8 @@ namespace SP.Mision
             frt.anchoredPosition = Vector2.zero; frt.sizeDelta = new Vector2(4f, 0f);
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
-            h.titulo = Texto(go.transform, font, 14, new Vector2(0f, 40f), new Vector2(304f, 20f), new Color(1f, 0.82f, 0.3f));
-            h.detalle = Texto(go.transform, font, 16, new Vector2(0f, 10f), new Vector2(304f, 42f), Color.white);
+            h.titulo = Texto(go.transform, font, 17, new Vector2(0f, 34f), new Vector2(304f, 20f), new Color(1f, 0.82f, 0.3f));
+            h.detalle = Texto(go.transform, font, 19, new Vector2(0f, 4f), new Vector2(304f, 42f), Color.white);
             h.dificultad = Texto(go.transform, font, 11, new Vector2(0f, -43f), new Vector2(304f, 16f), new Color(0.72f, 0.8f, 0.9f));
             TextoSoloMision.Permitir(h.titulo); TextoSoloMision.Permitir(h.detalle);
             h.detalle.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -76,8 +77,8 @@ namespace SP.Mision
             fondoBarra.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
             h.barra = fondoBarra.GetComponent<RectTransform>();
             h.barra.anchorMin = h.barra.anchorMax = new Vector2(0.5f, 0.5f);
-            h.barra.anchoredPosition = new Vector2(0f, -25f);
-            h.barra.sizeDelta = new Vector2(284f, 6f);
+            h.barra.anchoredPosition = new Vector2(0f, -34f);
+            h.barra.sizeDelta = new Vector2(296f, 8f);
             var fill = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(fondoBarra.transform, false);
             fill.GetComponent<Image>().color = new Color(1f, 0.82f, 0.3f);
@@ -119,7 +120,7 @@ namespace SP.Mision
             var borde = timerNumero.gameObject.AddComponent<Outline>();
             borde.effectColor = new Color(0f, 0f, 0f, 0.85f);
             borde.effectDistance = new Vector2(2f, -2f);
-            timerEtiqueta.text = "RESISTI";
+            timerEtiqueta.text = "RESISTÍ";
         }
 
         void OnDestroy() { if (timerRt != null) Destroy(timerRt.gameObject); }
@@ -149,7 +150,7 @@ namespace SP.Mision
             timerNumero.text = seg.ToString();
             bool ultimos = dentro && seg <= 5;
             timerNumero.color = !dentro ? new Color(1f, 0.55f, 0.3f) : ultimos ? new Color(1f, 0.3f, 0.25f) : Color.white;
-            timerEtiqueta.text = dentro ? "RESISTI" : "VOLVE AL CENTRO";
+            timerEtiqueta.text = dentro ? "RESISTÍ" : "VOLVÉ AL CENTRO";
             timerEtiqueta.color = dentro ? new Color(1f, 0.82f, 0.3f) : new Color(1f, 0.3f, 0.25f);
             if (ultimos && seg != timerUltimoSegundo) timerPulso = 1f;
             timerUltimoSegundo = seg;
@@ -197,22 +198,23 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar:
                     titulo.text = "OBJETIVO 1/4 · INFILTRAR";
-                    detalle.text = $"Avanza entre las lineas enemigas hasta el CENTRO · {Mathf.RoundToInt(d)} m";
+                    detalle.text = $"Avanzá entre las lineas enemigas hasta el CENTRO · {Mathf.RoundToInt(d)} m";
                     SetBarra(0f, amarillo);
                     break;
                 case FaseDeMision.Resistir:
                 {
                     titulo.text = "OBJETIVO 2/4 · RESISTIR EN EL CENTRO";
                     bool dentro = d <= director.RadioResistencia;
-                    detalle.text = dentro ? $"Resiste {Mathf.CeilToInt(director.Restante)} s · oleadas {director.OleadasLanzadas}/3"
-                                          : "VOLVE AL CENTRO: el temporizador esta detenido";
+                    detalle.text = dentro ? $"Resistí {Mathf.CeilToInt(director.Restante)} s · oleadas {director.OleadasLanzadas}/3"
+                                          : "VOLVÉ AL CENTRO: el temporizador esta detenido";
                     SetBarra(1f - director.Restante / director.SegundosDeResistencia, dentro ? amarillo : new Color(1f, 0.3f, 0.25f));
                     break;
                 }
                 case FaseDeMision.Rescatar:
                 {
                     titulo.text = "OBJETIVO 3/4 · RESCATAR AL CIVIL";
-                    detalle.text = $"Llega al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
+                    detalle.text = director.CustodiaEnPie ? $"Limpiá los puestos que custodian al civil · {Mathf.RoundToInt(d)} m"
+                                                       : $"Llegá al refugio del civil (norte) y acercate para rescatarlo · {Mathf.RoundToInt(d)} m";
                     SetBarra(0f, amarillo);
                     break;
                 }
@@ -222,7 +224,7 @@ namespace SP.Mision
                     string civil = director.Civil != null && director.Civil.Health != null
                         ? $" · civil {director.Civil.Health.Current}/{director.Civil.Health.MaxHealth}" : "";
                     bool cerca = d <= director.RadioDeAlertaDelHeli;
-                    detalle.text = (cerca ? "¡LLEGANDO! " : "Lleva al civil al helicoptero (punto de origen) · ") + Mathf.RoundToInt(d) + " m" + civil;
+                    detalle.text = (cerca ? "¡LLEGANDO! " : "Llevá al civil al helicoptero (punto de origen) · ") + Mathf.RoundToInt(d) + " m" + civil;
                     SetBarra(cerca ? 1f - Mathf.Clamp01(d / director.RadioDeAlertaDelHeli) : 0f, cerca ? new Color(1f, 0.3f, 0.25f) : new Color(0.35f, 1f, 0.5f));
                     detalle.color = cerca ? new Color(1f, 0.45f, 0.35f) : Color.white;
                     break;

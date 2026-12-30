@@ -18,7 +18,7 @@ namespace SP.Player
         public const float AlcanceDeRevivir = 2f;
         // Mismo tiempo que PlayerInputDriver.TiempoDeRevivir (A4): revivir
         // tarda lo mismo lo pida el jugador con [E] o lo haga la IA sola.
-        public const float TiempoDeCanal = 5f;
+        public const float TiempoDeCanal = PlayerInputDriver.TiempoDeRevivir;
         // El rescatista no puede tener un enemigo mas cerca que esto -- "un
         // aliado SIN ENEMIGOS CERCA" es la condicion que pide la tarea.
         public const float RadioDeSeguridad = 15f;
@@ -50,6 +50,7 @@ namespace SP.Player
         public static bool Solicitar(Soldier caido)
         {
             Cancelar();
+            if (!SP.Red.Sesion.TengoAutoridad) return false;   // el rescatista lo manda el anfitrion; aca quedaria "en camino" para siempre
             if (caido == null || caido.Health == null || caido.Health.IsAlive) return false;
 
             var rescatista = BuscarRescatistaLibre(caido);
@@ -94,7 +95,7 @@ namespace SP.Player
             // Ya lo revivieron por otro lado (por ejemplo, [Espacio] lo
             // cambio de soldado y el nuevo poseido lo revivio con [E] de A4)
             // o el propio rescatista murio en el camino.
-            if (Caido.Health.IsAlive || !Rescatista.Health.IsAlive)
+            if (Caido == null || Rescatista == null || Caido.Health.IsAlive || Caido.Health.MuerteDefinitiva || !Rescatista.Health.IsAlive)
             {
                 Cancelar();
                 return;

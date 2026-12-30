@@ -128,7 +128,7 @@ namespace SP.UI
         {
             if (t == null) return;
             t.fontStyle = FontStyle.Bold;
-            t.fontSize = valor ? 16 : 18;
+            t.fontSize = valor ? 19 : 20;
             t.color = valor ? Dorado : Etiqueta;
             t.raycastTarget = false;
         }

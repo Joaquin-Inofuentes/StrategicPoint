@@ -13,6 +13,9 @@ namespace SP.Vehicles
         bool landed;
         float landedTimer;
 
+        // De un vehiculo de la reserva: no se destruye, se apaga, y vuelve a su lugar cuando el vehiculo se reusa.
+        [System.NonSerialized] public bool Conservar;
+
         const float Gravity = -18f;
         const float DestroyAfterLandedSeconds = 6f;
 
@@ -27,7 +30,7 @@ namespace SP.Vehicles
             if (landed)
             {
                 landedTimer += Time.deltaTime;
-                if (landedTimer >= DestroyAfterLandedSeconds) Destroy(gameObject);
+                if (landedTimer >= DestroyAfterLandedSeconds) { if (Conservar) gameObject.SetActive(false); else Destroy(gameObject); }
                 return;
             }
 
@@ -36,10 +39,11 @@ namespace SP.Vehicles
             transform.position += velocity * dt;
             transform.Rotate(spin * dt, Space.Self);
 
-            if (transform.position.y <= 0.25f)
+            float piso = SP.Core.SueloDeTerreno.Activo != null ? SP.Core.SueloDeTerreno.Activo.Altura(transform.position) : 0f;
+            if (transform.position.y <= piso + 0.25f)
             {
                 var p = transform.position;
-                p.y = 0.25f;
+                p.y = piso + 0.25f;
                 transform.position = p;
                 landed = true;
             }

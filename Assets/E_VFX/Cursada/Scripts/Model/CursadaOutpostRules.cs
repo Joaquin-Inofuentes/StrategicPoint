@@ -1,4 +1,4 @@
-// VFXFinal · cursada dentro del juego (G-D) · reglas puras de los puestos (modelo)
+// VFXFinal · cursada dentro del juego (G-D) · reglas puras (modelo)
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -71,7 +71,7 @@ namespace DaVinci.VFXFinal.Cursada.Model
         }
     }
 
-    /// <summary>Destello alternado del patrullero: dos pulsos cortos de un lado y después dos del otro.</summary>
+    /// <summary>Destello alternado de las balizas: dos pulsos cortos de un lado y después dos del otro.</summary>
     public static class CursadaPatrolBlink
     {
         /// <summary>Nivel mínimo de la luz apagada: nunca queda negra.</summary>

@@ -1,0 +1,36 @@
+# 405_2_invitado_photon · 2026-12-28T11:45:36Z · código f28f7ba3
+
+== anfitrion
+OK
+11:44:39.951 OK    entraron 2 de 2 (4.1 s) 
+11:44:41.394 OK    la mision arranca: SC_RTS
+11:44:41.395 RTS en equipo, comandantes de la maquina 1
+11:45:20.787 OK    el invitado termino sus pruebas
+11:45:20.788 OK    comandos del invitado cumplidos: 3
+11:45:20.788 ESTADO t 39 unidades 5/8 edificios 2/2 en obra 0 chatarra 470/40, 2.8 KB por segundo
+11:45:36.007 OK    revancha en marcha: t 10 unidades 4/5 edificios 1/2 en obra 1 chatarra 330/20
+11:45:36.216 OK    se fue el invitado y la partida sigue: SC_RTS
+11:45:36.218 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 373 ms, cuadros 3173
+11:45:36.218 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:44:40.203 OK    entra a la sala con el codigo 
+11:44:43.482 OK    la mision arranca: SC_RTS
+11:44:46.486 OK    mando el lado Player
+11:44:46.504 OK    veo las bases: t 5 unidades 4/4 edificios 1/2 en obra 1 chatarra 250/0
+11:44:49.829 OK    mi obrero fue a donde lo mande: de 17.6 a 2.9 m
+11:44:49.830 OK    pido un obrero nuevo
+11:44:50.278 OK    la produccion se ve en mi maquina
+11:44:51.284 OK    pido construir una vivienda
+11:44:51.301 OK    la obra aparecio
+11:44:54.794 OK    la obra avanza: 20 %
+11:45:20.780 ESTADO t 39 unidades 5/8 edificios 2/2 en obra 0 chatarra 470/40, obreros al empezar 4, estados recibidos 122
+11:45:21.075 OK    recibi el final: prueba
+11:45:27.849 OK    sigo al anfitrion en la revancha
+11:45:36.010 RED fotos 993, mayor espera entre fotos 334 ms, cuerpos 9, estados 151, ida y vuelta 383 ms, fotos no mandadas por atasco 0
+11:45:36.012 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 246 ms, cuadros 3028
+11:45:36.012 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 3631 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.22 m, peor 1.2 m, vida distinta 0.00 % de 5089, cuerpos que faltan (mediana/max) 0/0

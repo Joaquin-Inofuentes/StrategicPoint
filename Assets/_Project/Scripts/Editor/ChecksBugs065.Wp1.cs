@@ -369,7 +369,7 @@ namespace SP.EditorTools
                 bool sinCartel = !CartelDeRacha.Visible;
                 MatarComo(yo, enemigos[idx++]);
                 yield return null;
-                bool doble = CartelDeRacha.Visible && CartelDeRacha.Texto == "DOBLE KILL" && racha.Multikill == 2;
+                bool doble = CartelDeRacha.Visible && CartelDeRacha.Texto == "DOBLE BAJA" && racha.Multikill == 2;
                 if (!sinCartel || !doble) ok = false;
                 sb.Append($"1 baja sin cartel={sinCartel}; 2 bajas: '{CartelDeRacha.Texto}' (multikill={racha.Multikill}){(doble ? "" : " (MAL)")}; ");
 
@@ -378,7 +378,7 @@ namespace SP.EditorTools
                 string t3 = CartelDeRacha.Texto;
                 MatarComo(yo, enemigos[idx++]); yield return null;
                 string t4 = CartelDeRacha.Texto;
-                bool b34 = t3 == "TRIPLE KILL" && t4 == "CUÁDRUPLE KILL" && !racha.FuriaActiva;
+                bool b34 = t3 == "TRIPLE BAJA" && t4 == "CUÁDRUPLE BAJA" && !racha.FuriaActiva;
                 if (!b34) ok = false;
                 sb.Append($"3: '{t3}', 4: '{t4}', furia aun apagada={!racha.FuriaActiva}{(b34 ? "" : " (MAL)")}; ");
 
@@ -397,7 +397,7 @@ namespace SP.EditorTools
                 // 3) Racha de 5 en ventana: PENTA KILL + FURIA. Se rearma la racha (la espera del tiro pudo cortar la ventana).
                 racha.SinEnfriamiento();
                 for (int i = 0; i < 5; i++) { MatarComo(yo, enemigos[idx++]); yield return null; }
-                bool penta = CartelDeRacha.Texto == "PENTA KILL" && racha.FuriaActiva
+                bool penta = CartelDeRacha.Texto == "QUÍNTUPLE BAJA" && racha.FuriaActiva
                     && Mathf.Abs(yo.Motor.FactorDeBuff - 1.3f) < 0.001f && Mathf.Abs(RachaDeBajas.MultiplicadorPara(yo.Id) - 2f) < 0.001f && racha.AuraVisible && CartelDeRacha.FuriaVisible;
                 if (!penta) ok = false;
                 sb.Append($"5 seguidas: '{CartelDeRacha.Texto}', furia={racha.FuriaActiva}, FactorDeBuff={yo.Motor.FactorDeBuff:0.00}, multiplicador={RachaDeBajas.MultiplicadorPara(yo.Id):0.0}, aura={racha.AuraVisible}, aviso='{CartelDeRacha.TextoFuria}'{(penta ? "" : " (MAL)")}; ");

@@ -57,7 +57,7 @@ namespace SP.Presentation
             var cs = go.GetComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = new Vector2(1280f, 720f);
-            cs.matchWidthOrHeight = 0.5f;
+            SP.UI.UiKit.EscaladoSeguro(cs);
 
             var textoGO = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Shadow));
             textoGO.transform.SetParent(go.transform, false);

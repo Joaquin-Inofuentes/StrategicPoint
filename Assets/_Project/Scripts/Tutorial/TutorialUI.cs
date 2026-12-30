@@ -39,6 +39,10 @@ namespace SP.Tutorial
         public IReadOnlyList<KeyCapView> Teclas => teclas;
         public int SubsVisibles { get; private set; }
         public RectTransform Panel => panel;
+        // Panel translucido: lo pide un paso cuando el panel taparia lo que hay que mirar.
+        public bool Compacto;
+        public const float AlfaCompacto = 0.65f;
+        CanvasGroup grupoDelPanel;
 
         public static TutorialUI Crear(Transform canvas)
         {
@@ -86,6 +90,7 @@ namespace SP.Tutorial
             posBase = new Vector2(-12f, -176f);   // debajo del minimapa (150 px + margen)
             panel.anchoredPosition = posBase;
             panel.sizeDelta = new Vector2(356f, 260f);
+            panel.localScale = Vector3.one * 1.2f;   // se escala entero (pivote arriba a la derecha): textos y teclas un 20 % mas grandes sin rearmar la maqueta
             panelFondo = pgo.GetComponent<Image>();
             panelFondo.color = new Color(0.04f, 0.06f, 0.09f, 0.95f);
             panelFondo.raycastTarget = false;
@@ -341,7 +346,9 @@ namespace SP.Tutorial
         {
             pop = Mathf.MoveTowards(pop, 0f, Time.unscaledDeltaTime * 3f);
             float k = 1f + pop * 0.045f;
-            panel.localScale = new Vector3(k, k, 1f);
+            panel.localScale = new Vector3(k * 1.2f, k * 1.2f, 1f);
+            if (grupoDelPanel == null && (grupoDelPanel = panel.GetComponent<CanvasGroup>()) == null) grupoDelPanel = panel.gameObject.AddComponent<CanvasGroup>();
+            grupoDelPanel.alpha = Mathf.MoveTowards(grupoDelPanel.alpha, Compacto ? AlfaCompacto : 1f, Time.unscaledDeltaTime * 4f);
 
             if (destelloT > 0f)
             {

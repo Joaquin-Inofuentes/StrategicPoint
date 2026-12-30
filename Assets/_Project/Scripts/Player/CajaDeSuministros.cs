@@ -122,7 +122,7 @@ namespace SP.Player
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             g.name = nombre;
-            var col = g.GetComponent<Collider>(); if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }   // no bloquea a la IA ni a las balas
+            var col = g.GetComponent<Collider>(); if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }   // no bloquea a la IA ni a las balas
             g.transform.SetParent(padre, false);
             g.transform.localPosition = local;
             g.transform.localScale = escala;

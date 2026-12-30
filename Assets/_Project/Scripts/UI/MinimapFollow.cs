@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace SP.UI
 {
@@ -86,7 +88,17 @@ namespace SP.UI
         public float GroundY { get => groundY; set => groundY = value; }
         public float MapHalfExtent { get => mapHalfExtent; set => mapHalfExtent = value; }
 
-        void OnDisable() { if (Activo == this) Activo = null; }
+        // La camara mira desde 60 m de alto: con niebla cerrada (Sal Negra, la marea de niebla) el plano salia de un gris liso. El mapa no lleva niebla.
+        bool habiaNiebla;
+        void AntesDeDibujar(ScriptableRenderContext c, Camera cam) { if (cam != minimapCamera) return; habiaNiebla = RenderSettings.fog; if (habiaNiebla) RenderSettings.fog = false; }
+        void DespuesDeDibujar(ScriptableRenderContext c, Camera cam) { if (cam == minimapCamera && habiaNiebla) { RenderSettings.fog = true; habiaNiebla = false; } }
+        void SinNiebla(bool si)
+        {
+            RenderPipelineManager.beginCameraRendering -= AntesDeDibujar; RenderPipelineManager.endCameraRendering -= DespuesDeDibujar;
+            if (si) { RenderPipelineManager.beginCameraRendering += AntesDeDibujar; RenderPipelineManager.endCameraRendering += DespuesDeDibujar; }
+        }
+
+        void OnDisable() { SinNiebla(false); if (Activo == this) Activo = null; if (Application.isPlaying && minimapCamera != null) minimapCamera.enabled = true; }
         void OnEnable()
         {
             RegistrarActivo();
@@ -95,6 +107,43 @@ namespace SP.UI
             // llega a buscar.
             rectSearchDone = minimapRect != null;
             ResolveCamera();
+            if (Application.isPlaying) { AbaratarCamara(); SinNiebla(true); }
+        }
+
+        // MDA (rendimiento): el minimapa es una segunda camara. No necesita sombras, postproceso ni las copias de color y
+        // profundidad, y con redibujarse 20 veces por segundo alcanza (la textura conserva el ultimo dibujo).
+        public const float DibujosPorSegundo = 20f;
+        float proximoDibujo;
+
+        void AbaratarCamara()
+        {
+            var cam = ResolveCamera();
+            if (cam == null) return;
+            var datos = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (datos == null) datos = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            datos.renderShadows = false;
+            datos.renderPostProcessing = false;
+            datos.antialiasing = AntialiasingMode.None;
+            datos.requiresDepthOption = CameraOverrideOption.Off;
+            datos.requiresColorOption = CameraOverrideOption.Off;
+            // El renderer por defecto de PC trae oclusion ambiental (SSAO): en un mapa de 150 px no se ve y se pagaba entera.
+            // El renderer "Mobile" (sin efectos) va en la lista del asset de PC solo para esto.
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            {
+                var lista = urp.rendererDataList;
+                for (int i = 0; i < lista.Length; i++)
+                    if (lista[i] != null && lista[i].name == RendererSinEfectos) { datos.SetRenderer(i); break; }
+            }
+        }
+        const string RendererSinEfectos = "Mobile_Renderer";
+
+        void Update()
+        {
+            var cam = minimapCamera;
+            if (cam == null || cam.targetTexture == null) return;
+            bool toca = Time.unscaledTime >= proximoDibujo;
+            if (toca) proximoDibujo = Mathf.Max(proximoDibujo + 1f / DibujosPorSegundo, Time.unscaledTime);
+            cam.enabled = toca;
         }
 
         // Bugs #043/#049: "en el minimapa los enemigos no vienen hacia mi / no aparecen los enemigos reales". El minimapa
@@ -428,7 +477,13 @@ namespace SP.UI
             Agrandado = false;
             indiceTamanoFijo = 0;
             var b = ResolveBorder();
-            if (b != null) b.sizeDelta = tamanoMini;
+            if (b != null)
+            {
+                b.sizeDelta = tamanoMini;
+                // Marco oscuro y discreto: el blanco pleno competia con la escena y con los rombos del mapa.
+                var marco = b.GetComponent<UnityEngine.UI.Image>();
+                if (marco != null) marco.color = SP.UI.UiKit.Placa;
+            }
         }
 
         // Compatibilidad: antes recuperaba el tamaño guardado. Ya no se

@@ -93,6 +93,16 @@ namespace SP.Mision
             RomboVisibilidad.Suprimidos = false;
         }
 
+        // Con cualquier otra tecla se salta la intro entera (ESPACIO/click pasan de toma; ESC es la pausa).
+        float tiempoEnCurso;
+        void Update()
+        {
+            if (!EnCurso || !MisionDirector.Activo) { tiempoEnCurso = 0f; return; }
+            tiempoEnCurso += Time.unscaledDeltaTime;
+            var kb = Keyboard.current;
+            if (tiempoEnCurso > 1f && kb != null && kb.anyKey.wasPressedThisFrame && !kb.spaceKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame) Saltar();
+        }
+
         public void Saltar()
         {
             if (!EnCurso) return;

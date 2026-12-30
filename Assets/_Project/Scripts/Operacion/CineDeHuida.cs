@@ -31,7 +31,7 @@ namespace SP.Operacion
         Text subtitulo, cartel, tarjetaNombre, tarjetaSub;
         CanvasGroup grupoSub, grupoCartel, grupoTarjeta;
         PlayerInputDriver driver;
-        readonly List<Canvas> canvasApagados = new List<Canvas>();
+        readonly SP.UI.HudGuardado hudGuardado = new SP.UI.HudGuardado();
         bool bloqueado;
         static Font fuente;
 
@@ -88,15 +88,7 @@ namespace SP.Operacion
             Camara = CamaraPrincipal.Actual;
             if (Camara == null && driver != null && driver.Rig != null) Camara = driver.Rig.Cam;
             if (Camara != null) CampoDeVisionOriginal = Camara.fieldOfView;
-            canvasApagados.Clear();
-            foreach (var c in FindObjectsByType<Canvas>())
-            {
-                if (c == null || !c.enabled || c.renderMode == RenderMode.WorldSpace) continue;
-                if (lienzo != null && c.gameObject == lienzo) continue;
-                if (c.name == "SesionLog_Indicador" || c.name == "CanvasPausa") continue;
-                c.enabled = false;
-                canvasApagados.Add(c);
-            }
+            hudGuardado.Guardar(lienzo);
             AlertQueue.Clear();
         }
 
@@ -106,14 +98,14 @@ namespace SP.Operacion
         public void Lento(float escala)
         {
             if (escalaGuardada < 0f) { escalaGuardada = Time.timeScale; pasoFisicoGuardado = Time.fixedDeltaTime; }
-            Time.timeScale = Mathf.Max(0.02f, escala);
+            SP.Core.RelojDeJuego.PedirEscala(Mathf.Max(0.02f, escala));
             Time.fixedDeltaTime = pasoFisicoGuardado * Time.timeScale;
             EscalaDeTiempoPropia = Time.timeScale;
         }
         public void TiempoNormal()
         {
             if (escalaGuardada < 0f) return;
-            Time.timeScale = escalaGuardada; Time.fixedDeltaTime = pasoFisicoGuardado;
+            SP.Core.RelojDeJuego.PedirEscala(escalaGuardada); Time.fixedDeltaTime = pasoFisicoGuardado;
             escalaGuardada = -1f; EscalaDeTiempoPropia = 1f;
         }
 
@@ -129,8 +121,7 @@ namespace SP.Operacion
                 driver.enabled = true;
                 if (driver.Rig != null) driver.Rig.enabled = true;
             }
-            foreach (var c in canvasApagados) if (c != null) c.enabled = true;
-            canvasApagados.Clear();
+            hudGuardado.Devolver();
         }
 
         // ---------------- interfaz ----------------

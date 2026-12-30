@@ -125,6 +125,8 @@ namespace SP.Presentation
 
         // Un cartel por Soldier del bando del jugador (los enemigos caidos
         // no se reaniman, no hace falta el componente en ellos).
+        public static void Registrar(Soldier s) { int n = 0; if (s != null && s.Team == TeamId.Player) ConstruirSiFalta(s.transform, ref n); }
+
         public static int RegistrarTodas()
         {
             int creadas = 0;

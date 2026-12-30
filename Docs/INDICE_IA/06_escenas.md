@@ -2,33 +2,70 @@
 
 | Tipo | Cantidad |
 |---|---|
-| Escenas | 18 |
-| Prefabs | 1049 |
-| Materiales | 723 |
-| Assets (`.asset`) | 774 |
-| Shaders | 25 |
+| Escenas | 55 |
+| Prefabs | 2303 |
+| Materiales | 807 |
+| Assets (`.asset`) | 821 |
+| Shaders | 30 |
 | Input Actions | 1 |
 
 ## Escenas
 
 - `Assets/E_VFX/Final/Scenes/VFX_Showcase.unity`
 - `Assets/Scenes/SampleScene.unity`
+- `Assets/_Project/Scenes/Ambiente/Amb_Temporal.unity`
+- `Assets/_Project/Scenes/Ambiente/Amb_Vias.unity`
+- `Assets/_Project/Scenes/Estandarte/SC_Bandera_Cantera.unity`
+- `Assets/_Project/Scenes/Estandarte/SC_Bandera_Rio.unity`
+- `Assets/_Project/Scenes/Galerias/SC_Galeria.unity`
+- `Assets/_Project/Scenes/Goap/SC_GoapDemo.unity`
+- `Assets/_Project/Scenes/Mil/Geo/SC_GaleriaMilGeo.unity`
+- `Assets/_Project/Scenes/Mil/Geo/SC_Nivel3_MilGeo.unity`
+- `Assets/_Project/Scenes/Mil/Geo/SC_Nivel4_MilGeo.unity`
+- `Assets/_Project/Scenes/Mil/SC_GaleriaMilFx.unity`
+- `Assets/_Project/Scenes/Moba/SC_Moba.unity`
 - `Assets/_Project/Scenes/Operacion/SC_Operacion_Ciudad.unity`
 - `Assets/_Project/Scenes/Operacion/SC_Operacion_Cuarteles.unity`
 - `Assets/_Project/Scenes/Operacion/SC_Operacion_Ruta.unity`
+- `Assets/_Project/Scenes/Rts/SC_RTS.unity`
 - `Assets/_Project/Scenes/SC_Blockout_01.unity`
 - `Assets/_Project/Scenes/SC_Blockout_02.unity`
 - `Assets/_Project/Scenes/SC_Blockout_03.unity`
 - `Assets/_Project/Scenes/SC_Blockout_04.unity`
 - `Assets/_Project/Scenes/SC_Blockout_05.unity`
+- `Assets/_Project/Scenes/SC_Dominio.unity`
+- `Assets/_Project/Scenes/SC_DominioBruma.unity`
 - `Assets/_Project/Scenes/SC_Gameplay.unity`
 - `Assets/_Project/Scenes/SC_Loading.unity`
 - `Assets/_Project/Scenes/SC_MainMenu.unity`
+- `Assets/_Project/Scenes/SC_Nivel3.unity`
+- `Assets/_Project/Scenes/SC_Nivel4.unity`
+- `Assets/_Project/Scenes/SC_Nivel5.unity`
 - `Assets/_Project/Scenes/SC_Operacion.unity`
-- `Assets/_Project/Scenes/SC_Simulacion.unity`
 - `Assets/_Project/Scenes/SC_TestLevel.unity`
 - `Assets/_Project/Scenes/SC_Tutorial.unity`
+- `Assets/_Project/Scenes/Secuencias/Secuencia_Artillero.unity`
+- `Assets/_Project/Scenes/Secuencias/Secuencia_Lancha.unity`
+- `Assets/_Project/Scenes/Secuencias/Secuencia_Moto.unity`
+- `Assets/_Project/Scenes/Vfx/SC_GaleriaVfx.unity`
+- `Assets/_Project/Scenes/Vida/SC_Vida_Animales_Banco.unity`
+- `Assets/_Project/Scenes/Vida/SC_Vida_Plaga.unity`
+- `Assets/_Project/Scenes/Vida/SC_Vida_Zoologico.unity`
+- `Assets/_Project/Scenes/Zombis/SC_ZombiOlas_Estacion.unity`
+- `Assets/_Project/Scenes/Zombis/SC_ZombiOlas_Playa.unity`
+- `Assets/_Project/Scenes/Zombis/SC_ZombiOlas_Represa.unity`
+- `Assets/_Project/Scenes/Zombis/SC_ZombiPrototipo.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_Desfile.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N1.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N2.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N3.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N4.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N5.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N6.unity`
+- `Assets/_Project/Scenes/Zombis/SC_Zombi_N7.unity`
 - `Assets/_Project/Scenes/_SC_Gameplay_Historial/00_COPIA3_b979608_backup-previo-al-blockout.unity`
+- `Assets/_Project/Scripts/Mil/Prefabs/Escenas/SC_GaleriaMilPiezas.unity`
+- `Assets/_Project/Scripts/Mil/Prefabs/Escenas/SC_TestLevel_MilPiezas.unity`
 
 ## Shaders
 
@@ -54,6 +91,11 @@
 - `Assets/TextMesh Pro/Shaders/TMP_SDF.shader`
 - `Assets/TextMesh Pro/Shaders/TMP_Sprite.shader`
 - `Assets/_Project/Resources/Shaders/AguaDeFuente.shader`
+- `Assets/_Project/Resources/Shaders/SP_Charco.shader`
+- `Assets/_Project/Resources/Shaders/SP_CintaDeSuelo.shader`
+- `Assets/_Project/Resources/Shaders/SP_Horizonte.shader`
+- `Assets/_Project/Scripts/Ambiente/Resources/Ambiente/Embudo.shader`
+- `Assets/_Project/Scripts/Ambiente/Resources/Ambiente/Haz.shader`
 - `Assets/_Project/Shaders/ArmaEnPrimeraPersona.shader`
 - `Assets/_Project/Shaders/MiraOptica.shader`
 - `Assets/_Project/Shaders/OperacionTexto.shader`
@@ -144,7 +186,7 @@
 - `Assets/E_VFX/Final/Prefabs/Views/Pp02_AtmosferaGuerraView.prefab`
 - `Assets/E_VFX/Final/Prefabs/Views/Pp03_VinetaDanoView.prefab`
 - `Assets/E_VFX/Final/Prefabs/Views/Ps01_ExplosionBombardeoView.prefab`
-- …y 969 mas
+- …y 2223 mas
 
 ## Como se construyen las escenas
 

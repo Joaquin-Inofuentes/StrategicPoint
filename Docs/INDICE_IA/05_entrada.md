@@ -54,8 +54,13 @@
 | `ShowcaseInputSelfTest.cs` | `A`, `C`, `D`, `Digit1`, `Digit3`, `Digit8`, `Digit9`, `H`, `LeftArrow`, `LeftShift`, `Numpad1`, `Numpad3`, `Numpad8`, `Numpad9`, `RightArrow`, `Space`, `Tab`, `W` |
 | `ArchitectureTests.cs` | `CompareTo` |
 | `ForjasPurasTests.cs` | `Split` |
+| `Grabador.cs` | `Digit1`, `E`, `Enter`, `F`, `LeftShift`, `R`, `W`, `Y` |
+| `GrabadorHistoria.cs` | `Enter`, `W` |
+| `GrabadorVidaZombis.cs` | `Ataques`, `Estado`, `Ficha`, `Metros`, `Salud`, `transform` |
 | `CapturasDeBuild.Lista.cs` | `E` |
 | `SesionLog.cs` | `StartsWith`, `Substring` |
+| `EntradaDeTienda.cs` | `Semicolon` |
+| `MandoDeDominio.cs` | `F11`, `F5`, `F6`, `F7`, `F8`, `Home`, `Insert`, `Numpad1`, `Numpad2`, `Numpad3`, `Numpad4` |
 | `ChecksBugs065.AyudasC3.cs` | `J` |
 | `ChecksBugs065.Hoy.cs` | `Q` |
 | `ChecksBugs065.Nov08b.cs` | `Replace` |
@@ -65,6 +70,8 @@
 | `ChecksBugs065.Wp9a.cs` | `D`, `Digit2`, `E`, `F`, `LeftShift`, `Q`, `R`, `Tab`, `W` |
 | `ChecksBugs104.Resistir.cs` | `C` |
 | `ChecksBugs104.Rts.cs` | `D` |
+| `ChecksCoherencia.cs` | `Id` |
+| `ChecksTotal.cs` | `Id` |
 | `HeadlessTestRunner.Fase18.cs` | `F` |
 | `HeadlessTestRunner.Fase19.cs` | `Replace` |
 | `HeadlessTestRunner.Fase21.cs` | `name`, `text`, `transform` |
@@ -73,20 +80,43 @@
 | `HeadlessTestRunner.Fases13a17.cs` | `C`, `F`, `G`, `I`, `None`, `T` |
 | `HeadlessTestRunner.cs` | `U` |
 | `LimpiezaDePlazaD2.cs` | `Contains` |
+| `KitDeTerreno.cs` | `x`, `y` |
 | `OperacionBuilder.Fusion.cs` | `capa`, `cx`, `cz`, `mat`, `sombra` |
 | `OperacionBuilder.Retoque.cs` | `bounds` |
 | `PerfFrames.cs` | `CompareTo`, `Contains` |
+| `CronometroDeCoherencia.cs` | `Id` |
 | `ValidacionBugs.cs` | `Space`, `U`, `W` |
 | `ValidadorJugabilidad.cs` | `LeftShift` |
+| `RecorridoDeGalerias.cs` | `Digit1`, `DownArrow`, `Escape`, `RightArrow` |
+| `VisorDeGaleria.cs` | `Digit1` |
+| `RecorridoDeHistoria.cs` | `Escape` |
+| `VistaPiezaMil.cs` | `Cantidad`, `Eje`, `Movimiento`, `Nombre` |
+| `NucleoMil.cs` | `GetParticles`, `SetParticles`, `particleCount` |
 | `EstadisticasDeMision.cs` | `Replace` |
+| `EntradaSimuladaMoba.cs` | `A`, `B`, `Digit1`, `Digit2`, `Escape`, `F1`, `LeftCtrl`, `P`, `S`, `Tab` |
+| `SimMoba.cs` | `Asistencias`, `Bando` |
+| `VistaMoba.cs` | `Muerta`, `Muerto`, `Resta`, `Serie`, `Sigue` |
+| `Nivel4_RefineriaEnLlamas.cs` | `CompareTo` |
 | `MenuDeTrampas.cs` | `Digit1`, `Digit2`, `Digit3`, `Digit4`, `Digit5`, `Digit6`, `Digit7`, `Digit8` |
 | `KeyBindings.cs` | `B`, `Backquote`, `Backslash`, `C`, `Comma`, `DownArrow`, `E`, `Enter`, `Equals`, `Escape`, `F`, `G`, `H`, `I`, `J`, `K`, `L`, `LeftAlt` |
 | `PlayerInputDriver.cs` | `None` |
+| `PruebaDeCampanaEnRed.Mandos.cs` | `S`, `W` |
+| `RtsAutoEntrada.cs` | `A`, `Digit3`, `E`, `Escape`, `F1`, `F2`, `H`, `LeftCtrl`, `P`, `Q`, `RightArrow`, `S`, `Space`, `T`, `UpArrow`, `X` |
+| `RtsControles.cs` | `A`, `C`, `D`, `Digit1`, `E`, `F`, `G`, `H`, `P`, `Q`, `R`, `S`, `Tab`, `V`, `W`, `X` |
+| `PiezasDeSecuencia.cs` | `Item1` |
+| `RecorridoSecuencia.cs` | `D`, `Escape`, `Space`, `W` |
+| `ChecksCoherencia.Tipos.cs` | `Trim` |
+| `CartelDeModo.cs` | `Backspace` |
+| `JugarTutoriales.cs` | `A`, `D`, `Q` |
 | `TutorialAutoPlayer.Entrada.cs` | `A`, `D`, `Digit2`, `F`, `G`, `LeftCtrl`, `LeftShift`, `R`, `S`, `T`, `W` |
 | `TutorialAutoPlayer.Radial.cs` | `Digit2`, `Digit3`, `E`, `LeftCtrl`, `LeftShift` |
 | `AliadosSinEstorbo.cs` | `shadowCastingMode` |
+| `RecorridoDeModos.cs` | `Enter`, `Escape` |
 | `PanelDeReasignacion.cs` | `None` |
 | `TeclasEnPantalla.cs` | `text` |
+| `CuerpoAnimal.cs` | `gameObject`, `name` |
+| `Ataques_Sabotaje.cs` | `DevolverMunicion`, `transform` |
+| `PartidaDeSalNegra.cs` | `E`, `Space` |
 
 ## Los tres modos de entrada
 

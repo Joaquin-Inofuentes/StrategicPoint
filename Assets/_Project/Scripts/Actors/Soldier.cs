@@ -33,6 +33,22 @@ namespace SP.Actors
         // directos (francotirador, helicoptero) lo saltean. Lo prende PonerPrisioneros y lo apaga LiberarMilicianos.
         [System.NonSerialized] public bool Encarcelado;
 
+        // Guardado en la reserva de soldados: apagado y fuera del juego; los barridos de la escena lo saltean.
+        [System.NonSerialized] public bool EnReserva;
+
+        // Apagado por un rato (en la reserva o arriba de un vehiculo): sus vistas dejan puestas las suscripciones.
+        public bool ConservaSuscripciones => EnReserva || (aiBrain != null && aiBrain.MontadoEnVehiculo);
+
+        // La clase con la que se lo recluto (CatalogoDeTropa). Sin definir: escenas viejas y especiales, que se visten por rol o por nombre.
+        [System.NonSerialized] public SP.Tropa.ClaseDeTropa Clase;
+
+        // Caido: segundos que le quedan para que lo levanten (-1 = sin reloj) y lo que falta para que el reloj
+        // siga despues del ultimo auxilio. Los lleva CaidasDeTropa.
+        [System.NonSerialized] public float RestoDeCaida = -1f;
+        [System.NonSerialized] public float Auxilio;
+        // Herido que puso la mision o el tutorial para que lo vayan a buscar: no se desangra hasta que lo levanten. Si vuelve a caer, es uno mas.
+        [System.NonSerialized] public bool Estabilizado;
+
         bool bootstrapped;
 
         int id;
@@ -151,7 +167,8 @@ namespace SP.Actors
 
             // En juego, todo soldado se viste segun su clase (los enemigos
             // instanciados por script tambien, sin tener que cablearlo).
-            if (Application.isPlaying && GetComponent<SoldierLook>() == null) gameObject.AddComponent<SoldierLook>();
+            // El que presta solo el blanco (un infectado, ver FabricaDeSoldados.Anfitrion) no tiene cuerpo que vestir.
+            if (Application.isPlaying && motor != null && GetComponent<SoldierLook>() == null) gameObject.AddComponent<SoldierLook>();
         }
 
         void OnDestroy() => ActorRegistry.Unregister(this);

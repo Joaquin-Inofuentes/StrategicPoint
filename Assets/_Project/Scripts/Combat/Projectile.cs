@@ -97,6 +97,21 @@ namespace SP.Combat
 
         public float Gravity => gravity;
         public Vector3 Velocity => velocity;
+        float vidaExtra;
+        public void Durar(float segundosExtra) => vidaExtra = segundosExtra;   // tiros en arco alto
+        public float RadioDeExplosion => explosionRadius;
+        public int InstanciaId => instanceId;
+        public TeamId BandoDelDueno => ownerTeam;
+
+        // Gancho de SP.Efectos (CB-18/19/20): una bala comun (sin explosion) pego contra el escenario o el piso.
+        // (punto, normal, direccion de la bala, collider o null si fue el piso, bando del que disparo)
+        public static event System.Action<Vector3, Vector3, Vector3, Collider, TeamId> ImpactoEnEscenario;
+
+        public static void AvisarImpacto(Vector3 punto, Vector3 normal, Vector3 direccion, Collider collider, TeamId bando)
+        {
+            try { ImpactoEnEscenario?.Invoke(punto, normal, direccion, collider, bando); }
+            catch (System.Exception e) { Debug.LogException(e); }   // un efecto roto no puede dejar la bala viva
+        }
 
         int poolGeneration;
         public int PoolGeneration { get => poolGeneration; set => poolGeneration = value; }
@@ -144,9 +159,12 @@ namespace SP.Combat
             if (esObus) transform.localScale = new Vector3(RestScale * 2f, RestScale * 2f, RestScale * TraceStretch * 1.3f);
             ownerId = shooterId;
             ownerTeam = shooterTeam;
-            var miEquipo = shooterTeam;
-            predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != miEquipo && s.gameObject.activeInHierarchy;
-            predicadoSupresion = s => s != null && s.Health != null && s.Team != miEquipo && s.Health.IsAlive;
+            // Una vez por proyectil del pool (leen ownerTeam): armarlos en cada disparo pedia memoria.
+            if (predicadoObjetivo == null)
+            {
+                predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != ownerTeam && s.gameObject.activeInHierarchy;
+                predicadoSupresion = s => s != null && s.Health != null && s.Team != ownerTeam && s.Health.IsAlive;
+            }
             // Bug #079: la FURIA (5 bajas seguidas) duplica el dano de TODO lo que dispare el soldado que la tiene (balas y explosiones).
             damage = SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId) > 1f ? Mathf.RoundToInt(dmg * SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId)) : dmg;
             explosionRadius = explosionRadiusValue;
@@ -174,6 +192,24 @@ namespace SP.Combat
             OcultarSiPegadaALaCamara();
         }
 
+        // Variante por arma y bando (EstiloDeFuego): forma, color, grosor, largo y halo. La llama quien sabe que arma disparo;
+        // los vehiculos conservan su trazadora de contraste.
+        public EstiloDeTrazadora Estilo { get; private set; }
+        public WeaponKind Arma { get; private set; }
+        public Color ColorVisible => cachedRenderer != null && cachedRenderer.sharedMaterial != null ? cachedRenderer.sharedMaterial.color : Color.white;
+        public Vector3 OrigenDeVuelo => origenDeVuelo;
+        public void PonerEstilo(WeaponKind arma)
+        {
+            Arma = arma;
+            var e = EstiloDeFuego.Trazadora(arma, ownerTeam);
+            Estilo = e;
+            AsegurarMaterial();
+            if (cachedRenderer != null) cachedRenderer.sharedMaterial.color = e.Color;
+            transform.localScale = escalaBase = new Vector3(RestScale * e.Grosor, RestScale * e.Grosor, RestScale * TraceStretch * e.Largo);
+            ConfigurarHalo(e.Halo > 0f, e.SpriteDeHalo, e.ColorDeHalo, e.Halo);
+            OcultarSiPegadaALaCamara();
+        }
+
         public static readonly Color ColorDeTrazadoraEnemiga = new Color(1f, 0.14f, 0.04f, 1f);
         public static readonly Color ColorDeTrazadoraAliada = new Color(0.25f, 0.85f, 1f, 1f);
         bool esDeVehiculoEnemigo;
@@ -181,7 +217,7 @@ namespace SP.Combat
         Transform halo; SpriteRenderer haloSr;
 
         // Halo billboard (sprite "flare_01") que sigue a la bala: SIN padre (la bala tiene escala no uniforme y el halo gira hacia la camara).
-        void ConfigurarHalo(bool activo)
+        void ConfigurarHalo(bool activo, string sprite = "flare_01", Color? tinte = null, float tamano = 2.6f)
         {
             if (!activo) { if (halo != null && halo.gameObject.activeSelf) halo.gameObject.SetActive(false); return; }
             if (halo == null)
@@ -190,9 +226,9 @@ namespace SP.Combat
                 halo = g.transform; haloSr = g.AddComponent<SpriteRenderer>();
                 haloSr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; haloSr.receiveShadows = false; haloSr.sortingOrder = 9;
             }
-            haloSr.sprite = SP.Presentation.SpritesReales.Obtener("flare_01");
-            haloSr.color = new Color(1f, 0.22f, 0.06f, 0.95f);
-            halo.localScale = Vector3.one * 2.6f;
+            haloSr.sprite = SP.Presentation.SpritesReales.Obtener(sprite);
+            haloSr.color = tinte ?? new Color(1f, 0.22f, 0.06f, 0.95f);
+            halo.localScale = Vector3.one * tamano;
             halo.position = transform.position;
             halo.gameObject.SetActive(haloSr.sprite != null);
         }
@@ -232,12 +268,14 @@ namespace SP.Combat
                 grosor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(dMin, dMin * 1.8f, d));
                 cerca = grosor < 0.02f;
             }
+            // Trazadora punteada (subfusil): se corta a tramos de 6 m.
+            if (Estilo.Forma == FormaDeTrazadora.Punteada && Mathf.Repeat(recorrido, 6f) > 3.6f) largo *= 0.25f;
             if (!cerca && escalaBase.z > 0.0001f) transform.localScale = new Vector3(escalaBase.x * grosor, escalaBase.y * grosor, largo);
             if (cerca == ocultaPorCamara) return;
             ocultaPorCamara = cerca;
             if (cachedRenderer != null) cachedRenderer.enabled = !cerca;
             if (halo != null && cerca) halo.gameObject.SetActive(false);
-            else if (halo != null && haloSr != null && haloSr.sprite != null && (esDeVehiculoEnemigo || explosionRadius > 0f)) halo.gameObject.SetActive(true);
+            else if (halo != null && haloSr != null && haloSr.sprite != null && (esDeVehiculoEnemigo || explosionRadius > 0f || Estilo.Halo > 0f)) halo.gameObject.SetActive(true);
         }
 
         // El material se garantiza al DESPERTAR, no solo al disparar. Los
@@ -271,6 +309,7 @@ namespace SP.Combat
         public void OnSpawn()
         {
             age = 0f;
+            vidaExtra = 0f;
             active = true;
             instanceId = nextInstanceId++;
             if (!ActiveInstances.Contains(this)) ActiveInstances.Add(this);
@@ -280,6 +319,7 @@ namespace SP.Combat
         {
             active = false;
             esDeVehiculoEnemigo = false;
+            Estilo = default; Arma = WeaponKind.Rifle;
             if (ocultaPorCamara) { ocultaPorCamara = false; if (cachedRenderer != null) cachedRenderer.enabled = true; }
             if (halo != null) halo.gameObject.SetActive(false);
             gravity = 0f;
@@ -302,6 +342,14 @@ namespace SP.Combat
             if (!active) return;
 
             var posPrevia = transform.position;
+
+            // Viento de huracanes y tornados (SP.Ambiente): empuja la trayectoria.
+            var deriva = SP.Ambiente.Viento.DerivaDeBala(posPrevia);
+            if (deriva != Vector3.zero)
+            {
+                if (gravity != 0f) velocity += deriva * dt;
+                else transform.rotation = Quaternion.LookRotation(transform.forward * effectiveSpeed + deriva * dt);
+            }
 
             if (gravity != 0f)
             {
@@ -353,6 +401,8 @@ namespace SP.Combat
             var puntoDeImpacto = transform.position;
             // R20 (#995): los soldados se buscan solo HASTA la primera pared del tramo (un enemigo pegado a la pared sigue recibiendo el tiro).
             bool hayMundo = BuscarChoqueDelMundo(posPrevia, out var puntoMundo, out var normalMundo, out var colMundo);
+            // Bestias neutrales del bestiario (apagadas de fabrica: sin ellas devuelve false).
+            if (SP.Bestiario.NeutralesDeBestiario.Bala(posPrevia, transform.position, damage, ownerId, hayMundo ? puntoMundo : (Vector3?)null)) { Expire(); return; }
             var hit = BuscarBlancoEnElTramo(posPrevia, hayMundo ? puntoMundo : transform.position, ref puntoDeImpacto);
 
             if (hit != null)
@@ -379,7 +429,8 @@ namespace SP.Combat
                         if (poseido != null && poseido.Id == ownerId) AnunciarHeadshot(puntoDeImpacto, !mascara && (instakill || hit.Health.Current <= finalDamage));
                         if (instakill && !mascara) EfectoDeHeadshotMortal(puntoDeImpacto);
                     }
-                    hit.Health.TakeDamage(finalDamage, ownerId, instakill);
+                    // En cooperativo el acierto de un invitado lo ve su maquina (aca el blanco ya se movio) y lo cobra el anfitrion.
+                    if (ignoreVehicle != null || !SP.Red.CoopDeCampana.GolpeEnRed(ownerId, hit, finalDamage, instakill)) hit.Health.TakeDamage(finalDamage, ownerId, instakill);
                     ImpactCubes.Spawn(puntoDeImpacto, -transform.forward, ImpactSurface.Soldier, finalDamage);
                 }
                 Expire();
@@ -419,10 +470,12 @@ namespace SP.Combat
                 if (explosionRadius > 0f) Explode(transform.position);
                 else
                 {
+                    AvisarImpacto(transform.position, Vector3.up, transform.forward, null, ownerTeam);
                     EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, transform.position));
                     PlayImpactSfx(EnvironmentHitKind.Ground, transform.position, 0.45f);
                     if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(transform.position, Vector3.up);   // bug #187
                     else ImpactCubes.Spawn(transform.position, Vector3.up, ImpactSurface.Ground, damage);
+                    EstiloDeFuego.DibujarImpacto(transform.position, Vector3.up, EstiloDeFuego.SuperficieEn(transform.position, null), Arma);
                     // Bug #238: el decal se apoya sobre el piso real (los pisos miden 5-9 cm: a 0,02 la marca quedaba enterrada).
                     DecalPool.Spawn(DecalKind.BulletHole, new Vector3(transform.position.x, DestruccionDeVehiculo.AlturaDelPiso(transform.position) + 0.03f, transform.position.z), Vector3.up, 0.34f);
                 }
@@ -439,7 +492,7 @@ namespace SP.Combat
             TryPlayNearMissWhizz();
             SuprimirCercanos();
 
-            if (age >= lifetime) Expire();
+            if (age >= lifetime + vidaExtra) Expire();
         }
 
         // Buffer compartido: un barrido por bala por frame no puede estar
@@ -458,7 +511,7 @@ namespace SP.Combat
         public static SP.Actors.Soldier UltimoSoldadoImpactado { get; private set; }
         public static int SerieDeImpactosEnSoldado { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarDiagnosticoDelMundo() { SerieDeImpactosDelMundo = 0; UltimoColliderDelMundo = null; UltimoDecal = null; InvisiblesAtravesados = 0; UltimoSoldadoImpactado = null; SerieDeImpactosEnSoldado = 0; }
+        static void ReiniciarDiagnosticoDelMundo() { SerieDeImpactosDelMundo = 0; UltimoColliderDelMundo = null; UltimoDecal = null; InvisiblesAtravesados = 0; UltimoSoldadoImpactado = null; SerieDeImpactosEnSoldado = 0; ImpactoEnEscenario = null; }
 
         // Devuelve true si la bala se murio contra el escenario.
         bool ChocoContraElMundo(Vector3 desde) => BuscarChoqueDelMundo(desde, out var p, out var n, out var c) && CobrarChoqueDelMundo(p, n, c);
@@ -568,14 +621,16 @@ namespace SP.Combat
             var vehiculo = colImpacto.GetComponentInParent<SP.Vehicles.Vehicle>();
             if (vehiculo != null)
             {
-                int danoDirecto = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo));
+                int danoDirecto = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo));   // la trazadora de adorno (dano 0) no cobra
                 if (mataLivianos && vehiculo.Health != null && vehiculo.Health.MaxHealth <= VidaMaximaDeVehiculoLiviano) danoDirecto = Mathf.Max(danoDirecto, vehiculo.Health.Current);   // Bug #25: el AP del canon tambien
                 SP.Operacion.PuntoDebilDelHalcon.EnCurso = colImpacto.GetComponent<SP.Operacion.PuntoDebilDelHalcon>();   // bug #033: lateral del Halcon
-                try { vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
+                try { if (damage > 0) vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
                 finally { SP.Operacion.PuntoDebilDelHalcon.EnCurso = null; }
+                AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));
                 PlayImpactSfx(EnvironmentHitKind.Vehicle, puntoReal, 0.55f);
                 ImpactFx.SpawnArmorSparks(puntoReal, normalReal);
+                EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, SP.Efectos.SuperficieDeCampo.Metal, Arma);
                 Expire();
                 return true;
             }
@@ -601,11 +656,13 @@ namespace SP.Combat
             bool sinSoporte = colImpacto == null || !colImpacto.enabled || !colImpacto.gameObject.activeInHierarchy || (marca != null && marca.IsCollapsed)
                 || (tImpacto.position - posAntes).sqrMagnitude > 0.0025f || (tImpacto.lossyScale - escalaAntes).sqrMagnitude > 0.0025f;
 
+            AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, clase, puntoReal));
             PlayImpactSfx(clase, puntoReal, 0.5f);
             if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(puntoReal, normalReal);   // bug #187
             else ImpactCubes.Spawn(puntoReal, normalReal,
                 marca != null ? ImpactSurface.Obstacle : ImpactSurface.Ground, damage);
+            if (colImpacto != null) EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, EstiloDeFuego.SuperficieEn(puntoReal, colImpacto), Arma);
             // R20 (#995): el decal queda anclado a la pieza tocada: si la pieza se retira, se apaga o se mueve, la marca se va con ella.
             UltimoDecal = sinSoporte ? null : DecalPool.Spawn(DecalKind.BulletHole, puntoReal, normalReal, 0.34f, colImpacto);
             UltimoColliderDelMundo = colImpacto; UltimoPuntoDelMundo = puntoReal; SerieDeImpactosDelMundo++;
@@ -811,7 +868,7 @@ namespace SP.Combat
             {
                 var c = bufferCascos[i];
                 if (c == null || !c.enabled || c.isTrigger) continue;
-                Vector3 p = c is MeshCollider mc && !mc.convex ? c.bounds.ClosestPoint(punto) : c.ClosestPoint(punto);
+                Vector3 p = c.PuntoMasCercano(punto);
                 float d = Vector3.Distance(p, punto);
                 if (d < mejor) mejor = d;
             }
@@ -861,7 +918,8 @@ namespace SP.Combat
         }
 
         SP.Vehicles.Vehicle impactoDirecto;   // Ronda 13 (T2): vehiculo que el proyectil acaba de tocar (solo durante Explode)
-        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto, mataLivianos);
+        void Explode(Vector3 point) => ExplodeAt(point, explosionRadius, damage, ownerId, ownerTeam, ignoreVehicle, multiplicadorVsVehiculo, impactoDirecto, mataLivianos,
+            ignoreVehicle != null ? TipoDeExplosion.Canon : TipoDeExplosion.Cohete);
 
         // G1: el barril explosivo (ObstacleMarker.Estallar) necesita la
         // MISMA explosión con caída de daño, línea de vista y feedback
@@ -900,12 +958,12 @@ namespace SP.Combat
                     var luminaria = c.GetComponentInParent<SP.Presentation.Luminaria>();
                     if (luminaria != null)
                     {
-                        if (Vector3.Distance(c.ClosestPoint(point), point) <= AlcanceDeExplosionSobreLuminarias) luminaria.TakeDamage(1000, point);
+                        if (Vector3.Distance(c.PuntoMasCercano(point), point) <= AlcanceDeExplosionSobreLuminarias) luminaria.TakeDamage(1000, point);
                         continue;
                     }
                     var marca = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                     if (marca == null || marca.IsCollapsed || !marcasGolpeadas.Add(marca)) continue;
-                    float d = Vector3.Distance(c.ClosestPoint(point), point);
+                    float d = Vector3.Distance(c.PuntoMasCercano(point), point);
                     float k = 1f - Mathf.Clamp01(d / Mathf.Max(0.1f, radius));
                     marca.TakeDamage(DanoAPropio(marca, Mathf.Max(1, Mathf.RoundToInt(damage * FactorDanoDeExplosionAObstaculos * Mathf.Lerp(0.35f, 1f, k))), ownerId), point);
                 }
@@ -928,7 +986,7 @@ namespace SP.Combat
                 if (c == null) continue;
                 var marca = c.GetComponentInParent<SP.Presentation.ObstacleMarker>();
                 if (marca == null || marca.IsCollapsed || !marca.EsDestruible || pendientesDeGranada.Contains(marca)) continue;
-                if (Vector3.Distance(c.ClosestPoint(point), point) > radius) continue;
+                if (Vector3.Distance(c.PuntoMasCercano(point), point) > radius) continue;
                 pendientesDeGranada.Add(marca);
             }
             var lista = pendientesDeGranada.ToArray();
@@ -945,9 +1003,15 @@ namespace SP.Combat
             finally { DanoDeExplosionEnCurso = false; }
         }
 
-        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false)
+        public static System.Action<Vector3, float, TipoDeExplosion> AlExplotar;   // lo escucha el anfitrion de un cooperativo
+        public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false, TipoDeExplosion tipo = TipoDeExplosion.Canon)
         {
+            // En red las explosiones las decide el anfitrion: el invitado muestra las que le avisan.
+            if (SP.Red.CampanaEnRed.SoyInvitado && !SP.Red.CoopDeCampana.Copiando && SP.Red.CoopDeCampana.Activo != null) return;
+            AlExplotar?.Invoke(point, radius, tipo);
             long pTot = SP.Core.PerfSec.T(), pT = pTot;
+            SP.Efectos.InfluenciaDeCampo.Explosion(point, radius);   // D6: prende aceite, levanta polvo y hace ruido
+            SP.Enemigos.MinaDeZapador.Explosion(point, radius);   // una explosion cercana hace estallar las minas del zapador
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Obstaculos");
             DanarObstaculos(point, radius, damage, ownerId);
             UnityEngine.Profiling.Profiler.EndSample();
@@ -1041,11 +1105,11 @@ namespace SP.Combat
             // en el mismo frame, el resto se muestra en los frames siguientes (cola); si la cola se llena, las mas viejas se descartan.
             UnityEngine.Profiling.Profiler.BeginSample("Exp.Fx");
             if (Time.frameCount != frameDeEfectos) { frameDeEfectos = Time.frameCount; efectosEnElFrame = 0; }
-            if (!Application.isPlaying || efectosEnElFrame < MaxExplosionesVisualesPorFrame) { efectosEnElFrame++; EfectosDeExplosion(point, radius, ownerId, spareTeam); ExplosionesConEfectoInmediato++; }
+            if (!Application.isPlaying || efectosEnElFrame < MaxExplosionesVisualesPorFrame) { efectosEnElFrame++; EfectosDeExplosion(point, radius, ownerId, spareTeam, tipo); ExplosionesConEfectoInmediato++; }
             else
             {
                 if (colaDeEfectos.Count >= MaxColaDeEfectos) { colaDeEfectos.Dequeue(); ExplosionesSinEfectoPorCola++; }
-                colaDeEfectos.Enqueue(new EfectoPendiente { Punto = point, Radio = radius, Dueno = ownerId, Bando = spareTeam });
+                colaDeEfectos.Enqueue(new EfectoPendiente { Punto = point, Radio = radius, Dueno = ownerId, Bando = spareTeam, Tipo = tipo });
                 ExplosionesDiferidas++;
             }
             UnityEngine.Profiling.Profiler.EndSample();   // Exp.Fx
@@ -1057,7 +1121,7 @@ namespace SP.Combat
         // Presupuesto de efectos de explosion (ver ExplodeAt). 3 por frame a 60 fps = 180/s: lo normal no se toca nunca; solo recorta rafagas.
         public static int MaxExplosionesVisualesPorFrame = 3;
         public const int MaxColaDeEfectos = 24;
-        struct EfectoPendiente { public Vector3 Punto; public float Radio; public int Dueno; public TeamId? Bando; }
+        struct EfectoPendiente { public Vector3 Punto; public float Radio; public int Dueno; public TeamId? Bando; public TipoDeExplosion Tipo; }
         static readonly Queue<EfectoPendiente> colaDeEfectos = new Queue<EfectoPendiente>();
         static int frameDeEfectos = -1, efectosEnElFrame;
         public static int ExplosionesConEfectoInmediato { get; private set; }
@@ -1075,11 +1139,11 @@ namespace SP.Combat
             while (colaDeEfectos.Count > 0 && efectosEnElFrame < MaxExplosionesVisualesPorFrame)
             {
                 var e = colaDeEfectos.Dequeue(); efectosEnElFrame++;
-                EfectosDeExplosion(e.Punto, e.Radio, e.Dueno, e.Bando);
+                EfectosDeExplosion(e.Punto, e.Radio, e.Dueno, e.Bando, e.Tipo);
             }
         }
 
-        static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam)
+        static void EfectosDeExplosion(Vector3 point, float radius, int ownerId, TeamId? spareTeam, TipoDeExplosion tipo)
         {
             long tfx = SP.Core.PerfSec.T();
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, point));
@@ -1093,7 +1157,7 @@ namespace SP.Combat
             // Obus de tanque (radio grande): golpe seco y trueno extra, para que se sienta el peso del cañon.
             if (radius >= 4.5f) SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactoPesado, point, 1f, 1f);
             SP.Core.PerfSec.F(S_FxAudio, tfx); tfx = SP.Core.PerfSec.T();
-            ImpactFx.SpawnExplosion(point, radius);
+            ImpactFx.SpawnExplosion(point, radius, true, EstiloDeFuego.Explosion(tipo, EstiloDeFuego.SuperficieEn(point, null), spareTeam));
             SP.Core.PerfSec.F(S_FxSprites, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.MarcarBando(point, radius, spareTeam);   // bug #162: celeste = mia, roja = del enemigo
             SP.Core.PerfSec.F(S_FxBando, tfx); tfx = SP.Core.PerfSec.T();
@@ -1139,7 +1203,7 @@ namespace SP.Combat
             int pasos = Mathf.Max(1, Mathf.CeilToInt(largo / Mathf.Max(0.05f, hitRadius)));
             // Bug #094: contra enemigos la fase amplia mira mas lejos: la cabeza queda ~1 m ARRIBA del pivote del soldado y con
             // hitRadius (1 m) una bala al casco no lo "veia" cerca. El cuerpo sigue decidiendo con su propio collider.
-            float rango = ownerTeam == TeamId.Player ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
+            float rango = ownerTeam == TeamId.Player || BandosIguales ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
             var previa = desde;
             for (int i = 1; i <= pasos; i++)
             {
@@ -1188,11 +1252,14 @@ namespace SP.Combat
 
         // #107/#108: el headshot del bando jugador sobre un enemigo mata al instante. Interruptor solo para los checks que miden varios tiros a la cabeza.
         public static bool HeadshotMataAlInstante = true;
+        // Modos de dos bandos iguales (RTS): apaga las ventajas que la campana da solo al bando del jugador (la caja de cabeza,
+        // el repliegue del herido en AiBrain y el multiplicador contra vehiculos en WeaponHolder).
+        public static bool BandosIguales;
         public static int HeadshotsDelJugador { get; private set; }
         public static Vector3 UltimoImpactoEnSoldado { get; private set; }   // donde pego la ultima bala a un soldado (checks)
         public static bool UltimoImpactoFueCabeza { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; }
+        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; BandosIguales = false; }
 
         static void AnunciarHeadshot(Vector3 punto, bool mata)
         {
@@ -1212,7 +1279,7 @@ namespace SP.Combat
         {
             ultimoImpactoFueCabeza = false;
             if (victima == null) return false;
-            if (victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
+            if (!BandosIguales && victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
             {
                 var cabeza = HitboxCabeza.De(victima);
                 if (cabeza != null)
@@ -1233,7 +1300,7 @@ namespace SP.Combat
             // Sin collider no hay con que afinar: se conserva el
             // comportamiento viejo en vez de volverlo invulnerable.
             if (cuerpo == null) return true;
-            var cercano = cuerpo.ClosestPoint(punto);
+            var cercano = cuerpo.PuntoMasCercano(punto);
             if ((cercano - punto).sqrMagnitude > RadioDeBala * RadioDeBala) return false;
 
             // El headshot ya NO se decide aca (Bug #094): lo resuelve la caja de la cabeza contra el tramo, arriba. Este es solo el

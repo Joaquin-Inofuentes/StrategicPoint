@@ -28,6 +28,14 @@ namespace DaVinci.VFXFinal.Cursada.View
             _distance = aimDistance;
         }
 
+        private void OnDisable()
+        {
+            if (_rig != null)
+            {
+                _rig.Clear(_target);   // interruptor apagado: que no quede pintado
+            }
+        }
+
         private void Update()
         {
             if (_rig == null || _target == null || _focus == null)

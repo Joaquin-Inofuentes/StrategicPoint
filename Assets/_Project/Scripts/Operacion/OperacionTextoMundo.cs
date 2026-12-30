@@ -13,6 +13,10 @@ namespace SP.Operacion
 
         void OnEnable()
         {
+            // Jugando se trabaja sobre una copia: la textura de la fuente es dinamica y escribirla en el .mat versionado ensuciaba el repositorio
+            // en cada corrida (sub08). En el editor no se toca el material: la textura va por bloque de propiedades en cada cartel.
+            if (Application.isPlaying && material != null && (material.hideFlags & HideFlags.DontSave) == 0)
+                material = new Material(material) { name = material.name, hideFlags = HideFlags.DontSave };
             Aplicar();
             if (Application.isPlaying) AsignarATodos();
             Font.textureRebuilt += AlReconstruir;
@@ -42,7 +46,7 @@ namespace SP.Operacion
         float proximaRevision;
         void Update()
         {
-            if (material != null && fuente != null && material.mainTexture != fuente.material.mainTexture) { Aplicar(); regenerar = true; }
+            if (Application.isPlaying && material != null && fuente != null && material.mainTexture != fuente.material.mainTexture) { Aplicar(); regenerar = true; }
             if (Application.isPlaying)
             {
                 if (regenerarHasta == 0f) regenerarHasta = Time.unscaledTime + 6f;
@@ -68,19 +72,12 @@ namespace SP.Operacion
             {
                 var mr = todos[i].GetComponent<MeshRenderer>();
                 if (mr == null) continue;
+                // En el editor no se cambia el material de nadie (ensuciaria la escena): solo reciben textura los carteles que ya lo usan.
+                if (!Application.isPlaying && mr.sharedMaterial != material) continue;
                 if (mr.sharedMaterial != material) { mr.sharedMaterial = material; TextosCorregidos++; }
                 // La textura se toma de la fuente de CADA TextMesh (en la build la fuente integrada del cartel no es la misma instancia que
                 // la del material y las letras salian mezcladas): se la fija por renderer con un MaterialPropertyBlock.
-                var f = todos[i].font;
-                if (f != null && f.material != null)
-                {
-                    if (bloque == null) bloque = new MaterialPropertyBlock();
-                    mr.GetPropertyBlock(bloque);
-                    var tex = f.material.mainTexture;
-                    if (bloque.GetTexture("_MainTex") == tex) continue;   // ya esta: no se vuelve a sucio el renderer en cada barrido
-                    bloque.SetTexture("_MainTex", tex);
-                    mr.SetPropertyBlock(bloque);
-                }
+                PonerTextura(mr, todos[i].font);
             }
         }
 
@@ -88,7 +85,20 @@ namespace SP.Operacion
         {
             if (material == null) return;
             if (fuente == null) fuente = SP.Presentation.FuentesBelicas.Para(0);
-            if (fuente != null && fuente.material != null) material.mainTexture = fuente.material.mainTexture;
+            if (fuente == null || fuente.material == null) return;
+            if (Application.isPlaying) material.mainTexture = fuente.material.mainTexture;
+            else AsignarATodos();   // en el editor solo pone texturas, ver abajo
+        }
+
+        static void PonerTextura(MeshRenderer mr, Font f)
+        {
+            if (f == null || f.material == null) return;
+            if (bloque == null) bloque = new MaterialPropertyBlock();
+            mr.GetPropertyBlock(bloque);
+            var tex = f.material.mainTexture;
+            if (tex == null || bloque.GetTexture("_MainTex") == tex) return;   // ya esta: no se vuelve a sucio el renderer en cada barrido
+            bloque.SetTexture("_MainTex", tex);
+            mr.SetPropertyBlock(bloque);
         }
     }
 }

@@ -172,7 +172,7 @@ namespace SP.Core
         {
             for (int i = finalizadores.Count - 1; i >= 0; i--) { try { finalizadores[i](); } catch (Exception e) { Dato("aviso al finalizar: " + e.Message); } }
             finalizadores.Clear();
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
         }
 
         // ---------------------------------------------------------------- datos parseables
@@ -189,13 +189,13 @@ namespace SP.Core
         {
             bool dios = ModoDios.Activo, vel = ModoDios.VelocidadActiva;
             var yo = Yo(); bool inv = yo != null && yo.Health != null && yo.Health.Invulnerable;
-            ModoDios.VelocidadActiva = false; ModoDios.Poner(false); Time.timeScale = 1f;
+            ModoDios.VelocidadActiva = false; ModoDios.Poner(false); SP.Core.RelojDeJuego.PedirEscala(1f);
             if (yo != null && yo.Health != null) yo.Health.Invulnerable = true;
             finalizadores.Add(() =>
             {
                 var y2 = Yo(); if (y2 != null && y2.Health != null) y2.Health.Invulnerable = inv && y2 == yo;
                 if (yo != null && yo.Health != null) yo.Health.Invulnerable = inv;
-                ModoDios.VelocidadActiva = vel; ModoDios.Poner(dios); Time.timeScale = 1f;
+                ModoDios.VelocidadActiva = vel; ModoDios.Poner(dios); SP.Core.RelojDeJuego.PedirEscala(1f);
             });
         }
 
@@ -383,7 +383,7 @@ namespace SP.Core
         {
             var apag = new List<Camera>();
             foreach (var c in Camera.allCameras) if (c != null && c.enabled && c.targetTexture == null) { c.enabled = false; apag.Add(c); }
-            var go = new GameObject(nombre); var cam = go.AddComponent<Camera>(); cam.depth = 100f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 900f; cam.clearFlags = CameraClearFlags.Skybox;
+            var go = new GameObject(nombre); var cam = go.AddComponent<Camera>(); cam.depth = 100f; cam.cullingMask &= ~LayerMask.GetMask("Minimap"); cam.nearClipPlane = 0.1f; cam.farClipPlane = 900f; cam.clearFlags = CameraClearFlags.Skybox;
             finalizadores.Add(() => { foreach (var c in apag) if (c != null) c.enabled = true; if (go != null) Destroy(go); });
             return cam;
         }

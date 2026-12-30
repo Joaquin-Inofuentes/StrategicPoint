@@ -66,9 +66,7 @@ namespace SP.Operacion
                 }
                 // BUG #017 (nacian enterrados): hit.position es el PISO y el pivote del soldado va a PivoteSobrePiso (0,8 m) sobre el; con +0,2 quedaba medio cuerpo bajo la sala.
                 if (NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas)) p = hit.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
-                var clon = Instantiate(plantilla, p, Quaternion.Euler(0f, yaw, 0f), plantilla.transform.parent);
-                clon.name = "Reserva_CD_Refuerzo_" + (k + 1);
-                clon.gameObject.SetActive(false);
+                var clon = SP.Tropa.FabricaDeSoldados.Clonar(plantilla.gameObject, p, Quaternion.Euler(0f, yaw, 0f), "Reserva_CD_Refuerzo_" + (k + 1), activo: false);
                 todos.Add(clon);
             }
 
@@ -168,9 +166,7 @@ namespace SP.Operacion
             {
                 var p = PuntosDeGuarnicion[k];
                 if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas)) p = hit.position + Vector3.up * SoldierMotor.PivoteSobrePiso;   // BUG #017: ver arriba (antes +0,2 m = enterrados)
-                var clon = Instantiate(plantilla, p, Quaternion.Euler(0f, (k * 67f) % 360f, 0f), plantilla.transform.parent);
-                clon.gameObject.SetActive(false);
-                clon.name = "CD_Guarnicion_" + (k + 1);
+                var clon = SP.Tropa.FabricaDeSoldados.Clonar(plantilla.gameObject, p, Quaternion.Euler(0f, (k * 67f) % 360f, 0f), "CD_Guarnicion_" + (k + 1), activo: false);
                 if (k == 1) EnemigoEscudero.Aplicar(clon);   // en MEDIO y mas: uno con escudo (lo flanquean los aliados)
                 clon.gameObject.SetActive(true);
                 guarnicionDelCentro.Add(clon);
@@ -208,7 +204,7 @@ namespace SP.Operacion
                 string det = computadora.Operador != null
                     ? $"{computadora.Operador.DisplayName} esta hackeando · {Mathf.CeilToInt((1f - computadora.Progreso01) * computadora.DuracionEfectiva)} s · oleadas {oleadasLanzadas.Count}/{oleadasDelCentro.Length}"
                       + (CamionetasDelCentroVivas > 0 ? $" · ¡{CamionetasDelCentroVivas} vehiculos! cohetes o granadas" : "")
-                    : "Entra al centro de datos y apreta [E] en la computadora";
+                    : "Entrá al centro de datos y apretá [E] en la computadora";
                 hud.Objetivo(TituloObjetivo(3, "CENTRO DE DATOS"), det, computadora.Progreso01, new Color(0.35f, 0.8f, 1f));
                 if (computadora.Operador != null) hud.Timer("DESCARGANDO DATOS", Mathf.CeilToInt((1f - computadora.Progreso01) * computadora.DuracionEfectiva), new Color(0.5f, 0.9f, 1f));
                 else hud.OcultarTimer();
@@ -420,7 +416,7 @@ namespace SP.Operacion
             if (autoPlantilla == null || computadora == null) return;
             var c = computadora.transform.position;
             AlertQueue.Push("¡VEHICULOS ENEMIGOS POR LA RUTA NORTE! COHETES Y GRANADAS", AlertPriority.Alta, 3.5f);
-            if (hud != null) hud.Aviso("¡VEHICULOS ENEMIGOS!\nUSA COHETES O GRANADAS", 3f);
+            if (hud != null) hud.Aviso("¡VEHÍCULOS ENEMIGOS!\nUSÁ COHETES O GRANADAS", 3f);
             for (int k = 0; k < camionetasPorTanda; k++)
             {
                 float lado = (k % 2 == 0 ? -1f : 1f) * (2.2f + 1.5f * (k / 2));

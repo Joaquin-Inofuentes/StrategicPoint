@@ -20,8 +20,8 @@ namespace SP.Core
         // El modo dios sigue encendido (el tanque no cae) pero sin su aceleracion de tiempo: los tiempos de la toma son los del juego.
         void SinAceleracion()
         {
-            bool vel = ModoDios.VelocidadActiva; ModoDios.VelocidadActiva = false; Time.timeScale = 1f;
-            finalizadores.Add(() => { ModoDios.VelocidadActiva = vel; Time.timeScale = 1f; });
+            bool vel = ModoDios.VelocidadActiva; ModoDios.VelocidadActiva = false; SP.Core.RelojDeJuego.PedirEscala(1f);
+            finalizadores.Add(() => { ModoDios.VelocidadActiva = vel; SP.Core.RelojDeJuego.PedirEscala(1f); });
         }
 
         // La escuadra aliada (menos 'salvo') queda sin IA durante la toma; se restaura al terminar.
@@ -358,7 +358,7 @@ namespace SP.Core
         {
             Saltar(2); yield return Espera(2f);
             var pc = FindFirstObjectByType<PauseController>(FindObjectsInactive.Include); if (pc == null) { D("ajustes_dano_1280", "error", "sin PauseController"); yield break; }
-            finalizadores.Add(() => { try { if (pc != null) { pc.OnSettingsBackClicked(); if (pc.IsPaused) pc.OnContinueClicked(); } } catch (Exception) { } Screen.SetResolution(1600, 900, false); Time.timeScale = 1f; });
+            finalizadores.Add(() => { try { if (pc != null) { pc.OnSettingsBackClicked(); if (pc.IsPaused) pc.OnContinueClicked(); } } catch (Exception) { } Screen.SetResolution(1600, 900, false); SP.Core.RelojDeJuego.PedirEscala(1f); });
             var res = new[] { new Vector2Int(1280, 720), new Vector2Int(1600, 900), new Vector2Int(1920, 1080) }; var ids = new[] { "ajustes_dano_1280", "ajustes_dano_1600", "ajustes_dano_1920" };
             for (int i = 0; i < 3; i++)
             {
@@ -415,10 +415,10 @@ namespace SP.Core
                 var yoC = Yo(); if (yoC != null) { yoC.transform.position = EnMalla(d.plaza.position + new Vector3(0f, 0.5f, -6f)); Physics.SyncTransforms(); }
                 int kk = 0; foreach (var a in ActorRegistry.All) if (a != null && a.Team == TeamId.Player && a != yoC && a.gameObject.activeInHierarchy) { a.transform.position = EnMalla(d.plaza.position + new Vector3(-3f + 2f * (kk++ % 4), 0.5f, -9f)); ApoyoEnElPiso.Apoyar(a.transform); }
             }
-            finalizadores.Add(() => Time.timeScale = 1f);
+            finalizadores.Add(() => SP.Core.RelojDeJuego.PedirEscala(1f));
             // la escuadra quieta (no mata a los perros antes de medirlos) y el jugador invulnerable
             { var yoI = Yo(); CongelarAliados(yoI); if (yoI != null && yoI.Health != null) { bool inv0 = yoI.Health.Invulnerable; yoI.Health.Invulnerable = true; finalizadores.Add(() => { if (yoI != null) yoI.Health.Invulnerable = inv0; }); } }
-            Time.timeScale = 4f; float t0 = Time.realtimeSinceStartup;
+            SP.Core.RelojDeJuego.PedirEscala(4f); float t0 = Time.realtimeSinceStartup;
             var mins = new List<float>(); var pares = new HashSet<long>(); int cuadros = 0, bien = 0; float minGlobal = 1e9f; var buf = new List<PerroEnemigo>();
             while (Time.realtimeSinceStartup - t0 < 30f)
             {
@@ -436,7 +436,7 @@ namespace SP.Core
                 }
                 yield return null;
             }
-            Time.timeScale = 1f;
+            SP.Core.RelojDeJuego.PedirEscala(1f);
             mins.Sort(); float p01 = mins.Count > 0 ? mins[Mathf.Clamp((int)(mins.Count * 0.01f), 0, mins.Count - 1)] : -1f;
             int perros = 0, vivos = 0, escuderos = 0, pesados = 0, refuerzos = 0;
             foreach (var a in ActorRegistry.All) if (a != null && a.Team == TeamId.Enemy && a.name.StartsWith("Refuerzo_Ciudad_")) refuerzos++;

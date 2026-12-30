@@ -131,11 +131,24 @@ namespace SP.Presentation
             var todos = ActorRegistry.All;
             float latido = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
 
+            // Con varios caidos el texto va solo en el mas cercano (los demas, la cruz); en vista tactica, ninguno; con la tienda abierta, nada.
+            bool tactica = drv != null && drv.Rig != null && drv.Rig.Mode == SP.CameraSystem.ControlMode.Rts;
+            bool tienda = SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;
+            Soldier cercano = null; float mejor = float.MaxValue;
+            if (yo != null)
+                for (int i = 0; i < todos.Count; i++)
+                {
+                    var c = todos[i];
+                    if (c == null || c == yo || c.Team != TeamId.Player || !SP.Player.Reanimacion.EstaCaido(c)) continue;
+                    float dc = (c.transform.position - yo.transform.position).sqrMagnitude;
+                    if (dc < mejor) { mejor = dc; cercano = c; }
+                }
+
             for (int i = 0; i < todos.Count; i++)
             {
                 var s = todos[i];
                 if (s == null || s.Team != TeamId.Player || s.Role == RoleType.Civilian || s.Health == null) continue;
-                bool caido = !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+                bool caido = SP.Player.Reanimacion.EstaCaido(s);
                 if (!caido) { avisados.Remove(s); continue; }
 
                 if (!avisados.Contains(s))
@@ -147,7 +160,7 @@ namespace SP.Presentation
                     SesionLog.Evento($"{s.DisplayName} CAIDO: necesita reanimacion");
                 }
                 if (!marcas.TryGetValue(s, out var m) || m.raiz == null) { m = Crear(s); marcas[s] = m; }
-                if (cam == null || s == yo) { m.raiz.gameObject.SetActive(false); continue; }   // al propio caido lo maneja la camara de muerte
+                if (cam == null || s == yo || tienda) { m.raiz.gameObject.SetActive(false); continue; }   // al propio caido lo maneja la camara de muerte
 
                 // Ronda 13 (T5): mientras el jugador mantiene [E] sobre ESTE caido, su marca se oculta: queda solo el engranaje radial de la mira.
                 if (yo != null && SP.Player.AccionesEnCurso.De(yo, out var accionMia) && AccionesEnCursoView.EsRevivirDelLider(accionMia) && accionMia.Objetivo == s.transform)
@@ -188,14 +201,16 @@ namespace SP.Presentation
                 string nombre = s.DisplayName.Replace("Soldado_", "").Replace("_", " ").ToUpperInvariant();
                 string quienReanima = SP.Player.PedidoDeCuracion.Reanimando && SP.Player.PedidoDeCuracion.Herido == s && SP.Player.PedidoDeCuracion.Enfermero != null
                     ? "REANIMANDO " + Mathf.RoundToInt(SP.Player.PedidoDeCuracion.ProgresoDeReanimar * 100f) + "%" : "REANIMAR";
-                m.texto.text = $"{nombre} · {quienReanima} · {Mathf.RoundToInt(d)} m";
+                m.texto.text = $"{nombre} · {quienReanima} · {Mathf.RoundToInt(d)} m" + (s.RestoDeCaida >= 0f ? $" · {Mathf.CeilToInt(s.RestoDeCaida)} s" : "");
+                bool conTexto = !tactica && (cercano == null || s == cercano);
+                m.texto.enabled = conTexto; m.fondo.enabled = conTexto;
             }
 
             borrar.Clear();
             foreach (var kv in marcas)
             {
                 var s = kv.Key;
-                bool sigue = s != null && s.Health != null && !s.Health.IsAlive && s.gameObject.activeInHierarchy;
+                bool sigue = SP.Player.Reanimacion.EstaCaido(s);
                 if (!sigue) borrar.Add(s);
             }
             foreach (var s in borrar) { if (marcas[s].raiz != null) Destroy(marcas[s].raiz.gameObject); marcas.Remove(s); }

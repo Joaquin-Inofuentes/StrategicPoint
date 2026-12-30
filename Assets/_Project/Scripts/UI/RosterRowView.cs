@@ -64,7 +64,7 @@ namespace SP.UI
 
         void Awake()
         {
-            if (label != null) label.horizontalOverflow = HorizontalWrapMode.Overflow;   // Ronda 11: 2 renglones fijos, sin wrap que empuje texto sobre la barra
+            if (label != null) { label.horizontalOverflow = HorizontalWrapMode.Overflow; label.verticalOverflow = VerticalWrapMode.Overflow; }   // Ronda 11: 2 renglones fijos, sin wrap que empuje texto sobre la barra
 
             // BUG REAL: GameplaySceneBootstrap.Start() repara (SpriteBlanco)
             // las Image Filled sin sprite UNA SOLA VEZ al arrancar la escena
@@ -357,13 +357,13 @@ namespace SP.UI
 
             if (!alive)
             {
-                label.text = "<size=10><color=#6f7278>CAIDO</color></size>";
+                label.text = "<size=14><color=#c9a0a0>CAIDO</color></size>";
                 label.color = DeadTextColor;
                 return;
             }
 
             var hp = Soldier.Health;
-            label.text = hp != null ? (EsMilicia ? $"<size=12>{hp.Current}</size>\n<size=9><color=#9fe3a0>MILICIA</color></size>" : $"<size=12>{hp.Current}</size>") : "";
+            label.text = hp != null ? (EsMilicia ? $"<size=17>{hp.Current}</size>\n<size=12><color=#9fe3a0>MILICIA</color></size>" : $"<size=18>{hp.Current}</size>") : "";
             label.color = Color.white;
         }
 

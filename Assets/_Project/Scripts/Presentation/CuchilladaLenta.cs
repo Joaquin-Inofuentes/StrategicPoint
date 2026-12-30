@@ -6,12 +6,12 @@ namespace SP.Presentation
 {
     // Bug #274: "al dar una cuchillada el tiempo se relentiza y se escucha un desgarro, un buen efecto sonoro; mata de una cuchillada de [F];
     // por 1 segundo se relentiza la escena y luego vuelve a la realidad con un fiush y el logro de ganar".
-    // Solo cuando la cuchillada del jugador MATA. La escena corre a ~15 % durante 1 s real, suena el desgarro al empezar, y al volver a la
+    // Solo cuando la cuchillada del jugador MATA. La escena corre a ~25 % durante 0,55 s reales, suena el desgarro al empezar, y al volver a la
     // velocidad normal un barrido (fiush) y el sonido de logro con su cartel.
     public sealed class CuchilladaLenta : MonoBehaviour
     {
-        public const float Escala = 0.15f;
-        public const float SegundosReales = 1.0f;
+        public const float Escala = 0.25f;   // MDA: antes 0,15
+        public const float SegundosReales = 0.55f;   // MDA: antes 1 s
 
         public static bool Activa { get; private set; }
         // Ronda 13 (D3): la camara lenta de cada baja con cuchillo tiene enfriamiento de 20 s (tiempo real).
@@ -46,7 +46,7 @@ namespace SP.Presentation
         {
             Activa = true;
             float previa = Time.timeScale;
-            Time.timeScale = Escala;
+            SP.Core.RelojDeJuego.PedirEscala(Escala);
             AudioDirector.PlayAt(SfxKind.KnifeHit, donde, 1f, 0.55f);   // el desgarro: el golpe de cuchillo grave y lento
             GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Explosion), 0.18f * AudioDirector.GainFor(SfxChannel.Sfx), 0.5f, "Desgarro");
             yield return new WaitForSecondsRealtime(SegundosReales);
@@ -63,7 +63,7 @@ namespace SP.Presentation
         {
             if (!Activa) return;
             Activa = false;
-            if (Mathf.Approximately(Time.timeScale, Escala)) Time.timeScale = 1f;   // el vigilante del modo dios lo vuelve a x2 si corresponde
+            if (Mathf.Approximately(Time.timeScale, Escala)) SP.Core.RelojDeJuego.PedirEscala(1f);   // el vigilante del modo dios lo vuelve a x2 si corresponde
         }
 
         void OnDisable() { Terminar(); }

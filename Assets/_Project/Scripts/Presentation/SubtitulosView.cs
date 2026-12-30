@@ -60,7 +60,7 @@ namespace SP.Presentation
             var cs = go.GetComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = new Vector2(1280f, 720f);
-            cs.matchWidthOrHeight = 0.5f;
+            SP.UI.UiKit.EscaladoSeguro(cs);
 
             var caja = new GameObject("Caja", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             caja.transform.SetParent(go.transform, false);

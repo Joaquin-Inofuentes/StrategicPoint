@@ -74,6 +74,9 @@ namespace SP.Tutorial
             e.teclado = InputSystem.AddDevice<Keyboard>("TutorialAutoKb");
             e.raton = InputSystem.AddDevice<Mouse>("TutorialAutoMouse");
             virtuales.Add(e.teclado); virtuales.Add(e.raton);
+            // Si IgnorarHumano ya estaba puesto, AlCambiarDispositivo los apago al agregarlos (aun no figuraban como virtuales).
+            if (!e.teclado.enabled) InputSystem.EnableDevice(e.teclado);
+            if (!e.raton.enabled) InputSystem.EnableDevice(e.raton);
             e.teclado.MakeCurrent(); e.raton.MakeCurrent();
             Actual = e;
             return e;

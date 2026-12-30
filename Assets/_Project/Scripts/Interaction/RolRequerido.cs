@@ -49,6 +49,24 @@ namespace SP.Interaction
             return mejor;
         }
 
+        // Cumple el que tiene el oficio. Si el ultimo de la escuadra que lo tenia murio de verdad, lo hace cualquiera: sin esto, perder al asalto
+        // dejaba la mision sin salida.
+        public static bool Cumple(Soldier s, RoleType rol) => s != null && (s.Role == rol || Vacante(rol));
+
+        public static bool Vacante(RoleType rol)
+        {
+            bool hubo = false;
+            var todos = ActorRegistry.All;
+            for (int i = 0; i < todos.Count; i++)
+            {
+                var s = todos[i];
+                if (s == null || s.Team != TeamId.Player || s.Role != rol || s.Health == null) continue;
+                if (s.Health.MuerteDefinitiva) hubo = true;
+                else return false;   // vivo o todavia auxiliable
+            }
+            return hubo;
+        }
+
         // "Soldado_2_Kes" -> "KES" (los nombres de la escena traen el prefijo del objeto).
         public static string NombreCorto(Soldier s)
         {

@@ -23,7 +23,8 @@ namespace SP.EditorTools
             Check("I1/#84: la caja de suministros (botiquin) lanza particulas al recogerla", FuenteH1("Player/CajaDeSuministros.cs").Contains("SparkleBurstFx.Spawn"));
             // #85: x1,5 de velocidad en TODOS los vehiculos y x2 de dano del canon del jugador contra vehiculos.
             Check($"I1/#85: multiplicador de velocidad de los vehiculos = {SP.Vehicles.VehicleMotor.MultiplicadorDeVelocidad:0.0}", Mathf.Approximately(SP.Vehicles.VehicleMotor.MultiplicadorDeVelocidad, 1.5f));
-            Check("I1/#85: el canon del jugador hace el doble de dano a vehiculos", Regex.IsMatch(FuenteH1("Vehicles/TurretWeapon.cs"), @"multiplicadorVsVehiculo:\s*team == SP\.Combat\.TeamId\.Player \? 2f : 1f"));
+            Check("I1/#85: el canon del jugador hace el doble de dano a vehiculos", Regex.IsMatch(FuenteH1("Vehicles/TurretWeapon.cs"), @"multiplicadorVsVehiculo:\s*SP\.Combat\.Bandos\.ConVentaja\(team\) \? 2f : 1f")
+                && SP.Combat.Bandos.ConVentaja(SP.Combat.TeamId.Player) && !SP.Combat.Bandos.ConVentaja(SP.Combat.TeamId.Enemy));   // en RTS y bandera no lo tiene nadie: COH-RTS-07
             // #86: un solo [F] derriba un obstaculo destructible (cuchillo).
             string wh = FuenteH1("Combat/WeaponHolder.cs");
             Check("I1/#86: el cuchillo derriba obstaculos destructibles de un golpe (Demoler) y respeta lo indestructible por diseno", wh.Contains("BuscarObstaculoDeCuchillo()") && wh.Contains("obstaculo.Demoler(") && wh.Contains("DestructibilidadDelNivel.PorDiseno(c) != null"));

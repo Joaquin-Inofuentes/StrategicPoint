@@ -53,7 +53,7 @@ namespace SP.Operacion
                 return yo.Weapon.CurrentWeaponKind == WeaponKind.Rocket ? null : $"VEHICULOS ENEMIGOS · TECLA [{slot + 1}] = LANZACOHETES: UN COHETE LOS DESTRUYE";
             foreach (var s in Escuadra())
                 if (s != yo && s.Weapon != null && s.Weapon.Loadout.Contains(WeaponKind.Rocket))
-                    return $"VEHICULOS ENEMIGOS · EL {s.ClassName} ({s.DisplayName}) TIENE LANZACOHETES: POSEELO Y USA LA TECLA [{s.Weapon.Loadout.IndexOf(WeaponKind.Rocket) + 1}]";
+                    return $"VEHICULOS ENEMIGOS · EL {s.ClassName} ({s.DisplayName}) TIENE LANZACOHETES: POSEELO Y USÁ LA TECLA [{s.Weapon.Loadout.IndexOf(WeaponKind.Rocket) + 1}]";
             return null;
         }
 
@@ -92,6 +92,7 @@ namespace SP.Operacion
             Soldier conductor = null;
             foreach (var s in otros) if (s.Role == RoleType.Flanker) { conductor = s; break; }
             if (conductor == null) foreach (var s in otros) if (s.Role == RoleType.Medic) { conductor = s; break; }
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(conductor)) conductor = otros.Find(s => !SP.Red.CampanaEnRed.EsDeOtroJugador(s));   // la ruta la maneja la maquina: en red, no al que lleva otra persona
             if (conductor == null && otros.Count > 0) conductor = otros[0];
             if (conductor != null)
             {
@@ -135,7 +136,7 @@ namespace SP.Operacion
             PotenciarCanon();
             tanque.QuitarMetralleta(true);
             if (baliza != null) { baliza.Quitar(); baliza = null; }
-            Aviso("A BORDO · TRAYECTO DE " + Mathf.RoundToInt(segundosDeTrayecto) + " s\nDESTRUI A LOS AUTOS CON EL CANON");
+            Aviso("A BORDO\nDESTRUÍ LOS AUTOS CON EL CAÑÓN");
             StartCoroutine(DespejarRutaPorLotes());   // #373: por lotes, sin tiron al subir
             EmitirOrdenDeRuta();
             OrdenarAtaqueAlTanque();   // R19 (E4)

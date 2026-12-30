@@ -1,0 +1,88 @@
+# 411_2_anfitrion_photon · 2026-12-28T12:17:40Z · código 7f3bbf6a
+
+== anfitrion
+OK
+12:15:54.825 OK    entraron 2 de 2 (4.1 s) 
+12:16:03.609 OK    la mision arranca: SC_Dominio
+12:16:03.611 OK    el invitado 1 maneja a Soldado_2_Kes
+12:16:43.602 MUNDO 23 cuerpos: 3 propios, 0 enemigos, 0 vehiculos, 0 civiles, 20 animales, 6.0 KB por segundo sin contar la envoltura
+12:16:43.602 OK    el soldado del invitado se movio en el anfitrion: 46.0 m
+12:16:43.602 TIROS del invitado aceptados 6, rechazados 0, correcciones de lugar 0
+12:16:43.602 OK    dano hecho por el invitado, contado en el anfitrion: 140, bajas 2
+12:16:46.855 OK    ordenes del invitado cumplidas en el anfitrion: 2
+12:16:49.110 compra pedida: Asalto Ok
+12:16:49.113 OK    la compra del invitado llego a la tienda del anfitrion
+12:16:52.489 el invitado subio a Tanque_P_1 de Driver
+12:17:11.766 OK    el invitado subio al vehiculo
+12:17:11.766 OK    el vehiculo que manejo el invitado avanzo 29.6 m en el anfitrion
+12:17:11.766 OK    canonazos del invitado: 3
+12:17:12.770 OK    el invitado se bajo y el vehiculo quedo libre
+12:17:12.770 OLA 2, superadas 2, bajas 26, creados 26
+12:17:12.770 OK    las olas corren
+12:17:12.774 CAIDA de Soldado_2_Kes
+12:17:15.437 OK    tras caer, el invitado maneja a Soldado_1_Vega
+12:17:19.950 OK    el invitado reanimo a Soldado_2_Kes
+12:17:19.950 OBJETIVO HORDA/ola: OLA 3 EN 6 S
+12:17:22.974 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+12:17:32.137 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Dominio
+12:17:40.148 SALE el anfitrion
+12:17:40.150 RENDIMIENTO cuadro mediana 16.7 ms, p95 19.6 ms, peor 258 ms, cuadros 5380
+12:17:40.150 OK    sin excepciones (0)
+
+== cliente1
+OK
+12:15:55.057 OK    entra a la sala con el codigo 
+12:16:06.950 OK    la mision arranca: SC_Dominio
+12:16:06.952 manejo a Soldado_2_Kes (puesto 1)
+12:16:09.639 OK    llame a la ola (faltaban 17 s)
+12:16:09.659 OK    veo infectados: Salado, vida 60, OLA 1 · QUEDAN 11
+12:16:45.830 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.5 m (1 pedidas)
+12:16:45.830 OK    el aliado obedecio la orden del invitado
+12:16:48.885 TABLERO 48 a 0, banderas 1 y 0, creditos 1440, estados recibidos 180
+12:16:48.886 OK    marcador y creditos llegan al invitado
+12:16:48.888 OK    el invitado compra un soldado de asalto
+12:16:52.265 pido subir a Tanque_P_1 a 3.5 m
+12:16:52.796 OK    voy al volante
+12:17:01.843 OK    manejo: 29.6 m
+12:17:06.135 OK    paso al canon
+12:17:09.760 OK    tiro con el canon: 3 (recarga 0.20 de 0.3 s, balas si, destruido False, asiento Gunner)
+12:17:11.749 OK    me baje y sigo a pie
+12:17:11.749 OBJETIVO recibido: OLA 3 EN 15 S
+12:17:12.165 OBJETIVO recibido: OLA 3 EN 14 S
+12:17:12.975 veo caer a Soldado_2_Kes
+12:17:12.975 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+12:17:13.185 OBJETIVO recibido: OLA 3 EN 13 S
+12:17:14.173 OBJETIVO recibido: OLA 3 EN 12 S
+12:17:14.991 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+12:17:15.174 OBJETIVO recibido: OLA 3 EN 11 S
+12:17:15.225 sigo jugando con Soldado_1_Vega
+12:17:16.175 OBJETIVO recibido: OLA 3 EN 10 S
+12:17:17.176 OBJETIVO recibido: OLA 3 EN 9 S
+12:17:18.165 OBJETIVO recibido: OLA 3 EN 8 S
+12:17:19.203 OBJETIVO recibido: OLA 3 EN 7 S
+12:17:19.666 pido reanimar a Soldado_2_Kes
+12:17:20.235 OBJETIVO recibido: OLA 3 EN 6 S
+12:17:21.367 OBJETIVO recibido: OLA 3 EN 5 S
+12:17:22.319 OBJETIVO recibido: OLA 3 EN 4 S
+12:17:23.201 VICTORIA recibida, pantalla visible: True
+12:17:32.408 sigo al anfitrion a SC_Dominio, manejo a Soldado_1_Vega
+12:17:32.416 OBJETIVO recibido: OLA 1 EN 24 S
+12:17:32.913 OBJETIVO recibido: OLA 1 EN 23 S
+12:17:33.915 OBJETIVO recibido: OLA 1 EN 22 S
+12:17:34.915 OBJETIVO recibido: OLA 1 EN 21 S
+12:17:35.902 OBJETIVO recibido: OLA 1 EN 20 S
+12:17:36.905 OBJETIVO recibido: OLA 1 EN 19 S
+12:17:37.889 OBJETIVO recibido: OLA 1 EN 18 S
+12:17:38.890 OBJETIVO recibido: OLA 1 EN 17 S
+12:17:39.877 OBJETIVO recibido: OLA 1 EN 16 S
+12:17:40.461 OK    vio su caida
+12:17:40.461 OK    siguio jugando despues de caer
+12:17:40.461 OK    recibio la victoria
+12:17:40.461 OK    siguio la recarga
+12:17:40.461 OK    recibio objetivos: 21
+12:17:41.518 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+12:17:41.520 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.3 ms, peor 3879 ms, cuadros 5023
+12:17:41.520 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 15020 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.20 m, peor 20.3 m, vida distinta 0.18 % de 24183, cuerpos que faltan (mediana/max) 0/1

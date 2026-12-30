@@ -199,6 +199,7 @@ namespace DaVinci.VFXFinal.Tests.Game.EditMode
             new object[] { typeof(MissionTrack), "Operation", 0 },
             new object[] { typeof(MissionTrack), "Village", 1 },
             new object[] { typeof(MissionTrack), "Tutorial", 2 },
+            new object[] { typeof(MissionTrack), "Campaign", 3 },
             new object[] { typeof(PhaseOutcome), "InProgress", 0 },
             new object[] { typeof(PhaseOutcome), "Victory", 1 },
             new object[] { typeof(PhaseOutcome), "Defeat", 2 },

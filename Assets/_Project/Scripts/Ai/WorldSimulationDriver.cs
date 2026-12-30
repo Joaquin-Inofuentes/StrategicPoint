@@ -111,8 +111,15 @@ namespace SP.Ai
             var camPos = cam != null ? cam.transform.position : Vector3.zero;
             float lod2 = DistanciaLod * DistanciaLod;
             int saltados = 0;
-            foreach (var s in ActorRegistry.All)
+            // Bandos iguales (RTS, bandera): cada paso sortea el sentido del recorrido (alternarlo dejaba siempre al mismo en el paso del primer tiro). En un solo sentido piensa y tira primero
+            // siempre el que nacio antes, y ganaba 11 de 12 duelos entre tropas identicas.
+            bool alReves = SP.Combat.Projectile.BandosIguales && Random.value < 0.5f;
+            var todos = ActorRegistry.All;
+            for (int k = 0, total = todos.Count; k < total; k++)
             {
+                int cual = alReves ? total - 1 - k : k;
+                if (cual >= todos.Count) continue;
+                var s = todos[cual];
                 if (s == null || !s.gameObject.activeInHierarchy) continue;
                 float dtSoldado = dt;
                 if (cam != null)
@@ -133,6 +140,8 @@ namespace SP.Ai
                 // juego real.
                 s.Health?.Tick(dtSoldado);
             }
+            SP.Simulacion.SimulacionTotal.Tick(dt);
+            SP.Tropa.Tipos.ObrasDeTropa.Tick(dt);   // tipos especializados y lo que dejan en el campo
             LastSoldadosSaltadosPorLod = saltados;
             LastAiWeaponMs = profileWatch.Elapsed.TotalMilliseconds;
 
@@ -140,10 +149,13 @@ namespace SP.Ai
             // Va aca y no en un Update propio porque este es el unico
             // camino de simulacion que corren por igual el juego y la
             // suite: un Update aparte quedaria sin cobertura.
-            SP.Player.PedidoDeCuracion.Tick(dt);
+            bool manda = SP.Red.Sesion.TengoAutoridad;   // en red estas decisiones son del anfitrion
+            if (manda) SP.Player.PedidoDeCuracion.Tick(dt);
             // A5: rescate automatico cuando muere el jugador. Mismo camino
             // de simulacion por el mismo motivo.
-            SP.Player.RescateAutomatico.Tick(dt);
+            if (manda) SP.Player.RescateAutomatico.Tick(dt);
+            // Caido 10 s y despues muerte definitiva, en todo modo que no lleve su propia cuenta. Antes de EstadoDePartida: decide con los muertos al dia.
+            SP.Tropa.CaidasDeCampana.Tick(dt);
             // Ronda 11: derrota / recuperacion en calma de la escuadra completa (siempre evaluada, no una sola vez).
             SP.Mision.EstadoDePartida.Tick(dt);
             // G1: cuenta regresiva de los barriles encendidos hasta que
@@ -159,16 +171,22 @@ namespace SP.Ai
 
             profileWatch.Restart();
             var vehicleBrains = WorldSystemsRegistry.VehicleBrains;
-            for (int i = 0; i < vehicleBrains.Count; i++)
-                if (vehicleBrains[i] != null) vehicleBrains[i].Tick(dt);
+            for (int i = 0; manda && i < vehicleBrains.Count; i++)
+            {
+                var cerebro = vehicleBrains[alReves ? vehicleBrains.Count - 1 - i : i];
+                if (cerebro != null) cerebro.Tick(dt);
+            }
 
             var turrets = WorldSystemsRegistry.TurretWeapons;
             for (int i = 0; i < turrets.Count; i++)
                 if (turrets[i] != null) turrets[i].Tick(dt);
 
             var turretAis = WorldSystemsRegistry.TurretAis;
-            for (int i = 0; i < turretAis.Count; i++)
-                if (turretAis[i] != null) turretAis[i].Tick(dt);
+            for (int i = 0; manda && i < turretAis.Count; i++)
+            {
+                var torreta = turretAis[alReves ? turretAis.Count - 1 - i : i];
+                if (torreta != null) torreta.Tick(dt);
+            }
             LastVehicleMs = profileWatch.Elapsed.TotalMilliseconds;
         }
     }

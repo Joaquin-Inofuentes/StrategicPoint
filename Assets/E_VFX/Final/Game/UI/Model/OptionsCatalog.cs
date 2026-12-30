@@ -73,7 +73,7 @@ namespace DaVinci.VFXFinal.Game.UI
 
         private static List<OptionRow> Effects()
         {
-            var rows = new List<OptionRow>(EffectRoster.Count + 12)
+            var rows = new List<OptionRow>(EffectRoster.Count + 32)
             {
                 OptionRow.Action(OptionRowIds.EffectsResetAll, "Todos al 100 % y encendidos", "Los 49 efectos vuelven a su diseño."),
             };
@@ -92,13 +92,21 @@ namespace DaVinci.VFXFinal.Game.UI
                 rows.Add(OptionRow.Effect(entry));
             }
 
-            rows.Add(OptionRow.Header("fx.h.cursada", "Efectos de cursada (puestos nevados)"));
+            rows.Add(OptionRow.Header("fx.h.cursada", "Efectos de cursada en el campo"));
             for (int i = 0; i < CursadaSwitches.Count; i++)
             {
                 string code = CursadaSwitches.Code(i);
                 rows.Add(OptionRow.Toggle(OptionRowIds.Cursada(code), CursadaSwitches.Name(i), code));
             }
 
+            rows.Add(OptionRow.Header("fx.h.campo", "Campo de batalla"));
+            for (int i = 0; i < CampoSwitches.Count; i++)
+            {
+                rows.Add(OptionRow.Toggle(OptionRowIds.Campo(i), CampoSwitches.Name(i), string.Empty));
+            }
+
+            rows.Add(OptionRow.Slider(OptionRowIds.CampoIntensity, "Intensidad del campo de batalla", string.Empty,
+                0f, 1f, 0.05f, SliderFormat.Percent));
             return rows;
         }
 

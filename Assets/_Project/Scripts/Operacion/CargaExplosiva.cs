@@ -93,6 +93,11 @@ namespace SP.Operacion
         MaterialPropertyBlock mpbLed, mpbCaja;
         float proximoBip, reintento;
         bool asignadoTrabajando;
+        // Video n2: el jugador parado sobre la carga le tapaba el paso al Asalto, que seguia "yendo" a 2,85 m sin avanzar y nunca plantaba.
+        public const float SegundosSinAvanzar = 1.5f;
+        Vector3 anclaDelAsignado; float quietoDesde;
+        // El aliado enviado que no entra en el radio (otro soldado, o vos, ocupa el lugar) se frena a ~2,7 m: desde ahi tambien coloca.
+        public const float MargenDelAliado = 1f;
 
         static Soldier Poseido()
         {
@@ -131,7 +136,7 @@ namespace SP.Operacion
         public Transform Raiz => transform;
         bool IOrdenableAAliados.Completo => EstaPlantada;
 
-        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && s.Role == rol;
+        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && RolRequerido.Cumple(s, rol);
 
         public Soldier ElegirOperador(IList<Soldier> candidatos)
         {
@@ -162,10 +167,11 @@ namespace SP.Operacion
             if (EstaPlantada || !Habilitado) { motivo = "YA ESTA HECHO"; return false; }
             if (s == null || s.Health == null || !s.Health.IsAlive) { motivo = "NO DISPONIBLE"; return false; }
             if (!PuedeOperar(s)) { motivo = $"SOLO EL {QuienDebe} PUEDE"; return false; }
-            if (OrderService.LoManejaElJugador(s)) { motivo = "VOS SOS EL INDICADO: ACERCATE Y MANTEN [E]"; return false; }
+            if (OrderService.LoManejaElJugador(s)) { motivo = "VOS SOS EL INDICADO: ACERCATE Y MANTENÉ [E]"; return false; }
             SoltarAsignado();
             Asignado = s;
             asignadoTrabajando = false;
+            anclaDelAsignado = s.transform.position; quietoDesde = Time.time;
             reintento = Time.time + 1.5f;
             OrderService.IssueMoveOrder(s, PuntoDeTrabajo(s));
             AlertQueue.Push($"{s.DisplayName.ToUpperInvariant()} VA A COLOCAR LA {Titulo}", AlertPriority.Media, 2f);
@@ -211,8 +217,9 @@ namespace SP.Operacion
                 else
                 {
                     sosteniendo = OperacionTerminal.EMantenida();
+                    UiDeInteraccion.MarcarObjetivo();
                     if (sosteniendo) UiDeInteraccion.Marcar();
-                    UltimoMensaje = $"MANTEN [E] PARA COLOCAR LA {Titulo} · {Mathf.RoundToInt(Progreso01 * 100f)} %";
+                    UltimoMensaje = $"MANTENÉ [E] PARA COLOCAR LA {Titulo} · {Mathf.RoundToInt(Progreso01 * 100f)} %";
                     if (hud != null) hud.Prompt(UltimoMensaje, Progreso01);
                     if (sosteniendo) AccionesEnCurso.Reportar(yo, "DETONANDO", transform.position, Progreso01, (1f - Progreso01) * duracion, transform);
                 }
@@ -230,13 +237,15 @@ namespace SP.Operacion
             if (s.Health == null || !s.Health.IsAlive)
             {
                 SoltarAsignado();
-                if (hud != null) hud.Aviso($"{Titulo}: EL ALIADO CAYO · VOLVE A MANDAR AL {QuienDebe} CON [Q]", 3f);
+                if (hud != null) hud.Aviso($"{Titulo}: EL ALIADO CAYO · VOLVÉ A MANDAR AL {QuienDebe} CON [Q]", 3f);
                 return;
             }
             if (OrderService.LoManejaElJugador(s)) { SoltarAsignado(); return; }   // el jugador lo tomo: coloca el con [E]
 
             float d = Distancia(s);
-            if (d <= radio)
+            if ((s.transform.position - anclaDelAsignado).sqrMagnitude > 0.09f) { anclaDelAsignado = s.transform.position; quietoDesde = Time.time; }
+            bool frenado = asignadoTrabajando || s.Brain == null || s.Brain.State != SP.Ai.AiState.MovingToOrder || Time.time - quietoDesde >= SegundosSinAvanzar;
+            if (d <= radio || (frenado && d <= radio + MargenDelAliado))
             {
                 if (!asignadoTrabajando)
                 {
@@ -270,7 +279,7 @@ namespace SP.Operacion
             // R14 (#23): cerca y con [E], pero no es el Asalto: la carga solo la coloca el Asalto.
             if (d <= radio)
             {
-                if (yo.Role != RoleType.Assault && Situacion == Estado.Intacta)
+                if (!PuedeOperar(yo) && Situacion == Estado.Intacta)
                 {
                     string m2 = "DEBE SER EL ASALTO: SOLO EL ASALTO COLOCA LA CARGA";
                     if (hud != null) hud.Aviso(m2, 1.8f); else AlertQueue.Push(m2, AlertPriority.Media, 1.8f);
@@ -406,7 +415,7 @@ namespace SP.Operacion
             AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
             ImpactFx.SpawnExplosion(centro, 7f, true);
             ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(1f, 0.75f, 0.4f), RadioDeExplosion, 0.9f);
-            Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player);
+            Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
 
             // 2) el bunker colapsa: sus muros (ObstacleMarker) se parten en trozos con fisica; lo demas (parapetos, rotulos) se apaga.
             if (bunker != null)

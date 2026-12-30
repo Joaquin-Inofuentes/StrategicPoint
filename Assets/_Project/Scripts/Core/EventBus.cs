@@ -21,6 +21,7 @@ namespace SP.Core
         // se cuenta la cantidad de suscriptores al (des)suscribirse, y el
         // caso comun (un solo suscriptor, la mayoria de los eventos de UI)
         // invoca directo sin asignar nada.
+        readonly Dictionary<Type, (Delegate De, Delegate[] Lista)> listas = new Dictionary<Type, (Delegate, Delegate[])>();
         readonly Dictionary<Type, int> subscriberCounts = new Dictionary<Type, int>();
 
         public IDisposable Subscribe<T>(Action<T> handler)
@@ -73,7 +74,11 @@ namespace SP.Core
                 return;
             }
 
-            var lista = action.GetInvocationList();
+            // GetInvocationList tambien pedia memoria en cada evento con varios suscriptores: la lista se guarda
+            // mientras el delegado sea el mismo (Combine y Remove devuelven uno nuevo).
+            if (!listas.TryGetValue(type, out var guardada) || !ReferenceEquals(guardada.De, existing))
+                listas[type] = guardada = (existing, action.GetInvocationList());
+            var lista = guardada.Lista;
             for (int i = 0; i < lista.Length; i++)
             {
                 try

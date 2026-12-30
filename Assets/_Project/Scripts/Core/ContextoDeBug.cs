@@ -29,15 +29,17 @@ namespace SP.Core
         public static float FrameMsMax5s { get { int n = Mathf.Min(nDts, MuestrasDeFrame); float m = 0f; for (int i = 0; i < n; i++) m = Mathf.Max(m, dts[i]); return m * 1000f; } }
         public static int Errores { get { lock (cerrojo) return errores; } }
 
+        static Vigilante vigilante;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { nDts = iDts = nPos = iPos = 0; errores = 0; ultimoError = ""; bugsEnLaSesion = 0; proximaPos = 0f; OrigenDePartida = "nueva"; sello = null; }
+        static void Reiniciar() { vigilante = null; nDts = iDts = nPos = iPos = 0; errores = 0; ultimoError = ""; bugsEnLaSesion = 0; proximaPos = 0f; OrigenDePartida = "nueva"; sello = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Iniciar()
         {
             Application.logMessageReceivedThreaded -= AlLog; Application.logMessageReceivedThreaded += AlLog;
-            if (UnityEngine.Object.FindFirstObjectByType<Vigilante>() != null) return;
-            var go = new GameObject("ContextoDeBug") { hideFlags = HideFlags.DontSave }; UnityEngine.Object.DontDestroyOnLoad(go); go.AddComponent<Vigilante>();
+            if (vigilante != null) return;
+            var go = new GameObject("ContextoDeBug") { hideFlags = HideFlags.DontSave }; UnityEngine.Object.DontDestroyOnLoad(go); vigilante = go.AddComponent<Vigilante>();
         }
 
         static void AlLog(string texto, string pila, LogType tipo)
@@ -169,7 +171,7 @@ namespace SP.Core
                     var c = bufCol[i]; if (c == null) continue;
                     var raiz = c.transform; if (raiz.IsChildOf(yo.transform) || (v != null && raiz.IsChildOf(v.transform))) continue;
                     if (c is TerrainCollider) continue;
-                    float d = Vector3.Distance(c.ClosestPoint(centro), centro);
+                    float d = Vector3.Distance(c.PuntoMasCercano(centro), centro);
                     cerca.Add((d, $"{c.name}({LayerMask.LayerToName(c.gameObject.layer)}) {d:0.0}m"));
                 }
                 cerca.Sort((a, b) => a.d.CompareTo(b.d));

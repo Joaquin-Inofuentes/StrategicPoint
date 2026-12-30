@@ -61,6 +61,9 @@ namespace DaVinci.VFXFinal.Config.View
         [Min(0.1f)] public float BurstSeconds = 0.6f;
 
         [Header("Cartel")]
+        [Tooltip("Falso cuando el juego ya anuncia la racha con su cartel: queda sólo la estela.")]
+        public bool ShowBanner = true;
+
         [Tooltip("Texto para 2 bajas.")]
         public string DoubleText = "DOBLE BAJA";
 

@@ -1,4 +1,4 @@
-// VFXFinal · WP-28 · efectos de cursada (U-03) · transparente: parabrisas con nieve y limpiaparabrisas (Cristal)
+// VFXFinal · WP-28 · efectos de cursada (U-03) · transparente: parabrisas con lluvia y polvo, y limpiaparabrisas (Cristal)
 using UnityEngine;
 
 namespace DaVinci.VFXFinal.Cursada.View
@@ -19,20 +19,21 @@ namespace DaVinci.VFXFinal.Cursada.View
         private Camera _main;
         private int _mainMask;
 
-        public static CursadaWindshieldRig Create(Camera main, Material glass, Material wiperMask, Vector3 position, Quaternion rotation, int layer)
+        public static CursadaWindshieldRig Create(Camera main, Material glass, Material wiperMask, Vector3 position, Quaternion rotation, int layer, float scale = 1f)
         {
             var go = new GameObject("VFXF_Cursada_Parabrisas");
             go.transform.SetPositionAndRotation(position, rotation);
+            go.transform.localScale = Vector3.one * scale;
             var rig = go.AddComponent<CursadaWindshieldRig>();
             rig._main = main;
             rig._mainMask = CursadaLayers.Hide(main, layer);
-            rig.Setup(glass, wiperMask, layer);
+            rig.Setup(glass, wiperMask, layer, scale);
             return rig;
         }
 
-        private void Setup(Material glass, Material wiperMask, int layer)
+        private void Setup(Material glass, Material wiperMask, int layer, float scale)
         {
-            _clear = new RenderTexture(512, 512, 0, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_ParabrisasRT" };
+            _clear = new RenderTexture(512, 512, 16, RenderTextureFormat.ARGB32) { name = "VFXF_Cursada_ParabrisasRT" };
 
             var pane = GameObject.CreatePrimitive(PrimitiveType.Quad);
             pane.name = "VFXF_Cursada_Vidrio";
@@ -45,6 +46,11 @@ namespace DaVinci.VFXFinal.Cursada.View
                 if (_glass.HasProperty(ClearTextureProperty))
                 {
                     _glass.SetTexture(ClearTextureProperty, _clear);
+                }
+
+                if (_glass.HasProperty("_Color"))
+                {
+                    _glass.SetColor("_Color", new Color(0.42f, 0.36f, 0.27f, 0f));   // polvo, no escarcha
                 }
 
                 pane.GetComponent<MeshRenderer>().sharedMaterial = _glass;
@@ -73,11 +79,11 @@ namespace DaVinci.VFXFinal.Cursada.View
             {
                 _blade = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaMascara" };
                 // Gris medio: en la máscara el vidrio usa el canal rojo como opacidad, así la pasada se ve y despeja.
-                _blade.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.28f, 1f));
+                Tint(_blade, new Color(0.22f, 0.24f, 0.28f, 1f));
                 arm.GetComponent<MeshRenderer>().sharedMaterial = _blade;
             }
 
-            // Lo barrido: la nieve vuelve de a poco, de afuera hacia adentro, hasta la próxima pasada.
+            // Lo barrido: la suciedad vuelve de a poco, de afuera hacia adentro, hasta la próxima pasada.
             var trail = new GameObject("VFXF_Cursada_LimpiaBarrido");
             trail.layer = layer;
             trail.transform.SetParent(transform, false);
@@ -85,7 +91,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             if (wiperMask != null)
             {
                 _wiped = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaBarridoMat" };
-                _wiped.SetColor("_BaseColor", new Color(0f, 0f, 0f, 1f));
+                Tint(_wiped, new Color(0f, 0f, 0f, 1f));
                 trail.AddComponent<WiperTrail>().Configure(pivot.transform, _wiped, 1.25f);
             }
 
@@ -99,11 +105,11 @@ namespace DaVinci.VFXFinal.Cursada.View
             if (wiperMask != null)
             {
                 _bladeVisible = new Material(wiperMask) { name = "VFXF_Cursada_LimpiaEscobilla" };
-                _bladeVisible.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f, 1f));
+                Tint(_bladeVisible, new Color(0.02f, 0.02f, 0.025f, 1f));
                 blade.GetComponent<MeshRenderer>().sharedMaterial = _bladeVisible;
             }
 
-            // Marco del parabrisas: se lee como vidrio aun con la nieve despejada.
+            // Marco del parabrisas: se lee como vidrio aun con el agua despejada.
             Frame(new Vector3(0f, 0.74f, 0f), new Vector3(2.56f, 0.08f, 0.08f));
             Frame(new Vector3(0f, -0.74f, 0f), new Vector3(2.56f, 0.08f, 0.08f));
             Frame(new Vector3(-1.24f, 0f, 0f), new Vector3(0.08f, 1.4f, 0.08f));
@@ -114,16 +120,23 @@ namespace DaVinci.VFXFinal.Cursada.View
             camObject.transform.localPosition = new Vector3(0f, 0f, -3f);
             Camera cam = camObject.AddComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 0.7f;
+            cam.orthographicSize = 0.7f * scale;
             cam.aspect = 2.4f / 1.4f;
             cam.cullingMask = 1 << layer;
-            cam.farClipPlane = 6f;
+            cam.farClipPlane = 6f * Mathf.Max(1f, scale);
             cam.depth = _main != null ? _main.depth - 10f : -10f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             cam.allowHDR = false;
             cam.allowMSAA = false;
             cam.targetTexture = _clear;
+        }
+
+        // URP conserva "_Color" (blanco por defecto) en materiales que dibujan con "_BaseColor": se escriben los dos.
+        private static void Tint(Material material, Color color)
+        {
+            material.SetColor("_BaseColor", color);
+            material.SetColor("_Color", color);
         }
 
         private void Frame(Vector3 localPosition, Vector3 size)
@@ -145,7 +158,14 @@ namespace DaVinci.VFXFinal.Cursada.View
             Collider c = go.GetComponent<Collider>();
             if (c != null)
             {
-                Destroy(c);
+                if (Application.isPlaying)
+                {
+                    Destroy(c);
+                }
+                else
+                {
+                    DestroyImmediate(c);
+                }
             }
         }
 

@@ -136,9 +136,30 @@ namespace SP.Player
             currentSeat = null; miraDelCanonFijada = false;
         }
 
+        // En red el asiento lo da el anfitrion: recien cuando llega cambian la camara y los controles. rol null = me baje.
+        public void AsientoDeRed(Vehicle v, VehicleSeatRole? rol)
+        {
+            if (rol.HasValue && v != null)
+            {
+                if (torretaActual != null) SalirDeTorreta();
+                if (currentSeat.HasValue) ClearVehicleSeatState();
+                Vehicle = v;
+                EnterPossessedVehicleSeat(rol.Value);
+                if (rol != VehicleSeatRole.Driver) inclinacionArtillero = Mathf.Max(inclinacionArtillero, InclinacionInicialArtillero);
+                return;
+            }
+            if (!currentSeat.HasValue) return;
+            ClearVehicleSeatState();
+            MirillaView.Instancia?.Ocultar();
+            if (Brain.Current == null) return;
+            if (Rig.Mode == ControlMode.Rts) Rig.SetRtsView(Brain.Current.transform.position);
+            else Rig.FollowOverShoulder(Brain.Current.transform, heightOffset: Brain.Current.Motor.EyeHeightDropSuave);
+        }
+
         public void ExitVehicle()
         {
             if (Brain.Current == null) return;
+            if (SP.Red.CampanaEnRed.SoyInvitado) { Vehicle.Dismount(Brain.Current); return; }
             Feedback.Accion(SfxKind.SeatChange, "BAJASTE DEL TANQUE", Vehicle.transform.position, Feedback.Info, aviso: true, pulso: false, volumen: 0.5f);
             Vehicle.Dismount(Brain.Current);
             var vb = Vehicle.GetComponent<VehicleBrain>();
@@ -196,7 +217,7 @@ namespace SP.Player
             if (!puestoDeTiro || Rig.Mode != ControlMode.Fps) { MirillaView.Instancia?.Ocultar(); MiraDeTorreta.Ocultar(); }
             if (SelectionCount != null) SelectionCount.SetModeVisible(false);
             HideFpsOnlyIndicators();
-            InteractHintView.Mostrar(null);   // el cartel de "MANTEN [E] PARA DEMOLER" quedaba pegado de cuando se iba a pie
+            InteractHintView.Mostrar(null);   // el cartel de "MANTENÉ [E] PARA DEMOLER" quedaba pegado de cuando se iba a pie
             if (bodyHiddenFor != null) { bodyHiddenFor.SetBodyVisible(true); bodyHiddenFor.Motor.SetCrouching(false); bodyHiddenFor = null; }
             if (Vehicle == null || Brain.Current == null) { currentSeat = null; miraDelCanonFijada = false; return; }
             if (Vehicle.RoleOf(Brain.Current) == null)
@@ -239,7 +260,7 @@ namespace SP.Player
             if (KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo)
                 || KeyBindings.WasPressed(KeyBindings.Interactuar))
             {
-                if (!BloqueaAtajo("USA EL RADIAL: [Q] → TANQUE → BAJARME YO")) { ExitVehicle(); return; }
+                if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → BAJARME YO")) { ExitVehicle(); return; }
             }
 
             // Pedido explicito: "si estoy adentro, como digo que entren

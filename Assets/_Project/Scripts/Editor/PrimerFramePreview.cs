@@ -213,7 +213,7 @@ namespace SP.EditorTools
             if (fase == null) return;
             var t = fase.GetComponentInChildren<Text>(true);
             if (t == null) return;
-            t.text = "Elimina a todos los enemigos\nmanteniendo viva a tu escuadra";
+            t.text = "Eliminá a todos los enemigos\nmanteniendo viva a tu escuadra";
             t.gameObject.SetActive(true);
             FondoOpaco.Poner(t);
         }

@@ -54,6 +54,12 @@ namespace SP.Combat
         public event System.Action Revivido;
         bool estuvoVivo;
 
+        // Paso el tiempo de auxilio: ya no se lo puede reanimar. Solo un Initialize (soldado nuevo) lo borra.
+        public bool MuerteDefinitiva { get; private set; }
+        public int Vueltas { get; private set; }   // veces que volvio a la vida: distingue una caida de la siguiente
+        public void MorirDeVerdad() { if (!IsAlive) MuerteDefinitiva = true; }
+        public void PermitirAuxilio() => MuerteDefinitiva = false;   // vuelve en el punto de control o en el rescate
+
         // Restaura la vida exacta (cargar partida / volver a un bug): 0 = muerto, >0 = vivo con esa vida (revive si estaba muerto).
         public void RestaurarVida(int actual)
         {
@@ -61,6 +67,9 @@ namespace SP.Combat
             if (Current <= 0) Initialize(ActorId, maxHealth);
             Current = Mathf.Clamp(actual, 1, maxHealth);
         }
+
+        // Cliente en red: copia la vida que decidio el anfitrion, sin eventos.
+        public void Replicar(int actual) => Current = Mathf.Clamp(actual, 0, maxHealth);
 
         // C2 (2026-12-14): vida escalada por la dificultad, idempotente. Se recuerda a que maximo y con que factor se escalo: si alguien
         // vuelve a inicializar con OTRO valor (pesado, perro, refuerzo clonado) el vigilante lo detecta y escala de nuevo desde la base.
@@ -93,7 +102,8 @@ namespace SP.Combat
             regenAcumulada = 0f;
             IsRegenerating = false;
             estuvoVivo = max > 0;
-            if (revive) Revivido?.Invoke();
+            MuerteDefinitiva = false;
+            if (revive) { Vueltas++; Revivido?.Invoke(); }
         }
 
         // Llamado una vez por frame desde WorldSimulationDriver.Step, igual
@@ -101,7 +111,7 @@ namespace SP.Combat
         // por igual el juego real y la suite headless (SimStep).
         public void Tick(float dt)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || !SP.Red.Sesion.TengoAutoridad) return;
 
             segundosSinDano += dt;
 
@@ -155,10 +165,10 @@ namespace SP.Combat
         bool EsFuegoAmigoEnemigo(int attackerId)
         {
             if (attackerId == -1) return false;
-            if (!TryGetComponent<SP.Actors.Soldier>(out var victima) || victima.Team != TeamId.Enemy) return false;
-            if (attackerId == -2 || attackerId == -3) return true;   // vehiculos enemigos (OperacionAuto, TanqueJefe, helicoptero)
+            if (!TryGetComponent<SP.Actors.Soldier>(out var victima) || victima.Team != TeamId.Enemy && !Projectile.BandosIguales) return false;
+            if (attackerId == -2 || attackerId == -3) return victima.Team == TeamId.Enemy;   // vehiculos enemigos (OperacionAuto, TanqueJefe, helicoptero)
             var atacante = attackerId >= 0 ? ActorRegistry.FindById(attackerId) : null;
-            return atacante != null && atacante.Team == TeamId.Enemy && atacante.gameObject != gameObject;
+            return atacante != null && atacante.Team == victima.Team && atacante.gameObject != gameObject;
         }
 
         // headshot: instakill SOLO lo decide el llamador (Projectile), que ya sabe si
@@ -184,6 +194,9 @@ namespace SP.Combat
             // punto de vida.
             if (amount <= 0) return;
 
+            // Fase zombis: sin autoridad (cliente de una sesion en red) el dano lo decide el host; aca solo quedan los efectos.
+            if (!SP.Red.Sesion.TengoAutoridad) return;
+
             // [F4] modo dios: el bando del jugador no recibe dano.
             if (Invulnerable || ModoDios.Protege(this)) return;
             // Escudero (2026-11-13): un filtro externo puede reducir o anular el golpe (el escudo frontal). Devuelve el dano que pasa.
@@ -194,6 +207,9 @@ namespace SP.Combat
             if (EsFuegoAmigoEnemigo(attackerId)) return;
 
             if (FactorDeDano != 1f) amount = Mathf.Max(1, Mathf.RoundToInt(amount * FactorDeDano));
+            // Agachado dentro de un crater se esta a cubierto.
+            if (SP.Efectos.InfluenciaDeCampo.Total > 0 && TryGetComponent<SP.Actors.SoldierMotor>(out var piernas))
+                amount = Mathf.Max(1, Mathf.RoundToInt(amount * SP.Efectos.InfluenciaDeCampo.FactorDeDanoRecibido(transform.position, piernas.IsCrouching)));
 
             // Dificultad: potenciadores de dano segun quien pega y a quien (solo partida principal).
             if (Dificultad.Activa) amount = Mathf.Max(1, Mathf.RoundToInt(amount * Dificultad.MultiplicadorDeDano(attackerId, this)));
@@ -247,7 +263,7 @@ namespace SP.Combat
         // fuego amigo enemigo y, si respetarEscudo, el filtro frontal del escudero. Devuelve true si el golpe se aplico.
         public bool Ejecutar(int attackerId, bool respetarEscudo)
         {
-            if (!IsAlive) return false;
+            if (!IsAlive || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             if (respetarEscudo && FiltroDeDano != null && FiltroDeDano(Current, attackerId, false) <= 0) return false;
             if (EsFuegoAmigoEnemigo(attackerId)) return false;
@@ -259,7 +275,7 @@ namespace SP.Combat
         // Respeta Invulnerable y modo dios. Devuelve true si resto.
         public bool AplicarDanoDeGuion(int amount, int attackerId = -1)
         {
-            if (!IsAlive || amount <= 0) return false;
+            if (!IsAlive || amount <= 0 || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             AplicarRestaFinal(Mathf.Min(amount, Current), attackerId);
             return true;
@@ -268,7 +284,7 @@ namespace SP.Combat
         // Ronda 13 (T1): deja la vida en como mucho 'tope' (golpe parcial del cuchillo al pesado), por la cola comun y sin coeficientes.
         public bool RecortarVidaA(int tope, int attackerId, bool respetarEscudo)
         {
-            if (!IsAlive || tope < 1 || Current <= tope) return false;
+            if (!IsAlive || tope < 1 || Current <= tope || !SP.Red.Sesion.TengoAutoridad) return false;
             if (Invulnerable || ModoDios.Protege(this)) return false;
             if (respetarEscudo && FiltroDeDano != null && FiltroDeDano(Current - tope, attackerId, false) <= 0) return false;
             if (EsFuegoAmigoEnemigo(attackerId)) return false;

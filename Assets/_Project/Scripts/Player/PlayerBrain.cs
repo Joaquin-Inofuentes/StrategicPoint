@@ -59,7 +59,7 @@ namespace SP.Player
             Current = soldier;
 
             var brain = soldier.GetComponent<AiBrain>();
-            if (brain != null) brain.IsPossessedByPlayer = true;
+            if (brain != null) { brain.IdDeJugador = SP.Red.Sesion.JugadorLocal; brain.IsPossessedByPlayer = true; }
             if (soldier.Weapon != null) soldier.Weapon.LimitaMunicion = true;
             return true;
         }

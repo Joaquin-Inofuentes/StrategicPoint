@@ -52,6 +52,8 @@ namespace SP.Presentation
             return true;
         }
 
+        void OnDestroy() { suscripcion?.Dispose(); suscripcion = null; }
+
         void OnEnable()
         {
             soldado = GetComponent<Soldier>();
@@ -140,8 +142,7 @@ namespace SP.Presentation
 
         void OnDisable()
         {
-            suscripcion?.Dispose();
-            suscripcion = null;
+            if (soldado == null || !soldado.ConservaSuscripciones) { suscripcion?.Dispose(); suscripcion = null; }   // en la reserva queda suscripto
             if (t >= 0f) Terminar();
         }
     }

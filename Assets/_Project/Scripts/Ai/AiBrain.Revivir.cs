@@ -69,7 +69,7 @@ namespace SP.Ai
         bool EsHeridoOCaidoLocal(Soldier s)
         {
             if (s == null || s.Health == null) return false;
-            if (!s.Health.IsAlive) return true;
+            if (!s.Health.IsAlive) return !s.Health.MuerteDefinitiva;
             return s.Health.Current < s.Health.MaxHealth;
         }
 

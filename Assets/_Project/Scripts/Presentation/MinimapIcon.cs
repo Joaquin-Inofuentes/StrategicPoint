@@ -67,6 +67,26 @@ namespace SP.Presentation
 
         public bool FogEnabled => fogEnabled;
 
+        // Silueta del tipo de enemigo encima del triangulo (hija del icono: la niebla y el seguimiento son los suyos).
+        MeshRenderer iconoDeTipo;
+        static readonly Dictionary<Texture, Material> materialesDeTipo = new Dictionary<Texture, Material>();
+
+        public static void PonerIconoDeTipo(Transform unidad, Texture textura)
+        {
+            var icono = BuscarPorTarget(unidad);
+            if (icono == null || icono.iconoDeTipo != null) return;
+            if (!materialesDeTipo.TryGetValue(textura, out var mat) || mat == null)
+                materialesDeTipo[textura] = mat = DiamondGizmo.NuevoMaterialTransparente(Color.white, textura);
+            var go = DiamondGizmo.CrearCara("IconoDeTipo", icono.transform, 1f, mat);
+            go.layer = icono.gameObject.layer;
+            var escala = icono.transform.lossyScale;
+            go.transform.SetPositionAndRotation(icono.transform.position + Vector3.up * 0.6f, Quaternion.Euler(90f, 0f, 0f));
+            go.transform.localScale = Vector3.one * 0.95f;
+            icono.iconoDeTipo = go.GetComponent<MeshRenderer>();
+            icono.EnsureRenderer();
+            if (icono.selfRenderer != null) icono.iconoDeTipo.enabled = icono.selfRenderer.enabled;
+        }
+
         public void EnableFogOfWar()
         {
             fogEnabled = true;
@@ -511,7 +531,7 @@ namespace SP.Presentation
                     && soldierDetectado.gameObject.activeInHierarchy)
                 {
                     EnsureRenderer();
-                    bool prendido = Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f;
+                    bool prendido = !soldierDetectado.Health.MuerteDefinitiva && Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.3f;   // muerto de verdad: ya no pide ayuda
                     if (selfRenderer != null) selfRenderer.enabled = prendido;
                     if (conoDeVision != null && conoDeVision.gameObject.activeSelf) conoDeVision.gameObject.SetActive(false);
                     if (directionMarker != null && directionMarker.gameObject.activeSelf) directionMarker.gameObject.SetActive(false);
@@ -596,6 +616,7 @@ namespace SP.Presentation
             EnsureRenderer();
             if (selfRenderer == null) return;
             selfRenderer.enabled = spotted;
+            if (iconoDeTipo != null) iconoDeTipo.enabled = spotted;
             if (directionMarker != null) directionMarker.gameObject.SetActive(false); // los enemigos no llevan flecha
         }
 
@@ -956,7 +977,7 @@ namespace SP.Presentation
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                if (Application.isPlaying) Destroy(col);
+                if (Application.isPlaying) SP.Core.Decorado.SinColision(col);
                 else DestroyImmediate(col);
             }
             go.transform.localScale = new Vector3(radius, 0.2f, radius);

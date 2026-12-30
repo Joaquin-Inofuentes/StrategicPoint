@@ -1,0 +1,501 @@
+OK    COH-A01-01
+OK    COH-A01-02
+OK    COH-A01-03
+OK    COH-A01-04
+OK    COH-A01-05
+OK    COH-A01-06
+OK    COH-AMB-01 el tren avisa y arrolla solo lo que esta en la via
+OK    COH-AMB-02 el tornado arrastra hacia el centro y dana en el nucleo
+OK    COH-AMB-03 el huracan empuja al descubierto, no al que esta a cubierto, y desvia balas
+OK    COH-AMB-04 el helicoptero marca antes de disparar, no apunta a su bando y cae al derribarlo
+OK    COH-AMB-05 las escenas de ambiente existen y estan en la build
+OK    COH-AMB-06 el nivel de las vias se gana jugando
+OK    COH-AMB-07 el nivel del temporal se gana jugando
+OK    COH-AMB-08 cada peligro avisa al menos 3 s antes de poder danar (R10)
+OK    COH-AMB-09 la tormenta de la cuenca: apagada por defecto, empuja afuera, no en el refugio, y desvia el rayo
+OK    COH-AMB-10 los peligros en modos viejos: escenas en la build, un interruptor por nivel y la linea de comandos manda
+OK    COH-AUD-A
+OK    COH-AUD-B
+OK    COH-AUD-C
+OK    COH-AUD-D
+OK    COH-BES-01 bestiario: mas de 100 tipos con nombre, descripcion y counter, 8 por familia
+OK    COH-BES-02 bestiario: ningun par comparte mecanica (difieren en 2 modulos o mas) ni silueta+paleta ni silueta+adorno
+OK    COH-BES-03 bestiario: los 112 modelos armados difieren en forma y en forma+color
+OK    COH-BES-04 bestiario: cada mecanica base la usa algun tipo
+OK    COH-BES-05 bestiario: los 112 llegan a lastimar a un blanco quieto
+OK    COH-BES-06 bestiario: los 112 mueren a tiros y se pueden retirar
+OK    COH-BES-07 bestiario: las 13 formas de moverse se comportan distinto
+OK    COH-BES-08 bestiario: los 12 ataques tienen su efecto
+OK    COH-BES-09 bestiario: las 11 defensas cambian el dano recibido
+OK    COH-BES-10 bestiario: las 12 habilidades tienen su efecto
+OK    COH-BES-11 bestiario: las 11 muertes especiales tienen su efecto
+OK    COH-BES-12 bestiario: en la supervivencia los bots superan 6 olas con el bestiario activo
+OK    COH-BES-13 bestiario: pantalla del menu, voces y desfile
+OK    COH-BES-14 bestiario: la altura a la que apuntan los bots cae dentro del cuerpo de cada tipo
+OK    COH-BES-16 bestiario en la campaña: viene apagado; prendido respeta el tope y el capitulo 1 se termina
+OK    COH-BES-17 bestiario: a todos los tipos los bots los pueden matar en la arena (ninguno deja la ola sin terminar)
+OK    COH-BES-18 bestiario en Dominio (interruptor apagado): aparecen, lastiman soldados y las balas les pegan
+OK    COH-BES-19 bestiario en un nivel de campaña de soldados: aparecen, lastiman y las balas les pegan
+OK    COH-BES-20 bestiario en el MOBA: apagado no cambia nada; prendido da neutrales del catalogo, deterministas y con cuerpo
+OK    COH-BES-21 bestiario: en 10 semillas de 6 olas ninguna ola queda trabada (A05-01)
+OK    COH-BES-22 bestiario: un enemigo fuera de la arena vuelve a la vista, y si no hay caso se retira
+OK    COH-BRU-01
+OK    COH-BRU-02
+OK    COH-BRU-03
+OK    COH-BRU-04
+OK    COH-BRU-05
+OK    COH-BRU-06
+OK    COH-CAR-01
+OK    COH-CTF-01
+OK    COH-CTF-02
+OK    COH-CTF-03
+OK    COH-CTF-05
+OK    COH-CTF-06
+OK    COH-CTF-07
+OK    COH-CTF-08
+OK    COH-CTF-09
+OK    COH-CTF-10
+OK    COH-CTX-01
+OK    COH-CTX-02
+OK    COH-DOM-01
+OK    COH-DOM-02
+OK    COH-DOM-03
+OK    COH-DOM-04
+OK    COH-DOM-05
+OK    COH-DOM-06
+OK    COH-DOM-07
+OK    COH-DOM-08
+OK    COH-DOM-09
+OK    COH-DOM-10
+OK    COH-DOM-11
+OK    COH-DOM-12
+OK    COH-DOM-13
+OK    COH-DOM-14
+OK    COH-DOM-15
+OK    COH-DOM-16
+OK    COH-DOM-17
+OK    COH-DOM-18
+OK    COH-DOM-19
+OK    COH-DOM-20
+OK    COH-DOM-21
+OK    COH-DOM-22
+OK    COH-DOM-23
+OK    COH-DOM-24
+OK    COH-DOM-25
+OK    COH-DOM-26
+OK    COH-DOM-27
+OK    COH-DOM-28
+OK    COH-DOM-29
+OK    COH-DOM-30
+OK    COH-DOM-31
+OK    COH-DOM-32
+OK    COH-DOM-OBST
+OK    COH-EFX-01a
+OK    COH-EFX-01b
+OK    COH-EFX-01c
+OK    COH-EFX-01d
+OK    COH-EFX-01e
+OK    COH-EFX-03
+OK    COH-EFX-04
+OK    COH-EFX-05
+OK    COH-EFX-06
+OK    COH-EFX-07
+OK    COH-EFX-08
+OK    COH-EFX-09
+OK    COH-EFX-10
+OK    COH-EFX-11
+OK    COH-EFX-12
+OK    COH-EFX-13
+OK    COH-EFX-14
+OK    COH-EFX-15
+OK    COH-EFX-16
+OK    COH-EFX-17
+OK    COH-EFX-18
+OK    COH-EFX-19
+OK    COH-EFX-20
+OK    COH-EFX-21
+OK    COH-EFX-22
+OK    COH-EFX-23
+OK    COH-EFX-24
+OK    COH-EFX-25
+OK    COH-EFX-26
+OK    COH-EFX-27
+OK    COH-EFX-28
+OK    COH-EFX-29
+OK    COH-EFX-30
+OK    COH-EFX-31
+OK    COH-EFX-32
+OK    COH-EFX-33
+OK    COH-EFX-34
+OK    COH-EFX-35
+OK    COH-EFX-36
+OK    COH-EFX-37
+OK    COH-ENE-00
+OK    COH-ENE-01
+OK    COH-ENE-02
+OK    COH-ENE-03
+OK    COH-ENE-04
+OK    COH-ENE-04b
+OK    COH-ENE-05
+OK    COH-ENE-06
+OK    COH-GOAP-01
+OK    COH-GOAP-02
+OK    COH-GOAP-03
+OK    COH-GOAP-04
+OK    COH-GUARDA-01 la guarda nombra a la comprobacion que deja un interruptor cambiado y lo restablece
+OK    COH-HIST-01
+OK    COH-HIST-02
+OK    COH-HIST-03
+OK    COH-HIST-04
+OK    COH-HIST-05
+OK    COH-HIST-06
+OK    COH-HIST-07
+OK    COH-HIST-08
+OK    COH-HIST-09
+OK    COH-INF-01
+OK    COH-INF-02
+OK    COH-INF-03
+OK    COH-INF-04
+OK    COH-INF-05
+OK    COH-INF-06
+OK    COH-INF-07
+OK    COH-INF-08
+OK    COH-KIT-01
+OK    COH-KIT-02
+OK    COH-KIT-03
+OK    COH-LIM-01
+OK    COH-LIM-02
+OK    COH-LIM-03
+OK    COH-LIM-04
+OK    COH-LIM-05
+OK    COH-LIM-06
+OK    COH-LIM-07
+OK    COH-LOG-01 el bloque del registro aguanta soldados destruidos a mitad
+OK    COH-LOG-02 un cambio de escena corta el bloque en curso
+OK    COH-MAT-01
+OK    COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias, compras validas y sin heroes repetidos en la partida
+OK    COH-MOBA-02 mapa: 2 carriles libres, caminos sin atravesar muros y torres espejadas
+OK    COH-MOBA-03 partidas enteras de bots terminan con ganador, niveles, objetos y todas las habilidades usadas
+OK    COH-MOBA-04 la dificultad pesa: el equipo dificil le gana al facil de los dos lados
+OK    COH-MOBA-05 tienda, niveles y proteccion de estructuras
+OK    COH-MOBA-06 escena en la build y boton en el menu
+OK    COH-MOBA-07 el boton del MOBA no queda tapado por los otros botones de modo del menu
+OK    COH-MOBA-08 equilibrio: en 160 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas
+OK    COH-MOBA-09 el jugador elige que habilidad sube y la niebla oculta a quien esta lejos
+OK    COH-NIE-01
+OK    COH-NIE-02
+OK    COH-NIE-03
+OK    COH-NIE-04
+OK    COH-NIV-00
+OK    COH-NIV-G-N4a
+OK    COH-NIV-G-N4b
+OK    COH-NIV-G-N4c
+OK    COH-NIV-G-N5-FASES
+OK    COH-NIV-G-N5-MAPA
+OK    COH-NIV-G-N5-RECORRIDO
+OK    COH-NIV-G-N5-REGLAS
+OK    COH-NIV-N3-01
+OK    COH-NIV-N3-02
+OK    COH-NIV-N3-03
+OK    COH-NIV-N3-04
+OK    COH-NIV-N3-05
+OK    COH-NIV-N3-06
+OK    COH-NIV-OP-01
+OK    COH-NIV-OP-02
+OK    COH-NIV-PC-01
+OK    COH-NIV-PC-02
+OK    COH-NIV-V
+OK    COH-NIV-VIS-01
+OK    COH-RED-01 red simulada: respeta la latencia, pierde lo no fiable y entrega lo fiable en orden
+OK    COH-RED-02 salas: codigo, entrar, sala llena, codigo malo, salir y anfitrion que se va
+OK    COH-RED-03 comandos: viajan cuantizados, los botones sueltos sobreviven a la perdida y el silencio devuelve el bot
+OK    COH-RED-04 cooperativo: anfitrion y 3 remotos terminan el capitulo 1 con latencia y perdida sin desincronizarse
+OK    COH-RED-05 un cliente con su propio nivel reproduce exactamente las fotos del anfitrion y no decide nada
+OK    COH-RED-06 entrar a mitad de partida toma un bot; salir o cortarse lo devuelve; sin anfitrion se corta con aviso
+OK    COH-RED-07 listo para Photon: sala en el menu, adaptador apagado, sin App ID en el repo y con instrucciones
+OK    COH-RED-08 la pantalla de sala crea, muestra el codigo, suma jugadores de prueba y avisa errores
+OK    COH-RED-09 el driver del juego arranca como cliente: maneja su puesto, recibe la foto y avisa sin simular
+OK    COH-REN-COMPARA sin medicion fresca no hay verde, y la comparacion usa +15 % y 16 ms
+OK    COH-REND-LIM
+OK    COH-RTS-01 mapas: dos, simetricos, con recursos y camino entre las bases
+OK    COH-RTS-02 catalogo y arbol de mejoras coherentes
+OK    COH-RTS-03 niebla: a la vista, explorado y sin explorar
+OK    COH-RTS-04 la escena esta en el build y el menu tiene la entrada
+OK    COH-RTS-05 partida minima: cobrar, construir, producir, investigar y ganar
+OK    COH-RTS-06 en el RTS un golpe azul y uno rojo sacan lo mismo
+OK    COH-SEC-01 moto: el piloto automatico la termina con cinematicas y puntos de control
+OK    COH-SEC-02 lancha: el piloto automatico la termina y hunde la barcaza
+OK    COH-SEC-03 artillero: el piloto automatico la termina y salva el convoy
+OK    COH-SEC-04 sin jugar (ni esquivar ni tirar) las tres se pierden
+OK    COH-SEC-05 al caer se vuelve al punto de control y se puede terminar
+OK    COH-SEC-06 escenas en la build y boton con las tres misiones en el menu
+OK    COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara
+OK    COH-SEC-13 el arma se recalienta con fuego seguido y se enfria al soltar
+OK    COH-TXT-01
+OK    COH-VAR-A
+OK    COH-VAR-B
+OK    COH-VAR-C
+OK    COH-VAR-D
+OK    COH-VEH-ATR
+OK    COH-VES-01
+OK    COH-VFX-01
+OK    COH-VFX-02
+OK    COH-VFX-03
+OK    COH-VFX-04
+OK    COH-VFX-05
+OK    COH-VIS-01
+OK    COH-VIS-02
+OK    COH-VIS-03
+OK    COH-VIS-04
+OK    COH-VIS-07
+OK    COH-ZOL-01 la formula crece con la ola y los jugadores; jefe cada 5 y marea despues
+OK    COH-ZOL-02 la barricada frena a los infectados, se rompe y se compra de nuevo
+OK    COH-ZOL-03 compras: cobran el precio, piden chapas y la torreta dispara
+OK    COH-ZOL-04 cae todo el equipo: termina; el record solo mejora
+OK    COH-ZOL-05 las tres arenas estan en la build y se entra desde el menu
+OK    COH-ZOL-06 las olas traen Zancudo y Odre; el Odre ciega y suma infectados al reventar
+OK    COH-ZOL-10 supervivencia: 10 olas en la estacion de servicio
+OK    COH-ZOL-11 supervivencia: 10 olas en la playa ferroviaria
+OK    COH-ZOL-12 supervivencia: 10 olas en la represa
+OK    COH-ZOM-01 solo RelojDeJuego escribe el reloj
+OK    COH-ZOM-02 sin autoridad no hay dano ni cambio de reloj
+OK    COH-ZOM-03 sesion local guarda el comando por jugador
+OK    COH-ZOM-04 40 infectados con reserva reciclada, persiguen y golpean
+OK    COH-ZOM-05 la escena del prototipo existe y esta aparte
+OK    COH-ZOM-10 capitulo 1: la partida automatica lo termina de principio a fin
+OK    COH-ZOM-11 puzle de fusibles: mal puesto no da luz, segun el esquema si, con pista a los 3 minutos
+OK    COH-ZOM-12 caida, reanimacion, muerte y vuelta al punto de control
+OK    COH-ZOM-13 Anzuelo agarra y se lo puede liberar; el Campanero avisa y llama la horda
+OK    COH-ZOM-14 el Director sube, hace pico, baja y relaja, y no aparece nada a la vista
+OK    COH-ZOM-15 las escenas zombi no heredan clima ni luz de la campana (no llueve)
+OK    COH-ZOM-16 el capitulo 1 esta en la build y se entra desde el menu
+OK    COH-ZOM-17 historia: intro y final con textos, camara y voz opcional
+OK    COH-ZOM-40 capitulos 2 y 3: la partida automatica los termina y el equipo no sale siempre ileso
+OK    COH-ZOM-41 dos a la vez: con 1 persona un bot toma la otra llave; con 4, dos personas; uno solo no alcanza
+OK    COH-ZOM-42 kit de puzles: codigo, valvulas, zona y recoger se resuelven a mano y avanzan el capitulo
+OK    COH-ZOM-43 guardado por refugio: continuar carga el capitulo y el inventario; la vuelta al control respeta la etapa
+OK    COH-ZOM-44 Zancudo salta, inmoviliza y se lo saca de un empujon; el Odre revienta, ciega y llama a la horda
+OK    COH-ZOM-45 capitulos 2 y 3 en la build, seleccion y desbloqueo desde el menu, historia completa
+OK    COH-ZOM-60 cargar entre dos: uno solo no lo mueve; dos juntos si, sin disparar; separarse o empujar lo suelta
+OK    COH-ZOM-61 cambio de via: la posicion se ve en el poste; mal puesto no autoriza; bien puesto si
+OK    COH-ZOM-62 Costra: blindada de frente, debil por la espalda, embiste y separa; Farolero quieto a oscuras, la luz lo enfurece
+OK    COH-ZOM-63 montacargas por turnos: suben dos por viaje, con otro en el torno; uno solo tambien sube
+OK    COH-ZOM-64 capitulos 4 y 5: escenas en la build, menu, historia y Nico
+OK    COH-ZOM-70 capitulos 6 y 7 en la build, con titulo, cinematicas completas y epilogo que cambia segun quien llego
+OK    COH-ZOM-71 antenas: arrancan desalineadas, girandolas se resuelve la cadena y reiniciar las devuelve
+OK    COH-ZOM-73 El Mojon: seco casi no sufre, el hidrante solo lo moja cerca, mojado cae y resuelve la etapa
+OK    COH-ZOM-74 relevo: sin presion la traba no gira, bombeando si, y el mando solo anda al final; el asedio sube las compuertas
+OK    COH-ZOM-80 la salmuera tapa el centro, deja claras las franjas del HUD y dice que pasa
+OK    COH-ZOM-81 manteniendo empujar la ceguera dura un tercio
+OK    COH-ZOM-82 marcadores: caido fuera de la vista al borde de su lado, especial con direccion y distancia
+OK    COH-ZOM-83 un objetivo de dos lineas no pasa del borde y la pista queda debajo
+OK    COH-ZOM-84 de cerca los carteles se achican y los altos bajan a la vista; de lejos no cambian
+OK    COH-ZOM-85 un compañero encima de la camara no se dibuja y vuelve al apartarse
+OK    COH-ZOM-86 con el mensaje grande no quedan cartel ni aviso encima
+OK    COH-ZOM-87 un bot herido que carga algo no se frena para curarse (no puede)
+OK    MIL-GEO-ATLAS cada distinto aparece en su atlas
+OK    MIL-GEO-COLISION simple, hasta 3 primitivas
+OK    MIL-GEO-CONTEO 1000 geometrías de entorno distintas, 120 familias, medidas
+OK    MIL-GEO-COSTO armar en 2 ms de mediana
+OK    MIL-GEO-INST se crea y se devuelve sin excepciones
+OK    MIL-GEO-INTEGRACION dos niveles copiados y vestidos sin tocar NavMesh ni rutas
+OK    MIL-GEO-MVC Modelo, Vista y Controlador separados
+OK    MIL-GEO-NIVEL curvas, detalle, LOD y mediana de triángulos ≥2× el kit anterior
+OK    MIL-GEO-NORMALES posiciones y normales finitas y no nulas
+OK    MIL-GEO-PIVOTE base en y=0
+OK    MIL-GEO-POOL 200 ciclos sin crecer
+OK    MIL-GEO-ROSA ningún material sin shader
+OK    MIL-GEO-TOPE triángulos, materiales y tamaño dentro de presupuesto
+OK    MIL-PRE-ARMA cada arma dispara, respeta cadencia y recarga y dana a un Health
+OK    MIL-PRE-CALIDAD tope, colision, pivote y tamano
+OK    MIL-PRE-CONTEO distintos >= 1000 con >= 120 familias
+OK    MIL-PRE-COSTO armar <= 2 ms de mediana
+OK    MIL-PRE-FICHAS lectura de fichas y familias
+OK    MIL-PRE-INST crear y devolver sin excepciones ni huerfanos, material y normales validos, pivote
+OK    MIL-PRE-INTERACCION Interact cambia de estado y el guardado lo devuelve igual
+OK    MIL-PRE-MVC modelo sin motor, vista sin controlador ni juego, interfaces solo en controlador
+OK    MIL-PRE-POOL 200 ciclos sin crecer
+OK    MIL-PRE-VEHICULO se aborda, avanza y gira sobre plano y rampa
+MIL-VFX-CONTEO particulas: 1317/1318 efectos con particulas leidas, media 85.9 vivas en t=40 %
+MIL-VFX-CONTEO distintos=1373 estrictos=1371 candidatos=1374 variantes=1 fallan=0 familias=138 (8 s)
+OK    MIL-VFX-CONTEO
+MIL-VFX-COSTO mediana 0.087 ms, p95 0.204 ms con 10 simultaneos
+OK    MIL-VFX-COSTO
+OK    MIL-VFX-ENGANCHE
+OK    MIL-VFX-FICHAS
+OK    MIL-VFX-INST
+OK    MIL-VFX-MVC
+OK    MIL-VFX-NORMALES
+OK    MIL-VFX-POOL
+OK    MIL-VFX-ROSA
+OK    MIL-VFX-TOPE
+OK    TOT-AMB-AVISO todo peligro avisa 3 s o mas antes de poder danar
+OK    TOT-AMB-COSTO cada peligro cuesta 0,3 ms por paso o menos y respeta sus topes
+OK    TOT-AMB-COSTO-NIVEL las vias (4 peligros) y el temporal (3) entran en 0,6 ms por paso, el presupuesto de 2 activos
+OK    TOT-AMB-COSTO-OLEADA huracan y tornado cuestan 0,3 ms o menos con 56 cuerpos sobre el NavMesh
+OK    TOT-AMB-FASES el huracan recorre sus fases en orden con la visibilidad, el oido y el empuje declarados
+OK    TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros
+OK    TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas
+OK    TOT-AMB-PARED una pared entre el actor y el viento protege del empuje y de los escombros del huracan
+OK    TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla
+OK    TOT-AMB-REENTRADA quien sale del tornado y vuelve tiene otra vez 3 s antes del dano
+OK    TOT-AMB-REFUGIO dentro de un resguardo no hay dano ni empuje del huracan ni del tornado
+OK    TOT-AMB-TREN cumple el horario en 10 pasadas, mata en la via y no a 2 m del borde
+OK    TOT-AMB-VIENTO una granada con viento cruzado cae desviada lo esperado (10 %)
+OK    TOT-AUD-AVISOS
+OK    TOT-AUD-CLIPS
+OK    TOT-AUD-EVENTOS
+OK    TOT-AUD-MEZCLA
+OK    TOT-AUD-VOCES
+OK    TOT-BES-AVISO todo ataque y todo peligro avisa 0,8 s o mas antes de lastimar
+OK    TOT-BES-CONTEO el numero que muestra la pantalla es el medido (tipos que pasan D1-D4; el resto, variantes)
+OK    TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro
+OK    TOT-BES-POLIGONO se elige un tipo y se lo enfrenta: aparece, vuelve al morir, sin olas y sin que la escuadra caiga
+OK    TOT-BES-RASGO D2: cada mecanica base cambia su medida declarada en un combate (con y sin ella)
+FALLA TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho: dogo: la respuesta no alcanza (183 contra 236); anguila: la respuesta no alcanza (226 contra 224); faro: la respuesta no alcanza (206 contra 270); cargador: la respuesta no alcanza (168 contra 220)
+OK    TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia
+OK    TOT-BES-TOPE ningun tipo supera su tope de vivos, ni las bestias ni los peligros el total
+FALLA TOT-DDA-ACERCA: nivel3: la distancia novato-experto pasa de 0.753 a 0.751 (hace falta reducirla 40%); operacion: la distancia novato-experto pasa de 0.536 a 0.409 (hace falta reducirla 40%); dominio: la distancia novato-experto pasa de 0.000 a 0.000 (hace falta reducirla 40%); 
+OK    TOT-DDA-APAGADA
+OK    TOT-DDA-APAGADA-PARTIDA
+OK    TOT-DDA-AYUDA-CAMPANA
+FALLA TOT-DDA-BANDA: nivel3 novato: 0/10 en banda (media 0.00); nivel3 medio: 2/10 en banda (media 0.15); nivel3 experto: 4/10 en banda (media 0.75); operacion novato: 3/10 en banda (media 0.57); operacion medio: 3/10 en banda (media 0.80); operacion experto: 0/10 en banda (media 0.98); dominio novato: 0/10 en banda (media 0.00); dominio medio: 0/10 en banda (media 0.01); dominio experto: 0/10 en banda (media 0.00); 
+OK    TOT-DDA-CALMA
+OK    TOT-DDA-CAMBIO
+OK    TOT-DDA-CONVERGE
+OK    TOT-DDA-ESTABLE
+OK    TOT-DDA-JUSTA
+OK    TOT-DDA-JUSTA-OLAS
+OK    TOT-DDA-MOBA
+OK    TOT-DDA-MODOS
+OK    TOT-DDA-OLA
+OK    TOT-GOAP-APAGADO
+OK    TOT-GOAP-BASURA
+OK    TOT-GOAP-COSTO
+OK    TOT-GOAP-DETERMINISMO
+OK    TOT-GOAP-JUEGO
+OK    TOT-GOAP-MODOS
+OK    TOT-GOAP-PLAN
+OK    TOT-GOAP-UNICO
+OK    TOT-HIS-CAMPANA
+OK    TOT-HIS-FINALES
+OK    TOT-HIS-GUARDADO
+OK    TOT-HIS-GUION
+OK    TOT-HIS-SALTAR
+OK    TOT-INT-ESCENAS
+OK    TOT-INT-MENU
+OK    TOT-MOBA-GOAP los planes de los bots quedan en el registro y -goapoff los apaga sin frenar la partida
+OK    TOT-MOBA-HEROES cada habilidad de cada heroe tiene efecto
+OK    TOT-MOBA-HEROES-PAREJOS en 160 partidas en espejo ningun heroe gana mas de 65 % ni menos de 35 %
+OK    TOT-MOBA-NEUTRAL un tipo registrado sale en los campamentos espejados, respeta el tope de 12 y da premio y ventaja
+OK    TOT-MOBA-NIEBLA los bots deciden con lo que su equipo ve: no persiguen, no defienden ni llaman al tren contra quien no ven
+OK    TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10
+OK    TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 20 semillas, con mediana de 15 a 20
+OK    TOT-MOBA-RELEVO pasar de heroe conserva vida, nivel y enfriamientos y el que queda tiene plan en menos de 1 s
+OK    TOT-MOBA-TOPE nunca mas de 30 tropas, 6 heroes, 12 neutrales y 9 estructuras por lado
+OK    TOT-MOBA-TREN el tren avisa 3 s o mas, arrolla solo sobre las vias y el convoy entregado trae refuerzos
+OK    TOT-RED-BESTIAS-AVISO el cliente ve el aviso de cada ataque del bestiario al menos 0,8 s antes del golpe (80 ms) y ve enterrarse y ocultarse
+OK    TOT-RED-LOCAL-TRANSPORTE sockets en loopback: entrar, sala llena, codigo malo, datos en ambos sentidos y cortes
+OK    TOT-RED-ROBUSTEZ paquetes malos o de otra version no rompen la partida (A08-12)
+OK    TOT-RED-SALA-CAPITULO el invitado ve en la sala lo que elige el anfitrion (A08-13)
+OK    TOT-RED-SIMULADA-ENTRADA un cliente que entra a mitad de un capitulo 2-7 o de una arena recibe todo y sigue (200 ms)
+OK    TOT-RED-SIMULADA-N2 capitulo 2 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-N3 capitulo 3 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-N4 capitulo 4 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-N5 capitulo 5 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-N6 capitulo 6 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+y el cliente ve salmuera, caidos y especiales como el anfitrion
+OK    TOT-RED-SIMULADA-OLAS las tres arenas en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+OK    TOT-RED-SIMULADA-PELIGROS en una arena con bestiario el cliente ve los proyectiles y charcos de la autoridad (200 ms)
+OK    TOT-RED-SIMULADA-PELIGROS-CAP en un capitulo con el bestiario activo el cliente ve las bestias y sus peligros (200 ms)
+OK    TOT-RED-SIMULADA-PREDICCION a 200 ms el cliente se mueve ya y, tras reconciliar, su error de posicion queda acotado
+OK    TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos y las 3 arenas, y el control de olas entra como cliente
+OK    TOT-RED-SIMULADA-TORMENTA la tormenta opcional del capitulo 6 la decide el anfitrion y el cliente la ve igual, sin empujar por su cuenta
+FALLA TOT-REN-AMB-TEMPORAL: sistemas nuevos piden 13 B por cuadro (tope 0; cuadro entero 63 B)
+FALLA TOT-REN-AMB-VIAS: sistemas nuevos piden 245 B por cuadro (tope 0; cuadro entero 297 B)
+FALLA TOT-REN-BANDERA-CANTERA: sistemas nuevos piden 1244 B por cuadro (tope 0; cuadro entero 3256 B)
+FALLA TOT-REN-BANDERA-RIO: sistemas nuevos piden 914 B por cuadro (tope 0; cuadro entero 3287 B)
+FALLA TOT-REN-BESTIARIO: sistemas nuevos piden 1666 B por cuadro (tope 0; cuadro entero 1716 B)
+OK    TOT-REN-BRUMA
+OK    TOT-REN-CARGA
+OK    TOT-REN-COMPLETA
+OK    TOT-REN-DOMINIO
+OK    TOT-REN-GALERIA-VFX
+OK    TOT-REN-GAMEPLAY
+FALLA TOT-REN-MEDIANA: NO VERIFICADA: sin medicion fresca en esta maquina (porton.sh <etiqueta> --rendimiento)
+OK    TOT-REN-MENU
+OK    TOT-REN-MOBA
+OK    TOT-REN-MOBA-TARDE
+OK    TOT-REN-NIVEL3
+OK    TOT-REN-NIVEL4
+OK    TOT-REN-NIVEL5
+OK    TOT-REN-OLAS-BESTIARIO
+OK    TOT-REN-OLAS-ESTACION
+OK    TOT-REN-OLAS-PLAYA
+OK    TOT-REN-OLAS-REPRESA
+OK    TOT-REN-OPERACION
+OK    TOT-REN-OPERACION-CIUDAD
+OK    TOT-REN-OPERACION-CUARTELES
+OK    TOT-REN-OPERACION-RUTA
+OK    TOT-REN-PICO-HILOS
+OK    TOT-REN-PICO-N3
+OK    TOT-REN-PICO-N4
+OK    TOT-REN-PICO-N5
+OK    TOT-REN-PRUEBA
+FALLA TOT-REN-RTS: sistemas nuevos piden 520 B por cuadro (tope 0; cuadro entero 2495 B)
+FALLA TOT-REN-SEC-ARTILLERO: sistemas nuevos piden 42 B por cuadro (tope 0; cuadro entero 92 B)
+FALLA TOT-REN-SEC-LANCHA: sistemas nuevos piden 143 B por cuadro (tope 0; cuadro entero 195 B)
+FALLA TOT-REN-SEC-MOTO: sistemas nuevos piden 65 B por cuadro (tope 0; cuadro entero 113 B)
+OK    TOT-REN-TUTORIAL
+OK    TOT-REN-ZOMBI-N1
+OK    TOT-REN-ZOMBI-N2
+OK    TOT-REN-ZOMBI-N3
+OK    TOT-REN-ZOMBI-N4
+OK    TOT-REN-ZOMBI-N5
+OK    TOT-REN-ZOMBI-N6
+OK    TOT-REN-ZOMBI-N7
+OK    TOT-SEC-ARCO el arma nunca apunta fuera de su arco
+OK    TOT-SEC-ARCO-PROPIO el tiro no atraviesa el vehiculo propio en todo el arco
+OK    TOT-SEC-CAMPANA la historia lanza cada mision con un metodo y recibe victoria o derrota
+OK    TOT-SEC-COMANDO la partida jugada por ComandoDeJugador es la misma que por control directo
+OK    TOT-SEC-COMPANERO en la lancha y el helicoptero maneja el companero y el jugador solo pide esquivar
+OK    TOT-SEC-COMPLETA-BOT un bot medio termina cada mision en 10 semillas y recibe dano
+OK    TOT-SEC-COMPLETA-PIERDE sin hacer nada se pierde en las 10 semillas
+OK    TOT-SEC-CONTROL al volver al punto de control no quedan marcas ni minas sueltas
+OK    TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos
+OK    TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar
+OK    TOT-SEC-HELI-TREN se persigue un tren y aparece un helicoptero rival; si el tren llega, el convoy lo paga
+OK    TOT-SEC-HURACAN un tramo del rio bajo huracan: rafagas anunciadas que empujan la lancha y sacuden la mira
+OK    TOT-SEC-LANCHA minas flotantes, tiradores en la orilla y oleaje que mueve la mira
+OK    TOT-SEC-MOTO la moto no sale del corredor; chocar rapido dana mas y chocar frenando solo frena
+OK    TOT-SEC-MOTO-BOSQUE troncos, rampas, vados y un tornado que cruza el sendero
+OK    TOT-SEC-PARTICULAS las particulas se reutilizan y no pasan de su tope
+OK    TOT-SEC-REPETIBLE misma semilla y mismos comandos, mismo resultado
+OK    TOT-SEC-SEMILLA-DE-PARTIDA al jugar cada partida sortea semilla; la fija es solo para pruebas
+OK    TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces
+OK    TOT-TUT-01 cada modo nuevo tiene de 4 a 7 pasos con titulo, texto y tecla
+OK    TOT-TUT-02 cada condicion se enciende con el estado puesto a mano salvo vehiculos (jugado de verdad: JugarTutoriales)
+OK    TOT-TUT-03 ningun texto supera el ancho del cartel y la tarjeta queda chica
+OK    TOT-TUT-04 saltar deja el juego en el mismo estado
+OK    TOT-TUT-05 no reaparece tras completarse o saltarse, y se reactiva desde configuraciones
+OK    TOT-UI-CONTENIDO
+OK    TOT-UI-MODOS-BOTONES
+OK    TOT-UI-MODOS-CAJAS
+OK    TOT-UI-MODOS-ESCENAS
+OK    TOT-UI-MODOS-MARCO
+OK    TOT-UI-MODOS-VUELTA
+OK    TOT-UI-MODOS-ZOMBI-ENTRA
+TOT-VFX-APAGADO MOBA: 672 pedidos, foto de 1653 caracteres; RTS: 17 pedidos, foto de 1886 caracteres; campaña (Nivel3): 3 pedidos, foto de 125 caracteres; olas (Estacion): 33 pedidos, foto de 115 caracteres;
+OK    TOT-VFX-APAGADO
+OK    TOT-VFX-AVISOS
+TOT-VFX-CARGA mediana 0.165 ms, p95 0.293 ms, 2836 particulas en promedio
+OK    TOT-VFX-CARGA
+TOT-VFX-COSTO operacion: p50 -0.51 ms, p95 -0.62 ms
+TOT-VFX-COSTO dominio: p50 -0.24 ms, p95 -0.42 ms
+TOT-VFX-COSTO moba_tarde: p50 -0.02 ms, p95 -0.01 ms
+OK    TOT-VFX-COSTO
+OK    TOT-VFX-HISTORIA
+TOT-VFX-TOPE pico 2946 particulas, 88 objetos
+OK    TOT-VFX-TOPE
+OK    COH-CTF-04

@@ -38,7 +38,7 @@ namespace SP.UI
                 var go = new GameObject("Ayuda", typeof(RectTransform), typeof(Text));
                 go.transform.SetParent(panel, false);
                 var t = go.GetComponent<Text>();
-                t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 14; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
+                t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 17; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
                 t.color = new Color(0.7f, 0.76f, 0.88f);
                 t.text = "Hace clic en una accion y presiona la nueva tecla  ·  ESC cancela";
                 ayuda = (RectTransform)go.transform;
@@ -64,7 +64,7 @@ namespace SP.UI
                 var et = vista.Labels != null && i < vista.Labels.Length ? vista.Labels[i] : null;
                 if (et != null)
                 {
-                    et.fontSize = 14; et.resizeTextForBestFit = true; et.resizeTextMinSize = 9; et.resizeTextMaxSize = 14; et.alignment = TextAnchor.MiddleLeft;
+                    et.fontSize = 17; et.resizeTextForBestFit = true; et.resizeTextMinSize = 12; et.resizeTextMaxSize = 17; et.alignment = TextAnchor.MiddleLeft;
                     var er = et.rectTransform; er.offsetMin = new Vector2(10f, 0f); er.offsetMax = new Vector2(-6f, 0f);
                 }
                 n++;

@@ -24,13 +24,13 @@ Corre en **Edit mode** con un reloj simulado (`SimulateSeconds` / `SimulateUntil
 | `HeadlessTestRunner.FaseG1.cs` | 83 | 0 | 11 | — |
 | `HeadlessTestRunner.FaseH1.cs` | 49 | 0 | 12 | — |
 | `HeadlessTestRunner.FaseH2.cs` | 32 | 0 | 8 | — |
-| `HeadlessTestRunner.FaseI1.cs` | 44 | 0 | 12 | — |
+| `HeadlessTestRunner.FaseI1.cs` | 45 | 0 | 12 | — |
 | `HeadlessTestRunner.FasePM2.cs` | 321 | 1 | 46 | RunPhasePM2 |
-| `HeadlessTestRunner.Fases13a17.cs` | 740 | 5 | 141 | RunPhase13, RunPhase14, RunPhase15, RunPhase16, RunPhase17 |
-| `HeadlessTestRunner.Fases8a12.cs` | 1616 | 2 | 150 | RunPhase8, RunPhase9 |
+| `HeadlessTestRunner.Fases13a17.cs` | 744 | 5 | 141 | RunPhase13, RunPhase14, RunPhase15, RunPhase16, RunPhase17 |
+| `HeadlessTestRunner.Fases8a12.cs` | 1617 | 2 | 150 | RunPhase8, RunPhase9 |
 | `HeadlessTestRunner.Guarda.cs` | 36 | 0 | 0 | — |
 | `HeadlessTestRunner.MenuAjustes.cs` | 22 | 0 | 0 | — |
-| `HeadlessTestRunner.cs` | 4390 | 7 | 123 | RunPhase1, RunPhase2, RunPhase3, RunPhase4, RunPhase5, RunPhase6 |
+| `HeadlessTestRunner.cs` | 4392 | 7 | 123 | RunPhase1, RunPhase2, RunPhase3, RunPhase4, RunPhase5, RunPhase6 |
 
 ## Otras entradas de prueba
 
@@ -51,7 +51,7 @@ Corre en **Edit mode** con un reloj simulado (`SimulateSeconds` / `SimulateUntil
 | `Tools/Qa/qa_total.bat` | Corrida completa: suite + build + metricas + capturas en 7 resoluciones + tutorial automatico + todos los logs. |
 | `Tools/Autoplay/autoplay.sh` | Solo el tutorial automatico, desde git-bash. |
 
-## Archivos de logica sin una sola asercion (149)
+## Archivos de logica sin una sola asercion (171)
 
 > Un archivo de `Ai`, `Combat`, `Player`, `Vehicles`, `Core`, `Actors` o `Mision` sin ningun `Check`
 > puede estar cubierto desde otro archivo — pero vale mirarlo.
@@ -62,9 +62,11 @@ Corre en **Edit mode** con un reloj simulado (`SimulateSeconds` / `SimulateUntil
 - `Assets/_Project/Scripts/Actors/SoldierMotor.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Cargas.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Disparo.cs`
+- `Assets/_Project/Scripts/Ai/AiBrain.Goap.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Granadas.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Herido.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.ImpactosContraParedes.cs`
+- `Assets/_Project/Scripts/Ai/AiBrain.Influencia.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Navegacion.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Revivir.cs`
 - `Assets/_Project/Scripts/Ai/AiBrain.Sentidos.cs`
@@ -74,26 +76,24 @@ Corre en **Edit mode** con un reloj simulado (`SimulateSeconds` / `SimulateUntil
 - `Assets/_Project/Scripts/Ai/AiBrain.cs`
 - `Assets/_Project/Scripts/Ai/AiState.cs`
 - `Assets/_Project/Scripts/Ai/AjustesDeEscuadra.cs`
+- `Assets/_Project/Scripts/Ai/Goap/AgenteGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/DemoGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/DominioDeSoldado.cs`
+- `Assets/_Project/Scripts/Ai/Goap/GoapEnEscena.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Modos/ActivadorGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/ChecksCoherencia.GoapAceptacion.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/ChecksCoherencia.GoapModos.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Modos/Editor/MedidaGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Modos/InterruptorGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/Planificador.cs`
+- `Assets/_Project/Scripts/Ai/Goap/ServicioGoap.cs`
+- `Assets/_Project/Scripts/Ai/Goap/VisorGoap.cs`
 - `Assets/_Project/Scripts/Ai/PathPreview.cs`
 - `Assets/_Project/Scripts/Ai/VigilanteDeAtascos.cs`
 - `Assets/_Project/Scripts/Ai/WorldSimulationDriver.cs`
+- `Assets/_Project/Scripts/Combat/Bandos.cs`
 - `Assets/_Project/Scripts/Combat/Granada.cs`
 - `Assets/_Project/Scripts/Combat/Health.cs`
 - `Assets/_Project/Scripts/Combat/HitboxCabeza.cs`
 - `Assets/_Project/Scripts/Combat/IWeapon.cs`
-- `Assets/_Project/Scripts/Combat/NoFrenaBalas.cs`
-- `Assets/_Project/Scripts/Combat/Projectile.cs`
-- `Assets/_Project/Scripts/Combat/ProjectilePool.cs`
-- `Assets/_Project/Scripts/Combat/RoleType.cs`
-- `Assets/_Project/Scripts/Combat/TeamCombatState.cs`
-- `Assets/_Project/Scripts/Combat/TeamId.cs`
-- `Assets/_Project/Scripts/Combat/WeaponCatalog.cs`
-- `Assets/_Project/Scripts/Combat/WeaponHolder.cs`
-- `Assets/_Project/Scripts/Combat/WeaponKind.cs`
-- `Assets/_Project/Scripts/Combat/WeaponModels.cs`
-- `Assets/_Project/Scripts/Combat/WeaponPickup.cs`
-- `Assets/_Project/Scripts/Core/ActorRegistry.cs`
-- `Assets/_Project/Scripts/Core/AjusteDeTiempoFisico.cs`
-- `Assets/_Project/Scripts/Core/AjustesDeDano.cs`
-- `Assets/_Project/Scripts/Core/ApoyoEnElPiso.cs`
-- …y 109 mas
+- …y 131 mas

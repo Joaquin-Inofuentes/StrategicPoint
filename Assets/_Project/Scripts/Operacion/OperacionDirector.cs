@@ -200,6 +200,7 @@ namespace SP.Operacion
             AnuncioDeZonas.Desactivado = false;
             if (baliza != null) baliza.Quitar();
             OnDestroyMando();
+            SoltarComposicion();
             DesuscribirPuestos();
         }
 
@@ -229,6 +230,7 @@ namespace SP.Operacion
             ReaccionAlDano.Activar();   // R17 (pedidos 2/15): los heridos y los testigos de una baja salen a atacar
             if (torretasDelCentro != null) foreach (var t in torretasDelCentro) if (t != null) SP.Vehicles.TorretaFija.Instalar(t);
             PrepararRefuerzosDeLaCiudad();
+            PrepararComposicion();   // Fase Coherencia P3.10
             ArmarCoberturasDeLaPlaza();
             AjustarObstaculo.TallarSetosYPilares();   // 2026-11-13: los setos y pilares del jardin talan la malla (los perros se quedaban empujandolos)
             SP.Presentation.PrecalentadoDeCombate.Ejecutar();
@@ -304,6 +306,8 @@ namespace SP.Operacion
             bool terminoUnObjetivo = Application.isPlaying && f != FaseOperacion.Infiltrar && f != Fase;
             if (Fase == FaseOperacion.Resistir && f != FaseOperacion.Resistir) { AbandonarElMando(); ResistirSinMando = false; SalirDeLaMansion(); }   // WP10: suelta la radio y quita el panel
             if (f != FaseOperacion.Infiltrar && hud != null) hud.Subobjetivos(null);   // la linea de torres/torretas/reflectores es solo del cuartel
+            // Video n2: saltando el jefe, su barra y el «DEBES VOLVER» quedaban dibujados en Resistir. Quien los quiera los vuelve a pedir en su tick.
+            if (f != Fase) { if (hud != null) hud.OcultarBarraDeJefe(); SP.UI.CartelVolverView.Soltar(); }
             Fase = f;
             Subfase = 0;
             Reloj = 0f;
@@ -331,7 +335,7 @@ namespace SP.Operacion
                     break;
                 case FaseOperacion.CentroDeDatos:
                     PonerBaliza("COMPUTADORA", new Color(0.35f, 0.8f, 1f), computadora.transform.position, null, 2.4f);
-                    Aviso("CENTRO DE DATOS\nUN SOLDADO INTERACTUA 30 s · LOS DEMAS DEFIENDEN");
+                    Aviso("CENTRO DE DATOS\nUN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN");
                     break;
                 case FaseOperacion.Huir:
                     // WP9b (#097): el tanque es un jefe enemigo (BLINDADO GOLIAT); las oleadas salen mientras Kes lo repara.
@@ -352,9 +356,9 @@ namespace SP.Operacion
                         if (MandoTactico.ModoDirecto && Application.isPlaying)
                         {
                             EntrarSubfase(1);
-                            Aviso("TANQUE DESTRUIDO\nCUBRI LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO");
+                            Aviso("TANQUE DESTRUIDO\nCUBRÍ LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO");
                         }
-                        else Aviso("TANQUE DESTRUIDO\nANDA A LA RADIO DEL AYUNTAMIENTO Y DIRIGI LA DEFENSA");
+                        else Aviso("TANQUE DESTRUIDO\nANDÁ A LA RADIO DEL AYUNTAMIENTO Y DIRIGÍ LA DEFENSA");
                     }
                     else
                     {
@@ -368,7 +372,7 @@ namespace SP.Operacion
                     MostrarFlechaDelHeli();   // P7 (#114): en Resistir con mando no se muestra; aparece ahora, con el heli ya en la zona de aterrizaje
                     PonerBaliza("HELICOPTERO", new Color(0.35f, 1f, 0.5f), heli.position, heli, 3.6f);
                     if (Application.isPlaying && !HeliAterrizo) IniciarCoberturaDeExtraer();   // #127: estacionario, cubriendo con fuego pesado
-                    else Aviso("EL HELICOPTERO ATERRIZO\nSUBE CON [E]");
+                    else Aviso("EL HELICOPTERO ATERRIZO\nSUBÍ CON [E]");
                     break;
                 case FaseOperacion.Victoria:
                     if (baliza != null) { baliza.Quitar(); baliza = null; }
@@ -458,6 +462,8 @@ namespace SP.Operacion
                 case FaseOperacion.Extraer: TickExtraer(); break;
             }
             if (hud != null && (Fase == FaseOperacion.Infiltrar || Fase == FaseOperacion.CentroDeDatos)) hud.OcultarTimer();   // Puestos usa el timer para la mecha
+            TickComposicion();
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             ActualizarPasos();
             TickAnilloDeSubida();
             TickUmbralDelBlindado();   // R19 (E3)

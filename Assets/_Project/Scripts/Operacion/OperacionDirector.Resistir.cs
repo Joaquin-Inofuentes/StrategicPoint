@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
 using UnityEngine.UI;
 using SP.Actors;
 using SP.Combat;
@@ -122,15 +123,13 @@ namespace SP.Operacion
             var pos = aparicion[indiceEntrada] + new Vector3(UnityEngine.Random.Range(-2f, 2f), 0f, UnityEngine.Random.Range(-2f, 2f));
             if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = h.position;
 
-            var go = Instantiate(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(plaza.position, pos).normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-            go.name = "Refuerzo_Ciudad_" + (++RefuerzosCreados);
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(plaza.position, pos).normalized, Vector3.up), "Refuerzo_Ciudad_" + (++RefuerzosCreados));
+            if (s == null) return;
             if (RefuerzosCreados % 6 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 6.o refuerzo es un PESADO
             else if (RefuerzosCreados % 5 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 5.o un ESCUDERO
             else if (RefuerzosCreados % PerroEnemigo.CadaCuantosEnLaCiudad == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) pr.DondeIr = () => plaza != null ? plaza.position : pr.transform.position; }      // 2026-11-13: cada 4.o un PERRO; "en la ciudad mas perros" -> cada 2.o
             else if (RefuerzosCreados % 5 == 0) EnemigoFrancotirador.Aplicar(s);   // #381: cada 5.o es FRANCOTIRADOR
+            else ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N2Ciudad, s);
             refuerzosCiudad.Add(s);
             ApoyoEnElPiso.Apoyar(s.transform);
             if (s.Brain != null)
@@ -319,9 +318,9 @@ namespace SP.Operacion
             if (plaza == null || yo == null) { BaseInteractuable = false; return; }
             float d = Plano(yo.transform.position, plaza.position).magnitude;
             BaseInteractuable = d <= RadioDeInteraccionDeBase;
-            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETA [E] PARA REAGRUPAR", 2f); } return; }
+            if (!SP.Player.KeyBindings.WasPressed(SP.Player.KeyBindings.Interactuar)) { if (BaseInteractuable && Time.time >= tAvisoBase) { tAvisoBase = Time.time + 2.5f; if (hud != null) hud.Aviso("BASE · APRETÁ [E] PARA REAGRUPAR", 2f); } return; }
             if (BaseInteractuable) { ConfirmacionesDeBase++; if (hud != null) hud.Aviso("BASE ASEGURADA · ESCUADRA REAGRUPADA", 2f); }
-            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETA [E]", 1.8f);
+            else if (d <= RadioDeAvisoDeBase && hud != null) hud.Aviso($"ACERCATE A LA BASE · ESTAS A {d:0} m (MAX {RadioDeInteraccionDeBase:0} m) Y APRETÁ [E]", 1.8f);
         }
 
         void TickResistir(float dt)
@@ -340,7 +339,7 @@ namespace SP.Operacion
             // El reloj de la fase solo corre mientras se resiste dentro de la ciudad.
             if (!dentro) { Reloj -= dt; ciudadPausada = true; } else { ciudadPausada = false; entroALaCiudad = true; }
             // Si el tanque frena antes del pueblo, todavia no se "salio" de la ciudad: se pide ENTRAR, no VOLVER.
-            string pausa = entroALaCiudad ? "VOLVE A LA CIUDAD" : "ENTRA A LA CIUDAD";
+            string pausa = entroALaCiudad ? "VOLVÉ A LA CIUDAD" : "ENTRÁ A LA CIUDAD";
             TickCirculoDeBase(yo);
             Reloj = Mathf.Max(0f, Reloj);
 
@@ -360,8 +359,8 @@ namespace SP.Operacion
             {
                 float proxima = ProximaOleadaDeLaCiudadEn;
                 string oleadas = proxima >= 0f ? $"proxima oleada en {Mathf.CeilToInt(proxima)} s" : $"oleadas {lanzadasCiudad.Count}/{oleadasDeLaCiudad.Length}";
-                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVE A LA CIUDAD: el temporizador esta detenido" : "Camina hasta el pueblo: la resistencia empieza al entrar") : $"Resiste {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
-                hud.Timer(ciudadPausada ? pausa : "RESISTI", seg, seg <= 5 ? new Color(1f, 0.3f, 0.25f) : Color.white);
+                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVÉ A LA CIUDAD: el temporizador esta detenido" : "Camina hasta el pueblo: la resistencia empieza al entrar") : $"Resistí {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
+                hud.Timer(ciudadPausada ? pausa : "RESISTÍ", seg, seg <= 5 ? new Color(1f, 0.3f, 0.25f) : Color.white);
             }
             if (Reloj >= segundosDeResistencia)
             {

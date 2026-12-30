@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Niveles;
+using SP.Enemigos;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -50,6 +52,8 @@ namespace SP.Mision
         [SerializeField] Vector3 helipuertoPorDefecto = new Vector3(-26f, 0f, -8f);
         [SerializeField] Vector3 refugioDelCivilPorDefecto = new Vector3(4f, 0f, 283f);
 
+        public GameObject PrefabDeEnemigo => enemigoPrefab;
+        public GameObject PrefabDeCivil => civilPrefab;
         public Vector3 Plaza => marcadorPlaza != null ? marcadorPlaza.position : plazaPorDefecto;
         public Vector3 Helipuerto => marcadorHelipuerto != null ? marcadorHelipuerto.position : helipuertoPorDefecto;
         public Vector3 RefugioDelCivil => marcadorRefugioCivil != null ? marcadorRefugioCivil.position : refugioDelCivilPorDefecto;
@@ -108,6 +112,7 @@ namespace SP.Mision
             var boot = GameplaySceneBootstrap.Activo;
             if (boot != null && boot.esTutorial) { Destroy(gameObject); return; }
             Instancia = this;
+            ComposicionDeEnemigos.Reiniciar();   // Fase Coherencia P3.10
         }
         void OnDestroy() { if (musicaDeEmboscada) MusicDirector.CombateForzado = false; if (Instancia == this) Instancia = null; IluminacionTactica.Activa = false; MusicDirector.Atenuacion = 1f; }
 
@@ -200,7 +205,8 @@ namespace SP.Mision
             {
                 case FaseDeMision.Infiltrar: return Plaza;
                 case FaseDeMision.Resistir: return Plaza;
-                case FaseDeMision.Rescatar: return Civil != null ? Civil.transform.position : PosicionDelJugador();
+                // Con puestos en pie el rombo senala el que toca (o al enemigo que quede en el).
+                case FaseDeMision.Rescatar: return CustodiaEnPie ? PuestoEnCurso.Punto : Civil != null ? Civil.transform.position : PosicionDelJugador();
                 default: return Helipuerto;
             }
         }
@@ -279,11 +285,10 @@ namespace SP.Mision
         {
             if (enemigoPrefab == null) return null;
             pos = EmpujarFueraDeCasas(pos);
-            var go = Instantiate(enemigoPrefab, new Vector3(pos.x, 0f, pos.z), Quaternion.Euler(0f, yaw, 0f), raizEnemigos);
-            go.name = nombre;
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            SP.Core.ApoyoEnElPiso.Apoyar(go.transform);
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(enemigoPrefab, new Vector3(pos.x, 0f, pos.z), Quaternion.Euler(0f, yaw, 0f), nombre, padre: raizEnemigos, conPadre: true);
+            if (s == null) return null;
+            if (s.Brain != null) s.Brain.SetPatrolWaypoints(null);   // sin la ronda fija del prefab: quien no patrulla cuida su lugar
+            SP.Core.ApoyoEnElPiso.Apoyar(s.transform);
             // Mismos numeros que los enemigos del nivel: 180 de vida, ven a 22 m y disparan a 13 m.
             s.Configure(nombre, TeamId.Enemy, RoleType.Enemy, 180);
             if (s.Brain != null) s.Brain.ConfigurarAlcances(22f, 13f);
@@ -434,6 +439,7 @@ namespace SP.Mision
                 var s = CrearEnemigo($"Enemigo_Oleada{indice + 1}_{i + 1}", pos, norte ? 180f : 0f);
                 if (s == null) continue;
                 s.Brain.IssueMoveOrder(Plaza + new Vector3(Random.Range(-6f, 6f), 0f, Random.Range(-6f, 6f)));
+                ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Plaza, s);
             }
             OleadasLanzadas++;
             AlertQueue.Push($"OLEADA {indice + 1}/3: {n} ENEMIGOS AVANZAN A LA PLAZA", AlertPriority.Alta, 3f);
@@ -470,9 +476,9 @@ namespace SP.Mision
 
         static readonly string[] AvisoDeCierre =
         {
-            "¡EL ENEMIGO CERRO EL SENDERO DEL BOSQUE (OESTE)! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
-            "¡EL ENEMIGO CERRO LA CARRETERA CENTRAL! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
-            "¡EL ENEMIGO CERRO EL CAMINO DE SERVICIO (ESTE)! VOLVE POR OTRO CAMINO O ABRI LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO EL SENDERO DEL BOSQUE (OESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO LA CARRETERA CENTRAL! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
+            "¡EL ENEMIGO CERRO EL CAMINO DE SERVICIO (ESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO",
         };
         // Guardias del cierre: al sur de la barricada del canon (la ultima puerta antes de la base), mirando al norte.
         static readonly Vector3[] PuestoDeCierre = { new Vector3(-43f, 0f, 64f), new Vector3(3f, 0f, 64f), new Vector3(51f, 0f, 64f) };
@@ -497,8 +503,24 @@ namespace SP.Mision
                 var s = CrearEnemigo($"Enemigo_Cierre_{i + 1}", pos, 0f);
                 if (s != null) Patrullar(s, 2.5f, 1.5f);
             }
+            MarcarCarrilesEnElMapa(carril);
             AlertQueue.Push(AvisoDeCierre[(int)carril], AlertPriority.Alta, 5f);
             GameLog.Line($"Mision: carril cerrado = {carril} ({n} guardias)");
+        }
+
+        // Minimapa: el carril cerrado en rojo y los otros dos en verde.
+        void MarcarCarrilesEnElMapa(Carril cerrado)
+        {
+            if (!Application.isPlaying) return;
+            int capa = LayerMask.NameToLayer("Minimap");
+            for (int i = 0; i < PuestoDeCierre.Length; i++)
+            {
+                var go = new GameObject("MarcaDeCarril_" + (Carril)i);
+                go.transform.SetParent(transform, false);
+                go.transform.position = PuestoDeCierre[i];
+                var color = i == (int)cerrado ? new Color(1f, 0.2f, 0.15f) : new Color(0.35f, 1f, 0.45f);
+                SP.Presentation.MinimapIcon.Spawn(go.transform, color, capa < 0 ? 8 : capa, 3.2f);
+            }
         }
 
         // La radio enemiga: si la antena del fortin sigue en pie cuando rescatas al civil, llega una segunda oleada a la aldea.
@@ -526,7 +548,7 @@ namespace SP.Mision
             for (int i = 0; i < n; i++)
             {
                 var s = CrearEnemigo($"Enemigo_Bosque_{i + 1}", puntos[i], 90f);
-                if (s != null) Patrullar(s, 6f, 4f);
+                if (s != null) { Patrullar(s, 6f, 4f); ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Escape, s); }
             }
             int ne = Escalar(3);
             var este = PosicionesEnFranja(50f, 55f, 96f, 190f, ne, 12f);
@@ -559,6 +581,7 @@ namespace SP.Mision
                     if (s == null) continue;
                     var destino = lider != null ? lider.transform.position : Helipuerto;
                     s.Brain.IssueMoveOrder(destino + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f)));
+                    ComposicionDeEnemigos.Convertir(ZonaDeComposicion.N1Escape, s);
                 }
                 OleadasDelBosqueLanzadas++;
                 AlertQueue.Push("¡OTRA OLEADA DEL ENEMIGO SALE DEL BOSQUE!", AlertPriority.Alta, 3f);
@@ -652,6 +675,32 @@ namespace SP.Mision
                 OrderService.IssueFollowOrder(Civil, lider, new Vector3(0.8f, 0f, -1.6f));
         }
 
+        readonly VigiaDeRezago rezagoDelCivil = new VigiaDeRezago();
+        public int CivilDestrabado { get; private set; }
+
+        // El civil que sigue y no avanza (ver VigiaDeRezago): se lo corre unos metros por el camino de la malla hacia el jugador y se le
+        // repite la orden de seguir. Queda anotado.
+        void DestrabarCivil(float dt)
+        {
+            var lider = driver != null && driver.Brain != null ? driver.Brain.Current : null;
+            if (lider == null || Civil == null || Civil.Brain == null || !Civil.gameObject.activeInHierarchy) { rezagoDelCivil.Reiniciar(); return; }
+            Vector3 desde = Civil.transform.position, hacia = lider.transform.position;
+            if (!rezagoDelCivil.Tick(desde, hacia, dt)) return;
+            var destino = Vector3.MoveTowards(desde, hacia, VigiaDeRezago.Corrida);
+            var ruta = new UnityEngine.AI.NavMeshPath();
+            const int Todas = UnityEngine.AI.NavMesh.AllAreas;
+            if (UnityEngine.AI.NavMesh.SamplePosition(desde, out var a, 3f, Todas) && UnityEngine.AI.NavMesh.SamplePosition(hacia, out var b, 3f, Todas)
+                && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, Todas, ruta) && ruta.corners.Length > 1)
+                destino = VigiaDeRezago.PuntoEnLaRuta(ruta.corners, VigiaDeRezago.Corrida);
+            if (!UnityEngine.AI.NavMesh.SamplePosition(destino + Vector3.up * 0.3f, out var piso, 2f, Todas)) return;
+            Civil.transform.position = piso.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
+            Physics.SyncTransforms();
+            Civil.Brain.CancelOrder(); Civil.Brain.ReactivarNavegacion();
+            OrderService.IssueFollowOrder(Civil, lider, new Vector3(0.8f, 0f, -1.6f));
+            CivilDestrabado++;
+            GameLog.Line($"Mision: el civil llevaba {VigiaDeRezago.Segundos:0} s sin avanzar a {Plano(desde, hacia):0} m del jugador: se lo corre {VigiaDeRezago.Corrida:0} m por el camino");
+        }
+
         // ---------------- maquina de estados ----------------
         void Update()
         {
@@ -662,6 +711,7 @@ namespace SP.Mision
             }
             if (driver == null) driver = PlayerInputDriver.Activo;
             float dt = Time.deltaTime;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
 
             switch (Fase)
             {
@@ -711,7 +761,7 @@ namespace SP.Mision
             // fundido por distancia de camara no alcanza a apagarla sola
             // porque RadioCentro es mas grande que el radio del fundido.
             if (baliza != null) baliza.OcultarColumna();
-            AlertQueue.Push($"LLEGASTE AL CENTRO: RESISTI {Mathf.RoundToInt(SegundosDeResistencia)} SEGUNDOS", AlertPriority.Alta, 3.5f);
+            AlertQueue.Push($"LLEGASTE AL CENTRO: RESISTÍ {Mathf.RoundToInt(SegundosDeResistencia)} SEGUNDOS", AlertPriority.Alta, 3.5f);
         }
 
         void TickResistir(float dt)
@@ -729,8 +779,9 @@ namespace SP.Mision
                     Restante = 0f;
                     if (baliza != null) { baliza.Quitar(); baliza = null; }
                     AparecerCivil();
+                    PonerGuardiaDelRefugio();
                     CambiarFase(FaseDeMision.Rescatar);
-                    AlertQueue.Push("¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGI TU CAMINO Y SACALO", AlertPriority.Alta, 3.5f);
+                    AlertQueue.Push("¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGÍ TU CAMINO Y SACALO", AlertPriority.Alta, 3.5f);
                 }
             }
             else
@@ -739,15 +790,80 @@ namespace SP.Mision
                 if (Time.time >= proximoAvisoCentro)
                 {
                     proximoAvisoCentro = Time.time + 4f;
-                    AlertQueue.Push("VOLVE AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO", AlertPriority.Media, 2.5f);
+                    AlertQueue.Push("VOLVÉ AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO", AlertPriority.Media, 2.5f);
                 }
             }
+        }
+
+        // A01 (punto 9): el nivel se acababa en dos minutos y el rescate era solo caminar hasta el civil. Ahora lo retiene un
+        // oficial con su guardia: el tramo intermedio es tomar el refugio. Solo se pone al ganar la plaza (saltar de fase no la crea).
+        // Para llegar al civil hay que desarmar los dos puestos que vigilan el camino y tomar el refugio.
+        public const float RadioDeAvisoDeCustodia = 25f;
+        readonly List<Asalto> puestos = new List<Asalto>();
+
+        public Asalto PuestoEnCurso
+        {
+            get
+            {
+                for (int i = 0; i < puestos.Count; i++) if (!puestos[i].Completo) return puestos[i];
+                return null;
+            }
+        }
+        public bool CustodiaEnPie => PuestoEnCurso != null;
+
+        void PonerGuardiaDelRefugio()
+        {
+            puestos.Clear();
+            var r = RefugioDelCivil;
+            puestos.Add(Puesto("Puesto_Oeste", new Vector3(-38f, 0f, r.z - 80f),
+                new[] { Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Ninguno, Especial.Zapador },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Dron, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno }));
+            puestos.Add(Puesto("Puesto_Este", new Vector3(40f, 0f, r.z - 45f),
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno },
+                new[] { Especial.Oficial, Especial.Ninguno, Especial.Dron, Especial.Ninguno },
+                new[] { Especial.Zapador, Especial.Ninguno, Especial.Ninguno, Especial.Dron, Especial.Ninguno }));
+            puestos.Add(Puesto("Refugio", r + new Vector3(0f, 0f, -8f),
+                new[] { Especial.Oficial, Especial.Fogonero, Especial.Ninguno, Especial.Ninguno },
+                new[] { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Zapador },
+                new[] { Especial.Mula, Especial.Ninguno, Especial.Ninguno, Especial.Dron },
+                new[] { Especial.Fogonero, Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Ninguno }));
+            GameLog.Line("Mision: el civil esta custodiado (2 puestos y el refugio)");
+        }
+
+        Asalto Puesto(string nombre, Vector3 centro, params Especial[][] oleadas)
+            => new Asalto("Enemigo_" + nombre, centro, oleadas, (n, pos) =>
+            {
+                var s = CrearEnemigo(n, pos);
+                if (s != null && s.Brain != null) s.Brain.IssueMoveOrder(centro + (s.transform.position - centro) * 0.3f);
+                return s;
+            }, () => PosicionDelJugador());
+
+        // El puesto despierta cuando la escuadra se le acerca.
+        void TickPuestos()
+        {
+            var p = PuestoEnCurso;
+            if (p == null) return;
+            if (p.Lanzadas == 0)
+            {
+                if (Plano(PosicionDelJugador(), p.Centro) > RadioDeAvisoDeCustodia + 15f) return;
+                AlertQueue.Push("PUESTO ENEMIGO: LIMPIALO PARA LLEGAR AL CIVIL", AlertPriority.Alta, 3f);
+            }
+            p.Tick();
         }
 
         void TickRescatar()
         {
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             float d = Plano(PosicionDelJugador(), Civil.transform.position);
+            TickPuestos();
+            if (CustodiaEnPie)
+            {
+                if (d <= RadioDeAvisoDeCustodia) AvisoUnico.Mostrar("EL CIVIL ESTA CUSTODIADO: LIMPIÁ LOS PUESTOS Y EL REFUGIO", 2f, new Color(1f, 0.7f, 0.3f), AvisoUnico.PrioridadAlta);
+                return;
+            }
             if (d > RadioDeRescate) return;
 
             CivilRescatado = true;
@@ -759,7 +875,7 @@ namespace SP.Mision
             if (rehen != null) rehen.DesactivarMarcador();
             if (balizaCivil != null) { balizaCivil.Quitar(); balizaCivil = null; }
             if (baliza != null) { baliza.Quitar(); baliza = null; }
-            baliza = TutorialBeacon.Crear("HELICOPTERO", new Color(0.35f, 1f, 0.5f), Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
+            baliza = TutorialBeacon.Crear("HELICOPTERO", SP.Presentation.SenaleticaDeNivel.Ambar, Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
             // Pedido explicito (ronda nueva): "al llegar al objetivo [del]
             // civil q tambien tenga su sistema de particulas" -- antes este
             // momento no tenia ningun efecto visual, solo el texto de
@@ -779,10 +895,31 @@ namespace SP.Mision
             proximoSeguir = 0f;
         }
 
+        // Fase Coherencia P3.10: mortero y dron sobre el camino de vuelta, unos segundos despues (la malla ya conoce el carril cerrado).
+        public const float SegundosAntesDeComponer = 4f;
+        float tiempoEscapando;
+        bool vueltaCompuesta;
+
+        void TickComposicionDeLaVuelta(float dt)
+        {
+            tiempoEscapando += dt;
+            if (vueltaCompuesta || tiempoEscapando < SegundosAntesDeComponer) return;
+            vueltaCompuesta = true;
+            var desde = PosicionDelJugador();
+            ComposicionDeEnemigos.Colocar(ZonaDeComposicion.N1Escape, (quien, n) =>
+            {
+                bool mortero = quien == Especial.Mortero;
+                var pos = ComposicionDeEnemigos.PuntoEnElCamino(desde, Helipuerto, mortero ? 0.5f : 0.25f, mortero ? 8f : -4f, 25f);
+                return CrearEnemigo($"Enemigo_Composicion_{n + 1}", pos, 0f);
+            });
+        }
+
         void TickEscapar(float dt)
         {
+            TickComposicionDeLaVuelta(dt);
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             SeguirAlJugador();
+            DestrabarCivil(dt);
 
             var pj = PosicionDelJugador();
             float dHeli = Plano(pj, Helipuerto);
@@ -796,7 +933,7 @@ namespace SP.Mision
                 if (avisoAtras > 4f && Time.time >= proximoAvisoCentro)
                 {
                     proximoAvisoCentro = Time.time + 4f;
-                    AlertQueue.Push("EL CIVIL SE QUEDO ATRAS: VOLVE POR EL", AlertPriority.Media, 2.5f);
+                    AlertQueue.Push("EL CIVIL SE QUEDO ATRAS: VOLVÉ POR EL", AlertPriority.Media, 2.5f);
                 }
                 if (avisoAtras > 25f) { Perder("PERDISTE AL CIVIL"); return; }
             }
@@ -885,6 +1022,7 @@ namespace SP.Mision
         {
             CambiarFase(FaseDeMision.Victoria);
             GameLog.Line("Mision: llegaron al helicoptero con el civil");
+            if (Application.isPlaying) ProgresoDeNiveles.Completar(ProgresoDeNiveles.IdNivel1, EstadisticasDeMision.SegundosDeMision);
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             var cine = gameObject.AddComponent<CinematicaDeVictoria>();
             cine.Iniciar(this, driver, outcome, Heli, enemigoPrefab, tension);
@@ -917,7 +1055,7 @@ namespace SP.Mision
                 case FaseDeMision.Escapar:
                     AparecerCivil(); CivilRescatado = true; if (Civil != null) Civil.Health.Invulnerable = false; if (!refuerzosLanzados) LanzarRefuerzos();
                     if (baliza != null) baliza.Quitar();
-                    baliza = TutorialBeacon.Crear("HELICOPTERO", new Color(0.35f, 1f, 0.5f), Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
+                    baliza = TutorialBeacon.Crear("HELICOPTERO", SP.Presentation.SenaleticaDeNivel.Ambar, Helipuerto + Vector3.right * 6f, null, 3.2f, 26f);
                     CambiarFase(f); break;
                 default: CambiarFase(f); break;
             }

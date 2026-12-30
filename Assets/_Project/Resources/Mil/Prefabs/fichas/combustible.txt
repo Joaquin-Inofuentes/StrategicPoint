@@ -1,0 +1,10 @@
+@clase=Interactuable
+combustible-01|5101|E:forma=surtidor;accion=repostar;estados=2;efecto=vida|D:texto=Repostar;usos=10;cantidad=40|C:paleta=Rojo;nombre=Surtidor de pueblo|surtidor
+combustible-02|5108|E:forma=estacion;accion=repostar;estados=2;efecto=vida|D:texto=Repostar_vehiculo;usos=20;cantidad=50|C:paleta=Amarillo;nombre=Isla de carga|estacion
+combustible-03|5115|E:forma=bidones;accion=recoger;estados=2;efecto=municion|D:texto=Tomar_bidon;usos=8;cantidad=20|C:paleta=Oliva;nombre=Reserva de bidones|bidones
+combustible-04|5122|E:forma=tambor;bomba=1;accion=bombear;estados=3;efecto=vida|D:texto=Girar_manivela;usos=6;cantidad=25|C:paleta=Azul;nombre=Tambor con bomba|manual
+combustible-05|5129|E:forma=piramide;accion=volar;estados=2;efecto=explosion|D:texto=Poner_mecha;usos=1;vida=60;radio=7|C:paleta=Gris;nombre=Estiba de tambores|explosivo
+combustible-06|5136|E:forma=pallet;accion=sabotear;estados=2;efecto=explosion|D:texto=Soltar_zunchos;usos=1;vida=70;radio=6|C:paleta=Verde;nombre=Lote flejado|explosivo
+combustible-07|5143|E:forma=tanque;accion=abrir_valvula;estados=4;efecto=explosion|D:texto=Abrir_valvula;usos=5;vida=120;radio=8|C:paleta=Blanco;nombre=Cisterna fija|tanque
+combustible-08|5150|E:forma=vejiga;accion=conectar;estados=2;efecto=vida|D:texto=Conectar_manguera;usos=12;cantidad=30|C:paleta=Oliva;nombre=Vejiga de campaña|vejiga
+combustible-09|5157|E:forma=carro;accion=remolcar;estados=2;efecto=vida|D:texto=Cargar_tanque;usos=4;cantidad=60|C:paleta=Arena;nombre=Carro cisterna|movil

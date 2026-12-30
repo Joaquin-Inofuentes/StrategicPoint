@@ -129,7 +129,7 @@ namespace SP.CameraSystem
         // 0.5s de punta a punta, para adentro y para afuera por igual, sin
         // importar desde donde arranque (si se interrumpe a mitad de
         // camino, arranca de nuevo desde el FOV actual, no pega un salto).
-        public const float ZoomLerpDuration = 0.5f;
+        public const float ZoomLerpDuration = 0.22f;   // MDA 2026-12-26: antes 0,5 (el ojo llegaba en 0,2 y el aumento medio segundo despues)
         float zoomTransicionElapsed = ZoomLerpDuration;
         float zoomFovAlEmpezar;
 
@@ -217,7 +217,7 @@ namespace SP.CameraSystem
         // APUNTAR (mantener click derecho) pasa la camara a PRIMERA PERSONA de verdad: del
         // encuadre por encima del hombro se desliza al ojo del soldado (o a la mira del
         // canon en el tanque). 0 = encuadre normal, 1 = camara en el ojo / mira.
-        public const float VelocidadDeApuntado = 5f;
+        public const float VelocidadDeApuntado = 6.5f;
         float adsBlend;
         public float AdsBlend => adsBlend;
         public float AdsBlendSuave => SmoothStep01(adsBlend);
@@ -322,6 +322,7 @@ namespace SP.CameraSystem
         // #90: altura del piso sobre el que mira la camara RTS: 0, salvo en la AZOTEA de la mansion (el soldado activo esta en el techo y el foco cae sobre el edificio).
         public float PisoRtsBajoElFoco()
         {
+            if (SP.Core.SueloDeTerreno.Activo != null) return SP.Core.SueloDeTerreno.Activo.Altura(rtsFocusPoint);
             if (!SP.Operacion.MansionGeometria.Dentro(rtsFocusPoint, 0f)) return 0f;
             var d = SP.Player.PlayerInputDriver.Activo; var s = d != null && d.Brain != null ? d.Brain.Current : null;
             if (s == null) return 0f;

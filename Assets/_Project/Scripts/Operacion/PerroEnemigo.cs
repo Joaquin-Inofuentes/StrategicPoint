@@ -142,7 +142,7 @@ namespace SP.Operacion
             soldado.Health.Initialize(soldado.Id, Vida);
             if (soldado.Brain != null) { soldado.Brain.enabled = false; soldado.Brain.Anulado = true; }   // el WorldSimulationDriver ticka los cerebros a mano: apagar el componente no alcanza
             var anim = GetComponentInChildren<Animator>(true); if (anim != null) anim.enabled = false;
-            foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r != null) r.enabled = false;   // el cuerpo humano y su arma, antes de armar el modelo del perro
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r != null && !SP.Presentation.UnitLocatorCylinder.EsMarcador(r, transform)) r.enabled = false;   // el cuerpo humano y su arma (no los marcadores), antes de armar el modelo del perro
             AjustarColision();
             ConstruirModelo();
             casa = transform.position; ultimaPos = transform.position; proximoMerodeo = Time.time + 1f;
@@ -171,7 +171,7 @@ namespace SP.Operacion
         static Transform Cubo(Transform padre, string n, Vector3 pos, Vector3 esc, Material m, Vector3? rot = null)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n;
-            Destroy(g.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(g.GetComponent<Collider>());
             g.transform.SetParent(padre, false); g.transform.localPosition = pos; g.transform.localScale = esc;
             if (rot.HasValue) g.transform.localRotation = Quaternion.Euler(rot.Value);
             var mr = g.GetComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;

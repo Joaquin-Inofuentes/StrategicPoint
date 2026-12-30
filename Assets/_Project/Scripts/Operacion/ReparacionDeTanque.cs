@@ -52,6 +52,7 @@ namespace SP.Operacion
             var r = go.AddComponent<ReparacionDeTanque>();
             r.Tanque = tanque;
             Activa = r;
+            if (tanque != null) tanque.RepintarRombo();
             return r;
         }
 
@@ -73,9 +74,11 @@ namespace SP.Operacion
         public static Soldier BuscarFlanqueador()
         {
             Soldier mejor = null;
+            bool cualquiera = SP.Interaction.RolRequerido.Vacante(RoleType.Flanker);   // murio de verdad: lo repara otro
             foreach (var s in ActorRegistry.All)
             {
-                if (s == null || s.Team != TeamId.Player || s.Role != RoleType.Flanker || s.Health == null) continue;
+                if (s == null || s.Team != TeamId.Player || s.Health == null || s.Health.MuerteDefinitiva || s.Role == RoleType.Civilian) continue;
+                if (s.Role != RoleType.Flanker && !cualquiera) continue;
                 if (!s.gameObject.activeInHierarchy) continue;
                 if (s.Health.IsAlive) return s;
                 mejor = s;   // caida: se queda como candidata (la reparacion espera a que la revivan)
@@ -117,7 +120,7 @@ namespace SP.Operacion
                 // Mantener [E] pegado al tanque.
                 quiere = cerca && OperacionTerminal.EMantenida();
                 var hud = OperacionHud.Instancia;
-                if (hud != null && !quiere) hud.Prompt(cerca ? "MANTENE [E] PARA REPARAR EL BLINDADO" : "ACERCATE AL BLINDADO PARA REPARARLO");
+                if (hud != null && !quiere) hud.Prompt(cerca ? "MANTENÉ [E] PARA REPARAR EL BLINDADO" : "ACERCATE AL BLINDADO PARA REPARARLO");
                 trabajando = quiere;
             }
             else

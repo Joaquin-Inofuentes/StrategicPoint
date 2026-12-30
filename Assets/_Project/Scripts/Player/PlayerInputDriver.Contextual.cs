@@ -34,7 +34,7 @@ namespace SP.Player
             if (operador == null)
             {
                 if (sub > 0 && dest.Count > 0) { RejectOrder($"SOLO EL {o.QuienDebe} PUEDE"); return false; }
-                if (yo != null && o.PuedeOperar(yo)) { RejectOrder($"VOS SOS EL {o.QuienDebe}: ACERCATE Y MANTEN [E]"); return false; }
+                if (yo != null && o.PuedeOperar(yo)) { RejectOrder($"VOS SOS EL {o.QuienDebe}: ACERCATE Y MANTENÉ [E]"); return false; }
                 RejectOrder($"NADIE VIVO PUEDE ({o.QuienDebe}) · TAB PARA CAMBIAR DE SOLDADO");
                 return false;
             }
@@ -79,7 +79,7 @@ namespace SP.Player
             if (marcador == null || !Demolicion.EsDemolible(marcador, out string motivo)) return false;
             Soldier asalto = null;
             foreach (var s in Selection.Selected)
-                if (s != null && s.Role == RoleType.Assault && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy) { asalto = s; break; }
+                if (s != null && SP.Interaction.RolRequerido.Cumple(s, RoleType.Assault) && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy) { asalto = s; break; }
             if (asalto == null)
             {
                 if (puerta) { RejectOrder("SOLO EL ASALTO PUEDE ABRIR ESTA PUERTA"); return true; }
@@ -150,7 +150,7 @@ namespace SP.Player
                         // y la accion no es null: asi el proximo toque de Q no cae en el doble toque de SEGUIR TODOS.
                         if (o.Habilitado && !o.Completo && o.ElegirOperador(DestinatariosPorSub(0, out _)) == null && o.PuedeOperar(yo))
                         {
-                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETA [E] PARA {o.NombreParaOrden}");
+                            AvisoUnico.MostrarVibrante($"SOS EL {o.QuienDebe}: ACERCATE Y APRETÁ [E] PARA {o.NombreParaOrden}");
                             OrderService.PlayRejectSound();
                             return "ACERCATE";
                         }
@@ -184,9 +184,9 @@ namespace SP.Player
                     var m = Demolicion.MarcadorDeLaMira(aim);
                     if (m != null && Demolicion.EsDemolible(m, out _))
                     {
-                        bool aliadoAsalto = DestinatariosDeOrden().Exists(d => d.Role == RoleType.Assault);
+                        bool aliadoAsalto = DestinatariosDeOrden().Exists(d => SP.Interaction.RolRequerido.Cumple(d, RoleType.Assault));
                         if (aliadoAsalto && EjecutarOrdenRadial(MenuDeOrdenes.Demoler, 0)) return "DEMOLER";
-                        if (yo.Role == RoleType.Assault)
+                        if (SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault))
                         {
                             // Bug #306: sobre el generador, Q arranca la carga sola si estas a tiro; si no, cartel vibrante con la distancia.
                             if (Demolicion.SegundosPara(m) < Demolicion.Segundos)
@@ -196,7 +196,7 @@ namespace SP.Player
                                 AvisoUnico.MostrarVibrante($"ACERCATE AL GENERADOR · {Demolicion.DistanciaA(yo, m):0.0} m (MAX {Demolicion.AlcanceMaximo:0.#} m)");
                                 return "ACERCATE";
                             }
-                            Avisar("SOS EL ASALTO: ACERCATE Y MANTEN [E] QUIETO FRENTE AL MURO"); return "DEMOLER_YO";
+                            Avisar("SOS EL ASALTO: ACERCATE Y MANTENÉ [E] QUIETO FRENTE AL MURO"); return "DEMOLER_YO";
                         }
                         RejectOrder("NECESITAS UN SOLDADO DE ASALTO PARA DEMOLER");
                         return null;

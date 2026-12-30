@@ -39,14 +39,15 @@ namespace SP.Operacion
             h.raizHud = raiz;
             Instancia = h;
             var panel = go.GetComponent<Image>();
-            panel.color = new Color(0.04f, 0.06f, 0.09f, 0.66f);
+            panel.color = SP.UI.UiKit.Placa;
+            SP.UI.UiKit.Redondear(panel);
             panel.raycastTarget = false;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(20f, -20f);
-            rt.sizeDelta = new Vector2(330f, 52f);
-            rt.localScale = Vector3.one * 0.8f;
+            rt.sizeDelta = new Vector2(330f, 74f);
+            rt.localScale = Vector3.one * 0.9f;
 
             var filete = new GameObject("Filete", typeof(RectTransform), typeof(Image));
             filete.transform.SetParent(go.transform, false);
@@ -59,18 +60,18 @@ namespace SP.Operacion
 
             var font = SP.Presentation.FuentesBelicas.Para(0);
             h.fuenteHud = font;
-            h.titulo = Texto(go.transform, font, 13, new Vector2(0f, 13f), new Vector2(318f, 18f), new Color(1f, 0.82f, 0.3f));
-            h.detalle = Texto(go.transform, font, 14, new Vector2(0f, -9f), new Vector2(318f, 30f), Color.white);   // #279: texto descriptivo, hasta 2 renglones
+            h.titulo = Texto(go.transform, font, 17, new Vector2(0f, 22f), new Vector2(314f, 22f), new Color(1f, 0.82f, 0.3f));
+            h.detalle = Texto(go.transform, font, 18, new Vector2(0f, -10f), new Vector2(314f, 40f), Color.white);   // #279: texto descriptivo, hasta 2 renglones
             h.detalle.horizontalOverflow = HorizontalWrapMode.Wrap; h.detalle.verticalOverflow = VerticalWrapMode.Truncate;
-            h.detalle.resizeTextForBestFit = true; h.detalle.resizeTextMinSize = 9; h.detalle.resizeTextMaxSize = 14;   // texto largo: se achica en vez de salirse del panel
+            h.detalle.resizeTextForBestFit = true; h.detalle.resizeTextMinSize = 13; h.detalle.resizeTextMaxSize = 18;   // texto largo: se achica en vez de salirse del panel
 
             var fondoBarra = new GameObject("Barra", typeof(RectTransform), typeof(Image));
             fondoBarra.transform.SetParent(go.transform, false);
             fondoBarra.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
             h.barra = fondoBarra.GetComponent<RectTransform>();
             h.barra.anchorMin = h.barra.anchorMax = new Vector2(0.5f, 0.5f);
-            h.barra.anchoredPosition = new Vector2(0f, -24f);
-            h.barra.sizeDelta = new Vector2(318f, 3f);
+            h.barra.anchoredPosition = new Vector2(0f, -34f);
+            h.barra.sizeDelta = new Vector2(314f, 4f);
             h.relleno = Relleno(fondoBarra.transform, new Color(1f, 0.82f, 0.3f));
 
             // Temporizador grande al centro (resistir / trayecto).
@@ -123,7 +124,7 @@ namespace SP.Operacion
             h.aviso = Texto(ag.transform, font, 40, Vector2.zero, new Vector2(1200f, 120f), new Color(1f, 0.9f, 0.4f));
             h.aviso.horizontalOverflow = HorizontalWrapMode.Wrap;
             // Bug #042: 1200 de ancho fijo * la escala del canvas (1,79 medido) era mas que la pantalla y
-            // "UN SOLDADO INTERACTUA 30 s · LOS DEMAS DEFIENDEN" salia cortado por los dos lados. Ahora ocupa el 84% del
+            // "UN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN" salia cortado por los dos lados. Ahora ocupa el 84% del
             // ancho real (con la fuente belica, mas ancha) y achica la letra si no entra.
             art.anchorMin = new Vector2(0.08f, 0.5f); art.anchorMax = new Vector2(0.92f, 0.5f);
             art.sizeDelta = new Vector2(0f, 150f);
@@ -296,11 +297,11 @@ namespace SP.Operacion
             if (pasosRaiz != null && pasosRaiz.activeSelf) pasosRaiz.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, y);
         }
 
-        // Barra de jefe: ancha, roja, arriba al centro (520x18) con el nombre encima.
+        // Barra de jefe: ancha, roja, arriba al centro (420x18) con el nombre encima.
         GameObject jefeRaiz;
         Text jefeNombre;
         RectTransform jefeRelleno;
-        const float AnchoBarraJefe = 520f;
+        const float AnchoBarraJefe = 420f;
         public bool BarraDeJefeVisible => jefeRaiz != null && jefeRaiz.activeSelf;
         public string TextoJefe => BarraDeJefeVisible ? jefeNombre.text : "";
         public float FraccionDeJefe { get; private set; }
@@ -315,7 +316,7 @@ namespace SP.Operacion
                 var rt = jefeRaiz.GetComponent<RectTransform>();
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -14f);
+                rt.anchoredPosition = new Vector2(0f, -96f);   // debajo del panel de objetivo: antes le tapaba la instruccion
                 rt.sizeDelta = new Vector2(AnchoBarraJefe + 8f, 50f);
                 var font = SP.Presentation.FuentesBelicas.Para(20);
                 jefeNombre = Texto(jefeRaiz.transform, font, 20, Vector2.zero, new Vector2(AnchoBarraJefe + 8f, 26f), new Color(1f, 0.82f, 0.78f));

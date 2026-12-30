@@ -18,7 +18,7 @@ namespace SP.Presentation
         float fase;
 
         public static bool DebePedirAyuda(Soldier s) =>
-            s != null && s.Health != null && !s.Health.IsAlive && s.Team == TeamId.Player;
+            s != null && s.Health != null && !s.Health.IsAlive && !s.Health.MuerteDefinitiva && s.Team == TeamId.Player;
 
         public static AyudaDeCaido Activar(Soldier s)
         {
@@ -45,7 +45,7 @@ namespace SP.Presentation
             brazo = piv.transform;
             var cubo = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cubo.name = "Brazo";
-            Destroy(cubo.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(cubo.GetComponent<Collider>());
             cubo.transform.SetParent(piv.transform, false);
             cubo.transform.localScale = new Vector3(0.14f, LargoDelBrazo, 0.14f);
             cubo.transform.localPosition = new Vector3(0f, LargoDelBrazo * 0.5f, 0f);

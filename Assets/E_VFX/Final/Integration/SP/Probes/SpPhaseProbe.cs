@@ -32,7 +32,18 @@ namespace DaVinci.VFXFinal.Integration.SP.Probes
         public SpPhaseProbe(SpBridgeContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            _tracker = context.HasTrack ? new PhaseTracker(PhaseMap.For(context.Track)) : null;
+            _tracker = context.HasTrack ? new PhaseTracker(MapFor(context)) : null;
+        }
+
+        private static PhaseMap MapFor(SpBridgeContext context)
+        {
+            // La campaña comparte guion y cambia de tramo según la escena.
+            if (context.Track == MissionTrack.Campaign && SpSceneTable.TryTheme(context.SceneName, out LevelTheme theme))
+            {
+                return PhaseMap.Campaign(theme);
+            }
+
+            return PhaseMap.For(context.Track);
         }
 
         /// <summary>false en escenas sin guion conocido (no publica).</summary>

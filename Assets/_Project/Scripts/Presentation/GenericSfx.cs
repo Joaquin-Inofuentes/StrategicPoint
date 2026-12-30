@@ -22,7 +22,17 @@ namespace SP.Presentation
     // Ronda 7: Explosion (boom con cola), GrenadePin/Throw/Bounce, KnifeSwing/Hit, Jump/Land,
     // RadialOpen/Tick/Confirm/Cancel, HealStart/Done, Revive y BombPlant/Tick (ver SfxSintetico).
     // WP2 (#072): DestruccionVehiculo = chapa que se retuerce y cae al final de un vehiculo (SfxSintetico.DestruccionVehiculo).
-    public enum SfxKind { Shoot, Hit, Death, Order, Swap, EmptyClick, VehicleHit, CannonBody, CannonCrack, TurretReloaded, Wounded, Heartbeat, ImpactMetal, ImpactDirt, ImpactStone, BulletWhizz, FootstepGrass, FootstepConcrete, UiHover, UiClick, OrderBark, CameraSwoosh, CoverTake, CoverLost, HoloOn, SeatChange, BoardAll, ExitAll, FollowCall, Crouch, WeaponSwitch, Reload, Select, EnemySpotted, TankFire, TutKey, TutSub, TutStep, TutVictory, Explosion, GrenadePin, GrenadeThrow, GrenadeBounce, KnifeSwing, KnifeHit, Jump, Land, RadialOpen, RadialTick, RadialConfirm, RadialCancel, HealStart, HealDone, Revive, BombPlant, BombTick, AmmoPickup, Logro, ObjetivoCumplido, ImpactoPesado, BalaImpacto, Orugas, MotorCamioneta, AmbienteDesierto, RuedasCamioneta, DestruccionVehiculo, VidrioRoto, PasoPesado, Ladrido, LadridoCorto, GruniidoDePerro, PasoDePerro, ImpactoEscudo, KnifeBlood, RejaAbriendo }
+    public enum SfxKind { Shoot, Hit, Death, Order, Swap, EmptyClick, VehicleHit, CannonBody, CannonCrack, TurretReloaded, Wounded, Heartbeat, ImpactMetal, ImpactDirt, ImpactStone, BulletWhizz, FootstepGrass, FootstepConcrete, UiHover, UiClick, OrderBark, CameraSwoosh, CoverTake, CoverLost, HoloOn, SeatChange, BoardAll, ExitAll, FollowCall, Crouch, WeaponSwitch, Reload, Select, EnemySpotted, TankFire, TutKey, TutSub, TutStep, TutVictory, Explosion, GrenadePin, GrenadeThrow, GrenadeBounce, KnifeSwing, KnifeHit, Jump, Land, RadialOpen, RadialTick, RadialConfirm, RadialCancel, HealStart, HealDone, Revive, BombPlant, BombTick, AmmoPickup, Logro, ObjetivoCumplido, ImpactoPesado, BalaImpacto, Orugas, MotorCamioneta, AmbienteDesierto, RuedasCamioneta, DestruccionVehiculo, VidrioRoto, PasoPesado, Ladrido, LadridoCorto, GruniidoDePerro, PasoDePerro, ImpactoEscudo, KnifeBlood, RejaAbriendo,
+        // Fase Coherencia (7.I), siempre al final. Lote A.
+        OrugaBarro, OrugaAsfalto, Chapoteo, CasquilloSuelo, EscapeDiesel, CanonCola, CrujidoDeCarcasa, MunicionEstalla, RotorCercano, ChispasDeRoce,
+        // Lote B.
+        DronZumbido, DronPitido, LanzallamasChorro, MorteroSalida, MorteroSilbido, MulaMotor, MinaArmada, MinaPitido, RadioOficial, ReboteDeBala, Trueno, SirenaDeBase, BengalaSilbido,
+        // Lote C.
+        AmbienteBosqueLluvia, AmbienteIndustria, AmbienteValleViento, VaporFuga, VoladuraPuente, AlarmaIndustrial,
+        // Lote D.
+        BanderaCapturada, BanderaPerdida, CompraHecha, CompraRechazada, IngresoDeCreditos, RefuerzoLlegando, VictoriaDominio,
+        // Avisos de ataque propios de cada enemigo.
+        MorteroCarga, MulaServo, FogoneroChispa }
 
     // Sonidos genéricos: primero busca grabaciones reales importadas bajo
     // Resources/Audio/Sfx/<Kind>/ (pedido explicito: "quita todos los
@@ -49,25 +59,36 @@ namespace SP.Presentation
                 realClipsCache[folderKey] = arr;
             }
             if (arr == null || arr.Length == 0) return null;
-            return arr[Random.Range(0, arr.Length)];
+            return arr[AudioDirector.AzarDeSonido.Next(arr.Length)];
         }
 
         // Bug #052: cada sonido se cargaba (Resources.LoadAll + datos de audio) la primera vez que sonaba, en pleno combate.
-        public static int Precargar()
+        // Por pasos (un clip por paso) y con TODAS las variantes: cargar, hornear (distorsion/graves) y medir la sonoridad de
+        // cada una, para que nada de eso caiga en el primer disparo. Cada paso devuelve true si cargo datos de audio.
+        public static IEnumerable<bool> PrecargarPorPasos()
         {
-            int n = 0;
             foreach (SfxKind k in System.Enum.GetValues(typeof(SfxKind)))
             {
-                Get(k);
-                if (realClipsCache.TryGetValue(k.ToString(), out var arr) && arr != null)
-                    foreach (var c in arr) if (c != null && c.loadState == AudioDataLoadState.Unloaded) { c.LoadAudioData(); n++; }
+                if (PickReal(k.ToString()) == null) { AudioDirector.RecorteDe(Get(k)); yield return false; continue; }
+                foreach (var c in realClipsCache[k.ToString()])
+                    foreach (var paso in Preparar(c, k == SfxKind.Explosion || k == SfxKind.CannonBody ? k : (SfxKind?)null, k == SfxKind.Shoot)) yield return paso;
             }
             foreach (WeaponKind w in System.Enum.GetValues(typeof(WeaponKind)))
             {
-                var c = GetWeaponShot(w);
-                if (c != null && c.loadState == AudioDataLoadState.Unloaded) { c.LoadAudioData(); n++; }
+                if (PickReal("Shot_" + w) == null) { AudioDirector.RecorteDe(GetWeaponShot(w)); yield return false; continue; }
+                foreach (var c in realClipsCache["Shot_" + w])
+                    foreach (var paso in Preparar(c, null, true)) yield return paso;
             }
-            return n;
+        }
+
+        static IEnumerable<bool> Preparar(AudioClip c, SfxKind? conGraves, bool disparo)
+        {
+            if (c == null) yield break;
+            bool cargo = c.loadState == AudioDataLoadState.Unloaded;
+            if (cargo) c.LoadAudioData();
+            for (int i = 0; i < 120 && c.loadState == AudioDataLoadState.Loading; i++) yield return false;
+            AudioDirector.RecorteDe(conGraves.HasValue ? ConGraves(conGraves.Value, c) : disparo ? Distorsionar(c) : c);
+            yield return cargo;
         }
 
         public static AudioClip Get(SfxKind kind)
@@ -311,6 +332,9 @@ namespace SP.Presentation
 
         static AudioClip Generate(SfxKind kind)
         {
+            // Fase Coherencia: los valores nuevos (desde OrugaBarro) tienen su generador aparte.
+            if (kind >= SfxKind.OrugaBarro) return SfxSinteticoDeCampo.Generar(kind);
+
             // Choque metalico: antes un impacto en el vehiculo sonaba
             // (SfxKind.Hit) identico a un balazo en un soldado -- un tono
             // puro no suena a metal, hace falta sumar un par de parciales
