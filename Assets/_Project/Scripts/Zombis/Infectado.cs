@@ -90,6 +90,7 @@ namespace SP.Zombis
         public virtual void Aparecer(Vector3 posicion)
         {
             transform.SetPositionAndRotation(posicion, Quaternion.identity);
+            Anclar(false);   // el que vuelve de la reserva no trae el corrimiento de su vida anterior
             gameObject.SetActive(true);
             modelo.localRotation = Quaternion.identity; modelo.localPosition = Vector3.zero;
             if (Salud == null) Salud = GetComponent<Health>();

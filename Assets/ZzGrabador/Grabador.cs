@@ -299,11 +299,24 @@ public partial class Grabador : MonoBehaviour
         var a = juegoO.Arena; a.ClaveDeRecord = AutoPartidaOlas.ClaveDeRecord; a.Automatico = true;
         var estado = a.Estado; int c0 = cuadros;
         Log($"Supervivencia en {a.Id}");
+        // Quien tira: disparos por soldado de la escuadra (para ver si rinde el que maneja el piloto o los companeros).
+        var tiros = new System.Collections.Generic.Dictionary<int, int>();
+        using var escucha = SP.Core.EventBus.Instance.Subscribe<SP.Core.ShotFiredEvent>(e => { tiros.TryGetValue(e.ShooterId, out int n); tiros[e.ShooterId] = n + 1; });
+        string Tiros()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var s in a.Supervivientes)
+            {
+                int id = s.Cuerpo != null ? s.Cuerpo.Id : -1; tiros.TryGetValue(id, out int n);
+                sb.Append($" {s.Nombre}{(s == juegoO.Yo ? "*" : "")}={n}");
+            }
+            return sb.ToString();
+        }
         while (a.Estado != EstadoDeOlas.Terminada && (cuadros - c0) / Fps < tope)
         {
             yield return null;
             VigilarSalto(juegoO.Yo);
-            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras})"); }
+            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras}); tiros{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}"); }
             // Ola larga: pasados 45 s se anota cada 15 s cuantos faltan y donde esta cada especial (los comunes, solo si quedan pocos).
             if (a.Estado == EstadoDeOlas.Ola && a.TiempoDeLaOla > 45f && Time.time > proximaCola)
             {
@@ -312,12 +325,24 @@ public partial class Grabador : MonoBehaviour
                 Log($"OLA LARGA {a.TiempoDeLaOla:0}s: por salir {a.Pendientes}, vivos {a.VivosDeLaOla}, especiales {a.Especiales.Count}, bajas {a.Bajas}, balas {juegoO.Yo.Balas}/{juegoO.Yo.Reserva}");
                 var pared = SP.Combat.Projectile.UltimoColliderDelMundo; var pegado = SP.Combat.Projectile.UltimoSoldadoImpactado;
                 Log($"BALAS: contra el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo} (ultimo {(pared != null ? pared.name + " de " + pared.transform.root.name + " en " + SP.Combat.Projectile.UltimoPuntoDelMundo : "nada")}), en soldados {SP.Combat.Projectile.SerieDeImpactosEnSoldado} (ultimo {(pegado != null ? pegado.name : "nadie")}), invisibles atravesados {SP.Combat.Projectile.InvisiblesAtravesados}; jugador en {juegoO.Yo.transform.position} rumbo {juegoO.Yo.transform.eulerAngles.y:0}");
+                // Geometria del ultimo tiro del piloto contra cada infectado cercano: si el rayo cruza su cuerpo y la bala no le pego, se ve aca.
+                var arma = juegoO.Yo.Cuerpo != null ? juegoO.Yo.Cuerpo.Weapon : null;
+                if (arma != null)
+                    foreach (var v in Infectado.Vivos)
+                    {
+                        if (!v.Salud.IsAlive || v.Anfitrion == null || Vector3.Distance(v.transform.position, ojos) > (a.VivosDeLaOla <= 4 ? 30f : 4f)) continue;
+                        var col = v.Anfitrion.GetComponent<Collider>();
+                        var rayo = new Ray(arma.UltimaBoca, arma.UltimaDireccion);
+                        RaycastHit hc = default; bool cruza = col != null && col.Raycast(rayo, out hc, 50f);
+                        Log($"TIRO a {v.name}: boca {arma.UltimaBoca} dir {arma.UltimaDireccion} | collider {(col != null ? col.GetType().Name + " activo=" + col.enabled + " caja " + col.bounds.center + " tam " + col.bounds.size : "NO HAY")} | pies {v.transform.position} anfitrion {v.Anfitrion.transform.position} alturaBlanco {v.AlturaDeBlanco:0.00} | el rayo {(cruza ? "CRUZA a " + hc.distance.ToString("0.00") + " m" : "no cruza")} | capa {v.Anfitrion.gameObject.layer} activo {v.Anfitrion.gameObject.activeInHierarchy} bando {v.Anfitrion.Team} vivo {v.Anfitrion.Health.IsAlive} enRegistro {SP.Core.ActorRegistry.FindById(v.Anfitrion.Id) == v.Anfitrion}");
+                    }
                 foreach (var v in Infectado.Vivos)
                     if (v.Salud.IsAlive && (a.Especiales.Contains(v) || a.VivosDeLaOla <= 4))
                         Log($"QUEDA {v.name} ({v.GetType().Name}) en {v.transform.position} vida {v.Salud.Current} a {Vector3.Distance(v.transform.position, ojos):0} m, a la vista={Vision.Libre(ojos, v.transform.position + Vector3.up * v.AlturaDeBlanco)}, alerta={v.Alerta}, blanco de campaña={(v.Anfitrion != null ? (SP.Core.ActorRegistry.FindById(v.Anfitrion.Id) == v.Anfitrion ? "registrado" : "SIN REGISTRAR") + (v.Anfitrion.GetComponent<Collider>().enabled ? "" : " sin collider") + " en y " + v.Anfitrion.transform.position.y.ToString("0.0") : "no tiene")}");
             }
         }
         Log($"Olas superadas={a.Superadas} tiempo={a.Tiempo:0}s bajas={a.Bajas} estado={a.Estado}");
+        Log($"TIROS (el * es el que maneja el piloto):{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}");
     }
 
     IEnumerator Tutorial()

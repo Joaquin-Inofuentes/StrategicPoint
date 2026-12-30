@@ -36,6 +36,23 @@ namespace SP.Zombis
             ActorRegistry.Unregister(Anfitrion);   // nace guardado: entra al registro cuando aparece
         }
 
+        // El anfitrion es solo el blanco y tiene que estar donde esta el infectado. Los sistemas de la campana que mueven soldados (el
+        // empuje de una explosion, la caida y el vuelo de los cuerpos) lo movian a el y no al infectado, y quedaba suelto: se veia al
+        // infectado en un lugar y su blanco estaba en otro (medido en las arenas: a 10 m; las balas pasaban de largo de uno a 2 m).
+        // Un corrimiento chico, de este cuadro, es un empujon: se lo lleva el infectado. El resto se descarta. Despues vuelve a su sitio.
+        public const float EmpujeCreible = 3f;
+        public void Anclar(bool llevarElEmpuje = true)
+        {
+            if (Anfitrion == null) return;
+            var t = Anfitrion.transform;
+            var sitio = Vector3.up * SoldierMotor.PivoteSobrePiso;
+            var corrido = t.localPosition - sitio; corrido.y = 0f;
+            if (corrido.sqrMagnitude < 0.000001f && t.localPosition.y == sitio.y) return;
+            if (llevarElEmpuje && Salud != null && Salud.IsAlive && corrido.sqrMagnitude <= EmpujeCreible * EmpujeCreible)
+                transform.position += transform.TransformVector(corrido);
+            t.localPosition = sitio; t.localRotation = Quaternion.identity;
+        }
+
         // El infectado de Sal Negra que lleva a este soldado (null: es un enemigo comun).
         public static Infectado De(Soldier s) => s != null && s.Weapon == null && s.transform.parent != null && s.transform.parent.TryGetComponent<Infectado>(out var i) ? i : null;
 

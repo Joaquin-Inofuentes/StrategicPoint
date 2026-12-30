@@ -1377,7 +1377,7 @@ namespace SP.Player
 
             if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
             {
-                var delta = mouse.delta.ReadValue();
+                var delta = MiraDelMouse.Delta(mouse);
                 if (OrdenesMenu != null && OrdenesMenu.Abierto)
                     OrdenesMenu.MoverSeleccion(delta);   // con el radial abierto el mouse elige, no gira
                 else

@@ -44,6 +44,7 @@ namespace SP.EditorTools
                     z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
                     z.CargadoresDeMas = WeaponHolder.CargadoresDeReserva;   // como OlasDirector
                     z.Encarnar(s);
+                    OlasDirector.AjustarArma(s);
                     z.Teletransportar(arena.Salidas[i].position);
                     return z;
                 };
@@ -64,6 +65,107 @@ namespace SP.EditorTools
             }
             return f;
         }
+
+        // El arma de las arenas rinde como el fusil de las olas de siempre (34 de dano cada 0,12 s) y el ajuste es del soldado de la
+        // arena: uno recien salido de la fabrica, como los de la campana y Sal Negra, queda sin tocar.
+        [Coherencia("OLA-ESC-FUSIL")]
+        static List<string> OlaEscFusil() => OlasConEscuadra((a, m, f) =>
+        {
+            var fusil = WeaponCatalog.Get(WeaponKind.Rifle);
+            if (Mathf.RoundToInt(fusil.Damage * OlasDirector.DanoDeArena) != SupervivienteZombi.DanoPorTiro)
+                f.Add($"el fusil de la arena da {fusil.Damage * OlasDirector.DanoDeArena:0.0} de dano y el de las olas daba {SupervivienteZombi.DanoPorTiro}");
+            if (Mathf.Abs(fusil.Cooldown * OlasDirector.CadenciaDeArena - SupervivienteZombi.Cadencia) > 0.001f)
+                f.Add($"el fusil de la arena tira cada {fusil.Cooldown * OlasDirector.CadenciaDeArena:0.000} s y el de las olas cada {SupervivienteZombi.Cadencia:0.000} s");
+            for (int i = 0; i < a.Supervivientes.Count; i++)
+            {
+                var w = a.Supervivientes[i].Cuerpo != null ? a.Supervivientes[i].Cuerpo.Weapon : null;
+                if (w == null) { f.Add($"el puesto {i} no tiene arma"); continue; }
+                if (w.MultiplicadorDeDano != OlasDirector.DanoDeArena || w.MultiplicadorDeCadencia != OlasDirector.CadenciaDeArena || w.MultiplicadorDeModo != OlasDirector.ConoDeArena)
+                    f.Add($"el puesto {i} no lleva el arma de la arena (dano x{w.MultiplicadorDeDano:0.00}, cadencia x{w.MultiplicadorDeCadencia:0.00}, cono x{w.MultiplicadorDeModo:0.00})");
+            }
+            var aliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
+            var otro = FabricaDeSoldados.Crear(new PedidoDeSoldado
+            {
+                Prefab = aliado, Padre = a.transform, Nombre = "Soldado_de_campana", Bando = TeamId.Player, Clase = ClaseDeTropa.Fusilero,
+                Vida = 100, Punto = a.Salidas[0].position + Vector3.right * 3f, Rumbo = Quaternion.identity, RadioDeMalla = 1f,
+            });
+            if (otro.Weapon.MultiplicadorDeDano != 1f || otro.Weapon.MultiplicadorDeCadencia != 1f || otro.Weapon.MultiplicadorDeModo != 1f)
+                f.Add("un soldado de la fabrica sale con el arma ya ajustada: el ajuste de la arena se filtro a los demas modos");
+        });
+
+        // Una bala del arma del soldado, tirada como la tira quien maneja (desde los ojos, al blanco), le pega al infectado que tiene
+        // delante a cualquier distancia. Mide el defecto de las arenas: un infectado a 2 m, a la vista, y las balas al piso de atras.
+        [Coherencia("OLA-ESC-BALA-CERCA")]
+        static List<string> OlaEscBalaCerca() => OlasConEscuadra((a, m, f) =>
+        {
+            var (pool, objetos) = MilPool();
+            try
+            {
+                var yo = a.Supervivientes[0];
+                var w = yo.Cuerpo.Weapon;
+                w.SetPool(pool);
+                var fallas = new List<string>();
+                int tiros = 0;
+                var inf = a.Horda.Aparecer(yo.transform.position + Vector3.forward * 5f);
+                foreach (float dt in new[] { 1f / 24f, 1f / 60f })
+                    for (float d = 0.8f; d <= 12.01f; d += d < 3f ? 0.1f : 1.5f)
+                    {
+                        inf.Aparecer(yo.transform.position + Vector3.forward * d);   // el mismo, sano, a otra distancia
+                        yo.Cuerpo.transform.rotation = Quaternion.identity;
+                        Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+                        Vector3 dir = (inf.transform.position + Vector3.up * inf.AlturaDeBlanco - ojos).normalized;
+                        for (int i = 0; i < 40; i++) w.Tick(0.1f);   // enfria y cierra el cono
+                        int antes = Projectile.SerieDeImpactosEnSoldado;
+                        if (!w.TryFire(ojos, dir, 0f, ojos + dir * 0.4f)) { f.Add("el arma no disparo"); return; }
+                        tiros++;
+                        for (int k = 0; k < 6; k++)
+                        {
+                            SpatialGrid.Rebuild(); Physics.SyncTransforms();
+                            foreach (var p in Projectile.ActiveInstances.ToArray()) if (p.gameObject.activeSelf) p.Tick(dt);
+                        }
+                        if (Projectile.SerieDeImpactosEnSoldado == antes || Projectile.UltimoSoldadoImpactado != inf.Anfitrion) fallas.Add($"{d:0.0} m a {1f / dt:0} cuadros");
+                        foreach (var p in Projectile.ActiveInstances.ToArray()) if (p.gameObject.activeSelf) p.Tick(5f);   // la que erro, que termine
+                    }
+                if (fallas.Count > 0) f.Add($"{fallas.Count} de {tiros} balas pasaron de largo de un infectado que estaba delante: {string.Join(", ", fallas.Take(12))}");
+            }
+            finally
+            {
+                Projectile.ActiveInstances.Clear();
+                SP.Presentation.DecalPool.ClearAll();
+                foreach (var o in objetos) Object.DestroyImmediate(o);
+                ProjectilePool.ReiniciarActivo();
+            }
+        });
+
+        // El blanco del infectado (su soldado interno) esta siempre donde esta su cuerpo: lo que la campana le mueva a el (el empuje de una
+        // explosion) se lo lleva el infectado, y un corrimiento viejo o imposible se descarta. Medido antes del arreglo: blancos a 10 m del cuerpo.
+        [Coherencia("OLA-ESC-BLANCO")]
+        static List<string> OlaEscBlanco() => OlasConEscuadra((a, m, f) =>
+        {
+            var yo = a.Supervivientes[0];
+            var inf = a.Horda.Aparecer(yo.transform.position + Vector3.forward * 6f);
+            var sitio = Vector3.up * SoldierMotor.PivoteSobrePiso;
+            float Suelto() => (inf.Anfitrion.transform.position - (inf.transform.position + sitio)).magnitude;
+            if (Suelto() > 0.01f) f.Add($"recien aparecido el blanco esta a {Suelto():0.00} m del cuerpo");
+            // Empuje de una explosion: la campana corre al soldado interno 2 m; el paso de la horda se lo pasa al infectado.
+            var antes = inf.transform.position;
+            inf.Anfitrion.transform.position += Vector3.right * 2f;
+            a.Horda.Paso(0.02f);
+            if (Suelto() > 0.01f) f.Add($"tras un empuje de 2 m el blanco queda a {Suelto():0.00} m del cuerpo");
+            float corrido = Vector3.Dot(inf.transform.position - antes, Vector3.right);
+            if (corrido < 1.5f || corrido > 2.5f) f.Add($"el empuje de 2 m corrio al infectado {corrido:0.00} m (se esperaban unos 2)");
+            // Un corrimiento imposible (el cuerpo que volo, el resto de una vida anterior): vuelve el blanco, el infectado no se teletransporta.
+            antes = inf.transform.position;
+            inf.Anfitrion.transform.position += new Vector3(9f, 3f, -4f);
+            a.Horda.Paso(0.02f);
+            if (Suelto() > 0.01f) f.Add($"tras un corrimiento de 10 m el blanco queda a {Suelto():0.00} m del cuerpo");
+            if ((inf.transform.position - antes).magnitude > 1f) f.Add($"un corrimiento de 10 m del blanco teletransporto al infectado {(inf.transform.position - antes).magnitude:0.0} m");
+            // El que vuelve de la reserva no trae el corrimiento de antes.
+            inf.Anfitrion.transform.position += Vector3.forward * 7f;
+            inf.Aparecer(yo.transform.position + Vector3.back * 5f);
+            if (Suelto() > 0.01f) f.Add($"al reaparecer el blanco queda a {Suelto():0.00} m del cuerpo");
+            if ((inf.transform.position - (yo.transform.position + Vector3.back * 5f)).magnitude > 0.01f) f.Add("al reaparecer el infectado no queda donde se lo puso");
+        });
 
         // Los cuatro son soldados de la fabrica (los mismos de la campana y de Sal Negra) y los infectados son rivales para sus armas.
         [Coherencia("OLA-ESC-SOLDADOS")]

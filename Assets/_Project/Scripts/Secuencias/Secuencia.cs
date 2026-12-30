@@ -807,7 +807,7 @@ namespace SP.Secuencias
             if (r != null)
             {
                 if (r.leftButton.wasPressedThisFrame && Fase != FaseDeSecuencia.Completada && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                var delta = r.delta.ReadValue() * sensibilidad;
+                var delta = SP.Player.MiraDelMouse.Delta(r) * sensibilidad;
                 ratonX = delta.x; ratonY = delta.y * invertir;
                 c.Disparar = r.leftButton.isPressed;
             }

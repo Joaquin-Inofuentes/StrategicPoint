@@ -677,6 +677,7 @@ namespace SP.Mision
 
         readonly VigiaDeRezago rezagoDelCivil = new VigiaDeRezago();
         public int CivilDestrabado { get; private set; }
+        public int CivilReordenado { get; private set; }
 
         // El civil que sigue y no avanza (ver VigiaDeRezago): se lo corre unos metros por el camino de la malla hacia el jugador y se le
         // repite la orden de seguir. Queda anotado.
@@ -686,19 +687,36 @@ namespace SP.Mision
             if (lider == null || Civil == null || Civil.Brain == null || !Civil.gameObject.activeInHierarchy) { rezagoDelCivil.Reiniciar(); return; }
             Vector3 desde = Civil.transform.position, hacia = lider.transform.position;
             if (!rezagoDelCivil.Tick(desde, hacia, dt)) return;
-            var destino = Vector3.MoveTowards(desde, hacia, VigiaDeRezago.Corrida);
+            // Auditoria A17 (alto 2): antes lo corria siempre, tambien a la vista del jugador (se lo veia saltar 3 m), y sin camino por la
+            // malla caia a una recta de 3 m. Ahora decide VigiaDeRezago.Decidir.
+            var destino = desde;
             var ruta = new UnityEngine.AI.NavMeshPath();
             const int Todas = UnityEngine.AI.NavMesh.AllAreas;
-            if (UnityEngine.AI.NavMesh.SamplePosition(desde, out var a, 3f, Todas) && UnityEngine.AI.NavMesh.SamplePosition(hacia, out var b, 3f, Todas)
-                && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, Todas, ruta) && ruta.corners.Length > 1)
+            bool hayCamino = UnityEngine.AI.NavMesh.SamplePosition(desde, out var a, 3f, Todas) && UnityEngine.AI.NavMesh.SamplePosition(hacia, out var b, 3f, Todas)
+                && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, Todas, ruta) && ruta.corners.Length > 1;
+            if (hayCamino)
+            {
                 destino = VigiaDeRezago.PuntoEnLaRuta(ruta.corners, VigiaDeRezago.Corrida);
-            if (!UnityEngine.AI.NavMesh.SamplePosition(destino + Vector3.up * 0.3f, out var piso, 2f, Todas)) return;
-            Civil.transform.position = piso.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
-            Physics.SyncTransforms();
+                hayCamino = UnityEngine.AI.NavMesh.SamplePosition(destino + Vector3.up * 0.3f, out var piso, 2f, Todas);
+                if (hayCamino) destino = piso.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
+            }
+            var camara = Camera.main;
+            bool aLaVista = VigiaDeRezago.LoVe(camara, desde) || (hayCamino && VigiaDeRezago.LoVe(camara, destino));
+            bool conMotivo = Civil.Brain.MontadoEnVehiculo || Civil.RestoDeCaida > 0f;
+            var remedio = VigiaDeRezago.Decidir(aLaVista, hayCamino, conMotivo);
+            if (remedio == VigiaDeRezago.Remedio.Nada) return;
+            if (remedio == VigiaDeRezago.Remedio.Correr)
+            {
+                Civil.transform.position = destino;
+                Physics.SyncTransforms();
+                CivilDestrabado++;
+            }
+            else CivilReordenado++;
             Civil.Brain.CancelOrder(); Civil.Brain.ReactivarNavegacion();
             OrderService.IssueFollowOrder(Civil, lider, new Vector3(0.8f, 0f, -1.6f));
-            CivilDestrabado++;
-            GameLog.Line($"Mision: el civil llevaba {VigiaDeRezago.Segundos:0} s sin avanzar a {Plano(desde, hacia):0} m del jugador: se lo corre {VigiaDeRezago.Corrida:0} m por el camino");
+            GameLog.Line(remedio == VigiaDeRezago.Remedio.Correr
+                ? $"Mision: el civil llevaba {VigiaDeRezago.Segundos:0} s sin avanzar a {Plano(desde, hacia):0} m del jugador: se lo corre {VigiaDeRezago.Corrida:0} m por el camino (fuera de la vista)"
+                : $"Mision: el civil llevaba {VigiaDeRezago.Segundos:0} s sin avanzar a {Plano(desde, hacia):0} m del jugador: se le repite la orden ({(aLaVista ? "esta a la vista" : "no hay camino")})");
         }
 
         // ---------------- maquina de estados ----------------
