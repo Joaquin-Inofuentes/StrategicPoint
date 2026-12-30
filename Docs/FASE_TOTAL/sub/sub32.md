@@ -98,6 +98,19 @@ abandona si se traba) y con un teletransporte por traba (el del pie de la mansi�
 Corridas enteras, en orden: la 1 (sin LFS, e2cbaa82) quedó 11 de 12, sin n4; la 2 (assets reales, e2cbaa82) 11 de 12, sin n2 (2.º
 piso); la 3 (e1c98697) 12 de 12; la 4 (30296d8f, la registrada) 12 de 12.
 
+### Después de traer `claude/coord-total` 24a1ec69 (pedido del coordinador, merge d8441b5a): 11 de 12
+
+El merge cambia `Mision/` y con eso la huella (ahora 1e8bcedfd9c5815808303150a44dbc78): el registro de arriba dejó de valer y la
+campaña se jugó de nuevo entera sobre el merge (campaña 5, 1682 s). **Quedó 11 de 12: Dominio se perdió en los 6 intentos** (393,
+2702, 473, 2413, 329 y 972 a 4000). Operación se ganó (85 vaivenes, 0 medias vueltas, 1 teletransporte por traba) y n1 también, con
+el cambio del civil. `TOT-HIS-CAMPANA` queda **roja** sobre el merge: "el capitulo dominio no se gano jugando".
+
+- Dominio lo juega `PilotoDeDominio`; no toqué nada de eso. En las campañas 3 y 4 (base vieja) se ganó al primer intento.
+- **No sé si las 6 derrotas son azar o efecto de lo que entró con el merge** (el cambio de `Projectile.LeDioAlCuerpo` y de
+  `WeaponHolder` rige en todo el juego). Con el 40 % de victorias que midió sub20, perder 6 seguidas pasa 1 vez de cada 20. No hubo
+  tiempo de repetir ni de medir Dominio solo antes del límite.
+- El registro 12 de 12 sobre la base vieja está en el commit 30296d8f.
+
 ## Pruebas
 
 Con assets reales y el commit 30296d8f:
@@ -107,6 +120,9 @@ Con assets reales y el commit 30296d8f:
 - `-coh GRAB`: `GRAB-CAMINO-01`, `GRAB-PUNTERIA-01` y `-02` OK.
 - `-coh COH-HIST`: 9 de 9 OK.
 - La coherencia entera no se corrió (indicación del encargo).
+
+Sobre el merge d8441b5a: compila; suite **exit 0**; `-coh GRAB` 3 de 3, `-coh COH-HIST` 9 de 9 y `-coh TOT-MIS` 2 de 2 OK;
+`-coh TOT-HIS` 4 de 5: **`TOT-HIS-CAMPANA` roja por Dominio**.
 
 ## Lo que no está bien o no se sabe
 
