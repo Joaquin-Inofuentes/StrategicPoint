@@ -119,6 +119,11 @@ namespace SP.Combat
         // lo baja al montar y Liberar lo repone al bajar.
         public float MultiplicadorTorretaFija = 1f;
 
+        // Ajuste del arma por modo de juego: 1 = sin cambio (la campana y todo lo demas). Las arenas de olas con la escuadra los
+        // usan para que el fusil rinda como el de las olas de siempre (OlasDirector.AjustarArma). Siguen al soldado aunque cambie de arma.
+        public float MultiplicadorDeDano = 1f, MultiplicadorDeCadencia = 1f, MultiplicadorDeModo = 1f;
+        int DanoDeTiro => MultiplicadorDeDano == 1f ? damage : Mathf.Max(1, Mathf.RoundToInt(damage * MultiplicadorDeDano));
+
         // Ronda 13 (punto 10): apuntar (click derecho sostenido) tenia solo efecto visual (zoom): la dispersion era la misma que
         // a la cadera. Ahora el ADS es la forma MAS precisa de disparar: el cono se reduce a un 15 %, crece un 40 % por tiro y se
         // recupera al doble de velocidad. Lo fija PlayerInputDriver cada frame (0 = cadera, 1 = ADS completo) y caduca solo
@@ -137,7 +142,7 @@ namespace SP.Combat
         public const float FactorJugadorALaCadera = 0.35f;
         float MultiplicadorJugador { get { var d = SP.Player.PlayerInputDriver.Activo; return d != null && d.Brain != null && owner != null && d.Brain.Current == owner ? FactorJugadorALaCadera : 1f; } }
 
-        public float SpreadDegEfectivo => spreadDeg * MultiplicadorJugador * MultiplicadorPostura * MultiplicadorRol * MultiplicadorEnfoque * MultiplicadorTorretaFija * MultiplicadorApuntando;
+        public float SpreadDegEfectivo => spreadDeg * MultiplicadorJugador * MultiplicadorPostura * MultiplicadorRol * MultiplicadorEnfoque * MultiplicadorTorretaFija * MultiplicadorApuntando * MultiplicadorDeModo;
         public float SpreadFraction01 => Mathf.Clamp01(SpreadDegEfectivo / MaxSpreadDeg);
 
         public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
@@ -848,7 +853,7 @@ namespace SP.Combat
             var espec = WeaponCatalog.Get(CurrentWeaponKind);
             UltimaBoca = spawnPos; UltimaDireccion = spreadDir;
             LanzarSegunEspec(espec, spawnPos, spreadDir);
-            cooldownTimer = fireCooldown / supresion;
+            cooldownTimer = fireCooldown * MultiplicadorDeCadencia / supresion;
             if (!MunicionInfinitaPorModoDios) CurrentAmmo--;   // bug #324: con [F4] la municion no baja; sin [F4] es la de siempre
             if (CurrentAmmo <= 0 && !SinMunicionTotal) StartReload();
             TiempoDelUltimoDisparo = Time.time;
@@ -881,17 +886,17 @@ namespace SP.Combat
             {
                 // Escopeta: un cono de perdigones por disparo.
                 for (int p = 0; p < espec.Pellets; p++)
-                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
+                    pool.Spawn(spawnPos, ApplySpread(spreadDir, espec.PelletSpreadDeg), owner.Id, owner.Team, DanoDeTiro, projectileColor)?.PonerEstilo(CurrentWeaponKind);
             }
             else if (espec.ExplosionRadius > 0f)
             {
                 // Lanzacohetes: proyectil lento con explosion de area. El multiplicador contra vehiculos (2,5) solo lo aplica el bando del jugador:
                 // asi los cohetes del pesado enemigo no pegan de golpe 2,5 veces mas fuerte al tanque propio.
                 float mVeh = owner.Team == TeamId.Player && !Projectile.BandosIguales ? espec.MultiplicadorVsVehiculo : 1f;
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh)?.PonerEstilo(WeaponKind.Rocket);
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, DanoDeTiro, projectileColor, espec.ExplosionRadius, espec.ProjectileGravity, null, espec.ProjectileSpeed, mVeh)?.PonerEstilo(WeaponKind.Rocket);
             }
             else
-                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, damage, projectileColor)?.PonerEstilo(CurrentWeaponKind);
+                pool.Spawn(spawnPos, spreadDir, owner.Id, owner.Team, DanoDeTiro, projectileColor)?.PonerEstilo(CurrentWeaponKind);
         }
 
         // Ronda 13 (T2): ayudante de PRUEBAS. Dispara 'espec' por la misma ruta que el arma real (LanzarSegunEspec), sin gastar municion ni

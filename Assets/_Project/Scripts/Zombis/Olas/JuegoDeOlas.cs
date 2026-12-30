@@ -225,7 +225,7 @@ namespace SP.Zombis.Olas
             if (r != null)
             {
                 if (r.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                mirar = r.delta.ReadValue() * sensibilidad;
+                mirar = SP.Player.MiraDelMouse.Delta(r) * sensibilidad;
                 c.Disparar = r.leftButton.isPressed;
                 c.Empujar |= r.rightButton.isPressed;
             }

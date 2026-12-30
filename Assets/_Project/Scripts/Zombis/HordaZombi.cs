@@ -41,6 +41,9 @@ namespace SP.Zombis
             }
             if (espera < 0f) espera = 0f;
 
+            // Con la escuadra de campana: el blanco de cada infectado (comunes y especiales), de vuelta a su cuerpo antes de moverse.
+            if (Infectado.ComoSoldados) for (int i = 0; i < Infectado.Vivos.Count; i++) Infectado.Vivos[i].Anclar();
+
             for (int i = enUso.Count - 1; i >= 0; i--)
             {
                 var inf = enUso[i];

@@ -122,6 +122,8 @@ public partial class Grabador : MonoBehaviour
 
     string EstadoTxt()
     {
+        var sn = SalNegraDirector.Activo;
+        if (sn != null && sn.Nivel != null) return $" fase={(sn.Terminado ? (sn.Victoria ? "victoria" : "derrota") : sn.Nivel.Fase.ToString())} {sn.Nivel.TextoDelObjetivo()} bajas={sn.Nivel.Bajas}";
         if (juegoZ != null) return $" fase={juegoZ.Nivel.Fase} {juegoZ.Nivel.TextoDelObjetivo()} bajas={juegoZ.Nivel.Bajas}";
         if (juegoO != null) return $" estado={juegoO.Arena.Estado} ola={juegoO.Arena.Ola} bajas={juegoO.Arena.Bajas} chapas={juegoO.Arena.Chapas}";
         var gn = GuiaDeNivel.Actual; if (gn != null) return $" fase={gn.Clave}";
@@ -186,16 +188,75 @@ public partial class Grabador : MonoBehaviour
     IEnumerator Zombi(string escena)
     {
         GuardadoZombi.RutaDePrueba = salida + ".partida.json";
+        // Los capitulos los juega la escuadra (SalNegraDirector): su bot maneja el cuerpo de la persona, igual que con "-salnegra".
+        // Antes este piloto solo conocia el motor viejo (JuegoZombi): sin "-salnegra" no jugaba nadie, y con "-salnegra" esperaba 400 s
+        // de reloj al motor viejo y cortaba ahi, sin mirar "-tope" ni si el capitulo habia terminado.
+        if (modo.Length == 2) { SalNegraDirector.Automatica = true; SalNegraDirector.SinCine = Array.IndexOf(Environment.GetCommandLineArgs(), "-concine") < 0; }
         SceneLoader.Cargar(escena);
         float l = Time.realtimeSinceStartup + 400f;
         while (juegoZ == null && juegoO == null && Time.realtimeSinceStartup < l)
         {
             yield return null;
             if (SceneManager.GetActiveScene().name != escena) continue;
+            if (SalNegraDirector.Activo != null) { yield return Escuadra(); yield break; }
             var z = FindFirstObjectByType<JuegoZombi>(); if (z != null && z.Hud != null) juegoZ = z;
             var o = FindFirstObjectByType<JuegoDeOlas>(); if (o != null && o.Hud != null) juegoO = o;
         }
         if (juegoZ != null) yield return Capitulo(); else if (juegoO != null) yield return Olas(); else Log("ERROR: no aparecio el juego zombi");
+    }
+
+    // Sal Negra con la escuadra. Corta en la victoria, en la derrota o en el tope, y deja dicho como quedo cada uno.
+    //   -tumbar <s>: a los s segundos de capitulo caen los cuatro (para ver la derrota).   -reintentar <n>: aprieta REINTENTAR n veces tras perder.
+    IEnumerator Escuadra()
+    {
+        var d = SalNegraDirector.Activo;
+        while (d.Nivel == null || d.Hud == null) yield return null;
+        var n = d.Nivel;
+        float tumbar = Arg("-tumbar") != null ? float.Parse(Arg("-tumbar"), System.Globalization.CultureInfo.InvariantCulture) : -1f;
+        int reintentos = Arg("-reintentar") != null ? int.Parse(Arg("-reintentar")) : 0;
+        Log($"Capitulo {n.Capitulo} con la escuadra: {n.TituloDelCapitulo}; semilla {n.Semilla}; tope {tope:0} s");
+        float tFase = Time.time, tAviso = 0f; string clave = "", gente = ""; int c0 = cuadros; string resultado = null;
+        while (resultado == null && (cuadros - c0) / Fps < tope)
+        {
+            yield return null;
+            if (d.Terminado)
+            {
+                resultado = d.Victoria ? "VICTORIA" : "DERROTA (" + d.MotivoDeDerrota + ")";
+                var res = SP.Presentation.GameOutcomeController.Activo;
+                if (d.Victoria || reintentos <= 0 || res == null) break;
+                Log($"Capitulo {n.Capitulo} {resultado} en {Etapa(n)}, punto de control {n.PuntoAlcanzado}; {Gente(n)}. Se aprieta REINTENTAR");
+                for (int i = 0; i < Fps * 3; i++) yield return null;   // que la pantalla de derrota se vea
+                reintentos--; resultado = null; tumbar = -1f;
+                var viejo = d; res.OnRetryClicked();
+                float limite = Time.realtimeSinceStartup + 120f;
+                while ((SalNegraDirector.Activo == null || SalNegraDirector.Activo == viejo || SalNegraDirector.Activo.Hud == null) && Time.realtimeSinceStartup < limite) yield return null;
+                d = SalNegraDirector.Activo;
+                if (d == null || d == viejo) { resultado = "REINTENTAR NO CARGO EL CAPITULO"; break; }
+                n = d.Nivel; clave = gente = ""; posValida = false;
+                Log($"Capitulo {n.Capitulo} retomado en {Etapa(n)}, punto de control {n.PuntoAlcanzado}; {Gente(n)}");
+                continue;
+            }
+            if (d.Cine.Activa) { posValida = false; continue; }
+            if (tumbar >= 0f && n.Tiempo >= tumbar)
+            {
+                tumbar = -1f; Log("PRUEBA -tumbar: caen los cuatro");
+                foreach (var s in n.Supervivientes) { s.Salud.Invulnerable = false; s.Salud.TakeDamage(1000000, -1); }
+            }
+            string k = Etapa(n);
+            if (k != clave) { clave = k; tFase = Time.time; Log($"Fase: {k} -> {n.TextoDelObjetivo()} (bajas {n.Bajas}, caidas {n.Caidas}, reanimados {n.Reanimados})"); }
+            string g = Gente(n);
+            if (g != gente) { gente = g; Log("Escuadra: " + g); }
+            if (Time.time - tFase > 120f && Time.time > tAviso) { tAviso = Time.time + 30f; Log($"ATASCO? {Time.time - tFase:0}s en {k}; lider en {d.Yo.transform.position}; {n.TextoDelObjetivo()}"); }
+        }
+        Log($"Capitulo {n.Capitulo} resultado={resultado ?? "TOPE DE TIEMPO, sin victoria ni derrota"} fase={Etapa(n)} tiempo={n.Tiempo:0}s bajas={n.Bajas} caidas={n.Caidas} reanimados={n.Reanimados}; {Gente(n)}");
+    }
+
+    static string Etapa(NivelZombi n) => n.Fase + (n is NivelDePuzles dp ? " etapa " + dp.EtapaActual : "");
+    static string Gente(NivelZombi n)
+    {
+        string t = "";
+        foreach (var s in n.Supervivientes) t += (t.Length > 0 ? ", " : "") + s.Nombre + " " + (s.EnPie ? (s.AgarradoPor != null ? "agarrado" : "en pie") : s.Vivo ? "caido" : "muerto");
+        return t;
     }
 
     Vector3 posPrevia; bool posValida;
@@ -238,11 +299,24 @@ public partial class Grabador : MonoBehaviour
         var a = juegoO.Arena; a.ClaveDeRecord = AutoPartidaOlas.ClaveDeRecord; a.Automatico = true;
         var estado = a.Estado; int c0 = cuadros;
         Log($"Supervivencia en {a.Id}");
+        // Quien tira: disparos por soldado de la escuadra (para ver si rinde el que maneja el piloto o los companeros).
+        var tiros = new System.Collections.Generic.Dictionary<int, int>();
+        using var escucha = SP.Core.EventBus.Instance.Subscribe<SP.Core.ShotFiredEvent>(e => { tiros.TryGetValue(e.ShooterId, out int n); tiros[e.ShooterId] = n + 1; });
+        string Tiros()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var s in a.Supervivientes)
+            {
+                int id = s.Cuerpo != null ? s.Cuerpo.Id : -1; tiros.TryGetValue(id, out int n);
+                sb.Append($" {s.Nombre}{(s == juegoO.Yo ? "*" : "")}={n}");
+            }
+            return sb.ToString();
+        }
         while (a.Estado != EstadoDeOlas.Terminada && (cuadros - c0) / Fps < tope)
         {
             yield return null;
             VigilarSalto(juegoO.Yo);
-            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras})"); }
+            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras}); tiros{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}"); }
             // Ola larga: pasados 45 s se anota cada 15 s cuantos faltan y donde esta cada especial (los comunes, solo si quedan pocos).
             if (a.Estado == EstadoDeOlas.Ola && a.TiempoDeLaOla > 45f && Time.time > proximaCola)
             {
@@ -251,12 +325,24 @@ public partial class Grabador : MonoBehaviour
                 Log($"OLA LARGA {a.TiempoDeLaOla:0}s: por salir {a.Pendientes}, vivos {a.VivosDeLaOla}, especiales {a.Especiales.Count}, bajas {a.Bajas}, balas {juegoO.Yo.Balas}/{juegoO.Yo.Reserva}");
                 var pared = SP.Combat.Projectile.UltimoColliderDelMundo; var pegado = SP.Combat.Projectile.UltimoSoldadoImpactado;
                 Log($"BALAS: contra el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo} (ultimo {(pared != null ? pared.name + " de " + pared.transform.root.name + " en " + SP.Combat.Projectile.UltimoPuntoDelMundo : "nada")}), en soldados {SP.Combat.Projectile.SerieDeImpactosEnSoldado} (ultimo {(pegado != null ? pegado.name : "nadie")}), invisibles atravesados {SP.Combat.Projectile.InvisiblesAtravesados}; jugador en {juegoO.Yo.transform.position} rumbo {juegoO.Yo.transform.eulerAngles.y:0}");
+                // Geometria del ultimo tiro del piloto contra cada infectado cercano: si el rayo cruza su cuerpo y la bala no le pego, se ve aca.
+                var arma = juegoO.Yo.Cuerpo != null ? juegoO.Yo.Cuerpo.Weapon : null;
+                if (arma != null)
+                    foreach (var v in Infectado.Vivos)
+                    {
+                        if (!v.Salud.IsAlive || v.Anfitrion == null || Vector3.Distance(v.transform.position, ojos) > (a.VivosDeLaOla <= 4 ? 30f : 4f)) continue;
+                        var col = v.Anfitrion.GetComponent<Collider>();
+                        var rayo = new Ray(arma.UltimaBoca, arma.UltimaDireccion);
+                        RaycastHit hc = default; bool cruza = col != null && col.Raycast(rayo, out hc, 50f);
+                        Log($"TIRO a {v.name}: boca {arma.UltimaBoca} dir {arma.UltimaDireccion} | collider {(col != null ? col.GetType().Name + " activo=" + col.enabled + " caja " + col.bounds.center + " tam " + col.bounds.size : "NO HAY")} | pies {v.transform.position} anfitrion {v.Anfitrion.transform.position} alturaBlanco {v.AlturaDeBlanco:0.00} | el rayo {(cruza ? "CRUZA a " + hc.distance.ToString("0.00") + " m" : "no cruza")} | capa {v.Anfitrion.gameObject.layer} activo {v.Anfitrion.gameObject.activeInHierarchy} bando {v.Anfitrion.Team} vivo {v.Anfitrion.Health.IsAlive} enRegistro {SP.Core.ActorRegistry.FindById(v.Anfitrion.Id) == v.Anfitrion}");
+                    }
                 foreach (var v in Infectado.Vivos)
                     if (v.Salud.IsAlive && (a.Especiales.Contains(v) || a.VivosDeLaOla <= 4))
                         Log($"QUEDA {v.name} ({v.GetType().Name}) en {v.transform.position} vida {v.Salud.Current} a {Vector3.Distance(v.transform.position, ojos):0} m, a la vista={Vision.Libre(ojos, v.transform.position + Vector3.up * v.AlturaDeBlanco)}, alerta={v.Alerta}, blanco de campaña={(v.Anfitrion != null ? (SP.Core.ActorRegistry.FindById(v.Anfitrion.Id) == v.Anfitrion ? "registrado" : "SIN REGISTRAR") + (v.Anfitrion.GetComponent<Collider>().enabled ? "" : " sin collider") + " en y " + v.Anfitrion.transform.position.y.ToString("0.0") : "no tiene")}");
             }
         }
         Log($"Olas superadas={a.Superadas} tiempo={a.Tiempo:0}s bajas={a.Bajas} estado={a.Estado}");
+        Log($"TIROS (el * es el que maneja el piloto):{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}");
     }
 
     IEnumerator Tutorial()
