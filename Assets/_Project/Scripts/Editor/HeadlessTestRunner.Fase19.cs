@@ -150,7 +150,11 @@ namespace SP.EditorTools
 
             // --- Repositorio: README, CI y particion de archivos gigantes (81, 82, 83, 92) ---
             Check("Hay README en la raiz del repositorio", System.IO.File.Exists("README.md"));
-            Check("Hay flujo de CI para correr la suite", System.IO.File.Exists(".github/workflows/tests.yml"));
+            // Antes media que existiera el flujo de GitHub Actions (.github/workflows/tests.yml). Ese flujo se reemplazo por el CI local
+            // (Tools/Ci/ci_local.py, commit e4006395). Ahora mide que exista ese guion Y que corra esta misma suite
+            // (HeadlessTestRunner.RunAll): no es mas debil, antes bastaba con que el archivo existiera.
+            Check("Hay flujo de CI para correr la suite", System.IO.File.Exists("Tools/Ci/ci_local.py")
+                && System.IO.File.ReadAllText("Tools/Ci/ci_local.py").Contains("SP.EditorTools.HeadlessTestRunner.RunAll"));
             Check("PlayerInputDriver esta partido (radial y vehiculos en archivos aparte)", System.IO.File.Exists("Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs") && System.IO.File.Exists("Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs"));
             Check("PlayerInputDriver.cs ya no pasa de 3500 lineas", System.IO.File.ReadAllLines("Assets/_Project/Scripts/Player/PlayerInputDriver.cs").Length < 3500);
             Check("AiBrain.cs y HeadlessTestRunner.cs tambien se partieron", System.IO.File.Exists("Assets/_Project/Scripts/Ai/AiBrain.Navegacion.cs") && System.IO.File.Exists("Assets/_Project/Scripts/Editor/HeadlessTestRunner.Fases8a12.cs"));
