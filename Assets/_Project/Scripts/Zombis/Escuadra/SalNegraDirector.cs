@@ -8,6 +8,7 @@ using SP.CameraSystem;
 using SP.Campana;
 using SP.Combat;
 using SP.Core;
+using SP.Mision;
 using SP.Niveles;
 using SP.Operacion;
 using SP.Player;
@@ -31,6 +32,7 @@ namespace SP.Zombis
         static void Reiniciar()
         {
             Activo = null;
+            capituloPorRetomar = puntoPorRetomar = 0;
             var args = Environment.GetCommandLineArgs();
             Automatica = Array.IndexOf(args, Argumento) >= 0;
             SinCine = Automatica && Array.IndexOf(args, "-concine") < 0;
@@ -97,6 +99,7 @@ namespace SP.Zombis
             if (Sesion.Red != null) Sesion.Red.OrdenesDelModo = true;
             Nivel.Reparto = Alistar;
             Nivel.Preparar(semilla);
+            Reglas(Nivel);
             MarcarRampas(Nivel);
             Companeros = new MandoDeCompaneros(Nivel, OrdenDeLaPersona, OrdenDeOtro);
             Nivel.Manejo = Companeros;
@@ -207,7 +210,7 @@ namespace SP.Zombis
             if (Sesion.TengoAutoridad) { Nivel.Empezar(); GuardadoZombi.AlEmpezar(Nivel); }
             GameLog.Line("[Sal Negra] capitulo " + Nivel.Capitulo + " con la escuadra, semilla " + Nivel.Semilla);
             base.Start();
-            if (!SinCine && !Sesion.EnRed) Filmar(Nivel.Intro, false);
+            if (!SinCine && !Sesion.EnRed && !retomado) Filmar(Nivel.Intro, false);
         }
 
         void Sonar(string id)
@@ -226,12 +229,55 @@ namespace SP.Zombis
 
         protected override void DefinirFases() => AgregarFase("capitulo", Nivel.TextoDelObjetivo(), Guia, dt =>
         {
+            if (Nivel.Fase == FaseDelNivel.Derrota && Nivel.DerrotaFinal)
+            {
+                sinNadie += dt;
+                if (Perdido(Nivel, sinNadie)) PerderElCapitulo();
+                return false;
+            }
+            sinNadie = 0f;
             if (Nivel.Fase != FaseDelNivel.Completado) return false;
             if (finalVisto || SinCine || Sesion.EnRed) return true;   // en red no se frena a todos por una cinematica
             finalVisto = true;
             Filmar(Nivel.Final, true);
             return false;
         });
+
+        // ------------------------------------------------------------ derrota
+        // Antes, con el grupo entero caido, el capitulo volvia solo al punto de control a los 4 s, las veces que hiciera falta: la partida no se
+        // podia perder y quien no llegaba a superar un tramo (una persona o el piloto) quedaba dando vueltas sin final. Ahora es una derrota como
+        // en los demas niveles: pantalla con el motivo, y REINTENTAR retoma en ese mismo punto de control. En red sigue la vuelta sola.
+        public const float SegundosParaPerder = EstadoDePartida.SegundosParaDerrota;
+        public const string MotivoDeGrupoCaido = "TODA LA ESCUADRA CAYO";
+        static int capituloPorRetomar, puntoPorRetomar;
+        float sinNadie;
+        bool retomado;
+
+        public static void Reglas(NivelZombi n) => n.DerrotaFinal = !Sesion.EnRed;
+
+        // Nadie puede actuar (los cuatro caidos o muertos) desde hace SegundosParaPerder.
+        public static bool Perdido(NivelZombi n, float segundosSinNadie) =>
+            n.DerrotaFinal && n.Fase == FaseDelNivel.Derrota && n.Lider() == null && segundosSinNadie >= SegundosParaPerder;
+
+        void PerderElCapitulo()
+        {
+            capituloPorRetomar = Nivel.Capitulo; puntoPorRetomar = Nivel.PuntoAlcanzado;
+            if (puntoPorRetomar > 0) PuntoDeControlDeNivel.Guardar(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, TomarPunto(Yo.transform.position));
+            string gente = "";
+            foreach (var s in Nivel.Supervivientes) gente += (gente.Length > 0 ? ", " : "") + s.Nombre + " " + (s.Vivo ? "caido" : "muerto");
+            GameLog.Line($"[Sal Negra] capitulo {Nivel.Capitulo} perdido a los {Nivel.Tiempo:0} s: nadie en pie ({gente}); objetivo: {Nivel.TextoDelObjetivo()}; punto de control {puntoPorRetomar}");
+            Hud.Grande("");
+            Perder(MotivoDeGrupoCaido, CausaDeDerrota.EscuadraCaida);
+        }
+
+        // REINTENTAR desde la pantalla de derrota: el capitulo se carga de nuevo y se retoma donde estaba el punto de control.
+        protected override void AlReanudar(PuntoDeControlDeNivel.Punto punto)
+        {
+            if (capituloPorRetomar != Nivel.Capitulo || !Sesion.TengoAutoridad) return;
+            Nivel.RetomarEn(puntoPorRetomar);
+            retomado = true;
+            GameLog.Line($"[Sal Negra] capitulo {Nivel.Capitulo}: se retoma en el punto de control {Nivel.PuntoAlcanzado}");
+        }
 
         public override string TextoObjetivo => Nivel.TextoDelObjetivo().Replace("F apaga la linterna", "N apaga la linterna");   // en la campana [F] es el cuchillo
 
@@ -280,7 +326,7 @@ namespace SP.Zombis
         void CambioDeFase(FaseDelNivel f)
         {
             if (f == FaseDelNivel.Alarma) alarma.Play(); else alarma.Stop();
-            Hud.Grande(f == FaseDelNivel.Derrota ? "EL GRUPO CAYÓ\nVolviendo al último punto de control..." : "");
+            Hud.Grande(f != FaseDelNivel.Derrota ? "" : Nivel.DerrotaFinal ? "EL GRUPO CAYÓ" : "EL GRUPO CAYÓ\nVolviendo al último punto de control...");
             if (f == FaseDelNivel.Derrota) Companeros.Olvidar();
         }
 

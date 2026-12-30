@@ -141,6 +141,8 @@ namespace SP.Zombis
             AvanzarFase(0f);
         }
 
+        public override int PuntoAlcanzado => PuntoDeControl;
+
         public override void VolverAlPuntoDeControl()
         {
             int k = PuntoDeControl;

@@ -645,6 +645,7 @@ namespace SP.Zombis
             if (!Application.isPlaying) Physics.SyncTransforms();
             if (Fase == FaseDelNivel.Derrota)
             {
+                if (DerrotaFinal) return;   // el capitulo termino: lo cierra quien lo dirige (SalNegraDirector)
                 derrota += dt;
                 if (derrota >= SegundosDeDerrota) VolverAlPuntoDeControl();
                 return;
@@ -715,6 +716,21 @@ namespace SP.Zombis
         {
             Sembrar();
             CrearCampanero(PuntoCampanero.position);
+        }
+
+        // Con la escuadra de campana, que caiga el grupo entero es perder el capitulo: la fase Derrota queda fija y el director muestra la derrota.
+        // REINTENTAR vuelve al ultimo punto de control (RetomarEn). Sin esto (cooperativo clasico y en red) el grupo vuelve solo a los 4 s.
+        public bool DerrotaFinal;
+
+        // Puntos de control ya ganados: en el capitulo 1, la energia; en los de puzles, las etapas superadas.
+        public virtual int PuntoAlcanzado => PuntoDeControlDeEnergia ? 1 : 0;
+
+        // Capitulo recien cargado tras REINTENTAR: se dan por resueltos los puzles anteriores a ese punto y el grupo aparece ahi, como al volver solo.
+        public void RetomarEn(int punto)
+        {
+            if (punto <= 0) return;
+            for (int i = 0; i < 16 && PuntoAlcanzado < punto && Fase != FaseDelNivel.Completado; i++) ForzarPuzle();
+            VolverAlPuntoDeControl();
         }
 
         public virtual void VolverAlPuntoDeControl()
