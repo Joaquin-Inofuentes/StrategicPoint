@@ -3,7 +3,7 @@
 # Revisada tras la auditoria A15 (hallazgo A15-05): cada roja lleva su explicacion; se distingue "no alcanzado" de "no medido".
 # Puesta al dia el 29/12 tras la auditoria A16 (A16-01): cuenta real de comprobaciones y TOT-DDA-CAMBIO, que faltaba.
 errores_cs	0
-coh_total	658
+coh_total	678
 #
 # --- Dificultad adaptativa (sub02; cerro tras cinco vueltas sin lograr verde; la adaptativa sigue APAGADA de fabrica) ---
 # TOT-DDA-CONVERGE: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio (0,45 / 1,05 / 0,45).
@@ -24,6 +24,11 @@ coh_falla	TOT-DDA-CAMBIO	sub02	18240cd1
 # huella del codigo. El 29/12 se jugo cuatro veces sobre las ultimas puntas: 10, 10, 11 y 11 de 12. Lo que no se gana cambia de corrida
 # en corrida: n2/Operacion (el piloto queda trabado en Resistir, primer o segundo piso) en tres de las cuatro, y Dominio en tres de las
 # cuatro. Nunca los doce. Los pilotos de niveles ganan con la escuadra invulnerable: el registro no prueba la regla de caidos (A16-05).
+# Dos corridas mas: 10 de 12 sobre be3c3a3f (n1 y Dominio no) y 11 de 12 sobre f904c597 (n2 no; el registro versionado es este).
+# n1 no se gano por primera vez en be3c3a3f; jugado solo, 11 de 16. Dos causas: (a) defecto del juego, el civil rescatado queda parado
+# contra un objeto que la malla no conoce (4 de las 5 perdidas): corregido en MisionDirector.DestrabarCivil, prueba
+# TOT-MIS-CIVIL-TRABADO; despues 8 de 8 con n1 ganado, pero el destrabe no llego a actuar en ninguna: no esta visto jugando.
+# (b) el piloto no encuentra tiro a un Fogonero pegado a un arbol (1 perdida): el rodeo del piloto ahora se abre; sin verificar jugando.
 # La huella cambia con cada cambio de codigo: hay que volver a correr JugarCampana tras cada fusion; si no, la prueba no cuenta nada.
 coh_falla	TOT-HIS-CAMPANA	sub17	f5d58158
 #
