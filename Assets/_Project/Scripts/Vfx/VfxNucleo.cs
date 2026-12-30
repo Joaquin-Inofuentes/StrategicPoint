@@ -88,20 +88,6 @@ namespace SP.Vfx
             return this;
         }
 
-        // Al cargar el nivel: los cuatro pools llenos (figuras, rayos, luces y textos). Sin esto cada uno crecia con el primer efecto que
-        // lo usaba, en plena pelea.
-        public void Precalentar()
-        {
-            Llenar(figuras); Llenar(rayos); Llenar(luces); Llenar(textos);
-        }
-
-        static void Llenar<T>(PoolDeCampo<T> pool) where T : class
-        {
-            if (pool.Activos > 0 || pool.Creados >= pool.Tope) return;
-            while (pool.Creados < pool.Tope && pool.Pedir() != null) { }
-            pool.DevolverTodos();
-        }
-
         ParticleSystem CrearCapa(Capa capa)
         {
             var d = Datos(capa);

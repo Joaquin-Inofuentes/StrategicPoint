@@ -73,7 +73,6 @@ namespace SP.Vida.Gente
             c.Salud = raiz.AddComponent<Health>();
             c.capsula = raiz.AddComponent<CapsuleCollider>();
             c.capsula.radius = cuerpo.Radio; c.capsula.height = cuerpo.Alto; c.capsula.center = new Vector3(0f, cuerpo.Alto * 0.5f, 0f);
-            c.camino = new NavMeshPath();   // con el civil: creado en su primer paseo, pedia memoria en plena partida
             c.Reiniciar(raiz.transform.position, raiz.transform.rotation);
             return c;
         }

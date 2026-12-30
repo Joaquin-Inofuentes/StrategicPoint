@@ -10,20 +10,17 @@ namespace SP.Bestiario
         static readonly Dictionary<string, Stack<InfectadoDeBestiario>> libres = new Dictionary<string, Stack<InfectadoDeBestiario>>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Vaciar()
-        {
-            libres.Clear(); almacen = null;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
-        }
+        public static void Vaciar() { libres.Clear(); almacen = null; arena = null; }
 
         // Los armados de antemano esperan aca, apagados, hasta que les toca salir.
-        static Transform almacen;
+        static Transform almacen, arena;
         public const int PrimerIndiceDeReserva = 100000;   // lejos de los indices de la partida; al salir se renumeran
         public static int Precalentados { get; private set; }
 
-        static void AlCargar(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo)
+        // La arena avisa al armarse (sin busquedas globales): con el bestiario puesto, se arman los cuerpos ahi mismo.
+        public static void AlArmarLaArena(Transform deLaArena)
         {
+            arena = deLaArena;
             if (BestiarioEnOlas.Activo) PrecalentarLaArena();
         }
 
@@ -32,11 +29,9 @@ namespace SP.Bestiario
         // vivos a la vez. La reserva los entrega y los recibe de vuelta como a cualquier bestia retirada.
         public static void PrecalentarLaArena()
         {
-            if (!Application.isPlaying || almacen != null) return;
-            var arena = Object.FindAnyObjectByType<SP.Zombis.Olas.ArenaDeOlas>();
-            if (arena == null) return;
+            if (!Application.isPlaying || arena == null || (almacen != null && almacen.parent == arena)) return;
             almacen = new GameObject("ReservaDeBestias").transform;
-            almacen.SetParent(arena.transform, false);
+            almacen.SetParent(arena, false);
             int n = 0;
             var todos = CatalogoDeEnemigos.Todos;
             for (int i = 0; i < todos.Count; i++)
