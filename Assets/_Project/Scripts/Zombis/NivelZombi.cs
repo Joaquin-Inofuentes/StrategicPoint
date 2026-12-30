@@ -512,11 +512,12 @@ namespace SP.Zombis
             Especiales.Clear();
         }
 
+        const float OidoDelInfectado = 18f;
         void Ruido(SupervivienteZombi s, Vector3 desde, Vector3 hasta)
         {
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
-                if (!vivos[i].Alerta && (vivos[i].transform.position - desde).sqrMagnitude < 18f * 18f && !(vivos[i] is InfectadoCampanero)) vivos[i].Alerta = true;
+                if (!vivos[i].Alerta && SP.Ambiente.Oido.Llega(vivos[i].transform.position, desde, OidoDelInfectado) && !(vivos[i] is InfectadoCampanero)) vivos[i].Alerta = true;
         }
 
         protected void Sembrar()

@@ -202,7 +202,7 @@ namespace SP.Vehicles
             if (retargetTimer >= retargetInterval - 0.0001f)
                 targetVehicle = BuscarTanqueHostil(crewTeam);
 
-            bool esEnemigo = crewTeam == TeamId.Enemy;
+            bool esEnemigo = Bandos.ComoRival(crewTeam);   // RTS y bandera: los dos apuntan y tiran igual
             turret.SpreadDeg = esEnemigo ? DispersionCanonEnemigo : (EsMetralleta ? 1.5f : 0f);
 
             if (targetVehicle != null)

@@ -362,6 +362,17 @@ public partial class Grabador : MonoBehaviour
         }
         return false;
     }
+    // Un escudero de frente no muere nunca: si en SegundosEnVano el blanco no pierde vida, se deja de pelear un rato y se sigue camino.
+    const float SegundosEnVano = 8f, SegundosSinPelear = 5f;
+    Soldier blancoDeAhora; int vidaDelBlanco; float tDano, sinPelearHasta;
+    bool EnVano(Soldier s)
+    {
+        if (s == null || s.Health == null) return false;
+        if (s != blancoDeAhora || s.Health.Current < vidaDelBlanco) { blancoDeAhora = s; tDano = Time.time; }
+        vidaDelBlanco = s.Health.Current;
+        if (Time.time - tDano > SegundosEnVano) { sinPelearHasta = Time.time + SegundosSinPelear; tDano = Time.time; }
+        return Time.time < sinPelearHasta;
+    }
     // Objetivo 5: la mansion no tiene guia (GuiaPermitida da false) y el piloto se quedaba en la planta baja. Primero los enemigos; si no quedan, la escalera o la terminal.
     Vector3 MetaEnLaMansion(OperacionDirector o)
     {
@@ -374,7 +385,10 @@ public partial class Grabador : MonoBehaviour
             var d = a.transform.position - yo; d.y *= 4f;
             if (d.sqrMagnitude < md) { md = d.sqrMagnitude; mejor = a; }
         }
-        if (mejor != null) return mejor.transform.position;
+        // Adentro alcanza con llegar al piso siguiente (como PartidaDeResistir): a los que se cruzan los pelea igual, pero no sale a buscar al
+        // que quedo escondido en otro cuarto. La plaza y la azotea si hay que limpiarlas.
+        bool limpiar = o.EtapaMansion == OperacionDirector.EtapaDeLaMansion.Plaza || o.EtapaMansion == OperacionDirector.EtapaDeLaMansion.Azotea;
+        if (mejor != null && limpiar) return mejor.transform.position;
         switch (o.EtapaMansion)
         {
             case OperacionDirector.EtapaDeLaMansion.PlantaBaja: return MansionGeometria.SalidaDeTorre(0);
@@ -523,13 +537,14 @@ public partial class Grabador : MonoBehaviour
             var mm = MisionDirector.Instancia;
             bool esperarCivil = mm != null && mm.Fase == FaseDeMision.Escapar && mm.Civil != null && Vector3.Distance(mm.Civil.transform.position, yo.transform.position) > 18f;
             // Pelear o caminar se decide con margen (entra a 22 m, sale a 28): en la raya de los 22 m alternaba cuadro por medio.
-            bool pelea = enemigo != null && punteria.EnCombate(Vector3.Distance(blanco, yo.transform.position));
+            bool pelea = enemigo != null && punteria.EnCombate(Vector3.Distance(blanco, yo.transform.position)) && !EnVano(enemigo);
             if (!enVehiculo && hayGol && dist > (aLaCaja ? 1.2f : sigilo ? 1.3f : 2.5f) && (aLaCaja || !esperarCivil) && (aLaCaja || !pelea))
             {
                 if (Time.time > tPath)
                 {
                     tPath = Time.time + 1f; esquina = 1;
-                    NavMesh.SamplePosition(yo.transform.position, out var a, 8f, NavMesh.AllAreas); NavMesh.SamplePosition(meta, out var b, 12f, NavMesh.AllAreas);
+                    if (!NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var a, 2f, NavMesh.AllAreas)) NavMesh.SamplePosition(yo.transform.position, out a, 8f, NavMesh.AllAreas);   // desde los pies: con 8 m tomaba el piso de abajo
+                    NavMesh.SamplePosition(meta, out var b, 12f, NavMesh.AllAreas);
                     if (a.hit && b.hit) NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
                 }
                 var cs = path.corners; var sig = meta;
@@ -572,6 +587,7 @@ public partial class Grabador : MonoBehaviour
             else if (Vector3.Distance(yo.transform.position, ultima) > 2f) { ultima = yo.transform.position; tAvance = Time.time; }
             else if (Time.time - tAvance > 6f && path.corners.Length > 0)
             {
+                if (OperacionDirector.Instancia != null) Log($"Traba en {yo.transform.position}, esquina {esquina} de {path.corners.Length}, meta {meta}");
                 var cs = path.corners; var p = cs[Mathf.Min(esquina + (trabas++ > 1 ? 1 : 0), cs.Length - 1)];
                 Log($"TELEPORT por traba hacia {p} (objetivo a {dist:0} m)");
                 var o = OperacionDirector.Instancia;

@@ -165,10 +165,10 @@ namespace SP.Combat
         bool EsFuegoAmigoEnemigo(int attackerId)
         {
             if (attackerId == -1) return false;
-            if (!TryGetComponent<SP.Actors.Soldier>(out var victima) || victima.Team != TeamId.Enemy) return false;
-            if (attackerId == -2 || attackerId == -3) return true;   // vehiculos enemigos (OperacionAuto, TanqueJefe, helicoptero)
+            if (!TryGetComponent<SP.Actors.Soldier>(out var victima) || victima.Team != TeamId.Enemy && !Projectile.BandosIguales) return false;
+            if (attackerId == -2 || attackerId == -3) return victima.Team == TeamId.Enemy;   // vehiculos enemigos (OperacionAuto, TanqueJefe, helicoptero)
             var atacante = attackerId >= 0 ? ActorRegistry.FindById(attackerId) : null;
-            return atacante != null && atacante.Team == TeamId.Enemy && atacante.gameObject != gameObject;
+            return atacante != null && atacante.Team == victima.Team && atacante.gameObject != gameObject;
         }
 
         // headshot: instakill SOLO lo decide el llamador (Projectile), que ya sabe si

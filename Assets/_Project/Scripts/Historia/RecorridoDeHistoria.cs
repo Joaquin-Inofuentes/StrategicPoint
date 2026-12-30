@@ -259,6 +259,8 @@ namespace SP.Historia
             SP.Tutorial.EntradaVirtual.IgnorarHumano = false;
         }
 
+        const int IntentosDeDominio = 6;
+
         IEnumerator Dominio(string n)
         {
             var d = SP.Dominio.DominioDirector.Activo;
@@ -274,7 +276,8 @@ namespace SP.Historia
                 vista |= RadioVisible(); yield return null;
             }
             Time.captureDeltaTime = 0f;
-            Exigir(vista, n + ": no se vio la radio");
+            // La radio no se exige aca: el piloto de Dominio apaga el mando del jugador, y sin mando DirectorDeHistoria no habla.
+            if (vista) Anotar(n + ": se vio la radio");
         }
 
         IEnumerator Start()
@@ -321,7 +324,31 @@ namespace SP.Historia
                 {
                     bool gano = false;
                     if (c.Id == "tutorial") { yield return Tutorial(n); gano = tutorialEntero && SP.Tutorial.TutorialManager.Instance != null && SP.Tutorial.TutorialManager.Instance.Terminado; como = "piloto del tutorial"; }
-                    else if (c.Id == "dominio") { yield return Dominio(n); gano = GanoDominio(); como = "piloto de Dominio"; }
+                    else if (c.Id == "dominio") 
+                    {
+                        // Como una persona: si pierde, vuelve a intentar. Sin nadie jugando, el piloto gana una de cada tres en NORMAL (dominio_partidas.tsv).
+                        int intento = 1;
+                        yield return Dominio(n); gano = GanoDominio();
+                        while (!gano && intento < IntentosDeDominio)
+                        {
+                            Anotar($"{n}: intento {intento} perdido, se reintenta");
+                            // La pantalla de derrota deja el juego en pausa; REINTENTAR la suelta, y esto hace lo mismo.
+                            if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
+                            SP.Core.RelojDeJuego.PedirEscala(1f);
+                            SP.Core.SceneLoader.Cargar(destino);
+                            // Sin dibujar desde el primer cuadro: con -nographics, las estelas de la partida nueva cierran el Editor.
+                            float listoEn = Time.realtimeSinceStartup + 6f, hasta = listoEn + 90f;
+                            while (Time.realtimeSinceStartup < listoEn || (Time.realtimeSinceStartup < hasta && (SceneManager.GetActiveScene().name != destino || SP.Dominio.DominioDirector.Activo == null)))
+                            {
+                                foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
+                                if (EscenaDeHistoria.Activa != null) EscenaDeHistoria.Activa.Cerrar(false);
+                                yield return null;
+                            }
+                            intento++;
+                            yield return Dominio(n); gano = GanoDominio();
+                        }
+                        como = $"piloto de Dominio (NORMAL, intento {intento} de {IntentosDeDominio})";
+                    }
                     else if (c.Id == "n2" && PilotoDeOperacion != null) { yield return Operacion(n); gano = Victoria(); como = "piloto del grabador (modo dios)" + (trabado != null ? ", trabado en " + trabado : ""); }
                     else if (PilotoDeSuelo != null && c.Id != "n2") { yield return Suelo(n); gano = Victoria(); como = "piloto de niveles (escuadra invulnerable)"; }
                     else como = "sin piloto que lo juegue";

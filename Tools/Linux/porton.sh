@@ -23,7 +23,9 @@ rastro=$L/$e-ensuciados.tsv; : > "$rastro"; rm -f Logs/ensuciados.tsv
 sucios() { git -c core.quotepath=off status --porcelain --untracked-files=all | cut -c4- | tr -d '"' | sort; }
 correr() {
   local t=$1 previos r; shift; rm -f "$L/$e-$t.log" Logs/ensuciados.tsv; previos=$(sucios)
-  XVFB= Tools/Linux/unity_cola.sh "$e-$t" -nographics "$@" >/dev/null; r=$?
+  # pantalla=1: con dispositivo grafico (Xvfb); si no, sin graficos.
+  if [ "$pantalla" = 1 ]; then XVFB=1 Tools/Linux/unity_cola.sh "$e-$t" "$@" >/dev/null; r=$?
+  else XVFB= Tools/Linux/unity_cola.sh "$e-$t" -nographics "$@" >/dev/null; r=$?; fi
   [ -f Logs/ensuciados.tsv ] && sed "s/^/$t\t/" Logs/ensuciados.tsv >> "$rastro"
   comm -13 <(printf '%s\n' "$previos") <(sucios) | grep . | sed "s/^/$t\t-\tetapa\t/" >> "$rastro"
   return $r
@@ -67,10 +69,13 @@ else
   echo "suite: NO TERMINO (exit $r), ver $L/$e-suite.log"; printf 'suite_falla\tNO TERMINO\n' >> "$medido"
 fi
 
-# TOT-TUT-02B: los tutoriales se juegan en Play (~5 min) antes de la coherencia. Los fallos los juzga esa prueba.
+# TOT-TUT-02B: los tutoriales se juegan en Play (~6 min) antes de la coherencia; con pantalla, porque bandera cierra el Editor sin ella. Los fallos los juzga esa prueba.
 if [ "$opcion" != --rapido ]; then
   echo "== tutoriales jugados"
-  correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
+  seguidos=$(git ls-files --others --exclude-standard Registros | sort)
+  pantalla=1 correr tutj -executeMethod SP.EditorTools.JugarTutoriales.Jugar -tutjugar -tutsolo moba,rts,bandera,moto,lancha,artillero,vias,temporal,bestiario,poligono; r=$?
+  # Las partidas de RTS y bandera dejan su registro de sesion: se saca el que escribio esta etapa.
+  comm -13 <(printf '%s\n' "$seguidos") <(git ls-files --others --exclude-standard Registros | sort) | while read -r f; do [ -n "$f" ] && rm -f "$f"; done
   echo "exit $r; pasos OK: $(grep -cP '\tOK\t' Logs/tut_jugar.tsv 2>/dev/null)"
 fi
 

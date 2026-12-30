@@ -118,6 +118,7 @@ namespace SP.EditorTools
             {
                 if (cartel == null) yield break;   // cambio de escena: lo sigue el que llamo
                 persona(t.Indice);
+                NoDibujar();
                 yield return null;
                 if (t.Indice != paso || t.Terminado)
                 {
@@ -126,6 +127,12 @@ namespace SP.EditorTools
                 }
                 else if (Time.time - desde > TopePorPaso) { Anotar(id, paso + 1, t.Pasos[paso].Titulo, "FALLA", Time.time - desde); yield break; }
             }
+        }
+
+        // Aca no se mira nada: se ahorra el dibujo. (Bandera, ademas, necesita pantalla: con -nographics el Editor se cierra. Ver porton.sh.)
+        static void NoDibujar()
+        {
+            foreach (var cam in Camera.allCameras) cam.cullingMask = 0;
         }
 
         static void Anotar(string id, int paso, string titulo, string resultado, float s)
@@ -220,6 +227,11 @@ namespace SP.EditorTools
                         break;
                 }
             });
+            // Y sigue hasta el final: nadie le regala recursos, obras ni bajas (el rival juega con sus reglas).
+            float desde = d.Tiempo;
+            while (d != null && !d.Terminada) { ayuda.Tick(Time.deltaTime); yield return null; }
+            bool gano = d != null && d.Ganador == yo && d.Buscar(rival, SP.Rts.TipoDeEdificio.Centro, false) == null;
+            Anotar("rts", 8, "GANA LA PARTIDA", gano ? "OK" : "PERDIDA", d != null ? d.Tiempo - desde : 0f);
         }
 
         // ------------------------------------------------------------ bandera: caminar, comprar, ordenar; la tropa roba y anota

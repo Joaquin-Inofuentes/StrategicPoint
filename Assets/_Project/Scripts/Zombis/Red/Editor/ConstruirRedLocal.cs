@@ -11,6 +11,20 @@ namespace SP.EditorTools
     {
         public const string Destino = "Logs/redlocal/player/redlocal.x86_64";
 
+        // Player con una sola escena (la primera arranca sola): partidas de IA contra IA en paralelo, sin ocupar el Editor.
+        // -executeMethod SP.EditorTools.ConstruirRedLocal.UnaEscena -escena SC_RTS -salida <archivo>
+        public static void UnaEscena()
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            string Valor(string n) { int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+            string ruta = null;
+            foreach (var s in EditorBuildSettings.scenes) if (System.IO.Path.GetFileNameWithoutExtension(s.path) == Valor("-escena")) ruta = s.path;
+            SinShaders.Activo = true;
+            var r = BuildPipeline.BuildPlayer(new[] { ruta }, Valor("-salida"), BuildTarget.StandaloneLinux64, BuildOptions.None);
+            Debug.Log($"[RedLocal] build {r.summary.result}, {ruta}, {r.summary.totalErrors} errores");
+            EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         public static void Construir()
         {
             var escenas = new System.Collections.Generic.List<string> { "SC_MainMenu", "SC_Loading" };

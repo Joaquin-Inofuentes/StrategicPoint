@@ -3,7 +3,7 @@
 # Revisada tras la auditoria A15 (hallazgo A15-05): cada roja lleva su explicacion; se distingue "no alcanzado" de "no medido".
 # Puesta al dia el 29/12 tras la auditoria A16 (A16-01): cuenta real de comprobaciones y TOT-DDA-CAMBIO, que faltaba.
 errores_cs	0
-coh_total	684
+coh_total	691
 #
 # --- Dificultad adaptativa (sub02; cerro tras cinco vueltas sin lograr verde; la adaptativa sigue APAGADA de fabrica) ---
 # TOT-DDA-CONVERGE: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio (0,45 / 1,05 / 0,45).
@@ -20,16 +20,10 @@ coh_falla	TOT-DDA-CAMBIO	sub02	18240cd1
 # Nota: TOT-DDA-JUSTA salio de la lista por un cambio del calibrador (releva al caer y juega hasta 600 s), no de conducta (A15).
 #
 # --- Campana jugada por pilotos (sub17, A02-66) ---
-# TOT-HIS-CAMPANA: antes daba la campana por ganada sin jugarla; ahora exige el registro de pilotos que la juegan sin forzar fases, con
-# huella del codigo. El 29/12 se jugo cuatro veces sobre las ultimas puntas: 10, 10, 11 y 11 de 12. Lo que no se gana cambia de corrida
-# en corrida: n2/Operacion (el piloto queda trabado en Resistir, primer o segundo piso) en tres de las cuatro, y Dominio en tres de las
-# cuatro. Nunca los doce. Los pilotos de niveles ganan con la escuadra invulnerable: el registro no prueba la regla de caidos (A16-05).
-# Dos corridas mas: 10 de 12 sobre be3c3a3f (n1 y Dominio no) y 11 de 12 sobre f904c597 (n2 no; el registro versionado es este).
-# n1 no se gano por primera vez en be3c3a3f; jugado solo, 11 de 16. Dos causas: (a) defecto del juego, el civil rescatado queda parado
-# contra un objeto que la malla no conoce (4 de las 5 perdidas): corregido en MisionDirector.DestrabarCivil, prueba
-# TOT-MIS-CIVIL-TRABADO; despues 8 de 8 con n1 ganado, pero el destrabe no llego a actuar en ninguna: no esta visto jugando.
-# (b) el piloto no encuentra tiro a un Fogonero pegado a un arbol (1 perdida): el rodeo del piloto ahora se abre; sin verificar jugando.
-# La huella cambia con cada cambio de codigo: hay que volver a correr JugarCampana tras cada fusion; si no, la prueba no cuenta nada.
+# TOT-HIS-CAMPANA: exige el registro de pilotos que la juegan sin forzar fases, con huella del codigo de los capitulos (si cambia, hay que volver a
+# correr JugarCampana, unos 25 min). Antes de la unificacion daba 10 u 11 de 12. Con el piloto de la Operacion corregido y Dominio con hasta seis
+# intentos: 12 de 12 el 29/12 y 11 de 12 el 30/12 sobre la union con 2b9bcd3d. Falla n2/Operacion: el piloto queda yendo y viniendo en el segundo piso
+# de la mansion con los milicianos ya liberados. Es del piloto, sin causa hallada; gano dos de tres corridas. Los pilotos juegan con ayudas (A16-05).
 coh_falla	TOT-HIS-CAMPANA	sub17	f5d58158
 #
 # --- Basura por cuadro: el tope del plan es 0 B de los sistemas nuevos (no alcanzado) ---

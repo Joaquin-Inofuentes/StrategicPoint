@@ -150,8 +150,18 @@ namespace SP.Rts
             yield return Foto("8_final", d.Mapa.Bases[1 - (int)d.Ganador] * 0.8f, 55f);
             bool ok = d.Terminada && errores == 0;
             Anotar((ok ? "OK" : "FALLO") + $" ganador={(d.Ganador == TeamId.Player ? "AZUL" : "ROJO")} motivo=\"{d.MotivoDeFin}\" tiempo={d.Tiempo:0}s errores={errores} capturas={capturas} panelFinal={c.Hud.FinalVisible}");
+            // Una linea por partida, para la tabla de espejos (Tools/Linux/espejos_rts.py).
+            IaDe(TeamId.Player, out int a0, out float t0); IaDe(TeamId.Enemy, out int a1, out float t1);
+            Anotar($"FILA\t{mapa}\t{(invertir ? 1 : 0)}\t{semilla}\t{azul}\t{rojo}\t{(d.Ganador == TeamId.Player ? "azul" : "rojo")}\t{d.Tiempo:0}\t{(d.Tiempo >= RtsDirector.TopeDePartida ? "puntos" : "centro")}"
+                + $"\t{a0}\t{a1}\t{t0:0}\t{t1:0}\t{d.Bando(TeamId.Player).Bajas}\t{d.Bando(TeamId.Enemy).Bajas}\t{errores}");
             if (conMenu && dibuja) yield return Menu();
             Cerrar(ok && errores == 0, "auto_rts_m" + mapa + (balance ? "_" + azul + "v" + rojo + "_s" + semilla : ""));
+        }
+
+        void IaDe(TeamId b, out int ataques, out float primero)
+        {
+            ataques = 0; primero = -1f;
+            foreach (var i in d.Comandantes) if (i.Bando == b) { ataques = i.Ataques; primero = i.MomentoDelPrimerAtaque; }
         }
 
         void Cerrar(bool ok, string archivo)
@@ -173,8 +183,10 @@ namespace SP.Rts
             for (int i = 0; i < N; i++)
             {
                 var corrimiento = new Vector3((i % 4) * 1.8f - 2.7f, 0f, (i / 4) * -1.8f);
-                azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
+                // La semilla decide quien nace primero: el que nace antes piensa antes en cada paso, y eso no es ventaja de bando.
+                if ((semilla & 4) == 0) azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
                 rojos.Add(d.CrearUnidad(TeamId.Enemy, tipo, -(punto + corrimiento)));
+                if ((semilla & 4) != 0) azules.Add(d.CrearUnidad(TeamId.Player, tipo, punto + corrimiento));
             }
             yield return Esperar(1f);
             foreach (var l in new[] { azules, rojos })
@@ -193,7 +205,7 @@ namespace SP.Rts
             var golpes = new Dictionary<string, int>();
             var escucha2 = SP.Core.EventBus.Instance.Subscribe<SP.Core.DamageTakenEvent>(e =>
             {
-                string k = (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.TargetId) ? "a-azul " : "a-rojo ") + e.Amount;
+                string k = (azules.Exists(u => u.Soldado != null && u.Soldado.Id == e.TargetId) ? "a-azul " : "a-rojo ") + e.Amount + (e.AttackerId < 0 ? " sin-autor" : "");
                 golpes.TryGetValue(k, out int n); golpes[k] = n + 1;
             });
             while (azules.Exists(u => u.Viva) && rojos.Exists(u => u.Viva) && d.Tiempo < limite)
@@ -209,7 +221,15 @@ namespace SP.Rts
             foreach (var g in golpes) Anotar("  golpes " + g.Key + " x" + g.Value);
             foreach (var l in new[] { azules, rojos })
                 if (l[0].Soldado != null) Anotar($"  fin {l[0].Bando}: " + string.Join(" ", l.ConvertAll(u => u.Viva ? u.Soldado.Weapon.CurrentWeaponKind + ":" + u.Soldado.Brain.State : "x")));
+            foreach (var u in azules) if (u.CerebroDeVehiculo != null && u.Viva) Anotar("  " + EstadoDeVehiculo(u));
+            foreach (var u in rojos) if (u.CerebroDeVehiculo != null && u.Viva) Anotar("  " + EstadoDeVehiculo(u));
             Anotar($"duelo {tipo}: quedan AZUL {azules.FindAll(u => u.Viva).Count} ({Vida(azules)} hp) ROJO {rojos.FindAll(u => u.Viva).Count} ({Vida(rojos)} hp)");
+        }
+
+        string EstadoDeVehiculo(RtsUnidad u)
+        {
+            var o = d.UnidadEnemiga(u.Bando, u.Posicion, u.Ficha.Vision);
+            return $"{u.Bando} {u.Tipo} orden={u.Orden} manejando={u.CerebroDeVehiculo.HasOrder} pos={u.Posicion} destino={u.Destino} hp={u.Salud.Current} ve={(o == null ? "nadie" : Vector3.Distance(o.Posicion, u.Posicion).ToString("0.0") + " m")} alcance={u.Ficha.Alcance}";
         }
 
         static string SoldierClassNombre(SP.Actors.Soldier s) => SP.Actors.SoldierClasses.NombreDe(s);

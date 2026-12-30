@@ -15,6 +15,9 @@ namespace SP.Bestiario
             new Base(150, 3.6f, 1.1f), new Base(90, 2.5f, 1f), new Base(60, 3.8f, 0.8f), new Base(200, 2.6f, 1f), new Base(220, 2.2f, 1.1f), new Base(130, 2.7f, 1f), new Base(240, 3.6f, 1.2f)
         };
 
+        public static int VidaDeFamilia(Silueta s) => Bases[(int)s].Vida;
+        public static float VelocidadDeFamilia(Silueta s) => Bases[(int)s].Velocidad;
+
         public struct DatosDeAtaque
         {
             public float Alcance, Minimo, Aviso, Enfriamiento; public int Dano;
@@ -58,12 +61,13 @@ namespace SP.Bestiario
         LineRenderer linea;
         readonly HashSet<int> levantados = new HashSet<int>();
 
-        DatosDeAtaque Datos => Ataques[(int)Ficha.Ataque];
+        DatosDeAtaque Datos { get { var a = Ataques[(int)Ficha.Ataque]; a.Dano = Ficha.Dano; return a; } }   // el dano es de la ficha; alcance y aviso, del ataque
         float Alcanza => Ficha.Locomocion == Locomocion.Fijo && Ficha.Ataque == Ataque.Grito ? GritoDeFijo   // llega a 8 m; a los 9 que pide la ficha, no
             : Datos.Alcance * (Ficha.Locomocion == Locomocion.Fijo && Datos.Alcance < 10f && Datos.Alcance > 3f ? 2f : 1f);
         Base De => Bases[(int)Ficha.Silueta];
 
-        public override int VidaInicial => De.Vida;
+        public int DanoDeAtaque => Datos.Dano;
+        public override int VidaInicial => Ficha.Vida;
         // El centro de la capsula: a los rastreros y enanos el 1,15 fijo les pasaba por arriba.
         public override float AlturaDeBlanco => GetComponent<CapsuleCollider>().center.y;
         public override bool Ignorable => base.Ignorable || Oculto || BajoTierra;
@@ -73,7 +77,7 @@ namespace SP.Bestiario
         {
             get
             {
-                float v = De.Velocidad;
+                float v = Ficha.Velocidad;
                 switch (Ficha.Locomocion)
                 {
                     case Locomocion.Corre: v *= 0.8f + 1.1f * carrera; break;

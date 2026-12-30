@@ -23,8 +23,15 @@ namespace SP.Bestiario
         public Habilidad Habilidad;
         public Muerte Muerte;
 
-        // Cuantos de este tipo puede haber vivos a la vez (R6): los cuerpos grandes, uno solo.
-        public int TopeSimultaneo => Silueta == Silueta.Coloso || Silueta == Silueta.Centauro || Silueta == Silueta.Jorobado ? 1 : 2;
+        // Los numeros de Resources/Bestiario/numeros.txt. Una ficha armada a mano (las pruebas) usa los de su familia y su ataque.
+        public int VidaPropia, DanoPropio, TopePropio, CostoPropio; public float VelocidadPropia, TonoPropio;
+        public int Vida => VidaPropia > 0 ? VidaPropia : InfectadoDeBestiario.VidaDeFamilia(Silueta);
+        public float Velocidad => VelocidadPropia > 0f ? VelocidadPropia : InfectadoDeBestiario.VelocidadDeFamilia(Silueta);
+        public int Dano => DanoPropio > 0 ? DanoPropio : InfectadoDeBestiario.Ataques[(int)Ataque].Dano;
+        public bool Grande => Silueta == Silueta.Coloso || Silueta == Silueta.Centauro || Silueta == Silueta.Jorobado;
+        public int TopeSimultaneo => TopePropio > 0 ? TopePropio : Grande ? 1 : 2;       // cuantos de este tipo puede haber vivos a la vez (R6)
+        public int CostoDeDirector => CostoPropio > 0 ? CostoPropio : Grande ? 2 : 1;    // las primeras olas solo pueden pagar 1
+        public float Tono => TonoPropio > 0f ? TonoPropio : Voces.TonoDeFamilia(this);   // altura de su voz y de su aviso de ataque
 
         // La respuesta declarada, en jugadas: las de sus cinco modulos. Sin ninguna, su respuesta es «fuego directo».
         public IEnumerable<Maniobra> Maniobras
@@ -79,10 +86,10 @@ namespace SP.Bestiario
 
     public static class CatalogoDeEnemigos
     {
-        public const string Recurso = "Bestiario/enemigos";
+        public const string Recurso = "Bestiario/enemigos", RecursoDeNumeros = "Bestiario/numeros";
         static List<FichaDeEnemigo> todos;
 
-        public static IReadOnlyList<FichaDeEnemigo> Todos => todos ?? (todos = Leer(RecursosCache.Cargar<TextAsset>(Recurso).text));
+        public static IReadOnlyList<FichaDeEnemigo> Todos => todos ?? (todos = ConNumeros(Leer(RecursosCache.Cargar<TextAsset>(Recurso).text), RecursosCache.Cargar<TextAsset>(RecursoDeNumeros).text));
 
         // El conteo medido (criterio D1-D4, PLAN_FASE_TOTAL §5.2). Lo escribe TOT-BES-CONTEO; la misma prueba falla si queda viejo.
         public const string RecursoDeConteo = "Bestiario/conteo";
@@ -104,6 +111,27 @@ namespace SP.Bestiario
                 if (l.StartsWith("distintos=")) int.TryParse(l.Substring(10), out distintos);
                 else if (l.StartsWith("variante ")) variantes.Add(l.Substring(9, l.IndexOf(':') - 9));
             }
+        }
+
+        // id|vida|velocidad|dano|tope|costo|tono. Una fila por tipo: si falta o sobra una, no carga.
+        public static List<FichaDeEnemigo> ConNumeros(List<FichaDeEnemigo> fichas, string texto)
+        {
+            var faltan = new Dictionary<string, FichaDeEnemigo>();
+            foreach (var f in fichas) faltan.Add(f.Id, f);
+            foreach (var cruda in texto.Split('\n'))
+            {
+                var l = cruda.Trim();
+                if (l.Length == 0 || l[0] == '#') continue;
+                var c = l.Split('|');
+                if (c.Length != 7) throw new FormatException("bestiario: fila de numeros con " + c.Length + " campos: " + l);
+                if (!faltan.TryGetValue(c[0], out var f)) throw new FormatException("bestiario: numeros de un tipo que no existe o repetido: " + c[0]);
+                faltan.Remove(c[0]);
+                var fijo = System.Globalization.CultureInfo.InvariantCulture;
+                f.VidaPropia = int.Parse(c[1], fijo); f.VelocidadPropia = float.Parse(c[2], fijo); f.DanoPropio = int.Parse(c[3], fijo);
+                f.TopePropio = int.Parse(c[4], fijo); f.CostoPropio = int.Parse(c[5], fijo); f.TonoPropio = float.Parse(c[6], fijo);
+            }
+            foreach (var id in faltan.Keys) throw new FormatException("bestiario: faltan los numeros de " + id);
+            return fichas;
         }
 
         // id|nombre|silueta|adorno|paleta|locomocion|ataque|defensa|habilidad|muerte|lema. Lineas vacias o con # no cuentan.

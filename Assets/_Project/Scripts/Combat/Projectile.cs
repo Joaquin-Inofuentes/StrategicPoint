@@ -621,10 +621,10 @@ namespace SP.Combat
             var vehiculo = colImpacto.GetComponentInParent<SP.Vehicles.Vehicle>();
             if (vehiculo != null)
             {
-                int danoDirecto = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo));
+                int danoDirecto = Mathf.Max(1, Mathf.RoundToInt(damage * multiplicadorVsVehiculo));   // la trazadora de adorno (dano 0) no cobra
                 if (mataLivianos && vehiculo.Health != null && vehiculo.Health.MaxHealth <= VidaMaximaDeVehiculoLiviano) danoDirecto = Mathf.Max(danoDirecto, vehiculo.Health.Current);   // Bug #25: el AP del canon tambien
                 SP.Operacion.PuntoDebilDelHalcon.EnCurso = colImpacto.GetComponent<SP.Operacion.PuntoDebilDelHalcon>();   // bug #033: lateral del Halcon
-                try { vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
+                try { if (damage > 0) vehiculo.TakeDamage(danoDirecto, ownerId, velocity.sqrMagnitude > 1e-4f ? puntoReal - velocity.normalized * 5f : origenDeVuelo); }   // Ronda 13 (T4): origen del golpe para el anillo del HUD
                 finally { SP.Operacion.PuntoDebilDelHalcon.EnCurso = null; }
                 AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));

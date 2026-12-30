@@ -14,7 +14,8 @@ namespace SP.Bestiario
         static readonly float[] Aspero = { 0.25f,    0.35f, 0.1f,  0.45f,   0.3f,   0.6f, 0.5f,  0.55f, 0.05f, 0.15f, 0.4f, 0.3f,   0.08f,  0.22f };
         static readonly float[] Vibra =  { 5f,       3f,    9f,    7f,      14f,    28f,  4f,    11f, 2f,    60f,    1.5f,  6f,      8f,     12f };
 
-        public static float Altura(FichaDeEnemigo f) => Tono[(int)f.Silueta] * (1f + 0.085f * (f.Indice % 8));
+        public static float Altura(FichaDeEnemigo f) => f.Tono;
+        public static float TonoDeFamilia(FichaDeEnemigo f) => Tono[(int)f.Silueta] * (1f + 0.085f * (f.Indice % 8));
 
         // Un arreglo de trabajo por momento (cada uno dura lo suyo): SetData copia, y sintetizar en plena ola pedia decenas de KB.
         static readonly float[][] muestras = new float[3][];

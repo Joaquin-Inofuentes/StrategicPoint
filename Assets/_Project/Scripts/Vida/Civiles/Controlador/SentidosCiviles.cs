@@ -40,7 +40,7 @@ namespace SP.Vida.Gente
             for (int i = 0; i < CivilVida.Vivos.Count; i++)
             {
                 var c = CivilVida.Vivos[i];
-                if ((c.transform.position - origen).sqrMagnitude <= radio * radio) c.Estimular(que, origen, 1f);
+                if (SP.Ambiente.Oido.Llega(c.transform.position, origen, radio)) c.Estimular(que, origen, 1f);
             }
         }
 
