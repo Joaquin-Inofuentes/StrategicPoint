@@ -108,6 +108,7 @@ namespace SP.Rts
             if (Application.isPlaying && !SP.Red.Sesion.EnRed)
             {
                 ReservaDeSoldados.Activar(this);
+                SP.Tropa.Tipos.EquipoDeTropa.Precalentar();
                 ReservaDeSoldados.Precalentar(prefabAliado, 32, Mapa.Bases[0]);
                 ReservaDeSoldados.Precalentar(prefabEnemigo, 32, Mapa.Bases[1]);
                 ReservaDeVehiculos.Activar(this);

@@ -337,6 +337,24 @@ namespace SP.EditorTools
         static int vidaDelFreno;
         static float frenoSinDanoDesde, dejadoHasta;
 
+        // Para el log: donde esta el otro, si se lo puede herir, que hay entre los dos, que lo rodea y si la malla lo une conmigo.
+        static string Entorno(Soldier yo, Soldier otro)
+        {
+            var sb = new StringBuilder();
+            var a = yo.transform.position + Vector3.up * 0.6f; var b = otro.transform.position + Vector3.up * 0.4f;
+            sb.Append($"{otro.name} en {otro.transform.position} vida={otro.Health.Current} invulnerable={otro.Health.Invulnerable} activo={otro.gameObject.activeInHierarchy} yo={yo.transform.position} entre=");
+            foreach (var h in Physics.RaycastAll(a, (b - a).normalized, Vector3.Distance(a, b), ~0, QueryTriggerInteraction.Ignore).OrderBy(x => x.distance))
+                if (h.collider.GetComponentInParent<Soldier>() == null) sb.Append($"{h.collider.transform.root.name}/{h.collider.name}@{h.distance:0.0} ");
+            sb.Append("lo rodea=");
+            foreach (var c in Physics.OverlapSphere(otro.transform.position, 2f, ~0, QueryTriggerInteraction.Ignore))
+                if (c.GetComponentInParent<Soldier>() == null && !(c is TerrainCollider)) sb.Append($"{c.transform.root.name}/{c.name} ");
+            var ruta = new NavMeshPath();
+            bool m1 = NavMesh.SamplePosition(otro.transform.position, out var p1, 3f, NavMesh.AllAreas), m2 = NavMesh.SamplePosition(yo.transform.position, out var p2, 3f, NavMesh.AllAreas);
+            if (m1 && m2 && NavMesh.CalculatePath(p1.position, p2.position, NavMesh.AllAreas, ruta)) sb.Append($"malla={ruta.status} esquinas={ruta.corners.Length} fin={(ruta.corners.Length > 0 ? ruta.corners[ruta.corners.Length - 1].ToString() : "-")}");
+            else sb.Append($"malla: el otro={m1} ({(m1 ? Vector3.Distance(p1.position, otro.transform.position).ToString("0.0") : "-")} m) yo={m2}");
+            return sb.ToString();
+        }
+
         static Soldier EnemigoEn(Vector3 punto)
         {
             var todos = ActorRegistry.All;
@@ -401,8 +419,16 @@ namespace SP.EditorTools
             {
                 rodear = true;
                 int lado = (int)((Time.time - sinDanoDesde - 8f) / 4f);
-                if (lado != ultimoLado) { ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})"); }
-                meta += Quaternion.Euler(0f, lado * 90f, 0f) * Vector3.forward * 4f;
+                if (lado != ultimoLado)
+                {
+                    ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})");
+                    if (lado % 8 == 2) Debug.Log("[PilotoDiag] rodeo: " + Entorno(yo, blancoDeMeta) + $" le tira a={(enemigo != null ? enemigo.name : "-")}");
+                }
+                // La primera vuelta es la de siempre (4 m, cuatro costados). Si ninguno sirvio (el Fogonero pegado a un arbol entre otros
+                // dos: 492 s de vueltas sin un tiro limpio en una partida de n1), cada vuelta siguiente se abre 2 m, hasta 10, y arranca
+                // corrida 45 grados: otros angulos y mas lejos del chorro.
+                int vuelta = lado / 4;
+                meta += Quaternion.Euler(0f, lado * 90f + vuelta * 45f, 0f) * Vector3.forward * (4f + 2f * Mathf.Min(3, vuelta));
                 plano = meta - yo.transform.position; plano.y = 0f;
                 llego = plano.magnitude <= 0.6f;
             }
@@ -463,7 +489,7 @@ namespace SP.EditorTools
                     bool b = NavMesh.SamplePosition(meta, out var d2, 8f, NavMesh.AllAreas);
                     sb.Append($"desde={a} {(a ? d1.position.ToString() : "-")} hasta={b} {(b ? d2.position.ToString() : "-")} estado={camino.status} esquinas={camino.corners.Length}");
                     if (camino.corners.Length > 0) sb.Append($" ultima={camino.corners[camino.corners.Length - 1]} paso={paso}");
-                    sb.Append($" salto={salto} civil={(mision != null && mision.Civil != null ? mision.Civil.transform.position.ToString() : "-")} cerca=");
+                    sb.Append($" salto={salto} civil={(mision != null && mision.Civil != null ? Entorno(yo, mision.Civil) : "-")} cerca=");
                     foreach (var c in Physics.OverlapSphere(yo.transform.position, 3f, ~0, QueryTriggerInteraction.Ignore))
                         if (c.GetComponentInParent<Soldier>() == null && !(c is TerrainCollider)) sb.Append(c.transform.root.name + "/" + c.name + (c.GetComponentInParent<ObstacleMarker>() != null ? "(marcador)" : "") + " ");
                     Debug.Log(sb.ToString());

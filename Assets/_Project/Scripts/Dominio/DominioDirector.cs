@@ -298,6 +298,7 @@ namespace SP.Dominio
             if (Application.isPlaying && !SP.Red.Sesion.EnRed)
             {
                 ReservaDeSoldados.Activar(this);
+                SP.Tropa.Tipos.EquipoDeTropa.Precalentar();
                 ReservaDeVehiculos.Activar(this);
                 foreach (var cuartel in new[] { cuartelAliado, cuartelEnemigo })
                     if (cuartel != null)

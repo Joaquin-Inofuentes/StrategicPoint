@@ -28,7 +28,7 @@ namespace SP.Actors
 
         // Fichas del catalogo ya pasadas a Def, por bando: el rival de cualquier clase viste la paleta enemiga y marca roja.
         static readonly Color RojoRival = new Color(1f, 0.35f, 0.3f);
-        static readonly Def?[,] deCatalogo = new Def?[2, 32];
+        static readonly Def?[,] deCatalogo = new Def?[2, System.Enum.GetValues(typeof(SP.Tropa.ClaseDeTropa)).Length];
         static Def DeCatalogo(SP.Tropa.ClaseDeTropa clase, TeamId bando)
         {
             int b = bando == TeamId.Enemy ? 1 : 0;

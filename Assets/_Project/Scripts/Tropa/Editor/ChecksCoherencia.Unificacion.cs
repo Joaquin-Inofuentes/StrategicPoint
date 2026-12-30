@@ -254,7 +254,16 @@ namespace SP.EditorTools
                     if (!OfertaDeReclutamiento.Recomendado(lista[0], destino) || !OfertaDeReclutamiento.Recomendado(lista[1], destino)) f.Add($"{cual}: no empieza por lo recomendado");
                 }
             var todo = new HashSet<TipoDeCompra>();
-            foreach (var seccion in OfertaDeReclutamiento.Secciones) { OfertaDeReclutamiento.Llenar(lista, seccion, DestinoDeCompra.Conmigo, TeamId.Player); todo.UnionWith(lista); }
+            // La tropa tiene una pagina por familia (los tipos especializados): cada una entra en la pantalla y ofrece mas de tres.
+            foreach (var seccion in OfertaDeReclutamiento.Secciones)
+                foreach (var familia in OfertaDeReclutamiento.Familias)
+                {
+                    OfertaDeReclutamiento.Llenar(lista, seccion, DestinoDeCompra.Conmigo, TeamId.Player, familia);
+                    if (seccion != SeccionDeTienda.Tropa && familia != FamiliaDeTropa.Linea) continue;
+                    if (lista.Count < OfertaDeReclutamiento.MinimoPorSeccion || lista.Count > DominioHud.FilasDeTienda) f.Add($"{seccion}/{familia}: {lista.Count} opciones");
+                    if (familia != FamiliaDeTropa.Linea && !vistas.Add(string.Join(",", lista))) f.Add($"{seccion}/{familia}: la misma oferta que otra seleccion");
+                    todo.UnionWith(lista);
+                }
             foreach (var i in CatalogoDeUnidades.Todos) if (!i.SoloEnemigo && !todo.Contains(i.Tipo)) f.Add($"{i.Nombre} no esta en ninguna seccion");
             return f;
         }
@@ -317,11 +326,25 @@ namespace SP.EditorTools
                 {
                     var e = d.Buscar(TeamId.Player, tipo) ?? d.CrearEdificio(TeamId.Player, tipo, new RtsIA(d, TeamId.Player, 1).Sitio(tipo, 0f) ?? Vector3.zero, true);
                     c.SeleccionarEdificio(e);
-                    var l = c.Comandos();
                     int n = tipo == TipoDeEdificio.Arsenal ? RtsCatalogo.Mejoras.Length : RtsCatalogo.Unidades.Count(u => u.Productor == tipo);
-                    if (n < 4 || l.Count < n) f.Add($"{tipo}: {n} opciones, {l.Count} botones");
-                    if (l.Select(x => x.Tecla).Distinct().Count() != l.Count) f.Add($"{tipo}: teclas repetidas");
-                    if (!textos.Add(string.Join("|", l.Select(x => x.Texto)))) f.Add($"{tipo}: ofrece lo mismo que otro edificio");
+                    // El panel muestra una familia por vez: entre todas sus paginas tienen que estar todas las unidades del edificio.
+                    int paginas = Mathf.Max(1, RtsControles.Paginas(tipo)); var ofrecidas = new HashSet<string>();
+                    for (int pagina = 0; pagina < paginas; pagina++)
+                    {
+                        var l = c.Comandos();
+                        if (l.Count > 15) f.Add($"{tipo}: {l.Count} botones y el panel tiene 15");
+                        if (l.Select(x => x.Tecla).Distinct().Count() != l.Count) f.Add($"{tipo}: teclas repetidas");
+                        if (!textos.Add(string.Join("|", l.Select(x => x.Texto)))) f.Add($"{tipo}: ofrece lo mismo que otro edificio");
+                        int suyas = 0;
+                        foreach (var x in l)
+                        {
+                            string nombre = x.Texto.Split('\n')[0];
+                            if (tipo == TipoDeEdificio.Arsenal ? RtsCatalogo.Mejoras.Any(m => m.Nombre == nombre) : RtsCatalogo.Unidades.Any(u => u.Productor == tipo && u.Nombre == nombre)) { suyas++; if (!ofrecidas.Add(nombre)) f.Add($"{tipo}: {nombre} dos veces"); }
+                        }
+                        if (suyas < 4) f.Add($"{tipo}: {suyas} opciones en la pagina {pagina + 1}");
+                        c.PasarPagina(tipo);
+                    }
+                    if (ofrecidas.Count != n) f.Add($"{tipo}: {n} opciones y se ofrecen {ofrecidas.Count}");
                 }
             });
             return f;

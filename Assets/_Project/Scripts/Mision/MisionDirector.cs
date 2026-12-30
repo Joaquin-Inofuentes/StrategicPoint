@@ -675,6 +675,32 @@ namespace SP.Mision
                 OrderService.IssueFollowOrder(Civil, lider, new Vector3(0.8f, 0f, -1.6f));
         }
 
+        readonly VigiaDeRezago rezagoDelCivil = new VigiaDeRezago();
+        public int CivilDestrabado { get; private set; }
+
+        // El civil que sigue y no avanza (ver VigiaDeRezago): se lo corre unos metros por el camino de la malla hacia el jugador y se le
+        // repite la orden de seguir. Queda anotado.
+        void DestrabarCivil(float dt)
+        {
+            var lider = driver != null && driver.Brain != null ? driver.Brain.Current : null;
+            if (lider == null || Civil == null || Civil.Brain == null || !Civil.gameObject.activeInHierarchy) { rezagoDelCivil.Reiniciar(); return; }
+            Vector3 desde = Civil.transform.position, hacia = lider.transform.position;
+            if (!rezagoDelCivil.Tick(desde, hacia, dt)) return;
+            var destino = Vector3.MoveTowards(desde, hacia, VigiaDeRezago.Corrida);
+            var ruta = new UnityEngine.AI.NavMeshPath();
+            const int Todas = UnityEngine.AI.NavMesh.AllAreas;
+            if (UnityEngine.AI.NavMesh.SamplePosition(desde, out var a, 3f, Todas) && UnityEngine.AI.NavMesh.SamplePosition(hacia, out var b, 3f, Todas)
+                && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, Todas, ruta) && ruta.corners.Length > 1)
+                destino = VigiaDeRezago.PuntoEnLaRuta(ruta.corners, VigiaDeRezago.Corrida);
+            if (!UnityEngine.AI.NavMesh.SamplePosition(destino + Vector3.up * 0.3f, out var piso, 2f, Todas)) return;
+            Civil.transform.position = piso.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
+            Physics.SyncTransforms();
+            Civil.Brain.CancelOrder(); Civil.Brain.ReactivarNavegacion();
+            OrderService.IssueFollowOrder(Civil, lider, new Vector3(0.8f, 0f, -1.6f));
+            CivilDestrabado++;
+            GameLog.Line($"Mision: el civil llevaba {VigiaDeRezago.Segundos:0} s sin avanzar a {Plano(desde, hacia):0} m del jugador: se lo corre {VigiaDeRezago.Corrida:0} m por el camino");
+        }
+
         // ---------------- maquina de estados ----------------
         void Update()
         {
@@ -893,6 +919,7 @@ namespace SP.Mision
             TickComposicionDeLaVuelta(dt);
             if (Civil == null || !Civil.Health.IsAlive) { Perder("EL CIVIL MURIO"); return; }
             SeguirAlJugador();
+            DestrabarCivil(dt);
 
             var pj = PosicionDelJugador();
             float dHeli = Plano(pj, Helipuerto);

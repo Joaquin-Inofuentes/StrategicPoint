@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Tropa;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using SP.Combat;
@@ -283,11 +284,39 @@ namespace SP.Rts
             return comandos;
         }
 
+        // Un edificio entrena varias familias: el panel muestra una por vez y Tab pasa a la siguiente.
+        FamiliaDeTropa pagina;
+        TipoDeEdificio paginaDe;
+
+        public FamiliaDeTropa PaginaDe(TipoDeEdificio t) => paginaDe == t ? pagina : FamiliaDeTropa.Linea;
+        public static bool Entrena(TipoDeEdificio t, FamiliaDeTropa f)
+        {
+            foreach (var u in RtsCatalogo.Unidades) if (u.Productor == t && RtsCatalogo.FamiliaDe(u) == f) return true;
+            return false;
+        }
+        public static int Paginas(TipoDeEdificio t)
+        {
+            int n = 0;
+            foreach (var f in SP.Dominio.OfertaDeReclutamiento.Familias) if (Entrena(t, f)) n++;
+            return n;
+        }
+        FamiliaDeTropa SiguientePagina(TipoDeEdificio t)
+        {
+            var todas = SP.Dominio.OfertaDeReclutamiento.Familias;
+            for (int i = 1; i <= todas.Length; i++)
+            {
+                var f = todas[((int)PaginaDe(t) + i) % todas.Length];
+                if (Entrena(t, f)) return f;
+            }
+            return FamiliaDeTropa.Linea;
+        }
+        public void PasarPagina(TipoDeEdificio t) { pagina = SiguientePagina(t); paginaDe = t; firma = -1; }
+
         System.Func<TipoDeEdificio, bool> tieneEdificio;
         int QueSePuedePagar(RtsBando b)
         {
             int m = 0, k = 0;
-            foreach (var f in RtsCatalogo.Unidades) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            foreach (var f in RtsCatalogo.Unidades) m = unchecked(m * 31 + (b.Alcanza(f.Costo) ? 1 : 0));
             foreach (var f in RtsCatalogo.Edificios) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
             if (tieneEdificio == null) tieneEdificio = x => Director.TieneEdificio(Mio, x);
             for (int i = 0; i < RtsCatalogo.Mejoras.Length; i++, k++) if (b.PuedeInvestigar(RtsCatalogo.Mejoras[i].Id, tieneEdificio)) m ^= 1 << (k & 31);
@@ -307,7 +336,7 @@ namespace SP.Rts
                 int n = 0;
                 foreach (var f in RtsCatalogo.Unidades)
                 {
-                    if (f.Productor != e.Tipo) continue;
+                    if (f.Productor != e.Tipo || RtsCatalogo.FamiliaDe(f) != PaginaDe(e.Tipo)) continue;
                     var t = f.Tipo;
                     bool req = !f.Requiere.HasValue || Director.TieneEdificio(Mio, f.Requiere.Value);
                     C(l, teclas[n++], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => Director.Entrenar(e, t));
@@ -322,6 +351,7 @@ namespace SP.Rts
                         C(l, tm[i], m.Nombre + "\n" + estado, b.PuedeInvestigar(m.Id, tieneEdificio), () => Director.Investigar(e, m.Id));
                     }
                 }
+                if (n > 0 && Paginas(e.Tipo) > 1) C(l, Key.Tab, "Mas tropa\n" + SP.Dominio.OfertaDeReclutamiento.NombresDeFamilia[(int)SiguientePagina(e.Tipo)], true, () => PasarPagina(e.Tipo));
                 if (n > 0) C(l, Key.R, "Reunion", true, () => CambiarModo(ModoDeClic.Reunion));
                 if (e.Cola.Count > 0) C(l, Key.X, "Cancelar ultimo", true, () => Director.CancelarUltimo(e));
                 return l;

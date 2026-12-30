@@ -23,6 +23,30 @@ Es del juego y no solo del grabador: los bots son los compañeros que el jugador
 - Nivel 5 regrabado con el ejecutable de 533ea720: 60 → 2 cuadros de vaivén (28,6 → 1,1 por mil), mismo ritmo de avance.
 - Sal Negra capítulo 3 con los bots nuevos: 67 → 32 cuadros (21,3 → 10,0 por mil).
 
+## Medido en el video v9 (30/12, ejecutable de 53d781bb)
+
+Video entero: 447 cuadros con vaivén de 61.158 (7,3 por mil); el v8 tenía 1158 de 57.954 (20,0 por mil).
+
+| Tramo | v8 | v9 |
+|---|---|---|
+| Nivel 1 | 140 | 18 |
+| Operación | 188 | 113 |
+| Nivel 3 (con y sin modo dios) | 85 y 39 | 5 y 3 |
+| Nivel 5 (con y sin modo dios) | 57 y 66 | 1 y 1 |
+| Sal Negra, por capítulo | 27 a 61 | 3 a 8 |
+| Horda | 41 | 0 |
+| Olas clásicas | 27 a 64 | 53 |
+
+Sigue, mirado cuadro por cuadro (no corregido: el alcance estaba cerrado a bloqueantes):
+
+- **Operación**: giro de 180° cuadro por medio dentro del centro de datos, 1 a 2 s por vez (v9 en 00:06:22, 00:06:40, 00:07:59
+  y 00:08:50). Causa sin buscar.
+- **Olas clásicas**: en la preparación, sin enemigos, la cámara alterna entre dos rumbos cerca de 1 s (v9 en 00:48:52, 00:48:58 y
+  00:49:42). Hipótesis **sin probar**: `BotDeOlas.Hacia` pasa al punto siguiente del camino cuando está a menos de 0,4 m del
+  actual, sin memoria; en una esquina cerrada, ir al siguiente lo aleja del actual y vuelve a elegirlo, cuadro por medio. Sin
+  blanco, el rumbo de la cámara es el del paso.
+- Los tramos viejos no regrabados (Polígono, catálogos en juego, La Plaga) conservan el vaivén del v8: 20 a 64 cuadros cada uno.
+
 ## Lo que queda (no corregido acá)
 
 - Sal Negra, capítulo 3: giro de 180° cuadro por medio mientras el líder automático usa un dial (~82 s) y giro brusco al perder y
