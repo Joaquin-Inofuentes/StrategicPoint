@@ -113,8 +113,8 @@ namespace SP.Zombis.Olas
         // El arma de las arenas. Las olas se equilibraron (precios, cantidad por ola) con el fusil de los supervivientes de antes:
         // 34 de dano cada 0,12 s y sin dispersion. El fusil de la campana da 26 cada 0,15 s y abre el cono, y con el la escuadra
         // limpiaba menos de la mitad (2 olas y 58 bajas en 170 s contra 5 y 135). Aca el arma del soldado rinde como aquella:
-        // mismo dano y cadencia, y el cono a algo mas de la mitad. Va por soldado: no cambia el arma en ningun otro modo.
-        public const float DanoDeArena = SupervivienteZombi.DanoPorTiro / 26f, CadenciaDeArena = SupervivienteZombi.Cadencia / 0.15f, ConoDeArena = 0.6f;
+        // mismo dano y cadencia, y el cono a un tercio. Va por soldado: no cambia el arma en ningun otro modo.
+        public const float DanoDeArena = SupervivienteZombi.DanoPorTiro / 26f, CadenciaDeArena = SupervivienteZombi.Cadencia / 0.15f, ConoDeArena = 0.35f;
         public static void AjustarArma(Soldier s)
         {
             if (s == null || s.Weapon == null) return;

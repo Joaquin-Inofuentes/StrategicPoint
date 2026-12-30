@@ -238,11 +238,24 @@ public partial class Grabador : MonoBehaviour
         var a = juegoO.Arena; a.ClaveDeRecord = AutoPartidaOlas.ClaveDeRecord; a.Automatico = true;
         var estado = a.Estado; int c0 = cuadros;
         Log($"Supervivencia en {a.Id}");
+        // Quien tira: disparos por soldado de la escuadra (para ver si rinde el que maneja el piloto o los companeros).
+        var tiros = new System.Collections.Generic.Dictionary<int, int>();
+        using var escucha = SP.Core.EventBus.Instance.Subscribe<SP.Core.ShotFiredEvent>(e => { tiros.TryGetValue(e.ShooterId, out int n); tiros[e.ShooterId] = n + 1; });
+        string Tiros()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var s in a.Supervivientes)
+            {
+                int id = s.Cuerpo != null ? s.Cuerpo.Id : -1; tiros.TryGetValue(id, out int n);
+                sb.Append($" {s.Nombre}{(s == juegoO.Yo ? "*" : "")}={n}");
+            }
+            return sb.ToString();
+        }
         while (a.Estado != EstadoDeOlas.Terminada && (cuadros - c0) / Fps < tope)
         {
             yield return null;
             VigilarSalto(juegoO.Yo);
-            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras})"); }
+            if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras}); tiros{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}"); }
             // Ola larga: pasados 45 s se anota cada 15 s cuantos faltan y donde esta cada especial (los comunes, solo si quedan pocos).
             if (a.Estado == EstadoDeOlas.Ola && a.TiempoDeLaOla > 45f && Time.time > proximaCola)
             {
@@ -257,6 +270,7 @@ public partial class Grabador : MonoBehaviour
             }
         }
         Log($"Olas superadas={a.Superadas} tiempo={a.Tiempo:0}s bajas={a.Bajas} estado={a.Estado}");
+        Log($"TIROS (el * es el que maneja el piloto):{Tiros()}; impactos en infectados {SP.Combat.Projectile.SerieDeImpactosEnSoldado}, en el mundo {SP.Combat.Projectile.SerieDeImpactosDelMundo}");
     }
 
     IEnumerator Tutorial()
