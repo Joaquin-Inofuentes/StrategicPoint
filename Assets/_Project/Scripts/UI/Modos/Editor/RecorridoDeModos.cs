@@ -219,9 +219,12 @@ namespace SP.EditorTools
             var panel = Lienzo().Find(PantallaDeModos.NombreDelPanel).GetComponent<PantallaDeModos>();
             var vistos = new HashSet<GameObject>();
             // Fila por fila con las flechas: tienen que pasar por todas las tarjetas sin salir de la pantalla.
-            for (int f = 0; f < 3; f++)
+            // [sub39] La grilla ya no es fija de 4 columnas por 3 filas (cambia con la forma de la pantalla): antes este recorrido en
+            // serpentina tenia el 4 y el 3 escritos; ahora los toma de la pantalla. Mide lo mismo (que las flechas pasen por TODAS las tarjetas).
+            int columnas = PantallaDeModos.Columnas, filas = (panel.Tarjetas.Count + columnas - 1) / columnas;
+            for (int f = 0; f < filas; f++)
             {
-                for (int c = 0; c < PantallaDeModos.Columnas; c++) { vistos.Add(Elegido); Mover(c < 3 && f % 2 == 0 ? MoveDirection.Right : c < 3 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
+                for (int c = 0; c < columnas; c++) { vistos.Add(Elegido); Mover(c < columnas - 1 && f % 2 == 0 ? MoveDirection.Right : c < columnas - 1 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
             yield return Tecla(Key.Escape);
