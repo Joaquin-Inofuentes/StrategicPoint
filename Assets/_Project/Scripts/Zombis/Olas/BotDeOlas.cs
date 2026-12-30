@@ -35,7 +35,7 @@ namespace SP.Zombis.Olas
             sostener = false; donde = default;
             int chapas = arena.Chapas;
             if (yo.Reserva < 120 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeMunicion)) { donde = arena.Municion.position; return true; }
-            if (yo.Botiquines == 0 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin)) { donde = arena.Botiquin.position; return true; }
+            if (yo.EsSoldado ? yo.Salud.Current < CurarBajo && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin) : yo.Botiquines == 0 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin)) { donde = arena.Botiquin.position; return true; }
             for (int i = 0; i < arena.Barricadas.Count; i++)
             {
                 var b = arena.Barricadas[i];
@@ -77,7 +77,7 @@ namespace SP.Zombis.Olas
                 else moverse = Plano(meta - pos).magnitude > 1f;
                 // Tomar distancia del que se viene encima (0 = no lo hace).
                 if (!usar && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }
-                if (yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
+                if (!yo.EsSoldado && yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
@@ -155,6 +155,26 @@ namespace SP.Zombis.Olas
             }
         }
 
+        // A que esquina del camino se va. La esquina que ya se alcanzo (a menos de 0,4 m) no se vuelve a buscar: con la regla de antes
+        // ("la primera que quede a mas de 0,4 m"), al doblar una esquina cerrada ir a la siguiente alejaba de la anterior, se la volvia
+        // a elegir y el rumbo (y la camara de quien lo mira) saltaba entre las dos cuadro por medio.
+        public const float RadioDeEsquina = 0.4f, RadioAlRecalcular = 0.6f;
+        public static int EsquinaSiguiente(Vector3[] esquinas, int cuantas, Vector3 pos, int siguiente, float radio = RadioDeEsquina)
+        {
+            if (siguiente < 1) siguiente = 1;
+            while (siguiente < cuantas - 1 && Plano(esquinas[siguiente] - pos).sqrMagnitude <= radio * radio) siguiente++;
+            return siguiente;
+        }
+
+        // La regla vieja, para que la prueba muestre el defecto que tenia.
+        public static int EsquinaSinMemoria(Vector3[] esquinas, int cuantas, Vector3 pos)
+        {
+            for (int i = 1; i < cuantas; i++) if (Plano(esquinas[i] - pos).sqrMagnitude > RadioDeEsquina * RadioDeEsquina) return i;
+            return cuantas;
+        }
+
+        int siguiente = 1;
+
         Vector3 Hacia(Vector3 meta, float dt)
         {
             proximoCamino -= dt;
@@ -164,11 +184,14 @@ namespace SP.Zombis.Olas
                 proximoCamino = 0.4f; cuantas = 0;
                 if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
                     && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
+                // El camino nuevo arranca donde esta parado: la esquina que estaba doblando puede quedar apenas afuera del radio.
+                siguiente = EsquinaSiguiente(esquinas, cuantas, pos, 1, RadioAlRecalcular);
             }
-            for (int i = 1; i < cuantas; i++)
+            siguiente = EsquinaSiguiente(esquinas, cuantas, pos, siguiente);
+            if (siguiente < cuantas)
             {
-                Vector3 d = Plano(esquinas[i] - pos);
-                if (d.sqrMagnitude > 0.16f) return d.normalized;
+                Vector3 d = Plano(esquinas[siguiente] - pos);
+                if (d.sqrMagnitude > RadioDeEsquina * RadioDeEsquina || siguiente < cuantas - 1) return d.normalized;
             }
             return Plano(meta - pos).normalized;
         }

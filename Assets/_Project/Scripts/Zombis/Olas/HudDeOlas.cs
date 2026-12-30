@@ -145,6 +145,39 @@ namespace SP.Zombis.Olas
             dano.color = new Color(0.6f, 0f, 0f, danoActual);
         }
 
+        // Con el HUD de la campana en pantalla, de este queda lo que es de la arena: jefe, marea y record arriba, el aviso de [E] con su
+        // progreso y la salmuera en los ojos. La ola y las chapas van en el cartel de objetivo; vida, balas y mira las pone la campana.
+        public bool SoloArena { get; private set; }
+        public void DejarSoloArena()
+        {
+            SoloArena = true;
+            var lienzo = GetComponent<Canvas>();
+            lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
+            lienzo.sortingOrder = 26;   // debajo del cartel de objetivo y de la pantalla de resultado
+            foreach (var n in nombre) n.transform.parent.gameObject.SetActive(false);
+            titulo.gameObject.SetActive(false); chapas.gameObject.SetActive(false); municion.gameObject.SetActive(false);
+            mira.gameObject.SetActive(false); dano.gameObject.SetActive(false); cartel.gameObject.SetActive(false);
+            detalle.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+        }
+
+        // Devuelve si hay algo que hacer con [E] ahora mismo.
+        public bool RefrescarArena(ArenaDeOlas a, SupervivienteZombi yo, bool enPrimeraPersona, float dt)
+        {
+            texto.Clear();
+            if (a.Jefe != null && a.Jefe.Salud.IsAlive) texto.Append("JEFE ").Num(Mathf.CeilToInt(100f * a.Jefe.Salud.Current / a.Jefe.VidaInicial)).Append("%  ·  ");
+            if (a.Marea != Marea.Ninguna) texto.Append("MAREA: ").Append(FormulaDeOlas.Nombre(a.Marea)).Append("  ·  ");
+            if (a.Torreta.Puesta) texto.Append("torreta ").Num(a.Torreta.Municion).Append("  ·  ");
+            texto.Append(RecordDeOlas.Texto(a.Id, a.ClaveDeRecord));
+            TextoSinBasura.Poner(detalle, texto);
+            var usable = enPrimeraPersona && yo.EnPie && a.ParaReanimar(yo) == null ? a.UsableCercano(yo) : null;
+            aviso.text = yo.AgarradoPor != null ? "¡Te agarró! Aguantá: tu gente tiene que pegarle" : usable != null ? usable.Texto(yo) : "";
+            float p = usable != null ? a.Progreso(yo.Jugador) : 0f;
+            progresoFondo.gameObject.SetActive(p > 0.01f);
+            progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);
+            Ceguera(yo.Vivo ? a.Cegado(yo.Jugador) : 0f);
+            return usable != null;
+        }
+
         public void Pausa(bool si, Action continuar, Action reiniciar, Action menu)
         {
             if (si && pausa == null) pausa = Ventana("PAUSA", "", ("CONTINUAR", continuar), ("REINICIAR", reiniciar), ("MENU PRINCIPAL", menu));

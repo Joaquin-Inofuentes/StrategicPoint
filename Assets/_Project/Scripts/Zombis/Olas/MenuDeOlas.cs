@@ -25,9 +25,10 @@ namespace SP.Zombis.Olas
             t.font = texto.font; t.fontSize = 30; t.alignment = TextAnchor.MiddleCenter; t.color = new Color(1f, 0.85f, 0.4f);
             t.text = "SUPERVIVENCIA POR OLAS";
             t.rectTransform.sizeDelta = new Vector2(700f, 50f); t.rectTransform.anchoredPosition = new Vector2(0f, 160f);
-            // A la izquierda, con tu escuadra y todo lo de la campana; a la derecha, las arenas de siempre en primera persona.
-            Rotulo(rt, t, "CON TU ESCUADRA", new Vector2(-215f, 112f));
-            Rotulo(rt, t, "CLÁSICO · PRIMERA PERSONA", new Vector2(215f, 112f));
+            // Las dos columnas se juegan con tu escuadra y el motor de la campana. A la izquierda, los mapas de campana con tienda de reclutas;
+            // a la derecha, las arenas de siempre (OlasDirector): chapas, barricadas, torreta, mareas y jefe.
+            Rotulo(rt, t, "MAPAS · RECLUTÁS TROPA", new Vector2(-215f, 112f));
+            Rotulo(rt, t, "ARENAS · BARRICADAS Y TORRETA", new Vector2(215f, 112f));
             for (int i = 0; i < SP.Horda.HordaActiva.Mapas.Length; i++)
             {
                 string mapa = SP.Horda.HordaActiva.Mapas[i];

@@ -39,6 +39,7 @@ namespace SP.EditorTools
         [Coherencia(CaidaPrefijo + "BANDERA")] static string CaidaBandera() => SinPlay;
         [Coherencia(CaidaPrefijo + "RTS")] static string CaidaRts() => SinPlay;
         [Coherencia(CaidaPrefijo + "HORDA")] static string CaidaHorda() => SinPlay;
+        [Coherencia(CaidaPrefijo + "OLAS")] static string CaidaOlas() => SinPlay;   // las tres arenas, con OlasDirector
 
         // Que abre cada una. "libreta:<mision>" y "horda:<mapa>" son la escena con otro director.
         static readonly Dictionary<string, string[]> CaidaEscenas = new Dictionary<string, string[]>
@@ -48,6 +49,7 @@ namespace SP.EditorTools
             ["OPERACION"] = new[] { "SC_Operacion" },
             ["SALNEGRA"] = Enumerable.Range(1, ModoZombi.CantidadDeCapitulos).Select(ModoZombi.Escena).ToArray(),
             ["DOMINIO"] = new[] { "SC_Dominio" }, ["BANDERA"] = new[] { "SC_Bandera_Rio" }, ["RTS"] = new[] { "SC_RTS" }, ["HORDA"] = new[] { "horda:SC_Dominio" },
+            ["OLAS"] = SP.Zombis.Olas.MenuDeOlas.Arenas.Select(SP.Zombis.Olas.MenuDeOlas.Escena).ToArray(),
         };
 
         static readonly List<string> caidaPendientes = new List<string>();
