@@ -474,7 +474,7 @@ public partial class Grabador : MonoBehaviour
         Log(sinDios ? "SIN modo dios: el piloto puede caer" : "Modo dios ACTIVADO para el piloto automatico");
         float tEstadoEscuadra = 0f, tTajo = 0f; bool llamada = false, sigiloContado = false;
         var path = new NavMeshPath(); float inicio = Time.time, tClave = Time.time, tAvance = Time.time, tE = 0, tPath = 0, tSkip = 0; string clave = "";
-        Vector3 ultima = default, metaDelCamino = default, conRuta = default; int esquina = 1, trabas = 0; float sinRutaDesde = -1f, volviendoHasta = 0f, tAvisoDeMuestra = 0f; bool hayConRuta = false;
+        Vector3 ultima = default, metaDelCamino = default, conRuta = default; int esquina = 1, trabas = 0; float sinRutaDesde = -1f, sinRutaTotal = -1f, volviendoHasta = 0f, tAvisoDeMuestra = 0f; bool hayConRuta = false;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
         int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
@@ -587,7 +587,7 @@ public partial class Grabador : MonoBehaviour
                     if (otroPiso && Time.time > tAvisoDeMuestra) { tAvisoDeMuestra = Time.time + 5f; NavMesh.SamplePosition(meta, out var b12, 12f, NavMesh.AllAreas); Log($"La meta {meta} no tiene malla en su piso (la muestra de 12 m cae en {b12.position}): se va hacia {(b.hit ? b.position.ToString() : "nada")}"); }
                     if (a.hit && b.hit) NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
                     metaDelCamino = meta;
-                    if (a.hit && b.hit && path.status == NavMeshPathStatus.PathComplete && Time.time >= volviendoHasta) { conRuta = yo.transform.position; hayConRuta = true; }
+                    if (a.hit && b.hit && path.status == NavMeshPathStatus.PathComplete && Time.time >= volviendoHasta) { conRuta = yo.transform.position; hayConRuta = true; sinRutaTotal = -1f; }
                 }
                 var cs = path.corners; var sig = meta;
                 // Las esquinas se siguen con CaminoDelPiloto: la que quedo atras esta pasada (antes se la volvia a buscar girando 180
@@ -616,24 +616,24 @@ public partial class Grabador : MonoBehaviour
                         {
                             quieto = true; if (sinRutaDesde < 0f) sinRutaDesde = Time.time;
                             // Y si el camino quedo cortado (una isla de la malla: la losa sobre la torre A de la mansion, a la que se entra
-                            // desde la escalera de servicio; rastro de sub32, 232 s parado ahi), a los 2 s se vuelve caminando al ultimo
-                            // lugar desde el que habia camino entero, como haria una persona que se metio en un rincon sin salida.
-                            // Dentro de una torre de escalera (debajo de un tramo, por ejemplo) se sale derecho por la puerta de su carril,
-                            // igual que el piloto de Editor (PartidaDeResistir).
-                            if (path.status != NavMeshPathStatus.PathComplete && Time.time - sinRutaDesde > 2f)
+                            // desde la escalera de servicio, o el hueco bajo un tramo de escalera al que se cae si lo empujan en plena
+                            // pelea; rastros de sub32, 232 s parado en cada uno), a los 2 s se vuelve caminando al ultimo lugar desde
+                            // el que habia camino entero, como haria una persona que se metio en un rincon sin salida. Si a los 10 s
+                            // sigue sin ruta (hay una pared en el medio), se lo lleva a ese lugar con el mismo teletransporte de las
+                            // trabas, que queda anotado.
+                            if (path.status != NavMeshPathStatus.PathComplete && hayConRuta)
                             {
-                                bool enTorre = om != null && om.MansionActiva && MansionGeometria.EnTorre(yo.transform.position, out int torre, 0.6f) && yo.transform.position.y < MansionGeometria.Nivel(MansionGeometria.Torres[torre].nivelBase) + 2.5f;
-                                if (enTorre)
+                                if (sinRutaTotal < 0f) sinRutaTotal = Time.time;
+                                if (Time.time - sinRutaTotal > 10f)
                                 {
-                                    MansionGeometria.EnTorre(yo.transform.position, out torre, 0.6f); var tt = MansionGeometria.Torres[torre];
-                                    float cu = Vector2.Dot(new Vector2(yo.transform.position.x, yo.transform.position.z) - tt.origen, tt.u);
-                                    var p2 = tt.Mundo(cu < (MansionGeometria.DivisoriaU0 + MansionGeometria.DivisoriaU1) * 0.5f ? MansionGeometria.CarrilA : MansionGeometria.CarrilB, -2f);
-                                    conRuta = new Vector3(p2.x, yo.transform.position.y, p2.y); hayConRuta = true;
+                                    Log($"TELEPORT por traba (sin ruta 10 s en {yo.transform.position}) hacia {conRuta}");
+                                    yo.transform.position = conRuta; Physics.SyncTransforms();
+                                    sinRutaTotal = -1f; sinRutaDesde = -1f; volviendoHasta = 0f; tPath = 0f; tAvance = Time.time;
                                 }
-                                if (hayConRuta)
+                                else if (Time.time - sinRutaDesde > 2f)
                                 {
                                     volviendoHasta = Time.time + 4f; sinRutaDesde = -1f; sig = conRuta; correr = false; quieto = false;
-                                    Log($"Sin ruta en {yo.transform.position}: {(enTorre ? "sale por la puerta de la torre" : "vuelve")} a {conRuta}");
+                                    Log($"Sin ruta en {yo.transform.position}: vuelve a {conRuta}");
                                 }
                             }
                         }
