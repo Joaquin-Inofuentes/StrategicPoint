@@ -37,6 +37,15 @@ namespace SP.Mil.Fx.Controlador
             Activar(SP.Mil.Juego.ContenidoMil.Efectos);
         }
 
+        // Lo que esta escena va a pedir: la variante de cada clave (su eleccion arma un texto la primera vez) y su guion.
+        static readonly List<string> deLaEscena = new List<string>();
+        public static void Precalentar()
+        {
+            deLaEscena.Clear();
+            foreach (var kv in Tabla) deLaEscena.Add(SP.Mil.Juego.VarianteDeEfecto.Elegir(kv.Key, kv.Value));
+            FxMil.Precalentar(deLaEscena);
+        }
+
         public static void Activar(bool si)
         {
             Activo = si;

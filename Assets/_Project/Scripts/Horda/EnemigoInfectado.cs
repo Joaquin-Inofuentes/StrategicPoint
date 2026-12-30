@@ -38,11 +38,20 @@ namespace SP.Horda
         protected override Transform CabezaDelModelo => cuerpo?.Cabeza;
         protected override float SegundosDeMuerte => 1.2f;
 
+        static string NombreDe(EspecieDeInfectado especie, int id) => Prefijo + "_" + especie + "_" + id;
+
+        // Vuelve de la reserva: lo propio de cada vida que la foto no trae.
+        protected override void AlRearmar()
+        {
+            espera = 0f; proximoGrito = 3f; empujon = 0f; Gritos = 0;
+            if (Especie == EspecieDeInfectado.Coloso) Soldado.Health.CapasDeCabeza = CapasDelColoso;
+        }
+
         // vidaDeLaOla: 0 = la de su ficha.
         public static EnemigoInfectado Aplicar(Soldier s, EspecieDeInfectado especie, int vidaDeLaOla = 0)
         {
             if (!KitDeEnemigo.PuedeConvertir(s)) return null;
-            s.gameObject.name = Prefijo + "_" + especie + "_" + s.Id;
+            s.gameObject.name = NombreDe(especie, s.Id);
             var e = s.gameObject.AddComponent<EnemigoInfectado>();
             e.Especie = especie; e.vida = vidaDeLaOla;
             e.Registrar();
@@ -57,9 +66,20 @@ namespace SP.Horda
             {
                 Prefab = prefab, Padre = padre, Nombre = nombre, Bando = TeamId.Enemy, Rol = RoleType.Enemy, Vida = CatalogoDeInfectados.De(especie).Vida, Punto = punto,
                 Rumbo = Quaternion.LookRotation(hacia.sqrMagnitude > 0.01f ? hacia.normalized : Vector3.forward), RadioDeMalla = 4f,
+                Especial = 1 + (int)especie,
             });
+            // De la reserva sale ya convertido (misma especie): solo se le pone la vida de esta ola y se lo vuelve a presentar.
+            if (s != null && s.TryGetComponent<EnemigoInfectado>(out var usado))
+            {
+                s.gameObject.name = NombreDe(especie, s.Id);
+                usado.vida = vidaFinal;
+                usado.Rearmar();
+                return usado;
+            }
             var i = Aplicar(s, especie, vidaFinal);
-            if (i == null) SP.Tropa.FabricaDeSoldados.Retirar(s);
+            if (i == null) { SP.Tropa.FabricaDeSoldados.Retirar(s); return null; }
+            i.PrefabDeReserva = prefab; i.ClaseDeReserva = 1 + (int)especie;
+            i.FotoParaLaReserva();   // fuera de Play ya se monto en Aplicar; en Play la foto se toma al montarse
             return i;
         }
 

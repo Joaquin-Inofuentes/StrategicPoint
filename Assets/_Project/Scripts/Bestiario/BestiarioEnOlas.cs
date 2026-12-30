@@ -7,10 +7,17 @@ namespace SP.Bestiario
     // La supervivencia con el bestiario: se activa desde la pantalla del bestiario; la partida normal no cambia.
     public static class BestiarioEnOlas
     {
-        public static bool Activo;
+        // Al prenderse con una arena ya cargada, los cuerpos se arman en el acto (ReservaDeBestias): si no, cada tipo se armaba la
+        // primera vez que aparecia, en plena ola.
+        public static bool Activo
+        {
+            get => activo;
+            set { bool antes = activo; activo = value; if (value && !antes && Application.isPlaying) ReservaDeBestias.PrecalentarLaArena(); }
+        }
+        static bool activo;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => Activo = false;
+        static void Reiniciar() => activo = false;
 
         public const int ComunesPorBestia = 2;
         public const int Tope = 6;            // bestias vivas a la vez, sumando todos los tipos

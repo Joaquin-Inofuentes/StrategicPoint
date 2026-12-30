@@ -69,7 +69,7 @@ namespace SP.Enemigos
 
         // Apaga animador y renderers humanos (llamar ANTES de armar el modelo). En 'rebeldes' quedan los que otros sistemas vuelven a prender
         // (malla del cuerpo y arma: SetBodyVisible), para apagarlos de nuevo cada cuadro. El rombo y los iconos del minimapa no se tocan.
-        public static void OcultarCuerpoHumano(Soldier s, List<Renderer> rebeldes = null)
+        public static void OcultarCuerpoHumano(Soldier s, List<Renderer> rebeldes = null, List<Renderer> ocultados = null)
         {
             if (s == null) return;
             var anim = s.GetComponentInChildren<Animator>(true); if (anim != null) anim.enabled = false;
@@ -78,6 +78,7 @@ namespace SP.Enemigos
             {
                 if (r == null || UnitLocatorCylinder.EsMarcador(r, s.transform)) continue;
                 r.enabled = false;
+                ocultados?.Add(r);
                 if (rebeldes != null && (r is SkinnedMeshRenderer || r == arma || r.transform == s.transform || r.name == "WeaponVisual")) rebeldes.Add(r);
             }
         }
@@ -301,8 +302,12 @@ namespace SP.Enemigos
             return marchando;
         }
 
-        readonly List<Renderer> rebeldes = new List<Renderer>();
+        [SP.Tropa.SeConserva] readonly List<Renderer> rebeldes = new List<Renderer>();
+        [SP.Tropa.SeConserva] readonly List<Renderer> humanos = new List<Renderer>();   // todo lo del cuerpo humano que se oculto al montar
         int vidaVista, maximoVisto; bool liberado;
+        // Para volver a la reserva ya armado: de que prefab salio y que clase de especial es (0: no vuelve, se destruye como siempre).
+        [SP.Tropa.SeConserva] internal GameObject PrefabDeReserva;
+        [SP.Tropa.SeConserva] internal int ClaseDeReserva;
         NavMeshPathCache camino;
 
         System.Collections.IEnumerator Start()
@@ -321,7 +326,7 @@ namespace SP.Enemigos
             Soldado.Health.Initialize(Soldado.Id, VidaBase);
             vidaVista = Soldado.Health.Current; maximoVisto = Soldado.Health.MaxHealth;
             KitDeEnemigo.AnularCerebro(Soldado);
-            KitDeEnemigo.OcultarCuerpoHumano(Soldado, rebeldes);
+            KitDeEnemigo.OcultarCuerpoHumano(Soldado, rebeldes, humanos);
             KitDeEnemigo.AjustarColision(Soldado, TamanoDeColision, AlturaDeColision);
             if (Soldado.Motor != null) Soldado.Motor.FactorDeClase = 1f;
             Modelo = KitDeEnemigo.Nodo(transform, "Modelo", new Vector3(0f, -SoldierMotor.PivoteSobrePiso, 0f));
@@ -331,6 +336,40 @@ namespace SP.Enemigos
             if (Soldado.TryGetComponent<UnitLocatorCylinder>(out var rombo)) rombo.PonerIcono(icono);
             if (Application.isPlaying) MinimapIcon.PonerIconoDeTipo(Soldado.transform, icono);
             Montado = true;
+            FotoParaLaReserva();
+        }
+
+        // La foto con la que vuelve de la reserva: ya montado y sin haber hecho nada todavia.
+        internal void FotoParaLaReserva()
+        {
+            if (Montado && !Muerto && PrefabDeReserva != null && ClaseDeReserva != 0) SP.Tropa.ReservaDeSoldados.MarcarEspecial(Soldado, PrefabDeReserva, ClaseDeReserva);
+        }
+
+        // Sale de la reserva: FotoDeSoldado.Restaurar ya lo dejo como en la foto (modelo en su pose, cuerpo humano oculto, relojes en cero) y
+        // la fabrica le dio identidad nueva. Falta lo que Montar hace despues del alta y no es armar el modelo.
+        internal void Rearmar()
+        {
+            Registrar();
+            if (Soldado == null || Soldado.Health == null) return;
+            Soldado.Health.Initialize(Soldado.Id, VidaBase);
+            vidaVista = Soldado.Health.Current; maximoVisto = Soldado.Health.MaxHealth;
+            KitDeEnemigo.AnularCerebro(Soldado);
+            for (int i = 0; i < humanos.Count; i++) if (humanos[i] != null) humanos[i].enabled = false;
+            if (Soldado.Motor != null) Soldado.Motor.FactorDeClase = 1f;
+            KitDeEnemigo.UsarCabeza(Soldado, CabezaDelModelo);
+            var icono = RoleIconFactory.WorldIconTextureForEnemy(Icono);
+            if (Soldado.TryGetComponent<UnitLocatorCylinder>(out var rombo)) rombo.PonerIcono(icono);
+            if (Application.isPlaying) MinimapIcon.PonerIconoDeTipo(Soldado.transform, icono);
+            AlRearmar();
+        }
+
+        protected virtual void AlRearmar() { }
+
+        // Lo guardan en la reserva: suelta lo que tenga (como al destruirse) y deja de contar entre los vivos.
+        internal void AlGuardarEnReserva()
+        {
+            vivos.Remove(this);
+            if (Montado && !liberado) { liberado = true; AlLiberar(); }
         }
 
         void Update() => Tick(Time.deltaTime);

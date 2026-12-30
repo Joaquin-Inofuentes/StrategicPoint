@@ -10,6 +10,7 @@ namespace SP.Tutorial.Modos
 
         public static void Iniciar(ArenaDeOlas a)
         {
+            ReservaDeBestias.AlArmarLaArena(a.transform);   // la arena se esta armando: es el momento de armar las bestias
             if (a.Automatico) return;
             if (BestiarioPoligono.Activo) { ModoPoligono.Iniciar(a); return; }
             if (!BestiarioEnOlas.Activo) return;

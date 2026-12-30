@@ -27,6 +27,21 @@ namespace SP.Combat
     // así sobrevive a un domain reload sin que nadie tenga que recablearlo.
     public class WeaponHolder : MonoBehaviour, IWeapon
     {
+        // El material compartido de cada color de arma se crea con el nivel: el primero de cada color pedia unos 13 KB en plena partida
+        // (un refuerzo con un arma que todavia no habia salido).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void PrecalentarColores()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargarEscena;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargarEscena;
+            AlCargarEscena(default, default);
+        }
+
+        static void AlCargarEscena(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo)
+        {
+            foreach (WeaponKind k in System.Enum.GetValues(typeof(WeaponKind))) SP.Presentation.SafeMaterial.Compartido(WeaponCatalog.Get(k).Color);
+        }
+
         [SerializeField] float fireCooldown = 0.35f;
         [SerializeField] int damage = 34;
         [SerializeField] ProjectilePool pool;

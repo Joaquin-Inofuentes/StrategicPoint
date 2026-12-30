@@ -29,7 +29,7 @@ namespace SP.Vida.Plaga
         static readonly List<FichaZombi> elegibles = new List<FichaZombi>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { activa = null; partida = null; enterrados.Clear(); }
+        static void Reiniciar() { activa = null; partida = null; enterrados.Clear(); reserva.Clear(); Prearmados = 0; }
 
         // Sus proyectiles y charcos lo siguen usando: un zombi retirado queda apagado hasta que todos vencieron.
         public const float SegundosEnterrado = 45f;
@@ -49,9 +49,51 @@ namespace SP.Vida.Plaga
             reloj += dt;
             while (enterrados.Count > 0 && reloj - enterrados[0].desde > SegundosEnterrado)
             {
-                if (enterrados[0].z != null) CampoDeEfectos.Destruir(enterrados[0].z.gameObject);
+                var z = enterrados[0].z;
+                // En partida vuelve a la reserva (ya nada suyo queda suelto); fuera de Play se destruye como siempre.
+                if (z != null) { if (Application.isPlaying) Guardar(z); else CampoDeEfectos.Destruir(z.gameObject); }
                 enterrados.RemoveAt(0);
             }
+        }
+
+        // Los cuerpos de la partida, por tipo. Armar uno son decenas de objetos y mallas de su medida: en plena ola pedia unos 400 B por
+        // cuadro medido y un tiron. Se arman al empezar (uno por tipo que puede salir: TopePorTipo) y, vencido el entierro, se reusan.
+        static readonly Dictionary<string, Stack<ZombiVida>> reserva = new Dictionary<string, Stack<ZombiVida>>();
+        public const int PrimerIndiceDeReserva = 500000;   // lejos de los de la partida; al salir se renumeran
+        public static int Prearmados { get; private set; }
+
+        static void Guardar(ZombiVida z)
+        {
+            // Para el registro de soldados, guardado es lo mismo que destruido (lo que pasaba antes): ni figura ni lo levanta el barrido,
+            // que mira tambien lo apagado. Un cuerpo recien armado lleva la vida entera: sin esto contaria como un rival vivo.
+            if (z.Anfitrion != null) { SP.Core.ActorRegistry.Unregister(z.Anfitrion); z.Anfitrion.EnReserva = true; }
+            if (!reserva.TryGetValue(z.Ficha.Id, out var pila)) reserva[z.Ficha.Id] = pila = new Stack<ZombiVida>();
+            pila.Push(z);
+        }
+
+        static ZombiVida Tomar(FichaZombi f, Transform padre, int indice)
+        {
+            if (!reserva.TryGetValue(f.Id, out var pila)) return null;
+            while (pila.Count > 0)
+            {
+                var z = pila.Pop();
+                if (z == null) continue;   // se fue con su escena
+                z.Renumerar(3000 + indice);   // el mismo numero que le daria ZombiVida.Crear: en red es el que nombra al zombi
+                if (z.Anfitrion != null) z.Anfitrion.EnReserva = false;
+                if (z.transform.parent != padre) z.transform.SetParent(padre, false);
+                return z;
+            }
+            return null;
+        }
+
+        static void Prearmar(Transform padre, string[] familias)
+        {
+            reserva.Clear(); Prearmados = 0;
+            if (!Application.isPlaying || !Activa || familias == null) return;
+            var todos = FabricaZombi.Fichas.Todos;
+            for (int i = 0; i < todos.Count; i++)
+                if (System.Array.IndexOf(familias, todos[i].Familia) >= 0)
+                    for (int k = 0; k < TopePorTipo; k++) Guardar(ZombiVida.Crear(padre, todos[i], PrimerIndiceDeReserva + Prearmados++));
         }
 
         static void Arrancar(object quien, Transform padre, int semilla, IReadOnlyList<SupervivienteZombi> equipo, System.Func<Vector3, Infectado> cria)
@@ -65,8 +107,16 @@ namespace SP.Vida.Plaga
         }
 
         // Aparte: las lambdas que capturan piden memoria al entrar al metodo, y Arena y Capitulo corren en cada cuadro.
-        static void Arrancar(ArenaDeOlas a) => Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
-        static void Arrancar(NivelZombi n) => Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+        static void Arrancar(ArenaDeOlas a)
+        {
+            Arrancar(a, a.transform, a.Semilla, a.Supervivientes, p => a.Horda.Aparecer(p));
+            Prearmar(a.transform, RepartoDePlaga.DeArena(a.Id));
+        }
+        static void Arrancar(NivelZombi n)
+        {
+            Arrancar(n, n.transform, n.Semilla, n.Supervivientes, p => n.Horda.Aparecer(p));
+            Prearmar(n.transform, RepartoDePlaga.DeCapitulo(n.Capitulo));
+        }
 
         public static void Arena(ArenaDeOlas a, float dt)
         {
@@ -130,7 +180,8 @@ namespace SP.Vida.Plaga
             {
                 var f = todos[azar.Next(todos.Count)];
                 if (Vivos(especiales, f.Id) >= TopePorTipo) continue;
-                var z = ZombiVida.Crear(padre, f, creados++);
+                int indice = creados++;
+                var z = Tomar(f, padre, indice) ?? ZombiVida.Crear(padre, f, indice);
                 z.Aguante = Aguante; z.Apuro = Prisa;
                 z.Aparecer(donde);
                 z.Alerta = true;

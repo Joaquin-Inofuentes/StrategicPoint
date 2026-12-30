@@ -70,6 +70,9 @@ namespace SP.Ambiente
             foreach (var raiz in escena.GetRootGameObjects()) if (c.olas == null) c.olas = raiz.GetComponentInChildren<SP.Zombis.Olas.JuegoDeOlas>();
             c.Peligro = Crear(e.Peligro, go.transform);
             c.Peligro.Manual = c.olas != null;   // en las olas sigue el reloj de la arena (el piloto corre varios pasos por cuadro)
+            // El modelo se arma con el nivel: apagado no corre Start, y el helicoptero se armaba entero (mallas y materiales, unos
+            // 250 KB) recien al sonar la alarma, en plena pelea.
+            if (Application.isPlaying) c.Peligro.Asegurar();
             c.Peligro.gameObject.SetActive(false);
             c.aviso = Cartel(go.transform);
             c.lienzo = c.aviso.GetComponentInParent<Canvas>();
