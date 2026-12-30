@@ -94,7 +94,7 @@ débil) era cierta pero no era la causa. Medido con el piloto, tiro por tiro:
 |---|---|---|---|
 | Sin la plaga: olas superadas / bajas | 5 / 135 | 1 a 2 / 37 a 65 (cinco partidas) | 4 / 108 |
 | Con la plaga: olas superadas / bajas | — | 2 / 58 a 63 | 4 / 107 |
-| Balas que pegan en un infectado | — | 19 a 48 % | 66 a 77 % |
+| Balas que pegan en un infectado (impactos / disparos de la escuadra) | — | 11 a 34 % | 54 % sin la plaga, 64 % con la plaga |
 | Excepciones | 0 | 0 | 0 |
 
 Es una partida de cada una con el arreglo completo; entre partidas iguales el resultado se mueve (antes del arreglo, de 37 a
