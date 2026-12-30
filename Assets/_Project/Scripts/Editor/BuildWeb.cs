@@ -10,7 +10,8 @@ namespace SP.EditorTools
     // El recorte de codigo va al minimo: el juego busca clases por reflexion (fuentes de fichas, catalogos) y con el recorte alto
     // del proyecto esas clases no llegan al navegador ("no hay ninguna IFuenteDeFichas" al abrir el menu).
     // Las excepciones lanzadas a mano se dejan atrapables: hay codigo que cuenta con sus try/catch.
-    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta
+    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos]
+    // -simbolos deja los nombres de las funciones dentro del wasm, para ver en el depurador del navegador donde se traba algo.
     public static class BuildWeb
     {
         public static void Construir()
@@ -24,6 +25,7 @@ namespace SP.EditorTools
             var excepciones = PlayerSettings.WebGL.exceptionSupport;
             var recorte = PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.WebGL);
             int ancho = PlayerSettings.defaultWebScreenWidth, alto = PlayerSettings.defaultWebScreenHeight;
+            var simbolos = PlayerSettings.WebGL.debugSymbolMode;
             var ok = false;
             try
             {
@@ -34,6 +36,7 @@ namespace SP.EditorTools
                 PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
+                PlayerSettings.WebGL.debugSymbolMode = System.Array.IndexOf(args, "-simbolos") >= 0 ? WebGLDebugSymbolMode.Embedded : WebGLDebugSymbolMode.Off;
                 var s = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
@@ -53,6 +56,7 @@ namespace SP.EditorTools
                 PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, recorte);
                 PlayerSettings.defaultWebScreenWidth = ancho;
                 PlayerSettings.defaultWebScreenHeight = alto;
+                PlayerSettings.WebGL.debugSymbolMode = simbolos;
                 AssetDatabase.SaveAssets();
             }
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
