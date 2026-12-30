@@ -22,12 +22,13 @@ namespace SP.Dominio
         public Key TeclaConmigo = Key.Insert, TeclaDefender = Key.Home;
         public Key[] TeclasDeGrupo = { Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4 };   // con Ctrl: guardar seleccion
 
-        struct Orden { public bool Seguir; public Vector3 Punto; }
-        struct Pedido { public bool Vehiculo; public int Bandera; }
+        struct Orden { public bool Seguir; public Vector3 Punto; public Soldier Jefe; }   // Jefe null: el jugador de esta maquina
+        struct Pedido { public bool Vehiculo; public int Bandera; public Soldier Jefe; }
 
         public TeamId Bando { get; private set; }
         public string UltimaOrden { get; private set; } = "";
         public event Action<string> Aviso;
+        public RotulosDePuntos Rotulos = RotulosDePuntos.DeDominio;
         public event Action<TipoDeCompra, ResultadoDeCompra> Comprado;
 
         Vector3[] banderas;
@@ -64,6 +65,26 @@ namespace SP.Dominio
             foreach (var g in grupos) g.Clear();
             Leer();
             foreach (var id in porId.Keys) conocidas.Add(id);   // la escuadra inicial no es reserva
+        }
+
+        // En red el anfitrion sostiene las ordenes de todos: la ultima que recibe una unidad es la que vale.
+        void OnEnable() { SP.Red.CoopDeCampana.OrdenDeInvitado += Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo += Adoptar; }
+        void OnDisable() { SP.Red.CoopDeCampana.OrdenDeInvitado -= Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo -= Adoptar; }
+
+        void Adoptar(Soldier s, Vector3? punto, Soldier jefe)
+        {
+            if (banderas == null || s.Team != Bando) return;
+            conocidas.Add(s.Id);
+            ordenes[s.Id] = punto.HasValue ? new Orden { Punto = punto.Value } : new Orden { Seguir = true, Punto = s.transform.position, Jefe = jefe };
+            Leer();   // si no esta entre las vivas, se borra
+        }
+
+        void Adoptar(SP.Vehicles.Vehicle v, Vector3? punto)
+        {
+            if (banderas == null || !punto.HasValue) return;
+            Leer();
+            foreach (var u in porId.Values)
+                if (u is TropaVehiculo t && t.Vehiculo == v) { conocidas.Add(u.Id); ordenes[u.Id] = new Orden { Punto = punto.Value }; return; }
         }
 
         public IReadOnlyList<int> Grupo(int grupo) => grupos[grupo - 1];
@@ -123,17 +144,19 @@ namespace SP.Dominio
                 if (!conocidas.Add(par.Key)) continue;
                 var u = par.Value;
                 AsignarGrupo(GrupoReserva, u.Id);
+                if (SP.Red.CampanaEnRed.SoyInvitado) continue;   // el recluta ya viene con orden
                 int pedido = u.Libre ? pedidos.FindIndex(p => p.Vehiculo == u.EsVehiculo) : -1;
                 int bandera = -1;
-                if (pedido >= 0) { bandera = pedidos[pedido].Bandera; pedidos.RemoveAt(pedido); }
+                Soldier jefe = null;
+                if (pedido >= 0) { bandera = pedidos[pedido].Bandera; jefe = pedidos[pedido].Jefe; pedidos.RemoveAt(pedido); }
                 if (bandera >= 0) Enviar(u, banderas[bandera]);
-                else Acompanar(u);
+                else Acompanar(u, jefe);
             }
         }
 
         void Sostener()
         {
-            var jefe = lider();
+            if (SP.Red.CampanaEnRed.SoyInvitado) return;
             foreach (var par in ordenes)
             {
                 var u = porId[par.Key];
@@ -141,6 +164,7 @@ namespace SP.Dominio
                 if (!u.Libre || !u.Ociosa) continue;
                 if (o.Seguir)
                 {
+                    var jefe = o.Jefe != null && o.Jefe.Health.IsAlive ? o.Jefe : lider();
                     var punto = jefe != null ? jefe.transform.position : o.Punto;
                     if ((u.Posicion - punto).sqrMagnitude > DistanciaDeSeguimiento * DistanciaDeSeguimiento) u.Seguir(jefe, punto);
                 }
@@ -148,11 +172,11 @@ namespace SP.Dominio
             }
         }
 
-        void Acompanar(ITropaDeDominio u)
+        void Acompanar(ITropaDeDominio u, Soldier aQuien = null)
         {
-            var jefe = lider();
+            var jefe = aQuien != null ? aQuien : lider();
             var punto = jefe != null ? jefe.transform.position : u.Posicion;
-            ordenes[u.Id] = new Orden { Seguir = true, Punto = punto };
+            ordenes[u.Id] = new Orden { Seguir = true, Punto = punto, Jefe = aQuien };
             if (u.Libre) u.Seguir(jefe, punto);
         }
 
@@ -190,14 +214,14 @@ namespace SP.Dominio
         {
             if (banderas == null || bandera < 0 || bandera >= banderas.Length) return 0;
             JuntarLibres(null);
-            return ABandera(bandera, "TODOS A LA BANDERA " + ReglasDeDominio.Letra(bandera));
+            return ABandera(bandera, "TODOS A " + Rotulos.Frase[bandera]);
         }
 
         public int GrupoABandera(int grupo, int bandera)
         {
             if (banderas == null || bandera < 0 || bandera >= banderas.Length) return 0;
             JuntarLibres(grupos[grupo - 1]);
-            return ABandera(bandera, "GRUPO " + grupo + " A LA BANDERA " + ReglasDeDominio.Letra(bandera));
+            return ABandera(bandera, "GRUPO " + grupo + " A " + Rotulos.Frase[bandera]);
         }
 
         int ABandera(int bandera, string texto)
@@ -270,24 +294,33 @@ namespace SP.Dominio
 
         // ------------------------------------------------------------ compras
         // bandera -1: el recluta sigue al jugador (los apoyos sin destino van a la central).
-        public ResultadoDeCompra ComprarYEnviar(TipoDeCompra tipo, int bandera)
+        // deQuien: el soldado de la persona que compra desde otra maquina (null = el jugador de esta).
+        public ResultadoDeCompra ComprarYEnviar(TipoDeCompra tipo, int bandera, Soldier deQuien = null)
         {
             if (tienda == null || banderas == null) return ResultadoDeCompra.NoDisponibleParaElBando;
             var item = CatalogoDeUnidades.Item(tipo);
+            if (SP.Red.CampanaEnRed.SoyInvitado)
+            {
+                var respuesta = tienda is TiendaDeUnidades t ? t.Validar(Bando, tipo) : ResultadoDeCompra.Ok;
+                if (respuesta == ResultadoDeCompra.Ok) DominioDirector.PedirCompra(tipo, bandera);
+                Comprado?.Invoke(tipo, respuesta);
+                return respuesta;
+            }
             var punto = bandera >= 0 ? banderas[bandera] : banderas[ReglasDeDominio.BanderaC];
             if (bandera < 0 && item.Categoria != CategoriaDeCompra.Apoyo)
             {
-                var jefe = lider();
+                var jefe = deQuien != null ? deQuien : lider();
                 if (jefe != null) punto = jefe.transform.position;
             }
             Leer();
             SumarNuevas();   // lo que ya estaba no consume el pedido
-            bool esTropa = item.Categoria == CategoriaDeCompra.Soldado || item.Categoria == CategoriaDeCompra.Vehiculo;
-            if (esTropa)   // antes de comprar: la entrega puede ser inmediata
-                pedidos.Add(new Pedido { Vehiculo = item.Categoria == CategoriaDeCompra.Vehiculo, Bandera = bandera });
+            int llegan = item.Categoria == CategoriaDeCompra.Escuadra ? item.Integrantes.Count
+                : item.Categoria == CategoriaDeCompra.Soldado || item.Categoria == CategoriaDeCompra.Vehiculo ? 1 : 0;
+            for (int i = 0; i < llegan; i++)   // antes de comprar: la entrega puede ser inmediata
+                pedidos.Add(new Pedido { Vehiculo = item.Categoria == CategoriaDeCompra.Vehiculo, Bandera = bandera, Jefe = deQuien });
             var r = tienda.Comprar(Bando, tipo, punto);
-            if (r != ResultadoDeCompra.Ok && esTropa && pedidos.Count > 0) pedidos.RemoveAt(pedidos.Count - 1);
-            Comprado?.Invoke(tipo, r);
+            if (r != ResultadoDeCompra.Ok) pedidos.RemoveRange(Math.Max(0, pedidos.Count - llegan), Math.Min(llegan, pedidos.Count));
+            if (deQuien == null) Comprado?.Invoke(tipo, r);
             return r;
         }
 

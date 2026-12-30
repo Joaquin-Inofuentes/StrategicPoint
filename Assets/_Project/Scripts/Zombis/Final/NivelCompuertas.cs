@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 7, "Compuertas": la represa de Vera. Recuperar los volantes, relevarse entre bomba, traba y mando, aguantar el asedio mientras
     // suben las compuertas y escapar en el camion de Tano. Cierra con el epilogo, que cambia segun cuantos llegaron.
-    public sealed class NivelCompuertas : NivelDeCierre
+    public sealed partial class NivelCompuertas : NivelDeCierre
     {
         public const float SegundosDeAsedio = 55f, AltoDeCompuerta = 5.5f;
 
@@ -82,7 +82,7 @@ namespace SP.Zombis
                     Cascadas[i].localScale = new Vector3(1f, Mathf.Max(0.02f, k), 1f);
                 }
             if (Crecida != null) Crecida.localPosition = new Vector3(0f, -0.4f + 0.55f * k, Crecida.localPosition.z);
-            if (k > 0.5f && !segundaOleada && Preparado)
+            if (k > 0.5f && !segundaOleada && Preparado && SP.Red.Sesion.TengoAutoridad)
             {
                 segundaOleada = true;
                 CrearZancudo(Emboscadas[1].position);
@@ -189,7 +189,7 @@ namespace SP.Zombis
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
-                s.GetComponent<CuerpoDeSuperviviente>().Mostrar(s.Vivo);
+                s.Mostrar(s.Vivo);
                 Actor(i, new Vector3(-3.6f + 1.9f * i + (i > 1 ? 1.2f : 0f), 17.55f, 89.2f), toma >= 3 ? 0f : 180f + (i - 1.5f) * 18f);
             }
             Vera.Poner(new Vector3(0.2f, 16.5f, 88.6f), toma >= 3 ? 0f : 180f, toma == 0 ? 1f : 0f, Paso);

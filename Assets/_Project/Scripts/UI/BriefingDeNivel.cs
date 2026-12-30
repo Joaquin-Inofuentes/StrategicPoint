@@ -12,10 +12,16 @@ namespace SP.UI
     public sealed class BriefingDeNivel : MonoBehaviour
     {
         public const float Segundos = 9f, Fundido = 0.8f;
+        public const float AnchoEnElTutorial = 420f, CentroEnElTutorial = 0.18f;
 
         // Mayusculas sin tilde (R13). Las traducciones estan en LocTextos.
         public static string[] LineasDe(string escena)
         {
+            var mision = SP.Campana.MisionActiva.Actual;
+            if (mision != null && mision.Mapa == escena)
+                return new[] { mision.Titulo, "ACTO " + mision.Campana.Acto.Numero + " · " + mision.Campana.Titulo, mision.Objetivos[0].Texto };
+            if (SP.Horda.HordaActiva.Mapa == escena)
+                return new[] { "SUPERVIVENCIA POR OLAS", "AGUANTÁ CON TU ESCUADRA TODO LO QUE PUEDAS.", "ENTRE OLA Y OLA, [Ñ] PARA RECLUTAR." };
             switch (escena)
             {
                 case "SC_Tutorial": return new[] { "ENTRENAMIENTO", "APRENDÉ A MOVERTE, MANDAR Y USAR EL TANQUE.", "ESTA NOCHE SALE EL PRIMER OPERATIVO." };
@@ -85,16 +91,17 @@ namespace SP.UI
             grupo = raiz.GetComponent<CanvasGroup>(); grupo.alpha = 0f; grupo.blocksRaycasts = false; grupo.interactable = false;
             var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
             var rf = (RectTransform)fondo.transform; rf.SetParent(raiz.transform, false);
-            // En el tutorial el panel de pasos ocupa la derecha: el briefing se corre a la izquierda para no pisarlo.
-            float ax = lineas[0] == "ENTRENAMIENTO" ? 0.38f : 0.5f;
-            rf.anchorMin = rf.anchorMax = new Vector2(ax, 0.66f); rf.sizeDelta = new Vector2(660f, 136f);
+            // En el tutorial el panel de pasos ocupa la derecha (desde ~0,4 del ancho en 960x540): el briefing va angosto y a la izquierda.
+            bool entrenamiento = lineas[0] == "ENTRENAMIENTO";
+            float ancho = entrenamiento ? AnchoEnElTutorial : 660f;
+            rf.anchorMin = rf.anchorMax = new Vector2(entrenamiento ? CentroEnElTutorial : 0.5f, 0.66f); rf.sizeDelta = new Vector2(ancho, 136f);
             var im = fondo.GetComponent<Image>(); im.color = new Color(0.03f, 0.04f, 0.06f, 0.78f); im.raycastTarget = false;
             var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             for (int i = 0; i < lineas.Length; i++)
             {
                 var go = new GameObject("Linea" + i, typeof(RectTransform), typeof(Text));
                 var r = (RectTransform)go.transform; r.SetParent(rf, false);
-                r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f); r.sizeDelta = new Vector2(640f, 36f); r.anchoredPosition = new Vector2(0f, -28f - i * 40f);
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f); r.sizeDelta = new Vector2(ancho - 20f, 36f); r.anchoredPosition = new Vector2(0f, -28f - i * 40f);
                 var t = go.GetComponent<Text>(); t.font = fuente; t.text = Loc.T(lineas[i]); t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
                 t.fontSize = i == 0 ? 30 : 23; t.fontStyle = i == 0 ? FontStyle.Bold : FontStyle.Normal;
                 t.color = i == 0 ? SP.Presentation.SenaleticaDeNivel.Ambar : Color.white;

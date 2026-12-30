@@ -306,6 +306,8 @@ namespace SP.Operacion
             bool terminoUnObjetivo = Application.isPlaying && f != FaseOperacion.Infiltrar && f != Fase;
             if (Fase == FaseOperacion.Resistir && f != FaseOperacion.Resistir) { AbandonarElMando(); ResistirSinMando = false; SalirDeLaMansion(); }   // WP10: suelta la radio y quita el panel
             if (f != FaseOperacion.Infiltrar && hud != null) hud.Subobjetivos(null);   // la linea de torres/torretas/reflectores es solo del cuartel
+            // Video n2: saltando el jefe, su barra y el «DEBES VOLVER» quedaban dibujados en Resistir. Quien los quiera los vuelve a pedir en su tick.
+            if (f != Fase) { if (hud != null) hud.OcultarBarraDeJefe(); SP.UI.CartelVolverView.Soltar(); }
             Fase = f;
             Subfase = 0;
             Reloj = 0f;
@@ -461,6 +463,7 @@ namespace SP.Operacion
             }
             if (hud != null && (Fase == FaseOperacion.Infiltrar || Fase == FaseOperacion.CentroDeDatos)) hud.OcultarTimer();   // Puestos usa el timer para la mecha
             TickComposicion();
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             ActualizarPasos();
             TickAnilloDeSubida();
             TickUmbralDelBlindado();   // R19 (E3)

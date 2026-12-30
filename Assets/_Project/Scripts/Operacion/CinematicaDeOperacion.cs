@@ -76,7 +76,7 @@ namespace SP.Operacion
         Text saltarTexto;
         Image negro, anillo, barraArriba, barraAbajo;
         bool bloqueado;
-        readonly List<Canvas> canvasApagados = new List<Canvas>();
+        readonly SP.UI.HudGuardado hudGuardado = new SP.UI.HudGuardado();
         Sprite spriteAnillo;
         static Font fuente;
 
@@ -124,15 +124,7 @@ namespace SP.Operacion
                 driver.enabled = false;
                 if (driver.Rig != null) driver.Rig.enabled = false;
             }
-            canvasApagados.Clear();
-            foreach (var c in FindObjectsByType<Canvas>())
-            {
-                if (c == null || !c.enabled || c.renderMode == RenderMode.WorldSpace) continue;
-                if (lienzo != null && c.gameObject == lienzo) continue;
-                if (c.name == "SesionLog_Indicador" || c.name == "CanvasPausa" || c.name == "AvisoUnico") continue;
-                c.enabled = false;
-                canvasApagados.Add(c);
-            }
+            hudGuardado.Guardar(lienzo);
             AlertQueue.Clear();
             AvisoUnico.Limpiar();
         }
@@ -148,8 +140,7 @@ namespace SP.Operacion
                 driver.enabled = true;
                 if (driver.Rig != null) { driver.Rig.enabled = true; driver.Rig.ResetPitch(); }   // #53/#54: la mira vuelve nivelada (antes podia arrancar mirando 80 grados al piso con la camara aun en la pose de la cinematica)
             }
-            foreach (var c in canvasApagados) if (c != null) c.enabled = true;
-            canvasApagados.Clear();
+            hudGuardado.Devolver();
         }
 
         void Terminar()

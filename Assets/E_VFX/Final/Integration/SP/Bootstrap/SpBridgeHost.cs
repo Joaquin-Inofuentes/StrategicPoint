@@ -55,6 +55,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             _setup = setup ?? throw new ArgumentNullException(nameof(setup));
             _settings = setup.Context.Settings;
             _running = true;
+            setup.Root.Destroying += OnRootDestroying;
             if (setup.SettingsAttached)
             {
                 setup.Settings.EffectChanged += OnEffectChanged;
@@ -115,6 +116,14 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             }
         }
 
+        /// <summary>
+        /// La escena se descarga y el root cae primero: hay que soltar sondas y sonido antes de que cierre el ámbito.
+        /// </summary>
+        private void OnRootDestroying()
+        {
+            Release(true);
+        }
+
         private void OnDestroy()
         {
             Release();
@@ -137,7 +146,8 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
             }
         }
 
-        private void Release()
+        /// <param name="rootDestroying">true si avisa el root desde su <c>OnDestroy</c>: el ámbito lo cierra él.</param>
+        private void Release(bool rootDestroying = false)
         {
             if (!_running)
             {
@@ -146,6 +156,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
 
             _running = false;
             SpHostSetup setup = _setup;
+            setup.Root.Destroying -= OnRootDestroying;
             if (setup.SettingsAttached)
             {
                 setup.Settings.EffectChanged -= OnEffectChanged;
@@ -161,7 +172,11 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
 
             Step("materiales", setup.Materials.RestoreAll);
             Step("cámara", setup.Camera.Release);
-            Step("ámbito", setup.Root.Teardown);
+            if (!rootDestroying)
+            {
+                Step("ámbito", setup.Root.Teardown);
+            }
+
             Step("contexto", setup.Context.Clear);
             DestroyCreated(setup.Created);
         }

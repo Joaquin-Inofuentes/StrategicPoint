@@ -20,7 +20,7 @@ namespace SP.Zombis
 
         public override int VidaInicial => Vida;
         public override float Rapidez => 2.2f;
-        public override byte DatoDeRed => (byte)Mathf.CeilToInt(Mathf.Clamp01(TomandoAire / SegundosDeAviso) * 255f);
+        public override byte DatoDeRed => (byte)Mathf.CeilToInt(Mathf.Clamp01(TomandoAire / SegundosDeAviso) * 255f - 0.001f);   // sin el margen, releer un byte daba byte+1
 
         public override void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {
@@ -98,12 +98,14 @@ namespace SP.Zombis
 
         public override int VidaInicial => Vida;
         public override float Rapidez => 2.8f;
-        public override byte DatoDeRed => (byte)(Presa != null ? Presa.Jugador + 1 : 0);
+        public override byte DatoDeRed => (byte)((Presa != null ? Presa.Jugador + 1 : 0) | (apuntando > 0f ? 8 : 0));
 
         public override void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {
             base.Replicar(vida, alerta, muerto, dato, equipo);
-            Presa = dato > 0 && dato <= equipo.Count ? equipo[dato - 1] : null;
+            int k = dato & 7;
+            Presa = k > 0 && k <= equipo.Count ? equipo[k - 1] : null;
+            apuntando = (dato & 8) != 0 ? SegundosDeAviso * 0.5f : 0f;
         }
 
         protected override void ArmarModelo(int indice)

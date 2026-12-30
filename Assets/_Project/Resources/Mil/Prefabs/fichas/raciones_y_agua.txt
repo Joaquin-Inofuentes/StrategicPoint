@@ -1,0 +1,10 @@
+@clase=Interactuable
+raciones_y_agua-01|4101|E:forma=cajas;accion=comer;estados=2;efecto=vida|D:texto=Tomar_racion;usos=6;cantidad=20|C:paleta=Arena;nombre=Pila de raciones|raciones
+raciones_y_agua-02|4108|E:forma=bidones;accion=beber;estados=2;efecto=vida|D:texto=Llenar_cantimplora;usos=4;cantidad=15|C:paleta=Oliva;nombre=Bidones de agua|agua
+raciones_y_agua-03|4115|E:forma=cisterna;accion=beber;estados=2;efecto=curar_zona|D:texto=Abrir_canilla;usos=12;cantidad=10;radio=2|C:paleta=Azul;nombre=Tanque elevado|cisterna
+raciones_y_agua-04|4122|E:forma=mesa;accion=comer;estados=2;efecto=curar_zona|D:texto=Sentarse_a_comer;usos=8;cantidad=20;radio=2|C:paleta=Madera;nombre=Mesa de rancho|comedor
+raciones_y_agua-05|4129|E:forma=olla;accion=cocinar;estados=2;efecto=curar_zona|D:texto=Encender_fogon;usos=6;cantidad=25;radio=3|C:paleta=MetalOscuro;nombre=Olla del cocinero|fogon
+raciones_y_agua-06|4136|E:forma=barril;accion=servir;estados=2;efecto=vida|D:texto=Servirse;usos=6;cantidad=10|C:paleta=Madera;nombre=Barril de campamento|barril
+raciones_y_agua-07|4143|E:forma=botellones;accion=recoger;estados=2;efecto=vida|D:texto=Tomar_botellon;usos=7;cantidad=15|C:paleta=Gris;nombre=Estante de botellones|botellones
+raciones_y_agua-08|4150|E:forma=sacos;accion=saquear;estados=2;efecto=ninguno|D:texto=Revisar_sacos;usos=3;cantidad=30|C:paleta=Cuero;nombre=Despensa de sacos|sacos
+raciones_y_agua-09|4164|E:forma=bomba;accion=bombear;estados=3;efecto=vida|D:texto=Bombear_agua;usos=9;cantidad=15|C:paleta=Verde;nombre=Bomba de aldea|bomba

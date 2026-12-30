@@ -158,12 +158,12 @@ namespace SP.Enemigos
         }
 
         // -------------------------------------------------------------- sentidos y dano
-        public static Soldier BuscarBlanco(Vector3 desde, float rango)
+        public static Soldier BuscarBlanco(Vector3 desde, float rango, bool civiles = true)
         {
             Soldier mejor = null; float md = rango * rango;
             foreach (var s in ActorRegistry.All)
             {
-                if (s == null || s.Team != TeamId.Player || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || s.Encarcelado) continue;
+                if (s == null || s.Team != TeamId.Player || s.Health == null || !s.Health.IsAlive || !s.gameObject.activeInHierarchy || s.Encarcelado || (!civiles && s.Role == RoleType.Civilian)) continue;
                 float d = (s.transform.position - desde).sqrMagnitude;
                 if (d < md) { md = d; mejor = s; }
             }

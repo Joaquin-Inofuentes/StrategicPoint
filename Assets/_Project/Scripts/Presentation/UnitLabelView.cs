@@ -207,6 +207,7 @@ namespace SP.Presentation
         }
 
         const string AnchorName = "UnitLabelAnchor";
+        static readonly List<Soldier> copia = new List<Soldier>();
 
         // Si construye() en un padre que ya tiene su anchor, listo -- asi
         // llamarla dos veces (una escena recargada, una segunda corrida)
@@ -221,12 +222,16 @@ namespace SP.Presentation
         // Una etiqueta por Soldier, Vehicle y ObstacleMarker de la escena.
         // La real (SC_Gameplay) no la construye ningun test: se arma sola
         // al arrancar, igual que MinimapIcon.RegistrarObstaculos.
+        // Un refuerzo solo: sin volver a barrer la escena entera (lo que hace RegistrarTodas al arrancar).
+        public static void Registrar(Transform unidad) { int n = 0; if (unidad != null) ConstruirSiFalta(unidad, ref n); }
+
         public static int RegistrarTodas()
         {
             int creadas = 0;
             SP.Core.ActorRegistry.Rebarrer();   // incluye los que arrancan desactivados
             SP.Core.WorldSystemsRegistry.EnsurePopulated();
-            foreach (var s in new List<Soldier>(SP.Core.ActorRegistry.All))
+            copia.Clear(); copia.AddRange(SP.Core.ActorRegistry.All);   // copia reusada: se llama con cada refuerzo
+            foreach (var s in copia)
                 if (s != null) ConstruirSiFalta(s.transform, ref creadas);
             foreach (var v in SP.Core.WorldSystemsRegistry.Vehicles)
                 if (v != null) ConstruirSiFalta(v.transform, ref creadas);

@@ -77,6 +77,7 @@ namespace SP.Combat
             for (int i = 0; i < 90; i++)
             {
                 v.y -= Gravedad * dt;
+                v += SP.Ambiente.Viento.DerivaDeGranada(p) * dt;   // [sub12] sin peligros de ambiente es cero
                 var paso = v * dt;
                 float largo = paso.magnitude;
                 if (TryGolpe(p, paso / Mathf.Max(largo, 1e-5f), largo, ignorar, out var hit))
@@ -146,6 +147,7 @@ namespace SP.Combat
             Lanzadas++;
             AudioDirector.PlayAt(SfxKind.GrenadeThrow, origen, 0.8f, 0.8f);
             EventBus.Instance.Publish(new GrenadeThrownEvent(g.duenoId));
+            if (SP.Red.Sesion.EnRed) SP.Red.CoopDeCampana.PedirGranada(origen, v, dueno);
             return g;
         }
 
@@ -252,6 +254,7 @@ namespace SP.Combat
         void Avanzar(float dt)
         {
             velocidad.y -= Gravedad * dt;
+            velocidad += SP.Ambiente.Viento.DerivaDeGranada(transform.position) * dt;   // [sub12]
             var paso = velocidad * dt;
             float largo = paso.magnitude;
             sinRebote -= dt;

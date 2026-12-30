@@ -18,6 +18,8 @@ namespace SP.UI
         public const float Relleno = 28f, Columna = 410f, Hueco = 36f;
         public const float AnchoTarjeta = Relleno * 2f + Columna * 2f + Hueco;
         public const float FraccionDelArea = 0.96f;
+        // En pantallas anchas la tarjeta se reparte en tres columnas: con dos quedaba tan alta que a 540 de alto la letra bajaba a ~9 px.
+        public const float ColumnaDeTres = 370f, ProporcionDeTresColumnas = 1.5f;
         // Alturas de fila.
         const float AltoSeccion = 28f, AltoSlider = 52f, AltoInterruptor = 40f, AltoBoton = 38f, HuecoSecciones = 12f, AnchoChip = 68f, HuecoBoton = 6f;
 
@@ -34,6 +36,7 @@ namespace SP.UI
 
         RectTransform panel;
         Vector2 areaAplicada = new Vector2(-1f, -1f);
+        float anchoColumna = Columna, anchoTarjeta = AnchoTarjeta;
         int firma = int.MinValue;
         public Resultado Ultimo { get; private set; }
         public int Aplicaciones { get; private set; }
@@ -103,11 +106,14 @@ namespace SP.UI
             areaAplicada = area;
             Aplicaciones++;
 
-            float alto = Acomodar();
-            float k = Mathf.Min(1f, area.y * FraccionDelArea / alto, area.x * FraccionDelArea / AnchoTarjeta);
+            bool tres = area.x >= area.y * ProporcionDeTresColumnas;
+            anchoColumna = tres ? ColumnaDeTres : Columna;
+            anchoTarjeta = Relleno * 2f + anchoColumna * (tres ? 3 : 2) + Hueco * (tres ? 2 : 1);
+            float alto = Acomodar(tres);
+            float k = Mathf.Min(1f, area.y * FraccionDelArea / alto, area.x * FraccionDelArea / anchoTarjeta);
 
             panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(AnchoTarjeta, alto);
+            panel.sizeDelta = new Vector2(anchoTarjeta, alto);
             panel.anchoredPosition = Vector2.zero;
             panel.localScale = new Vector3(k, k, 1f);
 
@@ -117,12 +123,13 @@ namespace SP.UI
 
         // ---------------- la tarjeta ----------------
         // Devuelve el alto total. Todo se mide "desde el borde de arriba, hacia abajo" y se traduce al centro del panel.
-        float Acomodar()
+        float Acomodar(bool tres)
         {
             ArreglarTextos(panel);
             filas.Clear();
-            float xIzq = -(Columna + Hueco) * 0.5f, xDer = (Columna + Hueco) * 0.5f;
-            float anchoInterior = AnchoTarjeta - Relleno * 2f;
+            float col = anchoColumna;
+            float xIzq = tres ? -(col + Hueco) : -(col + Hueco) * 0.5f, xDer = tres ? 0f : (col + Hueco) * 0.5f, xTres = col + Hueco;
+            float anchoInterior = anchoTarjeta - Relleno * 2f;
 
             var notaTr = SP.Core.BuscarHijo.Ruta(panel, "Nota");
             var nota = notaTr != null ? notaTr.GetComponent<Text>() : null;
@@ -138,43 +145,63 @@ namespace SP.UI
             Poner("Title", 0f, 16f, anchoInterior, 44f, TextAnchor.MiddleCenter);
             Poner("TituloSep", 0f, 64f, anchoInterior, 2f);
 
-            // 2) columna izquierda: SONIDO (maestro + 4 canales), INTERFAZ (HUD, mirilla, idioma, subtitulos) y GRAFICOS
-            float y = yInicio;
-            y = Seccion("Sonido", xIzq, y, Sonido, null);
-            y += HuecoSecciones;
-            y = Seccion("Interfaz", xIzq, y, Interfaz, null);
-            y += HuecoBoton;
-            foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos", "Ayudas", "Adaptativa" }) { Poner(b, xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton; }
-            y += HuecoSecciones - HuecoBoton;
-            Poner("Sec_Graficos", xIzq, y, Columna, 24f, TextAnchor.MiddleLeft);
-            Poner("SecSep_Graficos", xIzq, y + 26f, Columna, 2f);
-            y += AltoSeccion;
-            Poner("Calidad", xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton;
-            Poner("Iluminacion", xIzq, y, Columna, AltoBoton); y += AltoBoton + HuecoBoton;
-            Poner("Brillo", xIzq, y, Columna, AltoBoton); y += AltoBoton;
-            float finIzq = y;
+            // Tres bloques que van en la columna que toque segun haya dos o tres.
+            float Interfaces(float x, float y)
+            {
+                y = Seccion("Interfaz", x, y, Interfaz, null);
+                y += HuecoBoton;
+                foreach (var b in new[] { "Idioma", "Subtitulos", "TamanoSubtitulos", "Ayudas", "Contenido" }) { Poner(b, x, y, col, AltoBoton); y += AltoBoton + HuecoBoton; }
+                return y - HuecoBoton;
+            }
+            float Graficos(float x, float y)
+            {
+                Poner("Sec_Graficos", x, y, col, 24f, TextAnchor.MiddleLeft);
+                Poner("SecSep_Graficos", x, y + 26f, col, 2f);
+                y += AltoSeccion;
+                Poner("Calidad", x, y, col, AltoBoton); y += AltoBoton + HuecoBoton;
+                Poner("Iluminacion", x, y, col, AltoBoton); y += AltoBoton + HuecoBoton;
+                Poner("Brillo", x, y, col, AltoBoton);
+                return y + AltoBoton;
+            }
+            float Danos(float x, float y)
+            {
+                y = Seccion("Dano", x, y, Dano, null);
+                y += 4f;
+                Poner("RestablecerDano", x, y, col, AltoBoton);
+                return y + AltoBoton;
+            }
+            float ControlYPantalla(float x, float y)
+            {
+                y = Seccion("Control", x, y, Control, Interruptores);
+                Poner("Controles", x, y, col, AltoBoton); y += AltoBoton + HuecoSecciones;
+                Poner("Sec_Pantalla", x, y, col, 24f, TextAnchor.MiddleLeft);
+                Poner("SecSep_Pantalla", x, y + 26f, col, 2f);
+                y += AltoSeccion;
+                Poner("Pantalla", x, y, col, AltoBoton);
+                y += AltoBoton + HuecoBoton;
+                Poner("ResolucionLabel", x, y, col, 20f, TextAnchor.MiddleLeft);
+                y += 22f;
+                const float anchoAplicar = 112f, huecoFila = 8f;
+                float anchoLista = col - anchoAplicar - huecoFila;
+                Poner("Resolucion", x - col * 0.5f + anchoLista * 0.5f, y, anchoLista, AltoBoton);
+                Poner("Aplicar", x + col * 0.5f - anchoAplicar * 0.5f, y, anchoAplicar, AltoBoton);
+                return y + AltoBoton;
+            }
 
-            // 3) columna derecha: MIRA Y CONTROL (+ boton CONTROLES), PANTALLA y DANO
-            y = yInicio;
-            y = Seccion("Control", xDer, y, Control, Interruptores);
-            Poner("Controles", xDer, y, Columna, AltoBoton); y += AltoBoton + HuecoSecciones;
-            Poner("Sec_Pantalla", xDer, y, Columna, 24f, TextAnchor.MiddleLeft);
-            Poner("SecSep_Pantalla", xDer, y + 26f, Columna, 2f);
-            y += AltoSeccion;
-            Poner("Pantalla", xDer, y, Columna, AltoBoton);
-            y += AltoBoton + HuecoBoton;
-            Poner("ResolucionLabel", xDer, y, Columna, 20f, TextAnchor.MiddleLeft);
-            y += 22f;
-            const float anchoAplicar = 112f, huecoFila = 8f;
-            float anchoLista = Columna - anchoAplicar - huecoFila;
-            Poner("Resolucion", xDer - Columna * 0.5f + anchoLista * 0.5f, y, anchoLista, AltoBoton);
-            Poner("Aplicar", xDer + Columna * 0.5f - anchoAplicar * 0.5f, y, anchoAplicar, AltoBoton);
-            y += AltoBoton + HuecoSecciones;
-            y = Seccion("Dano", xDer, y, Dano, null);
-            y += 4f;
-            Poner("RestablecerDano", xDer, y, Columna, AltoBoton);
-            y += AltoBoton;
-            float finDer = y;
+            // 2) columnas
+            float finIzq, finDer;
+            if (tres)
+            {
+                float y1 = Danos(xIzq, Seccion("Sonido", xIzq, yInicio, Sonido, null) + HuecoSecciones);
+                float y2 = ControlYPantalla(xDer, yInicio);
+                float y3 = Graficos(xTres, Interfaces(xTres, yInicio) + HuecoSecciones);
+                finIzq = y1; finDer = Mathf.Max(y2, y3);
+            }
+            else
+            {
+                finIzq = Graficos(xIzq, Interfaces(xIzq, Seccion("Sonido", xIzq, yInicio, Sonido, null) + HuecoSecciones) + HuecoSecciones);
+                finDer = Danos(xDer, ControlYPantalla(xDer, yInicio) + HuecoSecciones);
+            }
 
             float alto = Mathf.Max(finIzq, finDer) + 14f + altoNota + 10f + 50f + 22f;
 
@@ -205,21 +232,21 @@ namespace SP.UI
         // Titulo de seccion con su linea, los sliders (etiqueta, chip con el valor, barra) y los interruptores. Devuelve la y siguiente.
         float Seccion(string id, float x, float y, string[] sliders, string[] interruptores)
         {
-            Poner("Sec_" + id, x, y, Columna, 24f, TextAnchor.MiddleLeft);
-            Poner("SecSep_" + id, x, y + 26f, Columna, 2f);
+            Poner("Sec_" + id, x, y, anchoColumna, 24f, TextAnchor.MiddleLeft);
+            Poner("SecSep_" + id, x, y + 26f, anchoColumna, 2f);
             y += AltoSeccion;
             foreach (var n in sliders)
             {
-                Poner(n + "_Label", x - AnchoChip * 0.5f - 4f, y, Columna - AnchoChip - 8f, 24f, TextAnchor.MiddleLeft);
-                Poner(n + "_Chip", x + Columna * 0.5f - AnchoChip * 0.5f, y, AnchoChip, 24f);
-                Poner(n + "_Value", x + Columna * 0.5f - AnchoChip * 0.5f, y, AnchoChip, 24f, TextAnchor.MiddleCenter);
-                Poner(n + "_Slider", x, y + 26f, Columna, 24f);
+                Poner(n + "_Label", x - AnchoChip * 0.5f - 4f, y, anchoColumna - AnchoChip - 8f, 24f, TextAnchor.MiddleLeft);
+                Poner(n + "_Chip", x + anchoColumna * 0.5f - AnchoChip * 0.5f, y, AnchoChip, 24f);
+                Poner(n + "_Value", x + anchoColumna * 0.5f - AnchoChip * 0.5f, y, AnchoChip, 24f, TextAnchor.MiddleCenter);
+                Poner(n + "_Slider", x, y + 26f, anchoColumna, 24f);
                 y += AltoSlider;
             }
             if (interruptores != null)
                 foreach (var n in interruptores)
                 {
-                    Poner(n + "_Toggle", x, y + 4f, Columna, 34f);
+                    Poner(n + "_Toggle", x, y + 4f, anchoColumna, 34f);
                     y += AltoInterruptor;
                 }
             return y;
@@ -257,7 +284,8 @@ namespace SP.UI
             if (l == null) { problemas.Add("sin LayoutDeAjustes"); return problemas; }
             var r = l.Ultimo;
 
-            if (AnchoTarjeta * r.Escala > area.x + 0.5f) problemas.Add($"la tarjeta ({AnchoTarjeta * r.Escala:0}) es mas ancha que el area ({area.x:0})");
+            float ancho = ((RectTransform)settingsPanel.transform).sizeDelta.x;
+            if (ancho * r.Escala > area.x + 0.5f) problemas.Add($"la tarjeta ({ancho * r.Escala:0}) es mas ancha que el area ({area.x:0})");
             if (r.Alto * r.Escala > area.y + 0.5f) problemas.Add($"la tarjeta ({r.Alto * r.Escala:0}) es mas alta que el area ({area.y:0})");
 
             RevisarPanel((RectTransform)settingsPanel.transform, problemas);

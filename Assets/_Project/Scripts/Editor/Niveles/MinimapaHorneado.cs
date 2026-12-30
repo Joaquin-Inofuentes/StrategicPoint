@@ -17,7 +17,7 @@ namespace SP.EditorTools
         const int Lado = 1024;
         const float Altura = 0.2f;
 
-        public static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma" };
+        public static readonly string[] Escenas = { "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5", "SC_Dominio", "SC_DominioBruma", "SC_Bandera_Rio", "SC_Bandera_Cantera" };
 
         public static void Correr()
         {
@@ -26,16 +26,45 @@ namespace SP.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // Solo los capitulos de Sal Negra.
+        public static void CorrerSalNegra()
+        {
+            for (int i = 1; i <= SP.Zombis.ModoZombi.CantidadDeCapitulos; i++) Hornear(SP.Zombis.ModoZombi.Escena(i));
+            AssetDatabase.SaveAssets();
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // Sal Negra pasa por casas, galerias y sotanos: se corta el techo y las paredes se pintan donde hay algo solido a la altura del pecho.
+        const float CorteDeTecho = 2.6f, AlturaDePecho = 1.2f;
+        static readonly Color ColorDePared = new Color(0.62f, 0.66f, 0.70f);
+
+        static void PintarParedes(Texture2D foto, Vector3 centro, float medio)
+        {
+            Physics.SyncTransforms();
+            var px = foto.GetPixels();
+            float paso = medio * 2f / Lado;
+            for (int y = 0; y < Lado; y++)
+                for (int x = 0; x < Lado; x++)
+                {
+                    var p = new Vector3(centro.x - medio + (x + 0.5f) * paso, AlturaDePecho, centro.z - medio + (y + 0.5f) * paso);
+                    if (Physics.CheckSphere(p, paso * 0.6f, ~0, QueryTriggerInteraction.Ignore)) px[y * Lado + x] = ColorDePared;
+                }
+            foto.SetPixels(px); foto.Apply();
+        }
+
         static void Hornear(string nombre)
         {
-            var ruta = $"Assets/_Project/Scenes/{nombre}.unity";
+            bool salNegra = SP.Zombis.ModoZombi.EsEscena(nombre);
+            var ruta = salNegra ? $"Assets/_Project/Scenes/Zombis/{nombre}.unity" : $"Assets/_Project/Scenes/{nombre}.unity";
+            if (!System.IO.File.Exists(ruta)) ruta = $"Assets/_Project/Scenes/Estandarte/{nombre}.unity";
             if (!System.IO.File.Exists(ruta)) return;
             EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single);
             if (nombre == "SC_Operacion")
                 foreach (var parte in new[] { "Cuarteles", "Ruta", "Ciudad" })
                     EditorSceneManager.OpenScene($"Assets/_Project/Scenes/Operacion/SC_Operacion_{parte}.unity", OpenSceneMode.Additive);
 
-            var nav = NavMesh.CalculateTriangulation().vertices;
+            // La malla de Sal Negra se hornea al jugar: la zona sale del recorrido del capitulo.
+            var nav = salNegra ? Object.FindAnyObjectByType<SP.Zombis.NivelZombi>().Recorrido : NavMesh.CalculateTriangulation().vertices;
             if (nav.Length == 0) { Debug.LogWarning("[minimapa] " + nombre + " sin NavMesh"); return; }
             var zona = new Bounds(nav[0], Vector3.zero);
             foreach (var v in nav) zona.Encapsulate(v);
@@ -71,7 +100,7 @@ namespace SP.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.07f, 0.09f, 0.08f);
             cam.cullingMask = ~((1 << capa) | (1 << 5));
-            cam.nearClipPlane = 1f;
+            cam.nearClipPlane = salNegra ? 300f - CorteDeTecho : 1f;
             cam.farClipPlane = 600f;
             go.transform.SetPositionAndRotation(new Vector3(zona.center.x, 300f, zona.center.z), Quaternion.Euler(90f, 0f, 0f));
             var datos = go.AddComponent<UniversalAdditionalCameraData>();
@@ -85,6 +114,7 @@ namespace SP.EditorTools
             RenderTexture.active = rt;
             var foto = new Texture2D(Lado, Lado, TextureFormat.RGB24, false);
             foto.ReadPixels(new Rect(0, 0, Lado, Lado), 0, 0);
+            if (salNegra) PintarParedes(foto, zona.center, medio);
             RenderTexture.active = null;
             cam.targetTexture = null;
 

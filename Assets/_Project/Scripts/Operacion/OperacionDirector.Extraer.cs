@@ -49,11 +49,8 @@ namespace SP.Operacion
                 indiceEntradaExtraccion = (indiceEntradaExtraccion + 1 + UnityEngine.Random.Range(0, 2)) % aparicion.Count;
                 var pos = aparicion[indiceEntradaExtraccion] + new Vector3(UnityEngine.Random.Range(-3f, 3f), 0f, UnityEngine.Random.Range(-3f, 3f));
                 if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = h.position;
-                var go = Instantiate(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(destino, pos).normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-                go.name = "Enemigo_Extraccion_" + (++EnemigosDeExtraccionCreados);
-                go.SetActive(true);
-                var s = go.GetComponent<Soldier>();
-                if (s == null) { Destroy(go); continue; }
+                var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(destino, pos).normalized, Vector3.up), "Enemigo_Extraccion_" + (++EnemigosDeExtraccionCreados));
+                if (s == null) continue;
                 if (EnemigosDeExtraccionCreados % 10 == 0) EnemigoPesado.Aplicar(s);   // 2026-11-07: cada 10.o es un PESADO
                 else if (EnemigosDeExtraccionCreados % 7 == 0) EnemigoEscudero.Aplicar(s);   // 2026-11-13: cada 7.o un ESCUDERO
                 else if (EnemigosDeExtraccionCreados % PerroEnemigo.CadaCuantosEnLaExtraccion == 0) { var pr = PerroEnemigo.Aplicar(s); if (pr != null) { pr.DondeIr = () => { var yo = Poseido(); return yo != null ? yo.transform.position : pr.transform.position; }; pr.Retrasar(0.4f * perrosDeLaTanda++); } }      // 2026-11-13: cada 6.o un PERRO; ahora cada 3.o
@@ -131,7 +128,7 @@ namespace SP.Operacion
         public static int AliadosCaidos()
         {
             int n = 0;
-            foreach (var s in AliadosAEvacuar(false)) if (s != null && s.Health != null && !s.Health.IsAlive) n++;
+            foreach (var s in AliadosAEvacuar(false)) if (s != null && s.Health != null && !s.Health.IsAlive && !s.Health.MuerteDefinitiva) n++;   // al que murio de verdad no se lo espera
             return n;
         }
 

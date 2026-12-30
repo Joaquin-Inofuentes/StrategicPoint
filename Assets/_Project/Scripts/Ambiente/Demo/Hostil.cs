@@ -35,6 +35,7 @@ namespace SP.Ambiente
         {
             control = GetComponent<CharacterController>();
             control.height = 1.8f; control.radius = 0.35f; control.center = new Vector3(0f, 0.9f, 0f);
+            Afectables.Refrescar(control);
             Salud = GetComponent<Health>();
             Salud.Initialize(PrimerId + indice, VidaMaxima);
             azar = new System.Random(indice * 31 + 3);
@@ -49,6 +50,7 @@ namespace SP.Ambiente
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Cara", MallaProcedural.Caja(new Vector3(0.24f, 0.26f, 0.24f), 0.07f), piel, Vector3.zero);
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Panuelo", MallaProcedural.Caja(new Vector3(0.27f, 0.11f, 0.27f), 0.03f), naranja, new Vector3(0f, -0.07f, 0f));
             KitDeEnemigo.Pieza(cuerpo.Torso, "Fusil", MallaProcedural.Caja(new Vector3(0.07f, 0.1f, 0.85f), 0.02f), negro, new Vector3(0.18f, 0.32f, 0.38f));
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Fusilero, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.85f, 0.45f, 0.32f)), "Pecho", "Cara");
             var t = new GameObject("Trazo"); t.transform.SetParent(transform, false);
             trazo = t.AddComponent<LineRenderer>();
             trazo.sharedMaterial = KitDeAmbiente.Solido("trazo_saq", Color.black, 0f, 0f, new Color(3.5f, 0.5f, 0.1f));
@@ -71,8 +73,9 @@ namespace SP.Ambiente
             float dist = d.magnitude;
             vertical = control.isGrounded ? -2f : vertical + Physics.gravity.y * dt;
             var mover = Vector3.zero;
-            bool ve = jugador.Salud.IsAlive && dist < AlcanceDeAlerta && Afectables.Despejado(transform.position + Vector3.up * 1.4f, jugador.Ojos, transform);
-            if (jugador.Salud.IsAlive && dist < AlcanceDeAlerta && (dist > Alcance || !ve))
+            float alerta = AlcanceDeAlerta * Peligro.FactorDeOido(transform.position);   // con la tormenta oyen menos
+            bool ve = jugador.Salud.IsAlive && dist < alerta && Afectables.Despejado(transform.position + Vector3.up * 1.4f, jugador.Ojos, transform);
+            if (jugador.Salud.IsAlive && dist < alerta && (dist > Alcance || !ve))
             {
                 mover = d.normalized;
                 if (desvio > 0f) { desvio -= dt; mover = Vector3.Cross(Vector3.up, mover) * lado; }
@@ -81,7 +84,7 @@ namespace SP.Ambiente
             control.Move((mover * Velocidad + Vector3.up * vertical) * dt);
             var paso = transform.position - antes; paso.y = 0f;
             if (mover != Vector3.zero && desvio <= 0f && paso.magnitude < Velocidad * dt * 0.35f) { desvio = 1.1f; lado = azar.Next(2) == 0 ? -1 : 1; }
-            if (dist < AlcanceDeAlerta && d != Vector3.zero) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * dt);
+            if (dist < alerta && d != Vector3.zero) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * dt);
             cuerpo.Caminar(transform.position, 0f, reloj, dt);
 
             espera -= dt;

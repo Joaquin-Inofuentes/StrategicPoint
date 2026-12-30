@@ -91,7 +91,7 @@ namespace SP.Presentation
         {
             var root = new GameObject("MarcadorObjetivo");
             var circulo = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Object.Destroy(circulo.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(circulo.GetComponent<Collider>());
             circulo.transform.SetParent(root.transform, false);
             circulo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             circulo.transform.localScale = new Vector3(radio * 2f, radio * 2f, 1f);

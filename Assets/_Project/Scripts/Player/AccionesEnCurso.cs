@@ -28,6 +28,7 @@ namespace SP.Player
         }
 
         public const float Vigencia = 0.35f;
+        public const string VerboDeRevivir = "REVIVIENDO";
 
         static readonly Dictionary<int, Accion> porActor = new Dictionary<int, Accion>();
         static readonly List<int> vencidas = new List<int>();
@@ -35,6 +36,8 @@ namespace SP.Player
         public static void Reportar(Soldier actor, string verboEs, Vector3 puntoObjetivo, float progreso01, float restanteSegundos, Transform objetivo = null)
         {
             if (actor == null) return;
+            // El reloj del caido espera a quien lo esta levantando.
+            if (verboEs == VerboDeRevivir && objetivo != null && objetivo.TryGetComponent<Soldier>(out var caido)) caido.Auxilio = SP.Tropa.ReglasDeCaida.SegundosDeAuxilio;
             porActor[actor.Id] = new Accion
             {
                 Actor = actor,

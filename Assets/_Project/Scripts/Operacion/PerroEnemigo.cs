@@ -171,7 +171,7 @@ namespace SP.Operacion
         static Transform Cubo(Transform padre, string n, Vector3 pos, Vector3 esc, Material m, Vector3? rot = null)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n;
-            Destroy(g.GetComponent<Collider>());
+            SP.Core.Decorado.SinColision(g.GetComponent<Collider>());
             g.transform.SetParent(padre, false); g.transform.localPosition = pos; g.transform.localScale = esc;
             if (rot.HasValue) g.transform.localRotation = Quaternion.Euler(rot.Value);
             var mr = g.GetComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;

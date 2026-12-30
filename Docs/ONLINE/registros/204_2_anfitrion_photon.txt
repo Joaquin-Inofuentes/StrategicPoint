@@ -1,0 +1,77 @@
+# 204_2_anfitrion_photon · 2026-12-28T11:31:28Z · código f28f7ba3
+
+== anfitrion
+OK
+11:29:45.907 OK    entraron 2 de 2 (4.9 s) 
+11:29:55.761 OK    la mision arranca: SC_Nivel4
+11:29:55.766 OK    el invitado 1 maneja a Soldado_2_Kes
+11:30:20.736 MUNDO 27 cuerpos: 3 propios, 8 enemigos, 0 vehiculos, 0 civiles, 16 animales, 5.0 KB por segundo sin contar la envoltura
+11:30:20.736 OK    el soldado del invitado se movio en el anfitrion: 85.5 m
+11:30:20.736 TIROS del invitado aceptados 5, rechazados 0, correcciones de lugar 0
+11:30:20.736 OK    dano hecho por el invitado, contado en el anfitrion: 182, bajas 2
+11:30:23.271 OK    ordenes del invitado cumplidas en el anfitrion: 2
+11:30:23.271 sin vehiculo propio en esta mision: no se prueba manejar
+11:30:23.274 CAIDA de Soldado_2_Kes
+11:30:25.990 OK    tras caer, el invitado maneja a Soldado_1_Vega
+11:30:28.843 OK    el invitado reanimo a Soldado_2_Kes
+11:30:28.843 OBJETIVO N4/sabotear_1: COLOCÁ LA CARGA EN EL TANQUE 1 DE 3
+11:30:31.861 OBJETIVO N4/planos: COPIÁ LOS PLANOS EN LA SALA DE BOMBAS DEL OESTE CON [E]
+11:30:35.308 OBJETIVO N4/sabotear_2: COLOCÁ LA CARGA EN EL TANQUE 2 DE 3
+11:30:38.407 OBJETIVO N4/generador: CORTÁ LA CORRIENTE: APAGÁ LOS REFLECTORES EN EL GENERADOR CON [E]
+11:30:41.419 OBJETIVO N4/sabotear_3: COLOCÁ LA CARGA EN EL TANQUE 3 DE 3
+11:30:44.426 OBJETIVO N4/patio_oeste: ARMADAS. LA GUARNICIÓN SALE: LIMPIÁ EL PATIO DEL OESTE
+11:30:47.443 OBJETIVO N4/noroeste: LIMPIÁ LA SALA DE BOMBAS: DE AHÍ SALEN LOS REFUERZOS
+11:30:50.448 OBJETIVO N4/explanada: CRUZÁ LA EXPLANADA DEL SUR Y BARRÉ LA PATRULLA PESADA
+11:30:53.461 OBJETIVO N4/patio_este: LIMPIÁ LA CASETA DE CONTROL DEL ESTE PARA LIBERAR EL PORTÓN
+11:30:56.466 OBJETIVO N4/muelle: EL MUELLE DE CARGA DEL ESTE PIDE REFUERZOS: CALLALO
+11:30:59.476 OBJETIVO N4/brecha: TE CIERRAN LA RETIRADA: LIMPIÁ LA BRECHA DEL SUDOESTE
+11:31:02.487 OBJETIVO N4/porton: ÚLTIMA DEFENSA: DESPEJÁ EL PORTÓN NORTE
+11:31:05.501 OBJETIVO N4/huir: DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE
+11:31:08.516 OBJETIVO N4/extraer: EXTRAÉ EN EL PUNTO DE SALIDA
+11:31:11.557 OK    la mision termina en victoria (14 objetivos completados a la fuerza)
+11:31:20.796 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_Nivel4
+11:31:28.810 SALE el anfitrion
+11:31:28.811 RENDIMIENTO cuadro mediana 16.7 ms, p95 22.0 ms, peor 1086 ms, cuadros 4815
+11:31:28.811 OK    sin excepciones (0)
+
+== cliente1
+OK
+11:29:46.144 OK    entra a la sala con el codigo 
+11:30:00.395 OK    la mision arranca: SC_Nivel4
+11:30:00.397 manejo a Soldado_2_Kes (puesto 1)
+11:30:22.258 ORDEN a Soldado_1_Vega: estaba a 12.0 m del punto y llego a 3.4 m (1 pedidas)
+11:30:22.258 OK    el aliado obedecio la orden del invitado
+11:30:23.282 OBJETIVO recibido: COLOCÁ LA CARGA EN EL TANQUE 1 DE 3
+11:30:23.505 veo caer a Soldado_2_Kes
+11:30:23.505 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:30:25.516 caido: manejando la muerte True, camara en transicion False, modo Fps, actual Soldado_2_Kes, libre Soldado_1_Vega
+11:30:25.767 sigo jugando con Soldado_1_Vega
+11:30:28.611 pido reanimar a Soldado_2_Kes
+11:30:32.157 OBJETIVO recibido: COPIÁ LOS PLANOS EN LA SALA DE BOMBAS DEL OESTE CON [E]
+11:30:35.911 OBJETIVO recibido: COLOCÁ LA CARGA EN EL TANQUE 2 DE 3
+11:30:38.833 OBJETIVO recibido: CORTÁ LA CORRIENTE: APAGÁ LOS REFLECTORES EN EL GENERADOR CON [E]
+11:30:41.908 OBJETIVO recibido: COLOCÁ LA CARGA EN EL TANQUE 3 DE 3
+11:30:44.884 OBJETIVO recibido: ARMADAS. LA GUARNICIÓN SALE: LIMPIÁ EL PATIO DEL OESTE
+11:30:47.894 OBJETIVO recibido: LIMPIÁ LA SALA DE BOMBAS: DE AHÍ SALEN LOS REFUERZOS
+11:30:50.866 OBJETIVO recibido: CRUZÁ LA EXPLANADA DEL SUR Y BARRÉ LA PATRULLA PESADA
+11:30:53.860 OBJETIVO recibido: LIMPIÁ LA CASETA DE CONTROL DEL ESTE PARA LIBERAR EL PORTÓN
+11:30:56.879 OBJETIVO recibido: EL MUELLE DE CARGA DEL ESTE PIDE REFUERZOS: CALLALO
+11:30:59.879 OBJETIVO recibido: TE CIERRAN LA RETIRADA: LIMPIÁ LA BRECHA DEL SUDOESTE
+11:31:02.869 OBJETIVO recibido: ÚLTIMA DEFENSA: DESPEJÁ EL PORTÓN NORTE
+11:31:05.842 OBJETIVO recibido: DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE
+11:31:08.845 OBJETIVO recibido: EXTRAÉ EN EL PUNTO DE SALIDA
+11:31:11.810 VICTORIA recibida, pantalla visible: True
+11:31:21.062 sigo al anfitrion a SC_Nivel4, manejo a Soldado_1_Vega
+11:31:21.087 OBJETIVO recibido: INFILTRATE EN SILENCIO: PORTÓN SUR O BRECHA AL OESTE
+11:31:26.561 OBJETIVO recibido: COLOCÁ LA CARGA EN EL TANQUE 1 DE 3
+11:31:29.121 OK    vio su caida
+11:31:29.121 OK    siguio jugando despues de caer
+11:31:29.121 OK    recibio la victoria
+11:31:29.121 OK    siguio la recarga
+11:31:29.121 OK    recibio objetivos: 16
+11:31:30.178 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+11:31:30.179 RENDIMIENTO cuadro mediana 16.7 ms, p95 21.6 ms, peor 3919 ms, cuadros 4635
+11:31:30.179 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 22603 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.18 m, peor 4.1 m, vida distinta 0.41 % de 32530, cuerpos que faltan (mediana/max) 0/3

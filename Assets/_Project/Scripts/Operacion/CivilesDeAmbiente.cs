@@ -42,7 +42,10 @@ namespace SP.Operacion
         readonly List<(float d, int i)> cercanos = new List<(float, int)>();
 
         void Awake() { Preparar(); }
-        void OnEnable() { Preparar(); proximoRepaso = 0f; }
+        // [integracion] acceso sin busqueda global de escena (lo consulta Vida/Civiles).
+        public static CivilesDeAmbiente Actual { get; private set; }
+        void OnEnable() { Actual = this; Preparar(); proximoRepaso = 0f; }
+        void OnDisable() { if (Actual == this) Actual = null; }
 
         void Preparar()
         {
@@ -104,7 +107,8 @@ namespace SP.Operacion
             }
             cercanos.Sort((a, b) => a.d.CompareTo(b.d));
             for (int i = 0; i < figuras.Length; i++) if (figuras[i] != null) figuras[i].activa = false;
-            int n = Mathf.Min(maxActivos, cercanos.Count);
+            // Los civiles del nivel (SP.Vida.Gente) comparten el tope: se les deja su minimo libre.
+            int n = Mathf.Min(maxActivos, SP.Vida.Gente.GenteDeNivel.TopeComun - SP.Vida.Gente.GenteDeNivel.Reserva, cercanos.Count);
             for (int k = 0; k < n; k++) figuras[cercanos[k].i].activa = true;
             ActivosAhora = n;
             if (n > MaximoActivosVisto) MaximoActivosVisto = n;

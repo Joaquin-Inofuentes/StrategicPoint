@@ -111,6 +111,22 @@ namespace SP.Presentation
         // brillo/metalico casi nulo a proposito: sombreado suave y
         // colores vivos, sin brillo especular que los lave palidos ni
         // reflejos de ambiente que los tiñan de azul.
+        // Un material por color para lo que todos los soldados pintan igual (arma y marcador). Es compartido: para cambiar de color
+        // se asigna OTRO compartido, nunca se escribe en este ni se destruye.
+        static readonly System.Collections.Generic.Dictionary<Color, Material> porColor = new System.Collections.Generic.Dictionary<Color, Material>();
+        static readonly System.Collections.Generic.HashSet<Material> compartidos = new System.Collections.Generic.HashSet<Material>();
+
+        public static Material Compartido(Color color)
+        {
+            if (porColor.TryGetValue(color, out var m) && m != null) return m;
+            m = Create(color);
+            porColor[color] = m;
+            compartidos.Add(m);
+            return m;
+        }
+
+        public static bool EsCompartido(Material m) => m != null && compartidos.Contains(m);
+
         public static Material Create(Color color)
         {
             RegistrarOrigen();

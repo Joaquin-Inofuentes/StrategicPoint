@@ -77,11 +77,24 @@ namespace SP.Vfx
             }
         }
 
+        public static void Caida(VfxNucleo n, Vector3 p, float e)
+        {
+            Corona(n, Capa.Polvo, p, 0.55f * e, 7, 1.1f, 0.35f, 0.42f * e, 0.9f, C(0.62f, 0.54f, 0.42f, 0.55f));   // bajo y en aro: que se vea quien cae
+            Chorro(n, Capa.Esquirla, p + Vector3.up * 0.3f, Vector3.up, 4, 1f, 2.5f, 1f, 0.07f * e, 0.6f, C(0.3f, 0.24f, 0.18f));
+        }
+
+        public static void Humareda(VfxNucleo n, Vector3 p, bool fuego)
+        {
+            for (int i = 0; i < 3; i++) n.Emitir(Capa.Humo, p + n.EnEsfera() * 0.6f, Vector3.up * n.Entre(0.8f, 1.6f), n.Entre(0.6f, 1.1f), n.Entre(1.2f, 2f), Humo);
+            if (fuego) for (int i = 0; i < 4; i++) n.Emitir(Capa.Fuego, p + n.EnEsfera() * 0.5f, Vector3.up * n.Entre(0.5f, 1.4f), n.Entre(0.4f, 0.8f), n.Entre(0.3f, 0.6f), Color.Lerp(Fuego, FuegoClaro, n.Entre(0f, 1f)));
+        }
+
         // ---------- explosiones ----------
 
         public static void Explosion(VfxNucleo n, ExplosionVfx tipo, Vector3 p, float e)
         {
-            var centro = p + Vector3.up * (0.5f * e);
+            var centro = p + Vector3.up * (0.95f * e);
+            var sobre = p + Vector3.up * (0.75f * e);   // nubes grandes: despegadas del piso para que no se corten
             switch (tipo)
             {
                 case ExplosionVfx.Chica: Bola(n, centro, e * 0.6f, 8, 6); Restos(n, p, e, 10, C(0.3f, 0.24f, 0.18f)); break;
@@ -89,7 +102,7 @@ namespace SP.Vfx
                 case ExplosionVfx.Grande:
                     Bola(n, centro, e * 1.6f, 30, 24); Restos(n, p, e * 1.4f, 34, C(0.28f, 0.22f, 0.17f));
                     n.Figurar(Forma.Anillo, p, Vector3.forward, 1f, 8f * e, 0.55f, C(1f, 0.85f, 0.6f, 0.35f));
-                    for (int i = 0; i < 14; i++) n.Emitir(Capa.Humo, p + Vector3.up * (i * 0.25f * e), Vector3.up * n.Entre(0.6f, 1.6f) + n.EnEsfera() * 0.3f, e * n.Entre(0.9f, 1.5f), n.Entre(1.8f, 3f), Humo);
+                    for (int i = 0; i < 14; i++) n.Emitir(Capa.Humo, p + Vector3.up * ((1f + i * 0.25f) * e), Vector3.up * n.Entre(0.6f, 1.6f) + n.EnEsfera() * 0.3f, e * n.Entre(0.9f, 1.5f), n.Entre(1.8f, 3f), Humo);
                     break;
                 case ExplosionVfx.Vehiculo:
                     Bola(n, centro, e * 1.4f, 26, 22); Restos(n, p, e * 1.3f, 24, C(0.12f, 0.12f, 0.13f));
@@ -99,17 +112,17 @@ namespace SP.Vfx
                     break;
                 case ExplosionVfx.Agua:
                     Chorro(n, Capa.Gota, p, Vector3.up, 80, 4f, 13f, 0.3f, 0.14f * e, 1.2f, Agua);
-                    Chorro(n, Capa.Polvo, p, Vector3.up, 16, 1f, 5f, 0.4f, 1.1f * e, 1.1f, A(Agua, 0.55f));
+                    Chorro(n, Capa.Polvo, sobre, Vector3.up, 16, 1f, 5f, 0.4f, 1.1f * e, 1.1f, A(Agua, 0.55f));
                     n.Figurar(Forma.Anillo, p, Vector3.forward, 0.5f, 5f * e, 1.3f, A(Agua, 0.7f));
                     n.Figurar(Forma.Anillo, p, Vector3.forward, 0.2f, 3f * e, 1.6f, A(Agua, 0.5f));
                     break;
                 case ExplosionVfx.Arena:
-                    Chorro(n, Capa.Polvo, p, Vector3.up, 24, 1.5f, 6f, 0.8f, 1.2f * e, 1.8f, C(0.8f, 0.66f, 0.42f, 0.7f));
+                    Chorro(n, Capa.Polvo, sobre, Vector3.up, 24, 1.5f, 6f, 0.8f, 1.2f * e, 1.8f, C(0.8f, 0.66f, 0.42f, 0.7f));
                     Chorro(n, Capa.Gota, p, Vector3.up, 50, 3f, 9f, 0.7f, 0.08f * e, 1f, C(0.82f, 0.68f, 0.42f));
                     n.Emitir(Capa.Fuego, centro, Vector3.up, 1.4f * e, 0.35f, Fuego);
                     break;
                 case ExplosionVfx.Nieve:
-                    Chorro(n, Capa.Polvo, p, Vector3.up, 20, 1f, 5f, 0.9f, 1.1f * e, 1.6f, A(Nieve, 0.75f));
+                    Chorro(n, Capa.Polvo, sobre, Vector3.up, 20, 1f, 5f, 0.9f, 1.1f * e, 1.6f, A(Nieve, 0.75f));
                     Chorro(n, Capa.Copo, p, Vector3.up, 45, 2f, 8f, 0.8f, 0.16f * e, 1.5f, Nieve);
                     n.Emitir(Capa.Fuego, centro, Vector3.up, 1.1f * e, 0.3f, Fuego);
                     break;
@@ -121,7 +134,7 @@ namespace SP.Vfx
                     n.Alumbrar(centro, Electrico, 3f, 9f * e, 0.3f);
                     break;
                 case ExplosionVfx.Toxica:
-                    Chorro(n, Capa.Humo, p, Vector3.up, 20, 0.5f, 2.5f, 1.4f, 1.1f * e, 2.2f, A(Toxico, 0.55f));
+                    Chorro(n, Capa.Humo, sobre, Vector3.up, 20, 0.5f, 2.5f, 1.4f, 1.1f * e, 2.2f, A(Toxico, 0.55f));
                     Chorro(n, Capa.Burbuja, p, Vector3.up, 20, 1f, 4f, 0.9f, 0.18f * e, 1.2f, C(0.65f, 0.95f, 0.3f, 0.9f));
                     n.Figurar(Forma.Disco, p, Vector3.forward, 0.4f, 2.6f * e, 2f, A(Toxico, 0.45f));
                     break;
@@ -157,7 +170,7 @@ namespace SP.Vfx
             for (int i = 0; i < cuantos / 2; i++)
             {
                 var d = n.EnEsfera(); d.y = 0f;
-                n.Emitir(Capa.Polvo, p + d * (0.6f * e), d.normalized * n.Entre(1.5f, 3.5f) * e, 0.9f * e, n.Entre(0.7f, 1.3f), C(0.52f, 0.43f, 0.32f, 0.5f));
+                n.Emitir(Capa.Polvo, p + d * (0.6f * e) + Vector3.up * (0.75f * e), d.normalized * n.Entre(1.5f, 3.5f) * e + Vector3.up * 0.5f, 0.9f * e, n.Entre(0.7f, 1.3f), C(0.52f, 0.43f, 0.32f, 0.5f));
             }
         }
 
@@ -247,7 +260,8 @@ namespace SP.Vfx
             {
                 float a = (i + n.Entre(0f, 0.7f)) / cuantas * Mathf.PI * 2f;
                 var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                n.Emitir(capa, p + d * radio + Vector3.up * 0.15f, d * hacia + Vector3.up * arriba * n.Entre(0.6f, 1.4f), tamano * n.Entre(0.7f, 1.3f), vida * n.Entre(0.7f, 1.2f), color);
+                float alto = capa == Capa.Polvo || capa == Capa.Humo ? 0.15f + tamano * 0.8f : 0.15f;
+                n.Emitir(capa, p + d * radio + Vector3.up * alto, d * hacia + Vector3.up * arriba * n.Entre(0.6f, 1.4f), tamano * n.Entre(0.7f, 1.3f), vida * n.Entre(0.7f, 1.2f), color);
             }
         }
 

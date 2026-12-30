@@ -92,12 +92,9 @@ namespace SP.Operacion
             var frente = Plano(mirarA, suelo);
             var padre = plantillaDeRefuerzo.transform.parent;
             if (padre != null && !padre.gameObject.activeInHierarchy) padre = null;
-            var go = Instantiate(plantillaDeRefuerzo, suelo + Vector3.up * SoldierMotor.PivoteSobrePiso,
-                Quaternion.LookRotation(frente.sqrMagnitude > 0.01f ? frente.normalized : Vector3.forward, Vector3.up), padre);
-            go.name = nombre;
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, suelo + Vector3.up * SoldierMotor.PivoteSobrePiso,
+                Quaternion.LookRotation(frente.sqrMagnitude > 0.01f ? frente.normalized : Vector3.forward, Vector3.up), nombre, padre: padre, conPadre: true);
+            if (s == null) return null;
             ApoyoEnElPiso.Apoyar(s.transform);
             return s;
         }

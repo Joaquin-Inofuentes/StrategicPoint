@@ -136,6 +136,16 @@ namespace SP.Enemigos
             else gameObject.SetActive(false);
         }
 
+        // La desactivo un desminador: se retira sin estallar.
+        public void Desarmar()
+        {
+            if (Detonada) return;
+            Detonada = true;
+            Desactivar();
+            if (Application.isPlaying) Destroy(gameObject);
+            else gameObject.SetActive(false);
+        }
+
         void Desactivar()
         {
             oyente?.Dispose(); oyente = null;

@@ -275,7 +275,15 @@ namespace SP.Ai
             // cuerpo (BoxCollider centrado) el agent tiene que saber que su
             // "suelo" queda por debajo del transform.
             var col = GetComponent<Collider>();
-            if (col != null) agent.baseOffset = Mathf.Max(0f, transform.position.y - col.bounds.min.y);
+            if (col != null) agent.baseOffset = AlturaDelPivote(transform, col);
+        }
+
+        // Distancia del pivote a la base del collider. Para la caja se calcula desde el transform: col.bounds lo actualiza la fisica recien en
+        // su proximo paso, y justo despues de un teletransporte daba la altura del piso anterior (A01: aliados con el agent 7 a 14 m abajo).
+        public static float AlturaDelPivote(Transform t, Collider col)
+        {
+            float abajo = col is BoxCollider b ? t.TransformPoint(b.center - Vector3.up * (b.size.y * 0.5f)).y : col.bounds.min.y;
+            return Mathf.Max(0f, t.position.y - abajo);
         }
 
         bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
@@ -634,7 +642,7 @@ namespace SP.Ai
             // Bug #235 ("si un enemigo escucha disparos en su zona que vaya de donde escucho el disparo"): los enemigos libres OYEN mas lejos
             // (RadioDeOido) y van hacia donde sono el tiro aunque no vean a nadie; al llegar, la vista (Chase) hace el resto.
             float d = Vector3.Distance(self.transform.position, shooter.transform.position);
-            float oido = (self.Team == SP.Combat.TeamId.Enemy ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.OidoEfectivo;
+            float oido = (self.Team == SP.Combat.TeamId.Enemy || SP.Combat.Projectile.BandosIguales ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.OidoEfectivo;
             if (d > oido) return;
 
             target = shooter;
@@ -648,6 +656,7 @@ namespace SP.Ai
         public void IssueMoveOrder(Vector3 point, bool queued = false)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, queued ? SP.Red.CoopDeCampana.Orden.Encolar : SP.Red.CoopDeCampana.Orden.Mover, point)) return;
             NuevaOrden();
 
             if (queued && hasOrder && State == AiState.MovingToOrder && mountTarget == null)
@@ -685,6 +694,7 @@ namespace SP.Ai
             if (vehicle == null) return;
             if (!vehicle.PuedeAbordar(self)) return;   // ronda 13 (punto 12): tanque enemigo / destruido: no se ordena subir
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Subir, default, vehicle)) return;
             NuevaOrden();
             target = null;
             hasOrder = true;
@@ -712,6 +722,7 @@ namespace SP.Ai
         {
             if (leader == null || leader == self) return;
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Seguir, default, leader, formationOffsetLocal, forzarSegundos)) return;
             NuevaOrden();
             seguirForzadoHasta = forzarSegundos > 0f ? Time.time + forzarSegundos : 0f;
             if (forzarSegundos > 0f && self != null && self.Motor != null) self.Motor.SetCrouching(false);
@@ -730,6 +741,7 @@ namespace SP.Ai
         public void IssueAttackOrder(Soldier enemy)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Atacar, default, enemy)) return;
             NuevaOrden();
             target = enemy;
             hasOrder = true;
@@ -750,6 +762,7 @@ namespace SP.Ai
         public void CancelOrder()
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cancelar)) return;
             NuevaOrden();
             hasOrder = false;
             orderIsAttack = false;
@@ -770,24 +783,27 @@ namespace SP.Ai
         public const float DistanciaParaAlcanzarAlLider = 14f;
         void ActualizarCarrera()
         {
+            bool propio = SP.Combat.Bandos.ComoPropio(self.Team);
             bool correr = self.Team == SP.Combat.TeamId.Player && AjustesDeEscuadra.Correr && !IsPossessedByPlayer
                 && (State == AiState.MovingToOrder || State == AiState.Follow);
             // Bug #283 ("mis aliados se traban al seguirme"): con la misma velocidad que el jugador un aliado que se queda atras (tras un combate,
             // un atasco) nunca lo alcanza y quedaba a 45-80 m con regresos forzados repetidos. Si sigue al lider y esta lejos, corre hasta alcanzarlo.
-            if (!correr && self.Team == SP.Combat.TeamId.Player && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
+            if (!correr && propio && !IsPossessedByPlayer && State == AiState.Follow && followTarget != null)
             {
                 var haciaLider = followTarget.transform.position - self.transform.position; haciaLider.y = 0f;
                 if (haciaLider.magnitude > DistanciaParaAlcanzarAlLider) correr = true;
             }
             self.Motor.SetRunning(correr);
-            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && self.Team == SP.Combat.TeamId.Player) ? 1.15f : 1f;
+            self.Motor.SpeedMultiplier = (!correr && State == AiState.Follow && propio) ? 1.15f : 1f;
         }
 
         public bool Anulado;
+        [System.NonSerialized] public bool CuerpoDeGoap;   // estado de ejecucion (no va al prefab): Anulado, pero tickeado como cuerpo de su agente GOAP (Ai/Goap/Modos)
         public void Tick(float dt)
         {
             if (!bootstrapped) Bootstrap();
-            if (IsPossessedByPlayer || self == null || Anulado) return;   // Anulado: lo maneja otro componente (el perro enemigo)
+            if (!SP.Red.Sesion.TengoAutoridad) return;   // invitado: la IA corre en el anfitrion
+            if (IsPossessedByPlayer || self == null || (Anulado && !CuerpoDeGoap)) return;   // Anulado: lo maneja otro componente (el perro enemigo)
             if (IAPausada) return; // cinematica de apertura en curso: nadie se mueve, sensa ni dispara
             if (MontadoEnVehiculo) return;
             if (!self.gameObject.activeInHierarchy) return;
@@ -1058,7 +1074,7 @@ namespace SP.Ai
 
                         EventBus.Instance.Publish(new OrderCompletedEvent(self.Id));
                         hasOrder = false;
-                        mantienePosicion = self.Team == SP.Combat.TeamId.Player && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
+                        mantienePosicion = SP.Combat.Bandos.ComoPropio(self.Team) && !orderIsAttack;   // ver TickSeguirAlJugador: el punto ordenado se respeta
                         SetState(AiState.Patrol);
                     }
                     break;

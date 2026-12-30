@@ -8,7 +8,10 @@ namespace SP.Zombis.Olas
     // los puestos de compra durante la preparacion y usa [E], como lo haria una persona.
     public sealed class BotDeOlas
     {
-        const float Vista = 30f, Reaccion = 0.3f, Punteria = 2.0f;
+        const float Vista = 30f;
+        // Habilidad (los valores de siempre por defecto; los bots novato/medio/experto de la calibracion adaptativa los cambian).
+        public float Reaccion = 0.3f, Punteria = 2.0f, Empujones = 4f, Retroceso = 0f;
+        public int CurarBajo = 50;
 
         readonly ArenaDeOlas arena;
         readonly SupervivienteZombi yo;
@@ -66,14 +69,16 @@ namespace SP.Zombis.Olas
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
                 }
-                else if (comprador && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
+                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
                 {
                     if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
                     else { usar = true; mantener = sostener; }
                 }
                 else moverse = Plano(meta - pos).magnitude > 1f;
-                if (yo.Botiquines > 0 && yo.Salud.Current < 50 && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
-                if (cerca < 1.7f && azar.NextDouble() < 4.0 * dt) c.Empujar = true;
+                // Tomar distancia del que se viene encima (0 = no lo hace).
+                if (!usar && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }
+                if (yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
+                if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
             Vector3 paso = Vector3.zero;
@@ -89,12 +94,12 @@ namespace SP.Zombis.Olas
             if (blanco != null)
             {
                 Vector3 ojos = pos + Vector3.up * (yo.EnPie ? SupervivienteZombi.AlturaDeOjos : -0.2f);
-                Vector3 v = blanco.transform.position + Vector3.up * 1.15f - ojos;
+                Vector3 v = blanco.transform.position + Vector3.up * blanco.AlturaDeBlanco - ojos;
                 rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
                 c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
-                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido);
+                    && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && (SP.Bestiario.BestiarioPoligono.PuedeTirar(blanco) || yo.Jugador == 0 && SP.Bestiario.BestiarioPoligono.ElPilotoTira);
             }
             else
             {
@@ -115,25 +120,37 @@ namespace SP.Zombis.Olas
 
         static Vector3 Plano(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
+        // Lo que vale un infectado como blanco (menor = mejor); false si no se le tira. No mira la linea de tiro.
+        bool Puntuar(Infectado inf, Vector3 ojos, out float puntaje)
+        {
+            puntaje = 0f;
+            if (inf == null || !inf.Salud.IsAlive || inf.Ignorable && !SP.Bestiario.BestiarioEnOlas.SombraTirable(inf)) return false;
+            float d = Vector3.Distance(inf.transform.position, ojos);
+            if (d > Vista) return false;
+            puntaje = d;
+            if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
+            else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
+            else if (inf is JefeDeOlas) puntaje = d * 0.8f;
+            else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
+            else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
+            if (inf.Ignorable) puntaje += 100f;   // primero lo que se ve bien
+            return true;
+        }
+
         void Mirar()
         {
-            blanco = null;
+            var anterior = blanco; blanco = null;
             float mejor = float.MaxValue;
             Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+            // El blanco que ya se tiene sigue, salvo que otro sea claramente mejor (PunteriaDeBot).
+            if (Puntuar(anterior, ojos, out float actual) && Vision.Libre(ojos, anterior.transform.position + Vector3.up * anterior.AlturaDeBlanco))
+            { blanco = anterior; mejor = PunteriaDeBot.Umbral(actual); }
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {
                 var inf = vivos[i];
-                if (!inf.Salud.IsAlive) continue;
-                float d = Vector3.Distance(inf.transform.position, ojos);
-                if (d > Vista) continue;
-                float puntaje = d;
-                if (inf is InfectadoAnzuelo a) puntaje = a.Presa != null ? -10f : d * 0.5f;
-                else if (inf is InfectadoCampanero) puntaje = d * 0.4f;
-                else if (inf is JefeDeOlas) puntaje = d * 0.8f;
-                else if (inf is InfectadoZancudo z) puntaje = z.Presa != null ? -10f : d * 0.5f;
-                else if (inf is InfectadoOdre) puntaje = d < InfectadoOdre.RadioDelEstallido ? d + 6f : d * 0.6f;
-                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * 1.15f)) continue;
+                if (inf == anterior || !Puntuar(inf, ojos, out float puntaje)) continue;
+                if (puntaje >= mejor || !Vision.Libre(ojos, inf.transform.position + Vector3.up * inf.AlturaDeBlanco)) continue;
                 mejor = puntaje; blanco = inf;
             }
         }

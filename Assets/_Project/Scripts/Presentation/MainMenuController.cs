@@ -14,8 +14,14 @@ namespace SP.Presentation
         // (los cargados a mano en el Inspector), no los agregados por
         // código estando en Edit mode. Por eso la conexión real pasa acá,
         // en Awake, que sí corre durante Play mode.
+        public static MainMenuController Activo { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarActivo() => Activo = null;
+
         void Awake()
         {
+            Activo = this;
             // El cartel contextual ("MANTEN [E]...") sobrevive al cambio de escena: en el menu quedaba pegado el de la partida anterior.
             InteractHintView.Mostrar(null);
             var canvasRoot = transform.parent;
@@ -33,9 +39,10 @@ namespace SP.Presentation
             OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
             PrepararTutorialCompleto(canvasRoot, tutorialBtn);
             PrepararModoZombi(canvasRoot, playBtn);
-            SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
-            SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
-            SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
+            var mobaBtn = SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
+            var ambienteBtn = SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
+            var rtsBtn = SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
+            SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
@@ -194,6 +201,7 @@ namespace SP.Presentation
         // Fase zombis: boton aparte a la derecha de JUGAR. No toca el selector de niveles ni el progreso de la campana.
         Button botonZombi;
         public Button BotonZombi => botonZombi;
+        public Button BotonJugar => botonJugar;
 
         void PrepararModoZombi(Transform raiz, Button jugar)
         {
@@ -582,12 +590,14 @@ namespace SP.Presentation
             Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
             Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 
-            Opcion(font, "Duracion", 0.65f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
+            Opcion(font, "Duracion", 0.68f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
                 () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
-            Opcion(font, "Meta", 0.53f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
+            Opcion(font, "Meta", 0.58f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
                 () => SP.Dominio.AjustesDePartida.Meta = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Metas, SP.Dominio.AjustesDePartida.Meta));
-            Opcion(font, "Dificultad", 0.41f, () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
+            Opcion(font, "Dificultad", 0.48f, () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
                 () => SP.Dominio.AjustesDePartida.Dificultad = (NivelDificultad)(((int)SP.Dominio.AjustesDePartida.Dificultad + 1) % 3));
+
+            Opcion(font, "Especialistas", 0.38f, () => SP.Tropa.EspecialistasDelRival.Texto, () => SP.Tropa.EspecialistasDelRival.Activos = !SP.Tropa.EspecialistasDelRival.Activos);
 
             BotonDeDominio(font, "Empezar", "EMPEZAR", 0.25f, SP.UI.UiKit.Primario, IniciarDominio);
             BotonDeDominio(font, "Volver", "VOLVER", 0.10f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));

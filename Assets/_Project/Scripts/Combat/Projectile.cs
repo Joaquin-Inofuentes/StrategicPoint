@@ -97,6 +97,8 @@ namespace SP.Combat
 
         public float Gravity => gravity;
         public Vector3 Velocity => velocity;
+        float vidaExtra;
+        public void Durar(float segundosExtra) => vidaExtra = segundosExtra;   // tiros en arco alto
         public float RadioDeExplosion => explosionRadius;
         public int InstanciaId => instanceId;
         public TeamId BandoDelDueno => ownerTeam;
@@ -157,9 +159,12 @@ namespace SP.Combat
             if (esObus) transform.localScale = new Vector3(RestScale * 2f, RestScale * 2f, RestScale * TraceStretch * 1.3f);
             ownerId = shooterId;
             ownerTeam = shooterTeam;
-            var miEquipo = shooterTeam;
-            predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != miEquipo && s.gameObject.activeInHierarchy;
-            predicadoSupresion = s => s != null && s.Health != null && s.Team != miEquipo && s.Health.IsAlive;
+            // Una vez por proyectil del pool (leen ownerTeam): armarlos en cada disparo pedia memoria.
+            if (predicadoObjetivo == null)
+            {
+                predicadoObjetivo = s => s.Health != null && s.Health.IsAlive && s.Team != ownerTeam && s.gameObject.activeInHierarchy;
+                predicadoSupresion = s => s != null && s.Health != null && s.Team != ownerTeam && s.Health.IsAlive;
+            }
             // Bug #079: la FURIA (5 bajas seguidas) duplica el dano de TODO lo que dispare el soldado que la tiene (balas y explosiones).
             damage = SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId) > 1f ? Mathf.RoundToInt(dmg * SP.Presentation.RachaDeBajas.MultiplicadorPara(shooterId)) : dmg;
             explosionRadius = explosionRadiusValue;
@@ -304,6 +309,7 @@ namespace SP.Combat
         public void OnSpawn()
         {
             age = 0f;
+            vidaExtra = 0f;
             active = true;
             instanceId = nextInstanceId++;
             if (!ActiveInstances.Contains(this)) ActiveInstances.Add(this);
@@ -395,6 +401,8 @@ namespace SP.Combat
             var puntoDeImpacto = transform.position;
             // R20 (#995): los soldados se buscan solo HASTA la primera pared del tramo (un enemigo pegado a la pared sigue recibiendo el tiro).
             bool hayMundo = BuscarChoqueDelMundo(posPrevia, out var puntoMundo, out var normalMundo, out var colMundo);
+            // Bestias neutrales del bestiario (apagadas de fabrica: sin ellas devuelve false).
+            if (SP.Bestiario.NeutralesDeBestiario.Bala(posPrevia, transform.position, damage, ownerId, hayMundo ? puntoMundo : (Vector3?)null)) { Expire(); return; }
             var hit = BuscarBlancoEnElTramo(posPrevia, hayMundo ? puntoMundo : transform.position, ref puntoDeImpacto);
 
             if (hit != null)
@@ -421,7 +429,8 @@ namespace SP.Combat
                         if (poseido != null && poseido.Id == ownerId) AnunciarHeadshot(puntoDeImpacto, !mascara && (instakill || hit.Health.Current <= finalDamage));
                         if (instakill && !mascara) EfectoDeHeadshotMortal(puntoDeImpacto);
                     }
-                    hit.Health.TakeDamage(finalDamage, ownerId, instakill);
+                    // En cooperativo el acierto de un invitado lo ve su maquina (aca el blanco ya se movio) y lo cobra el anfitrion.
+                    if (ignoreVehicle != null || !SP.Red.CoopDeCampana.GolpeEnRed(ownerId, hit, finalDamage, instakill)) hit.Health.TakeDamage(finalDamage, ownerId, instakill);
                     ImpactCubes.Spawn(puntoDeImpacto, -transform.forward, ImpactSurface.Soldier, finalDamage);
                 }
                 Expire();
@@ -483,7 +492,7 @@ namespace SP.Combat
             TryPlayNearMissWhizz();
             SuprimirCercanos();
 
-            if (age >= lifetime) Expire();
+            if (age >= lifetime + vidaExtra) Expire();
         }
 
         // Buffer compartido: un barrido por bala por frame no puede estar
@@ -994,8 +1003,12 @@ namespace SP.Combat
             finally { DanoDeExplosionEnCurso = false; }
         }
 
+        public static System.Action<Vector3, float, TipoDeExplosion> AlExplotar;   // lo escucha el anfitrion de un cooperativo
         public static void ExplodeAt(Vector3 point, float radius, int damage, int ownerId, TeamId? spareTeam, SP.Vehicles.Vehicle ignoreVehicle = null, float multiplicadorVsVehiculo = 1f, SP.Vehicles.Vehicle impactoDirecto = null, bool mataLivianos = false, TipoDeExplosion tipo = TipoDeExplosion.Canon)
         {
+            // En red las explosiones las decide el anfitrion: el invitado muestra las que le avisan.
+            if (SP.Red.CampanaEnRed.SoyInvitado && !SP.Red.CoopDeCampana.Copiando && SP.Red.CoopDeCampana.Activo != null) return;
+            AlExplotar?.Invoke(point, radius, tipo);
             long pTot = SP.Core.PerfSec.T(), pT = pTot;
             SP.Efectos.InfluenciaDeCampo.Explosion(point, radius);   // D6: prende aceite, levanta polvo y hace ruido
             SP.Enemigos.MinaDeZapador.Explosion(point, radius);   // una explosion cercana hace estallar las minas del zapador
@@ -1190,7 +1203,7 @@ namespace SP.Combat
             int pasos = Mathf.Max(1, Mathf.CeilToInt(largo / Mathf.Max(0.05f, hitRadius)));
             // Bug #094: contra enemigos la fase amplia mira mas lejos: la cabeza queda ~1 m ARRIBA del pivote del soldado y con
             // hitRadius (1 m) una bala al casco no lo "veia" cerca. El cuerpo sigue decidiendo con su propio collider.
-            float rango = ownerTeam == TeamId.Player ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
+            float rango = ownerTeam == TeamId.Player || BandosIguales ? Mathf.Max(hitRadius, RangoAmpliadoParaCabeza) : hitRadius;
             var previa = desde;
             for (int i = 1; i <= pasos; i++)
             {
@@ -1239,11 +1252,14 @@ namespace SP.Combat
 
         // #107/#108: el headshot del bando jugador sobre un enemigo mata al instante. Interruptor solo para los checks que miden varios tiros a la cabeza.
         public static bool HeadshotMataAlInstante = true;
+        // Modos de dos bandos iguales (RTS): apaga las ventajas que la campana da solo al bando del jugador (la caja de cabeza,
+        // el repliegue del herido en AiBrain y el multiplicador contra vehiculos en WeaponHolder).
+        public static bool BandosIguales;
         public static int HeadshotsDelJugador { get; private set; }
         public static Vector3 UltimoImpactoEnSoldado { get; private set; }   // donde pego la ultima bala a un soldado (checks)
         public static bool UltimoImpactoFueCabeza { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; }
+        static void ReiniciarHeadshots() { HeadshotsDelJugador = 0; HeadshotMataAlInstante = true; BandosIguales = false; }
 
         static void AnunciarHeadshot(Vector3 punto, bool mata)
         {
@@ -1263,7 +1279,7 @@ namespace SP.Combat
         {
             ultimoImpactoFueCabeza = false;
             if (victima == null) return false;
-            if (victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
+            if (!BandosIguales && victima.Team == TeamId.Enemy && ownerTeam == TeamId.Player)
             {
                 var cabeza = HitboxCabeza.De(victima);
                 if (cabeza != null)

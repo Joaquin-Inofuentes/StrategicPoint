@@ -10,6 +10,7 @@ using SP.Mision;
 using SP.Niveles;
 using SP.Player;
 using SP.Presentation;
+using SP.Tropa;
 using SP.UI;
 using SP.Vehicles;
 
@@ -17,11 +18,10 @@ namespace SP.Dominio
 {
     // DOMINIO (7.H): director de la partida. Une banderas, Marcador, Economia y Tienda, y es la API que usan el mando,
     // el comandante enemigo, el HUD y el piloto. Como director de nivel expone GuiaDeNivel (una sola fase: ganar).
-    public class DominioDirector : DirectorDeNivelBase
+    public class DominioDirector : DirectorDeNivelBase, SP.Red.IModoEnRed
     {
         public const string ClaveDeMejorPuntaje = "sp_dominio_mejor";
         public const int TropaInicialDelRival = 3;
-        public const float SegundosDeCadaver = 30f;
         public const float RadioDeBarro = 8f;
 
         public static DominioDirector Activo { get; private set; }
@@ -58,8 +58,8 @@ namespace SP.Dominio
         bool configurada;
         readonly Dictionary<Soldier, Vector3> destinos = new Dictionary<Soldier, Vector3>();
         readonly Dictionary<Vehicle, Vector3> destinosDeVehiculo = new Dictionary<Vehicle, Vector3>();
-        readonly Dictionary<Soldier, float> caidos = new Dictionary<Soldier, float>();
-        readonly List<Soldier> aBorrar = new List<Soldier>();
+        // 10 s para auxiliar al caido; despues muere de verdad. La misma regla para los dos bandos y para la escuadra inicial.
+        public CaidasDeTropa Caidas { get; private set; }
         readonly RescateDeFusilero rescate = new RescateDeFusilero();
         IDisposable subMuerte, subVehiculo;
         Func<Vector3, int, int> refuerzosDelOficial;
@@ -86,6 +86,7 @@ namespace SP.Dominio
         protected override void OnEnable()
         {
             Activo = this;
+            SP.Red.ModoEnRed.Registrar(this);
             base.OnEnable();
             // Antes de cualquier Start: el arranque comun de escena no tiene que escalar la escuadra con el perfil de la campana.
             Dificultad.SinEscala = true;
@@ -95,6 +96,7 @@ namespace SP.Dominio
         protected override void OnDisable()
         {
             base.OnDisable();
+            SP.Red.ModoEnRed.Quitar(this);
             Liberar();
             if (Activo != this) return;
             Activo = null;
@@ -107,6 +109,11 @@ namespace SP.Dominio
             if (!configurada) { meta = AjustesDePartida.Meta; duracion = AjustesDePartida.Segundos; }
             if (Array.IndexOf(args, "-dominiocorto") >= 0) { meta = ReglasDeDominio.MetaCorta; duracion = ReglasDeDominio.DuracionCorta; }
             Iniciar();
+            if (SP.Red.CampanaEnRed.SoyInvitado)   // el invitado no reparte tropa ni manda al rival: muestra lo que le llega
+            {
+                Conectar(Asegurar<MandoDeDominio>(), null, Asegurar<DominioHud>());
+                return;
+            }
             for (int i = 0; i < TropaInicialDelRival; i++) Tienda.Regalar(TeamId.Enemy, TipoDeCompra.Fusilero);
             if (barro != null) foreach (var p in barro) InfluenciaDeCampo.Agregar(TipoDeInfluencia.Barro, p, RadioDeBarro, 0f);
             Conectar(Asegurar<MandoDeDominio>(), Asegurar<ComandanteIA>(), Asegurar<DominioHud>());
@@ -129,7 +136,7 @@ namespace SP.Dominio
             var posiciones = new Vector3[ReglasDeDominio.CantidadDeBanderas];
             for (int i = 0; i < posiciones.Length; i++) posiciones[i] = PosicionDe(i);
             mando.Configurar(TeamId.Player, posiciones, Tienda);
-            comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
+            if (comandante != null) comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
             hud.Configurar(TeamId.Player, Tablero, Economia, posiciones, Tienda, mando);
         }
 
@@ -177,7 +184,7 @@ namespace SP.Dominio
                 var s = todos[i];
                 if (s == null || s.Role == RoleType.Civilian || s.Health == null || !s.Health.IsAlive || s.GetComponent<EnemigoDeCampo>() != null) continue;
                 float k = AguanteDe(s.Team);
-                s.Health.EscalarMaximo(Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * k), k);
+                s.Health.EscalarMaximo(TiendaDeUnidades.VidaDe(s.Clase, k), k);
             }
         }
 
@@ -218,7 +225,7 @@ namespace SP.Dominio
             if (acorralado && Regalar(TipoDeCompra.VehiculoLigero)) llegan++;
             if (llegan == 0) return;
             Contraofensivas++;
-            if (Application.isPlaying) AvisoUnico.Mostrar("CONTRAOFENSIVA ENEMIGA", 3f, Bandera.ColorDe(TeamId.Enemy));
+            if (Application.isPlaying) Cartel("CONTRAOFENSIVA ENEMIGA", 3f, TeamId.Enemy, AvisoUnico.PrioridadMedia);
         }
 
         public const string AvisoDeReagrupamiento = "REAGRUPAMIENTO: LLEGAN REFUERZOS";
@@ -241,7 +248,7 @@ namespace SP.Dominio
                 Reagrupamientos++;
                 GameLog.Line($"[Dominio] {bando} se reagrupa: llegan {llegan} fusileros");
                 if (Application.isPlaying)
-                    AvisoUnico.Mostrar(bando == TeamId.Player ? AvisoDeReagrupamiento : AvisoDeReagrupamientoRival, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadAlta);
+                    Cartel(bando == TeamId.Player ? AvisoDeReagrupamiento : AvisoDeReagrupamientoRival, 3.5f, bando, AvisoUnico.PrioridadAlta);
             }
         }
 
@@ -270,18 +277,37 @@ namespace SP.Dominio
                 if (!Application.isPlaying || (etapa == 0 && antes == 0)) continue;
                 string texto = etapa == 0 ? "DOMINIO TOTAL CORTADO"
                     : (bando == TeamId.Player ? "TENÉS LAS 5: AGUANTALAS " : "EL ENEMIGO TIENE LAS 5: SACALE UNA EN ") + Mathf.CeilToInt(faltan) + " S";
-                AvisoUnico.Mostrar(texto, 3.5f, Bandera.ColorDe(bando), AvisoUnico.PrioridadCritica);
+                Cartel(texto, 3.5f, bando, AvisoUnico.PrioridadCritica);
                 GameLog.Line("[Dominio] " + texto);
             }
         }
 
         // Idempotente: arma reglas, tienda y suscripciones.
+        static void PonerCarteles(Soldier s) { UnitLabelView.Registrar(s.transform); RevivePromptView.Registrar(s); }
+
+        const int PrecalentadosPorBando = 20;   // la tropa inicial, las compras y los relevos salen de aca: nada se instancia en plena pelea
+
         public void Preparar()
         {
             if (preparado) return;
             preparado = true;
             Liberar();
             Activo = this;
+            // Reserva de soldados: solo jugando y sin red (en red cada lado arma sus copias).
+            if (Application.isPlaying && !SP.Red.Sesion.EnRed)
+            {
+                ReservaDeSoldados.Activar(this);
+                SP.Tropa.Tipos.EquipoDeTropa.Precalentar();
+                ReservaDeVehiculos.Activar(this);
+                foreach (var cuartel in new[] { cuartelAliado, cuartelEnemigo })
+                    if (cuartel != null)
+                    {
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, false, 3, cuartel.transform.position);
+                        ReservaDeVehiculos.Precalentar(prefabVehiculo, true, 3, cuartel.transform.position);
+                    }
+                if (cuartelAliado != null) ReservaDeSoldados.Precalentar(prefabAliado, PrecalentadosPorBando, cuartelAliado.transform.position, PonerCarteles);
+                if (cuartelEnemigo != null) ReservaDeSoldados.Precalentar(prefabEnemigo, PrecalentadosPorBando, cuartelEnemigo.transform.position, PonerCarteles);
+            }
             DeclararMapa();
             Tablero = new Marcador(meta, duracion);
             Economia = new Economia(Tablero, Economia.FactorDeIngreso(Dificultad.Actual));
@@ -298,7 +324,9 @@ namespace SP.Dominio
             subVehiculo = EventBus.Instance.Subscribe<VehicleDestroyedEvent>(AlDestruirVehiculo);
             refuerzosDelOficial = PedirRefuerzos;
             EnemigoOficial.Refuerzos = refuerzosDelOficial;
-            destinos.Clear(); destinosDeVehiculo.Clear(); caidos.Clear();
+            destinos.Clear(); destinosDeVehiculo.Clear();
+            Caidas = new CaidasDeTropa(EnUso, RetirarCuerpo);
+            Caidas.MurioDeVerdad += AlMorirDeVerdad;
             objetivo = -1;
             Desafio = null;
             Contraofensivas = 0;
@@ -318,6 +346,8 @@ namespace SP.Dominio
         public void Liberar()
         {
             MapaDeDominio.Restaurar();
+            ReservaDeSoldados.Desactivar(this);
+            ReservaDeVehiculos.Desactivar(this);
             subMuerte?.Dispose(); subVehiculo?.Dispose();
             subMuerte = subVehiculo = null;
             if (refuerzosDelOficial != null && EnemigoOficial.Refuerzos == refuerzosDelOficial) EnemigoOficial.Refuerzos = null;
@@ -338,6 +368,56 @@ namespace SP.Dominio
                 });
         }
 
+        // ---------------------------------------------------------------- en red (ver SP.Red.IModoEnRed)
+        public bool ConSoldado => true;
+        public GameObject Molde(TeamId bando, bool vehiculo) => vehiculo ? prefabVehiculo : bando == TeamId.Player ? prefabAliado : prefabEnemigo;
+        public float Cada => 0.2f;
+        const byte AvisoDeApoyo = 1, AvisoDeCartel = 2, AvisoDeImpacto = 3;
+
+        public virtual void Escribir(System.IO.BinaryWriter w) { Preparar(); Tablero.Escribir(w); Economia.Escribir(w); Tienda.Escribir(w); }
+
+        public virtual void Leer(System.IO.BinaryReader r)
+        {
+            Preparar();
+            Tablero.Leer(r); Economia.Leer(r); Tienda.Leer(r);
+            if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
+            ActualizarGuia();
+        }
+
+        // Lo unico que un invitado pide de este modo es comprar: las ordenes a la tropa van por la capa comun.
+        public virtual void Pedido(int jugador, Soldier suyo, System.IO.BinaryReader r)
+        {
+            var tipo = (TipoDeCompra)r.ReadByte(); int bandera = r.ReadSByte();
+            var mando = GetComponent<MandoDeDominio>();
+            if (mando != null && Enum.IsDefined(typeof(TipoDeCompra), tipo) && bandera < ReglasDeDominio.CantidadDeBanderas) mando.ComprarYEnviar(tipo, bandera, suyo);
+        }
+
+        public static void PedirCompra(TipoDeCompra tipo, int bandera) => SP.Red.ModoEnRed.Pedir(w => { w.Write((byte)tipo); w.Write((sbyte)bandera); });
+
+        public void Aviso(System.IO.BinaryReader r)
+        {
+            switch (r.ReadByte())
+            {
+                case AvisoDeApoyo: TiendaDeUnidades.MostrarApoyo((TipoDeCompra)r.ReadByte(), LeerPunto(r)); break;
+                case AvisoDeImpacto: CB24_Mortero.Impactar(LeerPunto(r)); break;
+                case AvisoDeCartel: AvisoUnico.Mostrar(r.ReadString(), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
+            }
+        }
+        static Vector3 LeerPunto(System.IO.BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+
+        // tipo null: el mortero ya cae.
+        public void AvisarApoyo(TipoDeCompra? tipo, Vector3 punto) => SP.Red.ModoEnRed.Avisar(w =>
+        {
+            if (tipo.HasValue) { w.Write(AvisoDeApoyo); w.Write((byte)tipo.Value); } else w.Write(AvisoDeImpacto);
+            w.Write(punto.x); w.Write(punto.y); w.Write(punto.z);
+        });
+
+        protected static void Cartel(string texto, float segundos, TeamId deQuien, int prioridad)
+        {
+            AvisoUnico.Mostrar(texto, segundos, Bandera.ColorDe(deQuien), prioridad);
+            SP.Red.ModoEnRed.Avisar(w => { w.Write(AvisoDeCartel); w.Write(texto); w.Write(segundos); w.Write((byte)deQuien); w.Write(prioridad); });
+        }
+
         // ---------------------------------------------------------------- simulacion
         public void TickPartida(float dt)
         {
@@ -355,10 +435,14 @@ namespace SP.Dominio
             if (Tablero.Fase != FaseDePartida.Terminada) { TickContraofensiva(dt); TickReagrupamiento(dt); TickAvisoDeDominio(); }
             Tienda.Tick(dt);
             if (banderas != null) foreach (var b in banderas) if (b != null) b.Mostrar();
-            TickRescate(dt);
-            TickCadaveres(dt);
+            if (ConRelevo) TickRescate(dt);
+            Caidas.Tick(dt);
             ActualizarGuia();
         }
+
+        // Sin tropa llega un fusilero gratis. En la supervivencia no: ahi quedarse sin nadie es perder.
+        protected virtual bool ConRelevo => true;
+        protected virtual void PagarBaja(Soldier s) => Economia.PremiarBaja(Rival(s.Team), s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria);
 
         void TickRescate(float dt)
         {
@@ -372,24 +456,27 @@ namespace SP.Dominio
             if (drv != null && drv.Brain != null && (drv.Brain.Current == null || !drv.Brain.Current.Health.IsAlive)) drv.TryPossess(u.Soldado);
         }
 
-        // Los cuerpos de los reclutas se retiran solos (la escuadra inicial queda).
-        void TickCadaveres(float dt)
+        static bool EnUso(Soldier s)
         {
-            if (caidos.Count == 0) return;
-            aBorrar.Clear();
-            aBorrar.AddRange(caidos.Keys);
             var drv = PlayerInputDriver.Activo;
-            foreach (var s in aBorrar)
-            {
-                if (s == null || s.Health == null || s.Health.IsAlive) { caidos.Remove(s); continue; }
-                float t = caidos[s] - dt;
-                bool enUso = (drv != null && drv.Brain != null && drv.Brain.Current == s) || RescateAutomatico.Caido == s;
-                if (t > 0f || enUso) { caidos[s] = t; continue; }
-                caidos.Remove(s);
-                destinos.Remove(s);
-                ActorRegistry.Unregister(s);
-                if (Application.isPlaying) Destroy(s.gameObject); else DestroyImmediate(s.gameObject);
-            }
+            return drv != null && drv.enabled && drv.Brain != null && drv.Brain.Current == s;
+        }
+
+        void RetirarCuerpo(Soldier s)
+        {
+            destinos.Remove(s);
+            if (Tienda != null) Tienda.Olvidar(s);
+            FabricaDeSoldados.Retirar(s);
+        }
+
+        // Si murio el que manejabas, pasas al companero vivo mas cercano (sin nadie, espera el relevo de TickRescate).
+        void AlMorirDeVerdad(Soldier s)
+        {
+            GameLog.Line("[Tropa] " + s.name + " murio: nadie lo levanto en " + ReglasDeCaida.SegundosCaido + " s");
+            if (!Application.isPlaying || !EnUso(s)) return;
+            var otro = ActorRegistry.FindNearest(s.transform.position, x => x != s && x.Team == s.Team && x.Role != RoleType.Civilian
+                && x.Health != null && x.Health.IsAlive && x.gameObject.activeInHierarchy && (x.Brain == null || !x.Brain.MontadoEnVehiculo));
+            if (otro != null) PlayerInputDriver.Activo.TryPossess(otro);
         }
 
         // ---------------------------------------------------------------- objetivo (guia y piloto)
@@ -502,10 +589,8 @@ namespace SP.Dominio
         {
             var s = ActorRegistry.FindById(e.ActorId);
             if (s == null || s.Role == RoleType.Civilian) return;
-            var tipo = s.GetComponent<EnemigoDeCampo>() != null ? TipoDeBaja.Especial : TipoDeBaja.Infanteria;
-            if (LaEliminoElRival(s)) Economia.PremiarBaja(Rival(s.Team), tipo);
-            foreach (var u in Tienda.Unidades)
-                if (u.Soldado == s || u.Tripulacion.Contains(s)) { caidos[s] = SegundosDeCadaver; break; }
+            if (LaEliminoElRival(s)) PagarBaja(s);
+            Caidas.Caer(s);
         }
 
         // No paga el suicidio del Dron ni el fuego del propio bando.

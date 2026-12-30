@@ -89,6 +89,13 @@ namespace SP.EditorTools
             var r = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f);
             for (int i = 0; i < 600 && r.Fase != FaseDeBandera.Terminada; i++) CtfTick(r, 0.5f);
             if (r.Fase != FaseDeBandera.Terminada) f.Add("sin capturas la partida no termina");
+            // Empate total con una sola ronda: lo define el sorteo, no siempre el jugador.
+            foreach (var favorecido in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var t = new PartidaDeBandera(CtfSur, CtfNorte, 3, 1, 10f) { VentajaEnEmpate = favorecido };
+                for (int i = 0; i < 600 && t.Fase != FaseDeBandera.Terminada; i++) CtfTick(t, 0.5f);
+                if (t.Ganador != favorecido) f.Add("el empate total no respeta el sorteo: " + favorecido);
+            }
             return f;
         }
 
@@ -113,26 +120,48 @@ namespace SP.EditorTools
             RolesDeBandera.Asignar(TeamId.Player, p, tropa, 30f, o);
             var ladron = p.De(TeamId.Player).Posicion;
             if (cuantos(RolDeBandera.Recuperador) < 3 || o.Values.Any(x => x.Rol == RolDeBandera.Recuperador && x.Destino != ladron)) f.Add("no salen a recuperar");
+            // Las dos afuera (nadie puede anotar): nadie se queda cuidando la base vacia.
+            if (cuantos(RolDeBandera.Defensor) != 0 || cuantos(RolDeBandera.Recuperador) != tropa.Count - 1 - RolesDeBandera.Escoltas)
+                f.Add($"en el empate trabado quedan {cuantos(RolDeBandera.Defensor)} defensores y salen {cuantos(RolDeBandera.Recuperador)} a recuperar");
             return f;
         }
 
-        [Coherencia("COH-CTF-04")]
-        static List<string> CtfPartidasSimuladas()
+        // Un vehiculo arriba de la bandera no la vuelve intocable, y el de la IA no estaciona encima.
+        [Coherencia("COH-CTF-11")]
+        static List<string> CtfVehiculoEncima()
         {
             var f = new List<string>();
-            int ganadas = 0, capturas = 0, devoluciones = 0;
-            for (int semilla = 1; semilla <= 20; semilla++)
+            var alCostado = CtfNorte + new Vector3(4f, 0f, 0f);
+            foreach (bool tapada in new[] { false, true })
             {
-                var r = SimulacionDeBandera.Correr(semilla);
-                if (!r.Termino) f.Add($"semilla {semilla}: no termina");
-                if (r.Robos == 0 || r.Bajas == 0) f.Add($"semilla {semilla}: partida vacia");
-                if (r.Ganador == TeamId.Player) ganadas++;
-                capturas += r.Capturas; devoluciones += r.Devoluciones;
-                Debug.Log($"[COH-CTF-04] semilla {semilla}: {r.Ganador} {r.RondasPropias}-{r.RondasRivales} en {r.Segundos:0} s, robos {r.Robos}, capturas {r.Capturas}, devoluciones {r.Devoluciones}, bajas {r.Bajas}");
+                var p = new PartidaDeBandera(CtfSur, CtfNorte);
+                p.De(TeamId.Enemy).Tapado = tapada;
+                CtfTick(p, 0.1f, CtfP(1, TeamId.Player, alCostado));
+                if ((p.De(TeamId.Enemy).Estado == EstadoDeEstandarte.Llevado) != tapada) f.Add($"a 4 m, tapada={tapada}: {p.De(TeamId.Enemy).Estado}");
             }
-            Debug.Log($"[COH-CTF-04] el sur gana {ganadas} de 20, {capturas} capturas, {devoluciones} devoluciones");
-            if (ganadas < 4 || ganadas > 16) f.Add("un lado gana casi siempre: " + ganadas + " de 20");
-            if (capturas < 20 || devoluciones == 0) f.Add($"casi no se juega: {capturas} capturas, {devoluciones} devoluciones");
+            foreach (var bando in new[] { TeamId.Player, TeamId.Enemy })
+            {
+                var p = new PartidaDeBandera(CtfSur, CtfNorte);
+                var casa = p.De(ReglasDeBandera.Rival(bando)).Casa;
+                float d = Vector3.Distance(BanderaDirector.PuntoDeVehiculo(p, bando), casa);
+                if (d < 10f || d > 20f) f.Add($"{bando}: el vehiculo apoya a {d:0} m de la bandera ajena");
+            }
+            // En la escena: el director avisa que esta tapada.
+            var dir = CtfEscenario();
+            try
+            {
+                dir.PrepararBandera();
+                var v = new GameObject("Vehiculo").AddComponent<Vehicle>();
+                if (!Vehicle.Todos.Contains(v)) Vehicle.Todos.Add(v);
+                v.transform.position = dir.Partida.De(TeamId.Player).Casa + Vector3.up * 0.6f;
+                dir.TickBandera(0.1f);
+                if (!dir.Partida.De(TeamId.Player).Tapado || dir.Partida.De(TeamId.Enemy).Tapado) f.Add("el director no marca la bandera tapada");
+                v.transform.position += Vector3.right * 12f;
+                dir.TickBandera(0.1f);
+                if (dir.Partida.De(TeamId.Player).Tapado) f.Add("sigue tapada al irse el vehiculo");
+                Vehicle.Todos.Remove(v);
+            }
+            finally { dir.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -167,6 +196,16 @@ namespace SP.EditorTools
             d.PrepararBandera();
             d.Desplegar();
             return d;
+        }
+
+        // Lo que arman estas pruebas (unidades, suscripciones, estaticos) no puede llegar a la comprobacion siguiente.
+        static void CtfLimpiar()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ActorRegistry.Clear();
+            Vehicle.Todos.Clear();
+            ReinicioDeEstaticos.Restablecer();
+            Soldier.ResetIdCounterForTests();   // el id reparte los turnos de la IA: la siguiente no puede heredarlos
         }
 
         static void CtfPoner(Soldier s, Vector3 p) => s.transform.position = p + Vector3.up * SP.Actors.SoldierMotor.PivoteSobrePiso;
@@ -204,8 +243,19 @@ namespace SP.EditorTools
                 for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
                 if (d.Reapariciones <= vueltas || CtfVivos(TeamId.Enemy).Count < vivos) f.Add($"no reaparece ({CtfVivos(TeamId.Enemy).Count}/{vivos})");
                 if (d.Compras == 0) f.Add("nadie compra");
+                // Un caido vuelve una sola vez: reanimado no llega reemplazo, y reemplazado no se puede reanimar.
+                var reanimado = CtfVivos(TeamId.Player)[0];
+                reanimado.Health.TakeDamage(100000, -1);
+                SP.Player.Reanimacion.Ejecutar(reanimado);
+                int antesDeReponer = d.Reapariciones;
+                for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
+                if (d.Reapariciones != antesDeReponer) f.Add("al reanimado ademas le llega un reemplazo");
+                var reemplazado = CtfVivos(TeamId.Player)[0];
+                reemplazado.Health.TakeDamage(100000, -1);
+                for (int i = 0; i < 40; i++) d.TickBandera(0.25f);
+                if (SP.Player.Reanimacion.EstaCaido(reemplazado)) f.Add("el cuerpo reemplazado sigue contando como caido");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -233,8 +283,12 @@ namespace SP.EditorTools
                 string resumen = $"fase {d.Partida.Fase}, rondas {d.Partida.Rondas(TeamId.Player)}-{d.Partida.Rondas(TeamId.Enemy)}, ordenes {d.Ordenes}, compras {d.Compras}, reapariciones {d.Reapariciones}";
                 Debug.Log("[COH-CTF-06] " + resumen);
                 if (d.Partida.Fase != FaseDeBandera.Terminada) f.Add("no termina: " + resumen);
+                // Terminar lo garantiza el reloj: ademas los dos bandos tienen que llegar a la bandera y alguien anotar.
+                int capturas = d.Partida.CapturasTotales(TeamId.Player) + d.Partida.CapturasTotales(TeamId.Enemy);
+                if (d.Robos[0] == 0 || d.Robos[1] == 0) f.Add($"un bando nunca se lleva la bandera ({d.Robos[0]}-{d.Robos[1]})");
+                if (capturas < 2) f.Add("casi no se anota: " + capturas + " capturas");
             }
-            finally { d.Liberar(); }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
 
@@ -265,6 +319,7 @@ namespace SP.EditorTools
                         { f.Add($"{nombre}: sin camino de {a} a {b}"); goto siguiente; }
                 siguiente:;
             }
+            CtfLimpiar();
             return f;
         }
 
@@ -280,6 +335,77 @@ namespace SP.EditorTools
             var panel = PanelDeBandera.Mostrar(lienzo.transform);
             var botones = panel.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
             if (botones != 7) f.Add("botones del panel: " + botones);
+            PanelDeBandera.Mostrar(lienzo.transform);
+            if (lienzo.transform.childCount != 1) f.Add("cada clic deja otro panel: " + lienzo.transform.childCount);
+            return f;
+        }
+
+        // La tienda y las ordenes dicen lo que son en este modo; el rival entra con su aguante y tu bando como siempre.
+        [Coherencia("COH-CTF-09")]
+        static List<string> CtfRotulosYAguante()
+        {
+            var f = new List<string>();
+            var d = CtfEscenario();
+            try
+            {
+                if (!Projectile.BandosIguales) f.Add("el modo no iguala los bandos");
+                var letras = new[] { "A", "B", "C", "D", "E" };
+                if (BanderaDirector.Rotulos.Boton.Length != 5 || BanderaDirector.Rotulos.Boton.Any(letras.Contains)) f.Add("los botones siguen con letras de Dominio");
+                // La barra de puestos de Dominio queda apagada (la reemplaza el marcador de banderas): no se lee.
+                var barras = d.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Barra").ToList();
+                if (barras.Any(b => b.gameObject.activeSelf)) f.Add("la barra A-E de Dominio se ve");
+                var textos = d.GetComponentsInChildren<UnityEngine.UI.Text>(true)
+                    .Where(t => !barras.Any(b => t.transform.IsChildOf(b))).Select(t => t.text).ToList();
+                foreach (var esperado in BanderaDirector.Rotulos.Boton)
+                    if (!textos.Contains(esperado)) f.Add("falta el boton " + esperado + " en la tienda");
+                if (textos.Any(letras.Contains)) f.Add("queda un rotulo A-E de Dominio en la interfaz");
+                d.TickBandera(0.25f);
+                int rival = Mathf.RoundToInt(TiendaDeUnidades.VidaDeSoldado * d.aguanteDelRival);
+                if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el rival no entra con su aguante");
+                if (CtfVivos(TeamId.Player).Any(s => s.Health.MaxHealth != TiendaDeUnidades.VidaDeSoldado)) f.Add("tu tropa cambio de vida");
+                for (int i = 0; i < 20; i++) d.TickBandera(0.25f);
+                if (CtfVivos(TeamId.Enemy).Any(s => s.Health.MaxHealth != rival)) f.Add("el aguante se aplica dos veces o se pierde");
+            }
+            finally { d.Liberar(); CtfLimpiar(); }
+            if (Projectile.BandosIguales) f.Add("BandosIguales queda puesto al salir del modo");
+            return f;
+        }
+
+        // Los dos mapas vestidos, con el rio como agua y con su minimapa; la camara del piloto sigue al portador.
+        [Coherencia("COH-CTF-10")]
+        static List<string> CtfVestidoYCamara()
+        {
+            var f = new List<string>();
+            foreach (var nombre in AjustesDeBandera.Escenas)
+            {
+                if (Resources.Load<GameObject>(FondoDeMinimapa.Carpeta + nombre) == null) f.Add(nombre + ": sin minimapa horneado");
+                var escena = EditorSceneManager.OpenScene(Plano_Estandarte.Ruta(nombre), OpenSceneMode.Single);
+                var todos = escena.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToList();
+                if (!todos.Any(t => t.name == VestidorDeNivel.NombreRaiz)) f.Add(nombre + ": sin vestir");
+                foreach (var t in todos.Where(t => t.name.StartsWith("Rio_")))
+                {
+                    var mr = t.GetComponent<MeshRenderer>();
+                    if (mr == null || !mr.enabled || mr.sharedMaterial == null || mr.sharedMaterial.name != "M_Bandera_Agua") { f.Add(nombre + ": " + t.name + " no se ve como agua"); break; }
+                }
+            }
+            var d = CtfEscenario();
+            try
+            {
+                var camara = d.gameObject.AddComponent<CamaraDeBandera>();
+                camara.Configurar(d);
+                var ladron = CtfVivos(TeamId.Player)[2];
+                CtfPoner(ladron, CtfNorte);
+                d.TickBandera(0.25f);
+                if (camara.Elegir() != ladron) f.Add("la camara no sigue al portador");
+                // Y sin control de jugador activo (piloto) igual encuentra la camara del juego y sigue al portador.
+                var aparejo = new GameObject("Aparejo").AddComponent<SP.CameraSystem.CameraRig>();
+                var lente = new GameObject("Lente", typeof(Camera));
+                lente.transform.SetParent(aparejo.transform, false);
+                lente.tag = "MainCamera";
+                camara.Seguir();
+                if (camara.Aparejo != aparejo || camara.Seguido != ladron) f.Add("sin control activo la camara no sigue a nadie");
+            }
+            finally { d.Liberar(); CtfLimpiar(); }
             return f;
         }
     }

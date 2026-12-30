@@ -35,11 +35,15 @@ namespace SP.Rts
             return b;
         }
 
+        static GameObject panelAbierto;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() => panelAbierto = null;
+
         public static GameObject Abrir(Transform raiz, Button modelo)
         {
-            var viejo = raiz.Find(Panel);
-            if (viejo != null) return viejo.gameObject;
-            var fondo = new GameObject(Panel, typeof(RectTransform), typeof(Image));
+            if (panelAbierto != null && panelAbierto.transform.parent == raiz) return panelAbierto;
+            var fondo = panelAbierto = new GameObject(Panel, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
             var rt = (RectTransform)fondo.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -67,11 +71,13 @@ namespace SP.Rts
             var mapas = new Button[RtsMapa.Nombres.Length];
             var dificultades = new Button[RtsAjustes.Dificultades.Length];
             var descripcion = Titulo("", 16, 25f, 26f);
+            var reglas = Titulo("", 15, -108f, 24f);
             void Pintar()
             {
                 for (int i = 0; i < mapas.Length; i++) mapas[i].GetComponent<Image>().color = i == RtsAjustes.Mapa ? new Color(0.2f, 0.5f, 0.3f) : new Color(0.2f, 0.26f, 0.34f);
                 for (int i = 0; i < dificultades.Length; i++) dificultades[i].GetComponent<Image>().color = i == RtsAjustes.Dificultad ? new Color(0.62f, 0.4f, 0.14f) : new Color(0.2f, 0.26f, 0.34f);
                 descripcion.text = RtsMapa.Crear(RtsAjustes.Mapa).Descripcion;
+                reglas.text = PerfilDeIA.Todos[RtsAjustes.Dificultad].Resumen;
             }
             Titulo("MAPA", 18, 115f, 26f);
             for (int i = 0; i < mapas.Length; i++)
@@ -87,6 +93,8 @@ namespace SP.Rts
                 dificultades[i] = Boton("Dificultad" + i, RtsAjustes.Dificultades[i], -210f + i * 210f, -65f, 196f);
                 dificultades[i].onClick.AddListener(() => { RtsAjustes.Dificultad = k; Pintar(); });
             }
+            var especialistas = Boton("Especialistas", SP.Tropa.EspecialistasDelRival.Texto, 330f, -150f, 280f);
+            especialistas.onClick.AddListener(() => { SP.Tropa.EspecialistasDelRival.Activos = !SP.Tropa.EspecialistasDelRival.Activos; especialistas.GetComponentInChildren<Text>(true).text = SP.Tropa.EspecialistasDelRival.Texto; });
             Boton("Comenzar", "COMENZAR", 0f, -150f, 320f).onClick.AddListener(() => SP.Core.SceneLoader.Cargar(RtsDirector.Escena));
             Boton("Volver", "VOLVER", 0f, -220f, 220f).onClick.AddListener(() => Object.Destroy(fondo));
             Pintar();

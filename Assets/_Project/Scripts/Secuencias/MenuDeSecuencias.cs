@@ -12,6 +12,13 @@ namespace SP.Secuencias
         public const string NombreDelBoton = "SecuenciasButton";
         public const string NombreDelPanel = "PanelSecuencias";
 
+        static Button botonDelMenu;
+        public static Button BotonDelMenu => botonDelMenu;
+        static GameObject panelAbierto;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { botonDelMenu = null; panelAbierto = null; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Arrancar()
         {
@@ -27,18 +34,18 @@ namespace SP.Secuencias
             {
                 var menu = raiz.GetComponentInChildren<MainMenuController>(true);
                 if (menu == null || menu.BotonZombi == null) continue;
-                var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi);
+                var boton = Agregar(menu.BotonZombi.transform.parent, menu.BotonZombi, menu.BotonJugar);
                 if (Application.isPlaying && AutoSecuencia.Activa) AutoSecuencia.DesdeElMenu(boton);
+                if (Application.isPlaying && RecorridoSecuencia.Activo) RecorridoSecuencia.Empezar();
                 return;
             }
         }
 
         // A la izquierda de JUGAR; si otro boton ya ocupa ese lugar, baja un escalon.
-        public static Button Agregar(Transform raiz, Button modelo)
+        public static Button Agregar(Transform raiz, Button modelo, Button botonJugar = null)
         {
-            var viejo = raiz.Find(NombreDelBoton);
-            if (viejo != null) return viejo.GetComponent<Button>();
-            var jugar = raiz.Find("PlayButton") as RectTransform;
+            if (botonDelMenu != null && botonDelMenu.transform.parent == raiz) return botonDelMenu;
+            var jugar = (botonJugar != null ? botonJugar : modelo).transform as RectTransform;   // sin JUGAR, el molde hace de referencia
             var go = Object.Instantiate(modelo.gameObject, raiz);
             go.name = NombreDelBoton;
             var rt = (RectTransform)go.transform;
@@ -50,13 +57,13 @@ namespace SP.Secuencias
                 rt.anchoredPosition = pos;
             }
             var t = go.GetComponentInChildren<Text>(true);
-            if (t != null) { t.text = "MISIONES EN\nVEHÍCULO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
+            if (t != null) { t.text = "MISIONES EN\nVEHICULO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 17; }
             go.GetComponent<Image>().color = new Color(0.16f, 0.27f, 0.36f, 0.95f);
             var b = go.GetComponent<Button>();
             b.onClick = new Button.ButtonClickedEvent();
             b.onClick.AddListener(() => Abrir(raiz, b));
             SP.UI.ButtonSfx.Attach(b);
-            return b;
+            return botonDelMenu = b;
         }
 
         static bool Ocupado(Transform raiz, RectTransform mio, Vector2 pos)
@@ -73,9 +80,8 @@ namespace SP.Secuencias
 
         public static GameObject Abrir(Transform raiz, Button modelo)
         {
-            var viejo = raiz.Find(NombreDelPanel);
-            if (viejo != null) return viejo.gameObject;
-            var fondo = new GameObject(NombreDelPanel, typeof(RectTransform), typeof(Image));
+            if (panelAbierto != null && panelAbierto.transform.parent == raiz) return panelAbierto;
+            var fondo = panelAbierto = new GameObject(NombreDelPanel, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
             var rt = (RectTransform)fondo.transform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -84,7 +90,7 @@ namespace SP.Secuencias
             var titulo = new GameObject("Titulo", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             titulo.transform.SetParent(fondo.transform, false);
             titulo.font = FuentesBelicas.Para(0); titulo.fontSize = 40; titulo.alignment = TextAnchor.MiddleCenter;
-            titulo.color = new Color(1f, 0.85f, 0.4f); titulo.text = "MISIONES EN VEHÍCULO";
+            titulo.color = new Color(1f, 0.85f, 0.4f); titulo.text = "MISIONES EN VEHICULO";
             titulo.rectTransform.sizeDelta = new Vector2(800f, 80f); titulo.rectTransform.anchoredPosition = new Vector2(0f, 170f);
 
             void Boton(string nombre, string texto, float y, System.Action accion)
@@ -107,6 +113,7 @@ namespace SP.Secuencias
                 int n = i;
                 Boton(Catalogo.Escenas[i], Catalogo.Nombres[i] + (Catalogo.Completada(i) ? "  (completada)" : ""), 80f - 70f * i, () =>
                 {
+                    MisionDeCampana.Cancelar();
                     GameLog.Line("Se selecciono la mision en vehiculo " + Catalogo.Escenas[n]);
                     SceneLoader.Cargar(Catalogo.Escenas[n]);
                 });

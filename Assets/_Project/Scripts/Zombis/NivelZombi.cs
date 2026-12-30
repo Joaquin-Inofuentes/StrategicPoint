@@ -107,6 +107,18 @@ namespace SP.Zombis
         }
 
         // Adonde va un bot que no es el lider cuando el puzle lo necesita en otro puesto.
+        // El bot que guia espera al que quedo lejos. A otra persona, un rato: puede estar en otra cosa.
+        public const float LejosDelQueGuia = 14f, EsperaPorPersona = 20f;
+        readonly float[] esperandoDesde = { -1f, -1f, -1f, -1f };
+        protected bool HayQueEsperarA(SupervivienteZombi s, SupervivienteZombi quien)
+        {
+            if (!s.EnPie || s == quien) return false;
+            if (Vector3.Distance(s.transform.position, quien.transform.position) <= LejosDelQueGuia) { esperandoDesde[s.Jugador] = -1f; return false; }
+            if (!Puzle.EsDeOtraPersona(s)) return true;
+            if (esperandoDesde[s.Jugador] < 0f || esperandoDesde[s.Jugador] > Tiempo) esperandoDesde[s.Jugador] = Tiempo;
+            return Tiempo - esperandoDesde[s.Jugador] < EsperaPorPersona;
+        }
+
         public virtual bool ObjetivoDeAyudante(SupervivienteZombi quien, out Vector3 destino, out float radio, out Vector3 mira)
         {
             destino = mira = default; radio = 0f;
@@ -155,12 +167,14 @@ namespace SP.Zombis
             Preparado = true;
             Semilla = semilla;
             Infectado.Vivos.Clear();
+            SP.Bestiario.CampoDePeligros.Limpiar();   // los de una arena anterior no viajan en la foto de este capitulo
             Hornear();
             Horda = new GameObject("Horda").AddComponent<HordaZombi>();
             Horda.transform.SetParent(transform, false);
             Horda.Objetivo = 0;
             for (int i = 0; i < 4; i++)
             {
+                if (Reparto != null) { Sumar(Reparto(this, i)); continue; }
                 var go = new GameObject("Superviviente_" + Nombres[i]);
                 go.transform.SetParent(transform, false);
                 go.transform.position = Salidas[i].position;
@@ -171,12 +185,10 @@ namespace SP.Zombis
                 s.Preparar();
                 s.Teletransportar(Salidas[i].position);
                 s.DarBotiquin();
-                s.AlDisparar += Ruido;
-                Supervivientes.Add(s);
-                Horda.Supervivientes.Add(s);
+                Sumar(s);
                 go.AddComponent<CuerpoDeSuperviviente>().Armar(s, i);
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 4 && Reparto == null; i++)
                 for (int j = i + 1; j < 4; j++)
                     Physics.IgnoreCollision(Supervivientes[i].GetComponent<CharacterController>(), Supervivientes[j].GetComponent<CharacterController>());
             bots = new BotZombi[4];
@@ -207,6 +219,7 @@ namespace SP.Zombis
             var datos = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), fuentes, ZonaDeNavegacion, Vector3.zero, Quaternion.identity);
             if (malla.valid) malla.Remove();
             malla = NavMesh.AddNavMeshData(datos);
+            foreach (var s in Supervivientes) if (s.EsSoldado) s.Cuerpo.Brain.ReactivarNavegacion();   // el camino viejo se fue con la malla
         }
 
         public void Desarmar()
@@ -281,9 +294,9 @@ namespace SP.Zombis
                 Usables.Add(new Usable
                 {
                     Donde = () => Botiquines[k].position,
-                    Disponible = s => !botiquinUsado[k] && s.Botiquines == 0,
-                    Texto = s => "[E] Botiquin ([Q] para curarte)",
-                    Accion = s => { if (s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
+                    Disponible = s => !botiquinUsado[k] && (s.EsSoldado ? HayHeridosCerca(s) : s.Botiquines == 0),
+                    Texto = s => s.EsSoldado ? "[E] Botiquín: cura a los que están cerca" : "[E] Botiquin ([Q] para curarte)",
+                    Accion = s => { if (s.EsSoldado ? CurarCerca(s) : s.DarBotiquin()) { botiquinUsado[k] = true; Botiquines[k].gameObject.SetActive(false); Sonar("arma"); } }
                 });
             }
             Usables.Add(new Usable
@@ -495,7 +508,7 @@ namespace SP.Zombis
 
         protected void RetirarEspeciales()
         {
-            foreach (var e in Especiales) { e.Retirar(); Destruir(e.gameObject); }
+            foreach (var e in Especiales) { e.Retirar(); if (!SP.Vida.Plaga.PlagaEnJuego.Enterrar(e)) Destruir(e.gameObject); }
             Especiales.Clear();
         }
 
@@ -537,7 +550,9 @@ namespace SP.Zombis
             return l != null ? Flujo(l.transform.position) : 0f;
         }
 
-        public bool EnElRefugio(Vector3 p) =>
+        public bool EnElRefugio(Vector3 p) => AdentroDelRefugio(new EstadoDeRed.Punto(p).Valor);   // en cm, como viaja por la red
+
+        bool AdentroDelRefugio(Vector3 p) =>
             Mathf.Abs(p.x - CentroDelRefugio.x) <= TamanoDelRefugio.x * 0.5f && Mathf.Abs(p.z - CentroDelRefugio.z) <= TamanoDelRefugio.z * 0.5f;
 
         public virtual Vector3 LugarEnElRefugio(int k) => CentroDelRefugio + new Vector3(-2.4f + 1.6f * k, 0f, 1.5f);
@@ -594,7 +609,7 @@ namespace SP.Zombis
             // Esperar al grupo en el camino.
             if (Fase != FaseDelNivel.Refugiarse)
                 foreach (var s in Supervivientes)
-                    if (s.EnPie && s != quien && Vector3.Distance(s.transform.position, quien.transform.position) > 14f) return false;
+                    if (HayQueEsperarA(s, quien)) return false;
             switch (Fase)
             {
                 case FaseDelNivel.Refugio: destino = PuertaInicio.transform.position - Vector3.forward * 1.2f; return true;
@@ -638,15 +653,19 @@ namespace SP.Zombis
             var guia = Automatico || !Supervivientes[0].Vivo ? Lider() : null;
             for (int i = 0; i < 4; i++)
             {
-                cegado[i] = Mathf.Max(0f, cegado[i] - dt);
-                if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
+                cegado[i] = Salmuera.Secar(cegado[i], dt, i);
+                if (Manejo != null) Sesion.Actual.EnviarComando(i, Manejo.Comandar(i, bots[i], dt));
+                else if ((i > 0 || Automatico) && !Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, Supervivientes[i] == guia));
             }
             for (int i = 0; i < 4; i++)
             {
                 var s = Supervivientes[i];
-                if (i > 0 && s.Reserva < 60 && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
+                if (i > 0 && s.Reserva < 60 && !s.EsSoldado && !Sesion.Actual.EsRemoto(i)) s.DarMunicion();   // los bots no se quedan sin balas
+                // La linterna de una persona remota viaja en su comando.
+                if (Sesion.Actual.EsRemoto(i) && Sesion.Actual.TryComando(i, out var remoto)) s.Linterna = !remoto.SinLuz;
                 var antes = s.Estado;
                 s.Paso(dt);
+                if (s.EsSoldado && antes == EstadoDeSuperviviente.Caido && s.EnPie) { Reanimados++; Avisar(s.Nombre + " volvio a ponerse en pie"); Sonar("reanimar"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Caidas++; Avisar(s.Nombre + " cayo"); Sonar("caida"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Muerto) Avisar(s.Nombre + " murio");
             }
@@ -654,7 +673,9 @@ namespace SP.Zombis
             Horda.Paso(dt);
             porRetirar.Clear();
             foreach (var e in Especiales) { e.Paso(dt, Supervivientes); if (e.Muerto > HordaZombi.SegundosDeCuerpoEnElPiso) porRetirar.Add(e); }
-            foreach (var e in porRetirar) { e.Retirar(); Especiales.Remove(e); contadas.Remove(e); Destruir(e.gameObject); }
+            foreach (var e in porRetirar) { e.Retirar(); Especiales.Remove(e); contadas.Remove(e); if (!SP.Vida.Plaga.PlagaEnJuego.Enterrar(e)) Destruir(e.gameObject); }
+            SP.Bestiario.BestiarioEnCampana.Paso(this, dt);   // apagado de fabrica
+            SP.Vida.Plaga.PlagaEnJuego.Capitulo(this, dt);   // [vida-zombis] apagada de fabrica
             var vivos = Infectado.Vivos;
             for (int i = 0; i < vivos.Count; i++)
             {
@@ -762,7 +783,7 @@ namespace SP.Zombis
             if (caido != null)
             {
                 atendiendo[k] = caido; usando[k] = null;
-                if (caido.Reanimar(dt)) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
+                if (caido.Reanimar(dt) && !caido.EsSoldado) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
                 return;
             }
             atendiendo[k] = null;

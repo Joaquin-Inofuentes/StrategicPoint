@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using SP.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
@@ -19,6 +20,10 @@ namespace SP.Rts
         Font fuente;
         Text recursos, ficha, aviso, ayuda, textoArbol, textoFinal, textoModo;
         RectTransform recuadro, minimapa, barras;
+        // Referencias para pruebas con entrada simulada: se guardan al crear el HUD en vez de buscarlas por nombre (integracion).
+        public RectTransform PanelDelMinimapa { get; private set; }
+        readonly System.Collections.Generic.List<RectTransform> panelesDeComando = new System.Collections.Generic.List<RectTransform>();
+        public RectTransform PanelDeComando(int i) => i >= 0 && i < panelesDeComando.Count ? panelesDeComando[i] : null;
         GameObject panelArbol, panelFinal, panelPausa;
         Texture2D mapa, niebla;
         Color32[] pixeles, pixelesDeNiebla;
@@ -35,7 +40,7 @@ namespace SP.Rts
         {
             c = controles; d = c.Director;
             fuente = SP.Presentation.FuentesBelicas.Para(0);
-            d.Aviso += Mostrar;
+            d.AvisoDeTexto += Mostrar;
             var go = new GameObject("HudRts", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
             Lienzo = go.GetComponent<Canvas>();
@@ -58,6 +63,7 @@ namespace SP.Rts
             ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nCtrl+1-9 grupo  F1 obrero libre  F2 ejercito\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa";
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
+            PanelDelMinimapa = mm as RectTransform;
             minimapa = Nodo(mm, "Imagen", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(208f, 208f));
             var raw = minimapa.gameObject.AddComponent<RawImage>();
             mapa = new Texture2D(PixelesDeMinimapa, PixelesDeMinimapa, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
@@ -71,6 +77,7 @@ namespace SP.Rts
             for (int i = 0; i < 15; i++)
             {
                 var p = Panel(go.transform, "Comando" + i, new Vector2(1f, 0f), new Vector2(-320f + (i % 3) * 126f, 254f - (i / 3) * 54f), new Vector2(122f, 50f), 0.95f);
+                panelesDeComando.Add(p as RectTransform);
                 var b = p.gameObject.AddComponent<Button>();
                 int k = i;
                 b.onClick.AddListener(() => { if (k < acciones.Count && acciones[k] != null) acciones[k](); });
@@ -102,16 +109,19 @@ namespace SP.Rts
             Boton(pausa, "REINICIAR", new Vector2(0f, -30f), () => Recargar(RtsDirector.Escena));
             Boton(pausa, "MENU PRINCIPAL", new Vector2(0f, -100f), () => Recargar("SC_MainMenu"));
             panelPausa = pausa.gameObject;
+            SP.UI.Modos.EstiloDeModo.Vestir(panelFinal, false); SP.UI.Modos.EstiloDeModo.Vestir(panelPausa, true);
 
             CrearNiebla();
             Refrescar();
         }
 
-        void OnDestroy() { if (d != null) d.Aviso -= Mostrar; }
+        void OnDestroy() { if (d != null) d.AvisoDeTexto -= Mostrar; }
 
         void Recargar(string escena)
         {
             c.Pausar(false);
+            if (SP.Red.CampanaEnRed.SoyInvitado && escena == RtsDirector.Escena) { d.Avisar(d.Vista, "La revancha la pide el anfitrion"); return; }
+            if (SP.Red.Sesion.EnRed) { SP.Core.SceneLoader.CargarDirecto(escena); return; }   // los invitados lo siguen
             SP.Core.SceneLoader.Cargar(escena);
         }
 
@@ -203,10 +213,14 @@ namespace SP.Rts
             var yo = d.Vista;
             var b = d.Bando(yo);
             int s = (int)d.Tiempo;
-            recursos.text = $"CHATARRA {b.Chatarra}     COMBUSTIBLE {b.Combustible}     CUPO {d.CupoUsado(yo)}/{d.CupoTotal(yo)}     {s / 60:00}:{s % 60:00}     {d.Mapa.Nombre}";
-            textoModo.text = c.Modo == ModoDeClic.Construir ? "Elegi donde construir: " + RtsCatalogo.De(c.Obra).Nombre + " (clic derecho cancela)"
-                : c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
-                : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "";
+            sb.Clear().Append("CHATARRA ").Num(b.Chatarra).Append("     COMBUSTIBLE ").Num(b.Combustible).Append("     CUPO ").Num(d.CupoUsado(yo)).Append('/').Num(d.CupoTotal(yo))
+              .Append("     ").Num(s / 60, 2).Append(':').Num(s % 60, 2).Append("     ").Append(d.Mapa.Nombre);
+            TextoSinBasura.Poner(recursos, sb);
+            sb.Clear();
+            if (c.Modo == ModoDeClic.Construir) sb.Append("Elegi donde construir: ").Append(RtsCatalogo.De(c.Obra).Nombre).Append(" (clic derecho cancela)");
+            else sb.Append(c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
+                : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "");
+            TextoSinBasura.Poner(textoModo, sb);
             Ficha();
             Comandos();
             Barras();
@@ -216,44 +230,49 @@ namespace SP.Rts
             panelPausa.SetActive(c.Pausado);
             panelFinal.SetActive(d.Terminada);
             if (d.Terminada) textoFinal.text = TextoFinal();
+            if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
+
+        readonly StringBuilder sb = new StringBuilder(512);   // sub06: textos sin pedir memoria cada cuadro
+        static readonly System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string> nombresDeTecla = new System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string>();
+        static readonly string[] nombresDeOrden = System.Enum.GetNames(typeof(Orden));
 
         void Ficha()
         {
-            var sb = new StringBuilder();
+            sb.Clear();
             var e = c.Edificio;
             if (e != null)
             {
-                sb.Append(e.Nombre.ToUpperInvariant()).Append("   ").Append(e.Salud.Current).Append('/').Append(e.Salud.MaxHealth).Append(" HP\n").Append(e.Ficha.Ayuda).Append('\n');
-                if (!e.Listo) sb.Append("En obra ").Append(Mathf.RoundToInt(e.Avance * 100f)).Append('%');
+                sb.Append(TextoSinBasura.Mayus(e.Nombre)).Append("   ").Num(e.Salud.Current).Append('/').Num(e.Salud.MaxHealth).Append(" HP\n").Append(e.Ficha.Ayuda).Append('\n');
+                if (!e.Listo) sb.Append("En obra ").Num(Mathf.RoundToInt(e.Avance * 100f)).Append('%');
                 for (int i = 0; i < e.Cola.Count; i++)
                 {
                     var q = e.Cola[i];
                     sb.Append(i == 0 ? "Cola: " : ", ").Append(q.EsMejora ? RtsCatalogo.De(q.Mejora).Nombre : RtsCatalogo.De(q.Unidad).Nombre);
-                    if (i == 0) sb.Append(' ').Append(Mathf.RoundToInt(100f * (1f - q.Resta / q.Total))).Append('%');
+                    if (i == 0) sb.Append(' ').Num(Mathf.RoundToInt(100f * (1f - q.Resta / q.Total))).Append('%');
                 }
             }
             else if (c.Seleccion.Count == 1)
             {
                 var u = c.Seleccion[0];
-                sb.Append(u.Nombre.ToUpperInvariant()).Append("   ").Append(u.Salud.Current).Append('/').Append(u.Salud.MaxHealth).Append(" HP\nOrden: ").Append(u.Orden);
-                if (u.Tipo == TipoDeUnidad.Obrero) sb.Append("   Carga: ").Append(u.Carga);
+                sb.Append(TextoSinBasura.Mayus(u.Nombre)).Append("   ").Num(u.Salud.Current).Append('/').Num(u.Salud.MaxHealth).Append(" HP\nOrden: ").Append(nombresDeOrden[(int)u.Orden]);
+                if (u.Tipo == TipoDeUnidad.Obrero) sb.Append("   Carga: ").Num(u.Carga);
             }
             else if (c.Seleccion.Count > 1)
             {
-                sb.Append(c.Seleccion.Count).Append(" UNIDADES\n");
+                sb.Num(c.Seleccion.Count).Append(" UNIDADES\n");
                 foreach (var f in RtsCatalogo.Unidades)
                 {
                     int n = 0;
                     foreach (var u in c.Seleccion) if (u.Tipo == f.Tipo) n++;
-                    if (n > 0) sb.Append(f.Nombre).Append(" x").Append(n).Append("   ");
+                    if (n > 0) sb.Append(f.Nombre).Append(" x").Num(n).Append("   ");
                 }
             }
             else sb.Append("Selecciona con clic o arrastrando un recuadro.");
             bool linea = false;
             for (int i = 1; i <= 9; i++)
-                if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Append(i).Append("] ").Append(c.Grupos[i].Count); linea = true; }
-            ficha.text = sb.ToString();
+                if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Num(i).Append("] ").Num(c.Grupos[i].Count); linea = true; }
+            TextoSinBasura.Poner(ficha, sb);
         }
 
         void Comandos()
@@ -264,15 +283,27 @@ namespace SP.Rts
                 bool hay = i < l.Count;
                 botones[i].gameObject.SetActive(hay);
                 if (!hay) { acciones[i] = null; continue; }
-                textos[i].text = "[" + l[i].Tecla + "] " + l[i].Texto;
+                sb.Clear().Append('[').Append(nombresDeTecla.TryGetValue(l[i].Tecla, out var t) ? t : nombresDeTecla[l[i].Tecla] = l[i].Tecla.ToString()).Append("] ").Append(l[i].Texto);
+                TextoSinBasura.Poner(textos[i], sb);
                 textos[i].color = l[i].Activo ? Color.white : new Color(0.62f, 0.62f, 0.66f);
                 botones[i].GetComponent<Image>().color = l[i].Activo ? new Color(0.16f, 0.28f, 0.4f, 0.96f) : new Color(0.12f, 0.13f, 0.16f, 0.92f);
                 acciones[i] = l[i].Accion;
             }
         }
 
+        void NuevaBarra()
+        {
+            var f = Nodo(barras, "Vida", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            f.color = new Color(0f, 0f, 0f, 0.75f); f.raycastTarget = false;
+            var ll = Nodo(f.transform, "Lleno", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            ll.rectTransform.pivot = new Vector2(0f, 0.5f); ll.raycastTarget = false;
+            f.gameObject.SetActive(false);
+            vidas.Add((f, ll));
+        }
+
         void Barras()
         {
+            while (vidas.Count < 64) NuevaBarra();   // la primera vez; despues no nacen en plena pelea
             int n = 0;
             float k = 1f / Lienzo.scaleFactor;
             void Poner(RtsEntidad e, float alto, float ancho, float fraccion)
@@ -280,14 +311,7 @@ namespace SP.Rts
                 if (e.Oculta) return;
                 var p = c.Camara.WorldToScreenPoint(e.Posicion + Vector3.up * alto);
                 if (p.z <= 0f) return;
-                if (n == vidas.Count)
-                {
-                    var f = Nodo(barras, "Vida", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    f.color = new Color(0f, 0f, 0f, 0.75f); f.raycastTarget = false;
-                    var ll = Nodo(f.transform, "Lleno", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    ll.rectTransform.pivot = new Vector2(0f, 0.5f); ll.raycastTarget = false;
-                    vidas.Add((f, ll));
-                }
+                if (n == vidas.Count) NuevaBarra();
                 var (fondo, lleno) = vidas[n++];
                 fondo.gameObject.SetActive(true);
                 // En modo camara (capturas) el lienzo mide lo mismo que la textura de destino.
@@ -313,6 +337,10 @@ namespace SP.Rts
                     if (i >= 0 && j >= 0 && i < PixelesDeMinimapa && j < PixelesDeMinimapa) pixeles[j * PixelesDeMinimapa + i] = color;
         }
 
+        // El marco de la camara en el minimapa: las mismas cuatro esquinas cada vez.
+        readonly Vector3[] esquinas = new Vector3[4];
+        static readonly Vector2[] pantalla = { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+
         void Minimapa()
         {
             var niebl = d.Niebla(d.Vista);
@@ -332,8 +360,6 @@ namespace SP.Rts
             foreach (var e in d.Edificios) if (!e.Oculta) Punto(e.Posicion, (int)e.Radio, (Color32)RtsMundo.ColorDe(e.Bando));
             foreach (var u in d.Unidades) if (u.Viva && !u.Oculta) Punto(u.Posicion, u.Vehiculo != null ? 1 : 0, u.Bando == TeamId.Player ? new Color32(150, 215, 255, 255) : new Color32(255, 130, 110, 255));
             // Marco de lo que ve la camara.
-            var esquinas = new Vector3[4];
-            var pantalla = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
             for (int i = 0; i < 4; i++)
             {
                 var rayo = c.Camara.ViewportPointToRay(pantalla[i]);

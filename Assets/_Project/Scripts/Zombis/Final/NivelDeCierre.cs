@@ -18,7 +18,7 @@ namespace SP.Zombis
             foreach (var s in Supervivientes)
             {
                 var quien = s;
-                s.GetComponent<CuerpoDeSuperviviente>().Postura = (cuerpo, reloj) => Posar(cuerpo, Trabajo(quien), reloj);
+                if (s.TryGetComponent<CuerpoDeSuperviviente>(out var modelo)) modelo.Postura = (cuerpo, reloj) => Posar(cuerpo, Trabajo(quien), reloj);
             }
         }
 

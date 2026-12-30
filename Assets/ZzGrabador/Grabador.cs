@@ -23,7 +23,7 @@ using SP.Zombis;
 using SP.Zombis.Olas;
 using Debug = UnityEngine.Debug;
 
-// Solo para la copia de compilacion: -bot tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
+// Solo para la copia de compilacion: -bot menu|tutorial|n1|n2|n3|n4|n5|dominio|tipos|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
 public partial class Grabador : MonoBehaviour
 {
     int Fps = 12;
@@ -34,9 +34,9 @@ public partial class Grabador : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Arrancar()
     {
-        if (Arg("-bot") == null || FindFirstObjectByType<Grabador>() != null) return;
+        if (Arg("-bot") == null || Arg("-bot").StartsWith("vida") || FindFirstObjectByType<Grabador>() != null) return;   // [vida] esos bots tienen su grabador
         var g = new GameObject("Grabador"); DontDestroyOnLoad(g); var c = g.AddComponent<Grabador>();
-        c.modo = Arg("-bot"); c.salida = Arg("-video"); if (Arg("-tope") != null) c.tope = float.Parse(Arg("-tope"));
+        c.modo = ModoMil(Arg("-bot")); c.salida = Arg("-video"); if (Arg("-tope") != null) c.tope = float.Parse(Arg("-tope"));
     }
     string T => $"{cuadros / Fps / 60:00}:{cuadros / Fps % 60:00}";
     void Log(string s) => Debug.Log($"[BOT] {s}");
@@ -51,10 +51,11 @@ public partial class Grabador : MonoBehaviour
 
     void Start()
     {
+        if (sinGrabar) return;   // solo se usa su piloto (recorrido de la historia, GrabadorHistoria.cs)
         Application.runInBackground = true;
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
-        if (modo == "desfile") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
+        if (modo == "exhibicion") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
         Time.captureFramerate = Fps;
         logv = new StreamWriter(salida + ".log") { AutoFlush = true };
         Application.logMessageReceived += AlLog;
@@ -66,12 +67,16 @@ public partial class Grabador : MonoBehaviour
         StartCoroutine(Grabar()); StartCoroutine(Jugar());
     }
 
+    Texture2D cuadro;
     IEnumerator Grabar()
     {
         while (!fin)
         {
             yield return new WaitForEndOfFrame();
-            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            // Captura con ReadPixels a una textura RGB24 propia: con OpenGL, CaptureScreenshotAsTexture devuelve un formato que no es
+            // rgb24/argb/rgba y el video salia triplicado y rayado. (Arreglo tomado del grabador de sub21.)
+            if (cuadro == null) cuadro = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            var t = cuadro; t.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0, false);
             if (ff == null)
             {
                 var pix = t.format == TextureFormat.RGB24 ? "rgb24" : t.format == TextureFormat.ARGB32 ? "argb" : "rgba";
@@ -84,7 +89,7 @@ public partial class Grabador : MonoBehaviour
                 AudioRenderer.Render(buf);
                 var bytes = new byte[buf.Length * 4]; Buffer.BlockCopy(buf.ToArray(), 0, bytes, 0, bytes.Length); pcm.Write(bytes, 0, bytes.Length);
             }
-            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length); Destroy(t);
+            var d = t.GetRawTextureData(); ff.StandardInput.BaseStream.Write(d, 0, d.Length);
             if (++cuadros % (Fps * 30) == 0) Log("marca de tiempo del video; escena=" + SceneManager.GetActiveScene().name + EstadoTxt());
         }
     }
@@ -96,12 +101,22 @@ public partial class Grabador : MonoBehaviour
         switch (modo)
         {
             case "tutorial": return "SC_Tutorial";
+            case "mision": return SP.Campana.MisionActiva.Actual != null ? SP.Campana.MisionActiva.Actual.Mapa : SP.Campana.Libreta.Por(0).Mapa;   // con "-mision a1c1m1"
+            case "moba": return SP.Moba.JuegoMoba.Escena;
+            case "historia": return "SC_Gameplay";   // el primer capitulo que muestra; el recorrido lo hace Historia()
             case "n1": return "SC_Gameplay";
             case "n3": return "SC_Nivel3";
             case "n4": return "SC_Nivel4";
             case "n5": return "SC_Nivel5";
-            case "dominio": return "SC_Dominio"; case "desfile": case "bruma": return "SC_DominioBruma";
-            default: return "SC_Operacion";
+            case "dominio": case "tipos": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
+            case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
+            case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
+            case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
+            case "moto": case "lancha": case "artillero": return EscenaDeVehiculo(modo);   // [sub16]
+            case "rts": return SP.Rts.RtsDirector.Escena;   // [sub15]
+            case "bandera": case "cantera": return EscenaDeBandera(modo);   // [sub13]
+            case "n2": case "operacion": case "vidaani": return "SC_Operacion";   // vidaani arma su propia escena
+            default: return null;   // A09-02: un modo que no existe ya no graba la Operacion sin avisar
         }
     }
 
@@ -121,9 +136,25 @@ public partial class Grabador : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
         yield return Espera(3f);
+        if (modo == "menu") { yield return Menu(); yield return Cerrar(); yield break; }
+        if (modo == "galerias") { yield return Galerias(); yield return Cerrar(); yield break; }   // [sub22]
         var escena = EscenaDe(modo);
+        if (escena == null)
+        {
+            Log("ERROR: modo desconocido '" + modo + "': no se graba ningun nivel");
+            UnityEngine.Debug.LogError("[BOT] modo desconocido: " + modo);
+            yield return Cerrar(); yield break;
+        }
         Log("Cargando " + escena);
         if (modo.StartsWith("z")) { yield return Zombi(escena); yield return Cerrar(); yield break; }
+        if (modo == "desfile" || modo == "poligono") { yield return Bestiario(escena); yield return Cerrar(); yield break; }
+        if (modo == "vidaani") { yield return VidaAnimales(); yield return Cerrar(); yield break; }
+        if (modo == "moba") { yield return Moba(); yield return Cerrar(); yield break; }
+        if (modo == "rts") { yield return Rts(); yield return Cerrar(); yield break; }   // [sub15]
+        if (modo == "vias" || modo == "temporal") { yield return Clima(escena); yield return Cerrar(); yield break; }   // [sub12]
+        if (modo == "moto" || modo == "lancha" || modo == "artillero") { yield return Vehiculo(escena); yield return Cerrar(); yield break; }   // [sub16]
+        if (modo == "bandera" || modo == "cantera") { yield return Bandera(escena); yield return Cerrar(); yield break; }   // [sub13]
+        if (modo == "historia") { yield return Historia(); yield return Cerrar(); yield break; }
         SceneLoader.Cargar(escena);
         float l = Time.time + 120f;
         float tEnter = Time.time + 4f;
@@ -136,13 +167,13 @@ public partial class Grabador : MonoBehaviour
         }
         Log("Jugador listo: " + (PlayerInputDriver.Activo != null));
         yield return Espera(3f);
-        if (modo == "desfile") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
+        if (modo == "exhibicion") yield return Desfile(); else if (modo == "tipos") yield return Tipos(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
         yield return Cerrar();
     }
 
     IEnumerator Cerrar()
     {
-        int hasta = cuadros + Fps * (modo == "desfile" ? 1 : 8); while (cuadros < hasta) yield return null;
+        int hasta = cuadros + Fps * (modo == "exhibicion" ? 1 : 8); while (cuadros < hasta) yield return null;
         fin = true; yield return null; yield return null;
         if (ff != null) { ff.StandardInput.Close(); ff.WaitForExit(30000); }
         AudioRenderer.Stop(); pcm.Close();
@@ -275,18 +306,29 @@ public partial class Grabador : MonoBehaviour
     EntradaVirtual In => EntradaVirtual.Asegurar(gameObject);
     void Teclas(bool on, params Key[] k) { if (on) In.Apretar(k); else In.Soltar(k); }
 
-    Soldier Enemigo(Vector3 ojo, Transform yo, float alcance, out Vector3 punto)
+    // Con "firme" el blanco se elige con PunteriaDelPiloto (se sostiene el que ya se tiene); sin el, el mas cercano de este cuadro.
+    readonly System.Collections.Generic.List<PunteriaDelPiloto.Candidato> candidatos = new System.Collections.Generic.List<PunteriaDelPiloto.Candidato>(32);
+    Soldier Enemigo(Vector3 ojo, Transform yo, float alcance, out Vector3 punto, PunteriaDelPiloto firme = null, float maxDesdeYo = float.MaxValue)
     {
         Soldier mejor = null; punto = default; float md = alcance;
+        candidatos.Clear();
+        float tope = firme != null ? alcance * PunteriaDelPiloto.MargenDeAlcance : alcance;
         foreach (var a in ActorRegistry.All)
         {
             if (a == null || a.Team != TeamId.Enemy || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy) continue;
-            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(ojo, p); if (d > md) continue;
+            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(ojo, p); if (d > (firme != null ? tope : md)) continue;
+            if (Vector3.Distance(p, yo.position) > maxDesdeYo) continue;
             var desde = yo.position + Vector3.up * 0.7f;
-            if (Physics.Linecast(desde, p, out var h, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Soldier>() == null && h.collider.GetComponentInParent<Vehicle>() == null) continue;
+            bool tapado = Physics.Linecast(desde, p, out var h, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Soldier>() == null && h.collider.GetComponentInParent<Vehicle>() == null;
+            if (firme != null) { candidatos.Add(new PunteriaDelPiloto.Candidato(a.Id, d, !tapado)); continue; }
+            if (tapado) continue;
             md = d; mejor = a; punto = p;
         }
-        return mejor;
+        if (firme == null) return mejor;
+        int id = firme.Elegir(candidatos, alcance, Time.deltaTime);
+        if (id == PunteriaDelPiloto.Nadie) return null;
+        foreach (var a in ActorRegistry.All) if (a != null && a.Id == id) { punto = a.transform.position + Vector3.up * 0.3f; return a; }
+        firme.Soltar(); return null;
     }
 
     bool Objetivo(out Vector3 g)
@@ -347,6 +389,8 @@ public partial class Grabador : MonoBehaviour
 
     void Forzar()
     {
+        // Sin grabar (prueba de la campana) no se fuerza ninguna fase: el piloto abandona y queda anotado donde.
+        if (sinGrabar) { trabadoEn = Clave(); tope = 0; return; }
         var gn = GuiaDeNivel.Actual;
         if (gn != null) { Log($"SALTADO: no pude completar {gn.Clave}; paso a la siguiente fase"); gn.ForzarSiguiente(); return; }
         var o = OperacionDirector.Instancia;
@@ -364,26 +408,38 @@ public partial class Grabador : MonoBehaviour
 
     IEnumerator Nivel()
     {
-        ModoDios.VelocidadActiva = false; ModoDios.Poner(true); EntradaVirtual.IgnorarHumano = true;
-        Log("Modo dios ACTIVADO para el piloto automatico");
+        // -sindios: la misma partida sin modo dios, para medir hasta donde llega el piloto (A09-03).
+        bool sinDios = Array.IndexOf(Environment.GetCommandLineArgs(), "-sindios") >= 0;
+        ModoDios.VelocidadActiva = false; ModoDios.Poner(!sinDios); EntradaVirtual.IgnorarHumano = true;
+        Log(sinDios ? "SIN modo dios: el piloto puede caer" : "Modo dios ACTIVADO para el piloto automatico");
+        float tEstadoEscuadra = 0f, tTajo = 0f; bool llamada = false, sigiloContado = false;
         var path = new NavMeshPath(); float inicio = Time.time, tClave = Time.time, tAvance = Time.time, tE = 0, tPath = 0, tSkip = 0; string clave = "";
         Vector3 ultima = default; int esquina = 1, trabas = 0;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
+        int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
+        // Punteria firme (PunteriaDelPiloto) y su medida: un "vaiven" es la camara girando mas de 8 grados para un lado y, al cuadro
+        // siguiente, mas de 8 para el otro. Queda en el log del clip.
+        var punteria = new PunteriaDelPiloto(); int vaivenes = 0; float rumboAntes = float.NaN, giroAntes = 0f;
         while (!Terminado() && Time.time - inicio < tope && (cuadros - cuadroInicio) / Fps < tope)
         {
             yield return null;
+            { var camV = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Rig != null ? PlayerInputDriver.Activo.Rig.Cam : null;
+              if (camV != null) { float rumbo = camV.transform.eulerAngles.y; if (!float.IsNaN(rumboAntes)) { float giro = Mathf.DeltaAngle(rumboAntes, rumbo); if (PunteriaDelPiloto.EsVaiven(giroAntes, giro)) vaivenes++; giroAntes = giro; } rumboAntes = rumbo; } }
             if (Time.time > tSkip) { tSkip = Time.time + 2.5f; In.Apretar(Key.Enter); yield return null; In.Soltar(Key.Enter); }
             var drv = PlayerInputDriver.Activo; if (drv == null || drv.Brain == null || drv.Brain.Current == null || drv.Rig == null) continue;
             var yo = drv.Brain.Current; var cam = drv.Rig.Cam.transform;
             // Modo dios corre x4 (34 m/s, 2,8 m por cuadro): el piloto se salia de las rampas de N5 y nunca llegaba a la cima.
-            if (GuiaDeNivel.Actual != null && frenados.Add(yo)) yo.Motor.FactorDeClase /= ModoDios.FactorDeCarreraDelModoDios;
+            if (!sinDios && GuiaDeNivel.Actual != null && frenados.Add(yo)) yo.Motor.FactorDeClase /= ModoDios.FactorDeCarreraDelModoDios;
             if (Clave() != clave) { clave = Clave(); tClave = Time.time; trabas = 0; Log("Objetivo nuevo: " + clave); }
             float limite = clave.StartsWith("Resistir") || clave.StartsWith("Huir") || GuiaDeNivel.Actual != null ? 240f : 150f;
             if (Time.time - tClave > limite) { Teclas(false, Key.W, Key.LeftShift, Key.E); Forzar(); tClave = Time.time; clave = Clave(); continue; }
 
             bool enVehiculo = drv.Vehicle != null && drv.CurrentSeat.HasValue;
-            var enemigo = Enemigo(cam.position, enVehiculo ? drv.Vehicle.transform : yo.transform, enVehiculo ? 90f : 45f, out var blanco);
+            // -sindios raciona las balas: no se elige a nadie a mas de 30 m (antes se elegia y despues se descartaba, y con el
+            // blanco sostenido eso dejaba al piloto mirando a uno lejano sin tirarle).
+            bool raciona = sinDios && !enVehiculo && yo.Weapon != null && yo.Weapon.UsaReservas && yo.Weapon.Loadout.Count > 0;
+            var enemigo = Enemigo(cam.position, enVehiculo ? drv.Vehicle.transform : yo.transform, enVehiculo ? 90f : 45f, out var blanco, punteria, raciona ? 30f : float.MaxValue);
             if (enVehiculo && enemigo == null)
             {
                 float md = 120f;
@@ -391,6 +447,46 @@ public partial class Grabador : MonoBehaviour
                     if (v.Bando == TeamId.Enemy && v.Health != null && v.Health.IsAlive) { float d = Vector3.Distance(cam.position, v.transform.position); if (d < md) { md = d; blanco = v.transform.position + Vector3.up; enemigo = yo; } }
             }
             bool hayGol = Objetivo(out var meta);
+            // N4 en silencio (A09-06): hasta silenciar a los vigias no se tira; se les llega y se usa el cuchillo.
+            bool sigilo = clave == "N4/infiltrar" || clave == "N4/vigias";
+            var n4 = GuiaDeNivel.Actual as Nivel4_RefineriaEnLlamas;
+            // -sindios: sin municion infinita el piloto va a las cajas, como haria una persona, y no tira a mas de 30 m.
+            bool aLaCaja = false;
+            if (sinDios && !enVehiculo && yo.Weapon != null && yo.Weapon.UsaReservas && yo.Weapon.Loadout.Count > 0)
+            {
+                var principal = yo.Weapon.Loadout[0];
+                if (enemigo != null && Vector3.Distance(blanco, yo.transform.position) > 30f) enemigo = null;
+                if (yo.Weapon.ReservaDe(principal) <= 0)
+                {
+                    CajaDeSuministros caja = null; float md = 150f;
+                    foreach (var c in CajaDeSuministros.Todas) if (c != null && c.Disponible) { float d = Vector3.Distance(c.transform.position, yo.transform.position); if (d < md) { md = d; caja = c; } }
+                    if (caja != null) { aLaCaja = true; meta = caja.transform.position; hayGol = true; }
+                }
+                else if (yo.Weapon.CurrentWeaponKind != principal && Time.time > tArma) { tArma = Time.time + 3f; In.Apretar(Key.Digit1); yield return null; In.Soltar(Key.Digit1); }
+                if (CajaDeSuministros.Recogidas != cajasUsadas) { cajasUsadas = CajaDeSuministros.Recogidas; tClave = Time.time; Log($"Caja de suministros usada ({cajasUsadas}) a los {Time.time - inicio:0} s"); }
+            }
+            if (sigilo)
+            {
+                enemigo = null;
+                // La distancia se mide desde el soldado (la camara va varios metros atras).
+                var cerca = Enemigo(cam.position, yo.transform, 12f, out _);
+                if (cerca != null && Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up).magnitude <= 2.1f && Time.time > tTajo)
+                {
+                    tTajo = Time.time + 0.6f;
+                    yo.Motor.RotateYaw(Vector3.SignedAngle(Vector3.ProjectOnPlane(yo.transform.forward, Vector3.up), Vector3.ProjectOnPlane(cerca.transform.position - yo.transform.position, Vector3.up), Vector3.up));
+                    In.Apretar(Key.F); yield return null; In.Soltar(Key.F);
+                }
+            }
+            if (n4 != null && !sigiloContado && clave.StartsWith("N4/sabotear")) { sigiloContado = true; Log("N4 entrada en silencio: " + (n4.Alarma ? "NO, sono la alarma" : "SI, sin alarma")); }
+            // Con la alarma ya sonando se llama a la escuadra, que habia quedado esperando.
+            if (n4 != null && !llamada && n4.Alarma) { llamada = true; In.Apretar(Key.Y); yield return null; In.Soltar(Key.Y); }
+            if (sinDios && Time.time > tEstadoEscuadra)
+            {
+                tEstadoEscuadra = Time.time + 20f;
+                int vivos = 0, total = 0;
+                foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && s.Role != RoleType.Civilian) { total++; if (s.Health != null && s.Health.IsAlive) vivos++; }
+                Log($"Sin dios: escuadra {vivos}/{total} en {clave} a los {Time.time - inicio:0} s");
+            }
             // N3/avanzar ahora exige el blindado en la zona y el piloto no maneja: al llegar a pie, se lo acerca.
             if (hayGol && clave == "N3/avanzar" && GuiaDeNivel.Actual is Nivel3_PuenteCortado n3 && n3.blindado != null && Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude < 5f)
             { n3.blindado.transform.position = new Vector3(meta.x - 4f, n3.blindado.transform.position.y, meta.z); Physics.SyncTransforms(); Log("Blindado llevado a la zona"); }
@@ -400,9 +496,22 @@ public partial class Grabador : MonoBehaviour
             // En la mansion, estar debajo del objetivo (otro piso) no es haber llegado.
             var om = OperacionDirector.Instancia;
             if (hayGol && om != null && om.MansionActiva && Mathf.Abs(meta.y - yo.transform.position.y) > 3f) dist += Mathf.Abs(meta.y - yo.transform.position.y);
+            // -sindios: un caido cerca se revive antes que nada (sin Kes, por ejemplo, el blindado de N2 no se repara).
+            Soldier caido = null;
+            if (sinDios && !enVehiculo)
+            {
+                float md = 45f;
+                foreach (var s in ActorRegistry.All) if (s != null && s != yo && s.Team == TeamId.Player && s.Role != RoleType.Civilian && s.gameObject.activeInHierarchy && s.Health != null && !s.Health.IsAlive)
+                { float d = Vector3.Distance(s.transform.position, yo.transform.position); if (d < md) { md = d; caido = s; } }
+                if (caido != null) { meta = caido.transform.position; hayGol = true; aLaCaja = true; dist = Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude; }
+                if (caido == null && caidoAntes != null && caidoAntes.Health.IsAlive) { Log($"Revivido {caidoAntes.name} a los {Time.time - inicio:0} s"); tClave = Time.time; }
+                caidoAntes = caido;
+            }
             var mm = MisionDirector.Instancia;
             bool esperarCivil = mm != null && mm.Fase == FaseDeMision.Escapar && mm.Civil != null && Vector3.Distance(mm.Civil.transform.position, yo.transform.position) > 18f;
-            if (!enVehiculo && hayGol && dist > 2.5f && !esperarCivil && (enemigo == null || Vector3.Distance(blanco, yo.transform.position) > 22f))
+            // Pelear o caminar se decide con margen (entra a 22 m, sale a 28): en la raya de los 22 m alternaba cuadro por medio.
+            bool pelea = enemigo != null && punteria.EnCombate(Vector3.Distance(blanco, yo.transform.position));
+            if (!enVehiculo && hayGol && dist > (aLaCaja ? 1.2f : sigilo ? 1.3f : 2.5f) && (aLaCaja || !esperarCivil) && (aLaCaja || !pelea))
             {
                 if (Time.time > tPath)
                 {
@@ -422,13 +531,14 @@ public partial class Grabador : MonoBehaviour
                 if (enVehiculo) In.Mover(new Vector2(Mathf.Clamp(yaw * 4f, -60, 60), Mathf.Clamp(dp * 4f, -40, 40)));
                 // Caminando se gira el cuerpo hacia la esquina desde los pies (no desde la camara, que va corrida al hombro) y sin tope.
                 else { yo.Motor.RotateYaw(caminar ? Vector3.SignedAngle(Vector3.ProjectOnPlane(yo.transform.forward, Vector3.up), Vector3.ProjectOnPlane(mirar - yo.transform.position, Vector3.up), Vector3.up) : Mathf.Clamp(yaw, -18, 18)); drv.Rig.AddPitch(Mathf.Clamp(dp, -8, 8) * 0.5f); }
-                disparar = enemigo != null && Mathf.Abs(yaw) < 6f;
+                // Solo se tira apuntando al blanco: caminando "yaw" es hacia la esquina del camino, y antes se tiraba a la nada.
+                disparar = enemigo != null && !caminar && Mathf.Abs(yaw) < 6f;
             }
             In.BotonIzquierdo(disparar && Time.time % 2.5f < 1.9f);
             if (!enVehiculo && yo.Weapon != null && yo.Weapon.CurrentAmmo <= 0 && !yo.Weapon.IsReloading) { In.Apretar(Key.R); yield return null; In.Soltar(Key.R); }
             Teclas(caminar, Key.W, Key.LeftShift);
             // usar: [E] mantenida 4 s y soltada 1 s cuando estamos junto al objetivo
-            bool usar = hayGol && dist < 6.5f && !enVehiculo && (Time.time % 5f) < 4f;
+            bool usar = !sigilo && hayGol && dist < 6.5f && !enVehiculo && (Time.time % 5f) < 4f;
             // Objetivo de otro rol (la carga solo la pone el Asalto): como un jugador, se manda al que puede ([Q] sobre el objeto).
             var ajeno = enVehiculo ? null : OrdenableAjeno(yo);
             if (ajeno != null)
@@ -442,6 +552,7 @@ public partial class Grabador : MonoBehaviour
                     if (ok && mandado != clave) { mandado = clave; tClave = Time.time; }
                 }
             }
+            if (caido != null) usar = dist < 1.6f;   // [E] sostenida sin soltar hasta que se levanta
             Teclas(usar, Key.E);
 
             if (!caminar) { tAvance = Time.time; ultima = yo.transform.position; }
@@ -456,6 +567,14 @@ public partial class Grabador : MonoBehaviour
             }
         }
         In.SoltarTodo(); EntradaVirtual.IgnorarHumano = false;
+        Log($"Punteria: {punteria.Tomas} blancos tomados, {punteria.Cambios} cambios entre blancos vivos y {vaivenes} vaivenes de camara en {cuadros - cuadroInicio} cuadros");
         Log($"Nivel terminado: {Clave()} terminado={Terminado()}");
+        if (sinDios)
+        {
+            var gn = GuiaDeNivel.Actual as DirectorDeNivelBase; var md = MisionDirector.Instancia;
+            string res = gn != null ? (gn.Victoria ? "VICTORIA" : gn.Terminado ? "DERROTA (" + gn.MotivoDeDerrota + ")" : "sin terminar al tope")
+                : md != null ? (md.Fase == FaseDeMision.Victoria ? "VICTORIA" : md.Fase == FaseDeMision.Derrota ? "DERROTA" : "sin terminar al tope") : "?";
+            Log($"RESULTADO SIN DIOS: {res}; fase {Clave()}; {Time.time - inicio:0} s de juego");
+        }
     }
 }

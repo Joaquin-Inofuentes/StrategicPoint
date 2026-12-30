@@ -9,7 +9,7 @@ namespace SP.Zombis
 
     // Cargar entre dos: cada punta la toma una persona ([Usar] sostenido); el bulto va en el medio de los dos. Con las manos ocupadas no
     // se dispara y se camina despacio. [Empujar] suelta; si se separan demasiado o uno cae, se cae el bulto.
-    public sealed class PuzleCargarDeADos : Puzle
+    public sealed partial class PuzleCargarDeADos : Puzle
     {
         public const float SeparacionMaxima = 3.6f, AlturaDelBulto = 0.75f, RadioDeEntrega = 3f, SegundosDeTomar = 0.4f;
         public readonly Transform Bulto, Destino;
@@ -28,7 +28,7 @@ namespace SP.Zombis
         public int Portadores => puntas.Count;
         public bool Lleva(SupervivienteZombi s) => puntas.Contains(s);
         public override string Pista => "uno en cada punta, caminen juntos hasta la marca amarilla";
-        public override string Estado => Resuelto ? "" : puntas.Count == 0 ? "(tomalo de una punta)" : puntas.Count == 1 ? "(falta la otra punta)" : $"(a {Mathf.RoundToInt(Plano(Bulto.position, Destino.position))} m)";
+        public override string Estado => Resuelto ? "" : puntas.Count == 0 ? "(tomalo de una punta)" : puntas.Count == 1 ? "(falta la otra punta)" : $"(a {Mathf.RoundToInt(Plano(new EstadoDeRed.Punto(Bulto.position).Valor, Destino.position))} m)";
 
         public override void Usables(List<Usable> lista, Func<bool> activo) => lista.Add(new Usable
         {
@@ -79,19 +79,6 @@ namespace SP.Zombis
             Resolver();
         }
 
-        // Primer companero en pie que no es el lider (el que toma la otra punta).
-        static SupervivienteZombi Companero(SupervivienteZombi lider, IReadOnlyList<SupervivienteZombi> equipo)
-        {
-            foreach (var s in equipo) if (s != lider && s.EnPie) return s;
-            return null;
-        }
-
-        static SupervivienteZombi Primero(IReadOnlyList<SupervivienteZombi> equipo)
-        {
-            foreach (var s in equipo) if (s.EnPie) return s;
-            return null;
-        }
-
         public override bool ParaElLider(SupervivienteZombi lider, out PasoDeBot paso)
         {
             paso = default;
@@ -110,9 +97,9 @@ namespace SP.Zombis
         public override bool ParaAyudante(SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, out PasoDeBot paso)
         {
             paso = default;
-            var lider = Primero(equipo);
+            var lider = PrimeroEnPie(equipo);
             if (Resuelto || lider == null) return false;
-            var otro = Lleva(quien) ? quien : puntas.Count == 0 || (puntas.Count == 1 && puntas[0] == lider) ? Companero(lider, equipo) : null;
+            var otro = Lleva(quien) ? quien : puntas.Count == 0 || (puntas.Count == 1 && (puntas[0] == lider || EsDeOtraPersona(puntas[0]))) ? Ayudante(lider, equipo) : null;
             if (quien != otro) return false;
             if (!Lleva(quien)) { paso = new PasoDeBot { Destino = Bulto.position + new Vector3(0f, 0f, 1f), Mira = Bulto.position, Radio = 0.8f, Usar = true, Sostener = true }; return true; }
             if (puntas.Count < 2) { paso = new PasoDeBot { Destino = quien.transform.position, Mira = Bulto.position, Radio = 0.5f }; return true; }
@@ -135,7 +122,7 @@ namespace SP.Zombis
 
     // Cambio de via: las palancas estan en la cabina y la posicion correcta de cada cambio solo se ve parado junto a su poste, abajo.
     // Lo que ve uno queda anotado en pantalla para todos. Con los tres bien, la palanca de la cabina autoriza el paso.
-    public sealed class PuzleCambioDeVia : Puzle
+    public sealed partial class PuzleCambioDeVia : Puzle
     {
         public const float RadioDeVista = 2.6f, RadioDeCabina = 7f, SegundosDeCambio = 0.6f;
         public readonly bool[] Solucion, Puesta, Visto;
@@ -231,14 +218,8 @@ namespace SP.Zombis
         {
             paso = default;
             if (Resuelto) return false;
-            SupervivienteZombi lider = null, ayudante = null;
-            foreach (var s in equipo)
-            {
-                if (!s.EnPie) continue;
-                if (lider == null) lider = s;
-                else if (ayudante == null) { ayudante = s; break; }
-            }
-            if (quien != ayudante) return false;
+            var lider = PrimeroEnPie(equipo);
+            if (lider == null || quien != Ayudante(lider, equipo)) return false;
             bool liderEnCabina = Plano(lider.transform.position, Palancas[1].position) <= RadioDeCabina;
             int sinVer = SinVer(), mal = Mal();
             if (liderEnCabina)
@@ -269,7 +250,7 @@ namespace SP.Zombis
 
     // Montacargas por turnos: entran dos en la jaula y otro mueve el torno. Primero el torno de abajo; despues el de arriba sube al resto.
     // Si queda uno solo con vida, el torno lo sube a el.
-    public sealed class PuzleMontacargas : Puzle
+    public sealed partial class PuzleMontacargas : Puzle
     {
         public const float RadioDeJaula = 1.8f, SegundosDeTorno = 4.5f, AltoDeArriba = 2.5f;
         public const int Capacidad = 2;
@@ -431,7 +412,7 @@ namespace SP.Zombis
     }
 
     // Carrera contra el derrumbe: hay que llegar a la meta antes de que el techo se venga abajo; despues cada segundo lastima.
-    public sealed class PuzleCarrera : Puzle
+    public sealed partial class PuzleCarrera : Puzle
     {
         public const float RadioDeMeta = 4f, SegundosEntreGolpes = 1f;
         public const int DanoPorGolpe = 7;

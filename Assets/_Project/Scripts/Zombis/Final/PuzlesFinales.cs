@@ -6,7 +6,7 @@ using SP.Red;
 namespace SP.Zombis
 {
     // Cadena de antenas: cada plato gira de a 45 grados y tiene que apuntar a la siguiente; la ultima, a la luz de la represa.
-    public sealed class PuzleAntenas : Puzle
+    public sealed partial class PuzleAntenas : Puzle
     {
         public readonly int[] Solucion, Puesta;
         readonly Transform[] mandos;
@@ -80,7 +80,7 @@ namespace SP.Zombis
     }
 
     // El jefe de la estacion: se abren los hidrantes cuando El Mojon pasa cerca, y mojado las balas le entran.
-    public sealed class PuzleJefe : Puzle
+    public sealed partial class PuzleJefe : Puzle
     {
         public const float SegundosDeChorro = 4f, SegundosDeRecarga = 9f, AlcanceDelChorro = 11f, SegundosMojado = 8f;
         readonly Transform[] hidrantes;
@@ -178,7 +178,7 @@ namespace SP.Zombis
 
     // Relevo en la represa: uno bombea para sostener la presion, otro gira la traba mientras la aguja este en verde y al final se baja la
     // palanca del mando. Bombear y girar se hacen manteniendo [Usar].
-    public sealed class PuzleRelevo : Puzle
+    public sealed partial class PuzleRelevo : Puzle
     {
         public const float Alcance = 1.8f, PorSegundo = 0.16f, Fuga = 0.025f, Verde = 0.45f, SegundosDeTraba = 16f;
         readonly Transform bomba, rueda;
@@ -254,19 +254,13 @@ namespace SP.Zombis
             return true;
         }
 
-        // Un solo ayudante: el primer bot en pie despues del lider. Cubre el puesto que el otro no esta atendiendo.
+        // Un solo ayudante. Cubre el puesto que el otro no esta atendiendo.
         public override bool ParaAyudante(SupervivienteZombi quien, IReadOnlyList<SupervivienteZombi> equipo, out PasoDeBot paso)
         {
             paso = default;
             if (Resuelto) return false;
-            SupervivienteZombi lider = null, ayudante = null;
-            foreach (var s in equipo)
-            {
-                if (!s.EnPie) continue;
-                if (lider == null) lider = s;
-                else { ayudante = s; break; }
-            }
-            if (quien != ayudante) return false;
+            var lider = PrimeroEnPie(equipo);
+            if (lider == null || quien != Ayudante(lider, equipo)) return false;
             bool liderEnLaBomba = Plano(lider.transform.position, bomba.position) <= Alcance && Traba < 1f;
             paso = PasoDeBot.Frente(liderEnLaBomba ? rueda : bomba, true);
             return true;

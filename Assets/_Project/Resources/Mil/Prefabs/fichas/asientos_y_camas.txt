@@ -1,0 +1,11 @@
+@clase=Desplegable
+asientos_y_camas-01|1401|E:tipo=catre;mochila=1;accion=descansar;estados=2;efecto=curar_zona|D:texto=Descansar;radio=1;cantidad=3|C:paleta=Oliva;nombre=Catre de soldado|cama
+asientos_y_camas-02|1402|E:tipo=litera;accion=dormir;estados=2;efecto=curar_zona|D:texto=Dormir;radio=2;cantidad=5|C:paleta=MetalOscuro;nombre=Litera de cuartel|cama
+asientos_y_camas-03|1403|E:tipo=camilla;accion=atender;estados=2;efecto=vida|D:texto=Atender_herido;cantidad=30;usos=2;rol=Medic|C:paleta=Arena;nombre=Camilla de rescate|camilla,medica
+asientos_y_camas-04|1404|E:tipo=rodante;suero=1;accion=estabilizar;estados=2;efecto=vida|D:texto=Estabilizar;cantidad=50;usos=3;rol=Medic|C:paleta=Verde;nombre=Camilla de quirofano|camilla,medica
+asientos_y_camas-05|1405|E:tipo=banco;respaldo=1;accion=sentarse;estados=2;efecto=ninguno|D:texto=Sentarse|C:paleta=Madera;nombre=Banco de guardia|banco
+asientos_y_camas-06|1406|E:tipo=director;mesita=1;accion=sentarse;estados=2;efecto=ninguno|D:texto=Sentarse|C:paleta=Azul;nombre=Silla del comandante|silla
+asientos_y_camas-07|1407|E:tipo=hamaca;accion=mecerse;estados=2;efecto=curar_zona|D:texto=Recostarse;radio=1;cantidad=2|C:paleta=Naranja;nombre=Hamaca de la retaguardia|hamaca
+asientos_y_camas-08|1408|E:tipo=saco;accion=echarse;estados=2;efecto=curar_zona|D:texto=Echarse;radio=1;cantidad=2|C:paleta=Azul;nombre=Bolsa de dormir|saco
+asientos_y_camas-09|1409|E:tipo=sillon;accion=sentarse;estados=2;efecto=ninguno|D:texto=Sentarse|C:paleta=Rojo;nombre=Sillon rescatado|sillon
+asientos_y_camas-10|1410|E:tipo=articulada;suero=1;accion=reposar;estados=2;efecto=vida|D:texto=Reposar;cantidad=60;usos=4;rol=Medic|C:paleta=Gris;nombre=Cama de enfermeria|cama,medica

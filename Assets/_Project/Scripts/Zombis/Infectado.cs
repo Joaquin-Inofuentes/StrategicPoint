@@ -8,8 +8,7 @@ namespace SP.Zombis
 {
     // Infectado comun ("Salado"), liviano: sin Soldier, sin cobertura ni tactica. Persigue al superviviente vivo mas cercano por el NavMesh y
     // lo golpea con un aviso previo. La logica (Paso) la corre solo quien tiene la autoridad; la animacion (Update) es de cada maquina.
-    [RequireComponent(typeof(Health))]
-    public class Infectado : MonoBehaviour
+    public partial class Infectado : MonoBehaviour
     {
         public const int PrimerId = 1000000;   // fuera del rango de Soldier.Id
         public const int VidaMaxima = 60, Dano = 8;
@@ -22,6 +21,7 @@ namespace SP.Zombis
         public Health Salud { get; private set; }
         public virtual int VidaInicial => VidaMaxima;
         public virtual float Rapidez => Velocidad;
+        public virtual float AlturaDeBlanco => 1.15f;               // adonde apuntan los bots, sobre los pies
         public virtual bool Ignorable => Velado > 0f;                 // los bots lo esquivan (no le disparan)
         public virtual int Mitigar(int dano, Vector3 desde) => Resguardo > 0f ? Mathf.Max(1, dano / 2) : dano;  // blindajes
         // Auras del bestiario (segundos que quedan; las descuenta CampoDePeligros): apuro, resguardo y vela.
@@ -30,8 +30,11 @@ namespace SP.Zombis
         public bool Alerta = true;
         public float DistanciaDeDespertar = 12f;
         public float Fuerza = 1f, Prisa = 1f;   // equilibrio del capitulo
-        public int Id { get; private set; }
+        public int Id { get => Anfitrion != null ? Anfitrion.Id : id; private set => id = value; }
+        int id;
+        public int Numero => id - PrimerId;   // el mismo en todas las maquinas
         public float Muerto { get; private set; }   // segundos desde que murio
+        public void Renumerar(int indice) => Id = PrimerId + indice;   // al reusar uno retirado
 
         protected float Reloj => reloj;
         protected NavMeshPath camino;
@@ -49,11 +52,13 @@ namespace SP.Zombis
             go.transform.SetParent(padre, false);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 0.9f, 0f); col.height = 1.8f; col.radius = 0.3f;
+            if (!ComoSoldados) go.AddComponent<Health>();
             var i = go.AddComponent<T>();
             i.Salud = go.GetComponent<Health>();
             i.Id = PrimerId + indice;
             i.camino = new NavMeshPath();
             i.ArmarModelo(indice);
+            if (ComoSoldados) i.Encarnar(nombre);
             go.SetActive(false);
             return i;
         }
@@ -64,15 +69,22 @@ namespace SP.Zombis
             modelo = KitDeEnemigo.Nodo(transform, "Modelo", Vector3.zero);
             var piel = KitDeEnemigo.Material("salado_piel", new Color(0.55f, 0.60f, 0.52f), 0.2f);
             var ropa = KitDeEnemigo.Material("salado_ropa", indice % 3 == 0 ? new Color(0.24f, 0.20f, 0.19f) : new Color(0.20f, 0.23f, 0.27f), 0.1f);
+            cuerpo = ArmarCuerpo(modelo, ropa, piel, 0.36f);
+            modelo.localScale = Vector3.one * (0.94f + (indice % 5) * 0.03f);
+        }
+
+        // El cuerpo de todo infectado: encorvado y con la costra de sal. Lo comparten Sal Negra y las olas con tu escuadra.
+        public static CuerpoBipedo ArmarCuerpo(Transform modelo, Material ropa, Material piel, float ancho, float panza = 0f)
+        {
             var sal = KitDeEnemigo.Material("salado_sal", new Color(0.92f, 0.90f, 0.86f), 0.75f);
-            cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
+            var cuerpo = new CuerpoBipedo(modelo, ropa, KitDeEnemigo.Caucho, piel, piel, 0.13f);
             SiluetaZombi.Redondear(cuerpo);
-            SiluetaZombi.Persona(cuerpo, 0.36f, ropa, piel);
+            SiluetaZombi.Persona(cuerpo, ancho, ropa, piel, panza);
             var cristal = MallaProcedural.TroncoDeCono(0.07f, 0.005f, 0.24f, 5);
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra1", cristal, sal, new Vector3(0.1f, 0.5f, -0.14f), new Vector3(-60f, 0f, -20f));
             KitDeEnemigo.Pieza(cuerpo.Torso, "Costra2", cristal, sal, new Vector3(-0.09f, 0.36f, -0.14f), new Vector3(-80f, 0f, 25f));
             cuerpo.Torso.localRotation = Quaternion.Euler(18f, 0f, 0f);
-            modelo.localScale = Vector3.one * (0.94f + (indice % 5) * 0.03f);
+            return cuerpo;
         }
 
         public virtual void Aparecer(Vector3 posicion)
@@ -83,7 +95,7 @@ namespace SP.Zombis
             if (Salud == null) Salud = GetComponent<Health>();
             Salud.Initialize(Id, VidaInicial);
             Alerta = true;
-            GetComponent<Collider>().enabled = true;
+            Solido(true); Alistar(true);
             Muerto = 0f; cuantas = 0; aviso = 0f; espera = 0f;
             Aceleron = Resguardo = Velado = 0f;
             proximoCalculo = (Id % 8) * CadaCuantoRecalcula / 8f;   // escalonado: no todos piden camino en el mismo cuadro
@@ -95,7 +107,7 @@ namespace SP.Zombis
         {
             Salud.Initialize(Id, vida);
             Muerto = 0f; aviso = 0f; espera = 1f; Alerta = true;
-            GetComponent<Collider>().enabled = true;
+            Solido(true);
             modelo.localRotation = Quaternion.identity; modelo.localPosition = Vector3.zero;
         }
 
@@ -115,12 +127,13 @@ namespace SP.Zombis
         public virtual void Replicar(int vida, bool alerta, float muerto, byte dato, IReadOnlyList<SupervivienteZombi> equipo)
         {
             Salud.Replicar(vida); Alerta = alerta; Muerto = muerto;
-            GetComponent<Collider>().enabled = Salud.IsAlive;
+            Solido(Salud.IsAlive);
         }
 
         public virtual void Retirar()
         {
             Vivos.Remove(this);
+            Alistar(false);
             gameObject.SetActive(false);
         }
 
@@ -128,7 +141,7 @@ namespace SP.Zombis
         {
             if (!Salud.IsAlive)
             {
-                if (Muerto == 0f) GetComponent<Collider>().enabled = false;
+                if (Muerto == 0f) Solido(false);
                 Muerto += dt;
                 return;
             }
@@ -227,6 +240,7 @@ namespace SP.Zombis
             {
                 var o = objetivos[i];
                 if (o == null || o.Salud == null || !o.Salud.IsAlive) continue;
+                if (SP.Vida.Plaga.EstadosDeVictima.Tiene(o, SP.Vida.Plaga.EstadoV.Marcado)) return o;   // [vida-zombis] la horda va por el marcado
                 float d = (o.transform.position - transform.position).sqrMagnitude;
                 if (d < mejorD) { mejorD = d; mejor = o; }
             }

@@ -1,0 +1,11 @@
+@clase=Desplegable
+fogatas_y_estufas-01|1201|E:tipo=fogata;encima=nada;banco=1;accion=apagar;estados=2;efecto=curar_zona|D:texto=Apagar_fogata;radio=3;cantidad=2|C:paleta=Gris;nombre=Fogon de ronda|fuego
+fogatas_y_estufas-02|1202|E:tipo=pira;lenera=1;accion=apagar;estados=2;efecto=luz|D:texto=Apagar_pira;radio=9|C:paleta=Gris;nombre=Pira de vigia;lejos=1.1|fuego
+fogatas_y_estufas-03|1203|E:tipo=tambor;accion=apagar;estados=2;efecto=luz|D:texto=Tapar_tambor;radio=5|C:paleta=Rojo;nombre=Tambor ardiente|fuego,tambor
+fogatas_y_estufas-04|1204|E:tipo=salamandra;encima=pava;lenera=1;accion=encender;estados=2;efecto=curar_zona|D:texto=Encender_estufa;radio=3;cantidad=3|C:paleta=MetalOscuro;nombre=Salamandra de trinchera;lejos=0.62|estufa
+fogatas_y_estufas-05|1205|E:tipo=parrilla;encima=nada;accion=encender;estados=2;efecto=vida|D:texto=Asar_raciones;cantidad=20;usos=4|C:paleta=MetalOscuro;nombre=Parrilla de cuartel|parrilla
+fogatas_y_estufas-06|1206|E:tipo=asador;accion=girar;estados=3;efecto=vida|D:texto=Girar_asador;cantidad=30;usos=3|C:paleta=Gris;nombre=Asador de campamento|asador
+fogatas_y_estufas-07|1207|E:tipo=tripode;encima=olla;accion=apagar;estados=2;efecto=curar_zona|D:texto=Servir_guiso;radio=2;cantidad=4|C:paleta=Gris;nombre=Olla del rancho|olla
+fogatas_y_estufas-08|1208|E:tipo=hornillo;encima=pava;accion=encender;estados=2;efecto=vida|D:texto=Cebar_mate;cantidad=10;usos=6|C:paleta=Verde;nombre=Calentador de mochila|hornillo
+fogatas_y_estufas-09|1209|E:tipo=kettle;pantalla=1;accion=encender;estados=2;efecto=vida|D:texto=Destapar;cantidad=25;usos=3|C:paleta=Rojo;nombre=Brasero con tapa|parrilla
+fogatas_y_estufas-10|1210|E:tipo=horno;accion=encender;estados=2;efecto=vida|D:texto=Hornear_pan;cantidad=35;usos=3|C:paleta=Naranja;nombre=Horno de barro|horno

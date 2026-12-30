@@ -1,0 +1,10 @@
+@clase=Interactuable
+bombas_y_compresores-01|401|E:tipo=centrifuga;manometros=1;accion=bombear;estados=2;efecto=senal|D:texto=Encender_bomba|C:paleta=Azul;nombre=Caracol de achique|bomba
+bombas_y_compresores-02|408|E:tipo=tanque_h;manometros=2;accion=comprimir;estados=2;efecto=senal|D:texto=Cargar_aire|C:paleta=Rojo;nombre=Fuelle rodante|compresor
+bombas_y_compresores-03|415|E:tipo=tanque_v;manometros=2;accion=presurizar;estados=3;efecto=ninguno|D:texto=Presurizar|C:paleta=Amarillo;nombre=Pulmon de pie|compresor
+bombas_y_compresores-04|422|E:tipo=manual;manometros=0;accion=bombear_a_mano;estados=2;efecto=curar_zona|D:texto=Sacar_agua;radio=2.5;cantidad=20|C:paleta=Verde;nombre=Bomba de la abuela|agua
+bombas_y_compresores-05|429|E:tipo=balancin;manometros=0;accion=extraer;estados=2;efecto=municion|D:texto=Extraer_crudo;cantidad=40|C:paleta=Naranja;nombre=Cigueña petrolera|petroleo
+bombas_y_compresores-06|436|E:tipo=motobomba;manometros=1;accion=arrancar;estados=2;efecto=senal|D:texto=Tirar_de_la_cuerda|C:paleta=Rojo;nombre=Motobomba de cuadro|portatil
+bombas_y_compresores-07|443|E:tipo=pozo;manometros=1;accion=sumergir;estados=2;efecto=curar_zona|D:texto=Bajar_bomba;radio=3|C:paleta=Azul;nombre=Pozo con tripode|agua
+bombas_y_compresores-08|450|E:tipo=remolque;manometros=2;accion=abrir_compresor;estados=3;efecto=senal|D:texto=Abrir_capota|C:paleta=Amarillo;nombre=Mula de aire|remolque
+bombas_y_compresores-09|457|E:tipo=bateria;manometros=2;accion=activar_bateria;estados=4;efecto=luz|D:texto=Activar_grupo|C:paleta=Verde;nombre=Tridente hidraulico|industrial

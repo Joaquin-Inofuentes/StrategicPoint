@@ -64,6 +64,7 @@ namespace SP.Ai
         public void IssueCoverOrder(Vector3 punto, Collider dueno)
         {
             if (!bootstrapped) Bootstrap();
+            if (SP.Red.CoopDeCampana.OrdenEnRed(self, SP.Red.CoopDeCampana.Orden.Cubrirse, punto)) return;
             // Una orden de cobertura corta el combate en curso: el soldado
             // obedece (IssueMoveOrder, en combate, solo redirige el camino).
             target = null;
@@ -145,6 +146,8 @@ namespace SP.Ai
         // -- ni sensado, ni movimiento, ni disparo -- para TODOS los AiBrain a la vez. Lo
         // prende/apaga CinematicaDeIntro.
         public static bool IAPausada;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarPausaDeIA() => IAPausada = false;   // R4: sin recarga de dominio sobreviviria entre partidas
 
         void NuevaOrden()
         {
@@ -794,7 +797,7 @@ namespace SP.Ai
                 bool alumbrado = extraPorLuz > 1f && SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Luz, s.transform.position);
                 if (extraPorLuz > 1f && !alumbrado && dist > vision * AlcanceExtendido) continue;
                 // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
-                if (equipo == TeamId.Enemy && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
+                if (Bandos.ComoRival(equipo) && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
                     && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
                 // Vegetacion alta y crater: agachado adentro cuesta mas verlo (salvo que acabe de disparar o este encima).
                 if (!alumbrado && dist > 2.5f) { float oculto = OcultacionDe(s); if (oculto < 1f && dist > vision * oculto) continue; }

@@ -238,11 +238,8 @@ namespace SP.Operacion
                 if (!CoberturaActiva || HeliBajando) yield break;
                 var pos = origen + new Vector3(Random.Range(-2.5f, 2.5f), 0f, Random.Range(-2.5f, 2.5f));
                 if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas)) pos = h.position;
-                var go = Instantiate(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(heliAterrizaje.position, pos).normalized, Vector3.up), plantillaDeRefuerzo.transform.parent);
-                go.name = $"Extraer_Ola{numero}_{i + 1}";
-                go.SetActive(true);
-                var s = go.GetComponent<Soldier>();
-                if (s == null) { Destroy(go); continue; }
+                var s = SP.Tropa.FabricaDeSoldados.Clonar(plantillaDeRefuerzo, pos, Quaternion.LookRotation(Plano(heliAterrizaje.position, pos).normalized, Vector3.up), $"Extraer_Ola{numero}_{i + 1}");
+                if (s == null) continue;
                 enemigosExtraer.Add(s);
                 ApoyoEnElPiso.Apoyar(s.transform);
                 if (s.Brain != null)

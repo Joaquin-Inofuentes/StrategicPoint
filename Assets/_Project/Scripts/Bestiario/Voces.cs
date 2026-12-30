@@ -16,6 +16,9 @@ namespace SP.Bestiario
 
         public static float Altura(FichaDeEnemigo f) => Tono[(int)f.Silueta] * (1f + 0.085f * (f.Indice % 8));
 
+        // Un arreglo de trabajo por momento (cada uno dura lo suyo): SetData copia, y sintetizar en plena ola pedia decenas de KB.
+        static readonly float[][] muestras = new float[3][];
+
         public static AudioClip Clip(FichaDeEnemigo f, int momento)
         {
             int clave = f.Indice * 3 + momento;
@@ -23,7 +26,7 @@ namespace SP.Bestiario
             int s = (int)f.Silueta;
             float base_ = Altura(f), seg = momento == 0 ? 0.7f : momento == 1 ? 0.55f : 0.9f;
             var azar = new System.Random(clave * 31 + 5);
-            var datos = new float[(int)(seg * Hz)];
+            var datos = muestras[momento] ?? (muestras[momento] = new float[(int)(seg * Hz)]);
             float fase = 0f, ruido = 0f;
             for (int i = 0; i < datos.Length; i++)
             {
@@ -40,9 +43,33 @@ namespace SP.Bestiario
             return cache[clave] = clip;
         }
 
+        // A02-16: las voces salen de un grupo fijo de fuentes que se turnan (PlayClipAtPoint creaba y destruia un objeto por cada voz).
+        public const int Fuentes = 16;
+        static readonly AudioSource[] fuentes = new AudioSource[Fuentes];
+        static int turno;
+
         public static void Sonar(FichaDeEnemigo f, int momento, Vector3 donde, float volumen = 0.7f)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(Clip(f, momento), donde, volumen * SonidosZombi.Volumen);
+            if (!Application.isPlaying) return;
+            int elegida = turno;
+            for (int k = 0; k < Fuentes; k++)   // una libre, si hay; si no, se pisa la mas vieja
+            {
+                int i = (turno + k) % Fuentes;
+                if (fuentes[i] == null || !fuentes[i].isPlaying) { elegida = i; break; }
+            }
+            turno = (elegida + 1) % Fuentes;
+            var s = fuentes[elegida];
+            if (s == null)
+            {
+                var go = new GameObject("VozDeBestia");
+                Object.DontDestroyOnLoad(go);
+                s = fuentes[elegida] = go.AddComponent<AudioSource>();
+                s.playOnAwake = false; s.spatialBlend = 1f;
+            }
+            s.transform.position = donde;
+            s.clip = Clip(f, momento);
+            s.volume = volumen * SonidosZombi.Volumen;
+            s.Play();
         }
     }
 }

@@ -17,6 +17,7 @@ namespace SP.Niveles
     // La derrota por escuadra caida ya la resuelve EstadoDePartida (WorldSimulationDriver): aqui solo se registra el final.
     public abstract class DirectorDeNivelBase : MonoBehaviour, IGuiaDeNivel
     {
+        public const float AlfaDeFondoDeVictoria = 0.55f;
         // Las asigna el plano (Editor) al cerrar la escena.
         public GameObject prefabEnemigo;
         public Transform raizMarcadores;
@@ -51,6 +52,9 @@ namespace SP.Niveles
         public string MotivoDeDerrota { get; private set; }
         public int CantidadDeFases => fases.Count;
 
+        // Numero de la fase con esa clave (-1 si no existe; antes de Iniciar no hay fases).
+        public int IndiceDeFase(string clave) => fases.FindIndex(f => f.clave == clave);
+
         protected abstract string ClaveDeNivel { get; }
         protected abstract int IdDeProgreso { get; }
         protected abstract void DefinirFases();
@@ -62,7 +66,8 @@ namespace SP.Niveles
 
         public string Clave => ClaveDeNivel + "/" + (FaseActual != null ? FaseActual.clave : Terminado ? (Victoria ? "victoria" : "derrota") : "?");
         public int FaseCruda => indice;
-        public string TextoObjetivo => FaseActual != null ? FaseActual.texto : "";
+        public virtual string TituloDelObjetivo => "OBJETIVO " + (FaseCruda + 1) + "/" + CantidadDeFases;
+        public virtual string TextoObjetivo => FaseActual != null ? FaseActual.texto : "";
         Fase FaseActual => indice >= 0 && indice < fases.Count ? fases[indice] : null;
 
         public Vector3 PuntoObjetivo()
@@ -84,7 +89,7 @@ namespace SP.Niveles
             Iniciar();
             if (Application.isPlaying && UsaGuiaDeNivel) NivelHud.Crear(this);
         }
-        protected virtual void Update() => Tick(Time.deltaTime);
+        protected virtual void Update() { if (!SP.Red.CampanaEnRed.SoyInvitado) Tick(Time.deltaTime); }
 
         public void Iniciar()
         {
@@ -161,6 +166,33 @@ namespace SP.Niveles
             return f;
         }
 
+        // Todo asalto cierra con un remate: la reserva que sale cuando ya parece limpio.
+        static readonly Especial[] Remate = { Especial.Ninguno, Especial.Dron, Especial.Ninguno, Especial.Fogonero, Especial.Ninguno };
+
+        // Fase de asalto: limpiar un punto de enemigos (ver Asalto). El rombo senala al que quede.
+        protected Fase FaseDeAsalto(string clave, string texto, Vector3 centro, params Especial[][] oleadas)
+        {
+            Asalto asalto = null;
+            var conRemate = new List<Especial[]>(oleadas) { Remate }.ToArray();
+            var f = AgregarFase(clave, texto, () => asalto != null ? asalto.Punto : centro, _ =>
+            {
+                if (asalto == null) return false;
+                asalto.Tick();
+                return asalto.Completo;
+            });
+            f.alEntrar = () => asalto = new Asalto("Enemigo_" + clave, centro, conRemate,
+                (nombre, pos) => CrearEnemigo(nombre, pos, 180f, 160, centro), PosicionDelJugador);
+            f.alForzar = () => { };
+            return f;
+        }
+
+        static Vector3? PosicionDelJugador()
+        {
+            var d = PlayerInputDriver.Activo;
+            var yo = d != null && d.Brain != null ? d.Brain.Current : null;
+            return yo != null ? yo.transform.position : (Vector3?)null;
+        }
+
         // Fase tipica: un soldado propio vivo llega a la zona.
         protected Fase FaseLlegar(string clave, string texto, ZonaDeObjetivo zona)
             => AgregarFase(clave, texto, () => zona != null ? zona.transform.position : transform.position, _ => zona != null && zona.HayAliado);
@@ -174,6 +206,7 @@ namespace SP.Niveles
 
             Reloj += dt;
             AccionEnPantalla = false;
+            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             if (UsaCaza) CazaDeEnemigos.Tick(dt);
             var f = FaseActual;
             if (f == null) return;
@@ -192,6 +225,12 @@ namespace SP.Niveles
             FaseActual?.alForzar?.Invoke();
             Avanzar();
         }
+
+        // Cliente en red: pasa de fase sin completar nada (el mundo llega replicado).
+        protected void SiguienteSinEfectos() => Avanzar();
+
+        // Lo que agrega el nivel a la pantalla de resultado (null = nada).
+        protected virtual string NotaDeVictoria => null;
 
         void Avanzar()
         {
@@ -220,7 +259,23 @@ namespace SP.Niveles
             Cerrar(true, null);
             PuntoDeControlDeNivel.Olvidar();
             if (Application.isPlaying) ProgresoDeNiveles.Completar(IdDeProgreso, Reloj);
-            if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowVictory();
+            // A01 (punto 12): el fondo verde liso no dejaba ver nada; queda la escena congelada detras de un velo.
+            if (NotaDeVictoria != null) GameOutcomeController.NotaDeResultado = NotaDeVictoria;
+            if (GameOutcomeController.Activo != null)
+            {
+                OcultarHud(RosterView.Activo, GameOutcomeController.Activo.transform);
+                OcultarHud(WeaponStatusView.Activo, GameOutcomeController.Activo.transform);
+                GameOutcomeController.Activo.ShowVictory(true, AlfaDeFondoDeVictoria);
+            }
+        }
+
+        // Con el velo translucido el HUD se veia detras del resultado. Si la pantalla cuelga de ese mismo objeto, no se toca.
+        static void OcultarHud(Component vista, Transform resultado)
+        {
+            if (vista == null || resultado.IsChildOf(vista.transform)) return;
+            var g = vista.GetComponent<CanvasGroup>();
+            if (g == null) g = vista.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = 0f;
         }
 
         public void Perder(string motivo, CausaDeDerrota causa = CausaDeDerrota.ObjetivoFallido)
@@ -258,25 +313,17 @@ namespace SP.Niveles
         }
 
         // Alta de un enemigo en juego (mismos numeros que MisionDirector.CrearEnemigo). Con destino, avanza hacia alli.
-        public Soldier CrearEnemigo(string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3? destino = null)
+        public Soldier CrearEnemigo(string nombre, Vector3 pos, float yaw = 180f, int vida = 180, Vector3? destino = null,
+            SP.Tropa.ClaseDeTropa clase = SP.Tropa.ClaseDeTropa.SinDefinir)
         {
-            if (prefabEnemigo == null) return null;
-            if (NavMesh.SamplePosition(pos, out var hit, 4f, NavMesh.AllAreas)) pos = hit.position;
-            var go = Instantiate(prefabEnemigo, pos + Vector3.up * 0.8f, Quaternion.Euler(0f, yaw, 0f), raizEnemigos);
-            go.name = nombre;
-            var s = go.GetComponent<Soldier>();
-            if (s == null) { Destroy(go); return null; }
-            s.Configure(nombre, TeamId.Enemy, RoleType.Enemy, vida);
-            s.Bootstrap();
-            ApoyoEnElPiso.Apoyar(go.transform);
-            if (s.Weapon != null && ProjectilePool.Activo != null) s.Weapon.SetPool(ProjectilePool.Activo);
-            Dificultad.AjustarVida(s);
-            if (s.Brain != null)
+            var s = SP.Tropa.FabricaDeSoldados.Crear(new SP.Tropa.PedidoDeSoldado
             {
-                s.Brain.ConfigurarAlcances(22f, 13f);
-                s.Brain.ReactivarNavegacion();
-                if (destino.HasValue) s.Brain.SetPatrolRoute(new[] { destino.Value, pos });
-            }
+                Prefab = prefabEnemigo, Padre = raizEnemigos, Nombre = nombre, Bando = TeamId.Enemy, Clase = clase, Rol = RoleType.Enemy, Vida = vida,
+                Punto = pos, Rumbo = Quaternion.Euler(0f, yaw, 0f), RadioDeMalla = 4f, Vision = 22f, Ataque = 13f,
+            });
+            if (s == null) return null;
+            Dificultad.AjustarVida(s);
+            if (s.Brain != null && destino.HasValue) s.Brain.SetPatrolRoute(new[] { destino.Value, pos });
             if (destino.HasValue) CazaDeEnemigos.Marcar(new[] { s });
             EnemigosCreados++;
             return s;

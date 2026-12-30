@@ -3,28 +3,50 @@ using UnityEngine;
 
 namespace SP.Moba
 {
-    // Mapa cuadrado de 150 m, simetrico: base Aurora abajo a la izquierda, base Ceniza arriba a la derecha, tres carriles, rio en la
-    // otra diagonal y selva entre carriles. La simulacion trabaja en 2D (x, y) y la vista lo pone en el plano XZ.
+    // Playa de cargas de 150 m, simetrica: base Aurora abajo a la izquierda, base Ceniza arriba a la derecha, dos carriles (norte y sur)
+    // y una via de tren en la otra diagonal que parte el mapa. La simulacion trabaja en 2D (x, y) y la vista lo pone en el plano XZ.
     public static class MapaMoba
     {
         public const float Lado = 150f, AnchoDeCarril = 11f;
-        public const int Carriles = 3;
-        public static readonly string[] NombresDeCarril = { "superior", "central", "inferior" };
+        public const int Carriles = 2, NivelesDeTorre = 2;
+        public static readonly string[] NombresDeCarril = { "norte", "sur" };
         public static readonly Vector2[] Bases = { new Vector2(14, 14), new Vector2(136, 136) };
 
         static readonly Vector2[][] rutas =
         {
             new[] { new Vector2(14, 14), new Vector2(14, 126), new Vector2(24, 136), new Vector2(136, 136) },
-            new[] { new Vector2(14, 14), new Vector2(136, 136) },
             new[] { new Vector2(14, 14), new Vector2(126, 14), new Vector2(136, 24), new Vector2(136, 136) },
         };
-        // Distancia desde la base propia de la torre exterior, la interior y la de base.
-        static readonly float[][] torres = { new[] { 88f, 55f, 22f }, new[] { 62f, 42f, 21f }, new[] { 88f, 55f, 22f } };
+        // Distancia desde la base propia de la torre exterior y la interior.
+        static readonly float[] torres = { 80f, 32f };
+        public const float MedioAnchoDeVia = 2.6f;
+        public static float LargoDeVia => Lado * 1.41421356f;
 
         public struct Circulo { public Vector2 Centro; public float Radio; }
-        public static readonly Circulo[] Muros = Cuadruplicar(new[] { (29f, 50f, 4.5f), (29f, 84f, 6f), (46f, 79f, 5f), (53f, 67f, 3f), (35f, 118f, 6f), (61f, 92f, 5f), (24f, 36f, 3f) });
+        public static readonly Circulo[] Muros = LejosDeLaVia(Cuadruplicar(new[] { (29f, 50f, 4.5f), (29f, 84f, 6f), (46f, 79f, 5f), (53f, 67f, 3f), (35f, 118f, 6f), (61f, 92f, 5f), (24f, 36f, 3f) }));
         public static readonly Vector2[] Campamentos = { new Vector2(39, 66), new Vector2(66, 39), new Vector2(111, 84), new Vector2(84, 111) };
-        public static readonly Vector2[] Colosos = { new Vector2(46, 104), new Vector2(104, 46) };
+        // Los muelles donde cada bando descarga el convoy, que sale del centro.
+        public static readonly Vector2[] Muelles = { new Vector2(62, 62), new Vector2(88, 88) };
+
+        static Circulo[] LejosDeLaVia(Circulo[] todos) => System.Array.FindAll(todos, c => DistanciaAVia(c.Centro) > c.Radio + 4f);
+
+        public static float DistanciaAVia(Vector2 p) => Mathf.Abs(p.x + p.y - Lado) * 0.70710678f;
+        public static float EnLaVia(Vector2 p) => (p.x - p.y + Lado) * 0.70710678f;             // metros desde la punta (0, Lado)
+        public static Vector2 PuntoDeVia(float s) => new Vector2(0f, Lado) + new Vector2(0.70710678f, -0.70710678f) * s;
+        public static Vector2 FueraDeLaVia(Vector2 p) => new Vector2(0.70710678f, 0.70710678f) * (p.x + p.y < Lado ? -1f : 1f);
+
+        // Donde un carril cruza las vias.
+        public static Vector2 Cruce(int carril)
+        {
+            float a = 0f, b = Largo(carril);
+            for (int i = 0; i < 24; i++)
+            {
+                float m = (a + b) * 0.5f;
+                var p = PuntoDeCarril(carril, Bando.Aurora, m);
+                if (p.x + p.y < Lado) a = m; else b = m;
+            }
+            return PuntoDeCarril(carril, Bando.Aurora, a);
+        }
 
         static Circulo[] Cuadruplicar((float x, float y, float r)[] cuarto)
         {
@@ -36,12 +58,8 @@ namespace SP.Moba
         }
 
         // Camino del carril visto por un bando (de su base a la del otro).
-        public static Vector2[] Ruta(int carril, Bando bando)
-        {
-            var r = (Vector2[])rutas[carril].Clone();
-            if (bando == Bando.Ceniza) System.Array.Reverse(r);
-            return r;
-        }
+        public static Vector2[] Ruta(int carril, Bando bando) => bando == Bando.Ceniza ? alReves[carril] : rutas[carril];   // no modificar
+        static readonly Vector2[][] alReves = System.Array.ConvertAll(rutas, r => { var i = (Vector2[])r.Clone(); System.Array.Reverse(i); return i; });
 
         public static float Largo(int carril)
         {
@@ -80,10 +98,10 @@ namespace SP.Moba
 
         public static Vector2 PosicionDeTorre(int carril, int nivel, Bando bando)
         {
-            float d = torres[carril][nivel];
+            float d = torres[nivel];
             Vector2 p = PuntoDeCarril(carril, bando, d), dir = (PuntoDeCarril(carril, bando, d + 1f) - p).normalized;
             // Espejado respecto de la diagonal del rio: visto en su sentido de marcha, cada bando corre la torre al lado contrario.
-            return p + new Vector2(-dir.y, dir.x) * (bando == Bando.Aurora ? 3f : -3f) * (carril == 2 ? -1f : 1f);
+            return p + new Vector2(-dir.y, dir.x) * (bando == Bando.Aurora ? 3f : -3f) * (carril == 1 ? -1f : 1f);
         }
 
         // ------------------------------------------------------------ caminos
@@ -133,23 +151,37 @@ namespace SP.Moba
         static Vector2 Centro(int i) => new Vector2((i % N + 0.5f) * Celda, (i / N + 0.5f) * Celda);
 
         // A* sobre la rejilla; devuelve puntos ya suavizados (sin el origen).
-        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta)
+        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta) => Camino(desde, hasta, new List<Vector2>());
+
+        // sub06: arreglos de trabajo reusados (cada ruta pedia ~0,3 MB) y la lista del heroe se vuelve a llenar.
+        // El monticulo ordena igual que el SortedSet de antes (costo y, a igualdad, indice).
+        // Uno por hilo: las pruebas juegan varias partidas a la vez.
+        sealed class Trabajo
         {
-            var salida = new List<Vector2>();
+            public readonly float[] Costo = new float[N * N];
+            public readonly int[] Padre = new int[N * N];
+            public readonly bool[] Cerrado = new bool[N * N];
+            public readonly SP.Core.NodeMinHeap Abiertos = new SP.Core.NodeMinHeap();
+            public readonly List<Vector2> Celdas = new List<Vector2>(128);
+        }
+        [System.ThreadStatic] static Trabajo trabajo;
+
+        public static List<Vector2> Camino(Vector2 desde, Vector2 hasta, List<Vector2> salida)
+        {
+            salida.Clear();
             hasta = Sacar(hasta, 1f);
             if (LineaLibre(desde, hasta)) { salida.Add(hasta); return salida; }
             if (libre == null) ArmarRejilla();
             int a = Indice(desde), b = Indice(hasta);
-            var costo = new float[N * N];
-            var padre = new int[N * N];
-            var cerrado = new bool[N * N];
+            var t = trabajo ?? (trabajo = new Trabajo());
+            var costo = t.Costo; var padre = t.Padre; var cerrado = t.Cerrado; var abiertos = t.Abiertos; var celdas = t.Celdas;
+            System.Array.Clear(cerrado, 0, cerrado.Length);
             for (int i = 0; i < costo.Length; i++) { costo[i] = float.MaxValue; padre[i] = -1; }
-            var abiertos = new SortedSet<(float f, int i)>();
-            costo[a] = 0f; abiertos.Add((0f, a));
+            abiertos.Clear();
+            costo[a] = 0f; abiertos.Push(a, 0f);
             while (abiertos.Count > 0)
             {
-                var min = abiertos.Min; abiertos.Remove(min);
-                int u = min.i;
+                int u = abiertos.Pop();
                 if (u == b) break;
                 if (cerrado[u]) continue;
                 cerrado[u] = true;
@@ -165,11 +197,11 @@ namespace SP.Moba
                         if (c >= costo[v]) continue;
                         costo[v] = c; padre[v] = u;
                         float hx = Mathf.Abs(x - b % N), hy = Mathf.Abs(y - b / N);
-                        abiertos.Add((c + Mathf.Max(hx, hy) + 0.414f * Mathf.Min(hx, hy), v));
+                        abiertos.Push(v, c + Mathf.Max(hx, hy) + 0.414f * Mathf.Min(hx, hy));
                     }
             }
             if (padre[b] < 0) { salida.Add(hasta); return salida; }
-            var celdas = new List<Vector2> { hasta };
+            celdas.Clear(); celdas.Add(hasta);
             for (int i = padre[b]; i >= 0 && i != a; i = padre[i]) celdas.Add(Centro(i));
             celdas.Reverse();
             Vector2 p = desde;

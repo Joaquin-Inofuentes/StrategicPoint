@@ -1,0 +1,64 @@
+# Linea base del porton. Rojas conocidas: clave<TAB>id<TAB>dueña<TAB>roja desde el commit. Solo entran pruebas que miden
+# un umbral del plan todavia no alcanzado, con dueña asignada. Se regenera con porton.sh <etiqueta> --guardar (respeta dueña y commit).
+# Revisada tras la auditoria A15 (hallazgo A15-05): cada roja lleva su explicacion; se distingue "no alcanzado" de "no medido".
+# Puesta al dia el 29/12 tras la auditoria A16 (A16-01): cuenta real de comprobaciones y TOT-DDA-CAMBIO, que faltaba.
+errores_cs	0
+coh_total	678
+#
+# --- Dificultad adaptativa (sub02; cerro tras cinco vueltas sin lograr verde; la adaptativa sigue APAGADA de fabrica) ---
+# TOT-DDA-CONVERGE: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio (0,45 / 1,05 / 0,45).
+coh_falla	TOT-DDA-CONVERGE	sub02	6533b43f
+# TOT-DDA-ACERCA: con las 180 partidas del cierre (f109a835) en Dominio la distancia novato-experto no se reduce (0,050 -> -0,060).
+coh_falla	TOT-DDA-ACERCA	sub02	f109a835
+# TOT-DDA-BANDA: pide 8 de 10 partidas con la vida final entre 35 y 75 % por habilidad y modo; hoy 48 de 90 (casi siempre sobra vida).
+coh_falla	TOT-DDA-BANDA	sub02	e1a0a967
+# TOT-DDA-CAMBIO: pide que al cambiar un jugador fuerte por uno flojo en la ola 6 el nivel baje de 0,4 a -0,2. Estaba verde por la unica
+# semilla que usa (100). En 20 semillas pasa 8 de 20, igual con los bots de antes que con los de blanco firme (18240cd1), con la misma media
+# final (0,00 y -0,02): la adaptativa sigue el cambio 4 de cada 10 veces. Tabla: Docs/FASE_TOTAL/dda_cambio_semillas.tsv. No se toco la prueba.
+coh_falla	TOT-DDA-CAMBIO	sub02	18240cd1
+# Ojo (A16-03): dda_campana.tsv y dda.md se midieron con los bots anteriores a 18240cd1 y no se rehicieron.
+# Nota: TOT-DDA-JUSTA salio de la lista por un cambio del calibrador (releva al caer y juega hasta 600 s), no de conducta (A15).
+#
+# --- Campana jugada por pilotos (sub17, A02-66) ---
+# TOT-HIS-CAMPANA: antes daba la campana por ganada sin jugarla; ahora exige el registro de pilotos que la juegan sin forzar fases, con
+# huella del codigo. El 29/12 se jugo cuatro veces sobre las ultimas puntas: 10, 10, 11 y 11 de 12. Lo que no se gana cambia de corrida
+# en corrida: n2/Operacion (el piloto queda trabado en Resistir, primer o segundo piso) en tres de las cuatro, y Dominio en tres de las
+# cuatro. Nunca los doce. Los pilotos de niveles ganan con la escuadra invulnerable: el registro no prueba la regla de caidos (A16-05).
+# Dos corridas mas: 10 de 12 sobre be3c3a3f (n1 y Dominio no) y 11 de 12 sobre f904c597 (n2 no; el registro versionado es este).
+# n1 no se gano por primera vez en be3c3a3f; jugado solo, 11 de 16. Dos causas: (a) defecto del juego, el civil rescatado queda parado
+# contra un objeto que la malla no conoce (4 de las 5 perdidas): corregido en MisionDirector.DestrabarCivil, prueba
+# TOT-MIS-CIVIL-TRABADO; despues 8 de 8 con n1 ganado, pero el destrabe no llego a actuar en ninguna: no esta visto jugando.
+# (b) el piloto no encuentra tiro a un Fogonero pegado a un arbol (1 perdida): el rodeo del piloto ahora se abre; sin verificar jugando.
+# La huella cambia con cada cambio de codigo: hay que volver a correr JugarCampana tras cada fusion; si no, la prueba no cuenta nada.
+coh_falla	TOT-HIS-CAMPANA	sub17	f5d58158
+#
+# --- Basura por cuadro: el tope del plan es 0 B de los sistemas nuevos (no alcanzado) ---
+# Desde f41ae561 (sub06, A13-07) se cuentan tambien Vida, Mil, Galerias, Campana y Tropa. Valores de la tabla medida en 57d5ef12.
+# RTS 53 B y bandera Rio/Cantera 42/39 B: quedaron asi tras la reserva de soldados y de vehiculos (sub27, cinco vueltas). Lo que resta,
+# linea por linea, esta al pie de Docs/FASE_TOTAL/sub/sub27.md: reencendido de la interfaz de Unity al reusar un soldado, registros con
+# nombre y textos nuevos del HUD. La dueña original (sub13/sub15) cerro; hoy es de la unificacion.
+coh_falla	TOT-REN-BANDERA-CANTERA	sub13	f80c050b
+coh_falla	TOT-REN-BANDERA-RIO	sub13	f80c050b
+coh_falla	TOT-REN-RTS	sub15	f80c050b
+# Horda 87 B; olas con bestiario 617 B y Dominio 303 B (dentro de BASURA-NUEVA) SUBIERON con la ultima entrega de la unificacion;
+# moto 6 B; el resto de BASURA-NUEVA son restos de 1 a 28 B en niveles y capitulos de Sal Negra.
+coh_falla	TOT-REN-BASURA-NUEVA	unificacion-opus	f41ae561
+coh_falla	TOT-REN-HORDA	unificacion-opus	f41ae561
+coh_falla	TOT-REN-OLAS-BESTIARIO	unificacion-opus	f41ae561
+coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
+#
+# --- Mediana de cuadro (sub06). Medidas el 29/12 sobre 2d25c99b (f3825db6, Docs/FASE_TOTAL/rendimiento.md): MEDIANA roja en 16 de 36
+# escenas (capitulos de Sal Negra +78 a +152 % no comparables; otras 9 escenas +17 a +29 %, de 0,09 a 0,19 ms, sin causa hallada) y
+# MEDIANA-VERSIONADA roja solo en nivel3 (3,88 contra 2,69 ms). Las 36 escenas cumplen p95 < 16 ms. En una maquina sin medicion fresca
+# de ese commit las dos salen como "NO VERIFICADA": eso no es verde. Falta medir la punta final (porton.sh --rendimiento). ---
+coh_falla	TOT-REN-MEDIANA	sub06	c86f4214
+coh_falla	TOT-REN-MEDIANA-VERSIONADA	sub06	f41ae561
+#
+# --- INESTABLE por tiempo de maquina ---
+# VIDA-ZOM-COSTO (armar un zombi de La Plaga, tope 3 ms de mediana) roza el tope: mide el armado en frio (2,8 a 4,3 ms segun la carga).
+# Se comprobo con dos corridas en el commit anterior y dos en el nuevo que no la causa ningun cambio. No se toca la prueba.
+# NO LISTADAS a proposito (A16-10): MIL-PRE-COSTO (tope 2 ms) y TOT-AMB-COSTO-OLEADA (tope 0,3 ms) fallaron por tiempo en las maquinas
+# de sub30 y de la auditoria (2,45 ms y 0,41 ms) y pasaron 9 de 9 en la del coordinador (1,50 a 1,94 ms): dependen de la maquina.
+# Si salen rojas, el porton las muestra como rojas no listadas; no se las tapa aca.
+coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
+tot_total	150

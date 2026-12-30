@@ -77,7 +77,7 @@ namespace SP.Niveles
             grupo.alpha = !ver ? 0f : UiDeInteraccion.Activa ? UiDeInteraccion.AlfaDelPanel : 1f;
             if (marca.gameObject.activeSelf != ver) marca.gameObject.SetActive(ver);
             if (!ver) return;
-            titulo.text = "OBJETIVO " + (director.FaseCruda + 1) + "/" + director.CantidadDeFases;
+            titulo.text = director.TituloDelObjetivo;
             detalle.text = director.TextoObjetivo;
             if (SenaleticaDeNivel.Objetivo(out var p)) marca.position = p;
         }

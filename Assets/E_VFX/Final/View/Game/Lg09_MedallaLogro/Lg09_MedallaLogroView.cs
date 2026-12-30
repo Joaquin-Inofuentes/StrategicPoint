@@ -27,6 +27,12 @@ namespace DaVinci.VFXFinal.View.Game
         private static readonly int ColorPlataId = Shader.PropertyToID("_ColorPlata");
         private static readonly int ColorOroId = Shader.PropertyToID("_ColorOro");
 
+        /// <summary>true con la pantalla de resultado puesta: la medalla va a la esquina (por fracción de pantalla, no por FOV) para no tapar la tabla.</summary>
+        public static bool Arrinconada;
+
+        public static readonly Vector2 EsquinaEnPantalla = new Vector2(0.93f, 0.91f);
+        private const float AltoEnEsquina = 0.07f;
+
         [SerializeField] private Lg09_MedallaLogroViewConfig config;
 
         [Tooltip("Objeto que se mueve con la cámara (padre de la medalla y del nombre).")]
@@ -241,7 +247,15 @@ namespace DaVinci.VFXFinal.View.Game
             Transform cam = camera.transform;
             Vector3 local = config != null ? config.CameraLocalPosition : Lg09_MedallaLogroMath.DefaultCameraLocalPosition;
             float scale = config != null ? config.CameraScale : 0.11f;
-            medalRoot.SetPositionAndRotation(cam.TransformPoint(local), cam.rotation);
+            Vector3 position = cam.TransformPoint(local);
+            if (Arrinconada)
+            {
+                position = camera.ViewportToWorldPoint(new Vector3(EsquinaEnPantalla.x, EsquinaEnPantalla.y, local.z));
+                float alto = 2f * local.z * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                scale = alto * AltoEnEsquina;
+            }
+
+            medalRoot.SetPositionAndRotation(position, cam.rotation);
             medalRoot.localScale = new Vector3(scale, scale, scale);
         }
 

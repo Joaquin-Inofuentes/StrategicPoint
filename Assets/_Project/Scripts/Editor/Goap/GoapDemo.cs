@@ -48,7 +48,7 @@ namespace SP.EditorTools
         static void Vigilar()
         {
             if (!EditorApplication.isPlaying) return;
-            Time.timeScale = 2f;
+            SP.Core.RelojDeJuego.PedirEscala(2f);
             if (Time.time > 6f + capturas * 8f && capturas < 4) Capturar(capturas++);
             if (Time.time < SegundosDePrueba) return;
             var sb = new System.Text.StringBuilder("[goap-demo] ejecuciones:");

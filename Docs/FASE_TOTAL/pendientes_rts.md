@@ -2,18 +2,21 @@
 
 Estado: modo en `Assets/_Project/Scripts/Rts/`, escena `SC_RTS`, entrada en el menu. Partidas automaticas IA contra IA con ganador en los dos mapas (VALLE PARTIDO, 337 s; CANTERA ROJA, 446 s; gana AZUL), antes de los ultimos ajustes.
 
-## Sin verificar
-- La partida automatica salio con codigo 1: en el mapa 0 fallaron "recuadro selecciona los 4 obreros (3)" y "la unidad avanza"; en el mapa 1, "los obreros entregan recursos (0)" y "la unidad avanza". Se ajusto la prueba (espera de la entrega, llegar a la meta cuenta como avanzar) y no se volvio a correr.
-- Mirar capturas nuevas tras los ajustes: rombo y anillos de vehiculos, casco y mochila de obreros, posicion de los botones de ordenes, fondo del panel del menu.
-- COH-ZOM-01 fallaba por `RtsAuto` y `RtsControles`; corregido con `RelojDeJuego`, sin re-correr. COH-RTS-01..05 en verde.
-- Suite de pruebas: no se llego a correr.
+## Verificado por sub15 (codigo final de `claude/sub15-rts`)
+- Partida automatica en los dos mapas con codigo 0; raton y teclado virtuales 33/33 en cada mapa (`-rtsentrada`).
+- Coherencia completa 263 OK, 2 fallas de la linea base (COH-AMB-06, COH-BES-12). COH-ZOM-01 y COH-RTS-01..06 en verde.
+- Suite: las mismas 4 fallas de higiene de la linea base.
+- Balance IA contra IA, 28 partidas (2 mapas x 2 semillas): NORMAL gana a FACIL 8/8, DIFICIL a NORMAL 7/8, DIFICIL a FACIL 8/8;
+  espejo NORMAL: rojo 3, azul 1. Duran de 323 s a 1800 s (tope; se decide por puntos).
 
-## Fallas de coherencia vistas que no son del RTS
-COH-AMB-06, COH-AMB-07, COH-BES-12, COH-CTF-04 (corrida `rts_coh`).
+## Sin verificar o pendiente
+- Ninguna persona lo jugo: no hay medicion de dificultad contra un jugador.
+- Espejos: no son 50/50 en una semilla dada (FACIL contra FACIL dio azul 4/4 antes del ultimo cambio de IA); con Asalto en Valle
+  Partido queda una ventaja roja en el duelo aislado.
+- Algunas partidas llegan al tope de 30 minutos (DIFICIL contra DIFICIL, o por puntos con NORMAL o FACIL).
 
 ## Como correr
 `XVFB=1 Tools/Linux/unity_cola.sh rts_auto -executeMethod SP.EditorTools.BuilderRts.Jugar -rtsauto <carpeta> -rtsmapa 0 -rtsmenu` (sin `-quit`).
 
-## Ideas sin hacer
-- Balance entre dificultades: solo se probo DIFICIL contra NORMAL y NORMAL contra NORMAL; FACIL sin probar.
-- Controles con raton y teclado reales sin probar a mano (la prueba usa la misma API).
+## A04-02 abierto
+Con la base c60403a0 el azul gana 32 de 40 espejos NORMAL con GOAP (IC95 65-90 %). Las cifras de balance de arriba son anteriores. Detalle en `sub/sub15.md`.

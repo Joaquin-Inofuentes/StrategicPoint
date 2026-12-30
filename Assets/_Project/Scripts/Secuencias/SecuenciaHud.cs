@@ -1,3 +1,4 @@
+using SP.UI;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -92,6 +93,8 @@ namespace SP.Secuencias
 
         static void Llenar(Image barra, float k, float ancho) => barra.rectTransform.sizeDelta = new Vector2(ancho * Mathf.Clamp01(k), barra.rectTransform.sizeDelta.y);
 
+        readonly System.Text.StringBuilder texto = new System.Text.StringBuilder(128);   // sub06
+
         public void Actualizar(float dt)
         {
             cartelQueda -= dt;
@@ -99,13 +102,14 @@ namespace SP.Secuencias
             golpe = Mathf.MoveTowards(golpe, 0f, dt);
             dano.color = new Color(0.7f, 0f, 0f, s.Fase == FaseDeSecuencia.Caido ? 0.55f : golpe * 0.7f);
             objetivo.text = s.Objetivo;
-            marcador.text = s.Marcador;
+            texto.Clear(); s.EscribirMarcador(texto); TextoSinBasura.Poner(marcador, texto);
             Llenar(avance, s.Avance / s.Meta, 420f);
             Llenar(vida, s.Vida / 100f, 262f);
             vida.color = s.Vida < 35f ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.35f, 0.85f, 0.4f);
-            vidaTexto.text = "VEHÍCULO " + Mathf.CeilToInt(s.Vida);
+            texto.Clear().Append("VEHICULO ").Num(Mathf.CeilToInt(s.Vida)); TextoSinBasura.Poner(vidaTexto, texto);
             bool hay = s.Escoltado >= 0f;
-            escoltaFondo.SetActive(hay); escoltaTexto.text = hay ? "CONVOY " + Mathf.CeilToInt(s.Escoltado) : "";
+            escoltaFondo.SetActive(hay);
+            texto.Clear(); if (hay) texto.Append("CONVOY ").Num(Mathf.CeilToInt(s.Escoltado)); TextoSinBasura.Poner(escoltaTexto, texto);
             if (hay) Llenar(escolta, s.Escoltado / 100f, 262f);
             Llenar(calor, s.Calor, 262f);
             calor.color = s.Recalentado ? Color.red : new Color(0.95f, 0.6f, 0.15f);
@@ -114,21 +118,24 @@ namespace SP.Secuencias
 
         public void Pausa(bool si)
         {
-            if (pausa != null) Destroy(pausa);
+            if (pausa != null) { pausa.SetActive(false); Destroy(pausa); }   // inactiva ya: el boton viejo no recibe el proximo clic
+            cartel.enabled = !si;   // el cartel quedaria debajo del titulo de la pausa
             if (!si) return;
-            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
-                ("MENÚ PRINCIPAL", () => { s.Pausar(false); s.Salir("SC_MainMenu"); }));
+            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
+                (s.Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
+                MisionDeCampana.Es(s.Id) ? ("ABANDONAR MISION", (Action)(() => s.VolverALaHistoria(false))) : ("MENU PRINCIPAL", (Action)(() => { s.Pausar(false); s.Salir("SC_MainMenu"); })));
         }
 
         public void Final()
         {
             juego.gameObject.SetActive(false);
-            string texto = $"MISIÓN CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
+            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
             int i = Array.IndexOf(Catalogo.Escenas, s.gameObject.scene.name);
             var repetir = ("REPETIR", (Action)(() => s.Salir(s.gameObject.scene.name)));
-            var menu = ("MENÚ PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
-            if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
-                final = Ventana("PanelFinal", texto, ("SIGUIENTE MISIÓN", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
+            var menu = ("MENU PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
+            if (MisionDeCampana.Es(s.Id)) final = Ventana("PanelFinal", texto, ("CONTINUAR", () => s.VolverALaHistoria(true)));
+            else if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
+                final = Ventana("PanelFinal", texto, ("SIGUIENTE MISION", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
             else final = Ventana("PanelFinal", texto, repetir, menu);
         }
 
@@ -146,6 +153,7 @@ namespace SP.Secuencias
                 img.gameObject.AddComponent<Button>().onClick.AddListener(() => accion());
                 Texto(img.rectTransform, 22, centro, Vector2.zero, new Vector2(340f, 40f), Color.white).text = botones[i].Item1;
             }
+            SP.UI.Modos.EstiloDeModo.Vestir(fondo.gameObject, nombre == "Pausa");
             return fondo.gameObject;
         }
 

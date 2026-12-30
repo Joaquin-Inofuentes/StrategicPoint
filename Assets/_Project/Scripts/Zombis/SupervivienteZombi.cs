@@ -8,15 +8,17 @@ namespace SP.Zombis
     public enum EstadoDeSuperviviente { EnPie, Caido, Muerto }
 
     // Superviviente: obedece el ComandoDeJugador de la sesion (nunca lee teclas), venga de una persona o de un bot. Disparo instantaneo,
-    // recarga, empujon, botiquin y caida: caido se puede reanimar; la tercera caida seguida mata. En el prototipo se levanta solo.
-    [RequireComponent(typeof(Health), typeof(CharacterController))]
+    // recarga, empujon, botiquin y caida: caido se puede reanimar durante 10 s, y despues muere hasta el rescate (la regla de todos los modos,
+    // ReglasDeCaida). En el prototipo se levanta solo.
+    // Con la escuadra de campana el cuerpo lo pone un Soldier (ver SupervivienteZombi.Soldado): aca quedan solo las reglas del capitulo.
+    [RequireComponent(typeof(Health))]
     public sealed partial class SupervivienteZombi : MonoBehaviour
     {
         public const int PrimerId = 2000000;
         public const float Velocidad = 5f, AlturaDeOjos = 0.6f, Cadencia = 0.12f, CadenciaCaido = 0.45f, SegundosCaido = 5f;
         public const int DanoPorTiro = 34, VidaMaxima = 100, Cargador = 30, ReservaMaxima = 240;
-        public const float SegundosDeRecarga = 1.8f, SegundosDeDesangre = 45f, SegundosDeReanimar = 4f, SegundosDeBotiquin = 2.5f, SegundosEntreEmpujones = 0.8f;
-        public const int VidaAlReanimar = 40, CaidasAntesDeMorir = 2, CuraDeBotiquin = 70;
+        public const float SegundosDeRecarga = 1.8f, SegundosDeDesangre = SP.Tropa.ReglasDeCaida.SegundosCaido, SegundosDeReanimar = 4f, SegundosDeBotiquin = 2.5f, SegundosEntreEmpujones = 0.8f;
+        public const int VidaAlReanimar = 40, CuraDeBotiquin = 70;
 
         public int Jugador = IdsDeJugador.Local;
         public string Nombre = "Ines";
@@ -24,8 +26,8 @@ namespace SP.Zombis
         public Health Salud { get; private set; }
         public EstadoDeSuperviviente Estado { get; private set; }
         public int Tiros { get; private set; }
-        public int Balas { get; private set; } = Cargador;
-        public int Reserva { get; private set; } = ReservaMaxima;
+        public int Balas { get => EsSoldado ? Cuerpo.Weapon.CurrentAmmo : balas; private set => balas = value; }
+        public int Reserva { get => EsSoldado ? ReservaDelSoldado : reserva; private set => reserva = value; }
         public int Botiquines { get; private set; }
         public int Caidas { get; private set; }
         public float Recargando { get; private set; }
@@ -44,12 +46,14 @@ namespace SP.Zombis
 
         CharacterController control;
         float enfriando, caido, empujon, vertical;
+        int balas = Cargador, reserva = ReservaMaxima;
+        int IdPropio => EsSoldado ? Cuerpo.Id : PrimerId + Jugador;
 
         public void Preparar()
         {
             Salud = GetComponent<Health>();
-            control = GetComponent<CharacterController>();
-            Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            if (!EsSoldado && !TryGetComponent(out control)) control = gameObject.AddComponent<CharacterController>();
+            Salud.Initialize(IdPropio, VidaMaxima);
             SP.Adaptativa.MedidorDeDesempeno.Anotar(this);
             Estado = EstadoDeSuperviviente.EnPie;
             Balas = Cargador; Reserva = ReservaMaxima; Botiquines = 0; Caidas = 0;
@@ -59,16 +63,19 @@ namespace SP.Zombis
         // Vuelve a estar en pie en 'posicion' (punto de control o rescate).
         public void Reponer(Vector3 posicion, int vida)
         {
+            if (EsSoldado) LevantarSoldado();
             Teletransportar(posicion);
-            Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            Salud.Initialize(IdPropio, VidaMaxima);
             if (vida < VidaMaxima) Salud.TakeDamage(VidaMaxima - vida, -1);
             Estado = EstadoDeSuperviviente.EnPie;
             Caidas = 0; AgarradoPor = null; Curando = Desangre = Reanimacion = Recargando = 0f; Cargando = false;
             Balas = Cargador; Reserva = Mathf.Max(Reserva, ReservaMaxima / 2);
+            if (EsSoldado) Pertrechar();
         }
 
         public void Teletransportar(Vector3 posicion)
         {
+            if (EsSoldado) { UbicarSoldado(posicion); return; }
             if (control == null) control = GetComponent<CharacterController>();
             control.enabled = false;
             transform.position = posicion;
@@ -85,18 +92,20 @@ namespace SP.Zombis
 
         public void Agarrado(Infectado quien) { AgarradoPor = quien; Curando = 0f; }
         public void Soltado(Infectado quien) { if (AgarradoPor == quien) AgarradoPor = null; }
-        public void Arrastrar(Vector3 delta) { if (control != null && control.enabled) control.Move(delta); }
+        public void Arrastrar(Vector3 delta) { if (EsSoldado) ArrastrarSoldado(delta); else if (control != null && control.enabled) control.Move(delta); }
 
         // Inventario con el que se llega desde el refugio anterior (guardado).
         public void Restaurar(bool botiquin, int reserva)
         {
             Botiquines = botiquin ? 1 : 0;
             Reserva = Mathf.Clamp(reserva, ReservaMaxima / 2, ReservaMaxima);
+            if (EsSoldado) Pertrechar();
         }
 
         public bool DarMunicion()
         {
             if (Reserva >= ReservaMaxima) return false;
+            if (EsSoldado) { Pertrechar(); return true; }
             Reserva = ReservaMaxima;
             return true;
         }
@@ -113,22 +122,25 @@ namespace SP.Zombis
         {
             if (Estado != EstadoDeSuperviviente.Caido) return false;
             Reanimacion += dt * 2f;   // el doble porque sin ayuda baja a la misma velocidad
+            if (EsSoldado) Cuerpo.Auxilio = SP.Tropa.ReglasDeCaida.SegundosDeAuxilio;   // el reloj comun lo espera
             if (Reanimacion < SegundosDeReanimar) return false;
-            Salud.Initialize(PrimerId + Jugador, VidaMaxima);
+            Reanimacion = 0f;
+            if (EsSoldado) { LevantarSoldado(VidaAlReanimar / (float)VidaMaxima); return true; }   // en el proximo Paso se lo ve en pie, venga de quien venga el auxilio
+            Salud.Initialize(IdPropio, VidaMaxima);
             Salud.TakeDamage(VidaMaxima - VidaAlReanimar, -1);
             Estado = EstadoDeSuperviviente.EnPie;
-            Reanimacion = 0f;
             return true;
         }
 
         public void Paso(float dt)
         {
+            if (EsSoldado) { PasoDeSoldado(dt); return; }
             if (!Salud.IsAlive)
             {
                 if (SeLevantaSolo)
                 {
                     caido += dt;
-                    if (caido >= SegundosCaido) { caido = 0f; Salud.Initialize(PrimerId + Jugador, VidaMaxima); }
+                    if (caido >= SegundosCaido) { caido = 0f; Salud.Initialize(IdPropio, VidaMaxima); }
                     return;
                 }
                 if (Estado == EstadoDeSuperviviente.EnPie) Caer();
@@ -145,6 +157,7 @@ namespace SP.Zombis
                 if (Recargando <= 0f) { int n = Mathf.Min(Cargador - Balas, Reserva); Balas += n; Reserva -= n; Recargando = 0f; }
             }
             if (!Sesion.Actual.TryComando(Jugador, out var c)) return;
+            SP.Vida.Plaga.EstadosDeVictima.Filtrar(this, ref c);   // [vida-zombis] lo que la plaga le hace al mando
             transform.rotation = Quaternion.Euler(0f, c.Rumbo, 0f);
             if (Estado == EstadoDeSuperviviente.EnPie)
             {
@@ -175,10 +188,9 @@ namespace SP.Zombis
         void Caer()
         {
             AgarradoPor = null; Curando = 0f; Recargando = 0f;
-            if (Caidas >= CaidasAntesDeMorir) { Estado = EstadoDeSuperviviente.Muerto; return; }
             Caidas++;
             Estado = EstadoDeSuperviviente.Caido;
-            Desangre = SegundosDeDesangre / Caidas;
+            Desangre = SegundosDeDesangre;   // cada caida cuenta entera, como en los demas modos
             Reanimacion = 0f;
         }
 
@@ -206,13 +218,14 @@ namespace SP.Zombis
             if (!SeLevantaSolo) Balas--;
             Vector3 ojos = transform.position + Vector3.up * (EnPie ? AlturaDeOjos : -0.2f);
             Vector3 dir = Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward;
+            dir = SP.Ambiente.Viento.DesviarTiro(ojos, dir);   // [sub12] sin peligros de ambiente no cambia nada
             // El primer golpe que no sea otro superviviente (sin fuego amigo en esta version).
-            int n = Physics.RaycastNonAlloc(ojos, dir, golpes, 80f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Vision.Golpes(ojos, dir, 80f, golpes, out var tocados);   // con mas de 24 en la linea no se pierde el mas cercano
             int mejor = -1;
             for (int i = 0; i < n; i++)
-                if (!(golpes[i].collider is CharacterController) && (mejor < 0 || golpes[i].distance < golpes[mejor].distance)) mejor = i;
+                if (!(tocados[i].collider is CharacterController) && (mejor < 0 || tocados[i].distance < tocados[mejor].distance)) mejor = i;
             if (mejor < 0) { AlDisparar?.Invoke(this, ojos, ojos + dir * 60f); return; }
-            var h = golpes[mejor];
+            var h = tocados[mejor];
             AlDisparar?.Invoke(this, ojos, h.point);
             if (h.collider.TryGetComponent<Infectado>(out var inf))
             {

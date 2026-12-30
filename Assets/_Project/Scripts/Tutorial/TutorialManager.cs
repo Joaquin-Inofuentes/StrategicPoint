@@ -483,11 +483,16 @@ namespace SP.Tutorial
                 {
                     var yo = driver.Brain.Current; if (yo == null) return;
                     var frente = FrenteDelJugador();
+                    acercarseDesde = Time.time + EsperaAntesDeAcercarse;
                     enemigoCuchillo = CrearEnemigoDePractica("Tut_Enemigo_Cuchillo", PuntoConVista(yo.transform.position, frente, 6f), yo.transform.position);
                     if (enemigoCuchillo != null) balizaCuchillo = TutorialBeacon.Crear("ENEMIGO · CUCHILLO [F]", new Color(1f, 0.3f, 0.25f), enemigoCuchillo.transform.position, enemigoCuchillo.transform, 1.2f, 12f);
                 },
-                Evaluar = () => { if (enemigoCuchillo != null && !enemigoCuchillo.Health.IsAlive && f.cuchilladaAcertada) f.enemigoApunalado = true; },
-                AlSalir = () => QuitarEnemigoDePractica(ref enemigoCuchillo, ref balizaCuchillo),
+                Evaluar = () =>
+                {
+                    AcercarEnemigoDelCuchillo();
+                    if (enemigoCuchillo != null && !enemigoCuchillo.Health.IsAlive && f.cuchilladaAcertada) f.enemigoApunalado = true;
+                },
+                AlSalir = () => { if (ui != null) ui.Compacto = false; QuitarEnemigoDePractica(ref enemigoCuchillo, ref balizaCuchillo); },
             });
 
             // 6b3 (ronda 7) -------------------------------------------
@@ -797,6 +802,7 @@ namespace SP.Tutorial
                     {
                         if (herido.Brain != null) herido.Brain.CancelOrder();
                         herido.Health.AplicarDanoDeGuion(herido.Health.MaxHealth * 3);
+                        herido.Estabilizado = true;   // el paso espera a que quien aprende lo levante, tarde lo que tarde
                         balizasAliados.Add(TutorialBeacon.Crear(herido.DisplayName.ToUpperInvariant() + " · CAIDO", new Color(1f, 0.4f, 0.4f), herido.transform.position, herido.transform, 1f, 10f));
                     }
                 },
@@ -1362,12 +1368,10 @@ namespace SP.Tutorial
             if (prefabEnemigo == null) return null;
             pos.y = 0.8f;
             var dir = miraHacia - pos; dir.y = 0f;
-            var go = Instantiate(prefabEnemigo, pos, dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity);
-            go.name = nombre;
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(prefabEnemigo, pos, dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir) : Quaternion.identity, nombre);
+            if (s == null) return null;
             PonerVidaDePractica(s);
-            var ai = go.GetComponent<AiBrain>();
+            var ai = s.GetComponent<AiBrain>();
             if (ai != null) { ai.SetPatrolWaypoints(null); ai.Stance = CombatStance.AltoElFuego; }
             return s;
         }
@@ -1376,6 +1380,24 @@ namespace SP.Tutorial
         {
             var f = driver.Rig.Cam != null ? Vector3.ProjectOnPlane(driver.Rig.Cam.transform.forward, Vector3.up).normalized : Vector3.forward;
             return f.sqrMagnitude < 0.01f ? Vector3.forward : f;
+        }
+
+        // A01 (punto 8): 40 s quietos tirando tajos al aire. A los 2 s se empuja al enemigo de practica hacia el jugador (desde ahi su
+        // IA entra en ataque y se le viene encima, sin disparar), y cuando
+        // esta cerca el panel se hace translucido para no taparlo.
+        public const float DistanciaDeAtaqueDePractica = 1.6f, DistanciaPanelCompacto = 7f, FraccionDeMarchaDePractica = 0.07f, EsperaAntesDeAcercarse = 2f;
+        float acercarseDesde;
+
+        void AcercarEnemigoDelCuchillo()
+        {
+            var yo = driver.Brain.Current;
+            bool vivo = enemigoCuchillo != null && enemigoCuchillo.Health.IsAlive;
+            float d = vivo && yo != null ? Vector3.Distance(yo.transform.position, enemigoCuchillo.transform.position) : float.MaxValue;
+            if (ui != null) ui.Compacto = d < DistanciaPanelCompacto;
+            if (!vivo || yo == null || d > 20f || driver.Rig.Mode != ControlMode.Fps) return;
+            if (Time.time < acercarseDesde) return;   // primero se lo ve quieto y se lee la consigna
+            var motor = enemigoCuchillo.GetComponent<SoldierMotor>();
+            if (motor != null) motor.MoveTowards(yo.transform.position, DistanciaDeAtaqueDePractica, Time.deltaTime * FraccionDeMarchaDePractica);
         }
 
         void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza)
@@ -1416,21 +1438,21 @@ namespace SP.Tutorial
             var negro = SP.Presentation.SafeMaterial.Create(new Color(0.08f, 0.09f, 0.1f));
 
             var baseGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            baseGO.name = "Base"; Destroy(baseGO.GetComponent<Collider>());
+            baseGO.name = "Base"; SP.Core.Decorado.SinColision(baseGO.GetComponent<Collider>());
             baseGO.transform.SetParent(raiz.transform, false);
             baseGO.transform.localPosition = new Vector3(0f, -0.25f, 0f);
             baseGO.transform.localScale = new Vector3(2.6f, 0.5f, 2.6f);
             baseGO.GetComponent<MeshRenderer>().sharedMaterial = gris;
 
             var tripode = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            tripode.name = "Tripode"; Destroy(tripode.GetComponent<Collider>());
+            tripode.name = "Tripode"; SP.Core.Decorado.SinColision(tripode.GetComponent<Collider>());
             tripode.transform.SetParent(raiz.transform, false);
             tripode.transform.localPosition = new Vector3(0f, 0.35f, 0f);
             tripode.transform.localScale = new Vector3(0.18f, 0.35f, 0.18f);
             tripode.GetComponent<MeshRenderer>().sharedMaterial = negro;
 
             var canon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            canon.name = "Canon"; Destroy(canon.GetComponent<Collider>());
+            canon.name = "Canon"; SP.Core.Decorado.SinColision(canon.GetComponent<Collider>());
             canon.transform.SetParent(raiz.transform, false);
             canon.transform.localPosition = new Vector3(0f, 0.75f, 0.55f);
             canon.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -1570,12 +1592,10 @@ namespace SP.Tutorial
         Soldier NuevoEnemigo(string nombre, Vector3 pos)
         {
             if (prefabEnemigo == null) return null;
-            var go = Instantiate(prefabEnemigo, pos, Quaternion.Euler(0f, 180f, 0f));
-            go.name = nombre;
-            go.SetActive(true);
-            var s = go.GetComponent<Soldier>();
+            var s = SP.Tropa.FabricaDeSoldados.Clonar(prefabEnemigo, pos, Quaternion.Euler(0f, 180f, 0f), nombre);
+            if (s == null) return null;
             PonerVidaDePractica(s);
-            var ai = go.GetComponent<AiBrain>();
+            var ai = s.GetComponent<AiBrain>();
             if (ai != null) ai.SetPatrolWaypoints(null);
             olaViva.Add(s);
             return s;

@@ -56,13 +56,13 @@ namespace SP.Ai
         public bool Herido => self != null && self.Health != null && self.Health.IsAlive
                               && self.Health.Current < self.Health.MaxHealth * FraccionDeHerido;
 
-        float DispersionMinima => !Humanizada ? 0f : (self.Team == TeamId.Enemy ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
+        float DispersionMinima => !Humanizada ? 0f : (Bandos.ComoRival(self.Team) ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
 
         void ArmarReaccion()
         {
             reaccionPendiente = Humanizada;
             reaccionRestante = Humanizada ? Random.Range(ReaccionMin, ReaccionMax) : 0f;
-            if (self.Team == TeamId.Enemy) reaccionRestante /= SP.Adaptativa.Adaptacion.Agresividad;
+            if (Bandos.ComoRival(self.Team)) reaccionRestante /= SP.Adaptativa.Adaptacion.Agresividad;
             rafagaRestante = 0;
             pausaRestante = 0f;
         }

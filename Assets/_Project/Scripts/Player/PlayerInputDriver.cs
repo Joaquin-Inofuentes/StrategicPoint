@@ -185,7 +185,7 @@ namespace SP.Player
                 weaponViewmodel = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 weaponViewmodel.name = "WeaponViewmodel";
                 var col = weaponViewmodel.GetComponent<Collider>();
-                if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+                if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
                 weaponViewmodel.transform.SetParent(Rig.Cam.transform, false);
                 // Un poco más lejos y más grande que el cubo del cuerpo: tan
                 // cerca de la cámara y tan fino, casi no se veía (se perdía
@@ -893,7 +893,17 @@ namespace SP.Player
         {
             if (caidoEsperandoRescate == null) return;
             if (Brain.Current != caidoEsperandoRescate) { caidoEsperandoRescate = null; return; }
-            if (!caidoEsperandoRescate.Health.IsAlive || handlingDeath) return;
+            if (handlingDeath) return;
+            if (!caidoEsperandoRescate.Health.IsAlive)
+            {
+                // Nadie llego: murio de verdad. Se sigue con el companero en pie mas cercano; sin ninguno, EstadoDePartida cierra la partida.
+                if (!caidoEsperandoRescate.Health.MuerteDefinitiva) return;
+                var sigue = OrderService.FindNearestFreeAlly(caidoEsperandoRescate.transform.position, TeamId.Player, caidoEsperandoRescate);
+                if (sigue == null) return;
+                caidoEsperandoRescate = null;
+                TryPossess(sigue);
+                return;
+            }
             var yo = caidoEsperandoRescate;
             caidoEsperandoRescate = null;
             GameLog.Line($"{yo.DisplayName} fue reanimado: vuelve a primera persona");
@@ -1035,6 +1045,17 @@ namespace SP.Player
                     float espera = 0f;
                     while (true)
                     {
+                        // Murio de verdad (10 s sin auxilio; donde se recluta, ademas el cuerpo se retiro): se sigue desde quien ya manejas o desde el mas cercano.
+                        if (deadSoldier == null || deadSoldier.Health.MuerteDefinitiva)
+                        {
+                            var sigue = Brain.Current != null && Brain.Current.Health.IsAlive ? Brain.Current
+                                : OrderService.FindNearestFreeAlly(deathPullBackGO.transform.position, TeamId.Player, null);
+                            if (sigue == null) { Rig.SetMode(ControlMode.Rts); Rig.SetRtsView(deathPullBackGO.transform.position); caidoEsperandoRescate = deadSoldier; break; }
+                            if (Brain.Current != sigue) PossessionService.Swap(Brain, sigue);
+                            Rig.SetMode(ControlMode.Fps);
+                            Rig.BeginTransition(sigue.EyeAnchor != null ? sigue.EyeAnchor : sigue.transform);
+                            break;
+                        }
                         SP.UI.RespawnPromptView.Tick();
                         // A5: un aliado libre puede estar de camino a
                         // revivirte (RescateAutomatico, pedido apenas
@@ -1741,7 +1762,7 @@ namespace SP.Player
         public bool TryRevivir(Soldier caido, bool sostenidoLoSuficiente)
         {
             if (caido == null || caido.Health == null || caido.Health.IsAlive || !sostenidoLoSuficiente) return false;
-            Reanimacion.Ejecutar(caido);   // ronda 13: camino unico (vida + cerebro + seleccion)
+            if (!Reanimacion.Ejecutar(caido)) return false;   // ronda 13: camino unico (vida + cerebro + seleccion)
             GameLog.Line($"{caido.DisplayName} fue revivido");
             return true;
         }
@@ -1771,7 +1792,7 @@ namespace SP.Player
             // Ronda 13 (T5): antes de empezar, el texto y la pista son la unica guia; mientras se mantiene [E] queda SOLO el engranaje de la mira.
             if (!KeyBindings.IsPressed(KeyBindings.Interactuar))
             {
-                SetInstructionText($"Mantener [E] para revivir a {caido.DisplayName}");
+                SetInstructionText($"Mantener [E] para revivir a {caido.DisplayName.Substring(caido.DisplayName.LastIndexOf('_') + 1)}");   // "Soldado_2_Kes" -> "Kes"
                 DetenerAnimacionDeRevivir();
                 EngranajeDeRevivir.Ocultar();
                 return;
@@ -2187,7 +2208,7 @@ namespace SP.Player
             int n = 0;
             foreach (var o in new List<Soldier>(v.Occupants))
             {
-                if (o == Brain.Current) continue;
+                if (o == Brain.Current || SP.Red.CampanaEnRed.EsDeOtroJugador(o)) continue;
                 if (v.Dismount(o)) n++;
             }
             if (panelDeTeclas != null) panelDeTeclas.Destellar("I");
@@ -2662,6 +2683,7 @@ namespace SP.Player
                 return false;
             }
             if (Brain.Current == target) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(target)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
             if (SP.Operacion.MandoTactico.BloqueaLaPosesion()) { RejectOrder("EN LA RADIO NO SE CAMBIA DE SOLDADO"); return false; }   // WP10 (#101) + feedback
             if (torretaActual != null) SalirDeTorreta();
 
@@ -2864,6 +2886,7 @@ namespace SP.Player
             // que ya pasan por "el vehiculo en el que estoy".
             if (vehicle == null) vehicle = Vehicle;
             if (vehicle == null || vehicle.Driver == null) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(vehicle.Driver)) { RejectOrder("LO MANEJA OTRO JUGADOR"); return false; }
 
             var vb = vehicle.GetComponent<VehicleBrain>();
 
@@ -3052,9 +3075,9 @@ namespace SP.Player
                     if (m != null && Demolicion.EsDemolible(m, out motivo))
                     {
                         var opciones = new List<int>();
-                        bool yoAsalto = yo != null && yo.Role == RoleType.Assault && yo.Health.IsAlive;
+                        bool yoAsalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault) && yo.Health.IsAlive;
                         bool aliadoAsalto = false;
-                        foreach (var d in DestinatariosDeOrden()) if (d.Role == RoleType.Assault) { aliadoAsalto = true; break; }
+                        foreach (var d in DestinatariosDeOrden()) if (SP.Interaction.RolRequerido.Cumple(d, RoleType.Assault)) { aliadoAsalto = true; break; }
                         if (aliadoAsalto) opciones.Add(0);
                         if (yoAsalto) opciones.Add(1);
                         if (DemoledorAsalto.HayEnCurso) opciones.Add(2);
@@ -3204,7 +3227,7 @@ namespace SP.Player
                     string motivo;
                     if (m != null && !currentSeat.HasValue && Demolicion.EsDemolible(m, out motivo))   // a bordo de un vehiculo no se demuele
                     {
-                        bool asalto = (yo != null && yo.Role == RoleType.Assault) || DestinatariosDeOrden().Exists(x => x.Role == RoleType.Assault);
+                        bool asalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault) || DestinatariosDeOrden().Exists(x => SP.Interaction.RolRequerido.Cumple(x, RoleType.Assault));
                         mostrar = true;
                         destacado = asalto;
                         // Pedido explicito: "los rombos siempre son en el
@@ -3221,7 +3244,7 @@ namespace SP.Player
                         // "MANTEN [E]" solo cerca del muro (antes salia apuntando a una pared a 100 m, donde demoler es imposible);
                         // la orden por radial al asalto de la escuadra se ofrece hasta 40 m.
                         float dMuro = yo != null ? Demolicion.DistanciaA(yo, m) : 999f;
-                        bool yoAsalto = yo != null && yo.Role == RoleType.Assault;
+                        bool yoAsalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault);
                         if (destacado && yoAsalto && !SP.Operacion.UiDeInteraccion.ObjetivoCercano && dMuro <= Demolicion.AlcanceMaximo * 2f) pista = "MANTENÉ [E] QUIETO PARA DEMOLER";
                         else if (destacado && !yoAsalto && dMuro <= 40f) pista = "[Q] MANTENER → DEMOLER";
                     }

@@ -99,7 +99,7 @@ namespace SP.Player
             {
                 if (DistanciaA(yo, m) > AlcanceMaximo * 2f) return null;
                 if (!EsDemolible(m, out string motivo)) texto = motivo;
-                else if (yo.Role != RoleType.Assault)
+                else if (!RolRequerido.Cumple(yo, RoleType.Assault))
                 {
                     // El cartel de rol lleva su propio enfriamiento.
                     RolRequerido.Avisar(yo, RoleType.Assault, "DEMOLER ESTO");
@@ -107,7 +107,7 @@ namespace SP.Player
                     return RolRequerido.UltimoTexto;
                 }
             }
-            else if (yo.Role == RoleType.Assault && ApuntaAUnMuroSinMarcador(rayoDeMira, AlcanceMaximo * 2f)) texto = MotivoIndestructible;
+            else if (RolRequerido.Cumple(yo, RoleType.Assault) && ApuntaAUnMuroSinMarcador(rayoDeMira, AlcanceMaximo * 2f)) texto = MotivoIndestructible;
             if (texto == null) return null;
             proximoAvisoE = Time.unscaledTime + 1.2f;
             Feedback.Accion(SfxKind.EmptyClick, texto, null, Feedback.Warn, aviso: true, pulso: false, volumen: 0.4f);
@@ -209,7 +209,7 @@ namespace SP.Player
         public bool IniciarComoJugador(ObstacleMarker m, out string motivo)
         {
             motivo = null;
-            if (yo == null || yo.Role != RoleType.Assault) { motivo = "SOLO EL ASALTO DEMUELE"; return false; }
+            if (!RolRequerido.Cumple(yo, RoleType.Assault)) { motivo = "SOLO EL ASALTO DEMUELE"; return false; }
             if (Demolicion.DistanciaA(yo, m) > Demolicion.AlcanceMaximo) { motivo = "ACERCATE MAS AL MURO (MAX " + Demolicion.AlcanceMaximo.ToString("0.#") + " m)"; return false; }
             objetivo = m;
             return true;
@@ -462,7 +462,7 @@ namespace SP.Player
             {
                 carga = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 carga.name = "CargaDeDemolicion";
-                Destroy(carga.GetComponent<Collider>());
+                SP.Core.Decorado.SinColision(carga.GetComponent<Collider>());
                 carga.transform.localScale = new Vector3(0.45f, 0.3f, 0.3f);
                 carga.GetComponent<MeshRenderer>().sharedMaterial = SafeMaterial.Create(new Color(0.9f, 0.1f, 0.05f));
             }

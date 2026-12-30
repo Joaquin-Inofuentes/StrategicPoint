@@ -32,7 +32,7 @@ namespace SP.Operacion
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "CoheteDeAviso";
-            var col = go.GetComponent<Collider>(); if (col != null) Destroy(col);
+            var col = go.GetComponent<Collider>(); if (col != null) SP.Core.Decorado.SinColision(col);
             go.transform.position = desde;
             go.transform.localScale = new Vector3(0.28f, 0.28f, 0.8f);
             var mr = go.GetComponent<MeshRenderer>();

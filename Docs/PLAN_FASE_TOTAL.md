@@ -208,6 +208,13 @@ Los umbrales 40 %, 35–75 % y 10 puntos son objetivos de partida; si la primera
 
 Diseño propio; del género solo se toma la estructura general (dos bases, carriles, tropas que salen solas, héroes que suben de nivel).
 
+> **Lo construido (28/12, hallazgo A02-40 cerrado; el usuario delegó la decisión: "hacé lo que veas mejor").** El modo se llama en el juego *Cruce de Vías* y cumple
+> este diseño en mapa (2 carriles y vía de tren), equipos (3 contra 3 con GOAP), relevo entre héroes, tropas, torres, Núcleo,
+> campamentos neutrales, Convoy y tren (`TOT-MOBA-*` en `S/Moba/Editor/ChecksCoherencia.Moba.cs`). Se aparta en tres puntos, que
+> se **aceptan tal como están**: hay **8 héroes** (no 6), cada uno con **4 habilidades** (no 2 más una definitiva) y el
+> nivel llega a **15** (no a 10). La **vista táctica** para ordenar "empujar carril" o "defender" **no se hizo y queda descartada
+> por ahora**. Sigue pendiente `TOT-MOBA-ORIGINAL` (revisión de nombres de héroes, habilidades y mapa contra R8).
+
 - **Mapa**: dos carriles y, entre ambos, una vía de tren en uso. El tren cruza con horario (§9) y parte el mapa en dos durante unos segundos: es la pieza que lo distingue.
 - **Equipos**: 3 contra 3. Un humano y dos compañeros con GOAP contra tres rivales con GOAP.
 - **Relevo**: el jugador puede pasar de un héroe de su equipo a otro (la posesión que ya es la identidad del juego) con enfriamiento; el héroe que deja sigue con GOAP. También puede abrir la vista táctica para ordenar "empujar carril" o "defender".
@@ -446,3 +453,18 @@ Si A10 deja bloqueantes o altos abiertos, hay A11 y las que hagan falta: diez es
 3. Confirmar: que "captura la bandera" es llevar la bandera a la base; el nombre BRECHA y su regla de relevo; la historia y los nombres de Frente de Tormenta.
 4. Aprobar o no la instalación de skills, plugins o servidores MCP de `INVESTIGACION_REPOS.md` (cambian la configuración del agente).
 5. Si habrá voces grabadas o solo subtítulos.
+
+## 19. Decisiones tomadas por delegación del usuario (28/12)
+
+El usuario respondió a las preguntas abiertas con "seguí, no me preguntes". Estas decisiones las tomaron la sesión principal y el coordinador
+en su nombre; **no son palabra del usuario y son reversibles** si él indica otra cosa.
+
+| Tema | Decisión | Hallazgo |
+|---|---|---|
+| Cuál es "la campaña" | **La Libreta** (cinco actos, 45 misiones) es la campaña. Los cinco niveles originales quedan como están, con su historia de diario y radio (§11), como niveles sueltos. | A02-65 cerrado por decisión |
+| Bestiario fuera de los modos zombi | El bestiario **queda en los modos zombi** (olas, Sal Negra opcional, polígono, desfile). No se exige anfitrión soldado ni aparición en campaña, Dominio o MOBA. | A02-10 cerrado por decisión |
+| MOBA | Se acepta lo construido (§8). | A02-40 cerrado por decisión |
+| Sal Negra | Pasa al soldado común, igual que la Horda (etapa Z4 de `Docs/UNIFICACION/ZOMBI.md`). **Pendiente de hacer.** | — |
+| Caído 10 s y muerte definitiva | Rige en **todos** los modos: La Libreta, niveles 1 a 5, Operación, Sal Negra y olas clásicas se suman a Dominio, bandera, RTS y Horda (el usuario ya lo había pedido). **HECHO** en `claude/sub30-caido-todos` (código `a8864898`), una sola cuenta (`CaidasDeTropa`) y una prueba en Play por modo. Lo medido con pilotos se sigue ganando, pero la dificultad para una persona no está medida. Detalle y límites: `Docs/FASE_TOTAL/sub/sub30.md`. | A15-01: hecho en la rama, falta la verificación sobre la unión **Reservas de la auditoría A16-06 (29/12):** "todos los modos" no incluye el MOBA, donde el héroe reaparece por diseño (`SimMoba.cs:477`); en Sal Negra y en las olas clásicas el muerto vuelve por el punto de rescate, el punto de control o el fin de ola, así que ahí "definitiva" vale hasta ese momento; y las teclas de depuración [F10] (revive) y [F4] esquivan la regla. La campaña jugada por pilotos gana con la escuadra invulnerable: no prueba la regla (A16-05). |
+| Soldados del catálogo Vida (50 tipos) | **Entran como clases y equipo sobre los modelos originales**, sin cuerpos ni esqueletos propios (la sesión principal transmitió el 28/12 que es decisión del usuario; el coordinador no vio esa frase). 50 tipos con ficha, arma, equipo y conducta en la tienda de Dominio y Horda y en el reclutamiento del RTS. En los rivales de Dominio y RTS son una opción **apagada de fábrica**: su dificultad no se midió. Las 10 clases de antes dan los mismos números. **No hay animaciones nuevas** (usan las del soldado original y cuatro gestos que ya existían); en red va la ficha pero no la conducta; no entran en Bandera, campaña ni Sal Negra. Cómo se verificó y con qué ajustes del recorrido: `Docs/FASE_TOTAL/sub/sub31.md`. | A15-02: hecho en `claude/sub31-soldados-50`, falta integrar |
+

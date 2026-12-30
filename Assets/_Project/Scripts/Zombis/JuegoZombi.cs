@@ -10,8 +10,9 @@ using SP.Red;
 
 namespace SP.Zombis
 {
-    // Driver del modo zombi (solo primera persona): pasa teclado, mouse o mando a ComandoDeJugador, avanza el nivel, mueve la camara y el
+    // Driver del modo zombi en red (solo primera persona): pasa teclado, mouse o mando a ComandoDeJugador, avanza el nivel, mueve la camara y el
     // arma en mano, y corre las cinematicas, la pausa y el final. No usa PlayerInputDriver, CameraRig ni directores de la campana.
+
     public sealed class JuegoZombi : MonoBehaviour
     {
         public NivelZombi Nivel;
@@ -20,7 +21,7 @@ namespace SP.Zombis
         public HudZombi Hud { get; private set; }
         public SupervivienteZombi Yo => Nivel.Supervivientes[Sesion.JugadorLocal];
         public JuegoEnRed Red { get; private set; }
-        public bool EnCinematica => tomas != null;
+        public bool EnCinematica => cine != null && cine.Activa;
         public bool Pausado { get; private set; }
         public float Rumbo { get => rumbo; set => rumbo = value; }
         public float Elevacion { get => elevacion; set => elevacion = value; }
@@ -35,12 +36,14 @@ namespace SP.Zombis
         readonly LineRenderer[] trazos = new LineRenderer[8];
         readonly float[] trazoHasta = new float[8];
         int trazo;
-        Toma[] tomas;
-        int toma;
-        float enToma, saltando, gemido, derrota;
-        bool esFinal, finalMostrado;
+        CineZombi cine;
+        float gemido, derrota;
+        bool finalMostrado;
         int vidaPrevia;
         System.Random azar;
+
+        // Sin red, el capitulo lo juega tu escuadra con el motor de la campana (SalNegraDirector). Este driver queda para el cooperativo y sus pruebas.
+        void Awake() { if (ModoZombi.ConEscuadra) SalNegraDirector.Montar(this); }
 
         void Start()
         {
@@ -50,7 +53,7 @@ namespace SP.Zombis
             var red = Sesion.Red;
             Armar(automatico ? 7 : red != null ? red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
-            else { MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
+            else { if (red == null || !red.EntroEnPartida) MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
         }
 
         public void Armar(int semilla)
@@ -75,6 +78,8 @@ namespace SP.Zombis
             fogonazo.type = LightType.Point; fogonazo.range = 7f; fogonazo.intensity = 2.5f; fogonazo.color = new Color(1f, 0.7f, 0.3f); fogonazo.enabled = false;
             ArmarArma();
             voz = Fuente(); efectos = Fuente();
+            cine = new CineZombi(Nivel, Camara, Hud, voz) { Gesto = (i, g) => Nivel.Supervivientes[i].GetComponent<CuerpoDeSuperviviente>().Gesto = g };
+            cine.Termino += AlTerminarCinematica;
             alarma = Fuente(); alarma.loop = true; alarma.clip = SonidosZombi.Clip("alarma");
             viento = Fuente(); viento.loop = true; viento.clip = SonidosZombi.Clip("viento");
             viento.volume = 0.25f * AudioDirector.GainFor(SfxChannel.Ambient); viento.Play();
@@ -86,7 +91,7 @@ namespace SP.Zombis
                 l.sharedMaterial = mat; l.widthMultiplier = 0.018f; l.positionCount = 2; l.enabled = false;
                 trazos[i] = l;
             }
-            foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
+            foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
             Nivel.AlAvisar += Hud.Cartel;
             Nivel.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
@@ -155,14 +160,12 @@ namespace SP.Zombis
         // ------------------------------------------------------------ cinematicas
         public void MostrarCinematica(Toma[] guion, bool final)
         {
-            tomas = guion; toma = -1; esFinal = final; saltando = 0f;
             if (final) Posar();
             alarma.Stop();
-            Hud.Cine(true);
             arma.gameObject.SetActive(false);
             linterna.enabled = false; fogonazo.enabled = false;
-            Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(true);
-            SiguienteToma();
+            foreach (var s in Nivel.Supervivientes) s.GetComponent<CuerpoDeSuperviviente>().Mostrar(true);
+            cine.Empezar(guion, final);
         }
 
         // Los que llegaron, en su sitio para la escena final.
@@ -177,51 +180,12 @@ namespace SP.Zombis
             }
         }
 
-        void SiguienteToma()
-        {
-            toma++; enToma = 0f;
-            if (toma >= tomas.Length) { TerminarCinematica(); return; }
-            var t = tomas[toma];
-            voz.Stop();
-            var clip = RecursosCache.Cargar<AudioClip>("Audio/Zombis/" + t.Voz);
-            if (clip != null) voz.PlayOneShot(clip, AudioDirector.GainFor(SfxChannel.Voice));
-            Dibujar(0f);
-        }
+        public void IrAToma(int indice, float k) => cine.IrA(indice, k);
+        public void TerminarCinematica() => cine.Cerrar();
 
-        // Deja la cinematica en la toma 'indice', a la fraccion 'k' (para las capturas).
-        public void IrAToma(int indice, float k)
+        void AlTerminarCinematica()
         {
-            toma = indice - 1; SiguienteToma();
-            enToma = tomas[toma].Segundos * k;
-            Dibujar(k);
-        }
-
-        void Dibujar(float k)
-        {
-            var t = tomas[toma];
-            float s = Mathf.SmoothStep(0f, 1f, k);
-            Nivel.AnimarCinematica(esFinal, toma, k);
-            for (int i = 0; i < 4; i++)
-                Nivel.Supervivientes[i].GetComponent<CuerpoDeSuperviviente>().Gesto = t.Quien.StartsWith(NombreConTilde(i), System.StringComparison.Ordinal) ? 1f : 0f;
-            Vector3 pos = Vector3.Lerp(t.Desde, t.Hasta, s);
-            Camara.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.Lerp(t.MiraA, t.MiraB, s) - pos));
-            bool primera = !esFinal && toma == 0;
-            Hud.Subtitulo(t.Quien, t.Texto, primera ? HistoriaSalNegra.Titulo + "\n" + Nivel.TituloDelCapitulo : "", "Mantene [ESPACIO] para saltar");
-            Hud.Negro(Mathf.Clamp01(1f - Mathf.Min(enToma, t.Segundos - enToma) / 0.4f));
-            if (enToma <= 0f) Hud.Negro(0f);
-        }
-
-        static string NombreConTilde(int i) => i == 0 ? "Inés" : i == 3 ? "Elías" : NivelZombi.Nombres[i];
-
-        public void TerminarCinematica()
-        {
-            tomas = null;
-            Nivel.FinDeCinematica(esFinal);
-            foreach (var s in Nivel.Supervivientes) s.GetComponent<CuerpoDeSuperviviente>().Gesto = 0f;
-            voz.Stop();
-            Hud.Cine(false);
-            Hud.Subtitulo("", "", "", "");
-            if (esFinal) { MostrarFinal(); return; }
+            if (cine.EsFinal) { MostrarFinal(); return; }
             arma.gameObject.SetActive(true);
             linterna.enabled = linternaPrendida;
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
@@ -266,12 +230,7 @@ namespace SP.Zombis
             if (EnCinematica)
             {
                 Red?.Paso(dt);
-                enToma += dt;
-                Dibujar(Mathf.Clamp01(enToma / tomas[toma].Segundos));
-                bool salta = (t != null && t.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
-                saltando = salta ? saltando + dt : 0f;
-                if (saltando >= 1f) TerminarCinematica();
-                else if (enToma >= tomas[toma].Segundos) SiguienteToma();
+                cine.Paso(dt, (t != null && t.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed));
                 return;
             }
             Avanzar(Pausado ? new ComandoDeJugador { Rumbo = rumbo, Elevacion = elevacion } : ComandoLocal(dt), dt);
@@ -336,6 +295,7 @@ namespace SP.Zombis
             rumbo += mirar.x;
             elevacion = Mathf.Clamp(elevacion + (invertirY ? -mirar.y : mirar.y), -75f, 75f);
             c.Rumbo = rumbo; c.Elevacion = elevacion;
+            c.SinLuz = !linternaPrendida;
             return c;
         }
 
@@ -364,10 +324,13 @@ namespace SP.Zombis
                 if (Red != null && !Sesion.TengoAutoridad && (pos - Camara.transform.position).sqrMagnitude < 9f) pos = Vector3.Lerp(Camara.transform.position, pos, 1f - Mathf.Exp(-18f * dt));
                 if (sacudida > 0f) pos += new Vector3((float)azar.NextDouble() - 0.5f, (float)azar.NextDouble() - 0.5f, 0f) * (0.12f * sacudida);
                 Camara.transform.SetPositionAndRotation(pos, giro);
+                for (int i = 0; i < 4; i++)
+                    if (Nivel.Supervivientes[i] != yo) Nivel.Supervivientes[i].GetComponent<CuerpoDeSuperviviente>().DejarVer(pos);
                 arma.gameObject.SetActive(yo.Vivo && !yo.Cargando);
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
                 if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
                 linterna.enabled = yo.Linterna && yo.Vivo;
+                SP.Zombis.VestuarioZombi.AjustarCarteles(Camara.transform.position);
                 linterna.intensity = ModoZombi.IntensidadDeLinterna(Camara.transform, 2.6f);
                 if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
                 vidaPrevia = yo.Salud.Current;

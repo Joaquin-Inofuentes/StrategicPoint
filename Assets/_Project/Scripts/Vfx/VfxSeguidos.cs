@@ -24,20 +24,42 @@ namespace SP.Vfx
         readonly List<Seguido> vivos = new List<Seguido>(VfxNucleo.MaxSeguidos);
         int proximo = 1;
 
-        public VfxSeguidos(VfxNucleo nucleo) => n = nucleo;
+        // Las fichas se arman una vez y vuelven aca al terminar: pedir un efecto en plena partida no pide memoria.
+        readonly Stack<Seguido> libres = new Stack<Seguido>(VfxNucleo.MaxSeguidos);
+
+        public VfxSeguidos(VfxNucleo nucleo)
+        {
+            n = nucleo;
+            for (int i = 0; i < VfxNucleo.MaxSeguidos; i++) libres.Push(new Seguido());
+        }
+
+        void Sacar(int i)
+        {
+            var s = vivos[i];
+            vivos.RemoveAt(i);
+            s.Objetivo = null; s.TeniaObjetivo = false; s.Centro = s.Tamano = s.Anterior = default;
+            s.Resta = s.Resto = s.Fase = s.Escala = s.Alto = 0f;
+            libres.Push(s);
+        }
 
         public int Activos => vivos.Count;
-        public bool Vivo(int id) => vivos.Exists(s => s.Id == id);
-        public void Quitar(int id) => vivos.RemoveAll(s => s.Id == id);
-        public void QuitarDe(Transform objetivo) => vivos.RemoveAll(s => s.Objetivo == objetivo);
-        public void QuitarEstado(Transform objetivo, EstadoVfx e) => vivos.RemoveAll(s => s.Clase == Clase.Estado && s.Objetivo == objetivo && s.Tipo == (int)e);
-        public void Limpiar() => vivos.Clear();
+        public bool Vivo(int id)
+        {
+            for (int i = 0; i < vivos.Count; i++) if (vivos[i].Id == id) return true;
+            return false;
+        }
+        public void Quitar(int id) { for (int i = vivos.Count - 1; i >= 0; i--) if (vivos[i].Id == id) Sacar(i); }
+        public void QuitarDe(Transform objetivo) { for (int i = vivos.Count - 1; i >= 0; i--) if (vivos[i].Objetivo == objetivo) Sacar(i); }
+        public void QuitarEstado(Transform objetivo, EstadoVfx e) { for (int i = vivos.Count - 1; i >= 0; i--) if (vivos[i].Clase == Clase.Estado && vivos[i].Objetivo == objetivo && vivos[i].Tipo == (int)e) Sacar(i); }
+        public void Limpiar() { for (int i = vivos.Count - 1; i >= 0; i--) Sacar(i); }
 
         public int Estado(Transform objetivo, EstadoVfx estado, float segundos, float alto, float escala)
         {
             if (objetivo == null) return 0;
             // Reaplicar el mismo estado solo lo renueva.
-            var s = vivos.Find(x => x.Clase == Clase.Estado && x.Objetivo == objetivo && x.Tipo == (int)estado);
+            Seguido s = null;   // sin lambda: Find con captura creaba basura en cada pedido
+            for (int i = 0; i < vivos.Count; i++)
+                if (vivos[i].Clase == Clase.Estado && vivos[i].Objetivo == objetivo && vivos[i].Tipo == (int)estado) { s = vivos[i]; break; }
             if (s == null && (s = Nuevo(Clase.Estado, (int)estado)) == null) return 0;
             Atar(s, objetivo, segundos, escala);
             s.Alto = Mathf.Clamp(alto, 0.3f, 8f);
@@ -67,7 +89,8 @@ namespace SP.Vfx
         Seguido Nuevo(Clase clase, int tipo)
         {
             if (vivos.Count >= VfxNucleo.MaxSeguidos) return null;
-            var s = new Seguido { Id = proximo++, Clase = clase, Tipo = tipo, Fase = n.Entre(0f, 6.28f) };
+            var s = libres.Count > 0 ? libres.Pop() : new Seguido();
+            s.Id = proximo++; s.Clase = clase; s.Tipo = tipo; s.Fase = n.Entre(0f, 6.28f);
             vivos.Add(s);
             return s;
         }
@@ -89,7 +112,7 @@ namespace SP.Vfx
                 s.Resta -= dt;
                 if (s.Resta <= 0f || (s.TeniaObjetivo && (s.Objetivo == null || !s.Objetivo.gameObject.activeInHierarchy)))
                 {
-                    vivos.RemoveAt(i);
+                    Sacar(i);
                     continue;
                 }
                 s.Fase += dt;

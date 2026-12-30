@@ -41,7 +41,7 @@ namespace SP.Efectos
         public static Vector3 VientoEn(Vector3 punto)
         {
             var efecto = DirectorDeEfectos.Efecto<CB28_Viento>();
-            return efecto == null ? Vector3.zero : efecto.En(punto);
+            return (efecto == null ? Vector3.zero : efecto.En(punto)) + SP.Ambiente.Viento.En(punto);   // [sub12] huracan y tornado
         }
 
         Vector3 En(Vector3 punto)

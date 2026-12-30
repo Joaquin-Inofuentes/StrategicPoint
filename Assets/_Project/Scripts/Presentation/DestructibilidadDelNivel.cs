@@ -21,7 +21,7 @@ namespace SP.Presentation
         static readonly HashSet<int> vistos = new HashSet<int>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { vistos.Clear(); Convertidos = 0; Indestructibilizados = 0; ListaDeConvertidos.Clear(); }
+        static void Reiniciar() { vistos.Clear(); vigilantes.Clear(); Convertidos = 0; Indestructibilizados = 0; ListaDeConvertidos.Clear(); }
         // Para auditar (Bug710a): que objetos convirtio la regla automatica.
         public static readonly List<GameObject> ListaDeConvertidos = new List<GameObject>();
 
@@ -213,10 +213,20 @@ namespace SP.Presentation
         static void AlCargarOtraEscena(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode modo)
         {
             if (!Application.isPlaying || !EscenaConPasadaPropia(s.name)) return;
-            var go = new GameObject("VigilanteDeDestruccionTotal") { hideFlags = HideFlags.DontSave };
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
-            go.AddComponent<VigilanteDeDestruccion>();
+            CrearVigilante(s);
         }
+
+        // Sin HideFlags.DontSave: con esa bandera sobrevivia al cambio de escena y volvia rompible todo lo siguiente (la colina de N5).
+        public static void CrearVigilante(UnityEngine.SceneManagement.Scene s)
+        {
+            var go = new GameObject("VigilanteDeDestruccionTotal");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
+            vigilantes.Add(go.AddComponent<VigilanteDeDestruccion>());
+        }
+
+        static readonly List<VigilanteDeDestruccion> vigilantes = new List<VigilanteDeDestruccion>();
+        public static int VigilantesVivos() { vigilantes.RemoveAll(v => v == null); return vigilantes.Count; }
+        public static void DestruirVigilantes() { foreach (var v in vigilantes) if (v != null) Object.DestroyImmediate(v.gameObject); vigilantes.Clear(); }
 
         sealed class VigilanteDeDestruccion : MonoBehaviour
         {

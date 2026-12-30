@@ -12,15 +12,20 @@ namespace SP.Ambiente
         public int DanoPorGolpe = 9;
         public float EntreGolpes = 0.5f;
         public int Escombros = 36;
+        public float SegundosDeAviso = 3f;          // nadie recibe dano antes de llevar este tiempo dentro del radio (R10)
         public int Golpes { get; private set; }
         public float ArrastreAcumulado { get; private set; }
 
         Transform visual;
         Transform[] piezas;
         float[] fase, altura;
-        int siguiente;
+        int siguiente, paso;
+        readonly System.Collections.Generic.Dictionary<SP.Combat.Health, Vector3> tramos = new System.Collections.Generic.Dictionary<SP.Combat.Health, Vector3>();
         float golpe, reloj;
         AudioSource voz;
+        Light baliza;
+        readonly System.Collections.Generic.Dictionary<SP.Combat.Health, (float desde, float visto)> dentroDesde = new System.Collections.Generic.Dictionary<SP.Combat.Health, (float, float)>();
+        bool oyenteDentro;
 
         protected override void Armar()
         {
@@ -49,18 +54,29 @@ namespace SP.Ambiente
                 fase[i] = (float)azar.NextDouble() * Mathf.PI * 2f; altura[i] = (float)azar.NextDouble();
             }
             voz = KitDeAmbiente.Fuente(visual, "tornado", true, 90f);
+            baliza = new GameObject("BalizaDeAviso").AddComponent<Light>();
+            baliza.transform.SetParent(transform, false); baliza.transform.localPosition = Vector3.up * 2f;
+            baliza.type = LightType.Point; baliza.color = new Color(1f, 0.15f, 0.05f); baliza.range = Radio * 1.2f;
+            SP.Vfx.VfxModos.Tornado(transform, Radio);
+        }
+
+        // Al disiparse (pasadas) nadie se lleva el tiempo acumulado al cruce siguiente.
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            dentroDesde.Clear(); tramos.Clear(); oyenteDentro = false;
         }
 
         public float DistanciaA(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.magnitude; }
 
-        public override string Aviso(Vector3 p) => DistanciaA(p) < Radio * 1.6f ? (DistanciaA(p) < Radio ? "¡EL TORNADO TE ARRASTRA! ALEJATE" : "TORNADO CERCA") : null;
+        public override string Aviso(Vector3 p) => Resguardo.Dentro(p) ? null : DistanciaA(p) < Radio * 1.6f ? (DistanciaA(p) < Radio ? "¡EL TORNADO TE ARRASTRA! ALEJATE" : "TORNADO CERCA") : null;
 
         // Aire: remolino hacia adentro, mas fuerte cerca del nucleo.
         public override Vector3 VientoEn(Vector3 p)
         {
             var d = transform.position - p; d.y = 0f;
             float r = d.magnitude;
-            if (r >= Radio || r < 0.01f || p.y > transform.position.y + Alto) return Vector3.zero;
+            if (r >= Radio || r < 0.01f || p.y > transform.position.y + Alto || Resguardo.Dentro(p)) return Vector3.zero;
             float f = 1f - r / Radio;
             var adentro = d / r;
             return Vector3.Cross(Vector3.up, adentro) * (Giro * 2f * f) + adentro * (Arrastre * f);
@@ -85,17 +101,35 @@ namespace SP.Ambiente
             golpe -= dt;
             bool pega = golpe <= 0f;
             if (pega) golpe = EntreGolpes;
-            foreach (var h in Afectables.EnRadio(transform.position, Radio, alcanzados))
+            baliza.intensity = Mathf.Repeat(reloj * 2f, 1f) < 0.5f ? 30f : 4f;
+            bool oye = DistanciaA(Sacudida.Oyente) < Radio;
+            if (oye && !oyenteDentro) KitDeAmbiente.SonarEn("alerta", Sacudida.Oyente, 0.8f);
+            oyenteDentro = oye;
+            paso++;
+            var cerca = Afectables.EnRadio(transform.position, Radio, alcanzados);
+            int tandas = Afectables.Tandas(cerca.Count);
+            foreach (var h in cerca)
             {
+                if (Resguardo.Dentro(h.transform.position)) { dentroDesde.Remove(h); tramos.Remove(h); continue; }
+                // Solo cuenta el tiempo seguido: quien salio del radio (no estaba en el paso anterior) vuelve a tener sus 3 s de aviso.
+                float desde = dentroDesde.TryGetValue(h, out var rato) && reloj - rato.visto <= dt * 1.5f ? rato.desde : reloj - dt;
+                dentroDesde[h] = (desde, reloj);
                 float r = DistanciaA(h.transform.position);
                 float f = Mathf.Clamp01(1f - r / Radio);
                 // La atraccion crece hacia el centro pero en el borde se escapa corriendo (5 m/s).
-                var d = VientoEn(h.transform.position) * (0.35f + 0.65f * f);
-                if (r < Nucleo && h.TryGetComponent<CharacterController>(out _)) d.y = 3f;
-                if (Afectables.Mover(h, d * dt)) ArrastreAcumulado += d.magnitude * dt;
-                if (pega && r < Nucleo) { Danar(h, DanoPorGolpe); Golpes++; }
+                // VientoEn solo cuando hace falta: en una multitud, en el turno de cada cuerpo.
+                var d = Vector3.zero;
+                bool controlado = h.TryGetComponent<CharacterController>(out _);
+                if (tandas <= 1 || controlado || Afectables.LeToca(h, paso, tandas))
+                {
+                    d = VientoEn(h.transform.position) * (0.35f + 0.65f * f);
+                    if (r < Nucleo && controlado) d.y = 3f;
+                }
+                ArrastreAcumulado += Afectables.Arrastrar(h, d * dt, paso, tandas, tramos);
+                if (pega && r < Nucleo && reloj - desde >= SegundosDeAviso) { Danar(h, DanoPorGolpe); Golpes++; }
             }
             Sacudida.Sumar(transform.position, 0.45f, Radio * 2f);
+            SP.Sonido.SonidosDeAmbiente.Tornado(transform.position, Radio);
         }
     }
 }

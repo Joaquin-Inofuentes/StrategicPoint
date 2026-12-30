@@ -116,7 +116,7 @@ namespace SP.Operacion
             return a.magnitude;
         }
 
-        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && (!soloUnRol || s.Role == rol);
+        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && (!soloUnRol || RolRequerido.Cumple(s, rol));
 
         // ---- IInteractable / IOrdenableAAliados ----
         public string NombreParaOrden => titulo;

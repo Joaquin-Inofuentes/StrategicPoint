@@ -40,13 +40,15 @@ namespace SP.Ambiente
 
         sealed class Bala { public Vector3 pos, vel, origen; public float edad; public bool viva; public LineRenderer l; }
         readonly Bala[] balas = new Bala[24];
-        readonly HashSet<Hostil> contados = new HashSet<Hostil>();
+        readonly HashSet<Hostil> contados = new HashSet<Hostil>(64);   // con lugar de entrada: la primera baja no pide memoria
         int bala, creados, vidaPrevia;
         float rumbo, elevacion, retroceso, sensibilidad;
         Transform arma;
         AudioSource voz;
         bool armado;
         protected Transform escenario;
+        // Marcas luminosas de la zona de llegada: con el cartel de fin el jugador esta parado encima y tapan la pantalla.
+        public readonly List<GameObject> MarcasDeLlegada = new List<GameObject>();
 
         public abstract string TextoDelObjetivo();
         protected abstract void Construir();
@@ -60,8 +62,10 @@ namespace SP.Ambiente
             Armar();
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, AutoPartidaAmbiente.Argumento) >= 0) gameObject.AddComponent<AutoPartidaAmbiente>().Iniciar(this, args);
-            else Cursor.lockState = CursorLockMode.Locked;
+            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
         }
+
+        protected virtual void MostrarPrimerosPasos() { }
 
         public void Armar()
         {
@@ -76,6 +80,12 @@ namespace SP.Ambiente
             Camara.fieldOfView = 75f; Camara.nearClipPlane = 0.08f; Camara.farClipPlane = 400f;
             cam.AddComponent<AudioListener>();
             Construir();
+            SP.Sonido.SonidosDeAmbiente.Precalentar();
+            foreach (var id in new[] { "disparo", "alerta", "trueno", "explosion", "bocina" }) KitDeAmbiente.Sonido(id);
+            KitDeAmbiente.PrepararFuentes();
+            SP.Sonido.AudioTotal.Preparar();
+            // La primera cura arma cosas de una sola vez en el bus (aviso sin cantidad: nadie reacciona).
+            SP.Core.EventBus.Instance.Publish(new SP.Core.HealedEvent(-1, 0, 0));
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = RenderSettings.fogColor;
             var j = new GameObject("Jugador");
             j.transform.SetParent(transform, false);
@@ -185,6 +195,15 @@ namespace SP.Ambiente
         {
             Armar();
             Physics.SyncTransforms();
+            // Fuera de Play (pruebas) no corre el paso de fisica y las consultas siguen viendo a los CharacterController donde
+            // estaban antes de Move (medido: rayo y OverlapSphere no los encontraban). Se da el mismo paso que da el juego.
+            if (!Application.isPlaying)
+            {
+                var modo = Physics.simulationMode;
+                Physics.simulationMode = SimulationMode.Script;
+                Physics.Simulate(dt);
+                Physics.simulationMode = modo;
+            }
             if (Estado == EstadoAmbiente.Jugando)
             {
                 Tiempo += dt;
@@ -200,7 +219,7 @@ namespace SP.Ambiente
             }
             foreach (var p in Peligros) if (p != null && p.Manual) p.Paso(dt);
             MoverBalas(dt);
-            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) Estado = EstadoAmbiente.Perdido;
+            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) { Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false); }
             if (Jugador.Salud.Current < vidaPrevia) Hud.Golpe((vidaPrevia - Jugador.Salud.Current) / 60f);
             vidaPrevia = Jugador.Salud.Current;
             PonerCamara(dt);
@@ -211,6 +230,9 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
+            SP.Sonido.SonidosDeAmbiente.Fin(true);
+            SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
 
@@ -228,7 +250,7 @@ namespace SP.Ambiente
                 {
                     i.Hecha = true; InteraccionCerca = null;
                     if (i.Luz != null) SP.Enemigos.KitDeEnemigo.Iluminar(i.Luz, new Color(0.1f, 1f, 0.3f), 4f);
-                    KitDeAmbiente.SonarEn("alerta", i.Donde, 0.5f);
+                    SP.Sonido.SonidosDeAmbiente.Interaccion(i.Donde);
                     i.Al?.Invoke();
                 }
                 break;
@@ -254,16 +276,8 @@ namespace SP.Ambiente
                 var deriva = Viento.DerivaDeBala(b.pos);
                 b.vel += deriva * dt;
                 var tramo = b.vel * dt;
-                // Contra los saqueadores se prueba su caja a mano: en las pruebas el rayo de fisica no les pegaba (CharacterController).
                 bool choca = Physics.Raycast(b.pos, tramo.normalized, out var g, tramo.magnitude, ~0, QueryTriggerInteraction.Ignore) && g.collider.gameObject != Jugador.gameObject;
-                var enemigo = EnemigoEnElTramo(b.pos, tramo.normalized, choca ? g.distance : tramo.magnitude, out float a);
-                if (enemigo != null)
-                {
-                    b.pos += tramo.normalized * a; b.viva = false;
-                    enemigo.Salud.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id);
-                    KitDeAmbiente.Estallido(b.pos, new Color(1f, 0.5f, 0.2f, 1f), 7, 3f, 0.12f, 0.3f);
-                }
-                else if (choca)
+                if (choca)
                 {
                     b.pos = g.point; b.viva = false;
                     var h = g.collider.GetComponentInParent<Health>();
@@ -279,18 +293,6 @@ namespace SP.Ambiente
             }
         }
 
-        Hostil EnemigoEnElTramo(Vector3 desde, Vector3 dir, float largo, out float distancia)
-        {
-            Hostil mejor = null; distancia = largo;
-            var rayo = new Ray(desde, dir);
-            foreach (var h in Hostiles)
-            {
-                if (!h.Salud.IsAlive) continue;
-                if (new Bounds(h.transform.position + Vector3.up * 0.9f, new Vector3(0.7f, 1.8f, 0.7f)).IntersectRay(rayo, out float d) && d <= distancia) { distancia = d; mejor = h; }
-            }
-            return mejor;
-        }
-
         void PonerCamara(float dt)
         {
             retroceso = Mathf.MoveTowards(retroceso, 0f, dt * 7f);
@@ -304,7 +306,7 @@ namespace SP.Ambiente
 
         void Update()
         {
-            if (Automatico) return;
+            if (Automatico || SP.Historia.EscenaDeHistoria.CapturaEsc) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {

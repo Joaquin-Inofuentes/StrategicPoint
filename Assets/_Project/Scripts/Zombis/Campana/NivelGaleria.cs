@@ -5,7 +5,7 @@ namespace SP.Zombis
 {
     // Capitulo 5, "Galeria 9": la mina a oscuras. Ventilar (compuertas segun el tablero del capataz), juntar las grabaciones de Nico entre
     // Faroleros, subir en el montacargas por turnos y correr antes de que se derrumbe la galeria alta.
-    public sealed class NivelGaleria : NivelDeLaLinea
+    public sealed partial class NivelGaleria : NivelDeLaLinea
     {
         public const float SegundosDeCarrera = 45f;
 
@@ -21,7 +21,7 @@ namespace SP.Zombis
         bool ventilando;
 
         public override int Capitulo => 5;
-        public override string TituloDelCapitulo => "CAPITULO 5 · GALERÍA 9";
+        public override string TituloDelCapitulo => "CAPITULO 5 · GALERIA 9";
         public override Toma[] Intro => HistoriaDeLaLinea.IntroDeLaGaleria;
         public override Toma[] Final => HistoriaDeLaLinea.FinalDeLaGaleria;
         public override Vector3[] SitiosDelFinal => new[] { new Vector3(-1.2f, 5.05f, 103f), new Vector3(0.9f, 5.05f, 102.6f), new Vector3(-2.8f, 5.05f, 104f), new Vector3(2.6f, 5.05f, 103.8f) };

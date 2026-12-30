@@ -130,6 +130,15 @@ namespace SP.Vehicles
             if (wasAlive && !Health.IsAlive) OnDestroyed();
         }
 
+        // Invitado de un cooperativo: copia la vida que mando el anfitrion; al llegar a cero revienta igual que alla.
+        public void ReplicarVida(int vida)
+        {
+            if (Health.Current == vida) return;
+            bool vivia = Health.IsAlive;
+            Health.Replicar(vida);
+            if (vivia && !Health.IsAlive && !IsDestroyed) OnDestroyed();
+        }
+
         // WP9b: deja la vida en esa fraccion (0..1) de la maxima, sin pasar por el dano (reparacion, reinicios).
         public void PonerVida01(float f) => Health.RestaurarVida(Mathf.Clamp(Mathf.RoundToInt(Health.MaxHealth * Mathf.Clamp01(f)), 1, Health.MaxHealth));
 
@@ -217,13 +226,17 @@ namespace SP.Vehicles
         GameObject diamondMarker;
         Material diamondMaterial;
 
+        bool esferasApagadas;
+
         void OnEnable() 
         { 
             SP.Core.WorldSystemsRegistry.Register(this); 
             if (!Todos.Contains(this)) Todos.Add(this); 
-            foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+            if (!esferasApagadas)   // una vez: leer el nombre de cada pieza pide memoria, y el vehiculo de reserva se enciende muchas veces
             {
-                if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
+                esferasApagadas = true;
+                foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.Contains("Sphere") || r.GetComponent<SphereCollider>() != null) r.enabled = false;
             }
             if (diamondMarker == null)
             {
@@ -372,6 +385,7 @@ namespace SP.Vehicles
 
             t.SetParent(null, true);
             var flier = t.gameObject.AddComponent<DetachedTurretFlight>();
+            flier.Conservar = TryGetComponent<SP.Tropa.FotoDeSoldado>(out _);
             flier.Launch();
         }
 
@@ -412,13 +426,16 @@ namespace SP.Vehicles
 
         static void Soltar(Material m) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
 
+        static readonly List<Renderer> todosLosDibujos = new List<Renderer>(256), lista = new List<Renderer>(256);
+        static readonly Dictionary<Material, Material> copias = new Dictionary<Material, Material>();
+
         void CacheColorIfNeeded()
         {
             if (colorCached) return;
             colorCached = true;
-            var todos = GetComponentsInChildren<Renderer>();
-            var lista = new List<Renderer>(todos.Length);
-            foreach (var r in todos)
+            GetComponentsInChildren(todosLosDibujos);
+            lista.Clear();
+            foreach (var r in todosLosDibujos)
             {
                 if (r == null || r.sharedMaterial == null) continue;
                 if (EsDelRombo(r.transform)) continue;
@@ -426,12 +443,17 @@ namespace SP.Vehicles
             }
             chassisRenderers = lista.ToArray();
             baseColors = new Color[chassisRenderers.Length];
+            // Una copia por material de origen y por vehiculo (antes, una por pieza): el tinte sigue siendo de cada vehiculo.
+            copias.Clear();
             for (int i = 0; i < chassisRenderers.Length; i++)
             {
                 var r = chassisRenderers[i];
-                r.sharedMaterial = new Material(r.sharedMaterial);
-                baseColors[i] = SP.Presentation.SafeMaterial.LeerColor(r.sharedMaterial, Color.white);
+                var origen = r.sharedMaterial;
+                if (!copias.TryGetValue(origen, out var copia)) copias[origen] = copia = new Material(origen);
+                r.sharedMaterial = copia;
+                baseColors[i] = SP.Presentation.SafeMaterial.LeerColor(copia, Color.white);
             }
+            copias.Clear(); todosLosDibujos.Clear(); lista.Clear();
             if (chassisRenderers.Length > 0 && chassisRenderers[0].sharedMaterial != null) baseColor = SP.Presentation.SafeMaterial.LeerColor(chassisRenderers[0].sharedMaterial, Color.white);
         }
 
@@ -634,6 +656,7 @@ namespace SP.Vehicles
             if (soldier == null || IsDestroyed || soldier.Health == null || !soldier.Health.IsAlive) return false;
             if (!PuedeAbordar(soldier)) return false;   // ronda 13: un tanque enemigo no se aborda
             foreach (var kv in seats) if (kv.Value == soldier) return false; // ya está adentro
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, preferredRole, false)) return false;   // invitado: lo sienta el anfitrion
 
             VehicleSeatRole role;
             if (preferredRole.HasValue && IsSeatFree(preferredRole.Value))
@@ -783,7 +806,7 @@ namespace SP.Vehicles
                 }
                 // Bug #42 (14/12): "hay un soldado encima del tanque". El artillero de la metralleta quedaba de pie SOBRE el casco
                 // (feet a 1,3 m del origen). En un TANQUE el tirador va dentro de la escotilla: se oculta el cuerpo (la metralleta y el
-                // fuego siguen funcionando); en vehiculos abiertos (camioneta, jeep) se sigue viendo asomado como antes.
+                // fuego siguen funcionando); en vehiculos abiertos (camioneta, todoterreno) se sigue viendo asomado como antes.
                 if (EsTanque) soldier.SetBodyVisible(false);
                 mountAnimations.Remove(soldier);
                 mountTrueScale.Remove(soldier);
@@ -870,6 +893,7 @@ namespace SP.Vehicles
             VehicleSeatRole? foundRole = null;
             foreach (var kv in seats) if (kv.Value == soldier) { foundRole = kv.Key; break; }
             if (foundRole == null) return false;
+            if (soldier != null && SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, null, true)) return true;
 
             seats.Remove(foundRole.Value); ocupantes = null;
             // Ocupante destruido mientras estaba a bordo: se libera el asiento y no se lo reposiciona (SetActive sobre un
@@ -1007,6 +1031,8 @@ namespace SP.Vehicles
             var roleB = RoleOf(b);
             if (roleA == null || roleB == null) return false;
             if (IsMountAnimating(a) || IsMountAnimating(b)) return false;
+            if (SP.Red.CampanaEnRed.EsDeOtroJugador(b)) return false;   // no se le saca el asiento a otra persona
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, a, roleB, false)) return true;
 
             Dismount(a);
             Dismount(b);
@@ -1029,6 +1055,7 @@ namespace SP.Vehicles
         {
             if (soldier == null || RoleOf(soldier) == null || !IsSeatFree(role)) return false;
             if (IsMountAnimating(soldier)) return false;
+            if (SP.Red.CoopDeCampana.AsientoEnRed(this, soldier, role, false)) return true;
             Dismount(soldier);
             soldier.gameObject.SetActive(false);
             return Mount(soldier, role);

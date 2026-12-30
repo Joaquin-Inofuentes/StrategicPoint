@@ -1,0 +1,171 @@
+# 413_3_invitado_photon · 2026-12-28T12:19:24Z · código 992b959e
+
+== anfitrion
+OK
+12:18:06.962 OK    entraron 3 de 3 (4.9 s) 
+12:18:16.277 OK    la mision arranca: SC_DominioBruma
+12:18:16.280 OK    el invitado 1 maneja a Soldado_1_Vega
+12:18:56.325 MUNDO 21 cuerpos: 3 propios, 2 enemigos, 0 vehiculos, 0 civiles, 16 animales, 5.9 KB por segundo sin contar la envoltura
+12:18:56.325 OK    el soldado del invitado se movio en el anfitrion: 96.1 m
+12:18:56.325 TIROS del invitado aceptados 54, rechazados 0, correcciones de lugar 0
+12:18:56.325 OK    dano hecho por el invitado, contado en el anfitrion: 234, bajas 4
+12:18:56.325 OLA 2, superadas 1, bajas 11, creados 13
+12:18:56.325 OK    las olas corren
+12:18:56.333 CAIDA de Soldado_1_Vega
+12:18:59.872 sin aliados libres: lo levanta el anfitrion
+12:18:59.890 OK    tras caer, el invitado maneja a Soldado_1_Vega (lo reanimaron)
+12:19:00.907 OBJETIVO HORDA/ola: OLA 2 · QUEDAN 12
+12:19:03.930 OK    la mision termina en victoria (1 objetivos completados a la fuerza)
+12:19:13.241 OK    el invitado vuelve a jugar en la escena que carga el anfitrion: SC_DominioBruma
+12:19:21.480 OK    se fue el invitado y el anfitrion lo detecta
+12:19:24.494 OK    su soldado volvio a la IA
+12:19:24.494 OK    el anfitrion sigue en la mision
+12:19:24.495 RENDIMIENTO cuadro mediana 16.7 ms, p95 19.5 ms, peor 272 ms, cuadros 3737
+12:19:24.496 OK    sin excepciones (0)
+
+== cliente1
+OK
+12:18:07.251 OK    entra a la sala con el codigo 
+12:18:16.736 OK    la mision arranca: SC_DominioBruma
+12:18:16.738 manejo a Soldado_1_Vega (puesto 1)
+12:18:20.236 OK    llame a la ola (faltaban 21 s)
+12:18:20.325 OK    veo infectados: Salado, vida 0, OLA 1 · QUEDAN 10
+12:18:20.325 OBJETIVO recibido: OLA 1 · QUEDAN 11
+12:18:20.467 OBJETIVO recibido: OLA 1 · QUEDAN 10
+12:18:21.567 OBJETIVO recibido: OLA 1 · QUEDAN 9
+12:18:22.697 OBJETIVO recibido: OLA 1 · QUEDAN 8
+12:18:23.027 OBJETIVO recibido: OLA 1 · QUEDAN 9
+12:18:24.533 OBJETIVO recibido: OLA 1 · QUEDAN 7
+12:18:25.459 OBJETIVO recibido: OLA 1 · QUEDAN 6
+12:18:26.456 OBJETIVO recibido: OLA 1 · QUEDAN 5
+12:18:28.462 OBJETIVO recibido: OLA 1 · QUEDAN 4
+12:18:28.964 OBJETIVO recibido: OLA 1 · QUEDAN 2
+12:18:29.463 OBJETIVO recibido: OLA 1 · QUEDAN 1
+12:18:30.464 OBJETIVO recibido: OLA 2 EN 25 S
+12:18:31.467 OBJETIVO recibido: OLA 2 EN 24 S
+12:18:32.470 OBJETIVO recibido: OLA 2 EN 23 S
+12:18:33.470 OBJETIVO recibido: OLA 2 EN 22 S
+12:18:34.471 OBJETIVO recibido: OLA 2 EN 21 S
+12:18:35.474 OBJETIVO recibido: OLA 2 EN 20 S
+12:18:36.474 OBJETIVO recibido: OLA 2 EN 19 S
+12:18:37.478 OBJETIVO recibido: OLA 2 EN 18 S
+12:18:38.481 OBJETIVO recibido: OLA 2 EN 17 S
+12:18:39.481 OBJETIVO recibido: OLA 2 EN 16 S
+12:18:40.448 OBJETIVO recibido: OLA 2 EN 15 S
+12:18:41.454 OBJETIVO recibido: OLA 2 EN 14 S
+12:18:42.455 OBJETIVO recibido: OLA 2 EN 13 S
+12:18:43.455 OBJETIVO recibido: OLA 2 EN 12 S
+12:18:44.472 OBJETIVO recibido: OLA 2 EN 11 S
+12:18:45.473 OBJETIVO recibido: OLA 2 EN 10 S
+12:18:46.473 OBJETIVO recibido: OLA 2 EN 9 S
+12:18:47.475 OBJETIVO recibido: OLA 2 EN 8 S
+12:18:48.462 OBJETIVO recibido: OLA 2 EN 7 S
+12:18:49.481 OBJETIVO recibido: OLA 2 EN 6 S
+12:18:50.951 OBJETIVO recibido: OLA 2 EN 5 S
+12:18:51.956 OBJETIVO recibido: OLA 2 EN 4 S
+12:18:52.452 OBJETIVO recibido: OLA 2 EN 3 S
+12:18:53.452 OBJETIVO recibido: OLA 2 EN 2 S
+12:18:54.470 OBJETIVO recibido: OLA 2 EN 1 S
+12:18:55.459 OBJETIVO recibido: OLA 2 · QUEDAN 14
+12:18:55.957 OBJETIVO recibido: OLA 2 · QUEDAN 15
+12:18:57.516 veo caer a Soldado_1_Vega
+12:18:57.516 caido: manejando la muerte True, camara en transicion True, modo Fps, actual Soldado_1_Vega, libre nadie
+12:18:58.392 OBJETIVO recibido: OLA 2 · QUEDAN 14
+12:18:58.788 OBJETIVO recibido: OLA 2 · QUEDAN 13
+12:18:59.522 caido: manejando la muerte False, camara en transicion False, modo Rts, actual Soldado_1_Vega, libre nadie
+12:19:00.105 sigo jugando con Soldado_1_Vega
+12:19:00.293 OBJETIVO recibido: OLA 2 · QUEDAN 12
+12:19:00.795 OBJETIVO recibido: OLA 2 · QUEDAN 11
+12:19:03.299 OBJETIVO recibido: OLA 2 · QUEDAN 10
+12:19:04.146 VICTORIA recibida, pantalla visible: True
+12:19:13.601 sigo al anfitrion a SC_DominioBruma, manejo a Soldado_1_Vega
+12:19:13.609 OBJETIVO recibido: OLA 1 EN 23 S
+12:19:14.555 OBJETIVO recibido: OLA 1 EN 22 S
+12:19:15.559 OBJETIVO recibido: OLA 1 EN 21 S
+12:19:16.556 OBJETIVO recibido: OLA 1 EN 20 S
+12:19:17.559 OBJETIVO recibido: OLA 1 EN 19 S
+12:19:18.560 OBJETIVO recibido: OLA 1 EN 18 S
+12:19:19.560 OBJETIVO recibido: OLA 1 EN 17 S
+12:19:20.577 OBJETIVO recibido: OLA 1 EN 16 S
+12:19:21.267 SALE el invitado
+12:19:21.267 OK    vio su caida
+12:19:21.267 OK    siguio jugando despues de caer
+12:19:21.267 OK    recibio la victoria
+12:19:21.267 OK    siguio la recarga
+12:19:21.267 OK    recibio objetivos: 51
+12:19:21.267 RED fotos 1177, mayor espera entre fotos 775 ms, cuerpos 19, cambios de escena aplicados 76, sin par 86, tiros 66, ida y vuelta 371 ms, fotos no mandadas por atasco 5
+12:19:21.268 RENDIMIENTO cuadro mediana 16.7 ms, p95 16.8 ms, peor 731 ms, cuadros 3320
+12:19:21.268 OK    sin excepciones (0)
+
+== cliente2
+OK
+12:18:07.260 OK    entra a la sala con el codigo 
+12:18:19.960 OK    la mision arranca: SC_DominioBruma
+12:18:19.963 manejo a Soldado_2_Kes (puesto 2)
+12:18:22.483 OK    llame a la ola (faltaban 0 s)
+12:18:22.525 OK    veo infectados: Salado, vida 34, OLA 1 · QUEDAN 9
+12:18:22.525 OBJETIVO recibido: OLA 1 · QUEDAN 9
+12:18:22.957 OBJETIVO recibido: OLA 1 · QUEDAN 8
+12:18:23.022 OBJETIVO recibido: OLA 1 · QUEDAN 9
+12:18:24.517 OBJETIVO recibido: OLA 1 · QUEDAN 7
+12:18:25.479 OBJETIVO recibido: OLA 1 · QUEDAN 6
+12:18:26.452 OBJETIVO recibido: OLA 1 · QUEDAN 5
+12:18:28.458 OBJETIVO recibido: OLA 1 · QUEDAN 4
+12:18:28.959 OBJETIVO recibido: OLA 1 · QUEDAN 2
+12:18:29.458 OBJETIVO recibido: OLA 1 · QUEDAN 1
+12:18:30.476 OBJETIVO recibido: OLA 2 EN 25 S
+12:18:31.477 OBJETIVO recibido: OLA 2 EN 24 S
+12:18:32.462 OBJETIVO recibido: OLA 2 EN 23 S
+12:18:33.462 OBJETIVO recibido: OLA 2 EN 22 S
+12:18:34.481 OBJETIVO recibido: OLA 2 EN 21 S
+12:18:35.469 OBJETIVO recibido: OLA 2 EN 20 S
+12:18:36.473 OBJETIVO recibido: OLA 2 EN 19 S
+12:18:37.473 OBJETIVO recibido: OLA 2 EN 18 S
+12:18:38.490 OBJETIVO recibido: OLA 2 EN 17 S
+12:18:39.477 OBJETIVO recibido: OLA 2 EN 16 S
+12:18:40.444 OBJETIVO recibido: OLA 2 EN 15 S
+12:18:41.460 OBJETIVO recibido: OLA 2 EN 14 S
+12:18:42.462 OBJETIVO recibido: OLA 2 EN 13 S
+12:18:43.465 OBJETIVO recibido: OLA 2 EN 12 S
+12:18:44.483 OBJETIVO recibido: OLA 2 EN 11 S
+12:18:45.469 OBJETIVO recibido: OLA 2 EN 10 S
+12:18:46.486 OBJETIVO recibido: OLA 2 EN 9 S
+12:18:47.475 OBJETIVO recibido: OLA 2 EN 8 S
+12:18:48.477 OBJETIVO recibido: OLA 2 EN 7 S
+12:18:49.493 OBJETIVO recibido: OLA 2 EN 6 S
+12:18:50.977 OBJETIVO recibido: OLA 2 EN 5 S
+12:18:51.961 OBJETIVO recibido: OLA 2 EN 4 S
+12:18:52.448 OBJETIVO recibido: OLA 2 EN 3 S
+12:18:53.468 OBJETIVO recibido: OLA 2 EN 2 S
+12:18:54.468 OBJETIVO recibido: OLA 2 EN 1 S
+12:18:55.458 OBJETIVO recibido: OLA 2 · QUEDAN 14
+12:18:55.957 OBJETIVO recibido: OLA 2 · QUEDAN 15
+12:18:58.559 OBJETIVO recibido: OLA 2 · QUEDAN 14
+12:18:58.785 OBJETIVO recibido: OLA 2 · QUEDAN 13
+12:19:00.306 OBJETIVO recibido: OLA 2 · QUEDAN 12
+12:19:00.792 OBJETIVO recibido: OLA 2 · QUEDAN 11
+12:19:03.296 OBJETIVO recibido: OLA 2 · QUEDAN 10
+12:19:04.161 VICTORIA recibida, pantalla visible: True
+12:19:13.617 sigo al anfitrion a SC_DominioBruma, manejo a Soldado_2_Kes
+12:19:13.625 OBJETIVO recibido: OLA 1 EN 23 S
+12:19:14.559 OBJETIVO recibido: OLA 1 EN 22 S
+12:19:15.576 OBJETIVO recibido: OLA 1 EN 21 S
+12:19:16.563 OBJETIVO recibido: OLA 1 EN 20 S
+12:19:17.584 OBJETIVO recibido: OLA 1 EN 19 S
+12:19:18.553 OBJETIVO recibido: OLA 1 EN 18 S
+12:19:19.571 OBJETIVO recibido: OLA 1 EN 17 S
+12:19:20.575 OBJETIVO recibido: OLA 1 EN 16 S
+12:19:21.576 OBJETIVO recibido: OLA 1 EN 15 S
+12:19:22.576 OBJETIVO recibido: OLA 1 EN 14 S
+12:19:23.563 OBJETIVO recibido: OLA 1 EN 13 S
+12:19:24.547 OBJETIVO recibido: OLA 1 EN 12 S
+12:19:24.821 OK    recibio la victoria
+12:19:24.821 OK    siguio la recarga
+12:19:24.821 OK    recibio objetivos: 53
+12:19:25.877 OK    sin anfitrion vuelve al menu: El anfitrión cerró la partida
+12:19:25.878 RENDIMIENTO cuadro mediana 16.7 ms, p95 17.2 ms, peor 3396 ms, cuadros 3530
+12:19:25.878 OK    sin excepciones (0)
+
+== comparacion
+OK    cliente1: 2996 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.38 m, peor 6.6 m, vida distinta 0.23 % de 13331, cuerpos que faltan (mediana/max) 0/1
+OK    cliente2: 2673 comparaciones, retardo ~300 ms, distancia mediana 0.01 m, p95 0.40 m, peor 3.9 m, vida distinta 0.27 % de 13773, cuerpos que faltan (mediana/max) 0/1

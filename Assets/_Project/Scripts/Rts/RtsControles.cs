@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SP.Tropa;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using SP.Combat;
@@ -48,10 +49,19 @@ namespace SP.Rts
             Camara.fieldOfView = 45f; Camara.nearClipPlane = 1f; Camara.farClipPlane = 400f;
             Camara.clearFlags = CameraClearFlags.SolidColor; Camara.backgroundColor = director.Mapa.Cielo;
             go.AddComponent<AudioListener>();
-            Foco = director.Mapa.Bases[(int)Mio] * 0.85f;
+            // Los iconos del minimapa y las esferas de ruta no son parte de la escena; los rombos de los soldados (siempre encima)
+            // tapaban el HUD: aqui el bando lo marcan los anillos.
+            Camara.cullingMask &= ~LayerMask.GetMask("Minimap", "Waypoints");
+            SP.Presentation.RomboVisibilidad.Suprimidos = true;
+            // La cruz de REANIMAR es del jugador que maneja un soldado: en el RTS salia con nombres internos y pedia memoria cada cuadro.
+            if (Application.isPlaying) SP.Presentation.IndicadorDeCaidos.Asegurar().gameObject.SetActive(false);
+            // Sin correr la base hacia abajo: quedaba tapada por el panel de seleccion.
+            var casa = director.Mapa.Bases[(int)Mio];
+            Foco = new Vector3(casa.x * 0.85f, 0f, casa.z);
             Encuadrar();
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
+            if (LeerEntrada) SP.Tutorial.Modos.ModoRts.Iniciar(this);
         }
 
         public void Encuadrar()
@@ -61,7 +71,12 @@ namespace SP.Rts
             Camara.transform.SetPositionAndRotation(Foco - rot * Vector3.forward * Distancia, rot);
         }
 
-        void OnDestroy() { if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f); }
+        void OnDestroy()
+        {
+            SP.Presentation.RomboVisibilidad.Suprimidos = false;
+            if (SP.Presentation.IndicadorDeCaidos.Instancia != null) SP.Presentation.IndicadorDeCaidos.Instancia.gameObject.SetActive(true);
+            if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f);
+        }
 
         void Update()
         {
@@ -77,13 +92,22 @@ namespace SP.Rts
 
         void Limpiar()
         {
-            Seleccion.RemoveAll(u => !u.Viva);
-            foreach (var g in Grupos) g.RemoveAll(u => !u.Viva);
+            Podar(Seleccion);
+            for (int i = 0; i < Grupos.Length; i++) Podar(Grupos[i]);
             if (Edificio != null && !Edificio.Viva) Edificio = null;
             if (Modo == ModoDeClic.Construir && !HayObreros()) Cancelar();
         }
 
-        bool HayObreros() => Seleccion.Exists(u => u.Tipo == TipoDeUnidad.Obrero);
+        static void Podar(List<RtsUnidad> l)
+        {
+            for (int i = l.Count - 1; i >= 0; i--) if (!l[i].Viva) l.RemoveAt(i);
+        }
+
+        bool HayObreros()
+        {
+            for (int i = 0; i < Seleccion.Count; i++) if (Seleccion[i].Tipo == TipoDeUnidad.Obrero) return true;
+            return false;
+        }
 
         // ------------------------------------------------------------ seleccion
         void Marcar(bool si)
@@ -186,6 +210,9 @@ namespace SP.Rts
 
         public void Cancelar() => CambiarModo(ModoDeClic.Normal);
 
+        // Doble clic. Aparte: su lambda no tiene que pedir memoria en cada cuadro del raton.
+        void SeleccionarIguales(TipoDeUnidad tipo, bool sumar) => Seleccionar(Director.Unidades.FindAll(x => x.Bando == Mio && x.Tipo == tipo && OnScreen(x)), sumar);
+
         public void ElegirObra(TipoDeEdificio t)
         {
             if (!HayObreros()) return;
@@ -214,8 +241,9 @@ namespace SP.Rts
         // Clic izquierdo con un modo armado, o clic derecho (orden segun lo que haya debajo).
         public void OrdenEn(Vector3 punto, RtsEntidad debajo, RtsYacimiento veta)
         {
-            if (Edificio != null && Edificio.Bando == Mio) { Edificio.Reunion = punto; Director.Avisar(Mio, "Punto de reunion"); return; }
+            if (Edificio != null && Edificio.Bando == Mio) { Director.FijarReunion(Edificio, punto); Director.Avisar(Mio, "Punto de reunion"); return; }
             if (Seleccion.Count == 0) return;
+            SP.Vfx.VfxModos.OrdenRts(punto, Modo == ModoDeClic.AtacarMover || (debajo != null && debajo.Bando != Mio));
             if (Modo == ModoDeClic.AtacarMover) { Director.OrdenarGrupo(Seleccion, Orden.AtacarMover, punto); Cancelar(); return; }
             if (Modo == ModoDeClic.Patrullar) { Director.OrdenarGrupo(Seleccion, Orden.Patrullar, punto); Cancelar(); return; }
             if (debajo != null && debajo.Bando != Mio)
@@ -236,23 +264,82 @@ namespace SP.Rts
         public RtsYacimiento VetaEn(Vector3 p) => Director.VetaCercana(p, null, 2.6f);
 
         // ------------------------------------------------------------ comandos del panel
+        // La lista (con sus textos y acciones) se rehace solo cuando cambia algo que la afecta: la piden el teclado y el HUD en cada cuadro.
+        readonly List<Comando> comandos = new List<Comando>(16);
+        RtsEdificio edificioArmado;
+        long firma = -1;
+        static long Mezclar(long h, int v) => unchecked(h * 1000003L + v);
+
         public List<Comando> Comandos()
         {
-            var l = new List<Comando>();
             var b = Director.Bando(Mio);
-            void C(Key k, string texto, bool activo, System.Action a) => l.Add(new Comando { Tecla = k, Texto = texto, Activo = activo, Accion = a });
+            int obras = 0;
+            foreach (var x in Director.Edificios) if (x.Bando == Mio && x.Listo && x.Viva) obras |= 1 << (int)x.Tipo;
+            long ahora = Mezclar(Mezclar(Mezclar(Mezclar(17, Edificio != null && Edificio.Listo ? 1 : 0), Edificio != null ? Edificio.Cola.Count : 0), Seleccion.Count), HayObreros() ? 1 : 0);
+            ahora = Mezclar(Mezclar(Mezclar(Mezclar(ahora, QueSePuedePagar(b)), b.Hechas.Count), b.EnCurso.Count), obras);
+            if (ahora == firma && edificioArmado == Edificio) return comandos;
+            firma = ahora; edificioArmado = Edificio;
+            comandos.Clear();
+            Rehacer(comandos, b);
+            return comandos;
+        }
+
+        // Un edificio entrena varias familias: el panel muestra una por vez y Tab pasa a la siguiente.
+        FamiliaDeTropa pagina;
+        TipoDeEdificio paginaDe;
+
+        public FamiliaDeTropa PaginaDe(TipoDeEdificio t) => paginaDe == t ? pagina : FamiliaDeTropa.Linea;
+        public static bool Entrena(TipoDeEdificio t, FamiliaDeTropa f)
+        {
+            foreach (var u in RtsCatalogo.Unidades) if (u.Productor == t && RtsCatalogo.FamiliaDe(u) == f) return true;
+            return false;
+        }
+        public static int Paginas(TipoDeEdificio t)
+        {
+            int n = 0;
+            foreach (var f in SP.Dominio.OfertaDeReclutamiento.Familias) if (Entrena(t, f)) n++;
+            return n;
+        }
+        FamiliaDeTropa SiguientePagina(TipoDeEdificio t)
+        {
+            var todas = SP.Dominio.OfertaDeReclutamiento.Familias;
+            for (int i = 1; i <= todas.Length; i++)
+            {
+                var f = todas[((int)PaginaDe(t) + i) % todas.Length];
+                if (Entrena(t, f)) return f;
+            }
+            return FamiliaDeTropa.Linea;
+        }
+        public void PasarPagina(TipoDeEdificio t) { pagina = SiguientePagina(t); paginaDe = t; firma = -1; }
+
+        System.Func<TipoDeEdificio, bool> tieneEdificio;
+        int QueSePuedePagar(RtsBando b)
+        {
+            int m = 0, k = 0;
+            foreach (var f in RtsCatalogo.Unidades) m = unchecked(m * 31 + (b.Alcanza(f.Costo) ? 1 : 0));
+            foreach (var f in RtsCatalogo.Edificios) { if (b.Alcanza(f.Costo)) m ^= 1 << (k & 31); k++; }
+            if (tieneEdificio == null) tieneEdificio = x => Director.TieneEdificio(Mio, x);
+            for (int i = 0; i < RtsCatalogo.Mejoras.Length; i++, k++) if (b.PuedeInvestigar(RtsCatalogo.Mejoras[i].Id, tieneEdificio)) m ^= 1 << (k & 31);
+            return m;
+        }
+
+        // Aparte: asi el contenedor de las acciones anonimas solo se crea cuando de verdad se rehace.
+        static void C(List<Comando> l, Key k, string texto, bool activo, System.Action a) => l.Add(new Comando { Tecla = k, Texto = texto, Activo = activo, Accion = a });
+
+        List<Comando> Rehacer(List<Comando> l, RtsBando b)
+        {
             if (Edificio != null)
             {
                 var e = Edificio;
                 if (!e.Listo) return l;
-                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F };
+                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V, Key.C };
                 int n = 0;
                 foreach (var f in RtsCatalogo.Unidades)
                 {
-                    if (f.Productor != e.Tipo) continue;
+                    if (f.Productor != e.Tipo || RtsCatalogo.FamiliaDe(f) != PaginaDe(e.Tipo)) continue;
                     var t = f.Tipo;
                     bool req = !f.Requiere.HasValue || Director.TieneEdificio(Mio, f.Requiere.Value);
-                    C(teclas[n++], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => Director.Entrenar(e, t));
+                    C(l, teclas[n++], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => Director.Entrenar(e, t));
                 }
                 if (e.Tipo == TipoDeEdificio.Arsenal)
                 {
@@ -261,18 +348,19 @@ namespace SP.Rts
                     {
                         var m = RtsCatalogo.Mejoras[i];
                         string estado = b.Tiene(m.Id) ? "lista" : b.EnCurso.Contains(m.Id) ? "en curso" : m.Previa.HasValue && !b.Tiene(m.Previa.Value) ? "pide " + RtsCatalogo.De(m.Previa.Value).Nombre : m.Costo.ToString();
-                        C(tm[i], m.Nombre + "\n" + estado, b.PuedeInvestigar(m.Id, x => Director.TieneEdificio(Mio, x)), () => Director.Investigar(e, m.Id));
+                        C(l, tm[i], m.Nombre + "\n" + estado, b.PuedeInvestigar(m.Id, tieneEdificio), () => Director.Investigar(e, m.Id));
                     }
                 }
-                if (n > 0) C(Key.R, "Reunion", true, () => CambiarModo(ModoDeClic.Reunion));
-                if (e.Cola.Count > 0) C(Key.X, "Cancelar ultimo", true, () => Director.CancelarUltimo(e));
+                if (n > 0 && Paginas(e.Tipo) > 1) C(l, Key.Tab, "Mas tropa\n" + SP.Dominio.OfertaDeReclutamiento.NombresDeFamilia[(int)SiguientePagina(e.Tipo)], true, () => PasarPagina(e.Tipo));
+                if (n > 0) C(l, Key.R, "Reunion", true, () => CambiarModo(ModoDeClic.Reunion));
+                if (e.Cola.Count > 0) C(l, Key.X, "Cancelar ultimo", true, () => Director.CancelarUltimo(e));
                 return l;
             }
             if (Seleccion.Count == 0) return l;
-            C(Key.A, "Mover atacando", true, () => CambiarModo(ModoDeClic.AtacarMover));
-            C(Key.P, "Patrullar", true, () => CambiarModo(ModoDeClic.Patrullar));
-            C(Key.S, "Detener", true, () => { foreach (var u in Seleccion) Director.Detener(u); });
-            C(Key.H, "Mantener", true, () => { foreach (var u in Seleccion) Director.Mantener(u); });
+            C(l, Key.A, "Mover atacando", true, () => CambiarModo(ModoDeClic.AtacarMover));
+            C(l, Key.P, "Patrullar", true, () => CambiarModo(ModoDeClic.Patrullar));
+            C(l, Key.S, "Detener", true, () => { foreach (var u in Seleccion) Director.Detener(u); });
+            C(l, Key.H, "Mantener", true, () => { foreach (var u in Seleccion) Director.Mantener(u); });
             if (HayObreros())
             {
                 var tc = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V };
@@ -281,7 +369,7 @@ namespace SP.Rts
                     var f = RtsCatalogo.Edificios[i];
                     var t = f.Tipo;
                     bool req = Director.RequisitosDe(Mio, t);
-                    C(tc[i], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => ElegirObra(t));
+                    C(l, tc[i], f.Nombre + "\n" + (req ? f.Costo.ToString() : "pide " + RtsCatalogo.De(f.Requiere.Value).Nombre), req && b.Alcanza(f.Costo), () => ElegirObra(t));
                 }
             }
             return l;
@@ -388,7 +476,7 @@ namespace SP.Rts
                 ultimoClic = Time.unscaledTime;
                 if (e is RtsUnidad u && u.Bando == Mio)
                 {
-                    if (doble) Seleccionar(Director.Unidades.FindAll(x => x.Bando == Mio && x.Tipo == u.Tipo && OnScreen(x)), sumar);
+                    if (doble) SeleccionarIguales(u.Tipo, sumar);
                     else Seleccionar(new[] { u }, sumar);
                 }
                 else if (e is RtsEdificio ed && ed.Bando == Mio) SeleccionarEdificio(ed);

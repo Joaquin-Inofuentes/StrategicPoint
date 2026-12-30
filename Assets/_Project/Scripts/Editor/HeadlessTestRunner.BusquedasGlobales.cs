@@ -43,9 +43,7 @@ namespace SP.EditorTools
             // MenuDeTrampas/SombrasDeLuces.Crear (instancia estatica) y el muro del jefe (WorldSystemsRegistry.Obstacles).
             { "Core/SesionLog.cs", 4 },                // guardables cada 30 s (IEstadoGuardable no tiene registro); vehiculos con inactivos en Capturar (bug/guardado) y 2 en Restaurar: a pedido
             { "Core/PruebaEnPlayer.cs", 1 },           // prueba de build por CLI: una vez al final, junta los carteles a fotografiar
-            { "Operacion/CineDeHuida.cs", 1 },         // Bloquear(): una vez al empezar la cinematica, apaga los canvas del HUD (no hay registro de Canvas)
-            { "Operacion/CinematicaDeOperacion.cs", 1 }, // idem
-            { "Operacion/CinematicaDeRapel.cs", 1 },   // idem
+            { "UI/HudGuardado.cs", 1 },                // Guardar(): una vez al empezar una cinematica, apaga los canvas del HUD (no hay registro de Canvas). Antes, uno en cada una de las tres
             { "Operacion/OperacionDirector.TomaFinal.cs", 1 }, // OcultarHudDeLaToma: una vez al entrar a la toma final, mismo barrido de canvas
             { "Operacion/OperacionDirector.cs", 1 },   // Start: una vez, corrige el rol de los enemigos incluidos los inactivos (ActorRegistry.Rebarrer los bootstrapea y les daria Id antes de tiempo)
             { "Operacion/GuiaDeObjetivo.cs", 1 },      // Asegurar(): al crear la instancia, borra rombos huerfanos de una sesion anterior (mismo patron que ImpactFx)
@@ -147,8 +145,10 @@ namespace SP.EditorTools
         // que solo corre con -capturas, una vez por toma y fuera de Update. 127 + 6 = 133.
         // Ronda 17: +4 (hueso.Find de las insignias en SoldierLook, 2 guardas idempotentes de AjustesDeNivelR17 y 1 de FuentesDeAgua.ArmarParticulas); todos de arranque, ninguno por frame. 140 + 4 = 144.
         // R13 (cierre): el conteo real ya venia en 140 desde antes de la ronda (el cupo 127 estaba desactualizado); se alinea con lo medido y desde aca solo baja.
-        const int PresupuestoFindPorNombre = 144;
-        static readonly Regex PatronFindPorNombre = new Regex(@"(?<!Shader)(?<!GameObject)(?<!Object)\.Find\(\s*[""\w]");
+        // sub08: el patron tambien contaba List<T>.Find(x => ...), que no busca por nombre (8 casos hoy, 1 de ellos ya estaba en 144). Se excluyen las lambdas
+        // (Transform.Find solo recibe texto) y el cupo baja en ese mismo 1: 144 -> 143, para que no quede mas flojo.
+        const int PresupuestoFindPorNombre = 143;
+        static readonly Regex PatronFindPorNombre = new Regex(@"(?<!Shader)(?<!GameObject)(?<!Object)\.Find\(\s*(?![\w\s,()]*=>)[""\w]");
         static readonly Regex PatronMetodoPorFrame = new Regex(@"\b(void|bool|float|Vector\d)\s+(Update|LateUpdate|FixedUpdate|UpdateFrom|UpdateInVehicle|TickPlayerAim|Tick)\s*\(");
         static readonly Regex PatronCabeceraMetodo = new Regex(@"^\s*(public |private |protected |internal |static |override |virtual )*[\w<>\[\],\.?]+\s+\w+\s*\([^;]*\)\s*$");
 

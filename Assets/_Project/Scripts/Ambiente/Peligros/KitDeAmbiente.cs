@@ -47,7 +47,7 @@ namespace SP.Ambiente
 
         public static Material Sombreado(string nombre, Color color)
         {
-            var m = new Material(Resources.Load<Shader>("Ambiente/" + nombre)) { name = "amb_" + nombre };
+            var m = new Material(SP.Core.RecursosCache.Cargar<Shader>("Ambiente/" + nombre)) { name = "amb_" + nombre };
             m.SetColor("_Color", color);
             return m;
         }
@@ -76,17 +76,37 @@ namespace SP.Ambiente
             return ps;
         }
 
-        // Estallido de una vez (impactos, explosiones): se destruye solo.
+        // Estallido de una vez (impactos, explosiones): sale de un grupo fijo que se reutiliza (tope de 24 a la vez).
+        public const int TopeDeEstallidos = 24;
+        static readonly ParticleSystem[] estallidos = new ParticleSystem[TopeDeEstallidos];
+        static int proximoEstallido;
+
+        // El grupo entero se arma con el nivel y no en la primera explosion de cada uno.
+        public static void PrepararEstallidos()
+        {
+            if (!Application.isPlaying) return;
+            for (int i = 0; i < TopeDeEstallidos; i++)
+                if (estallidos[i] == null) estallidos[i] = Particulas(null, "Estallido", Color.white, 128, 0f, 1f, 1f);
+        }
+
         public static void Estallido(Vector3 donde, Color color, int cuantas, float velocidad, float tamano, float vida)
         {
             if (!Application.isPlaying) return;
-            var ps = Particulas(null, "Estallido", color, cuantas, 0f, vida, tamano, velocidad);
+            int i = proximoEstallido; proximoEstallido = (i + 1) % TopeDeEstallidos;
+            var ps = estallidos[i];
+            if (ps == null) ps = estallidos[i] = Particulas(null, "Estallido", color, 128, 0f, vida, tamano, velocidad);
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ps.transform.position = donde;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = tamano * 0.3f;
-            var main = ps.main; main.startSpeed = new ParticleSystem.MinMaxCurve(velocidad * 0.3f, velocidad);
+            var main = ps.main;
+            main.startColor = color; main.startLifetime = vida; main.startSize = new ParticleSystem.MinMaxCurve(tamano * 0.6f, tamano * 1.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(velocidad * 0.3f, velocidad);
+            ps.Play();
             ps.Emit(cuantas);
-            UnityEngine.Object.Destroy(ps.gameObject, vida + 0.2f);
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { materiales.Clear(); sonidos.Clear(); System.Array.Clear(estallidos, 0, TopeDeEstallidos); proximoEstallido = 0; System.Array.Clear(fuentes, 0, TopeDeSonidos); proximaFuente = 0; }
 
         public static GameObject Caja(Transform padre, string nombre, Vector3 pos, Vector3 tam, Material m, bool solida, Vector3? giro = null)
         {
@@ -136,14 +156,40 @@ namespace SP.Ambiente
             return a;
         }
 
+        // Sonidos puntuales: salen de un grupo fijo de fuentes que se reutiliza (tope de 12 a la vez).
+        // No PlayClipAtPoint: su caida logaritmica desde 1 m deja un aviso a 25 m en un 4 % de volumen.
+        public const int TopeDeSonidos = 12;
+        static readonly AudioSource[] fuentes = new AudioSource[TopeDeSonidos];
+        static int proximaFuente;
+
+        // El grupo de fuentes entero se arma con el nivel, no al primer sonido de cada una.
+        public static void PrepararFuentes()
+        {
+            if (!Application.isPlaying) return;
+            for (int i = 0; i < TopeDeSonidos; i++)
+                if (fuentes[i] == null) fuentes[i] = Fuente(new GameObject("son_ambiente").transform, "disparo", false, 140f);
+        }
+
         public static void SonarEn(string id, Vector3 donde, float volumen = 1f)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(Sonido(id), donde, volumen * Volumen);
+            if (!Application.isPlaying) return;
+            int i = proximaFuente; proximaFuente = (i + 1) % TopeDeSonidos;
+            var a = fuentes[i];
+            if (a == null) a = fuentes[i] = Fuente(new GameObject("son_ambiente").transform, id, false, 140f);
+            a.Stop();
+            a.transform.position = donde; a.clip = Sonido(id); a.volume = volumen * Volumen;
+            a.Play();
         }
 
         public static AudioClip Sonido(string id)
         {
             if (sonidos.TryGetValue(id, out var c) && c != null) return c;
+            return Sintetizar(id);
+        }
+
+        // Aparte: las variables capturadas por las ondas pedian memoria en cada llamada, aun con el clip ya hecho.
+        static AudioClip Sintetizar(string id)
+        {
             const int hz = 22050;
             var azar = new System.Random(id.Length * 7919 + id[0]);
             float R() => (float)azar.NextDouble() * 2f - 1f;
@@ -166,8 +212,10 @@ namespace SP.Ambiente
                 default: seg = 0.1f; fn = t => R() * 0.4f * (1f - t * 10f); break;
             }
             var datos = new float[(int)(seg * hz)];
-            for (int i = 0; i < datos.Length; i++) datos[i] = Mathf.Clamp(fn(i / (float)hz), -1f, 1f);
-            c = AudioClip.Create("amb_" + id, datos.Length, 1, hz, false);
+            float pico = 0.85f;   // nunca mas de -1,4 dBFS: se escala, no se recorta (rotor y tornado saturaban)
+            for (int i = 0; i < datos.Length; i++) { datos[i] = fn(i / (float)hz); pico = Mathf.Max(pico, Mathf.Abs(datos[i])); }
+            for (int i = 0; i < datos.Length; i++) datos[i] *= 0.85f / pico;
+            var c = AudioClip.Create("amb_" + id, datos.Length, 1, hz, false);
             c.SetData(datos, 0);
             sonidos[id] = c;
             return c;
@@ -185,6 +233,9 @@ namespace SP.Ambiente
             float d = Vector3.Distance(donde, Oyente);
             if (d < radio) fuerza = Mathf.Min(1f, Mathf.Max(fuerza, cuanta * (1f - d / radio)));
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { fuerza = 0f; Oyente = Vector3.zero; }
 
         public static float Tomar(float dt) { float f = fuerza; fuerza = Mathf.MoveTowards(fuerza, 0f, dt * 1.6f); return f; }
     }

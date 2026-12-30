@@ -93,7 +93,7 @@ namespace SP.EditorTools
             return null;
         }
 
-        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no toca a su bando y cae al derribarlo")]
+        [Coherencia("COH-AMB-04 el helicoptero marca antes de disparar, no apunta a su bando y cae al derribarlo")]
         static string AmbienteHelicoptero()
         {
             LimpiarPeligros();
@@ -127,6 +127,87 @@ namespace SP.EditorTools
             return null;
         }
 
+        [Coherencia("COH-AMB-08 cada peligro avisa al menos 3 s antes de poder danar (R10)")]
+        static string AmbienteAvisos()
+        {
+            LimpiarPeligros();
+            const float dt = 1f / 30f;
+            var suelo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            suelo.transform.position = new Vector3(0f, -0.5f, 0f); suelo.transform.localScale = new Vector3(100f, 1f, 100f);
+
+            var tren = PeligroDePrueba<TrenPeligroso>(t => { t.Origen = new Vector3(-60f, 0f, 20f); t.Destino = new Vector3(60f, 0f, 20f); t.Espera = 1f; });
+            float avisoTren = 0f;
+            while (tren.Fase != FaseDelTren.Paso && avisoTren < 20f) { tren.Paso(dt); if (tren.Fase == FaseDelTren.Aviso) avisoTren += dt; }
+            LimpiarPeligros();
+
+            var huracan = PeligroDePrueba<Huracan>(x => { x.Objetos = 0; x.Niebla = false; x.Centro = Vector3.zero; });
+            float avisoHuracan = 0f;
+            while (huracan.Fase != FaseDelHuracan.Rafaga && avisoHuracan < 20f) { huracan.Paso(dt); if (huracan.Fase == FaseDelHuracan.Aviso) avisoHuracan += dt; }
+            LimpiarPeligros();
+
+            var heli = PeligroDePrueba<HelicopteroDeAtaque>(x => { x.Ancla = Vector3.zero; x.EntreRafagas = 0.5f; });
+            var blanco = MunecoDeAmbiente(Vector3.zero);
+            blanco.gameObject.AddComponent<SP.Zombis.SupervivienteZombi>().enabled = false;
+            float avisoHeli = 0f;
+            while (heli.TirosHechos == 0 && avisoHeli < 20f) { Physics.SyncTransforms(); heli.Paso(dt); if (heli.Fase == FaseDelHeli.Fijando) avisoHeli += dt; }
+            LimpiarPeligros();
+
+            var tornado = PeligroDePrueba<Tornado>(x => { });
+            var enElNucleo = MunecoDeAmbiente(new Vector3(1f, 0f, 0f));
+            float avisoTornado = 0f;
+            while (enElNucleo.Current == 100 && avisoTornado < 20f) { Physics.SyncTransforms(); if (tornado.Aviso(enElNucleo.transform.position) == null) break; tornado.Paso(dt); avisoTornado += dt; }
+            if (enElNucleo.Current == 100) avisoTornado = 0f;   // sin aviso en pantalla o sin dano: no se pudo medir
+            LimpiarPeligros();
+
+            Debug.Log($"[Ambiente] avisos: tren {avisoTren:0.00}s huracan {avisoHuracan:0.00}s helicoptero {avisoHeli:0.00}s tornado {avisoTornado:0.00}s");
+            const float minimo = 3f - 2f * dt;
+            return avisoTren >= minimo && avisoHuracan >= minimo && avisoHeli >= minimo && avisoTornado >= minimo ? null
+                : $"tren {avisoTren:0.00}s, huracan {avisoHuracan:0.00}s, helicoptero {avisoHeli:0.00}s, tornado {avisoTornado:0.00}s";
+        }
+
+        [Coherencia("COH-AMB-09 la tormenta de la cuenca: apagada por defecto, empuja afuera, no en el refugio, y desvia el rayo")]
+        static string AmbienteTormentaDeCuenca()
+        {
+            LimpiarPeligros();
+            if (PlayerPrefs.GetInt(TormentaDeCuenca.Clave, 0) == 0 && TormentaDeCuenca.Activada) return "activada sin pedirlo";
+            var recto = Vector3.forward;
+            if (Viento.DesviarTiro(Vector3.zero, recto) != recto) return "sin viento desvio el tiro";
+            var nivel = new GameObject("cuenca").AddComponent<SP.Zombis.NivelCuenca>();
+            nivel.CentroDelRefugio = new Vector3(0f, 1.05f, 127f); nivel.TamanoDelRefugio = new Vector3(15.4f, 4f, 9.4f);
+            var h = TormentaDeCuenca.Crear(nivel, nivel.transform);
+            h.RafagasAntesDelOjo = 99;
+            var afuera = MunecoDeAmbiente(new Vector3(0f, 0f, 40f));
+            var adentro = MunecoDeAmbiente(new Vector3(0f, 0f, 127f));
+            CorrerPeligro(h, h.SegundosDeCalma + h.SegundosDeAviso + 2f);
+            if (h.Rafagas < 1) return "sin rafaga";
+            if (afuera.transform.position.x < 1f) return "no empujo afuera: " + afuera.transform.position.x;
+            if ((adentro.transform.position - new Vector3(0f, 0f, 127f)).magnitude > 0.01f) return "empujo dentro del refugio";
+            float angulo = Vector3.Angle(recto, Viento.DesviarTiro(new Vector3(0f, 1.6f, 40f), recto));
+            if (angulo < 0.5f || angulo > 8f) return "desvio del rayo fuera de rango: " + angulo;
+            if (Viento.DesviarTiro(new Vector3(0f, 1.6f, 127f), recto) != recto) return "desvia dentro del refugio";
+            LimpiarPeligros();
+            Object.DestroyImmediate(nivel.gameObject);
+            return null;
+        }
+
+        [Coherencia("COH-AMB-10 los peligros en modos viejos: escenas en la build, un interruptor por nivel y la linea de comandos manda")]
+        static string AmbienteEnModos()
+        {
+            LimpiarPeligros();
+            foreach (var e in ClimaEnModos.Tabla)
+            {
+                if (!EditorBuildSettings.scenes.Any(s => s.enabled && System.IO.Path.GetFileNameWithoutExtension(s.path) == e.Escena)) return e.Escena + " no esta en la build";
+                if (ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "no" })) return e.Escena + ": -ambclima no no apaga";
+                if (!ClimaEnModos.Activado(e, new[] { ClimaEnModos.Argumento, "si" })) return e.Escena + ": -ambclima si no prende";
+                if (!PlayerPrefs.HasKey(ClimaEnModos.Clave(e.Escena)) && ClimaEnModos.Activado(e, new string[0]) != e.Encendido) return e.Escena + ": sin guardar no vale el de la tabla";
+                var p = ClimaEnModos.Crear(e.Peligro, null);
+                if (p == null || p.GetType().Name.IndexOf(e.Peligro.ToString(), System.StringComparison.Ordinal) < 0) return e.Escena + ": no arma " + e.Peligro;
+                Object.DestroyImmediate(p.gameObject);
+            }
+            LimpiarPeligros();
+            return null;
+        }
+
         static string GanarNivel<T>(out T nivel) where T : NivelAmbiente
         {
             LimpiarPeligros();
@@ -147,6 +228,9 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelVias>(out var n);
             if (f == null && n.Trenes.Sum(t => t.Pasadas) == 0) f = "no paso ningun tren";
             if (f == null && n.Heli.TirosHechos == 0) f = "el helicoptero no disparo";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
+            if (f == null && (n.Palancas < 2 || !n.CabinaAsegurada)) f = "se gano sin desviar el tren";
+            if (f == null && n.Tiempo < 120f) f = $"capitulo demasiado corto: {n.Tiempo:0} s (A10-01: 2 minutos o mas)";
             LimpiarPeligros();
             return f;
         }
@@ -157,6 +241,8 @@ namespace SP.EditorTools
             var f = GanarNivel<NivelTemporal>(out var n);
             if (f == null && n.Huracan.Rafagas == 0) f = "no hubo rafagas";
             if (f == null && n.BalasDesviadas == 0) f = "el viento no desvio balas";
+            if (f == null && (n.MarcasDeLlegada.Count == 0 || n.MarcasDeLlegada.Any(m => m.activeSelf))) f = "las marcas de llegada siguen tapando el cartel de fin";
+            if (f == null && n.Tiempo < 120f) f = $"capitulo demasiado corto: {n.Tiempo:0} s (A10-01: 2 minutos o mas)";
             LimpiarPeligros();
             return f;
         }

@@ -1,0 +1,647 @@
+[Coherencia] OK    COH-A01-01
+[Coherencia] OK    COH-A01-02
+[Coherencia] OK    COH-A01-03
+[Coherencia] OK    COH-A01-04
+[Coherencia] OK    COH-A01-05
+[Coherencia] OK    COH-A01-06
+[Coherencia] OK    COH-AMB-01 el tren avisa y arrolla solo lo que esta en la via
+[Coherencia] OK    COH-AMB-02 el tornado arrastra hacia el centro y dana en el nucleo
+[Coherencia] OK    COH-AMB-03 el huracan empuja al descubierto, no al que esta a cubierto, y desvia balas
+[Coherencia] OK    COH-AMB-04 el helicoptero marca antes de disparar, no apunta a su bando y cae al derribarlo
+[Coherencia] OK    COH-AMB-05 las escenas de ambiente existen y estan en la build
+[Coherencia] OK    COH-AMB-06 el nivel de las vias se gana jugando
+[Coherencia] OK    COH-AMB-07 el nivel del temporal se gana jugando
+[Coherencia] OK    COH-AMB-08 cada peligro avisa al menos 3 s antes de poder danar (R10)
+[Coherencia] OK    COH-AMB-09 la tormenta de la cuenca: apagada por defecto, empuja afuera, no en el refugio, y desvia el rayo
+[Coherencia] OK    COH-AMB-10 los peligros en modos viejos: escenas en la build, un interruptor por nivel y la linea de comandos manda
+[Coherencia] OK    COH-AUD-A
+[Coherencia] OK    COH-AUD-B
+[Coherencia] OK    COH-AUD-C
+[Coherencia] OK    COH-AUD-D
+[Coherencia] OK    COH-AVI-01
+[Coherencia] OK    COH-AVI-02
+[Coherencia] OK    COH-AVI-03
+[Coherencia] OK    COH-BES-01 bestiario: mas de 100 tipos con nombre, descripcion y counter, 8 por familia
+[Coherencia] OK    COH-BES-02 bestiario: ningun par comparte mecanica (difieren en 2 modulos o mas) ni silueta+paleta ni silueta+adorno
+[Coherencia] OK    COH-BES-03 bestiario: los 112 modelos armados difieren en forma y en forma+color
+[Coherencia] OK    COH-BES-04 bestiario: cada mecanica base la usa algun tipo
+[Coherencia] OK    COH-BES-05 bestiario: los 112 llegan a lastimar a un blanco quieto
+[Coherencia] OK    COH-BES-06 bestiario: los 112 mueren a tiros y se pueden retirar
+[Coherencia] OK    COH-BES-07 bestiario: las 13 formas de moverse se comportan distinto
+[Coherencia] OK    COH-BES-08 bestiario: los 12 ataques tienen su efecto
+[Coherencia] OK    COH-BES-09 bestiario: las 11 defensas cambian el dano recibido
+[Coherencia] OK    COH-BES-10 bestiario: las 12 habilidades tienen su efecto
+[Coherencia] OK    COH-BES-11 bestiario: las 11 muertes especiales tienen su efecto
+[Coherencia] OK    COH-BES-12 bestiario: en la supervivencia los bots superan 6 olas con el bestiario activo
+[Coherencia] OK    COH-BES-13 bestiario: pantalla del menu, voces y desfile
+[Coherencia] OK    COH-BES-14 bestiario: la altura a la que apuntan los bots cae dentro del cuerpo de cada tipo
+[Coherencia] OK    COH-BES-16 bestiario en la campaña: viene apagado; prendido respeta el tope y el capitulo 1 se termina
+[Coherencia] OK    COH-BES-17 bestiario: a todos los tipos los bots los pueden matar en la arena (ninguno deja la ola sin terminar)
+[Coherencia] OK    COH-BES-18 bestiario en Dominio (interruptor apagado): aparecen, lastiman soldados y las balas les pegan
+[Coherencia] OK    COH-BES-19 bestiario en un nivel de campaña de soldados: aparecen, lastiman y las balas les pegan
+[Coherencia] OK    COH-BES-20 bestiario en el MOBA: apagado no cambia nada; prendido da neutrales del catalogo, deterministas y con cuerpo
+[Coherencia] OK    COH-BES-21 bestiario: en 10 semillas de 6 olas ninguna ola queda trabada (A05-01)
+[Coherencia] OK    COH-BES-22 bestiario: un enemigo fuera de la arena vuelve a la vista, y si no hay caso se retira
+[Coherencia] OK    COH-BRU-01
+[Coherencia] OK    COH-BRU-02
+[Coherencia] OK    COH-BRU-03
+[Coherencia] OK    COH-BRU-04
+[Coherencia] OK    COH-BRU-05
+[Coherencia] OK    COH-BRU-06
+[Coherencia] OK    COH-CAR-01
+[Coherencia] OK    COH-CTF-01
+[Coherencia] OK    COH-CTF-02
+[Coherencia] OK    COH-CTF-03
+[Coherencia] OK    COH-CTF-05
+[Coherencia] OK    COH-CTF-06
+[Coherencia] OK    COH-CTF-07
+[Coherencia] OK    COH-CTF-08
+[Coherencia] OK    COH-CTF-09
+[Coherencia] OK    COH-CTF-10
+[Coherencia] OK    COH-CTF-11
+[Coherencia] OK    COH-CTX-01
+[Coherencia] OK    COH-CTX-02
+[Coherencia] OK    COH-DES-VIGILANTE
+[Coherencia] OK    COH-DOM-01
+[Coherencia] OK    COH-DOM-02
+[Coherencia] OK    COH-DOM-03
+[Coherencia] OK    COH-DOM-04
+[Coherencia] OK    COH-DOM-05
+[Coherencia] OK    COH-DOM-06
+[Coherencia] OK    COH-DOM-07
+[Coherencia] OK    COH-DOM-08
+[Coherencia] OK    COH-DOM-09
+[Coherencia] OK    COH-DOM-10
+[Coherencia] OK    COH-DOM-11
+[Coherencia] OK    COH-DOM-12
+[Coherencia] OK    COH-DOM-13
+[Coherencia] OK    COH-DOM-14
+[Coherencia] OK    COH-DOM-15
+[Coherencia] OK    COH-DOM-16
+[Coherencia] OK    COH-DOM-17
+[Coherencia] OK    COH-DOM-18
+[Coherencia] OK    COH-DOM-19
+[Coherencia] OK    COH-DOM-20
+[Coherencia] OK    COH-DOM-21
+[Coherencia] OK    COH-DOM-22
+[Coherencia] OK    COH-DOM-23
+[Coherencia] OK    COH-DOM-24
+[Coherencia] OK    COH-DOM-25
+[Coherencia] OK    COH-DOM-26
+[Coherencia] OK    COH-DOM-27
+[Coherencia] OK    COH-DOM-28
+[Coherencia] OK    COH-DOM-29
+[Coherencia] OK    COH-DOM-30
+[Coherencia] OK    COH-DOM-31
+[Coherencia] OK    COH-DOM-32
+[Coherencia] OK    COH-DOM-OBST
+[Coherencia] OK    COH-EFX-01a
+[Coherencia] OK    COH-EFX-01b
+[Coherencia] OK    COH-EFX-01c
+[Coherencia] OK    COH-EFX-01d
+[Coherencia] OK    COH-EFX-01e
+[Coherencia] OK    COH-EFX-03
+[Coherencia] OK    COH-EFX-04
+[Coherencia] OK    COH-EFX-05
+[Coherencia] OK    COH-EFX-06
+[Coherencia] OK    COH-EFX-07
+[Coherencia] OK    COH-EFX-08
+[Coherencia] OK    COH-EFX-09
+[Coherencia] OK    COH-EFX-10
+[Coherencia] OK    COH-EFX-11
+[Coherencia] OK    COH-EFX-12
+[Coherencia] OK    COH-EFX-13
+[Coherencia] OK    COH-EFX-14
+[Coherencia] OK    COH-EFX-15
+[Coherencia] OK    COH-EFX-16
+[Coherencia] OK    COH-EFX-17
+[Coherencia] OK    COH-EFX-18
+[Coherencia] OK    COH-EFX-19
+[Coherencia] OK    COH-EFX-20
+[Coherencia] OK    COH-EFX-21
+[Coherencia] OK    COH-EFX-22
+[Coherencia] OK    COH-EFX-23
+[Coherencia] OK    COH-EFX-24
+[Coherencia] OK    COH-EFX-25
+[Coherencia] OK    COH-EFX-26
+[Coherencia] OK    COH-EFX-27
+[Coherencia] OK    COH-EFX-28
+[Coherencia] OK    COH-EFX-29
+[Coherencia] OK    COH-EFX-30
+[Coherencia] OK    COH-EFX-31
+[Coherencia] OK    COH-EFX-32
+[Coherencia] OK    COH-EFX-33
+[Coherencia] OK    COH-EFX-34
+[Coherencia] OK    COH-EFX-35
+[Coherencia] OK    COH-EFX-36
+[Coherencia] OK    COH-EFX-37
+[Coherencia] OK    COH-ENE-00
+[Coherencia] OK    COH-ENE-01
+[Coherencia] OK    COH-ENE-02
+[Coherencia] OK    COH-ENE-03
+[Coherencia] OK    COH-ENE-04
+[Coherencia] OK    COH-ENE-04b
+[Coherencia] OK    COH-ENE-05
+[Coherencia] OK    COH-ENE-06
+[Coherencia] OK    COH-GOAP-01
+[Coherencia] OK    COH-GOAP-02
+[Coherencia] OK    COH-GOAP-03
+[Coherencia] OK    COH-GOAP-04
+[Coherencia] OK    COH-GUARDA-01 la guarda nombra a la comprobacion que deja un interruptor cambiado y lo restablece
+[Coherencia] OK    COH-HIST-01
+[Coherencia] OK    COH-HIST-02
+[Coherencia] OK    COH-HIST-03
+[Coherencia] OK    COH-HIST-04
+[Coherencia] OK    COH-HIST-05
+[Coherencia] OK    COH-HIST-06
+[Coherencia] OK    COH-HIST-07
+[Coherencia] OK    COH-HIST-08
+[Coherencia] OK    COH-HIST-09
+[Coherencia] OK    COH-INF-01
+[Coherencia] OK    COH-INF-02
+[Coherencia] OK    COH-INF-03
+[Coherencia] OK    COH-INF-04
+[Coherencia] OK    COH-INF-05
+[Coherencia] OK    COH-INF-06
+[Coherencia] OK    COH-INF-07
+[Coherencia] OK    COH-INF-08
+[Coherencia] OK    COH-KIT-01
+[Coherencia] OK    COH-KIT-02
+[Coherencia] OK    COH-KIT-03
+[Coherencia] OK    COH-LIM-01
+[Coherencia] OK    COH-LIM-02
+[Coherencia] OK    COH-LIM-03
+[Coherencia] OK    COH-LIM-04
+[Coherencia] OK    COH-LIM-05
+[Coherencia] OK    COH-LIM-06
+[Coherencia] OK    COH-LIM-07
+[Coherencia] OK    COH-LOG-01 el bloque del registro aguanta soldados destruidos a mitad
+[Coherencia] OK    COH-LOG-02 un cambio de escena corta el bloque en curso
+[Coherencia] OK    COH-MAT-01
+[Coherencia] OK    COH-MOBA-01 datos: 6 heroes o mas con 4 habilidades propias, compras validas y sin heroes repetidos en la partida
+[Coherencia] OK    COH-MOBA-02 mapa: 2 carriles libres, caminos sin atravesar muros y torres espejadas
+[Coherencia] OK    COH-MOBA-03 partidas enteras de bots terminan con ganador, niveles, objetos y todas las habilidades usadas
+[Coherencia] OK    COH-MOBA-04 la dificultad pesa: el equipo dificil le gana al facil de los dos lados
+[Coherencia] OK    COH-MOBA-05 tienda, niveles y proteccion de estructuras
+[Coherencia] OK    COH-MOBA-06 escena en la build y boton en el menu
+[Coherencia] OK    COH-MOBA-07 el boton del MOBA no queda tapado por los otros botones de modo del menu
+[Coherencia] OK    COH-MOBA-08 equilibrio: en 160 partidas con equipos distintos cada bando gana 35-65 % y dificil le gana a normal en 28 de 40 o mas
+[Coherencia] OK    COH-MOBA-09 el jugador elige que habilidad sube y la niebla oculta a quien esta lejos
+[Coherencia] OK    COH-NIE-01
+[Coherencia] OK    COH-NIE-02
+[Coherencia] OK    COH-NIE-03
+[Coherencia] OK    COH-NIE-04
+[Coherencia] OK    COH-NIV-00
+[Coherencia] OK    COH-NIV-G-N4a
+[Coherencia] OK    COH-NIV-G-N4b
+[Coherencia] OK    COH-NIV-G-N4c
+[Coherencia] OK    COH-NIV-G-N5-FASES
+[Coherencia] OK    COH-NIV-G-N5-MAPA
+[Coherencia] OK    COH-NIV-G-N5-RECORRIDO
+[Coherencia] OK    COH-NIV-G-N5-REGLAS
+[Coherencia] OK    COH-NIV-N3-01
+[Coherencia] OK    COH-NIV-N3-02
+[Coherencia] OK    COH-NIV-N3-03
+[Coherencia] OK    COH-NIV-N3-04
+[Coherencia] OK    COH-NIV-N3-05
+[Coherencia] OK    COH-NIV-N3-06
+[Coherencia] OK    COH-NIV-OP-01
+[Coherencia] OK    COH-NIV-OP-02
+[Coherencia] OK    COH-NIV-PC-01
+[Coherencia] OK    COH-NIV-PC-02
+[Coherencia] OK    COH-NIV-V
+[Coherencia] OK    COH-NIV-VIS-01
+[Coherencia] OK    COH-RED-01 red simulada: respeta la latencia, pierde lo no fiable y entrega lo fiable en orden
+[Coherencia] OK    COH-RED-02 salas: codigo, entrar, sala llena, codigo malo, salir y anfitrion que se va
+[Coherencia] OK    COH-RED-03 comandos: viajan cuantizados, los botones sueltos sobreviven a la perdida y el silencio devuelve el bot
+[Coherencia] OK    COH-RED-04 cooperativo: anfitrion y 3 remotos terminan el capitulo 1 con latencia y perdida sin desincronizarse
+[Coherencia] OK    COH-RED-05 un cliente con su propio nivel reproduce exactamente las fotos del anfitrion y no decide nada
+[Coherencia] OK    COH-RED-06 entrar a mitad de partida toma un bot; salir o cortarse lo devuelve; sin anfitrion se corta con aviso
+[Coherencia] OK    COH-RED-07 listo para Photon: sala en el menu, adaptador apagado, sin App ID en el repo y con instrucciones
+[Coherencia] OK    COH-RED-08 la pantalla de sala crea, muestra el codigo, suma jugadores de prueba y avisa errores
+[Coherencia] OK    COH-RED-09 el driver del juego arranca como cliente: maneja su puesto, recibe la foto y avisa sin simular
+[Coherencia] OK    COH-REN-COMPARA sin medicion fresca no hay verde, y la comparacion usa +15 % y 16 ms
+[Coherencia] OK    COH-REN-VERSIONADA una escena que empeora sola se ve; una maquina mas lenta no
+[Coherencia] OK    COH-REND-LIM
+[Coherencia] OK    COH-RTS-01 mapas: dos, simetricos, con recursos y camino entre las bases
+[Coherencia] OK    COH-RTS-02 catalogo y arbol de mejoras coherentes
+[Coherencia] OK    COH-RTS-03 niebla: a la vista, explorado y sin explorar
+[Coherencia] OK    COH-RTS-04 la escena esta en el build y el menu tiene la entrada
+[Coherencia] OK    COH-RTS-05 partida minima: cobrar, construir, producir, investigar y ganar
+[Coherencia] OK    COH-RTS-06 en el RTS un golpe azul y uno rojo sacan lo mismo
+[Coherencia] OK    COH-SEC-01 moto: el piloto automatico la termina con cinematicas y puntos de control
+[Coherencia] OK    COH-SEC-02 lancha: el piloto automatico la termina y hunde la barcaza
+[Coherencia] OK    COH-SEC-03 artillero: el piloto automatico la termina y salva el convoy
+[Coherencia] OK    COH-SEC-04 sin jugar (ni esquivar ni tirar) las tres se pierden
+[Coherencia] OK    COH-SEC-05 al caer se vuelve al punto de control y se puede terminar
+[Coherencia] OK    COH-SEC-06 escenas en la build y boton con las tres misiones en el menu
+[Coherencia] OK    COH-SEC-12 horizonte estable: sin zoom por velocidad ni salto de camara
+[Coherencia] OK    COH-SEC-13 el arma se recalienta con fuego seguido y se enfria al soltar
+[Coherencia] OK    COH-TUT-JUGADO sin partida fresca no hay verde, y un paso sin cumplir se nombra
+[Coherencia] OK    COH-TXT-01
+[Coherencia] OK    COH-VAR-A
+[Coherencia] OK    COH-VAR-B
+[Coherencia] OK    COH-VAR-C
+[Coherencia] OK    COH-VAR-D
+[Coherencia] OK    COH-VEH-ATR
+[Coherencia] OK    COH-VES-01
+[Coherencia] OK    COH-VFX-01
+[Coherencia] OK    COH-VFX-02
+[Coherencia] OK    COH-VFX-03
+[Coherencia] OK    COH-VFX-04
+[Coherencia] OK    COH-VFX-05
+[Coherencia] OK    COH-VIS-01
+[Coherencia] OK    COH-VIS-02
+[Coherencia] OK    COH-VIS-03
+[Coherencia] OK    COH-VIS-04
+[Coherencia] OK    COH-VIS-07
+[Coherencia] OK    COH-ZOL-01 la formula crece con la ola y los jugadores; jefe cada 5 y marea despues
+[Coherencia] OK    COH-ZOL-02 la barricada frena a los infectados, se rompe y se compra de nuevo
+[Coherencia] OK    COH-ZOL-03 compras: cobran el precio, piden chapas y la torreta dispara
+[Coherencia] OK    COH-ZOL-04 cae todo el equipo: termina; el record solo mejora
+[Coherencia] OK    COH-ZOL-05 las tres arenas estan en la build y se entra desde el menu
+[Coherencia] OK    COH-ZOL-06 las olas traen Zancudo y Odre; el Odre ciega y suma infectados al reventar
+[Coherencia] OK    COH-ZOL-10 supervivencia: 10 olas en la estacion de servicio
+[Coherencia] OK    COH-ZOL-11 supervivencia: 10 olas en la playa ferroviaria
+[Coherencia] OK    COH-ZOL-12 supervivencia: 10 olas en la represa
+[Coherencia] OK    COH-ZOM-01 solo RelojDeJuego escribe el reloj
+[Coherencia] OK    COH-ZOM-02 sin autoridad no hay dano ni cambio de reloj
+[Coherencia] OK    COH-ZOM-03 sesion local guarda el comando por jugador
+[Coherencia] OK    COH-ZOM-04 40 infectados con reserva reciclada, persiguen y golpean
+[Coherencia] OK    COH-ZOM-05 la escena del prototipo existe y esta aparte
+[Coherencia] OK    COH-ZOM-10 capitulo 1: la partida automatica lo termina de principio a fin
+[Coherencia] OK    COH-ZOM-11 puzle de fusibles: mal puesto no da luz, segun el esquema si, con pista a los 3 minutos
+[Coherencia] OK    COH-ZOM-12 caida, reanimacion, muerte y vuelta al punto de control
+[Coherencia] OK    COH-ZOM-13 Anzuelo agarra y se lo puede liberar; el Campanero avisa y llama la horda
+[Coherencia] OK    COH-ZOM-14 el Director sube, hace pico, baja y relaja, y no aparece nada a la vista
+[Coherencia] OK    COH-ZOM-15 las escenas zombi no heredan clima ni luz de la campana (no llueve)
+[Coherencia] OK    COH-ZOM-16 el capitulo 1 esta en la build y se entra desde el menu
+[Coherencia] OK    COH-ZOM-17 historia: intro y final con textos, camara y voz opcional
+[Coherencia] OK    COH-ZOM-40 capitulos 2 y 3: la partida automatica los termina y el equipo no sale siempre ileso
+[Coherencia] OK    COH-ZOM-41 dos a la vez: con 1 persona un bot toma la otra llave; con 4, dos personas; uno solo no alcanza
+[Coherencia] OK    COH-ZOM-42 kit de puzles: codigo, valvulas, zona y recoger se resuelven a mano y avanzan el capitulo
+[Coherencia] OK    COH-ZOM-43 guardado por refugio: continuar carga el capitulo y el inventario; la vuelta al control respeta la etapa
+[Coherencia] OK    COH-ZOM-44 Zancudo salta, inmoviliza y se lo saca de un empujon; el Odre revienta, ciega y llama a la horda
+[Coherencia] OK    COH-ZOM-45 capitulos 2 y 3 en la build, seleccion y desbloqueo desde el menu, historia completa
+[Coherencia] OK    COH-ZOM-60 cargar entre dos: uno solo no lo mueve; dos juntos si, sin disparar; separarse o empujar lo suelta
+[Coherencia] OK    COH-ZOM-61 cambio de via: la posicion se ve en el poste; mal puesto no autoriza; bien puesto si
+[Coherencia] OK    COH-ZOM-62 Costra: blindada de frente, debil por la espalda, embiste y separa; Farolero quieto a oscuras, la luz lo enfurece
+[Coherencia] OK    COH-ZOM-63 montacargas por turnos: suben dos por viaje, con otro en el torno; uno solo tambien sube
+[Coherencia] OK    COH-ZOM-64 capitulos 4 y 5: escenas en la build, menu, historia y Nico
+[Coherencia] OK    COH-ZOM-70 capitulos 6 y 7 en la build, con titulo, cinematicas completas y epilogo que cambia segun quien llego
+[Coherencia] OK    COH-ZOM-71 antenas: arrancan desalineadas, girandolas se resuelve la cadena y reiniciar las devuelve
+[Coherencia] OK    COH-ZOM-73 El Mojon: seco casi no sufre, el hidrante solo lo moja cerca, mojado cae y resuelve la etapa
+[Coherencia] OK    COH-ZOM-74 relevo: sin presion la traba no gira, bombeando si, y el mando solo anda al final; el asedio sube las compuertas
+[Coherencia] OK    COH-ZOM-80 la salmuera tapa el centro, deja claras las franjas del HUD y dice que pasa
+[Coherencia] OK    COH-ZOM-81 manteniendo empujar la ceguera dura un tercio
+[Coherencia] OK    COH-ZOM-82 marcadores: caido fuera de la vista al borde de su lado, especial con direccion y distancia
+[Coherencia] OK    COH-ZOM-83 un objetivo de dos lineas no pasa del borde y la pista queda debajo
+[Coherencia] OK    COH-ZOM-84 de cerca los carteles se achican y los altos bajan a la vista; de lejos no cambian
+[Coherencia] OK    COH-ZOM-85 un compañero encima de la camara no se dibuja y vuelve al apartarse
+[Coherencia] OK    COH-ZOM-86 con el mensaje grande no quedan cartel ni aviso encima
+[Coherencia] OK    COH-ZOM-87 un bot herido que carga algo no se frena para curarse (no puede)
+[Coherencia] OK    HOR-AGARRE-01
+[Coherencia] OK    HOR-ATAQUE-01
+[Coherencia] OK    HOR-ESCUADRA-01
+[Coherencia] OK    HOR-MAPAS-01
+[Coherencia] OK    HOR-MENU-01
+[Coherencia] OK    HOR-RED-01
+[Coherencia] OK    HOR-REGLAS-01
+[Coherencia] OK    MIL-GEO-ATLAS cada distinto aparece en su atlas
+[Coherencia] OK    MIL-GEO-COLISION simple, hasta 3 primitivas
+[Coherencia] OK    MIL-GEO-CONTEO 1000 geometrías de entorno distintas, 120 familias, medidas
+[Coherencia] OK    MIL-GEO-COSTO armar en 2 ms de mediana
+[Coherencia] OK    MIL-GEO-INST se crea y se devuelve sin excepciones
+[Coherencia] OK    MIL-GEO-INTEGRACION dos niveles copiados y vestidos sin tocar NavMesh ni rutas
+[Coherencia] OK    MIL-GEO-MVC Modelo, Vista y Controlador separados
+[Coherencia] OK    MIL-GEO-NIVEL curvas, detalle, LOD y mediana de triángulos ≥2× el kit anterior
+[Coherencia] OK    MIL-GEO-NORMALES posiciones y normales finitas y no nulas
+[Coherencia] OK    MIL-GEO-PIVOTE base en y=0
+[Coherencia] OK    MIL-GEO-POOL 200 ciclos sin crecer
+[Coherencia] OK    MIL-GEO-ROSA ningún material sin shader
+[Coherencia] OK    MIL-GEO-TOPE triángulos, materiales y tamaño dentro de presupuesto
+[Coherencia] OK    MIL-PRE-ARMA cada arma dispara, respeta cadencia y recarga y dana a un Health
+[Coherencia] OK    MIL-PRE-CALIDAD tope, colision, pivote y tamano
+[Coherencia] OK    MIL-PRE-CONTEO distintos >= 1000 con >= 120 familias
+[Coherencia] OK    MIL-PRE-COSTO armar <= 2 ms de mediana
+[Coherencia] OK    MIL-PRE-FICHAS lectura de fichas y familias
+[Coherencia] OK    MIL-PRE-INST crear y devolver sin excepciones ni huerfanos, material y normales validos, pivote
+[Coherencia] OK    MIL-PRE-INTERACCION Interact cambia de estado y el guardado lo devuelve igual
+[Coherencia] OK    MIL-PRE-MVC modelo sin motor, vista sin controlador ni juego, interfaces solo en controlador
+[Coherencia] OK    MIL-PRE-POOL 200 ciclos sin crecer
+[Coherencia] OK    MIL-PRE-VEHICULO se aborda, avanza y gira sobre plano y rampa
+[Coherencia] MIL-VFX-CONTEO particulas: 1317/1318 efectos con particulas leidas, media 85.9 vivas en t=40 %
+[Coherencia] MIL-VFX-CONTEO distintos=1373 estrictos=1371 candidatos=1374 variantes=1 fallan=0 familias=138 (7 s)
+[Coherencia] OK    MIL-VFX-CONTEO
+[Coherencia] MIL-VFX-COSTO mediana 0.085 ms, p95 0.172 ms con 10 simultaneos (tandas 0.085 / 0.085 / 0.093 / 0.086 / 0.084)
+[Coherencia] OK    MIL-VFX-COSTO
+[Coherencia] OK    MIL-VFX-ENGANCHE
+[Coherencia] OK    MIL-VFX-FICHAS
+[Coherencia] OK    MIL-VFX-INST
+[Coherencia] OK    MIL-VFX-MVC
+[Coherencia] OK    MIL-VFX-NORMALES
+[Coherencia] OK    MIL-VFX-POOL
+[Coherencia] OK    MIL-VFX-ROSA
+[Coherencia] OK    MIL-VFX-TOPE
+[Coherencia] OK    SAL-A-PIE-01
+[Coherencia] OK    SAL-AYUDANTE-01
+[Coherencia] OK    SAL-CAIDA-01
+[Coherencia] OK    SAL-COMPANEROS-01
+[Coherencia] OK    SAL-ESCUADRA-01
+[Coherencia] OK    SAL-MANDO-01
+[Coherencia] OK    SAL-MINIMAPA-01
+[Coherencia] OK    SAL-RED-01
+[Coherencia] OK    SAL-SISTEMAS-01
+[Coherencia] OK    TOT-AMB-AVISO todo peligro avisa 3 s o mas antes de poder danar
+[Coherencia] OK    TOT-AMB-COSTO cada peligro cuesta 0,3 ms por paso o menos y respeta sus topes
+[Coherencia] OK    TOT-AMB-COSTO-NIVEL las vias (4 peligros) y el temporal (3) entran en 0,6 ms por paso, el presupuesto de 2 activos
+[Coherencia] OK    TOT-AMB-COSTO-OLEADA huracan y tornado cuestan 0,3 ms o menos con 56 cuerpos sobre el NavMesh
+[Coherencia] OK    TOT-AMB-FASES el huracan recorre sus fases en orden; visibilidad, oido, agua y empuje cambian como se declara
+[Coherencia] OK    TOT-AMB-HUMO el humo y los efectos que leen el viento del juego sienten el de los peligros
+[Coherencia] OK    TOT-AMB-NAV nadie queda fuera del NavMesh ni bajo el piso tras ser empujado, 20 corridas
+[Coherencia] OK    TOT-AMB-PARED una pared entre el actor y el viento protege del empuje y de los escombros del huracan
+[Coherencia] OK    TOT-AMB-PAREJO cada peligro dana a aliados, enemigos y neutrales con la misma regla
+[Coherencia] OK    TOT-AMB-REENTRADA quien sale del tornado y vuelve tiene otra vez 3 s antes del dano
+[Coherencia] OK    TOT-AMB-REFUGIO dentro de un resguardo no hay dano ni empuje del huracan ni del tornado
+[Coherencia] OK    TOT-AMB-SALTO en una multitud de 56 nadie se mueve a saltos: por cuadro, no mas que lo que da la velocidad del peligro
+[Coherencia] OK    TOT-AMB-TREN cumple el horario en 10 pasadas, mata en la via y no a 2 m del borde
+[Coherencia] OK    TOT-AMB-VIENTO una granada con viento cruzado cae desviada lo esperado (10 %)
+[Coherencia] OK    TOT-AUD-AVISOS
+[Coherencia] OK    TOT-AUD-CLIPS
+[Coherencia] OK    TOT-AUD-EVENTOS
+[Coherencia] OK    TOT-AUD-MEZCLA
+[Coherencia] OK    TOT-AUD-VOCES
+[Coherencia] OK    TOT-BES-AVISO todo ataque y todo peligro avisa 0,8 s o mas antes de lastimar
+[Coherencia] OK    TOT-BES-CONTEO el numero que muestra la pantalla es el medido (tipos que pasan D1-D4; el resto, variantes)
+[Coherencia] OK    TOT-BES-FIRMA D1: la firma de cada tipo difiere en 2 casillas o mas de la de cualquier otro
+[Coherencia] OK    TOT-BES-JUEZ el conteo del juez independiente (arena no usada para ajustar) es de mas de 100
+[Coherencia] OK    TOT-BES-POLIGONO se elige un tipo y se lo enfrenta: aparece, vuelve al morir, sin olas y sin que la escuadra caiga
+[Coherencia] OK    TOT-BES-RASGO D2: cada mecanica base cambia su medida declarada en un combate (con y sin ella)
+[Coherencia] OK    TOT-BES-RESPUESTA D3: aplicar la respuesta declarada baja el daño recibido un 25 % o mas; «fuego directo», 15 % como mucho
+[Coherencia] OK    TOT-BES-SILUETA D4: silueta distinguible (frente y perfil, 64x64), nombre unico y voz propia
+[Coherencia] OK    TOT-BES-TOPE ningun tipo supera su tope de vivos, ni las bestias ni los peligros el total
+[Coherencia] FALLA TOT-DDA-ACERCA: dominio: la distancia novato-experto pasa de 0.050 a -0.060 (hace falta reducirla 40%); 
+[Coherencia] OK    TOT-DDA-APAGADA
+[Coherencia] OK    TOT-DDA-APAGADA-PARTIDA
+[Coherencia] OK    TOT-DDA-AYUDA-CAMPANA
+[Coherencia] FALLA TOT-DDA-BANDA: nivel3 novato: 6/10 en banda (media 0.45); nivel3 medio: 7/10 en banda (media 0.73); nivel3 experto: 3/10 en banda (media 0.79); operacion novato: 7/10 en banda (media 0.44); operacion experto: 6/10 en banda (media 0.72); dominio novato: 4/10 en banda (media 0.79); dominio medio: 3/10 en banda (
+[Coherencia] OK    TOT-DDA-CALMA
+[Coherencia] OK    TOT-DDA-CAMBIO
+[Coherencia] FALLA TOT-DDA-CONVERGE: novato: en el ultimo tercio se mueve 0.45; medio: en el ultimo tercio se mueve 1.05; experto: en el ultimo tercio se mueve 0.45; al jugador fuerte no le sube (0.37); 
+[Coherencia] OK    TOT-DDA-ESTABLE
+[Coherencia] OK    TOT-DDA-JUSTA
+[Coherencia] OK    TOT-DDA-JUSTA-OLAS
+[Coherencia] OK    TOT-DDA-MOBA
+[Coherencia] OK    TOT-DDA-MODELO-CALMA
+[Coherencia] OK    TOT-DDA-MODELO-CAMBIO
+[Coherencia] OK    TOT-DDA-MODELO-CONVERGE
+[Coherencia] OK    TOT-DDA-MODOS
+[Coherencia] OK    TOT-DDA-OLA
+[Coherencia] OK    TOT-DDA-REPOSICION
+[Coherencia] OK    TOT-GAL-ANIMALES recorre 20 animales de 5 familias
+[Coherencia] OK    TOT-GAL-CIVILES recorre 20 civiles de 5 familias
+[Coherencia] OK    TOT-GAL-CONTEO el numero de cada galeria es el de su catalogo
+[Coherencia] OK    TOT-GAL-EFECTOS recorre 20 efectos de 5 familias
+[Coherencia] OK    TOT-GAL-ESCENA la escena de galerias esta en Build Settings y hay tarjeta GALERIAS en MODOS
+[Coherencia] OK    TOT-GAL-GEOMETRIA recorre 20 piezas de escenario de 5 familias
+[Coherencia] OK    TOT-GAL-MENORES la galeria de civiles no ofrece herir ni matar a ningun menor
+[Coherencia] OK    TOT-GAL-OCULTOS los zombis en rediseno no se muestran y vaciar la lista los devuelve
+[Coherencia] OK    TOT-GAL-OPCION las galerias vienen encendidas y se apagan en CONTENIDO
+[Coherencia] OK    TOT-GAL-PIEZAS recorre 20 piezas de 5 familias y las prueba
+[Coherencia] OK    TOT-GAL-PLAGA recorre 20 zombis de 5 familias
+[Coherencia] OK    TOT-GAL-PROBAR un arma dana el blanco, un vehiculo se aborda y anda, un mecanismo se acciona
+[Coherencia] OK    TOT-GOAP-APAGADO
+[Coherencia] OK    TOT-GOAP-BASURA
+[Coherencia] OK    TOT-GOAP-COSTO
+[Coherencia] OK    TOT-GOAP-DETERMINISMO
+[Coherencia] OK    TOT-GOAP-JUEGO
+[Coherencia] OK    TOT-GOAP-MODOS
+[Coherencia] OK    TOT-GOAP-PLAN
+[Coherencia] OK    TOT-GOAP-SIMETRIA
+[Coherencia] OK    TOT-GOAP-SINPLAN sin plan posible lo dice dentro del tope de nodos y el agente vuelve a la conducta de siempre
+[Coherencia] OK    TOT-GOAP-UNICO
+[Coherencia] FALLA TOT-HIS-CAMPANA: sub17: la partida registrada es de otra version del codigo (correr JugarCampana); sub17: el capitulo tutorial no se gano jugando; sub17: el capitulo n1 no se gano jugando; sub17: el capitulo moto no se gano jugando; sub17: el capitulo n2 no se gano jugando; sub17: el capitulo vias no se gano j
+[Coherencia] OK    TOT-HIS-FINALES
+[Coherencia] OK    TOT-HIS-GUARDADO
+[Coherencia] OK    TOT-HIS-GUION
+[Coherencia] OK    TOT-HIS-SALTAR
+[Coherencia] OK    TOT-INT-ESCENAS
+[Coherencia] OK    TOT-INT-MENU
+[Coherencia] OK    TOT-INT-VIA los heroes con piloto dejan las vias cuando viene el tren
+[Coherencia] TOT-MILJ-COBERTURA SC_Gameplay: 0 altas, la mas cercana a - m; SC_Operacion: 121 altas, la mas cercana a 6.0 m; SC_Nivel3: 87 altas, la mas cercana a 6.0 m; SC_Nivel4: 107 altas, la mas cercana a 6.0 m; SC_Nivel5: 102 altas, la mas cercana a 6.1 m; SC_Dominio: 90 altas, la mas cercana a 6.0 m; SC_DominioBruma: 122 a
+[Coherencia] OK    TOT-MILJ-COBERTURA
+[Coherencia] OK    TOT-MILJ-OPCION
+[Coherencia] TOT-MILJ-PARTIDAS SC_Gameplay: 37 pedidos, hasta 0 efectos del catalogo a la vez; SC_Operacion: 13 pedidos, hasta 0 efectos del catalogo a la vez; SC_Nivel3: 3 pedidos, hasta 1 efectos del catalogo a la vez; SC_Nivel4: 2 pedidos, hasta 0 efectos del catalogo a la vez; SC_Nivel5: 0 pedidos, hasta 0 efectos del catalo
+[Coherencia] OK    TOT-MILJ-PARTIDAS
+[Coherencia] TOT-MILJ-PICO peor primer efecto 1 ms (estado:Envenenado) contra 1 ms sin catalogo; precarga 125 ms
+[Coherencia] OK    TOT-MILJ-PICO
+[Coherencia] OK    TOT-MILJ-POLIGONO
+[Coherencia] TOT-MILJ-TOPE SC_Gameplay: 70 objetos, 108466 triangulos; SC_Operacion: 210 objetos, 321477 triangulos; SC_Nivel3: 184 objetos, 276973 triangulos; SC_Nivel4: 188 objetos, 306948 triangulos; SC_Nivel5: 180 objetos, 336805 triangulos; SC_Dominio: 185 objetos, 263142 triangulos; SC_DominioBruma: 210 objetos, 305865 tri
+[Coherencia] OK    TOT-MILJ-TOPE
+[Coherencia] TOT-MILJ-VARIANTE 248 efectos del catalogo en juego entre los 12 niveles
+[Coherencia] OK    TOT-MILJ-VARIANTE
+[Coherencia] TOT-MILJ-VESTIDO SC_Gameplay: 70 objetos, 108466 triangulos, 661 ms, descartes sin piso 14165 / caminable 6767 / no entra 68, zona (175, 6, 378);
+[Coherencia] OK    TOT-MILJ-VESTIDO
+[Coherencia] OK    TOT-MOBA-GOAP los planes de los bots quedan en el registro y -goapoff los apaga sin frenar la partida
+[Coherencia] OK    TOT-MOBA-HEROES cada habilidad de cada heroe tiene efecto
+[Coherencia] OK    TOT-MOBA-HEROES-PAREJOS en 160 partidas en espejo ningun heroe gana mas de 65 % ni menos de 35 %
+[Coherencia] OK    TOT-MOBA-NEUTRAL un tipo registrado sale en los campamentos espejados, respeta el tope de 12 y da premio y ventaja
+[Coherencia] OK    TOT-MOBA-NIEBLA los bots deciden con lo que su equipo ve: no persiguen, no defienden ni llaman al tren contra quien no ven
+[Coherencia] OK    TOT-MOBA-ORIGINAL nombres y mapa son los revisados por la auditoria contra R8
+[Coherencia] OK    TOT-MOBA-PAREJO con bots iguales ningun lado gana mas de 7 de 10
+[Coherencia] OK    TOT-MOBA-PARTIDA seis bots terminan con ganador entre 8 y 30 minutos en 20 semillas, con mediana de 15 a 20
+[Coherencia] OK    TOT-MOBA-RELEVO pasar de heroe conserva vida, nivel y enfriamientos y el que queda tiene plan en menos de 1 s
+[Coherencia] OK    TOT-MOBA-TOPE nunca mas de 30 tropas, 6 heroes, 12 neutrales y 9 estructuras por lado
+[Coherencia] OK    TOT-MOBA-TREN el tren avisa 3 s o mas, arrolla solo sobre las vias y el convoy entregado trae refuerzos
+[Coherencia] OK    TOT-RED-BESTIAS-AVISO el cliente ve el aviso de cada ataque del bestiario al menos 0,8 s antes del golpe (80 ms) y ve enterrarse y ocultarse
+[Coherencia] OK    TOT-RED-CAMPANA-ANFITRION CoopDeCampana cumple lo que pide un invitado y rechaza lo que no puede pedir
+[Coherencia] OK    TOT-RED-CAMPANA-INVITADO CoopDeCampana reconstruye en otra maquina los cuerpos, la vida, los asientos y el modo que manda el anfitrion
+[Coherencia] OK    TOT-RED-FUSION-COMPILA el transporte de Photon compila con el codigo de hoy (firmas propias; y contra el SDK si esta instalado)
+[Coherencia] OK    TOT-RED-LOCAL-TRANSPORTE sockets en loopback: entrar, sala llena, codigo malo, datos en ambos sentidos y cortes
+[Coherencia] OK    TOT-RED-MODOS-CATALOGO cada modo en linea tiene escena, mapa de RTS y numero propios
+[Coherencia] OK    TOT-RED-MODOS-ESTADO el tablero, los creditos y la partida de bandera se copian iguales y avisan los cambios
+[Coherencia] OK    TOT-RED-MODOS-MOBA la misma semilla, los mismos pasos y los mismos comandos dan la misma partida
+[Coherencia] OK    TOT-RED-ROBUSTEZ paquetes malos o de otra version no rompen la partida (A08-12)
+[Coherencia] OK    TOT-RED-SALA-CAPITULO el invitado ve en la sala lo que elige el anfitrion (A08-13)
+[Coherencia] OK    TOT-RED-SIMULADA-ENTRADA un cliente que entra a mitad de un capitulo 2-7 o de una arena recibe todo y sigue (200 ms)
+[Coherencia] OK    TOT-RED-SIMULADA-N2 capitulo 2 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-N3 capitulo 3 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-N4 capitulo 4 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-N5 capitulo 5 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-N6 capitulo 6 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-N7 capitulo 7 en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-NUEVOS el jugador remoto se limpia con [V] y el cliente ve salmuera, caidos y especiales como el anfitrion
+[Coherencia] OK    TOT-RED-SIMULADA-OLAS las tres arenas en red simulada: dos personas, 80 y 200 ms, sin desacuerdo y determinista
+[Coherencia] OK    TOT-RED-SIMULADA-PELIGROS en una arena con bestiario el cliente ve los proyectiles y charcos de la autoridad (200 ms)
+[Coherencia] OK    TOT-RED-SIMULADA-PELIGROS-CAP en un capitulo con el bestiario activo el cliente ve las bestias y sus peligros (200 ms)
+[Coherencia] OK    TOT-RED-SIMULADA-PREDICCION a 200 ms el cliente se mueve ya y, tras reconciliar, su error de posicion queda acotado
+[Coherencia] OK    TOT-RED-SIMULADA-SALA la sala ofrece los 7 capitulos, las 3 arenas y las misiones de campana, y el control de olas entra como cliente
+[Coherencia] OK    TOT-RED-SIMULADA-TORMENTA la tormenta opcional del capitulo 6 la decide el anfitrion y el cliente la ve igual, sin empujar por su cuenta
+[Coherencia] OK    TOT-REN-AMB-TEMPORAL
+[Coherencia] OK    TOT-REN-AMB-VIAS
+[Coherencia] FALLA TOT-REN-BANDERA-CANTERA: sistemas nuevos piden 39 B por cuadro (tope 0; cuadro entero 1272 B)
+[Coherencia] FALLA TOT-REN-BANDERA-RIO: sistemas nuevos piden 42 B por cuadro (tope 0; cuadro entero 1384 B)
+[Coherencia] FALLA TOT-REN-BASURA-NUEVA: gameplay: sistemas nuevos piden 1 B por cuadro; operacion: sistemas nuevos piden 1 B por cuadro; nivel5: sistemas nuevos piden 5 B por cuadro; zombi_n1: sistemas nuevos piden 12 B por cuadro; zombi_n2: sistemas nuevos piden 19 B por cuadro; zombi_n3: sistemas nuevos piden 5 B por cuadro; 
+[Coherencia] OK    TOT-REN-BESTIARIO
+[Coherencia] OK    TOT-REN-BRUMA
+[Coherencia] OK    TOT-REN-CARGA
+[Coherencia] OK    TOT-REN-COMPLETA
+[Coherencia] OK    TOT-REN-DOMINIO
+[Coherencia] OK    TOT-REN-GALERIA-VFX
+[Coherencia] OK    TOT-REN-GAMEPLAY
+[Coherencia] FALLA TOT-REN-HORDA: sistemas nuevos piden 87 B por cuadro (tope 0; cuadro entero 1189 B)
+[Coherencia] FALLA TOT-REN-MEDIANA: NO VERIFICADA: sin medicion fresca en esta maquina (porton.sh <etiqueta> --rendimiento)
+[Coherencia] FALLA TOT-REN-MEDIANA-VERSIONADA: NO VERIFICADA: sin medicion fresca de este commit (porton.sh <etiqueta> --rendimiento)
+[Coherencia] OK    TOT-REN-MENU
+[Coherencia] OK    TOT-REN-MOBA
+[Coherencia] OK    TOT-REN-MOBA-TARDE
+[Coherencia] OK    TOT-REN-NIVEL3
+[Coherencia] OK    TOT-REN-NIVEL4
+[Coherencia] OK    TOT-REN-NIVEL5
+[Coherencia] FALLA TOT-REN-OLAS-BESTIARIO: sistemas nuevos piden 617 B por cuadro (tope 0; cuadro entero 847 B)
+[Coherencia] OK    TOT-REN-OLAS-ESTACION
+[Coherencia] OK    TOT-REN-OLAS-PLAYA
+[Coherencia] OK    TOT-REN-OLAS-REPRESA
+[Coherencia] OK    TOT-REN-OPERACION
+[Coherencia] OK    TOT-REN-OPERACION-CIUDAD
+[Coherencia] OK    TOT-REN-OPERACION-CUARTELES
+[Coherencia] OK    TOT-REN-OPERACION-RUTA
+[Coherencia] OK    TOT-REN-PICO-HILOS
+[Coherencia] OK    TOT-REN-PICO-N3
+[Coherencia] OK    TOT-REN-PICO-N4
+[Coherencia] OK    TOT-REN-PICO-N5
+[Coherencia] OK    TOT-REN-PRUEBA
+[Coherencia] FALLA TOT-REN-RTS: sistemas nuevos piden 53 B por cuadro (tope 0; cuadro entero 1763 B)
+[Coherencia] OK    TOT-REN-SEC-ARTILLERO
+[Coherencia] OK    TOT-REN-SEC-LANCHA
+[Coherencia] FALLA TOT-REN-SEC-MOTO: sistemas nuevos piden 6 B por cuadro (tope 0; cuadro entero 54 B)
+[Coherencia] OK    TOT-REN-TUTORIAL
+[Coherencia] OK    TOT-REN-ZOMBI-N1
+[Coherencia] OK    TOT-REN-ZOMBI-N2
+[Coherencia] OK    TOT-REN-ZOMBI-N3
+[Coherencia] OK    TOT-REN-ZOMBI-N4
+[Coherencia] OK    TOT-REN-ZOMBI-N5
+[Coherencia] OK    TOT-REN-ZOMBI-N6
+[Coherencia] OK    TOT-REN-ZOMBI-N7
+[Coherencia] OK    TOT-SEC-ARCO el arma nunca apunta fuera de su arco
+[Coherencia] OK    TOT-SEC-ARCO-PROPIO el tiro no atraviesa el vehiculo propio en todo el arco
+[Coherencia] OK    TOT-SEC-CAMPANA la historia lanza cada mision con un metodo y recibe victoria o derrota
+[Coherencia] OK    TOT-SEC-COMANDO la partida jugada por ComandoDeJugador es la misma que por control directo
+[Coherencia] OK    TOT-SEC-COMPANERO en la lancha y el helicoptero maneja el companero y el jugador solo pide esquivar
+[Coherencia] OK    TOT-SEC-COMPLETA-BOT un bot medio termina cada mision en 10 semillas y recibe dano
+[Coherencia] OK    TOT-SEC-COMPLETA-PIERDE sin hacer nada se pierde en las 10 semillas
+[Coherencia] OK    TOT-SEC-CONTROL al volver al punto de control no quedan marcas ni minas sueltas
+[Coherencia] OK    TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos
+[Coherencia] OK    TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar
+[Coherencia] OK    TOT-SEC-HELI-TREN se persigue un tren y aparece un helicoptero rival; si el tren llega, el convoy lo paga
+[Coherencia] OK    TOT-SEC-HURACAN un tramo del rio bajo huracan: rafagas anunciadas que empujan la lancha y sacuden la mira
+[Coherencia] OK    TOT-SEC-LANCHA minas flotantes, tiradores en la orilla y oleaje que mueve la mira
+[Coherencia] OK    TOT-SEC-MOTO la moto no sale del corredor; chocar rapido dana mas y chocar frenando solo frena
+[Coherencia] OK    TOT-SEC-MOTO-BOSQUE troncos, rampas, vados y un tornado que cruza el sendero
+[Coherencia] OK    TOT-SEC-PARTICULAS las particulas se reutilizan y no pasan de su tope
+[Coherencia] OK    TOT-SEC-REPETIBLE misma semilla y mismos comandos, mismo resultado
+[Coherencia] OK    TOT-SEC-RESERVA los enemigos se crean al cargar y se reutilizan durante la partida
+[Coherencia] OK    TOT-SEC-SEMILLA-DE-PARTIDA al jugar cada partida sortea semilla; la fija es solo para pruebas
+[Coherencia] OK    TOT-SEC-SEMILLAS la semilla cambia que aparece y cuando, la duracion varia y el bot medio cae a veces
+[Coherencia] OK    TOT-TUT-01 cada modo nuevo tiene de 4 a 7 pasos con titulo, texto y tecla
+[Coherencia] OK    TOT-TUT-02 cada condicion se enciende con el estado puesto a mano salvo vehiculos (jugado de verdad: JugarTutoriales)
+[Coherencia] FALLA TOT-TUT-02B cada paso se cumple jugando (8 modos; rts y bandera: unificacion): NO VERIFICADA: no se jugaron los tutoriales en esta maquina (porton.sh <etiqueta>, o JugarTutoriales.Jugar)
+[Coherencia] OK    TOT-TUT-03 ningun texto supera el ancho del cartel y la tarjeta queda chica
+[Coherencia] OK    TOT-TUT-04 saltar deja el juego en el mismo estado
+[Coherencia] OK    TOT-TUT-05 no reaparece tras completarse o saltarse, y se reactiva desde configuraciones
+[Coherencia] OK    TOT-UI-CONTENIDO
+[Coherencia] OK    TOT-UI-MODOS-BOTONES
+[Coherencia] OK    TOT-UI-MODOS-CAJAS
+[Coherencia] OK    TOT-UI-MODOS-ESCENAS
+[Coherencia] OK    TOT-UI-MODOS-MARCO
+[Coherencia] OK    TOT-UI-MODOS-VUELTA
+[Coherencia] OK    TOT-UI-MODOS-ZOMBI-ENTRA
+[Coherencia] TOT-VFX-APAGADO MOBA: 672 pedidos, foto de 1653 caracteres; RTS: 17 pedidos, foto de 1862 caracteres; campaña (Nivel3): 3 pedidos, foto de 116 caracteres; olas (Estacion): 73 pedidos, foto de 147 caracteres;
+[Coherencia] OK    TOT-VFX-APAGADO
+[Coherencia] OK    TOT-VFX-AVISOS
+[Coherencia] TOT-VFX-CARGA mediana 0.153 ms, p95 0.270 ms, 2836 particulas en promedio
+[Coherencia] OK    TOT-VFX-CARGA
+[Coherencia] TOT-VFX-COSTO operacion base: 0.138 ms [-0.057 ; 0.225], 300 pares
+[Coherencia] TOT-VFX-COSTO operacion con_mil: 0.260 ms [0.116 ; 0.406], 300 pares
+[Coherencia] TOT-VFX-COSTO dominio base: 0.089 ms [0.080 ; 0.097], 300 pares
+[Coherencia] TOT-VFX-COSTO moba_tarde base: 0.225 ms [0.216 ; 0.234], 300 pares
+[Coherencia] OK    TOT-VFX-COSTO
+[Coherencia] OK    TOT-VFX-HISTORIA
+[Coherencia] OK    TOT-VFX-PRECALENTADO
+[Coherencia] TOT-VFX-TOPE pico 2946 particulas, 88 objetos
+[Coherencia] OK    TOT-VFX-TOPE
+[Coherencia] OK    TOT-VIDAJ-FAUNA-PAISAJE puebla con su densidad y no frena balas, vista ni pasos; el tiro de zombis la hiere
+[Coherencia] OK    TOT-VIDAJ-OPCIONES Plaga y fauna encendidas de fabrica y con su interruptor en CONTENIDO
+[Coherencia] OK    TOT-VIDAJ-PLAGA-BANDA con La Plaga capitulos y arenas quedan en una banda jugable
+[Coherencia] OK    TOT-VIDAJ-PLAGA-JUEGO la Plaga sale en capitulo y olas con las familias del lugar, y apagada no sale
+[Coherencia] OK    TOT-VIDAJ-PLAGA-RED las areas de La Plaga viajan al cliente y un paquete raro se ignora
+[Coherencia] OK    TOT-VIDAJ-PLAGA-REPARTO cada capitulo y arena sortea solo sus familias
+[Coherencia] OK    UNI-BANDO-01
+[Coherencia] OK    UNI-CAIDA-01
+[Coherencia] OK    UNI-CAIDA-02
+[Coherencia] OK    UNI-CAIDA-03
+[Coherencia] OK    UNI-CAIDA-04
+[Coherencia] OK    UNI-CAMPANA-01
+[Coherencia] OK    UNI-CAMPANA-02
+[Coherencia] OK    UNI-CAMPANA-03
+[Coherencia] OK    UNI-CAMPANA-04
+[Coherencia] OK    UNI-CAMPANA-05
+[Coherencia] OK    UNI-CAMPANA-06
+[Coherencia] OK    UNI-CAMPANA-07
+[Coherencia] OK    UNI-CAMPANA-08
+[Coherencia] OK    UNI-CAMPANA-09
+[Coherencia] OK    UNI-CLASE-01
+[Coherencia] OK    UNI-CLASE-02
+[Coherencia] OK    UNI-CUERPO-01
+[Coherencia] OK    UNI-CUERPO-02
+[Coherencia] OK    UNI-FABRICA-01
+[Coherencia] OK    UNI-MONSTRUOS-01
+[Coherencia] OK    UNI-OFERTA-01
+[Coherencia] OK    UNI-OFERTA-02
+[Coherencia] OK    UNI-OFERTA-03
+[Coherencia] OK    UNI-OFERTA-04
+[Coherencia] OK    UNI-RESERVA-01
+[Coherencia] OK    UNI-RESERVA-02
+[Coherencia] OK    UNI-SIN-SALTOS-01
+[Coherencia] OK    VIDA-ANI-ANIM
+[Coherencia] OK    VIDA-ANI-CLIP
+[Coherencia] OK    VIDA-ANI-CONTEO
+[Coherencia] OK    VIDA-ANI-CONTROL
+[Coherencia] OK    VIDA-ANI-FICHAS
+[Coherencia] OK    VIDA-ANI-INST
+[Coherencia] OK    VIDA-ANI-MVC
+[Coherencia] OK    VIDA-ANI-PROP
+[Coherencia] OK    VIDA-ANI-SILUETA
+[Coherencia] OK    VIDA-ANI-TOPE
+[Coherencia] OK    VIDA-ANI-TOPE-NIVEL en la Operacion la fauna de las cuatro escenas suma como mucho el tope del nivel
+[Coherencia] OK    VIDA-CIV-ANIM
+[Coherencia] OK    VIDA-CIV-BALA un disparo de un arma del juego asusta, hiere y mata a un civil; vivo frena la bala y muerto no
+[Coherencia] OK    VIDA-CIV-BALA-TIPOS una bala al torso hiere a cada uno de los tipos de civil (su malla la frena)
+[Coherencia] OK    VIDA-CIV-BUS las pruebas de bala dejan las suscripciones del EventBus como estaban
+[Coherencia] OK    VIDA-CIV-COLISION
+[Coherencia] OK    VIDA-CIV-CONTEO
+[Coherencia] OK    VIDA-CIV-CONTROL
+[Coherencia] OK    VIDA-CIV-COSTO
+[Coherencia] OK    VIDA-CIV-EMPEORA los niveles con civiles de fabrica cuestan 15 % o menos que sin ellos (pares al dia) y p95 16 ms
+[Coherencia] OK    VIDA-CIV-FIRMA
+[Coherencia] OK    VIDA-CIV-INST
+[Coherencia] OK    VIDA-CIV-MALLA
+[Coherencia] OK    VIDA-CIV-MVC
+[Coherencia] OK    VIDA-CIV-OPCION civiles en CONTENIDO: de fabrica segun la tabla medida y el boton apaga y prende
+[Coherencia] OK    VIDA-CIV-POOL
+[Coherencia] OK    VIDA-CIV-TOPE ambiente lleno + civiles del nivel no pasan de 60 activos y los civiles conservan su minimo
+[Coherencia] OK    VIDA-ZOM-ANIM
+[Coherencia] OK    VIDA-ZOM-CONTEO
+[Coherencia] OK    VIDA-ZOM-CONTRA
+[Coherencia] OK    VIDA-ZOM-CONTROL
+[Coherencia] OK    VIDA-ZOM-COSTO armar <= 3 ms y posar <= 0,03 ms (mediana)
+[Coherencia] OK    VIDA-ZOM-DISTINTOS
+[Coherencia] OK    VIDA-ZOM-FICHAS
+[Coherencia] OK    VIDA-ZOM-HUELLA
+[Coherencia] OK    VIDA-ZOM-INST crear cada tipo: una capsula, apoyado en su pivote y devolver sin huerfanos
+[Coherencia] OK    VIDA-ZOM-MALLAS
+[Coherencia] OK    VIDA-ZOM-MVC
+[Coherencia] OK    VIDA-ZOM-PLAY la prueba en Play cubre los 60 con sus nombres de hoy y pasan
+[Coherencia] OK    VIDA-ZOM-POOL 200 ciclos crear y devolver sin crecer
+[Coherencia] OK    COH-CTF-04
+[Coherencia] OK    COH-CTF-04B

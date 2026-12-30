@@ -54,6 +54,12 @@ namespace SP.Combat
         public event System.Action Revivido;
         bool estuvoVivo;
 
+        // Paso el tiempo de auxilio: ya no se lo puede reanimar. Solo un Initialize (soldado nuevo) lo borra.
+        public bool MuerteDefinitiva { get; private set; }
+        public int Vueltas { get; private set; }   // veces que volvio a la vida: distingue una caida de la siguiente
+        public void MorirDeVerdad() { if (!IsAlive) MuerteDefinitiva = true; }
+        public void PermitirAuxilio() => MuerteDefinitiva = false;   // vuelve en el punto de control o en el rescate
+
         // Restaura la vida exacta (cargar partida / volver a un bug): 0 = muerto, >0 = vivo con esa vida (revive si estaba muerto).
         public void RestaurarVida(int actual)
         {
@@ -96,7 +102,8 @@ namespace SP.Combat
             regenAcumulada = 0f;
             IsRegenerating = false;
             estuvoVivo = max > 0;
-            if (revive) Revivido?.Invoke();
+            MuerteDefinitiva = false;
+            if (revive) { Vueltas++; Revivido?.Invoke(); }
         }
 
         // Llamado una vez por frame desde WorldSimulationDriver.Step, igual
@@ -104,7 +111,7 @@ namespace SP.Combat
         // por igual el juego real y la suite headless (SimStep).
         public void Tick(float dt)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || !SP.Red.Sesion.TengoAutoridad) return;
 
             segundosSinDano += dt;
 

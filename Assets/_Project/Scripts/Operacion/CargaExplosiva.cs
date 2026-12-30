@@ -93,6 +93,9 @@ namespace SP.Operacion
         MaterialPropertyBlock mpbLed, mpbCaja;
         float proximoBip, reintento;
         bool asignadoTrabajando;
+        // Video n2: el jugador parado sobre la carga le tapaba el paso al Asalto, que seguia "yendo" a 2,85 m sin avanzar y nunca plantaba.
+        public const float SegundosSinAvanzar = 1.5f;
+        Vector3 anclaDelAsignado; float quietoDesde;
         // El aliado enviado que no entra en el radio (otro soldado, o vos, ocupa el lugar) se frena a ~2,7 m: desde ahi tambien coloca.
         public const float MargenDelAliado = 1f;
 
@@ -133,7 +136,7 @@ namespace SP.Operacion
         public Transform Raiz => transform;
         bool IOrdenableAAliados.Completo => EstaPlantada;
 
-        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && s.Role == rol;
+        public bool PuedeOperar(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Team == TeamId.Player && RolRequerido.Cumple(s, rol);
 
         public Soldier ElegirOperador(IList<Soldier> candidatos)
         {
@@ -168,6 +171,7 @@ namespace SP.Operacion
             SoltarAsignado();
             Asignado = s;
             asignadoTrabajando = false;
+            anclaDelAsignado = s.transform.position; quietoDesde = Time.time;
             reintento = Time.time + 1.5f;
             OrderService.IssueMoveOrder(s, PuntoDeTrabajo(s));
             AlertQueue.Push($"{s.DisplayName.ToUpperInvariant()} VA A COLOCAR LA {Titulo}", AlertPriority.Media, 2f);
@@ -239,7 +243,8 @@ namespace SP.Operacion
             if (OrderService.LoManejaElJugador(s)) { SoltarAsignado(); return; }   // el jugador lo tomo: coloca el con [E]
 
             float d = Distancia(s);
-            bool frenado = asignadoTrabajando || s.Brain == null || s.Brain.State != SP.Ai.AiState.MovingToOrder;
+            if ((s.transform.position - anclaDelAsignado).sqrMagnitude > 0.09f) { anclaDelAsignado = s.transform.position; quietoDesde = Time.time; }
+            bool frenado = asignadoTrabajando || s.Brain == null || s.Brain.State != SP.Ai.AiState.MovingToOrder || Time.time - quietoDesde >= SegundosSinAvanzar;
             if (d <= radio || (frenado && d <= radio + MargenDelAliado))
             {
                 if (!asignadoTrabajando)
@@ -274,7 +279,7 @@ namespace SP.Operacion
             // R14 (#23): cerca y con [E], pero no es el Asalto: la carga solo la coloca el Asalto.
             if (d <= radio)
             {
-                if (yo.Role != RoleType.Assault && Situacion == Estado.Intacta)
+                if (!PuedeOperar(yo) && Situacion == Estado.Intacta)
                 {
                     string m2 = "DEBE SER EL ASALTO: SOLO EL ASALTO COLOCA LA CARGA";
                     if (hud != null) hud.Aviso(m2, 1.8f); else AlertQueue.Push(m2, AlertPriority.Media, 1.8f);

@@ -1,0 +1,20 @@
+# Monstruos en LA LIBRETA: una fila por campaña. encendido 1 = salen, 0 = no salen (no hace falta tocar codigo).
+# El acto 2 (inspirado en Malvinas) va apagado por decision del usuario y la prueba UNI-MONSTRUOS-01 lo cuida.
+# Salen una vez por mision, en un objetivo de pelea o de marcha, nunca mientras haya que cuidar o evacuar gente.
+# especies: Salado, Corredor, Odre (separadas por coma, se reparten en orden)
+# acto	campaña	encendido	cantidad	especies
+1	1	1	3	Salado,Salado,Corredor
+1	2	1	3	Corredor,Salado
+1	3	1	4	Salado,Corredor,Odre
+2	1	0	4	Salado,Salado,Corredor
+2	2	0	4	Corredor,Salado
+2	3	0	5	Salado,Corredor,Odre
+3	1	1	4	Salado,Salado,Corredor
+3	2	1	4	Corredor,Salado
+3	3	1	5	Salado,Corredor,Odre
+4	1	1	5	Salado,Salado,Corredor
+4	2	1	5	Corredor,Salado
+4	3	1	6	Salado,Corredor,Odre
+5	1	1	5	Salado,Salado,Corredor
+5	2	1	5	Corredor,Salado
+5	3	1	6	Salado,Corredor,Odre

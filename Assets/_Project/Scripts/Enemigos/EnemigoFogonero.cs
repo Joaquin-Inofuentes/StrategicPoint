@@ -125,6 +125,8 @@ namespace SP.Enemigos
             brazoI = Brazo("BrazoI", -0.37f, traje, goma);
             brazoD = Brazo("BrazoD", 0.37f, traje, goma);
 
+            SP.Tropa.PielDeSoldado.Vestir(new SP.Tropa.NodosDePose { Raiz = raiz, Torso = torso, Cabeza = cabeza, PiernaI = piernaI, PiernaD = piernaD, BrazoI = brazoI, BrazoD = brazoD },
+                SP.Tropa.ClaseDeTropa.Asalto, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.95f, 0.80f, 0.55f)), "Pelvis", "Pecho", "Capucha", "Cuello", "Cinturon", "Hombrera-1", "Hombrera1");
             Soldado.Health.CapasDeCabeza = 1;   // el primer tiro a la cabeza solo rompe la mascara
             Soldado.Health.FiltroDeDano = Filtrar;
             granadas = EventBus.Instance.Subscribe<GrenadeExplodedEvent>(AlEstallarGranada);

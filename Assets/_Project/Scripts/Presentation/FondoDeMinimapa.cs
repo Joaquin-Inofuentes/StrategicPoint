@@ -19,6 +19,7 @@ namespace SP.Presentation
         static void AlCargar(Scene escena, LoadSceneMode modo)
         {
             if (modo != LoadSceneMode.Single) return;
+            if (SP.Zombis.ModoZombi.EsEscena(escena.name) && SP.Zombis.SalNegraDirector.Activo == null) return;   // el cooperativo viejo no tiene minimapa
             var fondo = SP.Core.RecursosCache.Cargar<GameObject>(Carpeta + escena.name);
             if (fondo != null) Object.Instantiate(fondo).name = fondo.name;
         }

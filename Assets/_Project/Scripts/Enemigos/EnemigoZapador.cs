@@ -81,6 +81,8 @@ namespace SP.Enemigos
             cargaEnMano = KitDeEnemigo.Nodo(cuerpo.Brazos[0].Pie, "CargaEnMano", new Vector3(0f, -0.08f, 0f));
             ArmarCarga(cargaEnMano);
             cargaEnMano.gameObject.SetActive(false);
+            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Asalto, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.74f, 0.78f, 0.45f)),
+                "Chaleco", "Careta", "Cinturon", "CuelloAlto");
         }
 
         static Renderer ArmarCarga(Transform t)

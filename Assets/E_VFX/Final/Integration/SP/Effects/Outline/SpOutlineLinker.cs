@@ -199,19 +199,31 @@ namespace DaVinci.VFXFinal.Integration.SP.Effects
                 Object.Destroy(entry.View.gameObject);
             }
 
-            if (entry.Link != null)
-            {
-                entry.Link.Clear();
-                if (entry.AddedLink)
-                {
-                    Object.Destroy(entry.Link);
-                }
-            }
+            ReleaseLink(entry.Link, entry.AddedLink);
 
             entry.View = null;
             entry.Link = null;
             entry.Target = null;
             entry.AddedLink = false;
+        }
+
+        /// <summary>Saca el enlace sólo si lo puso el outline: el ajeno (vista de degradación o quemado) sigue con su id.</summary>
+        public static void ReleaseLink(EntityLink link, bool added)
+        {
+            if (link == null || !added)
+            {
+                return;
+            }
+
+            link.Clear();
+            if (Application.isPlaying)
+            {
+                Object.Destroy(link);
+            }
+            else
+            {
+                Object.DestroyImmediate(link);
+            }
         }
 
         private Transform Resolve(EntityId id)

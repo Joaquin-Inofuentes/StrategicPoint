@@ -17,7 +17,9 @@ namespace SP.Zombis.Olas
         public Camera Camara;
 
         public HudDeOlas Hud { get; private set; }
-        public SupervivienteZombi Yo => Arena.Supervivientes[0];
+        public SupervivienteZombi Yo => Arena.Supervivientes[Sesion.JugadorLocal];
+        public JuegoEnRed Red { get; private set; }
+        float corte;
         public bool Pausado { get; private set; }
         public bool Terminado { get; private set; }
         public float Rumbo { get => rumbo; set => rumbo = value; }
@@ -37,7 +39,7 @@ namespace SP.Zombis.Olas
         {
             var args = System.Environment.GetCommandLineArgs();
             bool automatico = System.Array.IndexOf(args, AutoPartidaOlas.Argumento) >= 0;
-            Armar(automatico ? 7 : System.Environment.TickCount & 0x7fffffff);
+            Armar(automatico ? 7 : Sesion.Red != null ? Sesion.Red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaOlas>().Iniciar(this, args);
             else Cursor.lockState = CursorLockMode.Locked;
         }
@@ -75,7 +77,7 @@ namespace SP.Zombis.Olas
             }
             foreach (var s in Arena.Supervivientes)
             {
-                s.AlDisparar += Disparo;
+                s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis;
                 s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f);
                 s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f);
             }
@@ -84,6 +86,13 @@ namespace SP.Zombis.Olas
             Arena.AlAvisar += Hud.Cartel;
             Arena.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
             vidaPrevia = Yo.Salud.Current;
+            if (Sesion.Red != null)
+            {
+                Red = new JuegoEnRed(Sesion.Red, Arena);
+                Red.AlAvisar = Hud.Cartel; Red.AlDisparar = Disparo;
+                Red.AlDisparoDeTorreta = (desde, hasta) => { Trazo(desde, hasta); Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.2f); };
+                Red.AlSonar = id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
+            }
             // Se arranca mirando a la primera entrada.
             var hacia = Arena.Entradas[0].position - Yo.transform.position;
             rumbo = Mathf.Atan2(hacia.x, hacia.z) * Mathf.Rad2Deg;
@@ -133,14 +142,14 @@ namespace SP.Zombis.Olas
             if (mio) { retroceso = 1f; fogonazo.enabled = true; }
         }
 
-        public void Reiniciar() { RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(gameObject.scene.name); }
-        public void AlMenu() { RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
+        public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(gameObject.scene.name); }
+        public void AlMenu() { if (Sesion.EnRed) { Sesion.Cerrar(); corte = float.MinValue; } RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
 
         public void Pausar(bool si)
         {
             Pausado = si;
             RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si;
+            AudioListener.pause = si && !Sesion.EnRed;
             Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = si;
             Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Reiniciar(); }, () => { Pausar(false); AlMenu(); });
@@ -152,8 +161,10 @@ namespace SP.Zombis.Olas
             var t = Keyboard.current;
             var pad = Gamepad.current;
             if (!Terminado && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))) Pausar(!Pausado);
-            if (Pausado || Terminado) return;
-            Avanzar(ComandoLocal(Time.deltaTime), Time.deltaTime);
+            if (Red != null && !PasoDeRed(Time.unscaledDeltaTime)) return;
+            // En red el juego no se detiene por la pausa de uno.
+            if (Terminado || (Pausado && Red == null)) { Red?.Paso(Time.deltaTime); return; }
+            Avanzar(Pausado ? new ComandoDeJugador { Rumbo = rumbo, Elevacion = elevacion } : ComandoLocal(Time.deltaTime), Time.deltaTime);
         }
 
         // Un cuadro: comando del jugador local, simulacion y presentacion.
@@ -161,9 +172,25 @@ namespace SP.Zombis.Olas
         {
             if (!Arena.Automatico) Sesion.Actual.EnviarComando(Sesion.JugadorLocal, comando);
             Arena.Paso(dt);
+            Red?.Paso(dt);
             if (Arena.Automatico && Sesion.Actual.TryComando(0, out var c)) { rumbo = Mathf.MoveTowardsAngle(rumbo, c.Rumbo, 400f * dt); elevacion = Mathf.MoveTowards(elevacion, c.Elevacion, 200f * dt); }
             Presentar(dt);
             if (Arena.Estado == EstadoDeOlas.Terminada && !Terminado) Terminar();
+        }
+
+        // Atiende la sesion; false si se corto (aviso y vuelta al menu).
+        bool PasoDeRed(float dt)
+        {
+            if (Sesion.Red == Red.Sesion && Red.Sesion.Estado != EstadoDeSala.Terminada)
+            {
+                if (SP.Red.Salas.Servicio is RedSimulada simulada) simulada.Avanzar(dt);
+                Red.Sesion.Paso(dt);
+                if (Red.Sesion.Estado != EstadoDeSala.Terminada) return true;
+            }
+            if (corte == 0f) { Hud.Cartel(Red.Sesion.Motivo + " · volviendo al menú"); Cursor.lockState = CursorLockMode.None; }
+            corte += dt;
+            if (corte >= 3f) { corte = float.MinValue; AlMenu(); }
+            return false;
         }
 
         public void Terminar()
@@ -206,6 +233,7 @@ namespace SP.Zombis.Olas
             rumbo += mirar.x;
             elevacion = Mathf.Clamp(elevacion + (invertirY ? -mirar.y : mirar.y), -75f, 75f);
             c.Rumbo = rumbo; c.Elevacion = elevacion;
+            c.SinLuz = !linternaPrendida;
             return c;
         }
 
@@ -233,9 +261,11 @@ namespace SP.Zombis.Olas
             Vector3 pos = ver.transform.position + Vector3.up * altura - (yo.Vivo ? Vector3.zero : giro * Vector3.forward * 2.2f);
             if (sacudida > 0f) pos += new Vector3(Mathf.PerlinNoise(Arena.Tiempo * 30f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Arena.Tiempo * 30f) - 0.5f, 0f) * (0.2f * sacudida);
             Camara.transform.SetPositionAndRotation(pos, giro);
+            foreach (var s in Arena.Supervivientes) if (s != yo) s.GetComponent<CuerpoDeSuperviviente>().DejarVer(pos);
             arma.gameObject.SetActive(yo.Vivo);
             arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
             linterna.enabled = linternaPrendida && yo.Vivo;
+            SP.Zombis.VestuarioZombi.AjustarCarteles(Camara.transform.position);
             linterna.intensity = ModoZombi.IntensidadDeLinterna(Camara.transform, 2.2f);
             if (yo.Salud.Current < vidaPrevia) { Hud.Golpe((vidaPrevia - yo.Salud.Current) * 0.025f); Sonar(GenericSfx.Get(SfxKind.Wounded), 0.5f); sacudida = Mathf.Max(sacudida, 0.3f); }
             vidaPrevia = yo.Salud.Current;

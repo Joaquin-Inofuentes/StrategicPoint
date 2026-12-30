@@ -12,17 +12,30 @@ namespace SP.Rts
         public int Obreros, Ola, OlaExtra, Torretas, Cuarteles;
         public bool Mejoras, Vehiculos;
 
+        // Lo que el menu le cuenta al jugador: la ventaja o desventaja de recursos del rival se declara.
+        public string Resumen
+        {
+            get
+            {
+                int pct = Mathf.RoundToInt((Ingreso - 1f) * 100f);
+                string ingreso = pct == 0 ? "recolecta igual que vos" : pct > 0 ? "recolecta " + pct + "% mas que vos" : "recolecta " + -pct + "% menos que vos";
+                return "El rival " + ingreso + " y prepara su primer ataque a los " + Mathf.RoundToInt(PrimerAtaque / 60f) + " minutos.";
+            }
+        }
+
         public static readonly PerfilDeIA[] Todos =
         {
-            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 480f, Obreros = 7, Ola = 12, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
-            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 360f, Obreros = 10, Ola = 14, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
-            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 280f, Obreros = 13, Ola = 16, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "FACIL", Ingreso = 0.7f, Reaccion = 3f, PrimerAtaque = 360f, Obreros = 7, Ola = 8, OlaExtra = 2, Torretas = 1, Cuarteles = 1, Mejoras = false, Vehiculos = false },
+            new PerfilDeIA { Nombre = "NORMAL", Ingreso = 1f, Reaccion = 1.5f, PrimerAtaque = 240f, Obreros = 10, Ola = 10, OlaExtra = 4, Torretas = 2, Cuarteles = 2, Mejoras = true, Vehiculos = true },
+            new PerfilDeIA { Nombre = "DIFICIL", Ingreso = 1.35f, Reaccion = 0.7f, PrimerAtaque = 200f, Obreros = 13, Ola = 12, OlaExtra = 6, Torretas = 2, Cuarteles = 3, Mejoras = true, Vehiculos = true },
         };
     }
 
     // Comandante rival: economia, construccion, tropas, mejoras, defensa y oleadas. Juega con las mismas reglas que el jugador.
     public sealed class RtsIA
     {
+        public const float EsperaMaximaDeOla = 90f;
+        public const int CupoMinimoDeAtaque = 6;
         public readonly TeamId Bando;
         public readonly PerfilDeIA Perfil;
         public int Ataques { get; private set; }
@@ -148,7 +161,21 @@ namespace SP.Rts
             if (o != null) d.Construir(Bando, t, p.Value, new[] { o });
         }
 
-        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto };
+        static readonly TipoDeUnidad[] Infanteria = { TipoDeUnidad.Fusilero, TipoDeUnidad.Fusilero, TipoDeUnidad.Asalto, TipoDeUnidad.Fusilero, TipoDeUnidad.Francotirador, TipoDeUnidad.Medico, TipoDeUnidad.Asalto, TipoDeUnidad.Ametrallador, TipoDeUnidad.Fusilero, TipoDeUnidad.Granadero };
+
+        // Con la opcion prendida, uno de cada cuatro reclutas es un tipo especializado del Cuartel; los dos bandos usan la misma regla.
+        const int UnEspecialistaCada = 4;
+        static TipoDeUnidad[] delCuartel;
+        TipoDeUnidad Especialista()
+        {
+            if (delCuartel == null)
+            {
+                var l = new List<TipoDeUnidad>();
+                foreach (var f in SP.Tropa.CatalogoDeTropa.Tipos) if (RtsCatalogo.ProductorDe(f.Familia) == TipoDeEdificio.Cuartel) l.Add(RtsCatalogo.De(f.Clase));
+                delCuartel = l.ToArray();
+            }
+            return delCuartel[producidas / UnEspecialistaCada * 5 % delCuartel.Length];
+        }
 
         void Tropas()
         {
@@ -160,11 +187,11 @@ namespace SP.Rts
                 if (e.Bando != Bando || !e.Listo || e.Cola.Count >= 2 || !e.Viva) continue;
                 if (e.Tipo == TipoDeEdificio.Fabrica)
                 {
-                    if (!d.Entrenar(e, TipoDeUnidad.Tanque) && b.Chatarra > 250) d.Entrenar(e, TipoDeUnidad.Jeep);
+                    if (!d.Entrenar(e, TipoDeUnidad.Tanque) && b.Chatarra > 250) d.Entrenar(e, TipoDeUnidad.Todoterreno);
                 }
                 else if (e.Tipo == TipoDeEdificio.Cuartel && !ahorrando)
                 {
-                    var t = Infanteria[producidas % Infanteria.Length];
+                    var t = SP.Tropa.EspecialistasDelRival.Activos && producidas % UnEspecialistaCada == UnEspecialistaCada - 1 ? Especialista() : Infanteria[producidas % Infanteria.Length];
                     var f = RtsCatalogo.De(t);
                     if ((f.Requiere.HasValue && !d.TieneEdificio(Bando, f.Requiere.Value)) || b.Combustible < f.Costo.Combustible) t = TipoDeUnidad.Fusilero;
                     if (d.Entrenar(e, t)) producidas++;
@@ -197,7 +224,9 @@ namespace SP.Rts
             int cupo = 0;
             foreach (var u in ejercito) cupo += u.Ficha.Cupo;
             int umbral = Mathf.Min(Perfil.Ola + Perfil.OlaExtra * Ataques, 30);
-            if (!atacando && d.Tiempo >= proximoAtaque && (cupo >= umbral || d.CupoTotal(Bando) - d.CupoUsado(Bando) < 2 && d.CupoTotal(Bando) >= RtsCatalogo.CupoMaximo))
+            // Si no junta la ola (la estan frenando), sale igual con lo que tenga: un rival que nunca ataca no juega.
+            bool tarde = d.Tiempo >= proximoAtaque + EsperaMaximaDeOla && cupo >= CupoMinimoDeAtaque;
+            if (!atacando && d.Tiempo >= proximoAtaque && (cupo >= umbral || tarde || d.CupoTotal(Bando) - d.CupoUsado(Bando) < 2 && d.CupoTotal(Bando) >= RtsCatalogo.CupoMaximo))
             {
                 atacando = true;
                 Ataques++;

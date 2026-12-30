@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SP.Combat;
+using SP.Tropa;
 
 namespace SP.Dominio
 {
@@ -12,10 +13,24 @@ namespace SP.Dominio
         Torreta, VehiculoLigero, Blindado,
         ApoyoBengala, ApoyoHumo, ApoyoMortero,
         // Solo el comandante enemigo.
-        Dron, Zapador, Mortero, Fogonero, Oficial, Mula
+        Dron, Zapador, Mortero, Fogonero, Oficial, Mula,
+        // Se agregan al final: el numero es el indice del catalogo.
+        Explorador, Ametrallador, Escopetero, Granadero,
+        EscuadraPatrulla, EscuadraAsalto, EscuadraApoyo, EscuadraCaza,
+        LigeroReforzado, BlindadoPesado,
+        // Tipos especializados, en el orden de ClaseDeTropa (CatalogoDeUnidades.De).
+        AmetralladorPesado, Morterista, Antitanque, GranaderoRotativo, ObservadorDeArtilleria, FusileroDeSalto, GranaderoDeMano,
+        Brechero, TiradorDesignado, AmetralladorLigero, LanzacohetesMultiple, Rastreador, TiradorDeNido, Telemetrista,
+        ComandoNocturno, Paracaidista, Machetero, Minador, Desminador, Demoledor, Fortificador,
+        Mecanico, Lanzallamas, Paramedico, Camillero, Municionero, Radiooperador, Abastecedor,
+        Teniente, Sargento, Abanderado, PoliciaMilitar, Mensajero, OperadorDeDron, EscuderoDePaves,
+        GuiaDePerro, Descontaminador, CazadorDeTanques, GuardiaDeElite, Interrogador, Tanquista, PilotoDerribado,
+        ArtilleroDeAfuste, LanzadorDeCarga, VecinoArmado, Guerrillero, Mercenario, Saboteador, Centinela,
+        Recluta,
+        EscuadraDeZapadores, EscuadraSanitaria, EscuadraComando, EscuadraDeMando
     }
 
-    public enum CategoriaDeCompra { Soldado, Torreta, Vehiculo, Apoyo, Especial }
+    public enum CategoriaDeCompra { Soldado, Torreta, Vehiculo, Apoyo, Especial, Escuadra }
     public enum TipoDeBaja { Infanteria, Especial, Vehiculo }
     public enum ResultadoDeCompra { Ok, SinCreditos, TopeDeSoldados, TopeDeVehiculos, TopeDelTipo, SinBanderaPropia, NoDisponibleParaElBando }
 
@@ -30,7 +45,8 @@ namespace SP.Dominio
 
     public sealed class ItemDeCompra
     {
-        internal ItemDeCompra(TipoDeCompra tipo, CategoriaDeCompra categoria, string nombre, int costo, int maximo = 0, float entrega = 0f)
+        internal ItemDeCompra(TipoDeCompra tipo, CategoriaDeCompra categoria, string nombre, int costo, int maximo = 0, float entrega = 0f,
+            ClaseDeTropa clase = ClaseDeTropa.SinDefinir, TipoDeCompra[] integrantes = null, bool elijeLaIA = true)
         {
             Tipo = tipo;
             Categoria = categoria;
@@ -38,7 +54,15 @@ namespace SP.Dominio
             Costo = costo;
             MaximoSimultaneo = maximo;
             SegundosDeEntrega = entrega;
+            Clase = clase;
+            Integrantes = integrantes ?? Array.Empty<TipoDeCompra>();
+            ElijeLaIA = elijeLaIA;
         }
+
+        public ClaseDeTropa Clase { get; }                              // que soldado es (SinDefinir: no es infanteria)
+        public IReadOnlyList<TipoDeCompra> Integrantes { get; }         // escuadras: a quienes trae
+        public bool ElijeLaIA { get; }                                  // false: el comandante rival no lo compra por su cuenta
+        public string QueHace { get; internal set; } = "";
 
         public TipoDeCompra Tipo { get; }
         public CategoriaDeCompra Categoria { get; }
@@ -48,7 +72,7 @@ namespace SP.Dominio
         public float SegundosDeEntrega { get; }        // 0 = sin demora fijada por las reglas
         public bool SoloEnemigo => Categoria == CategoriaDeCompra.Especial;
         public int Tripulantes => Categoria == CategoriaDeCompra.Vehiculo ? CatalogoDeUnidades.TripulantesPorVehiculo : 0;
-        public int CupoDeSoldados => Categoria == CategoriaDeCompra.Soldado || Categoria == CategoriaDeCompra.Especial ? 1 : Tripulantes;
+        public int CupoDeSoldados => Categoria == CategoriaDeCompra.Escuadra ? Integrantes.Count : Categoria == CategoriaDeCompra.Soldado || Categoria == CategoriaDeCompra.Especial ? 1 : Tripulantes;
         public int CupoDeVehiculos => Categoria == CategoriaDeCompra.Vehiculo ? 1 : 0;
         public bool RequiereBanderaPropia => Categoria == CategoriaDeCompra.Torreta;
         public TipoDeBaja Baja => Categoria == CategoriaDeCompra.Vehiculo ? TipoDeBaja.Vehiculo
@@ -68,25 +92,77 @@ namespace SP.Dominio
         public const float SegundosAPie = 4f;
 
         // En el orden de TipoDeCompra. Topes de los especiales: los de 7.E.
-        static readonly ItemDeCompra[] items =
+        static readonly ItemDeCompra[] deSiempre =
         {
-            new ItemDeCompra(TipoDeCompra.Fusilero, CategoriaDeCompra.Soldado, "FUSILERO", 40, entrega: SegundosAPie),
-            new ItemDeCompra(TipoDeCompra.Asalto, CategoriaDeCompra.Soldado, "ASALTO", 60, entrega: SegundosAPie),
-            new ItemDeCompra(TipoDeCompra.Medico, CategoriaDeCompra.Soldado, "MEDICO", 80, entrega: SegundosAPie),
-            new ItemDeCompra(TipoDeCompra.Francotirador, CategoriaDeCompra.Soldado, "FRANCOTIRADOR", 100, entrega: SegundosAPie),
-            new ItemDeCompra(TipoDeCompra.Torreta, CategoriaDeCompra.Torreta, "TORRETA FIJA", 150, maximo: 2),
-            new ItemDeCompra(TipoDeCompra.VehiculoLigero, CategoriaDeCompra.Vehiculo, "VEHICULO LIGERO", 220),
-            new ItemDeCompra(TipoDeCompra.Blindado, CategoriaDeCompra.Vehiculo, "BLINDADO", 400),
-            new ItemDeCompra(TipoDeCompra.ApoyoBengala, CategoriaDeCompra.Apoyo, "BENGALA", 40),
-            new ItemDeCompra(TipoDeCompra.ApoyoHumo, CategoriaDeCompra.Apoyo, "HUMO", 60),
-            new ItemDeCompra(TipoDeCompra.ApoyoMortero, CategoriaDeCompra.Apoyo, "FUEGO DE MORTERO", 120),
+            new ItemDeCompra(TipoDeCompra.Fusilero, CategoriaDeCompra.Soldado, "FUSILERO", 40, entrega: SegundosAPie, clase: ClaseDeTropa.Fusilero),
+            new ItemDeCompra(TipoDeCompra.Asalto, CategoriaDeCompra.Soldado, "ASALTO", 60, entrega: SegundosAPie, clase: ClaseDeTropa.Asalto),
+            new ItemDeCompra(TipoDeCompra.Medico, CategoriaDeCompra.Soldado, "MEDICO", 80, entrega: SegundosAPie, clase: ClaseDeTropa.Medico),
+            new ItemDeCompra(TipoDeCompra.Francotirador, CategoriaDeCompra.Soldado, "FRANCOTIRADOR", 100, entrega: SegundosAPie, clase: ClaseDeTropa.Francotirador),
+            new ItemDeCompra(TipoDeCompra.Torreta, CategoriaDeCompra.Torreta, "TORRETA FIJA", 150, maximo: 2) { QueHace = "Defensa fija. Requiere una bandera propia." },
+            new ItemDeCompra(TipoDeCompra.VehiculoLigero, CategoriaDeCompra.Vehiculo, "VEHICULO LIGERO", 220) { QueHace = "Rapido, con dos tripulantes (ocupan cupo de tropa)." },
+            new ItemDeCompra(TipoDeCompra.Blindado, CategoriaDeCompra.Vehiculo, "BLINDADO", 400) { QueHace = "Canon y ametralladora, con dos tripulantes (ocupan cupo de tropa)." },
+            new ItemDeCompra(TipoDeCompra.ApoyoBengala, CategoriaDeCompra.Apoyo, "BENGALA", 40) { QueHace = "Apoyo: ilumina la zona." },
+            new ItemDeCompra(TipoDeCompra.ApoyoHumo, CategoriaDeCompra.Apoyo, "HUMO", 60) { QueHace = "Apoyo: cortina de humo para cruzar." },
+            new ItemDeCompra(TipoDeCompra.ApoyoMortero, CategoriaDeCompra.Apoyo, "FUEGO DE MORTERO", 120) { QueHace = "Apoyo: fuego de mortero sobre el destino." },
             new ItemDeCompra(TipoDeCompra.Dron, CategoriaDeCompra.Especial, "DRON", 70, maximo: 6),
             new ItemDeCompra(TipoDeCompra.Zapador, CategoriaDeCompra.Especial, "ZAPADOR", 110, maximo: 3),
             new ItemDeCompra(TipoDeCompra.Mortero, CategoriaDeCompra.Especial, "MORTERO", 160, maximo: 2),
             new ItemDeCompra(TipoDeCompra.Fogonero, CategoriaDeCompra.Especial, "FOGONERO", 180, maximo: 2),
             new ItemDeCompra(TipoDeCompra.Oficial, CategoriaDeCompra.Especial, "OFICIAL", 200, maximo: 1),
             new ItemDeCompra(TipoDeCompra.Mula, CategoriaDeCompra.Especial, "MULA", 260, maximo: 2),
+            new ItemDeCompra(TipoDeCompra.Explorador, CategoriaDeCompra.Soldado, "EXPLORADOR", 55, entrega: SegundosAPie, clase: ClaseDeTropa.Explorador),
+            new ItemDeCompra(TipoDeCompra.Ametrallador, CategoriaDeCompra.Soldado, "AMETRALLADOR", 90, entrega: SegundosAPie, clase: ClaseDeTropa.Ametrallador),
+            new ItemDeCompra(TipoDeCompra.Escopetero, CategoriaDeCompra.Soldado, "ESCOPETERO", 65, entrega: SegundosAPie, clase: ClaseDeTropa.Escopetero),
+            new ItemDeCompra(TipoDeCompra.Granadero, CategoriaDeCompra.Soldado, "GRANADERO", 110, entrega: SegundosAPie, clase: ClaseDeTropa.Granadero),
+            Escuadra(TipoDeCompra.EscuadraPatrulla, "PATRULLA", 120, TipoDeCompra.Fusilero, TipoDeCompra.Fusilero, TipoDeCompra.Explorador),
+            Escuadra(TipoDeCompra.EscuadraAsalto, "ESCUADRA DE ASALTO", 185, TipoDeCompra.Asalto, TipoDeCompra.Escopetero, TipoDeCompra.Medico),
+            Escuadra(TipoDeCompra.EscuadraApoyo, "ESCUADRA DE APOYO", 190, TipoDeCompra.Ametrallador, TipoDeCompra.Fusilero, TipoDeCompra.Medico),
+            Escuadra(TipoDeCompra.EscuadraCaza, "ESCUADRA DE CAZA", 235, TipoDeCompra.Francotirador, TipoDeCompra.Granadero, TipoDeCompra.Explorador),
+            new ItemDeCompra(TipoDeCompra.LigeroReforzado, CategoriaDeCompra.Vehiculo, "LIGERO REFORZADO", 300, elijeLaIA: false)
+                { QueHace = "Ligero con chapa extra: menos veloz, aguanta mas." },
+            new ItemDeCompra(TipoDeCompra.BlindadoPesado, CategoriaDeCompra.Vehiculo, "BLINDADO PESADO", 560, maximo: 1, elijeLaIA: false)
+                { QueHace = "El que mas aguanta, lento. Uno por bando." },
         };
+
+        static readonly ItemDeCompra[] escuadrasDeTipos =
+        {
+            Escuadra(TipoDeCompra.EscuadraDeZapadores, "ZAPADORES", 235, TipoDeCompra.Minador, TipoDeCompra.Fortificador, TipoDeCompra.Demoledor),
+            Escuadra(TipoDeCompra.EscuadraSanitaria, "EVACUACION", 185, TipoDeCompra.Paramedico, TipoDeCompra.Camillero, TipoDeCompra.Fusilero),
+            Escuadra(TipoDeCompra.EscuadraComando, "COMANDO", 230, TipoDeCompra.Rastreador, TipoDeCompra.ComandoNocturno, TipoDeCompra.Paracaidista),
+            Escuadra(TipoDeCompra.EscuadraDeMando, "PLANA MAYOR", 215, TipoDeCompra.Teniente, TipoDeCompra.Abanderado, TipoDeCompra.FusileroDeSalto),
+        };
+
+        static readonly ItemDeCompra[] items = Juntar();
+        static ItemDeCompra[] Juntar()
+        {
+            var l = new List<ItemDeCompra>(deSiempre);
+            // Un tipo especializado se vende por lo que dice su ficha. El comandante rival no lo elige solo: lo mete en su cupo de especialistas.
+            foreach (var f in CatalogoDeTropa.Tipos)
+                l.Add(new ItemDeCompra(De(f.Clase), CategoriaDeCompra.Soldado, f.Nombre, f.Valor, entrega: SegundosAPie, clase: f.Clase, elijeLaIA: false));
+            l.AddRange(escuadrasDeTipos);
+            return l.ToArray();
+        }
+
+        public static TipoDeCompra De(ClaseDeTropa tipo) => (TipoDeCompra)((int)TipoDeCompra.BlindadoPesado + (int)tipo - CatalogoDeTropa.Comunes);
+        public static bool EsEspecialista(TipoDeCompra t) => t > TipoDeCompra.BlindadoPesado && t < TipoDeCompra.EscuadraDeZapadores;
+        // La familia de la tienda: las clases y escuadras de siempre van en Linea.
+        public static FamiliaDeTropa FamiliaDe(TipoDeCompra t) => EsEspecialista(t) ? CatalogoDeTropa.De(Item(t).Clase).Familia : FamiliaDeTropa.Linea;
+
+        static ItemDeCompra Escuadra(TipoDeCompra tipo, string nombre, int costo, params TipoDeCompra[] integrantes)
+            => new ItemDeCompra(tipo, CategoriaDeCompra.Escuadra, nombre, costo, entrega: SegundosAPie, integrantes: integrantes, elijeLaIA: false);
+
+        // Lo que se lee al elegir el articulo.
+        public static string QueHace(TipoDeCompra tipo)
+        {
+            var it = Item(tipo);
+            if (it.Categoria == CategoriaDeCompra.Escuadra)
+            {
+                var partes = new string[it.Integrantes.Count];
+                for (int i = 0; i < partes.Length; i++) partes[i] = Item(it.Integrantes[i]).Nombre.ToLowerInvariant();
+                return "Llegan juntos: " + string.Join(", ", partes) + ".";
+            }
+            return it.Clase != ClaseDeTropa.SinDefinir ? CatalogoDeTropa.De(it.Clase).QueHace : it.QueHace;
+        }
 
         public static IReadOnlyList<ItemDeCompra> Todos => items;
         public static ItemDeCompra Item(TipoDeCompra tipo) => items[(int)tipo];

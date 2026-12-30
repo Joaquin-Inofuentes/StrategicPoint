@@ -12,18 +12,24 @@ namespace SP.Zombis
     public sealed class MenuSalaZombi : MonoBehaviour
     {
         public const string Nombre = "PanelSalaZombi";
-        public const int CapituloCooperativo = 1;
+        public const int PrimeraArena = 101;   // en Empezar: 1-7 capitulos, 101-103 arenas de olas
+
+        public int Partida { get; private set; } = 1;
+        public static bool Valida(int p) => (p >= 1 && p <= ModoZombi.CantidadDeCapitulos) || (p >= PrimeraArena && p < PrimeraArena + Olas.MenuDeOlas.Arenas.Length) || CampanaEnRed.Valida(p);
+        public static string Titulo(int p) => CampanaEnRed.EsModo(p) || CampanaEnRed.EsSalNegra(p) ? CampanaEnRed.Titulo(p) : CampanaEnRed.Valida(p) ? "CAMPAÑA · " + CampanaEnRed.Titulo(p) : !Valida(p) ? "?" : p >= PrimeraArena ? "OLAS · " + Olas.MenuDeOlas.Titulos[p - PrimeraArena] : MenuZombi.Titulos[p - 1];
+        public static string Escena(int p) => CampanaEnRed.Valida(p) ? CampanaEnRed.Escena(p) : p >= PrimeraArena ? Olas.MenuDeOlas.Escena(Olas.MenuDeOlas.Arenas[p - PrimeraArena]) : ModoZombi.Escena(p);
 
         Button modelo;
         Text estado, lista;
         InputField codigo;
-        Button crear, unirse, sumar, empezar;
+        Button crear, unirse, sumar, empezar, cambiar, otroModo;
+        Text titulo;
         readonly List<SesionEnRed> prueba = new List<SesionEnRed>();
         bool cargando;
 
         public SesionEnRed Sesion_ => Sesion.Red;
 
-        public static MenuSalaZombi Abrir(Transform raiz, Button modelo)
+        public static MenuSalaZombi Abrir(Transform raiz, Button modelo, int partida = 1)
         {
             var fondo = new GameObject(Nombre, typeof(RectTransform), typeof(Image));
             fondo.transform.SetParent(raiz, false);
@@ -32,23 +38,26 @@ namespace SP.Zombis
             fondo.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
             var m = fondo.AddComponent<MenuSalaZombi>();
             m.modelo = modelo;
+            m.Partida = partida;
             m.Armar();
             return m;
         }
 
         void Armar()
         {
-            var titulo = Texto("Titulo", 36, new Vector2(0f, 210f), new Vector2(800f, 50f), new Color(1f, 0.85f, 0.4f));
-            titulo.text = "COOPERATIVO · " + MenuZombi.Titulos[CapituloCooperativo - 1];
+            titulo = Texto("Titulo", 36, new Vector2(0f, 210f), new Vector2(800f, 50f), new Color(1f, 0.85f, 0.4f));
             var nota = Texto("Nota", 16, new Vector2(0f, 170f), new Vector2(900f, 24f), new Color(1f, 1f, 1f, 0.65f));
             nota.text = Salas.Servicio.EsSimulado ? "Red simulada en esta máquina: para jugar por internet falta activar Photon (Docs/ACTIVAR_PHOTON.md)." : "Por internet con Photon.";
             estado = Texto("Estado", 30, new Vector2(0f, 125f), new Vector2(900f, 40f), Color.white);
             lista = Texto("Lista", 20, new Vector2(0f, 45f), new Vector2(700f, 110f), Color.white);
             crear = Boton("CrearSala", "CREAR SALA", -225f, -55f, Crear);
             codigo = Campo(new Vector2(0f, -55f));
-            unirse = Boton("Unirse", "ENTRAR CON CÓDIGO", 225f, -55f, () => Unirse(codigo.text));
+            unirse = Boton("Unirse", "ENTRAR CON CODIGO", 225f, -55f, () => Unirse(codigo.text));
             sumar = Boton("SumarPrueba", "SUMAR JUGADOR DE PRUEBA", -225f, -125f, SumarPrueba);
             empezar = Boton("Empezar", "EMPEZAR", 225f, -125f, Empezar);
+            cambiar = Boton("Cambiar", "OTRA PARTIDA", 0f, -125f, Cambiar);
+            otroModo = Boton("OtroModo", "OTRO MODO", -225f, -200f, CambiarModo);
+            cambiar.GetComponent<RectTransform>().sizeDelta = new Vector2(190f, 52f);
             Boton("Salir", "VOLVER", 0f, -200f, () => { Sesion.Cerrar(); Destroy(gameObject); });
             Refrescar();
         }
@@ -95,10 +104,30 @@ namespace SP.Zombis
             return b;
         }
 
+        // Campana, capitulos 1 a 7 y despues las tres arenas.
+        public void Cambiar()
+        {
+            Partida = Partida == ModoZombi.CantidadDeCapitulos ? PrimeraArena : Partida == PrimeraArena + Olas.MenuDeOlas.Arenas.Length - 1 ? CampanaEnRed.Primera
+                : CampanaEnRed.Valida(Partida) ? (CampanaEnRed.Siguiente(Partida) > 0 ? CampanaEnRed.Siguiente(Partida) : 1) : Partida + 1;
+            Sesion.Red?.Elegir(Partida);
+            Refrescar();
+        }
+
+        // Primera partida de cada grupo: Sal Negra, olas, campana clasica, La Libreta y los modos.
+        static readonly int[] grupos = { 1, PrimeraArena, CampanaEnRed.Primera, CampanaEnRed.PrimeraDeLibreta, CampanaEnRed.PrimerModo, CampanaEnRed.PrimerModo + 2, CampanaEnRed.PrimerRts, CampanaEnRed.PrimerDuelo, CampanaEnRed.PrimerDuelo + 2, CampanaEnRed.PrimeraSupervivencia };
+
+        public void CambiarModo()
+        {
+            Partida = System.Array.Find(grupos, g => g > Partida) is int sigue && sigue > 0 ? sigue : grupos[0];
+            Sesion.Red?.Elegir(Partida);
+            Refrescar();
+        }
+
         public void Crear()
         {
             Cerrar();
             Sesion.Abrir(new SesionEnRed(Salas.Servicio.Crear()));
+            Sesion.Red.Elegir(Partida);
             Refrescar();
         }
 
@@ -123,7 +152,7 @@ namespace SP.Zombis
             if (s == null || !s.EsAnfitrion || s.Estado != EstadoDeSala.EnSala) return;
             foreach (var p in prueba) p.Cerrar();
             prueba.Clear();
-            s.Empezar(CapituloCooperativo, System.Environment.TickCount & 0x7fffffff);
+            s.Empezar(Partida, System.Environment.TickCount & 0x7fffffff);
         }
 
         void Cerrar()
@@ -144,13 +173,14 @@ namespace SP.Zombis
             if (s != null)
             {
                 s.Paso(dt);
+                if (s.Estado == EstadoDeSala.Jugando && !Valida(s.Capitulo)) s.Cerrar(SesionEnRed.OtraVersion);
                 if (s.Estado == EstadoDeSala.Jugando)
                 {
                     cargando = true;
                     Application.runInBackground = true;
                     GuardadoZombi.Continuando = false;
                     GameLog.Line("[Red] empieza el cooperativo, puesto " + s.JugadorLocal);
-                    SceneLoader.Cargar(ModoZombi.Escena(s.Capitulo));
+                    if (CampanaEnRed.Valida(s.Capitulo)) CoopDeCampana.Iniciar(); else SceneLoader.Cargar(Escena(s.Capitulo));
                     return;
                 }
             }
@@ -162,13 +192,15 @@ namespace SP.Zombis
             var s = Sesion.Red;
             bool libre = s == null || s.Estado == EstadoDeSala.Terminada;
             estado.text = libre ? (s != null ? s.Motivo : "Creá una sala o entrá con un código")
-                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CÓDIGO DE SALA:  " + s.Codigo;
+                : s.Estado == EstadoDeSala.Conectando ? "Conectando..." : "CODIGO DE SALA:  " + s.Codigo;
             var texto = "";
             if (!libre && s.Estado == EstadoDeSala.EnSala)
                 for (int i = 0; i < IdsDeJugador.Maximo; i++)
                     texto += $"{NivelZombi.Nombres[i]}: {(s.Ocupado[i] ? (i == s.JugadorLocal ? "vos" : "jugador") : "bot")}{(i == 0 ? " (anfitrión)" : "")}\n";
             lista.text = texto;
             bool anfitrion = !libre && s.EsAnfitrion;
+            titulo.text = "COOPERATIVO · " + Titulo(libre || anfitrion ? Partida : s.Capitulo);
+            cambiar.interactable = otroModo.interactable = libre || anfitrion;
             sumar.interactable = anfitrion && Salas.Servicio.EsSimulado && s.Personas < IdsDeJugador.Maximo;
             empezar.interactable = anfitrion;
             crear.interactable = libre; unirse.interactable = libre; codigo.interactable = libre;

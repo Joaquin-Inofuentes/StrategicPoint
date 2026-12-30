@@ -35,6 +35,7 @@ namespace SP.Presentation
         public const float SegundosDelPolvo = 0.6f;
         public static readonly Color ColorDelDestello = new Color(1.0f, 0.45f, 0.30f) * 1.6f;
         public static readonly Color ColorCubosComun = new Color(1.00f, 0.30f, 0.24f);
+        public static readonly Color ColorCubosAliado = new Color(0.30f, 0.62f, 1.00f);
         public static readonly Color ColorCubosPesado = new Color(0.45f, 0.13f, 0.72f);
 
         public static int Retirados { get; private set; }
@@ -234,13 +235,36 @@ namespace SP.Presentation
             }
             CubosLanzados += lanzados; UltimosCubos = lanzados; Desintegrados++;
 
-            foreach (var r in s.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            s.GetComponentsInChildren(true, dibujos);
+            foreach (var r in dibujos) r.enabled = false;
+            dibujos.Clear();
             if (c.arma != null) { Object.Destroy(c.arma); c.arma = null; }
 
             var cam = CamaraPrincipal.Actual;
             if (cam != null && (cam.transform.position - centro).sqrMagnitude < MetrosDelSonido * MetrosDelSonido)
                 AudioDirector.PlayAt(SfxKind.ImpactDirt, centro, 0.35f, 1f, PerfilEspacial.Para(SfxKind.ImpactDirt), 1.4f);
         }
+
+        // Cierre inmediato para quien ya murio de verdad (modos con reclutas): el mismo lenguaje de cubos, sin esperar turno.
+        public static void Disolver(Soldier s)
+        {
+            if (s == null) return;
+            // Se disuelve en el acto y no queda en ninguna lista: la ficha y sus arreglos se reusan.
+            s.GetComponentsInChildren(true, mallas);
+            if (!arreglos.TryGetValue(mallas.Count, out var a)) arreglos[mallas.Count] = a = (new Renderer[mallas.Count], new Color[mallas.Count]);
+            for (int i = 0; i < mallas.Count; i++) { a.cuerpo[i] = mallas[i]; a.tintes[i] = CubeFxReactor.ReadTint(mallas[i]); }
+            mallas.Clear();
+            var c = alInstante;
+            c.s = s; c.cuerpo = a.cuerpo; c.tintes = a.tintes; c.colorCubos = s.Team == TeamId.Enemy ? ColorCubosComun : ColorCubosAliado;
+            c.arma = null; c.grande = false;
+            Desintegrar(c);
+            c.s = null;
+        }
+
+        static readonly Cadaver alInstante = new Cadaver();
+        static readonly List<SkinnedMeshRenderer> mallas = new List<SkinnedMeshRenderer>(8);
+        static readonly List<Renderer> dibujos = new List<Renderer>(64);
+        static readonly Dictionary<int, (Renderer[] cuerpo, Color[] tintes)> arreglos = new Dictionary<int, (Renderer[], Color[])>();
 
         // 12 huesos (los primeros) y 8 mas para la variante grande del pesado.
         static readonly HumanBodyBones[] Huesos =

@@ -10,7 +10,9 @@ namespace SP.Estandarte
     public static class ReglasDeBandera
     {
         public const float RadioDeToque = 2.2f, RadioDeBase = 4f, AlturaDeToque = 3f;
-        public const float SegundosDeRetorno = 20f, SegundosDeReaparicion = 7f, SegundosDeIntermedio = 6f, SegundosDeMuerteSubita = 120f;
+        // Con un vehiculo encima nadie llega a pisarla: se toca desde el costado del vehiculo.
+        public const float RadioTapada = 5.5f;
+        public const float SegundosDeRetorno = 20f, SegundosDeIntermedio = 6f, SegundosDeMuerteSubita = 120f;
         public const float FactorDePortador = 0.85f;
         public const int PremioTomar = 10, PremioDevolver = 20, PremioCapturar = 80, PremioRonda = 100;
         public const int TropaPorBando = 6;
@@ -28,6 +30,9 @@ namespace SP.Estandarte
         public EstadoDeEstandarte Estado;
         public int PortadorId;        // 0 = nadie
         public float RelojTirado;     // segundos que faltan para volver solo
+        public bool Tapado;           // hay un vehiculo encima (lo avisa el director)
+        public float RadioDeToque => Tapado ? ReglasDeBandera.RadioTapada : ReglasDeBandera.RadioDeToque;
+        public float RadioDeEntrega => Tapado ? Mathf.Max(ReglasDeBandera.RadioTapada, ReglasDeBandera.RadioDeBase) : ReglasDeBandera.RadioDeBase;
     }
 
     public struct Participante
@@ -50,6 +55,7 @@ namespace SP.Estandarte
         public float Restante { get; private set; }
         public int Ronda { get; private set; } = 1;
         public TeamId Ganador { get; private set; }
+        public TeamId VentajaEnEmpate { get; set; }       // quien gana un empate total en la ronda 1; se sortea al armar la partida
 
         public event Action<TeamId, int> Tomada;          // estandarte robado (dueno), id del portador
         public event Action<TeamId, Vector3> Soltada;
@@ -83,6 +89,30 @@ namespace SP.Estandarte
             if (id == 0) return null;
             foreach (var e in estandartes) if (e.Estado == EstadoDeEstandarte.Llevado && e.PortadorId == id) return e;
             return null;
+        }
+
+        // ------------------------------------------------------------ en red
+        // 'red' traduce el Id local de un soldado a su numero en la partida y 'local' al reves (0 = nadie).
+        public void Escribir(System.IO.BinaryWriter w, Func<int, int> red)
+        {
+            foreach (var e in estandartes)
+            {
+                w.Write((byte)e.Estado); w.Write(e.Posicion.x); w.Write(e.Posicion.y); w.Write(e.Posicion.z);
+                w.Write((ushort)(e.PortadorId != 0 ? red(e.PortadorId) : 0)); w.Write(Mathf.Ceil(e.RelojTirado * 5f) / 5f);
+            }
+            for (int i = 0; i < 2; i++) { w.Write((byte)capturas[i]); w.Write((byte)rondas[i]); w.Write((byte)tomas[i]); w.Write((ushort)bajas[i]); w.Write((byte)capturasTotales[i]); w.Write((byte)devoluciones[i]); }
+            w.Write((byte)Fase); w.Write(Mathf.Ceil(Restante * 5f) / 5f); w.Write((byte)Ronda); w.Write((byte)Ganador);
+        }
+
+        public void Leer(System.IO.BinaryReader r, Func<int, int> local)
+        {
+            foreach (var e in estandartes)
+            {
+                e.Estado = (EstadoDeEstandarte)r.ReadByte(); e.Posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                int n = r.ReadUInt16(); e.PortadorId = n != 0 ? local(n) : 0; e.RelojTirado = r.ReadSingle();
+            }
+            for (int i = 0; i < 2; i++) { capturas[i] = r.ReadByte(); rondas[i] = r.ReadByte(); tomas[i] = r.ReadByte(); bajas[i] = r.ReadUInt16(); capturasTotales[i] = r.ReadByte(); devoluciones[i] = r.ReadByte(); }
+            Fase = (FaseDeBandera)r.ReadByte(); Restante = r.ReadSingle(); Ronda = r.ReadByte(); Ganador = (TeamId)r.ReadByte();
         }
 
         void EmpezarRonda()
@@ -119,13 +149,13 @@ namespace SP.Estandarte
             else CerrarRonda(Desempate(), MotivoDeRonda.Desempate);
         }
 
-        // Sin capturas ni en muerte subita: mas robos, despues mas bajas; empate total, alterna por ronda.
+        // Sin capturas ni en muerte subita: mas robos, despues mas bajas; empate total, el sorteado y despues alterna por ronda.
         TeamId Desempate()
         {
             int a = (int)TeamId.Player, b = (int)TeamId.Enemy;
             if (tomas[a] != tomas[b]) return tomas[a] > tomas[b] ? TeamId.Player : TeamId.Enemy;
             if (bajas[a] != bajas[b]) return bajas[a] > bajas[b] ? TeamId.Player : TeamId.Enemy;
-            return Ronda % 2 == 1 ? TeamId.Player : TeamId.Enemy;
+            return Ronda % 2 == 1 ? VentajaEnEmpate : ReglasDeBandera.Rival(VentajaEnEmpate);
         }
 
         // El llevado sigue a su portador; si cayo o se monto, queda tirado donde estaba. El tirado vuelve solo.
@@ -174,7 +204,7 @@ namespace SP.Estandarte
                 for (int i = 0; i < gente.Count; i++)
                 {
                     var g = gente[i];
-                    if (!g.Apto || g.Bando != e.Dueno || !Toca(g.Posicion, e.Posicion, ReglasDeBandera.RadioDeToque)) continue;
+                    if (!g.Apto || g.Bando != e.Dueno || !Toca(g.Posicion, e.Posicion, e.RadioDeToque)) continue;
                     ACasa(e);
                     devoluciones[(int)g.Bando]++;
                     Devuelta?.Invoke(e.Dueno, g.Id);
@@ -187,7 +217,7 @@ namespace SP.Estandarte
                 for (int i = 0; i < gente.Count; i++)
                 {
                     var g = gente[i];
-                    if (!g.Apto || g.Bando == e.Dueno || Llevado(g.Id) != null || !Toca(g.Posicion, e.Posicion, ReglasDeBandera.RadioDeToque)) continue;
+                    if (!g.Apto || g.Bando == e.Dueno || Llevado(g.Id) != null || !Toca(g.Posicion, e.Posicion, e.RadioDeToque)) continue;
                     e.Estado = EstadoDeEstandarte.Llevado;
                     e.PortadorId = g.Id;
                     e.Posicion = g.Posicion;
@@ -206,7 +236,7 @@ namespace SP.Estandarte
                 if (e.Estado != EstadoDeEstandarte.Llevado || (Fase != FaseDeBandera.EnJuego && Fase != FaseDeBandera.MuerteSubita)) continue;
                 var quien = ReglasDeBandera.Rival(e.Dueno);
                 var propio = De(quien);
-                if (propio.Estado != EstadoDeEstandarte.EnBase || !Toca(e.Posicion, propio.Casa, ReglasDeBandera.RadioDeBase)) continue;
+                if (propio.Estado != EstadoDeEstandarte.EnBase || !Toca(e.Posicion, propio.Casa, propio.RadioDeEntrega)) continue;
                 int portador = e.PortadorId;
                 ACasa(e);
                 capturas[(int)quien]++;

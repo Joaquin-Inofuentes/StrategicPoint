@@ -37,7 +37,7 @@ namespace SP.Presentation
         // suscripto ANTES de que ocurriera cada muerte de la partida.
         float startTime;
 
-        void Awake() { Registrar(); startTime = Time.time; }
+        void Awake() { Registrar(); startTime = Time.time; DaVinci.VFXFinal.View.Game.Lg09_MedallaLogroView.Arrinconada = false; }
 
         // La pantalla de resultado se diagrama en un lienzo de 960x540. Con match 0,5 un monitor ultra ancho (21:9) deja el lienzo
         // de ~466 de alto y los botones de abajo se salen; uno 5:4 deja la tabla de 820 mas ancha que el lienzo. Mientras el
@@ -193,7 +193,7 @@ namespace SP.Presentation
         static void FocusRetryButton(GameObject panel)
         {
             if (panel == null || EventSystem.current == null) return;
-            var t = panel.transform.Find("RetryButton");
+            var t = panel.transform.Find("NextButton") ?? panel.transform.Find("RetryButton");   // para seguir la campana alcanza con Enter
             if (t != null) EventSystem.current.SetSelectedGameObject(t.gameObject);
         }
 
@@ -232,6 +232,7 @@ namespace SP.Presentation
             ReleaseCursor();
             if (victoryStats == null) victoryStats = victoryPanel.transform.Find("Stats")?.GetComponent<Text>();
             if (victoryStats != null) victoryStats.text = BuildStatsText();
+            PrepararBotonSiguiente();
             victoryPanel.SetActive(true);
             Animar(victoryPanel, victoryStats, true, AlfaFondoDeVictoria);
             GameLog.Line("Pantalla de ganar activa");
@@ -257,10 +258,12 @@ namespace SP.Presentation
         // pedido explicito: "cuando muere el civil me dice que perdi pero no me dice por que". El
         // toast se perdia porque Time.timeScale pasa a 0 casi en el mismo instante; ahora el motivo
         // queda fijo en la propia pantalla de derrota, no solo en un aviso que dura 3 s.
+        public string MotivoMostrado { get; private set; }
         public void ShowDefeat(string motivo = null)
         {
             if (defeatPanel == null || shown) return;
             shown = true;
+            MotivoMostrado = motivo;
             SP.Core.RelojDeJuego.PedirEscala(0f);
             ReleaseCursor();
             if (defeatReason != null) defeatReason.text = string.IsNullOrEmpty(motivo) ? "" : SP.Core.Loc.T(motivo);
@@ -311,9 +314,37 @@ namespace SP.Presentation
             botonCargar.gameObject.SetActive(SP.Core.PartidaGuardada.HayPartida());
         }
 
+        // Quien encadena partidas (la campana de la libreta) ofrece aca la que sigue. Sin nadie, la victoria queda como siempre.
+        public static System.Func<(string texto, System.Action ir)?> OfrecerSiguiente;
+        public Button BotonSiguiente { get; private set; }
+
+        void PrepararBotonSiguiente()
+        {
+            var oferta = OfrecerSiguiente?.Invoke();
+            if (oferta == null || BotonSiguiente != null) return;
+            var salir = victoryPanel.transform.Find("ExitButton") as RectTransform;
+            if (salir == null) return;
+            var go = Instantiate(salir.gameObject, salir.parent);
+            go.name = "NextButton";
+            go.GetComponent<Image>().color = new Color(0.86f, 0.62f, 0.12f);
+            var t = go.GetComponentInChildren<Text>(true);
+            if (t != null) { t.text = oferta.Value.texto; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = t.fontSize; }
+            BotonSiguiente = go.GetComponent<Button>();
+            BotonSiguiente.onClick = new Button.ButtonClickedEvent();   // sin el SALIR grabado en la escena
+            BotonSiguiente.onClick.AddListener(() =>
+            {
+                if (actionTaken) return;
+                actionTaken = true;
+                GameLog.Line("Se selecciono seguir: " + oferta.Value.texto);
+                SP.Core.RelojDeJuego.PedirEscala(1f);
+                oferta.Value.ir();
+            });
+            SP.UI.ButtonSfx.Attach(BotonSiguiente);
+        }
+
         public void OnCargarGuardadoClicked()
         {
-            if (actionTaken) return;
+            if (actionTaken || SP.Red.CampanaEnRed.SoyInvitado) return;
             if (!SP.Core.PartidaGuardada.HayPartida()) return;
             actionTaken = true;
             GameLog.Line("Se selecciono cargar el ultimo guardado");
@@ -324,6 +355,7 @@ namespace SP.Presentation
         public void OnRetryClicked()
         {
             if (actionTaken) return;
+            if (SP.Red.CampanaEnRed.SoyInvitado) { SP.UI.AlertQueue.Push("REINTENTA EL ANFITRION: ESPERALO ACA O SALI", SP.UI.AlertPriority.Alta, 4f); return; }
             actionTaken = true;
             SP.Core.RelojDeJuego.PedirEscala(1f);
             // En la operacion, REINTENTAR vuelve al ultimo punto de control (el de subir al tanque, el de inicio de cada objetivo...):

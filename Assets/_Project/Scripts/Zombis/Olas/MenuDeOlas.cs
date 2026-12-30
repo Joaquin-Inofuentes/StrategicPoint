@@ -25,15 +25,27 @@ namespace SP.Zombis.Olas
             t.font = texto.font; t.fontSize = 30; t.alignment = TextAnchor.MiddleCenter; t.color = new Color(1f, 0.85f, 0.4f);
             t.text = "SUPERVIVENCIA POR OLAS";
             t.rectTransform.sizeDelta = new Vector2(700f, 50f); t.rectTransform.anchoredPosition = new Vector2(0f, 160f);
+            // A la izquierda, con tu escuadra y todo lo de la campana; a la derecha, las arenas de siempre en primera persona.
+            Rotulo(rt, t, "CON TU ESCUADRA", new Vector2(-215f, 112f));
+            Rotulo(rt, t, "CLÁSICO · PRIMERA PERSONA", new Vector2(215f, 112f));
+            for (int i = 0; i < SP.Horda.HordaActiva.Mapas.Length; i++)
+            {
+                string mapa = SP.Horda.HordaActiva.Mapas[i];
+                var b = Copia(molde, rt, "Horda_" + mapa, SP.Horda.HordaActiva.Titulos[i] + "\n" + RecordDeOlas.Texto(mapa, SP.Horda.HordaDirector.ClaveDeRecord), 17);
+                Ubicar(b, new Vector2(-215f, 66f - 62f * i), new Vector2(390f, 54f));
+                b.onClick.AddListener(() =>
+                {
+                    go.SetActive(false);
+                    GameLog.Line("Se selecciono la supervivencia con escuadra: " + mapa);
+                    SP.Horda.HordaActiva.Jugar(mapa);
+                });
+            }
             for (int i = 0; i <= Arenas.Length; i++)
             {
                 bool volver = i == Arenas.Length;
                 var b = Copia(molde, rt, volver ? "VolverButton" : "Arena" + Arenas[i] + "Button",
                     volver ? "VOLVER" : Titulos[i] + "\n" + RecordDeOlas.Texto(Arenas[i]), 18);
-                var r = (RectTransform)b.transform;
-                r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
-                r.sizeDelta = new Vector2(420f, volver ? 46f : 64f);
-                r.anchoredPosition = new Vector2(0f, volver ? -160f : 80f - 76f * i);
+                Ubicar(b, volver ? new Vector2(0f, -200f) : new Vector2(215f, 66f - 62f * i), volver ? new Vector2(300f, 46f) : new Vector2(390f, 54f));
                 if (volver) b.onClick.AddListener(() => Object.Destroy(go));
                 else
                 {
@@ -41,7 +53,7 @@ namespace SP.Zombis.Olas
                     b.onClick.AddListener(() =>
                     {
                         go.SetActive(false);
-                        SP.Bestiario.BestiarioEnOlas.Activo = false;
+                        SP.Bestiario.BestiarioEnOlas.Activo = false; SP.Bestiario.BestiarioPoligono.Ficha = null;
                         GameLog.Line("Se selecciono la supervivencia: " + arena);
                         SceneLoader.Cargar(Escena(arena));
                     });
@@ -49,6 +61,20 @@ namespace SP.Zombis.Olas
             }
             SP.UI.UiKit.Elegir(go.GetComponentInChildren<Button>());
             return go;
+        }
+
+        static void Ubicar(Button b, Vector2 pos, Vector2 tam)
+        {
+            var r = (RectTransform)b.transform;
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.sizeDelta = tam; r.anchoredPosition = pos;
+        }
+
+        static void Rotulo(Transform padre, Text molde, string texto, Vector2 pos)
+        {
+            var t = Object.Instantiate(molde, padre);
+            t.name = "Rotulo"; t.text = texto; t.fontSize = 18;
+            t.rectTransform.sizeDelta = new Vector2(400f, 26f); t.rectTransform.anchoredPosition = pos;
         }
 
         static Button Copia(Button molde, Transform padre, string nombre, string texto, int cuerpo)
