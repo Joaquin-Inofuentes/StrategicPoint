@@ -50,6 +50,13 @@ namespace SP.Zombis.Olas
             return false;
         }
 
+        // Con el arma de la campana las balas se acaban en plena ola: sin ninguna, va a la caja aunque no sea la preparacion.
+        bool SinBalas(out Vector3 donde, out bool sostener)
+        {
+            donde = arena.Municion.position; sostener = false;
+            return yo.EsSoldado && yo.Balas == 0 && yo.Reserva == 0 && arena.Chapas >= arena.Precio(FormulaDeOlas.PrecioDeMunicion);
+        }
+
         public ComandoDeJugador Comando(float dt, bool comprador)
         {
             var c = new ComandoDeJugador { Rumbo = rumbo };
@@ -69,7 +76,7 @@ namespace SP.Zombis.Olas
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
                 }
-                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
+                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && cerca > 5f && (SinBalas(out var donde, out bool sostener) || arena.Estado == EstadoDeOlas.Preparacion && Compra(out donde, out sostener)))
                 {
                     if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
                     else { usar = true; mantener = sostener; }

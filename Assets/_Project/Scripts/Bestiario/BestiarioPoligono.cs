@@ -68,12 +68,15 @@ namespace SP.Bestiario
             var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             fondo.transform.SetParent(go.transform, false);
             fondo.color = new Color(0.02f, 0.03f, 0.05f, 0.72f); fondo.raycastTarget = false;
+            // Con la escuadra, arriba a la derecha esta el minimapa de la campana: la ficha baja a media altura, sobre el panel de balas.
+            bool conEscuadra = SP.Zombis.Olas.OlasDirector.Activo != null;
+            float abajo = conEscuadra ? 0.2f : 0.4f, arriba = conEscuadra ? 0.63f : 0.9f;
             var f = fondo.rectTransform;
-            f.anchorMin = new Vector2(0.665f, 0.4f); f.anchorMax = new Vector2(0.997f, 0.9f); f.offsetMin = f.offsetMax = Vector2.zero;
+            f.anchorMin = new Vector2(0.665f, abajo); f.anchorMax = new Vector2(0.997f, arriba); f.offsetMin = f.offsetMax = Vector2.zero;
             var t = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
             t.transform.SetParent(go.transform, false);
             var r = t.rectTransform;
-            r.anchorMin = new Vector2(0.675f, 0.41f); r.anchorMax = new Vector2(0.99f, 0.89f); r.offsetMin = r.offsetMax = Vector2.zero;
+            r.anchorMin = new Vector2(0.675f, abajo + 0.01f); r.anchorMax = new Vector2(0.99f, arriba - 0.01f); r.offsetMin = r.offsetMax = Vector2.zero;
             t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 15; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = 15; t.alignment = TextAnchor.UpperRight; t.raycastTarget = false;
             t.text = $"POLIGONO\n<color=#FFD966><b>{Ficha.Nombre.ToUpperInvariant()}</b></color>\n{Ficha.Descripcion}\n<color=#7FE08A><b>COMO GANARLE</b></color>\n{Ficha.Counter}";
             return go;

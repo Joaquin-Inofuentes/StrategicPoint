@@ -41,9 +41,16 @@ namespace SP.Zombis
             }
         }
 
+        // Arenas de olas: la caja de municion deja el doble de reserva. El fusil de la campana lleva 24 + 96 balas y el de las olas viejas
+        // llevaba 30 + 240: con la carga comun no alcanzaba para una ola. Solo cuenta para quien maneja la persona (a los demas no se les acaban).
+        public int CargadoresDeMas;
+
+        public void Abastecer() { if (EsSoldado) Pertrechar(); }
+
         void Pertrechar()
         {
             Cuerpo.Weapon.ReponerMunicion();
+            if (CargadoresDeMas > 0) Cuerpo.Weapon.AgregarMunicion(CargadoresDeMas);
             if (CatalogoDeTropa.Existe(Cuerpo.Clase)) Cuerpo.Weapon.ReponerGranadas(CatalogoDeTropa.De(Cuerpo.Clase).Granadas);
         }
 

@@ -116,6 +116,7 @@ namespace SP.Zombis.Olas
             });
             var z = s.gameObject.AddComponent<SupervivienteZombi>();
             z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
+            z.CargadoresDeMas = WeaponHolder.CargadoresDeReserva;
             z.Encarnar(s);
             z.Teletransportar(arena.Salidas[i].position);
             return z;
@@ -264,6 +265,7 @@ namespace SP.Zombis.Olas
                 empezo = true;   // se arranca con el primero de la lista
                 var primero = Arena.Supervivientes[0];
                 if (cerebro.Current != primero.Cuerpo) PossessionService.Swap(cerebro, primero.Cuerpo);
+                primero.Abastecer();   // ya poseido, la reserva doble cuenta desde la primera ola
             }
             var yo = Yo;
             bool obedece = Arena.Automatico || Time.frameCount - cuadroDeFuera <= 1;
@@ -280,6 +282,7 @@ namespace SP.Zombis.Olas
             float dt = Time.deltaTime;
             if (dt > 0f && !Terminado)
             {
+                WeaponHolder.ReservasActivas = !SP.Bestiario.BestiarioPoligono.Activo;   // en el poligono se practica: las balas no se acaban
                 SeguirAlPoseido();
                 Arena.Paso(dt);
             }
