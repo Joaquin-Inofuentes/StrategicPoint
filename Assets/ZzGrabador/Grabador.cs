@@ -232,6 +232,7 @@ public partial class Grabador : MonoBehaviour
         Log($"Capitulo {n.Capitulo} terminado={n.Fase == FaseDelNivel.Completado} fase={n.Fase} tiempo={n.Tiempo:0}s bajas={n.Bajas} caidas={n.Caidas} reanimados={n.Reanimados} derrotas={n.Derrotas}");
     }
 
+    float proximaCola;
     IEnumerator Olas()
     {
         var a = juegoO.Arena; a.ClaveDeRecord = AutoPartidaOlas.ClaveDeRecord; a.Automatico = true;
@@ -242,6 +243,14 @@ public partial class Grabador : MonoBehaviour
             yield return null;
             VigilarSalto(juegoO.Yo);
             if (a.Estado != estado) { estado = a.Estado; Log($"{a.Estado} ola {a.Ola} (chapas {a.Chapas}, bajas {a.Bajas}, reanimados {a.Reanimados}, compras {a.Compras})"); }
+            // Cola de la ola: cuando quedan pocos y la ola no cierra, se anota donde esta cada uno y si se lo ve.
+            if (a.Estado == EstadoDeOlas.Ola && a.Pendientes == 0 && a.VivosDeLaOla <= 4 && Time.time > proximaCola)
+            {
+                proximaCola = Time.time + 10f;
+                var ojos = juegoO.Yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+                foreach (var v in Infectado.Vivos)
+                    if (v.Salud.IsAlive) Log($"QUEDA {v.name} en {v.transform.position} vida {v.Salud.Current} a {Vector3.Distance(v.transform.position, ojos):0} m, a la vista={Vision.Libre(ojos, v.transform.position + Vector3.up * v.AlturaDeBlanco)}, alerta={v.Alerta}");
+            }
         }
         Log($"Olas superadas={a.Superadas} tiempo={a.Tiempo:0}s bajas={a.Bajas} estado={a.Estado}");
     }

@@ -117,6 +117,7 @@ namespace SP.EditorTools
             WeaponHolder.ReservasActivas = true;
             var w = s.Cuerpo.Weapon;
             w.LimitaMunicion = true;   // como al poseerlo (PlayerBrain.Possess): solo a quien maneja la persona se le acaban las balas
+            s.Abastecer();             // y como OlasDirector al empezar: ya poseido, sale con la reserva doble
             int antes = a.Chapas;
             if (a.ComprarMunicion(s) || a.Chapas != antes) f.Add("con el arma llena la municion cobra");
             // Fuera de Play no hay balas en vuelo (ProjectilePool): se le sacan cinco del cargador.
