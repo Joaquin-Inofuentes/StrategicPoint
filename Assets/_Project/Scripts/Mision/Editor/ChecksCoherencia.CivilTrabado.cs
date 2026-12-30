@@ -8,6 +8,51 @@ namespace SP.EditorTools
     // n1 de la campana se perdia a veces en la fase Escapar: el civil rescatado quedaba parado contra un objeto y nadie lo movia.
     public static partial class ChecksCoherencia
     {
+        // Auditoria A17 (alto 2): al civil trabado se lo corria 3 m de golpe aunque el jugador lo estuviera mirando, y sin camino por la
+        // malla, en linea recta. La regla y la mirada de la camara, ejecutadas (camara y pared de verdad).
+        [Coherencia("TOT-MIS-CIVIL-A-LA-VISTA")]
+        static List<string> CivilALaVista()
+        {
+            var f = new List<string>();
+            if (VigiaDeRezago.Decidir(true, true, false) != VigiaDeRezago.Remedio.RepetirLaOrden) f.Add("a la vista del jugador se lo corre de golpe");
+            if (VigiaDeRezago.Decidir(false, false, false) != VigiaDeRezago.Remedio.RepetirLaOrden) f.Add("sin camino por la malla se lo corre igual");
+            if (VigiaDeRezago.Decidir(false, true, false) != VigiaDeRezago.Remedio.Correr) f.Add("fuera de la vista y con camino no se lo corre: el trabado se queda trabado");
+            if (VigiaDeRezago.Decidir(false, true, true) != VigiaDeRezago.Remedio.Nada || VigiaDeRezago.Decidir(true, false, true) != VigiaDeRezago.Remedio.Nada)
+                f.Add("caido o subido a un vehiculo se lo mueve igual");
+
+            var camGo = new GameObject("camara_de_prueba"); GameObject pared = null;
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 60f; cam.aspect = 16f / 9f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 200f;
+                camGo.transform.SetPositionAndRotation(new Vector3(500f, 301.5f, 500f), Quaternion.identity);   // lejos de todo lo de la escena abierta
+                Vector3 delante = new Vector3(500f, 301f, 512f), detras = new Vector3(500f, 301f, 488f), alCostado = new Vector3(540f, 301f, 505f);
+                Physics.SyncTransforms();
+                if (!VigiaDeRezago.LoVe(cam, delante)) f.Add("un punto a 12 m, delante y sin nada en el medio, figura como no visto");
+                if (VigiaDeRezago.LoVe(cam, detras)) f.Add("un punto a la espalda de la camara figura como visto");
+                if (VigiaDeRezago.LoVe(cam, alCostado)) f.Add("un punto fuera del cuadro figura como visto");
+                if (VigiaDeRezago.LoVe(null, delante)) f.Add("sin camara figura como visto");
+                pared = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pared.transform.position = new Vector3(500f, 301f, 506f); pared.transform.localScale = new Vector3(8f, 6f, 0.4f);
+                Physics.SyncTransforms();
+                if (VigiaDeRezago.LoVe(cam, delante)) f.Add("con una pared en el medio el punto figura como visto");
+                // El propio cuerpo no tapa: un obstaculo pegado al punto (a menos del margen) no cuenta.
+                pared.transform.position = new Vector3(500f, 301f, 511.5f); pared.transform.localScale = new Vector3(0.6f, 1.8f, 0.6f);
+                Physics.SyncTransforms();
+                if (!VigiaDeRezago.LoVe(cam, delante)) f.Add("el cuerpo que se mira tapa su propio punto");
+            }
+            finally
+            {
+                Object.DestroyImmediate(camGo);
+                if (pared != null) Object.DestroyImmediate(pared);
+            }
+
+            string codigo = File.ReadAllText("Assets/_Project/Scripts/Mision/MisionDirector.cs");
+            if (!codigo.Contains("VigiaDeRezago.Decidir(aLaVista, hayCamino, conMotivo)")) f.Add("DestrabarCivil no decide con la regla");
+            if (codigo.Contains("Vector3.MoveTowards(desde, hacia, VigiaDeRezago.Corrida)")) f.Add("DestrabarCivil conserva la recta de respaldo");
+            return f;
+        }
+
         [Coherencia("TOT-MIS-CIVIL-TRABADO el civil que sigue y no avanza se corre por el camino; el que avanza o esta cerca, no")]
         static List<string> CivilTrabado()
         {

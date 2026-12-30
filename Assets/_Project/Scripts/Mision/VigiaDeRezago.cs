@@ -34,6 +34,30 @@ namespace SP.Mision
             return true;
         }
 
+        public enum Remedio { Nada, RepetirLaOrden, Correr }
+
+        // Que se hace con el seguidor trabado. Correrlo de golpe solo vale cuando el jugador no lo esta mirando (ni a el ni al lugar donde
+        // apareceria): a la vista se lo veia saltar 3 m. Tampoco sin camino por la malla: la recta de respaldo podia dejarlo dentro de una
+        // pared. En esos casos se le repite la orden de seguir y sigue a pie. Y si esta quieto con motivo (caido, subido a un vehiculo), nada.
+        public static Remedio Decidir(bool aLaVista, bool hayCamino, bool quietoConMotivo)
+        {
+            if (quietoConMotivo) return Remedio.Nada;
+            return aLaVista || !hayCamino ? Remedio.RepetirLaOrden : Remedio.Correr;
+        }
+
+        // Si la camara tiene ese punto en pantalla y sin nada solido en el medio (lo que este a menos de 'margen' del punto no cuenta:
+        // es el propio cuerpo que se mira).
+        public static bool LoVe(Camera camara, Vector3 punto, float margen = 1.2f)
+        {
+            if (camara == null) return false;
+            var v = camara.WorldToViewportPoint(punto);
+            if (v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) return false;
+            Vector3 ojo = camara.transform.position, d = punto - ojo;
+            float largo = d.magnitude;
+            if (largo <= margen) return true;
+            return !Physics.Raycast(ojo, d / largo, largo - margen, ~0, QueryTriggerInteraction.Ignore);
+        }
+
         // El punto que queda a 'metros' caminando por la poligonal (o su final, si es mas corta).
         public static Vector3 PuntoEnLaRuta(IReadOnlyList<Vector3> esquinas, float metros)
         {
