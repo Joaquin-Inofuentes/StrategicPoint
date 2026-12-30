@@ -265,7 +265,7 @@ namespace SP.Zombis
             if (puntoPorRetomar > 0) PuntoDeControlDeNivel.Guardar(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, TomarPunto(Yo.transform.position));
             string gente = "";
             foreach (var s in Nivel.Supervivientes) gente += (gente.Length > 0 ? ", " : "") + s.Nombre + " " + (s.Vivo ? "caido" : "muerto");
-            GameLog.Line($"[Sal Negra] capitulo {Nivel.Capitulo} perdido a los {Nivel.Tiempo:0} s: nadie en pie ({gente}); objetivo: {Nivel.TextoDelObjetivo()}; punto de control {puntoPorRetomar}");
+            GameLog.Line($"[Sal Negra] capitulo {Nivel.Capitulo} perdido a los {Nivel.Tiempo:0} s: nadie en pie ({gente}); punto de control {puntoPorRetomar}");
             Hud.Grande("");
             Perder(MotivoDeGrupoCaido, CausaDeDerrota.EscuadraCaida);
         }
