@@ -40,6 +40,18 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </div></div>
 <button id="completa" title="Pantalla completa">&#x26F6; Pantalla completa</button>
 <div id="aviso">Se juega con teclado y mouse. Gira el equipo en horizontal para ver mejor.</div>
+<script>
+// El navegador rechaza volver a capturar el mouse justo despues de soltarlo con Esc.
+// Sin esto Unity muestra un cartel de error; con esto se ignora y el siguiente clic lo captura.
+(() => {
+  const pedir = Element.prototype.requestPointerLock;
+  if (!pedir) return;
+  Element.prototype.requestPointerLock = function (...a) {
+    try { const r = pedir.apply(this, a); return r && r.catch ? r.catch(() => {}) : r; }
+    catch (e) { if (e.name !== "SecurityError") throw e; }
+  };
+})();
+</script>
 <script src="@LOADER@"></script>
 <script>
 const canvas = document.getElementById("unity-canvas");
