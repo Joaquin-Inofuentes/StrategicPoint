@@ -24,6 +24,9 @@ namespace SP.Tropa
         public ProjectilePool Balas;          // null = la activa
         public float Vision, Ataque;          // 0 = los del prefab
         public bool MismasArmas;              // los dos bandos con el arsenal propio (RTS, Bandera)
+        // Distinto de 0: va a convertirse en un enemigo especial de esa clase (un infectado de tal especie). Sale de la pila de los ya
+        // convertidos si hay alguno y, al retirarse, vuelve a ella armado (ReservaDeSoldados.MarcarEspecial).
+        public int Especial;
     }
 
     // Unico lugar donde nace y se va un soldado reclutado. La reserva de soldados precalentados (ReservaDeSoldados) se engancha aca.
@@ -41,7 +44,8 @@ namespace SP.Tropa
             var punto = p.Punto;
             if (NavMesh.SamplePosition(punto, out var hit, p.RadioDeMalla > 0f ? p.RadioDeMalla : 4f, NavMesh.AllAreas)) punto = hit.position;
             var nace = punto + Vector3.up * SoldierMotor.PivoteSobrePiso;
-            var s = ReservaDeSoldados.Tomar(p.Prefab, nace, p.Rumbo, p.Padre);
+            var s = p.Especial != 0 ? ReservaDeSoldados.Tomar(p.Prefab, nace, p.Rumbo, p.Padre, p.Especial) : null;
+            if (s == null) s = ReservaDeSoldados.Tomar(p.Prefab, nace, p.Rumbo, p.Padre);
             GameObject go;
             if (s != null) go = s.gameObject;
             else
@@ -49,7 +53,8 @@ namespace SP.Tropa
                 go = UnityEngine.Object.Instantiate(p.Prefab, nace, p.Rumbo, p.Padre);
                 s = go.GetComponent<Soldier>();
                 if (s == null) { Quitar(go); return null; }
-                ReservaDeSoldados.Marcar(go, p.Prefab);
+                // Al que va a ser especial la foto se le toma ya convertido (al montarse): la de recien nacido no se usaria nunca.
+                if (p.Especial == 0) ReservaDeSoldados.Marcar(go, p.Prefab);
             }
             go.name = p.Nombre;
             s.Clase = p.Clase;

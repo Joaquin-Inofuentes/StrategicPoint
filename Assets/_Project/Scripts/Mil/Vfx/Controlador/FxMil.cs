@@ -58,6 +58,20 @@ namespace SP.Mil.Fx.Controlador
             for (int i = activas.Count - 1; i >= 0; i--) Liberar(i);
         }
 
+        // Al cargar el nivel: el guion de cada efecto que el juego puede pedir en esta escena (armarlo en el primer impacto pedia memoria
+        // en plena pelea). No lanza nada.
+        public static void Precalentar(IEnumerable<string> ids)
+        {
+            // Las instancias se reciclan, pero la pila arrancaba vacia: las primeras 64 se creaban de a una, en los primeros efectos.
+            while (activas.Count + libres.Count < MaxActivos) libres.Push(new Instancia());
+            if (Application.isPlaying) FxMilReloj.Asegurar();
+            foreach (var id in ids)
+            {
+                var f = id != null ? CatalogoFx.Actual.Buscar(id) : null;
+                if (f != null && !guiones.ContainsKey(f)) guiones[f] = Medicion.Guion(f);
+            }
+        }
+
         static int Crear(string id, Vector3 punto, Vector3 normal, float escala, Color? tinte, Transform sigue, float segundos)
         {
             if (SP.Vfx.Vfx.Apagado || !VfxNucleo.Valido(punto)) return 0;

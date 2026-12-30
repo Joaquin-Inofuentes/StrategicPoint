@@ -19,6 +19,8 @@ namespace SP.Bestiario
         public GameObject Dibujo;
         public Color Color;
         public int Id;          // para que un cliente en red reconozca el mismo peligro entre fotos
+        internal long Clave;    // de que pila de dibujos salio (tipo, radio y color)
+        internal bool Guardado; // ya volvio a la reserva: un segundo retiro (el tope lo saco mientras se lo procesaba) no lo guarda dos veces
     }
 
     // Lo que queda suelto en la arena (proyectiles, marcas, charcos, minas, telas) y lo comun a todo el bestiario. Lo avanza la autoridad con
@@ -31,29 +33,43 @@ namespace SP.Bestiario
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Limpiar()
         {
-            foreach (var p in Activos) Borrar(p.Dibujo);
+            foreach (var p in Activos) Borrar(p);
             Activos.Clear(); AlPedirCrias = null; creados = 0;
         }
 
         public const int Tope = 32;        // peligros sueltos a la vez: el mas viejo se va
         public const float Aviso = 0.8f;   // ni los charcos ni el fuego lastiman antes (R10)
 
-        // Los dibujos se guardan apagados y se reusan (R5).
-        static readonly Dictionary<string, Stack<GameObject>> dibujos = new Dictionary<string, Stack<GameObject>>();
+        // Los dibujos se guardan apagados y se reusan (R5). La clave es un numero (tipo, radio en centimetros y color): armar el nombre
+        // como texto en cada peligro, y leerlo del objeto al guardarlo, pedia memoria en cada ataque.
+        static readonly Dictionary<long, Stack<GameObject>> dibujos = new Dictionary<long, Stack<GameObject>>();
+        // Las fichas tambien: nadie las guarda despues de crearlas (solo se les ajusta Empuje o SoloALaVista en el acto).
+        static readonly Stack<Peligro> fichas = new Stack<Peligro>();
 
         static Transform reserva;
 
-        static void Borrar(GameObject go)
+        static long ClaveDe(TipoDePeligro tipo, float radio, Color color)
         {
+            Color32 c = color;
+            return ((long)tipo << 48) | ((long)(Mathf.RoundToInt(radio * 100f) & 0xFFFFFF) << 24) | ((long)c.r << 16) | ((long)c.g << 8) | c.b;
+        }
+
+        static void Borrar(Peligro p)
+        {
+            if (p.Guardado) return;
+            p.Guardado = true;
+            var go = p.Dibujo;
+            p.Dibujo = null;
+            fichas.Push(p);
             if (go == null) return;
             go.SetActive(false);
             if (reserva == null) reserva = new GameObject("ReservaDePeligros").transform;
             go.transform.SetParent(reserva, false);   // fuera de la raiz de la escena: en la raiz solo lo que esta a la vista
-            if (!dibujos.TryGetValue(go.name, out var pila)) dibujos[go.name] = pila = new Stack<GameObject>();
+            if (!dibujos.TryGetValue(p.Clave, out var pila)) dibujos[p.Clave] = pila = new Stack<GameObject>();
             pila.Push(go);
         }
 
-        static GameObject Reusar(string clave)
+        static GameObject Reusar(long clave)
         {
             if (dibujos.TryGetValue(clave, out var pila))
                 while (pila.Count > 0) { var g = pila.Pop(); if (g != null) { g.transform.SetParent(null, false); g.SetActive(true); return g; } }
@@ -64,13 +80,16 @@ namespace SP.Bestiario
 
         public static Peligro Crear(TipoDePeligro tipo, Vector3 pos, float radio, float vida, int dano, int autor, Color color, float demora = 0f, Vector3 vel = default)
         {
-            var p = new Peligro { Tipo = tipo, Pos = pos, Radio = radio, Vida = vida, Dano = dano, Autor = autor, Demora = demora, Vel = vel, Color = color, Id = ++creados };
+            var p = fichas.Count > 0 ? fichas.Pop() : new Peligro();   // antes de retirar al mas viejo: ese puede estar a medio procesar en Paso
+            if (Activos.Count >= Tope) { var viejo = Activos[0]; Activos.RemoveAt(0); Borrar(viejo); }
+            p.Guardado = false;
+            p.Tipo = tipo; p.Pos = pos; p.Radio = radio; p.Vida = vida; p.Dano = dano; p.Autor = autor; p.Demora = demora; p.Vel = vel; p.Color = color; p.Id = ++creados;
+            p.Reloj = p.Tic = p.Empuje = 0f; p.SoloALaVista = false;
+            p.Clave = ClaveDe(tipo, radio, color);
             if (tipo == TipoDePeligro.Marca && dano > 0) p.Demora += InfectadoDeBestiario.MargenDeRed();   // con jugadores remotos se avisa antes
-            if (Activos.Count >= Tope) { Borrar(Activos[0].Dibujo); Activos.RemoveAt(0); }
-            string clave = $"Peligro_{tipo}_{radio:0.00}_{ColorUtility.ToHtmlStringRGB(color)}";
-            var go = p.Dibujo = Reusar(clave);
+            var go = p.Dibujo = Reusar(p.Clave);
             if (go != null) { go.transform.position = pos; Activos.Add(p); return p; }
-            go = p.Dibujo = new GameObject(clave);
+            go = p.Dibujo = new GameObject($"Peligro_{tipo}_{radio:0.00}_{ColorUtility.ToHtmlStringRGB(color)}");
             go.transform.position = pos;
             var mat = KitDeEnemigo.Material("peligro_" + ColorUtility.ToHtmlStringRGB(color), color * 0.7f, 0.6f, 0f, color * 1.6f);
             switch (tipo)
@@ -109,7 +128,7 @@ namespace SP.Bestiario
                 p.Pos = f.pos;
                 if (p.Dibujo != null) p.Dibujo.transform.position = f.pos;
             }
-            foreach (var p in anteriores) Borrar(p.Dibujo);
+            foreach (var p in anteriores) Borrar(p);
         }
 
         public static float Plana(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
@@ -183,8 +202,8 @@ namespace SP.Bestiario
                         break;
                 }
                 if (!fuera) continue;
-                Borrar(p.Dibujo);
                 Activos.Remove(p);
+                Borrar(p);
             }
         }
     }

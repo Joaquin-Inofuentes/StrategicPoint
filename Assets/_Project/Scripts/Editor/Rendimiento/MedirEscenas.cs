@@ -339,20 +339,20 @@ namespace SP.EditorTools
                     if (v.GetSampleMarkerId(i) != marca) continue;
                     pila.Clear();
                     v.GetSampleCallstack(i, pila);
-                    var nombres = new List<string>();
+                    var nombres = new List<string>(); var nuevos_ = new List<string>();
                     bool nuevo = false;
                     foreach (var dir in pila)
                     {
                         var m = v.ResolveMethodInfo(dir);
                         var archivo = m.sourceFileName;
                         if (string.IsNullOrEmpty(archivo) || !archivo.Contains("_Project") || archivo.Contains("/Editor/")) continue;
-                        nuevo |= EsNuevo(archivo);
+                        if (EsNuevo(archivo)) { nuevo = true; nuevos_.Add(Path.GetFileName(archivo) + ":" + m.sourceFileLine); }
                         if (nombres.Count < 3) nombres.Add(Path.GetFileName(archivo) + ":" + m.sourceFileLine);
                     }
                     int bytes = v.GetSampleMetadataAsInt(i, 0);
                     if (nuevo) gcNuevos += bytes;
                     if (nombres.Count == 0) nombres.Add("(sin codigo del juego en la pila)");
-                    string clave = string.Join(" < ", nombres);
+                    string clave = (nuevo ? "[N " + string.Join(" < ", nuevos_.Take(4)) + "] " : "") + string.Join(" < ", nombres);
                     pilas.TryGetValue(clave, out var a); pilas[clave] = a + bytes;
                 }
             }

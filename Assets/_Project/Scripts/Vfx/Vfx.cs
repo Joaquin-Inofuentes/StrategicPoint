@@ -107,6 +107,7 @@ namespace SP.Vfx
         public static int Precalentar(UnityEngine.SceneManagement.Scene escena)
         {
             if (Apagado || !escena.IsValid() || !escena.isLoaded) return 0;
+            VfxNucleo.Actual.Precalentar();
             int n = 0;
             foreach (var raiz in escena.GetRootGameObjects())
             {
