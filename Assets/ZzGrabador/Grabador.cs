@@ -269,7 +269,7 @@ public partial class Grabador : MonoBehaviour
                 if (arma != null)
                     foreach (var v in Infectado.Vivos)
                     {
-                        if (!v.Salud.IsAlive || v.Anfitrion == null || Vector3.Distance(v.transform.position, ojos) > 4f) continue;
+                        if (!v.Salud.IsAlive || v.Anfitrion == null || Vector3.Distance(v.transform.position, ojos) > (a.VivosDeLaOla <= 4 ? 30f : 4f)) continue;
                         var col = v.Anfitrion.GetComponent<Collider>();
                         var rayo = new Ray(arma.UltimaBoca, arma.UltimaDireccion);
                         RaycastHit hc = default; bool cruza = col != null && col.Raycast(rayo, out hc, 50f);
