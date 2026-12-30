@@ -272,7 +272,7 @@ public partial class Grabador : MonoBehaviour
                         if (!v.Salud.IsAlive || v.Anfitrion == null || Vector3.Distance(v.transform.position, ojos) > 4f) continue;
                         var col = v.Anfitrion.GetComponent<Collider>();
                         var rayo = new Ray(arma.UltimaBoca, arma.UltimaDireccion);
-                        bool cruza = col != null && col.Raycast(rayo, out var hc, 50f);
+                        RaycastHit hc = default; bool cruza = col != null && col.Raycast(rayo, out hc, 50f);
                         Log($"TIRO a {v.name}: boca {arma.UltimaBoca} dir {arma.UltimaDireccion} | collider {(col != null ? col.GetType().Name + " activo=" + col.enabled + " caja " + col.bounds.center + " tam " + col.bounds.size : "NO HAY")} | pies {v.transform.position} anfitrion {v.Anfitrion.transform.position} alturaBlanco {v.AlturaDeBlanco:0.00} | el rayo {(cruza ? "CRUZA a " + hc.distance.ToString("0.00") + " m" : "no cruza")} | capa {v.Anfitrion.gameObject.layer} activo {v.Anfitrion.gameObject.activeInHierarchy} bando {v.Anfitrion.Team} vivo {v.Anfitrion.Health.IsAlive} enRegistro {SP.Core.ActorRegistry.FindById(v.Anfitrion.Id) == v.Anfitrion}");
                     }
                 foreach (var v in Infectado.Vivos)
