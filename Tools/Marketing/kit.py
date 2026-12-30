@@ -180,7 +180,7 @@ def imagenes():
         guardar(pieza("captura_" + n, 1280, 720), "capturas_sin_titulo", f"captura_{i}_{n}.png")
 
     guardar(portada(630, 500, "GRATIS · ZOMBIS"), "itch", "cover_630x500.png")
-    guardar(portada(1200, 630, GANCHO + " · " + CTA), "itch", "social_1200x630.png")
+    guardar(portada(1200, 630, "TÁCTICA · ZOMBIS · JUEGA GRATIS"), "itch", "social_1200x630.png")
     guardar(portada(2520, 1080, "CAMPAÑA · ZOMBIS · ESTRATEGIA · GRATIS EN TU NAVEGADOR", 0.66), "itch", "wide_2520x1080.png")
 
     b = vineta(tres_franjas(960, 260), 0.55)
@@ -210,7 +210,7 @@ def imagenes():
     for w, h, nombre in ((2000, 3000, "poster_2000x3000.jpg"), (1440, 2160, "poster_itch_1440x2160.jpg")):
         k = w / 2000
         p = sombra_abajo(vineta(realce(pieza("poster", 2000, 3000)), 0.55), 0.55, 0.95)
-        titulo_juego(p, 1000, 420, 300, una_linea=False)
+        titulo_juego(p, 1000, 420, ajustar(JUEGO[0], 1840, 300), una_linea=False)
         cinta(p, 1000, 800, GANCHO, 70)
         franjas = tres_franjas(1760, 760)
         p.paste(franjas, (120, 1500))
@@ -243,7 +243,7 @@ PLANOS = [  # (clip, segundos, titulo, bajada)
     ("v_dominio", 1.8, "50 TIPOS DE SOLDADO", "toma los puntos"),
     ("v_puente", 1.8, "TOMA EL PUENTE", "cada orden cuenta"),
 ]
-CIERRE_SEG = 4.2
+CIERRE_SEG = 4.7
 BEAT = 60 / 128
 
 
@@ -269,7 +269,7 @@ def trailer(w, h, salida, musica):
     vertical = h > w
     p = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",
                           "-i", musica, "-c:v", "libx264", "-preset", "medium", "-b:v", "6M", "-pix_fmt", "yuv420p",
-                          "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", salida], stdin=subprocess.PIPE)
+                          "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.76:level=false", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", salida], stdin=subprocess.PIPE)
     lado = min(w, h)
     for clip, dur, titulo, bajada in PLANOS:
         for i, t, im, golpe in cuadros_de(clip, dur, w, h, vertical):
@@ -279,10 +279,10 @@ def trailer(w, h, salida, musica):
             esc = 1 + 0.35 * golpe
             y = h * (0.72 if vertical else 0.78)
             if titulo == "STRATEGIC POINT":
-                titulo_juego(im, w / 2, y, int(ajustar(titulo, w * 0.86, lado * 0.13) * esc), una_linea=not vertical)
+                titulo_juego(im, w / 2, y, min(int(ajustar(titulo, w * 0.86, lado * 0.13) * esc), ajustar(titulo, w * 0.93, lado * 0.2)), una_linea=not vertical)
             else:
                 tam = ajustar(titulo, w * 0.9, lado * (0.1 if vertical else 0.095))
-                texto(im, (w / 2, y), titulo, int(tam * esc), ORO if i % (FPS * 2) < FPS else BLANCO, 0.1)
+                texto(im, (w / 2, y), titulo, ajustar(titulo, w * 0.96, int(tam * esc), borde=0.1), ORO if i % (FPS * 2) < FPS else BLANCO, 0.1)
             if bajada and t > 0.12:
                 cinta(im, w / 2, y + lado * (0.14 if vertical and titulo == "STRATEGIC POINT" else 0.1), bajada, ajustar(bajada, w * 0.8, lado * 0.042, "exo700"))
             p.stdin.write(im.tobytes())
