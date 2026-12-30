@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -56,6 +57,8 @@ public partial class Grabador : MonoBehaviour
         Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
         if (modo == "exhibicion") Fps = int.Parse(Environment.GetEnvironmentVariable("SP_FPS") ?? "24");
+        if (Arg("-fps") != null) Fps = int.Parse(Arg("-fps"));
+        limpio = Environment.GetCommandLineArgs().Contains("-limpio");
         Time.captureFramerate = Fps;
         logv = new StreamWriter(salida + ".log") { AutoFlush = true };
         Application.logMessageReceived += AlLog;
@@ -65,6 +68,14 @@ public partial class Grabador : MonoBehaviour
         File.WriteAllText(salida + ".audio", $"{hz} {canales}");
         Log($"Audio offline={audio} {hz} Hz {canales} canales");
         StartCoroutine(Grabar()); StartCoroutine(Jugar());
+    }
+
+    // "-limpio": capturas sin interfaz para el material de prensa (los botones siguen respondiendo al bot).
+    bool limpio;
+    void LateUpdate()
+    {
+        if (!limpio) return;
+        foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.renderMode != RenderMode.WorldSpace) c.enabled = false;
     }
 
     Texture2D cuadro;
