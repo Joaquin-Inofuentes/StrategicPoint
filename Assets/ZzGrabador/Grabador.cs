@@ -444,6 +444,28 @@ public partial class Grabador : MonoBehaviour
         return v * Time.deltaTime;
     }
 
+    // Donde termina el camino hacia la meta. NavMesh.SamplePosition con 12 m de radio devuelve a veces un punto de OTRO piso (rastro de
+    // sub32: con la meta en la terminal de las celdas, 2.o piso, dio un punto del 1.er piso, 6,5 m abajo; el piloto bajo la escalera tras
+    // el y se quedo 232 s debajo de la terminal). Si la muestra cae en otro piso se busca malla a la altura de la meta, acercandose al
+    // piloto de a 1,5 m. Devuelve true cuando hubo que hacerlo. Si no aparece nada, queda la muestra de siempre.
+    static bool MuestraDeLaMeta(Vector3 meta, Vector3 yo, out NavMeshHit b)
+    {
+        if (!NavMesh.SamplePosition(meta, out b, 12f, NavMesh.AllAreas) || Mathf.Abs(b.position.y - meta.y) <= CaminoDelPiloto.AlturaDelMismoPiso) return false;
+        var hacia = yo - meta; hacia.y = 0f; float largo = hacia.magnitude; if (largo > 0.01f) hacia /= largo;
+        for (float k = 0f; k <= Mathf.Min(largo, 18f); k += 1.5f)
+            if (NavMesh.SamplePosition(meta + hacia * k, out var h, 1.5f, NavMesh.AllAreas) && Mathf.Abs(h.position.y - meta.y) <= 1.5f) { b = h; return true; }
+        return true;
+    }
+
+    // ¿La meta esta en el piso del soldado, a menos de 20 m y sin una pared en el medio?
+    static bool MetaALaVista(Soldier yo, Vector3 meta)
+    {
+        var pies = yo.transform.position + Vector3.down * SoldierMotor.PivoteSobrePiso;
+        if (Mathf.Abs(pies.y - meta.y) > 1.5f || CaminoDelPiloto.DistanciaEnElPlano(meta, pies) > 20f) return false;
+        var desde = pies + Vector3.up * 0.7f;
+        return !Physics.Linecast(desde, new Vector3(meta.x, desde.y, meta.z), out var h, ~0, QueryTriggerInteraction.Ignore) || h.collider.GetComponentInParent<Soldier>() != null;
+    }
+
     IEnumerator Nivel()
     {
         // -sindios: la misma partida sin modo dios, para medir hasta donde llega el piloto (A09-03).
@@ -452,7 +474,7 @@ public partial class Grabador : MonoBehaviour
         Log(sinDios ? "SIN modo dios: el piloto puede caer" : "Modo dios ACTIVADO para el piloto automatico");
         float tEstadoEscuadra = 0f, tTajo = 0f; bool llamada = false, sigiloContado = false;
         var path = new NavMeshPath(); float inicio = Time.time, tClave = Time.time, tAvance = Time.time, tE = 0, tPath = 0, tSkip = 0; string clave = "";
-        Vector3 ultima = default, metaDelCamino = default, conRuta = default; int esquina = 1, trabas = 0; float sinRutaDesde = -1f, volviendoHasta = 0f; bool hayConRuta = false;
+        Vector3 ultima = default, metaDelCamino = default, conRuta = default; int esquina = 1, trabas = 0; float sinRutaDesde = -1f, volviendoHasta = 0f, tAvisoDeMuestra = 0f; bool hayConRuta = false;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
         int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
@@ -561,7 +583,8 @@ public partial class Grabador : MonoBehaviour
                     // servicio de la mansion y seguia en el 1.er piso, en planta, el camino calculado para la planta baja.
                     tPath = Time.time + 0.25f; esquina = 1;
                     if (!NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var a, 2f, NavMesh.AllAreas)) NavMesh.SamplePosition(yo.transform.position, out a, 8f, NavMesh.AllAreas);   // desde los pies: con 8 m tomaba el piso de abajo
-                    NavMesh.SamplePosition(meta, out var b, 12f, NavMesh.AllAreas);
+                    bool otroPiso = MuestraDeLaMeta(meta, yo.transform.position, out var b);
+                    if (otroPiso && Time.time > tAvisoDeMuestra) { tAvisoDeMuestra = Time.time + 5f; NavMesh.SamplePosition(meta, out var b12, 12f, NavMesh.AllAreas); Log($"La meta {meta} no tiene malla en su piso (la muestra de 12 m cae en {b12.position}): se va hacia {(b.hit ? b.position.ToString() : "nada")}"); }
                     if (a.hit && b.hit) NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
                     metaDelCamino = meta;
                     if (a.hit && b.hit && path.status == NavMeshPathStatus.PathComplete && Time.time >= volviendoHasta) { conRuta = yo.transform.position; hayConRuta = true; }
@@ -582,7 +605,14 @@ public partial class Grabador : MonoBehaviour
                         // Fin del camino y la meta sigue lejos. Si es la misma meta, desde aca no hay por donde acercarse mas: se espera
                         // ahi, sin empujar contra el obstaculo (el centro de la plaza esta fuera de la malla, bajo el monumento). Si la
                         // meta se movio, derecho a ella y camino nuevo enseguida.
-                        if (CaminoDelPiloto.DistanciaEnElPlano(metaDelCamino, meta) < 0.5f)
+                        if (CaminoDelPiloto.DistanciaEnElPlano(metaDelCamino, meta) < 0.5f && MetaALaVista(yo, meta))
+                        {
+                            // La meta esta en este piso, cerca y sin nada en el medio, pero fuera de la malla (rastro de sub32: la terminal
+                            // de las celdas): se camina derecho a ella, como una persona.
+                            sinRutaDesde = -1f;
+                            correr = CaminoDelPiloto.DistanciaEnElPlano(meta, yo.transform.position) > PasoCorriendo(yo) * CaminoDelPiloto.MargenDePaso;
+                        }
+                        else if (CaminoDelPiloto.DistanciaEnElPlano(metaDelCamino, meta) < 0.5f)
                         {
                             quieto = true; if (sinRutaDesde < 0f) sinRutaDesde = Time.time;
                             // Y si el camino quedo cortado (una isla de la malla: la losa sobre la torre A de la mansion, a la que se entra
