@@ -87,6 +87,11 @@ namespace SP.Zombis.Olas
                 // Con el arma de la campana (balas con dispersion, no un rayo) de lejos no acierta: en la cola de la ola va a buscar al que queda.
                 if (yo.EsSoldado && !usar && !sinBalas && blanco != null && cerca > LejosConFusil && arena.Estado == EstadoDeOlas.Ola && arena.Pendientes == 0 && arena.VivosDeLaOla <= 4)
                 { meta = blanco.transform.position; moverse = true; }
+                // Y si al que queda no se lo ve (un especial que ronda por afuera del muro), va hacia el hasta tenerlo a la vista:
+                // esperandolo en el puesto la ola se quedaba un minuto con un solo infectado vivo.
+                else if (yo.EsSoldado && !usar && !sinBalas && blanco == null && arena.Estado == EstadoDeOlas.Ola && arena.Pendientes == 0 && arena.VivosDeLaOla <= 4
+                         && ElQueQueda(pos, out var resto))
+                { meta = resto; moverse = true; }
                 if (!usar && !sinBalas && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }   // sin balas no retrocede: va a la caja
                 if (!yo.EsSoldado && yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
@@ -130,6 +135,21 @@ namespace SP.Zombis.Olas
         }
 
         static Vector3 Plano(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        // El infectado vivo mas cercano, se lo vea o no (para ir a buscarlo en la cola de la ola).
+        static bool ElQueQueda(Vector3 pos, out Vector3 donde)
+        {
+            donde = pos; float mejor = float.MaxValue;
+            var vivos = Infectado.Vivos;
+            for (int i = 0; i < vivos.Count; i++)
+            {
+                var inf = vivos[i];
+                if (inf == null || !inf.Salud.IsAlive || inf.Ignorable) continue;
+                float d = (inf.transform.position - pos).sqrMagnitude;
+                if (d < mejor) { mejor = d; donde = inf.transform.position; }
+            }
+            return mejor < float.MaxValue;
+        }
 
         // Lo que vale un infectado como blanco (menor = mejor); false si no se le tira. No mira la linea de tiro.
         bool Puntuar(Infectado inf, Vector3 ojos, out float puntaje)
