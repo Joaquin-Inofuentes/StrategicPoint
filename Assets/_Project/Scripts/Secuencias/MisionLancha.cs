@@ -61,7 +61,7 @@ namespace SP.Secuencias
             var antes = Huracan.Fase;
             Huracan.Centro = lancha.position;
             Huracan.Paso(dt);
-            if (Huracan.Fase != antes && Huracan.Fase == FaseDelHuracan.Aviso) Hud.Cartel("¡VIENE UNA RAFAGA! AGUANTA EL TIMON", 2.5f);
+            if (Huracan.Fase != antes && Huracan.Fase == FaseDelHuracan.Aviso) Hud.Cartel("¡VIENE UNA RAFAGA! AGUANTÁ EL TIMON", 2.5f);
             Cielo(Mathf.MoveTowards(temporal, 1f, dt * 0.4f));
             Lateral = Mathf.Clamp(Lateral + Huracan.VientoEn(lancha.position).x * DerivaPorViento * dt, -MedioRio + 2f, MedioRio - 2f);
         }

@@ -279,7 +279,7 @@ namespace SP.Tutorial
                 Subs = new[]
                 {
                     S("Mirá a los costados (izquierda y derecha)", "Mové el MOUSE hacia los costados para girar la cámara.", "Si la cámara no gira, hacé clic dentro de la ventana del juego.", () => f.camaraHorizontal, v => f.camaraHorizontal = v),
-                    S("Mirá arriba y abajo", "Ahora mueve el MOUSE hacia arriba y hacia abajo.", "Subí y bajá el mouse: la mira sigue tu mano.", () => f.camaraVertical, v => f.camaraVertical = v),
+                    S("Mirá arriba y abajo", "Ahora mové el MOUSE hacia arriba y hacia abajo.", "Subí y bajá el mouse: la mira sigue tu mano.", () => f.camaraVertical, v => f.camaraVertical = v),
                 },
                 AlEntrar = () => { ultimoYaw = Yaw(); ultimoPitch = driver.Rig.Pitch; acumYaw = acumPitch = 0f; },
                 Evaluar = () =>
@@ -1090,8 +1090,8 @@ namespace SP.Tutorial
                 Id = "final", Titulo = "LLEGAR AL FINAL", Teclas = "Q", Acento = dorado,
                 Subs = new[]
                 {
-                    S("Llega a la meta dorada", "Seguí mandando el tanque con [Q] → TANQUE → TANQUE ALLÍ hasta la META DORADA, al final del camino.", "Apuntá al suelo, cerca de la baliza dorada, y usá el radial.", () => f.llegoAlFinal, v => f.llegoAlFinal = v,
-                      () => $"Llega a la meta dorada ({DistanciaAMeta():0} m)"),
+                    S("Llegá a la meta dorada", "Seguí mandando el tanque con [Q] → TANQUE → TANQUE ALLÍ hasta la META DORADA, al final del camino.", "Apuntá al suelo, cerca de la baliza dorada, y usá el radial.", () => f.llegoAlFinal, v => f.llegoAlFinal = v,
+                      () => $"Llegá a la meta dorada ({DistanciaAMeta():0} m)"),
                 },
                 AlEntrar = () =>
                 {

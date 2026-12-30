@@ -398,7 +398,7 @@ namespace SP.Player
                     return;
                 }
                 granadaApuntando = true;
-                Feedback.Accion(SfxKind.GrenadePin, "GRANADA LISTA · SOLTA [G] PARA LANZAR", yo.transform.position, Feedback.Warn, aviso: true, pulso: true, volumen: 0.8f);
+                Feedback.Accion(SfxKind.GrenadePin, "GRANADA LISTA · SOLTÁ [G] PARA LANZAR", yo.transform.position, Feedback.Warn, aviso: true, pulso: true, volumen: 0.8f);
             }
             if (!granadaApuntando) return;
 
@@ -2563,7 +2563,7 @@ namespace SP.Player
             {
                 var relevo = SP.Operacion.MandoTactico.AliadoParaRelevar(Brain.Current);
                 if (relevo != null) TryPossess(relevo);
-                if (ModeToast != null) ModeToast.Show(relevo != null ? "EL OPERADOR SIGUE EN LA RADIO · CONTROLAS A " + relevo.DisplayName.ToUpperInvariant() : SP.Operacion.MandoTactico.TextoDeMantenerParaSoltar, 2.2f);
+                if (ModeToast != null) ModeToast.Show(relevo != null ? "EL OPERADOR SIGUE EN LA RADIO · CONTROLÁS A " + relevo.DisplayName.ToUpperInvariant() : SP.Operacion.MandoTactico.TextoDeMantenerParaSoltar, 2.2f);
             }
 
             if (Rig.Mode == ControlMode.Fps && Brain.Current != null) ReclamarControl(Brain.Current);
@@ -2710,7 +2710,7 @@ namespace SP.Player
                 Rig.SetMode(ControlMode.Fps);
                 EnterPossessedVehicleSeat(role.Value);
 
-                if (ModeToast != null) ModeToast.Show($"CONTROLAS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
+                if (ModeToast != null) ModeToast.Show($"CONTROLÁS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
                 if (previousInVehicle != null && previousInVehicle.Brain != null && !previousInVehicle.Brain.IsPossessedByPlayer)
                     GameLog.Line($"{previousInVehicle.DisplayName} vuelve al control de la IA");
 
@@ -2727,7 +2727,7 @@ namespace SP.Player
             Rig.BeginFollowBlend(PossessBlendSeconds);
             if (Rig.Mode == ControlMode.Rts) Rig.SetMode(ControlMode.Fps);
 
-            if (ModeToast != null) ModeToast.Show($"CONTROLAS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
+            if (ModeToast != null) ModeToast.Show($"CONTROLÁS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
 
             // El anterior recupera su AiBrain y empieza a actuar solo. Sin
             // aviso, el jugador ve moverse a un soldado que creia suyo.
@@ -3081,7 +3081,7 @@ namespace SP.Player
                         if (aliadoAsalto) opciones.Add(0);
                         if (yoAsalto) opciones.Add(1);
                         if (DemoledorAsalto.HayEnCurso) opciones.Add(2);
-                        apunta = "Muro destructible" + (opciones.Count == 0 ? " (necesitas un soldado de ASALTO)" : "");
+                        apunta = "Muro destructible" + (opciones.Count == 0 ? " (necesitás un soldado de ASALTO)" : "");
                         if (opciones.Count > 0) c.Mostrar(MenuDeOrdenes.Demoler, true, opciones.ToArray());
                     }
                     break;
@@ -3279,7 +3279,7 @@ namespace SP.Player
                         // manejas puede, [E]; si no, que rol hace falta y [Q] para mandarlo.
                         pista = yo != null && ord.PuedeOperar(yo)
                             ? $"{ord.VerboDeUso}  ·  O [Q] ENVIAR AL {ord.QuienDebe}"
-                            : $"DEBES SER {ord.QuienDebe}  ·  [Q] ENVIARLO";
+                            : $"DEBÉS SER {ord.QuienDebe}  ·  [Q] ENVIARLO";
                     }
                     else if (aim.HitTransform != null)
                     {

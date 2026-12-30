@@ -29,7 +29,7 @@ namespace SP.Player
                     && aim.Soldier.Team == TeamId.Player && !PedidoDeCuracion.CurandoAlJugador(yo))
                 {
                     gestoAliado = aim.Soldier; gestoDesde = Time.time;
-                    Avisar("LLEVA A " + gestoAliado.DisplayName.ToUpperInvariant() + ": MOVE LA MIRA Y SOLTA [ESPACIO]");
+                    Avisar("LLEVÁ A " + gestoAliado.DisplayName.ToUpperInvariant() + ": MOVÉ LA MIRA Y SOLTÁ [ESPACIO]");
                 }
             }
             if (gestoAliado == null) return;

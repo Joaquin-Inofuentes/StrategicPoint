@@ -18,7 +18,7 @@ namespace SP.UI
     // Un solo cartel de «volver»: texto + distancia + flecha, fondo transparente, pulso, SIN collider (solo canvas).
     public class CartelVolverView : MonoBehaviour
     {
-        public const string TextoCartel = "DEBES VOLVER A LA GUERRA";
+        public const string TextoCartel = "DEBÉS VOLVER A LA GUERRA";
 
         public static CartelVolverView Actual { get; private set; }
         static float forzarHasta;

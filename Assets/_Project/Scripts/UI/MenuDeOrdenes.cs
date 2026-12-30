@@ -745,16 +745,16 @@ namespace SP.UI
         // Que hace cada categoria y cada opcion (mismo orden que OpcionesDe; {1}{2}{3} = clase del soldado N).
         static readonly string[] DescripcionDeCategoria =
         {
-            "Manda a la escuadra al punto que apuntas",
-            "Busca la cobertura mas cercana hacia donde miras",
-            "Ordena atacar al enemigo que apuntas",
+            "Manda a la escuadra al punto que apuntás",
+            "Busca la cobertura mas cercana hacia donde mirás",
+            "Ordena atacar al enemigo que apuntás",
             "Cambia la formacion o la actitud de la escuadra",
             "El medico cura a los heridos",
             "Sube o baja soldados del tanque",
-            "Pasas a controlar a otro soldado",
-            "Demuele la estructura que apuntas",
+            "Pasás a controlar a otro soldado",
+            "Demuele la estructura que apuntás",
             "Ocupa o manda ocupar la torreta fija",
-            "Usa el objeto que apuntas",
+            "Usa el objeto que apuntás",
         };
 
         static readonly string[][] DescripcionDeOpcion =
@@ -763,12 +763,12 @@ namespace SP.UI
             new[] { "Toda la escuadra se cubre", "Solo {1} se cubre", "Solo {2} se cubre", "Solo {3} se cubre" },
             new[] { "Toda la escuadra ataca al apuntado", "Solo {1} ataca al apuntado", "Solo {2} ataca al apuntado", "Solo {3} ataca al apuntado",
                     "Toda la escuadra dispara de supresion al punto", "Un soldado lanza una granada al punto" },
-            new[] { "Todos se quedan quietos donde estan", "Todos te siguen", "Se forman en linea", "Se forman en cuña", "Se retiran hacia ti" },
+            new[] { "Todos se quedan quietos donde estan", "Todos te siguen", "Se forman en linea", "Se forman en cuña", "Se retiran hacia vos" },
             new[] { "El medico te cura", "El medico cura al mas herido", "El medico cura al apuntado", "Revive al soldado caido apuntado" },
-            new[] { "Todos suben al tanque", "Todos bajan del tanque", "Lleva el tanque al punto apuntado", "Subes tu al tanque", "Bajas tu del tanque" },
-            new[] { "Controlas a {1}", "Controlas a {2}", "Controlas a {3}", "Pasas al siguiente soldado vivo", "Controlas al soldado apuntado" },
-            new[] { "El soldado de asalto demuele la estructura", "Tu demueles la estructura", "Cancela la demolicion" },
-            new[] { "Te subes a la torreta fija", "Sales de la torreta", "Un soldado monta la torreta" },
+            new[] { "Todos suben al tanque", "Todos bajan del tanque", "Lleva el tanque al punto apuntado", "Subís vos al tanque", "Bajás vos del tanque" },
+            new[] { "Controlás a {1}", "Controlás a {2}", "Controlás a {3}", "Pasás al siguiente soldado vivo", "Controlás al soldado apuntado" },
+            new[] { "El soldado de asalto demuele la estructura", "Vos demolés la estructura", "Cancela la demolicion" },
+            new[] { "Te subís a la torreta fija", "Salís de la torreta", "Un soldado monta la torreta" },
             new[] { "El soldado indicado usa el objeto", "Solo {1} usa el objeto", "Solo {2} usa el objeto", "Solo {3} usa el objeto" },
         };
 

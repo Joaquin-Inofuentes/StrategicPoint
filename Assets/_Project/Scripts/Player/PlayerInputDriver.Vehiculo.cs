@@ -574,7 +574,7 @@ namespace SP.Player
 
             if (!TryGroundPointBehindVehicle(Rig.GetForwardRay(), out var destino))
             {
-                RejectOrder("APUNTA AL SUELO PARA MANDAR EL VEHICULO");
+                RejectOrder("APUNTÁ AL SUELO PARA MANDAR EL VEHICULO");
                 return;
             }
 

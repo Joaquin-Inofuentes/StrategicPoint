@@ -120,7 +120,7 @@ namespace SP.Moba
             var t = seleccion.transform;
             var fondo = UiKit.Velo(t, "fondo", 0.94f); fondo.raycastTarget = true;
             Texto(t, "CRUCE DE VIAS", 36, UiKit.Dorado, Arriba, new Vector2(0f, -44f), new Vector2(900f, 46f));
-            Texto(t, "Tres contra tres. Cuidado con el tren, disputa el convoy y derriba el nucleo rival. Elegi tu heroe.", 20, UiKit.TextoSuave, Arriba, new Vector2(0f, -84f), new Vector2(900f, 26f));
+            Texto(t, "Tres contra tres. Cuidado con el tren, disputá el convoy y derribá el nucleo rival. Elegí tu heroe.", 20, UiKit.TextoSuave, Arriba, new Vector2(0f, -84f), new Vector2(900f, 26f));
             for (int i = 0; i < DatosMoba.Heroes.Length; i++)
             {
                 var h = DatosMoba.Heroes[i];
@@ -282,7 +282,7 @@ namespace SP.Moba
         {
             bool alarma = sim.Tren != FaseDeTren.Espera;
             trenTexto.color = alarma ? new Color(1f, 0.33f, 0.25f) : UiKit.Dorado;
-            trenTexto.text = sim.Tren == FaseDeTren.Aviso ? "VIENE EL TREN: SALI DE LAS VIAS" : sim.Tren == FaseDeTren.Paso ? "TREN EN PASO"
+            trenTexto.text = sim.Tren == FaseDeTren.Aviso ? "VIENE EL TREN: SALÍ DE LAS VIAS" : sim.Tren == FaseDeTren.Paso ? "TREN EN PASO"
                 : RotulosMoba.De(RotulosMoba.Tren, Mathf.CeilToInt(sim.ProximoTren - sim.Tiempo + SimMoba.AvisoDeTren));
             convoyTexto.text = sim.ConvoyActivo
                 ? RotulosMoba.De(RotulosMoba.Convoy[sim.ConvoyAvance < 0f ? 0 : sim.ConvoyAvance > 0f ? 2 : 1], Mathf.RoundToInt(Mathf.Abs(sim.ConvoyAvance) * 100))
@@ -456,7 +456,7 @@ namespace SP.Moba
             if (TiendaAbierta)
             {
                 bool puede = sim.PuedeComprar(yo);
-                tiendaTitulo.text = puede ? "TIENDA  ·" : "TIENDA  ·  volve a tu base";
+                tiendaTitulo.text = puede ? "TIENDA  ·" : "TIENDA  ·  volvé a tu base";
                 tiendaOro.text = puede ? RotulosMoba.De(RotulosMoba.Oro, (int)yo.Oro) : "";
                 tiendaCasillas.text = puede ? RotulosMoba.De(RotulosMoba.Casillas, yo.Objetos.Count) : "";
                 for (int i = 0; i < compra.Length; i++) compra[i].interactable = puede && yo.Oro >= DatosMoba.Objetos[i].Precio && yo.Objetos.Count < DatosMoba.Casillas;

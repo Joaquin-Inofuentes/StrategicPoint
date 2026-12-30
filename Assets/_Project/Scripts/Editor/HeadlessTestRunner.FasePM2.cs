@@ -84,7 +84,7 @@ namespace SP.EditorTools
                 Check("PM2.5 reasignar E -> X dispara el evento Cambio", avisos == 1);
                 Check("PM2.5 [E] SUBIR AL TANQUE pasa a [X] SUBIR AL TANQUE", KeyBindings.Texto("[E] SUBIR AL TANQUE") == "[X] SUBIR AL TANQUE");
                 Check("PM2.5 'MANTENGA [E] PARA REVIVIR' usa la tecla vigente", KeyBindings.Texto("MANTENGA [E] PARA REVIVIR") == "MANTENGA [X] PARA REVIVIR");
-                Check("PM2.5 la plantilla {tecla:interactuar} tambien", KeyBindings.Texto("Apreta {tecla:interactuar}") == "Apreta X");
+                Check("PM2.5 la plantilla {tecla:interactuar} tambien", KeyBindings.Texto("Apretá {tecla:interactuar}") == "Apretá X");
                 Check("PM2.5 hay teclas reasignadas", KeyBindings.HayReasignadas);
 
                 // Persistencia: se descarta la cache y se vuelve a leer de PlayerPrefs (lo que pasa al cerrar y reabrir el juego).
@@ -268,7 +268,7 @@ namespace SP.EditorTools
                     int ocultas = 0; foreach (var b in vista.Rows) if (b != null && !b.gameObject.activeSelf) ocultas++;
                     Check("PM2.3 las acciones heredadas sin tecla no aparecen", ocultas == 2);
                     vista.Rows[fila].onClick.Invoke();   // el clic
-                    Check("PM2.3 el clic pone la fila en 'PRESIONA UNA TECLA'", vista.IsListening && vista.TextOfRow(fila).Contains("PRESIONA UNA TECLA"));
+                    Check("PM2.3 el clic pone la fila en 'PRESIONÁ UNA TECLA'", vista.IsListening && vista.TextOfRow(fila).Contains("PRESIONÁ UNA TECLA"));
                     typeof(SP.UI.KeyRebindView).GetMethod("AssignKey", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(vista, new object[] { Key.X });
                     Check("PM2.3 la tecla apretada queda asignada y la fila la muestra", KeyBindings.Get(KeyBindings.Interactuar) == Key.X && !vista.IsListening && vista.TextOfRow(fila).EndsWith("X"));
                     KeyBindings.InvalidateCache();

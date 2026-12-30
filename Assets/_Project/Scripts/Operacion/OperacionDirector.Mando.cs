@@ -195,7 +195,7 @@ namespace SP.Operacion
             float d = yo != null ? Plano(yo.transform.position, radioDeCampana.position).magnitude : 999f;
             if (hud != null)
             {
-                hud.Objetivo(TituloObjetivo(5, "DIRIGIR LA DEFENSA"), $"Anda a la radio del ayuntamiento · {Mathf.RoundToInt(d)} m · el helicoptero solo aterriza si coordinas la defensa", 0f, new Color(1f, 0.55f, 0.25f));
+                hud.Objetivo(TituloObjetivo(5, "DIRIGIR LA DEFENSA"), $"Andá a la radio del ayuntamiento · {Mathf.RoundToInt(d)} m · el helicoptero solo aterriza si coordinás la defensa", 0f, new Color(1f, 0.55f, 0.25f));
                 hud.OcultarTimer();
             }
             if (yo != null && yo.Health.IsAlive && d <= MandoTactico.AlcanceDeLaRadio)

@@ -80,7 +80,7 @@ namespace SP.Zombis
         {
             Donde = () => palanca.position, Radio = 1.7f, Sostener = 1f,
             Disponible = s => activo() && !Resuelto,
-            Texto = s => "Mantene [E] para " + texto,
+            Texto = s => "Mantené [E] para " + texto,
             Accion = s => Bajar()
         });
 
@@ -250,7 +250,7 @@ namespace SP.Zombis
                 {
                     Donde = () => t.position, Radio = Alcance, Sostener = 999f,
                     Disponible = s => activo() && !Resuelto,
-                    Texto = s => "Mantene [E] para " + que + (ocupado[0] != ocupado[1] ? " (falta el otro)" : " (a la vez que en la otra garita)"),
+                    Texto = s => "Mantené [E] para " + que + (ocupado[0] != ocupado[1] ? " (falta el otro)" : " (a la vez que en la otra garita)"),
                     Accion = s => { }
                 });
             }

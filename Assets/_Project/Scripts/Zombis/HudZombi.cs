@@ -161,8 +161,8 @@ namespace SP.Zombis
             Marcadores.Refrescar(lienzo.worldCamera, n.Supervivientes, yo, n.Especiales);
             var caido = yo.EnPie ? n.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? n.UsableCercano(yo) : null;
-            aviso.text = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguis disparando. Esperá ayuda."
-                : caido != null ? "Mantene [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+            aviso.text = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
+                : caido != null ? "Mantené [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : n.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);

@@ -37,7 +37,7 @@ namespace SP.Zombis
             for (int i = 0; i < Compuertas.Length; i++) texto += $"\nCOMPUERTA {i + 1}: {PuzleValvulas.Posiciones[Ventilacion.Solucion[i]]}";
             Escribir(Plano, texto);
             Ventilacion.AlGirar = k => { Compuertas[k].localRotation = Quaternion.Euler(0f, Compuertas[k].localEulerAngles.y, -90f * Ventilacion.Puesta[k]); Sonar("clic"); };
-            Ventilacion.Bomba.AlFallar = () => { Sonar("chispa"); Avisar("El aire no circula: mira el tablero del capataz"); Director.Horda(6); };
+            Ventilacion.Bomba.AlFallar = () => { Sonar("chispa"); Avisar("El aire no circula: mirá el tablero del capataz"); Director.Horda(6); };
             Registro = new PuzleRecoger(Grabaciones, "una grabación de Nico");
             Registro.AlTomar = k => { Sonar("clic"); Avisar(HistoriaDeLaLinea.Grabaciones[k]); };
             Montacargas = new PuzleMontacargas(Jaula, TornoAbajo, TornoArriba, Llegada);

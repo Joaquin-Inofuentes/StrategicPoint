@@ -19,19 +19,19 @@ namespace SP.Tutorial.Modos
             bool Militar(RtsUnidad u) => u.Bando == yo && u.Viva && u.Tipo != TipoDeUnidad.Obrero;
             return new PrimerosPasos("rts", "COMANDO", new[]
             {
-                new Paso("ELEGI UN OBRERO", "CLIC SOBRE UNO, O F1 PARA EL OBRERO LIBRE.", "LMB F1",
+                new Paso("ELEGÍ UN OBRERO", "CLIC SOBRE UNO, O F1 PARA EL OBRERO LIBRE.", "LMB F1",
                     () => () => c.Seleccion.Exists(u => u.Tipo == TipoDeUnidad.Obrero)),
-                new Paso("JUNTA COMBUSTIBLE", "CON EL OBRERO ELEGIDO, CLIC DERECHO EN UNA VETA DE COMBUSTIBLE.", "RMB",
+                new Paso("JUNTÁ COMBUSTIBLE", "CON EL OBRERO ELEGIDO, CLIC DERECHO EN UNA VETA DE COMBUSTIBLE.", "RMB",
                     () => () => d.Unidades.Exists(u => u.Bando == yo && u.Orden == Orden.Recolectar && u.Veta != null && u.Veta.Tipo == TipoDeRecurso.Combustible)),
-                new Paso("LEVANTA UN CUARTEL", "OBRERO ELEGIDO: APRETA D Y HACE CLIC EN UN LUGAR LIBRE.", "D + LMB",
+                new Paso("LEVANTÁ UN CUARTEL", "OBRERO ELEGIDO: APRETÁ D Y HACÉ CLIC EN UN LUGAR LIBRE.", "D + LMB",
                     () => () => d.Edificios.Exists(e => e.Bando == yo && e.Tipo == TipoDeEdificio.Cuartel && e.Viva)),
-                new Paso("ENTRENA UN SOLDADO", "CLIC EN EL CUARTEL TERMINADO Y APRETA Q. SI FALTA CUPO, VIVIENDA.", "LMB + Q",
+                new Paso("ENTRENÁ UN SOLDADO", "CLIC EN EL CUARTEL TERMINADO Y APRETÁ Q. SI FALTA CUPO, VIVIENDA.", "LMB + Q",
                     () => () => d.Unidades.Exists(Militar)),
-                new Paso("ATACA AVANZANDO", "F2 ELIGE EL EJERCITO. APRETA A Y CLIC: VAN PELEANDO.", "F2 A + LMB",
+                new Paso("ATACÁ AVANZANDO", "F2 ELIGE EL EJERCITO. APRETÁ A Y CLIC: VAN PELEANDO.", "F2 A + LMB",
                     () => () => d.Unidades.Exists(u => Militar(u) && u.Orden == Orden.AtacarMover)),
-                new Paso("MIRA LAS MEJORAS", "T ABRE EL ARBOL. SE INVESTIGAN EN EL ARSENAL.", "T",
+                new Paso("MIRÁ LAS MEJORAS", "T ABRE EL ARBOL. SE INVESTIGAN EN EL ARSENAL.", "T",
                     () => () => c.Arbol),
-                new Paso("ROMPE SU BASE", "DERRIBA UN EDIFICIO ENEMIGO. SIN CENTRO DE MANDO, PIERDE.", "A + LMB",
+                new Paso("ROMPÉ SU BASE", "DERRIBÁ UN EDIFICIO ENEMIGO. SIN CENTRO DE MANDO, PIERDE.", "A + LMB",
                     () => () => d.Bando(rival).EdificiosPerdidos > 0),
             });
         }

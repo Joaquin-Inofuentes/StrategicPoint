@@ -132,8 +132,8 @@ namespace SP.Zombis.Olas
             TextoSinBasura.Poner(chapas, texto);
             var caido = yo.EnPie ? a.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? a.UsableCercano(yo) : null;
-            aviso.text = !yo.Vivo ? "Estas muerto. Volves al terminar la ola." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguis disparando. Espera ayuda."
-                : caido != null ? "Mantene [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+            aviso.text = !yo.Vivo ? "Estas muerto. Volves al terminar la ola." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
+                : caido != null ? "Mantené [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : a.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);

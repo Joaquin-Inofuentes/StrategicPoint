@@ -359,7 +359,7 @@ namespace SP.Operacion
             {
                 float proxima = ProximaOleadaDeLaCiudadEn;
                 string oleadas = proxima >= 0f ? $"proxima oleada en {Mathf.CeilToInt(proxima)} s" : $"oleadas {lanzadasCiudad.Count}/{oleadasDeLaCiudad.Length}";
-                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVÉ A LA CIUDAD: el temporizador esta detenido" : "Camina hasta el pueblo: la resistencia empieza al entrar") : $"Resistí {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
+                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA CIUDAD"), ciudadPausada ? (entroALaCiudad ? "VOLVÉ A LA CIUDAD: el temporizador esta detenido" : "Caminá hasta el pueblo: la resistencia empieza al entrar") : $"Resistí {seg} s · {oleadas} · el helicoptero esta llegando", Reloj / segundosDeResistencia, ciudadPausada ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.55f, 0.25f));
                 hud.Timer(ciudadPausada ? pausa : "RESISTÍ", seg, seg <= 5 ? new Color(1f, 0.3f, 0.25f) : Color.white);
             }
             if (Reloj >= segundosDeResistencia)

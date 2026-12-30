@@ -17,7 +17,7 @@ namespace SP.Tutorial.Modos
 
         public static PrimerosPasos Crear(BanderaDirector b) => new PrimerosPasos("bandera", "BANDERA", new[]
         {
-            new Paso("SALI DE TU BASE", "CAMINA HACIA LA BANDERA ENEMIGA, MARCADA COMO SUYA.", "W A S D", () =>
+            new Paso("SALÍ DE TU BASE", "CAMINÁ HACIA LA BANDERA ENEMIGA, MARCADA COMO SUYA.", "W A S D", () =>
             {
                 var s = OrderService.ManejadoAMano;
                 var antes = s != null ? s.transform.position : default;
@@ -29,7 +29,7 @@ namespace SP.Tutorial.Modos
                     return (ahora.transform.position - antes).magnitude > 8f;
                 };
             }),
-            new Paso("COMPRA REFUERZOS", "LA TECLA Ñ ABRE LA TIENDA. FLECHAS PARA ELEGIR Y ENTER PARA COMPRAR.", "Ñ Enter", () =>
+            new Paso("COMPRÁ REFUERZOS", "LA TECLA Ñ ABRE LA TIENDA. FLECHAS PARA ELEGIR Y ENTER PARA COMPRAR.", "Ñ Enter", () =>
             {
                 bool compro = false;
                 System.Action<TeamId, TipoDeCompra, ResultadoDeCompra> oir = null;
@@ -38,13 +38,13 @@ namespace SP.Tutorial.Modos
                 tienda.Intento += oir;
                 return () => compro;
             }),
-            new Paso("MANDA A LA TROPA", "F5 A F8 Y F11 LOS MANDAN A CADA PUNTO. F5 ES LA TUYA.", "F5 F8", () =>
+            new Paso("MANDÁ A LA TROPA", "F5 A F8 Y F11 LOS MANDAN A CADA PUNTO. F5 ES LA TUYA.", "F5 F8", () =>
             {
                 var mando = b.GetComponent<MandoDeDominio>();
                 string antes = mando != null ? mando.UltimaOrden : "";
                 return () => mando != null && mando.UltimaOrden != antes;
             }),
-            new Paso("ROBA SU BANDERA", "TOCALA A PIE. SI LA LLEVA UN COMPAÑERO, CUBRILO.", "W A S D",
+            new Paso("ROBÁ SU BANDERA", "TOCALA A PIE. SI LA LLEVA UN COMPAÑERO, CUBRILO.", "W A S D",
                 () => () => b.Partida.Tomas(TeamId.Player) > 0),
             new Paso("TRAELA A TU BASE", "SOLO PUNTUA SI TU BANDERA ESTA EN CASA. SI LA ROBAN, RECUPERALA.", "W A S D",
                 () => () => b.Partida.CapturasTotales(TeamId.Player) > 0),

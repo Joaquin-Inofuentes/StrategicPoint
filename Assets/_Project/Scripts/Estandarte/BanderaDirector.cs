@@ -630,7 +630,7 @@ namespace SP.Estandarte
             var suya = Partida.De(TeamId.Enemy);
             faseDeBandera.texto = yo != null && suya.PortadorId == yo.Id ? (mia.Estado == EstadoDeEstandarte.EnBase ? "LLEVALA A TU BASE" : "RECUPERA LA TUYA PARA ANOTAR")
                 : mia.Estado != EstadoDeEstandarte.EnBase ? "RECUPERA TU BANDERA"
-                : suya.Estado == EstadoDeEstandarte.Llevado ? "ESCOLTA AL PORTADOR" : "LLEVATE SU BANDERA";
+                : suya.Estado == EstadoDeEstandarte.Llevado ? "ESCOLTÁ AL PORTADOR" : "LLEVATE SU BANDERA";
         }
 
         void MostrarBanderas()

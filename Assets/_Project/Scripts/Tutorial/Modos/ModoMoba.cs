@@ -16,7 +16,7 @@ namespace SP.Tutorial.Modos
         // "yo" es funcion porque el relevo cambia de heroe en mitad de la partida.
         public static PrimerosPasos Crear(SimMoba sim, Func<UnidadHeroe> yo) => new PrimerosPasos("moba", "CRUCE", new[]
         {
-            new Paso("MOVE A TU HEROE", "CLIC DERECHO EN EL SUELO Y CAMINA.", "RMB", () =>
+            new Paso("MOVÉ A TU HEROE", "CLIC DERECHO EN EL SUELO Y CAMINA.", "RMB", () =>
             {
                 var h = yo();
                 var antes = h.Pos;
@@ -26,7 +26,7 @@ namespace SP.Tutorial.Modos
                     return (h.Pos - antes).magnitude > 6f;
                 };
             }),
-            new Paso("USA UNA HABILIDAD", "1 A 4 LANZAN HACIA EL CURSOR. GASTAN MANA Y RECARGAN.", "1 2 3 4", () =>
+            new Paso("USÁ UNA HABILIDAD", "1 A 4 LANZAN HACIA EL CURSOR. GASTAN MANA Y RECARGAN.", "1 2 3 4", () =>
             {
                 var h = yo();
                 var antes = (float[])h.Esperas.Clone();
@@ -59,7 +59,7 @@ namespace SP.Tutorial.Modos
                     return vale;
                 };
             }),
-            new Paso("DISPUTA EL CONVOY", "CUANDO LLEGUE AL CRUCE, ACERCATE. SI LO LLEVAS, EL TREN TRAE REFUERZOS.", "RMB",
+            new Paso("DISPUTÁ EL CONVOY", "CUANDO LLEGUE AL CRUCE, ACERCATE. SI LO LLEVÁS, EL TREN TRAE REFUERZOS.", "RMB",
                 () => () => sim.ConvoyActivo && yo().Viva && (yo().Pos - sim.ConvoyPos).magnitude < SimMoba.RadioDeEscolta),
             new Paso("MEJORA UNA HABILIDAD", "AL SUBIR DE NIVEL, CTRL CON 1 A 4 ELIGE CUAL CRECE.", "Ctrl + 1", () =>
             {
@@ -77,7 +77,7 @@ namespace SP.Tutorial.Modos
                 var antes = yo();
                 return () => yo() != antes;
             }),
-            new Paso("DERRIBA UNA TORRE", "CAEN EN ORDEN. PEGALE CUANDO TUS SOLDADOS ATAJAN SUS DISPAROS.", "RMB",
+            new Paso("DERRIBÁ UNA TORRE", "CAEN EN ORDEN. PEGALE CUANDO TUS SOLDADOS ATAJAN SUS DISPAROS.", "RMB",
                 () => () => sim.TorresDerribadas[(int)yo().Bando] > 0),
         });
     }

@@ -205,7 +205,7 @@ namespace SP.Dominio
                 case ResultadoDeCompra.TopeDeSoldados: return "TOPE DE SOLDADOS";
                 case ResultadoDeCompra.TopeDeVehiculos: return "TOPE DE VEHICULOS";
                 case ResultadoDeCompra.TopeDelTipo: return "TOPE DE ESE TIPO";
-                case ResultadoDeCompra.SinBanderaPropia: return "NECESITAS UNA BANDERA";
+                case ResultadoDeCompra.SinBanderaPropia: return "NECESITÁS UNA BANDERA";
                 default: return "NO DISPONIBLE";
             }
         }
@@ -220,8 +220,8 @@ namespace SP.Dominio
                 case ResultadoDeCompra.SinCreditos: return "FALTAN " + (item.Costo - creditosDisponibles) + " CREDITOS";
                 case ResultadoDeCompra.TopeDeSoldados: return "TROPA " + CatalogoDeUnidades.TopeDeSoldadosCon(banderasPropias) + "/" + CatalogoDeUnidades.TopeDeSoldadosCon(banderasPropias) + ": MAS BANDERAS";
                 case ResultadoDeCompra.TopeDeVehiculos: return "VEHICULOS AL TOPE: MAS BANDERAS";
-                case ResultadoDeCompra.TopeDelTipo: return "YA TENES " + item.MaximoSimultaneo + " DE " + item.MaximoSimultaneo;
-                case ResultadoDeCompra.SinBanderaPropia: return "CAPTURA UNA BANDERA";
+                case ResultadoDeCompra.TopeDelTipo: return "YA TENÉS " + item.MaximoSimultaneo + " DE " + item.MaximoSimultaneo;
+                case ResultadoDeCompra.SinBanderaPropia: return "CAPTURÁ UNA BANDERA";
                 default: return Motivo(r);
             }
         }
