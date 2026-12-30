@@ -137,6 +137,36 @@ namespace SP.EditorTools
             }
         });
 
+        // El blanco del infectado (su soldado interno) esta siempre donde esta su cuerpo: lo que la campana le mueva a el (el empuje de una
+        // explosion) se lo lleva el infectado, y un corrimiento viejo o imposible se descarta. Medido antes del arreglo: blancos a 10 m del cuerpo.
+        [Coherencia("OLA-ESC-BLANCO")]
+        static List<string> OlaEscBlanco() => OlasConEscuadra((a, m, f) =>
+        {
+            var yo = a.Supervivientes[0];
+            var inf = a.Horda.Aparecer(yo.transform.position + Vector3.forward * 6f);
+            var sitio = Vector3.up * SoldierMotor.PivoteSobrePiso;
+            float Suelto() => (inf.Anfitrion.transform.position - (inf.transform.position + sitio)).magnitude;
+            if (Suelto() > 0.01f) f.Add($"recien aparecido el blanco esta a {Suelto():0.00} m del cuerpo");
+            // Empuje de una explosion: la campana corre al soldado interno 2 m; el paso de la horda se lo pasa al infectado.
+            var antes = inf.transform.position;
+            inf.Anfitrion.transform.position += Vector3.right * 2f;
+            a.Horda.Paso(0.02f);
+            if (Suelto() > 0.01f) f.Add($"tras un empuje de 2 m el blanco queda a {Suelto():0.00} m del cuerpo");
+            float corrido = Vector3.Dot(inf.transform.position - antes, Vector3.right);
+            if (corrido < 1.5f || corrido > 2.5f) f.Add($"el empuje de 2 m corrio al infectado {corrido:0.00} m (se esperaban unos 2)");
+            // Un corrimiento imposible (el cuerpo que volo, el resto de una vida anterior): vuelve el blanco, el infectado no se teletransporta.
+            antes = inf.transform.position;
+            inf.Anfitrion.transform.position += new Vector3(9f, 3f, -4f);
+            a.Horda.Paso(0.02f);
+            if (Suelto() > 0.01f) f.Add($"tras un corrimiento de 10 m el blanco queda a {Suelto():0.00} m del cuerpo");
+            if ((inf.transform.position - antes).magnitude > 1f) f.Add($"un corrimiento de 10 m del blanco teletransporto al infectado {(inf.transform.position - antes).magnitude:0.0} m");
+            // El que vuelve de la reserva no trae el corrimiento de antes.
+            inf.Anfitrion.transform.position += Vector3.forward * 7f;
+            inf.Aparecer(yo.transform.position + Vector3.back * 5f);
+            if (Suelto() > 0.01f) f.Add($"al reaparecer el blanco queda a {Suelto():0.00} m del cuerpo");
+            if ((inf.transform.position - (yo.transform.position + Vector3.back * 5f)).magnitude > 0.01f) f.Add("al reaparecer el infectado no queda donde se lo puso");
+        });
+
         // Los cuatro son soldados de la fabrica (los mismos de la campana y de Sal Negra) y los infectados son rivales para sus armas.
         [Coherencia("OLA-ESC-SOLDADOS")]
         static List<string> OlaEscSoldados()
