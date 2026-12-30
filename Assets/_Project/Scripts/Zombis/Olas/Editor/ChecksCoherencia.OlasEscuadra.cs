@@ -93,6 +93,50 @@ namespace SP.EditorTools
                 f.Add("un soldado de la fabrica sale con el arma ya ajustada: el ajuste de la arena se filtro a los demas modos");
         });
 
+        // Una bala del arma del soldado, tirada como la tira quien maneja (desde los ojos, al blanco), le pega al infectado que tiene
+        // delante a cualquier distancia. Mide el defecto de las arenas: un infectado a 2 m, a la vista, y las balas al piso de atras.
+        [Coherencia("OLA-ESC-BALA-CERCA")]
+        static List<string> OlaEscBalaCerca() => OlasConEscuadra((a, m, f) =>
+        {
+            var (pool, objetos) = MilPool();
+            try
+            {
+                var yo = a.Supervivientes[0];
+                var w = yo.Cuerpo.Weapon;
+                w.SetPool(pool);
+                var fallas = new List<string>();
+                int tiros = 0;
+                var inf = a.Horda.Aparecer(yo.transform.position + Vector3.forward * 5f);
+                foreach (float dt in new[] { 1f / 24f, 1f / 60f })
+                    for (float d = 0.8f; d <= 12.01f; d += d < 3f ? 0.1f : 1.5f)
+                    {
+                        inf.Aparecer(yo.transform.position + Vector3.forward * d);   // el mismo, sano, a otra distancia
+                        yo.Cuerpo.transform.rotation = Quaternion.identity;
+                        Vector3 ojos = yo.transform.position + Vector3.up * SupervivienteZombi.AlturaDeOjos;
+                        Vector3 dir = (inf.transform.position + Vector3.up * inf.AlturaDeBlanco - ojos).normalized;
+                        for (int i = 0; i < 40; i++) w.Tick(0.1f);   // enfria y cierra el cono
+                        int antes = Projectile.SerieDeImpactosEnSoldado;
+                        if (!w.TryFire(ojos, dir, 0f, ojos + dir * 0.4f)) { f.Add("el arma no disparo"); return; }
+                        tiros++;
+                        for (int k = 0; k < 6; k++)
+                        {
+                            SpatialGrid.Rebuild(); Physics.SyncTransforms();
+                            foreach (var p in Projectile.ActiveInstances.ToArray()) if (p.gameObject.activeSelf) p.Tick(dt);
+                        }
+                        if (Projectile.SerieDeImpactosEnSoldado == antes || Projectile.UltimoSoldadoImpactado != inf.Anfitrion) fallas.Add($"{d:0.0} m a {1f / dt:0} cuadros");
+                        foreach (var p in Projectile.ActiveInstances.ToArray()) if (p.gameObject.activeSelf) p.Tick(5f);   // la que erro, que termine
+                    }
+                if (fallas.Count > 0) f.Add($"{fallas.Count} de {tiros} balas pasaron de largo de un infectado que estaba delante: {string.Join(", ", fallas.Take(12))}");
+            }
+            finally
+            {
+                Projectile.ActiveInstances.Clear();
+                SP.Presentation.DecalPool.ClearAll();
+                foreach (var o in objetos) Object.DestroyImmediate(o);
+                ProjectilePool.ReiniciarActivo();
+            }
+        });
+
         // Los cuatro son soldados de la fabrica (los mismos de la campana y de Sal Negra) y los infectados son rivales para sus armas.
         [Coherencia("OLA-ESC-SOLDADOS")]
         static List<string> OlaEscSoldados()
