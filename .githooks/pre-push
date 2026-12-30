@@ -1,0 +1,11 @@
+#!/bin/sh
+# Git LFS (lo necesita el repositorio) y, si se pushea main, sube a itch.io la ultima compilacion WebGL.
+# Se activa copiandolo a .git/hooks/pre-push (o con: git config core.hooksPath .githooks).
+refs=$(cat)
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\n%s\n\n" "This repository is configured for Git LFS but 'git-lfs' was not found on your path."; exit 2; }
+printf '%s\n' "$refs" | git lfs pre-push "$@" || exit $?
+# La publicacion nunca frena el push.
+case " $(printf '%s\n' "$refs" | awk '$2 !~ /^0+$/ {print $3}' | tr '\n' ' ') " in
+  *" refs/heads/main "*) python Tools/publicar_itch.py || echo "aviso: no se pudo publicar en itch.io" ;;
+esac
+exit 0
