@@ -57,7 +57,15 @@ namespace SP.EditorTools
             var cambiados = CivGit("diff --name-only " + commit + " -- " + CarpetaDeCiviles);
             if (cambiados.salida != 0) { f.Add("no se puede comparar con el commit medido " + commit); return; }
             var nuevos = CivGit("ls-files --others --exclude-standard -- " + CarpetaDeCiviles);
-            var todos = (cambiados.texto + "\n" + nuevos.texto).Split('\n').Where(l => l.Length > 0).ToList();
+            // Antes contaba como cambio CUALQUIER archivo distinto del commit medido. El commit e4006395 borro el .meta huerfano de una
+            // carpeta vacia (Vista/Esqueletos.meta: la carpeta no esta en el repositorio y Unity borra ese .meta al importar) y la prueba
+            // pedia volver a medir sin que hubiera cambiado nada de los civiles. Ahora no cuenta el .meta BORRADO de algo que ya no
+            // existe, ni las pruebas (carpetas Editor/, que no corren en el juego y no cambian lo que cuesta un civil: sin esto, corregir
+            // esta misma prueba pedia volver a medir). El codigo de juego, los datos, los prefabs y sus .meta siguen contando igual, asi
+            // que no es mas debil para lo que mide: que los civiles medidos sean los que corren.
+            var todos = (cambiados.texto + "\n" + nuevos.texto).Split('\n').Where(l => l.Length > 0)
+                .Where(l => !l.Contains("/Editor/"))
+                .Where(l => !(l.EndsWith(".meta") && !File.Exists(l) && !File.Exists(l.Substring(0, l.Length - 5)) && !Directory.Exists(l.Substring(0, l.Length - 5)))).ToList();
             if (todos.Count > 0) f.Add("los civiles cambiaron despues de medir (" + commit + "), volver a medir: " + string.Join(" ", todos.Take(5).Select(Path.GetFileName)));
         }
 
