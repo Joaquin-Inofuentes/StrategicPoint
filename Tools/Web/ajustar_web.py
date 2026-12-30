@@ -29,7 +29,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #titulo b{color:#ff8a1e}
 #barra{width:min(360px,60%);height:10px;border:1px solid #ff8a1e;border-radius:6px;overflow:hidden}
 #avance{width:0;height:100%;background:#ff8a1e}
-#completa{position:fixed;right:8px;bottom:8px;border:1px solid #ff8a1e;background:#0b0e16cc;color:#e8ecf5;border-radius:6px;padding:6px 10px;cursor:pointer;display:none}
+#completa{position:fixed;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;font-size:18px;opacity:.6;border:1px solid #ff8a1e;background:#0b0e16cc;color:#e8ecf5;border-radius:6px;cursor:pointer;display:none}
+#completa:hover{opacity:1}
 #aviso{position:fixed;left:0;right:0;bottom:48px;text-align:center;font-size:14px;display:none;background:#141a28;padding:6px}
 </style>
 </head>
@@ -38,7 +39,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="carga"><div id="titulo">STRATEGIC <b>POINT</b></div><div id="barra"><div id="avance"></div></div><div id="pct">Cargando...</div></div>
 </div></div>
-<button id="completa" title="Pantalla completa">&#x26F6; Pantalla completa</button>
+<button id="completa" title="Pantalla completa" aria-label="Pantalla completa">&#x26F6;</button>
 <div id="aviso">Se juega con teclado y mouse. Gira el equipo en horizontal para ver mejor.</div>
 <script>
 // El navegador rechaza volver a capturar el mouse justo despues de soltarlo con Esc.
@@ -72,6 +73,8 @@ createUnityInstance(canvas, {
   const b = document.getElementById("completa");
   b.style.display = "block";
   b.onclick = () => { juego.SetFullscreen(1); canvas.focus(); };
+  // Mientras se juega (mouse capturado) no se puede tocar el boton: se esconde para no tapar nada.
+  document.addEventListener("pointerlockchange", () => { b.style.display = document.pointerLockElement ? "none" : "block"; });
   canvas.focus();
 }).catch(m => { document.getElementById("pct").textContent = "No se pudo cargar: " + m; });
 </script>
