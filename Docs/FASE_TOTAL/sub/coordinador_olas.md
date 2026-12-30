@@ -46,6 +46,19 @@ Ahora la esquina alcanzada no se vuelve a buscar. Prueba: `OLA-ESC-ESQUINA` (con
 | `UNI-CAIDA-PLAY-OLAS` | En Play, en las tres arenas: caído 10 s, muerte definitiva y cambio de cuerpo, con el director montado |
 | Tutoriales jugados | Polígono y bestiario se juegan en Play sobre el director |
 
+### Verificación completa sobre la unión con la rama de Opus (código caad5309, punta c1ac8e64)
+
+| Etapa | Resultado |
+|---|---|
+| Compilación | 0 errores |
+| Suite | exit 0 |
+| Tutoriales jugados con pantalla (incluye rts, bandera, polígono, bestiario) | 64 de 64 pasos |
+| Tipos jugados | 200 de 200 |
+| Coherencia | 677 en verde de 691; las cinco `OLA-ESC-*`, `UNI-CAIDA-PLAY-OLAS` y todas las de Play, en verde |
+| Rojas | 14, las mismas 14 de `linea_base.tsv`; ninguna nueva. Dos de ellas (`TOT-REN-MEDIANA*`) dicen "no verificada": no se corrió la medición de rendimiento |
+
+Las partidas grabadas de abajo son de un ejecutable anterior a la unión (c026136a); no se volvieron a grabar.
+
 ## Medido en la partida grabada (Estación, piloto automático, 170 s)
 
 | | Motor viejo (video v9) | Con la escuadra |
