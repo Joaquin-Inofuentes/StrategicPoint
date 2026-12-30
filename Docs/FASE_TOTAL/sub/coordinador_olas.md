@@ -106,7 +106,12 @@ Es una partida de cada una con el arreglo completo; entre partidas iguales el re
   le va a una persona: **no se probó con personas**.
 - **Los precios y la cantidad por ola son los de antes**; lo que se igualó es el arma. Los soldados aguantan más que los
   supervivientes viejos (la vida de la escuadra de campaña), así que es probable que ahora sea más fácil morir menos.
-- **El arreglo del blanco suelto cambia Sal Negra**: ahí también había balas que no pegaban. No se volvió a medir capítulo por capítulo.
+- **El arreglo del blanco suelto cambia Sal Negra**: ahí también había balas que no pegaban. Jugados los siete capítulos con el
+  piloto sobre la unión con la rama de sub33 (una partida cada uno): siete victorias, 0 excepciones, en 115, 127, 128, 127, 87,
+  228 y 148 s, con una sola caída en total (capítulo 6). Antes del arreglo sub33 midió 154 a 262 s en el capítulo 1 (con una
+  derrota en tres) y 108 s en el 5. **Sal Negra quedó más fácil y no se reequilibró.**
+- El arreglo del civil del Nivel 1 (`TOT-MIS-CIVIL-A-LA-VISTA`): el piloto ganó el nivel en 218 s, pero en esa partida el civil
+  no se trabó, así que el remedio no llegó a actuar en juego.
 - **Los estados de la plaga que tocan el mando** (lento, congelado, mira sacudida) no le llegan a quien maneja la persona: se aplican
   sobre el comando del superviviente viejo. El daño en el tiempo sí. Pasa igual en Sal Negra.
 - **El minimapa** muestra posiciones pero no dibuja la arena (igual que en Sal Negra).
