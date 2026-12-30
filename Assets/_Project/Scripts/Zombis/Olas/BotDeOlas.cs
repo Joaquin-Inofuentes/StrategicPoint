@@ -9,6 +9,7 @@ namespace SP.Zombis.Olas
     public sealed class BotDeOlas
     {
         const float Vista = 30f;
+        public const float LejosConFusil = 12f, TiroLargoConFusil = 18f;
         // Habilidad (los valores de siempre por defecto; los bots novato/medio/experto de la calibracion adaptativa los cambian).
         public float Reaccion = 0.3f, Punteria = 2.0f, Empujones = 4f, Retroceso = 0f;
         public int CurarBajo = 50;
@@ -83,6 +84,9 @@ namespace SP.Zombis.Olas
                 }
                 else moverse = Plano(meta - pos).magnitude > 1f;
                 // Tomar distancia del que se viene encima (0 = no lo hace).
+                // Con el arma de la campana (balas con dispersion, no un rayo) de lejos no acierta: en la cola de la ola va a buscar al que queda.
+                if (yo.EsSoldado && !usar && !sinBalas && blanco != null && cerca > LejosConFusil && arena.Estado == EstadoDeOlas.Ola && arena.Pendientes == 0 && arena.VivosDeLaOla <= 4)
+                { meta = blanco.transform.position; moverse = true; }
                 if (!usar && !sinBalas && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }   // sin balas no retrocede: va a la caja
                 if (!yo.EsSoldado && yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
@@ -105,7 +109,7 @@ namespace SP.Zombis.Olas
                 rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
-                c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
+                c.Disparar = !(yo.EsSoldado && cerca > TiroLargoConFusil) && apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
                     && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && (SP.Bestiario.BestiarioPoligono.PuedeTirar(blanco) || yo.Jugador == 0 && SP.Bestiario.BestiarioPoligono.ElPilotoTira);
             }
             else

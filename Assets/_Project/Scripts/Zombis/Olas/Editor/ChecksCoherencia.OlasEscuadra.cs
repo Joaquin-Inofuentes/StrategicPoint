@@ -38,6 +38,7 @@ namespace SP.EditorTools
                     {
                         Prefab = aliado, Padre = arena.transform, Nombre = "Soldado_" + (i + 1) + "_" + NivelZombi.Nombres[i], Bando = TeamId.Player,
                         Clase = OlasDirector.Clases[i], Vida = SupervivienteZombi.VidaMaxima, Punto = arena.Salidas[i].position, Rumbo = Quaternion.identity, RadioDeMalla = 1f,
+                        Vision = OlasDirector.VistaDeCompanero, Ataque = OlasDirector.AlcanceDeCompanero,
                     });
                     var z = s.gameObject.AddComponent<SupervivienteZombi>();
                     z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];

@@ -26,6 +26,9 @@ namespace SP.Zombis.Olas
     public sealed class OlasDirector : DirectorDeNivelBase
     {
         public const int IdDeProgresoDeOlas = 3100;
+        // Los companeros defienden una arena de 50 m desde su puesto: con la vista y el alcance de la campana (10 y 6 m) no le tiraban al
+        // infectado frenado en una barricada a 20 m y la ola no cerraba. Aca ven y tiran casi tan lejos como el rival de la campana.
+        public const float VistaDeCompanero = 26f, AlcanceDeCompanero = 20f;
         public static readonly ClaseDeTropa[] Clases = SalNegraDirector.Clases;
 
         public static OlasDirector Activo { get; private set; }
@@ -113,6 +116,7 @@ namespace SP.Zombis.Olas
             {
                 Prefab = sistemas.prefabAliado, Padre = arena.transform, Nombre = $"Soldado_{i + 1}_{NivelZombi.Nombres[i]}", Bando = TeamId.Player,
                 Clase = Clases[i], Vida = SupervivienteZombi.VidaMaxima, Punto = arena.Salidas[i].position, Rumbo = Quaternion.identity, RadioDeMalla = 1f,
+                Vision = VistaDeCompanero, Ataque = AlcanceDeCompanero,
             });
             var z = s.gameObject.AddComponent<SupervivienteZombi>();
             z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
