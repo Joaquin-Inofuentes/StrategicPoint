@@ -19,7 +19,8 @@ namespace SP.Zombis
         {
             pista.text = n.HayPista ? "PISTA · " + n.TextoDePista : "";
             var usable = enPrimeraPersona && yo.EnPie && n.ParaReanimar(yo) == null ? n.UsableCercano(yo) : null;
-            aviso.text = yo.AgarradoPor != null ? "¡Te agarró! Aguantá: tu gente tiene que pegarle" : usable != null ? usable.Texto(yo) : "";
+            // Agarrado: el cartel, la barra y la tecla son de VistaDeForcejeo (igual en todos los modos).
+            aviso.text = VistaDeForcejeo.Seguir(yo, Time.deltaTime) ? "" : usable != null ? usable.Texto(yo) : "";
             float p = usable != null || n.Progreso(yo.Jugador) > 0f ? n.Progreso(yo.Jugador) : 0f;
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);

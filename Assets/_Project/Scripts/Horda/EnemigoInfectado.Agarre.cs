@@ -23,7 +23,43 @@ namespace SP.Horda
 
         static readonly HashSet<Soldier> presas = new HashSet<Soldier>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarPresas() => presas.Clear();
+        static void ReiniciarPresas() { presas.Clear(); gracia.Clear(); reloj = 0f; cuadroDelReloj = -1; }
+
+        // Forcejeo: la misma regla y la misma vista que en Sal Negra y las arenas (SP.Zombis.ForcejeoDeAgarre). Si la presa es el soldado
+        // que maneja la persona, cuentan sus pulsaciones; si no, forcejea a ritmo de persona. Recien soltado, nadie lo elige un instante.
+        public SP.Zombis.ForcejeoDeAgarre Forcejeo;
+        public static int Zafadas { get; private set; }
+        static readonly Dictionary<Soldier, float> gracia = new Dictionary<Soldier, float>();
+        static float reloj;
+        static int cuadroDelReloj = -1;
+        // Un solo reloj para la gracia de todos: avanza una vez por cuadro (fuera de Play, con cada paso: ahi los cuadros no corren).
+        static void AvanzarReloj(float dt)
+        {
+            if (Application.isPlaying && Time.frameCount == cuadroDelReloj) return;
+            cuadroDelReloj = Time.frameCount; reloj += dt;
+        }
+        byte pulsoVisto;
+        static bool EnGracia(Soldier s) => gracia.TryGetValue(s, out float hasta) && reloj < hasta;
+        public static bool DeLaPersona(Soldier s) => s != null && s.Brain != null && s.Brain.IsPossessedByPlayer;
+
+        // True: se solto forcejeando.
+        bool Forcejear(float dt)
+        {
+            int n;
+            if (DeLaPersona(Presa))
+            {
+                byte c = SP.Zombis.MandoDeForcejeo.Cuenta;
+                n = unchecked((byte)(c - pulsoVisto)); pulsoVisto = c;
+            }
+            else n = SP.Zombis.ForcejeoDeAgarre.PulsosDeBot(Forcejeo.Tiempo + dt) - SP.Zombis.ForcejeoDeAgarre.PulsosDeBot(Forcejeo.Tiempo);
+            bool libre = Forcejeo.Paso(dt, n);
+            if (DeLaPersona(Presa) && !libre) SP.Zombis.VistaDeForcejeo.Mostrar(Forcejeo.Barra);
+            if (!libre) return false;
+            gracia[Presa] = reloj + SP.Zombis.ForcejeoDeAgarre.Gracia;
+            Zafadas++;
+            Soltar();
+            return true;
+        }
 
         float recargaDeAgarre = 0.4f, llevaAgarrado, mordida, vuelo;
         int vidaAlAgarrar;
@@ -57,7 +93,8 @@ namespace SP.Horda
         static Vector3 Pies(Vector3 p) => p - Vector3.up * SoldierMotor.PivoteSobrePiso;
 
         // A quien maneja otra persona en red no se lo agarra: su maquina decide como se mueve.
-        static bool Sirve(Soldier s) => s != null && s.Health.IsAlive && s.Motor != null && !presas.Contains(s) && !SP.Red.CampanaEnRed.EsDeOtroJugador(s);
+        static bool Libre(Soldier s) => s != null && s.Health.IsAlive && s.Motor != null && !presas.Contains(s) && !SP.Red.CampanaEnRed.EsDeOtroJugador(s);
+        static bool Sirve(Soldier s) => Libre(s) && !EnGracia(s);
 
         void Volar(float dt)
         {
@@ -73,8 +110,9 @@ namespace SP.Horda
 
         public void Agarrar(Soldier s)
         {
-            if (!Sirve(s)) return;
+            if (!Libre(s)) return;
             Presa = s; presas.Add(s);
+            Forcejeo.Empezar(); pulsoVisto = SP.Zombis.MandoDeForcejeo.Cuenta;
             llevaAgarrado = 0f; mordida = 0.5f; vidaAlAgarrar = Soldado.Health.Current;
             s.Motor.Atado = true;
             if (s.Weapon != null) s.Weapon.Trabada = true;
@@ -95,6 +133,7 @@ namespace SP.Horda
         {
             llevaAgarrado += dt;
             if (!Presa.Health.IsAlive || !Presa.gameObject.activeInHierarchy || Soldado.Health.Current <= vidaAlAgarrar - DanoParaSoltar || llevaAgarrado >= SegundosDeAgarre) { Soltar(); return; }
+            if (Forcejear(dt)) return;
             var d = transform.position - Presa.transform.position; d.y = 0f;
             Mirar(-d, dt, 720f);
             if (d.magnitude > 1.5f && NavMesh.SamplePosition(Pies(Presa.transform.position) + d.normalized * (VelocidadDeArrastre * dt), out var h, 0.6f, NavMesh.AllAreas))

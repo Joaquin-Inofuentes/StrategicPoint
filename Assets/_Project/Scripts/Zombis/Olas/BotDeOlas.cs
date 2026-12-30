@@ -69,6 +69,7 @@ namespace SP.Zombis.Olas
 
             Vector3 meta = arena.Puestos[yo.Jugador].position;
             bool moverse = false, usar = false, mantener = false, sinBalas = false;
+            c.Pulsos = yo.PulsosDeBot;   // agarrado, forcejea a ritmo de persona (ForcejeoDeAgarre)
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = arena.CaidoMasCercano(yo);

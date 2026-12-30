@@ -363,7 +363,7 @@ namespace SP.Red
             w.Write((sbyte)Math.Round(Math.Max(-1f, Math.Min(1f, c.Mover.y)) * 127f));
             w.Write(unchecked((ushort)(long)Math.Round(c.Rumbo / 360.0 * 65536.0)));
             w.Write((short)Math.Round(Math.Max(-90f, Math.Min(90f, c.Elevacion)) * 100f));
-            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0) | (c.SinLuz ? 32 : 0)));
+            w.Write((byte)((c.Disparar ? 1 : 0) | (c.Recargar ? 2 : 0) | (c.Usar ? 4 : 0) | (c.Habilidad ? 8 : 0) | (c.Empujar ? 16 : 0) | (c.SinLuz ? 32 : 0) | ((c.Pulsos & 3) << 6)));
         }
 
         public static ComandoDeJugador LeerComando(BinaryReader r)
@@ -373,7 +373,7 @@ namespace SP.Red
             c.Rumbo = r.ReadUInt16() * (360f / 65536f);
             c.Elevacion = r.ReadInt16() / 100f;
             int b = r.ReadByte();
-            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0; c.SinLuz = (b & 32) != 0;
+            c.Disparar = (b & 1) != 0; c.Recargar = (b & 2) != 0; c.Usar = (b & 4) != 0; c.Habilidad = (b & 8) != 0; c.Empujar = (b & 16) != 0; c.SinLuz = (b & 32) != 0; c.Pulsos = (byte)(b >> 6);
             return c;
         }
     }

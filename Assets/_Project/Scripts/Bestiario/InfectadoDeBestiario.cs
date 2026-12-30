@@ -421,7 +421,7 @@ namespace SP.Bestiario
                 return true;
             }
             bool aTiro = dist <= Alcanza && dist >= a.Minimo && (!aDistancia || Vision.Libre(Pecho, o.transform.position))
-                && (Ficha.Ataque != Ataque.Cable || o.AgarradoPor == null);
+                && (Ficha.Ataque != Ataque.Cable || o.Agarrable);
             if (Amague <= 0f && (!aTiro || espera > 0f)) { Linea(false); return false; }
             if (Amague <= 0f) { Voces.Sonar(Ficha, 1, Pecho); SP.Vfx.VfxModos.AvisoDeAtaque(Ficha.Ataque, transform.position, o.transform.position, a.Aviso, Alcanza); }
             Amague += dt;
@@ -459,6 +459,7 @@ namespace SP.Bestiario
                     Salud.TakeDamage(Salud.Current, Id);
                     break;
                 case Ataque.Cable:
+                    if (!o.Agarrable) break;   // recien se solto forcejeando (o lo agarro otro durante el aviso)
                     if (!Vision.Libre(Pecho, o.transform.position)) break;   // si se cubrio durante el aviso, el gancho pega en la pared
                     Presa = o; vidaAlAgarrar = Salud.Current; mordida = 0f; espera = a.Enfriamiento;
                     o.Agarrado(this);
@@ -488,7 +489,7 @@ namespace SP.Bestiario
 
         void Arrastrando(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
         {
-            if (!Presa.EnPie || Salud.Current <= vidaAlAgarrar - 30) { Soltar(); Linea(false); return; }
+            if (!Presa.EnPie || Presa.AgarradoPor != this || Salud.Current <= vidaAlAgarrar - 30) { Soltar(); Linea(false); return; }
             Vector3 d = transform.position - Presa.transform.position; d.y = 0f;
             if (d.magnitude > Forma.Radio + 1f) Presa.Arrastrar(d.normalized * (2.6f * dt));
             mordida += dt;

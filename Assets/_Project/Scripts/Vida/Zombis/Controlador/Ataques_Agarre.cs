@@ -107,7 +107,7 @@ namespace SP.Vida.Plaga
             if (k < 1f) return true;
             saltando = false;
             var v = MasCercano(punto, 1.1f);
-            if (v == null || !v.EnPie || v.AgarradoPor != null || !Vision.Libre(Pos + Vector3.up, v.transform.position)) return false;
+            if (v == null || !v.EnPie || !v.Agarrable || !Vision.Libre(Pos + Vector3.up, v.transform.position)) return false;
             presa = v; queda = Apreton; resto = recibido = 0f;
             v.Agarrado(Yo);
             // Se acomoda para que la presa quede en el centro de los anillos.
@@ -133,7 +133,7 @@ namespace SP.Vida.Plaga
             queda -= dt;
             // Apartado de un empujon (o la presa arrastrada lejos) tambien se suelta.
             bool apartado = DistPlana(presa.transform.position, Pos) > VistaAgarre.LargoDelAbrazo(Ficha) + 1f;
-            if (queda <= 0f || apartado || !presa.EnPie || !presa.Salud.IsAlive || recibido >= DanoParaSoltar) { Soltar(); return; }
+            if (queda <= 0f || apartado || presa.AgarradoPor != Yo || !presa.EnPie || !presa.Salud.IsAlive || recibido >= DanoParaSoltar) { Soltar(); return; }
             Pose.Valor = Mathf.Min(1f, Pose.Valor + dt / 0.3f);
             Poner(presa, EstadoV.Pegado, 0.2f);
             Poner(presa, EstadoV.Desarmado, 0.2f);

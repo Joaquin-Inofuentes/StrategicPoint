@@ -36,6 +36,8 @@ namespace SP.Zombis.Olas
             s.Cuerpo.Motor.Retenido = false;
             // En el poligono los companeros no tiran: solo cuando el bicho agarro a alguien (la persona es la que lo enfrenta).
             cerebro.Pasivo = SP.Bestiario.BestiarioPoligono.Activo && !AlguienAgarrado();
+            // Agarrado, el companero forcejea a ritmo de persona; si justo lo maneja la persona, valen las pulsaciones de ella.
+            c.Pulsos = cerebro.IsPossessedByPlayer ? MandoDeForcejeo.Cuenta : s.PulsosDeBot;
             if (!s.EnPie || s.AgarradoPor != null || cerebro.IsPossessedByPlayer) { conMeta[i] = false; return c; }
             desdeLaOrden[i] += dt;
             var pos = s.transform.position;

@@ -295,7 +295,7 @@ namespace SP.Zombis
         // Lo que NivelZombi necesita saber de quien juega: a quien mira y si aprieta [E] (o [V] para soltar y empujar).
         ComandoDeJugador OrdenDeLaPersona()
         {
-            var c = new ComandoDeJugador { Rumbo = Yo.transform.eulerAngles.y, SinLuz = !linternaPrendida };
+            var c = new ComandoDeJugador { Rumbo = Yo.transform.eulerAngles.y, SinLuz = !linternaPrendida, Pulsos = MandoDeForcejeo.Cuenta };
             var teclado = Keyboard.current;
             if (!EnPrimeraPersona) return c;
             c.Usar = KeyBindings.IsPressed(KeyBindings.Interactuar) && Nivel.ParaReanimar(Yo) == null;   // el auxilio es el [E] de la campana

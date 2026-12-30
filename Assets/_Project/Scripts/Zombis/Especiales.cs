@@ -146,7 +146,7 @@ namespace SP.Zombis
             recarga -= dt;
             if (Presa != null)
             {
-                if (!Presa.EnPie || Salud.Current <= vidaAlAgarrar - DanoParaSoltar) { Soltar(); return; }
+                if (!Presa.EnPie || Presa.AgarradoPor != this || Salud.Current <= vidaAlAgarrar - DanoParaSoltar) { Soltar(); return; }
                 Vector3 d = transform.position - Presa.transform.position; d.y = 0f;
                 if (d.magnitude > 1.6f) Presa.Arrastrar(d.normalized * (VelocidadDeArrastre * dt));
                 mordida += dt;
@@ -158,7 +158,7 @@ namespace SP.Zombis
             if (o == null) return;
             Vector3 hacia = o.transform.position - transform.position; hacia.y = 0f;
             float dist = hacia.magnitude;
-            bool aTiro = dist >= Minimo && dist <= Maximo && recarga <= 0f && o.AgarradoPor == null && Vision.Libre(transform.position + Vector3.up * 1.4f, o.transform.position + Vector3.up * 0.4f);
+            bool aTiro = dist >= Minimo && dist <= Maximo && recarga <= 0f && o.Agarrable && Vision.Libre(transform.position + Vector3.up * 1.4f, o.transform.position + Vector3.up * 0.4f);
             if (aTiro)
             {
                 apuntando += dt;
