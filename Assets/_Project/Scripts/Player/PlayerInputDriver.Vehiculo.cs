@@ -356,6 +356,9 @@ namespace SP.Player
             {
                 float throttle = (kb.wKey.isPressed ? 1f : 0f) + (kb.sKey.isPressed ? -1f : 0f);
                 float steer = (kb.dKey.isPressed ? 1f : 0f) + (kb.aKey.isPressed ? -1f : 0f);
+                // Mando y pantalla tactil: el stick izquierdo maneja (antes el mando no llegaba al vehiculo).
+                var mandoManejar = MandoFps.Mover;
+                if (mandoManejar.sqrMagnitude > 0f) { throttle = Mathf.Clamp(throttle + mandoManejar.y, -1f, 1f); steer = Mathf.Clamp(steer + mandoManejar.x, -1f, 1f); }
                 bool frenando = KeyBindings.IsPressed(KeyBindings.Frenar);
 
                 // Conduccion automatica: se activa con [T] (ver

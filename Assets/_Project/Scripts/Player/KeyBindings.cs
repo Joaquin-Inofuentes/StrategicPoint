@@ -194,26 +194,62 @@ namespace SP.Player
 
         public static IEnumerable<string> AllActions => defaults.Keys;
 
+        // ---- Pulsaciones virtuales (capa tactil, sub38) ----
+        // La capa tactil no tiene teclas: aprieta la ACCION. Cada lectura de abajo junta la tecla fisica con esta pulsacion
+        // virtual, asi un boton en pantalla hace exactamente lo mismo que la tecla (tocar, mantener, soltar), sin otra rama
+        // en el jugador. Quien la usa llama a FijarVirtual una vez por cuadro por accion: los flancos valen hasta la llamada siguiente.
+        struct Virtual { public bool Apretada, Bajo, Solto; }
+        static readonly Dictionary<string, Virtual> virtuales = new Dictionary<string, Virtual>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarVirtuales() => virtuales.Clear();
+
+        public static void FijarVirtual(string actionId, bool apretada)
+        {
+            virtuales.TryGetValue(actionId, out var v);
+            if (!apretada && !v.Apretada && !v.Bajo && !v.Solto) return;
+            v.Bajo = apretada && !v.Apretada;
+            v.Solto = !apretada && v.Apretada;
+            v.Apretada = apretada;
+            virtuales[actionId] = v;
+        }
+
+        public static bool VirtualApretada(string actionId) => virtuales.TryGetValue(actionId, out var v) && v.Apretada;
+
+        // Estado de la accion en este cuadro: tecla fisica (si hay teclado y la accion tiene tecla) o pulsacion virtual.
+        static void Leer(string actionId, out bool apretada, out bool bajo, out bool solto)
+        {
+            apretada = bajo = solto = false;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                var key = Get(actionId);
+                if (key != Key.None)
+                {
+                    var control = kb[key];
+                    apretada = control.isPressed; bajo = control.wasPressedThisFrame; solto = control.wasReleasedThisFrame;
+                }
+            }
+            if (virtuales.Count > 0 && virtuales.TryGetValue(actionId, out var v))
+            {
+                apretada |= v.Apretada; bajo |= v.Bajo; solto |= v.Solto;
+            }
+        }
+
         // --- Lectura ---
         // El driver llama esto en vez de kb.<x>Key. Si el teclado no existe
         // (batch mode) o la accion no esta mapeada, devuelve false en vez de
         // tirar.
         public static bool WasPressed(string actionId)
         {
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            var key = Get(actionId);
-            if (key == Key.None) return false;
-            return kb[key].wasPressedThisFrame;
+            Leer(actionId, out _, out bool bajo, out _);
+            return bajo;
         }
 
         public static bool IsPressed(string actionId)
         {
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            var key = Get(actionId);
-            if (key == Key.None) return false;
-            return kb[key].isPressed;
+            Leer(actionId, out bool apretada, out _, out _);
+            return apretada;
         }
 
         // Item 207: mantener contra tocar. Devuelve true una sola vez, al
@@ -229,15 +265,10 @@ namespace SP.Player
 
         public static bool WasTapped(string actionId, float holdSeconds = 0.3f)
         {
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            var key = Get(actionId);
-            if (key == Key.None) return false;
+            Leer(actionId, out _, out bool bajo, out bool solto);
+            if (bajo) pressStart[actionId] = Time.unscaledTime;
 
-            var control = kb[key];
-            if (control.wasPressedThisFrame) pressStart[actionId] = Time.unscaledTime;
-
-            if (control.wasReleasedThisFrame && pressStart.TryGetValue(actionId, out float t0))
+            if (solto && pressStart.TryGetValue(actionId, out float t0))
             {
                 pressStart.Remove(actionId);
                 return Time.unscaledTime - t0 < holdSeconds;
@@ -252,13 +283,9 @@ namespace SP.Player
             // frame: pressStart solo se llenaba alla, asi que un llamador
             // que use unicamente IsHeld nunca veia nada. Con el registro
             // aca, cada gesto funciona pidiendo solo lo que le importa.
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            var key = Get(actionId);
-            if (key == Key.None) return false;
-            var control = kb[key];
-            if (control.wasPressedThisFrame) pressStart[actionId] = Time.unscaledTime;
-            if (!control.isPressed) return false;
+            Leer(actionId, out bool apretada, out bool bajo, out _);
+            if (bajo) pressStart[actionId] = Time.unscaledTime;
+            if (!apretada) return false;
             return pressStart.TryGetValue(actionId, out float t0) && Time.unscaledTime - t0 >= holdSeconds;
         }
 
@@ -267,13 +294,9 @@ namespace SP.Player
         // es lo que necesita un progreso 0-1 (revivir a un caido).
         public static float HeldSeconds(string actionId)
         {
-            var kb = Keyboard.current;
-            if (kb == null) return 0f;
-            var key = Get(actionId);
-            if (key == Key.None) return 0f;
-            var control = kb[key];
-            if (control.wasPressedThisFrame) pressStart[actionId] = Time.unscaledTime;
-            if (!control.isPressed) return 0f;
+            Leer(actionId, out bool apretada, out bool bajo, out _);
+            if (bajo) pressStart[actionId] = Time.unscaledTime;
+            if (!apretada) return 0f;
             return pressStart.TryGetValue(actionId, out float t0) ? Time.unscaledTime - t0 : 0f;
         }
 
